@@ -701,12 +701,14 @@ export default function Real3DLayer({
       // Nothing draws until the programs it needs have compiled in parallel: the first frame waits with the floor
       // showing, and a newcomer holds the scene a moment, never the page (3d-engine.md "Performance").
       // The materials the scene makes later compile with its first frame, in parallel, so none compiles mid-walk.
-      if (!shown) void e.warmup.prewarm(e.later, e.camera, e.scene);
-      if (!e.warmup.mayDraw(passes, now)) {
-        stir();
-        return;
+      if (!e.drawOff) {
+        if (!shown) void e.warmup.prewarm(e.later, e.camera, e.scene);
+        if (!e.warmup.mayDraw(passes, now)) {
+          stir();
+          return;
+        }
+        e.outline.render(e.renderer, e.scene, e.camera);
       }
-      e.outline.render(e.renderer, e.scene, e.camera);
       if (!shown) {
         shown = true;
         canvas.setAttribute('data-real-3d-ready', '');
