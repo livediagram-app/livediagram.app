@@ -48,7 +48,7 @@ describe('gaitPlay', () => {
         const cycle = clips.walk.cycle / p.walk;
         expect((clips.walk.ground * clips.walk.cycle) / (walk * cycle)).toBeCloseTo(1, 2);
         const steps = stepsPerSecond(clips.walk, p.walk);
-        expect(steps).toBeGreaterThan(1.6);
+        expect(steps).toBeGreaterThan(2.2);
         expect(steps).toBeLessThan(WALK_BRISK);
       });
 

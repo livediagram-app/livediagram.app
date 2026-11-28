@@ -284,7 +284,7 @@ It moves with the pack's own animations, blended by how fast it really moves:
   clips had been played as if they covered three times the ground they do, so the feet skated about two thirds of
   the way). Every size's walk is the walk alone and every run the run alone (the owner, 2026-11-27: "the walking
   doesn't feel very natural": a walk half blended with the run made the legs shuffle); only a brisk walk past about
-  2.5 steps a second hands over to the run, and while the two blend the run keeps the walk's place in its stride;
+  3.3 steps a second hands over to the run, and while the two blend the run keeps the walk's place in its stride;
 - starting and stopping step in and out: moving, the stride fades in over about a tenth of a second from where it
   last stopped; stopping, the stride holds where it is (the planted foot stays put) and fades back to the idle over
   about a fifth of a second, the trailing foot coming up beside it. A pause under a quarter of a second (a peer's

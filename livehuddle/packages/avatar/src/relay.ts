@@ -43,7 +43,7 @@ export function avatarGlides(
   walking: boolean,
 ): boolean {
   if (glideMs <= 0 || !walking) return false;
-  // The fastest size's walk (Tall's), so a Tall runner (1.9 times it) still glides.
+  // The fastest size's walk (Tall's), so a Tall runner (1.6 times it) still glides.
   const reach = (AVATAR_FASTEST_WALK * glideMs * 2) / 1000;
   return Math.hypot(to.x - from.x, to.y - from.y) <= reach;
 }

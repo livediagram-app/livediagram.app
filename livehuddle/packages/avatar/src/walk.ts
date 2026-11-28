@@ -64,7 +64,7 @@ const AVATAR_SHOVE_REACH = 46;
 // The walking pace at Regular, canvas px a second (avatar-mode.md "Click / tap anywhere"): a person's, about 2 steps a
 // second for a Regular character, whose walk covers 0.95 of its own heights a second. It was 260 until 2026-11-28, a
 // run's pace, and the 3D legs skated to keep up.
-export const AVATAR_SPEED = 100;
+export const AVATAR_SPEED = 140;
 
 /**
  * The walking pace for a size's scale (canvas px a second): `AVATAR_SPEED` at Regular, with the square root of the
@@ -78,7 +78,7 @@ export function avatarWalkSpeed(scale: number): number {
 /** The fastest walk any size has (Tall's): how far a peer's glide may reach. */
 export const AVATAR_FASTEST_WALK = avatarWalkSpeed(Math.max(...Object.values(AVATAR_SIZE_SCALE)));
 /** How much faster a character runs, Shift held (avatar-mode.md "Running"; DEFAULTS.md). */
-export const AVATAR_RUN_FACTOR = 1.9;
+export const AVATAR_RUN_FACTOR = 1.6;
 
 // Sprite footprint in canvas px at the REGULAR size. The position point is the
 // FEET, so the body is drawn above it and centred on it. The Size choice in the

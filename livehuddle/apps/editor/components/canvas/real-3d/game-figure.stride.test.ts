@@ -97,8 +97,8 @@ describe('the walk keeps its feet planted', () => {
           const at = `${size} ${gait}`;
           // Before 2026-11-28 a planted foot slid 64 to 79 percent of the ground covered.
           expect(m.slip, at).toBeLessThan(0.05);
-          expect(m.steps, at).toBeGreaterThan(gait === 'walk' ? 1.4 : 2.3);
-          expect(m.steps, at).toBeLessThan(gait === 'walk' ? 2.5 : 3.6);
+          expect(m.steps, at).toBeGreaterThan(gait === 'walk' ? 2 : 2.3);
+          expect(m.steps, at).toBeLessThan(gait === 'walk' ? 3.4 : 4.2);
         }
       }
     });
