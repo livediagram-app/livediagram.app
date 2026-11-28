@@ -246,7 +246,7 @@ describe('the writing as it shows sends', () => {
   // a press's default when it can't start a drag, read only too, which stopped the browser selecting. jsdom has no
   // layout, so the press's place is stubbed (and the selection it sets not drawn).
   const pressOn = (view: EditorView): boolean => {
-    view.posAtCoords = () => ({ pos: 3, inside: -1 });
+    view.posAtCoords = () => ({ pos: 3, inside: -1, affinity: 0 });
     view.dispatch = () => {};
     const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 });
     view.dom.querySelector('p')!.dispatchEvent(press);
