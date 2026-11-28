@@ -89,7 +89,10 @@ Derived from [Real 3D](../3d-engine.md). Always on (no setting).
   (`DoorMotion.update` answers whether one is), no moment, dog (`OfficeDogs.size`), grass, road or idle Screen). It
   wakes (`FrameLoop.wake`, through `stir`) on a pointer, wheel or key on the canvas, a resize, a `MutationObserver` on
   the canvas's `style`, `class` and `data-figure` attributes and children, the scene's `childadded`, and
-  `wakeSceneFrames()` (a Poster's picture decoded).
+  `wakeSceneFrames()` (a Poster's picture decoded). `holdSceneFrames()` keeps every loop asleep, its `run` never called, until
+  its release (the Ping-Pong game panel while open, social-pieces.md "The game panel"); the last release wakes them.
+- A collaborator's live drag (`useDragPreview` non-null with no gesture of yours) freezes the board like your own
+  gesture (`moving` is the gesture's or the preview's), so `useLiftedPieces` lifts and slides only what it moves.
 - Shader warm-up (`shader-warmup.ts`): `laterMaterials()` (stand-ins for the materials the scene makes later: a
   moment's glow and lit parts, a poster's picture, a desk's screen, a figure's props and marked parts, a dog's coat, a
   selection's lines) are made with the renderer, compiled with `compileAsync` (`prewarm`, once) as the first frame

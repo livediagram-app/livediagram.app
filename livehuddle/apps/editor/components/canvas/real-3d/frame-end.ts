@@ -16,6 +16,22 @@ export function wakeSceneFrames(): void {
   for (const wake of wakers) wake();
 }
 
+// How many holds keep every loop asleep: a game panel open over the Space (social-pieces.md "The game panel") holds
+// the scene still behind its dim, so the game has the screen's time.
+let holds = 0;
+
+/** Holds every frame loop asleep until the returned release (called once); the last release wakes them. */
+export function holdSceneFrames(): () => void {
+  holds++;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    holds--;
+    if (holds === 0) wakeSceneFrames();
+  };
+}
+
 export type FrameLoop = {
   /** Stops for good. */
   stop: () => void;
@@ -38,7 +54,7 @@ export function eachFrameEnd(
   if (typeof ResizeObserver === 'undefined') {
     const loop = () => {
       raf = 0;
-      if (run() === false) asleep = true;
+      if (holds > 0 || run() === false) asleep = true;
       else raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -76,7 +92,7 @@ export function eachFrameEnd(
     // The observer's first report (on observe) is not a frame.
     if (stopped || !ticked) return;
     ticked = false;
-    if (run() !== false) return;
+    if (holds === 0 && run() !== false) return;
     // Nothing left to draw: the frame already asked for is let go, and no other is asked for.
     asleep = true;
     cancelAnimationFrame(raf);

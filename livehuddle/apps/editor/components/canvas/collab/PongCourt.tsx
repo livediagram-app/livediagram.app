@@ -61,22 +61,10 @@ export function PongPieces({
   return (
     <>
       {players[0] ? (
-        <Paddle
-          ref={left}
-          seat={0}
-          player={players[0]}
-          frame={frame}
-          axis={session.paddle(0)}
-        />
+        <Paddle ref={left} seat={0} player={players[0]} frame={frame} axis={session.paddle(0)} />
       ) : null}
       {players[1] ? (
-        <Paddle
-          ref={right}
-          seat={1}
-          player={players[1]}
-          frame={frame}
-          axis={session.paddle(1)}
-        />
+        <Paddle ref={right} seat={1} player={players[1]} frame={frame} axis={session.paddle(1)} />
       ) : null}
       <g ref={ball} transform={PONG_OFF} data-pong-ball="">
         <ellipse cx={0} cy={3.4} rx={2.2} ry={0.9} fill="#0f172a" opacity={0.2} />

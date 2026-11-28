@@ -269,6 +269,9 @@ inline` while both seats are held and the status is not `rest`, else a neutral `
   editor context read, by the open panel alone), the line to sit for a watcher, the reduced-motion line, or how to
   move the paddle. The subtitle is `panelSubtitle`: `You vs Ann` with both seats held, else **Two players, first to
   11**. Every state draws the same rows, so the panel keeps its height.
+- **The scene held**: the panel's mount effect takes `holdSceneFrames()` (`components/canvas/real-3d/frame-end.ts`)
+  and its cleanup releases it; while any hold is out, every `eachFrameEnd` loop sleeps without calling its `run`, and
+  the last release calls `wakeSceneFrames`.
 
 ### Ping-pong performance and limits
 

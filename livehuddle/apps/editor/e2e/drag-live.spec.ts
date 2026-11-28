@@ -179,8 +179,10 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
   browser,
   baseURL,
 }) => {
-  // Two browsers each building 250 desks' models in the 3D Space (software WebGL on CI) before the drag starts.
-  test.setTimeout(60_000);
+  // Two browsers each building 250 desks' models in the 3D Space (software WebGL on CI) before the drag starts, and
+  // each of the dragger's 15 moves waits on a frame of the whole scene drawn in software: 1.0 to 1.7 s a frame,
+  // measured 2026-11-28 (the compositor's read-back of the WebGL canvas, GLES2::ReadPixels, waits on SwiftShader).
+  test.setTimeout(90_000);
   const { ownerPage, peerPage, savedX } = await sharedBoard(page, browser, baseURL!, MANY);
   await expect(box(peerPage, 'm0')).toBeAttached();
   const start = await leftOf(peerPage, 'm0');

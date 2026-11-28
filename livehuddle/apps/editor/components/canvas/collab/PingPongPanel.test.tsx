@@ -24,6 +24,7 @@ import { isPieceControlPress } from '@/lib/piece-control';
 import { PingPongGame } from './PingPongGame';
 import { panelHint, panelSubtitle, waitingText } from './PingPongPanel';
 import { useSocialPieces } from './useSocialPieces';
+import { eachFrameEnd } from '../real-3d/frame-end';
 
 // docs/specs/009-elements/social-pieces.md "The game panel", "Share roles": the table's bubble and its game panel, the
 // way the Real 3D Space plays the table, as one screen sees them.
@@ -238,6 +239,25 @@ describe('the game panel', () => {
     fireEvent.click(within(panel()).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(bubble()!.getAttribute('aria-label')).toBe('Play Ping-Pong');
+  });
+
+  it('holds the Space’s scene still behind it while open, and lets it draw again once closed', () => {
+    seat([me(0), ann]);
+    const run = vi.fn(() => true);
+    const loop = eachFrameEnd(run);
+    render(<PingPongGame element={table()} />);
+    frames(50);
+    const drawn = run.mock.calls.length;
+    expect(drawn).toBeGreaterThan(0);
+    fireEvent.click(bubble()!);
+    frames(200);
+    const held = run.mock.calls.length;
+    frames(500);
+    expect(run.mock.calls.length).toBe(held);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    frames(200);
+    expect(run.mock.calls.length).toBeGreaterThan(held);
+    loop.stop();
   });
 
   it('under reduced motion keeps the score only, with no ball or control', () => {

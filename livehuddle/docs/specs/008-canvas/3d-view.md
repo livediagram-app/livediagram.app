@@ -500,6 +500,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   are built once where it lands as you let go. A resize, which changes a wall's length, rebuilds them as you let go.
   The pieces a moved room carries ([Office](../009-elements/office.md) "A Room carries what is in it"), and any
   selection only moved, are built once as the move starts and slid by it each frame, never rebuilt per pointer move.
+  A collaborator's live drag is drawn the same way on your screen: what they move is lifted and slid, the rest held
+  until their move lands (CI, 2026-11-28: a 250-piece drag rebuilt every model on the collaborator's screen for each
+  of their moves and froze the page).
 - **Editing stays inside a frame** (the owner, 2026-11-28: "more seamless and performant"; measured on Virtual Office in
   the dev build): every drag (a piece, a room and what it carries, a multi-selection, a resize, a turn of the camera)
   costs under 8 ms of the main thread a pointer move, and a one-off edit (select, undo, redo, delete, a drop from the

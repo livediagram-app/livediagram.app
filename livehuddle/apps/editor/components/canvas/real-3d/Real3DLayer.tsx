@@ -125,8 +125,10 @@ export default function Real3DLayer({
   }, [turn]);
   // While a selection is dragged, resized or reshaped the pieces' one geometry stays as the gesture found it: the
   // pieces the gesture changes are lifted out of it and drawn on their own each tick (below), so a tick costs those
-  // pieces, not the whole scene. It is rebuilt once when the gesture ends.
-  const moving = selectionMoving(useCanvasGesture());
+  // pieces, not the whole scene. It is rebuilt once when the gesture ends. A collaborator's live drag (their preview,
+  // with no gesture of yours) is held the same way, so each of their moves slides what they move rather than
+  // rebuilding every model on your screen (a whole-board drag froze a collaborator's page for seconds a move).
+  const moving = selectionMoving(useCanvasGesture()) || preview !== null;
   const [frozen, setFrozen] = useState<readonly Element[] | null>(null);
   if (moving && !frozen) setFrozen(board);
   if (!moving && frozen) setFrozen(null);

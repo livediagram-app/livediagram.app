@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { eachFrameEnd, frameDue, wakeSceneFrames } from './frame-end';
+import { eachFrameEnd, frameDue, holdSceneFrames, wakeSceneFrames } from './frame-end';
 
 // A browser frame in miniature: the animation callbacks in the order they were asked for, then the resize
 // observations, as the rendering steps run them.
@@ -125,6 +125,32 @@ describe('eachFrameEnd', () => {
     wakeSceneFrames();
     frames.frame();
     expect(run).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('holdSceneFrames', () => {
+  it('keeps every loop asleep while held, its run never called, and wakes them on the last release', () => {
+    const frames = fakeFrames();
+    const run = vi.fn(() => true);
+    const { stop } = eachFrameEnd(run);
+    frames.frame();
+    expect(run).toHaveBeenCalledTimes(1);
+    const a = holdSceneFrames();
+    const b = holdSceneFrames();
+    frames.frame();
+    const asked = frames.requests();
+    for (let i = 0; i < 5; i++) frames.frame();
+    expect(frames.requests()).toBe(asked);
+    expect(run).toHaveBeenCalledTimes(1);
+    a();
+    a();
+    frames.frame();
+    expect(run).toHaveBeenCalledTimes(1);
+    b();
+    frames.frame();
+    frames.frame();
+    expect(run).toHaveBeenCalledTimes(3);
+    stop();
   });
 });
 

@@ -7,7 +7,7 @@
 // end's seat (You, the player, or Waiting), and for a player the table as the paddle's control. Only the open panel
 // reads the editor's context (a Viewer's line), so the tables on the canvas never re-render with it.
 
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { identityVars, IDENTITY_FILL } from '@livehuddle/ui';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { framePointerAxis, type PongFrame } from '@/lib/table-games/pong-frame';
@@ -16,6 +16,7 @@ import type { GamePlayer } from '@/lib/table-games/game-seats';
 import { pingPongHeroArt } from './PingPongHeroArt';
 import { PongPieces, type PongRefs } from './PongCourt';
 import { Scoreboard } from './PongScoreboard';
+import { holdSceneFrames } from '../real-3d/frame-end';
 import { ReaderShell } from './ReaderShell';
 
 type Players = readonly [GamePlayer | null, GamePlayer | null];
@@ -71,6 +72,9 @@ export function PingPongPanel({
   const editor = useOptionalEditorContext();
   const viewer = editor?.can.level === 'view';
   const svg = useRef<SVGSVGElement>(null);
+  // The Space behind the dim holds still while the panel is open, so the game has the screen's time; it moves on as
+  // the panel closes.
+  useEffect(() => holdSceneFrames(), []);
   const [p0, p1] = players;
   const game = p0 && p1 && view.status !== 'rest';
   const { grid, table } = frame;
@@ -99,7 +103,7 @@ export function PingPongPanel({
               data-pong-status="waiting"
               className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold leading-none text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             >
-              {waitingText(players)}
+              <span className="text-optical-centre">{waitingText(players)}</span>
             </span>
           )}
         </div>
@@ -175,7 +179,7 @@ function SeatChip({ player, seat }: { player: GamePlayer | null; seat: 0 | 1 }) 
         data-pong-seat={seat}
         className={`${align} rounded-full border border-dashed border-slate-300 px-3 py-1 text-sm text-slate-500 dark:border-slate-600 dark:text-slate-400`}
       >
-        Waiting
+        <span className="text-optical-centre">Waiting</span>
       </span>
     );
   return (
@@ -185,7 +189,7 @@ function SeatChip({ player, seat }: { player: GamePlayer | null; seat: 0 | 1 }) 
       className={`${align} ${IDENTITY_FILL} max-w-full truncate rounded-full px-3 py-1 text-sm font-semibold`}
       style={identityVars(player.color)}
     >
-      {player.self ? 'You' : player.name}
+      <span className="text-optical-centre">{player.self ? 'You' : player.name}</span>
     </span>
   );
 }

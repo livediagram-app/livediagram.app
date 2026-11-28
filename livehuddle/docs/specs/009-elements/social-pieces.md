@@ -277,6 +277,9 @@ Arcade Machine's is ([The panel](#the-panel)):
   pointer's height over it, or a finger dragging on it, moves your paddle, and **W** and **S** or **Arrow Up** and
   **Arrow Down** move it, whatever the piece's facing (the panel's table always runs across). While the panel is open
   it holds the keyboard (no walking, no shortcuts), so no key stands you up.
+- **The Space holds still behind it**: while the panel is open the 3D scene behind its dim draws no frames (the
+  characters' breathing, the grass, the pets pause), so the game has the screen's time; it moves on, caught up, as the
+  panel closes.
 - **Watching**: the same panel with no control: a watcher's pointer and keys move nothing. A Viewer's panel adds the
   line **Viewers Watch the Game**.
 - **Closing**: **Escape**, the **Close** button, a press on the dim outside it, or the tab being left. Closing never
