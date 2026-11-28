@@ -30,7 +30,7 @@
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*",
-    "better-auth": "1.7.27",
+    "better-auth": "1.7.28",
     "jose": "^6.2.18"
   },
   "devDependencies": {

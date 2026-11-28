@@ -24,6 +24,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "dompurify": "^3.4.18"
+    "dompurify": "^3.5.0"
   }
 }

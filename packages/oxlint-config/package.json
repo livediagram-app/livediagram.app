@@ -13,7 +13,7 @@
   "dependencies": {
     "@oxlint/plugins": "^1.94.0",
     "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007"
+    "oxlint-tsgolint": "^7.0.2008"
   },
   "scripts": {
     "lint": "oxlint",
