@@ -1,7 +1,8 @@
 // What moves out of doors on its own (Real3DLayer's frame loop): the Roads' cars (road.md "Traffic"), water and
 // transport's movers (water-and-transport.md: rivers, trains, buses, food trucks, fountains) and the wildlife
 // (wildlife.md). Each is deterministic from ids and the clock, built the first time the board has one of its pieces,
-// and drawn at whatever pace the scene draws: none of them ever wakes the frame loop.
+// and drawn at whatever pace the scene draws: while any is on the board the scene does not sleep (canvas-performance.md
+// "A still Space does nothing": a Space with something moving in it is not still).
 
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import type * as THREE from 'three';
@@ -63,8 +64,11 @@ export class SceneMovers {
     this.wild = wild;
   }
 
-  /** Poses every mover in view; `standing` is where the drawn characters stand (they scatter the pigeons). */
-  update(projection: THREE.Matrix4, standing: readonly { x: number; y: number }[]): void {
+  /**
+   * Poses every mover in view; `standing` is where the drawn characters stand (they scatter the pigeons). Answers
+   * whether anything out of doors moves, so the frame loop keeps drawing it.
+   */
+  update(projection: THREE.Matrix4, standing: readonly { x: number; y: number }[]): boolean {
     const seconds = Date.now() / 1000;
     const roads = this.runs.roads.current;
     const o = this.runs.outdoor.current;
@@ -88,6 +92,7 @@ export class SceneMovers {
     }
     if (!this.movers && hasOutdoor(o)) this.movers = new OutdoorMotion(this.scene);
     this.movers?.update(o, seconds, seconds * 1000, projection);
+    return roads.length > 0 || hasOutdoor(o) || (wild ?? 0) > 0;
   }
 
   dispose(): void {

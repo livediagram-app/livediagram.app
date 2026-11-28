@@ -3,6 +3,7 @@ import {
   dismissQuickTour,
   expect,
   expectNoPageErrors,
+  pressPiece,
   seedTab,
   serverNewUrl,
   test,
@@ -56,7 +57,7 @@ async function openStill(page: Page, path: string) {
   await dismissQuickTour(page);
   await seedTab(page, BOARD);
   await page.keyboard.press('v');
-  await page.locator('[data-element-id="sq-9"]').first().click();
+  await pressPiece(page.locator('[data-element-id="sq-9"]').first());
   await expect(page.locator('[data-testid="selection-popover"]')).toBeVisible();
   // Let the selection settle: toolbars placed, transitions done.
   await page.waitForTimeout(1500);

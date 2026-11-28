@@ -150,12 +150,14 @@ test('a collaborator sees a drag live, and where it lands', async ({ page, brows
   const watch = setInterval(() => void leftOf(peerPage, 'a').then((x) => seen.push(x)), 50);
   await expect.poll(savedX, { timeout: 10_000 }).toBeGreaterThan(300);
   const landed = (await savedX())!;
-  await expect.poll(() => leftOf(peerPage, 'a'), { timeout: 5_000 }).toBe(landed);
+  // A drag across the tilted 3D floor lands on fractions of a canvas px, which the box's left style keeps to three
+  // places (as the whole-board drag below reads it).
+  await expect.poll(() => leftOf(peerPage, 'a'), { timeout: 5_000 }).toBeCloseTo(landed, 2);
   clearInterval(watch);
   expect(seen.filter((x) => x < lastSeen - 1)).toEqual([]);
   // And it stays there.
   await peerPage.waitForTimeout(2500);
-  expect(await leftOf(peerPage, 'a')).toBe(landed);
+  expect(await leftOf(peerPage, 'a')).toBeCloseTo(landed, 2);
 });
 
 // docs/specs/008-canvas/drag-preview.md "A very large move goes as one offset": a move of more elements than
@@ -177,6 +179,10 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
   browser,
   baseURL,
 }) => {
+  // Two browsers each building 250 desks' models in the 3D Space (software WebGL on CI) before the drag starts, and
+  // each of the dragger's 15 moves waits on a frame of the whole scene drawn in software: 1.0 to 1.7 s a frame,
+  // measured 2026-11-28 (the compositor's read-back of the WebGL canvas, GLES2::ReadPixels, waits on SwiftShader).
+  test.setTimeout(90_000);
   const { ownerPage, peerPage, savedX } = await sharedBoard(page, browser, baseURL!, MANY);
   await expect(box(peerPage, 'm0')).toBeAttached();
   const start = await leftOf(peerPage, 'm0');
@@ -184,7 +190,9 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
   await ownerPage.keyboard.press('v');
   await ownerPage.locator(CANVAS).click({ position: { x: 5, y: 5 } });
   await ownerPage.keyboard.press('ControlOrMeta+a');
-  const r = (await box(ownerPage, 'm0').boundingBox())!;
+  // The drag starts on a desk in the middle of the board (row 5, column 12): m0 lies at the far corner of the 3D
+  // view, where its model can sit under the chrome or behind its neighbours'. The whole selection moves either way.
+  const r = (await box(ownerPage, 'm137').boundingBox())!;
   await ownerPage.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await ownerPage.mouse.down();
   for (let i = 1; i <= 15; i++)

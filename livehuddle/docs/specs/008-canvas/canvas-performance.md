@@ -76,7 +76,14 @@ large move rides as one layer").
   trots, a few wags as it stops and through a pat, a few breaths as it lies down, and no render as it sets off, turns
   or comes to a spot. What still costs work on a still Space is only what really moves: the dog setting off and
   arriving once a leg (`PET_LEG_MS`, 9 s), the Receptionist strolling. The Virtual Office is measured against the idle
-  budget at fit and at 100% (`E2E_PERF_BOARD=virtual-office`, "Measuring").
+  budget at fit and at 100% (`E2E_PERF_BOARD=virtual-office`, "Measuring"). The Real 3D scene draws only while
+  something in it moves and sleeps once nothing does, waking on any change ([Real 3D](3d-engine.md) "A still scene
+  draws nothing"), so a still board of pieces asks for no frame (`e2e/canvas-still.spec.ts`). What moves out of
+  doors on its own keeps it awake while it is on the board: a Road's cars, water and transport's movers (rivers,
+  trains, buses, food trucks, fountains), wildlife, and falling or drifting weather; a board with none of them sleeps.
+  A sleeping scene wakes every 20 s (`SKY_REFRESH_MS`) to take the time of day's light. The tab's floor drawn under
+  it (SpaceFloorGround, [3D view](3d-view.md)) sleeps after 30 frames with the view put and wakes with the scene
+  (`wakeSceneFrames`), on a resize, or when its area or tile changes.
 - <a id="chrome-after-a-gesture"></a>**Chrome after a gesture reads no layout in the gesture's task.** The selection's toolbar
   and popover place themselves in the next frame, before that frame is painted, never in the commit that drew them
   (a press that selects, a drop that ends a drag), and a box that rounds its width to whole pixels measures on its

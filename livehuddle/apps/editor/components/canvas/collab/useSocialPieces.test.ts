@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { arcadeAt, jukeboxAt, jukeboxRoomOf, JUKEBOX_RADIUS } from './useSocialPieces';
+import {
+  arcadeAt,
+  jukeboxAt,
+  jukeboxRoomOf,
+  JUKEBOX_RADIUS,
+  PING_PONG_REACH,
+  pingPongAt,
+} from './useSocialPieces';
 
 // docs/specs/009-elements/social-pieces.md "Jukebox" and "Arcade Machine".
 const room = (id: string, x: number, y: number, width: number, height: number) => ({
@@ -67,6 +74,20 @@ describe('the arcade machine you stand at', () => {
     expect(arcadeAt({ x: 130, y: 220 }, [arcade])).toBe('arc');
     expect(arcadeAt({ x: 130, y: 260 }, [arcade])).toBeNull();
     expect(arcadeAt({ x: 400, y: 220 }, [arcade])).toBeNull();
+  });
+});
+
+// social-pieces.md "The game panel": its bubble shows at the table, a seat at either end inside the reach.
+describe('the Ping-Pong Table you stand at', () => {
+  const table = { id: 'pp', x: 100, y: 100, width: 184, height: 112 };
+  it('is the one whose box, grown by its reach, holds your feet', () => {
+    expect(pingPongAt({ x: 190, y: 150 }, [table])).toBe('pp');
+    // Sitting at either end, just off its box.
+    expect(pingPongAt({ x: 100 - PING_PONG_REACH + 2, y: 160 }, [table])).toBe('pp');
+    expect(pingPongAt({ x: 284 + PING_PONG_REACH - 2, y: 160 }, [table])).toBe('pp');
+    expect(pingPongAt({ x: 284 + PING_PONG_REACH + 2, y: 160 }, [table])).toBeNull();
+    expect(pingPongAt({ x: 190, y: 212 + PING_PONG_REACH + 2 }, [table])).toBeNull();
+    expect(pingPongAt({ x: 190, y: 150 }, [])).toBeNull();
   });
 });
 

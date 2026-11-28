@@ -16,12 +16,17 @@ const gl = vi.hoisted(() => ({
   },
 }));
 vi.mock('./floor-ground-gl', () => ({ createFloorGround: () => gl.ground }));
-const frames = vi.hoisted(() => ({ run: null as null | (() => void) }));
+const frames = vi.hoisted(() => ({ run: null as null | (() => boolean | void), wakes: 0 }));
 vi.mock('../real-3d/frame-end', () => ({
-  eachFrameEnd: (run: () => void) => {
+  eachFrameEnd: (run: () => boolean | void) => {
     frames.run = run;
-    return () => {
-      frames.run = null;
+    return {
+      stop: () => {
+        frames.run = null;
+      },
+      wake: () => {
+        frames.wakes++;
+      },
     };
   },
 }));
@@ -98,6 +103,25 @@ describe('SpaceFloorGround', () => {
     view.unmount();
     expect(main.hasAttribute(FLOOR_GROUND_ATTR)).toBe(false);
     expect(ground.dispose).toHaveBeenCalled();
+  });
+
+  it('sleeps once the view has stayed put a while, and a new tile wakes it', async () => {
+    gl.ground = { setTile: vi.fn(), draw: vi.fn(), dispose: vi.fn() };
+    const { view } = mount();
+    await act(async () => {});
+    let answers: (boolean | void)[] = [];
+    act(() => {
+      answers = Array.from({ length: 40 }, () => frames.run?.());
+    });
+    // The first frame draws; the loop keeps going while the view may still move, then answers false to sleep.
+    expect(answers.slice(0, 29).every((a) => a === true)).toBe(true);
+    expect(answers.at(-1)).toBe(false);
+    const woken = frames.wakes;
+    view.rerender(<SpaceFloorGround size={{ width: 800, height: 600 }} look={{ ...look }} />);
+    await act(async () => {});
+    expect(gl.ground.setTile).toHaveBeenCalledTimes(2);
+    expect(frames.wakes).toBeGreaterThan(woken);
+    view.unmount();
   });
 
   it('leaves the page floor where WebGL 2 is missing', async () => {

@@ -8,6 +8,7 @@
 // released when its picture changes, its poster goes or the layer closes.
 
 import * as THREE from 'three';
+import { wakeSceneFrames } from './frame-end';
 
 /** The longest side of a poster's texture, in px. */
 export const POSTER_TEXTURE_EDGE = 1024;
@@ -163,6 +164,8 @@ export function createPosterPictures(
       h.mesh.material.needsUpdate = true;
       fit(h);
       h.mesh.visible = !hidden.has(h.id);
+      // A still scene sleeps: the picture arriving draws it (canvas-performance.md "A still Space does nothing").
+      wakeSceneFrames();
     })();
   };
   const release = (id: string, h: Held) => {

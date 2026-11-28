@@ -27,7 +27,8 @@ import type { Real3DEngine } from './useReal3DEngine';
  */
 export const TIME_WRAP_MS = 3_600_000;
 
-export type SceneSky = { update: (now: number, focus: { x: number; y: number }) => void };
+/** `update` answers whether weather is falling or drifting, so a sleeping scene keeps drawing it. */
+export type SceneSky = { update: (now: number, focus: { x: number; y: number }) => boolean };
 
 type Opts = {
   /** The Space's id, which picks its weather. */
@@ -119,7 +120,7 @@ export function useSceneSky(
         }
         const t = (Date.now() % TIME_WRAP_MS) / 1000;
         views.tick(reduced ? 0 : t);
-        if (weather.showing === 'clear') return;
+        if (weather.showing === 'clear') return false;
         // How many screen px a canvas px is near the focus, for the flakes' size.
         let px = 1;
         if (weather.showing === 'snow') {
@@ -128,6 +129,7 @@ export function useSceneSky(
           px = (Math.hypot(b.x - a.x, b.y - a.y) * e.renderer.domElement.width) / 20;
         }
         weather.update(t, focus, px);
+        return !reduced;
       },
     };
     return () => {

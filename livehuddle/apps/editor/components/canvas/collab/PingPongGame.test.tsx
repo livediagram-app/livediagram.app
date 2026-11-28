@@ -18,7 +18,8 @@ import type { GameSeatSource } from '@/lib/table-games/game-seats';
 import { PONG, serverAt, type Score } from '@/lib/table-games/ping-pong';
 import { isPieceControlPress } from '@/lib/piece-control';
 import { SocialArt } from './SocialArt';
-import { PingPongGame, scoreboardText } from './PingPongGame';
+import { PingPongGame } from './PingPongGame';
+import { scoreboardText } from './PongScoreboard';
 import { framePointerAxis, pongFrame } from '@/lib/table-games/pong-frame';
 
 // docs/specs/009-elements/social-pieces.md "A game", "Controls", "Reduced motion": the table as one screen draws it.

@@ -14,7 +14,7 @@ import {
   groundTileSvg,
   type GroundLook,
 } from '@/lib/space-3d/floor-ground';
-import { eachFrameEnd } from '../real-3d/frame-end';
+import { eachFrameEnd, type FrameLoop } from '../real-3d/frame-end';
 import { createFloorGround, type FloorGround } from './floor-ground-gl';
 import { useSpaceArea } from './useSpaceArea';
 
@@ -22,6 +22,9 @@ import { useSpaceArea } from './useSpaceArea';
 export const FLOOR_GROUND_ATTR = 'data-floor-ground';
 // The sharpest the buffer is drawn: as the 3D scene's (real3d-scene-kit MAX_RATIO).
 const MAX_RATIO = 2;
+// How many frames in a row the view may stay put before the ground's loop sleeps (canvas-performance.md "A still Space
+// does nothing"); the 3D scene's stir, a resize, a new area or tile wakes it.
+const IDLE_FRAMES = 30;
 
 /** The tile as an image the texture is made from: the SVG drawn at `groundTexturePx`. */
 async function tileImage(look: GroundLook): Promise<{
@@ -63,6 +66,12 @@ export default function SpaceFloorGround({
   const quadRef = useRef<Float32Array | null>(null);
   const tiledRef = useRef(false);
   const dirtyRef = useRef(true);
+  const loopRef = useRef<FrameLoop | null>(null);
+  // Something to draw again: marked, and a sleeping loop woken to draw it.
+  const markDirty = () => {
+    dirtyRef.current = true;
+    loopRef.current?.wake();
+  };
   const madeRef = useRef<{
     image: HTMLCanvasElement;
     tile: { width: number; height: number };
@@ -71,7 +80,7 @@ export default function SpaceFloorGround({
 
   useEffect(() => {
     quadRef.current = groundQuad(area);
-    dirtyRef.current = true;
+    markDirty();
   }, [area]);
 
   useEffect(() => {
@@ -92,21 +101,25 @@ export default function SpaceFloorGround({
     let box: { w: number; h: number } | null = null;
     const ro = new ResizeObserver(() => {
       box = null;
-      dirtyRef.current = true;
+      markDirty();
     });
     ro.observe(main);
     let lastKey = '';
-    const frame = () => {
+    let idle = 0;
+    // Answers false once the view has stayed put for IDLE_FRAMES: the loop sleeps until woken.
+    const frame = () => (draw() ? (idle = 0) : ++idle) < IDLE_FRAMES;
+    // Draws the ground when the view or what it shows changed; answers whether it drew (or is still waiting to).
+    const draw = (): boolean => {
       const quad = quadRef.current;
-      if (!quad || !tiledRef.current) return;
+      if (!quad || !tiledRef.current) return false;
       const stage = main.querySelector<HTMLElement>(
         ':scope > [data-space-stage]:not([data-space-overlay])',
       );
       const world = stage?.querySelector<HTMLElement>(':scope > [data-canvas-content]');
-      if (!stage || !world) return;
+      if (!stage || !world) return false;
       box ??= { w: main.clientWidth, h: main.clientHeight };
       const { w, h } = box;
-      if (w <= 0 || h <= 0) return;
+      if (w <= 0 || h <= 0) return false;
       const ws = getComputedStyle(world);
       const clip = clipMatrix(getComputedStyle(stage).transform, ws.transform, scaleZ(ws.scale), {
         width: w,
@@ -114,16 +127,19 @@ export default function SpaceFloorGround({
       });
       const ratio = Math.min(MAX_RATIO, window.devicePixelRatio || 1);
       const key = `${Array.from(clip, (v) => v.toFixed(5)).join(',')}|${w}x${h}x${ratio}`;
-      if (key === lastKey && !dirtyRef.current) return;
+      if (key === lastKey && !dirtyRef.current) return false;
       lastKey = key;
       dirtyRef.current = false;
       ground.draw(clip, quad, Math.round(w * ratio), Math.round(h * ratio));
       // Drawn: the page's floor steps out (space-3d.css).
       if (!main.hasAttribute(FLOOR_GROUND_ATTR)) main.setAttribute(FLOOR_GROUND_ATTR, '');
+      return true;
     };
-    const stop = eachFrameEnd(frame);
+    const loop = eachFrameEnd(frame);
+    loopRef.current = loop;
     return () => {
-      stop();
+      loop.stop();
+      loopRef.current = null;
       ro.disconnect();
       main.removeAttribute(FLOOR_GROUND_ATTR);
       groundRef.current = null;
@@ -142,7 +158,7 @@ export default function SpaceFloorGround({
       if (!ground) return;
       ground.setTile(made.image, made.tile);
       tiledRef.current = true;
-      dirtyRef.current = true;
+      markDirty();
     });
     return () => {
       live = false;

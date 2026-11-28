@@ -7,7 +7,8 @@
 // built on Dialog itself: a reader is opened from a piece on the canvas, so it keeps every press and Escape from
 // reaching the piece and the walk behind it, which Dialog leaves to its caller. The Screen's large player
 // (docs/specs/009-elements/screen-and-room-sign.md "Screen") and the reading pieces' reader share it.
-import { useRef, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
+import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
 import {
   DialogCloseButton,
@@ -41,6 +42,7 @@ export function ReaderShell({
   onBackdrop,
   barStart,
   barActions,
+  hero,
   children,
   ...data
 }: {
@@ -62,9 +64,13 @@ export function ReaderShell({
   // This Tab on the Screen and Open in its app).
   barStart?: ReactNode;
   barActions?: ReactNode;
+  // The light tone's header as the dialog hero header with this art (a game's panel, the Ping-Pong Table's), its
+  // `subtitle` the line under the title.
+  hero?: HeroArt;
   children: ReactNode;
 } & { [attr: `data-${string}`]: string | boolean | undefined }) {
   const panel = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   useFocusTrap(panel, true, initialFocus);
   useEscape(onClose, { capture: true, stopPropagation: true });
   // While open a reader holds the keyboard: walkInputBlocked() reads the guard, so no arrow or W/A/S/D walks the
@@ -97,7 +103,15 @@ export function ReaderShell({
           {...data}
           className={`relative flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-xl shadow-2xl outline-none motion-safe:animate-dialog-in sm:max-h-[calc(100dvh-4rem)] ${widthClassName} ${TONES[tone].panel}`}
         >
-          {tone === 'light' ? (
+          {tone === 'light' && hero ? (
+            <HeroDialogHeader
+              art={hero}
+              titleId={titleId}
+              title={title}
+              subtitle={subtitle}
+              onClose={onClose}
+            />
+          ) : tone === 'light' ? (
             <DialogHeader title={title} subtitle={subtitle}>
               <DialogCloseButton onClick={onClose} />
             </DialogHeader>

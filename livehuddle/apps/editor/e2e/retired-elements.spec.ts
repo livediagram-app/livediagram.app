@@ -3,6 +3,7 @@ import {
   expect,
   expectNoPageErrors,
   pageOwnerHeaders,
+  pressPiece,
   seedTab,
   startBlankDocument,
   test,
@@ -120,7 +121,8 @@ test.describe('Retired elements', () => {
   test('an Editor deletes one like any element', async ({ page, pageErrors }) => {
     await startBlankDocument(page);
     await seedTab(page, [RETIRED[9]!, NOTE]);
-    await page.locator('[data-element-id="r9"]').click();
+    // Pressed where it shows: in the 3D Space a piece's box takes no press itself (docs/specs/008-canvas/3d-engine.md).
+    await pressPiece(page.locator('[data-element-id="r9"]').first());
     await page.keyboard.press('Delete');
     await expect(page.locator('[data-element-id="r9"]')).toHaveCount(0);
     await expect

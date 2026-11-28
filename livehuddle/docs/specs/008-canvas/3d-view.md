@@ -213,6 +213,10 @@ not laggy.
   within 34 canvas px of its footprint, and it goes dark as they stand.
 - **Clicking a standing piece** clicks that piece, wherever on its drawing the press lands: a
   press over a standing piece finds the nearest piece drawn under it before the floor.
+- **A game is played in its panel**: a piece's model draws none of what its flat face drew (the Ping-Pong Table's ball,
+  paddles and score), so the game opens in a centred panel from the piece's bubble, as the Arcade Machine's does
+  ([Social pieces "The game panel"](../009-elements/social-pieces.md#the-game-panel)). The model itself stays as it is
+  and draws no ball, so a game costs the scene nothing per frame.
 - **It animates** with the tilt: the pieces rise as the walls fold up, and lie back down as the view flattens.
 - **Only near pieces stand**: the pieces in the view area (the walls' area, "Performance") stand; the rest lie flat
   in the distance, under the horizon's fog, and rise as the view comes near.
@@ -428,7 +432,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   (not furniture in it) it should select it"): a press that meets no piece's model is traced through the camera to
   the floor, and the smallest Room or Corridor whose floor holds that point (turned and drawn rooms by their outline)
   takes it as a press on its own drawing, so it selects, drags and opens its menu as a press on the floor's drawing does. A press on a piece
-  in the room still picks the piece.
+  in the room still picks the piece. A floor covering that lies flat in the scene (a Rug, Grass, a Garden Path, a
+  Road, a Stage, a Pond, a Swimming Pool, a Car Park, an Avatar Pad) is picked the same way, before the room it lies
+  in, as it is the smaller floor.
 - **A click in Walk lands where you see it** (the owner, 2026-11-27: "I go to click something like a desk but it
   walks outside the room"): the scene answers a walking press, the model it meets or the floor under it through the
   very camera that drew it, before any guess from the stood-up drawings; a doorway's drawing, hidden in the scene,
@@ -495,6 +501,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   are built once where it lands as you let go. A resize, which changes a wall's length, rebuilds them as you let go.
   The pieces a moved room carries ([Office](../009-elements/office.md) "A Room carries what is in it"), and any
   selection only moved, are built once as the move starts and slid by it each frame, never rebuilt per pointer move.
+  A collaborator's live drag is drawn the same way on your screen: what they move is lifted and slid, the rest held
+  until their move lands (CI, 2026-11-28: a 250-piece drag rebuilt every model on the collaborator's screen for each
+  of their moves and froze the page).
 - **Editing stays inside a frame** (the owner, 2026-11-28: "more seamless and performant"; measured on Virtual Office in
   the dev build): every drag (a piece, a room and what it carries, a multi-selection, a resize, a turn of the camera)
   costs under 8 ms of the main thread a pointer move, and a one-off edit (select, undo, redo, delete, a drop from the

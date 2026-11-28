@@ -14,7 +14,7 @@ import { applyOverlay, useDragPreview } from '@/lib/drag-preview';
 import { deskScreens, type DeskScreens } from './desk-screens';
 import { createIdleScreens, type IdleScreens } from './idle-screens';
 import { idleScreen } from '@/lib/real-3d/idle-screen-logo';
-import { posterEntries, usePosterPictures, type PosterPictureSource } from './usePosterPictures';
+import { posterEntries, usePosterPictures } from './usePosterPictures';
 import { seatSurface } from '@/lib/real-3d/seat-surface';
 import { placingPiece } from '@/lib/real-3d/placing-piece';
 import { pieceFacing } from '@livehuddle/document';
@@ -72,7 +72,7 @@ import {
   type SceneState,
 } from './real3d-scene-kit';
 import { useReal3DEngine } from './useReal3DEngine';
-import { eachFrameEnd, frameDue } from './frame-end';
+import { eachFrameEnd, frameDue, wakeSceneFrames, type FrameLoop } from './frame-end';
 import { useSceneWalls } from './useSceneWalls';
 import { useWallsFollowDrag } from './useWallsFollowDrag';
 import { wallMoves } from '@/lib/real-3d/wall-drag';
@@ -82,22 +82,10 @@ import { usePlacingPreview } from './usePlacingPreview';
 import { useSceneGrass } from './useSceneGrass';
 import { useSceneWildlife } from './useSceneWildlife';
 import { useSceneSky } from './useSceneSky';
+import { SKY_REFRESH_MS } from '@/lib/real-3d/time-of-day';
 import { useSceneSelection } from './useSceneSelection';
 import { useLiftedPieces } from './useLiftedPieces';
-
-type Props = {
-  elements: readonly Element[];
-  /** The tab shown, whose drag previews (ours and collaborators') the scene draws as they happen. */
-  tabId: string;
-  /** The camera's quarter turns, for the walls cut away in front of you. */
-  turn: number;
-  /** A changing value whenever the palette's tokens may have changed (theme, wall colour). */
-  paletteKey: string;
-  /** Whose pictures the Posters read (docs/specs/009-elements/poster.md); absent, they hang empty. */
-  pictureSource?: PosterPictureSource;
-  /** The Space's own floor is Grass: a room standing on it, in no other building, has a roof (3d-view.md). */
-  grassFloor?: boolean;
-};
+import type { Real3DProps as Props } from './real3d-props';
 
 export default function Real3DLayer({
   elements: board,
@@ -127,8 +115,10 @@ export default function Real3DLayer({
   }, [turn]);
   // While a selection is dragged, resized or reshaped the pieces' one geometry stays as the gesture found it: the
   // pieces the gesture changes are lifted out of it and drawn on their own each tick (below), so a tick costs those
-  // pieces, not the whole scene. It is rebuilt once when the gesture ends.
-  const moving = selectionMoving(useCanvasGesture());
+  // pieces, not the whole scene. It is rebuilt once when the gesture ends. A collaborator's live drag (their preview,
+  // with no gesture of yours) is held the same way, so each of their moves slides what they move rather than
+  // rebuilding every model on your screen (a whole-board drag froze a collaborator's page for seconds a move).
+  const moving = selectionMoving(useCanvasGesture()) || preview !== null;
   const [frozen, setFrozen] = useState<readonly Element[] | null>(null);
   if (moving && !frozen) setFrozen(board);
   if (!moving && frozen) setFrozen(null);
@@ -370,6 +360,7 @@ export default function Real3DLayer({
           // A wall piece plays on the wall it hangs on.
           elementsRef.current,
         );
+        stir();
       }
     });
     const shadowGeo = new THREE.CircleGeometry(1, 16);
@@ -384,6 +375,7 @@ export default function Real3DLayer({
     // 30 once the scene is calm (nobody moving, the camera still, nothing easing, no pointer), so the idle breathing,
     // grass and pets keep going at half the cost. Anything moving brings 60 back for a moment.
     let busyUntil = 0;
+    let loop: FrameLoop | null = null;
     let wasBusy = false;
     let lastClip = '';
     let shown = false;
@@ -399,10 +391,15 @@ export default function Real3DLayer({
     const governor = new FrameGovernor(startLevel(deviceHints(engineRef.current?.renderer)));
     const stir = () => {
       busyUntil = performance.now() + CALM_AFTER_MS;
+      // A sleeping scene, and the floor drawn under it, draw again (canvas-performance.md "A still Space does nothing").
+      wakeSceneFrames();
     };
     // The view's box, measured once it changes, never each frame (a read after the frame's writes forced a layout).
     let box: { w: number; h: number; rect: DOMRect } | null = null;
-    const restale = () => void (box = null);
+    const restale = () => {
+      box = null;
+      stir();
+    };
     const boxRo = new ResizeObserver(restale);
     boxRo.observe(main);
     window.addEventListener('scroll', restale, { capture: true, passive: true });
@@ -410,6 +407,16 @@ export default function Real3DLayer({
     main.addEventListener('pointerdown', stir, { passive: true });
     main.addEventListener('wheel', stir, { passive: true });
     window.addEventListener('keydown', stir);
+    // What wakes a still scene besides a pointer or a key: the page changing under it (a piece added, moved or
+    // restyled, the view panned or zoomed, a selection, a character arriving), and a model added to the scene.
+    const changes = new MutationObserver(stir);
+    changes.observe(main, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['style', 'class', 'data-figure'],
+    });
+    scene.addEventListener('childadded', stir);
 
     // Runs after the frame's other callbacks (frame-end.ts), so the view it reads is the one this frame paints.
     const frame = () => {
@@ -709,19 +716,19 @@ export default function Real3DLayer({
       const standing = [...figures.values()]
         .filter((f) => f.group.visible)
         .map((f) => f.group.position);
-      staticRef.current.doors.update(standing, now, dt * 1000);
+      const doorsAwake = staticRef.current.doors.update(standing, now, dt * 1000);
       // The sun follows the middle of the view (your feet when walking), so its shadows cover what you see.
       selfFeet = self;
       fx.update(now);
       if (fx.active) stir();
-      // Cars, wildlife, rivers, trains, buses, food trucks and fountains never wake the scene (scene-movers.ts).
-      movers.update(e.camera.projectionMatrix, standing);
+      // Cars, wildlife, rivers, trains, buses, food trucks and fountains keep the scene awake.
+      const outdoorsMoving = movers.update(e.camera.projectionMatrix, standing);
       dogs.update(now, dt, (id) => {
         const bed = staticRef.current.byId.get(id);
         return bed?.type === 'shape' ? bed : undefined;
       });
       const middle = focus ?? { x: 0, y: 0 };
-      skyRef.current?.update(now, middle);
+      const weatherMoving = skyRef.current?.update(now, middle) ?? false;
       e.look.follow(middle.x, middle.y);
       grassRef.current?.update(now / 1000);
       // Nothing draws until the programs it needs have compiled in parallel: the first frame waits with the floor
@@ -737,10 +744,31 @@ export default function Real3DLayer({
         shown = true;
         canvas.setAttribute('data-real-3d-ready', '');
       }
+      // A still scene sleeps (canvas-performance.md "A still Space does nothing"): nothing in it moves (no character
+      // breathing, no grass swaying, no dog, car, idle Screen, moment or door), the view has not moved and nothing has
+      // stirred it for a moment. Anything that changes it wakes it (stir).
+      return (
+        performance.now() < busyUntil ||
+        figures.size > 0 ||
+        doorsAwake ||
+        fx.active ||
+        dogs.size > 0 ||
+        grassRef.current !== null ||
+        outdoorsMoving ||
+        weatherMoving ||
+        idlePlaces.current.size > 0
+      );
     };
-    const stopFrames = eachFrameEnd(frame);
+    loop = eachFrameEnd(frame);
+    stir();
+    // The light follows the time of day (sky-and-weather.md): a sleeping scene wakes to take each new look.
+    const skyTick = window.setInterval(stir, SKY_REFRESH_MS);
     return () => {
-      stopFrames();
+      window.clearInterval(skyTick);
+      loop?.stop();
+      loop = null;
+      changes.disconnect();
+      scene.removeEventListener('childadded', stir);
       boxRo.disconnect();
       window.removeEventListener('scroll', restale, { capture: true });
       main.removeEventListener('pointermove', stir);

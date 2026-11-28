@@ -335,12 +335,36 @@
 }
 
 /* Real 3D (docs/specs/008-canvas/3d-engine.md): the WebGL scene draws the walls, roofs, standing pieces and figures
-   (a character has no DOM drawing at all, only its box and chips, and a wall or roof none at all), so the pieces' boxes are hidden (kept in the page, so a press on a door or a piece still finds its box). The
-   floor, a Stage's raised top, the chips and the bubbles stay the DOM's. */
+   (a character has no DOM drawing at all, only its box and chips, and a wall or roof none at all), so what the pieces'
+   boxes draw is hidden. A box itself stays shown, so its role and name still read to a screen reader
+   (docs/specs/004-interface-design/canvas-accessibility.md "Names on elements"), but takes no press: a press passes
+   through it into the scene, which hands it to the model it meets or the floor under it (3d-view.md "Editing in 3D").
+   A pod's furniture is decoration (aria-hidden), hidden whole. The floor, a Stage's raised top, the chips and the
+   bubbles stay the DOM's. */
 [data-real-3d] [data-space-stands]:not([data-space-stands='inside'], [data-space-stands='raised']),
-[data-real-3d] [data-pod-furniture],
 [data-real-3d] [data-real-3d-modelled] {
+  pointer-events: none;
+}
+[data-real-3d]
+  [data-space-stands]:not([data-space-stands='inside'], [data-space-stands='raised'])
+  > *,
+[data-real-3d] [data-pod-furniture],
+[data-real-3d] [data-real-3d-modelled] > * {
   visibility: hidden;
+}
+/* An Arcade Machine's Play press draws nothing of its own (its Insert Coin bubble is portalled over the scene), so it
+   stays in the page for the keyboard and a screen reader while the model draws the cabinet; a click reaches it through
+   the bubble (docs/specs/009-elements/social-pieces.md, docs/specs/004-interface-design/canvas-accessibility.md). */
+[data-real-3d] [data-space-stands] [data-arcade-press],
+[data-real-3d] [data-real-3d-modelled] [data-arcade-press] {
+  visibility: visible;
+  pointer-events: none;
+}
+/* A label being edited shows over the model while it is typed, so a double-click on a desk edits its name in 3D as
+   it does flat (docs/specs/008-canvas/3d-engine.md). */
+[data-real-3d] [data-space-stands] [contenteditable='true'],
+[data-real-3d] [data-real-3d-modelled] [contenteditable='true'] {
+  visibility: visible;
 }
 /* A hidden piece's drawing never shows the camera's turn, so it keeps one of its own: the turn a right-drag writes
    each move then restyles only what shows, not every hidden drawing under the stage (about 2,500 elements and 15 ms a
@@ -372,6 +396,7 @@
 [data-real-3d] [data-real-3d-modelled] [data-stage-live],
 [data-real-3d] [data-real-3d-modelled] [data-stage-heard-by-all] {
   visibility: visible;
+  pointer-events: auto;
 }
 /* Clear of the deck's front face, which stands over the floor just in front of the stage. */
 [data-real-3d] [data-real-3d-modelled] [data-space-reads]:has([data-stage-live]) {

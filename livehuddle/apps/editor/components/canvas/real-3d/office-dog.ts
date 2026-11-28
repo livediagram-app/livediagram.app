@@ -292,6 +292,10 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 /** Every Pet Bed's dog in the scene, read from the dogs' drawings under `main` each frame. */
 export class OfficeDogs {
   private readonly dogs = new Map<HTMLElement, Dog>();
+  /** How many dogs the scene draws: each trots, breathes or settles, so the scene keeps drawing while there is one. */
+  get size(): number {
+    return this.dogs.size;
+  }
   private readonly scene: THREE.Scene;
   private readonly main: HTMLElement;
   /** The dog a press began on, so its release pats it and none of it walks, selects or drags. */

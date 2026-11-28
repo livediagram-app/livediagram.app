@@ -8,10 +8,13 @@ import { test, expect, expectNoPageErrors, openStartBlank, seedTab } from './fix
 
 test.use({ viewport: { width: 1600, height: 1000 }, colorScheme: 'dark', ignoreHTTPSErrors: true });
 
+// Rugs: a placed piece of furniture is placed at a fixed size and shows no grips at all (as
+// docs/specs/009-elements/office-amenities.md says of its pieces; @livehuddle/document isFixedSizeElement), while a
+// Rug keeps its box and resizes.
 const box = (id: string, x: number, y: number, extra: Record<string, unknown> = {}) => ({
   id,
   type: 'shape',
-  shape: 'desk',
+  shape: 'rug',
   x,
   y,
   width: 160,
@@ -28,7 +31,7 @@ const CASES = [
   {
     name: 'under another piece',
     target: { opacity: 0.8 },
-    cover: { type: 'shape', shape: 'desk', width: 120, height: 120 },
+    cover: { type: 'shape', shape: 'rug', width: 120, height: 120 },
   },
 ] as const;
 
@@ -58,10 +61,14 @@ async function coveredGrips(page: Page): Promise<string[]> {
   });
 }
 
+// Selected from the keyboard (docs/specs/004-interface-design/canvas-accessibility.md "Keyboard traversal": Tab walks
+// the elements in z order), so what is measured is the grips, wherever the 3D camera draws the rug.
 async function select(page: Page, label: string): Promise<void> {
-  const el = page.locator(`[aria-label='Desk "${label}"']`);
-  const r = (await el.boundingBox())!;
-  await page.mouse.click(r.x + r.width * 0.35, r.y + r.height * 0.35);
+  await page.keyboard.press('Escape');
+  await page.locator('[data-canvas-a11y-root]').focus();
+  const grips = page.locator(`[data-grips-for="${label}"]`);
+  for (let i = 0; i < 12 && (await grips.count()) === 0; i++) await page.keyboard.press('Tab');
+  await expect(grips).toHaveCount(1);
 }
 
 test.describe('selection grips', () => {

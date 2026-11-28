@@ -1,11 +1,26 @@
-// A press on a room's floor in Real 3D (docs/specs/008-canvas/3d-view.md "Editing in 3D"): a Room and a Corridor are
+// A press on a room's floor, or a floor covering's, in Real 3D (docs/specs/008-canvas/3d-view.md "Editing in 3D"): a Room and a Corridor are
 // drawn as floor and walls, not as a piece's model, so a press that meets no model but lands on one's floor picks it,
 // the smallest when they overlap (the room inside a wing). Pure: the elements and the floor point the press met.
 
 import type { Element, ShapeElement } from '@livehuddle/document';
 
-/** The kinds a press on their floor selects. */
-const FLOORED = new Set(['room', 'corridor']);
+/**
+ * The kinds a press on their floor selects: the rooms, and the floor coverings that lie flat in the scene (a Rug, a
+ * lawn, a path, a road, a stage, a pond, a pool, a car park, an avatar pad), which have no standing model to meet.
+ */
+const FLOORED = new Set([
+  'room',
+  'corridor',
+  'rug',
+  'grass',
+  'garden-path',
+  'road',
+  'stage',
+  'pond',
+  'swimming-pool',
+  'car-park',
+  'avatar-pad',
+]);
 
 type Pt = { x: number; y: number };
 
@@ -42,7 +57,7 @@ function onFloor(el: ShapeElement, at: Pt): boolean {
   return outline && outline.length >= 3 ? inPolygon({ x: u, y: v }, outline) : true;
 }
 
-/** The id of the smallest Room or Corridor whose floor holds the point, or null. */
+/** The id of the smallest Room, Corridor or floor covering whose floor holds the point, or null. */
 export function floorPieceAt(elements: readonly Element[], at: Pt): string | null {
   let best: { id: string; area: number } | null = null;
   for (const el of elements) {
