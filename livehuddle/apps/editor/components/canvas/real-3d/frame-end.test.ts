@@ -167,4 +167,12 @@ describe('frameDue', () => {
     expect(frameDue(17, false, false)).toBe(false);
     expect(frameDue(31, false, false)).toBe(true);
   });
+
+  it('paces software WebGL at 30 while busy and 10 when calm, the moved view still drawn at once', () => {
+    expect(frameDue(17, true, false, true)).toBe(false);
+    expect(frameDue(31, true, false, true)).toBe(true);
+    expect(frameDue(50, false, false, true)).toBe(false);
+    expect(frameDue(98, false, false, true)).toBe(true);
+    expect(frameDue(7, false, true, true)).toBe(true);
+  });
 });

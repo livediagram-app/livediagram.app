@@ -179,10 +179,8 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
   browser,
   baseURL,
 }) => {
-  // Two browsers each building 250 desks' models in the 3D Space (software WebGL on CI) before the drag starts, and
-  // each of the dragger's 15 moves waits on a frame of the whole scene drawn in software: 1.0 to 1.7 s a frame,
-  // measured 2026-11-28 (the compositor's read-back of the WebGL canvas, GLES2::ReadPixels, waits on SwiftShader).
-  test.setTimeout(90_000);
+  // Two browsers each building 250 desks' models in the 3D Space (software WebGL on CI) before the drag starts.
+  test.setTimeout(60_000);
   const { ownerPage, peerPage, savedX } = await sharedBoard(page, browser, baseURL!, MANY);
   await expect(box(peerPage, 'm0')).toBeAttached();
   const start = await leftOf(peerPage, 'm0');
@@ -199,13 +197,15 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
     await ownerPage.mouse.move(r.x + r.width / 2 + i * 10, r.y + r.height / 2);
 
   await expect.poll(() => leftOf(peerPage, 'm0'), { timeout: 5_000 }).toBeGreaterThan(start + 20);
-  // Both layers carry it: the dragger's and the collaborator's.
+  // Both layers carry it: the dragger's and the collaborator's (each takes the move on its next frame).
   for (const p of [ownerPage, peerPage])
-    expect(
-      await p
-        .locator(`${CANVAS} [data-element-plane]`)
-        .evaluate((el) => (el as HTMLElement).style.transform),
-    ).toMatch(/^translate\(/);
+    await expect
+      .poll(() =>
+        p
+          .locator(`${CANVAS} [data-element-plane]`)
+          .evaluate((el) => (el as HTMLElement).style.transform),
+      )
+      .toMatch(/^translate\(/);
   expect(await savedX('m0')).toBe(200);
   if (SHOTS) await peerPage.screenshot({ path: `${SHOTS}/drag-live-peer-whole-board.png` });
 
@@ -214,9 +214,12 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
   const landed = (await savedX('m0'))!;
   // Close to it: the page writes a box's place to six digits.
   await expect.poll(() => leftOf(peerPage, 'm0'), { timeout: 5_000 }).toBeCloseTo(landed, 2);
-  expect(
-    await peerPage
-      .locator(`${CANVAS} [data-element-plane]`)
-      .evaluate((el) => (el as HTMLElement).style.transform),
-  ).toBe('');
+  // Where it lands is the boxes' own place: the layer lets its offset go once the landing is drawn.
+  await expect
+    .poll(() =>
+      peerPage
+        .locator(`${CANVAS} [data-element-plane]`)
+        .evaluate((el) => (el as HTMLElement).style.transform),
+    )
+    .toBe('');
 });

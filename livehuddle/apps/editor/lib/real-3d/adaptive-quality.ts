@@ -25,6 +25,17 @@ export type DeviceHints = {
   mobile?: boolean;
 };
 
+/** Software WebGL: a renderer drawing on the CPU (SwiftShader, llvmpipe), as on a machine with no usable GPU. */
+const SOFTWARE_GPU = /swiftshader|llvmpipe|software/;
+
+/**
+ * Whether the scene draws in software (3d-engine.md "Performance"): every pixel costs CPU time there, so the scene
+ * keeps its ink but drops its multisampling and its occlusion, the two costs a pixel pays most for.
+ */
+export function softwareGpu(h: DeviceHints): boolean {
+  return SOFTWARE_GPU.test((h.gpu ?? '').toLowerCase());
+}
+
 /** The level to start at: the sharpest for a strong machine, softer for integrated or phone graphics. */
 export function startLevel(h: DeviceHints): number {
   const gpu = (h.gpu ?? '').toLowerCase();
@@ -32,7 +43,7 @@ export function startLevel(h: DeviceHints): number {
   if (/intel|mali|adreno|powervr|swiftshader|llvmpipe|software/.test(gpu)) level = 2;
   if ((h.cores ?? 8) <= 4 || (h.memoryGb ?? 8) <= 4) level = Math.max(level, 2);
   if (h.mobile) level = Math.max(level, 2);
-  if (/swiftshader|llvmpipe|software/.test(gpu)) level = QUALITY_RATIOS.length - 1;
+  if (softwareGpu(h)) level = QUALITY_RATIOS.length - 1;
   return level;
 }
 
