@@ -204,6 +204,15 @@ The stack serves whatever `apps/editor/out` holds and never rebuilds it, so loca
 5. **marketing**: `apps/marketing/out` on its own port (`E2E_MARKETING_PORT`, default `3513`),
    since marketing owns `/` in production.
 
+**The browser draws 3D in software.** Headless Chromium has no GPU, on CI's runners and locally alike: its WebGL is
+SwiftShader, on the CPU. The suite never switches the 3D Space off (there is no other view, and a press reaches a piece
+through its model, [3D view](../008-canvas/3d-view.md#editing-in-3d)); the scene takes its own software path instead,
+the one any machine without a usable GPU gets ([Real 3D](../008-canvas/3d-engine.md#performance) "Software WebGL draws
+the cheap scene"), so every spec runs the code people with software WebGL run. That path is what lets two pages share a
+runner's four cores: before it, the specs with two people timed out on CI while passing on a laptop, whose faster cores
+hid the cost. A spec that needs the scene drawn waits for `[data-real-3d-canvas][data-real-3d-ready]`, never a
+fixed delay, and a slow frame is fixed in the app, never covered by a longer timeout.
+
 The stack also runs the editor alone beside a running one (`E2E_EDITOR_ONLY`,
 `E2E_EDITOR_PORT`, `E2E_API_PORT`); see
 [Local development](../../development/local-development.md).

@@ -73,6 +73,7 @@ import {
 } from './real3d-scene-kit';
 import { useReal3DEngine } from './useReal3DEngine';
 import { eachFrameEnd, frameDue, wakeSceneFrames, type FrameLoop } from './frame-end';
+import { pieceLifter } from './piece-lift';
 import { useSceneWalls } from './useSceneWalls';
 import { useWallsFollowDrag } from './useWallsFollowDrag';
 import { wallMoves } from '@/lib/real-3d/wall-drag';
@@ -235,44 +236,8 @@ export default function Real3DLayer({
     disposers.push(installScenePicking(e.camera, canvas, piecesBuilt, () => elementsRef.current));
     setReal3DModels(new Map(piecesBuilt.bounds.map((b) => [b.id, b])));
     disposers.push(() => setReal3DModels(new Map()));
-    const meshOf = (mat: THREE.Material) =>
-      pieces.group.children.find(
-        (o): o is THREE.Mesh | THREE.LineSegments =>
-          (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) && o.material === mat,
-      );
-    const solidMesh = meshOf(e.mats.solid);
-    const glassMesh = meshOf(e.mats.glass);
-    const lineMesh = meshOf(e.mats.line);
-    // Collapses floats [from, to) of a mesh's positions to nothing, and returns what puts them back.
-    const collapse = (mesh: THREE.Object3D | undefined, from: number, to: number) => {
-      const attr = (mesh as THREE.Mesh | undefined)?.geometry.getAttribute('position') as
-        THREE.BufferAttribute | undefined;
-      if (!attr || to <= from) return () => {};
-      const arr = attr.array as Float32Array;
-      const saved = arr.slice(from, to);
-      const write = (fill: Float32Array | null) => {
-        if (fill) arr.set(fill, from);
-        else arr.fill(0, from, to);
-        // Added to the ranges already waiting (three clears them once uploaded): clearing them here kept only the
-        // last of several pieces lifted in one tick, so a room's carried pieces stayed drawn where they started.
-        attr.addUpdateRange(from, to - from);
-        attr.needsUpdate = true;
-      };
-      write(null);
-      return () => write(saved);
-    };
-    const lift = (id: string) => {
-      const range = piecesBuilt.ranges.get(id);
-      const span = piecesBuilt.spans.get(id);
-      if (!range) return () => {};
-      const back = [
-        grounding.hide(id),
-        collapse(solidMesh, range.from * 3, range.to * 3),
-        collapse(glassMesh, span?.glass[0] ?? 0, span?.glass[1] ?? 0),
-        collapse(lineMesh, span?.lines[0] ?? 0, span?.lines[1] ?? 0),
-      ];
-      return () => back.forEach((f) => f());
-    };
+    // A piece a gesture changes is lifted out of this geometry (piece-lift.ts).
+    const lift = pieceLifter(pieces.group, piecesBuilt, grounding, e.mats);
     // A new geometry shows every piece: the cut-away pass hides the hung ones again on its next frame.
     hiddenHeld.current = new Map();
     const st = staticRef.current;
@@ -441,7 +406,7 @@ export default function Real3DLayer({
       }
       const busy = now < busyUntil;
       // The camera is never paced: a frame whose view moved draws, so the scene never trails the floor.
-      if (!frameDue(now - lastTime, busy, viewMoved)) return;
+      if (!frameDue(now - lastTime, busy, viewMoved, e.software)) return;
       // Only frames paced at 60 judge the device: a calm frame is slow on purpose.
       if (busy && wasBusy) governor.frame(now - lastTime);
       wasBusy = busy;
@@ -746,18 +711,17 @@ export default function Real3DLayer({
       }
       // A still scene sleeps (canvas-performance.md "A still Space does nothing"): nothing in it moves (no character
       // breathing, no grass swaying, no dog, car, idle Screen, moment or door), the view has not moved and nothing has
-      // stirred it for a moment. Anything that changes it wakes it (stir).
-      return (
-        performance.now() < busyUntil ||
+      // stirred it for a moment. Anything that changes it wakes it (stir). In software WebGL the endless motion (the
+      // breathing, grass, pets, cars and idle Screens) rests too, until the next stir (3d-engine.md "Software WebGL
+      // draws the cheap scene"); a door or a moment still plays to its end.
+      const ambient =
         figures.size > 0 ||
-        doorsAwake ||
-        fx.active ||
         dogs.size > 0 ||
         grassRef.current !== null ||
         outdoorsMoving ||
         weatherMoving ||
-        idlePlaces.current.size > 0
-      );
+        idlePlaces.current.size > 0;
+      return performance.now() < busyUntil || doorsAwake || fx.active || (ambient && !e.software);
     };
     loop = eachFrameEnd(frame);
     stir();

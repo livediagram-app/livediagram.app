@@ -8,7 +8,8 @@ import { SPACE_3D_PERSPECTIVE_PX } from '@/lib/space-3d/space-3d-camera';
 import { createOutlinePass, type OutlinePass } from './outline-pass';
 import { laterMaterials, ShaderWarmup } from './shader-warmup';
 import { createLook, type Look } from './scene-look';
-import { OUTLINE } from './real3d-scene-kit';
+import { deviceHints, OUTLINE } from './real3d-scene-kit';
+import { softwareGpu } from '@/lib/real-3d/adaptive-quality';
 
 export type Real3DEngine = {
   renderer: THREE.WebGLRenderer;
@@ -20,6 +21,8 @@ export type Real3DEngine = {
   warmup: ShaderWarmup;
   /** Stand-ins for the materials the scene makes later, compiled with its first frame (shader-warmup.ts). */
   later: THREE.Group;
+  /** Drawing in software WebGL (adaptive-quality.ts softwareGpu): the outline pass is the cheap one. */
+  software: boolean;
   mats: {
     solid: THREE.MeshLambertMaterial;
     glass: THREE.MeshLambertMaterial;
@@ -41,13 +44,16 @@ export function useReal3DEngine(
     const renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
+      // The canvas only ever gets the ink pass's one screen quad (outline-pass.ts), which has no edge to smooth: the
+      // scene's own edges are smoothed in the pass's target. A multisampled canvas cost a resolve every frame for nothing.
+      antialias: false,
       powerPreference: 'high-performance',
     });
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     const scene = new THREE.Scene();
-    const look = createLook(scene, renderer);
+    const software = softwareGpu(deviceHints(renderer));
+    const look = createLook(scene, renderer, { software });
     const camera = new THREE.Camera();
     const mats = {
       solid: look.mats.solid,
@@ -65,6 +71,7 @@ export function useReal3DEngine(
       k: DEPTH_K,
       perspective: SPACE_3D_PERSPECTIVE_PX,
       ink: OUTLINE,
+      cheap: software,
     });
     const warmup = new ShaderWarmup(renderer);
     const later = laterMaterials();
@@ -77,6 +84,7 @@ export function useReal3DEngine(
       look,
       warmup,
       later: later.group,
+      software,
     };
     return () => {
       later.dispose();

@@ -79,7 +79,9 @@ void main() {
   // A character's pixels carry alpha 0.95 (game-figure.ts FIGURE_ALPHA): no occlusion speckle and no ink across its
   // facets inside its outline; its outline against the scene is kept.
   bool figure = c.a > 0.9 && c.a < 0.97;
+#ifdef OCCLUSION
   if (c.a >= 0.97) c.rgb *= occlusion(vUv);
+#endif
   bool edge = false;
   if (c.a > 0.9) {
     float l = texture2D(tColor, vUv - vec2(texel.x, 0.0)).a;
@@ -114,6 +116,12 @@ export function createOutlinePass(opts: {
   k: number;
   perspective: number;
   ink: number;
+  /**
+   * The cheap pass for software WebGL (3d-engine.md "Performance"): no multisampling and no occlusion, the ink kept.
+   * In software every sample and every texture read is CPU time: the occlusion's dozen reads a pixel and the four
+   * samples made each frame several times dearer there, enough to starve a second page on the same machine.
+   */
+  cheap?: boolean;
 }): OutlinePass {
   const depth = new THREE.DepthTexture(1, 1);
   const target = new THREE.WebGLRenderTarget(1, 1, {
@@ -121,11 +129,12 @@ export function createOutlinePass(opts: {
     minFilter: THREE.NearestFilter,
     magFilter: THREE.NearestFilter,
     // Smooth edges, as the browser draws the flat art.
-    samples: 4,
+    samples: opts.cheap ? 0 : 4,
   });
   const ink = new THREE.Color(opts.ink);
   const texel = new THREE.Vector2(1, 1);
   const material = new THREE.ShaderMaterial({
+    defines: opts.cheap ? {} : { OCCLUSION: 1 },
     uniforms: {
       tColor: { value: target.texture },
       tDepth: { value: depth },

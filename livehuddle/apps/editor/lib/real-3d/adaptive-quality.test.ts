@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FrameGovernor, QUALITY_RATIOS, startLevel } from './adaptive-quality';
+import { FrameGovernor, QUALITY_RATIOS, softwareGpu, startLevel } from './adaptive-quality';
 
 describe('startLevel', () => {
   it('starts a strong machine sharpest', () => {
@@ -12,6 +12,21 @@ describe('startLevel', () => {
   });
   it('starts software rendering at the softest', () => {
     expect(startLevel({ gpu: 'Google SwiftShader' })).toBe(QUALITY_RATIOS.length - 1);
+  });
+});
+
+describe('softwareGpu', () => {
+  it('names the renderers that draw on the CPU, and no GPU', () => {
+    expect(
+      softwareGpu({
+        gpu: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+      }),
+    ).toBe(true);
+    expect(softwareGpu({ gpu: 'llvmpipe (LLVM 15.0.7, 256 bits)' })).toBe(true);
+    expect(softwareGpu({ gpu: 'ANGLE (Apple, Apple M2 Pro)' })).toBe(false);
+    expect(softwareGpu({ gpu: 'ANGLE (Intel, Intel(R) UHD Graphics 620)' })).toBe(false);
+    expect(softwareGpu({ gpu: null })).toBe(false);
+    expect(softwareGpu({})).toBe(false);
   });
 });
 

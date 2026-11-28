@@ -73,7 +73,11 @@ export function litMaterial(
 }
 
 /** Adds the lights and the shadow catcher to a scene and makes the shared materials. */
-export function createLook(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Look {
+export function createLook(
+  scene: THREE.Scene,
+  renderer: THREE.WebGLRenderer,
+  opts: { software?: boolean } = {},
+): Look {
   renderer.shadowMap.enabled = true;
   // PCF, which three (0.18x) swaps a PCFSoftShadowMap for at its first draw anyway: set before anything compiles, so
   // the programs compiled ahead of that draw (shader-warmup.ts) are the ones it uses.
@@ -106,6 +110,15 @@ export function createLook(scene: THREE.Scene, renderer: THREE.WebGLRenderer): L
   catcher.receiveShadow = true;
   catcher.frustumCulled = false;
   scene.add(sky, sun, sun.target, catcher);
+  // Software WebGL (adaptive-quality.ts softwareGpu) casts no sun shadow (3d-engine.md "Performance"): the map is drawn
+  // again every frame at thirteen times the screen's pixels, and each lit pixel reads it again, the largest share of a
+  // software frame left once the ink pass is the cheap one (measured 2026-11-28). The contact shadows under the pieces
+  // and the figures' own still ground them.
+  if (opts.software) {
+    renderer.shadowMap.enabled = false;
+    sun.castShadow = false;
+    catcher.visible = false;
+  }
   const mats = {
     solid: litMaterial(),
     glass: litMaterial({ transparent: true, opacity: 0.22, depthWrite: false }),

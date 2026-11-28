@@ -121,10 +121,16 @@ export function eachFrameEnd(
 /**
  * Whether this frame draws (3d-engine.md "Frame pacing"): a frame whose view moved always does; otherwise at most 60
  * a second while busy and 30 once calm, a little early being fine since a screen's frames never land exactly on the
- * gap.
+ * gap. In software WebGL (`software`, adaptive-quality.ts softwareGpu) every frame is CPU time the page needs for
+ * everything else, so it draws at most 30 a second while busy and 10 once calm.
  */
-export function frameDue(sinceLastMs: number, busy: boolean, viewMoved: boolean): boolean {
+export function frameDue(
+  sinceLastMs: number,
+  busy: boolean,
+  viewMoved: boolean,
+  software = false,
+): boolean {
   if (viewMoved) return true;
-  const gap = busy ? 1000 / 60 : 1000 / 30;
+  const gap = software ? (busy ? 1000 / 30 : 1000 / 10) : busy ? 1000 / 60 : 1000 / 30;
   return sinceLastMs >= gap - 3;
 }

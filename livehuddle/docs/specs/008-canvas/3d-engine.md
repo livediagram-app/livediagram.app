@@ -610,6 +610,24 @@ The 3D view's budget holds: 60 fps on a mid laptop on Virtual Office, 30 fps on 
   screen's rate, and 30 once the scene is calm (nobody moving, the camera still, no wall or roof easing, no moment
   playing, no pointer or key for 0.6 s), so idle breathing, grass and pets go on at half the cost. Measured on Team Pod
   in Brave on a 144 Hz screen, idle: page scripts 9.0% of a core before, 3.9% after.
+- **Software WebGL draws the cheap scene**: on a machine whose WebGL draws on the CPU (SwiftShader, llvmpipe: no
+  usable GPU, a virtual machine, a remote desktop, a blocklisted driver, CI's runners), every pixel and every frame is
+  time the page needs for everything else. There the scene keeps its models, light and ink but casts no sun shadow (the
+  pieces' contact shadows and the figures' own still ground them), drops the ink pass's multisampling and its
+  occlusion, and draws at a pixel ratio of 1. It paces itself at 30 frames a second while busy and 10 once calm, and
+  its endless motion (breathing, grass, pets, cars, idle Screens) rests once nothing has stirred it for 0.6 s, so a
+  still scene sleeps even with people in it; anything that stirs it (a pointer, a key, a figure walking, a change to
+  the board) draws again at once, and a door or a moment plays to its end. On every device the screen's canvas itself
+  is not multisampled: it only ever gets the ink pass's one screen quad, so its smoothing did nothing but cost a
+  resolve each frame. Measured 2026-11-28 in headless Chromium (SwiftShader) at 1440 x 860 on a Space of 20 pieces
+  with you walking: a pointer move took 153 ms before and 34 ms after with one page open, 437 ms and 35 ms with two;
+  the page's own frames went from 19 to 60 a second with one page and from 7 to 59 with two, and the still scene's
+  GPU process from about 5 busy cores to under 1. Before, two pages on CI's four cores starved each other until the
+  two-person specs timed out.
+- **A whole board lifted leaves nothing behind**: a piece a drag carries is lifted out of the scene's one geometry and
+  drawn on its own; once every piece is lifted (a whole board dragged, by you or a collaborator) the geometry they left
+  is not drawn at all, where before every vertex of it was still drawn, collapsed. Measured 2026-11-28 on a 15-move
+  drag of 250 desks: 32.8 million vertices drawn before, 19.5 million after.
 - **A still scene draws nothing** ([Canvas performance](canvas-performance.md#a-still-space-does-nothing)): once
   nothing in it moves (no character, so no breathing; no grass, dog, car, idle Screen, moment, or door open or
   swinging), the view is still and nothing has stirred it for 0.6 s, the scene asks for no frame at all. A pointer, a
