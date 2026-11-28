@@ -93,7 +93,9 @@ large in the middle at its own aspect, and a toolbar along its top.
 
 The board's face in the [3D view](../008-canvas/3d-engine.md) shows the current drawing as a picture on its writing
 area, legible from the Walk camera's zoom. The picture is drawn again only when the marks change, at most four times
-a second, and a board out of the scene holds no picture. The face is unlit, as a Screen's glass is, so it reads white
+a second, and a board out of the scene holds no picture. A blank board shows the same faint **Draw Here** as on the
+canvas, so the face mirrors the flat one: one picture drawn once and shared by every blank board on the tab (a Plan
+Board's face never shows it). The face is unlit, as a Screen's glass is, so it reads white
 under any of the scene's light, day or night, never the grey a lit white wall turns facing away from the sun.
 
 ## Share roles

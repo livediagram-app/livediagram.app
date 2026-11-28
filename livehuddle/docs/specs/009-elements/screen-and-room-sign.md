@@ -166,6 +166,9 @@ A small plaque by a room's door: the room's name over a status line with a colou
   as real objects are (the owner, 2026-11-17: "it isn't in keeping with the aesthetic").
 - **In 3D** its plaque carries its room's name in dark ink, crisp at every zoom, over its status lamp
   ([Room names read in 3D](../008-canvas/3d-engine.md#room-names-read-in-3d)); renaming the room renames the plaque.
+  Its lamp and enamel strip follow the status as on the flat sign (green Free, amber In Use, red Do Not Disturb): the
+  model is built green, and an In Use or Do Not Disturb sign gets a lit lamp and strip in its colour laid over it,
+  written only when a sign's status changes, never per frame (`components/canvas/real-3d/sign-lamps.ts`).
 
 - **Default 120 × 64**, aspect locked. Placed freely beside a door (snapping onto the nearest Door or doorway is a
   follow-up, Not in scope). Not a destination, never blocks walking, takes no label of its own: its name is its room's.
@@ -223,7 +226,7 @@ A small plaque by a room's door: the room's name over a status line with a colou
   - **The colours stay the sign's three**: Free green, In Use amber, Do Not Disturb red. The request asked for red for
     In Use; red is kept for a shut pod's Do Not Disturb so the two read apart from across the room (a decision for the
     owner to overturn).
-  - **In Real 3D** the plaque keeps its name and status lamp; the faces and the tag are the flat canvas's (Not in
+  - **In Real 3D** the plaque keeps its name and its status lamp in the status's colour; the faces and the tag are the flat canvas's (Not in
     scope).
 - **How long** counts from when this viewer first saw the room go from empty to in use, never stored and never sent:
   presence carries where people stand, not when they arrived. A viewer who opens the Space while a room is already in

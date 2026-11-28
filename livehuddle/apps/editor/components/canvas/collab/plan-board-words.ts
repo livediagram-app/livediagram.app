@@ -13,6 +13,8 @@ export const planBoardWords = {
   locked: 'Locked Plan',
   lockedLine: "You don't have access to this plan.",
   noPlanYet: 'No Plan Yet',
+  // The reader's line under its title, opened with no plan chosen.
+  readerLine: 'A plan from liveplanner, live on the wall once an Editor chooses one.',
   gone: 'No Longer There',
   // The menu.
   firstBoard: 'First Board',

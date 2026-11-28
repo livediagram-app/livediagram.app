@@ -4,7 +4,8 @@
 // its drawing"): each board's marks painted (paint-board.ts) onto a canvas texture of its own, laid as a quad over the
 // face its model marks (models/whiteboard.ts, scene-pieces.ts `posterPictures`). A board's texture is redrawn only
 // when its marks change, at most once per BOARD_REDRAW_MS however fast they land, and never per frame; a blank board
-// (and a Plan Board, never marked) shows the writing area's white, no texture held. The face is unlit, as a Screen's
+// shows the faint Draw Here its flat face shows, one texture painted once and shared by every blank board, and a Plan
+// Board (never marked) the writing area's white with no texture. The face is unlit, as a Screen's
 // glass is, so it reads white under any light. Released when its board goes or the layer closes.
 
 import * as THREE from 'three';
@@ -17,8 +18,15 @@ export const BOARD_TEXTURE_H = Math.round((BOARD_TEXTURE_W * BOARD_H) / BOARD_W)
 /** The least time between two redraws of one board's texture. */
 export const BOARD_REDRAW_MS = 250;
 
-/** A board's face (twelve numbers: four corners) and its marks now. */
-export type BoardFaceEntry = { corners: readonly number[]; marks: readonly WhiteboardMark[] };
+/** A board's face (twelve numbers: four corners), its marks now and whether a blank one says Draw Here (a Whiteboard). */
+export type BoardFaceEntry = {
+  corners: readonly number[];
+  marks: readonly WhiteboardMark[];
+  hint?: boolean;
+};
+
+/** The blank board's line, as its flat face draws it (WhiteboardFace.tsx): 36 px semibold slate at 55%, centred. */
+const HINT = { text: 'Draw Here', size: 36, colour: 'rgba(148, 163, 184, 0.55)', baseline: 12 };
 
 export type BoardFaces = {
   object: THREE.Group;
@@ -48,6 +56,9 @@ const browserHost: BoardFaceHost = {
 type Held = {
   mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   key: string;
+  hint: boolean;
+  /** Its own drawing's texture, once it has marks. */
+  tex: THREE.CanvasTexture | null;
   marks: readonly WhiteboardMark[];
   drawn: readonly WhiteboardMark[] | null;
   canvas: ReturnType<BoardFaceHost['canvas']>;
@@ -62,14 +73,42 @@ export function createBoardFaces(host: BoardFaceHost = browserHost): BoardFaces 
   const held = new Map<string, Held>();
   let hidden: ReadonlySet<string> = new Set();
   let count = 0;
+  // The one Draw Here texture every blank Whiteboard shares, painted the first time a blank board shows.
+  let hintTex: THREE.CanvasTexture | null | undefined;
+  const hintTexture = (): THREE.CanvasTexture | null => {
+    if (hintTex !== undefined) return hintTex;
+    hintTex = null;
+    const canvas = host.canvas();
+    if (!canvas) return null;
+    canvas.width = BOARD_TEXTURE_W;
+    canvas.height = BOARD_TEXTURE_H;
+    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D | null;
+    if (!ctx || typeof ctx.fillText !== 'function') return null;
+    const k = BOARD_TEXTURE_H / BOARD_H;
+    ctx.fillStyle = WHITEBOARD_TONES.surface;
+    ctx.fillRect(0, 0, BOARD_TEXTURE_W, BOARD_TEXTURE_H);
+    ctx.font = `600 ${Math.round(HINT.size * k)}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = HINT.colour;
+    ctx.fillText(HINT.text, BOARD_TEXTURE_W / 2, (BOARD_H / 2 + HINT.baseline) * k);
+    hintTex = new THREE.CanvasTexture(canvas as HTMLCanvasElement);
+    hintTex.colorSpace = THREE.NoColorSpace;
+    hintTex.anisotropy = 4;
+    return hintTex;
+  };
 
-  // A drawn board shows its texture as painted (white), a blank one the writing area's own white with no texture.
+  // A drawn board shows its texture as painted (white); a blank Whiteboard the shared Draw Here, and a Plan Board the
+  // writing area's own white with no texture.
   const showIfDrawn = (id: string, h: Held) => {
-    const drawn = !!h.mesh.material.map && h.drawn !== null && h.drawn.length > 0;
-    h.mesh.material.color.set(drawn ? 0xffffff : WHITEBOARD_TONES.surface);
-    if (!drawn && h.mesh.material.map) {
-      h.mesh.material.map.dispose();
-      h.mesh.material.map = null;
+    const drawn = !!h.tex && h.drawn !== null && h.drawn.length > 0;
+    if (!drawn && h.tex) {
+      h.tex.dispose();
+      h.tex = null;
+    }
+    const map = drawn ? h.tex : h.hint ? hintTexture() : null;
+    h.mesh.material.color.set(map ? 0xffffff : WHITEBOARD_TONES.surface);
+    if (h.mesh.material.map !== map) {
+      h.mesh.material.map = map;
       h.mesh.material.needsUpdate = true;
     }
     h.mesh.visible = !hidden.has(id);
@@ -92,16 +131,13 @@ export function createBoardFaces(host: BoardFaceHost = browserHost): BoardFaces 
       if (!ctx) return;
       paintBoard(ctx, h.marks, BOARD_TEXTURE_W, BOARD_TEXTURE_H);
       count += 1;
-      let tex = h.mesh.material.map;
-      if (!tex) {
-        tex = new THREE.CanvasTexture(h.canvas as HTMLCanvasElement);
+      if (!h.tex) {
+        h.tex = new THREE.CanvasTexture(h.canvas as HTMLCanvasElement);
         // The renderer draws colours as given (Real3DLayer: no colour management), so the board's are too.
-        tex.colorSpace = THREE.NoColorSpace;
-        tex.anisotropy = 4;
-        h.mesh.material.map = tex;
-        h.mesh.material.needsUpdate = true;
+        h.tex.colorSpace = THREE.NoColorSpace;
+        h.tex.anisotropy = 4;
       }
-      tex.needsUpdate = true;
+      h.tex.needsUpdate = true;
     }
     showIfDrawn(id, h);
   };
@@ -128,7 +164,7 @@ export function createBoardFaces(host: BoardFaceHost = browserHost): BoardFaces 
 
   const release = (id: string, h: Held) => {
     if (h.timer) host.cancel(h.timer);
-    h.mesh.material.map?.dispose();
+    h.tex?.dispose();
     h.mesh.material.dispose();
     h.mesh.geometry.dispose();
     group.remove(h.mesh);
@@ -159,6 +195,8 @@ export function createBoardFaces(host: BoardFaceHost = browserHost): BoardFaces 
           h = {
             mesh,
             key: '',
+            hint: !!entry.hint,
+            tex: null,
             marks: entry.marks,
             drawn: null,
             canvas: null,
@@ -169,6 +207,7 @@ export function createBoardFaces(host: BoardFaceHost = browserHost): BoardFaces 
           group.add(mesh);
         }
         place(h, entry.corners);
+        h.hint = !!entry.hint;
         h.marks = entry.marks;
         schedule(id, h);
       }
@@ -186,6 +225,8 @@ export function createBoardFaces(host: BoardFaceHost = browserHost): BoardFaces 
     redraws: () => count,
     dispose() {
       for (const [id, h] of [...held]) release(id, h);
+      hintTex?.dispose();
+      hintTex = undefined;
     },
   };
 }

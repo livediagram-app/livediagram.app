@@ -77,7 +77,7 @@ import { useSceneWalls } from './useSceneWalls';
 import { useWallsFollowDrag } from './useWallsFollowDrag';
 import { wallMoves } from '@/lib/real-3d/wall-drag';
 import { useSceneClocks } from './useSceneClocks';
-import { useSceneFocusLights } from './useSceneFocusLights';
+import { useSceneStatusLights } from './useSceneFocusLights';
 import { usePlacingPreview } from './usePlacingPreview';
 import { useSceneGrass } from './useSceneGrass';
 import { useSceneWildlife } from './useSceneWildlife';
@@ -306,8 +306,8 @@ export default function Real3DLayer({
     markSelection,
   );
   useSceneClocks(engineRef, staticRef, elements, pieceBase, paletteKey);
-  // The Focus Lights' lit domes, written when a light changes (useSceneFocusLights.ts).
-  useSceneFocusLights(engineRef, pieceBase);
+  // The Focus Lights' domes and the Room Signs' lamps, each written when a status changes (useSceneFocusLights.ts).
+  useSceneStatusLights(engineRef, pieceBase);
   usePlacingPreview(engineRef, canvasRef, staticRef, elements, walls);
   const grassRef = useSceneGrass(engineRef, elementsRef, surfaceRef, lawnKey);
   // The birds, pigeons, butterflies and ducks out of doors (wildlife.md), found again only when their places change.
@@ -357,8 +357,8 @@ export default function Real3DLayer({
           selfFeet,
           () => s.lift(id),
           performance.now(),
-          // A wall piece plays on the wall it hangs on.
-          elementsRef.current,
+          elementsRef.current, // A wall piece plays on the wall it hangs on.
+          s.lift,
         );
         stir();
       }
@@ -719,7 +719,7 @@ export default function Real3DLayer({
       const doorsAwake = staticRef.current.doors.update(standing, now, dt * 1000);
       // The sun follows the middle of the view (your feet when walking), so its shadows cover what you see.
       selfFeet = self;
-      fx.update(now);
+      fx.update(now, staticRef.current.lift);
       if (fx.active) stir();
       // Cars, wildlife, rivers, trains, buses, food trucks and fountains keep the scene awake.
       const outdoorsMoving = movers.update(e.camera.projectionMatrix, standing);

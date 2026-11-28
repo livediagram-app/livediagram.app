@@ -59,8 +59,7 @@ const PROMOTIONS = [
 function turnLine(game: BoardGame): string {
   const end = boardEndLine(game);
   if (end) return end;
-  if (game.moves.length === 0 && !game.white && !game.black)
-    return `${game.rules === 'chess' ? 'Chess' : 'Draughts'}. Sit at the table to play.`;
+  // A new game says whose move it is too: the status line under the board asks a spectator to sit, never a sitter.
   const side = sideToMove(game);
   const who = game[side]?.name;
   return `${boardSideName(game.rules, side)} to move${who ? `: ${who}` : ''}.`;

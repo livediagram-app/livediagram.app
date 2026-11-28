@@ -27,10 +27,25 @@ export function kindLabel(el: Element): string {
   return 'Element';
 }
 
+// Kinds whose stored word is not the piece's name (the palette's), so a selection, a reader and a screen reader
+// never call a Team Garden a "Garden bed".
+const KIND_NAMES: Readonly<Record<string, string>> = {
+  'garden-bed': 'Team garden',
+  'photo-wall': 'Team photo wall',
+  'ping-pong-table': 'Ping-pong table',
+};
+
 /** A shape kind as prose: hyphenated kinds read as words ('pie-chart' → 'Pie chart'). */
 export function shapeKindLabel(kind: string): string {
+  const named = KIND_NAMES[kind];
+  if (named) return named;
   const s = kind.split('-').join(' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** A name in Title Case, for a dialog's title ('Plan board' → 'Plan Board'); hyphenated words keep their hyphen. */
+export function titleCase(name: string): string {
+  return name.replace(/(^|[\s-])(\p{Ll})/gu, (_m, gap: string, c: string) => gap + c.toUpperCase());
 }
 
 export function article(label: string): 'a' | 'an' {

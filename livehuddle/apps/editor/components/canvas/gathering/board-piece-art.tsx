@@ -22,7 +22,10 @@ export function BoardPiece({ rules, piece }: { rules: 'chess' | 'draughts'; piec
         className="relative select-none font-serif text-[min(9vw,40px)] leading-none"
         style={{
           color: white ? '#efe3c8' : '#5b3a24',
-          WebkitTextStroke: white ? '1px #3f2a1a' : '1px #efe3c8',
+          // The outline is painted under the fill: on top, it filled a king's and a queen's inner strokes, so a black
+          // king read white and a white one black (Chrome on macOS, 2026-11-28).
+          WebkitTextStroke: white ? '2px #3f2a1a' : '2px #efe3c8',
+          paintOrder: 'stroke fill',
         }}
       >
         {GLYPH[piece.toLowerCase()]}

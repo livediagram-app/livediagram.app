@@ -28,6 +28,26 @@ describe('MomentFx', () => {
       expect(restore.mock.calls.length).toBe(lift.mock.calls.length);
     });
 
+  it('lifts a piece out of a rebuilt geometry too, so a Balloons burst never shows the balloons twice', () => {
+    const scene = new THREE.Scene();
+    const fx = new MomentFx(scene, new THREE.MeshStandardMaterial());
+    const first = vi.fn();
+    const second = vi.fn();
+    const lift = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const geometryA = {};
+    const geometryB = {};
+    fx.start(piece('balloons'), 'balloons', 1, null, lift, 0, undefined, geometryA);
+    fx.update(100, geometryA);
+    expect(lift).toHaveBeenCalledTimes(1);
+    // The burst is stored on the piece, so the pieces are rebuilt while it plays: lifted again, once.
+    fx.update(200, geometryB);
+    fx.update(300, geometryB);
+    expect(lift).toHaveBeenCalledTimes(2);
+    fx.update(MOMENT_MS.balloons ?? 1600);
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+  });
+
   it('plays from your side when it has no feet to go by, and a new start replaces the playing one', () => {
     const scene = new THREE.Scene();
     const fx = new MomentFx(scene, new THREE.MeshStandardMaterial());

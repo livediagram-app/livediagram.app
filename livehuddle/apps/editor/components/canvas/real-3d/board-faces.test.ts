@@ -130,4 +130,42 @@ describe('the Whiteboards in 3D', () => {
     faces.dispose();
     expect(faces.object.children).toHaveLength(0);
   });
+
+  it('shows a blank Whiteboard the Draw Here its flat face shows, one texture shared by every blank board', () => {
+    const { h, canvases } = host();
+    const fillText = vi.fn();
+    h.canvas = () => {
+      const c = { width: 0, height: 0, getContext: () => ({ fillText, fillRect: () => {} }) };
+      canvases.push(c);
+      return c;
+    };
+    const faces = createBoardFaces(h);
+    faces.set(
+      new Map([
+        ['a', { corners: CORNERS, marks: [], hint: true }],
+        ['b', { corners: CORNERS, marks: [], hint: true }],
+        // A Plan Board's face never says Draw Here.
+        ['plan', { corners: CORNERS, marks: [] }],
+      ]),
+    );
+    const [a, b, plan] = faces.object.children as THREE.Mesh<
+      THREE.BufferGeometry,
+      THREE.MeshBasicMaterial
+    >[];
+    expect(fillText).toHaveBeenCalledTimes(1);
+    expect(fillText.mock.calls[0]![0]).toBe('Draw Here');
+    expect(canvases).toHaveLength(1);
+    expect(a!.material.map).not.toBeNull();
+    expect(b!.material.map).toBe(a!.material.map);
+    expect(a!.material.color.getHex()).toBe(0xffffff);
+    expect(plan!.material.map).toBeNull();
+    // Its first mark swaps the hint for its own drawing; cleared, the hint comes back.
+    faces.set(new Map([['a', { corners: CORNERS, marks: [mark('x')], hint: true }]]));
+    const own = faces.object.children[0] as THREE.Mesh<
+      THREE.BufferGeometry,
+      THREE.MeshBasicMaterial
+    >;
+    expect(own.material.map).not.toBe(b!.material.map);
+    expect(own.material.map).not.toBeNull();
+  });
 });

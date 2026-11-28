@@ -9,6 +9,7 @@ import type { Element } from '@livehuddle/document';
 import { deskLightsNow, subscribeDeskLights } from '@/lib/office/focus-lights';
 import { frameToCanvas, pieceFrame } from '@/lib/real-3d/piece-frame';
 import { createFocusLights, type FocusLightPlace } from './focus-lights';
+import { useSceneSignLamps } from './sign-lamps';
 import type { Real3DEngine } from './useReal3DEngine';
 
 /** Each Focus Light's dome on the canvas: the middle of its model's frame. */
@@ -42,4 +43,13 @@ export function useSceneFocusLights(
       lights.dispose();
     };
   }, [engineRef, pieceBase]);
+}
+
+/** Every status light in the scene: the Focus Lights' domes and the Room Signs' lamps (sign-lamps.ts). */
+export function useSceneStatusLights(
+  engineRef: RefObject<Real3DEngine | null>,
+  pieceBase: readonly Element[],
+): void {
+  useSceneFocusLights(engineRef, pieceBase);
+  useSceneSignLamps(engineRef, pieceBase);
 }

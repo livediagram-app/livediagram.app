@@ -192,7 +192,7 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
   at 320 × 200, its proportions kept as every piece's are (sized like the Calendar Wall, with no size range of its
   own). Never blocks walking, never a destination, takes no label.
 - **Choosing the plan.** An Editor chooses it in **Show on the Plan Board**, the Screen's dialog with its File source
-  alone, listing **liveplanner plans only** (Paste a Share Link, Find a File and Recent, each kept to `liveplanner`:
+  alone and the Plan Board's own header art, listing **liveplanner plans only** (Paste a Share Link, Find a File and Recent, each kept to `liveplanner`:
   a pasted link to another app says **That isn't a plan**). It opens from the element menu's **Plan Board** section
   (**Choose**, **Clear** and, once chosen, **Open in liveplanner**).
   Choosing keeps the link (`liveItem`) and nothing of the plan's words: the board stores **no name**
@@ -214,7 +214,10 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
   - **In the Trash or gone**: **No Longer There**; a failure: **Couldn't show it just now**, with **Try Again** opened
     large.
   - **No plan chosen**: the still and **No Plan Yet**, for everyone (an Editor chooses one from the menu; the face
-    never reads the session's role, so it never redraws with the editor).
+    never reads the session's role, so it never redraws with the editor). Pressed while walking it opens in the
+    [reader](../008-canvas/avatar-mode.md#the-reader) titled **Plan Board**, under the Plan Board's own illustrated
+    header (a framed board of three columns of card bars, one card in the accent; `plan-board-hero-art.tsx`) with
+    the line "A plan from liveplanner, live on the wall once an Editor chooses one.", over a copy of its face.
 - **Live by push, never polled.** The frame is liveplanner's own live board, joined to the plan's realtime room, so a
   card moved or renamed reaches the wall as its people make it. livehuddle asks nothing on a timer. It goes live only
   while the board is on screen, with one of the page's live places (`LIVE_EMBEDS_MAX`, 3, shared with every Screen),

@@ -109,6 +109,11 @@ export function setMeetingLive(next: ReadonlyMap<string, MeetingLive>): void {
   emit();
 }
 
+/** Hear every change to any piece's snapshot (Real 3D's sign lamps, which read meetingLive again when one comes). */
+export function subscribeMeetingLive(listener: () => void): () => void {
+  return subscribe(listener);
+}
+
 export function meetingLive(id: string): MeetingLive | undefined {
   return pieces.get(id);
 }

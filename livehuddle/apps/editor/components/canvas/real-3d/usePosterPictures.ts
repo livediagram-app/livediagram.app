@@ -23,7 +23,10 @@ import { createBoardFaces, type BoardFaceEntry, type BoardFaces } from './board-
 const NO_MARKS: readonly WhiteboardMark[] = [];
 
 /** A Whiteboard's face rides the posters' places (its model marks it the same way) and draws its marks instead. */
-export type PictureEntry = PosterPictureEntry & { marks?: readonly WhiteboardMark[] };
+export type PictureEntry = PosterPictureEntry & {
+  marks?: readonly WhiteboardMark[];
+  hint?: boolean;
+};
 
 /** Whose pictures to read: the reader, the document and a visitor's share code (BoxedElementView's imageContext). */
 export type PosterPictureSource = { ownerId: string; documentId: string; shareCode: string | null };
@@ -39,7 +42,7 @@ export function posterEntries(
     // A Whiteboard (whiteboard.md "In 3D"): its marks, the same array while none change, so its texture is kept. A
     // Plan Board's face is the same unlit white face with no marks (team-pieces.md "Plan Board").
     if (el?.type === 'shape' && isWhiteboardShape(el.shape))
-      out.set(id, { corners, imageId: null, marks: el.whiteboardMarks ?? NO_MARKS });
+      out.set(id, { corners, imageId: null, marks: el.whiteboardMarks ?? NO_MARKS, hint: true });
     else if (el?.type === 'shape' && el.shape === 'plan-board')
       out.set(id, { corners, imageId: null, marks: NO_MARKS });
     else out.set(id, { corners, imageId: posterPicture(el) });
@@ -127,7 +130,7 @@ export function usePosterPictures(
         const posters = new Map<string, PosterPictureEntry>();
         const faces = new Map<string, BoardFaceEntry>();
         for (const [id, e] of entries)
-          if (e.marks) faces.set(id, { corners: e.corners, marks: e.marks });
+          if (e.marks) faces.set(id, { corners: e.corners, marks: e.marks, hint: e.hint });
           else posters.set(id, e);
         last.current = posters;
         pictures.current?.set(posters);

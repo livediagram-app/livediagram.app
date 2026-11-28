@@ -26,6 +26,7 @@ import {
 import { isScreenLink, normalisedScreenLink } from '@/lib/screen-link';
 import { screenWords as words } from '@/components/canvas/collab/screen-words';
 import { planBoardWords } from '@/components/canvas/collab/plan-board-words';
+import { planBoardHeroArt } from '@/components/canvas/collab/plan-board-hero-art';
 
 const PLANS_ONLY = ['liveplanner'] as const;
 
@@ -96,7 +97,7 @@ export function ScreenSourceDialog({
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="lg" className="max-h-[90vh]">
       <HeroDialogHeader
-        art={liveEmbedPickerHeroArt}
+        art={plansOnly ? planBoardHeroArt : liveEmbedPickerHeroArt}
         titleId={titleId}
         title={plansOnly ? planBoardWords.dialogTitle : words.dialogTitle}
         subtitle={plansOnly ? planBoardWords.dialogSubtitle : words.dialogSubtitle}
