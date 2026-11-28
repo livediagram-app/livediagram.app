@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@liveworkspace/vitest-config": "workspace:*",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "next": "^16.4.6"
