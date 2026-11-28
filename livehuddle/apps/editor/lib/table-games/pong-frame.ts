@@ -55,6 +55,25 @@ export function pongFrame(facing: SeatFacing): PongFrame {
   };
 }
 
+/** The game panel's table on its own grid (social-pieces.md "The game panel"): seen from above, as long as a real table
+ *  is wide to deep (274 by 152.5 cm), with a margin for the paddles and the ball at its ends and sides. */
+export const PANEL_TABLE = { x: 12, y: 8, w: 184, h: 102 } as const;
+const PANEL_GRID = {
+  width: PANEL_TABLE.w + 2 * PANEL_TABLE.x,
+  height: PANEL_TABLE.h + 2 * PANEL_TABLE.y,
+};
+
+/** The panel's frame: the left seat's end on the left whatever the piece's facing, the paddles moving down it. */
+export function panelPongFrame(): PongFrame {
+  const table: Box = { ...PANEL_TABLE };
+  return {
+    grid: PANEL_GRID,
+    table,
+    across: 'y',
+    at: (along, side) => ({ x: table.x + along * table.w, y: table.y + side * table.h }),
+  };
+}
+
 /** How long a paddle is drawn, on the grid: the model's length across the table. */
 export function paddleLength(frame: PongFrame, half: number): number {
   return half * 2 * (frame.across === 'y' ? frame.table.h : frame.table.w);

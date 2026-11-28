@@ -43,6 +43,11 @@ Derived from [Social pieces](../social-pieces.md).
 | `apps/editor/lib/table-games/pong-session.ts`                    | `PongSession`: one table's game on one screen: seats, trust, your moments, the silent rule, the scoreboard       |
 | `apps/editor/components/canvas/collab/usePingPong.ts`            | The session wired to the seats, the inbox, the keys and one rAF loop that draws through refs                     |
 | `apps/editor/components/canvas/collab/PingPongGame.tsx`          | The ball, both paddles, the scoreboard and your paddle's pointer control, over the table's art (a social face)   |
+| `apps/editor/components/canvas/collab/PongCourt.tsx`             | `PongPieces` (both paddles and the ball on a frame), `usePongRefs`, `drawPong`: one drawing moved through refs   |
+| `apps/editor/components/canvas/collab/PongScoreboard.tsx`        | `Scoreboard` (on the table's art, or `inline` in the panel) and `scoreboardText`                                 |
+| `apps/editor/components/canvas/collab/PingPongPanel.tsx`         | The game panel: the scoreboard, the table from above, the seats, the hint, a player's pointer control            |
+| `apps/editor/components/canvas/collab/PingPongHeroArt.tsx`       | The panel's hero art (`ping-pong`): a table from above, a paddle at each end, the ball bobbing twice             |
+| `apps/editor/components/canvas/collab/usePieceOpenKeys.ts`       | Enter / Space open the piece whose bubble shows (the Arcade Machine's panel, the Ping-Pong Table's)              |
 | `apps/editor/lib/table-games/game-camera.ts`                     | `gameCameraView`, `GAME_CAMERA`: the view that brings a game table close on a small screen, or null (pure)       |
 | `apps/editor/components/canvas/collab/useTableGameCamera.ts`     | Glides in when you sit down to play on a small screen, and back when you stand, unless you zoomed meanwhile      |
 | `packages/avatar/src/key-claims.ts`                              | `claimAvatarKeys`, `avatarKeyClaimed`: keys a piece takes from the walk and the action keys while it holds them  |
@@ -235,13 +240,43 @@ widthShare 0.6 / box.width, canvas.height * heightShare 0.5 / box.height)` and t
   `playing` turns false or the face unmounts it glides back to `before` only while the zoom is still `set`'s (a zoom
   of your own while sitting holds). No viewport store (a preview, a test), nothing runs.
 
+### The game panel (Real 3D)
+
+- **Proximity** (`useSocialPieces`): the board's `ping-pong-table`s are listed once per board change; each move of your
+  feet asks `pingPongAt(feet, tables)` for the first whose box grown by `PING_PONG_REACH` (24) on every side holds
+  them (a seat at either end is inside), and `setNearPingPong` changes a one-id store only when the answer does, so
+  `useNearPingPong(id)` re-renders only the table it concerns.
+- **The bubble** (`PingPongGame`): with `useNearPingPong(id) || mine` (usePingPong's `mine`: you hold a seat as a
+  player) and the panel shut, one `<button data-pong-press>` portalled by `PieceBubblePortal` over the characters,
+  `pieceBubbleSide('above')`, the `lh-coin-bubble` rise, `pieceControlProps`, labelled **Play Ping-Pong** for `mine`,
+  else **Watch Ping-Pong**. `usePieceOpenKeys(near && !open, open)` (the Arcade's Enter / Space handling, moved out of
+  `ArcadeFace` and shared) opens it from the keyboard. Open is the face's own state.
+- **One session, two drawings**: the face keeps two `usePongRefs()`, the table's and the panel's, and the one `draw`
+  it hands `usePingPong` calls `drawPong` for each (the table's frame and `PANEL_FRAME`, `panelPongFrame()` built once
+  at module level); `drawPong` returns at once while a drawing's refs are empty, so a shut panel costs a frame one
+  check. `usePingPong(id, draw, frame.across, open)`: while the panel is open its keys run on `y` (W/S, Up/Down) and
+  are not refused for `walkInputBlocked()` (the panel's own modal guard), still refused in a field.
+- **The panel** (`PingPongPanel`, `ReaderShell` with `hero={pingPongHeroArt}`, which draws `HeroDialogHeader` in the
+  light tone's header, `max-w-[560px]`, `initialFocus="container"`, `data-pong-panel`): a 36 px row with `Scoreboard
+inline` while both seats are held and the status is not `rest`, else a neutral `role="status"`
+  (`data-pong-status="waiting"`) reading `waitingText` (one seat held: **Waiting for a Second Player**, else **Waiting
+  for Players**); an SVG on `PANEL_TABLE`'s grid (`x 12, y 8, w 184, h 102`, a margin of 12 and 8, 208 by 118) with
+  the green top, its centre line and the net, and `PongPieces` (a paddle only for a held seat) under full motion; for
+  `mine` under full motion an `absolute inset-0` control (`cursor-ns-resize`, `touch-none`, `data-pong-control`) that
+  sets your axis by `framePointerAxis(PANEL_FRAME, …)` on `pointerdown` (capturing) and `pointermove`; the two seats
+  (`data-pong-seat`, the player's name, **You** with `data-pong-seat-self`, in `IDENTITY_FILL`, or a dashed
+  **Waiting**); and one hint line (`panelHint`): **Viewers Watch the Game** for a Viewer (`can.level` view, the only
+  editor context read, by the open panel alone), the line to sit for a watcher, the reduced-motion line, or how to
+  move the paddle. The subtitle is `panelSubtitle`: `You vs Ann` with both seats held, else **Two players, first to
+  11**. Every state draws the same rows, so the panel keeps its height.
+
 ### Ping-pong performance and limits
 
 - A frame at a table with a game: one `tick` (a handful of comparisons, one `Math.exp`, at most one `ballAt`) and
   three `setAttribute` calls; no allocation beyond the ball's point and three short strings, and no React render. The
   unit test runs 100,000 ticks with `ball()` inside 300 ms of CPU (`cpuMsOf`).
 - A table with an empty seat runs nothing per frame. A table re-renders only when its players or its scoreboard
-  change.
+  change, or its bubble comes or goes. An open panel adds three `setAttribute` calls a frame; a shut one, one check.
 - Network: a moving paddle at most 20 `game-input` a second, a still one none during a game and one a second while
   waiting; one `game-event` per moment (about one a second in a rally). The ball never goes over the wire.
 

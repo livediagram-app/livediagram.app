@@ -14,16 +14,19 @@ import {
 // and a guest walk into a Space, sit at either end of a Ping-Pong Table, and play to 11, each moving their paddle with
 // the mouse over the table. The owner meets every ball but the first one served to them; the guest misses every
 // ball. Both screens must end on the same won game with the same score: the ball is simulated on each screen from
-// the moments the room relays, so this is the one check of the whole wire end to end.
+// the moments the room relays, so this is the one check of the whole wire end to end. The Space draws in Real 3D,
+// where the table's model hides the game on its face, so each player opens the table's game panel from its Play
+// Ping-Pong bubble and plays there ("The game panel").
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? '/api';
 const CANVAS = '[data-canvas-a11y-root]';
 const SPACE = 'team-pod';
 const TABLE = 'pp';
-// The table top on the art's grid (PING_PONG_TOP in @livehuddle/document): the paddle's 0 to 1 runs down it.
-const GRID_H = 112;
-const TOP_Y = 30;
-const TOP_H = 44;
+// The table top on the game panel's grid (PANEL_TABLE in lib/table-games/pong-frame.ts): the paddle's 0 to 1 runs
+// down it.
+const GRID_H = 118;
+const TOP_Y = 8;
+const TOP_H = 102;
 
 async function personIn(browser: Browser, baseURL: string, owner: string | null): Promise<Page> {
   const ctx = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 } });
@@ -40,21 +43,25 @@ async function personIn(browser: Browser, baseURL: string, owner: string | null)
 
 const self = (page: Page) => page.locator('[data-avatar="self"]');
 const table = (page: Page) => page.locator(`[data-element-id="${TABLE}"]`).first();
-const board = (page: Page) => table(page).getByRole('status');
+const panel = (page: Page) => page.getByRole('dialog', { name: 'Ping-Pong' });
+const board = (page: Page) => panel(page).getByRole('status');
 
-// Walk to one end of the table and sit there: a walking click near that end, then the seat it arrives at.
+// Walk to one end of the table and sit there: a walking click near that end, then the seat it arrives at. Sitting to
+// play shows the table's Play Ping-Pong bubble (Watch Ping-Pong until then); its press opens the game panel, your
+// seat in it reading You.
 async function sitAt(page: Page, end: 'left' | 'right'): Promise<void> {
   const box = (await table(page).boundingBox())!;
   const x = box.x + box.width * (end === 'left' ? 0.08 : 0.92);
   await page.mouse.click(x, box.y + box.height * 0.62);
-  await expect(table(page).getByRole('img', { name: /\bYou\b.* sitting$/ })).toBeVisible({
-    timeout: 15_000,
-  });
+  await page.getByRole('button', { name: 'Play Ping-Pong' }).click({ timeout: 15_000 });
+  await expect(panel(page).locator(`[data-pong-seat="${end === 'left' ? 0 : 1}"]`)).toHaveText(
+    'You',
+  );
 }
 
 // The ball's height on the table, 0 to 1, from its drawn transform; null while there is none.
 async function ballY(page: Page): Promise<number | null> {
-  return page
+  return panel(page)
     .locator('[data-pong-ball]')
     .evaluate(
       (g, [top, h]) => {
@@ -77,7 +84,7 @@ async function paddleTo(page: Page, control: Locator, axis: number): Promise<voi
 
 // One player's hand until the game is won: `meets` follows the ball, otherwise keeps away from it.
 async function play(page: Page, meets: (score: string) => boolean): Promise<void> {
-  const control = page.locator('[data-pong-control]');
+  const control = panel(page).locator('[data-pong-control]');
   const deadline = Date.now() + 150_000;
   while (Date.now() < deadline) {
     const status = await board(page)

@@ -212,6 +212,10 @@ not laggy.
   within 34 canvas px of its footprint, and it goes dark as they stand.
 - **Clicking a standing piece** clicks that piece, wherever on its drawing the press lands: a
   press over a standing piece finds the nearest piece drawn under it before the floor.
+- **A game is played in its panel**: a piece's model draws none of what its flat face drew (the Ping-Pong Table's ball,
+  paddles and score), so the game opens in a centred panel from the piece's bubble, as the Arcade Machine's does
+  ([Social pieces "The game panel"](../009-elements/social-pieces.md#the-game-panel)). The model itself stays as it is
+  and draws no ball, so a game costs the scene nothing per frame.
 - **It animates** with the tilt: the pieces rise as the walls fold up, and lie back down as the view flattens.
 - **Only near pieces stand**: the pieces in the view area (the walls' area, "Performance") stand; the rest lie flat
   in the distance, under the horizon's fog, and rise as the view comes near.

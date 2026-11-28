@@ -247,6 +247,44 @@ Only while you sit at the table, and only for your own paddle:
   behind plays as one facing down: **W** and **S**, **Arrow Up** and **Arrow Down**, and the pointer's height.
 - Your paddle moves on your screen at once, never waiting for the room.
 
+### The game panel
+
+The Space is drawn in [Real 3D](../008-canvas/3d-engine.md), where the table is its model and the game drawn over its
+flat drawing (the ball, the paddles, the score) does not show (2026-11-28). So the game is played in a panel, as the
+Arcade Machine's is ([The panel](#the-panel)):
+
+- **The bubble**: sitting at the table, or standing at it (your character's feet within 24 px of its box), shows a
+  bubble above it for you alone: **Play Ping-Pong** while you hold a seat as a player, **Watch Ping-Pong** otherwise
+  (someone standing by, or a Viewer sitting, whose seat counts as empty). It is drawn over the characters as the
+  Arcade's Insert Coin bubble is.
+- **Opening**: a press on the bubble, or **Enter** or **Space** while it shows and nothing else holds the keyboard (a
+  field, a dialog, a focused button). Sitting down does not open it by itself, so taking a seat never throws a dialog
+  over the Space.
+- **Its place**: centred over the dimmed canvas, as every reader is, 560 px wide (on a phone, the screen's width less
+  12 px each side), never at the top, the same height whatever the game's state. Its header is the [dialog hero
+  header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md) with its own art (a table seen from
+  above, a paddle at each end, the ball bobbing twice over the net, motion allowing), reading **Ping-Pong** and a line
+  saying who plays (**You vs Ann**; with a seat empty, **Two players, first to 11**), with a **Close** button.
+- **What it shows**: the table seen from above, its length across the panel, the left seat's end on the left and the
+  right seat's on the right whatever the piece's facing or the camera's turn. Under the table each end's seat: its
+  player's name in their colour (**You** for your own), or **Waiting** while it is empty. Over the table the ball and
+  both paddles, moving as the game does; above it the scoreboard, with the words the table's own scoreboard has
+  (Ready, the score in each player's colour, Motion Reduced, **<Name> Wins** or **You Win**). With a seat empty the
+  table rests (no ball) and the scoreboard's place reads **Waiting for a Second Player**, or **Waiting for Players**
+  with both empty (or both held before both screens are ready). Under it one line: how to move your paddle, **Sit at
+  an end of the table to play** for a watcher, or under reduced motion that this screen keeps the score only.
+- **Playing in it**: the panel's table is your paddle's control, as the table is in [Controls](#controls): the
+  pointer's height over it, or a finger dragging on it, moves your paddle, and **W** and **S** or **Arrow Up** and
+  **Arrow Down** move it, whatever the piece's facing (the panel's table always runs across). While the panel is open
+  it holds the keyboard (no walking, no shortcuts), so no key stands you up.
+- **Watching**: the same panel with no control: a watcher's pointer and keys move nothing. A Viewer's panel adds the
+  line **Viewers Watch the Game**.
+- **Closing**: **Escape**, the **Close** button, a press on the dim outside it, or the tab being left. Closing never
+  stands you up: your seat and the game go on, and the bubble opens it again. Standing up (any walk away) ends your
+  side as before, and an open panel shows that seat as Waiting.
+- Nothing else changes: the same game, the same room ops and the same share roles. The panel is a second view of the
+  table's one game on your screen, never a second game.
+
 ### On a small screen
 
 A phone or a narrow window (a canvas under 640 px wide) often opens zoomed out to fit, where the table is about 92 px
@@ -559,7 +597,7 @@ Relaxed seating for breakout areas. Both seat people by the [Chair](chair.md) ru
 - **Participant**: pins a note and unpins its own, signed with its adder key, which the room checks; plays ping-pong;
   walks, sits and uses everything like everyone; the participant palette does not offer the pieces.
 - **Viewer**: reads the notes; watches a ping-pong game but never plays (the room drops its `game-input` and
-  `game-event`, and a Viewer on a seat counts as no player); sees an Arcade Machine's High Scores but never plays
+  `game-event`, and a Viewer on a seat counts as no player), its [game panel](#the-game-panel) a watcher's; sees an Arcade Machine's High Scores but never plays
   or posts (the room drops its `arcade-score`); walks, sits and listens like everyone (all of it is presence or
   local).
 - An **Editor** also clears an Arcade Machine's High Scores; a **Participant** plays Moon Mail and posts its own
@@ -569,6 +607,7 @@ Relaxed seating for breakout areas. Both seat people by the [Chair](chair.md) ru
 | ------------------------------------- | ------ | ----------- | ------ |
 | Ping-Pong Table: play                 | Yes    | Yes         | No     |
 | Ping-Pong Table: watch                | Yes    | Yes         | Yes    |
+| Ping-Pong Table: open the game panel  | Yes    | Yes         | Yes    |
 | Arcade Machine: play, post a score    | Yes    | Yes (own)   | No     |
 | Arcade Machine: see the High Scores   | Yes    | Yes         | Yes    |
 | Arcade Machine: clear the High Scores | Yes    | No          | No     |
