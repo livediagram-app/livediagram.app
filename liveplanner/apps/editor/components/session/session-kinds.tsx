@@ -4,24 +4,30 @@
 // grow"): an outcome's label, glyph, colour, key and the words it is announced with; a kind's Start Planning line and
 // set-up title. `SESSION_KINDS` (@liveplanner/project) holds what is not the editor's.
 import {
+  REVIEW_DONE_STAGES,
+  STANDUP_INFLIGHT_STAGES,
   TRIAGE_WAITING_STAGES,
   type BoardSortLevel,
   type SessionKindId,
   type SessionOutcome,
+  type StatusPhase,
 } from '@liveplanner/items';
 import { FLAG_COLOUR } from '@liveplanner/project';
+import type { HelpArticleKey } from '@/lib/help-articles';
 import { Glyph, lucideGlyph, type IconProps } from '@liveworkspace/ui';
 import {
   lucideCalendarCheck,
   lucideCheck,
   lucideCircleX,
   lucideFlag,
+  lucidePresentation,
 } from '@liveworkspace/icons/lucide';
 
 const CheckIcon = lucideGlyph(lucideCheck, 16);
 const FlagIcon = lucideGlyph(lucideFlag, 16);
 const CommitIcon = lucideGlyph(lucideCalendarCheck, 16);
 const CloseIcon = lucideGlyph(lucideCircleX, 16);
+const ReviewedIcon = lucideGlyph(lucidePresentation, 16);
 
 // Closed's colour: a deep rose, apart from the flag's orange and the accent, readable on white and on slate-950.
 export const CLOSED_COLOUR = '#e11d48';
@@ -73,6 +79,21 @@ export const OUTCOME_LOOKS: Readonly<Record<SessionOutcome, OutcomeLook>> = {
     done: 'Accepted',
   },
   closed: { label: 'Close', key: 'c', Icon: CloseIcon, colour: CLOSED_COLOUR, done: 'Closed' },
+  reviewed: {
+    label: 'Reviewed',
+    key: 'r',
+    Icon: ReviewedIcon,
+    colour: 'var(--color-brand-600)',
+    done: 'Reviewed',
+  },
+  // Stand-up's: its fill button is a person's Done, which decides Discussed for each of their cards.
+  discussed: {
+    label: 'Done',
+    key: 'd',
+    Icon: CheckIcon,
+    colour: 'var(--color-brand-600)',
+    done: 'Discussed',
+  },
 };
 
 export type SessionKindLook = {
@@ -94,14 +115,34 @@ export type SessionKindLook = {
   startTypes?: readonly string[];
   // The order a new set-up starts on; absent: the hand order.
   startSort?: readonly BoardSortLevel[];
+  // A stage in this phase counts as one it starts from too (Sprint Review's Done, Stand-up's Doing), unless its name
+  // (lower case) is one of `notStartStages` (Stand-up leaves out a Ready column a board reads as Doing).
+  startPhase?: StatusPhase;
+  notStartStages?: readonly string[];
   // Stage names (lower case) the kind's Next Stage steps past (sessionTarget's `pass`).
   passStages?: readonly string[];
   // Words Start Planning's search finds it by, beyond every session's.
   keywords: readonly string[];
+  // The help article the sidebar header's `?` opens (docs/specs/026-plan/session-tabs.md "Help").
+  helpArticle: HelpArticleKey;
 };
+
+// Stage names (lower case) for work ready to start: Sprint Planning starts from them, and Stand-up never counts them
+// as in flight, whatever phase the board gives them.
+const READY_STAGES: readonly string[] = [
+  'reviewed',
+  'ready',
+  'refined',
+  'ready for development',
+  'ready for dev',
+  'groomed',
+  'selected',
+  'backlog',
+];
 
 export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>> = {
   refinement: {
+    helpArticle: 'planSessionRefinement',
     name: 'Refinement',
     line: 'Work through cards one at a time, refining each, with everyone on the same card.',
     setupTitle: 'Set Up Refinement',
@@ -112,6 +153,7 @@ export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>
     keywords: ['refine', 'refinement', 'grooming', 'backlog'],
   },
   planning: {
+    helpArticle: 'planSessionPlanning',
     name: 'Sprint Planning',
     line: 'Walk the top of the backlog and commit cards into the sprint, tallying estimates against capacity.',
     setupTitle: 'Set Up Sprint Planning',
@@ -119,16 +161,7 @@ export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>
       'Pick the cards to plan from, their order, where committed cards go and the team’s capacity.',
     stagesHeading: 'Stages',
     targetHeading: 'When Committed',
-    startStages: [
-      'reviewed',
-      'ready',
-      'refined',
-      'ready for development',
-      'ready for dev',
-      'groomed',
-      'selected',
-      'backlog',
-    ],
+    startStages: READY_STAGES,
     keywords: [
       'sprint',
       'planning',
@@ -141,6 +174,7 @@ export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>
     ],
   },
   triage: {
+    helpArticle: 'planSessionTriage',
     // Named apart from the Bug Triage board, which Start Planning's Boards offer too.
     name: 'Bug Triage Session',
     line: 'Walk every new bug one at a time and decide: accept it, close it with a reason, skip or flag it.',
@@ -166,4 +200,43 @@ export const SESSION_KIND_LOOKS: Readonly<Record<SessionKindId, SessionKindLook>
     passStages: TRIAGE_WAITING_STAGES,
     keywords: ['triage', 'bug', 'bugs', 'defect', 'issue', 'incident', 'close', 'accept'],
   },
+  review: {
+    helpArticle: 'planSessionReview',
+    name: 'Sprint Review',
+    line: 'Walk the work finished since the last review, demo each card and keep the room’s feedback on it.',
+    setupTitle: 'Set Up Sprint Review',
+    setupLine: 'Pick the finished work to demo, from when, in what order, and who presents it.',
+    stagesHeading: 'Done Stages',
+    targetHeading: '',
+    startStages: REVIEW_DONE_STAGES,
+    startPhase: 'done',
+    startSort: [{ field: 'updatedAt', dir: 'asc' }],
+    keywords: ['review', 'demo', 'sprint review', 'feedback', 'follow-up', 'showcase', 'done'],
+  },
+  standup: {
+    helpArticle: 'planSessionStandup',
+    name: 'Stand-up',
+    line: 'Walk the team person by person through their in-flight cards: flag what’s blocked, move what moved.',
+    setupTitle: 'Set Up Stand-up',
+    setupLine: 'Pick the in-flight cards to walk through and the order people speak in.',
+    stagesHeading: 'In-flight Stages',
+    targetHeading: '',
+    startStages: STANDUP_INFLIGHT_STAGES,
+    startPhase: 'doing',
+    notStartStages: READY_STAGES,
+    keywords: [
+      'standup',
+      'stand-up',
+      'daily',
+      'scrum',
+      'blocked',
+      'blocker',
+      'in progress',
+      'team',
+      'people',
+    ],
+  },
 };
+
+// Sprint Review's Follow-up key (N: new), beside its outcomes' R and S.
+export const FOLLOW_UP_KEY = 'n';

@@ -55,16 +55,16 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
-    "hono": "^4.13.19",
+    "hono": "^4.13.22",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261120.1",
+    "@cloudflare/workers-types": "^5.20261125.1",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
-    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }

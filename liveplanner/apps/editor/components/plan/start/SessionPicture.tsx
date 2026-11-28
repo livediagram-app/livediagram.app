@@ -4,7 +4,9 @@
 // Session tab drawn small in the tab's own colours, the queue on the left (two rows ticked and greyed, the room's card
 // lit) and the card on the right with its fill button. Sprint Planning's rows carry estimate pills and its card a
 // filling capacity meter. Bug Triage's rows carry priority dots, its card a strip of priority chips and a Close button
-// beside the fill button.
+// beside the fill button. Sprint Review's rows carry presenter discs, its card a row of design thumbnails and a
+// Follow-up button beside the fill button. Stand-up's rows are people, each with their disc (the room's person lit),
+// and its card carries a flag beside the fill button.
 import type { SessionKindId } from '@liveplanner/items';
 import type { PlanPalette } from '../plan-palette';
 
@@ -21,6 +23,10 @@ export function SessionPicture({
   const rows = [0, 1, 2, 3, 4];
   const planning = sessionKind === 'planning';
   const triage = sessionKind === 'triage';
+  const review = sessionKind === 'review';
+  const standup = sessionKind === 'standup';
+  // Sprint Review's rows' presenter discs.
+  const people = ['#0891b2', '#d97706', '#7c3aed', '#059669', '#0891b2'];
   // Bug Triage's rows' priority dots: urgent, high, none (dashed), medium, none.
   const dots = ['#dc2626', '#ea580c', null, '#ca8a04', null];
   return (
@@ -58,8 +64,8 @@ export function SessionPicture({
               <circle
                 cx="11.5"
                 cy={y + 4.5}
-                r="2"
-                fill={lit || done ? palette.focus : palette.border}
+                r={standup ? 2.6 : 2}
+                fill={standup ? people[r] : lit || done ? palette.focus : palette.border}
               />
               <rect
                 x="16"
@@ -81,6 +87,7 @@ export function SessionPicture({
                   strokeWidth="0.5"
                 />
               ) : null}
+              {review ? <circle cx="34" cy={y + 4.5} r="2.2" fill={people[r]} /> : null}
               {triage ? (
                 <circle
                   cx="34"
@@ -115,6 +122,34 @@ export function SessionPicture({
             <rect x="85" y="42" width="9" height="4" fill={palette.focus} fillOpacity="0.35" />
           </>
         ) : null}
+        {review ? (
+          <>
+            {[0, 1, 2].map((c) => (
+              <rect
+                key={c}
+                x={51 + c * 17}
+                y="38"
+                width="15"
+                height="11"
+                rx="1.5"
+                fill={palette.focus}
+                fillOpacity={0.18 + c * 0.12}
+                stroke={palette.focus}
+                strokeOpacity="0.5"
+                strokeWidth="0.5"
+              />
+            ))}
+            <rect
+              x="69"
+              y="55"
+              width="12"
+              height="8"
+              rx="2"
+              fill={palette.card}
+              stroke={palette.border}
+            />
+          </>
+        ) : null}
         {triage ? (
           <>
             {[0, 1, 2, 3].map((c) => (
@@ -142,6 +177,16 @@ export function SessionPicture({
               strokeOpacity="0.7"
             />
           </>
+        ) : null}
+        {standup ? (
+          <path
+            d="M71 57.5v6M71 58h6l-1.5 1.75 1.5 1.75h-6"
+            fill="none"
+            stroke="#f97316"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         ) : null}
         <rect x="84" y="55" width="27" height="8" rx="2" fill={palette.focus} />
         <rect x="84" y="55" width="15" height="8" rx="2" fill="#fff" fillOpacity="0.3" />

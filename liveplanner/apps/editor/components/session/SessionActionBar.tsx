@@ -6,7 +6,7 @@
 // timebox's time left, a closing outcome's button (Bug Triage's Close, which opens the Close dialog) and the completing
 // outcome's fill button (Refined, Commit, Accept); a decided card's outcome, with its Close reason and duplicate, and
 // Undo Outcome; for everyone else, who is running the session.
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { isFlagged, type Item, type SessionKindId, type SessionOutcome } from '@liveplanner/items';
 import { SESSION_KINDS, type SessionDecision } from '@liveplanner/project';
 import { lucideUndo2 } from '@liveworkspace/icons/lucide';
@@ -26,12 +26,14 @@ const UndoIcon = lucideGlyph(lucideUndo2, 14);
 // Undo Last's chip: the latest decision named ("Closed BUG-33"), and what pressing it does.
 export type SessionUndoLast = { label: string; onUndo: () => void };
 
-const secondary =
+export const BAR_SHELL =
+  'flex min-h-16 flex-wrap items-center gap-2 border-t max-sm:gap-x-2 max-sm:gap-y-1.5 max-sm:py-2.5 border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6 xl:pr-[20rem] dark:border-slate-800 dark:bg-slate-900/95';
+export const secondary =
   'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 // On a phone the other outcomes are square icon buttons (their names read to a screen reader), so they and the fill
 // button share one row and the card keeps the screen.
-const compact = `${secondary} shrink-0 max-sm:w-10 max-sm:justify-center max-sm:px-0`;
-const PHONE_HIDDEN = 'max-sm:sr-only';
+export const compact = `${secondary} shrink-0 max-sm:w-10 max-sm:justify-center max-sm:px-0`;
+export const PHONE_HIDDEN = 'max-sm:sr-only';
 
 // Undo Last (docs/specs/026-plan/session-tabs.md "Undo"): the latest decision named ("Closed BUG-33") with Undo, in the
 // action bar and on Session Complete; a round icon button on a phone.
@@ -71,6 +73,7 @@ export function SessionActionBar({
   note,
   last,
   onCloseOpen,
+  extra,
   onDecide,
   onUndo,
 }: {
@@ -94,11 +97,12 @@ export function SessionActionBar({
   last?: SessionUndoLast | null | undefined;
   // A kind with a closing outcome: opens its Close dialog.
   onCloseOpen?: (() => void) | undefined;
+  // A kind's own action after its other outcomes (Sprint Review's Follow-up), for the facilitator.
+  extra?: ReactNode;
   onDecide: (outcome: SessionOutcome) => void;
   onUndo: () => void;
 }) {
-  const shell =
-    'flex min-h-16 flex-wrap items-center gap-2 border-t max-sm:gap-x-2 max-sm:gap-y-1.5 max-sm:py-2.5 border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6 xl:pr-[20rem] dark:border-slate-800 dark:bg-slate-900/95';
+  const shell = BAR_SHELL;
   if (decision) {
     const look = OUTCOME_LOOKS[decision.outcome];
     return (
@@ -164,6 +168,7 @@ export function SessionActionBar({
           </button>
         );
       })}
+      {extra}
       <span className="min-w-0 flex-1 truncate px-2 text-[13px] text-slate-500 max-sm:basis-full max-sm:order-first max-sm:px-0 max-sm:text-[12px] dark:text-slate-400">
         {targetName ? (
           <>
@@ -178,7 +183,7 @@ export function SessionActionBar({
             <strong className="font-semibold text-slate-800 dark:text-slate-100">
               {statusName}
             </strong>
-            : no open stage comes after it
+            {kind.stays ? null : ': no open stage comes after it'}
           </>
         )}
       </span>
