@@ -41,7 +41,7 @@
     "prettier": "^3.10.1",
     "turbo": "^2.11.13",
     "typescript": "^7.0.2",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.168.0"
   },
   "engines": {
     "node": ">=22",

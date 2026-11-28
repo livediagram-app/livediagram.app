@@ -28,8 +28,8 @@
     "hono": "^4.13.22"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.13.0",
-    "@cloudflare/workers-types": "^5.20261118.1",
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@cloudflare/workers-types": "^5.20261125.1",
     "@livedesign/api-schema": "workspace:*",
     "@livediagram/api-schema": "workspace:*",
     "@livedocuments/api-schema": "workspace:*",
@@ -37,10 +37,10 @@
     "@liveplanner/api-schema": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.10",
     "oxlint": "^1.95.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1",
-    "wrangler": "^4.164.0"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.168.0"
   }
 }

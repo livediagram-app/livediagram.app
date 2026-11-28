@@ -22,9 +22,9 @@
   },
   "devDependencies": {
     "@liveworkspace/vitest-config": "workspace:*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.10",
     "oxlint": "^1.95.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }
