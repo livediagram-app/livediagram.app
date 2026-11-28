@@ -236,6 +236,15 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M9.5 10a2.5 2.5 0 015 0c0 1.7-2.5 2-2.5 3.5M12 17h.01" />
     </Glyph>
   ),
+  // Two layers with arrows up and down: bring forward, send back.
+  'layer-order': (
+    <Glyph>
+      <rect x="4" y="4" width="12" height="6" rx="1.5" />
+      <rect x="4" y="14" width="12" height="6" rx="1.5" />
+      <path d="M20 8V3.5M18 5.5l2-2 2 2" />
+      <path d="M20 16v4.5M18 18.5l2 2 2-2" />
+    </Glyph>
+  ),
   // A padlock: an element held in place (docs/specs/008-canvas/element-locking.md).
   locking: (
     <Glyph>
