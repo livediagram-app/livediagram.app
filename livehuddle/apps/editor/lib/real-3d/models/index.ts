@@ -12,6 +12,7 @@ import { PAD_MODELS } from './pad';
 import { STAGE_MODELS } from './stage';
 import { LAMP_MODELS } from './lamps';
 import { STREET_LAMP_MODELS } from './street-lamp';
+import { OUTDOOR_LIGHT_MODELS } from './outdoor-lights';
 import { TREE_MODELS } from './trees';
 import { TURNED_SEAT_MODELS } from './turned-seats';
 import { POND_MODELS } from './pond';
@@ -35,6 +36,7 @@ export const MODELS: ModelTable = {
   ...STAGE_MODELS,
   ...LAMP_MODELS,
   ...STREET_LAMP_MODELS,
+  ...OUTDOOR_LIGHT_MODELS,
   ...TREE_MODELS,
   ...TURNED_SEAT_MODELS,
   ...POND_MODELS,

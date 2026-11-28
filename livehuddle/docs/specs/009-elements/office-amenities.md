@@ -27,8 +27,8 @@ All in **Perks** (`collab-amenities`), which splits into three named groups in t
 | **Kitchen**  | Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                            |
 | **Restroom** | Restroom (the room preset), Toilet Cubicle, Washbasin, Hand Dryer                                                                                  |
 
-The **Street Lamp**, an outdoor lamp, lives in **Garden** (`collab-garden`), in its **Paths and Fences** group after
-the Garden Fence, beside the paths and roads it lights.
+The **Street Lamp**, an outdoor lamp, lives in **Garden** (`collab-garden`), first in its **Lights** group with the
+other [outdoor lights](outdoor-lights.md).
 
 Shape kinds: `printer`, `copier`, `kitchen-counter`, `kitchen-sink`, `fridge`, `microwave`, `kettle`, `lockers`,
 `coat-rack`, `umbrella-stand`, `toilet-cubicle`, `washbasin`, `hand-dryer`, `floor-lamp`, `table-lamp`, `desk-lamp`,
@@ -121,7 +121,8 @@ than a room of plants.
   Lamp's base, arms and head take the theme (the piece's own colour, else a wash of its stroke), as the machines do.
 - **Street Lamp**: a lamp for a path, a street or a car park: a dark cast-iron post on a round plinth, a scrolled
   bracket under a four-sided lantern with a pointed cap and a finial, its glass a soft warm cream. By day it stands
-  unlit; from golden evening on it lights with the other lamps and throws a wide warm pool on the ground
+  unlit; from golden evening on its lantern glows, a strong warm halo shines round it and it throws a wide warm pool
+  on the ground (the owner, 2026-11-28: "not very bright at night"), the measure every outdoor light is lit to
   ([Sky, light and weather](../008-canvas/sky-and-weather.md#time-of-day)). Its iron is its own (`#2f3b36`), it takes no theme.
 - **After dark** every lamp glows brighter and throws its pool of light on the night floor (the same page).
 - **Turned**: a lamp reads the same from every side and does not turn.
@@ -201,6 +202,14 @@ The palette's **Restroom** tile places a whole restroom in one go, a [Room](offi
   basins), its door onto the open floor, signed like every room there.
 
 - **Company Campus**: Street Lamps along its road.
+
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned), by its rules ([Light indoors](../012-collaboration/immersive-templates.md#light-indoors)):
+a **Floor Lamp** beside the sofas and reading seats of nearly every Space; a **Desk Lamp** on the study and teachers'
+desks (the Focus Library's six, the School Quad, the Classroom, the Hotel's Business Centre, the Co-working Tower's
+Quiet Room, the homes' studies and studios); a **Table Lamp** only on a desk or a table (the Hotel's Lobby Bar and
+Classic suites, the Family House's Kitchen, the City Townhouse's Kitchen-Diner, the Cafe); and a **Street Lamp** by
+every Road, Bus Stop and Car Park (the Company Campus, the Conference Venue, the Startup HQ, the School Quad, the City
+Townhouse, the City Park, the Festival Field, the Cafe, the Expo Hall, the Music Hall, the Riverside Town).
 
 ## Share roles
 

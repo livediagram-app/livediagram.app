@@ -78,7 +78,9 @@ export type FixedSeatKind =
   | 'podium'
   // livehuddle's gathering pieces (its gathering-pieces.md): a Chess Table's two ends, the Karaoke Mic's singer.
   | 'chess-table'
-  | 'karaoke-mic';
+  | 'karaoke-mic'
+  // livehuddle's Bed (its docs/specs/009-elements/bed.md): lain on, one on a Single, two on a Double.
+  | 'bed';
 
 const FIXED_SEAT_KINDS: readonly string[] = [
   'office-pod',
@@ -98,6 +100,7 @@ const FIXED_SEAT_KINDS: readonly string[] = [
   'podium',
   'chess-table',
   'karaoke-mic',
+  'bed',
 ];
 
 export function isFixedSeatShape(kind: string): kind is FixedSeatKind {
@@ -239,6 +242,12 @@ const OFFICE_FOOTPRINT: Partial<Record<string, GridFraction>> = {
   // The Floor Lamp's round base (its office-amenities.md "Lamps"); the pole and shade above never block.
   'floor-lamp': { x0: 14 / 48, x1: 34 / 48, y0: 124 / 136, y1: 134 / 136 },
   'street-lamp': { x0: 13 / 44, x1: 31 / 44, y0: 164 / 176, y1: 174 / 176 },
+  // livehuddle's outdoor lights (its outdoor-lights.md): a lamppost's base, a bollard, a lantern's and a torch's foot.
+  // Festoon Lights never block: it is walked under.
+  lamppost: { x0: 25 / 72, x1: 47 / 72, y0: 168 / 184, y1: 180 / 184 },
+  'bollard-light': { x0: 5 / 24, x1: 19 / 24, y0: 38 / 48, y1: 46 / 48 },
+  lantern: { x0: 6 / 32, x1: 26 / 32, y0: 43 / 52, y1: 49 / 52 },
+  'garden-torch': { x0: 8 / 24, x1: 16 / 24, y0: 112 / 120, y1: 118 / 120 },
   'kitchen-counter': { x0: 0, x1: 1, y0: 44 / 88, y1: 84 / 88 },
   'kitchen-sink': { x0: 0, x1: 1, y0: 44 / 88, y1: 84 / 88 },
   fridge: { x0: 4 / 72, x1: 68 / 72, y0: 108 / 136, y1: 132 / 136 },

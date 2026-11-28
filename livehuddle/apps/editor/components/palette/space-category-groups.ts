@@ -76,12 +76,18 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
     },
     {
       name: 'Paths and Fences',
+      tiles: ['tools:garden-path', 'tools:road', 'tools:bridge', 'tools:garden-fence'],
+    },
+    {
+      // The outdoor lights (outdoor-lights.md), the Street Lamp first.
+      name: 'Lights',
       tiles: [
-        'tools:garden-path',
-        'tools:road',
-        'tools:bridge',
-        'tools:garden-fence',
         'tools:street-lamp',
+        'tools:lamppost',
+        'tools:festoon-lights',
+        'tools:bollard-light',
+        'tools:lantern',
+        'tools:garden-torch',
       ],
     },
     {

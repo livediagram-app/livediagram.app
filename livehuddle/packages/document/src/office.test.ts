@@ -31,7 +31,7 @@ import type { FurnitureDrawing } from './seating';
 
 // docs/specs/009-elements/office.md
 describe('the office pieces', () => {
-  it('are eighty-seven shape kinds, each made at its drawing’s size', () => {
+  it('are ninety-two shape kinds, each made at its drawing’s size', () => {
     expect(OFFICE_KINDS).toEqual([
       'room',
       'corridor',
@@ -104,6 +104,12 @@ describe('the office pieces', () => {
       'table-lamp',
       'desk-lamp',
       'street-lamp',
+      // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+      'lamppost',
+      'festoon-lights',
+      'bollard-light',
+      'lantern',
+      'garden-torch',
       // The venue pieces (docs/specs/009-elements/venue-pieces.md).
       'pillar',
       'column',
@@ -153,6 +159,7 @@ describe('the office pieces', () => {
       'bridge',
       'train-line',
       'swimming-pool',
+      'festoon-lights',
     ];
     for (const kind of OFFICE_KINDS) {
       expect(isOfficeShape(kind)).toBe(true);

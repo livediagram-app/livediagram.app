@@ -1,11 +1,18 @@
 'use client';
 
-import { rugDrawnToSize, rugParts, type ShapeElement } from '@livehuddle/document';
+import {
+  festoonParts,
+  OUTDOOR_LIGHT_TONES,
+  rugDrawnToSize,
+  rugParts,
+  type ShapeElement,
+} from '@livehuddle/document';
 import { AvatarPadView } from '@/components/canvas/collab/AvatarPadView';
 import { FenceView } from '@/components/canvas/collab/FenceView';
 import { FurnitureView, isFurnitureViewShape } from '@/components/canvas/collab/FurnitureView';
 import {
   GardenFenceView,
+  GardenSizedView,
   GardenPathView,
   GrassView,
   RoadView,
@@ -52,6 +59,8 @@ export function hasPieceArt(kind: string): boolean {
     isTransportViewShape(kind) ||
     kind === 'grass' ||
     kind === 'garden-fence' ||
+    // Festoon Lights (docs/specs/009-elements/outdoor-lights.md), drawn to its size.
+    kind === 'festoon-lights' ||
     kind === 'fence' ||
     kind === 'avatar-pad' ||
     // The Screen and the Room Sign (docs/specs/009-elements/screen-and-room-sign.md): live faces drawn from the
@@ -196,6 +205,17 @@ export function PieceArt({
     case 'bridge':
     case 'train-line':
       return <TransportView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
+    case 'festoon-lights':
+      return (
+        <GardenSizedView
+          parts={festoonParts(element.width, element.height)}
+          element={element}
+          stroke={stroke}
+          seat={OUTDOOR_LIGHT_TONES.iron}
+          label="Festoon Lights"
+          animClass={animClass}
+        />
+      );
     case 'pond':
       return <PondView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
     case 'swimming-pool':

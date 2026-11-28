@@ -108,6 +108,12 @@ export type ShapeKind =
   | 'table-lamp'
   | 'desk-lamp'
   | 'street-lamp'
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  | 'lamppost'
+  | 'festoon-lights'
+  | 'bollard-light'
+  | 'lantern'
+  | 'garden-torch'
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   | 'pillar'
   | 'column'

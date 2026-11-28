@@ -19,6 +19,7 @@ import { windowPanes } from '@/lib/real-3d/window-views';
 import { SkyLight, weathered } from './sky-light';
 import { cloudNoise, WeatherLayers } from './weather-mesh';
 import { WindowViews } from './window-view-mesh';
+import { FLICKER_TIME } from './glow-spots';
 import type { Real3DEngine } from './useReal3DEngine';
 
 /**
@@ -27,7 +28,7 @@ import type { Real3DEngine } from './useReal3DEngine';
  */
 export const TIME_WRAP_MS = 3_600_000;
 
-/** `update` answers whether weather is falling or drifting, so a sleeping scene keeps drawing it. */
+/** `update` answers whether weather is falling or drifting or a flame flickers, so a sleeping scene keeps drawing it. */
 export type SceneSky = { update: (now: number, focus: { x: number; y: number }) => boolean };
 
 type Opts = {
@@ -120,7 +121,11 @@ export function useSceneSky(
         }
         const t = (Date.now() % TIME_WRAP_MS) / 1000;
         views.tick(reduced ? 0 : t);
-        if (weather.showing === 'clear') return false;
+        light.follow(focus);
+        // A candle's or a torch's flicker after dark (glow-spots.ts): ambient, so it rests in software WebGL.
+        const flickering = !reduced && light.flickers && light.glowing;
+        if (flickering) FLICKER_TIME.value = t;
+        if (weather.showing === 'clear') return flickering;
         // How many screen px a canvas px is near the focus, for the flakes' size.
         let px = 1;
         if (weather.showing === 'snow') {
@@ -129,7 +134,7 @@ export function useSceneSky(
           px = (Math.hypot(b.x - a.x, b.y - a.y) * e.renderer.domElement.width) / 20;
         }
         weather.update(t, focus, px);
-        return !reduced;
+        return !reduced || flickering;
       },
     };
     return () => {

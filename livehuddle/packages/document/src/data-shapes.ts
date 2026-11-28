@@ -85,6 +85,12 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'table-lamp' ||
     kind === 'desk-lamp' ||
     kind === 'street-lamp' ||
+    // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+    kind === 'lamppost' ||
+    kind === 'festoon-lights' ||
+    kind === 'bollard-light' ||
+    kind === 'lantern' ||
+    kind === 'garden-torch' ||
     kind === 'pillar' ||
     kind === 'column' ||
     kind === 'car-park' ||

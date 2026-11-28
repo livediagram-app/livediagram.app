@@ -76,6 +76,8 @@ const TURNING_KINDS = [
   'river',
   'bridge',
   'train-line',
+  // Festoon Lights (outdoor-lights.md) turn as the Road does: run down the canvas instead.
+  'festoon-lights',
 ] as const;
 
 /** A piece of furniture that takes a facing. */
@@ -137,7 +139,8 @@ export function turnPiece<E extends Turnable>(el: E, to: SeatFacing): E {
     el.shape === 'road' ||
     el.shape === 'river' ||
     el.shape === 'bridge' ||
-    el.shape === 'train-line'
+    el.shape === 'train-line' ||
+    el.shape === 'festoon-lights'
   )
     return turnFlat(el, to);
   // A Long Table's drawings are built for its box (office.md "Long Table"), so it turns from its own.

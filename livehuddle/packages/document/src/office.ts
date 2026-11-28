@@ -26,6 +26,7 @@ import { OFFICE_AQUARIUM_ART } from './office-aquarium';
 import { OFFICE_KITCHEN_ART } from './office-kitchen';
 import { OFFICE_RESTROOM_ART } from './office-restroom';
 import { OFFICE_LAMP_ART } from './office-lamps';
+import { OFFICE_OUTDOOR_LIGHT_ART } from './office-outdoor-lights';
 import { OFFICE_VENUE_ART } from './office-venue';
 import { OFFICE_WORKDAY_ART } from './office-workday';
 import { WAYFINDING_ART } from './office-wayfinding';
@@ -120,6 +121,12 @@ export type OfficeKind =
   | 'table-lamp'
   | 'desk-lamp'
   | 'street-lamp'
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  | 'lamppost'
+  | 'festoon-lights'
+  | 'bollard-light'
+  | 'lantern'
+  | 'garden-torch'
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   | 'pillar'
   | 'column'
@@ -222,6 +229,12 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'table-lamp',
   'desk-lamp',
   'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
   'pillar',
   'column',
   'car-park',
@@ -262,7 +275,8 @@ export type SizedOfficeKind =
   | 'river'
   | 'bridge'
   | 'train-line'
-  | 'swimming-pool';
+  | 'swimming-pool'
+  | 'festoon-lights';
 const SIZED_OFFICE_KINDS: readonly string[] = [
   'room',
   // The Corridor (docs/specs/009-elements/corridor.md): its walls keep their thickness.
@@ -283,6 +297,8 @@ const SIZED_OFFICE_KINDS: readonly string[] = [
   'train-line',
   // The Swimming Pool (docs/specs/009-elements/venue-pieces.md "Swimming Pool"): resizable, drawn to its size like the pond.
   'swimming-pool',
+  // Festoon Lights (outdoor-lights.md): drawn to their size, the string sagging further the longer they are.
+  'festoon-lights',
 ];
 /** The pieces drawn from a fixed grid (OFFICE_ART). */
 export type GridOfficeKind = Exclude<OfficeKind, SizedOfficeKind>;
@@ -325,6 +341,7 @@ export const OFFICE_ART: Record<GridOfficeKind, FurnitureArt> = {
   ...OFFICE_KITCHEN_ART,
   ...OFFICE_RESTROOM_ART,
   ...OFFICE_LAMP_ART,
+  ...OFFICE_OUTDOOR_LIGHT_ART,
   ...OFFICE_VENUE_ART,
   ...OFFICE_WORKDAY_ART,
   ...WAYFINDING_ART,

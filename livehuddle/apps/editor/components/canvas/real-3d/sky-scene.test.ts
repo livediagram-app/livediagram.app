@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { createLook } from './scene-look';
 import { SkyLight, softSpot, weathered } from './sky-light';
+import { RoomLight } from './room-light';
 import { cloudNoise, WeatherLayers } from './weather-mesh';
 import { WindowViews } from './window-view-mesh';
 import { panoramaTexture } from './window-view-art';
@@ -41,21 +42,57 @@ describe('SkyLight', () => {
     look.dispose();
   });
 
-  it('lights the lamps after dark, two draws for every lamp', () => {
+  it('lights the lamps after dark, three additive draws for every lamp', () => {
     const scene = new THREE.Scene();
     const look = createLook(scene, renderer);
     const sky = new SkyLight(scene, look);
     const lamp = { x: 10, y: 10, z: 90, halo: 26, px: 10, py: 10, poolZ: 0.6, pool: 60 };
-    sky.setLamps([lamp, { ...lamp, x: 100 }, { ...lamp, x: 200 }]);
-    const glows = () => scene.children.filter((o) => o instanceof THREE.InstancedMesh);
-    expect(glows()).toHaveLength(2);
-    expect(glows().every((g) => (g as THREE.InstancedMesh).count === 3)).toBe(true);
+    sky.setLamps([lamp, { ...lamp, x: 100 }, { ...lamp, x: 200, pool: 0 }]);
+    const glows = () =>
+      scene.children.filter((o) => o instanceof THREE.InstancedMesh && o.renderOrder !== -2);
+    expect(glows()).toHaveLength(3);
+    // The pools (one lamp throws none), the halos and the cores.
+    expect(glows().map((g) => (g as THREE.InstancedMesh).count)).toEqual([2, 3, 3]);
+    expect(
+      glows().every(
+        (g) => ((g as THREE.Mesh).material as THREE.Material).blending === THREE.AdditiveBlending,
+      ),
+    ).toBe(true);
+    expect(sky.flickers).toBe(false);
     sky.apply(skyLookAt(13), false);
     expect(glows().every((g) => !g.visible)).toBe(true);
+    expect(sky.glowing).toBe(false);
     sky.apply(skyLookAt(22), false);
     expect(glows().every((g) => g.visible)).toBe(true);
+    expect(sky.glowing).toBe(true);
+    sky.setLamps([{ ...lamp, flicker: 0.3 }]);
+    expect(sky.flickers).toBe(true);
     sky.setLamps([]);
     expect(glows()).toHaveLength(0);
+    expect(sky.flickers).toBe(false);
+    sky.dispose();
+    look.dispose();
+  });
+
+  it('lights the rooms after dark: ceiling pools, no shade inside, the shader light on', () => {
+    const scene = new THREE.Scene();
+    const look = createLook(scene, renderer);
+    const sky = new SkyLight(scene, look);
+    sky.setRooms([ROOM]);
+    const ceiling = () =>
+      scene.children.find((o) => o instanceof THREE.InstancedMesh && o.renderOrder === -2);
+    expect((ceiling() as THREE.InstancedMesh).count).toBeGreaterThan(1);
+    sky.apply(skyLookAt(13), false);
+    expect(ceiling()!.visible).toBe(false);
+    expect(RoomLight.uniforms().light[3]).toBe(0);
+    sky.apply(skyLookAt(23), false);
+    expect(ceiling()!.visible).toBe(true);
+    expect(RoomLight.uniforms().light[3]).toBe(1);
+    const washes = scene.children.filter((o) => o instanceof THREE.Mesh && o.renderOrder === -3);
+    const inside = washes[1] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+    expect(inside.material.color.getHex()).toBe(0xffe7c2);
+    sky.setRooms([]);
+    expect(ceiling()).toBeUndefined();
     sky.dispose();
     look.dispose();
   });

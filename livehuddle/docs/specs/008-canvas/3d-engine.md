@@ -125,8 +125,10 @@ camera it matches its flat front drawing.
   on both faces of each arm, each arm turned to point at its place.
 - **Lamps glow without lights** ([Office amenities](../009-elements/office-amenities.md#lamps)): a lamp's shade is a
   lathed shell open at both ends, its inside a brighter warm cream than its outside and a bulb in it, and its pool of
-  light a faint warm see-through disc (the glass material) on the floor or the desk. No lamp adds a light to the
-  scene, so a room of lamps costs what a room of plants does.
+  light a faint warm see-through disc (the glass material) on the floor or the desk. A part built brighter than white
+  (a shade's inside, a lantern's glass, a bulb, a flame) is lit from within: after dark it glows of itself
+  ([Sky, light and weather](sky-and-weather.md#time-of-day)). No lamp adds a light to the scene, so a room of lamps
+  costs what a room of plants does.
 - **Roofs** are tiled: courses of tiles up each slope to a capped ridge, eaves and gables hanging past the walls with
   their boards, a soffit under the overhang.
 

@@ -105,6 +105,12 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'table-lamp': W,
   'desk-lamp': W,
   'street-lamp': W,
+  // The outdoor lights (outdoor-lights.md): scenery walked round; Festoon Lights walked under, to the clicked point.
+  lamppost: W,
+  'festoon-lights': W,
+  'bollard-light': W,
+  lantern: W,
+  'garden-torch': W,
   // Walk: the venue pieces (docs/specs/009-elements/venue-pieces.md): scenery you stand by, the pool's deck, and the
   // stage curtains, walked between as a wall piece (the stage under them is what you walk to).
   pillar: W,

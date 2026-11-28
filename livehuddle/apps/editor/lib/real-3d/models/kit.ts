@@ -81,6 +81,13 @@ export const KIND_HEIGHT: Record<string, number> = {
   'desk-lamp': 20,
   // A Street Lamp stands well over a character, under a wall's top.
   'street-lamp': 127,
+  // The outdoor lights (outdoor-lights.md): a Lamppost a little under a Street Lamp, a Festoon's poles over a head, a
+  // knee-high bollard, a lantern on the ground and a torch at about a character's shoulder.
+  lamppost: 121,
+  'festoon-lights': 80,
+  'bollard-light': 23,
+  lantern: 25,
+  'garden-torch': 90,
   pillar: 152,
   column: 152,
   'bike-rack': 36,

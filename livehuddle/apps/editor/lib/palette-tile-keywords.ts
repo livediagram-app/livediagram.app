@@ -96,6 +96,13 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'desk-lamp': 'desk lamp task lamp angled anglepoise reading light lighting study',
   'street-lamp':
     'street lamp lamp post lamppost streetlight lantern outdoor night light path road car park',
+  lamppost:
+    'lamppost lamp post heritage victorian globe street light park outdoor night lighting path',
+  'festoon-lights':
+    'festoon lights string lights bulbs party lights fairy lights outdoor terrace garden night lighting',
+  'bollard-light': 'bollard light path light driveway low light outdoor night lighting garden',
+  lantern: 'lantern candle hurricane lamp outdoor garden step table night light flicker',
+  'garden-torch': 'garden torch tiki torch bamboo flame fire beach party outdoor night light',
   'umbrella-stand': 'umbrella stand umbrellas rain entrance hallway',
   'fish-tank': 'fish tank aquarium fish water bubbles reception lobby calm pets',
   'kitchen-counter': 'kitchen counter worktop cupboard unit cabinet kitchenette',

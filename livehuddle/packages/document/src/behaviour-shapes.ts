@@ -95,6 +95,12 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'table-lamp',
   'desk-lamp',
   'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
   'pillar',
   'column',
   'car-park',

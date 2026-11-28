@@ -99,18 +99,23 @@ describe('a flyout’s groups', () => {
     ]);
   });
 
-  it('splits Garden into Plants, Paths and Fences, Furniture, Features, Parking and Street', () => {
+  it('splits Garden into Plants, Paths and Fences, Lights, Furniture, Features, Parking and Street', () => {
     const groups = flyoutGroups('collab-garden', tiles('collab-garden'));
     expect(groups.map((g) => [g.title, g.tiles.map((t) => t.id)])).toEqual([
       ['Plants', ['tools:outdoor-plant', 'tools:tree', 'tools:garden-bed', 'tools:grass']],
       [
         'Paths and Fences',
+        ['tools:garden-path', 'tools:road', 'tools:bridge', 'tools:garden-fence'],
+      ],
+      [
+        'Lights',
         [
-          'tools:garden-path',
-          'tools:road',
-          'tools:bridge',
-          'tools:garden-fence',
           'tools:street-lamp',
+          'tools:lamppost',
+          'tools:festoon-lights',
+          'tools:bollard-light',
+          'tools:lantern',
+          'tools:garden-torch',
         ],
       ],
       [

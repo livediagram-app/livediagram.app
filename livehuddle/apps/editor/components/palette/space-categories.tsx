@@ -97,7 +97,7 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'garden',
     label: 'Garden',
     description:
-      'The outdoors: plants, trees, a team garden, paths, a road, grass, low fences, street lamps, benches, a picnic table, a hammock, a parasol, a fountain, a pond, a river, a bridge, a swimming pool, a campfire, a car park, a bike rack, a train line and platform, a bus stop and a food truck.',
+      'The outdoors: plants, trees, a team garden, paths, a road, grass, low fences, street lamps, lampposts, festoon lights, bollard lights, lanterns, garden torches, benches, a picnic table, a hammock, a parasol, a fountain, a pond, a river, a bridge, a swimming pool, a campfire, a car park, a bike rack, a train line and platform, a bus stop and a food truck.',
     tagline: 'Take the meeting outside.',
     icon: lucide(lucideTreePine),
   },

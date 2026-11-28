@@ -134,6 +134,12 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   'table-lamp': { width: 36, height: 48 },
   'desk-lamp': { width: 36, height: 44 },
   'street-lamp': { width: 44, height: 176 },
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  lamppost: { width: 72, height: 184 },
+  'festoon-lights': { width: 320, height: 96 },
+  'bollard-light': { width: 24, height: 48 },
+  lantern: { width: 32, height: 52 },
+  'garden-torch': { width: 24, height: 120 },
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   pillar: { width: 48, height: 152 },
   column: { width: 64, height: 168 },
@@ -305,7 +311,9 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
     kind === 'river' ||
     kind === 'bridge' ||
     kind === 'train-line' ||
-    kind === 'swimming-pool'
+    kind === 'swimming-pool' ||
+    // Festoon Lights (docs/specs/009-elements/outdoor-lights.md) are drawn to their size, stretched between two poles.
+    kind === 'festoon-lights'
   ) {
     return { ...base, label: '' };
   }
@@ -365,6 +373,11 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'table-lamp' ||
       kind === 'desk-lamp' ||
       kind === 'street-lamp' ||
+      // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+      kind === 'lamppost' ||
+      kind === 'bollard-light' ||
+      kind === 'lantern' ||
+      kind === 'garden-torch' ||
       kind === 'pillar' ||
       kind === 'column' ||
       kind === 'car-park' ||

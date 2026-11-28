@@ -190,6 +190,11 @@ describe('palette layouts', () => {
       'tools:bridge',
       'tools:garden-fence',
       'tools:street-lamp',
+      'tools:lamppost',
+      'tools:festoon-lights',
+      'tools:bollard-light',
+      'tools:lantern',
+      'tools:garden-torch',
       'tools:bench',
       'tools:picnic-table',
       'tools:hammock',
@@ -208,7 +213,8 @@ describe('palette layouts', () => {
     ]);
     expect(dividers('collab-garden')).toEqual([
       'tools:grass',
-      'tools:street-lamp',
+      'tools:garden-fence',
+      'tools:garden-torch',
       'tools:garden-umbrella',
       'tools:campfire',
       'tools:bike-rack',

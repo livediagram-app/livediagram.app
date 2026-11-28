@@ -26,13 +26,25 @@ None of it is stored or sent: it comes from each viewer's clock, the Space's id 
   has. Between two looks each part (colours, strengths, the sun's direction) blends straight from one to the next.
 
 - **The floor and the horizon.** The floor is the page's, not the scene's, so the shade is a see-through wash laid over
-  the ground in the scene, under every model; on dark paper (the Midnight look) it is half as strong. Inside a Room, a
-  Corridor or an Office Pod the floor is lit: at night its wash is a quarter of the outdoor one, in a warm tone, so
-  rooms read lit from outside. The horizon's fog takes a tint of the sky (rose, gold, violet, navy).
-- **After dark the lights come on**: from golden evening on, each Floor Lamp, Table Lamp, Desk Lamp and Street Lamp
-  glows (a soft halo round its shade or lantern) and throws a warm pool of light on the floor or desk under it,
-  brightest at night. Each Window's outside face glows warm, so a building at night shows its lit windows. Still no
-  light is added to the scene: the glow is drawn, so a hundred lamps cost two draws.
+  the ground in the scene, under every model; on dark paper (the Midnight look) it is half as strong. The horizon's fog
+  takes a tint of the sky (rose, gold, violet, navy).
+- **Rooms are lit after dark** (the owner, 2026-11-28: "when it's night time inside rooms is very dark, they should be
+  brighter due to office lighting"): inside a Room, a Corridor or an Office Pod the ceiling lights are on. No navy
+  shade reaches in; the floor takes a faint warm white instead, with a soft pool of light under each ceiling light in
+  a grid across the room (one about every 220 px). Everything inside, under the walls' top (furniture, people, the
+  walls' inner faces), takes a warm white light on top of the sky's, so it reads clearly at night, about as bright as
+  by day and warmer. Outdoors stays night, so from outside a building reads lit from within. The light grows with the
+  night: a touch at golden evening, most of it at dusk, all of it at night. A roof stays dark.
+- **After dark the lights come on**: from golden evening on, each Floor Lamp, Table Lamp, Desk Lamp and Street Lamp,
+  and each [outdoor light](../009-elements/outdoor-lights.md) (Lamppost, Festoon Lights, Bollard Light, Lantern, Garden
+  Torch), really lights (the owner, 2026-11-28: "things I place like lampshades barely emit any light"): its shade,
+  globe, bulb or flame glows from within, a bright core and a soft warm halo shine round it, and a clearly visible warm
+  pool of light falls on the floor, the ground or the desk under it, brightest at night. The light adds to what is
+  under it (it brightens the floor rather than painting over it), strongest on the night ground outdoors and still
+  clear on a lit room's floor; by day it is off. The Street Lamp is the measure for outdoor lights. A Lantern's candle
+  and a Garden Torch's flame flicker, steady under reduced motion. Each Window's outside face glows warm, so a
+  building at night shows its lit windows. Still no light is added to the scene: the glow is drawn, so a hundred lamps
+  cost three draws.
 - **Slow by nature**: the light is worked out again at most every 20 seconds, and never wakes the frame loop.
 - **Always Daylight** (Settings > Appearance > Spaces, `alwaysDaylight`, off by default, synced with your
   preferences): keeps every Space in the Day look whatever the hour, for anyone who prefers it. Weather still comes and
@@ -73,11 +85,16 @@ None of it is stored or sent: it comes from each viewer's clock, the Space's id 
 
 It changes only each viewer's own view: every role sees the time of day, the weather and the views, and nothing about
 them is stored. Always Daylight is each person's own preference. The [Street Lamp](../009-elements/office-amenities.md#lamps) is
-placed, moved and deleted by an Editor as any piece; a Participant and a Viewer see it light up and walk round it.
+placed, moved and deleted by an Editor as any piece, and so is each [outdoor light](../009-elements/outdoor-lights.md#share-roles);
+a Participant and a Viewer see them light up and walk round them. The rooms' light is everyone's, from their own clock.
 
 ## Performance
 
-- **Light**: a few colours and a direction set at most every 20 s; nothing per frame but one time check.
+- **Light**: a few colours and a direction set at most every 20 s; nothing per frame but one time check. The rooms'
+  light is a few lines in the scene's one lit shader, read from three shared values: by day it skips at once; at night
+  it checks each lit pixel against at most 32 rooms (the nearest to the view on a bigger board).
+- **Flicker**: one time value a frame, only while a flickering light is on the board after dark; it rides the
+  ambient pace like the weather, so in software WebGL a still scene sleeps through it.
 - **Weather**: one uniform (the time) a frame for each layer drawn; the drops' places are rebuilt only when the view's
   middle moves into another 256 px cell or the rooms change. Rain is one draw for the streaks and one for the rings;
   snow one; cloud shadows one.
@@ -89,6 +106,6 @@ placed, moved and deleted by an Editor as any piece; a Participant and a Viewer 
 ## Out of scope
 
 - Lightning, thunder, wind that bends trees, puddles, settled snow, seasons beyond December's snow.
-- A real light per lamp (shadows cast by lamps), lights switched by hand.
+- A real light per lamp (shadows cast by lamps), lights switched by hand, room lights switched off.
 - Weather that follows the viewer's real local weather.
 - A per window choice of view, or a Space setting for it (the floor picks it).

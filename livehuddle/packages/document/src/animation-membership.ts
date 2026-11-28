@@ -156,6 +156,12 @@ const WORDLESS_SHAPES = new Set<string>([
   'table-lamp',
   'desk-lamp',
   'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
   'pillar',
   'column',
   'car-park',

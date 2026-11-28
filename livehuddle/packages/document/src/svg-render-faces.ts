@@ -28,6 +28,7 @@ import { POND_FILL, pondParts } from './office-social';
 import { POOL_FILL, swimmingPoolParts } from './office-venue';
 import { ROAD_FILL } from './road-fill';
 import { roadParts } from './office-road';
+import { festoonParts, OUTDOOR_LIGHT_TONES } from './office-outdoor-lights';
 import {
   bridgeParts,
   RIVER_FILL,
@@ -156,6 +157,12 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'table-lamp',
   'desk-lamp',
   'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
   'pillar',
   'column',
   'car-park',
@@ -321,6 +328,10 @@ export function svgBehaviourFace(
     case 'table-lamp':
     case 'desk-lamp':
     case 'street-lamp':
+    case 'lamppost':
+    case 'bollard-light':
+    case 'lantern':
+    case 'garden-torch':
     case 'pillar':
     case 'column':
     case 'car-park':
@@ -409,6 +420,9 @@ export function svgBehaviourFace(
       return grassSvg(el, fill ?? el.fillColor ?? GRASS_FILL);
     case 'garden-fence':
       return sizedSvg(el, gardenFenceParts(el.width, el.height), GARDEN_TONES.picket, stroke);
+    // Festoon Lights (docs/specs/009-elements/outdoor-lights.md): its poles, string and bulbs, drawn to its size.
+    case 'festoon-lights':
+      return sizedSvg(el, festoonParts(el.width, el.height), OUTDOOR_LIGHT_TONES.iron, stroke);
     // A rug and a room are floor: their own fill, not the seats' wash (docs/specs/009-elements/office.md), resolved
     // for the paper as the canvas resolves it (deep on a dark tab).
     case 'rug':

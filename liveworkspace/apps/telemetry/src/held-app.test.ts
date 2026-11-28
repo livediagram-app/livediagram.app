@@ -163,6 +163,12 @@ describe('livehuddle in the telemetry service', () => {
         'Balloons',
         'Karaoke-mic',
         'Garden-bed',
+        // And, since the outdoor lights (2026-11-28).
+        'Lamppost',
+        'Festoon-lights',
+        'Bollard-light',
+        'Lantern',
+        'Garden-torch',
       ].toSorted(),
     );
   });

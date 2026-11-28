@@ -225,6 +225,11 @@ const GARDEN: OfficePiece[] = [
   // A Street Lamp either side of the main path down to the gate, lit after dark (office-amenities.md "Lamps").
   { kind: 'street-lamp', x: MID - PATH / 2 - 56, y: 1010 },
   { kind: 'street-lamp', x: MID + PATH / 2 + 12, y: 1010 },
+  // Bollard Lights lining the main path above and below them (outdoor-lights.md).
+  ...[880, 1110].flatMap((y) => [
+    { kind: 'bollard-light' as const, x: MID - PATH / 2 - 44, y },
+    { kind: 'bollard-light' as const, x: MID + PATH / 2 + 20, y },
+  ]),
   // The street along the front, just outside the gate, the odd car driving by (docs/specs/009-elements/road.md).
   { kind: 'road', x: 0, y: H + STREET_GAP, w: W, h: STREET_H },
   // Across the street: a Bus Stop its bus pulls in at, and a Food Truck that opens for lunch

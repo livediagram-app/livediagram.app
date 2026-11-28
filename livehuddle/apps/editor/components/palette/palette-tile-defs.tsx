@@ -9,6 +9,7 @@ import {
 import { ROOM_TILES } from './tile-defs/room-tiles';
 import { AMENITY_TILES } from './tile-defs/amenity-tiles';
 import { LEISURE_TILES } from './tile-defs/leisure-tiles';
+import { LIGHT_TILES } from './tile-defs/light-tiles';
 import { GATHERING_TILES } from './tile-defs/gathering-tiles';
 import { TRANSPORT_TILES } from './tile-defs/transport-tiles';
 import { MEETING_TILES } from './tile-defs/meeting-tiles';
@@ -30,6 +31,7 @@ export const PALETTE_TILES: PaletteTileDef[] = [
   ...ROOM_TILES,
   ...AMENITY_TILES,
   ...LEISURE_TILES,
+  ...LIGHT_TILES,
   ...GATHERING_TILES,
   ...TRANSPORT_TILES,
   ...MEETING_TILES,

@@ -99,6 +99,11 @@ const beach = (): OfficePiece[] => [
   standAt('bench', 1090, 1110, 'w'),
   standAt('campfire', 1250, 1110),
   standAt('bench', 1410, 1110, 'e'),
+  // Garden Torches round the campfire circle, flickering after dark (outdoor-lights.md).
+  ...[975, 1245].flatMap((y) => [
+    standAt('garden-torch', 1110, y),
+    standAt('garden-torch', 1390, y),
+  ]),
   // Garden umbrellas over the sand, and the pool.
   standAt('garden-umbrella', 1800, 960),
   standAt('garden-umbrella', 2100, 960),

@@ -89,6 +89,10 @@ export function buildGardenRetreat(cx: number, cy: number): Element[] {
     standAt('bench', RIGHT_END + 60, CROSS_Y + PATH / 2, 'w'),
     standAt('campfire', RIGHT_END + 170, CROSS_Y + PATH / 2),
     standAt('bench', RIGHT_END + 280, CROSS_Y + PATH / 2, 'e'),
+    // Festoon Lights behind the seats round the fire, and Lanterns at the pond's edge (outdoor-lights.md).
+    standAt('festoon-lights', RIGHT_END + 170, CROSS_Y + PATH / 2 - 140),
+    standAt('lantern', 370, 340),
+    standAt('lantern', 370, 450),
     standAt('outdoor-plant', GATE_FROM - 70, GARDEN_H - 90),
     standAt('outdoor-plant', GATE_TO + 70, GARDEN_H - 90),
   ];
@@ -174,6 +178,12 @@ export function buildCityPark(cx: number, cy: number): Element[] {
     standAt('hammock', PARK_W - 260, 230),
     standAt('tree', PARK_W - 420, 150),
     standAt('picnic-table', 300, 790),
+    // Lampposts along the cross path and by the path down to the bridge, Festoon Lights behind the picnic table, lit
+    // after dark (docs/specs/009-elements/outdoor-lights.md).
+    standAt('lamppost', 400, PARK_MID_Y - PATH / 2 - 16),
+    standAt('lamppost', PARK_W - 400, PARK_MID_Y - PATH / 2 - 16),
+    standAt('lamppost', PARK_MID_X + PATH / 2 + 50, 820),
+    standAt('festoon-lights', 300, 650),
     standAt('tree', 470, 880),
     standAt('outdoor-plant', 60, 640),
     standAt('outdoor-plant', 60, 920),

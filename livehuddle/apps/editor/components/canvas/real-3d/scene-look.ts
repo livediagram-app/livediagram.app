@@ -5,6 +5,7 @@
 // One light for everyone, fixed to the world (never to a camera), so every viewer sees the same shading.
 
 import * as THREE from 'three';
+import { patchRoomLight } from './room-light';
 
 /** How far round the sun's target its shadows reach, in canvas px. */
 export const SUN_REACH = 1100;
@@ -78,6 +79,8 @@ export function createLook(
   renderer: THREE.WebGLRenderer,
   opts: { software?: boolean } = {},
 ): Look {
+  // The rooms' ceiling light and the lit-from-within parts' glow (room-light.ts), patched in before anything compiles.
+  patchRoomLight();
   renderer.shadowMap.enabled = true;
   // PCF, which three (0.18x) swaps a PCFSoftShadowMap for at its first draw anyway: set before anything compiles, so
   // the programs compiled ahead of that draw (shader-warmup.ts) are the ones it uses.

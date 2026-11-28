@@ -6,7 +6,8 @@ import { createShape } from '@livehuddle/document';
 import { indoorAt, indoorBoxes, type Box } from './indoor-boxes';
 import { fieldCapacity, precipField } from './precip-field';
 import { nightWash } from './night-wash';
-import { lampLights } from './lamp-lights';
+import { flickerPhase, LAMP_LIGHT_MAX, lampLights } from './lamp-lights';
+import { festoonBulbs } from '@livehuddle/document';
 import { windowPanes } from './window-views';
 import { spaceWalls } from '@/lib/space-3d/space-3d-walls';
 
@@ -108,6 +109,53 @@ describe('the lamps’ light', () => {
       expect(Number.isFinite(l.x + l.y + l.px + l.py)).toBe(true);
     }
     expect(Math.max(...lights.map((l) => l.pool))).toBe(lights[3]!.pool);
+  });
+
+  it('lights the outdoor lights: two globes, a bulb each, flames that flicker', () => {
+    const at = (k: Parameters<typeof createShape>[0], x: number) => ({
+      ...createShape(k, x, 0),
+      id: k,
+    });
+    const post = lampLights([at('lamppost', 0)]);
+    expect(post).toHaveLength(2);
+    expect(post[0]!.pool).toBeGreaterThan(lampLights([at('street-lamp', 0)])[0]!.pool);
+    expect(post[1]!.pool).toBe(0);
+    expect(post[0]!.x).toBeLessThan(post[1]!.x);
+    const festoon = lampLights([at('festoon-lights', 0)]);
+    expect(festoon).toHaveLength(festoonBulbs(320).length);
+    for (const b of festoon) expect(b.z).toBeGreaterThan(40);
+    const [bollard, lantern, torch] = lampLights([
+      at('bollard-light', 0),
+      at('lantern', 100),
+      at('garden-torch', 200),
+    ]);
+    expect(bollard!.flicker).toBeUndefined();
+    expect(lantern!.flicker).toBeGreaterThan(0);
+    expect(torch!.flicker).toBeGreaterThan(0);
+    expect(lantern!.flicker).not.toBe(torch!.flicker);
+    expect(flickerPhase(1, 2)).toBe(flickerPhase(1, 2));
+  });
+
+  it('caps the lights and builds 200 lamps and 20 long festoons within its budget', () => {
+    const els = [
+      ...Array.from({ length: 200 }, (_, i) => ({
+        ...createShape('lantern', i * 40, 0),
+        id: `l${i}`,
+      })),
+      ...Array.from({ length: 20 }, (_, i) => ({
+        ...createShape('festoon-lights', 0, 200 + i * 120),
+        id: `f${i}`,
+        width: 2000,
+      })),
+    ];
+    expect(lampLights(els).length).toBeLessThanOrEqual(LAMP_LIGHT_MAX);
+    const many = Array.from({ length: 60 }, (_, i) => ({
+      ...createShape('festoon-lights', 0, i * 120),
+      id: `m${i}`,
+      width: 2000,
+    }));
+    expect(lampLights(many)).toHaveLength(LAMP_LIGHT_MAX);
+    expect(cpuLeastMsOf(() => lampLights(els))).toBeLessThan(cpuBudgetMs(6));
   });
 });
 
