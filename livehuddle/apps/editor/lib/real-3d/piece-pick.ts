@@ -89,7 +89,7 @@ export function pickPiece(
   origin: V3,
   dir: V3,
   mesh?: PiecesTriangles,
-): { id: string; point: { x: number; y: number } } | null {
+): { id: string; point: { x: number; y: number }; z: number } | null {
   const hits: { t: number; b: PieceBounds }[] = [];
   for (const b of pieces) {
     const t = enter(toFrame(b.f, origin, false), toFrame(b.f, dir, true), b);
@@ -121,6 +121,8 @@ export function pickPiece(
       x: clamp(hx, b.box.x, b.box.x + b.box.width),
       y: clamp(hy, b.box.y, b.box.y + b.box.height),
     },
+    // How high above the floor the ray meets the piece (as built, risen): which of a Signpost's arms it is on.
+    z: origin.z + dir.z * t,
   };
 }
 

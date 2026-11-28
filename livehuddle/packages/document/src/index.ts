@@ -329,7 +329,11 @@ export * from './piece-material';
 export * from './furniture-facing';
 export * from './office';
 export * from './room-builder';
+export * from './room-carry';
 export * from './wall-mounted';
+export * from './wall-free-spot';
+export * from './model-back';
+export * from './room-sign-place';
 export * from './poster';
 export * from './room-snap';
 export * from './room-outline-field';
@@ -339,6 +343,7 @@ export * from './tree-species';
 export * from './garden-ground';
 export * from './focus-button-art';
 export * from './office-social';
+export * from './jukebox-tunes';
 export * from './office-recreation';
 export * from './office-workplace';
 export * from './office-kitchen';
@@ -487,9 +492,10 @@ export { dropRetiredVote } from './retired-vote';
 // The retired Session strip's tab timer, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "The Session
 // strip's Timer").
 export { dropRetiredTimer } from './retired-timer';
-// The retired element and tab locks, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab
-// Locking").
+// The retired tab lock, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab Locking").
 export { dropRetiredLocks } from './retired-locks';
+// Element locking (docs/specs/008-canvas/element-locking.md).
+export { isLocked, lockedElementIds, withLock } from './element-lock';
 export { dropRetiredDoorSwing } from './retired-door-swing';
 // The retired texts and sticky notes, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "The Write
 // category").

@@ -9,6 +9,7 @@
 import {
   SHAPE_DEFAULT_SIZE,
   footprintFractions,
+  modelBackFraction,
   mountsOnWall,
   turnPiece,
   turnsWithFacing,
@@ -152,6 +153,15 @@ function onWall(
       : { x: across, y: along, facing, size };
   }
   const foot = footIn(kind, facing, size.w, size.h);
+  // Its model's back, where that reaches behind its footprint (3d-engine.md "A model's back is known": a Bar's back
+  // bar stands behind its counter), is what goes on the face.
+  const back = modelBackFraction(kind);
+  if (back !== undefined && turnsWithFacing(kind)) {
+    if (facing === 'n') foot.y0 = Math.min(foot.y0, back.front * size.h);
+    if (facing === 's') foot.y1 = Math.max(foot.y1, size.h - back.front * size.h);
+    if (facing === 'w') foot.x0 = Math.min(foot.x0, back.side * size.w);
+    if (facing === 'e') foot.x1 = Math.max(foot.x1, size.w - back.side * size.w);
+  }
   const midX = (foot.x0 + foot.x1) / 2;
   const midY = (foot.y0 + foot.y1) / 2;
   const face = {
@@ -208,6 +218,12 @@ export function outside(
   return piece(kind, room.x + p.x, room.y + p.y, p.facing, extra);
 }
 
+/**
+ * Where a Bar Stool's middle stands in front of a Bar set against a room's back wall (against('bar', 'n', ...)), room
+ * px down: the bar's back bar on the wall's face, its counter's front 146 px down, the stool's box just clear of the bar's.
+ */
+export const BAR_STOOL_Y = 190;
+
 /** A piece standing with its model's middle on (x, y), at `facing`. */
 export function standAt(
   kind: ShapeKind,
@@ -231,24 +247,32 @@ const SIGN_W = 88;
 const SIGN_H = 47;
 // How far along the wall a sign stands from its Door's middle: past the Door's half and a little wall.
 const SIGN_BESIDE = 48 + 18 + SIGN_W / 2;
+// How far up from a room's front edge a sign by a front Door hangs on its side wall: clear of the front wall's reach
+// (wall-mounted.ts WALL_MOUNT_TOUCH, 24 px past its line), so the sign is on the side wall alone.
+const FRONT_CORNER = SIDE_LINE + 24 + 12;
 
 /**
- * A room's Room Sign on the inside face of its Door's wall, beside the Door (`sign` -1 before it along the wall, 1
- * after it): a room opening onto another room (a floor, a hall) hangs its sign inside its own box, so it reads its
- * own room (virtual-office-template.md "Every room has a reason").
+ * A room's Room Sign hung inside it beside its Door (`sign` -1 before it along the wall, 1 after it), on a wall that
+ * stays up in Edit (docs/specs/009-elements/screen-and-room-sign.md "It hangs inside"): the inside face of the Door's
+ * own wall for a Door in a side or the back wall, and for a Door in the front wall (which Edit cuts down out of the
+ * view's way, hiding what hangs on it) the inside face of the side wall on the sign's side of the Door, by the front
+ * corner. Inside its own box, so it reads its own room (virtual-office-template.md "Every room has a reason").
  */
 export function signInside(
   box: { w: number; h: number },
   door: { side: WallSide; at: number; sign: -1 | 1 },
 ): OfficePiece {
-  const at = door.at + door.sign * SIGN_BESIDE;
-  const vertical = door.side === 'e' || door.side === 'w';
-  const p = onWall('room-sign', door.side, at, box, true);
+  // The front wall is cut down in Edit: its sign goes up on the side wall on its side of the Door, by the front corner.
+  const front = door.side === 's';
+  const side: WallSide = front ? (door.sign < 0 ? 'w' : 'e') : door.side;
+  const at = front ? box.h - FRONT_CORNER - SIGN_H / 2 : door.at + door.sign * SIGN_BESIDE;
+  const vertical = side === 'e' || side === 'w';
+  const p = onWall('room-sign', side, at, box, true);
   const size = boxAt('room-sign');
   // At the campus size: shrunk about the spot it was placed for at full size.
   const dx = vertical ? 0 : (size.w - SIGN_W) / 2;
-  const dy = vertical ? (size.h - SIGN_H) / 2 : door.side === 's' ? size.h - SIGN_H : 0;
-  const ex = door.side === 'e' ? size.w - SIGN_W : 0;
+  const dy = vertical ? (size.h - SIGN_H) / 2 : 0;
+  const ex = side === 'e' ? size.w - SIGN_W : 0;
   return { kind: 'room-sign', x: Math.round(p.x + dx + ex), y: Math.round(p.y + dy), w: SIGN_W };
 }
 

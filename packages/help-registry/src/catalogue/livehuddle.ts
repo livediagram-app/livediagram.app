@@ -156,6 +156,18 @@ export const categories: Category[] = [
 ];
 
 export const articles: Article[] = [
+  // ---- Canvas ----
+  {
+    slug: 'changing-the-floor',
+    title: 'Changing the Floor',
+    description: 'Pick what the whole Space stands on: carpet, tiles, wood, grass and more.',
+    keywords:
+      'floor floors ground base surface backdrop background carpet tiles wood parquet marble terrazzo concrete decking paving cobbles grass lawn sand mud',
+    category: 'Canvas',
+    categorySlug: 'canvas/the-canvas',
+    parentSlug: 'the-canvas',
+    apps: ['livehuddle'],
+  },
   // ---- About ----
   {
     slug: 'what-is-livehuddle',

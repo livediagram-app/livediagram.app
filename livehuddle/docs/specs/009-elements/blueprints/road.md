@@ -137,7 +137,7 @@ Derived from [Road](../road.md).
 | `SLOT_S`        | 7     | Several seconds between cars on a lane                      |
 | `DEPART_CHANCE` | 0.6   | About six slots in ten set off a car                        |
 | `HEADWAY_S`     | 2.5   | Cars never bunch                                            |
-| `CAR_SPEED`     | 300   | A little above the walk's 260 px/s                          |
+| `CAR_SPEED`     | 300   | Faster than a run (190 px/s at Regular)                     |
 | `FADE_S`        | 0.5   | A soft arrival and leaving                                  |
 | `CAR_LENGTH`    | 92    | A car longer than a character is wide, two lane-widths long |
 | `CAR_WIDTH`     | 48    | Fits a 60 px lane with room each side                       |

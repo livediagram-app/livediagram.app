@@ -43,7 +43,7 @@ menu, and a piece with types changes its type there ([A piece's type](#a-pieces-
 
 ## Room
 
-Four walls round a floor, with a doorway, and the room's name on its back wall.
+Four walls round a floor, with a doorway; its name shows on the Room Signs an Editor hangs on its walls.
 
 - **Drawn as a room seen from the front and above**: the floor in the element's fill, the back wall along the top
   showing its face (so it reads as a wall standing up, not a line), the side walls as bars, the front wall a low
@@ -78,14 +78,37 @@ Four walls round a floor, with a doorway, and the room's name on its back wall.
   or none). Such a room's element menu still has the **Room** section (Top, Right, Bottom, Left, None) for its
   built-in doorway; a room with no built-in doorway (`'none'`, every new one) shows no such section, since its
   doors are Door pieces.
-- **The name** is the element's label, on a plate at the left of the back wall: "Kitchen", "Meeting Room 2". A new
-  room is called **Room**.
+- <a id="the-name"></a>**The name** is the element's label: "Kitchen", "Meeting Room 2". It names the room's call, its
+  Directory entry, a knock and its Room Signs, but **no name plate is drawn on the room** (the owner, 2026-11-28:
+  "remove the default room names from rooms, let people add one from the element menu when editing if they want one
+  and let them place it on the wall where they want"): not on its back wall, not over its door, not on its floor,
+  in 2D or in 3D. A room's name shows on a wall only on a [Room Sign](screen-and-room-sign.md#room-sign) hung there.
+  - **New rooms arrive unnamed**: a placed Room, every [preset](#room-presets) and a room drawn with the
+    [Room Builder](room-builder.md) have an empty label (a preset's name is its tile's, not the room's). An unnamed
+    room's sign reads **Room**. The Restroom preset keeps its name, **Restroom**: it brings its own Room Sign by the
+    door ([Office amenities](office-amenities.md)).
+  - **Add Room Sign**: in Edit, the room's element menu holds an **Add Room Sign** button under its Room name field
+    (**Add Another Room Sign** once one of its signs is up), and so does the
+    [Quick Style panel](../008-canvas/space-quick-style.md) under its own. It hangs a Room Sign flush on the inside face of the
+    room's back wall, a quarter of the way along (where the plate used to be), or on the nearest inside face of a
+    room with no straight back wall (a spot another sign holds is passed over for the next free one along the wall:
+    three quarters, the middle, then the eighths; QA 2026-11-28), as one change (one undo), closes the menu and selects the sign. The sign shows
+    the room's name, typed in the Room name field; the Editor drags it along any wall like every wall piece
+    ([Wall pieces](wall-pieces.md): it lands flush on the nearest wall face), and a sign moved onto another room's
+    wall names that room.
+  - **Templates** keep their rooms' names as data (calls, the Directory and the signs they hang by doors read them),
+    and draw none on their rooms either; a template's own Room Signs are the names it shows.
+  - **Existing Spaces** keep every room's name as stored: nothing is deleted or rewritten. Their plates are no longer
+    drawn; an Editor who wants a name on a wall adds a Room Sign.
+  - **Share roles**: Add Room Sign is an Editor's alone (the menu offers it only where `can.writeText(room)` holds, as
+    the Room name field); a Participant and a Viewer can neither add nor move a sign
+    ([Screen and Room Sign](screen-and-room-sign.md#share-roles)).
   - **Room name field** (owner, 2026-11-27: "Add Room name to the Room Modal"): the room's settings dialog (its
     element menu's **Room** row) opens on a **Name** section holding a **Room name** text field, and the Quick Style
     panel ([Quick Style for a Space](../008-canvas/space-quick-style.md)) leads with the same field while one room is
     selected. It shows the stored label; what is typed is kept as a draft and saved on blur or Enter (Escape puts
     the stored name back), trimmed, as one undoable change, the same commit as renaming the room in place on the
-    canvas. An unchanged name saves nothing. Cleared, the room has no name and its plate is not drawn. At most
+    canvas. An unchanged name saves nothing. Cleared, the room has no name and its signs read **Room**. At most
     `ROOM_NAME_MAX` (80) characters.
   - **Editors only** ([Share roles](../013-workspace/share-roles.md): "Place, move, rename or delete Space
     elements"): the field renders only where `can.writeText(room)` holds; a Participant and a Viewer have no
@@ -121,11 +144,46 @@ Four walls round a floor, with a doorway, and the room's name on its back wall.
     with one far above or below whose wall line merely passes near; that one lines up by its edges.
   - **At its own size**: an armed Room preset snaps at the preset's size, as its preview stands and as it lands, not
     the plain Room's; the click lands it where its preview stood (the press is not snapped as a drawn shape's corner).
+  - **Corridors and pods too** (the owner, 2026-11-28: "some rooms aren't connecting"): a Room, a Corridor or an
+    Office Pod, upright, lands on the wall line of any of the three beside it, so a room dropped against a corridor
+    shares the corridor's wall, and a corridor dropped against a room shares the room's, never standing a second wall
+    beside it or leaving a strip of floor between. Facing walls meet: its left wall on the other's right, its back wall
+    on the other's front, and so on; a corridor's open ends have no wall to share.
   - Custom rooms (a shaped preset, a Room Builder room) snap by their box only (their walls are not on it).
   - Cmd / Ctrl places freely, as every snap ([Snap override](../008-canvas/snap-override.md)): a move, a resize, a drag
     in from the palette and an armed Room's click alike.
   - (`snapRoomWalls`, `snapRoomWallsResize`, `ROOM_WALL_SNAP_THRESHOLD` in `@livehuddle/document`; `armedRoomSnap` in
     the editor's palette-drag-snap.ts.)
+- **A Room carries what is in it** (the owner, 2026-11-28: "I want the whole editing experience to be more seamless").
+  Dragging a Room, a Corridor or an [Office Pod](#office-pod) (or an arrow-key nudge of one) moves everything that is
+  its own with it, as one change and one undo, live as it goes:
+  - **what stands inside it**: every element whose box's centre lies on its floor (a room's or a corridor's floor
+    inside its walls, turned with it; a pod's box), a room or pod standing inside it included, with what is theirs;
+  - **what hangs on its walls**: a wall piece ([Wall pieces](wall-pieces.md)) on one of its walls whose centre is on
+    no floor (hung on the outside of a wall, or in a back wall's band), and its Doors and Windows as before
+    ([Room Builder](room-builder.md) "It rides its room");
+  - **its signs**: a Room Sign on one of its walls rides its room even when it hangs outside, over a corridor's floor.
+  - **Not carried**: a **locked** element stays where it is ([Element locking](../008-canvas/element-locking.md)), and
+    a piece that only overlaps the edge (its centre outside the floor) stays put. Carried pieces keep their place on
+    their walls: they are moved, never snapped onto another wall as a dragged wall piece is. What rides is worked out
+    as the press starts, never stored (`withCarriedContents` in `@livehuddle/document`).
+  - **A copy brings them too** (the owner, 2026-11-28): duplicating a Room, a Corridor or an Office Pod (Duplicate,
+    Cmd-D, a Shift-drag, or Copy and Paste) copies what it carries with it, the same set a move takes (what stands
+    inside it, what hangs on its walls, its signs, its Doors and Windows; never a locked piece), each at the same place
+    in the copy, in the same one change and one undo ([Canvas and palette](../008-canvas/canvas-and-palette.md)
+    "Duplicate"). Only the room's copy is selected after a Duplicate; a paste selects the pasted rooms and whatever
+    else was copied, not their contents. A Cut takes only what it deletes (the room), so the contents it leaves
+    behind are never pasted a second time.
+- **Furniture stays inside its room** (the owner, 2026-11-28: furniture could be nudged or dragged into a wall). A
+  piece of furniture (what snaps to walls: [3D view](../008-canvas/3d-view.md) "Furniture snaps to walls") let go
+  after a drag, or nudged with the arrow keys, with its centre on a rectangular Room's floor is kept clear of that
+  room's walls: where its model's footprint (where its 3D model stands; its box for a piece with none) crosses a wall's
+  inner face, it moves back in until it is flush. A piece with a known back (a Bar, a Kitchen Counter: 3d-engine.md
+  "A model's back is known") is measured by its model's back, so one snapped flush on a wall stays exactly there.
+  Mid-drag it follows the pointer freely (no jump); it settles once, on release, as part of the same change and undo.
+  A piece wider or deeper than the floor is left as it is on that axis. Free-standing pieces outside rooms, pieces in
+  a turned Room, a Room Builder room or a Corridor, and anything moved with Cmd or Ctrl held (placed freely) are left
+  where they land (`keepInRooms` in `apps/editor/lib/space-3d/room-clamp.ts`).
 - **A Room turns** (Work Tracker 1454). The element menu's Rotation turns any Room, a box or a Room Builder room,
   about its centre at any angle, as a [Corridor](corridor.md) turns, and everything its walls do turns with it:
   - **its walls block walking along their turned lines**: a character bumps into the wall where it is drawn, slides
@@ -157,7 +215,7 @@ be fully furnished, but different shapes and sizes of rooms, like maybe I wanted
 Office, Boardroom, Open Plan, Kitchen, Lounge and Meeting Booth came before). Nothing about the preset is stored on the
 room but the Glass Room's walls: a placed one is moved, resized, renamed and recoloured like any room.
 
-| Preset          | Variant      | Shape                                                     | Size       | Name            | Door                    |
+| Preset          | Variant      | Shape                                                     | Size       | Tile name       | Door                    |
 | --------------- | ------------ | --------------------------------------------------------- | ---------- | --------------- | ----------------------- |
 | Small Room      | (none)       | A rectangle with its back wall standing up                | 480 × 320  | Room            | The front wall's middle |
 | Room            | `medium`     | A rectangle, roomy enough to furnish without crowding     | 640 × 440  | Room            | The front wall's middle |
@@ -169,7 +227,7 @@ room but the Glass Room's walls: a placed one is moved, resized, renamed and rec
 | Cut Corner Room | `cut-corner` | A rectangle with its front right corner cut at 45 degrees | 720 × 520  | Cut Corner Room | The cut corner's wall   |
 | Glass Room      | `glass`      | A rectangle with [glass walls](#glass-walls)              | 640 × 440  | Glass Room      | The front wall's middle |
 
-- The rectangles are rectangular Rooms with a back wall face and a name plate. The shaped ones (L-Shaped, Hexagon,
+- The rectangles are rectangular Rooms with a back wall face. The shaped ones (L-Shaped, Hexagon,
   Octagon, Cut Corner) are [custom rooms](room-builder.md#the-custom-room): their walls along a stored `roomOutline`,
   aspect locked so their angled walls keep their angle, their name inside their walls: at the top left where the floor
   reaches it (the L, the Cut Corner), else centred along the top (the Hexagon, the Octagon). A room drawn with the Room
@@ -353,17 +411,18 @@ when moved, resized or recoloured; absent is the Oval, and a value a rug does no
 
 ### A piece's type
 
-A placed Door, Rug, Corridor, Meeting Table, Tree or Screen changes its type in place, from the element menu, without
+A placed Door, Rug, Corridor, Meeting Table, Tree, Screen or Poster changes its type in place, from the element menu, without
 being replaced: a Door into a Double Door, an Oval rug into a Persian, a Straight corridor into a Corner, a Meeting
 Table into a Long Table and back (Work Tracker 628), an Oak into a Pine ([Tree species](#tree-species)), a Medium
-Screen into a Cinema ([Screen sizes](screen-and-room-sign.md#sizes)).
+Screen into a Cinema ([Screen sizes](screen-and-room-sign.md#sizes)), a Medium Portrait poster into a Large Landscape
+([Poster sizes](poster.md#sizes)).
 
 - **Where**: the element menu's Tools has a **Type** section (its glyph two passing arrows, `TypeMenuGlyph`: one piece swapped for another of its kind) for a `door`, a
-  `rug`, a `corridor`, a `meeting-table`, a `tree` and a `screen`: one tile per type, in the palette's order, each with
+  `rug`, a `corridor`, a `meeting-table`, a `tree`, a `screen` and a `poster`: one tile per type, in the palette's order, each with
   the glyph and name its palette card has (Door, Double Door, Sliding Door, Revolving Door; Oval, Round, Bordered,
   Runner, Striped, Persian, Kilim, Doormat; Straight, Corner, T-Junction, Crossroads; Meeting Table, Long Table; Oak,
-  Pine, Birch, Palm, Cherry Blossom, Autumn Maple, Willow; Monitor, Small, Medium, Large, Cinema). A wall piece (a
-  Screen) keeps its back on its wall as it changes size. The piece's type is the pressed
+  Pine, Birch, Palm, Cherry Blossom, Autumn Maple, Willow; Monitor, Small, Medium, Large, Cinema; Small, Medium and Large Portrait, Landscape and Square). A wall piece (a
+  Screen, a Poster) keeps its back on its wall as it changes size. The piece's type is the pressed
   tile. Editors only: a Participant's and a Viewer's short menu has no Type section, and the participant content rule
   keeps a piece's `variant` as stored.
 - **What changes**: the type (`variant`; the kind's first type clears it, as its plain tile places it), the box, which

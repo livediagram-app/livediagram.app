@@ -21,7 +21,6 @@ import {
   restOf,
   roomHref,
   stillId,
-  type BoardActivity,
   type CastMember,
   type SpaceSceneSpec,
   type StillKey,
@@ -211,73 +210,6 @@ function Bubble({
   );
 }
 
-/** A teammate on the board from their laptop: a live cursor in their colour that writes the note. */
-function RemoteCursor({ board }: { board: BoardActivity }) {
-  // From off the notes' right edge to the start of the note, along it as it is written, then aside to rest.
-  const target = board.stickies[board.note.sticky]!;
-  const right = Math.max(...Object.values(board.stickies).map((p) => p.x)) + board.size;
-  const start = { x: target.x + board.size * 0.1, y: target.y + board.size * 0.34 };
-  return (
-    <g
-      className="hs-cursor"
-      style={vars({
-        '--x0': `${right + 40}px`,
-        '--y0': `${target.y + 40}px`,
-        '--x1': `${start.x}px`,
-        '--y1': `${start.y}px`,
-        '--x2': `${start.x + board.size * 0.68}px`,
-        '--y2': `${start.y + 4}px`,
-        '--x3': `${target.x + board.size * 0.48}px`,
-        '--y3': `${target.y + board.size * 0.62}px`,
-        '--d': s(board.note.at - 1.6),
-      })}
-    >
-      <path
-        d="M0 0L0 17L4.6 12.8L7.6 19.6L10.4 18.4L7.4 11.8L13.4 11.6Z"
-        fill={board.remote.colour}
-        stroke="#ffffff"
-        strokeWidth={1.2}
-        strokeLinejoin="round"
-      />
-      <g transform="translate(12 18)">
-        <rect width={34} height={18} rx={9} fill={board.remote.colour} />
-        <text
-          x={17}
-          y={12.5}
-          fontFamily={FONT}
-          fontSize={10}
-          fontWeight={600}
-          fill="#ffffff"
-          textAnchor="middle"
-        >
-          {board.remote.name}
-        </text>
-      </g>
-    </g>
-  );
-}
-
-/** The notes coming alive: the remote teammate's note. */
-function NotesActivity({ board }: { board: BoardActivity }) {
-  const target = board.stickies[board.note.sticky]!;
-  return (
-    <g>
-      <text
-        x={target.x + board.size * 0.1}
-        y={target.y + board.size * 0.42}
-        fontFamily={FONT}
-        fontSize={board.fontSize}
-        className="hs-note"
-        fill="#422006"
-        style={vars({ '--d': s(board.note.at) })}
-      >
-        {board.note.text}
-      </text>
-      <RemoteCursor board={board} />
-    </g>
-  );
-}
-
 /** One Space in use, in its template's canvas coordinates (viewBoxOf(spec.stage)). */
 export function SpaceScene({ spec }: { spec: SpaceSceneSpec }) {
   const { x, y, width, height } = spec.stage;
@@ -294,7 +226,6 @@ export function SpaceScene({ spec }: { spec: SpaceSceneSpec }) {
         width={width}
         height={height}
       />
-      {spec.board ? <NotesActivity board={spec.board} /> : null}
       {cast.map((member) => (
         <Walker key={member.name} member={member} sheet={sheet} />
       ))}

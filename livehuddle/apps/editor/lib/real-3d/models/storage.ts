@@ -596,52 +596,6 @@ export const STORAGE_MODELS: ModelTable = {
     m.b(g.x(54), by1 - 4, g.z(51), g.x(55.5), by1 - 3, g.z(48), ink, { bare: true });
   },
 
-  jukebox: (m, c) => {
-    // The red arched jukebox: a gold arch, the window with its record, the speaker grille, a chrome base.
-    const { x0, y0, x1, y1 } = c.f.foot;
-    const h = KIND_HEIGHT.jukebox!;
-    const g = grid(c, 72, 108, 4, h);
-    const red = 0xae2244;
-    const gold = 0xdeb241;
-    const chrome = 0xe2e8f0;
-    m.b(x0, y0, 0, x1, y1, g.z(100), chrome);
-    const yf = y1 - 1;
-    m.b(g.x(4), y0 + 1, g.z(100), g.x(68), yf, g.z(40), red);
-    // The arch, in steps.
-    const steps: [number, number, number][] = [
-      [3, 40, 26],
-      [8, 26, 16],
-      [16, 16, 8],
-      [24, 8, 4],
-    ];
-    for (const [inset, a, b] of steps)
-      m.b(g.x(4 + inset), y0 + 1, g.z(a), g.x(68 - inset), yf, g.z(b), red, {
-        top: light(red, 0.08),
-      });
-    const arch: [number, number, number][] = [
-      [12, 60, 34],
-      [16, 34, 22],
-      [24, 22, 15],
-    ];
-    for (const [ax, a, b] of arch)
-      plate(m, g, ax, b, 72 - 2 * ax, a - b, yf, 0.8, gold, { bare: true });
-    // The arch's red bands, as the drawing's arcs.
-    for (const [ax, ay] of [
-      [20, 26],
-      [28, 34],
-    ] as const) {
-      plate(m, g, ax, ay, 72 - 2 * ax, 2, yf + 0.8, 0.3, red, { bare: true });
-      plate(m, g, ax, ay, 2, 60 - ay, yf + 0.8, 0.3, red, { bare: true });
-      plate(m, g, 70 - ax, ay, 2, 60 - ay, yf + 0.8, 0.3, red, { bare: true });
-    }
-    plate(m, g, 14, 64, 44, 18, yf, 0.8, chrome);
-    plate(m, g, 23, 69, 26, 9, yf + 0.8, 0.4, 0x1f2937, { bare: true });
-    plate(m, g, 33, 72, 6, 2.5, yf + 1.2, 0.3, gold, { bare: true });
-    plate(m, g, 14, 86, 44, 14, yf, 0.8, 0x801b3a);
-    for (const ay of [89, 92.5, 96])
-      plate(m, g, 18, ay, 36, 1, yf + 0.8, 0.3, dark(0x801b3a, 0.35), { bare: true });
-  },
-
   'arcade-machine': (m, c) => {
     // The purple cabinet: a gold marquee, the screen in its bezel, the control deck with a stick and buttons
     // jutting out, the coin door below.

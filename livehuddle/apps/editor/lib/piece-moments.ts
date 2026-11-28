@@ -6,6 +6,14 @@
 import { useSyncExternalStore } from 'react';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
+/** The kinds whose moment plays in the 3D scene only (momentInSceneOnly). */
+export const SCENE_ONLY_KINDS_LIST = [
+  'jukebox',
+  'arcade-machine',
+  'coffee-machine',
+  'ping-pong-table',
+] as const;
+
 export const MOMENT_KINDS = [
   'tree',
   'outdoor-plant',
@@ -54,10 +62,24 @@ export const MOMENT_KINDS = [
   'calendar-wall',
   'suggestion-box',
   'window',
+  // Interactive pieces whose walk-up answer plays in the 3D scene only (3d-engine.md "Moments", owner 2026-11-28):
+  // their 2D faces already answer you.
+  ...SCENE_ONLY_KINDS_LIST,
 ] as const;
 export type MomentKind = (typeof MOMENT_KINDS)[number];
 
 const KIND_SET: ReadonlySet<string> = new Set(MOMENT_KINDS);
+const SCENE_ONLY: ReadonlySet<string> = new Set(SCENE_ONLY_KINDS_LIST);
+
+/** Whether a kind's moment plays in the 3D scene only, never on its 2D drawing. */
+export function momentInSceneOnly(kind: string): boolean {
+  return SCENE_ONLY.has(kind);
+}
+
+/** Whether a piece's 2D drawing plays its moment: a moment kind not kept to the scene. */
+export function drawsMoment(kind: string): kind is MomentKind {
+  return KIND_SET.has(kind) && !SCENE_ONLY.has(kind);
+}
 
 /** Whether a piece of this kind plays a moment. */
 export function hasMoment(kind: string): kind is MomentKind {
@@ -126,6 +148,10 @@ export const MOMENT_TOP: Record<MomentKind, number> = {
   'suggestion-box': 0.85,
   // Unused: a Window's reach is its light's side (windowReach).
   window: 0.5,
+  jukebox: 0.7,
+  'arcade-machine': 0.7,
+  'coffee-machine': 0.6,
+  'ping-pong-table': 0.5,
 };
 
 /** How far below the box the reach goes: the floor in front of a wall or a counter, else MOMENT_REACH. */
@@ -195,6 +221,10 @@ export const MOMENT_MS: Record<MomentKind, number> = {
   'calendar-wall': 1400,
   'suggestion-box': 1500,
   window: 1700,
+  jukebox: 2200,
+  'arcade-machine': 1600,
+  'coffee-machine': 2000,
+  'ping-pong-table': 2200,
 };
 
 export type Side = -1 | 1;

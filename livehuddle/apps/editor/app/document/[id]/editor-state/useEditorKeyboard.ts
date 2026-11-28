@@ -14,11 +14,13 @@ import type { EditorViewportSlice } from './useEditorViewport';
 import type { EditorEditingSlice } from './useEditorEditing';
 import type { EditorCreationSlice } from './useEditorCreation';
 import type { EditorInteractionSlice } from './useEditorInteraction';
+import type { EditorStyleSlice } from './useEditorStyle';
 
 // The global keyboard shortcuts. A slice of useEditorState (../useEditorState.ts): it takes the slices composed
 // before it and returns its own, with `view`, its part of the editor's view-model.
 export function useEditorKeyboard({
   fromSelection,
+  fromStyle,
   fromDialogs,
   fromTools,
   fromCollaboration,
@@ -30,6 +32,7 @@ export function useEditorKeyboard({
   fromInteraction,
 }: {
   fromSelection: EditorSelectionSlice;
+  fromStyle: Pick<EditorStyleSlice, 'lockSelected'>;
   fromDialogs: EditorDialogsSlice;
   fromTools: EditorToolsSlice;
   fromCollaboration: EditorCollaborationSlice;
@@ -100,14 +103,17 @@ export function useEditorKeyboard({
     },
     onCut: () => {
       // Copy to the in-app clipboard, then delete: the two halves the
-      // editor already exposes, composed into one undo-friendly action.
-      copySelection();
+      // editor already exposes, composed into one undo-friendly action. It copies only what it deletes (a room's
+      // contents stay, so they are not on the clipboard either).
+      copySelection({ alone: true });
       if (readSelection().multiSelectedIds.size > 0) {
         deleteMultiSelected();
       } else {
         deleteSelected();
       }
     },
+    // Cmd/Ctrl+Shift+L locks the selection (docs/specs/008-canvas/element-locking.md "Locking").
+    onLockSelection: fromStyle.lockSelected,
     onFitToScreen: fitToScreen,
     onDeselect: () => {
       setSelectedId(null);

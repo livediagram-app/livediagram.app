@@ -27,6 +27,9 @@ Every piece you place is one of three:
   the Hammock, the Notice Board, the Clock, the Calendar Wall, the Suggestion Box and the Window answer a press
   (or, for the Clock and the Window, nothing at all) but did nothing when you walked up, so each now plays a **walk-up answer**, a
   moment like a still piece's, under the same rules.
+  **Four more play one in 3D only** (the owner, 2026-11-28): the Jukebox, the Arcade Machine, the Coffee Machine and
+  the Ping-Pong Table keep their own answer in 2D and, in the 3D scene, play a walk-up moment of their own
+  ([3D engine](../008-canvas/3d-engine.md#moments)), reached and timed as any other. A press on them stays theirs.
 - **Structural**: it is the building or the ground (a room, a wall, a floor, a rug). It plays no moment.
 - **Static**: everything else, which just sits there. **Every static piece has a moment of its own.**
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AVATAR_COSTUME_REFRESH_MS, type AvatarConfig, type AvatarPresence } from './wire';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { AVATAR_FASTEST_WALK, AVATAR_RUN_FACTOR } from './walk';
 import { avatarGlideMs, avatarGlides, avatarSendIntervalMs, createAvatarPacker } from './relay';
 
 describe('avatarSendIntervalMs', () => {
@@ -32,12 +33,17 @@ describe('avatarGlideMs', () => {
 describe('avatarGlides', () => {
   const at = { x: 100, y: 100 };
   it('glides a walking step', () => {
-    expect(avatarGlides(at, { x: 117, y: 100 }, 66, true)).toBe(true);
+    expect(avatarGlides(at, { x: 112, y: 100 }, 66, true)).toBe(true);
+  });
+
+  it("glides a Tall character's run, the fastest step anyone sends", () => {
+    const run = (AVATAR_FASTEST_WALK * AVATAR_RUN_FACTOR * 66) / 1000;
+    expect(avatarGlides(at, { x: 100 + run, y: 100 }, 66, true)).toBe(true);
   });
 
   it('jumps when the room is quiet, when standing, or when the move is further than a walk goes', () => {
-    expect(avatarGlides(at, { x: 117, y: 100 }, 0, true)).toBe(false);
-    expect(avatarGlides(at, { x: 117, y: 100 }, 66, false)).toBe(false);
+    expect(avatarGlides(at, { x: 112, y: 100 }, 0, true)).toBe(false);
+    expect(avatarGlides(at, { x: 112, y: 100 }, 66, false)).toBe(false);
     expect(avatarGlides(at, { x: 900, y: 100 }, 66, true)).toBe(false);
   });
 });

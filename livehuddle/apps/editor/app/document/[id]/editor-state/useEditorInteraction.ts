@@ -75,7 +75,7 @@ export function useEditorInteraction({
   const { activeTab } = fromActiveTab;
   const { getViewportCanvasRect, scrollIntoView, zoomRef } = fromViewport;
   const { isPinchingRef } = fromFollowing;
-  const { lockedByOther } = fromPresence;
+  const { pickBlocked } = fromPresence;
   const { commit, currentSelectionIds, editsBlocked, tick } = fromEditing;
   const { openDocument } = fromTabs;
   const { dropIconElementOnShape } = fromCreation;
@@ -118,7 +118,7 @@ export function useEditorInteraction({
     commit,
     discardLastStep: cancelToCheckpoint,
     tickTabs,
-    lockedByOther,
+    lockedByOther: pickBlocked,
     set: {
       setSelectedId,
       setEditingId,
@@ -138,7 +138,7 @@ export function useEditorInteraction({
     selection: selectionStore,
     editingId,
     selectElement,
-    lockedByOther,
+    lockedByOther: pickBlocked,
     scrollIntoView,
   });
 

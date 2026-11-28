@@ -147,8 +147,26 @@ Synonyms banned: "isometric", "orbit", "perspective mode", "3D mode" (it is a vi
   `cutDepth(wall.height, tiltDeg)` towards the camera (one box per wall height). The 3D layer passes the tilt now
   (`space3DTiltNow`). Null feet: none.
 - `frontWallIds(walls, rooms, turn): ReadonlySet<string>`: every wall across the view (not grass, fence, picket) that is
-  a room's own (`inRoomWall`) and nearer the camera than that room's middle. Memoised on the last (walls, rooms,
-  turn). Editing (no character of yours) adds them all to the cut set each frame.
+  a room's own (`inRoomWall`, which also reads a shared wall's `shared` owner ids) and nearer the camera than the
+  middle of every room it belongs to; one that is the far side of any of its rooms stands. Memoised on the last
+  (walls, rooms, turn). Editing (no character of yours) adds them all to the cut set each frame.
+- `acrossView(wall, turn)` and the layer's `acrossFor(walls, turn)` read `turnQuarter(turn) % 2`, so a free turn
+  between quarters takes its nearest quarter (a fractional index into the per-quarter sets threw every frame and
+  stopped the scene drawing, 2026-11-28).
+- Shared walls (`spaceWalls`): a level or upright `wall` or `glass` stretch of a Room or Corridor that lies on a line
+  an earlier Room's or Corridor's wall already covers (same axis, within 0.5 px) is left out for that stretch, and the
+  earlier wall's `shared` lists the later owner's id. Doors cut both before the merge, so the doorway stands once.
+- Roofs (`spaceRoofs(elements, { grassFloor })`): a room is on grass when its middle is inside a Grass element's box,
+  or `grassFloor` (the tab's `backgroundPattern === 'grass'`, passed by Canvas to Real3DLayer) and its middle is
+  inside no other Room's, Corridor's or Office Pod's box.
+- Moving walls with a drag (Real3DLayer): while `selectionMoving`, walls, roofs and rooms are worked out from the
+  frozen board (the one the gesture started on), and each frame every wall group (standing and cut-down) and roof
+  group whose element moved by a plain translation (same width and height, no turn change) is offset by that move
+  (`group.position.x/y`); doorways and windows by their own Door or Window element (`SpaceWall.elementId`). Letting
+  go unfreezes the board and the walls are built once where they landed, offsets back to 0.
+- Wall snap by model (`wallSnap`): a modelled piece's snap box is its model's footprint on the canvas
+  (`modelFloorBox`-style: the piece frame's `foot` turned onto the plan), so its back edge, not its box's, lands on
+  the face; the nudge is the same for the box.
 - `viewArea(view, size)`: centred on the canvas point at the screen's middle, `SPACE_AREA_SIDE` (1.5) screens to each
   side, `SPACE_AREA_AHEAD` (3) screens up and `SPACE_AREA_BEHIND` (1.5) down, in canvas px at the zoom.
 

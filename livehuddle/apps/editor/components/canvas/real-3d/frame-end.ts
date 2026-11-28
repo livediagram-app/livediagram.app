@@ -1,0 +1,62 @@
+// When Real 3D draws (docs/specs/008-canvas/3d-engine.md "The camera is never paced, and never a frame late"): once
+// per displayed frame, after every requestAnimationFrame callback of that frame has run and before it is painted.
+//
+// The view is moved by many frame callbacks (a wheel pan's, a pinch's, the dial's glide, the camera follow, a walk's
+// step), each registered after the scene's own loop, so a scene drawn in its own animation frame callback drew the
+// view as it was before them and lagged the floor by a frame on every step. A ResizeObserver's callback runs after
+// the frame's callbacks and layout and before paint, so a tiny box whose width flips each frame gives the scene that
+// slot. Without ResizeObserver (tests, very old browsers) it falls back to a plain animation frame.
+
+/** Runs `run` once per displayed frame, after the frame's animation callbacks. Returns the stop. */
+export function eachFrameEnd(run: () => void, host: HTMLElement = document.body): () => void {
+  let raf = 0;
+  let stopped = false;
+  if (typeof ResizeObserver === 'undefined') {
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      run();
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }
+  const tick = document.createElement('div');
+  tick.setAttribute('aria-hidden', '');
+  tick.dataset.frameEnd = '';
+  // Out of flow, unseen and size-contained, so its flip lays out nothing else.
+  tick.style.cssText =
+    'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none;contain:strict';
+  host.appendChild(tick);
+  let flip = false;
+  let ticked = false;
+  const observer = new ResizeObserver(() => {
+    // The observer's first report (on observe) is not a frame.
+    if (stopped || !ticked) return;
+    ticked = false;
+    run();
+  });
+  observer.observe(tick);
+  const loop = () => {
+    raf = requestAnimationFrame(loop);
+    flip = !flip;
+    ticked = true;
+    tick.style.width = flip ? '2px' : '1px';
+  };
+  raf = requestAnimationFrame(loop);
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(raf);
+    observer.disconnect();
+    tick.remove();
+  };
+}
+
+/**
+ * Whether this frame draws (3d-engine.md "Frame pacing"): a frame whose view moved always does; otherwise at most 60
+ * a second while busy and 30 once calm, a little early being fine since a screen's frames never land exactly on the
+ * gap.
+ */
+export function frameDue(sinceLastMs: number, busy: boolean, viewMoved: boolean): boolean {
+  if (viewMoved) return true;
+  const gap = busy ? 1000 / 60 : 1000 / 30;
+  return sinceLastMs >= gap - 3;
+}

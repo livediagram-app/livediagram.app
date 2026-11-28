@@ -17,7 +17,15 @@ import type { Element } from '@livehuddle/document';
 import type { OfficePiece } from './template-office-parts';
 import type { TemplateNote } from './template-notes';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
-import { against, besideX, belowY, standAt, withSigns, sofaOnRug } from './template-3d-place';
+import {
+  against,
+  besideX,
+  belowY,
+  standAt,
+  withSigns,
+  sofaOnRug,
+  BAR_STOOL_Y,
+} from './template-3d-place';
 
 // A row of Bar Stools, their sitters facing up at the counter, models centred on `y`.
 const stools = (xs: readonly number[], y: number): OfficePiece[] =>
@@ -79,14 +87,14 @@ const ARCADE_ROOMS = (): IndoorRoom[] => [
     pieces: [
       // The counter and its stools, then coffee, the Vending Machine and the fridge along the back wall.
       against('bar', 'n', 200, SNACK),
-      ...stools([110, 170, 230, 290], 126),
+      ...stools([110, 170, 230, 290], BAR_STOOL_Y),
       against('coffee-machine', 'n', 420, SNACK),
       against('vending-machine', 'n', 520, SNACK),
       against('drinks-fridge', 'n', 620, SNACK),
       against('plant', 'n', 770, SNACK),
-      // Two tables to share, either side of the way in.
-      { kind: 'meeting-table', x: 90, y: 330 },
-      { kind: 'meeting-table', x: 520, y: 330 },
+      // Two tables to share, either side of the way in, an aisle clear of the stools.
+      { kind: 'meeting-table', x: 90, y: 380 },
+      { kind: 'meeting-table', x: 520, y: 380 },
     ],
   },
   {
@@ -286,7 +294,7 @@ const SPORTS_ROOMS = (): IndoorRoom[] => [
       // The Dartboard on the back wall, the oche in front of it kept clear.
       against('dartboard', 'n', 1000, BAR),
       against('plant', 'n', 1150, BAR),
-      ...stools([200, 260, 320, 380, 440, 500, 560, 620], 126),
+      ...stools([200, 260, 320, 380, 440, 500, 560, 620], BAR_STOOL_Y),
       // Two tables an aisle in front of the stools.
       { kind: 'meeting-table', x: 150, y: 430 },
       { kind: 'meeting-table', x: 560, y: 430 },

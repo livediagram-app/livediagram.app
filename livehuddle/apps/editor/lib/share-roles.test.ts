@@ -1,7 +1,7 @@
 // docs/specs/013-workspace/share-roles.md: livehuddle makes no new Viewer link, so the Viewer cases below are a legacy
 // Viewer link's ("Legacy Viewer links"), which keeps every gate it had.
 import { describe, expect, it } from 'vitest';
-import { elementSupportsText, type Element } from '@livehuddle/document';
+import { changesType, elementSupportsText, type Element } from '@livehuddle/document';
 import { CANVAS_TOOLS } from '@/lib/editor-commands';
 import {
   mayHoldBaton,
@@ -83,12 +83,34 @@ const NAVIGATE_ELEMENTS = [
 ];
 
 describe('share roles in the editor (docs/specs/013-workspace/share-roles.md)', () => {
+  // Lock and Unlock (docs/specs/008-canvas/element-locking.md "Share roles"): the toolbars' Lock, the menus' Lock and
+  // Unlock and the canvas menu's Unlock All are handed over where `can.level === 'edit'` (EditorCanvasHost,
+  // EditorContextMenuHost, EditorView), and useElementLocking does nothing while edits are blocked.
+  expectPerLevel('Lock or unlock Space elements', (level) => canFor(level).level === 'edit', {
+    edit: true,
+    participate: false,
+    view: false,
+  });
+
   // A Poster's picture (docs/specs/009-elements/poster.md "Share roles"): its double click, toolbar button and menu
   // section read choosesPosterPicture (useEditorCreation hands it `can` and the session's read-only).
   expectPerLevel(
     "Choose, change or remove a Poster's picture",
     (level) => choosesPosterPicture(canFor(level), level !== 'edit'),
     { edit: true, participate: false, view: false },
+  );
+
+  // A Poster's size and orientation (poster.md "Sizes", "Share roles"): its cards live under the Poster tile of the
+  // building palette, an Editor's alone, and its Type section in the Editor's element menu (EditorContextMenuHost hands
+  // a Participant or a Viewer its short menu, with none); the room keeps the box as stored (poster-sizes.test.ts).
+  expectPerLevel(
+    "Pick a Poster's size and orientation",
+    // [the size cards in the palette, the Type section in the element menu (an Editor's: `isReadOnly` false)]
+    (level) => [
+      paletteTileIdsFor(level).includes('tools:poster'),
+      level === 'edit' && changesType('poster'),
+    ],
+    { edit: [true, true], participate: [false, false], view: [false, false] },
   );
 
   // Walking writes nothing: the Avatar mode is in every role's selection modes, so a mode button and the Spaces

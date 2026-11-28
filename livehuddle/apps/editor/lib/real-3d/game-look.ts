@@ -18,7 +18,16 @@ export type GameLook = {
   face: { iris: string; lips: string };
   /** The build's width-and-depth scale (avatar-mode.md "Build"): 1 at Regular, the character as it always was. */
   build: number;
+  /**
+   * A hairstyle the pack's heads have no hair for: the head's own hair taken off (`bare`, its materials) and, unless
+   * the style is Bald, hair made to its name over the scalp (`shape`, in `colour`). Absent for a head worn as shipped.
+   */
+  hairdo?: { bare: string[]; shape: HairShape | null; colour: string };
 };
+
+/** The hairstyles made in code, fitted to the head (components/canvas/real-3d/game-hair.ts). */
+export type HairShape =
+  'buzz' | 'curly' | 'afro' | 'long' | 'bob' | 'bun' | 'topknot' | 'pigtails' | 'braid' | 'spiky';
 
 type Outfit = { body: string; legs: string; feet: string; shirt: string[]; legsTint?: string };
 
@@ -64,45 +73,48 @@ const CLOTHES: Record<string, [men: string, women: string]> = {
   apron: ['hivis', 'hivis'],
 };
 
-/** Each hairstyle's nearest head, and the materials that are its hair. */
-const HEADS: Record<GamePack, Record<string, { head: string; hair: string[] }>> = {
+/** A head: its part, the materials that are its hair and, for a style made in code, that style (null: Bald). */
+type Head = { head: string; hair: string[]; shape?: HairShape | null };
+
+/**
+ * Each hairstyle's head, and the materials that are its hair: the pack's own where it has hair of that name, else a
+ * bare head and hair made to the name in code (game-hair.ts). Every style is its own, so no two Hair tiles repeat.
+ */
+const HEADS: Record<GamePack, Record<string, Head>> = {
   men: {
     short: { head: 'head:neat', hair: ['Hair'] },
-    buzz: { head: 'head:casual', hair: ['Hair'] },
-    bald: { head: 'head:casual', hair: ['Hair'] },
-    curly: { head: 'head:curly', hair: ['Hair'] },
-    afro: { head: 'head:curly', hair: ['Hair'] },
-    spiky: { head: 'head:spiky', hair: ['Hair'] },
+    buzz: { head: 'head:casual', hair: ['Hair'], shape: 'buzz' },
+    curly: { head: 'head:casual', hair: ['Hair'], shape: 'curly' },
+    long: { head: 'head:casual', hair: ['Hair'], shape: 'long' },
+    // The casual head's own hair is swept back into a short tail.
+    ponytail: { head: 'head:casual', hair: ['Hair'] },
+    bun: { head: 'head:casual', hair: ['Hair'], shape: 'bun' },
     mohawk: { head: 'head:mohawk', hair: ['Red'] },
+    bald: { head: 'head:casual', hair: ['Hair'], shape: null },
+    pigtails: { head: 'head:casual', hair: ['Hair'], shape: 'pigtails' },
+    afro: { head: 'head:casual', hair: ['Hair'], shape: 'afro' },
+    spiky: { head: 'head:casual', hair: ['Hair'], shape: 'spiky' },
+    bob: { head: 'head:casual', hair: ['Hair'], shape: 'bob' },
+    braid: { head: 'head:casual', hair: ['Hair'], shape: 'braid' },
+    topknot: { head: 'head:casual', hair: ['Hair'], shape: 'topknot' },
   },
   women: {
-    long: { head: 'head:long', hair: ['Hair_Blond'] },
-    bun: { head: 'head:bun', hair: ['Red'] },
     short: { head: 'head:short', hair: ['Hair_Brown'] },
+    buzz: { head: 'head:long', hair: ['Hair_Blond'], shape: 'buzz' },
+    curly: { head: 'head:long', hair: ['Hair_Blond'], shape: 'curly' },
+    long: { head: 'head:long', hair: ['Hair_Blond'], shape: 'long' },
+    // The bun head's own hair is drawn back into a tail.
+    ponytail: { head: 'head:bun', hair: ['Red'] },
+    bun: { head: 'head:long', hair: ['Hair_Blond'], shape: 'bun' },
     mohawk: { head: 'head:mohawk', hair: ['Pink'] },
-  },
-};
-const HAIR_FALLBACK: Record<GamePack, Record<string, string>> = {
-  men: {
-    long: 'short',
-    ponytail: 'short',
-    bun: 'short',
-    topknot: 'short',
-    pigtails: 'curly',
-    braid: 'short',
-    bob: 'curly',
-  },
-  women: {
-    ponytail: 'long',
-    pigtails: 'long',
-    braid: 'long',
-    bob: 'long',
-    topknot: 'bun',
-    spiky: 'mohawk',
-    buzz: 'short',
-    bald: 'short',
-    curly: 'short',
-    afro: 'short',
+    bald: { head: 'head:long', hair: ['Hair_Blond'], shape: null },
+    pigtails: { head: 'head:long', hair: ['Hair_Blond'], shape: 'pigtails' },
+    afro: { head: 'head:long', hair: ['Hair_Blond'], shape: 'afro' },
+    spiky: { head: 'head:long', hair: ['Hair_Blond'], shape: 'spiky' },
+    // The long head's own hair is cut to the jaw.
+    bob: { head: 'head:long', hair: ['Hair_Blond'] },
+    braid: { head: 'head:long', hair: ['Hair_Blond'], shape: 'braid' },
+    topknot: { head: 'head:long', hair: ['Hair_Blond'], shape: 'topknot' },
   },
 };
 
@@ -134,12 +146,13 @@ export function gameLook(look: CharacterLook): GameLook {
   const outfit = outfits[CLOTHES[clothing]?.[pack === 'men' ? 0 : 1] ?? 'tee'] ?? outfits.tee!;
   const style = look.hair ?? 'short';
   const heads = HEADS[pack];
-  const head = heads[style] ?? heads[HAIR_FALLBACK[pack][style] ?? ''] ?? Object.values(heads)[0]!;
+  const head = heads[style] ?? heads.short!;
   const shirt = /^#[0-9a-f]{6}$/i.test(look.shirt ?? '') ? look.shirt! : '#0ea5e9';
   const cloth = clothing === 'labcoat' ? '#eef2f6' : clothing === 'suit' ? deep(shirt) : shirt;
   const tints: GameLook['tints'] = [
     ...outfit.shirt.map((material) => ({ part: outfit.body, material, colour: cloth })),
-    ...head.hair.map((material) => ({
+    // A head whose own hair comes off paints none.
+    ...(head.shape !== undefined ? [] : head.hair).map((material) => ({
       part: head.head,
       material,
       colour: hairColourHex(look.hairColour as AvatarHairColour | undefined),
@@ -158,6 +171,9 @@ export function gameLook(look: CharacterLook): GameLook {
     tints,
     face: { iris, lips: pack === 'women' ? '#c45a63' : '#b5675f' },
     build: avatarBuildScale(look.build),
+    ...(head.shape !== undefined
+      ? { hairdo: { bare: head.hair, shape: head.shape, colour: hair } }
+      : {}),
   };
 }
 
@@ -166,12 +182,13 @@ export function gameLookKey(g: GameLook): string {
   const key = [g.pack, ...g.parts, ...g.tints.map((t) => `${t.part}/${t.material}=${t.colour}`)];
   // Only off Regular, so a Regular look's key (and every image cached under it) is as it was.
   if (g.build !== 1) key.push(`build=${g.build}`);
+  if (g.hairdo) key.push(`hairdo=${g.hairdo.shape ?? 'bald'}/${g.hairdo.colour}`);
   return key.join('|');
 }
 
-/** The hairstyles the Hair flyout offers for a pack: every one, as before (a style the pack has no head for wears its nearest). */
+/** The hairstyles the Hair flyout offers for a pack: every one, each drawn as its name says. */
 export function gameHairStyles(pack: GamePack): string[] {
-  return [...new Set([...Object.keys(HEADS[pack]), ...Object.keys(HAIR_FALLBACK[pack])])];
+  return Object.keys(HEADS[pack]);
 }
 
 /** The style a tile stands for: the stored one itself. */

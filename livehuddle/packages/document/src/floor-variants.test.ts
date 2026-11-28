@@ -94,9 +94,9 @@ describe('a piece type (variant)', () => {
 });
 
 describe('room presets', () => {
-  it('places a rectangle at its size and name, empty, its Door its own in the front wall', () => {
+  it('places a rectangle at its size, unnamed, empty, its Door its own in the front wall', () => {
     const large = applyShapeVariant(createShape('room', 0, 0), 'large');
-    expect(large).toMatchObject({ width: 960, height: 640, label: 'Large Room' });
+    expect(large).toMatchObject({ width: 960, height: 640, label: '' });
     expect(large.roomOutline).toBeUndefined();
     expect(large.variant).toBeUndefined();
     const placed = withDoorPiece(large, 'large');

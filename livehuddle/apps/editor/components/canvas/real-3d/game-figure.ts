@@ -13,15 +13,24 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { BODY } from '@/lib/real-3d/character';
 import type { GameLook, GamePack } from '@/lib/real-3d/game-look';
 import { gameFace } from './game-face';
+import { gameHair } from './game-hair';
 import { smoothNormals } from '@/lib/real-3d/smooth-normals';
 import { markFigure } from './figure-mark';
+import { clipStride } from './clip-stride';
+import { gaitPlay, type ClipStride } from '@/lib/real-3d/stride';
 
 const URLS: Record<GamePack, string> = {
   men: new URL('./characters/men.glb', import.meta.url).href,
   women: new URL('./characters/women.glb', import.meta.url).href,
 };
 
-type Pack = { scene: THREE.Object3D; clips: Map<string, THREE.AnimationClip>; scale: number };
+type Pack = {
+  scene: THREE.Object3D;
+  clips: Map<string, THREE.AnimationClip>;
+  scale: number;
+  /** Each clip's stride, measured once on load (clip-stride.ts); missing, it is measured on first use. */
+  strides?: { walk: ClipStride | null; run: ClipStride | null };
+};
 
 const packs = new Map<GamePack, Pack>();
 const loading = new Map<GamePack, Promise<void>>();
@@ -74,11 +83,13 @@ export function gamePack(pack: GamePack): Pack | null {
           });
           const box = new THREE.Box3().setFromObject(scene);
           const tall = Math.max(1e-6, box.max.y - box.min.y);
-          packs.set(pack, {
+          const loaded: Pack = {
             scene,
             clips: new Map(gltf.animations.map((c) => [c.name, c])),
             scale: BODY.height / tall,
-          });
+          };
+          strides(loaded);
+          packs.set(pack, loaded);
           // Called from a copy: a rig still waiting on the other pack signs up again from its callback, and a Set
           // visits what is added mid-loop, so walking the live Set never ended and hung the page.
           for (const f of [...listeners]) f();
@@ -96,18 +107,22 @@ export function gamePack(pack: GamePack): Pack | null {
 /** Each look's tinted materials, shared by everyone wearing it. */
 const tinted = new Map<string, THREE.Material>();
 
-/** The walk's own speed (sprite px a second) the run clip is played at as is, and the walk clip's. */
-const RUN_AT = 104;
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
-const WALK_AT = 44;
-/**
- * Where a walk turns into a run (sprite px a second). Every size's walk (walk.ts AVATAR_SPEED, 55 sprite px a second
- * at Regular, 72 at Small) stays below it, so a walk is the walk clip alone; only a run (AVATAR_RUN_FACTOR) reaches it.
- * Below it a blend of the two clips, whose strides never line up, made the legs shuffle.
- */
-const RUN_FROM = 78;
-const RUN_FULL = 96;
+
+/** A pack's walk and run strides, measured the first time they are asked for and kept on the pack. */
+function strides(pack: Pack): NonNullable<Pack['strides']> {
+  return (pack.strides ??= {
+    walk: clipStride(pack.scene, pack.clips.get('Walk'), pack.scale),
+    run: clipStride(pack.scene, pack.clips.get('Run'), pack.scale),
+  });
+}
+
+/** Faster than this (sprite px a second) the figure is striding, not standing. */
+const STRIDING = 1.5;
+/** How quickly the stride fades in (about 0.1 s) and back out to the idle (about 0.2 s), per second. */
+const STRIDE_IN = 22;
+const STRIDE_OUT = 11;
 
 /** One game character: its model, skeleton and animations, in sprite px about its feet. */
 export class GameFigure {
@@ -126,6 +141,9 @@ export class GameFigure {
    */
   private readonly build: number;
   private readonly packScale: number;
+  private readonly strides: NonNullable<Pack['strides']>;
+  /** How far into its stride the figure is (0 standing, 1 striding), easing in and out. */
+  private stride = 0;
   private head: THREE.Bone | null = null;
   /** The head bone's own scale-back: the inverse build on its two axes off the model's up, 1 along it. */
   private readonly headBack = new THREE.Vector3(1, 1, 1);
@@ -141,15 +159,20 @@ export class GameFigure {
     const drop: THREE.Object3D[] = [];
     // A part with several materials loads as a group of meshes, one per material, under the part's name.
     const partOf = (o: THREE.Object3D) => (keep.has(o.name) || !o.parent ? o.name : o.parent.name);
+    // A hairstyle made in code takes the head's own hair off (game-hair.ts).
+    const bare = new Set(look.hairdo?.bare ?? []);
     model.traverse((o) => {
       if ((o as THREE.Bone).isBone) this.bones.set(o.name, o as THREE.Bone);
       if (!(o as THREE.Mesh).isMesh) return;
       const part = partOf(o);
-      if (!keep.has(part)) {
+      const m = o as THREE.SkinnedMesh;
+      if (
+        !keep.has(part) ||
+        (part === name(look.parts[0]) && bare.has((m.material as THREE.Material).name))
+      ) {
         drop.push(o);
         return;
       }
-      const m = o as THREE.SkinnedMesh;
       const list = Array.isArray(m.material) ? m.material : [m.material];
       const next = list.map((mat) => {
         const t = look.tints.find((x) => name(x.part) === part && x.material === mat.name);
@@ -183,8 +206,12 @@ export class GameFigure {
       if (gameFace(eye, skin, skin.material as THREE.Material, headBone, look.face))
         eye.visible = false;
     }
+    // A hairstyle made in code, or Bald (a skull where the head's skin stops under its hair).
+    if (eye && skin && headBone && look.hairdo)
+      gameHair(skin, eye, headBone, look.hairdo.shape, look.hairdo.colour);
     this.build = look.build;
     this.packScale = pack.scale;
+    this.strides = strides(pack);
     if (headBone && this.build !== 1) {
       // Which of the head bone's own axes runs up the model (glTF's +y) in its bind pose: the head keeps its scale
       // along it, and takes the inverse build across the other two.
@@ -305,16 +332,22 @@ export class GameFigure {
     this.broaden(false);
     const { idle, walk, run, wave } = this.actions;
     const moving = o.seated || o.airborne ? 0 : speed;
-    // Idle to walk to run, cross-faded by speed; each clip played at the pace that keeps its feet planted.
-    const w = Math.min(1, moving / WALK_AT);
-    const r = Math.min(1, Math.max(0, (moving - RUN_FROM) / (RUN_FULL - RUN_FROM)));
+    // Each clip played at the rate that keeps its feet planted (stride.ts): stopping, the stride holds where it is, so
+    // the planted foot stays put while the figure fades back to its idle, and the next walk picks up from there.
+    const play = gaitPlay(moving, this.strides.walk, this.strides.run, this.build);
+    const striding = moving > STRIDING;
+    this.stride +=
+      ((striding ? 1 : 0) - this.stride) * Math.min(1, dt * (striding ? STRIDE_IN : STRIDE_OUT));
+    if (this.stride < 0.002) this.stride = 0;
+    const w = this.stride * this.stride * (3 - 2 * this.stride);
+    const r = play.runMix;
     const waving = o.waving && moving < 1;
     idle?.setEffectiveWeight(waving ? 0 : 1 - w);
     walk?.setEffectiveWeight(waving ? 0 : w * (1 - r));
     run?.setEffectiveWeight(waving ? 0 : w * r);
     wave?.setEffectiveWeight(waving ? 1 : 0);
-    if (walk) walk.timeScale = moving > 1 ? Math.min(1.8, Math.max(0.5, moving / WALK_AT)) : 1;
-    if (run) run.timeScale = moving > 1 ? Math.min(1.5, Math.max(0.7, moving / RUN_AT)) : 1;
+    if (walk) walk.timeScale = play.walk;
+    if (run) run.timeScale = play.run;
     // Clips that leave the feet (and the fingers) alone would keep where a pose last carried them.
     for (const [foot, bind] of this.footBind) {
       foot.position.copy(bind.p);

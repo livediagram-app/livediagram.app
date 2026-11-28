@@ -84,7 +84,10 @@ that keeps them and leaves the rest as plain React.
   icon catalogues (`useIconCatalogs`) re-rendered every glyph when they landed, but a glyph that
   called `getIcon(iconId)` without that value kept its placeholder, so a first visit's flowchart
   showed a framed question mark on every node. `hooks/ui/useIconCatalogs.guard.test.ts` fails on
-  a call that drops the value, since Vitest runs without the compiler.
+  a call that drops the value, since Vitest runs without the compiler. The same held the 3D view's model boxes
+  (`real3DCornersOf`): the selection toolbar over a piece just added stayed over its footprint, on the piece, until
+  the subscription's version was passed into the call (QA 2026-11-28). `compiler-store-reads.test.ts` fails on any
+  `useSyncExternalStore(...)` whose value is thrown away.
 
 ## Rendering in the browser only
 

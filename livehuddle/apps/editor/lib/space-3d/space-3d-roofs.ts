@@ -1,5 +1,6 @@
 // Roofs (docs/specs/008-canvas/3d-view.md "Rooms on grass have roofs"): a room standing on Grass is a house, so the
-// 3D view puts a pitched roof on its walls, its ridge along the room's long side. The roof is a ghost like the walls
+// 3D view puts a pitched roof on its walls, its ridge along the room's long side, or one following a shaped room's
+// walls. The roof is a ghost like the walls
 // in front of you (app/space-3d.css), so it never hides anyone, and it goes while you stand inside that room. A room
 // on a floor that is not grass is a room inside a building and has none.
 import { isGlassRoom, isRoomOutline, type Element } from '@livehuddle/document';
@@ -19,11 +20,11 @@ export type SpaceRoof = {
   width: number;
   height: number;
   across: boolean;
-  // Flat, lying on the wall tops (a glass room, or a Room Builder room whose outline a hipped roof cannot follow).
+  // Flat, lying on the wall tops: a glass room's, of any shape.
   flat?: boolean;
   // Glass, as the room's walls are.
   glass?: boolean;
-  // A Room Builder room's corners, as fractions of its box.
+  // A shaped room's corners, as fractions of its box: its roof follows them (scene-roofs.ts).
   outline?: readonly { x: number; y: number }[];
 };
 
@@ -32,16 +33,34 @@ type Box = { x: number; y: number; width: number; height: number };
 const inside = (p: { x: number; y: number }, b: Box) =>
   p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
 
-/** Every unturned room whose middle stands on Grass, in board order: hipped, or flat for glass and outlines. */
-export function spaceRoofs(elements: readonly Element[]): SpaceRoof[] {
+// What stands over the Space's own floor as a building: a room's middle on one of these is indoors, not on grass.
+const BUILDINGS = new Set(['room', 'corridor', 'office-pod']);
+
+/**
+ * Every unturned room whose middle stands on grass, in board order: on a Grass lawn, or (with `grassFloor`, the Space's
+ * own floor is Grass) on no other room, corridor or pod. Hipped on a box, following a shaped room's outline, flat glass
+ * on a glass room.
+ */
+export function spaceRoofs(
+  elements: readonly Element[],
+  opts: { grassFloor?: boolean } = {},
+): SpaceRoof[] {
   const lawns: Box[] = [];
-  for (const el of elements) if (el.type === 'shape' && el.shape === 'grass') lawns.push(el);
-  if (lawns.length === 0) return [];
+  const buildings: (Box & { id: string })[] = [];
+  for (const el of elements) {
+    if (el.type !== 'shape') continue;
+    if (el.shape === 'grass') lawns.push(el);
+    else if (opts.grassFloor && BUILDINGS.has(el.shape)) buildings.push(el);
+  }
+  if (lawns.length === 0 && !opts.grassFloor) return [];
   const out: SpaceRoof[] = [];
   for (const el of elements) {
     if (el.type !== 'shape' || el.shape !== 'room' || el.rotation) continue;
     const middle = { x: el.x + el.width / 2, y: el.y + el.height / 2 };
-    if (!lawns.some((lawn) => inside(middle, lawn))) continue;
+    const onLawn = lawns.some((lawn) => inside(middle, lawn));
+    const onGrassFloor =
+      !!opts.grassFloor && !buildings.some((b) => b.id !== el.id && inside(middle, b));
+    if (!onLawn && !onGrassFloor) continue;
     const outline = isRoomOutline(el.roomOutline) ? el.roomOutline : undefined;
     const glass = isGlassRoom(el);
     out.push({
@@ -51,8 +70,7 @@ export function spaceRoofs(elements: readonly Element[]): SpaceRoof[] {
       width: el.width,
       height: el.height,
       across: el.height > el.width,
-      ...(glass || outline ? { flat: true } : null),
-      ...(glass ? { glass: true } : null),
+      ...(glass ? { flat: true, glass: true } : null),
       ...(outline ? { outline } : null),
     });
   }

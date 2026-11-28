@@ -2,12 +2,18 @@
 // Corridor's or Pod's wall, a window or a fence lands flush against the wall's face, so it lines up without fiddling
 // (the owner, 2026-11-27: "it should snap to the wall so I can easily place it right"). Pure, canvas px.
 
-import { isFurnitureShape, type Element } from '@livehuddle/document';
+import { isFurnitureShape, modelBackInset, type Element } from '@livehuddle/document';
 import { standsIn3D } from './space-3d-pieces';
 import { spaceWalls, type SpaceWall } from './space-3d-walls';
 
 /** How near (canvas px) a piece's edge must come to a wall's face to snap to it: wider than an alignment snap. */
 export const WALL_SNAP_PX = 18;
+
+/**
+ * How far a piece already flush on a wall face must be pulled off it to come away (3d-view.md "Furniture snaps to
+ * walls"): well past the snap distance, so a piece slid along a wall never flickers on and off it.
+ */
+export const WALL_RELEASE_PX = 48;
 
 /** Half of how thick each kind of wall stands (scene-walls.ts WALL_THICKNESS), plus the skirting's lip on a wall. */
 const HALF: Partial<Record<SpaceWall['kind'], number>> = {
@@ -70,11 +76,23 @@ export function wallSnap(
   skip: ReadonlySet<string>,
   threshold = WALL_SNAP_PX,
   viewer: Point | null = null,
+  opts: {
+    // The piece, for where its model's back stands in its box (document's model-back.ts): that, not the box's edge,
+    // goes on the face.
+    piece?: { shape: string; chairFacing?: 'n' | 'e' | 's' | 'w'; width: number; height: number };
+    // The box as it stands now: a face it is flush on holds it to WALL_RELEASE_PX.
+    held?: Box | null;
+  } = {},
 ): { dx: number | null; dy: number | null } {
   let dx: number | null = null;
   let dy: number | null = null;
+  const inset = opts.piece ? modelBackInset(opts.piece) : { top: 0, bottom: 0, left: 0, right: 0 };
+  const held = opts.held;
+  // The nudge `d` (box to face) the held box would need: near zero means it is on that face now.
   const consider = (d: number, axis: 'x' | 'y') => {
-    if (Math.abs(d) > threshold) return;
+    const was = held ? d + (axis === 'x' ? box.x - held.x : box.y - held.y) : Infinity;
+    const reach = Math.abs(was) < 0.5 ? Math.max(threshold, WALL_RELEASE_PX) : threshold;
+    if (Math.abs(d) > reach) return;
     if (axis === 'x' && (dx === null || Math.abs(d) < Math.abs(dx))) dx = d;
     if (axis === 'y' && (dy === null || Math.abs(d) < Math.abs(dy))) dy = d;
   };
@@ -96,16 +114,16 @@ export function wallSnap(
       if (box.x + box.width <= lo || box.x >= hi) continue;
       const y = w.a.y;
       const s = side(y, room ? room.y + room.height / 2 : y);
-      if (s >= 0) consider(y + half - box.y, 'y');
-      if (s <= 0) consider(y - half - (box.y + box.height), 'y');
+      if (s >= 0) consider(y + half - (box.y + inset.top), 'y');
+      if (s <= 0) consider(y - half - (box.y + box.height - inset.bottom), 'y');
     } else if (Math.abs(w.a.x - w.b.x) < 0.5) {
       const lo = Math.min(w.a.y, w.b.y);
       const hi = Math.max(w.a.y, w.b.y);
       if (box.y + box.height <= lo || box.y >= hi) continue;
       const x = w.a.x;
       const s = side(x, room ? room.x + room.width / 2 : x);
-      if (s >= 0) consider(x + half - box.x, 'x');
-      if (s <= 0) consider(x - half - (box.x + box.width), 'x');
+      if (s >= 0) consider(x + half - (box.x + inset.left), 'x');
+      if (s <= 0) consider(x - half - (box.x + box.width - inset.right), 'x');
     }
   }
   return { dx, dy };

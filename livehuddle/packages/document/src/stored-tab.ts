@@ -27,8 +27,8 @@ export function migrateStoredTab<
   // A former Pages tab (./retired-pages) opens as an ordinary meeting board, its pages, articles and page-only elements
   // dropped, and a former Plan tab (./retired-plan) the same way, its dashboard, form and Plan-only elements dropped.
   // A tab saved with layers (./retired-layers) loses them, so every element is visible and free to pick, and one
-  // saved with a dot vote (./retired-vote), a Session strip timer (./retired-timer) or a lock on the tab or its
-  // elements (./retired-locks) loses that.
+  // saved with a dot vote (./retired-vote), a Session strip timer (./retired-timer) or a lock on the tab
+  // (./retired-locks) loses that; an element's own lock stays (docs/specs/008-canvas/element-locking.md).
   // A door saved shut (./retired-door-swing) loses that too: doors open on their own.
   // A text or a sticky note (./retired-notes) is dropped: a Space holds neither.
   const kept = dropRetiredNotes(

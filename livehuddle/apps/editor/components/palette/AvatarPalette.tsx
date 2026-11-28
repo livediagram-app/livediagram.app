@@ -330,7 +330,7 @@ export function AvatarPalette(props: AvatarPaletteProps) {
           isMobile={false}
           scale={scale}
           dataAttr="data-category-flyout-side"
-          widthClass="w-[13rem]"
+          widthClass="w-[18rem]"
           glide
           bare
         >

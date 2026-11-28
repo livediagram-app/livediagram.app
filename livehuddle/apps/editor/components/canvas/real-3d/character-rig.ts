@@ -20,6 +20,8 @@ import { cadence, gaitPose } from '@/lib/real-3d/gait';
 import { gameLook, gameLookKey } from '@/lib/real-3d/game-look';
 import { GameFigure, gamePack, onGamePack } from './game-figure';
 import { parseAvatarStatus } from '@livehuddle/avatar/status';
+import { AVATAR_SPEED } from '@livehuddle/avatar/walk';
+import { AVATAR_SIZE_SCALE } from '@livehuddle/avatar/size-scale';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import {
   easeGestures,
@@ -30,8 +32,9 @@ import {
 } from './figure-gestures';
 import { handProp, StatusProps, statusHandProp, type StatusHandProp } from './status-props';
 
-/** The walk's own speed in sprite px a second (walk.ts AVATAR_SPEED over its 2.5 px sprite pixel). */
-export const WALK_SPEED = 260 / 2.5;
+/** Regular's walk in sprite px a second (walk.ts AVATAR_SPEED over Regular's sprite pixel), for a walking pose with
+ *  no real motion (the model sheet). */
+export const WALK_SPEED = AVATAR_SPEED / ((60 / 24) * AVATAR_SIZE_SCALE.regular);
 
 /** What a walker says its character is doing (AvatarWalker's `data-figure`). */
 export type WalkerPose = RigPose & {
@@ -347,7 +350,9 @@ export class CharacterRig {
         kind === 'sandwich' && !still && bitePhase > LUNCH_BITE_FROM
           ? Math.sin((Math.PI * (bitePhase - LUNCH_BITE_FROM)) / (1 - LUNCH_BITE_FROM))
           : 0;
-      g.update(dt, this.speed, {
+      // The real speed, not the eased one: the figure plants its feet on the ground really covered, and eases its
+      // stride in and out itself (game-figure.ts).
+      g.update(dt, moving || 0, {
         seated: p.seated,
         waving: !!r?.waveArm,
         armsUp: r?.armsUp,

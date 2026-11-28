@@ -76,7 +76,11 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     valid: isClockZones,
     rule: `at most ${CLOCK_ZONES_MAX} { zone (an IANA time zone), label (${CLOCK_LABEL_MAX} characters) } rows`,
   },
-  { field: 'jukeboxSource', valid: isJukeboxSource, rule: 'an https audio address' },
+  {
+    field: 'jukeboxSource',
+    valid: isJukeboxSource,
+    rule: 'a built-in tune or an https audio address',
+  },
   // A Timer's or Stopwatch's clock (docs/specs/009-elements/timer-and-stopwatch.md "The state").
   {
     field: 'pieceTimer',

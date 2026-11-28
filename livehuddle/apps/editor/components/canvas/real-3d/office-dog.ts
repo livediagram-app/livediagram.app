@@ -343,7 +343,9 @@ export class OfficeDogs {
       'pointermove',
       (e) => {
         const p = e as PointerEvent;
-        const node = this.ours(p) ? this.dogAt(p.clientX, p.clientY) : null;
+        // No hover while a button is held (a drag, a right-drag turning the camera): each of the dog's eight corners
+        // read the canvas's box, forcing a layout on every move of a turn, about 17 ms a move (measured 2026-11-28).
+        const node = !p.buttons && this.ours(p) ? this.dogAt(p.clientX, p.clientY) : null;
         for (const [n, dog] of this.dogs) this.glow(dog, n === node);
         this.cursor(node !== null);
       },

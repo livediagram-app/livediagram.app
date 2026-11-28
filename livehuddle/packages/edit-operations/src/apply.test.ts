@@ -48,8 +48,8 @@ describe('applyEditOperations', () => {
     expect(refused(run(operations)).code).toBe('too_large');
   });
 
-  // docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab Locking": a lock saved before locking left
-  // refuses nothing.
+  // docs/specs/008-canvas/element-locking.md "Agents and the API": a lock guards the pointer, never an agent's edit,
+  // and a tab's own lock (gone, not-in-livehuddle.md "Element and Tab Locking") refuses nothing either.
   it('applies to a tab and an element saved locked as to any other', () => {
     const flow = checkoutFlow();
     const tab = {
@@ -62,6 +62,13 @@ describe('applyEditOperations', () => {
     );
     expect(next.elements.find((el) => el.id === 'n4')).toMatchObject({ label: 'x' });
     expect(next.elements.some((el) => el.id === 'n3')).toBe(false);
+  });
+
+  it('locks with `locked: true` and unlocks with null', () => {
+    const { tab: locked } = applied(run([set('n4', { locked: true })]));
+    expect(locked.elements.find((el) => el.id === 'n4')).toMatchObject({ locked: true });
+    const { tab: unlocked } = applied(run([set('n4', { locked: null })], locked));
+    expect(unlocked.elements.find((el) => el.id === 'n4')).not.toHaveProperty('locked');
   });
 
   describe('invariants', () => {

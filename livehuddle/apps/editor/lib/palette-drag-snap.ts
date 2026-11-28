@@ -4,6 +4,7 @@ import {
   createShape,
   distributionSnap,
   ROOM_WALL_SNAP_THRESHOLD,
+  sharesWallLines,
   sharesWallsByBox,
   snapRoomWalls,
   snapToAlignment,
@@ -31,6 +32,7 @@ export function paletteDragSnapAt({
   height,
   elements,
   room = false,
+  piece,
 }: {
   // The cursor in canvas coords. The footprint is CENTRED on it, matching
   // where the drop actually places the element.
@@ -41,6 +43,8 @@ export function paletteDragSnapAt({
   elements: Element[];
   // A Room being placed also snaps wall to wall (docs/specs/009-elements/office.md "Rooms line up").
   room?: boolean;
+  // What is placed (a Corridor, an Office Pod), for its own wall lines; a plain Room when absent.
+  piece?: Element;
 }): {
   dx: number;
   dy: number;
@@ -57,7 +61,7 @@ export function paletteDragSnapAt({
   // Sharing a neighbouring room's wall line, within its wider reach, wins its axis over the box-edge snap: box edge to
   // box edge beside a room is a double wall (office.md "Rooms line up").
   const walls = room
-    ? snapRoomWalls(candidate, elements, NO_EXCLUDE, ROOM_WALL_SNAP_THRESHOLD)
+    ? snapRoomWalls(candidate, elements, NO_EXCLUDE, ROOM_WALL_SNAP_THRESHOLD, piece)
     : null;
   const wallX = !!walls?.snappedX;
   const wallY = !!walls?.snappedY;
@@ -88,7 +92,7 @@ export function paletteDragSnapAt({
   const guides = [
     ...alignmentGuides(snapped, elements, NO_EXCLUDE),
     ...(walls && (wallX || wallY)
-      ? snapRoomWalls(snapped, elements, NO_EXCLUDE, 0.5).guides.filter((g) =>
+      ? snapRoomWalls(snapped, elements, NO_EXCLUDE, 0.5, piece).guides.filter((g) =>
           g.axis === 'x' ? wallX : wallY,
         )
       : []),
@@ -117,6 +121,16 @@ export function armedRoomSnap(
     elements: elements as Element[],
     room: sharesWallsByBox(piece),
   });
+}
+
+/**
+ * The piece a palette drag of `kind` shares wall lines as (office.md "Corridors and pods too"): a Corridor or an Office
+ * Pod at its type; null for any other kind (a Room asks roomVariantSharesWalls).
+ */
+export function wallLinePiece(kind: string, variant: string | undefined): Element | null {
+  if (kind !== 'corridor' && kind !== 'office-pod') return null;
+  const piece = applyShapeVariant(createShape(kind, 0, 0), variant);
+  return sharesWallLines(piece) ? piece : null;
 }
 
 /** Whether a Room preset (`variant`) shares walls by its box: a rectangle does, a shaped one does not. */

@@ -222,6 +222,12 @@ the one to read for them; livehuddle's [Session tools](../012-collaboration/sess
 
 ## Element and Tab Locking
 
+**Element locking came back** (owner, 2026-11-28): "I should be able to lock elements like grass etc so I don't
+accidentally move them". It is livehuddle's own lock, not livediagram's: a locked element is out of the pointer's
+reach and clicks pass through it to the canvas ([Element locking](../008-canvas/element-locking.md)). What follows is
+the record of the 2026-11-07 removal; where it and Element locking disagree, Element locking holds. **Tab locking
+stays gone.**
+
 The owner (2026-11-07, Work Tracker #625): "There is no benefit to locking elements in livehuddle, remove the UI and
 code that enables it to simplify. Same goes with tabs, I don't need to lock tabs to prevent changes etc". Locking
 protects a finished diagram from a stray drag; a Space is a place people meet in, built once and walked round, and
@@ -229,38 +235,37 @@ the share roles already decide who may change it. livediagram keeps both locks, 
 [Canvas and palette](../../../../livediagram/docs/specs/008-canvas/canvas-and-palette.md) spec ("Locking", the tab
 menu's Lock) is the one to read for them.
 
-- **Gone from every surface**: the selection popover's **Lock / Unlock** button, the multi-selection toolbar's
-  **Lock**, `⌘⇧L` / `Ctrl+Shift+L`, the command palette's **Lock / Unlock Selection**, the tab menu's **Lock Tab** /
-  **Unlock Tab**, the padlock before a locked tab's name and the padlock badge on a locked element, and the help
-  articles Locking Elements and Locking a Tab.
-- **Every rule that turned on a lock goes with it.** Nothing refuses a move, resize, rotation, nudge, delete, cut,
-  label, format paint, colour snap, tidy or quick style because an element is locked; no tab pauses undo, refuses
-  adds, imports, clearing, deleting or a theme change, or keeps its style from Apply to All Tabs because it is locked.
-  Server-side, the participant content check has no `locked` or `tab-locked` refusal, and agent changesets
+- **Gone from every surface**: the tab menu's **Lock Tab** / **Unlock Tab**, the padlock before a locked tab's name,
+  the command palette's **Lock / Unlock Selection**, and the help article Locking a Tab. The selection toolbars'
+  **Lock**, `⌘⇧L` / `Ctrl+Shift+L` and the help article Locking Elements went too, and came back with Element
+  locking in its own shape (no padlock badge on a selected element: nothing selects a locked one).
+- **Every rule that turned on a tab lock goes with it**: no tab pauses undo, refuses adds, imports, clearing,
+  deleting or a theme change, or keeps its style from Apply to All Tabs because it is locked. Server-side, the
+  participant content check has no `locked` or `tab-locked` refusal, and agent changesets
   ([Edit operations](../024-agents/edit-operations.md)) have no `element_locked` rejection (it leaves
-  `EDIT_REJECTION_CODES`).
-- **What locking did to Space pieces goes too.** A Door can no longer be locked: its padlock and darker shading are
-  gone, and an Editor or a Participant opens and closes any door ([Room builder](../009-elements/room-builder.md)). A
-  Suggestion Box closed only by being locked, so it no longer closes: it takes notes until it is full, and the
+  `EDIT_REJECTION_CODES`, and Element locking does not bring it back).
+- **What locking did to Space pieces goes too.** A Door can no longer be locked shut: its padlock and darker shading
+  are gone, and an Editor or a Participant opens and closes any door ([Room builder](../009-elements/room-builder.md)).
+  A Suggestion Box closed only by being locked, so it no longer closes: it takes notes until it is full, and the
   `box_closed` refusal is gone ([Team pieces](../009-elements/team-pieces.md#suggestion-box)). A Notice Board and a
   Calendar Wall always take notes, a portal's tour and what a Screen shows are an Editor's on any one, and an image
-  always takes a new picture.
+  always takes a new picture. Element locking changes none of this: a lock only keeps the pointer from picking a
+  piece up.
 - **Kept, because they are other things**: Lock Aspect Ratio (`aspectLocked`), the concurrent-selection lock ("Locked
   to <name>", [Editor app](../007-editor/editor-app.md)) and the facilitator freeing it, and a stored layer's `locked`
   as `tab-fields` settles it for the products that still have layers (livehuddle drops layers first,
   [Layers](../006-document/layers.md)).
-- **Its telemetry**: `Element Locked`, `Element Unlocked`, `Tab Locked` and `Tab Unlocked` are no longer sent. The
-  `Locked` and `Unlocked` actions stay in the vocabulary, so the events already recorded keep their label (and the
-  facilitator's `Unlocked` type still rides on `Facilitator Changed`).
-- **An element or a tab saved with `locked: true`** loads, saves and behaves unlocked; nothing is dropped or
-  refused. `dropRetiredLocks` (`packages/document/src/retired-locks.ts`) drops `locked` from a tab and from each of
-  its elements on read. The stored-tab migration runs it beside the other retired cleanups, and the editor runs it on
-  a peer's `tab` op and `tab-meta` patch, so no data migration is needed and the tab is saved without it next time.
-  The `locked` field leaves the element and tab types.
-- **Help**: the two articles go; their old addresses redirect (router `legacy-help-route.ts`): Locking Elements to
-  [Selecting Many Elements](/help/canvas/selecting-and-grouping/), Locking a Tab to
-  [Tabs](/help/tabs/using-tabs/). The marketing FAQ's "Can I stop a finished tab being changed?" goes.
-- **Share roles**: nothing changes in who may do what. The rules that turned on a lock go: a locked tab no longer
+- **Its telemetry**: `Tab Locked` and `Tab Unlocked` are no longer sent. `Element Locked` and `Element Unlocked` are
+  sent again by Element locking. The `Locked` and `Unlocked` actions stay in the vocabulary (and the facilitator's
+  `Unlocked` type still rides on `Facilitator Changed`).
+- **A tab saved with `locked: true`** loads, saves and behaves unlocked; nothing is dropped or refused.
+  `dropRetiredLocks` (`packages/document/src/retired-locks.ts`) drops a tab's own `locked` on read. The stored-tab
+  migration runs it beside the other retired cleanups, so no data migration is needed and the tab is saved without
+  it next time. An element's `locked` is kept: it is Element locking's field.
+- **Help**: Locking a Tab's old address redirects (router `legacy-help-route.ts`) to [Tabs](/help/tabs/using-tabs/).
+  Locking Elements is livehuddle's again ([Locking Elements](/help/canvas/locking/)). The marketing FAQ's "Can I stop
+  a finished tab being changed?" goes.
+- **Share roles**: nothing changes in who may do what. The rules that turned on a tab lock go: a locked tab no longer
   makes an Editor read-only, and a Participant swings any Door ([Share roles](../013-workspace/share-roles.md)).
 
 ## Imports from other tools
@@ -991,6 +996,8 @@ Open Canvas Options command in the palette, and so no Tab Style dialog ([Tab Sty
   the file loads and saves it unchanged. No data migration.
 - **Shared code stays**: `@liveworkspace/workbench`'s Tab Style dialog and `ThemeStrip` are kept for the other
   products; livehuddle just never mounts them (it passes no handler, as a read-only session does).
+- **The floor came back on its own** (owner, 2026-11-28): the **Floor** button and dialog pick the tab's floor alone
+  ([Floors](../011-theme/floors.md#the-floor-picker)); theme, finish, font and looks stay out.
 - **Kept**: a room's walls, floor and floor colour in the element menu and the
   [Quick Style](../008-canvas/space-quick-style.md) panel are a room's own settings, not the tab's style.
 - Test: `editor-commands.test.ts` pins that no command opens the theme or canvas options.
@@ -1074,9 +1081,9 @@ comments on it; a Viewer sees it).
   panel lists neither (`palette-search.test.ts`), `9` adds nothing (`useEditorKeyboardShortcuts.test.ts`), a pasted
   or dropped picture is refused with the notice (`useClipboard.drop.test.tsx`), and the router pins the old help
   addresses.
-- Element and Tab Locking: a stored tab and its elements with `locked: true` load and save without it
-  (`retired-locks.test.ts`), and so does a peer's `tab` op or `tab-meta` patch; the selection toolbars, the tab menu
-  and the command palette offer no Lock; the participant content check and the role tests (`share-roles.test.ts` in
+- Element and Tab Locking: a stored tab with `locked: true` loads and saves without it, an element keeps its lock
+  (`retired-locks.test.ts`, [Element locking](../008-canvas/element-locking.md)); the tab menu and the command palette
+  offer no Lock; the participant content check and the role tests (`share-roles.test.ts` in
   the api and the editor) refuse nothing for a lock, a Participant swings any Door, and an edit right is still
   checked as before; agent changesets refuse nothing as `element_locked`; and the router pins the two old help
   addresses.

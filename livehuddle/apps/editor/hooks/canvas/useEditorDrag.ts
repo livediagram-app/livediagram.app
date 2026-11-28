@@ -28,6 +28,7 @@ import {
   type Element,
 } from '@livehuddle/document';
 import { aimWallPiece } from '@/lib/real-3d/wall-aim';
+import { settleReleased } from '@/lib/space-3d/room-clamp';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { iconDropSide, pointerDelta, type DragState } from '@/lib/canvas';
@@ -264,8 +265,14 @@ export function useEditorDrag(deps: EditorDragDeps): EditorDragApi {
           // Cmd / Ctrl places it freely. A wall piece goes back against the nearest wall (wall-pieces.md "Only on a
           // wall"), always.
           // In 3D it goes on the face of the wall it is aimed at (wall-pieces.md "Aimed at a wall in 3D").
-          const walled = snapMovedWallPieces(moved, drag.startBounds, aimWallPiece);
-          return noSnap ? walled : snapMovedDoors(walled, drag.startBounds);
+          // Held on the face it was on last frame, so it slides along that wall (wall-pieces.md "Held on its wall").
+          // What a moved room carries keeps its place on its walls (office.md "A Room carries what is in it").
+          const carried = drag.carriedIds;
+          const snapped = carried
+            ? { has: (id: string) => drag.startBounds.has(id) && !carried.has(id) }
+            : drag.startBounds;
+          const walled = snapMovedWallPieces(moved, snapped, aimWallPiece, els);
+          return noSnap ? walled : snapMovedDoors(walled, snapped);
         });
         // Shift-duplicate identity swap (docs/specs/008-canvas/shift-drag-duplicate.md): holding Shift turns
         // this move into a copy by parking the originals and handing the
@@ -355,6 +362,15 @@ export function useEditorDrag(deps: EditorDragDeps): EditorDragApi {
       // All inside the gesture's single undo step.
       // The gesture's result, as the release logic below reads it, then written in one change before
       // anything else writes (docs/specs/008-canvas/drag-preview.md).
+      // Furniture let go inside a room settles clear of its walls, and a wall piece let go over another slides to the
+      // nearest free spot on its wall (docs/specs/009-elements/office.md "Furniture stays inside its room",
+      // wall-pieces.md "Never over another"): once, as part of the gesture's one change, never mid-drag. Cmd / Ctrl
+      // places freely; what a moved room carries keeps its place.
+      if (drag.mode === 'move' && previewRef.current && !(e.metaKey || e.ctrlKey)) {
+        const carried = drag.carriedIds;
+        const ids = new Set([...drag.startBounds.keys()].filter((id) => !carried?.has(id)));
+        previewTick((els) => settleReleased(els, ids));
+      }
       const released = virtualTab();
       commitPreview();
       const d = { ...depsRef.current, activeTab: released };

@@ -6,6 +6,7 @@
 
 import { useEffect, type Ref } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useCachedRect } from '@/hooks/ui/useCachedRect';
 import { setFloorPointer } from '@/lib/space-3d/floor-pointer';
 import { floorPointAt } from '@/lib/space-3d/space-3d-camera';
 import { space3DTiltNow } from '@/lib/space-3d/space-3d-preference';
@@ -18,14 +19,16 @@ export function useFloorPointer(
 ): void {
   const zoomNow = useLatest(zoom);
   const offsetNow = useLatest(readOffset);
+  // The canvas's box, cached: measuring it per event forced a layout every pointer move.
+  const mainRect = useCachedRect(mainRef);
   useEffect(() => {
     setFloorPointer((clientX, clientY) => {
-      const main = mainRef && 'current' in mainRef ? mainRef.current : null;
       const tilt = space3DTiltNow();
-      if (!main || tilt === 0) return null;
+      const rect = tilt === 0 ? null : mainRect();
+      if (!rect) return null;
       return floorPointAt(
         { x: clientX, y: clientY },
-        main.getBoundingClientRect(),
+        rect,
         { zoom: zoomNow.current, offset: offsetNow.current() },
         tilt,
         undefined,
@@ -33,5 +36,5 @@ export function useFloorPointer(
       );
     });
     return () => setFloorPointer(null);
-  }, [mainRef, zoomNow, offsetNow]);
+  }, [mainRect, zoomNow, offsetNow]);
 }

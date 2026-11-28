@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createShape, createText, isFloorShape, type Element } from '@livehuddle/document';
-import { BLANK_PAD_DROP, buildTemplate, floorsFirst } from './build-template';
+import { BLANK_PAD_DROP, buildTemplate, floorsFirst, lockGrounds } from './build-template';
 import { TEMPLATES } from './templates';
 
 // docs/specs/009-elements/avatar-pad.md "Every Space and blank tab has one".
@@ -47,5 +47,30 @@ describe('floorsFirst', () => {
         kind,
       ).toHaveLength(1);
     }
+  });
+});
+
+// docs/specs/008-canvas/element-locking.md "Templates": a template's Grass starts locked, every other floor free.
+describe('lockGrounds', () => {
+  it('locks Grass and leaves every other piece alone', () => {
+    const grass = createShape('grass', 0, 0);
+    const path = createShape('garden-path', 0, 0);
+    const [lockedGrass, freePath] = lockGrounds([grass, path]);
+    expect(lockedGrass).toMatchObject({ locked: true });
+    expect(freePath).toBe(path);
+  });
+
+  it('runs in every template: each Grass is locked, nothing else is', () => {
+    for (const t of TEMPLATES) {
+      for (const el of buildTemplate(t.kind, 0, 0)) {
+        const grass = el.type === 'shape' && el.shape === 'grass';
+        expect((el as { locked?: boolean }).locked === true, `${t.kind} ${el.id}`).toBe(grass);
+      }
+    }
+  });
+
+  it('locks the Garden Retreat lawn', () => {
+    const els = buildTemplate('garden-retreat', 0, 0);
+    expect(els.some((el) => el.type === 'shape' && el.shape === 'grass' && el.locked)).toBe(true);
   });
 });

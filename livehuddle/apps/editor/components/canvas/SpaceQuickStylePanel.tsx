@@ -33,7 +33,11 @@ import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/prim
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { FloorColourSwatch } from '@/components/palette/CollabMenuSections';
 import { RoomFloorTiles, RoomWallsTiles } from '@/components/palette/RoomLookTiles';
-import { RoomNameField, roomNameEditable } from '@/components/palette/RoomNameField';
+import {
+  AddRoomSignButton,
+  RoomNameField,
+  roomNameEditable,
+} from '@/components/palette/RoomNameField';
 import { pieceTypeChoices } from '@/components/palette/piece-type-tiles';
 
 const selectionSetOf = (s: Selection) => selectionIds(s.selectedId, s.multiSelectedIds);
@@ -103,6 +107,7 @@ export function SpaceQuickStylePanel({ editing }: { editing: boolean }) {
     setRoomFloorColourSelected,
     setPieceTypeSelected,
     commitLabel,
+    addRoomSign,
     can,
   } = useEditorContext();
   const on = editing && !isReadOnly && !contextMenu;
@@ -151,7 +156,15 @@ export function SpaceQuickStylePanel({ editing }: { editing: boolean }) {
           {/* One room's name (office.md "Room name field"); several rooms share no one name. */}
           {target.rooms.length === 1 && roomNameEditable(can, first) ? (
             <Section title="Name" titled={false}>
-              <RoomNameField room={first} onRename={commitLabel} />
+              <div className="flex flex-col gap-1.5">
+                <RoomNameField room={first} onRename={commitLabel} />
+                {/* The sign that shows the name on a wall (office.md "The name"): selected as it lands. */}
+                <AddRoomSignButton
+                  room={first}
+                  elements={activeTab.elements}
+                  onAddSign={addRoomSign}
+                />
+              </div>
             </Section>
           ) : null}
           <Section title="Walls">

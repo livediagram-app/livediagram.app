@@ -44,6 +44,13 @@ type Side = {
 /** How close to a wall's line a piece's box must come to count as on it, in canvas px. */
 export const WALL_MOUNT_TOUCH = 24;
 
+/**
+ * How much nearer another wall face must be than the one a dragged piece is on before it moves there, in canvas px
+ * (wall-pieces.md "Held on its wall"): a piece slid along a wall stays on it, round a corner it goes over only once the
+ * pointer is clearly at the next wall, and it never flickers between two faces.
+ */
+export const WALL_HOLD_PX = 32;
+
 /** How far below the top of a room's back wall a hung piece's top sits, in canvas px (as the templates hang them). */
 export const WALL_HANG_INSET = 4;
 
@@ -85,13 +92,21 @@ export function snapToWallFace(
   // camera sees it from. Only faces on that side are taken, and the piece always lands flush on one, never left
   // straddling the wall it was aimed at.
   toward?: { x: number; y: number },
+  // Where the piece stood a moment ago (a drag's last frame): the face it was on is kept unless another is clearly
+  // nearer (WALL_HOLD_PX).
+  held?: ShapeElement,
+  // Which faces it may go on (wall-pieces.md "Held on its wall": in 3D, not a wall cut down out of the view's way, where
+  // it would be hidden with the wall). Ignored when it leaves no face at all.
+  faceOk?: (face: MountedFace) => boolean,
 ): ShapeElement {
   if (!mountsOnWall(piece.shape)) return piece;
   const turns = turnsWithFacing(piece.shape);
   const all = sidesOf(elements);
-  const sides = toward
+  const seen = toward
     ? all.filter((side) => ((side.vertical ? toward.x : toward.y) - side.line) * side.dir > 0)
     : all;
+  const allowed = faceOk ? seen.filter((side) => faceOk(side)) : seen;
+  const sides = allowed.length > 0 ? allowed : seen;
   if (!toward && sides.some((side) => touches(piece, side, turns))) return piece;
   const cx = piece.x + piece.width / 2;
   const cy = piece.y + piece.height / 2;
@@ -118,7 +133,8 @@ export function snapToWallFace(
         : side.lo + (span - along) / 2;
     const x = side.vertical ? start : from;
     const y = side.vertical ? from : start;
-    const dist = Math.hypot(x + w / 2 - cx, y + h / 2 - cy);
+    const on = held !== undefined && touches(held, side, turns);
+    const dist = Math.hypot(x + w / 2 - cx, y + h / 2 - cy) - (on ? WALL_HOLD_PX : 0);
     if (best && dist >= best.dist) continue;
     best = { el: { ...turned, x, y }, dist };
   }
@@ -146,21 +162,30 @@ export function snapMovedWallPieces(
   els: Element[],
   ids: { has(id: ElementId): boolean },
   // A dragged wall piece aimed at a wall in 3D (snapToWallFace's `aim`): where it goes and the side it faces.
-  aim?: (
-    piece: ShapeElement,
-  ) => { at: { x: number; y: number }; toward: { x: number; y: number } } | null,
+  aim?: (piece: ShapeElement) => {
+    at: { x: number; y: number };
+    toward: { x: number; y: number };
+    faceOk?: (face: MountedFace) => boolean;
+  } | null,
+  // The board a moment ago (a drag's last frame), for the face each piece was on (snapToWallFace's `held`).
+  before?: readonly Element[],
 ): Element[] {
   let changed = false;
+  const was = before ? new Map(before.map((el) => [el.id, el] as const)) : null;
   const out = els.map((el) => {
     if (!ids.has(el.id) || el.type !== 'shape' || !mountsOnWall(el.shape)) return el;
     const aimed = aim?.(el);
+    const prev = was?.get(el.id);
+    const held = prev?.type === 'shape' ? prev : undefined;
     const next = aimed
       ? snapToWallFace(
           { ...el, x: aimed.at.x - el.width / 2, y: aimed.at.y - el.height / 2 },
           els,
           aimed.toward,
+          held,
+          aimed.faceOk,
         )
-      : snapToWallFace(el, els);
+      : snapToWallFace(el, els, undefined, held);
     if (next !== el) changed = true;
     return next;
   });

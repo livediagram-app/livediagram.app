@@ -24,7 +24,7 @@ import {
   run,
   type CampusRoom,
 } from './template-campus-parts';
-import { against, outside, standAt, sofaOnRug } from './template-3d-place';
+import { against, outside, standAt, sofaOnRug, BAR_STOOL_Y } from './template-3d-place';
 
 // A path two characters wide, side by side with room to pass.
 const PATH = 112;
@@ -56,7 +56,7 @@ const STALL_YS = [75, 590, 1105];
 const counter = (extra: OfficePiece): OfficePiece[] => [
   against('bar', 'n', 160, STALL),
   extra,
-  ...[70, 130, 190, 250].map((x) => standAt('bar-stool', x, 126, 's')),
+  ...[70, 130, 190, 250].map((x) => standAt('bar-stool', x, BAR_STOOL_Y, 's')),
 ];
 
 const TENT = { x: RIGHT_X, y: 75, w: COLUMN_W, h: 700 };
@@ -96,7 +96,7 @@ const rooms = (): CampusRoom[] => [
       // The bar on the back wall, its stools clear of the way in from the door.
       against('drinks-fridge', 'n', 80, TENT),
       against('bar', 'n', 300, TENT),
-      ...[210, 270, 330, 390].map((x) => standAt('bar-stool', x, 126, 's')),
+      ...[210, 270, 330, 390].map((x) => standAt('bar-stool', x, BAR_STOOL_Y, 's')),
       against('jukebox', 'e', 330, TENT),
       // A sofa on the front wall over its rug, a chair beside the rug turned to it.
       ...sofaOnRug('s', 300, TENT),

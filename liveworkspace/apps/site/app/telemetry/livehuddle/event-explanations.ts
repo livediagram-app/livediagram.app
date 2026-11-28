@@ -681,7 +681,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Element|Linked|Document': 'Someone linked an element to another document.',
   'Element|Linked|Tab': 'Someone linked an element to another tab.',
   'Element|Linked|Url': 'Someone linked an element to a web address.',
-  'Element|Locked|': "An element's lock was turned on (no edits allowed).",
+  'Element|Locked|Selection':
+    'Someone locked the selected elements in place, so the pointer passes through them to the canvas.',
   'Element|Removed|Vote':
     'Someone retracted one of their dots from a dot vote. Counted only when a dot actually came off.',
   'Element|Reordered|Back': 'Someone sent an element to the back of the stack.',
@@ -707,7 +708,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Element|Ungrouped|':
     'A group was disbanded back into individual elements (before groups were removed).',
   'Element|Unlinked|': 'Someone cleared the link off an element.',
-  'Element|Unlocked|': "An element's lock was turned off (edits resume).",
+  'Element|Unlocked|All': 'Someone unlocked every locked element on the tab at once.',
+  'Element|Unlocked|Single': 'Someone unlocked one locked element from its Locked element menu.',
   'Element|Used|BringFocus':
     "Someone asked everyone else in the room to jump to this element's spot on the canvas.",
   'Element|Used|ReactionPad':

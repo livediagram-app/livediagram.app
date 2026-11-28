@@ -64,7 +64,7 @@ export function Pointer({
 
 // ── Scene-specific parts for ./features: the tab bar's pills, a window's tabs and its roadmap,
 // the undo cluster, a layer plane and the Layers panel's eye, a photograph and its selection
-// handles, a palette tile with its key, and an idea on a sticky.
+// handles and a palette tile with its key.
 
 // One tab pill in the bottom bar: the mode glyph (a small diagram mark) in the tab's accent, its
 // name, and on the active tab a tint and the people on it.
@@ -102,37 +102,6 @@ export function TabPill({
         fill={active ? color : undefined}
       >
         {name}
-      </text>
-    </g>
-  );
-}
-
-// An idea on a sticky, as the board holds one.
-export function IdeaSticky({
-  x,
-  fill,
-  ink,
-  label,
-}: {
-  x: number;
-  fill: string;
-  ink: string;
-  label: string;
-}) {
-  return (
-    <g>
-      <rect
-        x={x + 0.6}
-        y="15.5"
-        width="44"
-        height="40"
-        rx="1.5"
-        fill="#0f172a"
-        fillOpacity="0.08"
-      />
-      <rect x={x} y="14" width="44" height="40" rx="1.5" fill={fill} />
-      <text x={x + 5} y="25" fontSize="6" fontWeight="600" fill={ink}>
-        {label}
       </text>
     </g>
   );

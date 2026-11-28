@@ -236,6 +236,14 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M9.5 10a2.5 2.5 0 015 0c0 1.7-2.5 2-2.5 3.5M12 17h.01" />
     </Glyph>
   ),
+  // A padlock: an element held in place (docs/specs/008-canvas/element-locking.md).
+  locking: (
+    <Glyph>
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+      <path d="M8 10.5V7.5a4 4 0 018 0v3" />
+      <path d="M12 14.5v2.5" />
+    </Glyph>
+  ),
   'selecting-and-grouping': (
     <Glyph>
       <path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3" />
@@ -596,6 +604,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
     <Glyph>
       <rect x="2.5" y="4" width="19" height="16" rx="2" />
       <path d="M7 9h.01M12 9h.01M17 9h.01M7 12h.01M12 12h.01M17 12h.01M7 15h.01M12 15h.01M17 15h.01" />
+    </Glyph>
+  ),
+  // A floor of tiles laid in perspective, what the Floor dialog picks.
+  'changing-the-floor': (
+    <Glyph>
+      <path d="M7 5h10l4.5 14h-19z" />
+      <path d="M4.6 12h14.8M12 5v14M9.5 5l-2 14M14.5 5l2 14" />
     </Glyph>
   ),
   // The dialog's list, with one theme picked. A wheel of hues was the obvious

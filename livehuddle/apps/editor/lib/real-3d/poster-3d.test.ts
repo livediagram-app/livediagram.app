@@ -3,6 +3,7 @@
 // of the pieces' geometry, so the model builds the same with and without one.
 import { describe, expect, it } from 'vitest';
 import {
+  applyShapeVariant,
   createShape,
   mountedFace,
   snapToWallFace,
@@ -54,6 +55,24 @@ describe('the Poster in real 3D', () => {
     const b = piecesMesh([room, framed]);
     expect(b.positions.length).toBe(a.positions.length);
     expect(b.posterPictures.get('p')).toEqual(a.posterPictures.get('p'));
+  });
+
+  // poster.md "Sizes": a landscape or square size's picture place takes its box's shape, and the Large Portrait still
+  // hangs inside its wall with its middle at eye height.
+  it("takes each size's shape, the largest still on its wall at eye height", () => {
+    const aspect = (variant: string) => {
+      const p = poster({ ...applyShapeVariant(createShape('poster', 150, 60), variant), id: 'p' });
+      const c = piecesMesh([room, p]).posterPictures.get('p')!;
+      return Math.abs(c[3]! - c[0]!) / Math.abs(c[8]! - c[2]!);
+    };
+    expect(aspect('large-landscape')).toBeGreaterThan(1.2);
+    expect(aspect('small-portrait')).toBeLessThan(0.85);
+    expect(aspect('square')).toBeGreaterThan(0.85);
+    expect(aspect('square')).toBeLessThan(1.2);
+    const tall = posterSpan(130);
+    expect((tall.z1 - tall.z0) * RISE).toBeCloseTo(130, 5);
+    expect(tall.z1).toBeLessThanOrEqual(POSTER_TOP_Z);
+    expect((tall.z0 + tall.z1) / 2).toBeCloseTo(POSTER_EYE_Z, 5);
   });
 
   it('lies along a side wall, its picture facing into the room', () => {

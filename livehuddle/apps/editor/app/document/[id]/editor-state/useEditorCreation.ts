@@ -56,7 +56,7 @@ export function useEditorCreation({
   const { isReadOnly, participant, sessionShareCode } = fromCollaboration;
   const { setUserPreferences, userPreferences } = fromPersistence;
   const { activeTab } = fromActiveTab;
-  const { lockedByOther } = fromPresence;
+  const { pickBlocked } = fromPresence;
   const {
     addBoxedAt,
     commit,
@@ -176,7 +176,7 @@ export function useEditorCreation({
     setSelectedId,
     setEditingId,
     setMultiSelectedIds,
-    lockedByOther,
+    lockedByOther: pickBlocked,
   });
 
   // The quick bar's custom swatches (docs/specs/008-canvas/quick-style-panel.md), for the Quick Style view.

@@ -129,18 +129,21 @@ function Sheet() {
       // A character standing (or walking, waving, sat) at the origin, from
       // `figure:clothing:hair:gender:doing:shirt:build` (the last three optional). `doing` may join several with `+`:
       // `st-<status>` wears a status's signature, `act-<kind>` a Behaviour at its card's moment, `hand` a raised hand.
+      // `hair` may name its colour after an `@` (`buzz@white`).
       const character = (
         spec: string,
         doing?: string,
         seat?: ReturnType<typeof seatSurface>,
       ): THREE.Object3D => {
-        const [clothing, hair, gender, act, shirt, build] = spec.split(':');
+        const [clothing, hairSpec, gender, act, shirt, build] = spec.split(':');
+        const [hair, tone] = (hairSpec ?? '').split('@');
         const look: CharacterLook = {
           ...base,
           clothing: clothing || base.clothing,
           hair: hair || base.hair,
           gender: gender || base.gender,
-          hairColour: hair === 'afro' ? 'black' : hair === 'bob' ? 'blonde' : base.hairColour,
+          hairColour:
+            tone || (hair === 'afro' ? 'black' : hair === 'bob' ? 'blonde' : base.hairColour),
           shirt: shirt ? `#${shirt}` : base.shirt,
           build: build || base.build,
         };
@@ -264,22 +267,33 @@ function Sheet() {
           world.add(floor);
           // `?face=1` frames a character's head and shoulders, nearly level, to judge its face.
           const face = isFigure && new URLSearchParams(location.search).get('face') === '1';
-          // `?close=1` frames a whole character closer, to judge what it wears and holds.
-          const close = isFigure && new URLSearchParams(location.search).get('close') === '1';
+          // `?hair=1` frames the whole head from a little above, to judge its hairstyle (`&drop=<px>` lower, for a tall one).
+          const hairView = isFigure && new URLSearchParams(location.search).get('hair') === '1';
+          // `?close=1` frames a whole character closer, to judge what it wears and holds; a piece, its middle at about
+          // a Walk zoom, to judge its small parts (a pool table's balls and pockets).
+          const closeAsked = new URLSearchParams(location.search).get('close') === '1';
+          const close = isFigure && closeAsked;
+          const closePiece = !isFigure && closeAsked;
           // `?seat=1` looks at a piece's first sitter from nearly level and close, to judge how they sit.
           const seatView = !!sitter && new URLSearchParams(location.search).get('seat') === '1';
           if (seatView && sitter) mid.set(sitter.x, sitter.y, 30);
           if (face) mid.z = bounds.max.z - 10;
+          if (hairView)
+            mid.z =
+              bounds.max.z - 9 - Number(new URLSearchParams(location.search).get('drop') ?? 0);
           if (close) mid.z = bounds.max.z - 30;
-          const t = ((face || seatView ? 80 : SPACE_3D_TILT_DEG) * Math.PI) / 180;
+          const t = ((face || seatView ? 80 : hairView ? 68 : SPACE_3D_TILT_DEG) * Math.PI) / 180;
           const turn = (cell.turn * Math.PI) / 2;
           const d = seatView
             ? 300
             : face
               ? 30
-              : close
-                ? 150
-                : Math.max(isFigure ? 120 : 260, radius / Math.sin((15 * Math.PI) / 180));
+              : hairView
+                ? 62
+                : close
+                  ? 150
+                  : Math.max(isFigure ? 120 : 260, radius / Math.sin((15 * Math.PI) / 180)) *
+                    (closePiece ? 0.4 : 1);
           const cam = new THREE.PerspectiveCamera(32, CELL.w / CELL.h, 10, 3000);
           // The default camera stands south (toward +y on the canvas, -y here) and looks north and down; a turn walks it
           // clockwise round.

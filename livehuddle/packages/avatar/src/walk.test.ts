@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { steadyFacing } from './walk';
 import { AVATAR_SIZES, avatarScale } from './config';
+import { AVATAR_SIZE_SCALE } from './size-scale';
 import {
   AVATAR_SPAWN_GAP,
   avatarBox,
@@ -11,7 +12,9 @@ import {
   AVATAR_HEIGHT,
   AVATAR_JUMP_VELOCITY,
   AVATAR_SPEED,
+  AVATAR_FASTEST_WALK,
   AVATAR_WIDTH,
+  avatarWalkSpeed,
   arrowDirection,
   centredCamera,
   facingFromDelta,
@@ -23,6 +26,31 @@ import {
   viewportOffsetCentredOn,
   waveFrame,
 } from './walk';
+
+describe('avatarWalkSpeed', () => {
+  // A Regular walk cycle (two steps) is 21.2 sprite px of ground in the packs' own walk clips (3d-engine.md
+  // "Characters"), a sprite px 2.5 canvas px at size 1: each size's pace is about 1.8 to 2.3 steps a second.
+  const stepsPerSecond = (scale: number) => (avatarWalkSpeed(scale) / (21.2 * 2.5 * scale)) * 2;
+
+  it("walks Regular at AVATAR_SPEED, a person's pace of about two steps a second", () => {
+    expect(avatarWalkSpeed(AVATAR_SIZE_SCALE.regular)).toBeCloseTo(AVATAR_SPEED, 6);
+    expect(stepsPerSecond(AVATAR_SIZE_SCALE.regular)).toBeGreaterThan(1.8);
+    expect(stepsPerSecond(AVATAR_SIZE_SCALE.regular)).toBeLessThan(2.1);
+  });
+
+  it('takes quicker steps for Small and longer strides for Tall, every size at a walking cadence', () => {
+    const { small, regular, tall } = AVATAR_SIZE_SCALE;
+    expect(avatarWalkSpeed(small)).toBeLessThan(AVATAR_SPEED);
+    expect(avatarWalkSpeed(tall)).toBeGreaterThan(AVATAR_SPEED);
+    expect(stepsPerSecond(small)).toBeGreaterThan(stepsPerSecond(regular));
+    expect(stepsPerSecond(tall)).toBeLessThan(stepsPerSecond(regular));
+    for (const scale of Object.values(AVATAR_SIZE_SCALE)) {
+      expect(stepsPerSecond(scale)).toBeGreaterThan(1.6);
+      expect(stepsPerSecond(scale)).toBeLessThan(2.4);
+      expect(avatarWalkSpeed(scale)).toBeLessThanOrEqual(AVATAR_FASTEST_WALK);
+    }
+  });
+});
 
 describe('stepTowards', () => {
   it('walks at a constant speed toward the target', () => {

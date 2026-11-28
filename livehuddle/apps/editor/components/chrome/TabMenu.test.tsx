@@ -166,3 +166,27 @@ describe('the tab pill of a read-only session', () => {
     expect(c.setMenuFor).not.toHaveBeenCalled();
   });
 });
+
+// docs/specs/008-canvas/element-locking.md "Finding and unlocking it": the canvas menu holds Unlock All Elements while
+// anything on the tab is locked, the way back to a locked piece others cover.
+describe('Unlock All Elements', () => {
+  it('unlocks every locked element and closes the menu', () => {
+    const onUnlock = vi.fn();
+    const onClose = vi.fn();
+    render(<TabMenu {...props({ onClose, unlockAll: { count: 3, onUnlock } })} />);
+    const row = screen.getByRole('button', { name: /^Unlock All Elements/ });
+    // The count is a badge, never a bracket in the label (count-badges guard).
+    expect(row.textContent).toContain('3');
+    fireEvent.click(row);
+    expect(onUnlock).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('is absent with nothing locked, or without the row', () => {
+    render(<TabMenu {...props({ unlockAll: { count: 0, onUnlock: noop } })} />);
+    expect(screen.queryByRole('button', { name: /Unlock All/ })).toBeNull();
+    cleanup();
+    render(<TabMenu {...props()} />);
+    expect(screen.queryByRole('button', { name: /Unlock All/ })).toBeNull();
+  });
+});

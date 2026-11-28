@@ -1,16 +1,18 @@
 'use client';
 
-// A Room's name field (docs/specs/009-elements/office.md "Room", "Room name field"): the label on the plate at the
-// left of its back wall, typed here rather than on the canvas. In the room's settings dialog (the element menu's
-// Room row) and at the top of the Quick Style panel while one room is selected.
+// A Room's name field (docs/specs/009-elements/office.md "Room", "Room name field"): the room's name, which its Room
+// Signs show on its walls (a room has no name plate of its own), typed here rather than on the canvas. In the room's
+// settings dialog (the element menu's Room row) and at the top of the Quick Style panel while one room is selected.
+// Under it, in the menu and the panel, Add Room Sign hangs a sign showing the name on one of the room's walls
+// (office.md "The name").
 //
 // Typed locally and committed on blur or Enter, like the Portal's name: a commit per keystroke would push one history
 // entry per letter. The commit is the canvas's own in-place rename (`commitLabel`), so it is one undoable step and
 // trims as that does. An Editor's alone: the hosts pass `onRename` only where `roomNameEditable` holds.
 
 import { useId } from 'react';
-import type { Element, ShapeElement } from '@livehuddle/document';
-import { TextInput } from '@liveworkspace/ui';
+import { roomSignsOf, type Element, type ShapeElement } from '@livehuddle/document';
+import { Button, TextInput } from '@liveworkspace/ui';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { TextGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
@@ -73,21 +75,62 @@ export function RoomNameField({
   );
 }
 
-/** The field as the room's first settings section, titled Name. */
+/**
+ * The field as the room's first settings section, titled Name, with Add Room Sign under it: a sign showing the name,
+ * hung on the room's wall and selected, to drag where the name should read (office.md "The name").
+ */
 export function RoomNameMenuSection({
   room,
   sectionProps,
   onRename,
+  onAddSign,
+  elements = [],
 }: {
   room: ShapeElement;
   sectionProps: (id: string) => { open: boolean; onToggle: () => void };
   onRename: (elementId: string, name: string) => void;
+  onAddSign?: (roomId: string) => void;
+  elements?: readonly Element[];
 }) {
   return (
     <MenuAccordionSection title="Name" icon={<TextGlyph />} {...sectionProps('room-name')}>
-      <div className="px-3 pb-2.5 pt-1">
+      <div className="flex flex-col gap-2 px-3 pb-2.5 pt-1">
         <RoomNameField room={room} onRename={onRename} />
+        {onAddSign ? (
+          <AddRoomSignButton room={room} elements={elements} onAddSign={onAddSign} />
+        ) : null}
       </div>
     </MenuAccordionSection>
+  );
+}
+
+/**
+ * Add Room Sign (Add Another Room Sign once one of its signs is up), under the Room name field in the element menu
+ * and in the Quick Style panel (office.md "The name"; space-quick-style.md).
+ */
+export function AddRoomSignButton({
+  room,
+  elements,
+  onAddSign,
+}: {
+  room: ShapeElement;
+  elements: readonly Element[];
+  onAddSign: (roomId: string) => void;
+}) {
+  const signs = roomSignsOf(room.id, elements).length;
+  return (
+    <Button
+      variant="secondary"
+      size="xs"
+      data-add-room-sign=""
+      title={
+        signs > 0
+          ? 'Hang another sign with this name on one of its walls'
+          : 'Show the name on a sign on one of its walls'
+      }
+      onClick={() => onAddSign(room.id)}
+    >
+      {signs > 0 ? 'Add Another Room Sign' : 'Add Room Sign'}
+    </Button>
   );
 }

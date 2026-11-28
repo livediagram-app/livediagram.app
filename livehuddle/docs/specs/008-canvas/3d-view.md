@@ -78,13 +78,9 @@ not laggy.
   - **Glass rooms** ([Office](../009-elements/office.md#glass-walls)) stand up as glass: a pale, see-through face.
   - **Lit from the front**: a wall facing the camera is lightest, one running away from it darker, so the corners
     read without outlines. Each wall has a lighter top edge, its thickness seen from above.
-  - **A room's name stands over its door**: the Room's label (the name that sits in its back wall's face in the
-    flat plan) is a small sign on each doorway's lintel, where no piece on the wall covers it (the owner, 2026-11-18:
-    "put the room names above the door, not on the back wall - which may be covered by elements"). A room no Door
-    leads into keeps it on its back wall; one drawn with the Room Builder on its furthest wall that faces the camera. Its flat name on the floor is
-    hidden while the view shows, so the name is never written twice. With the camera turned so the wall runs away
-    from it, the name stands out from the lintel facing the camera, a blade sign over the door, so it always reads
-    (the owner, 2026-11-18: "text on the room signs above the door is rotated").
+  - **A room's name is not drawn on its walls or floor** (the owner, 2026-11-28,
+    [Office](../009-elements/office.md#the-name)): it reads only on the Room Signs hung there. It replaces the name
+    over each doorway's lintel (2026-11-18) and the one on a back wall.
   - **The plan's walls give way to the standing ones** (the owner, 2026-11-18: "one wall of every room ... is a
     different size" and "weird bits of wall poking out the back"): the flat plan's wall tops and the back wall's deep
     face are hidden while the view shows, with plain floor under the back wall's face, so every wall stands the same
@@ -92,6 +88,11 @@ not laggy.
     give way the same. The plain floor stops at the back wall's line, so a turned camera never sees the room's floor
     carry on outside its wall (the owner, 2026-11-18: "the floor outside the room continues the rooms floor"). A room's side walls end at its back and front walls, never past them (the owner: "the sides
     are going further than the back wall").
+  - **Rooms that meet share a wall** (the owner, 2026-11-28: "some rooms aren't connecting"): where two Rooms, a Room
+    and a Corridor, or a Corridor and a Corridor stand a wall on the same line (as the shared-wall snap lands them,
+    [Rooms line up](../009-elements/office.md)), that stretch stands once, never as two walls in one place, and a Door
+    on it is one doorway that opens both ways. Editing cuts a shared wall down only when it is on the camera's side of
+    every room it belongs to, so the room behind it keeps its back wall.
 - **A stage stands up** (the owner, 2026-11-18: "stage should have some height, depth when i stand on it"): a
   Stage's top rises 20 canvas px on four sides of dark wooden boards under a lit lip, and what stands on it (a
   character, a Podium) stands on its top; in real 3D the whole box is the deck, a platform with steps up at its front
@@ -103,9 +104,17 @@ not laggy.
   the wall tops. It is a ghost, like the walls in front of you (half see-through), so it never hides anyone, and it
   fades away while you stand inside that room. A **glass room** on grass has a **flat glass roof** instead, the
   same glass as its walls, lying on its wall tops (the owner, 2026-11-25: "a glass roof as its glass walls, not
-  sloping, just a flat glass roof"), and a room drawn with the Room Builder has a flat roof the shape of its outline
-  (glass for a glass room, tiled otherwise), since a hipped roof needs four walls. A room on any other floor is a room
-  inside a building and has none; a turned room has none either.
+  sloping, just a flat glass roof"). A shaped room (a Cut Corner, L-Shaped, Hexagon or Octagon Room, or one drawn
+  with the Room Builder) has a tiled roof that follows its walls (the owner, 2026-11-28: "Cut Corner room doesn't have
+  a roof on grass?": it had a flat grey lid that read as none): with no inward corner (the Cut Corner, Hexagon and
+  Octagon) a pavilion roof, every wall's slope rising at the same pitch to one peak over the floor's middle; with
+  inward corners and only level and upright walls (the L) a pitched roof over each wing, the wings' roofs meeting as a
+  house's do; any other outline a flat tiled roof the shape of its outline, filling exactly its floor. A glass room of
+  any shape keeps its flat glass roof. A room stands on grass when its
+  middle is on a Grass lawn, or when the Space's own floor is Grass (the Garden and Picnic looks) and its middle is on
+  no other Room, Corridor or Office Pod (the owner, 2026-11-28: "some rooms aren't getting roofs on grass": rooms put
+  down on a grass-floored Space had none, since only a Grass element counted). A room on any other floor, or inside
+  another room, is a room inside a building and has none; a turned room has none either.
 - **The pieces stand up** (the owner, 2026-11-17: "none of the furniture and items are 3d, they remain 2d
   in 3d mode"): every piece of the Space drawn upright in the flat plan (furniture, seats, desks, tables, plants and
   trees, machines, shelves, signs, screens, boards, portals, everything with legs or a pot on the ground) rises from
@@ -308,6 +317,10 @@ The owner, 2026-11-18: "quarter turns is fine". You can walk round to see the ot
   The turn and the tilt follow the pointer on the stage every move; the rest of the view (the cut-away walls, what a press picks)
   catches up every 150 ms and as you let go, so turning stays smooth (the owner, 2026-11-27: "Rotating with my cursor
   is very laggy").
+- **Everything turns together**, in Edit as in Walk (the owner, 2026-11-28: "rotating with my mouse on edit mode doesn't
+  rotate most of the elements, just the floor"): the walls, the pieces, the characters and the grass turn with the floor
+  every frame of a drag, at any angle between quarters. What asks which walls run across the view takes the turn's
+  nearest quarter, so an angle between quarters never stops the scene drawing.
 - **A new tab starts from the default view** (the owner, 2026-11-27: "when I change tab or enter a new space reset my
   zoom to default perspective"): opening a Space or moving to another tab puts the camera back unturned, and frames
   the tab in Edit (walking, the camera centres on your character at 180% as ever).
@@ -352,13 +365,15 @@ The owner, 2026-11-18: "quarter turns is fine". You can walk round to see the ot
 - **A piece turned on the plan** by quarter turns (a sofa facing into the room, lockers along a side wall) is seen the
   same way in the 3D view, its own turn added to the camera's, so it stands grounded from every side, the camera
   unturned included.
-- **Words read the right way up**: a room's name over its door is mirrored back when the camera sees that wall from
+- **Words read the right way up**: a wall's words are mirrored back when the camera sees that wall from
   behind, and a Text element on the floor turns with the camera about its middle. So do an Avatar Pad and the board's
   controls (Mode Button, Focus Button, Timer, Stopwatch), whose drawings are pictures to read, so a pad never shows as
   a sideways ellipse (the owner, 2026-11-18: "nor avatar landing pads").
 - **Your character's facing follows the camera**: a sitter, a walker and the receptionist are drawn facing the way they
   face on the floor as the camera sees it (the owner: "I rotated screen then sat down at this desk, my character is
   facing the wrong way").
+
+**The arrow keys follow the camera.** In Edit, the arrow keys move a selection the way the screen looks: Up moves it up the screen whichever way the Space is turned (a free turn takes its nearest quarter), as a pan follows your hand. A press moves 1 px, 10 px with Shift, as on a plan.
 
 ## Show All (Nothing in view)
 
@@ -450,7 +465,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   wall in your way slides down over 320 ms and grows back only once it has been out of your way for 450 ms, so a pan
   past it never flickers it; a roof lifts and fades over 380 ms and settles back the same way.
 - Selection outlines and handles lie on the floor around the piece's footprint; menus and the building strip stay
-  flat over the view.
+  flat over the view. A selected Room or Corridor is outlined on its floor with its four edge grips marked, drawn over
+  the scene: its walls stand over its edges, where the grips are, and hid them (QA 2026-11-28: a selected room showed
+  no outline and could be resized only by finding its grips blind). They follow it as it is moved or resized.
 - **The selection toolbar stays over the piece as drawn** (the owner, 2026-11-27: "the element toolbar needs to stay on
   top of the element as I move my screen, not cover it"): it is placed against the piece's box on the screen through
   the tilted, turned camera, from its footprint up to its model's top, so it sits above the piece and follows it as
@@ -460,10 +477,28 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   that face: a room's inside face, unless the view looks at the room from outside (the middle of the view is outside
   it), then its outside face (the owner, 2026-11-27: "on the inside not the outside unless I am facing the outside"); a
   fence's either face. A wall wins its axis over an edge alignment; Cmd or Ctrl held places freely, as for every snap. A dragged
-  room never snaps to its own walls.
+  room never snaps to its own walls. A piece snaps by where its model stands, not its box: a piece with a back (a
+  Bar, a Kitchen Counter, a Reception Desk, a Bookshelf) sets its model's back flush on the face, so nothing of it
+  stands in the wall or out the far side (the owner, 2026-11-28: "bars aren't attaching to walls properly, back of the
+  bar goes through wall"), and its model's back never passes its box's back edge ([Block models](3d-engine.md)).
+  Once flush it is held there (the owner, 2026-11-28: "when near a wall always be snapped onto the wall and as I move
+  my cursor it follows but still connected"): it slides along the wall with the pointer, and comes away only when
+  pulled 48 px off the face, well past the 18 px that caught it, so it never flickers on and off. Wall pieces are held
+  on their wall the same way ([wall-pieces.md](../009-elements/wall-pieces.md)).
 - **Dragging is smooth**: while a selection is moved, resized or reshaped only the pieces it changes are rebuilt each
   frame; the rest of the scene, the walls and the roofs stay as they were and are rebuilt once when you let go.
   Measured on Virtual Office (73 elements): rebuilding every piece took 23 ms a frame, more than a frame's budget.
+  A room moved (or a corridor, a pod, a door, a window, a fence) takes its walls, doorways, doors, windows and roof with
+  it every frame, the ones already built slid by the move rather than built again (the owner, 2026-11-28: "When I move
+  a room in edit mode only the floor moves till I let go and then the walls come too", "moving rooms is laggy"); they
+  are built once where it lands as you let go. A resize, which changes a wall's length, rebuilds them as you let go.
+  The pieces a moved room carries ([Office](../009-elements/office.md) "A Room carries what is in it"), and any
+  selection only moved, are built once as the move starts and slid by it each frame, never rebuilt per pointer move.
+- **Editing stays inside a frame** (the owner, 2026-11-28: "more seamless and performant"; measured on Virtual Office in
+  the dev build): every drag (a piece, a room and what it carries, a multi-selection, a resize, a turn of the camera)
+  costs under 8 ms of the main thread a pointer move, and a one-off edit (select, undo, redo, delete, a drop from the
+  palette) under 50 ms. A turning camera restyles only what shows (a hidden piece's drawing keeps a turn of its own),
+  and the drawings that only swap on a quarter turn re-render only when it crosses one.
 - **Everything you can do while walking still works in 3D**: walking, sitting, using pieces, walking through doors, the
   reader, speech, reactions, calls, the avatar palette.
 

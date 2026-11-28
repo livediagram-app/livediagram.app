@@ -54,7 +54,8 @@ describe('createOutlinedRoom', () => {
     expect(r.width).toBe(200 + ROOM_WALL);
     expect(r.aspectLocked).toBe(true);
     expect(r.roomDoor).toBe('none');
-    expect(r.label).toBe('Room');
+    // Unnamed, as every new room (office.md "The name").
+    expect(r.label).toBe('');
     expect(isOutlinedRoom(r)).toBe(true);
     expect(isValidElement(r)).toBe(true);
     const pts = roomOutlinePoints(r as ShapeElement & { roomOutline: { x: number; y: number }[] });

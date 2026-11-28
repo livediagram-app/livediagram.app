@@ -40,8 +40,8 @@ describe('spaceRoofs', () => {
     ];
     expect(spaceRoofs(els)).toEqual([]);
   });
-  // 3d-view.md: "a room drawn with the Room Builder has a flat roof the shape of its outline".
-  it('gives a drawn room a flat roof the shape of its outline', () => {
+  // 3d-view.md "Rooms on grass have roofs": a shaped room's roof follows its outline (scene-roofs.ts), not flat.
+  it('gives a drawn room a roof the shape of its outline', () => {
     const outline = [
       { x: 0, y: 0 },
       { x: 1, y: 0 },
@@ -50,7 +50,20 @@ describe('spaceRoofs', () => {
       { x: 0, y: 1 },
     ];
     const [roof] = spaceRoofs([lawn, shape('room', 100, 100, 400, 300, { roomOutline: outline })]);
-    expect(roof).toMatchObject({ flat: true, outline });
+    expect(roof).toMatchObject({ outline });
+    expect(roof!.flat).toBeUndefined();
+  });
+  // The owner, 2026-11-28: "some rooms aren't getting roofs on grass" (a Space whose floor is Grass has no lawn).
+  it('roofs a room on a grass-floored Space, but not one standing in another building', () => {
+    const hall = shape('room', 0, 0, 1000, 800);
+    const inner = shape('room', 100, 300, 300, 200);
+    const out = shape('room', 1200, 100, 400, 300);
+    const corridor = shape('corridor', 2000, 0, 600, 600);
+    const inCorridor = shape('room', 2100, 100, 200, 200);
+    const els = [hall, inner, out, corridor, inCorridor];
+    expect(spaceRoofs(els)).toEqual([]);
+    const ids = spaceRoofs(els, { grassFloor: true }).map((r) => r.id);
+    expect(ids).toEqual([hall.id, out.id]);
   });
 });
 

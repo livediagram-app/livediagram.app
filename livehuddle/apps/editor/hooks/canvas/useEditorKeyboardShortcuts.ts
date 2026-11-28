@@ -17,6 +17,7 @@
 // silently no-op'd.
 
 import { useEffect } from 'react';
+import { screenToPlan, space3DTurn, turnQuarter } from '@/lib/space-3d/space-3d-turn';
 import { isInMenuSurface, isPressableControl } from '@livehuddle/ui';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { isMobileViewportSync } from '@liveworkspace/workbench/lib/responsive';
@@ -224,10 +225,17 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         if (live.isReadOnly) return;
         if (!hasSelection) return;
         const step = e.shiftKey ? 10 : 1;
-        const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0;
-        const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0;
+        // The keys move on the screen, as the camera looks (3d-view.md "Turning the camera"): Up is up the screen
+        // whichever way the Space is turned, so the move is turned back onto the plan, at the turn's nearest quarter.
+        const d = screenToPlan(
+          {
+            x: key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0,
+            y: key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0,
+          },
+          turnQuarter(space3DTurn.get()),
+        );
         e.preventDefault();
-        live.onNudgeSelection(dx, dy);
+        live.onNudgeSelection(d.x + 0, d.y + 0);
         return;
       }
 

@@ -147,4 +147,7 @@ export type DragState = {
   // here when it parks the originals.
   startElements: Element[];
   aspectLocked: boolean;
+  // What a moved Room, Corridor or Office Pod carries (docs/specs/009-elements/office.md "A Room carries what is in
+  // it"): in startBounds and moved with it, but never snapped onto another wall as a dragged wall piece is.
+  carriedIds?: ReadonlySet<string>;
 };

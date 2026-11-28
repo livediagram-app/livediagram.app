@@ -11,12 +11,13 @@ the 3D Space (the flat plan is gone, so the piece draws only what Edit needs to 
 ## Where it lives
 
 The **Meet** category, after the Team Photo Wall ([Team pieces](team-pieces.md#where-they-live)): the tile **Poster**,
-"A picture for the wall". Shape kind `poster`.
+"A picture for the wall". Shape kind `poster`. The tile opens its [sizes](#sizes) as the Screen tile opens its own.
 
 ## The piece
 
-- **Default size** 56 × 76, portrait. **Resizable** to any size, its proportions free (not aspect locked): the box's
-  width is the frame's width along the wall and its height the frame's height, so a wide poster is a landscape one.
+- **Default size** 56 × 76, portrait (the Medium Portrait, [Sizes](#sizes)). **Resizable** to any size, its
+  proportions free (not aspect locked): the box's width is the frame's width along the wall and its height the frame's
+  height, so a wide poster is a landscape one.
 - **On a wall**: placed, dropped, pasted or moved, it lands on the nearest wall face and hangs flat on it, as every
   [wall piece](wall-pieces.md) does; it keeps the room's facing (it does not turn).
 - **In 3D** ([3D engine](../008-canvas/3d-engine.md#wall-pieces-sit-on-their-wall)) it hangs flat on its wall, its
@@ -26,6 +27,35 @@ The **Meet** category, after the Team Photo Wall ([Team pieces](team-pieces.md#w
   in a quiet ink, so an empty frame reads as "Add a picture" rather than broken.
 - **A picture that cannot load** (removed from the gallery, offline) shows the empty placeholder.
 - No words of its own (no label), no walking behaviour: it never blocks and is never a destination.
+
+## Sizes
+
+<a id="sizes"></a>The owner, 2026-11-28: "I want to be able to choose different sizes of poster (and orientations like
+landscape) via sub options on poster". Three sizes in three orientations, each a box in canvas px (its width along
+the wall, its height up it), stored in `variant` as a [Screen's size](screen-and-room-sign.md#sizes) is; absent is
+the Medium Portrait, the Poster as it always was, so every poster placed before keeps its box and its look:
+
+| Orientation | Small                     | Medium                      | Large                      |
+| ----------- | ------------------------- | --------------------------- | -------------------------- |
+| Portrait    | 40 × 54 `small-portrait`  | 56 × 76 (none, the default) | 96 × 130 `large-portrait`  |
+| Landscape   | 54 × 40 `small-landscape` | 76 × 56 `landscape`         | 130 × 96 `large-landscape` |
+| Square      | 44 × 44 `small-square`    | 64 × 64 `square`            | 108 × 108 `large-square`   |
+
+A landscape size is its portrait one turned (about 3 by 4), a square one about as much wall as its portrait. The
+Large Portrait's frame, risen in 3D, still hangs between the skirting and the wall's top with its middle at eye height.
+
+- **In the palette**: the Poster tile opens the nine as sub-options, a row per orientation, smallest first (Small
+  Portrait, Medium Portrait, Large Portrait; Small Landscape, Medium Landscape, Large Landscape; Small Square, Medium
+  Square, Large Square), its hint "Pick a size and a shape to hang.". Each card's glyph is a frame of that shape and
+  size, and places a Poster at that size as the Poster tile does (tap, drag or drop, hung on the nearest wall). Search
+  and Meet's tile count keep the one Poster.
+- **On a placed poster**: the element menu's [Type](office.md#a-pieces-type) section offers the same nine cards, three
+  to a row, the poster's own pressed. A pick changes the box to that size in place, in one undoable step
+  (`Element · Changed · Poster`): its middle stays where it was along the wall, its back stays flush on the same wall
+  face (on a room's back wall, its top stays where it hung), and its picture, credit, name, layer, lock and group stay.
+  The picture is fitted again to the new opening, cropped to fill it (cover), never stretched.
+- **Resizing by hand** keeps its `variant` (the name of the size it was placed at), as a Screen's does; picking the
+  size it already has changes nothing.
 
 ## Choosing its picture
 
@@ -48,13 +78,15 @@ undoable step and keeps the frame's size.
 
 ## Share roles
 
-| Who             | Poster                                                              |
-| --------------- | ------------------------------------------------------------------- |
-| **Editor**      | Places, moves, resizes it; chooses, changes and removes its picture |
-| **Participant** | Sees it and its picture                                             |
-| **Viewer**      | Sees it and its picture                                             |
+| Who             | Poster                                                                                              |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| **Editor**      | Places, moves, resizes it; picks its size and orientation; chooses, changes and removes its picture |
+| **Participant** | Sees it at its size and its picture                                                                 |
+| **Viewer**      | Sees it at its size and its picture                                                                 |
 
-Only an Editor's double click, toolbar and menu open the picker for a poster (a Participant may swap an Image
+Only an Editor's palette holds the size cards and only an Editor's menu its Type section (a Participant's and a
+Viewer's short menu has none, and the participant content rule keeps a poster's box and `variant` as stored). Only an
+Editor's double click, toolbar and menu open the picker for a poster (a Participant may swap an Image
 element's picture, [Share roles](../013-workspace/share-roles.md), but a poster is part of the Space's build).
 
 ## Performance
@@ -71,6 +103,7 @@ element's picture, [Share roles](../013-workspace/share-roles.md), but a poster 
 
 ## Not in scope
 
+- Sizes beyond the nine (a hand resize gives any other), and a size that follows its picture's own shape.
 - A frame colour or mat choice, a caption, several pictures in one frame, or a slideshow.
 - Pictures from a URL that is not in the gallery (Search copies its pick into the gallery).
 - The flat plan's drawing beyond the plain frame Edit selects and resizes.

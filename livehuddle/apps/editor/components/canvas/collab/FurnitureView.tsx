@@ -25,12 +25,12 @@ import {
   lengthHeight,
 } from '@/lib/space-3d/space-3d-pieces';
 import { turnQuarter } from '@/lib/space-3d/space-3d-turn';
-import { useSpace3DShowing, useSpace3DTurn } from '@/components/canvas/space-3d/useSpace3DView';
+import { useSpace3DQuarter, useSpace3DShowing } from '@/components/canvas/space-3d/useSpace3DView';
 import { podClosed } from '@livehuddle/avatar/pod';
 import { Chip, IDENTITY_FILL, identityVars } from '@livehuddle/ui';
 import { useMachineAnswered } from '@/lib/machine-answer';
 import { useGameOn } from '@/lib/table-games/table-game-scene';
-import { hasMoment, type PieceMomentPlay } from '@/lib/piece-moments';
+import { drawsMoment, type PieceMomentPlay } from '@/lib/piece-moments';
 import {
   drawsOverMoment,
   partMotionsOf,
@@ -202,7 +202,7 @@ function FurnitureDrawingView({
   // A piece turned on the plan by quarter turns is seen the same way, its own turn added to the camera's.
   const showing = useSpace3DShowing();
   const own3D = pieceQuarters(element) ?? 0;
-  const quarter = turnQuarter(useSpace3DTurn() + (showing ? own3D : 0));
+  const quarter = turnQuarter(useSpace3DQuarter() + (showing ? own3D : 0));
   // A table drawn from above (a Long Table, one built row by row) turns its plan with the camera, so its box swaps
   // on a quarter turn.
   const plan = isLongTable(element) || builtIn3D(element);
@@ -342,7 +342,7 @@ function FurnitureDrawingView({
       >
         <FurnitureLightDefs light={light} />
         {/* A moment kind's drawing moves in its moment (docs/specs/009-elements/piece-moments.md): the whole of it, and the parts it names. */}
-        {hasMoment(kind) ? (
+        {drawsMoment(kind) ? (
           <MomentDrawing kind={kind} id={element.id} front={drawing === 'front'}>
             {(play) => drawingOf(play && drawing === 'front' ? movingParts(kind, play) : null)}
           </MomentDrawing>
@@ -363,7 +363,7 @@ function FurnitureDrawingView({
           />
         ) : null}
         {/* A moment's parts sit on the front drawing (a stoked fire, a dropped can), so a turned piece keeps quiet. */}
-        {hasMoment(kind) && drawing === 'front' && drawsOverMoment(kind) ? (
+        {drawsMoment(kind) && drawing === 'front' && drawsOverMoment(kind) ? (
           <PieceMoment kind={kind} id={element.id} />
         ) : null}
       </svg>

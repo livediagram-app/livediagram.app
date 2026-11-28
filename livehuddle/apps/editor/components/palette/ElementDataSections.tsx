@@ -95,6 +95,8 @@ export function ElementDataSections({
               room={shapeTarget}
               sectionProps={sectionProps}
               onRename={props.onRenameRoom}
+              onAddSign={props.onAddRoomSign}
+              elements={props.elements}
             />
           ) : null}
           {/* Only an older room keeps a doorway of its own (docs/specs/009-elements/office.md "Older rooms keep their

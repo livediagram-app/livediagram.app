@@ -153,6 +153,9 @@ describe("the old world clock's zones and the jukebox source", () => {
     const box = createShape('jukebox', 0, 0);
     expect(isValidElement({ ...box, jukeboxSource: 'https://example.com/a.mp3' })).toBe(true);
     expect(isValidElement({ ...box, jukeboxSource: 'ftp://example.com/a.mp3' })).toBe(false);
+    // A built-in tune by its id (jukebox-tunes.ts); an unknown one is refused.
+    expect(isValidElement({ ...box, jukeboxSource: 'tune:jazz' })).toBe(true);
+    expect(isValidElement({ ...box, jukeboxSource: 'tune:nope' })).toBe(false);
     const board = createShape('notice-board', 0, 0);
     expect(isValidElement({ ...board, noticeNotes: [note('a', 'k')] })).toBe(true);
     expect(isValidElement({ ...board, noticeNotes: [{ id: 'a' }] })).toBe(false);

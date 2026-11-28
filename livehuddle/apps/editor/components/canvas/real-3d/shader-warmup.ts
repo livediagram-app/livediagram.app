@@ -15,6 +15,12 @@ import { ownNormals } from './scene-look';
 export const FIRST_HOLD_MS = 6000;
 /** How long a later frame holds for a newcomer's programs before it draws anyway. */
 export const LATER_HOLD_MS = 400;
+/**
+ * How often the scene is searched for newcomers when nothing announced one: a search walks every object, so it runs
+ * when the scene's top level changes, when `touch()` says something changed inside it, and otherwise at this pace,
+ * never every frame (a turning camera paid for a whole-scene walk and compile each frame, measured 2026-11-28).
+ */
+export const SWEEP_MS = 250;
 
 /** One scene the frame draws, and the scene whose lights it is lit by (itself unless given). */
 export type WarmPass = { scene: THREE.Object3D; camera: THREE.Camera; lights?: THREE.Scene };
@@ -37,6 +43,10 @@ export class ShaderWarmup {
   private holdUntil = 0;
   private drewOnce = false;
   private readonly prewarmed = new WeakSet<THREE.Object3D>();
+  /** Each pass scene's top-level children as last searched, to see one added or gone without a walk. */
+  private readonly tops = new WeakMap<THREE.Object3D, readonly THREE.Object3D[]>();
+  private dirty = true;
+  private lastSweep = -Infinity;
 
   private readonly renderer: Renderer;
 
@@ -49,6 +59,11 @@ export class ShaderWarmup {
     return this.drewOnce;
   }
 
+  /** Says something inside the scene changed (a material made or changed in place): the next frame searches it. */
+  touch(): void {
+    this.dirty = true;
+  }
+
   /** Whether this frame may draw: false while programs it needs are compiling. Call once a frame, before drawing. */
   mayDraw(passes: readonly WarmPass[], now: number): boolean {
     if (this.waiting) {
@@ -57,11 +72,27 @@ export class ShaderWarmup {
       this.waiting = 0;
       return this.draw();
     }
-    if (!passes.some((p) => this.hasNewcomer(p.scene))) return this.draw();
+    // Every pass's top level is checked (no short cut), so each is remembered as it was searched.
+    const topMoved = passes.map((p) => this.topChanged(p.scene)).some(Boolean);
+    if (!this.dirty && !topMoved && now - this.lastSweep < SWEEP_MS) return this.draw();
+    this.dirty = false;
+    this.lastSweep = now;
+    const fresh = passes.map((p) => this.newcomers(p.scene));
+    if (!fresh.some((f) => f.length)) return this.draw();
     const programs = () => this.renderer.info.programs?.length ?? 0;
     const before = programs();
-    const ready = passes.map((p) =>
-      this.renderer.compileAsync(p.scene, p.camera, p.lights ?? null),
+    // Only the newcomers compile, lit as their scene is: compiling the whole scene again prepared every material in
+    // it, which is what a turn paid for each wall that started to fade.
+    const ready = passes.flatMap((p, i) =>
+      fresh[i]!.length
+        ? [
+            this.renderer.compileAsync(
+              batchOf(fresh[i]!),
+              p.camera,
+              p.lights ?? (p.scene as THREE.Scene),
+            ),
+          ]
+        : [],
     );
     // Every program it needs already existed (a material changed nothing that matters): draw now.
     if (programs() === before) return this.draw();
@@ -89,19 +120,37 @@ export class ShaderWarmup {
     return true;
   }
 
-  private hasNewcomer(scene: THREE.Object3D): boolean {
-    let found = false;
+  private topChanged(scene: THREE.Object3D): boolean {
+    const was = this.tops.get(scene);
+    const now = scene.children;
+    if (was && was.length === now.length && was.every((o, i) => o === now[i])) return false;
+    this.tops.set(scene, now.slice());
+    return true;
+  }
+
+  /** The objects drawing a material not met before (or changed since), each material counted once. */
+  private newcomers(scene: THREE.Object3D): THREE.Object3D[] {
+    const found: THREE.Object3D[] = [];
     scene.traverse((o) => {
       const m = materialsOf(o);
       if (!m) return;
+      let fresh = false;
       for (const mat of Array.isArray(m) ? m : [m]) {
         if (this.known.get(mat) === mat.version) continue;
         this.known.set(mat, mat.version);
-        found = true;
+        fresh = true;
       }
+      if (fresh) found.push(o);
     });
     return found;
   }
+}
+
+/** A stand-in root whose walk visits only `objects`, so three compiles their materials and nothing else. */
+function batchOf(objects: readonly THREE.Object3D[]): THREE.Object3D {
+  const batch = new THREE.Object3D();
+  batch.traverse = (visit) => objects.forEach(visit);
+  return batch;
 }
 
 /**

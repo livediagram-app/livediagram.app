@@ -4,6 +4,7 @@
 // side. Pure: the 3D walls, which of them are cut down, and the sight line in the scene's frame (canvas px, z up).
 
 import {
+  freeWallSpot,
   mountsOnWall,
   snapToWallFace,
   type Element,
@@ -26,17 +27,20 @@ const HANGS_ON: ReadonlySet<SpaceWall['kind']> = new Set(['wall', 'glass', 'wind
 /**
  * Where a sight line from `from` along `dir` (into the scene) first meets a standing wall, and a point just on the
  * camera's side of it; null when it meets none before the floor. A wall cut down (`low`) stands only its low height;
- * a doorway is met only over its opening, at its lintel.
+ * a doorway is met only over its opening, at its lintel. `skipLow` passes over a cut wall altogether: a piece that hangs
+ * on a wall would go down with it out of sight (wall-pieces.md "Held on its wall").
  */
 export function wallHitAlong(
   walls: readonly SpaceWall[],
   low: { has(id: string): boolean },
   from: Vec3,
   dir: Vec3,
+  skipLow = false,
 ): { at: Point; toward: Point } | null {
   let best = Infinity;
   for (const w of walls) {
     if (!HANGS_ON.has(w.kind)) continue;
+    if (skipLow && low.has(w.id)) continue;
     const ex = w.b.x - w.a.x;
     const ey = w.b.y - w.a.y;
     // Solve from + t*dir = a + u*e in the plan.
@@ -65,22 +69,31 @@ export function wallHitAlong(
 
 /**
  * A wall piece put on the wall it is aimed at in 3D: its middle where the sight line to the floor point at its middle
- * meets a wall, flush on the camera's side; else, or for any other piece, snapToWallFace as in the flat plan.
+ * meets a wall, flush on the camera's side; else, or for any other piece, snapToWallFace as in the flat plan. Where
+ * another wall piece already hangs there it slides along the wall to the nearest free spot (wall-pieces.md "Never
+ * over another").
  */
 export function snapAimedWallPiece(
   piece: ShapeElement,
   elements: readonly Element[],
 ): ShapeElement {
   const aimed = mountsOnWall(piece.shape) ? aimWallPiece(piece) : null;
-  if (!aimed) return snapToWallFace(piece, elements);
-  return snapToWallFace(
-    { ...piece, x: aimed.at.x - piece.width / 2, y: aimed.at.y - piece.height / 2 },
-    elements,
-    aimed.toward,
-  );
+  const placed = aimed
+    ? snapToWallFace(
+        { ...piece, x: aimed.at.x - piece.width / 2, y: aimed.at.y - piece.height / 2 },
+        elements,
+        aimed.toward,
+        undefined,
+        aimed.faceOk,
+      )
+    : snapToWallFace(piece, elements);
+  return freeWallSpot(placed, elements);
 }
 
 /** The wall aim for a wall piece's middle (snapMovedWallPieces' `aim`): null off the 3D view or over no wall. */
-export function aimWallPiece(piece: ShapeElement): { at: Point; toward: Point } | null {
-  return real3DWallAim({ x: piece.x + piece.width / 2, y: piece.y + piece.height / 2 });
+export function aimWallPiece(piece: ShapeElement): ReturnType<typeof real3DWallAim> {
+  return real3DWallAim(
+    { x: piece.x + piece.width / 2, y: piece.y + piece.height / 2 },
+    piece.shape,
+  );
 }

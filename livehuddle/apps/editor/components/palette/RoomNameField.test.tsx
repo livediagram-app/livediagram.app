@@ -103,12 +103,17 @@ describe('roomNameEditable', () => {
 
 // The room's settings dialog, opened from its menu row: Name first, when the host passes the rename.
 describe('the Room settings dialog', () => {
-  function openDialog(onRenameRoom: EditorContextMenuProps['onRenameRoom']) {
+  function openDialog(
+    onRenameRoom: EditorContextMenuProps['onRenameRoom'],
+    onAddRoomSign: EditorContextMenuProps['onAddRoomSign'] = undefined,
+    extra: readonly ShapeElement[] = [],
+  ) {
     const target = room({ roomDoor: 'none' });
     const given: Record<string, unknown> = {
       menu: { mode: 'element', elementId: target.id, x: 10, y: 10, tools: true },
-      elements: [target],
+      elements: [target, ...extra],
       onRenameRoom,
+      onAddRoomSign,
     };
     const props = new Proxy(given, {
       get: (t, k: string) => (k in t ? t[k] : vi.fn()),
@@ -134,5 +139,24 @@ describe('the Room settings dialog', () => {
     openDialog(undefined);
     expect(screen.queryByRole('textbox', { name: 'Room name' })).toBeNull();
     expect(document.querySelector('[data-menu-section="Name"]')).toBeNull();
+  });
+
+  // office.md "The name": Add Room Sign, an Editor's (the host passes it only where the room's name is theirs).
+  it('offers Add Room Sign under the name, and adds one for this room', () => {
+    const onAdd = vi.fn();
+    openDialog(vi.fn(), onAdd);
+    fireEvent.click(screen.getByRole('button', { name: 'Add Room Sign' }));
+    expect(onAdd).toHaveBeenCalledWith('room');
+  });
+
+  it('says Add Another Room Sign once the room has one', () => {
+    const sign = { ...createShape('room-sign', 60, 40), id: 'sign' } as ShapeElement;
+    openDialog(vi.fn(), vi.fn(), [sign]);
+    expect(screen.getByRole('button', { name: 'Add Another Room Sign' })).toBeTruthy();
+  });
+
+  it('has no Add Room Sign where the host passes none (a Participant or a Viewer)', () => {
+    openDialog(vi.fn(), undefined);
+    expect(screen.queryByRole('button', { name: /Room Sign/ })).toBeNull();
   });
 });

@@ -11,6 +11,7 @@ import {
   NOTES_ON_FACE,
   NOTICE_CORK,
   OFFICE_ART,
+  jukeboxPlays,
   notesNewestFirst,
   pieceFacing,
   type ShapeElement,
@@ -378,16 +379,9 @@ function ClockFace({ element }: { element: ShapeElement }) {
 
 function JukeboxFace({ element }: { element: ShapeElement }) {
   const listening = useJukeboxListening();
-  const source = element.jukeboxSource;
+  // One with no source plays the first built-in tune (social-pieces.md "Jukebox").
+  const source = jukeboxPlays(element.jukeboxSource);
   const failed = useJukeboxFailed(source);
-  if (!source)
-    return (
-      <Overlay element={element}>
-        <span className={`${PILL} pointer-events-none top-[calc(100%+3px)] cursor-default`}>
-          No Music Set
-        </span>
-      </Overlay>
-    );
   const label = failed
     ? "Can't Play"
     : listening === 'off'

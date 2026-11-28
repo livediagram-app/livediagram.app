@@ -4,7 +4,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { AlignmentGuide, DistributionGuide, Element } from '@livehuddle/document';
 import { pointerToCanvas } from '@/lib/canvas';
-import { paletteDragSnapAt, roomVariantSharesWalls } from '@/lib/palette-drag-snap';
+import { paletteDragSnapAt, roomVariantSharesWalls, wallLinePiece } from '@/lib/palette-drag-snap';
 import { setPaletteDragSnap, usePaletteDragPreview } from '@/lib/palette-drag-preview';
 import { placingSize, subscribePlacingFacing } from '@/lib/placing-facing';
 
@@ -75,7 +75,10 @@ export function usePaletteDragGuides({
     };
     let last: Over | null = null;
     // A shaped Room preset's walls are not on its box: it lines up by its edges only (office.md "Rooms line up").
-    const room = preview.kind === 'room' && roomVariantSharesWalls(preview.variant);
+    // A Corridor or an Office Pod shares wall lines too (office.md "Corridors and pods too").
+    const piece = wallLinePiece(preview.kind, preview.variant) ?? undefined;
+    const room =
+      (preview.kind === 'room' && roomVariantSharesWalls(preview.variant)) || piece !== undefined;
     const onDragOver = (e: Over) => {
       last = {
         target: e.target,
@@ -107,6 +110,7 @@ export function usePaletteDragGuides({
         height,
         elements: board.current,
         room,
+        piece,
       });
       setPaletteDragSnap({ dx: snap.dx, dy: snap.dy });
       setGuides(snap.guides);

@@ -2,7 +2,13 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ShapeElement } from '@livehuddle/document';
-import { MOMENT_KINDS, playMoment, resetPieceMoments, type MomentKind } from '@/lib/piece-moments';
+import {
+  drawsMoment,
+  MOMENT_KINDS,
+  playMoment,
+  resetPieceMoments,
+  type MomentKind,
+} from '@/lib/piece-moments';
 import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
 import { PieceArt } from '@/components/canvas/PieceArt';
 import { FurnitureView } from './FurnitureView';
@@ -49,13 +55,20 @@ const draw = (shape: MomentKind, id: string = shape, chairFacing?: string) =>
 
 // docs/specs/009-elements/piece-moments.md "The moments".
 describe('a piece moment on screen', () => {
+  it('draws nothing on a piece whose moment plays in the scene only', () => {
+    const { container } = draw('coffee-machine');
+    act(() => playMoment('coffee-machine', 1));
+    expect(container.querySelector('.lh-moment')).toBeNull();
+  });
+
   it('draws nothing extra until a moment plays', () => {
     const { container } = draw('tree');
     expect(container.querySelector('[data-moment-parts]')).toBeNull();
     expect(container.querySelector('[data-moment]')).toBeNull();
   });
 
-  it.each(MOMENT_KINDS)(
+  // The kinds kept to the 3D scene (momentInSceneOnly) draw nothing in 2D.
+  it.each(MOMENT_KINDS.filter(drawsMoment))(
     'plays the %s moment, every drawn-over part hidden from assistive tech',
     (kind) => {
       const { container } = draw(kind);

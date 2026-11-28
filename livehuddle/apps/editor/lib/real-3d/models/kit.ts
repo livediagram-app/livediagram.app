@@ -114,6 +114,8 @@ export type ModelContext = {
   fill?: string;
   /** The Clock's hands (social-pieces.md "Clock"): the viewer's own local time; absent draws a face with no hands. */
   clock?: ClockDial;
+  /** A Signpost's arms (team-pieces.md "In Real 3D"): each place's name and the canvas angle it points along. */
+  arms?: readonly { name: string; angle: number }[];
 };
 
 /** The Clock's time: the viewer's own local hour (0 to 23) and minute. */

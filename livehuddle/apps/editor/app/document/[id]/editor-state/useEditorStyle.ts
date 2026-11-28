@@ -1,7 +1,9 @@
 'use client';
 
 import { usePortalSetters } from '@/hooks/canvas/usePortalSetters';
+import { useRoomSignAdder } from '@/hooks/canvas/useRoomSignAdder';
 import { useElementStyle } from '@/hooks/canvas/useElementStyle';
+import { useElementLocking } from '@/hooks/canvas/useElementLocking';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorHistorySlice } from './useEditorUndoState';
 import type { EditorSelectionSlice } from './useEditorSelection';
@@ -32,10 +34,11 @@ export function useEditorStyle({
 }) {
   const { toast } = fromDocument;
   const { commitTabs, tabs } = fromHistory;
-  const { activeId, readSelection, setSelectedId } = fromSelection;
+  const { activeId, readSelection, setSelectedId, setMultiSelectedIds } = fromSelection;
   const { contextMenu } = fromDialogs;
   const { activeTab } = fromActiveTab;
   const {
+    commit,
     currentSelectionIds,
     editsBlocked,
     rememberingCommit,
@@ -93,8 +96,32 @@ export function useEditorStyle({
     setSelectedId,
   });
 
+  // Lock and Unlock (docs/specs/008-canvas/element-locking.md): an Editor's, never while edits are blocked.
+  const { lockSelected, unlockElement, unlockAll } = useElementLocking({
+    canLock: !editsBlocked,
+    currentSelectionIds,
+    elements: () => activeTab.elements,
+    commit,
+    deselect: () => {
+      setSelectedId(null);
+      setMultiSelectedIds(new Set());
+    },
+  });
+
+  // A room's Add Room Sign (docs/specs/009-elements/office.md "The name").
+  const { addRoomSign } = useRoomSignAdder({
+    elements: () => activeTab.elements,
+    commit,
+    setSelectedId,
+  });
+
   return {
+    lockSelected,
     view: {
+      addRoomSign,
+      lockSelected,
+      unlockElement,
+      unlockAll,
       setMarkerSelected,
       setChairFacingSelected,
       turnSelected,

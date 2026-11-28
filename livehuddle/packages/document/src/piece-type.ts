@@ -19,6 +19,7 @@ export const RETYPED_KINDS = [
   'meeting-table',
   'tree',
   'screen',
+  'poster',
 ] as const;
 
 const RETYPED = new Set<string>(RETYPED_KINDS);
@@ -86,7 +87,8 @@ export function retypePiece(
 ): ShapeElement {
   const next = withPieceType(el, type);
   if (next !== el) {
-    // A wall piece (a Screen) keeps its back on its wall, its middle along it (screen-and-room-sign.md "Sizes").
+    // A wall piece (a Screen, a Poster) keeps its back on its wall, its middle along it (screen-and-room-sign.md and
+    // poster.md "Sizes").
     const face = mountedFace(el, elements);
     if (face) return keepOnWall(el, next, face);
   }

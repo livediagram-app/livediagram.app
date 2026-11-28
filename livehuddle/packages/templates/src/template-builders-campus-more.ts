@@ -371,9 +371,9 @@ const HQ_GARDEN: OfficePiece[] = [
     HQ_H - HQ_JOIN_Y - HQ_JOIN_IN,
   ),
   plaza(HQ_GATE, HQ_JOIN_Y, JUNCTION),
-  // Trees in the garden's far corner, a planter by the studio.
+  // A tree in the garden's far corner, a planter by the studio. (A second tree by the gate stood in the Signpost's
+  // arms, which reach out round its post in Real 3D: docs/specs/009-elements/team-pieces.md "In Real 3D".)
   { kind: 'tree', x: 1960, y: 1190, w: 64 },
-  { kind: 'tree', x: 1320, y: 1200, w: 64 },
   { kind: 'outdoor-plant', x: 640, y: 580 },
   // The garden to work in: a pond, trees, a campfire circle, two Office Pods for calls and a hammock.
   { kind: 'pond', x: 80, y: 860, w: 260, h: 150 },

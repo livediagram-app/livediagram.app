@@ -56,6 +56,9 @@ export type EditorKeyboardShortcutsDeps = {
   // Cmd/Ctrl+D: duplicate the current selection (single or multi). The
   // caller routes to the single- vs multi-select duplicate.
   onDuplicate: () => void;
+  // Cmd/Ctrl+Shift+L: lock the selection (docs/specs/008-canvas/element-locking.md "Locking"). Optional: a host
+  // with no lock leaves the chord to the browser.
+  onLockSelection?: () => void;
   // Cmd/Ctrl+X: cut, i.e. copy the selection to the clipboard then delete
   // it. The caller composes copy + the matching delete.
   onCut: () => void;
@@ -224,6 +227,12 @@ export function runModShortcut(e: KeyboardEvent, live: EditorKeyboardShortcutsDe
   if (lower === 'x') {
     e.preventDefault();
     live.onCut();
+    return true;
+  }
+  // Lock the selection: Shift+L, the chord livediagram uses.
+  if (lower === 'l' && e.shiftKey && live.onLockSelection) {
+    e.preventDefault();
+    live.onLockSelection();
     return true;
   }
   // Duplicate.

@@ -51,6 +51,8 @@ export type EditorContextMenuProps = {
   // A Room's name (docs/specs/009-elements/office.md "Room name field"): the canvas's in-place rename. Passed only
   // where the session may rename the menu's room (`roomNameEditable`); absent, no Name section.
   onRenameRoom?: (elementId: string, name: string) => void;
+  // A room's Add Room Sign (office.md "The name"): hangs a Room Sign showing its name on its wall. An Editor's alone.
+  onAddRoomSign?: (roomId: string) => void;
   // Room (docs/specs/009-elements/office.md): which wall its doorway is in.
   onSetRoomDoor: (door: import('@livehuddle/document').RoomDoor) => void;
   // And its walls (docs/specs/009-elements/office.md "Glass walls"): Solid or Glass.
@@ -83,6 +85,10 @@ export type EditorContextMenuProps = {
   // dimension alone is allowed: the omitted one is left as-is, or carried by
   // the aspect lock when that is on.
   onSetSize: (size: { width?: number; height?: number }) => void;
+  // Element locking (docs/specs/008-canvas/element-locking.md), an Editor's alone: absent, no Lock row and no Unlock.
+  // `onLockSelection` locks what the menu acts on (the selection); `onUnlockElement` unlocks the right-clicked one.
+  onLockSelection?: () => void;
+  onUnlockElement?: (elementId: string) => void;
   // The selected elements (multi-selection members), so the 'multi' menu can offer Size and the piece Type that
   // match them. Duplicate / Export / Delete are NOT here: the selection toolbar carries those.
   selectionElements: Element[];

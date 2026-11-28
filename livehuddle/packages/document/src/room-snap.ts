@@ -1,7 +1,9 @@
-// Rooms snap wall to wall (docs/specs/009-elements/office.md "Rooms line up"): two rectangular Rooms side by side share
-// one wall line rather than standing their walls back to back, so the ordinary edge snap (box edge to box edge, which
+// Rooms snap wall to wall (docs/specs/009-elements/office.md "Rooms line up"): two rectangular Rooms (or a Room, a
+// Corridor and an Office Pod) side by side share one wall line rather than standing their walls back to back, so the ordinary edge snap (box edge to box edge, which
 // leaves a double wall) is joined by a shared-wall snap. Pure, and linear in the elements: it runs per pointer frame.
-import { ROOM_BACK_FACE, ROOM_WALL } from '@livehuddle/avatar/office-geometry';
+import { roomWalls } from '@livehuddle/avatar/office-geometry';
+import { corridorWalls } from '@livehuddle/avatar/corridor';
+import { podWalls } from '@livehuddle/avatar/pod';
 import type { AlignmentGuide } from '@liveworkspace/element-model/geometry-guides';
 import type { Element, ElementId, ShapeElement } from './index';
 
@@ -18,17 +20,59 @@ export function sharesWallsByBox(el: Element): el is ShapeElement {
   );
 }
 
-// Where the candidate's edge goes to share a wall with `t`: its left on t's right wall (x = t.right - wall), its right on
-// t's left wall, its top on t's front wall (its back wall face standing on it: y = t.bottom - back face), its bottom on
-// t's back wall. Each with the wall line both then stand on, for the guide.
-function sharedWallTargets(t: Box) {
-  const half = ROOM_WALL / 2;
-  return {
-    left: { at: t.x + t.width - ROOM_WALL, line: t.x + t.width - half },
-    right: { at: t.x + ROOM_WALL, line: t.x + half },
-    top: { at: t.y + t.height - ROOM_BACK_FACE, line: t.y + t.height - half },
-    bottom: { at: t.y + ROOM_BACK_FACE, line: t.y + ROOM_BACK_FACE - half },
-  };
+/**
+ * Whether an element stands walls another can share by its box (office.md "Corridors and pods too"): an upright box
+ * Room, Corridor or Office Pod.
+ */
+export function sharesWallLines(el: Element): el is ShapeElement {
+  if (el.type !== 'shape') return false;
+  if (el.shape === 'corridor' || el.shape === 'office-pod') return (el.rotation ?? 0) % 360 === 0;
+  return sharesWallsByBox(el);
+}
+
+// A piece's outermost wall lines on each side (canvas px), where it has one: its left and right upright walls, its back
+// and front level walls. A corridor's open ends have none.
+type Lines = { left?: number; right?: number; top?: number; bottom?: number };
+
+const linesCache = new WeakMap<object, Lines>();
+
+function wallLines(el: ShapeElement): Lines {
+  const hit = linesCache.get(el);
+  if (hit) return hit;
+  const walls =
+    el.shape === 'corridor'
+      ? corridorWalls(el)
+      : el.shape === 'office-pod'
+        ? podWalls(el)
+        : roomWalls(el);
+  const cx = el.x + el.width / 2;
+  const cy = el.y + el.height / 2;
+  const out: Lines = {};
+  for (const w of walls) {
+    if (Math.abs(w.a.x - w.b.x) < 0.5) {
+      const x = w.a.x;
+      if (x < cx && (out.left === undefined || x < out.left)) out.left = x;
+      if (x > cx && (out.right === undefined || x > out.right)) out.right = x;
+    } else if (Math.abs(w.a.y - w.b.y) < 0.5) {
+      const y = w.a.y;
+      if (y < cy && (out.top === undefined || y < out.top)) out.top = y;
+      if (y > cy && (out.bottom === undefined || y > out.bottom)) out.bottom = y;
+    }
+  }
+  linesCache.set(el, out);
+  return out;
+}
+
+// The candidate's wall lines at its box: the piece it is (a plain Room when none is given) laid on that box.
+const PLAIN_ROOM = {
+  type: 'shape',
+  shape: 'room',
+  id: '',
+  roomDoor: 'none',
+} as unknown as ShapeElement;
+function candidateLines(candidate: Box, piece: Element | undefined): Lines {
+  const kind = piece && sharesWallLines(piece) ? piece : PLAIN_ROOM;
+  return wallLines({ ...kind, ...candidate, rotation: 0 });
 }
 
 /**
@@ -59,25 +103,38 @@ export function snapRoomWalls(
   elements: readonly Element[],
   excludeIds: ReadonlySet<ElementId>,
   threshold: number,
+  // The piece being moved (a Room, a Corridor, an Office Pod), for its own wall lines; a plain Room when absent.
+  piece?: Element,
 ): { dx: number; dy: number; snappedX: boolean; snappedY: boolean; guides: AlignmentGuide[] } {
   let bx: Best = null;
   let by: Best = null;
+  const c = candidateLines(candidate, piece);
   for (const el of elements) {
-    if (!sharesWallsByBox(el) || excludeIds.has(el.id)) continue;
-    const t = sharedWallTargets(el);
+    if (!sharesWallLines(el) || excludeIds.has(el.id)) continue;
+    const t = wallLines(el);
     const spanY: [number, number] = [el.y, el.y + el.height];
     const spanX: [number, number] = [el.x, el.x + el.width];
     if (overlaps(candidate.y, candidate.y + candidate.height, spanY)) {
-      const dl = t.left.at - candidate.x;
-      if (closer(bx, dl, threshold)) bx = { delta: dl, line: t.left.line, span: spanY };
-      const dr = t.right.at - (candidate.x + candidate.width);
-      if (closer(bx, dr, threshold)) bx = { delta: dr, line: t.right.line, span: spanY };
+      // Its left wall on the other's right, its right wall on the other's left.
+      if (c.left !== undefined && t.right !== undefined) {
+        const d = t.right - c.left;
+        if (closer(bx, d, threshold)) bx = { delta: d, line: t.right, span: spanY };
+      }
+      if (c.right !== undefined && t.left !== undefined) {
+        const d = t.left - c.right;
+        if (closer(bx, d, threshold)) bx = { delta: d, line: t.left, span: spanY };
+      }
     }
     if (overlaps(candidate.x, candidate.x + candidate.width, spanX)) {
-      const dt = t.top.at - candidate.y;
-      if (closer(by, dt, threshold)) by = { delta: dt, line: t.top.line, span: spanX };
-      const db = t.bottom.at - (candidate.y + candidate.height);
-      if (closer(by, db, threshold)) by = { delta: db, line: t.bottom.line, span: spanX };
+      // Its back wall on the other's front, its front wall on the other's back.
+      if (c.top !== undefined && t.bottom !== undefined) {
+        const d = t.bottom - c.top;
+        if (closer(by, d, threshold)) by = { delta: d, line: t.bottom, span: spanX };
+      }
+      if (c.bottom !== undefined && t.top !== undefined) {
+        const d = t.top - c.bottom;
+        if (closer(by, d, threshold)) by = { delta: d, line: t.top, span: spanX };
+      }
     }
   }
   return {
@@ -100,6 +157,7 @@ export function snapRoomWallsResize(
   elements: readonly Element[],
   excludeIds: ReadonlySet<ElementId>,
   threshold: number,
+  piece?: Element,
 ): { bounds: Box; guides: AlignmentGuide[] } {
   const right = mode === 'se' || mode === 'ne' || mode === 'e';
   const left = mode === 'sw' || mode === 'nw' || mode === 'w';
@@ -107,28 +165,29 @@ export function snapRoomWallsResize(
   const top = mode === 'ne' || mode === 'nw' || mode === 'n';
   let bx: Best = null;
   let by: Best = null;
+  const c = candidateLines(candidate, piece);
   for (const el of elements) {
-    if (!sharesWallsByBox(el) || excludeIds.has(el.id)) continue;
-    const t = sharedWallTargets(el);
+    if (!sharesWallLines(el) || excludeIds.has(el.id)) continue;
+    const t = wallLines(el);
     const spanY: [number, number] = [el.y, el.y + el.height];
     const spanX: [number, number] = [el.x, el.x + el.width];
     const besideX = overlaps(candidate.y, candidate.y + candidate.height, spanY);
     const besideY = overlaps(candidate.x, candidate.x + candidate.width, spanX);
-    if (left && besideX) {
-      const d = t.left.at - candidate.x;
-      if (closer(bx, d, threshold)) bx = { delta: d, line: t.left.line, span: spanY };
+    if (left && besideX && c.left !== undefined && t.right !== undefined) {
+      const d = t.right - c.left;
+      if (closer(bx, d, threshold)) bx = { delta: d, line: t.right, span: spanY };
     }
-    if (right && besideX) {
-      const d = t.right.at - (candidate.x + candidate.width);
-      if (closer(bx, d, threshold)) bx = { delta: d, line: t.right.line, span: spanY };
+    if (right && besideX && c.right !== undefined && t.left !== undefined) {
+      const d = t.left - c.right;
+      if (closer(bx, d, threshold)) bx = { delta: d, line: t.left, span: spanY };
     }
-    if (top && besideY) {
-      const d = t.top.at - candidate.y;
-      if (closer(by, d, threshold)) by = { delta: d, line: t.top.line, span: spanX };
+    if (top && besideY && c.top !== undefined && t.bottom !== undefined) {
+      const d = t.bottom - c.top;
+      if (closer(by, d, threshold)) by = { delta: d, line: t.bottom, span: spanX };
     }
-    if (bottom && besideY) {
-      const d = t.bottom.at - (candidate.y + candidate.height);
-      if (closer(by, d, threshold)) by = { delta: d, line: t.bottom.line, span: spanX };
+    if (bottom && besideY && c.bottom !== undefined && t.top !== undefined) {
+      const d = t.top - c.bottom;
+      if (closer(by, d, threshold)) by = { delta: d, line: t.top, span: spanX };
     }
   }
   const b = { ...candidate };

@@ -2,6 +2,7 @@ import { RUG_PRESET_TILES } from '../palette-floor-presets';
 import { RugIcon } from '@/components/palette/palette-icons';
 import { RoomSignIcon, ScreenIcon } from '../palette-icons-meeting';
 import { SCREEN_PRESET_TILES } from '../palette-screen-presets';
+import { POSTER_PRESET_TILES } from '../palette-poster-presets';
 import {
   CalendarWallIcon,
   PhotoWallIcon,
@@ -136,6 +137,9 @@ export const MEETING_TILES: PaletteTileDef[] = [
       'A picture frame that hangs on a wall. Double-click it to choose its picture: upload one, pick from your gallery or search.',
     filled: true,
     action: { type: 'shape', kind: 'poster' },
+    // Poster sizes (docs/specs/009-elements/poster.md "Sizes"): Small to Large, Portrait, Landscape and Square.
+    variants: POSTER_PRESET_TILES,
+    variantsHint: 'Pick a size and a shape to hang.',
     icon: <PosterIcon size={TILE_GLYPH_PX} />,
   },
   {

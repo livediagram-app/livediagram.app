@@ -122,3 +122,50 @@ describe('a turned room', () => {
     expect(snapRoomWalls(moving, [room('left', 0, 0)], none, 8).snappedX).toBe(true);
   });
 });
+
+// office.md "Corridors and pods too" (the owner, 2026-11-28: "some rooms aren't connecting").
+describe('snapRoomWalls with corridors and pods', () => {
+  const corridor = (id: string, x: number, y: number, w = 600, h = 120): ShapeElement => ({
+    ...createShape('corridor', x, y),
+    id,
+    width: w,
+    height: h,
+  });
+  const a = room('a', 0, 0);
+
+  it('lands a room above a corridor on the corridor’s top wall', () => {
+    const c = corridor('c', 0, 300);
+    // The room dropped box edge to box edge above it: its front wall (y + h - 5) goes on the corridor's top (305).
+    const snap = snapRoomWalls(box(room('r', 0, 0)), [c], none, ROOM_WALL_SNAP_THRESHOLD);
+    expect(snap.snappedY).toBe(true);
+    expect(snap.dy).toBe(10);
+    expect(snap.guides[0]).toMatchObject({ axis: 'y', position: 305 });
+  });
+
+  it('lands a corridor below a room on the room’s front wall, by the corridor’s own wall lines', () => {
+    const c = corridor('c', 0, 310);
+    const snap = snapRoomWalls(box(c), [a], none, ROOM_WALL_SNAP_THRESHOLD, c);
+    expect(snap).toMatchObject({ snappedY: true, dy: -20 });
+    // Its top wall (y + 5) on the room's front wall line (295).
+    expect(310 + snap.dy + ROOM_WALL / 2).toBe(295);
+  });
+
+  it('never snaps to a corridor’s open end (it has no wall there)', () => {
+    const c = corridor('c', 0, 0, 600, 120);
+    // A room to its right, box edge to box edge: a straight corridor across has no right wall.
+    const snap = snapRoomWalls(box(room('r', 600, 0)), [c], none, ROOM_WALL_SNAP_THRESHOLD);
+    expect(snap.snappedX).toBe(false);
+  });
+
+  it('lands a room beside an office pod on the pod’s side wall', () => {
+    const pod: ShapeElement = { ...createShape('office-pod', 0, 0), id: 'p' };
+    const snap = snapRoomWalls(
+      box(room('r', pod.x + pod.width, pod.y)),
+      [pod],
+      none,
+      ROOM_WALL_SNAP_THRESHOLD,
+    );
+    expect(snap.snappedX).toBe(true);
+    expect(snap.dx).toBeLessThan(0);
+  });
+});

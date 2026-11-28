@@ -65,7 +65,7 @@ describe('useAvatarWalk finding the way', () => {
     run(300);
     const arrived = vi.fn();
     act(() => result.current.walkTo({ x: 200, y: 150 }, arrived));
-    run(8_000);
+    run(20_000);
     expect(result.current.readPos()!.x).toBeCloseTo(200, 0);
     expect(result.current.readPos()!.y).toBeCloseTo(150, 0);
     expect(arrived).toHaveBeenCalledOnce();
@@ -77,7 +77,7 @@ describe('useAvatarWalk finding the way', () => {
     act(() => result.current.teleportTo({ x: 200, y: -150 }));
     const arrived = vi.fn();
     act(() => result.current.walkTo({ x: 200, y: 150 }, arrived));
-    run(8_000);
+    run(20_000);
     const pos = result.current.readPos()!;
     // Just outside the back wall (its line y 31), standing still.
     expect(pos.y).toBeLessThan(31);
@@ -94,7 +94,7 @@ describe('useAvatarWalk finding the way', () => {
     const { result } = walker([shut, door]);
     act(() => result.current.teleportTo({ x: -150, y: 150 }));
     act(() => result.current.walkTo({ x: 200, y: 150 }));
-    run(8_000);
+    run(20_000);
     const pos = result.current.readPos()!;
     expect(Math.hypot(pos.x - 200, pos.y - 150)).toBeLessThan(2);
     expect(result.current.poseStore.get().walking).toBe(false);
@@ -108,7 +108,7 @@ describe('useAvatarWalk finding the way', () => {
     const { result } = walker([room, inDoorway, target], { onWalkIntoChair });
     act(() => result.current.teleportTo({ x: 200, y: 450 }));
     act(() => result.current.walkTo({ x: 324, y: 144 }));
-    run(8_000);
+    run(20_000);
     expect(onWalkIntoChair).toHaveBeenCalledTimes(1);
     expect(onWalkIntoChair).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'c2' }),

@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 import {
+  jukeboxPlays,
   pieceFacing,
   pointInPolygon,
   roomFloorPolygon,
@@ -190,8 +191,8 @@ export function useSocialPieces({
     const signs: Box[] = [];
     for (const el of elements) {
       if (el.type !== 'shape') continue;
-      if (el.shape === 'jukebox')
-        jukeboxes.push(el.jukeboxSource ? { ...el, source: el.jukeboxSource } : el);
+      // One with no source plays the first built-in tune (social-pieces.md "Jukebox").
+      if (el.shape === 'jukebox') jukeboxes.push({ ...el, source: jukeboxPlays(el.jukeboxSource) });
       else if (el.shape === 'arcade-machine') arcades.push(el);
       else if (el.shape === 'room') rooms.push(jukeboxRoomOf(el));
       else if (el.shape === 'room-sign') signs.push(el);

@@ -17,10 +17,10 @@ import { FigurePortrait, PortraitPlayer } from './FigurePortrait';
 // its body. Hidden from assistive tech: every option already says what it is.
 
 // The sprite's scale, drawn only when the 3D character cannot be (no WebGL): the flyout's portrait made large.
-const SCALE = 2;
+const SCALE = 2.75;
 // The 3D character's picture, CSS px: the card's stage less its margins, with headroom for raised arms and a hop.
-const FIGURE_W = 184;
-const FIGURE_H = 240;
+const FIGURE_W = 256;
+const FIGURE_H = 336;
 // The footprint a preview burst is scaled to. A burst flies out about twice its footprint each side (ReactionBurst's
 // overscan), so in a card this small a small footprint keeps the particles inside the stage.
 const BURST_PX = 56;
@@ -59,7 +59,7 @@ export function AvatarPalettePreview({
   );
   return (
     <div aria-hidden data-avatar-preview-body="" className="flex flex-col">
-      <div className="relative m-3 mb-0 flex h-[288px] items-end justify-center overflow-hidden rounded-xl bg-slate-50 pb-6 dark:bg-slate-800/60">
+      <div className="relative m-3 mb-0 flex h-[384px] items-end justify-center overflow-hidden rounded-xl bg-slate-50 pb-6 dark:bg-slate-800/60">
         {/* The ground the character stands on. */}
         <span className="absolute bottom-8 left-1/2 h-2.5 w-20 -translate-x-1/2 rounded-[50%] bg-slate-900/10 dark:bg-black/30" />
         <span className="relative flex items-end">

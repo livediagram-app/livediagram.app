@@ -86,6 +86,15 @@ camera it matches its flat front drawing.
   reeds at one edge. The bank shelves more gently than the camera looks down, so from any side you see only what you
   would through the hole in the ground. Low enough to cast no contact shadow; its flat drawing hides under the model.
 
+- **A pool table with detail** (the owner, 2026-11-28: "pool tables look blurry on top, needs more detail"; the balls
+  were cubes, the cue a staircase of boxes, the pockets square and the cushions one px proud, so the top melted into a
+  flat green smear): on turned walnut legs, an oak apron and oak rails with a walnut trim band under their lip and
+  pearl diamond sights on top. The cloth lies 3 px under the rails, a shade lighter toward its middle in soft steps,
+  with a faint head string; round it, raised cushions with a sloped nose and angled jaws at each pocket. Six pockets
+  read as holes: a black well under a leather lip ringed in brass. Fifteen round balls racked in a triangle on the
+  foot spot (the 1 at its apex, the 8 in its middle; the 9 to 15 white-capped stripes), the cue ball behind the head
+  string, and a turned cue lying on the cloth (a rubber cap, a dark butt, a brass joint, a maple shaft, a white
+  ferrule and a blue tip). Low-poly but round (8 sides to a ball, 10 to a pocket); the same footprint and height.
 - **Smooth where the thing is round**: boxes are bevelled (their edges eased, a part thinner than 2.5 units stays
   square), and round things are turned, bent or rounded rather than stacked: trees (a flared trunk, branches and a
   crown of leaf clumps), plants, the Fountain (basin, bowl, water sheet and jets), the Car Park's cars, the Bike Rack's
@@ -101,9 +110,9 @@ camera it matches its flat front drawing.
   slot at chest height on a tall post, the Coffee Machine and the Printer on a cabinet at counter height (the Kitchen
   Counter's worktop). A Microwave and a Kettle stand at counter height (they go on a counter).
 - <a id="room-names-read-in-3d"></a>**Room names read in 3D** (the owner, 2026-11-27: "Room signs aren't readable"):
-  a room's name stands on a cream nameplate with a thin walnut rim, in dark ink, on the wall that carries it (on the
-  lintel over its door, else high on its back wall), on both of the wall's faces so it reads from every side the
-  camera turns to, never mirrored. A Room Sign's plaque carries its room's name the same way (its status lamp under
+  a room's name reads on its Room Signs (rooms draw no plate of their own since the owner's 2026-11-28 request,
+  [Office](../009-elements/office.md#the-name); the wall nameplate code, `wallLabel`, stays for a wall given a label).
+  A Room Sign's plaque carries its room's name in dark ink on cream, never mirrored (its status lamp under
   it). The letters are geometry, not a picture: the browser's bold sans serif drawn once per name on a 128 px tall
   offscreen raster, its ink traced row by row with each edge placed to a fraction of a pixel (read from the raster's
   anti-aliasing) and each stroke laid as a few trapezoids whose sides follow the letter's slants and curves, so a name
@@ -111,7 +120,9 @@ camera it matches its flat front drawing.
   signs look blurry"), and it never blurs or shimmers. The ink lies a hair over its plate, never far enough proud of it
   to throw an outline or a shadow ring round each letter. About as many triangles as the old rectangles (Meeting Room
   329 trapezoids against 307 rectangles), built once per name in under 1.5 ms. Their capitals are 15 px on a wall (a long name shrinks to fit its plate) and up to 11 px on
-  a Room Sign (a tenth of its plaque's width). A wall cut away in front of you drops its plate with it.
+  a Room Sign (a tenth of its plaque's width). A wall cut away in front of you drops its plate with it. A
+  [Signpost's arms](../009-elements/team-pieces.md#signpost-in-3d) carry their places' names in the same lettering,
+  on both faces of each arm, each arm turned to point at its place.
 - **Lamps glow without lights** ([Office amenities](../009-elements/office-amenities.md#lamps)): a lamp's shade is a
   lathed shell open at both ends, its inside a brighter warm cream than its outside and a bulb in it, and its pool of
   light a faint warm see-through disc (the glass material) on the floor or the desk. No lamp adds a light to the
@@ -146,6 +157,12 @@ camera it matches its flat front drawing.
   its box's depth (its footprint from 52/112 down), as deep as it is wide and a little more, so you can't walk into its
   back; a Phone Booth's model takes only its box's front 56 px, its back wall just behind the stool, since the
   drawing's top half is the booth seen standing. Templates place both by their models.
+- **A model's back is known** (the owner, 2026-11-28: "back of the bar goes through wall"): a piece with a back
+  stands its model on the near part of its front drawing, so its back is not its box's back edge (a Kitchen Counter's
+  is half its box in; a Bar's back bar stands on its box's back edge, behind the counter its footprint is). Each such
+  kind's back is kept with the document (`modelBackFraction`), pinned to the models by a test, and the wall snap and
+  the templates set that back, never the box's edge or the footprint, on a wall's face. Facing front or back, no
+  model's back passes its box's edge.
 - <a id="wall-pieces-sit-on-their-wall"></a>**Wall pieces sit on their wall** (the owner, 2026-11-27: "room signs
   shouldn't poke out like that when I am not facing them, they should stay attached to the wall"): a piece made for a
   wall (wall-pieces.md: boards, clocks, the Screen, a Room Sign, a Poster, a Bookshelf, a Fireplace) hangs flat on the face of the
@@ -220,13 +237,29 @@ tiles must not repeat), without changing the packs' models:
   dark-blue jeans, Polo tan shorts, Turtleneck grey trousers, Jumper brown trousers, a man's Dress blue board shorts,
   a woman's Skirt a navy skirt, Overalls blue trousers, Hawaiian a sand pair; a woman's Flannel and Hawaiian wear the
   adventurer shirt). The looks that already had a body of their own keep exactly the appearance they had.
-- **Hair**: each pack offers six styles it can draw as its own (`gameHairStyles`): a man Short, Buzz, Curly, Spiky,
-  Mohawk, Bald; a woman Long, Bun, Short, Bob, Mohawk, Bald. Buzz is the short crop with its hair halfway to the skin
-  (stubble), Bald all the way (shaved to the scalp). The others are dropped from that gender's Hair menu, and a look
-  stored with one draws (and marks pressed) its nearest kept style: a man's Long, Ponytail, Bun, Top Knot, Braid
-  as Short, Afro, Pigtails and Bob as Curly; a woman's Ponytail, Pigtails and Braid as Long, Top Knot as Bun, Spiky
-  as Mohawk, Buzz, Curly and Afro as Short. The stored value is never rewritten, so livediagram's sprite still draws
-  its own.
+- **Hair** (the owner, 2026-11-28: "Make some of the hair styles more distinct please, and bald isn't bald", "the
+  hair should actually be what it says"): all fourteen kept for both genders (`gameHairStyles`), each drawn as its
+  name says and no two alike. A style the pack has hair of that name for wears that head as shipped: a man's Short
+  (the neat cut), Ponytail (the casual head's swept-back tail) and Mohawk; a woman's Short, Ponytail (the hair drawn
+  back to a tail), Bob (the long head's jaw-length cut) and Mohawk. Every other style takes the head's own hair off
+  and is made in code, fitted to that head (measured from its skin and eyes) and carried by its Head bone, in the hair
+  colour and the characters' own lit material (`game-hair.ts`, `hair-shapes.ts`):
+  - **Bald**: no hair at all, the bare scalp in the skin's colour, brows kept;
+  - **Buzz**: a close crop that follows the scalp, barely proud of it, its colour a third of the way to the skin
+    (stubble), with a forehead, temple and nape hairline;
+  - **Curly**: a full mop of curls round the head; **Afro**: a big round head of hair standing well out past it, the
+    face left open;
+  - **Long**: hair down past the shoulders to the shoulder blades; **Bob**: cut at the jaw with a fringe;
+  - **Bun**: drawn back to a round bun high on the back of the head; **Top Knot**: drawn up to a knot on the crown;
+  - **Pigtails**: a tail hanging at each side; **Braid**: one plait down the back; **Spiky**: short spikes standing
+    up from the crown.
+
+  A woman's head ends under its hair (the packs model only the face there), so her Bald and every style made in code
+  get a skull in her skin's own material, its front brought level with her forehead, and the flat forehead top that
+  stood up through the hair is taken off. The men's heads are whole and wear their own scalp. Each style's hair is
+  under the packs' own hair in triangles (about 250 for a Buzz to 2,200 for a woman's Long, the skull 900 more),
+  built once per head and style the first time it is worn (under 10 ms) and shared by everyone wearing it. Nothing
+  else of a look changes with its hair: the face, the skin, the outfit and its colours stay exactly as they are.
 
 The packs' figures are made fuller than they come (the owner, 2026-11-27: "make them a bit fatter, too thin and
 wiry"): torso, arms and legs thicker about their bones, head, hands and feet as they were. Their faces are drawn over
@@ -242,11 +275,20 @@ It moves with the pack's own animations, blended by how fast it really moves:
 
 - it faces the way it is really moving, any angle (a diagonal walk faces the diagonal), turning smoothly and leaning
   into the turn; stopped, it keeps the way it last faced until its facing changes;
-- standing, it breathes and shifts its weight (the idle); moving, it cross-fades from the idle to the walk, and to the
-  run only when it runs, each played faster or slower with the speed so its stride keeps pace with the ground. Every
-  size's walk is the walk alone (the owner, 2026-11-27: "the walking doesn't feel very natural": a walk half blended
-  with the run made the legs shuffle), and while the two do blend, the run keeps the walk's place in its stride;
-- starting and stopping ease in and out (the cross-fade follows the eased speed);
+- standing, it breathes and shifts its weight (the idle); moving, it plays the walk, and the run only when it runs,
+  each at the rate that keeps its feet planted: a foot on the ground stays where it landed while the body passes over
+  it. Each clip's own ground speed is measured from it when its pack loads (how fast its planted foot travels back,
+  in place), and the clip plays at the character's real speed over that, its build's longer or shorter stride
+  included, so the cadence follows from the ground covered at every size: about 2 steps a second at Regular's walk,
+  quicker for Small and slower, longer strides for Tall (the owner, 2026-11-28: "pacing doesn't feel right": the
+  clips had been played as if they covered three times the ground they do, so the feet skated about two thirds of
+  the way). Every size's walk is the walk alone and every run the run alone (the owner, 2026-11-27: "the walking
+  doesn't feel very natural": a walk half blended with the run made the legs shuffle); only a brisk walk past about
+  2.5 steps a second hands over to the run, and while the two blend the run keeps the walk's place in its stride;
+- starting and stopping step in and out: moving, the stride fades in over about a tenth of a second from where it
+  last stopped; stopping, the stride holds where it is (the planted foot stays put) and fades back to the idle over
+  about a fifth of a second, the trailing foot coming up beside it. A pause under a quarter of a second (a peer's
+  packets arriving unevenly) barely dips the stride, so other people's characters walk as smoothly as your own;
 - a wave plays the pack's own wave; sitting puts its hips on the seat's real height with thighs forward and shins
   down; cheering raises both arms, jumping jacks sweep them up overhead and spread the legs (each arm and leg easing
   there over about 0.1 s, never snapping into a T: the owner, 2026-11-27, saw the Receptionist flash one), a raised flag lifts the right arm with the flag upright
@@ -307,6 +349,9 @@ character the scene draws, rendered from the same model:
 - **Big enough to see.** The owner (2026-11-27): "make the previews bigger so I can actually see them better". A
   figure fills its tile: Gender and Clothes tiles 84 x 112 px pictures (132 px tiles), Build tiles 64 x 104 (128 px tiles,
   five across), Hair tiles a 76 x 72 head (104 px tiles).
+  The preview card beside the palette shows the whole character large (the owner, 2026-11-28: "Make the preview
+  bigger when editing character so I can see him/her better"): a 256 x 336 px picture on a 384 px stage, the card 18rem
+  wide.
 
 - **The same character**: the look's pack, parts and tints (`gameLook`), lit by the scene's own sky and sun
   (`createLook`, without its shadows), in the scene's colours (unmanaged sRGB) and with its grade (a touch more
@@ -369,11 +414,80 @@ rows of blades:
 
 Using or walking past a piece plays its moment ([piece moments](3d-view.md)) in the scene: the
 owner (2026-11-25): "remember to retain the effects all the elements had too ... like walking past a tree causes leaves
-to fall off". The piece is lifted out of the scene for the moment and moved: a tree, an umbrella, a coat rack, a
-hammock, curtains or a floor lamp rock away from you; small things shiver; anything else hops. Its particles play with it: leaves
-falling from a tree or a plant, butterflies off a planter, a coin into the Fountain, Pond or Pool with ripples, sparks
-off a fire, a puff from a kettle or a sink, a car's lamps flashing, a lamp's warm halo flickering, glints. `/document/real-3d-sheet?moment=<kind>`
-replays one kind's moment for review.
+to fall off". **Each kind plays its own** (the owner, 2026-11-28: "animations on elements I walk up to should be
+distinct to each type, like for the pool table instead of the generic sparkle, it should have the white ball move
+towards the other balls and knock them"): there is no shared sparkle any more.
+
+How a moment plays:
+
+- **The piece itself** either stays where it is, or is lifted out of the pieces' one geometry for the moment and moved
+  as one about its base (it rocks away from you, shivers or shudders), or is lifted and **held still** while the
+  moment's own parts stand in for some of its parts (the Pool Table's balls), which its lifted copy leaves out. When
+  the moment ends the piece goes back into the geometry as it was.
+- **Its bits** are a few small meshes (a ball, a box, a ring, a leaf, a wing) made from shapes built once for the
+  page's life, with materials made when the moment starts and freed when it ends. Each bit's place is worked out from
+  time alone, so a moment plays the same way every time and makes nothing per frame.
+- **A wall piece** (the Dartboard, the boards, the Clock, the Team Photo Wall) plays on the wall it hangs on, in the
+  frame it is hung in.
+- **From your side**, as in 2D: what comes in comes from you, what leaves goes away from you, and what moves at one end
+  is the end nearest you.
+- **Short**: each kind's moment lasts its 2D moment's time (`MOMENT_MS`, under three seconds).
+- **Reduced motion**: no moment plays, in 3D as in 2D ([piece moments](../009-elements/piece-moments.md#reduced-motion)).
+
+| Kind                                                        | The piece                  | Its moment in 3D                                                                                                    |
+| ----------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `tree`                                                      | rocks                      | five leaves (one yellow) flutter down from the side facing you                                                      |
+| `plant`                                                     | shivers                    | a leaf drifts down by its pot                                                                                       |
+| `outdoor-plant`                                             | shivers                    | a pink and a yellow butterfly flutter up and away                                                                   |
+| `pond`                                                      | stays                      | a pebble arcs in from your side, two rings spread on the water                                                      |
+| `fountain`                                                  | stays                      | a coin flips in from your side, two rings in the basin                                                              |
+| `fireplace`, `campfire`                                     | stays                      | the flames flare up and settle, sparks rise                                                                         |
+| `kettle`                                                    | shivers                    | three puffs of steam rise                                                                                           |
+| `fridge`                                                    | stays                      | a cold puff spills down                                                                                             |
+| `hand-dryer`                                                | shivers                    | warm puffs blow out                                                                                                 |
+| `floor-lamp`                                                | rocks                      | its halo flickers off and on twice                                                                                  |
+| `table-lamp`, `desk-lamp`                                   | stays                      | its halo flickers off and on twice                                                                                  |
+| `car-park`                                                  | stays                      | the car nearest you flashes its headlamps twice                                                                     |
+| `pool-table`                                                | held still                 | **a break**: the cue ball rolls into the rack, the balls scatter a little and settle, then roll back to their spots |
+| `foosball-table`                                            | shivers (the rods)         | the ball shoots into the goal away from you and the goal flashes                                                    |
+| `dartboard`                                                 | shudders as the dart lands | a dart flies in from your side and sticks near the bull, then fades                                                 |
+| `bar`                                                       | stays                      | a glint hops over each of the three glasses in turn, from your end                                                  |
+| `bike-rack`                                                 | stays                      | the front wheel nearest you spins and slows, its bell glints                                                        |
+| `swimming-pool`                                             | stays                      | a rubber duck bobs up on your side, rides two ripples and dips away                                                 |
+| `column`                                                    | stays                      | a sparrow drops onto the capital, hops twice and flies off away from you                                            |
+| `bookshelf`                                                 | stays                      | a book at your end of the middle shelf tips out toward you and drops back                                           |
+| `vending-machine`                                           | shivers                    | a red can drops to the pickup flap, the display blinks                                                              |
+| `printer`                                                   | stays                      | a page slides out of the top toward you, the ready light blinks                                                     |
+| `copier`                                                    | stays                      | a light bar sweeps under the lid from your end, then a copy slides onto the tray                                    |
+| `lockers`                                                   | shivers                    | a folded note slips out of the locker nearest you and flutters down                                                 |
+| `umbrella-stand`                                            | rocks                      | a raindrop drips onto the floor with a ring                                                                         |
+| `kitchen-sink`                                              | stays                      | the tap drips three drops into the sink, each with a ring                                                           |
+| `washbasin`                                                 | stays                      | the tap drips twice into the basin                                                                                  |
+| `kitchen-counter`                                           | stays                      | the cupboard door nearest you swings open and shuts with a bounce                                                   |
+| `microwave`                                                 | stays                      | its window glows warm, then a sparkle pings over its corner                                                         |
+| `toilet-cubicle`                                            | stays                      | the water in the bowl swirls and settles                                                                            |
+| `suggestion-box`                                            | stays                      | the note in the slot rises and sinks back, the lightbulb glows                                                      |
+| `podium`                                                    | stays                      | rings of sound go out from the mic, its red light blinks                                                            |
+| `photo-wall`                                                | stays                      | a camera flash goes off across the wall, a glint crosses its plate                                                  |
+| `pillar`                                                    | stays                      | a soft band of light slides down its shaft                                                                          |
+| `notice-board`                                              | stays                      | a note on your side swings on its pin and settles                                                                   |
+| `world-clock`                                               | stays                      | a bright tick runs once round its face from twelve                                                                  |
+| `calendar-wall`                                             | stays                      | the page's bottom corner away from you lifts out and falls back                                                     |
+| `window`                                                    | stays                      | a glint crosses the pane from your end, the floor's light on your side brightens                                    |
+| `jukebox`                                                   | stays                      | its arch and side tubes pulse with light three times, three notes rise from its top and drift toward you            |
+| `arcade-machine`                                            | held still (the stick)     | the screen flashes white, cyan and pink, and the joystick wiggles side to side and settles                          |
+| `coffee-machine`                                            | shivers                    | four puffs of steam rise from the cup under the spout and spread                                                    |
+| `ping-pong-table`                                           | stays                      | a ball bounces from your end across the net, off the far half, and back over to bounce on yours                     |
+| `stage-curtains`, `hammock`, `coat-rack`, `garden-umbrella` | rocks                      | the sway is the moment                                                                                              |
+
+The Jukebox, the Arcade Machine, the Coffee Machine and the Ping-Pong Table play a walk-up moment **in 3D only** (the
+owner, 2026-11-28): their 2D faces already answer you (lights and notes, Insert Coin, a drink, a game), and the scene
+had nothing. The other interactive pieces have no walk-up moment: their own answer is the feedback
+([piece moments](../009-elements/piece-moments.md#which-pieces-have-a-moment)).
+
+`/document/real-3d-sheet?moment=<kind>` replays one kind's moment for review. Code: `moment-fx.ts` plays them,
+`moment-acts-*.ts` hold each kind's, `moment-fx-kit.ts` their shared shapes; `moment-acts.test.ts` checks every kind
+starts, ends clean, is the same every time and is listed here.
 
 ## The office dog
 
@@ -450,16 +564,30 @@ The 3D view's budget holds: 60 fps on a mid laptop on Virtual Office, 30 fps on 
   screen's rate, and 30 once the scene is calm (nobody moving, the camera still, no wall or roof easing, no moment
   playing, no pointer or key for 0.6 s), so idle breathing, grass and pets go on at half the cost. Measured on Team Pod
   in Brave on a 144 Hz screen, idle: page scripts 9.0% of a core before, 3.9% after.
+- **The camera is never paced, and never a frame late** (the owner, 2026-11-28: "when I zoom in the screen flickers a
+  lot, same with zoom out and panning"): a frame in which the view moved (a pan, a zoom, a turn, the camera following
+  you) is always drawn, whatever the pace, and the scene is drawn after every other frame callback has moved the page
+  (a pan's, a pinch's, the dial's glide, the camera follow, a walk's step), so the scene and the floor, chips and
+  bubbles drawn with it move together in the same frame. Before, the floor moved first and the scene a frame later on
+  every pan step (measured in ego lite on Virtual Office: 60 of 60 wheel-pan steps), and on a screen faster than 60 Hz
+  every other zoom or pan frame showed the scene where the floor had been.
 - **Shaders compile off the main thread** (the owner, 2026-11-27: the page "freezes on load"): the GPU programs every
   material needs are compiled in parallel before the scene first draws, and the floor shows meanwhile, the scene
   fading in once its first frame is ready. The materials the scene only makes later (a moment's parts, a poster's
   picture, a desk's lit screen, a selection's marks) are compiled with them, and anything new later (a character's
-  model arriving) holds the scene at most 0.4 s while its programs compile, never the page.
+  model arriving) holds the scene at most 0.4 s while its programs compile, never the page. Only the newcomers are
+  compiled, never the whole scene again, and the scene is searched for them only when its top level changes, when a
+  wall first fades or at most four times a second, never every frame (a turning camera paid a whole-scene walk and
+  compile per move, 40 to 50 ms, measured 2026-11-28). A wall fades in twelve steps, each step one faded copy of a
+  material that every fading wall shares, made once and keeping the lit look's shader: a wall no longer copies its
+  materials the first time it fades, so panning, zooming and turning past walls makes no new materials (a zoom per
+  wheel step 29.6 to 19.9 ms, measured 2026-11-28).
 - **No hidden copies**: walls and roofs are the scene's alone; the old CSS view's walls and roofs are no longer built
   under it, and a modelled piece's hidden box is never stood up, raised or hung on its wall in the page (only an
   Office Pod's box still is).
-- **No layout read per pointer move**: the canvas's box is measured when it moves or resizes, not on every move (it
-  forced a layout of the whole page each time, the largest single cost while walking).
+- **No layout read per pointer move or frame**: the canvas's box (and the box every tilted pointer is traced to the
+  floor through, and the box the frame loop sizes the scene by) is measured when it moves or resizes, not on every
+  move or frame (it forced a layout of the whole page each time, the largest single cost while walking and turning).
 
 ## Share roles
 

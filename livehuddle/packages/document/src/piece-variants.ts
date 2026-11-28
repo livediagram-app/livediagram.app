@@ -40,6 +40,22 @@ export const TREE_VARIANTS = ['oak', 'pine', 'birch', 'palm', 'cherry', 'maple',
  */
 export const SCREEN_VARIANTS = ['medium', 'monitor', 'small', 'large', 'cinema'] as const;
 
+/**
+ * A Poster's sizes (poster.md "Sizes"), the first the one an absent `variant` draws: the Medium Portrait, the Poster's
+ * own default. The palette lists them a row per orientation, smallest first.
+ */
+export const POSTER_VARIANTS = [
+  'portrait',
+  'small-portrait',
+  'large-portrait',
+  'landscape',
+  'small-landscape',
+  'large-landscape',
+  'square',
+  'small-square',
+  'large-square',
+] as const;
+
 /** A Room's wall styles (office.md "Glass walls"), the first the one an absent `variant` draws. */
 export const ROOM_WALL_VARIANTS = ['solid', 'glass'] as const;
 
@@ -54,6 +70,7 @@ const STORED_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   corridor: CORRIDOR_VARIANTS,
   tree: TREE_VARIANTS,
   screen: SCREEN_VARIANTS,
+  poster: POSTER_VARIANTS,
 };
 
 /** Whether a kind keeps its type in `variant`. */
@@ -105,6 +122,17 @@ export const PIECE_VARIANT_SIZES: Readonly<
     small: { width: 144, height: 90 },
     large: { width: 320, height: 200 },
     cinema: { width: 640, height: 400 },
+  },
+  // Each orientation's three sizes about 3 by 4, the Medium Portrait the Poster's own 56 by 76 (poster.md "Sizes", D243).
+  poster: {
+    'small-portrait': { width: 40, height: 54 },
+    'large-portrait': { width: 96, height: 130 },
+    landscape: { width: 76, height: 56 },
+    'small-landscape': { width: 54, height: 40 },
+    'large-landscape': { width: 130, height: 96 },
+    square: { width: 64, height: 64 },
+    'small-square': { width: 44, height: 44 },
+    'large-square': { width: 108, height: 108 },
   },
   corridor: {
     corner: { width: 360, height: 360 },

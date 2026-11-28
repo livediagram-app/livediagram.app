@@ -1,7 +1,7 @@
 // Palette portraits' pure part (docs/specs/008-canvas/3d-engine.md "Palette portraits"): the key every tile's image
 // is found by, how each crop is framed, the still each Behaviour is caught in, and the store's cap.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AVATAR_BUILDS } from '@livehuddle/avatar/config';
+import { AVATAR_BUILDS, AVATAR_HAIR } from '@livehuddle/avatar/config';
 import { BODY } from './character';
 import {
   PORTRAIT_BUFFER_PX,
@@ -36,10 +36,14 @@ const req = (over: Partial<PortraitRequest> = {}): PortraitRequest => ({
 afterEach(() => resetPortraits());
 
 describe('the key', () => {
-  it("is shared by stored styles the scene draws the same (a man's Long draws as his Short)", () => {
-    const long = req({ look: { ...req().look, hair: 'long' } });
-    const short = req({ look: { ...req().look, hair: 'short' } });
-    expect(portraitKey(long, 1)).toBe(portraitKey(short, 1));
+  it('gives every hairstyle a picture of its own (each is drawn as its name says)', () => {
+    const keys = AVATAR_HAIR.map(({ id }) =>
+      portraitKey(req({ look: { ...req().look, hair: id } }), 1),
+    );
+    expect(new Set(keys).size).toBe(AVATAR_HAIR.length);
+    expect(portraitKey(req({ look: { ...req().look, hair: 'long' } }), 1)).toBe(
+      portraitKey(req({ look: { ...req().look, hair: 'long' } }), 1),
+    );
   });
 
   it('splits on what the scene draws differently: outfit, gender, hair colour, shirt', () => {

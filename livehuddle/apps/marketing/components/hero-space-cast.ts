@@ -59,22 +59,6 @@ export type CastMember = {
 /** A line said in a speech bubble on the loop. `who` is a cast member's name. */
 export type SpeechLine = { who: string; text: string; at: number };
 
-/** A sticky the scene writes into the room drawing: where it sits, its colour and what it already says. */
-export type SceneSticky = { x: number; y: number; colour: string; text?: string };
-
-/** The notes coming alive: a teammate's cursor writes one. */
-export type BoardActivity = {
-  // The stickies the activity happens on, by name, all `size` square.
-  stickies: Record<string, Point>;
-  size: number;
-  // The note the cursor writes, and in which sticky.
-  note: { sticky: string; text: string; at: number };
-  // The note's size, to suit the stickies'.
-  fontSize: number;
-  // A teammate on the board from their laptop.
-  remote: { name: string; colour: string };
-};
-
 export type SpaceSceneSpec = {
   // The file names its drawings are written under (public/hero/<id>-*.svg).
   id: string;
@@ -83,12 +67,6 @@ export type SpaceSceneSpec = {
   // The template's pieces the drawing leaves out besides its titles and hints (a sticker, the Avatar Pad).
   cast: readonly CastMember[];
   speech: readonly SpeechLine[];
-  // Light content the scene adds to the room, drawn by the editor's renderer with it.
-  stickies?: {
-    heading?: { x: number; y: number; width: number; label: string };
-    notes: readonly (SceneSticky & { size: number })[];
-  };
-  board?: BoardActivity;
 };
 
 /** The room drawings, one per appearance, served from the marketing app's public/ folder. */
@@ -101,17 +79,18 @@ export const castHref = (spec: SpaceSceneSpec) => `/hero/${spec.id}-cast.svg`;
 
 // ── The Team Pod's stand-up ───────────────────────────────────────────────────────────────────────────────────────
 
-// Where everyone comes in: under the pod's doorway (the room spans x -687..263 and y -315..285, its door at
+// Where everyone comes in: under the pod's doorway (the room spans x -686..262 and y -307..284, its door at
 // x -260..-164), just below the window's edge.
 const POD_DOOR = { x: -212, y: 319 } as const;
 
 // Five teammates. Ana is already by the coffee machine; the other four walk in through the door one after
-// another, then everyone gathers round the meeting table (x -65..167, y -243..-75) for the stand-up: one at each
-// end, three along its near side. The paths go round the furniture (the bookshelf is x 103..223, y 105..237).
+// another, then everyone gathers round the meeting table (x -139..93, y -189..-21) for the stand-up: one at each
+// end and three behind it, facing the room, as the stand-up's Timer stands on its near side (x -15..113, y -19..69).
+// The paths go round the furniture (the bookshelf is x 194..246, y 0..196; the Phone Booth x 167..247, y ..-215).
 export const TEAM_POD: SpaceSceneSpec = {
   id: 'team-pod',
   template: 'team-pod',
-  // The pod and its board, a little paper round them.
+  // The pod, a little paper round it.
   stage: { x: -720, y: -328, width: 1400, height: 625 },
   cast: [
     {
@@ -121,9 +100,8 @@ export const TEAM_POD: SpaceSceneSpec = {
       from: POD_DOOR,
       start: 0.4,
       path: [
-        { x: -212, y: 19 },
-        { x: -19, y: 19 },
-        { x: -19, y: -27 },
+        { x: -212, y: -205 },
+        { x: -73, y: -205 },
       ],
       rest: 'down',
     },
@@ -134,8 +112,8 @@ export const TEAM_POD: SpaceSceneSpec = {
       from: POD_DOOR,
       start: 1.2,
       path: [
-        { x: -212, y: -119 },
-        { x: -125, y: -119 },
+        { x: -212, y: -105 },
+        { x: -195, y: -105 },
       ],
       rest: 'right',
       reaction: { kind: 'wave', at: 8.0 },
@@ -147,9 +125,8 @@ export const TEAM_POD: SpaceSceneSpec = {
       from: POD_DOOR,
       start: 2.0,
       path: [
-        { x: -212, y: 59 },
-        { x: 51, y: 59 },
-        { x: 51, y: -27 },
+        { x: -212, y: -205 },
+        { x: -3, y: -205 },
       ],
       rest: 'down',
     },
@@ -161,8 +138,8 @@ export const TEAM_POD: SpaceSceneSpec = {
       start: 2.8,
       path: [
         { x: -212, y: 263 },
-        { x: 231, y: 263 },
-        { x: 231, y: -119 },
+        { x: 155, y: 263 },
+        { x: 155, y: -105 },
       ],
       rest: 'left',
       reaction: { kind: 'cheer', at: 10.4 },
@@ -175,10 +152,10 @@ export const TEAM_POD: SpaceSceneSpec = {
       start: 0,
       leaves: 2.8,
       path: [
-        { x: -487, y: 253 },
-        { x: 86, y: 253 },
-        { x: 86, y: -27 },
-        { x: 121, y: -27 },
+        { x: -487, y: 270 },
+        { x: 140, y: 270 },
+        { x: 140, y: -205 },
+        { x: 67, y: -205 },
       ],
       rest: 'down',
       holding: 'coffee',
@@ -187,23 +164,9 @@ export const TEAM_POD: SpaceSceneSpec = {
   speech: [
     { who: 'Maya', text: 'Morning all! Stand-up?', at: 7.4 },
     { who: 'Leo', text: 'Beta is out! 🎉', at: 10.4 },
-    { who: 'Priya', text: 'Two wins on the board', at: 13.4 },
+    { who: 'Priya', text: 'Five minutes on the timer', at: 13.4 },
     { who: 'Ana', text: 'Coffee first ☕', at: 16.4 },
   ],
-  // The Team Board's stickies (the template's): This week, Blocked on, Wins, Questions, 146 square from x 350. A
-  // teammate on the board from their laptop writes a note into Wins.
-  board: {
-    stickies: {
-      thisWeek: { x: 350, y: -216 },
-      blocked: { x: 504, y: -216 },
-      wins: { x: 350, y: -62 },
-      questions: { x: 504, y: -62 },
-    },
-    size: 146,
-    note: { sticky: 'wins', text: 'Beta shipped', at: 8.0 },
-    fontSize: 15,
-    remote: { name: 'Kit', colour: '#14b8a6' },
-  },
 };
 
 // ── Walking ───────────────────────────────────────────────────────────────────────────────────────────────────────

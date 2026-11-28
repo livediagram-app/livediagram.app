@@ -21,6 +21,7 @@ export function useBoxedElementGestures({
   wrapperRef,
   isEditing,
   remotelyLocked,
+  locked = false,
   isMultiSelected,
   isSelected,
   onShiftSelect,
@@ -47,6 +48,9 @@ export function useBoxedElementGestures({
   // select / drag / edit outright.
   remotelyLocked: boolean;
   isMultiSelected: boolean;
+  // Locked (docs/specs/008-canvas/element-locking.md): a press and a double-click pass through to the canvas, and a
+  // finger pans as on the empty board; only the right-click / long-press menu stays the element's.
+  locked?: boolean;
   // Single-selection state, so a shift press on the selected element can
   // start the duplicate drag (docs/specs/008-canvas/shift-drag-duplicate.md) instead of only toggling.
   isSelected: boolean;
@@ -67,6 +71,12 @@ export function useBoxedElementGestures({
     // click's job. PointerEvent.button is 0 for touch / pen contact, so
     // this only filters real mouse buttons.
     if (e.button !== 0) return;
+    // Locked: not stopped, so the press reaches the canvas, which reads it as a press on itself (a marquee, a pan, a
+    // draw). A finger pans as on the empty board; its tap does nothing, so a long-press menu it opened stays open.
+    if (locked) {
+      if (e.pointerType === 'touch') markPanThrough(e, () => {});
+      return;
+    }
     // Remotely locked: swallow the press so it neither starts a drag /
     // selection nor falls through to the canvas. The not-allowed cursor
     // + the remote-selector badge tell the user why nothing happened.
@@ -131,6 +141,8 @@ export function useBoxedElementGestures({
   };
 
   const handleDoubleClick = (e: React.MouseEvent) => {
+    // A locked element's double-click is the canvas's (docs/specs/008-canvas/element-locking.md).
+    if (locked && !isEditing) return;
     e.stopPropagation();
     if (isEditing) return;
     // Can't edit an element another participant holds.

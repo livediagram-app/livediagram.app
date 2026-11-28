@@ -7,6 +7,7 @@
 
 import type { Element } from '@livehuddle/document';
 import { flushToWalls } from './template-flush';
+import { hangSignsInside } from './template-room-signs';
 
 /** How much bigger a template's rooms are than the plan it was drawn at. */
 export const TEMPLATE_ROOMY = 1.25;
@@ -43,7 +44,10 @@ export const DRAWN_TO_SIZE: Set<string> = new Set<string>([
  * piece flush on its wall in 3D (template-flush.ts).
  */
 export function roomierFor(kind: string, elements: Element[], cx: number, cy: number): Element[] {
-  return flushToWalls(DRAWN_TO_SIZE.has(kind) ? elements : roomier(elements, cx, cy));
+  // Last, every Room Sign hangs inside its room on a wall Edit keeps up (template-room-signs.ts).
+  return hangSignsInside(
+    flushToWalls(DRAWN_TO_SIZE.has(kind) ? elements : roomier(elements, cx, cy)),
+  );
 }
 /** How close two pieces stand to move together, in canvas px. */
 const GROUP_GAP = 16;
@@ -99,8 +103,9 @@ const AGAINST_A_WALL = new Set([
   'copier',
   'printer',
 ]);
-// What follows another piece rather than its room: a Room Sign its Door.
+// What follows another piece rather than its room: a Room Sign its Door, when it hangs within FOLLOW_REACH of one.
 const FOLLOWS: Record<string, string> = { 'room-sign': 'door' };
+const FOLLOW_REACH = 200;
 // What stands on a counter, and a pet's bed by the fire.
 const ON_A_COUNTER = new Set(['microwave', 'kettle', 'coffee-machine', 'pet-bed']);
 // Two wall pieces in one run along a wall (a counter and a sink at one height) stay in line however far apart.
@@ -255,11 +260,27 @@ export function roomier(
     groups.set(r, [...(groups.get(r) ?? []), i]);
   }
 
+  const followsALeader = (i: number) => {
+    const leader = FOLLOWS[shapeOf(elements[i]!) ?? ''];
+    if (leader === undefined) return false;
+    const el = elements[i] as Boxed;
+    return loose.some((j) => {
+      if (shapeOf(elements[j]!) !== leader) return false;
+      const d = elements[j] as Boxed;
+      return (
+        Math.hypot(
+          d.x + d.width / 2 - (el.x + el.width / 2),
+          d.y + d.height / 2 - (el.y + el.height / 2),
+        ) <= FOLLOW_REACH
+      );
+    });
+  };
   const placed: { members: number[]; room: Box | null }[] = [];
   const signs: number[] = [];
   for (const members of groups.values()) {
-    // A Room Sign by a door goes where that door goes, below.
-    if (members.length === 1 && FOLLOWS[shapeOf(elements[members[0]!]!) ?? ''] !== undefined) {
+    // A Room Sign by a door goes where that door goes, below; one hung away from its door (by a front wall's corner,
+    // screen-and-room-sign.md "It hangs inside") keeps its place on its wall as any wall piece does.
+    if (members.length === 1 && followsALeader(members[0]!)) {
       signs.push(members[0]!);
       continue;
     }

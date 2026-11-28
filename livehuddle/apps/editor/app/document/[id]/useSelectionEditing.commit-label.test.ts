@@ -161,17 +161,6 @@ describe('the first label names the tab and the space only when it changed', () 
   });
 });
 
-// A tab or element saved locked before locking left (not-in-livehuddle.md "Element and Tab Locking") opens its label
-// editor like any other.
-describe('an element saved locked', () => {
-  it('opens its label editor', () => {
-    const square = { ...createSticky(0, 0), locked: true } as Element;
-    const open = setup(square);
-    open.editing.beginEdit(square.id);
-    expect(open.setEditingId).toHaveBeenCalledWith(square.id);
-  });
-});
-
 // docs/specs/023-draw-mode/draw-mode.md "Text boxes": an empty text box that hugs its text is removed when it is
 // left, by a click away or by Escape alike.
 describe('Escape on a text box', () => {

@@ -6,7 +6,8 @@ Derived from [Social pieces](../social-pieces.md).
 
 | File                                                             | Role                                                                                                             |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `packages/document/src/office-social.ts`                         | The drawings (`OFFICE_SOCIAL_ART`), `pondParts`, the note and zone types, limits and validators                  |
+| `packages/document/src/office-social.ts`                         | The drawings (`OFFICE_SOCIAL_ART`), `pondParts`; re-exports the fields module below                              |
+| `packages/document/src/office-social-fields.ts`                  | The note and zone types, limits and validators, and `isJukeboxSource`                                            |
 | `packages/document/src/office-recreation.ts`                     | The second set's drawings (`OFFICE_RECREATION_ART`): pool, foosball, dartboard, vending, bean bag, reading nook  |
 | `packages/document/src/furniture-parts.ts`                       | `rect`, `ellipse`, `path`, `allSides`: the part builders every office drawing module shares                      |
 | `packages/document/src/office.ts`                                | The kinds join `OfficeKind`; the pond is a sized kind                                                            |
@@ -25,6 +26,11 @@ Derived from [Social pieces](../social-pieces.md).
 | `apps/editor/lib/minute-clock.ts`                                | The one shared minute timer (`useMinuteNow`), `localClock` (the viewer's own hour and minute)                    |
 | `apps/editor/lib/real-3d/models/outdoor.ts`                      | The Clock's 3D model (`'world-clock'`): one round dial at `ModelContext.clock`                                   |
 | `apps/editor/lib/jukebox-listening.ts`                           | The viewer's off / on / muted choice (this device), the shared audio element                                     |
+| `packages/document/src/jukebox-tunes.ts`                         | `JUKEBOX_TUNES` (id and name), `jukeboxTuneOf`, `jukeboxPlays` (the first tune when none is set)                 |
+| `apps/editor/lib/jukebox-tunes/tunes.ts`                         | The six tunes as data: tempo, swing, sections, the form, a line of steps per voice                               |
+| `apps/editor/lib/jukebox-tunes/sequencer.ts`                     | Pure: parses the lines, compiles a tune to timed notes, `eventsBetween` round the loop, `tunePosition`           |
+| `apps/editor/lib/jukebox-tunes/synth.ts`                         | The voices (drums from noise, bass, keys, pads, leads, bells) and the bus: filter, reverb, compressor            |
+| `apps/editor/lib/jukebox-tunes/tune-player.ts`                   | `startTune` / `stopTune`: a look-ahead scheduler on the clock; loaded the first time a tune plays                |
 | `apps/editor/components/palette/SocialMenuSections.tsx`          | `JukeboxMenuSection`                                                                                             |
 | `apps/editor/app/social-motion.css`                              | The CSS loops, none under reduced motion                                                                         |
 | `packages/api-schema/src/table-game.ts`                          | The game wire: `GameInputOp`, `GameEventOp`, `parseGameInput`, `parseGameEvent`, `GAME_INPUT_MS`                 |
@@ -60,7 +66,8 @@ Derived from [Social pieces](../social-pieces.md).
 | ---------- | --------------------------- | ---------------------------------------------------------------------- |
 | Note       | `NoticeNote`, `noticeNotes` | `{ id, title?, text, author, by, at, color? }`, oldest first           |
 | Zone       | `ClockZone`, `clockZones`   | `{ zone, label }`, up to six: the old World Clock's, kept and ignored  |
-| Source     | `jukeboxSource`             | An `https` audio address                                               |
+| Source     | `jukeboxSource`             | `tune:<id>` or an `https` audio address; none plays `lofi`             |
+| Tune       | `JukeboxTune`, `Tune`       | A built-in tune: its id and name (document), its notes (editor)        |
 | Listening  | `JukeboxListening`          | `'off' \| 'on' \| 'muted'`, per device                                 |
 | Wall piece | `isWallPieceShape`          | Notice board, clock, dartboard: never blocks, never rung               |
 | Night glow | `NightGlow`, `NIGHT_GLOW`   | The light a lit piece throws on dark paper (vending window, nook lamp) |
@@ -122,7 +129,19 @@ Derived from [Social pieces](../social-pieces.md).
   per element change (each turned or Room Builder room with its floor polygon, `roomFloorPolygon`, so a step tests
   that polygon and an upright room keeps its box test), then on each move of your feet works out the jukebox whose
   area holds you and the arcade you stand at; an effect sets the one shared `HTMLAudioElement`'s source and plays or pauses it only when that answer,
-  the source or your choice changes.
+  the source or your choice changes. A jukebox's source is `jukeboxPlays(jukeboxSource)`, so one with none plays the
+  first tune.
+- **The tunes**: `playJukebox` sends a `tune:` source to `tune-player.ts`, imported on first use (its own chunk), and
+  pauses the audio element; a link stops the tune. `compileTune` turns a tune's data into notes once (memoised per
+  tune): each line is bars split by `|`, a bar's space-separated tokens its equal steps (`.` rest, `-` holds the note
+  before, `%` repeats the last bar, a note name such as `Eb4`, a chord such as `@Cm9`, a drum hit `x`, `X` accented or
+  `o` ghosted), odd steps pushed late by the tune's swing, each section's lines cycled over its bars, the sections laid
+  out in its form. The player keeps one 25 ms-precise look-ahead: every 200 ms it schedules the notes of the next
+  1.2 s, their time on the tune being the wall clock round its loop (`tunePosition(nowMs, length)`), mapped onto the
+  AudioContext's clock once at start. On start it also sounds the held notes already under way that have more than a
+  quarter of a second left. Each voice is a few nodes made at its note and stopped after its release; the tune's bus
+  (a low-pass, a send to a generated-impulse reverb, a compressor, the jukebox volume) is made per start, and stopping
+  fades the bus in 60 ms and disconnects it, so the notes already scheduled fall silent at once.
 
 ## Ping-pong (Work Tracker #528)
 

@@ -50,7 +50,7 @@ describe('placementLanding', () => {
     expect(onWall).toBe(true);
     expect(door).toMatchObject({ width: 144, variant: 'double' });
     const { piece } = placementLanding('room', { x: 0, y: 0 }, [], 'large');
-    expect(piece).toMatchObject({ x: -480, y: -320, width: 960, label: 'Large Room' });
+    expect(piece).toMatchObject({ x: -480, y: -320, width: 960, label: '' });
   });
 
   it('centres any other placed piece on the pointer at its own size, never on a wall', () => {

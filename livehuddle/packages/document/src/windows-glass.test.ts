@@ -206,7 +206,7 @@ describe('glass walls', () => {
   it('the Glass Room arrives glass with its Door, empty, in one change', () => {
     expect(ROOM_PRESETS.glass).toMatchObject({ width: 640, height: 440 });
     const glass = applyShapeVariant(createShape('room', 100, 100), 'glass');
-    expect(glass).toMatchObject({ label: 'Glass Room', variant: 'glass', width: 640 });
+    expect(glass).toMatchObject({ label: '', variant: 'glass', width: 640 });
     const placed = withDoorPiece(glass, 'glass') as ShapeElement[];
     expect(placed.map((e) => e.shape)).toEqual(['room', 'door']);
     expect(isGlassRoom(placed[0]!)).toBe(true);

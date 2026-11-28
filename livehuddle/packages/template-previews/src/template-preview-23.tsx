@@ -138,7 +138,7 @@ export function templatePreviewGroup23(kind: TemplateKind): ReactElement | null 
         </svg>
       );
     case 'team-pod':
-      // One room: four desks together and a table, the team board beside it.
+      // One room: four desks together and a table, the stand-up's Timer on the floor beside it.
       return (
         <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
           <Room x={3} y={6} w={50} h={38} door="bottom" />
@@ -150,14 +150,8 @@ export function templatePreviewGroup23(kind: TemplateKind): ReactElement | null 
           <rect x={31} y={12} width="16" height="8" rx="1.2" fill={FURNITURE} />
           <rect x={8} y={31} width="4" height="4" rx="0.6" fill={FURNITURE} />
           <Plant x={45} y={34} />
-          {[
-            { x: 58, y: 8, fill: 'rgb(254 240 138)' },
-            { x: 68, y: 8, fill: 'rgb(186 230 253)' },
-            { x: 58, y: 19, fill: 'rgb(254 205 211)' },
-            { x: 68, y: 19, fill: 'rgb(187 247 208)' },
-          ].map((n) => (
-            <rect key={`${n.x}-${n.y}`} x={n.x} y={n.y} width="9" height="9" rx="1" fill={n.fill} />
-          ))}
+          <rect x={39} y={23} width="8" height="5" rx="1" fill="rgb(51 65 85)" />
+          <rect x={40.2} y={24} width="5.6" height="2.4" rx="0.5" fill="rgb(248 250 252)" />
           <g
             className="pv-arrive"
             style={{ ...pv({ '--pv-at': '400ms', '--pv-from-y': '10px' }), ...FILL_BOX }}

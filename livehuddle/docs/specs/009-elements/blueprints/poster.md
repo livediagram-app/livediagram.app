@@ -7,6 +7,8 @@ Implements [Poster](../poster.md).
 | Shape kind `poster`           | `@livehuddle/document` `shape-kind.ts`, `shape-kinds.ts`, `office.ts` (`OFFICE_KINDS`)                                                                                                                 |
 | Default size 56 x 76, no lock | `shape-factory.ts` (`SHAPE_DEFAULT_SIZE`, the `poster` branch); resizable in `placed-kinds.ts`                                                                                                         |
 | On a wall                     | `wall-mounted.ts` `WALL_MOUNTED`; `@livehuddle/avatar/office-geometry` `WALL_PIECE_KINDS`                                                                                                              |
+| Sizes (`variant`)             | `piece-variants.ts` `POSTER_VARIANTS`, `PIECE_VARIANT_SIZES.poster` (DEFAULTS.md D243); retyped in place by `piece-type.ts` (`RETYPED_KINDS`, `retypePiece` keeps it on its wall face)                 |
+| Size cards                    | `apps/editor/components/palette/palette-poster-presets.tsx` `POSTER_PRESET_TILES`: the Poster tile's `variants`, and its Type section's choices (`piece-type-tiles.ts`)                                |
 | Plain frame (Edit's box)      | `office-team.ts` `POSTER_VIEW` in `OFFICE_TEAM_ART`                                                                                                                                                    |
 | Picture fields                | `ShapeElement.imageId` / `credit` (`element-types.ts`, `element-fields.ts`), checked in `validate-shape.ts`                                                                                            |
 | Picture helpers               | `poster.ts`: `isPoster`, `posterPicture`, `withPosterPicture`, `withoutPosterPicture`, `isPosterImageId`                                                                                               |
@@ -56,6 +58,8 @@ Picture and the menu's Picture section read it, and a fill or clear of a poster 
 | What                                           | Where                                                            |
 | ---------------------------------------------- | ---------------------------------------------------------------- |
 | Defaults, wall snapping, set / replace / clear | `packages/document/src/poster.test.ts`                           |
+| Sizes: boxes, retype on its wall, picture kept | `packages/document/src/poster-sizes.test.ts`                     |
+| Size cards in the palette and the Type section | `apps/editor/components/palette/palette-poster-presets.test.tsx` |
 | Hook round trip, Participant refused           | `apps/editor/hooks/canvas/useEditorImages.test.ts`               |
 | Toolbar button for Editors only                | `apps/editor/components/canvas/CanvasSelectionToolbars.test.tsx` |
 | Share roles                                    | `apps/editor/lib/share-roles.test.ts`                            |

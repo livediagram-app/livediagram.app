@@ -24,7 +24,7 @@ import {
   GamesArt,
   KnockArt,
   MiniViewArt,
-  NoteUndoArt,
+  PieceUndoArt,
   PortalArt,
   PresenceArt,
   PrivateRoomArt,
@@ -34,8 +34,7 @@ import {
   RevokeArt,
   RoomBuilderArt,
   ScreenShareArt,
-  SendToPlanArt,
-  SelectedNoteArt,
+  SelectedPieceArt,
   SessionToolsArt,
   ShareLinksArt,
   SnapshotsArt,
@@ -236,7 +235,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore meetings',
     title: 'Talk it through, right where you stand',
     description:
-      'Walk up to someone and you are talking: voices fade as you walk apart, a room’s walls keep its call private, and a camera or a shared screen shows above your head. The rest of the meeting is in the room too: a timer, a stage and a baton for whoever runs it. Start a call from your work in any of the other apps, and Wrap Up sends the summary to a knowledgebase and the actions to a plan.',
+      'Walk up to someone and you are talking: voices fade as you walk apart, a room’s walls keep its call private, and a camera or a shared screen shows above your head. The rest of the meeting is in the room too: a timer, a stage and a baton for whoever runs it. Start a call from your work in any of the other apps, and Wrap Up sends the summary to a knowledgebase.',
     metaDescription:
       'Talk in a Space by walking up to people: private rooms, cameras and screens, a stage, a timer, and calls started from your work in the other apps.',
     highlights: [
@@ -356,15 +355,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Calls from your work',
         title: 'Wrap up where the work lives',
         description:
-          'When the call ends, Wrap Up writes the summary to a knowledgebase page, with Write With AI to draft it from the notes on the walls, and sends the actions to a plan. Nothing is recorded.',
-      },
-      {
-        art: <SendToPlanArt />,
-        href: '/help/collaboration/send-to-plan/',
-        group: 'Calls from your work',
-        title: 'Send stickies to a plan',
-        description:
-          'Pick the stickies on the wall and Send to Plan turns each into a card on a liveplanner board, linked back to its sticky, so the actions from a meeting land where the work is planned.',
+          'When the call ends, Wrap Up writes the summary to a knowledgebase page, with Write With AI to draft it from the notes pinned on the Space’s Notice Boards. Nothing is recorded.',
       },
     ],
   },
@@ -375,9 +366,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore collaboration',
     title: 'Together in one place, live',
     description:
-      'Share a link and your team is in the Space with you: who is where at a glance, sticky notes on the walls, and links for whoever runs it, whoever takes part and whoever watches. Signed in, Automations keep the office for you, and Ask AI answers from the notes on its walls.',
+      'Share a link and your team is in the Space with you: who is where at a glance, notes pinned on the Notice Boards, and links for whoever runs it, whoever takes part and whoever watches. Signed in, Automations keep the office for you, and Ask AI answers from the notes on its walls.',
     metaDescription:
-      'Share a link and your team is in the Space with you: live presence, a call, sticky notes on the walls, and share links for editors and participants.',
+      'Share a link and your team is in the Space with you: live presence, a call, Notice Boards on the walls, and share links for editors and participants.',
     highlights: [
       'Live presence',
       'Editor and participant links',
@@ -402,7 +393,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'The moment someone makes a change, everyone sees it. If two people edit the same thing at once, the most recent change is the one that sticks.',
       },
       {
-        art: <SelectedNoteArt />,
+        art: <SelectedPieceArt />,
         href: '/help/collaboration/live-presence/',
         group: 'Work together live',
         title: 'See what others are working on',
@@ -418,7 +409,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Press Follow beside a teammate and your board goes where theirs goes: their tab, their pan, their exact zoom. The moment you move the board yourself, you have your own view back.',
       },
       {
-        art: <NoteUndoArt />,
+        art: <PieceUndoArt />,
         href: '/help/canvas/undo/',
         group: 'Work together live',
         title: 'Undo and redo',
@@ -431,7 +422,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Share & access',
         title: 'Editor and participant links',
         description:
-          'Create an editor link for whoever runs the session, or a participant link, the default, for a room that should talk, add stickies, write and comment without reshaping the board. Point one at a single tab to keep the rest private.',
+          'Create an editor link for whoever runs the session, or a participant link, the default, for a room that should walk, talk, react and pin notes on a Notice Board without reshaping the Space. Point one at a single tab to keep the rest private.',
       },
       {
         art: <TeamsArt />,

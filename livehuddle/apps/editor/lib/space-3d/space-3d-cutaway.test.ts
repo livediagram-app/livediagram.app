@@ -181,6 +181,10 @@ describe('acrossView', () => {
     expect(acrossView(level, 1)).toBe(false);
     expect(acrossView(side, 3)).toBe(true);
     expect(acrossView(side, -1)).toBe(true);
+    // A free turn takes its nearest quarter (3d-view.md "Everything turns together").
+    expect(acrossView(level, 0.4)).toBe(true);
+    expect(acrossView(level, 0.6)).toBe(false);
+    expect(acrossView(side, 1.3)).toBe(true);
   });
 });
 

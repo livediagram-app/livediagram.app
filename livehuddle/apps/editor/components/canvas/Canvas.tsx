@@ -71,6 +71,7 @@ import {
 } from './space-3d/useSpace3DView';
 import { useFloorPointer } from './space-3d/useFloorPointer';
 import { useScenePresses } from './real-3d/useScenePresses';
+import { SignpostHover } from './real-3d/SignpostHover';
 import {
   InSpace3DOverlay,
   Space3DOverlayProvider,
@@ -341,6 +342,11 @@ function CanvasView(props: CanvasProps) {
   const spaceTurned = space3DTurned(spaceTurn);
   // While editing, a press on a model goes to its piece (3d-view.md "Editing in 3D"; the scene is WebGL, 3d-engine.md).
   useScenePresses(canvasTool !== 'avatar', mainRef);
+  // A Signpost's arms say where they walk to on hover (docs/specs/009-elements/team-pieces.md "In Real 3D").
+  const hasSignpost = useMemo(
+    () => (elements ?? []).some((el) => el.type === 'shape' && el.shape === 'signpost'),
+    [elements],
+  );
   const offscreenContent = useOffscreenContent(
     elements,
     mainRef,
@@ -576,7 +582,9 @@ function CanvasView(props: CanvasProps) {
           turn={spaceTurn}
           paletteKey={`${tabWallColor ?? ''}|${isDarkCanvas(tabBackgroundColor)}`}
           pictureSource={props.imageContext}
+          grassFloor={tabBackgroundPattern === 'grass'}
         />
+        <SignpostHover mainRef={mainRef} on={hasSignpost} />
         {/* The horizon the tilted floor fades into (docs/specs/008-canvas/3d-view.md "What it shows"). */}
         <div
           aria-hidden

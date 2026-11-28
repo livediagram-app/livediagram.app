@@ -166,8 +166,10 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
       ...els,
       ...(wallPiece
         ? [snapDoorToWall(wallPiece, els)]
-        : pieces.map((el) =>
-            el.type !== 'shape'
+        : pieces.map((el, i) =>
+            // A preset's own pieces already stand on its new Room's walls, as on a click: snapped against the board
+            // before it, a Restroom's Room Sign and Hand Dryer went to another room's wall (QA 2026-11-28).
+            el.type !== 'shape' || i > 0
               ? el
               : // A tapped fence on a lawn's edge fences the whole side (fence.md "Placed on a lawn's edge"); a
                 // drawn one keeps the run you drew.

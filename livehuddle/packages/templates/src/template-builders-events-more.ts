@@ -12,7 +12,15 @@ import type { Element } from '@livehuddle/document';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
 import type { TemplateNote } from './template-notes';
 import type { OfficePiece } from './template-office-parts';
-import { against, besideX, belowY, standAt, withSigns, sofaOnRug } from './template-3d-place';
+import {
+  against,
+  besideX,
+  belowY,
+  standAt,
+  withSigns,
+  sofaOnRug,
+  BAR_STOOL_Y,
+} from './template-3d-place';
 
 // A row of desks side by side, each sitter facing up the room, toward the front (models centred on `y`).
 const deskRow = (xs: readonly number[], y: number): OfficePiece[] =>
@@ -210,7 +218,9 @@ const hackRooms = (): IndoorRoom[] => [
     pieces: [
       against('bar', 'n', 140, SNACK),
       against('bar', 'n', 380, SNACK),
-      ...[70, 130, 190, 250, 310, 370, 430, 490].map((x) => standAt('bar-stool', x, 126, 's')),
+      ...[70, 130, 190, 250, 310, 370, 430, 490].map((x) =>
+        standAt('bar-stool', x, BAR_STOOL_Y, 's'),
+      ),
       against('vending-machine', 'w', 450, SNACK),
       against('drinks-fridge', 'n', 580, SNACK),
       against('coffee-machine', 'n', 655, SNACK),

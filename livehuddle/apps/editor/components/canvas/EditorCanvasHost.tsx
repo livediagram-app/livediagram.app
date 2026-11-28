@@ -32,6 +32,7 @@ export function EditorCanvasHost() {
   const {
     activeTab,
     activeTabLoadState,
+    lockSelected,
 
     addAvatar,
     addSticker,
@@ -126,6 +127,7 @@ export function EditorCanvasHost() {
     userPreferences,
     loadedTabIds,
     applyElementDelta,
+    setBackgroundPattern,
   } = useEditorContext();
   // Somebody else is running this session (docs/specs/012-collaboration/facilitator.md). The facilitator verbs
   // below fall away for everybody else, exactly as they do on a read-only
@@ -221,6 +223,8 @@ export function EditorCanvasHost() {
         // The floor it draws (docs/specs/011-theme/floors.md): a retired diagram pattern a peer on an older build
         // just set reads as its floor, so the canvas never starts an animated backdrop livehuddle no longer offers.
         tabBackgroundPattern={spacePattern(backdrop.backgroundPattern)}
+        // The Floor button (docs/specs/011-theme/floors.md "Share roles"): an Editor's, never a Participant's or a Viewer's.
+        onSetFloor={can.level === 'edit' && !isReadOnly ? setBackgroundPattern : undefined}
         tabBackgroundColor={backdrop.backgroundColor}
         tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
         tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
@@ -351,6 +355,7 @@ export function EditorCanvasHost() {
         // selection popover stands down (see deriveCanvasSelection).
         elementMenuOpen={contextMenu?.mode === 'element'}
         onDuplicateSelected={duplicateSelected}
+        onLockSelected={can.level === 'edit' ? lockSelected : undefined}
         tabLoadState={tabLoadState}
         onRetryTabLoad={retryActiveTabLoad}
         // Embeds (docs/specs/013-workspace/embeds.md) hide every floating panel and badge.

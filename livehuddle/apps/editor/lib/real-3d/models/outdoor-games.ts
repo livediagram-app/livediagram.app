@@ -1,8 +1,8 @@
-// Real 3D's games tables (docs/specs/008-canvas/3d-engine.md "Block models"): ping-pong, pool and foosball. Part of
-// OUTDOOR_MODELS (outdoor.ts).
-import { type Rgb } from '../mesh-builder';
+// Real 3D's games tables (docs/specs/008-canvas/3d-engine.md "Block models"): ping-pong, pool (pool-table.ts) and
+// foosball. Part of OUTDOOR_MODELS (outdoor.ts).
 import { KIND_HEIGHT, METAL_DARK, mix, WOOD_DARK, type ModelTable } from './kit';
-import { BLUE, FELT, FELT_DARK, FLAME, INK, OAK, OAK_DARK, PITCH, RED, WHITE } from './outdoor-kit';
+import { BLUE, FELT, FELT_DARK, INK, OAK, OAK_DARK, PITCH, RED, WHITE } from './outdoor-kit';
+import { poolTable } from './pool-table';
 
 export const GAMES_MODELS: ModelTable = {
   'ping-pong-table': (m) => {
@@ -31,64 +31,7 @@ export const GAMES_MODELS: ModelTable = {
     m.c(31, 7, 4, 2, H, H + 1, WOOD_DARK);
   },
 
-  'pool-table': (m, { f }) => {
-    // Chunky wooden legs, a wooden body and rails round green felt, six black pockets, a rack of balls, the cue ball
-    // and a cue lying on the felt.
-    const H = KIND_HEIGHT['pool-table']!;
-    const { x0, y0, x1, y1 } = f.foot;
-    const cy = (y0 + y1) / 2;
-    const hw = (x1 - x0) / 2;
-    const hd = (y1 - y0) / 2;
-    for (const sx of [-1, 1])
-      for (const sy of [-1, 1]) {
-        m.c(sx * (hw - 16), cy + sy * (hd - 12), 11, 11, 0, 3, OAK_DARK);
-        m.c(sx * (hw - 16), cy + sy * (hd - 12), 8, 8, 3, 16, OAK_DARK);
-      }
-    m.b(-hw + 4, cy - hd + 4, 14, hw - 4, cy + hd - 4, H - 4, OAK);
-    const r = 8;
-    m.b(-hw, cy - hd, H - 4, hw, cy - hd + r, H, OAK);
-    m.b(-hw, cy + hd - r, H - 4, hw, cy + hd, H, OAK);
-    m.b(-hw, cy - hd + r, H - 4, -hw + r, cy + hd - r, H, OAK);
-    m.b(hw - r, cy - hd + r, H - 4, hw, cy + hd - r, H, OAK);
-    m.b(-hw + r, cy - hd + r, H - 4, hw - r, cy + hd - r, H - 2, FELT_DARK, {
-      top: FELT,
-      bare: true,
-    });
-    // Cushions inside the rails.
-    m.b(-hw + r, cy - hd + r, H - 2, hw - r, cy - hd + r + 2, H - 1, FELT_DARK, { bare: true });
-    m.b(-hw + r, cy + hd - r - 2, H - 2, hw - r, cy + hd - r, H - 1, FELT_DARK, { bare: true });
-    m.b(-hw + r, cy - hd + r, H - 2, -hw + r + 2, cy + hd - r, H - 1, FELT_DARK, { bare: true });
-    m.b(hw - r - 2, cy - hd + r, H - 2, hw - r, cy + hd - r, H - 1, FELT_DARK, { bare: true });
-    // Pockets at the corners and the middles of the long sides.
-    for (const x of [-hw + 5, 0, hw - 5])
-      for (const yy of [cy - hd + 5, cy + hd - 5])
-        m.c(x, yy, 7, 7, H, H + 0.4, INK, { bare: true });
-    // Sights on the long rails.
-    for (const x of [-hw * 0.5, -hw * 0.25, hw * 0.25, hw * 0.5])
-      for (const yy of [cy - hd + 3, cy + hd - 3])
-        m.c(x, yy, 1.6, 1.6, H, H + 0.3, 0xeedd99, { bare: true });
-    // The rack of balls and the cue ball.
-    const z = H - 2;
-    const rx = hw * 0.42;
-    const rack: [number, number, Rgb][] = [
-      [rx, 0, 0xdcba33],
-      [rx + 4, -2.2, RED],
-      [rx + 4, 2.2, BLUE],
-      [rx + 8, -4.4, 0x804bdc],
-      [rx + 8, 0, 0x111827],
-      [rx + 8, 4.4, FLAME],
-    ];
-    for (const [x, dy, c] of rack) m.c(x, cy + dy, 3.4, 3.4, z, z + 3.4, c, { bare: true });
-    m.c(-hw * 0.35, cy + 4, 3.4, 3.4, z, z + 3.4, WHITE, { bare: true });
-    // The cue, a stepped line from the butt to its blue tip.
-    const n = 9;
-    for (let k = 0; k < n; k++) {
-      const x = -hw * 0.75 + k * 7;
-      const yy = cy + 14 - k * 1.3;
-      m.c(x, yy, 7.2, 1.6, z, z + 1.6, k < 3 ? OAK_DARK : 0xe5c48d, { bare: true });
-    }
-    m.c(-hw * 0.75 + n * 7 - 2.5, cy + 14 - n * 1.3, 2, 1.6, z, z + 1.6, 0x50b4e0, { bare: true });
-  },
+  'pool-table': poolTable,
 
   'foosball-table': (m, { f }) => {
     // A wooden cabinet on legs, a green pitch inside its walls with its white markings and goals, six rods across

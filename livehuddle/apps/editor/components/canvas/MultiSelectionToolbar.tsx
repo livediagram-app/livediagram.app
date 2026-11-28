@@ -1,5 +1,5 @@
 import type { Element } from '@livehuddle/document';
-import { DuplicateIcon, EllipsisIcon, TrashIcon, HoverCard, Glyph } from '@livehuddle/ui';
+import { DuplicateIcon, EllipsisIcon, LockIcon, TrashIcon, HoverCard, Glyph } from '@livehuddle/ui';
 import { buildFilterGroups, SelectionFilterMenu } from '@/components/canvas/SelectionFilterMenu';
 import { TOOLBAR_BTN } from '@liveworkspace/workbench/components/canvas/toolbar-buttons';
 
@@ -14,6 +14,8 @@ type MultiSelectionToolbarProps = {
   onFilter?: (ids: Set<string>) => void;
   // Opens the Export dialog scoped to just the selected elements.
   onExport: () => void;
+  // Lock the whole selection (docs/specs/008-canvas/element-locking.md "Locking"): an Editor's; omitted, no button.
+  onLock?: () => void;
   // Opens the selection-wide context menu (anchored under the ⋯ button).
   // Omitted for view-role, where there's no context menu.
   onOpenContextMenu?: (screenX: number, screenY: number) => void;
@@ -28,6 +30,7 @@ export function MultiSelectionToolbar({
   onDelete,
   onFilter,
   onExport,
+  onLock,
   onOpenContextMenu,
 }: MultiSelectionToolbarProps) {
   // SelectionFilterMenu renders nothing for a single-kind selection, so its
@@ -88,6 +91,24 @@ export function MultiSelectionToolbar({
         </button>
       </HoverCard>
       <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
+      {onLock ? (
+        <>
+          <HoverCard
+            title="Lock"
+            description="Keep them in place: clicks pass through to the canvas. Right-click one to unlock it."
+          >
+            <button
+              type="button"
+              onClick={onLock}
+              aria-label="Lock selected elements"
+              className={TOOLBAR_BTN}
+            >
+              <LockIcon size={14} />
+            </button>
+          </HoverCard>
+          <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        </>
+      ) : null}
       <HoverCard title="Delete" description="Delete the selection.">
         <button
           type="button"

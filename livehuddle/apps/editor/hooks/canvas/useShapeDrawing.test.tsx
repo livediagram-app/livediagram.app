@@ -162,6 +162,30 @@ describe('useShapeDrawing Room Builder', () => {
     expect([...selection.get().multiSelectedIds]).toEqual(added.map((e) => e.id));
   });
 
+  // QA 2026-11-28: tapped inside a bigger room, its Room Sign and Hand Dryer went to the bigger room's walls.
+  it("keeps a Restroom's wall pieces on its own walls when tapped inside another room", () => {
+    const { result, commit } = roomSetup(false);
+    act(() =>
+      result.current.commitDraw(
+        { type: 'shape', kind: 'room', variant: 'restroom' },
+        500,
+        400,
+        500,
+        400,
+      ),
+    );
+    const alone = commit.mock.calls[0]![0]([]);
+    const hall = { ...createShape('room', -200, -200), id: 'hall', width: 1400, height: 1200 };
+    const inHall = commit.mock.calls[0]![0]([hall]).slice(1);
+    const at = (els: typeof alone, shape: string) =>
+      els.find((e) => e.type === 'shape' && e.shape === shape) as { x: number; y: number };
+    for (const shape of ['hand-dryer', 'room-sign'])
+      expect(at(inHall, shape), shape).toMatchObject({
+        x: at(alone, shape).x,
+        y: at(alone, shape).y,
+      });
+  });
+
   it('keeps a tapped lone piece a single selection', () => {
     const { result, commit, selection } = roomSetup(false);
     act(() => result.current.commitDraw({ type: 'shape', kind: 'plant' }, 500, 400, 500, 400));

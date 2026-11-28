@@ -93,7 +93,7 @@ describe('buildEditorCommands — selection commands', () => {
   it('offers delete/duplicate for any selection (incl. multi), and no Lock', () => {
     const out = ids({ ...base, selectionCount: 3 });
     expect(out).toEqual(expect.arrayContaining(['delete', 'duplicate']));
-    // not-in-livehuddle.md "Element and Tab Locking".
+    // The command palette has no Lock: the toolbars, menus and Cmd+Shift+L do (element-locking.md "Locking").
     expect(out).not.toContain('lock');
     expect(out).not.toContain('note');
   });

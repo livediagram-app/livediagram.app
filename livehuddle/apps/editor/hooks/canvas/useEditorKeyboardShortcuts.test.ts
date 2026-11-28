@@ -124,6 +124,7 @@ function modLive(isReadOnly = false, canvasTool = 'select') {
     onCut: () => calls.push('cut'),
     onDuplicate: () => calls.push('duplicate'),
     onSelectAll: () => calls.push('select-all'),
+    onLockSelection: () => calls.push('lock'),
   };
   return { live, calls };
 }
@@ -189,6 +190,13 @@ describe('runModShortcut (Cmd / Ctrl chords)', () => {
     expect(chord({ key: 'd' }, true).hit).toBeNull();
   });
 
+  // docs/specs/008-canvas/element-locking.md "Locking" and "Share roles": an Editor's chord, Shift+L.
+  it('locks the selection on Shift+L, never for a read-only session, and leaves plain L alone', () => {
+    expect(chord({ key: 'L', shiftKey: true })).toEqual({ hit: 'lock', prevented: true });
+    expect(chord({ key: 'L', shiftKey: true }, true)).toEqual({ hit: null, prevented: false });
+    expect(chord({ key: 'l' })).toEqual({ hit: null, prevented: false });
+  });
+
   it('binds the clipboard and selection verbs', () => {
     expect(chord({ key: 'c' }).hit).toBe('copy');
     expect(chord({ key: 'x' }).hit).toBe('cut');
@@ -206,10 +214,10 @@ describe('runModShortcut (Cmd / Ctrl chords)', () => {
     expect(chord({ key: 'v' }).hit).toBeNull();
   });
 
-  // not-in-livehuddle.md "Element and Tab Locking": Cmd+Shift+L locked the selection; it is the browser's again.
-  it('leaves Cmd+L and Cmd+Shift+L to the browser', () => {
+  // Cmd+L stays the browser's (the address bar); Cmd+Shift+L locks again (element-locking.md "Locking").
+  it('leaves Cmd+L to the browser', () => {
     expect(chord({ key: 'l' }).hit).toBeNull();
-    expect(chord({ key: 'l', shiftKey: true }).hit).toBeNull();
+    expect(chord({ key: 'l', shiftKey: true }).hit).toBe('lock');
   });
 
   // not-in-livehuddle.md "Element looks, layers, opacity and rotation": no z-order chords.

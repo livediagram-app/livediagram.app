@@ -13,6 +13,7 @@ import {
 } from './office-geometry';
 import { isLecternShape, lecternArea } from './lectern';
 import { hasSceneBox, isSceneShape, type AvatarSceneElement } from './scene';
+import { AVATAR_SIZE_SCALE } from './size-scale';
 
 // Walk speed in CANVAS px per second. Constant on purpose: an eased
 // glide reads as a camera move, a constant walk reads as a character.
@@ -60,7 +61,22 @@ export const AVATAR_HEARTBEAT_MS = 3000;
 // character, so the two meet rather than overlap.
 const AVATAR_SHOVE_REACH = 46;
 
-export const AVATAR_SPEED = 260;
+// The walking pace at Regular, canvas px a second (avatar-mode.md "Click / tap anywhere"): a person's, about 2 steps a
+// second for a Regular character, whose walk covers 0.95 of its own heights a second. It was 260 until 2026-11-28, a
+// run's pace, and the 3D legs skated to keep up.
+export const AVATAR_SPEED = 100;
+
+/**
+ * The walking pace for a size's scale (canvas px a second): `AVATAR_SPEED` at Regular, with the square root of the
+ * size, as people's walking speed goes with their leg length, so Small steps a little quicker and Tall takes longer
+ * strides at about the same cadence.
+ */
+export function avatarWalkSpeed(scale: number): number {
+  return AVATAR_SPEED * Math.sqrt(Math.max(0.1, scale) / AVATAR_SIZE_SCALE.regular);
+}
+
+/** The fastest walk any size has (Tall's): how far a peer's glide may reach. */
+export const AVATAR_FASTEST_WALK = avatarWalkSpeed(Math.max(...Object.values(AVATAR_SIZE_SCALE)));
 /** How much faster a character runs, Shift held (avatar-mode.md "Running"; DEFAULTS.md). */
 export const AVATAR_RUN_FACTOR = 1.9;
 

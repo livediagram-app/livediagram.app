@@ -37,7 +37,8 @@ delete, undo, label edit via Space) that already work on a selection.
 - Traversal is **selection**: the existing selection ring is the focus
   indicator (one concept, not two). Works in read-only views (it's
   navigation); the guarded verbs (nudge / delete / …) stay edit-only as
-  today. Locked-by-others elements are skipped, mirroring pointer selection.
+  today. Locked-by-others and locked elements are skipped, mirroring pointer selection
+  ([Element locking](../008-canvas/element-locking.md)).
 - Standard guards apply: nothing fires while typing in an input, while a
   modal is open, or with shortcuts disabled.
 

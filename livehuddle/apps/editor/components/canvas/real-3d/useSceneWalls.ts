@@ -4,8 +4,8 @@
 
 import { useEffect, type RefObject } from 'react';
 import * as THREE from 'three';
+import { roofMesh } from '@/lib/real-3d/scene-roofs';
 import {
-  roofMesh,
   wallMesh,
   wallPalette,
   WALL_CUT_HEIGHT,
@@ -13,6 +13,7 @@ import {
 } from '@/lib/real-3d/scene-walls';
 import { WALL_RISE } from '@/lib/real-3d/models/kit';
 import { setReal3DWallAim } from '@/lib/real-3d/real-3d-pick';
+import { faceOnWalls, hangsOnWall } from '@/lib/real-3d/wall-held-pieces';
 import { wallHitAlong } from '@/lib/real-3d/wall-aim';
 import type { spaceWalls } from '@/lib/space-3d/space-3d-walls';
 import type { spaceRoofs } from '@/lib/space-3d/space-3d-roofs';
@@ -108,7 +109,12 @@ export function useSceneWalls(
     const low = {
       has: (id: string) => (staticRef.current?.walls.get(id)?.cut ?? 0) >= 0.5,
     };
-    setReal3DWallAim(({ x, y }) => {
+    // A piece that hangs on its wall goes down with a cut wall, out of sight (wall-held-pieces.ts), so it never goes on
+    // one: not where the sight line meets it low, nor as the nearest face turned toward the camera (QA 2026-11-28: a
+    // Room Sign dragged toward the front of a room jumped onto the cut-down front wall and vanished, over the door).
+    const cutWalls = () => walls.filter((w) => low.has(w.id));
+    setReal3DWallAim(({ x, y }, shape) => {
+      const hangs = shape !== undefined && hangsOnWall(shape);
       ndc.set(x, y, 0).applyMatrix4(e.camera.projectionMatrix);
       if (!Number.isFinite(ndc.x) || !Number.isFinite(ndc.y)) return null;
       near.set(ndc.x, ndc.y, -1).applyMatrix4(e.camera.projectionMatrixInverse);
@@ -116,7 +122,14 @@ export function useSceneWalls(
       // From the camera's side (the end higher above the floor), into the scene.
       const [from, to] = far.z > near.z ? [far, near] : [near, far];
       const dir = { x: to.x - from.x, y: to.y - from.y, z: to.z - from.z };
-      return wallHitAlong(walls, low, { x: from.x, y: from.y, z: from.z }, dir);
+      // Over no wall (the floor before one), it still goes only on a face the camera sees (wall-pieces.md "Held on its
+      // wall"), never the far face of the wall nearest its floor point: toward the camera.
+      const faceOk = hangs
+        ? (face: { line: number; vertical: boolean; lo: number; hi: number }) =>
+            !faceOnWalls(face, cutWalls())
+        : undefined;
+      const hit = wallHitAlong(walls, low, { x: from.x, y: from.y, z: from.z }, dir, hangs);
+      return { ...(hit ?? { at: { x, y }, toward: { x: from.x, y: from.y } }), faceOk };
     });
     return () => setReal3DWallAim(null);
   }, [engineRef, staticRef, walls]);

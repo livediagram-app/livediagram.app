@@ -44,6 +44,17 @@ export function useSpace3DTurn(): number {
   return useSyncExternalStore(space3DTurn.subscribe, space3DTurn.get, () => 0);
 }
 
+const quarterNow = () => turnQuarter(space3DTurn.get());
+
+/**
+ * The camera's turn to its nearest quarter: what a drawing that only swaps on a quarter turn reads, so a right-drag's
+ * turn (synced a few times a second) re-renders none of them until it crosses a quarter (it re-rendered every piece's
+ * drawing on each sync, measured 2026-11-28).
+ */
+export function useSpace3DQuarter(): 0 | 1 | 2 | 3 {
+  return useSyncExternalStore(space3DTurn.subscribe, quarterNow, () => 0);
+}
+
 /** The camera's tilt now, in degrees. */
 export function useSpace3DTilt(): number {
   return useSyncExternalStore(space3DTilt.subscribe, space3DTilt.get, space3DTilt.get);

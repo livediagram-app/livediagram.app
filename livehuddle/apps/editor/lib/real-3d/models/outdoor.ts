@@ -35,6 +35,7 @@ import {
 } from './outdoor-kit';
 import { WALL_BOARD_MODELS } from './outdoor-boards';
 import { GAMES_MODELS } from './outdoor-games';
+import { SIGNPOST_MODEL } from './signpost';
 
 export { CLOCK_Z, foliage, hash } from './outdoor-kit';
 
@@ -400,37 +401,7 @@ export const OUTDOOR_MODELS: ModelTable = {
     }
   },
 
-  signpost: (m, { f }) => {
-    // A wooden post in a tuft of grass with a pointed cap, three boards across it, each held by a nail.
-    const { y0, y1 } = f.foot;
-    const cy = (y0 + y1) / 2;
-    const H = KIND_HEIGHT.signpost!;
-    pixels(m, {
-      cx: 0,
-      cy,
-      rx: 18,
-      ry: 9,
-      cell: 3,
-      w0: 0,
-      w1: 2,
-      paint: oval(0x8ee7ae),
-      lit: () => 0xa7f0c2,
-    });
-    for (const [x, yy] of [
-      [-12, 4],
-      [10, 5],
-      [-4, -7],
-      [13, -3],
-    ] as const)
-      m.c(x, cy + yy, 2, 2, 2, 5, 0x5fbf83, { bare: true });
-    m.c(0, cy, 6, 6, 0, H - 6, OAK);
-    m.c(0, cy, 8, 8, H - 6, H - 3, OAK_DARK);
-    m.c(0, cy, 4, 4, H - 3, H, OAK_DARK);
-    for (const z of [62, 46, 30]) {
-      m.b(-40, cy + 3, z, 40, cy + 7, z + 10, 0xc89a64, { front: 0xe0b07a, top: 0xe0b07a });
-      m.b(-1, cy + 7, z + 4, 1, cy + 7.6, z + 6, 0x57534e, { bare: true });
-    }
-  },
+  signpost: SIGNPOST_MODEL,
 
   'pet-bed': (m, { f }) => {
     // A low oval bed: a tan rim round a cream cushion, a bone resting on its rim.

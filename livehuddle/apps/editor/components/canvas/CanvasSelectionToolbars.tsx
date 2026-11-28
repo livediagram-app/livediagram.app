@@ -81,11 +81,16 @@ export function CanvasSelectionToolbars({
   const turn = useSpace3DTurn();
   const tilt = useSpace3DTilt();
   // Re-placed when the scene rebuilds its models (a dropped piece lands in its new place a frame after the board).
-  useSyncExternalStore(subscribeReal3DModels, real3DModelsVersion, real3DModelsVersion);
+  // The version is handed to real3DCornersOf, so the React Compiler's memo of the call sees the rebuild.
+  const modelsVersion = useSyncExternalStore(
+    subscribeReal3DModels,
+    real3DModelsVersion,
+    real3DModelsVersion,
+  );
   const view = { zoom: viewportZoom, offset: viewportOffset };
   // A modelled piece is boxed by its model as drawn; anything else (a note, a picture) by its footprint on the floor.
   const onScreen = (r: Rect, ids: Iterable<string>) => {
-    const corners = real3DCornersOf(ids);
+    const corners = real3DCornersOf(ids, modelsVersion);
     return corners.length
       ? screenBoxOf(corners, mainSize, view, tilt, undefined, turn)
       : screenRectOf(r, 0, mainSize, view, tilt, undefined, turn);
@@ -167,6 +172,7 @@ export function CanvasSelectionToolbars({
             }
             pictureLabel={posterPicture(selected) ? 'Change Picture' : 'Choose Picture'}
             onDelete={readOnly ? undefined : onDeleteSelected}
+            onLock={editable ? props.onLockSelected : undefined}
             onOpenContextMenu={
               !editable
                 ? undefined
@@ -226,6 +232,7 @@ export function CanvasSelectionToolbars({
               onDelete={props.onDeleteMultiSelected}
               onFilter={readOnly ? undefined : props.onFilterMultiSelected}
               onExport={props.onExportMultiSelected}
+              onLock={readOnly ? undefined : props.onLockSelected}
               onOpenContextMenu={readOnly ? undefined : onOpenMultiContextMenu}
             />
           </FloatingToolbar>

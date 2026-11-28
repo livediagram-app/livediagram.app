@@ -253,12 +253,13 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       aspectLocked: true,
     };
   }
-  // The virtual office (docs/specs/009-elements/office.md). A room is any rectangle, its name on a plate at the
-  // top left of its back wall; everything else keeps its drawing's proportions, a table's label under it.
+  // The virtual office (docs/specs/009-elements/office.md). A room is any rectangle and arrives unnamed (office.md "The
+  // name": a name shows on a wall only on a Room Sign its Editor adds); everything else keeps its drawing's
+  // proportions, a table's label under it.
   if (kind === 'room') {
     return {
       ...base,
-      label: 'Room',
+      label: '',
       roomDoor: DEFAULT_ROOM_DOOR,
       textSize: 'sm',
       textAlignX: 'left',

@@ -34,6 +34,8 @@ import { buildModel } from './models';
 import { MeshBuilder } from './mesh-builder';
 import { STAGE_DECK, STAGE_STEP, stageSteps } from './models/stage';
 import { modelBounds, type PieceBounds } from './piece-pick';
+import { signpostArms, signpostArmsKey, type SignpostArm } from './signpost-arms';
+import { tabPlaces, type SpacePlace } from '@/lib/wayfinding';
 
 const DEFAULT_STROKE = '#94a3b8';
 
@@ -137,13 +139,14 @@ function pieceOf(
   el: Extract<Element, { type: 'shape' }>,
   label?: string,
   face?: MountedFace | null,
+  arms?: readonly SignpostArm[],
 ): PiecesMesh | null {
-  const key = `${label ?? ''}|${face ? `${face.line},${face.vertical ? 1 : 0},${face.dir}` : ''}`;
+  const key = `${label ?? ''}|${face ? `${face.line},${face.vertical ? 1 : 0},${face.dir}` : ''}|${arms ? signpostArmsKey(arms) : ''}`;
   const hit = built.get(el);
   if (hit && hit.key === key) return hit.mesh;
   let one: PiecesMesh | null = new PiecesMesh();
   try {
-    addPiece(one, el, label, face);
+    addPiece(one, el, label, face, arms);
     one.rise(RISE);
     for (const b of one.bounds) {
       b.z1 *= RISE;
@@ -215,6 +218,9 @@ export function piecesMesh(
   elements: readonly Element[],
   // The whole board, for the walls a wall piece hangs on, when only some of its pieces are built.
   board: readonly Element[] = elements,
+  // The tab a Signpost's arms point round (team-pieces.md "In Real 3D"): the whole board, even while a drag builds
+  // only the signpost it carries.
+  placesBoard: readonly Element[] = board,
 ): PiecesMesh {
   const out = new PiecesMesh();
   // The rooms a Room Sign names, found only when the board holds a sign.
@@ -223,12 +229,17 @@ export function piecesMesh(
   const rooms = hasSign ? new Map(elements.map((el) => [el.id, el] as const)) : new Map();
   // What stands on a Stage stands on its deck (3d-view.md "A stage stands up"): a Podium, a mic, the curtains.
   const decks = stageDecks(elements);
+  // The tab's places, worked out once and only when a Signpost is built.
+  let places: SpacePlace[] | null = null;
   for (const el of elements) {
     if (!modelled(el)) continue;
     const one = pieceOf(
       el,
       el.shape === 'room-sign' ? signName(el, zones, rooms) : undefined,
       mountsOnWall(el.shape) ? mountedFace(el, board) : null,
+      el.shape === 'signpost'
+        ? signpostArms(el, (places ??= tabPlaces('', placesBoard)))
+        : undefined,
     );
     if (!one) continue;
     const lift =
@@ -275,6 +286,7 @@ function addPiece(
   el: Extract<Element, { type: 'shape' }>,
   label?: string,
   face?: MountedFace | null,
+  arms?: readonly SignpostArm[],
 ): void {
   const box = el as unknown as PieceBox & { fillColor?: string; strokeColor?: string };
   const f = face ? hungFrame(pieceFrame(box), box, face) : pieceFrame(box);
@@ -303,6 +315,7 @@ function addPiece(
     label: stage ? (typeof el.label === 'string' ? el.label : undefined) : label,
     fill: stage ? box.fillColor : undefined,
     clock: kind === 'world-clock' ? localClock(Date.now()) : undefined,
+    arms,
   });
   const extent = modelBounds([...m.positions, ...m.glassPositions]);
   if (extent)

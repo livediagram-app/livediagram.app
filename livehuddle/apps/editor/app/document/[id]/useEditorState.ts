@@ -152,6 +152,7 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
   });
   const fromKeyboard = useEditorKeyboard({
     fromSelection,
+    fromStyle,
     fromDialogs,
     fromTools,
     fromCollaboration,

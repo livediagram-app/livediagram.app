@@ -17,7 +17,7 @@ import {
   stepTowards,
   waveFrame,
   AVATAR_RUN_FACTOR,
-  AVATAR_SPEED,
+  avatarWalkSpeed,
   AVATAR_WAVE_TAIL_MS,
   type AvatarFacing,
   type AvatarPoint,
@@ -102,7 +102,9 @@ export function useAvatarWalkLoop({
       // key listeners clear the target, so only one is ever live.
       const held = arrowDirection(heldRef.current);
       // Shift held runs, by the arrows or to a click (avatar-mode.md "Running").
-      const speed = AVATAR_SPEED * (heldRef.current.run ? AVATAR_RUN_FACTOR : 1);
+      // Each size walks at its own pace (avatarWalkSpeed: a person's, quicker steps for Small, longer strides for Tall).
+      const speed =
+        avatarWalkSpeed(avatarScale(config.size)) * (heldRef.current.run ? AVATAR_RUN_FACTOR : 1);
       const travel = speed * dt;
       const step = held ? null : stepTowards(from, targetRef.current, dt, speed);
       const wanted = held

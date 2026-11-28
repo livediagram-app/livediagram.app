@@ -259,6 +259,21 @@ export function isInPlacePress(target: EventTarget | null): boolean {
   return box !== null && avatarClickIntent(box.getAttribute(ELEMENT_KIND_ATTR)) !== 'walk';
 }
 
+/**
+ * Presses a Signpost's arm `index` (its `data-signpost-arm` board, docs/specs/009-elements/team-pieces.md "Pressing an
+ * arm in Real 3D"), else its top board; false when it has no board to press (no places yet).
+ */
+export function pressSignpostArm(elementId: string, index: number): boolean {
+  if (typeof document === 'undefined') return false;
+  const host = document.querySelector(`[data-element-id="${CSS.escape(elementId)}"]`);
+  const arm =
+    host?.querySelector<HTMLElement>(`[data-signpost-arm="${index}"]`) ??
+    host?.querySelector<HTMLElement>(`[${PIECE_MAIN_ATTR}]`);
+  if (!arm) return false;
+  arm.click();
+  return true;
+}
+
 /** Presses a piece's main action (its `data-piece-main` control); false when it has none right now. */
 export function pressPieceMain(elementId: string): boolean {
   if (typeof document === 'undefined') return false;

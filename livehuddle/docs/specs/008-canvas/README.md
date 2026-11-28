@@ -3,6 +3,7 @@
 Follow the references below only as needed; never upfront.
 
 - ./canvas-and-palette.md - when working on Canvas and palette: The canvas and its palette strip: canvas tools, every element kind, drawing, rich-text labels
+- ./element-locking.md - when working on Element locking: Lock / Unlock (toolbar, menus, Cmd+Shift+L), a locked element out of the pointer's reach (presses pass through to the canvas), the hover padlock, the Locked element menu's Unlock, Unlock All Elements, share roles, agents, templates' locked Grass
 - ./element-menu-quick-bar.md - gone from livehuddle (2026-11-27); records the element menu's quick bar and Clear Styles
 - ./arrow-anchors.md - (Gone from livehuddle, Work Tracker #459 part 4) when working on Arrow anchors and auto-rebind: The sixteen anchor ids, the anchors each shape offers and where they sit, outline projection, the creation anchor, the converging fan, and the auto-rebind that moves an end to the facing side (same position class) only when its drawn path runs through a shape, plus same-side crossing swaps
 - ./blueprints/README.md - when implementing a canvas spec that has a blueprint (arrow anchors, labels, bending, quick style panel)

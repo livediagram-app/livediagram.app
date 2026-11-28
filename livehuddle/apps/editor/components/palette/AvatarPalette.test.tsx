@@ -8,6 +8,7 @@ import {
   DEFAULT_AVATAR_CONFIG,
   AVATAR_BUILDS,
   AVATAR_CLOTHING,
+  AVATAR_HAIR,
   AVATAR_HAIR_COLOURS,
 } from '@livehuddle/avatar/config';
 import { bindAvatar } from '@/lib/avatar-bindings';
@@ -292,9 +293,10 @@ describe('the look flyouts', () => {
 
   it('Hair: the styles your pack draws, then the Hair Colour swatches at the bottom', () => {
     const { a } = flyout('hair');
-    // Every style is offered (a style a pack has no head for wears its nearest).
+    // Every style is offered, each drawn as its name says.
+    expect(gameHairStyles('men')).toHaveLength(AVATAR_HAIR.length);
     expect(screen.getAllByRole('button')).toHaveLength(
-      gameHairStyles('men').length + AVATAR_HAIR_COLOURS.length,
+      AVATAR_HAIR.length + AVATAR_HAIR_COLOURS.length,
     );
     expect(screen.getByRole('button', { name: 'Top Knot' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Spiky' }));
@@ -491,11 +493,11 @@ describe('the preview (docs/specs/008-canvas/avatar-mode.md "The preview, beside
   afterEach(() => act(() => setAvatarPreview(null)));
 
   it('fits only where the window has room right of the flyout, 8 px clear of the edge', () => {
-    // The flyout's right edge at 1000: the card needs 8 + 208 + 8 more.
-    expect(previewFits(1000, 0, 1224)).toBe(true);
-    expect(previewFits(1000, 0, 1223)).toBe(false);
+    // The flyout's right edge at 1000: the card needs 8 + 288 + 8 more.
+    expect(previewFits(1000, 0, 1304)).toBe(true);
+    expect(previewFits(1000, 0, 1303)).toBe(false);
     // A flyout hung further in from the strip's right edge leaves the room.
-    expect(previewFits(1100, 100, 1224)).toBe(true);
+    expect(previewFits(1100, 100, 1304)).toBe(true);
   });
 
   it('pointing at an outfit tries it on, leaving shows your own look again; a press still applies it', () => {

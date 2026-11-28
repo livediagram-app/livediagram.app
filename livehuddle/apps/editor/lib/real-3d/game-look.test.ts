@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AVATAR_CLOTHING, AVATAR_HAIR, hairColourHex } from '@livehuddle/avatar/config';
-import { gameLook, gameLookKey } from './game-look';
+import { gameHairStyles, gameLook, gameLookKey } from './game-look';
 
 /** The parts each pack's model file holds (scripts/build-characters.mjs PACKS). */
 const PACK_PARTS = {
@@ -75,14 +75,21 @@ describe('gameLook', () => {
     const g = gameLook({
       gender: 'male',
       clothing: 'tee',
-      hair: 'curly',
+      hair: 'short',
       hairColour: 'black',
       shirt: '#22c55e',
     });
     expect(g.tints).toContainEqual({ part: 'body:tee', material: 'LightBrown', colour: '#22c55e' });
     expect(g.tints).toContainEqual({
-      part: 'head:curly',
+      part: 'head:neat',
       material: 'Hair',
+      colour: hairColourHex('black'),
+    });
+    // Hair made in code takes the colour too.
+    const curly = gameLook({ gender: 'male', hair: 'curly', hairColour: 'black' });
+    expect(curly.hairdo).toEqual({
+      bare: ['Hair'],
+      shape: 'curly',
       colour: hairColourHex('black'),
     });
   });
@@ -106,7 +113,7 @@ describe('gameLook', () => {
     });
   });
 
-  it('falls back to the nearest head and a default shirt for anything it does not know', () => {
+  it('falls back to Short and a default shirt for anything it does not know', () => {
     const g = gameLook({
       gender: 'female',
       clothing: 'unknown',
@@ -116,6 +123,47 @@ describe('gameLook', () => {
     expect(PACK_PARTS.women.has(g.parts[0])).toBe(true);
     expect(g.parts[1]).toBe('body:tee');
     expect(g.tints[0]!.colour).toBe('#0ea5e9');
+  });
+
+  it('offers every hairstyle for both packs, each its own (no two styles wear the same hair)', () => {
+    for (const gender of ['male', 'female']) {
+      const pack = gender === 'female' ? 'women' : 'men';
+      expect(new Set(gameHairStyles(pack))).toEqual(new Set(AVATAR_HAIR.map((h) => h.id)));
+      const worn = AVATAR_HAIR.map(({ id }) => {
+        const g = gameLook({ gender, hair: id, shirt: '#22c55e' });
+        return `${g.parts[0]}/${g.hairdo ? (g.hairdo.shape ?? 'bald') : 'own'}`;
+      });
+      expect(new Set(worn).size, gender).toBe(AVATAR_HAIR.length);
+    }
+  });
+
+  it('takes the hair off for Bald, and leaves every other part and colour of the look as it was', () => {
+    for (const gender of ['male', 'female']) {
+      const bald = gameLook({ gender, hair: 'bald', hairColour: 'white', shirt: '#22c55e' });
+      expect(bald.hairdo?.shape).toBeNull();
+      expect(bald.hairdo?.bare.length).toBeGreaterThan(0);
+      // No hair material painted, but the brows keep the hair's colour.
+      expect(bald.tints.some((t) => bald.hairdo!.bare.includes(t.material))).toBe(false);
+      expect(bald.tints.some((t) => t.material === 'Eyebrows')).toBe(true);
+      const short = gameLook({ gender, hair: 'short', hairColour: 'white', shirt: '#22c55e' });
+      expect(bald.parts.slice(1)).toEqual(short.parts.slice(1));
+      expect(bald.tints.filter((t) => !t.part.startsWith('head:'))).toEqual(
+        short.tints.filter((t) => !t.part.startsWith('head:')),
+      );
+    }
+  });
+
+  it('keeps a pack head worn as it ships exactly as before, with no hairdo in its key', () => {
+    const g = gameLook({ gender: 'male', hair: 'short', shirt: '#22c55e' });
+    expect(g.hairdo).toBeUndefined();
+    expect(gameLookKey(g)).not.toContain('hairdo');
+    // The owner's own look (2026-11-28): only the hair changes, the head and everything below it stay.
+    const own = gameLook({ gender: 'male', hair: 'buzz', hairColour: 'white', clothing: 'vest' });
+    expect(own.parts).toEqual(['head:casual', 'body:vest', 'legs:board', 'feet:flipflops']);
+    expect(own.hairdo).toEqual({ bare: ['Hair'], shape: 'buzz', colour: hairColourHex('white') });
+    const bald = gameLook({ gender: 'male', hair: 'bald', hairColour: 'white', clothing: 'vest' });
+    expect(bald.parts).toEqual(own.parts);
+    expect(gameLookKey(own)).not.toBe(gameLookKey(bald));
   });
 
   it('keys a look by what changes its build', () => {

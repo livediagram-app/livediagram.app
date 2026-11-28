@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { FIRST_HOLD_MS, LATER_HOLD_MS, laterMaterials, ShaderWarmup } from './shader-warmup';
+import {
+  FIRST_HOLD_MS,
+  LATER_HOLD_MS,
+  laterMaterials,
+  ShaderWarmup,
+  SWEEP_MS,
+} from './shader-warmup';
 
 // A stand-in renderer: compiling makes one program per material it has not met, and resolves when told to.
 function fakeRenderer() {
@@ -85,8 +91,48 @@ describe('ShaderWarmup (docs/specs/008-canvas/3d-engine.md "Performance")', () =
     scene.add(meshOf(m));
     expect(w.mayDraw([{ scene, camera }], 0)).toBe(true);
     m.needsUpdate = true;
+    w.touch();
     expect(w.mayDraw([{ scene, camera }], 16)).toBe(true);
     expect(renderer.compileAsync).toHaveBeenCalledTimes(2);
+  });
+
+  it('never walks the scene on a frame nothing announced, and sweeps at its own pace', () => {
+    const { renderer } = fakeRenderer();
+    const w = new ShaderWarmup(renderer);
+    const scene = new THREE.Scene();
+    const holder = new THREE.Group();
+    scene.add(holder);
+    expect(w.mayDraw([{ scene, camera }], 0)).toBe(true);
+    const walk = vi.spyOn(scene, 'traverse');
+    // Frames inside the sweep's pace, nothing added at the top: no walk.
+    for (let t = 16; t < SWEEP_MS; t += 16) expect(w.mayDraw([{ scene, camera }], t)).toBe(true);
+    expect(walk).not.toHaveBeenCalled();
+    // A newcomer added inside a group is found by the next sweep, and only it compiles.
+    holder.add(meshOf(new THREE.MeshBasicMaterial()));
+    expect(w.mayDraw([{ scene, camera }], SWEEP_MS)).toBe(false);
+    expect(walk).toHaveBeenCalledTimes(1);
+    const batch = renderer.compileAsync.mock.calls.at(-1)![0];
+    const visited: THREE.Object3D[] = [];
+    batch.traverse((o) => visited.push(o));
+    expect(visited).toEqual([holder.children[0]]);
+  });
+
+  it('searches at once when the top level changes or touch() says so', () => {
+    const { renderer } = fakeRenderer();
+    const w = new ShaderWarmup(renderer);
+    const scene = new THREE.Scene();
+    const m = new THREE.MeshBasicMaterial();
+    m.userData.newProgram = false;
+    expect(w.mayDraw([{ scene, camera }], 0)).toBe(true);
+    const walk = vi.spyOn(scene, 'traverse');
+    scene.add(meshOf(m));
+    expect(w.mayDraw([{ scene, camera }], 16)).toBe(true);
+    expect(walk).toHaveBeenCalledTimes(1);
+    w.touch();
+    expect(w.mayDraw([{ scene, camera }], 32)).toBe(true);
+    expect(walk).toHaveBeenCalledTimes(2);
+    expect(w.mayDraw([{ scene, camera }], 48)).toBe(true);
+    expect(walk).toHaveBeenCalledTimes(2);
   });
 
   it('compiles the later materials lit by the scene, never adding them to it', () => {

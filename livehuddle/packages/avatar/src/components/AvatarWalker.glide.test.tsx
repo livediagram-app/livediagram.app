@@ -26,7 +26,7 @@ const box = (container: HTMLElement) =>
 describe('a peer’s character in a busy room', () => {
   it('slides a walking step over one step', () => {
     const { container, rerender } = render(peer(100, true, 66));
-    rerender(peer(117, true, 66));
+    rerender(peer(112, true, 66));
     expect(box(container).style.transition).toBe('transform 66ms linear');
   });
 

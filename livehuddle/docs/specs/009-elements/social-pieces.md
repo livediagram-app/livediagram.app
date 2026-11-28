@@ -143,11 +143,22 @@ centre pin, hung from a nail. No second hand, no digits, no labels.
 
 A rounded, lit jukebox that plays a shared background stream to the people standing in its area.
 
-- **The source** is a link an Editor sets in the element menu's **Jukebox** section: an `https` address of an audio
-  stream or file (MP3, AAC or Ogg), up to 500 characters. `ShapeElement.jukeboxSource`. With none set the face reads
-  **No Music Set**. **Default stream: link only for now.** No stream we could find is both always-on and licensed
-  CC0 or royalty-free for any use, so v1 ships without a built-in list; a short list of checked, CC0 streams is a
-  follow-up ([Future work](../005-project-roadmap/future-work.md)).
+- **What it plays** (the owner, 2026-11-28: "add some default tunes for the jukebox, atm its too hard to get music in
+  it"): one of its **built-in tunes**, or a link. `ShapeElement.jukeboxSource` holds either `tune:<id>` or an `https`
+  address of an audio stream or file (MP3, AAC or Ogg), up to 500 characters. **With none set it plays the first
+  tune, Lo-fi Lounge**, so a jukebox placed from the palette has music at once.
+- **The built-in tunes** are six original loops made in code, about a minute each, so nothing is downloaded, licensed
+  or hosted: **Lo-fi Lounge** (a slow, warm beat under soft keys), **Blue Room** (mellow jazz chords and walking bass),
+  **Pixel Quest** (a bright chiptune), **Drift** (an ambient pad with slow bells), **Copacabana Coffee** (a bossa
+  nova) and **Neon Drive** (upbeat synth-pop). An Editor picks one in the element menu's **Jukebox** section, a list
+  of the six by name with the one playing ticked, above the **Music Link** field; **Clear** goes back to the first
+  tune. Setting a link replaces the tune; choosing a tune replaces the link.
+- **In step for everyone**: a tune's place is worked out from the clock (the time since a fixed start, round its
+  loop), so everyone near the same jukebox hears the same bar at the same moment (give or take their device clocks),
+  however late they walk in, and nothing about it is sent or stored. A link plays from wherever its stream is.
+- **A tune costs nothing until it plays**: its notes and the synthesiser that plays them load the first time a tune
+  plays for you, and stop making sound the moment you mute or walk out. It plays through the editor's one sound
+  context, at the same low volume as a link.
 - **Its area** is the room it stands in (the innermost Room whose floor holds the jukebox's base), or, standing in no
   room, a circle 280 px round its base. A turned room's floor, or a Room Builder room's, is its floor as drawn
   ([Office](office.md) "A Room turns"). Your character standing in the area hears it; leave and it stops. Two
@@ -160,12 +171,17 @@ A rounded, lit jukebox that plays a shared background stream to the people stand
 - **Playing shows**: the face's lights glow and three notes drift up while it plays for you (CSS; still under reduced
   motion). Who hears what is never shared: it is all on your own machine, and nothing is written to the document.
 - **A stream that fails** (an address that does not load, or refuses to play) shows **Can't Play** on the face for
-  you; the music never retries in a loop.
+  you; the music never retries in a loop. A browser with no Web Audio shows **Can't Play** for a tune.
 - Calls are unaffected: the music plays under call audio at its low volume.
 - **Turned** ([Turning furniture](furniture-facing.md)): to face left, its rounded side is toward you with a lit tube
   round it, its front a narrow strip down its left (the arch's lit edge, the record window, the grille), and playing
   lights the tube and the arch's edge; from behind, its plain back with a vented service door, the lights out of
   sight. The **Play** button sits under it at every facing.
+- **In 3D** (the owner, 2026-11-28: "the jukebox needs more depth"): a deep cabinet in its own footprint and height,
+  its round arched top a solid curve front to back. A thick gold arch frames a recessed window; behind its glass a
+  record stands on its turntable with the tone arm across it, a rack of records behind. Chrome pillars stand proud at
+  each side, a lit amber tube running up each and round the arch; below the window a chrome selector panel with a row
+  of buttons, then the glowing speaker grille behind chrome bars, on a chrome plinth. Its back is plain with vents.
 
 ## Ping-Pong Table
 

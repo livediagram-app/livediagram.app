@@ -17,7 +17,7 @@
 
 import { ElementRowsDialog } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
 import { elementSettingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/element-settings';
-import { elementKindLabel, isPoster } from '@livehuddle/document';
+import { elementKindLabel, isLocked, isPoster } from '@livehuddle/document';
 import {
   isFixedSizeElement,
   isBoxed,
@@ -37,6 +37,7 @@ import { useContextMenuScaffold } from './useContextMenuScaffold';
 import { ElementContentSections } from './ElementContentSections';
 import { ElementDataSections, hasOwnSection } from './ElementDataSections';
 import { MultiSelectionContextMenu } from './MultiSelectionContextMenu';
+import { LockMenuRow, UnlockElementMenu } from './LockMenuRows';
 import { useViewportHeight } from '@liveworkspace/workbench/hooks/ui/useViewportHeight';
 
 // Cursor position + which menu to show. `element` carries the clicked
@@ -69,6 +70,18 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
   if (menu.mode === 'element') {
     const target = elements.find((el) => el.id === menu.elementId);
     if (!target) return null;
+    // A locked element's menu is its Unlock alone (docs/specs/008-canvas/element-locking.md): nothing else in the
+    // element menu may touch it while it is locked.
+    if (isLocked(target)) {
+      return props.onUnlockElement ? (
+        <UnlockElementMenu
+          position={position}
+          anchorBottom={anchorBottom}
+          onUnlock={() => props.onUnlockElement?.(target.id)}
+          onClose={onClose}
+        />
+      ) : null;
+    }
     const boxed = isBoxed(target);
     const isIcon = target.type === 'shape' && target.shape === 'icon';
     const hasImage = target.type === 'image' && target.imageId != null;
@@ -115,7 +128,8 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
     }
     // A menu with nothing in it does not open (docs/specs/002-project-scope/not-in-livehuddle.md "Format Painter and
     // Clear Styles").
-    if (!showSize && !showOwn && !showContentGroup) return null;
+    const showLock = !!props.onLockSelection;
+    if (!showSize && !showOwn && !showContentGroup && !showLock) return null;
     return (
       <ContextMenu
         position={position}
@@ -159,6 +173,14 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
           hasLink={hasLink}
           sectionProps={sectionProps}
         />
+        {showLock ? (
+          <LockMenuRow
+            onLock={() => {
+              props.onLockSelection?.();
+              onClose();
+            }}
+          />
+        ) : null}
       </ContextMenu>
     );
   }

@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { acrossView } from '@/lib/space-3d/space-3d-cutaway';
+import { turnQuarter } from '@/lib/space-3d/space-3d-turn';
 import { isWallPiece, mountsOnWall, type Element } from '@livehuddle/document';
 import type { DeviceHints } from '@/lib/real-3d/adaptive-quality';
 import type { MeshBuilder } from '@/lib/real-3d/mesh-builder';
@@ -79,43 +80,61 @@ export function acrossFor(
     byTurn = [0, 1].map((t) => new Set(walls.filter((w) => acrossView(w, t)).map((w) => w.id)));
     acrossCache.set(walls, byTurn);
   }
-  return byTurn[((turn % 2) + 2) % 2]!;
+  // A free turn (a right-drag let go between quarters) takes its nearest quarter: a fractional index found no set and
+  // threw every frame, so the scene stopped turning with the floor (the owner, 2026-11-28).
+  return byTurn[turnQuarter(turn) % 2]!;
+}
+
+/** How many steps a fade is drawn in: each step is one material every fading wall shares. */
+export const FADE_STEPS = 12;
+// Each base material's faded copies, one a step, made once and shared by every wall (fadeGroup).
+const fadePool = new WeakMap<THREE.Material, (THREE.Material | undefined)[]>();
+
+function fadedCopy(base: THREE.Material, step: number): THREE.Material {
+  let steps = fadePool.get(base);
+  if (!steps) fadePool.set(base, (steps = []));
+  let m = steps[step];
+  if (!m) {
+    m = base.clone();
+    // A clone drops the lit look's shader change (scene-look.ts ownNormals): keep it, so a fading wall is shaded as it
+    // stood.
+    m.onBeforeCompile = (shader, renderer) => base.onBeforeCompile(shader, renderer);
+    m.customProgramCacheKey = () => base.customProgramCacheKey();
+    m.transparent = true;
+    m.opacity = base.opacity * (step / FADE_STEPS);
+    m.depthWrite = false;
+    steps[step] = m;
+  }
+  return m;
 }
 
 /**
- * Fades a wall (or its cut-down copy) to `opacity`: its meshes get materials of their own the first time it fades
- * (kept on the group, disposed with it by disposeFades), so a wall fades on its own, never every wall sharing its
- * colour. Opaque again at 1, writing depth as before.
+ * Fades a wall (or its cut-down copy) to `opacity`, in FADE_STEPS steps: its meshes take the step's faded copy of
+ * their material, shared by every wall fading through that step, and their own material back at 1. A wall used to
+ * clone its materials the first time it faded, so a pan or a turn that faded walls made new materials (and their
+ * programs' work) every time; the copies are now made once a step (docs/specs/008-canvas/3d-engine.md "Performance").
  */
 export function fadeGroup(group: THREE.Group, opacity: number): void {
-  let mats = group.userData.fadeMats as THREE.Material[] | undefined;
-  if (!mats) {
-    if (opacity >= 1) return;
-    const own: THREE.Material[] = [];
-    const made = new Map<THREE.Material, THREE.Material>();
+  let own = group.userData.ownMats as Map<THREE.Object3D, THREE.Material> | undefined;
+  const step = Math.round(Math.min(1, Math.max(0, opacity)) * FADE_STEPS);
+  if (!own) {
+    if (step >= FADE_STEPS) return;
+    own = new Map();
     group.traverse((o) => {
-      if (!(o instanceof THREE.Mesh || o instanceof THREE.LineSegments)) return;
-      const m = o.material as THREE.Material;
-      let c = made.get(m);
-      if (!c) {
-        c = m.clone();
-        made.set(m, c);
-        own.push(c);
-      }
-      o.material = c;
+      if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments)
+        own!.set(o, o.material as THREE.Material);
     });
-    group.userData.fadeMats = mats = own;
+    group.userData.ownMats = own;
   }
-  for (const m of mats) {
-    m.transparent = opacity < 1;
-    m.opacity = opacity;
-    m.depthWrite = opacity >= 1;
-  }
+  for (const [o, base] of own)
+    (o as THREE.Mesh).material = step >= FADE_STEPS ? base : fadedCopy(base, step);
 }
 
-/** Disposes the materials fadeGroup gave a wall. */
+/** Puts a wall's own materials back (the faded copies are shared, never its to dispose). */
 export function disposeFades(group: THREE.Group): void {
-  for (const m of (group.userData.fadeMats as THREE.Material[] | undefined) ?? []) m.dispose();
+  for (const [o, base] of (group.userData.ownMats as
+    Map<THREE.Object3D, THREE.Material> | undefined) ?? [])
+    (o as THREE.Mesh).material = base;
 }
 /** Higher than this (canvas px, risen), a surface over a sitter is a chair's back or a desk, never their seat. */
 export const SEAT_CAP = 70;

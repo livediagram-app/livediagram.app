@@ -45,13 +45,14 @@ function board(marks: Record<string, string> = {}, onPat = () => {}) {
 
 const bedOf = (id: string) => (id === 'bed' ? BED : undefined);
 
-function press(target: Element, type: string, x: number, y: number) {
+function press(target: Element, type: string, x: number, y: number, buttons = 0) {
   const e = new MouseEvent(type, {
     bubbles: true,
     cancelable: true,
     clientX: x,
     clientY: y,
     button: 0,
+    buttons,
   });
   target.dispatchEvent(e);
   return e;
@@ -130,6 +131,22 @@ describe('OfficeDogs', () => {
     press(main, 'pointercancel', at.x, at.y);
     press(main, 'pointerup', at.x, at.y);
     expect(pat).toHaveBeenCalledTimes(1);
+    dogs.dispose();
+  });
+
+  it('projects nothing on a move with a button held (a drag or a camera turn), so a turn forces no layout', () => {
+    const scene = new THREE.Scene();
+    const { main } = board();
+    const project = vi.fn((x: number, y: number) => ({ x, y }));
+    setReal3DProjector(project);
+    const dogs = new OfficeDogs(scene, main);
+    dogs.update(0, 0.016, bedOf);
+    const at = scene.children[0]!.position;
+    press(main, 'pointermove', at.x, at.y, 2);
+    expect(project).not.toHaveBeenCalled();
+    expect(main.style.cursor).toBe('');
+    press(main, 'pointermove', at.x, at.y);
+    expect(project).toHaveBeenCalled();
     dogs.dispose();
   });
 });

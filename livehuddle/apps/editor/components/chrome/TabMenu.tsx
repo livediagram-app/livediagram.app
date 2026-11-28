@@ -5,7 +5,7 @@ import {
 } from '@liveworkspace/workbench/components/chrome/TabMenu';
 import { MenuActionRow } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { lucideCalendarClock } from '@liveworkspace/icons/lucide';
-import { lucideGlyph } from '@livehuddle/ui';
+import { CountBadge, LockIcon, lucideGlyph } from '@livehuddle/ui';
 import { AddTabToDocumentDialog } from '@/components/dialogs/TabOrganiseDialogs';
 import { useSplitViewContext } from '@/components/split/SplitViewContext';
 
@@ -23,6 +23,7 @@ export function TabMenu({
   onCopyTo,
   onOpenAttendance,
   attendanceOnly = false,
+  unlockAll,
   ...menu
 }: Omit<TabMenuBindingProps, 'locked' | 'onToggleLock'> &
   TabMenuCopyToProps & {
@@ -30,11 +31,34 @@ export function TabMenu({
     // may not see it. `attendanceOnly` (a Participant, a tab-scoped link) makes it the menu's one row.
     onOpenAttendance?: (() => void) | undefined;
     attendanceOnly?: boolean;
+    // The canvas menu's Unlock All Elements (docs/specs/008-canvas/element-locking.md "Finding and unlocking it"):
+    // given only to the canvas right-click, and only while something on the tab is locked.
+    unlockAll?: { count: number; onUnlock: () => void } | undefined;
   }) {
   const split = useSplitViewContext();
   const attendanceRow = onOpenAttendance ? (
     <MenuActionRow plain icon={<AttendanceIcon />} label="Attendance" onClick={onOpenAttendance} />
   ) : null;
+  const unlockRow =
+    unlockAll && unlockAll.count > 0 ? (
+      <MenuActionRow
+        plain
+        icon={<LockIcon size={16} closed={false} />}
+        label="Unlock All Elements"
+        aside={<CountBadge count={unlockAll.count} />}
+        onClick={() => {
+          unlockAll.onUnlock();
+          menu.onClose();
+        }}
+      />
+    ) : null;
+  const ownRows =
+    attendanceRow || unlockRow ? (
+      <>
+        {unlockRow}
+        {attendanceRow}
+      </>
+    ) : null;
   return (
     <SharedTabMenu
       {...menu}
@@ -56,7 +80,7 @@ export function TabMenu({
       }}
       // A read-only session that may see Attendance gets that row alone: every other verb here changes the tab.
       only={attendanceOnly ? attendanceRow : undefined}
-      ownGroup={attendanceRow}
+      ownGroup={ownRows}
       connectedRows={attendanceRow}
     />
   );

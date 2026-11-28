@@ -81,8 +81,7 @@ describe('legacyHelpRedirect', () => {
       // Image and Link card left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md).
       ['/help/palette/tools/images/', '/help/palette/tools/'],
       ['/help/canvas/links/link-cards/', '/help/collaboration/'],
-      // Element and Tab Locking left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md).
-      ['/help/canvas/locking/', '/help/canvas/selecting-and-grouping/'],
+      // Tab Locking left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md); element locking came back.
       ['/help/tabs/locking-tabs/', '/help/tabs/using-tabs/'],
       // The Activity Panel was removed (docs/specs/012-collaboration/README.md); Undo / Redo moved to Canvas.
       ['/help/activity-panel/', '/help/canvas/undo/'],
@@ -207,6 +206,8 @@ describe('legacyHelpRedirect', () => {
       '/help/palette/behaviour/',
       '/help/palette/virtual-office/',
       '/help/collaboration/session-tools/',
+      // Locking Elements is livehuddle's again (docs/specs/008-canvas/element-locking.md).
+      '/help/canvas/locking/',
       '/self-hostingx/',
       '/help/self-hostingx/',
     ]) {

@@ -21,16 +21,19 @@ this is a Space's own: the choices a room or a piece has, beside the selection, 
 The same choices as the element menu's **Tools** sections, set through the same actions, each one undoable change
 applied to every selected room or piece:
 
-| Selected | Rows                                                                                                                         |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Rooms    | **Room name** (one room only). **Walls**: Solid, Glass. **Floor**: its five types. **Floor Colour**: the nine floor colours. |
-| Pieces   | **Type**: the kind's types; a type too wide for a Door's wall is offered disabled, as in the menu.                           |
+| Selected | Rows                                                                                                                                               |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rooms    | **Room name** and **Add Room Sign** (one room only). **Walls**: Solid, Glass. **Floor**: its five types. **Floor Colour**: the nine floor colours. |
+| Pieces   | **Type**: the kind's types; a type too wide for a Door's wall is offered disabled, as in the menu.                                                 |
 
 The first selected room's choices show as chosen; a type shows as chosen when every selected piece has it.
 
 - **Room name** leads while exactly one room is selected: the room's **Room name** field, as in its settings dialog
-  ([Office](../009-elements/office.md) "Room"). A selection of several rooms has no name field, since one name for
-  all of them is never what is meant.
+  ([Office](../009-elements/office.md) "Room"), with **Add Room Sign** (**Add Another Room Sign** once one is up)
+  under it, as in the element menu's Name section ([Office](../009-elements/office.md) "The name"): rooms draw no
+  name of their own, so the button that puts the name on a wall sits beside where it is typed (QA 2026-11-28: the
+  panel showed the name field alone, and the sign was only in the right-click menu). A selection of several rooms has
+  no name field, since one name for all of them is never what is meant.
 - **Walls and Floor are large tiles** (owner, 2026-11-27: "Make the floor type items larger so I can actually see
   them, same with walls"): each a picture of that wall or floor, the floor in the room's colour, with its name under
   it, the same tiles as the room's settings dialog (`RoomLookTiles`). Walls are two side by side; the five floor

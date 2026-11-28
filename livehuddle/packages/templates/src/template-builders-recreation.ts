@@ -15,7 +15,7 @@ import {
   type OfficePiece,
   type OfficeRoom,
 } from './template-office-parts';
-import { against, standAt, sofaOnRug } from './template-3d-place';
+import { against, standAt, sofaOnRug, BAR_STOOL_Y } from './template-3d-place';
 
 // A row of Bar Stools, their sitters facing up at the counter, models centred on `y`.
 function stools(xs: readonly number[], y: number): OfficePiece[] {
@@ -57,7 +57,7 @@ export function buildRooftopBar(cx: number, cy: number): Element[] {
         against('bar', 'n', 680, ROOF),
         against('drinks-fridge', 'n', 880, ROOF),
         standAt('tree', ROOF.w - 80, 130),
-        ...stools([350, 410, 470, 530, 590, 650, 710, 770], 128),
+        ...stools([350, 410, 470, 530, 590, 650, 710, 770], BAR_STOOL_Y),
         // Two lounges either side of the doorway.
         ...lounge(300, ROOF, 'right'),
         ...lounge(ROOF.w - 300, ROOF, 'left'),
@@ -102,7 +102,7 @@ export function buildCafe(cx: number, cy: number): Element[] {
       pieces: [
         // The counter with its stools, coffee and the fridge along the back wall.
         against('bar', 'n', 160, CAFE),
-        ...stools([70, 130, 190, 250], 128),
+        ...stools([70, 130, 190, 250], BAR_STOOL_Y),
         against('coffee-machine', 'n', 360, CAFE),
         against('drinks-fridge', 'n', 460, CAFE),
         // Two tables on the right, a pair of chairs facing each other in the middle.

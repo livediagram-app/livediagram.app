@@ -366,6 +366,16 @@ function spaceFloor(tab: WayTab): SpaceFloor {
 /** One board of a Signpost: the place it names and the way its arrow points. */
 export type SignpostBoard = { place: SpacePlace; dir: 'left' | 'right' };
 
+/** A board's name fits about this many characters at its size (flat and in Real 3D); a longer one is cut. */
+export const SIGNPOST_NAME_MAX = 13;
+
+/** A place's name as a Signpost's board shows it (team-pieces.md "Signpost"): a long one cut with an ellipsis. */
+export function signpostBoardName(name: string): string {
+  return name.length > SIGNPOST_NAME_MAX
+    ? `${name.slice(0, SIGNPOST_NAME_MAX - 1).trimEnd()}…`
+    : name;
+}
+
 /** Where a Signpost stands: the foot of its post, the middle of its blocking footprint (office-geometry). */
 export function signpostFoot(el: WayBox): WayPoint {
   return { x: el.x + el.width / 2, y: el.y + (el.height * 132) / 144 };

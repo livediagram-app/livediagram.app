@@ -28,6 +28,9 @@ describe('which pieces replay on a press', () => {
     expect(replays).toContain('world-clock');
     for (const k of ['hammock', 'podium', 'notice-board', 'calendar-wall', 'suggestion-box'])
       expect(replaysOnPress(k)).toBe(false);
+    // The four whose moment plays in the scene only keep their own press (a drink, a game, a seat).
+    for (const k of ['jukebox', 'arcade-machine', 'coffee-machine', 'ping-pong-table'])
+      expect(replaysOnPress(k)).toBe(false);
     // Not a moment piece at all.
     for (const k of ['chair', 'room', 'water-cooler']) expect(replaysOnPress(k)).toBe(false);
   });

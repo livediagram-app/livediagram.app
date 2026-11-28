@@ -12,7 +12,15 @@ import type { Element } from '@livehuddle/document';
 import type { OfficePiece } from './template-office-parts';
 import type { TemplateNote } from './template-notes';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
-import { against, besideX, belowY, standAt, withSigns, sofaOnRug } from './template-3d-place';
+import {
+  against,
+  besideX,
+  belowY,
+  standAt,
+  withSigns,
+  sofaOnRug,
+  BAR_STOOL_Y,
+} from './template-3d-place';
 
 const FOOD = { x: 75, y: 75, w: 875, h: 675 };
 const LOUNGE = { x: besideX(FOOD), y: 75, w: 500, h: 675 };
@@ -71,7 +79,9 @@ const rooms = (): IndoorRoom[] => [
       against('bar', 'n', 160, FOOD),
       against('coffee-machine', 'n', 360, FOOD),
       against('bar', 'n', 560, FOOD),
-      ...[70, 130, 190, 250, 470, 530, 590, 650].map((x) => standAt('bar-stool', x, 126, 's')),
+      ...[70, 130, 190, 250, 470, 530, 590, 650].map((x) =>
+        standAt('bar-stool', x, BAR_STOOL_Y, 's'),
+      ),
       { kind: 'meeting-table', x: 80, y: 380 },
       { kind: 'meeting-table', x: 440, y: 380 },
     ],

@@ -1,5 +1,5 @@
 import type { Dispatch, PointerEvent as ReactPointerEvent, RefObject, SetStateAction } from 'react';
-import { withAttachedDoors, isBoxed } from '@livehuddle/document';
+import { withAttachedDoors, withCarriedContents, isBoxed, isLocked } from '@livehuddle/document';
 import { type DragMode, type DragState, type ShapeBounds } from '@/lib/canvas';
 import type { EditorDragDeps } from './useEditorDrag.types';
 
@@ -23,6 +23,8 @@ export function useBoxedDragHandlers({
     if (d.editingId === elementId) return;
     const element = d.activeTab.elements.find((el) => el.id === elementId);
     if (!element || !isBoxed(element)) return;
+    // A locked element is never picked up (docs/specs/008-canvas/element-locking.md): its press went to the canvas.
+    if (isLocked(element)) return;
     // The selection as the press found it, before this press changes it.
     const { multiSelectedIds } = d.readSelection();
     d.setSelectedId(elementId);
@@ -45,10 +47,18 @@ export function useBoxedDragHandlers({
       ? new Set(multiSelectedIds)
       : new Set<string>([elementId]);
 
-    // A room's doors ride its move (docs/specs/009-elements/room-builder.md "Door"). Nothing else is carried: a stored
-    // lane or boundary is a retired placeholder that holds nothing (docs/specs/002-project-scope/not-in-livehuddle.md
-    // "The element engine", part 3).
-    const ids = mode === 'move' ? withAttachedDoors(d.activeTab.elements, baseIds) : baseIds;
+    // A room's doors ride its move (docs/specs/009-elements/room-builder.md "Door"), and so does what is in it: what
+    // stands on its floor, hangs on its walls and its signs, never a locked piece (docs/specs/009-elements/office.md
+    // "A Room carries what is in it"). A stored lane or boundary is a retired placeholder that holds nothing
+    // (docs/specs/002-project-scope/not-in-livehuddle.md "The element engine", part 3).
+    const carry =
+      mode === 'move'
+        ? withCarriedContents(
+            d.activeTab.elements,
+            withAttachedDoors(d.activeTab.elements, baseIds),
+          )
+        : null;
+    const ids = carry?.ids ?? baseIds;
 
     const startBounds = new Map<string, ShapeBounds>();
     for (const el of d.activeTab.elements) {
@@ -69,6 +79,7 @@ export function useBoxedDragHandlers({
       startBounds,
       startElements: d.activeTab.elements,
       aspectLocked: element.aspectLocked === true,
+      ...(carry?.carried.size ? { carriedIds: carry.carried } : {}),
     });
   };
 

@@ -82,7 +82,8 @@ centred and never mirrored, at every facing.
   with its day ("5 Nov") and **Remove**, the add box below theirs too. A **Refresh** fetches again: a drop is not sent
   live. The box reads **No notes yet** when empty.
 - **Up to 200 notes a box.** A full box refuses a drop (**The box is full. An Editor can empty it.**). A box never
-  closes otherwise: livehuddle has no element lock ([Element and Tab Locking](../002-project-scope/not-in-livehuddle.md#element-and-tab-locking)).
+  closes otherwise: a locked box still takes notes ([Element locking](../008-canvas/element-locking.md) keeps only the
+  pointer from picking it up).
 - **Where notes go**: deleting the box leaves its notes unread (undo brings the box back with them); they go with
   the tab or the Space. Removing a note removes it for good.
 - **A Space saved Offline** has nobody else to collect from: the box says **Share this Space to collect
@@ -102,6 +103,18 @@ A wooden signpost on a mound of grass: a post with a cap and up to three arrow b
   signpost walks to the top board's place.
 - **No places yet**: the boards stay blank and the signpost's tooltip says **No Places Yet: add a room, an office pod
   or a stage and it appears here.** A signpost with fewer than three places leaves the rest blank.
+- <a id="signpost-in-3d"></a>**In Real 3D** (the owner, 2026-11-28: "sign post doesn't seem to do anything, doesn't
+  have anything in each sign"): each board is an arm that turns on the post to point at its place, the way it lies
+  from the post's foot on the floor, so it points true whichever way the camera turns. Each arm carries its place's
+  name on both faces, never mirrored, in the [lettering Room Signs use](../008-canvas/3d-engine.md#room-names-read-in-3d)
+  (geometry, crisp at Walk zoom, built once per name), cut with an ellipsis as on the flat face. The arms are the
+  three nearest places, top to bottom, as above; a board with no place stays a blank board across the post. They
+  follow the tab: a room renamed, added, moved or deleted turns or renames them at the next build of the scene, and
+  only a signpost whose arms changed is built again.
+- **Pressing an arm in Real 3D** walks you to that arm's place: the press is told apart by the height it lands at on
+  the post (each arm its own band). A press on the post, its cap or its mound walks to the top arm's place.
+  Hovering an arm shows **Walk to Kitchen** beside the pointer; hovering a signpost with no places shows the No
+  Places Yet line.
 - It stores nothing: the places are the tab's, so every screen shows the same boards.
 - **Export** draws the post and its boards blank.
 

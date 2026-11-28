@@ -12,7 +12,7 @@ import type { Element } from '@livehuddle/document';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
 import type { TemplateNote } from './template-notes';
 import type { OfficePiece } from './template-office-parts';
-import { against, besideX, belowY, standAt, withSigns } from './template-3d-place';
+import { against, besideX, belowY, standAt, withSigns, BAR_STOOL_Y } from './template-3d-place';
 
 // A row of chairs facing up the room, models centred on `y`.
 const chairRow = (xs: readonly number[], y: number): OfficePiece[] =>
@@ -127,7 +127,7 @@ const galleryRooms = (): IndoorRoom[] => [
       // The café: a bar along the right wall with its stools, coffee beside it, the drinks fridge on the front wall,
       // and Bean Bags to sit on.
       against('bar', 'e', 300, FOYER),
-      ...[204, 268, 332, 396].map((y) => standAt('bar-stool', FOYER.w - 86, y, 'w')),
+      ...[204, 268, 332, 396].map((y) => standAt('bar-stool', FOYER.w - 146, y, 'w')),
       against('coffee-machine', 'e', 520, FOYER),
       against('drinks-fridge', 's', 2280, FOYER),
       ...beanBags(1860, 300),
@@ -268,7 +268,7 @@ const wellRooms = (): IndoorRoom[] => [
       against('notice-board', 'w', 470, LOBBY, { notes: WELL_NOTES }),
       // Clear of the corner where the Yoga Studio's and the Meditation Room's walls meet the lobby's.
       against('bar', 'n', 460, LOBBY),
-      ...[380, 440, 500, 560].map((x) => standAt('bar-stool', x, 126, 's')),
+      ...[380, 440, 500, 560].map((x) => standAt('bar-stool', x, BAR_STOOL_Y, 's')),
       against('drinks-fridge', 'n', 780, LOBBY),
       against('water-cooler', 'e', 200, LOBBY),
       standAt('hammock', 1300, 420),

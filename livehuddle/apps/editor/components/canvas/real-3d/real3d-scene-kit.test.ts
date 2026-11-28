@@ -80,28 +80,51 @@ describe('acrossFor', () => {
     expect(acrossFor(walls, -1)).toBe(odd);
     expect([...even, ...odd].toSorted()).toEqual(['h', 'v']);
   });
+
+  // 3d-view.md "Everything turns together": a right-drag leaves the turn between quarters; its nearest quarter's set,
+  // never undefined (which threw in the frame loop and froze the scene while the floor turned).
+  it('takes a free turn between quarters to its nearest quarter', () => {
+    const even = acrossFor(walls, 0);
+    const odd = acrossFor(walls, 1);
+    expect(acrossFor(walls, 0.3)).toBe(even);
+    expect(acrossFor(walls, 0.6)).toBe(odd);
+    expect(acrossFor(walls, -0.7)).toBe(odd);
+    expect(acrossFor(walls, 2.45)).toBe(even);
+  });
 });
 
 describe('fadeGroup', () => {
-  it('fades its own copies of the materials, shared between meshes, and back to solid', () => {
+  it('fades through shared copies of the materials, one a step, and back to its own', () => {
     const shared = new THREE.MeshBasicMaterial();
+    const glass = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.5 });
     const group = new THREE.Group();
     group.add(new THREE.Mesh(new THREE.BufferGeometry(), shared));
     group.add(new THREE.Mesh(new THREE.BufferGeometry(), shared));
-    group.add(new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial()));
+    group.add(new THREE.Mesh(new THREE.BufferGeometry(), glass));
     group.add(new THREE.Object3D());
     fadeGroup(group, 1);
-    expect(group.userData.fadeMats).toBeUndefined();
-    fadeGroup(group, 0.4);
-    const [a, b] = group.children as THREE.Mesh[];
+    expect(group.userData.ownMats).toBeUndefined();
+    fadeGroup(group, 0.5);
+    const [a, b, c] = group.children as THREE.Mesh[];
     expect(a!.material).not.toBe(shared);
     expect(a!.material).toBe(b!.material);
-    expect((a!.material as THREE.Material).opacity).toBe(0.4);
-    expect((a!.material as THREE.Material).transparent).toBe(true);
+    const faded = a!.material as THREE.Material;
+    expect(faded.opacity).toBeCloseTo(0.5);
+    expect(faded.transparent).toBe(true);
+    expect(faded.depthWrite).toBe(false);
+    // See-through glass fades from its own opacity.
+    expect((c!.material as THREE.Material).opacity).toBeCloseTo(0.25);
+    // Another wall at the same step shares the same copy: no new material.
+    const other = new THREE.Group();
+    other.add(new THREE.Mesh(new THREE.BufferGeometry(), shared));
+    fadeGroup(other, 0.5 + 0.01);
+    expect((other.children[0] as THREE.Mesh).material).toBe(faded);
     fadeGroup(group, 1);
-    expect((a!.material as THREE.Material).transparent).toBe(false);
-    expect((a!.material as THREE.Material).depthWrite).toBe(true);
+    expect(a!.material).toBe(shared);
+    expect(c!.material).toBe(glass);
+    fadeGroup(group, 0.2);
     disposeFades(group);
+    expect(a!.material).toBe(shared);
     disposeFades(new THREE.Group());
   });
 });

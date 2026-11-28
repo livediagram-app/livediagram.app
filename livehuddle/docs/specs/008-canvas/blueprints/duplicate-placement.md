@@ -40,11 +40,13 @@ Derived from [Canvas and palette](../canvas-and-palette.md) "Duplicate" and [Roo
    `DOOR_SNAP_REACH`.
 4. `groupDuplicateOffset(elements, ids)` for a multi-selection: the union of the originals' `elementBounds`, placed by
    `duplicateOffset` (never as a Room); `{ DUPLICATE_GAP, DUPLICATE_GAP }` when none of the ids is on the tab. The hook
-   moves every copy by it through `duplicateElements`, then `snapMovedDoors` over the copies: a wall piece riding a
+   moves every copy (of the ids and what they carry, `withRoomContents`) by it through `duplicateElements`, selecting
+   the copies of the ids alone, then `snapMovedDoors` over the copies: a wall piece riding a
    copied Room is already on that Room's wall (a no-op), one whose Room stayed behind snaps onto a wall in reach.
-5. A single Room or Corridor (Work Tracker 1452): `duplicateWithWallPieces(source, elements)` takes the move
-   `placeDuplicate` gives the Room's copy, then copies the Room and every wall piece standing on its walls
-   (`withAttachedDoors(elements, {source.id})`) through `duplicateElements` by that same move, so each wall piece
+5. A single Room, Corridor or Office Pod (Work Tracker 1452): `duplicateWithWallPieces(source, elements)` takes the
+   move `placeDuplicate` gives the Room's copy, then copies the Room, every wall piece standing on its walls and
+   everything it carries (`withRoomContents(elements, {source.id})`: `withCarriedContents` over `withAttachedDoors`,
+   the set a move takes, never a locked piece) through `duplicateElements` by that same move, so each wall piece
    lands on the copy's same wall at the same place, with a fresh id and `freshCopyFields`. A copied wall piece whose
    centre stands nearer than half the two widths to a wall piece already on the tab (the copy shares the original's
    wall, where the original's own Door already stands) is dropped. It returns the copies, the Room's first; the hook
@@ -105,6 +107,8 @@ Work Tracker 849 (spec "Selection popover", "It never covers what you just dupli
 | The copy is selected                                                                   | `hooks/canvas/useElementDuplication.test.tsx`               |
 | A Room or a Corridor brings its Doors and Windows; one on a shared wall is not stacked | `lib/duplicate-placement.test.ts` "duplicateWithWallPieces" |
 | The Room and its Doors are one commit, so one Undo                                     | `hooks/canvas/useElementDuplication.test.tsx`               |
+| A Room's copy brings its furniture and hung pieces; a locked one stays behind          | `lib/duplicate-placement.test.ts` "duplicateWithWallPieces" |
+| A multi-selection and a copy brings each room's contents                               | `hooks/canvas/useElementDuplication.test.tsx`               |
 | Budget on 5,000 pieces                                                                 | `lib/duplicate-placement.test.ts` "duplicateOffset budget"  |
 
 ## Constants and configuration

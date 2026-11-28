@@ -18,8 +18,8 @@ six [rooms](../009-elements/office.md#room) either side of a corridor, every doo
 | Bottom | **Lounge**       | A bookshelf, the office's Notice Board with four notes pinned, a sofa on a rug and two chairs, a Jukebox, and the office dog's [Pet Bed](../009-elements/workday-pieces.md#pet-bed-and-its-dog)                                                                                  |
 | Bottom | **Focus Room**   | One desk on its own, a Nap Pod (Focusing), a Phone Booth (Busy), a bookshelf and a plant                                                                                                                                                                                         |
 
-A [Room Sign](../009-elements/screen-and-room-sign.md) stands right of the Meeting Room's and the Focus Room's doors, so
-a passer-by sees who is in and [knocks](knock.md). Every room has a reason to walk to it (Work Tracker 1076): the front
+A [Room Sign](../009-elements/screen-and-room-sign.md) hangs inside the Meeting Room and the Focus Room by their
+doors, on a wall that stays up in Edit, so whoever comes in sees who is in and a passer-by [knocks](knock.md). Every room has a reason to walk to it (Work Tracker 1076): the front
 desk's bell, a desk, the Screen, coffee and the box, the board, the music and the dog, a nap or a call.
 
 In the middle of the corridor, between the Desks' door and the Lounge's: an [Avatar Pad](../009-elements/avatar-pad.md),
@@ -51,7 +51,7 @@ three (`template-builders-spaces.ts`):
   bar (coffee machine, water cooler, plant), a lounge (a sofa and two chairs round a rug), a bookshelf, and two
   **phone booths** along the right, small rooms each holding a [Phone Booth](../009-elements/workday-pieces.md#phone-booth)
   for a call away from the floor. Since Work Tracker 1076 the floor is wider for a glass **Meeting Room** (a Meeting
-  Table, a Screen, a Room Sign on its front wall by the door) above the Lockers, and a members' **Notice Board** with three notes pinned.
+  Table, a Screen, a Room Sign inside it by the door) above the Lockers, and a members' **Notice Board** with three notes pinned.
 - **Team Pod**: one room for a small team: a cluster of four desks, a meeting table for the stand-up, a coffee
   machine, a plant and a bookshelf, a **Clock** on the wall, a **Phone Booth** for a call away from
   the team and a **Timer** inside the pod, on the floor between the table and the bookshelf, for the stand-up (Work Tracker 1076; it stood outside the right wall, half hidden by it in 3D, until QA 2026-11-27); the **Team Board** of four stickies that
@@ -152,11 +152,11 @@ What every campus shares:
   network that reaches the gate. Paths join as [Garden Path](../009-elements/office.md#garden-path) says: a path that
   meets another ends under it, and where two would cross they meet at a round plaza (a fountain plaza, or a small
   junction), so no stone ever lies under another path or a piece.
-- **Every room is signed.** A [Room Sign](../009-elements/screen-and-room-sign.md#room-sign) 88 px wide stands beside
-  each Door's path: on the lawn against a side or bottom wall, or on the face of a back wall (right of the Door, clear
-  of the room's name), so its centre is within the 64 px a sign reaches for its room's floor. A walk
-  keeps far enough from the wall (110 px from a side wall, 72 px from a top or bottom one) that the sign stands clear of
-  it.
+- **Every room is signed.** A [Room Sign](../009-elements/screen-and-room-sign.md#room-sign) 88 px wide hangs inside
+  each room by its Door, on a wall that stays up in Edit ([Room Sign](../009-elements/screen-and-room-sign.md#room-sign)
+  "It hangs inside"): beside a side or back wall's Door on that wall's inside face, and for a bottom wall's Door on
+  the side wall by the front corner. A walk keeps 107 px from a side wall and 72 px from a top or bottom one, a strip of
+  lawn either side of each Door's path.
 - **The arrival point.** The Avatar Pad waits in the site's main hall (the Auditorium, the Main Hall, the Town Hall,
   the Lecture Hall), in the aisle among its rows ([Where a Space's pad
   stands](../009-elements/avatar-pad.md#where-a-spaces-pad-stands)), and a [Directory](../009-elements/directory.md)
@@ -301,7 +301,7 @@ Work Tracker 1076). Each one has:
 
 - **An arrival**: an [Avatar Pad](../009-elements/avatar-pad.md) in the middle of the action.
 - **Meeting spaces with doors**: a room people meet in has walls and a Door, so it is a call of its own
-  ([Rooms are calls](meeting-rooms-and-stage.md)); where people knock, a Room Sign stands beside its Door
+  ([Rooms are calls](meeting-rooms-and-stage.md)); where people knock, a Room Sign hangs inside by its Door
   ([Knock](knock.md)). A sign reads the innermost room it stands in, so in a Space that is one big room (the Coworking
   Space) a nested room's sign hangs on that room's own wall face, inside its box. The open-air Spaces meet in their
   Summer House, bandstand or tents.

@@ -154,7 +154,10 @@ const label = (el: ShapeElement) =>
 
 // A wall piece hung on its face, as the 3D view hangs it (scene-pieces.ts hungFrame): its back on the face, along the
 // wall about its middle, a board's depth or its own footprint's.
-function hungBox(el: ShapeElement, face: { line: number; vertical: boolean; dir: 1 | -1 }): Box {
+export function hungBox(
+  el: ShapeElement,
+  face: { line: number; vertical: boolean; dir: 1 | -1 },
+): Box {
   const model = modelFloorBox(el);
   const turns = turnsWithFacing(el.shape);
   const depth = turns ? (face.vertical ? model.width : model.height) : 6;

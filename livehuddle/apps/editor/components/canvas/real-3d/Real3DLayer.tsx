@@ -31,7 +31,7 @@ import { wallHeldPieces } from '@/lib/real-3d/wall-held-pieces';
 import { clipMatrix, scaleZ } from '@/lib/real-3d/projection';
 import { setEye } from './scene-look';
 import { contactShadows } from './contact-shadows';
-import { floorHeightAt, modelled, padTops, piecesMesh } from '@/lib/real-3d/scene-pieces';
+import { floorHeightAt, padTops, piecesMesh } from '@/lib/real-3d/scene-pieces';
 import { AVATAR_PAD_HEIGHT } from '@/lib/real-3d/models/pad';
 import { RISE } from '@/lib/real-3d/models/kit';
 import { grassKey, onLawn } from '@/lib/real-3d/scene-grass';
@@ -73,11 +73,15 @@ import {
   type SceneState,
 } from './real3d-scene-kit';
 import { useReal3DEngine } from './useReal3DEngine';
+import { eachFrameEnd, frameDue } from './frame-end';
 import { useSceneWalls } from './useSceneWalls';
+import { useWallsFollowDrag } from './useWallsFollowDrag';
+import { wallMoves } from '@/lib/real-3d/wall-drag';
 import { useSceneClocks } from './useSceneClocks';
 import { usePlacingPreview } from './usePlacingPreview';
 import { useSceneGrass } from './useSceneGrass';
 import { useSceneSelection } from './useSceneSelection';
+import { useLiftedPieces } from './useLiftedPieces';
 
 type Props = {
   elements: readonly Element[];
@@ -89,6 +93,8 @@ type Props = {
   paletteKey: string;
   /** Whose pictures the Posters read (docs/specs/009-elements/poster.md); absent, they hang empty. */
   pictureSource?: PosterPictureSource;
+  /** The Space's own floor is Grass: a room standing on it, in no other building, has a roof (3d-view.md). */
+  grassFloor?: boolean;
 };
 
 export default function Real3DLayer({
@@ -97,6 +103,7 @@ export default function Real3DLayer({
   turn,
   paletteKey,
   pictureSource,
+  grassFloor = false,
 }: Props) {
   // A drag draws where the pieces are going as it goes (drag-preview.ts), not only once it lands (the owner,
   // 2026-11-27: "I don't see where I am dragging them to").
@@ -116,12 +123,27 @@ export default function Real3DLayer({
   useEffect(() => {
     turnRef.current = turn;
   }, [turn]);
+  // While a selection is dragged, resized or reshaped the pieces' one geometry stays as the gesture found it: the
+  // pieces the gesture changes are lifted out of it and drawn on their own each tick (below), so a tick costs those
+  // pieces, not the whole scene. It is rebuilt once when the gesture ends.
+  const moving = selectionMoving(useCanvasGesture());
+  const [frozen, setFrozen] = useState<readonly Element[] | null>(null);
+  if (moving && !frozen) setFrozen(board);
+  if (!moving && frozen) setFrozen(null);
+  const pieceBase = moving ? (frozen ?? elements) : elements;
+  // A move takes the walls and roofs built for the board it started on with it (useWallsFollowDrag), so they are
+  // built from that board until it lets go; a resize or a turn builds them from the board as it is.
+  const wallMoved = useMemo(
+    () => (moving && frozen ? wallMoves(frozen, elements) : null),
+    [moving, frozen, elements],
+  );
+  const wallBase = frozen && wallMoved ? frozen : elements;
   // Lawns grow real blades (grass-field.ts) in place of the stood-up rows of the old view.
   // Walls, roofs and rooms kept by their content, so a board change that moves no wall (a piece dragged, a note
   // typed) keeps the same ones and rebuilds none of them.
   const wallsKey = useMemo(
-    () => JSON.stringify(spaceWalls(elements).filter((w) => w.kind !== 'grass')),
-    [elements],
+    () => JSON.stringify(spaceWalls(wallBase).filter((w) => w.kind !== 'grass')),
+    [wallBase],
   );
   const walls = useMemo(() => JSON.parse(wallsKey) as ReturnType<typeof spaceWalls>, [wallsKey]);
   // The blades take the lawn's colour as the floor draws it on this paper (light or dark), so they regrow with it.
@@ -140,9 +162,12 @@ export default function Real3DLayer({
     roadsRef.current = roads;
   }, [roads]);
   const lawnKey = useMemo(() => `${surface}|${grassKey(elements)}`, [elements, surface]);
-  const roofsKey = useMemo(() => JSON.stringify(spaceRoofs(elements)), [elements]);
+  const roofsKey = useMemo(
+    () => JSON.stringify(spaceRoofs(wallBase, { grassFloor })),
+    [wallBase, grassFloor],
+  );
   const roofs = useMemo(() => JSON.parse(roofsKey) as ReturnType<typeof spaceRoofs>, [roofsKey]);
-  const roomsKey = useMemo(() => JSON.stringify(spaceRooms(elements)), [elements]);
+  const roomsKey = useMemo(() => JSON.stringify(spaceRooms(wallBase)), [wallBase]);
   const rooms = useMemo(() => JSON.parse(roomsKey) as ReturnType<typeof spaceRooms>, [roomsKey]);
 
   // The Posters' pictures, quads of their own over their frames (poster-pictures.ts).
@@ -169,7 +194,8 @@ export default function Real3DLayer({
   const screensRef = useRef<DeskScreens | null>(null);
   // The pieces hung on each wall, which go with it when it is cut down (wall-held-pieces.ts), and those hidden now
   // with what puts each back.
-  const heldOnWalls = useMemo(() => wallHeldPieces(walls, elements), [walls, elements]);
+  // Found from the board the pieces were built from, so a drag's ticks never search the walls again.
+  const heldOnWalls = useMemo(() => wallHeldPieces(walls, pieceBase), [walls, pieceBase]);
   const heldRef = useRef(heldOnWalls);
   const hiddenHeld = useRef(new Map<string, () => void>());
   useEffect(() => {
@@ -185,14 +211,7 @@ export default function Real3DLayer({
   /** Re-marks the selection when the pieces (and so their boxes) are rebuilt. */
   const markSelection = useRef<() => void>(() => {});
   useSceneWalls(engineRef, canvasRef, staticRef, walls, roofs, paletteKey);
-  // While a selection is dragged, resized or reshaped the pieces' one geometry stays as the gesture found it: the
-  // pieces the gesture changes are lifted out of it and drawn on their own each tick (below), so a tick costs those
-  // pieces, not the whole scene. It is rebuilt once when the gesture ends.
-  const moving = selectionMoving(useCanvasGesture());
-  const [frozen, setFrozen] = useState<readonly Element[] | null>(null);
-  if (moving && !frozen) setFrozen(board);
-  if (!moving && frozen) setFrozen(null);
-  const pieceBase = moving ? (frozen ?? elements) : elements;
+  useWallsFollowDrag(staticRef, wallMoved, walls);
   // The pieces: one geometry, each piece's model kept between changes (scene-pieces.ts).
   useEffect(() => {
     const elements = pieceBase;
@@ -246,7 +265,8 @@ export default function Real3DLayer({
       const write = (fill: Float32Array | null) => {
         if (fill) arr.set(fill, from);
         else arr.fill(0, from, to);
-        attr.clearUpdateRanges();
+        // Added to the ranges already waiting (three clears them once uploaded): clearing them here kept only the
+        // last of several pieces lifted in one tick, so a room's carried pieces stayed drawn where they started.
         attr.addUpdateRange(from, to - from);
         attr.needsUpdate = true;
       };
@@ -287,64 +307,24 @@ export default function Real3DLayer({
   }, [engineRef, pieceBase, paletteKey, posters]);
 
   // The pieces a gesture is changing, drawn on their own over the frozen geometry they are lifted out of.
-  const liftedRef = useRef(new Map<string, () => void>());
-  useEffect(() => {
-    const e = engineRef.current;
-    if (!e || !frozen) return;
-    const before = new Map(frozen.map((el) => [el.id, el] as const));
-    const changed = elements.filter((el) => before.get(el.id) !== el && modelled(el));
-    if (!changed.length) return;
-    const st = staticRef.current;
-    for (const el of changed)
-      if (!liftedRef.current.has(el.id)) liftedRef.current.set(el.id, st.lift(el.id));
-    const built = piecesMesh(changed);
-    const group = buildGroup(built, e.mats);
-    // Their contact shadows go with them (the frozen ones are hidden as each is lifted).
-    const kinds = new Map(
-      changed.map((el) => [el.id, el.type === 'shape' ? el.shape : ''] as const),
-    );
-    const grounding = contactShadows(
-      built.bounds,
-      (x, y) => onLawn(elements, x, y),
-      (id) => kinds.get(id),
-    );
-    group.group.add(grounding.object);
-    e.scene.add(group.group);
-    // A Poster's picture rides with its frame.
-    posters.move(built.posterPictures);
-    idleRef.current?.move(built.screenFaces);
-    const saved = new Map<string, PieceBounds | undefined>();
-    for (const b of built.bounds) {
-      saved.set(b.id, st.boundsById.get(b.id));
-      st.boundsById.set(b.id, b);
-    }
-    markSelection.current();
-    return () => {
-      e.scene.remove(group.group);
-      group.dispose();
-      grounding.dispose();
-      for (const [id, b] of saved) if (b) st.boundsById.set(id, b);
-      posters.restore(built.posterPictures.keys());
-      const back = new Map<string, readonly number[]>();
-      for (const id of built.screenFaces.keys()) {
-        const c = idlePlaces.current.get(id);
-        if (c) back.set(id, c);
-      }
-      idleRef.current?.move(back);
-    };
-  }, [engineRef, elements, frozen, posters]);
+  useLiftedPieces(
+    engineRef,
+    staticRef,
+    frozen,
+    elements,
+    posters,
+    idleRef,
+    idlePlaces,
+    markSelection,
+  );
   useSceneClocks(engineRef, staticRef, elements, pieceBase, paletteKey);
   usePlacingPreview(engineRef, canvasRef, staticRef, elements, walls);
-  // The gesture over: what was lifted goes back (the geometry is rebuilt from the board as it now is).
-  useEffect(() => {
-    if (frozen) return;
-    for (const back of liftedRef.current.values()) back();
-    liftedRef.current.clear();
-  }, [frozen]);
-
   const grassRef = useSceneGrass(engineRef, elementsRef, surfaceRef, lawnKey);
 
-  useSceneSelection(engineRef, staticRef, markSelection, selectionStore);
+  useSceneSelection(engineRef, staticRef, markSelection, selectionStore, elementsRef);
+  // A selected Room's outline and grips follow it as it moves or is resized (selection-marks.ts: a cheap key check
+  // when nothing selected changed).
+  useEffect(() => markSelection.current(), [elements]);
 
   // The frame loop: the camera from the stage, the characters from their walkers, the cut-away from your feet.
   useEffect(() => {
@@ -373,11 +353,19 @@ export default function Real3DLayer({
         seenSeq.set(id, p.seq);
         const el = s.byId.get(id);
         if (!el || el.type !== 'shape' || !hasMoment(el.shape)) continue;
-        fx.start(el, el.shape, p.side, selfFeet, () => s.lift(id), performance.now());
+        fx.start(
+          el,
+          el.shape,
+          p.side,
+          selfFeet,
+          () => s.lift(id),
+          performance.now(),
+          // A wall piece plays on the wall it hangs on.
+          elementsRef.current,
+        );
       }
     });
     const shadowGeo = new THREE.CircleGeometry(1, 16);
-    let raf = 0;
     let lastSize = '';
     const head = new THREE.Vector3();
     const ndc = new THREE.Vector3();
@@ -405,30 +393,46 @@ export default function Real3DLayer({
     const stir = () => {
       busyUntil = performance.now() + CALM_AFTER_MS;
     };
+    // The view's box, measured once it changes, never each frame (a read after the frame's writes forced a layout).
+    let box: { w: number; h: number; rect: DOMRect } | null = null;
+    const restale = () => void (box = null);
+    const boxRo = new ResizeObserver(restale);
+    boxRo.observe(main);
+    window.addEventListener('scroll', restale, { capture: true, passive: true });
     main.addEventListener('pointermove', stir, { passive: true });
     main.addEventListener('pointerdown', stir, { passive: true });
     main.addEventListener('wheel', stir, { passive: true });
     window.addEventListener('keydown', stir);
 
+    // Runs after the frame's other callbacks (frame-end.ts), so the view it reads is the one this frame paints.
     const frame = () => {
-      raf = requestAnimationFrame(frame);
       const e = engineRef.current;
       if (!e) return;
       const now = performance.now();
+      const stage = main.querySelector<HTMLElement>('[data-space-stage]:not([data-space-overlay])');
+      const world = stage?.querySelector<HTMLElement>('[data-canvas-content]');
+      if (!stage || !world) return;
+      box ??= { w: main.clientWidth, h: main.clientHeight, rect: main.getBoundingClientRect() };
+      const { w, h } = box;
+      const ws = getComputedStyle(world);
+      const clip = clipMatrix(getComputedStyle(stage).transform, ws.transform, scaleZ(ws.scale), {
+        width: w,
+        height: h,
+      });
+      const clipKey = Array.from(clip, (v) => v.toFixed(5)).join(',');
+      const viewMoved = clipKey !== lastClip;
+      if (viewMoved) {
+        lastClip = clipKey;
+        stir();
+      }
       const busy = now < busyUntil;
-      const gap = busy ? 1000 / 60 : 1000 / 30;
-      // A little early is fine: a screen's frames never land exactly on the gap.
-      if (now - lastTime < gap - 3) return;
+      // The camera is never paced: a frame whose view moved draws, so the scene never trails the floor.
+      if (!frameDue(now - lastTime, busy, viewMoved)) return;
       // Only frames paced at 60 judge the device: a calm frame is slow on purpose.
       if (busy && wasBusy) governor.frame(now - lastTime);
       wasBusy = busy;
       const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
-      const stage = main.querySelector<HTMLElement>('[data-space-stage]:not([data-space-overlay])');
-      const world = stage?.querySelector<HTMLElement>('[data-canvas-content]');
-      if (!stage || !world) return;
-      const w = main.clientWidth;
-      const h = main.clientHeight;
       const ratio = Math.min(MAX_RATIO, governor.ratio, window.devicePixelRatio || 1);
       const sizeKey = `${w}x${h}x${ratio}`;
       if (sizeKey !== lastSize) {
@@ -437,16 +441,6 @@ export default function Real3DLayer({
         e.renderer.domElement.dataset.quality = String(ratio);
         e.renderer.setSize(w, h, false);
         e.outline.setSize(w * ratio, h * ratio);
-      }
-      const ws = getComputedStyle(world);
-      const clip = clipMatrix(getComputedStyle(stage).transform, ws.transform, scaleZ(ws.scale), {
-        width: w,
-        height: h,
-      });
-      const clipKey = Array.from(clip, (v) => v.toFixed(5)).join(',');
-      if (clipKey !== lastClip) {
-        lastClip = clipKey;
-        stir();
       }
       e.camera.projectionMatrix.fromArray(clip);
       // The canvas's zoom (its world's scale), which the overlay's cards are drawn at.
@@ -583,7 +577,7 @@ export default function Real3DLayer({
       // in front of what you look at fade and the roofs over it lift (3d-view.md "Editing in 3D").
       let focus = self;
       if (!focus) {
-        const r = main.getBoundingClientRect();
+        const r = box.rect;
         focus = floorPointer(r.left + r.width / 2, r.top + r.height / 2) ?? null;
       }
       // The walls in front of you, and any in your way, fade; the roof over you, and any in your way, is lifted off.
@@ -635,6 +629,8 @@ export default function Real3DLayer({
           w.want = cut.has(id) || nowMs - w.seen < REGROW_DELAY_MS ? 1 : 0;
           if (w.cut === w.want) continue;
           stir();
+          // Its first fade may draw a step's faded material for the first time: the warm-up looks this frame.
+          if (w.cut === 0) e.warmup.touch();
           w.cut = w.want > w.cut ? Math.min(1, w.cut + step) : Math.max(0, w.cut - step);
           const t = w.cut * w.cut * (3 - 2 * w.cut);
           const away = !!w.group.userData.placingHidden;
@@ -732,9 +728,11 @@ export default function Real3DLayer({
         canvas.setAttribute('data-real-3d-ready', '');
       }
     };
-    raf = requestAnimationFrame(frame);
+    const stopFrames = eachFrameEnd(frame);
     return () => {
-      cancelAnimationFrame(raf);
+      stopFrames();
+      boxRo.disconnect();
+      window.removeEventListener('scroll', restale, { capture: true });
       main.removeEventListener('pointermove', stir);
       main.removeEventListener('pointerdown', stir);
       main.removeEventListener('wheel', stir);

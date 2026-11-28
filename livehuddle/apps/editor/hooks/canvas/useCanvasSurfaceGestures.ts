@@ -31,7 +31,9 @@ import {
   isFrontPiece,
   isInPlacePress,
   pressPieceMain,
+  pressSignpostArm,
 } from '@/lib/avatar-click-intent';
+import { signpostArmPressedAt } from '@/lib/real-3d/signpost-arms';
 import { frontWalkPoint } from '@/lib/front-walk-point';
 import { elementAt, onPaintedText } from '@/lib/avatar-press-target';
 import { avatarMomentPress, replayMoment } from '@/lib/avatar-moment-press';
@@ -49,6 +51,19 @@ const inCornerCluster = (target: EventTarget | null): boolean =>
  * What floats over the canvas with presses of its own, so a press on it is never a walk (Avatar mode): the Receptionist and his
  * bubble too (docs/specs/008-canvas/receptionist.md "Asking the Receptionist").
  */
+/**
+ * A press on the content layer itself, or one that came up through a locked element (docs/specs/008-canvas/
+ * element-locking.md "What a lock does on the canvas"), which lets its press through to the canvas. A finger's press
+ * there already pans (pan-through), so it is not one.
+ */
+export const isCanvasPress = (e: {
+  target: EventTarget | null;
+  currentTarget: EventTarget | null;
+  nativeEvent: Event;
+}): boolean =>
+  e.target === e.currentTarget ||
+  (!!(e.target as Element | null)?.closest?.('[data-element-locked]') && !isPanThrough(e));
+
 const CHROME_OVER_CANVAS =
   '[data-talking-bars], [data-call-bubbles], [data-call-maximised], [data-receptionist], [data-receptionist-bubble]';
 
@@ -309,8 +324,13 @@ export function useCanvasSurfaceGestures({
           // lib/avatar-click-intent `avatarPressOutcome`).
           const kind = hit ? elementClickKind(hit) : null;
           // Pressing the main action is the test for having one: only a `use` piece's is pressed.
+          // A Signpost's arm in Real 3D is told by the height the press meets it at (team-pieces.md "In Real 3D").
+          const pressMain = (id: string) =>
+            kind === 'signpost'
+              ? pressSignpostArm(id, signpostArmPressedAt(clientX, clientY, id))
+              : pressPieceMain(id);
           const outcome = hit
-            ? avatarPressOutcome(kind, avatarClickIntent(kind) === 'use' && pressPieceMain(hit.id))
+            ? avatarPressOutcome(kind, avatarClickIntent(kind) === 'use' && pressMain(hit.id))
             : 'walk';
           if (hit && outcome !== 'walk') {
             if (outcome === 'read') onReadElement?.(hit.id);
@@ -509,7 +529,7 @@ export function useCanvasSurfaceGestures({
   };
 
   const onWrapperPointerDown = (e: ReactPointerEvent) => {
-    if (e.target !== e.currentTarget) return;
+    if (!isCanvasPress(e)) return;
     // Primary button only — see the outer handler: a right-click
     // must reach onContextMenu without arming a marquee whose
     // pointerup would deselect and close the menu instantly.
@@ -539,7 +559,7 @@ export function useCanvasSurfaceGestures({
   };
 
   const onWrapperDoubleClick = (e: ReactMouseEvent) => {
-    if (e.target !== e.currentTarget) return;
+    if (!isCanvasPress(e)) return;
     const at = doublePressAt(e);
     if (at) onCanvasDoubleClick(at.x, at.y, pressedByFinger());
   };

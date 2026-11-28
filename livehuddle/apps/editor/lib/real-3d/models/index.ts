@@ -5,6 +5,7 @@ import { Builder, kindHeight, type ModelContext, type ModelTable } from './kit';
 import { FIRST_MODELS } from './first';
 import { SEATING_MODELS } from './seating';
 import { STORAGE_MODELS } from './storage';
+import { JUKEBOX_MODELS } from './jukebox';
 import { OUTDOOR_MODELS } from './outdoor';
 import { ROUNDED_MODELS } from './rounded';
 import { PAD_MODELS } from './pad';
@@ -21,6 +22,7 @@ export const MODELS: ModelTable = {
   ...FIRST_MODELS,
   ...SEATING_MODELS,
   ...STORAGE_MODELS,
+  ...JUKEBOX_MODELS,
   ...OUTDOOR_MODELS,
   ...ROUNDED_MODELS,
   ...PAD_MODELS,

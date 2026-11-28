@@ -169,8 +169,23 @@ A small plaque by a room's door: the room's name over a status line with a colou
 
 - **Default 120 × 64**, aspect locked. Placed freely beside a door (snapping onto the nearest Door or doorway is a
   follow-up, Not in scope). Not a destination, never blocks walking, takes no label of its own: its name is its room's.
-- **The name** is the room's label (a Room's name plate, "Kitchen"), an Office Pod's label or **Office Pod**, or
-  **No Room** when it has none.
+- **The name** is the room's label ("Kitchen"), **Room** for an unnamed room, an Office Pod's label or **Office Pod**,
+  or **No Room** when it has none. A room draws no name plate of its own, so its Room Signs are where its name reads
+  on a wall ([Office](office.md#the-name)).
+- **Added from the room's menu**: a room's element menu holds **Add Room Sign** (an Editor's, in Edit), which hangs
+  one flush on the inside face of its back wall and selects it to drag along any wall ([Office](office.md#the-name)).
+  A spot another wall piece already holds is passed over for the next free one along the wall.
+- **It hangs inside** (the owner, 2026-11-28: a sign on a front wall's outside face was hidden in Edit, which cuts
+  that wall down): every Room Sign a preset or a template puts up hangs inside the room it names, on a wall that stays
+  up in Edit: beside a Door in a side or back wall, on that wall's inside face; for a Door in the front wall, on the
+  inside face of the side wall on the sign's side of the Door, by the front corner (36 px up from the room's front
+  edge, clear of the front wall). Never on the front wall, never outside the room, and never over another piece,
+  in plan or as the 3D view hangs it. A template opened out to its roomier size (template-roomy.ts) whose sign no
+  longer hangs so tries the spots inside in turn, up the side wall on its side from the front corner, then the other
+  side wall, then along the back wall's standing face, and takes the first where it hangs well and still reads its
+  room (`hangSignsInside` in `@livehuddle/templates`; a test checks every template's every tab). A sign beside its
+  Door follows the Door as a room opens out; one by the front corner, away from its Door, keeps its place on its
+  wall.
 - **The status**, from presence alone, the same on every machine:
   - **Free** (a green dot): nobody is inside.
   - **In Use** (an amber dot) with the number of people inside, "In Use · 3", and on the line under it how long it has
@@ -218,6 +233,7 @@ reads live: it changes as people come and go, and its time ticks once a minute w
 | Act                                                 | Editor | Participant | Viewer |
 | --------------------------------------------------- | ------ | ----------- | ------ |
 | Place, move, resize, delete a Screen or Room Sign   | Yes    | No          | No     |
+| Add Room Sign from a room's menu                    | Yes    | No          | No     |
 | Choose or clear a Screen's file or video            | Yes    | No          | No     |
 | Show This Tab on the Screen                         | Yes    | No          | No     |
 | See a Screen (share, video poster, idle) and a Sign | Yes    | Yes         | Yes    |

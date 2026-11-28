@@ -17,8 +17,7 @@ import {
 } from '@/lib/space-3d/space-3d-cutaway';
 import { useStandingPieces } from './useStandingPieces';
 import { arrivalIntroPlaying } from '@/lib/space-3d/arrival-intro';
-import { useSpace3DTurn } from './useSpace3DView';
-import { turnQuarter } from '@/lib/space-3d/space-3d-turn';
+import { useSpace3DQuarter } from './useSpace3DView';
 import { wallColourVars } from '@/lib/space-3d/space-3d-wall-colour';
 
 export function Space3DWalls({
@@ -38,7 +37,7 @@ export function Space3DWalls({
 }) {
   const viewport = useViewportStore();
   // The camera's quarter turns (3d-view.md "Turning the camera"): turned, the area reaches every way.
-  const turned = turnQuarter(useSpace3DTurn()) !== 0;
+  const turned = useSpace3DQuarter() !== 0;
   const [ahead, setArea] = useState<SpaceArea>(() => viewArea(viewport.get(), size));
   // Turned, the same middle reaches as far ahead every way.
   const area = useMemo(() => (turned ? turnedArea(ahead) : ahead), [ahead, turned]);

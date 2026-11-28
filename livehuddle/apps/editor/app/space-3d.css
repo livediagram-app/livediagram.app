@@ -332,6 +332,17 @@
 [data-real-3d] [data-real-3d-modelled] {
   visibility: hidden;
 }
+/* A hidden piece's drawing never shows the camera's turn, so it keeps one of its own: the turn a right-drag writes
+   each move then restyles only what shows, not every hidden drawing under the stage (about 2,500 elements and 15 ms a
+   move on the Virtual Office, measured 2026-11-28; 3d-engine.md "Performance"). */
+[data-real-3d]
+  [data-space-stands]:not([data-space-stands='inside'], [data-space-stands='raised'])
+  > * {
+  --space-turn: 0deg;
+  --space-tilt: 0deg;
+  --space-face: 0 0 1 0deg;
+  --space-foot-shift: 0px 0px;
+}
 /* The scene fades in once its first frame has drawn (its programs compile off the main thread first, 3d-engine.md
    "Performance"), so the floor never shows a half-built scene. */
 [data-real-3d-canvas] {

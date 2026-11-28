@@ -1,10 +1,18 @@
 'use client';
 
-// The social pieces' settings in the element menu (docs/specs/009-elements/social-pieces.md): a Jukebox's source
-// (the Clock has nothing to set). Typed locally and committed with Set or Enter, like the Screen's link. Only an
+// The social pieces' settings in the element menu (docs/specs/009-elements/social-pieces.md): a Jukebox's source, one
+// of its built-in tunes or a link (the Clock has nothing to set). Typed locally and committed with Set or Enter, like the Screen's link. Only an
 // Editor's menu renders them (EditorContextMenuHost hands a Participant or a Viewer its own short menu).
 import { useState, type KeyboardEvent } from 'react';
-import { isJukeboxSource, JUKEBOX_SOURCE_MAX, type ShapeElement } from '@livehuddle/document';
+import {
+  isJukeboxSource,
+  JUKEBOX_SOURCE_MAX,
+  JUKEBOX_TUNES,
+  jukeboxPlays,
+  jukeboxTuneOf,
+  jukeboxTuneSource,
+  type ShapeElement,
+} from '@livehuddle/document';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
 import { ToolsMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
@@ -42,7 +50,10 @@ export function JukeboxMenuSection({
   onSetSource: (source: string | undefined) => void;
 }) {
   const saved = target.jukeboxSource ?? '';
-  const [draft, setDraft] = useFollowingDraft(`${target.id}\u0000${saved}`, () => saved);
+  // The tune playing (the first when none is set), or null while a link plays.
+  const tune = jukeboxTuneOf(jukeboxPlays(saved));
+  const link = tune ? '' : saved;
+  const [draft, setDraft] = useFollowingDraft(`${target.id}\u0000${saved}`, () => link);
   const [error, setError] = useState(false);
   const url = normalised(draft);
   const commit = () => {
@@ -54,9 +65,48 @@ export function JukeboxMenuSection({
     setError(false);
     if (url !== saved) onSetSource(url);
   };
+  const pick = (source: string) => {
+    setDraft('');
+    setError(false);
+    if (source !== saved) onSetSource(source);
+  };
   return (
     <MenuAccordionSection title="Jukebox" icon={<ToolsMenuGlyph />} {...sectionProps('jukebox')}>
       <div className="px-3 pt-1">
+        <p
+          id={`${target.id}-tunes`}
+          className="text-[10px] font-medium text-slate-500 dark:text-slate-400"
+        >
+          Tunes
+        </p>
+        <div
+          role="radiogroup"
+          aria-labelledby={`${target.id}-tunes`}
+          className="mt-1 mb-2 flex flex-col"
+        >
+          {JUKEBOX_TUNES.map((t) => {
+            const on = tune?.id === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => pick(jukeboxTuneSource(t.id))}
+                className={`flex h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-left text-[11px] transition ${
+                  on
+                    ? 'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-900/40 dark:text-brand-200'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span aria-hidden className="w-3 text-center">
+                  {on ? '♪' : ''}
+                </span>
+                {t.name}
+              </button>
+            );
+          })}
+        </div>
         <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
           Music Link
           <input
@@ -77,14 +127,14 @@ export function JukeboxMenuSection({
           </p>
         ) : null}
         <p className="pt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
-          Use music you have the rights to share. People hear it in this jukebox&apos;s room once
-          they press Play on it.
+          Or a link to music you have the rights to share. People hear it in this jukebox&apos;s
+          room once they press Play on it.
         </p>
         <div className="flex gap-1.5 py-2">
           <button
             type="button"
             onClick={commit}
-            disabled={!url || url === saved}
+            disabled={!url || url === link}
             className={`${PRIMARY} flex-1`}
           >
             Set

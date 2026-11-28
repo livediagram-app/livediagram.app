@@ -11,7 +11,7 @@
 import type { Element } from '@livehuddle/document';
 import type { OfficePiece } from './template-office-parts';
 import { campusPlan, run, type CampusRoom } from './template-campus-parts';
-import { against, besideX, standAt } from './template-3d-place';
+import { against, besideX, standAt, BAR_STOOL_Y } from './template-3d-place';
 
 // A path two characters wide, side by side with room to pass.
 const PATH = 112;
@@ -44,7 +44,7 @@ const rooms = (): CampusRoom[] => [
     pieces: [
       against('bar', 'n', 180, TIKI),
       against('drinks-fridge', 'n', 360, TIKI),
-      ...[90, 150, 210, 270].map((x) => standAt('bar-stool', x, 126, 's')),
+      ...[90, 150, 210, 270].map((x) => standAt('bar-stool', x, BAR_STOOL_Y, 's')),
       against('jukebox', 'n', 590, TIKI),
       against('plant', 's', 590, TIKI),
     ],

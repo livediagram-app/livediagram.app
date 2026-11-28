@@ -5,7 +5,7 @@ import { ROOM_BACK_FACE, ROOM_WALL } from '@livehuddle/avatar/office-geometry';
 import { WALL_RISE } from '../real-3d/models/kit';
 // space-3d-turn before space-3d-camera: they import each other, and the turn's tilt store reads the camera's resting
 // tilt as it loads.
-import { boxToCamera, toCamera } from './space-3d-turn';
+import { boxToCamera, toCamera, turnQuarter } from './space-3d-turn';
 import { SPACE_3D_TILT_DEG } from './space-3d-camera';
 import { SPACE_WALL_HEIGHT, type SpaceWall } from './space-3d-walls';
 
@@ -130,7 +130,7 @@ function roomsNear(rooms: readonly SpaceRoom[], feet: Point): SpaceRoom[] {
 
 /** Whether a wall is one of the room's own: its walls, or a doorway or window standing on its edge. */
 function inRoomWall(wall: SpaceWall, room: SpaceRoom): boolean {
-  if (wall.id.startsWith(`${room.id}:`)) return true;
+  if (wall.id.startsWith(`${room.id}:`) || wall.shared?.includes(room.id)) return true;
   if (wall.kind !== 'doorway' && wall.kind !== 'window') return false;
   const m = { x: (wall.a.x + wall.b.x) / 2, y: (wall.a.y + wall.b.y) / 2 };
   const { x, y, width, height } = room;
@@ -155,7 +155,8 @@ function inRoomWall(wall: SpaceWall, room: SpaceRoom): boolean {
 export function acrossView(wall: { a: Point; b: Point }, turn = 0): boolean {
   const dx = Math.abs(wall.b.x - wall.a.x);
   const dy = Math.abs(wall.b.y - wall.a.y);
-  return turn % 2 === 0 ? dx >= dy : dy >= dx;
+  // A free turn between quarters takes its nearest quarter.
+  return turnQuarter(turn) % 2 === 0 ? dx >= dy : dy >= dx;
 }
 
 /**
@@ -261,11 +262,16 @@ export function frontWallIds(
     if (wall.kind === 'grass' || wall.kind === 'fence' || wall.kind === 'picket') continue;
     if (!acrossView(wall, turn)) continue;
     const at = ((wall.a.x + wall.b.x) / 2) * toward.x + ((wall.a.y + wall.b.y) / 2) * toward.y;
-    for (let i = 0; i < rooms.length; i++)
-      if (at > middles[i]! && inRoomWall(wall, rooms[i]!)) {
-        ids.add(wall.id);
-        break;
-      }
+    // On the camera's side of every room it belongs to: a shared wall that is one room's back wall stands
+    // (3d-view.md "Rooms that meet share a wall").
+    let front = false;
+    let back = false;
+    for (let i = 0; i < rooms.length && !back; i++) {
+      if (!inRoomWall(wall, rooms[i]!)) continue;
+      if (at > middles[i]!) front = true;
+      else back = true;
+    }
+    if (front && !back) ids.add(wall.id);
   }
   frontMemo = { walls, rooms, turn, ids };
   return ids;

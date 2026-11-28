@@ -2,7 +2,7 @@ import {
   clampScreenBox,
   isFixedSizeElement,
   rotationOf,
-  sharesWallsByBox,
+  sharesWallLines,
 } from '@livehuddle/document';
 import {
   alignmentGuides,
@@ -17,6 +17,7 @@ import {
   type BoxedElement,
   type DistributionGuide,
   type Element,
+  type ShapeElement,
   type TextElement,
 } from '@livehuddle/document';
 import { hugResizedText, hugsText, type MeasureTextBlock } from '@/lib/text-hug';
@@ -65,11 +66,11 @@ const FIXED_SIGN: Partial<Record<DragMode, { sx: number; sy: number }>> = {
   'resize-nw': { sx: 1, sy: 1 },
 };
 
-// Whether the element is a rectangular Room, which snaps wall to wall (a custom room's walls are not on its box).
-function isBoxRoomId(elements: readonly Element[], id: string): boolean {
+// The element when it snaps wall to wall: a rectangular Room, a Corridor or an Office Pod (office.md "Corridors and pods
+// too"). A custom room's or a turned one's walls are not on its box (office.md "A Room turns"): it snaps by its edges.
+function wallLinePieceById(elements: readonly Element[], id: string): Element | null {
   const el = elements.find((e) => e.id === id);
-  // A custom room's or a turned room's walls are not on its box (office.md "A Room turns"): it snaps by its edges only.
-  return !!el && sharesWallsByBox(el);
+  return el && sharesWallLines(el) ? el : null;
 }
 
 // Resolve one move frame: snap the primary's candidate bounds to align
@@ -115,8 +116,9 @@ export function resolveBoxedMove({
   const edge = snapToAlignment(candidate, aligned, memberIds, ALIGN_SNAP_THRESHOLD);
   // A room also snaps wall to wall (docs/specs/009-elements/office.md "Rooms line up"): sharing a neighbour's wall
   // line, within its wider reach, wins its axis over the box-edge snap, since box edge to box edge is a double wall.
-  const walls = isBoxRoomId(elements, primaryId)
-    ? snapRoomWalls(candidate, elements, memberIds, ROOM_WALL_SNAP_THRESHOLD)
+  const piece = wallLinePieceById(elements, primaryId);
+  const walls = piece
+    ? snapRoomWalls(candidate, elements, memberIds, ROOM_WALL_SNAP_THRESHOLD, piece)
     : null;
   const wallX = !!walls?.snappedX;
   const wallY = !!walls?.snappedY;
@@ -124,7 +126,11 @@ export function resolveBoxedMove({
   // its axis over an edge alignment, since lining up against the wall is what placing a piece by it is for.
   const primary = elements.find((el) => el.id === primaryId);
   const face = snapsToWalls(primary)
-    ? wallSnap(candidate, elements, memberIds, undefined, viewFocus())
+    ? wallSnap(candidate, elements, memberIds, undefined, viewFocus(), {
+        piece: primary as ShapeElement,
+        // Where it stands now: the face it is on holds it (3d-view.md "Furniture snaps to walls").
+        held: primary as ShapeElement,
+      })
     : null;
   const snap = {
     dx: face?.dx ?? (wallX ? walls.dx : edge.dx),
@@ -161,8 +167,8 @@ export function resolveBoxedMove({
         ...alignmentGuides(landed, aligned, memberIds),
         // The shared wall line, when a wall snap placed the room.
         ...(walls && (wallX || wallY)
-          ? snapRoomWalls(landed, elements, memberIds, 0.5).guides.filter((g) =>
-              g.axis === 'x' ? wallX : wallY,
+          ? snapRoomWalls(landed, elements, memberIds, 0.5, piece ?? undefined).guides.filter(
+              (g) => (g.axis === 'x' ? wallX : wallY),
             )
           : []),
       ]
@@ -305,8 +311,15 @@ export function resolveBoxedResize({
     // A room's moving wall also lands on a neighbouring room's wall line (docs/specs/009-elements/office.md "Rooms
     // line up"), from the raw drag so the box-edge snap above cannot pull it a wall's width off.
     const walls =
-      snapMode && !noSnap && !constrain && isBoxRoomId(elements, primaryId)
-        ? snapRoomWallsResize(raw, snapMode, elements, memberIds, ROOM_WALL_SNAP_THRESHOLD)
+      snapMode && !noSnap && !constrain && wallLinePieceById(elements, primaryId)
+        ? snapRoomWallsResize(
+            raw,
+            snapMode,
+            elements,
+            memberIds,
+            ROOM_WALL_SNAP_THRESHOLD,
+            wallLinePieceById(elements, primaryId) ?? undefined,
+          )
         : null;
     const wallSnapped = !!walls && walls.guides.length > 0;
     const next = wallSnapped ? walls.bounds : edgeNext;

@@ -34,7 +34,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'What is livehuddle?',
-        a: 'A free, real-time Space to meet your team in. Open a Space and you walk in as your own little character, find the team in a virtual office, a team pod or an all-hands hall, and gather round the table, with sticky notes on the walls and a Timer or a Stopwatch in the room when the meeting needs one. Share a link and everyone is in the same Space, live, with no account needed.',
+        a: 'A free, real-time Space to meet your team in. Open a Space and you walk in as your own little character, find the team in a virtual office, a team pod or an all-hands hall, and gather round the table, with Notice Boards on the walls for the notes and a Timer or a Stopwatch in the room when the meeting needs one. Share a link and everyone is in the same Space, live, with no account needed.',
       },
       {
         q: 'Do I need an account to use livehuddle?',
@@ -133,7 +133,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: 'creating',
     title: 'Creating',
-    blurb: 'Templates, stickies, themes and the palette.',
+    blurb: 'Templates, themes and the palette.',
     icon: lucideGlyph(lucideShapes, ICON),
     items: [
       {
@@ -146,7 +146,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Do I need to switch modes?',
-        a: 'No. Every tab in livehuddle is a Space: the rooms and furniture, sticky notes, text, stickers and the Timer and Stopwatch sit on one palette. Pick Avatar on the toolbar to walk, and any other tool to put something on the walls.',
+        a: 'No. Every tab in livehuddle is a Space: the rooms and furniture, Notice Boards, stickers and the Timer and Stopwatch sit on one palette. Pick Avatar on the toolbar to walk, and any other tool to put something on the walls.',
       },
       {
         q: 'Can I organise a big space?',
@@ -262,7 +262,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Where do a meeting’s notes and actions go?',
-        a: 'Where the work lives. On a call started from your other work, the host’s Wrap Up writes the summary to a page in a liveknowledge knowledgebase, drafted by Write With AI from the notes on the walls if you like, and sends the actions to a liveplanner plan. In any Space, Send to Plan turns the stickies you pick into cards on a liveplanner board.',
+        a: 'Where the work lives. On a call started from your other work, the host’s Wrap Up writes the summary to a page in a liveknowledge knowledgebase, drafted by Write With AI from the notes pinned on the Space’s Notice Boards if you like, the actions with who owns them among them. In any Space, the notes stay on its Notice Boards for the next meeting.',
       },
       {
         q: 'Can I knock before walking in on a meeting?',
@@ -338,7 +338,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Can I ask AI about a Space?',
-        a: 'Yes, once you sign in. Ask AI, in the Tools, answers a question from the open space’s own words, such as its sticky notes and text, and shows where each answer came from. It runs on built-in AI with a daily allowance, or on your own or your team’s AI key.',
+        a: 'Yes, once you sign in. Ask AI, in the Tools, answers a question from the open space’s own words, such as its rooms’ names and the words on its pieces, and shows where each answer came from. It runs on built-in AI with a daily allowance, or on your own or your team’s AI key.',
       },
       {
         q: 'Is there an API?',

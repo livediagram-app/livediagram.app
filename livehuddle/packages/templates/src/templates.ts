@@ -101,7 +101,7 @@ export const TEMPLATES: TemplateDescriptor[] = [
     kind: 'team-pod',
     title: 'Team Pod',
     description:
-      'A small team’s corner: four desks together, a table for the stand-up and a team board.',
+      'A small team’s corner: four desks together, a table for the stand-up and a timer to keep it short.',
     extra: true,
   },
   {

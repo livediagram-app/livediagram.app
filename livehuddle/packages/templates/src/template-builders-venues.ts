@@ -13,7 +13,15 @@ import type { Element } from '@livehuddle/document';
 import type { OfficePiece } from './template-office-parts';
 import type { TemplateNote } from './template-notes';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
-import { against, besideX, belowY, standAt, withSigns, sofaOnRug } from './template-3d-place';
+import {
+  against,
+  besideX,
+  belowY,
+  standAt,
+  withSigns,
+  sofaOnRug,
+  BAR_STOOL_Y,
+} from './template-3d-place';
 
 const HALL = { x: 75, y: 75, w: 1400, h: 1000 };
 const GREEN = { x: besideX(HALL), y: 75, w: 650, h: 450 };
@@ -70,7 +78,7 @@ const rooms = (): IndoorRoom[] => [
       against('drinks-fridge', 'n', 140, BAR),
       against('drinks-cabinet', 'n', 240, BAR),
       against('bar', 'n', 400, BAR),
-      ...[310, 370, 430, 490].map((x) => standAt('bar-stool', x, 126, 's')),
+      ...[310, 370, 430, 490].map((x) => standAt('bar-stool', x, BAR_STOOL_Y, 's')),
       against('plant', 'n', 600, BAR),
       // A sofa on the right wall over its rug.
       ...sofaOnRug('e', 400, BAR, { w: 140, h: 200 }),

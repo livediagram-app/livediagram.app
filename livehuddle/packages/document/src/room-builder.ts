@@ -116,9 +116,11 @@ export function isWallPiece(el: Element): el is ShapeElement {
   return el.type === 'shape' && (el.shape === 'door' || el.shape === 'window');
 }
 
-// Whether `p` is on the floor of a room or a corridor: a rectangle's interior, a custom room's outline, a corridor's
-// floor, each turned by the piece's rotation (corridor.md "It turns", office.md "A Room turns").
-function onFloorOf(piece: ShapeElement, canvasPoint: OutlinePoint): boolean {
+/**
+ * Whether `p` is on the floor of a room or a corridor: a rectangle's interior, a custom room's outline, a corridor's
+ * floor, each turned by the piece's rotation (corridor.md "It turns", office.md "A Room turns").
+ */
+export function onFloorOf(piece: ShapeElement, canvasPoint: OutlinePoint): boolean {
   const turn = (-(piece.rotation ?? 0) * Math.PI) / 180;
   const cx = piece.x + piece.width / 2;
   const cy = piece.y + piece.height / 2;

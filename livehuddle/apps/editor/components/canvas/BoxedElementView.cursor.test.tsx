@@ -51,9 +51,14 @@ describe('the move cursor', () => {
     expect(cls).toContain('cursor-default');
   });
 
-  // not-in-livehuddle.md "Element and Tab Locking": what was saved locked behaves as unlocked.
-  it('is the move cursor on an element saved locked', () => {
-    expect(wrapperFor({ readOnly: false, locked: true }).className).toContain('cursor-move');
+  // docs/specs/008-canvas/element-locking.md: a press on a locked element is the canvas's, so it wears the canvas's
+  // cursor and is marked for the canvas to take its press.
+  it('wears no cursor of its own when locked, and is marked locked', () => {
+    const wrapper = wrapperFor({ readOnly: false, locked: true });
+    expect(wrapper.className).not.toMatch(/cursor-(move|default|not-allowed|text)/);
+    expect(wrapper.hasAttribute('data-element-locked')).toBe(true);
+    expect(wrapper.querySelector('[data-locked-mark]')).not.toBeNull();
+    expect(wrapperFor({ readOnly: false }).hasAttribute('data-element-locked')).toBe(false);
   });
 });
 

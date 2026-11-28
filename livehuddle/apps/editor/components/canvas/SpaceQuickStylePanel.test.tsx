@@ -25,6 +25,7 @@ const actions = vi.hoisted(() => ({
   setRoomFloorColourSelected: vi.fn(),
   setPieceTypeSelected: vi.fn(),
   commitLabel: vi.fn(),
+  addRoomSign: vi.fn(),
 }));
 vi.mock('@/app/document/[id]/EditorContext', () => ({
   useEditorContext: () => ({
@@ -117,6 +118,17 @@ describe('SpaceQuickStylePanel', () => {
     fireEvent.change(name, { target: { value: 'Kitchen' } });
     fireEvent.keyDown(name, { key: 'Enter' });
     expect(actions.commitLabel).toHaveBeenCalledWith('r1', 'Kitchen');
+  });
+
+  // office.md "The name": the panel puts Add Room Sign under the name, as the element menu does (QA 2026-11-28).
+  it("adds a Room Sign from under one room's name, and none for several rooms", () => {
+    select('r1');
+    const { rerender } = render(<SpaceQuickStylePanel editing />);
+    fireEvent.click(within(panel()!).getByRole('button', { name: 'Add Room Sign' }));
+    expect(actions.addRoomSign).toHaveBeenCalledWith('r1');
+    select('r1', 'r2');
+    rerender(<SpaceQuickStylePanel editing />);
+    expect(within(panel()!).queryByRole('button', { name: /Room Sign/ })).toBeNull();
   });
 
   it('has no name field for several rooms, or where the session may not rename', () => {

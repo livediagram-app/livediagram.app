@@ -46,7 +46,7 @@ export const AVATAR_FLYOUT_WIDTH_CLASS: Record<AvatarPaletteCategoryId, string> 
 
 // The preview card beside a flyout (docs/specs/008-canvas/avatar-mode.md "The preview, beside the flyout"): its
 // design width, the gap it keeps from the flyout, and the room it keeps from the window's edge.
-export const PREVIEW_PX = 208;
+export const PREVIEW_PX = 288;
 export const PREVIEW_GAP_PX = 8;
 export const PREVIEW_EDGE_PX = 8;
 

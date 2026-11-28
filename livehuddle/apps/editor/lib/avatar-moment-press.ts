@@ -5,6 +5,7 @@ import { avatarClickIntent } from '@/lib/avatar-click-intent';
 import {
   hasMoment,
   inMomentReach,
+  momentInSceneOnly,
   MOMENT_MS,
   momentPiece,
   momentPlaying,
@@ -28,6 +29,8 @@ export type MomentPress = { id: string; kind: MomentKind; side: Side };
 export function replaysOnPress(kind: string): kind is MomentKind {
   return (
     hasMoment(kind) &&
+    // A press on the Coffee Machine, the Arcade Machine and the rest stays theirs (piece-moments.md).
+    !momentInSceneOnly(kind) &&
     avatarClickIntent(kind) === 'walk' &&
     !isSeatingShape(kind) &&
     !isFixedSeatShape(kind)

@@ -146,9 +146,9 @@ describe('the office pieces', () => {
     }
   });
 
-  it('makes a room any rectangle, named Room, its doorway in the front wall', () => {
+  it('makes a room any rectangle, unnamed, its doorway in the front wall', () => {
     const room = createShape('room', 0, 0);
-    expect(room).toMatchObject({ label: 'Room', roomDoor: 's' });
+    expect(room).toMatchObject({ label: '', roomDoor: 's' });
     expect(room.aspectLocked).toBeFalsy();
   });
 

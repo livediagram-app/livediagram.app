@@ -5,7 +5,7 @@
 type Picker = (
   clientX: number,
   clientY: number,
-) => { id: string | null; point: { x: number; y: number } } | null;
+) => { id: string | null; point: { x: number; y: number }; z?: number } | null;
 
 let picker: Picker | null = null;
 
@@ -48,6 +48,18 @@ export function real3DPieceAt(clientX: number, clientY: number): string | null {
   return picker ? (picker(clientX, clientY)?.id ?? null) : null;
 }
 
+/**
+ * How high above the floor a press meets the piece it lands on in Real 3D's scene (in the scene's risen canvas px),
+ * with that piece's id; null when it is over no piece or Real 3D is not drawing. A Signpost's arm is told by it.
+ */
+export function real3DPieceHitAt(
+  clientX: number,
+  clientY: number,
+): { id: string; z: number | null } | null {
+  const hit = picker ? picker(clientX, clientY) : null;
+  return hit?.id ? { id: hit.id, z: hit.z ?? null } : null;
+}
+
 // Each modelled piece's model box (piece-pick.ts), so what floats over a piece (the selection toolbar,
 // docs/specs/008-canvas/3d-view.md "Editing in 3D") sits over the model as drawn, not over its footprint.
 type ModelBox = {
@@ -76,8 +88,17 @@ export function subscribeReal3DModels(fn: () => void): () => void {
 }
 export const real3DModelsVersion = (): number => version;
 
-/** The corners (canvas x, y and height z) of these pieces' model boxes; empty for what is not modelled. */
-export function real3DCornersOf(ids: Iterable<string>): { x: number; y: number; z: number }[] {
+/**
+ * The corners (canvas x, y and height z) of these pieces' model boxes; empty for what is not modelled. `version` is
+ * real3DModelsVersion() as the caller's useSyncExternalStore read it: the React Compiler memoises a call by its
+ * arguments, so a component passing it gets fresh corners when the models are rebuilt (QA 2026-11-28: a Room Sign just
+ * added kept its toolbar over its footprint, on the sign, because the call was cached from before its model existed).
+ */
+export function real3DCornersOf(
+  ids: Iterable<string>,
+  version: number = real3DModelsVersion(),
+): { x: number; y: number; z: number }[] {
+  void version;
   const out: { x: number; y: number; z: number }[] = [];
   for (const id of ids) {
     const m = models.get(id);
@@ -94,9 +115,15 @@ export function real3DCornersOf(ids: Iterable<string>): { x: number; y: number; 
 
 // Aiming a wall piece (wall-aim.ts): the drawing layer answers where the sight line through a floor point first meets
 // a standing wall in its scene.
-type WallAim = (floor: { x: number; y: number }) => {
+type WallAim = (
+  floor: { x: number; y: number },
+  // The piece's kind: one that hangs on its wall never goes on a wall cut down out of the view's way.
+  shape?: string,
+) => {
   at: { x: number; y: number };
   toward: { x: number; y: number };
+  // The faces it may go on (snapToWallFace's `faceOk`).
+  faceOk?: (face: { line: number; vertical: boolean; lo: number; hi: number }) => boolean;
 } | null;
 let wallAim: WallAim | null = null;
 
@@ -110,6 +137,9 @@ export function setReal3DWallAim(next: WallAim | null): void {
  * it (docs/specs/009-elements/wall-pieces.md "Aimed at a wall in 3D"); null when it meets none or Real 3D is not
  * drawing.
  */
-export function real3DWallAim(floor: { x: number; y: number }): ReturnType<WallAim> {
-  return wallAim ? wallAim(floor) : null;
+export function real3DWallAim(
+  floor: { x: number; y: number },
+  shape?: string,
+): ReturnType<WallAim> {
+  return wallAim ? wallAim(floor, shape) : null;
 }

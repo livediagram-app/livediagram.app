@@ -480,6 +480,8 @@ describe('share roles in the room (docs/specs/013-workspace/share-roles.md)', ()
         tabId: 't',
         patch: { background: { pattern: 'grid', color: '#ffffff', patternColor: '#cbd5e1' } },
       },
+      // The Floor picker's pick (docs/specs/011-theme/floors.md "Share roles").
+      'change the floor': { kind: 'tab-meta', tabId: 't', patch: { backgroundPattern: 'grass' } },
       'replace the tab': { kind: 'tab', tabId: 't', tab: { id: 't', elements: [] } },
       'rename the document': { kind: 'document-meta', patch: { name: 'Mine' } },
     };

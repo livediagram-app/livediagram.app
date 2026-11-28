@@ -19,7 +19,27 @@ other places").
   (the face nearest the camera; a wall cut down is met only at its low height, a doorway only at its lintel), and it
   lands on that wall's face on the camera's side. Placing (a click, a drop, the preview) and dragging one both aim
   this way; where the sight line meets no wall, the floor point is used as before.
+- **Held on its wall** (the owner, 2026-11-28: "Poster can easily be put behind the wall I am facing by accident"):
+  in 3D a wall piece only ever goes on a face the camera sees. Where the sight line meets no wall it goes on the
+  nearest face turned toward the camera, never the far face of the wall beside its floor point, at any turn of the
+  view. Dragged, it stays on the face it is on and slides along it with the pointer; it moves to another face (round a
+  corner, or across the room) only once that face is 32 px nearer than its own, so it never flickers between two.
+  A wall piece never leaves the walls; only free-standing pieces come away from one ([3d-view.md](../008-canvas/3d-view.md)).
+- **Never on a wall cut down** (QA 2026-11-28: a Room Sign dragged toward the front of a room jumped onto the front
+  wall's outside face, which Edit cuts down out of the view's way, and vanished with it, over the door): a piece that
+  hangs on its wall (all but the Fireplace and the Bookshelf, which stand on the floor) goes down with a cut wall
+  ([3d-view.md](../008-canvas/3d-view.md) "Walls in front of you are cut away"), so in 3D it never goes on one. The
+  sight line passes over a cut wall for it, and of the faces turned toward the camera it takes only those of
+  standing walls (any face when no standing one is left).
 - **Moving one** snaps it the same way when the drag ends, so it slides from wall to wall.
+- **Never over another** (the owner, 2026-11-28: posters dropped on an occupied wall stacked): a wall piece placed
+  (a click, a drop from the palette, a drawn box) or let go after a drag where another wall piece already hangs on
+  the same wall face, overlapping it, slides along that face to the nearest free spot, as Add Another Room Sign
+  passes over a taken spot ([Screen and Room Sign](screen-and-room-sign.md#room-sign)): the free spots tried are just
+  past each piece already on the face (a 12 px gap), kept inside the wall's run, and the one nearest where it was let
+  go wins. With no free spot on the face it stays where it landed. Only on release: mid-drag it follows the pointer
+  over the others, and settles once when let go (`freeWallSpot` in `@livehuddle/document`). The preview while
+  placing shows the spot it settles on. A paste or a duplicate keeps its place.
 - **One already on a wall stays where it is**: its middle along the wall and its edge within 24 px of the wall's
   face (or anywhere on a back wall's standing face), on the room's side of it.
 - **No wall on the board**: it is placed where it was dropped, as before.

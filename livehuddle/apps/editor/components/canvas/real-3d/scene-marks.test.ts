@@ -7,7 +7,7 @@ import { createShape, type Element, type ShapeKind } from '@livehuddle/document'
 import { piecesMesh } from '@/lib/real-3d/scene-pieces';
 import { contactShadows } from './contact-shadows';
 import { deskScreens } from './desk-screens';
-import { SelectionMarks } from './selection-marks';
+import { footprintMarks, SelectionMarks } from './selection-marks';
 
 const piece = (shape: ShapeKind, x: number, y: number, extra: Partial<Element> = {}): Element =>
   ({ ...createShape(shape, x, y), id: shape, ...extra }) as Element;
@@ -107,6 +107,48 @@ describe('SelectionMarks', () => {
     marks.set(mesh.bounds.slice(0, 2));
     expect(marks.group.children[0]).toBe(lines);
     marks.set([]);
+    expect(marks.group.children).toHaveLength(0);
+    marks.dispose();
+  });
+});
+
+// QA 2026-11-28: a selected Room in 3D showed no outline, and its resize grips sat unseen under its walls.
+describe('SelectionMarks footprints', () => {
+  it('puts the four edge grips at the middles of a turned box, on the floor', () => {
+    const { grips, corners } = footprintMarks({
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 100,
+      rotation: 90,
+    });
+    const round = (ps: [number, number][]) => ps.map(([x, y]) => [Math.round(x), Math.round(y)]);
+    // Turned a quarter about (100, 50): the top edge's middle swings to the right of the middle.
+    expect(round(grips)).toEqual([
+      [150, 50],
+      [100, 150],
+      [50, 50],
+      [100, -50],
+    ]);
+    expect(corners).toHaveLength(4);
+  });
+
+  it('outlines a room and draws its grips over the scene, rebuilt only when it changes', () => {
+    const marks = new SelectionMarks();
+    const room = { x: 0, y: 0, width: 480, height: 320, rotation: 0 };
+    marks.set([], [room]);
+    const points = marks.group.children.filter((c) => c instanceof THREE.Points) as THREE.Points[];
+    expect(points).toHaveLength(2);
+    expect(points.every((p) => (p.material as THREE.PointsMaterial).depthTest === false)).toBe(
+      true,
+    );
+    expect(points[0]!.geometry.getAttribute('position').count).toBe(4);
+    const lines = marks.group.children.find((c) => c instanceof THREE.LineSegments)!;
+    marks.set([], [room]);
+    expect(marks.group.children.find((c) => c instanceof THREE.LineSegments)).toBe(lines);
+    marks.set([], [{ ...room, width: 500 }]);
+    expect(marks.group.children.find((c) => c instanceof THREE.LineSegments)).not.toBe(lines);
+    marks.set([], []);
     expect(marks.group.children).toHaveLength(0);
     marks.dispose();
   });

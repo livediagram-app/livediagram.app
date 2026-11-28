@@ -5,24 +5,26 @@
 
 import type { SpaceSceneSpec } from './hero-space-cast';
 
-// The Virtual Office's top row: the Desks room (x -375..400, its door at x -35..61) and the Meeting Room
-// (x 475..975, its door at x 665..785), both y -534..-109, and the corridor under them where the team's wall is.
+// The Virtual Office's top row: the Desks room (x -411..424, its door at x -42..54) and the Meeting Room
+// (x 414..974, its door at x 634..754), both y -526..-110, and the corridor under them where the team's wall is.
+// The Desks room's front row of desks seats face the room (y -325), its back row's face the wall (y -166); the
+// meeting table (x 578..810, y -409..-241) seats two each side and one at each end.
 const CORRIDOR_Y = -76;
 
 export const OFFICE: SpaceSceneSpec = {
   id: 'virtual-office',
   template: 'virtual-office',
-  stage: { x: -400, y: -565, width: 1400, height: 650 },
+  stage: { x: -420, y: -565, width: 1400, height: 650 },
   cast: [
     // Focusing at his desk, headphones on, for the whole scene.
     {
       name: 'Leo',
       colour: '#f59e0b',
       config: { gender: 'male', clothing: 'flannel', hair: 'curly', size: 'regular' },
-      from: { x: -295, y: -410 },
+      from: { x: -331.25, y: -324.88 },
       start: 0,
       path: [],
-      rest: 'up',
+      rest: 'down',
       sits: true,
       headphones: true,
     },
@@ -30,10 +32,10 @@ export const OFFICE: SpaceSceneSpec = {
       name: 'Ana',
       colour: '#8b5cf6',
       config: { gender: 'female', clothing: 'suit', hair: 'long', size: 'regular' },
-      from: { x: -55, y: -410 },
+      from: { x: -211.25, y: -324.88 },
       start: 0,
       path: [],
-      rest: 'up',
+      rest: 'down',
       sits: true,
     },
     // Waiting at the end of the meeting table.
@@ -41,7 +43,7 @@ export const OFFICE: SpaceSceneSpec = {
       name: 'Priya',
       colour: '#ec4899',
       config: { gender: 'female', clothing: 'jumper', hair: 'bob', size: 'regular' },
-      from: { x: 770, y: -382 },
+      from: { x: 788.75, y: -337.34 },
       start: 0,
       path: [],
       rest: 'left',
@@ -52,14 +54,12 @@ export const OFFICE: SpaceSceneSpec = {
       name: 'Maya',
       colour: '#10b981',
       config: { gender: 'female', clothing: 'tee', hair: 'ponytail', size: 'regular' },
-      from: { x: 43, y: -212 },
+      from: { x: 30, y: -200 },
       start: 0.4,
       path: [
-        { x: 43, y: CORRIDOR_Y },
-        { x: 685, y: CORRIDOR_Y },
-        { x: 685, y: -262 },
-        { x: 645, y: -262 },
-        { x: 645, y: -338 },
+        { x: 30, y: CORRIDOR_Y },
+        { x: 663.75, y: CORRIDOR_Y },
+        { x: 663.75, y: -293.34 },
       ],
       rest: 'up',
       sits: true,
@@ -68,13 +68,13 @@ export const OFFICE: SpaceSceneSpec = {
       name: 'Sam',
       colour: '#0ea5e9',
       config: { gender: 'male', clothing: 'hoodie', hair: 'short', size: 'regular' },
-      from: { x: -295, y: -215 },
+      from: { x: -91, y: -200 },
       start: 1.2,
       path: [
-        { x: 3, y: -215 },
-        { x: 3, y: CORRIDOR_Y },
-        { x: 705, y: CORRIDOR_Y },
-        { x: 705, y: -338 },
+        { x: -10, y: -200 },
+        { x: -10, y: CORRIDOR_Y },
+        { x: 723.75, y: CORRIDOR_Y },
+        { x: 723.75, y: -293.34 },
       ],
       rest: 'up',
       sits: true,
@@ -88,28 +88,6 @@ export const OFFICE: SpaceSceneSpec = {
     { who: 'Maya', text: 'On my way!', at: 7.6 },
     { who: 'Sam', text: 'Saved you a seat', at: 10.4 },
   ],
-  // The team's wall in the corridor under the Desks room: a row of notes under a heading, one still to write.
-  stickies: {
-    heading: { x: -371, y: -62, width: 320, label: 'Launch Week' },
-    notes: [
-      { x: -371, y: -30, size: 70, colour: '#fde68a', text: 'Demo at 3' },
-      { x: -289, y: -30, size: 70, colour: '#fbcfe8', text: 'Cake 🎂' },
-      { x: -207, y: -30, size: 70, colour: '#bbf7d0', text: 'Ship notes' },
-      { x: -125, y: -30, size: 70, colour: '#bae6fd' },
-    ],
-  },
-  board: {
-    stickies: {
-      demo: { x: -371, y: -30 },
-      cake: { x: -289, y: -30 },
-      ship: { x: -207, y: -30 },
-      live: { x: -125, y: -30 },
-    },
-    size: 70,
-    note: { sticky: 'live', text: 'Live Fri!', at: 6.2 },
-    fontSize: 12,
-    remote: { name: 'Kit', colour: '#14b8a6' },
-  },
 };
 
 // The All-Hands Hall's front: the stage (x -200..200, y -654..-494), and the front row of
@@ -133,12 +111,24 @@ export const HALL: SpaceSceneSpec = {
     // The front row, seated with their backs to us.
     ...(
       [
-        ['Maya', '#10b981', { gender: 'female', clothing: 'tee', hair: 'ponytail' }, -380, -298],
-        ['Jo', '#ef4444', { gender: 'male', clothing: 'stripes', hair: 'spiky' }, -295, -298],
-        ['Priya', '#ec4899', { gender: 'female', clothing: 'jumper', hair: 'bob' }, 147.5, -298],
-        ['Sam', '#0ea5e9', { gender: 'male', clothing: 'hoodie', hair: 'short' }, 317.5, -298],
-        ['Kit', '#14b8a6', { gender: 'female', clothing: 'dress', hair: 'afro' }, -465, -298],
-        ['Raj', '#6366f1', { gender: 'male', clothing: 'polo', hair: 'buzz' }, 232.5, -298],
+        [
+          'Maya',
+          '#10b981',
+          { gender: 'female', clothing: 'tee', hair: 'ponytail' },
+          -379.07,
+          -292.55,
+        ],
+        ['Jo', '#ef4444', { gender: 'male', clothing: 'stripes', hair: 'spiky' }, -294.07, -292.55],
+        [
+          'Priya',
+          '#ec4899',
+          { gender: 'female', clothing: 'jumper', hair: 'bob' },
+          147.21,
+          -292.55,
+        ],
+        ['Sam', '#0ea5e9', { gender: 'male', clothing: 'hoodie', hair: 'short' }, 317.21, -292.55],
+        ['Kit', '#14b8a6', { gender: 'female', clothing: 'dress', hair: 'afro' }, -464.07, -292.55],
+        ['Raj', '#6366f1', { gender: 'male', clothing: 'polo', hair: 'buzz' }, 232.21, -292.55],
       ] as const
     ).map(([name, colour, config, x, y]) => ({
       name,
@@ -158,8 +148,8 @@ export const HALL: SpaceSceneSpec = {
       from: { x: -31, y: -50 },
       start: 3.0,
       path: [
-        { x: -31, y: -298 },
-        { x: -210, y: -298 },
+        { x: -31, y: -292.55 },
+        { x: -209.07, y: -292.55 },
       ],
       rest: 'up',
       sits: true,
