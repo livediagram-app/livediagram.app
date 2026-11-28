@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createShape, turnPiece, type Element, type ShapeElement } from '@livehuddle/document';
 import { keepInRooms, modelExtent, settleReleased } from './room-clamp';
 import { wallSnap } from './wall-snap';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 // docs/specs/009-elements/office.md "Furniture stays inside its room", wall-pieces.md "Never over another".
 const at = (kind: string, id: string, x: number, y: number, more: Partial<ShapeElement> = {}) =>
@@ -82,9 +83,10 @@ describe('keepInRooms', () => {
     const els: Element[] = [room];
     for (let i = 0; i < 5000; i++) els.push(at('desk', `d${i}`, 560, (i % 30) * 10 + 40));
     const ids = new Set(els.map((e) => e.id));
-    const t = performance.now();
-    keepInRooms(els, ids);
-    expect(performance.now() - t).toBeLessThan(100);
+    const ms = cpuMsOf(() => {
+      keepInRooms(els, ids);
+    });
+    expect(ms).toBeLessThan(cpuBudgetMs(100));
   });
 });
 

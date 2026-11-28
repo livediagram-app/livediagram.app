@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createShape } from './shape-factory';
 import { freeWallSpot, overHungPiece, WALL_SPOT_GAP } from './wall-free-spot';
 import type { Element, ShapeElement } from './index';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 // docs/specs/009-elements/wall-pieces.md "Never over another".
 const at = (kind: string, id: string, x: number, y: number, more: Partial<ShapeElement> = {}) =>
@@ -58,8 +59,9 @@ describe('freeWallSpot', () => {
     const big = { ...room, width: 200_000 };
     const els: Element[] = [big];
     for (let i = 0; i < 2000; i++) els.push(poster(`p${i}`, i * 92));
-    const t = performance.now();
-    freeWallSpot(poster('new', 100), els);
-    expect(performance.now() - t).toBeLessThan(200);
+    const ms = cpuMsOf(() => {
+      freeWallSpot(poster('new', 100), els);
+    });
+    expect(ms).toBeLessThan(cpuBudgetMs(200));
   });
 });

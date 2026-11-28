@@ -15,6 +15,7 @@ import {
   type Tune,
 } from './sequencer';
 import { TUNES } from './tunes';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 const tiny = (over: Partial<Tune> = {}): Tune => ({
   id: 'tiny',
@@ -165,8 +166,9 @@ describe('the six tunes', () => {
   });
 
   it('compiles every tune in well under a frame', () => {
-    const t0 = performance.now();
-    for (const tune of Object.values(TUNES)) compileTune(tune);
-    expect(performance.now() - t0).toBeLessThan(50);
+    const ms = cpuMsOf(() => {
+      for (const tune of Object.values(TUNES)) compileTune(tune);
+    });
+    expect(ms).toBeLessThan(cpuBudgetMs(50));
   });
 });
