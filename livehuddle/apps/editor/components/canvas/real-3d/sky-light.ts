@@ -76,6 +76,8 @@ export class SkyLight {
         transparent: true,
         opacity: 0,
         depthWrite: false,
+        // The stage's projection mirrors the floor (scene-look.ts ownNormals): a floor-flat quad is seen from its back.
+        side: THREE.DoubleSide,
       });
     this.washOut = new THREE.Mesh(new THREE.BufferGeometry(), washMat());
     this.washIn = new THREE.Mesh(new THREE.BufferGeometry(), washMat());
@@ -93,6 +95,7 @@ export class SkyLight {
         transparent: true,
         opacity,
         depthWrite: false,
+        side: THREE.DoubleSide,
       });
     this.poolMat = glowMat(0);
     this.haloMat = glowMat(0);

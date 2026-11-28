@@ -159,6 +159,8 @@ const shader = (
     uniforms,
     transparent: true,
     depthWrite: false,
+    // The stage's projection mirrors the floor (scene-look.ts ownNormals): the rings and the clouds are seen from below.
+    side: THREE.DoubleSide,
   });
 
 /** A field's geometry: three floats a drop in `position`, room for the whole field, drawn as far as it is filled. */

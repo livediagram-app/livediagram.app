@@ -191,3 +191,28 @@ describe('the review pins', () => {
     expect(skyPins('')).toEqual({});
   });
 });
+
+describe('seen from above', () => {
+  // The stage's projection mirrors the floor (scene-look.ts ownNormals), so a quad lying flat on it is seen from its
+  // back: one-sided, three culls it and the night wash, the lamps' glow, the sun's shadows and the rain's rings vanish.
+  it('draws every flat piece of the light and the weather on both sides', () => {
+    const scene = new THREE.Scene();
+    const look = createLook(scene, renderer);
+    const sky = new SkyLight(scene, look);
+    sky.setRooms([ROOM]);
+    sky.setLamps([{ x: 10, y: 10, z: 90, halo: 26, px: 10, py: 10, poolZ: 0.6, pool: 60 }]);
+    const w = new WeatherLayers(scene);
+    w.set({ kind: 'rain', amount: 1 });
+    const meshes: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      if (o instanceof THREE.Mesh) meshes.push(o as THREE.Object3D);
+    });
+    // The washes, the pools, the halos, the catcher, the rings and the clouds.
+    expect(meshes.length).toBeGreaterThanOrEqual(7);
+    for (const m of meshes)
+      expect(((m as THREE.Mesh).material as THREE.Material).side).toBe(THREE.DoubleSide);
+    w.dispose();
+    sky.dispose();
+    look.dispose();
+  });
+});

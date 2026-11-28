@@ -100,7 +100,8 @@ export function createLook(scene: THREE.Scene, renderer: THREE.WebGLRenderer): L
   sc.far = 4000;
   const catcher = new THREE.Mesh(
     new THREE.PlaneGeometry(SUN_REACH * 2, SUN_REACH * 2),
-    new THREE.ShadowMaterial({ color: 0x1c2433, opacity: 0.34 }),
+    // Both sides: the stage's projection mirrors the floor, so the catcher is seen from its back.
+    new THREE.ShadowMaterial({ color: 0x1c2433, opacity: 0.34, side: THREE.DoubleSide }),
   );
   catcher.receiveShadow = true;
   catcher.frustumCulled = false;

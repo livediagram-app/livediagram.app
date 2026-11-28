@@ -68,6 +68,8 @@ type ModelBox = {
   x1: number;
   y0: number;
   y1: number;
+  /** Its lowest point: above the floor for a piece hung on a wall. */
+  z0?: number;
   z1: number;
 };
 let models: ReadonlyMap<string, ModelBox> = new Map();
@@ -87,6 +89,18 @@ export function subscribeReal3DModels(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 export const real3DModelsVersion = (): number => version;
+
+/** How far above the floor a hung model starts before the floor under it is floor (risen canvas px). */
+const HUNG_ABOVE = 8;
+
+/**
+ * Whether a piece's model hangs clear of the floor (a Whiteboard, a Screen, a Room Sign on its wall), so a walking
+ * press on the floor under it, which its footprint still covers, is a press on the floor and walks there (QA
+ * 2026-11-28: a press under a Whiteboard opened it). False when Real 3D is not drawing or the piece has no model.
+ */
+export function real3DHangsClear(id: string): boolean {
+  return (models.get(id)?.z0 ?? 0) > HUNG_ABOVE;
+}
 
 /**
  * The corners (canvas x, y and height z) of these pieces' model boxes; empty for what is not modelled. `version` is

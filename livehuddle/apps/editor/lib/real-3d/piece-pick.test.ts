@@ -55,4 +55,33 @@ describe('pickPiece', () => {
       'desk',
     );
   });
+
+  // QA 2026-11-28: a press on the floor under a Whiteboard opened it rather than walking there.
+  it('leaves the floor under a piece hung on a wall to the floor', () => {
+    const board = { ...bounds('board', 0, 40, 120), z0: 60 };
+    // A slanting ray that reaches the floor under the board without meeting its face.
+    const slant = { x: 0, y: 1, z: -1 };
+    expect(pickPiece([board], { x: 20, y: -40, z: 50 }, slant)).toBeNull();
+    // One that meets it at its own height still picks it.
+    expect(pickPiece([board], { x: 20, y: -90, z: 90 }, { x: 0, y: 1, z: 0 })?.id).toBe('board');
+  });
+});
+
+describe('real3DHangsClear', () => {
+  it('is true only for a model that starts clear of the floor', async () => {
+    const { real3DHangsClear, setReal3DModels } = await import('./real-3d-pick');
+    const f = { cx: 0, cy: 0, yaw: 0 };
+    const box = { f, x0: 0, x1: 1, y0: 0, y1: 1, z1: 100 };
+    setReal3DModels(
+      new Map([
+        ['board', { ...box, z0: 60 }],
+        ['desk', { ...box, z0: 0 }],
+      ]),
+    );
+    expect(real3DHangsClear('board')).toBe(true);
+    expect(real3DHangsClear('desk')).toBe(false);
+    expect(real3DHangsClear('none')).toBe(false);
+    setReal3DModels(new Map());
+    expect(real3DHangsClear('board')).toBe(false);
+  });
 });

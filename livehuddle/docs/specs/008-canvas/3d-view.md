@@ -438,7 +438,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
 - **A click in Walk lands where you see it** (the owner, 2026-11-27: "I go to click something like a desk but it
   walks outside the room"): the scene answers a walking press, the model it meets or the floor under it through the
   very camera that drew it, before any guess from the stood-up drawings; a doorway's drawing, hidden in the scene,
-  no longer claims presses on the desks beside it.
+  no longer claims presses on the desks beside it. A piece hung on a wall (a Whiteboard, a Screen, a Room Sign) is
+  pressed only on its model: the floor under it, which its footprint covers, walks there (QA 2026-11-28: a press
+  under a Whiteboard opened it rather than walking up to it).
 - **A piece being added shows as its 3D model** (the owner, 2026-11-27: "when I am adding to the space it is in 2d so
   i can never place it right, the objects should only ever be in 3d and look the same as when I drop them"): an armed
   or dragged palette piece stands where it would land, its model and its contact shadow exactly as it will stand once

@@ -239,6 +239,8 @@ function dogModel(): Dog {
     transparent: true,
     opacity: 0.2,
     depthWrite: false,
+    // The stage's projection mirrors the floor (scene-look.ts ownNormals): a flat disc is seen from its back.
+    side: THREE.DoubleSide,
   });
   const shadow = new THREE.Mesh(SHADOW, shadowMat);
   shadow.renderOrder = 1;

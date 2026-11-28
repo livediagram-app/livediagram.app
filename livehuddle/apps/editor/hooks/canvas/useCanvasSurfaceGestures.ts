@@ -7,7 +7,12 @@ import {
 import { pointerToCanvas } from '@/lib/canvas';
 import { floorPointAt } from '@/lib/space-3d/space-3d-camera';
 import { standingPiecePointAt } from '@/lib/space-3d/space-3d-pieces';
-import { real3DDrawing, real3DPointAt } from '@/lib/real-3d/real-3d-pick';
+import {
+  real3DDrawing,
+  real3DHangsClear,
+  real3DPieceAt,
+  real3DPointAt,
+} from '@/lib/real-3d/real-3d-pick';
 import { standingPiecesOnScreen } from '@/lib/space-3d/standing-pieces-on-screen';
 import { space3DTiltNow } from '@/lib/space-3d/space-3d-preference';
 import { space3DTurn } from '@/lib/space-3d/space-3d-turn';
@@ -35,7 +40,7 @@ import {
 } from '@/lib/avatar-click-intent';
 import { signpostArmPressedAt } from '@/lib/real-3d/signpost-arms';
 import { frontWalkPoint } from '@/lib/front-walk-point';
-import { elementAt, onPaintedText } from '@/lib/avatar-press-target';
+import { elementAt, onPaintedText, walkPressCounts } from '@/lib/avatar-press-target';
 import { avatarMomentPress, replayMoment } from '@/lib/avatar-moment-press';
 import type { Element as CanvasElement } from '@livehuddle/document';
 
@@ -296,12 +301,16 @@ export function useCanvasSurfaceGestures({
         const { clientX, clientY } = e;
         // Seated, the walk stands you up first (docs/specs/009-elements/chair.md "Any movement stands you up").
         const walk = () => {
-          // The piece under the click, from its footprint (the layer is pointer-inert).
+          // The piece under the click, from its footprint (the layer is pointer-inert). In Real 3D a piece hung on its
+          // wall counts only where the press meets its model: the floor under it is floor (walkPressCounts).
+          const met = real3DDrawing() ? real3DPieceAt(clientX, clientY) : null;
           const hit = elements
             ? elementAt(
                 elements,
                 point,
-                (el) => el.type !== 'text' || onPaintedText(el.id, clientX, clientY),
+                (el) =>
+                  walkPressCounts(el.id, met, real3DHangsClear) &&
+                  (el.type !== 'text' || onPaintedText(el.id, clientX, clientY)),
               )
             : null;
           // Clicking someone ELSE's character walks over and pushes them
