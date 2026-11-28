@@ -29,13 +29,13 @@ import {
 
 describe('avatarWalkSpeed', () => {
   // A Regular walk cycle (two steps) is 21.2 sprite px of ground in the packs' own walk clips (3d-engine.md
-  // "Characters"), a sprite px 2.5 canvas px at size 1: each size's pace is a brisk 2.5 to 3.2 steps a second.
+  // "Characters"), a sprite px 2.5 canvas px at size 1: each size's pace is a brisk 2.9 to 3.9 steps a second.
   const stepsPerSecond = (scale: number) => (avatarWalkSpeed(scale) / (21.2 * 2.5 * scale)) * 2;
 
-  it("walks Regular at AVATAR_SPEED, a brisk person's pace of under three steps a second", () => {
+  it("walks Regular at AVATAR_SPEED, a brisk person's pace of under three and a half steps a second", () => {
     expect(avatarWalkSpeed(AVATAR_SIZE_SCALE.regular)).toBeCloseTo(AVATAR_SPEED, 6);
-    expect(stepsPerSecond(AVATAR_SIZE_SCALE.regular)).toBeGreaterThan(2.5);
-    expect(stepsPerSecond(AVATAR_SIZE_SCALE.regular)).toBeLessThan(3);
+    expect(stepsPerSecond(AVATAR_SIZE_SCALE.regular)).toBeGreaterThan(3);
+    expect(stepsPerSecond(AVATAR_SIZE_SCALE.regular)).toBeLessThan(3.6);
   });
 
   it('takes quicker steps for Small and longer strides for Tall, every size at a walking cadence', () => {
@@ -45,8 +45,8 @@ describe('avatarWalkSpeed', () => {
     expect(stepsPerSecond(small)).toBeGreaterThan(stepsPerSecond(regular));
     expect(stepsPerSecond(tall)).toBeLessThan(stepsPerSecond(regular));
     for (const scale of Object.values(AVATAR_SIZE_SCALE)) {
-      expect(stepsPerSecond(scale)).toBeGreaterThan(2.3);
-      expect(stepsPerSecond(scale)).toBeLessThan(3.3);
+      expect(stepsPerSecond(scale)).toBeGreaterThan(2.7);
+      expect(stepsPerSecond(scale)).toBeLessThan(4);
       expect(avatarWalkSpeed(scale)).toBeLessThanOrEqual(AVATAR_FASTEST_WALK);
     }
   });

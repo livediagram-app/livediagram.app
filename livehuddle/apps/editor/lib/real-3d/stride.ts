@@ -41,10 +41,10 @@ export function stepsPerSecond(clip: ClipStride, rate: number): number {
 }
 
 /** Past this many steps a second a walk is brisk enough to hand over to the run, fully by WALK_TOP. */
-export const WALK_BRISK = 3.3;
-const WALK_TOP = 3.7;
+export const WALK_BRISK = 4;
+const WALK_TOP = 4.4;
 /** The fastest any clip plays: past it the feet slip rather than the legs blur. */
-const MAX_RATE = 3;
+const MAX_RATE = 4;
 
 /**
  * How the walk and run play at `speed` (sprite px a second): each at the rate that plants its feet (its stride

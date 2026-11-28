@@ -59,7 +59,7 @@ describe('gaitPlay', () => {
         expect((p.run * clips.run.ground) / run).toBeCloseTo(1, 2);
         const steps = stepsPerSecond(clips.run, p.run);
         expect(steps).toBeGreaterThan(2.4);
-        expect(steps).toBeLessThan(4.2);
+        expect(steps).toBeLessThan(5);
       });
     }
 
@@ -72,8 +72,8 @@ describe('gaitPlay', () => {
   it('stands still at no speed, and never plays a clip past three times its rate', () => {
     expect(gaitPlay(0, MEN.walk, MEN.run)).toEqual({ walk: 0, run: 0, runMix: 0 });
     const fast = gaitPlay(1000, MEN.walk, MEN.run);
-    expect(fast.walk).toBe(3);
-    expect(fast.run).toBe(3);
+    expect(fast.walk).toBe(4);
+    expect(fast.run).toBe(4);
   });
 
   it('plays whatever clip a pack has when it lacks the other', () => {

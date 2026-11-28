@@ -64,7 +64,7 @@ const AVATAR_SHOVE_REACH = 46;
 // The walking pace at Regular, canvas px a second (avatar-mode.md "Click / tap anywhere"): a person's, about 2 steps a
 // second for a Regular character, whose walk covers 0.95 of its own heights a second. It was 260 until 2026-11-28, a
 // run's pace, and the 3D legs skated to keep up.
-export const AVATAR_SPEED = 140;
+export const AVATAR_SPEED = 170;
 
 /**
  * The walking pace for a size's scale (canvas px a second): `AVATAR_SPEED` at Regular, with the square root of the
