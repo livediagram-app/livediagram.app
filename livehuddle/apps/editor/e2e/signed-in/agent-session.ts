@@ -93,5 +93,9 @@ export async function open(page: Page, s: Setup) {
   await page.goto(`/document/${s.id}`);
   await greeted;
   await page.locator(CANVAS).waitFor();
-  await expect(page.getByText('API', { exact: true })).toBeVisible();
+  // A desk's words are drawn by its model in the 3D Space, not by its hidden flat drawing (docs/specs/008-canvas/
+  // 3d-engine.md), so it is found by its box's name (docs/specs/004-interface-design/canvas-accessibility.md).
+  await expect(
+    page.locator(CANVAS).getByRole('img', { name: 'Desk "API"', exact: true }),
+  ).toBeVisible();
 }

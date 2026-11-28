@@ -76,12 +76,20 @@ Derived from [Real 3D](../3d-engine.md). Always on (no setting).
 
 ## How it fits
 
-- The CSS 3D view still runs underneath: its stage transform is the camera, its floor is the ground, its pieces' boxes
-  take presses. The WebGL canvas sits over the floor and under the overlay, reading the stage's computed transform each
+- The CSS 3D view still runs underneath: its stage transform is the camera and its floor is the ground. A modelled
+  piece's box (`[data-space-stands]`, `[data-real-3d-modelled]` in `app/space-3d.css`) keeps its role and name but
+  hides its children and takes no press (`pointer-events: none`); `useScenePresses` traces a press on the floor into
+  the scene and dispatches it on the box of the piece whose model it meets. The WebGL canvas sits over the floor and under the overlay, reading the stage's computed transform each
   frame, so the scene and the floor never drift.
 - The static scene rebuilds only when the board's elements, the walls, the roofs or the palette change. Each frame
   moves the camera, poses each character's rig, plays moments (lifting the piece out of the merged mesh by zeroing its
   vertex range), and fades the walls in front of your feet and any wall or roof between your head and the camera.
+- The frame loop (`frame-end.ts` `eachFrameEnd`) sleeps when a frame answers `false`: Real3DLayer answers it once
+  nothing stirred it for `CALM_AFTER_MS` and nothing in the scene moves (no `[data-figure]`, no open or swinging door
+  (`DoorMotion.update` answers whether one is), no moment, dog (`OfficeDogs.size`), grass, road or idle Screen). It
+  wakes (`FrameLoop.wake`, through `stir`) on a pointer, wheel or key on the canvas, a resize, a `MutationObserver` on
+  the canvas's `style`, `class` and `data-figure` attributes and children, the scene's `childadded`, and
+  `wakeSceneFrames()` (a Poster's picture decoded).
 - Shader warm-up (`shader-warmup.ts`): `laterMaterials()` (stand-ins for the materials the scene makes later: a
   moment's glow and lit parts, a poster's picture, a desk's screen, a figure's props and marked parts, a dog's coat, a
   selection's lines) are made with the renderer, compiled with `compileAsync` (`prewarm`, once) as the first frame

@@ -2,9 +2,10 @@ import type { Browser, Page } from '@playwright/test';
 import {
   adoptGuest,
   dismissQuickTour,
-  expect,
   documentHeaders,
+  expect,
   mintGuest,
+  pressPiece,
   seedDocumentItem,
   test,
 } from './fixtures';
@@ -115,7 +116,7 @@ for (const gap of WINDOWS) {
       )
       .toBeLessThan(0.15);
     const editor = b.locator(`${CANVAS} [contenteditable="true"]`);
-    await elementOf(b, 'box').dblclick();
+    await pressPiece(elementOf(b, 'box'), { double: true });
     await expect(editor).toHaveCount(0);
 
     // 3. The owner lets go while its save of the move may still be on its way; `gap` later the peer tries to open the
@@ -125,7 +126,7 @@ for (const gap of WINDOWS) {
     await expect
       .poll(
         async () => {
-          await elementOf(b, 'box').dblclick();
+          await pressPiece(elementOf(b, 'box'), { double: true });
           return editor.count();
         },
         { timeout: 15_000, intervals: [50] },

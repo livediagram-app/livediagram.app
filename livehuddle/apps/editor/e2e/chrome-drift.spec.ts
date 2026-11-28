@@ -3,6 +3,7 @@ import {
   expect,
   expectNoPageErrors,
   paletteTile,
+  pressPiece,
   startBlankDocument,
   test,
 } from './fixtures';
@@ -22,8 +23,11 @@ test('editing a label at the bottom edge leaves the corner chrome where it is', 
 
   // A chair at the bottom edge, then type its label (written under it): the editor sits below the edge.
   await (await paletteTile(page, 'Add Chair')).click();
-  await page.mouse.click(viewport.width / 2, viewport.height - 40);
-  await page.getByRole('img', { name: 'Chair', exact: true }).dblclick();
+  // The canvas ends above the tab bar along the bottom of the window, so the chair goes at the canvas's own bottom
+  // edge, not the window's.
+  const canvas = (await page.locator('main').first().boundingBox())!;
+  await page.mouse.click(viewport.width / 2, canvas.y + canvas.height - 30);
+  await pressPiece(page.getByRole('img', { name: 'Chair', exact: true }), { double: true });
   await page.keyboard.type('Hello there');
   await page.keyboard.press('Escape');
 

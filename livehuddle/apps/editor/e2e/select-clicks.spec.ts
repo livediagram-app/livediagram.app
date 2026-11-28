@@ -8,10 +8,13 @@ import { test, expect, expectNoPageErrors, openStartBlank, seedTab } from './fix
 
 test.use({ viewport: { width: 1800, height: 1000 }, colorScheme: 'dark', ignoreHTTPSErrors: true });
 
+// Rugs: a piece that resizes, so a lone selection shows its eight grips (furniture is fixed size,
+// docs/specs/009-elements/office-amenities.md), and one a press in the 3D Space picks by its floor
+// (docs/specs/008-canvas/3d-view.md "Editing in 3D").
 const box = (id: string, x: number) => ({
   id,
   type: 'shape',
-  shape: 'desk',
+  shape: 'rug',
   x,
   y: 300,
   width: 160,
@@ -28,7 +31,7 @@ async function selection(page: Page): Promise<{ multi: boolean; grips: number }>
 }
 
 async function point(page: Page, label: string): Promise<{ x: number; y: number }> {
-  const r = (await page.locator(`[aria-label='Desk "${label}"']`).boundingBox())!;
+  const r = (await page.locator(`[aria-label='Rug "${label}"']`).boundingBox())!;
   return { x: r.x + r.width * 0.4, y: r.y + r.height * 0.4 };
 }
 
@@ -44,7 +47,12 @@ async function shiftClick(page: Page, p: { x: number; y: number }): Promise<void
 test.describe('selection clicks', () => {
   test('follow the click rules', async ({ page, pageErrors }) => {
     await openStartBlank(page);
-    await seedTab(page, [box('Alpha', 620), box('Beta', 860), box('Gamma', 1100)]);
+    await seedTab(page, [
+      box('Alpha', 620),
+      box('Beta', 860),
+      box('Gamma', 1100),
+      { ...box('Delta', 1340), shape: 'desk' },
+    ]);
     const a = await point(page, 'Alpha');
     const b = await point(page, 'Beta');
     const c = await point(page, 'Gamma');
@@ -85,12 +93,13 @@ test.describe('selection clicks', () => {
     expect(Math.round(after.x - before.x)).toBeGreaterThan(40);
     await expect.poll(() => selection(page)).toMatchObject({ multi: true });
 
-    // A double-click on the only selected element still edits it.
+    // A double-click on the only selected element still edits it: a desk, whose name a double-click edits.
     await settle(page);
-    const moved = await point(page, 'Alpha');
-    await page.mouse.click(moved.x, moved.y);
+    const dr = (await page.locator(`[aria-label='Desk "Delta"']`).boundingBox())!;
+    const d = { x: dr.x + dr.width / 2, y: dr.y + dr.height / 2 };
+    await page.mouse.click(d.x, d.y);
     await settle(page);
-    await page.mouse.dblclick(moved.x, moved.y);
+    await page.mouse.dblclick(d.x, d.y);
     await expect(page.locator('[data-element-id] [contenteditable="true"]').first()).toBeFocused();
 
     expectNoPageErrors(pageErrors);

@@ -415,6 +415,22 @@ export async function settledBox(
   return box!;
 }
 
+/** Presses a piece as a person does in the 3D Space: the mouse at the middle of its box on the floor. The box itself
+ *  takes no press (what it draws is hidden under the piece's model, app/space-3d.css), so the press lands on the
+ *  floor and the scene hands it to the model it meets there (docs/specs/008-canvas/3d-view.md "Editing in 3D"). A
+ *  locator's own click would wait for the box to take it. */
+export async function pressPiece(
+  piece: Locator,
+  options: { button?: 'left' | 'right'; double?: boolean } = {},
+): Promise<void> {
+  const r = await settledBox(piece);
+  const x = r.x + r.width / 2;
+  const y = r.y + r.height / 2;
+  const mouse = piece.page().mouse;
+  if (options.double) await mouse.dblclick(x, y);
+  else await mouse.click(x, y, { button: options.button ?? 'left' });
+}
+
 /** A palette tile, from its category's flyout on the category bar (docs/specs/007-editor/toolbar-layout.md "The
  *  category bar"): opens the category (a press, so it stays open whatever the pointer does next) unless its flyout is
  *  already showing, and returns the tile. */

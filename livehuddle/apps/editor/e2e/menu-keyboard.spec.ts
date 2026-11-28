@@ -8,6 +8,7 @@ import {
   test,
   paletteTile,
   untilHydrated,
+  pressPiece,
 } from './fixtures';
 
 // Menus by keyboard alone (docs/specs/004-interface-design/menus.md): a command menu is a `menu` of
@@ -49,8 +50,8 @@ test.describe('menus by keyboard', () => {
     await more.focus();
     await page.keyboard.press('Enter');
     await expect(elementMenu).toBeVisible();
-    // Focus lands on the menu's first control: the Arrange category's header, as livehuddle has no quick bar
-    // above the categories (docs/specs/008-canvas/element-menu-quick-bar.md).
+    // Focus lands on the menu's first control: the chair's own section's header, as livehuddle has no quick bar
+    // above the sections (docs/specs/008-canvas/element-menu-quick-bar.md).
     await expect(elementMenu.getByRole('button').first()).toBeFocused();
     await shot(page, 'after-element-menu-focus');
     // Arrows in the menu never nudge the element; Delete never deletes it. Measured once its entry
@@ -68,14 +69,17 @@ test.describe('menus by keyboard', () => {
     await expect(square).toHaveCount(1);
     await expect(more).toBeFocused();
 
-    // By pointer it opens beside the canvas without taking focus. (The press lands on the square's right
-    // edge, once the canvas has settled.)
+    // By pointer it opens beside the canvas without taking focus. (The press lands on the chair's model, at the
+    // middle of its box on the floor, once the canvas has settled: its box's edge is floor beside the model in the
+    // 3D Space, docs/specs/008-canvas/3d-view.md "Editing in 3D".)
     await page.waitForTimeout(400);
-    const box = (await square.boundingBox())!;
-    await page.mouse.click(box.x + box.width - 12, box.y + box.height / 2, { button: 'right' });
+    await pressPiece(square, { button: 'right' });
     await expect(elementMenu).toBeVisible();
     await expect(elementMenu.getByRole('menuitem')).toHaveCount(0);
-    await expect(elementMenu.getByRole('button', { name: 'Arrange' })).toBeVisible();
+    // The menu holds the element's own section (no Arrange, Rotation or Appearance in livehuddle:
+    // docs/specs/002-project-scope/not-in-livehuddle.md "Element looks, layers, opacity and rotation").
+    await expect(elementMenu.getByRole('button', { name: 'Chair', exact: true })).toBeVisible();
+    await expect(elementMenu.getByRole('button', { name: 'Arrange' })).toHaveCount(0);
     // Collapsed sections are inert: their sliders are not in the tree.
     await expect(elementMenu.getByRole('slider')).toHaveCount(0);
     expect(await elementMenu.evaluate((el) => el.contains(document.activeElement))).toBe(false);

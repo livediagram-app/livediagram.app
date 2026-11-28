@@ -1,13 +1,14 @@
 // docs/specs/008-canvas/canvas-performance.md "A selection change re-renders what it touches": the
 // selection chrome reads the selection store, and follows it through select, reselect, select-all,
 // delete and undo. livehuddle draws no quick-connect pluses
-// (docs/specs/002-project-scope/not-in-livehuddle.md#quick-connect), so the resize grips stand for the chrome.
+// (docs/specs/002-project-scope/not-in-livehuddle.md#quick-connect), so the resize grips stand for the chrome: on
+// rugs, as furniture is fixed size and shows none (docs/specs/009-elements/office-amenities.md).
 import { expect, expectNoPageErrors, seedTab, startBlankDocument, test } from './fixtures';
 
 const square = (id: string, label: string, x: number, y: number) => ({
   id,
   type: 'shape',
-  shape: 'desk',
+  shape: 'rug',
   x,
   y,
   width: 120,

@@ -564,6 +564,13 @@ The 3D view's budget holds: 60 fps on a mid laptop on Virtual Office, 30 fps on 
   screen's rate, and 30 once the scene is calm (nobody moving, the camera still, no wall or roof easing, no moment
   playing, no pointer or key for 0.6 s), so idle breathing, grass and pets go on at half the cost. Measured on Team Pod
   in Brave on a 144 Hz screen, idle: page scripts 9.0% of a core before, 3.9% after.
+- **A still scene draws nothing** ([Canvas performance](canvas-performance.md#a-still-space-does-nothing)): once
+  nothing in it moves (no character, so no breathing; no grass, dog, car, idle Screen, moment, or door open or
+  swinging), the view is still and nothing has stirred it for 0.6 s, the scene asks for no frame at all. A pointer, a
+  wheel or a key wakes it, and so does any change under it: the page changing (a piece added, moved or restyled, the
+  view panned or zoomed, a selection, a character arriving), a model added to the scene (a Clock's minute) or a
+  Poster's picture arriving. Measured 2026-11-28 on a still board of 56 desks with one selected: frames asked for over
+  a still second, every frame before, none after.
 - **The camera is never paced, and never a frame late** (the owner, 2026-11-28: "when I zoom in the screen flickers a
   lot, same with zoom out and panning"): a frame in which the view moved (a pan, a zoom, a turn, the camera following
   you) is always drawn, whatever the pace, and the scene is drawn after every other frame callback has moved the page
@@ -585,6 +592,14 @@ The 3D view's budget holds: 60 fps on a mid laptop on Virtual Office, 30 fps on 
 - **No hidden copies**: walls and roofs are the scene's alone; the old CSS view's walls and roofs are no longer built
   under it, and a modelled piece's hidden box is never stood up, raised or hung on its wall in the page (only an
   Office Pod's box still is).
+- **A modelled piece's box stays in the page, drawing nothing and taking no press**: what the box draws is hidden
+  under the model, but the box itself is kept with its role and name, so a screen reader still walks and names every
+  piece ([Canvas accessibility](../004-interface-design/canvas-accessibility.md#names-on-elements)). A press passes
+  through it to the floor, where the scene hands it to the model it meets ([3D view](3d-view.md#editing-in-3d)), so a
+  box never claims a press its model does not show. An Arcade Machine's Play button draws nothing of its own, so it
+  stays in the page too, for the keyboard and a screen reader; a pointer reaches it through its Insert Coin bubble.
+  A label being edited (a double-click on a desk) shows over the model while it is typed, so it can take the
+  keyboard.
 - **No layout read per pointer move or frame**: the canvas's box (and the box every tilted pointer is traced to the
   floor through, and the box the frame loop sizes the scene by) is measured when it moves or resizes, not on every
   move or frame (it forced a layout of the whole page each time, the largest single cost while walking and turning).

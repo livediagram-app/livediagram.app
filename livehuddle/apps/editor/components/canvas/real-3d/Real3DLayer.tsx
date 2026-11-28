@@ -73,7 +73,7 @@ import {
   type SceneState,
 } from './real3d-scene-kit';
 import { useReal3DEngine } from './useReal3DEngine';
-import { eachFrameEnd, frameDue } from './frame-end';
+import { eachFrameEnd, frameDue, type FrameLoop } from './frame-end';
 import { useSceneWalls } from './useSceneWalls';
 import { useWallsFollowDrag } from './useWallsFollowDrag';
 import { wallMoves } from '@/lib/real-3d/wall-drag';
@@ -363,6 +363,7 @@ export default function Real3DLayer({
           // A wall piece plays on the wall it hangs on.
           elementsRef.current,
         );
+        stir();
       }
     });
     const shadowGeo = new THREE.CircleGeometry(1, 16);
@@ -377,6 +378,7 @@ export default function Real3DLayer({
     // 30 once the scene is calm (nobody moving, the camera still, nothing easing, no pointer), so the idle breathing,
     // grass and pets keep going at half the cost. Anything moving brings 60 back for a moment.
     let busyUntil = 0;
+    let loop: FrameLoop | null = null;
     let wasBusy = false;
     let lastClip = '';
     let shown = false;
@@ -392,10 +394,15 @@ export default function Real3DLayer({
     const governor = new FrameGovernor(startLevel(deviceHints(engineRef.current?.renderer)));
     const stir = () => {
       busyUntil = performance.now() + CALM_AFTER_MS;
+      // A sleeping scene starts drawing again (canvas-performance.md "A still Space does nothing").
+      loop?.wake();
     };
     // The view's box, measured once it changes, never each frame (a read after the frame's writes forced a layout).
     let box: { w: number; h: number; rect: DOMRect } | null = null;
-    const restale = () => void (box = null);
+    const restale = () => {
+      box = null;
+      stir();
+    };
     const boxRo = new ResizeObserver(restale);
     boxRo.observe(main);
     window.addEventListener('scroll', restale, { capture: true, passive: true });
@@ -403,6 +410,16 @@ export default function Real3DLayer({
     main.addEventListener('pointerdown', stir, { passive: true });
     main.addEventListener('wheel', stir, { passive: true });
     window.addEventListener('keydown', stir);
+    // What wakes a still scene besides a pointer or a key: the page changing under it (a piece added, moved or
+    // restyled, the view panned or zoomed, a selection, a character arriving), and a model added to the scene.
+    const changes = new MutationObserver(stir);
+    changes.observe(main, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['style', 'class', 'data-figure'],
+    });
+    scene.addEventListener('childadded', stir);
 
     // Runs after the frame's other callbacks (frame-end.ts), so the view it reads is the one this frame paints.
     const frame = () => {
@@ -689,7 +706,7 @@ export default function Real3DLayer({
       // An idle Screen's logo turns at its own calm pace, redrawn only when due and in view (idle-screens.ts).
       idleRef.current?.tick(now, e.camera.projectionMatrix);
       // Every door any character drawn here stands near opens, and shuts behind them (door-motion.ts).
-      staticRef.current.doors.update(
+      const doorsAwake = staticRef.current.doors.update(
         [...figures.values()].filter((f) => f.group.visible).map((f) => f.group.position),
         now,
         dt * 1000,
@@ -727,10 +744,27 @@ export default function Real3DLayer({
         shown = true;
         canvas.setAttribute('data-real-3d-ready', '');
       }
+      // A still scene sleeps (canvas-performance.md "A still Space does nothing"): nothing in it moves (no character
+      // breathing, no grass swaying, no dog, car, idle Screen, moment or door), the view has not moved and nothing has
+      // stirred it for a moment. Anything that changes it wakes it (stir).
+      return (
+        performance.now() < busyUntil ||
+        figures.size > 0 ||
+        doorsAwake ||
+        fx.active ||
+        dogs.size > 0 ||
+        grassRef.current !== null ||
+        roadsRef.current.length > 0 ||
+        idlePlaces.current.size > 0
+      );
     };
-    const stopFrames = eachFrameEnd(frame);
+    loop = eachFrameEnd(frame);
+    stir();
     return () => {
-      stopFrames();
+      loop?.stop();
+      loop = null;
+      changes.disconnect();
+      scene.removeEventListener('childadded', stir);
       boxRo.disconnect();
       window.removeEventListener('scroll', restale, { capture: true });
       main.removeEventListener('pointermove', stir);

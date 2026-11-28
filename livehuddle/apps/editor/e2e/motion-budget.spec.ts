@@ -1,5 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, test, expectNoPageErrors, openStartBlank, paletteTile } from './fixtures';
+import {
+  expect,
+  expectNoPageErrors,
+  openStartBlank,
+  paletteTile,
+  pressPiece,
+  test,
+} from './fixtures';
 
 // The runtime motion guard (docs/specs/004-interface-design/motion.md "Enforcement").
 //
@@ -108,7 +115,7 @@ async function tourTheChrome(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   await openAndClose(page, () => page.getByRole('button', { name: 'Tab menu' }).click());
-  await openAndClose(page, () => square.click({ button: 'right' }));
+  await openAndClose(page, () => pressPiece(square, { button: 'right' }));
   await openAndClose(
     page,
     () => page.getByRole('button', { name: 'Application settings' }).click(),

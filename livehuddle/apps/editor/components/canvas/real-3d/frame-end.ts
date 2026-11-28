@@ -7,17 +7,55 @@
 // the frame's callbacks and layout and before paint, so a tiny box whose width flips each frame gives the scene that
 // slot. Without ResizeObserver (tests, very old browsers) it falls back to a plain animation frame.
 
-/** Runs `run` once per displayed frame, after the frame's animation callbacks. Returns the stop. */
-export function eachFrameEnd(run: () => void, host: HTMLElement = document.body): () => void {
+/** The running loops' wakers: what changes the scene without touching the page (a picture decoded, a clock's minute)
+ *  wakes them through `wakeSceneFrames`. */
+const wakers = new Set<() => void>();
+
+/** Wakes every sleeping frame loop (a scene changed off the page: a poster's picture arrived, a clock's hands moved). */
+export function wakeSceneFrames(): void {
+  for (const wake of wakers) wake();
+}
+
+export type FrameLoop = {
+  /** Stops for good. */
+  stop: () => void;
+  /** Starts a sleeping loop again; nothing on a running one. */
+  wake: () => void;
+};
+
+/**
+ * Runs `run` once per displayed frame, after the frame's animation callbacks. A `run` that answers `false` has nothing
+ * left to draw: the loop sleeps, asking for no frame at all (canvas-performance.md "A still Space does nothing"),
+ * until `wake` (or `wakeSceneFrames`) starts it again.
+ */
+export function eachFrameEnd(
+  run: () => boolean | void,
+  host: HTMLElement = document.body,
+): FrameLoop {
   let raf = 0;
   let stopped = false;
+  let asleep = false;
   if (typeof ResizeObserver === 'undefined') {
     const loop = () => {
-      raf = requestAnimationFrame(loop);
-      run();
+      raf = 0;
+      if (run() === false) asleep = true;
+      else raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    const wake = () => {
+      if (stopped || !asleep) return;
+      asleep = false;
+      raf = requestAnimationFrame(loop);
+    };
+    wakers.add(wake);
+    return {
+      stop: () => {
+        stopped = true;
+        wakers.delete(wake);
+        cancelAnimationFrame(raf);
+      },
+      wake,
+    };
   }
   const tick = document.createElement('div');
   tick.setAttribute('aria-hidden', '');
@@ -28,25 +66,39 @@ export function eachFrameEnd(run: () => void, host: HTMLElement = document.body)
   host.appendChild(tick);
   let flip = false;
   let ticked = false;
-  const observer = new ResizeObserver(() => {
-    // The observer's first report (on observe) is not a frame.
-    if (stopped || !ticked) return;
-    ticked = false;
-    run();
-  });
-  observer.observe(tick);
   const loop = () => {
     raf = requestAnimationFrame(loop);
     flip = !flip;
     ticked = true;
     tick.style.width = flip ? '2px' : '1px';
   };
-  raf = requestAnimationFrame(loop);
-  return () => {
-    stopped = true;
+  const observer = new ResizeObserver(() => {
+    // The observer's first report (on observe) is not a frame.
+    if (stopped || !ticked) return;
+    ticked = false;
+    if (run() !== false) return;
+    // Nothing left to draw: the frame already asked for is let go, and no other is asked for.
+    asleep = true;
     cancelAnimationFrame(raf);
-    observer.disconnect();
-    tick.remove();
+    raf = 0;
+  });
+  observer.observe(tick);
+  raf = requestAnimationFrame(loop);
+  const wake = () => {
+    if (stopped || !asleep) return;
+    asleep = false;
+    raf = requestAnimationFrame(loop);
+  };
+  wakers.add(wake);
+  return {
+    stop: () => {
+      stopped = true;
+      wakers.delete(wake);
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      tick.remove();
+    },
+    wake,
   };
 }
 

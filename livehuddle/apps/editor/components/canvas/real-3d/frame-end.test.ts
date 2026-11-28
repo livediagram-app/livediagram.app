@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { eachFrameEnd, frameDue } from './frame-end';
+import { eachFrameEnd, frameDue, wakeSceneFrames } from './frame-end';
 
 // A browser frame in miniature: the animation callbacks in the order they were asked for, then the resize
 // observations, as the rendering steps run them.
 function fakeFrames() {
   let queue: FrameRequestCallback[] = [];
   const observers: { cb: ResizeObserverCallback; el?: Element; width?: string }[] = [];
+  let requests = 0;
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    requests += 1;
     queue.push(cb);
     return queue.length;
   });
@@ -31,6 +33,8 @@ function fakeFrames() {
     },
   );
   return {
+    /** How many animation frames have been asked for so far. */
+    requests: () => requests,
     frame() {
       const now = queue;
       queue = [];
@@ -55,7 +59,9 @@ describe('eachFrameEnd', () => {
     const frames = fakeFrames();
     let view = 0;
     const seen: number[] = [];
-    const stop = eachFrameEnd(() => seen.push(view));
+    const { stop } = eachFrameEnd(() => {
+      seen.push(view);
+    });
     for (let i = 1; i <= 3; i++) {
       // A pan's coalesced flush, asked for by the wheel event after the scene's own loop.
       requestAnimationFrame(() => {
@@ -70,13 +76,55 @@ describe('eachFrameEnd', () => {
   it('stops, and takes its box out of the page', () => {
     const frames = fakeFrames();
     const run = vi.fn();
-    const stop = eachFrameEnd(run);
+    const { stop } = eachFrameEnd(run);
     frames.frame();
     expect(document.querySelectorAll('[data-frame-end]')).toHaveLength(1);
     stop();
     frames.frame();
     expect(run).toHaveBeenCalledTimes(1);
     expect(document.querySelectorAll('[data-frame-end]')).toHaveLength(0);
+  });
+
+  it('sleeps, asking for no frame, once its run has nothing left to draw, and runs again when woken', () => {
+    const frames = fakeFrames();
+    let still = false;
+    const run = vi.fn(() => !still);
+    const { stop, wake } = eachFrameEnd(run);
+    frames.frame();
+    frames.frame();
+    expect(run).toHaveBeenCalledTimes(2);
+    still = true;
+    frames.frame();
+    const asked = frames.requests();
+    for (let i = 0; i < 5; i++) frames.frame();
+    expect(frames.requests()).toBe(asked);
+    expect(run).toHaveBeenCalledTimes(3);
+    still = false;
+    wake();
+    frames.frame();
+    frames.frame();
+    expect(run).toHaveBeenCalledTimes(5);
+    // A woken loop that is already running asks for no second frame.
+    const before = frames.requests();
+    wake();
+    expect(frames.requests()).toBe(before);
+    stop();
+  });
+
+  it('wakes every sleeping loop from wakeSceneFrames, and none once stopped', () => {
+    const frames = fakeFrames();
+    const run = vi.fn(() => false);
+    const { stop } = eachFrameEnd(run);
+    frames.frame();
+    frames.frame();
+    expect(run).toHaveBeenCalledTimes(1);
+    wakeSceneFrames();
+    frames.frame();
+    expect(run).toHaveBeenCalledTimes(2);
+    stop();
+    wakeSceneFrames();
+    frames.frame();
+    expect(run).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -125,7 +125,7 @@ export function iconWeightPx(w: IconWeight | undefined): number;
 | Vendored, pinned, attributed      | `lucide-vendor.test.ts`: pinned version, manifest equals exports, files current, a module per glyph, licence verbatim |
 | Icon weight default + map         | `icon-weight.test.ts`                                                                                                 |
 | Export honours weight             | `svg-render.test.ts`                                                                                                  |
-| Weight UI                         | e2e `icon-weight.spec.ts`: regular by default, set Bold, reload                                                       |
+| Weight UI                         | e2e `icon-weight.spec.ts`: regular by default, a stored Bold drawn across a reload (no Weight row in livehuddle)      |
 | Weight on elements                | `style-presets.test.ts` (`applyIconWeightToEl`), `format-painter.test.ts`                                             |
 | Furniture silhouettes distinct    | `icon-catalog.test.ts`: no two ids share prims                                                                        |
 | No same-provider tech glyph dupes | `tech-icon-catalog.test.ts`                                                                                           |

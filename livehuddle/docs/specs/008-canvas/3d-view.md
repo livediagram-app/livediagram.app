@@ -427,7 +427,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   (not furniture in it) it should select it"): a press that meets no piece's model is traced through the camera to
   the floor, and the smallest Room or Corridor whose floor holds that point (turned and drawn rooms by their outline)
   takes it as a press on its own drawing, so it selects, drags and opens its menu as a press on the floor's drawing does. A press on a piece
-  in the room still picks the piece.
+  in the room still picks the piece. A floor covering that lies flat in the scene (a Rug, Grass, a Garden Path, a
+  Road, a Stage, a Pond, a Swimming Pool, a Car Park, an Avatar Pad) is picked the same way, before the room it lies
+  in, as it is the smaller floor.
 - **A click in Walk lands where you see it** (the owner, 2026-11-27: "I go to click something like a desk but it
   walks outside the room"): the scene answers a walking press, the model it meets or the floor under it through the
   very camera that drew it, before any guess from the stood-up drawings; a doorway's drawing, hidden in the scene,
