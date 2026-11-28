@@ -24,11 +24,11 @@
     "@liveworkspace/prettier-config": "workspace:*",
     "esbuild": "^0.28.2",
     "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
+    "oxlint-tsgolint": "^7.0.2008",
     "prettier": "^3.10.0",
     "turbo": "^2.11.13",
     "typescript": "^7.0.2",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.168.0"
   },
   "engines": {
     "node": ">=22",
