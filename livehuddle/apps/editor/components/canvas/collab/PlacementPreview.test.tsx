@@ -50,7 +50,7 @@ describe('placementLanding', () => {
     expect(onWall).toBe(true);
     expect(door).toMatchObject({ width: 144, variant: 'double' });
     const { piece } = placementLanding('room', { x: 0, y: 0 }, [], 'large');
-    expect(piece).toMatchObject({ x: -480, y: -320, width: 960, label: 'Large Room' });
+    expect(piece).toMatchObject({ x: -480, y: -320, width: 960, label: '' });
   });
 
   it('centres any other placed piece on the pointer at its own size, never on a wall', () => {
@@ -85,10 +85,10 @@ describe('placingKind', () => {
     expect(placingKind(null, 'room', true)).toBe('room');
   });
 
-  it('leaves text, stickies and icons to the dashed footprint and the draw box', () => {
+  it('leaves images and icons to the dashed footprint and the draw box', () => {
     expect(placingKind({ type: 'shape', kind: 'icon' }, null)).toBeNull();
     expect(placingKind(null, 'icon')).toBeNull();
-    expect(placingKind({ type: 'text' }, null)).toBeNull();
+    expect(placingKind({ type: 'image' }, null)).toBeNull();
   });
 });
 

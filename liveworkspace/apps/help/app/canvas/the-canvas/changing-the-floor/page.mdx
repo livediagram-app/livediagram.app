@@ -1,0 +1,42 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Changing the Floor',
+  description:
+    'Pick the floor a whole Space stands on, from carpet and tiles to wood, concrete and grass, with the Floor button.',
+  path: '/help/canvas/the-canvas/changing-the-floor/',
+});
+
+<ArticleLayout
+  path="canvas/the-canvas/changing-the-floor"
+  title="Changing the Floor"
+  description="Give each tab of a Space the floor that suits it, indoors or out."
+  categoryTitle="Canvas"
+  categorySlug="canvas"
+  parentArticle={{ title: "The Canvas", slug: "the-canvas" }}
+  subArticles={getSubArticles("the-canvas").filter((a) => a.slug !== "changing-the-floor")}
+>
+
+Every tab of a <Noun /> stands on a floor: the surface under the rooms, the furniture and everyone walking about. A template lays its own (the Virtual Office on carpet tiles, the City Park on grass), and you can change it whenever you like.
+
+## Picking a Floor
+
+1. In **Edit**, press the **Floor** button in the bottom-right corner, beside Undo and Redo (first in the row on a phone).
+2. Pick a floor. Each tile shows it as the 3D view draws it, and the whole tab changes at once, behind the dialog.
+3. Try another, or close the dialog with the X, Escape or a click outside it.
+
+There are fifteen choices: **None** (the plain canvas colour), the indoor floors **Carpet**, **Carpet Tiles**, **Wood Floor**, **Parquet**, **Tiles**, **Marble**, **Terrazzo** and **Concrete**, and the outdoor ones **Decking**, **Stone Paving**, **Cobbles**, **Grass**, **Sand** and **Mud**.
+
+A floor has a light and a dark version, so it follows each person's own appearance. On **Grass**, a room standing on its own gets a roof in the 3D view.
+
+## Who Can Change It
+
+The floor is the tab's, so a change shows for everyone in the <Noun /> straight away, and [Undo](/help/canvas/undo/) takes it back. Only Editors see the Floor button: a Participant or a Viewer on a shared link sees the floor but cannot change it. The button steps aside while you walk, with Undo and Redo.
+
+<Tip>
+  Each tab keeps its own floor, so a lobby tab can be marble while the garden tab is grass.
+</Tip>
+
+</ArticleLayout>

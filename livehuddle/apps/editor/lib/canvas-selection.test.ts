@@ -24,7 +24,6 @@ const arrow = (id: string, from = { x: 0, y: 0 }, to = { x: 50, y: 50 }): Elemen
 // editable. Individual tests override what they exercise.
 const base = {
   editingId: null,
-  isPaintMode: false,
   tabLocked: false,
   readOnly: false,
 };
@@ -70,10 +69,11 @@ describe('deriveCanvasSelection', () => {
     expect(s.showHandlesFor('a')).toBe(false);
   });
 
-  // not-in-livehuddle.md "Element and Tab Locking": an element saved locked keeps every grip.
+  // A lock keeps the pointer from selecting an element (element-locking.md); once selected (by a peer's old copy, a
+  // stored selection) its grips are drawn like any other's.
   it('an element saved locked keeps the popover and its handles', () => {
     const s = derive({
-      elements: [box('a', { locked: true } as Partial<ShapeElement>)],
+      elements: [box('a', { locked: true })],
       selectedId: 'a',
     });
     expect(s.showPopover).toBe(true);
@@ -84,12 +84,6 @@ describe('deriveCanvasSelection', () => {
     const s = derive({ elements: [box('a')], selectedId: 'a', readOnly: true });
     expect(s.showPopover).toBe(true); // popover does NOT gate on readOnly
     expect(s.showHandlesFor('a')).toBe(false);
-  });
-
-  it('format-paint mode suppresses single-select chrome', () => {
-    const paint = derive({ elements: [box('a')], selectedId: 'a', isPaintMode: true });
-    expect(paint.showPopover).toBe(false);
-    expect(paint.showHandlesFor('a')).toBe(false);
   });
 
   it('a marquee multi-selection uses union resize and hides the single popover', () => {
@@ -113,11 +107,7 @@ describe('deriveCanvasSelection', () => {
   });
 
   it('a member saved locked first in z-order takes the union handles like any other', () => {
-    const els: Element[] = [
-      box('a', { locked: true } as Partial<ShapeElement>),
-      box('b', { x: 200 }),
-      box('c', { x: 400 }),
-    ];
+    const els: Element[] = [box('a', { locked: true }), box('b', { x: 200 }), box('c', { x: 400 })];
     const s = derive({ elements: els, multiSelectedIds: new Set(['a', 'b', 'c']) });
     expect(s.showUnionResize).toBe(true);
     expect(s.unionResizePrimaryId).toBe('a');
@@ -131,10 +121,7 @@ describe('deriveCanvasSelection', () => {
   });
 
   it('a selection of members saved locked still shows the union handles', () => {
-    const els: Element[] = [
-      box('a', { locked: true } as Partial<ShapeElement>),
-      box('b', { x: 200, locked: true } as Partial<ShapeElement>),
-    ];
+    const els: Element[] = [box('a', { locked: true }), box('b', { x: 200, locked: true })];
     const s = derive({ elements: els, multiSelectedIds: new Set(['a', 'b']) });
     expect(s.showUnionResize).toBe(true);
   });
@@ -270,7 +257,7 @@ describe('deriveCanvasSelection, a stored arrow', () => {
 describe('elementGrips', () => {
   const table = { ...box('t'), type: 'table' } as unknown as Element;
   const fixed = box('f', { fixedSize: true });
-  const locked = box('l', { locked: true } as Partial<ShapeElement>);
+  const locked = box('l', { locked: true });
   const elements: Element[] = [box('a'), box('b'), table, fixed, locked, arrow('r')];
   const flagsSets: { selectedId: string | null; multi: string[] }[] = [
     { selectedId: null, multi: [] },
@@ -281,12 +268,7 @@ describe('elementGrips', () => {
     { selectedId: 'r', multi: [] },
     { selectedId: 'a', multi: ['a', 'b'] },
   ];
-  const contexts = [
-    base,
-    { ...base, editingId: 'a' },
-    { ...base, isPaintMode: true },
-    { ...base, readOnly: true },
-  ];
+  const contexts = [base, { ...base, editingId: 'a' }, { ...base, readOnly: true }];
 
   it('agrees with deriveCanvasSelection for every element, selection and mode', () => {
     for (const sel of flagsSets)

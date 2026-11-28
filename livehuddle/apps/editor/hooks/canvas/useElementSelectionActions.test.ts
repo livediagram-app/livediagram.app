@@ -56,7 +56,6 @@ function setup(
     setSelectedId: () => {},
     setEditingId: () => {},
     setMultiSelectedIds: () => {},
-    setFormatSourceId: () => {},
     lockedByOther: () => false,
     ...(opts.onElementsRemoved ? { onElementsRemoved: opts.onElementsRemoved } : {}),
   });
@@ -65,18 +64,19 @@ function setup(
 
 const ids = (els: Element[] | null) => (els ?? []).map((e) => e.id).sort();
 
-// A tab or element saved locked before locking left (docs/specs/002-project-scope/not-in-livehuddle.md "Element and
-// Tab Locking") deletes like any other.
+// A tab saved locked before tab locking left (docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab
+// Locking") deletes like any other. A locked element never reaches a selection (docs/specs/008-canvas/
+// element-locking.md, usePickBlocked); these actions delete what they are handed.
 describe('deleting what was saved locked', () => {
   it('deletes a locked element on a locked tab', () => {
-    const els = [shape('a', { locked: true } as Partial<ShapeElement>), shape('b')];
+    const els = [shape('a', { locked: true }), shape('b')];
     const { actions, getResult } = setup(els, { selection: ['a'], tabLocked: true });
     actions.deleteSelected();
     expect(ids(getResult())).toEqual(['b']);
   });
 
   it('deletes every member of a multi-selection, locked ones included', () => {
-    const els = [shape('a'), shape('b', { locked: true } as Partial<ShapeElement>), shape('c')];
+    const els = [shape('a'), shape('b', { locked: true }), shape('c')];
     const { actions, getResult } = setup(els, { selection: ['a', 'b'] });
     actions.deleteMultiSelected();
     expect(ids(getResult())).toEqual(['c']);

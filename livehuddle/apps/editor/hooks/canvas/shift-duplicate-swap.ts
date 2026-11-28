@@ -110,6 +110,7 @@ export function applyShiftDuplicateSwap(args: ShiftDuplicateSwapArgs): boolean {
       ...drag,
       primaryId: mapId(drag.primaryId),
       startBounds: new Map([...drag.startBounds].map(([id, b]) => [mapId(id), b] as const)),
+      ...(drag.carriedIds ? { carriedIds: new Set([...drag.carriedIds].map(mapId)) } : {}),
     });
     if (selectedId && idMap.has(selectedId)) setSelectedId(mapId(selectedId));
     if (multiSelectedIds.size > 0) {
@@ -132,6 +133,7 @@ export function applyShiftDuplicateSwap(args: ShiftDuplicateSwapArgs): boolean {
       ...drag,
       primaryId: swap.orig.primaryId,
       startBounds: swap.orig.startBounds,
+      carriedIds: swap.orig.carriedIds,
     });
     setSelectedId(swap.origSelectedId);
     setMultiSelectedIds(swap.origMultiIds);

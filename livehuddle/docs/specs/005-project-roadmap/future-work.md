@@ -78,8 +78,6 @@ In the [Share roles](../013-workspace/share-roles.md) ladder; the audio rows are
 
 From [Social pieces](../009-elements/social-pieces.md):
 
-- **A built-in jukebox list.** v1 is link only. A short list of always-on streams, each checked to be CC0 or licensed
-  royalty-free for any use (and its licence linked from the menu), becomes the Jukebox section's first choice.
 - **Mini-games.** A frame of pool, a foosball match and a round of darts, each for the people at it, on the Ping-Pong
   Table's game wire (Work Tracker #528). The Arcade Machine's Moon Mail (Work Tracker #529) is single-player and
   needs no wire; watching someone's run over their shoulder would.

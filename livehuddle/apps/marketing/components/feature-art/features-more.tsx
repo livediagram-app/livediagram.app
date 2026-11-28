@@ -1,10 +1,10 @@
 // Feature illustrations: the meeting clocks, split from ./features.
 // Same stage and parts (./features-parts) as the rest of the features cards.
 
-import { IdeaSticky, MUTED, PANEL, PanelShadow, STRONG, SUBTLE, VIEW } from './features-parts';
+import { MUTED, PANEL, PanelShadow, STRONG, SUBTLE, VIEW } from './features-parts';
 import { EMERALD, Frame, SKY } from '@liveworkspace/marketing-site/components/feature-art/shared';
 
-/** The meeting clocks: a Timer piece draining on a room's wall, a Stopwatch counting up, a note beside them. */
+/** The meeting clocks: a Timer piece draining on a room's wall and a Stopwatch counting up. */
 export function SessionToolsArt() {
   return (
     <Frame canvas>
@@ -82,9 +82,6 @@ export function SessionToolsArt() {
           <circle r="5" fill={EMERALD} />
           <path d="M-1.4 -2 V2 M1.4 -2 V2" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" />
         </g>
-
-        {/* The stand-up's notes on the wall beside them. */}
-        <IdeaSticky x={226} fill="#fde68a" ink="#78350f" label="Ship v2" />
       </svg>
     </Frame>
   );

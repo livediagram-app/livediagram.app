@@ -21,8 +21,15 @@
 
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useEffect, useRef } from 'react';
-import { isBoxed, withAttachedDoors, type Element, type Tab } from '@livehuddle/document';
+import {
+  isBoxed,
+  withAttachedDoors,
+  withCarriedContents,
+  type Element,
+  type Tab,
+} from '@livehuddle/document';
 import { track } from '@/lib/telemetry';
+import { keepInRooms } from '@/lib/space-3d/room-clamp';
 
 type NudgeDeps = {
   isReadOnly: boolean;
@@ -78,12 +85,15 @@ export function useNudgeSelection(deps: NudgeDeps): (dx: number, dy: number) => 
       burstTimerRef.current = null;
     }, 500);
     deps.tick((els) => {
-      // A nudged room carries the Doors and Windows on its walls, as a drag does
-      // (docs/specs/009-elements/room-builder.md "It rides its room").
-      const moving = withAttachedDoors(els, ids);
-      return els.map((el) =>
+      // A nudged room carries the Doors and Windows on its walls, and what is in it, as a drag does
+      // (docs/specs/009-elements/room-builder.md "It rides its room", office.md "A Room carries what is in it").
+      const moving = withCarriedContents(els, withAttachedDoors(els, ids)).ids;
+      const moved = els.map((el) =>
         moving.has(el.id) && isBoxed(el) ? { ...el, x: el.x + dx, y: el.y + dy } : el,
       );
+      // Furniture nudged into a room's wall stops flush with it (docs/specs/009-elements/office.md "Furniture stays
+      // inside its room"); what a nudged room carries moves with it, so only the picked pieces are kept in.
+      return keepInRooms(moved, ids);
     });
   };
 }

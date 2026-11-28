@@ -4,7 +4,11 @@
 // avatar palette's Jukebox Music switch re-render when they change. Nothing here is shared with anyone: what you hear is yours.
 
 import { useSyncExternalStore } from 'react';
+import { jukeboxTuneOf, type JukeboxTuneId } from '@livehuddle/document';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
+import { audio as soundContext } from '@/lib/sounds/audio';
+
+type TunePlayer = typeof import('./jukebox-tunes/tune-player');
 
 export type JukeboxListening = 'off' | 'on' | 'muted';
 
@@ -107,20 +111,59 @@ function fail(source: string): void {
   setPlaying(null);
 }
 
+// The built-in tunes' player (jukebox-tunes/tune-player.ts), loaded the first time a tune plays; and the tune wanted
+// now, so a load that lands after you muted or walked out plays nothing.
+let player: TunePlayer | null = null;
+let loadingPlayer: Promise<TunePlayer> | null = null;
+let wantedTune: string | null = null;
+
+/** Loads the tunes' player once (its own chunk). */
+export function loadTunePlayer(): Promise<TunePlayer> {
+  loadingPlayer ??= import('./jukebox-tunes/tune-player').then((m) => (player = m));
+  return loadingPlayer;
+}
+
+function stopTune(): void {
+  wantedTune = null;
+  player?.stopTune();
+}
+
+// Plays a built-in tune: through the editor's one sound context, woken inside this call (the press a browser asks
+// for), the player loaded if it is not yet.
+function playTune(id: string, source: string, tune: JukeboxTuneId): void {
+  if (audio && !audio.paused) audio.pause();
+  const ctx = soundContext();
+  if (!ctx) return fail(source);
+  if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+  wantedTune = source;
+  setPlaying(id);
+  const start = (p: TunePlayer) => {
+    if (wantedTune !== source || current() !== 'on') return;
+    if (!p.startTune(ctx, tune, JUKEBOX_VOLUME)) fail(source);
+  };
+  if (player) start(player);
+  else loadTunePlayer().then(start, () => fail(source));
+}
+
 /**
  * Plays `source` for the jukebox `id`, or stops when either is null. Called with the jukebox whose area you stand in
  * and your choice folded in (useSocialPieces), and from a press of Play, which is the gesture a browser asks for
- * before it lets a page make sound.
+ * before it lets a page make sound. A built-in tune (`tune:<id>`) plays through the tunes' player; a link through
+ * the one audio element.
  */
 export function playJukebox(id: string | null, source: string | null): void {
-  const el = audioElement();
-  if (!el) return;
   if (!id || !source || current() !== 'on') {
-    if (!el.paused) el.pause();
+    stopTune();
+    if (audio && !audio.paused) audio.pause();
     setPlaying(null);
     return;
   }
   if (failedSource === source) return;
+  const tune = jukeboxTuneOf(source);
+  if (tune) return playTune(id, source, tune.id as JukeboxTuneId);
+  stopTune();
+  const el = audioElement();
+  if (!el) return;
   if (el.src !== source) el.src = source;
   el.volume = JUKEBOX_VOLUME;
   const started = el.play();
@@ -144,5 +187,9 @@ export function resetJukebox(): void {
   failedSource = null;
   audio = null;
   area = null;
+  wantedTune = null;
+  player?.stopTune();
+  player = null;
+  loadingPlayer = null;
   listeners.clear();
 }

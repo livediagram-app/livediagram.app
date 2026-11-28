@@ -1,14 +1,16 @@
 'use client';
 
 // Where your character stands among the social pieces (docs/specs/009-elements/social-pieces.md "Jukebox", "Arcade
-// Machine"): the jukebox whose area holds you, which the one audio element plays, and the arcade machine you stand at,
-// whose Insert Coin bubble shows for you. The pieces are picked out of the board once per change of the elements;
+// Machine", "The game panel"): the jukebox whose area holds you, which the one audio element plays, the arcade machine
+// you stand at, whose Insert Coin bubble shows for you, and the Ping-Pong Table you stand at, whose Play or Watch
+// bubble does. The pieces are picked out of the board once per change of the elements;
 // each move of your feet then checks only those few, and a store changes only when the answer does, so a step
 // re-renders nothing.
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 import {
+  jukeboxPlays,
   pieceFacing,
   pointInPolygon,
   roomFloorPolygon,
@@ -23,6 +25,8 @@ import { setJukeboxArea } from '@/lib/jukebox-listening';
 export const JUKEBOX_RADIUS = 280;
 /** How near an arcade machine's front your feet must be for its bubble. */
 export const ARCADE_REACH = 24;
+/** How near a Ping-Pong Table's box your feet must be for its bubble (social-pieces.md "The game panel"). */
+export const PING_PONG_REACH = 24;
 
 type Box = { id: string; x: number; y: number; width: number; height: number };
 type Jukebox = Box & { source?: string };
@@ -60,6 +64,25 @@ export function useArcadeBubbleSide(id: string): PieceBubbleSide {
     arcadeListeners.subscribe,
     () => (nearArcade === id ? nearArcadeSide : 'above'),
     () => 'above',
+  );
+}
+
+// The Ping-Pong Table you stand at, whose Play or Watch bubble shows for you: one id, changing only when it does.
+let nearPingPong: string | null = null;
+const pingPongListeners = createListeners();
+
+function setNearPingPong(id: string | null): void {
+  if (nearPingPong === id) return;
+  nearPingPong = id;
+  pingPongListeners.notify();
+}
+
+/** Whether your character stands (or sits) at this Ping-Pong Table; changes only for the table it concerns. */
+export function useNearPingPong(id: string): boolean {
+  return useSyncExternalStore(
+    pingPongListeners.subscribe,
+    () => nearPingPong === id,
+    () => false,
   );
 }
 
@@ -155,10 +178,12 @@ function arcadeFront(a: Arcade): Box {
     case 's':
       return {
         id: a.id,
+        // Its base starts 52/112 down its box (office-geometry.ts, a cabinet as deep as it really is): the floor
+        // just behind that, where a walk to its front stops.
         x: a.x - ARCADE_REACH,
-        y: a.y + a.height * 0.4,
+        y: a.y + a.height * (52 / 112) - ARCADE_REACH - 8,
         width: a.width + 2 * ARCADE_REACH,
-        height: a.height * 0.4,
+        height: ARCADE_REACH + 8 + a.height * 0.2,
       };
     default:
       return { ...base, x: a.x - ARCADE_REACH, width: a.width + 2 * ARCADE_REACH };
@@ -168,6 +193,15 @@ function arcadeFront(a: Arcade): Box {
 /** The arcade machine whose front `feet` stand at, or null. */
 export function arcadeAt(feet: Point, arcades: readonly Arcade[]): string | null {
   for (const a of arcades) if (inside(feet, arcadeFront(a))) return a.id;
+  return null;
+}
+
+/** The Ping-Pong Table whose box, grown by PING_PONG_REACH, holds `feet` (a seat at either end is inside it), or null. */
+export function pingPongAt(feet: Point, tables: readonly Box[]): string | null {
+  const r = PING_PONG_REACH;
+  for (const t of tables)
+    if (inside(feet, { x: t.x - r, y: t.y - r, width: t.width + 2 * r, height: t.height + 2 * r }))
+      return t.id;
   return null;
 }
 
@@ -184,20 +218,22 @@ export function useSocialPieces({
   const pieces = useMemo(() => {
     const jukeboxes: Jukebox[] = [];
     const arcades: Arcade[] = [];
+    const tables: Box[] = [];
     const rooms: Room[] = [];
     const signs: Box[] = [];
     for (const el of elements) {
       if (el.type !== 'shape') continue;
-      if (el.shape === 'jukebox')
-        jukeboxes.push(el.jukeboxSource ? { ...el, source: el.jukeboxSource } : el);
+      // One with no source plays the first built-in tune (social-pieces.md "Jukebox").
+      if (el.shape === 'jukebox') jukeboxes.push({ ...el, source: jukeboxPlays(el.jukeboxSource) });
       else if (el.shape === 'arcade-machine') arcades.push(el);
+      else if (el.shape === 'ping-pong-table') tables.push(el);
       else if (el.shape === 'room') rooms.push(jukeboxRoomOf(el));
       else if (el.shape === 'room-sign') signs.push(el);
     }
     // Where each machine's bubble shows, each reading only the signs near it (piece-bubble.ts).
     const grid = signs.length > 0 && arcades.length > 0 ? signGrid(signs) : null;
     const sides = new Map(grid ? arcades.map((a) => [a.id, bubbleSide(a, grid)] as const) : []);
-    return { jukeboxes, arcades, rooms: jukeboxes.length > 0 ? rooms : [], sides };
+    return { jukeboxes, arcades, tables, rooms: jukeboxes.length > 0 ? rooms : [], sides };
   }, [elements]);
   const fx = feet?.x;
   const fy = feet?.y;
@@ -205,6 +241,7 @@ export function useSocialPieces({
     if (!active || fx === undefined || fy === undefined) {
       setJukeboxArea(null, null);
       setNearArcade(null);
+      setNearPingPong(null);
       return;
     }
     const at = { x: fx, y: fy };
@@ -212,12 +249,14 @@ export function useSocialPieces({
     setJukeboxArea(jukebox?.id ?? null, jukebox?.source ?? null);
     const arcade = arcadeAt(at, pieces.arcades);
     setNearArcade(arcade, (arcade !== null && pieces.sides.get(arcade)) || 'above');
+    setNearPingPong(pingPongAt(at, pieces.tables));
   }, [active, fx, fy, pieces]);
   // Leaving the board (a tab switch, the editor closing) stops the music.
   useEffect(
     () => () => {
       setJukeboxArea(null, null);
       setNearArcade(null);
+      setNearPingPong(null);
     },
     [],
   );

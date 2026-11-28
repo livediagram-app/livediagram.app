@@ -236,6 +236,23 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M9.5 10a2.5 2.5 0 015 0c0 1.7-2.5 2-2.5 3.5M12 17h.01" />
     </Glyph>
   ),
+  // Two layers with arrows up and down: bring forward, send back.
+  'layer-order': (
+    <Glyph>
+      <rect x="4" y="4" width="12" height="6" rx="1.5" />
+      <rect x="4" y="14" width="12" height="6" rx="1.5" />
+      <path d="M20 8V3.5M18 5.5l2-2 2 2" />
+      <path d="M20 16v4.5M18 18.5l2 2 2-2" />
+    </Glyph>
+  ),
+  // A padlock: an element held in place (docs/specs/008-canvas/element-locking.md).
+  locking: (
+    <Glyph>
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+      <path d="M8 10.5V7.5a4 4 0 018 0v3" />
+      <path d="M12 14.5v2.5" />
+    </Glyph>
+  ),
   'selecting-and-grouping': (
     <Glyph>
       <path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3" />
@@ -494,15 +511,6 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
   // someone presses, and the `behaviour` family glyph above already draws that.
   // So none of them draws a button being pressed: each draws what pressing it
   // DOES, which is the only thing that tells them apart.
-  // A reticle: the mark you put over the thing you want looked at. Distinct
-  // from the reveal's eye (about seeing) and the portal's arrow (about going).
-  'bring-focus': (
-    <Glyph>
-      <circle cx="12" cy="12" r="7" />
-      <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
-      <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" />
-    </Glyph>
-  ),
   'mode-buttons': (
     <Glyph>
       <Prims prims={lucideToggleRight} />
@@ -573,15 +581,6 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M12 7.8h.01" />
     </Glyph>
   ),
-  // The canvas, with its small map and the viewport box inside it.
-  minimap: (
-    <Glyph>
-      <rect x="2.5" y="3.5" width="19" height="17" rx="2" />
-      <rect x="13" y="12" width="7" height="6.5" rx="1" />
-      <rect x="15" y="13.5" width="3" height="2.5" rx="0.5" />
-      <path d="M5.5 7h6M5.5 10h4" />
-    </Glyph>
-  ),
   // Toggles, because that is what the dialog is: a column of them.
   settings: (
     <Glyph>
@@ -614,6 +613,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
     <Glyph>
       <rect x="2.5" y="4" width="19" height="16" rx="2" />
       <path d="M7 9h.01M12 9h.01M17 9h.01M7 12h.01M12 12h.01M17 12h.01M7 15h.01M12 15h.01M17 15h.01" />
+    </Glyph>
+  ),
+  // A floor of tiles laid in perspective, what the Floor dialog picks.
+  'changing-the-floor': (
+    <Glyph>
+      <path d="M7 5h10l4.5 14h-19z" />
+      <path d="M4.6 12h14.8M12 5v14M9.5 5l-2 14M14.5 5l2 14" />
     </Glyph>
   ),
   // The dialog's list, with one theme picked. A wheel of hues was the obvious
@@ -733,13 +739,6 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <rect x="4" y="4" width="16" height="16" rx="2" />
       <path d="M8 8h5M8 8v5M8 8l5 5" />
       <path d="M16 16h-5M16 16v-5" />
-    </Glyph>
-  ),
-  rotation: (
-    <Glyph>
-      <rect x="6.5" y="9" width="11" height="11" rx="1.5" />
-      <path d="M6 6.5A7 7 0 0119 5" />
-      <path d="M19 1.5V5h-3.5" />
     </Glyph>
   ),
   // The element plus a real drop shadow: a FILLED offset copy behind an
@@ -958,12 +957,6 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <rect x="3" y="4" width="18" height="16" rx="2" />
       <path d="M3 9h18M6 6.5h5" />
       <rect x="13" y="5.5" width="5" height="2" rx="1" />
-    </Glyph>
-  ),
-  'colours-borders-opacity': (
-    <Glyph>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="4" strokeDasharray="3 2" />
-      <path d="M7 17L17 7v10z" fill="currentColor" stroke="none" opacity="0.35" />
     </Glyph>
   ),
   'formatting-label-text': (

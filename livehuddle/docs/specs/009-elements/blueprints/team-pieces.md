@@ -10,8 +10,8 @@ Derived from [Team pieces](../team-pieces.md). Implementation detail only; the s
 | Suggestion Box   | shape kind `suggestion-box`            | same                                                 |
 | Signpost         | shape kind `signpost`                  | same                                                 |
 | Team Photo Wall  | shape kind `photo-wall`                | same                                                 |
-| A note's day     | `NoticeNote.day` (`YYYY-MM-DD`)        | `office-social.ts` (`isNoteDay`, `noteDay`)          |
-| Note pieces      | `NOTE_PIECE_KINDS`, `holdsNotes(kind)` | `office-social.ts`                                   |
+| A note's day     | `NoticeNote.day` (`YYYY-MM-DD`)        | `office-social-fields.ts` (`isNoteDay`, `noteDay`)   |
+| Note pieces      | `NOTE_PIECE_KINDS`, `holdsNotes(kind)` | `office-social-fields.ts`                            |
 | A suggestion     | `Suggestion { id, text, day }`         | `packages/api-schema/src/suggestions.ts`             |
 | The store        | table `suggestions`                    | `apps/api/src/document-room/document-schema.ts` (V5) |
 | Signpost places  | `signpostPlaces(post, places)`         | `apps/editor/lib/wayfinding.ts`                      |

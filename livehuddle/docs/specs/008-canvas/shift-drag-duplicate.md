@@ -41,6 +41,8 @@ platforms.
   within the 4 px engage threshold) applies the toggle. So shift-click
   still curates the selection, and shift-drag duplicates it.
 - **What clones**: exactly the dragged set, the selection's members plus
+  what the move carries (a Room's, Corridor's or Office Pod's contents, Doors and Windows:
+  [Office](../009-elements/office.md) "A Room carries what is in it") and
   any follower arrows the move carried (a lane's connectors),
   via the same `duplicateElements` machinery as the toolbar's
   Duplicate: fresh ids, internal references remapped, internal connectors ride along,

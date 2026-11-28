@@ -1,5 +1,4 @@
 import { useButtonLabelsSetting } from '@liveworkspace/workbench/hooks/ui/useDockNames';
-import { sendAllStickies } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import dynamic from 'next/dynamic';
 import { MenuErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { useState, type ReactNode } from 'react';
@@ -40,6 +39,9 @@ export type CanvasMenuActions = {
   // not hidden, when the buffer is empty.
   onPaste: () => void;
   canPaste: boolean;
+  // Unlock All Elements (docs/specs/008-canvas/element-locking.md "Finding and unlocking it"): an Editor's, absent
+  // while nothing on the tab is locked.
+  unlockAll?: { count: number; onUnlock: () => void };
 };
 
 // Where the canvas right-click / footer-button menu should open. `openUp`
@@ -233,8 +235,6 @@ export function TabBar({
     attendanceOnly: readOnly,
     canDelete: tabs.length > 1,
     canClearContent: activeTabHasContent,
-    // Send to Plan's Send All (docs/specs/013-workspace/send-to-plan.md), for every role that may send.
-    onSendStickies: sendAllStickies(tab.id, tab.elements),
     selfId,
     otherDocuments,
     folders,
@@ -385,6 +385,7 @@ export function TabBar({
             point={canvasMenu}
             onClose={onCloseCanvasMenu}
             canvas={canvasActions}
+            unlockAll={canvasActions.unlockAll}
             {...tabMenuProps(activeTab, onCloseCanvasMenu)}
           />
         </MenuErrorBoundary>

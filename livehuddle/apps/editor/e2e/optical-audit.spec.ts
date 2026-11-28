@@ -14,6 +14,7 @@ import {
   expectNoPageErrors,
   test,
   mintGuest,
+  pressPiece,
 } from './fixtures';
 import { auditOptical, OPTICAL_TOLERANCE_PX } from '@liveworkspace/e2e-kit/optical';
 
@@ -76,7 +77,7 @@ test.describe('Optical alignment audit', () => {
 
   test('the editor with a shape selected', async ({ page, pageErrors, baseURL }) => {
     const spinner = await openSeededEditor(page, baseURL!);
-    await spinner.click();
+    await pressPiece(spinner);
     await expectCentred(page, 'editor, a shape selected');
     expectNoPageErrors(pageErrors);
   });

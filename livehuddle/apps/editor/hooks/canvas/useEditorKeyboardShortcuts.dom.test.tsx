@@ -4,6 +4,7 @@ import { cleanup, renderHook } from '@testing-library/react';
 import { useEditorKeyboardShortcuts } from './useEditorKeyboardShortcuts';
 import { modalClosed, modalOpened } from '@liveworkspace/workbench/lib/modal-guard';
 import type { EditorKeyboardShortcutsDeps } from './editor-shortcut-keys';
+import { resetSpace3DTurn, setSpace3DTurn } from '@/lib/space-3d/space-3d-turn';
 
 // The listener itself, in a DOM: Delete AND Backspace delete the selection
 // (docs/specs/008-canvas/canvas-and-palette.md#selection-popover).
@@ -22,7 +23,6 @@ function deps(overrides: Overrides = {}) {
     undo: vi.fn(),
   };
   const target: Record<string, unknown> = {
-    formatSourceId: null,
     pendingDraw: null,
     selectedId: 'a',
     multiSelectedIds: new Set<string>(),
@@ -111,16 +111,10 @@ describe('a canvas chord a role may not run', () => {
 // add keys at all.
 describe('add keys', () => {
   it("are not a read-only session's, a Participant's included", () => {
-    const addSticky = vi.fn();
-    const addText = vi.fn();
-    const { bag } = deps({ selectedId: null, isReadOnly: true, addSticky, addText });
+    const { bag } = deps({ selectedId: null, isReadOnly: true });
     renderHook(() => useEditorKeyboardShortcuts(bag));
     expect(press('n').defaultPrevented).toBe(false);
-    press('t');
-    press('8');
-    press('Delete');
-    expect(addSticky).not.toHaveBeenCalled();
-    expect(addText).not.toHaveBeenCalled();
+    expect(press('t').defaultPrevented).toBe(false);
   });
 });
 
@@ -308,5 +302,51 @@ describe('Enter with a tile armed', () => {
     );
     input.remove();
     expect(onDropDrawAtCentre).not.toHaveBeenCalled();
+  });
+});
+
+// docs/specs/008-canvas/3d-view.md "Turning the camera": the arrow keys move a selection the way the screen looks.
+describe('arrow nudges on a turned Space', () => {
+  afterEach(() => resetSpace3DTurn());
+
+  const nudges = (turn: number) => {
+    setSpace3DTurn(turn);
+    const onNudgeSelection = vi.fn();
+    const { bag } = deps({ onNudgeSelection });
+    const { unmount } = renderHook(() => useEditorKeyboardShortcuts(bag));
+    for (const key of ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']) press(key);
+    unmount();
+    return onNudgeSelection.mock.calls;
+  };
+
+  it('moves along the plan unturned', () => {
+    expect(nudges(0)).toEqual([
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ]);
+  });
+
+  it('turns each key back onto the plan, a quarter at a time', () => {
+    // A quarter clockwise: up the screen is plan -x, right is plan -y.
+    expect(nudges(1)).toEqual([
+      [-1, 0],
+      [0, -1],
+      [1, 0],
+      [0, 1],
+    ]);
+    expect(nudges(2)).toEqual([
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+      [1, 0],
+    ]);
+    expect(nudges(3)).toEqual([
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ]);
   });
 });

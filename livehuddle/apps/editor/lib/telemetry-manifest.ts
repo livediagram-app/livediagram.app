@@ -56,6 +56,8 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Element·Deleted',
   'Element·Duplicated',
   'Element·Linked',
+  // The selection locked, or one or every locked element unlocked (docs/specs/008-canvas/element-locking.md).
+  'Element·Locked',
   'Element·Reordered',
   // A search submitted in the image picker (docs/specs/009-elements/image-search.md).
   'Element·Searched',
@@ -63,6 +65,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'Element·Started',
   'Element·Toggled',
   'Element·Unlinked',
+  'Element·Unlocked',
   // Playback started on a video element (docs/specs/009-elements/youtube-video.md),
   // or a search result attached to an image (docs/specs/009-elements/image-search.md).
   'Element·Used',

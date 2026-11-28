@@ -1,7 +1,7 @@
 # Social pieces
 
-Status: **approved** (owner, 2026-11-05). Pieces that give a Space somewhere to leave a note, see the time where
-colleagues are, and hang out between meetings: a **Notice Board** and a **World Clock** on the wall, a **Jukebox**, a
+Status: **approved** (owner, 2026-11-05). Pieces that give a Space somewhere to leave a note, see the time, and
+hang out between meetings: a **Notice Board** and a **Clock** on the wall, a **Jukebox**, a
 **Ping-Pong Table**, a **Pool Table**, a **Foosball Table**, an **Arcade Machine**, a **Dartboard** and a **Fireplace**
 in a new **Play** category, a **Vending Machine** in **Perks**, **Bean Bags** and a **Reading Nook** in **Seats**, and
 outdoor seating (**Bench**, **Picnic Table**, **Hammock**), a **Garden Umbrella**, a **Fountain**, a **Pond** and a
@@ -12,7 +12,7 @@ walked, sat at and used by everyone in [Avatar mode](../008-canvas/avatar-mode.m
 ## Why
 
 A virtual office that only holds meetings feels like a meeting. People in a real office leave notes on a board, glance
-at the clocks to see whether New York is awake yet, and drift to the ping-pong table or the fire after a long call.
+at the clock on the wall, and drift to the ping-pong table or the fire after a long call.
 These pieces give a Space those small, social places, built from the same parts as the rest of the office.
 
 ## Where they live
@@ -21,7 +21,7 @@ These pieces give a Space those small, social places, built from the same parts 
 | -------------- | ------------------------------------------------------------------------------------------ |
 | **Seats**      | Bean Bag, Reading Nook (after the office's Chair, Desk, Sofa and Meeting Table)            |
 | **Perks**      | Vending Machine (after the office's Plant, Bookshelf, Water Cooler and Coffee Machine)     |
-| **Meet**       | Notice Board, World Clock                                                                  |
+| **Meet**       | Notice Board, Clock                                                                        |
 | **Play** (new) | Jukebox, Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Fireplace |
 | **Garden**     | Bench, Picnic Table, Hammock, Garden Umbrella, Fountain, Pond, Campfire                    |
 
@@ -39,7 +39,7 @@ Shape kinds: `notice-board`, `world-clock`, `jukebox`, `ping-pong-table`, `arcad
 | Piece           | Default size | Walk                                                                             |
 | --------------- | ------------ | -------------------------------------------------------------------------------- |
 | Notice Board    | 176 × 128    | Hangs on a wall: never blocks, never a destination                               |
-| World Clock     | 168 × 72     | Hangs on a wall: never blocks, never a destination                               |
+| Clock           | 64 × 64      | Hangs on a wall: never blocks, never a destination                               |
 | Jukebox         | 72 × 112     | Scenery: its base (the bottom quarter) blocks                                    |
 | Ping-Pong Table | 184 × 112    | Two seats, one at each end, facing the table (chair rules)                       |
 | Arcade Machine  | 64 × 112     | Scenery: its cabinet's foot blocks; walking up to it says "Insert Coin"          |
@@ -64,7 +64,7 @@ Shape kinds: `notice-board`, `world-clock`, `jukebox`, `ping-pong-table`, `arcad
 - **Scenery** blocks as the [Plant](office.md#plant-bookshelf) does: a solid footprint, a character inside one walks
   out of it and never deeper in. The drawing above the footprint never blocks; a character in front of it is drawn in
   front of it.
-- **Wall pieces** (Notice Board, World Clock, Dartboard) are walked past, not to: standing in front of one rings
+- **Wall pieces** (Notice Board, Clock, Dartboard) are walked past, not to: standing in front of one rings
   nothing.
 - **Elements paint under avatars**, so nothing here is drawn over a character: the umbrella's canopy is drawn plainly
   as part of the piece, and a sitter at a picnic table under it stands in front of it.
@@ -116,40 +116,49 @@ by, at, color? }`, where `by` is the pinner's adder key (an Editor without one w
   drags, label-edits or erases the piece, never starts a draw over it, and is not a walk in Avatar mode. The count
   beside **Notes** is a badge ([Counts are badges](../004-interface-design/counts.md)), never "(3)".
 
-## World Clock
+## Clock
 
-A wooden plaque on the wall with small clock dials, one per time zone.
+A classic round wall clock (owner, 2026-11-27: "just a clock that uses each persons local timezone"): a dark wooden
+rim, a cream face with twelve hour marks (the twelve, three, six and nine longer), an hour hand and a minute hand, a brass
+centre pin, hung from a nail. No second hand, no digits, no labels.
 
-- **Zones**: up to six, each an IANA time zone (`Europe/London`) with a label of up to 24 characters ("London").
-  `ShapeElement.clockZones`: `{ zone, label }[]`. With none set the clock shows **the viewer's own zone**, labelled
-  **Local**, so a new clock is right for everyone who looks at it.
-- **The face** shows the first three zones as analogue dials side by side, each with its label and the time below in
-  digits (24-hour or 12-hour as the viewer's locale writes it). A zone whose day differs from the viewer's adds a small
-  "+1" or "-1". A zone the browser does not know draws its dial empty with "?" for the time.
-- **It ticks once a minute**, all clocks on the canvas together from one shared timer that wakes at the top of each
-  minute while any clock is on screen; nothing runs per frame. The hands jump; there is no second hand. Reduced
-  motion changes nothing, since nothing moves between minutes.
-- **While walking** a press on the clock opens every zone large in the [reader](../008-canvas/avatar-mode.md#the-reader),
-  and never walks you to the wall.
-- **Editing**: an Editor's element menu has a **World Clock** section listing the zones, each with its label field
-  and a remove button, and an **Add Zone** row: a zone field that suggests from the browser's list of zones as you
-  type, with the label filled from the city part of the zone ("New_York" → "New York"). The zone is stored by the
-  name the browser gives it, whatever its case or alias: "europe/london" is Europe/London (labelled London) and
-  "US/Eastern" is America/New_York. A label is never cleared from the menu: a label field
-  emptied and left goes back to the zone's label. A zone stored with no label reads as **Local**, on the dial and to a
-  screen reader. Participants and Viewers see
-  the clock and never the section.
+- **It shows each viewer's own local time**: everyone who looks at it reads the time where they are, from their
+  browser's zone. Nothing about the time is stored and there is nothing to set.
+- **It ticks once a minute**, every clock on the canvas together from one shared timer that wakes at the top of each
+  minute while any clock is on screen; nothing runs per frame. The hands jump. Reduced motion changes nothing, since
+  nothing moves between minutes.
+- **The face fits its box**: it is drawn round at the box's smaller side, centred, so a clock saved at the old World
+  Clock's 168 × 72 still shows one round clock, not a stretched one. In the Space's 3D view it hangs flat on its
+  wall, as round as seen, above head height.
+- **Scenery on the wall**, as the Dartboard and the Poster: a press while walking walks you up to it like any wall
+  piece (and beside it replays its walk-up moment, [Piece moments](piece-moments.md)); there is no reader and no
+  element menu section.
+- **Old documents**: it was the **World Clock** until 2026-11-27, a plaque with a dial per time zone. The kind keeps
+  its id `world-clock`, so saved boards and templates need no migration. A stored `ShapeElement.clockZones`
+  (`{ zone, label }[]`, up to six) is still accepted and validated, so an old document loads and saves as it was,
+  and is ignored: no clock draws or edits zones.
 - Its label is not drawn. It does not turn. Aspect locked.
 
 ## Jukebox
 
 A rounded, lit jukebox that plays a shared background stream to the people standing in its area.
 
-- **The source** is a link an Editor sets in the element menu's **Jukebox** section: an `https` address of an audio
-  stream or file (MP3, AAC or Ogg), up to 500 characters. `ShapeElement.jukeboxSource`. With none set the face reads
-  **No Music Set**. **Default stream: link only for now.** No stream we could find is both always-on and licensed
-  CC0 or royalty-free for any use, so v1 ships without a built-in list; a short list of checked, CC0 streams is a
-  follow-up ([Future work](../005-project-roadmap/future-work.md)).
+- **What it plays** (the owner, 2026-11-28: "add some default tunes for the jukebox, atm its too hard to get music in
+  it"): one of its **built-in tunes**, or a link. `ShapeElement.jukeboxSource` holds either `tune:<id>` or an `https`
+  address of an audio stream or file (MP3, AAC or Ogg), up to 500 characters. **With none set it plays the first
+  tune, Lo-fi Lounge**, so a jukebox placed from the palette has music at once.
+- **The built-in tunes** are six original loops made in code, about a minute each, so nothing is downloaded, licensed
+  or hosted: **Lo-fi Lounge** (a slow, warm beat under soft keys), **Blue Room** (mellow jazz chords and walking bass),
+  **Pixel Quest** (a bright chiptune), **Drift** (an ambient pad with slow bells), **Copacabana Coffee** (a bossa
+  nova) and **Neon Drive** (upbeat synth-pop). An Editor picks one in the element menu's **Jukebox** section, a list
+  of the six by name with the one playing ticked, above the **Music Link** field; **Clear** goes back to the first
+  tune. Setting a link replaces the tune; choosing a tune replaces the link.
+- **In step for everyone**: a tune's place is worked out from the clock (the time since a fixed start, round its
+  loop), so everyone near the same jukebox hears the same bar at the same moment (give or take their device clocks),
+  however late they walk in, and nothing about it is sent or stored. A link plays from wherever its stream is.
+- **A tune costs nothing until it plays**: its notes and the synthesiser that plays them load the first time a tune
+  plays for you, and stop making sound the moment you mute or walk out. It plays through the editor's one sound
+  context, at the same low volume as a link.
 - **Its area** is the room it stands in (the innermost Room whose floor holds the jukebox's base), or, standing in no
   room, a circle 280 px round its base. A turned room's floor, or a Room Builder room's, is its floor as drawn
   ([Office](office.md) "A Room turns"). Your character standing in the area hears it; leave and it stops. Two
@@ -162,12 +171,17 @@ A rounded, lit jukebox that plays a shared background stream to the people stand
 - **Playing shows**: the face's lights glow and three notes drift up while it plays for you (CSS; still under reduced
   motion). Who hears what is never shared: it is all on your own machine, and nothing is written to the document.
 - **A stream that fails** (an address that does not load, or refuses to play) shows **Can't Play** on the face for
-  you; the music never retries in a loop.
+  you; the music never retries in a loop. A browser with no Web Audio shows **Can't Play** for a tune.
 - Calls are unaffected: the music plays under call audio at its low volume.
 - **Turned** ([Turning furniture](furniture-facing.md)): to face left, its rounded side is toward you with a lit tube
   round it, its front a narrow strip down its left (the arch's lit edge, the record window, the grille), and playing
   lights the tube and the arch's edge; from behind, its plain back with a vented service door, the lights out of
   sight. The **Play** button sits under it at every facing.
+- **In 3D** (the owner, 2026-11-28: "the jukebox needs more depth"): a deep cabinet in its own footprint and height,
+  its round arched top a solid curve front to back. A thick gold arch frames a recessed window; behind its glass a
+  record stands on its turntable with the tone arm across it, a rack of records behind. Chrome pillars stand proud at
+  each side, a lit amber tube running up each and round the arch; below the window a chrome selector panel with a row
+  of buttons, then the glowing speaker grille behind chrome bars, on a chrome plinth. Its back is plain with vents.
 
 ## Ping-Pong Table
 
@@ -232,6 +246,47 @@ Only while you sit at the table, and only for your own paddle:
   then and stand nobody up; **Arrow Up**, **Arrow Down** and any other walk still stand you up. A table seen from
   behind plays as one facing down: **W** and **S**, **Arrow Up** and **Arrow Down**, and the pointer's height.
 - Your paddle moves on your screen at once, never waiting for the room.
+
+### The game panel
+
+The Space is drawn in [Real 3D](../008-canvas/3d-engine.md), where the table is its model and the game drawn over its
+flat drawing (the ball, the paddles, the score) does not show (2026-11-28). So the game is played in a panel, as the
+Arcade Machine's is ([The panel](#the-panel)):
+
+- **The bubble**: sitting at the table, or standing at it (your character's feet within 24 px of its box), shows a
+  bubble above it for you alone: **Play Ping-Pong** while you hold a seat as a player, **Watch Ping-Pong** otherwise
+  (someone standing by, or a Viewer sitting, whose seat counts as empty). It is drawn over the characters as the
+  Arcade's Insert Coin bubble is.
+- **Opening**: a press on the bubble, or **Enter** or **Space** while it shows and nothing else holds the keyboard (a
+  field, a dialog, a focused button). Sitting down does not open it by itself, so taking a seat never throws a dialog
+  over the Space.
+- **Its place**: centred over the dimmed canvas, as every reader is, 560 px wide (on a phone, the screen's width less
+  12 px each side), never at the top, the same height whatever the game's state. Its header is the [dialog hero
+  header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md) with its own art (a table seen from
+  above, a paddle at each end, the ball bobbing twice over the net, motion allowing), reading **Ping-Pong** and a line
+  saying who plays (**You vs Ann**; with a seat empty, **Two players, first to 11**), with a **Close** button.
+- **What it shows**: the table seen from above, its length across the panel, the left seat's end on the left and the
+  right seat's on the right whatever the piece's facing or the camera's turn. Under the table each end's seat: its
+  player's name in their colour (**You** for your own), or **Waiting** while it is empty. Over the table the ball and
+  both paddles, moving as the game does; above it the scoreboard, with the words the table's own scoreboard has
+  (Ready, the score in each player's colour, Motion Reduced, **<Name> Wins** or **You Win**). With a seat empty the
+  table rests (no ball) and the scoreboard's place reads **Waiting for a Second Player**, or **Waiting for Players**
+  with both empty (or both held before both screens are ready). Under it one line: how to move your paddle, **Sit at
+  an end of the table to play** for a watcher, or under reduced motion that this screen keeps the score only.
+- **Playing in it**: the panel's table is your paddle's control, as the table is in [Controls](#controls): the
+  pointer's height over it, or a finger dragging on it, moves your paddle, and **W** and **S** or **Arrow Up** and
+  **Arrow Down** move it, whatever the piece's facing (the panel's table always runs across). While the panel is open
+  it holds the keyboard (no walking, no shortcuts), so no key stands you up.
+- **The Space holds still behind it**: while the panel is open the 3D scene behind its dim draws no frames (the
+  characters' breathing, the grass, the pets pause), so the game has the screen's time; it moves on, caught up, as the
+  panel closes.
+- **Watching**: the same panel with no control: a watcher's pointer and keys move nothing. A Viewer's panel adds the
+  line **Viewers Watch the Game**.
+- **Closing**: **Escape**, the **Close** button, a press on the dim outside it, or the tab being left. Closing never
+  stands you up: your seat and the game go on, and the bubble opens it again. Standing up (any walk away) ends your
+  side as before, and an open panel shows that seat as Waiting.
+- Nothing else changes: the same game, the same room ops and the same share roles. The panel is a second view of the
+  table's one game on your screen, never a second game.
 
 ### On a small screen
 
@@ -535,15 +590,17 @@ Relaxed seating for breakout areas. Both seat people by the [Chair](chair.md) ru
 - **Pond**: a pool of water with a stone rim and a lily pad or two, drawn to its size like Grass (the rim, water and
   pads are a fixed handful of shapes however big). Resizable, not aspect locked. A faint ripple drifts across it (CSS;
   still under reduced motion). The water blocks: its footprint is the pond less its rim's outer edge.
+  In the Space's 3D view it is a real sunken pond (3d-engine.md "Models"): a stone coping round water that lies below
+  the lawn, dark in its depth and light in its shallows, with lily pads and reeds.
 
 ## Share roles
 
-- **Editor**: places, moves and deletes every piece; sets a World Clock's zones and a Jukebox's source; pins notes and
+- **Editor**: places, moves and deletes every piece; sets a Jukebox's source; pins notes and
   unpins any note.
 - **Participant**: pins a note and unpins its own, signed with its adder key, which the room checks; plays ping-pong;
   walks, sits and uses everything like everyone; the participant palette does not offer the pieces.
 - **Viewer**: reads the notes; watches a ping-pong game but never plays (the room drops its `game-input` and
-  `game-event`, and a Viewer on a seat counts as no player); sees an Arcade Machine's High Scores but never plays
+  `game-event`, and a Viewer on a seat counts as no player), its [game panel](#the-game-panel) a watcher's; sees an Arcade Machine's High Scores but never plays
   or posts (the room drops its `arcade-score`); walks, sits and listens like everyone (all of it is presence or
   local).
 - An **Editor** also clears an Arcade Machine's High Scores; a **Participant** plays Moon Mail and posts its own
@@ -553,19 +610,20 @@ Relaxed seating for breakout areas. Both seat people by the [Chair](chair.md) ru
 | ------------------------------------- | ------ | ----------- | ------ |
 | Ping-Pong Table: play                 | Yes    | Yes         | No     |
 | Ping-Pong Table: watch                | Yes    | Yes         | Yes    |
+| Ping-Pong Table: open the game panel  | Yes    | Yes         | Yes    |
 | Arcade Machine: play, post a score    | Yes    | Yes (own)   | No     |
 | Arcade Machine: see the High Scores   | Yes    | Yes         | Yes    |
 | Arcade Machine: clear the High Scores | Yes    | No          | No     |
 | Notice Board: pin a note              | Yes    | Yes (own)   | No     |
-| World Clock, Jukebox: set             | Yes    | No          | No     |
+| Jukebox: set                          | Yes    | No          | No     |
 
 ## Telemetry ([Telemetry](../017-telemetry/telemetry.md))
 
-- Placing one: `Element · Added · <Kind>` (`Notice-board`, `World-clock`, `Jukebox`, `Ping-pong-table`,
+- Placing one: `Element · Added · <Kind>` (`Notice-board`, `World-clock` (the Clock, by its kind id), `Jukebox`, `Ping-pong-table`,
   `Arcade-machine`, `Fireplace`, `Bench`, `Picnic-table`, `Hammock`, `Garden-umbrella`, `Fountain`, `Pond`,
   `Campfire`, `Pool-table`, `Foosball-table`, `Dartboard`, `Vending-machine`, `Bean-bag`, `Reading-nook`).
-- A note pinned or unpinned: `Element · Changed · Notice-board`; zones changed: `Element · Changed · World-clock`; a
-  source set: `Element · Changed · Jukebox`. Never the note's words, the zones or the address.
+- A note pinned or unpinned: `Element · Changed · Notice-board`; a source set: `Element · Changed · Jukebox`. Never
+  the note's words or the address.
 - A ping-pong game played to its end: `Canvas · Used · PingPong`, sent by the left player's screen alone, so a game
   counts once. Never the score or who played.
 - A Moon Mail run ended (Game Over or closed mid-run): `Canvas · Used · Arcade`, from the player's screen. High
@@ -580,6 +638,6 @@ Relaxed seating for breakout areas. Both seat people by the [Chair](chair.md) ru
 - A snack or a can from the Vending Machine.
 - A built-in jukebox playlist, queueing songs, or volume control beyond mute.
 - Replying to, editing or reacting to a note; notes with images or links.
-- Alarms, meeting countdowns or daylight shading on the World Clock.
-- Music in an export or a still image: an export draws each piece's art, the notice board's cork and the clock's plaque,
+- Time zones, alarms, a second hand, meeting countdowns or daylight shading on the Clock.
+- Music in an export or a still image: an export draws each piece's art, the notice board's cork and the clock's face,
   without notes or hands.

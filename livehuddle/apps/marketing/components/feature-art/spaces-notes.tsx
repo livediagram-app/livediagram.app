@@ -1,6 +1,7 @@
 // Feature illustrations for working on a Space together (docs/specs/019-marketing/marketing-site.md "Feature category
-// pages"): the Virtual Office's notes wall with one note picked, commented on, assigned or moved back, and a Space
-// small in a card for where it is kept and who else sees it. Split from ./spaces (the rooms in use) by subject.
+// pages"): the Virtual Office's Desks room with one desk picked or moved back, and a Space small in a card for where
+// it is kept and who else sees it. Split from ./spaces (the rooms in use) by subject. (It showed the office's notes
+// wall until sticky notes left livehuddle.)
 
 import type { CSSProperties, ReactNode } from 'react';
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
@@ -9,30 +10,30 @@ import { TEAM_POD, roomHref } from '../hero-space-cast';
 import { OFFICE } from '../hero-space-places';
 import { SpaceShot, at } from './space-shot';
 
-const OFFICE_WALL = [-395, -112, 420, 140] as const;
+const OFFICE_DESKS = [-460, -380, 600, 200] as const;
 
-/** The office's notes wall with one sticky singled out, for the cards about working on a note together. */
-function WallShot({ children }: { children?: ReactNode }) {
+/** The office's Desks room with one desk singled out, for the cards about working on a piece together. */
+function DesksShot({ children }: { children?: ReactNode }) {
   return (
-    <SpaceShot spec={OFFICE} box={OFFICE_WALL}>
+    <SpaceShot spec={OFFICE} box={OFFICE_DESKS}>
       {children}
     </SpaceShot>
   );
 }
 
-// The wall's second sticky ("Cake"), the one each card singles out.
-const NOTE = { x: -289, y: -30, size: 70 };
+// The front row's middle desk (the Virtual Office template's), the one each card singles out.
+const DESK = { x: -271, y: -354, w: 120, h: 112 };
 
-/** See what others are working on: Kit's colour glowing round the note they picked, their initials on its corner. */
-export function SelectedNoteArt() {
+/** See what others are working on: Kit's colour glowing round the desk they picked, their initials on its corner. */
+export function SelectedPieceArt() {
   return (
-    <WallShot>
+    <DesksShot>
       <g className="fa-a-pop" style={at(0.4)}>
         <rect
-          x={NOTE.x - 4}
-          y={NOTE.y - 4}
-          width={NOTE.size + 8}
-          height={NOTE.size + 8}
+          x={DESK.x - 4}
+          y={DESK.y - 4}
+          width={DESK.w + 8}
+          height={DESK.h + 8}
           rx={4}
           fill="none"
           stroke="#14b8a6"
@@ -40,16 +41,16 @@ export function SelectedNoteArt() {
           style={{ filter: 'drop-shadow(0 0 5px rgb(20 184 166 / 0.7))' }}
         />
         <rect
-          x={NOTE.x + NOTE.size - 18}
-          y={NOTE.y - 16}
+          x={DESK.x + DESK.w - 18}
+          y={DESK.y - 16}
           width={26}
           height={16}
           rx={4}
           fill="#14b8a6"
         />
         <text
-          x={NOTE.x + NOTE.size - 5}
-          y={NOTE.y - 4}
+          x={DESK.x + DESK.w - 5}
+          y={DESK.y - 4}
           fontFamily={FONT}
           fontSize={10}
           fontWeight={700}
@@ -59,19 +60,19 @@ export function SelectedNoteArt() {
           KT
         </text>
       </g>
-    </WallShot>
+    </DesksShot>
   );
 }
 
-/** Undo and redo: the note you just moved, back where it was. */
-export function NoteUndoArt() {
+/** Undo and redo: the desk you just moved, back where it was. */
+export function PieceUndoArt() {
   return (
-    <WallShot>
+    <DesksShot>
       <rect
-        x={NOTE.x + 30}
-        y={NOTE.y - 30}
-        width={NOTE.size}
-        height={NOTE.size}
+        x={DESK.x + 40}
+        y={DESK.y + 24}
+        width={DESK.w}
+        height={DESK.h}
         rx={3}
         fill="none"
         strokeDasharray="5 5"
@@ -79,7 +80,7 @@ export function NoteUndoArt() {
         className="fa-a-in stroke-slate-400"
         style={at(0.3)}
       />
-      <g transform={`translate(${NOTE.x + NOTE.size + 60} ${NOTE.y + 14})`}>
+      <g transform={`translate(${DESK.x + DESK.w + 190} ${DESK.y + 40})`}>
         <g className="fa-a-pop" style={at(0.7)}>
           <rect
             width={64}
@@ -101,7 +102,7 @@ export function NoteUndoArt() {
           />
         </g>
       </g>
-    </WallShot>
+    </DesksShot>
   );
 }
 

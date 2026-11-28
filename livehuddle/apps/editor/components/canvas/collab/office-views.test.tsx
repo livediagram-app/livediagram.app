@@ -90,7 +90,8 @@ describe('the office views', () => {
     expect(
       Number(backTops[1]!.getAttribute('x')) - Number(backTops[0]!.getAttribute('width')),
     ).toBe(ROOM_DOOR_WIDTH);
-    expect(svg.getAttribute('aria-label')).toBe('Room, Room');
+    // New rooms arrive unnamed (office.md "The name"), so the label is the kind alone.
+    expect(svg.getAttribute('aria-label')).toBe('Room');
   });
 
   // docs/specs/009-elements/office.md "Stage".

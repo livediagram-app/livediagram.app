@@ -138,14 +138,14 @@ export function outlineNameAlign(
   return { textAlignX: 'center', textAlignY: 'middle' };
 }
 
-/** `room` placed as a preset: its size and name, and a shaped one's outline (a custom room: aspect locked, no
- *  built-in doorway, its name where the floor is). */
+/** `room` placed as a preset: its size, unnamed (the preset's name is its tile's, office.md "The name"), and a shaped
+ *  one's outline (a custom room: aspect locked, no built-in doorway). */
 export function roomAsPreset(room: ShapeElement, preset: RoomPreset): ShapeElement {
   const sized: ShapeElement = {
     ...room,
     width: preset.width,
     height: preset.height,
-    label: preset.label,
+    label: '',
     ...(preset.variant ? { variant: preset.variant } : {}),
   };
   if (!preset.outline) return sized;

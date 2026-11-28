@@ -1,7 +1,7 @@
 // The Campus Spaces' shared parts (docs/specs/012-collaboration/virtual-office-template.md "Campus Spaces"): a whole
 // site on one tab, rooms set in a fenced garden and joined by Garden Paths. Each room is closed (`roomDoor: 'none'`)
 // and its way in is a Door piece standing on its wall (docs/specs/009-elements/room-builder.md "Door"). A short path
-// runs out from every Door to a walk `reach` px from the wall, a Room Sign stands on the lawn beside it, and the paths
+// runs out from every Door to a walk `reach` px from the wall, a Room Sign hangs inside beside the Door, and the paths
 // join as docs/specs/009-elements/office.md "Garden Path" says: a path that meets another ends under it, and paths
 // that cross meet at a round plaza. The Avatar Pad stands in the middle of it all (`arrival`: the courtyard, the lobby).
 //
@@ -17,6 +17,7 @@ import {
   type OfficeRoom,
 } from './template-office-parts';
 import { doorOnWall, type DoorSide, type DoorVariant } from './template-wall-pieces';
+import { signInside } from './template-3d-place';
 
 export type { DoorSide } from './template-wall-pieces';
 
@@ -29,22 +30,16 @@ export type CampusRoom = Omit<OfficeRoom, 'door'> & {
   door: { side: DoorSide; at: number; sign: -1 | 1; reach?: number; variant?: DoorVariant };
 };
 
-// The Room Sign at a campus size: 88 wide (aspect locked, 136 x 72 drawn, so about 47 high). It stands against a side
-// wall, out from it like a blade sign (wall-pieces.md "Only on a wall"; its middle then 49 px out of the wall, 54 from
-// the room's floor, inside the 64 px a sign reaches for its
-// room: docs/specs/009-elements/screen-and-room-sign.md "A piece's room"), END_GAP below a bottom wall, or on the face
-// of a back wall, SIGN_BESIDE along from the door's path, clear of the Door.
+// The Room Sign at a campus size: 88 wide (aspect locked, 136 x 72 drawn, so about 47 high), hung inside its room
+// (doorSign).
 export const CAMPUS_SIGN_W = 88;
 export const CAMPUS_SIGN_H = 47;
-const SIDE_GAP = 5;
-const END_GAP = 10;
-const BACK_SIGN = 2;
-const SIGN_BESIDE = 18;
 
 export const PATH = 64;
-// How far a walk keeps from a wall with doors on it: past the sign beside each door's path, with a little lawn between.
-export const REACH_SIDE = SIDE_GAP + CAMPUS_SIGN_W + 14;
-export const REACH_END = END_GAP + CAMPUS_SIGN_H + 15;
+// How far a walk keeps from a wall with doors on it: a strip of lawn either side of each door's path (the width a sign
+// on the lawn once took, kept so every campus's walks stay where they are).
+export const REACH_SIDE = 107;
+export const REACH_END = 72;
 // How far a path's end runs onto the walk it joins, from the walk's near edge: its rounded end on the walk's gravel,
 // its stones (kept back 0.7 of its width from its end) stopping short of the walk's edge.
 export const TUCK = PATH / 2;
@@ -102,13 +97,9 @@ export type CampusSite = {
   // Under no roof: the lawn and its fence, the walks, plazas, trees and the garden's furniture (site-relative), paths in
   // the order they lie: a path that ends on another comes before it, plazas last.
   open: readonly OfficePiece[];
-  title: { text: string; width: number; sticker: string; subtitle: string };
-  // Where everyone arrives (template-arrival.ts): the Avatar Pad's centre, relative to the plan's centre, and its
-  // how-to line. A building's upper floor has none here: it is arrived at by Elevator, and its pad stands by the
+  // Where everyone arrives (template-arrival.ts): the Avatar Pad's centre, relative to the plan's centre. A building's upper floor has none here: it is arrived at by Elevator, and its pad stands by the
   // Elevators, one of its `open` pieces (docs/specs/012-collaboration/virtual-office-template.md "Spaces with floors").
   arrival?: Omit<Arrival, 'x' | 'y'> & { dx: number; dy: number };
-  // Anything else placed absolutely (a stage's Bring Focus), given the site's top left.
-  extra?: (left: number, top: number) => Element[];
   // False for a home: its rooms have no Room Sign (docs/specs/012-collaboration/virtual-office-template.md "Homes").
   signs?: false;
 };
@@ -131,26 +122,13 @@ export function doorPath(r: CampusRoom): OfficePiece {
   }
 }
 
-/** The Room Sign beside a room's door path, on the lawn just off the wall (site-relative). */
+/**
+ * The Room Sign beside a room's Door, hung inside the room on a wall that stays up in Edit (template-3d-place.ts
+ * signInside; docs/specs/009-elements/screen-and-room-sign.md "It hangs inside"), site-relative.
+ */
 export function doorSign(r: CampusRoom): OfficePiece {
-  const { side, at, sign } = r.door;
-  const along = (mid: number, size: number) =>
-    sign < 0 ? mid - PATH / 2 - SIGN_BESIDE - size : mid + PATH / 2 + SIGN_BESIDE;
-  const pos = (() => {
-    switch (side) {
-      case 'e':
-        return { x: r.x + r.w + SIDE_GAP, y: along(r.y + at, CAMPUS_SIGN_H) };
-      case 'w':
-        return { x: r.x - SIDE_GAP - CAMPUS_SIGN_W, y: along(r.y + at, CAMPUS_SIGN_H) };
-      case 's':
-        return { x: along(r.x + at, CAMPUS_SIGN_W), y: r.y + r.h + END_GAP };
-      // On the back wall's face beside the Door: the room's floor starts below that tall wall, too far for a sign
-      // outside it to reach.
-      case 'n':
-        return { x: along(r.x + at, CAMPUS_SIGN_W), y: r.y + BACK_SIGN };
-    }
-  })();
-  return { kind: 'room-sign', ...pos, w: CAMPUS_SIGN_W };
+  const p = signInside(r, r.door);
+  return { ...p, x: r.x + p.x, y: r.y + p.y };
 }
 
 const GROUND = new Set(['grass', 'garden-fence']);
@@ -158,11 +136,10 @@ const GROUND = new Set(['grass', 'garden-fence']);
 /** A room inside a building: its Door opens onto the floor's open corridor, so it runs no Garden Path. */
 export type IndoorRoom = CampusRoom & { indoor: true };
 
-/** A campus laid out round `(cx, cy)`: its heading, the site, every room's Door, path and sign, and the Avatar Pad. */
+/** A campus laid out round `(cx, cy)`: the site, every room's Door, path and sign, and the Avatar Pad. */
 export function campusPlan(cx: number, cy: number, site: CampusSite): Element[] {
   const x0 = cx - site.width / 2;
   const y0 = cy - (SPACE_HEAD + site.height + SPACE_BELOW) / 2;
-  const top = y0 + SPACE_HEAD;
   // Each room's Door and windows are placed below, after the floors, so they paint over the walls they stand in.
   const rooms: OfficeRoom[] = site.rooms.map(({ door: _door, windows: _windows, ...room }) => ({
     ...room,
@@ -178,11 +155,8 @@ export function campusPlan(cx: number, cy: number, site: CampusSite): Element[] 
   const plan = spacePlan(
     x0,
     y0,
-    site.width,
     rooms,
-    site.title,
     [
-      ...(site.extra?.(x0, top) ?? []),
       ...(site.arrival === undefined
         ? []
         : arrival({ ...site.arrival, x: cx + site.arrival.dx, y: cy + site.arrival.dy })),

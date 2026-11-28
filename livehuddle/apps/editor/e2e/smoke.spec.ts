@@ -92,8 +92,8 @@ test('create a blank document, add a shape, and it survives a reload', async ({
   // (docs/specs/004-interface-design/canvas-accessibility.md), so the placed square is addressable without reaching
   // into canvas internals.
   const canvas = page.locator('[data-canvas-a11y-root]');
-  const square = page.getByRole('img', { name: 'Sticky note', exact: true });
-  await (await paletteTile(page, 'Add Sticky Note')).click();
+  const square = page.getByRole('img', { name: 'Chair', exact: true });
+  await (await paletteTile(page, 'Add Chair')).click();
   await canvas.click({ position: { x: 420, y: 300 } });
   await expect(square).toHaveCount(1);
 
@@ -151,15 +151,16 @@ test.describe('mobile', () => {
       ]);
     expect(await rows()).toHaveLength(1);
 
-    // Walking (docs/specs/008-canvas/avatar-mode.md "No editing chrome while walking"): Undo, Redo and Tab Style step
-    // aside, the cluster still one row, and leaving the mode brings them back.
+    // Walking (docs/specs/008-canvas/avatar-mode.md "No editing chrome while walking"): Undo and Redo step aside, the
+    // cluster still one row, and leaving the mode brings them back. The cluster holds no Tab Style brush at all
+    // (docs/specs/002-project-scope/not-in-livehuddle.md "Tab style").
     const redo = page.getByRole('button', { name: /^redo/i });
     const style = page.getByRole('button', { name: 'Theme and canvas' });
     // The Edit | Walk toggle, first on the strip (docs/specs/008-canvas/avatar-mode.md "The Edit | Walk toggle").
     const toggle = page.getByRole('group', { name: 'Edit or Walk' });
     const walk = toggle.getByRole('button', { name: 'Walk', exact: true });
     const edit = toggle.getByRole('button', { name: 'Edit', exact: true });
-    await expect(style).toBeVisible();
+    await expect(style).toHaveCount(0);
     // A blank Space opens on Start a Space (docs/specs/007-editor/new-document-route.md "No welcome screen"), and on a
     // phone that sheet lies over the canvas (docs/specs/007-editor/start-diagramming.md), so close it first.
     const start = page.getByRole('region', { name: /^Start a Space$/ });
@@ -169,14 +170,12 @@ test.describe('mobile', () => {
     await expect(walk).toHaveAttribute('aria-pressed', 'true');
     await expect(undo).toHaveCount(0);
     await expect(redo).toHaveCount(0);
-    await expect(style).toHaveCount(0);
     expect(await rows()).toHaveLength(1);
     await edit.click();
     await expect(edit).toHaveAttribute('aria-pressed', 'true');
     await expect(walk).toHaveAttribute('aria-pressed', 'false');
     await expect(undo).toBeVisible();
     await expect(redo).toBeVisible();
-    await expect(style).toBeVisible();
 
     expectNoPageErrors(pageErrors);
   });

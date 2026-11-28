@@ -1,65 +1,67 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import type { ShapeElement } from '@livehuddle/document';
-import { WorldClockMenuSection } from './SocialMenuSections';
+// docs/specs/009-elements/social-pieces.md "Jukebox": the menu lists the six built-in tunes, the one playing ticked
+// (the first when none is set), above the Music Link field.
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createShape, JUKEBOX_TUNES, type ShapeElement } from '@livehuddle/document';
+import { JukeboxMenuSection } from './SocialMenuSections';
 
-// docs/specs/009-elements/social-pieces.md "World Clock": an Editor's menu adds zones by the browser's own name for
-// them and keeps every zone labelled.
+afterEach(cleanup);
 
-const clock = (over: Partial<ShapeElement> = {}): ShapeElement => ({
-  id: 'clock',
-  type: 'shape',
-  shape: 'world-clock',
-  x: 0,
-  y: 0,
-  width: 168,
-  height: 72,
-  ...over,
-});
+const jukebox = (jukeboxSource?: string) =>
+  ({ ...createShape('jukebox', 0, 0), id: 'jb', jukeboxSource }) as ShapeElement;
 
-function open(target: ShapeElement) {
-  const onSetZones = vi.fn();
+function menu(source?: string) {
+  const onSetSource = vi.fn();
   render(
-    <WorldClockMenuSection
-      target={target}
+    <JukeboxMenuSection
+      target={jukebox(source)}
       sectionProps={() => ({ open: true, onToggle: () => {} })}
-      onSetZones={onSetZones}
+      onSetSource={onSetSource}
     />,
   );
-  return onSetZones;
+  return onSetSource;
 }
 
-describe('the World Clock menu section', () => {
-  it('adds a zone typed in lower case by its proper name and city', () => {
-    const onSetZones = open(clock());
-    fireEvent.change(screen.getByPlaceholderText('Europe/London'), {
-      target: { value: 'europe/london' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    expect(onSetZones).toHaveBeenCalledWith([{ zone: 'Europe/London', label: 'London' }]);
+const ticked = () =>
+  screen
+    .getAllByRole('radio')
+    .filter((r) => r.getAttribute('aria-checked') === 'true')
+    .map((r) => r.textContent?.replace('♪', ''));
+
+describe('the Jukebox menu', () => {
+  it('lists every tune by name, the first ticked when none is set', () => {
+    menu();
+    expect(screen.getAllByRole('radio').map((r) => r.textContent?.replace('♪', ''))).toEqual(
+      JUKEBOX_TUNES.map((t) => t.name),
+    );
+    expect(ticked()).toEqual(['Lo-fi Lounge']);
+    expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('');
   });
 
-  it('refuses a zone the browser does not know', () => {
-    const onSetZones = open(clock());
-    fireEvent.change(screen.getByPlaceholderText('Europe/London'), {
-      target: { value: 'Mars/Base' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    expect(onSetZones).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toContain('time zone');
+  it('sets a tune when one is picked, and nothing when the ticked one is', () => {
+    const set = menu('tune:jazz');
+    expect(ticked()).toEqual(['Blue Room']);
+    fireEvent.click(screen.getByRole('radio', { name: /Blue Room/ }));
+    expect(set).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('radio', { name: /Neon Drive/ }));
+    expect(set).toHaveBeenCalledWith('tune:synthpop');
   });
 
-  it('puts a cleared label back when the field is left, never leaving it blank', () => {
-    // Cleared and left, the field stayed blank while the clock kept its old label.
-    const onSetZones = open(clock({ clockZones: [{ zone: 'Asia/Tokyo', label: 'Tokyo' }] }));
-    const field = screen.getByLabelText<HTMLInputElement>('Label for Asia/Tokyo');
-    fireEvent.change(field, { target: { value: '   ' } });
-    fireEvent.blur(field);
-    expect(field.value).toBe('Tokyo');
-    expect(onSetZones).not.toHaveBeenCalled();
-    fireEvent.change(field, { target: { value: ' Tokyo office ' } });
-    fireEvent.blur(field);
-    expect(onSetZones).toHaveBeenCalledWith([{ zone: 'Asia/Tokyo', label: 'Tokyo office' }]);
+  it('shows a link in the field with no tune ticked, and a tune replaces it', () => {
+    const set = menu('https://example.com/a.mp3');
+    expect(ticked()).toEqual([]);
+    expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('https://example.com/a.mp3');
+    fireEvent.click(screen.getByRole('radio', { name: /Drift/ }));
+    expect(set).toHaveBeenCalledWith('tune:ambient');
+  });
+
+  it('sets a typed link, and Clear goes back to the first tune', () => {
+    const set = menu('tune:chip');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'example.com/b.ogg' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Set' }));
+    expect(set).toHaveBeenCalledWith('https://example.com/b.ogg');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(set).toHaveBeenLastCalledWith(undefined);
   });
 });

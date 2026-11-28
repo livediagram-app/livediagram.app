@@ -268,44 +268,7 @@
   }
 }
 
-/* The board: Kit's cursor glides in, writes the note into Wins and moves aside. */
-.hs-cursor {
-  opacity: 0;
-  animation: hs-cursor 6s ease-in-out var(--d) both;
-}
-@keyframes hs-cursor {
-  0% {
-    opacity: 0;
-    transform: translate(var(--x0), var(--y0));
-  }
-  5% {
-    opacity: 1;
-  }
-  25%,
-  27% {
-    transform: translate(var(--x1), var(--y1));
-  }
-  45% {
-    transform: translate(var(--x2), var(--y2));
-  }
-  60%,
-  100% {
-    opacity: 1;
-    transform: translate(var(--x3), var(--y3));
-  }
-}
-.hs-note {
-  animation: hs-write 1.1s steps(12) var(--d) both;
-}
-@keyframes hs-write {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-/* Reduced motion: the settled frame. Everyone in their place, the first bubble up, the note on the notes. */
+/* Reduced motion: the settled frame. Everyone in their place, the first bubble up. */
 @media (prefers-reduced-motion: reduce) {
   .hs-leg {
     animation: none;
@@ -313,7 +276,6 @@
   }
   .hs-walk,
   .hs-idle,
-  .hs-cursor,
   .hs-react-wave,
   .hs-cheer-0,
   .hs-cheer-1,
@@ -323,12 +285,10 @@
   .hs-stand,
   .hs-arrive,
   .hs-rest-cheer,
-  .hs-rest-wave,
-  .hs-note {
+  .hs-rest-wave {
     animation: none;
     opacity: 1;
     transform: none;
-    clip-path: none;
   }
   .hs-say {
     animation: none;

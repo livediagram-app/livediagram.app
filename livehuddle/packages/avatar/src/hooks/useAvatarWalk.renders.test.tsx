@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // docs/specs/008-canvas/canvas-performance.md "Walking renders the characters, not the canvas" (blueprint:
-// avatar-pose-store.md): two seconds of walking render the hook's host (the canvas, in an editor) only when a fact
+// avatar-pose-store.md): four seconds of walking render the hook's host (the canvas, in an editor) only when a fact
 // under the feet changes, while the pose store follows every frame. Before the store the host rendered every frame:
 // 125 renders for 125 frames.
 import { act, renderHook } from '@testing-library/react';
@@ -15,7 +15,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// A big board: 2,000 boxes 200 px apart, so a walk crosses a box about every 0.8 s.
+// A big board: 2,000 boxes 200 px apart, so a walk (100 px a second at Regular) crosses a box about every 2 s.
 const BOARD = Array.from({ length: 2000 }, (_, i) => ({
   id: `e${i}`,
   type: 'shape',
@@ -25,7 +25,7 @@ const BOARD = Array.from({ length: 2000 }, (_, i) => ({
   width: 120,
   height: 80,
 }));
-const FRAMES = 125;
+const FRAMES = 250;
 
 function walkingHost() {
   let renders = 0;
@@ -67,9 +67,9 @@ describe('walking', () => {
       if (under.at(-1) !== result.current.standingOnId) under.push(result.current.standingOnId);
     }
     off();
-    // The pose followed every frame, and the character walked about half a kilometre of canvas.
+    // The pose followed every frame, and the character walked about 400 px of canvas.
     expect(poses).toBeGreaterThanOrEqual(FRAMES - 1);
-    expect(result.current.readPos()!.x).toBeGreaterThan(400);
+    expect(result.current.readPos()!.x).toBeGreaterThan(380);
     // Off e0, between, onto e1, between, onto e2: one render for each change, and nothing else.
     expect(under.length).toBeGreaterThan(2);
     expect(renders() - before).toBeLessThanOrEqual(under.length + 1);
@@ -131,7 +131,7 @@ describe('the centred camera with a view reader', () => {
     });
     const before = renders;
     act(() => result.current.walkTo({ x: 1400, y: 300 }));
-    for (let f = 0; f < 30; f++) {
+    for (let f = 0; f < 60; f++) {
       act(() => {
         vi.advanceTimersByTime(16);
       });

@@ -48,8 +48,8 @@ describe('applyEditOperations', () => {
     expect(refused(run(operations)).code).toBe('too_large');
   });
 
-  // docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab Locking": a lock saved before locking left
-  // refuses nothing.
+  // docs/specs/008-canvas/element-locking.md "Agents and the API": a lock guards the pointer, never an agent's edit,
+  // and a tab's own lock (gone, not-in-livehuddle.md "Element and Tab Locking") refuses nothing either.
   it('applies to a tab and an element saved locked as to any other', () => {
     const flow = checkoutFlow();
     const tab = {
@@ -62,6 +62,13 @@ describe('applyEditOperations', () => {
     );
     expect(next.elements.find((el) => el.id === 'n4')).toMatchObject({ label: 'x' });
     expect(next.elements.some((el) => el.id === 'n3')).toBe(false);
+  });
+
+  it('locks with `locked: true` and unlocks with null', () => {
+    const { tab: locked } = applied(run([set('n4', { locked: true })]));
+    expect(locked.elements.find((el) => el.id === 'n4')).toMatchObject({ locked: true });
+    const { tab: unlocked } = applied(run([set('n4', { locked: null })], locked));
+    expect(unlocked.elements.find((el) => el.id === 'n4')).not.toHaveProperty('locked');
   });
 
   describe('invariants', () => {
@@ -93,7 +100,7 @@ describe('applyEditOperations', () => {
     it('I5 is deterministic: no clock, no randomness, ids from makeId', () => {
       const random = vi.spyOn(Math, 'random');
       const now = vi.spyOn(Date, 'now');
-      const operations = [...mixed, add({ type: 'sticky', ...box, y: 200 })];
+      const operations = [...mixed, add({ type: 'shape', shape: 'desk', ...box, y: 200 })];
       const first = run(operations);
       expect(run(operations)).toEqual(first);
       expect(applied(first).createdIds).toEqual(['verify', 'id-1']);
@@ -102,7 +109,9 @@ describe('applyEditOperations', () => {
     });
 
     it('mints ids with crypto.randomUUID when no makeId is given', () => {
-      const outcome = applyEditOperations(checkoutFlow(), [add({ type: 'sticky', ...box })]);
+      const outcome = applyEditOperations(checkoutFlow(), [
+        add({ type: 'shape', shape: 'desk', ...box }),
+      ]);
       expect(applied(outcome).createdIds[0]).toMatch(/^[0-9a-f-]{36}$/);
     });
   });
@@ -113,7 +122,7 @@ describe('applyEditOperations', () => {
         set('n3', { label: 'Sign in' }),
         { op: 'rm', target: 'n5' },
         set('n3', { label: 'Log in' }),
-        add({ id: 'x', type: 'sticky', ...box }),
+        add({ id: 'x', type: 'shape', shape: 'desk', ...box }),
         set('x', { label: 'New' }),
       ]),
     );
@@ -123,8 +132,8 @@ describe('applyEditOperations', () => {
   it('lists the elements it created that are still there, in creation order', () => {
     const { createdIds } = applied(
       run([
-        add({ id: 'x', type: 'sticky', ...box }),
-        add({ id: 'y', type: 'sticky', ...box }),
+        add({ id: 'x', type: 'shape', shape: 'desk', ...box }),
+        add({ id: 'y', type: 'shape', shape: 'desk', ...box }),
         { op: 'rm', target: 'x' },
       ]),
     );
@@ -147,7 +156,7 @@ describe('applyEditOperations', () => {
           code: 'invalid_value',
           operation: 1,
           details: [
-            `shape=${JSON.stringify(shape)}: shapes are no longer supported in livehuddle: add a sticky`,
+            `shape=${JSON.stringify(shape)}: shapes are no longer supported in livehuddle: add a Space piece, such as a desk or a notice-board`,
           ],
         });
       }
@@ -215,13 +224,14 @@ describe('applyEditOperations', () => {
         name: 'Big',
         elements: Array.from({ length: MAX_ELEMENTS_PER_TAB }, (_, i) => ({
           id: `s${i}`,
-          type: 'sticky' as const,
+          type: 'shape',
+          shape: 'desk' as const,
           ...box,
         })),
       };
-      expect(refused(run([add({ id: 'one-more', type: 'sticky', ...box })], tab)).details).toEqual([
-        `the tab elements: at most ${MAX_ELEMENTS_PER_TAB} elements`,
-      ]);
+      expect(
+        refused(run([add({ id: 'one-more', type: 'shape', shape: 'desk', ...box })], tab)).details,
+      ).toEqual([`the tab elements: at most ${MAX_ELEMENTS_PER_TAB} elements`]);
     });
 
     it('refuses a tab without an id', () => {

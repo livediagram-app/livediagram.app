@@ -12,6 +12,7 @@ import {
   snapMovedWallPieces,
   type BoxedElement,
   type Element,
+  withRoomContents,
   type Tab,
 } from '@livehuddle/document';
 import {
@@ -39,22 +40,25 @@ export function useElementDuplication(deps: {
   const duplicateMultiSelected = () => {
     const { multiSelectedIds } = readSelection();
     if (multiSelectedIds.size === 0) return;
-    const { dx, dy } = groupDuplicateOffset(activeTab.elements, multiSelectedIds);
-    const { newElements } = duplicateElements(activeTab.elements, multiSelectedIds, dx, dy);
+    // A Room, Corridor or Office Pod in it brings what a move of it takes (office.md "A copy brings them too").
+    const taken = withRoomContents(activeTab.elements, multiSelectedIds);
+    const { dx, dy } = groupDuplicateOffset(activeTab.elements, taken);
+    const { newElements, idMap } = duplicateElements(activeTab.elements, taken, dx, dy);
     const merged = [...activeTab.elements, ...newElements];
     const ids = new Set(newElements.map((c) => c.id));
-    const copies = snapMovedWallPieces(snapMovedDoors(merged, ids), ids).slice(
+    // What rode a copied room is on that room's walls already: only the selection's own wall pieces snap.
+    const own = new Set([...multiSelectedIds].flatMap((id) => idMap.get(id) ?? []));
+    const copies = snapMovedWallPieces(snapMovedDoors(merged, ids), own).slice(
       activeTab.elements.length,
     );
     if (copies.length === 0) return;
     commit((els) => [...els, ...copies]);
     trackDuplicated(copies);
+    // The copies of the selection are selected, not the contents that came with them.
+    const picked = copies.filter((c) => own.has(c.id)).map((c) => c.id);
     // The toolbar over the copies keeps off the originals (duplicate-origin.ts, Work Tracker 849).
-    noteDuplicate(
-      [...multiSelectedIds],
-      copies.map((c) => c.id),
-    );
-    setMultiSelectedIds(new Set(copies.map((c) => c.id)));
+    noteDuplicate([...multiSelectedIds], picked);
+    setMultiSelectedIds(new Set(picked));
   };
 
   const duplicateSelected = () => {
@@ -66,8 +70,9 @@ export function useElementDuplication(deps: {
     // plainly there (lib/duplicate-placement.ts). A retired arrow is never copied (docs/specs/002-project-scope/
     // blueprints/element-engine.md D21).
     if (!isBoxed(source)) return;
-    // A Room or a Corridor brings the Doors and Windows on its walls, all in the one commit, so one Undo removes the
-    // copy and its Doors together (Work Tracker 1452). Only the room's copy is selected.
+    // A Room, a Corridor or an Office Pod brings the Doors and Windows on its walls and what it carries, all in the one
+    // commit, so one Undo removes the copy and its contents together (Work Tracker 1452). Only the room's copy is
+    // selected.
     if (isWalled(source)) {
       const copies = duplicateWithWallPieces(source, activeTab.elements);
       const room = copies[0];

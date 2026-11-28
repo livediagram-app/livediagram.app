@@ -2,13 +2,14 @@ import {
   clampScreenBox,
   isFixedSizeElement,
   rotationOf,
-  sharesWallsByBox,
+  sharesWallLines,
 } from '@livehuddle/document';
 import {
   alignmentGuides,
   distributionSnap,
   isBoxed,
   snapResizeBounds,
+  ROOM_WALL_SNAP_THRESHOLD,
   snapRoomWalls,
   snapRoomWallsResize,
   snapToAlignment,
@@ -16,9 +17,19 @@ import {
   type BoxedElement,
   type DistributionGuide,
   type Element,
+  type ShapeElement,
   type TextElement,
 } from '@livehuddle/document';
 import { hugResizedText, hugsText, type MeasureTextBlock } from '@/lib/text-hug';
+import { snapsToWalls, wallSnap } from '@/lib/space-3d/wall-snap';
+import { real3DPointAt } from '@/lib/real-3d/real-3d-pick';
+
+/** The floor point the 3D view looks at (the middle of the window), for which face of a wall a piece snaps to. */
+function viewFocus(): { x: number; y: number } | null {
+  return typeof window === 'undefined'
+    ? null
+    : real3DPointAt(window.innerWidth / 2, window.innerHeight / 2);
+}
 import {
   ALIGN_SNAP_THRESHOLD,
   constrainedBounds,
@@ -55,11 +66,11 @@ const FIXED_SIGN: Partial<Record<DragMode, { sx: number; sy: number }>> = {
   'resize-nw': { sx: 1, sy: 1 },
 };
 
-// Whether the element is a rectangular Room, which snaps wall to wall (a custom room's walls are not on its box).
-function isBoxRoomId(elements: readonly Element[], id: string): boolean {
+// The element when it snaps wall to wall: a rectangular Room, a Corridor or an Office Pod (office.md "Corridors and pods
+// too"). A custom room's or a turned one's walls are not on its box (office.md "A Room turns"): it snaps by its edges.
+function wallLinePieceById(elements: readonly Element[], id: string): Element | null {
   const el = elements.find((e) => e.id === id);
-  // A custom room's or a turned room's walls are not on its box (office.md "A Room turns"): it snaps by its edges only.
-  return !!el && sharesWallsByBox(el);
+  return el && sharesWallLines(el) ? el : null;
 }
 
 // Resolve one move frame: snap the primary's candidate bounds to align
@@ -104,17 +115,28 @@ export function resolveBoxedMove({
   const aligned = elements;
   const edge = snapToAlignment(candidate, aligned, memberIds, ALIGN_SNAP_THRESHOLD);
   // A room also snaps wall to wall (docs/specs/009-elements/office.md "Rooms line up"): sharing a neighbour's wall
-  // line wins an axis over the box-edge snap when it is as near, since box edge to box edge leaves a double wall.
-  const walls = isBoxRoomId(elements, primaryId)
-    ? snapRoomWalls(candidate, elements, memberIds, ALIGN_SNAP_THRESHOLD)
+  // line, within its wider reach, wins its axis over the box-edge snap, since box edge to box edge is a double wall.
+  const piece = wallLinePieceById(elements, primaryId);
+  const walls = piece
+    ? snapRoomWalls(candidate, elements, memberIds, ROOM_WALL_SNAP_THRESHOLD, piece)
     : null;
-  const wallX = !!walls?.snappedX && (!edge.snappedX || Math.abs(walls.dx) <= Math.abs(edge.dx));
-  const wallY = !!walls?.snappedY && (!edge.snappedY || Math.abs(walls.dy) <= Math.abs(edge.dy));
+  const wallX = !!walls?.snappedX;
+  const wallY = !!walls?.snappedY;
+  // Furniture snaps flush to a wall it comes near (docs/specs/008-canvas/3d-view.md "Editing in 3D"): a wall face wins
+  // its axis over an edge alignment, since lining up against the wall is what placing a piece by it is for.
+  const primary = elements.find((el) => el.id === primaryId);
+  const face = snapsToWalls(primary)
+    ? wallSnap(candidate, elements, memberIds, undefined, viewFocus(), {
+        piece: primary as ShapeElement,
+        // Where it stands now: the face it is on holds it (3d-view.md "Furniture snaps to walls").
+        held: primary as ShapeElement,
+      })
+    : null;
   const snap = {
-    dx: wallX ? walls.dx : edge.dx,
-    dy: wallY ? walls.dy : edge.dy,
-    snappedX: edge.snappedX || wallX,
-    snappedY: edge.snappedY || wallY,
+    dx: face?.dx ?? (wallX ? walls.dx : edge.dx),
+    dy: face?.dy ?? (wallY ? walls.dy : edge.dy),
+    snappedX: edge.snappedX || wallX || face?.dx != null,
+    snappedY: edge.snappedY || wallY || face?.dy != null,
   };
   let snapDx = snap.dx;
   let snapDy = snap.dy;
@@ -145,8 +167,8 @@ export function resolveBoxedMove({
         ...alignmentGuides(landed, aligned, memberIds),
         // The shared wall line, when a wall snap placed the room.
         ...(walls && (wallX || wallY)
-          ? snapRoomWalls(landed, elements, memberIds, 0.5).guides.filter((g) =>
-              g.axis === 'x' ? wallX : wallY,
+          ? snapRoomWalls(landed, elements, memberIds, 0.5, piece ?? undefined).guides.filter(
+              (g) => (g.axis === 'x' ? wallX : wallY),
             )
           : []),
       ]
@@ -289,8 +311,15 @@ export function resolveBoxedResize({
     // A room's moving wall also lands on a neighbouring room's wall line (docs/specs/009-elements/office.md "Rooms
     // line up"), from the raw drag so the box-edge snap above cannot pull it a wall's width off.
     const walls =
-      snapMode && !noSnap && !constrain && isBoxRoomId(elements, primaryId)
-        ? snapRoomWallsResize(raw, snapMode, elements, memberIds, ALIGN_SNAP_THRESHOLD)
+      snapMode && !noSnap && !constrain && wallLinePieceById(elements, primaryId)
+        ? snapRoomWallsResize(
+            raw,
+            snapMode,
+            elements,
+            memberIds,
+            ROOM_WALL_SNAP_THRESHOLD,
+            wallLinePieceById(elements, primaryId) ?? undefined,
+          )
         : null;
     const wallSnapped = !!walls && walls.guides.length > 0;
     const next = wallSnapped ? walls.bounds : edgeNext;

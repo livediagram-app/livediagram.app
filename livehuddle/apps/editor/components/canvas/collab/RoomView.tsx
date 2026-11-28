@@ -20,8 +20,8 @@ import { OutlinedRoomView } from './RoomBuilderViews';
 import { GlassRoomView } from './WindowView';
 import { RoomFloorPattern } from './RoomFloorPattern';
 
-// A room (docs/specs/009-elements/office.md "Room"): a floor in the element's fill, the back wall standing up
-// with the room's name on it (the element's own label, which sits in the wall's face), the side and front walls
+// A room (docs/specs/009-elements/office.md "Room"): a floor in the element's fill, the back wall standing up (its
+// name is not drawn: it reads on the Room Signs hung on its walls, office.md "The name"), the side and front walls
 // as bars, and a doorway with a mat. Drawn at the element's own size, never scaled, so the walls keep their
 // thickness however big the room is. The walls also block Avatar-mode walking (lib/avatar-fence.ts). A Door on the back
 // wall breaks its band at the doorway while open and stands in its face while shut (room-builder.md "On a back wall").

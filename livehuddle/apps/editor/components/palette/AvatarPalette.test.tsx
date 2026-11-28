@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_AVATAR_CONFIG,
+  AVATAR_BUILDS,
   AVATAR_CLOTHING,
   AVATAR_HAIR,
   AVATAR_HAIR_COLOURS,
@@ -19,8 +20,17 @@ import { AvatarPaletteFlyout } from './AvatarPaletteFlyouts';
 import { previewFits, type AvatarPaletteActions } from './avatar-palette-widths';
 import { AvatarPalettePreview } from './AvatarPalettePreview';
 import { getAvatarPreview, setAvatarPreview } from '@/lib/avatar-preview';
+import { PORTRAIT_FAILED, putPortrait, resetPortraits } from '@/lib/real-3d/figure-portrait';
+import { gameHairStyles } from '@/lib/real-3d/game-look';
 
 bindAvatar();
+
+// The 3D portraits render offscreen with WebGL; here only what each picture asks for is checked.
+const portraits = vi.hoisted(() => ({ requested: [] as unknown[] }));
+vi.mock('@/components/canvas/real-3d/figure-portraits', () => ({
+  requestPortrait: (req: unknown) => portraits.requested.push(req),
+  playPortrait: () => () => {},
+}));
 
 const mobile = vi.hoisted(() => ({ value: false }));
 vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
@@ -81,7 +91,7 @@ describe('the strip', () => {
       within(look)
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Gender', 'Clothes', 'Hair', 'Status']);
+    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Status']);
     expect(
       within(acts)
         .getAllByRole('button')
@@ -142,7 +152,7 @@ describe('the strip', () => {
       within(screen.getByRole('toolbar', { name: 'Your Look' }))
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Gender', 'Clothes', 'Hair', 'Status']);
+    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Status']);
     expect(screen.queryByRole('group', { name: 'Screen Share' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Stop Sharing' })).toBeNull();
   });
@@ -158,7 +168,7 @@ describe('the strip', () => {
       within(screen.getByRole('toolbar', { name: 'Your Look' }))
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Gender', 'Clothes', 'Hair', 'Status']);
+    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Status']);
   });
 
   it('offers Say only to someone who may speak', () => {
@@ -281,13 +291,16 @@ describe('the look flyouts', () => {
     expect(a.onChange).toHaveBeenCalledWith('clothing', 'labcoat');
   });
 
-  it('Hair: every style, then the Hair Colour swatches at the bottom', () => {
+  it('Hair: the styles your pack draws, then the Hair Colour swatches at the bottom', () => {
     const { a } = flyout('hair');
+    // Every style is offered, each drawn as its name says.
+    expect(gameHairStyles('men')).toHaveLength(AVATAR_HAIR.length);
     expect(screen.getAllByRole('button')).toHaveLength(
       AVATAR_HAIR.length + AVATAR_HAIR_COLOURS.length,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Top Knot' }));
-    expect(a.onChange).toHaveBeenCalledWith('hair', 'topknot');
+    expect(screen.getByRole('button', { name: 'Top Knot' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Spiky' }));
+    expect(a.onChange).toHaveBeenCalledWith('hair', 'spiky');
     // Owner, 2026-11-06: "Let me change hair color in the hair menu - at the bottom".
     const regions = screen.getAllByRole('region');
     expect(regions.at(-1)?.getAttribute('aria-label')).toBe('Hair Colour');
@@ -312,6 +325,40 @@ describe('the look flyouts', () => {
     const { hairColour: _, ...older } = DEFAULT_AVATAR_CONFIG;
     flyout('hair', { ...actions(), config: older });
     expect(screen.getByRole('button', { name: 'Brown' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  // Owner, 2026-11-27: "a category in walk palette for size, like Skinny to Large etc".
+  it('Build: the five builds as whole-figure tiles, Regular pressed by default; a pick sets the build', () => {
+    const { a } = flyout('build');
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(
+      AVATAR_BUILDS.map((b) => b.label),
+    );
+    expect(AVATAR_BUILDS.map((b) => b.label)).toEqual([
+      'Skinny',
+      'Slim',
+      'Regular',
+      'Broad',
+      'Large',
+    ]);
+    expect(screen.getByRole('button', { name: 'Regular' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Large' }));
+    expect(a.onChange).toHaveBeenCalledWith('build', 'large');
+    // Each tile is your whole character in that build, its own picture.
+    const keys = [...document.querySelectorAll('[data-avatar-flyout] [data-portrait]')].map((e) =>
+      e.getAttribute('data-portrait'),
+    );
+    expect(new Set(keys).size).toBe(AVATAR_BUILDS.length);
+    expect(keys.every((k) => k?.includes('#full#'))).toBe(true);
+  });
+
+  it('Build: a config without a build (an older build of the app) shows Regular pressed', () => {
+    const { build: _, ...older } = DEFAULT_AVATAR_CONFIG;
+    flyout('build', { ...actions(), config: older });
+    expect(screen.getByRole('button', { name: 'Regular' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
   });
 
   it('Gender (id character): Randomise and gender; no Size in livehuddle', () => {
@@ -371,6 +418,59 @@ describe('the look flyouts', () => {
   });
 });
 
+describe('every flyout tile is named (docs/specs/008-canvas/avatar-mode.md "The avatar palette")', () => {
+  it.each(AVATAR_PALETTE_CATEGORIES.map((c) => c.id))(
+    '%s: each tile carries its label as its accessible name',
+    (id) => {
+      const { container } = render(
+        <AvatarPaletteFlyout
+          category={AVATAR_PALETTE_CATEGORIES.find((c) => c.id === id)!}
+          icon={null}
+          actions={actions()}
+          mobile={false}
+          focusFirst={false}
+        />,
+      );
+      const tiles = [...container.querySelectorAll<HTMLElement>('[data-flyout-item]')];
+      expect(tiles.length).toBeGreaterThan(0);
+      for (const tile of tiles) {
+        // An explicit label, or (a swatch, Randomise) words of its own: never a picture alone, nor a blurb run on.
+        const name = tile.getAttribute('aria-label') ?? tile.textContent?.trim() ?? '';
+        expect(name, tile.outerHTML.slice(0, 120)).toMatch(/\S/);
+        if (tile.hasAttribute('data-status-choice') || tile.closest('[data-avatar-flyout]'))
+          expect(screen.getByRole('button', { name })).toBeTruthy();
+      }
+    },
+  );
+
+  it('names a card by its label alone, its blurb and key cap left out', () => {
+    flyout('behaviour');
+    expect(screen.getByRole('button', { name: 'Wave' })).toBeTruthy();
+    cleanup();
+    flyout('status');
+    expect(screen.getByRole('button', { name: 'Out to Lunch' })).toBeTruthy();
+    cleanup();
+    flyout('hair');
+    expect(screen.getByRole('button', { name: 'Mohawk' })).toBeTruthy();
+  });
+
+  it('opens at full contrast: the body has no fade of its own to wait on', () => {
+    for (const id of ['status', 'hair'] as const) {
+      const { container } = render(
+        <AvatarPaletteFlyout
+          category={AVATAR_PALETTE_CATEGORIES.find((c) => c.id === id)!}
+          icon={null}
+          actions={actions()}
+          mobile={false}
+          focusFirst={false}
+        />,
+      );
+      expect(container.querySelector('.animate-fade-in')).toBeNull();
+      cleanup();
+    }
+  });
+});
+
 describe('the action flyouts', () => {
   it('Actions (id behaviour): a press plays it and the flyout stays open; each shows its key', () => {
     const { a } = flyout('behaviour');
@@ -393,11 +493,11 @@ describe('the preview (docs/specs/008-canvas/avatar-mode.md "The preview, beside
   afterEach(() => act(() => setAvatarPreview(null)));
 
   it('fits only where the window has room right of the flyout, 8 px clear of the edge', () => {
-    // The flyout's right edge at 1000: the card needs 8 + 208 + 8 more.
-    expect(previewFits(1000, 0, 1224)).toBe(true);
-    expect(previewFits(1000, 0, 1223)).toBe(false);
+    // The flyout's right edge at 1000: the card needs 8 + 288 + 8 more.
+    expect(previewFits(1000, 0, 1304)).toBe(true);
+    expect(previewFits(1000, 0, 1303)).toBe(false);
     // A flyout hung further in from the strip's right edge leaves the room.
-    expect(previewFits(1100, 100, 1224)).toBe(true);
+    expect(previewFits(1100, 100, 1304)).toBe(true);
   });
 
   it('pointing at an outfit tries it on, leaving shows your own look again; a press still applies it', () => {
@@ -441,13 +541,15 @@ describe('the preview (docs/specs/008-canvas/avatar-mode.md "The preview, beside
     render(<AvatarPalettePreview config={DEFAULT_AVATAR_CONFIG} status={null} />);
     act(() => setAvatarPreview({ kind: 'look', patch: { hairColour: 'blue' }, label: 'Blue' }));
     const blue = AVATAR_HAIR_COLOURS.find((c) => c.id === 'blue')!.hex;
-    expect(document.querySelector(`[data-avatar-preview-body] rect[fill="${blue}"]`)).toBeTruthy();
+    // The card's 3D portrait is of the look tried on: its key carries the hair's tint.
+    const key = document.querySelector('[data-avatar-preview-body] [data-portrait]');
+    expect(key?.getAttribute('data-portrait')).toContain(`=${blue}`);
     expect(screen.getByText('Click to wear it.')).toBeTruthy();
   });
 
   it('a finger does not preview (its tap is a pick)', () => {
     flyout('hair');
-    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Afro' }), { pointerType: 'touch' });
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Curly' }), { pointerType: 'touch' });
     expect(getAvatarPreview()).toBeNull();
   });
 
@@ -472,5 +574,63 @@ describe('the preview (docs/specs/008-canvas/avatar-mode.md "The preview, beside
     expect(document.querySelector('[data-avatar-preview-body]')?.getAttribute('aria-hidden')).toBe(
       'true',
     );
+  });
+});
+
+describe('3D portraits (docs/specs/008-canvas/3d-engine.md "Palette portraits")', () => {
+  afterEach(() => {
+    resetPortraits();
+    portraits.requested.length = 0;
+  });
+
+  it('every look tile and Actions card shows the 3D character, each asked for', async () => {
+    for (const id of ['character', 'clothes', 'hair', 'build', 'behaviour'] as const) {
+      flyout(id);
+      const pictures = document.querySelectorAll('[data-avatar-flyout] [data-portrait]');
+      expect(pictures.length).toBeGreaterThan(0);
+      // A placeholder while it renders, never the old sprite.
+      expect(document.querySelectorAll('[data-avatar-flyout] [data-portrait-loading]').length).toBe(
+        pictures.length,
+      );
+      cleanup();
+    }
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(portraits.requested.length).toBeGreaterThan(0);
+  });
+
+  it('a Hair tile frames the head, an Actions card its move', () => {
+    flyout('hair');
+    const hair = document.querySelector('[data-avatar-flyout] [data-portrait]');
+    expect(hair?.getAttribute('data-portrait')).toContain('#head#');
+    cleanup();
+    flyout('behaviour');
+    const keys = [...document.querySelectorAll('[data-avatar-flyout] [data-portrait]')].map((e) =>
+      e.getAttribute('data-portrait'),
+    );
+    expect(keys.some((k) => k?.includes('#cheer#action#'))).toBe(true);
+  });
+
+  it('shows the image once drawn, and the sprite when it cannot be', () => {
+    flyout('clothes');
+    const tile = document.querySelector('[data-avatar-flyout] [data-portrait]')!;
+    const key = tile.getAttribute('data-portrait')!;
+    act(() => putPortrait(key, 'blob:drawn'));
+    expect(document.querySelector(`[data-portrait="${key}"] img`)?.getAttribute('src')).toBe(
+      'blob:drawn',
+    );
+    act(() => putPortrait(key, PORTRAIT_FAILED));
+    expect(document.querySelector(`[data-portrait="${key}"]`)).toBeNull();
+    expect(document.querySelector('[data-avatar-flyout] svg')).toBeTruthy();
+  });
+
+  it('the preview card plays a Behaviour on a loop', () => {
+    render(<AvatarPalettePreview config={DEFAULT_AVATAR_CONFIG} status={null} />);
+    act(() => setAvatarPreview({ kind: 'behaviour', id: 'cheer', label: 'Cheer' }));
+    expect(
+      document.querySelector('[data-avatar-preview-body] [data-portrait-player]'),
+    ).toBeTruthy();
+    act(() => setAvatarPreview(null));
   });
 });

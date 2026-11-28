@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   COUNTER_REACH,
   createMomentTrigger,
+  drawsMoment,
   hasMoment,
+  momentInSceneOnly,
   inMomentReach,
   MOMENT_KINDS,
   MOMENT_MS,
@@ -58,8 +60,9 @@ function setup() {
 
 describe('which pieces have a moment', () => {
   it('names every static piece, and the three that play at every facing', () => {
-    // 35 static pieces and the six interactive ones with a walk-up answer (Work Tracker 626).
-    expect(MOMENT_KINDS).toHaveLength(41);
+    // 38 static pieces (the three lamps among them), the six interactive ones with a walk-up answer (Work
+    // Tracker 626) and the four whose answer plays in the 3D scene only (owner, 2026-11-28).
+    expect(MOMENT_KINDS).toHaveLength(48);
     for (const k of [
       'hammock',
       'notice-board',
@@ -71,16 +74,16 @@ describe('which pieces have a moment', () => {
       expect(hasMoment(k)).toBe(true);
     for (const k of MOMENT_KINDS) expect(hasMoment(k)).toBe(true);
     // Interactive and structural pieces have none (piece-moments.md "Which pieces have a moment").
-    for (const k of [
-      'chair',
-      'water-cooler',
-      'arcade-machine',
-      'reception-desk',
-      'room',
-      'rug',
-      'door',
-    ])
+    for (const k of ['chair', 'water-cooler', 'reception-desk', 'room', 'rug', 'door'])
       expect(hasMoment(k)).toBe(false);
+    // The four played in the scene only: their 2D drawings stay as they are.
+    for (const k of ['jukebox', 'arcade-machine', 'coffee-machine', 'ping-pong-table']) {
+      expect(hasMoment(k)).toBe(true);
+      expect(momentInSceneOnly(k)).toBe(true);
+      expect(drawsMoment(k)).toBe(false);
+    }
+    expect(drawsMoment('tree')).toBe(true);
+    expect(momentInSceneOnly('tree')).toBe(false);
     expect(['tree', 'outdoor-plant', 'plant'].every(swaysOnMoment)).toBe(true);
     expect(swaysOnMoment('pond')).toBe(false);
   });

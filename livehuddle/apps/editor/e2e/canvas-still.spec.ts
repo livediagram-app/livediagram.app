@@ -1,8 +1,10 @@
 import type { Page } from '@playwright/test';
 import {
+  DRAWN_SCENE,
   dismissQuickTour,
   expect,
   expectNoPageErrors,
+  pressPiece,
   seedTab,
   serverNewUrl,
   test,
@@ -14,7 +16,8 @@ import {
 
 const square = (i: number) => ({
   id: `sq-${i}`,
-  type: 'sticky',
+  type: 'shape',
+  shape: 'desk',
   x: 200 + (i % 8) * 160,
   y: 160 + Math.floor(i / 8) * 140,
   width: 100,
@@ -23,7 +26,8 @@ const square = (i: number) => ({
 });
 const note = (i: number) => ({
   id: `tx-${i}`,
-  type: 'text',
+  type: 'shape',
+  shape: 'desk',
   x: 300 + (i % 8) * 160,
   y: 200 + Math.floor(i / 8) * 140,
   width: 60,
@@ -54,7 +58,7 @@ async function openStill(page: Page, path: string) {
   await dismissQuickTour(page);
   await seedTab(page, BOARD);
   await page.keyboard.press('v');
-  await page.locator('[data-element-id="sq-9"]').first().click();
+  await pressPiece(page.locator('[data-element-id="sq-9"]').first());
   await expect(page.locator('[data-testid="selection-popover"]')).toBeVisible();
   // Let the selection settle: toolbars placed, transitions done.
   await page.waitForTimeout(1500);
@@ -76,10 +80,14 @@ const framesOverAStillSecond = async (page: Page) => {
 };
 
 test.describe('a still canvas', () => {
+  // The scene drawn for real (docs/specs/003-system-architecture/e2e-smoke.md): its frame loop's sleep is what is counted.
+  test.use({ storageState: DRAWN_SCENE });
   // Every board is a Workshop since Draw and Diagram mode went (docs/specs/007-editor/editor-modes.md), so one board
   // covers them all; the whiteboard's own case went with Draw mode.
   test('asks for no frames on a still board with a selection', async ({ page, pageErrors }) => {
     await openStill(page, '/new?blank=1');
+    // The scene has drawn its first frame (shaders compiled, nothing failed) before the still second is counted.
+    await expect(page.locator('[data-real-3d-canvas][data-real-3d-ready]')).toBeAttached();
     expect(await framesOverAStillSecond(page)).toBe(0);
     expectNoPageErrors(pageErrors);
   });

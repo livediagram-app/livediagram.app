@@ -1,4 +1,5 @@
-import { expect, test } from '../fixtures';
+import type { Page } from '@playwright/test';
+import { expect, paletteTile, pressPiece, test } from '../fixtures';
 import { agentSubmits, arrange, CANVAS, open, storedIds, WEBBER } from './agent-session';
 import { freshUserId, installSession } from './session';
 
@@ -16,7 +17,8 @@ const paymentBox = {
       op: 'add',
       element: {
         id: 'payments',
-        type: 'sticky',
+        type: 'shape',
+        shape: 'desk',
         x: 520,
         y: 200,
         width: 220,
@@ -27,6 +29,11 @@ const paymentBox = {
   ],
   summary: 'add payment service',
 };
+
+// The agent's desk, by its box's name: its words are drawn by its model in the 3D Space, not by its hidden flat
+// drawing (docs/specs/008-canvas/3d-engine.md; docs/specs/004-interface-design/canvas-accessibility.md).
+const payments = (page: Page) =>
+  page.locator(CANVAS).getByRole('img', { name: 'Desk "Payment service"', exact: true });
 
 test("an agent's changeset reaches the open editor, survives its save, and the toast's Undo reverts it", async ({
   page,
@@ -41,7 +48,7 @@ test("an agent's changeset reaches the open editor, survives its save, and the t
 
   // The agent writes; the person sees it arrive, outlined, with a toast naming them.
   expect((await agentSubmits(page, s, paymentBox)).status()).toBe(200);
-  await expect(page.getByText('Payment service', { exact: true })).toBeVisible();
+  await expect(payments(page)).toBeVisible();
   await expect(page.locator('[data-reveal-id="payments"]')).toBeVisible();
   const toast = page
     .getByRole('status')
@@ -51,28 +58,28 @@ test("an agent's changeset reaches the open editor, survives its save, and the t
 
   // Show frames what changed.
   await toast.getByRole('button', { name: "Show Webber Takken's changes" }).click();
-  await expect(page.getByText('Payment service', { exact: true })).toBeInViewport();
+  await expect(payments(page)).toBeInViewport();
   // The outline goes after its reveal time; the toast stays.
   await expect(page.locator('[data-reveal-id="payments"]')).toHaveCount(0, { timeout: 5_000 });
   await expect(toast).toBeVisible();
 
-  // The person adds a sticky note: their autosave keeps the agent's element.
+  // The person adds a chair: their autosave keeps the agent's element.
   await page.mouse.click(1000, 600);
-  await page.keyboard.press('n');
+  await (await paletteTile(page, 'Add Chair')).click();
   await page.mouse.click(970, 540);
   await page.keyboard.press('Escape');
   await expect.poll(() => storedIds(page, s), { timeout: 10_000 }).toHaveLength(3);
   expect(await storedIds(page, s)).toContain('payments');
 
-  // Ctrl+Z undoes the person's own note, never the agent's change.
+  // Ctrl+Z undoes the person's own chair, never the agent's change.
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => storedIds(page, s), { timeout: 10_000 }).toEqual(['api', 'payments']);
-  await expect(page.getByText('Payment service', { exact: true })).toBeVisible();
+  await expect(payments(page)).toBeVisible();
 
   // The toast's Undo reverts the changeset, for the person and in storage.
   await toast.getByRole('button', { name: "Undo Webber Takken's changes" }).click();
   await expect(page.getByRole('status').filter({ hasText: /^Undid .+ change/ })).toBeVisible();
-  await expect(page.getByText('Payment service', { exact: true })).toHaveCount(0);
+  await expect(payments(page)).toHaveCount(0);
   await expect.poll(() => storedIds(page, s), { timeout: 10_000 }).toEqual(['api']);
   expect(pageErrors).toEqual([]);
 });
@@ -100,7 +107,7 @@ test('an element the person has selected is held from the agent', async ({
   const join = bea.getByRole('button', { name: /^join$/i });
   if (await join.isVisible({ timeout: 5_000 }).catch(() => false)) await join.click();
   await bea.locator(CANVAS).waitFor();
-  await bea.locator('[data-element-id="api"]').click();
+  await pressPiece(bea.locator('[data-element-id="api"]'));
 
   await expect
     .poll(

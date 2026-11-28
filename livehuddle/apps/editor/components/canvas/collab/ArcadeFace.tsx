@@ -7,48 +7,17 @@
 //
 // Away from the machine this draws nothing, and a click on the cabinet walks you to its front (avatar-click-intent).
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import type { ShapeElement } from '@livehuddle/document';
-import { claimAvatarKeys, type ClaimedKey } from '@livehuddle/avatar/key-claims';
-import { walkInputBlocked } from '@livehuddle/avatar/walk-guard';
-import { isEnterActivatedTarget, isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
-import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { formatArcadeScore } from '@/lib/arcade/arcade-format';
 import { pieceControlProps } from '@/lib/piece-control';
 import { ReaderShell } from './ReaderShell';
 import { pieceBubbleSide, pieceBubbleStyle, useSideInView } from '@/lib/piece-bubble-style';
 import { PieceBubblePortal } from '../PieceBubbleLayer';
 import { useArcadeBubbleSide, useNearArcade } from './useSocialPieces';
+import { usePieceOpenKeys } from './usePieceOpenKeys';
 
 const ArcadePanel = lazy(() => import('./arcade/ArcadePanel'));
-
-const isOpenKey = (e: ClaimedKey) =>
-  (e.key === 'Enter' || e.key === ' ') && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey;
-
-/** Enter or Space open the machine you stand at, while nothing else holds the keyboard. */
-function useOpenKeys(on: boolean, open: () => void) {
-  const openRef = useLatest(open);
-  useEffect(() => {
-    if (!on) return;
-    // Held from the walk (Space jumps) and the message box (Enter opens it) for as long as you stand here.
-    const release = claimAvatarKeys(isOpenKey);
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (!isOpenKey(e) || e.repeat || e.defaultPrevented) return;
-      if (isTypingTarget(e.target) || isEnterActivatedTarget(e.target) || walkInputBlocked())
-        return;
-      // The press is the machine's: kept from the canvas's held-Space pan, which would otherwise take Space first.
-      e.preventDefault();
-      e.stopPropagation();
-      openRef.current();
-    };
-    // In the capture phase, ahead of the canvas's own document listeners (the held-Space pan claims Space there).
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      release();
-      window.removeEventListener('keydown', onKeyDown, true);
-    };
-  }, [on, openRef]);
-}
 
 export function ArcadeFace({ element }: { element: ShapeElement }) {
   const near = useNearArcade(element.id);
@@ -57,7 +26,7 @@ export function ArcadeFace({ element }: { element: ShapeElement }) {
   // Kept in view: beside the cabinet only while the bubble fits on screen there, else below it.
   const side = useSideInView(useArcadeBubbleSide(element.id), bubbleRef);
   const [open, setOpen] = useState(false);
-  useOpenKeys(near && !open, () => setOpen(true));
+  usePieceOpenKeys(near && !open, () => setOpen(true));
   const close = () => setOpen(false);
   // The machine's best, read from the element, so a score posted or a clear made on any screen shows as it lands.
   const best = element.arcadeScores?.[0];

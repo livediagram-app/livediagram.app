@@ -1,8 +1,6 @@
 import type { Element } from '@livehuddle/document';
-import { SendToPlanButton } from '@liveworkspace/workbench/components/send-to-plan/SendToPlanButton';
-import { DuplicateIcon, EllipsisIcon, TrashIcon, HoverCard, Glyph } from '@livehuddle/ui';
+import { DuplicateIcon, EllipsisIcon, LockIcon, TrashIcon, HoverCard, Glyph } from '@livehuddle/ui';
 import { buildFilterGroups, SelectionFilterMenu } from '@/components/canvas/SelectionFilterMenu';
-import { TurnButtons } from '@livehuddle/avatar/components/TurnButtons';
 import { TOOLBAR_BTN } from '@liveworkspace/workbench/components/canvas/toolbar-buttons';
 
 type MultiSelectionToolbarProps = {
@@ -16,13 +14,11 @@ type MultiSelectionToolbarProps = {
   onFilter?: (ids: Set<string>) => void;
   // Opens the Export dialog scoped to just the selected elements.
   onExport: () => void;
+  // Lock the whole selection (docs/specs/008-canvas/element-locking.md "Locking"): an Editor's; omitted, no button.
+  onLock?: () => void;
   // Opens the selection-wide context menu (anchored under the ⋯ button).
   // Omitted for view-role, where there's no context menu.
   onOpenContextMenu?: (screenX: number, screenY: number) => void;
-  // A quarter turn of each piece of furniture in the selection, about its own centre
-  // (docs/specs/009-elements/furniture-facing.md "Several pieces at once"). Passed when the selection holds a piece
-  // that turns.
-  onTurn?: (quarters: 1 | -1) => void;
 };
 
 // The marquee multi-selection action buttons. Rendered bare (no shell) so the
@@ -34,8 +30,8 @@ export function MultiSelectionToolbar({
   onDelete,
   onFilter,
   onExport,
+  onLock,
   onOpenContextMenu,
-  onTurn,
 }: MultiSelectionToolbarProps) {
   // SelectionFilterMenu renders nothing for a single-kind selection, so its
   // trailing divider must share the SAME predicate — gating on `onFilter`
@@ -70,12 +66,6 @@ export function MultiSelectionToolbar({
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
       ) : null}
-      {onTurn ? (
-        <>
-          <TurnButtons onTurn={onTurn} plural size="compact" />
-          <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
-        </>
-      ) : null}
       <HoverCard title="Duplicate" description="Duplicate the selection, arrows included.">
         <button
           type="button"
@@ -90,7 +80,6 @@ export function MultiSelectionToolbar({
           (export, then delete); the divider marks that boundary, same as
           the one after More above. */}
       <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
-      <SendToPlanButton elements={selectedElements} className={TOOLBAR_BTN} />
       <HoverCard title="Export" description="Export just these elements.">
         <button
           type="button"
@@ -102,6 +91,24 @@ export function MultiSelectionToolbar({
         </button>
       </HoverCard>
       <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
+      {onLock ? (
+        <>
+          <HoverCard
+            title="Lock"
+            description="Keep them in place: clicks pass through to the canvas. Right-click one to unlock it."
+          >
+            <button
+              type="button"
+              onClick={onLock}
+              aria-label="Lock selected elements"
+              className={TOOLBAR_BTN}
+            >
+              <LockIcon size={14} />
+            </button>
+          </HoverCard>
+          <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        </>
+      ) : null}
       <HoverCard title="Delete" description="Delete the selection.">
         <button
           type="button"

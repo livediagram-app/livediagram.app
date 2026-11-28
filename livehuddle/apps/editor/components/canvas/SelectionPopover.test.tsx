@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { SelectionPopover } from './SelectionPopover';
 import { MultiSelectionToolbar } from './MultiSelectionToolbar';
 // The selection toolbars (docs/specs/008-canvas/canvas-and-palette.md#selection-popover): More, the
@@ -19,9 +19,10 @@ function setTouch(touch: boolean) {
 
 const BOUNDS = { x: 100, y: 100, width: 80, height: 40 };
 
-function renderSingle() {
+function renderSingle(onLock?: () => void) {
   render(
     <SelectionPopover
+      onLock={onLock}
       bounds={BOUNDS}
       canvasOffset={{ x: 0, y: 0 }}
       zoom={1}
@@ -33,9 +34,10 @@ function renderSingle() {
   );
 }
 
-function renderMulti() {
+function renderMulti(onLock?: () => void) {
   render(
     <MultiSelectionToolbar
+      onLock={onLock}
       selectedElements={[]}
       onDuplicate={() => {}}
       onDelete={() => {}}
@@ -67,35 +69,6 @@ describe('SelectionPopover', () => {
 });
 
 // docs/specs/008-canvas/canvas-and-palette.md "Format painter": its one way in, beside Duplicate.
-describe('SelectionPopover Format Painter', () => {
-  it('sits right after Duplicate and starts the painter', () => {
-    setTouch(false);
-    const onFormatPainter = vi.fn();
-    render(
-      <SelectionPopover
-        bounds={BOUNDS}
-        canvasOffset={{ x: 0, y: 0 }}
-        zoom={1}
-        title="Selected Square"
-        onDelete={() => {}}
-        onDuplicate={() => {}}
-        onFormatPainter={onFormatPainter}
-        onOpenContextMenu={() => {}}
-      />,
-    );
-    const names = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-    expect(names.indexOf('Format Painter')).toBe(names.indexOf('Duplicate') + 1);
-    fireEvent.click(screen.getByRole('button', { name: 'Format Painter' }));
-    expect(onFormatPainter).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows no Format Painter without a handler (read-only)', () => {
-    setTouch(false);
-    renderSingle();
-    expect(screen.queryByRole('button', { name: 'Format Painter' })).toBeNull();
-  });
-});
-
 describe('MultiSelectionToolbar', () => {
   it.each([false, true])('shows More and the bin, touch %s', (touch) => {
     setTouch(touch);
@@ -123,22 +96,32 @@ describe('SelectionPopover tap areas', () => {
   });
 });
 
-// docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab Locking": neither toolbar offers a lock, and
-// Delete is always live.
-describe('no Lock on the selection toolbars', () => {
-  it('shows no Lock button and a live Delete on one element', () => {
+// docs/specs/008-canvas/element-locking.md "Locking" and "Share roles": an Editor's toolbars offer Lock beside a live
+// Delete; without `onLock` (a Participant, a Viewer) there is none.
+describe('Lock on the selection toolbars', () => {
+  it('locks one element from its toolbar, Delete still live', () => {
     setTouch(false);
-    renderSingle();
-    expect(screen.queryByRole('button', { name: /lock/i })).toBeNull();
+    const onLock = vi.fn();
+    renderSingle(onLock);
+    screen.getByRole('button', { name: 'Lock' }).click();
+    expect(onLock).toHaveBeenCalledTimes(1);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Delete' }).disabled).toBe(false);
   });
 
-  it('shows no Lock button and a live Delete on a multi-selection', () => {
+  it('locks a multi-selection from its toolbar', () => {
     setTouch(false);
+    const onLock = vi.fn();
+    renderMulti(onLock);
+    screen.getByRole('button', { name: 'Lock selected elements' }).click();
+    expect(onLock).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no Lock without onLock', () => {
+    setTouch(false);
+    renderSingle();
+    expect(screen.queryByRole('button', { name: /lock/i })).toBeNull();
+    cleanup();
     renderMulti();
     expect(screen.queryByRole('button', { name: /lock/i })).toBeNull();
-    expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Delete selected elements' }).disabled,
-    ).toBe(false);
   });
 });

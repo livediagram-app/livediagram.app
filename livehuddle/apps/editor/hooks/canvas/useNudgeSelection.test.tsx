@@ -56,8 +56,8 @@ describe('useNudgeSelection', () => {
   });
 });
 
-// An element saved locked before locking left (docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab
-// Locking") nudges like any other.
+// A nudge moves what is selected. A locked element never reaches a selection (docs/specs/008-canvas/
+// element-locking.md, usePickBlocked), so this only pins that the nudge itself reads no lock.
 describe('nudging an element saved locked', () => {
   it('moves it with the rest of the selection, and alone', () => {
     const locked = { ...shape('l', 0, 0), locked: true } as unknown as Element;
@@ -88,5 +88,41 @@ describe('nudging a room', () => {
     expect(h.at(door.id).x).toBe(door.x + 10);
     expect(h.at(door.id).y).toBe(door.y + 10);
     expect(doorOnRoom(h.at(door.id) as ShapeElement, h.at(room.id) as ShapeElement)).toBe(true);
+  });
+
+  // docs/specs/009-elements/office.md "A Room carries what is in it".
+  it('carries what stands in it, never a locked piece', () => {
+    const room = { ...createShape('room', 0, 0), x: 0, y: 0, width: 400, height: 300 };
+    const desk = { ...createShape('desk', 0, 0), x: 150, y: 120 };
+    const locked = { ...createShape('plant', 0, 0), x: 60, y: 120, locked: true };
+    const h = harness({ elements: [room, desk, locked] as Element[], selected: room.id });
+    h.press(10, 0);
+    expect(h.at(desk.id).x).toBe(160);
+    expect(h.at(locked.id).x).toBe(60);
+  });
+});
+
+// docs/specs/009-elements/office.md "Furniture stays inside its room": a piece nudged into its room's wall stops flush.
+describe('nudging furniture into a wall', () => {
+  it('stops it at the inner face, however many presses', () => {
+    const room = {
+      ...createShape('room', 0, 0),
+      id: 'room',
+      x: 0,
+      y: 0,
+      width: 600,
+      height: 400,
+      roomDoor: 'none',
+    };
+    const desk = { ...createShape('desk', 0, 0), id: 'desk', x: 400, y: 200 } as ShapeElement;
+    const h = harness({ elements: [room as Element, desk], selected: 'desk' });
+    for (let i = 0; i < 20; i++) h.press(10, 0);
+    const stopped = h.at('desk').x;
+    h.press(10, 0);
+    expect(h.at('desk').x).toBe(stopped);
+    expect(stopped).toBeLessThan(600 - desk.width);
+    // It still comes away from the wall.
+    h.press(-10, 0);
+    expect(h.at('desk').x).toBe(stopped - 10);
   });
 });

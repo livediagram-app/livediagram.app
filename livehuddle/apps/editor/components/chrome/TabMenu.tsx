@@ -4,9 +4,8 @@ import {
   type TabMenuCopyToProps,
 } from '@liveworkspace/workbench/components/chrome/TabMenu';
 import { MenuActionRow } from '@liveworkspace/workbench/components/primitives/PortalMenu';
-import { SendToPlanMenuIcon } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import { lucideCalendarClock } from '@liveworkspace/icons/lucide';
-import { lucideGlyph } from '@livehuddle/ui';
+import { CountBadge, LockIcon, lucideGlyph } from '@livehuddle/ui';
 import { AddTabToDocumentDialog } from '@/components/dialogs/TabOrganiseDialogs';
 import { useSplitViewContext } from '@/components/split/SplitViewContext';
 
@@ -14,31 +13,52 @@ import { useSplitViewContext } from '@/components/split/SplitViewContext';
 const AttendanceIcon = lucideGlyph(lucideCalendarClock, 16);
 
 // The tab menu (liveworkspace/docs/specs/022-interface-design/action-parity.md "The tab menu"): the workbench's one
-// menu with this app's words, its Add to Another Space picker and its own rows, Attendance and Send Stickies to Plan.
+// menu with this app's words, its Add to Another Space picker and its own row, Attendance (its Send
+// Stickies to Plan went with the sticky notes: docs/specs/002-project-scope/not-in-livehuddle.md "The Write category").
 // A space's tabs have no lock, so the toolbar spreads its buttons evenly, Delete last; a connected tab's name always
 // follows its file, so its menu has no Rename.
 export function TabMenu({
   selfId,
   otherDocuments,
   onCopyTo,
-  onSendStickies,
   onOpenAttendance,
   attendanceOnly = false,
+  unlockAll,
   ...menu
 }: Omit<TabMenuBindingProps, 'locked' | 'onToggleLock'> &
   TabMenuCopyToProps & {
-    // Send to Plan's Send All (docs/specs/013-workspace/send-to-plan.md): absent when the tab has no sticky with words
-    // or this session cannot send.
-    onSendStickies?: (() => void) | null;
     // A tab's Attendance (docs/specs/012-collaboration/tab-attendance.md "Where it shows"): absent for a session that
     // may not see it. `attendanceOnly` (a Participant, a tab-scoped link) makes it the menu's one row.
     onOpenAttendance?: (() => void) | undefined;
     attendanceOnly?: boolean;
+    // The canvas menu's Unlock All Elements (docs/specs/008-canvas/element-locking.md "Finding and unlocking it"):
+    // given only to the canvas right-click, and only while something on the tab is locked.
+    unlockAll?: { count: number; onUnlock: () => void } | undefined;
   }) {
   const split = useSplitViewContext();
   const attendanceRow = onOpenAttendance ? (
     <MenuActionRow plain icon={<AttendanceIcon />} label="Attendance" onClick={onOpenAttendance} />
   ) : null;
+  const unlockRow =
+    unlockAll && unlockAll.count > 0 ? (
+      <MenuActionRow
+        plain
+        icon={<LockIcon size={16} closed={false} />}
+        label="Unlock All Elements"
+        aside={<CountBadge count={unlockAll.count} />}
+        onClick={() => {
+          unlockAll.onUnlock();
+          menu.onClose();
+        }}
+      />
+    ) : null;
+  const ownRows =
+    attendanceRow || unlockRow ? (
+      <>
+        {unlockRow}
+        {attendanceRow}
+      </>
+    ) : null;
   return (
     <SharedTabMenu
       {...menu}
@@ -60,21 +80,8 @@ export function TabMenu({
       }}
       // A read-only session that may see Attendance gets that row alone: every other verb here changes the tab.
       only={attendanceOnly ? attendanceRow : undefined}
-      ownGroup={attendanceRow}
+      ownGroup={ownRows}
       connectedRows={attendanceRow}
-      fileRows={
-        onSendStickies ? (
-          <MenuActionRow
-            plain
-            icon={<SendToPlanMenuIcon />}
-            label="Send Stickies to Plan"
-            onClick={() => {
-              onSendStickies();
-              menu.onClose();
-            }}
-          />
-        ) : null
-      }
     />
   );
 }

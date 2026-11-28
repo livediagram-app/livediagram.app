@@ -1,6 +1,6 @@
 // The walls the 3D view stands up (docs/specs/008-canvas/3d-view.md "What it shows"; blueprint: 3d-view.md): the same
 // lines walking is stopped by (@livehuddle/avatar's collision), each a face on the floor from `a` to `b`, with the
-// doorways cut out and a shut Door standing in its gap. Built once per board change, never per frame. Pure.
+// doorways cut out and a Door standing in each. Built once per board change, never per frame. Pure.
 
 import { SPACE_STAGE_LIFT } from './space-3d-pieces';
 import { isGlassRoom, type Element } from '@livehuddle/document';
@@ -20,7 +20,7 @@ export const SPACE_WALL_HEIGHT = 152;
 export const SPACE_POD_WALL_HEIGHT = Math.round(AVATAR_HEIGHT * 1.3);
 /** A Fence is a low run. */
 export const SPACE_FENCE_HEIGHT = 22;
-/** A doorway's opening, and so a shut Door's leaf: a lintel of wall stands over it. */
+/** A doorway's opening, and so a Door's leaf: a lintel of wall stands over it. */
 export const SPACE_DOOR_HEIGHT = 96;
 
 export type SpaceWallKind =
@@ -42,21 +42,23 @@ export type SpaceWall = {
   height: number;
   // 0 facing the camera, 1 running straight away from it: how far the face is shaded.
   shade: number;
-  // A Room's name: over its doorway, on the lintel, or on its back wall when it has no doorway.
+  // A name over the wall's face. Rooms no longer set it (office.md "The name": a name reads on a Room Sign).
   label?: string;
-  // A doorway's Door is shut: its leaf stands in the frame.
-  shut?: boolean;
+  // A doorway's Door type (room-builder.md "Door types"), absent for the plain Door: the 3D view builds its model.
+  variant?: string;
   // A doorway's Door, by id: a press on its frame or leaf is a press on the door (3d-view.md "Doorways").
   doorId?: string;
-  // An open Door's leaf stands out of the wall at its hinge, swung the way the plan draws it: hinged at the face's
-  // `start` (its `a`) or `end`, swung to the face's `front` (the camera's side) or `back`. Always the two together.
+  // A window's Window, by id, so it rides a drag with its element (real-3d/wall-drag.ts).
+  windowId?: string;
+  // A wall another Room's or Corridor's wall lies on too (3d-view.md "Rooms that meet share a wall"): those owners'
+  // ids, the wall standing once for all of them.
+  shared?: string[];
+  // A Door's leaf is hinged where the plan draws it: at the face's `start` (its `a`) or `end`, and swings to the side
+  // the plan's arc shows.
   hinge?: 'start' | 'end';
   // A doorway in a glass wall: the panel over its frame is glass, as the wall is (3d-view.md "Doorways").
   glass?: boolean;
 };
-
-// A wall within this of level can carry a room's name (DEFAULTS.md D140).
-const LABEL_LEVEL_SIN = Math.sin((30 * Math.PI) / 180);
 
 const HEIGHT: Record<SpaceWallKind, number> = {
   wall: SPACE_WALL_HEIGHT,
@@ -79,7 +81,8 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
   const doors = shapes.filter((el) => el.shape === 'door');
   const doorLines = doors.map((el) => doorLine(el));
   // A Window is a box on a wall as a Door is: its line across the wall (room-builder.md "Window").
-  const windowLines = shapes.filter((el) => el.shape === 'window').map((el) => doorLine(el));
+  const windows = shapes.filter((el) => el.shape === 'window');
+  const windowLines = windows.map((el) => doorLine(el));
   const out: SpaceWall[] = [];
   // What lies over a lawn: no blade pokes up through a room's floor, a path, a rug or water.
   const covers = shapes.filter((el) => COVERS_GRASS.has(el.shape));
@@ -89,16 +92,16 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
   const plaster: WallSegment[] = [];
   // The glass walls a Door can stand in: its doorway's panel over the frame is glass too.
   const glassy: WallSegment[] = [];
-  // Each doorable wall's named room, as its place in `named` (-1 for a corridor or an unnamed room), in step with
-  // `doorable`.
-  const doorableRoom: number[] = [];
-  // Each named room's walls in `out`, to put its name on its back wall when no doorway carries it.
-  const named: { from: number; to: number; label: string; done: boolean }[] = [];
+  // A room's name is no longer drawn on its walls: it shows on the Room Signs its Editor hangs (office.md "The name").
+  // The level and upright Room and Corridor walls so far, by line, so a wall another stands on stands once.
+  const lines: SharedLines = new Map();
   for (const el of shapes) {
-    const push = (segs: readonly WallSegment[], kind: SpaceWallKind) => {
+    const push = (segs: readonly WallSegment[], kind: SpaceWallKind, shareable = false) => {
       segs.forEach((s, i) => {
         const wall = facingCamera(`${el.id}:${i}`, s, kind);
-        if (wall) out.push(wall);
+        if (!wall) return;
+        if (shareable) out.push(...unshared(lines, wall, el.id));
+        else out.push(wall);
       });
     };
     // A Stage stands up (3d-view.md "A stage stands up"): its top rises (app/space-3d.css) on four wooden sides.
@@ -120,48 +123,37 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
       doorable.push(...walls);
       if (!isGlassRoom(el)) plaster.push(...walls);
       else glassy.push(...walls);
-      const label = typeof el.label === 'string' ? el.label.trim() : '';
       const glass = isGlassRoom(el);
       // A plaster wall's windows are cut out of it and stand as windows; a glass wall is all window already.
       const open = cutByDoors(sidesToCorners(walls), doorLines);
-      const from = out.length;
-      push(glass ? open : cutByDoors(open, windowLines), glass ? 'glass' : 'wall');
-      const room = label ? named.push({ from, to: out.length, label, done: false }) - 1 : -1;
-      for (let i = 0; i < walls.length; i++) doorableRoom.push(room);
+      push(glass ? open : cutByDoors(open, windowLines), glass ? 'glass' : 'wall', true);
     } else if (el.shape === 'corridor') {
       const walls = corridorWalls(el);
       doorable.push(...walls);
-      for (let i = 0; i < walls.length; i++) doorableRoom.push(-1);
       plaster.push(...walls);
-      push(cutByDoors(cutByDoors(walls, doorLines), windowLines), 'wall');
+      push(cutByDoors(cutByDoors(walls, doorLines), windowLines), 'wall', true);
     } else if (el.shape === 'office-pod') {
       const start = out.length;
-      push(podWalls(el), 'wall');
+      // Glass, so you see who meets inside (3d-view.md "Heights").
+      push(podWalls(el), 'glass');
       for (let i = start; i < out.length; i++)
         out[i] = { ...out[i]!, height: SPACE_POD_WALL_HEIGHT };
     } else if (el.shape === 'fence') push([fenceLine(el)], 'fence');
     else if (el.shape === 'garden-fence') push([fenceLine(el)], 'picket');
     else if (el.shape === 'grass') push(grassRows(el, covers), 'grass');
   }
-  // Every Door on a wall stands as a doorway: a wooden frame with a lintel of wall over it, its leaf in it when shut.
+  // Every Door on a wall stands as a doorway: a wooden frame with a lintel of wall over it and its type's model in it.
   doors.forEach((el, i) => {
     const line = doorLines[i]!;
     const on = doorable.findIndex((w) => doorSpanOnWall(w, line));
     if (on < 0) return;
     const wall = facingCamera(`door:${i}`, line, 'doorway');
     if (!wall) return;
-    // The room's name over its door, on the lintel, where no piece covers it (the owner, 2026-11-18: "put the room
-    // names above the door, not on the back wall").
-    const room = named[doorableRoom[on] ?? -1];
-    if (room) {
-      wall.label = room.label;
-      room.done = true;
-    }
     wall.doorId = el.id;
-    if ((el as { doorClosed?: boolean }).doorClosed === true) wall.shut = true;
-    // Open, its leaf stands hinged at the door's first jamb, swung to the side the plan draws (doorParts): the face
-    // keeps the door's own way unless facingCamera turned it round, and then the hinge and the swing both swap.
-    else wall.hinge = wall.a.x === line.a.x && wall.a.y === line.a.y ? 'start' : 'end';
+    if (el.variant) wall.variant = el.variant;
+    // Its leaf is hinged at the door's first jamb, swung to the side the plan draws (doorParts): the face keeps the
+    // door's own way unless facingCamera turned it round, and then the hinge and the swing both swap.
+    wall.hinge = wall.a.x === line.a.x && wall.a.y === line.a.y ? 'start' : 'end';
     if (glassy.some((w) => doorSpanOnWall(w, line))) wall.glass = true;
     out.push(wall);
   });
@@ -169,10 +161,60 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
   windowLines.forEach((line, i) => {
     if (!plaster.some((w) => doorSpanOnWall(w, line))) return;
     const wall = facingCamera(`window:${i}`, line, 'window');
-    if (wall) out.push(wall);
+    if (wall) out.push({ ...wall, windowId: windows[i]!.id });
   });
-  // A named room no doorway leads into keeps its name on its back wall.
-  for (const n of named) if (!n.done) labelBackWall(out, n.from, n.label, n.to);
+  return out;
+}
+
+type SharedLines = Map<string, { lo: number; hi: number; wall: SpaceWall; owner: string }[]>;
+
+// Within this (canvas px) two walls stand on one line.
+const SAME_LINE = 0.5;
+
+/**
+ * A Room's or Corridor's wall less the stretches an earlier one of another owner already stands on (3d-view.md "Rooms
+ * that meet share a wall"): each such stretch stands once, its wall listing this owner in `shared`. A level or upright
+ * wall only; a slanted one stands as it is. Ids stay unique: a wall split in two takes `.0`, `.1` after its own.
+ */
+function unshared(lines: SharedLines, wall: SpaceWall, owner: string): SpaceWall[] {
+  const level = Math.abs(wall.a.y - wall.b.y) < SAME_LINE;
+  const upright = Math.abs(wall.a.x - wall.b.x) < SAME_LINE;
+  if (!level && !upright) return [wall];
+  const at = level ? wall.a.y : wall.a.x;
+  const key = `${level ? 'y' : 'x'}:${Math.round(at / SAME_LINE)}`;
+  const lo = level ? Math.min(wall.a.x, wall.b.x) : Math.min(wall.a.y, wall.b.y);
+  const hi = level ? Math.max(wall.a.x, wall.b.x) : Math.max(wall.a.y, wall.b.y);
+  const onLine = lines.get(key) ?? [];
+  let spans: [number, number][] = [[lo, hi]];
+  for (const o of onLine) {
+    if (o.owner === owner || o.hi <= lo || o.lo >= hi) continue;
+    if (!o.wall.shared?.includes(owner)) (o.wall.shared ??= []).push(owner);
+    spans = spans.flatMap(([a, b]): [number, number][] =>
+      o.hi <= a || o.lo >= b
+        ? [[a, b]]
+        : [
+            ...(o.lo > a ? [[a, o.lo] as [number, number]] : []),
+            ...(o.hi < b ? [[o.hi, b] as [number, number]] : []),
+          ],
+    );
+  }
+  const kept = spans.filter(([a, b]) => b - a >= 1);
+  const out = kept.map(([a, b], k): SpaceWall => {
+    if (kept.length === 1 && a === lo && b === hi) return wall;
+    const p = (t: number) => (level ? { x: t, y: wall.a.y } : { x: wall.a.x, y: t });
+    return {
+      ...wall,
+      id: kept.length === 1 ? `${wall.id}.0` : `${wall.id}.${k}`,
+      a: p(a),
+      b: p(b),
+    };
+  });
+  for (const w of out) {
+    const wl = level ? Math.min(w.a.x, w.b.x) : Math.min(w.a.y, w.b.y);
+    const wh = level ? Math.max(w.a.x, w.b.x) : Math.max(w.a.y, w.b.y);
+    onLine.push({ lo: wl, hi: wh, wall: w, owner });
+  }
+  lines.set(key, onLine);
   return out;
 }
 
@@ -210,6 +252,7 @@ const COVERS_GRASS = new Set<string>([
   'corridor',
   'office-pod',
   'garden-path',
+  'road',
   'rug',
   'stage',
   'pond',
@@ -230,25 +273,6 @@ function facingCamera(id: string, s: WallSegment, kind: SpaceWallKind): SpaceWal
   const a = flip ? s.b : s.a;
   const b = flip ? s.a : s.b;
   return { id, a, b, kind, height: HEIGHT[kind], shade: Math.abs(dy) / length };
-}
-
-// The room's name on its back wall: of its level walls, those nearest the top, the longest (DEFAULTS.md D140).
-function labelBackWall(walls: SpaceWall[], from: number, label: string, to = walls.length): void {
-  let best: SpaceWall | null = null;
-  let bestTop = Infinity;
-  let bestLength = 0;
-  for (let i = from; i < to; i++) {
-    const w = walls[i]!;
-    const length = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
-    if (Math.abs(w.b.y - w.a.y) / length > LABEL_LEVEL_SIN) continue;
-    const top = Math.round((w.a.y + w.b.y) / 2);
-    if (top < bestTop || (top === bestTop && length > bestLength)) {
-      best = w;
-      bestTop = top;
-      bestLength = length;
-    }
-  }
-  if (best) best.label = label;
 }
 
 /**
@@ -272,21 +296,4 @@ export function sidesToCorners(walls: readonly WallSegment[]): WallSegment[] {
     if (Math.abs(b - a) > 0) out.push({ a: { x: w.a.x, y: a }, b: { x: w.b.x, y: b } });
   }
   return out;
-}
-
-/** A wall's place on the floor: where it starts, how long it is and its angle (degrees clockwise). */
-export function wallFrame(wall: SpaceWall): {
-  x: number;
-  y: number;
-  length: number;
-  angle: number;
-} {
-  const dx = wall.b.x - wall.a.x;
-  const dy = wall.b.y - wall.a.y;
-  return {
-    x: wall.a.x,
-    y: wall.a.y,
-    length: Math.hypot(dx, dy),
-    angle: (Math.atan2(dy, dx) * 180) / Math.PI,
-  };
 }

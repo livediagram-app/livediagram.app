@@ -1,23 +1,21 @@
 'use client';
 
-// The social pieces' settings in the element menu (docs/specs/009-elements/social-pieces.md): a World Clock's zones
-// and a Jukebox's source. Typed locally and committed with Add / Set or Enter, like the Screen's link. Only an
+// The social pieces' settings in the element menu (docs/specs/009-elements/social-pieces.md): a Jukebox's source, one
+// of its built-in tunes or a link (the Clock has nothing to set). Typed locally and committed with Set or Enter, like the Screen's link. Only an
 // Editor's menu renders them (EditorContextMenuHost hands a Participant or a Viewer its own short menu).
-import { CloseIcon } from '@livehuddle/ui';
-import { useId, useMemo, useState, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import {
-  CLOCK_LABEL_MAX,
-  CLOCK_ZONES_MAX,
   isJukeboxSource,
   JUKEBOX_SOURCE_MAX,
-  type ClockZone,
+  JUKEBOX_TUNES,
+  jukeboxPlays,
+  jukeboxTuneOf,
+  jukeboxTuneSource,
   type ShapeElement,
 } from '@livehuddle/document';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
-import { cutText } from '@liveworkspace/model-core/text-cut';
 import { ToolsMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
-import { typedClockZone } from '@/lib/zone-time';
 
 type SectionProps = (id: string) => { open: boolean; onToggle: () => void };
 
@@ -37,150 +35,6 @@ const fieldKeys = (onEnter: () => void) => (e: KeyboardEvent) => {
   e.stopPropagation();
 };
 
-// Every zone this browser knows, for the suggestions; empty where it cannot list them.
-function knownZones(): string[] {
-  try {
-    const list = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.(
-      'timeZone',
-    );
-    return list ?? [];
-  } catch {
-    return [];
-  }
-}
-
-export function WorldClockMenuSection({
-  target,
-  sectionProps,
-  onSetZones,
-}: {
-  target: ShapeElement;
-  sectionProps: SectionProps;
-  onSetZones: (zones: ClockZone[] | undefined) => void;
-}) {
-  const listId = useId();
-  const zones = target.clockZones ?? [];
-  const [zone, setZone] = useState('');
-  const [error, setError] = useState(false);
-  const suggestions = useMemo(() => knownZones(), []);
-  const full = zones.length >= CLOCK_ZONES_MAX;
-  const add = () => {
-    const next = typedClockZone(zone);
-    if (!next || full) {
-      setError(true);
-      return;
-    }
-    setError(false);
-    setZone('');
-    onSetZones([...zones, next]);
-  };
-  const setLabel = (i: number, label: string) =>
-    onSetZones(
-      zones.map((z, k) => (k === i ? { ...z, label: cutText(label, CLOCK_LABEL_MAX) } : z)),
-    );
-  const remove = (i: number) => {
-    const next = zones.filter((_, k) => k !== i);
-    onSetZones(next.length > 0 ? next : undefined);
-  };
-  return (
-    <MenuAccordionSection
-      title="World Clock"
-      icon={<ToolsMenuGlyph />}
-      {...sectionProps('world-clock')}
-    >
-      <div className="flex flex-col gap-1.5 px-3 pb-2 pt-1">
-        {zones.length === 0 ? (
-          <p className="text-[10px] leading-snug text-slate-500 dark:text-slate-400">
-            Shows each viewer their own time. Add up to {CLOCK_ZONES_MAX} zones; the first three are
-            on the clock.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-1" aria-label="Zones">
-            {zones.map((z, i) => (
-              <ZoneRow
-                key={`${z.zone}-${i}`}
-                zone={z}
-                onLabel={(l) => setLabel(i, l)}
-                onRemove={() => remove(i)}
-              />
-            ))}
-          </ul>
-        )}
-        <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
-          Add Zone
-          <div className="mt-1 flex gap-1.5">
-            <input
-              value={zone}
-              list={listId}
-              onChange={(e) => {
-                setZone(e.target.value);
-                setError(false);
-              }}
-              onKeyDown={fieldKeys(add)}
-              disabled={full}
-              placeholder={full ? 'Six zones is the most' : 'Europe/London'}
-              aria-invalid={error}
-              className={FIELD}
-            />
-            <button type="button" onClick={add} disabled={!zone.trim() || full} className={PRIMARY}>
-              Add
-            </button>
-          </div>
-        </label>
-        <datalist id={listId}>
-          {suggestions.map((z) => (
-            <option key={z} value={z} />
-          ))}
-        </datalist>
-        {error ? (
-          <p role="alert" className="text-[10px] text-rose-600 dark:text-rose-400">
-            That isn&apos;t a time zone this browser knows
-          </p>
-        ) : null}
-      </div>
-    </MenuAccordionSection>
-  );
-}
-
-function ZoneRow({
-  zone,
-  onLabel,
-  onRemove,
-}: {
-  zone: ClockZone;
-  onLabel: (label: string) => void;
-  onRemove: () => void;
-}) {
-  const [draft, setDraft] = useFollowingDraft(`${zone.zone}\u0000${zone.label}`, () => zone.label);
-  // A label is never empty: a field cleared and left goes back to the label the clock still shows.
-  const commit = () => {
-    const label = draft.trim();
-    if (!label) setDraft(zone.label);
-    else if (label !== zone.label) onLabel(label);
-  };
-  return (
-    <li className="flex items-center gap-1.5">
-      <input
-        value={draft}
-        maxLength={CLOCK_LABEL_MAX}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={fieldKeys(commit)}
-        aria-label={`Label for ${zone.zone}`}
-        className={FIELD}
-      />
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`Remove ${zone.label}`}
-        className={`${SECONDARY} w-7 shrink-0 px-0`}
-      >
-        <CloseIcon size={12} />
-      </button>
-    </li>
-  );
-}
-
 function normalised(raw: string): string {
   const v = raw.trim();
   return v && !/^https?:\/\//i.test(v) ? `https://${v}` : v;
@@ -196,7 +50,10 @@ export function JukeboxMenuSection({
   onSetSource: (source: string | undefined) => void;
 }) {
   const saved = target.jukeboxSource ?? '';
-  const [draft, setDraft] = useFollowingDraft(`${target.id}\u0000${saved}`, () => saved);
+  // The tune playing (the first when none is set), or null while a link plays.
+  const tune = jukeboxTuneOf(jukeboxPlays(saved));
+  const link = tune ? '' : saved;
+  const [draft, setDraft] = useFollowingDraft(`${target.id}\u0000${saved}`, () => link);
   const [error, setError] = useState(false);
   const url = normalised(draft);
   const commit = () => {
@@ -208,9 +65,48 @@ export function JukeboxMenuSection({
     setError(false);
     if (url !== saved) onSetSource(url);
   };
+  const pick = (source: string) => {
+    setDraft('');
+    setError(false);
+    if (source !== saved) onSetSource(source);
+  };
   return (
     <MenuAccordionSection title="Jukebox" icon={<ToolsMenuGlyph />} {...sectionProps('jukebox')}>
       <div className="px-3 pt-1">
+        <p
+          id={`${target.id}-tunes`}
+          className="text-[10px] font-medium text-slate-500 dark:text-slate-400"
+        >
+          Tunes
+        </p>
+        <div
+          role="radiogroup"
+          aria-labelledby={`${target.id}-tunes`}
+          className="mt-1 mb-2 flex flex-col"
+        >
+          {JUKEBOX_TUNES.map((t) => {
+            const on = tune?.id === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => pick(jukeboxTuneSource(t.id))}
+                className={`flex h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-left text-[11px] transition ${
+                  on
+                    ? 'bg-brand-50 font-semibold text-brand-800 dark:bg-brand-900/40 dark:text-brand-200'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span aria-hidden className="w-3 text-center">
+                  {on ? '♪' : ''}
+                </span>
+                {t.name}
+              </button>
+            );
+          })}
+        </div>
         <label className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
           Music Link
           <input
@@ -231,14 +127,14 @@ export function JukeboxMenuSection({
           </p>
         ) : null}
         <p className="pt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
-          Use music you have the rights to share. People hear it in this jukebox&apos;s room once
-          they press Play on it.
+          Or a link to music you have the rights to share. People hear it in this jukebox&apos;s
+          room once they press Play on it.
         </p>
         <div className="flex gap-1.5 py-2">
           <button
             type="button"
             onClick={commit}
-            disabled={!url || url === saved}
+            disabled={!url || url === link}
             className={`${PRIMARY} flex-1`}
           >
             Set

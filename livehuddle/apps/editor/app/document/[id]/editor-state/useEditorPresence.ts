@@ -1,6 +1,7 @@
 'use client';
 
 import { usePresenceRows } from '../usePresenceRows';
+import { usePickBlocked } from '@/hooks/canvas/usePickBlocked';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorHistorySlice } from './useEditorUndoState';
 import type { EditorSelectionSlice } from './useEditorSelection';
@@ -56,9 +57,14 @@ export function useEditorPresence({
     remoteSelections,
     peerMotion,
   });
+  // Held by someone else, or locked (docs/specs/008-canvas/element-locking.md): out of the pointer's reach.
+  const { lockedIds, pickBlocked } = usePickBlocked(tabs, activeId, lockedByOther);
   return {
     lockedByOther,
+    pickBlocked,
     view: {
+      lockedIds,
+      pickBlocked,
       // What the agents present name in focus on the active tab, for the focus rings.
       agentFocusByElement,
       participantsByTab,

@@ -11,7 +11,7 @@ import type { SeatClaim } from '../seat-claims';
 import type { AvatarFacing, AvatarPoint } from '../walk';
 
 // Canvas px of travel per walk frame (avatar-mode.md "Walk animation"): four frames a cycle, so a cycle is 56 px, one
-// body height, about 4.6 a second at AVATAR_SPEED.
+// body height, about 1.8 a second at Regular's walk.
 export const STEP_LENGTH = 14;
 /** The walk cycle's frames: a step, the legs passing, the other step, the legs passing. */
 export const WALK_FRAMES = 4;
@@ -46,6 +46,8 @@ export type AvatarSnapshot = {
   status?: AvatarStatus | null;
   // Flag-wave frame, or null when the flag is down.
   wave: number | null;
+  // A raised hand (docs/specs/008-canvas/avatar-mode.md "Raise Hand"), only while it is up.
+  handUp?: true;
 };
 
 export const NO_FENCES: FenceSegment[] = [];

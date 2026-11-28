@@ -246,7 +246,8 @@ describe('duplicateWithWallPieces', () => {
   it("copies the Room with its Doors and Windows, each on the copy's same wall, under fresh ids", () => {
     const els = [office, front, win, plant];
     const copies = duplicateWithWallPieces(office, els) as ShapeElement[];
-    expect(copies.map((c) => c.shape)).toEqual(['room', 'door', 'window']);
+    // The plant on its floor comes too (office.md "A copy brings them too").
+    expect(copies.map((c) => c.shape)).toEqual(['room', 'door', 'window', 'plant']);
     const [copy, d, w] = copies;
     const dx = copy!.x - office.x;
     expect(dx).toBe(480 - ROOM_WALL);
@@ -278,6 +279,29 @@ describe('duplicateWithWallPieces', () => {
     expect(copies.map((c) => (c as ShapeElement).shape)).toEqual(['room', 'door']);
   });
 
+  it('brings what a move carries: the furniture on its floor and what hangs on its walls, never a locked piece', () => {
+    const clock = piece('clock', 480 - ROOM_WALL / 2 - ROOM_WALL - 40, 150, 40, 40, 'world-clock');
+    const locked = { ...piece('locked', 300, 200, 40, 40, 'plant'), locked: true } as ShapeElement;
+    const outside = piece('out', 700, 100, 40, 40, 'plant');
+    const els = [office, plant, clock, locked, outside];
+    const copies = duplicateWithWallPieces(office, els) as ShapeElement[];
+    expect(copies.map((c) => c.shape)).toEqual(['room', 'plant', 'world-clock']);
+    const [copy, p, c] = copies;
+    const dx = copy!.x - office.x;
+    const dy = copy!.y - office.y;
+    expect(p).toMatchObject({ x: plant.x + dx, y: plant.y + dy });
+    expect(c).toMatchObject({ x: clock.x + dx, y: clock.y + dy });
+    for (const k of copies) expect(els.some((e) => e.id === k.id)).toBe(false);
+  });
+
+  it('copies an Office Pod with what stands in it', () => {
+    const pod = piece('pod', 0, 0, 200, 160, 'office-pod');
+    const chair = piece('chair', 80, 60, 40, 40, 'chair');
+    const copies = duplicateWithWallPieces(pod, [pod, chair]) as ShapeElement[];
+    expect(copies.map((c) => c.shape)).toEqual(['office-pod', 'chair']);
+    expect(isWalled(pod)).toBe(true);
+  });
+
   it('copies a Corridor with the Doors on its walls', () => {
     const corridor = piece('c', 0, 0, 480, 120, 'corridor');
     const d = snap(door('d', 192, -7), corridor);
@@ -286,8 +310,8 @@ describe('duplicateWithWallPieces', () => {
     expect(onRoomWall(copies[1]!, copies[0]!)).toBe(true);
   });
 
-  it('copies a Room with no Doors on its own, and nothing for a Room not on the tab', () => {
-    expect(duplicateWithWallPieces(office, [office, plant])).toHaveLength(1);
+  it('copies a Room with nothing in it on its own, and nothing for a Room not on the tab', () => {
+    expect(duplicateWithWallPieces(office, [office])).toHaveLength(1);
     expect(duplicateWithWallPieces(office, [plant])).toEqual([]);
     expect(isWalled(office)).toBe(true);
     expect(isWalled(plant)).toBe(false);

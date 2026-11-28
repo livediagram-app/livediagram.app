@@ -54,8 +54,7 @@ const LEFT_OUT = new Set(['sticker', 'avatar-pad']);
 const isHint = (e: Box) =>
   e.type === 'text' && /Avatar Pad/.test((e as { label?: string }).label ?? '');
 
-/** The template's pieces on the stage (a room cut by its edge is drawn whole and clipped by the viewBox), and the
- *  light content the scene adds. */
+/** The template's pieces on the stage (a room cut by its edge is drawn whole and clipped by the viewBox). */
 function roomElements(spec: SpaceSceneSpec): Element[] {
   const { x, y, width, height } = spec.stage;
   // A piece only a sliver of which would show (a row of chairs below the edge) is left out.
@@ -68,34 +67,8 @@ function roomElements(spec: SpaceSceneSpec): Element[] {
   const template = (buildTemplate(spec.template, 0, 0) as Box[])
     .filter((e) => !isHint(e) && !LEFT_OUT.has(e.shape ?? ''))
     .filter(onStage);
-  const added: Element[] = [];
-  const heading = spec.stickies?.heading;
-  if (heading) {
-    added.push({
-      id: '',
-      type: 'text',
-      ...heading,
-      height: 26,
-      textSize: 'md',
-      textBold: true,
-      textAlignX: 'left',
-    } as unknown as Element);
-  }
-  for (const note of spec.stickies?.notes ?? []) {
-    added.push({
-      id: '',
-      type: 'sticky',
-      x: note.x,
-      y: note.y,
-      width: note.size,
-      height: note.size,
-      textSize: 'sm',
-      fillColor: note.colour,
-      ...(note.text ? { label: note.text } : {}),
-    } as unknown as Element);
-  }
   // Fixed ids, so a drawing is the same every time it is written.
-  return [...template, ...added].map((e, i) => ({ ...e, id: `${spec.id}-${i}` }));
+  return template.map((e, i) => ({ ...e, id: `${spec.id}-${i}` }));
 }
 
 /** The drawing on the stage's box with no paper of its own: the editor window's canvas shows through. */
@@ -233,14 +206,23 @@ describe('the Receptionist', () => {
 });
 
 describe('the Team Pod room', () => {
-  it('keeps the pod, its furniture and the Team Board, and nothing of the plan around them', () => {
+  // The Team Board's stickies left with sticky notes (not-in-livehuddle.md "The Write category"); the stand-up's
+  // Timer stands inside the pod now.
+  it('keeps the pod, its furniture and its Timer, and nothing of the plan around them', () => {
     const elements = roomElements(TEAM_POD) as (Element & { shape?: string; label?: string })[];
     const shapes = new Set(elements.map((e) => e.shape).filter(Boolean));
-    for (const kind of ['room', 'desk', 'meeting-table', 'coffee-machine', 'plant', 'bookshelf']) {
+    for (const kind of [
+      'room',
+      'desk',
+      'meeting-table',
+      'coffee-machine',
+      'plant',
+      'bookshelf',
+      'timer',
+    ]) {
       expect(shapes.has(kind), kind).toBe(true);
     }
-    const labels = elements.map((e) => e.label);
-    expect(labels).toEqual(expect.arrayContaining(['Team Board', 'This week', 'Wins']));
+    expect(elements.some((e) => e.type === 'sticky')).toBe(false);
     expect(shapes.has('avatar-pad')).toBe(false);
   });
 });

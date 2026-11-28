@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { dropRetiredLocks } from './retired-locks';
 import { migrateStoredTab } from './stored-tab';
 
-// docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab Locking": a tab or element saved locked still
-// opens, unlocked, and is never dropped.
+// docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab Locking": a tab saved locked still opens,
+// unlocked. An element's lock is kept (docs/specs/008-canvas/element-locking.md "Stored locks from before").
 const square = (id: string, extra: Record<string, unknown> = {}) => ({
   id,
   type: 'shape',
@@ -34,18 +34,12 @@ describe('dropRetiredLocks', () => {
     });
   });
 
-  it("drops every element's lock, true or false, keeping every element", () => {
-    const plain = square('c');
-    const out = dropRetiredLocks({
-      id: 't',
-      name: 'T',
-      elements: [square('a', { locked: true }), square('b', { locked: false }), plain, 'junk'],
-    }) as unknown as { elements: unknown[] };
-    expect(out.elements).toEqual([square('a'), square('b'), plain, 'junk']);
-    expect(out.elements[2]).toBe(plain);
+  it("keeps every element's lock", () => {
+    const tab = { id: 't', name: 'T', elements: [square('a', { locked: true }), square('c')] };
+    expect(dropRetiredLocks(tab)).toBe(tab);
   });
 
-  it('runs in the stored-tab migration, so a locked tab and its locked elements load unlocked', () => {
+  it('runs in the stored-tab migration: a locked tab loads unlocked, its locked elements stay locked', () => {
     const tab = {
       id: 't',
       name: 'T',
@@ -56,6 +50,6 @@ describe('dropRetiredLocks', () => {
     expect('locked' in out).toBe(false);
     const els = out.elements as Record<string, unknown>[];
     expect(els.map((el) => el.id)).toEqual(['a', 'b']);
-    expect(els.some((el) => 'locked' in el)).toBe(false);
+    expect(els.every((el) => el.locked === true)).toBe(true);
   });
 });

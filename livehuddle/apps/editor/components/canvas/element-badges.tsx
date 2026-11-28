@@ -10,7 +10,7 @@
 // deliberately NOT treated this way (element-parts.tsx): interaction
 // grips need a constant hit size.
 import { initialsOf } from '@/lib/identity';
-import { HoverCard, GlyphDisc, IDENTITY_FILL, identityVars } from '@livehuddle/ui';
+import { HoverCard, GlyphDisc, IDENTITY_FILL, LockIcon, identityVars } from '@livehuddle/ui';
 import { useCanvasZoom } from '@liveworkspace/workbench/components/canvas/CanvasZoomContext';
 import type { RemoteSelector } from '@/lib/presence-rows';
 import {
@@ -104,5 +104,23 @@ export function SentCardBadge({ elementId }: { elementId: string }) {
         </button>
       </HoverCard>
     </div>
+  );
+}
+
+// The padlock on a locked element (docs/specs/008-canvas/element-locking.md "Finding and unlocking it"): at its
+// top-left corner, shown only while the pointer is over the element, never pressed (a press on a locked element is
+// the canvas's). Held at its on-screen size whatever the zoom, unlike the adornments above: a locked lawn is most
+// often met zoomed out, which is exactly when the reason a press passed through needs saying.
+export function LockedMark() {
+  const zoom = useCanvasZoom();
+  return (
+    <span
+      data-locked-mark=""
+      aria-hidden
+      className="pointer-events-none absolute left-1 top-1 z-[1] flex h-5 w-5 origin-top-left items-center justify-center rounded-full bg-white/90 text-slate-600 opacity-0 shadow-sm ring-1 ring-slate-900/10 transition-opacity duration-150 group-hover/el:opacity-100 motion-reduce:transition-none dark:bg-slate-900/90 dark:text-slate-300 dark:ring-white/10"
+      style={{ transform: `scale(${1 / Math.max(zoom, 0.05)})` }}
+    >
+      <LockIcon size={12} />
+    </span>
   );
 }

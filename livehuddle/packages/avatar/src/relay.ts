@@ -9,7 +9,7 @@ import {
   type AvatarPacket,
 } from './wire';
 import { presenceStepMs } from '@liveworkspace/api-schema/presence-fanout';
-import { AVATAR_SPEED } from './walk';
+import { AVATAR_FASTEST_WALK } from './walk';
 
 /** How often (ms) an editor sends its walking character in a room of `roomSize` people, itself included. */
 export function avatarSendIntervalMs(roomSize: number): number {
@@ -43,7 +43,8 @@ export function avatarGlides(
   walking: boolean,
 ): boolean {
   if (glideMs <= 0 || !walking) return false;
-  const reach = (AVATAR_SPEED * glideMs * 2) / 1000;
+  // The fastest size's walk (Tall's), so a Tall runner (1.6 times it) still glides.
+  const reach = (AVATAR_FASTEST_WALK * glideMs * 2) / 1000;
   return Math.hypot(to.x - from.x, to.y - from.y) <= reach;
 }
 
@@ -62,10 +63,10 @@ export type AvatarPacker = {
   reset(): void;
 };
 
-// A costume as one comparable string, every token in it (a new hair colour is a changed costume); '' for none.
+// A costume as one comparable string, every token in it (a new hair colour or build is a changed costume); '' for none.
 const costumeKey = (config: AvatarConfig | undefined): string =>
   config
-    ? `${config.gender}|${config.clothing}|${config.hair}|${config.size}|${config.hairColour ?? ''}`
+    ? `${config.gender}|${config.clothing}|${config.hair}|${config.size}|${config.hairColour ?? ''}|${config.build ?? ''}`
     : '';
 
 export function createAvatarPacker(now: () => number = () => Date.now()): AvatarPacker {
