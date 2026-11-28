@@ -91,13 +91,17 @@ describe('SpaceFloorGround', () => {
     await act(async () => {});
     expect(gl.ground.setTile).toHaveBeenCalledTimes(1);
     expect(main.hasAttribute(FLOOR_GROUND_ATTR)).toBe(false);
-    act(() => frames.run?.());
+    act(() => {
+      frames.run?.();
+    });
     expect(gl.ground.draw).toHaveBeenCalledTimes(1);
     const [, quad] = gl.ground.draw.mock.calls[0]!;
     expect(Array.from(quad as Float32Array).slice(0, 2)).toEqual([-100, -200]);
     expect(main.hasAttribute(FLOOR_GROUND_ATTR)).toBe(true);
     // A frame with nothing moved draws nothing.
-    act(() => frames.run?.());
+    act(() => {
+      frames.run?.();
+    });
     expect(gl.ground.draw).toHaveBeenCalledTimes(1);
     const ground = gl.ground;
     view.unmount();
