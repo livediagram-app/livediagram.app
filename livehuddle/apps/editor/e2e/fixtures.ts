@@ -84,6 +84,12 @@ export async function markModeToursSeen(context: BrowserContext): Promise<void> 
 // Signed-in runs sign their pages in (signed-in/session.ts): no guest for them.
 const PAGES_SIGN_IN = process.env.E2E_SIGNED_IN === '1';
 
+/**
+ * A context's storage with Real 3D drawn, for the specs that test the drawing (`test.use({ storageState: DRAWN_SCENE })`):
+ * the config starts every other context with it switched off (docs/specs/003-system-architecture/e2e-smoke.md).
+ */
+export const DRAWN_SCENE = { cookies: [], origins: [] };
+
 export const test = base.extend<{ pageErrors: string[]; freshVisitor: boolean }>({
   // A test of the first visit itself opts out of holdMintedGuest (docs/specs/003-system-architecture/e2e-smoke.md
   // "Every test opens as a returning guest"); e2e/guest-first.test.ts keeps it to that one test.

@@ -10,6 +10,7 @@ import { laterMaterials, ShaderWarmup } from './shader-warmup';
 import { createLook, type Look } from './scene-look';
 import { deviceHints, OUTLINE } from './real3d-scene-kit';
 import { softwareGpu } from '@/lib/real-3d/adaptive-quality';
+import { sceneDrawOff } from '@/lib/real-3d/scene-draw-switch';
 
 export type Real3DEngine = {
   renderer: THREE.WebGLRenderer;
@@ -23,6 +24,8 @@ export type Real3DEngine = {
   later: THREE.Group;
   /** Drawing in software WebGL (adaptive-quality.ts softwareGpu): the outline pass is the cheap one. */
   software: boolean;
+  /** The end-to-end suite's switch (scene-draw-switch.ts): the scene runs but sends no frame to the GPU. */
+  drawOff: boolean;
   mats: {
     solid: THREE.MeshLambertMaterial;
     glass: THREE.MeshLambertMaterial;
@@ -85,6 +88,7 @@ export function useReal3DEngine(
       warmup,
       later: later.group,
       software,
+      drawOff: sceneDrawOff(),
     };
     return () => {
       later.dispose();

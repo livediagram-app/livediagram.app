@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { SCENE_DRAW_KEY } from './lib/workbench-keys';
 
 // E2E smoke suite (docs/specs/003-system-architecture/e2e-smoke.md). Chromium only; deliberately small. Runs
 // against the real production build + api worker + liveworkspace's local index (scripts/e2e-stack.mjs; the
@@ -61,6 +62,18 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: isCI ? 'retain-on-first-failure' : 'on-first-retry',
+    // Every context starts with Real 3D's drawing switched off (e2e-smoke.md "The browser draws 3D in software, so the
+    // suite draws it only where a spec needs it"); a spec that tests the drawing opts back in with DRAWN_SCENE
+    // (e2e/fixtures.ts). A context a spec opens itself takes this too.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(BASE_URL).origin,
+          localStorage: [{ name: SCENE_DRAW_KEY, value: 'off' }],
+        },
+      ],
+    },
   },
   projects: [
     {
@@ -103,6 +116,8 @@ export default defineConfig({
               colorScheme: 'dark' as const,
               // Playwright's trace snapshots the page before and after every call: work the probe would count.
               trace: 'off' as const,
+              // The probe measures the scene drawn.
+              storageState: { cookies: [], origins: [] },
             },
             testMatch: /perf\/.*\.perf\.ts/,
             // One long measurement: a retry would only run it all again (and double the time).

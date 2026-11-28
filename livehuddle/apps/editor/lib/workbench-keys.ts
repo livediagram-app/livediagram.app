@@ -32,6 +32,9 @@ export const LOCAL_MOVE_DISMISSED_PREFIX = 'livehuddle:v2:local-move-dismissed:'
 /** Test builds only: the localStorage key the e2e specs put a signed-in session under for E2EAuthBridge. */
 export const E2E_SESSION_KEY = 'livehuddle:e2e:session';
 
+/** The end-to-end suite's localStorage switch that keeps Real 3D from drawing (lib/real-3d/scene-draw-switch.ts). */
+export const SCENE_DRAW_KEY = 'livehuddle:e2e:scene-draw';
+
 /** The localStorage list of the tabs whose empty-tab card this browser has closed. */
 export const EMPTY_CARD_DISMISSED_KEY = 'livehuddle:v2:empty-card-dismissed';
 

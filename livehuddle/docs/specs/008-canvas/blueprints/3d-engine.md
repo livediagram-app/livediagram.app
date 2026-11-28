@@ -93,6 +93,10 @@ Derived from [Real 3D](../3d-engine.md). Always on (no setting).
   loop at 30 busy and 10 calm; there a calm frame answers `false` with figures, pets, grass, roads or idle Screens in
   the scene (only an open door or a moment keeps it going). The canvas's own context is never antialiased (`antialias: false`): it only draws the
   ink pass's screen quad.
+- The suite's switch: `sceneDrawOff()` (`lib/real-3d/scene-draw-switch.ts`, the key `SCENE_DRAW_KEY` in
+  `lib/workbench-keys.ts`) is read once by `useReal3DEngine` as `Real3DEngine.drawOff`; Real3DLayer's frame then runs
+  everything up to the draw (camera, figures, picking bounds, pacing) and skips the shader warmup and
+  `outline.render`, marking the canvas `data-real-3d-ready` on its first frame.
 - The frame loop (`frame-end.ts` `eachFrameEnd`) sleeps when a frame answers `false`: Real3DLayer answers it once
   nothing stirred it for `CALM_AFTER_MS` and nothing in the scene moves (no `[data-figure]`, no open or swinging door
   (`DoorMotion.update` answers whether one is), no moment, dog (`OfficeDogs.size`), grass, road or idle Screen). It

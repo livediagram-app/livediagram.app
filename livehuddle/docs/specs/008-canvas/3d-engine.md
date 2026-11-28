@@ -624,6 +624,10 @@ The 3D view's budget holds: 60 fps on a mid laptop on Virtual Office, 30 fps on 
   the page's own frames went from 19 to 60 a second with one page and from 7 to 59 with two, and the still scene's
   GPU process from about 5 busy cores to under 1. Before, two pages on CI's four cores starved each other until the
   two-person specs timed out.
+- **The test suite's switch**: with `livehuddle:e2e:scene-draw` set to `off` in localStorage the scene is built,
+  picked and paced as always but sends no frame to the GPU, and shows as ready at once. Only the end-to-end suite sets
+  it ([End-to-end tests](../003-system-architecture/e2e-smoke.md#the-stack-under-test)): software compositing reads
+  every drawn frame back on the page's main thread, which CI's shared cores cannot afford for every spec.
 - **A whole board lifted leaves nothing behind**: a piece a drag carries is lifted out of the scene's one geometry and
   drawn on its own; once every piece is lifted (a whole board dragged, by you or a collaborator) the geometry they left
   is not drawn at all, where before every vertex of it was still drawn, collapsed. Measured 2026-11-28 on a 15-move

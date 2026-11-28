@@ -204,14 +204,21 @@ The stack serves whatever `apps/editor/out` holds and never rebuilds it, so loca
 5. **marketing**: `apps/marketing/out` on its own port (`E2E_MARKETING_PORT`, default `3513`),
    since marketing owns `/` in production.
 
-**The browser draws 3D in software.** Headless Chromium has no GPU, on CI's runners and locally alike: its WebGL is
-SwiftShader, on the CPU. The suite never switches the 3D Space off (there is no other view, and a press reaches a piece
-through its model, [3D view](../008-canvas/3d-view.md#editing-in-3d)); the scene takes its own software path instead,
-the one any machine without a usable GPU gets ([Real 3D](../008-canvas/3d-engine.md#performance) "Software WebGL draws
-the cheap scene"), so every spec runs the code people with software WebGL run. That path is what lets two pages share a
-runner's four cores: before it, the specs with two people timed out on CI while passing on a laptop, whose faster cores
-hid the cost. A spec that needs the scene drawn waits for `[data-real-3d-canvas][data-real-3d-ready]`, never a
-fixed delay, and a slow frame is fixed in the app, never covered by a longer timeout.
+**The browser draws 3D in software, so the suite draws it only where a spec needs it.** Headless Chromium has no GPU,
+on CI's runners and locally alike: its WebGL is SwiftShader, on the CPU, and the scene takes the software path any
+machine without a usable GPU gets ([Real 3D](../008-canvas/3d-engine.md#performance) "Software WebGL draws the cheap
+scene"). Even so, with software compositing every drawn frame is read back to the page (`GLES2::ReadPixels`), which
+holds the page's main thread until the frame is done: on CI's shared cores a whole-board drag's pointer move waited 2.5
+to 5 s, a click 7 s, and a still dialog's screenshots ran past the 30 s budget (measured 2026-11-28 from the run's
+traces). So every context the suite opens starts with the scene's drawing switched off (`livehuddle:e2e:scene-draw` set
+to `off`, put in every context's storage by the config's `storageState`): the scene is still built, laid out, picked
+and paced exactly as it ships (a press still reaches a piece through its model, [3D view](../008-canvas/3d-view.md#editing-in-3d),
+and the frame loop still wakes and sleeps), but no frame reaches the GPU. The specs that test the drawing itself opt
+back in with `test.use({ storageState: DRAWN_SCENE })` (`e2e/fixtures.ts`), single-page where they can:
+`canvas-still.spec.ts` (the still Space asks for no frames, its first frame drawn and ready) and `select-clicks.spec.ts`
+(a press picks what the drawn scene shows). A spec that needs the scene drawn waits for
+`[data-real-3d-canvas][data-real-3d-ready]`, never a fixed delay, and a slow frame is fixed in the app, never covered
+by a longer timeout.
 
 The stack also runs the editor alone beside a running one (`E2E_EDITOR_ONLY`,
 `E2E_EDITOR_PORT`, `E2E_API_PORT`); see

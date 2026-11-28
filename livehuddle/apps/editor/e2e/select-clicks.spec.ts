@@ -1,12 +1,18 @@
 import type { Page } from '@playwright/test';
-import { test, expect, expectNoPageErrors, openStartBlank, seedTab } from './fixtures';
+import { DRAWN_SCENE, test, expect, expectNoPageErrors, openStartBlank, seedTab } from './fixtures';
 
 // The click rules (docs/specs/008-canvas/canvas-and-palette.md "Selection" and "Marquee
 // box-select"): only Shift adds to a selection; a plain click on a member selects it alone, on the
 // only selected element deselects it; a drag still moves, and a double-click still edits. Unit tests
 // cannot see the press, drag and release pipeline end to end, so this drives a real browser.
 
-test.use({ viewport: { width: 1800, height: 1000 }, colorScheme: 'dark', ignoreHTTPSErrors: true });
+// The scene drawn for real (docs/specs/003-system-architecture/e2e-smoke.md): a press picks what it shows.
+test.use({
+  viewport: { width: 1800, height: 1000 },
+  colorScheme: 'dark',
+  ignoreHTTPSErrors: true,
+  storageState: DRAWN_SCENE,
+});
 
 // Rugs: a piece that resizes, so a lone selection shows its eight grips (furniture is fixed size,
 // docs/specs/009-elements/office-amenities.md), and one a press in the 3D Space picks by its floor

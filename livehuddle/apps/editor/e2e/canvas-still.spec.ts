@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import {
+  DRAWN_SCENE,
   dismissQuickTour,
   expect,
   expectNoPageErrors,
@@ -79,10 +80,14 @@ const framesOverAStillSecond = async (page: Page) => {
 };
 
 test.describe('a still canvas', () => {
+  // The scene drawn for real (docs/specs/003-system-architecture/e2e-smoke.md): its frame loop's sleep is what is counted.
+  test.use({ storageState: DRAWN_SCENE });
   // Every board is a Workshop since Draw and Diagram mode went (docs/specs/007-editor/editor-modes.md), so one board
   // covers them all; the whiteboard's own case went with Draw mode.
   test('asks for no frames on a still board with a selection', async ({ page, pageErrors }) => {
     await openStill(page, '/new?blank=1');
+    // The scene has drawn its first frame (shaders compiled, nothing failed) before the still second is counted.
+    await expect(page.locator('[data-real-3d-canvas][data-real-3d-ready]')).toBeAttached();
     expect(await framesOverAStillSecond(page)).toBe(0);
     expectNoPageErrors(pageErrors);
   });
