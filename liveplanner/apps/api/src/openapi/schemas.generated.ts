@@ -4497,6 +4497,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "CardThreadCommentRequest": {
     "additionalProperties": false,
     "properties": {
+      "label": {
+        "const": "review",
+        "description": "What the comment is: `review` for Sprint Review feedback; only on a reply.",
+        "type": "string"
+      },
       "mentions": {
         "items": {
           "$ref": "#/components/schemas/CommentMention"
@@ -4547,6 +4552,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "additionalProperties": false,
     "properties": {
       "field": {
+        "type": "string"
+      },
+      "label": {
+        "const": "review",
+        "description": "What the comment is: `review` for Sprint Review feedback (shown as Review Feedback); else 400 label_invalid.",
         "type": "string"
       },
       "mentions": {
@@ -5280,6 +5290,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "id": {
         "type": "string"
       },
+      "label": {
+        "$ref": "#/components/schemas/CommentLabel"
+      },
       "mentions": {
         "items": {
           "$ref": "#/components/schemas/CommentMention"
@@ -5311,6 +5324,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "authorColor"
     ],
     "type": "object"
+  },
+  "CommentLabel": {
+    "const": "review",
+    "type": "string"
   },
   "CommentMention": {
     "additionalProperties": false,
@@ -9369,6 +9386,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       {
         "additionalProperties": false,
         "properties": {
+          "duplicateOf": {
+            "type": "string"
+          },
           "kind": {
             "const": "session",
             "type": "string"
@@ -9376,8 +9396,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "outcome": {
             "$ref": "#/components/schemas/SessionOutcome"
           },
+          "reason": {
+            "type": "string"
+          },
           "session": {
             "$ref": "#/components/schemas/SessionKindId"
+          },
+          "undone": {
+            "const": true,
+            "type": "boolean"
           }
         },
         "required": [
@@ -9630,23 +9657,43 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "ItemSessionRequest": {
     "additionalProperties": false,
     "properties": {
+      "duplicateOf": {
+        "description": "The id of the card a closed card duplicates, a card of this plan other than itself; only with `closed`.",
+        "type": "string"
+      },
       "outcome": {
-        "description": "What the session decided, one its kind offers: `refined`, `skipped` or `flagged` (Refinement); `committed` or `skipped` (Sprint Planning).",
+        "description": "What the session decided, one its kind offers: `refined`, `skipped` or `flagged` (Refinement); `committed` or `skipped` (Sprint Planning); `accepted`, `closed`, `skipped` or `flagged` (Bug Triage); `reviewed` or `skipped` (Sprint Review); `discussed` or `flagged` (Stand-up).",
         "enum": [
           "refined",
           "skipped",
           "flagged",
-          "committed"
+          "committed",
+          "accepted",
+          "closed",
+          "reviewed",
+          "discussed"
         ],
         "type": "string"
       },
+      "reason": {
+        "description": "A reason, at most 200 characters: a Close's (with `closed`), or a Stand-up's Blocked reason (with its `flagged`).",
+        "type": "string"
+      },
       "session": {
-        "description": "The session kind: `refinement` or `planning` (Sprint Planning).",
+        "description": "The session kind: `refinement`, `planning` (Sprint Planning), `triage` (Bug Triage), `review` (Sprint Review) or `standup` (Stand-up).",
         "enum": [
           "refinement",
-          "planning"
+          "planning",
+          "triage",
+          "review",
+          "standup"
         ],
         "type": "string"
+      },
+      "undone": {
+        "const": true,
+        "description": "The outcome was taken back (Undo Outcome, Undo Last).",
+        "type": "boolean"
       }
     },
     "required": [
@@ -13922,8 +13969,33 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "by": {
         "type": "string"
       },
+      "duplicateOf": {
+        "type": "string"
+      },
+      "flagSet": {
+        "const": true,
+        "type": "boolean"
+      },
+      "from": {
+        "type": "string"
+      },
+      "fromRank": {
+        "type": "string"
+      },
+      "linked": {
+        "type": "string"
+      },
       "outcome": {
         "$ref": "#/components/schemas/SessionOutcome"
+      },
+      "prior": {
+        "$ref": "#/components/schemas/SessionDecision"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "to": {
+        "type": "string"
       }
     },
     "required": [
@@ -13956,7 +14028,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   "SessionKindId": {
     "enum": [
       "refinement",
-      "planning"
+      "planning",
+      "triage",
+      "review",
+      "standup"
     ],
     "type": "string"
   },
@@ -13965,14 +14040,50 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "refined",
       "skipped",
       "flagged",
-      "committed"
+      "committed",
+      "accepted",
+      "closed",
+      "reviewed",
+      "discussed"
     ],
     "type": "string"
+  },
+  "SessionPersonDone": {
+    "additionalProperties": false,
+    "properties": {
+      "at": {
+        "type": "number"
+      },
+      "by": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "at",
+      "by"
+    ],
+    "type": "object"
   },
   "SessionSetup": {
     "additionalProperties": false,
     "properties": {
       "capacity": {
+        "type": "number"
+      },
+      "closeTargets": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "personOrder": {
+        "$ref": "#/components/schemas/StandupPersonOrder"
+      },
+      "presenter": {
+        "const": "none",
+        "type": "string"
+      },
+      "since": {
         "type": "number"
       },
       "sortBy": {
@@ -14001,6 +14112,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "type": "string"
         },
         "type": "array"
+      },
+      "until": {
+        "type": "number"
       }
     },
     "required": [
@@ -14026,6 +14140,34 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "facilitator": {
         "$ref": "#/components/schemas/SessionFacilitator"
+      },
+      "followUps": {
+        "additionalProperties": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": "object"
+      },
+      "peopleDone": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/SessionPersonDone"
+        },
+        "type": "object"
+      },
+      "presenters": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/ItemPerson"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": "object"
       },
       "sessionKind": {
         "$ref": "#/components/schemas/SessionKindId"
@@ -15587,6 +15729,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "row",
       "column",
       "grid"
+    ],
+    "type": "string"
+  },
+  "StandupPersonOrder": {
+    "enum": [
+      "alphabetical",
+      "shuffled"
     ],
     "type": "string"
   },

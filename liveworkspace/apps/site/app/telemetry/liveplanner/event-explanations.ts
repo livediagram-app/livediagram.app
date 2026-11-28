@@ -981,13 +981,25 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Plan|Created|VisualisationTab':
     'Someone started a Visualisation tab from Start Planning: one chart of the cards filling the tab.',
   'Plan|Created|SessionTab':
-    'Someone started a Session tab (Refinement or Sprint Planning) from Start Planning, to work through cards together.',
+    'Someone started a Session tab (Refinement, Sprint Planning, Bug Triage, Sprint Review or Stand-up) from Start Planning, to work through cards together.',
   'Plan|Used|SessionRefined':
     'A facilitator marked a card Refined in a Session tab, moving it on to its next stage.',
   'Plan|Used|SessionSkipped': 'A facilitator skipped a card in a Session tab.',
   'Plan|Used|SessionFlagged': 'A facilitator flagged a card in a Session tab.',
   'Plan|Used|SessionCommitted':
     'A facilitator committed a card into the sprint in a Sprint Planning session, moving it on to its next stage.',
+  'Plan|Used|SessionAccepted':
+    'A facilitator accepted a bug in a Bug Triage session, moving it on to its accept stage.',
+  'Plan|Used|SessionClosed':
+    'A facilitator closed a bug with a reason in a Bug Triage session, moving it to its close stage.',
+  'Plan|Used|SessionReviewed':
+    'A facilitator marked a finished card Reviewed in a Sprint Review session; the card stays where it is.',
+  'Plan|Used|SessionDiscussed':
+    'A facilitator marked a person Done in a Stand-up session, recording their in-flight cards as discussed; no card moves.',
+  'Plan|Used|SessionFollowUp':
+    'A facilitator made a follow-up card from feedback in a Sprint Review session, linked to the card it came from.',
+  'Plan|Used|SessionUndone':
+    'A facilitator undid a decision in a Session tab, taking the card back to where it was.',
   'Plan|Changed|SessionSetup': "Someone changed a Session tab's set-up from Session Settings.",
   'Plan|Created|SuggestedDashboard':
     'Someone started a dashboard Start Planning suggested for their cards, under For You.',
