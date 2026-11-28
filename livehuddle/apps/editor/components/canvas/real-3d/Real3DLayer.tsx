@@ -35,8 +35,7 @@ import { floorHeightAt, padTops, piecesMesh } from '@/lib/real-3d/scene-pieces';
 import { AVATAR_PAD_HEIGHT } from '@/lib/real-3d/models/pad';
 import { RISE } from '@/lib/real-3d/models/kit';
 import { grassKey, onLawn } from '@/lib/real-3d/scene-grass';
-import { RoadTraffic } from './road-traffic-mesh';
-import { trafficRoads, type TrafficRoad } from '@/lib/real-3d/road-traffic';
+import { SceneMovers, useMoverRuns } from './scene-movers';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { setReal3DModels } from '@/lib/real-3d/real-3d-pick';
 import { installScenePicking } from './scene-picking';
@@ -78,8 +77,11 @@ import { useSceneWalls } from './useSceneWalls';
 import { useWallsFollowDrag } from './useWallsFollowDrag';
 import { wallMoves } from '@/lib/real-3d/wall-drag';
 import { useSceneClocks } from './useSceneClocks';
+import { useSceneFocusLights } from './useSceneFocusLights';
 import { usePlacingPreview } from './usePlacingPreview';
 import { useSceneGrass } from './useSceneGrass';
+import { useSceneWildlife } from './useSceneWildlife';
+import { useSceneSky } from './useSceneSky';
 import { useSceneSelection } from './useSceneSelection';
 import { useLiftedPieces } from './useLiftedPieces';
 
@@ -155,12 +157,8 @@ export default function Real3DLayer({
     elementsRef.current = elements;
     surfaceRef.current = surface;
   }, [elements, surface]);
-  // The roads the cars drive on (docs/specs/009-elements/road.md "Traffic"), read by the frame loop.
-  const roads = useMemo(() => trafficRoads(elements), [elements]);
-  const roadsRef = useRef<readonly TrafficRoad[]>(roads);
-  useEffect(() => {
-    roadsRef.current = roads;
-  }, [roads]);
+  // The roads the cars drive on (road.md "Traffic") and water and transport's runs, read by the frame loop.
+  const moverRuns = useMoverRuns(elements);
   const lawnKey = useMemo(() => `${surface}|${grassKey(elements)}`, [elements, surface]);
   const roofsKey = useMemo(
     () => JSON.stringify(spaceRoofs(wallBase, { grassFloor })),
@@ -318,8 +316,18 @@ export default function Real3DLayer({
     markSelection,
   );
   useSceneClocks(engineRef, staticRef, elements, pieceBase, paletteKey);
+  // The Focus Lights' lit domes, written when a light changes (useSceneFocusLights.ts).
+  useSceneFocusLights(engineRef, pieceBase);
   usePlacingPreview(engineRef, canvasRef, staticRef, elements, walls);
   const grassRef = useSceneGrass(engineRef, elementsRef, surfaceRef, lawnKey);
+  // The birds, pigeons, butterflies and ducks out of doors (wildlife.md), found again only when their places change.
+  const wildRef = useSceneWildlife(engineRef, elements, tabId, grassFloor);
+  // The time of day, the weather and the windows' views (sky-and-weather.md).
+  const skyRef = useSceneSky(engineRef, canvasRef, elements, walls, {
+    spaceId: tabId,
+    grassFloor,
+    darkPaper: surface === 'dark',
+  });
 
   useSceneSelection(engineRef, staticRef, markSelection, selectionStore, elementsRef);
   // A selected Room's outline and grips follow it as it moves or is resized (selection-marks.ts: a cheap key check
@@ -338,9 +346,8 @@ export default function Real3DLayer({
     const fx = new MomentFx(scene, engineRef.current!.mats.solid);
     // Each Pet Bed's dog, read from its hidden drawing (office-dog.ts).
     const dogs = new OfficeDogs(scene, main);
-    // The Roads' cars: built the first time the board has a road, then kept (road-traffic-mesh.ts).
-    let traffic: RoadTraffic | null = null;
-    let carsShown = -1;
+    // The cars, water and transport's movers and the wildlife, each built when first needed (scene-movers.ts).
+    const movers = new SceneMovers(scene, canvas, moverRuns, wildRef);
     let selfFeet: { x: number; y: number } | null = null;
     // Each piece's moment seen so far, so a new one (its seq grew) starts its 3D answer.
     const seenSeq = new Map<string, number>();
@@ -476,7 +483,14 @@ export default function Real3DLayer({
           const rig = new CharacterRig(e.mats.figure);
           group.add(rig.root);
           e.scene.add(group);
-          fig = { group, rig, shadow, motion: new FigureMotion(pose.facing), chip: { rise: null } };
+          fig = {
+            group,
+            rig,
+            shadow,
+            motion: new FigureMotion(pose.facing),
+            chip: { rise: null },
+            ground: undefined,
+          };
           figures.set(el, fig);
         }
         const look = { ...(pose.config as CharacterLook | null), shirt: pose.shirt };
@@ -531,13 +545,16 @@ export default function Real3DLayer({
         const bed = seat?.lying ? seat.bed : null;
         fig.rig.root.rotation.z = bed ? bed.yaw - Math.PI / 2 : fig.motion.yaw;
         fig.rig.root.position.z = Math.max(0, pose.lift || 0);
-        // On an Avatar Pad it stands on the platform's top (models/pad.ts).
+        // On an Avatar Pad it stands on the platform's top (models/pad.ts); a footbridge's deck far above where it
+        // stands is passed under, so only the steps lift it on (scene-pieces floorHeightAt).
         const ground = floorHeightAt(
           staticRef.current.pads,
           feet.x,
           feet.y,
           AVATAR_PAD_HEIGHT * RISE,
+          fig.ground,
         );
+        fig.ground = ground;
         if (bed) fig.group.position.set(bed.x, bed.y, 0);
         else fig.group.position.set(feet.x, feet.y, ground);
         // The sun casts each figure's shadow; the blob stays only as a faint contact shadow under the feet.
@@ -689,29 +706,22 @@ export default function Real3DLayer({
       // An idle Screen's logo turns at its own calm pace, redrawn only when due and in view (idle-screens.ts).
       idleRef.current?.tick(now, e.camera.projectionMatrix);
       // Every door any character drawn here stands near opens, and shuts behind them (door-motion.ts).
-      staticRef.current.doors.update(
-        [...figures.values()].filter((f) => f.group.visible).map((f) => f.group.position),
-        now,
-        dt * 1000,
-      );
+      const standing = [...figures.values()]
+        .filter((f) => f.group.visible)
+        .map((f) => f.group.position);
+      staticRef.current.doors.update(standing, now, dt * 1000);
       // The sun follows the middle of the view (your feet when walking), so its shadows cover what you see.
       selfFeet = self;
       fx.update(now);
       if (fx.active) stir();
-      // Cars drive at whatever pace the scene draws and never wake it (road.md "Performance").
-      if (!traffic && roadsRef.current.length > 0) traffic = new RoadTraffic(e.scene);
-      if (traffic) {
-        const cars = traffic.update(roadsRef.current, Date.now() / 1000, e.camera.projectionMatrix);
-        if (cars !== carsShown) {
-          carsShown = cars;
-          canvas.dataset.cars = String(cars);
-        }
-      }
+      // Cars, wildlife, rivers, trains, buses, food trucks and fountains never wake the scene (scene-movers.ts).
+      movers.update(e.camera.projectionMatrix, standing);
       dogs.update(now, dt, (id) => {
         const bed = staticRef.current.byId.get(id);
         return bed?.type === 'shape' ? bed : undefined;
       });
       const middle = focus ?? { x: 0, y: 0 };
+      skyRef.current?.update(now, middle);
       e.look.follow(middle.x, middle.y);
       grassRef.current?.update(now / 1000);
       // Nothing draws until the programs it needs have compiled in parallel: the first frame waits with the floor
@@ -745,10 +755,10 @@ export default function Real3DLayer({
       unsubscribe();
       fx.dispose();
       dogs.dispose();
-      traffic?.dispose();
+      movers.dispose();
       shadowGeo.dispose();
     };
-  }, [engineRef, grassRef, walls, roofs, rooms, posters]);
+  }, [engineRef, grassRef, wildRef, skyRef, moverRuns, walls, roofs, rooms, posters]);
 
   return (
     <canvas

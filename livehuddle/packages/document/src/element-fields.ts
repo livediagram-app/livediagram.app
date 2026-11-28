@@ -90,6 +90,8 @@ export const ELEMENT_FIELD_NAMES = {
     'jukeboxSource',
     'pieceTimer',
     'arcadeScores',
+    'piecePlay',
+    'whiteboardMarks',
     'screenUrl',
     'imageId',
     'credit',

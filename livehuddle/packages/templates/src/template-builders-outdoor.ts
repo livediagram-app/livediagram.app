@@ -79,6 +79,8 @@ export function buildGardenRetreat(cx: number, cy: number): Element[] {
     standAt('tree', 1460, 320),
     standAt('outdoor-plant', HOUSE.x - 80, 300),
     standAt('outdoor-plant', HOUSE.x + HOUSE.w + 80, 300),
+    // The Team Garden on the lawn above the left arm (gathering-pieces.md "Team Garden").
+    standAt('garden-bed', 540, 540),
     // The pond under the trees, the Bench at the end of the left arm looking over it, the dog's bed beside it.
     { kind: 'pond', x: 60, y: 320, w: 280, h: 140 },
     standAt('bench', 200, 600, 's'),
@@ -175,6 +177,10 @@ export function buildCityPark(cx: number, cy: number): Element[] {
     standAt('tree', 470, 880),
     standAt('outdoor-plant', 60, 640),
     standAt('outdoor-plant', 60, 920),
+    // The park runs down to a River, the main path carried over it on a Bridge
+    // (docs/specs/009-elements/water-and-transport.md).
+    { kind: 'river', x: 0, y: PARK_H + 6, w: PARK_W, h: 150 },
+    { kind: 'bridge', x: PARK_MID_X - PATH / 2, y: PARK_H, w: PATH, h: 180 },
   ];
   return spacePlan(
     x0,

@@ -318,3 +318,96 @@ describe('playStripMorph', () => {
     expect(animations).toHaveLength(0);
   });
 });
+
+// The owner, 2026-11-28: "in edit mode the palette sometimes disappears visually and its categories", gone until a
+// reload. Quick and interrupted Edit | Walk presses must always leave the strip showing, with nothing of a morph left.
+describe('quick and interrupted switches', () => {
+  // Every animation's `finished` settles when `done()` runs, as the browser's do once they end.
+  let settle: (() => void)[] = [];
+  beforeEach(() => {
+    settle = [];
+    const make = Element.prototype.animate;
+    (Element.prototype as unknown as { animate: unknown }).animate = function (
+      this: Element,
+      ...args: [Keyframe[], KeyframeAnimationOptions]
+    ) {
+      const anim = (make as unknown as (...a: unknown[]) => { finished: Promise<unknown> }).apply(
+        this,
+        args,
+      );
+      anim.finished = new Promise((resolve) => settle.push(() => resolve(anim)));
+      return anim;
+    };
+  });
+  const done = async () => {
+    settle.forEach((s) => s());
+    await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  const leftovers = () => ({
+    holds: document.querySelectorAll('body > [inert]').length,
+    surfaces: document.querySelectorAll('[data-strip-morph-surface]').length,
+    ghosts: document.querySelectorAll('[data-strip-morph-ghost]').length,
+  });
+  const clean = { holds: 0, surfaces: 0, ghosts: 0 };
+  const BUILD = { left: 250, top: 12, width: 500, height: 44 };
+  const AVATAR = { left: 200, top: 12, width: 600, height: 44 };
+
+  // Walk, then Edit back before the first morph settled, then (optionally) Walk and Edit again: as StripMorph drives it,
+  // each flip stopping the morph under way, capturing the strip on screen and playing onto the next.
+  it('ends with the building strip showing whatever phase each press lands in', async () => {
+    for (const phase of ['before report', 'settling', 'playing'] as const) {
+      document.body.replaceChildren();
+      observers = [];
+      frames = [];
+      const build = strip({ shown: true, box: BUILD });
+      const advance = () => {
+        if (phase === 'before report') return;
+        report();
+        if (phase === 'playing') frame();
+      };
+      // Walk: the build strip hides, the avatar strip comes.
+      let snap = captureStrip(document)!;
+      rects.delete(build.root);
+      const avatar = strip({ shown: true, box: AVATAR });
+      let stop = playStripMorph(document, snap, 'walk');
+      advance();
+      // Edit, quickly: the morph under way ends, the avatar strip (perhaps unseen mid-settle) is captured and goes.
+      stop();
+      snap = captureStrip(document)!;
+      avatar.root.remove();
+      rects.set(build.root, { left: 0, top: 12, width: 1000, height: 60 });
+      stop = playStripMorph(document, snap, 'edit');
+      advance();
+      // Left to run out.
+      fire();
+      frame();
+      await done();
+      expect(build.card.style.opacity, phase).toBe('');
+      expect(build.card.style.background, phase).toBe('');
+      expect(leftovers(), phase).toEqual(clean);
+      stop();
+      expect(build.card.style.opacity, phase).toBe('');
+    }
+  });
+
+  it('a strip hidden mid-morph (the tab hidden, Zen) shows again whole once it ends', async () => {
+    const build = strip({ shown: true, box: BUILD });
+    const snap = captureStrip(document)!;
+    rects.delete(build.root);
+    const avatar = strip({ shown: true, box: AVATAR });
+    const stop = playStripMorph(document, snap, 'walk');
+    report();
+    // Hidden before its place settled: no frame runs while hidden.
+    rects.delete(avatar.root);
+    rects.delete(avatar.card);
+    expect(avatar.card.style.opacity).toBe('0');
+    // Shown again: the frames resume and the morph runs out.
+    rects.set(avatar.card, AVATAR);
+    for (let i = 0; i < 12; i++) frame();
+    await done();
+    expect(avatar.card.style.opacity).toBe('');
+    expect(leftovers()).toEqual(clean);
+    stop();
+  });
+});

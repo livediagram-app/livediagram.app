@@ -11,12 +11,18 @@ import { ROUNDED_MODELS } from './rounded';
 import { PAD_MODELS } from './pad';
 import { STAGE_MODELS } from './stage';
 import { LAMP_MODELS } from './lamps';
+import { STREET_LAMP_MODELS } from './street-lamp';
 import { TREE_MODELS } from './trees';
 import { TURNED_SEAT_MODELS } from './turned-seats';
 import { POND_MODELS } from './pond';
 import { POSTER_MODELS } from './poster';
 import { STAIRS_MODELS } from './stairs';
 import { ROAD_MODELS } from './road';
+import { GATHERING_MODELS } from './gathering';
+import { FISH_TANK_MODELS } from './fish-tank';
+import { TRANSPORT_MODELS } from './transport';
+import { TEAM_UTILITY_MODELS } from './team-utility';
+import { WHITEBOARD_MODELS } from './whiteboard';
 
 export const MODELS: ModelTable = {
   ...FIRST_MODELS,
@@ -28,12 +34,18 @@ export const MODELS: ModelTable = {
   ...PAD_MODELS,
   ...STAGE_MODELS,
   ...LAMP_MODELS,
+  ...STREET_LAMP_MODELS,
   ...TREE_MODELS,
   ...TURNED_SEAT_MODELS,
   ...POND_MODELS,
   ...POSTER_MODELS,
   ...STAIRS_MODELS,
   ...ROAD_MODELS,
+  ...GATHERING_MODELS,
+  ...FISH_TANK_MODELS,
+  ...TRANSPORT_MODELS,
+  ...TEAM_UTILITY_MODELS,
+  ...WHITEBOARD_MODELS,
 };
 
 // The models in a Map, so a kind is looked up among the table's own kinds only: a kind such as 'constructor' or

@@ -94,9 +94,36 @@ const DESK_LAMP_VIEW: FurnitureDrawing = {
   seats: [],
 };
 
+// A street lamp for a path, a street or a car park: a round iron plinth, a slim post ringed twice, scrolled brackets
+// under a four-sided lantern of warm glass, a pointed cap and a finial (office-amenities.md "Lamps"). Its iron is its
+// own; at night the scene lights it (sky-and-weather.md).
+export const STREET_LAMP_IRON = '#2f3b36';
+const STREET_LAMP_VIEW: FurnitureDrawing = {
+  width: 44,
+  height: 176,
+  parts: [
+    ellipse('dye', 22, 170, 21, 4.5, T.pool),
+    ellipse('shadow', 22, 170.5, 11, 2),
+    path('panel', 'M13 171C13 166 16.5 163.5 22 163.5C27.5 163.5 31 166 31 171Z', STREET_LAMP_IRON),
+    path('panel', 'M18.5 164L19.5 150H24.5L25.5 164Z', STREET_LAMP_IRON),
+    rect('panel', 20, 46, 4, 105, 1.5, STREET_LAMP_IRON),
+    rect('panel', 18.5, 100, 7, 3.5, 1.2, STREET_LAMP_IRON),
+    rect('panel', 18, 44, 8, 5, 1.5, STREET_LAMP_IRON),
+    path('rail', 'M22 50C16 50 13 46 14 42M22 50C28 50 31 46 30 42'),
+    path('panel', 'M15 42H29L31 40H13Z', STREET_LAMP_IRON),
+    path('panel', 'M14 40L12 20H32L30 40Z', T.lit),
+    path('rail', 'M22 21V39M13 30H31'),
+    path('glint', 'M15 23L16.5 37'),
+    path('panel', 'M10 20H34L22 8Z', STREET_LAMP_IRON),
+    ellipse('mark', 22, 6.5, 2, 2, STREET_LAMP_IRON),
+  ],
+  seats: [],
+};
+
 /** The lamps this module draws, for OFFICE_ART. A lamp reads the same from every side and does not turn. */
 export const OFFICE_LAMP_ART = {
   'floor-lamp': allSides(FLOOR_LAMP_VIEW),
   'table-lamp': allSides(TABLE_LAMP_VIEW),
   'desk-lamp': allSides(DESK_LAMP_VIEW),
+  'street-lamp': allSides(STREET_LAMP_VIEW),
 } as const;

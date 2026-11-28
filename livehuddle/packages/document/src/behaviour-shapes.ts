@@ -14,6 +14,9 @@ import { isOfficeShape } from './office';
 import { isMeetingPieceShape } from './meeting-pieces';
 import { isSeatingShape } from './seating';
 import type { ShapeKind } from './index';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 
 // Every kind the palette's Behaviours category can place.
 export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
@@ -63,6 +66,11 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   'pool-table',
   'foosball-table',
   'dartboard',
@@ -74,6 +82,7 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -85,6 +94,7 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'floor-lamp',
   'table-lamp',
   'desk-lamp',
+  'street-lamp',
   'pillar',
   'column',
   'car-park',
@@ -106,6 +116,11 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'suggestion-box',
   'signpost',
   'photo-wall',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  ...GATHERING_KINDS,
+  ...TEAM_UTILITY_KINDS,
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+  ...WHITEBOARD_KINDS,
   'poster',
   // The Door (docs/specs/009-elements/room-builder.md): walked through.
   'door',

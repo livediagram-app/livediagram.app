@@ -243,6 +243,58 @@ export const ARCADE_RUNS = chart(
   { types: ['Arcade'] },
 );
 
+// The gathering pieces (livehuddle docs/specs/009-elements/gathering-pieces.md "Telemetry"): a board game played to
+// its end, counted by the screen whose act ended it; a burst; a song started (never the song); a watering.
+export const BOARD_GAMES = chart(
+  'Canvas',
+  'Used',
+  'Board Games Played',
+  'A game of chess or draughts played to its end at a Chess Table in a Space.',
+  { types: ['Chess', 'Draughts'] },
+);
+
+export const CELEBRATIONS = chart(
+  'Canvas',
+  'Used',
+  'Celebrations',
+  'Balloons in a Space burst into confetti, by a crowd gathering round them or a press of Celebrate.',
+  { types: ['Celebrate'] },
+);
+
+export const KARAOKE_SONGS = chart(
+  'Canvas',
+  'Used',
+  'Karaoke Songs',
+  'A song started at a Karaoke Mic in a Space, its lyrics shown on the nearest Screen.',
+  { types: ['Karaoke'] },
+);
+
+export const GARDENS_WATERED = chart(
+  'Canvas',
+  'Used',
+  'Gardens Watered',
+  'A Team Garden in a Space watered, giving its plants a little growth at once.',
+  { types: ['WaterGarden'] },
+);
+
+// A Whiteboard's drawing view closed after drawing on it, and a board downloaded as a picture
+// (docs/specs/009-elements/whiteboard.md "Telemetry"): never the drawing, never who.
+export const WHITEBOARDS_DRAWN = chart(
+  'Canvas',
+  'Used',
+  'Whiteboards Drawn On',
+  'Someone drew, wrote or erased on a Whiteboard in a Space, counted once each time they closed it.',
+  { types: ['Whiteboard'] },
+);
+
+export const WHITEBOARD_EXPORTS = chart(
+  'Canvas',
+  'Used',
+  'Whiteboards Downloaded',
+  'A Whiteboard downloaded as a PNG picture, from its drawing view or its menu.',
+  { types: ['WhiteboardExport'] },
+);
+
 // A Screen opened large (docs/specs/009-elements/screen-and-room-sign.md).
 export const SCREENS_OPENED = chart(
   'Canvas',
@@ -250,6 +302,15 @@ export const SCREENS_OPENED = chart(
   'Screens Opened',
   'A Screen in a meeting room opened large to read what it shows.',
   { types: ['ScreenOpen'] },
+);
+
+// A Plan Board opened large (docs/specs/009-elements/team-pieces.md "Plan Board"): one per press, never per update.
+export const PLAN_BOARDS_OPENED = chart(
+  'Canvas',
+  'Used',
+  'Plan Boards Opened',
+  "A Plan Board on a Space's wall opened large to read its plan.",
+  { types: ['PlanBoardOpen'] },
 );
 
 // Avatar Pad arrivals (docs/specs/009-elements/avatar-pad.md "Telemetry"): an entry into Avatar mode that started on a
@@ -325,7 +386,14 @@ export const IN_THE_SPACE: MetricStack = {
     WORKDAY_PIECES_USED,
     PING_PONG_GAMES,
     ARCADE_RUNS,
+    BOARD_GAMES,
+    CELEBRATIONS,
+    KARAOKE_SONGS,
+    GARDENS_WATERED,
+    WHITEBOARDS_DRAWN,
+    WHITEBOARD_EXPORTS,
     SCREENS_OPENED,
+    PLAN_BOARDS_OPENED,
   ],
 };
 

@@ -76,6 +76,8 @@ const breakout = (name: string, box: typeof B1): IndoorRoom => ({
     against('screen', 'n', 400, box),
     { kind: 'meeting-table', x: 284, y: 170 },
     { kind: 'timer', x: 600, y: 60 },
+    // An Easel Whiteboard by the table, to sketch on together (docs/specs/009-elements/whiteboard.md).
+    { kind: 'whiteboard-easel', x: 600, y: 180 },
     against('plant', 's', 740, box),
   ],
 });
@@ -92,6 +94,8 @@ const classRooms = (): IndoorRoom[] => [
     ],
     pieces: [
       against('notice-board', 'n', 150, CLASS, { notes: CLASS_NOTES }),
+      // A Whiteboard to sketch on together (docs/specs/009-elements/whiteboard.md).
+      against('whiteboard', 'n', 395, CLASS),
       against('screen', 'n', 625, CLASS),
       // The teacher's desk, its sitter facing the class.
       standAt('desk', 900, 170, 'n'),

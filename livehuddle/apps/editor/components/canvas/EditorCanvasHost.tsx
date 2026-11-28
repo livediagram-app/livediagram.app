@@ -137,7 +137,8 @@ export function EditorCanvasHost() {
   const gates = roleGates(can, runBlocked);
   // The Timer and Stopwatch faces run on `can.takePart`, never in an embed (docs/specs/009-elements/timer-and-stopwatch.md
   // "Share roles").
-  useTimerPieceControls(can.takePart && !embedMode, applyElementDelta);
+  // The gathering pieces send through it too, and the Balloons' message is an Editor's (gathering-pieces.md).
+  useTimerPieceControls(can.takePart && !embedMode, applyElementDelta, can.level === 'edit');
   // The facilitator's menu on an element somebody else is holding (docs/specs/007-editor/editor-app.md).
   // Null when closed. Holders are captured at open time rather than re-read on
   // render: if the holder lets go while the menu is up it closes on the next

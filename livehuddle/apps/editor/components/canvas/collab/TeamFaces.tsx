@@ -20,6 +20,8 @@ import { notesByDay } from './calendar-notes';
 import { Overlay, PILL, ReaderHit } from './SocialFaces';
 import { useFreshMoment } from './moment-kit';
 import { PageLift } from './WalkUpMoments';
+import { FocusLightFace } from './FocusLightFace';
+import { PlanBoardFace } from './PlanBoardFace';
 
 // The live faces of the Calendar Wall and the Suggestion Box (docs/specs/009-elements/team-pieces.md) laid over their
 // art: the calendar's month on the viewer's clock with its notes' tabs and its Calendar button, and the box's Suggest
@@ -61,7 +63,13 @@ function usePanelPrefetch(preload: () => Promise<unknown>, walking: boolean) {
 
 /** Whether a kind has a team piece's live face over its art. */
 export function hasTeamFace(kind: string): boolean {
-  return kind === 'calendar-wall' || kind === 'suggestion-box';
+  return (
+    kind === 'calendar-wall' ||
+    kind === 'suggestion-box' ||
+    // The team utility pieces (team-pieces.md "Focus Light", "Plan Board").
+    kind === 'focus-light' ||
+    kind === 'plan-board'
+  );
 }
 
 export function TeamFace({
@@ -75,6 +83,8 @@ export function TeamFace({
     return <CalendarWallFace element={element} walking={walking} />;
   if (element.shape === 'suggestion-box')
     return <SuggestionBoxFace element={element} walking={walking} />;
+  if (element.shape === 'focus-light') return <FocusLightFace element={element} />;
+  if (element.shape === 'plan-board') return <PlanBoardFace element={element} />;
   return null;
 }
 

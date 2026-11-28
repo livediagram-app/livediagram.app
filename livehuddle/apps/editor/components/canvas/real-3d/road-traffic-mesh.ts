@@ -8,8 +8,14 @@
 
 import * as THREE from 'three';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
-import { roadCar } from '@/lib/real-3d/models/road';
-import { CAR_STRIDE, laneCars, TRAFFIC_TONES, type TrafficRoad } from '@/lib/real-3d/road-traffic';
+import { CAR_LENGTH, roadCar } from '@/lib/real-3d/models/road';
+import {
+  CAR_SPEED,
+  CAR_STRIDE,
+  laneCars,
+  TRAFFIC_TONES,
+  type TrafficRoad,
+} from '@/lib/real-3d/road-traffic';
 import { litMaterial } from './scene-look';
 
 /** The most cars drawn at once; past it the rest wait for a free place. */
@@ -149,7 +155,13 @@ export class RoadTraffic {
   }
 
   /** Places every car on the roads in view at `seconds` (since the epoch). Returns how many it drew. */
-  update(roads: readonly TrafficRoad[], seconds: number, projection: THREE.Matrix4): number {
+  update(
+    roads: readonly TrafficRoad[],
+    seconds: number,
+    projection: THREE.Matrix4,
+    // Whether a bus is on a road's lane between two times (water-and-transport.md "Bus Stop"): no car is sent then.
+    busy?: (roadId: string, lane: number, from: number, to: number) => boolean,
+  ): number {
     let n = 0;
     if (!prefersReducedMotion()) {
       const m = this.mesh.instanceMatrix.array as Float32Array;
@@ -163,8 +175,13 @@ export class RoadTraffic {
           const got = laneCars(r.seed, li, lane.length, seconds, this.lane, 0, MAX_CARS - n);
           const dx = (lane.x1 - lane.x0) / lane.length;
           const dy = (lane.y1 - lane.y0) / lane.length;
+          const travel = (lane.length - CAR_LENGTH) / CAR_SPEED;
           for (let c = 0; c < got; c++) {
             const s = this.lane[c * CAR_STRIDE]!;
+            if (busy) {
+              const off = seconds - (s - CAR_LENGTH / 2) / CAR_SPEED;
+              if (busy(r.id, li, off, off + travel)) continue;
+            }
             const tone = this.lane[c * CAR_STRIDE + 2]!;
             // The car's nose (+y in its model) along the lane: its x axis (dy, -dx), its y axis (dx, dy).
             const o = n * 16;

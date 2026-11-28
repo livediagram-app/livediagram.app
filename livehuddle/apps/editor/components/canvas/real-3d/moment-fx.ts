@@ -19,6 +19,7 @@ import { OFFICE_ACTS } from './moment-acts-office';
 import { PLAY_ACTS } from './moment-acts-play';
 import { VENUE_ACTS } from './moment-acts-venue';
 import { INTERACTIVE_ACTS } from './moment-acts-interactive';
+import { GATHERING_ACTS } from './moment-acts-gathering';
 import {
   framePoint,
   frameScratch,
@@ -53,6 +54,7 @@ export const MOMENT_ACTS: Record<MomentKind, MomentAct> = {
   ...PLAY_ACTS,
   ...VENUE_ACTS,
   ...INTERACTIVE_ACTS,
+  ...GATHERING_ACTS,
 };
 
 /** Leaves out of a geometry's triangles those `drop` names, by their middle and their longest side. */

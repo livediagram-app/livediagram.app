@@ -68,12 +68,12 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   'collab-seating': 9,
   'collab-rooms': 16,
   // Office, Kitchen and Restroom (docs/specs/009-elements/office-amenities.md "Where they live").
-  'collab-amenities': 22,
+  'collab-amenities': 24,
   // Play holds the bar and the social pieces, the Garden the outdoor ones (docs/specs/009-elements/social-pieces.md,
   // docs/specs/010-palette/palette-top-level-categories.md "Play holds the Bar").
-  'collab-recreation': 14,
-  'collab-garden': 16,
-  'collab-meeting': 10,
+  'collab-recreation': 17,
+  'collab-garden': 24,
+  'collab-meeting': 13,
 };
 
 describe('PALETTE_CATEGORIES', () => {

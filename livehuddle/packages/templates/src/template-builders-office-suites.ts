@@ -56,10 +56,13 @@ const SUITE_ROOMS: IndoorRoom[] = [
     door: { side: 's', at: SUITE_ROOM_W / 2, sign: 1 },
     windows: [{ side: 'e', at: 230 }],
     pieces: [
-      { kind: 'screen', x: SUITE_ROOM_W / 2 - 60, y: 4, w: 120 },
+      { kind: 'screen', x: 400, y: 4, w: 120 },
+      // The hiring plan live on the back wall, for the panel to move the candidate on together
+      // (docs/specs/009-elements/team-pieces.md "Plan Board"); an Editor picks the plan.
+      { kind: 'plan-board', x: 40, y: 4 },
       { kind: 'meeting-table', x: SUITE_ROOM_W / 2 - 116, y: 120 },
       // A Timer to keep the debrief short (docs/specs/009-elements/timer-and-stopwatch.md).
-      { kind: 'timer', x: 440, y: 44 },
+      { kind: 'timer', x: 420, y: 96 },
       // The water cooler on the left wall, clear of the table's chairs.
       { kind: 'water-cooler', x: 12, y: 150, facing: 'w' },
     ],

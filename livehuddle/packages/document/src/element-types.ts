@@ -8,6 +8,8 @@ import type { RoomFloor } from './room-floors';
 import type { ClockZone, NoticeNote } from './office-social';
 import type { PieceTimer } from './timer-pieces';
 import type { ArcadeScore } from './arcade-scores';
+import type { WhiteboardMark } from './whiteboard-marks';
+import type { PiecePlay } from './piece-play';
 import type { Finish } from './finish';
 import type { TextRun } from '@liveworkspace/model-core/rich-text';
 import type { CommentThread } from './comments';
@@ -27,8 +29,6 @@ import type { IconSize } from '@liveworkspace/model-core/icon-size';
 import type { IconWeight } from '@liveworkspace/model-core/icon-weight';
 import type { ImageCredit } from '@liveworkspace/model-core/image-credit';
 import type { ChairFacing } from './collab-shapes';
-import { SHAPE_KINDS } from './shape-kinds';
-import { isRetiredElementType } from './retired-kinds';
 import type {
   AnimationSpeed,
   Reaction,
@@ -224,6 +224,13 @@ export type ShapeElement = {
   // Arcade Machine (docs/specs/009-elements/social-pieces.md "High Scores"): its table, best first, at most ten,
   // changed only by `arcade-score` and `arcade-clear` deltas; absent = no scores.
   arcadeScores?: ArcadeScore[];
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md "The wire"): a Chess Table's game, the Balloons'
+  // bursts and message, a Karaoke Mic's song, a Team Garden's minutes; changed only by `piece-play` deltas; absent =
+  // idle.
+  piecePlay?: PiecePlay;
+  // A Whiteboard or Easel Whiteboard (docs/specs/009-elements/whiteboard.md "Strokes and their limits"): its strokes
+  // and labels, oldest first, changed only by `board-mark`, `board-erase` and `board-clear` deltas; absent = blank.
+  whiteboardMarks?: WhiteboardMark[];
   // Screen (docs/specs/009-elements/screen-and-room-sign.md "Screen"): its Video Link, a YouTube, Vimeo or Loom address it
   // shows when nobody in its room is sharing. Absent = none.
   screenUrl?: string;
@@ -759,36 +766,3 @@ export type RetiredTypeElement = {
   textStrikethrough?: boolean;
   font?: string;
 };
-
-// Does this element take a TYPED label — i.e. is dropping one an invitation
-// to start writing? True for the paper-and-text kinds (sticky, shape, text,
-// icon), false for the ones whose face is a picture or a control the user
-// configures instead of writes: a sticker is artwork, a mode
-// button renders its own caption from its setting, so opening a text caret on
-// them would offer to edit something that isn't theirs to edit. A retired
-// element (docs/specs/002-project-scope/not-in-livehuddle.md "Retired
-// elements", a kind livehuddle does not have) takes no typed label either.
-const UNTYPED_SHAPES = new Set<string>([
-  'sticker',
-  // A fence (docs/specs/009-elements/fence.md) carries no label.
-  'fence',
-  // An Avatar Pad (docs/specs/009-elements/avatar-pad.md) carries no label.
-  'avatar-pad',
-  'mode-button',
-  // The Directory (docs/specs/009-elements/directory.md) carries no label; an Elevator's label is its name.
-  'directory',
-  // Stairs (docs/specs/009-elements/stairs.md) carry no name.
-  'stairs',
-  // The Screen and the Room Sign (docs/specs/009-elements/screen-and-room-sign.md) carry no label.
-  'screen',
-  'room-sign',
-  // The Timer and Stopwatch (docs/specs/009-elements/timer-and-stopwatch.md).
-  'timer',
-  'stopwatch',
-]);
-
-export function takesTypedLabel(el: { type: string; shape?: string }): boolean {
-  if (el.type === 'arrow' || isRetiredElementType(el.type)) return false;
-  if (el.type !== 'shape') return true;
-  return !UNTYPED_SHAPES.has(el.shape ?? '') && SHAPE_KINDS.has(el.shape ?? '');
-}

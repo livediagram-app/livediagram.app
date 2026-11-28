@@ -112,6 +112,8 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   stairs: 'Stairs',
   // The social pieces (docs/specs/009-elements/social-pieces.md).
   'notice-board': 'Notice board',
+  whiteboard: 'Whiteboard',
+  'whiteboard-easel': 'Easel whiteboard',
   'world-clock': 'Clock',
   jukebox: 'Jukebox',
   'ping-pong-table': 'Ping-pong table',
@@ -127,6 +129,9 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'foosball-table': 'Foosball table',
   dartboard: 'Dartboard',
   'vending-machine': 'Vending machine',
+  // Water and transport (docs/specs/009-elements/water-and-transport.md).
+  'bus-stop': 'Bus stop',
+  'food-truck': 'Food truck',
   'bean-bag': 'Bean bag',
   'reading-nook': 'Reading nook',
   printer: 'Printer',
@@ -134,6 +139,7 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   lockers: 'Lockers',
   'coat-rack': 'Coat rack',
   'umbrella-stand': 'Umbrella stand',
+  'fish-tank': 'Fish tank',
   'kitchen-counter': 'Kitchen counter',
   'kitchen-sink': 'Kitchen sink',
   fridge: 'Fridge',
@@ -145,6 +151,7 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'floor-lamp': 'Floor lamp',
   'table-lamp': 'Table lamp',
   'desk-lamp': 'Desk lamp',
+  'street-lamp': 'Street lamp',
   pillar: 'Pillar',
   column: 'Column',
   'car-park': 'Car park',
@@ -165,6 +172,13 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'suggestion-box': 'Suggestion box',
   signpost: 'Signpost',
   'photo-wall': 'Team photo wall',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  'chess-table': 'Chess table',
+  balloons: 'Balloons',
+  'karaoke-mic': 'Karaoke mic',
+  'garden-bed': 'Team garden',
+  'focus-light': 'Focus light',
+  'plan-board': 'Plan board',
   poster: 'Poster',
 };
 

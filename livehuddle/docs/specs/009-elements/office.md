@@ -637,8 +637,8 @@ Stage`.
 
 - Doors that open and close, or that lock, on a Room (the Office Pod's door is the one door that moves, and only by
   who sits in it).
-- Day and night in the garden, weather, or seasons.
-- Light switches, day and night, or sound (a [Window](room-builder.md#window)'s light is fixed).
+- Seasons beyond December's snow (day and night and the weather are [Sky, light and weather](../008-canvas/sky-and-weather.md)).
+- Light switches or sound (a [Window](room-builder.md#window)'s patch of light on the floor is fixed).
 - Glass that damps sound or lets it through, frosted or tinted glass, and glass Corridors.
 - Tables of other sizes (a four- or eight-seater). Chairs round any table do this today.
 - Anyone else using your drink, handing a cup over, or drinks that run out.

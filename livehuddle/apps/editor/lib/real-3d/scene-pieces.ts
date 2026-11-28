@@ -4,6 +4,7 @@
 
 import type { Element } from '@livehuddle/document';
 import { localClock } from '@/lib/minute-clock';
+import { gardenWiltedOf } from './gathering-wilt';
 import { RISE } from './models/kit';
 import {
   meetingPieceRoom,
@@ -36,6 +37,7 @@ import { STAGE_DECK, STAGE_STEP, stageSteps } from './models/stage';
 import { modelBounds, type PieceBounds } from './piece-pick';
 import { signpostArms, signpostArmsKey, type SignpostArm } from './signpost-arms';
 import { tabPlaces, type SpacePlace } from '@/lib/wayfinding';
+import { bridgeOverTraffic, bridgeTops } from './bridge-geometry';
 
 const DEFAULT_STROKE = '#94a3b8';
 
@@ -68,6 +70,10 @@ const FLAT_WITH_STANDING = new Set([
   'pond',
   // A Road's kerbs stand a little proud of its asphalt (models/road.ts).
   'road',
+  // A River's banks, a Bridge's deck and rails, a Train Line's rails (models/transport.ts).
+  'river',
+  'bridge',
+  'train-line',
   // Stairs lie flat to the walk (taken by walking on) but stand up as a flight (models/stairs.ts).
   'stairs',
 ]);
@@ -141,7 +147,7 @@ function pieceOf(
   face?: MountedFace | null,
   arms?: readonly SignpostArm[],
 ): PiecesMesh | null {
-  const key = `${label ?? ''}|${face ? `${face.line},${face.vertical ? 1 : 0},${face.dir}` : ''}|${arms ? signpostArmsKey(arms) : ''}`;
+  const key = `${label ?? ''}|${face ? `${face.line},${face.vertical ? 1 : 0},${face.dir}` : ''}|${arms ? signpostArmsKey(arms) : ''}|${gardenWiltedOf(el) ? 'wilted' : ''}`;
   const hit = built.get(el);
   if (hit && hit.key === key) return hit.mesh;
   let one: PiecesMesh | null = new PiecesMesh();
@@ -235,7 +241,14 @@ export function piecesMesh(
     if (!modelled(el)) continue;
     const one = pieceOf(
       el,
-      el.shape === 'room-sign' ? signName(el, zones, rooms) : undefined,
+      el.shape === 'room-sign'
+        ? signName(el, zones, rooms)
+        : // A Bridge over a Road or Train Line is a footbridge (water-and-transport.md "Bridge").
+          el.shape === 'bridge'
+          ? bridgeOverTraffic(el, board)
+            ? 'high'
+            : 'low'
+          : undefined,
       mountsOnWall(el.shape) ? mountedFace(el, board) : null,
       el.shape === 'signpost'
         ? signpostArms(el, (places ??= tabPlaces('', placesBoard)))
@@ -305,16 +318,21 @@ function addPiece(
       seats = [];
     }
   }
-  // A Stage's plate carries its own name, and its deck its own fill (models/stage.ts).
+  // A Stage's plate carries its own name, and its deck its own fill (models/stage.ts); a River's water is its fill.
   const stage = kind === 'stage';
+  const ownFill = stage || kind === 'river';
   const m = buildModel(kind, {
     f,
     t,
     seats,
     variant: pieceVariant(el) || undefined,
     label: stage ? (typeof el.label === 'string' ? el.label : undefined) : label,
-    fill: stage ? box.fillColor : undefined,
+    fill: ownFill ? box.fillColor : undefined,
+    high: kind === 'bridge' && label === 'high',
     clock: kind === 'world-clock' ? localClock(Date.now()) : undefined,
+    // A gathering piece's stored play (gathering-pieces.md): a board's position, a garden's stage and wilting.
+    play: el.piecePlay,
+    wilted: kind === 'garden-bed' ? gardenWiltedOf(el) : undefined,
     arms,
   });
   const extent = modelBounds([...m.positions, ...m.glassPositions]);
@@ -416,29 +434,48 @@ export function padTops(elements: readonly Element[]): PadTop[] {
     out.push({ cx: c.x, cy: c.y, rx: r, ry: r });
   }
   out.push(...stageDecks(elements));
+  // Every Bridge's steps and deck (bridge-geometry.ts).
+  out.push(...bridgeTops(elements));
   return out;
 }
 
-/** How high the floor stands under a point: the top it stands on (its own height, else `height`), else 0. */
+/**
+ * The highest top (as drawn) a walker steps onto from the height it stands at: a Stage's deck (24) and an Avatar Pad
+ * (19.6) from the ground, a footbridge's next step (7.2), never a footbridge's deck (64.4) from the road beneath it
+ * (water-and-transport.md "Bridge": only the steps lift you onto it).
+ */
+export const FLOOR_STEP_REACH = 30;
+
+/**
+ * How high the floor stands under a point: the top it stands on (its own height, else `height`), else 0. Given `from`,
+ * the height the walker stands at now, a top more than FLOOR_STEP_REACH above it is passed under, not stood on, and of
+ * the tops within reach the highest is the floor.
+ */
 export function floorHeightAt(
   pads: readonly PadTop[],
   x: number,
   y: number,
   height: number,
+  from?: number,
 ): number {
+  let best = 0;
   for (const p of pads) {
     const dx = x - p.cx;
     const dy = y - p.cy;
+    let inside: boolean;
     if (p.box) {
       const c = Math.cos(p.yaw ?? 0);
       const s = Math.sin(p.yaw ?? 0);
-      if (Math.abs(dx * c + dy * s) <= p.rx && Math.abs(-dx * s + dy * c) <= p.ry)
-        return p.z ?? height;
-      continue;
+      inside = Math.abs(dx * c + dy * s) <= p.rx && Math.abs(-dx * s + dy * c) <= p.ry;
+    } else {
+      const u = dx / p.rx;
+      const v = dy / p.ry;
+      inside = u * u + v * v <= 1;
     }
-    const u = dx / p.rx;
-    const v = dy / p.ry;
-    if (u * u + v * v <= 1) return p.z ?? height;
+    if (!inside) continue;
+    const z = p.z ?? height;
+    if (from === undefined) return z;
+    if (z <= from + FLOOR_STEP_REACH && z > best) best = z;
   }
-  return 0;
+  return best;
 }

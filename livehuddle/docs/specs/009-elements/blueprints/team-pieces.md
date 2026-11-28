@@ -4,18 +4,22 @@ Derived from [Team pieces](../team-pieces.md). Implementation detail only; the s
 
 ## Domain and naming
 
-| Term (spec)      | Identifier                             | Where                                                |
-| ---------------- | -------------------------------------- | ---------------------------------------------------- |
-| Calendar Wall    | shape kind `calendar-wall`             | `packages/document/src/office-team.ts`               |
-| Suggestion Box   | shape kind `suggestion-box`            | same                                                 |
-| Signpost         | shape kind `signpost`                  | same                                                 |
-| Team Photo Wall  | shape kind `photo-wall`                | same                                                 |
-| A note's day     | `NoticeNote.day` (`YYYY-MM-DD`)        | `office-social-fields.ts` (`isNoteDay`, `noteDay`)   |
-| Note pieces      | `NOTE_PIECE_KINDS`, `holdsNotes(kind)` | `office-social-fields.ts`                            |
-| A suggestion     | `Suggestion { id, text, day }`         | `packages/api-schema/src/suggestions.ts`             |
-| The store        | table `suggestions`                    | `apps/api/src/document-room/document-schema.ts` (V5) |
-| Signpost places  | `signpostPlaces(post, places)`         | `apps/editor/lib/wayfinding.ts`                      |
-| Photo wall faces | `photoWallFaces(people)`               | `apps/editor/lib/photo-wall.ts`                      |
+| Term (spec)      | Identifier                                         | Where                                                                          |
+| ---------------- | -------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Calendar Wall    | shape kind `calendar-wall`                         | `packages/document/src/office-team.ts`                                         |
+| Suggestion Box   | shape kind `suggestion-box`                        | same                                                                           |
+| Signpost         | shape kind `signpost`                              | same                                                                           |
+| Team Photo Wall  | shape kind `photo-wall`                            | same                                                                           |
+| A note's day     | `NoticeNote.day` (`YYYY-MM-DD`)                    | `office-social-fields.ts` (`isNoteDay`, `noteDay`)                             |
+| Note pieces      | `NOTE_PIECE_KINDS`, `holdsNotes(kind)`             | `office-social-fields.ts`                                                      |
+| A suggestion     | `Suggestion { id, text, day }`                     | `packages/api-schema/src/suggestions.ts`                                       |
+| The store        | table `suggestions`                                | `apps/api/src/document-room/document-schema.ts` (V5)                           |
+| Signpost places  | `signpostPlaces(post, places)`                     | `apps/editor/lib/wayfinding.ts`                                                |
+| Photo wall faces | `photoWallFaces(people)`                           | `apps/editor/lib/photo-wall.ts`                                                |
+| Focus Light      | shape kind `focus-light`                           | `packages/document/src/team-utility-kinds.ts`, art in `office-team-utility.ts` |
+| Plan Board       | shape kind `plan-board`                            | same                                                                           |
+| A light's desk   | `focusLightDesk`, `focusLightPlaces`, `deskLights` | `apps/editor/lib/office/focus-lights.ts`                                       |
+| Plan Board face  | `PlanBoardFace`, `planBoardState`                  | `apps/editor/components/canvas/collab/PlanBoardFace.tsx`                       |
 
 ## Behaviour and state
 
@@ -64,6 +68,28 @@ sent | failed`, the text cleared on `sent`.
   peer's from its presence (`parseAvatarConfig`), none for someone on the tab bar only. `peopleKey` includes the look,
   so a look change re-renders the wall and nothing else.
 
+### Focus Light
+
+- `useFocusLights` (called by CanvasCharactersLayer with the coarse peers and your own seat and status) works out
+  `focusLightPlaces(elements)` once per board change and `deskLights(places, sitters)` when someone sits, stands or
+  changes status, and publishes to a module store (`setDeskLights`): unchanged entries keep their object, nothing
+  wakes when nothing changed.
+- `FocusLightFace` (via `TeamFace`) and `HotDeskLightDot` (in the Hot Desk's held card, WorkdayFaces) each read their
+  own entry with `useDeskLight(id)`. Real 3D: `useSceneFocusLights` builds one `InstancedMesh` (`focus-lights.ts`,
+  cap `MAX_FOCUS_LIGHTS` 128) only when the board has a light and rewrites it from `subscribeDeskLights`.
+
+### Plan Board
+
+- `PlanBoardFace` frames the plan with `useLiveEmbedSlot` + `useLiveEmbedFrame` (the Screen's, `SCREEN_FRAME_SANDBOX`)
+  at `PLAN_BOARD_LAYOUT_WIDTH` 800 over `PLAN_BOARD_AREA`, scaled by a ResizeObserver read, never per frame. A press
+  tracks `PlanBoardOpen` and opens `ScreenFileOverlayPanel`; the overlay host sees a `plan-board` id and swaps in
+  `planBoardWords` and `setPlanBoardSourceOf`.
+- Choosing reuses Show on the Screen: `openScreenPicker(id, 'file')`; `ScreenSourceDialogHost` finds a `plan-board`
+  and renders `plansOnly` (no source switch, `LiveEmbedChooser apps={['liveplanner']} kindWord="plan"`).
+  `setPlanBoardSourceOf` writes `screenSourcePatch` with `liveName: ''` and `liveTab.name: ''`.
+- Menu: `PlanBoardMenuSection` (Choose / Change, Clear, Open in liveplanner), shown in ElementDataSections when the
+  host passes `onSetPlanBoardSource`.
+
 ## Interfaces and contracts
 
 - `isNoticeNote` accepts `day` when it is a real calendar date `YYYY-MM-DD` (`isNoteDay`: four-digit year
@@ -86,6 +112,8 @@ sent | failed`, the text cleared on `sent`.
 NULL, day TEXT NOT NULL`, index `(document_id, tab_id, element_id)`. Listed `ORDER BY rowid DESC`. Deleting a tab
   (`deleteTabRow`) deletes its rows. Never copied, exported or pushed to the index.
 - Signpost and Photo Wall: no fields.
+- Focus Light: no fields. Plan Board: the Screen's `liveItem` and `liveTab` (with an empty name) and `liveName` `''`;
+  validated by the field-generic live-item rules, no migration.
 
 ## Errors and edge cases
 
@@ -107,6 +135,11 @@ documentId, tabId })` logs neither the caller nor the text; the drop is not rela
   never calls the GET. Dropping is `gateParticipate` (a Viewer 403). A tab-scoped link reaches its own tab only.
 - Abuse: the per-owner write rate limit (API "Rate limits") meters drops; a box holds at most 200, so a flood fills
   one box, which an Editor empties.
+- Plan Board: the element stores no plan or board name (`setPlanBoardSourceOf` blanks them), so a Space's JSON, a
+  copy or an export holds an item id alone. Each viewer's ticket is minted with their own access
+  (`requestLiveEmbedTicket`); `no-access` draws the Locked Plan with no frame. The frame is sandboxed and inert on the
+  wall.
+- Focus Light reads only what presence already shares (seat and status); it stores nothing.
 - Calendar notes keep the Notice Board's rules: signed with the room-verified adder key, a Participant unpins only
   its own.
 
@@ -116,6 +149,10 @@ documentId, tabId })` logs neither the caller nor the text; the drop is not rela
   `calendar-month.test.ts`: `calendarMonth` under a 1 ms CPU budget for 1,200 months.
 - Signpost: `tabPlaces` is linear in the tab's elements (as the Directory's list), run only when the tab changes.
 - Photo wall: at most 8 sprites, re-rendered on a `peopleKey` change only (never on a step).
+- Focus Light: `deskLights` on 400 desks and 400 sitters measured in `focus-lights.test.ts` (budget 25 ms CPU); the
+  3D mesh's rewrite of 400 lights (capped at 128) under 5 ms (`apps/editor/components/canvas/real-3d/focus-lights.test.ts`). Nothing per step.
+- Plan Board: no polling; the plan's own room pushes to its frame. One of `LIVE_EMBEDS_MAX` (3) live places, held only
+  on screen; a locked, gone or failed answer frees its place.
 - Suggestion list: at most 200 rows of 500 characters (~100 KB) read only when an Editor opens the box.
 
 ## Presentation and UX
@@ -139,27 +176,34 @@ documentId, tabId })` logs neither the caller nor the text; the drop is not rela
 
 ## Testing
 
-| Rule                                               | Test                                                            |
-| -------------------------------------------------- | --------------------------------------------------------------- |
-| A note's day is validated                          | `packages/document/src/office-team.test.ts`                     |
-| Calendar pins and unpins as a board's              | `packages/document/src/notice-note-deltas.test.ts`              |
-| A Participant's calendar notes merge as a board's  | `packages/document/src/participant-content.test.ts`             |
-| Kinds registered, walk classes                     | `office.test.ts`, `shape-kind.test.ts`, `packages/avatar` tests |
-| Suggestion routes: roles, anonymity, caps, cleanup | `apps/api/src/routes/suggestion-routes.test.ts`                 |
-| Month grid                                         | `apps/editor/lib/calendar-month.test.ts`                        |
-| Signpost places                                    | `apps/editor/lib/wayfinding.test.ts`                            |
-| Photo wall frames                                  | `apps/editor/lib/photo-wall.test.ts`                            |
-| Faces and panels per role                          | `apps/editor/components/canvas/collab/team-faces.test.tsx`      |
+| Rule                                               | Test                                                             |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| A note's day is validated                          | `packages/document/src/office-team.test.ts`                      |
+| Calendar pins and unpins as a board's              | `packages/document/src/notice-note-deltas.test.ts`               |
+| A Participant's calendar notes merge as a board's  | `packages/document/src/participant-content.test.ts`              |
+| Kinds registered, walk classes                     | `office.test.ts`, `shape-kind.test.ts`, `packages/avatar` tests  |
+| Suggestion routes: roles, anonymity, caps, cleanup | `apps/api/src/routes/suggestion-routes.test.ts`                  |
+| Month grid                                         | `apps/editor/lib/calendar-month.test.ts`                         |
+| Signpost places                                    | `apps/editor/lib/wayfinding.test.ts`                             |
+| Photo wall frames                                  | `apps/editor/lib/photo-wall.test.ts`                             |
+| Faces and panels per role                          | `apps/editor/components/canvas/collab/team-faces.test.tsx`       |
+| Focus Light desk, colour, store, cost              | `apps/editor/lib/office/focus-lights.test.ts`                    |
+| Focus Light face, words, Hot Desk dot              | `apps/editor/components/canvas/collab/focus-light-face.test.tsx` |
+| Focus Light 3D domes                               | `apps/editor/components/canvas/real-3d/focus-lights.test.ts`     |
+| Plan Board states, Locked Plan, roles              | `apps/editor/components/canvas/collab/plan-board.test.tsx`       |
 
 ## Constants and configuration
 
-| Constant              | Value | Why                                                     |
-| --------------------- | ----- | ------------------------------------------------------- |
-| `SUGGESTION_TEXT_MAX` | 500   | Longer than a note (280): an idea needs a few sentences |
-| `SUGGESTIONS_MAX`     | 200   | A quarter's ideas for a team; bounds a flood            |
-| `SIGNPOST_BOARDS`     | 3     | What reads on a post at 100%                            |
-| `PHOTO_FRAMES`        | 8     | Two rows of four on the panel                           |
-| `NOTES_MAX`           | 50    | The Notice Board's, shared                              |
+| Constant                  | Value | Why                                                     |
+| ------------------------- | ----- | ------------------------------------------------------- |
+| `SUGGESTION_TEXT_MAX`     | 500   | Longer than a note (280): an idea needs a few sentences |
+| `SUGGESTIONS_MAX`         | 200   | A quarter's ideas for a team; bounds a flood            |
+| `SIGNPOST_BOARDS`         | 3     | What reads on a post at 100%                            |
+| `PHOTO_FRAMES`            | 8     | Two rows of four on the panel                           |
+| `NOTES_MAX`               | 50    | The Notice Board's, shared                              |
+| `FOCUS_LIGHT_REACH`       | 24    | A light just off a desk's edge still belongs to it      |
+| `MAX_FOCUS_LIGHTS`        | 128   | One mesh's instances; past it the rest stay frosted     |
+| `PLAN_BOARD_LAYOUT_WIDTH` | 800   | A planner board's columns read at desktop width         |
 
 ## Assets and external resources
 

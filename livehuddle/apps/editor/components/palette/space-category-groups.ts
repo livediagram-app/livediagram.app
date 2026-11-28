@@ -52,26 +52,59 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
         'tools:foosball-table',
         'tools:arcade-machine',
         'tools:dartboard',
+        'tools:chess-table',
       ],
     },
     // A gym corner and the office dog (docs/specs/009-elements/workday-pieces.md "Where they live").
     { name: 'Gym', tiles: ['tools:treadmill', 'tools:weight-bench'] },
-    { name: 'Lounge', tiles: ['tools:jukebox', 'tools:fireplace', 'tools:pet-bed'] },
+    {
+      name: 'Lounge',
+      tiles: [
+        'tools:jukebox',
+        'tools:fireplace',
+        'tools:karaoke-mic',
+        'tools:balloons',
+        'tools:pet-bed',
+      ],
+    },
   ],
   // Ground up: what grows, what is walked on and round, what is sat at, the water and fire, then the parking.
   'collab-garden': [
-    { name: 'Plants', tiles: ['tools:outdoor-plant', 'tools:tree', 'tools:grass'] },
-    { name: 'Paths and Fences', tiles: ['tools:garden-path', 'tools:road', 'tools:garden-fence'] },
+    {
+      name: 'Plants',
+      tiles: ['tools:outdoor-plant', 'tools:tree', 'tools:garden-bed', 'tools:grass'],
+    },
+    {
+      name: 'Paths and Fences',
+      tiles: [
+        'tools:garden-path',
+        'tools:road',
+        'tools:bridge',
+        'tools:garden-fence',
+        'tools:street-lamp',
+      ],
+    },
     {
       name: 'Furniture',
       tiles: ['tools:bench', 'tools:picnic-table', 'tools:hammock', 'tools:garden-umbrella'],
     },
     {
       name: 'Features',
-      tiles: ['tools:fountain', 'tools:pond', 'tools:swimming-pool', 'tools:campfire'],
+      tiles: [
+        'tools:fountain',
+        'tools:pond',
+        'tools:river',
+        'tools:swimming-pool',
+        'tools:campfire',
+      ],
     },
     // Where people leave what they came in (docs/specs/009-elements/venue-pieces.md).
     { name: 'Parking', tiles: ['tools:car-park', 'tools:bike-rack'] },
+    // Out on the street (docs/specs/009-elements/water-and-transport.md).
+    {
+      name: 'Street',
+      tiles: ['tools:train-line', 'tools:train-platform', 'tools:bus-stop', 'tools:food-truck'],
+    },
   ],
 };
 

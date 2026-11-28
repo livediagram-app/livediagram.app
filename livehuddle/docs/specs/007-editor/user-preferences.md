@@ -248,6 +248,14 @@ type UserPreferences = {
   // Defaults to false (full motion, subject to the OS setting).
   reduceMotion?: boolean;
 
+  // Always Daylight (docs/specs/008-canvas/sky-and-weather.md "Time of day"): true keeps every Space in the Day
+  // look instead of following this viewer's clock. Missing / false === follow the clock, the default.
+  alwaysDaylight?: boolean;
+
+  // Wildlife (docs/specs/008-canvas/wildlife.md "Turning it off"): false draws no bird, flock, pigeon, butterfly or
+  // duck in any Space for this viewer. Missing / true === shown, the default.
+  wildlife?: boolean;
+
   // Email notification preferences (docs/specs/014-identity/profile-and-email-notifications.md). Account-level email
   // settings that share this synced blob rather than a parallel store,
   // surfaced in the Settings dialog's Notifications category (only when the deployment has
@@ -387,6 +395,10 @@ Missing key === undefined === default behaviour. Concretely:
 - `quickAddOnHover` is not read (Quick Connect, the `+` menu it opened on hover, is gone from livehuddle,
   [Not in livehuddle](../002-project-scope/not-in-livehuddle.md#quick-connect)). The key stays shared in
   `@liveworkspace/settings` for livediagram, so a stored value is kept, like any key this version does not know.
+- `wildlife` undefined / true → the outdoor creatures are drawn (the default); `false` → none
+  ([Wildlife](../008-canvas/wildlife.md#turning-it-off-and-reduced-motion)).
+- `alwaysDaylight` undefined / false → a Space's light follows your local clock (the default); `true` → always the
+  Day look ([Sky, light and weather](../008-canvas/sky-and-weather.md#time-of-day)).
 - `reduceMotion` undefined / false → full motion (the default), still
   subject to the OS `prefers-reduced-motion` media query which
   `globals.css` always honours. Setting it to `true` adds
@@ -536,7 +548,8 @@ and the dialog stays as the one complete, browsable index of them.
   **Editor** (a **Canvas** section: alignment guides,
   element indicators (Auto-Attach Arrows left in Work Tracker #423 part 4); a **Mouse** section: middle-mouse
   pan (Quick-Add on Hover left with Quick Connect); no Presenting sub-category since Work Tracker #423 part 2), **Appearance** (theme, then an **Interface** section:
-  Button Labels, and UI scale with a slider per part nested under it), **Keyboard**
+  Button Labels, and UI scale with a slider per part nested under it, then a **Spaces** section: **Always Daylight**
+  (`alwaysDaylight`, off by default), then **Wildlife** (`wildlife`, on by default)), **Keyboard**
   (the Keyboard Shortcuts on/off switch, then the full shortcut catalogue as
   collapsible groups), **Panels** (panel opacity, then a section per panel: **Collaborate** (the device-local Hide Participant Cursors switch, shown only while the tab draws other people's cursors, [Collaborator enhancements](../012-collaboration/collaborator-enhancements.md), then **Audio Proximity Ring** (`hearingRing`, missing means shown; [Proximity audio](../012-collaboration/proximity-audio.md#the-talking-equaliser) "Your hearing ring"))),
   **Accessibility** (reduce motion), **Getting Started** (one switch per guided tour, see **Getting Started** below),

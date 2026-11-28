@@ -13,6 +13,10 @@ export const SUN_FROM = { x: -620, y: 560, z: 1050 } as const;
 
 export type Look = {
   sun: THREE.DirectionalLight;
+  /** The cooler sky light (the time of day sets it, sky-light.ts). */
+  sky: THREE.HemisphereLight;
+  /** Where the sun stands from its target now: SUN_FROM by day (the time of day moves it, sky-light.ts). */
+  from: { x: number; y: number; z: number };
   /** A see-through plane on the floor that catches the shadows (the floor itself is the DOM's). */
   catcher: THREE.Mesh;
   mats: {
@@ -106,14 +110,17 @@ export function createLook(scene: THREE.Scene, renderer: THREE.WebGLRenderer): L
     glass: litMaterial({ transparent: true, opacity: 0.22, depthWrite: false }),
     figure: litMaterial(),
   };
+  const from = { x: SUN_FROM.x, y: SUN_FROM.y, z: SUN_FROM.z };
   const follow = (x: number, y: number) => {
     sun.target.position.set(x, y, 0);
-    sun.position.set(x + SUN_FROM.x, y + SUN_FROM.y, SUN_FROM.z);
+    sun.position.set(x + from.x, y + from.y, from.z);
     catcher.position.set(x, y, 0.3);
   };
   follow(0, 0);
   return {
     sun,
+    sky,
+    from,
     catcher,
     mats,
     follow,

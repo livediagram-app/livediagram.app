@@ -11,7 +11,12 @@
 // trims as that does. An Editor's alone: the hosts pass `onRename` only where `roomNameEditable` holds.
 
 import { useId } from 'react';
-import { roomSignsOf, type Element, type ShapeElement } from '@livehuddle/document';
+import {
+  roomSignsOf,
+  roomsWithoutSign,
+  type Element,
+  type ShapeElement,
+} from '@livehuddle/document';
 import { Button, TextInput } from '@liveworkspace/ui';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { TextGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
@@ -84,12 +89,14 @@ export function RoomNameMenuSection({
   sectionProps,
   onRename,
   onAddSign,
+  onAddSignsEverywhere,
   elements = [],
 }: {
   room: ShapeElement;
   sectionProps: (id: string) => { open: boolean; onToggle: () => void };
   onRename: (elementId: string, name: string) => void;
   onAddSign?: (roomId: string) => void;
+  onAddSignsEverywhere?: () => void;
   elements?: readonly Element[];
 }) {
   return (
@@ -98,6 +105,9 @@ export function RoomNameMenuSection({
         <RoomNameField room={room} onRename={onRename} />
         {onAddSign ? (
           <AddRoomSignButton room={room} elements={elements} onAddSign={onAddSign} />
+        ) : null}
+        {onAddSignsEverywhere ? (
+          <AddSignsToEveryRoomButton elements={elements} onAdd={onAddSignsEverywhere} />
         ) : null}
       </div>
     </MenuAccordionSection>
@@ -131,6 +141,36 @@ export function AddRoomSignButton({
       onClick={() => onAddSign(room.id)}
     >
       {signs > 0 ? 'Add Another Room Sign' : 'Add Room Sign'}
+    </Button>
+  );
+}
+
+/**
+ * Add Signs to Every Room (screen-and-room-sign.md "A sign on every room"): a Room Sign in every Room on the tab that
+ * has none, in one change. Dimmed, saying so, when every room already has one.
+ */
+export function AddSignsToEveryRoomButton({
+  elements,
+  onAdd,
+}: {
+  elements: readonly Element[];
+  onAdd: () => void;
+}) {
+  const missing = roomsWithoutSign(elements).length;
+  return (
+    <Button
+      variant="ghost"
+      size="xs"
+      data-add-signs-every-room=""
+      disabled={missing === 0}
+      title={
+        missing === 0
+          ? 'Every room has a sign'
+          : `Hang a sign on ${missing === 1 ? 'the 1 room' : `the ${missing} rooms`} without one`
+      }
+      onClick={onAdd}
+    >
+      Add Signs to Every Room
     </Button>
   );
 }

@@ -199,6 +199,9 @@ A window in a wall: light comes in, people do not. Work Tracker #538.
   patch is translucent over the floor and never blocks or selects. A window paints with the floors, after its room and
   rugs but under the furniture, so its light lies on the floor beneath a sofa or desk whichever was placed first
   ([Layers](../006-document/layers.md#stacking)).
+- **In 3D** its pane looks out: the inside face shows the Space's view outside (a city or the countryside, alive with
+  drifting clouds and the hour's sky) and the outside face glows warm after dark
+  ([Sky, light and weather](../008-canvas/sky-and-weather.md#window-views)).
 - **Calls**: a window changes nothing. A room with windows keeps its call inside exactly as before
   ([Meeting rooms and the stage](../012-collaboration/meeting-rooms-and-stage.md)).
 - **Export** draws the frame, pane and light patch as the canvas does, in the export's paper.

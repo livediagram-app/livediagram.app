@@ -7,6 +7,7 @@
   "sideEffects": false,
   "exports": {
     "./action-keys": "./src/action-keys.ts",
+    "./water-crossing": "./src/water-crossing.ts",
     "./bindings": "./src/bindings.ts",
     "./billboard": "./src/billboard.ts",
     "./booth": "./src/booth.ts",
@@ -36,6 +37,7 @@
     "./front-spot": "./src/front-spot.ts",
     "./furniture-art": "./src/furniture-art.ts",
     "./furniture-rows": "./src/furniture-rows.ts",
+    "./gathering-seats": "./src/gathering-seats.ts",
     "./furniture-shading": "./src/furniture-shading.ts",
     "./hooks/avatarWalkTypes": "./src/hooks/avatarWalkTypes.ts",
     "./hooks/useAvatarActionKeys": "./src/hooks/useAvatarActionKeys.ts",

@@ -545,7 +545,8 @@ Relaxed seating for breakout areas. Both seat people by the [Chair](chair.md) ru
   should be running"): two jets arc from the spout into the upper bowl and its overflow pours over the bowl's rim in
   a curtain on either side, each stream's water travelling down it; where they land in the basin rings ripple out and
   fade, and a shimmer drifts across it. The streams run on a dash offset, a repaint of the fountain's few small
-  strokes only, rings and shimmer on the compositor (CSS; still under reduced motion).
+  strokes only, rings and shimmer on the compositor (CSS; still under reduced motion). In Real 3D its water runs too: a rising jet, droplets
+  spilling from the bowl, rings and a shimmer ([Water and Transport](water-and-transport.md#fountains-running-water-in-real-3d)).
 - **Pond**: a pool of water with a stone rim and a lily pad or two, drawn to its size like Grass (the rim, water and
   pads are a fixed handful of shapes however big). Resizable, not aspect locked. A faint ripple drifts across it (CSS;
   still under reduced motion). The water blocks: its footprint is the pond less its rim's outer edge.

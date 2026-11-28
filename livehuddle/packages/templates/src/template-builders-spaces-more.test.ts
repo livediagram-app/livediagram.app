@@ -317,8 +317,16 @@ describe.each(TABS)('the %s Space', (_name, kind, build, first) => {
     // Stage Curtains hang over a stage, so a podium stands under them (docs/specs/009-elements/venue-pieces.md).
     const underCurtains = (a: Shape, b: Shape) =>
       a.shape === 'podium' && b.shape === 'stage-curtains';
+    // A Focus Light stands on its desk (docs/specs/009-elements/team-pieces.md "Focus Light").
+    const onDesk = (a: Shape, b: Shape) =>
+      a.shape === 'focus-light' && ['desk', 'hot-desk', 'standing-desk'].includes(b.shape);
     const hung = (a: Shape, b: Shape) =>
-      onWorktop(a, b) || onWorktop(b, a) || underCurtains(a, b) || underCurtains(b, a);
+      onWorktop(a, b) ||
+      onWorktop(b, a) ||
+      underCurtains(a, b) ||
+      underCurtains(b, a) ||
+      onDesk(a, b) ||
+      onDesk(b, a);
     for (const [i, a] of solid.entries())
       for (const b of solid.slice(i + 1))
         if (!hung(a, b))

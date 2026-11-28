@@ -65,6 +65,8 @@ const GROWS = new Set([
   'grass',
   'garden-path',
   'road',
+  'river',
+  'train-line',
   'garden-fence',
   'car-park',
 ]);
@@ -80,6 +82,7 @@ const ON_A_WALL = new Set([
   'dartboard',
   'calendar-wall',
   'photo-wall',
+  'plan-board',
   'hand-dryer',
   'screen',
   'room-sign',
@@ -383,6 +386,9 @@ const FLOOR = new Set([
   'stage',
   'garden-path',
   'road',
+  'river',
+  'bridge',
+  'train-line',
   'grass',
   'car-park',
 ]);

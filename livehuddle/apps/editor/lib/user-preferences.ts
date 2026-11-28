@@ -116,6 +116,13 @@ export type UserPreferences = {
   // Your hearing ring in a call (docs/specs/012-collaboration/proximity-audio.md "Your hearing ring"): where people can
   // hear you while you talk. Missing / undefined / true === shown, the default; `false` hides it. The call is unchanged.
   hearingRing?: boolean;
+  // Always Daylight (docs/specs/008-canvas/sky-and-weather.md "Time of day"): true keeps every Space in the Day look
+  // instead of following this viewer's clock. Missing / false === follow the clock, the default.
+  alwaysDaylight?: boolean;
+  // Wildlife (docs/specs/008-canvas/wildlife.md "Turning it off"): false draws no bird, flock, pigeon, butterfly or
+  // duck in any Space for this viewer. Missing / undefined / true === shown, the default. Read through
+  // lib/real-3d/wildlife-setting.
+  wildlife?: boolean;
   // Join and Leave Sounds (docs/specs/012-collaboration/join-and-leave-sounds.md): a chime when someone arrives in or
   // leaves the Space you have open. Missing / undefined / true === on, the default; `false` silences both.
   joinLeaveSounds?: boolean;

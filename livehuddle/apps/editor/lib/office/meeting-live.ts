@@ -26,8 +26,12 @@ export type SignLive = {
   selfInside: boolean;
   // The room is an Office Pod (its reader says so, and a shut one has no Walk In).
   pod: boolean;
-  // Who is inside, you first (the reader's Who's Inside): an id, a name and a colour for their initials.
+  // Who is inside, you first (the reader's Who's Inside, the plaque's faces): an id, a name and a colour for their
+  // initials.
   people: readonly SignPerson[];
+  // Your character walks within SIGN_NEAR of the sign and is not inside: the plaque hangs its name tag
+  // (screen-and-room-sign.md "Who's inside, on the door"). Absent: false.
+  near?: boolean;
 };
 
 export type SignPerson = { id: string; name: string; color: string; self: boolean };
@@ -83,6 +87,7 @@ export function sameLive(a: MeetingLive | undefined, b: MeetingLive): boolean {
     a.since === b.since &&
     a.selfInside === b.selfInside &&
     a.pod === b.pod &&
+    !!a.near === !!b.near &&
     sameSignPeople(a.people, b.people)
   );
 }

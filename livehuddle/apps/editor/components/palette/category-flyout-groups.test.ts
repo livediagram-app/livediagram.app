@@ -82,24 +82,50 @@ describe('a flyout’s groups', () => {
           'tools:foosball-table',
           'tools:arcade-machine',
           'tools:dartboard',
+          'tools:chess-table',
         ],
       ],
       ['Gym', ['tools:treadmill', 'tools:weight-bench']],
-      ['Lounge', ['tools:jukebox', 'tools:fireplace', 'tools:pet-bed']],
+      [
+        'Lounge',
+        [
+          'tools:jukebox',
+          'tools:fireplace',
+          'tools:karaoke-mic',
+          'tools:balloons',
+          'tools:pet-bed',
+        ],
+      ],
     ]);
   });
 
-  it('splits Garden into Plants, Paths and Fences, Furniture, Features and Parking', () => {
+  it('splits Garden into Plants, Paths and Fences, Furniture, Features, Parking and Street', () => {
     const groups = flyoutGroups('collab-garden', tiles('collab-garden'));
     expect(groups.map((g) => [g.title, g.tiles.map((t) => t.id)])).toEqual([
-      ['Plants', ['tools:outdoor-plant', 'tools:tree', 'tools:grass']],
-      ['Paths and Fences', ['tools:garden-path', 'tools:road', 'tools:garden-fence']],
+      ['Plants', ['tools:outdoor-plant', 'tools:tree', 'tools:garden-bed', 'tools:grass']],
+      [
+        'Paths and Fences',
+        [
+          'tools:garden-path',
+          'tools:road',
+          'tools:bridge',
+          'tools:garden-fence',
+          'tools:street-lamp',
+        ],
+      ],
       [
         'Furniture',
         ['tools:bench', 'tools:picnic-table', 'tools:hammock', 'tools:garden-umbrella'],
       ],
-      ['Features', ['tools:fountain', 'tools:pond', 'tools:swimming-pool', 'tools:campfire']],
+      [
+        'Features',
+        ['tools:fountain', 'tools:pond', 'tools:river', 'tools:swimming-pool', 'tools:campfire'],
+      ],
       ['Parking', ['tools:car-park', 'tools:bike-rack']],
+      [
+        'Street',
+        ['tools:train-line', 'tools:train-platform', 'tools:bus-stop', 'tools:food-truck'],
+      ],
     ]);
   });
 
@@ -112,7 +138,7 @@ describe('a flyout’s groups', () => {
       'tools:water-cooler',
       'tools:restroom',
     ]);
-    expect(groups.map((g) => g.tiles.length)).toEqual([10, 8, 4]);
+    expect(groups.map((g) => g.tiles.length)).toEqual([12, 8, 4]);
   });
 
   it('shows one block, unheaded, when not every group has a name', () => {

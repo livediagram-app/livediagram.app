@@ -273,6 +273,11 @@
   translate: 0 0 -2px;
   pointer-events: none;
 }
+/* Drawn on the GPU instead (SpaceFloorGround, 3d-view.md "The tab's floor is drawn, not painted"): once the ground has
+   drawn, the page floor is taken out, so no tilted plane of thousands of px is rasterised. */
+[data-floor-ground] [data-space-floor] {
+  display: none;
+}
 
 /* The plan's leaf and swing arc lie flat under the doorway's standing leaf: the 3D view draws the door standing. */
 [data-space-view] .lh-door-leaf,
@@ -302,6 +307,11 @@
    (the owner, 2026-11-18: bar stools "look blurry"). */
 [data-space-fog] {
   background-color: inherit;
+  /* The hour's sky tints the horizon (sky-and-weather.md "The floor and the horizon"), set by the scene. */
+  background-image: linear-gradient(
+    var(--space-sky-tint, transparent),
+    var(--space-sky-tint, transparent)
+  );
   mask-image: linear-gradient(to bottom, black, rgb(0 0 0 / 0.35) 45%, transparent);
 }
 

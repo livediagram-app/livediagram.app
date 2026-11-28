@@ -2,7 +2,11 @@
 // room's element menu adds a Room Sign on its wall, showing its name, and selects it to drag along any wall. One change,
 // one undo. An Editor's alone: the menu offers it only where the room's name is the session's to write.
 
-import { createShape, roomSignFor, type Element } from '@livehuddle/document';
+//
+// Add Signs to Every Room (screen-and-room-sign.md "A sign on every room") hangs one in every Room that has none, each
+// where Add Room Sign would, in one change and one undo.
+
+import { createShape, roomSignFor, roomsWithoutSign, type Element } from '@livehuddle/document';
 import { track } from '@/lib/telemetry';
 
 /** The board with a new Room Sign hung on `roomId`'s wall, and the sign, or null when there is no such room. */
@@ -16,6 +20,24 @@ export function withRoomSign(
   if (!room || room.type !== 'shape' || room.shape !== 'room') return null;
   const sign = { ...roomSignFor(room, elements), id: signId };
   return { elements: [...elements, sign], signId };
+}
+
+/**
+ * The board with a Room Sign hung in every Room `signIds` names (room id to the new sign's id, made once by the
+ * caller), each placed against the board as it grows, so two signs never take one spot. Rooms gone or named by a
+ * sign since are passed over. Returns the board unchanged when there is nothing to hang.
+ */
+export function withSignsOnEveryRoom(
+  elements: readonly Element[],
+  signIds: ReadonlyMap<string, string>,
+): Element[] {
+  const missing = new Set(roomsWithoutSign(elements).map((r) => r.id));
+  let out: Element[] = [...elements];
+  for (const [roomId, signId] of signIds) {
+    if (!missing.has(roomId)) continue;
+    out = withRoomSign(out, roomId, signId)?.elements ?? out;
+  }
+  return out;
 }
 
 export function useRoomSignAdder({
@@ -36,5 +58,13 @@ export function useRoomSignAdder({
     setSelectedId(signId);
     track('Element', 'Added', 'Room-sign');
   };
-  return { addRoomSign };
+  const addSignsToEveryRoom = () => {
+    const rooms = roomsWithoutSign(elements());
+    if (rooms.length === 0) return;
+    const signIds = new Map(rooms.map((r) => [r.id, createShape('room-sign', 0, 0).id] as const));
+    commit((els) => withSignsOnEveryRoom(els, signIds));
+    // One count per press, however many it hangs (screen-and-room-sign.md "Telemetry").
+    track('Element', 'Added', 'Room-sign');
+  };
+  return { addRoomSign, addSignsToEveryRoom };
 }

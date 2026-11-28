@@ -133,9 +133,11 @@ describe.each(CAMPUS)('the %s campus', (kind: TemplateKind) => {
     const [directory] = all.filter((e) => e.shape === 'directory');
     const walk = all.find((e) => e.shape === 'avatar-pad')!;
     expect(directory).toBeDefined();
-    // The site's own bottom: a street outside the gate (docs/specs/009-elements/road.md) is not the site.
+    // The site's own bottom: a street outside the gate (docs/specs/009-elements/road.md) is not the site, nor the Bus
+    // Stop and Food Truck across it (water-and-transport.md).
+    const street = new Set(['road', 'bus-stop', 'food-truck']);
     const bottom = Math.max(
-      ...all.filter((e) => e !== walk && e.shape !== 'road').map((e) => e.y + e.height),
+      ...all.filter((e) => e !== walk && !street.has(e.shape)).map((e) => e.y + e.height),
     );
     // Built round (0, 0): the plan's middle is x 0.
     expect(Math.abs(directory!.x + directory!.width / 2)).toBeLessThan(200);

@@ -10,7 +10,9 @@ import {
   SuggestionBoxIcon,
 } from '../palette-icons-team';
 import { ColumnIcon, PillarIcon } from '../palette-icons-venue';
+import { PlanBoardIcon } from '../palette-icons-team-utility';
 import { NoticeBoardIcon, StopwatchIcon, TimerPieceIcon, ClockIcon } from '../palette-icons-social';
+import { EaselWhiteboardIcon, WhiteboardIcon } from '../palette-icons-whiteboard';
 import { TILE_GLYPH_PX, type PaletteTileDef } from './types';
 
 // The Space meeting pieces and room fixtures: one section of the palette tile catalogue,
@@ -66,6 +68,35 @@ export const MEETING_TILES: PaletteTileDef[] = [
     icon: <NoticeBoardIcon size={TILE_GLYPH_PX} />,
   },
   {
+    // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+    id: 'tools:whiteboard',
+    tileGroup: 'meeting',
+    blurb: 'Sketch together on the wall',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Whiteboard',
+    caption: 'Whiteboard',
+    description:
+      'A whiteboard for the wall. Walk up and draw on it together: pens, a highlighter, an eraser and labels, live for everyone at it. The drawing shows on the board.',
+    filled: true,
+    action: { type: 'shape', kind: 'whiteboard' },
+    icon: <WhiteboardIcon size={TILE_GLYPH_PX} />,
+  },
+  {
+    id: 'tools:whiteboard-easel',
+    tileGroup: 'meeting',
+    blurb: 'A whiteboard on its own stand',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Easel Whiteboard',
+    caption: 'Easel Whiteboard',
+    description:
+      'The same whiteboard on a free-standing easel, for the middle of a room or out of doors. Walk up and draw on it together.',
+    filled: true,
+    action: { type: 'shape', kind: 'whiteboard-easel' },
+    icon: <EaselWhiteboardIcon size={TILE_GLYPH_PX} />,
+  },
+  {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:world-clock',
     tileGroup: 'meeting',
@@ -93,6 +124,21 @@ export const MEETING_TILES: PaletteTileDef[] = [
     filled: true,
     action: { type: 'shape', kind: 'calendar-wall' },
     icon: <CalendarWallIcon size={TILE_GLYPH_PX} />,
+  },
+  {
+    // Plan Board (docs/specs/009-elements/team-pieces.md "Plan Board").
+    id: 'tools:plan-board',
+    tileGroup: 'meeting',
+    blurb: 'A liveplanner board, live on the wall',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Plan Board',
+    caption: 'Plan Board',
+    description:
+      "A whiteboard that shows a liveplanner board's columns and cards, live. Each person sees it with their own access to the plan; anyone else sees it locked.",
+    filled: true,
+    action: { type: 'shape', kind: 'plan-board' },
+    icon: <PlanBoardIcon size={TILE_GLYPH_PX} />,
   },
   {
     // Team pieces (docs/specs/009-elements/team-pieces.md).

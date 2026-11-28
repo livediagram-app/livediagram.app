@@ -18,7 +18,8 @@ not laggy.
 - **The tab's background lies on the floor**: its colour and its pattern (dots, a grid, a floor) are laid on the
   floor under every piece, so they tilt and turn with it, around you as far as the walls are drawn; past that the
   background's colour carries on to the horizon (the owner, 2026-11-18: "in 3d mode I seem to lose the canvas
-  background").
+  background"). It is drawn on the GPU as one textured ground under the board ("Performance", "The tab's floor is
+  drawn, not painted"), looking as the page's own pattern did; where the browser has no WebGL 2 the page paints it.
 - **The floor** is the board as it is drawn flat (rooms' floors, rugs, furniture, stickies, text, everything), tilted
   back about the middle of the screen with perspective: what is nearer the top of the screen is further away and
   smaller. What covers the floor stays on it: rugs, grass, garden paths, ponds and pools, the Car Park,
@@ -554,6 +555,15 @@ Office, and 30 fps or better on a phone.
   near ones are turned, chosen with the walls, so the layers grow with what is in view, not with the board. The
   floor's other elements stay in the plane, unturned. Measured on Virtual Office (2026-11-17, 43 standing pieces,
   a 144 Hz laptop): walking in 3D drew 769 frames at a median of 6.9 ms and a 95th percentile of 8.6 ms.
+- **The tab's floor is drawn, not painted** (the owner, 2026-11-28: "in edit mode the palette sometimes disappears
+  visually and its categories"): the tab's pattern under the board is one quad on a WebGL canvas of its own beneath
+  the stage, its pattern tile a mipmapped texture repeated across the drawn area, projected through the stage's own
+  transforms each frame (as the 3D scene is). As a page layer it was a tilted plane of up to 21,000 px square that the
+  browser rasterised at the near edge's scale all the way to the horizon: about 860 MB of GPU tiles on Virtual
+  Office at 56% (28 MB without it), so near the browser's tile budget it dropped other layers' tiles for a frame (the
+  palette, the top corners, the 3D scene) while turning. The canvas holds one screen-size buffer and a tile texture
+  of a few MB whatever the zoom or turn. The page's floor stays mounted under it, hidden, and shows instead where
+  WebGL 2 is missing.
 - **The cut-away is the only per-step work**: a check of each wall against your feet, in the 3D scene's frame.
 - **The 3D code loads with the canvas**: nothing of it is in the editor's first bundle; it is fetched as the canvas
   mounts, since the view is always 3D.

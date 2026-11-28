@@ -100,6 +100,10 @@ const ROOMS: RoomSpec[] = [
       { kind: 'desk', x: 20, y: 96, facing: 'n' },
       { kind: 'desk', x: 140, y: 96, facing: 'n' },
       { kind: 'desk', x: 260, y: 96, facing: 'n' },
+      // Focus Lights on the far row's desks: red while their sitter is Focusing, green while free
+      // (docs/specs/009-elements/team-pieces.md "Focus Light").
+      { kind: 'focus-light', x: 106, y: 100 },
+      { kind: 'focus-light', x: 226, y: 100 },
       { kind: 'bookshelf', x: 480, y: 40 },
       { kind: 'printer', x: 392, y: 56 },
       // The near row leaves the doorway's column (262..358) clear, so walking in never lands at a desk: two desks
@@ -158,6 +162,9 @@ const ROOMS: RoomSpec[] = [
       // Two chairs facing each other an aisle apart.
       { kind: 'chair', x: 150, y: 200, facing: 'w' },
       { kind: 'chair', x: 346, y: 200, facing: 'e' },
+      // A Fish Tank against the front wall between the chairs, its fish to watch over a coffee
+      // (docs/specs/009-elements/fish-tank.md).
+      { kind: 'fish-tank', x: 232, y: 232 },
     ],
   },
   {

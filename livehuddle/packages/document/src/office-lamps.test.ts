@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createShape } from './shape-factory';
 import { isGridOfficeShape, OFFICE_ART } from './office';
-import { LAMP_TONES, OFFICE_LAMP_ART } from './office-lamps';
+import { LAMP_TONES, OFFICE_LAMP_ART, STREET_LAMP_IRON } from './office-lamps';
 import { turnsWithFacing } from './furniture-facing';
 import { isValidElement } from './validate';
 import { isSelfDrawingShape } from './data-shapes';
@@ -11,9 +11,14 @@ import { SHAPE_KINDS } from './shape-kinds';
 const KINDS = Object.keys(OFFICE_LAMP_ART) as (keyof typeof OFFICE_LAMP_ART)[];
 
 describe('the lamps', () => {
-  it('draws a floor, a table and a desk lamp as wordless grid pieces at their own size', () => {
-    expect(KINDS).toEqual(['floor-lamp', 'table-lamp', 'desk-lamp']);
-    const sizes = { 'floor-lamp': [48, 136], 'table-lamp': [36, 48], 'desk-lamp': [36, 44] };
+  it('draws a floor, a table, a desk and a street lamp as wordless grid pieces at their own size', () => {
+    expect(KINDS).toEqual(['floor-lamp', 'table-lamp', 'desk-lamp', 'street-lamp']);
+    const sizes = {
+      'floor-lamp': [48, 136],
+      'table-lamp': [36, 48],
+      'desk-lamp': [36, 44],
+      'street-lamp': [44, 176],
+    };
     for (const kind of KINDS) {
       expect(SHAPE_KINDS.has(kind), kind).toBe(true);
       expect(isGridOfficeShape(kind), kind).toBe(true);
@@ -62,5 +67,11 @@ describe('the lamps', () => {
         OFFICE_ART[kind].front.parts.some((p) => p.role === 'panel' && !p.fill),
         kind,
       ).toBe(true);
+  });
+
+  it('stands the Street Lamp in its own iron, its lantern lit', () => {
+    const parts = OFFICE_ART['street-lamp'].front.parts;
+    expect(parts.some((p) => p.fill === STREET_LAMP_IRON)).toBe(true);
+    expect(parts.some((p) => p.role === 'panel' && p.fill === LAMP_TONES.lit)).toBe(true);
   });
 });

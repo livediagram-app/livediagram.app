@@ -40,6 +40,9 @@ const FLAT_KINDS = new Set<ShapeKind>([
   'grass',
   'garden-path',
   'road',
+  'river',
+  'bridge',
+  'train-line',
   'stage',
   'pond',
   'swimming-pool',
@@ -201,10 +204,12 @@ export function standingPiecePointAt(
 // calendar and photo walls, a hand dryer, a meeting Screen and a Room Sign.
 const HUNG_KINDS: ReadonlySet<string> = new Set([
   'notice-board',
+  'whiteboard',
   'world-clock',
   'dartboard',
   'calendar-wall',
   'photo-wall',
+  'plan-board',
   'poster',
   'hand-dryer',
   'screen',

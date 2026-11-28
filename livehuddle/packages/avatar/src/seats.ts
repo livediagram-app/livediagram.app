@@ -8,6 +8,7 @@ import type { SitKind } from './office-geometry';
 import { facingView, turnedSitterFacing, type SeatFacing, type SeatView } from './facing';
 import type { AvatarFacing } from './walk';
 import { LECTERN_SEATS, LECTERN_SEATS_BACK, LECTERN_SEATS_SIDE } from './lectern-seats';
+import { CHESS_TABLE_SEATS, KARAOKE_MIC_SEATS } from './gathering-seats';
 import {
   BAR_STOOL_SEATS,
   BEAN_BAG_SEATS,
@@ -51,6 +52,7 @@ import {
 } from './piece-seats';
 
 export * from './piece-seats';
+export * from './gathering-seats';
 
 // The facings and their drawings are every piece's, seats or none (facing.ts); re-exported here where the seats
 // first had them.
@@ -88,6 +90,8 @@ export const DEFAULT_SEATING_FACING: Readonly<Record<SitKind, SeatFacing>> = {
   'standing-desk': 's',
   'hot-desk': 's',
   podium: 'n',
+  'chess-table': 'n',
+  'karaoke-mic': 'n',
 };
 
 export function seatingFacing(el: { shape: SitKind; chairFacing?: SeatFacing }): SeatFacing {
@@ -375,6 +379,12 @@ function drawnFromBehind(back: FixedSeatGrid, front: SeatGrid, side: SeatGrid): 
   };
 }
 
+// A piece that never turns: its one grid on every drawing.
+function fixedEverySide(grid: FixedSeatGrid): SeatViews {
+  const spots = seatSpots(grid);
+  return { facings: grid.seats.map((s) => s.facing), front: spots, back: spots, side: spots };
+}
+
 const chairLike = (grids: Readonly<Record<SeatView, SeatGrid>>): SeatViews => ({
   facings: grids.front.seats.map(() => 'down' as const),
   ...grids,
@@ -470,6 +480,9 @@ export const SEAT_VIEWS: Readonly<Record<SitKind, SeatViews>> = {
     back: LECTERN_SEATS_BACK,
     side: LECTERN_SEATS_SIDE,
   },
+  // The gathering pieces (livehuddle's gathering-pieces.md), which never turn: one grid for every drawing.
+  'chess-table': fixedEverySide(CHESS_TABLE_SEATS),
+  'karaoke-mic': fixedEverySide(KARAOKE_MIC_SEATS),
 };
 
 /** A seating piece as the seat geometry reads it: its box, its kind and where its back is. */

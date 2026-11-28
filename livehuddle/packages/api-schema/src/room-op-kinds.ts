@@ -63,6 +63,10 @@ export const PRESENCE_OP_KINDS = [
   // relays both from an Editor or a Participant only; a Viewer watches.
   'game-input',
   'game-event',
+  // A Whiteboard's live ink (docs/specs/009-elements/whiteboard.md "How a change travels"): where a drawer's pen is and
+  // the stroke they are drawing, a sample at most 20 a second. Never ordered, logged or replayed: the finished stroke
+  // travels as a `board-mark` delta. Relayed from an Editor or a Participant only.
+  'board-ink',
   // Where the sender is looking, for anyone following them (docs/specs/012-collaboration/follow-me-viewport.md). Its
   // own wire contract calls it "ephemeral presence exactly like cursor /
   // laser / avatar: throttled, never logged, never ordered (no `seq`), never
@@ -212,6 +216,12 @@ const PARTICIPATION_DELTA_KINDS = [
   'notice-unpin',
   'piece-timer',
   'arcade-score',
+  // A gathering piece's act (livehuddle's docs/specs/009-elements/gathering-pieces.md "The wire").
+  'piece-play',
+  // A Whiteboard's strokes and its drawer's own erases (docs/specs/009-elements/whiteboard.md "Share roles"); its
+  // clear is an Editor's.
+  'board-mark',
+  'board-erase',
 ] as const;
 
 export function isParticipationOp(op: unknown): boolean {

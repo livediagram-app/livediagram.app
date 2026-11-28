@@ -50,8 +50,17 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   tree: 'tree garden park outdoor shade scenery',
   'garden-path': 'garden path stepping stones gravel walkway outdoor floor',
   road: 'road street traffic cars lanes asphalt tarmac highway drive outdoor',
+  river: 'river stream water flow canal creek bank leaves outdoor',
+  bridge: 'bridge footbridge cross crossing span river road walkway planks',
+  'train-line':
+    'train line railway rail tracks sleepers trains crossing level platform station outdoor',
+  'bus-stop': 'bus stop shelter sign transit commute street road',
+  'food-truck': 'food truck van lunch snack drink street food hatch menu',
   grass: 'grass lawn turf green garden park field outdoor floor',
   'notice-board': 'notice board cork board pin pinned notes announcements wall bulletin message',
+  whiteboard:
+    'whiteboard white board draw sketch pen marker drawing doodle diagram brainstorm wall',
+  'whiteboard-easel': 'easel whiteboard flip chart stand draw sketch pen marker drawing brainstorm',
   'world-clock': 'clock wall clock world clock time local time hours minutes watch analogue analog',
   timer:
     'timer countdown count down timebox time box minutes clock alarm chime meeting stand-up standup pomodoro',
@@ -71,6 +80,10 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'foosball-table':
     'foosball table football soccer table football rods game play recreation games room',
   dartboard: 'dartboard darts board wall game pub play recreation games room',
+  'chess-table': 'chess draughts checkers board game table play two players games room',
+  'karaoke-mic': 'karaoke microphone mic sing song lyrics stage party lounge',
+  balloons: 'balloons celebrate celebration party birthday confetti message lounge',
+  'garden-bed': 'team garden planter bed plants grow flowers water presence garden',
   'vending-machine': 'vending machine snacks drinks cans soda break room kitchen lit glow',
   'bean-bag': 'bean bag beanbag seat sit lounge relax breakout chill',
   'reading-nook': 'reading nook armchair lamp books quiet corner seat sit lounge library breakout',
@@ -81,7 +94,10 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'floor-lamp': 'floor lamp standing lamp lampshade shade light lighting reading corner warm glow',
   'table-lamp': 'table lamp bedside lamp side table lampshade shade light lighting warm glow',
   'desk-lamp': 'desk lamp task lamp angled anglepoise reading light lighting study',
+  'street-lamp':
+    'street lamp lamp post lamppost streetlight lantern outdoor night light path road car park',
   'umbrella-stand': 'umbrella stand umbrellas rain entrance hallway',
+  'fish-tank': 'fish tank aquarium fish water bubbles reception lobby calm pets',
   'kitchen-counter': 'kitchen counter worktop cupboard unit cabinet kitchenette',
   'kitchen-sink': 'kitchen sink tap wash up washing up worktop unit kitchenette',
   fridge: 'fridge refrigerator freezer kitchen kitchenette',
@@ -107,6 +123,8 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'pet-bed': 'pet bed dog cat office dog pet corner puppy animal pat',
   'reception-desk': 'reception desk front desk welcome lobby arrival bell service bell concierge',
   'calendar-wall': 'calendar wall planner month dates days schedule events notes year diary',
+  'plan-board': 'plan board liveplanner kanban columns cards tasks roadmap sprint whiteboard live',
+  'focus-light': 'focus light status lamp busy do not disturb dnd available desk signal red green',
   'suggestion-box': 'suggestion box ideas feedback anonymous idea box comments survey drop note',
   signpost: 'signpost sign post arrows directions wayfinding finger post way walk rooms nearest',
   'photo-wall': 'team photo wall photos portraits pictures frames people faces who is here gallery',

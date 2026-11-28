@@ -28,6 +28,14 @@ import { POND_FILL, pondParts } from './office-social';
 import { POOL_FILL, swimmingPoolParts } from './office-venue';
 import { ROAD_FILL } from './road-fill';
 import { roadParts } from './office-road';
+import {
+  bridgeParts,
+  RIVER_FILL,
+  riverParts,
+  TRANSPORT_TONES,
+  trainLineParts,
+} from './office-transport';
+import { pieceVariant } from './piece-variants';
 import { FOCUS_BUTTON_ART } from './focus-button-art';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import { roomSignSvg, screenSvg } from './svg-render-meeting';
@@ -47,6 +55,10 @@ import {
   roomSvg,
   sizedSvg,
 } from './svg-render-office-art';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { WHITEBOARD_KINDS } from './whiteboard-kinds';
+import { whiteboardAreaSvg } from './office-whiteboard';
 
 // The canvas draws a mode glyph at the palette's 14px weight and scales the
 // SVG to 22px on the button face, with non-scaling strokes, so its lines stay
@@ -115,6 +127,11 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   'pool-table',
   'foosball-table',
   'dartboard',
@@ -126,6 +143,7 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -137,6 +155,7 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'floor-lamp',
   'table-lamp',
   'desk-lamp',
+  'street-lamp',
   'pillar',
   'column',
   'car-park',
@@ -158,6 +177,11 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'suggestion-box',
   'signpost',
   'photo-wall',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  ...GATHERING_KINDS,
+  ...TEAM_UTILITY_KINDS,
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+  ...WHITEBOARD_KINDS,
   'poster',
   'door',
   'window',
@@ -284,6 +308,7 @@ export function svgBehaviourFace(
     case 'lockers':
     case 'coat-rack':
     case 'umbrella-stand':
+    case 'fish-tank':
     case 'kitchen-counter':
     case 'kitchen-sink':
     case 'fridge':
@@ -295,6 +320,7 @@ export function svgBehaviourFace(
     case 'floor-lamp':
     case 'table-lamp':
     case 'desk-lamp':
+    case 'street-lamp':
     case 'pillar':
     case 'column':
     case 'car-park':
@@ -313,8 +339,23 @@ export function svgBehaviourFace(
     case 'suggestion-box':
     case 'signpost':
     case 'photo-wall':
+    case 'focus-light':
+    case 'plan-board':
+    case 'chess-table':
+    case 'balloons':
+    case 'karaoke-mic':
+    case 'garden-bed':
+    case 'bus-stop':
+    case 'food-truck':
     case 'poster':
       return furnitureArt(el, chairSeatFill(el.fillColor, stroke), stroke);
+    // A Whiteboard (docs/specs/009-elements/whiteboard.md "The face"): its frame and its marks on the writing area.
+    case 'whiteboard':
+    case 'whiteboard-easel':
+      return furnitureArt(el, chairSeatFill(el.fillColor, stroke), stroke).replace(
+        /<\/svg>$/,
+        `${whiteboardAreaSvg(el.shape, el.whiteboardMarks)}</svg>`,
+      );
     // A pond (docs/specs/009-elements/social-pieces.md "Pond"): its water in the fill, drawn to its size.
     case 'pond':
       return sizedSvg(
@@ -345,6 +386,23 @@ export function svgBehaviourFace(
         el,
         roadParts(el.width, el.height),
         fill ?? el.fillColor ?? ROAD_FILL,
+        stroke,
+      );
+    // The River, Bridge and Train Line (docs/specs/009-elements/water-and-transport.md), drawn to their size.
+    case 'river':
+      return sizedSvg(
+        el,
+        riverParts(el.width, el.height),
+        fill ?? el.fillColor ?? RIVER_FILL,
+        stroke,
+      );
+    case 'bridge':
+      return sizedSvg(el, bridgeParts(el.width, el.height), TRANSPORT_TONES.plank, stroke);
+    case 'train-line':
+      return sizedSvg(
+        el,
+        trainLineParts(el.width, el.height, pieceVariant(el) === 'platform'),
+        TRANSPORT_TONES.ballast,
         stroke,
       );
     case 'grass':

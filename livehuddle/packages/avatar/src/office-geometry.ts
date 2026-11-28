@@ -14,7 +14,18 @@ import { outlineWalls } from './room-outline';
 // in the ground, and a lawn.
 export function isFloorShape(
   kind: string,
-): kind is 'room' | 'corridor' | 'rug' | 'avatar-pad' | 'stage' | 'garden-path' | 'road' | 'grass' {
+): kind is
+  | 'room'
+  | 'corridor'
+  | 'rug'
+  | 'avatar-pad'
+  | 'stage'
+  | 'garden-path'
+  | 'road'
+  | 'grass'
+  | 'river'
+  | 'bridge'
+  | 'train-line' {
   return (
     kind === 'room' ||
     // livehuddle's Corridor (its docs/specs/009-elements/corridor.md): a passage of floor between rooms.
@@ -25,7 +36,12 @@ export function isFloorShape(
     kind === 'garden-path' ||
     // livehuddle's Road (its docs/specs/009-elements/road.md): a street people cross; its cars are scenery.
     kind === 'road' ||
-    kind === 'grass'
+    kind === 'grass' ||
+    // livehuddle's River, Bridge and Train Line (its water-and-transport.md): the river's water blocks by its own
+    // rule (collision.ts), its banks, a bridge and the tracks are walked on.
+    kind === 'river' ||
+    kind === 'bridge' ||
+    kind === 'train-line'
   );
 }
 
@@ -59,7 +75,10 @@ export type FixedSeatKind =
   | 'hot-desk'
   // livehuddle's Podium (its docs/specs/009-elements/venue-pieces.md "Speaking from the Podium"): one speaker spot,
   // stood at.
-  | 'podium';
+  | 'podium'
+  // livehuddle's gathering pieces (its gathering-pieces.md): a Chess Table's two ends, the Karaoke Mic's singer.
+  | 'chess-table'
+  | 'karaoke-mic';
 
 const FIXED_SEAT_KINDS: readonly string[] = [
   'office-pod',
@@ -77,6 +96,8 @@ const FIXED_SEAT_KINDS: readonly string[] = [
   'standing-desk',
   'hot-desk',
   'podium',
+  'chess-table',
+  'karaoke-mic',
 ];
 
 export function isFixedSeatShape(kind: string): kind is FixedSeatKind {
@@ -85,7 +106,13 @@ export function isFixedSeatShape(kind: string): kind is FixedSeatKind {
 
 // Seats you stand at rather than sit in (livehuddle's workday-pieces.md "How each one walks"): held like any seat, the
 // character there drawn standing. The Podium's speaker stands too (venue-pieces.md "Speaking from the Podium").
-const STANDING_SEAT_KINDS: readonly string[] = ['treadmill', 'standing-desk', 'podium'];
+const STANDING_SEAT_KINDS: readonly string[] = [
+  'treadmill',
+  'standing-desk',
+  'podium',
+  // livehuddle's Karaoke Mic (its gathering-pieces.md "Karaoke Mic"): its singer stands, as at the Podium.
+  'karaoke-mic',
+];
 export function isStandingSeatShape(kind: string): boolean {
   return STANDING_SEAT_KINDS.includes(kind);
 }
@@ -107,6 +134,11 @@ const WALL_PIECE_KINDS: readonly string[] = [
   // livehuddle's team pieces (its team-pieces.md "How each one walks"): the Calendar Wall and the Team Photo Wall.
   'calendar-wall',
   'photo-wall',
+  // And its team utility pieces: the Focus Light stands on a desk, the Plan Board hangs on a wall.
+  'focus-light',
+  'plan-board',
+  // livehuddle's wall Whiteboard (its whiteboard.md); the easel stands and blocks at its feet, below.
+  'whiteboard',
   'poster',
 ];
 export function isWallPieceShape(kind: string): boolean {
@@ -130,9 +162,26 @@ const DRINK_OF: Partial<Record<string, DrinkKind>> = {
   // livehuddle's bar (its docs/specs/009-elements/office.md "Drinks Cabinet, Drinks Fridge").
   'drinks-cabinet': 'juice',
   'drinks-fridge': 'soda',
+  // livehuddle's Food Truck (its water-and-transport.md "Food Truck"): a cold drink, while it is open.
+  'food-truck': 'soda',
 };
 export function drinkFrom(kind: string): DrinkKind | null {
   return DRINK_OF[kind] ?? null;
+}
+
+/** The Food Truck's opening hours (water-and-transport.md "Food Truck"): 11:30 to 14:00, minutes of the local day. */
+export const FOOD_TRUCK_HOURS = { open: 11 * 60 + 30, close: 14 * 60 } as const;
+
+/** Whether a Food Truck is open at this moment by the viewer's own local clock. */
+export function foodTruckOpen(now: Date): boolean {
+  const m = now.getHours() * 60 + now.getMinutes();
+  return m >= FOOD_TRUCK_HOURS.open && m < FOOD_TRUCK_HOURS.close;
+}
+
+/** The drink walking up to a piece gives now: its drink, but none from a Food Truck outside its hours. */
+export function drinkFromNow(kind: string, now: Date): DrinkKind | null {
+  if (kind === 'food-truck' && !foodTruckOpen(now)) return null;
+  return drinkFrom(kind);
 }
 /** Whether a value is a drink a character may hold: what a receiver accepts of a peer's `holding`. */
 export function isDrinkKind(value: unknown): value is DrinkKind {
@@ -158,6 +207,10 @@ const OFFICE_FOOTPRINT: Partial<Record<string, GridFraction>> = {
   'coffee-machine': { x0: 0.06, x1: 0.94, y0: 0.3, y1: 0.66 },
   'drinks-cabinet': { x0: 0.04, x1: 0.96, y0: 0.2, y1: 0.73 },
   'drinks-fridge': { x0: 0.05, x1: 0.95, y0: 0.2, y1: 0.75 },
+  // livehuddle's Bus Stop and Food Truck (its water-and-transport.md): the shelter's back and bench, the truck's body,
+  // each with a strip in front to stand on.
+  'bus-stop': { x0: 4 / 160, x1: 152 / 160, y0: 52 / 96, y1: 72 / 96 },
+  'food-truck': { x0: 4 / 192, x1: 188 / 192, y0: 36 / 112, y1: 84 / 112 },
   'outdoor-plant': { x0: 14 / 72, x1: 58 / 72, y0: 56 / 80, y1: 76 / 80 },
   tree: { x0: 48 / 120, x1: 72 / 120, y0: 136 / 160, y1: 152 / 160 },
   // livehuddle's social pieces (its docs/specs/009-elements/social-pieces.md): a base, a hearth, a basin, the water.
@@ -181,8 +234,11 @@ const OFFICE_FOOTPRINT: Partial<Record<string, GridFraction>> = {
   lockers: { x0: 0.03, x1: 0.97, y0: 0.8, y1: 0.96 },
   'coat-rack': { x0: 14 / 56, x1: 42 / 56, y0: 114 / 128, y1: 126 / 128 },
   'umbrella-stand': { x0: 6 / 40, x1: 34 / 40, y0: 50 / 64, y1: 62 / 64 },
+  // The Fish Tank's stand (fish-tank.md): the tank above never blocks.
+  'fish-tank': { x0: 6 / 112, x1: 106 / 112, y0: 62 / 104, y1: 98 / 104 },
   // The Floor Lamp's round base (its office-amenities.md "Lamps"); the pole and shade above never block.
   'floor-lamp': { x0: 14 / 48, x1: 34 / 48, y0: 124 / 136, y1: 134 / 136 },
+  'street-lamp': { x0: 13 / 44, x1: 31 / 44, y0: 164 / 176, y1: 174 / 176 },
   'kitchen-counter': { x0: 0, x1: 1, y0: 44 / 88, y1: 84 / 88 },
   'kitchen-sink': { x0: 0, x1: 1, y0: 44 / 88, y1: 84 / 88 },
   fridge: { x0: 4 / 72, x1: 68 / 72, y0: 108 / 136, y1: 132 / 136 },
@@ -194,12 +250,19 @@ const OFFICE_FOOTPRINT: Partial<Record<string, GridFraction>> = {
   column: { x0: 4 / 64, x1: 60 / 64, y0: 148 / 168, y1: 164 / 168 },
   'bike-rack': { x0: 4 / 136, x1: 132 / 136, y0: 52 / 80, y1: 76 / 80 },
   podium: { x0: 8 / 56, x1: 48 / 56, y0: 74 / 88, y1: 86 / 88 },
+  // livehuddle's gathering pieces (its gathering-pieces.md): the mic's round base, the balloons' weight, the garden's
+  // raised bed.
+  'karaoke-mic': { x0: 10 / 40, x1: 30 / 40, y0: 80 / 88, y1: 86 / 88 },
+  balloons: { x0: 18 / 56, x1: 38 / 56, y0: 88 / 104, y1: 102 / 104 },
+  'garden-bed': { x0: 4 / 176, x1: 172 / 176, y0: 30 / 80, y1: 76 / 80 },
   // livehuddle's workday pieces (its workday-pieces.md): the reception desk's counter, from the middle of its top down to
   // its foot, full width.
   'reception-desk': { x0: 0.02, x1: 0.98, y0: 52 / 112, y1: 106 / 112 },
   // livehuddle's team pieces (its team-pieces.md): the Suggestion Box's foot and the Signpost's post at the ground.
   'suggestion-box': { x0: 14 / 64, x1: 50 / 64, y0: 98 / 112, y1: 108 / 112 },
   signpost: { x0: 50 / 120, x1: 70 / 120, y0: 126 / 144, y1: 138 / 144 },
+  // livehuddle's Easel Whiteboard (its whiteboard.md): the A-frame's feet.
+  'whiteboard-easel': { x0: 6 / 128, x1: 122 / 128, y0: 140 / 156, y1: 154 / 156 },
 };
 
 /**

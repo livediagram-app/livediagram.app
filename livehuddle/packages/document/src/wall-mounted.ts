@@ -13,11 +13,14 @@ const WALL_MOUNTED: ReadonlySet<string> = new Set([
   'bookshelf',
   'screen',
   'notice-board',
+  // The wall Whiteboard (docs/specs/009-elements/whiteboard.md); the easel stands.
+  'whiteboard',
   'room-sign',
   'world-clock',
   'dartboard',
   'calendar-wall',
   'photo-wall',
+  'plan-board',
   'poster',
   'hand-dryer',
 ]);

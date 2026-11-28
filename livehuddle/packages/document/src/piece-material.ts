@@ -8,12 +8,16 @@ const MATERIAL: Readonly<Record<string, string>> = {
   'drinks-cabinet': '#b98352',
   'world-clock': '#b98352',
   'notice-board': '#b98352',
+  whiteboard: '#cbd5e1',
+  'whiteboard-easel': '#a1703f',
   lockers: '#9aa3ad',
   pillar: '#e4ded3',
   column: '#e4ded3',
   'outdoor-plant': '#c9c4bb',
   'garden-path': '#cfc9bf',
   'umbrella-stand': '#59616d',
+  // The Fish Tank's stand (fish-tank.md): walnut.
+  'fish-tank': '#7a5236',
   'coat-rack': '#7c4f2c',
 };
 

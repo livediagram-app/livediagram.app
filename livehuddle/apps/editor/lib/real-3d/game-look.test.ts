@@ -43,8 +43,10 @@ const PACK_PARTS = {
     'body:suit',
     'body:crop',
     'body:hivis',
+    'body:adventurer',
     'legs:jeans',
     'legs:dress',
+    'legs:shorts',
     'legs:suit',
     'legs:ripped',
     'legs:cargo',
@@ -52,6 +54,7 @@ const PACK_PARTS = {
     'feet:flats',
     'feet:heels',
     'feet:boots',
+    'feet:boots2',
     'feet:safety',
   ]),
 };

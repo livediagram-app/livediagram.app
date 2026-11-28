@@ -76,7 +76,7 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'amenities',
     label: 'Perks',
     description:
-      'What makes a Space feel like a place: plants and shelves, lamps, a printer, a copier, lockers and a coat rack, a kitchen, and a restroom.',
+      'What makes a Space feel like a place: plants and shelves, lamps, a printer, a copier, lockers and a coat rack, a fish tank, a kitchen, and a restroom.',
     tagline: 'The touches that make it feel like a place.',
     icon: lucide(lucideCoffee),
   },
@@ -88,7 +88,7 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'recreation',
     label: 'Play',
     description:
-      'Somewhere to unwind: a bar with stools, a drinks cabinet and a fridge, ping-pong, pool and foosball tables, an arcade machine, a dartboard, a treadmill, a weight bench, a jukebox, a fireplace and a pet bed.',
+      'Somewhere to unwind: a bar with stools, a drinks cabinet and a fridge, ping-pong, pool and foosball tables, an arcade machine, a dartboard, a chess table, a treadmill, a weight bench, a jukebox, a fireplace, a karaoke mic, balloons and a pet bed.',
     tagline: 'A drink, a game, a seat by the fire.',
     icon: lucide(lucideWine),
   },
@@ -97,7 +97,7 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'garden',
     label: 'Garden',
     description:
-      'The outdoors: plants, trees, paths, a road, grass, low fences, benches, a picnic table, a hammock, a parasol, a fountain, a pond, a swimming pool, a campfire, a car park and a bike rack.',
+      'The outdoors: plants, trees, a team garden, paths, a road, grass, low fences, street lamps, benches, a picnic table, a hammock, a parasol, a fountain, a pond, a river, a bridge, a swimming pool, a campfire, a car park, a bike rack, a train line and platform, a bus stop and a food truck.',
     tagline: 'Take the meeting outside.',
     icon: lucide(lucideTreePine),
   },
@@ -107,7 +107,7 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'meeting',
     label: 'Meet',
     description:
-      'What a meeting room and a team need: a screen on the wall, a sign by its door, a notice board, a clock, a calendar wall, a suggestion box, a team photo wall, a poster, a timer and a stopwatch.',
+      'What a meeting room and a team need: a screen on the wall, a sign by its door, a notice board, a whiteboard to sketch on, a clock, a calendar wall, a suggestion box, a team photo wall, a poster, a timer and a stopwatch.',
     tagline: 'Share on the wall, knock at the door.',
     icon: <ScreenIcon size={18} />,
   },

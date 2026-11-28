@@ -222,8 +222,15 @@ const GARDEN: OfficePiece[] = [
   { kind: 'car-park', x: 1430, y: 1200 },
   { kind: 'car-park', x: 1670, y: 1200 },
   { kind: 'bike-rack', x: MID - PATH / 2 - 148, y: 1250 },
+  // A Street Lamp either side of the main path down to the gate, lit after dark (office-amenities.md "Lamps").
+  { kind: 'street-lamp', x: MID - PATH / 2 - 56, y: 1010 },
+  { kind: 'street-lamp', x: MID + PATH / 2 + 12, y: 1010 },
   // The street along the front, just outside the gate, the odd car driving by (docs/specs/009-elements/road.md).
   { kind: 'road', x: 0, y: H + STREET_GAP, w: W, h: STREET_H },
+  // Across the street: a Bus Stop its bus pulls in at, and a Food Truck that opens for lunch
+  // (docs/specs/009-elements/water-and-transport.md).
+  { kind: 'bus-stop', x: 1700, y: H + STREET_GAP + STREET_H + 10 },
+  { kind: 'food-truck', x: 860, y: H + STREET_GAP + STREET_H + 10 },
   // A tree in each top corner between the columns and the auditorium.
   { kind: 'tree', x: 600, y: 60, w: 96 },
   { kind: 'tree', x: 1850, y: 60, w: 96 },

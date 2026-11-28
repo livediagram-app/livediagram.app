@@ -81,8 +81,8 @@ And six more, one module a category (`template-builders-office-more.ts`, `templa
   (meeting tables) on the right, a pair of chairs facing each other, and a sofa nook on a rug.
 - **Garden Retreat** (Outdoor): a lawn of **Grass** fenced by a **Garden Fence** with a gateway in the bottom, a
   **Garden Path** from the gate to a **Summer House** (a room with a meeting table) and two side paths, one to a
-  **Bench** and one to two Benches round a **Campfire**, a **Pond** under the trees, a **Hammock** between the first trees, **Trees** and Outdoor Plants round
-  it (the social pieces: [social-pieces.md](../009-elements/social-pieces.md)).
+  **Bench** and one to two Benches round a **Campfire**, a **Pond** under the trees, a **Hammock** between the first trees, a **Team Garden** on the lawn, **Trees** and Outdoor Plants round
+  it (the social and [gathering pieces](../009-elements/gathering-pieces.md): [social-pieces.md](../009-elements/social-pieces.md)).
 - **City Park**: an open lawn crossed by two Garden Paths that meet at a round plaza with a **Fountain** in its
   middle, trees in each corner, two **Benches** facing the plaza, a **Picnic Table**, and a bandstand (a Stage) with
   two Benches facing it, and a **Hammock** under the corner trees.
@@ -223,12 +223,12 @@ Foosball Table and Dartboard, the [Pet Bed](../009-elements/workday-pieces.md#pe
   **Notice Board** by the doors has three notes pinned: tournament night, the Prize Counter's bell and the Party
   Room's sign (Work Tracker 1076).
 - **Games Night Den** (Games Rooms, wood): a cosy **Den** (a Fireplace on the back wall with a Pet Bed beside it, a
-  sofa on a bordered rug facing the fire, two games tables, three Bookshelves of games and windows in its back wall), a
+  sofa on a bordered rug facing the fire, a Chess Table and a games table, Balloons in a corner, three Bookshelves of games and windows in its back wall), a
   **Games Room** (a Pool Table, a Foosball Table, a Dartboard on the wall and a Jukebox) and a **Kitchen** (a counter
   run with a kettle and a microwave, a fridge and coffee) side by side across the top, and below them the **Hall**, a
   room every Door opens onto: a Reading Nook, a coat rack and an umbrella stand by the front door.
 - **Sports Bar** (Games Rooms, also in Recreation; wood): a **Bar** (two counters with eight stools, a Drinks Cabinet,
-  a Drinks Fridge, a Dartboard on the wall and two tables) and a glass-walled **Screen Lounge** (two Screens, a Clock for the kick-offs and five
+  a Drinks Fridge, a Dartboard on the wall and two tables) and a glass-walled **Screen Lounge** (two Screens, a Clock for the kick-offs, a Karaoke Mic before them and five
   sofas on rugs in two rows), and below them the **Games Floor**, a room of its own: two Ping-Pong Tables, a Pool
   Table, a Foosball Table, and a Jukebox, a Vending Machine and a Notice Board of fixtures on its walls.
 
@@ -431,8 +431,8 @@ the Corridor, the Rug, the Stage, Grass and the Garden Path; every Space also ha
 | Events      | Art Gallery                   | 1    | Photo Wall, Bench, Pillar, Column, Rug, Screen, Podium, Chair, Reception Desk, Notice Board, Coat Rack, Umbrella Stand, Bar, Bar Stool, Coffee Machine, Drinks Fridge, Bean Bag, Plant, Directory, Window                                                              |
 | Events      | Expo Hall                     | 1    | Office Pod, Stage, Stage Curtains, Podium, Pillar, Chair, Bar, Bar Stool, Meeting Table, Notice Board, Directory, Team Photo Wall, Vending Machine, Lockers, Coat Rack, Umbrella Stand                                                                                 |
 | Games Rooms | Arcade Lounge                 | 1    | Arcade Machine, Reception Desk, Bar, Bar Stool, Vending Machine, Drinks Fridge, Coffee Machine, Meeting Table, Screen, Bean Bag, Sofa, Jukebox, Team Photo Wall, Plant, glass walls, Notice Board                                                                      |
-| Games Rooms | Games Night Den               | 1    | Fireplace, Pet Bed, Sofa, Meeting Table, Bookshelf, Pool Table, Foosball Table, Dartboard, Jukebox, kitchen set, Reading Nook, Coat Rack, Umbrella Stand, Window                                                                                                       |
-| Games Rooms | Sports Bar                    | 1    | Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Dartboard, Meeting Table, Screen, Sofa, Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Vending Machine, Notice Board, Clock, glass walls                                                                         |
+| Games Rooms | Games Night Den               | 1    | Fireplace, Pet Bed, Sofa, Meeting Table, Chess Table, Balloons, Bookshelf, Pool Table, Foosball Table, Dartboard, Jukebox, kitchen set, Reading Nook, Coat Rack, Umbrella Stand, Window                                                                                |
+| Games Rooms | Sports Bar                    | 1    | Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Dartboard, Meeting Table, Screen, Sofa, Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Vending Machine, Notice Board, Clock, Karaoke Mic, glass walls                                                            |
 | Homes       | Family House                  | 2    | Stairs, Fireplace, Pet Bed, Sofa, Chair, Bookshelf, Screen, kitchen set, Long Table, toilet and basin, Bean Bag, Arcade Machine, Foosball Table, Desk, Calendar Wall, Team Photo Wall, Reading Nook, Ping-Pong Table, Window                                           |
 | Homes       | City Townhouse                | 3    | Stairs, kitchen set, Long Table, Sofa, Screen, Bookshelf, Pet Bed, Desk, Standing Desk, toilet and basin, Jukebox, Reading Nook, Grass, Picnic Table, Garden Umbrella, Hammock, Campfire, Bench, Swimming Pool, Garden Fence, Window, glass walls                      |
 | Homes       | Country Cottage               | 2    | Stairs, Fireplace, kitchen set, Meeting Table, Reading Nook, Sofa, Bookshelf, Pet Bed, Grass, Garden Fence, Pond, Bench, Tree, Hammock, Standing Desk, Desk, Team Photo Wall, Bean Bag, Window                                                                         |
@@ -443,7 +443,7 @@ the Corridor, the Rug, the Stage, Grass and the Garden Path; every Space also ha
 | Office      | Interview Suite               | 1    | Meeting Table, Screen, Timer, Notice Board, Sofa, Rug, Clock, Coffee Machine, Water Cooler, Phone Booth, Reception Desk, Directory, Plant, Window                                                                                                                      |
 | Office      | Client Lounge                 | 1    | Long Table, Screen, Clock, Meeting Table, Phone Booth, Office Pod, Sofa, Rug, Bar, Bar Stool, Coffee Machine, Drinks Fridge, Reception Desk, Directory, Plant, Window, glass walls                                                                                     |
 | Office      | Focus Library                 | 1    | Bookshelf, Desk, Office Pod, Sofa, Chair, Water Cooler, Reading Nook, Window                                                                                                                                                                                           |
-| Outdoor     | Garden Retreat                | 1    | Grass, Garden Fence, Garden Path, Summer House (Room), Meeting Table, Bench, Campfire, Pond, Tree, Outdoor Plant, Pet Bed, Window, Hammock                                                                                                                             |
+| Outdoor     | Garden Retreat                | 1    | Grass, Garden Fence, Garden Path, Summer House (Room), Meeting Table, Bench, Campfire, Pond, Tree, Outdoor Plant, Pet Bed, Window, Hammock, Team Garden                                                                                                                |
 | Outdoor     | City Park                     | 1    | Grass, Garden Path, Fountain, Bench, Picnic Table, Stage, Chair, Tree, Ping-Pong Table, Hammock                                                                                                                                                                        |
 | Outdoor     | Beach Offsite                 | 1    | as above                                                                                                                                                                                                                                                               |
 | Outdoor     | Festival Field (cross-listed) | 1    | as above                                                                                                                                                                                                                                                               |

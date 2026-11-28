@@ -1,0 +1,94 @@
+# Sky, light and weather
+
+Status: **in progress** (the owner, 2026-11-28: "build a batch of immersive and useful elements": time of day,
+weather and window views). Part of [Real 3D](3d-engine.md); blueprint: [blueprints/sky-and-weather.md](blueprints/sky-and-weather.md).
+
+A Space feels like a place you are in at a time of day: the light follows your clock from morning to night, lamps and
+windows light up after dark, now and then it rains (or, in December, snows), and every window looks out on a view.
+None of it is stored or sent: it comes from each viewer's clock, the Space's id and the board.
+
+## Time of day
+
+- **Your own clock.** The light follows the viewer's local time, so a team spread over the world each sees its own
+  hour: someone in Tokyo walks the office at night while their colleague in London has the afternoon sun. It is the
+  viewer's view only, as the camera is.
+- **Five looks**, blended smoothly between their hours, so the light never jumps:
+
+  | Look           | Hours (local)  | Sun                                          | Sky light      | Floor             |
+  | -------------- | -------------- | -------------------------------------------- | -------------- | ----------------- |
+  | Night          | 21:00 to 05:00 | a weak cool moon, high front left            | cool blue, dim | a deep navy shade |
+  | Morning        | 06:30          | soft gold, low from the left: long shadows   | pale and cool  | a faint rose wash |
+  | Day            | 09:00 to 16:30 | today's warm sun, front left and high        | today's sky    | as drawn          |
+  | Golden evening | 18:30          | warm amber, low from the right: long shadows | warm           | a faint gold wash |
+  | Dusk           | 20:00          | a dim rose, very low from the right          | violet         | a navy shade      |
+
+  Day is exactly the light the scene had before (3d-engine.md "The camera"), so a Space at midday looks as it always
+  has. Between two looks each part (colours, strengths, the sun's direction) blends straight from one to the next.
+
+- **The floor and the horizon.** The floor is the page's, not the scene's, so the shade is a see-through wash laid over
+  the ground in the scene, under every model; on dark paper (the Midnight look) it is half as strong. Inside a Room, a
+  Corridor or an Office Pod the floor is lit: at night its wash is a quarter of the outdoor one, in a warm tone, so
+  rooms read lit from outside. The horizon's fog takes a tint of the sky (rose, gold, violet, navy).
+- **After dark the lights come on**: from golden evening on, each Floor Lamp, Table Lamp, Desk Lamp and Street Lamp
+  glows (a soft halo round its shade or lantern) and throws a warm pool of light on the floor or desk under it,
+  brightest at night. Each Window's outside face glows warm, so a building at night shows its lit windows. Still no
+  light is added to the scene: the glow is drawn, so a hundred lamps cost two draws.
+- **Slow by nature**: the light is worked out again at most every 20 seconds, and never wakes the frame loop.
+- **Always Daylight** (Settings > Appearance > Spaces, `alwaysDaylight`, off by default, synced with your
+  preferences): keeps every Space in the Day look whatever the hour, for anyone who prefers it. Weather still comes and
+  goes. Turning it on or off changes the light within a moment, with no reload.
+
+## Weather
+
+- **Shared and occasional.** Time is cut into three hour spells (by the world's clock, UTC, so everyone's spell starts
+  together). Each Space's weather for a spell comes from its id and the spell alone: about 7 spells in 10 are clear, 2
+  bring drifting cloud shadows and 1 brings rain. In December (UTC) rain falls as snow. Everyone in a Space sees the
+  same weather at the same time, with nothing sent; two Spaces have their own.
+- **It comes and goes gently**: weather fades in over the first 10 minutes of its spell and out over the last 10,
+  unless the spell next to it has the same weather.
+- **Cloud shadows**: soft shadows of clouds drift across the ground (a breeze of 14 canvas px a second), darkening it
+  by at most a sixth. Rain and snow bring them too.
+- **Rain**: thin slanting streaks fall round you, and small rings spread where drops land. Rain dims the sun and greys
+  the sky a little. **Never inside**: no drop falls and no ring spreads inside a Room, a Corridor or an Office Pod (on a
+  room with a roof, the roof keeps it off); it rains on the garden, the streets, the paths and the open floor.
+- **Snow**: small white flakes drift down slowly, swaying, outdoors only as rain is. Snow does not settle.
+- **Only round the view**: drops and flakes fall in a field about 5,400 canvas px across round the middle of the view
+  (your character when walking), so their cost never grows with the board.
+- **Reduced motion**: no weather at all, no rain, snow or drifting shadows; the light still follows the clock.
+
+## Window views
+
+- **Every Window looks out.** The inside face of a [Window](../009-elements/room-builder.md#window)'s pane (the side
+  its light falls into the room) shows a view outside, so from inside a room its back wall's windows look out on a
+  town or the country; the outside face is glass by day and glows warm after dark.
+- **One view for the Space**, picked by its floor: a Space on Grass looks out on the **countryside** (rolling green
+  hills, trees, a farmhouse), every other Space on a **city** skyline (towers in soft blues and greys).
+- **Alive and in the hour**: clouds drift slowly across its sky; the sky takes the time of day's colours (blue by day,
+  gold in the evening, violet at dusk, navy with stars at night); after dark about a third of the city's windows and
+  the farmhouse's windows light warm.
+- **One view for all**: each window shows the stretch of the one panorama at its place along its wall, so windows side
+  by side continue one view. Every window's view and glow is one draw.
+
+## Share roles
+
+It changes only each viewer's own view: every role sees the time of day, the weather and the views, and nothing about
+them is stored. Always Daylight is each person's own preference. The [Street Lamp](../009-elements/office-amenities.md#lamps) is
+placed, moved and deleted by an Editor as any piece; a Participant and a Viewer see it light up and walk round it.
+
+## Performance
+
+- **Light**: a few colours and a direction set at most every 20 s; nothing per frame but one time check.
+- **Weather**: one uniform (the time) a frame for each layer drawn; the drops' places are rebuilt only when the view's
+  middle moves into another 256 px cell or the rooms change. Rain is one draw for the streaks and one for the rings;
+  snow one; cloud shadows one.
+- **Never wakes the frame loop**: weather, window clouds and the light ride the scene's ambient pace (30 frames a
+  second once calm, 3d-engine.md "Frame pacing"), as the cars and the grass do.
+- Measured (unit-test CPU time, blueprint "Performance"): the light update, the drop field's rebuild and the night wash's
+  rebuild each stay within their budgets.
+
+## Out of scope
+
+- Lightning, thunder, wind that bends trees, puddles, settled snow, seasons beyond December's snow.
+- A real light per lamp (shadows cast by lamps), lights switched by hand.
+- Weather that follows the viewer's real local weather.
+- A per window choice of view, or a Space setting for it (the floor picks it).

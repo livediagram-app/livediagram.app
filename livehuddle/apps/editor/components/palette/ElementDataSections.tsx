@@ -17,6 +17,7 @@ import {
   changesType,
   elementKindLabel,
   hasBuiltInDoorway,
+  isWhiteboardShape,
   turnsWithFacing,
 } from '@livehuddle/document';
 import { ToolsMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
@@ -27,7 +28,9 @@ import { ReceptionistMenuSection } from '@/components/palette/ReceptionistMenuSe
 import { receptionistPad } from '@/lib/receptionist/receptionist-day';
 import { JukeboxMenuSection } from '@/components/palette/SocialMenuSections';
 import { ScreenMenuSection } from '@/components/palette/ScreenMenuSection';
+import { PlanBoardMenuSection } from '@/components/palette/PlanBoardMenuSection';
 import { ArcadeMenuSection } from '@/components/palette/ArcadeMenuSection';
+import { WhiteboardMenuSection } from '@/components/palette/WhiteboardMenuSection';
 import { PieceTypeMenuSection } from '@/components/palette/PieceTypeMenuSection';
 import {
   // The office pieces' settings: a chair's facing and a room's doorway.
@@ -96,6 +99,7 @@ export function ElementDataSections({
               sectionProps={sectionProps}
               onRename={props.onRenameRoom}
               onAddSign={props.onAddRoomSign}
+              onAddSignsEverywhere={props.onAddSignsToEveryRoom}
               elements={props.elements}
             />
           ) : null}
@@ -157,11 +161,29 @@ export function ElementDataSections({
               onCloseMenu={props.onClose}
             />
           ) : null}
+          {shapeTarget && isWhiteboardShape(shapeTarget.shape) ? (
+            <WhiteboardMenuSection
+              target={shapeTarget}
+              sectionProps={sectionProps}
+              onClear={
+                props.onClearWhiteboard ? () => props.onClearWhiteboard!(shapeTarget.id) : undefined
+              }
+              onCloseMenu={props.onClose}
+            />
+          ) : null}
           {shapeTarget?.shape === 'screen' && props.onSetScreenSource ? (
             <ScreenMenuSection
               target={shapeTarget}
               sectionProps={sectionProps}
               onSetScreenSource={props.onSetScreenSource}
+              onCloseMenu={props.onClose}
+            />
+          ) : null}
+          {shapeTarget?.shape === 'plan-board' && props.onSetPlanBoardSource ? (
+            <PlanBoardMenuSection
+              target={shapeTarget}
+              sectionProps={sectionProps}
+              onClear={() => props.onSetPlanBoardSource!(shapeTarget.id, { kind: 'none' })}
               onCloseMenu={props.onClose}
             />
           ) : null}
@@ -214,7 +236,9 @@ export function hasOwnSection(
     shapeTarget?.shape === 'stage' ||
     (shapeTarget?.shape === 'avatar-pad' && !!props.onSetPadReceptionist) ||
     (shapeTarget?.shape === 'screen' && !!props.onSetScreenSource) ||
+    (shapeTarget?.shape === 'plan-board' && !!props.onSetPlanBoardSource) ||
     shapeTarget?.shape === 'jukebox' ||
-    (shapeTarget?.shape === 'arcade-machine' && !!props.onClearArcadeScores)
+    (shapeTarget?.shape === 'arcade-machine' && !!props.onClearArcadeScores) ||
+    (!!shapeTarget && isWhiteboardShape(shapeTarget.shape))
   );
 }

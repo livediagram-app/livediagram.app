@@ -5,8 +5,10 @@
 //
 // - Arcade Lounge (carpet): two banks of Arcade Machines on the arcade floor, a Snack Bar, a glass Party Room and a
 //   Chill Lounge across the top, a Prize Counter by the entrance.
-// - Games Night Den (wood): a Den round the fire, a Games Room of pool, foosball and darts, and a Kitchen.
-// - Sports Bar (wood): a Bar and a glass Screen Lounge across the top, the Games Floor of ping-pong, pool and foosball.
+// - Games Night Den (wood): a Den round the fire with a Chess Table and Balloons, a Games Room of pool, foosball and
+//   darts, and a Kitchen.
+// - Sports Bar (wood): a Bar and a glass Screen Lounge (with a Karaoke Mic) across the top, the Games Floor of
+//   ping-pong, pool and foosball.
 //
 // Each is drawn at its final size for the 3D view (virtual-office-template.md "Laid out for the 3D view"): rooms side
 // by side share a wall, wall pieces stand flush on a wall facing in, seats face what they are for.
@@ -195,9 +197,11 @@ const DEN_ROOMS = (): IndoorRoom[] => [
       ...sofaOnRug('s', 550, DEN, { w: 240, h: 180, variant: 'bordered' }),
       standAt('chair', 380, 300, 'w'),
       standAt('chair', 720, 300, 'e'),
-      // Two games tables, either side of the lounge.
-      { kind: 'meeting-table', x: 70, y: 420 },
+      // A Chess Table and a games table either side of the lounge (gathering-pieces.md), and Balloons in the corner
+      // for whoever's birthday it is.
+      standAt('chess-table', 170, 500),
       { kind: 'meeting-table', x: 820, y: 350 },
+      standAt('balloons', 1030, 620),
     ],
   },
   {
@@ -320,6 +324,8 @@ const SPORTS_ROOMS = (): IndoorRoom[] => [
       ]),
       ...sofaOnRug('s', 250, LOUNGE),
       ...sofaOnRug('s', 950, LOUNGE),
+      // Karaoke after the match: the mic before the Screens, whose nearest carries the lyrics (gathering-pieces.md).
+      standAt('karaoke-mic', 600, 300),
     ],
   },
   {

@@ -304,6 +304,8 @@ export * from './nudge';
 export * from './viewport';
 // A game at a piece, the Ping-Pong Table's first (docs/specs/009-elements/social-pieces.md "The wire").
 export * from './table-game';
+// A Whiteboard's live ink (docs/specs/009-elements/whiteboard.md "How a change travels").
+export * from './board-ink';
 // A Suggestion Box's notes (docs/specs/009-elements/team-pieces.md "The wire").
 export * from './suggestions';
 export * from './tab-attendance';

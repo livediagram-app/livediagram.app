@@ -245,17 +245,50 @@
   }
 }
 
+/* The gathering pieces (docs/specs/009-elements/gathering-pieces.md): the Balloons' banner popping in, and a karaoke
+   line sliding up as the next one comes (DEFAULTS D252: 220 ms). Still under reduced motion. */
+.lh-balloons-banner {
+  animation: lh-balloons-banner 0.3s ease-out both;
+}
+@keyframes lh-balloons-banner {
+  from {
+    transform: translate(-50%, 6px) scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+}
+.lh-lyrics-line {
+  animation: lh-lyrics-line 0.22s ease-out both;
+}
+@keyframes lh-lyrics-line {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lh-social-anim,
   .lh-water-run,
   .lh-coin-bubble,
-  .lh-timer-flash {
+  .lh-timer-flash,
+  .lh-balloons-banner,
+  .lh-lyrics-line {
     animation: none !important;
   }
 }
 :root.reduce-motion .lh-social-anim,
 :root.reduce-motion .lh-water-run,
 :root.reduce-motion .lh-coin-bubble,
-:root.reduce-motion .lh-timer-flash {
+:root.reduce-motion .lh-timer-flash,
+:root.reduce-motion .lh-balloons-banner,
+:root.reduce-motion .lh-lyrics-line {
   animation: none !important;
 }

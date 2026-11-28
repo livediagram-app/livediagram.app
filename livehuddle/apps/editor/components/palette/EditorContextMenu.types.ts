@@ -53,6 +53,8 @@ export type EditorContextMenuProps = {
   onRenameRoom?: (elementId: string, name: string) => void;
   // A room's Add Room Sign (office.md "The name"): hangs a Room Sign showing its name on its wall. An Editor's alone.
   onAddRoomSign?: (roomId: string) => void;
+  // Add Signs to Every Room (screen-and-room-sign.md "A sign on every room"): a sign in every Room with none. An Editor's.
+  onAddSignsToEveryRoom?: () => void;
   // Room (docs/specs/009-elements/office.md): which wall its doorway is in.
   onSetRoomDoor: (door: import('@livehuddle/document').RoomDoor) => void;
   // And its walls (docs/specs/009-elements/office.md "Glass walls"): Solid or Glass.
@@ -70,10 +72,14 @@ export type EditorContextMenuProps = {
   // Screen (docs/specs/009-elements/screen-and-room-sign.md "Choosing what it shows"): its source, a file, a video
   // or none.
   onSetScreenSource?: (source: import('@livehuddle/document').ScreenSource) => void;
+  // A Plan Board's plan (docs/specs/009-elements/team-pieces.md "Plan Board"), by its id: Clear, from its section.
+  onSetPlanBoardSource?: (id: string, source: import('@livehuddle/document').ScreenSource) => void;
   // The social pieces (docs/specs/009-elements/social-pieces.md): a Jukebox's source.
   onSetJukeboxSource?: (source: string | undefined) => void;
   // An Arcade Machine's High Scores (social-pieces.md "Clearing"): an Editor's Clear, given only at `can.level` edit.
   onClearArcadeScores?: (elementId: string) => void;
+  // A Whiteboard's Clear Board (whiteboard.md "The face"): an Editor's, given only at `can.level` edit.
+  onClearWhiteboard?: (elementId: string) => void;
   // Every tab, because a portal link can cross tabs, plus which one is active
   // so the picker can mark the off-tab candidates.
   tabs: import('@livehuddle/document').Tab[];

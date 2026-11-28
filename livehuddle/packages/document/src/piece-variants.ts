@@ -56,6 +56,9 @@ export const POSTER_VARIANTS = [
   'large-square',
 ] as const;
 
+/** A Train Line's types (water-and-transport.md "Train Line"): plain track, or track beside a platform. */
+export const TRAIN_LINE_VARIANTS = ['plain', 'platform'] as const;
+
 /** A Room's wall styles (office.md "Glass walls"), the first the one an absent `variant` draws. */
 export const ROOM_WALL_VARIANTS = ['solid', 'glass'] as const;
 
@@ -71,6 +74,7 @@ const STORED_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   tree: TREE_VARIANTS,
   screen: SCREEN_VARIANTS,
   poster: POSTER_VARIANTS,
+  'train-line': TRAIN_LINE_VARIANTS,
 };
 
 /** Whether a kind keeps its type in `variant`. */
@@ -106,6 +110,7 @@ export const PIECE_VARIANT_SIZES: Readonly<
   Record<string, Readonly<Record<string, { width: number; height: number }>>>
 > = {
   'meeting-table': { long: { width: 560, height: 168 } },
+  'train-line': { platform: { width: 640, height: 160 } },
   door: { double: { width: 144, height: 24 }, sliding: { width: 120, height: 24 } },
   rug: {
     round: { width: 160, height: 160 },

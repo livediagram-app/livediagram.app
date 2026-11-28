@@ -3,7 +3,7 @@ import { isFixedSeatShape, isSeatingShape } from '@livehuddle/avatar/office-geom
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { avatarClickIntent } from '@/lib/avatar-click-intent';
 import {
-  hasMoment,
+  walkUpMoment,
   inMomentReach,
   momentInSceneOnly,
   MOMENT_MS,
@@ -28,7 +28,7 @@ export type MomentPress = { id: string; kind: MomentKind; side: Side };
 /** Whether a click on this kind may replay its moment: a moment piece walked to that is not a seat. */
 export function replaysOnPress(kind: string): kind is MomentKind {
   return (
-    hasMoment(kind) &&
+    walkUpMoment(kind) &&
     // A press on the Coffee Machine, the Arcade Machine and the rest stays theirs (piece-moments.md).
     !momentInSceneOnly(kind) &&
     avatarClickIntent(kind) === 'walk' &&

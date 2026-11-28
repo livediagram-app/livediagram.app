@@ -40,6 +40,9 @@ export const KIND_HEIGHT: Record<string, number> = {
   'outdoor-plant': 40,
   tree: 150,
   'notice-board': 60,
+  // A Whiteboard (whiteboard.md): the wall board's frame top, the easel's legs.
+  whiteboard: 106,
+  'whiteboard-easel': 104,
   'world-clock': 50,
   jukebox: 68,
   'ping-pong-table': 24,
@@ -62,6 +65,8 @@ export const KIND_HEIGHT: Record<string, number> = {
   lockers: 92,
   'coat-rack': 74,
   'umbrella-stand': 22,
+  // The Fish Tank (fish-tank.md): its stand and tank, built to its lid.
+  'fish-tank': 62,
   'kitchen-counter': 32,
   'kitchen-sink': 32,
   fridge: 88,
@@ -74,6 +79,8 @@ export const KIND_HEIGHT: Record<string, number> = {
   'floor-lamp': 78,
   'table-lamp': 22,
   'desk-lamp': 20,
+  // A Street Lamp stands well over a character, under a wall's top.
+  'street-lamp': 127,
   pillar: 152,
   column: 152,
   'bike-rack': 36,
@@ -94,6 +101,17 @@ export const KIND_HEIGHT: Record<string, number> = {
   'suggestion-box': 50,
   signpost: 84,
   'photo-wall': 80,
+  // The gathering pieces (gathering-pieces.md): a games table, balloons over heads, a mic at the mouth, a low bed.
+  'chess-table': 26,
+  balloons: 104,
+  'karaoke-mic': 46,
+  'garden-bed': 14,
+  // The team utility pieces (team-pieces.md): a Focus Light on a desk, a Plan Board on a wall.
+  'focus-light': 16,
+  'plan-board': 100,
+  // Water and transport (water-and-transport.md): a shelter's roof and sign, a food truck's roof.
+  'bus-stop': 82,
+  'food-truck': 48,
 };
 
 export function kindHeight(kind: string): number {
@@ -110,12 +128,18 @@ export type ModelContext = {
   variant?: string;
   /** What a piece shows written on it: a Room Sign's room name (screen-and-room-sign.md "Room Sign"). */
   label?: string;
-  /** The piece's own fill as stored, for a model painted in it (a Stage's deck). */
+  /** The piece's own fill as stored, for a model painted in it (a Stage's deck, a River's water). */
   fill?: string;
+  /** A Bridge over a Road or Train Line: a footbridge (water-and-transport.md "Bridge"). */
+  high?: boolean;
   /** The Clock's hands (social-pieces.md "Clock"): the viewer's own local time; absent draws a face with no hands. */
   clock?: ClockDial;
   /** A Signpost's arms (team-pieces.md "In Real 3D"): each place's name and the canvas angle it points along. */
   arms?: readonly { name: string; angle: number }[];
+  /** A gathering piece's stored play (gathering-pieces.md "The wire"): a board's game, a garden's minutes. */
+  play?: unknown;
+  /** A Team Garden left a week without a visit (gathering-pieces.md "Team Garden"): its plants droop and brown. */
+  wilted?: boolean;
 };
 
 /** The Clock's time: the viewer's own local hour (0 to 23) and minute. */

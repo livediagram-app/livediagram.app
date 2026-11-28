@@ -6,18 +6,10 @@
 // under the pieces and the Office Pods near the view are stood up, chosen again only when the view has moved far. Loaded
 // the first time the canvas wants the 3D view.
 
-import { useEffect, useMemo, useState, useRef, type CSSProperties } from 'react';
-import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
+import { useMemo, useRef, type CSSProperties } from 'react';
 import type { Element } from '@livehuddle/document';
-import {
-  areaMovedFar,
-  turnedArea,
-  viewArea,
-  type SpaceArea,
-} from '@/lib/space-3d/space-3d-cutaway';
 import { useStandingPieces } from './useStandingPieces';
-import { arrivalIntroPlaying } from '@/lib/space-3d/arrival-intro';
-import { useSpace3DQuarter } from './useSpace3DView';
+import { useSpaceArea } from './useSpaceArea';
 import { wallColourVars } from '@/lib/space-3d/space-3d-wall-colour';
 
 export function Space3DWalls({
@@ -35,29 +27,10 @@ export function Space3DWalls({
   wallColor?: string | undefined;
   darkCanvas?: boolean;
 }) {
-  const viewport = useViewportStore();
-  // The camera's quarter turns (3d-view.md "Turning the camera"): turned, the area reaches every way.
-  const turned = useSpace3DQuarter() !== 0;
-  const [ahead, setArea] = useState<SpaceArea>(() => viewArea(viewport.get(), size));
-  // Turned, the same middle reaches as far ahead every way.
-  const area = useMemo(() => (turned ? turnedArea(ahead) : ahead), [ahead, turned]);
-  // The area follows the view, but only re-renders this layer when the view has moved far. An arrival's zoom in
-  // (3d-view.md "Arriving") holds the area it started with, the whole Space, and the area is chosen again as it ends:
-  // otherwise every frame of the zoom would re-render the floor and re-mark the standing pieces.
-  useEffect(() => {
-    const check = () => {
-      if (arrivalIntroPlaying.get()) return;
-      const next = viewArea(viewport.get(), size);
-      setArea((prev) => (areaMovedFar(prev, next) ? next : prev));
-    };
-    check();
-    const offView = viewport.subscribe(check);
-    const offIntro = arrivalIntroPlaying.subscribe(check);
-    return () => {
-      offView();
-      offIntro();
-    };
-  }, [viewport, size]);
+  // The drawn area (useSpaceArea): the floor is laid over it and its near pieces stand. The GPU ground draws the
+  // same area; this page floor is its fallback, hidden while the ground draws (3d-view.md "The tab's floor is drawn,
+  // not painted").
+  const area = useSpaceArea(size);
   // The walls' colours (space-3d.css's plaster, or the tab's), which the 3D scene's walls are built in.
   const walls3DStyle = useMemo(
     () => wallColourVars(wallColor, darkCanvas) as CSSProperties | undefined,

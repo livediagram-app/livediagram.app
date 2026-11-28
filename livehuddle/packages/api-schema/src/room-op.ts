@@ -10,6 +10,7 @@ import type { AvatarKnockAnswerOp, AvatarKnockOp } from './knock';
 import type { AvatarBellOp } from './bell';
 import type { NudgeOp, NudgeRefusedOp } from './nudge';
 import type { GameEventOp, GameInputOp } from './table-game';
+import type { BoardInkOp } from './board-ink';
 import type { CallsModeOp } from './calls-mode';
 import type { CallMinutesOp } from './call-minutes';
 import type { DragPreviewPatch, DragPreviewRide } from './drag-preview';
@@ -131,6 +132,7 @@ export type RoomOp =
   // A game at a piece (docs/specs/009-elements/social-pieces.md "The wire").
   | GameInputOp
   | GameEventOp
+  | BoardInkOp
   // The calls kill switch changed (docs/specs/016-platform/calls-kill-switch.md): system only, from the room.
   | CallsModeOp
   // The Space's owner's call minutes (docs/specs/012-collaboration/call-minutes.md): system only, from the room.

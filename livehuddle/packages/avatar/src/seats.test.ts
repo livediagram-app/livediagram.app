@@ -41,6 +41,8 @@ describe('facings', () => {
       bench: 'n',
       'picnic-table': 'n',
       podium: 'n',
+      'chess-table': 'n',
+      'karaoke-mic': 'n',
       hammock: 'n',
       'bean-bag': 'n',
       'reading-nook': 'n',

@@ -159,12 +159,13 @@ export function roomZones(elements: readonly CallElementSource[]): CallZone[] {
 }
 
 /**
- * The ids of every Podium among `elements` (the caller passes only what is on visible layers): standing at one
+ * The ids of every Podium and Karaoke Mic among `elements` (the caller passes only what is on visible layers): standing at one
  * (`CallPoint.seatedOn`, from the presence everyone shares) carries a voice LECTERN_VOICE_REACH times as far.
  */
 export function callLecterns(elements: readonly CallElementSource[]): ReadonlySet<string> {
   const ids = new Set<string>();
-  for (const el of elements) if (boxOf(el, 'podium')) ids.add(el.id);
+  // A Karaoke Mic carries its singer's voice as far (gathering-pieces.md "Karaoke Mic").
+  for (const el of elements) if (boxOf(el, 'podium') || boxOf(el, 'karaoke-mic')) ids.add(el.id);
   return ids;
 }
 

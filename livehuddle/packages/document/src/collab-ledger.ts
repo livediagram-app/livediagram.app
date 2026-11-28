@@ -39,6 +39,8 @@ import type { Comment } from './comments';
 import { applyElementDelta, isComment, type ElementDelta } from './element-deltas';
 import { isNoticeNote, noteFields, NOTES_MAX, type NoticeNote } from './office-social';
 import { isPieceTimer, type PieceTimer } from './timer-pieces';
+import { isPlayAct, playActKey, type PlayAct } from './piece-play';
+import { applyBoardEvents, recordBoard, type BoardLedger } from './whiteboard-ledger';
 import {
   ARCADE_SCORES_MAX,
   compareArcadeScores,
@@ -72,6 +74,11 @@ export type ElementLedger = {
   timer?: { state: PieceTimer; seq: number };
   // An Arcade Machine's High Scores: the ten best scores posted since the latest clear, by id, and that clear's seq.
   arcade?: { scores: Record<string, { score: ArcadeScore; seq: number }>; cleared?: number };
+  // A gathering piece's acts (docs/specs/009-elements/gathering-pieces.md "The wire"): the latest act of each key
+  // (playActKey), the newest PLAY_LEDGER_MAX kept.
+  play?: { acts: Record<string, { act: PlayAct; seq: number }> };
+  // A Whiteboard's marks, erases and latest clear (docs/specs/009-elements/whiteboard.md; whiteboard-ledger.ts).
+  board?: BoardLedger;
 };
 
 export type TabLedger = { elements: Record<string, ElementLedger> };
@@ -86,6 +93,8 @@ const REACT_EVENTS_MAX = 500;
 const ID_MAX = 200;
 // A board holds NOTES_MAX notes; room for them to turn over a few times before the oldest events give way.
 const NOTE_EVENTS_MAX = NOTES_MAX * 4;
+// A gathering piece's acts a save can lag behind by: a save follows within seconds, so a few dozen is plenty.
+export const PLAY_LEDGER_MAX = 64;
 
 const isStr = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max;
 
@@ -189,6 +198,20 @@ function recordElement(
     case 'arcade-score':
     case 'arcade-clear':
       return recordArcade(prev, d, seq);
+    case 'board-mark':
+    case 'board-erase':
+    case 'board-clear': {
+      const board = recordBoard(prev?.board, d, seq);
+      return board ? { ...(prev ?? {}), board } : null;
+    }
+    case 'piece-play': {
+      if (!isPlayAct(d.act)) return null;
+      const acts = { ...(prev?.play?.acts ?? {}), [playActKey(d.act)]: { act: d.act, seq } };
+      const kept = Object.entries(acts)
+        .sort((a, b) => b[1].seq - a[1].seq)
+        .slice(0, PLAY_LEDGER_MAX);
+      return { ...(prev ?? {}), play: { acts: Object.fromEntries(kept) } };
+    }
     default:
       return null;
   }
@@ -300,6 +323,8 @@ export function mergeLedgerIntoTab(tab: Tab, ledger: TabLedger, since: number): 
     }
     next = applyNoteEvents(next, entry, since);
     next = applyArcadeEvents(next, entry, since);
+    next = applyPlayEvents(next, entry, since);
+    next = applyBoardEvents(next, entry.board, since);
     if (entry.timer && entry.timer.seq > since) {
       next = applyElementDelta(next, {
         kind: 'piece-timer',
@@ -327,12 +352,15 @@ export function mergeLedgerAnswersIntoTab(tab: Tab, ledger: TabLedger, since = 0
     const notes = entry.notes;
     const timer = entry.timer;
     const arcade = entry.arcade;
-    if (!reacts && !notes && !timer && !arcade) continue;
+    // A Whiteboard's marks are a Participant's answers too (whiteboard.md "Share roles").
+    const board = entry.board;
+    if (!reacts && !notes && !timer && !arcade && !board) continue;
     elements[id] = {
       ...(reacts ? { comments: { adds: {}, removes: {}, reacts } } : {}),
       ...(notes ? { notes } : {}),
       ...(timer ? { timer } : {}),
       ...(arcade ? { arcade } : {}),
+      ...(board ? { board } : {}),
     };
   }
   return mergeLedgerIntoTab(tab, { elements }, since);
@@ -379,6 +407,21 @@ function applyArcadeEvents<E extends Tab['elements'][number]>(
   // answers flush that changes nothing never rewrites the stored tab. Ten rows at most, so the compare is cheap.
   const table = (e: E) => JSON.stringify((e as ShapeElement).arcadeScores ?? []);
   return next !== el && table(next) === table(el) ? el : next;
+}
+
+// A gathering piece's acts the saver hadn't seen, in the room's order; each applies by its own rules (piece-play.ts),
+// so an act the save already holds changes nothing.
+function applyPlayEvents<E extends Tab['elements'][number]>(
+  el: E,
+  entry: ElementLedger,
+  since: number,
+): E {
+  const acts = entry.play?.acts;
+  if (!acts) return el;
+  return Object.values(acts)
+    .filter((e) => e.seq > since && isPlayAct(e.act))
+    .sort((a, b) => a.seq - b.seq)
+    .reduce<E>((acc, e) => applyElementDelta(acc, { kind: 'piece-play', act: e.act }) as E, el);
 }
 
 // The thread changes the saver hadn't seen, in the order the room took them,

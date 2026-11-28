@@ -208,7 +208,7 @@ export type Tab = {
 
 // --- Type guards -----------------------------------------------------------
 
-export { takesTypedLabel } from './element-types';
+export { takesTypedLabel } from './typed-label';
 export { DEFAULT_TAB_KIND, stampTabKind, tabKindOf, type TabKind } from './tab-kind';
 // Retired elements (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements"): kinds livehuddle no longer
 // has, their names, and the placeholder card every surface draws them as.
@@ -339,6 +339,7 @@ export * from './room-snap';
 export * from './room-outline-field';
 export * from './office-garden';
 export * from './office-road';
+export * from './office-transport';
 export * from './tree-species';
 export * from './garden-ground';
 export * from './focus-button-art';
@@ -526,6 +527,18 @@ export * from '@liveworkspace/element-model/tab-folders';
 export * from './timer-pieces';
 // The Arcade Machine's High Scores (docs/specs/009-elements/social-pieces.md "High Scores").
 export * from './arcade-scores';
+export * from './whiteboard-kinds';
+export * from './whiteboard-marks';
+export * from './office-whiteboard';
+// The gathering pieces (docs/specs/009-elements/gathering-pieces.md): their kinds, shared state and acts, the board
+// games and their rules, the karaoke songs and the garden's growth.
+export * from './gathering-kinds';
+export * from './piece-play';
+export * from './board-game';
+export * from './board-rules/chess';
+export * from './board-rules/draughts';
+export * from './karaoke-songs';
+export * from './team-garden';
 // The name a pinned note or a posted score carries: the sender's, as the room stamps it.
 export * from './sender-names';
 
@@ -555,3 +568,5 @@ export { cutSlug, slugText, uniqueSlug } from '@liveworkspace/model-core/slug';
 export * from '@liveworkspace/model-core/civil-dates';
 // SHA-256 in every runtime, secure context or not.
 export { sha256, sha256Fallback } from '@liveworkspace/model-core/sha256';
+export * from './team-utility-kinds';
+export * from './office-team-utility';

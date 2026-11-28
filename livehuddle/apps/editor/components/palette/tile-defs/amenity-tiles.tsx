@@ -5,6 +5,7 @@ import {
   CoffeeMachineIcon,
 } from '@/components/palette/palette-icons';
 import { OfficePodIcon } from '../palette-icons-garden';
+import { FocusLightIcon } from '../palette-icons-team-utility';
 import { NapPodIcon, PhoneBoothIcon, ReceptionDeskIcon } from '../palette-icons-workday';
 import {
   CoatRackIcon,
@@ -23,6 +24,7 @@ import {
   TableLampIcon,
   ToiletCubicleIcon,
   UmbrellaStandIcon,
+  FishTankIcon,
   WashbasinIcon,
 } from '../palette-icons-amenities';
 import { VendingMachineIcon } from '../palette-icons-social';
@@ -108,6 +110,21 @@ export const AMENITY_TILES: PaletteTileDef[] = [
     icon: <DeskLampIcon size={TILE_GLYPH_PX} />,
   },
   {
+    // Focus Light (docs/specs/009-elements/team-pieces.md "Focus Light").
+    id: 'tools:focus-light',
+    tileGroup: 'amenities',
+    blurb: "Glows with its desk's sitter's status",
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Focus Light',
+    caption: 'Focus Light',
+    description:
+      'A small light for a desk: red while whoever sits there is Focusing, in a Meeting, Busy or on Do Not Disturb, green while they are free, off while nobody is there.',
+    filled: true,
+    action: { type: 'shape', kind: 'focus-light' },
+    icon: <FocusLightIcon size={TILE_GLYPH_PX} />,
+  },
+  {
     // Office amenities (docs/specs/009-elements/office-amenities.md).
     id: 'tools:printer',
     tileGroup: 'amenities',
@@ -179,9 +196,24 @@ export const AMENITY_TILES: PaletteTileDef[] = [
     description:
       'A round stand of three furled umbrellas, for beside the door. Characters walk round it.',
     filled: true,
-    dividerAfter: true,
     action: { type: 'shape', kind: 'umbrella-stand' },
     icon: <UmbrellaStandIcon size={TILE_GLYPH_PX} />,
+  },
+  {
+    // The Fish Tank (docs/specs/009-elements/fish-tank.md).
+    id: 'tools:fish-tank',
+    tileGroup: 'amenities',
+    blurb: 'A lit tank of fish',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Fish Tank',
+    caption: 'Fish Tank',
+    description:
+      'A lit aquarium on a wooden stand, its fish swimming, bubbles rising and plants swaying. Characters walk round its stand.',
+    filled: true,
+    dividerAfter: true,
+    action: { type: 'shape', kind: 'fish-tank' },
+    icon: <FishTankIcon size={TILE_GLYPH_PX} />,
   },
   {
     // Water Cooler (docs/specs/009-elements/office.md).

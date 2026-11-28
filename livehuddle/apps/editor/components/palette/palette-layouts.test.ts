@@ -124,11 +124,13 @@ describe('palette layouts', () => {
       'tools:floor-lamp',
       'tools:table-lamp',
       'tools:desk-lamp',
+      'tools:focus-light',
       'tools:printer',
       'tools:copier',
       'tools:lockers',
       'tools:coat-rack',
       'tools:umbrella-stand',
+      'tools:fish-tank',
       'tools:water-cooler',
       'tools:coffee-machine',
       'tools:vending-machine',
@@ -144,7 +146,7 @@ describe('palette layouts', () => {
     ]);
     const amenities = paletteCategories().find((c) => c.id === 'collab-amenities')!;
     expect(amenities.tiles!.filter((t) => t.dividerAfter).map((t) => t.id)).toEqual([
-      'tools:umbrella-stand',
+      'tools:fish-tank',
       'tools:kettle',
     ]);
     // Play holds the Bar, and it and Garden list their named groups
@@ -159,10 +161,13 @@ describe('palette layouts', () => {
       'tools:foosball-table',
       'tools:arcade-machine',
       'tools:dartboard',
+      'tools:chess-table',
       'tools:treadmill',
       'tools:weight-bench',
       'tools:jukebox',
       'tools:fireplace',
+      'tools:karaoke-mic',
+      'tools:balloons',
       'tools:pet-bed',
     ]);
     const dividers = (id: string) =>
@@ -172,40 +177,52 @@ describe('palette layouts', () => {
         .map((t) => t.id);
     expect(dividers('collab-recreation')).toEqual([
       'tools:drinks-fridge',
-      'tools:dartboard',
+      'tools:chess-table',
       'tools:weight-bench',
     ]);
     expect(tileIds('collab-garden')).toEqual([
       'tools:outdoor-plant',
       'tools:tree',
+      'tools:garden-bed',
       'tools:grass',
       'tools:garden-path',
       'tools:road',
+      'tools:bridge',
       'tools:garden-fence',
+      'tools:street-lamp',
       'tools:bench',
       'tools:picnic-table',
       'tools:hammock',
       'tools:garden-umbrella',
       'tools:fountain',
       'tools:pond',
+      'tools:river',
       'tools:swimming-pool',
       'tools:campfire',
       'tools:car-park',
       'tools:bike-rack',
+      'tools:train-line',
+      'tools:train-platform',
+      'tools:bus-stop',
+      'tools:food-truck',
     ]);
     expect(dividers('collab-garden')).toEqual([
       'tools:grass',
-      'tools:garden-fence',
+      'tools:street-lamp',
       'tools:garden-umbrella',
       'tools:campfire',
+      'tools:bike-rack',
     ]);
     expect(paletteCategoryOffered('collab-bar')).toBe(false);
     expect(tileIds('collab-meeting')).toEqual([
       'tools:screen',
       'tools:room-sign',
       'tools:notice-board',
+      'tools:whiteboard',
+      'tools:whiteboard-easel',
       'tools:world-clock',
       'tools:calendar-wall',
+      'tools:plan-board',
       'tools:suggestion-box',
       'tools:photo-wall',
       'tools:poster',

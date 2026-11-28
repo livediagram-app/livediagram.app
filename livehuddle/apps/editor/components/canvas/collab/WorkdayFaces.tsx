@@ -24,6 +24,7 @@ import { pieceBubbleSide, pieceBubbleStyle, useSideInView } from '@/lib/piece-bu
 import { Overlay } from './SocialFaces';
 import type { ChairSitter } from './FurnitureView';
 import { PetDog } from './OfficeDog';
+import { HotDeskLightDot } from './HotDeskLightDot';
 
 export { dogOffset } from './OfficeDog';
 
@@ -136,6 +137,7 @@ export function WorkdayArt({
           h={card.h}
           y={hotDeskCardY(box, grid, sitters, card)}
           middle={middle}
+          deskId={id}
         />
       );
     }
@@ -237,9 +239,12 @@ function DeskCard({
   h,
   y,
   middle,
+  deskId,
 }: {
   text: string;
   held: boolean;
+  // The desk, for its status dot (team-pieces.md "Focus Light" "Automatically on a Hot Desk").
+  deskId?: string;
   // The desk's own card on the drawing as shown.
   x: number;
   w: number;
@@ -286,6 +291,9 @@ function DeskCard({
       >
         {text}
       </text>
+      {deskId ? (
+        <HotDeskLightDot deskId={deskId} cx={middle - raised / 2 + 5} cy={y + h / 2} />
+      ) : null}
     </g>
   );
 }
