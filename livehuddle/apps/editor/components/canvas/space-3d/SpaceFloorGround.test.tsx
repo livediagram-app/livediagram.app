@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SCENE_DRAW_KEY } from '@/lib/workbench-keys';
 
 const gl = vi.hoisted(() => ({
   ground: null as null | {
@@ -126,6 +127,20 @@ describe('SpaceFloorGround', () => {
     expect(gl.ground.setTile).toHaveBeenCalledTimes(2);
     expect(frames.wakes).toBeGreaterThan(woken);
     view.unmount();
+  });
+
+  it("draws nothing under the test suite's switch, leaving the page floor", async () => {
+    localStorage.setItem(SCENE_DRAW_KEY, 'off');
+    try {
+      gl.ground = { setTile: vi.fn(), draw: vi.fn(), dispose: vi.fn() };
+      const { main, view } = mount();
+      await act(async () => {});
+      expect(frames.run).toBeNull();
+      expect(main.hasAttribute(FLOOR_GROUND_ATTR)).toBe(false);
+      view.unmount();
+    } finally {
+      localStorage.removeItem(SCENE_DRAW_KEY);
+    }
   });
 
   it('leaves the page floor where WebGL 2 is missing', async () => {

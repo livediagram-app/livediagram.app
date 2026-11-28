@@ -15,6 +15,7 @@ import {
   type GroundLook,
 } from '@/lib/space-3d/floor-ground';
 import { eachFrameEnd, type FrameLoop } from '../real-3d/frame-end';
+import { sceneDrawOff } from '@/lib/real-3d/scene-draw-switch';
 import { createFloorGround, type FloorGround } from './floor-ground-gl';
 import { useSpaceArea } from './useSpaceArea';
 
@@ -86,7 +87,8 @@ export default function SpaceFloorGround({
   useEffect(() => {
     const canvas = canvasRef.current;
     const main = canvas?.parentElement;
-    if (!canvas || !main) return;
+    // The test suite's switch draws no WebGL (3d-engine.md "The test suite's switch"): the page floor stays.
+    if (!canvas || !main || sceneDrawOff()) return;
     const ground = createFloorGround(canvas);
     if (!ground) return;
     groundRef.current = ground;
