@@ -1,3 +1,4 @@
+import { mountsOnWall } from '@livehuddle/document';
 import { useViewportStore } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import type { MarqueeState } from '@liveworkspace/workbench/components/canvas/MarqueeRect';
 import type { ReadableStore } from '@liveworkspace/workbench/lib/state-store';
@@ -124,7 +125,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
     canvasTool,
     documentName,
     drawDrag,
-    drawHover,
+    drawHover: pointerHover,
     elements,
     handleDockButtonClick,
     handleSetZoom,
@@ -167,6 +168,10 @@ export function CanvasChrome(props: CanvasChromeProps) {
   const { snapGuides, distGuides, snapTargets } = useSnapGuides(snapGuideStore);
   // A tick as a move catches an alignment guide (Android; @liveworkspace/workbench/lib/haptics).
   useSnapHaptic(snapGuides.length > 0);
+  // A wall piece never lands under the pointer but on the wall face it snaps to, which its preview shows, so the
+  // pointer's snap dot and its guides would point somewhere it won't go (QA 2026-11-29, wall-pieces.md).
+  const drawHover =
+    pendingDraw?.type === 'shape' && mountsOnWall(pendingDraw.kind) ? null : pointerHover;
   const { alignGuides, allSnapTargets } = computeDrawGuides({
     drawDrag,
     pendingDraw,

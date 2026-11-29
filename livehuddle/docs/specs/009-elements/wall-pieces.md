@@ -43,7 +43,9 @@ other places").
 - **One already on a wall stays where it is**: its middle along the wall and its edge within 24 px of the wall's
   face (or anywhere on a back wall's standing face), on the room's side of it.
 - **No wall on the board**: it is placed where it was dropped, as before.
-- The preview while placing shows where it will land.
+- The preview while placing shows where it will land, hung as it will hang: flat on a back wall, edge on against a
+  side wall (QA 2026-11-29: a Dartboard's preview floated face on beside a side wall it then hung on edge on). The
+  pointer's snap dot and its alignment guides step aside for a wall piece, which never lands under the pointer.
 
 ## Templates
 
