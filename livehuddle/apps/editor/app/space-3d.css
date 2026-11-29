@@ -361,6 +361,14 @@
 [data-real-3d] [data-real-3d-modelled] {
   pointer-events: none;
 }
+/* The scene marks a selected model with its box's edges (selection-marks.ts), so the flat box's own selection ring
+   (and any drop shadow, which the model casts for itself) would be a second outline on the floor beside it (QA
+   2026-11-29: a multi-selection showed a blue box and a green ring around every piece). A collaborator's selection is
+   an outline, not a shadow, so it still shows. */
+[data-real-3d] [data-space-stands]:not([data-space-stands='inside'], [data-space-stands='raised']),
+[data-real-3d] [data-real-3d-modelled] {
+  box-shadow: none !important;
+}
 [data-real-3d]
   [data-space-stands]:not([data-space-stands='inside'], [data-space-stands='raised'])
   > *,

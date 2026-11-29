@@ -479,7 +479,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   wall in your way slides down over 320 ms and grows back only once it has been out of your way for 450 ms, so a pan
   past it never flickers it; a roof lifts and fades over 380 ms and settles back the same way.
 - Selection outlines and handles lie on the floor around the piece's footprint; menus and the building strip stay
-  flat over the view. A selected Room or Corridor is outlined on its floor with its four edge grips marked, drawn over
+  flat over the view. A piece that stands as a model is marked once, by its model's box drawn in the selection
+  colour; its flat box draws no ring of its own beside it (QA 2026-11-29: a multi-selection showed a blue box and a
+  green ring around every piece). A collaborator's selection still outlines it in their colour. A selected Room or Corridor is outlined on its floor with its four edge grips marked, drawn over
   the scene: its walls stand over its edges, where the grips are, and hid them (QA 2026-11-28: a selected room showed
   no outline and could be resized only by finding its grips blind). They follow it as it is moved or resized.
 - **The selection toolbar stays over the piece as drawn** (the owner, 2026-11-27: "the element toolbar needs to stay on
