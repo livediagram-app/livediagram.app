@@ -70,7 +70,7 @@ The meeting palette is livehuddle's one palette, in order:
   - **Perks**: Plant, Bookshelf, Water Cooler, Coffee Machine and Vending Machine.
   - **Play**: **Bar** (Bar, Bar Stool, Drinks Cabinet, Drinks Fridge), **Games** (Ping-Pong Table, Pool
     Table, Foosball Table, Arcade Machine, Dartboard), **Lounge** (Jukebox, Fireplace). There is no Bar category (owner, 2026-11-06).
-  - **Garden**: **Plants** (Outdoor Plant, Tree, Grass), **Paths and Fences** (Garden Path, Garden Fence),
+  - **Garden**: **Plants** (Outdoor Plant, Tree, Grass), **Paths** (Garden Path, Garden Fence),
     **Furniture** (Bench, Picnic Table, Hammock, Garden Umbrella), **Features** (Fountain, Pond, Campfire).
   - **Meet**, as [The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories) lists it.
   - **Travel**, in a band of its own: Portal, Avatar Pad, Directory, Elevator and the Avatar Button.

@@ -34,7 +34,7 @@ its own beside it), and `plant`, `bookshelf`,
 [Office amenities](office-amenities.md#where-they-live) group them under Office, Kitchen and Restroom. `office-pod`
 joins **Seats**; `bar`, `bar-stool`, `drinks-cabinet` and `drinks-fridge` are **Play**'s **Bar** group (Bar
 was a category of its own until 2026-11-06), and `outdoor-plant`, `tree`, `garden-path`, `grass` and `garden-fence` are
-**Garden**'s **Plants** and **Paths and Fences** groups
+**Garden**'s **Plants** and **Paths** groups
 ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
 Every one is drawn from the room's camera like the furniture ([Chair](chair.md#facing)): upright, legs and
 pots on the ground, a contact shadow below. Each is an ordinary element otherwise: move, resize, group, copy,

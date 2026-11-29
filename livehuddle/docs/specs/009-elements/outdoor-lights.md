@@ -16,8 +16,8 @@ of warm light by night, so a team's evening walk round the campus reads as a rea
 
 ## Where they live
 
-**Garden** (`collab-garden`), in a group of their own, **Lights**, after **Paths and Fences**: Street Lamp (moved here
-from Paths and Fences), Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch.
+**Garden** (`collab-garden`), in a group of their own, **Lights**, after **Paths**: Street Lamp (moved here
+from Paths), Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch.
 
 Shape kinds: `lamppost`, `festoon-lights`, `bollard-light`, `lantern`, `garden-torch`.
 

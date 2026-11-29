@@ -20,7 +20,7 @@ Derived from [Road](../road.md).
 | `apps/editor/components/canvas/PieceArt.tsx`                                             | `hasPieceArt('road')` and its case                                                                                |
 | `apps/editor/components/palette/tile-defs/leisure-tiles.tsx`                             | The `tools:road` tile (Garden)                                                                                    |
 | `apps/editor/components/palette/palette-icons-garden.tsx`                                | `RoadIcon`                                                                                                        |
-| `apps/editor/components/palette/space-category-groups.ts`                                | `tools:road` after `tools:garden-path` in **Paths and Fences**                                                    |
+| `apps/editor/components/palette/space-category-groups.ts`                                | `tools:road` after `tools:garden-path` in **Paths**                                                               |
 | `apps/editor/lib/palette-tile-keywords.ts`                                               | Its search words                                                                                                  |
 | `apps/editor/lib/avatar-click-intent.ts`                                                 | `road: W` (walk to the clicked point)                                                                             |
 | `apps/editor/lib/real-3d/scene-grass.ts`, `lib/space-3d/space-3d-walls.ts`               | `road` covers grass                                                                                               |
@@ -128,7 +128,7 @@ Derived from [Road](../road.md).
 | A turn swaps the sides about the middle                        | `office-road.test.ts`                                              |
 | Floor, walkable, flat, covers grass                            | `office-road.test.ts`, `packages/avatar` `office-geometry.test.ts` |
 | Template roads stay out of rooms                               | `packages/templates/src/template-3d-fit.test.ts`                   |
-| The tile sits in Paths and Fences                              | `apps/editor/components/palette/category-flyout-groups.test.ts`    |
+| The tile sits in Paths                                         | `apps/editor/components/palette/category-flyout-groups.test.ts`    |
 
 ## Constants and configuration
 

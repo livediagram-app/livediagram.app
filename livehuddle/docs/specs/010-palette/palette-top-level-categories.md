@@ -28,7 +28,7 @@ question somebody building a Space asks, in the Meet band (Travel in a band of i
 | **Rooms**  | `collab-rooms`      | **Build**: Room, Room Builder, Door; **Floor**: Fence, Stage, Stage Curtains, Podium, Office Pod, Phone Booth, Nap Pod, Reception Desk, Rug, Pillar, Column ([Venue pieces](../009-elements/venue-pieces.md#where-they-live), [Workday pieces](../009-elements/workday-pieces.md#where-they-live))                                                                                                     | How is the floor laid out?       |
 | **Perks**  | `collab-amenities`  | In three groups ([Office amenities](../009-elements/office-amenities.md#where-they-live)): Office (Plant, Bookshelf, Floor Lamp, Table Lamp, Desk Lamp, Printer, Copier, Lockers, Coat Rack, Umbrella Stand), Kitchen (Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle), Restroom (the Restroom preset, Toilet Cubicle, Washbasin, Hand Dryer) | What makes it feel like a place? |
 | **Play**   | `collab-recreation` | **Bar**: Bar, Bar Stool, Drinks Cabinet, Drinks Fridge; **Games**: Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Chess Table; **Gym**: Treadmill, Weight Bench; **Lounge**: Jukebox, Fireplace, Karaoke Mic, Balloons, Pet Bed ([Gathering pieces](../009-elements/gathering-pieces.md#where-they-live))                                                                     | Where do people unwind?          |
-| **Garden** | `collab-garden`     | **Plants**: Outdoor Plant, Tree, Team Garden, Grass; **Paths and Fences**: Garden Path, Road, Garden Fence; **Furniture**: Bench, Picnic Table, Hammock, Garden Umbrella; **Features**: Fountain, Pond, Swimming Pool, Campfire; **Parking**: Car Park, Bike Rack                                                                                                                                      | Can we take it outside?          |
+| **Garden** | `collab-garden`     | **Plants**: Outdoor Plant, Tree, Team Garden, Grass; **Paths**: Garden Path, Road, Garden Fence; **Furniture**: Bench, Picnic Table, Hammock, Garden Umbrella; **Features**: Fountain, Pond, Swimming Pool, Campfire; **Parking**: Car Park, Bike Rack                                                                                                                                                 | Can we take it outside?          |
 | **Meet**   | `collab-meeting`    | Screen, Room Sign, Notice Board, Clock, Calendar Wall, Suggestion Box, Team Photo Wall, Poster, Timer, Stopwatch ([Team pieces](../009-elements/team-pieces.md#where-they-live))                                                                                                                                                                                                                       | What does a meeting room need?   |
 | **Travel** | `collab-travel`     | Portal, Avatar Pad, Directory, Signpost, Elevator, Stairs, Avatar Button                                                                                                                                                                                                                                                                                                                               | How do people get somewhere?     |
 
@@ -71,17 +71,17 @@ The owner (2026-11-06): "Sub categorise the garden elements in the palette popov
 Categories into Recreation, then subcategorise". A flyout that mixes kinds of piece reads as a list of named groups,
 each under its heading, in this order:
 
-| Category   | Group                | Tiles                                                                  |
-| ---------- | -------------------- | ---------------------------------------------------------------------- |
-| **Rooms**  | **Build**            | Room, Room Builder, Door                                               |
-|            | **Floor**            | Fence, Stage, Office Pod, Rug                                          |
-| **Play**   | **Bar**              | Bar, Bar Stool, Drinks Cabinet, Drinks Fridge                          |
-|            | **Games**            | Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard |
-|            | **Lounge**           | Jukebox, Fireplace                                                     |
-| **Garden** | **Plants**           | Outdoor Plant, Tree, Grass                                             |
-|            | **Paths and Fences** | Garden Path, Road, Garden Fence                                        |
-|            | **Furniture**        | Bench, Picnic Table, Hammock, Garden Umbrella                          |
-|            | **Features**         | Fountain, Pond, Campfire                                               |
+| Category   | Group         | Tiles                                                                  |
+| ---------- | ------------- | ---------------------------------------------------------------------- |
+| **Rooms**  | **Build**     | Room, Room Builder, Door                                               |
+|            | **Floor**     | Fence, Stage, Office Pod, Rug                                          |
+| **Play**   | **Bar**       | Bar, Bar Stool, Drinks Cabinet, Drinks Fridge                          |
+|            | **Games**     | Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard |
+|            | **Lounge**    | Jukebox, Fireplace                                                     |
+| **Garden** | **Plants**    | Outdoor Plant, Tree, Grass                                             |
+|            | **Paths**     | Garden Path, Road, Garden Fence                                        |
+|            | **Furniture** | Bench, Picnic Table, Hammock, Garden Umbrella                          |
+|            | **Features**  | Fountain, Pond, Campfire                                               |
 
 - **Names** are Title Case and short, as the other flyouts' groups (Basics, Flowchart, Code); never two names joined by "and".
 - **Play leads with the Bar**: its four pieces are the most furnished (a Rooftop Bar, a Cafe, a hotel lobby),

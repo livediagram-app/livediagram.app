@@ -25,11 +25,11 @@ little life while nobody is moving.
 All five are in the palette's **Garden** category
 ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)):
 
-| Group            | Tiles                                                            |
-| ---------------- | ---------------------------------------------------------------- |
-| Paths and Fences | ... Road, **Bridge**, Garden Fence                               |
-| Features         | ... Pond, **River**, Swimming Pool, Campfire                     |
-| Street           | **Train Line**, **Train Platform**, **Bus Stop**, **Food Truck** |
+| Group    | Tiles                                                            |
+| -------- | ---------------------------------------------------------------- |
+| Paths    | ... Road, **Bridge**, Garden Fence                               |
+| Features | ... Pond, **River**, Swimming Pool, Campfire                     |
+| Street   | **Train Line**, **Train Platform**, **Bus Stop**, **Food Truck** |
 
 Shape kinds: `river`, `bridge`, `train-line` (its `variant` `plain` or `platform`), `bus-stop`, `food-truck`.
 
