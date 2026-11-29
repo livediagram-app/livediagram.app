@@ -93,7 +93,10 @@ Derived from [the Receptionist](../receptionist.md). The spec decides; this file
   up. No viewport store (a test), or the tries spent: the rules below place it where it is.
 - In 3D the camera's depth scales the card too: the pass scales it back by `fit` (`r.width / offsetWidth`, kept in
   state and multiplied into the dialog's `scale(fit / zoom)`), so it reads at its flat size and its screen px are its
-  own px for the nudge, lift and caps.
+  own px for the nudge, lift and caps. Only the card over his head wears `fit`: a card still under his feet (the flat
+  view's place, as the 3D view turns on) keeps its `fit` for that pass, which puts it over his head, and the next pass
+  fits it; a fit measured there scaled itself on every pass and never settled ("Maximum update depth exceeded" on a
+  phone's load). `fit` stays within `FIT_RANGE` (0.25 to 4), and a pass that finds the same box sets no state.
 - A height cap never leaves fewer than `MIN_LIST_H` (160 px) of its scroller, beside him, over his head or trimmed
   clear of a keep-clear box.
 - The card goes under his feet (flat only) only when the room over his head is still short after the pans, there is

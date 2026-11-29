@@ -5,12 +5,18 @@
 /** The stick's gap over the bottom row, and from the canvas's bottom edge when the row leaves its corner free. */
 export const STICK_ROW_GAP_PX = 12;
 export const STICK_EDGE_PX = 16;
+/**
+ * How far the stick reaches past its pad at most: the run rim (`ring-4`, drawn outside the box) and the knob at the rim
+ * (its 28 px radius 40 px out passes the pad's 64 by 4). The gap over the row is kept from that outer edge.
+ */
+export const STICK_OUTSET_PX = 4;
 
 type Rect = { left: number; right: number; top: number; bottom: number };
 
 /**
  * The stick's bottom offset in px from the canvas's bottom edge: STICK_EDGE_PX, or STICK_ROW_GAP_PX over the highest of
- * the row's items that reach under the stick's columns (from `stickLeft` to `stickRight`, with the gap either side).
+ * the row's items that reach under the stick's columns (from `stickLeft` to `stickRight`, with the gap either side),
+ * kept from the stick's outer edge (STICK_OUTSET_PX past its pad).
  * Every rect is in the same screen px; `canvasBottom` is the canvas's bottom edge.
  */
 export function stickBottom(m: {
@@ -22,12 +28,15 @@ export function stickBottom(m: {
   let top = Infinity;
   for (const r of m.items) {
     if (r.right - r.left <= 0 || r.bottom - r.top <= 0) continue;
-    if (r.left >= m.stickRight + STICK_ROW_GAP_PX || r.right <= m.stickLeft - STICK_ROW_GAP_PX)
-      continue;
+    const reach = STICK_ROW_GAP_PX + STICK_OUTSET_PX;
+    if (r.left >= m.stickRight + reach || r.right <= m.stickLeft - reach) continue;
     top = Math.min(top, r.top);
   }
   if (top === Infinity) return STICK_EDGE_PX;
-  return Math.max(STICK_EDGE_PX, Math.round(m.canvasBottom - top + STICK_ROW_GAP_PX));
+  return Math.max(
+    STICK_EDGE_PX,
+    Math.round(m.canvasBottom - top + STICK_ROW_GAP_PX + STICK_OUTSET_PX),
+  );
 }
 
 /**

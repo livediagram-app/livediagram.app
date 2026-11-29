@@ -103,7 +103,8 @@ Derived from [Avatar mode](../avatar-mode.md) "Walking" (the walk stick, Work Tr
 - Travel: 40 px (`STICK_TRAVEL_PX`), so the knob's edge passes the pad's by 4 px at the rim, as a real stick's does.
 - The spring back: `transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1)`; none under reduced motion (`useReducedMotion`).
 - Placement: `left: max(16px, safe-area-inset-left)`; `bottom` from `stickBottom` (16 px, or 12 px over the bottom
-  row's items that reach under the stick), with `safe-area-inset-bottom` honoured.
+  row's items that reach under the stick, kept from its outer edge: the run rim and the knob at the rim reach
+  `STICK_OUTSET_PX` past the pad), with `safe-area-inset-bottom` honoured.
 
 ## Accessibility
 
@@ -147,6 +148,7 @@ Derived from [Avatar mode](../avatar-mode.md) "Walking" (the walk stick, Work Tr
 | `STICK_SLOWEST`    | 0.4   | A creep past the dead zone, slower than a walk                      | 0.3 to 0.6 |
 | `STICK_WALK_TO`    | 0.75  | Three quarters out is the size's own walk; the rest of the way runs | 0.6 to 0.9 |
 | `STICK_ROW_GAP_PX` | 12    | The gap over the bottom row, as between the row's lines             | 8 to 16    |
+| `STICK_OUTSET_PX`  | 4     | The run rim's `ring-4`, and the knob at the rim passing the pad     | 4          |
 
 ## Defaults ledger
 
