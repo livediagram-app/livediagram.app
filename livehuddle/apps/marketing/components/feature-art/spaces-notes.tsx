@@ -8,21 +8,17 @@ import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shar
 import { FONT } from '../art-tokens';
 import { TEAM_POD, roomHref } from '../hero-space-cast';
 import { OFFICE } from '../hero-space-places';
+import { OFFICE_DESK as DESK, OFFICE_DESK_ROWS } from './space-crops';
 import { SpaceShot, at } from './space-shot';
-
-const OFFICE_DESKS = [-460, -380, 600, 200] as const;
 
 /** The office's Desks room with one desk singled out, for the cards about working on a piece together. */
 function DesksShot({ children }: { children?: ReactNode }) {
   return (
-    <SpaceShot spec={OFFICE} box={OFFICE_DESKS}>
+    <SpaceShot spec={OFFICE} box={OFFICE_DESK_ROWS}>
       {children}
     </SpaceShot>
   );
 }
-
-// The front row's middle desk (the Virtual Office template's), the one each card singles out.
-const DESK = { x: -271, y: -354, w: 120, h: 112 };
 
 /** See what others are working on: Kit's colour glowing round the desk they picked, their initials on its corner. */
 export function SelectedPieceArt() {

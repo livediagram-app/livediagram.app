@@ -10,15 +10,15 @@ import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shar
 import { FONT } from '../art-tokens';
 import { TEAM_POD } from '../hero-space-cast';
 import { OFFICE } from '../hero-space-places';
+import {
+  OFFICE_CORRIDOR,
+  OFFICE_DESKS,
+  OFFICE_MEETING,
+  POD_FLOOR,
+  POD_PAD,
+  POD_TABLE,
+} from './space-crops';
 import { SpaceShot, SpeechBubble, at, overHeadOf, shotPoint } from './space-shot';
-
-// The crops, [x, y, width, height] in each template's canvas coordinates, about the card frame's 3:1.
-// The whole table, the back row's chips over it and the front row's feet.
-const POD_TABLE = [-410, -240, 690, 220] as const;
-// High enough that the chips over the two at their desks show whole, under the room's name.
-const OFFICE_DESKS = [-375, -542, 470, 170] as const;
-const OFFICE_MEETING = [400, -548, 680, 215] as const;
-const OFFICE_CORRIDOR = [-140, -250, 720, 240] as const;
 
 /** A small pill on the board: a place's name, a view being followed (over the head's name chip). */
 function Pill({
@@ -57,27 +57,24 @@ function Pill({
   );
 }
 
-/** Walk in as yourself: Priya on her way to the table, a click ring where she is heading. */
+/** Walk in as yourself: Priya on her way to her place behind the table, a click ring where she is heading. */
 export function WalkInArt() {
-  const to = { x: 51, y: -27 };
+  const to = shotPoint(TEAM_POD, { name: 'Priya' });
+  const from = { x: -150, y: to.y };
   return (
     <SpaceShot
       spec={TEAM_POD}
-      box={[-205, -201, 520, 210]}
-      cast={[
-        { name: 'Maya' },
-        { name: 'Priya', still: 'walk-right-0', x: -105, y: 9 },
-        { name: 'Sam' },
-      ]}
+      box={POD_TABLE}
+      cast={[{ name: 'Priya', still: 'walk-right-0', ...from }, { name: 'Sam' }, { name: 'Leo' }]}
       under={
         <g>
           <path
-            d={`M-130 80 H${to.x} V${to.y + 6}`}
+            d={`M${from.x + 34} ${from.y} H${to.x - 22}`}
             fill="none"
             strokeWidth={3}
             strokeDasharray="6 7"
             className="fa-a-draw stroke-pink-400"
-            style={{ '--len': 260 } as CSSProperties}
+            style={{ '--len': 150 } as CSSProperties}
           />
           <ellipse
             cx={to.x}
@@ -132,13 +129,14 @@ export function FourSpacesArt() {
   );
 }
 
-/** Spaces that open walking: Maya arriving on the Avatar Pad by the door in a beam of light. */
+/** Spaces that open walking: Maya arriving on the Avatar Pad in a beam of light. */
 export function ArriveArt() {
-  const p = { x: -212, y: 207 };
+  // The template's Avatar Pad (x -479..-351, y 113..193), which the room drawing leaves out for the card to draw.
+  const p = { x: -415, y: 165 };
   return (
     <SpaceShot
       spec={TEAM_POD}
-      box={[-472, 67, 520, 200]}
+      box={POD_PAD}
       cast={[{ name: 'Maya', still: 'stand', x: p.x, y: p.y }]}
       under={
         <g>
@@ -180,8 +178,8 @@ export function FurnitureArt() {
 
 /** Fences and portals: step into one portal on the corridor and come out of its partner. */
 export function PortalArt() {
-  const a = { x: -7, y: -62 };
-  const b = { x: 515, y: -62 };
+  const a = { x: 6, y: -40 };
+  const b = { x: 515, y: -40 };
   const ring = (p: { x: number; y: number }, delay: number) => (
     <g className="fa-a-pop" style={at(delay)}>
       <ellipse
@@ -223,13 +221,13 @@ export function EveryoneArt() {
   return (
     <SpaceShot
       spec={TEAM_POD}
-      box={[-420, 8, 600, 192]}
+      box={POD_FLOOR}
       cast={[
-        { name: 'Maya', still: 'walk-up-0', x: -150, y: 128 },
-        { name: 'Sam', still: 'walk-up-1', x: -212, y: 180 },
-        { name: 'Priya', still: 'walk-right-1', x: -74, y: 150 },
-        { name: 'Ana', still: 'walk-right-0', x: 40, y: 172 },
-        { name: 'Leo', still: 'walk-up-0', x: 104, y: 136 },
+        { name: 'Maya', still: 'walk-up-0', x: -280, y: 128 },
+        { name: 'Sam', still: 'walk-up-1', x: -342, y: 180 },
+        { name: 'Priya', still: 'walk-right-1', x: -204, y: 150 },
+        { name: 'Ana', still: 'walk-right-0', x: -90, y: 172 },
+        { name: 'Leo', still: 'walk-up-0', x: -26, y: 136 },
       ]}
     />
   );
@@ -270,9 +268,9 @@ export function BubbleArt() {
 /** Wave, cheer and dance: Leo's cheer and Sam's wave at the stand-up, and a burst over the table. */
 export function ReactArt() {
   const bursts = [
-    ['🎉', -40, -165, 0.3],
-    ['✨', 60, -185, 0.6],
-    ['🎉', 150, -160, 0.9],
+    ['🎉', -30, -67, 0.3],
+    ['✨', 70, -87, 0.6],
+    ['🎉', 160, -62, 0.9],
   ] as const;
   return (
     <SpaceShot
@@ -305,7 +303,7 @@ export function ReactArt() {
 
 /** A view that keeps up, or follows a teammate's: the screen's edge travelling with a character down the corridor. */
 function ViewFrame({ following }: { following?: string }) {
-  const p = { x: 316, y: -76 };
+  const p = { x: 316, y: -40 };
   return (
     <SpaceShot
       spec={OFFICE}
