@@ -86,7 +86,8 @@ export function steerPace(held: SteerHeld): number {
 }
 
 /** What the stick tells the walk: a new press, a push, or the thumb lifted. */
-export type StickEvent = { kind: 'press' } | { kind: 'move'; push: StickPush } | { kind: 'release' };
+export type StickEvent =
+  { kind: 'press' } | { kind: 'move'; push: StickPush } | { kind: 'release' };
 
 let listener: ((event: StickEvent) => void) | null = null;
 

@@ -13,6 +13,7 @@ import {
   STICK_SLOWEST,
   STICK_TRAVEL_PX,
   STICK_WALK_TO,
+  type StickEvent,
 } from './walk-stick';
 import { AVATAR_RUN_FACTOR } from './walk';
 
@@ -86,7 +87,7 @@ describe('steering: the stick over the arrows', () => {
 
 describe('the stick channel', () => {
   it('reaches the one listener, and nobody once it stops', () => {
-    const heard = vi.fn();
+    const heard = vi.fn<(event: StickEvent) => void>();
     const stop = listenToStick(heard);
     pressStick();
     moveStick({ x: 0.5, y: 0 });

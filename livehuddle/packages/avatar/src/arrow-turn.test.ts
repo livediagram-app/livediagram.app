@@ -14,7 +14,7 @@ describe('arrow keys steer by the screen (3d-view.md "Turning the camera")', () 
   });
 });
 
-describe('the walk stick steers by the camera\'s exact turn (blueprints/walk-stick.md)', () => {
+describe("the walk stick steers by the camera's exact turn (blueprints/walk-stick.md)", () => {
   afterEach(() => setArrowTurn(0));
   const near = (p: { x: number; y: number }, x: number, y: number) => {
     expect(p.x).toBeCloseTo(x);
