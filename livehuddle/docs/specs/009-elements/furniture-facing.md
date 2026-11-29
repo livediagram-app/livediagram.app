@@ -108,8 +108,10 @@ Left**), or a facing picked outright from the element menu.
   dragging the tile** onto the canvas. A browser's own drag hears no keys, so the tile of a piece that turns is
   carried by the pointer instead: press, move and release over the canvas, exactly as a drag looks and feels, with the
   same preview, the same alignment snap and guides, and the same drop. Released over a panel, the palette or off the
-  canvas, it places nothing; **Escape** puts it down. On a touch screen the tile drags as before and the piece is
-  turned from its menu once placed.
+  canvas, it places nothing; **Escape** puts it down. As with a drag, the category's flyout fades while the piece is
+  carried, so a release on the canvas under it lands there, and it closes on the release (it stayed faded over the
+  canvas until 2026-11-29: the carry ends without the browser's dragend the flyout waited for). On a touch screen the
+  tile drags as before and the piece is turned from its menu once placed.
 - While a piece is being placed, Space turns it and does nothing else: it neither pans the canvas nor starts editing
   the selected element's label. With nothing being placed Space is the pan key and the label key, as before.
 - The turn lasts while the tile stays armed (placing several sofas in a row faces each the same way) and is forgotten

@@ -332,6 +332,30 @@ describe('a tile’s side panel', () => {
     fireEvent.dragEnd(side()!);
     expect(side()).toBeNull();
   });
+
+  // A piece that turns is carried by the pointer: its tile cancels the browser's drag, so no dragend follows the
+  // dragstart the flyout hears, and the flyout stayed faded over the canvas (livehuddle, 2026-11-29).
+  it('closes on the release of a carried tile, which has no dragend', () => {
+    show();
+    open('Build');
+    fireEvent.click(tileIn(flyout(), 'Card'));
+    fireEvent.dragStart(side()!);
+    expect(side()!.className).toContain('opacity-30');
+    fireEvent.pointerUp(window);
+    expect(side()).toBeNull();
+  });
+
+  it('waits for the dragend of a browser drag, which cancels the press', () => {
+    show();
+    open('Build');
+    fireEvent.click(tileIn(flyout(), 'Card'));
+    fireEvent.dragStart(side()!);
+    fireEvent.pointerCancel(window);
+    fireEvent.pointerUp(window);
+    expect(side()!.className).toContain('opacity-30');
+    fireEvent.dragEnd(side()!);
+    expect(side()).toBeNull();
+  });
 });
 
 describe('the keyboard', () => {
