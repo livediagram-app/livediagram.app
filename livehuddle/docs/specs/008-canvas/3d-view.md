@@ -511,6 +511,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   A collaborator's live drag is drawn the same way on your screen: what they move is lifted and slid, the rest held
   until their move lands (CI, 2026-11-28: a 250-piece drag rebuilt every model on the collaborator's screen for each
   of their moves and froze the page).
+- **A rebuilt wall keeps its cut-away.** When the walls are built again (a room resized, a wall drawn, an undo), a wall
+  that was cut down stays cut down and one fading goes on from where it was, never standing back up first (QA
+  2026-11-29: the front wall of a room being resized stood up over it for the whole drag, and fell again on release).
 - **The selection lands with the piece.** As a drag ends the scene is rebuilt from the board, so the selection's box and
   the pieces' press targets are where they landed; what the drag lifted gives back only what the rebuild has not
   replaced (the owner, 2026-11-29: "the blue box around a selected element sometimes stays in the original position
