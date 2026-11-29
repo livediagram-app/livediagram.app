@@ -2,9 +2,12 @@
 
 Status: **approved** (owner, 2026-11-07). Every piece of furniture with a front can face four ways, and turning it
 turns everything about it: its drawing, its seats and the way its sitters face, what blocks walking, and its live
-face. The facing tiles in a placed piece's menu section and the Rotate commands in Search turn it; **Space** turns a
-piece while it is being placed. The selection toolbar's Rotate buttons went on 2026-11-27 (owner: "remove rotation";
-[Element looks, layers, opacity and rotation](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)).
+face. The selection toolbar's **Rotate Left** and **Rotate Right**, **R** and **Shift+R**, the facing tiles in a placed
+piece's menu section and the Rotate commands in Search turn it; **Space** turns a piece while it is being placed. The
+toolbar's Rotate buttons went on 2026-11-27 (owner: "remove rotation") and came back on 2026-11-29 as quarter turns of
+a piece that turns (owner: "rotating is annoying atm, I have to go into a menu and then sub menu";
+[Selection popover](../008-canvas/canvas-and-palette.md#selection-popover)). The tiles read **Down**, **Left**, **Up**
+and **Right**.
 
 ## Why
 

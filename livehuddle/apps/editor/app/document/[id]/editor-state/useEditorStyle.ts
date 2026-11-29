@@ -118,6 +118,7 @@ export function useEditorStyle({
 
   return {
     lockSelected,
+    turnSelected,
     view: {
       addRoomSign,
       addSignsToEveryRoom,

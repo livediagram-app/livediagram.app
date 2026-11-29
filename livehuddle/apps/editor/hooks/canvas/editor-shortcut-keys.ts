@@ -81,6 +81,10 @@ export type EditorKeyboardShortcutsDeps = {
   // Shift) and which keys map to which axis; editor-page owns the
   // actual element transform + undo coalescing.
   onNudgeSelection: (dx: number, dy: number) => void;
+  // R turns the selection's pieces a quarter clockwise, Shift+R anticlockwise (docs/specs/009-elements/
+  // furniture-facing.md "A turn"). Returns whether anything turned: a selection with no piece that turns leaves the
+  // key to type-to-edit. Optional: a host without turning leaves R alone.
+  onTurnSelection?: (quarters: -1 | 1) => boolean;
   // Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md Labels): a printable key on a single selected
   // element opens its label editor seeded with that character. Returns
   // true when it took over (so the listener swallows the key) and false
@@ -139,6 +143,11 @@ export const VIEW_TOOL_KEYS: Record<string, ShortcutAction> = {
 // No eraser: livehuddle has none (docs/specs/002-project-scope/not-in-livehuddle.md "Hand, Eraser and Format as modes"). The diagram tools' keys (R, O, D, C, G, A, P and 2 to 7) left with those tools (Work Tracker #423), and
 // F with the Frame (docs/specs/002-project-scope/not-in-livehuddle.md "The Frame"); a press of one does nothing.
 export const EDIT_KEYS: Record<string, ShortcutAction> = {};
+
+// The selection's own plain keys, handled by the listener before type-to-edit because each needs the event (Shift
+// turns the other way): R turns the selected pieces (docs/specs/009-elements/furniture-facing.md "A turn").
+export const TURN_KEY = 'r';
+export const SELECTION_KEYS: readonly string[] = [TURN_KEY];
 
 // Cmd / Ctrl modified shortcuts. Returns true when it consumed the event.
 //

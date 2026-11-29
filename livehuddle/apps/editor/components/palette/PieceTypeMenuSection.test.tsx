@@ -193,14 +193,14 @@ describe('the selection menu’s Type', () => {
 
   it('offers the right-clicked rug’s types, and asks for Persian on its kind', () => {
     const onSetPieceType = openSelectionMenu('rug-b', [door, rug, rug2]);
-    fireEvent.click(tile('Type'));
+    // The menu opens with Type laid open (useContextMenuScaffold).
     fireEvent.click(tile('Persian'));
     expect(onSetPieceType).toHaveBeenCalledExactlyOnceWith('rug', 'persian');
   });
 
   it('offers the right-clicked door’s types in a selection with rugs', () => {
     openSelectionMenu('door', [door, rug]);
-    fireEvent.click(tile('Type'));
+    // Type is laid open as the menu opens.
     expect(tiles()).toContain('Double Door');
     expect(tiles()).not.toContain('Persian');
   });

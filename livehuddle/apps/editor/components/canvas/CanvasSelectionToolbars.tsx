@@ -7,7 +7,9 @@ import {
   isPoster,
   isRetiredElement,
   posterPicture,
+  turnsWithFacing,
 } from '@livehuddle/document';
+import { hasPieceSettings } from '@/lib/piece-settings';
 import { elementMenuAnchor } from '@liveworkspace/workbench/lib/context-menu-anchor';
 import {
   useCanvasSelectionView,
@@ -127,6 +129,17 @@ export function CanvasSelectionToolbars({
   // Size stays a right-click away. No element's toolbar turns or reorders it (not-in-livehuddle.md "Element looks,
   // layers, opacity and rotation").
   const editable = !readOnly && !!selected && !isRetiredElement(selected);
+  // A piece that turns turns from the toolbar in one press, and one with settings of its own opens them in one
+  // (canvas-and-palette.md "Selection popover"; the owner, 2026-11-29: "rotating is annoying atm").
+  const turns =
+    !!selected && editable && selected.type === 'shape' && turnsWithFacing(selected.shape);
+  const { onTurnSelected, onOpenElementTools } = props;
+  const multiTurns =
+    !readOnly &&
+    showMultiToolbar &&
+    elements.some(
+      (el) => multiSelectedIds.has(el.id) && el.type === 'shape' && turnsWithFacing(el.shape),
+    );
   return (
     <>
       {/* SelectionPopover rides on a sibling wrapper that mirrors
@@ -171,6 +184,13 @@ export function CanvasSelectionToolbars({
                 : undefined
             }
             pictureLabel={posterPicture(selected) ? 'Change Picture' : 'Choose Picture'}
+            onTurn={turns && onTurnSelected ? onTurnSelected : undefined}
+            onOpenSettings={
+              selected && editable && onOpenElementTools && hasPieceSettings(selected, elements)
+                ? () => onOpenElementTools(selected.id)
+                : undefined
+            }
+            settingsLabel={selected ? `${elementKindLabel(selected)} Settings` : undefined}
             onDelete={readOnly ? undefined : onDeleteSelected}
             onLock={editable ? props.onLockSelected : undefined}
             onOpenContextMenu={
@@ -233,6 +253,7 @@ export function CanvasSelectionToolbars({
               onFilter={readOnly ? undefined : props.onFilterMultiSelected}
               onExport={props.onExportMultiSelected}
               onLock={readOnly ? undefined : props.onLockSelected}
+              onTurn={multiTurns ? onTurnSelected : undefined}
               onOpenContextMenu={readOnly ? undefined : onOpenMultiContextMenu}
             />
           </FloatingToolbar>

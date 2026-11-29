@@ -380,8 +380,8 @@ rotation, and Layer options and opacity, simplify". A Space is furnished, not dr
 and its Type draw it, and a room the way its Walls and Floor make it. livediagram keeps all of this, and its specs
 there are the ones to read.
 
-- **Gone from the selection toolbar**: **Rotate Left** and **Rotate Right**, and **Bring to Front** and **Send to
-  Back**, on one element and on a multi-selection. The toolbar now holds **More**, **Duplicate**, **Send to Plan**
+- **Gone from the selection toolbar**: **Rotate Left** and **Rotate Right** (back since 2026-11-29 as a piece's
+  quarter turns, below), and **Bring to Front** and **Send to Back**, on one element and on a multi-selection. The toolbar now holds **More**, **Duplicate**, **Send to Plan**
   where it applies, and **Delete** (the Format Painter and Edit Text went later,
   [Format Painter and Clear Styles](#format-painter-and-clear-styles), [Edit Text](#edit-text-on-the-selection-toolbar))
   ([Selection popover](../008-canvas/canvas-and-palette.md#selection-popover)).
@@ -400,6 +400,9 @@ there are the ones to read.
 - **A piece still turns.** Furniture never rotated freely; it faces four ways
   ([Turning furniture](../009-elements/furniture-facing.md)). The four facing tiles in its own menu section and the
   **Rotate Left** / **Rotate Right** commands in Search turn it, and **Space** turns it while it is being placed.
+  **Rotate Left** and **Rotate Right** came back to the selection toolbar as quarter turns of a piece that turns, with
+  **R** and **Shift+R** (the owner, 2026-11-29: "rotating is annoying atm, I have to go into a menu and then sub
+  menu"; [Selection popover](../008-canvas/canvas-and-palette.md#selection-popover)). Free rotation stays gone.
 - **What a Space already holds is kept as it is.** An element keeps its stored colours, opacity, rotation and order:
   they still draw, save and copy, and an undo still restores them. Nothing in livehuddle changes them any more, so no
   migration is needed. A new element lands at the front, as before.

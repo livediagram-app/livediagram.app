@@ -69,7 +69,7 @@ export function ChairMenuSection({
                 {FACING_ARROW[f]}
               </span>
             }
-            label={CHAIR_FACING_LABELS[f].replace('Facing ', '')}
+            label={facingWord(CHAIR_FACING_LABELS[f])}
             active={facing === f}
             onClick={() => onSetFacing(f)}
           />
@@ -78,15 +78,21 @@ export function ChairMenuSection({
       <p className="px-2 pb-1.5 pt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
         {seats ? (
           <>
-            Which way somebody sitting here faces. Walk an Avatar-mode character into the{' '}
-            {noun.toLowerCase()} to sit down.
+            Which way somebody sitting here faces. In Walk, walk into the {noun.toLowerCase()} to
+            sit down. R turns it a quarter.
           </>
         ) : (
-          'Which way its front faces. Rotate Left and Rotate Right on the toolbar turn it a quarter.'
+          'Which way its front faces. Rotate Left and Rotate Right on the toolbar, or R, turn it a quarter.'
         )}
       </p>
     </MenuAccordionSection>
   );
+}
+
+// "Facing down" -> "Down": a tile's label in Title Case, as every menu label is.
+function facingWord(label: string): string {
+  const word = label.replace('Facing ', '');
+  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 // --- Room (docs/specs/009-elements/office.md "Room") -------------------------------------------------

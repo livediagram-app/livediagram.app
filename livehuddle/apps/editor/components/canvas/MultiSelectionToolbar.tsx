@@ -2,6 +2,11 @@ import type { Element } from '@livehuddle/document';
 import { DuplicateIcon, EllipsisIcon, LockIcon, TrashIcon, HoverCard, Glyph } from '@livehuddle/ui';
 import { buildFilterGroups, SelectionFilterMenu } from '@/components/canvas/SelectionFilterMenu';
 import { TOOLBAR_BTN } from '@liveworkspace/workbench/components/canvas/toolbar-buttons';
+import { lucideRotateCcw, lucideRotateCw } from '@liveworkspace/icons/lucide';
+import { lucideGlyph } from '@liveworkspace/ui';
+
+const TurnLeftIcon = lucideGlyph(lucideRotateCcw, 14);
+const TurnRightIcon = lucideGlyph(lucideRotateCw, 14);
 
 type MultiSelectionToolbarProps = {
   // The elements in the multi-selection — drives the Filter Selection menu's
@@ -16,6 +21,9 @@ type MultiSelectionToolbarProps = {
   onExport: () => void;
   // Lock the whole selection (docs/specs/008-canvas/element-locking.md "Locking"): an Editor's; omitted, no button.
   onLock?: () => void;
+  // A quarter turn of every piece in the selection that turns (docs/specs/009-elements/furniture-facing.md "A turn"):
+  // shown while it holds one; the rest stay as they are.
+  onTurn?: (quarters: -1 | 1) => void;
   // Opens the selection-wide context menu (anchored under the ⋯ button).
   // Omitted for view-role, where there's no context menu.
   onOpenContextMenu?: (screenX: number, screenY: number) => void;
@@ -31,6 +39,7 @@ export function MultiSelectionToolbar({
   onFilter,
   onExport,
   onLock,
+  onTurn,
   onOpenContextMenu,
 }: MultiSelectionToolbarProps) {
   // SelectionFilterMenu renders nothing for a single-kind selection, so its
@@ -39,30 +48,42 @@ export function MultiSelectionToolbar({
   const filterable = !!onFilter && buildFilterGroups(selectedElements).length >= 2;
   return (
     <>
-      {onOpenContextMenu ? (
-        <>
-          <HoverCard title="More" description="Open the selection menu.">
-            <button
-              type="button"
-              data-context-menu-trigger
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                onOpenContextMenu(r.left, r.bottom);
-              }}
-              aria-label="More actions"
-              className={TOOLBAR_BTN}
-            >
-              <EllipsisIcon size={14} />
-            </button>
-          </HoverCard>
-          <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
-        </>
-      ) : null}
       {filterable && onFilter ? (
         <>
           <SelectionFilterMenu selectedElements={selectedElements} onFilter={onFilter} />
           {/* Filter narrows WHAT is selected; everything after acts on the
               selection — the divider marks that boundary. */}
+          <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        </>
+      ) : null}
+      {onTurn ? (
+        <>
+          <HoverCard
+            title="Rotate Left"
+            description="Turn every piece that turns a quarter anticlockwise. Shift+R."
+          >
+            <button
+              type="button"
+              onClick={() => onTurn(-1)}
+              aria-label="Rotate Left"
+              className={TOOLBAR_BTN}
+            >
+              <TurnLeftIcon />
+            </button>
+          </HoverCard>
+          <HoverCard
+            title="Rotate Right"
+            description="Turn every piece that turns a quarter clockwise. R."
+          >
+            <button
+              type="button"
+              onClick={() => onTurn(1)}
+              aria-label="Rotate Right"
+              className={TOOLBAR_BTN}
+            >
+              <TurnRightIcon />
+            </button>
+          </HoverCard>
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
       ) : null}
@@ -119,6 +140,25 @@ export function MultiSelectionToolbar({
           <TrashIcon size={14} />
         </button>
       </HoverCard>
+      {onOpenContextMenu ? (
+        <>
+          <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
+          <HoverCard title="More" description="Open the selection menu.">
+            <button
+              type="button"
+              data-context-menu-trigger
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                onOpenContextMenu(r.left, r.bottom);
+              }}
+              aria-label="More actions"
+              className={TOOLBAR_BTN}
+            >
+              <EllipsisIcon size={14} />
+            </button>
+          </HoverCard>
+        </>
+      ) : null}
     </>
   );
 }

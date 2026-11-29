@@ -33,6 +33,7 @@ export function EditorCanvasHost() {
     activeTab,
     activeTabLoadState,
     lockSelected,
+    turnSelected,
 
     addAvatar,
     addSticker,
@@ -357,6 +358,7 @@ export function EditorCanvasHost() {
         elementMenuOpen={contextMenu?.mode === 'element'}
         onDuplicateSelected={duplicateSelected}
         onLockSelected={can.level === 'edit' ? lockSelected : undefined}
+        onTurnSelected={can.level === 'edit' ? turnSelected : undefined}
         tabLoadState={tabLoadState}
         onRetryTabLoad={retryActiveTabLoad}
         // Embeds (docs/specs/013-workspace/embeds.md) hide every floating panel and badge.

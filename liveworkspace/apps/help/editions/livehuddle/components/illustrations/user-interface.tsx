@@ -173,22 +173,18 @@ export function ZoomControls() {
 /** The selection toolbar an Editor sees over one selected element, its top-left corner at (x, y), 34 tall: More,
  *  Duplicate and Delete (no text, turn, stacking or Format Painter buttons, not-in-livehuddle.md "Element looks,
  *  layers, opacity and rotation", "Format Painter and Clear Styles"). */
-export function SelectionToolbar({ x, y }: { x: number; y: number }) {
-  const buttons: { key: string; glyph: ReactNode }[] = [
-    { key: 'more', glyph: <DotsGlyph x={0} y={0} /> },
-    {
-      key: 'dup',
-      glyph: (
-        <g>
-          <rect x={-5} y={-5} width={8} height={8} rx={1.5} {...GLYPH} />
-          <rect x={-2} y={-2} width={8} height={8} rx={1.5} {...GLYPH} />
-        </g>
-      ),
-    },
-    { key: 'delete', glyph: <path d="M-5 -4 h10 M-3 -4 v9 h6 v-9 M-1.5 -6 h3" {...GLYPH} /> },
-  ];
+export function SelectionToolbar({
+  x,
+  y,
+  turns = false,
+}: {
+  x: number;
+  y: number;
+  turns?: boolean;
+}) {
+  const buttons = selectionToolbarButtons(turns);
   return (
-    <Panel x={x} y={y} w={selectionToolbarWidth()} h={34}>
+    <Panel x={x} y={y} w={8 + buttons.length * 30} h={34}>
       {buttons.map((b, i) => (
         <IconButton key={b.key} x={x + 6 + i * 30} y={y + 5}>
           {b.glyph}
@@ -198,15 +194,47 @@ export function SelectionToolbar({ x, y }: { x: number; y: number }) {
   );
 }
 
-/** The width `SelectionToolbar` draws at: its three buttons, 30 apart. */
-function selectionToolbarWidth(): number {
-  return 8 + 3 * 30;
+/** The selection toolbar's buttons, as SelectionPopover orders them: Rotate Left and Rotate Right on a piece that
+ *  turns, then Duplicate, Lock and Delete, and More last. */
+function selectionToolbarButtons(turns: boolean): { key: string; glyph: ReactNode }[] {
+  const rotate = (key: string, sweep: 0 | 1) => ({
+    key,
+    glyph: (
+      <g>
+        <path d={sweep ? 'M4 -3 A5 5 0 1 0 5 2' : 'M-4 -3 A5 5 0 1 1 -5 2'} {...GLYPH} />
+        <path d={sweep ? 'M4 -7 v4 h-4' : 'M-4 -7 v4 h4'} {...GLYPH} />
+      </g>
+    ),
+  });
+  return [
+    ...(turns ? [rotate('rotate-left', 0), rotate('rotate-right', 1)] : []),
+    {
+      key: 'dup',
+      glyph: (
+        <g>
+          <rect x={-5} y={-5} width={8} height={8} rx={1.5} {...GLYPH} />
+          <rect x={-2} y={-2} width={8} height={8} rx={1.5} {...GLYPH} />
+        </g>
+      ),
+    },
+    {
+      key: 'lock',
+      glyph: (
+        <g>
+          <rect x={-4.5} y={-1} width={9} height={7} rx={1.5} {...GLYPH} />
+          <path d="M-2.5 -1 v-2.5 a2.5 2.5 0 0 1 5 0 v2.5" {...GLYPH} />
+        </g>
+      ),
+    },
+    { key: 'delete', glyph: <path d="M-5 -4 h10 M-3 -4 v9 h6 v-9 M-1.5 -6 h3" {...GLYPH} /> },
+    { key: 'more', glyph: <DotsGlyph x={0} y={0} /> },
+  ];
 }
 
 /** One selected sofa with its toolbar above: the "Selected Sofa" caption, then the selection toolbar. */
 export function ContextualToolbar() {
-  // Centred over the sofa (x 166 to 214).
-  const tx = 126;
+  // Centred over the sofa (x 166 to 214): six buttons, 188 wide.
+  const tx = 96;
   const ty = 30;
   return (
     <Scene w={420} h={190}>
@@ -217,25 +245,29 @@ export function ContextualToolbar() {
       <Label x={tx + 2} y={ty - 10} size={10} weight={600} tone="muted">
         Selected Sofa
       </Label>
-      <SelectionToolbar x={tx} y={ty} />
+      <SelectionToolbar x={tx} y={ty} turns />
     </Scene>
   );
 }
 
-/** A marquee selection of two desks and a plant, with the multi-select toolbar: More, Filter Selection,
- *  Duplicate, Export and Delete. */
+/** A marquee selection of two desks and a plant, with the multi-select toolbar: Filter Selection, Rotate Left and
+ *  Rotate Right (the desks turn), Duplicate, Export, Lock, Delete and More. */
 export function MultiSelectToolbar() {
-  const tx = 132;
+  const tx = 50;
   const ty = 30;
   const buttons: ReactNode[] = [
-    <DotsGlyph key="more" x={0} y={0} />,
     <path key="filter" d="M-6 -5 h12 l-5 5 v5 l-2 -1 v-4 Z" {...GLYPH} />,
+    ...selectionToolbarButtons(true)
+      .slice(0, 2)
+      .map((b) => <g key={b.key}>{b.glyph}</g>),
     <g key="dup">
       <rect x={-5} y={-5} width={8} height={8} rx={1.5} {...GLYPH} />
       <rect x={-2} y={-2} width={8} height={8} rx={1.5} {...GLYPH} />
     </g>,
     <path key="export" d="M0 3 V-6 M-4 -2 L0 -6 L4 -2 M-6 3 v3 h12 v-3" {...GLYPH} />,
-    <path key="delete" d="M-5 -4 h10 M-3 -4 v9 h6 v-9 M-1.5 -6 h3" {...GLYPH} />,
+    ...selectionToolbarButtons(false)
+      .slice(1)
+      .map((b) => <g key={b.key}>{b.glyph}</g>),
   ];
   return (
     <Scene w={420} h={200}>

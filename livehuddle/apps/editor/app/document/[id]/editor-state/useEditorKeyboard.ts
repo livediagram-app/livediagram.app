@@ -32,7 +32,7 @@ export function useEditorKeyboard({
   fromInteraction,
 }: {
   fromSelection: EditorSelectionSlice;
-  fromStyle: Pick<EditorStyleSlice, 'lockSelected'>;
+  fromStyle: Pick<EditorStyleSlice, 'lockSelected' | 'turnSelected'>;
   fromDialogs: EditorDialogsSlice;
   fromTools: EditorToolsSlice;
   fromCollaboration: EditorCollaborationSlice;
@@ -114,6 +114,7 @@ export function useEditorKeyboard({
     },
     // Cmd/Ctrl+Shift+L locks the selection (docs/specs/008-canvas/element-locking.md "Locking").
     onLockSelection: fromStyle.lockSelected,
+    onTurnSelection: fromStyle.turnSelected,
     onFitToScreen: fitToScreen,
     onDeselect: () => {
       setSelectedId(null);

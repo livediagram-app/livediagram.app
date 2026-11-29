@@ -27,6 +27,7 @@ import {
   coveredKeyRole,
   VIEW_TOOL_KEYS,
   type EditorKeyboardShortcutsDeps,
+  TURN_KEY,
 } from './editor-shortcut-keys';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import {
@@ -247,6 +248,21 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
       if (e.shiftKey && e.code === 'Digit1') {
         e.preventDefault();
         live.onFitToScreen();
+        return;
+      }
+
+      // --- Turn (docs/specs/009-elements/furniture-facing.md "A turn") ---
+      // R turns the selected pieces a quarter clockwise, Shift+R anticlockwise. Before type-to-edit, so a piece
+      // that turns and takes a name turns rather than starting its name with "r"; anything else falls through.
+      if (
+        lower === TURN_KEY &&
+        !e.altKey &&
+        !live.isReadOnly &&
+        live.canvasTool !== 'avatar' &&
+        (selectedId !== null || multiSelectedIds.size > 0) &&
+        live.onTurnSelection?.(e.shiftKey ? -1 : 1)
+      ) {
+        e.preventDefault();
         return;
       }
 

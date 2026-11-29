@@ -100,28 +100,77 @@ describe('no Format Painter', () => {
   });
 });
 
-// docs/specs/002-project-scope/not-in-livehuddle.md "Element looks, layers, opacity and rotation": neither toolbar
-// turns or restacks anything, on a piece that turns or not; a piece turns from its menu section and Search.
-describe('no turn or stacking buttons', () => {
-  const sofa = createShape('sofa', 100, 100);
-  const plant = createShape('plant', 400, 100);
-  const GONE = ['Rotate Left', 'Rotate Right', 'Bring to Front', 'Send to Back'];
+// docs/specs/008-canvas/canvas-and-palette.md "Selection popover": a piece that turns turns from the toolbar in one
+// press (the owner, 2026-11-29: "rotating is annoying atm"), and one with settings of its own opens them in one. No
+// toolbar restacks anything (not-in-livehuddle.md "Element looks, layers, opacity and rotation").
+describe('turning and settings on the toolbars', () => {
+  const sofa = { ...createShape('sofa', 100, 100), id: 'sofa' };
+  const plant = { ...createShape('plant', 400, 100), id: 'plant' };
+  const room = { ...createShape('room', 600, 100), id: 'room' };
+  const names = () =>
+    screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
 
-  for (const multi of [false, true]) {
-    it(`on the ${multi ? 'multi-selection toolbar' : 'selection popover'} over a piece that turns`, () => {
-      renderToolbars(multi, { elements: [sofa, plant], onOpenElementContextMenu: vi.fn() });
-      for (const name of GONE) expect(screen.queryByRole('button', { name })).toBeNull();
-      // What stays is still there.
-      expect(screen.getAllByRole('button', { name: /Duplicate/ }).length).toBeGreaterThan(0);
+  it('leads a piece that turns with Rotate Left and Rotate Right, More last', () => {
+    renderToolbars(false, {
+      elements: [sofa, plant],
+      onOpenElementContextMenu: vi.fn(),
+      onTurnSelected: vi.fn(),
+      onOpenElementTools: vi.fn(),
     });
-  }
+    expect(names()).toEqual(['Rotate Left', 'Rotate Right', 'Duplicate', 'Delete', 'More actions']);
+  });
 
-  it('leaves the single toolbar with More, Duplicate and Delete', () => {
-    renderToolbars(false, { elements: [sofa, plant], onOpenElementContextMenu: vi.fn() });
-    const names = screen
-      .getAllByRole('button')
-      .map((b) => b.getAttribute('aria-label') ?? b.textContent);
-    expect(names).toEqual(['More actions', 'Duplicate', 'Delete']);
+  it('turns the selection a quarter each way', () => {
+    const onTurnSelected = vi.fn();
+    renderToolbars(false, { elements: [sofa, plant], onTurnSelected });
+    act(() => screen.getByRole('button', { name: 'Rotate Left' }).click());
+    act(() => screen.getByRole('button', { name: 'Rotate Right' }).click());
+    expect(onTurnSelected.mock.calls).toEqual([[-1], [1]]);
+  });
+
+  it('shows no Rotate on a piece that does not turn, nor to a Participant or a Viewer', () => {
+    renderToolbars(false, { elements: [plant, sofa], onTurnSelected: vi.fn() });
+    expect(screen.queryByRole('button', { name: 'Rotate Left' })).toBeNull();
+    cleanup();
+    renderToolbars(false, { elements: [sofa, plant], onTurnSelected: vi.fn(), readOnly: true });
+    expect(screen.queryByRole('button', { name: 'Rotate Right' })).toBeNull();
+  });
+
+  it('offers the multi-selection Rotate while it holds a piece that turns', () => {
+    const onTurnSelected = vi.fn();
+    renderToolbars(true, { elements: [sofa, plant], onTurnSelected });
+    act(() => screen.getByRole('button', { name: 'Rotate Right' }).click());
+    expect(onTurnSelected).toHaveBeenCalledWith(1);
+    cleanup();
+    renderToolbars(true, {
+      elements: [plant, { ...plant, id: 'plant-2' }],
+      onTurnSelected: vi.fn(),
+    });
+    expect(screen.queryByRole('button', { name: 'Rotate Right' })).toBeNull();
+  });
+
+  it("opens a Room's settings in one press, named for it", () => {
+    const onOpenElementTools = vi.fn();
+    renderToolbars(false, { elements: [room, plant], onOpenElementTools });
+    act(() => screen.getByRole('button', { name: 'Room Settings' }).click());
+    expect(onOpenElementTools).toHaveBeenCalledWith('room');
+  });
+
+  it('has no settings button where the facing is the only setting, or for a Viewer', () => {
+    renderToolbars(false, { elements: [sofa, plant], onOpenElementTools: vi.fn() });
+    expect(screen.queryByRole('button', { name: /Settings$/ })).toBeNull();
+    cleanup();
+    renderToolbars(false, { elements: [room, plant], onOpenElementTools: vi.fn(), readOnly: true });
+    expect(screen.queryByRole('button', { name: /Settings$/ })).toBeNull();
+  });
+
+  it('never restacks', () => {
+    for (const multi of [false, true]) {
+      renderToolbars(multi, { elements: [sofa, plant], onTurnSelected: vi.fn() });
+      for (const name of ['Bring to Front', 'Send to Back'])
+        expect(screen.queryByRole('button', { name })).toBeNull();
+      cleanup();
+    }
   });
 });
 
