@@ -287,7 +287,7 @@ export default function Real3DLayer({
   // The Focus Lights' domes and the Room Signs' lamps, each written when a status changes (useSceneFocusLights.ts).
   useSceneStatusLights(engineRef, pieceBase);
   usePlacingPreview(engineRef, canvasRef, staticRef, elements, walls);
-  const grassRef = useSceneGrass(engineRef, elementsRef, surfaceRef, lawnKey);
+  const grassRef = useSceneGrass(engineRef, elementsRef, surfaceRef, lawnKey, wallMoved);
   // The birds, pigeons, butterflies and ducks out of doors (wildlife.md), found again only when their places change.
   const wildRef = useSceneWildlife(engineRef, elements, tabId, grassFloor);
   // The time of day, the weather and the windows' views (sky-and-weather.md).

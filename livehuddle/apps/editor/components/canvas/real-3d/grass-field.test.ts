@@ -6,6 +6,29 @@ import { grassMesh } from './grass-field';
 const lawn = { id: 'lawn', type: 'shape', shape: 'grass', x: 0, y: 0, width: 1600, height: 1200 };
 
 describe('grassMesh', () => {
+  // QA 2026-11-29: a dragged lawn left its blades behind until it was let go.
+  it('slides a dragged lawn by its slot, and puts it back when the drag is given up', () => {
+    const other = { ...lawn, id: 'other', x: 2000, width: 400, height: 400 };
+    const field = grassField([lawn, other] as never);
+    const g = grassMesh(field)!;
+    const blades = g.object.children[0] as THREE.InstancedMesh;
+    // Each blade knows its lawn's slot, so the shader adds that lawn's slide; the matrices never change.
+    const slots = blades.geometry.getAttribute('lawnSlot');
+    const own = field.lawns.find((l) => l.id === 'other')!;
+    expect(slots.getX(own.from)).toBe(1);
+    expect(slots.getX(field.lawns[0]!.from)).toBe(0);
+    const before = (blades.instanceMatrix.array as Float32Array).slice();
+    g.slide(new Map([['other', { dx: 50, dy: 0 }]]));
+    expect(g.slid()).toBe(true);
+    expect(blades.instanceMatrix.array).toEqual(before);
+    // Let go: kept until the next frame (a regrow replaces it); nothing regrew, so it goes back.
+    g.slide(null);
+    expect(g.slid()).toBe(true);
+    g.update(1);
+    expect(g.slid()).toBe(false);
+    g.dispose();
+  });
+
   it('draws nothing without a lawn', () => {
     expect(grassMesh(grassField([]))).toBeNull();
   });

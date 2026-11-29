@@ -13,6 +13,12 @@
 import * as THREE from 'three';
 import { BLADE_STRIDE, FLOWER_STRIDE, type GrassField } from '@/lib/real-3d/scene-grass';
 
+/**
+ * How many lawns can slide with a drag (one offset each, a uniform the shader adds after the blade's own matrix, so a
+ * dragged lawn uploads nothing a frame); a lawn past them keeps its blades until it is let go, as every lawn once did.
+ */
+const SLIDE_SLOTS = 32;
+
 /** Just under the ink pass's "this pixel is drawn" alpha (outline-pass.ts), so no blade is outlined. */
 const GRASS_ALPHA = 0.88;
 
@@ -74,8 +80,16 @@ function flowerGeometry(): THREE.BufferGeometry {
 
 export type GrassMesh = {
   object: THREE.Object3D;
-  /** Moves the wind on (seconds). */
+  /** Moves the wind on (seconds), and puts slid blades back once a drag is let go without regrowing them. */
   update: (seconds: number) => void;
+  /**
+   * Slides each dragged lawn's blades and flowers by its move (by lawn id), so a lawn goes with its drag rather than
+   * leaving its blades behind until it is let go (QA 2026-11-29). Null, the drag is over: they stay where they were
+   * slid until the lawns regrow, or until the next update when nothing regrew (a drag given up).
+   */
+  slide: (moves: ReadonlyMap<string, { dx: number; dy: number }> | null) => void;
+  /** Whether blades stand slid from where they grew: the lawns regrow at once rather than after their settle. */
+  slid: () => boolean;
   dispose: () => void;
 };
 
@@ -85,11 +99,17 @@ export function grassMesh(field: GrassField): GrassMesh | null {
   const geometry = bladeGeometry();
   const flowerGeo = flowerGeometry();
   const time = { value: 0 };
+  // Each lawn's slide (canvas px), by its slot: its place in field.lawns.
+  const slides = { value: Array.from({ length: SLIDE_SLOTS }, () => new THREE.Vector2()) };
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = time;
+    shader.uniforms.uSlide = slides;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;')
+      .replace(
+        '#include <common>',
+        `#include <common>\nuniform float uTime;\nuniform vec2 uSlide[${SLIDE_SLOTS}];\nattribute float lawnSlot;`,
+      )
       .replace(
         '#include <project_vertex>',
         /* glsl */ `
@@ -103,6 +123,9 @@ export function grassMesh(field: GrassField): GrassMesh | null {
           float twist = ( beat - 0.5 ) * 0.9 * bend;
           mvPosition.xy = mat2( cos( twist ), sin( twist ), -sin( twist ), cos( twist ) ) * mvPosition.xy;
           mvPosition = instanceMatrix * mvPosition;
+          // A dragged lawn goes with its drag (slide below).
+          int slot = int( lawnSlot );
+          if ( slot >= 0 ) mvPosition.xy += uSlide[ slot ];
           float tall = instanceMatrix[2].z / 6.5;
         #else
           vec2 root = vec2( 0.0 );
@@ -186,11 +209,53 @@ export function grassMesh(field: GrassField): GrassMesh | null {
   const object = new THREE.Group();
   if (field.count > 0) object.add(mesh);
   if (field.flowerCount > 0) object.add(blooms);
+  // Each blade's and flower's lawn slot, and how far each lawn stands slid now.
+  const slotOf = (count: number, ranges: (l: GrassField['lawns'][number]) => [number, number]) => {
+    const slots = new Float32Array(count).fill(-1);
+    field.lawns.forEach((l, i) => {
+      if (i < SLIDE_SLOTS) slots.fill(i, ...ranges(l));
+    });
+    return new THREE.InstancedBufferAttribute(slots, 1);
+  };
+  geometry.setAttribute(
+    'lawnSlot',
+    slotOf(field.count, (l) => [l.from, l.to]),
+  );
+  flowerGeo.setAttribute(
+    'lawnSlot',
+    slotOf(field.flowerCount, (l) => [l.flowerFrom, l.flowerTo]),
+  );
+  const applied = new Set<number>();
+  let putBack = false;
+  const shift = (id: string, to: { dx: number; dy: number }) => {
+    const i = field.lawns.findIndex((l) => l.id === id);
+    if (i < 0 || i >= SLIDE_SLOTS) return;
+    slides.value[i]!.set(to.dx, to.dy);
+    if (to.dx === 0 && to.dy === 0) applied.delete(i);
+    else applied.add(i);
+  };
+  const zero = { dx: 0, dy: 0 };
   return {
     object,
     update: (seconds) => {
       time.value = seconds;
+      if (putBack) {
+        putBack = false;
+        for (const i of applied) slides.value[i]!.set(0, 0);
+        applied.clear();
+      }
     },
+    slide: (moves) => {
+      if (!moves) {
+        putBack = applied.size > 0;
+        return;
+      }
+      putBack = false;
+      for (const i of [...applied])
+        if (!moves.has(field.lawns[i]!.id)) shift(field.lawns[i]!.id, zero);
+      for (const [id, m] of moves) shift(id, m);
+    },
+    slid: () => applied.size > 0,
     dispose: () => {
       geometry.dispose();
       flowerGeo.dispose();

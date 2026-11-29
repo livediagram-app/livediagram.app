@@ -518,7 +518,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   A room moved (or a corridor, a pod, a door, a window, a fence) takes its walls, doorways, doors, windows and roof with
   it every frame, the ones already built slid by the move rather than built again (the owner, 2026-11-28: "When I move
   a room in edit mode only the floor moves till I let go and then the walls come too", "moving rooms is laggy"); they
-  are built once where it lands as you let go. A resize, which changes a wall's length, rebuilds them as you let go.
+  are built once where it lands as you let go. A moved Grass takes its blades and flowers with it the same way, slid on
+  the graphics card with nothing uploaded a frame, and they grow again where it lands as you let go (QA 2026-11-29).
+  A resize, which changes a wall's length, rebuilds them as you let go.
   The pieces a moved room carries ([Office](../009-elements/office.md) "A Room carries what is in it"), and any
   selection only moved, are built once as the move starts and slid by it each frame, never rebuilt per pointer move.
   A collaborator's live drag is drawn the same way on your screen: what they move is lifted and slid, the rest held
