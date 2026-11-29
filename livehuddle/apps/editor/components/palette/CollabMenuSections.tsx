@@ -223,7 +223,7 @@ export function RoomFloorMenuSection({
         <SubHeading>
           Colour
           {picked ? (
-            <span className="ml-1.5 font-normal text-slate-400 dark:text-slate-500">
+            <span className="ml-1.5 font-normal text-slate-500 dark:text-slate-400">
               {picked.name}
             </span>
           ) : null}
