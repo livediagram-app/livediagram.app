@@ -84,6 +84,12 @@ sent | failed`, the text cleared on `sent`.
   at `PLAN_BOARD_LAYOUT_WIDTH` 800 over `PLAN_BOARD_AREA`, scaled by a ResizeObserver read, never per frame. A press
   tracks `PlanBoardOpen` and opens `ScreenFileOverlayPanel`; the overlay host sees a `plan-board` id and swaps in
   `planBoardWords` and `setPlanBoardSourceOf`.
+- Real 3D (Work Tracker 1537): with a 3D scene drawing (`useWallScreenSlotted`), `LivePlan` renders a
+  `WallScreenSlot` (`components/canvas/collab/WallScreenSlot.tsx`) at `PLAN_BOARD_LAYOUT_WIDTH` on the face white
+  while the frame is live (the iframe inside it, `show` once `frame.ready`) or a note applies (`PlanStill`, the frosted
+  glass and `Note fill`, drawn `WALL_NOTE_SCALE` 2.2 times larger, `show` at once); the flat iframe is not rendered
+  then (`useAreaScale` off). The scene lays the slot on the area under the header strip
+  (`wallScreenCorners('plan-board')`, `PLAN_BOARD_LIVE_INSET`; 008-canvas blueprint 3d-engine.md).
 - Choosing reuses Show on the Screen: `openScreenPicker(id, 'file')`; `ScreenSourceDialogHost` finds a `plan-board`
   and renders `plansOnly` (no source switch, `LiveEmbedChooser apps={['liveplanner']} kindWord="plan"`).
   `setPlanBoardSourceOf` writes `screenSourcePatch` with `liveName: ''` and `liveTab.name: ''`.

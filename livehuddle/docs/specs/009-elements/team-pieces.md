@@ -229,9 +229,17 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
 - **Pressing it** (a click that is not a drag) opens the plan large in the Screen's **file overlay**, read-only with the
   viewer's own access, with **Open in liveplanner** (the plan in its own app, in a new browser tab) and, for an Editor,
   **Show This Board on the Plan Board**. Counted as `Canvas · Used · PlanBoardOpen`.
-- **In Real 3D** the board hangs on its wall, wholly under the wall's top, as a framed whiteboard showing its still (the frame is a page, not part
-  of the scene); pressing it opens the overlay as on the flat canvas. Its face reads white whatever the scene's light,
-  unlit as a Screen's glass is, the Whiteboard's face beside it the same (whiteboard.md "In 3D").
+- **In Real 3D** the board hangs on its wall, wholly under the wall's top, as a framed whiteboard. Its face reads
+  white whatever the scene's light, unlit as a Screen's glass is, the Whiteboard's face beside it the same
+  (whiteboard.md "In 3D"). It shows on its wall what the flat face shows, like a TV on the wall (Work Tracker 1537):
+  the plan's live frame under the header strip once it shows, so a card moved or renamed reaches the wall in the room
+  without a click; the still with **Locked Plan**, **No Longer There** or **Couldn't show it just now** over it; and
+  the model's own still while it loads, before it is on screen or with no plan chosen. The frame is still a page,
+  never part of the scene: it lies on the board's face as the camera moves, turns and tilts, and whatever stands in
+  front of the board (a character, a plant, a wall easing back) hides it as it hides the board
+  ([3D engine "A live wall screen shows its page"](../008-canvas/3d-engine.md#a-live-wall-screen-shows-its-page)). It
+  takes no pointer: pressing the board opens the overlay as on the flat canvas, and walking past it never stops at it.
+  It goes with its wall when the wall is cut away, and shows the still while the board is dragged.
 - **Community and exports** draw the still: a Community copy loses the link (`redactElementsForCommunity`), so no
   stranger is told of the plan; an export shows the blank columns.
 
