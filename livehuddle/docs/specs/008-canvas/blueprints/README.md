@@ -28,5 +28,6 @@ Follow the references below only as needed; never upfront.
 - ./wildlife.md - when implementing or changing the wildlife (places, motion, the creatures' meshes, the pigeons' scatter, the Fish Tank's life) or its measured cost
 - ./3d-engine.md - when implementing or changing Real 3D: the WebGL layer over the 3D view, its projection, mesh kit, block models and figures, the ink pass and the contact sheet
 - ./sky-and-weather.md - when implementing or changing the time of day's light, the night wash, lamp glow, the weather layers or the window views
+- ./walk-stick.md - when implementing or changing the touch walk stick: its push and pace, the channel to the walk, standing up and resting, its placement, or its pinch and pan guards
 - ./DEFAULTS.md - when a canvas blueprint applies a default the spec leaves open
 - ./COMPLETENESS.md - when checking which completeness categories a canvas blueprint covers

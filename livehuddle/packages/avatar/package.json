@@ -86,7 +86,9 @@
     "./walk": "./src/walk.ts",
     "./wire-say": "./src/wire-say.ts",
     "./wire": "./src/wire.ts",
-    "./status-effects.css": "./src/status-effects.css"
+    "./status-effects.css": "./src/status-effects.css",
+    "./walk-stick": "./src/walk-stick.ts",
+    "./hooks/useAvatarStick": "./src/hooks/useAvatarStick.ts"
   },
   "scripts": {
     "lint": "oxlint",

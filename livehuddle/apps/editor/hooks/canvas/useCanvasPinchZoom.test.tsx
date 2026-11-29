@@ -317,3 +317,57 @@ describe('useCanvasPinchZoom zoom anchor', () => {
     expect(under().y).toBeCloseTo(before.y);
   });
 });
+
+// docs/specs/008-canvas/avatar-mode.md "Walking": a thumb on the walk stick is the stick's, so two fingers beside it
+// still pinch, and one beside it never does.
+describe('useCanvasPinchZoom beside the walk stick', () => {
+  let stick: HTMLElement;
+  beforeEach(() => {
+    canvas.getBoundingClientRect = vi.fn(
+      () => ({ left: 0, top: 0, width: 400, height: 200 }) as DOMRect,
+    );
+    stick = document.createElement('div');
+    stick.setAttribute('data-walk-stick', '');
+    canvas.append(stick);
+  });
+  type Finger = { x: number; y: number; on?: Element };
+  const fingers = (
+    type: string,
+    points: Finger[],
+    from: EventTarget = canvas,
+    changed: Finger[] = [],
+  ) =>
+    act(() => {
+      const e = new Event(type, { bubbles: true, cancelable: true });
+      const list = (ps: Finger[]) =>
+        ps.map(({ x, y, on }) => ({ clientX: x, clientY: y, target: on ?? canvas }));
+      Object.defineProperty(e, 'touches', { value: list(points) });
+      Object.defineProperty(e, 'changedTouches', { value: list(changed) });
+      from.dispatchEvent(e);
+    });
+
+  it('pinches with two fingers while a thumb holds the stick, and keeps on once it lifts', () => {
+    setup();
+    const thumb = { x: 40, y: 180, on: stick };
+    fingers('touchstart', [thumb, { x: 250, y: 100 }, { x: 350, y: 100 }]);
+    fingers('touchmove', [thumb, { x: 200, y: 100 }, { x: 400, y: 100 }]);
+    act(() => {
+      vi.advanceTimersToNextFrame();
+    });
+    expect(viewport.get().zoom).toBe(2);
+    expect(canvasGestureNow()).toBe('zoom');
+    fingers('touchend', [{ x: 200, y: 100 }, { x: 400, y: 100 }], stick, [thumb]);
+    expect(canvasGestureNow()).toBe('zoom');
+    fingers('touchend', [{ x: 200, y: 100 }], canvas, [{ x: 400, y: 100 }]);
+    expect(canvasGestureNow()).toBe('idle');
+  });
+
+  it('never pinches with one finger beside the stick, nor with a finger landing on it', () => {
+    setup();
+    fingers('touchstart', [{ x: 40, y: 180, on: stick }, { x: 250, y: 100 }]);
+    expect(canvasGestureNow()).toBe('idle');
+    fingers('touchstart', [{ x: 250, y: 100 }, { x: 350, y: 100 }, { x: 40, y: 180, on: stick }], stick);
+    expect(canvasGestureNow()).toBe('idle');
+  });
+});
+

@@ -29,6 +29,8 @@ const PURE = [
   'speech-store',
   'status',
   'walk',
+  'walk-stick',
+  'arrow-turn',
   'wire',
   'wire-say',
 ];

@@ -290,3 +290,45 @@ describe('useCanvasPanAndMarquee tap', () => {
     expect(t.onDeselect).not.toHaveBeenCalled();
   });
 });
+
+// docs/specs/008-canvas/avatar-mode.md "Walking": a pan follows only the pointer that started it, so a thumb on the
+// walk stick neither drags the view nor ends the pan.
+describe('useCanvasPanAndMarquee own pointer', () => {
+  it('pans by its own pointer only, and only its release ends it', () => {
+    const setViewportOffset = vi.fn();
+    const onTap = vi.fn();
+    const view = renderHook(() =>
+      useCanvasPanAndMarquee({
+        viewportZoom: 1,
+        setViewportOffset,
+        elements: [],
+        wrapperRef: { current: null },
+        onDeselect: vi.fn(),
+        onSelectMarquee: vi.fn(),
+      }),
+    );
+    act(() =>
+      view.result.current.setPan({
+        startClientX: 10,
+        startClientY: 10,
+        startOffsetX: 0,
+        startOffsetY: 0,
+        movedRef: { current: false },
+        onTap,
+        pointerId: 1,
+      }),
+    );
+    const pointer = (type: string, pointerId: number, x: number) =>
+      act(() => {
+        window.dispatchEvent(Object.assign(new Event(type), { pointerId, clientX: x, clientY: 10 }));
+      });
+    pointer('pointermove', 2, 200);
+    pointer('pointerup', 2, 200);
+    expect(view.result.current.pan).not.toBeNull();
+    expect(setViewportOffset).not.toHaveBeenCalled();
+    pointer('pointerup', 1, 10);
+    expect(view.result.current.pan).toBeNull();
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
+});
+

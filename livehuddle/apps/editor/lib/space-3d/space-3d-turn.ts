@@ -33,14 +33,14 @@ export function turnSpace3D(by: -1 | 1): void {
   const next = Number.isInteger(now) ? now - by : by > 0 ? Math.floor(now) : Math.ceil(now);
   track('Canvas', 'Used', 'Space3DTurn');
   space3DTurn.set(next);
-  setArrowTurn(Math.round(next));
+  setArrowTurn(next);
 }
 
 /** Sets the camera's turn to any angle, in quarters (a right-drag, 3d-view.md "Turning the camera"). */
 export function setSpace3DTurn(quarters: number): void {
   if (space3DTurn.get() === quarters) return;
   space3DTurn.set(quarters);
-  setArrowTurn(Math.round(quarters));
+  setArrowTurn(quarters);
 }
 
 /** Back to looking up the screen at the resting tilt (a new tab). */

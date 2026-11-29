@@ -370,6 +370,16 @@ export const SPACE_3D_TURN = chart(
   { types: ['Space3DTurn'] },
 );
 
+// A press of the touch walk stick that steered (livehuddle docs/specs/008-canvas/avatar-mode.md "Walking"): never which
+// way, how far or for how long.
+export const WALK_STICK = chart(
+  'Canvas',
+  'Used',
+  'Walk Stick Used',
+  'A press of the on-screen walk stick on a phone or a tablet steered the character.',
+  { types: ['WalkStick'] },
+);
+
 export const IN_THE_SPACE: MetricStack = {
   stack: true,
   title: 'In the Space',
@@ -382,6 +392,7 @@ export const IN_THE_SPACE: MetricStack = {
     AVATAR_REACTIONS,
     SITS,
     SPACE_3D_TURN,
+    WALK_STICK,
     OFFICE_DRINKS,
     WORKDAY_PIECES_USED,
     PING_PONG_GAMES,
