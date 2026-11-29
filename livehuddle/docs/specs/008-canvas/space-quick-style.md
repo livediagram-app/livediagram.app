@@ -23,7 +23,7 @@ applied to every selected room or piece:
 
 | Selected | Rows                                                                                                                                               |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rooms    | **Room name** and **Add Room Sign** (one room only). **Walls**: Solid, Glass. **Floor**: its five types. **Floor Colour**: the nine floor colours. |
+| Rooms    | **Room name** and **Add Room Sign** (one room only). **Walls**: Solid, Glass. **Floor**: its five types. **Floor Colour**: the nine floor colours, as a row of colour swatches named on hover. |
 | Pieces   | **Type**: the kind's types; a type too wide for a Door's wall is offered disabled, as in the menu.                                                 |
 
 The first selected room's choices show as chosen; a type shows as chosen when every selected piece has it.

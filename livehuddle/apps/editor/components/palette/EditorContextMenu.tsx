@@ -112,7 +112,8 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
         <ElementRowsDialog
           art={elementSettingsHeroArt}
           title={elementKindLabel(target)}
-          subtitle="What only this kind of element has."
+          subtitle="Each change shows on the Space as you make it."
+          backdrop="desktop-light"
           onClose={onClose}
         >
           <div data-context-menu="" className="-mx-6 -my-4 text-sm">

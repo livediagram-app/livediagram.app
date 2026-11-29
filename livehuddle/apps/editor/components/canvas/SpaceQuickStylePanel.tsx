@@ -9,7 +9,6 @@
 
 import { useCallback, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import {
-  ROOM_FLOOR_COLOURS,
   changesType,
   pieceTypeFits,
   pieceVariant,
@@ -31,7 +30,7 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 import { toSurfacePx, uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
-import { FloorColourSwatch } from '@/components/palette/CollabMenuSections';
+import { FloorColourSwatches } from '@/components/palette/CollabMenuSections';
 import { RoomFloorTiles, RoomWallsTiles } from '@/components/palette/RoomLookTiles';
 import {
   AddRoomSignButton,
@@ -185,17 +184,7 @@ export function SpaceQuickStylePanel({ editing }: { editing: boolean }) {
             />
           </Section>
           <Section title="Floor Colour">
-            <MenuTileGrid cols={3}>
-              {ROOM_FLOOR_COLOURS.map((c) => (
-                <MenuTile
-                  key={c.hex}
-                  icon={<FloorColourSwatch hex={c.hex} />}
-                  label={c.name}
-                  active={first.fillColor?.toLowerCase() === c.hex}
-                  onClick={() => setRoomFloorColourSelected(c.hex)}
-                />
-              ))}
-            </MenuTileGrid>
+            <FloorColourSwatches fill={first.fillColor} onPick={setRoomFloorColourSelected} />
           </Section>
         </>
       ) : (

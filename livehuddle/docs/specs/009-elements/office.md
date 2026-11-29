@@ -289,7 +289,8 @@ styles of rooms, like Carpet, Tiles, Floorboards etc, like I can edit the walls 
   carousel (the workbench's `PagedCarousel`, as livedocuments' Page Design picker pages its designs: arrows and page
   dots, swipe on touch), opening on the page that holds the room's type; and under them the **floor
   colours** that suit floors: Oak, Walnut, Ash, Cream, Slate, Charcoal, Sage, Navy and Berry (each sets the room's
-  fill, the one shown as chosen when it matches). A selection of several rooms sets them all; other kinds are left
+  fill, the one shown as chosen when it matches), a row of the colour swatches every colour picker draws, each named
+  on hover and the chosen one named beside the Colour heading. A selection of several rooms sets them all; other kinds are left
   alone; one undoable change, `Element · Changed · Room`. Editors only, as Walls.
 - **Drawn the same everywhere**: the canvas, the 3D view (it is the floor) and export draw it, from one pattern
   description, its seams fixed in canvas px whatever the room's size, never scaled with the room.
