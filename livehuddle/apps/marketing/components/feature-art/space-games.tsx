@@ -4,7 +4,7 @@
 
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
 import { PANEL, RULE, STRONG, SUBTLE, Close } from './space-panel-parts';
-import { at } from './space-shot';
+import { at } from './card-delay';
 
 // Moon Mail's paint (apps/editor/lib/arcade/moon-mail-paint.ts) and its screen's proportions (moon-mail.ts MOON_R,
 // ORBITS), in the card's units.

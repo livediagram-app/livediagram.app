@@ -1,4 +1,4 @@
-import type { HeroSceneKey } from '@/components/hero-scenes';
+import type { FeatureSceneKey } from '@/components/FeatureScene';
 import {
   ApiArt,
   AttendanceArt,
@@ -10,6 +10,7 @@ import {
   CameraBubbleArt,
   CameraArt,
   CharacterArt,
+  DaylightArt,
   CommunitySpaceArt,
   DirectoryArt,
   DoNotDisturbArt,
@@ -31,6 +32,7 @@ import {
   ReactArt,
   RealtimeArt,
   ReceptionistArt,
+  RiverArt,
   RevokeArt,
   RoomBuilderArt,
   ScreenShareArt,
@@ -38,12 +40,15 @@ import {
   SessionToolsArt,
   ShareLinksArt,
   SnapshotsArt,
+  SocialArt,
   Space3DArt,
   StageArt,
   StatusArt,
   TalkNearArt,
+  TeamPiecesArt,
   TeamsArt,
   WalkInArt,
+  WildlifeArt,
   WrapUpArt,
 } from '@/components/FeatureArt';
 import type { FeatureProps } from '@liveworkspace/marketing-site/components/Section';
@@ -68,8 +73,8 @@ export type LandingSection = {
    * together, live"). Keep it short and verb-led, e.g. "Explore the whiteboard".
    */
   cta: string;
-  /** The hero scene that plays beside the beat and on the category page (components/hero-scenes.tsx). */
-  scene: HeroSceneKey;
+  /** The hero scene that plays beside the beat and on the category page (components/FeatureScene.tsx). */
+  scene: FeatureSceneKey;
   /** The feature titles the beat lists, each a link to its card; every one names an item below. */
   highlights: string[];
   items: FeatureProps[];
@@ -88,9 +93,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore Spaces',
     title: 'Walk in and meet in a Space',
     description:
-      'Walk into a Space as your own little character and see it stand up around you in 3D, with a host at the door to greet you. Find the team round the table and talk it through: status above your head, a speech bubble for a quick hello, a cheer when it goes well.',
+      'Walk into a Space as your own character and watch it stand up around you in real 3D: walls and windows, daylight that follows your clock, a host at the door to greet you. Find the team round the table and talk it through: status above your head, a speech bubble for a quick hello, a cheer when it goes well.',
     metaDescription:
-      'Walk into a Space as your own character and see it in 3D: forty offices, campuses, halls, towns and homes to meet in, with status, bubbles and reactions.',
+      'Walk into a Space in real 3D as your own character: forty offices, campuses, halls, towns and homes to meet in, with daylight, weather and wildlife.',
     highlights: [
       'Walk in as yourself',
       'See the Space in 3D',
@@ -104,15 +109,15 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Walk in',
         title: 'Walk in as yourself',
         description:
-          'Pick Avatar and a little pixel character stands on the board in your colour. Click or tap where you want to go and it walks there, steer it with the arrow keys, and press Space to hop and wave a flag. The board stays as it is while you walk, so nobody moves a sticky by accident.',
+          'Open a Space and you are standing in it as a character of your own, your name above your head in your colour. Click or tap where you want to go and you walk there, steer with the arrow keys or, on a phone or tablet, the walk stick under your thumb, and press Space to hop. The Space stays as it is while you walk, so nobody moves a piece by accident.',
       },
       {
         art: <Space3DArt />,
-        href: '/help/selection-modes/avatar-mode/',
+        href: '/help/selection-modes/avatar-mode/3d-view/',
         group: 'Walk in',
         title: 'See the Space in 3D',
         description:
-          'Walk a Space and it tilts back like a map: walls stand up with framed doorways and windows, characters stand upright, and the walls in front of you fade so you can see into a room before you go in. The 3D View is on from the start, and one press of the 3D View switch lays the Space flat again.',
+          'Every Space is real 3D, drawn in your browser: walls stand up with framed doorways and windows, the team walk, sit and wave as characters with depth, and the walls in front of you fade so you can see into a room before you go in. Turn the view and zoom with the dial in the corner.',
       },
       {
         art: <CharacterArt />,
@@ -120,7 +125,31 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Walk in',
         title: 'A character of your own',
         description:
-          'Choose a gender, one of sixteen outfits, fourteen hairstyles and three sizes, or press randomise. Your browser remembers the character for next time, and your shirt is always your presence colour, so everyone can tell at a glance who is who.',
+          'Choose a gender, an outfit, a hairstyle and its colour, a size and a build, or press randomise. Your browser remembers the character for next time, and your name chip is always your presence colour, so everyone can tell at a glance who is who.',
+      },
+      {
+        art: <DaylightArt />,
+        href: '/help/selection-modes/avatar-mode/3d-view/#day-night-and-weather',
+        group: 'The world around you',
+        title: 'Daylight, lamps and weather',
+        description:
+          'The light follows your own clock: sun through the windows by day, lamps and street lamps glowing after dark, and now and then rain, passing cloud or December snow, with a view out of every window. Prefer it bright? Always Daylight keeps every Space in day.',
+      },
+      {
+        art: <WildlifeArt />,
+        href: '/help/selection-modes/avatar-mode/3d-view/#wildlife',
+        group: 'The world around you',
+        title: 'Wildlife about the place',
+        description:
+          'Birds cross the sky and settle in flocks, pigeons peck about, butterflies drift over the gardens and ducks paddle on the river. Add a Fish Tank to the office, or switch Wildlife off when you want the Space still.',
+      },
+      {
+        art: <RiverArt />,
+        href: '/help/palette/virtual-office/',
+        group: 'The world around you',
+        title: 'Rivers, trains and a bus stop',
+        description:
+          'Lay a River with a Bridge across it, run a Train Line to its Platform, put a Bus Stop on the road and a Food Truck and a Fountain in the square. The Riverside Town has them all, ready to walk round.',
       },
       {
         art: <FourSpacesArt />,
@@ -128,7 +157,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Rooms to meet in',
         title: 'Forty Spaces to start from',
         description:
-          'Open a Virtual Office of rooms either side of a corridor, a Team Pod with a board for the week, an All-Hands Hall facing a stage, a whole Company Campus, a house with stairs between its floors, a games room, a Festival Field or an Art Gallery. Each has an Avatar Pad to arrive on and is ready to walk into, with no floor plan to draw first.',
+          'Open a Virtual Office of rooms either side of a corridor, a Team Pod with a board for the week, an All-Hands Hall facing a stage, a whole Company Campus, a house with stairs between its floors, a games room, a Festival Field, an Art Gallery or a Riverside Town. Each has an Avatar Pad to arrive on and is ready to walk into, with no floor plan to draw first.',
       },
       {
         art: <ArriveArt />,
@@ -168,7 +197,15 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Rooms to meet in',
         title: 'Games to play together',
         description:
-          'Sit at either end of the Ping-Pong Table for a real game for two, watched live by everyone on the tab. Fly Moon Mail on the Arcade Machine and post your best run to its High Scores, shared by the whole Space.',
+          'Sit at either end of the Ping-Pong Table for a real game for two, watched live by everyone on the tab, or set out the Chess Table for chess or draughts. Fly Moon Mail on the Arcade Machine and post your best run to its High Scores, shared by the whole Space.',
+      },
+      {
+        art: <SocialArt />,
+        href: '/help/palette/virtual-office/',
+        group: 'Rooms to meet in',
+        title: 'Balloons, karaoke and a garden',
+        description:
+          'Balloons burst into confetti when people gather, the Karaoke Mic sings along with the lyrics on a Screen, and the Team Garden grows from seeds to flowers as your team spends time in the Space, faster when someone waters it.',
       },
       {
         art: <PortalArt />,
@@ -216,7 +253,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Say hello',
         title: 'Wave, cheer and dance',
         description:
-          'Five moves, each one key: jumping jacks, a wave, a spin, a cheer and a dance, and five bursts of confetti, sparkles, hearts, applause or fireworks.',
+          'Nine moves, each one key: jumping jacks, a wave, a spin, a cheer, a dance, a raised hand, a clap, a thumbs up and a point, and five bursts of confetti, sparkles, hearts, applause or fireworks on 1 to 5.',
       },
       {
         art: <CameraArt />,
@@ -224,7 +261,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Say hello',
         title: 'A camera that keeps up',
         description:
-          'Walk towards the edge of the screen and the board pans to keep you in view, never zooming, so you can cross a whole office without letting go of the arrow keys.',
+          'Walk towards the edge of the screen and the view follows to keep you in it, so you can cross a whole office without letting go of the arrow keys. Turn the Space round and zoom in or out with the view dial in the corner.',
       },
     ],
   },
@@ -316,6 +353,14 @@ export const LANDING_SECTIONS: LandingSection[] = [
         title: 'Timer and Stopwatch',
         description:
           'Place a Timer or a Stopwatch in any room. Start a countdown the whole room sees, or run a stopwatch, and pause or restart it for everyone at once, with a gentle chime at zero.',
+      },
+      {
+        art: <TeamPiecesArt />,
+        href: '/help/palette/virtual-office/',
+        group: 'Run the room',
+        title: 'Whiteboards and a plan board',
+        description:
+          'Draw together on a Whiteboard on the wall or an Easel Whiteboard on its stand, each stroke landing live for everyone with it open. Put up a Plan Board to show a liveplanner board live on the wall, and a Focus Light on a desk glows red while whoever sits there is heads down.',
       },
       {
         art: <FacilitatorArt />,

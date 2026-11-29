@@ -133,7 +133,9 @@ moves between them, and the one account that joins them.
    clockwise in the
    order work moves through them, and someone at work in each, drawn as that app shows them: a cursor in
    livediagram, livedocuments and livedesign, a ring and name on the card they hold in liveplanner (whose boards and
-   sheets draw no cursors), a character in livehuddle and a cursor in liveknowledge. The six sit round the hub as a
+   sheets draw no cursors), a character in livehuddle (a small capture of a real character in the 3D Space, Ana
+   cheering, head and shoulders in a square tile ringed in her presence colour, her name in a tag like the cursors', light or dark with the appearance, `components/landing/Character.tsx`) and a cursor
+   in liveknowledge. The six sit round the hub as a
    hexagon, clockwise from the top in the shared order. Each app there is a link to its
    site that lifts and rings in its accent on hover, and holds still while pointed at. On phones (below
    `sm`) it is left out, and the hero's words, calls to action and promises are centred. **Height:** from `sm`
@@ -164,15 +166,17 @@ moves between them, and the one account that joins them.
    infographic, the page with heading, byline, copy and a chart, Lena's selection under the format bar, Kai's
    comment in the margin); livedesign, a **Northwind brand** (layers with the mark selected, the logo with its
    selection and size, a home page in the brand, the palette, a photo Kai is cropping, and the inspector); livehuddle,
-   the Space's **Team Pod** (an oak floor, a back wall with windows and a screen, the team round a meeting table with
-   laptops and mugs, Maya talking inside her hearing ring, the Timer on the wall, Jo walking up from the plants and
-   the Call dock below, with no cursor); liveknowledge, a **Team Handbook** (the knowledgebase's pages as a tree, the
+   the Space's **Team Pod** as the app draws it, a **real capture of the 3D Space** rather than a drawing (the team
+   round the meeting table, one with a coffee asking "Morning all! Stand-up?", one focusing at a desk, the
+   Receptionist by the Avatar Pad, with no cursor; `public/captures/huddle-light.webp` and `-dark.webp`, taken by
+   livehuddle's capture scripts, `livehuddle/apps/marketing/scripts/space-captures/`, from a local stack, each a lazy
+   image with its size set, the page fetching only its appearance's); liveknowledge, a **Team Handbook** (the knowledgebase's pages as a tree, the
    page "How we ship" with its trail, a line Jo is editing, a link to another page and a decision called out, and in
    the margin an AI tool's question answered with the pages it read).
    Every logo is the app's own UI package `Brand`, with its hover
    shimmer, "live" in the app's deep shade on light and its own 400 on dark, which reads at AA on a dark card where its 500
    accent does not (`components/landing/AppLogo.tsx`). The three things are each app's headline features as it stands (livediagram's workshops, liveplanner's
-   automations, livedesign's clickable wireframes, livehuddle's voice, cameras and screens), so an app that gains one
+   automations, livedesign's clickable wireframes, livehuddle's real-3D Spaces), so an app that gains one
    changes its card in the same change. The copy is
    `lib/apps.ts`; tests require it for every app and that white text on each deep accent passes
    WCAG AA. On a dark page, text in an app's colour (a link, a name, a card's call to action, here and on every

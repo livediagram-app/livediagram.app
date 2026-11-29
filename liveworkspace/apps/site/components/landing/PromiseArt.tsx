@@ -103,8 +103,8 @@ export function LiveArt() {
       </div>
       <Character
         name="Ana"
-        look={{ shirt: huddle.accent, hair: '#78350f', skin: '#f5d0b0', long: true }}
-        className="lw-drift-b absolute right-12 bottom-3 w-6"
+        colour={huddle.accent}
+        className="lw-drift-b absolute right-10 bottom-3 w-12"
       />
     </ArtFrame>
   );

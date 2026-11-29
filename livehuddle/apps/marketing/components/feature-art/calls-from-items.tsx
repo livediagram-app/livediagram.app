@@ -6,7 +6,7 @@
 
 import type { ReactNode } from 'react';
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
-import { at } from './space-shot';
+import { at } from './card-delay';
 
 const PANEL = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-700';
 const INK = 'fill-slate-700 dark:fill-slate-200';
