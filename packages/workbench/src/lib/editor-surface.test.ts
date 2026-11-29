@@ -44,6 +44,15 @@ describe('the live embed frame flag', () => {
     expect(liveEmbedFramePath('/embed/workbench')).toBe('/embed/workbench?live=1');
   });
 
+  it('adds the layout flag for a face laid out by its frame (live-embeds.md "Laid out by its frame")', () => {
+    expect(liveEmbedFramePath('/embed/workbench?d=p1', { frameLayout: true })).toBe(
+      '/embed/workbench?d=p1&live=1&layout=frame',
+    );
+    expect(liveEmbedFramePath('/embed/workbench?d=p1', { frameLayout: false })).toBe(
+      '/embed/workbench?d=p1&live=1',
+    );
+  });
+
   it('reads a flagged address as a live embed, any other as a workbench', () => {
     expect(workbenchSurfaceOf('?d=p1&live=1')).toBe('live-embed');
     expect(workbenchSurfaceOf('?d=p1')).toBe('workbench');

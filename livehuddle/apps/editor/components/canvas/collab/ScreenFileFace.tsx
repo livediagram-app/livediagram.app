@@ -63,6 +63,9 @@ export function ScreenFileFace({
     hostName: 'livehuddle',
     frameRef,
     tabId: file.liveTab?.id ?? null,
+    // Laid out by its 1280 px, as a screen shows a desktop page, even on a touch phone (screen-and-room-sign.md
+    // "Drawn as a screen shows a page"); it keeps the viewer's theme.
+    frameLayout: true,
   });
   // An answer that needs no frame (no access, gone) gives the place back, and stands.
   const done = settledWithoutFrame(frame);

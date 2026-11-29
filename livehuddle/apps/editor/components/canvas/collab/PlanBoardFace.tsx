@@ -259,6 +259,10 @@ function LivePlan({
     hostName: 'livehuddle',
     frameRef,
     tabId: file.liveTab?.id ?? null,
+    // Laid out by the board's 800 px, never a touch phone's list, and white as the whiteboard is in any light
+    // (team-pieces.md "Can open the plan, board on screen"). Opened large, the overlay follows the device and theme.
+    frameLayout: true,
+    colourScheme: 'light',
   });
   const done = settledWithoutFrame(frame);
   if (done !== settled) setSettled(done);

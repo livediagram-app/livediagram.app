@@ -60,6 +60,8 @@ export function useLiveEmbedFrame({
   hostName,
   frameRef,
   tabId = null,
+  frameLayout = false,
+  colourScheme,
   request = requestLiveEmbedTicket,
 }: {
   item: LiveItem | null;
@@ -68,6 +70,11 @@ export function useLiveEmbedFrame({
   tabId?: string | null;
   // This app's name, as the frame shows its workbench's.
   hostName: string;
+  // A face of the host's own, laid out at a set width and scaled onto it: the frame lays out by its width alone
+  // (live-embeds.md "Laid out by its frame"). An overlay opened large leaves it off.
+  frameLayout?: boolean;
+  // The theme the frame is asked for (live-embeds.md "Its theme"): a face with a fixed look of its own; else the host's.
+  colourScheme?: 'light' | 'dark';
   frameRef: RefObject<HTMLIFrameElement | null>;
   request?: typeof requestLiveEmbedTicket;
 }): LiveEmbedFrame & { retry: () => void } {
@@ -112,7 +119,7 @@ export function useLiveEmbedFrame({
         outcome: {
           state: 'live',
           // The frame flag: the target's page shows the item only (live-embeds.md "The frame").
-          src: `${origin}${liveEmbedFramePath(ticket.path)}#ticket=${ticket.ticket}`,
+          src: `${origin}${liveEmbedFramePath(ticket.path, { frameLayout })}#ticket=${ticket.ticket}`,
         },
       });
       workbench.track('Canvas', 'Used', 'LiveEmbed');
@@ -120,7 +127,7 @@ export function useLiveEmbedFrame({
     return () => {
       live = false;
     };
-  }, [item, key, attempt, active, outcome]);
+  }, [item, key, attempt, active, outcome, frameLayout]);
 
   // The frame's messages, from its own window at the item app's origin only.
   useEffect(() => {
@@ -144,7 +151,7 @@ export function useLiveEmbedFrame({
       const type = data.type.slice(prefix.length);
       if (type === 'hello') {
         post({ type: `${prefix}hello-ack`, v: 1, name: hostName });
-        post({ type: `${prefix}theme`, v: 1, colourScheme: appearanceNow() });
+        post({ type: `${prefix}theme`, v: 1, colourScheme: colourScheme ?? appearanceNow() });
         setReady(asked);
       } else if (type === 'ready' || type === 'tab') {
         const tab = { id: data.tabId, name: data.tabName };
@@ -161,7 +168,7 @@ export function useLiveEmbedFrame({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [item, key, attempt, framed, hostName, frameRef]);
+  }, [item, key, attempt, framed, hostName, frameRef, colourScheme]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   if (!item) return { state: 'idle', retry };

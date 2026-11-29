@@ -118,6 +118,32 @@ describe('a Plan Board on its 3D wall', () => {
     expect(slot.querySelector('iframe')!.className).toContain('pointer-events-none');
   });
 
+  // live-embeds.md "Laid out by its frame" and "Its theme": the board's 800 px, never a touch phone's list, and the
+  // plan's light theme in any light, as the whiteboard is white.
+  it('asks the plan to lay out by its frame, in the light theme whatever the page', async () => {
+    document.documentElement.classList.add('dark');
+    render(<PlanBoardFace element={board()} />);
+    await waitFor(() => expect(slotOf('pb')?.querySelector('iframe')).toBeTruthy());
+    const frame = slotOf('pb')!.querySelector('iframe')!;
+    const src = new URL(frame.getAttribute('src')!);
+    expect(src.searchParams.get('layout')).toBe('frame');
+    const posted: unknown[] = [];
+    vi.spyOn(frame.contentWindow!, 'postMessage').mockImplementation(
+      ((message: unknown) => void posted.push(message)) as typeof window.postMessage,
+    );
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          data: { type: 'liveplanner:hello', v: 1 },
+          origin: src.origin,
+          source: frame.contentWindow,
+        }),
+      );
+    });
+    expect(posted).toContainEqual({ type: 'liveplanner:theme', v: 1, colourScheme: 'light' });
+    document.documentElement.classList.remove('dark');
+  });
+
   it('shows the still and Locked Plan to a viewer without access, never the plan', async () => {
     ticket.answer = { ok: false, reason: 'no-access' };
     render(<PlanBoardFace element={board()} />);
@@ -148,6 +174,8 @@ describe('a Screen on its 3D wall', () => {
     const slot = slotOf('s1')!;
     expect(readSlot(slot)).toEqual({ id: 's1', width: 1280, show: true });
     expect(slot.textContent).toContain('Architecture');
+    // Laid out by its 1280 px, even on a touch phone (live-embeds.md "Laid out by its frame").
+    expect(new URL(slot.querySelector('iframe')!.src).searchParams.get('layout')).toBe('frame');
     expect(container.querySelector('iframe')).toBeNull();
   });
 

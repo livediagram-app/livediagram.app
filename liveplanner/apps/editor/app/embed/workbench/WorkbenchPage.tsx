@@ -7,12 +7,13 @@
 // scope. The chunk the scope shows starts loading on mount, while redeem and binding run, so mounting never waits.
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { subscribeWorkbenchSessionRefused } from '@/lib/api/core';
 import { WorkbenchAuthBridge } from '@/components/providers/WorkbenchAuthBridge';
 import type { WorkbenchSession } from '@/components/providers/workbench-session-context';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { workbenchSurfaceOf } from '@liveworkspace/workbench/lib/editor-surface';
+import { markFrameLayout } from '@liveworkspace/workbench/lib/responsive';
 import { addressOf } from './workbench-fragment';
 import { useWorkbenchHandshake } from './useWorkbenchHandshake';
 import { useWorkbenchRenewal } from './useWorkbenchRenewal';
@@ -31,6 +32,9 @@ const WorkspaceFrame = dynamic(() => loadWorkspaceFrame().then((m) => m.Workspac
 });
 
 export function WorkbenchPage() {
+  // A face's frame lays out by its width alone (liveworkspace/docs/specs/004-index/live-embeds.md "Laid out by its
+  // frame"), marked before it paints.
+  useLayoutEffect(markFrameLayout, []);
   // The page the address names is the scope it asks for; read from the route, so the prerender agrees.
   const scope = addressOf({ pathname: usePathname() ?? '', search: '' }).scope;
   const { phase, port, dispatch } = useWorkbenchHandshake();
