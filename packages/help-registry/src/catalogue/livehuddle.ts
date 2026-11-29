@@ -119,7 +119,7 @@ export const categories: Category[] = [
       'Master the infinite canvas: place, select, rotate and theme elements, undo changes, and start from templates.',
     articleCount: 14,
     kind: 'feature',
-    groups: ['Basics', 'Text and Notes', 'Styling Elements', 'Layers and Locking'],
+    groups: ['Basics', 'Styling Elements', 'Layers and Locking'],
   },
   {
     slug: 'tabs',
@@ -296,6 +296,18 @@ export const articles: Article[] = [
     description: 'Every room in the space and who is in each, with Walk There and Go.',
     keywords:
       'directory kiosk lobby board map wayfinding rooms room list who is where people find someone go to walk there jump travel floor tab avatar navigate behaviour',
+    category: 'Palette',
+    categorySlug: 'palette',
+    group: 'Meeting Kits',
+    apps: ['livehuddle'],
+  },
+  {
+    slug: 'games-and-play',
+    title: 'Games and Play',
+    description:
+      'Table tennis, chess, the Moon Mail arcade, karaoke, a jukebox and the office dog.',
+    keywords:
+      'games game play fun ping pong table tennis chess draughts checkers arcade moon mail high scores karaoke sing jukebox music balloons dartboard pool foosball treadmill dog pet break room',
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Meeting Kits',

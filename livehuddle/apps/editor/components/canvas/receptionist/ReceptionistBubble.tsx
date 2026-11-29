@@ -52,6 +52,8 @@ const PAN_TRIES = 3;
 // frames: the 3D camera eases after a pan in DOM writes React never sees. Never more than SETTLE_MAX frames (2 s).
 const SETTLE_STILL = 8;
 const SETTLE_MAX = 120;
+// The scale the 3D card may wear to read at its own size: the camera's depth runs about 0.5 to 2 at the walk's zooms.
+const FIT_RANGE = [0.25, 4] as const;
 
 /** The controls on screen his card keeps clear of (keep-clear.ts): each one's box, skipping any not laid out. */
 function keepClearBoxes(): ScreenBox[] {
@@ -217,8 +219,16 @@ export function ReceptionistBubble({
     if (r.width === 0) return;
     // In the 3D view the camera's depth scales the card too: it is scaled back to read at its own size, as flat, so it
     // never grows past a phone's sides as he comes nearer, and the screen px below are its own px again.
-    const depth = in3D && el.offsetWidth > 0 ? r.width / el.offsetWidth : 1;
-    const nextFit = in3D ? fit / depth : 1;
+    // Only the card over his head wears the fit (its transform's scale): under his feet (a flat view's place, left over
+    // as the 3D view turns on) it wears none, so the depth it measures there would scale the fit again on every pass,
+    // never settling ("Maximum update depth exceeded" on a phone's load). There the pass goes on to put it over his
+    // head, and the next pass fits it. Held within FIT_RANGE, so no measure can run it away.
+    const depth = in3D && !below && el.offsetWidth > 0 ? r.width / el.offsetWidth : 1;
+    const nextFit = in3D
+      ? below
+        ? fit
+        : Math.min(FIT_RANGE[1], Math.max(FIT_RANGE[0], fit / depth))
+      : 1;
     if (Math.abs(nextFit - fit) > 0.02 * fit) {
       setPlace({ ...place, fit: nextFit });
       return;

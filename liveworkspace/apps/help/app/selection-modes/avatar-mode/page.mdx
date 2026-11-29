@@ -7,7 +7,7 @@ import { EditWalkToggleScene } from '@/editions/livehuddle/components/illustrati
 export const metadata = helpMetadata({
   title: 'Avatar Mode',
   description:
-    'Present your space as a tour in Avatar mode: walk a pixel character by clicking or with the arrow keys to what you are talking about, and hop with a flag.',
+    'Walk a 3D character round your space in Avatar mode by clicking or with the arrow keys, hold Shift to run, and hop with a flag to point things out.',
   path: '/help/selection-modes/avatar-mode/',
 });
 
@@ -20,7 +20,7 @@ export const metadata = helpMetadata({
   subArticles={getSubArticles("avatar-mode")}
 >
 
-Avatar mode drops a small pixel character onto the canvas and lets you walk it around. Instead of waving a cursor at the part of the canvas you are describing, you walk over to it, so the room follows a character moving between places. Press **Walk** on the Edit | Walk toggle at the very start of the palette strip, or press `W` while you are editing. A [Selection Mode button](/help/palette/behaviour/mode-buttons/) on the board starts it too, and so does typing "walk" in Search. A space made from a Spaces template (Virtual Office, Coworking Space, Team Pod, All-Hands Hall and the rest) opens with you already walking, arriving on its [Avatar Pad](/help/palette/avatar-pads/), in the middle of the Space.
+Avatar mode drops a small 3D character onto the Space and lets you walk it around. Instead of waving a cursor at the part of the canvas you are describing, you walk over to it, so the room follows a character moving between places. Press **Walk** on the Edit | Walk toggle at the very start of the palette strip, or press `W` while you are editing. A [Selection Mode button](/help/palette/behaviour/mode-buttons/) on the board starts it too, and so does typing "walk" in Search. A space made from a Spaces template (Virtual Office, Coworking Space, Team Pod, All-Hands Hall and the rest) opens with you already walking, arriving on its [Avatar Pad](/help/palette/avatar-pads/), in the middle of the Space.
 
 ## The Edit | Walk toggle
 
@@ -36,11 +36,27 @@ Every Space from the templates has an Avatar Pad, and so does every blank tab yo
 
 **Click anywhere on the canvas and the character walks there**, in a straight line or round any walls in the way, facing the way it is going. Click somewhere else while it is still walking and it turns and heads for the new spot instead. Walk onto a [Chair, Desk or Sofa](/help/palette/chairs/) and the character sits; any move stands it up again, an arrow key or a click elsewhere. A [Fence](/help/palette/fences/) stops it: characters cannot walk through one, nor through a room's walls (only its doorway). Walk up to a water cooler or a coffee machine and your character gets a drink; see [Virtual Office](/help/palette/virtual-office/).
 
-**The arrow keys steer it directly**: hold one and the character walks that way for as long as you hold it, and holding two walks a diagonal. Release and it stops where it stands. On a touchscreen, tapping is the way to move it.
+**The arrow keys steer it directly**: hold one and the character walks that way for as long as you hold it, and holding two walks a diagonal. Release and it stops where it stands. Arrow keys steer by the screen, so Up always walks away from the camera, however you have turned it.
+
+**Hold `Shift` to run**, with the arrow keys or on the way to a click: the character moves about one and a half times as fast, and goes back to a walk the moment you let go.
+
+On a touchscreen, a tap walks and a drag pans the view.
+
+## Clicking a Piece
+
+A click walks only when arriving is the point: sitting, a drink, standing on a pad or a stage, going into a room, or the floor. Anything else you click acts where you stand, and the character stays put.
+
+- **Use**: a click does the piece's main action from anywhere on it, with no walk. This covers the Directory, the Elevator, Stairs, Portals, the Notice Board, the Calendar Wall, the Suggestion Box, a Screen, a Room Sign, the Timer and Stopwatch, and the Jukebox.
+- **Read**: a click opens the thing large in the **reader**, a dialog with its words or picture at reading size. This covers Sticky Notes, Text and Images, and any piece with no main action right now. **Esc**, **Close** or a click outside closes it, and nothing walks behind it.
+- **Walk**: seats, drinks, pads, rooms, rugs, scenery and floor coverings. The character walks there, and arriving does the rest.
+- **Doors** are walked to like the floor. They open by themselves as you come.
+- Standing right beside a tree, a kettle, a window or another piece that answers when you walk up, a click replays its small moment where you stand. See [Little Surprises](/help/palette/virtual-office/#little-surprises).
+
+A Selection Mode button or a Timer that is not yours to press does nothing when clicked.
 
 **Changing tab ends Avatar mode.** The character belongs to the board you are walking round, so switching to another tab (from the tab bar, the Explorer or by following someone) puts you back in Edit, and the character disappears for everyone. Press **Walk** again to walk on the new tab. Travelling is the exception: a [Portal](/help/palette/tools/portals/), an [Elevator](/help/palette/elevator/), [Stairs](/help/palette/stairs/) or the [Directory](/help/palette/directory/)'s **Go** that takes you to another tab keeps you walking there. Participants and view-only visitors are always walking, so they keep walking on the new tab.
 
-When the character ends up standing on an element, that element gets a soft ring around it, so your audience can see exactly which box you have arrived at. The canvas scrolls to follow the character when it gets close to the edge of the view, and the zoom is left alone.
+When the character ends up standing on an element, that element gets a soft ring around it, so your audience can see exactly which box you have arrived at. The camera belongs to your character while you walk: it lands at 180% with your character in the middle and the view moves with every step. Pan away to look around and it drifts back as you walk. Zoom stays where you set it, and the wheel and a pinch zoom about your character. Sitting facing a Screen glides the view to show the Screen and you together, and standing up puts your zoom back.
 
 <Figure caption="Walking: the character has walked over to the shape being discussed, which is ringed.">
   <AvatarMode />
@@ -56,7 +72,7 @@ Press **`Space`** and the character hops, waving a small flag on the way up and 
 
 One press is one hop: holding the key down will not pogo, and pressing again mid-air does nothing until the character is back on the ground.
 
-While you walk you are in the room rather than editing it, so **Undo**, **Redo** and **Tab Style** step out of the bottom-right corner, and Cmd/Ctrl+Z does nothing. Leave Avatar mode and they come straight back.
+While you walk you are in the room rather than editing it, so **Undo** and **Redo** step out of the bottom-right corner, and Cmd/Ctrl+Z does nothing. Leave Avatar mode and they come straight back.
 
 ## Talk, show your camera, share your screen
 
@@ -69,6 +85,7 @@ While you walk, **the palette at the top of the screen dresses your character** 
 - **Gender**: a large portrait of your character, a **Randomise** button for a whole new look, and **Male** or **Female**.
 - **Clothes**: sixteen outfits: T-shirt, stripes, jumper, hoodie, vest, suit, dress, skirt, polo, flannel, overalls, lab coat, Hawaiian, varsity, turtleneck, or apron.
 - **Hair**: fourteen styles: short, buzz, curly, long, ponytail, bun, mohawk, bald, pigtails, afro, spiky, bob, braid, or top knot. At the bottom, **Hair Colour** has a row of swatches: black, dark brown, brown, auburn, ginger, blonde, platinum, grey and white, plus blue, pink, purple and green for something bolder. The styles above are drawn in the colour you pick.
+- **Build**: how broad your character is, from Skinny, Slim and Regular to Broad and Large. It changes only the look: seats, doorways and calls measure the same for everyone.
 - **Status**: how you are (see below), and your **Jukebox Music** switch.
 
 Point at a button (or tap it) to open its panel, and pick anything: the character on the canvas changes as you go, and the panel stays open so you can try the next. Stop walking and the usual palette comes straight back.
@@ -136,7 +153,7 @@ Some seats set a status for you while you sit in them: a Nap Pod shows Focusing,
 - **Thinking**: a thought bubble, its dots lighting up one by one.
 - **Feeling Sick**: an ice pack on your head and a bead of sweat.
 
-Everyone on the space sees it, next to your name. It lasts until you change it or leave walking, and it is never saved. Anything in your hand (the sandwich, the bottle, the phone) waits while you hold a drink, play an action or raise your hand. If you've turned on reduced motion, the steam, sparkle and the rest hold still.
+Everyone on the space sees it, next to your name. It is kept when you switch to Edit and back, and lasts until you pick **None** or leave the Space. It is never saved. Anything in your hand (the sandwich, the bottle, the phone) waits while you hold a drink, play an action or raise your hand. If you've turned on reduced motion, the steam, sparkle and the rest hold still.
 
 ## Say something
 

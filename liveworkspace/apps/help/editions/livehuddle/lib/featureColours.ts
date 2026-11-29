@@ -70,6 +70,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   elevator: '#64748b',
   stairs: '#78716c',
   'virtual-office': '#0f766e',
+  'games-and-play': '#ea580c',
   screen: '#334155',
   'room-sign': '#16a34a',
   stage: '#d97706',

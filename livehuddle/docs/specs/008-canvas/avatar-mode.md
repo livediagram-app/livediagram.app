@@ -456,7 +456,7 @@ for as long as the mode is on, for every role, and come back the moment it ends:
     thumb and push again, so a sit is never undone by the same thumb still pressing. A click-walk under way, a shove
     or a reaction gives way to the stick as to an arrow.
   - **Where**: 16 px from the left edge (or clear of a landscape notch) and from the bottom, unless the bottom row
-    (the Call dock and the bottom-right buttons) reaches under it, as on a phone: then it stands 12 px above that row.
+    (the Call dock and the bottom-right buttons) reaches under it, as on a phone: then it stands 12 px above that row, measured from its outer edge (the run rim included).
   - It is a touch control, so it is not in the keyboard order (`aria-hidden`); the arrow keys are its keyboard twin.
 - **No collision with ordinary elements**: they are scenery, so the avatar walks over anything except a [Fence](../009-elements/fence.md), a [Room](../009-elements/office.md#room)'s walls (it enters by the doorway) and the footprint of a plant or bookshelf ([Office](../009-elements/office.md)), none of which it can cross (it stops, or slides along them). Walking onto a water cooler or coffee machine gives it a drink, carried in its presence as `holding`. The element it is standing on gets a soft brand-tinted "you are here" ring, which is what makes the mode useful for narration: the audience can see what the character has arrived at.
 - **Running**: hold Shift while walking, by the arrows or to a click, and the character runs at 1.6 times its walk
@@ -565,6 +565,13 @@ kind.
 | Sticky, Text, Image                                                                                                                                                | Read  | Their own reader bodies: the words at reading size, the picture as large as the screen allows          |
 | Table, Checklist, Code Block, the charts, Callout, Speech Bubble, Card, Banner, Page, every other shape and web component, Annotation                              | Read  | The element's own drawing, scaled up in the reader (below)                                             |
 
+- **Retired kinds in livehuddle.** The table is the one table for the kind union both products share, so it lists kinds
+  livehuddle no longer offers: the Bring Focus button ([Bring Focus](../002-project-scope/not-in-livehuddle.md#bring-focus)),
+  the Table, Checklist, Code Block, charts, Callout, Card, Banner and Page, and the other diagram kinds
+  ([What leaves](../002-project-scope/not-in-livehuddle.md#what-leaves)). None is on a livehuddle palette or in its
+  help; a stored one stays on a Space that holds it ([A Space that already holds a leaving
+  element](../002-project-scope/not-in-livehuddle.md#a-space-that-already-holds-a-leaving-element)) and clicks as its row
+  says. The rows stay so `avatarClickIntent` classifies every kind and its test can enumerate them.
 - **A control that is not yours to press does nothing.** A Bring Focus button, a Selection Mode button, a Timer,
   a Stopwatch and a Signpost with no places yet are only controls: with no press of yours right now (a Participant or a Viewer, who always walk; an
   Editor while someone else holds the baton; a Viewer's Timer) a click on one neither walks nor opens the reader,
