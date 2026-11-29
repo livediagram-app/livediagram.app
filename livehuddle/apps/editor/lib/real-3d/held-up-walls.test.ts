@@ -15,7 +15,7 @@ const walls = [
   wall('room:0', 0, 100),
   wall('window:0', 100, 220, 0, { kind: 'window', windowId: 'win' }),
   wall('room:1', 220, 400),
-  { ...wall('room:2', 0, 0), b: { x: 0, y: 300 } } as SpaceWall,
+  { ...wall('room:2', 0, 0), b: { x: 0, y: 300 } },
   wall('other:0', 500, 700),
 ];
 

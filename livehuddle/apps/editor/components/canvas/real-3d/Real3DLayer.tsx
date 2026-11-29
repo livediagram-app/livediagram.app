@@ -24,9 +24,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import * as THREE from 'three';
 import type { Element } from '@livehuddle/document';
-import { spaceWalls } from '@/lib/space-3d/space-3d-walls';
-import { spaceRoofs, roofOver } from '@/lib/space-3d/space-3d-roofs';
-import { cutAwayIds, frontWallIds, spaceRooms } from '@/lib/space-3d/space-3d-cutaway';
+import { useSceneShell } from './useSceneShell';
+import { roofOver } from '@/lib/space-3d/space-3d-roofs';
+import { cutAwayIds, frontWallIds } from '@/lib/space-3d/space-3d-cutaway';
 import { space3DTiltNow } from '@/lib/space-3d/space-3d-preference';
 import { wallHeldPieces } from '@/lib/real-3d/wall-held-pieces';
 import { clipMatrix, scaleZ } from '@/lib/real-3d/projection';
@@ -135,14 +135,8 @@ export default function Real3DLayer({
     [moving, frozen, elements],
   );
   const wallBase = frozen && wallMoved ? frozen : elements;
-  // Lawns grow real blades (grass-field.ts) in place of the stood-up rows of the old view.
-  // Walls, roofs and rooms kept by their content, so a board change that moves no wall (a piece dragged, a note
-  // typed) keeps the same ones and rebuilds none of them.
-  const wallsKey = useMemo(
-    () => JSON.stringify(spaceWalls(wallBase).filter((w) => w.kind !== 'grass')),
-    [wallBase],
-  );
-  const walls = useMemo(() => JSON.parse(wallsKey) as ReturnType<typeof spaceWalls>, [wallsKey]);
+  // Walls, roofs and rooms kept by their content (useSceneShell.ts).
+  const { walls, roofs, rooms } = useSceneShell(wallBase, grassFloor);
   // The blades take the lawn's colour as the floor draws it on this paper (light or dark), so they regrow with it.
   const surface = useCanvasSurface();
   // The latest board and paper, for effects that run on their own keys (the grass, a press's floor piece).
@@ -155,13 +149,6 @@ export default function Real3DLayer({
   // The roads the cars drive on (road.md "Traffic") and water and transport's runs, read by the frame loop.
   const moverRuns = useMoverRuns(elements);
   const lawnKey = useMemo(() => `${surface}|${grassKey(elements)}`, [elements, surface]);
-  const roofsKey = useMemo(
-    () => JSON.stringify(spaceRoofs(wallBase, { grassFloor })),
-    [wallBase, grassFloor],
-  );
-  const roofs = useMemo(() => JSON.parse(roofsKey) as ReturnType<typeof spaceRoofs>, [roofsKey]);
-  const roomsKey = useMemo(() => JSON.stringify(spaceRooms(wallBase)), [wallBase]);
-  const rooms = useMemo(() => JSON.parse(roomsKey) as ReturnType<typeof spaceRooms>, [roomsKey]);
 
   // The Posters' pictures, quads of their own over their frames (poster-pictures.ts).
   const posters = usePosterPictures(() => engineRef.current?.scene ?? null, pictureSource);
@@ -203,8 +190,6 @@ export default function Real3DLayer({
     kinds: ReadonlyMap<string, string>;
   } | null>(null);
   const selectionStore = useOptionalSelectionStore();
-  // The walls a selected Door or Window holds up, found again only as the walls or the selection change.
-  const heldWalls = useMemo(() => heldWallsMemo(), []);
   /** Re-marks the selection when the pieces (and so their boxes) are rebuilt. */
   const markSelection = useRef<() => void>(() => {});
   useSceneWalls(engineRef, canvasRef, staticRef, walls, roofs, paletteKey);
@@ -317,6 +302,8 @@ export default function Real3DLayer({
     // The cars, water and transport's movers and the wildlife, each built when first needed (scene-movers.ts).
     const movers = new SceneMovers(scene, canvas, moverRuns, wildRef);
     let selfFeet: { x: number; y: number } | null = null;
+    // The walls a selected Door or Window holds up, found again only as the walls or the selection change.
+    const heldWalls = heldWallsMemo();
     // Each piece's moment seen so far, so a new one (its seq grew) starts its 3D answer.
     const seenSeq = new Map<string, number>();
     for (const [id, p] of latestMoments()) seenSeq.set(id, p.seq);
@@ -778,7 +765,19 @@ export default function Real3DLayer({
       movers.dispose();
       shadowGeo.dispose();
     };
-  }, [engineRef, grassRef, wildRef, skyRef, moverRuns, walls, roofs, rooms, posters, wallScreens]);
+  }, [
+    engineRef,
+    grassRef,
+    wildRef,
+    skyRef,
+    moverRuns,
+    walls,
+    roofs,
+    rooms,
+    posters,
+    wallScreens,
+    selectionStore,
+  ]);
 
   return (
     <>

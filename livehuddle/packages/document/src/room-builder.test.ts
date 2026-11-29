@@ -472,9 +472,7 @@ describe('a door or a window snaps clear of the others on its wall', () => {
     width: 600,
     height: 300,
   } as ShapeElement;
-  const door = snapDoorToWall({ ...createShape('door', 250, 0), id: 'door' } as ShapeElement, [
-    room,
-  ]);
+  const door = snapDoorToWall({ ...createShape('door', 250, 0), id: 'door' }, [room]);
   const centreX = (el: ShapeElement) => el.x + el.width / 2;
 
   it('slides a window dropped on a door to the nearer side of it', () => {
