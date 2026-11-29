@@ -433,6 +433,11 @@ to the left of the navigator and zoom control, not below it", then "at the botto
 The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the same as I built and then walk in it".
 
 - **The 3D view shows in Edit too**, always: switching between Edit and Walk keeps it 3D.
+- **A press on a Door or a Window selects it** (QA 2026-11-29: a press on a Door's leaf fell through to the floor outside
+  the room and selected nothing). They are built into their wall rather than as models, so each is met by its
+  opening's box (a Door from the floor to its doorway's head, a Window from its sill to its head), the nearer of it and
+  a piece taking the press; selected, that box is marked in the selection colour, as a model's is, and the selection
+  toolbar stands over it rather than on it (`openingBounds` in `apps/editor/lib/real-3d/opening-bounds.ts`).
 - **A press on a Room's or a Corridor's floor selects it** (the owner, 2026-11-27: "if in edit mode I click a room
   (not furniture in it) it should select it"): a press that meets no piece's model is traced through the camera to
   the floor, and the smallest Room or Corridor whose floor holds that point (turned and drawn rooms by their outline)

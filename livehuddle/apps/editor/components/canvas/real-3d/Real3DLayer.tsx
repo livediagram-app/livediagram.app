@@ -37,6 +37,7 @@ import { RISE } from '@/lib/real-3d/models/kit';
 import { grassKey, onLawn } from '@/lib/real-3d/scene-grass';
 import { SceneMovers, useMoverRuns } from './scene-movers';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { openingsOf } from '@/lib/real-3d/opening-bounds';
 import { setReal3DModels } from '@/lib/real-3d/real-3d-pick';
 import { installScenePicking } from './scene-picking';
 import { lookKey, type CharacterLook } from '@/lib/real-3d/character';
@@ -238,7 +239,11 @@ export default function Real3DLayer({
       if (screensRef.current === lit) screensRef.current = null;
     });
     disposers.push(installScenePicking(e.camera, canvas, piecesBuilt, () => elementsRef.current));
-    setReal3DModels(new Map(piecesBuilt.bounds.map((b) => [b.id, b])));
+    // A Door's and a Window's opening stand in for a model, so the selection toolbar sits above the opening rather than
+    // on it (lib/real-3d/opening-bounds.ts).
+    setReal3DModels(
+      new Map([...openingsOf(elements), ...piecesBuilt.bounds].map((b) => [b.id, b] as const)),
+    );
     disposers.push(() => setReal3DModels(new Map()));
     // A piece a gesture changes is lifted out of this geometry (piece-lift.ts).
     const lift = pieceLifter(pieces.group, piecesBuilt, grounding, e.mats);

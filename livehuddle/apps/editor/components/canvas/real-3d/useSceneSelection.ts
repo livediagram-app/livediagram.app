@@ -6,6 +6,7 @@ import type { useOptionalSelectionStore } from '@liveworkspace/workbench/hooks/c
 import { selectionIds } from '@liveworkspace/workbench/lib/selection-store';
 import type { Element } from '@livehuddle/document';
 import type { PieceBounds } from '@/lib/real-3d/piece-pick';
+import { openingBounds } from '@/lib/real-3d/opening-bounds';
 import { SelectionMarks, type Footprint } from './selection-marks';
 import type { SceneState } from './real3d-scene-kit';
 import type { Real3DEngine } from './useReal3DEngine';
@@ -35,8 +36,13 @@ export function useSceneSelection(
           if (b) picked.push(b);
         }
       const footprints: Footprint[] = [];
-      for (const el of elementsRef.current ?? [])
-        if (ids.has(el.id) && el.type === 'shape' && WALLED.has(el.shape))
+      for (const el of elementsRef.current ?? []) {
+        if (!ids.has(el.id) || el.type !== 'shape') continue;
+        // A Door or a Window is built into its wall, not as a piece with a model box: it is marked by the box of its
+        // opening (lib/real-3d/opening-bounds.ts).
+        const opening = s?.boundsById.has(el.id) ? null : openingBounds(el);
+        if (opening) picked.push(opening);
+        if (WALLED.has(el.shape))
           footprints.push({
             x: el.x,
             y: el.y,
@@ -44,6 +50,7 @@ export function useSceneSelection(
             height: el.height,
             rotation: el.rotation ?? 0,
           });
+      }
       marks.set(picked, footprints);
     };
     markSelectionRef.current = mark;

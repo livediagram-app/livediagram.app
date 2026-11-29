@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import type { Element } from '@livehuddle/document';
 import { pickPiece, type PieceBounds, type PiecesTriangles } from '@/lib/real-3d/piece-pick';
 import { floorPieceAt } from '@/lib/real-3d/floor-pick';
+import { openingsOf } from '@/lib/real-3d/opening-bounds';
 import { setReal3DPicker, setReal3DProjector } from '@/lib/real-3d/real-3d-pick';
 
 /** Points the editor's picker and projector at this build of the pieces, and returns what takes them away. */
@@ -36,13 +37,17 @@ export function installScenePicking(
     // From the camera's side: the end of the ray higher above the floor.
     const from = dir.z > 0 ? far : near;
     const sign = dir.z > 0 ? -1 : 1;
-    const hit = pickPiece(
-      piecesBuilt.bounds,
-      { x: from.x, y: from.y, z: from.z },
-      { x: dir.x * sign, y: dir.y * sign, z: dir.z * sign },
-      piecesBuilt,
-    );
-    if (hit) return hit;
+    const o = { x: from.x, y: from.y, z: from.z };
+    const d = { x: dir.x * sign, y: dir.y * sign, z: dir.z * sign };
+    const hit = pickPiece(piecesBuilt.bounds, o, d, piecesBuilt);
+    // A Door or a Window, built into its wall rather than as a model, is met by its opening's box
+    // (lib/real-3d/opening-bounds.ts); the nearer of it and a piece takes the press.
+    const opening = pickPiece(openingsOf(board()), o, d);
+    if (hit && opening) {
+      const along = (z: number) => (Math.abs(d.z) < 1e-9 ? 0 : (z - o.z) / d.z);
+      return along(opening.z) < along(hit.z) ? opening : hit;
+    }
+    if (hit ?? opening) return hit ?? opening;
     // No model met: a press on a Room's or a Corridor's floor picks it (floor-pick.ts).
     const dz = dir.z * sign;
     if (Math.abs(dz) < 1e-9) return null;
