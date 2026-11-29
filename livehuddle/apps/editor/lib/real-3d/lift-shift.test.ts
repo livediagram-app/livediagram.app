@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createShape, type Element } from '@livehuddle/document';
-import { sharedShift, shiftBounds, shiftCorners } from './lift-shift';
+import { restoreLiftedBounds, sharedShift, shiftBounds, shiftCorners } from './lift-shift';
 import type { PieceBounds } from './piece-pick';
 
 // docs/specs/008-canvas/3d-view.md "Dragging is smooth": pieces only moved slide, never rebuilt per move.
@@ -47,5 +47,42 @@ describe('shifting what was built', () => {
     expect(s.box).toEqual({ x: 10, y: 20, width: 10, height: 10 });
     expect(s.f).toEqual({ cx: 15, cy: 25, yaw: 0 });
     expect([s.x0, s.x1, s.y0, s.y1]).toEqual([-5, 5, -5, 5]);
+  });
+});
+
+// A dragged piece's selection box stayed where it started (owner, 2026-11-29): the gesture's end put the frozen bounds
+// back over the ones the rebuild had just made from the board.
+describe('restoreLiftedBounds', () => {
+  const at = (x: number): PieceBounds => ({
+    id: 'd',
+    box: { x, y: 0, width: 10, height: 10 },
+    f: { cx: x + 5, cy: 5, yaw: 0 },
+    x0: -5,
+    x1: 5,
+    y0: -5,
+    y1: 5,
+    z1: 3,
+  });
+
+  it('puts the frozen bounds back where the gesture left its own', () => {
+    const start = at(0);
+    const slid = at(40);
+    const bounds = new Map([['d', slid]]);
+    restoreLiftedBounds(bounds, new Map([['d', start]]), new Map([['d', slid]]));
+    expect(bounds.get('d')).toBe(start);
+  });
+
+  it('keeps bounds the rebuild made from the board since', () => {
+    const rebuilt = at(40);
+    const bounds = new Map([['d', rebuilt]]);
+    restoreLiftedBounds(bounds, new Map([['d', at(0)]]), new Map([['d', at(40)]]));
+    expect(bounds.get('d')).toBe(rebuilt);
+  });
+
+  it('skips a piece the frozen geometry had no bounds for', () => {
+    const slid = at(40);
+    const bounds = new Map([['d', slid]]);
+    restoreLiftedBounds(bounds, new Map([['d', undefined]]), new Map([['d', slid]]));
+    expect(bounds.get('d')).toBe(slid);
   });
 });

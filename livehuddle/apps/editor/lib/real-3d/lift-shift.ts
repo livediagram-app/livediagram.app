@@ -61,3 +61,18 @@ export function shiftBounds(b: PieceBounds, s: Shift): PieceBounds {
     f: { ...b.f, cx: b.f.cx + s.dx, cy: b.f.cy + s.dy },
   };
 }
+
+/**
+ * Puts the lifted pieces' frozen bounds back as a gesture ends, but only where the frozen geometry still stands: an
+ * entry that is no longer the one the gesture placed was rebuilt from the board (with the pieces' new places) when the
+ * gesture ended, and putting the saved one back would leave the selection box and the press targets where the pieces
+ * started.
+ */
+export function restoreLiftedBounds(
+  boundsById: Map<string, PieceBounds>,
+  saved: ReadonlyMap<string, PieceBounds | undefined>,
+  placed: ReadonlyMap<string, PieceBounds>,
+): void {
+  for (const [id, b] of saved)
+    if (b && boundsById.get(id) === placed.get(id)) boundsById.set(id, b);
+}

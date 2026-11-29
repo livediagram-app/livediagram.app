@@ -9,7 +9,13 @@ import type { Element } from '@livehuddle/document';
 import { modelled, piecesMesh } from '@/lib/real-3d/scene-pieces';
 import { onLawn } from '@/lib/real-3d/scene-grass';
 import type { PieceBounds } from '@/lib/real-3d/piece-pick';
-import { sharedShift, shiftBounds, shiftCorners, type Shift } from '@/lib/real-3d/lift-shift';
+import {
+  restoreLiftedBounds,
+  sharedShift,
+  shiftBounds,
+  shiftCorners,
+  type Shift,
+} from '@/lib/real-3d/lift-shift';
 import { contactShadows } from './contact-shadows';
 import { buildGroup, type SceneState } from './real3d-scene-kit';
 import type { IdleScreens } from './idle-screens';
@@ -42,8 +48,10 @@ export function useLiftedPieces(
 ): void {
   const liftedRef = useRef(new Map<string, () => void>());
   const current = useRef<Lifted | null>(null);
-  // Each lifted piece's bounds as the frozen geometry had them, put back as the gesture ends.
+  // Each lifted piece's bounds as the frozen geometry had them, put back as the gesture ends, and the bounds placed
+  // over them, so the end can tell whether the geometry was rebuilt (with the pieces' new bounds) in the meantime.
   const savedBounds = useRef(new Map<string, PieceBounds | undefined>());
+  const placedBounds = useRef(new Map<string, PieceBounds>());
   useEffect(() => {
     const e = engineRef.current;
     if (!e || !frozen) return;
@@ -66,7 +74,15 @@ export function useLiftedPieces(
       const pieces = shift ? changed.map((el) => before.get(el.id)!) : changed;
       held = current.current = build(e, pieces, shift ? frozen : elements, key, !!shift);
     }
-    place(held, shift ?? { dx: 0, dy: 0 }, st, savedBounds.current, posters, idleRef.current);
+    place(
+      held,
+      shift ?? { dx: 0, dy: 0 },
+      st,
+      savedBounds.current,
+      placedBounds.current,
+      posters,
+      idleRef.current,
+    );
     markSelection.current();
   }, [engineRef, staticRef, elements, frozen, posters, idleRef, markSelection]);
   // The gesture over: the lifted pieces' own drawing goes, and what was lifted goes back.
@@ -77,7 +93,8 @@ export function useLiftedPieces(
       held.dispose();
       current.current = null;
       const st = staticRef.current;
-      for (const [id, b] of savedBounds.current) if (b) st.boundsById.set(id, b);
+      // The gesture's end usually rebuilds the pieces from the board in the same commit (that effect runs first).
+      restoreLiftedBounds(st.boundsById, savedBounds.current, placedBounds.current);
       posters.restore(held.built.posterPictures.keys());
       const back = new Map<string, readonly number[]>();
       for (const id of held.built.screenFaces.keys()) {
@@ -87,9 +104,11 @@ export function useLiftedPieces(
       idleRef.current?.move(back);
     }
     savedBounds.current.clear();
+    placedBounds.current.clear();
     for (const back of liftedRef.current.values()) back();
     liftedRef.current.clear();
-  }, [frozen, staticRef, posters, idleRef, idlePlaces]);
+    if (held) markSelection.current();
+  }, [frozen, staticRef, posters, idleRef, idlePlaces, markSelection]);
   // Unmounted mid-gesture: free what was built.
   useEffect(
     () => () => {
@@ -138,6 +157,7 @@ function place(
   shift: Shift,
   st: SceneState,
   saved: Map<string, PieceBounds | undefined>,
+  placed: Map<string, PieceBounds>,
   posters: Posters,
   idle: IdleScreens | null,
 ): void {
@@ -145,7 +165,9 @@ function place(
   const moved = shift.dx !== 0 || shift.dy !== 0;
   for (const b of held.built.bounds) {
     if (!saved.has(b.id)) saved.set(b.id, st.boundsById.get(b.id));
-    st.boundsById.set(b.id, moved ? shiftBounds(b, shift) : b);
+    const now = moved ? shiftBounds(b, shift) : b;
+    st.boundsById.set(b.id, now);
+    placed.set(b.id, now);
   }
   // A Poster's picture and a Screen's face ride with their piece.
   posters.move(moved ? shiftCorners(held.built.posterPictures, shift) : held.built.posterPictures);

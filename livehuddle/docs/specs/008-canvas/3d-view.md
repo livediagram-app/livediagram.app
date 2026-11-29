@@ -511,6 +511,10 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   A collaborator's live drag is drawn the same way on your screen: what they move is lifted and slid, the rest held
   until their move lands (CI, 2026-11-28: a 250-piece drag rebuilt every model on the collaborator's screen for each
   of their moves and froze the page).
+- **The selection lands with the piece.** As a drag ends the scene is rebuilt from the board, so the selection's box and
+  the pieces' press targets are where they landed; what the drag lifted gives back only what the rebuild has not
+  replaced (the owner, 2026-11-29: "the blue box around a selected element sometimes stays in the original position
+  when I move an element": it was drawn at the start the next time the selection changed).
 - **Editing stays inside a frame** (the owner, 2026-11-28: "more seamless and performant"; measured on Virtual Office in
   the dev build): every drag (a piece, a room and what it carries, a multi-selection, a resize, a turn of the camera)
   costs under 8 ms of the main thread a pointer move, and a one-off edit (select, undo, redo, delete, a drop from the
