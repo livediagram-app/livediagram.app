@@ -58,3 +58,26 @@ export function heldUpWalls(
   }
   return held;
 }
+
+/**
+ * heldUpWalls kept for the walls and the selection it was found for: the scene asks each frame, and finds them again
+ * only when either changes.
+ */
+export function heldWallsMemo(): (
+  walls: readonly SpaceWall[],
+  selection: { selectedId: string | null; multiSelectedIds: ReadonlySet<string> },
+) => ReadonlySet<string> {
+  let lastWalls: readonly SpaceWall[] | null = null;
+  let lastKey: unknown = null;
+  let held: ReadonlySet<string> = new Set();
+  return (walls, { selectedId, multiSelectedIds }) => {
+    const multi = multiSelectedIds.size > 0;
+    const key = multi ? multiSelectedIds : selectedId;
+    if (walls !== lastWalls || key !== lastKey) {
+      lastWalls = walls;
+      lastKey = key;
+      held = heldUpWalls(walls, multi ? multiSelectedIds : new Set(selectedId ? [selectedId] : []));
+    }
+    return held;
+  };
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SpaceWall } from '@/lib/space-3d/space-3d-walls';
-import { heldUpWalls } from './held-up-walls';
+import { heldUpWalls, heldWallsMemo } from './held-up-walls';
 
 const wall = (
   id: string,
@@ -40,5 +40,13 @@ describe('heldUpWalls', () => {
 
   it('holds up nothing when no door or window is selected', () => {
     expect(heldUpWalls(walls, new Set(['room'])).size).toBe(0);
+  });
+
+  it('finds them again only when the walls or the selection change', () => {
+    const held = heldWallsMemo();
+    const sel = { selectedId: 'win', multiSelectedIds: new Set<string>() };
+    const first = held(walls, sel);
+    expect(held(walls, sel)).toBe(first);
+    expect(held(walls, { ...sel, selectedId: null }).size).toBe(0);
   });
 });
