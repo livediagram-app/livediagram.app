@@ -438,6 +438,10 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   opening's box (a Door from the floor to its doorway's head, a Window from its sill to its head), the nearer of it and
   a piece taking the press; selected, that box is marked in the selection colour, as a model's is, and the selection
   toolbar stands over it rather than on it (`openingBounds` in `apps/editor/lib/real-3d/opening-bounds.ts`).
+- **A selected Door or Window keeps its wall standing** (QA 2026-11-29: placed on a front wall, a Window went down with
+  it the moment it landed, its selection box round nothing): while editing, the wall it stands in (its own opening
+  and the run of segments in line with it, up to the wall's corners) stays up however the camera faces, and goes down
+  again once it is deselected (`heldUpWalls` in `apps/editor/lib/real-3d/held-up-walls.ts`).
 - **A press on a Room's or a Corridor's floor selects it** (the owner, 2026-11-27: "if in edit mode I click a room
   (not furniture in it) it should select it"): a press that meets no piece's model is traced through the camera to
   the floor, and the smallest Room or Corridor whose floor holds that point (turned and drawn rooms by their outline)

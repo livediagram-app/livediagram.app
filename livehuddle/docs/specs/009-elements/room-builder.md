@@ -71,7 +71,10 @@ A doorway with a door in it, placed on any wall.
   with a jamb at each end, a door leaf standing open and its swing arc. Its rotation is the wall's angle.
 - **It snaps onto walls.** Dropped from the palette, or moved, a door within 48 canvas px of a wall (a Room's, a
   custom room's or a [Corridor](corridor.md)'s, at any angle) jumps onto it: centred on the wall's centre line, turned to the wall's angle (so on a
-  45-degree wall it stands at 45 degrees), and slides along the wall as you drag. Away from every wall it stands free
+  45-degree wall it stands at 45 degrees), and slides along the wall as you drag. It never lands on another Door or
+  Window on that wall: one that would overlap one slides to the nearest clear spot beside it, 8 canvas px off, kept
+  clear of the wall's ends (QA 2026-11-29: a Window snapped straight over a Door, its glass across the doorway); a wall
+  with no clear stretch keeps the spot. Away from every wall it stands free
   and does nothing until it is put on one. Cmd / Ctrl while dragging places it freely, as every snap.
 - **You see where it lands before you place it.** While the Door tile is armed (tapped, waiting for a click on the
   canvas) or dragged from the palette, a translucent door follows the pointer over the canvas, at its real size and

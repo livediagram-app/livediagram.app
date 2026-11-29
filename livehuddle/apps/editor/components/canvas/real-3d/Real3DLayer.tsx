@@ -17,6 +17,7 @@ import { idleScreen } from '@/lib/real-3d/idle-screen-logo';
 import { posterEntries, usePosterPictures } from './usePosterPictures';
 import { seatSurface } from '@/lib/real-3d/seat-surface';
 import { placingPiece } from '@/lib/real-3d/placing-piece';
+import { heldUpWalls } from '@/lib/real-3d/held-up-walls';
 import { pieceFacing } from '@livehuddle/document';
 import { setModelFootprints } from '@livehuddle/avatar/office-geometry';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -202,6 +203,12 @@ export default function Real3DLayer({
     kinds: ReadonlyMap<string, string>;
   } | null>(null);
   const selectionStore = useOptionalSelectionStore();
+  // The walls a selected Door or Window holds up (heldUpWalls), found again only when the walls or the selection change.
+  const heldMemo = useRef<{ walls: unknown; key: unknown; held: ReadonlySet<string> }>({
+    walls: null,
+    key: null,
+    held: new Set(),
+  });
   /** Re-marks the selection when the pieces (and so their boxes) are rebuilt. */
   const markSelection = useRef<() => void>(() => {});
   useSceneWalls(engineRef, canvasRef, staticRef, walls, roofs, paletteKey);
@@ -603,6 +610,20 @@ export default function Real3DLayer({
             y: placingNow.y + placingNow.height / 2,
           };
           for (const id of cutAwayIds(walls, at, turnRef.current, rooms, tilt)) cut.add(id);
+        }
+        // A selected Door or Window keeps the wall it stands in standing while editing, so it is seen, not only its
+        // box (lib/real-3d/held-up-walls.ts).
+        if (!self && selectionStore) {
+          const { selectedId, multiSelectedIds } = selectionStore.get();
+          const key = multiSelectedIds.size > 0 ? multiSelectedIds : selectedId;
+          if (heldMemo.current.walls !== walls || heldMemo.current.key !== key) {
+            const ids =
+              multiSelectedIds.size > 0
+                ? multiSelectedIds
+                : new Set(selectedId ? [selectedId] : []);
+            heldMemo.current = { walls, key, held: heldUpWalls(walls, ids) };
+          }
+          for (const id of heldMemo.current.held) cut.delete(id);
         }
         // A sight line from your head to the camera: whatever wall or roof it passes through is in your way.
         let reach = 0;
