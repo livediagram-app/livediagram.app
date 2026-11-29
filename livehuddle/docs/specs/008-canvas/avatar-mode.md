@@ -565,6 +565,13 @@ kind.
 | Sticky, Text, Image                                                                                                                                                | Read  | Their own reader bodies: the words at reading size, the picture as large as the screen allows          |
 | Table, Checklist, Code Block, the charts, Callout, Speech Bubble, Card, Banner, Page, every other shape and web component, Annotation                              | Read  | The element's own drawing, scaled up in the reader (below)                                             |
 
+- **Retired kinds in livehuddle.** The table is the one table for the kind union both products share, so it lists kinds
+  livehuddle no longer offers: the Bring Focus button ([Bring Focus](../002-project-scope/not-in-livehuddle.md#bring-focus)),
+  the Table, Checklist, Code Block, charts, Callout, Card, Banner and Page, and the other diagram kinds
+  ([What leaves](../002-project-scope/not-in-livehuddle.md#what-leaves)). None is on a livehuddle palette or in its
+  help; a stored one stays on a Space that holds it ([A Space that already holds a leaving
+  element](../002-project-scope/not-in-livehuddle.md#a-space-that-already-holds-a-leaving-element)) and clicks as its row
+  says. The rows stay so `avatarClickIntent` classifies every kind and its test can enumerate them.
 - **A control that is not yours to press does nothing.** A Bring Focus button, a Selection Mode button, a Timer,
   a Stopwatch and a Signpost with no places yet are only controls: with no press of yours right now (a Participant or a Viewer, who always walk; an
   Editor while someone else holds the baton; a Viewer's Timer) a click on one neither walks nor opens the reader,

@@ -170,6 +170,13 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M17.5 13v-3M16 10h3" />
     </Glyph>
   ),
+  // A game controller: a pad with a cross and two buttons.
+  'games-and-play': (
+    <Glyph>
+      <path d="M6.5 7h11a4.5 4.5 0 0 1 4.4 5.4l-.8 4a2.4 2.4 0 0 1-4 1.2L14.5 15h-5l-2.6 2.6a2.4 2.4 0 0 1-4-1.2l-.8-4A4.5 4.5 0 0 1 6.5 7z" />
+      <path d="M7 10v3M5.5 11.5h3M15.5 10.5h.01M18 12.5h.01" />
+    </Glyph>
+  ),
   // A wall screen on its stand, as the Screen's palette tile.
   screen: (
     <Glyph>

@@ -3,7 +3,6 @@ import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 import * as DiagramCanvasBasics from '@/editions/livediagram/components/illustrations/canvas-basics';
 import * as DesignCanvasBasics from '@/editions/livedesign/components/illustrations/canvas-basics';
-import { ElementFontMenu as HuddleElementFontMenu } from '@/editions/livehuddle/components/illustrations/look-and-feel';
 
 export const metadata = helpMetadata({
   title: 'Text and Fonts',
@@ -25,9 +24,7 @@ export const metadata = helpMetadata({
   Text is what turns a box into a step and an arrow into a relationship.
 </AppNote>
 
-<AppNote app="livehuddle">
-  Text is what turns a box into a note, a sign or a name on a door.
-</AppNote>
+
 
 Almost every element in <AppName /> can carry a label, and you can shape how that text reads by choosing its typeface from a curated set of eleven fonts, ranging from crisp sans-serifs to relaxed handwriting faces. Fonts can be set on a single element, and in some apps as a default for an entire tab.
 
@@ -101,13 +98,6 @@ interact.
 </Figure>
 
 <Figure
-  app="livehuddle"
-  caption="A selected note's menu, with the Text flyout open on its Font tiles."
->
-  <HuddleElementFontMenu />
-</Figure>
-
-<Figure
   app="livedesign"
   caption="Right-click a labelled element, open Text, and pick a typeface from the Font tiles."
 >
@@ -126,7 +116,7 @@ Fonts work at two levels. You can set a font on a single element so one label st
 
 [Choosing Fonts](/help/canvas/text-and-fonts/choosing-fonts/) explains how an element falls back to the tab's font when it has none of its own.
 
-<AppNote app="livediagram,livedocuments,livehuddle">
+<AppNote app="livediagram,livedocuments">
   The **Text** section sits under **Appearance**.
 </AppNote>
 
@@ -134,7 +124,7 @@ Fonts work at two levels. You can set a font on a single element so one label st
 
 An element's text size lives beside its font, in the right-click menu's **Text** section. Drag the **Text Size** slider, or press the **Scale** icon to the right of it to fit the text to the element instead. The text changes as you drag and settles when you let go, so one drag is one undo. The arrow keys move it a pixel at a time. The same slider sets the tab's size for new text. New elements take the tab's default size, which starts at Small on a fresh canvas.
 
-<AppNote app="livediagram,livedesign,livehuddle">
+<AppNote app="livediagram,livedesign">
   The slider covers any size from 6 to 48 pixels, with marks at 6, 12, 24, 36 and 48 to guide you.
 </AppNote>
 

@@ -3,7 +3,6 @@ import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 import * as DiagramCanvasBasics from '@/editions/livediagram/components/illustrations/canvas-basics';
 import * as DocumentsCanvasBasics from '@/editions/livedocuments/components/illustrations/canvas-basics';
-import { ElementFontMenu as HuddleElementFontMenu } from '@/editions/livehuddle/components/illustrations/look-and-feel';
 
 export const metadata = helpMetadata({
   title: 'Choosing Fonts',
@@ -49,7 +48,7 @@ Both pickers show each name in its own typeface, so you can see the voice before
 
 Right-click the element, open **Appearance**, then **Text**, and expand **Font**. Click a tile to set that typeface on the element alone; with a mouse, hovering a tile previews it on the canvas first. The **Text** section only appears once the element has a label, so type something first. Select several elements and the multi-selection menu's **Text** row sets the font on all of them at once.
 
-<AppNote app="livediagram,livehuddle">
+<AppNote app="livediagram">
   You can press the **More** button on the element's toolbar instead, which is the way in on a touch
   screen. In the multi-selection menu, Text is in the menu itself, not under Appearance.
 </AppNote>
@@ -67,13 +66,6 @@ Right-click the element, open **Appearance**, then **Text**, and expand **Font**
   caption="The element menu's Text section, with the Font tiles open and one typeface chosen for this element alone."
 >
   <DiagramCanvasBasics.ElementFontMenu />
-</Figure>
-
-<Figure
-  app="livehuddle"
-  caption="A selected note's menu, with the Text flyout open on its Font tiles."
->
-  <HuddleElementFontMenu />
 </Figure>
 
 <Figure
@@ -105,9 +97,7 @@ Right-click the element, open **Appearance**, then **Text**, and expand **Font**
   returns you to the dialog's home.
 </AppNote>
 
-<AppNote app="livehuddle">
-  A Space has one font, set by livehuddle: you cannot choose a typeface for a whole tab.
-</AppNote>
+
 
 <AppNote app="livediagram">
   Open it with the **Theme & Canvas** button in the bottom-right corner of the editor (named

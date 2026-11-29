@@ -111,6 +111,12 @@ export const HELP_REDIRECTS: readonly HelpRedirect[] = [
     to: 'user-interface/context-menus',
     apps: ['livehuddle'],
   },
+  // livehuddle's element menus lost Appearance (Shadow, Text, Font) and a Space holds no text (livehuddle
+  // docs/specs/002-project-scope/not-in-livehuddle.md "Element looks, layers, opacity and rotation", "Edit Text on the
+  // selection toolbar", "The Write category"): the menu that is left has its own article.
+  { from: 'canvas/shadows', to: 'user-interface/context-menus', apps: ['livehuddle'] },
+  { from: 'canvas/text-and-fonts/*', to: 'user-interface/context-menus', apps: ['livehuddle'] },
+  { from: 'canvas/text-and-fonts', to: 'user-interface/context-menus', apps: ['livehuddle'] },
   // livehuddle's Map is gone, and its corner docking with it (livehuddle docs/specs/002-project-scope/not-in-livehuddle.md
   // "The Map"): the article's old address lands on Panel Layout.
   { from: 'user-interface/minimap', to: 'user-interface/panel-layout', apps: ['livehuddle'] },
