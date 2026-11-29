@@ -7,6 +7,8 @@
 // pressing the Screen opens the file large. It holds one of the page's few live places (useLiveEmbedSlot), and gives
 // it up when the viewer walks out, the Screen leaves the view, or the Screen is opened large (`paused`).
 // Kept free of the Screen element itself, so any wall screen (the Outdoor Cinema's, Work Tracker 1428) can wear it.
+// In Real 3D (`elementId` given and a scene drawing) the title card, the frame and the chip are laid on the Screen's
+// glass instead (WallScreenSlot), the frame at the glass's own proportions; the flat panel underneath stays hidden.
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { SCREEN_ART, type ScreenFile } from '@livehuddle/document';
 import { AppBrandMark, lucideGlyph } from '@livehuddle/ui';
@@ -18,6 +20,7 @@ import {
 } from '@liveworkspace/workbench/components/live-embed/useLiveEmbedFrame';
 import { useLiveEmbedSlot } from '@liveworkspace/workbench/components/live-embed/useLiveEmbedSlot';
 import { screenWords as words } from './screen-words';
+import { useWallScreenSlotted, WallScreenSlot } from './WallScreenSlot';
 
 /** The width a Screen's wall frame lays the file out at, before it is scaled to the panel. */
 export const SCREEN_FRAME_LAYOUT_WIDTH = 1280;
@@ -38,8 +41,11 @@ export function ScreenFileFace({
   file,
   inRoom,
   paused,
+  elementId,
 }: {
   file: ScreenFile;
+  // The Screen it shows on: Real 3D lays the face on that Screen's glass.
+  elementId?: string;
   // The viewer's character stands in the Screen's room: only then does the wall ask for a frame.
   inRoom: boolean;
   // The Screen is open large: the overlay holds the file, so the wall's frame is given up.
@@ -61,14 +67,38 @@ export function ScreenFileFace({
   // An answer that needs no frame (no access, gone) gives the place back, and stands.
   const done = settledWithoutFrame(frame);
   if (done !== settled) setSettled(done);
-  const scale = usePanelScale(rootRef, frame.state === 'live');
+  const slotted = useWallScreenSlotted(elementId);
+  const scale = usePanelScale(rootRef, frame.state === 'live' && !slotted);
   const live = frame.state === 'live';
   const name = file.liveName || words.untitled;
 
   return (
     <div ref={rootRef} data-screen-file={frame.state} className="absolute inset-0">
       <TitleCard file={file} name={name} />
-      {live && scale ? (
+      <WallScreenSlot
+        elementId={elementId}
+        width={SCREEN_FRAME_LAYOUT_WIDTH}
+        show
+        background={`linear-gradient(160deg, ${A.tones.panelLit}, ${A.tones.panel})`}
+      >
+        <TitleCard file={file} name={name} />
+        {live ? (
+          <iframe
+            ref={frameRef}
+            src={frame.src}
+            title={name}
+            tabIndex={-1}
+            aria-hidden
+            sandbox={SCREEN_FRAME_SANDBOX}
+            referrerPolicy="no-referrer"
+            className={`pointer-events-none absolute left-0 top-0 h-full w-full border-0 bg-white transition-opacity duration-200 motion-reduce:transition-none ${
+              frame.ready ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ) : null}
+        <StatusChip frame={frame} />
+      </WallScreenSlot>
+      {live && scale && !slotted ? (
         <iframe
           ref={frameRef}
           src={frame.src}

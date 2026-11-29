@@ -86,6 +86,8 @@ import { useSceneSky } from './useSceneSky';
 import { SKY_REFRESH_MS } from '@/lib/real-3d/time-of-day';
 import { useSceneSelection } from './useSceneSelection';
 import { useLiftedPieces } from './useLiftedPieces';
+import { useWallScreens, wallScreenLayerRef } from './useWallScreens';
+import { WALL_SLOT_SHOW_ATTR } from '@/lib/real-3d/wall-screens';
 import type { Real3DProps as Props } from './real3d-props';
 
 export default function Real3DLayer({
@@ -161,6 +163,8 @@ export default function Real3DLayer({
 
   // The Posters' pictures, quads of their own over their frames (poster-pictures.ts).
   const posters = usePosterPictures(() => engineRef.current?.scene ?? null, pictureSource);
+  // The live Plan Boards' and Screens' pages, laid on their faces under the canvas (useWallScreens).
+  const wallScreens = useWallScreens(engineRef, frozen, elements);
   // Idle Screens' logo, one mesh on one shared texture (idle-screens.ts).
   const idleRef = useRef<IdleScreens | null>(null);
   const idlePlaces = useRef<ReadonlyMap<string, readonly number[]>>(new Map());
@@ -245,6 +249,7 @@ export default function Real3DLayer({
     st.lift = lift;
     st.byId = new Map(elements.map((el) => [el.id, el] as const));
     posters.set(posterEntries(piecesBuilt.posterPictures, st.byId));
+    wallScreens.place(piecesBuilt.screenFaces, piecesBuilt.posterPictures, st.byId);
     const idle = new Map<string, readonly number[]>();
     for (const [id, corners] of piecesBuilt.screenFaces)
       if (idleScreen(st.byId.get(id))) idle.set(id, corners);
@@ -257,7 +262,7 @@ export default function Real3DLayer({
       st.boundsById = new Map();
       st.lift = () => () => {};
     };
-  }, [engineRef, pieceBase, paletteKey, posters]);
+  }, [engineRef, pieceBase, paletteKey, posters, wallScreens]);
 
   // The pieces a gesture is changing, drawn on their own over the frozen geometry they are lifted out of.
   useLiftedPieces(
@@ -385,7 +390,7 @@ export default function Real3DLayer({
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['style', 'class', 'data-figure'],
+      attributeFilter: ['style', 'class', 'data-figure', WALL_SLOT_SHOW_ATTR],
     });
     scene.addEventListener('childadded', stir);
 
@@ -684,6 +689,8 @@ export default function Real3DLayer({
       screensRef.current?.update(seatedFeet);
       // An idle Screen's logo turns at its own calm pace, redrawn only when due and in view (idle-screens.ts).
       idleRef.current?.tick(now, e.camera.projectionMatrix);
+      // The live wall screens follow the camera; one whose wall is cut away shows its still.
+      wallScreens.update(e.camera.projectionMatrix.elements, w, h, hiddenHeld.current, shown);
       // Every door any character drawn here stands near opens, and shuts behind them (door-motion.ts).
       const standing = [...figures.values()]
         .filter((f) => f.group.visible)
@@ -759,14 +766,23 @@ export default function Real3DLayer({
       movers.dispose();
       shadowGeo.dispose();
     };
-  }, [engineRef, grassRef, wildRef, skyRef, moverRuns, walls, roofs, rooms, posters]);
+  }, [engineRef, grassRef, wildRef, skyRef, moverRuns, walls, roofs, rooms, posters, wallScreens]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden
-      data-real-3d-canvas=""
-      className="pointer-events-none absolute inset-0 h-full w-full"
-    />
+    <>
+      {/* Under the scene, which opens a window onto each live face it shows (3d-engine.md "A live wall screen"). */}
+      <div
+        ref={wallScreenLayerRef}
+        aria-hidden
+        data-wall-screens=""
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      />
+      <canvas
+        ref={canvasRef}
+        aria-hidden
+        data-real-3d-canvas=""
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      />
+    </>
   );
 }

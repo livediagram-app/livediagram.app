@@ -17,7 +17,7 @@ import {
 import { lucidePlay } from '@liveworkspace/icons/lucide';
 import { HoverCard, lucideGlyph, WorkspaceMark } from '@livehuddle/ui';
 import { setCallMaximised, useCallMedia } from '@/lib/calls/calls-store';
-import { useMeetingLive } from '@/lib/office/meeting-live';
+import { useMeetingLive, useRoomWalker } from '@/lib/office/meeting-live';
 import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { track } from '@/lib/telemetry';
 import { MediaVideo, mediaTitle } from '@/components/calls/MediaBubble';
@@ -53,11 +53,14 @@ export function ScreenGlyph({ size = 14, className }: { size?: number; className
   );
 }
 
-// Who in the Screen's room is sharing and received here (the nearest the Screen), and whether you stand in it.
+// Who in the Screen's room is sharing and received here (the nearest the Screen), and whether its file may go live
+// for you: you stand in its room, or you are not walking at all (screen-and-room-sign.md "Live while you are in its
+// room, or not walking").
 function useScreenRoom(id: string) {
   const live = useMeetingLive(id);
   const media = useCallMedia();
-  if (!live || !('inside' in live)) return { share: null, inRoom: false };
+  const walking = useRoomWalker() !== null;
+  if (!live || !('inside' in live)) return { share: null, inRoom: !walking };
   let share: { id: string; name: string | null; stream: MediaStream } | null = null;
   for (const p of live.inside) {
     const stream = media.get(p.id)?.screen;
@@ -66,7 +69,7 @@ function useScreenRoom(id: string) {
       break;
     }
   }
-  return { share, inRoom: live.inside.some((p) => p.id === SELF_MEDIA_ID) };
+  return { share, inRoom: !walking || live.inside.some((p) => p.id === SELF_MEDIA_ID) };
 }
 
 const preloadOverlay = () => void ScreenFileOverlayPanel.preload();
@@ -134,7 +137,7 @@ export function ScreenView({ element, animClass }: { element: ShapeElement; anim
           </span>
         </>
       ) : file ? (
-        <ScreenFileFace file={file} inRoom={inRoom} paused={reading} />
+        <ScreenFileFace file={file} inRoom={inRoom} paused={reading} elementId={element.id} />
       ) : video ? (
         <>
           {video.posterUrl ? (

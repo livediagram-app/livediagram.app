@@ -5,13 +5,15 @@
 // frame, minted with this viewer's own access, laid out at PLAN_BOARD_LAYOUT_WIDTH and scaled to the board. Live by the
 // plan's own pushes, never polled; it holds one of the page's few live places (useLiveEmbedSlot) only while on screen.
 // A viewer who can't open the plan sees the still frosted, a lock and Locked Plan: the board keeps no name, so nothing
-// of the plan reaches them. Pressing it opens the plan large in the Screen's file overlay.
+// of the plan reaches them. Pressing it opens the plan large in the Screen's file overlay. In Real 3D the frame, or the
+// still with its lock, is laid on the board's face on its wall instead (WallScreenSlot); the flat face stays hidden.
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import {
   OFFICE_ART,
   PLAN_BOARD_AREA,
   PLAN_BOARD_HEADER,
   screenFile,
+  TEAM_UTILITY_TONES,
   type ScreenFile,
   type ShapeElement,
 } from '@livehuddle/document';
@@ -29,11 +31,15 @@ import { track } from '@/lib/telemetry';
 import { SCREEN_FRAME_SANDBOX } from './ScreenFileFace';
 import { Overlay } from './SocialFaces';
 import { planBoardWords as words } from './plan-board-words';
+import { useWallScreenSlotted, WallScreenSlot } from './WallScreenSlot';
 
 /** The width the board lays the plan out at before it is scaled down to the board (team-pieces.md "Plan Board"). */
 export const PLAN_BOARD_LAYOUT_WIDTH = 800;
 
 const LockGlyph = lucideGlyph(lucideLock, 14);
+const WallLockGlyph = lucideGlyph(lucideLock, 30);
+/** How much larger the note is on the 3D wall's page than on the flat board. */
+const WALL_NOTE_SCALE = 2.2;
 const NEVER_CHANGES = () => () => {};
 const isFramed = () => window.parent !== window;
 const preloadOverlay = () => void ScreenFileOverlayPanel.preload();
@@ -77,6 +83,7 @@ export function PlanBoardFace({ element }: { element: ShapeElement }) {
             key={`${file.liveItem.itemId}:${file.liveTab?.id ?? ''}`}
             file={file}
             paused={reading}
+            elementId={element.id}
           />
         ) : (
           <>
@@ -155,33 +162,91 @@ function LiveDot() {
   );
 }
 
-// A line over the still: why there is no plan on it.
-function Note({ children, lock = false }: { children: string; lock?: boolean }) {
+// A line over the still: why there is no plan on it. `fill`: over the whole of its container (the 3D wall's page,
+// which is the area alone), else over the board's area. On the wall it is drawn WALL_NOTE_SCALE times larger, so it
+// reads from across the room at the 3D view's default zoom (a pill sized for the flat board was a speck there).
+function Note({
+  children,
+  lock = false,
+  fill = false,
+}: {
+  children: string;
+  lock?: boolean;
+  fill?: boolean;
+}) {
   const a = PLAN_BOARD_AREA;
+  const k = fill ? WALL_NOTE_SCALE : 1;
   return (
     <div
       className="absolute flex items-center justify-center"
-      style={{
-        left: pct(a.x, art.width),
-        top: pct(a.y, art.height),
-        width: pct(a.w, art.width),
-        height: pct(a.h, art.height),
-      }}
+      style={
+        fill
+          ? { inset: 0 }
+          : {
+              left: pct(a.x, art.width),
+              top: pct(a.y, art.height),
+              width: pct(a.w, art.width),
+              height: pct(a.h, art.height),
+            }
+      }
     >
       <span
         role="status"
         data-plan-board-note=""
         className="flex items-center rounded-full bg-white/90 font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200"
-        style={{ gap: cq(3), padding: `${cq(3)} ${cq(8)}`, fontSize: cq(9) }}
+        style={{
+          gap: cq(3 * k),
+          padding: `${cq(3 * k)} ${cq(8 * k)}`,
+          fontSize: cq(9 * k),
+        }}
       >
-        {lock ? <LockGlyph /> : null}
+        {lock ? fill ? <WallLockGlyph /> : <LockGlyph /> : null}
         {children}
       </span>
     </div>
   );
 }
 
-function LivePlan({ file, paused }: { file: ScreenFile; paused: boolean }) {
+const T = TEAM_UTILITY_TONES;
+const STILL_CARDS = [3, 2, 4] as const;
+
+// The still drawn as the page (the 3D wall's, under a lock or a note): three blank columns of blank cards in the
+// whiteboard's greys, as the flat art and the model draw it, the same for every plan.
+function PlanStill() {
+  return (
+    <div aria-hidden className="absolute inset-0 flex" style={{ gap: cq(8), padding: cq(6) }}>
+      {STILL_CARDS.map((cards, c) => (
+        <div
+          key={c}
+          className="flex min-w-0 flex-1 flex-col overflow-hidden"
+          style={{ background: T.column, borderRadius: cq(4), gap: cq(6), padding: cq(5) }}
+        >
+          <span
+            className="block shrink-0"
+            style={{ width: '45%', height: cq(5), borderRadius: cq(2.5), background: T.card }}
+          />
+          {Array.from({ length: cards }, (_, k) => (
+            <span
+              key={k}
+              className="block shrink-0"
+              style={{ height: cq(20), borderRadius: cq(3), background: T.card }}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function LivePlan({
+  file,
+  paused,
+  elementId,
+}: {
+  file: ScreenFile;
+  paused: boolean;
+  elementId: string;
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [settled, setSettled] = useState(false);
@@ -198,10 +263,51 @@ function LivePlan({ file, paused }: { file: ScreenFile; paused: boolean }) {
   const done = settledWithoutFrame(frame);
   if (done !== settled) setSettled(done);
   const state = planBoardState(file, frame);
-  const scale = useAreaScale(rootRef, frame.state === 'live');
+  const slotted = useWallScreenSlotted(elementId);
+  const scale = useAreaScale(rootRef, frame.state === 'live' && !slotted);
   const a = PLAN_BOARD_AREA;
+  const note =
+    state === 'locked'
+      ? words.locked
+      : state === 'gone'
+        ? words.gone
+        : state === 'failed'
+          ? words.failed
+          : null;
   return (
     <>
+      {/* In Real 3D: the frame once it is live (shown as it is ready), or the still with why there is no plan. */}
+      {frame.state === 'live' || note ? (
+        <WallScreenSlot
+          elementId={elementId}
+          width={PLAN_BOARD_LAYOUT_WIDTH}
+          show={state === 'live' || note !== null}
+          background={T.face}
+        >
+          {frame.state === 'live' ? (
+            <iframe
+              ref={frameRef}
+              src={frame.src}
+              title={words.heading}
+              tabIndex={-1}
+              aria-hidden
+              sandbox={SCREEN_FRAME_SANDBOX}
+              referrerPolicy="no-referrer"
+              className="pointer-events-none absolute left-0 top-0 h-full w-full border-0 bg-white"
+            />
+          ) : (
+            <PlanStill />
+          )}
+          {state === 'locked' ? (
+            <span aria-hidden className="absolute inset-0 bg-white/40 backdrop-blur-[2px]" />
+          ) : null}
+          {note ? (
+            <Note fill lock={state === 'locked'}>
+              {note}
+            </Note>
+          ) : null}
+        </WallScreenSlot>
+      ) : null}
       <Header live={state === 'live'} />
       <div
         ref={rootRef}
@@ -238,13 +344,7 @@ function LivePlan({ file, paused }: { file: ScreenFile; paused: boolean }) {
           <span aria-hidden className="absolute inset-0 bg-white/40 backdrop-blur-[2px]" />
         ) : null}
       </div>
-      {state === 'locked' ? (
-        <Note lock>{words.locked}</Note>
-      ) : state === 'gone' ? (
-        <Note>{words.gone}</Note>
-      ) : state === 'failed' ? (
-        <Note>{words.failed}</Note>
-      ) : null}
+      {note ? <Note lock={state === 'locked'}>{note}</Note> : null}
     </>
   );
 }
