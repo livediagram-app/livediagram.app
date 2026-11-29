@@ -1,0 +1,55 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Games and Play',
+  description:
+    'Play table tennis, chess, draughts and the Moon Mail arcade game together in a Space, sing at the karaoke mic, put on music and meet the office dog.',
+  path: '/help/palette/games-and-play/',
+});
+
+<ArticleLayout
+  path="palette/games-and-play"
+  title="Games and Play"
+  description="Games, music and a dog for the break room: what you can play together while you walk a Space."
+  categoryTitle="Palette"
+  categorySlug="palette"
+  subArticles={getSubArticles("games-and-play")}
+>
+
+A Space is somewhere a team spends time, so it has a place to play. The pieces below are in the palette's **Play** category, under **Bar**, **Games**, **Gym** and **Lounge**. You use them while you walk in [Avatar mode](/help/selection-modes/avatar-mode/): walk up to a piece, or click it when you are already beside it.
+
+## Who Can Play
+
+- **Editors** and **Participants** play, sing and start games.
+- **Viewers** watch. They can sit at a table, see the scores and hear the music, but they do not move a piece or post a score.
+
+Nothing a game does is saved with the Space, apart from an Arcade Machine's High Scores.
+
+## Games for Two
+
+- **Ping-Pong Table**: sit at each end and a game starts by itself. Move your paddle with the mouse, a finger or **W** and **S** (**Up** and **Down**). Where the ball meets the paddle sets its angle, and each hit speeds it up. First to 11 wins by two clear points. Everyone on the tab sees the ball and the score. With reduced motion on you see the score but no ball, so you can't play.
+- **Chess Table**: sit at either end. The left seat plays White (Dark in draughts) and moves first. Press one of your pieces to see where it can go, then press a marked square. Only legal moves are offered. **Resign** ends the game, and **New Chess** or **New Draughts** starts another. Press the pill over the table to watch from anywhere on the tab.
+
+Standing up from a table ends your part in the game.
+
+## The Arcade Machine
+
+Walk up to the cabinet and it asks you to insert a coin. Press the cabinet, or **Enter** or **Space**, and **Moon Mail** opens in a panel just for you. Your mail ship circles a small moon, and you choose its orbit: hop out with **Up** or **W** and in with **Down** or **S** (on a phone, tap outside your orbit to hop out and inside it to hop in). Fly through the letters and miss the rocks. A rock costs a shield and your streak, and **P** or **Space** pauses. The machine keeps its ten best scores, shared by everyone in the Space. An Editor can right-click it, open **High Scores** and choose **Clear High Scores**.
+
+## Music and Singing
+
+- **Jukebox**: an Editor right-clicks it, opens **Jukebox** and pastes a link to an audio stream. Everyone near it, or in its room, can press **Play** once to hear it. **Mute** on the jukebox, or **Jukebox Music** under **Status** on the avatar palette, turns it off for you alone.
+- **Karaoke Mic**: click it to stand at it, and your voice carries three times as far. Press **Sing**, pick a song or paste your own lyrics, then **Start**. The nearest Screen shows the lyrics line by line for everyone.
+
+## Looks and Surprises
+
+- **Balloons** burst into confetti when three people gather round them, or when someone presses **Celebrate**, and show an Editor's message.
+- **Pool Table**, **Foosball Table** and **Dartboard** are for the look of a games room. Characters walk round them, and there is no game to play yet.
+- **Treadmill** and **Weight Bench** set your status to **On a Break** while you use them.
+- **Pet Bed** brings the office dog. It naps in its bed and now and then trots round its room, the same way on every screen. Click it to pat it. With reduced motion on, it stays asleep.
+
+See [Virtual Office](/help/palette/virtual-office/) for every piece you can place, and [Little Surprises](/help/palette/virtual-office/#little-surprises) for the small moments pieces play when you walk up.
+
+</ArticleLayout>

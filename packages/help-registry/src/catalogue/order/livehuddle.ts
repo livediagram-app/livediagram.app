@@ -76,6 +76,7 @@ export const ORDER: readonly string[] = [
   'palette/screen',
   'palette/room-sign',
   'palette/virtual-office',
+  'palette/games-and-play',
   'palette/behaviour',
   'palette/stickers',
   'palette/alignment-guides',

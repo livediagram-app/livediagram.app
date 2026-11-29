@@ -301,6 +301,18 @@ export const articles: Article[] = [
     group: 'Meeting Kits',
     apps: ['livehuddle'],
   },
+  {
+    slug: 'games-and-play',
+    title: 'Games and Play',
+    description:
+      'Table tennis, chess, the Moon Mail arcade, karaoke, a jukebox and the office dog.',
+    keywords:
+      'games game play fun ping pong table tennis chess draughts checkers arcade moon mail high scores karaoke sing jukebox music balloons dartboard pool foosball treadmill dog pet break room',
+    category: 'Palette',
+    categorySlug: 'palette',
+    group: 'Meeting Kits',
+    apps: ['livehuddle'],
+  },
   // The Portal left livediagram (Work Tracker 1318), so its article is livehuddle's alone; livediagram's help answers
   // the path with a 308 to this one.
   {
