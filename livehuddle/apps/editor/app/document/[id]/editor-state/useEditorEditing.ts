@@ -181,7 +181,8 @@ export function useEditorEditing({
     undoHistory,
     redoHistory,
     beforeStep: importUndoView.beforeStep,
-    set: { setSelectedId, setEditingId },
+    activeElements: activeTab.elements,
+    set: { setSelection: selectionStore.setSelection, setSelectedId, setEditingId },
   });
   const { tick, undo, redo, canUndo, canRedo } = editorHistory;
   // --- Placement helpers ---------------------------------------------------
