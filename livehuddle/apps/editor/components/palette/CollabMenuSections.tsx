@@ -9,8 +9,6 @@
 // the data-shape sections beside charts and rails.
 
 import {
-  CHAIR_FACINGS,
-  CHAIR_FACING_LABELS,
   type ChairFacing,
   type ShapeElement,
   elementKindLabel,
@@ -26,6 +24,8 @@ import {
   roomFloorOf,
   type RoomFloor,
 } from '@livehuddle/document';
+import { screenFacings } from '@/lib/screen-facings';
+import { useSpace3DQuarter } from '@/components/canvas/space-3d/useSpace3DView';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { ColourSwatch } from '@liveworkspace/workbench/components/colour/ColourSwatch';
@@ -40,8 +40,6 @@ import { FloorMenuGlyph, WallsMenuGlyph } from '@/components/palette/context-men
 
 // --- Facing (docs/specs/009-elements/furniture-facing.md "Turning a placed piece") ------------------------------
 
-const FACING_ARROW: Record<ChairFacing, string> = { n: '↓', e: '←', s: '↑', w: '→' };
-
 // Every piece that turns has this section, titled for the piece (Sofa, Lockers), its four facings as tiles.
 export function ChairMenuSection({
   target,
@@ -53,6 +51,7 @@ export function ChairMenuSection({
   onSetFacing: (facing: ChairFacing) => void;
 }) {
   const facing = target ? pieceFacing(target) : 'n';
+  const quarter = useSpace3DQuarter();
   const noun = target ? elementKindLabel(target) : 'Chair';
   // A Podium is stood at, and its speaker faces its front, so it keeps the front's line (venue-pieces.md "Speaking from
   // the Podium").
@@ -62,17 +61,18 @@ export function ChairMenuSection({
       {/* Tiles rather than a list: the arrow IS the answer here, which is the
           same test the palette applies to its own categories (docs/specs/010-palette/palette-top-level-categories.md). */}
       <MenuTileGrid cols={4}>
-        {CHAIR_FACINGS.map((f) => (
+        {/* Each tile the way the piece will face on the screen, under the camera's turn (lib/screen-facings.ts). */}
+        {screenFacings(quarter).map((t) => (
           <MenuTile
-            key={f}
+            key={t.way}
             icon={
               <span aria-hidden className="text-[15px] leading-none">
-                {FACING_ARROW[f]}
+                {t.arrow}
               </span>
             }
-            label={facingWord(CHAIR_FACING_LABELS[f])}
-            active={facing === f}
-            onClick={() => onSetFacing(f)}
+            label={t.way}
+            active={facing === t.facing}
+            onClick={() => onSetFacing(t.facing)}
           />
         ))}
       </MenuTileGrid>
@@ -88,12 +88,6 @@ export function ChairMenuSection({
       </p>
     </MenuAccordionSection>
   );
-}
-
-// "Facing down" -> "Down": a tile's label in Title Case, as every menu label is.
-function facingWord(label: string): string {
-  const word = label.replace('Facing ', '');
-  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 // --- Room (docs/specs/009-elements/office.md "Room") -------------------------------------------------

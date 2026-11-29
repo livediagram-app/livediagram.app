@@ -88,13 +88,17 @@ Left**), or a facing picked outright from the element menu.
 
 ## Turning a placed piece
 
-- **Selection toolbar.** No Rotate buttons, on one piece or a selection (owner, 2026-11-27,
-  [Element looks, layers, opacity and rotation](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)). The toolbar's More opens the element menu below.
+- **Selection toolbar.** **Rotate Left** and **Rotate Right** on the toolbar, and **R** (Shift+R back), turn a piece
+  or every piece in a selection that turns a quarter, each about its own centre ([Canvas and palette](../008-canvas/canvas-and-palette.md)
+  "Settings and turning"; free rotation stays gone, [not in livehuddle](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)).
 - **Several pieces at once.** **Rotate Left** and **Rotate Right** in Search turn every piece in the selection that
   turns, each about its own centre; pieces that do not turn stay as they are.
 - **Element menu.** Every piece that turns has a section titled for it (Sofa, Lockers) with four tiles, **Down**,
   **Left**, **Up** and **Right**, the current one pressed, and a line saying what the facing means: "Which way
   somebody sitting here faces" on a piece with seats, "Which way its front faces" on the rest.
+  The tiles are the screen's ways: with the camera turned, **Down** faces the piece down the screen, whichever way that
+  is on the plan, and each arrow points where the piece will face (QA 2026-11-29: after a camera turn, Up turned a
+  chair sideways; `screenFacings` in `apps/editor/lib/screen-facings.ts`).
 - **Command palette.** **Rotate Left** and **Rotate Right** turn the selection, beside the other selection commands.
 - **No free rotation.** Furniture has no Rotation category in its menu and no Rotate commands at an angle: a turn is
   the only way round, so a piece is always drawn upright. A rotation stored on a piece before this rule is ignored:
