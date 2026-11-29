@@ -189,6 +189,19 @@ describe('the Beach Offsite', () => {
     expect(count(kind, 'festoon-lights')).toBe(1);
     expect(count(kind, 'street-lamp')).toBe(0);
   });
+
+  it('stands no torch in front of a bench, where its pole rose across the bench in 3D', () => {
+    const benches = all(kind).filter((e) => e.shape === 'bench');
+    for (const t of all(kind).filter((e) => e.shape === 'garden-torch')) {
+      const tx = t.x + t.width / 2;
+      const ty = t.y + t.height / 2;
+      for (const b of benches) {
+        const across = tx > b.x - 10 && tx < b.x + b.width + 10;
+        const justInFront = ty > b.y && ty < b.y + b.height + 160;
+        expect(across && justInFront, `torch ${t.id} before bench ${b.id}`).toBe(false);
+      }
+    }
+  });
 });
 
 describe('the Festival Field', () => {

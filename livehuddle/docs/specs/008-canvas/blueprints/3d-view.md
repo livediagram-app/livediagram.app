@@ -127,6 +127,10 @@ Synonyms banned: "isometric", "orbit", "perspective mode", "3D mode" (it is a vi
     speaker's feet moving, a pan or zoom, its own writes) and on the camera's attributes, and a `ResizeObserver` on the
     stage, wake it; a pass that moved a card, or ran while the camera has a running animation (a tilt or turn
     transition), asks for the next frame, and the first pass that does neither stops.
+    The move is `translate: calc(--space-flat-x + --space-tw-x) …` in `app/space-3d.css`, where `--space-tw-x`/`-y` are
+    registered `<length-percentage>` properties copied from Tailwind's `--tw-translate-x`/`-y`: Tailwind's own initial
+    value is a bare `0`, and `calc(36px + 0)` is invalid, so a card with no translate class lost its whole move and
+    each pass, reading its box back as if moved, settled it ever further from its feet.
 
 ## Interfaces and contracts
 
@@ -252,6 +256,7 @@ Synonyms banned: "isometric", "orbit", "perspective mode", "3D mode" (it is a vi
 | Upright pieces' boxes marked, floor and stickies not                            | `components/canvas/BoxedElementView.space-stands.test.tsx`                                          |
 | A sitter's lift on its box and chip                                             | `packages/avatar/src/components/AvatarWalker.stand.test.tsx`                                        |
 | The overlay draws bubbles over walls                                            | `components/canvas/space-3d/space-3d.test.tsx`                                                      |
+| The overlay's move survives a card with no anchoring of its own                 | `app/space-3d-overlay-css.test.ts`                                                                  |
 | The Receptionist's card re-placed when 3D turns on                              | `components/canvas/receptionist/ReceptionistBubble.test.tsx`                                        |
 | Which rooms get a roof, its pitch and cap, the roof over your feet              | `lib/space-3d/space-3d-roofs.test.ts`                                                               |
 | The off-screen nudge counts the 3D view's floor                                 | `hooks/canvas/useOffscreenContent.test.tsx`                                                         |

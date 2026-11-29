@@ -359,6 +359,12 @@ export default function Real3DLayer({
       // A sleeping scene, and the floor drawn under it, draw again (canvas-performance.md "A still Space does nothing").
       wakeSceneFrames();
     };
+    // A window's fade is its wall's (sky-and-weather.md "A window goes with its wall"): 1 standing, 0 cut away or out.
+    const windowFade = (id: string): number => {
+      const w = staticRef.current?.walls.get(id);
+      if (!w) return 1;
+      return w.group.visible ? 1 - w.cut * w.cut * (3 - 2 * w.cut) : 0;
+    };
     // The view's box, measured once it changes, never each frame (a read after the frame's writes forced a layout).
     let box: { w: number; h: number; rect: DOMRect } | null = null;
     const restale = () => {
@@ -628,6 +634,7 @@ export default function Real3DLayer({
           fadeGroup(w.group, 1 - t);
           fadeGroup(w.low, t);
         }
+        skyRef.current?.fadeWindows(windowFade);
         // What hangs on a wall goes with it once it is half way down, and comes back as it grows past half way.
         const hang = new Set<string>();
         for (const [id, w] of s.walls)

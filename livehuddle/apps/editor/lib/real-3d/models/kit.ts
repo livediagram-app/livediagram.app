@@ -115,9 +115,10 @@ export const KIND_HEIGHT: Record<string, number> = {
   balloons: 104,
   'karaoke-mic': 46,
   'garden-bed': 14,
-  // The team utility pieces (team-pieces.md): a Focus Light on a desk, a Plan Board on a wall.
+  // The team utility pieces (team-pieces.md): a Focus Light on a desk, a Plan Board on a wall, its top under the
+  // wall's (at 100 its frame stood over every wall).
   'focus-light': 16,
-  'plan-board': 100,
+  'plan-board': 80,
   // Water and transport (water-and-transport.md): a shelter's roof and sign, a food truck's roof.
   'bus-stop': 82,
   'food-truck': 48,

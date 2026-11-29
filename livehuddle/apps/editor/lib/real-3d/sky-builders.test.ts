@@ -8,7 +8,7 @@ import { fieldCapacity, precipField } from './precip-field';
 import { nightWash } from './night-wash';
 import { flickerPhase, LAMP_LIGHT_MAX, lampLights } from './lamp-lights';
 import { festoonBulbs } from '@livehuddle/document';
-import { windowPanes } from './window-views';
+import { PANE_CORNERS, windowPanes, writePaneFades } from './window-views';
 import { spaceWalls } from '@/lib/space-3d/space-3d-walls';
 
 const room = (id: string, x: number, y: number, w = 400, h = 300, rotation = 0) => ({
@@ -172,6 +172,26 @@ describe('the window views', () => {
     expect(insideY).toBeGreaterThan(outsideY);
     expect(Array.from(p.sides.subarray(0, 6))).toEqual([1, 1, 1, 1, 1, 1]);
     expect(Array.from(p.sides.subarray(6))).toEqual([0, 0, 0, 0, 0, 0]);
+    // Its wall, so it goes with that wall's cut-away.
+    const wall = spaceWalls(els).find((w) => w.windowId === 'w')!;
+    expect(p.walls).toEqual([wall.id]);
+  });
+
+  it('fades each window with its wall, writing only what changed (sky-and-weather.md)', () => {
+    const out = new Float32Array(3 * PANE_CORNERS).fill(1);
+    const fade = new Map([['b', 0.25]]);
+    const of = (id: string) => fade.get(id) ?? 1;
+    // A wall standing changes nothing; a wall going down fades its windows' corners alone.
+    expect(writePaneFades(['a', 'b', 'c'], of, out)).toBe(true);
+    expect(Array.from(out.subarray(0, PANE_CORNERS))).toEqual(Array(PANE_CORNERS).fill(1));
+    expect(Array.from(out.subarray(PANE_CORNERS, 2 * PANE_CORNERS))).toEqual(
+      Array(PANE_CORNERS).fill(0.25),
+    );
+    // A still frame writes nothing, and one that brings the wall back up writes it back.
+    expect(writePaneFades(['a', 'b', 'c'], of, out)).toBe(false);
+    fade.set('b', 1);
+    expect(writePaneFades(['a', 'b', 'c'], of, out)).toBe(true);
+    expect(out.every((v) => v === 1)).toBe(true);
   });
 
   it('builds 200 windows within its budget', () => {
@@ -189,5 +209,10 @@ describe('the window views', () => {
     expect(windowPanes(walls, els).count).toBe(200 * 12);
     const ms = cpuLeastMsOf(() => windowPanes(walls, els));
     expect(ms).toBeLessThan(cpuBudgetMs(5));
+    // Each frame reads every window's fade: well under a frame for 200 of them, nothing written when still.
+    const panes = windowPanes(walls, els);
+    const out = new Float32Array(panes.count).fill(1);
+    const fadeMs = cpuLeastMsOf(() => writePaneFades(panes.walls, () => 1, out));
+    expect(fadeMs).toBeLessThan(cpuBudgetMs(0.2));
   });
 });

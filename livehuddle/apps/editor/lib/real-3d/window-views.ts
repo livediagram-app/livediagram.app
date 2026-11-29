@@ -22,7 +22,33 @@ export type WindowPanes = {
   /** 1 on the inside face (the view), 0 on the outside (the glow). */
   sides: Float32Array;
   count: number;
+  /** Each window's wall (SpaceWall.id), one per window, in order: its 12 corners go with that wall's cut-away. */
+  walls: readonly string[];
 };
+
+/** Corners a window takes: two faces of two triangles. */
+export const PANE_CORNERS = 12;
+
+/**
+ * Each window's fade (1 shown, 0 gone) from its wall's, written into `out` (one per corner) only where it changed, so a
+ * still frame writes nothing: true when anything did (docs/specs/008-canvas/sky-and-weather.md "A window goes with its
+ * wall").
+ */
+export function writePaneFades(
+  walls: readonly string[],
+  fadeOf: (wallId: string) => number,
+  out: Float32Array,
+): boolean {
+  let changed = false;
+  for (let i = 0; i < walls.length; i++) {
+    const f = fadeOf(walls[i]!);
+    const at = i * PANE_CORNERS;
+    if (out[at] === f) continue;
+    out.fill(f, at, at + PANE_CORNERS);
+    changed = true;
+  }
+  return changed;
+}
 
 type WindowBox = { id: string; type: string; shape?: string; rotation?: number };
 
@@ -37,6 +63,7 @@ export function windowPanes(
   const pos: number[] = [];
   const uv: number[] = [];
   const side: number[] = [];
+  const wallIds: string[] = [];
   const z0 = (WINDOW_SILL + 3) * WALL_RISE;
   const z1 = (WINDOW_HEAD - FRAME) * WALL_RISE;
   for (const w of walls) {
@@ -60,6 +87,7 @@ export function windowPanes(
       (p.x * Math.abs(ux) + p.y * Math.abs(uy)) / PANO_SPAN;
     const u0 = along(p0);
     const u1 = along(p1);
+    wallIds.push(w.id);
     for (const s of [1, 0]) {
       const o = (s ? 1 : -1) * FACE_OFF;
       const ax = p0.x + nx * o;
@@ -76,5 +104,6 @@ export function windowPanes(
     uvs: new Float32Array(uv),
     sides: new Float32Array(side),
     count: side.length,
+    walls: wallIds,
   };
 }

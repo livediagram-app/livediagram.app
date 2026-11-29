@@ -229,7 +229,7 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
 - **Pressing it** (a click that is not a drag) opens the plan large in the Screen's **file overlay**, read-only with the
   viewer's own access, with **Open in liveplanner** (the plan in its own app, in a new browser tab) and, for an Editor,
   **Show This Board on the Plan Board**. Counted as `Canvas · Used · PlanBoardOpen`.
-- **In Real 3D** the board hangs on its wall as a framed whiteboard showing its still (the frame is a page, not part
+- **In Real 3D** the board hangs on its wall, wholly under the wall's top, as a framed whiteboard showing its still (the frame is a page, not part
   of the scene); pressing it opens the overlay as on the flat canvas. Its face reads white whatever the scene's light,
   unlit as a Screen's glass is, the Whiteboard's face beside it the same (whiteboard.md "In 3D").
 - **Community and exports** draw the still: a Community copy loses the link (`redactElementsForCommunity`), so no

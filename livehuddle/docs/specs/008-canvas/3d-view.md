@@ -159,6 +159,11 @@ not laggy.
   as the view turns, rather than drawn through the camera's perspective, which softened every letter (the owner,
   2026-11-17: "text like the receptionist chat looks blurry in 3d"). So turning the view in and out, they stay over
   their speaker on every frame.
+  The move adds to a card's own anchoring whether or not it has one: a piece's pill row, a Team Garden's Seeds and
+  Water, a Balloons' Celebrate, a Timer's face and a speech bubble carry no anchoring of their own, and once dropped
+  the move with them, so they hung back where the flat view had them and floated ever higher toward the back of a
+  big room (2026-11-29). A piece's pills, as a chip, never grow past their size at the view's middle as the piece
+  comes nearer the camera.
 - **What lies on the floor stays on it**: the hearing ring, the "you are here" ring, an Avatar Pad's arrival beam.
 - **The horizon**: past the floor the background's colour fades into a soft horizon along the top fifth of the
   screen, faint past its first half so what stands at the back of a room (a bar and its stools) stays crisp (the

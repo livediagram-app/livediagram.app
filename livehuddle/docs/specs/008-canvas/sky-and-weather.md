@@ -80,6 +80,9 @@ None of it is stored or sent: it comes from each viewer's clock, the Space's id 
   the farmhouse's windows light warm.
 - **One view for all**: each window shows the stretch of the one panorama at its place along its wall, so windows side
   by side continue one view. Every window's view and glow is one draw.
+- **A window goes with its wall**: when a wall in front is cut down out of the way (3d-view.md "Walls in front of you
+  are cut away"), its windows' view and glow fade with it. Left standing, the warm glow of a front wall's window hung
+  in the air over the floor behind it at night and painted over the rug there (the Cafe's, 2026-11-29).
 
 ## Share roles
 

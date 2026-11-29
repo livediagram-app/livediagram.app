@@ -4,12 +4,14 @@
 // inside face shows the hour's sky with clouds drifting across it (the weather's own noise, scrolled), the panorama's
 // city or countryside over it (window-view-art.ts) and its lights after dark; the outside face glows warm after dark.
 // Each face is drawn only from its own side (the eye test the lit materials use, scene-look.ts), so by day you see
-// through a window into the room from outside. Its inputs a frame are three uniforms.
+// through a window into the room from outside. Its inputs a frame are three uniforms. A window fades with its wall as
+// the wall is cut down out of the way (sky-and-weather.md "A window goes with its wall"): one float a corner, written
+// only while a wall's fade moves.
 
 import * as THREE from 'three';
 import { EYE } from './scene-look';
 import { panoramaTexture, PANO_ROWS } from './window-view-art';
-import type { WindowPanes } from '@/lib/real-3d/window-views';
+import { writePaneFades, type WindowPanes } from '@/lib/real-3d/window-views';
 import type { SkyLook } from '@/lib/real-3d/time-of-day';
 
 const row = (k: number) => (1 - (k + 1) * 0.25).toFixed(4);
@@ -17,6 +19,8 @@ const row = (k: number) => (1 - (k + 1) * 0.25).toFixed(4);
 const VERTEX = /* glsl */ `
 attribute float side;
 attribute vec3 inward;
+attribute float fade;
+varying float vFade;
 varying vec2 vUv;
 varying float vSide;
 varying vec3 vPos;
@@ -26,6 +30,7 @@ void main() {
   vSide = side;
   vPos = position;
   vIn = inward;
+  vFade = fade;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
@@ -42,6 +47,7 @@ varying vec2 vUv;
 varying float vSide;
 varying vec3 vPos;
 varying vec3 vIn;
+varying float vFade;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -49,10 +55,10 @@ void main() {
   // Which side the camera is on: the inside face shows only from inside, the outside face only from outside.
   vec3 toEye = uEye.xyz - vPos * uEye.w;
   bool fromInside = dot(vIn, toEye) * sign(uEye.w == 0.0 ? 1.0 : uEye.w) > 0.0;
-  if ((vSide > 0.5) != fromInside) discard;
+  if ((vSide > 0.5) != fromInside || vFade < 0.01) discard;
   if (vSide < 0.5) {
     if (uGlow < 0.01) discard;
-    gl_FragColor = vec4(vec3(1.0, 0.83, 0.5) * (0.85 + 0.15 * vUv.y), uGlow * 0.85);
+    gl_FragColor = vec4(vec3(1.0, 0.83, 0.5) * (0.85 + 0.15 * vUv.y), uGlow * 0.85 * vFade);
     return;
   }
   float v = vUv.y;
@@ -76,7 +82,7 @@ void main() {
   float lit = texture2D(uPano, vec2(at.x, lightsBase + v * 0.25)).r;
   vec3 tint = mix(mix(vec3(1.0), vec3(1.0, 0.86, 0.72), w), vec3(0.16, 0.2, 0.34), uNight);
   vec3 ground = land.rgb * tint + lit * vec3(1.0, 0.8, 0.42) * smoothstep(0.3, 0.8, uNight);
-  gl_FragColor = vec4(mix(sky, ground, land.a), 1.0);
+  gl_FragColor = vec4(mix(sky, ground, land.a), vFade);
 }`;
 
 export class WindowViews {
@@ -84,6 +90,8 @@ export class WindowViews {
   private readonly material: THREE.ShaderMaterial;
   private readonly pano = panoramaTexture();
   private mesh: THREE.Mesh | null = null;
+  private walls: readonly string[] = [];
+  private fades: THREE.BufferAttribute | null = null;
 
   constructor(scene: THREE.Scene, noise: THREE.Texture) {
     this.scene = scene;
@@ -112,6 +120,8 @@ export class WindowViews {
       this.mesh.geometry.dispose();
       this.mesh = null;
     }
+    this.walls = p.walls;
+    this.fades = null;
     if (p.count === 0) return;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p.positions, 3));
@@ -127,6 +137,9 @@ export class WindowViews {
       for (let k = 0; k < 12; k++) inward.set([dx / l, dy / l, 0], (q + k) * 3);
     }
     g.setAttribute('inward', new THREE.BufferAttribute(inward, 3));
+    // Shown until the walls say otherwise: the next frame's fadeWith writes any wall already cut.
+    this.fades = new THREE.BufferAttribute(new Float32Array(p.count).fill(1), 1);
+    g.setAttribute('fade', this.fades);
     const mesh = new THREE.Mesh(g, this.material);
     mesh.frustumCulled = false;
     this.scene.add(mesh);
@@ -142,6 +155,14 @@ export class WindowViews {
     u.uView!.value = country ? 1 : 0;
   }
 
+  /** Each window's fade from its wall's (1 standing, 0 cut away): true when any changed, uploaded then only. */
+  fadeWith(fadeOf: (wallId: string) => number): boolean {
+    const f = this.fades;
+    if (!f || !writePaneFades(this.walls, fadeOf, f.array as Float32Array)) return false;
+    f.needsUpdate = true;
+    return true;
+  }
+
   /** A frame: the clouds' drift (held still under reduced motion). */
   tick(nowS: number): void {
     this.material.uniforms.uTime!.value = nowS;
@@ -153,6 +174,7 @@ export class WindowViews {
       uvs: new Float32Array(),
       sides: new Float32Array(),
       count: 0,
+      walls: [],
     });
     this.material.dispose();
     this.pano.release();

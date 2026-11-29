@@ -195,11 +195,21 @@ describe('WindowViews', () => {
       uvs: new Float32Array(24),
       sides: new Float32Array([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]),
       count: 12,
+      walls: ['front'],
     });
     const mesh = scene.children.find((o) => o instanceof THREE.Mesh) as THREE.Mesh;
     const inward = mesh.geometry.getAttribute('inward') as THREE.BufferAttribute;
     expect([inward.getX(0), inward.getY(0)]).toEqual([0, 1]);
     expect([inward.getX(11), inward.getY(11)]).toEqual([0, 1]);
+    // Shown until its wall is cut down, then faded with it and uploaded; a still frame uploads nothing
+    // (sky-and-weather.md "A window goes with its wall").
+    const fade = mesh.geometry.getAttribute('fade') as THREE.BufferAttribute;
+    expect(fade.getX(0)).toBe(1);
+    const before = fade.version;
+    expect(v.fadeWith((id) => (id === 'front' ? 0 : 1))).toBe(true);
+    expect([fade.getX(0), fade.getX(11)]).toEqual([0, 0]);
+    expect(fade.version).toBeGreaterThan(before);
+    expect(v.fadeWith(() => 0)).toBe(false);
     v.setLook(skyLookAt(22), true);
     const u = (mesh.material as THREE.ShaderMaterial).uniforms;
     expect(u.uNight!.value).toBe(1);

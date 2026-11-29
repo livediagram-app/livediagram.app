@@ -133,8 +133,10 @@ const beach = (): OfficePiece[] => [
   standAt('bench', 1090, 1110, 'w'),
   standAt('campfire', 1250, 1110),
   standAt('bench', 1410, 1110, 'e'),
-  // Garden Torches round the campfire circle, flickering after dark (outdoor-lights.md).
-  ...[975, 1245].flatMap((y) => pairAcross('garden-torch', 1250, y, 140)),
+  // Garden Torches round the campfire circle, flickering after dark (outdoor-lights.md): the front pair wider, out past
+  // the side benches' ends, so in 3D neither pole rises across a bench.
+  ...pairAcross('garden-torch', 1250, 975, 140),
+  ...pairAcross('garden-torch', 1250, 1245, 220),
   // Picnic Tables on the sand by the walk, an outdoor Chess Table by the gate's path.
   standAt('picnic-table', 1600, 900),
   standAt('picnic-table', 2300, 900),

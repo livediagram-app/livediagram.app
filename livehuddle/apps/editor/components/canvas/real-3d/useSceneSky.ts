@@ -29,7 +29,11 @@ import type { Real3DEngine } from './useReal3DEngine';
 export const TIME_WRAP_MS = 3_600_000;
 
 /** `update` answers whether weather is falling or drifting or a flame flickers, so a sleeping scene keeps drawing it. */
-export type SceneSky = { update: (now: number, focus: { x: number; y: number }) => boolean };
+export type SceneSky = {
+  update: (now: number, focus: { x: number; y: number }) => boolean;
+  /** Each window's view and glow faded as its wall is (1 standing, 0 cut away); writes only what changed. */
+  fadeWindows: (fadeOf: (wallId: string) => number) => void;
+};
 
 type Opts = {
   /** The Space's id, which picks its weather. */
@@ -93,6 +97,9 @@ export function useSceneSky(
     const a = new THREE.Vector3();
     const b = new THREE.Vector3();
     skyRef.current = {
+      fadeWindows(fadeOf) {
+        views.fadeWith(fadeOf);
+      },
       update(now, focus) {
         const o = opts.current;
         if (o.stale || now - lastRefresh >= SKY_REFRESH_MS) {

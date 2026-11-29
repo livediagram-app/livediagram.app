@@ -237,6 +237,20 @@
   transition: rotate 520ms var(--space-ease);
 }
 
+/* A card's own anchoring as a length: Tailwind's `--tw-translate-x`/`-y` start as a bare `0`, and `calc(36px + 0)` is
+   invalid, which dropped the whole move from every card with no translate class of its own (a piece's pills, a speech
+   bubble), so they hung where the flat view had them, high over the back of a big room (3d-view.md "The overlay").
+   Registered as lengths, a bare `0` reads as `0px` and anything invalid falls back to it. */
+@property --space-tw-x {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --space-tw-y {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
+}
 /* The overlay is flat and each card is moved and scaled about its speaker's feet to where the camera would stand it,
    following the tilt as it turns (useFlatBillboards), so its words are drawn sharp rather than resampled through the
    perspective. */
@@ -250,8 +264,10 @@
   /* Added to the card's own anchoring (Tailwind's -translate-x-1/2 -translate-y-full, which centre a bubble over the
      head and stand it on it), never in place of it: replacing it set a call bubble half its width right and its
      height low, over the face (owner, 2026-11-25). */
-  translate: calc(var(--space-flat-x, 0px) + var(--tw-translate-x, 0px))
-    calc(var(--space-flat-y, 0px) + var(--tw-translate-y, 0px));
+  --space-tw-x: var(--tw-translate-x, 0px);
+  --space-tw-y: var(--tw-translate-y, 0px);
+  translate: calc(var(--space-flat-x, 0px) + var(--space-tw-x))
+    calc(var(--space-flat-y, 0px) + var(--space-tw-y));
   scale: var(--space-flat-scale, 1);
 }
 
@@ -416,6 +432,14 @@
    rides is scaled up as its feet come nearer the camera, which made a near character's chip (the Receptionist's at the
    foot of a small window) far bigger than everyone else's. Its foot stays over the head; a farther one still shrinks. */
 [data-space-view] [data-space-overlay] [data-avatar-stand] [data-avatar-overhead] {
+  transform-origin: 50% 100%;
+  scale: min(1, calc(1 / var(--space-flat-scale, 1)));
+}
+
+/* A piece's pills (a Chess Table's, a Team Garden's Seeds and Water) never grow past their size at the view's middle,
+   as a chip's never does: the card they ride scales up as the piece comes nearer the camera (3d-view.md "The
+   overlay"). Their foot stays on the piece. */
+[data-space-view] [data-space-overlay] [data-gathering-pills] {
   transform-origin: 50% 100%;
   scale: min(1, calc(1 / var(--space-flat-scale, 1)));
 }
