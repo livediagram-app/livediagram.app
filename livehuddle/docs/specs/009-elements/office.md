@@ -588,7 +588,9 @@ stretching. Not aspect locked. Default 240 × 64. The gravel takes the element's
 - **Whole stones only.** The stones run along the longer side, the same size however long the path, spaced evenly
   between two insets: every stone stays at least 0.7 of the path's width in from each end, so the first and last are
   whole and the rounded ends are bare gravel. A path too short for two holds one stone in its middle. However the
-  path is stretched, no stone is ever cut by its own edge.
+  path is stretched, no stone is ever cut by its own edge. **Rotate Left** and **Rotate Right** (and **R** /
+  **Shift+R**) turn it a quarter about its middle, its length and width swapping, so a path runs the other way in one
+  press, as a [Fence](fence.md) does (QA 2026-11-29).
 - **Round when about square.** A path whose longer side is at most 1.25 times its shorter is a **plaza**: a round
   paved patch filling its box, a kerb round the rim, a ring of flagstone setts inside it and an open middle for a fountain or a
   statue. Placed where paths meet, a small one reads as a junction; a large one is a square to gather in.

@@ -8,11 +8,11 @@ import {
 // The selection toolbar's Rotate Left and Rotate Right, R and Shift+R (docs/specs/009-elements/furniture-facing.md
 // "A turn"): a quarter turn of a piece that turns. Furniture turns by its facing; a Corridor by its rotation, about
 // its centre (docs/specs/009-elements/corridor.md "It turns"), the one way a Corner or a T-Junction faces another
-// way since free rotation left livehuddle (QA 2026-11-29); a Fence or a Garden Fence, a run along its longer side, by
+// way since free rotation left livehuddle (QA 2026-11-29); a Fence, a Garden Fence or a Garden Path, a run along its longer side, by
 // swapping its sides about its middle (fence.md "One straight run per element"), so it runs the other way.
 
 /** Pieces that run along their longer side: a quarter turn swaps their width and height. */
-const RUNS: ReadonlySet<string> = new Set(['fence', 'garden-fence']);
+const RUNS: ReadonlySet<string> = new Set(['fence', 'garden-fence', 'garden-path']);
 
 /** Whether a piece turns a quarter at a time from the toolbar and the keys. */
 export function turnsAQuarter(el: Element): el is ShapeElement {
