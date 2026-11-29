@@ -89,7 +89,7 @@ export function SelectionFilterMenu({ selectedElements, onFilter }: SelectionFil
           aria-expanded={open}
           className={open ? TOOLBAR_BTN_ON : TOOLBAR_BTN}
         >
-          <FilterIcon />
+          <FilterIcon size={16} />
         </button>
       </HoverCard>
       {open ? (
@@ -118,9 +118,10 @@ export function SelectionFilterMenu({ selectedElements, onFilter }: SelectionFil
   );
 }
 
-function FilterIcon() {
+// 16 px on the toolbar, as its other buttons; 14 px in the menu's rows.
+function FilterIcon({ size = 14 }: { size?: number }) {
   return (
-    <Glyph size={14} units={16}>
+    <Glyph size={size} units={16}>
       <path d="M2.5 3.5h11l-4.25 5v4l-2.5 1.25v-5.25L2.5 3.5Z" />
     </Glyph>
   );

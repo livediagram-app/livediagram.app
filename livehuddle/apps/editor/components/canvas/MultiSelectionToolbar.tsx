@@ -5,8 +5,8 @@ import { TOOLBAR_BTN } from '@liveworkspace/workbench/components/canvas/toolbar-
 import { lucideRotateCcw, lucideRotateCw } from '@liveworkspace/icons/lucide';
 import { lucideGlyph } from '@liveworkspace/ui';
 
-const TurnLeftIcon = lucideGlyph(lucideRotateCcw, 14);
-const TurnRightIcon = lucideGlyph(lucideRotateCw, 14);
+const TurnLeftIcon = lucideGlyph(lucideRotateCcw, 16);
+const TurnRightIcon = lucideGlyph(lucideRotateCw, 16);
 
 type MultiSelectionToolbarProps = {
   // The elements in the multi-selection — drives the Filter Selection menu's
@@ -94,7 +94,7 @@ export function MultiSelectionToolbar({
           aria-label="Duplicate selected elements"
           className={TOOLBAR_BTN}
         >
-          <DuplicateIcon size={14} />
+          <DuplicateIcon size={16} />
         </button>
       </HoverCard>
       {/* Duplicate copies the selection; everything after acts ON it
@@ -124,7 +124,7 @@ export function MultiSelectionToolbar({
               aria-label="Lock selected elements"
               className={TOOLBAR_BTN}
             >
-              <LockIcon size={14} />
+              <LockIcon size={16} />
             </button>
           </HoverCard>
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
@@ -137,7 +137,7 @@ export function MultiSelectionToolbar({
           aria-label="Delete selected elements"
           className={TOOLBAR_BTN}
         >
-          <TrashIcon size={14} />
+          <TrashIcon size={16} />
         </button>
       </HoverCard>
       {onOpenContextMenu ? (
@@ -154,7 +154,7 @@ export function MultiSelectionToolbar({
               aria-label="More actions"
               className={TOOLBAR_BTN}
             >
-              <EllipsisIcon size={14} />
+              <EllipsisIcon size={16} />
             </button>
           </HoverCard>
         </>
@@ -165,7 +165,7 @@ export function MultiSelectionToolbar({
 
 function ExportIcon() {
   return (
-    <Glyph size={14} units={16}>
+    <Glyph size={16} units={16}>
       <path d="M8 2v8" />
       <path d="M5 6.5 8 10l3-3.5" />
       <path d="M2.75 11.5v1.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1V11.5" />
