@@ -6,7 +6,6 @@
 
 import type { ReactNode } from 'react';
 import { Label, Panel, Scene, SelectionBox } from '@liveworkspace/help-site/art/primitives';
-import { PainterGlyph } from './palette-modes-parts';
 import { GLYPH, DotsGlyph, IconButton } from './user-interface-chrome';
 import {
   BAR_H,
@@ -172,17 +171,9 @@ export function ZoomControls() {
 }
 
 /** The selection toolbar an Editor sees over one selected element, its top-left corner at (x, y), 34 tall: More,
- *  Duplicate, Format Painter and Delete (no text, turn or stacking buttons, not-in-livehuddle.md "Element looks,
- *  layers, opacity and rotation"). `formatOn` draws Format Painter pressed, as while its brush is loaded. */
-export function SelectionToolbar({
-  x,
-  y,
-  formatOn = false,
-}: {
-  x: number;
-  y: number;
-  formatOn?: boolean;
-}) {
+ *  Duplicate and Delete (no text, turn, stacking or Format Painter buttons, not-in-livehuddle.md "Element looks,
+ *  layers, opacity and rotation", "Format Painter and Clear Styles"). */
+export function SelectionToolbar({ x, y }: { x: number; y: number }) {
   const buttons: { key: string; glyph: ReactNode }[] = [
     { key: 'more', glyph: <DotsGlyph x={0} y={0} /> },
     {
@@ -194,18 +185,12 @@ export function SelectionToolbar({
         </g>
       ),
     },
-    { key: 'format', glyph: <PainterGlyph on={formatOn} /> },
     { key: 'delete', glyph: <path d="M-5 -4 h10 M-3 -4 v9 h6 v-9 M-1.5 -6 h3" {...GLYPH} /> },
   ];
   return (
     <Panel x={x} y={y} w={selectionToolbarWidth()} h={34}>
       {buttons.map((b, i) => (
-        <IconButton
-          key={b.key}
-          x={x + 6 + i * 30}
-          y={y + 5}
-          tone={b.key === 'format' && formatOn ? 'brand' : 'plain'}
-        >
+        <IconButton key={b.key} x={x + 6 + i * 30} y={y + 5}>
           {b.glyph}
         </IconButton>
       ))}
@@ -213,13 +198,12 @@ export function SelectionToolbar({
   );
 }
 
-/** The width `SelectionToolbar` draws at: its four buttons, 30 apart. */
+/** The width `SelectionToolbar` draws at: its three buttons, 30 apart. */
 function selectionToolbarWidth(): number {
-  return 8 + 4 * 30;
+  return 8 + 3 * 30;
 }
 
-/** One selected sofa with its toolbar above: the "Selected Sofa" caption, then the selection toolbar, Format
- *  Painter among its buttons. */
+/** One selected sofa with its toolbar above: the "Selected Sofa" caption, then the selection toolbar. */
 export function ContextualToolbar() {
   // Centred over the sofa (x 166 to 214).
   const tx = 126;
@@ -274,9 +258,8 @@ export function MultiSelectToolbar() {
   );
 }
 
-/** The element menu for a sofa, as EditorContextMenu draws it: the quick bar across the top with Clear Styles'
- *  eraser at its right, then Size and the row named for the sofa, which opens its settings. No Arrange, Rotation
- *  or Appearance (livehuddle docs/specs/002-project-scope/not-in-livehuddle.md). */
+/** The element menu for a sofa, as EditorContextMenu draws it: Size and the row named for the sofa, which opens its
+ *  settings. No quick bar, Arrange, Rotation or Appearance (livehuddle docs/specs/002-project-scope/not-in-livehuddle.md). */
 export function ElementContextMenu() {
   const sections: { label: string; flyout?: boolean }[] = [
     { label: 'Size' },

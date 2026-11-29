@@ -16,6 +16,7 @@ import {
 import { Space3DOverlayProvider } from '@/components/canvas/space-3d/Space3DOverlay';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
+import { Profiler } from 'react';
 import { SPEECH_TOP_CLEAR } from '@livehuddle/avatar/speech';
 import { ReceptionistBubble } from './ReceptionistBubble';
 
@@ -368,6 +369,40 @@ describe('ReceptionistBubble', () => {
         expect(list().style.maxHeight).toBe('');
         expect(card.style.transform).not.toContain('translateY');
         expect(card.querySelector('.rotate-45')).not.toBeNull();
+      } finally {
+        if (width) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width);
+      }
+    });
+
+    // A phone's load: the flat view's first pass put the card under his feet, then the 3D view turned on. Under his
+    // feet the card wears no fit, so the depth measured there scaled the fit on every pass, never settling ("Maximum
+    // update depth exceeded"). It goes over his head, fits once, and a measure of the same box sets nothing again.
+    it('settles when the 3D view turns on under his feet, and a repeated measure sets nothing', () => {
+      welcome.remove();
+      depth = 1.5;
+      const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get: () => 300,
+      });
+      const renders = vi.fn();
+      const card = (on: boolean) => (
+        <Profiler id="bubble" onRender={renders}>
+          <Space3DOverlayProvider value={{ on, node: null }}>
+            <ReceptionistBubble head={{ x: 100, y: 100 }} feet={{ x: 100, y: 180 }} zoom={1} />
+          </Space3DOverlayProvider>
+        </Profiler>
+      );
+      try {
+        const { rerender } = render(card(false), { container: root });
+        expect(dialog().style.top).toBe('180px');
+        rerender(card(true));
+        expect(dialog().style.top).toBe('100px');
+        const inner = dialog().firstElementChild as HTMLElement;
+        expect(Math.round(inner.getBoundingClientRect().width)).toBe(300);
+        renders.mockClear();
+        rerender(card(true));
+        expect(renders).toHaveBeenCalledTimes(1);
       } finally {
         if (width) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width);
       }

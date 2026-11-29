@@ -461,6 +461,10 @@ piece that takes a name is still renamed in place. livediagram keeps the button.
   editor as before; a Room's settings dialog and the Quick Style panel carry a **Room name** field.
 - **Share roles**: unchanged. The button was an Editor's; a Participant and a Viewer had no toolbar.
 - **Help**: the toolbar article and the Elevator article no longer name the button.
+- **Help, the rest** (Work Tracker 1535): with the Appearance flyout, the Text flyout and Text itself gone, the Shadows,
+  Text and Fonts, Choosing Fonts and Formatting Label Text articles are no longer livehuddle articles; their livehuddle
+  addresses redirect to Context Menus. The Format Painter, Clear Styles, Layer and Theme & Canvas lines left the
+  shared articles' livehuddle notes, and the selection toolbar figure draws More, Duplicate and Delete alone.
 - **The code.** The toolbar's `onEditText` / `hasText` props and their wiring in `CanvasSelectionToolbars`, and
   `elementHasText` in `@livehuddle/document` (only the button read it), are deleted with their tests.
   `elementSupportsText` stays: the read-only menu and the share-roles tests read it. The shared `TextIcon` in

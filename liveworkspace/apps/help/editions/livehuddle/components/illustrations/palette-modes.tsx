@@ -32,7 +32,7 @@ export function FormatPainterMode() {
   const tx = 13;
   return (
     <Scene w={420} h={210}>
-      <SelectionToolbar x={tx} y={24} formatOn />
+      <SelectionToolbar x={tx} y={24} />
       <NoticeBoard x={48} y={110} w={88} h={70} tone="sky" label="Agenda" lines={3} />
       <SelectionBox x={48} y={110} w={88} h={70} />
       <path
