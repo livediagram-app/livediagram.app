@@ -37,9 +37,11 @@ A shape kind of its own, `corridor`, whose type is stored in `variant` (the fiel
   deep on dark). There is no back wall face: a corridor is seen from above.
 - **Open ends**: an arm's end has no wall. A corridor ending against a room's wall where a [Door](room-builder.md#door)
   stands is how the two join; one ending in open floor simply opens onto it.
-- **It turns** with the element's Rotation (the element menu's Rotation, and its handle): its walls, drawing and
-  collision turn with it about its centre, at any angle, so a Corner faces any way and a Straight can run at 45
-  degrees.
+- **It turns** a quarter at a time with the selection toolbar's **Rotate Left** and **Rotate Right**, **R** and
+  **Shift+R**, and the same commands in Search, as a piece of furniture does ([A turn](furniture-facing.md#a-turn)),
+  stored as its Rotation: its walls, drawing and collision turn with it about its centre, so a Corner or a T-Junction
+  faces any way (QA 2026-11-29: with free rotation gone from livehuddle, nothing turned one). A corridor a Space
+  already holds at another angle keeps it, and a quarter turn adds to it.
 - **The floor**, not a destination: placed behind everything like a room and a rug (rooms, corridors and rugs paint
   as backdrops, the larger first), never rings, no label. Not aspect locked.
 - **Dropped, then sized**, as a Room (`dropsAtOwnSize`): with its tile armed, the corridor follows the pointer at its

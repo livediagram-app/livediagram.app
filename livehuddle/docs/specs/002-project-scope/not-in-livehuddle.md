@@ -402,7 +402,8 @@ there are the ones to read.
   **Rotate Left** / **Rotate Right** commands in Search turn it, and **Space** turns it while it is being placed.
   **Rotate Left** and **Rotate Right** came back to the selection toolbar as quarter turns of a piece that turns, with
   **R** and **Shift+R** (the owner, 2026-11-29: "rotating is annoying atm, I have to go into a menu and then sub
-  menu"; [Selection popover](../008-canvas/canvas-and-palette.md#selection-popover)). Free rotation stays gone.
+  menu"; [Selection popover](../008-canvas/canvas-and-palette.md#selection-popover)), and turn a Corridor a quarter
+  the same way ([Corridor](../009-elements/corridor.md), "It turns"). Free rotation stays gone.
 - **What a Space already holds is kept as it is.** An element keeps its stored colours, opacity, rotation and order:
   they still draw, save and copy, and an undo still restores them. Nothing in livehuddle changes them any more, so no
   migration is needed. A new element lands at the front, as before.

@@ -70,7 +70,9 @@ Every piece below takes a facing: its tile in the palette, its piece on the canv
 ## A turn
 
 A turn is a quarter turn clockwise (**Rotate Right**: Down, Left, Up, Right, Down) or anticlockwise (**Rotate
-Left**), or a facing picked outright from the element menu.
+Left**), or a facing picked outright from the element menu. A Corridor turns a quarter from the same buttons and keys,
+by its Rotation rather than a facing ([Corridor](corridor.md), "It turns"; `quarterTurn` in
+`apps/editor/lib/quarter-turn.ts`).
 
 - **The piece keeps its centre and its scale**; its box takes the turned drawing's proportions, so a quarter turn of
   a sofa or a bank of lockers changes its width and height and a chair turns in place.

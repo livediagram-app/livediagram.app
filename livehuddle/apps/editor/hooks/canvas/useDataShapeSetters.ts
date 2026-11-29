@@ -1,9 +1,8 @@
 import {
   type ChairFacing,
   type Element,
-  turnsWithFacing,
   turnPiece,
-  turnPieceBy,
+  doorsFollowRooms,
   type ShapeElement,
   type RoomDoor,
   type RoomFloor,
@@ -15,6 +14,7 @@ import {
   type ScreenSource,
 } from '@livehuddle/document';
 import { track } from '@/lib/telemetry';
+import { quarterTurn, turnsAQuarter } from '@/lib/quarter-turn';
 import { shapeTelemetryToken } from '@/lib/element-telemetry';
 import { makeShapePatcher } from '@/hooks/canvas/shape-patcher';
 import { corridorDoorsNotice } from '@/lib/corridor-doors-notice';
@@ -47,18 +47,23 @@ export function useDataShapeSetters({
   const turnSelection = (turn: (el: ShapeElement) => ShapeElement): boolean => {
     const ids = currentSelectionIds();
     if (ids.size === 0) return false;
-    const turns = (el: Element): el is ShapeElement =>
-      ids.has(el.id) && el.type === 'shape' && turnsWithFacing(el.shape);
+    const turns = (el: Element): el is ShapeElement => ids.has(el.id) && turnsAQuarter(el);
     const first = elements().find(turns);
     if (!first) return false;
-    commit((els) => els.map((el) => (turns(el) ? turn(el) : el)));
+    // A turned Corridor carries the Doors and Windows on its walls (corridor.md "Doors snap onto them").
+    commit((els) =>
+      doorsFollowRooms(
+        els,
+        els.map((el) => (turns(el) ? turn(el) : el)),
+      ),
+    );
     track('Element', 'Changed', shapeTelemetryToken(first.shape));
     return true;
   };
   const setChairFacingSelected = (facing: ChairFacing) => {
     turnSelection((el) => turnPiece(el, facing));
   };
-  const turnSelected = (quarters: number) => turnSelection((el) => turnPieceBy(el, quarters));
+  const turnSelected = (quarters: number) => turnSelection((el) => quarterTurn(el, quarters));
 
   // Room (docs/specs/009-elements/office.md "Room"): which wall the doorway is in.
   const setRoomDoorSelected = makeShapePatcher({

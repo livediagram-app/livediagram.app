@@ -7,9 +7,9 @@ import {
   isPoster,
   isRetiredElement,
   posterPicture,
-  turnsWithFacing,
 } from '@livehuddle/document';
 import { hasPieceSettings } from '@/lib/piece-settings';
+import { turnsAQuarter } from '@/lib/quarter-turn';
 import { elementMenuAnchor } from '@liveworkspace/workbench/lib/context-menu-anchor';
 import {
   useCanvasSelectionView,
@@ -131,15 +131,12 @@ export function CanvasSelectionToolbars({
   const editable = !readOnly && !!selected && !isRetiredElement(selected);
   // A piece that turns turns from the toolbar in one press, and one with settings of its own opens them in one
   // (canvas-and-palette.md "Selection popover"; the owner, 2026-11-29: "rotating is annoying atm").
-  const turns =
-    !!selected && editable && selected.type === 'shape' && turnsWithFacing(selected.shape);
+  const turns = !!selected && editable && turnsAQuarter(selected);
   const { onTurnSelected, onOpenElementTools } = props;
   const multiTurns =
     !readOnly &&
     showMultiToolbar &&
-    elements.some(
-      (el) => multiSelectedIds.has(el.id) && el.type === 'shape' && turnsWithFacing(el.shape),
-    );
+    elements.some((el) => multiSelectedIds.has(el.id) && turnsAQuarter(el));
   return (
     <>
       {/* SelectionPopover rides on a sibling wrapper that mirrors
