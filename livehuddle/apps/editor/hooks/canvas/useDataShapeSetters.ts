@@ -14,7 +14,7 @@ import {
   type ScreenSource,
 } from '@livehuddle/document';
 import { track } from '@/lib/telemetry';
-import { quarterTurn, turnsAQuarter } from '@/lib/quarter-turn';
+import { turnGroup, turnsAQuarter } from '@/lib/quarter-turn';
 import { shapeTelemetryToken } from '@/lib/element-telemetry';
 import { makeShapePatcher } from '@/hooks/canvas/shape-patcher';
 import { corridorDoorsNotice } from '@/lib/corridor-doors-notice';
@@ -63,7 +63,15 @@ export function useDataShapeSetters({
   const setChairFacingSelected = (facing: ChairFacing) => {
     turnSelection((el) => turnPiece(el, facing));
   };
-  const turnSelected = (quarters: number) => turnSelection((el) => quarterTurn(el, quarters));
+  // Several pieces turn as one, about their middle, so a set keeps its shape (quarter-turn.ts `turnGroup`).
+  const turnSelected = (quarters: number) => {
+    const ids = currentSelectionIds();
+    const group = turnGroup(
+      elements().filter((el): el is ShapeElement => el.type === 'shape' && ids.has(el.id)),
+      quarters,
+    );
+    return turnSelection((el) => group.get(el.id) ?? el);
+  };
 
   // Room (docs/specs/009-elements/office.md "Room"): which wall the doorway is in.
   const setRoomDoorSelected = makeShapePatcher({

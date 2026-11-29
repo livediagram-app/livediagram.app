@@ -91,10 +91,13 @@ by its Rotation rather than a facing ([Corridor](corridor.md), "It turns"; `quar
 ## Turning a placed piece
 
 - **Selection toolbar.** **Rotate Left** and **Rotate Right** on the toolbar, and **R** (Shift+R back), turn a piece
-  or every piece in a selection that turns a quarter, each about its own centre ([Canvas and palette](../008-canvas/canvas-and-palette.md)
+  or every piece in a selection that turns a quarter ([Canvas and palette](../008-canvas/canvas-and-palette.md)
   "Settings and turning"; free rotation stays gone, [not in livehuddle](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)).
-- **Several pieces at once.** **Rotate Left** and **Rotate Right** in Search turn every piece in the selection that
-  turns, each about its own centre; pieces that do not turn stay as they are.
+- **Several pieces at once** (QA 2026-11-29: three Pool Tables in a row, each turned where it stood, overlapped one
+  another and the wall). The pieces that turn turn as one: each turns a quarter, and its middle swings the same quarter
+  about the middle of theirs, so a set keeps its shape (a row of desks becomes a column, a table keeps its chairs
+  round it), and turning back puts every piece exactly where it was. One piece turns where it stands; pieces that do
+  not turn stay as they are (`turnGroup` in the editor's `lib/quarter-turn.ts`).
 - **Element menu.** Every piece that turns has a section titled for it (Sofa, Lockers) with four tiles, **Down**,
   **Left**, **Up** and **Right**, the current one pressed, and a line saying what the facing means: "Which way
   somebody sitting here faces" on a piece with seats, "Which way its front faces" on the rest.

@@ -41,3 +41,43 @@ export function quarterTurn(el: ShapeElement, quarters: number): ShapeElement {
   const next = ((((el.rotation ?? 0) + quarters * 90) % 360) + 360) % 360;
   return { ...el, rotation: next === 0 ? undefined : next };
 }
+
+/**
+ * Several pieces turned together (furniture-facing.md "A turn"): each turns a quarter as quarterTurn does, and its
+ * middle swings the same quarter about the middle of theirs, so a set keeps its shape: a table keeps
+ * its chairs round it, a row of desks becomes a column (QA 2026-11-29: three Pool Tables in a row, turned each where
+ * it stood, overlapped one another and the wall). One piece turns where it stands. By id; pieces that do not turn are
+ * left out.
+ */
+export function turnGroup(
+  pieces: readonly ShapeElement[],
+  quarters: number,
+): Map<string, ShapeElement> {
+  const out = new Map<string, ShapeElement>();
+  const turning = pieces.filter(turnsAQuarter);
+  if (turning.length === 0) return out;
+  const q = ((quarters % 4) + 4) % 4;
+  if (turning.length === 1 || q === 0) {
+    for (const el of turning) out.set(el.id, quarterTurn(el, quarters));
+    return out;
+  }
+  // The middle of the pieces' middles: a quarter turn keeps it where it is, so turning back lands every piece exactly
+  // where it was (a box round the pieces themselves would move, as a turned piece takes other proportions).
+  const mx = turning.map((el) => el.x + el.width / 2);
+  const my = turning.map((el) => el.y + el.height / 2);
+  const cx = (Math.min(...mx) + Math.max(...mx)) / 2;
+  const cy = (Math.min(...my) + Math.max(...my)) / 2;
+  for (const el of turning) {
+    let dx = el.x + el.width / 2 - cx;
+    let dy = el.y + el.height / 2 - cy;
+    // Clockwise on the plan (y runs down): (dx, dy) to (-dy, dx), once per quarter.
+    for (let i = 0; i < q; i++) [dx, dy] = [-dy, dx];
+    const turned = quarterTurn(el, quarters);
+    out.set(el.id, {
+      ...turned,
+      x: cx + dx - turned.width / 2,
+      y: cy + dy - turned.height / 2,
+    });
+  }
+  return out;
+}
