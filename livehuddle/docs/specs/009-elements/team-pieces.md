@@ -208,7 +208,10 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
   ([Live embeds "Each reader's own access"](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#each-readers-own-access)):
   - **Can open the plan, board on screen**: the plan's own read-only frame, laid out at `PLAN_BOARD_LAYOUT_WIDTH`
     (800 px) and scaled to the board, so its columns and card titles read on the wall; a small **Live** dot in the
-    header once it shows.
+    header once it shows. The frame is laid out by its own width, never a phone's list because the device is touch
+    and the board is short (live-embeds.md "Laid out by its frame"). It is always the plan's light theme, since the
+    board is a white whiteboard in any light: a dark plan inside it showed a dark page under a white strip. Opened
+    large, the plan follows your device and your theme, as every file overlay does.
   - **Before it shows** (loading, off screen, or no live place left): the board's **still**: three blank columns of
     blank card bars in the whiteboard's own greys. It is the same for every plan, so it shows nothing of this one.
   - **Cannot open it** (no access, or signed out): the still behind frosted glass, a lock and **Locked Plan**, and

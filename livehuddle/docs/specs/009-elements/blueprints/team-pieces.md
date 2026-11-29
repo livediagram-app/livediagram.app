@@ -81,7 +81,8 @@ sent | failed`, the text cleared on `sent`.
 ### Plan Board
 
 - `PlanBoardFace` frames the plan with `useLiveEmbedSlot` + `useLiveEmbedFrame` (the Screen's, `SCREEN_FRAME_SANDBOX`)
-  at `PLAN_BOARD_LAYOUT_WIDTH` 800 over `PLAN_BOARD_AREA`, scaled by a ResizeObserver read, never per frame. A press
+  at `PLAN_BOARD_LAYOUT_WIDTH` 800 over `PLAN_BOARD_AREA`, scaled by a ResizeObserver read, never per frame, with
+  `frameLayout: true` (`layout=frame`) and `colourScheme: 'light'` (the white board's own look). A press
   tracks `PlanBoardOpen` and opens `ScreenFileOverlayPanel`; the overlay host sees a `plan-board` id and swaps in
   `planBoardWords` and `setPlanBoardSourceOf`.
 - Real 3D (Work Tracker 1537): with a 3D scene drawing (`useWallScreenSlotted`), `LivePlan` renders a

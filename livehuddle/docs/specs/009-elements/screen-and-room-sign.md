@@ -151,7 +151,9 @@ file would show its content to people who can't open it, so the Screen's still i
   poster and a share stay the scene's and the flat face's as they are.
 - **Drawn as a screen shows a page.** The wall frame lays the file out at `SCREEN_FRAME_LAYOUT_WIDTH` (1280 px) wide
   and scales it down to the panel, as a real screen shows a desktop page, so a small Screen shows the whole file
-  small, never a phone's layout of it. The frame takes no pointer on the wall: pressing the Screen opens it.
+  small, never a phone's layout of it, even on a touch phone (it asks to be laid out by its frame, live-embeds.md
+  "Laid out by its frame"). It keeps your theme, as the panel around it does. The frame takes no pointer on the
+  wall: pressing the Screen opens it, and opened large it follows your device as before.
 - **Your own access, always.** The frame's ticket is minted for you, at the view level, by the platform's door (on
   livehuddle's address, `POST /api/workbench/embed-tickets`, forwarded to liveworkspace as for every app). Someone who
   can't open the file never gets a frame: the title card shows a lock and **No Access** in place of Live, and opened
