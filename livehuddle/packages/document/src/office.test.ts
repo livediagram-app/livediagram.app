@@ -31,7 +31,7 @@ import type { FurnitureDrawing } from './seating';
 
 // docs/specs/009-elements/office.md
 describe('the office pieces', () => {
-  it('are seventy-seven shape kinds, each made at its drawing’s size', () => {
+  it('are ninety-two shape kinds, each made at its drawing’s size', () => {
     expect(OFFICE_KINDS).toEqual([
       'room',
       'corridor',
@@ -72,6 +72,12 @@ describe('the office pieces', () => {
       'garden-umbrella',
       'fountain',
       'pond',
+      // Water and transport (docs/specs/009-elements/water-and-transport.md).
+      'river',
+      'bridge',
+      'train-line',
+      'bus-stop',
+      'food-truck',
       'pool-table',
       'foosball-table',
       'dartboard',
@@ -84,6 +90,7 @@ describe('the office pieces', () => {
       'lockers',
       'coat-rack',
       'umbrella-stand',
+      'fish-tank',
       'kitchen-counter',
       'kitchen-sink',
       'fridge',
@@ -96,6 +103,13 @@ describe('the office pieces', () => {
       'floor-lamp',
       'table-lamp',
       'desk-lamp',
+      'street-lamp',
+      // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+      'lamppost',
+      'festoon-lights',
+      'bollard-light',
+      'lantern',
+      'garden-torch',
       // The venue pieces (docs/specs/009-elements/venue-pieces.md).
       'pillar',
       'column',
@@ -113,10 +127,22 @@ describe('the office pieces', () => {
       'hot-desk',
       'pet-bed',
       'reception-desk',
+      'bed',
       'calendar-wall',
       'suggestion-box',
       'signpost',
       'photo-wall',
+      // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+      'chess-table',
+      'balloons',
+      'karaoke-mic',
+      'garden-bed',
+      // The team utility pieces (docs/specs/009-elements/team-pieces.md "Focus Light", "Plan Board").
+      'focus-light',
+      'plan-board',
+      // The Whiteboard and Easel Whiteboard (docs/specs/009-elements/whiteboard.md).
+      'whiteboard',
+      'whiteboard-easel',
       'poster',
     ]);
     const sized = [
@@ -130,7 +156,11 @@ describe('the office pieces', () => {
       'door',
       'window',
       'pond',
+      'river',
+      'bridge',
+      'train-line',
       'swimming-pool',
+      'festoon-lights',
     ];
     for (const kind of OFFICE_KINDS) {
       expect(isOfficeShape(kind)).toBe(true);
@@ -152,7 +182,7 @@ describe('the office pieces', () => {
     expect(room.aspectLocked).toBeFalsy();
   });
 
-  it('puts the room, the corridor, the rug, the stage, the garden path, the road and grass on the floor, and nothing else', () => {
+  it('puts the room, the corridor, the rug, the stage, the garden path, the road, grass, the river, the bridge and the train line on the floor, and nothing else', () => {
     expect(OFFICE_KINDS.filter(isFloorShape)).toEqual([
       'room',
       'corridor',
@@ -161,6 +191,9 @@ describe('the office pieces', () => {
       'garden-path',
       'road',
       'grass',
+      'river',
+      'bridge',
+      'train-line',
     ]);
     expect(isGridOfficeShape('chair')).toBe(false);
   });

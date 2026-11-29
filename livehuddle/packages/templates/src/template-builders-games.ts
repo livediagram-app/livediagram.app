@@ -5,8 +5,10 @@
 //
 // - Arcade Lounge (carpet): two banks of Arcade Machines on the arcade floor, a Snack Bar, a glass Party Room and a
 //   Chill Lounge across the top, a Prize Counter by the entrance.
-// - Games Night Den (wood): a Den round the fire, a Games Room of pool, foosball and darts, and a Kitchen.
-// - Sports Bar (wood): a Bar and a glass Screen Lounge across the top, the Games Floor of ping-pong, pool and foosball.
+// - Games Night Den (wood): a Den round the fire with a Chess Table and Balloons, a Games Room of pool, foosball and
+//   darts, and a Kitchen.
+// - Sports Bar (wood): a Bar and a glass Screen Lounge (with a Karaoke Mic) across the top, the Games Floor of
+//   ping-pong, pool and foosball.
 //
 // Each is drawn at its final size for the 3D view (virtual-office-template.md "Laid out for the 3D view"): rooms side
 // by side share a wall, wall pieces stand flush on a wall facing in, seats face what they are for.
@@ -26,6 +28,7 @@ import {
   sofaOnRug,
   BAR_STOOL_Y,
 } from './template-3d-place';
+import { hangSized, padAt, postersOn } from './template-place-parts';
 
 // A row of Bar Stools, their sitters facing up at the counter, models centred on `y`.
 const stools = (xs: readonly number[], y: number): OfficePiece[] =>
@@ -36,13 +39,6 @@ const beanBags = (x: number, y: number): OfficePiece[] => [
   { kind: 'rug', x, y, variant: 'round' },
   ...[10, 80, 150].map((dx) => standAt('bean-bag', x + dx, y + 140, 's')),
 ];
-
-// The arrival's offset from the plan's centre for a point (x, y) on a site `width` x `height` (campusPlan centres
-// the site under the band where its heading stood).
-const padAt = (width: number, height: number, x: number, y: number) => ({
-  dx: x - width / 2,
-  dy: 96 + y - (96 + height + 120) / 2,
-});
 
 // --- Arcade Lounge -----------------------------------------------------------------
 
@@ -92,9 +88,13 @@ const ARCADE_ROOMS = (): IndoorRoom[] => [
       against('vending-machine', 'n', 520, SNACK),
       against('drinks-fridge', 'n', 620, SNACK),
       against('plant', 'n', 770, SNACK),
-      // Two tables to share, either side of the way in, an aisle clear of the stools.
+      // Two tables to share, either side of the way in, an aisle clear of the stools, a Floor Lamp by each.
       { kind: 'meeting-table', x: 90, y: 380 },
       { kind: 'meeting-table', x: 520, y: 380 },
+      against('floor-lamp', 'w', 470, SNACK),
+      against('floor-lamp', 'e', 470, SNACK),
+      // The Clock on the side wall: how long until the tournament.
+      against('world-clock', 'w', 200, SNACK),
     ],
   },
   {
@@ -106,8 +106,15 @@ const ARCADE_ROOMS = (): IndoorRoom[] => [
     door: { side: 's', at: 325, sign: 1, variant: 'sliding' },
     pieces: [
       against('screen', 'n', 325, PARTY),
-      { kind: 'meeting-table', x: 209, y: 230 },
+      // Birthday karaoke: the mic before the Screen, which carries the words (gathering-pieces.md "Karaoke Mic").
+      standAt('karaoke-mic', 325, 170),
+      { kind: 'meeting-table', x: 209, y: 330 },
       against('drinks-fridge', 'e', 200, PARTY),
+      // Three bunches of Balloons for the party, along the walls, and a Floor Lamp.
+      standAt('balloons', 70, 150),
+      standAt('balloons', 70, 300),
+      standAt('balloons', 570, 420),
+      against('floor-lamp', 'w', 440, PARTY),
       against('plant', 'w', 540, PARTY),
       against('plant', 'e', 540, PARTY),
     ],
@@ -124,6 +131,9 @@ const ARCADE_ROOMS = (): IndoorRoom[] => [
       // Three Bean Bags on a round rug, and a sofa against the right wall on its rug, an aisle between them.
       ...beanBags(80, 230),
       ...sofaOnRug('e', 330, CHILL, { w: 140, h: 200 }),
+      // A Floor Lamp at the sofa's end and one by the Bean Bags (immersive-templates.md "Light indoors").
+      against('floor-lamp', 'e', 170, CHILL),
+      against('floor-lamp', 'w', 150, CHILL),
       against('plant', 'w', 540, CHILL),
     ],
   },
@@ -147,6 +157,15 @@ const ARCADE_ROOMS = (): IndoorRoom[] => [
       against('notice-board', 'n', 720, FLOOR, { notes: ARCADE_NOTES }),
       against('plant', 'n', 60, FLOOR),
       against('plant', 'n', FLOOR.w - 60, FLOOR),
+      // The High Scores' art: six Posters along the back wall, clear of the doors and the board.
+      ...postersOn('n', [230, 930, 1300, 1450, 1600, 1980], FLOOR),
+      // Pool and two Foosball Tables in the middle, between the banks.
+      standAt('pool-table', 760, 330),
+      standAt('foosball-table', 1400, 250),
+      standAt('foosball-table', 1400, 480),
+      // A Floor Lamp in each front corner, past the banks' ends.
+      standAt('floor-lamp', 80, 800),
+      standAt('floor-lamp', FLOOR.w - 80, 800),
     ],
   },
 ];
@@ -190,14 +209,22 @@ const DEN_ROOMS = (): IndoorRoom[] => [
       standAt('pet-bed', 690, 120),
       against('bookshelf', 'n', 840, DEN),
       against('bookshelf', 'n', 970, DEN),
-      against('bookshelf', 'n', 110, DEN),
+      against('bookshelf', 'n', 100, DEN),
       // A sofa against the front wall facing the fire across a bordered rug, a chair either side turned in to it.
       ...sofaOnRug('s', 550, DEN, { w: 240, h: 180, variant: 'bordered' }),
       standAt('chair', 380, 300, 'w'),
       standAt('chair', 720, 300, 'e'),
-      // Two games tables, either side of the lounge.
-      { kind: 'meeting-table', x: 70, y: 420 },
+      // A Floor Lamp at either end of the sofa (immersive-templates.md "Light indoors").
+      against('floor-lamp', 's', 430, DEN),
+      against('floor-lamp', 's', 670, DEN),
+      // A Chess Table and a games table either side of the lounge (gathering-pieces.md), and Balloons in the corner
+      // for whoever's birthday it is.
+      standAt('chess-table', 170, 500),
+      // The second Chess Table under the window, the games table lit by a Floor Lamp on the wall beside it.
+      standAt('chess-table', 245, 150),
       { kind: 'meeting-table', x: 820, y: 350 },
+      against('floor-lamp', 'e', 250, DEN),
+      standAt('balloons', 1030, 620),
     ],
   },
   {
@@ -208,10 +235,18 @@ const DEN_ROOMS = (): IndoorRoom[] => [
     pieces: [
       against('jukebox', 'n', 90, GAMES),
       // The Pool Table with room for the cues all round, the Foosball Table below it.
-      standAt('pool-table', 330, 260),
+      standAt('pool-table', 330, 300),
       // The Dartboard on the back wall, its oche clear of the pool cues.
       against('dartboard', 'n', 590, GAMES),
-      standAt('foosball-table', 330, 470),
+      standAt('foosball-table', 330, 500),
+      // Two Arcade Machines on the right wall, and a Small Screen on the back wall with the Karaoke Mic before it
+      // (gathering-pieces.md "Karaoke Mic": its words show on the nearest Screen).
+      against('arcade-machine', 'e', 330, GAMES),
+      against('arcade-machine', 'e', 430, GAMES),
+      hangSized('screen', 'n', 330, GAMES, 'small'),
+      standAt('karaoke-mic', 330, 140),
+      standAt('balloons', 80, 600),
+      against('floor-lamp', 'e', 230, GAMES),
       against('plant', 'e', 620, GAMES),
     ],
   },
@@ -234,7 +269,11 @@ const DEN_ROOMS = (): IndoorRoom[] => [
       standAt('kettle', 320, 58),
       against('coffee-machine', 'w', 300, KITCHEN),
       { kind: 'meeting-table', x: 164, y: 330 },
-      against('plant', 'e', 620, KITCHEN),
+      against('floor-lamp', 'w', 470, KITCHEN),
+      standAt('chair', 115, 414, 'w'),
+      standAt('chair', 445, 414, 'e'),
+      // Along the wall clear of the Room Sign by the door (immersive-templates.md "The check on every tab").
+      against('plant', 'e', 190, KITCHEN),
     ],
   },
   {
@@ -253,6 +292,14 @@ const DEN_ROOMS = (): IndoorRoom[] => [
       standAt('directory', 1250, 300),
       against('plant', 'n', 60, HALL),
       against('plant', 'e', 420, HALL),
+      // Dressed as a hallway: the Team Photo Wall and four Posters on the back wall between the doors, two Benches
+      // on the front wall with a Floor Lamp at each one's end.
+      against('photo-wall', 'n', 1180, HALL),
+      ...postersOn('n', [330, 480, 1680, 1830], HALL, 'large-portrait'),
+      against('bench', 's', 300, HALL),
+      against('floor-lamp', 's', 420, HALL),
+      against('bench', 's', 1600, HALL),
+      against('floor-lamp', 's', 1720, HALL),
     ],
   },
 ];
@@ -291,13 +338,17 @@ const SPORTS_ROOMS = (): IndoorRoom[] => [
       against('bar', 'n', 290, BAR),
       against('bar', 'n', 540, BAR),
       against('drinks-fridge', 'n', 740, BAR),
-      // The Dartboard on the back wall, the oche in front of it kept clear.
-      against('dartboard', 'n', 1000, BAR),
+      // The Dartboard on the left wall, the oche in front of it kept clear.
+      against('dartboard', 'w', 300, BAR),
       against('plant', 'n', 1150, BAR),
       ...stools([200, 260, 320, 380, 440, 500, 560, 620], BAR_STOOL_Y),
-      // Two tables an aisle in front of the stools.
+      // A Large Screen on the back wall at the bar's end for the big match (screen-and-room-sign.md "Sizes"): a
+      // Cinema one's box would take over a quarter of the Bar's floor, and no hung piece may cover the back bar.
+      hangSized('screen', 'n', 950, BAR, 'large'),
+      // Two tables an aisle in front of the stools, a Floor Lamp by them.
       { kind: 'meeting-table', x: 150, y: 430 },
       { kind: 'meeting-table', x: 560, y: 430 },
+      against('floor-lamp', 'w', 520, BAR),
     ],
   },
   {
@@ -320,6 +371,11 @@ const SPORTS_ROOMS = (): IndoorRoom[] => [
       ]),
       ...sofaOnRug('s', 250, LOUNGE),
       ...sofaOnRug('s', 950, LOUNGE),
+      // Karaoke after the match: the mic before the Screens, whose nearest carries the lyrics (gathering-pieces.md).
+      standAt('karaoke-mic', 600, 300),
+      // A Floor Lamp in each back corner (immersive-templates.md "Light indoors").
+      against('floor-lamp', 's', 70, LOUNGE),
+      against('floor-lamp', 's', LOUNGE.w - 70, LOUNGE),
     ],
   },
   {
@@ -328,13 +384,26 @@ const SPORTS_ROOMS = (): IndoorRoom[] => [
     indoor: true,
     door: { side: 's', at: GAMES_FLOOR.w / 2, sign: 1 },
     pieces: [
-      // The fixtures on a Notice Board on the back wall.
+      // The fixtures on a Notice Board on the back wall, the Clock of kick-off times, the trophy wall of team photos,
+      // two more Dartboards and six pennants (Posters) between the doors.
       against('notice-board', 'n', 300, GAMES_FLOOR),
+      against('dartboard', 'n', 600, GAMES_FLOOR),
+      against('dartboard', 'n', 740, GAMES_FLOOR),
+      against('photo-wall', 'n', 1100, GAMES_FLOOR),
+      against('world-clock', 'e', 500, GAMES_FLOOR),
+      ...postersOn('n', [110, 1320, 1620, 1900, 2000, 2260], GAMES_FLOOR, 'portrait'),
       // Two Ping-Pong Tables side by side, and pool and foosball across the floor.
       standAt('ping-pong-table', 450, 400),
       standAt('ping-pong-table', 850, 400),
-      standAt('pool-table', 1520, 420),
+      standAt('pool-table', 1520, 380),
       standAt('foosball-table', 1960, 420),
+      // Four Arcade Machines down the left wall.
+      ...[170, 270, 370, 470].map((y) => against('arcade-machine', 'w', y, GAMES_FLOOR)),
+      // Two high tables to stand at between games, a lamp on each.
+      { kind: 'meeting-table', x: 484, y: 590 },
+      { kind: 'meeting-table', x: 1484, y: 590 },
+      against('floor-lamp', 's', 420, GAMES_FLOOR),
+      against('floor-lamp', 's', 1790, GAMES_FLOOR),
       // The Jukebox and the Vending Machine against the right wall.
       against('jukebox', 'e', 200, GAMES_FLOOR),
       against('vending-machine', 'e', 320, GAMES_FLOOR),

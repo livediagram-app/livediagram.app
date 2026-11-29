@@ -137,6 +137,8 @@ export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
   // office.md "Long Table": a Meeting Table's type.
   'meeting-table': ['variant'],
   corridor: ['variant'],
+  // docs/specs/009-elements/bed.md: a Bed's type (Single or Double), and the way it faces.
+  bed: ['variant', 'chairFacing'],
   // docs/specs/009-elements/office.md "Stage": who may speak from it, and whether its speakers are seen tab-wide.
   stage: ['stageSpeakers', 'stageCameras'],
   // docs/specs/008-canvas/receptionist.md "Asking him to leave": whether the pad's Receptionist was asked to leave.

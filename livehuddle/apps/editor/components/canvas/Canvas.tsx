@@ -11,7 +11,7 @@ import { useDoubleTapZoom } from '@/hooks/canvas/useDoubleTapZoom';
 import { useSmallElementDoubleTap } from '@liveworkspace/workbench/hooks/canvas/useSmallElementDoubleTap';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusCanvasOnMount } from '@liveworkspace/workbench/hooks/canvas/useFocusCanvasOnMount';
-import { tabBackgroundStyle, worldPatternOrigin } from '@/lib/canvas-backgrounds';
+import { spaceFloorLook, tabBackgroundStyle, worldPatternOrigin } from '@/lib/canvas-backgrounds';
 import { useObservedSize } from '@liveworkspace/workbench/hooks/canvas/useObservedSize';
 import { useNoCanvasTextSelection } from '@liveworkspace/workbench/hooks/canvas/useNoCanvasTextSelection';
 import {
@@ -82,6 +82,8 @@ import {
 const Space3DWalls = dynamic(loadSpace3DWalls, { ssr: false });
 // Real 3D (docs/specs/008-canvas/3d-engine.md): the WebGL scene, fetched the first time it shows.
 const Real3DLayer = dynamic(() => import('./real-3d/Real3DLayer'), { ssr: false });
+// The tab's floor on the GPU (3d-view.md "The tab's floor is drawn, not painted"), fetched with the 3D view.
+const SpaceFloorGround = dynamic(() => import('./space-3d/SpaceFloorGround'), { ssr: false });
 
 // The canvas boundary (docs/specs/008-canvas/canvas-performance.md "The canvas re-renders only for what it
 // shows"): memoised, its `on…` props stable, so an editor render that changes nothing it shows stops here.
@@ -158,6 +160,24 @@ function CanvasView(props: CanvasProps) {
       tabBackgroundStyle(
         tabBackgroundPattern,
         { x: 0, y: 0 },
+        tabBackgroundColor,
+        tabPatternColor,
+        tabBackgroundOpacity,
+        tabBackgroundPatternScale,
+      ),
+    [
+      tabBackgroundPattern,
+      tabBackgroundColor,
+      tabPatternColor,
+      tabBackgroundOpacity,
+      tabBackgroundPatternScale,
+    ],
+  );
+  // The same look for the GPU ground (SpaceFloorGround): the colour and the pattern tile.
+  const spaceFloorGround = useMemo(
+    () =>
+      spaceFloorLook(
+        tabBackgroundPattern,
         tabBackgroundColor,
         tabPatternColor,
         tabBackgroundOpacity,
@@ -461,6 +481,8 @@ function CanvasView(props: CanvasProps) {
         {/* SR-only polite live region (docs/specs/004-interface-design/canvas-accessibility.md): selection / delete / undo
           announcements land here. */}
         <CanvasLiveRegion />
+        {/* The tab's floor, drawn on the GPU under the stage (3d-view.md "The tab's floor is drawn, not painted"). */}
+        <SpaceFloorGround size={mainSize} look={spaceFloorGround} />
         {/* The 3D view's stage (docs/specs/008-canvas/3d-view.md "The camera"): the camera's tilt about the canvas's
           middle, round the world layer; a plain box that takes no press of its own. */}
         <div

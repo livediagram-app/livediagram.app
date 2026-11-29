@@ -6,10 +6,12 @@
 // a still, read-only copy of its own face scaled to fit. Mounted only while open.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { BoxedElement, Element } from '@livehuddle/document';
-import { kindLabel } from '@/lib/element-names';
+import { kindLabel, titleCase } from '@/lib/element-names';
 import { CompactEmptyState, lazyPanel, lucideGlyph } from '@livehuddle/ui';
 import { lucideImage, lucideMusic } from '@liveworkspace/icons/lucide';
 import { loadRoomSignReader } from '@/lib/editor-deferred-code';
+import { planBoardHeroArt } from './plan-board-hero-art';
+import { planBoardWords } from './plan-board-words';
 import { ReaderShell } from './ReaderShell';
 import { ScreenReaderBody } from './ScreenReaderBody';
 
@@ -54,10 +56,22 @@ export function ElementReader({ element, onClose }: { element: Element; onClose:
   if (element.type === 'shape' && element.shape === 'room-sign')
     return <RoomSignReader elementId={element.id} onClose={onClose} />;
   const label = 'label' in element && typeof element.label === 'string' ? element.label.trim() : '';
+  // A dialog's title is in Title Case: a piece with no label reads by its name, "Plan Board", never "Plan board".
   const title =
-    label && element.type !== 'text' && element.type !== 'sticky' ? label : kindLabel(element);
+    label && element.type !== 'text' && element.type !== 'sticky'
+      ? label
+      : titleCase(kindLabel(element));
+  // A Plan Board with no plan (its press opens the plan once one is chosen) wears its own illustrated header.
+  const hero =
+    element.type === 'shape' && element.shape === 'plan-board' ? planBoardHeroArt : undefined;
   return (
-    <ReaderShell title={title} onClose={onClose} data-element-reader={element.id}>
+    <ReaderShell
+      title={title}
+      subtitle={hero ? planBoardWords.readerLine : undefined}
+      hero={hero}
+      onClose={onClose}
+      data-element-reader={element.id}
+    >
       <div className="p-4 sm:p-6">
         <ReaderBody element={element} onClose={onClose} />
       </div>

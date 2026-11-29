@@ -54,6 +54,7 @@ import {
   isSeatingShape,
   OFFICE_ART,
   treeArt,
+  bedArt,
   OFFICE_TONES,
   MACHINE_ANSWER_AT,
   POD_DOORS,
@@ -112,6 +113,8 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   stairs: 'Stairs',
   // The social pieces (docs/specs/009-elements/social-pieces.md).
   'notice-board': 'Notice board',
+  whiteboard: 'Whiteboard',
+  'whiteboard-easel': 'Easel whiteboard',
   'world-clock': 'Clock',
   jukebox: 'Jukebox',
   'ping-pong-table': 'Ping-pong table',
@@ -127,6 +130,9 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'foosball-table': 'Foosball table',
   dartboard: 'Dartboard',
   'vending-machine': 'Vending machine',
+  // Water and transport (docs/specs/009-elements/water-and-transport.md).
+  'bus-stop': 'Bus stop',
+  'food-truck': 'Food truck',
   'bean-bag': 'Bean bag',
   'reading-nook': 'Reading nook',
   printer: 'Printer',
@@ -134,6 +140,7 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   lockers: 'Lockers',
   'coat-rack': 'Coat rack',
   'umbrella-stand': 'Umbrella stand',
+  'fish-tank': 'Fish tank',
   'kitchen-counter': 'Kitchen counter',
   'kitchen-sink': 'Kitchen sink',
   fridge: 'Fridge',
@@ -145,6 +152,11 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'floor-lamp': 'Floor lamp',
   'table-lamp': 'Table lamp',
   'desk-lamp': 'Desk lamp',
+  'street-lamp': 'Street lamp',
+  lamppost: 'Lamppost',
+  'bollard-light': 'Bollard light',
+  lantern: 'Lantern',
+  'garden-torch': 'Garden torch',
   pillar: 'Pillar',
   column: 'Column',
   'car-park': 'Car park',
@@ -160,11 +172,20 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'hot-desk': 'Hot desk',
   'pet-bed': 'Pet bed',
   'reception-desk': 'Reception desk',
+  // The Bed (docs/specs/009-elements/bed.md).
+  bed: 'Bed',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall': 'Calendar wall',
   'suggestion-box': 'Suggestion box',
   signpost: 'Signpost',
   'photo-wall': 'Team photo wall',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  'chess-table': 'Chess table',
+  balloons: 'Balloons',
+  'karaoke-mic': 'Karaoke mic',
+  'garden-bed': 'Team garden',
+  'focus-light': 'Focus light',
+  'plan-board': 'Plan board',
   poster: 'Poster',
 };
 
@@ -225,7 +246,10 @@ function FurnitureDrawingView({
       : // A Tree draws its species (office.md "Tree species").
         kind === 'tree'
         ? treeArt(element.variant)
-        : OFFICE_ART[kind as GridOfficeKind];
+        : // A Bed draws its type (bed.md "Where it lives").
+          kind === 'bed'
+          ? bedArt(element.variant)
+          : OFFICE_ART[kind as GridOfficeKind];
   // Seen side on, a piece that stands up shows its end (3d-view.md "Turning the camera"), never its back squeezed to
   // its depth, which read as the piece facing the wrong way and shrinking (the owner, 2026-11-18).
   const sideOn = seen && !plan && isSideFacing(facing);

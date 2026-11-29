@@ -50,8 +50,9 @@ export const WALL_THICKNESS = {
 const SKIRTING = 7;
 /** The capping strip along a wall's top, proud of both faces. */
 const COPING = 3;
-const WINDOW_SILL = 46;
-const WINDOW_HEAD = 118;
+/** A window's sill and head, as built (window-views.ts lays the view in the pane between them). */
+export const WINDOW_SILL = 46;
+export const WINDOW_HEAD = 118;
 
 export type WallMesh = { id: string; builder: MeshBuilder };
 

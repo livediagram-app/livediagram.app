@@ -9,9 +9,12 @@ import {
   type BodyAnimationSet,
   type ShapeAnimation,
 } from './animation-sets';
-import { takesTypedLabel } from './element-types';
+import { takesTypedLabel } from './typed-label';
 import type { Element } from './index';
 import { selfLabelled } from './svg-render-describe';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 
 // Shapes with a set of their own (the Icon), owned outside these catalogues.
 function hasOwnShapeSet(el: Element): boolean {
@@ -124,6 +127,11 @@ const WORDLESS_SHAPES = new Set<string>([
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   'pool-table',
   'foosball-table',
   'dartboard',
@@ -135,6 +143,7 @@ const WORDLESS_SHAPES = new Set<string>([
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -146,6 +155,13 @@ const WORDLESS_SHAPES = new Set<string>([
   'floor-lamp',
   'table-lamp',
   'desk-lamp',
+  'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
   'pillar',
   'column',
   'car-park',
@@ -162,11 +178,17 @@ const WORDLESS_SHAPES = new Set<string>([
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  'bed',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',
   'signpost',
   'photo-wall',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  ...GATHERING_KINDS,
+  ...TEAM_UTILITY_KINDS,
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+  ...WHITEBOARD_KINDS,
   'poster',
   'door',
   'window',

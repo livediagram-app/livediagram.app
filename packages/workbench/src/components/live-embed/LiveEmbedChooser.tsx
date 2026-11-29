@@ -15,7 +15,12 @@ import {
   type Item,
   type Level,
 } from '@liveworkspace/index-client';
-import { LIVE_NAME_MAX, isLiveEmbedApp } from '@liveworkspace/element-model/live-item';
+import {
+  LIVE_EMBED_APPS,
+  LIVE_NAME_MAX,
+  isLiveEmbedApp,
+  type LiveEmbedApp,
+} from '@liveworkspace/element-model/live-item';
 import { Button, CompactEmptyState, lucideGlyph } from '@liveworkspace/ui';
 import {
   lucideClock,
@@ -96,6 +101,10 @@ export type LiveEmbedChooserProps = {
   onClose: () => void;
   // Whether the choice carries a snapshot (an Embed element's); a Screen keeps none, so it never draws one.
   poster?: boolean;
+  // The target apps this host offers (live-embeds.md "Making one"), every one when absent; livehuddle's Plan Board
+  // offers plans alone. A pasted link to another app says "That isn't a <kindWord>".
+  apps?: readonly LiveEmbedApp[];
+  kindWord?: string;
 };
 
 export function LiveEmbedChooser({
@@ -107,13 +116,21 @@ export function LiveEmbedChooser({
   onChoose,
   onClose,
   poster = true,
+  apps = LIVE_EMBED_APPS,
+  kindWord = 'file',
 }: LiveEmbedChooserProps) {
+  // The apps by value, so a caller's fresh array each render filters nothing again.
+  const appsKey = apps.join(',');
+  const offered = useMemo(() => {
+    const allowed = new Set(appsKey.split(','));
+    return (app: string) => isLiveEmbedApp(app) && allowed.has(app);
+  }, [appsKey]);
   const [openedAt] = useState(() => Date.now());
   const now = nowGiven ?? openedAt;
   const files = useRecentFiles(client, hostId);
   const connected = useConnectedItems(client, connectedIds);
   const [query, setQuery] = useState('');
-  const found = useFileSearch(client, query, hostId);
+  const found = useFileSearch(client, query, hostId, apps);
   const [paste, setPaste] = useState('');
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -125,12 +142,12 @@ export function LiveEmbedChooser({
     if (files.state !== 'ready') return [];
     const shown = new Set(connected.map((item) => item.id));
     return files.items.filter(
-      (item) => isLiveEmbedApp(item.app) && !shown.has(item.id) && titleMatches(item.title, query),
+      (item) => offered(item.app) && !shown.has(item.id) && titleMatches(item.title, query),
     );
-  }, [files, connected, query]);
+  }, [files, connected, query, offered]);
   // Only files a live embed can show are listed: a huddle's would sit there unpickable.
   const connectedShown = connected.filter(
-    (item) => isLiveEmbedApp(item.app) && titleMatches(item.title, query),
+    (item) => offered(item.app) && titleMatches(item.title, query),
   );
   // Find a File's answers, once they land, stand in for Recent; the connected files already listed are left out.
   const foundShown = useMemo(() => {
@@ -192,6 +209,10 @@ export function LiveEmbedChooser({
     }
     // The code is gone with the field: only the file's id goes on.
     setPaste('');
+    if (!offered(resolved.item.app)) {
+      setPasteError(`That isn't a ${kindWord}`);
+      return;
+    }
     const blocked = liveEmbedBlock(resolved.item, hostId);
     if (blocked) {
       setPasteError(blocked);

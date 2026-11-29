@@ -75,6 +75,12 @@ export type ShapeKind =
   | 'garden-umbrella'
   | 'fountain'
   | 'pond'
+  // Water and transport (docs/specs/009-elements/water-and-transport.md).
+  | 'river'
+  | 'bridge'
+  | 'train-line'
+  | 'bus-stop'
+  | 'food-truck'
   // The social pieces' second set (docs/specs/009-elements/social-pieces.md).
   | 'pool-table'
   | 'foosball-table'
@@ -88,6 +94,7 @@ export type ShapeKind =
   | 'lockers'
   | 'coat-rack'
   | 'umbrella-stand'
+  | 'fish-tank'
   | 'kitchen-counter'
   | 'kitchen-sink'
   | 'fridge'
@@ -100,6 +107,13 @@ export type ShapeKind =
   | 'floor-lamp'
   | 'table-lamp'
   | 'desk-lamp'
+  | 'street-lamp'
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  | 'lamppost'
+  | 'festoon-lights'
+  | 'bollard-light'
+  | 'lantern'
+  | 'garden-torch'
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   | 'pillar'
   | 'column'
@@ -117,11 +131,24 @@ export type ShapeKind =
   | 'hot-desk'
   | 'pet-bed'
   | 'reception-desk'
+  // The Bed (docs/specs/009-elements/bed.md).
+  | 'bed'
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   | 'calendar-wall'
   | 'suggestion-box'
   | 'signpost'
   | 'photo-wall'
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md), GatheringKind's members.
+  | 'chess-table'
+  | 'balloons'
+  | 'karaoke-mic'
+  | 'garden-bed'
+  // The team utility pieces (docs/specs/009-elements/team-pieces.md "Focus Light", "Plan Board").
+  | 'focus-light'
+  | 'plan-board'
+  // The Whiteboard and Easel Whiteboard (docs/specs/009-elements/whiteboard.md).
+  | 'whiteboard'
+  | 'whiteboard-easel'
   | 'poster'
   // A Door (docs/specs/009-elements/room-builder.md "Door"): a doorway that snaps onto any room wall and cuts it.
   | 'door'

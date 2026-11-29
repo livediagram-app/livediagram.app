@@ -6,6 +6,7 @@ import {
   mountedFace,
   roomSignFor,
   roomSignsOf,
+  roomsWithoutSign,
   type Element,
   type ShapeElement,
 } from './index';
@@ -81,5 +82,24 @@ describe('new rooms arrive unnamed', () => {
   it('a placed Room and every preset have no name', () => {
     expect(createShape('room', 0, 0).label).toBe('');
     for (const preset of ROOM_PRESETS) expect(roomAsPreset(room('p', 0, 0), preset).label).toBe('');
+  });
+});
+
+// docs/specs/009-elements/screen-and-room-sign.md "A sign on every room": the rooms Add Signs to Every Room fills.
+describe('roomsWithoutSign', () => {
+  it('lists the rooms no sign names, and none once each has one', () => {
+    const a = room('a', 0, 0);
+    const b = room('b', 700, 0);
+    expect(roomsWithoutSign([a, b]).map((r) => r.id)).toEqual(['a', 'b']);
+    const sa = { ...roomSignFor(a, [a, b]), id: 'sa' };
+    expect(roomsWithoutSign([a, b, sa]).map((r) => r.id)).toEqual(['b']);
+    const sb = { ...roomSignFor(b, [a, b, sa]), id: 'sb' };
+    expect(roomsWithoutSign([a, b, sa, sb])).toEqual([]);
+  });
+
+  it('never counts a pod or a board with no rooms', () => {
+    const pod = { ...createShape('office-pod', 0, 0), id: 'p' } as ShapeElement;
+    expect(roomsWithoutSign([pod])).toEqual([]);
+    expect(roomsWithoutSign([])).toEqual([]);
   });
 });

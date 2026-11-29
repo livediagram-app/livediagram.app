@@ -84,14 +84,14 @@ export const castHref = (spec: SpaceSceneSpec) => `/hero/${spec.id}-cast.svg`;
 const POD_DOOR = { x: -212, y: 319 } as const;
 
 // Five teammates. Ana is already by the coffee machine; the other four walk in through the door one after
-// another, then everyone gathers round the meeting table (x -139..93, y -189..-21) for the stand-up: one at each
-// end and three behind it, facing the room, as the stand-up's Timer stands on its near side (x -15..113, y -19..69).
-// The paths go round the furniture (the bookshelf is x 194..246, y 0..196; the Phone Booth x 167..247, y ..-215).
+// another, then everyone gathers round the meeting table (x -129..103, y -91..77) for the stand-up: one at each
+// end and three behind it, facing the room, as the stand-up's Timer stands on its near side (x -42..86, y 161..249).
+// The paths go round the furniture (between the table and the Timer, clear of the whiteboard at x 201..341).
 export const TEAM_POD: SpaceSceneSpec = {
   id: 'team-pod',
   template: 'team-pod',
-  // The pod, a little paper round it.
-  stage: { x: -720, y: -328, width: 1400, height: 625 },
+  // The pod, its Phone Booth on the back wall and its door, a little paper round it.
+  stage: { x: -936, y: -392, width: 1440, height: 724 },
   cast: [
     {
       name: 'Maya',
@@ -100,8 +100,8 @@ export const TEAM_POD: SpaceSceneSpec = {
       from: POD_DOOR,
       start: 0.4,
       path: [
-        { x: -212, y: -205 },
-        { x: -73, y: -205 },
+        { x: -212, y: -107 },
+        { x: -63, y: -107 },
       ],
       rest: 'down',
     },
@@ -112,8 +112,8 @@ export const TEAM_POD: SpaceSceneSpec = {
       from: POD_DOOR,
       start: 1.2,
       path: [
-        { x: -212, y: -105 },
-        { x: -195, y: -105 },
+        { x: -212, y: -7 },
+        { x: -185, y: -7 },
       ],
       rest: 'right',
       reaction: { kind: 'wave', at: 8.0 },
@@ -125,8 +125,8 @@ export const TEAM_POD: SpaceSceneSpec = {
       from: POD_DOOR,
       start: 2.0,
       path: [
-        { x: -212, y: -205 },
-        { x: -3, y: -205 },
+        { x: -212, y: -107 },
+        { x: 7, y: -107 },
       ],
       rest: 'down',
     },
@@ -137,9 +137,9 @@ export const TEAM_POD: SpaceSceneSpec = {
       from: POD_DOOR,
       start: 2.8,
       path: [
-        { x: -212, y: 263 },
-        { x: 155, y: 263 },
-        { x: 155, y: -105 },
+        { x: -212, y: 135 },
+        { x: 165, y: 135 },
+        { x: 165, y: -7 },
       ],
       rest: 'left',
       reaction: { kind: 'cheer', at: 10.4 },
@@ -148,14 +148,13 @@ export const TEAM_POD: SpaceSceneSpec = {
       name: 'Ana',
       colour: '#8b5cf6',
       config: { gender: 'female', clothing: 'suit', hair: 'long', size: 'regular' },
-      from: { x: -487, y: 243 },
+      from: { x: -712, y: 130 },
       start: 0,
       leaves: 2.8,
       path: [
-        { x: -487, y: 270 },
-        { x: 140, y: 270 },
-        { x: 140, y: -205 },
-        { x: 67, y: -205 },
+        { x: 130, y: 130 },
+        { x: 130, y: -107 },
+        { x: 77, y: -107 },
       ],
       rest: 'down',
       holding: 'coffee',

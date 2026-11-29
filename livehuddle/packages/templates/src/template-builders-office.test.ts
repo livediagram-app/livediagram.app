@@ -271,7 +271,7 @@ describe('the space templates', () => {
 
   it('gives the coworking space eight desks, two single-seat booths (each a Phone Booth) and a meeting room', () => {
     const els = build('coworking-space');
-    expect(count(els, 'desk')).toBe(8);
+    expect(count(els, 'desk') + count(els, 'hot-desk')).toBe(8);
     expect(count(els, 'phone-booth')).toBe(2);
     const rooms = els.filter((e) => e.type === 'shape' && e.shape === 'room').map((e) => e.label);
     expect(rooms).toEqual(['Coworking', 'Booth 1', 'Booth 2', 'Meeting Room']);

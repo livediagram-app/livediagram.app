@@ -5,6 +5,8 @@
 // File is Embed File's chooser (a pasted share link, Find a File across the apps, Recent), with no role and no
 // snapshot, as livehuddle has no connected tabs and a Screen keeps no picture; Video is the Video Link. Choosing
 // writes the Screen's source through one patch (setScreenSourceOf), which reaches everyone in the Space at once.
+// A Plan Board (team-pieces.md "Plan Board") wears the same dialog as Show on the Plan Board: its File source alone,
+// kept to liveplanner's plans, written through setPlanBoardSourceOf, which keeps no name.
 import { useEffect, useId, useState } from 'react';
 import type { ScreenSource } from '@livehuddle/document';
 import { Button, SegmentedToggle, lucideGlyph } from '@livehuddle/ui';
@@ -23,6 +25,10 @@ import {
 } from '@/lib/office/screen-picker-store';
 import { isScreenLink, normalisedScreenLink } from '@/lib/screen-link';
 import { screenWords as words } from '@/components/canvas/collab/screen-words';
+import { planBoardWords } from '@/components/canvas/collab/plan-board-words';
+import { planBoardHeroArt } from '@/components/canvas/collab/plan-board-hero-art';
+
+const PLANS_ONLY = ['liveplanner'] as const;
 
 const LinkGlyph = lucideGlyph(lucideLink, 15);
 
@@ -31,12 +37,17 @@ type Client = Pick<IndexClient, 'listItems' | 'getItem' | 'resolveShare'>;
 /** Draws Show on the Screen while the store holds a Screen an Editor may change; anything else closes it. */
 export function ScreenSourceDialogHost() {
   const open = useScreenPicker();
-  const { activeTab, documentId, can, setScreenSourceOf } = useEditorContext();
+  const { activeTab, documentId, can, setScreenSourceOf, setPlanBoardSourceOf } =
+    useEditorContext();
   const screen = open
     ? activeTab.elements.find(
-        (el) => el.id === open.elementId && el.type === 'shape' && el.shape === 'screen',
+        (el) =>
+          el.id === open.elementId &&
+          el.type === 'shape' &&
+          (el.shape === 'screen' || el.shape === 'plan-board'),
       )
     : undefined;
+  const plansOnly = screen?.type === 'shape' && screen.shape === 'plan-board';
   const valid = !!screen && can.level === 'edit';
   // Its Screen deleted, or the role taken away while it was open: it closes, rather than reopening by itself later.
   useEffect(() => {
@@ -49,7 +60,12 @@ export function ScreenSourceDialogHost() {
       initialTab={open.tab}
       hostId={documentId ?? ''}
       savedUrl={screen.type === 'shape' ? (screen.screenUrl ?? '') : ''}
-      onChoose={(source) => setScreenSourceOf(open.elementId, source)}
+      plansOnly={plansOnly}
+      onChoose={(source) =>
+        plansOnly
+          ? setPlanBoardSourceOf(open.elementId, source)
+          : setScreenSourceOf(open.elementId, source)
+      }
       onClose={closeScreenPicker}
     />
   );
@@ -62,6 +78,7 @@ export function ScreenSourceDialog({
   onChoose,
   onClose,
   client = indexClient,
+  plansOnly = false,
 }: {
   initialTab: ScreenPickerTab;
   // This Space's own id: never listed.
@@ -71,34 +88,39 @@ export function ScreenSourceDialog({
   onChoose: (source: ScreenSource) => void;
   onClose: () => void;
   client?: Client;
+  // A Plan Board's: plans alone, no Video.
+  plansOnly?: boolean;
 }) {
   const titleId = useId();
-  const [tab, setTab] = useState<ScreenPickerTab>(initialTab);
+  const [picked, setTab] = useState<ScreenPickerTab>(initialTab);
+  const tab: ScreenPickerTab = plansOnly ? 'file' : picked;
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="lg" className="max-h-[90vh]">
       <HeroDialogHeader
-        art={liveEmbedPickerHeroArt}
+        art={plansOnly ? planBoardHeroArt : liveEmbedPickerHeroArt}
         titleId={titleId}
-        title={words.dialogTitle}
-        subtitle={words.dialogSubtitle}
+        title={plansOnly ? planBoardWords.dialogTitle : words.dialogTitle}
+        subtitle={plansOnly ? planBoardWords.dialogSubtitle : words.dialogSubtitle}
         onClose={onClose}
       />
-      <div className="px-6 pt-4">
-        <SegmentedToggle
-          fill
-          label="Source"
-          value={tab}
-          onChange={setTab}
-          options={[
-            {
-              value: 'file',
-              label: words.file,
-              description: 'A canvas, plan, document, design or knowledgebase, live',
-            },
-            { value: 'video', label: words.video, description: 'A YouTube, Vimeo or Loom link' },
-          ]}
-        />
-      </div>
+      {plansOnly ? null : (
+        <div className="px-6 pt-4">
+          <SegmentedToggle
+            fill
+            label="Source"
+            value={tab}
+            onChange={setTab}
+            options={[
+              {
+                value: 'file',
+                label: words.file,
+                description: 'A canvas, plan, document, design or knowledgebase, live',
+              },
+              { value: 'video', label: words.video, description: 'A YouTube, Vimeo or Loom link' },
+            ]}
+          />
+        </div>
+      )}
       {/* One height for both sources, so switching never jumps the dialog. */}
       <div data-screen-source-tab={tab} className="flex min-h-[26rem] flex-1 flex-col">
         {tab === 'file' ? (
@@ -107,6 +129,7 @@ export function ScreenSourceDialog({
             hostId={hostId}
             connectedIds={[]}
             poster={false}
+            {...(plansOnly ? { apps: PLANS_ONLY, kindWord: 'plan' } : {})}
             onChoose={(choice) =>
               onChoose({ kind: 'file', liveItem: choice.liveItem, liveName: choice.liveName })
             }

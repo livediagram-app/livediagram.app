@@ -8,6 +8,7 @@ import {
   elementRole,
   kindLabel,
   shapeKindLabel,
+  titleCase,
 } from './element-names';
 
 // Shared element naming (docs/specs/004-interface-design/canvas-accessibility.md): the canvas aria-labels /
@@ -198,5 +199,20 @@ describe('elementRole', () => {
         cells: [['a']],
       } as unknown as Element),
     ).toBe('group');
+  });
+});
+
+describe('piece names', () => {
+  it('names a piece whose stored kind is not its name by its name', () => {
+    expect(shapeKindLabel('garden-bed')).toBe('Team garden');
+    expect(shapeKindLabel('photo-wall')).toBe('Team photo wall');
+    expect(shapeKindLabel('ping-pong-table')).toBe('Ping-pong table');
+    expect(shapeKindLabel('plan-board')).toBe('Plan board');
+  });
+
+  it("puts a dialog's title in Title Case, keeping a hyphen", () => {
+    expect(titleCase('Plan board')).toBe('Plan Board');
+    expect(titleCase('Ping-pong table')).toBe('Ping-Pong Table');
+    expect(titleCase('Notice Board')).toBe('Notice Board');
   });
 });

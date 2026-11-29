@@ -166,6 +166,9 @@ A small plaque by a room's door: the room's name over a status line with a colou
   as real objects are (the owner, 2026-11-17: "it isn't in keeping with the aesthetic").
 - **In 3D** its plaque carries its room's name in dark ink, crisp at every zoom, over its status lamp
   ([Room names read in 3D](../008-canvas/3d-engine.md#room-names-read-in-3d)); renaming the room renames the plaque.
+  Its lamp and enamel strip follow the status as on the flat sign (green Free, amber In Use, red Do Not Disturb): the
+  model is built green, and an In Use or Do Not Disturb sign gets a lit lamp and strip in its colour laid over it,
+  written only when a sign's status changes, never per frame (`components/canvas/real-3d/sign-lamps.ts`).
 
 - **Default 120 × 64**, aspect locked. Placed freely beside a door (snapping onto the nearest Door or doorway is a
   follow-up, Not in scope). Not a destination, never blocks walking, takes no label of its own: its name is its room's.
@@ -175,15 +178,30 @@ A small plaque by a room's door: the room's name over a status line with a colou
 - **Added from the room's menu**: a room's element menu holds **Add Room Sign** (an Editor's, in Edit), which hangs
   one flush on the inside face of its back wall and selects it to drag along any wall ([Office](office.md#the-name)).
   A spot another wall piece already holds is passed over for the next free one along the wall.
+- <a id="a-sign-on-every-room"></a>**A sign on every room** (the request's "option to show it on every Room's door
+  automatically"): a room's element menu holds **Add Signs to Every Room** beside Add Room Sign (an Editor's, in Edit).
+  It hangs one Room Sign in every Room on the tab that has none yet (a Room whose floor already holds a sign, or has
+  one within the sign's 64 px reach, is passed over), each where Add Room Sign would hang it, all in one change and one
+  undo. The button is dimmed with **Every room has a sign** when there is none to add. Office Pods are left out: a pod
+  shows its own state on its door. The signs are ordinary Room Signs from then on, placed, moved and deleted one by one;
+  nothing stays switched on, so a room added later gets one from its own menu or another press. A setting that drew a
+  sign on every door without a piece was weighed and left out: it would be a second, invisible kind of sign that the
+  3D view, exports and templates would each need to draw.
 - **It hangs inside** (the owner, 2026-11-28: a sign on a front wall's outside face was hidden in Edit, which cuts
   that wall down): every Room Sign a preset or a template puts up hangs inside the room it names, on a wall that stays
   up in Edit: beside a Door in a side or back wall, on that wall's inside face; for a Door in the front wall, on the
   inside face of the side wall on the sign's side of the Door, by the front corner (36 px up from the room's front
   edge, clear of the front wall). Never on the front wall, never outside the room, and never over another piece,
-  in plan or as the 3D view hangs it. A template opened out to its roomier size (template-roomy.ts) whose sign no
-  longer hangs so tries the spots inside in turn, up the side wall on its side from the front corner, then the other
-  side wall, then along the back wall's standing face, and takes the first where it hangs well and still reads its
-  room (`hangSignsInside` in `@livehuddle/templates`; a test checks every template's every tab). A sign beside its
+  in plan or as the 3D view hangs it.
+- **A template's sign faces the camera** (the owner, 2026-11-28: "a lot of indoor broken room signs on company
+  canvas"): the 3D view looks into a room from its front, so a sign on a side wall shows its name on end, edge on.
+  Every sign a template puts up therefore hangs on its room's back wall, its name level and read straight on: once a
+  template is built and opened out (template-roomy.ts), each sign tries the back wall's standing face out from its
+  middle along, and takes the first spot where it hangs well and still reads its room; only a room whose back wall has
+  no free spot keeps it on a side wall (up the side wall on its side from the front corner, then the other side), and
+  with no spot at all it takes the back wall's first (`hangSignsInside` in `@livehuddle/templates`; a test checks
+  every template's every tab, and that almost every sign ends up on a back wall). A sign a person hangs on a side wall
+  stays where they put it. A sign beside its
   Door follows the Door as a room opens out; one by the front corner, away from its Door, keeps its place on its
   wall.
 - **The status**, from presence alone, the same on every machine:
@@ -192,6 +210,24 @@ A small plaque by a room's door: the room's name over a status line with a colou
     been in use, "12 min", beside the Knock button. "Inside" is a walker on this tab whose feet are in the room's floor and not in a smaller room or pod
     within it (a pod in a room has its own sign); you count while you walk.
   - **Do Not Disturb** (a red dot): an Office Pod whose door is shut (both its seats held, [Office Pod](office.md#office-pod)).
+- <a id="who-is-inside"></a>**Who's inside, on the door** (owner, 2026-11-28, the immersive batch: "a meeting room
+  door panel ... with the faces/initials of who is inside"): while the room is In Use or Do Not Disturb, the name line
+  ends in up to three **faces**, each the person's initials on a disc of their colour with a cream ring, overlapping a
+  little, you first; a fourth person and more read **+N** on a last disc. The name is cut short before them. A free
+  room shows none. The Room Sign is the door panel: there is no second piece for it.
+  - **Hovering** the faces shows a hover card, **Who's Inside**, with everyone's name, you first ("Sam (you), Priya,
+    Jo"), at most eight and then "and 3 more".
+  - **Walking up** shows the names without a hover: while your character walks within **96 canvas px** of the sign's
+    middle (`SIGN_NEAR`) and is not inside its room, a small name tag hangs under the plaque, "Priya, Jo and 2 more"
+    (at most three names). It goes as you walk away. Worked out with the sign's other state (below), on the coarse
+    copy of your feet, so a step costs nothing more.
+  - **A click while walking** knocks (the plaque's Knock) or opens the sign's reader, as before; the reader's Who's
+    Inside lists everyone.
+  - **The colours stay the sign's three**: Free green, In Use amber, Do Not Disturb red. The request asked for red for
+    In Use; red is kept for a shut pod's Do Not Disturb so the two read apart from across the room (a decision for the
+    owner to overturn).
+  - **In Real 3D** the plaque keeps its name and its status lamp in the status's colour; the faces and the tag are the flat canvas's (Not in
+    scope).
 - **How long** counts from when this viewer first saw the room go from empty to in use, never stored and never sent:
   presence carries where people stand, not when they arrived. A viewer who opens the Space while a room is already in
   use counts from then, and the time reads "Just now" until a minute passes. Shown as "Just now", "5
@@ -234,6 +270,8 @@ reads live: it changes as people come and go, and its time ticks once a minute w
 | --------------------------------------------------- | ------ | ----------- | ------ |
 | Place, move, resize, delete a Screen or Room Sign   | Yes    | No          | No     |
 | Add Room Sign from a room's menu                    | Yes    | No          | No     |
+| Add Signs to Every Room                             | Yes    | No          | No     |
+| See who's inside on a sign (faces, hover, walk-up)  | Yes    | Yes         | Yes    |
 | Choose or clear a Screen's file or video            | Yes    | No          | No     |
 | Show This Tab on the Screen                         | Yes    | No          | No     |
 | See a Screen (share, video poster, idle) and a Sign | Yes    | Yes         | Yes    |
@@ -250,7 +288,8 @@ reads live: it changes as people come and go, and its time ticks once a minute w
 
 ## Telemetry ([Telemetry](../017-telemetry/telemetry.md))
 
-- Placing one: `Element · Added · Screen`, `Element · Added · Room-sign`.
+- Placing one: `Element · Added · Screen`, `Element · Added · Room-sign`. Add Signs to Every Room counts one
+  `Element · Added · Room-sign` per press, however many it hangs.
 - A source chosen or cleared, or a tab shown: `Element · Changed · Screen`. A file's frame going live counts as every
   live embed does, `Canvas · Used · LiveEmbed`.
 - Opening a Screen large: `Canvas · Used · ScreenOpen`. Knocking is counted by [Knock](../012-collaboration/knock.md).
@@ -274,3 +313,5 @@ has a file) and a Room Sign's plaque reading
 - A Screen that receives a share whose sharer is off screen (the bubble rules would need to count a Screen in view as
   the sharer in view), or more than two at once.
 - A schedule or booking on a Room Sign.
+- Who's inside on the 3D plaque (faces drawn on its nameplate would need a texture per sign, rebuilt as people come
+  and go; the flat canvas and the reader carry them).

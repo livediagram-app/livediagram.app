@@ -11,8 +11,11 @@ import type { AvatarPoint } from './walk';
 /** The Podium's shape kind. */
 export const LECTERN_KIND = 'podium';
 
-export function isLecternShape(kind: string | null | undefined): kind is 'podium' {
-  return kind === LECTERN_KIND;
+/** The Karaoke Mic (livehuddle's gathering-pieces.md "Karaoke Mic"), held exactly as a Podium is. */
+export const KARAOKE_MIC_KIND = 'karaoke-mic';
+
+export function isLecternShape(kind: string | null | undefined): kind is 'podium' | 'karaoke-mic' {
+  return kind === LECTERN_KIND || kind === KARAOKE_MIC_KIND;
 }
 
 /** How far round its speaker spot a character's feet count as at the Podium, in canvas px. */
@@ -22,14 +25,18 @@ export const LECTERN_CATCH = 16;
 export const LECTERN_ASIDE = 64;
 
 /** A Podium as the walk reads it: its box and its facing (a rotation stored on it is ignored, as its drawing does). */
-export type LecternBox = Rect & { chairFacing?: SeatedBox['chairFacing'] };
+export type LecternBox = Rect & {
+  chairFacing?: SeatedBox['chairFacing'];
+  /** The piece's kind: a Podium unless it says it is the Karaoke Mic. */
+  shape?: string;
+};
 
 const asSeated = (el: LecternBox): SeatedBox => ({
   x: el.x,
   y: el.y,
   width: el.width,
   height: el.height,
-  shape: 'podium',
+  shape: el.shape === KARAOKE_MIC_KIND ? KARAOKE_MIC_KIND : LECTERN_KIND,
   ...(el.chairFacing ? { chairFacing: el.chairFacing } : {}),
 });
 

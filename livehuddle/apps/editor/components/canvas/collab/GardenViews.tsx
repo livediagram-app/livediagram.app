@@ -20,7 +20,7 @@ import { LitParts } from './furniture-paint';
 // its picket spacing. The path's gravel and the lawn are the element's fill; the fence's pickets are white with the
 // theme's stroke round them.
 
-function GardenSizedView({
+export function GardenSizedView({
   parts,
   element,
   stroke,

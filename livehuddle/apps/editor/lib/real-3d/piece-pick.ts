@@ -63,7 +63,9 @@ function enter(o: V3, d: V3, b: PieceBounds): number | null {
   const slabs: [number, number, number, number][] = [
     [o.x, d.x, b.x0, b.x1],
     [o.y, d.y, b.y0, b.y1],
-    [o.z, d.z, 0, b.z1],
+    // From its lowest point: a piece hung on a wall leaves the floor under it to the floor, so a press there walks
+    // rather than opening the board above it.
+    [o.z, d.z, b.z0 ?? 0, b.z1],
   ];
   for (const [oo, dd, lo, hi] of slabs) {
     if (Math.abs(dd) < 1e-12) {

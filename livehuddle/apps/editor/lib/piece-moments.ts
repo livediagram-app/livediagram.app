@@ -12,7 +12,13 @@ export const SCENE_ONLY_KINDS_LIST = [
   'arcade-machine',
   'coffee-machine',
   'ping-pong-table',
+  // The gathering pieces (gathering-pieces.md): a burst or a watering plays theirs, never a walk up.
+  'balloons',
+  'garden-bed',
 ] as const;
+
+/** The kinds whose moment a walk up never plays: something stored (a burst, a watering) plays it on every screen. */
+export const PLAYED_ONLY_KINDS: ReadonlySet<string> = new Set(['balloons', 'garden-bed']);
 
 export const MOMENT_KINDS = [
   'tree',
@@ -86,6 +92,11 @@ export function hasMoment(kind: string): kind is MomentKind {
   return KIND_SET.has(kind);
 }
 
+/** Whether walking up to (or pressing beside) a piece of this kind plays its moment. */
+export function walkUpMoment(kind: string): kind is MomentKind {
+  return KIND_SET.has(kind) && !PLAYED_ONLY_KINDS.has(kind);
+}
+
 /** The kinds that look the same from every side, so they play their own moment at every facing. */
 export const SWAY_KINDS = ['tree', 'outdoor-plant', 'plant'] as const;
 export type SwayKind = (typeof SWAY_KINDS)[number];
@@ -152,6 +163,8 @@ export const MOMENT_TOP: Record<MomentKind, number> = {
   'arcade-machine': 0.7,
   'coffee-machine': 0.6,
   'ping-pong-table': 0.5,
+  balloons: 0.8,
+  'garden-bed': 0.3,
 };
 
 /** How far below the box the reach goes: the floor in front of a wall or a counter, else MOMENT_REACH. */
@@ -225,6 +238,8 @@ export const MOMENT_MS: Record<MomentKind, number> = {
   'arcade-machine': 1600,
   'coffee-machine': 2000,
   'ping-pong-table': 2200,
+  balloons: 2900,
+  'garden-bed': 1800,
 };
 
 export type Side = -1 | 1;

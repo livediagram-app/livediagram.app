@@ -6,6 +6,7 @@ import {
   GardenFenceIcon,
   GardenPathIcon,
   RoadIcon,
+  StreetLampIcon,
   GrassIcon,
   OutdoorPlantIcon,
   TreeIcon,
@@ -188,6 +189,21 @@ export const LEISURE_TILES: PaletteTileDef[] = [
     filled: true,
     action: { type: 'shape', kind: 'garden-fence' },
     icon: <GardenFenceIcon size={TILE_GLYPH_PX} />,
+  },
+  {
+    // Street Lamp (docs/specs/009-elements/office-amenities.md "Lamps"): lights up after dark.
+    id: 'tools:street-lamp',
+    tileGroup: 'garden',
+    blurb: 'A lantern on a post that lights at night',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Street Lamp',
+    caption: 'Street Lamp',
+    description:
+      'A cast-iron lamp post for a path, a street or a car park. It lights up from the evening on, throwing a warm pool on the ground. Characters walk round its base.',
+    filled: true,
+    action: { type: 'shape', kind: 'street-lamp' },
+    icon: <StreetLampIcon size={TILE_GLYPH_PX} />,
   },
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).

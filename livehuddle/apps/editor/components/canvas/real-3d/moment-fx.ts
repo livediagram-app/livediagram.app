@@ -19,6 +19,7 @@ import { OFFICE_ACTS } from './moment-acts-office';
 import { PLAY_ACTS } from './moment-acts-play';
 import { VENUE_ACTS } from './moment-acts-venue';
 import { INTERACTIVE_ACTS } from './moment-acts-interactive';
+import { GATHERING_ACTS } from './moment-acts-gathering';
 import {
   framePoint,
   frameScratch,
@@ -43,6 +44,10 @@ type Playing = {
   move: Move | null;
   particles: Particle[];
   restore: () => void;
+  /** Hides the piece in the pieces' geometry again (a rebuilt geometry shows it), returning what puts it back. */
+  lift: (() => () => void) | null;
+  /** The pieces' geometry it is lifted out of (its lift function names it). */
+  liftedIn: unknown;
   dispose: () => void;
 };
 
@@ -53,6 +58,7 @@ export const MOMENT_ACTS: Record<MomentKind, MomentAct> = {
   ...PLAY_ACTS,
   ...VENUE_ACTS,
   ...INTERACTIVE_ACTS,
+  ...GATHERING_ACTS,
 };
 
 /** Leaves out of a geometry's triangles those `drop` names, by their middle and their longest side. */
@@ -99,6 +105,8 @@ export class MomentFx {
     lift: () => () => void,
     now: number,
     board: readonly Element[] = [el],
+    // The pieces' geometry `lift` lifts it out of (its lift function), so a rebuild mid moment lifts it again.
+    geometry: unknown = null,
   ): void {
     if (el.type !== 'shape') return;
     this.stop(el.id);
@@ -175,6 +183,8 @@ export class MomentFx {
       move: motion === 'still' ? null : motion,
       particles,
       restore,
+      lift: pivot ? lift : null,
+      liftedIn: geometry,
       dispose: () => {
         for (const p of particles) {
           this.scene.remove(p.obj);
@@ -190,9 +200,17 @@ export class MomentFx {
     });
   }
 
-  /** Moves every playing moment on to `now`, ending those done. */
-  update(now: number): void {
+  /**
+   * Moves every playing moment on to `now`, ending those done. `geometry` names the pieces' geometry now (its lift):
+   * when the board rebuilt it mid moment (a Balloons burst or a watering is stored on the piece, so the board
+   * changes as it plays), each lifted piece is lifted out of the new one too, so it never shows twice.
+   */
+  update(now: number, geometry: unknown = null): void {
     for (const p of this.playing.values()) {
+      if (p.lift && geometry && p.liftedIn !== geometry) {
+        p.liftedIn = geometry;
+        p.restore = p.lift();
+      }
       const t = (now - p.t0) / p.ms;
       if (t >= 1) {
         this.stop(p.id);

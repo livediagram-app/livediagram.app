@@ -1,8 +1,9 @@
 'use client';
 
 // Enter or Space open the piece you stand at (docs/specs/009-elements/social-pieces.md "The panel", "The game panel"):
-// the Arcade Machine's Moon Mail and the Ping-Pong Table's game panel, while its bubble shows and nothing else holds
-// the keyboard (a field, a dialog, a focused button, walkInputBlocked).
+// the Arcade Machine's Moon Mail, the Ping-Pong Table's game panel and a Whiteboard's drawing view (whiteboard.md "The
+// face"), while its bubble shows and nothing else holds the keyboard (a field, a dialog, a focused button,
+// walkInputBlocked).
 
 import { useEffect } from 'react';
 import { claimAvatarKeys, type ClaimedKey } from '@livehuddle/avatar/key-claims';

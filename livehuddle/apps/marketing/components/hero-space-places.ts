@@ -5,23 +5,23 @@
 
 import type { SpaceSceneSpec } from './hero-space-cast';
 
-// The Virtual Office's top row: the Desks room (x -411..424, its door at x -42..54) and the Meeting Room
-// (x 414..974, its door at x 634..754), both y -526..-110, and the corridor under them where the team's wall is.
-// The Desks room's front row of desks seats face the room (y -325), its back row's face the wall (y -166); the
-// meeting table (x 578..810, y -409..-241) seats two each side and one at each end.
-const CORRIDOR_Y = -76;
+// The Virtual Office's top row: the Desks room (x -474..486, its door at x -42..54) and the Meeting Room
+// (x 476..1036, its door at x 696..816), both y -576..-98, and the corridor under them.
+// The Desks room's front row of desks seats face the room (y -416), its back row's face the wall (y -257); the
+// meeting table (x 640..872, y -459..-291) seats two each side and one at each end.
+const CORRIDOR_Y = -40;
 
 export const OFFICE: SpaceSceneSpec = {
   id: 'virtual-office',
   template: 'virtual-office',
-  stage: { x: -420, y: -565, width: 1400, height: 650 },
+  stage: { x: -480, y: -590, width: 1530, height: 680 },
   cast: [
     // Focusing at his desk, headphones on, for the whole scene.
     {
       name: 'Leo',
       colour: '#f59e0b',
       config: { gender: 'male', clothing: 'flannel', hair: 'curly', size: 'regular' },
-      from: { x: -331.25, y: -324.88 },
+      from: { x: -393.75, y: -416.39 },
       start: 0,
       path: [],
       rest: 'down',
@@ -32,7 +32,7 @@ export const OFFICE: SpaceSceneSpec = {
       name: 'Ana',
       colour: '#8b5cf6',
       config: { gender: 'female', clothing: 'suit', hair: 'long', size: 'regular' },
-      from: { x: -211.25, y: -324.88 },
+      from: { x: -273.75, y: -416.39 },
       start: 0,
       path: [],
       rest: 'down',
@@ -43,7 +43,7 @@ export const OFFICE: SpaceSceneSpec = {
       name: 'Priya',
       colour: '#ec4899',
       config: { gender: 'female', clothing: 'jumper', hair: 'bob', size: 'regular' },
-      from: { x: 788.75, y: -337.34 },
+      from: { x: 851.25, y: -386.78 },
       start: 0,
       path: [],
       rest: 'left',
@@ -54,12 +54,12 @@ export const OFFICE: SpaceSceneSpec = {
       name: 'Maya',
       colour: '#10b981',
       config: { gender: 'female', clothing: 'tee', hair: 'ponytail', size: 'regular' },
-      from: { x: 30, y: -200 },
+      from: { x: 30, y: -215 },
       start: 0.4,
       path: [
         { x: 30, y: CORRIDOR_Y },
-        { x: 663.75, y: CORRIDOR_Y },
-        { x: 663.75, y: -293.34 },
+        { x: 726.25, y: CORRIDOR_Y },
+        { x: 726.25, y: -342.78 },
       ],
       rest: 'up',
       sits: true,
@@ -68,13 +68,13 @@ export const OFFICE: SpaceSceneSpec = {
       name: 'Sam',
       colour: '#0ea5e9',
       config: { gender: 'male', clothing: 'hoodie', hair: 'short', size: 'regular' },
-      from: { x: -91, y: -200 },
+      from: { x: -150, y: -215 },
       start: 1.2,
       path: [
-        { x: -10, y: -200 },
+        { x: -10, y: -215 },
         { x: -10, y: CORRIDOR_Y },
-        { x: 723.75, y: CORRIDOR_Y },
-        { x: 723.75, y: -293.34 },
+        { x: 786.25, y: CORRIDOR_Y },
+        { x: 786.25, y: -342.78 },
       ],
       rest: 'up',
       sits: true,
@@ -90,19 +90,19 @@ export const OFFICE: SpaceSceneSpec = {
   ],
 };
 
-// The All-Hands Hall's front: the stage (x -200..200, y -654..-494), and the front row of
-// chairs facing it either side of the aisle (x -172..110), the room's door far below the window's edge.
+// The All-Hands Hall's front: the stage (x -200..200, y -760..-600) under its screen, and the front row of
+// chairs facing it either side of the aisle (x -171..109), the room's door far below the window's edge.
 export const HALL: SpaceSceneSpec = {
   id: 'all-hands-hall',
   template: 'all-hands-hall',
-  stage: { x: -700, y: -717, width: 1400, height: 625 },
+  stage: { x: -700, y: -885, width: 1400, height: 625 },
   cast: [
     // On the stage, facing the room.
     {
       name: 'Ana',
       colour: '#8b5cf6',
       config: { gender: 'female', clothing: 'suit', hair: 'long', size: 'regular' },
-      from: { x: -30, y: -561 },
+      from: { x: -30, y: -650 },
       start: 0,
       path: [],
       rest: 'down',
@@ -116,19 +116,19 @@ export const HALL: SpaceSceneSpec = {
           '#10b981',
           { gender: 'female', clothing: 'tee', hair: 'ponytail' },
           -379.07,
-          -292.55,
+          -401.62,
         ],
-        ['Jo', '#ef4444', { gender: 'male', clothing: 'stripes', hair: 'spiky' }, -294.07, -292.55],
+        ['Jo', '#ef4444', { gender: 'male', clothing: 'stripes', hair: 'spiky' }, -294.07, -401.62],
         [
           'Priya',
           '#ec4899',
           { gender: 'female', clothing: 'jumper', hair: 'bob' },
           147.21,
-          -292.55,
+          -401.62,
         ],
-        ['Sam', '#0ea5e9', { gender: 'male', clothing: 'hoodie', hair: 'short' }, 317.21, -292.55],
-        ['Kit', '#14b8a6', { gender: 'female', clothing: 'dress', hair: 'afro' }, -464.07, -292.55],
-        ['Raj', '#6366f1', { gender: 'male', clothing: 'polo', hair: 'buzz' }, 232.21, -292.55],
+        ['Sam', '#0ea5e9', { gender: 'male', clothing: 'hoodie', hair: 'short' }, 317.21, -401.62],
+        ['Kit', '#14b8a6', { gender: 'female', clothing: 'dress', hair: 'afro' }, -464.07, -401.62],
+        ['Raj', '#6366f1', { gender: 'male', clothing: 'polo', hair: 'buzz' }, 232.21, -401.62],
       ] as const
     ).map(([name, colour, config, x, y]) => ({
       name,
@@ -145,11 +145,11 @@ export const HALL: SpaceSceneSpec = {
       name: 'Leo',
       colour: '#f59e0b',
       config: { gender: 'male', clothing: 'flannel', hair: 'curly', size: 'regular' },
-      from: { x: -31, y: -50 },
+      from: { x: -31, y: -215 },
       start: 3.0,
       path: [
-        { x: -31, y: -292.55 },
-        { x: -209.07, y: -292.55 },
+        { x: -31, y: -401.62 },
+        { x: -209.07, y: -401.62 },
       ],
       rest: 'up',
       sits: true,

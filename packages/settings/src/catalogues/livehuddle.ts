@@ -165,6 +165,51 @@ export const CATALOGUE: AppCatalogue = {
       ],
     },
     {
+      id: 'appearance',
+      label: 'Appearance',
+      tile: 'appearance',
+      rows: [
+        {
+          kind: 'toggle',
+          id: 'alwaysDaylight',
+          label: 'Always Daylight',
+          description:
+            'Keeps Spaces in bright daylight instead of following your clock through morning, evening and night.',
+          keywords:
+            'daylight day night time of day clock evening dark sun light always bright spaces lighting',
+          section: 'Spaces',
+          key: 'alwaysDaylight',
+          on: true,
+          off: false,
+          fallback: false,
+          event: {
+            category: 'UI',
+            on: 'AlwaysDaylightOn',
+            off: 'AlwaysDaylightOff',
+          },
+        },
+        {
+          kind: 'toggle',
+          id: 'wildlife',
+          label: 'Wildlife',
+          description:
+            'Birds, pigeons, butterflies and ducks out of doors in every Space. A Fish Tank keeps its fish either way.',
+          keywords:
+            'wildlife birds pigeons butterflies ducks animals creatures nature garden outdoors flying distracting motion',
+          section: 'Spaces',
+          key: 'wildlife',
+          on: true,
+          off: false,
+          fallback: true,
+          event: {
+            category: 'UI',
+            on: 'WildlifeOn',
+            off: 'WildlifeOff',
+          },
+        },
+      ],
+    },
+    {
       id: 'panels',
       label: 'Panels',
       aliases: ['map', 'collaborate'],

@@ -56,6 +56,18 @@ export function UmbrellaStandIcon({ size = 14 }: IconSizeProps = {}) {
   );
 }
 
+// The Fish Tank (docs/specs/009-elements/fish-tank.md): a tank on a stand, a fish in it.
+export function FishTankIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <rect x="2.5" y="3" width="19" height="11" rx="1" />
+      <rect x="3.5" y="14" width="17" height="7" rx="1" />
+      <path d="M12 14v7M7 21v1.5M17 21v1.5" />
+      <path d="M8 9c1.5-1.8 4-1.8 5.5 0-1.5 1.8-4 1.8-5.5 0zM13.5 9l2-1.3v2.6z" />
+    </Glyph>
+  );
+}
+
 // --- Lamps (docs/specs/009-elements/office-amenities.md "Lamps") ----------------------------------------------------
 
 export function FloorLampIcon({ size = 14 }: IconSizeProps = {}) {

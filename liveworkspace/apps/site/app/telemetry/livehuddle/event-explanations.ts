@@ -189,6 +189,20 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Two people sitting at a Ping-Pong Table played a game to its end; the left player's screen counts it.",
   'Canvas|Used|Arcade':
     "Someone played a run of Moon Mail on an Arcade Machine, to Game Over or closing its panel mid-run; the player's screen counts it.",
+  'Canvas|Used|Chess':
+    'Two people at a Chess Table played a game of chess to its end (checkmate, stalemate or a resignation); the screen whose move ended it counts it.',
+  'Canvas|Used|Draughts':
+    'Two people at a Chess Table played a game of draughts to its end; the screen whose move ended it counts it.',
+  'Canvas|Used|Celebrate':
+    'Balloons in a Space burst into confetti, set off by three people gathering round them or a press of Celebrate; the sending screen counts it.',
+  'Canvas|Used|Karaoke':
+    'Someone holding a Karaoke Mic started a song. Never the song or its lyrics.',
+  'Canvas|Used|WaterGarden': 'Someone watered a Team Garden in a Space.',
+  'Element|Changed|Balloons':
+    'An editor set the message a bunch of Balloons shows when they burst.',
+  'Canvas|Used|Whiteboard':
+    'Someone drew, wrote or erased on a Whiteboard in a Space; counted once when they closed its drawing view.',
+  'Canvas|Used|WhiteboardExport': 'Someone downloaded a Whiteboard as a PNG picture.',
   'Canvas|Used|Door': 'Someone swung a Door in a Space open or shut.',
   'Canvas|Used|ScreenOpen':
     'Someone opened a Screen in a meeting room large, to read what it shows.',
@@ -1661,6 +1675,14 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone hid the Audio Proximity Ring, the ring showing where people can hear them while they talk, in Settings > Collaborate.',
   'UI|Toggled|HearingRingOn':
     'Someone turned the Audio Proximity Ring back on, in Settings > Collaborate.',
+  'UI|Toggled|WildlifeOff':
+    'Someone turned off Wildlife in Settings > Appearance, so no birds, pigeons, butterflies or ducks appear in their Spaces.',
+  'UI|Toggled|WildlifeOn':
+    'Someone turned Wildlife back on in Settings > Appearance: birds, pigeons, butterflies and ducks out of doors again.',
+  'UI|Toggled|AlwaysDaylightOn':
+    'Someone turned on Always Daylight in Settings > Appearance, keeping Spaces in daylight whatever the hour.',
+  'UI|Toggled|AlwaysDaylightOff':
+    'Someone turned Always Daylight off in Settings > Appearance, so Spaces follow their clock through evening and night again.',
   'UI|Toggled|AutoOpenExplorerOff':
     'Someone turned off Automatically Open Explorer in Settings > Explorer, so the homepage shows again when they open it.',
   'UI|Toggled|AutoOpenExplorerOn':

@@ -71,7 +71,16 @@ const ROUND = new Set([
   'tree',
 ]);
 /** Kinds that cast no contact shadow (the Avatar Pad lights its own floor; the Pond lies in the ground). */
-const NONE = new Set(['avatar-pad', 'car-park', 'office-pod', 'pond', 'road']);
+const NONE = new Set([
+  'avatar-pad',
+  'car-park',
+  'office-pod',
+  'pond',
+  'road',
+  'river',
+  'bridge',
+  'train-line',
+]);
 
 /** Over a lawn the shadow lies at the blades' height, shading their tips (laid under them, the blades hid it). */
 const OVER_GRASS = 4.5;

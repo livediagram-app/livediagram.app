@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import type { Element } from '@livehuddle/document';
-import { elementAt, onPaintedText } from './avatar-press-target';
+import { elementAt, onPaintedText, walkPressCounts } from './avatar-press-target';
 
 const el = (id: string, over: Record<string, unknown> = {}) =>
   ({
@@ -78,5 +78,18 @@ describe('onPaintedText', () => {
     expect(onPaintedText('t2', 0, 0)).toBe(true);
     spy();
     node.remove();
+  });
+});
+
+describe('walkPressCounts', () => {
+  // QA 2026-11-28: a press on the floor under a Whiteboard (its footprint reaches into the room) opened it.
+  const hung = (id: string) => id === 'board';
+  it('leaves the floor under a hung piece to the floor', () => {
+    expect(walkPressCounts('board', null, hung)).toBe(false);
+    expect(walkPressCounts('board', 'room', hung)).toBe(false);
+  });
+  it('counts a hung piece where the press meets its model, and any standing piece', () => {
+    expect(walkPressCounts('board', 'board', hung)).toBe(true);
+    expect(walkPressCounts('desk', null, hung)).toBe(true);
   });
 });

@@ -14,7 +14,7 @@ import { tilesForCategory } from '@/components/palette/palette-tile-defs';
 import { SPACE_CATEGORIES } from '@/components/palette/space-categories';
 import { receptionistTopicsFor } from '@/lib/receptionist/receptionist-topics';
 import { stripPaletteFor } from '@/lib/avatar-palette';
-import { avatarPressOutcome } from '@/lib/avatar-click-intent';
+import { avatarClickIntent, avatarPressOutcome } from '@/lib/avatar-click-intent';
 import { roomNameEditable } from '@/components/palette/RoomNameField';
 import { choosesPosterPicture } from '@/lib/poster-picture';
 
@@ -111,6 +111,20 @@ describe('share roles in the editor (docs/specs/013-workspace/share-roles.md)', 
       level === 'edit' && changesType('poster'),
     ],
     { edit: [true, true], participate: [false, false], view: [false, false] },
+  );
+
+  // The Bed (docs/specs/009-elements/bed.md "Share roles"): placing one, a Single or a Double, is the building
+  // palette's, an Editor's alone, as is retyping it from the element menu; lying on it is walking onto a seat, which
+  // every role does (avatarClickIntent walks there, and lying is presence, never stored).
+  expectPerLevel(
+    'Place or retype a Bed; lie on it',
+    // [the Bed tile, retyping it (an Editor's menu), walking onto it]
+    (level) => [
+      paletteTileIdsFor(level).includes('tools:bed'),
+      level === 'edit' && changesType('bed'),
+      toolsFor(level).includes('avatar') && avatarClickIntent('bed') === 'walk',
+    ],
+    { edit: [true, true, true], participate: [false, false, true], view: [false, false, true] },
   );
 
   // Walking writes nothing: the Avatar mode is in every role's selection modes, so a mode button and the Spaces

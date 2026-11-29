@@ -147,6 +147,30 @@ describe('livehuddle in the telemetry service', () => {
         'Table-lamp',
         'Poster',
         'Road',
+        // And, since the immersive Space (2026-11-28), its sky, water and transport, team, whiteboard and gathering pieces.
+        'Street-lamp',
+        'Fish-tank',
+        'River',
+        'Bridge',
+        'Train-line',
+        'Bus-stop',
+        'Food-truck',
+        'Focus-light',
+        'Plan-board',
+        'Whiteboard',
+        'Whiteboard-easel',
+        'Chess-table',
+        'Balloons',
+        'Karaoke-mic',
+        'Garden-bed',
+        // And, since the outdoor lights (2026-11-28).
+        'Lamppost',
+        'Festoon-lights',
+        'Bollard-light',
+        'Lantern',
+        'Garden-torch',
+        // And, since the Bed (2026-11-28).
+        'Bed',
       ].toSorted(),
     );
   });

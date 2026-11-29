@@ -6,6 +6,7 @@
 import type { ScreenFile } from '@livehuddle/document';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { ScreenFileOverlay } from './ScreenFileOverlay';
+import { planBoardWords } from './plan-board-words';
 
 export function ScreenFileOverlayHost({
   elementId,
@@ -17,10 +18,20 @@ export function ScreenFileOverlayHost({
   onClose: () => void;
 }) {
   const editor = useOptionalEditorContext();
-  const setSource = editor?.can.level === 'edit' ? editor.setScreenSourceOf : undefined;
+  // A Plan Board's overlay (team-pieces.md "Plan Board"): its own words and its own patch, which keeps no names.
+  const plan = editor?.activeTab?.elements.some(
+    (el) => el.id === elementId && el.type === 'shape' && el.shape === 'plan-board',
+  );
+  const setSource =
+    editor?.can.level === 'edit'
+      ? plan
+        ? editor.setPlanBoardSourceOf
+        : editor.setScreenSourceOf
+      : undefined;
   return (
     <ScreenFileOverlay
       file={file}
+      copy={plan ? planBoardWords : undefined}
       canShowTab={!!setSource}
       onShowTab={(liveTab) =>
         setSource?.(elementId, {

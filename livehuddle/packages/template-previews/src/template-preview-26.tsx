@@ -1,17 +1,14 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livehuddle/templates';
 import { Plant, WALL } from './template-preview-23';
-import { Arrival, Bar, PATH, POD, RUG, Stools, Tree, WOOD } from './template-preview-24';
+import { Arrival, Bar, PATH, RUG, Stools, Tree, WOOD } from './template-preview-24';
 import {
   Blocks,
-  Lawn,
   Paths,
   Rooms,
   Seats,
   site,
   Stage,
-  Curtains,
-  Podium,
   SwimmingPool,
   Water,
   type Site,
@@ -26,7 +23,6 @@ import {
 const SAND = 'rgb(250 232 180)';
 const MARBLE = 'rgb(236 232 226)';
 const WOOD_FLOOR = 'rgb(234 218 192)';
-const CONCRETE = 'rgb(214 211 209)';
 const STEEL = 'rgb(148 163 184)';
 export const FIRE = 'rgb(249 115 22)';
 export const UMBRELLA = 'rgb(248 113 113)';
@@ -55,70 +51,6 @@ export function Floor({ s, fill, door }: { s: Site; fill: string; door?: number 
 export const Round = ({ s, x, y, d }: { s: Site; x: number; y: number; d: number }) => (
   <circle cx={s.X(x)} cy={s.Y(y)} r={s.L(d / 2)} fill={PATH} />
 );
-
-const Fountain = ({ s, x, y }: { s: Site; x: number; y: number }) => (
-  <circle cx={s.X(x)} cy={s.Y(y)} r="1.6" fill="rgb(186 230 253)" stroke={WALL} strokeWidth="0.3" />
-);
-
-// --- School Quad: classrooms down the left, the lecture hall across the top, the library and canteen on the right.
-function schoolQuad(): ReactElement {
-  const s = site(2300, 1460);
-  return (
-    <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
-      <Lawn s={s} gate={1150} />
-      <Paths
-        s={s}
-        paths={[
-          [654, 732, 992, 64],
-          [654, 1100, 381, 64],
-          [1265, 1100, 381, 64],
-          [630, 300, 64, 864],
-          [1606, 300, 64, 864],
-          [1118, 1246, 64, 214],
-          [520, 380, 142, 64],
-          [520, 980, 142, 64],
-          [1638, 380, 142, 64],
-          [1638, 980, 142, 64],
-          [1118, 660, 64, 104],
-        ]}
-      />
-      <Round s={s} x={1150} y={1132} d={300} />
-      <Rooms
-        s={s}
-        rooms={[
-          [60, 60, 460, 540, 'right'],
-          [60, 660, 460, 540, 'right'],
-          [770, 60, 760, 600, 'bottom'],
-          [1780, 60, 460, 540, 'left'],
-          [1780, 660, 460, 540, 'left'],
-        ]}
-      />
-      <Blocks
-        s={s}
-        at={[
-          [76, 240, 360, 112],
-          [76, 472, 360, 112],
-          [76, 840, 360, 112],
-          [76, 1072, 360, 112],
-          [1930, 352, 240, 112],
-          [1930, 1014, 232, 168],
-        ]}
-      />
-      <Blocks s={s} at={[[1820, 100, 380, 132]]} fill={WOOD} />
-      <Stage s={s} at={[970, 108, 360, 140]} />
-      <Seats s={s} xs={[838, 916, 994, 1230, 1308, 1386]} ys={[340, 544]} />
-      <Bar x={s.X(1960)} y={s.Y(700)} w={s.L(240)} />
-      <Stools xs={[1980, 2040, 2100, 2160].map(s.X)} y={s.Y(850)} />
-      <Fountain s={s} x={1150} y={1132} />
-      <Tree x={s.X(820)} y={s.Y(900)} r={2.6} />
-      <Tree x={s.X(1480)} y={s.Y(900)} r={2.6} />
-      <Tree x={s.X(150)} y={s.Y(1320)} r={2.6} />
-      <Blocks s={s} at={[[1050, 810, 200, 152]]} fill={WOOD} />
-      <Water s={s} at={[260, 1260, 200, 100]} />
-      <Arrival x={s.X(1150)} y={s.Y(1390)} />
-    </svg>
-  );
-}
 
 // --- Hotel and Suites: the lobby floor, its bar, ballroom, business centre and library lounge round the open lobby.
 function hotelAndSuites(): ReactElement {
@@ -199,49 +131,6 @@ function coworkingTower(): ReactElement {
   );
 }
 
-// --- Expo Hall: the food court, lounge and meeting room along the top, booths either side of the keynote stage.
-function expoHall(): ReactElement {
-  const s = site(2200, 1460);
-  const booths = [800, 1064].flatMap((y) =>
-    [60, 240, 420, 1604, 1784, 1964].map((x) => [x, y, 176, 144] as const),
-  );
-  return (
-    <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
-      <Floor s={s} fill={CONCRETE} door={1100} />
-      <Rooms
-        s={s}
-        rooms={[
-          [60, 60, 700, 540, 'bottom'],
-          [820, 60, 400, 360, 'bottom'],
-          [1300, 60, 460, 400, 'bottom'],
-        ]}
-      />
-      <Bar x={s.X(100)} y={s.Y(100)} w={s.L(240)} />
-      <Bar x={s.X(460)} y={s.Y(100)} w={s.L(240)} />
-      <Blocks
-        s={s}
-        at={[
-          [100, 414, 232, 168],
-          [460, 414, 232, 168],
-          [1470, 150, 232, 168],
-        ]}
-      />
-      <ellipse cx={s.X(1100)} cy={s.Y(260)} rx={s.L(100)} ry={s.L(60)} fill={RUG} />
-      <Stage s={s} at={[860, 800, 480, 150]} />
-      <Curtains s={s} at={[860, 764, 480]} />
-      <Podium s={s} x={1180} y={830} />
-      <Blocks
-        s={s}
-        at={[800, 1064].flatMap((y) => [668, 1484].map((x) => [x, y + 100, 48, 48] as const))}
-        fill="rgb(203 213 225)"
-      />
-      <Seats s={s} xs={[788, 866, 944, 1180, 1258, 1336]} ys={[1000, 1204]} />
-      <Blocks s={s} at={booths} fill={POD} />
-      <Arrival x={s.X(1100)} y={s.Y(1390)} />
-    </svg>
-  );
-}
-
 // --- Beach Offsite: the lagoon, the tiki bar and the beach hut along the top, the beach below the path.
 function beachOffsite(): ReactElement {
   const s = site(2000, 1200);
@@ -296,14 +185,10 @@ function beachOffsite(): ReactElement {
 
 export function templatePreviewGroup26(kind: TemplateKind): ReactElement | null {
   switch (kind) {
-    case 'school-quad':
-      return schoolQuad();
     case 'hotel-and-suites':
       return hotelAndSuites();
     case 'coworking-tower':
       return coworkingTower();
-    case 'expo-hall':
-      return expoHall();
     case 'beach-offsite':
       return beachOffsite();
     default:

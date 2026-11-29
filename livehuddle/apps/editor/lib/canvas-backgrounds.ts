@@ -1,5 +1,6 @@
 import { isFloorPattern, spacePattern, type BackgroundPattern } from '@livehuddle/document';
 import { floorTile, isDarkCanvas } from '@/lib/floor-tiles';
+import type { GroundLook } from '@/lib/space-3d/floor-ground';
 import { seasonalPatternTile } from '@liveworkspace/workbench/lib/seasonal-patterns';
 import {
   applyAlpha,
@@ -120,5 +121,31 @@ export function backgroundPatternTile(
     width: spec.w * scale,
     height: spec.h * scale,
     content: scale === 1 ? spec.inner : `<g transform='scale(${scale})'>${spec.inner}</g>`,
+  };
+}
+
+// ── The backdrop as the 3D view's ground (docs/specs/008-canvas/3d-view.md "The tab's floor is drawn, not painted") ──
+//
+// The same colour and tile `tabBackgroundStyle` lays on the page floor, for the WebGL ground to draw: a floor over
+// the canvas colour, or a seasonal motif over the faded colour, or the colour alone.
+export function spaceFloorLook(
+  pattern: BackgroundPattern,
+  backgroundColor: string,
+  patternColor: string,
+  backgroundOpacity = 1,
+  patternScale = 1,
+): GroundLook {
+  const colour = isFloorPattern(spacePattern(pattern))
+    ? safeCssColor(backgroundColor)
+    : applyAlpha(backgroundColor, backgroundOpacity);
+  return {
+    colour,
+    tile: backgroundPatternTile(
+      pattern,
+      patternColor,
+      backgroundOpacity,
+      patternScale,
+      backgroundColor,
+    ),
   };
 }

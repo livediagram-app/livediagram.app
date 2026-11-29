@@ -24,6 +24,9 @@ import { isImageCredit } from '@liveworkspace/model-core/image-credit';
 import { isPosterImageId, POSTER_IMAGE_ID_MAX } from './poster';
 import { isPieceTimer, TIMER_MINUTES_MAX } from './timer-pieces';
 import { ARCADE_NAME_MAX, ARCADE_SCORES_MAX, isArcadeScores } from './arcade-scores';
+import { isPiecePlay } from './piece-play';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { BOARD_MARKS_MAX, BOARD_POINTS_MAX, isWhiteboardMarks } from './whiteboard-marks';
 import { isRoomOutline, ROOM_OUTLINE_MAX, ROOM_OUTLINE_MIN } from './room-outline-field';
 import { SELECTION_MODES, isSelectionMode } from './selection-mode';
 import { isChairFacing } from './collab-shapes';
@@ -92,6 +95,18 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     field: 'arcadeScores',
     valid: isArcadeScores,
     rule: `at most ${ARCADE_SCORES_MAX} scores { id, name (${ARCADE_NAME_MAX} characters), score (1 to the run's ceiling), ms, by, at }`,
+  },
+  // A gathering piece's play (docs/specs/009-elements/gathering-pieces.md "The wire"): the state of one of the four.
+  {
+    field: 'piecePlay',
+    valid: (v: unknown) => GATHERING_KINDS.some((k) => isPiecePlay(v, k)),
+    rule: "a gathering piece's state: a board game, a balloons burst, a karaoke song or a garden count",
+  },
+  // A Whiteboard's marks (docs/specs/009-elements/whiteboard.md "Strokes and their limits").
+  {
+    field: 'whiteboardMarks',
+    valid: isWhiteboardMarks,
+    rule: `at most ${BOARD_MARKS_MAX} strokes and labels, ${BOARD_POINTS_MAX} stroke points in all`,
   },
   // A Poster's picture (docs/specs/009-elements/poster.md "Choosing its picture"): a gallery id, and a search pick's credit.
   {

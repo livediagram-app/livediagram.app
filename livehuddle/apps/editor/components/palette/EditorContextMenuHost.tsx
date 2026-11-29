@@ -47,6 +47,7 @@ export function EditorContextMenuHost() {
     setStageSelected,
     setPadReceptionistSelected,
     setScreenSourceSelected,
+    setPlanBoardSourceOf,
     setJukeboxSourceSelected,
     applyElementDelta,
     can,
@@ -58,6 +59,7 @@ export function EditorContextMenuHost() {
     setSizeSelected,
     commitLabel,
     addRoomSign,
+    addSignsToEveryRoom,
     lockSelected,
     unlockElement,
   } = useEditorContext();
@@ -92,6 +94,10 @@ export function EditorContextMenuHost() {
   const clearArcadeScores = (elementId: string) => {
     applyElementDelta(elementId, { kind: 'arcade-clear' });
     track('Element', 'Changed', 'Arcade-machine');
+  };
+  const clearWhiteboard = (elementId: string) => {
+    applyElementDelta(elementId, { kind: 'board-clear' });
+    track('Element', 'Changed', 'Whiteboard');
   };
 
   return (
@@ -128,6 +134,14 @@ export function EditorContextMenuHost() {
             }
           : undefined
       }
+      onAddSignsToEveryRoom={
+        renamesRoom
+          ? () => {
+              closeContextMenu();
+              addSignsToEveryRoom();
+            }
+          : undefined
+      }
       onSetRoomDoor={setRoomDoorSelected}
       onSetRoomWalls={setRoomWallsSelected}
       onSetRoomFloor={setRoomFloorSelected}
@@ -136,8 +150,10 @@ export function EditorContextMenuHost() {
       onSetStage={setStageSelected}
       onSetPadReceptionist={setPadReceptionistSelected}
       onSetScreenSource={setScreenSourceSelected}
+      onSetPlanBoardSource={setPlanBoardSourceOf}
       onSetJukeboxSource={setJukeboxSourceSelected}
       onClearArcadeScores={can.level === 'edit' ? clearArcadeScores : undefined}
+      onClearWhiteboard={can.level === 'edit' ? clearWhiteboard : undefined}
       onSetPortalTarget={setPortalTargetSelected}
       onSetPortalName={setPortalNameSelected}
       onCreateLinkedPortal={createLinkedPortal}

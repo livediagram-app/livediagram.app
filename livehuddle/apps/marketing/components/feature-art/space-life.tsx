@@ -19,6 +19,7 @@ import {
   stillId,
   type StillKey,
 } from '../hero-space-cast';
+import { POD_ARRIVALS } from './space-crops';
 import { NameChip, SpaceShot, at, headOf, overHeadOf } from './space-shot';
 
 const BOX = avatarBox(SPACE_AVATAR_SCALE);
@@ -160,8 +161,9 @@ const TOPICS = ['Talking to People', 'Camera and Screen'];
  * her in, his bubble open on his welcome and the first of his topics.
  */
 export function ReceptionistArt() {
-  const pad = { x: -262, y: 170 };
-  const host = { x: -128, y: 170 };
+  // On the template's Avatar Pad (x -479..-351, y 113..193), the host a step to its right.
+  const pad = { x: -415, y: 165 };
+  const host = { x: -290, y: 165 };
   const amber = RECEPTIONIST.colour;
   const w = 268;
   const h = 110;
@@ -171,7 +173,7 @@ export function ReceptionistArt() {
   return (
     <SpaceShot
       spec={TEAM_POD}
-      box={[-540, -69, 820, 262]}
+      box={POD_ARRIVALS}
       cast={[{ name: 'Maya', x: pad.x, y: pad.y }]}
       under={
         <ellipse

@@ -125,8 +125,10 @@ camera it matches its flat front drawing.
   on both faces of each arm, each arm turned to point at its place.
 - **Lamps glow without lights** ([Office amenities](../009-elements/office-amenities.md#lamps)): a lamp's shade is a
   lathed shell open at both ends, its inside a brighter warm cream than its outside and a bulb in it, and its pool of
-  light a faint warm see-through disc (the glass material) on the floor or the desk. No lamp adds a light to the
-  scene, so a room of lamps costs what a room of plants does.
+  light a faint warm see-through disc (the glass material) on the floor or the desk. A part built brighter than white
+  (a shade's inside, a lantern's glass, a bulb, a flame) is lit from within: after dark it glows of itself
+  ([Sky, light and weather](sky-and-weather.md#time-of-day)). No lamp adds a light to the scene, so a room of lamps
+  costs what a room of plants does.
 - **Roofs** are tiled: courses of tiles up each slope to a capped ridge, eaves and gables hanging past the walls with
   their boards, a soffit under the overhang.
 
@@ -176,6 +178,13 @@ camera it matches its flat front drawing.
   geometry, as wide and as tall as its box, its middle at eye height; its picture is a textured quad of its own on the
   mat's opening (cover-cropped, at most 1024 px), loaded through the same image read as the Image element and
   released when it changes or goes, so a picture arriving never rebuilds the pieces.
+- **A Whiteboard shows its drawing** ([Whiteboard](../009-elements/whiteboard.md#in-3d)): its frame, tray (and the
+  easel's legs) are in the pieces' one geometry; the drawing is a textured quad of its own on the writing area, drawn
+  from the marks to a 1024 × 640 canvas only when they change (at most four times a second), so the frame's look
+  never depends on the drawing and a board with no marks holds no texture. The quad is unlit (a basic material, as
+  a Screen's glass): a blank board shows it in the writing area's white, a drawn one its texture, both reading white
+  under any light. A Plan Board's face is the same quad with no marks, so it reads white too. (A mark landing is an
+  elements change, so the pieces' merged geometry reruns as for any edit.)
 - **The Screen scales with its size** ([Screen sizes](../009-elements/screen-and-room-sign.md#sizes)): its panel is
   as wide as the Screen and 9/16 as tall, its bezel and depth growing with it (2 to 8 px). Up to the wall's height
   (the Medium and smaller) it hangs on its wall on a slim bracket, its middle at eye height; a bigger one (Large,
@@ -232,11 +241,40 @@ portraits) alike. Shadows are cast as before.
 Every Clothes option and every Hair option the menu offers looks different in the scene (the owner, 2026-11-27: the
 tiles must not repeat), without changing the packs' models:
 
-- **Clothes**: all sixteen kept for both genders. An outfit with a part of its own wears it; the rest wear a distinct
-  mix of the pack's bodies, legs and shoes, some with a fixed colour on a part the shirt does not paint (Stripes
-  dark-blue jeans, Polo tan shorts, Turtleneck grey trousers, Jumper brown trousers, a man's Dress blue board shorts,
-  a woman's Skirt a navy skirt, Overalls blue trousers, Hawaiian a sand pair; a woman's Flannel and Hawaiian wear the
-  adventurer shirt). The looks that already had a body of their own keep exactly the appearance they had.
+- **Clothes**: all sixteen kept for both genders, each drawn as its name says and no two alike in either pack (the
+  owner, 2026-11-28: "some of the clothes aren't working": eleven options had silently worn another option's look; the
+  bar is the hair round's "the hair should actually be what it says"). An outfit the pack has a body for wears it as
+  shipped (both packs' T-shirt and Suit; a man's Hoodie, Vest and Overalls; a woman's Dress and Vest crop top). Every
+  other option wears the pack's T-shirt body made into that garment in code (`game-garment.ts`), with its own legs
+  and shoes, the shirt colour always painting the top:
+  - **painted on the body** in one shared, lit figure material per look: long sleeves down to the wrists (the
+    T-shirt's bare arms recoloured, the hands left bare), cuffs, a hem and a collar band, a pattern over the top and
+    sleeves, and panels on its front or back (a pocket, a placket, a bib and straps, a letter). Painted from each
+    vertex's place on the unposed body, so a pattern moves with the cloth and costs nothing per frame;
+  - **modelled** where a shape is the garment: a hood lying round the back of the neck, a skirt or coat tails from the
+    waist. Each is skinned to the figure's own skeleton (a skirt's hem follows the thighs), built once per body and
+    shared by everyone wearing it;
+  - **a high neck** painted up the neck to the jaw.
+
+  | Option     | What makes it read as its name                                                        | Man's legs and shoes         | Woman's legs and shoes       |
+  | ---------- | ------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------- |
+  | T-shirt    | the pack's T-shirt, short sleeves                                                     | jeans, trainers              | jeans, shoes                 |
+  | Stripes    | long sleeves; bold horizontal stripes over the body and round the sleeves             | dark-blue jeans, trainers    | dark-blue jeans, shoes       |
+  | Jumper     | long sleeves; a deep ribbed hem, ribbed cuffs and a crew collar a shade deeper        | brown trousers, shoes        | brown trousers, shoes        |
+  | Hoodie     | man: the pack's hoodie; woman: long sleeves, a hood round the neck, a kangaroo pocket | jeans, sneakers              | ripped jeans, shoes          |
+  | Vest       | the pack's sleeveless top (a man's vest, a woman's crop top)                          | board shorts, flip-flops     | ripped jeans, boots          |
+  | Suit       | the pack's suit, in a deep shade of the shirt colour                                  | suit trousers, shoes         | suit trousers, heels         |
+  | Dress      | man: the top and a skirt to the knee in one colour, a belt; woman: the pack's dress   | (under the skirt), shoes     | the pack's dress, flats      |
+  | Skirt      | a short navy skirt from the waist                                                     | (under the skirt), shoes     | the pack's navy skirt, flats |
+  | Polo       | a contrasting collar with points, a buttoned placket, tipped sleeves                  | tan shorts, shoes            | tan shorts, shoes            |
+  | Flannel    | long sleeves; a check over the body and sleeves; a collar                             | cargo trousers, work boots   | jeans, brown boots           |
+  | Overalls   | man: the pack's overalls; woman: a denim bib and straps with buckles over the top     | the pack's own, work boots   | denim jeans, brown boots     |
+  | Lab coat   | the pack's suit jacket in white, with white tails to mid-thigh, open at the front     | suit trousers, shoes         | suit trousers, heels         |
+  | Hawaiian   | a bold print of blooms and leaves (white on a dark shirt, pink on a light one)        | sand shorts, flip-flops      | sand shorts, flats           |
+  | Varsity    | long white sleeves, a block letter on the chest, a striped hem, collar and cuffs      | jeans, trainers              | jeans, shoes                 |
+  | Turtleneck | long sleeves; a ribbed high neck up to the jaw                                        | grey trousers, shoes         | grey trousers, boots         |
+  | Apron      | a long white apron on a neck strap from the chest to the knees, ties at the waist     | cargo trousers, safety boots | cargo trousers, safety boots |
+
 - **Hair** (the owner, 2026-11-28: "Make some of the hair styles more distinct please, and bald isn't bald", "the
   hair should actually be what it says"): all fourteen kept for both genders (`gameHairStyles`), each drawn as its
   name says and no two alike. A style the pack has hair of that name for wears that head as shipped: a man's Short
@@ -355,8 +393,8 @@ character the scene draws, rendered from the same model:
 
 - **The same character**: the look's pack, parts and tints (`gameLook`), lit by the scene's own sky and sun
   (`createLook`, without its shadows), in the scene's colours (unmanaged sRGB) and with its grade (a touch more
-  saturation and contrast). Two options that wear the same part (Stripes and Polo both wear the T-shirt) show the same
-  picture, because the scene draws them the same.
+  saturation and contrast). Two looks share a picture only when the scene draws them the same (same parts and
+  tints), so every Clothes tile of a gender shows its own outfit.
 - **Framed for a portrait**, not the Space's camera: the character faces you, turned a little (15 degrees) so it has
   depth, seen from a little above (12 degrees), on a transparent ground. A whole-figure tile fits the figure's full
   height (and an Actions card the raised arms too); a Hair tile frames the head and shoulders so the hair is the
@@ -434,51 +472,53 @@ How a moment plays:
 - **Short**: each kind's moment lasts its 2D moment's time (`MOMENT_MS`, under three seconds).
 - **Reduced motion**: no moment plays, in 3D as in 2D ([piece moments](../009-elements/piece-moments.md#reduced-motion)).
 
-| Kind                                                        | The piece                  | Its moment in 3D                                                                                                    |
-| ----------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `tree`                                                      | rocks                      | five leaves (one yellow) flutter down from the side facing you                                                      |
-| `plant`                                                     | shivers                    | a leaf drifts down by its pot                                                                                       |
-| `outdoor-plant`                                             | shivers                    | a pink and a yellow butterfly flutter up and away                                                                   |
-| `pond`                                                      | stays                      | a pebble arcs in from your side, two rings spread on the water                                                      |
-| `fountain`                                                  | stays                      | a coin flips in from your side, two rings in the basin                                                              |
-| `fireplace`, `campfire`                                     | stays                      | the flames flare up and settle, sparks rise                                                                         |
-| `kettle`                                                    | shivers                    | three puffs of steam rise                                                                                           |
-| `fridge`                                                    | stays                      | a cold puff spills down                                                                                             |
-| `hand-dryer`                                                | shivers                    | warm puffs blow out                                                                                                 |
-| `floor-lamp`                                                | rocks                      | its halo flickers off and on twice                                                                                  |
-| `table-lamp`, `desk-lamp`                                   | stays                      | its halo flickers off and on twice                                                                                  |
-| `car-park`                                                  | stays                      | the car nearest you flashes its headlamps twice                                                                     |
-| `pool-table`                                                | held still                 | **a break**: the cue ball rolls into the rack, the balls scatter a little and settle, then roll back to their spots |
-| `foosball-table`                                            | shivers (the rods)         | the ball shoots into the goal away from you and the goal flashes                                                    |
-| `dartboard`                                                 | shudders as the dart lands | a dart flies in from your side and sticks near the bull, then fades                                                 |
-| `bar`                                                       | stays                      | a glint hops over each of the three glasses in turn, from your end                                                  |
-| `bike-rack`                                                 | stays                      | the front wheel nearest you spins and slows, its bell glints                                                        |
-| `swimming-pool`                                             | stays                      | a rubber duck bobs up on your side, rides two ripples and dips away                                                 |
-| `column`                                                    | stays                      | a sparrow drops onto the capital, hops twice and flies off away from you                                            |
-| `bookshelf`                                                 | stays                      | a book at your end of the middle shelf tips out toward you and drops back                                           |
-| `vending-machine`                                           | shivers                    | a red can drops to the pickup flap, the display blinks                                                              |
-| `printer`                                                   | stays                      | a page slides out of the top toward you, the ready light blinks                                                     |
-| `copier`                                                    | stays                      | a light bar sweeps under the lid from your end, then a copy slides onto the tray                                    |
-| `lockers`                                                   | shivers                    | a folded note slips out of the locker nearest you and flutters down                                                 |
-| `umbrella-stand`                                            | rocks                      | a raindrop drips onto the floor with a ring                                                                         |
-| `kitchen-sink`                                              | stays                      | the tap drips three drops into the sink, each with a ring                                                           |
-| `washbasin`                                                 | stays                      | the tap drips twice into the basin                                                                                  |
-| `kitchen-counter`                                           | stays                      | the cupboard door nearest you swings open and shuts with a bounce                                                   |
-| `microwave`                                                 | stays                      | its window glows warm, then a sparkle pings over its corner                                                         |
-| `toilet-cubicle`                                            | stays                      | the water in the bowl swirls and settles                                                                            |
-| `suggestion-box`                                            | stays                      | the note in the slot rises and sinks back, the lightbulb glows                                                      |
-| `podium`                                                    | stays                      | rings of sound go out from the mic, its red light blinks                                                            |
-| `photo-wall`                                                | stays                      | a camera flash goes off across the wall, a glint crosses its plate                                                  |
-| `pillar`                                                    | stays                      | a soft band of light slides down its shaft                                                                          |
-| `notice-board`                                              | stays                      | a note on your side swings on its pin and settles                                                                   |
-| `world-clock`                                               | stays                      | a bright tick runs once round its face from twelve                                                                  |
-| `calendar-wall`                                             | stays                      | the page's bottom corner away from you lifts out and falls back                                                     |
-| `window`                                                    | stays                      | a glint crosses the pane from your end, the floor's light on your side brightens                                    |
-| `jukebox`                                                   | stays                      | its arch and side tubes pulse with light three times, three notes rise from its top and drift toward you            |
-| `arcade-machine`                                            | held still (the stick)     | the screen flashes white, cyan and pink, and the joystick wiggles side to side and settles                          |
-| `coffee-machine`                                            | shivers                    | four puffs of steam rise from the cup under the spout and spread                                                    |
-| `ping-pong-table`                                           | stays                      | a ball bounces from your end across the net, off the far half, and back over to bounce on yours                     |
-| `stage-curtains`, `hammock`, `coat-rack`, `garden-umbrella` | rocks                      | the sway is the moment                                                                                              |
+| Kind                                                        | The piece                  | Its moment in 3D                                                                                                                                                                    |
+| ----------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tree`                                                      | rocks                      | five leaves (one yellow) flutter down from the side facing you                                                                                                                      |
+| `plant`                                                     | shivers                    | a leaf drifts down by its pot                                                                                                                                                       |
+| `outdoor-plant`                                             | shivers                    | a pink and a yellow butterfly flutter up and away                                                                                                                                   |
+| `pond`                                                      | stays                      | a pebble arcs in from your side, two rings spread on the water                                                                                                                      |
+| `fountain`                                                  | stays                      | a coin flips in from your side, two rings in the basin                                                                                                                              |
+| `fireplace`, `campfire`                                     | stays                      | the flames flare up and settle, sparks rise                                                                                                                                         |
+| `kettle`                                                    | shivers                    | three puffs of steam rise                                                                                                                                                           |
+| `fridge`                                                    | stays                      | a cold puff spills down                                                                                                                                                             |
+| `hand-dryer`                                                | shivers                    | warm puffs blow out                                                                                                                                                                 |
+| `floor-lamp`                                                | rocks                      | its halo flickers off and on twice                                                                                                                                                  |
+| `table-lamp`, `desk-lamp`                                   | stays                      | its halo flickers off and on twice                                                                                                                                                  |
+| `car-park`                                                  | stays                      | the car nearest you flashes its headlamps twice                                                                                                                                     |
+| `pool-table`                                                | held still                 | **a break**: the cue ball rolls into the rack, the balls scatter a little and settle, then roll back to their spots                                                                 |
+| `foosball-table`                                            | shivers (the rods)         | the ball shoots into the goal away from you and the goal flashes                                                                                                                    |
+| `dartboard`                                                 | shudders as the dart lands | a dart flies in from your side and sticks near the bull, then fades                                                                                                                 |
+| `bar`                                                       | stays                      | a glint hops over each of the three glasses in turn, from your end                                                                                                                  |
+| `bike-rack`                                                 | stays                      | the front wheel nearest you spins and slows, its bell glints                                                                                                                        |
+| `swimming-pool`                                             | stays                      | a rubber duck bobs up on your side, rides two ripples and dips away                                                                                                                 |
+| `column`                                                    | stays                      | a sparrow drops onto the capital, hops twice and flies off away from you                                                                                                            |
+| `bookshelf`                                                 | stays                      | a book at your end of the middle shelf tips out toward you and drops back                                                                                                           |
+| `vending-machine`                                           | shivers                    | a red can drops to the pickup flap, the display blinks                                                                                                                              |
+| `printer`                                                   | stays                      | a page slides out of the top toward you, the ready light blinks                                                                                                                     |
+| `copier`                                                    | stays                      | a light bar sweeps under the lid from your end, then a copy slides onto the tray                                                                                                    |
+| `lockers`                                                   | shivers                    | a folded note slips out of the locker nearest you and flutters down                                                                                                                 |
+| `umbrella-stand`                                            | rocks                      | a raindrop drips onto the floor with a ring                                                                                                                                         |
+| `kitchen-sink`                                              | stays                      | the tap drips three drops into the sink, each with a ring                                                                                                                           |
+| `washbasin`                                                 | stays                      | the tap drips twice into the basin                                                                                                                                                  |
+| `kitchen-counter`                                           | stays                      | the cupboard door nearest you swings open and shuts with a bounce                                                                                                                   |
+| `microwave`                                                 | stays                      | its window glows warm, then a sparkle pings over its corner                                                                                                                         |
+| `toilet-cubicle`                                            | stays                      | the water in the bowl swirls and settles                                                                                                                                            |
+| `suggestion-box`                                            | stays                      | the note in the slot rises and sinks back, the lightbulb glows                                                                                                                      |
+| `podium`                                                    | stays                      | rings of sound go out from the mic, its red light blinks                                                                                                                            |
+| `photo-wall`                                                | stays                      | a camera flash goes off across the wall, a glint crosses its plate                                                                                                                  |
+| `pillar`                                                    | stays                      | a soft band of light slides down its shaft                                                                                                                                          |
+| `notice-board`                                              | stays                      | a note on your side swings on its pin and settles                                                                                                                                   |
+| `world-clock`                                               | stays                      | a bright tick runs once round its face from twelve                                                                                                                                  |
+| `calendar-wall`                                             | stays                      | the page's bottom corner away from you lifts out and falls back                                                                                                                     |
+| `window`                                                    | stays                      | a glint crosses the pane from your end, the floor's light on your side brightens                                                                                                    |
+| `jukebox`                                                   | stays                      | its arch and side tubes pulse with light three times, three notes rise from its top and drift toward you                                                                            |
+| `arcade-machine`                                            | held still (the stick)     | the screen flashes white, cyan and pink, and the joystick wiggles side to side and settles                                                                                          |
+| `coffee-machine`                                            | shivers                    | four puffs of steam rise from the cup under the spout and spread                                                                                                                    |
+| `ping-pong-table`                                           | stays                      | a ball bounces from your end across the net, off the far half, and back over to bounce on yours                                                                                     |
+| `balloons`                                                  | held still (the balloons)  | never on a walk up: a burst ([gathering pieces](../009-elements/gathering-pieces.md)) pops each balloon in a flash and about sixty flakes of confetti flutter down round the weight |
+| `garden-bed`                                                | stays                      | never on a walk up: a watering drops sparkling water onto each plant, a wink of light where each lands                                                                              |
+| `stage-curtains`, `hammock`, `coat-rack`, `garden-umbrella` | rocks                      | the sway is the moment                                                                                                                                                              |
 
 The Jukebox, the Arcade Machine, the Coffee Machine and the Ping-Pong Table play a walk-up moment **in 3D only** (the
 owner, 2026-11-28): their 2D faces already answer you (lights and notes, Insert Coin, a drink, a game), and the scene
@@ -488,6 +528,12 @@ had nothing. The other interactive pieces have no walk-up moment: their own answ
 `/document/real-3d-sheet?moment=<kind>` replays one kind's moment for review. Code: `moment-fx.ts` plays them,
 `moment-acts-*.ts` hold each kind's, `moment-fx-kit.ts` their shared shapes; `moment-acts.test.ts` checks every kind
 starts, ends clean, is the same every time and is listed here.
+
+## Wildlife
+
+Out of doors a Space has life of its own: birds flying from tree to tree, a flock high overhead, pigeons on the paths
+that scatter as characters come near, butterflies over the lawns and ducks on the ponds, and a Fish Tank's fish
+indoors. Nothing is placed, stored or sent; each kind is one instanced draw. See [Wildlife](wildlife.md).
 
 ## The office dog
 
@@ -519,7 +565,9 @@ ears, a cream snout and chest, a dark nose and eyes, a red collar with a gold ta
   quality, finish and fidelity I wanted"): a warm sun from the front left and a cooler sky light, the sun clearly the
   stronger so every model is modelled by light and shade; every surface lit by its normal, so a curve shades smoothly.
   The sun casts soft shadows onto the floor and onto other models, following the middle of the view, crisp enough to
-  read a chair's legs. Outlines are drawn in the art's outline colour.
+  read a chair's legs. Outlines are drawn in the art's outline colour. That is the Day look: the light follows each
+  viewer's clock through morning, golden evening, dusk and night, with shared weather and a view out of every Window
+  ([Sky, light and weather](sky-and-weather.md)).
 - **Grounding**: every piece and character sits in a soft contact shadow under its footprint, darkest where it meets
   the floor, so nothing floats; creases where models meet (a chair under a desk, a cushion against a sofa's back) are
   shaded by a screen-space ambient occlusion pass.
@@ -581,7 +629,8 @@ The 3D view's budget holds: 60 fps on a mid laptop on Virtual Office, 30 fps on 
 - **The test suite's switch**: with `livehuddle:e2e:scene-draw` set to `off` in localStorage the scene is built,
   picked and paced as always but sends no frame to the GPU, and shows as ready at once. Only the end-to-end suite sets
   it ([End-to-end tests](../003-system-architecture/e2e-smoke.md#the-stack-under-test)): software compositing reads
-  every drawn frame back on the page's main thread, which CI's shared cores cannot afford for every spec.
+  every drawn frame back on the page's main thread, which CI's shared cores cannot afford for every spec. The tab's
+  floor drawn on the GPU ([3D view](3d-view.md)) stays off with it, so the page floor shows.
 - **A whole board lifted leaves nothing behind**: a piece a drag carries is lifted out of the scene's one geometry and
   drawn on its own; once every piece is lifted (a whole board dragged, by you or a collaborator) the geometry they left
   is not drawn at all, where before every vertex of it was still drawn, collapsed. Measured 2026-11-28 on a 15-move

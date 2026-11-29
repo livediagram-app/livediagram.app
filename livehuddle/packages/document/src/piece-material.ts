@@ -8,13 +8,19 @@ const MATERIAL: Readonly<Record<string, string>> = {
   'drinks-cabinet': '#b98352',
   'world-clock': '#b98352',
   'notice-board': '#b98352',
+  whiteboard: '#cbd5e1',
+  'whiteboard-easel': '#a1703f',
   lockers: '#9aa3ad',
   pillar: '#e4ded3',
   column: '#e4ded3',
   'outdoor-plant': '#c9c4bb',
   'garden-path': '#cfc9bf',
   'umbrella-stand': '#59616d',
+  // The Fish Tank's stand (fish-tank.md): walnut.
+  'fish-tank': '#7a5236',
   'coat-rack': '#7c4f2c',
+  // The Bed's frame and headboard (bed.md, D312): an oak.
+  bed: '#b98352',
 };
 
 /** The appliance white a machine is made of: a printer, a fridge, a water cooler. */

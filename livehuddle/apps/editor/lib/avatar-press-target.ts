@@ -65,3 +65,16 @@ export function onPaintedText(elementId: string, clientX: number, clientY: numbe
   }
   return !measured;
 }
+
+/**
+ * Whether a walking press's footprint test may land on a piece (docs/specs/008-canvas/3d-view.md "Pieces stand up"):
+ * in Real 3D a piece whose model hangs clear of the floor (`hangsClear`) is pressed only where the press meets its
+ * model (`met`, the piece the scene's ray met), so the floor its footprint covers under it walks.
+ */
+export function walkPressCounts(
+  id: string,
+  met: string | null,
+  hangsClear: (id: string) => boolean,
+): boolean {
+  return met === id || !hangsClear(id);
+}

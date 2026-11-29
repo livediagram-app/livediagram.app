@@ -93,6 +93,8 @@ describe('Start a Space', () => {
       'interview-suite',
       'client-lounge',
       'document-room',
+      'sprint-studio',
+      'onboarding-centre',
     ]);
     expect(group('events')).toEqual([
       'all-hands-hall',
@@ -101,22 +103,34 @@ describe('Start a Space', () => {
       'classroom',
       'hackathon-hall',
       'art-gallery',
+      'networking-mixer',
+      'celebration-hall',
+      'career-fair',
     ]);
     expect(group('outdoor')).toEqual([
       'garden-retreat',
       'city-park',
       'beach-offsite',
       'festival-field',
+      'riverside-town',
+      'mountain-lodge',
     ]);
     // A cross-listed Space is in catalogue order among the category's own: the Sports Bar in Recreation, the Beach
     // Offsite in Campus, the Expo Hall in Venues and the Festival Field in Outdoor.
-    expect(group('recreation')).toEqual(['rooftop-bar', 'cafe', 'sports-bar', 'wellness-studio']);
+    expect(group('recreation')).toEqual([
+      'rooftop-bar',
+      'cafe',
+      'sports-bar',
+      'wellness-studio',
+      'celebration-hall',
+    ]);
     expect(group('campus')).toEqual([
       'company-campus',
       'startup-hq',
       'school-quad',
       'coworking-tower',
       'beach-offsite',
+      'riverside-town',
     ]);
     expect(group('games')).toEqual(['arcade-lounge', 'games-night-den', 'sports-bar']);
     expect(group('homes')).toEqual(['family-house', 'city-townhouse', 'country-cottage']);
@@ -126,18 +140,23 @@ describe('Start a Space', () => {
       'expo-hall',
       'music-hall',
       'festival-field',
+      'mountain-lodge',
+      'career-fair',
     ]);
     expect(group('recommended')[0]).toBe('blank-session');
   });
 
   it('lists a search match once, under its primary category', () => {
     expect(TEMPLATE_STARTS.workshop.search('standup')).toEqual([
-      { group: 'office', kinds: ['team-pod'] },
+      { group: 'office', kinds: ['team-pod', 'sprint-studio'] },
     ]);
     // The Sports Bar, cross-listed in Recreation, is found by its words but listed once, under Games Rooms.
     expect(TEMPLATE_STARTS.workshop.search('drinks')).toEqual([
       { group: 'games', kinds: ['sports-bar'] },
-      { group: 'recreation', kinds: ['rooftop-bar', 'cafe', 'wellness-studio'] },
+      {
+        group: 'recreation',
+        kinds: ['rooftop-bar', 'cafe', 'wellness-studio', 'celebration-hall'],
+      },
     ]);
     // A template that left (Work Tracker #423) is found nowhere.
     expect(TEMPLATE_STARTS.workshop.search('postmortem')).toEqual([]);

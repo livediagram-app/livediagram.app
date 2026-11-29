@@ -29,6 +29,26 @@ describe('every template: Room Signs hang inside, on a wall that stays up in Edi
   });
 });
 
+// "A template's sign faces the camera": the 3D view looks into a room from its front, so a sign on a side wall shows its
+// name on end. Before 2026-11-28, 76 of the 83 signs on templates' first tabs hung on side walls; now only a room
+// whose back wall has no free spot keeps one there (the Games Night Den's one).
+describe('every template: Room Signs face the camera, on their back wall', () => {
+  it('hangs all but at most two signs across every template tab on a back wall', () => {
+    let side = 0;
+    let all = 0;
+    for (const [, build] of TABS) {
+      const els = build();
+      for (const el of els) {
+        if (el.type !== 'shape' || el.shape !== 'room-sign') continue;
+        all++;
+        if (signProblem(el, els, false)) side++;
+      }
+    }
+    expect(all).toBeGreaterThan(80);
+    expect(side).toBeLessThanOrEqual(2);
+  });
+});
+
 describe('hangSignsInside', () => {
   const room: ShapeElement = {
     ...createShape('room', 0, 0),
@@ -46,38 +66,57 @@ describe('hangSignsInside', () => {
     height: 47,
   });
 
-  it('rehangs a sign outside the front wall on the side wall by the front corner', () => {
+  // A template's sign faces the camera (screen-and-room-sign.md "A template's sign faces the camera"): the back wall.
+  it('rehangs a sign outside the front wall on the back wall, about where it stood along', () => {
     const out = hangSignsInside([room, sign(300, 330)]);
     const moved = out[1] as ShapeElement;
-    expect(moved.x).toBe(480 - 15 - 88);
-    expect(moved.y).toBe(320 - 41 - 47);
-    expect(signProblem(moved, out)).toBeNull();
+    expect(moved).toMatchObject({ x: 300, y: 4 });
+    expect(signProblem(moved, out, false)).toBeNull();
   });
 
-  it('rehangs a sign outside a side wall on that wall inside, by the front corner', () => {
-    const out = hangSignsInside([room, sign(-98, 150)]);
-    const moved = out[1] as ShapeElement;
-    expect(moved).toMatchObject({ x: 15, y: 320 - 41 - 47 });
-    expect(signProblem(moved, out)).toBeNull();
+  it('moves a sign off a side wall, where its name reads on end, onto the back wall', () => {
+    const side = sign(15, 150);
+    expect(signProblem(side, [room, side], false)?.why).toBe(
+      'on a side wall of Den, its name on end',
+    );
+    expect(signProblem(side, [room, side])).toBeNull();
+    const out = hangSignsInside([room, side]);
+    expect(out[1]).toMatchObject({ x: 15, y: 4 });
+    expect(signProblem(out[1] as ShapeElement, out, false)).toBeNull();
   });
 
-  it('passes over a spot another piece holds, up the wall', () => {
+  it('passes over a spot another piece holds, along the back wall', () => {
     const clock: ShapeElement = {
       ...createShape('world-clock', 0, 0),
       x: 15,
-      y: 210,
+      y: 4,
       width: 40,
       height: 40,
     };
     const out = hangSignsInside([room, clock, sign(-98, 150)]);
     const moved = out[2] as ShapeElement;
-    expect(moved.x).toBe(15);
-    expect(moved.y + 47).toBeLessThanOrEqual(210);
+    expect(moved.y).toBe(4);
+    expect(moved.x).toBeGreaterThanOrEqual(55);
+    expect(signProblem(moved, out, false)).toBeNull();
+  });
+
+  it('keeps a side wall, by the front corner, when the back wall has no free spot', () => {
+    const shelf = (x: number): ShapeElement => ({
+      ...createShape('world-clock', 0, 0),
+      x,
+      y: 4,
+      width: 40,
+      height: 40,
+    });
+    const back = [15, 60, 105, 150, 195, 240, 285, 330, 375, 420].map(shelf);
+    const out = hangSignsInside([room, ...back, sign(300, 330)]);
+    const moved = out.at(-1) as ShapeElement;
+    expect(moved).toMatchObject({ x: 480 - 15 - 88, y: 320 - 41 - 47 });
     expect(signProblem(moved, out)).toBeNull();
   });
 
-  it('leaves a sign that hangs well, and returns the same array', () => {
-    const els = [room, sign(15, 150)];
+  it('leaves a sign that hangs well on the back wall, and returns the same array', () => {
+    const els = [room, sign(200, 4)];
     expect(hangSignsInside(els)).toBe(els);
   });
 });

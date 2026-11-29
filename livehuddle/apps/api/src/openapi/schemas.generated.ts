@@ -1018,6 +1018,155 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "BalloonsPlay": {
+    "additionalProperties": false,
+    "properties": {
+      "at": {
+        "description": "The last burst's time, on its sender's clock.",
+        "type": "number"
+      },
+      "ids": {
+        "description": "The last few bursts' ids, so a replayed burst lands once.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "message": {
+        "type": "string"
+      },
+      "piece": {
+        "const": "balloons",
+        "type": "string"
+      },
+      "seq": {
+        "description": "How many bursts there have been: a screen plays one when it rises.",
+        "type": "number"
+      }
+    },
+    "required": [
+      "piece",
+      "seq",
+      "at",
+      "ids"
+    ],
+    "type": "object"
+  },
+  "BoardEnd": {
+    "additionalProperties": false,
+    "properties": {
+      "why": {
+        "enum": [
+          "mate",
+          "stalemate",
+          "resign",
+          "no-moves"
+        ],
+        "type": "string"
+      },
+      "winner": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/BoardSide"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "winner",
+      "why"
+    ],
+    "type": "object"
+  },
+  "BoardGame": {
+    "additionalProperties": false,
+    "properties": {
+      "at": {
+        "description": "The last act's time, on its sender's clock (ms).",
+        "type": "number"
+      },
+      "black": {
+        "$ref": "#/components/schemas/BoardPlayer"
+      },
+      "end": {
+        "$ref": "#/components/schemas/BoardEnd"
+      },
+      "id": {
+        "description": "This game's id: a new game has a new one, so an act for an old game never lands on the new.",
+        "type": "string"
+      },
+      "moves": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "rules": {
+        "$ref": "#/components/schemas/BoardRules"
+      },
+      "white": {
+        "$ref": "#/components/schemas/BoardPlayer"
+      }
+    },
+    "required": [
+      "rules",
+      "id",
+      "moves",
+      "at"
+    ],
+    "type": "object"
+  },
+  "BoardPlay": {
+    "additionalProperties": false,
+    "properties": {
+      "game": {
+        "$ref": "#/components/schemas/BoardGame"
+      },
+      "piece": {
+        "const": "board",
+        "type": "string"
+      }
+    },
+    "required": [
+      "piece",
+      "game"
+    ],
+    "type": "object"
+  },
+  "BoardPlayer": {
+    "additionalProperties": false,
+    "properties": {
+      "by": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "by",
+      "name"
+    ],
+    "type": "object"
+  },
+  "BoardRules": {
+    "enum": [
+      "chess",
+      "draughts"
+    ],
+    "type": "string"
+  },
+  "BoardSide": {
+    "description": "The two sides: `white` is the left seat's (chess White, draughts Dark), `black` the right seat's.",
+    "enum": [
+      "white",
+      "black"
+    ],
+    "type": "string"
+  },
   "BorderRadius": {
     "enum": [
       "none",
@@ -2885,6 +3034,39 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "GardenPlay": {
+    "additionalProperties": false,
+    "properties": {
+      "ids": {
+        "description": "The last few visits' and waterings' ids, so a replayed one lands once.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "lastVisit": {
+        "type": "number"
+      },
+      "lastWater": {
+        "type": "number"
+      },
+      "minutes": {
+        "type": "number"
+      },
+      "piece": {
+        "const": "garden",
+        "type": "string"
+      }
+    },
+    "required": [
+      "piece",
+      "minutes",
+      "lastVisit",
+      "lastWater",
+      "ids"
+    ],
+    "type": "object"
+  },
   "GraphView": {
     "additionalProperties": false,
     "properties": {
@@ -3362,6 +3544,58 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "object"
       }
     ]
+  },
+  "KaraokePlay": {
+    "additionalProperties": false,
+    "properties": {
+      "by": {
+        "description": "The singer's signing key.",
+        "type": "string"
+      },
+      "piece": {
+        "const": "karaoke",
+        "type": "string"
+      },
+      "song": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/KaraokeSong"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "startedAt": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "piece",
+      "song",
+      "startedAt",
+      "by"
+    ],
+    "type": "object"
+  },
+  "KaraokeSong": {
+    "additionalProperties": false,
+    "properties": {
+      "lines": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "title",
+      "lines"
+    ],
+    "type": "object"
   },
   "LayoutView": {
     "additionalProperties": false,
@@ -4055,6 +4289,30 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       {
         "$ref": "#/components/schemas/HuedPenColourName"
+      }
+    ]
+  },
+  "PenSize": {
+    "enum": [
+      0,
+      1,
+      2
+    ],
+    "type": "number"
+  },
+  "PiecePlay": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/BoardPlay"
+      },
+      {
+        "$ref": "#/components/schemas/BalloonsPlay"
+      },
+      {
+        "$ref": "#/components/schemas/KaraokePlay"
+      },
+      {
+        "$ref": "#/components/schemas/GardenPlay"
       }
     ]
   },
@@ -4942,6 +5200,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "penTextColour": {
         "$ref": "#/components/schemas/PenColourName"
       },
+      "piecePlay": {
+        "$ref": "#/components/schemas/PiecePlay"
+      },
       "pieceTimer": {
         "$ref": "#/components/schemas/PieceTimer"
       },
@@ -5058,6 +5319,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "variant": {
         "type": "string"
       },
+      "whiteboardMarks": {
+        "items": {
+          "$ref": "#/components/schemas/WhiteboardMark"
+        },
+        "type": "array"
+      },
       "width": {
         "type": "number"
       },
@@ -5121,6 +5388,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "garden-umbrella",
       "fountain",
       "pond",
+      "river",
+      "bridge",
+      "train-line",
+      "bus-stop",
+      "food-truck",
       "pool-table",
       "foosball-table",
       "dartboard",
@@ -5132,6 +5404,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "lockers",
       "coat-rack",
       "umbrella-stand",
+      "fish-tank",
       "kitchen-counter",
       "kitchen-sink",
       "fridge",
@@ -5143,6 +5416,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "floor-lamp",
       "table-lamp",
       "desk-lamp",
+      "street-lamp",
+      "lamppost",
+      "festoon-lights",
+      "bollard-light",
+      "lantern",
+      "garden-torch",
       "pillar",
       "column",
       "car-park",
@@ -5158,10 +5437,19 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "hot-desk",
       "pet-bed",
       "reception-desk",
+      "bed",
       "calendar-wall",
       "suggestion-box",
       "signpost",
       "photo-wall",
+      "chess-table",
+      "balloons",
+      "karaoke-mic",
+      "garden-bed",
+      "focus-light",
+      "plan-board",
+      "whiteboard",
+      "whiteboard-easel",
       "poster",
       "door",
       "window",
@@ -6953,5 +7241,105 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "diff"
     ],
     "type": "string"
+  },
+  "WhiteboardInk": {
+    "enum": [
+      "black",
+      "red",
+      "blue",
+      "green",
+      "orange",
+      "purple"
+    ],
+    "type": "string"
+  },
+  "WhiteboardLabel": {
+    "additionalProperties": false,
+    "properties": {
+      "by": {
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "ink": {
+        "$ref": "#/components/schemas/WhiteboardInk"
+      },
+      "text": {
+        "type": "string"
+      },
+      "tool": {
+        "const": "text",
+        "type": "string"
+      },
+      "x": {
+        "description": "Where the label's first line starts (its baseline's left end), whole board units.",
+        "type": "number"
+      },
+      "y": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "by",
+      "tool",
+      "ink",
+      "x",
+      "y",
+      "text"
+    ],
+    "type": "object"
+  },
+  "WhiteboardMark": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/WhiteboardStroke"
+      },
+      {
+        "$ref": "#/components/schemas/WhiteboardLabel"
+      }
+    ]
+  },
+  "WhiteboardStroke": {
+    "additionalProperties": false,
+    "properties": {
+      "by": {
+        "description": "The drawer's signing key: who may erase it besides an Editor.",
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "ink": {
+        "$ref": "#/components/schemas/WhiteboardInk"
+      },
+      "p": {
+        "description": "`[x0, y0, dx1, dy1, ...]`, whole board units.",
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "size": {
+        "$ref": "#/components/schemas/PenSize"
+      },
+      "tool": {
+        "enum": [
+          "pen",
+          "highlighter"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "by",
+      "tool",
+      "ink",
+      "size",
+      "p"
+    ],
+    "type": "object"
   }
 };

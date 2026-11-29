@@ -26,7 +26,11 @@ import {
 import { POND_FILL, POND_FILL_DARK } from './office-social';
 import { POOL_FILL, POOL_FILL_DARK } from './office-venue';
 import { ROAD_FILL, ROAD_FILL_DARK } from './road-fill';
+import { RIVER_FILL, RIVER_FILL_DARK } from './river-fill';
 import { isSeatingShape } from './seating';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 
 // Per-type default padding bucket (was beside the Padding type).
 export function defaultPadding(element: BoxedElement): Padding {
@@ -83,11 +87,14 @@ const FLOOR_FILLS: Record<
   | 'door'
   | 'window'
   | 'pond'
+  | 'river'
   | 'swimming-pool',
   readonly [string, string]
 > = {
   // A pond's water (docs/specs/009-elements/social-pieces.md "Pond").
   pond: [POND_FILL, POND_FILL_DARK],
+  // A river's water (docs/specs/009-elements/water-and-transport.md "River").
+  river: [RIVER_FILL, RIVER_FILL_DARK],
   // A swimming pool's water (docs/specs/009-elements/venue-pieces.md "Swimming Pool").
   'swimming-pool': [POOL_FILL, POOL_FILL_DARK],
   // A door paints the gap it cuts in a wall in the room's floor (docs/specs/009-elements/room-builder.md "Door").
@@ -132,6 +139,7 @@ function behaviourSkin(
     kind === 'door' ||
     kind === 'window' ||
     kind === 'pond' ||
+    kind === 'river' ||
     kind === 'swimming-pool'
   ) {
     const fill = FLOOR_FILLS[kind][surface === 'dark' ? 1 : 0];
@@ -427,6 +435,11 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   'pool-table',
   'foosball-table',
   'dartboard',
@@ -438,6 +451,7 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -449,6 +463,13 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'floor-lamp',
   'table-lamp',
   'desk-lamp',
+  'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
   'pillar',
   'column',
   'car-park',
@@ -465,11 +486,18 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  // The Bed (docs/specs/009-elements/bed.md).
+  'bed',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',
   'signpost',
   'photo-wall',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  ...GATHERING_KINDS,
+  ...TEAM_UTILITY_KINDS,
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+  ...WHITEBOARD_KINDS,
   'poster',
   // The Directory and the Elevator (docs/specs/009-elements/directory.md, elevator.md) draw themselves.
   'directory',

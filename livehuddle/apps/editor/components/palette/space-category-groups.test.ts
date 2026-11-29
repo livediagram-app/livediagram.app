@@ -46,12 +46,15 @@ describe('the Space categories’ groups', () => {
       'tools:foosball-table',
       'tools:arcade-machine',
       'tools:dartboard',
+      'tools:chess-table',
       '|',
       'tools:treadmill',
       'tools:weight-bench',
       '|',
       'tools:jukebox',
       'tools:fireplace',
+      'tools:karaoke-mic',
+      'tools:balloons',
       'tools:pet-bed',
     ]);
   });
@@ -61,7 +64,15 @@ describe('the Space categories’ groups', () => {
     const own = [...ids('collab-garden').filter((id) => id !== 'tools:pond'), 'tools:sundial'];
     const tiles = groupedSpaceTiles('collab-garden', own, '|')!;
     expect(tiles).not.toContain('tools:pond');
-    expect(tiles.slice(-4)).toEqual(['|', 'tools:car-park', 'tools:bike-rack', 'tools:sundial']);
+    // The last group is the Street (water-and-transport.md).
+    expect(tiles.slice(-6)).toEqual([
+      '|',
+      'tools:train-line',
+      'tools:train-platform',
+      'tools:bus-stop',
+      'tools:food-truck',
+      'tools:sundial',
+    ]);
     expect(tiles).toContain('tools:fountain');
   });
 
@@ -72,6 +83,7 @@ describe('the Space categories’ groups', () => {
       'tools:foosball-table',
       'tools:arcade-machine',
       'tools:dartboard',
+      'tools:chess-table',
     ]);
     const own = ids('collab-recreation').filter((id) => !games.has(id));
     expect(groupedSpaceTiles('collab-recreation', own, '|')).toEqual([
@@ -85,6 +97,8 @@ describe('the Space categories’ groups', () => {
       '|',
       'tools:jukebox',
       'tools:fireplace',
+      'tools:karaoke-mic',
+      'tools:balloons',
       'tools:pet-bed',
     ]);
   });

@@ -3,6 +3,8 @@ import {
   boxEdges,
   DRINK_KINDS,
   drinkFrom,
+  drinkFromNow,
+  foodTruckOpen,
   isDrinkKind,
   isFixedSeatShape,
   isFloorShape,
@@ -263,5 +265,23 @@ describe('the team pieces', () => {
       width: 20,
       height: 12,
     });
+  });
+});
+
+// docs/specs/009-elements/water-and-transport.md "Food Truck"
+const at = (h: number, m: number) => new Date(2026, 10, 28, h, m);
+
+describe('the Food Truck', () => {
+  it('is open from 11:30 to 14:00 by the local clock', () => {
+    expect(foodTruckOpen(at(11, 29))).toBe(false);
+    expect(foodTruckOpen(at(11, 30))).toBe(true);
+    expect(foodTruckOpen(at(13, 59))).toBe(true);
+    expect(foodTruckOpen(at(14, 0))).toBe(false);
+  });
+
+  it('gives a soda only while open; other drinks are given at any hour', () => {
+    expect(drinkFromNow('food-truck', at(12, 0))).toBe('soda');
+    expect(drinkFromNow('food-truck', at(9, 0))).toBeNull();
+    expect(drinkFromNow('coffee-machine', at(9, 0))).toBe('coffee');
   });
 });

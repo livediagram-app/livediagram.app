@@ -25,6 +25,7 @@ import { SignpostIcon } from '../palette-icons-team';
 import { HotDeskIcon, StandingDeskIcon } from '../palette-icons-workday';
 import { PodiumIcon, StageCurtainsIcon } from '../palette-icons-venue';
 import { BeanBagIcon, ReadingNookIcon } from '../palette-icons-social';
+import { BED_TILE } from '../palette-bed-presets';
 import { Glyph } from '@livehuddle/ui';
 import { TILE_GLYPH_PX, type PaletteTileDef } from './types';
 
@@ -125,6 +126,8 @@ export const ROOM_TILES: PaletteTileDef[] = [
     action: { type: 'shape', kind: 'sofa' },
     icon: <SofaIcon size={TILE_GLYPH_PX} />,
   },
+  // Bed (docs/specs/009-elements/bed.md): after the Sofa, with its Single and Double.
+  BED_TILE,
   {
     // Fence (docs/specs/009-elements/fence.md): Avatar-mode characters cannot walk through one.
     id: 'tools:fence',

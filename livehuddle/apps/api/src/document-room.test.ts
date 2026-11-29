@@ -685,6 +685,32 @@ describe('DocumentRoom op-role enforcement', () => {
   // Playing a game at a piece is taking part too (docs/specs/009-elements/social-pieces.md "Share roles"), pinned just
   // below; the paddle is a tab-scoped sample.
   const GAME_PRESENCE_KINDS = ['game-input', 'game-event'];
+  // Drawing on a Whiteboard is taking part too (docs/specs/009-elements/whiteboard.md "Share roles"): its live ink is
+  // a Participant's or an Editor's, parsed at the gate (room-op-gate.test.ts), pinned just below.
+  const INK_PRESENCE_KINDS = ['board-ink'];
+  it("drops a Viewer's Whiteboard ink and relays a Participant's", () => {
+    const { room } = newRoom();
+    const editor = connect(room, 'editor', 'edit');
+    const viewer = connect(room, 'viewer', 'view');
+    const participant = connect(room, 'participant', 'participate');
+    editor.ws.sent.length = 0;
+    const op = {
+      kind: 'board-ink',
+      tabId: 't',
+      boardId: 'wb',
+      x: 5,
+      y: 6,
+      down: true,
+      tool: 'pen',
+      ink: 'blue',
+      size: 1,
+      pts: [5, 6],
+    };
+    sendFrame(room, viewer.ws, { kind: 'op', op });
+    expect(opsReceived(editor.ws)).toHaveLength(0);
+    sendFrame(room, participant.ws, { kind: 'op', op });
+    expect(opsReceived(editor.ws)).toHaveLength(1);
+  });
   it("drops a Viewer's game paddle and moments and relays a Participant's to the tab", () => {
     const { room } = newRoom();
     const editor = connect(room, 'editor', 'edit');
@@ -777,6 +803,7 @@ describe('DocumentRoom op-role enforcement', () => {
       !ROOM_DECIDED_PRESENCE_KINDS.includes(k) &&
       !PARTICIPANT_PRESENCE_KINDS.includes(k) &&
       !GAME_PRESENCE_KINDS.includes(k) &&
+      !INK_PRESENCE_KINDS.includes(k) &&
       !CALL_PRESENCE_KINDS.includes(k),
   )) {
     it(`relays a '${kind}' presence op from a view-role session`, () => {

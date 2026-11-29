@@ -7,7 +7,7 @@ import { createLook } from '@/components/canvas/real-3d/scene-look';
 import { MomentPreview } from './MomentPreview';
 import { WalkPreview } from './WalkPreview';
 import { PortraitSheet } from './PortraitSheet';
-import { FURNITURE_ART, OFFICE_ART, type Element } from '@livehuddle/document';
+import { FURNITURE_ART, OFFICE_ART, PIECE_VARIANT_SIZES, type Element } from '@livehuddle/document';
 import { seatsACharacter } from '@livehuddle/avatar/office-geometry';
 import { seatPoints } from '@livehuddle/avatar/seats';
 import { DEFAULT_AVATAR_CONFIG } from '@livehuddle/avatar/config';
@@ -52,8 +52,10 @@ function elementOf(spec: string, facing: string): Element {
     (FURNITURE_ART as Record<string, { front: { width: number; height: number } }>)[kind] ??
     (OFFICE_ART as Record<string, { front: { width: number; height: number } }>)[kind];
   const across = facing === 'e' || facing === 'w';
-  const w = art?.front.width ?? SIZES[kind]?.[0] ?? 80;
-  const h = art?.front.height ?? SIZES[kind]?.[1] ?? 80;
+  // A type with a size of its own (a Double bed, piece-variants.ts) is drawn at it.
+  const typed = variant ? PIECE_VARIANT_SIZES[kind]?.[variant] : undefined;
+  const w = typed?.width ?? art?.front.width ?? SIZES[kind]?.[0] ?? 80;
+  const h = typed?.height ?? art?.front.height ?? SIZES[kind]?.[1] ?? 80;
   return {
     id: `${kind}-${facing}`,
     type: 'shape',

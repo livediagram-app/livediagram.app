@@ -20,6 +20,10 @@ Derived from [3D view](../3d-view.md). Defaults applied: D136 to D141, D143, D14
 | `apps/editor/components/canvas/space-3d/useSpace3DView.ts`               | Always 3D; the stage's style, the tilt for a press, `[` / `]`, the lazy import                                |
 | `apps/editor/lib/space-3d/space-3d-roofs.ts`                             | Pure: `spaceRoofs(elements)`, the rooms on grass that get a house roof, `roofOver`, `roofShape`               |
 | `apps/editor/components/canvas/space-3d/Space3DWalls.tsx`                | Loaded on first use: the floor near the view, the walls' colour tokens, the standing pieces near the view     |
+| `apps/editor/components/canvas/space-3d/useSpaceArea.ts`                 | The view area (`viewArea`, `turnedArea`, `areaMovedFar`), held still through an arrival                       |
+| `apps/editor/components/canvas/space-3d/SpaceFloorGround.tsx`            | Loaded on first use: the tab's floor drawn on its own WebGL canvas under the stage                            |
+| `apps/editor/components/canvas/space-3d/floor-ground-gl.ts`              | The ground's WebGL 2: one textured quad, mipmapped repeat, projected by the clip matrix                       |
+| `apps/editor/lib/space-3d/floor-ground.ts`                               | Pure: `groundQuad(area)`, `groundTileSvg(tile, colour)`, `groundTexturePx(w, h)`                              |
 | `apps/editor/components/canvas/space-3d/Space3DTurnButtons.tsx`          | A phone's Turn Left and Turn Right in the cluster                                                             |
 | `apps/editor/components/canvas/space-3d/Space3DOverlay.tsx`              | The overlay: a second stage over the first, `InSpace3DOverlay` (a moved host), `useInSpace3D`                 |
 | `apps/editor/app/space-3d.css`                                           | The 3D rules: preserve-3d, the billboards, the fold, the fog, the hidden pattern                              |
@@ -67,7 +71,16 @@ Synonyms banned: "isometric", "orbit", "perspective mode", "3D mode" (it is a vi
 4. `Space3DWalls` draws no wall or roof (the 3D scene does, blueprints/3d-engine.md, cutting away the walls in front
    of your feet in its frame). It reads the view area from the viewport store and the canvas size: on mount and
    whenever `areaMovedFar` says the centre has moved three quarters of a screen or the zoom or size changed, it sets the
-   area, and lays the tab's floor pattern (`data-space-floor`) over it. Its layer (`data-space-walls`) carries the
+   area, and lays the tab's floor pattern (`data-space-floor`) over it. That page floor is the fallback: once
+   `SpaceFloorGround` (mounted in `<main>` before the stage) has drawn its first frame it sets `data-floor-ground` on
+   `<main>`, and `space-3d.css` takes the page floor out (`display: none`), so the browser rasterises no tilted plane.
+   The ground reads the same area (`useSpaceArea`), builds its texture from `spaceFloorTile` (the tab's colour and
+   pattern tile, as `tabBackgroundStyle` lays them; `groundTileSvg` draws the colour under the tile at
+   `groundTexturePx`, 8 texels per canvas px, at most 2048 on a side), and at each frame's end (`eachFrameEnd`) reads
+   the stage's and the world layer's computed transforms into `clipMatrix` (as `Real3DLayer` does) and draws
+   `groundQuad(area)` (z -2, under the board) only when the matrix, the area, the size or the tile changed. Its
+   vertex shader puts every vertex at depth 0, so the horizon is clipped by the GPU, never by depth. Without WebGL 2,
+   or until the tile has loaded, the attribute is absent and the page floor shows; it is removed on unmount. Its layer (`data-space-walls`) carries the
    walls' colour tokens (`wallColourVars`), which `Real3DLayer` reads for its wall palette.
    A Stage adds its four edges to `spaceWalls` as `stage` walls 20 px tall, and `standsRaised` lifts a character
    (`AvatarWalker`'s `raised`, `--space-raise`) or a near piece (`useStandingPieces`) whose foot is on it.
@@ -114,6 +127,10 @@ Synonyms banned: "isometric", "orbit", "perspective mode", "3D mode" (it is a vi
     speaker's feet moving, a pan or zoom, its own writes) and on the camera's attributes, and a `ResizeObserver` on the
     stage, wake it; a pass that moved a card, or ran while the camera has a running animation (a tilt or turn
     transition), asks for the next frame, and the first pass that does neither stops.
+    The move is `translate: calc(--space-flat-x + --space-tw-x) …` in `app/space-3d.css`, where `--space-tw-x`/`-y` are
+    registered `<length-percentage>` properties copied from Tailwind's `--tw-translate-x`/`-y`: Tailwind's own initial
+    value is a bare `0`, and `calc(36px + 0)` is invalid, so a card with no translate class lost its whole move and
+    each pass, reading its box back as if moved, settled it ever further from its feet.
 
 ## Interfaces and contracts
 
@@ -229,6 +246,8 @@ Synonyms banned: "isometric", "orbit", "perspective mode", "3D mode" (it is a vi
 | The projection and its inverse; tilt 0 is the flat map                          | `lib/space-3d/space-3d-camera.test.ts`                                                              |
 | Walls of rooms, corridors, pods, fences; doors cut                              | `lib/space-3d/space-3d-walls.test.ts`                                                               |
 | The cut-away rule, the view area and culling                                    | `lib/space-3d/space-3d-cutaway.test.ts`                                                             |
+| The GPU ground: its quad, texture and tile; the page floor out while it draws   | `lib/space-3d/floor-ground.test.ts`, `components/canvas/space-3d/SpaceFloorGround.test.tsx`         |
+| The ground's look is the page floor's                                           | `lib/canvas-backgrounds.test.ts` (`spaceFloorLook`)                                                 |
 | The turn keys and the tilt now                                                  | `lib/space-3d/space-3d-state.test.ts`                                                               |
 | The switch, the stage, the walls layer draws and cuts                           | `components/canvas/space-3d/space-3d.test.tsx`                                                      |
 | The stand wraps the chips                                                       | `packages/avatar/src/components/AvatarWalker.stand.test.tsx`                                        |
@@ -237,6 +256,7 @@ Synonyms banned: "isometric", "orbit", "perspective mode", "3D mode" (it is a vi
 | Upright pieces' boxes marked, floor and stickies not                            | `components/canvas/BoxedElementView.space-stands.test.tsx`                                          |
 | A sitter's lift on its box and chip                                             | `packages/avatar/src/components/AvatarWalker.stand.test.tsx`                                        |
 | The overlay draws bubbles over walls                                            | `components/canvas/space-3d/space-3d.test.tsx`                                                      |
+| The overlay's move survives a card with no anchoring of its own                 | `app/space-3d-overlay-css.test.ts`                                                                  |
 | The Receptionist's card re-placed when 3D turns on                              | `components/canvas/receptionist/ReceptionistBubble.test.tsx`                                        |
 | Which rooms get a roof, its pitch and cap, the roof over your feet              | `lib/space-3d/space-3d-roofs.test.ts`                                                               |
 | The off-screen nudge counts the 3D view's floor                                 | `hooks/canvas/useOffscreenContent.test.tsx`                                                         |

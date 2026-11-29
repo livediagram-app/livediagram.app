@@ -386,4 +386,57 @@ describe('gateClientOp', () => {
     expect(gateClientOp({ ...input, axis: 2 }, as('edit'))).toEqual(DROP);
     expect(gateClientOp({ ...event, event: 'hit' }, as('edit'))).toEqual(DROP);
   });
+
+  // docs/specs/009-elements/whiteboard.md "Share roles": a Participant draws and erases as itself; a Viewer watches; a
+  // clear is an Editor's.
+  it('relays a Whiteboard mark and erase from a Participant only when signed with its adder key', () => {
+    const op = (delta: Record<string, unknown>) => ({
+      kind: 'el-delta',
+      tabId: 't',
+      elementId: 'wb',
+      delta,
+    });
+    const mark = (by: string) =>
+      op({
+        kind: 'board-mark',
+        mark: { id: 'm', by, tool: 'pen', ink: 'red', size: 1, p: [1, 2] },
+      });
+    const erase = (...bys: string[]) =>
+      op({ kind: 'board-erase', marks: bys.map((by, i) => ({ id: `m${i}`, by })) });
+    const participant = as('participate', { adderKey: 'adder' });
+    for (const mine of [mark('adder'), erase('adder', 'adder')]) {
+      expect(gateClientOp(mine, participant)).toEqual(relay(false, true));
+      expect(gateClientOp(mine, as('edit'))).toEqual(relay(false));
+      expect(gateClientOp(mine, as('view', { adderKey: 'adder' }))).toEqual(DROP);
+    }
+    for (const other of [mark('someone'), erase('adder', 'someone'), erase()])
+      expect(gateClientOp(other, participant)).toEqual(DROP);
+    expect(gateClientOp(mark('adder'), as('participate'))).toEqual(DROP);
+    const clear = op({ kind: 'board-clear' });
+    expect(gateClientOp(clear, participant)).toEqual(DROP);
+    expect(gateClientOp(clear, as('edit'))).toEqual(relay(false));
+  });
+
+  it("relays a Whiteboard's live ink from an Editor or a Participant, parsed, and never a Viewer's", () => {
+    const ink = {
+      kind: 'board-ink',
+      tabId: 't',
+      boardId: 'wb',
+      x: 5,
+      y: 6,
+      down: true,
+      tool: 'pen',
+      ink: 'blue',
+      size: 1,
+      pts: [5, 6],
+    };
+    expect(gateClientOp({ ...ink, junk: 1 }, as('participate'))).toEqual({
+      kind: 'relay',
+      presence: true,
+      participantAnswers: false,
+      op: ink,
+    });
+    expect(gateClientOp(ink, as('view'))).toEqual(DROP);
+    expect(gateClientOp({ ...ink, x: 9999 }, as('edit'))).toEqual(DROP);
+  });
 });

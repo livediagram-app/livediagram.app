@@ -19,6 +19,26 @@ export function roomSignsOf(roomId: string, elements: readonly Element[]): Shape
 }
 
 /**
+ * The Rooms that no Room Sign names yet (screen-and-room-sign.md "A sign on every room"), in board order: Add Signs to
+ * Every Room hangs one in each. Office Pods are left out (a pod shows its state on its own door). One pass over the
+ * board for the signs' rooms, so a board of many rooms costs one zone lookup per sign.
+ */
+export function roomsWithoutSign(elements: readonly Element[]): ShapeElement[] {
+  const rooms = elements.filter(
+    (el): el is ShapeElement => el.type === 'shape' && el.shape === 'room',
+  );
+  if (rooms.length === 0) return [];
+  const named = new Set<string>();
+  const zones = roomZones(elements);
+  for (const el of elements) {
+    if (el.type !== 'shape' || el.shape !== 'room-sign') continue;
+    const room = meetingPieceRoom(el, zones);
+    if (room) named.add(room);
+  }
+  return rooms.filter((r) => !named.has(r.id));
+}
+
+/**
  * A new Room Sign for `room`, hung on the inside face of its back wall a quarter of the way along (where the room's
  * name plate used to read), or on the nearest inside face for a room with no straight back wall. A spot another wall
  * piece (a Room Sign, a Poster, a Screen) already holds is passed over for the next free one along the wall (three

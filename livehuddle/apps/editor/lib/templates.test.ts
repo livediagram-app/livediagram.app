@@ -18,7 +18,7 @@ import { getTheme } from './themes';
 // theme have to land in the editor as a fully styled tab, or the person opens an "Untitled" document that doesn't
 // match the option they picked.
 
-// The catalogue (docs/specs/007-editor/templates-by-mode.md "The catalogue"): Blank Space and the thirty-three Spaces. The
+// The catalogue (docs/specs/007-editor/templates-by-mode.md "The catalogue"): Blank Space and the forty Spaces. The
 // retrospectives, workshops, planning and strategy boards and the quizzes and games left with Work Tracker #423.
 describe('TEMPLATES catalogue', () => {
   const ALL_KINDS: TemplateKind[] = [
@@ -56,12 +56,19 @@ describe('TEMPLATES catalogue', () => {
     'hackathon-hall',
     'art-gallery',
     'wellness-studio',
+    'sprint-studio',
+    'onboarding-centre',
+    'networking-mixer',
+    'celebration-hall',
+    'riverside-town',
+    'mountain-lodge',
+    'career-fair',
   ];
 
   // Hidden templates are buildable but never listed; nothing ships hidden today.
   const listed = TEMPLATES.filter((t) => !t.hidden);
 
-  it('lists Blank Space and the thirty-three Spaces, in that order', () => {
+  it('lists Blank Space and the forty Spaces, in that order', () => {
     expect(listed.map((t) => t.kind)).toEqual(ALL_KINDS);
     expect(listed.map((t) => t.title)).toEqual([
       'Blank Space',
@@ -98,6 +105,13 @@ describe('TEMPLATES catalogue', () => {
       'Hackathon Hall',
       'Art Gallery',
       'Wellness Studio',
+      'Sprint Studio',
+      'Onboarding Centre',
+      'Networking Mixer',
+      'Celebration Hall',
+      'Riverside Town',
+      'Mountain Lodge',
+      'Career Fair',
     ]);
   });
 

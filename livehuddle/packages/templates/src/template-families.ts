@@ -41,6 +41,13 @@ const TEMPLATE_FAMILY: Record<TemplateKind, TemplateFamilyOrNone> = {
   'hackathon-hall': null,
   'art-gallery': null,
   'wellness-studio': null,
+  'sprint-studio': null,
+  'onboarding-centre': null,
+  'networking-mixer': null,
+  'celebration-hall': null,
+  'riverside-town': null,
+  'mountain-lodge': null,
+  'career-fair': null,
 };
 
 /** The family a document made from this template belongs to; null for no template or no family. */

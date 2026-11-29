@@ -12,7 +12,7 @@ import type { AccessLevel, AvatarPresence } from '@livehuddle/api-schema';
 import type { SeatsOf } from '@livehuddle/avatar/chair-sitters';
 import { claimOf, type SeatClaim } from '@livehuddle/avatar/seat-claims';
 import type { GameSeatSource } from './game-seats';
-import { setTableGameScene, type GameSignal } from './table-game-scene';
+import { setTableGameScene, type SceneSignal } from './table-game-scene';
 
 type Peer = { id: string; name: string; color: string; avatar: AvatarPresence; role?: AccessLevel };
 
@@ -75,7 +75,7 @@ export function useTableGameScene({
   takePart: boolean;
   peers: readonly Peer[];
   seatsOf: SeatsOf;
-  send: ((op: GameSignal) => void) | undefined;
+  send: ((op: SceneSignal) => void) | undefined;
 }): void {
   const seat = seatedOn ? (seatClaim?.index ?? null) : null;
   const sources = useMemo(
@@ -90,7 +90,7 @@ export function useTableGameScene({
   // The editor's sender is a fresh function each render: the scene keeps one stable door to the newest.
   const sendRef = useLatest(send);
   const hasRoom = !!send;
-  const sendNow = useCallback((op: GameSignal) => sendRef.current?.(op), [sendRef]);
+  const sendNow = useCallback((op: SceneSignal) => sendRef.current?.(op), [sendRef]);
   useEffect(() => {
     setTableGameScene({ tabId, selfId, sources, send: hasRoom ? sendNow : null });
   }, [tabId, selfId, sources, hasRoom, sendNow]);

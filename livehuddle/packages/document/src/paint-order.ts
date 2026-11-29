@@ -35,7 +35,13 @@ function backdropRank(el: Element): number {
   if (el.shape === 'grass') return 0;
   if (el.shape === 'window') return 3;
   // A Road lies with the paths (docs/specs/009-elements/road.md): over the lawn, under everything else.
-  return el.shape === 'garden-path' || el.shape === 'road' ? 1 : 2;
+  // A River and a Train Line lie there too (water-and-transport.md); a Bridge is a floor of rank 2, over them.
+  return el.shape === 'garden-path' ||
+    el.shape === 'road' ||
+    el.shape === 'river' ||
+    el.shape === 'train-line'
+    ? 1
+    : 2;
 }
 
 // A stable sort by tier. Returns the SAME array when it is already in tier

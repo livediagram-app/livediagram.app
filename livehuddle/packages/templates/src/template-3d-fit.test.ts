@@ -5,7 +5,7 @@ import { templateFloors } from './template-floors';
 import { template3dFit, type FitRule } from './template-3d-fit';
 import { flushToWalls } from './template-flush';
 import { modelFloorBox } from './template-model-box';
-import type { TemplateKind } from './templates';
+import { TEMPLATES, type TemplateKind } from './templates';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 // docs/specs/007-editor/templates-by-mode.md "Made for 3D": every tab of a template passes the layout check, judged
@@ -75,25 +75,10 @@ describe('template3dFit', () => {
   });
 });
 
-// The templates rebuilt for 3D (the owner, 2026-11-27: "items against walls, facing the right way etc, not too tight
-// spaces"), every floor of each.
-const REBUILT: readonly TemplateKind[] = [
-  'virtual-office',
-  'coworking-space',
-  'team-pod',
-  'all-hands-hall',
-  'focus-library',
-  'interview-suite',
-  'client-lounge',
-  'document-room',
-  'company-campus',
-  'conference-venue',
-  'startup-hq',
-  'school-quad',
-  'coworking-tower',
-  'hotel-and-suites',
-];
-const TABS: [string, () => Element[]][] = REBUILT.flatMap((kind) => [
+// Every template, every floor of each (the owner, 2026-11-27: "items against walls, facing the right way etc, not too
+// tight spaces"; the immersive pass held every Space to it, 2026-11-29).
+const KINDS: readonly TemplateKind[] = TEMPLATES.map((t) => t.kind);
+const TABS: [string, () => Element[]][] = KINDS.flatMap((kind) => [
   [kind, () => buildTemplate(kind, 0, 0)] as [string, () => Element[]],
   ...templateFloors(kind).map(
     (f) => [`${kind} ${f.name}`, () => f.build(0, 0)] as [string, () => Element[]],
@@ -104,6 +89,16 @@ describe.each(TABS)('the %s tab, made for 3D', (_name, build) => {
   it('passes the layout check', () => {
     expect(template3dFit(build()).map((i) => `[${i.rule}] ${i.message}`)).toEqual([]);
   });
+});
+
+it('checks every tab of every template well inside a budget', () => {
+  // CPU time for the whole catalogue's every tab, measured at about 400 ms with the builds; 4 s leaves room for a slow
+  // CI runner.
+  const tabs = TABS.map(([, build]) => build());
+  const ms = cpuMsOf(() => {
+    for (const els of tabs) template3dFit(els);
+  });
+  expect(ms).toBeLessThan(cpuBudgetMs(4000));
 });
 
 it('checks a tab well inside a frame budget', () => {

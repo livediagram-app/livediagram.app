@@ -9,16 +9,8 @@ import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shar
 import { FONT } from '../art-tokens';
 import { TEAM_POD } from '../hero-space-cast';
 import { HALL, OFFICE } from '../hero-space-places';
+import { HALL_FRONT, OFFICE_DESKS, OFFICE_MEETING, POD_TABLE } from './space-crops';
 import { SpaceShot, at, overHeadOf, shotPoint } from './space-shot';
-
-// The whole table, the back row's chips over it and the front row's feet.
-const POD_TABLE = [-410, -240, 690, 220] as const;
-// The Meeting Room down to its table, so the three sat round it are in the shot with room above their chips for a
-// bubble.
-const OFFICE_MEETING = [400, -548, 680, 215] as const;
-// High enough that the chips over the two at their desks show whole, under the room's name.
-const OFFICE_DESKS = [-375, -542, 470, 170] as const;
-const HALL_FRONT = [-728, -720, 1394, 440] as const;
 
 /** A label pill in the canvas's own type: a coloured face, an optional dot, white words. */
 function Tag({
@@ -162,8 +154,8 @@ export function PrivateRoomArt() {
       cast={[{ name: 'Priya' }, { name: 'Maya' }, { name: 'Sam' }]}
     >
       <Tag
-        x={705}
-        y={-514}
+        x={767.5}
+        y={-564}
         text="Meeting Room · 3 in a call"
         colour="#047857"
         dot="#a7f3d0"

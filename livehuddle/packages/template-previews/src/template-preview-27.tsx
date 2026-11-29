@@ -1,18 +1,8 @@
 import type { ReactElement } from 'react';
 import type { TemplateKind } from '@livehuddle/templates';
 import { Plant, WALL } from './template-preview-23';
-import { Arrival, Bar, GRASS, PICKET, POOL, RUG, Stools, Tree, WOOD } from './template-preview-24';
-import {
-  Blocks,
-  Curtains,
-  Rooms,
-  Seats,
-  site,
-  Stage,
-  Water,
-  type Rect,
-  type Site,
-} from './template-preview-25';
+import { Arrival, Bar, RUG, Stools, WOOD } from './template-preview-24';
+import { Blocks, Rooms, site, type Rect, type Site } from './template-preview-25';
 
 // Group 27: the Games Rooms, the Homes and the Music Hall (docs/specs/012-collaboration/virtual-office-template.md
 // "Games Rooms", "Homes", "Venues", Work Tracker #641). Drawn as groups 25 and 26 draw their sites, in the template's
@@ -22,7 +12,6 @@ import {
 
 const CARPET = 'rgb(224 214 238)';
 const WOOD_FLOOR = 'rgb(234 218 192)';
-const PARQUET = 'rgb(226 204 170)';
 const CABINET = 'rgb(124 58 237)';
 const SCREEN_GLOW = 'rgb(103 232 249)';
 const CLOTH = 'rgb(22 163 74)';
@@ -309,113 +298,6 @@ function familyHouse(): ReactElement {
   );
 }
 
-// --- City Townhouse: the kitchen-diner across the back, the front room and the Stairs in the hall.
-function cityTownhouse(): ReactElement {
-  const s = site(1400, 1200);
-  return (
-    <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
-      <Floor s={s} fill={PARQUET} door={1060} />
-      <Rooms
-        s={s}
-        rooms={[
-          [60, 60, 1280, 520, 'bottom'],
-          [60, 760, 700, 400, 'right'],
-        ]}
-      />
-      <Windows
-        s={s}
-        at={[
-          [820, 91, true],
-          [1060, 91, true],
-          [65, 360, false],
-        ]}
-      />
-      <Blocks s={s} at={[[84, 96, 494, 136]]} />
-      <Blocks s={s} at={[[140, 300, 560, 168]]} fill={WOOD} />
-      <Rug s={s} at={[820, 360, 200, 120]} />
-      <Rug s={s} at={[300, 960, 200, 120]} />
-      <Blocks s={s} at={[[310, 804, 192, 120]]} fill="rgb(30 41 59)" />
-      <Stairs s={s} x={1180} y={780} />
-      <Plant x={s.X(1290)} y={s.Y(1120)} />
-      <Arrival x={s.X(1060)} y={s.Y(1130)} />
-    </svg>
-  );
-}
-
-// --- Country Cottage: the farmhouse kitchen and the snug, the Stairs in the hall, the cottage garden beside them.
-function countryCottage(): ReactElement {
-  const s = site(1900, 1200);
-  return (
-    <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
-      <Floor s={s} fill={WOOD_FLOOR} door={700} />
-      <rect x={s.X(1420)} y={s.Y(60)} width={s.L(420)} height={s.L(1080)} rx="0.8" fill={GRASS} />
-      <path
-        d={`M${s.X(1420)} ${s.Y(488)}V${s.Y(60)}H${s.X(1840)}V${s.Y(1140)}H${s.X(1420)}V${s.Y(700)}`}
-        fill="none"
-        stroke={PICKET}
-        strokeWidth="0.6"
-        strokeDasharray="1.2 0.8"
-      />
-      <Rooms
-        s={s}
-        rooms={[
-          [60, 60, 720, 580, 'bottom'],
-          [840, 60, 520, 580, 'bottom'],
-        ]}
-      />
-      <Windows
-        s={s}
-        at={[
-          [65, 260, false],
-          [65, 500, false],
-          [1100, 91, true],
-        ]}
-      />
-      <Fire s={s} x={356} y={100} />
-      <Blocks s={s} at={[[260, 360, 232, 168]]} fill={WOOD} />
-      <Rug s={s} at={[990, 340, 200, 120]} />
-      <Stairs s={s} x={300} y={780} />
-      <Water s={s} at={[1480, 340, 240, 152]} />
-      <Tree x={s.X(1720)} y={s.Y(200)} r={2.4} />
-      <Tree x={s.X(1720)} y={s.Y(1000)} r={2.4} />
-      <Arrival x={s.X(700)} y={s.Y(1130)} />
-    </svg>
-  );
-}
-
-// --- Music Hall: the main hall's curtained stage and its rows, the foyer bar, the green room and the cloakroom.
-function musicHall(): ReactElement {
-  const s = site(2200, 1460);
-  return (
-    <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
-      <Floor s={s} fill={PARQUET} door={1100} />
-      <Rooms
-        s={s}
-        rooms={[
-          [60, 60, 1120, 800, 'bottom'],
-          [1260, 60, 880, 560, 'bottom'],
-          [1700, 700, 440, 400, 'left'],
-          [60, 960, 420, 380, 'right'],
-        ]}
-      />
-      <Stage s={s} at={[380, 108, 480, 150]} />
-      <Curtains s={s} at={[380, 72, 480]} />
-      <Seats s={s} xs={[152, 230, 308, 386, 464, 700, 778, 856, 934, 1012]} ys={[520, 724]} />
-      <Bar x={s.X(1620)} y={s.Y(100)} w={s.L(480)} />
-      <Stools xs={[1640, 1700, 1760, 1820, 1880, 1940, 2000, 2060].map(s.X)} y={s.Y(250)} />
-      <Rug s={s} at={[1880, 880, 200, 120]} />
-      <Blocks
-        s={s}
-        at={[760, 880, 1260, 1380].map((x) => [x, 1060, 64, 168] as const)}
-        fill="rgb(214 207 196)"
-      />
-      <Blocks s={s} at={[[1480, 1180, 200, 112]]} fill={WOOD} />
-      <circle cx={s.X(620)} cy={s.Y(380)} r="1.2" fill={POOL} />
-      <Arrival x={s.X(1100)} y={s.Y(1390)} />
-    </svg>
-  );
-}
-
 export function templatePreviewGroup27(kind: TemplateKind): ReactElement | null {
   switch (kind) {
     case 'arcade-lounge':
@@ -426,12 +308,6 @@ export function templatePreviewGroup27(kind: TemplateKind): ReactElement | null 
       return sportsBar();
     case 'family-house':
       return familyHouse();
-    case 'city-townhouse':
-      return cityTownhouse();
-    case 'country-cottage':
-      return countryCottage();
-    case 'music-hall':
-      return musicHall();
     default:
       return null;
   }

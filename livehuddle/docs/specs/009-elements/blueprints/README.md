@@ -8,11 +8,15 @@ Follow the references below only as needed; never upfront.
 - ./office.md - when implementing or changing the office pieces: their drawings, a room's walls and doorway, footprints, the meeting table's seats, drinks and the held cup
 - ./office-amenities.md - when implementing or changing the office amenities: their drawings, footprints, counter-top pieces, the Perks groups and the Restroom preset
 - ./team-pieces.md - when implementing or changing the team pieces: the calendar's note day and month grid, the suggestion store and its three routes, the signpost's nearest places, the photo wall's frames
+- ./gathering-pieces.md - when implementing or changing the gathering pieces: the `piecePlay` state and `piece-play` acts, the board rules modules, the balloons' burst, the karaoke lyrics and the garden's minutes
 - ./poster.md - when implementing or changing the Poster: its picture fields, who opens the picker, the 3D frame and the picture quads and their textures
 - ./workday-pieces.md - when implementing or changing the workday pieces: their seats and standing seats, the status a piece sets, the booth's call zone, the hot desk's card, the dog's legs, and the reception bell's wire and earshot
 - ./piece-moments.md - when implementing or changing the piece moments: the moment kinds, the reach, the trigger (every arrival, not over itself), the store, the part motions, the one-shot art and its CSS
 - ./venue-pieces.md - when implementing or changing the venue pieces: their drawings, footprints, the pool's rim, the curtains as a hanging piece, the stage's boards and footlights, and their template placements
+- ./outdoor-lights.md - when implementing or changing the Lamppost, Festoon Lights, Bollard Light, Lantern or Garden Torch: their drawings, the festoon's bulbs at its size, the models and their lights
+- ./bed.md - when implementing or changing the Bed: its Single and Double types, its reclined seats, its drawing, its model and the wall and indoor rules it keeps
 - ./road.md - when implementing or changing the Road: its drawing, lanes, the traffic schedule, the instanced cars and their fade, and the templates' outdoor check
+- ./water-and-transport.md - when implementing or changing the River, Bridge, Train Line, Bus Stop or Food Truck, or the Fountain's 3D water: their drawings, the water's cut by bridges, the schedules and the instanced movers
 - ./screen-and-room-sign.md - when implementing or changing the Screen or the Room Sign: their rooms, the live store, the faces, the Video Link and the Meet category
 - ./wayfinding.md - when implementing or changing the Directory, the Elevator or the Stairs: places, names, approach points, who is where, Walk There, Go, rides and re-entry
 - ./avatar-pad.md - when implementing or changing the Avatar Pad, its pixels, where Avatar mode starts or the arrival beam
@@ -30,3 +34,4 @@ Follow the references below only as needed; never upfront.
 - ./DEFAULTS.md - when an elements blueprint applies a default the spec leaves open
 - ./COMPLETENESS.md - when checking which completeness categories an elements blueprint covers
 - ./timer-and-stopwatch.md - when implementing or changing the Timer or Stopwatch piece, its delta, ticker, chime or export
+- ./whiteboard.md - when implementing or changing the Whiteboard or Easel Whiteboard, its marks, deltas, live ink, drawing view or 3D face

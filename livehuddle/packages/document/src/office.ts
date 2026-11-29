@@ -22,13 +22,23 @@ import { OFFICE_EXTRA_ART } from './office-garden';
 import { OFFICE_SOCIAL_ART } from './office-social';
 import { OFFICE_RECREATION_ART } from './office-recreation';
 import { OFFICE_WORKPLACE_ART } from './office-workplace';
+import { OFFICE_AQUARIUM_ART } from './office-aquarium';
 import { OFFICE_KITCHEN_ART } from './office-kitchen';
 import { OFFICE_RESTROOM_ART } from './office-restroom';
 import { OFFICE_LAMP_ART } from './office-lamps';
+import { OFFICE_OUTDOOR_LIGHT_ART } from './office-outdoor-lights';
 import { OFFICE_VENUE_ART } from './office-venue';
 import { OFFICE_WORKDAY_ART } from './office-workday';
+import { OFFICE_BED_ART } from './office-bed';
 import { WAYFINDING_ART } from './office-wayfinding';
 import { OFFICE_TEAM_ART } from './office-team';
+import { OFFICE_TRANSPORT_ART } from './office-transport';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { OFFICE_GATHERING_ART } from './office-gathering';
+import { TEAM_UTILITY_KINDS, type TeamUtilityKind } from './team-utility-kinds';
+import { OFFICE_TEAM_UTILITY_ART } from './office-team-utility';
+import { WHITEBOARD_KINDS, type WhiteboardKind } from './whiteboard-kinds';
+import { OFFICE_WHITEBOARD_ART } from './office-whiteboard';
 
 // The geometry the Avatar-mode walk reads (floors, drinks, seats, a room's walls and doorway, the scenery's
 // footprints) is @livehuddle/avatar's, shared with every product that has Avatar mode.
@@ -79,6 +89,12 @@ export type OfficeKind =
   | 'garden-umbrella'
   | 'fountain'
   | 'pond'
+  // Water and transport (docs/specs/009-elements/water-and-transport.md).
+  | 'river'
+  | 'bridge'
+  | 'train-line'
+  | 'bus-stop'
+  | 'food-truck'
   // The social pieces' second set (docs/specs/009-elements/social-pieces.md).
   | 'pool-table'
   | 'foosball-table'
@@ -92,6 +108,7 @@ export type OfficeKind =
   | 'lockers'
   | 'coat-rack'
   | 'umbrella-stand'
+  | 'fish-tank'
   | 'kitchen-counter'
   | 'kitchen-sink'
   | 'fridge'
@@ -104,6 +121,13 @@ export type OfficeKind =
   | 'floor-lamp'
   | 'table-lamp'
   | 'desk-lamp'
+  | 'street-lamp'
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  | 'lamppost'
+  | 'festoon-lights'
+  | 'bollard-light'
+  | 'lantern'
+  | 'garden-torch'
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   | 'pillar'
   | 'column'
@@ -121,11 +145,22 @@ export type OfficeKind =
   | 'hot-desk'
   | 'pet-bed'
   | 'reception-desk'
+  // The Bed (docs/specs/009-elements/bed.md).
+  | 'bed'
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   | 'calendar-wall'
   | 'suggestion-box'
   | 'signpost'
   | 'photo-wall'
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md), GatheringKind's members.
+  | 'chess-table'
+  | 'balloons'
+  | 'karaoke-mic'
+  | 'garden-bed'
+  // The team utility pieces (docs/specs/009-elements/team-pieces.md).
+  | TeamUtilityKind
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+  | WhiteboardKind
   // The Poster (docs/specs/009-elements/poster.md): a picture frame on a wall.
   | 'poster';
 
@@ -168,6 +203,11 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   'pool-table',
   'foosball-table',
   'dartboard',
@@ -179,6 +219,7 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -190,6 +231,13 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'floor-lamp',
   'table-lamp',
   'desk-lamp',
+  'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
   'pillar',
   'column',
   'car-park',
@@ -205,10 +253,14 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  'bed',
   'calendar-wall',
   'suggestion-box',
   'signpost',
   'photo-wall',
+  ...GATHERING_KINDS,
+  ...TEAM_UTILITY_KINDS,
+  ...WHITEBOARD_KINDS,
   'poster',
 ];
 
@@ -224,7 +276,11 @@ export type SizedOfficeKind =
   | 'door'
   | 'window'
   | 'pond'
-  | 'swimming-pool';
+  | 'river'
+  | 'bridge'
+  | 'train-line'
+  | 'swimming-pool'
+  | 'festoon-lights';
 const SIZED_OFFICE_KINDS: readonly string[] = [
   'room',
   // The Corridor (docs/specs/009-elements/corridor.md): its walls keep their thickness.
@@ -239,8 +295,14 @@ const SIZED_OFFICE_KINDS: readonly string[] = [
   'window',
   // The pond (docs/specs/009-elements/social-pieces.md "Pond"): resizable, drawn to its size like grass.
   'pond',
+  // The River, Bridge and Train Line (water-and-transport.md): drawn to their size, long either way.
+  'river',
+  'bridge',
+  'train-line',
   // The Swimming Pool (docs/specs/009-elements/venue-pieces.md "Swimming Pool"): resizable, drawn to its size like the pond.
   'swimming-pool',
+  // Festoon Lights (outdoor-lights.md): drawn to their size, the string sagging further the longer they are.
+  'festoon-lights',
 ];
 /** The pieces drawn from a fixed grid (OFFICE_ART). */
 export type GridOfficeKind = Exclude<OfficeKind, SizedOfficeKind>;
@@ -279,13 +341,20 @@ export const OFFICE_ART: Record<GridOfficeKind, FurnitureArt> = {
   ...OFFICE_SOCIAL_ART,
   ...OFFICE_RECREATION_ART,
   ...OFFICE_WORKPLACE_ART,
+  ...OFFICE_AQUARIUM_ART,
   ...OFFICE_KITCHEN_ART,
   ...OFFICE_RESTROOM_ART,
   ...OFFICE_LAMP_ART,
+  ...OFFICE_OUTDOOR_LIGHT_ART,
   ...OFFICE_VENUE_ART,
   ...OFFICE_WORKDAY_ART,
+  ...OFFICE_BED_ART,
   ...WAYFINDING_ART,
   ...OFFICE_TEAM_ART,
+  ...OFFICE_GATHERING_ART,
+  ...OFFICE_TEAM_UTILITY_ART,
+  ...OFFICE_WHITEBOARD_ART,
+  ...OFFICE_TRANSPORT_ART,
 };
 
 // --- The room ----------------------------------------------------------------

@@ -14,6 +14,7 @@ import { BODY } from '@/lib/real-3d/character';
 import type { GameLook, GamePack } from '@/lib/real-3d/game-look';
 import { gameFace } from './game-face';
 import { gameHair } from './game-hair';
+import { dressGarment } from './game-garment';
 import { smoothNormals } from '@/lib/real-3d/smooth-normals';
 import { markFigure } from './figure-mark';
 import { clipStride } from './clip-stride';
@@ -189,6 +190,8 @@ export class GameFigure {
       m.material = Array.isArray(m.material) ? next : next[0]!;
     });
     for (const o of drop) o.parent?.remove(o);
+    // A garment made in code over the body: its paint, hood or skirt (game-garment.ts).
+    dressGarment(model, look, partOf, name);
     // A face over the head's own slit eyes.
     const headPart = name(look.parts[0]);
     const headMeshes: THREE.SkinnedMesh[] = [];

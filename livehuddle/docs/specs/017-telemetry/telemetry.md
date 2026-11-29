@@ -232,6 +232,10 @@ Each event says that something happened, never who, where or which:
 | Office Drinks       | `Canvas·Used·WaterCooler` and the rest             | A drink is taken ([Office](../009-elements/office.md#telemetry))                                                                   |
 | Bells and Pats      | `Canvas·Used·ReceptionBell`, `PatPet`              | The bell is rung, the dog patted ([Workday pieces](../009-elements/workday-pieces.md#telemetry))                                   |
 | Ping-Pong Games     | `Canvas·Used·PingPong`                             | A game is played to its end ([Social pieces](../009-elements/social-pieces.md#telemetry))                                          |
+| Board Games Played  | `Canvas·Used·Chess`, `Canvas·Used·Draughts`        | A Chess Table game is played to its end ([Gathering pieces](../009-elements/gathering-pieces.md#telemetry))                        |
+| Celebrations        | `Canvas·Used·Celebrate`                            | Balloons burst, by a crowd or a press ([Gathering pieces](../009-elements/gathering-pieces.md#telemetry))                          |
+| Karaoke Songs       | `Canvas·Used·Karaoke`                              | A song is started at a Karaoke Mic, never the song ([Gathering pieces](../009-elements/gathering-pieces.md#telemetry))             |
+| Gardens Watered     | `Canvas·Used·WaterGarden`                          | A Team Garden is watered ([Gathering pieces](../009-elements/gathering-pieces.md#telemetry))                                       |
 | Screens Opened      | `Canvas·Used·ScreenOpen`                           | A Screen is opened large ([Screen and room sign](../009-elements/screen-and-room-sign.md#telemetry))                               |
 | Screen Files        | `Element·Added·LiveEmbed`, `Canvas·Used·LiveEmbed` | A file is put on a Screen, and its live frame is shown ([Screen and room sign](../009-elements/screen-and-room-sign.md#telemetry)) |
 

@@ -1,22 +1,32 @@
 'use client';
 
-import { rugDrawnToSize, rugParts, type ShapeElement } from '@livehuddle/document';
+import {
+  festoonParts,
+  OUTDOOR_LIGHT_TONES,
+  rugDrawnToSize,
+  rugParts,
+  type ShapeElement,
+} from '@livehuddle/document';
 import { AvatarPadView } from '@/components/canvas/collab/AvatarPadView';
 import { FenceView } from '@/components/canvas/collab/FenceView';
 import { FurnitureView, isFurnitureViewShape } from '@/components/canvas/collab/FurnitureView';
 import {
   GardenFenceView,
+  GardenSizedView,
   GardenPathView,
   GrassView,
   RoadView,
 } from '@/components/canvas/collab/GardenViews';
 import { CorridorView, DoorView } from '@/components/canvas/collab/RoomBuilderViews';
 import { WindowView } from '@/components/canvas/collab/WindowView';
+import { isTransportViewShape, TransportView } from '@/components/canvas/collab/TransportViews';
 import { PondView } from '@/components/canvas/collab/PondView';
 import { SwimmingPoolView } from '@/components/canvas/collab/SwimmingPoolView';
 import { hasSocialFace, SocialFace } from '@/components/canvas/collab/SocialFaces';
 import { hasWorkdayFace, WorkdayFace } from '@/components/canvas/collab/WorkdayFaces';
 import { hasTeamFace, TeamFace } from '@/components/canvas/collab/TeamFaces';
+import { hasWhiteboardFace, WhiteboardFace } from '@/components/canvas/collab/WhiteboardFace';
+import { GatheringFace, hasGatheringFace } from '@/components/canvas/gathering/GatheringFaces';
 import { RoomView, SizedPieceView } from '@/components/canvas/collab/RoomView';
 import { RoomSignView } from '@/components/canvas/collab/RoomSignView';
 import { ScreenView } from '@/components/canvas/collab/ScreenView';
@@ -45,8 +55,12 @@ export function hasPieceArt(kind: string): boolean {
     kind === 'garden-path' ||
     // The Road (docs/specs/009-elements/road.md), drawn to its size.
     kind === 'road' ||
+    // The River, Bridge and Train Line (docs/specs/009-elements/water-and-transport.md), drawn to their size.
+    isTransportViewShape(kind) ||
     kind === 'grass' ||
     kind === 'garden-fence' ||
+    // Festoon Lights (docs/specs/009-elements/outdoor-lights.md), drawn to its size.
+    kind === 'festoon-lights' ||
     kind === 'fence' ||
     kind === 'avatar-pad' ||
     // The Screen and the Room Sign (docs/specs/009-elements/screen-and-room-sign.md): live faces drawn from the
@@ -122,6 +136,22 @@ export function PieceArt({
           <SocialFace element={element} walking={walking} />
         </>
       );
+    // A Whiteboard's face (docs/specs/009-elements/whiteboard.md "The face"): its drawing and, walking, its press.
+    if (hasWhiteboardFace(kind))
+      return (
+        <>
+          {art}
+          <WhiteboardFace element={element} walking={walking} />
+        </>
+      );
+    // A gathering piece's pills (docs/specs/009-elements/gathering-pieces.md): the board, Celebrate, Sing, Water.
+    if (hasGatheringFace(kind))
+      return (
+        <>
+          {art}
+          <GatheringFace element={element} />
+        </>
+      );
     // A team piece's face (docs/specs/009-elements/team-pieces.md): the calendar's month, the suggestion box's button.
     if (hasTeamFace(kind))
       return (
@@ -171,6 +201,21 @@ export function PieceArt({
       );
     case 'road':
       return <RoadView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
+    case 'river':
+    case 'bridge':
+    case 'train-line':
+      return <TransportView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
+    case 'festoon-lights':
+      return (
+        <GardenSizedView
+          parts={festoonParts(element.width, element.height)}
+          element={element}
+          stroke={stroke}
+          seat={OUTDOOR_LIGHT_TONES.iron}
+          label="Festoon Lights"
+          animClass={animClass}
+        />
+      );
     case 'pond':
       return <PondView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
     case 'swimming-pool':

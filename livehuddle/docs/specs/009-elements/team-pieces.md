@@ -3,7 +3,9 @@
 Status: **approved** (owner, 2026-11-07; Work Tracker #546, #547, #558, #548). The pieces that make a Space feel like
 a team's own place: a **Calendar Wall** with notes pinned to days, a **Suggestion Box** anyone taking part can drop an
 anonymous note into, a **Signpost** whose arrows walk you to the nearest places, and a **Team Photo Wall** showing the
-people in the Space now. They are [Office](office.md) pieces in every way not said here: drawn upright from the room's
+people in the Space now. Two more say how the team is doing without a word (owner, 2026-11-28, the immersive
+batch's team utility): a **Focus Light** on a desk that glows with its sitter's status, and a **Plan Board** on a wall
+that shows a liveplanner board live. They are [Office](office.md) pieces in every way not said here: drawn upright from the room's
 camera, placed at a fixed size, aspect locked, no settings `…`, no words of their own, an Editor's to place, move and
 delete, and seen by everyone in [Avatar mode](../008-canvas/avatar-mode.md).
 
@@ -19,8 +21,10 @@ desks has none.
 | ---------- | ----------------------------------------------------------------------------------------------- |
 | **Meet**   | Calendar Wall, Suggestion Box and Team Photo Wall after the Clock, then the [Poster](poster.md) |
 | **Travel** | Signpost after the Directory                                                                    |
+| **Office** | Focus Light after the Desk Lamp                                                                 |
+| **Meet**   | Plan Board after the Calendar Wall                                                              |
 
-Shape kinds: `calendar-wall`, `suggestion-box`, `signpost`, `photo-wall`.
+Shape kinds: `calendar-wall`, `suggestion-box`, `signpost`, `photo-wall`, `focus-light`, `plan-board`.
 
 ## How each one walks
 
@@ -30,6 +34,8 @@ Shape kinds: `calendar-wall`, `suggestion-box`, `signpost`, `photo-wall`.
 | Suggestion Box  | 64 × 112     | Scenery: its foot blocks                                                  |
 | Signpost        | 120 × 144    | Scenery: its foot blocks                                                  |
 | Team Photo Wall | 176 × 112    | Hangs on a wall: never blocks, never a destination; a click walks past it |
+| Focus Light     | 28 × 36      | Stands on a desk, as the Desk Lamp: never blocks, never a destination     |
+| Plan Board      | 320 × 200    | Hangs on a wall: never blocks, never a destination; a click opens it      |
 
 A walking click on the Calendar Wall opens its calendar, on the Suggestion Box opens the box, and on the Signpost
 walks you to its top place (the nearest); a click on one of the Signpost's arrows walks you to that arrow's place.
@@ -136,6 +142,129 @@ A long wooden panel with a brass plate, holding eight picture frames in two rows
 - Nothing is stored, nothing is sent: it reads the presence this screen already holds, and changes only when someone
   arrives, leaves or changes their look or name.
 
+## Focus Light
+
+A small status light for a desk: a round walnut base, a short brass stem and a frosted glass dome that glows.
+
+- **Its desk** is the Desk, Hot Desk or Standing Desk whose box holds the light's middle (the smallest, when desks
+  overlap), else the nearest one whose box comes within **24 canvas px** of it. Worked out from the board alone
+  (`focusLightDesk`), only when the board changes, never on a step. A light with no desk stays dark and says
+  **No Desk** in its tooltip: move it onto a desk.
+- **Its person** is whoever presence says sits at its desk (the seat claim, [Chair](chair.md#occupancy-is-presence)):
+  nobody is ever named on the light by a setting, and nothing is stored. A desk of several seats (none today) reads
+  its first held seat.
+- **What it shows**, from that person's status as the walk palette sets it ([Avatar mode "Status"](../008-canvas/avatar-mode.md)),
+  the status everyone already sees over their head:
+
+  | Light     | When                                                                      |
+  | --------- | ------------------------------------------------------------------------- |
+  | **Red**   | Focusing, Do Not Disturb, In a Meeting or Busy: please don't drop by      |
+  | **Green** | Available, Need Help, a Mood, or no status at all: they are at their desk |
+  | **Off**   | Nobody sits there, or the sitter is Away, Out to Lunch or On a Break      |
+
+  A status a seat piece lays over yours (a Nap Pod's Focusing) is the one shown, as it is over your head; a desk sets
+  none. "In a call" is not a status of its own in livehuddle (everyone near you is in your call): **In a Meeting** and
+  **Do Not Disturb** are how a person says it, and both are red.
+
+- **Its look**: the dome glows in the light's colour (a calm `#e5484d` red, a `#30a46c` green) with a soft halo on
+  the desk round it; off, the dome is a cool frosted grey and there is no halo. The change is a 200 ms fade, none with
+  reduced motion. Its tooltip (and its name for a screen reader) says the light and who: **Focus Light: Red, Priya is
+  Focusing**, **Focus Light: Green, Sam (you)**, **Focus Light: Off, nobody at this desk**.
+- **Automatically on a Hot Desk** (the desk claim the Hot Desk already has, [Workday pieces "Standing Desk, Hot
+  Desk"](workday-pieces.md#standing-desk-hot-desk)): a held Hot Desk's raised name card carries a small status dot
+  before the sitter's name in the same colour, red or green, and none while the light would be off. No setting and no
+  piece to place: every Hot Desk has it. A Focus Light placed on a Hot Desk shows the same light as its card.
+- **Cost**: the lights' states are worked out from presence each time someone sits, stands or changes status (a
+  handful of desks against the sitters, once per presence change), and only a light whose state changed redraws.
+  Nothing per step or per frame, nothing sent: everyone's status and seat already ride presence.
+- **In Real 3D**: the base and stem are the piece's model, standing on the desk's top as the Desk Lamp does; the dome
+  is drawn over it by one mesh for every Focus Light on the tab, each dome tinted red, green or frosted grey, written
+  only when a light's state changes ([3D engine](../008-canvas/3d-engine.md)). A Hot Desk's dot is its card's, on the
+  flat canvas.
+- **Export** draws the light off.
+
+## Plan Board
+
+A team's plan on the office wall: an aluminium-framed whiteboard with a marker tray, the liveplanner mark and **Plan
+Board** in its header strip, and below it a liveplanner board, its columns and its cards' titles, live.
+
+- **Placed as a Screen is** ([Screen](screen-and-room-sign.md#screen)): it hangs on the nearest wall, its back to it,
+  at 320 × 200, its proportions kept as every piece's are (sized like the Calendar Wall, with no size range of its
+  own). Never blocks walking, never a destination, takes no label.
+- **Kept when a tab is read back.** It shares its kind, `plan-board`, with the board the retired Plan mode drew; the
+  stored-tab migration drops only that old board, the one carrying Plan's `planBoard` columns or standing on a tab that was Plan's, so a saved Plan Board
+  stays on its wall after a reload.
+- **Choosing the plan.** An Editor chooses it in **Show on the Plan Board**, the Screen's dialog with its File source
+  alone and the Plan Board's own header art, listing **liveplanner plans only** (Paste a Share Link, Find a File and Recent, each kept to `liveplanner`:
+  a pasted link to another app says **That isn't a plan**). It opens from the element menu's **Plan Board** section
+  (**Choose**, **Clear** and, once chosen, **Open in liveplanner**).
+  Choosing keeps the link (`liveItem`) and nothing of the plan's words: the board stores **no name**
+  (`liveName` is kept empty), so no title of the plan is in the Space at all.
+- **Which board.** A plan opens on its first tab. To show another board, an Editor opens the Plan Board large, goes to
+  the board in the plan's own tab switcher, and presses **Show This Board on the Plan Board**: the board keeps that
+  tab for everyone (`liveTab`, its id alone: the name is kept empty, as the plan's is). The menu says **First Board**
+  or **A Chosen Board**, never a name.
+- **What a viewer sees**, each with their own access to the plan, never the Editor's
+  ([Live embeds "Each reader's own access"](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#each-readers-own-access)):
+  - **Can open the plan, board on screen**: the plan's own read-only frame, laid out at `PLAN_BOARD_LAYOUT_WIDTH`
+    (800 px) and scaled to the board, so its columns and card titles read on the wall; a small **Live** dot in the
+    header once it shows.
+  - **Before it shows** (loading, off screen, or no live place left): the board's **still**: three blank columns of
+    blank card bars in the whiteboard's own greys. It is the same for every plan, so it shows nothing of this one.
+  - **Cannot open it** (no access, or signed out): the still behind frosted glass, a lock and **Locked Plan**, and
+    "You don't have access to this plan." Never the plan's name or any of its titles, on the wall or opened large.
+    Opened large it offers **Request Access** (signed in) and **Open in liveplanner**, as every live embed does.
+  - **In the Trash or gone**: **No Longer There**; a failure: **Couldn't show it just now**, with **Try Again** opened
+    large.
+  - **No plan chosen**: the still and **No Plan Yet**, for everyone (an Editor chooses one from the menu; the face
+    never reads the session's role, so it never redraws with the editor). Pressed while walking it opens in the
+    [reader](../008-canvas/avatar-mode.md#the-reader) titled **Plan Board**, under the Plan Board's own illustrated
+    header (a framed board of three columns of card bars, one card in the accent; `plan-board-hero-art.tsx`) with
+    the line "A plan from liveplanner, live on the wall once an Editor chooses one.", over a copy of its face.
+- **Live by push, never polled.** The frame is liveplanner's own live board, joined to the plan's realtime room, so a
+  card moved or renamed reaches the wall as its people make it. livehuddle asks nothing on a timer. It goes live only
+  while the board is on screen, with one of the page's live places (`LIVE_EMBEDS_MAX`, 3, shared with every Screen),
+  and gives the place up 2 s after it leaves the view; its ticket renews through the host every 30 minutes
+  ([Live embeds "Loading only on screen"](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#loading-only-on-screen)).
+- **Pressing it** (a click that is not a drag) opens the plan large in the Screen's **file overlay**, read-only with the
+  viewer's own access, with **Open in liveplanner** (the plan in its own app, in a new browser tab) and, for an Editor,
+  **Show This Board on the Plan Board**. Counted as `Canvas · Used · PlanBoardOpen`.
+- **In Real 3D** the board hangs on its wall, wholly under the wall's top, as a framed whiteboard showing its still (the frame is a page, not part
+  of the scene); pressing it opens the overlay as on the flat canvas. Its face reads white whatever the scene's light,
+  unlit as a Screen's glass is, the Whiteboard's face beside it the same (whiteboard.md "In 3D").
+- **Community and exports** draw the still: a Community copy loses the link (`redactElementsForCommunity`), so no
+  stranger is told of the plan; an export shows the blank columns.
+
+### What it costs
+
+- **No plan, or off screen**: nothing beyond its drawing.
+- **Live**: one frame, a whole liveplanner page (its scripts once per page load, then its realtime socket), at most
+  three such frames on a page across every Plan Board and Screen. Its updates are the plan's own pushes: no request
+  from livehuddle per change, no polling. Where a page has more live boards than places, the rest show their still.
+
+## In the templates
+
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned):
+
+- **Focus Light**: on the working desks of the Virtual Office (seven), the Coworking Space (six), the Team Pod (four),
+  the Company Campus (eight), the Startup HQ (six), the Hotel's Work suites, the Co-working Tower's Hot Desks
+  (twelve), the City Townhouse's Home Office (three) and the Sprint Studio (eight).
+- **Plan Board**: the Virtual Office's Desks, the Team Pod, the Client Lounge's Pitch Room, the Company Campus's Desks,
+  the Startup HQ's Studio, the Co-working Tower's Hot Desks, the Family House's Study, the City Townhouse's Home
+  Office, the Beach Offsite's Beach Hut, the Training Room, the Classroom and the Hackathon Hall; the Sprint Studio's
+  Stand-up Corner, the Onboarding Centre's How We Work and the Mountain Lodge's Workshop Room ([New Space templates](../012-collaboration/new-space-templates.md)).
+- **Calendar Wall**: the Virtual Office's Kitchen, the Coworking Space, the School Quad's two classrooms, the City
+  Townhouse's Kitchen-Diner, the Classroom and the Sprint Studio's Planning Room, beside the Family House's Study.
+- **Signpost**: at path junctions in the Company Campus, the Conference Venue and the Festival Field (three each), the
+  City Park and the Expo Hall, at the gate of the School Quad, the Country Cottage and the Garden Retreat, in the
+  Classroom's Lobby and the Art Gallery's Sculpture Garden; the Onboarding Centre's numbered trail, the Riverside
+  Town's junctions, the Mountain Lodge and the Career Fair.
+- **Team Photo Wall**: the Virtual Office's Reception, the All-Hands Hall's Foyer, the Interview Suite, the Client
+  Lounge, the Hotel's Lobby, the Games Night Den's Hall, the Sports Bar's trophy wall and the Music Hall's Foyer; the
+  Onboarding Centre and the Celebration Hall's Photo Booth.
+- **Suggestion Box**: the Sprint Studio's Retro Room, the Onboarding Centre's Ask Anything and the Celebration Hall's
+  Gift Room join the ones there now.
+
 ## The wire
 
 - **Calendar Wall**: the Notice Board's `notice-pin` and `notice-unpin` element deltas, unchanged, the note's `day`
@@ -151,6 +280,9 @@ A long wooden panel with a brass plate, holding eight picture frames in two rows
   - `DELETE /api/documents/:id/tabs/:tabId/suggestions/:suggestionId`: remove one. Editors only; 204, 404 when it is
     not there.
 - **Signpost** and **Team Photo Wall**: nothing. The signpost reads the tab, the photo wall presence.
+- **Focus Light**: nothing. It reads seats and statuses from presence, which already carries both.
+- **Plan Board**: the element's own fields (`liveItem`, `liveTab` with its name empty, `liveName` empty) through the ordinary
+  element patch, as a Screen's file. The plan's content reaches only the viewer's own frame.
 
 ## Share roles
 
@@ -160,12 +292,25 @@ A long wooden panel with a brass plate, holding eight picture frames in two rows
 | **Participant** | Pins notes signed with its key, unpins its own | Drops notes; never reads any, its own included | Walks            | Sees            |
 | **Viewer**      | Reads the notes                                | Sees the box; drops nothing, reads nothing     | Walks            | Sees            |
 
+| Who             | Focus Light                   | Plan Board                                                                    |
+| --------------- | ----------------------------- | ----------------------------------------------------------------------------- |
+| **Editor**      | Places, moves, deletes it     | Places, moves, resizes, deletes it; chooses or clears the plan; picks a board |
+| **Participant** | Sees it; lights it by sitting | Sees it and opens it large, live only with their own access to the plan       |
+| **Viewer**      | Sees it; lights it by sitting | Sees it and opens it large, live only with their own access to the plan       |
+
+Choosing the plan and its board is editing (`can.edit`). Seeing the plan is each person's own access to it, whatever
+their role in the Space: an Editor who can't open the plan sees **Locked Plan** too.
+
 A Viewer reads a calendar for the reason it reads a Notice Board: it is the Space's content. It drops no suggestion
 because a Viewer adds nothing to a Space; a team that wants visitors' ideas gives them a Participant link.
 
 ## Telemetry ([Telemetry](../017-telemetry/telemetry.md))
 
-- Placing one: `Element · Added · <Kind>` (`Calendar-wall`, `Suggestion-box`, `Signpost`, `Photo-wall`).
+- Placing one: `Element · Added · <Kind>` (`Calendar-wall`, `Suggestion-box`, `Signpost`, `Photo-wall`,
+  `Focus-light`, `Plan-board`).
+- A Plan Board's plan chosen, cleared or a board shown: `Element · Changed · Plan-board`; opening it large:
+  `Canvas · Used · PlanBoardOpen`; its frame going live counts as every live embed does, `Canvas · Used · LiveEmbed`.
+  Never the plan, never who. A Focus Light sends nothing.
 - Pinning or unpinning a calendar note: `Element · Changed · Calendar-wall`; dropping a suggestion:
   `Element · Changed · Suggestion-box`. Never the note, never who.
 
@@ -175,5 +320,9 @@ because a Viewer adds nothing to a Space; a team that wants visitors' ideas give
   a link to an outside calendar.
 - Replying to a suggestion, voting on one, or telling its writer it was read.
 - A signpost whose places an Editor picks, or arrows that point to another tab.
+- A Focus Light set by hand, one that follows a person to any desk, a schedule (focus hours) or a light for the
+  Phone Booth's call.
+- A Plan Board that edits the plan in place (it is read-only, as every live embed), shows a board of another app, or
+  draws the plan's cards in the 3D scene.
 - A photo wall of the Space's members, uploaded photos, or a wall that remembers who was in. Who was in a tab and
   when is the room's own record, not a piece: [Tab attendance](../012-collaboration/tab-attendance.md).

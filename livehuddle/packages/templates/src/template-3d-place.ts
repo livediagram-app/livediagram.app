@@ -7,6 +7,7 @@
 // Pure: each call returns a fresh OfficePiece.
 
 import {
+  PIECE_VARIANT_SIZES,
   SHAPE_DEFAULT_SIZE,
   footprintFractions,
   modelBackFraction,
@@ -31,11 +32,13 @@ const HANG_INSET = 4;
 const HUNG = new Set([
   'screen',
   'notice-board',
+  'whiteboard',
   'room-sign',
   'world-clock',
   'dartboard',
   'calendar-wall',
   'photo-wall',
+  'plan-board',
   'hand-dryer',
 ]);
 
@@ -44,10 +47,16 @@ const OPPOSITE: Record<WallSide, ChairFacing> = { n: 's', s: 'n', e: 'w', w: 'e'
 const QUARTER: Record<ChairFacing, number> = { n: 0, e: 1, s: 2, w: 3 };
 
 /** A piece's box at a facing: its turned drawing's size, as turning it in the editor gives it. */
-export function boxAt(kind: ShapeKind, facing: ChairFacing = 'n'): { w: number; h: number } {
-  // From the kind's default size, never createShape: a template's tables may be built at a module's top level, where
-  // a Worker forbids the random id createShape draws.
-  const made = { shape: kind, x: 0, y: 0, ...SHAPE_DEFAULT_SIZE[kind] };
+export function boxAt(
+  kind: ShapeKind,
+  facing: ChairFacing = 'n',
+  variant?: string,
+): { w: number; h: number } {
+  // From the kind's default size (a Double Bed's own, which it is placed at), never createShape: a template's tables
+  // may be built at a module's top level, where a Worker forbids the random id createShape draws. Other sized types (a
+  // Screen, a Poster) are placed at their default and given their size after (template-place-parts.ts hangSized).
+  const sized = kind === 'bed' && variant ? PIECE_VARIANT_SIZES[kind]?.[variant] : undefined;
+  const made = { shape: kind, x: 0, y: 0, ...(sized ?? SHAPE_DEFAULT_SIZE[kind]) };
   const turned = turnsWithFacing(kind) ? turnPiece(made, facing) : made;
   return { w: Math.round(turned.width), h: Math.round(turned.height) };
 }
@@ -129,9 +138,10 @@ function onWall(
   at: number,
   room: Room,
   inward: boolean,
+  variant?: string,
 ): Placed & { facing: ChairFacing; size: { w: number; h: number } } {
   const facing: ChairFacing = inward ? side : OPPOSITE[side];
-  const size = boxAt(kind, facing);
+  const size = boxAt(kind, facing, variant);
   if (mountsOnWall(kind)) {
     const hung = HUNG.has(kind);
     const along = side === 'n' || side === 's' ? at - size.w / 2 : at - size.h / 2;
@@ -194,7 +204,7 @@ export function against(
   room: Room,
   extra: Extra = {},
 ): OfficePiece {
-  const p = onWall(kind, side, at, room, true);
+  const p = onWall(kind, side, at, room, true, extra.variant);
   return piece(kind, p.x, p.y, p.facing, extra);
 }
 
@@ -214,7 +224,7 @@ export function outside(
   at: number,
   extra: Extra = {},
 ): OfficePiece {
-  const p = onWall(kind, side, at, room, false);
+  const p = onWall(kind, side, at, room, false, extra.variant);
   return piece(kind, room.x + p.x, room.y + p.y, p.facing, extra);
 }
 
@@ -232,7 +242,7 @@ export function standAt(
   facing: ChairFacing = 'n',
   extra: Extra = {},
 ): OfficePiece {
-  const size = boxAt(kind, facing);
+  const size = boxAt(kind, facing, extra.variant);
   const foot = footIn(kind, facing, size.w, size.h);
   return piece(kind, x - (foot.x0 + foot.x1) / 2, y - (foot.y0 + foot.y1) / 2, facing, extra);
 }

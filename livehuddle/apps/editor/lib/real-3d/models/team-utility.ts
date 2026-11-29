@@ -1,0 +1,75 @@
+// Real 3D's team utility pieces (docs/specs/009-elements/team-pieces.md "Focus Light", "Plan Board"; 3d-engine.md
+// "Block models"): the Focus Light standing on its desk's top, its frosted dome off (the lit dome is drawn over it by
+// the scene's one focus-light mesh, components/canvas/real-3d/focus-lights.ts), and the Plan Board hung on its wall,
+// an aluminium-framed whiteboard showing its still of blank columns (the plan itself is a page, never the scene's).
+// Pure: no three.js, no DOM.
+import { FOCUS_LIGHT_TONES, TEAM_UTILITY_TONES } from '@livehuddle/document';
+import { parseColour } from '../mesh-builder';
+import { KIND_HEIGHT, type ModelTable } from './kit';
+import { BOARD, onFace, wallY } from './outdoor-kit';
+
+const T = TEAM_UTILITY_TONES;
+const c = parseColour;
+
+/** Where a Focus Light stands: on a Desk's top, as the Desk Lamp does. */
+export const FOCUS_LIGHT_DESK_Z = KIND_HEIGHT.desk!;
+/** The dome's middle and radius, as built (before the scene's rise): where the lit dome is drawn over it. */
+export const FOCUS_LIGHT_DOME_Z = FOCUS_LIGHT_DESK_Z + 10;
+export const FOCUS_LIGHT_DOME_R = 4.4;
+
+export const TEAM_UTILITY_MODELS: ModelTable = {
+  'focus-light': (m) => {
+    // A round walnut base, a brass collar and stem, and a frosted dome: low poly, a handful of rings.
+    const z = FOCUS_LIGHT_DESK_Z;
+    m.cylinder(0, 0, z, z + 2, 5.4, 5, c(T.walnut), { segments: 16, caps: true });
+    m.cylinder(0, 0, z + 2, z + 3.2, 2.6, 2.4, c(T.brassDeep), { segments: 12 });
+    m.cylinder(0, 0, z + 3.2, z + FOCUS_LIGHT_DOME_Z - FOCUS_LIGHT_DESK_Z, 0.9, 0.9, c(T.brass), {
+      segments: 8,
+    });
+    m.sphere(
+      0,
+      0,
+      FOCUS_LIGHT_DOME_Z,
+      FOCUS_LIGHT_DOME_R,
+      FOCUS_LIGHT_DOME_R,
+      FOCUS_LIGHT_DOME_R,
+      c(FOCUS_LIGHT_TONES.off),
+      {
+        segments: 14,
+        rings: 6,
+        from: 0.5,
+      },
+    );
+  },
+
+  'plan-board': (m, { f }) => {
+    // An aluminium frame round a white face, a header strip, three blank columns of blank cards and a marker tray.
+    const y = wallY(f.D);
+    const hw = f.W / 2 - 4;
+    const z0 = 44;
+    const z1 = z0 + KIND_HEIGHT['plan-board']!;
+    const yb = y + BOARD;
+    m.b(-hw, y, z0, hw, yb, z1, c(T.frame));
+    m.b(-hw + 3, yb, z0 + 3, hw - 3, yb + 0.5, z1 - 3, c(T.face), { bare: true });
+    // The face's white, unlit so it reads white under any light (board-faces.ts), under the strip and the columns.
+    m.picture(-hw + 3, yb + 0.52, z0 + 3, hw - 3, z1 - 3);
+    onFace(m, yb + 0.5, -hw + 4, z1 - 15, hw - 4, z1 - 4, c(T.header), 0.3);
+    const cols = 3;
+    const gap = 5;
+    const colW = (2 * hw - 8 - gap * (cols + 1)) / cols;
+    for (let i = 0; i < cols; i++) {
+      const x0 = -hw + 4 + gap + i * (colW + gap);
+      onFace(m, yb + 0.5, x0, z0 + 6, x0 + colW, z1 - 19, c(T.column), 0.3);
+      for (let k = 0; k < 3; k++) {
+        const top = z1 - 24 - k * 16;
+        onFace(m, yb + 0.8, x0 + 3, top - 11, x0 + colW - 3, top, c(T.card), 0.3);
+      }
+    }
+    // The marker tray along the foot, two markers on it.
+    m.b(-hw * 0.75, yb, z0 - 3, hw * 0.75, yb + 4, z0, c(T.tray));
+    m.b(-hw * 0.6, yb + 0.6, z0, -hw * 0.6 + 14, yb + 3.2, z0 + 2, c(T.markerBlue), { bare: true });
+    m.b(-hw * 0.6 + 18, yb + 0.6, z0, -hw * 0.6 + 32, yb + 3.2, z0 + 2, c(T.markerRed), {
+      bare: true,
+    });
+  },
+};

@@ -21,7 +21,8 @@ import { RequestAccessButton } from '@liveworkspace/workbench/components/request
 import { useDeferredAuth } from '@liveworkspace/workbench/components/providers/deferred-auth';
 import { ReaderShell } from './ReaderShell';
 import { SCREEN_FRAME_SANDBOX } from './ScreenFileFace';
-import { screenWords as words } from './screen-words';
+import { screenWords } from './screen-words';
+import type { OverlayWords } from './plan-board-words';
 
 const OpenGlyph = lucideGlyph(lucideExternalLink, 15);
 const ShowGlyph = lucideGlyph(lucidePresentation, 15);
@@ -39,13 +40,17 @@ export function ScreenFileOverlay({
   canShowTab,
   onShowTab,
   onClose,
+  copy,
 }: {
   file: ScreenFile;
   // An Editor of the Space: may put the tab the frame shows on the Screen.
   canShowTab: boolean;
   onShowTab: (tab: LiveTab) => void;
   onClose: () => void;
+  // Another host's words (the Plan Board's, which never names its plan); the Screen's when absent.
+  copy?: OverlayWords;
 }) {
+  const words: OverlayWords = copy ?? screenWords;
   const frameRef = useRef<HTMLIFrameElement>(null);
   // The tab the Screen showed as it opened: the frame opens on it, and a later choice never reloads the frame.
   const [openedOn] = useState(() => file.liveTab ?? null);

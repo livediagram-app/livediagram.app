@@ -90,11 +90,11 @@ export const LANDING_SECTIONS: LandingSection[] = [
     description:
       'Walk into a Space as your own little character and see it stand up around you in 3D, with a host at the door to greet you. Find the team round the table and talk it through: status above your head, a speech bubble for a quick hello, a cheer when it goes well.',
     metaDescription:
-      'Walk into a Space as your own character and see it in 3D: thirty-two offices, campuses, halls and homes to meet in, with status, bubbles and reactions.',
+      'Walk into a Space as your own character and see it in 3D: forty offices, campuses, halls, towns and homes to meet in, with status, bubbles and reactions.',
     highlights: [
       'Walk in as yourself',
       'See the Space in 3D',
-      'Thirty-two Spaces to start from',
+      'Forty Spaces to start from',
       'A host at the door',
     ],
     items: [
@@ -126,7 +126,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         art: <FourSpacesArt />,
         href: '/help/palette/virtual-office/',
         group: 'Rooms to meet in',
-        title: 'Thirty-two Spaces to start from',
+        title: 'Forty Spaces to start from',
         description:
           'Open a Virtual Office of rooms either side of a corridor, a Team Pod with a board for the week, an All-Hands Hall facing a stage, a whole Company Campus, a house with stairs between its floors, a games room, a Festival Field or an Art Gallery. Each has an Avatar Pad to arrive on and is ready to walk into, with no floor plan to draw first.',
       },

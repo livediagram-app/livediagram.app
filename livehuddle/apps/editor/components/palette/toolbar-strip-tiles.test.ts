@@ -61,15 +61,21 @@ describe('stripTilesFor', () => {
 
   // "Fixed dividers": each category's groups, between the tiles shown.
   it('divides Perks into its groups', () => {
-    expect([...stripTilesFor('collab-amenities', NONE).dividersAfter]).toContain(
-      'tools:umbrella-stand',
-    );
+    // Office fills the strip (its last tile, the Fish Tank, is behind More), so no divider ends the strip; the
+    // flyout divides Perks into its groups.
+    const perks = stripTilesFor('collab-amenities', NONE);
+    expect(perks.tiles.map((t) => t.id)).toContain('tools:umbrella-stand');
+    expect([...perks.dividersAfter]).not.toContain(perks.tiles[perks.tiles.length - 1]!.id);
   });
 
   it('gives a divided category one tile less when it overflows, to make room', () => {
-    const perks = stripTilesFor('collab-amenities', NONE);
-    expect(perks.hasMore).toBe(true);
-    expect(perks.tiles).toHaveLength(STRIP_TILE_LIMIT - 1);
+    // Perks' tiles with a divider inside the strip (its Office group alone now fills the strip, so one is made).
+    const tiles = tilesForCategory('collab-amenities').map((t, i) =>
+      i === 3 ? { ...t, dividerAfter: true as const } : { ...t, dividerAfter: undefined },
+    );
+    const divided = stripTilesFor('popular', { ...NONE, tiles });
+    expect(divided.hasMore).toBe(true);
+    expect(divided.tiles).toHaveLength(STRIP_TILE_LIMIT - 1);
   });
 
   it('spends part-tile slack on a divider rather than a whole tile', () => {

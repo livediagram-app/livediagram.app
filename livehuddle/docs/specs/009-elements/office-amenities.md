@@ -21,14 +21,18 @@ a feature of its own: it is furniture, drawn well, that makes the rest believabl
 All in **Perks** (`collab-amenities`), which splits into three named groups in the flyout, each ending on a divider
 ([Category flyout](../010-palette/palette-top-level-categories.md#the-space-categories)):
 
-| Group        | Tiles, in order                                                                                          |
-| ------------ | -------------------------------------------------------------------------------------------------------- |
-| **Office**   | Plant, Bookshelf, Floor Lamp, Table Lamp, Desk Lamp, Printer, Copier, Lockers, Coat Rack, Umbrella Stand |
-| **Kitchen**  | Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle  |
-| **Restroom** | Restroom (the room preset), Toilet Cubicle, Washbasin, Hand Dryer                                        |
+| Group        | Tiles, in order                                                                                                                                    |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Office**   | Plant, Bookshelf, Floor Lamp, Table Lamp, Desk Lamp, Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Fish Tank ([its own spec](fish-tank.md)) |
+| **Kitchen**  | Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                            |
+| **Restroom** | Restroom (the room preset), Toilet Cubicle, Washbasin, Hand Dryer                                                                                  |
+
+The **Street Lamp**, an outdoor lamp, lives in **Garden** (`collab-garden`), first in its **Lights** group with the
+other [outdoor lights](outdoor-lights.md).
 
 Shape kinds: `printer`, `copier`, `kitchen-counter`, `kitchen-sink`, `fridge`, `microwave`, `kettle`, `lockers`,
-`coat-rack`, `umbrella-stand`, `toilet-cubicle`, `washbasin`, `hand-dryer`, `floor-lamp`, `table-lamp`, `desk-lamp`.
+`coat-rack`, `umbrella-stand`, `toilet-cubicle`, `washbasin`, `hand-dryer`, `floor-lamp`, `table-lamp`, `desk-lamp`,
+`street-lamp`.
 The Restroom is not a kind: it is a Room.
 
 ## How each one walks
@@ -51,6 +55,7 @@ The Restroom is not a kind: it is a Room.
 | Floor Lamp      | 48 × 136     | Scenery: its round base blocks; the pole and the shade above it never do                    |
 | Table Lamp      | 36 × 48      | Stands on a desk, a table or a counter, as the Microwave: never blocks, never a destination |
 | Desk Lamp       | 36 × 44      | Stands on a desk, as the Table Lamp                                                         |
+| Street Lamp     | 44 × 176     | Scenery: its round plinth blocks; the post and the lantern above it never do                |
 
 - **Scenery** blocks as the [Plant](office.md#plant-bookshelf) does: a solid footprint, a character inside one walks
   out of it and never deeper in. The drawing above the footprint never blocks; a character in front of it is drawn in
@@ -58,8 +63,8 @@ The Restroom is not a kind: it is a Room.
 - **Turned**, each blocks with the ground under its turned drawing: from behind where it does from the front; on its
   side the base along its length (a bank of Lockers blocks along the wall it stands against), and a Kitchen Counter's,
   a Kitchen Sink's and a Toilet Cubicle's whole length, so a run of them turned onto a side wall is one barrier.
-- **On a counter**: the Microwave and the Kettle are drawn to stand on a Kitchen Counter's worktop when placed over
-  its top edge (their base level with the worktop's middle). They have no footprint and are never what you stand on,
+- **On a counter**: the Microwave, the Kettle and the Coffee Machine are drawn to stand on a Kitchen Counter's worktop
+  when placed over its top edge (their base level with the worktop's middle, `counterTopY`). They have no footprint and are never what you stand on,
   exactly as a wall piece, so a click on one walks you to the clicked point, as a click on the counter does.
 - A Microwave or a Kettle turned the same way as the counter under it stands on its worktop too: from behind its base
   is on the same line as from the front, and on its side its base is centred across the worktop (`counterSideX`),
@@ -114,6 +119,12 @@ than a room of plants.
   at the desk with its lit rim, throwing its pool of light on the desk in front.
 - The shades and the light are always warm; the Floor Lamp's brass is its own; the Table Lamp's base and the Desk
   Lamp's base, arms and head take the theme (the piece's own colour, else a wash of its stroke), as the machines do.
+- **Street Lamp**: a lamp for a path, a street or a car park: a dark cast-iron post on a round plinth, a scrolled
+  bracket under a four-sided lantern with a pointed cap and a finial, its glass a soft warm cream. By day it stands
+  unlit; from golden evening on its lantern glows, a strong warm halo shines round it and it throws a wide warm pool
+  on the ground (the owner, 2026-11-28: "not very bright at night"), the measure every outdoor light is lit to
+  ([Sky, light and weather](../008-canvas/sky-and-weather.md#time-of-day)). Its iron is its own (`#2f3b36`), it takes no theme.
+- **After dark** every lamp glows brighter and throws its pool of light on the night floor (the same page).
 - **Turned**: a lamp reads the same from every side and does not turn.
 - **In 3D** ([3D engine](../008-canvas/3d-engine.md#block-models)): turned shapes (the base and shade lathed, the pole
   and arms round rods), the shade open at top and bottom with its inside lit brighter than its outside, a bulb in it,
@@ -190,6 +201,16 @@ The palette's **Restroom** tile places a whole restroom in one go, a [Room](offi
   Lockers along its front; the **Cafe** a Fridge; **Level 2** a **Restroom** (two cubicles, a hand dryer, two
   basins), its door onto the open floor, signed like every room there.
 
+- **Company Campus**: Street Lamps along its road.
+
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned), by its rules ([Light indoors](../012-collaboration/immersive-templates.md#light-indoors)):
+a **Floor Lamp** beside the sofas and reading seats of nearly every Space; a **Desk Lamp** on the study and teachers'
+desks (the Focus Library's six, the School Quad, the Classroom, the Hotel's Business Centre, the Co-working Tower's
+Quiet Room, the homes' studies and studios); a **Table Lamp** only on a desk or a table (the Hotel's Lobby Bar and
+Classic suites, the Family House's Kitchen, the City Townhouse's Kitchen-Diner, the Cafe); and a **Street Lamp** by
+every Road, Bus Stop and Car Park (the Company Campus, the Conference Venue, the Startup HQ, the School Quad, the City
+Townhouse, the City Park, the Festival Field, the Cafe, the Expo Hall, the Music Hall, the Riverside Town).
+
 ## Share roles
 
 - **Editor**: places, moves, recolours and deletes every piece, and places the Restroom preset.
@@ -202,7 +223,7 @@ Nothing here stores anything but the elements themselves: no state, no delta, no
 
 - Placing one: `Element · Added · <Kind>` (`Printer`, `Copier`, `Kitchen-counter`, `Kitchen-sink`, `Fridge`,
   `Microwave`, `Kettle`, `Lockers`, `Coat-rack`, `Umbrella-stand`, `Toilet-cubicle`, `Washbasin`, `Hand-dryer`,
-  `Floor-lamp`, `Table-lamp`, `Desk-lamp`).
+  `Floor-lamp`, `Table-lamp`, `Desk-lamp`, `Street-lamp`).
 - Placing the Restroom preset: `Element · Added · Room`, as any Room (the preset is a Room).
 
 ## Export

@@ -69,6 +69,8 @@ const ON_TOP: Record<string, readonly string[]> = {
   'coffee-machine': ['kitchen-counter', 'kitchen-sink', 'bar'],
   'table-lamp': ['desk', 'meeting-table', 'hot-desk', 'standing-desk'],
   'desk-lamp': ['desk', 'meeting-table', 'hot-desk', 'standing-desk'],
+  // The Focus Light stands on its desk (team-pieces.md "Focus Light").
+  'focus-light': ['desk', 'hot-desk', 'standing-desk'],
   podium: ['stage-curtains'],
 };
 const onTop = (a: string, b: string) => !!ON_TOP[a]?.includes(b) || !!ON_TOP[b]?.includes(a);
@@ -94,6 +96,7 @@ const TABLES = new Set([
   'kitchen-counter',
   'campfire',
   'ping-pong-table',
+  'chess-table',
 ]);
 // What a seat may look at from across the floor.
 const SIGHTS = new Set([
@@ -111,6 +114,11 @@ const SIGHTS = new Set([
   'bean-bag',
   'jukebox',
   'podium',
+  'karaoke-mic',
+  'balloons',
+  'garden-bed',
+  // The Fish Tank (docs/specs/009-elements/fish-tank.md): something to watch.
+  'fish-tank',
 ]);
 // The seats the facing rule reads: the ones a character sits on facing out of them. A desk, a table, a pod or a booth
 // is its own table.
@@ -123,6 +131,8 @@ const USED = new Set([
   'reception-desk',
   'bookshelf',
   'notice-board',
+  'whiteboard',
+  'whiteboard-easel',
   'suggestion-box',
   'directory',
   'elevator',
@@ -137,6 +147,9 @@ const USED = new Set([
   'pool-table',
   'foosball-table',
   'ping-pong-table',
+  'chess-table',
+  'karaoke-mic',
+  'garden-bed',
 ]);
 
 const shapesOf = (els: readonly Element[]) =>
@@ -650,12 +663,15 @@ export const INDOOR_ONLY: ReadonlySet<string> = new Set([
   'copier',
   'lockers',
   'coat-rack',
+  'fish-tank',
   'toilet-cubicle',
   'washbasin',
   'floor-lamp',
   'nap-pod',
   'treadmill',
   'weight-bench',
+  // The Bed (docs/specs/009-elements/bed.md "Indoor only").
+  'bed',
 ]);
 
 // Pieces that are a small room of their own: what stands in one is indoors.
@@ -663,7 +679,7 @@ const ENCLOSES = new Set(['office-pod', 'phone-booth']);
 
 // A site out of doors: a lawn, or paths across sand or a roof. Out of its rooms is open air; a building's floor with no
 // lawn or path (a lobby, an open-plan office) is indoors all over.
-const OPEN_AIR = new Set(['grass', 'garden-path', 'road']);
+const OPEN_AIR = new Set(['grass', 'garden-path', 'road', 'river', 'train-line']);
 
 function indoorRule(els: readonly Element[], pieces: readonly Piece[], out: FitIssue[]): void {
   if (!shapesOf(els).some((e) => OPEN_AIR.has(e.shape))) return;
@@ -680,11 +696,13 @@ function indoorRule(els: readonly Element[], pieces: readonly Piece[], out: FitI
 // --- Rule 7: roads out of doors ------------------------------------------------------------------------------------
 
 // A Road is for outside (docs/specs/009-elements/road.md "Out of doors only"): no car drives through an office.
+const OUTDOOR_ONLY = new Set(['road', 'river', 'train-line', 'bus-stop', 'food-truck']);
 function outdoorRule(els: readonly Element[], out: FitIssue[]): void {
   for (const r of shapesOf(els)) {
-    if (r.shape !== 'road') continue;
+    // So are the River, the Train Line, the Bus Stop and the Food Truck (water-and-transport.md).
+    if (!OUTDOOR_ONLY.has(r.shape)) continue;
     if (roomAt(els, { x: r.x + r.width / 2, y: r.y + r.height / 2 }))
-      out.push({ rule: 'outdoor', message: `${r.id} (road) lies indoors` });
+      out.push({ rule: 'outdoor', message: `${r.id} (${r.shape}) lies indoors` });
   }
 }
 

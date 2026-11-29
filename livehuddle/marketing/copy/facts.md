@@ -33,10 +33,12 @@ The unit of value is the group in the room.
 
 ## What it does
 
-- Spaces: 31 templates (Blank Space, offices such as the Virtual Office, Team
-  Pod, Interview Suite and Client Lounge, events such as the All-Hands Hall,
-  Classroom and Hackathon Hall, the Campus templates (Company Campus, Startup HQ,
-  School Quad, Co-working Tower), the Venues (Conference Venue, Hotel and
+- Spaces: 41 templates (Blank Space, offices such as the Virtual Office, Team
+  Pod, Sprint Studio, Onboarding Centre, Interview Suite and Client Lounge,
+  events such as the All-Hands Hall, Networking Mixer, Career Fair, Classroom
+  and Hackathon Hall, the Celebration Hall, the Campus templates (Company
+  Campus, Startup HQ, School Quad, Co-working Tower, Riverside Town), the
+  Mountain Lodge, the Venues (Conference Venue, Hotel and
   Suites, Music Hall, Festival Field), the Games Rooms (Arcade Lounge, Games Night Den, Sports
   Bar), the Homes (Family House, City Townhouse, Country Cottage), Expo Hall,
   Beach Offsite, bars, gardens and more), many with several floors, and

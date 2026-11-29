@@ -40,7 +40,8 @@ describe('what turns', () => {
   });
 
   // A Road is drawn to its size (docs/specs/009-elements/road.md): it turns as a box, with no drawings to pick.
-  const DRAWN_TO_SIZE = new Set(['road']);
+  // So are the River, the Bridge and the Train Line (water-and-transport.md).
+  const DRAWN_TO_SIZE = new Set(['road', 'river', 'bridge', 'train-line', 'festoon-lights']);
   it('draws every piece that turns from three drawings', () => {
     for (const kind of TURNING_SHAPES) {
       if (DRAWN_TO_SIZE.has(kind)) continue;

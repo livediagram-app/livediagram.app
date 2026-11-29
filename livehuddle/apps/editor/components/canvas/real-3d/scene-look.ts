@@ -5,6 +5,7 @@
 // One light for everyone, fixed to the world (never to a camera), so every viewer sees the same shading.
 
 import * as THREE from 'three';
+import { patchRoomLight } from './room-light';
 
 /** How far round the sun's target its shadows reach, in canvas px. */
 export const SUN_REACH = 1100;
@@ -13,6 +14,10 @@ export const SUN_FROM = { x: -620, y: 560, z: 1050 } as const;
 
 export type Look = {
   sun: THREE.DirectionalLight;
+  /** The cooler sky light (the time of day sets it, sky-light.ts). */
+  sky: THREE.HemisphereLight;
+  /** Where the sun stands from its target now: SUN_FROM by day (the time of day moves it, sky-light.ts). */
+  from: { x: number; y: number; z: number };
   /** A see-through plane on the floor that catches the shadows (the floor itself is the DOM's). */
   catcher: THREE.Mesh;
   mats: {
@@ -74,6 +79,8 @@ export function createLook(
   renderer: THREE.WebGLRenderer,
   opts: { software?: boolean } = {},
 ): Look {
+  // The rooms' ceiling light and the lit-from-within parts' glow (room-light.ts), patched in before anything compiles.
+  patchRoomLight();
   renderer.shadowMap.enabled = true;
   // PCF, which three (0.18x) swaps a PCFSoftShadowMap for at its first draw anyway: set before anything compiles, so
   // the programs compiled ahead of that draw (shader-warmup.ts) are the ones it uses.
@@ -100,7 +107,8 @@ export function createLook(
   sc.far = 4000;
   const catcher = new THREE.Mesh(
     new THREE.PlaneGeometry(SUN_REACH * 2, SUN_REACH * 2),
-    new THREE.ShadowMaterial({ color: 0x1c2433, opacity: 0.34 }),
+    // Both sides: the stage's projection mirrors the floor, so the catcher is seen from its back.
+    new THREE.ShadowMaterial({ color: 0x1c2433, opacity: 0.34, side: THREE.DoubleSide }),
   );
   catcher.receiveShadow = true;
   catcher.frustumCulled = false;
@@ -119,14 +127,17 @@ export function createLook(
     glass: litMaterial({ transparent: true, opacity: 0.22, depthWrite: false }),
     figure: litMaterial(),
   };
+  const from = { x: SUN_FROM.x, y: SUN_FROM.y, z: SUN_FROM.z };
   const follow = (x: number, y: number) => {
     sun.target.position.set(x, y, 0);
-    sun.position.set(x + SUN_FROM.x, y + SUN_FROM.y, SUN_FROM.z);
+    sun.position.set(x + from.x, y + from.y, from.z);
     catcher.position.set(x, y, 0.3);
   };
   follow(0, 0);
   return {
     sun,
+    sky,
+    from,
     catcher,
     mats,
     follow,

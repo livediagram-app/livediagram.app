@@ -47,7 +47,7 @@ import { avatarScale } from '@livehuddle/avatar/config';
 import { useAvatarActionKeys } from '@livehuddle/avatar/hooks/useAvatarActionKeys';
 import { useAvatarWalk } from '@livehuddle/avatar/hooks/useAvatarWalk';
 import { avatarSpawnFromButton, type AvatarPoint } from '@livehuddle/avatar/walk';
-import { seatsACharacter, drinkFrom, type DrinkKind } from '@livehuddle/document';
+import { seatsACharacter, drinkFromNow, type DrinkKind } from '@livehuddle/document';
 import { closePods } from '@livehuddle/avatar/pod';
 
 // Which machine a drink came from, as the telemetry names it (docs/specs/009-elements/office.md "Telemetry").
@@ -228,7 +228,8 @@ export function useCanvasAvatar({
     // A water cooler or a coffee machine (docs/specs/009-elements/office.md "Using it"): a drink in the hand,
     // and the machine answers on your screen.
     onWalkIntoDrink: (element) => {
-      const drink = drinkFrom(element.shape);
+      // A Food Truck gives one only while it is open (water-and-transport.md "Food Truck").
+      const drink = drinkFromNow(element.shape, new Date());
       if (!drink) return;
       avatarRef.current?.giveDrink(drink);
       answerMachine(element.id);

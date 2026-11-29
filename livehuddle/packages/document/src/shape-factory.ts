@@ -17,6 +17,9 @@ import { DEFAULT_SEATING_FACING } from './seating';
 import { FENCE_DEFAULT_SIZE } from '@livehuddle/avatar/fence';
 import { AVATAR_PAD_DEFAULT_SIZE } from '@livehuddle/avatar/pad-art';
 import type { ShapeElement, ShapeKind } from './index';
+import { GATHERING_SIZE, isGatheringShape } from './gathering-kinds';
+import { WHITEBOARD_SIZE, isWhiteboardShape } from './whiteboard-kinds';
+import { TEAM_UTILITY_SIZE, isTeamUtilityShape } from './team-utility-kinds';
 
 // --- Factories -------------------------------------------------------------
 
@@ -98,6 +101,12 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   'garden-umbrella': { width: 120, height: 152 },
   fountain: { width: 136, height: 120 },
   pond: { width: 240, height: 152 },
+  // Water and transport (docs/specs/009-elements/water-and-transport.md): long pieces either way, fixed drawings.
+  river: { width: 480, height: 160 },
+  bridge: { width: 96, height: 240 },
+  'train-line': { width: 640, height: 96 },
+  'bus-stop': { width: 160, height: 96 },
+  'food-truck': { width: 192, height: 112 },
   'pool-table': { width: 200, height: 128 },
   'foosball-table': { width: 168, height: 104 },
   dartboard: { width: 80, height: 96 },
@@ -110,6 +119,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   lockers: { width: 136, height: 132 },
   'coat-rack': { width: 56, height: 128 },
   'umbrella-stand': { width: 40, height: 64 },
+  // The Fish Tank (docs/specs/009-elements/fish-tank.md).
+  'fish-tank': { width: 112, height: 104 },
   'kitchen-counter': { width: 112, height: 88 },
   'kitchen-sink': { width: 112, height: 88 },
   fridge: { width: 72, height: 136 },
@@ -122,6 +133,13 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   'floor-lamp': { width: 48, height: 136 },
   'table-lamp': { width: 36, height: 48 },
   'desk-lamp': { width: 36, height: 44 },
+  'street-lamp': { width: 44, height: 176 },
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  lamppost: { width: 72, height: 184 },
+  'festoon-lights': { width: 320, height: 96 },
+  'bollard-light': { width: 24, height: 48 },
+  lantern: { width: 32, height: 52 },
+  'garden-torch': { width: 24, height: 120 },
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   pillar: { width: 48, height: 152 },
   column: { width: 64, height: 168 },
@@ -139,11 +157,18 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   'hot-desk': { width: 120, height: 112 },
   'pet-bed': { width: 72, height: 48 },
   'reception-desk': { width: 200, height: 112 },
+  // The Bed (docs/specs/009-elements/bed.md, D310): the Single's size.
+  bed: { width: 112, height: 184 },
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall': { width: 200, height: 160 },
   'suggestion-box': { width: 64, height: 112 },
   signpost: { width: 120, height: 144 },
   'photo-wall': { width: 176, height: 112 },
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  ...GATHERING_SIZE,
+  ...WHITEBOARD_SIZE,
+  // The team utility pieces (docs/specs/009-elements/team-pieces.md).
+  ...TEAM_UTILITY_SIZE,
   // The Poster (docs/specs/009-elements/poster.md): portrait, any size.
   poster: { width: 56, height: 76 },
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md).
@@ -285,7 +310,12 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
     kind === 'grass' ||
     kind === 'garden-fence' ||
     kind === 'pond' ||
-    kind === 'swimming-pool'
+    kind === 'river' ||
+    kind === 'bridge' ||
+    kind === 'train-line' ||
+    kind === 'swimming-pool' ||
+    // Festoon Lights (docs/specs/009-elements/outdoor-lights.md) are drawn to their size, stretched between two poles.
+    kind === 'festoon-lights'
   ) {
     return { ...base, label: '' };
   }
@@ -319,6 +349,8 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'hammock' ||
       kind === 'garden-umbrella' ||
       kind === 'fountain' ||
+      kind === 'bus-stop' ||
+      kind === 'food-truck' ||
       kind === 'pool-table' ||
       kind === 'foosball-table' ||
       kind === 'dartboard' ||
@@ -330,6 +362,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'lockers' ||
       kind === 'coat-rack' ||
       kind === 'umbrella-stand' ||
+      kind === 'fish-tank' ||
       kind === 'kitchen-counter' ||
       kind === 'kitchen-sink' ||
       kind === 'fridge' ||
@@ -341,6 +374,12 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'floor-lamp' ||
       kind === 'table-lamp' ||
       kind === 'desk-lamp' ||
+      kind === 'street-lamp' ||
+      // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+      kind === 'lamppost' ||
+      kind === 'bollard-light' ||
+      kind === 'lantern' ||
+      kind === 'garden-torch' ||
       kind === 'pillar' ||
       kind === 'column' ||
       kind === 'car-park' ||
@@ -355,10 +394,14 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'hot-desk' ||
       kind === 'pet-bed' ||
       kind === 'reception-desk' ||
+      kind === 'bed' ||
       kind === 'calendar-wall' ||
       kind === 'suggestion-box' ||
       kind === 'signpost' ||
       kind === 'photo-wall' ||
+      isGatheringShape(kind) ||
+      isWhiteboardShape(kind) ||
+      isTeamUtilityShape(kind) ||
       // Stairs (docs/specs/009-elements/stairs.md) carry no name.
       kind === 'stairs'
         ? { label: '' }

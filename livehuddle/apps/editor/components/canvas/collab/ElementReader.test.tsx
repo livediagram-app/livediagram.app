@@ -10,6 +10,14 @@ const box = (over: Record<string, unknown>) =>
 const noop = () => {};
 
 describe('ElementReader', () => {
+  it('titles a Plan Board with no plan in Title Case under its own illustrated header', () => {
+    const { container } = render(
+      <ElementReader element={box({ type: 'shape', shape: 'plan-board' })} onClose={noop} />,
+    );
+    expect(screen.getByRole('dialog', { name: 'Plan Board' })).toBeTruthy();
+    expect(container.ownerDocument.querySelector('[data-plan-board-art]')).toBeTruthy();
+  });
+
   it("reads a sticky's words at reading size, with nothing pressable but Close", () => {
     render(
       <ElementReader element={box({ type: 'sticky', label: 'Ship on Friday' })} onClose={noop} />,

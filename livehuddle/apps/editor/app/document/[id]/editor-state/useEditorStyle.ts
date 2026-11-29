@@ -66,6 +66,7 @@ export function useEditorStyle({
     setStageSelected,
     setScreenSourceSelected,
     setScreenSourceOf,
+    setPlanBoardSourceOf,
     setPadReceptionistSelected,
     setPadReceptionistOf,
     setJukeboxSourceSelected,
@@ -109,7 +110,7 @@ export function useEditorStyle({
   });
 
   // A room's Add Room Sign (docs/specs/009-elements/office.md "The name").
-  const { addRoomSign } = useRoomSignAdder({
+  const { addRoomSign, addSignsToEveryRoom } = useRoomSignAdder({
     elements: () => activeTab.elements,
     commit,
     setSelectedId,
@@ -119,6 +120,7 @@ export function useEditorStyle({
     lockSelected,
     view: {
       addRoomSign,
+      addSignsToEveryRoom,
       lockSelected,
       unlockElement,
       unlockAll,
@@ -133,6 +135,7 @@ export function useEditorStyle({
       setStageSelected,
       setScreenSourceSelected,
       setScreenSourceOf,
+      setPlanBoardSourceOf,
       setPadReceptionistSelected,
       setPadReceptionistOf,
       setJukeboxSourceSelected,

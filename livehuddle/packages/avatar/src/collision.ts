@@ -15,6 +15,7 @@ import { cutByDoors, doorLine } from './room-outline';
 import { corridorWalls } from './corridor';
 import { podWalls } from './pod';
 import { isSceneShape, type AvatarSceneElement } from './scene';
+import { riverWaterBoxes } from './water-crossing';
 
 // How close a character's feet may come to a fence's line, in canvas px: about the feet's own
 // half-width, so a character stops AT a fence rather than standing in it. Measured on the Regular
@@ -78,7 +79,7 @@ export type FenceSegment = {
 };
 
 /** The pieces whose footprint is water: a character drawn over its lower edge reads as standing in it. */
-export const WATER_KINDS: ReadonlySet<string> = new Set(['swimming-pool', 'pond']);
+export const WATER_KINDS: ReadonlySet<string> = new Set(['swimming-pool', 'pond', 'river']);
 
 /** How far inside a box a point is: its distance to the nearest side, negative outside. */
 function depthIn(p: FencePoint, box: Rect): number {
@@ -116,6 +117,9 @@ export function fenceSegments(elements: readonly AvatarSceneElement[]): FenceSeg
   const doors: FenceSegment[] = [];
   // Every one, always: a door opens on its own for whoever walks through it (room-builder.md "Opening on their own").
   for (const el of elements) if (isSceneShape(el) && el.shape === 'door') doors.push(doorLine(el));
+  // Bridges (livehuddle's water-and-transport.md "Bridge") cut the rivers they cross from bank to bank.
+  const bridges: Rect[] = [];
+  for (const el of elements) if (isSceneShape(el) && el.shape === 'bridge') bridges.push(el);
   for (const el of elements) {
     if (!isSceneShape(el)) continue;
     // A garden fence (docs/specs/009-elements/office.md "Garden Fence") blocks as a fence does.
@@ -128,7 +132,11 @@ export function fenceSegments(elements: readonly AvatarSceneElement[]): FenceSeg
     else if (el.shape === 'corridor') padAll(out, cutByDoors(corridorWalls(el), doors), WALL_PAD);
     // An Office Pod (office.md "Office Pod"): its walls, its doorway shut while both seats are held.
     else if (el.shape === 'office-pod') padAll(out, podWalls(el), POD_PAD);
-    else {
+    // A River (water-and-transport.md "River"): its water, less each bridge across it, blocks as a pond's does.
+    else if (el.shape === 'river') {
+      for (const water of riverWaterBoxes(el, bridges))
+        for (const edge of boxEdges(water)) out.push({ ...edge, solid: water, water: true });
+    } else {
       // Each box of its footprint (a car park's cars and kerb, venue-pieces.md) is its own solid.
       const water = WATER_KINDS.has(el.shape);
       for (const footprint of officeFootprints(el))

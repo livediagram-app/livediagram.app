@@ -119,7 +119,8 @@ room's pieces the way anyone in a room would. What a Space holds is the host's.
   unpinning its own ([Social pieces](../009-elements/social-pieces.md#notice-board), [Team
   pieces](../009-elements/team-pieces.md#calendar-wall)), dropping a note in a Suggestion Box, a Timer or Stopwatch
   ([Timer and Stopwatch](../009-elements/timer-and-stopwatch.md#share-roles)), playing the Arcade Machine and posting its
-  own scores ([Social pieces](../009-elements/social-pieces.md#high-scores)), playing the Jukebox, knocking, sitting,
+  own scores ([Social pieces](../009-elements/social-pieces.md#high-scores)), playing the Jukebox, drawing on a
+  Whiteboard and erasing its own marks ([Whiteboard](../009-elements/whiteboard.md#share-roles)), knocking, sitting,
   drinks, reactions, speech bubbles and session-tool answers, as the table says. It no longer comments or reacts to
   a comment: livehuddle has no comments ([Comments, actions, links and notes](../002-project-scope/not-in-livehuddle.md#comments-actions-links-and-notes)), and a Viewer has none to show.
 - **Its earlier stickies and text stay as they are.** A Space that holds stickies or text a Participant added before

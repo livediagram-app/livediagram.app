@@ -5,7 +5,7 @@
 import { isSeatingShape } from '@livehuddle/avatar/office-geometry';
 import { isGridOfficeShape, isLongTable } from './office';
 import { isFixedSizeShape } from './selection-mode';
-import { takesTypedLabel } from './element-types';
+import { takesTypedLabel } from './typed-label';
 
 /**
  * Pieces that are PLACED, not sized (docs/specs/010-palette/palette-drag-ghost.md "Placed pieces preview

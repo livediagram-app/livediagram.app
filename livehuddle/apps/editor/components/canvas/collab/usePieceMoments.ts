@@ -10,7 +10,7 @@ import type { Element } from '@livehuddle/document';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import {
   createMomentTrigger,
-  hasMoment,
+  walkUpMoment,
   MOMENT_MS,
   momentPiece,
   playMoment,
@@ -24,7 +24,7 @@ type Point = { x: number; y: number };
 export function momentPiecesOf(elements: readonly Element[]): MomentPiece[] {
   const out: MomentPiece[] = [];
   for (const el of elements) {
-    if (el.type !== 'shape' || !hasMoment(el.shape)) continue;
+    if (el.type !== 'shape' || !walkUpMoment(el.shape)) continue;
     out.push(
       momentPiece({
         id: el.id,

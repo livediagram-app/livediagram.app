@@ -35,6 +35,9 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'mode-button': U,
   'focus-button': U,
   'notice-board': U,
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md): a press opens the drawing view.
+  whiteboard: U,
+  'whiteboard-easel': U,
   screen: U,
   'room-sign': U,
   // The Timer and Stopwatch (docs/specs/009-elements/timer-and-stopwatch.md): Start or Pause from anywhere on them.
@@ -58,6 +61,13 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'garden-path': W,
   // A Road is crossed where you click (docs/specs/009-elements/road.md).
   road: W,
+  // The River's banks, a Bridge and the tracks are walked to (water-and-transport.md).
+  river: W,
+  bridge: W,
+  'train-line': W,
+  // A Bus Stop is walked up to; a Food Truck gives a drink while it is open.
+  'bus-stop': W,
+  'food-truck': W,
   // Walk: a Door, walked up to like the floor; it opens on its own (room-builder.md "Opening on their own").
   door: W,
   // Walk: a Window is walked up to like the floor; it never swings.
@@ -81,6 +91,7 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   lockers: W,
   'coat-rack': W,
   'umbrella-stand': W,
+  'fish-tank': W,
   'kitchen-counter': W,
   'kitchen-sink': W,
   fridge: W,
@@ -93,6 +104,13 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'floor-lamp': W,
   'table-lamp': W,
   'desk-lamp': W,
+  'street-lamp': W,
+  // The outdoor lights (outdoor-lights.md): scenery walked round; Festoon Lights walked under, to the clicked point.
+  lamppost: W,
+  'festoon-lights': W,
+  'bollard-light': W,
+  lantern: W,
+  'garden-torch': W,
   // Walk: the venue pieces (docs/specs/009-elements/venue-pieces.md): scenery you stand by, the pool's deck, and the
   // stage curtains, walked between as a wall piece (the stage under them is what you walk to).
   pillar: W,
@@ -110,6 +128,8 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'phone-booth': W,
   'standing-desk': W,
   'hot-desk': W,
+  // Walk: a Bed (bed.md "Lying on it"): arriving lays you down.
+  bed: W,
   'pet-bed': W,
   'reception-desk': W,
   // The team pieces (docs/specs/009-elements/team-pieces.md): the calendar and the box open, the signpost walks to its
@@ -118,6 +138,15 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'suggestion-box': U,
   signpost: U,
   'photo-wall': W,
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md): the table seats you, the mic stands you at it
+  // (walkPointFor's lectern rule), and the balloons and garden are walked up to; their pills do the rest.
+  'chess-table': W,
+  balloons: W,
+  'karaoke-mic': W,
+  'garden-bed': W,
+  // The team utility pieces (team-pieces.md): a Focus Light is walked to, a Plan Board opens large.
+  'focus-light': W,
+  'plan-board': U,
   // The Poster (docs/specs/009-elements/poster.md) is walked to, like a picture.
   poster: W,
   // Walk: arriving gives you a drink.

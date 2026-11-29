@@ -15,7 +15,9 @@ app serves is its [workbench embed](../011-workbench/workbench.md), opened at th
 - The **host** is the item holding the element; the **target** is the item it shows. Hosts: livediagram, livedocuments,
   livedesign and liveknowledge (their Embed element; liveknowledge's sits in a page's writing) and liveplanner (a
   Dashboard's Embed File card, in a slot), and livehuddle's **Screen** (Work Tracker 1427: a wall screen in a Space
-  that shows a file, [livehuddle's Screen](../../../../livehuddle/docs/specs/009-elements/screen-and-room-sign.md#a-file-on-the-screen)).
+  that shows a file, [livehuddle's Screen](../../../../livehuddle/docs/specs/009-elements/screen-and-room-sign.md#a-file-on-the-screen))
+  and **Plan Board** (a wall board in a Space that shows a liveplanner board, [livehuddle's Plan
+  Board](../../../../livehuddle/docs/specs/009-elements/team-pieces.md#plan-board): plans only, and it keeps no name).
   Targets: livediagram, liveplanner, livedocuments, livedesign and liveknowledge (`LIVE_EMBED_APPS`), the apps that
   serve a workbench frame; a knowledgebase shows its pages, with its page switcher. livehuddle is never a target: it
   serves no workbench frame, and a Space or a call is a place people meet rather than a file to read.
@@ -57,7 +59,9 @@ with you" and **Open in <App>**, and never the target's content.
 ## Making one
 
 livehuddle's Screen chooses its file in its own dialog, **Show on the Screen**, around the same chooser (its spec,
-"Choosing what it shows"); the table below is the Embed File element's hosts.
+"Choosing what it shows"); the table below is the Embed File element's hosts. A host may keep the chooser to some of the target
+apps (`apps`, livehuddle's Plan Board: `liveplanner` alone): Recent, Find a File and a pasted link then offer only
+those, and a pasted link to another app says "That isn't a <kind>" (the host's word).
 
 An Editor of the host (whoever may set an embed's link there) makes a live embed with **Embed File**:
 

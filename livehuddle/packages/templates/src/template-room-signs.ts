@@ -33,6 +33,8 @@ const isSign = (el: Element): el is ShapeElement => el.type === 'shape' && el.sh
 // (wall-mounted.ts WALL_HANG_INSET).
 const STEP = 8;
 const HANG_INSET = 4;
+// How far below the back wall's top a sign tries, in turn: hung at the wall, then down to where it still touches it.
+const BACK_INSETS = [HANG_INSET, 16, 24];
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -40,6 +42,8 @@ type Box = { x: number; y: number; width: number; height: number };
 export function signProblem(
   sign: ShapeElement,
   els: readonly Element[],
+  // Whether a side wall will do: a template's sign takes one only when its room's back wall has no free spot.
+  sideOk = true,
 ): { room: ShapeElement | null; why: string } | null {
   const id = meetingPieceRoom(sign, roomZones(els));
   const room = els.find((e): e is ShapeElement => e.id === id && e.type === 'shape') ?? null;
@@ -55,6 +59,8 @@ export function signProblem(
   // A level wall in the room's front half is the camera's side: Edit cuts it down.
   if (!face.vertical && face.line > room.y + room.height / 2)
     return { room, why: `on the front wall of ${name}` };
+  // A side wall shows the camera the sign's name on end (screen-and-room-sign.md "A template's sign faces the camera").
+  if (face.vertical && !sideOk) return { room, why: `on a side wall of ${name}, its name on end` };
   return null;
 }
 
@@ -97,8 +103,13 @@ function bodies3D(sign: ShapeElement, els: readonly Element[]): Box[] {
 }
 
 /** Whether a sign hangs well: inside the room it names, on a standing wall, over no other piece, in plan or in 3D. */
-function hangsWell(sign: ShapeElement, room: ShapeElement, els: readonly Element[]): boolean {
-  if (signProblem(sign, els)) return false;
+function hangsWell(
+  sign: ShapeElement,
+  room: ShapeElement,
+  els: readonly Element[],
+  sideOk: boolean,
+): boolean {
+  if (signProblem(sign, els, sideOk)) return false;
   if (meetingPieceRoom(sign, roomZones(els)) !== room.id || !within(sign, room)) return false;
   if (obstacles(sign, els).some((o) => meets(sign, o))) return false;
   const face = mountedFace(sign, els);
@@ -106,29 +117,36 @@ function hangsWell(sign: ShapeElement, room: ShapeElement, els: readonly Element
   return !bodies3D(sign, els).some((o) => meets(hung, o));
 }
 
-// The spots a sign tries inside a room, in turn: up the side wall on its side from the front corner, then the other
-// side wall, then along the back wall's standing face out from its middle along.
+// The spots a sign tries inside a room, in turn: along the back wall's standing face out from its middle along,
+// then up the side wall on its side from the front corner, then the other side wall.
 function* spots(sign: ShapeElement, room: ShapeElement): Generator<{ x: number; y: number }> {
+  yield* backSpots(sign, room);
   const left = sign.x + sign.width / 2 < room.x + room.width / 2;
   const top = room.y + BACK_LINE + CLEAR;
   const bottom = room.y + room.height - FRONT_CORNER - sign.height;
   const sideX = (l: boolean) =>
     l ? room.x + SIDE_LINE + MOUNT_GAP : room.x + room.width - SIDE_LINE - MOUNT_GAP - sign.width;
   for (const l of [left, !left]) for (let y = bottom; y >= top; y -= STEP) yield { x: sideX(l), y };
+}
+
+function* backSpots(sign: ShapeElement, room: ShapeElement): Generator<{ x: number; y: number }> {
   const lo = room.x + SIDE_LINE + MOUNT_GAP;
   const hi = room.x + room.width - SIDE_LINE - MOUNT_GAP - sign.width;
   const mid = Math.max(lo, Math.min(hi, sign.x));
-  for (let d = 0; mid - d >= lo || mid + d <= hi; d += STEP) {
-    if (mid + d <= hi) yield { x: mid + d, y: room.y + HANG_INSET };
-    if (d > 0 && mid - d >= lo) yield { x: mid - d, y: room.y + HANG_INSET };
-  }
+  // A little further in when the wall is shared: a room behind whose box reaches past the wall would take the sign.
+  for (const inset of BACK_INSETS)
+    for (let d = 0; mid - d >= lo || mid + d <= hi; d += STEP) {
+      if (mid + d <= hi) yield { x: mid + d, y: room.y + inset };
+      if (d > 0 && mid - d >= lo) yield { x: mid - d, y: room.y + inset };
+    }
 }
 
 /**
  * Every Room Sign hung inside its room on a wall that stays up and over no other piece: one outside its room, on no
- * wall, on the front wall, or over another piece tries the inside spots in turn (`spots`: up the side wall on its side
- * from the front corner, the other side wall, then the back wall's standing face) and takes the first where it hangs
- * well and still reads its room; with none, the first spot. A sign naming a turned or Room Builder room is left as it
+ * wall, on the front wall, on a side wall (its name on end to the camera), or over another piece tries the inside spots
+ * in turn (`spots`: the back wall's standing face, then up the side wall on its side from the front corner, then the
+ * other side wall), first for a back-wall spot where it hangs well and still reads its room, then for any; with none,
+ * the first spot. A sign naming a turned or Room Builder room is left as it
  * is. Same array when every sign hangs well.
  */
 export function hangSignsInside(elements: Element[]): Element[] {
@@ -140,18 +158,22 @@ export function hangSignsInside(elements: Element[]): Element[] {
     const id = meetingPieceRoom(sign, zones);
     const room = out.find((e): e is ShapeElement => e.id === id && e.type === 'shape');
     if (!room || room.shape !== 'room' || room.rotation || room.roomOutline) continue;
-    if (hangsWell(sign, room, out)) continue;
+    if (hangsWell(sign, room, out, false)) continue;
     let chosen: ShapeElement | null = null;
     let first: ShapeElement | null = null;
-    for (const p of spots(sign, room)) {
-      const tried = { ...sign, x: Math.round(p.x), y: Math.round(p.y) };
-      first ??= tried;
-      if (out === elements) out = [...elements];
-      out[i] = tried;
-      if (hangsWell(tried, room, out)) {
-        chosen = tried;
-        break;
+    // The back wall first; a side wall only when the back wall has no free spot.
+    for (const sideOk of [false, true]) {
+      for (const p of spots(sign, room)) {
+        const tried = { ...sign, x: Math.round(p.x), y: Math.round(p.y) };
+        first ??= tried;
+        if (out === elements) out = [...elements];
+        out[i] = tried;
+        if (hangsWell(tried, room, out, sideOk)) {
+          chosen = tried;
+          break;
+        }
       }
+      if (chosen) break;
     }
     out[i] = chosen ?? first ?? sign;
   }

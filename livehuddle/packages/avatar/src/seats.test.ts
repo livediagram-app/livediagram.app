@@ -41,6 +41,8 @@ describe('facings', () => {
       bench: 'n',
       'picnic-table': 'n',
       podium: 'n',
+      'chess-table': 'n',
+      'karaoke-mic': 'n',
       hammock: 'n',
       'bean-bag': 'n',
       'reading-nook': 'n',
@@ -51,6 +53,7 @@ describe('facings', () => {
       'phone-booth': 'n',
       'standing-desk': 's',
       'hot-desk': 's',
+      bed: 'n',
     });
     expect(seatingFacing({ shape: 'desk' })).toBe('s');
     expect(seatingFacing({ shape: 'desk', chairFacing: 'e' })).toBe('e');

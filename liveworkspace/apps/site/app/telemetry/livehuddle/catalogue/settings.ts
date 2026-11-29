@@ -95,6 +95,20 @@ export const APPEARANCE_SETTINGS = settingsStack('Appearance Settings', 'How the
   ),
   toggle(
     'UI',
+    'WildlifeOn',
+    'WildlifeOff',
+    'Wildlife',
+    'The birds, pigeons, butterflies and ducks out of doors in a Space, switched in Settings > Appearance.',
+  ),
+  toggle(
+    'UI',
+    'AlwaysDaylightOn',
+    'AlwaysDaylightOff',
+    'Always Daylight',
+    'Spaces kept in daylight instead of following the clock through evening and night.',
+  ),
+  toggle(
+    'UI',
     'AutoOpenExplorerOn',
     'AutoOpenExplorerOff',
     'Automatically Open Explorer',

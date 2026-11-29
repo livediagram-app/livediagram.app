@@ -6,6 +6,7 @@ import {
   createMomentTrigger,
   drawsMoment,
   hasMoment,
+  walkUpMoment,
   momentInSceneOnly,
   inMomentReach,
   MOMENT_KINDS,
@@ -61,8 +62,15 @@ function setup() {
 describe('which pieces have a moment', () => {
   it('names every static piece, and the three that play at every facing', () => {
     // 38 static pieces (the three lamps among them), the six interactive ones with a walk-up answer (Work
-    // Tracker 626) and the four whose answer plays in the 3D scene only (owner, 2026-11-28).
-    expect(MOMENT_KINDS).toHaveLength(48);
+    // Tracker 626), the four whose answer plays in the 3D scene only (owner, 2026-11-28), and the two gathering
+    // pieces a burst or a watering plays (gathering-pieces.md), never a walk up.
+    expect(MOMENT_KINDS).toHaveLength(50);
+    for (const k of ['balloons', 'garden-bed']) {
+      expect(hasMoment(k)).toBe(true);
+      expect(walkUpMoment(k)).toBe(false);
+      expect(drawsMoment(k)).toBe(false);
+    }
+    expect(walkUpMoment('tree')).toBe(true);
     for (const k of [
       'hammock',
       'notice-board',

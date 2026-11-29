@@ -13,7 +13,7 @@ vi.mock('@livehuddle/ui', async (actual) => ({
 }));
 
 import { receiveGameOp } from '@/lib/table-games/table-game-inbox';
-import { setTableGameScene, type GameSignal } from '@/lib/table-games/table-game-scene';
+import { setTableGameScene, type SceneSignal } from '@/lib/table-games/table-game-scene';
 import type { GameSeatSource } from '@/lib/table-games/game-seats';
 import { PONG, serverAt, type Score } from '@/lib/table-games/ping-pong';
 import { isPieceControlPress } from '@/lib/piece-control';
@@ -52,7 +52,7 @@ const annInput = (axis = 0.5) => ({
   axis,
 });
 
-let sent: GameSignal[] = [];
+let sent: SceneSignal[] = [];
 function seat(sources: GameSeatSource[]) {
   act(() =>
     setTableGameScene({ tabId: 't', selfId: 'me', sources, send: (op) => void sent.push(op) }),

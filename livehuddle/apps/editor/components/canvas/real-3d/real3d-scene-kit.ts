@@ -220,6 +220,8 @@ export type Figure = {
   motion: FigureMotion;
   /** The head rise last written for its chips (head-rise.ts). */
   chip: { rise: number | null };
+  /** The floor height it stood at last frame (floorHeightAt's `from`); undefined before its first. */
+  ground: number | undefined;
 };
 
 /** The static scene's state the frame loop and the effects share: walls, roofs, the pieces' lookups and the doors. */

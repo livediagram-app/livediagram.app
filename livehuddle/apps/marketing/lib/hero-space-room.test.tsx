@@ -216,8 +216,9 @@ describe('the Team Pod room', () => {
       'desk',
       'meeting-table',
       'coffee-machine',
-      'plant',
+      'sofa',
       'bookshelf',
+      'phone-booth',
       'timer',
     ]) {
       expect(shapes.has(kind), kind).toBe(true);
