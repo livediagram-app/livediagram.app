@@ -73,6 +73,8 @@ Arrow from 'Travel' to 'Hotel'`, so walking a map's connectors says where each r
   delete (`Deleted …`), and undo / redo. A selection change is spoken a frame later, and not at all
   when a verb has said what happened since: a clear that comes with a delete is not also spoken as
   `Selection cleared`, which would land over the verb's word.
+- A kind named by a plural noun (Stairs, Lockers, Balloons, Stage Curtains, Festoon Lights) takes no article:
+  `Selected Stairs`, never `Selected a Stairs`, and several are counted by the same word, `2 Stairs` (QA 2026-11-29).
 - Implementation: `hooks/canvas/useCanvasA11y.ts` (traversal + announcement
   state, composed in `useEditorState`) + a small
   `../packages/workbench/src/components/canvas/CanvasLiveRegion.tsx`.

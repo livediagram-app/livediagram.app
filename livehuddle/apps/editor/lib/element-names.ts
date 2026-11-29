@@ -52,7 +52,23 @@ export function article(label: string): 'a' | 'an' {
   return /^[aeiou]/i.test(label) ? 'an' : 'a';
 }
 
+// Kinds named by a plural noun (a flight of Stairs, a bank of Lockers): one is named without an article ("Selected
+// Stairs", never "a Stairs"), and several by a count of the same word (QA 2026-11-29).
+const PLURAL_NAMES: ReadonlySet<string> = new Set([
+  'Balloons',
+  'Festoon lights',
+  'Lockers',
+  'Stage curtains',
+  'Stairs',
+]);
+
+/** One element of a kind, as a sentence names it: "a Square", "an Arrow", plain "Stairs". */
+export function oneOf(label: string): string {
+  return PLURAL_NAMES.has(label) ? label : `${article(label)} ${label}`;
+}
+
 function pluralise(label: string): string {
+  if (PLURAL_NAMES.has(label)) return label;
   // 'Text' as a count noun ("2 texts") is awkward — promote to
   // "Text elements". Everything else: append 's'. Good enough for
   // V1; refine if a shape kind ends up needing irregular plural.
@@ -71,8 +87,7 @@ export function describeOne(el: Element): string {
     const trimmed = ((el as BoxedElement).label ?? '').trim();
     if (trimmed) return `'${trimmed}'`;
   }
-  const k = kindLabel(el);
-  return `${article(k)} ${k}`;
+  return oneOf(kindLabel(el));
 }
 
 // What a selection announcement names one element by (docs/specs/004-interface-design/canvas-accessibility.md
@@ -108,7 +123,7 @@ export function describeMany(elements: Element[]): string {
   }
   const parts: string[] = [];
   for (const [k, n] of counts) {
-    parts.push(n === 1 ? `${article(k)} ${k}` : `${n} ${pluralise(k)}`);
+    parts.push(n === 1 ? oneOf(k) : `${n} ${pluralise(k)}`);
   }
   if (parts.length === 0) return '';
   if (parts.length === 1) return parts[0]!;
