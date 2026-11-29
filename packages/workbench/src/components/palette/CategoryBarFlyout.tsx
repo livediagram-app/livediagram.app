@@ -68,7 +68,12 @@ export function CategoryBarFlyout<
   };
   useEffect(() => clearSideTimer, []);
   const category = categories.find((c) => c.id === bar.openId);
-  if (!category) return null;
+  if (!category) {
+    // A closed flyout closes its side panel too: kept, the next click on the same tile took it as a second click and
+    // shut the panel it meant to open, and resting on it opened nothing (QA 2026-11-29).
+    if (side) setSide(null);
+    return null;
+  }
   const openSide = side && side.category === category.id ? side : null;
   const showSide = (def: T, el: HTMLElement, focus = 0) => {
     clearSideTimer();

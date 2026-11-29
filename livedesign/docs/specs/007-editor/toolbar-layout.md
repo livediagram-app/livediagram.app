@@ -140,7 +140,7 @@ does. It opens on the side of the tile's own column (a right-column tile to the 
 to its left), against the tile itself over the other column where the window has no room, and rises so its foot
 stays no lower than the flyout's (and inside the window), measured at its full height, not the smaller box of its
 opening animation. Resting on the tile for 150 ms opens it, a press opens it at once (the Fill tool's press picks
-it up instead, save on a phone), a second press closes it, and resting on another tile closes it. On a phone it
+it up instead, save on a phone), a second press closes it (closing the flyout closes it too, so the first press after the flyout opens again opens it, QA 2026-11-29), and resting on another tile closes it. On a phone it
 lies over the flyout. Its header names the tile and says what can change after a preset is placed; its presets are
 one column of cards, placing and dragging as any tile.
 
