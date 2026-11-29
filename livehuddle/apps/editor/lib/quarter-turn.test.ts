@@ -41,7 +41,8 @@ describe('turnGroup', () => {
   it('turns a row about its middle, so the pieces never overlap', () => {
     const row = [table('a', 0), table('b', 112), table('c', 224)];
     const turned = turnGroup(row, 1);
-    const [a, b, c] = ['a', 'b', 'c'].map((id) => turned.get(id)!);
+    const [a, b, c] = ['a', 'b', 'c'].map((id) => turned.get(id));
+    if (!a || !b || !c) throw new Error('turnGroup dropped a piece of the row');
     // A column now, down the row's middle, each turned and the same distance apart.
     for (const t of [a, c]) expect(middle(t).x).toBeCloseTo(middle(b).x);
     expect(middle(b).x).toBeCloseTo(middle(row[1]!).x);
