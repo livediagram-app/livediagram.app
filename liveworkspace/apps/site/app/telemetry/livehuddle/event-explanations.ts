@@ -1528,8 +1528,6 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone opened the help article about API tokens, from a help link or a search result.',
   'UI|Opened|changing-theme':
     "Someone opened the help article about changing a tab's theme, from the Theme tab of the look-and-feel dialog or a search result.",
-  'UI|Opened|choosing-fonts':
-    'Someone opened the help article about choosing fonts, from the Font tab of the look-and-feel dialog or a search result.',
   'UI|Opened|connect-ai-mcp':
     'Someone opened the help article about connecting AI tools to the editor, from the AI panel or a search result.',
   'UI|Opened|image-gallery':
