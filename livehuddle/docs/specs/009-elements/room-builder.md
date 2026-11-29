@@ -22,11 +22,13 @@ its ([Card presets](card.md#card-presets)). Editors only (see [Share roles](#sha
 A click-to-place tool, armed from its tile like any drawing tool (`PendingDraw` `{ type: 'room-walls' }`).
 
 - **Click** places a corner. After the first, the walls placed so far and a rubber-band wall from the last corner
-  to the pointer are previewed at the room's real wall thickness.
+  to the pointer are previewed at the room's real wall thickness. In the 3D view the preview lies on the scene's floor,
+  under the corners as they were pressed (QA 2026-11-29: it was drawn on the flat plan, far from them), and so does a
+  piece's draw-to-size box.
 - **Every wall snaps to 45 degrees.** A corner is placed along the nearest of the eight directions (0, 45, 90, ...
   315 degrees) from the previous corner, at the pointer's distance along it. Holding **Cmd / Ctrl** places the
   corner freely, the same override every snap on the canvas uses ([Snap override](../008-canvas/snap-override.md)).
-- **Closing the room**: a click on the first corner (within 12 screen px, a ring shows on it when in range),
+- **Closing the room**: a click on the first corner (within 12 screen px of it as it is seen, in the 3D view through its camera; a ring shows on it and the rubber band snaps to it when in range),
   a double-click, or **Enter** closes the room with a wall from the last corner back to the first. That closing wall
   is the one wall that need not be at 45 degrees (it joins two corners already placed); place the last corner so it
   lines up when you want it square.
