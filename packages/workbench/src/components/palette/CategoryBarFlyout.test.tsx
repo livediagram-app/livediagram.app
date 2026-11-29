@@ -370,6 +370,17 @@ describe('a tile’s side panel', () => {
     fireEvent.dragEnd(side()!);
     expect(side()).toBeNull();
   });
+
+  it('leaves a reopened flyout alone at a release after its drag ended', () => {
+    show();
+    open('Build');
+    fireEvent.click(tileIn(flyout(), 'Card'));
+    fireEvent.dragStart(side()!);
+    fireEvent.dragEnd(side()!);
+    open('Build');
+    fireEvent.pointerUp(window);
+    expect(flyout()).not.toBeNull();
+  });
 });
 
 describe('the keyboard', () => {

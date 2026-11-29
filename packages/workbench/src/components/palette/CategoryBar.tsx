@@ -173,9 +173,9 @@ export function useCategoryBar<C extends { id: string }>(
       dragging.current = true;
       setDragActive(true);
       stopReleaseWatch.current?.();
+      // Only ever heard mid-drag: every end of a drag (this release, a dragend, the next dragstart) takes the watch off.
       const released = () => {
         stopReleaseWatch.current?.();
-        if (!dragging.current) return;
         dragging.current = false;
         setDragActive(false);
         close(false);
