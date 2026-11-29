@@ -21,10 +21,10 @@ this is a Space's own: the choices a room or a piece has, beside the selection, 
 The same choices as the element menu's **Tools** sections, set through the same actions, each one undoable change
 applied to every selected room or piece:
 
-| Selected | Rows                                                                                                                                               |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Selected | Rows                                                                                                                                                                                           |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rooms    | **Room name** and **Add Room Sign** (one room only). **Walls**: Solid, Glass. **Floor**: its five types. **Floor Colour**: the nine floor colours, as a row of colour swatches named on hover. |
-| Pieces   | **Type**: the kind's types; a type too wide for a Door's wall is offered disabled, as in the menu.                                                 |
+| Pieces   | **Type**: the kind's types; a type too wide for a Door's wall is offered disabled, as in the menu.                                                                                             |
 
 The first selected room's choices show as chosen; a type shows as chosen when every selected piece has it.
 
