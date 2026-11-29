@@ -261,7 +261,7 @@ const ROOMS: CampusRoom[] = [
       { kind: 'coffee-machine', x: 168, y: 50 },
       { kind: 'fridge', x: 256, y: 36 },
       { kind: 'fish-tank', x: 344, y: 44 },
-      { kind: 'reception-desk', x: 470, y: 70 },
+      { kind: 'reception-desk', x: 470, y: 80 },
       // Two cafe tables, a Table Lamp on each, for a coffee with a visitor.
       { kind: 'meeting-table', x: 40, y: 186 },
       { kind: 'table-lamp', x: 138, y: 246 },

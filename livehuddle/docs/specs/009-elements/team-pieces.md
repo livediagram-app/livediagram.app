@@ -192,7 +192,7 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
   at 320 × 200, its proportions kept as every piece's are (sized like the Calendar Wall, with no size range of its
   own). Never blocks walking, never a destination, takes no label.
 - **Kept when a tab is read back.** It shares its kind, `plan-board`, with the board the retired Plan mode drew; the
-  stored-tab migration drops only that old board, the one carrying Plan's `planBoard` columns, so a saved Plan Board
+  stored-tab migration drops only that old board, the one carrying Plan's `planBoard` columns or standing on a tab that was Plan's, so a saved Plan Board
   stays on its wall after a reload.
 - **Choosing the plan.** An Editor chooses it in **Show on the Plan Board**, the Screen's dialog with its File source
   alone and the Plan Board's own header art, listing **liveplanner plans only** (Paste a Share Link, Find a File and Recent, each kept to `liveplanner`:

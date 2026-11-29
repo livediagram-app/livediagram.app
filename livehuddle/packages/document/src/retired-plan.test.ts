@@ -142,6 +142,18 @@ describe('dropRetiredPlan', () => {
 describe('isRetiredPlanElement', () => {
   it('names the four Plan shapes and nothing else', () => {
     for (const el of [board, card, view, sheet]) expect(isRetiredPlanElement(el)).toBe(true);
+    const bare = {
+      id: 'b2',
+      type: 'shape',
+      shape: 'plan-board',
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 300,
+    };
+    // On a tab that was Plan's, even a board without Plan's columns was Plan's; elsewhere it is the team Plan Board.
+    expect(isRetiredPlanElement(bare, true)).toBe(true);
+    expect(isRetiredPlanElement(bare)).toBe(false);
     for (const el of [
       square,
       text,

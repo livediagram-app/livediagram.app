@@ -22,9 +22,11 @@ const RETIRED_SHAPES: ReadonlySet<unknown> = new Set(['plan-card', 'plan-view', 
 const RETIRED_ELEMENT_FIELDS = ['chartSource', 'sheetAnchor'] as const;
 
 /** Whether an element only made sense in Plan: Plan's board (not the team Plan Board), a card or view, or a Sheet. */
-export function isRetiredPlanElement(el: unknown): boolean {
+export function isRetiredPlanElement(el: unknown, inPlanTab = false): boolean {
   if (!isRecord(el) || el.type !== 'shape') return false;
-  return RETIRED_SHAPES.has(el.shape) || (el.shape === 'plan-board' && 'planBoard' in el);
+  if (RETIRED_SHAPES.has(el.shape)) return true;
+  // A board on a tab that was Plan's, or carrying Plan's columns, is Plan's own; elsewhere it is the team Plan Board.
+  return el.shape === 'plan-board' && (inPlanTab || 'planBoard' in el);
 }
 
 const carriesRetiredFields = (el: unknown): boolean =>
@@ -45,7 +47,8 @@ export function dropRetiredPlan<T extends object>(tab: T): T {
   const retiredMode = t.opensIn === 'plan';
   const fields = RETIRED_TAB_FIELDS.filter((k) => k in t);
   const elements = Array.isArray(t.elements) ? (t.elements as unknown[]) : undefined;
-  const dropsElements = !!elements?.some(isRetiredPlanElement);
+  const inPlanTab = retiredKind || retiredMode;
+  const dropsElements = !!elements?.some((el) => isRetiredPlanElement(el, inPlanTab));
   const stripsElements = !!elements?.some(carriesRetiredFields);
   if (!retiredKind && !retiredMode && fields.length === 0 && !dropsElements && !stripsElements) {
     return tab;
@@ -56,7 +59,9 @@ export function dropRetiredPlan<T extends object>(tab: T): T {
   if (retiredKind || retiredMode) delete out.opensIn;
   for (const k of fields) delete out[k];
   if (dropsElements || stripsElements) {
-    out.elements = elements!.filter((el) => !isRetiredPlanElement(el)).map(withoutRetiredFields);
+    out.elements = elements!
+      .filter((el) => !isRetiredPlanElement(el, inPlanTab))
+      .map(withoutRetiredFields);
   }
   return out as T;
 }
