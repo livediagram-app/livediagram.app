@@ -52,6 +52,15 @@ describe('roomier', () => {
     expect(c!.y - d!.y).toBe(chair.y - desk.y);
   });
 
+  it('keeps a Poster hung on a side wall on that wall, never pushed onto the back wall by the corner', () => {
+    // A Poster on the left wall's face a little down from the back corner: it keeps its distance from the left wall and
+    // stays on it, where pushing hung pieces to the back wall would carry it across the corner (Batch 6 note 20).
+    const poster = at('poster', 6, 150, { width: 8, height: 60 });
+    const [r, p] = roomier([room(0, 0, 800, 600), poster], 0, 0) as ShapeElement[];
+    expect(p!.x - r!.x).toBe(6);
+    expect(p!.y - r!.y).toBeGreaterThan(100);
+  });
+
   it('keeps a piece by a wall that far from it', () => {
     const plant = at('plant', 20, 200);
     const [r, p] = roomier([room(0, 0, 600, 500), plant], 0, 0) as ShapeElement[];

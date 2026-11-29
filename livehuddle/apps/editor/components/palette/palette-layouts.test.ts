@@ -86,6 +86,7 @@ describe('palette layouts', () => {
       'tools:chair',
       'tools:desk',
       'tools:sofa',
+      'tools:bed',
       'tools:meeting-table',
       'tools:long-table',
       'tools:bean-bag',

@@ -55,7 +55,7 @@ describe('the venue pieces in the templates', () => {
   it('parks cars and bikes by the Company Campus gate, and bikes by the Startup HQ’s', () => {
     const campus = build('company-campus');
     expect(count(campus, 'car-park')).toBe(2);
-    expect(count(campus, 'bike-rack')).toBe(1);
+    expect(count(campus, 'bike-rack')).toBe(2);
     // The car parks side by side, one row.
     const [a, b] = campus.filter((e) => e.shape === 'car-park');
     expect(a!.y).toBe(b!.y);

@@ -31,20 +31,25 @@ untitled.
 
 ## The catalogue
 
-- Thirty-three Spaces in eight categories ([Template categories](../008-canvas/canvas-and-palette.md#template-categories),
+- Forty Spaces in eight categories ([Template categories](../008-canvas/canvas-and-palette.md#template-categories),
   [Virtual Office template](../012-collaboration/virtual-office-template.md), its "The catalogue plan" lists the
   element types each one uses):
   - **Office**: **Virtual Office** (`virtual-office`), **Coworking Space** (`coworking-space`), **Team Pod**
     (`team-pod`), **Focus Library** (`focus-library`), **Interview Suite** (`interview-suite`), **Client Lounge**
-    (`client-lounge`) and **Document Room** (`document-room`, the room a call about a file opens in).
+    (`client-lounge`), **Document Room** (`document-room`, the room a call about a file opens in), **Sprint Studio**
+    (`sprint-studio`) and **Onboarding Centre** (`onboarding-centre`).
   - **Events**: **All-Hands Hall** (`all-hands-hall`), **Training Room** (`training-room`), **Expo Hall**
-    (`expo-hall`, also in Venues), **Classroom** (`classroom`), **Hackathon Hall** (`hackathon-hall`) and **Art Gallery** (`art-gallery`).
-  - **Recreation**: **Rooftop Bar** (`rooftop-bar`), **Cafe** (`cafe`) and **Wellness Studio** (`wellness-studio`),
-    and the Sports Bar cross-listed.
-  - **Outdoor**: **Garden Retreat** (`garden-retreat`), **City Park** (`city-park`) and **Beach Offsite**
-    (`beach-offsite`, also in Campus), and the Festival Field cross-listed.
-  - **Campus**: **Company Campus** (`company-campus`), **Startup HQ** (`startup-hq`), **School Quad** (`school-quad`)
-    and **Co-working Tower** (`coworking-tower`, three floors): the company and education sites, rooms joined by a
+    (`expo-hall`, also in Venues), **Classroom** (`classroom`), **Hackathon Hall** (`hackathon-hall`), **Art Gallery**
+    (`art-gallery`), **Networking Mixer** (`networking-mixer`) and **Career Fair** (`career-fair`, also in Venues), and
+    the Celebration Hall cross-listed.
+  - **Recreation**: **Rooftop Bar** (`rooftop-bar`), **Cafe** (`cafe`), **Wellness Studio** (`wellness-studio`) and
+    **Celebration Hall** (`celebration-hall`, also in Events), and the Sports Bar cross-listed.
+  - **Outdoor**: **Garden Retreat** (`garden-retreat`), **City Park** (`city-park`), **Beach Offsite**
+    (`beach-offsite`, also in Campus) and **Mountain Lodge** (`mountain-lodge`, also in Venues), and the Festival Field
+    and the Riverside Town cross-listed.
+  - **Campus**: **Company Campus** (`company-campus`), **Startup HQ** (`startup-hq`), **School Quad** (`school-quad`),
+    **Co-working Tower** (`coworking-tower`, three floors) and **Riverside Town** (`riverside-town`, also in
+    Outdoor): the company and education sites and a town, rooms joined by a
     garden or a building's floors ([Campus Spaces](../012-collaboration/virtual-office-template.md#campus-spaces)).
   - **Games Rooms**: **Arcade Lounge** (`arcade-lounge`), **Games Night Den** (`games-night-den`) and **Sports Bar**
     (`sports-bar`, also in Recreation) ([Games Rooms](../012-collaboration/virtual-office-template.md#games-rooms)).
@@ -53,8 +58,10 @@ untitled.
     ([Homes](../012-collaboration/virtual-office-template.md#homes)).
   - **Venues**: **Conference Venue** (`conference-venue`), **Hotel and Suites** (`hotel-and-suites`, three floors) and
     **Music Hall** (`music-hall`) and **Festival Field** (`festival-field`, the open-air venue, also in Outdoor), and
-    the Expo Hall cross-listed
+    the Expo Hall, the Mountain Lodge and the Career Fair cross-listed
     ([Venues](../012-collaboration/virtual-office-template.md#venues)).
+- The seven added by the immersive pass ([New Space templates](../012-collaboration/new-space-templates.md)) are in
+  the lists above; no new category.
 - Start a Space shows Recommended first, then each category as a group: Campus, Events, Games Rooms, Homes, Office,
   Outdoor, Recreation and Venues
   ([Start diagramming](start-diagramming.md) "Recommended leads").
@@ -88,7 +95,9 @@ own:
 - **Wall pieces go back to the wall**: a piece that stands against a wall (a counter, a fridge, a bookshelf, lockers,
   a fireplace, a vending machine, an arcade machine, a jukebox) standing more than 96 px out is pushed back against
   its back or a side wall, never the front wall it would turn its back to you from; a hung piece (a Notice Board, a
-  Screen, a clock) onto the back wall or, its foot on it, the front wall. A push stops short of anything in the way.
+  Screen, a clock, a Poster, a Whiteboard) onto the back wall or, its foot on it, the front wall. A hung piece never
+  joins the furniture's groups, and one hung on a side wall stays on it, its distance from it kept. A push stops short
+  of anything in the way.
 - **Nothing stands on anything**: a group left on another piece slides to the nearest free spot inside its walls.
 - **A Room Sign stays by its Door.**
 - **Outside the rooms, a group keeps its place beside the plan**: one beside the rooms moves as the plan's near edge moves, so the gap between them stays and a wall never grows under it; one
@@ -134,7 +143,7 @@ each issue's rule:
 - `shared-wall`: box rooms side by side either share one wall line or stand at least 120 px apart.
 - `indoor` (the owner, 2026-11-27: "some templates seem to put an indoor chair outside which is weird, don't do
   that"): on a site out of doors (a tab with Grass or a Garden Path), indoor furniture (`INDOOR_ONLY`: chairs, desks,
-  sofas, tables, shelves, bar, kitchen and bathroom pieces, machines, Bean Bags, Bar Stools, lamps, Nap Pods, gym
+  sofas, tables, shelves, bar, kitchen and bathroom pieces, machines, Bean Bags, Bar Stools, lamps, Nap Pods, Beds, gym
   pieces) stands inside a room, a corridor, an Office Pod or a Phone Booth, never in the open air. Outdoors seats people
   on Benches, Picnic Tables and Hammocks; a bar and its stools stand in a tent. A building's open floor is indoors.
 
@@ -145,15 +154,17 @@ The check runs in 2 to 40 ms a tab, measured.
 - Every template opens on a meeting board (`templates.test.ts`).
 - Popular starts with Blank Space (`popular.test.ts`).
 - Every category holds a template (`template-categories.test.ts`).
-- The catalogue is the thirty-two Spaces and the blank, thirty-three templates (`templates.test.ts`'s kind list, the `TemplateKind`
+- The catalogue is the forty Spaces and the blank, forty-one templates (`templates.test.ts`'s kind list, the `TemplateKind`
   union and `TEMPLATES` move together).
 - Every Space is walkable (`template-builders-spaces-more.test.ts` and `template-builders-office.test.ts`): its floors
   lie first, every tab (a building's every floor) has exactly one [Avatar Pad](../009-elements/avatar-pad.md#every-space-and-blank-tab-has-one)
   and no Selection Mode button, the pad and the character standing on it touch no wall and no furniture, every piece in
   a room sits inside its walls, no seat stands in a doorway's first 80 px, and no two pieces of furniture overlap.
-- Every tab of the templates rebuilt for 3D (the Virtual Office, Coworking Space, Team Pod, All-Hands Hall, Focus
-  Library, Interview Suite, Client Lounge, Document Room, Company Campus, Conference Venue, Startup HQ, School Quad,
-  Co-working Tower and Hotel and Suites, every floor) passes `template3dFit`, each rule has a case of its own, and a
+- Every tab of every template, every floor, passes `template3dFit` ([The immersive
+  pass](../012-collaboration/immersive-templates.md#the-check-on-every-tab); until then only the fourteen rebuilt for 3D
+  first were checked: the Virtual Office, Coworking Space, Team Pod, All-Hands Hall, Focus Library, Interview Suite,
+  Client Lounge, Document Room, Company Campus, Conference Venue, Startup HQ, School Quad, Co-working Tower and Hotel
+  and Suites), each rule has a case of its own, and a
   check stays under a 400 ms budget (`template-3d-fit.test.ts`). The walkable and room checks judge a piece where its
   model stands, not its drawn box.
 - Blank Space is one pad, centred across and below the middle (`build-template.test.ts`).

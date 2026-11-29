@@ -56,7 +56,7 @@ Walking is the default way to be in a Space (a Participant and a Viewer always w
 button), so every board starts with an entrance (owner, 2026-11-06: "Make sure all templates and blank tabs gain an
 Avatar Pad - probably replace the old selection mode button").
 
-- **Every Spaces template** (all thirty-two, in every category) places **one** pad, which replaced its **Walk In**
+- **Every Spaces template** (all forty, in every category) places **one** pad, which replaced its **Walk In**
   [Selection Mode button](mode-button.md), **in the middle of the action** ([Where a Space's pad
   stands](#where-a-spaces-pad-stands)), on its own (`arrival` in
   `packages/templates/src/template-arrival.ts`). The how-to line that stood under it went with every text element
@@ -100,41 +100,48 @@ away when joining, for example in the middle of a key room, or the centre of a c
 - **Inside the plan**: never in the margin under it or in its bottom-right quarter, where the bottom-right cluster
   floats. A building's other floors keep theirs by the Elevators.
 
-| Space            | Where everyone arrives                                                                  |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| Virtual Office   | The middle of the corridor every room opens onto, between the Desks' and Lounge's doors |
-| Coworking Space  | The open floor between the desk clusters and the lounge                                 |
-| Team Pod         | The middle of the pod, between the desks and the table                                  |
-| All-Hands Hall   | The centre aisle among the rows, facing the stage                                       |
-| Focus Library    | The open floor between the two rows of desks                                            |
-| Training Room    | The middle of the room, the four tables round it and the stage ahead                    |
-| Rooftop Bar      | The middle of the terrace, the bar ahead and a sofa either side                         |
-| Cafe             | The middle of the cafe, the counter, coffee machine and tables round it                 |
-| Garden Retreat   | The lawn beside the summer house, its door and the campfire in view                     |
-| City Park        | The lawn above the fountain plaza, between the north path and the trees                 |
-| Company Campus   | The Auditorium, in the aisle between its first two rows                                 |
-| Conference Venue | The Main Hall, in the aisle between its first two rows                                  |
-| Startup HQ       | The Town Hall, in the aisle between its first two rows                                  |
-| School Quad      | The Lecture Hall, in the aisle between its first two rows                               |
-| Hotel and Suites | The lobby, before the reception desk, between the columns and the Directory             |
-| Co-working Tower | The lobby, between the Hot Desks' door and the Lifts                                    |
-| Expo Hall        | The aisle between the stage's two rows of chairs, the booths either side                |
-| Beach Offsite    | The sand between the huts' walk and the campfire                                        |
-| Festival Field   | The crowd field in front of the Main Stage, the stage ahead and the stalls to the left  |
-| Interview Suite  | The waiting area, the interview rooms' doors and signs ahead                            |
-| Client Lounge    | The lounge, between the sofas and the coffee bar, every room's door ahead               |
-| Document Room    | The aisle behind the last row of chairs, the wall screen ahead                          |
-| Classroom        | The lobby, before the Classroom's door                                                  |
-| Hackathon Hall   | The hack floor below the Snack Bar, the team tables and the stage's door in view        |
-| Art Gallery      | The foyer below the galleries, the Main Gallery's door and the café in view             |
-| Wellness Studio  | The lobby below the Yoga Studio, the juice bar and the studio doors in view             |
-| Arcade Lounge    | The arcade floor, between the two banks of machines                                     |
-| Games Night Den  | The hall, in front of the Den's door                                                    |
-| Sports Bar       | The games floor, between the ping-pong and the pool, below the Bar's door               |
-| Family House     | The hall, below the Stairs, between the Living Room's door and the Kitchen's            |
-| City Townhouse   | The hall, just below the Stairs                                                         |
-| Country Cottage  | The hall, just below the Stairs, the garden through the gate                            |
-| Music Hall       | The standing floor, in front of the stage                                               |
+| Space             | Where everyone arrives                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| Virtual Office    | The middle of the corridor every room opens onto, between the Desks' and Lounge's doors |
+| Coworking Space   | The open floor between the desk clusters and the lounge                                 |
+| Team Pod          | The middle of the pod, between the desks and the table                                  |
+| All-Hands Hall    | The centre aisle among the rows, facing the stage                                       |
+| Focus Library     | The open floor between the two rows of desks                                            |
+| Training Room     | The middle of the room, the four tables round it and the stage ahead                    |
+| Rooftop Bar       | The middle of the terrace, the bar ahead and a sofa either side                         |
+| Cafe              | The middle of the cafe, the counter, coffee machine and tables round it                 |
+| Garden Retreat    | The lawn beside the summer house, its door and the campfire in view                     |
+| City Park         | The lawn above the fountain plaza, between the north path and the trees                 |
+| Company Campus    | The Auditorium, in the aisle between its first two rows                                 |
+| Conference Venue  | The Main Hall, in the aisle between its first two rows                                  |
+| Startup HQ        | The Town Hall, in the aisle between its first two rows                                  |
+| School Quad       | The Lecture Hall, in the aisle between its first two rows                               |
+| Hotel and Suites  | The lobby, before the reception desk, between the columns and the Directory             |
+| Co-working Tower  | The lobby, between the Hot Desks' door and the Lifts                                    |
+| Expo Hall         | The aisle between the stage's two rows of chairs, the booths either side                |
+| Beach Offsite     | The sand between the huts' walk and the campfire                                        |
+| Festival Field    | The crowd field in front of the Main Stage, the stage ahead and the stalls to the left  |
+| Interview Suite   | The waiting area, the interview rooms' doors and signs ahead                            |
+| Client Lounge     | The lounge, between the sofas and the coffee bar, every room's door ahead               |
+| Document Room     | The aisle behind the last row of chairs, the wall screen ahead                          |
+| Classroom         | The lobby, before the Classroom's door                                                  |
+| Hackathon Hall    | The hack floor below the Snack Bar, the team tables and the stage's door in view        |
+| Art Gallery       | The foyer below the galleries, the Main Gallery's door and the café in view             |
+| Wellness Studio   | The lobby below the Yoga Studio, the juice bar and the studio doors in view             |
+| Arcade Lounge     | The arcade floor, between the two banks of machines                                     |
+| Games Night Den   | The hall, in front of the Den's door                                                    |
+| Sports Bar        | The games floor, between the ping-pong and the pool, below the Bar's door               |
+| Family House      | The hall, below the Stairs, between the Living Room's door and the Kitchen's            |
+| City Townhouse    | The hall, just below the Stairs                                                         |
+| Country Cottage   | The hall, just below the Stairs, the garden through the gate                            |
+| Music Hall        | The standing floor, in front of the stage                                               |
+| Sprint Studio     | The Team Floor, between the two desk islands, the Stand-up Corner in view               |
+| Onboarding Centre | The Welcome Lobby, before the Reception Desk, the first Signpost in view                |
+| Networking Mixer  | The Main Floor, between the high tables, the stage ahead                                |
+| Celebration Hall  | The Party Hall, on the edge of the dance floor, the DJ Stage ahead                      |
+| Riverside Town    | The walk into the Town Square, the Fountain ahead, the Town Hall's door in view         |
+| Mountain Lodge    | The Lodge Hall, by the chess table, the fire and its sofas in view                      |
+| Career Fair       | The Booth Hall's first aisle, the Info Desk behind                                      |
 
 A campus lands you in its main hall, where the all-company moments happen; its Directory stays just inside the gate.
 

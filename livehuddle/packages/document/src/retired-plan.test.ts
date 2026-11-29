@@ -149,6 +149,8 @@ describe('isRetiredPlanElement', () => {
       null,
       'plan-board',
       { type: 'text', shape: 'plan-board' },
+      // The team Plan Board (team-pieces.md) shares the kind but carries no `planBoard`: it stays.
+      { id: 'tpb', type: 'shape', shape: 'plan-board', x: 0, y: 0, width: 320, height: 200 },
     ]) {
       expect(isRetiredPlanElement(el)).toBe(false);
     }

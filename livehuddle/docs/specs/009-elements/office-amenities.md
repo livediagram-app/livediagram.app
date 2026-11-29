@@ -63,8 +63,8 @@ The Restroom is not a kind: it is a Room.
 - **Turned**, each blocks with the ground under its turned drawing: from behind where it does from the front; on its
   side the base along its length (a bank of Lockers blocks along the wall it stands against), and a Kitchen Counter's,
   a Kitchen Sink's and a Toilet Cubicle's whole length, so a run of them turned onto a side wall is one barrier.
-- **On a counter**: the Microwave and the Kettle are drawn to stand on a Kitchen Counter's worktop when placed over
-  its top edge (their base level with the worktop's middle). They have no footprint and are never what you stand on,
+- **On a counter**: the Microwave, the Kettle and the Coffee Machine are drawn to stand on a Kitchen Counter's worktop
+  when placed over its top edge (their base level with the worktop's middle, `counterTopY`). They have no footprint and are never what you stand on,
   exactly as a wall piece, so a click on one walks you to the clicked point, as a click on the counter does.
 - A Microwave or a Kettle turned the same way as the counter under it stands on its worktop too: from behind its base
   is on the same line as from the front, and on its side its base is centred across the worktop (`counterSideX`),

@@ -9,23 +9,34 @@
 // returns a fresh Element[], floors first.
 
 import type { Element } from '@livehuddle/document';
+import { against, outside, standAt } from './template-3d-place';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
 import type { TemplateNote } from './template-notes';
 import type { OfficePiece } from './template-office-parts';
 
 // --- Interview Suite ---------------------------------------------------------------
 
-const SUITE_W = 1800;
+const SUITE_W = 1920;
 const SUITE_H = 1000;
 const SUITE_ROOM_H = 400;
-// Three rooms side by side, each a wall's width over the last so they share one wall (office.md "Rooms line up").
+// Three rooms side by side, each a wall's width over the last so they share one wall (office.md "Rooms line up"); the
+// Debrief Room 20% wider than the interview rooms, as it was at the fill limit
+// (docs/specs/012-collaboration/immersive-templates.md "Interview Suite").
 const SUITE_ROOM_W = 570;
+const DEBRIEF_W = 684;
 const suiteRoomX = (i: number) => 60 + i * (SUITE_ROOM_W - 10);
+const DEBRIEF_X = suiteRoomX(2);
 
 // An interview room: a table for the candidate and the panel, a Screen on the back wall for a portfolio or a coding
-// exercise (docs/specs/009-elements/screen-and-room-sign.md), and its walls keeping the call to the room
+// exercise (docs/specs/009-elements/screen-and-room-sign.md), a Whiteboard on its right wall for a system design
+// question (whiteboard.md), a Timer to keep the question to time, and its walls keeping the call to the room
 // (docs/specs/012-collaboration/meeting-rooms-and-stage.md "Rooms are calls").
-const interviewRoom = (name: string, x: number, windows: IndoorRoom['windows']): IndoorRoom => ({
+const interviewRoom = (
+  name: string,
+  x: number,
+  windows: IndoorRoom['windows'],
+  more: OfficePiece[] = [],
+): IndoorRoom => ({
   name,
   x,
   y: 60,
@@ -37,34 +48,46 @@ const interviewRoom = (name: string, x: number, windows: IndoorRoom['windows']):
   pieces: [
     { kind: 'screen', x: SUITE_ROOM_W / 2 - 60, y: 4, w: 120 },
     { kind: 'meeting-table', x: SUITE_ROOM_W / 2 - 116, y: 110 },
+    { kind: 'whiteboard', x: SUITE_ROOM_W - 15 - 120, y: 200, w: 120 },
+    { kind: 'timer', x: 420, y: 300 },
     { kind: 'plant', x: 24, y: 52 },
     { kind: 'plant', x: SUITE_ROOM_W - 80, y: 52 },
+    ...more,
   ],
 });
 
 const SUITE_ROOMS: IndoorRoom[] = [
-  interviewRoom('Interview 1', suiteRoomX(0), [{ side: 'w', at: 230 }]),
+  interviewRoom(
+    'Interview 1',
+    suiteRoomX(0),
+    [{ side: 'w', at: 200 }],
+    [
+      // A Water Cooler for the candidate, on the left wall under the window.
+      { kind: 'water-cooler', x: 12, y: 290, facing: 'w' },
+    ],
+  ),
   interviewRoom('Interview 2', suiteRoomX(1), [{ side: 'n', at: 400 }]),
   {
     // Where the panel meets after an interview, out of the candidates' way.
     name: 'Debrief Room',
-    x: suiteRoomX(2),
+    x: DEBRIEF_X,
     y: 60,
-    w: SUITE_ROOM_W,
+    w: DEBRIEF_W,
     h: SUITE_ROOM_H,
     indoor: true,
-    door: { side: 's', at: SUITE_ROOM_W / 2, sign: 1 },
-    windows: [{ side: 'e', at: 230 }],
+    door: { side: 's', at: DEBRIEF_W / 2, sign: 1 },
+    windows: [{ side: 'e', at: 110 }],
     pieces: [
-      { kind: 'screen', x: 400, y: 4, w: 120 },
+      { kind: 'screen', x: DEBRIEF_W - 170, y: 4, w: 120 },
       // The hiring plan live on the back wall, for the panel to move the candidate on together
       // (docs/specs/009-elements/team-pieces.md "Plan Board"); an Editor picks the plan.
       { kind: 'plan-board', x: 40, y: 4 },
-      { kind: 'meeting-table', x: SUITE_ROOM_W / 2 - 116, y: 120 },
+      { kind: 'meeting-table', x: DEBRIEF_W / 2 - 116, y: 120 },
       // A Timer to keep the debrief short (docs/specs/009-elements/timer-and-stopwatch.md).
-      { kind: 'timer', x: 420, y: 96 },
-      // The water cooler on the left wall, clear of the table's chairs.
+      { kind: 'timer', x: DEBRIEF_W - 150, y: 96 },
+      // The water cooler on the left wall, clear of the table's chairs, a Whiteboard on the right.
       { kind: 'water-cooler', x: 12, y: 150, facing: 'w' },
+      { kind: 'whiteboard', x: DEBRIEF_W - 15 - 140, y: 240, w: 140 },
     ],
   },
 ];
@@ -88,26 +111,41 @@ const SUITE_NOTES: readonly TemplateNote[] = [
   },
 ];
 
+// The rooms' front walls, which the waiting area's wall pieces stand and hang on, facing it.
+const [I1, I2, DEBRIEF] = SUITE_ROOMS as [IndoorRoom, IndoorRoom, IndoorRoom];
+
 const SUITE_FLOOR: OfficePiece[] = [
-  // The waiting area: the board, two sofas on rugs an aisle apart, coffee and water, and a Phone Booth for a quiet
-  // call before it starts (docs/specs/009-elements/workday-pieces.md "Phone Booth").
-  { kind: 'notice-board', x: 60, y: 640, notes: SUITE_NOTES },
+  // The waiting area: the board, two sofas on rugs an aisle apart with a Floor Lamp at each outer end and a Fish Tank
+  // in front of them to calm the nerves (fish-tank.md), coffee and water, and a Phone Booth for a quiet call before it
+  // starts (docs/specs/009-elements/workday-pieces.md "Phone Booth").
   { kind: 'rug', x: 260, y: 660 },
   { kind: 'sofa', x: 284, y: 680, facing: 'n' },
   { kind: 'rug', x: 540, y: 660 },
   { kind: 'sofa', x: 564, y: 680, facing: 'n' },
-  // A Clock on Interview 1's front wall over the waiting area.
+  standAt('floor-lamp', 262, 760),
+  standAt('floor-lamp', 738, 760),
+  { kind: 'fish-tank', x: 444, y: 540 },
+  // On Interview 1's front wall: a coat rack and a bookshelf left of its door, a values Poster and the Clock right of it.
+  outside('coat-rack', I1, 's', 50),
+  outside('bookshelf', I1, 's', 150),
+  { kind: 'poster', x: I1.x + 380, y: 470, variant: 'landscape' },
   { kind: 'world-clock', x: 532, y: 480 },
-  // Coffee and water against the Debrief Room's front wall, right of its door.
-  { kind: 'coffee-machine', x: 1580, y: 470 },
-  { kind: 'water-cooler', x: 1670, y: 470 },
-  // A Phone Booth against the Debrief Room's front wall, left of its door, facing the waiting area.
-  { kind: 'phone-booth', x: 1260, y: 470 },
+  // On Interview 2's front wall: the Notice Board left of its door, the team they would join right of it
+  // (social-pieces.md "Photo Wall").
+  { kind: 'notice-board', x: I2.x + 40, y: 470, notes: SUITE_NOTES },
+  { kind: 'photo-wall', x: I2.x + 360, y: 470 },
+  // On the Debrief Room's front wall: the Phone Booth and two more values Posters left of its door, coffee and water
+  // right of it.
+  { kind: 'phone-booth', x: DEBRIEF.x + 20, y: 470 },
+  { kind: 'poster', x: DEBRIEF.x + 120, y: 470, variant: 'landscape' },
+  { kind: 'poster', x: DEBRIEF.x + 210, y: 470, variant: 'landscape' },
+  { kind: 'coffee-machine', x: DEBRIEF.x + 460, y: 470 },
+  { kind: 'water-cooler', x: DEBRIEF.x + 550, y: 470 },
   // The front desk by the entrance: whoever walks in is welcomed, and its bell calls the interviewer.
   { kind: 'reception-desk', x: 560, y: 860 },
   { kind: 'directory', x: SUITE_W / 2 + 80, y: 860 },
   { kind: 'plant', x: 40, y: 900 },
-  { kind: 'plant', x: 1700, y: 900 },
+  { kind: 'plant', x: SUITE_W - 100, y: 900 },
 ];
 
 export function buildInterviewSuite(cx: number, cy: number): Element[] {
@@ -128,6 +166,8 @@ export function buildInterviewSuite(cx: number, cy: number): Element[] {
 
 const LOUNGE_W = 1960;
 const LOUNGE_H = 1160;
+
+const BOARDROOM = { w: 760, h: 480 };
 
 const LOUNGE_ROOMS: IndoorRoom[] = [
   {
@@ -150,6 +190,12 @@ const LOUNGE_ROOMS: IndoorRoom[] = [
       { kind: 'meeting-table', x: 100, y: 160, variant: 'long' },
       { kind: 'plant', x: 24, y: 52 },
       { kind: 'plant', x: 700, y: 52 },
+      // A Whiteboard on the right wall, a Drinks Cabinet on the left for the client, and a Floor Lamp in each front
+      // corner (docs/specs/012-collaboration/immersive-templates.md "Client Lounge").
+      { kind: 'whiteboard', x: 760 - 15 - 140, y: 380, w: 140 },
+      against('drinks-cabinet', 'w', 380, BOARDROOM),
+      standAt('floor-lamp', 150, 452),
+      standAt('floor-lamp', 540, 452),
     ],
   },
   {
@@ -164,10 +210,15 @@ const LOUNGE_ROOMS: IndoorRoom[] = [
     glass: true,
     door: { side: 's', at: 280, sign: 1, variant: 'sliding' },
     pieces: [
-      { kind: 'screen', x: 200, y: 4, w: 160 },
-      { kind: 'meeting-table', x: 164, y: 120 },
-      { kind: 'plant', x: 24, y: 52 },
+      // The client's project on a Plan Board beside the Screen (team-pieces.md "Plan Board"), an Easel Whiteboard by
+      // the table to sketch on, and a Floor Lamp in each front corner.
+      { kind: 'plan-board', x: 70, y: 4, w: 180 },
+      { kind: 'screen', x: 300, y: 4, w: 160 },
+      { kind: 'meeting-table', x: 164, y: 130 },
+      standAt('whiteboard-easel', 476, 280),
       { kind: 'plant', x: 480, y: 52 },
+      standAt('floor-lamp', 50, 372),
+      standAt('floor-lamp', 510, 372),
     ],
   },
   {
@@ -181,10 +232,14 @@ const LOUNGE_ROOMS: IndoorRoom[] = [
     door: { side: 's', at: 240, sign: 1 },
     windows: [{ side: 'e', at: 200 }],
     pieces: [
-      { kind: 'phone-booth', x: 100, y: 60 },
-      { kind: 'phone-booth', x: 196, y: 60 },
-      { kind: 'office-pod', x: 280, y: 60 },
-      { kind: 'plant', x: 24, y: 300 },
+      { kind: 'phone-booth', x: 160, y: 60 },
+      { kind: 'phone-booth', x: 256, y: 60 },
+      { kind: 'office-pod', x: 340, y: 60 },
+      { kind: 'plant', x: 460, y: 300 },
+      // A Reading Nook on the left wall facing a round rug, its Floor Lamp at its end.
+      { kind: 'reading-nook', x: 20, y: 236, facing: 'w' },
+      { kind: 'rug', x: 150, y: 226, variant: 'round' },
+      standAt('floor-lamp', 64, 212),
     ],
   },
 ];
@@ -193,11 +248,20 @@ const stools = (xs: readonly number[], y: number): OfficePiece[] =>
   xs.map((x) => ({ kind: 'bar-stool' as const, x, y }));
 
 const LOUNGE_FLOOR: OfficePiece[] = [
-  // The lounge: two sofas on rugs an aisle apart, to wait or talk in.
-  { kind: 'rug', x: 100, y: 760 },
+  // The lounge: two sofas on Persian Rugs an aisle apart, to wait or talk in, a Floor Lamp at each outer end and a
+  // Fish Tank in front of them (fish-tank.md).
+  { kind: 'rug', x: 70, y: 756, variant: 'persian' },
   { kind: 'sofa', x: 124, y: 780, facing: 'n' },
-  { kind: 'rug', x: 396, y: 760 },
+  { kind: 'rug', x: 366, y: 756, variant: 'persian' },
   { kind: 'sofa', x: 420, y: 780, facing: 'n' },
+  standAt('floor-lamp', 100, 860),
+  standAt('floor-lamp', 596, 860),
+  { kind: 'fish-tank', x: 292, y: 620 },
+  // The portfolio: a Team Photo Wall on the Pitch Room's front wall left of its door, and two large Posters, one
+  // right of it and one on the Boardroom's front wall (poster.md).
+  { kind: 'photo-wall', x: 860, y: 470 },
+  { kind: 'poster', x: 1170, y: 470, variant: 'large-landscape' },
+  { kind: 'poster', x: 580, y: 550, variant: 'large-landscape' },
   // The coffee bar: a bar with stools, and behind it a coffee machine and a drinks fridge against the Quiet Room's
   // front wall, right of its door.
   { kind: 'bar', x: 1500, y: 700 },

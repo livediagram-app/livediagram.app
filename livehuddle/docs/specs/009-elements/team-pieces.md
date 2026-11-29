@@ -191,6 +191,9 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
 - **Placed as a Screen is** ([Screen](screen-and-room-sign.md#screen)): it hangs on the nearest wall, its back to it,
   at 320 × 200, its proportions kept as every piece's are (sized like the Calendar Wall, with no size range of its
   own). Never blocks walking, never a destination, takes no label.
+- **Kept when a tab is read back.** It shares its kind, `plan-board`, with the board the retired Plan mode drew; the
+  stored-tab migration drops only that old board, the one carrying Plan's `planBoard` columns, so a saved Plan Board
+  stays on its wall after a reload.
 - **Choosing the plan.** An Editor chooses it in **Show on the Plan Board**, the Screen's dialog with its File source
   alone and the Plan Board's own header art, listing **liveplanner plans only** (Paste a Share Link, Find a File and Recent, each kept to `liveplanner`:
   a pasted link to another app says **That isn't a plan**). It opens from the element menu's **Plan Board** section
@@ -238,6 +241,29 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
 - **Live**: one frame, a whole liveplanner page (its scripts once per page load, then its realtime socket), at most
   three such frames on a page across every Plan Board and Screen. Its updates are the plan's own pushes: no request
   from livehuddle per change, no polling. Where a page has more live boards than places, the rest show their still.
+
+## In the templates
+
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned):
+
+- **Focus Light**: on the working desks of the Virtual Office (seven), the Coworking Space (six), the Team Pod (four),
+  the Company Campus (eight), the Startup HQ (six), the Hotel's Work suites, the Co-working Tower's Hot Desks
+  (twelve), the City Townhouse's Home Office (three) and the Sprint Studio (eight).
+- **Plan Board**: the Virtual Office's Desks, the Team Pod, the Client Lounge's Pitch Room, the Company Campus's Desks,
+  the Startup HQ's Studio, the Co-working Tower's Hot Desks, the Family House's Study, the City Townhouse's Home
+  Office, the Beach Offsite's Beach Hut, the Training Room, the Classroom and the Hackathon Hall; the Sprint Studio's
+  Stand-up Corner, the Onboarding Centre's How We Work and the Mountain Lodge's Workshop Room ([New Space templates](../012-collaboration/new-space-templates.md)).
+- **Calendar Wall**: the Virtual Office's Kitchen, the Coworking Space, the School Quad's two classrooms, the City
+  Townhouse's Kitchen-Diner, the Classroom and the Sprint Studio's Planning Room, beside the Family House's Study.
+- **Signpost**: at path junctions in the Company Campus, the Conference Venue and the Festival Field (three each), the
+  City Park and the Expo Hall, at the gate of the School Quad, the Country Cottage and the Garden Retreat, in the
+  Classroom's Lobby and the Art Gallery's Sculpture Garden; the Onboarding Centre's numbered trail, the Riverside
+  Town's junctions, the Mountain Lodge and the Career Fair.
+- **Team Photo Wall**: the Virtual Office's Reception, the All-Hands Hall's Foyer, the Interview Suite, the Client
+  Lounge, the Hotel's Lobby, the Games Night Den's Hall, the Sports Bar's trophy wall and the Music Hall's Foyer; the
+  Onboarding Centre and the Celebration Hall's Photo Booth.
+- **Suggestion Box**: the Sprint Studio's Retro Room, the Onboarding Centre's Ask Anything and the Celebration Hall's
+  Gift Room join the ones there now.
 
 ## The wire
 

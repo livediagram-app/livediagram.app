@@ -50,9 +50,17 @@ import {
   WEIGHT_BENCH_SEATS_BACK,
   WEIGHT_BENCH_SEATS_SIDE,
 } from './piece-seats';
+import {
+  bedSeatsBack,
+  bedSeatsFront,
+  bedSeatsSide,
+  bedVariant,
+  type BedVariant,
+} from './bed-seats';
 
 export * from './piece-seats';
 export * from './gathering-seats';
+export * from './bed-seats';
 
 // The facings and their drawings are every piece's, seats or none (facing.ts); re-exported here where the seats
 // first had them.
@@ -92,6 +100,8 @@ export const DEFAULT_SEATING_FACING: Readonly<Record<SitKind, SeatFacing>> = {
   podium: 'n',
   'chess-table': 'n',
   'karaoke-mic': 'n',
+  // livehuddle's Bed (its bed.md): its headboard at the top, the Sofa's default.
+  bed: 'n',
 };
 
 export function seatingFacing(el: { shape: SitKind; chairFacing?: SeatFacing }): SeatFacing {
@@ -390,6 +400,27 @@ const chairLike = (grids: Readonly<Record<SeatView, SeatGrid>>): SeatViews => ({
   ...grids,
 });
 
+/**
+ * A Bed's seats in each of its drawings, for its type: one on a Single, two on a Double (D311). Each type's views are
+ * built once, on first use: nothing here runs at module load, so the order a bundle evaluates its modules in never
+ * matters.
+ */
+export function bedSeatViews(v: BedVariant): SeatViews {
+  bedViews ??= { single: buildBedViews('single'), double: buildBedViews('double') };
+  return bedViews[v];
+}
+let bedViews: Record<BedVariant, SeatViews> | undefined;
+
+function buildBedViews(v: BedVariant): SeatViews {
+  const front = bedSeatsFront(v);
+  return {
+    facings: front.seats.map((s) => s.facing),
+    front: seatSpots(front),
+    back: bedSeatsBack(v),
+    side: bedSeatsSide(v),
+  };
+}
+
 /** Every piece that seats a character: its seats in each of its drawings. */
 export const SEAT_VIEWS: Readonly<Record<SitKind, SeatViews>> = {
   chair: chairLike(CHAIR_SEATS),
@@ -483,6 +514,8 @@ export const SEAT_VIEWS: Readonly<Record<SitKind, SeatViews>> = {
   // The gathering pieces (livehuddle's gathering-pieces.md), which never turn: one grid for every drawing.
   'chess-table': fixedEverySide(CHESS_TABLE_SEATS),
   'karaoke-mic': fixedEverySide(KARAOKE_MIC_SEATS),
+  // livehuddle's Bed (its bed.md "Lying on it"): the Single's; a Double's are bedSeatViews('double').
+  bed: buildBedViews('single'),
 };
 
 /** A seating piece as the seat geometry reads it: its box, its kind and where its back is. */
@@ -497,7 +530,9 @@ export function seatPoints(el: SeatedBox): Seat[] {
   const views =
     el.shape === 'meeting-table' && el.variant === LONG_TABLE_VARIANT
       ? longTableSeatViews(longTableLength(el.width, el.height, facing))
-      : SEAT_VIEWS[el.shape];
+      : el.shape === 'bed'
+        ? bedSeatViews(bedVariant(el.variant))
+        : SEAT_VIEWS[el.shape];
   const { view: name, mirrored } = facingView(facing);
   const grid = views[name];
   const drawn = drawnRect(el, grid);

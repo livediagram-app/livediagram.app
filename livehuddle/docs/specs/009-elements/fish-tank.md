@@ -49,6 +49,12 @@ draws, not one per fish. A tank out of the view moves no fish. Nothing is alloca
 
 - **Virtual Office**: a Fish Tank in the **Kitchen**, against its front wall between the two chairs.
 
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned): a Fish Tank in the Team Pod, the Focus Library, the Interview Suite's waiting area, the
+Client Lounge's lounge, the Company Campus's Reception and Cafe, the School Quad's Classroom A, the Hotel's Lobby and
+Spa Room, the Co-working Tower's lobby, the Family House's Living Room, the City Townhouse's Front Room, the Wellness
+Studio's Meditation Room and Lobby, the Classroom and the Art Gallery's Foyer; and, in the [New Space templates](../012-collaboration/new-space-templates.md), the Sprint
+Studio's Kitchen and the Onboarding Centre's Buddy Lounge.
+
 ## Share roles
 
 - **Editor**: places, moves, recolours and deletes it.

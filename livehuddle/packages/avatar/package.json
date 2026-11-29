@@ -9,6 +9,7 @@
     "./action-keys": "./src/action-keys.ts",
     "./water-crossing": "./src/water-crossing.ts",
     "./bindings": "./src/bindings.ts",
+    "./bed-seats": "./src/bed-seats.ts",
     "./billboard": "./src/billboard.ts",
     "./booth": "./src/booth.ts",
     "./chair-sitters": "./src/chair-sitters.ts",

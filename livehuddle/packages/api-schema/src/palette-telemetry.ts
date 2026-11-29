@@ -49,6 +49,8 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Chair',
     'Desk',
     'Sofa',
+    // The Bed (docs/specs/009-elements/bed.md "Telemetry"), after the Sofa as its tile is.
+    'Bed',
     'Meeting-table',
     'Bean-bag',
     'Reading-nook',

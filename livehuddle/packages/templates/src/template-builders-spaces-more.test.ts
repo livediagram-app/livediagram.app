@@ -310,16 +310,18 @@ describe.each(TABS)('the %s Space', (_name, kind, build, first) => {
   it('never stands one piece of furniture on another', () => {
     // A fence run may meet the next at a corner; nothing else may touch.
     const solid = furniture.filter((e) => e.shape !== 'garden-fence' && e.shape !== 'fence');
-    // A microwave or a kettle stands on a kitchen unit's worktop (docs/specs/009-elements/office-amenities.md).
+    // A microwave, a kettle or a coffee machine stands on a kitchen unit's worktop
+    // (docs/specs/009-elements/office-amenities.md "On a counter").
     const onWorktop = (a: Shape, b: Shape) =>
-      ['microwave', 'kettle'].includes(a.shape) &&
+      ['microwave', 'kettle', 'coffee-machine'].includes(a.shape) &&
       ['kitchen-counter', 'kitchen-sink'].includes(b.shape);
     // Stage Curtains hang over a stage, so a podium stands under them (docs/specs/009-elements/venue-pieces.md).
     const underCurtains = (a: Shape, b: Shape) =>
       a.shape === 'podium' && b.shape === 'stage-curtains';
     // A Focus Light stands on its desk (docs/specs/009-elements/team-pieces.md "Focus Light").
     const onDesk = (a: Shape, b: Shape) =>
-      a.shape === 'focus-light' && ['desk', 'hot-desk', 'standing-desk'].includes(b.shape);
+      ['focus-light', 'desk-lamp', 'table-lamp'].includes(a.shape) &&
+      ['desk', 'hot-desk', 'standing-desk', 'meeting-table'].includes(b.shape);
     const hung = (a: Shape, b: Shape) =>
       onWorktop(a, b) ||
       onWorktop(b, a) ||
@@ -362,7 +364,7 @@ describe('the new Spaces furnish what they promise', () => {
 
   it('gives the Focus Library six desks, four shelves and two Office Pods', () => {
     expect(count('focus-library', 'desk')).toBe(6);
-    expect(count('focus-library', 'bookshelf')).toBe(4);
+    expect(count('focus-library', 'bookshelf')).toBe(6);
     expect(count('focus-library', 'office-pod')).toBe(2);
   });
 
@@ -432,11 +434,11 @@ describe('the new Spaces furnish what they promise', () => {
     const els = buildTemplate('garden-retreat', 0, 0);
     const all = shapes(els);
     expect(count('garden-retreat', 'grass')).toBe(1);
-    expect(count('garden-retreat', 'tree')).toBe(4);
+    expect(count('garden-retreat', 'tree')).toBe(6);
     // The social pieces (docs/specs/009-elements/social-pieces.md).
     expect(count('garden-retreat', 'pond')).toBe(1);
     expect(count('garden-retreat', 'campfire')).toBe(1);
-    expect(count('garden-retreat', 'bench')).toBe(3);
+    expect(count('garden-retreat', 'bench')).toBe(4);
     const house = all.find((e) => e.shape === 'room')!;
     expect(house.label).toBe('Summer House');
     const span = roomDoorSpan(house.width, 's')!;
@@ -465,7 +467,7 @@ describe('the new Spaces furnish what they promise', () => {
     expect(count('city-park', 'garden-path')).toBe(5);
     expect(count('city-park', 'stage')).toBe(1);
     expect(count('city-park', 'bench')).toBe(4);
-    expect(count('city-park', 'picnic-table')).toBe(1);
+    expect(count('city-park', 'picnic-table')).toBe(3);
     expect(count('city-park', 'fountain')).toBe(1);
     expect(count('city-park', 'sofa')).toBe(0);
     expect(count('city-park', 'room')).toBe(0);

@@ -150,6 +150,7 @@ const WALK = [
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  'bed',
   'arrow',
   'freehand',
   'path',

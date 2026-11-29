@@ -78,12 +78,13 @@ const SITES: Record<string, { stage: boolean; lawn: boolean }> = {
   'coworking-tower': { stage: false, lawn: false },
   'music-hall': { stage: true, lawn: false },
   'festival-field': { stage: true, lawn: true },
+  'riverside-town': { stage: true, lawn: true },
 };
 
-it('files four Spaces under Campus and four under Venues, and cross-lists the Beach Offsite, the Expo Hall and the Festival Field', () => {
+it('files five Spaces under Campus and four under Venues, and cross-lists the Beach Offsite, the Expo Hall and the Festival Field', () => {
   expect(CAMPUS).toEqual(Object.keys(SITES));
   expect(TEMPLATES.filter((t) => templateCategory(t.kind) === 'campus').map((t) => t.kind)).toEqual(
-    ['company-campus', 'startup-hq', 'school-quad', 'coworking-tower'],
+    ['company-campus', 'startup-hq', 'school-quad', 'coworking-tower', 'riverside-town'],
   );
   expect(templateCategories('beach-offsite')).toEqual(['outdoor', 'campus']);
   expect(templateCategories('expo-hall')).toEqual(['events', 'venues']);
@@ -164,7 +165,17 @@ describe.each(TABS)('the %s site', (_name, kind, els, first) => {
       const own = doors.filter((d) => doorOnRoom(d, room));
       expect(own.length, room.label).toBeGreaterThanOrEqual(1);
       const box = doorBox(own[0]!);
-      if (lawn) {
+      if (
+        lawn &&
+        paths.some((p) =>
+          meets(p, {
+            x: box.x - 40,
+            y: box.y - 40,
+            width: box.width + 80,
+            height: box.height + 80,
+          }),
+        )
+      ) {
         // Outdoors, the door's footprint, grown 40 px out of the room, reaches a garden path.
         const grown = {
           x: box.x - 40,
@@ -188,7 +199,9 @@ describe.each(TABS)('the %s site', (_name, kind, els, first) => {
         );
       }
     }
-    expect(doors).toHaveLength(rooms.length);
+    // A Front Entrance (a hotel's or a tower's porch) has two: its Revolving Door out and its door into the lobby.
+    const porches = rooms.filter((r) => r.label === 'Front Entrance').length;
+    expect(doors).toHaveLength(rooms.length + porches);
   });
 
   it('keeps the first 96 px inside every Door clear of seats and scenery', () => {

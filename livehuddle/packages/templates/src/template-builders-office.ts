@@ -8,27 +8,51 @@
 //
 // Pure: takes a centre (cx, cy) and returns a fresh Element[], rooms first so they lie behind the furniture.
 
-import { counterTopY, type Element } from '@livehuddle/document';
+import { counterTopY, doorOnRoom, type Element, type ShapeElement } from '@livehuddle/document';
+import { against, standAt } from './template-3d-place';
 import { arrival } from './template-arrival';
 import type { TemplateNote } from './template-notes';
 import { officePlan, type OfficePiece, type OfficeRoom } from './template-office-parts';
 
-// The office's footprint: two rows of rooms either side of a corridor.
-const ROW_H = 340;
+// The office's footprint: two rows of rooms either side of a corridor. The top row is 15% deeper than the bottom, so
+// the Desks (at 0.31 fill before the immersive pass) take their Plan Board and lamps with room to spare
+// (docs/specs/012-collaboration/immersive-templates.md "Virtual Office").
+const ROW_H = 370;
+const TOP_H = 390;
 // Deep enough for the Avatar Pad and the figure standing on it (see the test), without reaching a room.
 const CORRIDOR = 270;
 // Rooms side by side share one wall (docs/specs/009-elements/office.md "Rooms line up"): each stands a wall's width
 // over the last.
 const GAP = -10;
 const HEAD = 96;
-const WIDTH = 1560;
-const HEIGHT = HEAD + ROW_H * 2 + CORRIDOR;
+// The rooms' widths: the top row's three and the bottom row's three each come to WIDTH, a wall shared between each.
+const RECEPTION_W = 460;
+const DESKS_W = 770;
+const MEETING_W = 450;
+const KITCHEN_W = 560;
+const LOUNGE_W = 640;
+const FOCUS_W = 480;
+// The Desks' size before the plan opens out, for the pieces stood against its walls.
+const DESKS = { w: DESKS_W, h: TOP_H };
+const WIDTH = RECEPTION_W + DESKS_W + MEETING_W + 2 * GAP;
+const HEIGHT = HEAD + TOP_H + ROW_H + CORRIDOR;
+// Where the bottom row's rooms start, under the corridor.
+const BOTTOM_Y = TOP_H + CORRIDOR;
 
-type RoomSpec = Omit<OfficeRoom, 'h'>;
+type RoomSpec = Omit<OfficeRoom, 'h'> & { h?: number };
 
 // The Kitchen's units stand with their feet level with the fridge's (36 + 136 = 84 + 88), the fridge's top clear of the
 // room's name band like every tall piece at y 36.
 const KITCHEN_UNIT_Y = 84;
+
+// A desk with its Focus Light on it, red while its sitter is Focusing and green while free
+// (docs/specs/009-elements/team-pieces.md "Focus Light"), on the desk's far corner from its chair.
+function deskWithLight(x: number, y: number, facing: 'n' | 's'): OfficePiece[] {
+  return [
+    { kind: 'desk', x, y, facing },
+    { kind: 'focus-light', x: x + 86, y: facing === 'n' ? y + 4 : y + 70 },
+  ];
+}
 
 // The Lounge's Notice Board, pinned when the office is made: how the office works, in four notes.
 const OFFICE_NOTES: readonly TemplateNote[] = [
@@ -60,7 +84,8 @@ const ROOMS: RoomSpec[] = [
     name: 'Reception',
     x: 0,
     y: 0,
-    w: 460,
+    w: RECEPTION_W,
+    h: TOP_H,
     door: 's',
     // Windows in its outside walls, the back and the left (docs/specs/009-elements/room-builder.md "Window").
     windows: [
@@ -75,50 +100,55 @@ const ROOMS: RoomSpec[] = [
       { kind: 'reception-desk', x: 200, y: 84 },
       // The Clock beside it, on the back wall (docs/specs/009-elements/social-pieces.md "Clock").
       { kind: 'world-clock', x: 68, y: 44 },
-      { kind: 'plant', x: 22, y: 260 },
-      // A sofa to wait on, on its rug, against the left wall facing the desk.
-      { kind: 'rug', x: 16, y: 104, facing: 'w' },
+      { kind: 'plant', x: 396, y: 40 },
+      // A sofa to wait on, on a Persian Rug, against the left wall facing the desk, a Floor Lamp at its end
+      // (docs/specs/012-collaboration/immersive-templates.md "Virtual Office").
+      { kind: 'rug', x: 16, y: 92, w: 160, h: 210, variant: 'persian' },
       { kind: 'sofa', x: 18, y: 104, facing: 'w' },
+      standAt('floor-lamp', 42, 280),
+      // The team on the right wall, the first thing a visitor sees of who works here (social-pieces.md "Photo Wall").
+      { kind: 'photo-wall', x: RECEPTION_W - 15 - 140, y: 214, w: 140 },
       // A coat rack and an umbrella stand by the door (docs/specs/009-elements/office-amenities.md), clear of its way in.
-      { kind: 'coat-rack', x: 340, y: 196 },
-      { kind: 'umbrella-stand', x: 404, y: 260 },
+      { kind: 'coat-rack', x: 104, y: 250 },
+      { kind: 'umbrella-stand', x: 404, y: 318 },
     ],
   },
   {
     name: 'Desks',
-    x: 460 + GAP,
+    x: RECEPTION_W + GAP,
     y: 0,
-    w: 670,
+    w: DESKS_W,
+    h: TOP_H,
     door: 's',
-    windows: [
-      { side: 'n', at: 200 },
-      { side: 'n', at: 420 },
-    ],
+    windows: [{ side: 'n', at: 140 }],
     pieces: [
       // One bench of desks, the far row's sitters facing the near row's across their screens, a walk behind each row
       // so every chair is reached (docs/specs/007-editor/templates-by-mode.md "Every Space is roomy", "Made for 3D").
-      { kind: 'desk', x: 20, y: 96, facing: 'n' },
-      { kind: 'desk', x: 140, y: 96, facing: 'n' },
-      { kind: 'desk', x: 260, y: 96, facing: 'n' },
-      // Focus Lights on the far row's desks: red while their sitter is Focusing, green while free
-      // (docs/specs/009-elements/team-pieces.md "Focus Light").
-      { kind: 'focus-light', x: 106, y: 100 },
-      { kind: 'focus-light', x: 226, y: 100 },
-      { kind: 'bookshelf', x: 480, y: 40 },
-      { kind: 'printer', x: 392, y: 56 },
-      // The near row leaves the doorway's column (262..358) clear, so walking in never lands at a desk: two desks
-      // on the left, and one on the right an aisle away.
-      { kind: 'desk', x: 20, y: 208, facing: 's' },
-      { kind: 'desk', x: 140, y: 208, facing: 's' },
-      { kind: 'desk', x: 420, y: 160, facing: 's' },
-      { kind: 'plant', x: 540, y: 230 },
+      ...deskWithLight(20, 96, 'n'),
+      ...deskWithLight(140, 96, 'n'),
+      ...deskWithLight(260, 96, 'n'),
+      // The near row leaves the doorway's column clear, so walking in never lands at a desk: two desks on the left,
+      // and one on the right an aisle away.
+      ...deskWithLight(20, 208, 's'),
+      ...deskWithLight(140, 208, 's'),
+      ...deskWithLight(540, 200, 's'),
+      // The team's work on the back wall, over the walk behind the far row, a small Poster either side of it
+      // (docs/specs/009-elements/team-pieces.md "Plan Board", poster.md).
+      { kind: 'poster', x: 404, y: 4, variant: 'small-portrait' },
+      { kind: 'plan-board', x: 456, y: 4, w: 224 },
+      { kind: 'poster', x: 692, y: 4, variant: 'small-portrait' },
+      // The printer against the front wall right of the door, the bookshelf on the right wall.
+      against('printer', 's', 480, DESKS),
+      against('bookshelf', 'e', 280, DESKS),
+      { kind: 'plant', x: 300, y: 4 + TOP_H - 100 },
     ],
   },
   {
     name: 'Meeting Room',
-    x: 460 + GAP + 670 + GAP,
+    x: RECEPTION_W + GAP + DESKS_W + GAP,
     y: 0,
-    w: 450,
+    w: MEETING_W,
+    h: TOP_H,
     door: 's',
     // Glass, so you see from the corridor who is meeting (docs/specs/009-elements/office.md "Glass walls"), and a call
     // of its own behind them (docs/specs/012-collaboration/meeting-rooms-and-stage.md "Rooms are calls").
@@ -127,21 +157,24 @@ const ROOMS: RoomSpec[] = [
       // A Screen on the back wall over the table: a share in the room shows on it
       // (docs/specs/009-elements/screen-and-room-sign.md "Screen").
       { kind: 'screen', x: 165, y: 4, w: 120 },
+      // The Clock right of it, on the back wall.
+      { kind: 'world-clock', x: 330, y: 4 },
       { kind: 'meeting-table', x: 109, y: 80 },
+      // A Whiteboard on the side wall to think on together (docs/specs/009-elements/whiteboard.md).
+      { kind: 'whiteboard', x: MEETING_W - 15 - 140, y: 270, w: 140 },
       { kind: 'plant', x: 22, y: 52 },
-      { kind: 'plant', x: 372, y: 52 },
+      { kind: 'plant', x: 22, y: 290 },
     ],
   },
   {
     name: 'Kitchen',
     x: 0,
-    y: ROW_H + CORRIDOR,
-    w: 560,
+    y: BOTTOM_Y,
+    w: KITCHEN_W,
     door: 'n',
     windows: [
       { side: 's', at: 130 },
       { side: 's', at: 390 },
-      { side: 'w', at: 170 },
     ],
     pieces: [
       // A kitchenette along the back wall, either side of the door (docs/specs/009-elements/office-amenities.md
@@ -155,67 +188,73 @@ const ROOMS: RoomSpec[] = [
       // slides it into the doorway; both stand on the back wall in the end (template-flush.ts).
       { kind: 'kitchen-sink', x: 340, y: KITCHEN_UNIT_Y + 2 },
       { kind: 'coffee-machine', x: 466, y: 78 },
-      { kind: 'water-cooler', x: 470, y: 170, facing: 'e' },
-      // The Suggestion Box by the kettle: a note dropped in it is anonymous, and only Editors read it
+      { kind: 'water-cooler', x: 470, y: 190, facing: 'e' },
+      // The team's events on the left wall, under the fridge's corner (team-pieces.md "Calendar Wall").
+      { kind: 'calendar-wall', x: 15, y: 150, w: 120 },
+      // The Suggestion Box by the cooler: a note dropped in it is anonymous, and only Editors read it
       // (docs/specs/009-elements/team-pieces.md "Suggestion Box").
-      { kind: 'suggestion-box', x: 30, y: 210 },
+      { kind: 'suggestion-box', x: 470, y: 300 },
       // Two chairs facing each other an aisle apart.
-      { kind: 'chair', x: 150, y: 200, facing: 'w' },
-      { kind: 'chair', x: 346, y: 200, facing: 'e' },
+      { kind: 'chair', x: 150, y: 220, facing: 'w' },
+      { kind: 'chair', x: 346, y: 220, facing: 'e' },
       // A Fish Tank against the front wall between the chairs, its fish to watch over a coffee
       // (docs/specs/009-elements/fish-tank.md).
-      { kind: 'fish-tank', x: 232, y: 232 },
+      { kind: 'fish-tank', x: 232, y: 262 },
     ],
   },
   {
     name: 'Lounge',
-    x: 560 + GAP,
-    y: ROW_H + CORRIDOR,
-    // 540 wide, so the bottom row is the top row's 1560.
-    w: 540,
+    x: KITCHEN_W + GAP,
+    y: BOTTOM_Y,
+    w: LOUNGE_W,
     door: 'n',
     windows: [
       { side: 's', at: 120 },
-      { side: 's', at: 380 },
+      { side: 's', at: 480 },
     ],
     pieces: [
       // The sofa on its rug, well inside: just behind the doorway it sat whoever walked in.
-      { kind: 'rug', x: 170, y: 200 },
+      { kind: 'rug', x: 276, y: 230 },
       { kind: 'bookshelf', x: 22, y: 40 },
+      // A Chess Table for two by the bookshelf (gathering-pieces.md "Chess Table").
+      { kind: 'chess-table', x: 30, y: 184 },
       // The office's Notice Board on the back wall, right of the door, its notes pinned already (template-notes.ts).
-      { kind: 'notice-board', x: 340, y: 40, notes: OFFICE_NOTES },
-      // The sofa against the front wall, facing into the room and the board.
-      { kind: 'sofa', x: 194, y: 236, facing: 's' },
-      // The chairs either side of the sofa, one seating group.
-      { kind: 'chair', x: 104, y: 196, facing: 'w' },
-      { kind: 'chair', x: 360, y: 196, facing: 'e' },
+      { kind: 'notice-board', x: 400, y: 40, notes: OFFICE_NOTES },
+      // The sofa against the front wall, facing into the room and the board, a Floor Lamp at its end and a chair at
+      // the other.
+      { kind: 'sofa', x: 300, y: 266, facing: 's' },
+      standAt('floor-lamp', 270, 330),
+      { kind: 'chair', x: 466, y: 226, facing: 'e' },
       // The Jukebox on the right wall: its music plays in the Lounge, for whoever is in it
       // (docs/specs/009-elements/social-pieces.md).
-      { kind: 'jukebox', x: 470, y: 120, facing: 'e' },
+      { kind: 'jukebox', x: LOUNGE_W - 70, y: 110, facing: 'e' },
       // The office dog's bed (docs/specs/009-elements/workday-pieces.md "Pet Bed and its dog"), off the doorway's
       // column, its dog wandering the Lounge.
-      { kind: 'pet-bed', x: 20, y: 230 },
+      { kind: 'pet-bed', x: 20, y: 290 },
     ],
   },
   {
     name: 'Focus Room',
-    x: 560 + GAP + 540 + GAP,
-    y: ROW_H + CORRIDOR,
-    w: 480,
+    x: KITCHEN_W + GAP + LOUNGE_W + GAP,
+    y: BOTTOM_Y,
+    w: FOCUS_W,
     door: 'n',
     windows: [
       { side: 's', at: 110 },
       { side: 'e', at: 200 },
     ],
     pieces: [
-      // Against the left wall, its sitter facing the wall's window side of the room, walked up to from the floor.
-      { kind: 'desk', x: 28, y: 110, facing: 'e' },
+      // Against the left wall, its sitter facing the wall's window side of the room, walked up to from the floor, a
+      // Desk Lamp and a Focus Light on it.
+      { kind: 'desk', x: 28, y: 130, facing: 'e' },
+      { kind: 'desk-lamp', x: 40, y: 138 },
+      { kind: 'focus-light', x: 40, y: 206 },
       // A nap pod for a rest, which shows you as Focusing (docs/specs/009-elements/workday-pieces.md).
-      { kind: 'nap-pod', x: 250, y: 200 },
+      { kind: 'nap-pod', x: 250, y: 220 },
       // A Phone Booth for a call away from everyone: a call of its own, and Busy while you sit in it. Its back on the
       // back wall in the far corner, the shelf on the back wall left of the door.
       { kind: 'phone-booth', x: 390, y: 40 },
-      { kind: 'plant', x: 20, y: 250 },
+      { kind: 'plant', x: 20, y: 280 },
       { kind: 'bookshelf', x: 30, y: 40 },
     ],
   },
@@ -226,26 +265,44 @@ const ROOMS: RoomSpec[] = [
 // doorway: a sign reads the room whose floor is within 64 px of it, and a back wall is too deep for one outside it
 // (template-campus-parts.ts doorSign).
 const SIGN_W = 88;
+const MEETING_X = RECEPTION_W + GAP + DESKS_W + GAP;
+const FOCUS_X = KITCHEN_W + GAP + LOUNGE_W + GAP;
 const SIGNS: OfficePiece[] = [
-  { kind: 'room-sign', x: 1110 + 225 + 66, y: ROW_H + 10, w: SIGN_W },
-  { kind: 'room-sign', x: 1080 + 240 + 66, y: ROW_H + CORRIDOR + 2, w: SIGN_W },
+  { kind: 'room-sign', x: MEETING_X + MEETING_W / 2 + 66, y: TOP_H + 10, w: SIGN_W },
+  { kind: 'room-sign', x: FOCUS_X + FOCUS_W / 2 + 66, y: BOTTOM_Y + 2, w: SIGN_W },
 ];
+
+// The Reception's Door, the office's way in: a Revolving Door, as a tower's or a hotel's front entrance has
+// (immersive-templates.md "Trees, rugs and doors").
+function revolvingEntrance(els: Element[]): Element[] {
+  const reception = els.find(
+    (e): e is ShapeElement => e.type === 'shape' && e.shape === 'room' && e.label === 'Reception',
+  );
+  if (!reception) return els;
+  return els.map((e) =>
+    e.type === 'shape' && e.shape === 'door' && doorOnRoom(e, reception)
+      ? { ...e, variant: 'revolving' }
+      : e,
+  );
+}
 
 export function buildVirtualOffice(cx: number, cy: number): Element[] {
   const x0 = cx - WIDTH / 2;
   const y0 = cy - HEIGHT / 2;
-  return officePlan(
-    ROOMS.map((r) => ({ ...r, h: ROW_H })),
-    x0,
-    y0,
-    HEAD,
-    [
-      // In the middle of the corridor every room opens onto, between the Desks' door and the Lounge's: the way in.
-      ...arrival({
-        x: cx,
-        y: cy + 48,
-      }),
-    ],
-    SIGNS,
+  return revolvingEntrance(
+    officePlan(
+      ROOMS.map((r) => ({ ...r, h: r.h ?? ROW_H })),
+      x0,
+      y0,
+      HEAD,
+      [
+        // In the middle of the corridor every room opens onto, between the Desks' door and the Lounge's: the way in.
+        ...arrival({
+          x: cx,
+          y: y0 + HEAD + TOP_H + CORRIDOR / 2,
+        }),
+      ],
+      SIGNS,
+    ),
   );
 }

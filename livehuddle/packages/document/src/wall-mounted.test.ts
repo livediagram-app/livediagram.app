@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { createShape } from './shape-factory';
 import { createOutlinedRoom } from './room-builder';
 import { pieceFacing } from './furniture-facing';
-import { mountsOnWall, snapMovedWallPieces, snapToWallFace, WALL_MOUNT_GAP } from './wall-mounted';
+import {
+  mountedFace,
+  mountsOnWall,
+  snapMovedWallPieces,
+  snapToWallFace,
+  WALL_MOUNT_GAP,
+} from './wall-mounted';
 import type { Element, ShapeElement } from './index';
 
 // A plain room 400 x 300 at the origin: back wall line at y 31, front at 295, sides at 5 and 395.
@@ -137,5 +143,39 @@ describe('aimed at a wall in 3D (wall-pieces.md "Aimed at a wall in 3D")', () =>
     const moved = out[1] as ShapeElement;
     expect(moved.y).toBe(295 + WALL_MOUNT_GAP);
     expect(moved.x + moved.width / 2).toBeCloseTo(200);
+  });
+});
+
+describe('mountedFace: a wide piece hung at a back wall’s top near a side wall', () => {
+  // The room's walls stand round its box; its back wall's standing face runs from its top down to the line.
+  const hall = {
+    ...createShape('room', 0, 0),
+    id: 'hall',
+    x: 0,
+    y: 0,
+    width: 1200,
+    height: 800,
+    label: 'Hall',
+  } as ShapeElement;
+  it('hangs it on the back wall, along its long side, not on the side wall its end reaches', () => {
+    const screen = {
+      ...createShape('screen', 0, 0),
+      x: 12,
+      y: 4,
+      width: 640,
+      height: 360,
+    } as ShapeElement;
+    const face = mountedFace(screen, [hall, screen]);
+    expect(face?.vertical).toBe(false);
+  });
+  it('keeps a piece hung down a side wall on that side wall', () => {
+    const board = {
+      ...createShape('notice-board', 0, 0),
+      x: 10,
+      y: 300,
+      width: 176,
+      height: 128,
+    } as ShapeElement;
+    expect(mountedFace(board, [hall, board])?.vertical).toBe(true);
   });
 });

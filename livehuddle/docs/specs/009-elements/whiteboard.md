@@ -98,6 +98,21 @@ canvas, so the face mirrors the flat one: one picture drawn once and shared by e
 Board's face never shows it). The face is unlit, as a Screen's glass is, so it reads white
 under any of the scene's light, day or night, never the grey a lit white wall turns facing away from the sun.
 
+## In the templates
+
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned):
+
+- **Whiteboard** (on a wall): the Virtual Office's Meeting Room, the Team Pod, the Interview Suite's two interview
+  rooms and Debrief Room, the Client Lounge's Boardroom, the Document Room, the Company Campus's Desks and Meeting
+  Room, the Conference Venue's three breakouts, the Startup HQ's Studio, the School Quad's two classrooms, the Hotel's
+  Business Centre and Work suites, the Co-working Tower's three meeting rooms, the City Townhouse's Home Office, the
+  Training Room, the Hackathon Hall's Mentor Room, and the Expo Hall's Speaker Lounge and Meeting Room; the Sprint
+  Studio's Retro Room, the Onboarding Centre, the Mountain Lodge and the Career Fair's interview rooms ([New Space templates](../012-collaboration/new-space-templates.md)).
+- **Easel Whiteboard**: the Coworking Space's Meeting Room, the Client Lounge's Pitch Room, the Conference Venue's
+  breakouts, the Family House's Playroom, the Country Cottage's Attic Studio, the Garden Retreat's Summer House, the
+  Beach Offsite's Beach Hut, the Training Room (four) and the Hackathon Hall (three); two in the Sprint Studio's Retro
+  Room and two in the Mountain Lodge's Workshop Room.
+
 ## Share roles
 
 - **Editor**: places, moves, resizes and deletes boards; draws, writes, erases any mark; clears a board.

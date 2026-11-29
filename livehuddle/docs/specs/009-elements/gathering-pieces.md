@@ -28,6 +28,28 @@ Shape kinds: `chess-table`, `balloons`, `karaoke-mic`, `garden-bed`.
 In the templates: the Games Night Den's Den has a Chess Table and Balloons, the Sports Bar's Screen Lounge a Karaoke
 Mic before its Screens, and the Garden Retreat a Team Garden on its lawn.
 
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned):
+
+- **Chess Table**: the Virtual Office's Lounge, the Company Campus by its fountain, the Startup HQ's Games Room, two on
+  the School Quad, the Hotel's Library Lounge, the Co-working Tower's Roof Bar, the Family House's Living Room, the
+  City Townhouse's Roof Terrace, the Country Cottage's Snug, the Garden Retreat's lawn, two in the City Park, the
+  Beach Offsite, the Cafe inside and on its terrace, a second in the Games Night Den; six as the Networking Mixer's
+  speed-networking row, and one each in the Sprint Studio, the Onboarding Centre, the Celebration Hall, the Mountain
+  Lodge and two in the Riverside Town's square ([New Space templates](../012-collaboration/new-space-templates.md)).
+- **Balloons**: at the stage in the All-Hands Hall, the Conference Venue, the Startup HQ's Town Hall, the Hotel's
+  Ballroom, the Co-working Tower's Event Floor, the Hackathon Hall, the Festival Field (four) and the City Park's
+  bandstand; in the Family House's Playroom, the Beach Offsite's Tiki Bar, the Rooftop Bar, the Expo Hall's sponsor
+  booths, the Arcade Lounge's Party Room (three) and the Games Night Den's Games Room; eight round the Celebration
+  Hall's Party Hall, and in the Onboarding Centre, the Networking Mixer, the Riverside Town and the Career Fair.
+- **Karaoke Mic**, always in a room with a Screen: the Hotel's Rooftop Bar, the Co-working Tower's Event Floor, the
+  Family House's Playroom, the City Townhouse's Music Room, the Beach Offsite's Tiki Bar, the Festival Field's Main
+  Stage, the Rooftop Bar, the Arcade Lounge's Party Room, the Games Night Den's Games Room and the Music Hall's Green
+  Room; the Networking Mixer's host stage and the Celebration Hall's Party Hall.
+- **Team Garden**: the Company Campus and the Startup HQ (two each), the School Quad (three), the Family House's back
+  garden and the City Townhouse's Roof Terrace (two each), the Country Cottage (three), the Garden Retreat's
+  Greenhouse, the City Park, the Rooftop Bar (two each), the Wellness Studio's Meditation Room and garden (two each);
+  the Onboarding Centre's garden exit and four in the Riverside Town's Community Garden.
+
 ## How each one walks
 
 | Piece       | Default size | Walk                                                                                                          |

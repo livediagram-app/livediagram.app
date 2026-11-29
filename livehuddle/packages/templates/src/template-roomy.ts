@@ -5,7 +5,7 @@
 // chair, a sofa on its rug never come apart). A group near a wall keeps its distance from that wall (a counter, a
 // board, a Door stay on it); one out in the floor keeps its place as a share of the room. Pure: no React, no DOM.
 
-import type { Element } from '@livehuddle/document';
+import { mountsOnWall, type Element } from '@livehuddle/document';
 import { flushToWalls } from './template-flush';
 import { hangSignsInside } from './template-room-signs';
 
@@ -37,6 +37,14 @@ export const DRAWN_TO_SIZE: Set<string> = new Set<string>([
   'city-park',
   'beach-offsite',
   'festival-field',
+  // The seven the immersive pass added, drawn to size from the start (new-space-templates.md).
+  'sprint-studio',
+  'onboarding-centre',
+  'networking-mixer',
+  'celebration-hall',
+  'riverside-town',
+  'mountain-lodge',
+  'career-fair',
 ]);
 
 /**
@@ -72,21 +80,11 @@ const GROWS = new Set([
 ]);
 // What a group can stand in, the smallest first.
 const HOLDS = new Set(['room', 'corridor', 'grass', 'car-park']);
-// What belongs to a wall on its own, never grouped with the furniture beside it.
-const ON_A_WALL = new Set([
-  'door',
-  'window',
-  // What hangs on a wall in the 3D view (3d-view.md "Wall pieces hang on the wall").
-  'notice-board',
-  'world-clock',
-  'dartboard',
-  'calendar-wall',
-  'photo-wall',
-  'plan-board',
-  'hand-dryer',
-  'screen',
-  'room-sign',
-]);
+// What belongs to a wall on its own, never grouped with the furniture beside it: a Door, a Window and what hangs on a
+// wall in the 3D view (3d-view.md "Wall pieces hang on the wall"; a Poster or a Whiteboard beside a sofa keeps to its
+// wall rather than moving with the sofa off it). The Fireplace and the Bookshelf stand against theirs (AGAINST_A_WALL).
+const isOnAWall = (kind: string) =>
+  kind === 'door' || kind === 'window' || (mountsOnWall(kind) && !AGAINST_A_WALL.has(kind));
 const THIN = 40;
 // What stands against a wall: drawn to stand on its foot with its back to the wall (a counter, a bookshelf, lockers).
 const AGAINST_A_WALL = new Set([
@@ -241,10 +239,10 @@ export function roomier(
   const home = new Map(loose.map((i) => [i, holderOf(elements[i] as Boxed)]));
   for (let a = 0; a < loose.length; a++) {
     const ia = loose[a]!;
-    if (ON_A_WALL.has(shapeOf(elements[ia]!) ?? '')) continue;
+    if (isOnAWall(shapeOf(elements[ia]!) ?? '')) continue;
     for (let b = a + 1; b < loose.length; b++) {
       const ib = loose[b]!;
-      if (ON_A_WALL.has(shapeOf(elements[ib]!) ?? '')) continue;
+      if (isOnAWall(shapeOf(elements[ib]!) ?? '')) continue;
       if (home.get(ia) !== home.get(ib)) continue;
       if (above(elements[ia] as Boxed) !== above(elements[ib] as Boxed)) continue;
       // A wall piece moves with what stands on it or beside it along the wall (a microwave on a counter, a sink
@@ -497,13 +495,20 @@ function pushToWall(out: Element[], members: number[], room: Box, solid: Readonl
     const kind = shapeOf(out[i]!);
     if (
       !kind ||
-      (!AGAINST_A_WALL.has(kind) && !ON_A_WALL.has(kind)) ||
+      (!AGAINST_A_WALL.has(kind) && !isOnAWall(kind)) ||
       kind === 'door' ||
       kind === 'window'
     )
       continue;
     const b = seen(out[i] as Boxed);
-    const hangs = ON_A_WALL.has(kind);
+    const hangs = isOnAWall(kind);
+    // A piece hung on a side wall stays on it: its distance from that wall was kept as the room grew (`along`).
+    if (
+      hangs &&
+      Math.min(b.x - (room.x + SIDE_IN), room.x + room.width - SIDE_IN - (b.x + b.width)) <=
+        PUSH_FROM
+    )
+      continue;
     const sides = [
       { gap: b.y - (room.y + BACK_FACE), dx: 0, dy: -1 },
       // A hung piece hangs on the back wall or, its foot on it, the front wall (3d-view.md "hang across"); a standing

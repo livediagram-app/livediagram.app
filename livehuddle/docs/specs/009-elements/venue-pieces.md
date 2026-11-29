@@ -183,6 +183,13 @@ The template previews draw each: the curtains, podium and the stage's wood in th
 Conference Venue, Festival Field; the Training Room's podium), the columns in the Hotel's, the pillars in the Expo Hall's, the pool
 in the Beach Offsite's, and the car park and bike rack in the Company Campus's.
 
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned): a **Podium** in the Company Campus's Auditorium, the Startup HQ's Town Hall, the School
+Quad's Lecture Hall, the Hotel's Ballroom, the Co-working Tower's Event Floor and the Riverside Town's Town Hall;
+**Stage Curtains** in the School Quad's Lecture Hall, the Hotel's Ballroom, the Co-working Tower's Event Floor, the
+Hackathon Hall's Main Stage and the Riverside Town's Town Hall; a **Car Park** in the Festival Field and the
+Riverside Town; a **Bike Rack** more in the Company Campus, and in the School Quad (two), the Family House, the City
+Townhouse, the City Park, the Festival Field and the Cafe's terrace.
+
 ## Share roles
 
 - **Editor**: places, moves, recolours and deletes every piece, and resizes the Swimming Pool.

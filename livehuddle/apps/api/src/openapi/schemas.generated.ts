@@ -5437,6 +5437,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "hot-desk",
       "pet-bed",
       "reception-desk",
+      "bed",
       "calendar-wall",
       "suggestion-box",
       "signpost",

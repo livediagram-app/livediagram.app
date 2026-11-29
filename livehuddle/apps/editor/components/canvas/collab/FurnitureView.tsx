@@ -54,6 +54,7 @@ import {
   isSeatingShape,
   OFFICE_ART,
   treeArt,
+  bedArt,
   OFFICE_TONES,
   MACHINE_ANSWER_AT,
   POD_DOORS,
@@ -171,6 +172,8 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'hot-desk': 'Hot desk',
   'pet-bed': 'Pet bed',
   'reception-desk': 'Reception desk',
+  // The Bed (docs/specs/009-elements/bed.md).
+  bed: 'Bed',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall': 'Calendar wall',
   'suggestion-box': 'Suggestion box',
@@ -243,7 +246,10 @@ function FurnitureDrawingView({
       : // A Tree draws its species (office.md "Tree species").
         kind === 'tree'
         ? treeArt(element.variant)
-        : OFFICE_ART[kind as GridOfficeKind];
+        : // A Bed draws its type (bed.md "Where it lives").
+          kind === 'bed'
+          ? bedArt(element.variant)
+          : OFFICE_ART[kind as GridOfficeKind];
   // Seen side on, a piece that stands up shows its end (3d-view.md "Turning the camera"), never its back squeezed to
   // its depth, which read as the piece facing the wrong way and shrinking (the owner, 2026-11-18).
   const sideOn = seen && !plan && isSideFacing(facing);

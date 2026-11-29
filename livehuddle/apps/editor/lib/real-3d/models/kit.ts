@@ -101,6 +101,8 @@ export const KIND_HEIGHT: Record<string, number> = {
   'hot-desk': 30,
   'pet-bed': 6,
   'reception-desk': 32,
+  // The Bed (bed.md): its headboard's top, over the mattress at a seat's height.
+  bed: 34,
   directory: 104,
   elevator: 152,
   stairs: 108,

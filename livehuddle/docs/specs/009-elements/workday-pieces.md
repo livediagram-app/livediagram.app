@@ -255,6 +255,12 @@ desk is exactly who it is for. The room's throttle keeps anyone from ringing it 
   aisle between the islands, where the office dog lives.
 - The Tower's Phone Booths room keeps its six Office Pods (a call for two each): the Phone Booth piece is for one.
 
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned): four **Hot Desks** and two **Standing Desks** in the Coworking Space, two Standing
+Desks in the Sprint Studio; a **Weight Bench** in the Hotel's Spa Room (grown to fit it) and two in the Wellness
+Studio's Gym; a **Reception Desk** in the Company Campus's new Reception, the Conference Venue's registration, the
+Festival Field's Info Tent and the Onboarding Centre, Networking Mixer and Career Fair ([New Space templates](../012-collaboration/new-space-templates.md)); a **Pet Bed** in the
+Sprint Studio and the Mountain Lodge.
+
 ## Export
 
 An export draws each piece's art as the canvas does, in the paper's ink: the Treadmill's belt still, the booth's lamp

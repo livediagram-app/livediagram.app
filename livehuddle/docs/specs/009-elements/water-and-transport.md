@@ -129,6 +129,18 @@ motion leaves the water still.
 - Only pieces in view move; a tab without any of these pieces builds nothing and does no work for them.
 - They move in the scene's own frame loop and never wake it (as the Road's cars).
 
+## In the templates
+
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned), at most one Train Line, two Rivers and two Bus Stops a tab:
+
+- **River** and **Bridge**: the Company Campus, the Country Cottage's stream, the Garden Retreat and the City Park; the
+  Riverside Town (two Bridges) and the Mountain Lodge ([New Space templates](../012-collaboration/new-space-templates.md)).
+- **Train Line** with its **Platform**: the Company Campus and the Riverside Town, the only two.
+- **Bus Stop**, always beside a Road: the Company Campus, the Conference Venue, the School Quad, the City Townhouse,
+  the City Park, the Festival Field, the Expo Hall and the Music Hall; two on the Riverside Town's loop.
+- **Food Truck**: the Company Campus, the Conference Venue (two), the Startup HQ, the City Park, the Beach Offsite, the
+  Festival Field (three), the Expo Hall (two) and the Music Hall; two in the Riverside Town's square.
+
 ## Share roles
 
 - **Editor**: places, moves, resizes, turns, recolours and deletes them.

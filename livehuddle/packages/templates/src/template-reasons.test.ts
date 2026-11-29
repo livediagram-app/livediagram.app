@@ -44,6 +44,12 @@ const PINNED: TemplateKind[] = [
   'hackathon-hall',
   'expo-hall',
   'music-hall',
+  'sprint-studio',
+  'onboarding-centre',
+  'networking-mixer',
+  'celebration-hall',
+  'riverside-town',
+  'career-fair',
 ];
 
 const SPACES = TEMPLATES.filter((t) => t.kind !== 'blank-session').map((t) => t.kind);

@@ -19,6 +19,8 @@ const MATERIAL: Readonly<Record<string, string>> = {
   // The Fish Tank's stand (fish-tank.md): walnut.
   'fish-tank': '#7a5236',
   'coat-rack': '#7c4f2c',
+  // The Bed's frame and headboard (bed.md, D312): an oak.
+  bed: '#b98352',
 };
 
 /** The appliance white a machine is made of: a printer, a fridge, a water cooler. */

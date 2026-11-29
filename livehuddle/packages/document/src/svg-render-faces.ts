@@ -179,6 +179,8 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  // The Bed (docs/specs/009-elements/bed.md).
+  'bed',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',
@@ -346,6 +348,7 @@ export function svgBehaviourFace(
     case 'hot-desk':
     case 'pet-bed':
     case 'reception-desk':
+    case 'bed':
     case 'calendar-wall':
     case 'suggestion-box':
     case 'signpost':

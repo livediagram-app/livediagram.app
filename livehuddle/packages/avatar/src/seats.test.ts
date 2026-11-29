@@ -53,6 +53,7 @@ describe('facings', () => {
       'phone-booth': 'n',
       'standing-desk': 's',
       'hot-desk': 's',
+      bed: 'n',
     });
     expect(seatingFacing({ shape: 'desk' })).toBe('s');
     expect(seatingFacing({ shape: 'desk', chairFacing: 'e' })).toBe('e');

@@ -76,6 +76,17 @@ The picker opens from:
 Choosing replaces the picture (and its credit) in one undoable step; Remove clears `imageId` and `credit` in one
 undoable step and keeps the frame's size.
 
+## In the templates
+
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned), each an empty frame for an Editor to fill: the office Spaces' values and team posters (the
+Virtual Office, the Coworking Space, the Team Pod, the All-Hands Hall, the Focus Library, the Interview Suite, the
+Client Lounge, the Startup HQ, the Co-working Tower), the classrooms' (the School Quad, the Classroom), the homes'
+(the Family House's Playroom and Kids' Room, the Country Cottage's Attic Studio), the Hotel's Lobby, the Cafe's menu,
+the Wellness Studio's Gym, the Training Room and the Hackathon Hall, the Conference Venue's poster session (six), the
+Art Gallery's art (twelve), the Expo Hall's sponsors (eight), the Arcade Lounge's high scores (six), the Games Night
+Den's Hall, the Sports Bar's pennants (six) and the Music Hall's gig posters (six); the Sprint Studio, the Networking
+Mixer's Sponsor Wall and the Career Fair's booths ([New Space templates](../012-collaboration/new-space-templates.md)).
+
 ## Share roles
 
 | Who             | Poster                                                                                              |

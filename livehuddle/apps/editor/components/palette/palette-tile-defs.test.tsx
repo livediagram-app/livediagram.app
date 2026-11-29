@@ -65,7 +65,7 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   // "The Space categories"): 99 tiles between them.
   // Travel holds the Avatar Selection Mode button too (docs/specs/009-elements/mode-button.md "Only Avatar").
   'collab-travel': 8,
-  'collab-seating': 9,
+  'collab-seating': 10,
   'collab-rooms': 16,
   // Office, Kitchen and Restroom (docs/specs/009-elements/office-amenities.md "Where they live").
   'collab-amenities': 24,

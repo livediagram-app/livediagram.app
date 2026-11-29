@@ -127,6 +127,7 @@ describe('the office pieces', () => {
       'hot-desk',
       'pet-bed',
       'reception-desk',
+      'bed',
       'calendar-wall',
       'suggestion-box',
       'signpost',

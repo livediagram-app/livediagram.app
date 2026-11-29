@@ -43,6 +43,7 @@ import { outlinedRoomPaths } from './room-builder';
 import { rectPath, roomFloorOf, roomFloorSvg } from './room-floors';
 import { grassEdgePath } from './office-garden';
 import { treeArt } from './tree-species';
+import { bedArt } from './office-bed';
 import { GRASS_BLADES, GRASS_MOTTLE, GRASS_TILES } from './garden-ground';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import { borderOf } from '@liveworkspace/element-model/svg-render-border';
@@ -167,9 +168,11 @@ export function furnitureArt(el: Face, seat: string, stroke: string): string {
       ? FURNITURE_ART[el.shape]
       : el.shape === 'tree'
         ? treeArt(el.variant)
-        : isGridOfficeShape(el.shape)
-          ? OFFICE_ART[el.shape]
-          : null;
+        : el.shape === 'bed'
+          ? bedArt(el.variant)
+          : isGridOfficeShape(el.shape)
+            ? OFFICE_ART[el.shape]
+            : null;
   if (!art) return '';
   // Every piece at its facing (docs/specs/009-elements/furniture-facing.md), as the canvas draws it.
   const frame = furnitureFrame(art, pieceFacing(el));

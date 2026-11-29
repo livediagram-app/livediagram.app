@@ -6,6 +6,10 @@
 // A LEAF module: types only from './index'.
 
 import { CORRIDOR_VARIANTS, corridorShape } from '@livehuddle/avatar/corridor';
+import { BED_SIZES, BED_VARIANTS } from '@livehuddle/avatar/seats';
+
+/** A Bed's types (bed.md "Where it lives"): the Single, the one an absent `variant` draws, and the Double. */
+export { BED_VARIANTS };
 
 export {
   CORRIDOR_ARM,
@@ -75,6 +79,8 @@ const STORED_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   screen: SCREEN_VARIANTS,
   poster: POSTER_VARIANTS,
   'train-line': TRAIN_LINE_VARIANTS,
+  // The Bed (docs/specs/009-elements/bed.md): Single or Double.
+  bed: BED_VARIANTS,
 };
 
 /** Whether a kind keeps its type in `variant`. */
@@ -111,6 +117,8 @@ export const PIECE_VARIANT_SIZES: Readonly<
 > = {
   'meeting-table': { long: { width: 560, height: 168 } },
   'train-line': { platform: { width: 640, height: 160 } },
+  // The Bed's Double (D310), as wide again as half a Single, as long.
+  bed: { double: BED_SIZES.double },
   door: { double: { width: 144, height: 24 }, sliding: { width: 120, height: 24 } },
   rug: {
     round: { width: 160, height: 160 },

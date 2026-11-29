@@ -117,6 +117,8 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  // The Bed (docs/specs/009-elements/bed.md).
+  'bed',
   // The team pieces (docs/specs/009-elements/team-pieces.md). Read, posted in, pressed to walk, looked at.
   'calendar-wall',
   'suggestion-box',

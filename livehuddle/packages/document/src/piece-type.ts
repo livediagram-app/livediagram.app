@@ -20,6 +20,8 @@ export const RETYPED_KINDS = [
   'tree',
   'screen',
   'poster',
+  // The Bed (docs/specs/009-elements/bed.md): its length is the same for both types, so its head stays where it was.
+  'bed',
 ] as const;
 
 const RETYPED = new Set<string>(RETYPED_KINDS);

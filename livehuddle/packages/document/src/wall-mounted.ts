@@ -216,7 +216,12 @@ export function mountedFace(piece: ShapeElement, elements: readonly Element[]): 
   for (const side of sides) {
     if (!touches(piece, side, turns)) continue;
     const centre = side.vertical ? piece.x + piece.width / 2 : piece.y + piece.height / 2;
-    const inBand = side.band > 0 && centre >= side.line - side.band && centre <= side.line;
+    // Hung at a back wall's top (snapToWallFace's hang inset), a piece belongs to that wall however near a side wall
+    // its end comes: a wide Cinema Screen in a corner went to the side wall, along its short side, out of the room.
+    const top = side.line - side.band;
+    const hungAtTop = !turns && piece.y >= top - 1 && piece.y <= top + WALL_HANG_INSET + 1;
+    const inBand =
+      side.band > 0 && ((centre >= side.line - side.band && centre <= side.line) || hungAtTop);
     const score = inBand ? Infinity : (centre - side.line) * side.dir;
     if (!best || score > best.score) best = { side, score };
   }

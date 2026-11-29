@@ -169,6 +169,8 @@ describe('livehuddle in the telemetry service', () => {
         'Bollard-light',
         'Lantern',
         'Garden-torch',
+        // And, since the Bed (2026-11-28).
+        'Bed',
       ].toSorted(),
     );
   });

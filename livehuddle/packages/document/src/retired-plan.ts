@@ -14,19 +14,17 @@ const RETIRED_KINDS: ReadonlySet<unknown> = new Set(['board', 'sheet', 'dashboar
 const RETIRED_TAB_FIELDS = ['dashboard', 'form'] as const;
 
 // The shapes that drew from Plan's item and sheet stores.
-const RETIRED_SHAPES: ReadonlySet<unknown> = new Set([
-  'plan-board',
-  'plan-card',
-  'plan-view',
-  'plan-sheet',
-]);
+// `plan-board` is not here: the kind lives on as the team Plan Board (docs/specs/009-elements/team-pieces.md), so
+// only Plan's own board, the one carrying `planBoard` (its columns from Plan's stores), is dropped.
+const RETIRED_SHAPES: ReadonlySet<unknown> = new Set(['plan-card', 'plan-view', 'plan-sheet']);
 
 // The element fields only a chart drawn from a sheet carried.
 const RETIRED_ELEMENT_FIELDS = ['chartSource', 'sheetAnchor'] as const;
 
-/** Whether an element only made sense in Plan: a Plan board, card or view, or a Sheet. */
+/** Whether an element only made sense in Plan: Plan's board (not the team Plan Board), a card or view, or a Sheet. */
 export function isRetiredPlanElement(el: unknown): boolean {
-  return isRecord(el) && el.type === 'shape' && RETIRED_SHAPES.has(el.shape);
+  if (!isRecord(el) || el.type !== 'shape') return false;
+  return RETIRED_SHAPES.has(el.shape) || (el.shape === 'plan-board' && 'planBoard' in el);
 }
 
 const carriesRetiredFields = (el: unknown): boolean =>

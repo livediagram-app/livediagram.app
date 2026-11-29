@@ -31,6 +31,13 @@ import { buildClientLounge, buildInterviewSuite } from './template-builders-offi
 import { buildDocumentRoom } from './template-builders-document-room';
 import { buildClassroom, buildHackathonHall } from './template-builders-events-more';
 import { buildArtGallery, buildWellnessStudio } from './template-builders-gallery-wellness';
+import { buildSprintStudio } from './template-builders-sprint-studio';
+import { buildOnboardingCentre } from './template-builders-onboarding';
+import { buildNetworkingMixer } from './template-builders-mixer';
+import { buildCelebrationHall } from './template-builders-celebration';
+import { buildRiversideTown } from './template-builders-riverside-town';
+import { buildMountainLodge } from './template-builders-mountain-lodge';
+import { buildCareerFair } from './template-builders-career-fair';
 import {
   AVATAR_PAD_DEFAULT_SIZE,
   createShape,
@@ -158,6 +165,20 @@ function buildElements(kind: TemplateKind, cx: number, cy: number): Element[] {
       return buildArtGallery(cx, cy);
     case 'wellness-studio':
       return buildWellnessStudio(cx, cy);
+    case 'sprint-studio':
+      return buildSprintStudio(cx, cy);
+    case 'onboarding-centre':
+      return buildOnboardingCentre(cx, cy);
+    case 'networking-mixer':
+      return buildNetworkingMixer(cx, cy);
+    case 'celebration-hall':
+      return buildCelebrationHall(cx, cy);
+    case 'riverside-town':
+      return buildRiversideTown(cx, cy);
+    case 'mountain-lodge':
+      return buildMountainLodge(cx, cy);
+    case 'career-fair':
+      return buildCareerFair(cx, cy);
     // The blank holds only its entrance (docs/specs/009-elements/avatar-pad.md "Every Space and blank tab has one"): an
     // Avatar Pad a little below the middle, where people arrive; the user adds the rest from the palette.
     case 'blank-session':

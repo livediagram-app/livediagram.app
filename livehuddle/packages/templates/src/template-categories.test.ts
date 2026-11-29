@@ -15,7 +15,7 @@ import { templateMatchesQuery } from './template-search';
 import { TEMPLATES } from './templates';
 
 // docs/specs/008-canvas/canvas-and-palette.md "Template categories", docs/specs/007-editor/templates-by-mode.md "The
-// catalogue": the thirty-two Spaces in eight categories by the kind of place they are, the blank in none.
+// catalogue": the forty Spaces in eight categories by the kind of place they are, the blank in none.
 describe('template categories', () => {
   const ids = TEMPLATE_CATEGORIES.map((c) => c.id);
 
@@ -62,7 +62,7 @@ describe('template categories', () => {
     }
   });
 
-  it('files two to seven Spaces in each category, four of them cross-listed', () => {
+  it('files two to nine Spaces in each category, eight of them cross-listed', () => {
     const inCategory = (id: (typeof ids)[number]) =>
       TEMPLATES.filter((t) => templateCategory(t.kind) === id).map((t) => t.kind);
     expect(inCategory('office')).toEqual([
@@ -73,6 +73,8 @@ describe('template categories', () => {
       'interview-suite',
       'client-lounge',
       'document-room',
+      'sprint-studio',
+      'onboarding-centre',
     ]);
     expect(inCategory('events')).toEqual([
       'all-hands-hall',
@@ -81,14 +83,27 @@ describe('template categories', () => {
       'classroom',
       'hackathon-hall',
       'art-gallery',
+      'networking-mixer',
+      'career-fair',
     ]);
-    expect(inCategory('recreation')).toEqual(['rooftop-bar', 'cafe', 'wellness-studio']);
-    expect(inCategory('outdoor')).toEqual(['garden-retreat', 'city-park', 'beach-offsite']);
+    expect(inCategory('recreation')).toEqual([
+      'rooftop-bar',
+      'cafe',
+      'wellness-studio',
+      'celebration-hall',
+    ]);
+    expect(inCategory('outdoor')).toEqual([
+      'garden-retreat',
+      'city-park',
+      'beach-offsite',
+      'mountain-lodge',
+    ]);
     expect(inCategory('campus')).toEqual([
       'company-campus',
       'startup-hq',
       'school-quad',
       'coworking-tower',
+      'riverside-town',
     ]);
     expect(inCategory('games')).toEqual(['arcade-lounge', 'games-night-den', 'sports-bar']);
     expect(inCategory('homes')).toEqual(['family-house', 'city-townhouse', 'country-cottage']);
@@ -100,13 +115,17 @@ describe('template categories', () => {
     ]);
     for (const id of ids) {
       expect(inCategory(id).length, id).toBeGreaterThanOrEqual(2);
-      expect(inCategory(id).length, id).toBeLessThanOrEqual(7);
+      expect(inCategory(id).length, id).toBeLessThanOrEqual(9);
     }
     expect(TEMPLATE_ALSO_IN).toEqual({
       'beach-offsite': ['campus'],
       'sports-bar': ['recreation'],
       'expo-hall': ['venues'],
       'festival-field': ['outdoor'],
+      'celebration-hall': ['events'],
+      'riverside-town': ['outdoor'],
+      'mountain-lodge': ['venues'],
+      'career-fair': ['venues'],
     });
     expect(isInTemplateCategory('festival-field', 'outdoor')).toBe(true);
     expect(isInTemplateCategory('team-pod', 'office')).toBe(true);
@@ -179,8 +198,8 @@ describe('template search words', () => {
     // Every word must match.
     expect(find('office zebra')).toEqual([]);
     expect(find('')).toHaveLength(TEMPLATES.length);
-    // The workshop words left with the workshop templates.
-    expect(find('retro')).toEqual([]);
+    // The workshop words left with the workshop templates; the Sprint Studio's Retro Room is a room of its own.
+    expect(find('retro')).toEqual(['sprint-studio']);
     expect(find('workshop')).toEqual([]);
   });
 

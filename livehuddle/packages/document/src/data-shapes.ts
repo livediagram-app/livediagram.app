@@ -106,6 +106,8 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'hot-desk' ||
     kind === 'pet-bed' ||
     kind === 'reception-desk' ||
+    // The Bed (docs/specs/009-elements/bed.md).
+    kind === 'bed' ||
     // The team pieces (docs/specs/009-elements/team-pieces.md).
     kind === 'calendar-wall' ||
     kind === 'suggestion-box' ||

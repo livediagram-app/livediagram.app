@@ -46,11 +46,11 @@ export const COUNTER_WORKTOP_Y = 14;
 // The worktop's depth: a piece stands on it with its base at the worktop's middle.
 const WORKTOP_H = 10;
 
-// Where each counter-top piece's base is, down its own grid.
-const BASE_Y = { microwave: 36, kettle: 33 } as const;
+// Where each counter-top piece's base is, down its own grid: a Coffee Machine's feet 6 px up its 96 px box.
+const BASE_Y = { microwave: 36, kettle: 33, 'coffee-machine': 90 } as const;
 
 /**
- * The y a Microwave or a Kettle is placed at to stand on a counter whose top is at `counterY`: its base on the middle of
+ * The y a Microwave, a Kettle or a Coffee Machine is placed at to stand on a counter whose top is at `counterY`: its base on the middle of
  * the worktop (docs/specs/009-elements/office-amenities.md "On a counter").
  */
 export function counterTopY(kind: keyof typeof BASE_Y, counterY: number): number {

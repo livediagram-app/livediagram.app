@@ -670,6 +670,8 @@ export const INDOOR_ONLY: ReadonlySet<string> = new Set([
   'nap-pod',
   'treadmill',
   'weight-bench',
+  // The Bed (docs/specs/009-elements/bed.md "Indoor only").
+  'bed',
 ]);
 
 // Pieces that are a small room of their own: what stands in one is indoors.

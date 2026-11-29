@@ -157,6 +157,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   'hot-desk': { width: 120, height: 112 },
   'pet-bed': { width: 72, height: 48 },
   'reception-desk': { width: 200, height: 112 },
+  // The Bed (docs/specs/009-elements/bed.md, D310): the Single's size.
+  bed: { width: 112, height: 184 },
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall': { width: 200, height: 160 },
   'suggestion-box': { width: 64, height: 112 },
@@ -392,6 +394,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'hot-desk' ||
       kind === 'pet-bed' ||
       kind === 'reception-desk' ||
+      kind === 'bed' ||
       kind === 'calendar-wall' ||
       kind === 'suggestion-box' ||
       kind === 'signpost' ||

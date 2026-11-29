@@ -10,6 +10,7 @@ import { DEFAULT_SEATING_FACING } from '@livehuddle/avatar/seats';
 import { seatsACharacter } from '@livehuddle/avatar/office-geometry';
 import { FURNITURE_ART, isSeatingShape, type FurnitureArt } from './seating';
 import { isGridOfficeShape, isLongTable, longTableArt, OFFICE_ART } from './office';
+import { bedArt } from './office-bed';
 
 /** The facing a number of clockwise quarter turns away, for the editor's turn while placing. */
 export { turnFacing };
@@ -26,6 +27,8 @@ const TURNING_KINDS = [
   'hammock',
   'bean-bag',
   'reading-nook',
+  // The Bed (docs/specs/009-elements/bed.md) turns as the Sofa does.
+  'bed',
   // The pod and the bar.
   'office-pod',
   'bar',
@@ -146,7 +149,10 @@ export function turnPiece<E extends Turnable>(el: E, to: SeatFacing): E {
   // A Long Table's drawings are built for its box (office.md "Long Table"), so it turns from its own.
   const art = isLongTable(el)
     ? longTableArt(el.width, el.height, pieceFacing(el))
-    : pieceArt(el.shape);
+    : // A Bed turns from its own type's drawings (bed.md "Turned"), a Double's wider than a Single's.
+      el.shape === 'bed'
+      ? bedArt(el.variant)
+      : pieceArt(el.shape);
   if (!art || !turnsWithFacing(el.shape)) return el;
   return turnWithArt(el, art, pieceFacing(el), to);
 }

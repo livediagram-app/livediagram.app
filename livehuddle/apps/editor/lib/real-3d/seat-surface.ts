@@ -6,7 +6,13 @@
 import { rayTriangles, type PieceBounds, type PiecesTriangles } from './piece-pick';
 
 /** Kinds a sitter lies on rather than sits on. */
-const LIE_ON: ReadonlySet<string> = new Set(['hammock']);
+const LIE_ON: ReadonlySet<string> = new Set(['hammock', 'bed']);
+/**
+ * Lying on a Bed (bed.md "Lying on it"): the body's middle this far from the headboard (canvas px at 100%), so the
+ * head rests on the pillow, plus half the figure's length (BODY.height 22.6 by SPRITE_UNIT 2.5) at its scale.
+ */
+const BED_HEAD_IN = 10;
+const BED_HALF_BODY = 28;
 /**
  * How far behind a sitter's feet (canvas px, at 100%) their seat is looked for: under the thighs to the hips. From
  * just behind the spot, so a stool only 18 px across (a Phone Booth's) is still found under a larger sitter, whose
@@ -92,8 +98,13 @@ export function seatSurface(
       break;
     }
   }
-  const lying = LIE_ON.has(kindOf(seat.id) ?? '');
-  const bed = lying ? { x: seat.b.f.cx, y: seat.b.f.cy, yaw: seat.b.f.yaw } : null;
+  const kind = kindOf(seat.id) ?? '';
+  const lying = LIE_ON.has(kind);
+  const bed = !lying
+    ? null
+    : kind === 'bed'
+      ? onBed(seat.b, feet, scale)
+      : { x: seat.b.f.cx, y: seat.b.f.cy, yaw: seat.b.f.yaw };
   // Lying, the body rests on the sling's lowest point, its middle (not a rope or a bar the samples met).
   let height = seat.z;
   if (bed) {
@@ -107,4 +118,27 @@ export function seatSurface(
     if (t !== null) height = cap - t;
   }
   return { height, lying, hipsBack, bed };
+}
+
+/**
+ * Where someone lies on a Bed (bed.md "Lying on it"): across it where their seat is (a Double's either side), head on
+ * the pillow at the headboard (the model's -y end), along its length. `yaw` is a quarter more than the frame's, as the
+ * hammock's length runs along its frame's x and a bed's along its y.
+ */
+function onBed(
+  b: PieceBounds,
+  feet: { x: number; y: number },
+  scale: number,
+): { x: number; y: number; yaw: number } {
+  const c = Math.cos(b.f.yaw);
+  const s = Math.sin(b.f.yaw);
+  const dx = feet.x - b.f.cx;
+  const dy = feet.y - b.f.cy;
+  const across = Math.min(b.x1, Math.max(b.x0, c * dx + s * dy));
+  const along = b.y0 + BED_HEAD_IN + BED_HALF_BODY * scale;
+  return {
+    x: b.f.cx + across * c - along * s,
+    y: b.f.cy + across * s + along * c,
+    yaw: b.f.yaw + Math.PI / 2,
+  };
 }
