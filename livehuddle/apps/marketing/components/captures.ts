@@ -1,6 +1,6 @@
 // The real captures of the 3D Space (docs/specs/019-marketing/marketing-site.md "Real captures"): every picture of
 // the Space on the site, each in public/captures/ once per appearance (<name>-light.webp, <name>-dark.webp, and
-// <name>-light-800.webp, <name>-dark-800.webp for one with a small copy). Taken and cut by scripts/space-captures/,
+// <name>-light-<width>.webp, <name>-dark-<width>.webp for each smaller copy it has). Taken and cut by scripts/space-captures/,
 // whose crops.mjs names the same captures at the same sizes; captures.test.ts holds the files to this list.
 
 export type Capture = {
@@ -8,8 +8,9 @@ export type Capture = {
   height: number;
   // What the capture shows, for its alt text where it stands on its own (a card's art is aria-hidden).
   alt: string;
-  // The width of its small copy, offered through `srcset`.
-  small?: number;
+  // The widths of its smaller copies, offered through `srcset` with the full one, so a phone or a 1x screen
+  // fetches no more than it draws.
+  copies?: readonly number[];
 };
 
 // A card's crop: the card frame's proportion (about 304 by 96), at twice its size.
@@ -21,7 +22,7 @@ export const CAPTURES = {
   hero: {
     width: 1600,
     height: 1000,
-    small: 800,
+    copies: [800, 1200],
     alt: 'The Team Pod in livehuddle, in 3D: four of the team round the meeting table, Sam with a coffee asking "Morning all! Stand-up?", Kit focusing at a desk, Maya on the sofa and Theo waving on his way in, with the Receptionist by the Avatar Pad.',
   },
   space: {
@@ -57,7 +58,10 @@ export const CAPTURES = {
   stage: { ...CARD, alt: 'Ana on the stage of the All-Hands Hall.' },
   everyone: { ...CARD, alt: 'The Virtual Office with the team in it.' },
   bubble: { ...CARD, alt: 'Priya calling "Demo in five, come on in" in a speech bubble.' },
-  'private-room': { ...CARD, alt: 'The glass Meeting Room with three of the team inside.' },
+  'private-room': {
+    ...CARD,
+    alt: 'The glass Meeting Room with the team round its table and Priya calling "Demo in five, come on in".',
+  },
   dnd: { ...CARD, alt: 'Ana at her desk on Do Not Disturb.' },
   daylight: { ...CARD, alt: 'Riverside Town in daylight: lampposts, festoon lights and benches.' },
   wildlife: { ...CARD, alt: 'A Fish Tank in the Team Pod, its fish swimming about.' },
@@ -73,7 +77,7 @@ export type CaptureName = keyof typeof CAPTURES;
 
 export const CAPTURE_NAMES = Object.keys(CAPTURES) as CaptureName[];
 
-/** Where a capture's file is served from, in an appearance and at its full or small size. */
-export function captureSrc(name: CaptureName, theme: 'light' | 'dark', small = false) {
-  return `/captures/${name}-${theme}${small ? '-800' : ''}.webp`;
+/** Where a capture's file is served from, in an appearance, at its full size or one of its smaller copies. */
+export function captureSrc(name: CaptureName, theme: 'light' | 'dark', copy?: number) {
+  return `/captures/${name}-${theme}${copy ? `-${copy}` : ''}.webp`;
 }

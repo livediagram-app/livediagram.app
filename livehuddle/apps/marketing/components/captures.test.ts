@@ -24,15 +24,11 @@ const files = (name: CaptureName) => {
   const c: Capture = CAPTURES[name];
   return (['light', 'dark'] as const).flatMap((theme) => [
     { file: captureSrc(name, theme).replace('/captures/', ''), width: c.width, height: c.height },
-    ...(c.small
-      ? [
-          {
-            file: captureSrc(name, theme, true).replace('/captures/', ''),
-            width: c.small,
-            height: Math.round((c.small * c.height) / c.width),
-          },
-        ]
-      : []),
+    ...(c.copies ?? []).map((w) => ({
+      file: captureSrc(name, theme, w).replace('/captures/', ''),
+      width: w,
+      height: Math.round((w * c.height) / c.width),
+    })),
   ]);
 };
 

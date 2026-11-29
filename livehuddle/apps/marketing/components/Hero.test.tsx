@@ -33,7 +33,11 @@ describe('the hero', () => {
     const imgs = [...html.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
     expect(imgs).toHaveLength(2);
     expect(imgs[0]).toContain('src="/captures/hero-light.webp"');
-    expect(imgs[0]).toContain('/captures/hero-light-800.webp 800w');
+    // A phone takes the 800, a 1x desktop the 1200, a 2x desktop the full 1600.
+    expect(imgs[0]).toContain(
+      'srcSet="/captures/hero-light-800.webp 800w, /captures/hero-light-1200.webp 1200w, /captures/hero-light.webp 1600w"',
+    );
+    expect(imgs[1]).toContain('/captures/hero-dark-1200.webp 1200w');
     expect(imgs[1]).toContain('src="/captures/hero-dark.webp"');
     for (const img of imgs) {
       expect(img).toContain('loading="lazy"');

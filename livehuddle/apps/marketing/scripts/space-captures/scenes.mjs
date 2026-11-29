@@ -126,6 +126,21 @@ export const SCENES = {
     ],
     zoomOut: 3,
   },
+  // The same office, the view walked over to the glass Meeting Room so the private call inside reads whole.
+  meeting: {
+    template: 'virtual-office',
+    people: (ctx) => SCENES.office.people(ctx),
+    self: ({ byShape }) => {
+      const table = byShape('meeting-table');
+      // Along the corridor to just under the room, so the view centres below it and the room stands whole above.
+      return [
+        { x: 6, y: 40 },
+        { x: table.x + table.width / 2, y: 40 },
+        { x: table.x + table.width / 2, y: table.y + table.height + 40, facing: 'up' },
+      ];
+    },
+    zoomOut: 1,
+  },
   // Five of the team side by side, each in their own look, each doing one of the moves.
   looks: {
     template: 'team-pod',

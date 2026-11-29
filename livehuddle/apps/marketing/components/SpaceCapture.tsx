@@ -3,7 +3,7 @@ import { CAPTURES, captureSrc, type Capture, type CaptureName } from './captures
 // A real capture of the 3D Space (docs/specs/019-marketing/marketing-site.md "Real captures"), in the appearance in
 // use only: one lazy <img> per appearance, the other hidden by the `dark` class, and a browser never fetches a lazy
 // image it does not render, so a page fetches one. Its width and height are set, so it never shifts the layout; a
-// capture with a small copy offers both through `srcset`, so a phone fetches the small one.
+// capture with smaller copies offers them all through `srcset`, so a phone or a 1x screen fetches a smaller one.
 export function SpaceCapture({
   name,
   sizes,
@@ -12,7 +12,7 @@ export function SpaceCapture({
   priority = false,
 }: {
   name: CaptureName;
-  // How wide the capture is drawn, for `srcset` (a capture without a small copy ignores it).
+  // How wide the capture is drawn, for `srcset` (a capture without smaller copies ignores it).
   sizes?: string;
   className?: string;
   // Inside an aria-hidden frame (a card's art), the image says nothing of its own.
@@ -30,11 +30,14 @@ export function SpaceCapture({
           key={theme}
           src={captureSrc(name, theme)}
           srcSet={
-            capture.small
-              ? `${captureSrc(name, theme, true)} ${capture.small}w, ${captureSrc(name, theme)} ${capture.width}w`
+            capture.copies
+              ? [
+                  ...capture.copies.map((w) => `${captureSrc(name, theme, w)} ${w}w`),
+                  `${captureSrc(name, theme)} ${capture.width}w`,
+                ].join(', ')
               : undefined
           }
-          sizes={capture.small ? sizes : undefined}
+          sizes={capture.copies ? sizes : undefined}
           width={capture.width}
           height={capture.height}
           alt={alt}

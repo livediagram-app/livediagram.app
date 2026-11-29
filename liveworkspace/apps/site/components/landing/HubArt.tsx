@@ -196,7 +196,7 @@ export function HubArt() {
               key={app.id}
               name={worker.name}
               colour={worker.colour}
-              className={`${motion} w-[7%]`}
+              className={`${motion} w-[9%]`}
             />
           );
         }

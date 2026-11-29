@@ -134,7 +134,7 @@ moves between them, and the one account that joins them.
    order work moves through them, and someone at work in each, drawn as that app shows them: a cursor in
    livediagram, livedocuments and livedesign, a ring and name on the card they hold in liveplanner (whose boards and
    sheets draw no cursors), a character in livehuddle (a small capture of a real character in the 3D Space, Ana
-   cheering, in a rounded tile, light or dark with the appearance, `components/landing/Character.tsx`) and a cursor
+   cheering, head and shoulders in a square tile ringed in her presence colour, her name in a tag like the cursors', light or dark with the appearance, `components/landing/Character.tsx`) and a cursor
    in liveknowledge. The six sit round the hub as a
    hexagon, clockwise from the top in the shared order. Each app there is a link to its
    site that lifts and rings in its accent on hover, and holds still while pointed at. On phones (below

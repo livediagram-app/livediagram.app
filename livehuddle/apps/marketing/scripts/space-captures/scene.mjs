@@ -59,7 +59,7 @@ async function run(dark) {
     .focus()
     .catch(() => {});
   if (sc.self) {
-    const path = [sc.self()].flat();
+    const path = [sc.self({ els, byShape })].flat();
     for (const step of path) await walkTo(p, step);
     const facing = path[path.length - 1].facing;
     if (facing) {

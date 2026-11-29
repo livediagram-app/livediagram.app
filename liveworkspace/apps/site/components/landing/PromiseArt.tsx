@@ -104,7 +104,7 @@ export function LiveArt() {
       <Character
         name="Ana"
         colour={huddle.accent}
-        className="lw-drift-b absolute right-10 bottom-3 w-10"
+        className="lw-drift-b absolute right-10 bottom-3 w-12"
       />
     </ArtFrame>
   );

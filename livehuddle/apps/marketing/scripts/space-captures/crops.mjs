@@ -7,7 +7,7 @@ const card = (from, rect) => ({ from, rect, width: 640 });
 const screen = (from) => ({ from, rect: SCREEN, width: 1200 });
 
 export const CROPS = {
-  hero: { from: 'hero', rect: SCREEN, width: 1600, small: 800 },
+  hero: { from: 'hero', rect: SCREEN, width: 1600, copies: [800, 1200], quality: 0.65 },
   space: screen('looks'),
   hall: screen('hall'),
   office: screen('office'),
@@ -26,7 +26,7 @@ export const CROPS = {
   stage: card('hall', [80, 60, 1280, 400]),
   everyone: card('office', [0, 130, 1440, 450]),
   bubble: card('office', [1008, 140, 432, 135]),
-  'private-room': card('office', [976, 60, 464, 145]),
+  'private-room': card('meeting', [100, 60, 1280, 400]),
   dnd: card('office', [720, 215, 384, 120]),
   daylight: card('town', [0, 60, 1440, 450]),
   wildlife: card('edit', [1000, 528, 272, 85]),
@@ -38,6 +38,6 @@ export const CROPS = {
 export const SITE_CROPS = {
   // The Team Pod under the app window's own bar: the canvas between the editor's toolbar and its call bar (16:10).
   huddle: { from: 'hero', rect: [184, 70, 1072, 670], width: 1280 },
-  // Ana, cheering, for the hub and the Live by default card (4:5).
-  character: { from: 'looks', rect: [280, 370, 170, 212.5], width: 160 },
+  // Ana, cheering, head and shoulders, for the hub and the Live by default card (square, under her name chip).
+  character: { from: 'looks', rect: [276, 405, 110, 110], width: 160 },
 };

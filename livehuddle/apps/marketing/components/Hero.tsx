@@ -17,9 +17,11 @@ const PRIMARY =
 const SECONDARY =
   'inline-flex h-12 items-center rounded-xl border border-(--hero-chip-border) bg-(--hero-chip-bg) px-5 text-base font-semibold text-(--hero-chip-text) transition-colors hover:border-(--hero-chip-border-hover) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--hero-ring-focus)';
 
-// The news: a pill above the headline, straight to the 3D card.
+// The news: a pill under the calls to action, straight to the 3D card. Optically centred (optical-alignment.md):
+// its ends are two filled shapes the same distance in, the "New" chip and the arrow's disc, so the run sits on the
+// pill's middle.
 const NEWS =
-  'group inline-flex items-center gap-2 rounded-full border border-(--hero-chip-border) bg-(--hero-chip-bg) py-1 pl-1 pr-3 text-sm font-medium text-(--hero-chip-text) transition-colors hover:border-(--hero-chip-border-hover) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--hero-ring-focus)';
+  'group inline-flex items-center gap-2 rounded-full border border-(--hero-chip-border) bg-(--hero-chip-bg) p-1 text-sm font-medium text-(--hero-chip-text) transition-colors hover:border-(--hero-chip-border-hover) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--hero-ring-focus)';
 
 // The capture is drawn at the window's width: the page's 72rem less its gutters, or the screen's on a phone.
 const CAPTURE_SIZES = '(min-width: 1152px) 1088px, calc(100vw - 32px)';
@@ -66,11 +68,15 @@ export function Hero() {
               New
             </span>
             Spaces in real 3D
-            <ChevronRightIcon
-              size={14}
+            <span
               aria-hidden
-              className="transition-transform group-hover:translate-x-0.5"
-            />
+              className="grid size-5 place-items-center rounded-full bg-(--hero-cta) text-white"
+            >
+              <ChevronRightIcon
+                size={12}
+                className="transition-transform group-hover:translate-x-px"
+              />
+            </span>
           </a>
         </p>
       </div>
