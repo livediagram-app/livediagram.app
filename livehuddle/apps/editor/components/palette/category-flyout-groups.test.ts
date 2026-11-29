@@ -103,10 +103,7 @@ describe('a flyout’s groups', () => {
     const groups = flyoutGroups('collab-garden', tiles('collab-garden'));
     expect(groups.map((g) => [g.title, g.tiles.map((t) => t.id)])).toEqual([
       ['Plants', ['tools:outdoor-plant', 'tools:tree', 'tools:garden-bed', 'tools:grass']],
-      [
-        'Paths',
-        ['tools:garden-path', 'tools:road', 'tools:bridge', 'tools:garden-fence'],
-      ],
+      ['Paths', ['tools:garden-path', 'tools:road', 'tools:bridge', 'tools:garden-fence']],
       [
         'Lights',
         [
