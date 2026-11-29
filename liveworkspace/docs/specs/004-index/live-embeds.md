@@ -190,6 +190,19 @@ and origin, as every message) and may offer to keep it as the embed's `liveTab`.
 page only from a frame minted with the reader's own access, so no tab name reaches anyone who could not open the file.
 A ticket asked with `tabId` opens the frame on that tab.
 
+**Laid out by its frame.** A host that shows the frame as a face of its own, laid out at a set width and scaled onto
+it (livehuddle's Plan Board and Screen, on a wall or a stand), adds `layout=frame` (`LIVE_EMBED_LAYOUT_PARAM`) to the
+path. The page then picks its layout by its frame's width alone: below 640 px it is a phone, and otherwise it is not,
+even on a touch screen. Without the flag, a short frame on a touch device counts as a phone held sideways, so an
+800 px Plan Board, under 500 px tall, showed liveplanner's phone list instead of its columns. A frame opened large
+(the host's overlay) does not add the flag, so on a phone it keeps the phone's layout. The flag lasts for the page's
+life, through the frame's own navigation, and like `live=1` it changes only the presentation.
+
+**Its theme.** On `hello` the host also sends `<app>:theme` with `colourScheme`, and the frame follows that, not the
+device. A host normally sends its own appearance, so the frame matches the page around it. A host whose face has its
+own fixed look can send that look instead: livehuddle's Plan Board is a whiteboard, white in any light, so its face
+always asks for `light`. Its open-large overlay sends the host's appearance, as every other host does.
+
 **Framed by our apps alone.** A live embed's frame (`/embed/workbench` with `live=1`) is served with
 `Content-Security-Policy: frame-ancestors` naming the apps' own origins in the frame's environment (production's,
 staging's, or the local ports), so only a page of one of our apps can frame it; a workbench frame without `live=1`

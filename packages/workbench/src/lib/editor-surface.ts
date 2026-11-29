@@ -26,9 +26,15 @@ export function surfaceFlags(surface: EditorSurface): SurfaceFlags {
 // workbench page shows the item only. Presentation alone: the session's level and reach are the embed session's.
 export const LIVE_EMBED_FRAME_PARAM = 'live';
 
-/** The frame path a host frames for a live embed: the ticket's path with the flag added. */
-export function liveEmbedFramePath(path: string): string {
-  return `${path}${path.includes('?') ? '&' : '?'}${LIVE_EMBED_FRAME_PARAM}=1`;
+// The frame layout flag (live-embeds.md "Laid out by its frame"): a host showing the frame as a face of its own, laid
+// out at a set width and scaled onto it, adds it, and the target picks its layout by the frame's width alone.
+export const LIVE_EMBED_LAYOUT_PARAM = 'layout';
+export const LIVE_EMBED_LAYOUT_FRAME = 'frame';
+
+/** The frame path a host frames for a live embed: the ticket's path with the flag added (and the layout flag, asked). */
+export function liveEmbedFramePath(path: string, { frameLayout = false } = {}): string {
+  const layout = frameLayout ? `&${LIVE_EMBED_LAYOUT_PARAM}=${LIVE_EMBED_LAYOUT_FRAME}` : '';
+  return `${path}${path.includes('?') ? '&' : '?'}${LIVE_EMBED_FRAME_PARAM}=1${layout}`;
 }
 
 /** The surface a workbench page's document scope runs the editor in, from its address's query. */

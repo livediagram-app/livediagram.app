@@ -132,14 +132,28 @@ file would show its content to people who can't open it, so the Screen's still i
 
 - **The title card**, on the panel: the file's app logo, its name in two lines at most and its app under it, on the
   screen's dark glass, and a small **Live** dot in the corner once the frame is showing. Its status light is green.
-- **Live while you are in its room.** A frame is a whole app, so the Screen asks for one only while your character
-  stands in the Screen's room (`ScreenLive.inside` holds you), the Screen is on screen and the page has a place for
-  it (the platform's `LIVE_EMBEDS_MAX`, 3, and its on-screen rules). Then the file's own read-only frame, opened with
-  your own access, fades in over the title card. Anyone not in the room, or not walking, sees the title card, and
-  pressing the Screen opens it live anyway. While the Screen is opened large its wall frame is given up.
+- **Live while you are in its room, or not walking.** A frame is a whole app, so while you walk the Screen asks for
+  one only while your character stands in the Screen's room (`ScreenLive.inside` holds you); while you are not
+  walking (editing the Space, or looking round it with no character of your own) every Screen on screen asks, as a
+  Plan Board does (Work Tracker 1538). Either way only while the Screen is on screen and the page has a place for it
+  (the platform's `LIVE_EMBEDS_MAX`, 3, shared with every Plan Board, and its on-screen rules). Then the file's own
+  read-only frame, opened with your own access, fades in over the title card. A walker in another room sees the
+  title card, and pressing the Screen opens it live anyway. While the Screen is opened large its wall frame is given
+  up.
+- **In Real 3D** the Screen's glass shows what the flat panel shows, like a TV on the wall (Work Tracker 1538): the
+  title card with its status chip, and the live frame over it once it shows, laid out at the glass's own proportions
+  (`SCREEN_FRAME_LAYOUT_WIDTH` wide). Each kind of file shows its own app's read-only view: a canvas's tab, a
+  document's pages on its tab, a plan's board, a design's page, a knowledgebase's page. A viewer without access sees
+  the title card with the lock and **No Access**, never a frame. The panel is a page lying on the glass, never part of
+  the scene: it follows the camera and is hidden by whatever stands in front of the Screen
+  ([3D engine "A live wall screen shows its page"](../008-canvas/3d-engine.md#a-live-wall-screen-shows-its-page)).
+  It takes no pointer: pressing the Screen opens the file overlay, as on the flat canvas. The idle logo, a video's
+  poster and a share stay the scene's and the flat face's as they are.
 - **Drawn as a screen shows a page.** The wall frame lays the file out at `SCREEN_FRAME_LAYOUT_WIDTH` (1280 px) wide
   and scales it down to the panel, as a real screen shows a desktop page, so a small Screen shows the whole file
-  small, never a phone's layout of it. The frame takes no pointer on the wall: pressing the Screen opens it.
+  small, never a phone's layout of it, even on a touch phone (it asks to be laid out by its frame, live-embeds.md
+  "Laid out by its frame"). It keeps your theme, as the panel around it does. The frame takes no pointer on the
+  wall: pressing the Screen opens it, and opened large it follows your device as before.
 - **Your own access, always.** The frame's ticket is minted for you, at the view level, by the platform's door (on
   livehuddle's address, `POST /api/workbench/embed-tickets`, forwarded to liveworkspace as for every app). Someone who
   can't open the file never gets a frame: the title card shows a lock and **No Access** in place of Live, and opened

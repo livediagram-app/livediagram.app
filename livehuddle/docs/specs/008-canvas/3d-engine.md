@@ -198,6 +198,20 @@ camera it matches its flat front drawing.
   from @liveworkspace/brand's own geometry) is redrawn at most 15 times a second, only while the 3D view draws, only
   while the prism moves (its 3 s rest costs nothing) and only while an idle Screen is in view; the quads keep the
   logo's proportions on any Screen size. Reduced motion draws it once, open, and never again.
+- <a id="a-live-wall-screen-shows-its-page"></a>**A live wall screen shows its page** (Work Tracker 1537, 1538): a
+  Plan Board's plan and a Screen's file are pages (a live embed's frame, its own app), never textures, so a card moved
+  in the plan shows on the wall as it is made and no picture of a file the viewer can't open is ever drawn. Each face
+  that has something to show (a Screen's title card and frame, a Plan Board's frame or its lock) is laid in a layer of
+  the page under the scene's canvas, at its layout size (the frame's own width, the face's proportions), and moved
+  onto the face's quad with one projective transform (a CSS `matrix3d` from the quad's four corners as the camera
+  projects them). The scene draws that quad as a **window**: a mesh that writes depth and clears the canvas to clear,
+  so the page shows through it and anything nearer the camera (a character, a plant, a fading wall) draws over it as
+  it draws over the board. The window opens only once the face shows something (a frame ready, a title card, a lock),
+  so the model's still shows while it loads; it closes while its wall is cut away or its piece is dragged. The layer
+  takes no pointer: a press on a screen reaches the scene, which opens it as before. The transforms are written in
+  the frame loop only on a frame that draws, and only where one changed (the camera moved, the pieces were built),
+  through refs, never React state; a still scene stays asleep. At most `LIVE_EMBEDS_MAX` (3) of them hold a frame,
+  the platform's budget unchanged; the rest show their still or title card.
 - <a id="a-stage-is-a-platform"></a>**A Stage is a platform** (the owner, 2026-11-27: "stage looks wrong, the floor
   isn't at the right depth"): its whole box is a deck of honey boards (its own fill when it has one) at the deck's
   height (20 px as the walls rise, `STAGE_DECK`), on solid dark wooden sides, a nosing along its front lip, the front

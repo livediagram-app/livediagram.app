@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createShape, type ScreenFile, type ShapeElement } from '@livehuddle/document';
 import type { LiveEmbedTicket } from '@liveworkspace/workbench/components/live-embed/live-embed-ticket';
-import { resetMeetingLive, setMeetingLive } from '@/lib/office/meeting-live';
+import { resetMeetingLive, setMeetingLive, setRoomWalker } from '@/lib/office/meeting-live';
 import { SELF_MEDIA_ID } from '@/lib/calls/calls-media-store';
 import { ScreenFileFace } from './ScreenFileFace';
 import { ScreenFileOverlay } from './ScreenFileOverlay';
@@ -120,7 +120,14 @@ describe('the Screen with a file', () => {
     ...FILE,
   } as ShapeElement;
 
+  it('asks for a frame at once while you are not walking, as a Plan Board does', async () => {
+    render(<ScreenView element={screenEl} />);
+    await waitFor(() => expect(ticket.asked).toHaveLength(1));
+  });
+
   it('asks for a frame only once you stand in its room, and opens the file large on a press', async () => {
+    // Walking: the room rule holds.
+    act(() => setRoomWalker(() => {}));
     const { container } = render(<ScreenView element={screenEl} />);
     expect(container.querySelector('[data-screen-face="file"]')).toBeTruthy();
     expect(ticket.asked).toEqual([]);

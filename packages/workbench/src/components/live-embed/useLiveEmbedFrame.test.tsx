@@ -80,6 +80,49 @@ describe('a live embed frame', () => {
     expect(request).toHaveBeenCalledWith(ITEM);
   });
 
+  // live-embeds.md "Laid out by its frame" and "Its theme": a face of the host's own asks for both.
+  it("asks a face to lay out by its frame, in the theme the host gives, over the host's own", async () => {
+    document.documentElement.classList.add('dark');
+    const frameRef = { current: frame };
+    const request = vi.fn(async () => OK);
+    const { result } = renderHook(() =>
+      useLiveEmbedFrame({
+        item: ITEM,
+        active: true,
+        hostName: 'livehuddle',
+        frameRef,
+        frameLayout: true,
+        colourScheme: 'light',
+        request,
+      }),
+    );
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    expect(result.current).toMatchObject({
+      src: `${TARGET}/embed/workbench?d=p1&live=1&layout=frame#ticket=t.1`,
+    });
+    say({ type: 'liveplanner:hello', v: 1 });
+    expect(posted[1]).toEqual({
+      message: { type: 'liveplanner:theme', v: 1, colourScheme: 'light' },
+      origin: TARGET,
+    });
+    document.documentElement.classList.remove('dark');
+  });
+
+  it("sends the host's own theme when it gives none", async () => {
+    document.documentElement.classList.add('dark');
+    const { result } = setup(
+      {},
+      vi.fn(async () => OK),
+    );
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    say({ type: 'liveplanner:hello', v: 1 });
+    expect(posted[1]).toEqual({
+      message: { type: 'liveplanner:theme', v: 1, colourScheme: 'dark' },
+      origin: TARGET,
+    });
+    document.documentElement.classList.remove('dark');
+  });
+
   it('answers hello as its workbench, renews with a fresh ticket, and takes ended as its reason', async () => {
     let next: LiveEmbedTicket = OK;
     const request = vi.fn(async () => next);

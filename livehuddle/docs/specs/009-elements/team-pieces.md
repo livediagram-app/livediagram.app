@@ -208,7 +208,10 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
   ([Live embeds "Each reader's own access"](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#each-readers-own-access)):
   - **Can open the plan, board on screen**: the plan's own read-only frame, laid out at `PLAN_BOARD_LAYOUT_WIDTH`
     (800 px) and scaled to the board, so its columns and card titles read on the wall; a small **Live** dot in the
-    header once it shows.
+    header once it shows. The frame is laid out by its own width, never a phone's list because the device is touch
+    and the board is short (live-embeds.md "Laid out by its frame"). It is always the plan's light theme, since the
+    board is a white whiteboard in any light: a dark plan inside it showed a dark page under a white strip. Opened
+    large, the plan follows your device and your theme, as every file overlay does.
   - **Before it shows** (loading, off screen, or no live place left): the board's **still**: three blank columns of
     blank card bars in the whiteboard's own greys. It is the same for every plan, so it shows nothing of this one.
   - **Cannot open it** (no access, or signed out): the still behind frosted glass, a lock and **Locked Plan**, and
@@ -229,9 +232,17 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
 - **Pressing it** (a click that is not a drag) opens the plan large in the Screen's **file overlay**, read-only with the
   viewer's own access, with **Open in liveplanner** (the plan in its own app, in a new browser tab) and, for an Editor,
   **Show This Board on the Plan Board**. Counted as `Canvas · Used · PlanBoardOpen`.
-- **In Real 3D** the board hangs on its wall, wholly under the wall's top, as a framed whiteboard showing its still (the frame is a page, not part
-  of the scene); pressing it opens the overlay as on the flat canvas. Its face reads white whatever the scene's light,
-  unlit as a Screen's glass is, the Whiteboard's face beside it the same (whiteboard.md "In 3D").
+- **In Real 3D** the board hangs on its wall, wholly under the wall's top, as a framed whiteboard. Its face reads
+  white whatever the scene's light, unlit as a Screen's glass is, the Whiteboard's face beside it the same
+  (whiteboard.md "In 3D"). It shows on its wall what the flat face shows, like a TV on the wall (Work Tracker 1537):
+  the plan's live frame under the header strip once it shows, so a card moved or renamed reaches the wall in the room
+  without a click; the still with **Locked Plan**, **No Longer There** or **Couldn't show it just now** over it; and
+  the model's own still while it loads, before it is on screen or with no plan chosen. The frame is still a page,
+  never part of the scene: it lies on the board's face as the camera moves, turns and tilts, and whatever stands in
+  front of the board (a character, a plant, a wall easing back) hides it as it hides the board
+  ([3D engine "A live wall screen shows its page"](../008-canvas/3d-engine.md#a-live-wall-screen-shows-its-page)). It
+  takes no pointer: pressing the board opens the overlay as on the flat canvas, and walking past it never stops at it.
+  It goes with its wall when the wall is cut away, and shows the still while the board is dragged.
 - **Community and exports** draw the still: a Community copy loses the link (`redactElementsForCommunity`), so no
   stranger is told of the plan; an export shows the blank columns.
 
