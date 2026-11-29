@@ -456,7 +456,7 @@ for as long as the mode is on, for every role, and come back the moment it ends:
     thumb and push again, so a sit is never undone by the same thumb still pressing. A click-walk under way, a shove
     or a reaction gives way to the stick as to an arrow.
   - **Where**: 16 px from the left edge (or clear of a landscape notch) and from the bottom, unless the bottom row
-    (the Call dock and the bottom-right buttons) reaches under it, as on a phone: then it stands 12 px above that row.
+    (the Call dock and the bottom-right buttons) reaches under it, as on a phone: then it stands 12 px above that row, measured from its outer edge (the run rim included).
   - It is a touch control, so it is not in the keyboard order (`aria-hidden`); the arrow keys are its keyboard twin.
 - **No collision with ordinary elements**: they are scenery, so the avatar walks over anything except a [Fence](../009-elements/fence.md), a [Room](../009-elements/office.md#room)'s walls (it enters by the doorway) and the footprint of a plant or bookshelf ([Office](../009-elements/office.md)), none of which it can cross (it stops, or slides along them). Walking onto a water cooler or coffee machine gives it a drink, carried in its presence as `holding`. The element it is standing on gets a soft brand-tinted "you are here" ring, which is what makes the mode useful for narration: the audience can see what the character has arrived at.
 - **Running**: hold Shift while walking, by the arrows or to a click, and the character runs at 1.6 times its walk

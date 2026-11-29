@@ -179,8 +179,8 @@ describe('WalkStick', () => {
     );
     const pad = view.container.querySelector<HTMLElement>('[data-walk-stick]')!;
     // jsdom lays nothing out: the stick and its canvas measure at 0, and the card stands 60 px above the canvas's
-    // bottom, reaching under the stick, so the stick stands 12 px over it.
-    expect(pad.style.bottom).toBe('max(72px, env(safe-area-inset-bottom, 0px))');
+    // bottom, reaching under the stick, so the stick's outer edge (its run rim) stands 12 px over it.
+    expect(pad.style.bottom).toBe('max(76px, env(safe-area-inset-bottom, 0px))');
     expect(observed).toContain(row);
     expect(observed).toContain(card);
     view.unmount();
