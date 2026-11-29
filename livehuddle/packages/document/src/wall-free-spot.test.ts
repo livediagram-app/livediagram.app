@@ -13,6 +13,18 @@ const room = at('room', 'room', 0, 0, { width: 600, height: 400, roomDoor: 'none
 const poster = (id: string, x: number) => at('poster', id, x, 4, { width: 80, height: 28 });
 
 describe('freeWallSpot', () => {
+  // QA 2026-11-29: a Screen dropped on a back wall hung over the room's door.
+  it('slides a piece off a Door or a Window in its wall', () => {
+    // In the back wall (its line at y 31), 250 to 370 along it.
+    const window = at('window', 'w', 250, 19, { width: 120, height: 24 });
+    const moved = freeWallSpot(poster('p', 280), [room, window]);
+    expect(moved.x).toBe(370 + WALL_SPOT_GAP);
+    expect(overHungPiece(moved, [room, window])).toBe(false);
+    // One in another wall leaves it be.
+    const elsewhere = at('door', 'd', 250, 383, { width: 120, height: 24 });
+    expect(freeWallSpot(poster('q', 280), [room, elsewhere]).x).toBe(280);
+  });
+
   it('slides a piece over another along the wall to the nearest free spot', () => {
     const a = poster('a', 200);
     const moved = freeWallSpot(poster('b', 230), [room, a]);

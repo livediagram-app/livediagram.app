@@ -222,7 +222,18 @@ export function mountedFace(piece: ShapeElement, elements: readonly Element[]): 
     const hungAtTop = !turns && piece.y >= top - 1 && piece.y <= top + WALL_HANG_INSET + 1;
     const inBand =
       side.band > 0 && ((centre >= side.line - side.band && centre <= side.line) || hungAtTop);
-    const score = inBand ? Infinity : (centre - side.line) * side.dir;
+    // Flush where snapToWallFace puts a piece on this face (its near edge WALL_MOUNT_GAP past the line): that is its
+    // face, however deep into a corner it stands (QA 2026-11-29: a Screen snapped onto a back wall beside a side wall
+    // was read as hung on the side wall, cut down in Edit, and vanished as it was dropped).
+    const near = side.vertical
+      ? side.dir === 1
+        ? piece.x
+        : piece.x + piece.width
+      : side.dir === 1
+        ? piece.y
+        : piece.y + piece.height;
+    const flush = Math.abs(near - (side.line + side.dir * WALL_MOUNT_GAP)) < 1;
+    const score = inBand ? Infinity : flush ? Number.MAX_VALUE : (centre - side.line) * side.dir;
     if (!best || score > best.score) best = { side, score };
   }
   if (!best) return null;

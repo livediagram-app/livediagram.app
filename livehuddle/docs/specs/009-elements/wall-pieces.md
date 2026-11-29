@@ -37,9 +37,14 @@ other places").
   the same wall face, overlapping it, slides along that face to the nearest free spot, as Add Another Room Sign
   passes over a taken spot ([Screen and Room Sign](screen-and-room-sign.md#room-sign)): the free spots tried are just
   past each piece already on the face (a 12 px gap), kept inside the wall's run, and the one nearest where it was let
-  go wins. With no free spot on the face it stays where it landed. Only on release: mid-drag it follows the pointer
+  go wins. A Door or a Window in that wall takes its stretch the same way, so a piece never hangs over a doorway or
+  the glass (QA 2026-11-29: a Screen dropped on a back wall hung over the room's door). With no free spot on the face
+  it stays where it landed. Only on release: mid-drag it follows the pointer
   over the others, and settles once when let go (`freeWallSpot` in `@livehuddle/document`). The preview while
   placing shows the spot it settles on. A paste or a duplicate keeps its place.
+- **Read on the face it was put on** (QA 2026-11-29: a Screen snapped onto a back wall deep in a corner was read as
+  hung on the side wall beside it, cut down in Edit, and vanished as it was dropped): a piece flush where the snap puts
+  a piece on a face belongs to that face, however near another wall it stands.
 - **One already on a wall stays where it is**: its middle along the wall and its edge within 24 px of the wall's
   face (or anywhere on a back wall's standing face), on the room's side of it.
 - **No wall on the board**: it is placed where it was dropped, as before.
