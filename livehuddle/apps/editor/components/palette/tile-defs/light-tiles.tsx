@@ -29,7 +29,7 @@ export const LIGHT_TILES: PaletteTileDef[] = [
   {
     id: 'tools:festoon-lights',
     tileGroup: 'garden',
-    blurb: 'A string of warm bulbs between two poles',
+    blurb: 'Warm bulbs strung on poles',
     section: 'tools',
     toolGroup: 'behaviour',
     label: 'Add Festoon Lights',
@@ -71,7 +71,7 @@ export const LIGHT_TILES: PaletteTileDef[] = [
   {
     id: 'tools:garden-torch',
     tileGroup: 'garden',
-    blurb: 'A bamboo torch for a beach or a garden',
+    blurb: 'A bamboo torch for a beach',
     section: 'tools',
     toolGroup: 'behaviour',
     label: 'Add Garden Torch',
