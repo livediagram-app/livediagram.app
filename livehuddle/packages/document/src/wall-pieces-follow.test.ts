@@ -14,7 +14,7 @@ const room = {
   roomDoor: 'none',
 } as ShapeElement;
 const hung = (kind: string, id: string, x: number, y: number, extra: Partial<ShapeElement> = {}) =>
-  snapToWallFace({ ...createShape(kind as never, x, y), id, ...extra } as ShapeElement, [room]);
+  snapToWallFace({ ...createShape(kind as never, x, y), id, ...extra }, [room]);
 
 describe('hung pieces ride a resized room', () => {
   // QA 2026-11-29: a Screen on a room's right wall stood in the middle of the room once the room was widened.
@@ -62,7 +62,7 @@ describe('hung pieces ride a resized room', () => {
               id: `p${i}-${k}`,
               width: 80,
               height: 28,
-            } as ShapeElement,
+            },
             [r],
           ),
         );

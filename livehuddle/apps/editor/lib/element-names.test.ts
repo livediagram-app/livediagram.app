@@ -64,9 +64,7 @@ describe('a kind named by a plural noun', () => {
     const stairs = { ...createShape('stairs', 0, 0), id: 's' } as Element;
     const lockers = { ...createShape('lockers', 0, 0), id: 'l' } as Element;
     expect(describeOne(stairs)).toBe('Stairs');
-    expect(describeMany([stairs, { ...stairs, id: 't' } as Element, lockers])).toBe(
-      '2 Stairs & Lockers',
-    );
+    expect(describeMany([stairs, { ...stairs, id: 't' }, lockers])).toBe('2 Stairs & Lockers');
   });
 });
 
