@@ -21,6 +21,7 @@ import { createShape } from './shape-factory';
 import { roomPresetCompanions } from './room-presets';
 import { outlineNameAlign, roomPresetDoorAt } from './room-preset-shapes';
 import { corridorShape, corridorWalls } from './piece-variants';
+import { hungPiecesFollowRooms } from './wall-pieces-follow';
 
 export { snap45, pointInPolygon, polygonArea } from '@livehuddle/avatar/room-outline';
 
@@ -381,6 +382,11 @@ function wholeWalls(room: ShapeElement) {
  * unchanged (the same array) when no room changed or no door stood on one.
  */
 export function doorsFollowRooms(before: readonly Element[], after: Element[]): Element[] {
+  // Its hung pieces (a Screen, a Poster) ride its walls the same way (wall-pieces-follow.ts).
+  return hungPiecesFollowRooms(before, openingsFollowRooms(before, after));
+}
+
+function openingsFollowRooms(before: readonly Element[], after: Element[]): Element[] {
   const was = new Map<ElementId, ShapeElement>();
   for (const el of before) if (isWalled(el)) was.set(el.id, el);
   const changed: { from: ShapeElement; to: ShapeElement }[] = [];

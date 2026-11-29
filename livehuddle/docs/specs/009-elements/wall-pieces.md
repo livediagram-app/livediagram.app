@@ -32,6 +32,11 @@ other places").
   sight line passes over a cut wall for it, and of the faces turned toward the camera it takes only those of
   standing walls (any face when no standing one is left).
 - **Moving one** snaps it the same way when the drag ends, so it slides from wall to wall.
+- **It rides its wall** (QA 2026-11-29: a Screen on a room's right wall stood in the middle of the room once the room
+  was widened): resizing a box Room carries each wall piece on a wall the resize moves with that wall, across by the
+  wall's move and along at the same fraction of the wall's length, kept inside it, as its Doors and Windows are
+  (`hungPiecesFollowRooms` in `@livehuddle/document`, run with `doorsFollowRooms`). A drawn or turned room's pieces stay
+  where they are.
 - **Never over another** (the owner, 2026-11-28: posters dropped on an occupied wall stacked): a wall piece placed
   (a click, a drop from the palette, a drawn box) or let go after a drag where another wall piece already hangs on
   the same wall face, overlapping it, slides along that face to the nearest free spot, as Add Another Room Sign
