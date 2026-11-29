@@ -356,7 +356,15 @@ describe('useCanvasPinchZoom beside the walk stick', () => {
     });
     expect(viewport.get().zoom).toBe(2);
     expect(canvasGestureNow()).toBe('zoom');
-    fingers('touchend', [{ x: 200, y: 100 }, { x: 400, y: 100 }], stick, [thumb]);
+    fingers(
+      'touchend',
+      [
+        { x: 200, y: 100 },
+        { x: 400, y: 100 },
+      ],
+      stick,
+      [thumb],
+    );
     expect(canvasGestureNow()).toBe('zoom');
     fingers('touchend', [{ x: 200, y: 100 }], canvas, [{ x: 400, y: 100 }]);
     expect(canvasGestureNow()).toBe('idle');
@@ -364,10 +372,20 @@ describe('useCanvasPinchZoom beside the walk stick', () => {
 
   it('never pinches with one finger beside the stick, nor with a finger landing on it', () => {
     setup();
-    fingers('touchstart', [{ x: 40, y: 180, on: stick }, { x: 250, y: 100 }]);
+    fingers('touchstart', [
+      { x: 40, y: 180, on: stick },
+      { x: 250, y: 100 },
+    ]);
     expect(canvasGestureNow()).toBe('idle');
-    fingers('touchstart', [{ x: 250, y: 100 }, { x: 350, y: 100 }, { x: 40, y: 180, on: stick }], stick);
+    fingers(
+      'touchstart',
+      [
+        { x: 250, y: 100 },
+        { x: 350, y: 100 },
+        { x: 40, y: 180, on: stick },
+      ],
+      stick,
+    );
     expect(canvasGestureNow()).toBe('idle');
   });
 });
-

@@ -37,4 +37,3 @@ export function stickBottom(m: {
 export function walkStickShown(m: { coarse: boolean; avatarStripShown: boolean }): boolean {
   return m.coarse && m.avatarStripShown;
 }
-

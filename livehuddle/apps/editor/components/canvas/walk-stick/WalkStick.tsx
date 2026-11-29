@@ -113,16 +113,16 @@ export function WalkStick({ rowRef }: { rowRef?: RefObject<HTMLElement | null> }
       className="group pointer-events-auto absolute z-[var(--z-panel)] touch-none select-none rounded-full border border-slate-200 bg-white/90 shadow-lg shadow-slate-900/10 ring-0 ring-brand-400/70 backdrop-blur-sm transition-[box-shadow] duration-150 [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] data-[running]:ring-4 dark:border-slate-700 dark:bg-slate-900/85 dark:shadow-slate-950/40"
     >
       {/* The compass points, so the pad reads as a stick before it is touched. */}
-      <span className="pointer-events-none absolute left-1/2 top-1.5 -translate-x-1/2 text-slate-400 dark:text-slate-500">
+      <span className="pointer-events-none absolute left-1/2 top-1.5 -translate-x-1/2 text-slate-500 dark:text-slate-400">
         <UpIcon />
       </span>
-      <span className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 text-slate-400 dark:text-slate-500">
+      <span className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 text-slate-500 dark:text-slate-400">
         <DownIcon />
       </span>
-      <span className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
+      <span className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
         <LeftIcon />
       </span>
-      <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500">
+      <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400">
         <RightIcon />
       </span>
       {/* The knob, centred, moved by its transform while held. */}

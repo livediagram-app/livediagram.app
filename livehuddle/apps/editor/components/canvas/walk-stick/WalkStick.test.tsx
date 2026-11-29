@@ -45,7 +45,12 @@ function setup() {
   pad.getBoundingClientRect = () =>
     ({ left: 0, top: 0, width: 128, height: 128, right: 128, bottom: 128 }) as DOMRect;
   const knob = view.container.querySelector<HTMLElement>('[data-walk-stick-knob]')!;
-  const at = (type: 'pointerDown' | 'pointerMove' | 'pointerUp' | 'pointerCancel', x: number, y: number, id = 1) =>
+  const at = (
+    type: 'pointerDown' | 'pointerMove' | 'pointerUp' | 'pointerCancel',
+    x: number,
+    y: number,
+    id = 1,
+  ) =>
     act(() => {
       fireEvent[type](pad, { pointerId: id, clientX: x, clientY: y, button: 0 });
     });
@@ -162,7 +167,8 @@ describe('WalkStick', () => {
 
   it('stands over the bottom row where it reaches under it, and watches the row', () => {
     const row = document.createElement('div');
-    row.innerHTML = '<div data-call-dock=""><div></div></div><div data-cluster-buttons=""><button></button></div>';
+    row.innerHTML =
+      '<div data-call-dock=""><div></div></div><div data-cluster-buttons=""><button></button></div>';
     const card = row.querySelector('[data-call-dock] > div')!;
     card.getBoundingClientRect = () =>
       ({ left: -5, right: 195, top: -60, bottom: -16, width: 200, height: 44 }) as DOMRect;
@@ -180,4 +186,3 @@ describe('WalkStick', () => {
     view.unmount();
   });
 });
-

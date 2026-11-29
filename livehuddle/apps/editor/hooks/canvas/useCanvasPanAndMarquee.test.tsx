@@ -320,7 +320,9 @@ describe('useCanvasPanAndMarquee own pointer', () => {
     );
     const pointer = (type: string, pointerId: number, x: number) =>
       act(() => {
-        window.dispatchEvent(Object.assign(new Event(type), { pointerId, clientX: x, clientY: 10 }));
+        window.dispatchEvent(
+          Object.assign(new Event(type), { pointerId, clientX: x, clientY: 10 }),
+        );
       });
     pointer('pointermove', 2, 200);
     pointer('pointerup', 2, 200);
@@ -331,4 +333,3 @@ describe('useCanvasPanAndMarquee own pointer', () => {
     expect(onTap).toHaveBeenCalledTimes(1);
   });
 });
-

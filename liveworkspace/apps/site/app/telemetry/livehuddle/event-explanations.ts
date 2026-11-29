@@ -175,7 +175,7 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Canvas|Used|Space3DTurn':
     "Someone turned the 3D view's camera a quarter, left or right, to see the Space from another side.",
   'Canvas|Used|WalkStick':
-    "Someone on a phone or a tablet steered their character with the on-screen walk stick. Which way, how far and for how long are never recorded.",
+    'Someone on a phone or a tablet steered their character with the on-screen walk stick. Which way, how far and for how long are never recorded.',
   'Canvas|Used|WaterCooler':
     'Someone walked their Avatar-mode character up to a water cooler and took a cup of water.',
   'Canvas|Used|CoffeeMachine':
