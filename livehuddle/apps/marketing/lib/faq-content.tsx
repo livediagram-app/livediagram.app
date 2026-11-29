@@ -34,7 +34,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'What is livehuddle?',
-        a: 'A free, real-time Space to meet your team in. Open a Space and you walk in as your own little character, find the team in a virtual office, a team pod or an all-hands hall, and gather round the table, with Notice Boards on the walls for the notes and a Timer or a Stopwatch in the room when the meeting needs one. Share a link and everyone is in the same Space, live, with no account needed.',
+        a: 'A free, real-time Space to meet your team in. Open a Space and you walk in as your own character, in real 3D, find the team in a virtual office, a team pod or an all-hands hall, and gather round the table, with Notice Boards on the walls for the notes and a Timer or a Stopwatch in the room when the meeting needs one. Share a link and everyone is in the same Space, live, with no account needed.',
       },
       {
         q: 'Do I need an account to use livehuddle?',
@@ -212,15 +212,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Can we walk around a Space together?',
         a: (
           <>
-            Yes. A Space opens with you standing on it as a little pixel character in your own
-            colour: click or tap to walk, and share a status, speech bubbles and reactions with
-            everyone there. The Virtual Office, Coworking Space, Team Pod and All-Hands Hall
-            templates give you rooms, desks and a coffee machine to meet at. See{' '}
+            Yes. A Space opens in real 3D with you standing in it as a character of your own, your
+            name in your colour: click or tap to walk, and share a status, speech bubbles and
+            reactions with everyone there. The Virtual Office, Coworking Space, Team Pod and
+            All-Hands Hall templates give you rooms, desks and a coffee machine to meet at. See{' '}
             <a href="/help/selection-modes/avatar-mode/">Avatar mode</a>.
           </>
         ),
         aText:
-          'Yes. A Space opens with you standing on it as a little pixel character in your own colour: click or tap to walk, and share a status, speech bubbles and reactions with everyone there. The Virtual Office, Coworking Space, Team Pod and All-Hands Hall templates give you rooms, desks and a coffee machine to meet at. See Avatar mode.',
+          'Yes. A Space opens in real 3D with you standing in it as a character of your own, your name in your colour: click or tap to walk, and share a status, speech bubbles and reactions with everyone there. The Virtual Office, Coworking Space, Team Pod and All-Hands Hall templates give you rooms, desks and a coffee machine to meet at. See Avatar mode.',
       },
       {
         q: 'How do I keep up with what changed?',

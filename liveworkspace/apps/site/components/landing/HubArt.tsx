@@ -195,8 +195,8 @@ export function HubArt() {
             <Character
               key={app.id}
               name={worker.name}
-              look={{ shirt: worker.colour, hair: '#78350f', skin: '#f5d0b0', long: true }}
-              className={`${motion} w-[4%]`}
+              colour={worker.colour}
+              className={`${motion} w-[7%]`}
             />
           );
         }

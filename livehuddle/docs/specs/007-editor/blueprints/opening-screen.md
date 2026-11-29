@@ -26,7 +26,7 @@ All class names, keyframes and the gradient id carry the `lhs-` prefix.
 
 ## Geometry
 
-Canvas units throughout, so pieces match the canvas and the marketing hero (`apps/marketing/public/hero/*.svg`)
+Canvas units throughout, so pieces match the canvas
 size for size: `viewBox="-24 -34 528 392"`.
 
 - Room: 480 x 320, walls 10 thick (`.lhs-w`: floor fill, 2-unit slate outline), name band 27 tall under the top

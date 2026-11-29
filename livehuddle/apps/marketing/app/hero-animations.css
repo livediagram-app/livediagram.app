@@ -37,55 +37,6 @@
   --art-pick-text: #dcfce7;
 }
 
-/* The window fade (docs/specs/019-marketing/marketing-site.md): a light-grey veil, solid at the very start,
-   clear by 3% (0.66s), clear until 94%, solid again by 100% (the last 1.3s) of the 22s cycle.
-   The stage's 22s auto-advance fires at the moment the fade completes, and
-   the next window mounts playing, so its own veil lifts. A window that stops
-   playing lifts once (hero-fade-out) rather than snapping to its frame. */
-.hero-fade {
-  opacity: 1;
-  animation: hero-fade 22s linear infinite;
-}
-@keyframes hero-fade {
-  0% {
-    opacity: 1;
-  }
-  3%,
-  94% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-.hero-fade-out {
-  opacity: 0;
-  animation: hero-fade-out 0.7s ease-out both;
-}
-@keyframes hero-fade-out {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-/* A landing beat's first play (components/FeatureScene.tsx): the window has nothing to lift from,
-   so the veil starts clear and only closes over the cycle's last second, ready for the replay. */
-.hero-fade-end {
-  opacity: 0;
-  animation: hero-fade-end 22s linear infinite;
-}
-@keyframes hero-fade-end {
-  0%,
-  94% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
 /* ─────────────────────────────────────────────────────────────────
  * Feature-card mini illustrations
  *
