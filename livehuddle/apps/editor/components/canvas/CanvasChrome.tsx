@@ -36,6 +36,9 @@ import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { useCallback, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { DockAnchor, DockPanel } from '@/hooks/canvas/useDockPopovers';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
+import { useMediaQuery } from '@liveworkspace/ui';
+import { WalkStick } from './walk-stick/WalkStick';
+import { walkStickShown } from './walk-stick/walk-stick-place';
 import { useRenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor/useRenameCurrentRequest';
 import { useCanvasChromePanels } from './useCanvasChromePanels';
 import { FloorButton, floorButtonShown } from './FloorButton';
@@ -263,6 +266,13 @@ export function CanvasChrome(props: CanvasChromeProps) {
       />
     ) : null;
 
+  // The touch walk stick (docs/specs/008-canvas/avatar-mode.md "Walking"): on a coarse pointer (a phone or a tablet,
+  // whatever its width) while the avatar palette shows, so never in an embed, over Start a Space or while editing.
+  const coarse = useMediaQuery('(pointer: coarse)');
+  const walkStick = walkStickShown({ coarse, avatarStripShown: callDockShown }) ? (
+    <WalkStick rowRef={clusterRef} />
+  ) : null;
+
   const undoRedo =
     !chromeAway && !readOnly && !walking ? (
       <UndoRedoClusterStrip onUndo={onUndo} onRedo={onRedo} canUndo={canUndo} canRedo={canRedo} />
@@ -368,6 +378,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
       {strip === null && editWalk && !chromeHidden ? (
         <EditWalkStrip>{editWalk}</EditWalkStrip>
       ) : null}
+
+      {walkStick}
 
       {/* Bottom-right cluster. Order, left to right: the Undo / Redo
           strip, then the Zoom controls. The buttons open their panels as popovers

@@ -13,14 +13,18 @@ import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 import { walkInputBlocked } from '../walk-guard';
 import { avatarKeyClaimed } from '../key-claims';
 import { planDir } from '../arrow-turn';
+import type { AvatarPoint } from '../walk';
 
 // `run`: Shift held, so the character runs while it walks, by the arrows or to a click (avatar-mode.md "Running").
+// `stick`: the touch walk stick's push on the plan while it steers (useAvatarStick, blueprints/walk-stick.md); it
+// wins over the arrows, and a reset of the hold (a sit, a shove, a reaction) drops it with them.
 export type AvatarHeldKeys = {
   up: boolean;
   down: boolean;
   left: boolean;
   right: boolean;
   run: boolean;
+  stick?: AvatarPoint;
 };
 
 export const NO_KEYS_HELD: AvatarHeldKeys = {
@@ -38,11 +42,16 @@ const ARROW_KEYS: Record<string, ArrowKey> = {
   ArrowRight: 'right',
 };
 
-type ArrowKey = Exclude<keyof AvatarHeldKeys, 'run'>;
+type ArrowKey = Exclude<keyof AvatarHeldKeys, 'run' | 'stick'>;
 
-// The plan directions the held screen arrows steer, and whether Shift is held.
-function heldFrom(pressed: ReadonlySet<ArrowKey>, run: boolean): AvatarHeldKeys {
-  const held = { ...NO_KEYS_HELD, run };
+// The plan directions the held screen arrows steer, and whether Shift is held, keeping the stick's push as it is.
+function heldFrom(
+  pressed: ReadonlySet<ArrowKey>,
+  run: boolean,
+  was: AvatarHeldKeys,
+): AvatarHeldKeys {
+  const held: AvatarHeldKeys = { ...NO_KEYS_HELD, run };
+  if (was.stick) held.stick = was.stick;
   for (const d of pressed) held[planDir(d)] = true;
   return held;
 }
@@ -76,7 +85,7 @@ export function useAvatarKeys({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Shift') {
         run = true;
-        heldRef.current = heldFrom(pressed, run);
+        heldRef.current = heldFrom(pressed, run, heldRef.current);
         return;
       }
       // A panel input (search, rename), an open modal or a start screen in front of the canvas owns the keyboard
@@ -90,7 +99,7 @@ export function useAvatarKeys({
         // A held key repeats: only a new arrow steers afresh, so holding two never stutters the walk.
         if (!pressed.has(dir)) liveRef.current.onSteer();
         pressed.add(dir);
-        heldRef.current = heldFrom(pressed, run);
+        heldRef.current = heldFrom(pressed, run, heldRef.current);
         return;
       }
       // Space jumps. In every other mode Space is the hold-to-pan modifier
@@ -105,13 +114,13 @@ export function useAvatarKeys({
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.key === 'Shift') {
         run = false;
-        heldRef.current = heldFrom(pressed, run);
+        heldRef.current = heldFrom(pressed, run, heldRef.current);
         return;
       }
       const dir = ARROW_KEYS[e.key];
       if (dir) {
         pressed.delete(dir);
-        heldRef.current = heldFrom(pressed, run);
+        heldRef.current = heldFrom(pressed, run, heldRef.current);
       }
     };
     // Held keys can't be trusted across a blur (the keyup lands on another

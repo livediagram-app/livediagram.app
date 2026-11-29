@@ -58,6 +58,9 @@ type PanState = {
   // (docs/specs/008-canvas/avatar-mode.md "Walking"), or selects an element too big to drag on a phone
   // (docs/specs/008-canvas/canvas-and-palette.md "Touch (iOS / iPad)").
   onTap?: () => void;
+  // The pointer that started the pan: only its moves pan and only its release ends it, so a thumb on the walk stick
+  // (docs/specs/008-canvas/avatar-mode.md "Walking") never drags the view. Unset follows any pointer, as before.
+  pointerId?: number;
 };
 
 type MarqueeState = {
@@ -194,7 +197,11 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       rafId = null;
       if (pending) depsRef.current.setViewportOffset(pending);
     };
+    // An event with no pointer id (a synthetic mouse event) is taken as the pan's own.
+    const ours = (e: PointerEvent) =>
+      pan.pointerId === undefined || e.pointerId === undefined || e.pointerId === pan.pointerId;
     const onMove = (e: PointerEvent) => {
+      if (!ours(e)) return;
       const d = depsRef.current;
       // Pinch zoom is active — let the pinch hook own viewportOffset.
       // A second finger turned the press into a pinch, so its release is never a tap.
@@ -218,7 +225,8 @@ export function useCanvasPanAndMarquee(deps: Deps): Api {
       pending = { x: pan.startOffsetX + move.x, y: pan.startOffsetY + move.y };
       if (rafId === null) rafId = requestAnimationFrame(flush);
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
+      if (!ours(e)) return;
       // Land on the final pointer position even if it arrived in the
       // same frame as a pending rAF (which the cleanup cancels).
       if (pending) depsRef.current.setViewportOffset(pending);

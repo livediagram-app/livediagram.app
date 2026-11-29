@@ -222,6 +222,7 @@ export function useCanvasSurfaceGestures({
       ...panStartOffset(readViewportOffset()),
       movedRef: { current: false },
       ...(onTap ? { onTap } : {}),
+      ...(typeof e.pointerId === 'number' ? { pointerId: e.pointerId } : {}),
     });
 
   const routePanOrMarquee = (e: ReactPointerEvent) => {

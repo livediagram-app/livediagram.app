@@ -10,13 +10,12 @@ import type { AvatarStatus } from '../status';
 import { reactionPose } from '../reactions';
 import type { AvatarHeldKeys } from './useAvatarKeys';
 import type { SeatClaim } from '../seat-claims';
+import { steerDirection, steerPace } from '../walk-stick';
 import {
-  arrowDirection,
   steadyFacing,
   jumpStep,
   stepTowards,
   waveFrame,
-  AVATAR_RUN_FACTOR,
   avatarWalkSpeed,
   AVATAR_WAVE_TAIL_MS,
   type AvatarFacing,
@@ -98,13 +97,13 @@ export function useAvatarWalkLoop({
   const frame = useEffectEvent((now: number, dt: number) => {
     const from = posRef.current;
     if (from) {
-      // Arrow-key steering (a direction) or a click-walk (a target); the
-      // key listeners clear the target, so only one is ever live.
-      const held = arrowDirection(heldRef.current);
-      // Shift held runs, by the arrows or to a click (avatar-mode.md "Running").
-      // Each size walks at its own pace (avatarWalkSpeed: a person's, quicker steps for Small, longer strides for Tall).
-      const speed =
-        avatarWalkSpeed(avatarScale(config.size)) * (heldRef.current.run ? AVATAR_RUN_FACTOR : 1);
+      // Steering (a direction: the walk stick's, else the arrows') or a click-walk (a target); the key and stick
+      // listeners clear the target, so only one is ever live.
+      const held = steerDirection(heldRef.current);
+      // Shift held runs, by the arrows or to a click (avatar-mode.md "Running"); the stick's push sets its own pace,
+      // a creep to a run (blueprints/walk-stick.md). Each size walks at its own pace (avatarWalkSpeed: a person's,
+      // quicker steps for Small, longer strides for Tall).
+      const speed = avatarWalkSpeed(avatarScale(config.size)) * steerPace(heldRef.current);
       const travel = speed * dt;
       const step = held ? null : stepTowards(from, targetRef.current, dt, speed);
       const wanted = held
@@ -251,7 +250,7 @@ export function useAvatarWalkLoop({
     if (!active) return;
     // Whether the character has anything to animate: read before and after each frame.
     const busy = () =>
-      arrowDirection(heldRef.current) !== null ||
+      steerDirection(heldRef.current) !== null ||
       targetRef.current !== null ||
       liftRef.current > 0 ||
       waveStartRef.current !== null ||

@@ -147,6 +147,7 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
       keys.down ||
       keys.left ||
       keys.right ||
+      !!keys.stick ||
       liftRef.current > 0 ||
       waveStartRef.current !== null ||
       reactionRef.current !== null

@@ -29,8 +29,9 @@ import { useAvatarKeys, NO_KEYS_HELD, type AvatarHeldKeys } from './useAvatarKey
 import { newSeatClaim, seatCountOn, type SeatClaim } from '../seat-claims';
 import { avatarBindings } from '../bindings';
 import { buildNavGrid, findWalkPath, type NavGrid } from '../pathing';
+import { steerDirection } from '../walk-stick';
+import { useAvatarStick } from './useAvatarStick';
 import {
-  arrowDirection,
   elementUnderFeet,
   hitTestAvatar,
   AVATAR_JUMP_VELOCITY,
@@ -244,7 +245,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   // when the character reaches the point — clicking a PEER walks over and
   // shoves them (docs/specs/008-canvas/avatar-mode.md), and the shove has to land on arrival, not on click.
   const walkTo = (point: AvatarPoint, onArrive?: () => void) => {
-    if (arrowDirection(heldRef.current)) return;
+    if (steerDirection(heldRef.current)) return;
     // Seated (docs/specs/009-elements/chair.md "Any movement stands you up", Work Tracker #560): a walk anywhere but the
     // piece you sit on stands you up and walks on, in the one gesture. A press on your own seat keeps you in it.
     if (seatedRef.current) {
@@ -394,6 +395,18 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
       wakeRef.current();
     },
     onJump: jump,
+  });
+  // The touch walk stick (avatar-mode.md "Walking", blueprints/walk-stick.md): steers as the arrows do, the same
+  // steer standing you up.
+  useAvatarStick({
+    active,
+    heldRef,
+    onSteer: () => {
+      stopWalk();
+      aimRef.current = null;
+      standUp();
+    },
+    wakeRef,
   });
 
   // The animation loop (useAvatarWalkLoop.ts).
