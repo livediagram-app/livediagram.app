@@ -96,7 +96,7 @@ there).
   (`n` down the canvas, `e` left, `s` up, `w` right: the same words the menu
   tiles use). The seat point turns with the chair, so the sitter lands on the
   seat rather than on the backrest of a sideways chair.
-- **Any movement stands you up** (Work Tracker #560). While seated, a move is a move: an arrow key, a click or tap
+- **Any movement stands you up** (Work Tracker #560). While seated, a move is a move: an arrow key, a push of the touch walk stick, a click or tap
   on the floor, on a piece or on a peer, or a walk somebody else starts for you (a Directory's Walk There, a talker's
   bars) stands the character up and starts that move in the same gesture, with no second press. Clicking **the piece
   you are sitting on** keeps you in it. Keys typed into a field (a panel's search, the message composer) are the

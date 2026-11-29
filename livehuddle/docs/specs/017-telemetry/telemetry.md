@@ -229,6 +229,7 @@ Each event says that something happened, never who, where or which:
 | Avatar Actions      | `Canvas·Used·AvatarAction`                         | A move is performed from the Avatar palette's Actions or its keys ([Avatar mode](../008-canvas/avatar-mode.md#telemetry))          |
 | Avatar Reactions    | `Canvas·Used·AvatarReaction`                       | A burst is played from the Avatar palette's React or its keys ([Avatar mode](../008-canvas/avatar-mode.md#telemetry))              |
 | Sat Down            | `Canvas·Used·Sit`                                  | A character sits on a seat ([Chair](../009-elements/chair.md#telemetry))                                                           |
+| Walk Stick Used     | `Canvas·Used·WalkStick`                            | A press of the touch walk stick steers the character ([Avatar mode](../008-canvas/avatar-mode.md#telemetry))                       |
 | Office Drinks       | `Canvas·Used·WaterCooler` and the rest             | A drink is taken ([Office](../009-elements/office.md#telemetry))                                                                   |
 | Bells and Pats      | `Canvas·Used·ReceptionBell`, `PatPet`              | The bell is rung, the dog patted ([Workday pieces](../009-elements/workday-pieces.md#telemetry))                                   |
 | Ping-Pong Games     | `Canvas·Used·PingPong`                             | A game is played to its end ([Social pieces](../009-elements/social-pieces.md#telemetry))                                          |

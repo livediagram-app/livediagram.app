@@ -303,7 +303,7 @@ least 60 px); on a canvas narrower than 640 px (a phone) the sides keep only 16 
   walls and characters growing with the floor.
 - **Click or tap a spot on the floor to walk there**: the press is traced back through the camera
   to the floor point under it. A press above the horizon finds no floor and walks nowhere. Arrow keys steer by the
-  screen (up is away from the camera).
+  screen (up is away from the camera), and so does the touch walk stick ([Avatar mode](avatar-mode.md) "Walking").
 
 ## Turning the camera
 
@@ -335,8 +335,8 @@ The owner, 2026-11-18: "quarter turns is fine". You can walk round to see the ot
   zoom to default perspective"): opening a Space or moving to another tab puts the camera back unturned, and frames
   the tab in Edit (walking, the camera centres on your character at 180% as ever).
   What depends on the side a piece is seen from (a sitter's lift, a table built row by row, the receptionist behind
-  her desk, the arrow keys' steering) takes the nearest quarter; the walls cut away, the pans and click to walk
-  follow the exact angle.
+  her desk, the arrow keys' steering) takes the nearest quarter; the walls cut away, the pans, click to walk and the
+  walk stick's steering follow the exact angle.
 - **It is yours, in this browser tab**: never synced, never remembered.
 - **What turns with it**: the floor and the walls (they are 3D, so you see a room from its other sides), and every
   piece that stands on the floor: it keeps its place and its facing on the floor, so the camera sees the side it
