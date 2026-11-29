@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createShape, createSticky, type Element } from '@livehuddle/document';
 import { useOpenWalking } from './useOpenWalking';
 
@@ -36,6 +36,19 @@ function setup(initial: Props = {}) {
 }
 
 describe('useOpenWalking', () => {
+  afterEach(() => sessionStorage.clear());
+
+  it('keeps a tab left walking in Edit through a reload, and only that tab', () => {
+    const first = setup({ walking: false });
+    first.rerender({ walking: true });
+    first.rerender({ walking: false });
+    first.unmount();
+    const reloaded = setup();
+    expect(reloaded.openWalking).not.toHaveBeenCalled();
+    const other = setup({ tabId: 't2' });
+    expect(other.openWalking).toHaveBeenCalledOnce();
+  });
+
   it('opens a tab with a Walk In button walking, starting below the button', () => {
     const { result, openWalking } = setup();
     expect(openWalking).toHaveBeenCalledOnce();

@@ -931,8 +931,10 @@ an Avatar button becomes one that does (`walkEntrance` in `apps/editor/lib/walk-
 
 - **When.** The first time a tab that offers the walk is shown with its elements in a visit (opening the space,
   changing to that tab, or a Spaces template landing on an empty tab from the start screen), the editor enters Avatar
-  mode. Once per tab per visit: leaving the mode, then coming back to the tab, does not put you back in it; a reload
-  is a new visit.
+  mode. Once per tab per visit: leaving the mode, then coming back to the tab, does not put you back in it. A reload
+  is a new visit, except for a tab you left walking: that stays left for the rest of the browser tab's session, so a
+  reload mid-edit keeps you in Edit (QA 2026-11-29: every reload while building put the editor back in Walk). A new
+  browser tab, or blocked storage, opens walking as before.
 - **Where.** On the tab's pad when it has one ([Entering on a pad](#entering-on-a-pad)); otherwise just below its
   first Avatar button in the tab's element order, as a press of it would ([Entering from a button](#entering-from-a-button)),
   the view centring on that spot when it is off screen, and, when it is on screen but within the walk's follow
