@@ -35,8 +35,6 @@ export const HELP_ARTICLES = {
   apiTokens: 'account-and-data/api-tokens',
   trash: 'account-and-data/trash',
   importTabs: 'tabs/import-tabs',
-  // Canvas / themes
-  choosingFonts: 'canvas/text-and-fonts/choosing-fonts',
   // Tours and presence
   avatarTour: 'selection-modes/avatar-mode/avatar-tour',
   livePresence: 'collaboration/live-presence',
@@ -125,10 +123,6 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   importTabs: {
     title: 'Learn about importing tabs',
     description: 'What you can import and how it replaces the tab.',
-  },
-  choosingFonts: {
-    title: 'Learn about fonts',
-    description: 'Tips for choosing a typeface and text size for a tab.',
   },
   explorerPanel: {
     title: 'Learn about the Explorer',

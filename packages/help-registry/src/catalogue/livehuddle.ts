@@ -119,7 +119,7 @@ export const categories: Category[] = [
       'Master the infinite canvas: place, select, rotate and theme elements, undo changes, and start from templates.',
     articleCount: 14,
     kind: 'feature',
-    groups: ['Basics', 'Text and Notes', 'Styling Elements', 'Layers and Locking'],
+    groups: ['Basics', 'Styling Elements', 'Layers and Locking'],
   },
   {
     slug: 'tabs',
