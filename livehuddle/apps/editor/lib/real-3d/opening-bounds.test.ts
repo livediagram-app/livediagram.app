@@ -17,6 +17,7 @@ describe('opening bounds', () => {
     expect(openingBounds(door())).toMatchObject({ z0: 0, x0: -30, x1: 30 });
     expect(openingBounds(window_())).toMatchObject({ z0: WINDOW_SILL, z1: WINDOW_HEAD });
     expect(openingBounds({ ...createShape('chair', 0, 0), id: 'c' })).toBeNull();
+    expect(openingBounds({ ...createShape('fence', 0, 0), id: 'f' })).toMatchObject({ z0: 0 });
   });
 
   // A press on a Door's leaf meets its opening, not the floor outside the room.

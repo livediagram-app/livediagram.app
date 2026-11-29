@@ -17,4 +17,18 @@ describe('quarter turns', () => {
     expect(turnsAQuarter(room)).toBe(false);
     expect(quarterTurn(room, 1)).toBe(room);
   });
+
+  it('turns a Fence by swapping its sides about its middle', () => {
+    const fence = {
+      ...createShape('fence', 0, 0),
+      id: 'f',
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 20,
+    } as ShapeElement;
+    expect(turnsAQuarter(fence)).toBe(true);
+    expect(quarterTurn(fence, 1)).toMatchObject({ x: 190, y: 10, width: 20, height: 200 });
+    expect(quarterTurn(fence, 2)).toBe(fence);
+  });
 });

@@ -40,9 +40,11 @@ export function installScenePicking(
     const o = { x: from.x, y: from.y, z: from.z };
     const d = { x: dir.x * sign, y: dir.y * sign, z: dir.z * sign };
     const hit = pickPiece(piecesBuilt.bounds, o, d, piecesBuilt);
-    // A Door or a Window, built into its wall rather than as a model, is met by its opening's box
-    // (lib/real-3d/opening-bounds.ts); the nearer of it and a piece takes the press.
-    const opening = pickPiece(openingsOf(board()), o, d);
+    // Editing, a Door, a Window or a fence, built as a wall rather than as a model, is met by its box
+    // (lib/real-3d/opening-bounds.ts); the nearer of it and a piece takes the press. Walking, a press through a
+    // doorway still lands on the floor beyond it (your own figure stands on the floor only while you walk).
+    const walking = !!canvas.ownerDocument.querySelector('[data-avatar="self"]');
+    const opening = walking ? null : pickPiece(openingsOf(board()), o, d);
     if (hit && opening) {
       const along = (z: number) => (Math.abs(d.z) < 1e-9 ? 0 : (z - o.z) / d.z);
       return along(opening.z) < along(hit.z) ? opening : hit;

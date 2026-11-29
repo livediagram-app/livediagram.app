@@ -22,7 +22,10 @@ the room, the stage and the rug: the pieces a floor is laid out with.
   running the full length. It reads as a barrier, not as a box with a border.
 - **One straight run per element.** The run lies along the element's **longer side**: a wide fence
   runs across, a tall one runs down. Resizing a fence past square turns it, so a horizontal fence
-  stretched tall becomes a vertical one; rotating it like any element points it any other way.
+  stretched tall becomes a vertical one. **Rotate Left** and **Rotate Right** on the selection toolbar (and **R** /
+  **Shift+R**) turn a Fence or a Garden Fence a quarter about its middle, its length and thickness swapping, so it runs
+  the other way in one press (QA 2026-11-29; free rotation left livehuddle). Its thickness has no grips while it is too
+  thin on screen to grab (under 20 px): the two stood on each other over its middle.
 - **Joined fences read as one.** The end posts sit half the fence's thickness in from each end and
   the rails run to the very ends, so two fences placed end to end continue each other's rails,
   and two fences whose boxes share a corner put their end posts on the same spot. The ordinary
