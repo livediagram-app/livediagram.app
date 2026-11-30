@@ -149,10 +149,13 @@ A campus lands you in its main hall, where the all-company moments happen; its D
 ## Starting on the pad
 
 Entering Avatar mode on a tab that has a pad puts the character's **feet on the pad's bright core**, facing
-down, every time the mode is entered: from a Selection Mode button, after a detour to another tool, or after a
-tab change. A pad wins over everything else that decides where a character appears, because the author who
-placed it has said where people arrive:
+down, whenever it arrives: from a Selection Mode button, on a load, or after a tab change. A pad wins over everything
+else that decides where a character appears, because the author who placed it has said where people arrive, with one
+exception: a detour to Edit and back on the same tab is not an arrival, so the character carries on where it was
+left (the owner, 2026-11-30: popping into Edit to move a chair sent you back to reception):
 
+0. Back from a detour to Edit on the same tab, with the spot it was left on still on screen and no pad or button
+   pressed: that spot (`resumeKey` in `@livehuddle/avatar`).
 1. A pad on the tab: the pad.
 2. Otherwise, a Selection Mode button that hands out Avatar: just below that button.
 3. Otherwise, the spot the character was left on, while it is still on screen.

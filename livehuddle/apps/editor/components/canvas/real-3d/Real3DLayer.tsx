@@ -55,6 +55,7 @@ import {
   acrossFor,
   buildGroup,
   CALM_AFTER_MS,
+  OVERVIEW_ZOOM,
   CUT_MS,
   deviceHints,
   emptySceneState,
@@ -579,7 +580,10 @@ export default function Real3DLayer({
         const cut = new Set(cutAwayIds(walls, focus, turnRef.current, rooms, tilt));
         // Editing, every room's camera-side walls are down, so the whole floor plan is in reach, as every roof is off
         // (3d-view.md "Editing in 3D"; the owner, 2026-11-27: the tall front walls hid the front half of rooms).
-        if (!self) for (const id of frontWallIds(walls, rooms, turnRef.current)) cut.add(id);
+        // Walking zoomed out to look round the Space, the same: what is in each room is what you choose where to go by
+        // (the owner, 2026-11-30: zoomed out, the front walls hid every room but the one you stood by).
+        if (!self || zoom < OVERVIEW_ZOOM)
+          for (const id of frontWallIds(walls, rooms, turnRef.current)) cut.add(id);
         // A piece being placed off the walls cuts down the walls in front of it, so you see where it lands (the
         // owner, 2026-11-27); one going onto a wall leaves it standing.
         const placingNow: Element | null = placingPiece.get();

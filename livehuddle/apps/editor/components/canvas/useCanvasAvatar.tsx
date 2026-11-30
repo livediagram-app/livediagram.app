@@ -202,6 +202,7 @@ export function useCanvasAvatar({
     setViewportOffset,
     spawnAtRef: avatarSpawnRef,
     spawnPadRef: avatarSpawnPadRef,
+    resumeKey: props.activeTabId,
     onPresence: props.onAvatarPresence,
     peers: props.avatarPeers,
     // Walking the character into a portal travels through it (docs/specs/009-elements/portal-element.md) — the same

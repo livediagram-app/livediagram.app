@@ -59,3 +59,50 @@ describe('useAvatarWalk entering from a button', () => {
     expect(setViewportOffset).toHaveBeenCalledWith({ x: 40, y: -170 });
   });
 });
+
+// Back from a detour to Edit on the same tab (avatar-pad.md "Starting on the pad" step 0): the character carries on
+// where it was left while that spot is on screen, not back on the tab's Avatar Pad; another tab lands on the pad.
+const PAD = {
+  id: 'pad',
+  type: 'shape',
+  shape: 'avatar-pad',
+  x: 600,
+  y: 500,
+  width: 128,
+  height: 80,
+} as const;
+describe('useAvatarWalk coming back from a detour', () => {
+  type Props = { active: boolean; resumeKey: string; withPad: boolean };
+  // Walking at 200, 300 on a tab; the pad is added while in Edit, then Walk comes back on `resumeKey`.
+  function detour(resumeKey: string) {
+    const hook = renderHook(
+      ({ active, resumeKey: key, withPad }: Props) =>
+        useAvatarWalk({
+          active,
+          config: DEFAULT_AVATAR_CONFIG,
+          onToggleGender: vi.fn(),
+          elements: withPad ? [PAD] : [],
+          mainRef: { current: node(rect(0, 0, 1000, 800)) },
+          wrapperRef: { current: node(rect(0, 0, 1000, 800)) },
+          viewportOffset: { x: 0, y: 0 },
+          viewportZoom: 1,
+          setViewportOffset: vi.fn(),
+          spawnAtRef: { current: active && !withPad ? { x: 200, y: 300 } : null },
+          resumeKey: key,
+        }),
+      { initialProps: { active: true, resumeKey: 'tab-a', withPad: false } },
+    );
+    expect(hook.result.current.readPos()).toEqual({ x: 200, y: 300 });
+    hook.rerender({ active: false, resumeKey: 'tab-a', withPad: true });
+    hook.rerender({ active: true, resumeKey, withPad: true });
+    return hook.result.current.readPos();
+  }
+
+  it('resumes where it was left on the same tab', () => {
+    expect(detour('tab-a')).toEqual({ x: 200, y: 300 });
+  });
+
+  it('lands on the pad on another tab', () => {
+    expect(detour('tab-b')).not.toEqual({ x: 200, y: 300 });
+  });
+});

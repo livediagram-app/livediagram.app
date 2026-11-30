@@ -9,7 +9,7 @@ import { STRIP_MORPH_MS } from '@/lib/strip-morph';
 
 // A walk that starts this soon after the canvas mounts is the load's, an arrival, not a switch from Edit.
 const LOAD_WALK_MS = 3000;
-import { SPACE_3D_ZOOM } from '@/lib/space-3d/space-3d-zoom';
+import { walkingZoom } from '@/lib/space-3d/space-3d-zoom';
 
 type Point = { x: number; y: number };
 
@@ -17,7 +17,7 @@ type Point = { x: number; y: number };
 export type AvatarAtRef = React.RefObject<(() => Point | null) | null>;
 
 // Avatar mode's camera, the editor's half (docs/specs/008-canvas/avatar-mode.md "The camera"): entering the mode and
-// Fit go to 100% centred on the character, and the wheel / pinch zoom about it. The walk's own centring lives in the
+// Fit go to the walking zoom (walkingZoom) centred on the character, and the wheel / pinch zoom about it. The walk's own centring lives in the
 // shared walk hook (`camera: 'centred'`). Select and Hand keep the plain Fit and the pointer-anchored zoom.
 export function useAvatarCamera({
   walking,
@@ -74,7 +74,7 @@ export function useAvatarCamera({
       const node = canvasMainRef.current;
       if (!at || !node) return false;
       const to = {
-        zoom: SPACE_3D_ZOOM,
+        zoom: walkingZoom(node.offsetWidth, node.offsetHeight),
         offset: { x: node.offsetWidth / 2 - at.x, y: node.offsetHeight / 2 - at.y },
       };
       stopGlide();
@@ -123,6 +123,26 @@ export function useAvatarCamera({
     );
     return () => cancelAnimationFrame(frame);
   }, [walking, tabId, centreAvatar, stopGlide]);
+
+  // The view changing size while walking (a window resized, a phone turned, a panel docked): the middle of the view
+  // stays on the same spot of the floor, so a centred character stays centred (avatar-mode.md "The camera"). The
+  // offset that centres a point is half the view's size less the point, so it moves by half the change.
+  useEffect(() => {
+    const node = canvasMainRef.current;
+    if (!walking || !node || typeof ResizeObserver === 'undefined') return;
+    let last = { w: node.offsetWidth, h: node.offsetHeight };
+    const watch = new ResizeObserver(() => {
+      const next = { w: node.offsetWidth, h: node.offsetHeight };
+      const dx = (next.w - last.w) / 2;
+      const dy = (next.h - last.h) / 2;
+      last = next;
+      if (dx === 0 && dy === 0) return;
+      const { offset } = viewport.get();
+      viewport.setOffset({ x: offset.x + dx, y: offset.y + dy });
+    });
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, [walking, canvasMainRef, viewport]);
 
   // Leaving the mode: the walk was close up on the character, so building opens on the whole tab. Only a change of
   // `walking` on the same tab counts (the first render, a reload or a tab change never fits here).

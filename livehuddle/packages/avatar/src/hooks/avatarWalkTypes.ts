@@ -95,6 +95,10 @@ export type UseAvatarWalkOptions<E extends AvatarSceneElement> = {
   // A one-shot pad for the NEXT entry: pressing an Avatar Pad (docs/specs/009-elements/avatar-pad.md "Pressing it")
   // starts the walk on that pad rather than the one nearest the view's centre. Cleared once used, like spawnAtRef.
   spawnPadRef?: React.MutableRefObject<string | null>;
+  // What the walk is on (the tab's id): leaving the mode and coming back on the same one resumes where the character
+  // was left, while that is on screen, rather than starting over on the tab's Avatar Pad (avatar-pad.md "Starting on
+  // the pad"). Unset, every entry is a fresh one.
+  resumeKey?: string | undefined;
   // Publishes the local character to the room so peers can see it, and
   // `null` on exit so they drop it. Throttling lives in the broadcaster.
   onPresence?: (snapshot: AvatarSnapshot | null) => void;

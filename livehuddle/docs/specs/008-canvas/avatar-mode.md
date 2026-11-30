@@ -39,7 +39,9 @@ Narrating the canvas on a call today means waving a cursor around, or reaching f
 - **The figure** keeps its 16 × 24 pixel grid and silhouette, with finer half-pixel marks inside it: brows, eyes with a catchlight, a touch of blush, a mouth with a lip shade, ears, and a sheen on the hair; and a soft one-pixel ink outline round the whole figure so it reads crisply on any floor (the owner, 2026-11-17: "more detailed").
 - **Stands upright in the [3D view](3d-view.md)**: turned to face the camera about its feet, with its name and status chips.
 - Renders **above the element layer** (it is standing in front of what's on the canvas, not behind it) and below the palette / chrome, which stay clickable so you can leave the mode.
-- **Where it appears on entry**: on the tab's [Avatar Pad](../009-elements/avatar-pad.md) when it has one (the nearest to the view's centre when it has several), arriving in a beam of light; otherwise just below the button that was pressed ([Entering from a button](#entering-from-a-button)), or, opening walking, below the tab's first Avatar button ([Opening walking](#opening-walking)); otherwise where it was left, while that is still on screen (a quick detour to another tool, the canvas staying mounted); otherwise the **centre of the current viewport**. It resets on the next entry after a tab change: it is transient view state that belongs to nobody.
+- **Where it appears on entry**: back where it was left after a detour to Edit on the same tab, while that spot is
+  on screen (the owner, 2026-11-30: popping into Edit to move a chair must not send you back to reception; a press on
+  a pad or a button still wins, being a fresh instruction); otherwise on the tab's [Avatar Pad](../009-elements/avatar-pad.md) when it has one (the nearest to the view's centre when it has several), arriving in a beam of light; otherwise just below the button that was pressed ([Entering from a button](#entering-from-a-button)), or, opening walking, below the tab's first Avatar button ([Opening walking](#opening-walking)); otherwise where it was left, while that is still on screen (a quick detour to another tool, the canvas staying mounted); otherwise the **centre of the current viewport**. It resets on the next entry after a tab change: it is transient view state that belongs to nobody.
 
 ## The Edit | Walk toggle
 
@@ -672,6 +674,12 @@ the pointer).
 - **Zoom holds.** Zooming in or out (the zoom menu, the keyboard, a wheel or a pinch) keeps that zoom until you change
   it again, and in this mode the wheel and pinch zoom about the character rather than the pointer, so a centred
   character stays centred.
+- **A mouse's wheel zooms.** Walking, a mouse wheel zooms in and out about your character, as a game's camera does,
+  about 18% a notch; a trackpad's two-finger scroll still pans, so you can look round (the owner, 2026-11-30: a wheel
+  panned the view off the character). Told apart by the event (`isMouseWheel`, lib/canvas-wheel.ts): lines, or
+  notches of 120 that are not a trackpad's exact -3x; when unsure it pans. Outside the mode a plain wheel pans as before.
+- **A resize keeps you centred.** The view changing size while walking (a window resized, a phone turned) keeps the
+  same spot of the floor in the middle, so a centred character stays centred (`useAvatarCamera`).
 - **Sitting facing a Screen frames it** (Work Tracker 1427). Sitting down in a room with a
   [Screen](../009-elements/screen-and-room-sign.md) ahead of the seat (in the half of the room the sitter faces) glides
   the view to show the Screen and you together, clear of the palette strip above and the Call dock below, so a seat at
@@ -681,7 +689,8 @@ the pointer).
   the Screen's room as the Screen itself works it out (who is inside, from presence). `seatedScreenFrame` and
   `screenAhead` (lib/office/seated-screen-frame.ts), run by `useSeatedScreenFrame`.
 - **Fit centres you at 180%.** Fit (clicking the zoom percentage, the zoom menu's Fit to screen, the command palette's
-  Fit) goes back to 180% (`SPACE_3D_ZOOM`) with the character in the middle, instead of framing the whole tab.
+  Fit) goes back to 180% (`SPACE_3D_ZOOM`, less on a small screen: `walkingZoom`, [3D view](3d-view.md) "Always on")
+  with the character in the middle, instead of framing the whole tab.
 - **In the [3D view](3d-view.md)** the camera tilts back about the middle of the screen, so a centred character stays centred and a step moves the tilted floor under it.
 - **Leaving the mode leaves the view where it is.**
 - Implementation: the shared walk hook takes `camera: 'centred'` (livehuddle) or keeps the edge follow
