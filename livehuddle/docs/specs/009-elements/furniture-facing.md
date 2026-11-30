@@ -55,6 +55,7 @@ Every piece below takes a facing: its tile in the palette, its piece on the canv
 | Restroom             | Toilet Cubicle, Washbasin                                                                                                   |
 | Care                 | Bed (every type, the Hospital Bed among them), Bedside Cabinet, Privacy Curtain, Wheelchair ([Care pieces](care-pieces.md)) |
 | Play and rest        | Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Arcade Machine, Fireplace, Nap Pod, Treadmill, Weight Bench           |
+| Lounge               | Fish Tank ([Fish Tank](fish-tank.md): its stand's doors and strip light are its front)                                      |
 | Venue and wayfinding | Podium, Car Park, Bike Rack, Stairs, Suggestion Box, Rug, Road ([Road](road.md): turns as the Rug does)                     |
 
 A Screen of type [TV](screen-and-room-sign.md#tv) also turns, as the Rug does (its box's sides swap about its middle),
@@ -68,6 +69,10 @@ though no other Screen does: the rest hang on their wall.
   Calendar Wall, Team Photo Wall, Hand Dryer, Stage Curtains and the Elevator. On a side wall they would be seen edge
   on, their faces gone.
 - **Signs read face on**: the Directory and the Signpost.
+- **Not yet turned, though they have a front** (audited 2026-11-30): the Bus Stop and the Food Truck, which need a
+  back and a side drawing of their own first (and a bus already pulls in along whichever road a stop stands beside),
+  and the Easel Whiteboard, whose board is drawn on and would be seen edge on ([Whiteboard](whiteboard.md)). The
+  Chess Table and the Team Garden read the same from either long side.
 - **Pieces drawn to their size** keep their own controls: a Room's doorway, a Door's wall, a Fence's and Garden
   Fence's rotation, and the Stage, Grass, Garden Path, Pond and Swimming Pool, which are stretched rather than turned.
 

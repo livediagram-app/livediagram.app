@@ -45,6 +45,7 @@ import {
 import { RoomNameMenuSection } from '@/components/palette/RoomNameField';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { useContextMenuScaffold } from './useContextMenuScaffold';
+import { hasOwnSection } from './element-settings';
 
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
@@ -226,36 +227,5 @@ export function ElementDataSections({
         </MenuToolsSection>
       ) : null}
     </>
-  );
-}
-
-/** Whether the element has a section of its own (its row named for it): the element menu opens only when it has
- *  something to show (docs/specs/002-project-scope/not-in-livehuddle.md "Format Painter and Clear Styles"). */
-export function hasOwnSection(
-  props: EditorContextMenuProps,
-  target: EditorContextMenuProps['elements'][number],
-): boolean {
-  const shapeTarget = target.type === 'shape' ? target : null;
-  const isPortal = shapeTarget?.shape === 'portal';
-  const isChair = !!shapeTarget && turnsWithFacing(shapeTarget.shape);
-  // A Door's, Rug's, Corridor's or Meeting Table's type (docs/specs/009-elements/office.md "A piece's type").
-  const retypes = !!shapeTarget && changesType(shapeTarget.shape) && !!props.onSetPieceType;
-  // The kind-specific controls fold behind one row named for the element (canvas-and-palette.md "An element's own
-  // settings open in a dialog"), so a piece's menu doesn't grow a band of bespoke rows.
-  return (
-    isPortal ||
-    isChair ||
-    retypes ||
-    (!!shapeTarget && hasBuiltInDoorway(shapeTarget)) ||
-    // Every room's Walls, Solid or Glass (docs/specs/009-elements/office.md "Glass walls").
-    shapeTarget?.shape === 'room' ||
-    shapeTarget?.shape === 'stage' ||
-    (shapeTarget?.shape === 'window' && !!props.onSetWindowView) ||
-    (shapeTarget?.shape === 'avatar-pad' && !!props.onSetPadReceptionist) ||
-    (shapeTarget?.shape === 'screen' && !!props.onSetScreenSource) ||
-    (!!shapeTarget && isAppBoardShape(shapeTarget.shape) && !!props.onSetAppBoardSource) ||
-    shapeTarget?.shape === 'jukebox' ||
-    (shapeTarget?.shape === 'arcade-machine' && !!props.onClearArcadeScores) ||
-    (!!shapeTarget && isWhiteboardShape(shapeTarget.shape))
   );
 }

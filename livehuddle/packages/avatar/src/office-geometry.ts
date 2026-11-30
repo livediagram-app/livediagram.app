@@ -327,6 +327,9 @@ export const OFFICE_FOOTPRINT_TURNED: Partial<
   fridge: { side: { x0: 4 / 64, x1: 58 / 64, y0: 104 / 156, y1: 150 / 156 } },
   'toilet-cubicle': { side: { x0: 0, x1: 1, y0: 0, y1: 1 } },
   washbasin: { side: { x0: 28 / 64, x1: 44 / 64, y0: 98 / 116, y1: 112 / 116 } },
+  // The Fish Tank (fish-tank.md): on its side, its stand from the doors' edge to its back. From behind it stands on
+  // the front's stand.
+  'fish-tank': { side: { x0: 8 / 72, x1: 64 / 72, y0: 70 / 116, y1: 108 / 116 } },
   // The workday pieces (workday-pieces.md). The reception desk on its side: its counter and the work top behind it,
   // from the foot of its far end to the foot of its near one; from behind it stands on the same ground as from the front.
   'reception-desk': { side: { x0: 4 / 112, x1: 84 / 112, y0: 44 / 200, y1: 194 / 200 } },

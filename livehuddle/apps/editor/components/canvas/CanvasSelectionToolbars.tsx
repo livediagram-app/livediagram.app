@@ -22,6 +22,7 @@ import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { FloatingToolbar } from '@/components/chrome/FloatingToolbar';
 import { MultiSelectionToolbar } from '@/components/canvas/MultiSelectionToolbar';
 import { FacingToolbarButton } from './FacingToolbarButton';
+import { editorSettingsAbilities, hasElementSettings } from '@/components/palette/element-settings';
 import { SelectionPopover } from '@/components/canvas/SelectionPopover';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import { useDuplicateOrigin } from '@/lib/duplicate-origin';
@@ -134,6 +135,14 @@ export function CanvasSelectionToolbars({
   // (canvas-and-palette.md "Selection popover"; the owner, 2026-11-29: "rotating is annoying atm").
   const turns = !!selected && editable && turnsAQuarter(selected);
   const { onTurnSelected, onOpenElementTools } = props;
+  // Settings only where the dialog has something in it: never for Lock alone, which is on the toolbar already
+  // (element-settings.ts; the owner, 2026-11-30: a Fish Tank's Settings opened an empty dialog).
+  const posterPicker = !!props.imageContext?.posterPicker;
+  const hasSettings = useMemo(
+    () =>
+      !!selected && hasElementSettings(editorSettingsAbilities(elements, posterPicker), selected),
+    [selected, elements, posterPicker],
+  );
   const multiTurns =
     !readOnly &&
     showMultiToolbar &&
@@ -191,7 +200,7 @@ export function CanvasSelectionToolbars({
             // Every element's settings, in one dialog (canvas-and-palette.md "An element's settings open in a dialog"),
             // in place of the `…` menu it replaced.
             onOpenSettings={
-              selected && editable && onOpenElementTools
+              selected && editable && onOpenElementTools && hasSettings
                 ? () => onOpenElementTools(selected.id)
                 : undefined
             }
