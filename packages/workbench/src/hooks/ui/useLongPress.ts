@@ -29,6 +29,35 @@ const REVEAL_DELAY_MS = 180;
 // table's menu opened over the cell's (Work Tracker 1285). Keyed on the native event, so it lives as long as it.
 const CLAIMED = new WeakSet<Event>();
 
+// The click a browser sends as the held finger lifts is not a tap: it would land on whatever just opened under the
+// finger (a settings sheet's button, a menu row) and press it (QA 2026-11-30: a long press opened a Room's settings and
+// the lift pressed its Add Another Room Sign, closing the sheet). So once a long press fires, the click that ends that
+// press is swallowed: the first click after the finger lifts, within a moment of it.
+const CLICK_AFTER_LIFT_MS = 600;
+
+export function swallowNextClick(): void {
+  if (typeof window === 'undefined') return;
+  let until = Infinity;
+  const swallow = (e: MouseEvent) => {
+    if (performance.now() > until) return done();
+    e.preventDefault();
+    e.stopPropagation();
+    done();
+  };
+  const lifted = () => {
+    until = performance.now() + CLICK_AFTER_LIFT_MS;
+    window.setTimeout(done, CLICK_AFTER_LIFT_MS);
+  };
+  const done = () => {
+    window.removeEventListener('click', swallow, true);
+    window.removeEventListener('pointerup', lifted, true);
+    window.removeEventListener('pointercancel', done, true);
+  };
+  window.addEventListener('click', swallow, true);
+  window.addEventListener('pointerup', lifted, true);
+  window.addEventListener('pointercancel', done, true);
+}
+
 export function useLongPress(onLongPress: (clientX: number, clientY: number) => void): {
   onPointerDown: (e: ReactPointerEvent) => void;
   // Screen coords of an in-progress press once it has been held past the
@@ -104,6 +133,7 @@ export function useLongPress(onLongPress: (clientX: number, clientY: number) => 
       cleanup();
       // The finger cannot see the menu open under it: a short buzz says it did (lib/haptics).
       haptic('press');
+      swallowNextClick();
       cbRef.current(startX, startY);
     }, LONG_PRESS_MS);
   };

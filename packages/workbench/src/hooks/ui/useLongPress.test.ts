@@ -114,3 +114,35 @@ describe('useLongPress', () => {
     expect(fired).not.toHaveBeenCalled();
   });
 });
+
+describe('the lift after a long press', () => {
+  it('is not also a click on what opened under the finger', () => {
+    const { hook } = setup();
+    const button = document.createElement('button');
+    const clicked = vi.fn();
+    button.addEventListener('click', clicked);
+    document.body.append(button);
+    act(() => hook.result.current.onPointerDown(press(30, 40)));
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS);
+    });
+    window.dispatchEvent(new Event('pointerup'));
+    button.click();
+    expect(clicked).not.toHaveBeenCalled();
+    // The next tap is a tap again.
+    button.click();
+    expect(clicked).toHaveBeenCalledOnce();
+    button.remove();
+  });
+
+  it('leaves clicks alone when the press was let go before it fired', () => {
+    const { hook } = setup();
+    const clicked = vi.fn();
+    document.body.addEventListener('click', clicked);
+    act(() => hook.result.current.onPointerDown(press(30, 40)));
+    window.dispatchEvent(new Event('pointerup'));
+    document.body.click();
+    expect(clicked).toHaveBeenCalledOnce();
+    document.body.removeEventListener('click', clicked);
+  });
+});
