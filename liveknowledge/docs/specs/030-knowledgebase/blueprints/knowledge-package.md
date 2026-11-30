@@ -728,7 +728,8 @@ payload)`: what the alarm owes.
   `env.KNOWLEDGE_DB`, the room's database with no write note, so none reaches History, Most Used or the outbox.
 - **Page links**: `ArticleRun.page` is kept by `parseRun` (`@liveknowledge/document`; `ARTICLE_PAGE_LINK_KEY` is
   `PAGE_LINK_KEY`, pinned by a test). Markdown writes a link as `[[Title]]`; an agent's article write resolves
-  `[[Title]]` to the first page of that title in tree order (`withPageLinksResolved`, `pageByTitleIn`); a Markdown
+  `[[Title]]` to the first page of that title in tree order, never a connected row (`withPageLinksResolved`,
+  `pageByTitleIn`); a Markdown
   export to files writes `[Title](relative/path.md)` (`withPageLinksAsFiles`, `pageFilePaths`, `relativePagePath`).
 
 **Not built:** the Offline matcher; current titles in the pages view of `document-views` (`read_page` and

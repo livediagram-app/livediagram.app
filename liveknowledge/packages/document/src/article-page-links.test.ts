@@ -115,6 +115,18 @@ describe('a page link in Markdown', () => {
     ]);
   });
 
+  it('never resolves [[Title]] to a connected row, a page of that title after it still taking the link', () => {
+    // A connected file in the sidebar (links-and-embeds.md "Connected files in the sidebar") is no page.
+    const pages = [
+      { id: 'diagram', name: 'Roadmap', connection: { kind: 'item' } },
+      { id: 'mark', name: 'Launch', connection: true },
+      { id: 'roadmap', name: 'Roadmap' },
+    ];
+    const byTitle = pageByTitleIn(pages);
+    expect(byTitle('Roadmap')).toBe('roadmap');
+    expect(byTitle('Launch')).toBeUndefined();
+  });
+
   it('leaves code, links and a title of brackets alone, and reads table cells and lists', () => {
     const blocks = withPageLinksResolved(
       blocksOf(

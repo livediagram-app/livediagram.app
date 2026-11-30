@@ -113,6 +113,8 @@ const pageLinksOf = (document: DocumentDTO) => ({
       id: t.id,
       name: t.name,
       parent: (t as { parent?: string }).parent,
+      // A connected row is no page: `[[Title]]` never links to one (pageByTitleIn).
+      ...(t.connection ? { connection: t.connection } : {}),
     })),
   ),
 });
