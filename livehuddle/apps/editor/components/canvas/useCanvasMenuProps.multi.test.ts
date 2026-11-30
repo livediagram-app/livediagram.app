@@ -41,3 +41,27 @@ describe('the selection menu’s state', () => {
     isReadOnly = false;
   });
 });
+
+// An editor's right-click (a long press on a phone) opens the element's settings dialog (the owner, 2026-11-30).
+describe('an element right-clicked', () => {
+  const state = () => {
+    const update = setContextMenu.mock.calls.at(-1)![0] as (
+      cur: EditorContextMenuState | null,
+    ) => EditorContextMenuState | null;
+    return update(null);
+  };
+
+  it('opens its settings for an Editor', () => {
+    setContextMenu.mockClear();
+    useCanvasMenuProps(vi.fn()).onElementContextMenu!('desk', 10, 20);
+    expect(state()).toEqual({ mode: 'element', elementId: 'desk', x: 10, y: 20, tools: true });
+  });
+
+  it('opens the small menu for a Participant or a Viewer', () => {
+    isReadOnly = true;
+    setContextMenu.mockClear();
+    useCanvasMenuProps(vi.fn()).onElementContextMenu!('desk', 10, 20);
+    expect(state()).toEqual({ mode: 'element', elementId: 'desk', x: 10, y: 20 });
+    isReadOnly = false;
+  });
+});

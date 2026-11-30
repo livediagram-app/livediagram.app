@@ -42,7 +42,7 @@ export function useCanvasMenuProps(
           const node = document.querySelector(elementSelector(elementId));
           if (!(node instanceof HTMLElement)) return;
           const { x, y } = elementMenuAnchor(node.getBoundingClientRect());
-          setContextMenu({ mode: 'element', elementId, x, y });
+          setContextMenu({ mode: 'element', elementId, x, y, tools: true });
         },
     onElementContextMenu: (id, sx, sy) => {
       // Concurrent-selection lock (docs/specs/007-editor/editor-app.md): a peer holds this
@@ -74,10 +74,22 @@ export function useCanvasMenuProps(
       // (keeping the old x / y), so an id-only check would see 'same
       // element' for a right-click on a DIFFERENT one and strand the
       // menu at the previous element's position.
+      //
+      // An editor's right-click (a long press on a phone) opens the element's settings dialog, not a menu (the owner,
+      // 2026-11-30: "right clicking an element opens its settings screen instead of a context menu"). A Participant or
+      // a Viewer keeps the small menu of what they may do there.
+      const tools = !isReadOnly;
       setContextMenu((cur) =>
-        cur && cur.mode === 'element' && cur.elementId === id && cur.x === sx && cur.y === sy
+        cur &&
+        cur.mode === 'element' &&
+        cur.elementId === id &&
+        cur.x === sx &&
+        cur.y === sy &&
+        !!cur.tools === tools
           ? cur
-          : { mode: 'element', elementId: id, x: sx, y: sy },
+          : tools
+            ? { mode: 'element', elementId: id, x: sx, y: sy, tools }
+            : { mode: 'element', elementId: id, x: sx, y: sy },
       );
     },
     onMultiContextMenu: isReadOnly

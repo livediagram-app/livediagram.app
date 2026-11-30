@@ -41,8 +41,8 @@ describe('the shared settings ellipsis (docs/specs/008-canvas/canvas-and-palette
   it('is on the Behaviours cards except the furniture and Bring Focus', () => {
     expect(carriesSharedSettingsMenu('chair')).toBe(false);
     expect(carriesSharedSettingsMenu('focus-button')).toBe(false);
-    expect(carriesSharedSettingsMenu('mode-button')).toBe(true);
-    expect(carriesSharedSettingsMenu('focus-button')).toBe(false);
+    expect(carriesSharedSettingsMenu('mode-button')).toBe(false);
+    expect(carriesSharedSettingsMenu('portal')).toBe(true);
   });
 
   it('is not on a retired element, which has no settings', () => {

@@ -8,7 +8,6 @@ import {
   isRetiredElement,
   posterPicture,
 } from '@livehuddle/document';
-import { hasPieceSettings } from '@/lib/piece-settings';
 import { turnsAQuarter } from '@/lib/quarter-turn';
 import { elementMenuAnchor } from '@liveworkspace/workbench/lib/context-menu-anchor';
 import {
@@ -182,8 +181,10 @@ export function CanvasSelectionToolbars({
             }
             pictureLabel={posterPicture(selected) ? 'Change Picture' : 'Choose Picture'}
             onTurn={turns && onTurnSelected ? onTurnSelected : undefined}
+            // Every element's settings, in one dialog (canvas-and-palette.md "An element's settings open in a dialog"),
+            // in place of the `…` menu it replaced.
             onOpenSettings={
-              selected && editable && onOpenElementTools && hasPieceSettings(selected, elements)
+              selected && editable && onOpenElementTools
                 ? () => onOpenElementTools(selected.id)
                 : undefined
             }
@@ -191,7 +192,7 @@ export function CanvasSelectionToolbars({
             onDelete={readOnly ? undefined : onDeleteSelected}
             onLock={editable ? props.onLockSelected : undefined}
             onOpenContextMenu={
-              !editable
+              !editable || (selected && onOpenElementTools)
                 ? undefined
                 : onOpenElementContextMenu
                   ? (x, y) => {

@@ -105,8 +105,13 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
     const showContentGroup = target.type === 'image' || target.type === 'link-card' || posterMenu;
     const showSize = boxed && !isFixedSizeElement(target);
     const showOwn = !retired && hasOwnSection(props, target);
-    // Its own settings, opened from the menu's row named for it: the same sections in a dialog, laid open
-    // (canvas-and-palette.md "An element's own settings open in a dialog"). The menu is not drawn under it.
+    const showLock = !!props.onLockSelection;
+    // A menu with nothing in it does not open (docs/specs/002-project-scope/not-in-livehuddle.md "Format Painter and
+    // Clear Styles").
+    if (!showSize && !showOwn && !showContentGroup && !showLock) return null;
+    // Its settings, from the toolbar's Settings button, a right-click or a long press: every section the element has
+    // (its own settings, its size, its picture or link, Lock) in one dialog, a bottom sheet on a phone
+    // (canvas-and-palette.md "An element's settings open in a dialog"; the owner, 2026-11-30).
     if (menu.mode === 'element' && menu.tools) {
       return (
         <ElementRowsDialog
@@ -117,20 +122,48 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
           onClose={onClose}
         >
           <div data-context-menu="" className="-mx-6 -my-4 text-sm">
-            <ElementDataSections
+            {showOwn ? (
+              <ElementDataSections
+                props={props}
+                target={target}
+                sectionProps={sectionProps}
+                surface="dialog"
+              />
+            ) : null}
+            {showSize ? (
+              <MenuAccordionSection title="Size" icon={<SizeMenuIcon />} {...sectionProps('size')}>
+                <SizeSection
+                  width={(target as { width: number }).width}
+                  height={(target as { height: number }).height}
+                  aspectLocked={!!(target as { aspectLocked?: boolean }).aspectLocked}
+                  onSetSize={props.onSetSize}
+                  onToggleAspectLock={props.onToggleAspectLock}
+                  onResetAspectRatio={props.onResetAspectRatio}
+                  showReset={morphable}
+                />
+              </MenuAccordionSection>
+            ) : null}
+            {showContentGroup ? <MenuGroupSeparator /> : null}
+            <ElementContentSections
               props={props}
               target={target}
+              onClose={onClose}
+              hasImage={hasImage}
+              hasLink={hasLink}
               sectionProps={sectionProps}
-              surface="dialog"
             />
+            {showLock ? (
+              <LockMenuRow
+                onLock={() => {
+                  props.onLockSelection?.();
+                  onClose();
+                }}
+              />
+            ) : null}
           </div>
         </ElementRowsDialog>
       );
     }
-    // A menu with nothing in it does not open (docs/specs/002-project-scope/not-in-livehuddle.md "Format Painter and
-    // Clear Styles").
-    const showLock = !!props.onLockSelection;
-    if (!showSize && !showOwn && !showContentGroup && !showLock) return null;
     return (
       <ContextMenu
         position={position}

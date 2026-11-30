@@ -110,14 +110,20 @@ describe('turning and settings on the toolbars', () => {
   const names = () =>
     screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
 
-  it('leads a piece that turns with Rotate Left and Rotate Right, More last', () => {
+  it('leads with Settings, then Rotate Left and Rotate Right, the `…` menu gone', () => {
     renderToolbars(false, {
       elements: [sofa, plant],
       onOpenElementContextMenu: vi.fn(),
       onTurnSelected: vi.fn(),
       onOpenElementTools: vi.fn(),
     });
-    expect(names()).toEqual(['Rotate Left', 'Rotate Right', 'Duplicate', 'Delete', 'More actions']);
+    expect(names()).toEqual([
+      'Sofa Settings',
+      'Rotate Left',
+      'Rotate Right',
+      'Duplicate',
+      'Delete',
+    ]);
   });
 
   it('turns the selection a quarter each way', () => {
@@ -156,9 +162,9 @@ describe('turning and settings on the toolbars', () => {
     expect(onOpenElementTools).toHaveBeenCalledWith('room');
   });
 
-  it('has no settings button where the facing is the only setting, or for a Viewer', () => {
+  it('gives every piece a settings button, but none to a Viewer', () => {
     renderToolbars(false, { elements: [sofa, plant], onOpenElementTools: vi.fn() });
-    expect(screen.queryByRole('button', { name: /Settings$/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sofa Settings' })).toBeTruthy();
     cleanup();
     renderToolbars(false, { elements: [room, plant], onOpenElementTools: vi.fn(), readOnly: true });
     expect(screen.queryByRole('button', { name: /Settings$/ })).toBeNull();
