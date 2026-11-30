@@ -94,11 +94,14 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   anyone else only through an item that serves it.
 - **Who pays.** A team picture counts against the team's Image Storage (`team:<id>` is the team's tier, "With Pro on"
   below), never the uploader's, and the gallery's storage meter shows the team's.
-- **Each app's api**: `GET /api/images?team=<id>` (the team's gallery, with its storage), `POST /api/images?team=<id>`,
+- **Each app's api**: `GET /api/images?team=<id>` (the team's gallery, with its storage, and `space: { id, name, admin }`
+  so the Explorer offers Delete to admins alone), `POST /api/images?team=<id>`,
   `GET /api/images/usage?team=<id>`, `DELETE /api/images/<id>?team=<id>` (admins). `GET /api/images?d=<item>` answers,
   beside the caller's own `images`, `team: { id, name, images }` when the item is a team's the caller is in, for the
   editor's picker ("In the editors", below). `@liveworkspace/media`'s `team-gallery.ts` holds the shared rules
   (`teamGalleryOwner`, `uploadGalleryOf`).
+- **liveplanner** keeps its Image fields' pictures in their uploader's gallery: a plan records each picture it was
+  given (its own grants), so everyone who may read the plan already sees it, and its picker lists the person's own.
 - **A team deleted** takes its gallery with it ([libraries.md](libraries.md#account-and-guest-lifecycle)). A member
   leaving, or being removed, moves nothing: the pictures they added stay the team's.
 - **In the editors.** An image picker opened on a team's item shows the team's pictures first, under the team's
