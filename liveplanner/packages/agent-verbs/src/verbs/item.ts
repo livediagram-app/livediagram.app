@@ -137,7 +137,7 @@ export function withPictureRemovals(fields: ItemFields, pairs: readonly string[]
 const lineOut = z.object({ item: itemOut, text: z.string() });
 
 // The words `item ls` prints after its cards when it left closed ones out: list_items' note in the CLI's flags.
-export function closedLeftOutLine(closed: number): string {
+function closedLeftOutLine(closed: number): string {
   return (
     `${closed} closed card${closed === 1 ? '' : 's'} (in a done column such as Done or Cancelled, trashed or ` +
     'archived) left out: add --include-closed to list them, or name their column with --status.'

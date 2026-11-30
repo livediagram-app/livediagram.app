@@ -72,7 +72,7 @@ export type PlanInput = {
   split?: SplitFn;
 };
 
-export type PlanResult = { manifest: Manifest; report: Report; ms: number };
+type PlanResult = { manifest: Manifest; report: Report; ms: number };
 
 export async function plan(input: PlanInput): Promise<PlanResult> {
   const started = performance.now();

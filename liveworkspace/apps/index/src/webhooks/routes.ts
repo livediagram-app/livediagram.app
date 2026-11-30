@@ -46,7 +46,7 @@ import { pingStatement } from './outbox';
 import { newSigningSecret } from './sign';
 import { webhookAuditStatement } from '../team-audit';
 
-export type WebhookRouteDeps = { resolve: Resolve; now: () => number };
+type WebhookRouteDeps = { resolve: Resolve; now: () => number };
 
 const defaultDeps = (): WebhookRouteDeps => ({ resolve: dohResolve, now: () => Date.now() });
 
@@ -80,7 +80,7 @@ const COLUMNS = `w.id, w.item_id, i.app, w.kind, w.name, w.host, w.created_by, w
     WHERE d.webhook_id = w.id AND d.state <> 'pending' ORDER BY d.id DESC LIMIT 1) AS last`;
 const FROM = 'FROM webhooks w JOIN items i ON i.id = w.item_id';
 
-export function webhookOf(row: WebhookRow, personId: string): Webhook {
+function webhookOf(row: WebhookRow, personId: string): Webhook {
   return {
     id: row.id,
     itemId: row.item_id,

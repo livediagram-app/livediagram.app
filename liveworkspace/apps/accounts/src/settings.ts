@@ -36,8 +36,7 @@ export interface Settings {
   updatedAt: number | null;
 }
 
-export type SettingsResult<T> =
-  { ok: true; value: T } | { ok: false; status: number; error: string };
+type SettingsResult<T> = { ok: true; value: T } | { ok: false; status: number; error: string };
 const fail = (status: number, error: string): SettingsResult<never> => ({
   ok: false,
   status,
@@ -55,7 +54,7 @@ function isPlainObject(value: unknown): value is Prefs {
 
 // A patch, checked: a plain object of named keys, small enough that it could fit in a row. A null
 // value deletes that key. Null when there is no patch for this scope.
-export function checkPatch(
+function checkPatch(
   value: unknown,
 ): { ok: true; patch: Prefs | null } | { ok: false; error: string } {
   if (value === undefined) return { ok: true, patch: null };

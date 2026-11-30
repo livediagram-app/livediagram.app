@@ -15,7 +15,7 @@ export function memberName(m: Pick<TeamMember, 'name' | 'email'>, self: boolean)
   return self ? 'You' : 'Member';
 }
 
-export type MemberState = 'joined' | 'invited' | 'declined' | 'expired';
+type MemberState = 'joined' | 'invited' | 'declined' | 'expired';
 
 export function memberState(m: Pick<TeamMember, 'status' | 'expired'>): MemberState {
   if (m.status === 'joined') return 'joined';

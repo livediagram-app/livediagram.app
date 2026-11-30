@@ -4,7 +4,7 @@
 // through callsMode() before every session and track. Text, avatars and the Space never depend on it.
 
 /** The KV binding the switch lives in; the slice of Env this module needs. */
-export type CallsSwitchEnv = {
+type CallsSwitchEnv = {
   CALLS_SWITCH?: KVNamespace;
 };
 

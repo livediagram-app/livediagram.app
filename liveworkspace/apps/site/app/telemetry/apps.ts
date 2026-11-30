@@ -9,7 +9,7 @@ import {
   type TelemetryAppFilter,
 } from '@liveworkspace/telemetry';
 
-export const APP_PARAM = 'app';
+const APP_PARAM = 'app';
 
 export const APP_CHOICES: { key: TelemetryAppFilter; label: string }[] = [
   { key: ALL_TELEMETRY_APPS, label: 'All Apps' },

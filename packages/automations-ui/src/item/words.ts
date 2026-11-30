@@ -109,7 +109,7 @@ export const goneLabel = (
 /** The item's word with a capital, for a heading or a chip. */
 export const itemTitle = itemWordTitle;
 
-export type RunToast = { tone: 'success' | 'error' | 'info'; text: string };
+type RunToast = { tone: 'success' | 'error' | 'info'; text: string };
 
 /** What a run from the list says, as a toast. `goesOn`: when a waiting run goes on, in words. */
 export function runToast(

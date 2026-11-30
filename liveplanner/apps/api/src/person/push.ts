@@ -60,7 +60,7 @@ export function elementThreadUrl(
 }
 
 /** The link to a card's thread, whichever board shows the card. */
-export function cardThreadUrl(env: Env, planId: string, cardId: string, threadId: string): string {
+function cardThreadUrl(env: Env, planId: string, cardId: string, threadId: string): string {
   return `${appBaseUrl(env)}/project/${enc(planId)}#item=${enc(cardId)}&thread=${enc(threadId)}`;
 }
 

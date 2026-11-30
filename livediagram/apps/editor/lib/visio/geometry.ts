@@ -3,7 +3,7 @@
 
 import { finite, sectionCell, sectionRows, type ShapeSheet } from './sheet';
 
-export type InferredGeometry = 'ellipse' | 'rect' | 'diamond' | 'text' | 'other';
+type InferredGeometry = 'ellipse' | 'rect' | 'diamond' | 'text' | 'other';
 
 type Pt = { x: number; y: number };
 

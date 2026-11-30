@@ -6,7 +6,7 @@
 import { WEBHOOK_URL_MAX, type WebhookKind } from '@liveworkspace/index-client';
 import { parsePublicHttpsUrl } from '@liveworkspace/model-core/public-https-url';
 
-export type UrlRefusal = 'webhook_url_invalid' | 'webhook_url_private';
+type UrlRefusal = 'webhook_url_invalid' | 'webhook_url_private';
 
 // Each destination's hosts: Slack's incoming webhooks, Teams' Workflows (Power Automate) webhooks.
 const SLACK_HOST = 'hooks.slack.com';

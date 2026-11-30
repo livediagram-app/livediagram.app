@@ -16,7 +16,7 @@ import type { PhotoSession } from './session';
 import { rasterizeText } from './text-raster';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
-export type PhotoClip = { raster: Raster; x: number; y: number; pngBytes: number };
+type PhotoClip = { raster: Raster; x: number; y: number; pngBytes: number };
 
 // This browser's last photo copy: its pixels and place, and the size of the PNG it put on the system
 // clipboard (a paste of that same PNG is this copy, so it keeps its place).

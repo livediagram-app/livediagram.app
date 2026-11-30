@@ -157,7 +157,7 @@ const ITEM_KINDS: readonly TeamAuditEventType[] = TEAM_AUDIT_EVENT_TYPES.filter(
 /** The Event filter's groups, in the order the list offers them. The middle one is named in the host app's word for
  *  its items (`useExplorer().kind.many`: "Designs" on livedesign, "Plans" on liveplanner). */
 /** The pill on an Audit Log row: what part of the team the event touched. */
-export type AuditPill = 'Members' | 'Sharing' | 'Files' | 'Approvals' | 'Connections' | 'AI Key';
+type AuditPill = 'Members' | 'Sharing' | 'Files' | 'Approvals' | 'Connections' | 'AI Key';
 
 export function auditPill(type: TeamAuditEventType): AuditPill {
   switch (type) {

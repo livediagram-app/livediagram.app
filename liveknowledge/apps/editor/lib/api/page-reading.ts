@@ -53,7 +53,7 @@ export async function apiSetPageReading(
   return expectOk<PageReadingResponse>(res, 'set required reading', expected);
 }
 
-export type ReadingPress = 'read' | 'read-again';
+type ReadingPress = 'read' | 'read-again';
 
 /** I've Read This (`read`), or ask everyone again (`read-again`, an Editor's). Answers the page's state as stored. */
 export async function apiPressReading(

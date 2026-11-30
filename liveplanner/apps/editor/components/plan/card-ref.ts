@@ -6,7 +6,7 @@ import { useCallback } from 'react';
 import { cardRefOrKey, type ItemTypeDef } from '@liveplanner/items';
 import { usePlan } from './PlanContext';
 
-export type CardRefOf = (card: { key: number; type: string }) => string;
+type CardRefOf = (card: { key: number; type: string }) => string;
 
 // The namer for `types`: the same function for the same catalogue, so a memoised row keeps its props.
 const namers = new WeakMap<readonly ItemTypeDef[], CardRefOf>();

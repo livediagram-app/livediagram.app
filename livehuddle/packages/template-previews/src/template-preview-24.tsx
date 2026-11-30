@@ -15,9 +15,7 @@ const COUNTER = 'rgb(87 83 78)';
 export const POD = 'rgb(165 180 252)';
 export const GRASS = 'rgb(155 210 122)';
 export const PATH = 'rgb(231 220 196)';
-const TREE = 'rgb(34 197 94)';
-export const PICKET = 'rgb(255 255 255)';
-// The stage's honey boards and stained front edge (docs/specs/009-elements/venue-pieces.md "The stronger Stage").
+const TREE = 'rgb(34 197 94)'; // The stage's honey boards and stained front edge (docs/specs/009-elements/venue-pieces.md "The stronger Stage").
 export const STAGE_TOP = 'rgb(236 201 143)';
 export const STAGE_FRONT = 'rgb(124 74 42)';
 // The venue pieces' velvet, steel and tarmac, and a pool's water.

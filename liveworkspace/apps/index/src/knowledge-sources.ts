@@ -76,7 +76,7 @@ const FOLDER_TREE = `WITH RECURSIVE tree(id, depth) AS (
 
 // The knowledgebase's sources now: its confirmed connections' live targets in a source app, then the live source-app
 // items in its team folder's tree, newest change first, at most KNOWLEDGE_SOURCES_MAX.
-export async function knowledgeSources(
+async function knowledgeSources(
   env: Env,
   kb: Knowledgebase,
   folderId: string | null,
@@ -309,7 +309,7 @@ export async function knowledgeWatchers(env: Env, item: WatchedItem): Promise<st
 }
 
 // Tell each knowledgebase reading the item, ten at a time. A failure costs only freshness: its daily look catches up.
-export async function tellKnowledgeWatchers(
+async function tellKnowledgeWatchers(
   env: Env,
   watchers: readonly string[],
   change: KnowledgeSourceChange,

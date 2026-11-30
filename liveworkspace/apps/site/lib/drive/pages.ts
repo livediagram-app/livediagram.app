@@ -84,7 +84,7 @@ export function takeConsent(session: Session, state: string | null): string | nu
 
 // ---------- /drive/connected ---------------------------------------------------------------------------------------
 
-export type ConnectedQuery = { code: string | null; state: string | null; error: string | null };
+type ConnectedQuery = { code: string | null; state: string | null; error: string | null };
 
 export function connectedQuery(search: string): ConnectedQuery {
   const params = new URLSearchParams(search);
@@ -93,7 +93,7 @@ export function connectedQuery(search: string): ConnectedQuery {
 
 /** What the page does before asking the service: go back after a cancel, stop on an address with nothing to redeem,
  *  or redeem the code. */
-export type ConnectedPlan =
+type ConnectedPlan =
   | { kind: 'leave'; to: string }
   | { kind: 'invalid' }
   | { kind: 'redeem'; code: string; state: string };

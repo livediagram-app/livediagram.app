@@ -36,7 +36,7 @@ export function historyDayLabel(key: string, now: number): string {
 /** One entry on the rail: an event alone, or a run of one kind by one person (newest first). */
 export type HistoryRun = { key: string; events: ItemEvent[] };
 
-export type HistoryDay = { key: string; label: string; runs: HistoryRun[]; count: number };
+type HistoryDay = { key: string; label: string; runs: HistoryRun[]; count: number };
 
 // One kind by one person, and by the same agent for them or none: an agent's doing never folds into its person's.
 const sameRun = (a: ItemEvent, b: ItemEvent) =>
@@ -70,8 +70,8 @@ export function buildHistory(events: readonly ItemEvent[], now: number): History
 /** The kinds the loaded events hold, in a fixed order, and how many of each: the filter's chips. */
 /** An entry another tool lays on the rail (a snapshot, owner 2026-11-17): placed by when it happened. */
 export type HistoryPinAt = { key: string; at: number };
-export type HistoryEntryOf<P> = { run: HistoryRun; pin?: never } | { pin: P; run?: never };
-export type PinnedHistoryDay<P> = {
+type HistoryEntryOf<P> = { run: HistoryRun; pin?: never } | { pin: P; run?: never };
+type PinnedHistoryDay<P> = {
   key: string;
   label: string;
   count: number;
@@ -127,7 +127,7 @@ export function filterHistory(
   return events.filter((e) => categories.includes(eventCategory(e.type)));
 }
 
-export type HistorySummary = {
+type HistorySummary = {
   count: number;
   // The people who took part, newest first: their ids and the event that names them.
   people: ItemEvent[];
@@ -154,7 +154,7 @@ export function personColour(name: string): string {
 }
 
 /** The days the overview's activity chart covers, today last. */
-export const ACTIVITY_DAYS = 14;
+const ACTIVITY_DAYS = 14;
 
 export type ActivityDay = { key: string; at: number; count: number };
 

@@ -104,7 +104,7 @@ export function communityShareAppsHere(here: AppName | null): readonly AppName[]
 
 /** The person the Explorer asks as, for the Community tab: its `sub` and the name its listings show. A guest
  *  (`guest: true`) gets the tab on their own items too, to see that sharing needs an account and sign in from it. */
-export type ShareAccount = { id: string; name: string | null; guest?: boolean };
+type ShareAccount = { id: string; name: string | null; guest?: boolean };
 
 // The listing's author colour, which the account doesn't choose here.
 const AUTHOR_COLOUR = '#64748b';

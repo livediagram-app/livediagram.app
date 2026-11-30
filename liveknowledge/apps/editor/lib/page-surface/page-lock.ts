@@ -21,7 +21,7 @@ export const COVER_TITLE_GAP = 36;
 /** The same under a cover on a page with a breadcrumb (owner 2026-11-22: "breadcrumb is a bit too close to the
  *  cover"): the breadcrumb's row stands 16px below the band and 10px above the Title (PageSurfaceSheet's
  *  BREADCRUMB_ROW 28 and BREADCRUMB_GAP 10). No breadcrumb shows on a phone. */
-export const COVER_CRUMB_TITLE_GAP = 16 + 28 + 10;
+const COVER_CRUMB_TITLE_GAP = 16 + 28 + 10;
 /** The band's height for a page with a cover or none. */
 export const coverHeightOf = (hasCover: boolean, phone: boolean): number =>
   hasCover ? (phone ? COVER_HEIGHT_PHONE : COVER_HEIGHT) : 0;
@@ -29,7 +29,7 @@ export const coverHeightOf = (hasCover: boolean, phone: boolean): number =>
 export const PAGE_COVER_HEIGHT_VAR = '--page-cover-height';
 export const PAGE_COVER_LEFT_VAR = '--page-cover-left';
 export const PAGE_COVER_RIGHT_VAR = '--page-cover-right';
-export type PageLockInput = {
+type PageLockInput = {
   /** The surface's size on screen (the canvas element's layout box). The height is the world's box (worldHeight); at
    *  100% the view does not depend on it, and it is kept so callers say what they lock. */
   width: number;
@@ -49,7 +49,7 @@ export type PageLockInput = {
   crumbs?: boolean;
 };
 
-export type PageLock = {
+type PageLock = {
   view: View;
   /** The page's left and top on the surface, screen px. */
   left: number;

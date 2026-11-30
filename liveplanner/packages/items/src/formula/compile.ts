@@ -4,7 +4,7 @@
 import { FORMULA_CACHE_MAX, FORMULA_MAX } from './limits';
 import { parseFormula, refsOf, type FormulaNode } from './parse';
 
-export type CompiledFormula =
+type CompiledFormula =
   | { ok: true; tree: FormulaNode; ids: readonly string[]; usesToday: boolean }
   | { ok: false; error: string };
 

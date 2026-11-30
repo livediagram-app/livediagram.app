@@ -95,7 +95,7 @@ async function profileOf(db: D1Database, actor: Signed): Promise<Record<string, 
   return { account, profile, teams: teams.results, settings: settings.all };
 }
 
-export type RouteOptions = { now?: number; service?: ExportService | null };
+type RouteOptions = { now?: number; service?: ExportService | null };
 
 /** `GET` and `POST /api/account/data-export`, for the signed-in person. */
 export async function handleDataExport(

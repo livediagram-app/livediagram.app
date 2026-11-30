@@ -454,7 +454,7 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   return out;
 }
 
-export type ListAnswer = {
+type ListAnswer = {
   items: Item[];
   nextCursor: string | null;
   mostUsed?: Item[];

@@ -33,7 +33,7 @@ const ROOM_ORIGIN = 'https://liveknowledge.internal';
 const HEADINGS_MAX = 200;
 
 /** The identity the knowledgebase's routes read for a send: the person, in person, on their grant. */
-export const personIdentity = (person: string, grant: DocumentGrant): RouteIdentity => ({
+const personIdentity = (person: string, grant: DocumentGrant): RouteIdentity => ({
   accountUserId: person,
   verifiedUserId: person,
   accountEmail: null,

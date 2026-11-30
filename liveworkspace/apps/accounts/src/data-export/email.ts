@@ -16,7 +16,7 @@ const DAYS = Math.round(EXPORT_LINK_TTL_MS / (24 * 60 * 60 * 1000));
 const FOOTER =
   'You’re receiving this because you asked for a download of your data on liveworkspace.';
 
-export type ExportEmail =
+type ExportEmail =
   | { status: 'ready'; teamName: string | null; bytes: number; link: string; to: string }
   | { status: 'failed'; teamName: string | null };
 

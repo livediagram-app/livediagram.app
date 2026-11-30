@@ -61,7 +61,7 @@ const engine = createTelemetryEngine({
 });
 
 /** The app an app's events count for on the dashboard (`liveplanner.app`). */
-export function senderOfApp(app: AppName): TelemetrySender {
+function senderOfApp(app: AppName): TelemetrySender {
   return APP_ITEMS[app].site;
 }
 

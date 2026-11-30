@@ -104,7 +104,7 @@ function skipped(statement: string): boolean {
   );
 }
 
-export type SnapshotMeta = {
+type SnapshotMeta = {
   level: string;
   exportSha256: string;
   exportBytes: number;
@@ -194,7 +194,7 @@ export async function snapshot(
 const decoder = new TextDecoder('utf-8');
 
 /** The last row of the old database's `d1_migrations`, or null when it has none. */
-export function schemaLevel(db: DatabaseSync): string | null {
+function schemaLevel(db: DatabaseSync): string | null {
   const table = db
     .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'd1_migrations'")
     .get();

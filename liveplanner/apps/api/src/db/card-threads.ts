@@ -111,14 +111,6 @@ export async function listHomeThreads(env: PlanEnv, home: string): Promise<CardT
   return (res.results ?? []).map(threadFromRow).filter((t) => t.comments.length > 0);
 }
 
-/** How many threads this plan stores: the plan's cap on them is its cards' (CARD_THREADS_MAX each). */
-export async function countThreads(env: PlanEnv, home: string): Promise<number> {
-  const row = await env.PLAN_DB.prepare('SELECT COUNT(*) AS n FROM card_threads WHERE plan_id = ?')
-    .bind(home)
-    .first<{ n: number }>();
-  return row?.n ?? 0;
-}
-
 const values = (t: CardThread) => [
   t.title,
   t.resolved ? 1 : 0,

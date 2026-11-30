@@ -70,7 +70,7 @@ const MAKES: Record<McpApp, string> = {
     'Pages it searches and reads before it answers, and keeps up to date, so answers come from what your team wrote.',
 };
 
-export type AiApp = { app: ListedApp; makes: string };
+type AiApp = { app: ListedApp; makes: string };
 
 /** The apps the one connection reaches (livehuddle has no MCP), in the site's order, each with what it makes. */
 export function aiApps(): AiApp[] {

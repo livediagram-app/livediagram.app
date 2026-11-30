@@ -53,7 +53,7 @@ export type HistorySource = {
 export type AutomationsHook = Hook<AutomationEventKind>;
 
 // A write's role when its caller named none: from the history tag.
-export function roleOfTag(tag: ItemHistoryTag | undefined): AutomationRole {
+function roleOfTag(tag: ItemHistoryTag | undefined): AutomationRole {
   if (tag === 'ai') return 'agent';
   if (tag === 'automation' || tag === 'automation_github') return 'automation';
   return tag === 'form' || tag === 'repeat' ? 'system' : 'editor';

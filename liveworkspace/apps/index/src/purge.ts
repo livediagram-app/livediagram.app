@@ -16,13 +16,13 @@ import { sendDriveSignals, touchItem, type DriveTouched } from './drive';
 import type { Env } from './env';
 import { deletedAuditStatement } from './team-audit';
 
-export type Purgeable = { id: string; app: App };
+type Purgeable = { id: string; app: App };
 
 // Statements per D1 batch: two per item, two for the chunk's connected tabs' passes, and one for the audit log.
 const ITEMS_PER_BATCH = 50;
 
 // Who deleted them for good, for the team audit log (team-audit.ts); the Trash's own sweep names no one.
-export type PurgeAudit = { actorId: string | null; detail?: Record<string, string> };
+type PurgeAudit = { actorId: string | null; detail?: Record<string, string> };
 
 export async function purgeRows(
   env: Env,

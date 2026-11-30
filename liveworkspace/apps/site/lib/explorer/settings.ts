@@ -14,7 +14,7 @@ import type { AppScopes } from '@liveworkspace/settings-ui';
 import { settingsStore, type AppId } from '@/lib/app-settings';
 import { setExplorerConsent, trackHomeBannerOff } from './telemetry';
 
-export type ExplorerSettings = {
+type ExplorerSettings = {
   // Controlled when known (signed in); undefined lets the Explorer keep the choice in this browser.
   heroHidden: boolean | undefined;
   onHideHero: () => void;

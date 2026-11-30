@@ -10,7 +10,7 @@ import { RISE, type ModelTable } from './kit';
 /** Where the frame's middle hangs, as built (risen by RISE): a board's middle, at a character's eyes. */
 export const POSTER_EYE_Z = 74;
 /** The lowest a frame's foot and the highest its top go, as built: above the skirting, under the wall's top. */
-export const POSTER_FLOOR_Z = 8;
+const POSTER_FLOOR_Z = 8;
 export const POSTER_TOP_Z = 128;
 
 const FRAME = 0x2b2622;

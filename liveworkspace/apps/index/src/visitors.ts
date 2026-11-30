@@ -14,9 +14,9 @@ import { eventStatements } from './events';
 // The open events this isolate has written today, so a visitor's grant renewals never reach D1. Oldest out first.
 const written = new Set<string>();
 
-export const visitorOpenedId = (itemId: string, visitor: string, at: number) =>
+const visitorOpenedId = (itemId: string, visitor: string, at: number) =>
   `vo:${itemId}:${visitor}:${useDayOf(at)}`;
-export const visitorCopiedId = (itemId: string, visitor: string) => `vc:${itemId}:${visitor}`;
+const visitorCopiedId = (itemId: string, visitor: string) => `vc:${itemId}:${visitor}`;
 
 // Who a link visitor is: their account or guest id, or the link for someone with no identity.
 const visitorOf = (person: Person | null, access: Access) =>

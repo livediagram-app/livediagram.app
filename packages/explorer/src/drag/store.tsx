@@ -19,9 +19,9 @@ export type Payload =
   | { kind: 'item'; item: Item }
   | { kind: 'folder'; folder: Folder }
   | { kind: 'local'; item: ThisBrowserItem };
-export type DragKind = Payload['kind'];
+type DragKind = Payload['kind'];
 
-export type DragStore = {
+type DragStore = {
   get: () => Payload | null;
   set: (payload: Payload | null) => void;
   subscribe: (listener: () => void) => () => void;

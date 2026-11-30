@@ -50,7 +50,7 @@ export interface CommunitySite {
 }
 
 /** What the components read: the binding, and its Community api client. */
-export type CommunitySiteValue = CommunitySite & { api: CommunityApi };
+type CommunitySiteValue = CommunitySite & { api: CommunityApi };
 
 const CommunitySiteContext = createContext<CommunitySiteValue | null>(null);
 

@@ -67,7 +67,7 @@ export function parseUpdate(value: unknown): UpdatePush | null {
 }
 
 /** The whole push, or null when it is malformed: at most UPDATES_PUSH_MAX, ids unique. */
-export function parseUpdates(body: Record<string, unknown> | null): UpdatePush[] | null {
+function parseUpdates(body: Record<string, unknown> | null): UpdatePush[] | null {
   if (!body || !Array.isArray(body.updates) || body.updates.length > UPDATES_PUSH_MAX) return null;
   const updates = body.updates.map(parseUpdate);
   if (updates.some((u) => u === null)) return null;
@@ -189,8 +189,8 @@ export const inboxUpdateOf = (r: UpdateRow): InboxUpdate => ({
 });
 
 /** The daily sweep's chunk, and its rounds a run: as the event log's. */
-export const UPDATE_SWEEP_CHUNK = 500;
-export const UPDATE_SWEEP_ROUNDS = 20;
+const UPDATE_SWEEP_CHUNK = 500;
+const UPDATE_SWEEP_ROUNDS = 20;
 
 /** Deletes updates past INBOX_UPDATES_MS (their people with them), oldest first; whether some are left. */
 export async function sweepUpdates(

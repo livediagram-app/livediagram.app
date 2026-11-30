@@ -25,7 +25,7 @@ import { fetchLedgerEntries } from './room-client';
 import type { DocumentEnv, Env } from './types';
 
 /** Which write is locking, for its log line. */
-export type WholeTabWrite = 'save' | 'changeset' | 'recommit' | 'create';
+type WholeTabWrite = 'save' | 'changeset' | 'recommit' | 'create';
 
 /**
  * The tab a whole-tab write stores. `person` is the writer's account or guest id, or null for an agent's token, which

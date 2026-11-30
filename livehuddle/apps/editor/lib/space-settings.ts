@@ -5,7 +5,7 @@ import type { TabWeather } from '@livehuddle/document';
 import type { StyleAllOutcome } from '@liveworkspace/workbench/lib/tab-style-to-all';
 import { mixColour, skyLookAt, type SkyKeyName } from '@/lib/real-3d/time-of-day';
 
-export type WeatherChoice = { id: TabWeather | null; label: string; description: string };
+type WeatherChoice = { id: TabWeather | null; label: string; description: string };
 
 /** The Weather section's tiles, in order: Automatic first (no setting), then the four fixed weathers. */
 export const WEATHER_CHOICES: readonly WeatherChoice[] = [
@@ -44,7 +44,7 @@ export function timeOfDayReadout(hour: number): string {
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
 /** A moment's sky, as the track paints it: its colour deepened toward navy as night falls. */
-export function skySwatch(hour: number): string {
+function skySwatch(hour: number): string {
   const look = skyLookAt(((hour % 24) + 24) % 24);
   return hex(mixColour(look.skyColour, 0x0b1530, look.night * 0.75));
 }
@@ -54,7 +54,7 @@ export function skySlice(hour: number): string {
   return `linear-gradient(to right, ${skySwatch(hour - 1)}, ${skySwatch(hour)}, ${skySwatch(hour + 1)})`;
 }
 
-export type TimeChoice = { hour: number | null; label: string; description: string };
+type TimeChoice = { hour: number | null; label: string; description: string };
 
 /**
  * The Night & Day section's tiles (the owner, 2026-11-30: "let me also lock in either day OR night ... and maybe others

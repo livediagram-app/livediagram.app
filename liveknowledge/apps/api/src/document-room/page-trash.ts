@@ -51,17 +51,13 @@ export function pageTrashSchemaStep(exec: Exec): void {
 }
 
 /** Who put a page in the Trash: their participant id and their name then. */
-export type Trasher = { id: string; name: string };
+type Trasher = { id: string; name: string };
 
 const NOT_LINKED = 'NOT EXISTS (SELECT 1 FROM document_tabs l WHERE l.tab_id = tabs.id)';
 
 /** The purge, as statements a write's batch runs after it: every page past its 30 days, and every one past the
  *  newest 500. Never a page linked again. */
-export function purgeStatements(
-  env: DocumentEnv,
-  documentId: string,
-  now: number,
-): D1PreparedStatement[] {
+function purgeStatements(env: DocumentEnv, documentId: string, now: number): D1PreparedStatement[] {
   const db = env.DOCUMENT_DB;
   return [
     db

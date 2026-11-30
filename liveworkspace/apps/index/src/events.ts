@@ -20,7 +20,7 @@ export const ACTOR_NAME_MAX = 200;
 // top of an item's History (nor an item to the top of every list, app-routes.ts's summary push).
 export const FUTURE_SLACK_MS = 5 * 60 * 1000;
 
-export type EventInput = {
+type EventInput = {
   itemId: string;
   type: EventType;
   actorId: string | null;

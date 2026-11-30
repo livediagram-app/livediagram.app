@@ -23,10 +23,7 @@ export const VISIO_MAX_IMAGE_BYTES = 10 * MiB;
 /** Characters of one shape's text; the rest is cut and counted. */
 export const VISIO_MAX_TEXT = 5000;
 /** Pixels per Visio inch: the CSS inch (V1). */
-export const VISIO_PX_PER_INCH = 96;
-/** Points per inch, for font sizes. */
-export const VISIO_PT_PER_INCH = 72;
-/** A page's height when its sheet sets none: US Letter portrait. */
+export const VISIO_PX_PER_INCH = 96; /** A page's height when its sheet sets none: US Letter portrait. */
 export const VISIO_DEFAULT_PAGE_HEIGHT_IN = 11;
 
 /** What the Import dialog's Visio picker offers. */

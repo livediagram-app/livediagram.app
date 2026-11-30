@@ -70,7 +70,7 @@ export const isAiKind = (kind: AddKind): kind is AiKind =>
   (AI_KINDS as readonly string[]).includes(kind);
 
 /** An AI action's first form: a summary as a comment, the suggested type set, a priority and labels. */
-export function defaultAi(kind: AiKind): AutomationAi {
+function defaultAi(kind: AiKind): AutomationAi {
   if (kind === 'ai_summarise') return { kind: 'ai', task: 'summarise' };
   if (kind === 'ai_card_type') return { kind: 'ai', task: 'card_type', set: true };
   return { kind: 'ai', task: 'triage', priority: true, labels: true };

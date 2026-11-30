@@ -23,7 +23,7 @@ import { type Clock, type Fetch, probeAll, type ProbeTarget } from './probe';
 import { type DayCheck, type DayRollup, rollupDay } from './rollup';
 import { buildHistory, buildLatest, type DailyRow } from './snapshot';
 
-export function environmentOfWorker(env: Env): StatusEnvironment {
+function environmentOfWorker(env: Env): StatusEnvironment {
   return env.ENVIRONMENT === 'staging' || env.ENVIRONMENT === 'development'
     ? env.ENVIRONMENT
     : 'production';
@@ -40,7 +40,7 @@ export function probeTargets(env: Env, fetchImpl: Fetch): ProbeTarget[] {
   }));
 }
 
-export type RunReport = {
+type RunReport = {
   at: number;
   checked: number;
   up: number;

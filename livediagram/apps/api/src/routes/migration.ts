@@ -14,7 +14,7 @@ import { readBody, type RouteContext } from './context';
 // (index.ts lets this path's body past the api's 8 MB gate up to it).
 export const LOCAL_PARTS_MAX_BYTES = 32 * 1024 * 1024;
 // The most tabs a local document may send: far past any real one (the old editor capped a document at 100 tabs).
-export const LOCAL_PARTS_MAX_TABS = 500;
+const LOCAL_PARTS_MAX_TABS = 500;
 const MAX_LOCAL_ID = 200;
 
 // The browser's own guest or account, never a script's credential.
@@ -30,7 +30,7 @@ const isFiniteNumber = (v: unknown) => typeof v === 'number' && Number.isFinite(
 
 // The request as the splitter's input, or why not: the local document's id and name, its raw tabs, and the rest of
 // its raw record under the names the old editor kept them (each optional).
-export function readLocalPartsRequest(
+function readLocalPartsRequest(
   body: Record<string, unknown>,
 ): { ok: true; input: LocalDocumentInput } | { ok: false; error: string } {
   const { id, name, tabs } = body;

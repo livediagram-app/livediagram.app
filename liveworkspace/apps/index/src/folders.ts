@@ -24,7 +24,7 @@ export type FolderRow = {
   updated_at: number;
 };
 
-export const toFolder = (row: FolderRow): Folder => ({
+const toFolder = (row: FolderRow): Folder => ({
   id: row.id,
   name: row.name,
   parentId: row.parent_id,

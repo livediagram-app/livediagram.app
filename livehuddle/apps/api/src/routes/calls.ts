@@ -187,11 +187,7 @@ function remoteTrack(locator: CallSubscribeLocator): RealtimeRemoteTrack {
  * Who may publish a track (video-and-screen-bubbles.md "Share roles"): the microphone and the camera are taking part,
  * an Editor's or a Participant's; a shared screen is an Editor's alone.
  */
-export function publishRefused(
-  trackName: string,
-  level: AccessLevel,
-  role: CallRole,
-): Response | null {
+function publishRefused(trackName: string, level: AccessLevel, role: CallRole): Response | null {
   if (!levelAtLeast(level, 'participate') || role !== 's') return refuse(403, 'calls_listen_only');
   if (trackName === CALL_SCREEN_TRACK_NAME && !levelAtLeast(level, 'edit')) {
     return refuse(403, 'calls_editor_only');
@@ -216,7 +212,7 @@ export function callsPayer(grant: Pick<ItemGrant, 'owner' | 'team'>): CallsPayer
  * scope, for a signed-in caller alone (they ask the subscription service which action they may take); never a
  * guest's Space's, which has none. `numbers`: the owner's used and limit, for the owner and the owning team alone.
  */
-export function minutesAudience(
+function minutesAudience(
   ctx: Pick<RouteContext, 'teams'>,
   grant: Pick<ItemGrant, 'owner' | 'team' | 'sub'>,
   payer: CallsPayer,

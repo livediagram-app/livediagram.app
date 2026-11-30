@@ -20,7 +20,7 @@ import type { RouteContext } from './context';
 import { badRequest, json, notFound } from './http';
 import { directAccess, getItemRow, toItem } from './rows';
 
-export type HistorySpec = {
+type HistorySpec = {
   itemId: string;
   // Who reads it: a visitor's open or copy shows only to the item's owner.
   owner: boolean;

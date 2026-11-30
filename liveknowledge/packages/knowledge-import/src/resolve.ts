@@ -43,7 +43,7 @@ export function buildLookups(pages: KeyedDraft[]): Lookups {
   return { byPath, byName: new Map([...byStem, ...byTitle]) };
 }
 
-export type ResolveContext = {
+type ResolveContext = {
   listing: ArchiveListing;
   lookups: Lookups;
   limits: ImportLimits;

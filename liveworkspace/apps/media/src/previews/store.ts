@@ -12,7 +12,7 @@ import type { App } from '@liveworkspace/index-client';
 import type { PreviewAppearance } from '@liveworkspace/media';
 import { callDoor } from './door';
 
-export const PREVIEWS_PREFIX = 'previews/';
+const PREVIEWS_PREFIX = 'previews/';
 const SVG_TYPE = 'image/svg+xml; charset=utf-8';
 
 // What a preview is drawn for: the item, the version it must be fresh for, and the reader's view of it.
@@ -35,13 +35,13 @@ export type Drawing =
   | { kind: 'missing' }
   | { kind: 'unavailable' };
 
-export const itemPrefix = (app: App, itemId: string): string =>
+const itemPrefix = (app: App, itemId: string): string =>
   `${PREVIEWS_PREFIX}${app}/${encodeURIComponent(itemId)}/`;
 
 const baseKey = (s: Subject): string =>
   `${itemPrefix(s.app, s.itemId)}${s.code ? 'public' : 'full'}-${s.tabId ? encodeURIComponent(s.tabId) : 'first'}${s.appearance ? `-${s.appearance}` : ''}`;
 
-export const svgKey = (s: Subject): string => `${baseKey(s)}.svg`;
+const svgKey = (s: Subject): string => `${baseKey(s)}.svg`;
 export const cardKey = (s: Subject): string => `${baseKey(s)}.png`;
 
 export type Defer = (work: Promise<unknown>) => void;
