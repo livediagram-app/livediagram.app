@@ -77,15 +77,6 @@ describe('palette layouts', () => {
 
   // docs/specs/010-palette/palette-top-level-categories.md "The Space categories".
   it('splits the Space pieces into their categories', () => {
-    expect(tileIds('collab-travel')).toEqual([
-      'tools:door',
-      'tools:avatar-pad',
-      'tools:directory',
-      'tools:signpost',
-      'tools:elevator',
-      'tools:stairs',
-      'tools:mode-avatar',
-    ]);
     // Rooms opens on Build (docs/specs/010-palette/palette-top-level-categories.md "Rooms opens on Build"): Room,
     // Room Builder, Corridor, Door and Window, a divider, then the Floor.
     expect(tileIds('collab-rooms')).toEqual([
@@ -104,7 +95,7 @@ describe('palette layouts', () => {
         .map((t) => t.id);
     expect(dividers('collab-rooms')).toEqual(['tools:window']);
     // Office and Home list their named groups in order, a divider ending each but the last.
-    for (const id of ['collab-office', 'collab-home']) {
+    for (const id of ['collab-office', 'collab-home', 'collab-meeting', 'collab-travel']) {
       const groups = SPACE_CATEGORY_GROUPS[id]!;
       expect(tileIds(id), id).toEqual(groups.flatMap((g) => g.tiles));
       expect(dividers(id), id).toEqual(groups.slice(0, -1).map((g) => g.tiles.at(-1)));
@@ -141,7 +132,6 @@ describe('palette layouts', () => {
       'tools:garden-bed',
       'tools:grass',
       'tools:garden-path',
-      'tools:road',
       'tools:bridge',
       'tools:garden-fence',
       'tools:street-lamp',
@@ -161,6 +151,7 @@ describe('palette layouts', () => {
       'tools:campfire',
       'tools:car-park',
       'tools:bike-rack',
+      'tools:road',
       'tools:train-line',
       'tools:train-platform',
       'tools:bus-stop',
@@ -173,22 +164,6 @@ describe('palette layouts', () => {
       'tools:garden-umbrella',
       'tools:campfire',
       'tools:bike-rack',
-    ]);
-    expect(tileIds('collab-meeting')).toEqual([
-      'tools:screen',
-      'tools:room-sign',
-      'tools:notice-board',
-      'tools:whiteboard',
-      'tools:whiteboard-easel',
-      'tools:world-clock',
-      'tools:calendar-wall',
-      'tools:plan-board',
-      'tools:suggestion-box',
-      'tools:photo-wall',
-      'tools:poster',
-      // docs/specs/009-elements/timer-and-stopwatch.md: placed in a room, not a cluster button.
-      'tools:timer',
-      'tools:stopwatch',
     ]);
   });
 

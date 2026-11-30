@@ -64,8 +64,9 @@ describe('the Space categories’ groups', () => {
     const tiles = groupedSpaceTiles('collab-garden', own, '|')!;
     expect(tiles).not.toContain('tools:pond');
     // The last group is the Street (water-and-transport.md).
-    expect(tiles.slice(-6)).toEqual([
+    expect(tiles.slice(-7)).toEqual([
       '|',
+      'tools:road',
       'tools:train-line',
       'tools:train-platform',
       'tools:bus-stop',

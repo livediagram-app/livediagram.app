@@ -55,7 +55,7 @@ under the place it furnishes, not the kind of thing it is.
 - **Glyphs**: Rooms a floor plan of panels, Office a briefcase, Home a house, Gym a dumbbell, Bar a wine glass,
   Garden a pine tree, Venues a ticket, Fun a games controller, Meet a wall screen
   ([Screen and Room Sign](../009-elements/screen-and-room-sign.md)), Travel the arrow through a doorway.
-- **Groups inside Rooms, Office, Home and Garden.** Gym, Bar, Venues, Fun, Meet and Travel hold a few tiles of one
+- **Groups inside Rooms, Office, Home, Garden, Meet and Travel.** Gym, Bar, Venues and Fun hold a few tiles of one
   kind, so their flyout is one block. The others mix kinds, so each flyout splits into named groups
   ([Groups in a flyout](#groups-in-a-flyout)).
 - **Rooms opens on Build.** The owner (2026-11-05): "Room is hard to discover and a critical first piece". So the Rooms
@@ -87,12 +87,18 @@ each under its heading, in this order:
 |            | **Kitchen**   | Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                      |
 |            | **Bathroom**  | Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                               |
 | **Garden** | **Plants**    | Outdoor Plant, Tree, Team Garden, Grass                                                       |
-|            | **Paths**     | Garden Path, Road, Bridge, Garden Fence                                                       |
+|            | **Paths**     | Garden Path, Bridge, Garden Fence                                                             |
 |            | **Lights**    | Street Lamp, Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch                   |
 |            | **Furniture** | Bench, Picnic Table, Hammock, Garden Umbrella                                                 |
 |            | **Features**  | Fountain, Pond, River, Swimming Pool, Campfire                                                |
 |            | **Parking**   | Car Park, Bike Rack                                                                           |
-|            | **Street**    | Train Line, Train Platform, Bus Stop, Food Truck                                              |
+|            | **Street**    | Road, Train Line, Train Platform, Bus Stop, Food Truck                                        |
+| **Meet**   | **Present**   | Screen, Whiteboard, Easel Whiteboard, Plan Board                                              |
+|            | **Walls**     | Room Sign, Notice Board, Calendar Wall, Team Photo Wall, Poster, Suggestion Box               |
+|            | **Time**      | Clock, Timer, Stopwatch                                                                       |
+| **Travel** | **Arrive**    | Avatar Pad, Avatar Button                                                                     |
+|            | **Move**      | Portal, Elevator, Stairs                                                                      |
+|            | **Find**      | Directory, Signpost                                                                           |
 
 - **Names** are Title Case and short, as the other flyouts' groups (Basics, Flowchart, Code); never two names joined by "and".
 - **Office reads by the day**: where people sit, the rooms within the floor, the kit, then the breakout corner.

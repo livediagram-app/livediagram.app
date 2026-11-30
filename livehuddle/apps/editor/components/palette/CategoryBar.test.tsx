@@ -187,14 +187,15 @@ describe('the keyboard', () => {
   it('walks the tiles with the arrows', () => {
     show();
     fireEvent.click(button('Travel'), { detail: 0 });
-    const portal = within(flyout()!).getByRole('button', { name: 'Add Portal' });
-    expect(document.activeElement).toBe(portal);
-    fireEvent.keyDown(portal, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(
-      within(flyout()!).getByRole('button', { name: 'Add Avatar Pad' }),
-    );
-    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    // Travel opens on its Arrive group (palette-top-level-categories.md "Groups in a flyout").
+    const pad = within(flyout()!).getByRole('button', { name: 'Add Avatar Pad' });
+    expect(document.activeElement).toBe(pad);
+    fireEvent.keyDown(pad, { key: 'ArrowRight' });
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Add Avatar Mode Button');
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement).toBe(
+      within(flyout()!).getByRole('button', { name: 'Add Signpost' }),
+    );
   });
 
   it('hands the focus back to the category on Escape', () => {

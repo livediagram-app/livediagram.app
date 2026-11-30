@@ -91,6 +91,31 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
       tiles: ['tools:restroom', 'tools:toilet-cubicle', 'tools:washbasin', 'tools:hand-dryer'],
     },
   ],
+  // The owner (2026-11-30): "sub categorise the meet menu". What a meeting shows, what hangs on its walls, its time.
+  'collab-meeting': [
+    {
+      name: 'Present',
+      tiles: ['tools:screen', 'tools:whiteboard', 'tools:whiteboard-easel', 'tools:plan-board'],
+    },
+    {
+      name: 'Walls',
+      tiles: [
+        'tools:room-sign',
+        'tools:notice-board',
+        'tools:calendar-wall',
+        'tools:photo-wall',
+        'tools:poster',
+        'tools:suggestion-box',
+      ],
+    },
+    { name: 'Time', tiles: ['tools:world-clock', 'tools:timer', 'tools:stopwatch'] },
+  ],
+  // The owner (2026-11-30): "sub categorise the travel menu". Where people arrive, how they go, how they find the way.
+  'collab-travel': [
+    { name: 'Arrive', tiles: ['tools:avatar-pad', 'tools:mode-avatar'] },
+    { name: 'Move', tiles: ['tools:door', 'tools:elevator', 'tools:stairs'] },
+    { name: 'Find', tiles: ['tools:directory', 'tools:signpost'] },
+  ],
   // Ground up: what grows, what is walked on and round, what is sat at, the water and fire, then the parking.
   'collab-garden': [
     {
@@ -99,7 +124,7 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
     },
     {
       name: 'Paths',
-      tiles: ['tools:garden-path', 'tools:road', 'tools:bridge', 'tools:garden-fence'],
+      tiles: ['tools:garden-path', 'tools:bridge', 'tools:garden-fence'],
     },
     {
       // The outdoor lights (outdoor-lights.md), the Street Lamp first.
@@ -132,7 +157,14 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
     // Out on the street (docs/specs/009-elements/water-and-transport.md).
     {
       name: 'Street',
-      tiles: ['tools:train-line', 'tools:train-platform', 'tools:bus-stop', 'tools:food-truck'],
+      // The Road is the street's (owner 2026-11-30: "Road should be in Street").
+      tiles: [
+        'tools:road',
+        'tools:train-line',
+        'tools:train-platform',
+        'tools:bus-stop',
+        'tools:food-truck',
+      ],
     },
   ],
 };

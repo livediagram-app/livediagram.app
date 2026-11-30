@@ -48,14 +48,8 @@ describe('a flyout’s layout', () => {
 });
 
 describe('a flyout’s groups', () => {
-  it('shows each Space category but Rooms, Office, Home and Garden as one block, unheaded', () => {
-    for (const id of [
-      'collab-gym',
-      'collab-bar',
-      'collab-fun',
-      'collab-meeting',
-      'collab-travel',
-    ]) {
+  it('shows Gym, Bar, Venues and Fun as one block, unheaded', () => {
+    for (const id of ['collab-gym', 'collab-bar', 'collab-venues', 'collab-fun']) {
       const groups = flyoutGroups(id, tiles(id));
       expect(groups, id).toHaveLength(1);
       expect(groups[0]!.title, id).toBeNull();
@@ -151,7 +145,7 @@ describe('a flyout’s groups', () => {
     const groups = flyoutGroups('collab-garden', tiles('collab-garden'));
     expect(groups.map((g) => [g.title, g.tiles.map((t) => t.id)])).toEqual([
       ['Plants', ['tools:outdoor-plant', 'tools:tree', 'tools:garden-bed', 'tools:grass']],
-      ['Paths', ['tools:garden-path', 'tools:road', 'tools:bridge', 'tools:garden-fence']],
+      ['Paths', ['tools:garden-path', 'tools:bridge', 'tools:garden-fence']],
       [
         'Lights',
         [
@@ -174,9 +168,22 @@ describe('a flyout’s groups', () => {
       ['Parking', ['tools:car-park', 'tools:bike-rack']],
       [
         'Street',
-        ['tools:train-line', 'tools:train-platform', 'tools:bus-stop', 'tools:food-truck'],
+        [
+          'tools:road',
+          'tools:train-line',
+          'tools:train-platform',
+          'tools:bus-stop',
+          'tools:food-truck',
+        ],
       ],
     ]);
+  });
+
+  // The owner (2026-11-30): "sub categorise the meet menu", "sub categorise the travel menu".
+  it('splits Meet into Present, Walls and Time, and Travel into Arrive, Move and Find', () => {
+    const titles = (id: string) => flyoutGroups(id, tiles(id)).map((g) => g.title);
+    expect(titles('collab-meeting')).toEqual(['Present', 'Walls', 'Time']);
+    expect(titles('collab-travel')).toEqual(['Arrive', 'Move', 'Find']);
   });
 
   it('shows one block, unheaded, when not every group has a name', () => {

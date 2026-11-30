@@ -17,7 +17,7 @@ is the cheapest way to say "this is a place in a town", and it gives a Space a l
 
 ## Where it lives
 
-Its tile is in the palette's **Garden** category, in **Paths** after the Garden Path
+Its tile is in the palette's **Garden** category, first in **Street** (owner 2026-11-30: "Road should be in Street")
 ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)). Shape kind: `road`.
 
 ## The piece
