@@ -33,7 +33,7 @@ describe('wallScreenCorners', () => {
     expect(q[8]).toBe(50);
   });
 
-  it('keeps an app board to the area under its header strip, in fixed units whatever its size', () => {
+  it('keeps an app board page to its whole face, an even margin in fixed units whatever its size', () => {
     const q = wallScreenCorners('board', PLACE)!;
     for (let i = 1; i < 12; i += 3) expect(q[i]).toBeCloseTo(10 + WALL_SCREEN_LIFT.board);
     expect(q[2]).toBeCloseTo(PLAN_BOARD_LIVE_INSET.bottom);
@@ -45,8 +45,8 @@ describe('wallScreenCorners', () => {
     expect(wallScreenCorners('board', tall)![11]).toBeCloseTo(120 - PLAN_BOARD_LIVE_INSET.top);
   });
 
-  it('gives a board too small for its strip no live area', () => {
-    const tiny = [0, 10, 0, 100, 10, 0, 100, 10, 10, 0, 10, 10];
+  it('gives a board too small for its margins no live area', () => {
+    const tiny = [0, 10, 0, 100, 10, 0, 100, 10, 5, 0, 10, 5];
     expect(wallScreenCorners('board', tiny)).toBeNull();
   });
 

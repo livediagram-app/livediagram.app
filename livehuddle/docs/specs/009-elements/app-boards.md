@@ -58,10 +58,12 @@ proportions 16 by 10, stored in `variant` as a Screen's size is (absent is the M
 ## The face
 
 - **The frame** is the Plan Board's: an aluminium-framed whiteboard with a marker tray, and a header strip carrying
-  the app's mark and the board's name (**Diagram Board**). Only the Plan Board's still draws blank columns of cards;
-  the other boards' still is the plain white face.
+  the app's mark and the board's name (**Diagram Board**) on the flat canvas. In Real 3D there is no header strip:
+  its words cannot be drawn there, and an empty strip read as a grey bar (QA 2026-11-30), so the page or logo fills
+  the whole white face. Only the Plan Board's still draws blank columns of cards; the other boards' still is the plain
+  white face.
 - **No file chosen** (`liveItem` absent): the face shows **the app's logo**, its mark over its name (**livediagram**),
-  centred on the white face under the header strip, as an idle Screen shows the liveworkspace logo
+  centred on the white face (under the header strip on the flat canvas), as an idle Screen shows the liveworkspace logo
   ([The idle face](screen-and-room-sign.md#the-idle-face)). For everyone alike: it never reads the session's role. Its
   name for a screen reader is "No canvas chosen" (the file's word). The logo is still: no motion.
 - **A file chosen**: the Plan Board's states, in the board's own words: the file's live read-only frame laid out at

@@ -2,7 +2,7 @@
 // quad an app board's frame or a Screen's panel lies on, its proportions, and the CSS transform that lays a page of its
 // layout size onto that quad as the camera projects it. Pure: no three.js, no DOM.
 
-/** Which face a live screen lies on: a Screen's glass, or the area under an app board's header strip. */
+/** Which face a live screen lies on: a Screen's glass, or an app board's white face. */
 export type WallScreenKind = 'screen' | 'board';
 
 /**
@@ -14,12 +14,12 @@ export const WALL_SCREEN_LIFT: Record<WallScreenKind, number> = { screen: 0.3, b
 
 /**
  * An app board's live area inside its picture place (models/team-utility.ts `appBoard`), in scene units as risen (the
- * built units times RISE, 1.4): under the header strip (its foot 15 built units below the face's top, 12 below the
- * picture's, plus a unit of air), above the still's foot 2 built units over the picture's, a unit in from each side.
- * Fixed units, not fractions, so a board built shorter or wider (app-boards.md "Sizes") keeps its strip clear. The
- * flat face's `PLAN_BOARD_AREA` is the same area.
+ * built units times RISE, 1.4): the whole white face, 2 built units in from its top and foot and a unit in from each
+ * side. The board has no header strip in 3D (QA 2026-11-30: an empty grey bar over the page), so the page no longer
+ * leaves room for one. Fixed units, not fractions, so a board built shorter or wider (app-boards.md "Sizes") keeps
+ * an even margin.
  */
-export const PLAN_BOARD_LIVE_INSET = { top: 13 * 1.4, bottom: 2 * 1.4, side: 1 } as const;
+export const PLAN_BOARD_LIVE_INSET = { top: 2 * 1.4, bottom: 2 * 1.4, side: 1 } as const;
 
 type V = [number, number, number];
 const at = (c: readonly number[], i: number): V => [c[i * 3]!, c[i * 3 + 1]!, c[i * 3 + 2]!];
