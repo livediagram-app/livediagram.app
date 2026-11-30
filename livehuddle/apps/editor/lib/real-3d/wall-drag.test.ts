@@ -43,4 +43,11 @@ describe('wallOwner', () => {
     expect(wallOwner({ id: 'room-1:2' })).toBe('room-1');
     expect(wallOwner({ id: 'room-1:2.1' })).toBe('room-1');
   });
+
+  // The owner, 2026-11-30: a window dragged along its wall left a gap where it started until the drop.
+  it('builds from now when a door or a window moves on its own, its room still', () => {
+    const room = shape('room', 100, 100, 400, 300);
+    const door = shape('door', 200, 380, 96, 30);
+    expect(wallMoves([room, door], [room, { ...door, x: 260 } as Element])).toBeNull();
+  });
 });

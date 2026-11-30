@@ -99,22 +99,31 @@ export function keepInRooms(elements: Element[], ids: ReadonlySet<ElementId>): E
 }
 
 /**
- * What a drag's release settles (office.md "Furniture stays inside its room", wall-pieces.md "Never over another"):
- * each piece of furniture among `ids` kept inside its room, and each wall piece slid off any other hung on its wall.
- * Same array when nothing moved.
+ * Each wall piece among `ids` slid along its wall off any other hung there (wall-pieces.md "Never over another"). Run
+ * on every frame of a drag as well as at its release, so a dragged Clock never sits inside a Room Sign out of sight
+ * until it is let go (the owner, 2026-11-30). Same array when nothing moved.
  */
-export function settleReleased(elements: Element[], ids: ReadonlySet<ElementId>): Element[] {
-  const kept = keepInRooms(elements, ids);
-  let changed = kept !== elements;
-  let out = kept;
+export function freeHungSpots(
+  elements: Element[],
+  ids: { has(id: ElementId): boolean },
+): Element[] {
+  let out = elements;
   for (let i = 0; i < out.length; i++) {
     const el = out[i]!;
     if (!ids.has(el.id) || el.type !== 'shape' || !mountsOnWall(el.shape, el.variant)) continue;
     const next = freeWallSpot(el, out);
     if (next === el) continue;
-    if (!changed) out = [...out];
-    changed = true;
+    if (out === elements) out = [...out];
     out[i] = next;
   }
-  return changed ? out : elements;
+  return out;
+}
+
+/**
+ * What a drag's release settles (office.md "Furniture stays inside its room", wall-pieces.md "Never over another"):
+ * each piece of furniture among `ids` kept inside its room, and each wall piece slid off any other hung on its wall.
+ * Same array when nothing moved.
+ */
+export function settleReleased(elements: Element[], ids: ReadonlySet<ElementId>): Element[] {
+  return freeHungSpots(keepInRooms(elements, ids), ids);
 }
