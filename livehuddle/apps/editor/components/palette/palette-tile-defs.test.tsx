@@ -67,7 +67,7 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   'collab-travel': 8,
   // The owner's order (2026-11-30): Rooms, Office, Home, Gym, Bar, Garden, Venues | Fun, Meet, Travel.
   'collab-rooms': 7,
-  'collab-office': 23,
+  'collab-office': 24,
   // Lounge, Kitchen and Bathroom.
   'collab-home': 19,
   'collab-bar': 6,

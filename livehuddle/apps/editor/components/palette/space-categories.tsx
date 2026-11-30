@@ -79,7 +79,7 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'office',
     label: 'Office',
     description:
-      'Where people work: a chair, desks (hot, standing and reception), meeting and long tables, an office pod, a phone booth, a nap pod, a printer, a copier, lockers, a coat rack, shelves, plants, lamps, a water cooler, a coffee machine and a vending machine.',
+      'Where people work: a chair, desks (hot, standing and reception), meeting and long tables, an office pod, a phone booth, a nap pod, cubicle dividers, a printer, a copier, lockers, a coat rack, shelves, plants, lamps, a water cooler, a coffee machine and a vending machine.',
     tagline: 'Desks, pods and the kit an office runs on.',
     icon: lucide(lucideBriefcase),
   },

@@ -5422,6 +5422,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "bollard-light",
       "lantern",
       "garden-torch",
+      "cubicle-divider",
       "pillar",
       "column",
       "car-park",

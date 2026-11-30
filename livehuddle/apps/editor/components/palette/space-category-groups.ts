@@ -40,7 +40,11 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
       ],
     },
     // The workday pieces' rooms within the floor (docs/specs/009-elements/workday-pieces.md).
-    { name: 'Pods', tiles: ['tools:office-pod', 'tools:phone-booth', 'tools:nap-pod'] },
+    // The Cubicle Divider (cubicle-divider.md) is a privacy piece, so it joins the pods.
+    {
+      name: 'Pods',
+      tiles: ['tools:office-pod', 'tools:phone-booth', 'tools:nap-pod', 'tools:cubicle-divider'],
+    },
     {
       name: 'Equipment',
       tiles: [

@@ -91,6 +91,8 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'bollard-light' ||
     kind === 'lantern' ||
     kind === 'garden-torch' ||
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+    kind === 'cubicle-divider' ||
     kind === 'pillar' ||
     kind === 'column' ||
     kind === 'car-park' ||

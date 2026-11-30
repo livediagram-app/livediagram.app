@@ -10,6 +10,7 @@ import { NapPodIcon, PhoneBoothIcon, ReceptionDeskIcon } from '../palette-icons-
 import {
   CoatRackIcon,
   CopierIcon,
+  CubicleDividerIcon,
   DeskLampIcon,
   FloorLampIcon,
   FridgeIcon,
@@ -436,6 +437,21 @@ export const AMENITY_TILES: PaletteTileDef[] = [
     filled: true,
     action: { type: 'shape', kind: 'nap-pod' },
     icon: <NapPodIcon size={TILE_GLYPH_PX} />,
+  },
+  {
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+    id: 'tools:cubicle-divider',
+    tileGroup: 'office',
+    blurb: 'A fabric screen between desks',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Cubicle Divider',
+    caption: 'Cubicle Divider',
+    description:
+      'A free-standing fabric partition on two feet. Run a few between desks to make cubicles; stretch it along its length and turn it to run either way. Characters cannot walk through it.',
+    filled: true,
+    action: { type: 'shape', kind: 'cubicle-divider' },
+    icon: <CubicleDividerIcon size={TILE_GLYPH_PX} />,
   },
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).

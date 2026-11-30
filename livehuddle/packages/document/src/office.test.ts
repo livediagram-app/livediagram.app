@@ -110,6 +110,8 @@ describe('the office pieces', () => {
       'bollard-light',
       'lantern',
       'garden-torch',
+      // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+      'cubicle-divider',
       // The venue pieces (docs/specs/009-elements/venue-pieces.md).
       'pillar',
       'column',
@@ -161,6 +163,7 @@ describe('the office pieces', () => {
       'train-line',
       'swimming-pool',
       'festoon-lights',
+      'cubicle-divider',
     ];
     for (const kind of OFFICE_KINDS) {
       expect(isOfficeShape(kind)).toBe(true);

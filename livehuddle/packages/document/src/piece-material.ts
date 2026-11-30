@@ -21,6 +21,8 @@ const MATERIAL: Readonly<Record<string, string>> = {
   'coat-rack': '#7c4f2c',
   // The Bed's frame and headboard (bed.md, D312): an oak.
   bed: '#b98352',
+  // The Cubicle Divider's felt (cubicle-divider.md, CUBICLE_TONES.fabric): a soft blue-grey.
+  'cubicle-divider': '#7b8aa3',
 };
 
 /** The appliance white a machine is made of: a printer, a fridge, a water cooler. */

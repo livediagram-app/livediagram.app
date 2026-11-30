@@ -128,6 +128,8 @@ export type OfficeKind =
   | 'bollard-light'
   | 'lantern'
   | 'garden-torch'
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  | 'cubicle-divider'
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   | 'pillar'
   | 'column'
@@ -238,6 +240,8 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'bollard-light',
   'lantern',
   'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   'pillar',
   'column',
   'car-park',
@@ -280,7 +284,8 @@ export type SizedOfficeKind =
   | 'bridge'
   | 'train-line'
   | 'swimming-pool'
-  | 'festoon-lights';
+  | 'festoon-lights'
+  | 'cubicle-divider';
 const SIZED_OFFICE_KINDS: readonly string[] = [
   'room',
   // The Corridor (docs/specs/009-elements/corridor.md): its walls keep their thickness.
@@ -303,6 +308,8 @@ const SIZED_OFFICE_KINDS: readonly string[] = [
   'swimming-pool',
   // Festoon Lights (outdoor-lights.md): drawn to their size, the string sagging further the longer they are.
   'festoon-lights',
+  // The Cubicle Divider (cubicle-divider.md): a fabric panel drawn to its size along its longer side, as a Fence.
+  'cubicle-divider',
 ];
 /** The pieces drawn from a fixed grid (OFFICE_ART). */
 export type GridOfficeKind = Exclude<OfficeKind, SizedOfficeKind>;

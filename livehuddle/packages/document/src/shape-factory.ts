@@ -140,6 +140,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   'bollard-light': { width: 24, height: 48 },
   lantern: { width: 32, height: 52 },
   'garden-torch': { width: 24, height: 120 },
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md): a desk's width long, its feet's depth across.
+  'cubicle-divider': { width: 120, height: 24 },
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   pillar: { width: 48, height: 152 },
   column: { width: 64, height: 168 },
@@ -315,7 +317,9 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
     kind === 'train-line' ||
     kind === 'swimming-pool' ||
     // Festoon Lights (docs/specs/009-elements/outdoor-lights.md) are drawn to their size, stretched between two poles.
-    kind === 'festoon-lights'
+    kind === 'festoon-lights' ||
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md) is drawn to its size along its longer side.
+    kind === 'cubicle-divider'
   ) {
     return { ...base, label: '' };
   }

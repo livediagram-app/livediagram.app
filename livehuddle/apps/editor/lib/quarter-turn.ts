@@ -12,7 +12,13 @@ import {
 // swapping its sides about its middle (fence.md "One straight run per element"), so it runs the other way.
 
 /** Pieces that run along their longer side: a quarter turn swaps their width and height. */
-const RUNS: ReadonlySet<string> = new Set(['fence', 'garden-fence', 'garden-path']);
+// A Cubicle Divider (cubicle-divider.md "It turns") runs along its longer side as a Fence does.
+const RUNS: ReadonlySet<string> = new Set([
+  'fence',
+  'garden-fence',
+  'garden-path',
+  'cubicle-divider',
+]);
 
 /** Whether a piece turns a quarter at a time from the toolbar and the keys. */
 export function turnsAQuarter(el: Element): el is ShapeElement {

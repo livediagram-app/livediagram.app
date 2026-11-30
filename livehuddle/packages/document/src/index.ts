@@ -351,6 +351,7 @@ export * from './office-kitchen';
 export * from './office-restroom';
 export * from './office-lamps';
 export * from './office-outdoor-lights';
+export * from './office-cubicle';
 export * from './office-venue';
 // The workday pieces (docs/specs/009-elements/workday-pieces.md) and the office dog's legs.
 export * from './office-workday';

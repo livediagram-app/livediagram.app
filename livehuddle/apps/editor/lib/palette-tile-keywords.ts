@@ -121,6 +121,8 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'stage-curtains': 'stage curtains drapes theatre theater proscenium velvet backdrop show event',
   podium: 'podium lectern speaker microphone mic talk keynote stage presentation event',
   'nap-pod': 'nap pod sleep rest quiet focus lounger cocoon recharge wellbeing heads down',
+  'cubicle-divider':
+    'cubicle divider partition screen separator privacy panel office open plan desk',
   bed: 'bed single double sleep lie down rest bedroom suite hotel cabin lodge home duvet pillow',
   treadmill: 'treadmill running machine gym fitness exercise run walk break wellbeing',
   'weight-bench':

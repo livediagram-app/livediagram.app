@@ -127,6 +127,8 @@ export function fenceSegments(elements: readonly AvatarSceneElement[]): FenceSeg
     // walls' ends, which the padded reach rounds.
     if (el.shape === 'fence') out.push(padded(fenceLine(el), FENCE_PAD));
     else if (el.shape === 'garden-fence') out.push(padded(fenceLine(el), PICKET_PAD));
+    // livehuddle's Cubicle Divider (its cubicle-divider.md "How it walks"): its panel's run, as a Garden Fence's.
+    else if (el.shape === 'cubicle-divider') out.push(padded(fenceLine(el), PICKET_PAD));
     else if (el.shape === 'room') padAll(out, cutByDoors(roomWalls(el), doors), WALL_PAD);
     // A Corridor (docs/specs/009-elements/corridor.md): the walls down its sides, cut by its doors.
     else if (el.shape === 'corridor') padAll(out, cutByDoors(corridorWalls(el), doors), WALL_PAD);
