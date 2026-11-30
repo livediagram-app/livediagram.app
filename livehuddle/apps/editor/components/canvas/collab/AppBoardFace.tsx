@@ -149,7 +149,7 @@ function IdleBoard({
         show
         background={T.face}
       >
-        <AppLogo kind={kind} words={words} wall />
+        <AppLogo kind={kind} words={words} />
       </WallScreenSlot>
       <Header kind={kind} words={words} />
       <div
@@ -170,31 +170,28 @@ function IdleBoard({
   );
 }
 
-// The app's logo: its mark over its name, sized to the board's width (cq), or to the 3D page's own (`wall`, the page is
-// the area alone, so it is drawn larger to read from across the room).
-function AppLogo({
-  kind,
-  words,
-  wall = false,
-}: {
-  kind: AppBoardKind;
-  words: AppBoardWords;
-  wall?: boolean;
-}) {
-  const k = wall ? WALL_NOTE_SCALE : 1;
+// The app's logo: its mark over its name, sized to its own box (the flat board's area, or the 3D wall's page) by the
+// box's shorter side, so it always sits whole inside the face whatever the board's size, shape or wall (QA 2026-11-30:
+// sized by the board's width it overflowed the 3D page, its name cut off or running down the face).
+function AppLogo({ kind, words }: { kind: AppBoardKind; words: AppBoardWords }) {
   return (
-    <div
-      aria-hidden
-      className="absolute inset-0 flex flex-col items-center justify-center"
-      style={{ gap: cq(6 * k) }}
-    >
-      <AppBrandMark app={APP_BOARD_APP[kind]} style={{ width: cq(44 * k), height: cq(44 * k) }} />
-      <span
-        className="font-semibold tracking-tight text-slate-600"
-        style={{ fontSize: cq(15 * k) }}
+    <div aria-hidden className="absolute inset-0" style={{ containerType: 'size' }}>
+      <div
+        className="flex h-full w-full flex-col items-center justify-center"
+        style={{ gap: '5cqmin' }}
       >
-        {words.app}
-      </span>
+        <AppBrandMark
+          app={APP_BOARD_APP[kind]}
+          className="shrink-0"
+          style={{ width: '42cqmin', height: '42cqmin' }}
+        />
+        <span
+          className="whitespace-nowrap font-semibold leading-none tracking-tight text-slate-600"
+          style={{ fontSize: '13cqmin' }}
+        >
+          {words.app}
+        </span>
+      </div>
     </div>
   );
 }
