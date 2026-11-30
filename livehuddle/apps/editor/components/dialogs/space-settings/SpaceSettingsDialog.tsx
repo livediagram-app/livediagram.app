@@ -3,12 +3,15 @@
 // Space Settings (docs/specs/011-theme/space-settings.md; blueprint: docs/specs/011-theme/blueprints/space-settings.md):
 // one screen for a tab's Floor, Weather and Night & Day, a section at a time under a row of three tiles, in a body of
 // one steady height. Every change applies at once to this tab only; Copy to All Tabs gives the others the same.
+// On a desktop it is a popover hanging from the cluster's Space Settings button, the Space in full view beside it; on
+// a phone a drawer (the owner, 2026-11-30). With no button to hang from (the tab menu's row in Walk), a centred modal.
 // It reads no editor context (SpaceSettingsHost wires it), and is only ever mounted for an Editor.
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { tabTimeOfDayOf, tabWeatherOf, type Tab, type TabWeather } from '@livehuddle/document';
 import { HoverCard } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
+import { PopoverOrSheet } from '@liveworkspace/workbench/components/primitives/PopoverOrSheet';
 import { FloorGrid, type FloorChoice } from './FloorGrid';
 import { NightDaySection } from './NightDaySection';
 import { WeatherSection } from './WeatherSection';
@@ -69,6 +72,8 @@ export type SpaceSettingsDialogProps = {
   onClose: () => void;
   // The section shown first; Floor unless a test says otherwise.
   initialSection?: SpaceSettingsSection;
+  // The cluster's Space Settings button, to hang the popover from; none opens it as a centred modal.
+  anchor?: HTMLElement | null;
 };
 
 export function SpaceSettingsDialog({
@@ -85,6 +90,7 @@ export function SpaceSettingsDialog({
   onCopyToAllTabs,
   onClose,
   initialSection = 'floor',
+  anchor = null,
 }: SpaceSettingsDialogProps) {
   const titleId = useId();
   const baseId = useId();
@@ -104,23 +110,8 @@ export function SpaceSettingsDialog({
     document.getElementById(`${baseId}-tab-${next.id}`)?.focus();
   };
 
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      titleId={titleId}
-      size="3xl"
-      // The Space stays in view on a desktop, so each change is seen as it is made; a phone gets a bottom sheet.
-      backdrop="desktop-light"
-      phoneSheet
-    >
-      <HeroDialogHeader
-        art={spaceSettingsHeroArt}
-        titleId={titleId}
-        title="Space Settings"
-        subtitle={`For ${tabName} only. Copy them to every tab of the Space below.`}
-        onClose={onClose}
-      />
+  const content = (
+    <>
       <div
         role="tablist"
         aria-label="Space Settings sections"
@@ -192,6 +183,64 @@ export function SpaceSettingsDialog({
           </button>
         </HoverCard>
       </div>
+    </>
+  );
+  const hero = (
+    <HeroDialogHeader
+      art={spaceSettingsHeroArt}
+      titleId={titleId}
+      title="Space Settings"
+      subtitle={`For ${tabName} only. Copy them to every tab of the Space below.`}
+      onClose={onClose}
+    />
+  );
+  if (anchor)
+    return (
+      <PopoverOrSheet
+        anchor={anchor}
+        name="Space Settings"
+        width={600}
+        align="end"
+        onClose={onClose}
+      >
+        {(sheet) => (
+          <div
+            role="group"
+            aria-labelledby={titleId}
+            className={`flex min-h-0 flex-col ${sheet ? '' : 'max-h-[min(44rem,calc(100vh-7rem))]'}`}
+          >
+            {sheet ? (
+              hero
+            ) : (
+              <div className="px-4 pt-4 sm:px-5">
+                <h2
+                  id={titleId}
+                  className="text-base font-semibold text-slate-900 dark:text-slate-100"
+                >
+                  Space Settings
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  For {tabName} only. Copy them to every tab of the Space below.
+                </p>
+              </div>
+            )}
+            {content}
+          </div>
+        )}
+      </PopoverOrSheet>
+    );
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      titleId={titleId}
+      size="3xl"
+      // The Space stays in view on a desktop, so each change is seen as it is made; a phone gets a bottom sheet.
+      backdrop="desktop-light"
+      phoneSheet
+    >
+      {hero}
+      {content}
     </Dialog>
   );
 }

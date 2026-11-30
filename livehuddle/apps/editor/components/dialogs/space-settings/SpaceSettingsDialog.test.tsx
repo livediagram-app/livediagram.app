@@ -150,3 +150,43 @@ describe('SpaceSettingsDialog', () => {
     ).toBe(true);
   });
 });
+
+// The owner, 2026-11-30: a popover on a desktop, a drawer on a phone, hanging from the cluster's button.
+describe('SpaceSettingsDialog from its button', () => {
+  function media(matches: boolean) {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches,
+          media: query,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          addListener: () => undefined,
+          removeListener: () => undefined,
+        }) as unknown as MediaQueryList,
+    );
+  }
+  function button() {
+    const el = document.createElement('button');
+    document.body.append(el);
+    return el;
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is a popover with no modal on a desktop, its sections and Copy to All Tabs inside', () => {
+    media(false);
+    open({ anchor: button() });
+    expect(document.querySelector('[role="dialog"][aria-modal="true"]')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Space Settings' })).toBeTruthy();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+    expect(screen.getByRole('button', { name: /Copy to All Tabs/ })).toBeTruthy();
+  });
+
+  it('is a drawer on a phone', () => {
+    media(true);
+    open({ anchor: button() });
+    expect(document.querySelector('[data-popover-sheet]')).toBeTruthy();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
+  });
+});

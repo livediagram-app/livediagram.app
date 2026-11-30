@@ -5,7 +5,7 @@
 // Tabs. The tab menu's row and the cluster's button both set the one flag. Nothing for a session that may not change
 // the settings: the flag drops if the role does, so the screen never outlives the right to use it.
 import dynamic from 'next/dynamic';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { floorChoiceOf } from '@/lib/floor-preview';
@@ -44,7 +44,19 @@ export function SpaceSettingsHost() {
   useEffect(() => {
     if (shown) track('UI', 'Opened', 'SpaceSettings');
   }, [shown]);
-  if (!shown) return null;
+  // The cluster's Space Settings button when it is up (Edit), so the screen hangs from it as a popover; found once it
+  // opens, null (a centred modal) when the tab menu opened it with no button on screen.
+  const [anchor, setAnchor] = useState<HTMLElement | null | undefined>(undefined);
+  useEffect(() => {
+    setAnchor(
+      shown
+        ? document.querySelector<HTMLElement>(
+            '[data-dock-button][data-tour-id="space-settings"], [data-tour-id="space-settings"] [data-dock-button]',
+          )
+        : undefined,
+    );
+  }, [shown]);
+  if (!shown || anchor === undefined) return null;
   const backdrop = resolveTabBackdrop(activeTab, appearance);
   const alwaysDaylight = userPreferences.alwaysDaylight === true;
   return (
@@ -64,6 +76,7 @@ export function SpaceSettingsHost() {
       onSetTimeOfDay={setTabTimeOfDay}
       onCopyToAllTabs={() => void copySpaceSettingsToAllTabs()}
       onClose={() => setSpaceSettingsOpen(false)}
+      anchor={anchor}
     />
   );
 }

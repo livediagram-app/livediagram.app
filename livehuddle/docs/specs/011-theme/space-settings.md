@@ -28,14 +28,17 @@ The [Tab Style dialog](canvas-and-theme-dialog.md) stays gone: no themes, looks,
 
 ## The screen
 
-A centred modal (a sheet on a phone) with the
+On a desktop a popover hanging from the cluster's **Space Settings** button, the Space in full view beside it (its
+title and line in a plain header, no art); a second press on the button closes it. On a phone a drawer from the foot of
+the screen. Opened from the tab menu's row with no button on screen (Walk), a centred modal (the owner, 2026-11-30).
+The drawer and the modal carry the
 [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md) and its own art: a floor of
 tiles in perspective under a sun and a drifting cloud, the sun in the accent rising into place, motion allowing. The
 title is **Space Settings**, its line "For <tab name> only. Copy them to every tab of the Space below."
 
 - **Three sections**, as a row of three tiles with glyphs under the header: **Floor**, **Weather** and
   **Night & Day**. One shows at a time; Floor first. The body keeps one steady height whichever is shown (it scrolls
-  inside on a short screen), so the dialog never jumps.
+  inside on a short screen), so the screen never jumps.
 - **Floor**: the fifteen floors as picture tiles, exactly as [Floors](floors.md#the-floors) lists and draws them (three
   across on a phone, five on a desktop), the tab's floor ringed.
 - **Weather**: five tiles with glyphs, the tab's choice ringed:

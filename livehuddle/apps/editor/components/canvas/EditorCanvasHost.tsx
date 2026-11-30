@@ -238,7 +238,7 @@ export function EditorCanvasHost() {
         // Participant's or a Viewer's.
         onOpenSpaceSettings={
           canChangeSpaceSettings({ level: can.level, readOnly: isReadOnly })
-            ? () => setSpaceSettingsOpen(true)
+            ? () => setSpaceSettingsOpen((open) => !open)
             : undefined
         }
         spaceSettingsOpen={spaceSettingsOpen}
