@@ -366,18 +366,19 @@ type FootprintBoxes = {
 // one walks", Work Tracker #609), as fractions of each drawing's grid. The car park: the kerb along its back and the two
 // parked cars, each car's box out to the piece's edge (so car parks side by side still join at their cars), the empty
 // middle bay open from the side away from the kerb. The stage curtains: each drape's hem, where it meets the floor;
-// one drawing at every facing.
+// one drawing at every facing. Each car's box is a life-size car long (CAR_LENGTH, 92 px: the road's car, Work Tracker
+// 1547), from its kerb.
 export const OFFICE_FOOTPRINT_BOXES: Partial<Record<string, FootprintBoxes>> = {
   'car-park': {
     front: [
       { x0: 0, x1: 1, y0: 18 / 128, y1: 31 / 128 },
-      { x0: 0, x1: 76 / 240, y0: 36 / 128, y1: 120 / 128 },
-      { x0: 164 / 240, x1: 1, y0: 36 / 128, y1: 120 / 128 },
+      { x0: 0, x1: 76 / 240, y0: 33 / 128, y1: 125 / 128 },
+      { x0: 164 / 240, x1: 1, y0: 33 / 128, y1: 125 / 128 },
     ],
     back: [
       { x0: 0, x1: 1, y0: 104 / 128, y1: 122 / 128 },
-      { x0: 0, x1: 76 / 240, y0: 28 / 128, y1: 104 / 128 },
-      { x0: 164 / 240, x1: 1, y0: 28 / 128, y1: 104 / 128 },
+      { x0: 0, x1: 76 / 240, y0: 12 / 128, y1: 104 / 128 },
+      { x0: 164 / 240, x1: 1, y0: 12 / 128, y1: 104 / 128 },
     ],
     side: [
       { x0: 106 / 128, x1: 126 / 128, y0: 0, y1: 1 },

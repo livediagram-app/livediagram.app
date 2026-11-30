@@ -1,16 +1,13 @@
 // Real 3D's Road (docs/specs/009-elements/road.md): its two kerbs, standing a little proud of the asphalt (the
 // carriageway and its lines are the floor's flat drawing), and the traffic's car, built once with its body apart from
 // the parts that keep their colour, so one instanced mesh tints every car's body. Pure: no three.js, no DOM.
-import { ROAD_KERB, ROAD_TONES } from '@livehuddle/document';
+import { CAR_LENGTH, CAR_WIDTH, ROAD_KERB, ROAD_TONES } from '@livehuddle/document';
 import { parseColour } from '../mesh-builder';
 import { Builder, RISE, type ModelTable } from './kit';
 import { car } from './rounded';
 
 /** How high a kerb stands as built (about 3 canvas px as the pieces rise). */
 export const KERB_Z = 2.2;
-/** The traffic's car, canvas px: across and nose to tail (road-traffic.ts drives it). */
-export const CAR_WIDTH = 48;
-export const CAR_LENGTH = 92;
 
 const KERB = parseColour(ROAD_TONES.kerb);
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildModel } from './models';
 import { pieceFrame } from './piece-frame';
-import { CAR_LENGTH, CAR_WIDTH, KERB_Z, roadCar } from './models/road';
+import { CAR_LENGTH, CAR_WIDTH } from '@livehuddle/document';
+import { KERB_Z, roadCar } from './models/road';
 import { RISE } from './models/kit';
 
 // The Road's 3D parts (docs/specs/009-elements/road.md "The piece", "Traffic").
@@ -65,4 +66,50 @@ describe('the road model', () => {
       expect(zMax).toBeCloseTo(KERB_Z, 3);
       expect(longest).toBeCloseTo(Math.max(f.W, f.D), 0);
     });
+});
+
+// One life-size car on the road and in a Car Park's bay (docs/specs/009-elements/venue-pieces.md "Car Park"): the
+// parked car is the road's car, never a smaller one.
+describe('the car park cars', () => {
+  // Across, nose to tail and up, of the corners above `z` (over the kerb and the wheel stop) whose x passes `keep`.
+  const span = (p: ArrayLike<number>, keep: (x: number) => boolean, z: number) => {
+    const lo = [Infinity, Infinity, Infinity];
+    const hi = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < p.length; i += 3) {
+      if (p[i + 2]! <= z || !keep(p[i]!)) continue;
+      for (let k = 0; k < 3; k++) {
+        lo[k] = Math.min(lo[k]!, p[i + k]!);
+        hi[k] = Math.max(hi[k]!, p[i + k]!);
+      }
+    }
+    return [hi[0]! - lo[0]!, hi[1]! - lo[1]!, hi[2]!];
+  };
+
+  it('parks the road car itself, at every facing: the same width, length and height', () => {
+    const { body, trim } = roadCar();
+    const road = span(
+      new Float32Array([...body.positions, ...trim.positions]),
+      () => true,
+      4 * RISE,
+    );
+    for (const facing of ['n', 's', 'e', 'w'] as const) {
+      const side = facing === 'e' || facing === 'w';
+      const f = pieceFrame({
+        id: 'p',
+        shape: 'car-park',
+        x: 0,
+        y: 0,
+        width: side ? 128 : 240,
+        height: side ? 240 : 128,
+        chairFacing: facing,
+      });
+      const m = buildModel('car-park', { f, t: {} as never, seats: [] });
+      // In the model's own frame, the left car is the one at negative x; a model is built unrisen (the scene rises
+      // it), the road car risen.
+      const parked = span(m.positions, (x) => x < 0, 4);
+      expect(parked[0], facing).toBeCloseTo(road[0]!, 1);
+      expect(parked[1], facing).toBeCloseTo(road[1]!, 1);
+      expect(parked[2]! * RISE, facing).toBeCloseTo(road[2]!, 1);
+    }
+  });
 });

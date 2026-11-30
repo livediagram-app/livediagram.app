@@ -2,6 +2,7 @@
 // curved, turned and bent rather than stacked: the Car Park's cars, the Bike Rack's bikes and hoops, the Fountain
 // and the Garden Umbrella. Each in its drawing's colours (packages/document office-venue.ts, office-social.ts), at its
 // drawing's size. Pure: no three.js, no DOM.
+import { CAR_LENGTH, CAR_WIDTH } from '@livehuddle/document';
 import { shade, type Rgb, type Vec3 } from '../mesh-builder';
 import type { Builder } from './kit';
 import { mix, type ModelTable } from './kit';
@@ -335,28 +336,17 @@ export const ROUNDED_MODELS: ModelTable = {
 
   'car-park': (m, { f }) => {
     // Only the cars stand: the tarmac, its bay lines and kerb lie flat in the floor (the drawing's flat row). A red
-    // car in the left bay and a blue one in the right, nose out; the middle bay empty but for its wheel stop.
-    const { x0, y0, x1, y1 } = f.foot;
-    const W = x1 - x0;
-    const D = y1 - y0;
-    const at = (u: number) => x0 + W * u;
-    const by0 = y0 + D * (36 / 128);
-    const by1 = y0 + D * (120 / 128);
-    const l = by1 - by0;
-    const w = Math.min(W * (60 / 240), l * 0.56);
-    m.rounded(x0, y0 + D * (18 / 128), 0, x1, y0 + D * (31 / 128), 3, CONCRETE, 1);
-    m.rounded(
-      at(98 / 240),
-      y0 + D * (40 / 128),
-      0,
-      at(142 / 240),
-      y0 + D * (46 / 128),
-      2.4,
-      CONCRETE,
-      1,
-    );
-    car(m, at(44 / 240), (by0 + by1) / 2, w, l * 0.94, 0xd23030, 0x942020);
-    car(m, at(196 / 240), (by0 + by1) / 2, w, l * 0.94, 0x386ad8, 0x1f3b89);
+    // car in the left bay and a blue one in the right, nose out, each the road's own life-size car (CAR_WIDTH x
+    // CAR_LENGTH, venue-pieces.md "Car Park"), its tail up to the kerb; the middle bay empty but for its wheel stop.
+    // Laid out on the drawing's 240 x 128 grid, so a turned car park (its box its front's turned) is the same piece.
+    const X = (u: number) => -f.W / 2 + f.W * (u / 240);
+    const Y = (v: number) => -f.D / 2 + f.D * (v / 128);
+    m.rounded(-f.W / 2, Y(18), 0, f.W / 2, Y(31), 3, CONCRETE, 1);
+    m.rounded(X(98), Y(40), 0, X(142), Y(46), 2.4, CONCRETE, 1);
+    const l = Math.min(CAR_LENGTH, Y(127) - Y(33));
+    const cy = Y(33) + l / 2;
+    car(m, X(44), cy, CAR_WIDTH, l, 0xd23030, 0x942020);
+    car(m, X(196), cy, CAR_WIDTH, l, 0x386ad8, 0x1f3b89);
   },
 
   'bike-rack': (m, { f }) => {

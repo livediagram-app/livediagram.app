@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { createShape } from './shape-factory';
 import { isGridOfficeShape, isOfficeShape, OFFICE_ART, poolDeck } from './office';
-import { OFFICE_VENUE_ART, POOL_FILL, swimmingPoolParts, VENUE_TONES } from './office-venue';
+import {
+  CAR_LENGTH,
+  CAR_WIDTH,
+  OFFICE_VENUE_ART,
+  POOL_FILL,
+  swimmingPoolParts,
+  VENUE_TONES,
+} from './office-venue';
 import { svgBoxed } from './svg-render';
 import { isValidElement } from './validate';
 import type { FurniturePart } from './seating';
@@ -86,6 +93,24 @@ describe('the venue pieces', () => {
         .filter((_, i) => i % 2 === 0)
         .every((x) => x >= 360 - 68),
     ).toBe(true);
+  });
+
+  it("draws the car park's side-on cars the road's life-size car long, inside the piece, out of the kerb", () => {
+    const side = OFFICE_ART['car-park'].side;
+    const bodies = side.parts.filter(
+      (p): p is Extract<FurniturePart, { tag: 'rect' }> =>
+        p.tag === 'rect' &&
+        p.role === 'panel' &&
+        (p.fill === VENUE_TONES.carRed || p.fill === VENUE_TONES.carBlue),
+    );
+    expect(bodies).toHaveLength(2);
+    for (const b of bodies) {
+      expect(b.w).toBe(CAR_LENGTH);
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      // The kerb's face starts at 108.
+      expect(b.x + b.w).toBeLessThanOrEqual(108);
+    }
+    expect(CAR_WIDTH).toBeLessThan(76 - 8);
   });
 
   it('is an office kind the canvas and the export both paint', () => {

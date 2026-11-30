@@ -3,7 +3,7 @@
 // whose clock agrees sees the same cars with nothing sent. Pure: no three.js, no DOM, nothing allocated per call but
 // what the caller hands in.
 import { roadKerb, roadRun, type Element } from '@livehuddle/document';
-import { CAR_LENGTH } from './models/road';
+import { CAR_LENGTH } from '@livehuddle/document';
 
 /** Each lane's timeline is cut into slots this long (s); a slot sets off at most one car. */
 const SLOT_S = 7;
