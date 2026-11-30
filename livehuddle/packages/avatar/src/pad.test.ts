@@ -129,6 +129,18 @@ describe('freePadSpot', () => {
   const gap = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     Math.hypot(a.x - b.x, a.y - b.y);
 
+  it('takes the spot with the most room when a crowd leaves none free', () => {
+    // Everyone 20 px apart across the pad and round it: no spot has a full gap, so the roomiest one wins.
+    const crowd: { x: number; y: number }[] = [];
+    for (let dx = -100; dx <= 100; dx += 20)
+      for (let dy = -60; dy <= 60; dy += 20) crowd.push({ x: core.x + dx, y: core.y + dy });
+    const room = (at: { x: number; y: number }) => Math.min(...crowd.map((o) => gap(o, at)));
+    const at = freePadSpot(p, crowd);
+    expect(at).not.toEqual(core);
+    expect(room(at)).toBeGreaterThan(room(core));
+    expect(room(at)).toBeLessThan(PAD_SPOT_GAP);
+  });
+
   it('is the core while nobody stands there, or only far off', () => {
     expect(freePadSpot(p, [])).toEqual(core);
     expect(freePadSpot(p, [{ x: core.x + 200, y: core.y }])).toEqual(core);
