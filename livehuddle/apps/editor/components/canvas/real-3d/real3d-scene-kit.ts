@@ -54,8 +54,6 @@ export function deviceHints(renderer: THREE.WebGLRenderer | undefined): DeviceHi
 }
 /** How long after the last movement the scene counts as calm and drops to 30 frames a second. */
 export const CALM_AFTER_MS = 600;
-/** Walking below this zoom you are looking round the Space: every room's camera-side walls are down, as editing. */
-export const OVERVIEW_ZOOM = 0.9;
 /** The walker's box: where its feet are inside it, per unit of scale (walk.ts avatarBox). */
 export const FEET_X = 13 * SPRITE_UNIT;
 export const FEET_Y = 56 + 80;
