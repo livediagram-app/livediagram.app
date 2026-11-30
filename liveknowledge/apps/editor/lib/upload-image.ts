@@ -87,7 +87,13 @@ async function withSniffedType(file: File): Promise<File> {
 // Runs the full upload flow for one file picked by the user (via
 // drop, paste, or file input). Returns the uploaded image + the
 // dedupe flag the picker uses to flash "already in your gallery".
-export async function uploadImageFile(ownerId: string, picked: File): Promise<UploadResult> {
+// `itemId`: the item the picture is for, so the api puts it in that item's team's gallery when it is a team's
+// (liveworkspace/docs/specs/006-media/media.md "Team galleries").
+export async function uploadImageFile(
+  ownerId: string,
+  picked: File,
+  itemId: string | null = null,
+): Promise<UploadResult> {
   const file = await withSniffedType(picked);
   validateImageFile(file);
   const bytes = await file.arrayBuffer();
@@ -108,6 +114,7 @@ export async function uploadImageFile(ownerId: string, picked: File): Promise<Up
       width: dims.width,
       height: dims.height,
       originalName: file.name,
+      itemId,
     });
   } catch (e) {
     const mapped = e instanceof ApiError && e.code ? UPLOAD_ERROR_MESSAGES[e.code] : undefined;
@@ -159,7 +166,7 @@ export async function addImageFileForDocument(
   file: File,
 ): Promise<UploadResult> {
   if (documentId && isOfflineIdSync(documentId)) return embedImageFile(file);
-  return uploadImageFile(ownerId, file);
+  return uploadImageFile(ownerId, file, documentId);
 }
 
 // Decode width / height via a transient <img>. The browser parses

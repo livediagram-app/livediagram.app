@@ -125,7 +125,7 @@ export function LibraryPaletteTab({
   useEffect(() => ensureLoaded?.(), [ensureLoaded]);
   if (!library) return null;
   const { state, notice } = library;
-  const groups = libraryGroups(state.items, state.teams, query);
+  const groups = libraryGroups(state.items, state.teams, query, library.spaceTeamId);
   const place = async (item: LibraryItemSummary) => {
     const held = await library.place(item);
     if (held) onInsert(held);

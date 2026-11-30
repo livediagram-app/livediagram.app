@@ -491,6 +491,28 @@ describe('Save to Library', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it("on a team's item, lists that team first in the palette and starts Save there", async () => {
+    const api = fakeApi();
+    render(
+      <LibraryProvider api={api} spaceTeamId="t2">
+        <SaveToLibraryButton draft={() => DRAFT} className="btn" multiple />
+        <Palette onInsert={vi.fn()} />
+      </LibraryProvider>,
+    );
+    await screen.findByText('Badge');
+    const headings = screen.getAllByRole('heading').map((h) => h.textContent);
+    expect(headings.findIndex((h) => h?.includes('Brand'))).toBeLessThan(
+      headings.findIndex((h) => h?.includes('Personal')),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save selected elements to Library' }));
+    const brand = await screen.findByRole('radio', { name: /Brand/ });
+    expect((brand as HTMLInputElement).checked).toBe(true);
+    const radios = screen
+      .getAllByRole('radio')
+      .map((r) => r.getAttribute('aria-label') ?? r.closest('label')?.textContent);
+    expect(radios[0]).toMatch(/Brand/);
+  });
+
   it('asks for the list again on each opening, so a team joined since offers itself', async () => {
     let teams = LIST.teams;
     const api = fakeApi({ list: vi.fn(async () => ({ ...LIST, teams })) });

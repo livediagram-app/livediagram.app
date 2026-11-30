@@ -49,6 +49,8 @@ export function EditorLibraryProvider({
   const toast = useToast();
   // Where the canvas shows a picture from, so a save sends its small copies for the tile (libraries.md "Pictures").
   const editor = useOptionalEditorContext();
+  // The open item's team leads the palette and Save to Library (libraries.md "In the Explorer").
+  const spaceTeamId = editor?.documentTeamId ?? null;
   const documentId = editor?.documentId ?? undefined;
   const shareCode = editor?.sessionShareCode ?? null;
   const pictures = useMemo(
@@ -92,6 +94,7 @@ export function EditorLibraryProvider({
       api={api}
       localItems={localItems}
       pictures={pictures}
+      spaceTeamId={spaceTeamId}
       onSaved={librarySaved}
       onPlaced={libraryPlaced}
       onPlaceFailed={toast.error}

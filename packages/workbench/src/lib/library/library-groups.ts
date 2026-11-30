@@ -47,10 +47,13 @@ function narrowed(group: LibraryGroup, q: string): LibraryGroup | null {
   return folders.length > 0 ? { ...group, folders } : null;
 }
 
+// `spaceTeamId`: the open item's team (libraries.md "In the Explorer": the palette puts the item's space first), whose
+// group leads; then Personal, then the other teams. Null (a person's own item) keeps Personal first.
 export function libraryGroups(
   items: readonly LibraryItemSummary[],
   teams: readonly LibraryTeam[],
   query = '',
+  spaceTeamId: string | null = null,
 ): LibraryGroup[] {
   const personal = items.filter((i) => i.scope === 'personal');
   const groups: LibraryGroup[] = [];
@@ -76,6 +79,8 @@ export function libraryGroups(
       folders: foldersOf(held),
     });
   }
+  const lead = spaceTeamId ? groups.findIndex((g) => g.teamId === spaceTeamId) : -1;
+  if (lead > 0) groups.unshift(...groups.splice(lead, 1));
   const q = query.trim().toLowerCase();
   return groups.flatMap((g) => narrowed(g, q) ?? []);
 }

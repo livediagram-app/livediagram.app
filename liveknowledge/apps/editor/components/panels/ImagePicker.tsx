@@ -10,6 +10,7 @@ import { useConfirm } from '@liveworkspace/workbench/hooks/ui/useConfirm';
 import { useImageGallery } from '@/hooks/ui/useImageGallery';
 import { GalleryEmpty } from '@liveworkspace/workbench/components/panels/GalleryEmpty';
 import { GalleryLoading } from '@liveworkspace/workbench/components/panels/GalleryLoading';
+import { PickerGallerySections } from '@liveworkspace/workbench/components/panels/PickerGallerySections';
 import { GalleryImageButton } from '@/components/panels/GalleryImageButton';
 import { ImageDropZone } from '@/components/canvas/ImageDropZone';
 import { ImageSearchPane } from '@/components/panels/ImageSearchPane';
@@ -228,19 +229,28 @@ function GalleryGrid({
   if (gallery.length === 0) {
     return <GalleryEmpty description="Drop one in the Upload tab and it will show up here." />;
   }
+  // On a team's item, the team's pictures first and then the person's own (liveworkspace/docs/specs/006-media/media.md
+  // "Team galleries"); a team's picture has no Delete here, as only its admins delete one, in the Explorer.
   return (
-    <ul className="grid max-h-72 grid-cols-4 gap-2 overflow-y-auto">
-      {gallery.map((image) => (
-        <GalleryTile
-          key={image.id}
-          ownerId={ownerId}
-          documentId={documentId}
-          image={image}
-          onSelect={() => onSelect(image)}
-          onDelete={() => onDelete(image)}
-        />
-      ))}
-    </ul>
+    <div className="max-h-72 overflow-y-auto">
+      <PickerGallerySections
+        gallery={gallery}
+        renderTiles={(images, { team }) => (
+          <ul className="grid grid-cols-4 gap-2">
+            {images.map((image) => (
+              <GalleryTile
+                key={image.id}
+                ownerId={ownerId}
+                documentId={documentId}
+                image={image}
+                onSelect={() => onSelect(image)}
+                onDelete={team ? undefined : () => onDelete(image)}
+              />
+            ))}
+          </ul>
+        )}
+      />
+    </div>
   );
 }
 
@@ -255,7 +265,8 @@ function GalleryTile({
   documentId: string;
   image: ImageSummary;
   onSelect: () => void;
-  onDelete: () => void;
+  // Absent for a team's picture: only the team's admins delete one, in the Explorer.
+  onDelete?: () => void;
 }) {
   return (
     <li className="group relative">
@@ -266,14 +277,16 @@ function GalleryTile({
         onClick={onSelect}
         ariaLabel={`Use ${image.originalName ?? 'image'}`}
       />
-      <button
-        type="button"
-        onClick={onDelete}
-        aria-label={`Delete ${image.originalName ?? 'image'}`}
-        className="absolute right-1 top-1 hidden rounded bg-white/90 p-1 text-slate-500 shadow transition hover:bg-slate-100 hover:text-slate-700 group-hover:block focus-visible:block [@media(hover:none)]:block dark:bg-slate-900/90 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-      >
-        <TrashIcon />
-      </button>
+      {onDelete ? (
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label={`Delete ${image.originalName ?? 'image'}`}
+          className="absolute right-1 top-1 hidden rounded bg-white/90 p-1 text-slate-500 shadow transition hover:bg-slate-100 hover:text-slate-700 group-hover:block focus-visible:block [@media(hover:none)]:block dark:bg-slate-900/90 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        >
+          <TrashIcon />
+        </button>
+      ) : null}
     </li>
   );
 }

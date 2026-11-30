@@ -48,6 +48,17 @@ describe('libraryGroups', () => {
     ]);
   });
 
+  it("puts the open item's team first when it has items, else keeps Personal first", () => {
+    expect(libraryGroups(items, TEAMS, '', 't2').map((g) => g.label)).toEqual([
+      'Brand',
+      'Personal',
+    ]);
+    expect(libraryGroups(items, TEAMS, '', 't1').map((g) => g.label)).toEqual([
+      'Personal',
+      'Brand',
+    ]);
+  });
+
   it('keeps a matching group or folder whole, else the matching items', () => {
     expect(libraryGroups(items, TEAMS, 'brand').map((g) => g.label)).toEqual(['Brand']);
     const aws = libraryGroups(items, TEAMS, 'aws');

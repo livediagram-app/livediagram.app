@@ -44,6 +44,8 @@ export type LibrarySaveDraft = LibraryInsertItem<unknown> & {
 
 export type LibraryContextValue = {
   state: LibraryState;
+  // The open item's team, whose group the palette shows first (libraries.md "In the Explorer"); null on a person's own.
+  spaceTeamId: string | null;
   // The last refusal, in words, until the next action.
   notice: string | null;
   reload: () => void;
@@ -86,6 +88,9 @@ type LibraryProviderProps = {
   onPlaceFailed?: (message: string) => void;
   // Where the editor shows a picture from, so a save sends its small copies for the tile (libraries.md "Pictures").
   pictures?: LibraryPictureSource;
+  // The open item's team (null or absent on a person's own item): its group leads the palette and Save to Library
+  // starts on it (libraries.md "In the Explorer").
+  spaceTeamId?: string | null;
   children: React.ReactNode;
 };
 
@@ -103,6 +108,7 @@ function LoadedLibraryProvider({
   onPlaced,
   onPlaceFailed,
   pictures,
+  spaceTeamId = null,
   children,
 }: LibraryProviderProps) {
   const [remote, setRemote] = useState<LibraryState>(EMPTY);
@@ -200,6 +206,7 @@ function LoadedLibraryProvider({
     () =>
       api && {
         state,
+        spaceTeamId,
         notice,
         reload,
         ensureLoaded,
@@ -220,7 +227,7 @@ function LoadedLibraryProvider({
         remove: async (item) =>
           (await attempt(async () => api.remove(item.id).then(() => true))) === true,
       },
-    [api, attempt, ensureLoaded, notice, place, reload, state],
+    [api, attempt, ensureLoaded, notice, place, reload, spaceTeamId, state],
   );
 
   const save = useCallback(
@@ -255,6 +262,7 @@ function LoadedLibraryProvider({
         suggestedTitle={draft?.suggestedTitle ?? ''}
         teams={state.teams}
         items={state.items}
+        spaceTeamId={spaceTeamId}
         onClose={() => setDraft(null)}
         onSave={save}
       />
