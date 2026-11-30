@@ -3294,9 +3294,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "link": {
         "$ref": "#/components/schemas/ElementLink"
       },
-      "locked": {
-        "type": "boolean"
-      },
       "naturalHeight": {
         "type": "number"
       },
@@ -3416,6 +3413,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "cli"
         ],
         "type": "string"
+      },
+      "team": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
       },
       "width": {
         "type": "number"
@@ -3771,9 +3784,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "link": {
         "$ref": "#/components/schemas/ElementLink"
-      },
-      "locked": {
-        "type": "boolean"
       },
       "meta": {
         "$ref": "#/components/schemas/LinkCardMeta"
@@ -4833,9 +4843,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "link": {
         "$ref": "#/components/schemas/ElementLink"
       },
-      "locked": {
-        "type": "boolean"
-      },
       "note": {
         "type": "string"
       },
@@ -5183,9 +5190,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "liveTab": {
         "$ref": "#/components/schemas/LiveTab"
-      },
-      "locked": {
-        "type": "boolean"
       },
       "marker": {
         "$ref": "#/components/schemas/ShapeMarker"
@@ -5931,9 +5935,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "link": {
         "$ref": "#/components/schemas/ElementLink"
-      },
-      "locked": {
-        "type": "boolean"
       },
       "note": {
         "type": "string"
@@ -6866,9 +6867,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "link": {
         "$ref": "#/components/schemas/ElementLink"
-      },
-      "locked": {
-        "type": "boolean"
       },
       "note": {
         "type": "string"

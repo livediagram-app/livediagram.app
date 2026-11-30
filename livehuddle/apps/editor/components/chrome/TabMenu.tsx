@@ -5,7 +5,7 @@ import {
 } from '@liveworkspace/workbench/components/chrome/TabMenu';
 import { MenuActionRow } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { lucideCalendarClock } from '@liveworkspace/icons/lucide';
-import { CountBadge, LockIcon, lucideGlyph } from '@livehuddle/ui';
+import { lucideGlyph } from '@livehuddle/ui';
 import { AddTabToDocumentDialog } from '@/components/dialogs/TabOrganiseDialogs';
 import { SpaceSettingsGlyph } from '@/components/dialogs/space-settings/space-settings-glyphs';
 import { useSplitViewContext } from '@/components/split/SplitViewContext';
@@ -25,7 +25,6 @@ export function TabMenu({
   onOpenAttendance,
   onOpenSpaceSettings,
   attendanceOnly = false,
-  unlockAll,
   ...menu
 }: Omit<TabMenuBindingProps, 'locked' | 'onToggleLock'> &
   TabMenuCopyToProps & {
@@ -35,27 +34,11 @@ export function TabMenu({
     // Space Settings (docs/specs/011-theme/space-settings.md "Where it opens"): an Editor's alone; absent, no row.
     onOpenSpaceSettings?: (() => void) | undefined;
     attendanceOnly?: boolean;
-    // The canvas menu's Unlock All Elements (docs/specs/008-canvas/element-locking.md "Finding and unlocking it"):
-    // given only to the canvas right-click, and only while something on the tab is locked.
-    unlockAll?: { count: number; onUnlock: () => void } | undefined;
   }) {
   const split = useSplitViewContext();
   const attendanceRow = onOpenAttendance ? (
     <MenuActionRow plain icon={<AttendanceIcon />} label="Attendance" onClick={onOpenAttendance} />
   ) : null;
-  const unlockRow =
-    unlockAll && unlockAll.count > 0 ? (
-      <MenuActionRow
-        plain
-        icon={<LockIcon size={16} closed={false} />}
-        label="Unlock All Elements"
-        aside={<CountBadge count={unlockAll.count} />}
-        onClick={() => {
-          unlockAll.onUnlock();
-          menu.onClose();
-        }}
-      />
-    ) : null;
   const settingsRow = onOpenSpaceSettings ? (
     <MenuActionRow
       plain
@@ -68,10 +51,9 @@ export function TabMenu({
     />
   ) : null;
   const ownRows =
-    settingsRow || attendanceRow || unlockRow ? (
+    settingsRow || attendanceRow ? (
       <>
         {settingsRow}
-        {unlockRow}
         {attendanceRow}
       </>
     ) : null;

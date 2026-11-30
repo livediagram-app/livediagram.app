@@ -589,15 +589,6 @@ export const ELEMENT_OPTIONS_TOGGLED = chart(
   { typeIn: (t) => !TIMER_PIECE_TOGGLES.includes(t ?? '') },
 );
 
-// Element locking (livehuddle/docs/specs/008-canvas/element-locking.md).
-export const ELEMENTS_LOCKED = chart(
-  'Element',
-  'Locked',
-  'Locked & Unlocked',
-  'Elements locked in place, or unlocked one at a time or all at once.',
-  { actionIn: ['Unlocked'] },
-);
-
 export const ELEMENT_ACTIONS_USED = chart(
   'Element',
   'Used',
@@ -644,7 +635,6 @@ export const ELEMENT_EDITING: MetricStack = {
     ELEMENTS_COPIED,
     ELEMENTS_REORDERED,
     ELEMENT_OPTIONS_TOGGLED,
-    ELEMENTS_LOCKED,
     ELEMENT_ACTIONS_USED,
     IMAGE_SEARCHES,
     IMAGE_SEARCH_PICKS,

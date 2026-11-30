@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useEdgeAwarePlacement } from '@liveworkspace/workbench/hooks/canvas/useEdgeAwarePlacement';
 import { FloatingTitle } from '@liveworkspace/workbench/components/chrome/FloatingTitle';
-import { DuplicateIcon, LockIcon, TrashIcon, HoverCard } from '@livehuddle/ui';
+import { DuplicateIcon, TrashIcon, HoverCard } from '@livehuddle/ui';
 import { EllipsisIcon } from '@liveworkspace/workbench/components/canvas/selection-popover-icons';
 import { ImageGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import {
@@ -21,8 +21,6 @@ type SelectionPopoverProps = {
   suspended?: boolean;
   // Omitted in read-only / view-role mode, which suppresses the Delete button.
   onDelete?: () => void;
-  // Lock the element (docs/specs/008-canvas/element-locking.md "Locking"): an Editor's; omitted, no Lock button.
-  onLock?: () => void;
   // Duplicate the selected element, a one-click toolbar action (it used to
   // live only in the right-click context menu). Omitted in read-only /
   // view-role mode.
@@ -77,7 +75,6 @@ export function SelectionPopover({
   canvasOffset,
   zoom,
   onDelete,
-  onLock,
   onDuplicate,
   onOpenContextMenu,
   onChoosePicture,
@@ -224,19 +221,6 @@ export function SelectionPopover({
                 onClick={onDuplicate}
               >
                 <DuplicateIcon />
-              </PopoverButton>
-              <Divider />
-            </>
-          ) : null}
-
-          {onLock ? (
-            <>
-              <PopoverButton
-                label="Lock"
-                description="Keep it in place: clicks pass through it to the canvas. Right-click it to unlock."
-                onClick={onLock}
-              >
-                <LockIcon size={16} />
               </PopoverButton>
               <Divider />
             </>

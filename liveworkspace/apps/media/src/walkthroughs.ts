@@ -15,6 +15,7 @@ import {
   WALKTHROUGH_START_MAX_BYTES,
   WALKTHROUGHS_PER_ITEM_MAX,
   WALKTHROUGHS_PER_OWNER_LIST_MAX,
+  WALKTHROUGH_ITEMS_PER_CALL_MAX,
   walkthroughMediaType,
   type MediaApp,
   type PayerLimits,
@@ -235,6 +236,35 @@ export async function handleWalkthroughs(
       return json({ deleted: ids.length });
     }
     return notFound();
+  }
+
+  // POST /app/walkthroughs/items { items }: the ready walkthroughs on those items (1 to 500 ids), newest first, at most
+  // WALKTHROUGHS_PER_OWNER_LIST_MAX: a space's page, whose items the app's api listed (walkthroughs.md "The Explorer's
+  // Walkthroughs"). The ids ride one bound JSON array, so the statement's binds stay two whatever their number.
+  if (segments.length === 2 && segments[1] === 'items' && method === 'POST') {
+    const body = (await request.json().catch(() => null)) as { items?: unknown } | null;
+    const items = body?.items;
+    if (
+      !Array.isArray(items) ||
+      items.length === 0 ||
+      items.length > WALKTHROUGH_ITEMS_PER_CALL_MAX ||
+      !items.every(isId)
+    ) {
+      return badRequest('invalid_items');
+    }
+    const { results } = await env.MEDIA_DB.prepare(
+      `SELECT * FROM walkthroughs WHERE app = ?1 AND ready = 1
+        AND item IN (SELECT value FROM json_each(?2))
+        ORDER BY created_at DESC, id LIMIT ${WALKTHROUGHS_PER_OWNER_LIST_MAX}`,
+    )
+      .bind(app, JSON.stringify(items))
+      .all<Row>();
+    return json({
+      walkthroughs: results.map((row) => ({
+        walkthrough: rowToWalkthrough(row),
+        owner: row.owner,
+      })),
+    });
   }
 
   const id = segments[1];

@@ -125,6 +125,7 @@ export function ExplorerHost({
         client={indexClient}
         view={view}
         walkthroughs={explorerLibrary.walkthroughs}
+        spaces={explorerLibrary.spaces}
         // The filter field's writes replace the entry, so typing leaves one history entry, not one per pause.
         onNavigate={(_view, href, options) =>
           options?.replace ? router.replace(href) : router.push(href)

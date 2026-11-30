@@ -318,10 +318,10 @@ const AVATAR_TOUR_UI = new Set([
 const AVATAR_TOUR_STEP = /^AvatarTourStep/;
 
 // Tab Locking (removed 2026-11-07, Work Tracker #625; livehuddle/docs/specs/002-project-scope/not-in-livehuddle.md
-// "Element and Tab Locking"): a tab locked or unlocked. Element locking came back on 2026-11-28
-// (livehuddle/docs/specs/008-canvas/element-locking.md), so Element·Locked / Unlocked are live and charted. The
-// facilitator's own Facilitator·Changed·Unlocked is another feature, and carries on.
-const LOCKING_CATEGORIES = new Set(['Tab']);
+// "Element and Tab Locking"): a tab locked or unlocked. Element locking came back on 2026-11-28 and left again on
+// 2026-11-30 ("Element locking, again"), so Element·Locked / Unlocked are retired too. The facilitator's own
+// Facilitator·Changed·Unlocked is another feature, and carries on.
+const LOCKING_CATEGORIES = new Set(['Element', 'Tab']);
 const LOCKING_ACTIONS = new Set(['Locked', 'Unlocked']);
 
 // The offer to move an offline document's retired parts (Pages, Plan, designs) to the other apps (removed

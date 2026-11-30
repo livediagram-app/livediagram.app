@@ -9,7 +9,6 @@ import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { elementMenuAnchor } from '@liveworkspace/workbench/lib/context-menu-anchor';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import type { LockHolder } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
-import { isLocked } from '@livehuddle/document';
 import { editorSettingsAbilities, hasElementSettings } from '@/components/palette/element-settings';
 
 // The locked menu EditorCanvasHost draws: the element, where it opened, and who holds it.
@@ -41,12 +40,10 @@ export function useCanvasMenuProps(
     setContextMenu,
   } = useEditorContext();
   // Whether an element's settings dialog would hold anything (element-settings.ts): one with no settings opens no
-  // dialog from any door, so an empty one never shows and never hides the toolbar. A locked element still opens, to
-  // its Unlock (element-locking.md).
+  // dialog from any door, so an empty one never shows and never hides the toolbar.
   const opensSettings = (elementId: string) => {
     const el = activeTab.elements.find((e) => e.id === elementId);
     if (!el) return false;
-    if (isLocked(el)) return true;
     const can = editorSettingsAbilities(activeTab.elements, !!imageContext?.posterPicker);
     return hasElementSettings(can, el);
   };

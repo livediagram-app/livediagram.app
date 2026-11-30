@@ -488,7 +488,25 @@ export function EditorView() {
                       <DockNamesProvider value={userPreferences?.dockButtonNames !== false}>
                         {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
                       tab of the document live beside it when one has been dragged to the right. */}
-                        <SplitViewFrame header={header} footer={footer}>
+                        <SplitViewFrame
+                          // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
+                          // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
+                          header={
+                            sessionCommunity && appChrome && hydrated ? (
+                              <>
+                                <CommunityBar
+                                  community={sessionCommunity}
+                                  onMakeCopy={() => void makeCopy()}
+                                  copying={copying}
+                                />
+                                {header}
+                              </>
+                            ) : (
+                              header
+                            )
+                          }
+                          footer={footer}
+                        >
                           {(headerInColumn, footerInColumn, splitShowing) => (
                             <div
                               // The open tab's editor mode, for the e2e helpers (e2e/fixtures.ts).
@@ -522,13 +540,6 @@ export function EditorView() {
                                 never over its buttons (approvals.md "Where it sits"). */}
                               <ApprovalBanner />
                               {headerInColumn}
-                              {sessionCommunity && appChrome && hydrated ? (
-                                <CommunityBar
-                                  community={sessionCommunity}
-                                  onMakeCopy={() => void makeCopy()}
-                                  copying={copying}
-                                />
-                              ) : null}
                               {TAB_DIALOGS}
                               {COLLABORATORS}
                               {/* At the canvas's top edge, under the header and any Community bar. */}

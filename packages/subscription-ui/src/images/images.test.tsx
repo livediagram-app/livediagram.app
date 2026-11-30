@@ -115,12 +115,12 @@ describe('reading the server’s refusal', () => {
 });
 
 describe('what an editor says and sends', () => {
-  it('names the item an upload is for, and the ceiling, only with Pro on', () => {
+  it('names the item an upload is for always (its team gallery), and the ceiling only with Pro on', () => {
     expect(imageUploadQuery('doc 1')).toBe('?d=doc%201');
     expect(imageUploadQuery(null)).toBe('');
     expect(imageCeilingLabel(10)).toBe('25 MB');
     setProForTests(false);
-    expect(imageUploadQuery('doc-1')).toBe('');
+    expect(imageUploadQuery('doc-1')).toBe('?d=doc-1');
     expect(imageCeilingLabel(10)).toBe('10 MB');
     setProForTests(true);
   });

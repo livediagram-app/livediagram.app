@@ -20,10 +20,10 @@ const room = {
   roomDoor: 'none',
 } as ShapeElement;
 const plant = { ...createShape('plant', 200, 200), id: 'plant' } as ShapeElement;
-const locked = { ...createShape('plant', 300, 200), id: 'locked', locked: true } as ShapeElement;
+const lawn = { ...createShape('grass', 300, 200), id: 'lawn' } as ShapeElement;
 
 function copyThenPaste(alone: boolean) {
-  const tab: Element[] = [room, plant, locked];
+  const tab: Element[] = [room, plant, lawn];
   let landed: Element[] = tab;
   const setSelectedId = vi.fn();
   const setMultiSelectedIds = vi.fn();

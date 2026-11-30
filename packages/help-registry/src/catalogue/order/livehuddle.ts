@@ -120,7 +120,6 @@ export const ORDER: readonly string[] = [
   'tools/layout-cleanup',
   'tools/automations',
   'canvas/size',
-  'canvas/locking',
   'canvas/undo',
   'canvas/redo',
   'canvas/snapping',

@@ -141,28 +141,6 @@ describe('applyParticipantOp: update', () => {
       applyParticipantOp(tabOf([sticky('s')]), { kind: 'update', element: shape('s') }, ME),
     ).toMatchObject({ result: 'refused', reason: 'type-changed' });
   });
-
-  // docs/specs/008-canvas/element-locking.md "Share roles": only an Editor locks or unlocks.
-  it('never locks or unlocks: `locked` stays as stored', () => {
-    const lock = applied(
-      applyParticipantOp(
-        tabOf([shape('s')]),
-        { kind: 'update', element: shape('s', { locked: true }) },
-        ME,
-      ),
-    );
-    expect(lock.changed).toBe(false);
-    expect(lock.tab.elements[0]).not.toHaveProperty('locked');
-    const unlock = applied(
-      applyParticipantOp(
-        tabOf([shape('s', { locked: true })]),
-        { kind: 'update', element: shape('s') },
-        ME,
-      ),
-    );
-    expect(unlock.changed).toBe(false);
-    expect(unlock.tab.elements[0]).toMatchObject({ locked: true });
-  });
 });
 
 describe('applyParticipantOp: remove and reorder', () => {

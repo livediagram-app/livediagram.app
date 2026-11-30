@@ -1,12 +1,11 @@
 // A moved Room carries what is in it (docs/specs/009-elements/office.md "A Room carries what is in it"): dragging or
 // nudging a Room, a Corridor or an Office Pod moves what stands on its floor, what hangs on its walls and its signs
-// with it, worked out as the gesture starts, never stored. A locked element stays put, and so does one that only
-// overlaps the edge.
+// with it, worked out as the gesture starts, never stored. A piece that only overlaps the edge stays put, and so does
+// the Grass under everything.
 
 import { ROOM_WALL } from '@livehuddle/avatar/office-geometry';
 import type { Element, ElementId, ShapeElement } from './index';
 import { isBoxed } from './index';
-import { isLocked } from './element-lock';
 import { onFloorOf, wallsOf, withAttachedDoors } from './room-builder';
 import { mountedFace } from './wall-mounted';
 
@@ -76,7 +75,8 @@ export function withCarriedContents(
   // Each candidate's owners: the carriers it belongs to, worked out once.
   const owners = new Map<ElementId, readonly string[]>();
   for (const el of elements) {
-    if (ids.has(el.id) || !isBoxed(el) || isLocked(el)) continue;
+    // Grass is the ground the plan stands on, never a room's: a room on a lawn moves over it, not with it.
+    if (ids.has(el.id) || !isBoxed(el) || (el.type === 'shape' && el.shape === 'grass')) continue;
     const c = centreOf(el);
     const sign = el.type === 'shape' && el.shape === 'room-sign';
     const walled = el.type === 'shape' ? wallOwners(el, elements).map((r) => r.id) : [];

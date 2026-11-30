@@ -46,7 +46,8 @@ claim at upload ([References](#references)), which keeps a reference at this ser
 
 ## Owners
 
-An image belongs to the person who uploaded it, whichever app they were in.
+An image belongs to the person who uploaded it, whichever app they were in, or to a team: one uploaded into a team's
+item, or copied into the team's Library ([Team galleries](#team-galleries)).
 
 - **A signed-in person** is their liveworkspace account id, the same in every app.
 - **A guest** has no account, and their app's guest id is their credential, so it never leaves the app.
@@ -54,7 +55,59 @@ An image belongs to the person who uploaded it, whichever app they were in.
   id. A guest's images therefore stay in the app they were added in.
 - **Signing up** moves a guest's images to the account (`POST /app/owners/merge`), except an image whose
   bytes the account already holds, which stays on the guest so every reference to its id keeps working.
-- **Deleting an account** deletes every image it uploaded, in every app (`DELETE /app/owners/<owner>`).
+- **Deleting an account** deletes every image it uploaded, in every app (`DELETE /app/owners/<owner>`). A team's
+  pictures stay the team's, whoever uploaded them.
+- **A team** is `team:<teamId>` ([Team galleries](#team-galleries)).
+
+## Team galleries
+
+Each team has a gallery of its own, so a team has one shared set of pictures (Work Tracker 1541; owner, 2026-11-30:
+"everybody in a team should be able to see the stuff in the image gallery for that team"). It is the media owner
+`team:<teamId>`, the one the Library already copies a team item's pictures into ([libraries.md](libraries.md#pictures)),
+so nothing in the service's tables changes: no migration, no new column. The service keeps treating an owner as a
+name; each app's api decides who may act for a team, from the caller's teams (the token's `teams` claim, and accounts
+for a team joined since, as the Library does: [libraries.md](libraries.md#who-may-do-what)).
+
+| Action                                 | My Work (the person's own) | A team's gallery                         |
+| -------------------------------------- | -------------------------- | ---------------------------------------- |
+| See its pictures, and read their bytes | its owner                  | every member (admin or member)           |
+| Upload to it                           | its owner                  | every member                             |
+| Place its pictures in an item          | its owner                  | every member (the placement rules below) |
+| Delete a picture                       | its owner                  | the team's admins                        |
+
+There is no rename: a picture keeps the name its file had. A team the caller is not in answers `404`, as missing; a
+member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
+
+- **Which gallery an upload goes to.** An upload for an item (`?d=`) of a team the caller is in, which they may add to
+  (a Participant or an Editor), goes to the team's gallery: a picture added to a team's document is the team's, and
+  every member sees it. Any other upload goes to the uploader's own gallery, as before, and so does an upload a
+  caller sends with `?team=` for a team they are not in (refused, 404). An explicit `?team=<id>` (the Explorer's team
+  Gallery) uploads to that team's. The editor names the item on every upload (`?d=`), whether Pro is on or off.
+- **Nothing existing moves.** Pictures uploaded before team galleries stay their uploader's, in My Work, and keep
+  loading wherever they are placed: the placement rules below only add to what an item may serve.
+- **Placed.** A team's picture is served by an item when the item is the team's (its team owns it, as the uploader's
+  own item serves theirs), and otherwise by the rules every picture follows: a placement grant, written while an
+  editor of the item is a member of that team (`grantPlaced`), or a member's own claim (`grantOwn`, a Participant's
+  placement). So a member may place a team picture in their own item, and anyone who can read that item sees it.
+  `@liveworkspace/index-app`'s `image-grants.ts` holds the rule.
+- **Read.** A member reads a team picture's bytes directly (`GET /api/images/<id>`), as an owner reads their own;
+  anyone else only through an item that serves it.
+- **Who pays.** A team picture counts against the team's Image Storage (`team:<id>` is the team's tier, "With Pro on"
+  below), never the uploader's, and the gallery's storage meter shows the team's.
+- **Each app's api**: `GET /api/images?team=<id>` (the team's gallery, with its storage, and `space: { id, name, admin }`
+  so the Explorer offers Delete to admins alone), `POST /api/images?team=<id>`,
+  `GET /api/images/usage?team=<id>`, `DELETE /api/images/<id>?team=<id>` (admins). `GET /api/images?d=<item>` answers,
+  beside the caller's own `images`, `team: { id, name, images }` when the item is a team's the caller is in, for the
+  editor's picker ("In the editors", below). `@liveworkspace/media`'s `team-gallery.ts` holds the shared rules
+  (`teamGalleryOwner`, `uploadGalleryOf`).
+- **liveplanner** keeps its Image fields' pictures in their uploader's gallery: a plan records each picture it was
+  given (its own grants), so everyone who may read the plan already sees it, and its picker lists the person's own.
+- **A team deleted** takes its gallery with it ([libraries.md](libraries.md#account-and-guest-lifecycle)). A member
+  leaving, or being removed, moves nothing: the pictures they added stay the team's.
+- **In the editors.** An image picker opened on a team's item shows the team's pictures first, under the team's
+  name, then the person's own under My Work; another team's pictures are not offered there. A member's picker offers
+  no Delete on a team's picture (an admin deletes it in the Explorer). On a person's own item the picker shows only
+  their own, as before.
 
 ## The API
 
@@ -163,8 +216,8 @@ a tier instead, and the service works both out itself, from entitlements it read
 **Who pays.** A picture lives in its uploader's gallery, so storage is counted against the uploader, as it always
 was, and the two limits follow two rules:
 
-- **Image Storage is the uploader's own tier's, always** (`p:<account>`; a guest, `guest:<hash>`, is Free; a team's
-  gallery, `team:<id>`, is the team's). The item an upload is for never changes it: the gallery is the uploader's in
+- **Image Storage is the gallery's own tier's, always** (`p:<account>`; a guest, `guest:<hash>`, is Free; a team's
+  gallery, `team:<id>`, is the team's, whoever uploads to it). The item an upload is for never changes it: the gallery is the uploader's in
   every app, so a bigger one lent by one item's owner would be storage charged to nobody.
 - **Largest Image is the better of two tiers:** the uploader's own and, when the upload is for an item, that item's
   owner's (a person or a team), the larger number. Every tier takes 25 MB (owner, 2026-11-23), so today the two are

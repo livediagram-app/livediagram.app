@@ -385,10 +385,6 @@ export function EditorView() {
             // Paste straight from the empty-canvas right-click (docs/specs/008-canvas/canvas-and-palette.md).
             onPaste: () => pasteFromClipboard(),
             canPaste: hasClipboard,
-            // Unlock All Elements (docs/specs/008-canvas/element-locking.md): an Editor's, while any is locked.
-            ...(ctx.can.level === 'edit' && ctx.lockedIds.size > 0
-              ? { unlockAll: { count: ctx.lockedIds.size, onUnlock: ctx.unlockAll } }
-              : {}),
           }}
         />
       </AreaErrorBoundary>
@@ -436,20 +432,31 @@ export function EditorView() {
                   <DockNamesProvider value={userPreferences?.dockButtonNames !== false}>
                     {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
                     tab of the document live beside it when one has been dragged to the right. */}
-                    <SplitViewFrame header={header} footer={footer}>
+                    <SplitViewFrame
+                      // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
+                      // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
+                      header={
+                        sessionCommunity && appChrome && hydrated ? (
+                          <>
+                            <CommunityBar
+                              community={sessionCommunity}
+                              onMakeCopy={() => void makeCopy()}
+                              copying={copying}
+                            />
+                            {header}
+                          </>
+                        ) : (
+                          header
+                        )
+                      }
+                      footer={footer}
+                    >
                       {(headerInColumn, footerInColumn) => (
                         <div
                           // The open tab's editor mode, for the e2e helpers (e2e/fixtures.ts).
                           className="flex h-dvh flex-col"
                         >
                           {headerInColumn}
-                          {sessionCommunity && appChrome && hydrated ? (
-                            <CommunityBar
-                              community={sessionCommunity}
-                              onMakeCopy={() => void makeCopy()}
-                              copying={copying}
-                            />
-                          ) : null}
                           <AreaErrorBoundary area="TabDialogs">
                             <EditorTabDialogs />
                           </AreaErrorBoundary>

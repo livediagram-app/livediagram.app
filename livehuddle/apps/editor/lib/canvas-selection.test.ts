@@ -69,17 +69,6 @@ describe('deriveCanvasSelection', () => {
     expect(s.showHandlesFor('a')).toBe(false);
   });
 
-  // A lock keeps the pointer from selecting an element (element-locking.md); once selected (by a peer's old copy, a
-  // stored selection) its grips are drawn like any other's.
-  it('an element saved locked keeps the popover and its handles', () => {
-    const s = derive({
-      elements: [box('a', { locked: true })],
-      selectedId: 'a',
-    });
-    expect(s.showPopover).toBe(true);
-    expect(s.showHandlesFor('a')).toBe(true);
-  });
-
   it('read-only keeps the popover but suppresses plus + handles', () => {
     const s = derive({ elements: [box('a')], selectedId: 'a', readOnly: true });
     expect(s.showPopover).toBe(true); // popover does NOT gate on readOnly
@@ -106,8 +95,8 @@ describe('deriveCanvasSelection', () => {
     expect(s.showHandlesFor('a')).toBe(false);
   });
 
-  it('a member saved locked first in z-order takes the union handles like any other', () => {
-    const els: Element[] = [box('a', { locked: true }), box('b', { x: 200 }), box('c', { x: 400 })];
+  it('the first member in z-order takes the union handles', () => {
+    const els: Element[] = [box('a'), box('b', { x: 200 }), box('c', { x: 400 })];
     const s = derive({ elements: els, multiSelectedIds: new Set(['a', 'b', 'c']) });
     expect(s.showUnionResize).toBe(true);
     expect(s.unionResizePrimaryId).toBe('a');
@@ -118,12 +107,6 @@ describe('deriveCanvasSelection', () => {
     const s = derive({ elements: els, multiSelectedIds: new Set(['l', 'b', 'c']) });
     expect(s.showUnionResize).toBe(true);
     expect(s.unionResizePrimaryId).toBe('b');
-  });
-
-  it('a selection of members saved locked still shows the union handles', () => {
-    const els: Element[] = [box('a', { locked: true }), box('b', { x: 200, locked: true })];
-    const s = derive({ elements: els, multiSelectedIds: new Set(['a', 'b']) });
-    expect(s.showUnionResize).toBe(true);
   });
 
   it('the union box takes in a rotated member as drawn', () => {
@@ -257,14 +240,12 @@ describe('deriveCanvasSelection, a stored arrow', () => {
 describe('elementGrips', () => {
   const table = { ...box('t'), type: 'table' } as unknown as Element;
   const fixed = box('f', { fixedSize: true });
-  const locked = box('l', { locked: true });
-  const elements: Element[] = [box('a'), box('b'), table, fixed, locked, arrow('r')];
+  const elements: Element[] = [box('a'), box('b'), table, fixed, arrow('r')];
   const flagsSets: { selectedId: string | null; multi: string[] }[] = [
     { selectedId: null, multi: [] },
     { selectedId: 'a', multi: [] },
     { selectedId: 't', multi: [] },
     { selectedId: 'f', multi: [] },
-    { selectedId: 'l', multi: [] },
     { selectedId: 'r', multi: [] },
     { selectedId: 'a', multi: ['a', 'b'] },
   ];
@@ -299,6 +280,5 @@ describe('elementGrips', () => {
       handles: true,
       anchors: false,
     });
-    expect(elementGrips(locked, true, { ...ro, resizable: true }).handles).toBe(true);
   });
 });

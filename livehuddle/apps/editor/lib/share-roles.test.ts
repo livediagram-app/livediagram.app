@@ -84,15 +84,6 @@ const NAVIGATE_ELEMENTS = [
 ];
 
 describe('share roles in the editor (docs/specs/013-workspace/share-roles.md)', () => {
-  // Lock and Unlock (docs/specs/008-canvas/element-locking.md "Share roles"): the toolbars' Lock, the menus' Lock and
-  // Unlock and the canvas menu's Unlock All are handed over where `can.level === 'edit'` (EditorCanvasHost,
-  // EditorContextMenuHost, EditorView), and useElementLocking does nothing while edits are blocked.
-  expectPerLevel('Lock or unlock Space elements', (level) => canFor(level).level === 'edit', {
-    edit: true,
-    participate: false,
-    view: false,
-  });
-
   // A Poster's picture (docs/specs/009-elements/poster.md "Share roles"): its double click, toolbar button and menu
   // section read choosesPosterPicture (useEditorCreation hands it `can` and the session's read-only).
   expectPerLevel(

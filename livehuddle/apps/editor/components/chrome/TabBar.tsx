@@ -39,9 +39,6 @@ export type CanvasMenuActions = {
   // not hidden, when the buffer is empty.
   onPaste: () => void;
   canPaste: boolean;
-  // Unlock All Elements (docs/specs/008-canvas/element-locking.md "Finding and unlocking it"): an Editor's, absent
-  // while nothing on the tab is locked.
-  unlockAll?: { count: number; onUnlock: () => void };
 };
 
 // Where the canvas right-click / footer-button menu should open. `openUp`
@@ -391,7 +388,6 @@ export function TabBar({
             point={canvasMenu}
             onClose={onCloseCanvasMenu}
             canvas={canvasActions}
-            unlockAll={canvasActions.unlockAll}
             {...tabMenuProps(activeTab, onCloseCanvasMenu)}
           />
         </MenuErrorBoundary>

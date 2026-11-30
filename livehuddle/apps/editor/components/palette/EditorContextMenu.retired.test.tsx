@@ -71,8 +71,9 @@ describe('a retired shape’s element menu', () => {
   // (docs/specs/002-project-scope/not-in-livehuddle.md "Element looks, layers, opacity and rotation").
   it('offers a shape livehuddle has no Shape, Arrange, Rotation or Appearance', () => {
     open({ mode: 'element', elementId: 's', x: 10, y: 10 }, [square]);
-    // A fixed-size button with no section of its own: the menu holds Lock alone (element-locking.md "Locking").
-    expect(screen.queryAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Lock']);
+    // A fixed-size button with no section of its own, and no Lock (not-in-livehuddle.md "Element locking, again"):
+    // the menu has nothing to hold, so it does not open.
+    expect(screen.queryAllByRole('button')).toEqual([]);
     for (const gone of ['Shape', 'Arrange', 'Rotation', 'Appearance'])
       expect(button(gone)).toBe(false);
   });

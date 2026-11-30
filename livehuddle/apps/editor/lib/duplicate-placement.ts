@@ -225,7 +225,7 @@ export function duplicateWithWallPieces(
   elements: readonly Element[],
 ): Element[] {
   // What a move of it takes comes with the copy (office.md "A copy brings them too"): its Doors and Windows, the
-  // furniture on its floor, what hangs on its walls and its signs, never a locked piece.
+  // furniture on its floor, what hangs on its walls and its signs, never the Grass.
   const ids = withRoomContents(elements, new Set([source.id]));
   // Its own Doors stick out past its box (a Door straddles its wall), so they never block the copy's spot: the copy's
   // Doors take theirs.

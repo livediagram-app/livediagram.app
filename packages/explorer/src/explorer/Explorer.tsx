@@ -61,6 +61,7 @@ export function Explorer({
   imports,
   itemMenu,
   history,
+  spaces,
   teamsHost,
   ...props
 }: ExplorerProps) {
@@ -73,6 +74,7 @@ export function Explorer({
         imports={imports}
         itemMenu={itemMenu}
         history={history}
+        spaces={spaces}
       >
         {/* The page reads the person's teams as it opens: the Invites badge and member counts. */}
         <TeamsProvider
@@ -386,11 +388,11 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
     case 'invites':
       return <InvitesPane />;
     case 'gallery':
-      return <GalleryView />;
+      return <GalleryView team={view.team ?? null} />;
     case 'shape-libraries':
-      return <ShapeLibrariesView />;
+      return <ShapeLibrariesView team={view.team ?? null} />;
     case 'walkthroughs':
-      return <WalkthroughsView />;
+      return <WalkthroughsView team={view.team ?? null} />;
     case 'offline':
       return <ThisBrowserPane folder={view.folder ?? null} />;
     default:

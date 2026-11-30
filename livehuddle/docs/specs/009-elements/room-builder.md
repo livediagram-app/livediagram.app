@@ -149,7 +149,7 @@ shouldn't be able to manually open and close them anymore").
   character's reach at each end, wide enough for every Size.
 - **Nothing is stored.** A door has no open or shut field. The `doorClosed` flag doors carried while they were swung
   by hand is dropped when a tab loads or arrives (`dropRetiredDoorSwing`, run with the stored-tab migration as
-  `locked` is), so a door saved shut loads as an ordinary door and nobody is shut in. An op from an older client
+  a stored `locked` is), so a door saved shut loads as an ordinary door and nobody is shut in. An op from an older client
   that still carries it loses it the same way.
 - **It opens as someone comes near.** In the [3D view](../008-canvas/3d-view.md) a door stands shut and opens as
   any character (yours, a peer's, the Receptionist's) comes within `DOOR_OPEN_REACH` (80 canvas px) of its opening,

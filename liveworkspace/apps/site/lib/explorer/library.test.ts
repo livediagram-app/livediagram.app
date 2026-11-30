@@ -9,11 +9,14 @@ describe('the Library on liveworkspace.app', () => {
     expect(Object.keys(libraryHosts('livediagram')).sort()).toEqual([
       'gallery',
       'shapeLibraries',
+      'spaces',
       'walkthroughs',
     ]);
-    expect(Object.keys(libraryHosts('livedesign')).sort()).toEqual(['gallery', 'walkthroughs']);
-    expect(Object.keys(libraryHosts('livedocuments')).sort()).toEqual(['gallery', 'walkthroughs']);
-    expect(Object.keys(libraryHosts('liveplanner'))).toEqual(['walkthroughs']);
+    // Each space's pages hang off `spaces` (one-explorer.md "A space's Library pages").
+    const pages = ['gallery', 'spaces', 'walkthroughs'];
+    expect(Object.keys(libraryHosts('livedesign')).sort()).toEqual(pages);
+    expect(Object.keys(libraryHosts('livedocuments')).sort()).toEqual(pages);
+    expect(Object.keys(libraryHosts('liveplanner')).sort()).toEqual(['spaces', 'walkthroughs']);
     expect(libraryHosts('livediagram').gallery).toBe(libraryHosts('livediagram').gallery);
   });
 
@@ -30,7 +33,12 @@ describe('the Library on liveworkspace.app', () => {
   // Work Tracker 1493: in no app the Library was only the last app's, so someone last in liveplanner had no Gallery.
   it('is every app’s in no app: the one Gallery, Shape Libraries and every app’s Walkthroughs', async () => {
     const hosts = everyAppLibrary('liveplanner');
-    expect(Object.keys(hosts).sort()).toEqual(['gallery', 'shapeLibraries', 'walkthroughs']);
+    expect(Object.keys(hosts).sort()).toEqual([
+      'gallery',
+      'shapeLibraries',
+      'spaces',
+      'walkthroughs',
+    ]);
     // liveplanner keeps no gallery: the first app that does lends its own, the same host as in that app.
     expect(hosts.gallery).toBe(libraryHosts('livediagram').gallery);
     expect(hosts.shapeLibraries).toBe(libraryHosts('livediagram').shapeLibraries);

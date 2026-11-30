@@ -86,6 +86,17 @@ export function walkthroughCalls(call: WalkthroughCall) {
     listOwned: async (owner: string) =>
       json<WalkthroughListResponse>(await call(WALKTHROUGHS_PATH, {}, { owner })),
 
+    /** The ready walkthroughs on these items (1 to WALKTHROUGH_ITEMS_PER_CALL_MAX ids), newest first: a space's
+     *  Walkthroughs page, whose items the app listed. */
+    listOnItems: async (items: readonly string[]) =>
+      json<WalkthroughListResponse>(
+        await call(`${WALKTHROUGHS_PATH}/items`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items }),
+        }),
+      ),
+
     /** Start one: its events are stored at once; it is ready once its media arrives. */
     start: async (owner: string, start: WalkthroughStart, itemOwner?: string | null) =>
       json<{ walkthrough: Walkthrough }>(

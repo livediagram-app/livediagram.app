@@ -19,10 +19,9 @@ function setTouch(touch: boolean) {
 
 const BOUNDS = { x: 100, y: 100, width: 80, height: 40 };
 
-function renderSingle(onLock?: () => void) {
+function renderSingle() {
   render(
     <SelectionPopover
-      onLock={onLock}
       bounds={BOUNDS}
       canvasOffset={{ x: 0, y: 0 }}
       zoom={1}
@@ -34,10 +33,9 @@ function renderSingle(onLock?: () => void) {
   );
 }
 
-function renderMulti(onLock?: () => void) {
+function renderMulti() {
   render(
     <MultiSelectionToolbar
-      onLock={onLock}
       selectedElements={[]}
       onDuplicate={() => {}}
       onDelete={() => {}}
@@ -96,27 +94,9 @@ describe('SelectionPopover tap areas', () => {
   });
 });
 
-// docs/specs/008-canvas/element-locking.md "Locking" and "Share roles": an Editor's toolbars offer Lock beside a live
-// Delete; without `onLock` (a Participant, a Viewer) there is none.
-describe('Lock on the selection toolbars', () => {
-  it('locks one element from its toolbar, Delete still live', () => {
-    setTouch(false);
-    const onLock = vi.fn();
-    renderSingle(onLock);
-    screen.getByRole('button', { name: 'Lock' }).click();
-    expect(onLock).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Delete' }).disabled).toBe(false);
-  });
-
-  it('locks a multi-selection from its toolbar', () => {
-    setTouch(false);
-    const onLock = vi.fn();
-    renderMulti(onLock);
-    screen.getByRole('button', { name: 'Lock selected elements' }).click();
-    expect(onLock).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows no Lock without onLock', () => {
+// docs/specs/002-project-scope/not-in-livehuddle.md "Element locking, again": no toolbar offers Lock.
+describe('no Lock on the selection toolbars', () => {
+  it('shows no Lock on one element or a multi-selection', () => {
     setTouch(false);
     renderSingle();
     expect(screen.queryByRole('button', { name: /lock/i })).toBeNull();

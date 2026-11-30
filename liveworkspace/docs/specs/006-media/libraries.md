@@ -188,6 +188,25 @@ editor session that never opens either makes no request. The list is asked again
 A document kept only in this browser has no owner on the api, so its editor mounts no Library (livediagram's palette
 then shows My shapes as before).
 
+## In the Explorer
+
+Each space's **Shape Libraries** page in the Explorer ([one-explorer.md](../004-index/one-explorer.md#a-spaces-library-pages))
+lists that space's Library, read through the host app's door (`GET /api/library`, the sites registry's `libraryPath`):
+
+- **A team's page** lists the team's items alone (`scope: 'team'`, its `teamId`), and **My Work's** the Personal ones,
+  above the shape libraries imported from draw.io (as the page always showed them). Another space's items are never
+  on a page: the list the door answers is narrowed to the page's space in the browser, so one read serves the page.
+- **As tiles**, grouped by folder (the top first, then each folder by name), each its preview, its title and the app
+  it was saved in, newest first within a folder. An item another app saved that this app can't draw still lists (the
+  page places nothing); the count the door leaves out (`hidden`) is not shown.
+- **Tidying** follows "Who may do what": rename and delete an item on My Work's page; on a team's, only its admins see
+  Rename and Delete; a member sees the items and nothing to change. Saving and placing stay in the editor's palette.
+- **Empty**, the page says how to add one: select something in an editor and choose Save to Library.
+
+In the editor, the palette's Library and the Save to Library dialog put the open item's space first: a team item's
+palette lists that team's items first, then Personal, then any other team's, and Save to Library starts on that team
+(Personal on a person's own item).
+
 ## Telemetry
 
 Each app counts, under its own name, saving to the Library and placing from it, with whose library as the type and
@@ -220,5 +239,4 @@ Library chart.
 
 - Live-updating components: a placed item is a copy.
 - Moving the old shape libraries out of livediagram's and livehuddle's stores in bulk.
-- A Library page in the Explorer; it is managed from the palette.
 - Draw.io export of a library, and libraries from other tools.

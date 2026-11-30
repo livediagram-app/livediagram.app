@@ -35,6 +35,44 @@ import {
 import { requireOwner, type RouteContext } from './context';
 import { resolveDesignGrant } from './design-grant';
 import { clientFor } from './index-adapters';
+import { accountsTeamReader, createTeamAccess } from '@liveworkspace/index-app';
+import {
+  pickerTeamGallery,
+  readsTeamPicture,
+  requestGalleryOf,
+  uploadGalleryOf,
+  type GalleryTeamsReader,
+} from '@liveworkspace/media';
+import { accountCredentials } from '../auth/accounts';
+
+// A team's gallery (liveworkspace/docs/specs/006-media/media.md "Team galleries"): every member sees, uploads to and
+// places from it; its admins delete. The caller's teams are their token's claim, and accounts' answer when the claim
+// lacks the team in question (one joined since), remembered a moment (@liveworkspace/index-app createTeamAccess).
+const teamAccess = createTeamAccess();
+const teamsOf =
+  (ctx: RouteContext, person: string): GalleryTeamsReader =>
+  (need) =>
+    teamAccess.teamsOf(
+      accountsTeamReader(accountCredentials(ctx.env)),
+      person,
+      ctx.teams ?? null,
+      need,
+    );
+
+// `?team=` is a person's or their token's, never a workbench session's (it reaches its one design only).
+const teamParam = (ctx: RouteContext): string | null =>
+  ctx.workbench ? null : ctx.url.searchParams.get('team');
+
+// The caller's grant on `?d=`, read at most once a request (an upload's gallery and its allowance both ask).
+function itemGrantOf(ctx: RouteContext) {
+  const d = ctx.url.searchParams.get('d');
+  let read: ReturnType<typeof resolveDesignGrant> | null = null;
+  return async () => {
+    if (!d) return null;
+    const grant = await (read ??= resolveDesignGrant(ctx, d));
+    return grant && !(grant instanceof Response) ? grant : null;
+  };
+}
 
 // Without the service (a deployment without MEDIA_KEY) every endpoint answers 503, so the editor hides
 // images rather than falling through to a generic 500.
@@ -49,11 +87,32 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
   if (segments.length === 2 && request.method === 'GET') {
     const owner = requireOwner(ctx);
     if (owner instanceof Response) return owner;
-    const listed = await media.list(await mediaOwner(owner));
+    const teams = teamsOf(ctx, owner);
+    // `?team=`: that team's gallery, for a member (media.md "Team galleries"); else the caller's own.
+    const gallery = await requestGalleryOf({
+      own: await mediaOwner(owner),
+      team: teamParam(ctx),
+      teams,
+    });
+    if (!gallery) return notFound();
+    const listed = await media.list(gallery.owner);
     if (!listed.ok) return serviceAnswer(listed);
+    // A picker on a team's design (`?d=`) also gets that team's pictures, to show first.
+    const team =
+      gallery.team || ctx.workbench
+        ? null
+        : await pickerTeamGallery({
+            item: itemGrantOf(ctx),
+            teams,
+            list: async (teamOwner) => {
+              const read = await media.list(teamOwner);
+              return read.ok ? read.value.images.map(imageSummary) : null;
+            },
+          });
     return json({
       images: listed.value.images.map(imageSummary),
       ...galleryStorageOf(listed.value),
+      ...(team ? { team } : {}),
     });
   }
 
@@ -77,12 +136,18 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     // The largest image this caller may send: 10 MB, or with Pro on the better of their own tier and the tier of the
     // owner of the item named in `?d=` (liveworkspace/docs/specs/006-media/media.md "With Pro on"). Read from their
     // entitlements, never from the request, and checked before a byte of the body is read.
-    const uploader = await mediaOwner(owner);
-    const allowance = await imageUploadAllowance(env, MEDIA_APP, uploader, async () => {
-      const d = url.searchParams.get('d');
-      const grant = d ? await resolveDesignGrant(ctx, d) : null;
-      return grant && !(grant instanceof Response) ? grant : null;
+    // The gallery it goes to: `?team=`, or the team of the design it is for, or the caller's own (media.md "Team
+    // galleries"). A team's picture counts against the team's Image Storage.
+    const itemGrant = itemGrantOf(ctx);
+    const gallery = await uploadGalleryOf({
+      own: await mediaOwner(owner),
+      team: teamParam(ctx),
+      item: itemGrant,
+      teams: teamsOf(ctx, owner),
     });
+    if (!gallery) return notFound();
+    const uploader = gallery.owner;
+    const allowance = await imageUploadAllowance(env, MEDIA_APP, uploader, itemGrant);
     if (declaredLen > allowance.maxBytes) {
       return json(imageTooLargeBody(allowance, declaredLen), { status: 413 });
     }
@@ -113,7 +178,11 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     });
     if (!uploaded.ok) return serviceAnswer(uploaded);
     const { image, deduped } = uploaded.value;
-    return json({ image: imageSummary(image), deduped });
+    return json({
+      image: imageSummary(image),
+      deduped,
+      ...(gallery.team ? { team: { id: gallery.team.id, name: gallery.team.name } } : {}),
+    });
   }
 
   // GET /api/images/usage: owner-only. The inverse index the Explorer's Image Gallery shows: imageId →
@@ -123,7 +192,13 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
   if (segments.length === 3 && segments[2] === 'usage' && request.method === 'GET') {
     const owner = requireOwner(ctx);
     if (owner instanceof Response) return owner;
-    return imageUsage(ctx, media, owner);
+    const gallery = await requestGalleryOf({
+      own: await mediaOwner(owner),
+      team: teamParam(ctx),
+      teams: teamsOf(ctx, owner),
+    });
+    if (!gallery) return notFound();
+    return imageUsage(ctx, media, gallery.owner);
   }
 
   // GET /api/images/unused?d=<designId>&ids=a,b: which of the caller's own pictures nothing but design `d` uses, in any
@@ -178,6 +253,10 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     // session reaches the gallery, as the Explorer does, so it reads as its person.
     const workbench = ctx.workbench?.scope === 'design' ? ctx.workbench : null;
     let allowed = !workbench && callerOwner === imageOwner;
+    // A team's picture, read by one of its members, as an owner reads their own (media.md "Team galleries").
+    if (!allowed && !workbench && callerOwner && ctx.accountUserId) {
+      allowed = await readsTeamPicture(imageOwner, teamsOf(ctx, callerOwner));
+    }
     if (!allowed) {
       const d = url.searchParams.get('d');
       if (d && (!workbench || d === workbench.designId)) {
@@ -224,7 +303,15 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     const imageId = segments[2]!;
     const owner = requireOwner(ctx);
     if (owner instanceof Response) return owner;
-    const removed = await media.remove(await mediaOwner(owner), imageId);
+    // `?team=`: one of the team's pictures, deleted by its admins alone (media.md "Team galleries").
+    const gallery = await requestGalleryOf({
+      own: await mediaOwner(owner),
+      team: teamParam(ctx),
+      teams: teamsOf(ctx, owner),
+    });
+    if (!gallery) return notFound();
+    if (gallery.team && !gallery.team.admin) return json({ error: 'admin_only' }, { status: 403 });
+    const removed = await media.remove(gallery.owner, imageId);
     if (!removed.ok) return serviceAnswer(removed);
     return json({ ok: true });
   }
@@ -236,8 +323,12 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
 // images, so an image placed only in another app's items is used there, not "Not used". Every item is looked up, in
 // batches; one in the Trash still counts, marked; an image whose items could not be checked is listed as unchecked
 // (liveworkspace/docs/specs/006-media/media.md "Usage").
-async function imageUsage(ctx: RouteContext, media: MediaClient, owner: string): Promise<Response> {
-  const answered = await media.usage(await mediaOwner(owner));
+async function imageUsage(
+  ctx: RouteContext,
+  media: MediaClient,
+  galleryOwner: string,
+): Promise<Response> {
+  const answered = await media.usage(galleryOwner);
   if (!answered.ok) return serviceAnswer(answered);
   // Held by a Library item: used, though no document places them (libraries.md "Pictures").
   const library = answered.value.library ?? [];

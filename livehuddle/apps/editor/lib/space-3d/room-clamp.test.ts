@@ -47,12 +47,11 @@ describe('keepInRooms', () => {
     expect(find(out, 'k').y).toBeLessThan(36);
   });
 
-  it('leaves a piece outside every room, a locked one, and one not picked', () => {
+  it('leaves a piece outside every room, and one not picked', () => {
     const outside = at('desk', 'o', 700, 100);
-    const locked = at('desk', 'l', 500, 200, { locked: true });
     const free = at('desk', 'n', 500, 100);
-    const els = [room, outside, locked, free];
-    expect(keepInRooms(els, new Set(['o', 'l']))).toBe(els);
+    const els = [room, outside, free];
+    expect(keepInRooms(els, new Set(['o']))).toBe(els);
     expect(keepInRooms(els, new Set())).toBe(els);
   });
 

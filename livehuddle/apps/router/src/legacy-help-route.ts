@@ -173,8 +173,9 @@ const LEGACY_HELP_ARTICLES: Readonly<Record<string, string>> = {
   'canvas/quick-style-panel': 'canvas/colours-borders-opacity',
   'palette/quick-add-on-hover': 'user-interface/settings',
   'palette/icons': 'palette/stickers',
-  // Tab Locking left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab Locking");
-  // Locking Elements is livehuddle's again (docs/specs/008-canvas/element-locking.md).
+  // Element and Tab Locking left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab
+  // Locking"; element locking again on 2026-11-30, "Element locking, again").
+  'canvas/locking': 'canvas/selecting-and-grouping',
   'tabs/locking-tabs': 'tabs/using-tabs',
   // Image and Link card left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md "Media: Image and Link card").
   'palette/tools/images': 'palette/tools',

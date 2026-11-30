@@ -461,6 +461,40 @@ describe('ReceptionistBubble', () => {
     });
   });
 
+  // A Community link: the Community bar takes the canvas's top, so the card's height sat right at the room over his head.
+  // Measured over his head it was a little too tall, under his feet a little short, and each pass flipped its place
+  // ("Maximum update depth exceeded"). It keeps a place, in a bounded number of renders.
+  it('keeps a place under the Community bar when each place measures the card differently', () => {
+    const root = document.body.appendChild(document.createElement('div'));
+    root.setAttribute('data-canvas-root', '');
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this === root) return { left: 0, right: 390, top: 48, bottom: 844 } as DOMRect;
+        const under = this.closest<HTMLElement>('[role=dialog]')?.style.top === '180px';
+        // Over his head (foot at 210) too tall for the room; under his feet (top at 306) short enough to go back.
+        const h = under ? 40 : 200;
+        const top = under ? 306 : 210 - h;
+        return { left: 40, right: 340, top, bottom: top + h, width: 300, height: h } as DOMRect;
+      });
+    const renders = vi.fn();
+    openReceptionist('welcome');
+    try {
+      expect(() =>
+        render(
+          <Profiler id="bubble" onRender={renders}>
+            <ReceptionistBubble head={{ x: 100, y: 100 }} feet={{ x: 100, y: 180 }} zoom={1} />
+          </Profiler>,
+          { container: root },
+        ),
+      ).not.toThrow();
+      expect(renders.mock.calls.length).toBeLessThanOrEqual(10);
+      expect(screen.getByRole('dialog', { name: 'Receptionist' })).toBeTruthy();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   // Work Tracker 912: on a 390 px phone the welcome ran off the screen's right edge. His head's canvas point and the
   // zoom stay the same through a pan, a camera fit or a resize, so the card is placed again on each, near either edge.
   describe('kept on screen as the view or the window changes', () => {

@@ -10,7 +10,6 @@ import { MultiPlacementSections } from './MultiPlacementSections';
 import { PieceTypeMenuSection } from './PieceTypeMenuSection';
 import { selectionTypeTarget } from './piece-type-tiles';
 import { useContextMenuScaffold } from './useContextMenuScaffold';
-import { LockMenuRow } from './LockMenuRows';
 
 type MultiSelectionContextMenuProps = {
   props: EditorContextMenuProps;
@@ -43,8 +42,7 @@ export function MultiSelectionContextMenu({
     props.menu.mode === 'multi' ? props.menu.elementId : undefined,
   );
   const showType = !!typeTarget && !!props.onSetPieceType;
-  const showLock = !!props.onLockSelection;
-  if (!boxedSel.length && !showType && !showLock) return null;
+  if (!boxedSel.length && !showType) return null;
   return (
     <ContextMenu
       position={position}
@@ -68,15 +66,6 @@ export function MultiSelectionContextMenu({
           elements={props.elements}
           sectionProps={sectionProps}
           onSetType={props.onSetPieceType!}
-        />
-      ) : null}
-      {/* Lock the whole selection (docs/specs/008-canvas/element-locking.md "Locking"). */}
-      {showLock ? (
-        <LockMenuRow
-          onLock={() => {
-            props.onLockSelection?.();
-            onClose();
-          }}
         />
       ) : null}
     </ContextMenu>
