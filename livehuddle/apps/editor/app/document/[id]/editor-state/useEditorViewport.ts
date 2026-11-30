@@ -123,6 +123,7 @@ export function useEditorViewport({
   } = useAvatarCamera({
     walking: canvasTool === 'avatar',
     tabId: activeId,
+    tabLoaded: activeTab.elements.length > 0,
     viewport,
     canvasMainRef,
     fitToScreen: fitTabToScreen,

@@ -328,3 +328,11 @@ export function areaMovedFar(area: SpaceArea, next: SpaceArea): boolean {
     Math.abs(next.centre.y - area.centre.y) > (h * SPACE_AREA_BEHIND) / 2
   );
 }
+
+/** Below this zoom a walker is looking round the Space, not at their room (3d-view.md "Zoomed out"). */
+export const OVERVIEW_ZOOM = 0.9;
+
+/** Whether every room's camera-side walls are down: always while editing, and while walking zoomed out. */
+export function allFrontsDown(walking: boolean, zoom: number): boolean {
+  return !walking || zoom < OVERVIEW_ZOOM;
+}

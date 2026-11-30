@@ -6,6 +6,8 @@ import { SPACE_POD_WALL_HEIGHT, SPACE_WALL_HEIGHT, spaceWalls } from './space-3d
 import { WALL_RISE } from '../real-3d/models/kit';
 import { SPACE_3D_TILT_DEG } from './space-3d-camera';
 import {
+  allFrontsDown,
+  OVERVIEW_ZOOM,
   SPACE_CUT_DEPTH,
   SPACE_CUT_HALF_WIDTH,
   SPACE_ROOM_NEAR,
@@ -246,5 +248,16 @@ describe('editing cuts every room\'s front walls (3d-view.md "Editing in 3D")', 
     // A Room's back wall line is ROOM_BACK_FACE - ROOM_WALL / 2 (31) below its top.
     const win = { ...wall('win:0', 60, 31, 120, 31), kind: 'window' as const };
     expect(frontWallIds([...walls, win], rooms, 2).has('win:0')).toBe(true);
+  });
+});
+
+describe('allFrontsDown', () => {
+  it('drops every front wall while editing, at any zoom', () => {
+    expect(allFrontsDown(false, 1.8)).toBe(true);
+  });
+  it('drops them walking zoomed out, and keeps them walking close in', () => {
+    expect(allFrontsDown(true, OVERVIEW_ZOOM - 0.01)).toBe(true);
+    expect(allFrontsDown(true, OVERVIEW_ZOOM)).toBe(false);
+    expect(allFrontsDown(true, 1.8)).toBe(false);
   });
 });

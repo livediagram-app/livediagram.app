@@ -253,6 +253,20 @@ wall). It fades out as its low cut-down copy fades in, and back, over 0.32 s, ne
 stay as they are. Only your own character cuts
 walls; peers behind a wall are hidden by it, as people are.
 
+**You are never lost behind a piece.** Walking, wherever something stands between the camera and your own character
+(a lift, a bookcase, a tall plant, another person), the hidden part of you shows through it as a flat deep-teal
+silhouette, half see-through, as a game shows its player; the parts of you in view draw as ever, and your own arm
+behind your own body never shows through. Only your character, and not while you sit (your legs under a desk stay
+hidden). It is drawn in the same frame, no extra pass: a twin of each of your meshes with a "greater" depth test and
+no depth write, pulled a little toward the camera so a shoe dipped into a pad is not hidden, drawn just
+before you (`showThrough`, components/canvas/real-3d/self-silhouette.ts; the owner,
+2026-11-30: Level 2's Avatar Pad sat behind a lift and hid you).
+
+**Zoomed out, every room is open.** Walking below 90% (`OVERVIEW_ZOOM`) you are looking round the Space, not at
+the room you stand in: every room's camera-side walls are cut down, as editing has them, so what is in each room is in
+view to choose where to go (the owner, 2026-11-30: zoomed out, the front walls hid every room but the one you stood
+by). Zooming back in puts them up again, the rooms near you staying open as below.
+
 **Rooms open up as you come near** (the owner, 2026-11-18: "when I am in a room, the wall(s) facing me in that room
 should be hidden" and "when I walk near that room, so I can see what is inside and maybe choose to enter it"): while
 your feet are inside a Room or Office Pod, or within 96 canvas px of its walls, its walls on the camera's side (its
@@ -410,7 +424,9 @@ as sharp, flat cards, as the characters' chips do.
   no longer read). Every canvas, in Edit and Walk, for every role, opens tilted from its first frame.
 - **The camera is closer than a plan's**: a walk lands at 180% with you in the middle (DEFAULTS.md D145; the owner,
   2026-11-27, wanted the characters to read: it was 140%); zoom works
-  as before from there.
+  as before from there. A small screen lands nearer 100%: the walking zoom eases with the view's short side, 180% from
+  720 px up (a laptop, a tablet) down to 100% on a phone, where 180% showed little more than your character
+  (`walkingZoom`, the owner, 2026-11-30).
 
 ## The view dial
 

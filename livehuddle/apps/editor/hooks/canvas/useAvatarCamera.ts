@@ -9,7 +9,7 @@ import { STRIP_MORPH_MS } from '@/lib/strip-morph';
 
 // A walk that starts this soon after the canvas mounts is the load's, an arrival, not a switch from Edit.
 const LOAD_WALK_MS = 3000;
-import { SPACE_3D_ZOOM } from '@/lib/space-3d/space-3d-zoom';
+import { walkingZoom } from '@/lib/space-3d/space-3d-zoom';
 
 type Point = { x: number; y: number };
 
@@ -17,11 +17,12 @@ type Point = { x: number; y: number };
 export type AvatarAtRef = React.RefObject<(() => Point | null) | null>;
 
 // Avatar mode's camera, the editor's half (docs/specs/008-canvas/avatar-mode.md "The camera"): entering the mode and
-// Fit go to 100% centred on the character, and the wheel / pinch zoom about it. The walk's own centring lives in the
+// Fit go to the walking zoom (walkingZoom) centred on the character, and the wheel / pinch zoom about it. The walk's own centring lives in the
 // shared walk hook (`camera: 'centred'`). Select and Hand keep the plain Fit and the pointer-anchored zoom.
 export function useAvatarCamera({
   walking,
   tabId,
+  tabLoaded = true,
   viewport,
   canvasMainRef,
   fitToScreen,
@@ -32,6 +33,9 @@ export function useAvatarCamera({
   walking: boolean;
   // The active tab: travel to another one keeps the mode, and arrives centred like an entry ("Changing tab").
   tabId?: string;
+  // Whether the active tab's pieces are in: a walk on to a tab still loading arrives again on its pad as they come
+  // (useAvatarWalkEntry), and the camera arrives with it.
+  tabLoaded?: boolean;
   viewport: ViewportStore;
   canvasMainRef: React.RefObject<HTMLElement | null>;
   // Frames the whole tab: Fit outside the mode.
@@ -74,7 +78,7 @@ export function useAvatarCamera({
       const node = canvasMainRef.current;
       if (!at || !node) return false;
       const to = {
-        zoom: SPACE_3D_ZOOM,
+        zoom: walkingZoom(node.offsetWidth, node.offsetHeight),
         offset: { x: node.offsetWidth / 2 - at.x, y: node.offsetHeight / 2 - at.y },
       };
       stopGlide();
@@ -103,14 +107,18 @@ export function useAvatarCamera({
   // Switching to Walk on the same tab glides in beside the strip's morph, as Edit glides out ("The Edit | Walk
   // toggle"); a load, opening walking and travel to another tab (which keeps the mode, the character placed with the
   // switch) start from the whole tab and zoom in (3d-view.md "Arriving"), or land at once when that shows nothing new.
-  const lastEntry = useRef<{ walking: boolean; tabId?: string | undefined } | null>(null);
+  const lastEntry = useRef<{
+    walking: boolean;
+    tabId?: string | undefined;
+    tabLoaded: boolean;
+  } | null>(null);
   const mountedAt = useRef(0);
   useEffect(() => {
     mountedAt.current = Date.now();
   }, []);
   useEffect(() => {
     const was = lastEntry.current;
-    lastEntry.current = { walking, tabId };
+    lastEntry.current = { walking, tabId, tabLoaded };
     if (!walking) {
       stopGlide();
       return;
@@ -118,11 +126,33 @@ export function useAvatarCamera({
     // A switch from Edit on the same tab, not the walk a load starts (which turns on just after the first render).
     const switched =
       !!was && !was.walking && was.tabId === tabId && Date.now() - mountedAt.current > LOAD_WALK_MS;
+    // A tab emptied under you is no arrival; a tab whose pieces just came in is (the walk lands on its pad again).
+    if (was?.walking && was.tabId === tabId && was.tabLoaded && !tabLoaded) return;
     const frame = requestAnimationFrame(() =>
       switched ? centreAvatar(STRIP_MORPH_MS) : centreAvatar(0, true),
     );
     return () => cancelAnimationFrame(frame);
-  }, [walking, tabId, centreAvatar, stopGlide]);
+  }, [walking, tabId, tabLoaded, centreAvatar, stopGlide]);
+
+  // The view changing size while walking (a window resized, a phone turned, a panel docked): the middle of the view
+  // stays on the same spot of the floor, so a centred character stays centred (avatar-mode.md "The camera"). The
+  // offset that centres a point is half the view's size less the point, so it moves by half the change.
+  useEffect(() => {
+    const node = canvasMainRef.current;
+    if (!walking || !node || typeof ResizeObserver === 'undefined') return;
+    let last = { w: node.offsetWidth, h: node.offsetHeight };
+    const watch = new ResizeObserver(() => {
+      const next = { w: node.offsetWidth, h: node.offsetHeight };
+      const dx = (next.w - last.w) / 2;
+      const dy = (next.h - last.h) / 2;
+      last = next;
+      if (dx === 0 && dy === 0) return;
+      const { offset } = viewport.get();
+      viewport.setOffset({ x: offset.x + dx, y: offset.y + dy });
+    });
+    watch.observe(node);
+    return () => watch.disconnect();
+  }, [walking, canvasMainRef, viewport]);
 
   // Leaving the mode: the walk was close up on the character, so building opens on the whole tab. Only a change of
   // `walking` on the same tab counts (the first render, a reload or a tab change never fits here).

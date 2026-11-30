@@ -77,7 +77,6 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
   const fromFollowing = useEditorFollowing({
     fromDocument,
     fromSelection,
-    fromTools,
     fromCollaboration,
     fromPersistence,
     fromRoom,

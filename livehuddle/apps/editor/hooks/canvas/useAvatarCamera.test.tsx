@@ -83,6 +83,40 @@ describe('useAvatarCamera', () => {
     expect(viewport.get()).toEqual({ zoom: 1.8, offset: { x: 200, y: 200 } });
   });
 
+  // "Changing tab": a walk on to a tab still loading lands on its pad as its pieces come, and the camera follows.
+  it('centres again when the tab it walked on to finishes loading, and not when it empties', () => {
+    const viewport = createViewportStore(0.5);
+    let at = { x: 100, y: 50 };
+    const hook = renderHook(
+      ({ tabLoaded }) =>
+        useAvatarCamera({
+          walking: true,
+          tabId: 'b',
+          tabLoaded,
+          viewport,
+          canvasMainRef: { current: canvas },
+          fitToScreen: vi.fn(),
+        }),
+      { initialProps: { tabLoaded: false } },
+    );
+    hook.result.current.avatarAtRef.current = () => at;
+    act(() => {
+      vi.runAllTimers();
+    });
+    at = { x: 300, y: 200 };
+    hook.rerender({ tabLoaded: true });
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(viewport.get()).toEqual({ zoom: 1.8, offset: { x: 200, y: 200 } });
+    viewport.setView({ zoom: 1, offset: { x: 0, y: 0 } });
+    hook.rerender({ tabLoaded: false });
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(viewport.get()).toEqual({ zoom: 1, offset: { x: 0, y: 0 } });
+  });
+
   it('falls back to the tab fit while the character has no position yet', () => {
     const { result, fitToScreen } = setup(true, null);
     act(() => result.current.fitView());

@@ -7,12 +7,14 @@ import { clamp } from '@livehuddle/document';
 import { ZOOM_MIN, ZOOM_MAX } from '@/lib/canvas';
 import { WHEEL_SETTLE_MS, beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { isMouseWheel, wheelZoomFactor } from '@/lib/canvas-wheel';
 
 // Wheel + touch viewport gestures on the canvas:
 //   - Pinch-to-zoom on touch screens + trackpad pinch / Ctrl- or
 //     Cmd-scroll on desktop.
 //   - Two-finger trackpad drag (a plain, modifier-free wheel event) pans
-//     the canvas, matching Figma / Excalidraw. Pointer-driven panning
+//     the canvas, matching Figma / Excalidraw; walking, a mouse's wheel
+//     zooms about the character instead. Pointer-driven panning
 //     (hold-space drag) lives in useCanvasPanAndMarquee; this is the
 //     wheel half of the same behaviour.
 //
@@ -243,6 +245,21 @@ export function useCanvasPinchZoom(deps: Deps): Api {
         const newZoom = clamp(viewportZoom * factor, ZOOM_MIN, ZOOM_MAX);
         const anchor = depsRef.current.zoomAnchor?.() ?? { x: e.clientX, y: e.clientY };
         zoomAtFocal(newZoom, anchor.x, anchor.y, viewportZoom, viewportOffset);
+        return;
+      }
+      // Walking, a mouse's wheel zooms about the character, as in a game (avatar-mode.md "The camera"); a trackpad's
+      // two-finger scroll still pans, so you can look round. Outside the mode the anchor is null and the wheel pans.
+      const walkAnchor = depsRef.current.zoomAnchor?.() ?? null;
+      if (walkAnchor && isMouseWheel(e)) {
+        e.preventDefault();
+        noteWheel('zoom');
+        const { zoom: viewportZoom, offset: viewportOffset } = depsRef.current.viewport.get();
+        const newZoom = clamp(
+          viewportZoom * wheelZoomFactor(e.deltaY, e.deltaMode),
+          ZOOM_MIN,
+          ZOOM_MAX,
+        );
+        zoomAtFocal(newZoom, walkAnchor.x, walkAnchor.y, viewportZoom, viewportOffset);
         return;
       }
       // Belt-and-braces: also bail if the cursor is over ANY element that

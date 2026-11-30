@@ -5,29 +5,29 @@ engineering precision.
 
 Scope, by file:
 
-| File                                                           | Role                                                                     |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `packages/document/src/office-wayfinding.ts`                   | `WAYFINDING_ART` (both drawings), `WAYFINDING_TONES`                     |
-| `packages/document/src/office.ts`                              | `'directory'`, `'elevator'` in `OfficeKind` / `OFFICE_KINDS`, OFFICE_ART |
-| `packages/document/src/shape-kind.ts`, `shape-kinds.ts`        | The kinds in `ShapeKind` and `SHAPE_KINDS`                               |
-| `packages/document/src/shape-factory.ts`                       | 72x124 and 112x140; the office branch locks the aspect                   |
-| `packages/document/src/behaviour-shapes.ts`                    | In `BEHAVIOUR_SHAPES`; no shared `…` (an office piece)                   |
-| `packages/document/src/data-shapes.ts`, `element-types.ts`     | Directory: nothing to write on; Elevator: its label is its name          |
-| `packages/document/src/colors.ts`, `animation-membership.ts`   | Self-painting; wordless                                                  |
-| `packages/document/src/svg-render-faces.ts`                    | Export through `furnitureArt`                                            |
-| `packages/api-schema/src/telemetry-schema.ts`                  | `Directory`, `Elevator` tokens                                           |
-| `apps/editor/lib/wayfinding.ts`                                | Places, names, approach / arrival points, floors                         |
-| `apps/editor/lib/wayfinding-people.ts`                         | Who is where (`whoIsWhere`, `peopleKey`), re-exported by `wayfinding.ts` |
-| `apps/editor/components/canvas/wayfinding/wayfinding-store.ts` | Per-canvas store: snapshot, open Elevator, door arrival                  |
-| `apps/editor/components/canvas/wayfinding/useWayfinding.ts`    | Fills the store; Walk There, Go, Ride; walk-in                           |
-| `apps/editor/components/canvas/wayfinding/DirectoryFace.tsx`   | Press, popover, rows                                                     |
-| `apps/editor/components/canvas/wayfinding/ElevatorFace.tsx`    | Press, floor panel, doors                                                |
-| `apps/editor/components/canvas/wayfinding/StairsFace.tsx`      | Press, Up / Down panel                                                   |
-| `apps/editor/components/canvas/wayfinding/useFloorsOnOpen.ts`  | Fetches unopened floors once per panel opening; the eight-second wait    |
-| `apps/editor/components/canvas/useCanvasAvatar.tsx`            | Composes `useWayfinding`; the resolver returns its handle                |
-| `apps/editor/components/canvas/ElementFaceRouter.tsx`          | Renders the two faces over the drawing                                   |
-| `apps/editor/components/canvas/useCanvasWalkProps.ts`          | `tabPresence`; `onTravelToTab` (travel keeps Avatar mode)                |
-| `apps/editor/hooks/canvas/useCanvasTool.ts`                    | `keepWalkingTo(tabId)`: the next tab change is travel                    |
+| File                                                               | Role                                                                     |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `packages/document/src/office-wayfinding.ts`                       | `WAYFINDING_ART` (both drawings), `WAYFINDING_TONES`                     |
+| `packages/document/src/office.ts`                                  | `'directory'`, `'elevator'` in `OfficeKind` / `OFFICE_KINDS`, OFFICE_ART |
+| `packages/document/src/shape-kind.ts`, `shape-kinds.ts`            | The kinds in `ShapeKind` and `SHAPE_KINDS`                               |
+| `packages/document/src/shape-factory.ts`                           | 72x124 and 112x140; the office branch locks the aspect                   |
+| `packages/document/src/behaviour-shapes.ts`                        | In `BEHAVIOUR_SHAPES`; no shared `…` (an office piece)                   |
+| `packages/document/src/data-shapes.ts`, `element-types.ts`         | Directory: nothing to write on; Elevator: its label is its name          |
+| `packages/document/src/colors.ts`, `animation-membership.ts`       | Self-painting; wordless                                                  |
+| `packages/document/src/svg-render-faces.ts`                        | Export through `furnitureArt`                                            |
+| `packages/api-schema/src/telemetry-schema.ts`                      | `Directory`, `Elevator` tokens                                           |
+| `apps/editor/lib/wayfinding.ts`                                    | Places, names, approach / arrival points, floors                         |
+| `apps/editor/lib/wayfinding-people.ts`                             | Who is where (`whoIsWhere`, `peopleKey`), re-exported by `wayfinding.ts` |
+| `apps/editor/components/canvas/wayfinding/wayfinding-store.ts`     | Per-canvas store: snapshot, open Elevator, door arrival                  |
+| `apps/editor/components/canvas/wayfinding/useWayfinding.ts`        | Fills the store; Walk There, Go, Ride; walk-in                           |
+| `apps/editor/components/canvas/wayfinding/DirectoryFace.tsx`       | Press, popover, rows                                                     |
+| `apps/editor/components/canvas/wayfinding/ElevatorFace.tsx`        | Press, floor panel, doors                                                |
+| `apps/editor/components/canvas/wayfinding/StairsFace.tsx`          | Press, Up / Down panel                                                   |
+| `apps/editor/components/canvas/wayfinding/useFloorsOnOpen.ts`      | Fetches unopened floors once per panel opening; the eight-second wait    |
+| `apps/editor/components/canvas/useCanvasAvatar.tsx`                | Composes `useWayfinding`; the resolver returns its handle                |
+| `apps/editor/components/canvas/ElementFaceRouter.tsx`              | Renders the two faces over the drawing                                   |
+| `apps/editor/components/canvas/useCanvasWalkProps.ts`              | `tabPresence`; `onTravelToTab` (travel keeps Avatar mode)                |
+| `apps/editor/app/document/[id]/editor-state/useEditorFollowing.ts` | `keepWalkingTo(tabId)`: the next tab change lands aimed (no tab fit)     |
 
 ## Domain and naming
 
@@ -68,7 +68,7 @@ Scope, by file:
 - **Go / Ride.** `go({ tabId, point, ignoreId })`: while walking, arm the ignored Elevator and `teleportTo(point)`
   first. Same tab: centre the camera (`viewportOffsetCentredOn` on a zero box at the point). Another tab: remember
   `{ tabId, point, ignoreId }` and call `onTravelToTab(tabId)` (useCanvasWalkProps: `keepWalkingTo(tabId)` then the
-  tab link), so `useCanvasTool` does not end the mode for that one change; an effect on the active tab then centres
+  tab link), so the tab-entry fit leaves the landing alone (no change of tab ends the mode); an effect on the active tab then centres
   the camera, again on the next frame after the tab's own view restore, and plays the doors.
 - **Names.** `floorElevators(elements)`: a tab's Elevators by `(y, x, id)`, the trimmed label else `Elevator n`
   (`n` over the unnamed only); `elevatorName` reads one. The face shows the name under the piece.

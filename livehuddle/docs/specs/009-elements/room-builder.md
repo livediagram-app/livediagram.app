@@ -153,11 +153,13 @@ shouldn't be able to manually open and close them anymore").
   that still carries it loses it the same way.
 - **It opens as someone comes near.** In the [3D view](../008-canvas/3d-view.md) a door stands shut and opens as
   any character (yours, a peer's, the Receptionist's) comes within `DOOR_OPEN_REACH` (80 canvas px) of its opening,
-  on either side, and closes once nobody has been that near for `DOOR_CLOSE_DELAY_MS` (600 ms). It opens over 350 ms
+  on either side and in front of it (between its jambs, or `DOOR_SIDE_SLACK`, 12 px, past one), and closes once nobody has been that near for `DOOR_CLOSE_DELAY_MS` (600 ms). It opens over 350 ms
   and closes over 500 ms, eased, so a door is open before a walking character reaches it; under reduced motion it
   jumps. Each type moves its own way (the table above). It is each viewer's own drawing, worked out every frame from
   the characters that viewer sees: nothing is written to the tab or sent, so there is no undo step and no
-  telemetry.
+  telemetry. Someone standing beside a door along its wall is not going through it, so the door stays shut and its
+  leaf never swings through them (the owner, 2026-11-30: the Receptionist by his pad held a door open for good, its
+  leaf through his body).
 - **The board's own drawing** (an export, a thumbnail, the palette) draws a door as an architect's plan does, its leaf standing open with its swing arc (each type
   as the table draws it), whoever is near.
 - **No hand control.** A click on a door in Avatar mode walks you there like a click on any floor piece; no role

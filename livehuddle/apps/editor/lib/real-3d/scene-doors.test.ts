@@ -11,6 +11,7 @@ import {
   doorParts,
   SHUT_DOOR,
   someoneNear,
+  DOOR_SIDE_SLACK,
   stepDoor,
   type DoorState,
 } from './scene-doors';
@@ -99,6 +100,15 @@ describe('a door opens as someone comes and shuts behind them', () => {
     expect(someoneNear(a, b, [{ x: 48, y: DOOR_OPEN_REACH + 1 }])).toBe(false);
     expect(someoneNear(a, b, [{ x: 96 + DOOR_OPEN_REACH + 1, y: 0 }])).toBe(false);
     expect(someoneNear(a, b, [])).toBe(false);
+  });
+
+  it('stays shut for someone standing beside it along its wall, not in front of the opening', () => {
+    // Just past a jamb still counts (a body is wider than its feet).
+    expect(someoneNear(a, b, [{ x: -DOOR_SIDE_SLACK, y: 20 }])).toBe(true);
+    expect(someoneNear(a, b, [{ x: 96 + DOOR_SIDE_SLACK, y: -20 }])).toBe(true);
+    // Beside the frame, along the wall: not going through.
+    expect(someoneNear(a, b, [{ x: -30, y: 20 }])).toBe(false);
+    expect(someoneNear(a, b, [{ x: 96 + 40, y: 10 }])).toBe(false);
   });
 
   it('opens over DOOR_OPEN_MS, holds while someone stays, then shuts over DOOR_CLOSE_MS after the delay', () => {

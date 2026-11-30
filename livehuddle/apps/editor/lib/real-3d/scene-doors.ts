@@ -256,9 +256,26 @@ function distToSegment(q: P, a: P, b: P): number {
   return Math.hypot(q.x - (a.x + wx * t), q.y - (a.y + wy * t));
 }
 
-/** Whether any character's feet stand within DOOR_OPEN_REACH of the door's opening (`a` to `b`), on either side. */
+/** How far past either jamb (along the wall) someone still counts as in front of the opening. */
+export const DOOR_SIDE_SLACK = 12;
+
+/**
+ * Whether any character's feet stand in front of the door's opening (`a` to `b`), on either side, within
+ * DOOR_OPEN_REACH of it. Someone standing beside the door along its wall (the Receptionist by his pad, a peer leaning
+ * by the frame) is not going through it: the door stays shut, so its leaf never swings through them (the owner,
+ * 2026-11-30: a door held open forever by the Receptionist beside it, its leaf through his body).
+ */
 export function someoneNear(a: P, b: P, feet: readonly P[]): boolean {
-  for (const f of feet) if (distToSegment(f, a, b) <= DOOR_OPEN_REACH) return true;
+  const wx = b.x - a.x;
+  const wy = b.y - a.y;
+  const len = Math.hypot(wx, wy);
+  const slack = len > 0 ? DOOR_SIDE_SLACK / len : 0;
+  for (const f of feet) {
+    if (distToSegment(f, a, b) > DOOR_OPEN_REACH) continue;
+    if (len === 0) return true;
+    const t = ((f.x - a.x) * wx + (f.y - a.y) * wy) / (len * len);
+    if (t >= -slack && t <= 1 + slack) return true;
+  }
   return false;
 }
 

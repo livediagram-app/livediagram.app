@@ -20,6 +20,8 @@ import type { AvatarSnapshot, HeldDrink, PlayingReaction, WalkRects } from './av
 
 /** How long a travel's landing stays the entry's start (a tab switch re-entering the walk soon after). */
 const ARRIVAL_FRESH_MS = 4000;
+/** How long a walk on to a tab still loading waits for its pieces before it stays where it arrived. */
+const TAB_LOAD_WAIT_MS = 5000;
 
 /**
  * How long after landing on the pad the character waves hello (docs/specs/009-elements/avatar-pad.md "A wave on
@@ -58,6 +60,7 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   spawnPadRef,
   spawnAtRef,
   arrivalRef,
+  resumeKey,
   elements,
   setViewportOffset,
   follow,
@@ -93,6 +96,7 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   spawnPadRef?: React.MutableRefObject<string | null>;
   spawnAtRef?: React.MutableRefObject<AvatarPoint | null>;
   arrivalRef?: React.MutableRefObject<{ at: AvatarPoint; when: number } | null>;
+  resumeKey?: string | undefined;
   elements: readonly E[];
   setViewportOffset: (offset: AvatarPoint) => void;
   follow: (at: AvatarPoint, r: WalkRects) => void;
@@ -128,6 +132,9 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
     }, PAD_WAVE_DELAY_MS);
   };
   useEffect(() => cancelWave, []);
+  // The key the character was last left on (avatar-mode.md "Where it appears on entry"): a detour to Edit and back on
+  // the same tab resumes there.
+  const leftOnRef = useRef<string | undefined>(undefined);
   const [wasActive, setWasActive] = useState(active);
   if (active !== wasActive) {
     setWasActive(active);
@@ -139,6 +146,7 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   }
   const enterOrLeave = useEffectEvent((isActive: boolean) => {
     if (!isActive) {
+      if (activeRef.current) leftOnRef.current = resumeKey;
       cancelWave();
       // Nothing drawn: the walk, hop, wave and reaction end with the mode, and the spot stays in the ref.
       poseStore.set((prev) =>
@@ -202,6 +210,23 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
     // entrance: it wins over the button and the remembered spot, and the view comes to it when it is off screen.
     const pressedPad = spawnPadRef?.current ?? null;
     if (spawnPadRef) spawnPadRef.current = null;
+    // Back from a detour to Edit on the same tab: the character carries on where it was left while that is on screen
+    // (the owner, 2026-11-30: popping into Edit to move a chair must not send you back to reception). A press on a
+    // pad or a button is a fresh instruction and still wins.
+    const left = leftOnRef.current;
+    leftOnRef.current = undefined;
+    const kept = posRef.current;
+    if (
+      !pressedPad &&
+      !spawnAtRef?.current &&
+      resumeKey !== undefined &&
+      left === resumeKey &&
+      kept &&
+      onScreen(kept)
+    ) {
+      if (freeSpawnPoint(kept, fences, reach, body, half) !== kept) place(kept);
+      return;
+    }
     const pressed = pressedPad ? elements.filter((el) => el.id === pressedPad) : [];
     const entry = padEntry(pressed.length > 0 ? pressed : elements, centre, onScreen);
     if (entry) {
@@ -240,6 +265,33 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   useEffect(() => {
     enterOrLeave(active);
   }, [active]);
+  // Walking on to another tab (the tab bar, a tab link; avatar-mode.md "Changing tab") is a fresh arrival there: the
+  // spot on the tab you left could be inside a wall or a chair here, so the character arrives as any entry does (its
+  // Avatar Pad, else the middle of the view). A travel's landing (a lift, the stairs) still wins, as it arrives with
+  // the switch.
+  // A tab still loading has no pieces yet: the arrival runs again as they come, so it still lands on the pad.
+  const keyRef = useRef(resumeKey);
+  const awaitingRef = useRef(0);
+  const arriveOnNewTab = useEffectEvent(() => {
+    if (!activeRef.current) return;
+    enterOrLeave(false);
+    leftOnRef.current = undefined;
+    posRef.current = null;
+    enterOrLeave(true);
+    awaitingRef.current = elements.length === 0 ? performance.now() : 0;
+  });
+  useEffect(() => {
+    if (keyRef.current === resumeKey) return;
+    keyRef.current = resumeKey;
+    arriveOnNewTab();
+  }, [resumeKey]);
+  const loaded = elements.length > 0;
+  useEffect(() => {
+    const since = awaitingRef.current;
+    if (!loaded || since === 0) return;
+    awaitingRef.current = 0;
+    if (performance.now() - since < TAB_LOAD_WAIT_MS) arriveOnNewTab();
+  }, [loaded]);
   // Build the route grid while the browser is idle after the walls change (docs/specs/008-canvas/avatar-mode.md
   // "Finding the way"), so the next click routes at once: ~13 ms on a 100-room board, once per change, never per frame.
   const prebuild = useEffectEvent(() => {

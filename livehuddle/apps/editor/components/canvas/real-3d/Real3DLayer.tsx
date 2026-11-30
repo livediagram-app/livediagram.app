@@ -25,7 +25,7 @@ import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/
 import * as THREE from 'three';
 import { useSceneShell } from './useSceneShell';
 import { roofOver } from '@/lib/space-3d/space-3d-roofs';
-import { cutAwayIds, frontWallIds } from '@/lib/space-3d/space-3d-cutaway';
+import { allFrontsDown, cutAwayIds, frontWallIds } from '@/lib/space-3d/space-3d-cutaway';
 import { space3DTiltNow } from '@/lib/space-3d/space-3d-preference';
 import { wallHeldPieces } from '@/lib/real-3d/wall-held-pieces';
 import { clipMatrix, scaleZ } from '@/lib/real-3d/projection';
@@ -46,6 +46,7 @@ import { FigureMotion } from '@/lib/real-3d/figure-motion';
 import { FrameGovernor, startLevel } from '@/lib/real-3d/adaptive-quality';
 import { MomentFx } from './moment-fx';
 import { OfficeDogs } from './office-dog';
+import { showThrough } from './self-silhouette';
 import { floorPointer } from '@/lib/space-3d/floor-pointer';
 import { useOptionalSelectionStore } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import type { PieceBounds, PiecesTriangles } from '@/lib/real-3d/piece-pick';
@@ -476,8 +477,7 @@ export default function Real3DLayer({
         if (pose.seated) seatedFeet.push(feet);
         // A sitter rests on their seat's own top (a stool's, a sofa's), or lies along a hammock.
         const seats = seatsRef.current;
-        // Found once per seat and kept while the sitter stays put (about 0.3 ms a search on a 140k-triangle tab,
-        // measured 2026-11-27): it changes only when the pieces, the spot, the way they face or their size does.
+        // Found once per seat and kept while the sitter stays put (about 0.3 ms a search on a 140k-triangle tab).
         let seat: ReturnType<typeof seatSurface> = null;
         if (pose.seated && seats) {
           const memo = seatMemo.get(fig);
@@ -512,6 +512,8 @@ export default function Real3DLayer({
           { speed: fig.motion.speed / unit, turn: fig.motion.turn },
           seat,
         );
+        // You show through what hides you, standing (self-silhouette.ts); a sitter's legs under a desk do not.
+        showThrough(fig.rig.root, el.dataset.avatar === 'self' && !pose.seated);
         // Lying in a hammock: along its length, centred in its sling, head toward its frame's -x end.
         const bed = seat?.lying ? seat.bed : null;
         fig.rig.root.rotation.z = bed ? bed.yaw - Math.PI / 2 : fig.motion.yaw;
@@ -577,11 +579,10 @@ export default function Real3DLayer({
         // As deep as each wall hides the floor at the camera's tilt now (a right-drag tilts it).
         const tilt = space3DTiltNow() || undefined;
         const cut = new Set(cutAwayIds(walls, focus, turnRef.current, rooms, tilt));
-        // Editing, every room's camera-side walls are down, so the whole floor plan is in reach, as every roof is off
-        // (3d-view.md "Editing in 3D"; the owner, 2026-11-27: the tall front walls hid the front half of rooms).
-        if (!self) for (const id of frontWallIds(walls, rooms, turnRef.current)) cut.add(id);
-        // A piece being placed off the walls cuts down the walls in front of it, so you see where it lands (the
-        // owner, 2026-11-27); one going onto a wall leaves it standing.
+        // Editing, or walking zoomed out, every room's camera-side walls are down (3d-view.md "Editing in 3D").
+        if (allFrontsDown(!!self, zoom))
+          for (const id of frontWallIds(walls, rooms, turnRef.current)) cut.add(id);
+        // A piece being placed off the walls cuts down the walls in front of it, so you see where it lands.
         const placingNow: Element | null = placingPiece.get();
         if (placingNow?.type === 'shape' && !standsInWall(placingNow)) {
           const at = {
@@ -590,8 +591,7 @@ export default function Real3DLayer({
           };
           for (const id of cutAwayIds(walls, at, turnRef.current, rooms, tilt)) cut.add(id);
         }
-        // A selected Door or Window keeps the wall it stands in standing while editing, so it is seen, not only its
-        // box (lib/real-3d/held-up-walls.ts).
+        // A selected Door or Window keeps its wall standing while editing (lib/real-3d/held-up-walls.ts).
         if (!self && selectionStore)
           for (const id of heldWalls(walls, selectionStore.get())) cut.delete(id);
         // A sight line from your head to the camera: whatever wall or roof it passes through is in your way.

@@ -39,7 +39,9 @@ Narrating the canvas on a call today means waving a cursor around, or reaching f
 - **The figure** keeps its 16 × 24 pixel grid and silhouette, with finer half-pixel marks inside it: brows, eyes with a catchlight, a touch of blush, a mouth with a lip shade, ears, and a sheen on the hair; and a soft one-pixel ink outline round the whole figure so it reads crisply on any floor (the owner, 2026-11-17: "more detailed").
 - **Stands upright in the [3D view](3d-view.md)**: turned to face the camera about its feet, with its name and status chips.
 - Renders **above the element layer** (it is standing in front of what's on the canvas, not behind it) and below the palette / chrome, which stay clickable so you can leave the mode.
-- **Where it appears on entry**: on the tab's [Avatar Pad](../009-elements/avatar-pad.md) when it has one (the nearest to the view's centre when it has several), arriving in a beam of light; otherwise just below the button that was pressed ([Entering from a button](#entering-from-a-button)), or, opening walking, below the tab's first Avatar button ([Opening walking](#opening-walking)); otherwise where it was left, while that is still on screen (a quick detour to another tool, the canvas staying mounted); otherwise the **centre of the current viewport**. It resets on the next entry after a tab change: it is transient view state that belongs to nobody.
+- **Where it appears on entry**: back where it was left after a detour to Edit on the same tab, while that spot is
+  on screen (the owner, 2026-11-30: popping into Edit to move a chair must not send you back to reception; a press on
+  a pad or a button still wins, being a fresh instruction); otherwise on the tab's [Avatar Pad](../009-elements/avatar-pad.md) when it has one (the nearest to the view's centre when it has several), arriving in a beam of light; otherwise just below the button that was pressed ([Entering from a button](#entering-from-a-button)), or, opening walking, below the tab's first Avatar button ([Opening walking](#opening-walking)); otherwise where it was left, while that is still on screen (a quick detour to another tool, the canvas staying mounted); otherwise the **centre of the current viewport**. It resets on the next entry after a tab change: it is transient view state that belongs to nobody.
 
 ## The Edit | Walk toggle
 
@@ -672,6 +674,12 @@ the pointer).
 - **Zoom holds.** Zooming in or out (the zoom menu, the keyboard, a wheel or a pinch) keeps that zoom until you change
   it again, and in this mode the wheel and pinch zoom about the character rather than the pointer, so a centred
   character stays centred.
+- **A mouse's wheel zooms.** Walking, a mouse wheel zooms in and out about your character, as a game's camera does,
+  about 18% a notch; a trackpad's two-finger scroll still pans, so you can look round (the owner, 2026-11-30: a wheel
+  panned the view off the character). Told apart by the event (`isMouseWheel`, lib/canvas-wheel.ts): lines, or
+  notches of 120 that are not a trackpad's exact -3x; when unsure it pans. Outside the mode a plain wheel pans as before.
+- **A resize keeps you centred.** The view changing size while walking (a window resized, a phone turned) keeps the
+  same spot of the floor in the middle, so a centred character stays centred (`useAvatarCamera`).
 - **Sitting facing a Screen frames it** (Work Tracker 1427). Sitting down in a room with a
   [Screen](../009-elements/screen-and-room-sign.md) ahead of the seat (in the half of the room the sitter faces) glides
   the view to show the Screen and you together, clear of the palette strip above and the Call dock below, so a seat at
@@ -681,7 +689,8 @@ the pointer).
   the Screen's room as the Screen itself works it out (who is inside, from presence). `seatedScreenFrame` and
   `screenAhead` (lib/office/seated-screen-frame.ts), run by `useSeatedScreenFrame`.
 - **Fit centres you at 180%.** Fit (clicking the zoom percentage, the zoom menu's Fit to screen, the command palette's
-  Fit) goes back to 180% (`SPACE_3D_ZOOM`) with the character in the middle, instead of framing the whole tab.
+  Fit) goes back to 180% (`SPACE_3D_ZOOM`, less on a small screen: `walkingZoom`, [3D view](3d-view.md) "Always on")
+  with the character in the middle, instead of framing the whole tab.
 - **In the [3D view](3d-view.md)** the camera tilts back about the middle of the screen, so a centred character stays centred and a step moves the tilted floor under it.
 - **Leaving the mode leaves the view where it is.**
 - Implementation: the shared walk hook takes `camera: 'centred'` (livehuddle) or keeps the edge follow
@@ -705,9 +714,9 @@ the pointer).
 
 ## Changing tab
 
-**Travel keeps the mode.** A Portal paired to another tab, an Elevator ([elevator.md](../009-elements/elevator.md)), Stairs ([stairs.md](../009-elements/stairs.md)) and the Directory's Go ([directory.md](../009-elements/directory.md)) take you to a chosen point on the next tab, so they carry the character there: the switch is marked as travel (`useCanvasTool`'s `keepWalkingTo(tabId)`, called with the switch itself), the character is placed at the destination in the same update (`teleportTo`), and the centred camera lands on it at the walk's zoom once the new tab shows. The place it arrives at is chosen for that tab (beside an Elevator, clear of its footprint, its Avatar Pad, a room's doorway), so the fence problem below does not arise. The landing wins over the new tab's Avatar Pad and its centre for a few seconds, so a walk the entry re-runs as the tab shows starts on the Stairs or at the Elevator, never on the pad, walking over from where it stood on the floor before (the owner, 2026-11-18). Peers see the character leave one tab and appear on the next: a packet left on the tab you left is dropped once your tab-focus moves (`buildRemoteAvatarRows`).
+**Travel keeps the mode.** A Portal paired to another tab, an Elevator ([elevator.md](../009-elements/elevator.md)), Stairs ([stairs.md](../009-elements/stairs.md)) and the Directory's Go ([directory.md](../009-elements/directory.md)) take you to a chosen point on the next tab, so they carry the character there: the character is placed at the destination in the same update (`teleportTo`), and the centred camera lands on it at the walk's zoom once the new tab shows. The place it arrives at is chosen for that tab (beside an Elevator, clear of its footprint, its Avatar Pad, a room's doorway), so the fence problem below does not arise. The landing wins over the new tab's Avatar Pad and its centre for a few seconds, so a walk the entry re-runs as the tab shows starts on the Stairs or at the Elevator, never on the pad, walking over from where it stood on the floor before (the owner, 2026-11-18). Peers see the character leave one tab and appear on the next: a packet left on the tab you left is dropped once your tab-focus moves (`buildRemoteAvatarRows`).
 
-**Any other change of tab ends the mode** (the tab bar, the Explorer, a tab link, following a presenter): the tool goes back to the one that was active before the mode was entered (editing), exactly as reaching for the palette does. The character is a point on the tab you left; on the next tab it could stand inside a fence it was meant to be kept out of, so it never carries over. The exit happens in the same render as the tab change (`useCanvasTool({ tabId })`), so the new tab never draws or publishes the character even for one frame. Leaving the mode [publishes `avatar: null`](#realtime), which deletes the entry on every peer, so the character is gone from the tab you left as well. Entering again on the new tab places it as any fresh entry does.
+**Any other change of tab keeps the mode and arrives fresh** (the tab bar, the Explorer, a tab link, following a presenter; the owner, 2026-11-30: moving floors from the tab bar dropped you into Edit). The character is a point on the tab you left; on the next tab it could stand inside a fence or a chair, so it never carries over: the walk leaves and enters again on the new tab in the same commit (`useAvatarWalkEntry`, keyed on the tab), landing as any fresh entry does, on the tab's Avatar Pad, else the middle of the view, and the camera arrives with it. Peers see it leave the tab you left ([publishes `avatar: null`](#realtime)) and appear on the next. A tab still loading has no pad yet: the arrival runs again as its pieces come in (within 5 s), and the camera with it (`useAvatarCamera`'s `tabLoaded`). A travel's landing still wins, as above.
 
 ## Realtime
 
