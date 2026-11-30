@@ -68,7 +68,7 @@ export function boxAt(
  * Where a piece's model stands inside its box, from the box's top left (piece-frame.ts pieceFrame): the front
  * drawing's footprint, on its model's frame (@livehuddle/document's modelFrame), turned to the facing.
  */
-export function footIn(
+function footIn(
   kind: ShapeKind,
   facing: ChairFacing,
   w: number,

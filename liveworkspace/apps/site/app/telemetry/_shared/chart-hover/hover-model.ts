@@ -89,12 +89,12 @@ export function cycleKey(keys: readonly string[], current: string | null, delta:
 }
 
 export type Box = { left: number; top: number; right: number; bottom: number };
-export type TooltipSide = 'right' | 'left' | 'above' | 'below';
-export type TooltipPlace = { left: number; top: number; side: TooltipSide };
+type TooltipSide = 'right' | 'left' | 'above' | 'below';
+type TooltipPlace = { left: number; top: number; side: TooltipSide };
 
 // Room between the crosshair and the tooltip, and between the tooltip and the viewport's edge.
 export const TOOLTIP_GAP_PX = 14;
-export const TOOLTIP_MARGIN_PX = 8;
+const TOOLTIP_MARGIN_PX = 8;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
 
@@ -170,7 +170,7 @@ const DAY_HEADING = dateFormat({
 });
 export const dayHeading = (ms: number, locale?: string): string => DAY_HEADING.format(ms, locale);
 
-export const NO_READING = 'No Reading';
+const NO_READING = 'No Reading';
 
 export type TooltipRow = {
   key: string;

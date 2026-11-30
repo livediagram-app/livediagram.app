@@ -25,7 +25,7 @@ export function countDuePages(
   return due;
 }
 
-export type PeriodPreview = { reviewDue: number; reviewDueNow: number };
+type PeriodPreview = { reviewDue: number; reviewDueNow: number };
 
 export type ReviewPeriodDoors = {
   set: typeof apiSetReviewPeriod;

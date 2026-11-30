@@ -10,16 +10,16 @@ import { isLecternShape, lecternSpot } from '@livehuddle/avatar/lectern';
 // One entry per element type and shape kind, typed exhaustively so a new kind fails to compile until it is
 // classified (and the test enumerates the runtime lists too). A constant-time lookup: it runs once per click.
 
-export type AvatarClickIntent = 'walk' | 'use' | 'read';
+type AvatarClickIntent = 'walk' | 'use' | 'read';
 
 /** The kind a press reads off an element: a shape's kind, else the element's type. */
-export type AvatarClickKind = ShapeKind | Exclude<CanvasElement['type'], 'shape'>;
+type AvatarClickKind = ShapeKind | Exclude<CanvasElement['type'], 'shape'>;
 
 /** What a box marks itself with, so a press can read its kind without a lookup. */
 export const ELEMENT_KIND_ATTR = 'data-element-kind';
 
 /** The face control that is a `use` piece's main action, pressed from anywhere on the piece while walking. */
-export const PIECE_MAIN_ATTR = 'data-piece-main';
+const PIECE_MAIN_ATTR = 'data-piece-main';
 
 const W = 'walk';
 const U = 'use';
@@ -230,7 +230,7 @@ export const NO_READER_KINDS: ReadonlySet<AvatarClickKind> = new Set<AvatarClick
 ]);
 
 /** What a walking click on a piece does, once its intent and whether it has a main action right now are known. */
-export type AvatarPressOutcome = 'walk' | 'press' | 'read' | 'nothing';
+type AvatarPressOutcome = 'walk' | 'press' | 'read' | 'nothing';
 
 export function avatarPressOutcome(
   kind: string | null | undefined,
@@ -258,7 +258,7 @@ export function isFrontPiece(el: CanvasElement | null): boolean {
   return !!el && el.type === 'shape' && FRONT_KINDS.has(el.shape) && (el.rotation ?? 0) % 360 === 0;
 }
 /** How far below a front piece's box its walk ends, in canvas px: clear of its footprint and inside its front strip. */
-export const FRONT_STAND = 16;
+const FRONT_STAND = 16;
 /** How far in from a front piece's ends its walk ends, as a share of its width: on its front, never round its side. */
 const FRONT_END = 0.12;
 

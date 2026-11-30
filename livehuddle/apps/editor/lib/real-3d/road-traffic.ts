@@ -6,17 +6,17 @@ import { roadKerb, roadRun, type Element } from '@livehuddle/document';
 import { CAR_LENGTH } from './models/road';
 
 /** Each lane's timeline is cut into slots this long (s); a slot sets off at most one car. */
-export const SLOT_S = 7;
+const SLOT_S = 7;
 /** The share of slots that set off a car. */
-export const DEPART_CHANCE = 0.6;
+const DEPART_CHANCE = 0.6;
 /** The least time between two cars setting off on a lane (s), so they never bunch or meet. */
 export const HEADWAY_S = 2.5;
 /** A car's steady speed, canvas px a second (a character walks at 260). */
 export const CAR_SPEED = 300;
 /** How long a car takes to fade in at its lane's start and out at its end (s). */
-export const FADE_S = 0.5;
+const FADE_S = 0.5;
 /** The narrowest lane a car drives in, canvas px. */
-export const MIN_LANE = 48;
+const MIN_LANE = 48;
 /** Numbers per car in `laneCars`' output: distance along the lane, fade, tone. */
 export const CAR_STRIDE = 3;
 

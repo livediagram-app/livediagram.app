@@ -141,7 +141,7 @@ export type DocumentAccess = {
 
 /** The level a token acts at: its person's with `write`, a Participant's at most with `suggest`, a Viewer's with
  *  `read` alone. */
-export function roleUnderScopes(role: ShareRole, scopes: readonly AgentScope[]): ShareRole {
+function roleUnderScopes(role: ShareRole, scopes: readonly AgentScope[]): ShareRole {
   if (scopes.includes('write')) return role;
   return scopes.includes('suggest') ? lowerLevel(role, 'participate') : 'view';
 }

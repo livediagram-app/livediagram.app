@@ -30,7 +30,7 @@ export const STALE_PURGE_DAYS = 30;
 // From this many failed tries on, each failure is logged as an error, not a warning.
 const LOUD_AFTER = 3;
 
-export type PurgeResult = { ok: true } | { ok: false; error: string };
+type PurgeResult = { ok: true } | { ok: false; error: string };
 
 // The request, written while the account still exists (with the teams that closed, in the batch closing them). A
 // request already there (an earlier try at closing the account that stopped part way) keeps its teams and gains
@@ -60,7 +60,7 @@ export async function recordPendingPurge(
   await pendingPurgeStatement(db, userId, teamIds, now).run();
 }
 
-export async function sendPurge(
+async function sendPurge(
   config: IndexPurgeConfig,
   userId: string,
   teamIds: string[],

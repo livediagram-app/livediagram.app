@@ -95,7 +95,7 @@ export const documentSkyLayer: MakeSkyLayer = (px) => {
   return ctx ? { source: canvas, ctx } : null;
 };
 
-export type PaintFrame = {
+type PaintFrame = {
   /** The page's clock (performance.now), for the decorative motion and the moments. */
   now: number;
   /** The canvas's backing size, in device pixels, square. */

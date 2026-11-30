@@ -51,7 +51,7 @@ export const PAGE_RAIL_WIDTH = 312;
 /** The collapsed rail's strip, as wide as the page tree's (owner 2026-11-21). */
 export const PAGE_RAIL_STRIP_WIDTH = 48;
 /** What the page framing measures to centre the page beside the rail (lib/side-chrome-insets.ts). */
-export const PAGE_RAIL_ATTR = 'data-page-rail';
+const PAGE_RAIL_ATTR = 'data-page-rail';
 /** How far below the window's top a heading counts as the one being read. */
 const READING_LINE_PX = 160;
 

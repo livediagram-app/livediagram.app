@@ -55,7 +55,7 @@ function measurer(spec: TextLayer['text']): Measurer {
 }
 
 /** The text's lines: its own line breaks, then wrapped at the box's width (when it has one). */
-export function textLines(ctx: Measurer, spec: TextLayer['text']): string[] {
+function textLines(ctx: Measurer, spec: TextLayer['text']): string[] {
   const lines: string[] = [];
   for (const para of spec.text.split('\n')) {
     if (!spec.boxWidth) {

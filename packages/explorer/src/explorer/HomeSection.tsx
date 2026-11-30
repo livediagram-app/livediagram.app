@@ -11,9 +11,9 @@ import { Callout } from '@liveworkspace/ui/callout';
 
 export const SECTION_HEADING =
   'text-2xl font-extrabold tracking-[-0.03em] text-[#17153a] dark:text-slate-100';
-export const PANEL_HEADING =
+const PANEL_HEADING =
   'text-base font-extrabold tracking-[-0.02em] text-[#17153a] dark:text-slate-100';
-export const PANEL_SURFACE =
+const PANEL_SURFACE =
   'border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:border-slate-700 dark:bg-slate-800';
 export const CARD_SURFACE = `${PANEL_SURFACE} transition duration-micro hover:border-brand-300 hover:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-brand-300)_25%,transparent),0_18px_36px_-16px_color-mix(in_oklab,var(--color-brand-600)_45%,transparent)] motion-safe:hover:-translate-y-0.5 dark:hover:border-brand-400/60`;
 export const THUMB_EDGE =

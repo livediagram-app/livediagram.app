@@ -35,7 +35,7 @@ import { useLabelTextAnimation } from '@/components/canvas/useTextAnimation';
 import type { BoxedElementViewProps } from './BoxedElementView.types';
 
 // What BoxedElementView works out for its label, handed down as it is.
-export type BoxedLabelLocals = {
+type BoxedLabelLocals = {
   label: string;
   textSize: TextSize;
   alignX: TextAlignX;

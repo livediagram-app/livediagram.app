@@ -7,7 +7,7 @@ import type { App } from '@liveworkspace/index-client';
 import type { PreviewAppearance } from '@liveworkspace/media';
 import { appDoor, type Env } from '../env';
 
-export type DoorQuery = {
+type DoorQuery = {
   itemId: string;
   tabId: string | null;
   // The public link the reader came by, so the app draws what it may show.
@@ -18,7 +18,7 @@ export type DoorQuery = {
   ifVersion: number | null;
 };
 
-export type DoorAnswer =
+type DoorAnswer =
   | { status: 'ok'; svg: string; version: number }
   | { status: 'empty'; version: number }
   | { status: 'unchanged'; version: number }

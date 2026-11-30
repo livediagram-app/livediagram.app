@@ -58,7 +58,7 @@ export function MomentDrawing({
 
 /** The moment's own parts over a piece's art, for a moment kind drawn in FurnitureView's grid. */
 // The pond and the swimming pool draw their own at their own size (PondMoment, PoolMoment).
-export type GridMomentKind = Exclude<MomentKind, 'pond' | 'swimming-pool'>;
+type GridMomentKind = Exclude<MomentKind, 'pond' | 'swimming-pool'>;
 
 export function PieceMoment({ kind, id }: { kind: GridMomentKind; id: string }) {
   const play = useFreshMoment(id);

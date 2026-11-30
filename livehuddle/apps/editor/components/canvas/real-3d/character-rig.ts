@@ -439,7 +439,7 @@ const LUNCH_BITE_EVERY_MS = 4000;
 const LUNCH_BITE_FROM = 0.78;
 
 /** A cup held in the hand: a mug with a handle. */
-export function cupProp(colour = 0xf8fafc): THREE.Object3D {
+function cupProp(colour = 0xf8fafc): THREE.Object3D {
   const g = new THREE.Group();
   const mug = new THREE.Mesh(
     new THREE.CylinderGeometry(1.1, 0.95, 2.2, 14),
@@ -496,7 +496,7 @@ export function drinkProp(kind: string): THREE.Object3D {
 }
 
 /** A flag held up: a pole and a red cloth that ripples. */
-export function flagProp(): THREE.Object3D {
+function flagProp(): THREE.Object3D {
   const g = new THREE.Group();
   const pole = new THREE.Mesh(
     new THREE.CylinderGeometry(0.28, 0.28, 11, 8),

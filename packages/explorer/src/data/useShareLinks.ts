@@ -14,7 +14,7 @@ import {
 } from '@liveworkspace/index-client';
 import { failureText } from './errors';
 
-export type ShareLinksState = {
+type ShareLinksState = {
   links: ShareLink[];
   passwordSet: boolean;
   // Who may open the item's links (one-explorer-contracts.md "Sharing and access"); off until read.

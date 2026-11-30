@@ -22,7 +22,7 @@ export const loadSessionElementSettings = () =>
   import('@/components/canvas/SessionElementSettings');
 // The card panel, type editor and required fields (PlanSheetsArea). Fetched at idle too: a card first opened after a
 // release would otherwise ask for a chunk the release removed, and open nothing until a reload.
-export const loadPlanSheetsHost = () =>
+const loadPlanSheetsHost = () =>
   import('@/components/plan/PlanSheetsHost').then((m) => m.PlanSheetsHost);
 // A failure throws to PlanSheetsArea's boundary, which closes what was open and says why, as it did on next/dynamic.
 export const PlanSheetsHost = lazyPanel('PlanSheetsHost', loadPlanSheetsHost, { onFail: 'throw' });

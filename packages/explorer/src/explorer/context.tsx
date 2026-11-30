@@ -107,7 +107,7 @@ export type DialogTarget =
   | { kind: 'delete-local-folder'; folderId: string }
   | null;
 
-export type ExplorerContextValue = {
+type ExplorerContextValue = {
   app: App;
   client: IndexClient;
   filter: AppFilter;
@@ -220,7 +220,7 @@ export function archivedIdOf(href: string): string | null {
     : null;
 }
 
-export function DefaultLink({
+function DefaultLink({
   href,
   className,
   children,

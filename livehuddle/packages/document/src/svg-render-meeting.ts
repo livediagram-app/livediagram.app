@@ -20,7 +20,7 @@ function scaled(el: Face, w: number, h: number, body: string): string {
 }
 
 // A file's title card in words: its name and its app (a picture of the file is never drawn).
-export function screenFileWords(el: Pick<Face, 'liveItem' | 'liveName'>): string | null {
+function screenFileWords(el: Pick<Face, 'liveItem' | 'liveName'>): string | null {
   if (!el.liveItem) return null;
   const name = (el.liveName ?? '').trim();
   return name ? `${name} · ${el.liveItem.app}` : el.liveItem.app;

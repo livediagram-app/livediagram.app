@@ -26,7 +26,7 @@ export const svgDataUri = (svg: string) =>
   )}`;
 
 /** A start's picture: the host's, or the manifest's SVG as an image (an image runs no script). */
-export function StartPicture({ start }: { start: WelcomeStart }) {
+function StartPicture({ start }: { start: WelcomeStart }) {
   const { welcome } = useFirstRun();
   const own = welcome?.renderPicture?.(start);
   if (own) return <>{own}</>;

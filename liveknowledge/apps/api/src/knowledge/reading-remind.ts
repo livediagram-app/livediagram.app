@@ -14,7 +14,7 @@ import { ownersWhoReach } from './knowledge-emails';
 import { knowledgeDb } from './knowledge-db';
 
 /** A person's mark key for a page: neither id holds a space. */
-export const remindKey = (tab: string, person: string) => `${tab} ${person}`;
+const remindKey = (tab: string, person: string) => `${tab} ${person}`;
 
 /** When each person was last reminded of the page: one read of the page's marks by their key's prefix. */
 export async function remindedOf(env: DocumentEnv, tab: string): Promise<Map<string, number>> {

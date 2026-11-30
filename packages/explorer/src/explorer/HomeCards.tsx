@@ -36,7 +36,7 @@ import { LocalPreview, ThisBrowserItemMenu, useThisBrowserItems } from './ThisBr
 /** What a card's line says: when it was opened or made (the large cards'), or in a row of Home's (one-explorer.md
  *  "Recent, a timeline" and "Home's rail"): `made-here`/`opened-here` say what happened and where, the timeline's
  *  clock saying when, and `used` draws Most Used's day chart and its opens. */
-export type CardLine = 'opened' | 'made' | 'made-here' | 'opened-here' | 'used';
+type CardLine = 'opened' | 'made' | 'made-here' | 'opened-here' | 'used';
 
 // New and Most Used or Recent can show the same item, so a rename is drawn in the card whose menu started it: the
 // kind of line it carries says which section that was (Most Used, Recent and Shared With You Recently never share an
@@ -133,7 +133,7 @@ function Line({
 }
 
 /** A timeline row's line: what happened and where ("Made · Marketing", "Opened · My Work"); its clock says when. */
-export function happenedHere(line: 'made-here' | 'opened-here', place: string | null): string {
+function happenedHere(line: 'made-here' | 'opened-here', place: string | null): string {
   const what = line === 'made-here' ? 'Made' : 'Opened';
   return place ? `${what} · ${place}` : what;
 }

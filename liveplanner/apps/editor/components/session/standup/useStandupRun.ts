@@ -37,8 +37,6 @@ import { recordOutcome, undoDecision } from '../session-writes';
 import { heldOrder } from '../useSessionRun';
 import { blockedComment, personName, standupThreadOf, standupThreadTitle } from './standup-words';
 
-export type StandupRun = ReturnType<typeof useStandupRun>;
-
 export function useStandupRun({
   tabId,
   session,

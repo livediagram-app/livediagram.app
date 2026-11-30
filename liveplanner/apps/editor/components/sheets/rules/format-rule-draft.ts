@@ -18,7 +18,7 @@ import type { SheetController } from '../sheet-controller';
 import type { SheetActions } from '../useSheetActions';
 
 // conditional-formatting.md "Rules": a new rule's style, the preset styles and the preset scales.
-export const NEW_RULE_STYLE: FormatStyle = { bg: '#b7e1cd', fc: '#137333' };
+const NEW_RULE_STYLE: FormatStyle = { bg: '#b7e1cd', fc: '#137333' };
 export const PRESET_STYLES: { label: string; style: FormatStyle }[] = [
   { label: 'Green Fill', style: { bg: '#b7e1cd', fc: '#137333' } },
   { label: 'Red Fill', style: { bg: '#f4c7c3', fc: '#a50e0e' } },

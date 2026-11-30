@@ -10,8 +10,8 @@ const BAR = 6;
 const GAP = 3;
 
 /** The two tones, shared with Most Read's bars so the key holds across the dashboard. */
-export const PEOPLE_FILL = 'fill-brand-700 dark:fill-brand-300';
-export const AGENT_FILL = 'fill-brand-400 dark:fill-brand-600';
+const PEOPLE_FILL = 'fill-brand-700 dark:fill-brand-300';
+const AGENT_FILL = 'fill-brand-400 dark:fill-brand-600';
 export const PEOPLE_BG = 'bg-brand-700 dark:bg-brand-300';
 export const AGENT_BG = 'bg-brand-400 dark:bg-brand-600';
 

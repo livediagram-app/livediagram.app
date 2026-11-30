@@ -33,7 +33,7 @@ import {
   type PeopleNames,
 } from './accounts-access';
 
-export type TeamAuditDeps = { adminTeams: AdminTeams; names: PeopleNames };
+type TeamAuditDeps = { adminTeams: AdminTeams; names: PeopleNames };
 
 const defaultDeps = (env: Env): TeamAuditDeps => ({
   adminTeams: accountsAdminTeams(env),
@@ -198,7 +198,7 @@ const detailText = (detail: TeamAuditEvent['detail']) =>
     .map(([key, value]) => `${key}=${value}`)
     .join('; ');
 
-export function csvRow(event: TeamAuditEvent): string[] {
+function csvRow(event: TeamAuditEvent): string[] {
   return [
     new Date(event.occurredAt).toISOString(),
     TEAM_AUDIT_EVENT_LABELS[event.type],

@@ -50,7 +50,7 @@ export function presenceChimesWanted(): boolean {
 
 type Roster = readonly { id: string; key?: string }[];
 
-export type PresenceChimes = {
+type PresenceChimes = {
   /** Every presence list the room sends, as sent. */
   update: (participants: Roster) => void;
   /** Clear the pending leaves (the room's effect cleanup). */

@@ -63,7 +63,7 @@ export function grantIssuer(env: Env): string {
   return `${accountsUrl(env)}${INDEX_API_PATH}`;
 }
 
-export type GrantSubject = {
+type GrantSubject = {
   app: App;
   // `user_…`, `guest_…` or `link:<code>`.
   sub: string;

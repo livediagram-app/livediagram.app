@@ -62,7 +62,7 @@ const AddIcon = lucideGlyph(lucideLink, 14);
 const ReopenIcon = lucideGlyph(lucideRotateCcw, 14);
 
 // Why Delete Thread… is greyed: someone else's comment is in it, so it is resolved instead.
-export const DELETE_REASON = 'Others have commented: resolve it instead.';
+const DELETE_REASON = 'Others have commented: resolve it instead.';
 
 // The avatars of up to three people in a thread, then how many more.
 const FACES = 3;

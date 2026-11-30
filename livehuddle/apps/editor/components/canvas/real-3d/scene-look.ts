@@ -8,9 +8,9 @@ import * as THREE from 'three';
 import { patchRoomLight } from './room-light';
 
 /** How far round the sun's target its shadows reach, in canvas px. */
-export const SUN_REACH = 1100;
+const SUN_REACH = 1100;
 /** Where the sun stands from its target: front left and high. */
-export const SUN_FROM = { x: -620, y: 560, z: 1050 } as const;
+const SUN_FROM = { x: -620, y: 560, z: 1050 } as const;
 
 export type Look = {
   sun: THREE.DirectionalLight;

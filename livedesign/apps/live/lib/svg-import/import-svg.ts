@@ -68,7 +68,7 @@ export function drawnBox(drawn: readonly Drawn[]): Box | null {
 }
 
 /** Whether a stroke this wide (landed px) passes Extra thick, so it is outlined rather than snapped (D22). */
-export function outlinesStroke(px: number): boolean {
+function outlinesStroke(px: number): boolean {
   return px > BORDER_STROKE_PX['extra-thick'] * SVG_OUTLINE_SLACK;
 }
 

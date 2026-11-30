@@ -26,10 +26,7 @@ export const scopesOfText = (scopes: string): AgentScope[] | null =>
   parseAgentScopes(scopes.split(' ').filter(Boolean));
 
 /** The scopes an Editor granted a token here; null when nobody has decided (the default applies). */
-export async function storedScopes(
-  env: DocumentEnv,
-  tokenId: string,
-): Promise<AgentScope[] | null> {
+async function storedScopes(env: DocumentEnv, tokenId: string): Promise<AgentScope[] | null> {
   const row = await knowledgeDb(env)
     .prepare('SELECT scopes FROM agent_grants WHERE token_id = ?')
     .bind(tokenId)

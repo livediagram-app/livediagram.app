@@ -69,7 +69,7 @@ function styleOf(holder: Element, text: Element): Style {
   };
 }
 
-export function textNodesOf(text: Element): Text[] {
+function textNodesOf(text: Element): Text[] {
   const nodes: Text[] = [];
   const walker = text.ownerDocument.createTreeWalker(text, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n as Text);

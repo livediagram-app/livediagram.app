@@ -53,7 +53,7 @@ export type QueuedChange =
     }
   | { id: string; seq: number; store: 'sheets'; op: 'delete'; sheetId: string };
 
-export type QueueStore = QueuedChange['store'];
+type QueueStore = QueuedChange['store'];
 
 type Stored = { v: number; changes: QueuedChange[] };
 type ItemChange = Extract<QueuedChange, { store: 'items' }>;
@@ -325,7 +325,7 @@ export function heldGroups(): HeldGroup[] {
 }
 
 // What the person chose for the held changes: told to the card replay, which sends or reads the board again.
-export type HeldReview = 'confirmed' | 'kept';
+type HeldReview = 'confirmed' | 'kept';
 // `cards`: on 'kept', the cards the dropped changes named.
 type HeldReviewListener = (review: HeldReview, cards: readonly string[]) => void;
 const reviewListeners = new Set<HeldReviewListener>();

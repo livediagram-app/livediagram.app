@@ -157,7 +157,7 @@ export function readAtDef(
 
 // --- Edge operators ------------------------------------------------------
 
-export type EdgeOp = {
+type EdgeOp = {
   line: NonNullable<GraphEdge['line']>;
   ends: NonNullable<GraphEdge['ends']>;
   head?: GraphEdge['head'];

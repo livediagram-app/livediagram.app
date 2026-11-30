@@ -38,7 +38,7 @@ export const FLOW_SLIDE_DEVICES: ReadonlySet<WireframeDeviceId> = new Set([
 const BRAND_PLACEHOLDER = 'Your App';
 
 /** A flow's page id for its screen at `index` (as wireframeFlowPages names it). */
-export const flowPageId = (index: number) => `page-${index + 1}`;
+const flowPageId = (index: number) => `page-${index + 1}`;
 
 /** A flow's pages: one wireframe page per screen, in its device, named for the screen. */
 export function wireframeFlowPages(kind: WireframeFlowKind): Page[] {

@@ -25,7 +25,7 @@ export const SETTLED_AT = 14;
 
 // A piece of the editor's office furniture, at its top left in stage px. `facing` is the seating's (chair.md);
 // `width` overrides the drawing's size (its proportion kept), scaled with everything else.
-export type FurnitureKind =
+type FurnitureKind =
   | 'desk'
   | 'sofa'
   | 'chair'

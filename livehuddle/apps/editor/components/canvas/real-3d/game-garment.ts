@@ -175,7 +175,7 @@ const colourOf = (hex: string | undefined, on = 1) =>
   hex ? new THREE.Vector4(...new THREE.Color(hex).toArray(), on) : new THREE.Vector4(0, 0, 0, 0);
 
 /** The uniforms that paint a garment on one of its surfaces. */
-export function garmentUniforms(
+function garmentUniforms(
   g: Garment,
   mode: Mode,
   m: Measure,

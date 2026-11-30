@@ -15,8 +15,8 @@ import {
 import { describeOne } from '@/lib/element-names';
 
 // `+` and `=` are one key, shifted or not; the numpad's give the same `key`.
-export const VOTE_ADD_KEYS: readonly string[] = ['+', '='];
-export const VOTE_REMOVE_KEYS: readonly string[] = ['-'];
+const VOTE_ADD_KEYS: readonly string[] = ['+', '='];
+const VOTE_REMOVE_KEYS: readonly string[] = ['-'];
 
 // A dot on (1), a dot off (-1), or not a vote key. A chord is never one: Cmd/Ctrl + and - zoom.
 export function voteKeyDelta(

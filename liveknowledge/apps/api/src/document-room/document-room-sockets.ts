@@ -130,7 +130,7 @@ export function viewerOf(room: DocumentRoom, ws: WebSocket): IsOwnId | null {
 
 // One op as this socket may receive it: confined to its tab scope, and without a page's draft for a session that
 // cannot edit (room-draft-filter.ts, docs/specs/030-knowledgebase/editing.md). Null to withhold it.
-export function opForSocket(room: DocumentRoom, ws: WebSocket, op: unknown): unknown {
+function opForSocket(room: DocumentRoom, ws: WebSocket, op: unknown): unknown {
   const scope = scopeOf(room, ws);
   const scoped = scope === null ? op : opForScope(op, scope);
   if (scoped === null || readsDraftOf(room, ws)) return scoped;

@@ -8,7 +8,7 @@ import type { SvgContext } from './svg-context';
 import { viewBoxMatrix } from './svg-transform';
 
 // Device pixels per CSS pixel a picture is kept at, at most.
-export const IMAGE_MAX_SCALE = 3;
+const IMAGE_MAX_SCALE = 3;
 
 const hrefOf = (el: Element) => el.getAttribute('href') ?? el.getAttribute('xlink:href') ?? '';
 

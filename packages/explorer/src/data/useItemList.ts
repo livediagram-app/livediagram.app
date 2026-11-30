@@ -20,7 +20,7 @@ export const LIST_PAGE = LIST_LIMIT_MAX;
 export type ListPage = { items: Item[]; nextCursor: string | null };
 export type ListLoader = (cursor: string | null, signal: AbortSignal) => Promise<ListPage>;
 
-export type ItemListState = {
+type ItemListState = {
   items: ShownItem[];
   loading: boolean;
   loadingMore: boolean;

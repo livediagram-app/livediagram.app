@@ -90,7 +90,7 @@ const SOURCE_LABELS: Readonly<Record<string, string>> = {
 };
 
 /** An app's call-to-action vocabulary: its api-schema's cta-sources.ts, handed in as is. */
-export type CtaVocabulary = {
+type CtaVocabulary = {
   surfaces: readonly string[];
   sources: Readonly<Record<string, readonly string[]>>;
   isSource: (value: unknown) => boolean;

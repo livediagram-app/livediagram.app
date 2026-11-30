@@ -13,9 +13,9 @@ import {
   type RemovalVerdict,
 } from '@liveplanner/items';
 
-export const REMOVAL_QUARANTINE_KEY = 'removal-quarantine';
+const REMOVAL_QUARANTINE_KEY = 'removal-quarantine';
 // Spec "The quarantine log": the held writes kept, and the card ids kept of each. Safe ranges 10..200, 50..500.
-export const REMOVAL_QUARANTINE_MAX = 50;
+const REMOVAL_QUARANTINE_MAX = 50;
 export const REMOVAL_QUARANTINE_IDS = 200;
 // Runs held at once: past it the oldest is forgotten (a flood of distinct callers cannot grow the map). Safe 50..1000.
 export const REMOVAL_RUNS_MAX = 200;

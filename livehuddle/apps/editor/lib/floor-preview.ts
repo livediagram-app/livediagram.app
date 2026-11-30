@@ -13,9 +13,9 @@ import { floorTile } from '@/lib/floor-tiles';
 import { SPACE_3D_TILT_DEG } from '@/lib/space-3d/space-3d-camera';
 
 /** How large the floor's tile is drawn in a preview: two or three tiles across a picture tile. */
-export const PREVIEW_TILE_SCALE = 0.5;
+const PREVIEW_TILE_SCALE = 0.5;
 /** The preview's perspective, the 3D camera's 1100 px scaled down to a picture tile about 150 px wide. */
-export const PREVIEW_PERSPECTIVE_PX = 260;
+const PREVIEW_PERSPECTIVE_PX = 260;
 
 // The scene's light falling off toward the far edge, in each half.
 const LIGHT = {

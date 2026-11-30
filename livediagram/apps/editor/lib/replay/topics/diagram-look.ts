@@ -45,7 +45,7 @@ export const OPEN = { press: 1400 } as const;
 export const PICK = { first: 1000, second: 3600 } as const;
 export const CANVAS = { open: 1500, pick: 4000 } as const;
 
-export const LOOK_IDS = { a: 'wib-look-a', b: 'wib-look-b', c: 'wib-look-c' } as const;
+const LOOK_IDS = { a: 'wib-look-a', b: 'wib-look-b', c: 'wib-look-c' } as const;
 
 type Look = {
   readonly look: TabLook;
@@ -53,7 +53,7 @@ type Look = {
   readonly elements: readonly Element[];
 };
 
-export type LookLayout = {
+type LookLayout = {
   readonly elements: readonly Element[];
   // The two looks picked, in order, each as the tab and the demo wear it.
   readonly first: Look;

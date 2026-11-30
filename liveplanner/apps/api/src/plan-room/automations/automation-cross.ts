@@ -22,7 +22,7 @@ import type { AutomationPlan } from './automation-plan';
 import type { Sql } from './automation-store';
 import type { AutomationTally } from './automation-telemetry';
 
-export interface PlanCrossRun {
+interface PlanCrossRun {
   env: PlanEnv;
   planId: string;
   sql: Sql;
@@ -38,7 +38,7 @@ export interface PlanCrossRun {
   tally?: AutomationTally | undefined;
 }
 
-export type PlanCrossOutcome = { failed?: string; pause?: string; skipped?: string };
+type PlanCrossOutcome = { failed?: string; pause?: string; skipped?: string };
 
 const EVENT: Record<string, string> = {
   done: 'CrossAppDone',

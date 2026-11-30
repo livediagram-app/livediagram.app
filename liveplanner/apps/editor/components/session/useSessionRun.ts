@@ -34,7 +34,7 @@ import { OUTCOME_LOOKS, SESSION_KIND_LOOKS } from './session-kinds';
 import { recordOutcome, undoDecision, type OutcomeExtra } from './session-writes';
 import { duplicateLink } from './triage/triage-duplicate';
 
-export const TRACK_TYPES = {
+const TRACK_TYPES = {
   refined: 'SessionRefined',
   skipped: 'SessionSkipped',
   flagged: 'SessionFlagged',
@@ -47,8 +47,6 @@ export const TRACK_TYPES = {
 
 // What a Close asks: its reason, and the card it duplicates (an id) when one is linked.
 export type SessionCloseInput = { reason: string; duplicateOf?: string | undefined };
-
-export type SessionRun = ReturnType<typeof useSessionRun>;
 
 // The order this screen first queued each Session tab's cards in, under the set-up it was queued with (by value: the
 // tab's state is read afresh on each change), kept for the page's life so a phone's or a desktop's layout swap keeps

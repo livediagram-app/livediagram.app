@@ -35,7 +35,7 @@ export function summaryFields(outline: Pick<AutomationOutline, 'types'>) {
 // A note about AI, with the sparkle: the platform's (the AI steps' cost line, here, uses it).
 export { AiNote };
 
-export function AiCostNote() {
+function AiCostNote() {
   return (
     <AiStepSource
       item="plan"

@@ -13,7 +13,7 @@ import type { PlanPalette } from '../plan-palette';
 import { Lead, WIDGET_PILL } from './board-widget-parts';
 
 // The panel's width: the Filter field's 288 px and room for its saved filter chips.
-export const COMPACT_FILTER_PANEL_PX = 380;
+const COMPACT_FILTER_PANEL_PX = 380;
 
 // How many narrowings the Filter itself holds: its words (one) and each field chip.
 export function filterNarrowings(quick: QuickFilter): number {

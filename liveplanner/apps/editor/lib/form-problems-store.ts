@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 import type { DestinationProblem, PublishProblem } from '@liveplanner/forms';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
-export type FormProblemsHost = {
+type FormProblemsHost = {
   problem: DestinationProblem | null;
   notReady: readonly PublishProblem[];
   warnings: readonly string[];

@@ -30,7 +30,7 @@ import type {
   TeamsHost,
 } from '../data/teams';
 
-export type TeamsContext = {
+type TeamsContext = {
   host: TeamsHost | null;
   // Teams can be made and run here: a TeamsHost, signed in.
   canRun: boolean;

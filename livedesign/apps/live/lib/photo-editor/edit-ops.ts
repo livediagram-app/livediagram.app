@@ -57,7 +57,7 @@ const areaOf = (s: PhotoSession): { rect: Rect; mask: Mask8 | null } => {
     : { rect: { x: 0, y: 0, width: s.photo.width, height: s.photo.height }, mask: null };
 };
 
-export function fillColourOf(
+function fillColourOf(
   choice: FillChoice,
   colours: { foreground: string; background: string },
 ): string {
@@ -175,8 +175,8 @@ export function clearLayer(s: PhotoSession, background: string): string | null {
 // less than CONTENT_AWARE_MIN_REACH px: the patch search keeps clear of the hole by its patch radius and
 // the area's edge by as much again, so a small selection (a blemish) with a reach of its own size had
 // no patches left to fill from.
-export const CONTENT_AWARE_REACH = 1;
-export const CONTENT_AWARE_MIN_REACH = 32;
+const CONTENT_AWARE_REACH = 1;
+const CONTENT_AWARE_MIN_REACH = 32;
 
 /** Content-Aware Fill: the selection filled from the rest of the layer, in the worker. */
 export async function contentAwareFill(s: PhotoSession): Promise<string | null> {

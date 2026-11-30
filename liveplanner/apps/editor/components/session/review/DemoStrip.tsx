@@ -34,9 +34,9 @@ const HEADING =
 const THUMB_EDGE = 256;
 
 // A design: a picture (an Image field's or a picture Attachment) by its image id, named.
-export type DemoPicture = { id: string; name: string };
+type DemoPicture = { id: string; name: string };
 // A Link field's address, named by its field.
-export type DemoLink = { name: string; href: string };
+type DemoLink = { name: string; href: string };
 
 // The card's pictures, its Image fields' first then its picture Attachments, each once.
 export function demoPictures(item: Item, type: ItemTypeDef): DemoPicture[] {

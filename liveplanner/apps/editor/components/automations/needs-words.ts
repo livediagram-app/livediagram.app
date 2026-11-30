@@ -24,10 +24,10 @@ const GONE: Readonly<Record<GoneKind, readonly [one: string, many: string]>> = {
 };
 
 /** A GitHub rule's line on a plan not connected to GitHub. */
-export const GITHUB_UNCONNECTED = 'GitHub isn’t connected';
+const GITHUB_UNCONNECTED = 'GitHub isn’t connected';
 
 /** A GitHub rule's line when every repository it names left the connection: "acme/old isn’t heard any more". */
-export const repositoriesGone = (names: readonly string[]): string =>
+const repositoriesGone = (names: readonly string[]): string =>
   `${heardRepositories(names)} ${names.length === 1 ? 'isn’t' : 'aren’t'} heard any more`;
 
 export function needsWords(attention: readonly AutomationNeed[]): string {

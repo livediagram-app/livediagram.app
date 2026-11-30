@@ -11,7 +11,7 @@ import {
 } from '@liveworkspace/ui/dialog-hero';
 
 /** A tally: three bars on a baseline, in the accent. */
-export const POLL_GLYPH = (
+const POLL_GLYPH = (
   <g
     fill="none"
     stroke="var(--hero-accent)"

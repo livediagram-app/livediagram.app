@@ -12,7 +12,7 @@ import { beginTransform } from '@/lib/photo-editor/tools/transform-tool';
 import { track } from '@/lib/telemetry';
 
 /** A picture's bytes placed on the photo in focus, or the reason it was not. */
-export async function placeBlob(photo: PhotoEditorView, blob: Blob | null): Promise<void> {
+async function placeBlob(photo: PhotoEditorView, blob: Blob | null): Promise<void> {
   const s = photo.session;
   if (!s) return;
   if (!blob) return photo.toast('That picture could not be opened.');

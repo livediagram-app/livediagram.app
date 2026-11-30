@@ -70,7 +70,7 @@ const attachedHost = (el: Element): string | null => {
 // What an edit in the view may do to each element: nothing to one locked (itself, its layer or the tab, as the engine
 // refuses), no move for a badge attached to a host nor for the host (only the editor carries the attachment), and a
 // rename only where the label is the element's text. view_edit checks the same answer before it writes.
-export function viewEditsOf(tab: Tab): (el: Element) => { canRename: boolean; canMove: boolean } {
+function viewEditsOf(tab: Tab): (el: Element) => { canRename: boolean; canMove: boolean } {
   const layers = tabLayers(tab.layers);
   const hosts = new Set(tab.elements.map(attachedHost).filter((id) => id !== null));
   return (el) => {

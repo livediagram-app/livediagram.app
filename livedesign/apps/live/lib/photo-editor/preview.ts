@@ -17,7 +17,7 @@ import { photoWorkers } from './photo-worker-client';
 import { rasterizeText } from './text-raster';
 
 // Photo rows composited at a time (a band of tiles), between yields.
-export const PREVIEW_BAND_ROWS = 256;
+const PREVIEW_BAND_ROWS = 256;
 
 const yieldToPage = () => new Promise<void>((r) => setTimeout(r, 0));
 

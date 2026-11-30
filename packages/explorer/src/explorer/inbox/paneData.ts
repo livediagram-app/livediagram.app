@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import type { IndexClient, Item } from '@liveworkspace/index-client';
 
 /** How long the choice must rest before the pane asks for anything. */
-export const PANE_SETTLE_MS = 200;
+const PANE_SETTLE_MS = 200;
 const CACHE_MAX = 64;
 
 export class BoundedCache<T> {

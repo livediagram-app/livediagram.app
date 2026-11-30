@@ -29,7 +29,7 @@ import {
 
 // How often the row reads the connection again while a pass or a first copy runs, and how many times it waits for a
 // connection just made to show up (liveworkspace/docs/specs/005-drive/drive.md "Connecting", the row).
-export const DRIVE_ROW_REFRESH_MS = 5_000;
+const DRIVE_ROW_REFRESH_MS = 5_000;
 const DRIVE_ROW_ARRIVAL_READS = 6;
 // The status's "Last synced" clock.
 const SINCE_TICK_MS = 30_000;

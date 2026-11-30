@@ -163,7 +163,7 @@ const TOPIC_IDS = [
 export const TOUR_STEP_SOURCE: string[] = chapterSteps('diagram-basics');
 
 // Every topic's chapters: what the player can send.
-export const WATCH_STEP_SOURCE: string[] = TOPIC_IDS.flatMap(chapterSteps);
+const WATCH_STEP_SOURCE: string[] = TOPIC_IDS.flatMap(chapterSteps);
 
 // A topic picked on the start panel, `WatchTopic<telemetry>` (the curriculum's `telemetry` tokens).
 const WATCH_TOPIC_PICKS: string[] = [

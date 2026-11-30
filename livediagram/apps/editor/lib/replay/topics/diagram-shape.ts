@@ -38,11 +38,11 @@ export const BORDER = { menu: 900, style: 1900, border: 2900, thick: 4200, dashe
 export const SHADOW = { open: 1200, pick: 2800 } as const;
 export const FONT = { text: 1100, font: 2300, pick: 3800, close: 5600 } as const;
 
-export const SHAPE_ID = 'wib-shape';
+const SHAPE_ID = 'wib-shape';
 const FONT_PICK = { id: 'caveat', label: 'Kalam' } as const;
 const SHADOW_PICK = SHADOW_PRESETS.find((p) => p.id === 'lifted') ?? SHADOW_PRESETS[0]!;
 
-export type ShapeLayout = {
+type ShapeLayout = {
   readonly plain: ShapeElement;
   // Each step's shape, building on the one before.
   readonly thick: ShapeElement;

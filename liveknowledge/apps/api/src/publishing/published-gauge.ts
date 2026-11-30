@@ -22,7 +22,7 @@ import { readSite, setSiteCounted } from './published-snapshot';
 export const SITE_GAUGE = 'publicKnowledgebases' satisfies Gauge;
 
 /** What the count reads of a tier: the route's WorkerTier and the room's ItemTier both answer it. */
-export type SiteTier = Pick<ItemTier, 'on' | 'guest' | 'claim' | 'release'>;
+type SiteTier = Pick<ItemTier, 'on' | 'guest' | 'claim' | 'release'>;
 
 /** Whether a site answers the public: always with Pro off; with it on, unless its place was refused. */
 export function siteServes(

@@ -23,7 +23,7 @@ import { screenWords as words } from './screen-words';
 import { useWallScreenSlotted, WallScreenSlot } from './WallScreenSlot';
 
 /** The width a Screen's wall frame lays the file out at, before it is scaled to the panel. */
-export const SCREEN_FRAME_LAYOUT_WIDTH = 1280;
+const SCREEN_FRAME_LAYOUT_WIDTH = 1280;
 
 // The frame's permissions, as every live embed's: its own scripts and storage, and Open's new tab; never this tab.
 export const SCREEN_FRAME_SANDBOX =

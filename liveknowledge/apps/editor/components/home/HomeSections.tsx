@@ -174,7 +174,7 @@ export function HomeKnowledgebases({
   );
 }
 
-export type HomeReviewRow = {
+type HomeReviewRow = {
   documentId: string;
   knowledgebase: string;
   tab: string;

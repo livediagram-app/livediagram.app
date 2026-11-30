@@ -81,7 +81,7 @@ function toneStyle(tone: StructureTone, id: string): CSSProperties {
 
 // An emblem as a CSS mask: the glyph's own SVG as a data URL, made once a glyph (at most thirty-six of them).
 const masks = new Map<readonly IconPrim[], string>();
-export function emblemMask(prims: readonly IconPrim[]): string {
+function emblemMask(prims: readonly IconPrim[]): string {
   let mask = masks.get(prims);
   if (!mask) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconPrimsMarkup(prims)}</svg>`;

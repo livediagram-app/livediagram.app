@@ -209,7 +209,7 @@ const FIELD_LABEL: Record<Exclude<keyof ComponentOverride, 'label' | 'iconId'>, 
 
 /** One row per element of the main that takes an override: its text, its colours, its icon. A changed field is
  *  marked and clears back to the main's with its reset. */
-export function ComponentOverrides({
+function ComponentOverrides({
   instance,
   main,
   onSet,

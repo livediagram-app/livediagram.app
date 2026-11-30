@@ -22,7 +22,7 @@ export const historySentence = (keptDays: number): string =>
   `Free keeps ${keptDays} days of what agents read and asked. Pro keeps a year.`;
 
 /** "History here is kept for 30 days.", for anyone who cannot act on the owner's tier. */
-export const historyOthersSentence = (keptDays: number): string =>
+const historyOthersSentence = (keptDays: number): string =>
   `History here is kept for ${keptDays} days.`;
 
 const SEGMENT =

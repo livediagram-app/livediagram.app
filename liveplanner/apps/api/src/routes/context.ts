@@ -111,7 +111,7 @@ export function grantCallerOf(ctx: RouteContext): GrantCaller {
 //
 // `community` marks a grant through the plan's Community post's link (docs/specs/025-community/community.md
 // "Viewing a post's plan"): read-only like any view link, and a content-only pass: no realtime room, no comments.
-export type ProjectGrant = {
+type ProjectGrant = {
   role: ShareRole;
   tabScope: string | null;
   shareCode: string | null;

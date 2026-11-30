@@ -28,7 +28,7 @@ const H = 90;
 const MARK_BOOST = 1.5;
 
 /** A corner of a room, its back and side walls in the paint with the wallpaper's tile over them. */
-export function WallpaperPicture({
+function WallpaperPicture({
   paper,
   paint,
   fill,

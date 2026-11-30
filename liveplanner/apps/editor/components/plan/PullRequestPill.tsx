@@ -29,13 +29,13 @@ import { MetaPill } from './plan-card-parts';
 import { chipInkOn, type PlanPalette } from './plan-palette';
 
 // GitHub's own colours for each state and check, leaned on each card until they read (chipInkOn).
-export const PULL_REQUEST_TONES: Record<PullRequestState, string> = {
+const PULL_REQUEST_TONES: Record<PullRequestState, string> = {
   open: '#1a7f37',
   draft: '#59636e',
   merged: '#8250df',
   closed: '#cf222e',
 };
-export const CHECKS_TONES: Record<PullRequestChecks, string> = {
+const CHECKS_TONES: Record<PullRequestChecks, string> = {
   passing: '#1a7f37',
   running: '#9a6700',
   failing: '#cf222e',
@@ -61,7 +61,7 @@ const PassingMark = lucideGlyph(lucideCheck, 11);
 const FailingMark = lucideGlyph(lucideX, 11);
 
 // The most a face shows beside the title's flags.
-export const PULL_REQUEST_MARKS_MAX = 3;
+const PULL_REQUEST_MARKS_MAX = 3;
 
 const CHECKS_WORDS: Record<PullRequestChecks, string> = {
   passing: 'Checks Passing',
@@ -80,7 +80,7 @@ export function pullRequestWords(ref: PullRequestRef, status?: PullRequestStatus
   return `${pullRequestText(ref)}: ${pullRequestStatusLabel(status)}${draftChecks}`;
 }
 
-export function PullRequestMark({
+function PullRequestMark({
   state,
   size = 12,
   color,
@@ -97,7 +97,7 @@ export function PullRequestMark({
   );
 }
 
-export function ChecksMark({ checks, color }: { checks: PullRequestChecks; color?: string }) {
+function ChecksMark({ checks, color }: { checks: PullRequestChecks; color?: string }) {
   return (
     <span
       data-checks-mark={checks}

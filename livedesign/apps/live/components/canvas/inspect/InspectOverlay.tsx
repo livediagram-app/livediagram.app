@@ -26,7 +26,7 @@ const selectedId = (s: Selection) => (s.multiSelectedIds.size > 0 ? null : s.sel
 
 /** The element id under the pointer while it is over the canvas's content, tracked off the content layer's own
  *  pointer events: set only when it changes, so a sample over the same element renders nothing. */
-export function useHoveredElementId(wrapperRef: RefObject<HTMLElement | null>): string | null {
+function useHoveredElementId(wrapperRef: RefObject<HTMLElement | null>): string | null {
   const [hovered, setHovered] = useState<string | null>(null);
   useEffect(() => {
     const wrapper = wrapperRef.current;

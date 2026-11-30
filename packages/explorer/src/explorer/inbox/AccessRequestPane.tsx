@@ -42,7 +42,7 @@ const FAILURE_TEXT = (f: Failure, item: string): string => {
   }
 };
 
-export type AccessAnswer = {
+type AccessAnswer = {
   busy: 'share' | 'decline' | null;
   failed: Failure | null;
   share: (level?: Level) => Promise<void>;

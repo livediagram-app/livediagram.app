@@ -8,9 +8,9 @@ import { formatRelativeTime } from '@liveworkspace/ui';
 
 // Where the grant started, as Cloudflare placed the caller: a city and an ISO country code, either of which may be
 // missing.
-export type DeviceStartedIn = { city?: string; country?: string };
+type DeviceStartedIn = { city?: string; country?: string };
 
-export type DeviceSession = {
+type DeviceSession = {
   clientName: string;
   // Epoch ms the terminal started the grant, or null when the server did not say.
   startedAt: number | null;

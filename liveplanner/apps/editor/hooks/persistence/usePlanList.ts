@@ -17,7 +17,7 @@ export const PLAN_LIST_LIMIT = 100;
 // Waits at most this long for an idle moment.
 const IDLE_TIMEOUT_MS = 4_000;
 
-export function planListItem(item: Item): ProjectListItem {
+function planListItem(item: Item): ProjectListItem {
   return {
     id: item.id,
     name: item.title,
@@ -31,7 +31,7 @@ export function planListItem(item: Item): ProjectListItem {
 
 // The person's live plans. Each read also refreshes the landing page's note of the most recent ones
 // (docs/specs/019-marketing/returning-visitor.md), as listing them always has.
-export async function fetchPlanList(ownerId: string): Promise<ProjectListItem[]> {
+async function fetchPlanList(ownerId: string): Promise<ProjectListItem[]> {
   const page = await indexClient.listItems({ app: 'liveplanner', limit: PLAN_LIST_LIMIT });
   const live = page.items.filter((item) => item.trashedAt === null);
   rememberRecentDiagrams(

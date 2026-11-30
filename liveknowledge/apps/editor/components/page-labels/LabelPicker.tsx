@@ -32,7 +32,7 @@ import {
   usePageLabelIds,
 } from './page-labels-state';
 
-export type LabelPickerState = {
+type LabelPickerState = {
   open: boolean;
   anchor: HTMLElement | null;
   openFrom: (el: HTMLElement) => void;

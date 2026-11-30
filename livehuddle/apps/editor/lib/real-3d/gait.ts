@@ -38,7 +38,7 @@ export function runAmount(speed: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export type GaitPose = {
+type GaitPose = {
   /** Thigh pitch (forward positive) and knee bend (0 straight) per leg. */
   hipL: number;
   hipR: number;

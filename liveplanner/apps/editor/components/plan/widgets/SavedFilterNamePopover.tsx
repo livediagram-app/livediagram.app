@@ -13,7 +13,7 @@ import { Button, TextInput } from '@liveplanner/ui';
 import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/AnchoredPopover';
 
 const POPOVER_PX = 260;
-export const NAME_TAKEN = 'A saved filter already has this name.';
+const NAME_TAKEN = 'A saved filter already has this name.';
 
 export function SavedFilterNamePopover({
   anchor,

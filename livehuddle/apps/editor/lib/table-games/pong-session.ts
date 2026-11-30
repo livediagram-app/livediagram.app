@@ -48,21 +48,21 @@ export type PongView = { status: PongStatus; score: Score | null; winner: Seat |
 export const PADDLE_MIN = PONG.paddleHalf;
 export const PADDLE_MAX = 1 - PONG.paddleHalf;
 /** How fast a held key moves your paddle, in play areas per second: the table's height in two thirds of a second. */
-export const PADDLE_KEY_SPEED = 1.5;
+const PADDLE_KEY_SPEED = 1.5;
 /** How quickly the other player's paddle eases to its newest sample: a time constant of about one sample. */
-export const PADDLE_EASE_MS = 50;
+const PADDLE_EASE_MS = 50;
 /**
  * While no game is on and both seats are held, a player's screen says it can play this often, even with its paddle
  * still: a word lost to a dropped connection, or sent before the other player's screen was listening, is said again.
  */
-export const READY_REPEAT_MS = 1_000;
+const READY_REPEAT_MS = 1_000;
 
 const SEATS = 2;
 const clampAxis = (v: number) => Math.min(PADDLE_MAX, Math.max(PADDLE_MIN, v));
 const asSeat = (n: number): Seat => (n === 0 ? 0 : 1);
 const other = (s: Seat): Seat => (s === 0 ? 1 : 0);
 
-export type PongSessionDeps = {
+type PongSessionDeps = {
   pieceId: string;
   send: (op: GameSignal) => void;
   /** A fresh match id (at most 32 characters). */

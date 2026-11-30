@@ -27,7 +27,7 @@ import { ReactionSegment } from './ReactionSegment';
 
 const HEADING = 'mb-1.5 px-0.5 text-xs font-medium text-slate-500 dark:text-slate-400';
 
-export type ReactionPickerState = {
+type ReactionPickerState = {
   open: boolean;
   anchor: HTMLElement | null;
   openFrom: (el: HTMLElement) => void;

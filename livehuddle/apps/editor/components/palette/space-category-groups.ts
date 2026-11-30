@@ -6,7 +6,7 @@
 // A piece of the category no group lists joins the last group, so a new piece still lands by its tileGroup alone.
 // Pure data, no imports, so both readers can take it without a cycle.
 
-export type SpaceCategoryGroup = { name: string; tiles: readonly string[] };
+type SpaceCategoryGroup = { name: string; tiles: readonly string[] };
 
 // Rooms opens on Build (palette-top-level-categories.md "Rooms opens on Build"): what a room is made with first.
 const ROOMS_BUILD = [

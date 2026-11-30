@@ -16,7 +16,7 @@ export const SURFACE_MAX_SIDE = 4096;
 // Screen px a photo px from which the pixel grid shows.
 export const PIXEL_GRID_FROM = 8;
 // The CPU view's least gap between frames, ms: it composites on this thread.
-export const CPU_FRAME_MS = 120;
+const CPU_FRAME_MS = 120;
 
 export type Visible = { css: ViewRect; view: ViewRect; w: number; h: number; perPx: number };
 

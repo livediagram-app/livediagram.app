@@ -73,7 +73,7 @@ export async function fetchConsentSession(
   }
 }
 
-export type HandOver =
+type HandOver =
   { ok: true; redirectTo: string } | { ok: false; reason: 'expired' | 'token_limit' | 'failed' };
 
 const REPLACES_MAX = 5;

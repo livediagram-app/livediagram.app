@@ -51,13 +51,13 @@ async function hkdf(
 }
 
 /** A browser's subscription keys, as `PushSubscription.toJSON().keys` gives them. */
-export interface SubscriptionKeys {
+interface SubscriptionKeys {
   p256dh: string;
   auth: string;
 }
 
 /** For tests: the sender's one-off key pair and salt, which are random otherwise. */
-export interface EncryptOverrides {
+interface EncryptOverrides {
   senderKeys?: CryptoKeyPair;
   salt?: Uint8Array;
 }

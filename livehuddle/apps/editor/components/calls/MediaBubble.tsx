@@ -26,7 +26,7 @@ const NobodyNearIcon = lucideGlyph(lucideUserX, 10);
 export const ONLY_YOU_DESCRIPTION = 'Only you see this. Nothing is sent.';
 
 /** Your own bubble's tag while nobody stands within earshot (video-and-screen-bubbles.md "Nobody close enough"). */
-export function NobodyNearTag({ compact }: { compact: boolean }) {
+function NobodyNearTag({ compact }: { compact: boolean }) {
   return (
     <span
       data-call-nobody-near

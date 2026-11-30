@@ -14,11 +14,11 @@ import {
 import type { Photo, PhotoLayer } from '@livedesign/photo-engine';
 
 // The picture's size: an upright phone photo, an Instagram Story as it is.
-export const SAMPLE_WIDTH = 1080;
+const SAMPLE_WIDTH = 1080;
 export const SAMPLE_HEIGHT = 1920;
 // The Instagram Post Make Sizes makes from it (make-sizes.ts PHOTO_SIZE_FORMATS): the same width, so cropped about
 // the centre with no scaling.
-export const POST_WIDTH = 1080;
+const POST_WIDTH = 1080;
 export const POST_HEIGHT = 1350;
 
 export const STORY_PAGE_NAME = 'Instagram Story';
@@ -34,7 +34,7 @@ export type SampleBlobIds = {
 };
 
 // Fixed layer ids, unique in each photo.
-export const SAMPLE_LAYER_IDS = {
+const SAMPLE_LAYER_IDS = {
   background: 'ly-5a3e0001',
   warm: 'ly-5a3e0002',
   vignette: 'ly-5a3e0003',

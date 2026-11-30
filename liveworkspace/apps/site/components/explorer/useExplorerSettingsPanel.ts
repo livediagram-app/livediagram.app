@@ -23,7 +23,7 @@ import { loadCatalogue, type AppId } from '@/lib/app-settings';
 export const loadSettings = () => import('@/components/settings/SiteSettingsDialog');
 
 // Where the Settings panel opens: the app it is for (by its site id), the side of the switch, and the category.
-export type PanelOpening = {
+type PanelOpening = {
   app: AppId | null;
   scope: 'app' | 'all' | null;
   categoryId: string | null;

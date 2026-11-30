@@ -61,7 +61,7 @@ export function isEmptyRow(row: Row): boolean {
 
 export const cardTitle = (raw: unknown) => cleanText(raw, ITEM_TITLE_MAX);
 export const cardDescription = (raw: unknown) => cleanText(raw, ITEM_DESCRIPTION_MAX);
-export const extraText = (raw: unknown) => cleanText(raw, ITEM_UNKNOWN_STRING_MAX);
+const extraText = (raw: unknown) => cleanText(raw, ITEM_UNKNOWN_STRING_MAX);
 
 // Labels as a card holds them: each cleaned and cut, the same label once, at most a card's count.
 export function cardLabels(raw: readonly unknown[]): string[] {

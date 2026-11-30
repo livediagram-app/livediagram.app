@@ -218,7 +218,7 @@ export function refusesElementOp(
 }
 
 // Relay one client op the gates let through: presence unordered, a mutation sequenced into the catch-up log.
-export function relayClientOp(
+function relayClientOp(
   room: PlanRoom,
   ws: WebSocket,
   session: SessionAttachment,

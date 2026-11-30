@@ -40,11 +40,11 @@ import {
   type WalkthroughUpload,
 } from './upload-progress';
 
-export const COUNTDOWN_FROM = 3;
+const COUNTDOWN_FROM = 3;
 // How often the recording's clock (and its waiting samples) is read.
 const CLOCK_MS = 200;
 
-export type RecorderPhase =
+type RecorderPhase =
   | { kind: 'off' }
   | { kind: 'setup' }
   | { kind: 'countdown'; n: number }
@@ -60,8 +60,6 @@ export type RecorderPhase =
       error: string | null;
     };
 
-export type RecorderState = ReturnType<typeof useRecorder>;
-
 const now = () => performance.now();
 
 // The camera switch's last choice, per browser (liveworkspace/docs/specs/006-media/walkthroughs.md "Recording without
@@ -69,7 +67,7 @@ const now = () => performance.now();
 // data) reads as off and keeps nothing.
 export const CAMERA_ON_KEY = 'liveworkspace:walkthrough-camera';
 
-export function readCameraOn(): boolean {
+function readCameraOn(): boolean {
   try {
     return globalThis.localStorage?.getItem(CAMERA_ON_KEY) === 'on';
   } catch {

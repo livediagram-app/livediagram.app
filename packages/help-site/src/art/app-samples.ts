@@ -3,7 +3,7 @@
 // (and in a test that sets no app) the diagram names stand.
 import { artApp, type ArtApp } from './art-app';
 
-export interface AppSamples {
+interface AppSamples {
   /** Eight names of pieces of work: four most used, then four recent ones. */
   work: readonly [string, string, string, string, string, string, string, string];
   /** Tab names: the one being worked on, then its neighbour. */

@@ -25,11 +25,7 @@ export type DeskLight = {
 };
 
 /** The desks a Focus Light reads (team-pieces.md "Its desk"). */
-export const FOCUS_LIGHT_DESKS: ReadonlySet<string> = new Set([
-  'desk',
-  'hot-desk',
-  'standing-desk',
-]);
+const FOCUS_LIGHT_DESKS: ReadonlySet<string> = new Set(['desk', 'hot-desk', 'standing-desk']);
 /** How far outside a desk's box a light may stand and still be its (canvas px). */
 export const FOCUS_LIGHT_REACH = 24;
 

@@ -7,11 +7,11 @@ export const DOG_FEET = { x: 22, y: 30 } as const;
 /** How far one full step (both pairs of legs) carries the dog, in canvas px. */
 export const DOG_STRIDE = 15;
 /** How long it takes to lie down or get up, and to settle into its bed, in s. */
-export const DOG_LIE_S = 0.45;
+const DOG_LIE_S = 0.45;
 /** How long a pat's heart rises, in ms (OfficeDog.tsx PAT_MS). */
 export const DOG_PAT_MS = 1500;
 
-export type DogReading = {
+type DogReading = {
   /** Where its feet are on the canvas. */
   feet: { x: number; y: number };
   /** Lying down (resting at a spot, or asleep in its bed). */
@@ -55,7 +55,7 @@ export function stepPhase(phase: number, speed: number, dt: number): number {
   return (phase + ((speed * dt) / DOG_STRIDE) * Math.PI * 2) % (Math.PI * 2);
 }
 
-export type DogLimbs = {
+type DogLimbs = {
   /** Each diagonal pair's swing from the hip (front-left with back-right is `a`), forward positive. */
   a: number;
   b: number;

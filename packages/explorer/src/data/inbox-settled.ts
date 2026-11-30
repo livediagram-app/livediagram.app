@@ -26,7 +26,7 @@ export type SettledStore = {
   subscribe: (listener: () => void) => () => void;
 };
 
-export type SettledDeps = {
+type SettledDeps = {
   storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   now?: () => number;
   win?: Pick<Window, 'addEventListener' | 'removeEventListener'> | null;

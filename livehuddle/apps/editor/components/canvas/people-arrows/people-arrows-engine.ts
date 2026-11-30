@@ -31,8 +31,8 @@ export const OBSTACLE_SELECTOR = [
 ].join(', ');
 
 /** How often the controls are measured while the loop runs, and while it is idle with an arrow showing. */
-export const MEASURE_EVERY_MS = 250;
-export const IDLE_MEASURE_EVERY_MS = 500;
+const MEASURE_EVERY_MS = 250;
+const IDLE_MEASURE_EVERY_MS = 500;
 
 /**
  * The controls' rects over `host` (the canvas), in the host's coordinates. Hidden, empty and off-canvas ones are
@@ -94,7 +94,7 @@ type Arrow = {
   exposed: boolean | null;
 };
 
-export type PeopleArrowsSource = {
+type PeopleArrowsSource = {
   /** The canvas's view now. */
   view: () => View;
   /** Where a person's character stands now (its feet, canvas px), or null when it has gone. */

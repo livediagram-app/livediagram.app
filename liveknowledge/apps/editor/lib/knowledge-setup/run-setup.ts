@@ -26,7 +26,7 @@ export type SetupHost = {
   markTabLoaded: (id: string) => void;
 };
 
-export type RunSetupArgs = {
+type RunSetupArgs = {
   pages: readonly ReviewPage[];
   host: SetupHost;
   /** The page the structure lands under (Describe to Add Pages); absent for the top level. */

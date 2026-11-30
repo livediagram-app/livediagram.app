@@ -21,7 +21,7 @@ import { TestRuleDialog } from '../TestRule';
 import type { ListedRule, ListedRun, RuleBody } from '../types';
 import { valueGroup, WEBHOOK_VALUE_GROUP } from '../value-groups';
 
-export type FakeOutline = { tabs: readonly string[] };
+type FakeOutline = { tabs: readonly string[] };
 export const OUTLINE: FakeOutline = { tabs: ['Roadmap', 'Notes'] };
 
 export const SCOPE = { ownerId: 'o1', itemId: 'i1', shareCode: null };
@@ -43,7 +43,7 @@ export function fakeRule(over: Partial<ListedRule> = {}): ListedRule {
   };
 }
 
-export function fakeRun(over: Partial<ListedRun> = {}): ListedRun & { tab: string | null } {
+function fakeRun(over: Partial<ListedRun> = {}): ListedRun & { tab: string | null } {
   return {
     id: 'run1',
     ruleId: 'r1',

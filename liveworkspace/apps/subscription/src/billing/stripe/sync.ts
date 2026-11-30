@@ -38,7 +38,7 @@ const STATES: Record<StripeSubscriptionStatus, Exclude<SubscriptionState, 'cance
 };
 
 /** Why a subscription read from Stripe wrote nothing. */
-export type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate';
+type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate';
 
 /**
  * The row Stripe's subscription makes for its owner, given what the owner's row holds now, or why it makes none.

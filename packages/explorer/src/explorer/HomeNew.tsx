@@ -29,7 +29,7 @@ export function mergeMade<T extends { createdAt: number }>(
 }
 
 /** What New shows: the index's newest and this browser's, merged. HomePane reads it so Most Used and Recent leave it out. */
-export type HomeNewState = {
+type HomeNewState = {
   loading: boolean;
   error: unknown;
   shown: (ShownItem | ThisBrowserItem)[];

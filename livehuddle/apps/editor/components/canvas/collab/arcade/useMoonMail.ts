@@ -29,8 +29,8 @@ import {
 } from '@/lib/arcade/moon-mail';
 import { createMoonMailPainter } from '@/lib/arcade/moon-mail-paint';
 
-export type MoonMailPhase = 'ready' | 'playing' | 'paused' | 'over';
-export type MoonMailStrip = { score: number; streak: number; shields: number };
+type MoonMailPhase = 'ready' | 'playing' | 'paused' | 'over';
+type MoonMailStrip = { score: number; streak: number; shields: number };
 
 /** The backing store is at most twice the CSS size: sharper buys nothing on a screen this small. */
 const MAX_DPR = 2;

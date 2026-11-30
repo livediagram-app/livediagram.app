@@ -11,14 +11,14 @@ import type { Box } from '@/lib/real-3d/indoor-boxes';
 import type { Weather } from '@/lib/real-3d/weather';
 
 /** How high drops and flakes fall from, in canvas px (over a wall's top). */
-export const PRECIP_TOP = 260;
-export const RAIN_FALL = 900;
-export const STREAK = 16;
-export const SNOW_FALL = 60;
+const PRECIP_TOP = 260;
+const RAIN_FALL = 900;
+const STREAK = 16;
+const SNOW_FALL = 60;
 /** The cloud shadows: how far one pattern spans, the breeze, and how dark they get at most (D155). */
-export const CLOUD_SPAN = 2400;
-export const CLOUD_WIND = { x: 14, y: 4 } as const;
-export const CLOUD_DARK = 0.16;
+const CLOUD_SPAN = 2400;
+const CLOUD_WIND = { x: 14, y: 4 } as const;
+const CLOUD_DARK = 0.16;
 /** How big the cloud plane is round the view's middle. */
 const CLOUD_PLANE = 16_000;
 

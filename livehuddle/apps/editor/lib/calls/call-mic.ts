@@ -23,7 +23,7 @@ import {
 } from './voice-detector';
 
 /** What the microphone needs of its call. */
-export type CallMicHost = {
+type CallMicHost = {
   input: ProximityCallInput;
   graph: AudioGraph;
   sfu: () => SfuSession | null;

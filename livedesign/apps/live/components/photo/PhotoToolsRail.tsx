@@ -94,7 +94,7 @@ const INSPECT_CATEGORIES = CATEGORIES.filter((c) =>
   c.groups.some((g) => g.id === 'eyedropper'),
 ).map((c) => ({ ...c, groups: c.groups.filter((g) => g.id === 'eyedropper') }));
 
-export type ToolsPlacement = 'strip' | 'row';
+type ToolsPlacement = 'strip' | 'row';
 
 export function PhotoToolsRail({
   placement = 'strip',

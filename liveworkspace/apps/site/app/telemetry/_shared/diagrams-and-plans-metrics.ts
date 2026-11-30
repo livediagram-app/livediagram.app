@@ -5,7 +5,7 @@
 
 import type { Metric, MetricStack } from './metric-series';
 
-export const MAKE_PLAN_CARDS_OPENED: Metric = {
+const MAKE_PLAN_CARDS_OPENED: Metric = {
   category: 'UI',
   action: 'Opened',
   type: 'MakePlanCards',
@@ -13,7 +13,7 @@ export const MAKE_PLAN_CARDS_OPENED: Metric = {
   blurb: "Make Plan Cards' preview opened, from a selection's toolbar or a tab's menu.",
 };
 
-export const MAKE_PLAN_CARDS_MADE: Metric = {
+const MAKE_PLAN_CARDS_MADE: Metric = {
   category: 'UI',
   action: 'Created',
   type: 'MakePlanCards',
@@ -22,7 +22,7 @@ export const MAKE_PLAN_CARDS_MADE: Metric = {
     'A make that wrote its cards in a liveplanner plan, new or updated. Read against the preview opened.',
 };
 
-export const MAKE_PLAN_CARDS_REFUSED: Metric = {
+const MAKE_PLAN_CARDS_REFUSED: Metric = {
   category: 'UI',
   action: 'Refused',
   type: 'MakePlanCards',
@@ -32,7 +32,7 @@ export const MAKE_PLAN_CARDS_REFUSED: Metric = {
   rising: 'bad',
 };
 
-export const PLAN_CHANGES_OPENED: Metric = {
+const PLAN_CHANGES_OPENED: Metric = {
   category: 'UI',
   action: 'Opened',
   type: 'PlanChange',
@@ -40,7 +40,7 @@ export const PLAN_CHANGES_OPENED: Metric = {
   blurb: 'The changes-to-the-plan pill opened on a tab View As Diagram drew.',
 };
 
-export const PLAN_CHANGES_APPLIED: Metric = {
+const PLAN_CHANGES_APPLIED: Metric = {
   category: 'UI',
   action: 'Created',
   type: 'PlanChange',
@@ -49,7 +49,7 @@ export const PLAN_CHANGES_APPLIED: Metric = {
     "A drawing's edit applied to its plan: a Blocked By added or a card moved to another column.",
 };
 
-export const PLAN_CHANGES_DISMISSED: Metric = {
+const PLAN_CHANGES_DISMISSED: Metric = {
   category: 'UI',
   action: 'Closed',
   type: 'PlanChange',
@@ -57,7 +57,7 @@ export const PLAN_CHANGES_DISMISSED: Metric = {
   blurb: 'An offered change dismissed, left off the plan.',
 };
 
-export const PLAN_CHANGES_REFUSED: Metric = {
+const PLAN_CHANGES_REFUSED: Metric = {
   category: 'UI',
   action: 'Refused',
   type: 'PlanChange',
@@ -84,7 +84,7 @@ export const MAKE_PLAN_CARDS: MetricStack = {
   ],
 };
 
-export const VIEW_AS_DIAGRAM_OPENED: Metric = {
+const VIEW_AS_DIAGRAM_OPENED: Metric = {
   category: 'UI',
   action: 'Opened',
   type: 'ViewAsDiagram',
@@ -92,7 +92,7 @@ export const VIEW_AS_DIAGRAM_OPENED: Metric = {
   blurb: "View As Diagram's dialog opened from a Board tab's menu.",
 };
 
-export const VIEW_AS_DIAGRAM_MADE: Metric = {
+const VIEW_AS_DIAGRAM_MADE: Metric = {
   category: 'UI',
   action: 'Created',
   type: 'ViewAsDiagram',
@@ -100,7 +100,7 @@ export const VIEW_AS_DIAGRAM_MADE: Metric = {
   blurb: 'A board drawn as a live diagram in livediagram. Read against the dialog opened.',
 };
 
-export const VIEW_AS_DIAGRAM_REFUSED: Metric = {
+const VIEW_AS_DIAGRAM_REFUSED: Metric = {
   category: 'UI',
   action: 'Refused',
   type: 'ViewAsDiagram',

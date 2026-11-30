@@ -24,7 +24,7 @@ const NAME_CAP = 6;
 const INK_OUT = 0.15;
 
 /** One arm at height `z0`, pointing along `a` (radians, in the model's frame) from the post at (`px`, `py`). */
-export function signpostArm(
+function signpostArm(
   m: Builder,
   px: number,
   py: number,

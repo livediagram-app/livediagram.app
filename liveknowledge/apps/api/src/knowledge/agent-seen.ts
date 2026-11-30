@@ -19,9 +19,9 @@ import { knowledgeDb } from './knowledge-db';
 
 const DAY_MS = 86_400_000;
 /** The least time between two writes of an unchanged row. Safe range: a minute to a day. */
-export const AGENT_SEEN_WRITE_GAP_MS = 3_600_000;
+const AGENT_SEEN_WRITE_GAP_MS = 3_600_000;
 /** The most connections Connected Agents lists, the latest seen first. */
-export const AGENTS_LISTED = 50;
+const AGENTS_LISTED = 50;
 
 type Exec = (query: string) => unknown;
 type ShareRole = 'edit' | 'participate' | 'view';
@@ -38,7 +38,7 @@ export function agentSeenSchemaStep(exec: Exec): void {
 export const doorOf = (door: FrontDoor): KnowledgeAgentDoor =>
   door === 'Mcp' ? 'mcp' : door === 'Cli' ? 'cli' : 'token';
 
-export type SeenNote = {
+type SeenNote = {
   tokenId: string;
   name: string;
   door: KnowledgeAgentDoor;

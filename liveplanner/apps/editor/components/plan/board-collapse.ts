@@ -4,7 +4,7 @@
 // nothing collapsed, field by field), writing one, and toggling a member. Pure.
 import { safeJson } from '@liveworkspace/workbench/lib/local-storage-safe';
 
-export const BOARD_COLLAPSED_PREFIX = 'liveplanner:v2:board-collapsed:';
+const BOARD_COLLAPSED_PREFIX = 'liveplanner:v2:board-collapsed:';
 
 // The most ids of each kind kept for a board: a board holds up to 12 columns, and its rows are bounded by its cards;
 // past this a stored list is cut, so a hand-edited value never costs more than a short read.

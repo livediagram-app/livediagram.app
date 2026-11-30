@@ -13,7 +13,7 @@ import type { IntakeOutcome } from './intake-delivery';
 // The largest message taken, as declared: under Email Routing's 25 MiB.
 export const INTAKE_MESSAGE_MAX = 20 * 1024 * 1024;
 // The Authentication-Results writers whose verdicts count: Email Routing's.
-export const INTAKE_TRUSTED_AUTHSERV_IDS = ['mx.cloudflare.net'] as const;
+const INTAKE_TRUSTED_AUTHSERV_IDS = ['mx.cloudflare.net'] as const;
 
 /** The parts of a ForwardableEmailMessage this door reads. */
 export type IntakeMessage = {

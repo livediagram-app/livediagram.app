@@ -4,7 +4,7 @@ import type { KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
 import { attentionItems, type AttentionItem } from './dashboard-figures';
 
 /** How many rows a tile previews. */
-export const TOPIC_PREVIEW_ROWS = 3;
+const TOPIC_PREVIEW_ROWS = 3;
 
 /** A thing waiting, in one line: a conflict's question, a suggestion's page and reason, a question's words. */
 export function attentionLine(item: AttentionItem): string {

@@ -4,7 +4,7 @@
 import type { Element } from '@livehuddle/document';
 
 /** How near (canvas px) a fence's middle must come to a lawn's side to fence it. */
-export const FENCE_GRASS_SNAP_PX = 64;
+const FENCE_GRASS_SNAP_PX = 64;
 
 const FENCES: ReadonlySet<string> = new Set(['fence', 'garden-fence']);
 

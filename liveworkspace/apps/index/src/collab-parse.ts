@@ -103,7 +103,7 @@ export function parseColumn(value: unknown): CardColumn | null {
 
 /** Who mentioned each person, for the ids in `mentionedIds` alone (so it is bounded as they are): a malformed entry,
  *  or one for an id not mentioned, is dropped, never the push refused. Undefined when none is left. */
-export function parseMentionedBy(
+function parseMentionedBy(
   value: unknown,
   mentionedIds: readonly string[],
 ): Record<string, CollabMentioner> | undefined {

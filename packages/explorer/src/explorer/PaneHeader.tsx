@@ -268,13 +268,13 @@ export function FilterToggle() {
 }
 
 // The telemetry name of a real switch to each layout (`UI / Toggled / <type>`).
-export const VIEW_TOGGLE_TELEMETRY = {
+const VIEW_TOGGLE_TELEMETRY = {
   list: 'ExplorerViewList',
   card: 'ExplorerViewCard',
   details: 'ExplorerViewDetails',
 } as const satisfies Record<ViewMode, ViewModeTelemetry>;
 
-export function ViewToggle({
+function ViewToggle({
   mode,
   onChange,
   modes = VIEW_MODES,

@@ -236,7 +236,7 @@ export async function adoptExisting(state: PassState): Promise<number> {
   return adopt.length;
 }
 
-export type InboundRead =
+type InboundRead =
   { changes: DriveChange[]; nextToken: string } | { rejected: true; startToken: string };
 
 /** Every change since `pageToken`, or `rejected` when Drive no longer takes the token. */

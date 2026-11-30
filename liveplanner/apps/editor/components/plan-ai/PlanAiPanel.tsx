@@ -46,7 +46,7 @@ const trackSource = (event: AiSourceEvent) =>
     : track('UI', 'Added', 'AiSourceKey');
 
 /** What each kind of tab is called, and what to try on it. */
-export const PLAN_AI_KIND_WORDS: Readonly<
+const PLAN_AI_KIND_WORDS: Readonly<
   Record<PlanAiKind, { noun: string; does: string; suggestions: readonly string[] }>
 > = {
   board: {

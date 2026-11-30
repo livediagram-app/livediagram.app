@@ -56,7 +56,7 @@ type Picker = {
   items: SlashItem[];
 };
 
-export type PageLinks = {
+type PageLinks = {
   /** The writing's plugin, made by the writing's mount (never in render). */
   makePlugin: () => Plugin;
   /** The picker and the hover card. */

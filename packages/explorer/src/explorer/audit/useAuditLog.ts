@@ -17,9 +17,9 @@ import { isAbort } from '../../data/errors';
 export type AuditFilter = Omit<TeamAuditQuery, 'limit' | 'cursor'>;
 
 /** Why the first page could not be read: the reader is not (or no longer) an admin, or anything else. */
-export type AuditFailure = 'not_admin' | 'failed';
+type AuditFailure = 'not_admin' | 'failed';
 
-export type AuditLogState = {
+type AuditLogState = {
   events: TeamAuditEvent[];
   loading: boolean;
   error: AuditFailure | null;
@@ -118,7 +118,7 @@ export function useAuditLog(client: IndexClient, filter: AuditFilter): AuditLogS
 /** Files Export CSV joins at most (IDX34): 200,000 rows, the newest first. */
 export const AUDIT_EXPORT_FILES_MAX = 20;
 
-export type AuditExport = { csv: string; rows: number; capped: boolean };
+type AuditExport = { csv: string; rows: number; capped: boolean };
 
 // The text after a file's header line: the next file's rows join the first file's under its header. A header holds
 // no line break of its own, so the first CRLF (or LF) ends it.

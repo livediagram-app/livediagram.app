@@ -5,7 +5,7 @@ import type { ForumPost, ForumReply, ForumTopic } from '@liveworkspace/community
 import type { ForumApi } from './forum-api';
 import type { ForumAccount } from './useForumAccount';
 
-export type ForumTopicState =
+type ForumTopicState =
   | { status: 'loading' }
   | { status: 'error'; retry: () => void }
   | { status: 'gone' }

@@ -17,7 +17,7 @@ import type { MagnifierStore } from '@/lib/magnifier-store';
 // How often the copy is made again after the elements change, at most (blueprint D132).
 export const MAGNIFIER_RECOPY_MS = 250;
 // How long the value badge shows after a wheel change (blueprint D135).
-export const MAGNIFIER_BADGE_MS = 900;
+const MAGNIFIER_BADGE_MS = 900;
 
 type Point = { x: number; y: number; touch: boolean };
 

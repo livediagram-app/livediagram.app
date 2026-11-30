@@ -52,7 +52,7 @@ export const COVER = { open: 900, group: 1600, pick: 2400, drag: [3300, 5200] } 
 
 const CARRIES: readonly Carry[] = [{ tile: TILES.pad, chapter: 0, at: REACT.carry[0] }];
 
-export type RevealLayout = TileMemory & {
+type RevealLayout = TileMemory & {
   readonly pad: ShapeElement;
   readonly answers: readonly StickyElement[];
   readonly cover: ShapeElement;

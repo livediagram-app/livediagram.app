@@ -29,7 +29,7 @@ import { NeedsReconnect } from './tokens';
 const OUTBOUND_OP_COST = 6;
 
 /** A failure that ends the whole run rather than one op. */
-export function isRunFatal(err: unknown): boolean {
+function isRunFatal(err: unknown): boolean {
   if (err instanceof PassAborted || err instanceof NeedsReconnect || err instanceof BudgetSpent)
     return true;
   if (err instanceof DriveApiError) return err.isRateLimit || err.isAuth;
@@ -246,7 +246,7 @@ async function runOp(state: PassState, op: OutboundOp): Promise<boolean> {
 const itemOf = (op: OutboundOp): string | null =>
   op.op === 'create-file' || op.op === 'update-file' ? op.item.id : null;
 
-export type OutboundRun = { written: number; more: boolean };
+type OutboundRun = { written: number; more: boolean };
 
 /** Run the ops in order, at most `budget` of them writing. */
 export async function runOutbound(

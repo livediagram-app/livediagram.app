@@ -26,7 +26,7 @@ import {
 } from '@/lib/api/knowledge';
 import { apiPageApproval } from '@/lib/api/page-feedback';
 
-export type PageKnowledgeApi = {
+type PageKnowledgeApi = {
   health: typeof apiPageHealth;
   verify: typeof apiVerifyPage;
   set: typeof apiSetPageKnowledge;
@@ -279,8 +279,6 @@ export function createPageKnowledgeStore(
     return fields && typeof fields === 'object' ? { ...(fields as KnowledgeFields) } : {};
   }
 }
-
-export type PageKnowledgeStore = ReturnType<typeof createPageKnowledgeStore>;
 
 /** The editor's one store: a page's health is kept for the session. */
 export const pageKnowledgeStore = createPageKnowledgeStore();

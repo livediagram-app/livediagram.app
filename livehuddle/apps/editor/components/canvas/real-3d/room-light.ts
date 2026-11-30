@@ -15,12 +15,12 @@ import type { Box } from '@/lib/real-3d/indoor-boxes';
 /** How many room boxes the shader holds: the nearest to the view when a board has more (blueprint "Rooms lit"). */
 export const ROOM_LIGHT_MAX = 32;
 /** How high the ceiling light reaches, canvas px: just under a room wall's risen top (152 x 1.2), so a roof stays dark. */
-export const ROOM_LIGHT_TOP = 180;
+const ROOM_LIGHT_TOP = 180;
 /** The ceiling light's warm white, and its strength at full night (added to the sky light, three's units). */
-export const ROOM_LIGHT_COLOUR = 0xfff0d8;
-export const ROOM_LIGHT_STRENGTH = 0.62;
+const ROOM_LIGHT_COLOUR = 0xfff0d8;
+const ROOM_LIGHT_STRENGTH = 0.62;
 /** How strongly a part lit from within glows at full night, over what the sky gives it. */
-export const PART_GLOW_STRENGTH = 0.75;
+const PART_GLOW_STRENGTH = 0.75;
 
 /** rgb: the light (colour times strength, linear); w: how many boxes are live (0 by day). */
 const LIGHT = new Float32Array(4);

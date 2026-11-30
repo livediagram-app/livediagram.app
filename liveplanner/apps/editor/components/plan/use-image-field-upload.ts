@@ -34,8 +34,7 @@ export const imagesFullMessage = (label: string) =>
 
 /** What a picture the field already holds says (the same bytes are the same media id): "photo.png is already in
  *  Designs." */
-export const imagesDuplicateMessage = (name: string, label: string) =>
-  `${name} is already in ${label}.`;
+const imagesDuplicateMessage = (name: string, label: string) => `${name} is already in ${label}.`;
 
 /** A file on its way: waiting its turn, or uploading, with the share of its bytes sent (0 to 1, in whole percents)
  *  once the browser says. */
@@ -46,7 +45,7 @@ export type PendingImage = {
   progress?: number;
 };
 
-export type ImageFieldUpload = {
+type ImageFieldUpload = {
   // Whether this person may add pictures here (a writer, a plan the server holds, a media service).
   canAdd: boolean;
   // Why not, when it is the plan or the server (null otherwise: a reader simply sees no Add tile).

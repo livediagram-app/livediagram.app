@@ -3,7 +3,7 @@
 // resizes or the strip's card changes size (a category bar's names, Search opening). Null with no tool in hand.
 import { useEffect, useState } from 'react';
 
-export type ToolAnchor = { left: number; right: number; bottom: number };
+type ToolAnchor = { left: number; right: number; bottom: number };
 
 // The tool's own button when it is pinned on the strip, else the category button holding it.
 const PRESSED = '[data-photo-rail] button[aria-pressed="true"]';

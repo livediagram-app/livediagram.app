@@ -29,7 +29,7 @@ const FRAME =
 const CHOSEN = 'ring-2 ring-brand-500 group-hover:ring-brand-500 dark:ring-brand-400';
 
 /** How many floor types one carousel page shows. */
-export const FLOOR_TILES_PER_PAGE = 3;
+const FLOOR_TILES_PER_PAGE = 3;
 
 /** A large picture tile with its name under it (also the Window's View tiles, WindowViewTiles.tsx). */
 export function LookTile({
@@ -71,7 +71,7 @@ export function LookTile({
 // repeats show: a 32 px tile three or four times across, a 128 px concrete panel and a half.
 const W = 120;
 const H = 90;
-export const FLOOR_SWATCH_LG_SCALE: Record<Exclude<RoomFloor, 'boards'>, number> = {
+const FLOOR_SWATCH_LG_SCALE: Record<Exclude<RoomFloor, 'boards'>, number> = {
   tiles: 0.9,
   carpet: 1.5,
   stone: 0.7,
@@ -84,7 +84,7 @@ const PLANK_H = 15;
 const BOARD_SEAMS = [34, 82, 18, 64, 108, 46];
 
 /** A floor type in the room's own colour (its fill), drawn large. */
-export function FloorPicture({ floor, fill }: { floor: RoomFloor; fill: string }) {
+function FloorPicture({ floor, fill }: { floor: RoomFloor; fill: string }) {
   const id = useId();
   const tile = floor === 'boards' ? null : FLOOR_TILES[floor];
   return (
@@ -195,7 +195,7 @@ export function RoomFloorTiles({
  * A corner of a room with the wall drawn large: Solid a cream wall you cannot see past, Glass panes in a frame with
  * somebody standing behind them, which is the point of glass (you see who is in the meeting).
  */
-export function WallsPicture({ walls, fill }: { walls: RoomWalls; fill: string }) {
+function WallsPicture({ walls, fill }: { walls: RoomWalls; fill: string }) {
   const glass = walls === 'glass';
   return (
     <svg

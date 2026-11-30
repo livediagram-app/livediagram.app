@@ -17,7 +17,7 @@ export type Row = {
   ts: number;
 };
 
-export type CountRow = {
+type CountRow = {
   app: string;
   day: string;
   category: string;

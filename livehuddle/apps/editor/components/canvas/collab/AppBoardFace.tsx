@@ -44,7 +44,7 @@ import { appBoardWords, type AppBoardWords } from './app-board-words';
 import { useWallScreenSlotted, WallScreenSlot } from './WallScreenSlot';
 
 /** The width a board lays its file out at before it is scaled down to the board (team-pieces.md "Plan Board"). */
-export const PLAN_BOARD_LAYOUT_WIDTH = 800;
+const PLAN_BOARD_LAYOUT_WIDTH = 800;
 
 const LockGlyph = lucideGlyph(lucideLock, 14);
 const WallLockGlyph = lucideGlyph(lucideLock, 30);
@@ -60,7 +60,7 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 const cq = (px: number) => `${(px / art.width) * 100}cqw`;
 
 /** What the face says: the file's frame state in words, never its name. */
-export function appBoardState(
+function appBoardState(
   file: ScreenFile | null,
   frame: LiveEmbedFrame | null,
 ): 'empty' | 'still' | 'live' | 'locked' | 'gone' | 'failed' {

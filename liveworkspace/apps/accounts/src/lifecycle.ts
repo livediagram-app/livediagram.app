@@ -97,7 +97,7 @@ const STAGES: Record<LifecycleStage, Stage> = {
 
 // The order a run goes in: the activation nudge before week 1, so an empty account hears it first
 // (its list leaves out anyone already sent week 1).
-export const STAGE_ORDER: LifecycleStage[] = ['welcome', 'activation', 'week1', 'week2', 'winback'];
+const STAGE_ORDER: LifecycleStage[] = ['welcome', 'activation', 'week1', 'week2', 'winback'];
 
 type Due = {
   user_id: string;
@@ -148,12 +148,10 @@ function dueStatement(
 
 export type SendEmail = (email: LifecycleEmail & { to: string }) => Promise<void>;
 export type Outcome = 'sent' | 'skipped' | 'failed' | 'taken';
-export type StageCounts = Record<Outcome, number>;
+type StageCounts = Record<Outcome, number>;
 
 // What a run needs of the Env: the emails' links, where to report what went, and the send window.
-export type LifecycleEnv = Pick<Env, 'ENVIRONMENT' | 'BASE_URL'> &
-  Partial<TelemetryEnv> &
-  SendWindowEnv;
+type LifecycleEnv = Pick<Env, 'ENVIRONMENT' | 'BASE_URL'> & Partial<TelemetryEnv> & SendWindowEnv;
 
 type Ctx = { db: D1Database; env: LifecycleEnv; send: SendEmail };
 

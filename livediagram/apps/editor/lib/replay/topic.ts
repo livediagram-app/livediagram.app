@@ -119,10 +119,6 @@ export type Topic<L = unknown> = {
 export const topicMs = (topic: Pick<Topic, 'chapters'>) =>
   topic.chapters.reduce((sum, c) => sum + c.ms, 0);
 
-/** The chapter at `index`, clamped, by id. */
-export const chapterId = (topic: Pick<Topic, 'chapters'>, index: number) =>
-  topic.chapters[Math.max(0, Math.min(index, topic.chapters.length - 1))]!.id;
-
 // Shared motion: an eased 0..1 between two beats, and a straight blend.
 export const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 export const between = (ms: number, from: number, to: number) =>

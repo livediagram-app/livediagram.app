@@ -23,26 +23,26 @@ export const CAPS = {
 export const POSE_STRIDE = 8;
 
 /** A songbird's flight speed (canvas px a second); a character walks at about 170. */
-export const BIRD_SPEED = 230;
+const BIRD_SPEED = 230;
 /** Each bird's day is cut into spells this long (s): each sits on one perch and may end with a flight to the next. */
-export const PERCH_SPELL_S = 26;
+const PERCH_SPELL_S = 26;
 /** The share of spells a bird stays where it is. */
-export const STAY_CHANCE = 0.35;
+const STAY_CHANCE = 0.35;
 /** How often a flock may cross (s), and the share of those windows that has one. */
-export const FLOCK_WINDOW_S = 140;
-export const FLOCK_CHANCE = 0.55;
+const FLOCK_WINDOW_S = 140;
+const FLOCK_CHANCE = 0.55;
 /** A flock's height and speed. */
 export const FLOCK_Z = 320;
-export const FLOCK_SPEED = 160;
+const FLOCK_SPEED = 160;
 /** How near a character comes before a pigeon takes off (canvas px), and how long it is gone at least and at most. */
 export const SCATTER_REACH = 70;
-export const AWAY_S = { min: 8, max: 16 } as const;
+const AWAY_S = { min: 8, max: 16 } as const;
 /** How long a scattered pigeon takes to fly off, and to come back down. */
 export const FLEE_S = 1.6;
-export const RETURN_S = 2.2;
+const RETURN_S = 2.2;
 /** Each butterfly's visits: a window this long (s), and how long a visit lasts. */
-export const BUTTERFLY_WINDOW_S = 48;
-export const VISIT_S = { min: 16, max: 26 } as const;
+const BUTTERFLY_WINDOW_S = 48;
+const VISIT_S = { min: 16, max: 26 } as const;
 /** The butterflies' four soft colours, and the ducks' two heads. */
 export const BUTTERFLY_TONES: readonly number[] = [0xfff4d6, 0xfde68a, 0xbfdbfe, 0xfed7aa];
 export const DUCK_TONES: readonly number[] = [0x1f7a4a, 0x8a6a4a];

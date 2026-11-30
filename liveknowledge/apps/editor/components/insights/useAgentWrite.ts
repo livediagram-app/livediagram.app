@@ -18,7 +18,7 @@ const SCOPES: Record<AgentWriteAsk['kind'], AgentScope[]> = {
 
 type Pending = { scopes: AgentScope[]; landedOn?: readonly KnowledgeAgent[] | null };
 
-export function agentWriteFailureText(err: unknown, kind: AgentWriteAsk['kind']): string {
+function agentWriteFailureText(err: unknown, kind: AgentWriteAsk['kind']): string {
   if (err instanceof ApiError && err.status === 403)
     return 'Only an Editor of this knowledgebase can change what an agent may do.';
   return kind === 'allow'

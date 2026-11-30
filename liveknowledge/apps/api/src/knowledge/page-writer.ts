@@ -87,7 +87,7 @@ export function writerOf(
 
 /** A rule's step from another app (Write a Page in a Knowledgebase): the author's stamp, named by the rule and the
  *  item it came from ("Release Note in Launch"). */
-export const automationWriter = (by: string, step: { rule: string; from: string }): PageWriter => ({
+const automationWriter = (by: string, step: { rule: string; from: string }): PageWriter => ({
   by,
   kind: 'human',
   agent: agentName(`${step.rule.trim() || 'Untitled'} in ${step.from.trim() || 'Untitled'}`),

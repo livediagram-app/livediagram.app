@@ -62,7 +62,7 @@ export function agentScopeChips(agent: Pick<KnowledgeAgent, 'scopes'>): string[]
 
 /** What an Editor may change about a connection's writing, and why not when nothing. `tokenId` is only in an
  *  Editor's read. */
-export type AgentWriteChoice =
+type AgentWriteChoice =
   { kind: 'allow' | 'stop'; tokenId: string } | { kind: 'none'; why: string | null };
 
 export function agentWriteChoice(

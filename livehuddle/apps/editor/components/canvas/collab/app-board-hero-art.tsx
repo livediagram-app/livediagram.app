@@ -53,7 +53,7 @@ const PIECES = (
   </svg>
 );
 
-export const planBoardHeroArt: HeroArt = {
+const planBoardHeroArt: HeroArt = {
   name: 'plan-board',
   glyph: (
     <g

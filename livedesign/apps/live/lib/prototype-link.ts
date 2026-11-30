@@ -4,7 +4,7 @@
 import { wantsFlag, withFlag } from './link-flag';
 
 /** The URL parameter that opens a wireframe tab in Prototype mode. */
-export const PROTOTYPE_PARAM = 'prototype';
+const PROTOTYPE_PARAM = 'prototype';
 
 /** Whether an address asks to open in Prototype mode (`?prototype`, `?prototype=1`; never `=0` or `=false`). */
 export function wantsPrototype(search: string): boolean {

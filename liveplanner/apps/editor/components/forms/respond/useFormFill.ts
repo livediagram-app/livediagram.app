@@ -33,7 +33,7 @@ export const DRAFT_KEEP_MS = 24 * 60 * 60 * 1000;
 type StoredDraft = FillState & { at?: number };
 
 // Whether any question holds an answer (an emptied box and an unticked list hold none).
-export function hasAnswers(state: FillState): boolean {
+function hasAnswers(state: FillState): boolean {
   const filled = (v: unknown) =>
     v !== undefined &&
     v !== null &&

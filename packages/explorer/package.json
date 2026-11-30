@@ -44,7 +44,6 @@
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/settings": "workspace:^",
-    "@liveworkspace/settings-ui": "workspace:^",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/subscription": "workspace:*",
     "@liveworkspace/subscription-ui": "workspace:*",

@@ -15,9 +15,9 @@ import { RAIL_LABEL } from '../PageHealthCard';
 import { usePageSuggestions } from './usePageSuggestions';
 
 // The rail shows the newest few; the rest wait in Insights.
-export const RAIL_SUGGESTIONS_MAX = 5;
+const RAIL_SUGGESTIONS_MAX = 5;
 
-export function PageRailSuggestionsView({
+function PageRailSuggestionsView({
   suggestions,
   now,
   missing,

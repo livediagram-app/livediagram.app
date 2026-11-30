@@ -9,12 +9,12 @@ import { mix, type MeshBuilder, type Rgb, type Vec3 } from './mesh-builder';
 import { faceText, textWidth } from './text-mesh';
 
 /** A room name's capital letters, in canvas px as built (the wall rises 1.2 times): big enough to read at 100%. */
-export const ROOM_NAME_CAP = 15;
+const ROOM_NAME_CAP = 15;
 /** The nameplate's margin round the name, and how far it stands proud of the wall. */
 const PLATE_PAD = 7;
 const PLATE_T = 1.4;
 /** The plate's colours: a warm cream with dark ink, readable on any wall colour and in evening light. */
-export const NAMEPLATE = { plate: 0xf7f3ea, ink: 0x1f2430, rim: 0x8a6a45 } as const;
+const NAMEPLATE = { plate: 0xf7f3ea, ink: 0x1f2430, rim: 0x8a6a45 } as const;
 
 /**
  * A nameplate on one face: the plate centred at `at` (on the face), running along `right`, standing proud along

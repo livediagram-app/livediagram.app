@@ -16,7 +16,7 @@ import { useToast } from '@/hooks/ui/useToast';
 import { apiTeamMembers } from '@/lib/api/team-people';
 import { track } from '@/lib/telemetry';
 
-export type Invitee = { id: string; name: string; via: 'team' | 'owner' | 'link' };
+type Invitee = { id: string; name: string; via: 'team' | 'owner' | 'link' };
 
 type People = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; people: Invitee[] };
 

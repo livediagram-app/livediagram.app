@@ -43,7 +43,7 @@ export function communityStateOf(
   return 'public';
 }
 
-export async function communityStatesOf(
+async function communityStatesOf(
   env: Env,
   app: App,
   asks: readonly CommunityStateAsk[],

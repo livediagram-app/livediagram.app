@@ -2,7 +2,7 @@
 // reading is Edit, Mod-S while editing is Save (never the browser's Save Page), Escape while editing is Cancel. A key
 // someone else took (a menu, a dialog, the writing's own Escape) is theirs. Pure: an event in, the action out.
 
-export type PageEditKey = 'edit' | 'save' | 'cancel';
+type PageEditKey = 'edit' | 'save' | 'cancel';
 
 type KeyEventLike = Pick<
   KeyboardEvent,

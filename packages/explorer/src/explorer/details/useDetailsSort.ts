@@ -13,8 +13,8 @@ import {
   type DetailsSort,
 } from './details-columns';
 
-export const DETAILS_SORT_KEY = 'liveworkspace:explorer-details-sort';
-export const LEGACY_DETAILS_SORT_KEYS = [
+const DETAILS_SORT_KEY = 'liveworkspace:explorer-details-sort';
+const LEGACY_DETAILS_SORT_KEYS = [
   'liveplanner:explorer-details-sort',
   'livediagram:explorer-details-sort',
 ] as const;

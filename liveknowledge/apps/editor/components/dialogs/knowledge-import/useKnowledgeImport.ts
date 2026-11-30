@@ -17,7 +17,7 @@ import type {
 import type { ImportProgress } from '@/lib/knowledge-import/write-plan';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
-export type KnowledgeImportState =
+type KnowledgeImportState =
   | { step: 'pick'; error: string | null }
   | { step: 'reading'; archive: PickedArchive }
   | {
@@ -43,7 +43,7 @@ export type KnowledgeImportState =
     };
 
 /** What an archive that cannot be opened says. */
-export const UNREADABLE_ARCHIVE =
+const UNREADABLE_ARCHIVE =
   'That could not be read as an archive. Choose a .zip, or a folder of pages.';
 
 type Runner = typeof import('@/lib/knowledge-import/run-import').runImport;

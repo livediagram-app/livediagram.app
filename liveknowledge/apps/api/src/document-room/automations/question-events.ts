@@ -8,7 +8,7 @@ import type { DocumentRouteContext } from '../../routes/context';
 import { hearsKnowledge, queueUnanswered } from './knowledge-events';
 import { routeWho } from './knowledge-who';
 
-export type LoggedQuestion = { key: string; question: string };
+type LoggedQuestion = { key: string; question: string };
 
 /** Which of these questions no group holds yet: their first asking. Empty when no rule hears it. */
 export async function newQuestions(

@@ -18,12 +18,12 @@ export type HeadMesh = {
 };
 
 /** The skull's middle and radii in the head mesh's space, and whether the skin covers it (or stops under the hair). */
-export type HeadFrame = { c: V3; r: V3; closed: boolean };
+type HeadFrame = { c: V3; r: V3; closed: boolean };
 
 export type Mesh = { positions: Float32Array; index: Uint32Array };
 
 /** What a hairstyle adds to a head: its hair, a skull where the skin has none, and which skin triangles to keep. */
-export type Hairdo = { hair: Mesh | null; skull: Mesh | null; skinIndex: Uint32Array | null };
+type Hairdo = { hair: Mesh | null; skull: Mesh | null; skinIndex: Uint32Array | null };
 
 const at = (p: ArrayLike<number>, i: number): V3 => [p[i * 3]!, p[i * 3 + 1]!, p[i * 3 + 2]!];
 const smooth = (a: number, b: number, x: number) => {

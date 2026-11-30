@@ -202,7 +202,7 @@ function buildImage(cell: DrawioCell, rect: Rect, ctx: PageContext, id: string):
 }
 
 /** Whether draw.io draws the cell's label outside its box (beside, above or below it). */
-export function labelSitsOutside(cell: DrawioCell): boolean {
+function labelSitsOutside(cell: DrawioCell): boolean {
   const side = cell.style.str('labelPosition');
   const vside = cell.style.str('verticalLabelPosition');
   return side === 'left' || side === 'right' || vside === 'top' || vside === 'bottom';

@@ -9,7 +9,7 @@ import { refId, styleOf } from './svg-style';
 import { parseTransform, type Box } from './svg-transform';
 
 // The largest fallback picture, in pixels: past it the scale comes down (an iOS canvas past 16.7 MP draws nothing).
-export const MAX_RASTER_PIXELS = 8_000_000;
+const MAX_RASTER_PIXELS = 8_000_000;
 // Elements that draw nothing themselves but are referenced: kept in the isolated copy.
 const DEFINITIONS = new Set([
   'defs',
@@ -36,7 +36,7 @@ function referencedIds(el: Element): Set<string> {
 
 /** The root's markup with only `el`, its ancestors and the definitions left (and the page's faces), cut to `crop`.
  *  Built from the path down to `el` alone, so a picture of one element costs that element, not the whole page. */
-export function isolatedSvg(
+function isolatedSvg(
   root: SVGSVGElement,
   el: Element,
   crop: Box,

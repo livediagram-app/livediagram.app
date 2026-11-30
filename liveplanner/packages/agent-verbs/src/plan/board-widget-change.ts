@@ -57,7 +57,7 @@ type Resolved = { ok: true; id: BoardWidgetId } | Refusal;
 // (boardFields(…, false)), so a field no widget reads is refused by name rather than as unknown. The names are keyed
 // once, so each lookup is a map read: a kind's id or label first, then a field widget's name, then a field's label
 // or id alone (its first view), the first to claim a key keeping it.
-export function widgetResolver(all: readonly BoardField[]): (name: string) => Resolved {
+function widgetResolver(all: readonly BoardField[]): (name: string) => Resolved {
   const readable = all.filter((f) => viewsOfField(f.def).length > 0);
   const named = new Map<string, BoardWidgetId | BoardField>();
   const claim = (key: string, to: BoardWidgetId | BoardField) => {

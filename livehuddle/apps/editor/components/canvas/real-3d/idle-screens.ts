@@ -20,7 +20,7 @@ import {
 import { placeAspect } from './poster-pictures';
 
 /** The texture's size, in px: 16 by 9, as the Screen's panel. */
-export const IDLE_LOGO_TEXTURE = { width: 768, height: 432 } as const;
+const IDLE_LOGO_TEXTURE = { width: 768, height: 432 } as const;
 /** The glass behind the logo (the model's own glass, models/first.ts) and the glow about it. */
 const GLASS = '#1a2436';
 const GLOW = 'rgba(148, 163, 184, 0.30)';
@@ -81,7 +81,7 @@ function faceFill(
 }
 
 /** Draws the prism at `pose` into `ctx` (its layer, cleared first), as BrandMark draws it in dark mode. */
-export function drawPrism(ctx: CanvasRenderingContext2D, pose: LogoPose, palette: PrismPalette) {
+function drawPrism(ctx: CanvasRenderingContext2D, pose: LogoPose, palette: PrismPalette) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.setTransform(K, 0, 0, K, LAYER.ox * K, LAYER.oy * K);

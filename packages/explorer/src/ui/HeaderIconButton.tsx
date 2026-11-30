@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 
-export const HEADER_ICON_BUTTON =
+const HEADER_ICON_BUTTON =
   'flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-500 pointer-coarse:size-11 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white [&_svg]:size-4';
 
 export function HeaderIconButton({

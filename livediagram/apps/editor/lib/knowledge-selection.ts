@@ -26,7 +26,7 @@ import { textWordsWidth, type FitText } from '@liveworkspace/element-model/text-
 import { labelFontPx, readTextSize } from '@liveworkspace/model-core/label-font';
 
 // Each picture scale tried in turn until the PNG fits the platform's size (2x first, for a crisp page).
-export const KNOWLEDGE_PICTURE_SCALES = [2, 1.5, 1, 0.75, 0.5] as const;
+const KNOWLEDGE_PICTURE_SCALES = [2, 1.5, 1, 0.75, 0.5] as const;
 
 type Box = { x: number; y: number; width: number; height: number };
 

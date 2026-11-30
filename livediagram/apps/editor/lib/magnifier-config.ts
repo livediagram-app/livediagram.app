@@ -17,7 +17,7 @@ export const DEFAULT_MAGNIFIER_CONFIG: MagnifierConfig = { zoom: 2, size: 240, s
 
 // The slider moves in half steps; the wheel in finer ones (one decimal).
 export const MAGNIFIER_ZOOM_RANGE = { min: 1.5, max: 6, step: 0.5 } as const;
-export const MAGNIFIER_SIZE_RANGE = { min: 120, max: 480 } as const;
+const MAGNIFIER_SIZE_RANGE = { min: 120, max: 480 } as const;
 
 export const MAGNIFIER_SIZES: readonly {
   id: Exclude<MagnifierSizePreset, 'custom'>;

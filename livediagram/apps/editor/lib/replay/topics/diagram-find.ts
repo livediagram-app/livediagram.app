@@ -46,7 +46,7 @@ export const SEARCH = { press: 1200, type: [1900, 3600] } as const;
 export const DROP = { drag: [700, 2600] } as const;
 export const AGAIN = { clear: 900, type: [1300, 3000], drag: [3900, 5800] } as const;
 
-export const FIND_IDS = { db: 'wib-find-db', decision: 'wib-find-decision' } as const;
+const FIND_IDS = { db: 'wib-find-db', decision: 'wib-find-decision' } as const;
 const WORDS = { first: 'database', second: 'decision' } as const;
 
 const PANEL = '[data-toolbar-search]';
@@ -61,7 +61,7 @@ const result = (caption: string): CursorTarget => ({
 const CYLINDER = result('Database');
 const DIAMOND = result('Decision');
 
-export type FindLayout = {
+type FindLayout = {
   readonly db: ShapeElement;
   readonly decision: ShapeElement;
   // Where each result tile was on the canvas, read until its carry starts.

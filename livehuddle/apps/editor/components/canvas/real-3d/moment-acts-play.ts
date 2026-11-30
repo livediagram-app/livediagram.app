@@ -39,7 +39,7 @@ type Roll = { sx: number; sy: number; tx: number; ty: number; mx: number; my: nu
  * The Pool Table's break: the cue ball rolls into the rack's apex, the racked balls scatter a little and settle, and
  * at the end they roll back to their spots (the cue ball to its own), where the table's own balls take over.
  */
-export function poolBreak(c: MomentCtx): Roll[] {
+function poolBreak(c: MomentCtx): Roll[] {
   const { balls, cloth } = poolBalls(c.f);
   const fx = (c.f.foot.x0 + c.f.foot.x1) / 2;
   const fy = (c.f.foot.y0 + c.f.foot.y1) / 2;

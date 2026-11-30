@@ -10,7 +10,7 @@ export const STATUS_URL_INVALID =
 export const STATUS_URL_PRIVATE =
   "Private and internal addresses can't be checked. Use the service's public address.";
 
-export type StatusUrlInput =
+type StatusUrlInput =
   | { ok: true; url: string }
   | { ok: false; error: 'empty' }
   | { ok: false; error: 'invalid' | 'private'; message: string };

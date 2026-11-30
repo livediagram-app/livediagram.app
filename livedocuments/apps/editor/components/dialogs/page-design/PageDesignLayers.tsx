@@ -406,7 +406,7 @@ function backgroundName(
 const QUICK_COUNT = 24;
 
 /** A Quick Pick: a whole style at once, the tab's look (colours, text, finish) with a design and a background. */
-export type QuickPick = { fill: PageFill; design: PageDesignId; look: TabLook };
+type QuickPick = { fill: PageFill; design: PageDesignId; look: TabLook };
 
 type Quick = QuickPick & { label: string; line: string; input: DesignTileInput };
 

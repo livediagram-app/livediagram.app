@@ -44,7 +44,7 @@ export function startValue(field: Field, outline: PickOutline): AutomationSetVal
 
 /** Whether `value` already suits `field`: the form startValue would give it (a day for a date, a number for a
  *  number), or text for a text field, or one of a field of fixed values' own. */
-export function fitsField(value: AutomationSetValue, field: Field, outline: PickOutline): boolean {
+function fitsField(value: AutomationSetValue, field: Field, outline: PickOutline): boolean {
   if (!field) return false;
   const pick = fieldPick(field, outline);
   if (pick) return 'text' in value && pick.choices.some((c) => c.value === value.text);

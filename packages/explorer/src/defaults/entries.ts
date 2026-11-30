@@ -115,7 +115,7 @@ export function folderDeleteConfirmation(input: {
   };
 }
 
-export type DefaultDestination =
+type DefaultDestination =
   | { kind: 'root' }
   | { kind: 'folder'; folder: Folder; teamName: string | null }
   // A default whose folder the reader can no longer reach (a team they left): new items go elsewhere.

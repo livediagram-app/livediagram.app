@@ -5,7 +5,7 @@ import { fieldsWithinBounds, validateFields } from '../fields';
 import type { ItemFields } from '../item';
 import { cutText } from './tracker-text';
 
-export type FieldsFit = { fields: ItemFields; shortened: boolean } | null;
+type FieldsFit = { fields: ItemFields; shortened: boolean } | null;
 
 // As the api reads a create's fields (write-checks.ts readItemCreate): each value, then their count and size.
 function valid(fields: ItemFields): ReturnType<typeof validateFields> {

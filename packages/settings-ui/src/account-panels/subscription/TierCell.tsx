@@ -20,7 +20,7 @@ import { usePortal } from './usePortal';
 const BANNER_ROW = 'flex flex-wrap items-center gap-x-3 gap-y-2';
 
 /** The banner over a subscription that needs the person: a failed renewal, or a cancel still running out. */
-export function BillingBanner({
+function BillingBanner({
   summary,
   onPortal,
   busy,

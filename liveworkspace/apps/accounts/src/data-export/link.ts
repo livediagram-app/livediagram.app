@@ -31,7 +31,7 @@ function linkKey(secret: string): Promise<CryptoKey> {
   return key;
 }
 
-export type LinkFacts = { forPerson: string; key: string; exportId: string; expiresAt: number };
+type LinkFacts = { forPerson: string; key: string; exportId: string; expiresAt: number };
 
 const hex = (bytes: ArrayBuffer) =>
   [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');

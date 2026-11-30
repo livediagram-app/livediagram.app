@@ -34,7 +34,7 @@ export async function purgedAt(room: PurgedRoom): Promise<number | null> {
 }
 
 // Thrown by a door that would store something on a purged room (plan-room-content.ts ensureSchema).
-export class PlanPurgedError extends Error {
+class PlanPurgedError extends Error {
   constructor() {
     super('plan purged');
     this.name = 'PlanPurgedError';
@@ -48,7 +48,7 @@ export function refuseIfPurged(room: Pick<PurgedRoom, 'purgedAt'>): void {
 
 // When a grant was signed, as the index's claims say it: `iatMs` (epoch ms) on a grant from the index today, `iat`
 // (epoch seconds) alone on one signed before it added `iatMs` (liveworkspace one-explorer-contracts.md "Grants").
-export type SignedAt = { iat?: number; iatMs?: number };
+type SignedAt = { iat?: number; iatMs?: number };
 
 // Whether a grant may predate a purge at `at` (epoch ms). To the millisecond when the grant says it: anything signed
 // before the purge counts as before, a create's included, so a stale grant from the purge's own second can't start

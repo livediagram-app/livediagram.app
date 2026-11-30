@@ -37,7 +37,7 @@ export type RoomLine = [app: string, id: string, version: string];
 /** The payloads one door takes, one JSON file each under `<bundle>/<kind>/<app>/<id>.json`, listed in order in
  *  `<kind>/<kind>.jsonl` (the rooms, or the people). The ledger keeps each one's SHA-256 under `<kind>`, so a payload
  *  sent before, unchanged, is left out. */
-export class PayloadFiles {
+class PayloadFiles {
   private readonly fd: number;
   private readonly dir: string;
   private readonly ledger: LedgerView;

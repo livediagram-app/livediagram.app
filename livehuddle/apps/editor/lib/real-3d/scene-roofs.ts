@@ -87,12 +87,7 @@ function boxRoof(
 }
 
 /** A shaped room's roof, following its walls' corners (canvas px). */
-export function shapedRoof(
-  m: MeshBuilder,
-  pts: readonly Point[],
-  base: number,
-  p: WallPalette,
-): void {
+function shapedRoof(m: MeshBuilder, pts: readonly Point[], base: number, p: WallPalette): void {
   const ring = clockwise(pts);
   if (ring.length < 3) return;
   if (isConvex(ring)) {

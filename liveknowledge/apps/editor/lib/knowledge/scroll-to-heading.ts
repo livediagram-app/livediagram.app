@@ -3,11 +3,11 @@
 // the sticky top row with a little room. Smooth, or a jump under reduced motion.
 
 /** Room left above the heading once it lands (px). */
-export const HEADING_LANDING_GAP = 24;
+const HEADING_LANDING_GAP = 24;
 
 /** The scrollTop that puts `heading` HEADING_LANDING_GAP below the column's top edge plus `topInset`, never below 0
  *  and never past the column's end. Pure. */
-export function headingScrollTop(
+function headingScrollTop(
   scroller: { scrollTop: number; scrollHeight: number; clientHeight: number; top: number },
   headingTop: number,
   topInset: number,

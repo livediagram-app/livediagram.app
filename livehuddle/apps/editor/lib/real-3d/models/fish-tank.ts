@@ -14,8 +14,8 @@ const ROCK = 0x7d7f86;
 const LIGHT = 0xfff7d6;
 
 /** The stand's top, the tank's floor and its lid (built, before RISE). */
-export const STAND_Z = 24;
-export const TANK_TOP_Z = 58;
+const STAND_Z = 24;
+const TANK_TOP_Z = 58;
 const LID = 4;
 /** How far in from the stand's edge the tank's glass stands, and how thick its sand lies (built). */
 const TANK_IN = 2;

@@ -36,10 +36,7 @@ export const trackCommunity: CommunityTrack = (action, type) => {
   }
 };
 
-export function livehuddleCommunityClient(
-  ownerId: string,
-  documentId: string,
-): CommunityOwnerClient {
+function livehuddleCommunityClient(ownerId: string, documentId: string): CommunityOwnerClient {
   return {
     get: () => apiGetCommunityPost(ownerId, documentId),
     publish: (input) => apiPublishCommunityPost(ownerId, documentId, input),

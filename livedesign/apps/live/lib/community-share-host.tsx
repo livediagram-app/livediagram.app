@@ -38,7 +38,7 @@ export const trackCommunity: CommunityTrack = (action, type) => {
   }
 };
 
-export function livedesignCommunityClient(ownerId: string, designId: string): CommunityOwnerClient {
+function livedesignCommunityClient(ownerId: string, designId: string): CommunityOwnerClient {
   return {
     get: () => apiGetCommunityPost(ownerId, designId),
     publish: (input) => apiPublishCommunityPost(ownerId, designId, input),

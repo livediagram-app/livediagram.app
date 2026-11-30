@@ -17,7 +17,7 @@ import { createTimingSentence } from './timing-explanation';
 // The patterns are every app's; what they name (the app, the thing it makes, its CLI's commands,
 // its call-to-action buttons, its timings) is the app's own, handed in.
 
-export type ExplanationSources = {
+type ExplanationSources = {
   /** The app's name, as a failing request names its server: 'livediagram'. */
   name: string;
   noun: Noun;

@@ -16,7 +16,7 @@ import { COVER_FOCUS_CENTRE, movedCoverFocus, type TabCover } from '@liveknowled
 import { useSetPageCover } from './page-cover-state';
 
 /** How far the arrow keys move the focus. */
-export const COVER_FOCUS_STEP = 5;
+const COVER_FOCUS_STEP = 5;
 
 /**
  * The focus a drag of `dy` screen px moves a picture to. The picture fills the band's width or height (object-fit:

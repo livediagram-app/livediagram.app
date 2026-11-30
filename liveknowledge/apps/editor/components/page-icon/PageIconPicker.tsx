@@ -112,7 +112,7 @@ export function emojiSections(c: Catalogue, query: string, recent: readonly TabI
   ];
 }
 
-export function iconSections(query: string, recent: readonly TabIcon[]): Section[] {
+function iconSections(query: string, recent: readonly TabIcon[]): Section[] {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (words.length)
     return [
@@ -241,7 +241,7 @@ export const PickerGrid = memo(function PickerGrid({
   );
 });
 
-export type PageIconPickerState = {
+type PageIconPickerState = {
   open: boolean;
   anchor: HTMLElement | null;
   openFrom: (el: HTMLElement) => void;

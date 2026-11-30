@@ -19,10 +19,10 @@ import { badRequest, json, notFound, readObject, unauthorized } from './http';
 import { DUE_SQL, dueBefore, dueRows, giveUpStale, settle, type NoticeQueue } from './notice-queue';
 
 // The apps whose items remember AI tools: only they are told.
-export const ASSISTANT_APPS: readonly App[] = ['liveplanner'];
+const ASSISTANT_APPS: readonly App[] = ['liveplanner'];
 export const ASSISTANT_ITEMS_PER_CALL = 100;
 // Items recorded per source per revoke: a bound on one statement.
-export const ASSISTANT_RECORD_MAX = 5_000;
+const ASSISTANT_RECORD_MAX = 5_000;
 // The calls one drain makes at most, across its groups.
 export const ASSISTANT_CALLS_PER_RUN = 50;
 const GROUPS_PER_RUN = 20;
@@ -32,14 +32,14 @@ const QUEUE: NoticeQueue = {
   notTaken: '[index] assistant notice not taken',
 };
 // A token's name, as accounts bounds it (TOKEN_NAME_MAX_LENGTH).
-export const CLIENT_MAX = 80;
+const CLIENT_MAX = 80;
 const TEAMS_MAX = 200;
 
 const isAccount = (value: unknown): value is string => isId(value) && value.startsWith('user_');
 
 // The statements that record what each app must hear, in one batch: the person's own items, their teams' live ones,
 // and any shared with them, opened by them or in the event log as theirs, of the apps in ASSISTANT_APPS.
-export function recordAssistantNotices(
+function recordAssistantNotices(
   db: D1Database,
   person: string,
   client: string,

@@ -4,7 +4,7 @@ import { bearerSettingsRequest } from '../request';
 
 // The account panels' host as the tests draw them: the account API under /api/account, with the token `tok`, over the
 // global fetch the test stubs.
-export const TEST_ACCOUNT_HOST: AccountPanelsHost = {
+const TEST_ACCOUNT_HOST: AccountPanelsHost = {
   request: bearerSettingsRequest({ baseUrl: '/api/account', token: async () => 'tok' }),
 };
 

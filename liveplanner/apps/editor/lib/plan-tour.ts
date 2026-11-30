@@ -35,8 +35,6 @@ export type PlanTourTrack = (typeof PLAN_TOUR_TRACKS)[number];
 export type BoardSheetTrack = Exclude<PlanTourTrack, 'dashboards'>;
 // A board's tracks, in the order its start panel lists them.
 export const BOARD_TRACKS = ['boards', 'card-types', 'board-setup'] as const;
-export type BoardTrack = (typeof BOARD_TRACKS)[number];
-
 // The tracks taken (docs/specs/026-plan/plan-tour.md "Where it appears"): `planTourTracks` lists them, for Settings and
 // for which track the Start Tour button names first. The older single flag `planTourSeen` counts none: an answer given
 // to the single tour before it split stands for no track in particular, so each is offered once more. The one place it

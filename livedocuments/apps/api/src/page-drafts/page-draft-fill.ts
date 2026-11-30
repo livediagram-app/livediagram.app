@@ -108,7 +108,7 @@ const countOf = (layout: CatalogueEntry, name: string) =>
 
 /** The fill as read: the words for every slot of the layout ("" where the page drops it), the page's heading for its
  *  name, and what the route asks once more for: placeholders dropped, and cards dropped for a number shown twice. */
-export type FillRead = {
+type FillRead = {
   text: LayoutText;
   name: string | null;
   placeholders: number;

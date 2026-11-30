@@ -68,7 +68,7 @@ const REFUSAL: Record<AskRefusal, { status: number; message: string }> = {
 };
 
 /** Built-in AI's refusals (search-and-ask.md "Built-in AI"): its kind, status and fixed words. */
-export const ASK_BUILT_IN = {
+const ASK_BUILT_IN = {
   unavailable: {
     status: 503,
     error: 'built-in-unavailable',

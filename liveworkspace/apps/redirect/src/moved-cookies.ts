@@ -10,14 +10,14 @@
 // with the same value, and accounts reads the first one signed with its secret (own-cookies.ts).
 
 /** The domain the accounts Worker's production cookies live on (liveworkspace/apps/accounts cookie-scope.ts). */
-export const COOKIE_DOMAIN = 'liveworkspace.app';
+const COOKIE_DOMAIN = 'liveworkspace.app';
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60;
 const TEN_YEARS = 10 * 365 * 24 * 60 * 60;
 
 /** The cookies that move, with the life each is set with on the domain (null: for the browser session, as Better
  *  Auth sets it). Production's Better Auth cookies carry the `__Secure-` prefix. */
-export const MOVED_COOKIES: ReadonlyMap<string, number | null> = new Map([
+const MOVED_COOKIES: ReadonlyMap<string, number | null> = new Map([
   // Better Auth's own: the session (its 7-day expiresIn, refreshed as it is used) and "don't remember me".
   ['__Secure-better-auth.session_token', SEVEN_DAYS],
   ['__Secure-better-auth.dont_remember', null],

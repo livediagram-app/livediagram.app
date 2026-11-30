@@ -41,7 +41,7 @@ type Frame = {
 };
 
 /** A sitter's frame as points, and its `across` and `fwd` directions. */
-export function sitterFrame(s: Seat): Frame {
+function sitterFrame(s: Seat): Frame {
   const [fx, fy] = FORWARD[s.facing] ?? [0, 1];
   const hx = s.x + fx * HIP;
   const hy = s.y + fy * HIP;

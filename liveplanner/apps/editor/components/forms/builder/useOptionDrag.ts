@@ -25,7 +25,7 @@ export function movedOption(options: readonly string[], from: number, gap: numbe
   return same;
 }
 
-export type OptionDropMark = { gap: number; top: number };
+type OptionDropMark = { gap: number; top: number };
 
 export function useOptionDrag(
   listRef: RefObject<HTMLElement | null>,

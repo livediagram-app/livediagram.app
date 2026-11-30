@@ -33,7 +33,7 @@ export function fieldsSetByAutomation(entries: readonly ItemHistoryEntry[]): Rea
 
 const NONE: ReadonlySet<string> = new Set();
 
-export type AutomationHistory = {
+type AutomationHistory = {
   // The fields Set by Automation marks.
   setBy: ReadonlySet<string>;
 };

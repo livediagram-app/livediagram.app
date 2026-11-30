@@ -9,10 +9,7 @@ import { readStored, writeStored } from '../ui/storage';
 import type { ViewMode } from './PaneHeader';
 
 export const VIEW_MODE_KEY = 'liveworkspace:explorer-view-mode';
-export const LEGACY_VIEW_MODE_KEYS = [
-  'liveplanner:explorer-view',
-  'livediagram:explorer-view',
-] as const;
+const LEGACY_VIEW_MODE_KEYS = ['liveplanner:explorer-view', 'livediagram:explorer-view'] as const;
 
 // Tailwind's `sm` breakpoint: narrower is a phone.
 const PHONE_QUERY = '(max-width: 639px)';

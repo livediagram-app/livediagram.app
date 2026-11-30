@@ -11,7 +11,7 @@ import type { MigrationDoorAnswer, MigrationRoomPayload } from '@liveworkspace/m
 import { tabStatsOfData } from '../db/tab-stats';
 import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
 
-export const DESIGN_MIGRATION_SHAPE: MigrationRoomShape = {
+const DESIGN_MIGRATION_SHAPE: MigrationRoomShape = {
   itemTable: 'design',
   linkTable: 'design_tabs',
   itemColumn: 'design_id',

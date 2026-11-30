@@ -15,7 +15,7 @@ const STEEL_DEEP = 0x8a96a8;
 const TYRE = 0x1f2937;
 
 /** Heights as built (kit.ts RISE lifts them all): the frame, the mattress's top, the rails', the boards'. */
-export const HOSPITAL_BED_Z = {
+const HOSPITAL_BED_Z = {
   frame: 8,
   deck: 12,
   mattress: 21,

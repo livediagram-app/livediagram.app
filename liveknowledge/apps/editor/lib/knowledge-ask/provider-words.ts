@@ -3,7 +3,7 @@
 // is, and names the provider where it does: a refused key, an account out of credit, where a key is made.
 import type { KnowledgeAiProvider } from '@liveknowledge/api-schema';
 
-export type ProviderWords = {
+type ProviderWords = {
   /** As AI Settings lists it. */
   name: string;
   /** Inside a sentence or a heading: "OpenAI Did Not Accept the Key". */

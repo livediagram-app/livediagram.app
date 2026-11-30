@@ -81,9 +81,9 @@ import { RUNS_USED, runsOfMonthUsed } from '@liveworkspace/automations/room';
 
 // Triggers one wake runs; the rest wait AUTOMATION_MORE_MS for the next.
 export const AUTOMATION_EVENTS_PER_WAKE = 25;
-export const AUTOMATION_MORE_MS = 1000;
+const AUTOMATION_MORE_MS = 1000;
 // The most a wake spends before leaving the rest to the next (AI steps make a run slow: up to 15 s each).
-export const AUTOMATION_WAKE_MS = 60_000;
+const AUTOMATION_WAKE_MS = 60_000;
 
 export const CHAIN_STOPPED = `Chain stopped after ${AUTOMATION_CHAIN_MAX} rules`;
 export const CHAIN_KEPT = "Started by another rule's change";
@@ -122,7 +122,7 @@ export type RunState = {
 const hex = (bytes: Uint8Array) =>
   Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
-export const runIdOf = async (eventId: string, ruleId: string): Promise<string> =>
+const runIdOf = async (eventId: string, ruleId: string): Promise<string> =>
   hex(await sha256(new TextEncoder().encode(`${eventId}:${ruleId}`)));
 
 // The Audit Trail's first line: who did what to the card, or a time trigger's "Automation · Every Weekday at 9:00".
@@ -186,7 +186,7 @@ const relatedFailure = (
 ): string =>
   `Failed on ${related.map((r) => refOf(r.card, types)).join(', ')}: ${related[0]!.failed!}`;
 
-export type RunOptions = { dry?: boolean; turn?: number };
+type RunOptions = { dry?: boolean; turn?: number };
 
 // The plan's cards as they are now: the ones `state` holds while the store's rev has not moved (every card write
 // raises it, db/items.ts), else read afresh.

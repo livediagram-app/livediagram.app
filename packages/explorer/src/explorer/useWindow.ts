@@ -14,7 +14,7 @@ export const OVERSCAN = 8;
 // Without a viewport to measure: a screen's worth.
 const FALLBACK_VIEWPORT = 900;
 
-export type WindowRange = { start: number; end: number };
+type WindowRange = { start: number; end: number };
 
 export function useWindowedRange(
   ref: RefObject<HTMLElement | null>,

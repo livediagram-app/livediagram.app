@@ -271,7 +271,7 @@ export function refusesElementOp(
 // An Editor's op that would break the page tree (page-tree-store.ts): over the page limit, below the deepest level,
 // under a page of another knowledgebase or inside its own subtree. Its sender alone hears why; nobody else gets it.
 // Only an op that can place a page reads the stored tree, so a typing stream costs no read.
-export function refusesPageTreeOp(
+function refusesPageTreeOp(
   room: DocumentRoom,
   ws: WebSocket,
   documentId: string | null,
@@ -311,7 +311,7 @@ export function refusesPageTreeOp(
 // The page this session is editing (docs/specs/030-knowledgebase/editing.md "Edit mode"), or none: kept on its presence
 // as `editing`, clamped like a tab id, and the roster sent again so everyone (a late joiner too) sees who is editing.
 // Nothing changes when it says what the presence already holds.
-export function notePageEditing(
+function notePageEditing(
   room: DocumentRoom,
   ws: WebSocket,
   session: SessionAttachment,

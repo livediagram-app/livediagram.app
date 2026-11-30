@@ -36,7 +36,7 @@ export const DRAW = {
   rest: 14600,
 } as const;
 
-export type SketchLayout = {
+type SketchLayout = {
   readonly strokes: readonly Stroke[];
   // Where Example rests after the house, beside it.
   readonly rest: Point;

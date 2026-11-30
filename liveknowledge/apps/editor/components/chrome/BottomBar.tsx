@@ -27,7 +27,7 @@ export type CanvasMenuTarget = { x: number; y: number; openUp?: boolean };
 
 // The current page's verbs, as the canvas menu lists them (TabMenu). A page has no lock to toggle
 // (docs/specs/030-knowledgebase/page-surface.md "What a page no longer has"); `locked` still greys Import and Delete.
-export type CanvasPageMenu = {
+type CanvasPageMenu = {
   canDelete: boolean;
   canClearContent: boolean;
   locked: boolean;

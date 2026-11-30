@@ -14,7 +14,7 @@ import type { LibraryShape, ShapeLibrariesHost, ShapeLibrary } from './types';
 import { Callout } from '@liveworkspace/ui/callout';
 
 /** How many shapes a closed card shows. */
-export const SHAPE_LIBRARY_CARD_PREVIEWS = 8;
+const SHAPE_LIBRARY_CARD_PREVIEWS = 8;
 const NAME_MAX = 120;
 
 const titleOf = (shape: LibraryShape, index: number) => shape.title.trim() || `Shape ${index + 1}`;

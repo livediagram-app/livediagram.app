@@ -68,33 +68,11 @@ export function isSheetCovering(): boolean {
   return getMaximisedPlanKind() === 'Sheet' || cover.fillTabKind === 'Sheet';
 }
 
-// The board covering the canvas (maximised, or filling its tab), or null: the palette gives way to that board's cards
-// (docs/specs/026-plan/plan-board.md "The palette follows what fills the screen").
-function getCoveringBoardId(): string | null {
-  if (getMaximisedPlanKind() === 'Board') return getMaximisedPlanId();
-  return cover.fillTabKind === 'Board' ? cover.fillTabId : null;
-}
-
 const serverNull = () => null;
-export function useCoveringBoardId(): string | null {
-  return useSyncExternalStore(subscribe, getCoveringBoardId, serverNull);
-}
-
 const serverFalse = () => false;
 const subscribeNone = () => () => {};
-
-// The kinds that can cover the canvas: a board, a visualisation and a Sheet.
-export const COVERING_SHAPES: ReadonlySet<string> = new Set([
-  'plan-board',
-  'plan-view',
-  'plan-sheet',
-]);
 export function useCanvasCovered(): boolean {
   return useSyncExternalStore(subscribe, isCanvasCovered, serverFalse);
-}
-
-export function useBoardFillingTab(): boolean {
-  return useSyncExternalStore(subscribe, isBoardFillingTab, serverFalse);
 }
 
 export function useSheetCovering(): boolean {

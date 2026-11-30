@@ -5,7 +5,7 @@
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
 import type { AgentWriteAsk } from './AgentCard';
 
-export function agentWriteQuestion(ask: Pick<AgentWriteAsk, 'kind'> & { name: string }): {
+function agentWriteQuestion(ask: Pick<AgentWriteAsk, 'kind'> & { name: string }): {
   title: string;
   message: string;
   confirmLabel: string;

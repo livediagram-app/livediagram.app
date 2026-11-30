@@ -8,7 +8,7 @@ import type {
   KnowledgeSuggestion,
 } from '@liveknowledge/api-schema';
 
-export type DashboardFigures = {
+type DashboardFigures = {
   /** Reads in the last 7 days. */
   readsWeek: { people: number; agents: number; total: number };
   agents: number;

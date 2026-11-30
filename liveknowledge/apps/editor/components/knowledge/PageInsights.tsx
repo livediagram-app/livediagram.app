@@ -11,7 +11,7 @@ import { ReadsSparkline } from '@/components/insights/ReadsSparkline';
 import { NewPageSproutIcon } from './knowledge-icons';
 import type { PageKnowledgeView } from './usePageKnowledge';
 
-export type PageInsightsProps = {
+type PageInsightsProps = {
   /** Undefined before Page Health is read. */
   insights: PageInsightsWire | undefined;
   answered: readonly PageAnsweredQuestion[] | undefined;

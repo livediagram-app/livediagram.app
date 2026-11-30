@@ -58,7 +58,7 @@ export function orderSpaces(
 }
 
 // The six tones a team wears (its disc, and the wash behind its mosaic): the sidebar's own, less My Work's sky.
-export type SpaceTone = { disc: string; wash: string };
+type SpaceTone = { disc: string; wash: string };
 export const SPACE_TONES: readonly SpaceTone[] = [
   {
     disc: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300',

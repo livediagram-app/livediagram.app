@@ -139,7 +139,7 @@ const NODE_PAD = 15;
 const LEAF_PAD = 10;
 
 const leafWidth = (text: string) => Math.round(text.length * LEAF_CHAR + LEAF_PAD * 2);
-export const nodeWidth = (label: string) =>
+const nodeWidth = (label: string) =>
   Math.round(NODE_GLYPH + NODE_GAP + label.length * NODE_CHAR + NODE_PAD * 2);
 
 // A curve between two points that leaves and arrives level, as a mind map draws its links.

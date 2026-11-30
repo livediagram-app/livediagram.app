@@ -37,7 +37,7 @@ function remember(viewer: string | null, scope: string, has: boolean) {
   }
 }
 
-export type FirstRun = {
+type FirstRun = {
   /** The answer, once read: the body shows the welcome. */
   firstRun: boolean;
   /** What the hero draws meanwhile: the answer, or this browser's last one. */

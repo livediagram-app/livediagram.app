@@ -2,7 +2,7 @@
 // dialog, its tests and the help article say the same.
 import type { AiEditing } from '@liveknowledge/knowledge';
 
-export type AiEditingLevelWords = { id: AiEditing; label: string; about: string };
+type AiEditingLevelWords = { id: AiEditing; label: string; about: string };
 
 export const AI_EDITING_LEVELS_WORDS: readonly AiEditingLevelWords[] = [
   {

@@ -12,7 +12,7 @@ import { useToast } from '../../ui/Toasts';
 import type { TeamActions } from '../useTeamActions';
 import { copyText } from './copy-link';
 
-export const SIDE_CARD =
+const SIDE_CARD =
   'flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800';
 const CARD_TITLE = 'm-0 text-[15px] font-semibold text-slate-900 dark:text-slate-100';
 const CARD_TEXT = 'm-0 text-[13px] leading-normal text-slate-600 dark:text-slate-300';

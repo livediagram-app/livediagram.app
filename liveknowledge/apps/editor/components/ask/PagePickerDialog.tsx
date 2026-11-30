@@ -16,7 +16,7 @@ import {
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { PageIcon } from './ask-icons';
 
-export type PickablePage = { id: string; name: string; parent?: string };
+type PickablePage = { id: string; name: string; parent?: string };
 
 export function PagePickerDialog({
   title,

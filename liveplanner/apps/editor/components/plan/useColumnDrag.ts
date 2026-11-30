@@ -75,7 +75,7 @@ type Carry = {
   shield: HTMLElement;
 };
 
-export type ColumnDragOptions = {
+type ColumnDragOptions = {
   grid: RefObject<HTMLElement | null>;
   scroller: RefObject<HTMLElement | null>;
   // The board: letting go outside it cancels.

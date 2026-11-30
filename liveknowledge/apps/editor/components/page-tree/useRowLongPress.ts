@@ -16,7 +16,7 @@ export const LONG_PRESS_SLOP_PX = 8;
 
 type Held = { pointerId: number; x: number; y: number; timer: ReturnType<typeof setTimeout> };
 
-export type RowLongPress = {
+type RowLongPress = {
   onPointerDown: (e: PointerEvent<HTMLElement>) => void;
   onPointerMove: (e: PointerEvent<HTMLElement>) => void;
   // Lifting, the browser's cancel, a drag starting or a right-click: the hold ends without firing.

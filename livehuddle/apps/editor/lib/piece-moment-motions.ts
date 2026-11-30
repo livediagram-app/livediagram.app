@@ -229,7 +229,7 @@ export function drawsOverMoment(kind: string): boolean {
   return !MOVES_ONLY.has(kind) && !ON_FACE.has(kind);
 }
 
-export type WholeMotion = 'sway' | 'rustle' | 'thunk' | 'rattle' | 'hum' | 'nudge';
+type WholeMotion = 'sway' | 'rustle' | 'thunk' | 'rattle' | 'hum' | 'nudge';
 
 /**
  * How the whole drawing moves: a tree's sway and a plant's rustle at every facing; on the front, a dartboard's thunk,

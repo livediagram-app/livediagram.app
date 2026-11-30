@@ -111,8 +111,6 @@ export const COIN_GEO = new THREE.CylinderGeometry(2.2, 2.2, 0.5, 20);
 export const BOX_GEO = new THREE.BoxGeometry(1, 1, 1);
 /** A unit can standing up the z axis, about its middle. */
 export const CAN_GEO = new THREE.CylinderGeometry(0.5, 0.5, 1, 12).rotateX(Math.PI / 2);
-/** An open band round the z axis, about its middle: a pillar's band of light. */
-export const BAND_GEO = new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).rotateX(Math.PI / 2);
 export const WING_GEO = (() => {
   const g = new THREE.BufferGeometry();
   g.setAttribute(

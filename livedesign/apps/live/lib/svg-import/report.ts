@@ -1,7 +1,7 @@
 // SVG import's report (docs/specs/020-import-export/svg-import.md "The import report"): what the shapes could not
 // carry, counted per kind, and the sentence each kind reads as.
 
-export const SVG_REPORT_KINDS = [
+const SVG_REPORT_KINDS = [
   'text',
   'gradient',
   'mask',

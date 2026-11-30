@@ -19,7 +19,7 @@ import { forAppearance } from './appearance-colours';
 // read on the dark card (appearance-colours).
 export type CategoryColors = Readonly<Record<string, string>>;
 
-export const CATEGORY_FALLBACK = '#94a3b8';
+const CATEGORY_FALLBACK = '#94a3b8';
 
 export const categoryColor = (
   colors: CategoryColors,

@@ -25,7 +25,7 @@ import { getCommunityKey } from '../lib/community-key';
 // the browser's community key, as a gallery report does.
 
 /** Where the service is, and where this browser's community key is kept. */
-export type ForumApiSite = { communityApi?: string; keyStorage: string };
+type ForumApiSite = { communityApi?: string; keyStorage: string };
 
 /** The page's account token, or null signed out. */
 export type TokenSource = () => Promise<string | null>;

@@ -23,7 +23,7 @@ export const RAIL_PICTURE_RATIO = 9 / 16;
 /** The picture's full height in the 240 px rail (its 220 px card at 16:9), until a picture has been measured. */
 export const RAIL_PICTURE_FULL = 124;
 /** The least the picture shrinks to before it drops. */
-export const RAIL_PICTURE_MIN = 48;
+const RAIL_PICTURE_MIN = 48;
 
 /** The picture's height for the room there is: the rail's content without the picture (`content` less `shown`, the
  *  picture and its gap as drawn now) against the room. Full (`full`, its 16:9 height) when it fits, shrunk to what is left down to the minimum,

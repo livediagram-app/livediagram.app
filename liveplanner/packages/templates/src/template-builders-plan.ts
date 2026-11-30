@@ -174,11 +174,7 @@ export function planTemplateTabs(kind: PlanTemplateKind): PlanTemplateTabDef[] {
 // A Sheet tab of one Sheet (docs/specs/026-plan/plan-tabs.md "Board tab and Sheet tab"): a Plan template's, or the
 // companion Sheet a Diagram template makes after its drawing (template-companions.ts).
 // `sheetId` names its sheet, made once with the template's tabs so a Form tab can name it.
-export function sheetTabDef(
-  name: string | null,
-  spec: SheetSpec,
-  sheetId: string,
-): PlanTemplateTabDef {
+function sheetTabDef(name: string | null, spec: SheetSpec, sheetId: string): PlanTemplateTabDef {
   return {
     name,
     build: (cx, cy) => [centred(sheet(spec, 0, 0, sheetId), cx, cy)],

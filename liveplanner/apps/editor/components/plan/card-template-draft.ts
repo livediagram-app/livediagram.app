@@ -18,7 +18,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 
-export const NEW_TEMPLATE_NAME = 'New Template';
+const NEW_TEMPLATE_NAME = 'New Template';
 
 // A template added this session, until Save gives it an id from its name.
 const DRAFT_ID = 'draft-';

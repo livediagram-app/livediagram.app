@@ -14,7 +14,7 @@ import { useFormBuilder } from './form-builder-context';
 // The types whose answer is picked (saved as it changes) rather than typed (saved when the field is left).
 const PICKED = new Set<FormQuestion['type']>(['single', 'multi', 'rating', 'colour']);
 
-export const takesDefault = (q: FormQuestion): boolean =>
+const takesDefault = (q: FormQuestion): boolean =>
   !q.required && q.type !== 'checkbox' && q.type !== 'daterange' && q.type !== 'content';
 
 // The selected card's answer area: the placeholder (or the options, or the control as respondents see it), and for a

@@ -12,7 +12,7 @@ import { relativeSince } from '@/lib/relative-time';
 import { PendingIcon } from '@/components/knowledge/approval/feedback-icons';
 import { Section } from './HomeSections';
 
-export type HomeAwaitingRow = {
+type HomeAwaitingRow = {
   documentId: string;
   knowledgebase: string;
   tab: string;

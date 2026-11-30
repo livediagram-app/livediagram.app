@@ -22,7 +22,7 @@ const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const DERIVED_LENGTH = 14;
 
 /** A share code made from a seed, the same every run. */
-export function derivedShareCode(seed: string): string {
+function derivedShareCode(seed: string): string {
   const hex = sha256Hex(`migrated-share:${seed}`);
   let code = '';
   for (let i = 0; i < DERIVED_LENGTH; i++)

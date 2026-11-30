@@ -17,7 +17,7 @@ import type { CallZoning } from './zones';
 
 const NOBODY: ReadonlySet<string> = new Set();
 
-export type SubscriptionInput = {
+type SubscriptionInput = {
   prevHeard: ReadonlySet<string>;
   scene: CallScene;
   zoning: CallZoning;
@@ -38,7 +38,7 @@ export type Subscriptions = { heard: ReadonlySet<string>; wants: SfuWant[] };
  * Whose bubbles may be received: everyone heard but a speaker on a stage that does not show its cameras, unless you
  * speak from a stage too (speakers see each other as one room).
  */
-export function seeable(heard: ReadonlySet<string>, zoning: CallZoning): ReadonlySet<string> {
+function seeable(heard: ReadonlySet<string>, zoning: CallZoning): ReadonlySet<string> {
   const stage = zoning.stage;
   if (!stage || stage.self || stage.unseen.size === 0) return heard;
   return new Set([...heard].filter((id) => !stage.unseen.has(id)));

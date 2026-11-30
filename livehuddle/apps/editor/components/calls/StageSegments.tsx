@@ -20,12 +20,12 @@ const DND_ART: readonly IconPrim[] = [
 const DndIcon = lucideGlyph(DND_ART, 16);
 
 /** The stage line's words for a stage's Who Can Speak. */
-export const STAGE_LINE: Record<'edit' | 'take-part', string> = {
+const STAGE_LINE: Record<'edit' | 'take-part', string> = {
   edit: 'Only Editors speak from this stage',
   'take-part': 'Only Editors and Participants speak from this stage',
 };
 
-export const raisedHandsLabel = (n: number) => (n === 1 ? '1 raised hand' : `${n} raised hands`);
+const raisedHandsLabel = (n: number) => (n === 1 ? '1 raised hand' : `${n} raised hands`);
 
 /** Your hand, or the hands raised to you; nothing when neither applies. */
 export function HandSegment({ self, actions }: { self: CallSelf; actions: CallActions }) {
@@ -113,7 +113,7 @@ export function DoNotDisturbSegment({ onClear }: { onClear?: () => void }) {
 }
 
 /** Over the call group while you speak from a stage (meeting-rooms-and-stage.md "You are told you are on it"). */
-export const ON_STAGE_LINE = "You're on stage. Everyone on this tab hears you.";
+const ON_STAGE_LINE = "You're on stage. Everyone on this tab hears you.";
 
 export function StageLine({
   barredBy,

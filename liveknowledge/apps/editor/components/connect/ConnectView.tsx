@@ -29,8 +29,7 @@ import { ConnectStep } from './ConnectStep';
 import { StatusStep } from './StatusStep';
 import { useConnectStatus } from './useConnectStatus';
 
-export const CONNECT_ABOUT =
-  'Connect an AI app over MCP so it can read and write this knowledgebase.';
+const CONNECT_ABOUT = 'Connect an AI app over MCP so it can read and write this knowledgebase.';
 
 export function ConnectView() {
   const session = useAskSession();

@@ -7,7 +7,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
-export type MicHolder = 'self' | 'other' | null;
+type MicHolder = 'self' | 'other' | null;
 
 let holders: ReadonlyMap<string, Exclude<MicHolder, null>> = new Map();
 const listeners = createListeners();

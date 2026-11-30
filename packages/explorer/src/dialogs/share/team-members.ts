@@ -29,7 +29,7 @@ export type ShareTeamRead = Omit<ShareTeamMember, 'self'> & {
 
 /** A team read's joined members (an invitation opens nothing yet), admins first and then by name, the reader's own
  *  row marked. */
-export function shareTeamMembers(
+function shareTeamMembers(
   members: readonly ShareTeamRead[],
   viewerUserId: string | null = null,
 ): ShareTeamMember[] {

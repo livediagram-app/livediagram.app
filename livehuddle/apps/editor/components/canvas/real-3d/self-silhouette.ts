@@ -14,12 +14,12 @@
 import * as THREE from 'three';
 
 /** The tint and strength of the twin: a deep teal, half see-through, readable on a wall, a lift or a bookcase. */
-export const SILHOUETTE_COLOUR = 0x0f766e;
-export const SILHOUETTE_OPACITY = 0.55;
+const SILHOUETTE_COLOUR = 0x0f766e;
+const SILHOUETTE_OPACITY = 0.55;
 // Drawn after the scene's opaque pieces (renderOrder 0, the floor shadows 1): the twin first, then you over it.
 const TWIN_ORDER = 9;
 // How far the twin is pulled toward the camera, in depth-buffer steps.
-export const SILHOUETTE_OFFSET_UNITS = -20000;
+const SILHOUETTE_OFFSET_UNITS = -20000;
 const SELF_ORDER = 10;
 const TWIN = 'selfSilhouette';
 

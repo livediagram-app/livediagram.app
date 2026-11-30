@@ -6,12 +6,12 @@ import { shade, type Rgb, type Vec3 } from '../mesh-builder';
 import type { Builder } from './kit';
 
 /** Where a pillow sits: `o` its back face's middle, `a` and `b` across its face, `c` through it (unit vectors). */
-export type PillowFrame = { o: Vec3; a: Vec3; b: Vec3; c: Vec3 };
+type PillowFrame = { o: Vec3; a: Vec3; b: Vec3; c: Vec3 };
 
 /** One step of a pillow's edge: how far in from its outline, at how far through it (along `c`). */
 export type PillowStep = { inset: number; c: number };
 
-export type PillowOptions = {
+type PillowOptions = {
   /** Each profile segment's colour (else `colour`). */
   colours?: readonly Rgb[];
   /** The first and last steps' faces (false leaves that face open). */

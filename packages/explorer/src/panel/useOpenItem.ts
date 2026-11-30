@@ -5,7 +5,7 @@ import type { IndexClient, Item } from '@liveworkspace/index-client';
 
 const NO_PASSWORD = () => null;
 
-export type OpenItemOptions = {
+type OpenItemOptions = {
   // The editor's word that the item is kept only in this browser: the index never holds it, so it is not asked, and a
   // copy it answered before (a Take Offline since) is no longer given.
   offline?: boolean;

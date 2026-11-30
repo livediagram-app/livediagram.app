@@ -182,7 +182,6 @@ livedocuments/packages/document/src/article-notes.ts	liveknowledge/packages/docu
 livedocuments/packages/document/src/article-readability.ts	liveknowledge/packages/document/src/article-readability.ts
 livedocuments/packages/document/src/article-zones.ts	liveknowledge/packages/document/src/article-zones.ts
 livedocuments/packages/document/src/auto-layout-sweep.ts	liveknowledge/packages/document/src/auto-layout-sweep.ts
-livedocuments/packages/document/src/auto-layout-tree.ts	liveknowledge/packages/document/src/auto-layout-tree.ts
 livedocuments/packages/document/src/build-types.ts	liveknowledge/packages/document/src/build-types.ts
 livedocuments/packages/document/src/chart-ink.ts	liveknowledge/packages/document/src/chart-ink.ts
 livedocuments/packages/document/src/collab-ledger.ts	liveknowledge/packages/document/src/collab-ledger.ts

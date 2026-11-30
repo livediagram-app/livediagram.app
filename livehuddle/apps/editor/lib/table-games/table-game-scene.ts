@@ -15,7 +15,7 @@ export type GameSignal = Omit<GameInputOp, 'tabId'> | Omit<GameEventOp, 'tabId'>
 /** What the scene's door to the room takes: a game op, or a Whiteboard's live ink (docs/specs/009-elements/whiteboard.md). */
 export type SceneSignal = GameSignal | Omit<BoardInkOp, 'tabId'>;
 
-export type TableGameScene = {
+type TableGameScene = {
   tabId: string;
   selfId: string;
   /** This screen's own person first, then every peer on the tab. */

@@ -13,7 +13,7 @@ import {
 } from '@livedesign/photo-engine';
 
 // A band's rows, and how long the page is held before it is given back, ms.
-export const COMPOSITE_BAND_ROWS = 256;
+const COMPOSITE_BAND_ROWS = 256;
 export const COMPOSITE_SLICE_MS = 12;
 // Under this many px a composite is done at once.
 export const COMPOSITE_AT_ONCE_PX = 1024 * 1024;

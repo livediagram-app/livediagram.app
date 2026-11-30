@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export const BLOB_CONCURRENCY = 4;
+const BLOB_CONCURRENCY = 4;
 const ROOT_MARGIN = '200px';
 
 let running = 0;
@@ -27,8 +27,7 @@ function release() {
   waiting.shift()?.();
 }
 
-export type BlobState =
-  { status: 'loading' } | { status: 'ready'; src: string } | { status: 'broken' };
+type BlobState = { status: 'loading' } | { status: 'ready'; src: string } | { status: 'broken' };
 
 /**
  * The tile's picture, read once `ref`'s element nears the screen (at once where there is no IntersectionObserver).

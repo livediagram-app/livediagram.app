@@ -10,7 +10,7 @@ import {
 } from '@livehuddle/avatar/reactions';
 
 /** Which strip sits at the top of the canvas: the building palette, the avatar palette, or none. */
-export type StripPalette = 'build' | 'avatar' | null;
+type StripPalette = 'build' | 'avatar' | null;
 
 /**
  * The strip for this session (docs/specs/013-workspace/share-roles.md), from `can`, never `isReadOnly` alone:

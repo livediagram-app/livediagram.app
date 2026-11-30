@@ -29,7 +29,7 @@ type CallPeopleRow = {
 };
 
 /** Whether a Calls Space's call is over for good: it was live once and has been empty past the start's grace. */
-export const endedForGood = (
+const endedForGood = (
   call: Pick<CallPeopleRow, 'chosen' | 'live_at' | 'ended_at'>,
   now: number,
 ): boolean =>

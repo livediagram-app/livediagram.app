@@ -63,9 +63,6 @@ export function appBoardWords(kind: AppBoardKind) {
 
 export type AppBoardWords = ReturnType<typeof appBoardWords>;
 
-/** The Plan Board's words (team-pieces.md "Plan Board"). */
-export const planBoardWords = appBoardWords('plan-board');
-
 type Words<T> = { [K in keyof T]: T[K] extends string ? string : T[K] };
 
 export type OverlayWords = Pick<

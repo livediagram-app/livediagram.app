@@ -6,7 +6,7 @@ import type { Item, ItemWrite } from '@liveplanner/items';
 /** Cards whose status this person set lately, newest first, that a check still looks at. */
 export const WATCH_MAX = 20;
 /** The Milestone card type (brought-types.ts, Personal Goals): reached when it is in a done column. */
-export const MILESTONE_TYPE = 'milestone';
+const MILESTONE_TYPE = 'milestone';
 
 let watched: string[] = [];
 const listeners = new Set<() => void>();
@@ -92,7 +92,7 @@ export function hasDecision(text: string): boolean {
   return false;
 }
 
-export type WriteUpCard = { item: Item; milestone: boolean };
+type WriteUpCard = { item: Item; milestone: boolean };
 
 const description = (item: Item): string =>
   typeof item.fields.description === 'string' ? item.fields.description : '';

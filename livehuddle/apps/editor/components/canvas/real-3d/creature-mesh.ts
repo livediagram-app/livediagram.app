@@ -12,7 +12,7 @@ import { POSE_STRIDE } from '@/lib/real-3d/wildlife-motion';
 import { litMaterial } from './scene-look';
 
 /** How the creature's moving part moves. */
-export type CreatureMotion = 'wings' | 'swing';
+type CreatureMotion = 'wings' | 'swing';
 
 /** How far a swinging part (a fish's tail, a leaf's tip) moves across at a flap of 1, canvas px. */
 const SWING_PX = 3;

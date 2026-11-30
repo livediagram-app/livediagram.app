@@ -25,7 +25,7 @@ import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { quoted } from '../quoted';
 
 // What the link lets the person do, as its chip says it (share-roles.md).
-export const ROLE_CHIP: Record<Level, string> = {
+const ROLE_CHIP: Record<Level, string> = {
   edit: 'Edit',
   participate: 'Participate',
   view: 'View',

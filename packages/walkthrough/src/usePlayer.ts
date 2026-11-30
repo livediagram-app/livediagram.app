@@ -20,7 +20,7 @@ export type Loaded = {
   edited: boolean;
 };
 
-export type PlayerPhase =
+type PlayerPhase =
   | { kind: 'off' }
   | { kind: 'loading'; id: string }
   | { kind: 'failed'; message: string }

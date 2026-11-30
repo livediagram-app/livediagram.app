@@ -9,7 +9,7 @@ export const DEPTH_K = 0.45 / 1100;
 type Size = { width: number; height: number };
 
 /** A column-major 4x4 (three.js `Matrix4.fromArray`), canvas px to clip space. */
-export type ClipMatrix = Float64Array;
+type ClipMatrix = Float64Array;
 
 function readMatrix(transform: string): DOMMatrix {
   return !transform || transform === 'none' ? new DOMMatrix() : new DOMMatrix(transform);
@@ -62,19 +62,4 @@ export function clipMatrix(
     1,
   ]);
   return ndc.multiply(m).toFloat64Array();
-}
-
-/** Where a canvas point (z up) lands on the screen, relative to the box, through a clip matrix: for tests and picks. */
-export function projectPoint(
-  clip: ClipMatrix,
-  p: { x: number; y: number; z: number },
-  size: Size,
-): { x: number; y: number; depth: number } | null {
-  const m = clip;
-  const x = m[0]! * p.x + m[4]! * p.y + m[8]! * p.z + m[12]!;
-  const y = m[1]! * p.x + m[5]! * p.y + m[9]! * p.z + m[13]!;
-  const z = m[2]! * p.x + m[6]! * p.y + m[10]! * p.z + m[14]!;
-  const w = m[3]! * p.x + m[7]! * p.y + m[11]! * p.z + m[15]!;
-  if (w <= 0) return null;
-  return { x: ((x / w + 1) / 2) * size.width, y: ((1 - y / w) / 2) * size.height, depth: z / w };
 }

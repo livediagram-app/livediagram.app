@@ -28,7 +28,7 @@ export type SpeechRecognitionLike = {
   abort: () => void;
 };
 
-export type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
 type SpeechWindow = {
   SpeechRecognition?: SpeechRecognitionCtor;

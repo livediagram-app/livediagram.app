@@ -20,7 +20,7 @@ import { APP_ITEMS } from '@liveworkspace/sites';
 import { formatRelativeTime } from '@liveworkspace/ui';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import { ownErrorWords } from '@liveworkspace/ui/error-words';
-export type WebhookResult<T> = { ok: true; data: T } | { ok: false; error: string };
+type WebhookResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
 /** A client call as a result: an index refusal by its code, anything else (no network) `offline`. */
 export async function attempt<T>(run: () => Promise<T>): Promise<WebhookResult<T>> {

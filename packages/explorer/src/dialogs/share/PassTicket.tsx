@@ -64,7 +64,7 @@ export function PassTicket({
 }
 
 // How long a pass takes to close its space (explorer.css lw-pass-close).
-export const PASS_EXIT_MS = 200;
+const PASS_EXIT_MS = 200;
 
 /** A pass's way out: `leave` closes its space, then runs `onGone` (the revoke, which the list already reflects). */
 export function usePassExit(onGone: () => void): { leaving: boolean; leave: () => void } {

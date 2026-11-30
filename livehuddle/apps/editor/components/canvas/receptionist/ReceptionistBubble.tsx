@@ -67,7 +67,7 @@ function keepClearBoxes(): ScreenBox[] {
 }
 
 /** His opening line: the welcome, a returning person's hello by their first name, Ask Receptionist, the bell, or goodbye. */
-export function receptionistLine(
+function receptionistLine(
   reason: 'welcome' | 'back' | 'ask' | 'farewell' | 'bell',
   name: string | null,
 ): string {

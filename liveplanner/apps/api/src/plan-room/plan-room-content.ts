@@ -356,7 +356,7 @@ export async function runRepeats(room: PlanRoom, now: number): Promise<void> {
 }
 
 // The pictures last reported for this plan (image-refs.ts `media_refs`), null when none were or it has no schema.
-export function lastSentImages(room: PlanRoom): string | null {
+function lastSentImages(room: PlanRoom): string | null {
   try {
     const sql = room.state.storage.sql;
     if (!room.schemaReady && !hasPlanSchema((q) => sql.exec(q))) return null;

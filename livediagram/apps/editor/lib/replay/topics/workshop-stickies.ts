@@ -82,7 +82,7 @@ const CARRIES: readonly Carry[] = [
   { tile: TILES.heart, chapter: 2, at: STICK[1].carry[0] },
 ];
 
-export type StickiesLayout = TileMemory & {
+type StickiesLayout = TileMemory & {
   readonly notes: readonly StickyElement[];
   readonly thumbs: ShapeElement;
   readonly heart: ShapeElement;

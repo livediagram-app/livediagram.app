@@ -27,10 +27,10 @@ import type { Real3DEngine } from './useReal3DEngine';
  * The shaders' clock wraps every hour: a float keeps it precise, and every drift (the clouds, the window clouds) moves a
  * whole number of its pattern's tiles in an hour, so the wrap never shows.
  */
-export const TIME_WRAP_MS = 3_600_000;
+const TIME_WRAP_MS = 3_600_000;
 
 /** `update` answers whether weather is falling or drifting or a flame flickers, so a sleeping scene keeps drawing it. */
-export type SceneSky = {
+type SceneSky = {
   update: (now: number, focus: { x: number; y: number }) => boolean;
   /** Each window's view and glow faded as its wall is (1 standing, 0 cut away); writes only what changed. */
   fadeWindows: (fadeOf: (wallId: string) => number) => void;

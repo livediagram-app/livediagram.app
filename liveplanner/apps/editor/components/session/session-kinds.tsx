@@ -30,10 +30,10 @@ const CloseIcon = lucideGlyph(lucideCircleX, 16);
 const ReviewedIcon = lucideGlyph(lucidePresentation, 16);
 
 // Closed's colour: a deep rose, apart from the flag's orange and the accent, readable on white and on slate-950.
-export const CLOSED_COLOUR = '#e11d48';
+const CLOSED_COLOUR = '#e11d48';
 
 // A skip arrow: lucide has none, so drawn here (a triangle to a bar).
-export function SkipIcon({ size = 16, ...rest }: IconProps) {
+function SkipIcon({ size = 16, ...rest }: IconProps) {
   return (
     <Glyph size={size} units={24} {...rest}>
       <path d="M5 5l9 7-9 7z" />
@@ -42,7 +42,7 @@ export function SkipIcon({ size = 16, ...rest }: IconProps) {
   );
 }
 
-export type OutcomeLook = {
+type OutcomeLook = {
   label: string;
   // The keyboard key that decides it (the facilitator's, outside text fields).
   key: string;
@@ -96,7 +96,7 @@ export const OUTCOME_LOOKS: Readonly<Record<SessionOutcome, OutcomeLook>> = {
   },
 };
 
-export type SessionKindLook = {
+type SessionKindLook = {
   // Start Planning's card.
   name: string;
   line: string;

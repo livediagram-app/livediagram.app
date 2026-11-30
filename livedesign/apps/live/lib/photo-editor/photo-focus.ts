@@ -7,7 +7,7 @@ type Rect = { x: number; y: number; width: number; height: number };
 
 // A photo page showing less of itself than this share of the view is not taken into focus by the view
 // alone (a sliver at an edge).
-export const PHOTO_FOCUS_MIN_SHARE = 0.15;
+const PHOTO_FOCUS_MIN_SHARE = 0.15;
 
 function overlap(a: Rect, b: Rect): number {
   const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);

@@ -69,7 +69,7 @@ export function standsInWall(el: Element): boolean {
 export const CUT_MS = 320;
 
 /** The walls across the view at each quarter turn, worked out once per set of walls (not each frame). */
-export const acrossCache = new WeakMap<
+const acrossCache = new WeakMap<
   readonly { id: string; a: { x: number; y: number }; b: { x: number; y: number } }[],
   Set<string>[]
 >();
@@ -88,7 +88,7 @@ export function acrossFor(
 }
 
 /** How many steps a fade is drawn in: each step is one material every fading wall shares. */
-export const FADE_STEPS = 12;
+const FADE_STEPS = 12;
 // Each base material's faded copies, one a step, made once and shared by every wall (fadeGroup).
 const fadePool = new WeakMap<THREE.Material, (THREE.Material | undefined)[]>();
 

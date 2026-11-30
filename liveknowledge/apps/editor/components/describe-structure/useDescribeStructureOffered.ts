@@ -11,7 +11,7 @@ import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import { pageIsUntouched } from '@/lib/knowledge-setup/setup-empty';
 import { pageEditLens } from '@/lib/page-edit/lens';
 
-export type DescribeStructurePlace = 'read' | 'edit';
+type DescribeStructurePlace = 'read' | 'edit';
 
 export function describeStructureOf(s: EditorContextValue): DescribeStructurePlace | null {
   const { editing, mayEdit } = s.pageEditing;

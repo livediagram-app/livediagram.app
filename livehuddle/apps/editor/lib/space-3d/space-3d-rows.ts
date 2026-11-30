@@ -29,7 +29,7 @@ export function pieceArt(el: Shape): FurnitureArt | undefined {
 const layouts = new WeakMap<object, RowLayout[]>();
 
 /** The rows of the drawing a piece shows, laid out on its grid, or null for a piece that stands whole. */
-export function pieceRows(el: Shape): { rows: RowLayout[]; width: number; height: number } | null {
+function pieceRows(el: Shape): { rows: RowLayout[]; width: number; height: number } | null {
   const art = pieceArt(el);
   if (!art) return null;
   const { view } = furnitureFrame(art, pieceFacing(el));

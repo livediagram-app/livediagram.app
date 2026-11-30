@@ -33,7 +33,7 @@ const OWN: Record<string, string> = {
 };
 
 // A CSS property name (the default tables are keyed by string).
-export type StyleProp = string;
+type StyleProp = string;
 
 /** Reads one element's properties. */
 export function styleOf(el: Element): (prop: StyleProp) => string {

@@ -211,7 +211,7 @@ function FlowPlot({
 // Each band's area, bottom band first: along its top day by day and back along the top of the band under it. Days
 // before `first` are not drawn; the first and last counted days reach their days' outer edges, so one counted day is
 // a block, not a line. Linear in bands times days.
-export function bandPaths(
+function bandPaths(
   chart: CumulativeFlowModel,
   box: PlotBox,
   top: number,

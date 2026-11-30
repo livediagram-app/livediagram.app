@@ -17,10 +17,7 @@ import {
 export const PRACTICE_KEY = 0;
 
 // Whether a write touches a practice card, and whether it touches only practice cards.
-export function practiceShare(
-  write: ItemWrite,
-  practice: ReadonlySet<string>,
-): 'none' | 'all' | 'some' {
+function practiceShare(write: ItemWrite, practice: ReadonlySet<string>): 'none' | 'all' | 'some' {
   if (practice.size === 0) return 'none';
   const ids = itemIdsOfWrite(write);
   const held = ids.filter((id) => practice.has(id)).length;

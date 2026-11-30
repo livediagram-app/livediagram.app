@@ -68,7 +68,7 @@ const CARRIES: readonly Carry[] = [
   { tile: TILES.check, chapter: 2, at: CHECK.carry[0] },
 ];
 
-export type AskLayout = TileMemory & {
+type AskLayout = TileMemory & {
   readonly vote: ShapeElement;
   readonly poll: ShapeElement;
   readonly check: ShapeElement;

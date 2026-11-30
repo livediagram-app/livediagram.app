@@ -11,11 +11,11 @@ import { openParentsOf } from '@/lib/page-tree-open';
 import type { BatchResult, ImportSaveLayer } from './write-plan';
 
 /** How long a batch waits for the autosave to store it before the import stops (what was added keeps saving). */
-export const IMPORT_SAVE_WAIT_MS = 60_000;
+const IMPORT_SAVE_WAIT_MS = 60_000;
 /** Pages of a new knowledgebase saved at once. */
-export const IMPORT_SAVE_CONCURRENCY = 4;
+const IMPORT_SAVE_CONCURRENCY = 4;
 
-export type OpenKnowledgebaseDeps = {
+type OpenKnowledgebaseDeps = {
   documentId: string;
   /** The knowledgebase's pages as the editor holds them now. */
   getTabs(): Tab[];
@@ -92,7 +92,7 @@ export function openKnowledgebaseLayer(deps: OpenKnowledgebaseDeps): ImportSaveL
   };
 }
 
-export type NewKnowledgebaseDeps = {
+type NewKnowledgebaseDeps = {
   /** Makes the knowledgebase with its first pages. */
   create(pages: Tab[]): Promise<void>;
   /** Saves one page to it. */

@@ -25,7 +25,7 @@ export function fileSizeLabel(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export type DropRoute =
+type DropRoute =
   | { to: 'tab-json' }
   | { to: 'plan' }
   | { to: 'tab-csv' }

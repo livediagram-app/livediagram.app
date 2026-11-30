@@ -39,7 +39,7 @@ export function chipsShown(input: {
   );
 }
 
-export type ChipCard = {
+type ChipCard = {
   type: string;
   fields: ItemFields;
   status: string;

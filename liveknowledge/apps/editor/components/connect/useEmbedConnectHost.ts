@@ -7,7 +7,7 @@ import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/Edito
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 import type { ConnectionMade } from '@liveworkspace/index-client';
 
-export type EmbedConnectHost = {
+type EmbedConnectHost = {
   hostKind: string;
   connected: ReadonlyMap<string, string>;
   grant: () => Promise<string | null>;

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import type { App, Level, ShareLinkExpiry } from '@liveworkspace/index-client';
 import { EyeIcon, PencilLineIcon, VoteIcon } from '../../ui/icons';
 
-export type PassStyle = {
+type PassStyle = {
   title: string;
   blurb: string;
   Icon: () => ReactNode;

@@ -17,7 +17,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 
 type DoneOutcome = Extract<ImportOutcome, { status: 'done' }>;
 
-export const INFRA_PASTE_PLACEHOLDER =
+const INFRA_PASTE_PLACEHOLDER =
   'services:\n  web:\n    image: nginx\n    depends_on: [api]\n  api:\n    build: .\n\n# or a wrangler.toml, a .tf file or a Kubernetes manifest';
 
 export function InfraImportPanel({

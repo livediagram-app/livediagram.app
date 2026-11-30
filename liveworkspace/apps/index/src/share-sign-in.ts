@@ -74,7 +74,7 @@ export function teamNameOf(row: ItemRow, person: Person | null): string | null {
 }
 
 /** The item's rule, for its share list. */
-export async function readSignIn(env: Env, itemId: string): Promise<SignInColumns | null> {
+async function readSignIn(env: Env, itemId: string): Promise<SignInColumns | null> {
   return env.INDEX_DB.prepare(
     'SELECT require_account, domains FROM share_sign_in WHERE item_id = ?',
   )

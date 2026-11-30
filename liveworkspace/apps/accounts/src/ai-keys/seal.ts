@@ -16,7 +16,7 @@ const IV_BYTES = 12;
 const VERSIONED = /^(\d{1,4}):(.+)$/s;
 /** The shortest master secret taken: 32 characters (`openssl rand -hex 32` gives 64). A shorter one is refused, so
  *  every route fails closed rather than sealing under a guessable secret. */
-export const MIN_SECRET_CHARS = 32;
+const MIN_SECRET_CHARS = 32;
 // Whitespace or a control character: no provider's key holds one, and a pasted one is a mistake.
 // oxlint-disable-next-line no-control-regex -- control characters are what it refuses
 const NOT_A_KEY_CHAR = /[\s\u0000-\u001f\u007f]/;
@@ -111,11 +111,8 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
 }
 
 /** The string a record is bound to: HKDF's info and the cipher's additional data alike. */
-export const recordContext = (
-  version: number,
-  owner: AiKeyOwner,
-  provider: KeyProviderId,
-): string => `liveworkspace ai key|v${version}|${owner}|${provider}`;
+const recordContext = (version: number, owner: AiKeyOwner, provider: KeyProviderId): string =>
+  `liveworkspace ai key|v${version}|${owner}|${provider}`;
 
 async function recordKey(secret: string, salt: Uint8Array<ArrayBuffer>, context: string) {
   const material = await crypto.subtle.importKey('raw', utf8.encode(secret), 'HKDF', false, [

@@ -39,7 +39,7 @@ const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
 const REFUSED_COLOUR = '#dc2626';
 // The cards drawn behind the held one while a group is carried.
-export const GROUP_GHOST_STACK = 2;
+const GROUP_GHOST_STACK = 2;
 
 // The gap a held card would land in, dashed in the board's focus colour; or, for a palette card of a type the board
 // does not show (`refused`), a red dashed zone saying why (docs/specs/026-plan/plan-mode.md "The palette").

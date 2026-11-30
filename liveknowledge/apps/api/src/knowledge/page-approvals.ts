@@ -56,7 +56,7 @@ export function pageApprovalStatement(
 }
 
 /** At most this many pages a knowledgebase in Waiting for Your Approval. */
-export const AWAITING_APPROVAL_MAX = 10;
+const AWAITING_APPROVAL_MAX = 10;
 
 /** The pages Pending Approval that `account` did not ask for, oldest request first, with their current titles. */
 export async function awaitingApproval(

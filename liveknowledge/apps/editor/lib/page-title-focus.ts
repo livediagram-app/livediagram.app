@@ -8,7 +8,7 @@ import { isBlankTemplate, type TemplateKind } from '@liveknowledge/templates';
 const wanted = new Map<string, Element | null>();
 
 /** An ask the editor answers: `from` is what had focus when the page was asked for. */
-export type TitleFocusAsk = { from: Element | null };
+type TitleFocusAsk = { from: Element | null };
 
 /** Whether a knowledgebase made from `kind` opens with the caret in its first page's Title: one made from no
  *  template, or from a blank one (`/new?blank=1` names the Blank Page template), whose page has nothing written yet.

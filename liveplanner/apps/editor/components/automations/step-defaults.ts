@@ -49,16 +49,11 @@ export const ACTION_KINDS: readonly AutomationActionKind[] = [
   'resolve_threads',
 ];
 
-// A branch makes no card (nor holds an If, a branch, a Wait or an outgoing action, which its picker never offers).
-export const BRANCH_ACTION_KINDS: readonly AutomationActionKind[] = ACTION_KINDS.filter(
-  (k) => k !== 'create_card' && k !== 'copy_card',
-);
-
 // + Add Action at the rule's top level offers the outgoing actions too, one per kind of webhook.
-export const OUTGOING_KINDS = ['notify_webhook', 'notify_slack', 'notify_teams'] as const;
+const OUTGOING_KINDS = ['notify_webhook', 'notify_slack', 'notify_teams'] as const;
 export type OutgoingKind = (typeof OUTGOING_KINDS)[number];
 // And, under them, the AI actions, while the rule holds fewer than 3 (docs/specs/026-plan/automations.md "AI actions").
-export const AI_KINDS = ['ai_summarise', 'ai_card_type', 'ai_triage'] as const;
+const AI_KINDS = ['ai_summarise', 'ai_card_type', 'ai_triage'] as const;
 export type AiKind = (typeof AI_KINDS)[number];
 // Wait: a step of the rule's top level, holding the ones after it (docs/specs/026-plan/automations.md "Wait").
 export type AddKind = AutomationActionKind | OutgoingKind | AiKind | 'wait';

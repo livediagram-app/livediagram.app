@@ -16,17 +16,10 @@ export const TEXT_RASTER_H = 128;
  * A piece of a line's ink in raster px (x right, y down): a trapezoid from its top edge `y0` (running from `l0` to
  * `r0`) down to its bottom edge `y1` (from `l1` to `r1`).
  */
-export type InkTrap = readonly [
-  y0: number,
-  l0: number,
-  r0: number,
-  y1: number,
-  l1: number,
-  r1: number,
-];
+type InkTrap = readonly [y0: number, l0: number, r0: number, y1: number, l1: number, r1: number];
 
 /** A line's ink as trapezoids in raster px, and the raster's size. */
-export type TextInk = {
+type TextInk = {
   width: number;
   height: number;
   traps: readonly InkTrap[];

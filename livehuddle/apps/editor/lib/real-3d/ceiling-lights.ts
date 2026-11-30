@@ -12,7 +12,7 @@ export const CEILING_POOL = 120;
 /** At most this many pools on a board: a tower of a hundred rooms keeps its cost. */
 export const CEILING_MAX = 600;
 
-export type CeilingSpot = { x: number; y: number; r: number };
+type CeilingSpot = { x: number; y: number; r: number };
 
 /** Every pool's middle and radius, in board order, at most CEILING_MAX. */
 export function ceilingLights(boxes: readonly Box[], max = CEILING_MAX): CeilingSpot[] {

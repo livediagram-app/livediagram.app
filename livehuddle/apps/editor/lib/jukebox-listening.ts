@@ -10,7 +10,7 @@ import { audio as soundContext } from '@/lib/sounds/audio';
 
 type TunePlayer = typeof import('./jukebox-tunes/tune-player');
 
-export type JukeboxListening = 'off' | 'on' | 'muted';
+type JukeboxListening = 'off' | 'on' | 'muted';
 
 const STORAGE_KEY = 'livehuddle.jukebox';
 /** How loud a jukebox plays: low, under any call. */

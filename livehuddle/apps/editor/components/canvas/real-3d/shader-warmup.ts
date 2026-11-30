@@ -23,7 +23,7 @@ export const LATER_HOLD_MS = 400;
 export const SWEEP_MS = 250;
 
 /** One scene the frame draws, and the scene whose lights it is lit by (itself unless given). */
-export type WarmPass = { scene: THREE.Object3D; camera: THREE.Camera; lights?: THREE.Scene };
+type WarmPass = { scene: THREE.Object3D; camera: THREE.Camera; lights?: THREE.Scene };
 
 type Renderer = Pick<THREE.WebGLRenderer, 'compileAsync'> & {
   info: { programs?: readonly unknown[] | null };

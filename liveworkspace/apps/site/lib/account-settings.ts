@@ -20,7 +20,7 @@ export type SettingsBlob = Record<string, unknown>;
 // Each app, for what only its own Settings holds (appearance, shortcuts), which opens inside the
 // editor. Its Explorer Home, not its `?settings=` deep link: the Explorer sends an app's categories
 // to the Settings panel (lib/explorer/host.ts settingsOpening), so that link would only come back.
-export interface AppSettingsLink {
+interface AppSettingsLink {
   id: SiteId;
   name: string;
   pitch: string;

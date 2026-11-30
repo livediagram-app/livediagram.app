@@ -44,7 +44,7 @@ const NOT_HELPFUL_ON =
 /** How long Copy Answer says Copied. */
 const COPIED_MS = 2000;
 
-export type AskAnswerCardProps = {
+type AskAnswerCardProps = {
   turn: AskTurnView;
   conversation: AskConversation;
   manageAi: boolean;

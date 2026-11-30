@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
-export function subscribeMotion(onChange: () => void): () => void {
+function subscribeMotion(onChange: () => void): () => void {
   const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   query?.addEventListener?.('change', onChange);
   const html = new MutationObserver(onChange);

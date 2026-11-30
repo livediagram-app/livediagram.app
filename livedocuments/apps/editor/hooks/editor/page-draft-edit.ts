@@ -32,7 +32,7 @@ export type DraftEngine = {
 };
 
 /** The page made: the tab with it, its id, and its writing's flow for an article or a card. */
-export type DraftedPage = { tab: Tab; pageId: string; flow: string | null };
+type DraftedPage = { tab: Tab; pageId: string; flow: string | null };
 
 const writes = (kind: string) => kind === 'article' || kind === 'flashcard';
 

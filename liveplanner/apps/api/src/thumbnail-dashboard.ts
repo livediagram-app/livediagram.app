@@ -22,9 +22,9 @@ import type { PlanEnv } from './types';
 
 // The most other tabs a Dashboard's image reads: every tab its slots show (at most 12 rows of 4) and the boards whose
 // columns name the statuses its charts count by. Past it, a slot's tab draws as deleted and a status as unnamed.
-export const DASHBOARD_IMAGE_TABS_MAX = 60;
+const DASHBOARD_IMAGE_TABS_MAX = 60;
 
-export type DashboardImage = {
+type DashboardImage = {
   // The page as a tab of elements, for the SVG renderer.
   tab: Tab;
   // Its pictures, once the cards they draw from are read.

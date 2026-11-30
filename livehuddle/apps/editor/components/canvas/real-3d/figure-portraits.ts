@@ -235,7 +235,7 @@ let pumping = 0;
 let lastMs = 0;
 
 /** The last pump's timings, for the performance probe: pictures drawn and ms spent. */
-export const portraitStats = { drawn: 0, ms: 0, worstMs: 0, frames: 0 };
+const portraitStats = { drawn: 0, ms: 0, worstMs: 0, frames: 0 };
 
 function failAll(): void {
   for (const key of queue.keys()) putPortrait(key, PORTRAIT_FAILED);

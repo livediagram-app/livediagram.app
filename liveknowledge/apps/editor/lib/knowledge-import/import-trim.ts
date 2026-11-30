@@ -44,7 +44,7 @@ export function pagesBound(
 const across = (whose: 'yours' | 'team') =>
   whose === 'yours' ? 'across your Knowledgebases' : 'across this team’s Knowledgebases';
 
-export type TrimOffer = { title: string; detail: string; importLabel: string };
+type TrimOffer = { title: string; detail: string; importLabel: string };
 
 /** "42 more pages fit on Free", what happens to the rest, and Import First 42. */
 export function trimOffer(found: number, room: number, bound: PagesBound): TrimOffer {

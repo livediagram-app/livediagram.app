@@ -20,7 +20,7 @@ export type Incident = {
   error: CheckError | null;
 };
 
-export type IncidentStep = {
+type IncidentStep = {
   // Opened this run (no id yet).
   opened: Incident[];
   // Extended or closed this run.

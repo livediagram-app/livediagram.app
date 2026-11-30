@@ -37,9 +37,9 @@ import { kitMail } from './kit-mail';
 import { ruleWho } from './version-events';
 
 export const NO_RUN_PAGE = 'This run has no page';
-export const PAGE_GONE = 'The page is gone';
-export const PAGE_BUSY = 'The page kept changing';
-export const NO_STARTER = 'Nobody started this rule who can own a page';
+const PAGE_GONE = 'The page is gone';
+const PAGE_BUSY = 'The page kept changing';
+const NO_STARTER = 'Nobody started this rule who can own a page';
 export const NO_OWNER = 'This page has no owner';
 export const NOT_VERIFIED = 'Was not verified';
 

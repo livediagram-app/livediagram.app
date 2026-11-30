@@ -26,7 +26,7 @@ import type { CliIo } from '@liveworkspace/cli-kit/io';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import { patiently } from './export';
 
-export type KnowledgeExportInput = { doc: string; dir: string };
+type KnowledgeExportInput = { doc: string; dir: string };
 
 export const PICTURES_FOLDER = 'pictures';
 

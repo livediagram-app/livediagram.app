@@ -33,7 +33,7 @@ import { PersonDisc } from './PersonDisc';
 import { usePlan } from './PlanContext';
 
 // The custom row's key: never a person id (those are hashes or `n-` slugs).
-export const CUSTOM_ASSIGNEE_OPTION = '__custom__';
+const CUSTOM_ASSIGNEE_OPTION = '__custom__';
 
 type Save = (value: ItemFieldValue | undefined) => void | boolean | Promise<boolean>;
 
@@ -287,7 +287,7 @@ export function PersonPicker({
 }
 
 // Custom Assignee: a name, then Add. Enter adds; Escape, Cancel or a press outside close it unsaved.
-export function CustomAssigneePopover({
+function CustomAssigneePopover({
   anchor,
   onClose,
   onAdd,

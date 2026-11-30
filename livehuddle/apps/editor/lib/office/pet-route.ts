@@ -10,7 +10,7 @@ import { buildNavGrid, findWalkRoute, type NavGrid } from '@livehuddle/avatar/pa
 import type { FenceSegment } from '@livehuddle/avatar/collision';
 
 /** How far the dog's feet keep from a piece's box or a wall as it walks, in canvas px. */
-export const DOG_REACH = 18;
+const DOG_REACH = 18;
 
 type Point = { x: number; y: number };
 type Box = { x: number; y: number; width: number; height: number };
@@ -33,7 +33,7 @@ function edges(b: Box, solid: boolean): FenceSegment[] {
  * The lines the dog cannot cross: its room's walls (a box area's room floor, PET_INSET out from the box; a turned or
  * drawn room's floor polygon) and each block's four edges.
  */
-export function petFences(area: PetArea | null): FenceSegment[] {
+function petFences(area: PetArea | null): FenceSegment[] {
   if (!area) return [];
   const out: FenceSegment[] = [];
   if (area.kind === 'box') {

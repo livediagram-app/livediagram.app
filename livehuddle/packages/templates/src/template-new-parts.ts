@@ -81,7 +81,7 @@ export function deskLit(
 }
 
 /** A room's second Door (campusPlan gives each room one): on the named room's `side` wall, `at` px along it. */
-export type ExtraDoor = { room: string; side: DoorSide; at: number; variant?: DoorVariant };
+type ExtraDoor = { room: string; side: DoorSide; at: number; variant?: DoorVariant };
 
 /** A plan with its rooms' second Doors added, each after the floors so it paints over the wall it cuts. */
 export function withExtraDoors(plan: Element[], doors: readonly ExtraDoor[]): Element[] {

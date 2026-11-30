@@ -72,7 +72,7 @@ export function PaneList({ label, children }: { label?: string; children: ReactN
 // Preview cards (folders, Home's Most Used and Recent), compact so more fit in a row: two across in a narrow pane (a phone's sheet),
 // three from 24rem (a tablet, a wide phone), four from 38rem (every desktop popover), with a touch more air between
 // them there. They cascade in as the rows do.
-export const PANE_GRID =
+const PANE_GRID =
   'lvd-cascade grid grid-cols-2 gap-2 @sm:grid-cols-3 @[44rem]:grid-cols-4 @[44rem]:gap-x-3 @[44rem]:gap-y-3.5';
 
 // `fullRows`: how many the grid holds at four across, so two and three across end on a full row too. Eight (two rows
@@ -203,7 +203,7 @@ export function PaneRow({
 
 // A leading tile for what has no thumbnail: a folder, an event, a trashed project. Each tone a soft gradient with a
 // hairline of its own colour, so tiles read as a family at a glance.
-export type PaneTone = 'slate' | 'brand' | 'amber' | 'emerald' | 'sky' | 'violet' | 'rose';
+type PaneTone = 'slate' | 'brand' | 'amber' | 'emerald' | 'sky' | 'violet' | 'rose';
 const TONES: Record<PaneTone, string> = {
   slate:
     'from-slate-50 to-slate-100 text-slate-500 ring-slate-200/80 dark:from-slate-800 dark:to-slate-800/60 dark:text-slate-300 dark:ring-slate-700',

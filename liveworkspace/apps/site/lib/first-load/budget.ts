@@ -14,7 +14,7 @@ export const FIRST_LOAD_BUDGETS: Readonly<Record<string, number>> = {
   'explorer.html': 382,
 };
 
-export type FirstLoad = { page: string; scripts: number; gzipBytes: number };
+type FirstLoad = { page: string; scripts: number; gzipBytes: number };
 
 /** Every script's src in a page's HTML, once each, in order. */
 export function scriptSources(html: string): string[] {

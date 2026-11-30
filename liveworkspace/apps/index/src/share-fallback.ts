@@ -11,7 +11,7 @@ import { LIVE_LINK } from './rows';
 // The live link that gives least, or null: the lowest level, at one level a one-tab link before a whole-item one, then
 // the oldest. A public link (a Community post's) is the Community's viewing surface, never an editor's way in; an item
 // in the Trash or Archived opens through no link. One query over `share_links_item`, at most 100 rows an item.
-export async function fallbackLinkOf(env: Env, itemId: string): Promise<string | null> {
+async function fallbackLinkOf(env: Env, itemId: string): Promise<string | null> {
   const row = await env.INDEX_DB.prepare(
     `SELECT sl.code FROM share_links sl JOIN items i ON i.id = sl.item_id
      WHERE sl.item_id = ? AND sl.public = 0 AND ${LIVE_LINK('sl')}

@@ -129,7 +129,7 @@ const NO_PRACTICE: ReadonlySet<string> = new Set();
 
 // The titles of the named cards the store holds, in the order named, for a held removal (offline-changes.md "Held for
 // review"). Only on a hold, so the scan is never on the write path.
-export function titlesIn(state: ItemStoreState, ids: readonly string[]): string[] {
+function titlesIn(state: ItemStoreState, ids: readonly string[]): string[] {
   const named = new Set(ids);
   const byId = new Map<string, string>();
   for (const item of state.items) if (named.has(item.id)) byId.set(item.id, itemTitle(item));

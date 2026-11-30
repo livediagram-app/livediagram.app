@@ -28,7 +28,7 @@ export function withCors(response: Response): Response {
 }
 
 /** The 401 for a token this server won't take: `invalid_token`, words, and the challenge to sign in again. */
-export function refusedToken(url: URL, description: string): Response {
+function refusedToken(url: URL, description: string): Response {
   return withCors(
     Response.json(
       { error: 'invalid_token', error_description: description },

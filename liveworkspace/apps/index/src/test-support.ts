@@ -73,7 +73,7 @@ export function useHarness(overrides: Partial<Env> = {}) {
   });
 }
 
-export type TokenOptions = {
+type TokenOptions = {
   teams?: { id: string; name?: string; role?: 'admin' | 'member' }[];
   guest?: boolean;
   aud?: string;

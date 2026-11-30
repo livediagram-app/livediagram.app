@@ -3,7 +3,7 @@
 import { limitsFor, type OwnerScope, type Tier } from '@liveworkspace/subscription';
 import type { Env } from './env';
 
-export type GaugeCall = { owner: string; gauge: string; value: number };
+type GaugeCall = { owner: string; gauge: string; value: number };
 
 export function subscriptionStub(tiers: Record<string, Tier> = {}) {
   const asked: string[] = [];

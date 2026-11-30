@@ -10,7 +10,7 @@ import { relativeSince } from '@/lib/relative-time';
 import { SuggestionChange } from './SuggestionChange';
 import { CheckIcon, CloseIcon, NextIcon, PrevIcon } from './suggestion-icons';
 
-export type SuggestionCardProps = {
+type SuggestionCardProps = {
   suggestion: KnowledgeSuggestion;
   now: number;
   canDecide: boolean;

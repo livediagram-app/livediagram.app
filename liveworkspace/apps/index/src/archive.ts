@@ -33,7 +33,7 @@ const INBOX_TABLES = [
 ] as const;
 
 /** The statements that archive `row` at `now`, in the order blueprints/archive.md lists them. */
-export function archiveStatements(
+function archiveStatements(
   env: Env,
   row: ItemRow,
   actorId: string | null,

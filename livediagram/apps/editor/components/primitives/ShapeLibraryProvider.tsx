@@ -19,9 +19,9 @@ import { track } from '@/lib/telemetry';
 // everywhere. Loaded once per owner, changes written through the
 // api and reflected here. A null owner (auth still bootstrapping) loads nothing and changes nothing.
 
-export type ShapeLibraryChange = { ok: true; library: ShapeLibrary } | { ok: false; error: string };
+type ShapeLibraryChange = { ok: true; library: ShapeLibrary } | { ok: false; error: string };
 
-export type ShapeLibrariesValue = {
+type ShapeLibrariesValue = {
   libraries: ShapeLibrary[];
   status: 'loading' | 'ready' | 'error';
   reload: () => Promise<void>;

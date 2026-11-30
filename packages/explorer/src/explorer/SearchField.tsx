@@ -61,7 +61,7 @@ const SIZES = {
   },
 } as const;
 
-export type SearchFieldSize = keyof typeof SIZES;
+type SearchFieldSize = keyof typeof SIZES;
 
 // Set by the hero's field as it hands the typing over; the bar that mounts next takes the focus.
 let barFocusRequested = false;

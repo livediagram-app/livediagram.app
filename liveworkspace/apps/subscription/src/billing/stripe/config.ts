@@ -13,7 +13,7 @@ export type StripeConfig = {
   portalConfiguration: string | null;
 };
 
-export type StripeEnv = Pick<
+type StripeEnv = Pick<
   Env,
   | 'STRIPE_SECRET_KEY'
   | 'STRIPE_WEBHOOK_SECRET'

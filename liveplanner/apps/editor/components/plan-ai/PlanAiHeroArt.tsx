@@ -10,7 +10,7 @@ import {
 } from '@liveworkspace/ui/dialog-hero';
 
 /** A four-pointed sparkle with a small one beside it, in the accent. */
-export const PLAN_AI_GLYPH = (
+const PLAN_AI_GLYPH = (
   <g fill="var(--hero-accent)">
     <path d="M9 2.5c.4 2.9 1.6 4.1 4.5 4.5-2.9.4-4.1 1.6-4.5 4.5-.4-2.9-1.6-4.1-4.5-4.5 2.9-.4 4.1-1.6 4.5-4.5z" />
     <path d="M14.5 11c.25 1.6.9 2.25 2.5 2.5-1.6.25-2.25.9-2.5 2.5-.25-1.6-.9-2.25-2.5-2.5 1.6-.25 2.25-.9 2.5-2.5z" />

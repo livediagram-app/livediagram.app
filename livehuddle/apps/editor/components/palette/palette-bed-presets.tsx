@@ -8,7 +8,7 @@ import { HospitalBedIcon } from './palette-icons-care';
 // previews as its tile does. The cards are not in PALETTE_TILES: Seats and Search keep the one Bed.
 
 /** A bed from the foot: a headboard, the pillows `pillows` across, and a duvet down the frame. */
-export function BedIcon({ size = 14, double = false }: { size?: number; double?: boolean }) {
+function BedIcon({ size = 14, double = false }: { size?: number; double?: boolean }) {
   return (
     <Glyph size={size} units={24}>
       <path d={double ? 'M2 9V4h20v5' : 'M5 9V4h14v5'} />

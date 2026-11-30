@@ -16,7 +16,7 @@ export type CallMediaSession = {
 };
 
 /** What the browser is told: which actions are registered, and the microphone's and camera's state. */
-export type CallSessionState = {
+type CallSessionState = {
   mic: boolean;
   cameraAction: boolean;
   active: boolean;

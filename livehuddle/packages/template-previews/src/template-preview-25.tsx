@@ -1,8 +1,6 @@
 import { FURNITURE, Room, WALL } from './template-preview-23';
 import {
-  GRASS,
   PATH,
-  PICKET,
   DECK,
   POOL,
   STAGE_FRONT,
@@ -34,23 +32,6 @@ export function site(width: number, height: number) {
   };
 }
 export type Site = ReturnType<typeof site>;
-
-// The lawn and its fence, open at the gate in the bottom run.
-export function Lawn({ s, gate }: { s: Site; gate: number }) {
-  const [l, t, r, b] = [s.X(0), s.Y(0), s.X(s.width), s.Y(s.height)];
-  return (
-    <>
-      <rect x={l} y={t} width={r - l} height={b - t} rx="1.5" fill={GRASS} />
-      <path
-        d={`M${s.X(gate - 72)} ${b}H${l}V${t}H${r}V${b}H${s.X(gate + 72)}`}
-        fill="none"
-        stroke={PICKET}
-        strokeWidth="0.8"
-        strokeDasharray="1.2 0.8"
-      />
-    </>
-  );
-}
 
 export const Paths = ({ s, paths }: { s: Site; paths: readonly Rect[] }) => (
   <>

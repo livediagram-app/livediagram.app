@@ -36,10 +36,7 @@ export const trackCommunity: CommunityTrack = (action, type) => {
   }
 };
 
-export function liveknowledgeCommunityClient(
-  ownerId: string,
-  documentId: string,
-): CommunityOwnerClient {
+function liveknowledgeCommunityClient(ownerId: string, documentId: string): CommunityOwnerClient {
   return {
     get: () => apiGetCommunityPost(ownerId, documentId),
     publish: (input) => apiPublishCommunityPost(ownerId, documentId, input),

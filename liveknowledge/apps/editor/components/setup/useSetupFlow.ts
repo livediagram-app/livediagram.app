@@ -30,11 +30,11 @@ import {
 import { track } from '@/lib/telemetry';
 
 export type SetupStep = 'describe' | 'suggesting' | 'review' | 'creating' | 'done';
-export type SetupFailure = { kind: string; provider?: KnowledgeAiProvider | undefined };
+type SetupFailure = { kind: string; provider?: KnowledgeAiProvider | undefined };
 
 export { UNTITLED_KNOWLEDGEBASE } from './create-structure';
 
-export type SetupFlow = {
+type SetupFlow = {
   step: SetupStep;
   description: string;
   setDescription: (text: string) => void;

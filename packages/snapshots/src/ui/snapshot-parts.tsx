@@ -14,7 +14,7 @@ import { snapshotTitle } from './snapshot-words';
 import type { SnapshotsState } from './useSnapshots';
 import { Callout } from '@liveworkspace/ui/callout';
 
-export function TakeSnapshotForm({
+function TakeSnapshotForm({
   state,
   className,
   onTaken,

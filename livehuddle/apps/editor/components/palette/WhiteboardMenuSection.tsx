@@ -21,7 +21,7 @@ const CLEAR =
   'h-7 w-full cursor-pointer rounded-md bg-rose-50 px-2 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-rose-50 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 dark:disabled:hover:bg-rose-500/10';
 
 /** "12 Marks on the Board", "1 Mark on the Board", or The Board Is Blank. */
-export function whiteboardCountLine(count: number): string {
+function whiteboardCountLine(count: number): string {
   if (count === 0) return 'The Board Is Blank';
   return `${count} ${count === 1 ? 'Mark' : 'Marks'} on the Board`;
 }

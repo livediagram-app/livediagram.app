@@ -17,7 +17,7 @@ import { agentDoor, agentScopeChips, type AgentDoor } from '@/lib/knowledge-ask/
 import { track } from '@/lib/telemetry';
 
 /** How many connections the aside lists; Insights has them all. */
-export const ASIDE_AGENTS = 5;
+const ASIDE_AGENTS = 5;
 
 const DOOR_ICON: Record<AgentDoor, ReactNode> = {
   mcp: <McpIcon />,

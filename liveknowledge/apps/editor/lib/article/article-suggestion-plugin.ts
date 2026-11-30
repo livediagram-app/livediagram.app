@@ -20,14 +20,14 @@ import {
   type SuggestionsViewState,
 } from '@/lib/knowledge/page-suggestions-view';
 
-export const suggestionMarksKey = new PluginKey<SuggestionDecorations>('article-suggestions');
+const suggestionMarksKey = new PluginKey<SuggestionDecorations>('article-suggestions');
 
 type SuggestionDecorations = { set: DecorationSet; found: ReadonlyMap<string, boolean> };
 
 // The writing's text, its top-level blocks' text joined by line breaks, and where each run of it sits in the document.
 type Run = { at: number; pos: number; len: number };
 type Block = { at: number; end: number; offset: number; size: number };
-export type WritingText = { text: string; runs: Run[]; blocks: Block[] };
+type WritingText = { text: string; runs: Run[]; blocks: Block[] };
 
 /** The writing as text, with each text node's place: a block nested in a block (a table's cell, a list's paragraph)
  *  and a line break start a new line, so a passage's words are matched across them as across blocks. */
@@ -158,7 +158,7 @@ function shownChange(
 }
 
 /** The decorations of the view store's marks on `doc`, and which passages were found. */
-export function suggestionDecorations(
+function suggestionDecorations(
   doc: PMNode,
   view: SuggestionsViewState,
   flow: string,

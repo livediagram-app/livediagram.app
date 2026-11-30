@@ -2,7 +2,7 @@
 // offline-changes.md "Held for review"; docs/specs/012-collaboration/realtime-conflict-resolution.md "Mass card
 // removals"). Such a refusal is kept in the queue, never taken back.
 
-export const REMOVAL_HELD_CODE = 'removal_held';
+const REMOVAL_HELD_CODE = 'removal_held';
 
 /** Whether a failed write was held as a mass removal. */
 export function isRemovalHeld(e: unknown): boolean {
@@ -90,7 +90,7 @@ export const keptToast = (count: number) => `Kept ${cardsWord(count)}`;
 export const removedToast = (count: number) => `Removed ${cardsWord(count)}`;
 
 // The most titles a group lists before "and N more".
-export const HELD_LIST_MAX = 8;
+const HELD_LIST_MAX = 8;
 
 /** A group's rows: up to HELD_LIST_MAX titles ("Untitled card" for none), and how many more it holds. */
 export function heldRows(group: HeldGroup): { titles: string[]; more: number } {

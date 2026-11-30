@@ -6,7 +6,7 @@
 
 import type { Metric, MetricStack } from './metric-series';
 
-export const LIBRARY_SAVED: Metric = {
+const LIBRARY_SAVED: Metric = {
   category: 'Library',
   action: 'Created',
   allTypes: true,
@@ -14,7 +14,7 @@ export const LIBRARY_SAVED: Metric = {
   blurb: 'A selection saved to the Library, ranked by whose library: Personal or a team’s.',
 };
 
-export const LIBRARY_PLACED: Metric = {
+const LIBRARY_PLACED: Metric = {
   category: 'Library',
   action: 'Added',
   allTypes: true,

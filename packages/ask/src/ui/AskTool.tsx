@@ -64,7 +64,7 @@ const trackSource = (event: AiSourceEvent) =>
     : workbench.track('UI', 'Added', 'AiSourceKey');
 
 /** What going to a source is called, by what the app calls its item. */
-export const goWordsOf = (noun: string): string => `Show in ${noun}`;
+const goWordsOf = (noun: string): string => `Show in ${noun}`;
 
 type SourcesOpen = { turnId: string; lit: number | null };
 

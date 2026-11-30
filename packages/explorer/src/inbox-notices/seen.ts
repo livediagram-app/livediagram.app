@@ -28,7 +28,7 @@ export type SeenStore = {
 type Marks = Record<string, number>;
 type Held = { since: number; seen: Marks; gone: Marks };
 
-export type SeenDeps = {
+type SeenDeps = {
   storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   now?: () => number;
   win?: Pick<Window, 'addEventListener' | 'removeEventListener'> | null;

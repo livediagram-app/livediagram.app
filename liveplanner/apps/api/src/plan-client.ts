@@ -59,7 +59,7 @@ export type CommunityListing = CommunityShareInfo;
 // The plan's Community post's link as the doors read it: its code, and whether it opens the plan now.
 export type CommunityLink = { code: string; open: boolean };
 
-export type PlanRoomClient = {
+type PlanRoomClient = {
   // The tabs (no bodies) and type catalogue a project read carries.
   outline(): Promise<PlanOutline>;
   // One API request about this plan, answered inside its Durable Object by the same handlers as before
@@ -231,7 +231,7 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
 }
 
 // The PlanRoom RPC surface, by the plan id each call names (the room checks it is its own).
-export type PlanRoomRpc = {
+type PlanRoomRpc = {
   outline(planId: string): Promise<PlanOutline>;
   route(planId: string, request: Request, identity: RouteIdentity): Promise<Response>;
   exportImage(planId: string, query: ExportQuery): Promise<ExportResult>;

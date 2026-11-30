@@ -22,7 +22,7 @@ const OPTION_OFF =
   'border-slate-200 hover:border-brand-300 dark:border-slate-700 dark:hover:border-brand-500/60';
 
 /** One choice of a row group. */
-export type AiChoice<Id extends string> = {
+type AiChoice<Id extends string> = {
   id: Id;
   label: string;
   about: string;
@@ -35,7 +35,7 @@ export type AiChoice<Id extends string> = {
 
 /** Native radios, one chosen: the provider, or which AI. `rows` stacks bordered rows, each with a radio mark at its
  *  end; `segmented` is a compact two-way switch (owner 2026-11-22: AI Settings looked heavy). */
-export function AiChoiceRows<Id extends string>({
+function AiChoiceRows<Id extends string>({
   choices,
   chosen,
   disabled,

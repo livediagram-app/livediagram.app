@@ -13,7 +13,7 @@ import {
 } from './limits';
 import { VisioRefused } from './refusals';
 
-export type VisioKind = 'vsdx' | 'vsd' | 'vdx';
+type VisioKind = 'vsdx' | 'vsd' | 'vdx';
 
 const SNIFF_TEXT_BYTES = 4096;
 export const PAGES_PART = 'visio/pages/pages.xml';

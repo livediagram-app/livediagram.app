@@ -7,7 +7,7 @@ const NS =
   'xmlns="http://schemas.microsoft.com/office/visio/2012/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 const REL_NS = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"';
 
-export type FixturePage = {
+type FixturePage = {
   name?: string;
   height?: number;
   shapes: string;
@@ -15,7 +15,7 @@ export type FixturePage = {
   background?: boolean;
 };
 export type FixtureMaster = { id: string; name: string; shapes?: string };
-export type FixtureMedia = { name: string; data: Uint8Array | string };
+type FixtureMedia = { name: string; data: Uint8Array | string };
 
 type VsdxInput = {
   pages: FixturePage[];

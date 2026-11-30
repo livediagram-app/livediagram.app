@@ -26,7 +26,7 @@ function movedTo(url: URL): string {
 }
 
 /** What every refusal on an old address says. */
-export function movedDescription(url: URL): string {
+function movedDescription(url: URL): string {
   return `This address no longer takes new connections. Connect ${movedTo(url)} instead: one connection for every liveworkspace app.`;
 }
 

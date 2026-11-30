@@ -36,11 +36,11 @@ export const DAY_MS = 86_400_000;
 /** How long a failed push waits before it is tried again. */
 export const WATCH_RETRY_MS = 5 * 60_000;
 /** The most watchers the daily check asks about: the longest unasked first. */
-export const WATCH_REACH_CHECKS_PER_DAY = 200;
+const WATCH_REACH_CHECKS_PER_DAY = 200;
 /** The most digests one knowledgebase sends in a UTC day. */
-export const WATCH_DIGESTS_PER_DAY = 200;
+const WATCH_DIGESTS_PER_DAY = 200;
 /** The most updates a knowledgebase keeps; older ones go in the daily prune. */
-export const WATCH_UPDATES_KEPT = 200;
+const WATCH_UPDATES_KEPT = 200;
 
 type UpdateRow = {
   id: string;

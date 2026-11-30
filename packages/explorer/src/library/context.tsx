@@ -6,7 +6,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { LibraryHostProps } from './types';
 
-export type LibraryHost = LibraryHostProps & { history: boolean };
+type LibraryHost = LibraryHostProps & { history: boolean };
 
 const NONE: LibraryHost = { history: true };
 const Ctx = createContext<LibraryHost>(NONE);

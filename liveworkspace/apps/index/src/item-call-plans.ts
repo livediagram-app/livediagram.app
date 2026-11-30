@@ -6,7 +6,7 @@ import type { Env } from './env';
 import { itemLink, newestCallOfSpace, tellItemCalls } from './item-call-reads';
 import { getItemRow, type ItemRow } from './rows';
 
-export type CallLine = { callId: string; item: ItemRow; spaceId: string; line: string };
+type CallLine = { callId: string; item: ItemRow; spaceId: string; line: string };
 
 /** The line back to the item for a send from `source`, when it is a call's Space whose item is still there. */
 export async function callLineOf(

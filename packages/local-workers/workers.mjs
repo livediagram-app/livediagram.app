@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 /** Where a Worker's folded config is written, beside its wrangler.toml so its relative paths still hold. Gitignored. */
-export const LOCAL_CONFIG = 'local-workers.wrangler.json';
+const LOCAL_CONFIG = 'local-workers.wrangler.json';
 
 /** Whether a step is `wrangler dev`, after any leading KEY=VALUE words. Word by word, so long input can't backtrack. */
 function isWranglerDev(part) {

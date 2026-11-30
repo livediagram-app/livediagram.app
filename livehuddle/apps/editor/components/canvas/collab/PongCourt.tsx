@@ -15,7 +15,7 @@ import type { GamePlayer } from '@/lib/table-games/game-seats';
 const PADDLE_W = 3;
 /** The ball as drawn: a touch larger than the model's, so it reads at the canvas's zoom. */
 const BALL_R = 2.4;
-export const PONG_OFF = 'translate(-999 -999)';
+const PONG_OFF = 'translate(-999 -999)';
 
 export type PongRefs = {
   ball: RefObject<SVGGElement | null>;

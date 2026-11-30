@@ -11,7 +11,7 @@ export const RUN_NEAR_ATTR = 'data-plan-run-near';
 // A run's card ids, space separated, so a far card (not built) can be found by its run.
 export const RUN_IDS_ATTR = 'data-plan-run-ids';
 // How far past the body's visible box a run counts as near, in body boxes on every side.
-export const RUN_NEAR_VIEWS = 1;
+const RUN_NEAR_VIEWS = 1;
 // Runs drawn near together as they mount (a board's first draw) past this many build their cards as a transition, in
 // the frames after the board appears, rather than in the board's own task (plan-board.md "A big board's first draw").
 // Fewer are built before the frame is drawn, as one run arriving in a moved card's cell is.
@@ -37,7 +37,7 @@ export const RUN_NEAR: RunState = { near: true };
 export const RUN_FAR: RunState = { near: false };
 
 // What a run hands the board as it mounts: how to set its state, and to focus one of its cards once they are built.
-export type RunHandle = {
+type RunHandle = {
   set: (s: RunState) => void;
   focusAfter: (id: string, opts: FocusOptions | undefined) => void;
   // Drawn near with the others asked for in this commit (the reveal's own handle; RUN_REVEAL_TRANSITION).
@@ -81,7 +81,7 @@ export function focusPlanCard(
 }
 
 // The board's side of its runs: one IntersectionObserver over them, made with the first run that mounts.
-export type RunReveal = {
+type RunReveal = {
   // A run mounting: its handle kept, the run observed, and drawn at once when it is near. Returns its release.
   attach: (run: HTMLElement, handle: RunHandle) => () => void;
   // A run's cards just built: the board's card flip learns where they are (what `listen` was handed).

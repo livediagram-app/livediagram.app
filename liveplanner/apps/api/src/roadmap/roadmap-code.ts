@@ -3,8 +3,8 @@
 // salted hash of the browser key, so a browser's votes on one plan do not link it to another.
 import { PUBLIC_VOTER_PREFIX } from '@liveplanner/items';
 
-export const ROADMAP_CODE_PREFIX = 'lpr_';
-export const ROADMAP_CODE_BYTES = 16;
+const ROADMAP_CODE_PREFIX = 'lpr_';
+const ROADMAP_CODE_BYTES = 16;
 // How much of the hash names a voter: 96 bits, far past any collision among a card's 500 voters.
 const VOTER_HEX = 24;
 

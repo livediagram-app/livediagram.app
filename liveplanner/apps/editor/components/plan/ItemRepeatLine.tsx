@@ -83,7 +83,7 @@ export function ItemRepeatLine({
   );
 }
 
-export interface ItemRepeatParts {
+interface ItemRepeatParts {
   // The ⋯ menu's rows: absent for anyone but an Editor on a plan in an account.
   menu: { repeating: boolean; onRepeat: () => void; onStopRepeat: () => void } | null;
   // The Details line, on a repeating card.

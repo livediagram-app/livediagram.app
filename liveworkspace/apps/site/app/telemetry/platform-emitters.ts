@@ -65,7 +65,7 @@ const takes = (vocabulary: Vocabulary | undefined, e: Emit) =>
     vocabulary({ category: e.category, action: e.action, type: null }));
 
 // An item's noun in its app's team events (Team·Added·Project, say): another app's noun isn't this app's.
-export type ItemNoun = (typeof TEAM_ITEM_TYPES)[number];
+type ItemNoun = (typeof TEAM_ITEM_TYPES)[number];
 const ITEM_NOUNS: readonly string[] = TEAM_ITEM_TYPES;
 const ownNoun = (noun: ItemNoun | undefined, e: Emit) =>
   !noun ||
@@ -88,7 +88,7 @@ export function platformEmitters(vocabulary?: Vocabulary, noun?: ItemNoun): Emit
 // reload, the zoom controls), so its literal sites count for every app too, as do the shared snapshots' and walkthroughs' (their dialog and recorder
 // send through the same bound `track`), and the shared UI's (@liveworkspace/ui:
 // the page-view tracker every frontend mounts with its own `track`).
-export const SHARED_CLIENT_ROOTS = [
+const SHARED_CLIENT_ROOTS = [
   'packages/telemetry-client/src',
   'packages/workbench/src',
   'packages/ui/src',
@@ -150,7 +150,7 @@ export function platformEmailKinds(): string[] {
 // The shared help centre (@liveworkspace/help-site) sends every app's article views, votes and searches
 // (Help·View, Help·Helpful, Help·Unhelpful, Help·Searched) through the app's own `track`, so each app's
 // scan adds them as its own, with paths from the monorepo root.
-export const SHARED_SITE_ROOTS = ['packages/help-site/src'];
+const SHARED_SITE_ROOTS = ['packages/help-site/src'];
 
 // What an app's edition of the one help centre sends in its name (liveworkspace/apps/help/editions/<app>: the
 // Repair this Browser tool's copied diagnostics and repairs), with paths from the monorepo root.

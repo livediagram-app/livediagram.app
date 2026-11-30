@@ -40,7 +40,7 @@ function visibleView(photo: PhotoEditorView) {
   );
 }
 
-export type ApplyWork =
+type ApplyWork =
   | { kind: 'filter'; id: string; params: Record<string, unknown> }
   | { kind: 'adjust'; id: AdjustmentId; params: Record<string, unknown> };
 

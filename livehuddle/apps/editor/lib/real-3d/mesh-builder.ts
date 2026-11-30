@@ -35,7 +35,7 @@ export function mix(a: Rgb, b: Rgb, t: number): Rgb {
 }
 
 /** One wallpaper's quads, as flat arrays: three numbers a corner, two a texture coordinate. */
-export type PaperQuads = { positions: number[]; uvs: number[]; normals: number[] };
+type PaperQuads = { positions: number[]; uvs: number[]; normals: number[] };
 
 export type BoxSpec = {
   /** The box's near-bottom-left corner and size, in the model's units: x across, y deep (down the canvas), z up. */

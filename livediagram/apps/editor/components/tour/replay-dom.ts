@@ -10,7 +10,7 @@ import { ICONS_SIDE_SELECTOR } from '@/lib/replay/topics/workshop-shared';
 // what people see is exactly what they will use. Nothing here writes the document: a press that would (a look in the
 // Theme & canvas dialog) is never made; the topic's frame draws its result instead.
 
-export function centreOfNode(el: Element | null | undefined): Point | null {
+function centreOfNode(el: Element | null | undefined): Point | null {
   const r = el?.getBoundingClientRect();
   return r && r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
 }

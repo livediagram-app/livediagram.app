@@ -3,7 +3,7 @@ import { localDay, NOTE_DAY_YEAR_MAX, NOTE_DAY_YEAR_MIN } from '@livehuddle/docu
 // The Calendar Wall's month (docs/specs/009-elements/team-pieces.md "Calendar Wall"): six weeks of days, Monday first,
 // so any month fits the same ruled grid on every screen, each day named `YYYY-MM-DD` as a note's day is. Pure.
 
-export type CalendarCell = {
+type CalendarCell = {
   /** The day as a note names it. */
   day: string;
   /** Its number in its month. */

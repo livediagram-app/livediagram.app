@@ -15,7 +15,7 @@ export type SittersSource = {
   subscribe: (listener: () => void) => () => void;
 };
 
-export type WritableSittersSource = SittersSource & {
+type WritableSittersSource = SittersSource & {
   /** The board's sitters now; each chair whose sitters read the same keeps its array, so it does not re-render. */
   set: (next: ReadonlyMap<string, Sitter[]>) => void;
 };

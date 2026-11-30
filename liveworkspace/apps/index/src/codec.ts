@@ -59,7 +59,7 @@ export function parseLimit(text: string | null, fallback = LIST_LIMIT_DEFAULT): 
 // Share codes, as the apps have them: fourteen characters with no look-alike glyphs (no 0/O, 1/I/l). The
 // alphabet is 32 characters, so a byte modulo it carries no bias.
 const SHARE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-export const SHARE_CODE_LENGTH = 14;
+const SHARE_CODE_LENGTH = 14;
 
 export function generateShareCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(SHARE_CODE_LENGTH));

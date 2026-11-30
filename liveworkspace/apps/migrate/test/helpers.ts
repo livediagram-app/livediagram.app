@@ -53,12 +53,6 @@ export async function planScenario(
   return { ...result, outDir };
 }
 
-export const sqlFiles = (manifest: Manifest): Record<Db, string[]> => {
-  const out = {} as Record<Db, string[]>;
-  for (const s of manifest.steps) if (s.step === 'sql') out[s.db] = s.files;
-  return out;
-};
-
 export function runSql(outDir: string, manifest: Manifest, dbs: Record<Db, DatabaseSync>): void {
   for (const s of manifest.steps) {
     if (s.step !== 'sql') continue;

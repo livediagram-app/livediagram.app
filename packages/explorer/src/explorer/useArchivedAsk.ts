@@ -10,8 +10,8 @@ import type { Item } from '@liveworkspace/index-client';
 import type { ThisBrowserItem } from '../this-browser';
 import { useExplorer } from './context';
 
-export const ARCHIVED_MOVE_PARAM = 'move';
-export const ARCHIVED_OPEN_PARAM = 'open';
+const ARCHIVED_MOVE_PARAM = 'move';
+const ARCHIVED_OPEN_PARAM = 'open';
 
 /** The Archived view's address asking for `what` on `id`. */
 export function archivedAskHref(base: string, what: 'move' | 'open', id: string): string {

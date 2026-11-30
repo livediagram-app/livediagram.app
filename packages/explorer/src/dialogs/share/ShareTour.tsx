@@ -19,7 +19,7 @@ import type { ShareTelemetry } from './types';
 
 export type TourStep = { id: string; title: string; body: string; target?: string };
 
-export function shareTourSteps(
+function shareTourSteps(
   multiTab: boolean,
   word: string,
   scope: ScopeWords = scopeWords(),

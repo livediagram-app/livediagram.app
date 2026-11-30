@@ -44,7 +44,7 @@ const setupsOf = (elements: readonly unknown[] | undefined): PlanBoardSetup[] =>
 };
 
 // The boards on a tab of the project (none when it is gone or holds none).
-export async function boardsOnTab(
+async function boardsOnTab(
   env: PlanEnv,
   projectId: string,
   tabId: string,

@@ -141,7 +141,7 @@ const SCENES: Record<Exclude<WindowView, 'auto'>, () => ReactNode> = {
 };
 
 /** A window in its wall, looking out on `view`. */
-export function WindowViewPicture({ view }: { view: WindowView }) {
+function WindowViewPicture({ view }: { view: WindowView }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const half = PX + PW / 2;
   const Scene = view === 'auto' ? null : SCENES[view];

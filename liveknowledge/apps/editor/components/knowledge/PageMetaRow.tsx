@@ -37,7 +37,7 @@ import { useLabelsEditable, usePageLabels } from '@/components/page-labels/page-
 
 const NO_EDITORS: readonly PageEditor[] = [];
 
-export type PageMetaRowProps = {
+type PageMetaRowProps = {
   /** Whole minutes the page takes to read (reading-time.ts); 0 for an empty page, which shows none. */
   minutes?: number;
   trust: PageTrust;

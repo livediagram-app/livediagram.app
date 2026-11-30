@@ -17,7 +17,7 @@ import type { PlanRouteContext } from './context';
 import { planTabs } from './plan-route';
 import { writer, type ItemCaller } from './item-route-kit';
 
-export type RemovalTicket = { release: (ids: readonly string[]) => void };
+type RemovalTicket = { release: (ids: readonly string[]) => void };
 
 const NO_TICKET: RemovalTicket = { release: () => {} };
 

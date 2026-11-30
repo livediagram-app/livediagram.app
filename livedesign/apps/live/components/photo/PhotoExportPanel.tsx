@@ -24,7 +24,7 @@ import { OptionChoice, OptionSlider, OptionToggle } from './photo-controls';
 
 // What a JPEG shows where the photo is transparent (photo-pages.md "Exports and other views"): white, or the
 // person's background colour.
-export type JpegMatte = 'white' | 'background';
+type JpegMatte = 'white' | 'background';
 export const jpegMatte = (choice: JpegMatte, background: string): string =>
   choice === 'white' ? '#ffffff' : background;
 

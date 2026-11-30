@@ -371,7 +371,7 @@ export const FIRST_MODELS: ModelTable = {
 const SCREEN_HUNG_MAX = 96;
 const SCREEN_EYE = 66;
 /** A Screen this wide or wider stands on its own stand; the tallest one stands at a cinema's 280. */
-export const SCREEN_STAND_FROM = 260;
+const SCREEN_STAND_FROM = 260;
 
 /**
  * A Screen `width` wide's panel as built (3d-engine.md "The Screen scales with its size"): 16 by 9, its bezel and depth

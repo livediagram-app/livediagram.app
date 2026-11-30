@@ -44,7 +44,7 @@ export type IntakeOutcome =
   | 'failed';
 
 /** What the room lends a delivery: its env, whether its plan is put away, its picture grants and its write's tail. */
-export type IntakeRoom = {
+type IntakeRoom = {
   env: PlanEnv;
   putAway: boolean;
   grant: (imageId: string) => void;

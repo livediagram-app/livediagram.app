@@ -23,7 +23,7 @@ import { HANDLE_REACH_PX } from './transform-tool';
 const UNIT = 100;
 
 // `fresh`: the box is still the one the tool began with, so a drag inside it draws a new one.
-export type CropState = { matrix: Matrix; straighten: boolean; fresh?: boolean };
+type CropState = { matrix: Matrix; straighten: boolean; fresh?: boolean };
 
 let state: CropState | null = null;
 const listeners = new Set<() => void>();

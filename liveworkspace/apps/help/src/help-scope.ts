@@ -52,7 +52,7 @@ export function helpPath(pathname: string): string {
 }
 
 /** `/tabs/using-tabs/` → `tabs/using-tabs`, the manifest's key. */
-export const routeKey = (path: string) => path.replace(/^\/+|\/+$/g, '');
+const routeKey = (path: string) => path.replace(/^\/+|\/+$/g, '');
 
 /** The redirect for `route` in `scope`, exact paths before prefixes, an app-limited one only on its apps. All Apps
  *  holds every app's articles, so there an app-limited one holds only for a path that is none of them: one app
@@ -73,7 +73,7 @@ export function redirectOf(
 }
 
 /** Where an article (or category) for `apps` is canonical: its one app's address, or All Apps for several. */
-export function canonicalScopeOf(apps: readonly App[]): Scope {
+function canonicalScopeOf(apps: readonly App[]): Scope {
   return apps.length === 1 ? apps[0]! : 'all';
 }
 
@@ -82,7 +82,7 @@ export const isStagingHost = (host: string) => host.toLowerCase().startsWith('st
 
 /** A redirect's Location: an absolute `to` as it is, else the path on this address with a trailing slash, the query,
  *  then any `#fragment` the map names. */
-export function movedLocation(to: string, prefix: string, search: string): string {
+function movedLocation(to: string, prefix: string, search: string): string {
   if (/^https:\/\//.test(to)) return to;
   const [path = '', fragment] = to.split('#');
   return `${prefix}${path ? `/${path}/` : '/'}${search}${fragment ? `#${fragment}` : ''}`;

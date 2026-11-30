@@ -52,7 +52,7 @@ export async function signer(): Promise<Signer> {
 }
 
 /** One of a team's people, as accounts lists them. */
-export type TeamPersonStub = {
+type TeamPersonStub = {
   userId: string;
   name?: string;
   role?: 'admin' | 'member';

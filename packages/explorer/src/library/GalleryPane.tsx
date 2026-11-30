@@ -86,7 +86,7 @@ export function useGallery(host: GalleryHost | undefined) {
   return { loaded, reload, drop };
 }
 
-export type GalleryState = ReturnType<typeof useGallery>;
+type GalleryState = ReturnType<typeof useGallery>;
 
 /** The Gallery on its own, reading its images itself (the editor panel's compact Gallery). */
 export function GalleryPane({

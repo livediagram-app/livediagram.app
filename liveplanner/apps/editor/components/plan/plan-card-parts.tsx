@@ -359,11 +359,11 @@ export function RepeatMark({ color }: { color: string }) {
 
 // A blocked card's badge (docs/specs/026-plan/item-types.md "Blocked By"): a red link and how many of its blockers
 // are open, beside the flag on every size.
-export const BLOCKED_COLOUR = '#dc2626';
+const BLOCKED_COLOUR = '#dc2626';
 // The lighter red a dark card takes: red-600 is about 3.7:1 on a dark card, under AA for the count beside the link.
-export const BLOCKED_COLOUR_ON_DARK = '#f87171';
+const BLOCKED_COLOUR_ON_DARK = '#f87171';
 // The badge's red on a card's fill: whichever of the two reads better, leaned toward white or black where neither reaches 4.5:1 (a coloured theme's card).
-export const blockedColourOn = (card: string): string =>
+const blockedColourOn = (card: string): string =>
   chipInkOn(
     contrastRatio(BLOCKED_COLOUR_ON_DARK, card) > contrastRatio(BLOCKED_COLOUR, card)
       ? BLOCKED_COLOUR_ON_DARK

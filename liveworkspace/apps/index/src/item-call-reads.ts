@@ -53,10 +53,7 @@ export const itemLink = (env: Pick<Env, 'ENVIRONMENT'>, item: Pick<ItemRow, 'app
 
 /** The way into a call: its Space's Participant link, or the Space itself once the link is gone; none once the Space
  *  is. */
-export const spaceLink = (
-  env: Pick<Env, 'ENVIRONMENT'>,
-  row: Pick<CallRow, 'share_code' | 'space_id'>,
-) =>
+const spaceLink = (env: Pick<Env, 'ENVIRONMENT'>, row: Pick<CallRow, 'share_code' | 'space_id'>) =>
   row.space_id === null
     ? ''
     : row.share_code

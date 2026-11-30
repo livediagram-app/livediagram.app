@@ -16,7 +16,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 export const dayOf = (value: unknown): number | undefined =>
   typeof value === 'string' && ISO_DAY.test(value) ? dayNumber(value) : undefined;
 
-export type FeedSpan = { startDay: number; endDay: number; startOnly: boolean };
+type FeedSpan = { startDay: number; endDay: number; startOnly: boolean };
 
 /** A card's event, both days included: Start to Due, Due alone (or a Start after its Due), or a Start alone. Null for
  *  a card with neither. */

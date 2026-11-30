@@ -4,7 +4,7 @@
 import { errorCodeForStatus } from '@liveworkspace/ui/error-words';
 import { pageApp } from './explorer/page-app';
 
-export const ACCOUNT_API = '/api/account';
+const ACCOUNT_API = '/api/account';
 
 export type TeamRole = 'admin' | 'member';
 

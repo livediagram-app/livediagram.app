@@ -41,7 +41,7 @@ function forget(tabId: string): void {
   }
 }
 
-export type SampleDeps = {
+type SampleDeps = {
   load: () => Promise<LoadedSample | null>;
   // The files queued for the tab's store, and when they are all stored.
   enqueue: (tabId: string, entries: readonly PhotoBlobEntry[]) => void;

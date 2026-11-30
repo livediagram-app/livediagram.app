@@ -15,7 +15,7 @@ export {
 } from '@liveworkspace/index-client/browser';
 
 // The window global app/pre-hydration-scripts.ts PLAN_GRANT_BOOT_SCRIPT leaves the early grant on.
-export const PLAN_GRANT_BOOT_GLOBAL = '__lpGrant';
+const PLAN_GRANT_BOOT_GLOBAL = '__lpGrant';
 
 const grants = createItemGrants({
   client: () => indexClient,

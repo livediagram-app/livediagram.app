@@ -29,7 +29,7 @@ type Save = (value: ItemFieldValue | undefined) => void | boolean | Promise<bool
 // More options than this and the list opens with a find field, as a Card field's list does past eight cards.
 export const CHOICE_FILTER_FROM = 8;
 // The list's least width: an option of a few words on a line beside its checkbox, however narrow the field.
-export const CHOICE_LIST_MIN_PX = 260;
+const CHOICE_LIST_MIN_PX = 260;
 
 const ListIcon = lucideGlyph(lucideListChecks, 18);
 

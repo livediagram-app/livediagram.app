@@ -4,12 +4,12 @@
 // id starts with `~`). It holds one storage key, `{ planId, boardId }`, and never a plan schema.
 import type { Env } from '../types';
 
-export const INTAKE_DIRECTORY_KEY = 'intake';
+const INTAKE_DIRECTORY_KEY = 'intake';
 
 export type IntakeEntry = { planId: string; boardId: string };
 
 /** The PLAN_ROOM instance that files a code. */
-export const intakeDirectoryName = (code: string): string => `~mail:${code}`;
+const intakeDirectoryName = (code: string): string => `~mail:${code}`;
 
 type DirectoryStorage = Pick<DurableObjectStorage, 'get' | 'put' | 'delete'>;
 

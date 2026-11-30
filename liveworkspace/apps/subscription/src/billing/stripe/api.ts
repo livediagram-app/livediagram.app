@@ -124,14 +124,6 @@ export type StripeCheckoutSession = {
   metadata: Record<string, string>;
 };
 
-export type StripeInvoice = {
-  id: string;
-  object: 'invoice';
-  /** Older API versions. */
-  subscription?: string | null;
-  parent?: { subscription_details?: { subscription?: string | null } | null } | null;
-};
-
 export type StripeEvent = {
   id: string;
   type: string;

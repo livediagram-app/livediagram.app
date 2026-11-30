@@ -23,7 +23,7 @@ import { DETAIL_KEYS, type DetailKey } from './view-keys';
 // The Detail tabs (liveworkspace/docs/specs/008-telemetry/telemetry.md "The dashboard", The tabs): one area a tab,
 // so each is found by name in the row. Until November 2026 four tabs gathered them as sections (Features, Pages &
 // Help, Community, Health), and an area was a scroll down a long page from its tab.
-export type DetailTab = { key: DetailKey; label: string; icon: ReactNode };
+type DetailTab = { key: DetailKey; label: string; icon: ReactNode };
 
 const TABS: Record<DetailKey, { label: string; icon: ReactNode }> = {
   editing: { label: 'Editing', icon: <PencilGlyph /> },

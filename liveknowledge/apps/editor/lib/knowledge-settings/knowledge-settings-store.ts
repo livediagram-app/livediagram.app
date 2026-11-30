@@ -21,7 +21,7 @@ const NO_LABELS: readonly KnowledgeLabel[] = Object.freeze([]);
 /** AI Editing as the editor holds it (docs/specs/030-knowledgebase/ai-editing.md): the level and the option beside
  *  it, one object until either changes. */
 export type AiEditingChoice = { readonly level: AiEditing; readonly unverifies: boolean };
-export const DEFAULT_AI_EDITING_CHOICE: AiEditingChoice = Object.freeze({
+const DEFAULT_AI_EDITING_CHOICE: AiEditingChoice = Object.freeze({
   level: DEFAULT_AI_EDITING,
   unverifies: false,
 });

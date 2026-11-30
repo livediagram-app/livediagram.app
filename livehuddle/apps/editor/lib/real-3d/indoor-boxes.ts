@@ -4,7 +4,7 @@
 export type Box = { x0: number; y0: number; x1: number; y1: number };
 
 /** The kinds a roof or a ceiling keeps the weather off. */
-export const INDOOR_KINDS: ReadonlySet<string> = new Set(['room', 'corridor', 'office-pod']);
+const INDOOR_KINDS: ReadonlySet<string> = new Set(['room', 'corridor', 'office-pod']);
 
 type Boxed = {
   id?: string;

@@ -12,7 +12,7 @@ const ZOOM_WHEEL_SCALE = 400;
 // How many lens pixels one wheel pixel moves the size.
 const SIZE_WHEEL_RATE = 0.5;
 
-export type LensPlacement = {
+type LensPlacement = {
   // The lens's top-left corner, relative to the canvas surface (<main>).
   left: number;
   top: number;

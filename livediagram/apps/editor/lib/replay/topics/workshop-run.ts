@@ -60,7 +60,7 @@ export const DOTS: readonly (readonly [number, number, string])[] = [
   [5500, 2, 'wib-room-4'],
 ];
 
-export type RunLayout = {
+type RunLayout = {
   readonly notes: readonly StickyElement[];
   readonly timer: ShapeElement;
   readonly vote: ShapeElement;
@@ -72,7 +72,7 @@ export type RunLayout = {
 const FIVE_MINUTES = 5 * 60_000;
 
 /** The countdown the Timer press starts, as startTimer would set it (session.ts TabTimer). */
-export function runningTimer(layout: RunLayout): TabTimer {
+function runningTimer(layout: RunLayout): TabTimer {
   const at = layout.startedAt + TIMER.press;
   return {
     mode: 'countdown',
@@ -84,7 +84,7 @@ export function runningTimer(layout: RunLayout): TabTimer {
 }
 
 /** The dots cast by `ms` into Vote, by idea. */
-export function votesAt(layout: RunLayout, ms: number): Record<string, string[]> {
+function votesAt(layout: RunLayout, ms: number): Record<string, string[]> {
   const votes: Record<string, string[]> = {};
   for (const [at, note, who] of DOTS) {
     if (ms < at) continue;

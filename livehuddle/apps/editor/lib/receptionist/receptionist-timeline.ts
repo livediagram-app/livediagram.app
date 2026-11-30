@@ -229,7 +229,7 @@ const BEHIND_DEPTHS = [BEHIND_DESK, BEHIND_DESK / 2 + 4];
  * Past its back edge first, then, for a desk whose back is against a wall or a piece, the floor inside its box between
  * that edge and the counter's footprint (officeFootprint, the 3D model's while that view draws), halfway across it.
  */
-export function behindDeskSpots(desk: DeskBox & { chairFacing?: SeatFacing }): {
+function behindDeskSpots(desk: DeskBox & { chairFacing?: SeatFacing }): {
   at: Point;
   face: AvatarFacing;
   // The counter's back, level with the spot: no wall may stand between them.

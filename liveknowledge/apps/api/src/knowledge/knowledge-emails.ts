@@ -39,7 +39,7 @@ import { noteReviewsLapsed } from './watch-review';
 const DAY_MS = 86_400_000;
 
 /** What an email route answers: what was sent, or why nothing was. */
-export type KnowledgeEmailOutcome = KnowledgeEmailResult;
+type KnowledgeEmailOutcome = KnowledgeEmailResult;
 
 type OwnedPage = EmailPage & { owner: string; verifiedAt?: number };
 

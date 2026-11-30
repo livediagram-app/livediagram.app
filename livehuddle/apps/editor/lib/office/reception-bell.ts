@@ -48,7 +48,7 @@ let rungAt = 0;
 const rungListeners = createListeners();
 
 /** Point the Ring Bell button at the room (the canvas's call hook), or at nothing. */
-export function setBellRinger(next: ((deskId: string) => void) | null): void {
+function setBellRinger(next: ((deskId: string) => void) | null): void {
   ringer = next;
 }
 

@@ -22,7 +22,7 @@ export const modelDoor =
 
 /** The var only the e2e stack sets (scripts/e2e-stack.mjs): the origin of its stand-in for the providers' APIs.
  *  One var for both: the stand-in tells them apart by the path asked for. */
-export type ModelDoorEnv = { E2E_CLAUDE_STAND_IN?: string };
+type ModelDoorEnv = { E2E_CLAUDE_STAND_IN?: string };
 
 // The stand-in's origin, or undefined for anything that is not plain HTTP on a port of this machine's loopback: a
 // value that names another host (a deployment given the var by mistake, or on purpose) is ignored, so the door stays

@@ -31,9 +31,6 @@ const IDLE: ReplayState = Object.freeze({
   dock: null,
 });
 
-// A demo element's id starts with this, so the fade (globals.css) can tell it from the person's own.
-export const DEMO_ID_PREFIX = 'wib-';
-
 let state: ReplayState = IDLE;
 const listeners = createListeners();
 const selection = createSelectionStore();

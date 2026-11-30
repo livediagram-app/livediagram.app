@@ -7,7 +7,7 @@ export type SlashPicks = Readonly<Record<string, { weight: number; at: number }>
 
 export const SLASH_RECENT_KEY = 'liveknowledge:v2:slash-recent';
 /** How many entries Recent shows. */
-export const SLASH_RECENT_MAX = 3;
+const SLASH_RECENT_MAX = 3;
 // A pick a day old weighs half: picks halve each day.
 const HALF_LIFE_MS = 24 * 60 * 60 * 1000;
 // Entries kept in storage, so the record never grows past the catalogue.

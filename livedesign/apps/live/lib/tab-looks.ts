@@ -46,7 +46,7 @@ export type TabLook = {
 };
 
 /** The finishes that read as drawn by hand: a wireframe's sketch, not a logo's or a photo's finished art. */
-export const HAND_DRAWN_FINISHES: readonly Finish[] = ['sketch', 'marker'];
+const HAND_DRAWN_FINISHES: readonly Finish[] = ['sketch', 'marker'];
 
 /** Whether a look suits a logo or a photo page: no hand-drawn finish (Tab Style's look filter there). */
 export const suitsFinishedArt = (look: Pick<TabLook, 'finish'>): boolean =>

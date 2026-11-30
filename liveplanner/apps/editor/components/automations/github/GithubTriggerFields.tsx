@@ -21,7 +21,7 @@ import type { AutomationsScope } from '../automations-client';
 
 type GithubTrigger = Extract<AutomationTrigger, { kind: GithubTriggerKind }>;
 
-export const GITHUB_CARDS_NOTE =
+const GITHUB_CARDS_NOTE =
   'Runs once on each card the pull request links: by a Pull Request field, a Link field, or its title or body naming the card, like “Work Tracker #12”.';
 
 /** The Repositories chips' choices: each repository the plan hears, then each the trigger names that it no longer

@@ -10,7 +10,7 @@
 import type { OutlineFont } from './glyph-paths';
 
 /** The settings a face is drawn at. */
-export type FaceSettings = { weight: number; size: number };
+type FaceSettings = { weight: number; size: number };
 
 type Point = { x: number; y: number; onCurve: boolean; endContour: boolean; copy(): Point };
 type DecodedGlyph = {

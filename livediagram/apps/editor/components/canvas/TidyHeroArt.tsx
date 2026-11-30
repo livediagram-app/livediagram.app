@@ -11,7 +11,7 @@ import {
 } from '@liveworkspace/ui/dialog-hero';
 
 /** Lines brought level under a sparkle, in the accent. */
-export const TIDY_GLYPH = (
+const TIDY_GLYPH = (
   <g
     fill="none"
     stroke="var(--hero-accent)"

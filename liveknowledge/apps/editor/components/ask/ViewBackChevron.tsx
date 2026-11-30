@@ -16,7 +16,7 @@ import {
 } from '@/lib/knowledge-ask/knowledge-view';
 
 /** The name the chevron says it goes back to: the view's tab name. */
-export const viewName = (view: KnowledgeView): string =>
+const viewName = (view: KnowledgeView): string =>
   KNOWLEDGE_VIEWS.find((v) => v.view === view)!.label;
 
 export function ViewBackChevron() {

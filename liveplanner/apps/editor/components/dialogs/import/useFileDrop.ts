@@ -6,7 +6,7 @@
 // go, and the browser never opens the file in its place.
 import { useRef, useState, type DragEvent } from 'react';
 
-export type FileDrop = {
+type FileDrop = {
   over: boolean;
   handlers: {
     onDragEnter: (e: DragEvent) => void;

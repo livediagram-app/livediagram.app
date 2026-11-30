@@ -41,7 +41,7 @@ const TAB_LABELS: Record<Tab, string> = {
 };
 
 // What the picker hands back: the stored picture, and a Search pick's credit line.
-export type FormPicked = { id: string; credit?: string };
+type FormPicked = { id: string; credit?: string };
 
 export function FormImagePicker({
   title,

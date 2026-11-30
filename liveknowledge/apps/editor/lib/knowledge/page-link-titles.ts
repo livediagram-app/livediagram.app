@@ -4,7 +4,7 @@
 // the link and gives it a live link's look, in the brand's colour (page-link-colour.ts). A link no rule names keeps
 // the base look: "Deleted Page", struck through, in the writing's own ink and inert. So a rename shows in every link at once with no change to any writing, and typing costs nothing.
 
-export type LinkedPage = { id: string; name: string };
+type LinkedPage = { id: string; name: string };
 
 const UNTITLED = 'Untitled Page';
 

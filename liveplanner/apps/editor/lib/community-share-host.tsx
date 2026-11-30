@@ -36,10 +36,7 @@ export const trackCommunity: CommunityTrack = (action, type) => {
   }
 };
 
-export function liveplannerCommunityClient(
-  ownerId: string,
-  projectId: string,
-): CommunityOwnerClient {
+function liveplannerCommunityClient(ownerId: string, projectId: string): CommunityOwnerClient {
   return {
     get: () => apiGetCommunityPost(ownerId, projectId),
     publish: (input) => apiPublishCommunityPost(ownerId, projectId, input),

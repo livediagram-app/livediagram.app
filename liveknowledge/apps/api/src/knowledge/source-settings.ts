@@ -5,13 +5,13 @@ import { putSetting, readSetting, type SqlStatement } from '@liveknowledge/knowl
 import type { DocumentEnv } from '../types';
 import { rowsOf } from './knowledge-db';
 
-export const SETTING_SOURCES_CONNECTED = 'sources_connected';
-export const SETTING_SOURCES_FOLDER = 'sources_folder';
-export const SETTING_SOURCES_FOLDER_NAME = 'sources_folder_name';
+const SETTING_SOURCES_CONNECTED = 'sources_connected';
+const SETTING_SOURCES_FOLDER = 'sources_folder';
+const SETTING_SOURCES_FOLDER_NAME = 'sources_folder_name';
 /** A folder's name is kept for AI Settings to show, cut to the index's title length. */
-export const SOURCE_FOLDER_NAME_MAX = 200;
+const SOURCE_FOLDER_NAME_MAX = 200;
 
-export type SourceSettings = {
+type SourceSettings = {
   connected: boolean;
   folderId: string | null;
   folderName: string | null;

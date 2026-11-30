@@ -7,7 +7,7 @@
 import { Button, GithubMarkIcon } from '@liveplanner/ui';
 import { ToolFooterButton } from '@liveworkspace/ui';
 
-export const GITHUB_BUTTON_NAME = 'GitHub Connection';
+const GITHUB_BUTTON_NAME = 'GitHub Connection';
 
 export function GithubButton({
   phone,

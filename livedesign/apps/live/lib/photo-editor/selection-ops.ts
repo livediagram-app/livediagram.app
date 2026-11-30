@@ -27,9 +27,9 @@ import { refineMask, withinZone, type MaskRefine } from './select-and-mask';
 import { rasterizeText } from './text-raster';
 
 // Subject works on the composite at up to this many px on its longer side (photo-tools.md).
-export const SUBJECT_WORK_SIDE = 1024;
+const SUBJECT_WORK_SIDE = 1024;
 // The boundary band re-decided at full size after the subject is scaled up, px.
-export const SUBJECT_REFINE_RADIUS = 6;
+const SUBJECT_REFINE_RADIUS = 6;
 
 const whole = (s: PhotoSession) => ({ x: 0, y: 0, width: s.photo.width, height: s.photo.height });
 
@@ -108,7 +108,7 @@ export function selectColourRange(
 
 /** Subject: GrabCut on the composite (or `layerId`'s pixels) at the work size, scaled up, its
  *  boundary re-decided at full size and feathered 1 px. */
-export async function subjectMask(s: PhotoSession, layerId?: string): Promise<Mask8 | null> {
+async function subjectMask(s: PhotoSession, layerId?: string): Promise<Mask8 | null> {
   const { width: W, height: H } = s.photo;
   const layer = layerId ? s.layer(layerId) : undefined;
   const pic =

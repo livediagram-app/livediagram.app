@@ -20,7 +20,7 @@ const BED_HALF_BODY = 28;
  */
 const BEHIND = [2, 6, 11, 16, 21];
 
-export type SeatSurface = {
+type SeatSurface = {
   height: number;
   lying: boolean;
   /** How far behind the feet (canvas px) the hips go: short of the seat's back, so the back never runs through them. */

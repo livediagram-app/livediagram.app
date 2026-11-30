@@ -20,7 +20,7 @@ import type { ItemRow } from './rows';
 
 type Link = { id: string; code: string; host: ItemRow; target: ItemRow; level: Level };
 
-export type KitConnections = { made: number; failed: number };
+type KitConnections = { made: number; failed: number };
 
 const key = (host: string, target: string) => `${host}>${target}`;
 

@@ -19,7 +19,7 @@ export function nudgeIdentity(
   return presence.key ? `k:${presence.key}` : `s:${presence.id}`;
 }
 
-export type NudgeDecision =
+type NudgeDecision =
   | { kind: 'deliver' }
   | { kind: 'refuse'; retryInMs: number }
   /** Not answered: to yourself, to nobody in the room, or from a session the room cannot place. */

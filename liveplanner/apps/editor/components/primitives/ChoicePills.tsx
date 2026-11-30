@@ -11,7 +11,7 @@ const ON =
 const OFF =
   'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800';
 
-export type ChoicePill = { id: string; label: string; icon?: ReactNode; aside?: ReactNode };
+type ChoicePill = { id: string; label: string; icon?: ReactNode; aside?: ReactNode };
 
 export function ChoicePills({
   label,

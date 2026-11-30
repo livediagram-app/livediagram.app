@@ -22,7 +22,7 @@ type Shared = {
 };
 
 /** The code in the address (`?c=`), or null when there is none in shape. */
-export function walkthroughCodeFrom(search: string): string | null {
+function walkthroughCodeFrom(search: string): string | null {
   const code = new URLSearchParams(search).get('c');
   return code && /^[A-Za-z0-9_-]{22}$/.test(code) ? code : null;
 }

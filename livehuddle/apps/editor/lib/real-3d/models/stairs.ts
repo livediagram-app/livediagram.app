@@ -4,7 +4,7 @@
 import { mix, type ModelTable } from './kit';
 
 /** The flight's top (the landing), in canvas px as built: about two thirds of a wall, so it reads as a climb. */
-export const STAIRS_RISE = 70;
+const STAIRS_RISE = 70;
 const STEPS = 8;
 const STONE = 0xd6cfc2;
 const STONE_DARK = 0xa59c8c;

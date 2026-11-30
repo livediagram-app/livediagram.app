@@ -21,16 +21,16 @@ import {
 } from './realtime-usage';
 
 export const CALLS_BUDGET_KEY = 'calls-budget';
-export const DEFAULT_AUDIO_ONLY_AT_USD = 10;
-export const DEFAULT_OFF_AT_USD = 25;
+const DEFAULT_AUDIO_ONLY_AT_USD = 10;
+const DEFAULT_OFF_AT_USD = 25;
 
 export type BudgetLevel = 'none' | 'audio-only' | 'off';
-export type BudgetThresholds = { audioOnlyAtUsd: number; offAtUsd: number };
+type BudgetThresholds = { audioOnlyAtUsd: number; offAtUsd: number };
 
 /** The highest level this month has tripped, so a later poll at the same level stays quiet. */
 export type TripRecord = { month: string; level: BudgetLevel; costUsd: number; at: string };
 
-export type PollOutcome = 'inert' | 'failed' | 'below' | 'already' | 'tripped';
+type PollOutcome = 'inert' | 'failed' | 'below' | 'already' | 'tripped';
 
 const LEVEL_RANK: Record<BudgetLevel, number> = { none: 0, 'audio-only': 1, off: 2 };
 

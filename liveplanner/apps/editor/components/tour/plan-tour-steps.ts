@@ -232,7 +232,7 @@ export function a1Range(from: string, to: string): string[] {
 }
 
 // A challenge, with the cells that glow while it is current.
-export type SheetMission = Mission<PracticeSheetCtx> & { cells: readonly string[] };
+type SheetMission = Mission<PracticeSheetCtx> & { cells: readonly string[] };
 
 // The five challenges, in order (plan-tour.md "Sheets: Five Small Wins"). `touch`: the fill hint for a finger.
 export function sheetMissions(touch: boolean): SheetMission[] {

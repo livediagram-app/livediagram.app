@@ -12,7 +12,7 @@ import { connectedTabViewOf } from '@liveworkspace/workbench/components/connect/
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 /** How many asks of the index run at once. */
-export const CONNECTED_ROW_ASKS = 4;
+const CONNECTED_ROW_ASKS = 4;
 /** How many knowledgebases' answers are kept. */
 export const CONNECTED_ROW_STORES = 8;
 

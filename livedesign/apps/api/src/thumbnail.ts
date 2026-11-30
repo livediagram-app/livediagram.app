@@ -128,7 +128,7 @@ export async function renderTabSvg(
 // A tab with every instance drawn as its main (docs/specs/009-elements/components.md "Exports, thumbnails and
 // agents"): the mains it uses read from the design's library, then expanded as every export expands them. A tab
 // without an instance is returned as it is, with no read.
-export async function withInstancesExpanded(env: DesignEnv, tab: Tab): Promise<Tab> {
+async function withInstancesExpanded(env: DesignEnv, tab: Tab): Promise<Tab> {
   const ids = componentRefIds(tab.elements);
   if (ids.length === 0) return tab;
   const library = libraryOf(await readComponentsById(env, ids));

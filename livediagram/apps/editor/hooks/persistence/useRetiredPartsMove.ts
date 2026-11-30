@@ -15,7 +15,7 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 // raw record (localPartsBody); a failure keeps that document's record and its set-aside copy exactly as they were.
 
 export type RetiredPartsRow = { id: string; name: string };
-export type MovedPart = { app: MigrationApp; url: string };
+type MovedPart = { app: MigrationApp; url: string };
 export type MovedDocument = { id: string; name: string; parts: MovedPart[] };
 
 export type RetiredPartsPhase =
@@ -27,7 +27,7 @@ export type RetiredPartsPhase =
 // What a document is called in the list when it never had a name.
 const UNNAMED = 'Untitled canvas';
 
-export async function loadRetiredPartsRows(): Promise<RetiredPartsRow[]> {
+async function loadRetiredPartsRows(): Promise<RetiredPartsRow[]> {
   const records = await listRetiredParts();
   return records
     .map((r) => ({ id: r.id, name: r.name?.trim() || UNNAMED }))

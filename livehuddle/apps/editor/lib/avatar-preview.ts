@@ -16,7 +16,7 @@ export type AvatarPreview =
   | { kind: 'reaction'; id: Reaction; label: string };
 
 /** What the card draws: the character, its status, the move or burst playing, and the caption under it. */
-export type AvatarPreviewView = {
+type AvatarPreviewView = {
   config: AvatarConfig;
   status: AvatarStatus | null;
   behaviour: AvatarReactionKind | null;
@@ -61,7 +61,7 @@ export function previewView(
 }
 
 /** Two previews of the same option. */
-export function samePreview(a: AvatarPreview | null, b: AvatarPreview | null): boolean {
+function samePreview(a: AvatarPreview | null, b: AvatarPreview | null): boolean {
   if (a === b) return true;
   if (!a || !b || a.kind !== b.kind || a.label !== b.label) return false;
   return true;

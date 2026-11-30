@@ -6,7 +6,7 @@ import { answerParts } from '../answer-parts';
 
 export type LiteInline =
   { kind: 'text'; text: string; b?: true; code?: true } | { kind: 'cite'; number: number };
-export type LiteBlock =
+type LiteBlock =
   | { kind: 'paragraph'; heading: boolean; inline: LiteInline[] }
   | { kind: 'list'; ordered: boolean; items: LiteInline[][] };
 

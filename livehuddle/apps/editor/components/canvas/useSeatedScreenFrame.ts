@@ -14,7 +14,7 @@ import { meetingLive } from '@/lib/office/meeting-live';
 import { screenAhead, seatedScreenFrame, type FrameBox } from '@/lib/office/seated-screen-frame';
 
 /** The glide out to the Screen on sitting down, in ms: unhurried, as the character settles. */
-export const SEATED_FRAME_GLIDE_MS = 600;
+const SEATED_FRAME_GLIDE_MS = 600;
 // A zoom within this of the one the frame set is still the frame's (the store rounds nothing, but a float compare
 // would be brittle).
 const SAME_ZOOM = 0.001;

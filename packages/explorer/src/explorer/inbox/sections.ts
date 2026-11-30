@@ -57,7 +57,7 @@ export const AUTOMATION_REASON: InboxReason = { kind: 'automation', label: 'Auto
 /** A suggested edit's reason. */
 export const SUGGESTION_REASON: InboxReason = { kind: 'suggestion', label: 'Suggested an edit' };
 /** Each update kind's word, as a row's status says it. */
-export const UPDATE_KIND_LABEL: Record<UpdateKind, string> = {
+const UPDATE_KIND_LABEL: Record<UpdateKind, string> = {
   saved: 'Edited',
   review_due: 'Verification Lapsed',
   approved: 'Approved',
@@ -83,19 +83,6 @@ export const formReason = (unseen: number): InboxReason => ({
 //
 // Each entry carries what the row, the reading pane, the filters and the keyboard need, worked out once per read
 // rather than per render.
-
-/** What a row is, as the telemetry names it (`Activity·Selected`). */
-export type InboxEntryKind =
-  | 'Action'
-  | 'Card'
-  | 'Thread'
-  | 'CardThread'
-  | 'FormResponses'
-  | 'AccessRequest'
-  | 'Suggestion'
-  | 'Update'
-  | 'CallInvite'
-  | 'AutomationNotice';
 
 export type InboxActionEntry = {
   key: string;
@@ -214,7 +201,7 @@ export function isInboxFilter(v: unknown): v is InboxFilter {
   return typeof v === 'string' && (INBOX_FILTERS as readonly string[]).includes(v);
 }
 
-export function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> {
+function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> {
   switch (e.kind) {
     case 'Action':
     case 'Card':

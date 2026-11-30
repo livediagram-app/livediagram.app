@@ -38,7 +38,7 @@ export function mergeLcov(text, into) {
 }
 
 /** Every lcov.info under `dir`. */
-export function lcovFiles(/** @type {string} */ dir) {
+function lcovFiles(/** @type {string} */ dir) {
   /** @type {string[]} */
   const out = [];
   for (const entry of readdirSync(dir)) {

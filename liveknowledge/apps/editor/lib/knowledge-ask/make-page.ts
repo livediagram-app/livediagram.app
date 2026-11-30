@@ -17,7 +17,7 @@ import { answerMarkdown, answerWithoutMarkers } from './answer-parts';
 /** The first line of a page drafted for a gap. */
 export const DRAFT_MARK = 'Draft, Not Verified';
 
-export type MadePage = { ok: true; id: string; title: string } | { ok: false; reason: string };
+type MadePage = { ok: true; id: string; title: string } | { ok: false; reason: string };
 
 type PageEditor = Pick<EditorContextValue, 'tabs' | 'activeTab' | 'commitTabs' | 'markTabLoaded'>;
 

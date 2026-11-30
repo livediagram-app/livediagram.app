@@ -5,7 +5,6 @@
 
 import {
   boardSquares,
-  GARDEN_STAGES,
   gardenStage,
   isPiecePlay,
   type BoardGame,
@@ -38,7 +37,7 @@ const PETALS: readonly Rgb[] = [0xf472b6, 0xfacc15, 0xf97316, 0xa78bfa, 0xf472b6
 const CAN = 0x0ea5e9;
 
 /** The board's square, in canvas px before the rise, and its top's height over the floor. */
-export const CHESS_SQUARE = 6;
+const CHESS_SQUARE = 6;
 const BOARD = CHESS_SQUARE * 8;
 
 function playOf(c: ModelContext, kind: string): PiecePlay | null {
@@ -351,15 +350,9 @@ function gardenBed(m: Builder, c: ModelContext): void {
   m.tube([cx + 2.5, cy, 6], [cx + 2.5, cy, 9], 0.5, CAN, { segments: 4 });
 }
 
-/** The stage thresholds, kept with the models for the sheet's labels. */
-export const GARDEN_STAGE_MINUTES = GARDEN_STAGES;
-
 export const GATHERING_MODELS: ModelTable = {
   'chess-table': chessTable,
   balloons: (m, c) => balloons(m, c),
   'karaoke-mic': karaokeMic,
   'garden-bed': gardenBed,
 };
-
-/** The Balloons without their balloons: what stays while a burst's confetti plays (moment-acts-gathering.ts). */
-export const balloonsWeightOnly = (m: Builder, c: ModelContext) => balloons(m, c, false);

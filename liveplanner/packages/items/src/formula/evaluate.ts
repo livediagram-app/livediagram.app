@@ -16,7 +16,7 @@ import {
   type FormulaValue,
 } from './values';
 
-export interface EvalEnv {
+interface EvalEnv {
   // A field's value on the card by its stored id; fails (FormulaFail) for one it can't read.
   read: (id: string) => FormulaValue;
   today: () => FormulaDate;

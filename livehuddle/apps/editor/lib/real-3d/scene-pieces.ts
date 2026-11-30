@@ -49,7 +49,7 @@ const FORWARD: Record<string, readonly [number, number]> = {
 };
 
 /** A seat's facing (the way its sitter faces on the canvas) as the model's frame sees it, turned back by its yaw. */
-export function facingInFrame(f: { yaw: number }, facing: string): string {
+function facingInFrame(f: { yaw: number }, facing: string): string {
   const [dx, dy] = FORWARD[facing] ?? [0, 1];
   const c = Math.cos(f.yaw);
   const s = Math.sin(f.yaw);
@@ -212,7 +212,7 @@ function append(dst: number[], src: readonly number[], lift = 0): void {
 }
 
 /** A piece's fabric or body colour (its drawing's wash), as its model is painted. */
-export function pieceFabric(el: Extract<Element, { type: 'shape' }>): string {
+function pieceFabric(el: Extract<Element, { type: 'shape' }>): string {
   const box = el as unknown as { fillColor?: string };
   return isSeatingShape(el.shape)
     ? seatFabric(el.shape, box.fillColor)

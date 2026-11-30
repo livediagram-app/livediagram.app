@@ -126,7 +126,7 @@ export const EXPORT_DELEGATE = 'export';
 // The account an app's server acts for, or null when the request names none. A request that names one without
 // the app's key, or names a guest or a malformed id, is refused rather than read as nobody. The Drive mirror's
 // service naming a guest is `guest` (403): its key is right, the person can't be mirrored.
-export async function delegatedPersonOf(
+async function delegatedPersonOf(
   request: Request,
   env: Env,
 ): Promise<Person | null | 'refused' | 'guest'> {

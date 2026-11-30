@@ -145,7 +145,7 @@ export async function readDesignTabs(
 
 // What a create or a first open writes about the design (startDesign, upsertDesignMeta). A started design keeps its
 // owner, team, provenance and intent; only its name and last save move after.
-export type DesignStart = {
+type DesignStart = {
   name: string;
   ownerId: string;
   teamId: string | null;

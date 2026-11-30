@@ -7,7 +7,7 @@
 import type { CSSProperties } from 'react';
 
 /** What a token mixes: a stop of the brand ramp, or a slate stop as it is. */
-export type HeroInk =
+type HeroInk =
   | { brand: number; share: number; into: 'ground' }
   | { slate: number }
   | { ground: true }
@@ -17,7 +17,7 @@ export type HeroTokenName =
   'paper' | 'soft' | 'wash' | 'faint' | 'line' | 'mark' | 'accent' | 'plate' | 'ink' | 'muted';
 
 /** A token's recipe in light and in dark. */
-export type HeroRecipe = { light: HeroInk; dark: HeroInk };
+type HeroRecipe = { light: HeroInk; dark: HeroInk };
 
 // The ground a dialog's panel paints (Dialog.tsx: bg-white, dark:bg-slate-900).
 const GROUND = { light: 'white', dark: 'var(--color-slate-900)' } as const;

@@ -138,7 +138,7 @@ export function askSourceItemOf(passage: FoundPassage): AskSourceItem | undefine
 }
 
 /** Gaps a likely look is made for at most, after one answer. */
-export const LIKELY_GAPS_MAX = 3;
+const LIKELY_GAPS_MAX = 3;
 
 /** After an answer left gaps (insights.md "Likely answered elsewhere"): for each, the first item the asker can open
  *  whose name holds its words and that is not a source yet, kept beside the question. One index call a gap, at most

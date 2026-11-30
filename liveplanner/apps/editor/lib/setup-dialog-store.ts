@@ -69,7 +69,7 @@ export function usePlacedHere(key: string): boolean {
 
 // What was picked in a dialog closed before it finished (its step and choices), to start from when it opens again
 // this session. Bounded: the oldest goes past SETUP_DRAFTS_MAX (a person sets up a handful of things at a time).
-export const SETUP_DRAFTS_MAX = 20;
+const SETUP_DRAFTS_MAX = 20;
 const drafts = new Map<string, unknown>();
 
 export function saveSetupDraft(key: string, draft: unknown): void {

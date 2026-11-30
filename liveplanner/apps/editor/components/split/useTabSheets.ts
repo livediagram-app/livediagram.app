@@ -12,7 +12,7 @@ type SheetsChunk = {
   drawing: typeof import('@/lib/export-plan/plan-export-sheets').sheetDrawingFor;
 };
 
-export type TabSheets = {
+type TabSheets = {
   // The tab as drawn: a Sheet tab grown to its filled cells, any other tab as it is.
   tab: Tab;
   // Each Sheet's window of cells, by sheet id.

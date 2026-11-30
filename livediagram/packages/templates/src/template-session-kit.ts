@@ -13,7 +13,7 @@ import type { TemplateKind } from './templates';
 
 // The kit's place: this far right of the board, this wide, its rows this far apart.
 export const KIT_GAP = 56;
-export const KIT_W = 400;
+const KIT_W = 400;
 const KIT_HEAD_H = 36;
 const KIT_ROW_GAP = 16;
 

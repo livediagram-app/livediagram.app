@@ -36,7 +36,7 @@ export const WALKS: Record<'you' | 'sam', readonly [number, number]> = {
 };
 
 // The build, overlapping: floor, the walls round the room, the door, the name band, the furniture.
-export const FLOOR_IN = 3;
+const FLOOR_IN = 3;
 // Each wall's draw window, drawn clockwise from the top-left corner in quick overlapping strokes. `origin` is the end it grows from.
 export const WALLS = [
   { id: 'top', x: 0, y: 0, w: ROOM.w, h: ROOM.wall, axis: 'X', origin: '0px 0px', at: [0, 2.5] },
@@ -81,8 +81,8 @@ export const WALLS = [
     at: [3.5, 6],
   },
 ] as const;
-export const POSTS_AT = 2;
-export const BAND_AT = 5;
+const POSTS_AT = 2;
+const BAND_AT = 5;
 // Furniture pops in one piece after another, while the people are already on their way in.
 export const PIECES = {
   rug: 5,
@@ -94,7 +94,7 @@ export const PIECES = {
 } as const;
 export const DOOR_OPEN: readonly [number, number] = [3, 8];
 // Seated across the table, they meet: the ring, then each talks in turn.
-export const RING_IN = 39;
+const RING_IN = 39;
 export const TALK: Record<'you' | 'sam', readonly [number, number]> = {
   you: [41, 58],
   sam: [57, 76],

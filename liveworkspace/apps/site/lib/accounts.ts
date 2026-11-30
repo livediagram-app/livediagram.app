@@ -7,7 +7,7 @@ import { isSameSitePath } from '@liveworkspace/auth-client/return-path';
 import { appOfAnyOrigin } from '@liveworkspace/sites';
 import { ACCOUNTS_ON_APP_PATH } from '@liveworkspace/sites/workspace-proxy';
 
-export const ACCOUNTS_API = '/api/auth';
+const ACCOUNTS_API = '/api/auth';
 
 /** Whether this page is being served under an app's own address rather than liveworkspace.app's. */
 export function onAppAddress(origin: string = currentOrigin()): boolean {
@@ -34,7 +34,7 @@ export interface SignInOptions {
   googleOnApps: boolean;
 }
 
-export interface CallResult {
+interface CallResult {
   ok: boolean;
   status: number;
   // The response's JSON, or {} when it had none.
@@ -109,7 +109,7 @@ export const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // it's a path on this site. Anything else (another origin, `//host`, a backslash trick, a tab or newline,
 // which a browser drops so `/<tab>/host` becomes `//host`) is ignored, so the parameter can't send anyone
 // off-site.
-export const RETURN_PARAM = 'return';
+const RETURN_PARAM = 'return';
 
 export function returnPath(search: string): string | null {
   const path = new URLSearchParams(search).get(RETURN_PARAM);
@@ -138,7 +138,7 @@ export function signUpHref(here: string, origin: string = currentOrigin()): stri
 // `next`, the app's callback. The hash of a nonce liveworkspace.app gave this browser rides in the query
 // (`handoff=`); it is kept for the tab, so a consent step after signing in still has it.
 
-export const HANDOFF_PARAM = 'handoff';
+const HANDOFF_PARAM = 'handoff';
 const HANDOFF_KEY = 'liveworkspace:handoff';
 const BIND = /^[A-Za-z0-9_-]{43}$/;
 

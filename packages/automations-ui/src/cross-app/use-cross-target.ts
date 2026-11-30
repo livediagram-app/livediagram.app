@@ -11,7 +11,7 @@ import type { AutomationTargetDescription, IndexClient } from '@liveworkspace/in
 // Enough for every target a rule's five steps may name, twice over.
 export const TARGET_CACHE_MAX = 10;
 
-export type CrossTarget =
+type CrossTarget =
   | { state: 'none' }
   | { state: 'loading' }
   | { state: 'ready'; target: AutomationTargetDescription }

@@ -39,14 +39,14 @@ export interface TemplateEdit {
   clear?: readonly string[];
 }
 
-export interface TemplateChanges {
+interface TemplateChanges {
   templates?: readonly TemplateInput[];
   addTemplates?: readonly TemplateInput[];
   editTemplates?: readonly TemplateEdit[];
   removeTemplates?: readonly string[];
 }
 
-export interface TemplateNaming {
+interface TemplateNaming {
   statuses: readonly PlanStatusName[];
   items: readonly Item[];
 }

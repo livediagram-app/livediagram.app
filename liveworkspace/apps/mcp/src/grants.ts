@@ -10,7 +10,7 @@ export async function tokenKey(token: string): Promise<string> {
 }
 
 /** The apps a grant names, as far as they are apps; null when it names none (then every app). */
-export function grantedApps(value: unknown): AppSpec[] | null {
+function grantedApps(value: unknown): AppSpec[] | null {
   if (!Array.isArray(value)) return null;
   const specs = APPS.filter((spec) => value.includes(spec.app));
   return specs.length > 0 ? specs : null;

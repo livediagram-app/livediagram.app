@@ -13,7 +13,7 @@ const T = TEAM_UTILITY_TONES;
 const c = parseColour;
 
 /** Where a Focus Light stands: on a Desk's top, as the Desk Lamp does. */
-export const FOCUS_LIGHT_DESK_Z = KIND_HEIGHT.desk!;
+const FOCUS_LIGHT_DESK_Z = KIND_HEIGHT.desk!;
 /** The dome's middle and radius, as built (before the scene's rise): where the lit dome is drawn over it. */
 export const FOCUS_LIGHT_DOME_Z = FOCUS_LIGHT_DESK_Z + 10;
 export const FOCUS_LIGHT_DOME_R = 4.4;
@@ -61,7 +61,7 @@ const BOARD_ASPECT = 1.6;
  * built under RISE), never taller than the Medium's 80, its middle at the Medium's, so a small board hangs at the same
  * eye height and a wide one stays under the wall's top.
  */
-export function appBoardSpan(W: number): { z0: number; z1: number } {
+function appBoardSpan(W: number): { z0: number; z1: number } {
   const h = Math.max(24, Math.min(BOARD_H, (W - 8) / BOARD_ASPECT / RISE));
   const mid = BOARD_Z0 + BOARD_H / 2;
   return { z0: mid - h / 2, z1: mid + h / 2 };

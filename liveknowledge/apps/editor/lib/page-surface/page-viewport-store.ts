@@ -8,7 +8,7 @@ import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 import type { Point, View, ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import { sameView } from './page-lock';
 
-export type PageViewportStore = ViewportStore & {
+type PageViewportStore = ViewportStore & {
   /** The fixed view (the lock), and a subscription that fires only when it changes: never on a scroll. */
   lock: () => View;
   subscribeLock: (listener: () => void) => () => void;

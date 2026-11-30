@@ -11,7 +11,7 @@ import { articleSchema } from '@/lib/article/article-schema';
 
 export type PageLinkQuery = { active: false } | { active: true; from: number; query: string };
 
-export const PAGE_LINK_QUERY_MAX = 60;
+const PAGE_LINK_QUERY_MAX = 60;
 const TRIGGER = '[[';
 
 export type PageLinkBridge = {
@@ -193,7 +193,7 @@ export function pageLinkPlugin(bridge: PageLinkBridge): Plugin<PageLinkQuery> {
 
 /** A link to `page` put over `from`..`to`, the caret after it. `text` is the words stored with it (the page's
  *  title when it was linked); what shows is always the page's current title. */
-export function insertPageLink(
+function insertPageLink(
   view: EditorView,
   page: string,
   text: string,

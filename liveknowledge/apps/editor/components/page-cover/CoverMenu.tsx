@@ -73,7 +73,7 @@ export function useCoverMenu() {
   };
 }
 
-export type CoverMenuState = ReturnType<typeof useCoverMenu>;
+type CoverMenuState = ReturnType<typeof useCoverMenu>;
 
 export function CoverMenu({
   menu,

@@ -24,7 +24,7 @@ function Kbd({ children }: { children: string }) {
 
 const MAX = { px: 200 };
 
-export type PageCommentComposerProps = {
+type PageCommentComposerProps = {
   /** "Add a comment...", "Reply..." */
   placeholder: string;
   /** The button's word: Comment, Reply, Save. */

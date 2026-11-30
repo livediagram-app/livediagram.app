@@ -101,7 +101,7 @@ import {
 } from '@livediagram/agent-verbs/mcp';
 
 // A template builds its own boxes and arrows, so a graph or Mermaid beside it has no place to go.
-export const TEMPLATE_OR_GRAPH =
+const TEMPLATE_OR_GRAPH =
   'Provide "template" or a "graph" / "mermaid", not both: a template builds its own boxes and arrows. Start ' +
   'from the template and change it with update_document, or give the graph alone.';
 

@@ -6,7 +6,7 @@ import type { FlowCard } from '@liveplanner/items';
 import type { PlanEnv } from '../types';
 
 // One kept move: at `at`, card `itemId` went from status `from` to status `to` (null for none).
-export type FlowMoveRow = { itemId: string; at: number; from: string | null; to: string | null };
+type FlowMoveRow = { itemId: string; at: number; from: string | null; to: string | null };
 
 // Every move kept since `since` (ms), oldest first. The `instr` skips the JSON walk of each entry holding no move
 // (most hold a field change), so the statement walks only the entries that moved a card.

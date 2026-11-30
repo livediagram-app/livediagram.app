@@ -3,7 +3,7 @@
 
 import type { OwnerScope } from '@liveworkspace/subscription';
 
-export type StripeCustomerRow = {
+type StripeCustomerRow = {
   owner: OwnerScope;
   customer: string | null;
   open_checkout: string | null;

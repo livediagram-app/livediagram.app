@@ -53,7 +53,7 @@ export const createLabels = (kit: Kit) => ({
 });
 
 /** The run's outcome: every part and connection made, some, or no part at all. */
-export type RunOutcome = 'ready' | 'partial' | 'none';
+type RunOutcome = 'ready' | 'partial' | 'none';
 
 export function runOutcome(run: KitRun): RunOutcome {
   if (run.complete) return 'ready';

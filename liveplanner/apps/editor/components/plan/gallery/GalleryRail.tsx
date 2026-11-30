@@ -10,7 +10,7 @@ import { CountBadge } from '@liveplanner/ui';
 
 export type RailEntry = { key: string; title: string; icon: ReactNode; count: number };
 
-export type RailGroup = { heading?: string; entries: readonly RailEntry[] };
+type RailGroup = { heading?: string; entries: readonly RailEntry[] };
 
 export function GalleryRail({
   label,

@@ -8,7 +8,7 @@ import type { AutomationsPlumbing } from '@liveworkspace/automations-ui/kit';
 import { track } from '@/lib/telemetry';
 import { PLAN_AUTOMATIONS_CLIENT } from './plan-client';
 
-export const PLAN_AUTOMATIONS_WORDS: AutomationsPlumbing['words'] = {
+const PLAN_AUTOMATIONS_WORDS: AutomationsPlumbing['words'] = {
   item: 'plan',
   subject: 'card',
   toolLine: 'Rules that act on cards for you.',

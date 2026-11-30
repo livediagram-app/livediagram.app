@@ -47,7 +47,7 @@ function pulse(ctx: BaseAudioContext): PeriodicWave {
 }
 
 /** A reverb's impulse: stereo noise dying away over `seconds`, a little darker as it goes. */
-export function impulse(ctx: BaseAudioContext, seconds: number): AudioBuffer {
+function impulse(ctx: BaseAudioContext, seconds: number): AudioBuffer {
   const len = Math.max(1, Math.floor(ctx.sampleRate * seconds));
   const buf = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {

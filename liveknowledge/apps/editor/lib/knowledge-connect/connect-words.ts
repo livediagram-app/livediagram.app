@@ -13,7 +13,7 @@ export function connectRole(rights: Pick<AskRights, 'grantAgents' | 'makePages'>
 
 export type AccessKey = 'read' | 'suggest' | 'write';
 
-export type AccessRow = {
+type AccessRow = {
   key: AccessKey;
   title: string;
   about: string;

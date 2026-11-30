@@ -30,7 +30,7 @@ export const REBUILT_TABLES = [
   'collab_form_reads',
 ] as const;
 
-export type TableShape = {
+type TableShape = {
   rows: number;
   hash: string;
   columns: string[];

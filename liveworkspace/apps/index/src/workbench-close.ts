@@ -12,7 +12,7 @@ import type { Env } from './env';
 import { badRequest, json, notFound, readObject, unauthorized } from './http';
 
 // The rooms one call closes at most: accounts keeps a session's rooms below this.
-export const WORKBENCH_CLOSE_MAX_ITEMS = 500;
+const WORKBENCH_CLOSE_MAX_ITEMS = 500;
 // Room closes in flight at once, so one pairing's many rooms don't crowd an app.
 export const WORKBENCH_CLOSE_CONCURRENCY = 10;
 

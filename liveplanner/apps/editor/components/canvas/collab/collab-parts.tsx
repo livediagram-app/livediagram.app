@@ -15,7 +15,7 @@ export const COLLAB_ON_ACCENT = 'var(--collab-on-accent)';
 // The accent as TEXT on the card. A theme's accent can sit on the same side of light as its card (a pale yellow
 // stroke on cream), where it fills a button fine but vanishes as a word, so labels and glyphs read this instead:
 // the accent where it contrasts, pulled toward the theme's ink where it doesn't.
-export const COLLAB_ACCENT_INK = 'var(--collab-accent-ink)';
+const COLLAB_ACCENT_INK = 'var(--collab-accent-ink)';
 
 // The one LOUD act on a card, filled in the accent with a soft glow under it: the Action panel's "Add Action".
 export const LOUD_ACCENT = {
