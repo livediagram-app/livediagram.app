@@ -7,6 +7,7 @@ import {
   isPoster,
   isRetiredElement,
   posterPicture,
+  pieceFacing,
 } from '@livehuddle/document';
 import { turnsAQuarter } from '@/lib/quarter-turn';
 import { elementMenuAnchor } from '@liveworkspace/workbench/lib/context-menu-anchor';
@@ -20,6 +21,7 @@ import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { FloatingToolbar } from '@/components/chrome/FloatingToolbar';
 import { MultiSelectionToolbar } from '@/components/canvas/MultiSelectionToolbar';
+import { FacingToolbarButton } from './FacingToolbarButton';
 import { SelectionPopover } from '@/components/canvas/SelectionPopover';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import { useDuplicateOrigin } from '@/lib/duplicate-origin';
@@ -181,6 +183,11 @@ export function CanvasSelectionToolbars({
             }
             pictureLabel={posterPicture(selected) ? 'Change Picture' : 'Choose Picture'}
             onTurn={turns && onTurnSelected ? onTurnSelected : undefined}
+            facingControl={
+              turns && onTurnSelected && selected?.type === 'shape' ? (
+                <FacingToolbarButton facing={pieceFacing(selected)} onTurn={onTurnSelected} />
+              ) : undefined
+            }
             // Every element's settings, in one dialog (canvas-and-palette.md "An element's settings open in a dialog"),
             // in place of the `…` menu it replaced.
             onOpenSettings={

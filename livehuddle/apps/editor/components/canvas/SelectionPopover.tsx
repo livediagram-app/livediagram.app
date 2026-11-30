@@ -39,6 +39,8 @@ type SelectionPopoverProps = {
   // Right, one press each (the owner, 2026-11-29: "rotating is annoying atm, I have to go into a menu and then sub
   // menu"). Omitted for anything that does not turn.
   onTurn?: (quarters: -1 | 1) => void;
+  // Between the two, the piece's Facing button and its dial (FacingToolbarButton), for a lone piece that turns.
+  facingControl?: ReactNode;
   // The element's own settings (its type, a room's walls and floor, a screen's source), laid open in their dialog in
   // one press. Omitted when it has none beyond its facing, which the turn buttons cover. `settingsLabel` names it.
   onOpenSettings?: () => void;
@@ -81,6 +83,7 @@ export function SelectionPopover({
   onChoosePicture,
   pictureLabel = 'Choose Picture',
   onTurn,
+  facingControl,
   onOpenSettings,
   settingsLabel = 'Settings',
   compact = false,
@@ -188,6 +191,7 @@ export function SelectionPopover({
               >
                 <TurnLeftIcon />
               </PopoverButton>
+              {facingControl}
               <PopoverButton
                 label="Rotate Right"
                 description="Turn it a quarter clockwise. R."

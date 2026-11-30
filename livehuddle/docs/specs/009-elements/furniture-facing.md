@@ -97,15 +97,19 @@ by its Rotation rather than a facing ([Corridor](corridor.md), "It turns"; `quar
 - **Selection toolbar.** **Rotate Left** and **Rotate Right** on the toolbar, and **R** (Shift+R back), turn a piece
   or every piece in a selection that turns a quarter ([Canvas and palette](../008-canvas/canvas-and-palette.md)
   "Settings and turning"; free rotation stays gone, [not in livehuddle](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)).
+  Between them, for one piece, a **Facing** button shows the piece from above turned the way it faces; a press opens
+  the facing dial (below) under it, and a pick turns the piece there in one step (the owner, 2026-11-30).
 - **Several pieces at once** (QA 2026-11-29: three Pool Tables in a row, each turned where it stood, overlapped one
   another and the wall). The pieces that turn turn as one: each turns a quarter, and its middle swings the same quarter
   about the middle of theirs, so a set keeps its shape (a row of desks becomes a column, a table keeps its chairs
   round it), and turning back puts every piece exactly where it was. One piece turns where it stands; pieces that do
   not turn stay as they are (`turnGroup` in the editor's `lib/quarter-turn.ts`).
-- **Element menu.** Every piece that turns has a section titled for it (Sofa, Lockers) with four tiles, **Down**,
-  **Left**, **Up** and **Right**, the current one pressed, and a line saying what the facing means: "Which way
-  somebody sitting here faces" on a piece with seats, "Which way its front faces" on the rest.
-  The tiles are the screen's ways: with the camera turned, **Down** faces the piece down the screen, whichever way that
+- **Element menu.** Every piece that turns has a section titled for it (Sofa, Lockers) holding the **facing dial**:
+  the piece from above in the middle, its front a bold bar pointing the way it faces, and a round button on each side
+  (**Face Up**, **Face Left**, **Face Right**, **Face Down**), the current one filled. Beside it "Faces Down" (its
+  way), a line saying what the facing means ("Which way somebody sitting here faces" on a piece with seats, "Which way
+  its front faces" on the rest) and **Turn Left** and **Turn Right**. It replaced a row of four arrow tiles (the owner,
+  2026-11-30: "I hate the way we show the rotation"). The dial's ways are the screen's: with the camera turned, **Down** faces the piece down the screen, whichever way that
   is on the plan, and each arrow points where the piece will face (QA 2026-11-29: after a camera turn, Up turned a
   chair sideways; `screenFacings` in `apps/editor/lib/screen-facings.ts`).
 - **Command palette.** **Rotate Left** and **Rotate Right** turn the selection, beside the other selection commands.

@@ -110,7 +110,7 @@ describe('turning and settings on the toolbars', () => {
   const names = () =>
     screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
 
-  it('leads with Settings, then Rotate Left and Rotate Right, the `…` menu gone', () => {
+  it('leads with Settings, then Rotate Left, Facing and Rotate Right, the `…` menu gone', () => {
     renderToolbars(false, {
       elements: [sofa, plant],
       onOpenElementContextMenu: vi.fn(),
@@ -120,6 +120,7 @@ describe('turning and settings on the toolbars', () => {
     expect(names()).toEqual([
       'Sofa Settings',
       'Rotate Left',
+      'Facing: Down',
       'Rotate Right',
       'Duplicate',
       'Delete',
@@ -132,6 +133,16 @@ describe('turning and settings on the toolbars', () => {
     act(() => screen.getByRole('button', { name: 'Rotate Left' }).click());
     act(() => screen.getByRole('button', { name: 'Rotate Right' }).click());
     expect(onTurnSelected.mock.calls).toEqual([[-1], [1]]);
+  });
+
+  // The owner, 2026-11-30: the facing as a dial, in the quick toolbar too.
+  it('faces the piece any way from the Facing dial, in one turn of the right size', () => {
+    const onTurnSelected = vi.fn();
+    renderToolbars(false, { elements: [sofa, plant], onTurnSelected });
+    act(() => screen.getByRole('button', { name: 'Facing: Down' }).click());
+    act(() => screen.getByRole('radio', { name: 'Face Up' }).click());
+    act(() => screen.getByRole('radio', { name: 'Face Right' }).click());
+    expect(onTurnSelected.mock.calls).toEqual([[2], [-1]]);
   });
 
   it('shows no Rotate on a piece that does not turn, nor to a Participant or a Viewer', () => {

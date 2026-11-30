@@ -24,7 +24,7 @@ import {
   roomFloorOf,
   type RoomFloor,
 } from '@livehuddle/document';
-import { screenFacings } from '@/lib/screen-facings';
+import { FacingPanel } from '@/components/palette/FacingDial';
 import { useSpace3DQuarter } from '@/components/canvas/space-3d/useSpace3DView';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
@@ -58,34 +58,17 @@ export function ChairMenuSection({
   const seats = !!target && seatsACharacter(target.shape) && target.shape !== 'podium';
   return (
     <MenuAccordionSection title={noun} icon={<ToolsMenuGlyph />} {...sectionProps('chair')}>
-      {/* Tiles rather than a list: the arrow IS the answer here, which is the
-          same test the palette applies to its own categories (docs/specs/010-palette/palette-top-level-categories.md). */}
-      <MenuTileGrid cols={4}>
-        {/* Each tile the way the piece will face on the screen, under the camera's turn (lib/screen-facings.ts). */}
-        {screenFacings(quarter).map((t) => (
-          <MenuTile
-            key={t.way}
-            icon={
-              <span aria-hidden className="text-[15px] leading-none">
-                {t.arrow}
-              </span>
-            }
-            label={t.way}
-            active={facing === t.facing}
-            onClick={() => onSetFacing(t.facing)}
-          />
-        ))}
-      </MenuTileGrid>
-      <p className="px-2 pb-1.5 pt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
-        {seats ? (
-          <>
-            Which way somebody sitting here faces. In Walk, walk into the {noun.toLowerCase()} to
-            sit down. R turns it a quarter.
-          </>
-        ) : (
-          'Which way its front faces. Rotate Left and Rotate Right on the toolbar, or R, turn it a quarter.'
-        )}
-      </p>
+      {/* A dial: the piece from above, its front pointing the way it faces on the screen (FacingDial). */}
+      <FacingPanel
+        facing={facing}
+        quarter={quarter}
+        onSetFacing={onSetFacing}
+        hint={
+          seats
+            ? `Which way somebody sitting here faces. In Walk, walk into the ${noun.toLowerCase()} to sit down.`
+            : 'Which way its front faces.'
+        }
+      />
     </MenuAccordionSection>
   );
 }
