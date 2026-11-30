@@ -91,14 +91,27 @@ dark:hover:border-slate-600`, `hover:shadow-sm`. Its heading's `button` (`data-t
   semibold tabular) and its line, then the picture, then the preview rows (`text-[13px]`, one line each,
   truncated, a hairline above them), all under the cover. Any control of its own (Needs Attention's three counts)
   is `relative z-10` above the cover. The amber mark is the figure tiles' dot.
-- **`InsightsTopicPage`** (`components/insights/InsightsTopicPage.tsx`): `BackBar label="Insights"
-current={label} onClick={backToInsightsDashboard}` (sticky in the scroll box), then the topic's cards: Needs
-  Attention's `AttentionTiles` and `NeedsAttention` with `cap={ATTENTION_PAGE_CAP}` (10); the others two
-  `COLUMN` stacks in `lg:grid lg:grid-cols-2 lg:items-start`, one column below `lg`.
+- **`InsightsTopicPage`** (`components/insights/InsightsTopicPage.tsx`): no breadcrumb (Work Tracker 1543); the
+  topic's cards from the top: Needs Attention's `AttentionTiles` and `NeedsAttention` with
+  `cap={ATTENTION_PAGE_CAP}` (10); the others two `COLUMN` stacks in `lg:grid lg:grid-cols-2 lg:items-start`, one
+  column below `lg`.
+- **The header on a topic's page** (`InsightsView`): `KnowledgeViewHeader` takes `title={insightsTopicLabel(topic)}`,
+  `about` the topic's line from `INSIGHTS_TOPICS`, and `back={{ to: 'Insights', onBack: backToInsightsDashboard,
+  description: 'Returns to the dashboard, where you left it.' }}`, from the first draw (loading, failed or ready),
+  so the header names the page before the read lands. `ViewBackChevron` with `back` draws the same `BackChevron` in
+  the same `HoverCard` ("Back to Insights"), calling `onBack` in place of `backFromKnowledgeView`; without it, the
+  view's own way back as before. The dashboard passes no `back`. The title is the header's `h1`, `truncate`, so a
+  long name ends in an ellipsis before the buttons on a phone.
+- **Back at the dashboard where it was left** (`InsightsDashboard`): `open()` notes the scroll box's `scrollTop`
+  (`[data-insights]`) and the topic in a ref before it shows the topic; when the topic goes back to `null` (the
+  chevron, or the browser's Back) the scroll box is set to that `scrollTop` and the tile's open button
+  (`[data-topic-open="<topic>"]`) takes the focus (`preventScroll`). A dashboard reached any other way (a reload at
+  a topic, then back) starts at the top.
 - **Telemetry:** `UI·Opened·InsightsTopic` when a tile opens its topic (the topic's id is not sent).
 
 - **The figures** (`dashboardFigures(overview)`, pure, in `dashboard-figures.ts`): `readsWeek` (people, agents,
-  total, from the last 7 of `reads.days`), `agents` and `writers` (agents whose scopes hold `write`), `questions`
+  total, from the last 7 of `reads.days`), `agents` and `writers` (agents whose scopes hold `write` once
+  `agentsUnderAiEditing` has read them through the live AI Editing level: none under Suggest Edits Only), `questions`
   and `asks` (the sum of `asked`), `conflicts`, `suggestions`, `verifiedShare` (`verified / total`, rounded down to a
   whole percent so a knowledgebase with one page unverified never says 100%) and `reviewDue`.
 - **A tile** (`FigureTile`): a `button` (`min-h-[104px]`, the card's border and surface, a brand focus ring, a
@@ -141,7 +154,7 @@ filter)` orders the rows: conflicts by `foundAt` newest first, suggestions by `c
 | Card               | Rows from                               | Empty state                                                                                                           | Writer's actions                                                                             |
 | ------------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Needs Attention    | `conflicts`, `suggestions`, `questions` | "Nothing Needs Attention"; per filter "No Unanswered Questions Yet", "No Disagreements Yet", "No Suggested Edits Yet" | Is Right; Ask Both Owners; Not a Conflict; Accept; Dismiss; Draft a Page; dismiss a question |
-| Connected Agents   | `agents`                                | "No Agents Yet", Connect an Agent                                                                                     | Allow Writing; Stop Writing (an Editor's)                                                    |
+| Connected Agents   | `agents`                                | "No Agents Yet", Connect an Agent                                                                                     | Change (AI Editing, an Editor's)                                                             |
 | Knowledge Health   | `health`                                | "No Pages Yet"                                                                                                        | Remind the Owners                                                                            |
 | Always in Context  | `context`                               | "No Pages in Context Yet"                                                                                             | Add a Page; remove                                                                           |
 | Most Read          | `reads.mostRead`                        | "No Reads Yet"                                                                                                        | none (a row opens its page)                                                                  |
@@ -160,12 +173,15 @@ outside the name), one line about it, an optional action at the right, then its 
 
 - **Agents.** `agentDoor(agent)`: the row's `door` when the room noted its token; else, from the name, "MCP", "CLI"
   and "API Token" (what the api counts a client under when it sends none), any other name being the client's own.
-  `agentScopeChips`: a chip a scope of the row (`Reads`, `Suggests Edits`, `Writes`); a row without scopes shows
-  `Reads`. `lastSeenText`: "Last seen today", "yesterday", "N days ago". A top page is a button that shows Pages
-  at that page (`openPassage`). `agentWriteChoice`: `allow`, `stop`, or `none` with why; the menu, the dialog and
-  the optimistic change are the [agents blueprint](../../024-agents/blueprints/knowledgebase-for-agents.md)'s
-  "The editor's control". The More button is named "More for <name>" (its tooltip the same); the menu is
-  `useMenuButton` and `useMenu`, its one row a verb with its icon at the left.
+  `agentAbilityChips(agent, level)`: `Reads`; `Suggests Edits` with `suggest`; with `write`, `Edits Unverified
+  Pages` under `unverified` and `Edits Any Page` under `any` (none under `suggest`); a row without scopes shows
+  `Reads`. The level is `knowledgeSettingsStore.aiEditingOf(documentId).level`, read live (`useAiEditingLevel`), so
+  the chips follow a change of AI Editing at once. `lastSeenText`: "Last seen today", "yesterday", "N days ago". A
+  top page is a button that shows Pages at that page (`openPassage`). A card has no menu (Work Tracker 1542).
+- **The AI Editing line** (`AiEditingLine.tsx`), under Connected Agents' cards (and its empty state), a hairline
+  above it: a shield icon, "AI Editing: **<level>**. It sets what every connected agent may change, within its
+  person's role." (`aiEditingLineText`, `ai-editing-words.ts`); for `askRights.manageAgents` a link-styled
+  **Change** button after it (pointer, focus ring, 44 px tall on a phone) that calls `openAiEditing()`.
 - **Connect an Agent** is `showKnowledgeView('connect')`: the [Connect view](mcp-connect-ui.md), which replaced
   the dialog.
 - **Conflicts.** Each side shows its title (a button to its page), `trustText` and the passage
@@ -205,7 +221,7 @@ kind, now))` and the overview read again; a thrown request is `emailFailureText`
 ## States
 
 Loading: the dashboard's shape in placeholders (four topic tiles) in a `status` named "Loading Insights", on the
-dashboard and on a topic's page alike (a topic's page keeps its BackBar over them). Failed: an error callout, **Try
+dashboard and on a topic's page alike (a topic's page already has its header and its way back). Failed: an error callout, **Try
 Again**. Offline: one `EmptyState` for the view. Ready: the dashboard or the topic's page.
 
 ## Share roles
@@ -217,16 +233,16 @@ Again**. Offline: one `EmptyState` for the view. Ready: the dashboard or the top
 | Draft a Page; dismiss a question                                   | yes    | yes         | no     |
 | Accept or dismiss a suggestion                                     | yes    | no          | no     |
 | Add a page to Always in Context, or take one out                   | yes    | yes         | no     |
-| Allow Writing; Stop Writing                                        | yes    | no          | no     |
+| Change (opens AI Editing) under Connected Agents                   | yes    | no          | no     |
 | Ask Both Owners; Remind the Owners (signed in)                     | yes    | yes         | no     |
 
-Gated on `askRights` (`resolve`, `makePages`, `context`, `manageAi`, `grantAgents`, `emailOwners`): without the flag the control is not drawn, and
+Gated on `askRights` (`resolve`, `makePages`, `context`, `manageAi`, `manageAgents`, `emailOwners`): without the flag the control is not drawn, and
 each handler checks it again. Tests, a role at a time: `components/insights/InsightsView.test.tsx` "as edit",
 "as participate", "as view".
 
 ## Telemetry
 
-`UI·Opened·ConnectAgent`, `UI·Opened·InsightsTopic`; `UI·Used·AgentWriteAllowed`, `AgentWriteStopped`, `OwnersAsked`, `OwnersReminded`, `ConflictDismissed`, `QuestionDismissed`, `SuggestionAccepted`,
+`UI·Opened·ConnectAgent`, `UI·Opened·InsightsTopic`, `UI·Opened·AiEditing` (the dialog's own); `UI·Used·OwnersAsked`, `OwnersReminded`, `ConflictDismissed`, `QuestionDismissed`, `SuggestionAccepted`,
 `SuggestionDismissed`; `UI·Added·ContextPage`, `UI·Removed·ContextPage`. No words, names or ids.
 
 ## Tests
@@ -236,7 +252,8 @@ each handler checks it again. Tests, a role at a time: `components/insights/Insi
 failed read, Offline, each card's rows, the passages and lines as text, the health bar's label and parts, the
 over-budget refusal, each action's request, and the controls per role, each on its topic's page.
 `components/insights/InsightsDashboard.test.tsx`: the four topic tiles' figures, previews and marks, a tile opening
-its page (address, history entry, focus), Needs Attention's counts opening it filtered, the BackBar and Back, a
+its page (address, history entry, focus), Needs Attention's counts opening it filtered, no breadcrumb on a topic's page, Back to the dashboard at its
+scroll with the tile focused, a
 reload at a topic and at a filter, an unknown topic, the figure tiles pressing and unpressing, the sparkline's
 label, the caps and Show All, Most Read's rows and empty state. `lib/knowledge-ask/insights-topic.test.ts` and
 `topic-summaries.test.ts`: the address both ways, the steps back, the summaries. The api's `knowledge-ask-routes.test.ts`
