@@ -1,11 +1,25 @@
 // Every Window looks out (docs/specs/008-canvas/sky-and-weather.md "Window views"): each window standing in a wall
 // gets two quads in its pane, the inside face (toward where its light falls, room-builder.md "It faces in") showing
 // the view and the outside face glowing after dark. `u` runs along the wall's line in canvas px over PANO_SPAN, so
-// windows side by side continue one panorama. Pure: no three.js, no DOM.
+// windows side by side continue one panorama. Each window's own View (room-builder.md "Its View") rides along as a
+// `views` float a corner; a See Through window gets no quads, leaving its frame's clear glass. Pure: no three.js, no DOM.
 
 import type { SpaceWall } from '@/lib/space-3d/space-3d-walls';
 import { WINDOW_HEAD, WINDOW_SILL } from './scene-walls';
 import { WALL_RISE } from './models/kit';
+import { windowViewOf, type WindowView } from '@livehuddle/document';
+
+/**
+ * Each View's row pair in the panorama (window-view-art.ts PANO_ROWS, two rows a scene): -1 is Auto, which the shader
+ * settles by the Space's floor (`uView`). See Through has none: it draws no quads.
+ */
+export const WINDOW_VIEW_INDEX: Record<Exclude<WindowView, 'see-through'>, number> = {
+  auto: -1,
+  city: 0,
+  country: 1,
+  sea: 2,
+  mountains: 3,
+};
 
 /** How many canvas px along a wall the panorama spans before it repeats. */
 export const PANO_SPAN = 320;
@@ -21,6 +35,8 @@ export type WindowPanes = {
   uvs: Float32Array;
   /** 1 on the inside face (the view), 0 on the outside (the glow). */
   sides: Float32Array;
+  /** Each corner's window's View (WINDOW_VIEW_INDEX). */
+  views: Float32Array;
   count: number;
   /** Each window's wall (SpaceWall.id), one per window, in order: its 12 corners go with that wall's cut-away. */
   walls: readonly string[];
@@ -50,7 +66,13 @@ export function writePaneFades(
   return changed;
 }
 
-type WindowBox = { id: string; type: string; shape?: string; rotation?: number };
+type WindowBox = {
+  id: string;
+  type: string;
+  shape?: string;
+  rotation?: number;
+  windowView?: unknown;
+};
 
 /** The view and glow quads of every window wall. */
 export function windowPanes(
@@ -58,11 +80,19 @@ export function windowPanes(
   elements: readonly WindowBox[],
 ): WindowPanes {
   const turnOf = new Map<string, number>();
-  for (const el of elements)
-    if (el.type === 'shape' && el.shape === 'window') turnOf.set(el.id, el.rotation ?? 0);
+  const viewOf = new Map<string, number>();
+  for (const el of elements) {
+    if (el.type !== 'shape' || el.shape !== 'window') continue;
+    const view = windowViewOf(el);
+    // See Through: no view and no glow, only the frame's glass (scene-walls.ts).
+    if (view === 'see-through') continue;
+    turnOf.set(el.id, el.rotation ?? 0);
+    viewOf.set(el.id, WINDOW_VIEW_INDEX[view]);
+  }
   const pos: number[] = [];
   const uv: number[] = [];
   const side: number[] = [];
+  const view: number[] = [];
   const wallIds: string[] = [];
   const z0 = (WINDOW_SILL + 3) * WALL_RISE;
   const z1 = (WINDOW_HEAD - FRAME) * WALL_RISE;
@@ -88,6 +118,8 @@ export function windowPanes(
     const u0 = along(p0);
     const u1 = along(p1);
     wallIds.push(w.id);
+    const v = viewOf.get(w.windowId)!;
+    for (let k = 0; k < PANE_CORNERS; k++) view.push(v);
     for (const s of [1, 0]) {
       const o = (s ? 1 : -1) * FACE_OFF;
       const ax = p0.x + nx * o;
@@ -103,6 +135,7 @@ export function windowPanes(
     positions: new Float32Array(pos),
     uvs: new Float32Array(uv),
     sides: new Float32Array(side),
+    views: new Float32Array(view),
     count: side.length,
     walls: wallIds,
   };

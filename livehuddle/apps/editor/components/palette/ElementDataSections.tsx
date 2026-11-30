@@ -30,6 +30,7 @@ import { JukeboxMenuSection } from '@/components/palette/SocialMenuSections';
 import { ScreenMenuSection } from '@/components/palette/ScreenMenuSection';
 import { PlanBoardMenuSection } from '@/components/palette/PlanBoardMenuSection';
 import { ArcadeMenuSection } from '@/components/palette/ArcadeMenuSection';
+import { WindowViewMenuSection } from '@/components/palette/WindowViewMenuSection';
 import { WhiteboardMenuSection } from '@/components/palette/WhiteboardMenuSection';
 import { PieceTypeMenuSection } from '@/components/palette/PieceTypeMenuSection';
 import {
@@ -127,6 +128,14 @@ export function ElementDataSections({
               sectionProps={sectionProps}
               onSetFloor={props.onSetRoomFloor}
               onSetFloorColour={props.onSetRoomFloorColour}
+            />
+          ) : null}
+          {/* A Window's View (docs/specs/009-elements/room-builder.md "Its View"). */}
+          {shapeTarget?.shape === 'window' && props.onSetWindowView ? (
+            <WindowViewMenuSection
+              target={shapeTarget}
+              sectionProps={sectionProps}
+              onSetView={props.onSetWindowView}
             />
           ) : null}
           {shapeTarget?.shape === 'stage' ? (
@@ -234,6 +243,7 @@ export function hasOwnSection(
     // Every room's Walls, Solid or Glass (docs/specs/009-elements/office.md "Glass walls").
     shapeTarget?.shape === 'room' ||
     shapeTarget?.shape === 'stage' ||
+    (shapeTarget?.shape === 'window' && !!props.onSetWindowView) ||
     (shapeTarget?.shape === 'avatar-pad' && !!props.onSetPadReceptionist) ||
     (shapeTarget?.shape === 'screen' && !!props.onSetScreenSource) ||
     (shapeTarget?.shape === 'plan-board' && !!props.onSetPlanBoardSource) ||

@@ -12,6 +12,8 @@ import {
   retypeCorridorDoors,
   screenSourcePatch,
   type ScreenSource,
+  type WindowView,
+  windowViewPatch,
 } from '@livehuddle/document';
 import { track } from '@/lib/telemetry';
 import { turnGroup, turnsAQuarter } from '@/lib/quarter-turn';
@@ -178,6 +180,14 @@ export function useDataShapeSetters({
   const setJukeboxSourceSelected = (source: string | undefined) =>
     patchJukeboxes({ jukeboxSource: source }, 'Jukebox');
 
+  // A Window's View (docs/specs/009-elements/room-builder.md "Its View"): on every selected window, Auto clearing it.
+  const patchWindows = makeShapePatcher({
+    currentSelectionIds,
+    commit,
+    matches: (kind) => kind === 'window',
+  });
+  const setWindowViewSelected = (view: WindowView) => patchWindows(windowViewPatch(view), 'Window');
+
   return {
     setChairFacingSelected,
     turnSelected,
@@ -193,5 +203,6 @@ export function useDataShapeSetters({
     setPadReceptionistSelected,
     setPadReceptionistOf,
     setJukeboxSourceSelected,
+    setWindowViewSelected,
   };
 }

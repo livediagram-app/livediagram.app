@@ -207,11 +207,25 @@ A window in a wall: light comes in, people do not. Work Tracker #538.
 - **In 3D** its pane looks out: the inside face shows the Space's view outside (a city or the countryside, alive with
   drifting clouds and the hour's sky) and the outside face glows warm after dark
   ([Sky, light and weather](../008-canvas/sky-and-weather.md#window-views)).
+- **Its View**, chosen in its settings (the selection toolbar's **Window Settings**, or the row named Window in its
+  element menu): what its glass shows, as six picture tiles, each with a hover card saying what it shows. **Auto** (the default, nothing stored:
+  every window placed before this setting keeps its look) shows the Space's own view, the city or, on a Space on
+  Grass, the countryside; **City**, **Countryside**, **Sea** (a horizon over blue water and a far headland, a few
+  boats' lights after dark) and **Mountains** (snow-capped peaks over a pine-dark foothill, a cabin's lights after
+  dark) pick one view for that window whatever the Space's floor; **See Through** is clear glass: no view at all, so
+  you see the real Space through it from either side. It is stored on the element as `windowView` (`see-through`,
+  `city`, `country`, `sea` or `mountains`; absent is Auto) and is the window's alone: windows side by side keep one
+  panorama only while they show the same view. In the 2D drawing the pane carries the view's colours as two bands
+  (its sky over its land), and See Through draws the pane clearer, with a glint; in 3D the inside face shows the
+  chosen view under the hour's sky ([Sky, light and weather](../008-canvas/sky-and-weather.md#window-views)), and See
+  Through shows neither view nor glow, only the frame's transparent glass. Several selected windows change together,
+  one undo step.
 - **Calls**: a window changes nothing. A room with windows keeps its call inside exactly as before
   ([Meeting rooms and the stage](../012-collaboration/meeting-rooms-and-stage.md)).
 - **Export** draws the frame, pane and light patch as the canvas does, in the export's paper.
-- **Share roles**: an Editor places, moves and deletes windows; a Participant and a Viewer see them and walk past them.
-- Telemetry: `Element · Added · Window`.
+- **Share roles**: an Editor places, moves and deletes windows and picks their View; a Participant and a Viewer see
+  them, and the View each shows, and walk past them; they have no settings button and no element menu to change it.
+- Telemetry: `Element · Added · Window`; a View picked: `Element · Changed · Window` (the view is not a new event).
 
 ## Share roles
 

@@ -19,6 +19,7 @@ import {
   NOTE_TEXT_MAX,
   NOTES_MAX,
 } from './office-social';
+import { isWindowView, WINDOW_VIEWS } from './window-view';
 import { isScreenUrl, SCREEN_URL_MAX } from './meeting-pieces';
 import { isImageCredit } from '@liveworkspace/model-core/image-credit';
 import { isPosterImageId, POSTER_IMAGE_ID_MAX } from './poster';
@@ -83,6 +84,12 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     field: 'jukeboxSource',
     valid: isJukeboxSource,
     rule: 'a built-in tune or an https audio address',
+  },
+  // A Window's View (docs/specs/009-elements/room-builder.md "Its View").
+  {
+    field: 'windowView',
+    valid: isWindowView,
+    rule: oneOfRule(WINDOW_VIEWS),
   },
   // A Timer's or Stopwatch's clock (docs/specs/009-elements/timer-and-stopwatch.md "The state").
   {

@@ -76,6 +76,8 @@ export type EditorContextMenuProps = {
   onSetPlanBoardSource?: (id: string, source: import('@livehuddle/document').ScreenSource) => void;
   // The social pieces (docs/specs/009-elements/social-pieces.md): a Jukebox's source.
   onSetJukeboxSource?: (source: string | undefined) => void;
+  // A Window's View (docs/specs/009-elements/room-builder.md "Its View"): an Editor's.
+  onSetWindowView?: (view: import('@livehuddle/document').WindowView) => void;
   // An Arcade Machine's High Scores (social-pieces.md "Clearing"): an Editor's Clear, given only at `can.level` edit.
   onClearArcadeScores?: (elementId: string) => void;
   // A Whiteboard's Clear Board (whiteboard.md "The face"): an Editor's, given only at `can.level` edit.

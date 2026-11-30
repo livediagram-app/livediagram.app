@@ -171,13 +171,21 @@ export function useSceneSky(
     parts.current?.light.setLamps(JSON.parse(lampsJson) as LampLight[]);
   }, [lampsJson]);
 
-  // The windows' quads, with the walls (a window's turn says which side is in).
+  // The windows' quads, with the walls (a window's turn says which side is in) and each window's View.
   const windowsJson = useMemo(
     () =>
       JSON.stringify(
         elements.flatMap((el) =>
           el.type === 'shape' && el.shape === 'window'
-            ? [{ id: el.id, type: el.type, shape: el.shape, rotation: el.rotation ?? 0 }]
+            ? [
+                {
+                  id: el.id,
+                  type: el.type,
+                  shape: el.shape,
+                  rotation: el.rotation ?? 0,
+                  windowView: el.windowView,
+                },
+              ]
             : [],
         ),
       ),

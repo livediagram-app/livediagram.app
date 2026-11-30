@@ -9,7 +9,33 @@ import { SkyLight, softSpot, weathered } from './sky-light';
 import { RoomLight } from './room-light';
 import { cloudNoise, WeatherLayers } from './weather-mesh';
 import { WindowViews } from './window-view-mesh';
-import { panoramaTexture } from './window-view-art';
+import {
+  PANO_HEIGHT,
+  PANO_ROW,
+  PANO_ROWS,
+  paintCity,
+  paintCountry,
+  paintMountains,
+  paintSea,
+  panoramaTexture,
+} from './window-view-art';
+
+// A 2D context that records every y it is asked to paint at (a fill's top and bottom, a path's points).
+function recordingCtx() {
+  const ys: number[] = [];
+  const ctx = {
+    fillStyle: '' as string | CanvasGradient | CanvasPattern,
+    fillRect: (_x: number, y: number, _w: number, h: number) => ys.push(y, y + h),
+    beginPath: () => {},
+    moveTo: (_x: number, y: number) => ys.push(y),
+    lineTo: (_x: number, y: number) => ys.push(y),
+    closePath: () => {},
+    fill: () => {},
+    arc: (_x: number, y: number, r: number) => ys.push(y - r, y + r),
+    ellipse: () => {},
+  };
+  return { ctx, ys };
+}
 import { skyPins } from './useSceneSky';
 import { skyLookAt } from '@/lib/real-3d/time-of-day';
 import { indoorAt, type Box } from '@/lib/real-3d/indoor-boxes';
@@ -194,6 +220,7 @@ describe('WindowViews', () => {
       positions,
       uvs: new Float32Array(24),
       sides: new Float32Array([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]),
+      views: new Float32Array(12).fill(2),
       count: 12,
       walls: ['front'],
     });
@@ -203,6 +230,9 @@ describe('WindowViews', () => {
     expect([inward.getX(11), inward.getY(11)]).toEqual([0, 1]);
     // Shown until its wall is cut down, then faded with it and uploaded; a still frame uploads nothing
     // (sky-and-weather.md "A window goes with its wall").
+    // Each window's View rides along (room-builder.md "Its View").
+    const view = mesh.geometry.getAttribute('view') as THREE.BufferAttribute;
+    expect([view.getX(0), view.getX(11)]).toEqual([2, 2]);
     const fade = mesh.geometry.getAttribute('fade') as THREE.BufferAttribute;
     expect(fade.getX(0)).toBe(1);
     const before = fade.version;
@@ -216,6 +246,26 @@ describe('WindowViews', () => {
     expect(u.uView!.value).toBe(1);
     v.dispose();
     expect(scene.children).toHaveLength(0);
+  });
+
+  it('paints each view inside its own rows (room-builder.md "Its View")', () => {
+    for (const [paint, land, lit] of [
+      [paintCity, PANO_ROWS.city, PANO_ROWS.cityLights],
+      [paintCountry, PANO_ROWS.country, PANO_ROWS.countryLights],
+      [paintSea, PANO_ROWS.sea, PANO_ROWS.seaLights],
+      [paintMountains, PANO_ROWS.mountains, PANO_ROWS.mountainsLights],
+    ] as const) {
+      const view = recordingCtx();
+      const lights = recordingCtx();
+      paint(view.ctx, lights.ctx);
+      expect(view.ys.length).toBeGreaterThan(10);
+      expect(lights.ys.length).toBeGreaterThan(0);
+      expect(Math.min(...view.ys)).toBeGreaterThanOrEqual(land * PANO_ROW);
+      expect(Math.max(...view.ys)).toBeLessThanOrEqual((land + 1) * PANO_ROW);
+      expect(Math.min(...lights.ys)).toBeGreaterThanOrEqual(lit * PANO_ROW);
+      expect(Math.max(...lights.ys)).toBeLessThanOrEqual((lit + 1) * PANO_ROW);
+    }
+    expect(PANO_HEIGHT).toBe(PANO_ROW * 8);
   });
 
   it('shares one panorama, freed with its last user', () => {

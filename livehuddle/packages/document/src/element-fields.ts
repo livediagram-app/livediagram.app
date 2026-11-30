@@ -88,6 +88,7 @@ export const ELEMENT_FIELD_NAMES = {
     'noticeNotes',
     'clockZones',
     'jukeboxSource',
+    'windowView',
     'pieceTimer',
     'arcadeScores',
     'piecePlay',

@@ -223,6 +223,7 @@ export * from './corridor-retype-doors';
 export * from './door-art';
 export * from './back-wall-doors';
 export * from './window-art';
+export * from './window-view';
 export * from './glass-walls';
 export * from './room-floors';
 export * from './rug-art';

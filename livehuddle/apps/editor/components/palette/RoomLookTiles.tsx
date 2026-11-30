@@ -19,6 +19,7 @@ import {
   type RoomFloor,
   type RoomWalls,
 } from '@livehuddle/document';
+import { HoverCard } from '@livehuddle/ui';
 import { PagedCarousel } from '@liveworkspace/workbench/components/primitives/PagedCarousel';
 
 const TILE =
@@ -30,18 +31,22 @@ const CHOSEN = 'ring-2 ring-brand-500 group-hover:ring-brand-500 dark:ring-brand
 /** How many floor types one carousel page shows. */
 export const FLOOR_TILES_PER_PAGE = 3;
 
-function LookTile({
+/** A large picture tile with its name under it (also the Window's View tiles, WindowViewTiles.tsx). */
+export function LookTile({
   label,
   active,
   onClick,
+  hint,
   children,
 }: {
   label: string;
   active: boolean;
   onClick: () => void;
+  // What it does, in a hover card under its name, where the name alone does not say.
+  hint?: string;
   children: ReactNode;
 }) {
-  return (
+  const tile = (
     <button type="button" aria-pressed={active} onClick={onClick} className={TILE}>
       <span className={`${FRAME} ${active ? CHOSEN : ''}`}>{children}</span>
       <span
@@ -50,6 +55,13 @@ function LookTile({
         {label}
       </span>
     </button>
+  );
+  return hint ? (
+    <HoverCard title={label} description={hint} block>
+      {tile}
+    </HoverCard>
+  ) : (
+    tile
   );
 }
 
