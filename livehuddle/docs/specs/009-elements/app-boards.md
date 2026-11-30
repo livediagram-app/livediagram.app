@@ -75,16 +75,26 @@ proportions 16 by 10, stored in `variant` as a Screen's size is (absent is the M
   board: its height follows its width at 16 by 10 as seen, never taller than the Medium's (its top stays under the
   wall's), its middle at the Medium's.
 - **Pressing it** with a file chosen opens the file large in the Screen's file overlay (read-only, your own access) with
-  **Open in livediagram** and, for an Editor, **Show This Tab on the Diagram Board** (the table's tab word). Pressed
-  while walking with none chosen it opens in the reader titled with the board's name, with the line "A canvas from
-  livediagram, live on the wall once an Editor chooses one."
+  **Open in livediagram** and, for an Editor, **Show This Tab on the Diagram Board** (the table's tab word).
+- **Pressing it with none chosen** (the owner, 2026-11-30, verbatim: "I should be able to configure the plan in walk
+  mode if none are there, IE create a new one (new tab) or attach existing one"): an Editor's press opens **Show on
+  the Diagram Board** ([Choosing what it shows](#choosing-what-it-shows)), so they make a file (**New Canvas**) or
+  attach one they have, without leaving the walk. It is the same press everywhere: walking or editing, flat or in Real
+  3D (where a walking press reaches the board's hidden drawing through its model, and an editing press in Real 3D
+  selects it, as it selects every piece). Its name is "Choose a Canvas for the Diagram Board", and hovered it says
+  "Make a new canvas or attach one you have". A Participant or a Viewer pressing it while walking gets the reader, as
+  before: titled with the board's name, with the line "A canvas from livediagram, live on the wall once an Editor
+  chooses one."; editing, their press does nothing more than select. The face reads only whether the session is an
+  Editor's (one boolean the editor host writes, never the editor's context), so it redraws only when the role
+  changes."
 
 ## Choosing what it shows
 
 An Editor chooses in **Show on the Diagram Board** (the board's name), the Screen's dialog with its File source alone,
 listing that app's files only (Paste a Share Link, Find a File and Recent, each kept to the app; a pasted link to
 another app says **That isn't a canvas**). It opens from the element menu's board section (titled with the board's
-name: **Choose**, **Clear** and, once chosen, **Open in livediagram**).
+name: **Choose**, **Clear** and, once chosen, **Open in livediagram**), and from a press on the board while it has no
+file ([The face](#the-face)). Either way a choice is the same one patch: one undo step, reaching everyone at once.
 
 - **New Canvas** (the file's word): a button in the dialog's header row of the list that opens the app's own New flow
   in a new browser tab, filed **in this Space's own place**: its folder, or its team's library, as the Explorer's New
@@ -116,8 +126,11 @@ name: **Choose**, **Clear** and, once chosen, **Open in livediagram**).
 | **Participant** | Sees it and opens it large, live only with their own access to the file                        |
 | **Viewer**      | Sees it and opens it large, live only with their own access to the file                        |
 
-Choosing, clearing, New and Show This Tab are editing (`can.edit`): the element menu's board section, the dialog and
-the overlay's button are an Editor's alone, and the room drops a Participant's or Viewer's patch to a board's fields
+An idle board pressed: an Editor gets the dialog; a Participant or a Viewer gets the reader's line that an Editor
+chooses its file (walking), or nothing (editing).
+
+Choosing, clearing, New and Show This Tab are editing (`can.edit`): the element menu's board section, the idle
+board's press, the dialog and the overlay's button are an Editor's alone, and the room drops a Participant's or Viewer's patch to a board's fields
 as it drops any element change from them.
 
 ## Telemetry ([Telemetry](../017-telemetry/telemetry.md))
@@ -126,13 +139,14 @@ as it drops any element change from them.
   `Knowledge-board`).
 - Its file chosen, cleared or a tab shown: `Element · Changed · <Kind>`.
 - Opening it large: `Canvas · Used · <Board>Open` (`DiagramBoardOpen`, `PlanBoardOpen`, `DocsBoardOpen`,
-  `DesignBoardOpen`, `KnowledgeBoardOpen`); New pressed: `Canvas · Used · BoardNewFile`. Never the file, never who.
+  `DesignBoardOpen`, `KnowledgeBoardOpen`); an idle board pressed by an Editor, opening its dialog: `Canvas · Used ·
+BoardChoose`; New pressed: `Canvas · Used · BoardNewFile`. Never the file, never who.
 
 ## What it costs
 
 The Plan Board's costs, shared: no file or off screen, nothing beyond its drawing; live, one frame of the app,
 holding one of the page's `LIVE_EMBEDS_MAX` (3) live places shared with every board and Screen. A board with no file
-draws its logo from the app's mark (an SVG already in the editor's first load). The dialog asks the index for this
+draws its logo from the app's mark (an SVG already in the editor's first load). Its press reads one boolean (the session is an Editor's) from a store the editor host writes once, so no face redraws with the editor; the dialog's code loads only when it first opens, as it does from the menu. The dialog asks the index for this
 Space's place once per opening. In Real 3D an idle board lays one small page of its logo on its face, written only
 when the camera moves.
 

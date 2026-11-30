@@ -61,7 +61,8 @@ export function ElementReader({ element, onClose }: { element: Element; onClose:
     label && element.type !== 'text' && element.type !== 'sticky'
       ? label
       : titleCase(kindLabel(element));
-  // An app board with no file (its press opens the file once one is chosen) wears its own illustrated header.
+  // An app board with no file, read by a Participant or a Viewer (an Editor's press opens its dialog instead), wears its
+  // own illustrated header.
   const board = element.type === 'shape' && isAppBoardShape(element.shape) ? element.shape : null;
   const hero = board ? appBoardHeroArt(board) : undefined;
   return (

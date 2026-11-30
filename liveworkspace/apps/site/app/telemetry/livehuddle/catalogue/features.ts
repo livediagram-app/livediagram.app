@@ -331,6 +331,15 @@ export const BOARD_NEW_FILES = chart(
   { types: ['BoardNewFile'] },
 );
 
+// An idle app board pressed by an Editor (app-boards.md "The face"): its dialog opened to make or attach a file.
+export const BOARD_CHOOSES = chart(
+  'Canvas',
+  'Used',
+  'Board Chooses',
+  'An Editor pressing a board with no file, opening its dialog to make a new file or attach one they have.',
+  { types: ['BoardChoose'] },
+);
+
 // Avatar Pad arrivals (docs/specs/009-elements/avatar-pad.md "Telemetry"): an entry into Avatar mode that started on a
 // pad, once per entry, never per peer seen arriving.
 export const AVATAR_PAD_ARRIVALS = chart(
@@ -424,6 +433,7 @@ export const IN_THE_SPACE: MetricStack = {
     SCREENS_OPENED,
     PLAN_BOARDS_OPENED,
     BOARD_NEW_FILES,
+    BOARD_CHOOSES,
   ],
 };
 

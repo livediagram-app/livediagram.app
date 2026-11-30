@@ -223,8 +223,10 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
     Opened large it offers **Request Access** (signed in) and **Open in liveplanner**, as every live embed does.
   - **In the Trash or gone**: **No Longer There**; a failure: **Couldn't show it just now**, with **Try Again** opened
     large.
-  - **No plan chosen**: the liveplanner logo on the white face ([App boards "The face"](app-boards.md#the-face)), for everyone (an Editor chooses one from the menu; the face
-    never reads the session's role, so it never redraws with the editor). Pressed while walking it opens in the
+  - **No plan chosen**: the liveplanner logo on the white face ([App boards "The face"](app-boards.md#the-face)), for
+    everyone. An Editor's press, walking or editing, opens Show on the Plan Board to make a plan or attach one (the
+    face reads only whether the session is an Editor's, never the editor's context). A Participant's or a Viewer's
+    press while walking opens it in the
     [reader](../008-canvas/avatar-mode.md#the-reader) titled **Plan Board**, under the Plan Board's own illustrated
     header (a framed board of three columns of card bars, one card in the accent; `app-board-hero-art.tsx`) with
     the line "A plan from liveplanner, live on the wall once an Editor chooses one.", over a copy of its face.
