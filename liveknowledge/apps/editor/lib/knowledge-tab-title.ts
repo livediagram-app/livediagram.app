@@ -1,11 +1,20 @@
 'use client';
 
-import { useBrowserTabTitle } from '@liveworkspace/workbench/hooks/editor/useBrowserTabTitle';
+import {
+  loadingTabTitle,
+  useBrowserTabTitle,
+} from '@liveworkspace/workbench/hooks/editor/useBrowserTabTitle';
 import { useLivePageTitle } from '@/lib/article/live-page-title';
 
 // The browser tab's title on a knowledgebase (owner, 2026-11-21): "<page> | <knowledgebase> | liveknowledge", the page
-// left out while it has no name (still loading).
-export function knowledgeTabTitle(page: string | null | undefined, knowledgebase: string): string {
+// left out while it has no name. While the knowledgebase is still loading it reads "Loading | liveknowledge" (owner,
+// 2026-11-30), never the Untitled placeholder; a warm open clears `loading` as it paints.
+export function knowledgeTabTitle(
+  page: string | null | undefined,
+  knowledgebase: string,
+  options: { loading?: boolean } = {},
+): string {
+  if (options.loading) return loadingTabTitle('liveknowledge');
   const named = page?.trim();
   return named ? `${named} | ${knowledgebase} | liveknowledge` : `${knowledgebase} | liveknowledge`;
 }

@@ -104,11 +104,13 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
     documentIdFromPath,
   );
   // The browser tab names the page first (owner, 2026-11-21): "<page> | <knowledgebase> | liveknowledge", the page
-  // left out while it has no name. Updates as either is renamed.
+  // left out while it has no name. Updates as either is renamed. "Loading | liveknowledge" until the load (or a warm
+  // open) names it, never the Untitled placeholder.
   useBrowserTabTitle(
     knowledgeTabTitle(
       state.activeTab?.name,
       state.documentName?.trim() || 'Untitled Knowledgebase',
+      { loading: state.loadingDocument },
     ),
   );
   const {

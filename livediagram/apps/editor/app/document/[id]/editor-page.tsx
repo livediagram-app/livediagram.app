@@ -106,11 +106,13 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   );
   // Tab title reflects the document and its open tab: "<name> | <tab> | livediagram" (falls back to
   // Untitled when the document has no name yet). Updates as the user renames.
+  // "Loading | livediagram" until the load (or a warm open) names it, never the Untitled placeholder.
   useBrowserTabTitle(
     editorTabTitle(
       state.documentName?.trim() || 'Untitled canvas',
       state.activeTab?.name,
       'livediagram',
+      { loading: state.loadingDocument },
     ),
   );
   const {
