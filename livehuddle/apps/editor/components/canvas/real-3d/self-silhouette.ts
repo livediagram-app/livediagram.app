@@ -18,6 +18,8 @@ export const SILHOUETTE_COLOUR = 0x0f766e;
 export const SILHOUETTE_OPACITY = 0.55;
 // Drawn after the scene's opaque pieces (renderOrder 0, the floor shadows 1): the twin first, then you over it.
 const TWIN_ORDER = 9;
+// How far the twin is pulled toward the camera, in depth-buffer steps.
+export const SILHOUETTE_OFFSET_UNITS = -20000;
 const SELF_ORDER = 10;
 const TWIN = 'selfSilhouette';
 
@@ -34,6 +36,11 @@ export function silhouetteMaterial(): THREE.MeshBasicMaterial {
     blendSrc: THREE.SrcAlphaFactor,
     blendDst: THREE.OneMinusSrcAlphaFactor,
     side: THREE.DoubleSide,
+    // Pulled toward the camera, so only something clearly in front shows it: a shoe dipped into a pad's top or a
+    // rug's pile is not you being hidden.
+    polygonOffset: true,
+    polygonOffsetFactor: 0,
+    polygonOffsetUnits: SILHOUETTE_OFFSET_UNITS,
   });
   return shared;
 }
