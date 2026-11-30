@@ -246,9 +246,6 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
       if (freeSpawnPoint(kept, fences, reach, body, half) !== kept) place(kept);
       return;
     }
-    // Nothing on the tab yet (a share link or a reload walking before its pieces arrive): it lands for now and again as
-    // they come, so it still arrives on the pad (QA 2026-11-30: a guest opening Level 2 stood in a meeting room).
-    awaitingRef.current = elements.length === 0 ? performance.now() : 0;
     const pressed = pressedPad ? elements.filter((el) => el.id === pressedPad) : [];
     const entry = padEntry(pressed.length > 0 ? pressed : elements, centre, onScreen);
     if (entry) {
@@ -279,6 +276,10 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
       if (r) follow(posRef.current!, r);
       return;
     }
+    // Nothing on the tab yet and nothing asked for (a share link or a reload walking before its pieces arrive): it
+    // stands in the middle for now and arrives again as they come, so it still lands on the pad (QA 2026-11-30: a guest
+    // opening Level 2 stood in a meeting room). A button's spot, or a pad placed later, never moves it.
+    awaitingRef.current = elements.length === 0 ? performance.now() : 0;
     if (!centre) return;
     const current = posRef.current;
     if (!(current && onScreen(current))) place(centre);
