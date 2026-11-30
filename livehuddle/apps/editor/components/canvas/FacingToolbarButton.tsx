@@ -75,6 +75,7 @@ export function FacingToolbarButton({
           anchor={button}
           name="Facing"
           width={128}
+          prefer="above"
           pointer
           onClose={() => setOpen(false)}
         >
