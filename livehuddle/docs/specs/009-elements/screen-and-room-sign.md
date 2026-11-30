@@ -36,7 +36,7 @@ A flat wall screen: a dark panel in a thin bezel, a small status light on its lo
   proportions by default (`aspectLocked`), and the Size section's lock frees them, as for any shape. A Screen draws
   under the characters and never blocks walking, so a big one over a row of chairs leaves every chair to sit in.
 - <a id="sizes"></a>**Sizes** (the owner, 2026-11-27: "I want various sizes of Screen in sub category, like some small
-  ones, some much bigger ones"): the Meet category's Screen tile opens five sizes, as the Tree tile opens its species
+  ones, some much bigger ones"): the Meet category's Screen tile opens five sizes and the free-standing [TV](#tv), as the Tree tile opens its species
   (office.md "Tree species"), each placing a Screen at that size, its proportions 16 by 10:
 
   | Size    | `variant` | Box       | In 3D                                   |
@@ -46,12 +46,29 @@ A flat wall screen: a dark panel in a thin bezel, a small status light on its lo
   | Medium  | (none)    | 192 × 120 | On its wall, the default                |
   | Large   | `large`   | 320 × 200 | On a wide stand against its wall        |
   | Cinema  | `cinema`  | 640 × 400 | A cinema's wide frame on a wide stand   |
+  | TV      | `tv`      | 120 × 80  | A TV on a low media cabinet, free       |
 
   The size is stored in `variant` (as a [rug's type](office.md#rug-types)); absent is the Medium, the Screen as it
   always was. A placed Screen changes size in place from the element menu's [Type](office.md#a-pieces-type) section,
   keeping what it shows, its back on its wall and its middle along it. Resizing it by hand keeps its `variant` (the
   name of the size it was placed at). The 3D model scales with it ([3D](../008-canvas/3d-engine.md#models): "The
   Screen scales with its size").
+
+- <a id="tv"></a>**TV** (the owner, 2026-11-30: "I want a TV Type which is decided to free stand not on a wall in the
+  screen category"): the sixth type, listed last, **TV**, "A TV on a stand, anywhere in a room". A flat TV on a low
+  media cabinet that stands on the floor wherever it is put, for a lounge or a sports bar. It is the one Screen that
+  is not a [wall piece](wall-pieces.md): it never snaps to, rides or hangs on a wall, and a cut-down wall never takes
+  it with it. Everything else is the Screen's: its room, what it shows (a share, its source, the idle face), pressing
+  it, its Screen section and its resize handles.
+  - **Its box** is 120 × 80, aspect locked: the drawing is the TV seen from the front, its 16 by 9 panel 0.8 of the
+    box's width over a short neck and a cabinet as wide as the box along its foot.
+  - **It faces a way** and turns a quarter at a time from the selection toolbar's Rotate buttons and R / Shift+R, as
+    furniture does ([Furniture facing](furniture-facing.md#a-turn)), its facing stored in `chairFacing` (absent is
+    Down, toward the camera). A turn keeps its centre and swaps its box's sides when it goes onto its side, as a Rug
+    does. On the flat canvas it faces Down with its panel showing; facing Up it shows its plain back, and facing Left
+    or Right its side: a slim panel on its cabinet. In Real 3D its glass faces its way at every facing.
+  - **Retyped** from a wall Screen it stands where the wall Screen hung, its back to that wall, facing into the room;
+    retyped from a TV to a wall size it is put on the nearest wall as any wall piece placed there is.
 
 - **What it shows**, the first of these that applies, for each viewer:
   1. **A screen share in its room.** When someone standing in the Screen's room is sharing their screen in the call,

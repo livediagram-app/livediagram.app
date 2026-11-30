@@ -61,7 +61,7 @@ export const GRASS_SETTLE_MS = 250;
 /** Whether a piece goes into or onto a wall (a door, a window, a clock): placing it leaves the walls standing. */
 export function standsInWall(el: Element): boolean {
   if (el.type !== 'shape') return false;
-  return mountsOnWall(el.shape) || isWallPiece(el);
+  return mountsOnWall(el.shape, el.variant) || isWallPiece(el);
 }
 /** How long a wall takes to be cut down, or to grow back (3d-view.md "Walls in front of you are cut away"). */
 export const CUT_MS = 320;

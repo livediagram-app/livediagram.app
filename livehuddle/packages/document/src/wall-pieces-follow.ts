@@ -56,7 +56,8 @@ export function hungPiecesFollowRooms(before: readonly Element[], after: Element
   const prior = new Map(before.map((el) => [el.id, el] as const));
   let out: Element[] | null = null;
   for (const [i, el] of after.entries()) {
-    if (el.type !== 'shape' || !mountsOnWall(el.shape) || prior.get(el.id) !== el) continue;
+    if (el.type !== 'shape' || !mountsOnWall(el.shape, el.variant) || prior.get(el.id) !== el)
+      continue;
     const face = mountedFace(el, before);
     if (!face) continue;
     for (const { from, to } of changed) {

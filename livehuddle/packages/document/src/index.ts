@@ -331,6 +331,7 @@ export * from './office';
 export * from './room-builder';
 export * from './room-carry';
 export * from './wall-mounted';
+export * from './tv-screen';
 export * from './wall-free-spot';
 export * from './model-back';
 export * from './room-sign-place';

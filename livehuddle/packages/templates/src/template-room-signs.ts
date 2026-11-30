@@ -70,7 +70,7 @@ function obstacles(sign: ShapeElement, els: readonly Element[]): Box[] {
   const out: Box[] = [];
   for (const o of els) {
     if (o.type !== 'shape' || o.id === sign.id || isFloorShape(o.shape)) continue;
-    if (mountsOnWall(o.shape) || o.shape === 'door' || o.shape === 'window') {
+    if (mountsOnWall(o.shape, o.variant) || o.shape === 'door' || o.shape === 'window') {
       out.push(o);
       continue;
     }
@@ -94,7 +94,7 @@ function bodies3D(sign: ShapeElement, els: readonly Element[]): Box[] {
     if (o.type !== 'shape' || o.id === sign.id) continue;
     if (o.shape === 'door')
       out.push({ x: o.x - 2, y: o.y - 2, width: o.width + 4, height: o.height + 4 });
-    else if (mountsOnWall(o.shape)) {
+    else if (mountsOnWall(o.shape, o.variant)) {
       const face = mountedFace(o, els);
       if (face) out.push(hungBox(o, face));
     }

@@ -113,7 +113,7 @@ export class MomentFx {
     // Reduced motion plays nothing (piece-moments.md "Reduced motion"); the trigger already holds it back.
     if (prefersReducedMotion()) return;
     const box = el as unknown as PieceBox;
-    const face = mountsOnWall(kind) ? mountedFace(el, board) : null;
+    const face = mountsOnWall(kind, el.variant) ? mountedFace(el, board) : null;
     const f = face ? hungFrame(pieceFrame(box), box, face) : pieceFrame(box);
     const cx = f.cx;
     const cy = f.cy;

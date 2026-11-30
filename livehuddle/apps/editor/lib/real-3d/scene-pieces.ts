@@ -249,7 +249,7 @@ export function piecesMesh(
             ? 'high'
             : 'low'
           : undefined,
-      mountsOnWall(el.shape) ? mountedFace(el, board) : null,
+      mountsOnWall(el.shape, el.variant) ? mountedFace(el, board) : null,
       el.shape === 'signpost'
         ? signpostArms(el, (places ??= tabPlaces('', placesBoard)))
         : undefined,

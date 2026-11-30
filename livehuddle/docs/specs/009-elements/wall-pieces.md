@@ -2,6 +2,8 @@
 
 Some pieces of a Space only make sense on a wall: a Fireplace, a Bookshelf, a Screen, a Notice Board, a Room Sign, a
 Clock, a Dartboard, a Calendar Wall, a Photo Wall, a [Poster](poster.md) and a Hand Dryer (`WALL_MOUNTED` in `@livehuddle/document`).
+The rule reads a piece's type as well as its kind (`mountsOnWall(kind, variant)`): a Screen of type
+[TV](screen-and-room-sign.md#tv) stands free on the floor and is no wall piece, every other Screen is.
 Dropped in the middle of a floor they float in the 3D view (the owner, 2026-11-18:
 "fireplaces should only be placed on walls, some element types are designed for walls and should not be dropped in
 other places").

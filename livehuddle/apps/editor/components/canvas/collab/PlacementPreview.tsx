@@ -47,7 +47,7 @@ export function placementLanding(
   const free = { ...base, x: at.x - base.width / 2, y: at.y - base.height / 2 };
   // A wall piece shows where it will land: against the nearest wall (wall-pieces.md "Only on a wall"), in 3D on the
   // face of the wall the pointer is over (wall-pieces.md "Aimed at a wall in 3D").
-  if (mountsOnWall(free.shape)) {
+  if (mountsOnWall(free.shape, free.variant)) {
     const mounted = snapAimedWallPiece(free, elements);
     return { piece: mounted, onWall: mounted !== free };
   }

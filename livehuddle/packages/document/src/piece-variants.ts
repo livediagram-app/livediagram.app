@@ -40,9 +40,10 @@ export const TREE_VARIANTS = ['oak', 'pine', 'birch', 'palm', 'cherry', 'maple',
 
 /**
  * A Screen's sizes (screen-and-room-sign.md "Sizes"), the first the one an absent `variant` draws: the Medium, the
- * Screen's own default size. The palette lists them smallest first.
+ * Screen's own default size. The palette lists them smallest first, then the free-standing TV (screen-and-room-sign.md
+ * "TV", tv-screen.ts).
  */
-export const SCREEN_VARIANTS = ['medium', 'monitor', 'small', 'large', 'cinema'] as const;
+export const SCREEN_VARIANTS = ['medium', 'monitor', 'small', 'large', 'cinema', 'tv'] as const;
 
 /**
  * A Poster's sizes (poster.md "Sizes"), the first the one an absent `variant` draws: the Medium Portrait, the Poster's
@@ -135,6 +136,8 @@ export const PIECE_VARIANT_SIZES: Readonly<
     small: { width: 144, height: 90 },
     large: { width: 320, height: 200 },
     cinema: { width: 640, height: 400 },
+    // The TV on its cabinet (screen-and-room-sign.md "TV"): its 16 by 9 panel 96 wide over a cabinet 120 wide.
+    tv: { width: 120, height: 80 },
   },
   // Each orientation's three sizes about 3 by 4, the Medium Portrait the Poster's own 56 by 76 (poster.md "Sizes", D243).
   poster: {

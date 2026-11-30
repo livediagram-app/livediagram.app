@@ -45,7 +45,7 @@ export function signLampPlaces(
   for (const el of elements) {
     if (el.type !== 'shape' || el.shape !== 'room-sign') continue;
     const box = el as unknown as PieceBox;
-    const face = mountsOnWall(el.shape) ? mountedFace(el, board) : null;
+    const face = mountsOnWall(el.shape, el.variant) ? mountedFace(el, board) : null;
     const f = face ? hungFrame(pieceFrame(box), box, face) : pieceFrame(box);
     const back = -f.D / 2;
     out.push({
