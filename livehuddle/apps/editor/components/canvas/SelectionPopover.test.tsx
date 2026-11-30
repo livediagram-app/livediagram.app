@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { SelectionPopover } from './SelectionPopover';
 import { MultiSelectionToolbar } from './MultiSelectionToolbar';
 // The selection toolbars (docs/specs/008-canvas/canvas-and-palette.md#selection-popover): More, the
@@ -123,5 +123,48 @@ describe('Lock on the selection toolbars', () => {
     cleanup();
     renderMulti();
     expect(screen.queryByRole('button', { name: /lock/i })).toBeNull();
+  });
+});
+
+// Held under the pointer (canvas-and-palette.md "Selection popover"): a Rotate that reshapes the piece leaves the
+// toolbar where it was until the pointer leaves it.
+describe('the toolbar under the pointer', () => {
+  afterEach(cleanup);
+  const at = (bounds: typeof BOUNDS) => (
+    <SelectionPopover
+      bounds={bounds}
+      canvasOffset={{ x: 0, y: 0 }}
+      zoom={1}
+      title="Selected Chair"
+      onTurn={() => {}}
+      onDelete={() => {}}
+    />
+  );
+  const place = () => {
+    const group = screen.getByRole('toolbar').parentElement!;
+    return `${group.style.left}|${group.style.top}|${group.style.transform}`;
+  };
+
+  it('stays put while the pointer is on it, and catches up once it leaves', () => {
+    setTouch(false);
+    const { rerender } = render(at(BOUNDS));
+    const before = place();
+    fireEvent.pointerEnter(screen.getByRole('toolbar'), { pointerType: 'mouse' });
+    rerender(at({ ...BOUNDS, x: 400, width: 40, height: 90 }));
+    expect(place()).toBe(before);
+    fireEvent.pointerLeave(screen.getByRole('toolbar'), { pointerType: 'mouse' });
+    expect(place()).not.toBe(before);
+  });
+
+  it('keeps a touch-held toolbar until a press lands elsewhere', () => {
+    setTouch(true);
+    const { rerender } = render(at(BOUNDS));
+    const before = place();
+    fireEvent.pointerEnter(screen.getByRole('toolbar'), { pointerType: 'touch' });
+    fireEvent.pointerLeave(screen.getByRole('toolbar'), { pointerType: 'touch' });
+    rerender(at({ ...BOUNDS, x: 400 }));
+    expect(place()).toBe(before);
+    fireEvent.pointerDown(document.body);
+    expect(place()).not.toBe(before);
   });
 });

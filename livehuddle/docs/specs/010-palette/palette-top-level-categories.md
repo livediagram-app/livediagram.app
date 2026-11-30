@@ -33,7 +33,7 @@ question somebody building a Space asks, in the Meet band (Travel in a band of i
 | **Venues** | `collab-venues`  | Stage, Stage Curtains, Podium, Pillar, Column ([Venue pieces](../009-elements/venue-pieces.md#where-they-live))                                                                                                                                                                                                         |
 | **Fun**    | `collab-fun`     | Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Chess Table, Balloons                                                                                                                                                                                                                           |
 | **Meet**   | `collab-meeting` | Screen, Room Sign, Notice Board, Whiteboard, Clock, Calendar Wall, Plan Board, Suggestion Box, Team Photo Wall, Poster, Timer, Stopwatch ([Team pieces](../009-elements/team-pieces.md#where-they-live))                                                                                                                |
-| **Travel** | `collab-travel`  | Portal, Avatar Pad, Directory, Signpost, Elevator, Stairs, Avatar Button                                                                                                                                                                                                                                                |
+| **Travel** | `collab-travel`  | Portal, Avatar Pad, Directory, Signpost, Elevator, Stairs                                                                                                                                                                                                                                                               |
 
 The owner (2026-11-30) set these ten: "Rooms (1st), Office, Home (including sub sections for Lounge, Kitchen,
 Bathroom), Gym, Bar, Garden, Separator, Fun, Meet, Travel", then "Stage, Pillar, Column should move to a new category
@@ -96,7 +96,7 @@ each under its heading, in this order:
 | **Meet**   | **Present**   | Screen, Whiteboard, Easel Whiteboard, Plan Board                                              |
 |            | **Walls**     | Room Sign, Notice Board, Calendar Wall, Team Photo Wall, Poster, Suggestion Box               |
 |            | **Time**      | Clock, Timer, Stopwatch                                                                       |
-| **Travel** | **Arrive**    | Avatar Pad, Avatar Button                                                                     |
+| **Travel** | **Arrive**    | Avatar Pad                                                                                    |
 |            | **Move**      | Portal, Elevator, Stairs                                                                      |
 |            | **Find**      | Directory, Signpost                                                                           |
 
@@ -146,8 +146,8 @@ canvas-tool picker (owner, 2026-11-06: "change the selection mode dropdown so it
 and ... whatever using the board is without too long a name"). The picker's Build (Select, Hand) and Edit (Eraser,
 Format) bands went with it: Edit is plain selecting; panning is Space-drag, the trackpad, the middle button or a touch
 drag on empty canvas; Delete removes; the Format Painter left later
-([Format Painter and Clear Styles](../002-project-scope/not-in-livehuddle.md#format-painter-and-clear-styles)). The one Selection Mode button left in livehuddle, the Avatar Button in
-Travel, offers Avatar.
+([Format Painter and Clear Styles](../002-project-scope/not-in-livehuddle.md#format-painter-and-clear-styles)). The last Selection Mode button, the Avatar Button,
+left the palette on 2026-11-30 ([Not offered](../009-elements/mode-button.md#not-offered)).
 
 ## What
 

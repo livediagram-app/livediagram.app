@@ -178,8 +178,10 @@ describe('palette layouts', () => {
       .flatMap((c) => (c.tiles ?? []).map((t) => t.id));
     // Bring Focus stays in the catalogue (a stored one finds its name) but no category offers it
     // (not-in-livehuddle.md "Bring Focus").
-    expect(offered).not.toContain('tools:focus-button');
-    expect([...offered].sort()).toEqual(pieces.filter((id) => id !== 'tools:focus-button').sort());
+    // Nor the Avatar Button (owner, 2026-11-30: "Remove Avatar Button, not needed anymore").
+    const notOffered = ['tools:focus-button', 'tools:mode-avatar'];
+    for (const id of notOffered) expect(offered).not.toContain(id);
+    expect([...offered].sort()).toEqual(pieces.filter((id) => !notOffered.includes(id)).sort());
   });
 
   // docs/specs/010-palette/palette-top-level-categories.md "Stickers in search only".
@@ -193,12 +195,10 @@ describe('palette layouts', () => {
       expect(paletteCategoryOffered(c.id), c.id).toBe(tilesForCategory(c.id).length > 0);
   });
 
-  // docs/specs/009-elements/mode-button.md "Only Avatar": no Selection Mode category; the Avatar button is in Travel.
-  it('keeps only the Avatar Selection Mode button, in Travel', () => {
+  // docs/specs/009-elements/mode-button.md "Not offered": no Selection Mode category, and no Avatar Button tile.
+  it('offers no Selection Mode button at all', () => {
     expect(paletteCategoryOffered('collab-mode')).toBe(false);
-    expect(tileIds('collab-travel')).toContain('tools:mode-avatar');
-    const modeButtons = allTiles().filter((id) => id.startsWith('tools:mode-'));
-    expect([...new Set(modeButtons)]).toEqual(['tools:mode-avatar']);
+    expect(allTiles().filter((id) => id.startsWith('tools:mode-'))).toEqual([]);
   });
 
   // docs/specs/002-project-scope/not-in-livehuddle.md "What leaves": offered from nowhere.

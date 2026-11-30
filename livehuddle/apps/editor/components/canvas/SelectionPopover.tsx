@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useEdgeAwarePlacement } from '@liveworkspace/workbench/hooks/canvas/useEdgeAwarePlacement';
 import { FloatingTitle } from '@liveworkspace/workbench/components/chrome/FloatingTitle';
 import { DuplicateIcon, LockIcon, TrashIcon, HoverCard } from '@livehuddle/ui';
@@ -96,10 +96,27 @@ export function SelectionPopover({
   const showDelete = !!onDelete;
   // Counter-scaled placement: the popover renders at its natural on-screen size
   // regardless of zoom, pinned to the selection's nearest centre edge.
+  // Held in place under the pointer (canvas-and-palette.md "Selection popover"): while the pointer is on the toolbar
+  // it stays where it was, so a Rotate that reshapes the piece never slides the next press onto another button or off
+  // the toolbar onto the canvas (owner, 2026-11-30). It catches up once the pointer leaves, or a touch lands elsewhere.
+  const [held, setHeld] = useState<{
+    bounds: Rect;
+    canvasOffset: { x: number; y: number };
+    zoom: number;
+  } | null>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!held) return;
+    const release = (e: PointerEvent) => {
+      if (!toolbarRef.current?.contains(e.target as Node)) setHeld(null);
+    };
+    document.addEventListener('pointerdown', release, true);
+    return () => document.removeEventListener('pointerdown', release, true);
+  }, [held]);
   const { ref, placeAbove, style } = useEdgeAwarePlacement(
-    bounds,
-    canvasOffset,
-    zoom,
+    held?.bounds ?? bounds,
+    held?.canvasOffset ?? canvasOffset,
+    held?.zoom ?? zoom,
     (compact ? GAP_COMPACT : GAP_DEFAULT) / zoom,
     suspended,
     avoid,
@@ -125,8 +142,14 @@ export function SelectionPopover({
     >
       {aside}
       <div
+        ref={toolbarRef}
         data-testid="selection-popover"
         role="toolbar"
+        onPointerEnter={() => setHeld((h) => h ?? { bounds, canvasOffset, zoom })}
+        // A mouse or pen leaving lets it catch up; a touch has no hover, so it stays until a press lands elsewhere.
+        onPointerLeave={(e) => {
+          if (e.pointerType !== 'touch') setHeld(null);
+        }}
         aria-label={title}
         // Its 32px buttons sit 4px apart: on a touch screen each tap area is 44px both ways, drawn behind the buttons
         // (touch-target-packed in this stacking context, touch-targets.md), so a drawn button always wins its own box.

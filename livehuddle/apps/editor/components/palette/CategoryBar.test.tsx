@@ -191,7 +191,7 @@ describe('the keyboard', () => {
     const pad = within(flyout()!).getByRole('button', { name: 'Add Avatar Pad' });
     expect(document.activeElement).toBe(pad);
     fireEvent.keyDown(pad, { key: 'ArrowRight' });
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Add Avatar Mode Button');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Add Portal');
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
     expect(document.activeElement).toBe(
       within(flyout()!).getByRole('button', { name: 'Add Signpost' }),

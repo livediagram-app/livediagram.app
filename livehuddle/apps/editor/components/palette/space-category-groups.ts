@@ -112,7 +112,7 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
   ],
   // The owner (2026-11-30): "sub categorise the travel menu". Where people arrive, how they go, how they find the way.
   'collab-travel': [
-    { name: 'Arrive', tiles: ['tools:avatar-pad', 'tools:mode-avatar'] },
+    { name: 'Arrive', tiles: ['tools:avatar-pad'] },
     { name: 'Move', tiles: ['tools:door', 'tools:elevator', 'tools:stairs'] },
     { name: 'Find', tiles: ['tools:directory', 'tools:signpost'] },
   ],
