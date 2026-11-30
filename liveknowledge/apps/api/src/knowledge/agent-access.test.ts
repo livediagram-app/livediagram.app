@@ -47,6 +47,7 @@ describe('scopeRefusalOf', () => {
     team: null,
     exp: 0,
     shareCode: null,
+    token: 'grant-token',
   });
   const readOnly = (level: DocumentGrant['level']) =>
     makeTestRouteContext('POST', path, {
