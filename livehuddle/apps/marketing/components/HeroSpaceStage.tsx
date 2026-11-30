@@ -20,6 +20,7 @@ import {
   type Walker,
 } from './hero-space-floor-cast';
 import atlas from './hero-3d.generated.json';
+import { htmlProps, trustedConstant } from '@livehuddle/ui';
 import { identityPaint } from './avatar-chip';
 import {
   BUBBLE_HEIGHT,
@@ -102,8 +103,9 @@ function Piece({ place }: { place: Placement }) {
           transform: SPACE_TILT_CSS,
         }}
       >
-        <span className="dark:hidden" dangerouslySetInnerHTML={{ __html: flat.light }} />
-        <span className="hidden dark:contents" dangerouslySetInnerHTML={{ __html: flat.dark }} />
+        {/* Our own build-time drawing (scripts/hero-3d-request.ts, the editor's renderer), so a trusted constant. */}
+        <span className="dark:hidden" {...htmlProps(trustedConstant(flat.light))} />
+        <span className="hidden dark:contents" {...htmlProps(trustedConstant(flat.dark))} />
       </div>
     );
   const at = places[place.key];
