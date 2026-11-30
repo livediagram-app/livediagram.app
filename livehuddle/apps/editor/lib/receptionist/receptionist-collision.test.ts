@@ -118,26 +118,37 @@ describe('answering the bell', () => {
 });
 
 describe('every template with a Reception Desk', () => {
+  // His day is drawn from his pad's id (receptionist-day.ts), and a new tab's ids are random: the same few pad ids every
+  // run, so a stop or route that clashes for one draw fails every run, not one run in thirty.
+  const PAD_IDS = Array.from({ length: 24 }, (_, i) => `pad-${i}`);
   for (const { kind } of TEMPLATES) {
-    const elements = buildTemplatedTab(kind, 'default', 't', 'Tab').elements;
-    const desks = elements.filter((el) => el.type === 'shape' && el.shape === 'reception-desk');
-    if (desks.length === 0) continue;
-    const { world, fences } = worldOf(elements);
-    if (!world) continue;
+    const built = buildTemplatedTab(kind, 'default', 't', 'Tab').elements;
+    const desks = built.filter((el) => el.type === 'shape' && el.shape === 'reception-desk');
+    if (desks.length === 0 || !built.some((el) => el.type === 'shape' && el.shape === 'avatar-pad'))
+      continue;
     it(`${kind}: his bell spots and his day keep to free floor inside the walls`, () => {
-      const footprints = footprintsOf(elements);
-      for (const desk of desks) {
-        if (desk.type !== 'shape') continue;
-        const detour = bellDetour(world, 0, null, desk);
-        if (!detour) continue;
-        expect(clash(detour.from, detour.route, footprints, fences), `${kind} bell`).toBeNull();
-      }
-      for (let n = 1; n < 40; n += 1) {
-        const from = receptionistStop(world, n - 1).at;
-        const to = receptionistStop(world, n).at;
-        const route = receptionistRoute(world.grid, from, to);
-        if (!route) continue;
-        expect(clash(from, route, footprints, fences), `${kind} leg ${n}`).toBeNull();
+      // Built here, not while the file is collected: the 3D footprints (beforeAll) must be on for his world, as they
+      // are for the check, or a turned piece's model blocks the check but not his route grid.
+      const footprints = footprintsOf(built);
+      for (const padId of PAD_IDS) {
+        const elements = built.map((el) =>
+          el.type === 'shape' && el.shape === 'avatar-pad' ? { ...el, id: padId } : el,
+        );
+        const { world, fences } = worldOf(elements);
+        if (padId === PAD_IDS[0])
+          for (const desk of desks) {
+            if (desk.type !== 'shape') continue;
+            const detour = bellDetour(world, 0, null, desk);
+            if (!detour) continue;
+            expect(clash(detour.from, detour.route, footprints, fences), `${kind} bell`).toBeNull();
+          }
+        for (let n = 1; n < 40; n += 1) {
+          const from = receptionistStop(world, n - 1).at;
+          const to = receptionistStop(world, n).at;
+          const route = receptionistRoute(world.grid, from, to);
+          if (!route) continue;
+          expect(clash(from, route, footprints, fences), `${kind} ${padId} leg ${n}`).toBeNull();
+        }
       }
     });
   }
