@@ -74,11 +74,14 @@ it, the steps, numbered, in one column; beside them on a wide screen (one column
    - **Reads**: search and read every page, with how far each can be trusted. Every role.
    - **Suggests Edits**: propose a change for a person to accept, start a page, ask for approval, comment. An
      Editor's or a Participant's connection, unless Read-only access was chosen. A Viewer's never.
-   - **Writes**: replace a page's writing and move pages, directly, never on a page that is Verified or Review
-     Due. Only an Editor's connection, once that Editor allows it with **Allow Writing** on its card in AI
-     Knowledge ([Knowledgebase for agents](../024-agents/knowledgebase-for-agents.md) "Share roles": a
-     Participant's token suggests and never writes). An Editor reads "Choose Allow Writing on its card once it
-     connects" with **Open Connected Agents**; anyone else reads that only an Editor's connection can write.
+   - **Writes**: replace a page's writing and move pages, directly, as far as the knowledgebase's
+     [AI Editing](ai-editing.md) allows. Only an Editor's connection, unless Read-only access was chosen
+     ([Knowledgebase for agents](../024-agents/knowledgebase-for-agents.md) "Share roles": a Participant's token
+     suggests and never writes). There is nothing to allow per connection (owner 2026-11-30, Work Tracker 1542):
+     an Editor's row reads "As AI Editing Allows" and the line under the rows "How far it writes is this
+     knowledgebase's AI Editing, the same for every agent: Suggest Edits Only, the default, keeps every change a
+     suggestion." with **Open AI Editing** (the AI Editing dialog); anyone else's row reads "Only an Editor's" and
+     its line that only an Editor's connection writes pages, as far as AI Editing allows.
      And one line: the connection acts for you and reaches every knowledgebase you can open, so name this one
      (its name, in quotes) when you ask.
 4. **Check It Worked.** A status that watches for the app, and a first prompt to try.
@@ -93,7 +96,8 @@ it, the steps, numbered, in one column; beside them on a wide screen (one column
 Name the pages you read.`
 
 **Already Connected**: the connections seen here in the last 30 days, as Insights counts them, each its icon,
-name, how it connects and its chips (**Reads**, **Suggests Edits**, **Writes**), at most five, and **Manage in AI
+name, how it connects and its chips as Insights draws them (**Reads**, **Suggests Edits**, then **Edits Unverified
+Pages** or **Edits Any Page** as AI Editing allows), at most five, and **Manage in AI
 Knowledge**. None yet: "No Apps Connected Yet", "An app shows here once it reads a page of this knowledgebase."
 
 **Other Ways In**: the command line (`liveknowledge auth login`, `context`, `search`, to copy) and **Open API
@@ -107,12 +111,12 @@ view, as built"), measured in the blueprint.
 
 ## Share roles
 
-| Action                                    | Editor | Participant | Viewer |
-| ----------------------------------------- | ------ | ----------- | ------ |
-| Open Connect, follow the steps, copy      | yes    | yes         | yes    |
-| Connect an app that reads                 | yes    | yes         | yes    |
-| Connect an app that suggests edits        | yes    | yes         | no     |
-| Allow a connection to write (in Insights) | yes    | no          | no     |
+| Action                                 | Editor | Participant | Viewer |
+| -------------------------------------- | ------ | ----------- | ------ |
+| Open Connect, follow the steps, copy   | yes    | yes         | yes    |
+| Connect an app that reads              | yes    | yes         | yes    |
+| Connect an app that suggests edits     | yes    | yes         | no     |
+| Open AI Editing (how far agents write) | yes    | no          | no     |
 
 Signed in only: a signed-out session gets the gate above. A knowledgebase kept Offline cannot be reached by any
 app.

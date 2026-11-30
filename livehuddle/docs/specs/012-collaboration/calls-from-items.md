@@ -31,9 +31,18 @@ Someone back in the Space before then keeps the call going. A Calls Space, any S
 call, and a Space made by Call that its host renamed, moved, archived, chose as their Calls Space or restored from the
 Trash are never deleted. livehuddle itself deletes nothing: the room only tells the index who is in it, as below.
 
+**A call in a Calls Space ends and leaves the Space as it was** (Work Tracker 1544, the platform's [Your Calls
+Space](../../../../liveworkspace/docs/specs/004-index/item-calls.md#your-calls-space) "When a call there ends"): by
+itself, once it has been live and stood empty for two minutes, or at once with **End Call** (below). Either way the
+index lets go of the Space, the room drops the call's id, and every open session reads the call again and finds none:
+the item's card goes and the Space is a plain Space, everyone still in it. A later call from another item takes the
+Space over the same way: everyone in it sees only the new item.
+
 The room keeps the call's id once the index marks it (the internal door `POST /api/internal/items/:id/call`), and from
 then on tells the index who is in it, a count and their presence names, at most every 1.5 seconds of changes
-(`PUT /app/items/:id/call-people`). A Space that is not a call says nothing.
+(`PUT /app/items/:id/call-people`). A Space that is not a call says nothing. The index clears the mark through the same
+door when a call ends there; a room whose count the index answers with "no call here" drops its mark too, so a stale
+one goes the first time someone comes in. Marking and clearing both tell every open session to read the call again.
 
 ## What the call shows
 
@@ -47,8 +56,14 @@ from), or opens the item in a new tab when that tab is gone. Its hover card read
   team's members first, each a check row, at most 10 picked; **Send Invites** sends an Inbox row to each picked
   (the platform's "Invites"), and a toast says "Invited 2 people".
 - **Wrap Up** (the host alone): opens the Wrap Up dialog below.
+- **End Call** (a call in a Calls Space, for the host or an Editor of the Space with an account): asks first, in the
+  one confirm dialog, "End the call about <item>?" with "Everyone stays in this Space. The call ends for everyone and
+  is kept in the item's Meetings. Wrap Up first to send its summary." and **End Call** / Cancel. Confirmed, the call
+  ends (above), a toast says "Call ended", and the card goes for everyone. A failure says "Couldn't end the call. Try
+  again." and leaves it. A Space made by Call has no End Call: its call ends when everyone leaves.
 
-On joining, everyone sees one toast: "This call is about <item>. It isn't recorded." livehuddle records nothing.
+On joining, everyone sees one toast: "This call is about <item>. It isn't recorded." once a session for each call, so
+a later call in the same Space says its own item. livehuddle records nothing.
 
 ## Wrap Up
 
@@ -78,16 +93,17 @@ The dialog closes on **Done**, Escape or the close button; nothing is lost by cl
 
 ## Who sees what
 
-| Role                                    | The item and Open Item | Invite | Wrap Up |
-| --------------------------------------- | ---------------------- | ------ | ------- |
-| The host (an Editor of their own Space) | Yes                    | Yes    | Yes     |
-| A Participant (an account)              | Yes                    | Yes    | No      |
-| A Viewer of the Space (an account)      | Yes                    | No     | No      |
-| A guest                                 | Yes                    | No     | No      |
+| Role                                    | The item and Open Item | Invite | Wrap Up | End Call (a Calls Space) |
+| --------------------------------------- | ---------------------- | ------ | ------- | ------------------------ |
+| The host (an Editor of their own Space) | Yes                    | Yes    | Yes     | Yes                      |
+| An Editor of the Space (an account)     | Yes                    | Yes    | No      | Yes                      |
+| A Participant (an account)              | Yes                    | Yes    | No      | No                       |
+| A Viewer of the Space (an account)      | Yes                    | No     | No      | No                       |
+| A guest                                 | Yes                    | No     | No      | No                       |
 
 A Space that is no call, or one opened Offline, in an embed or through the Community, shows none of it.
 
 ## Telemetry
 
 `UI·Opened·CallItem` (Open Item), `UI·Created·CallInvite` (invites sent), `UI·Used·CallSummaryAi` (Write With AI),
-`UI·Created·CallSummary` (a summary written). Charted in the Calls stack (the platform's "Telemetry").
+`UI·Created·CallSummary` (a summary written), `UI·Ended·ItemCall` (End Call). Charted in the Calls stack (the platform's "Telemetry").

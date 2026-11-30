@@ -282,8 +282,12 @@ working through it.
 
 - One read of `GET .../knowledge` each time the view opens and one after each action taken in it. Nothing is polled.
   Every figure below comes from that one read; moving between the dashboard and a topic's page reads nothing more.
-- **Header:** "Insights", one line, **Connect an Agent** and **AI Settings**, the same on the dashboard and on every
-  topic's page.
+- **Header:** on the dashboard "Insights" and its one line; on a topic's page the topic's name ("Agents") and the
+  topic's line, with the way back to Insights before it ([A topic's page](#a-topics-page)). **Connect an Agent**
+  and **AI Settings** stand at its right on both. Connect an Agent is every signed-in role's, a Viewer's too (their
+  agent reads, [Connect](mcp-connect.md) "Share roles"), and is not drawn where no agent can connect: signed out, or
+  a knowledgebase kept Offline. On Connected Agents' own row it stays beside the heading, as its icon alone on a
+  phone (its name in its label and tooltip).
 
 ### The topics
 
@@ -316,14 +320,25 @@ the one read:
   were not read in 90 days. An amber mark while a page is Review Due. With no pages: "No pages yet".
 - **Reading:** reads this week as its figure, by people and by agents apart, and the 14-day sparkline; then the 3
   pages read most this week, each with its reads, and how many pages are asked to be read when any are.
-- **Agents:** how many agents connected in 30 days as its figure, how many may write, and the bar of who reads
+- **Agents:** how many agents connected in 30 days as its figure, how many may write (an Editor's full connection,
+  while AI Editing is not Suggest Edits Only), and the bar of who reads
   most; then Always in Context's budget ("4,410 of 8,000 tokens in context").
 
 ### A topic's page
 
-- **The way back** is the shared [BackBar](../../../liveworkspace/docs/specs/004-interface-design/back-bar.md) at the
-  top of the page, pinned as it scrolls: "Insights", with the topic's name as its chip. It returns to the dashboard
-  as the browser's Back does. The header's chevron still goes back to the view before Insights, past the topic.
+- **The header names the page** (owner 2026-11-30, Work Tracker 1543: "the header changes to Agents with a back
+  button to Insights ... not a breadcrumb in the page"): the topic's name is the header's title and its line the
+  topic's one line, so the place is said once, where every view says it. The page itself has no breadcrumb: it
+  starts at its first card.
+- **The way back** is the header's back chevron, the shared back control ([Back bar](../../../liveworkspace/docs/specs/004-interface-design/back-bar.md)
+  "The header chevron": the BackBar's well and arrow, a 44 px press area, the brand on hover, a focus ring), in the
+  place the view's own chevron stands on the dashboard. It is named and its hover card says **Back to Insights**
+  ("Returns to the dashboard, where you left it."). It returns to the dashboard as the browser's Back does when the
+  topic was opened from it, at the scroll the person left it at; a topic reached by its address (a link, a reload)
+  has no dashboard behind it, and the chevron still goes to Insights, in that entry's place. On the dashboard the
+  chevron is the view's own way back, to the view before Insights. While the overview is being read, a topic's page
+  already has its header.
+- **On a phone** the header keeps one row: a long topic name cuts with an ellipsis before the header's buttons.
 - **The address** names the topic (`?view=insights&topic=health`), so a topic can be linked to and survives a
   reload. Needs Attention's filter is in it too (`&show=questions`, `conflicts` or `suggestions`; none is All), so
   Review All on a page's Suggested Edits, a Health Score's Show Conflicts and the **Two Pages Disagree** email open
@@ -332,7 +347,8 @@ the one read:
   always opens the dashboard, and pressed on a topic's page it goes back to the dashboard too. Connect's way to the
   agents opens Agents.
 - **Opening a topic** from the dashboard is a new history entry, so the browser's Back returns to the dashboard.
-  A topic's page opens at its top with the focus on its region, so a screen reader says where they are.
+  A topic's page opens at its top with the focus on its region, so a screen reader says where they are. Back on the
+  dashboard, the scroll is where the person left it and the focus is on the tile of the topic they came from.
 - **Needs Attention's page:** the three figure tiles, then the card. A tile filters the card and pressing it again
   shows All. The card shows 10 rows before **Show All**, not 4: this page is for working through them.
 - **Reads Over 14 Days** heads Reading's page: reads this week as a large figure, by people and by agents apart,
@@ -419,15 +435,19 @@ tiles the Verified bar, the sparkline and the agents' bar.
   filter carry one small note, with **Open AI Settings** for an Editor; the All list, the tiles and the empty states
   say nothing of a key.
 - **Connect an Agent** opens the [Connect](mcp-connect.md) view (owner 2026-11-21), which replaced the dialog it
-  opened: the steps for each AI app, what a connection may do and how an Editor allows writing, the command line
-  and **Open API Tokens**.
+  opened: the steps for each AI app, what a connection may do and that AI Editing decides how far it writes, the
+  command line and **Open API Tokens**.
 - **An agent's card:** an icon, the name, how it connects and when it was last seen (what the room noted of its
-  token), a "Connected" dot, what it may do as chips from its scopes (**Reads**, **Suggests Edits**, **Writes**),
-  pages read this week and the three it read most, each opening its page. An agent known only by its reads, counted
-  before the room kept tokens, shows **Reads** and how its name says it connects. For an Editor a card has a More
-  menu with **Allow Writing** or **Stop Writing**, behind a confirm dialog; the chips change at once and go back,
-  with a toast saying why, when the change is refused. A connection that cannot write whatever is granted (a
-  read-only token, or one acting for someone who is not an Editor) has no menu and says why.
+  token), a "Connected" dot, what it may do here as chips, pages read this week and the three it read most, each
+  opening its page. The chips are its person's role read through the knowledgebase's [AI Editing](ai-editing.md),
+  the one control (owner 2026-11-30, Work Tracker 1542): **Reads**; **Suggests Edits** for an Editor's or a
+  Participant's full connection; and for an Editor's, **Edits Unverified Pages** or **Edits Any Page** under those
+  levels (none under Suggest Edits Only). A card follows a change of AI Editing at once, with no new read. An agent
+  known only by its reads, counted before the room kept tokens, shows **Reads** and how its name says it connects. A
+  card has no menu and nothing is granted on it: there is no per-agent Allow Writing.
+- **What agents may change**, one line under Connected Agents' cards: "AI Editing: <level>. It sets what every
+  connected agent may change, within its person's role." For an Editor in person, **Change** after it (a link-styled
+  button) opens the AI Editing dialog; anyone else reads the line alone.
 - **A conflict's row:** the question, the two passages side by side (stacked on a phone) each with its page's
   trust, **<Page> Is Right** for each side (it opens the other page), **Ask Both Owners** and **Not
   a Conflict**. Once the owners were asked, "Owners asked 14 Nov" stands in the button's place.
@@ -472,7 +492,7 @@ tiles the Verified bar, the sparkline and the agents' bar.
 | Suggest an edit (an agent of theirs, the api)           | yes    | yes         | no     |
 | Resolve a conflict                                      | yes    | yes         | no     |
 | Draft a page, dismiss a question, set Always in Context | yes    | yes         | no     |
-| Allow an agent to write, or stop it                     | yes    | no          | no     |
+| Open AI Editing from Connected Agents (Change)          | yes    | no          | no     |
 | Ask both owners of a conflict; remind the owners        | yes    | yes         | no     |
 
 Accepting or dismissing a suggestion is an Editor's alone (Work Tracker 1362, 2026-11-22), on the page, in AI

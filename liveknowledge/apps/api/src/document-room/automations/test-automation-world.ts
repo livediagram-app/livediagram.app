@@ -91,13 +91,11 @@ export interface RoomWorld {
   // Work the room deferred (state.waitUntil), settled.
   settled(): Promise<void>;
   send(method: string, path: string, body?: unknown, who?: Who): Promise<Response>;
-  // The knowledgebase, started with its pages, as its owner's; its owner has granted the test token (`tok_1`) the
-  // `write` scope here, as an Editor does in Insights (knowledge/agent-grants.ts).
+  // The knowledgebase, started with its pages, as its owner's; the test token (`tok_1`) is its owner's full token,
+  // so it holds `write` with nothing granted (knowledge/agent-access.ts).
   create(
     tabs?: { id: string; name: string; elements: Element[]; knowledge?: unknown }[],
   ): Promise<void>;
-  // What the test token holds here from now on, space-separated ("read suggest").
-  grant(scopes: string): void;
   // A whole-tab save by an Editor, at the revision stored.
   saveTab(tabId: string, elements: Element[], name?: string, who?: Who): Promise<Response>;
   rows(query: string, ...bindings: (string | number | null)[]): Record<string, unknown>[];
@@ -158,13 +156,6 @@ export function roomWorld(extra: Partial<Env> = {}, documentId = DOC): RoomWorld
         tabs,
       });
       if (res.status !== 201) throw new Error(`create answered ${res.status}: ${await res.text()}`);
-      w.grant('read suggest write');
-    },
-    grant: (scopes) => {
-      db.prepare(
-        `INSERT INTO agent_grants (token_id, scopes, updated_at) VALUES ('tok_1', ?, 0)
-           ON CONFLICT (token_id) DO UPDATE SET scopes = excluded.scopes`,
-      ).run(scopes);
     },
     saveTab: async (tabId, elements, name = 'Letter', who) => {
       const stored = rows('SELECT rev FROM tabs WHERE id = ?', tabId)[0];

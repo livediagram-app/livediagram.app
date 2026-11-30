@@ -24,7 +24,7 @@
 //                                                           knowledge-email-routes.ts
 //   POST   pages/<tab>/suggestions, GET suggestions, POST suggestions/<id>/accept, POST suggestions/<id>/dismiss
 //                                                           knowledge-suggestion-routes.ts
-//   GET    pages, GET pages/<tab>, GET context, POST pages, POST pages/<tab>/move, PUT agents/<token>/scopes
+//   GET    pages, GET pages/<tab>, GET context, POST pages, POST pages/<tab>/move
 //                                                           knowledge-agent-routes.ts
 // The gate is the caller's grant (routes/context.ts): reading is every role's, a share link's visitor included; a
 // write is an Editor's. A link confined to one page reaches that page's own routes and search, nothing else.
@@ -238,8 +238,7 @@ function isKnowledgePath(segments: readonly string[]): boolean {
           segments[5] === 'move')) ||
       (segments[3] === 'conflicts' &&
         (segments[5] === 'dismiss' || segments[5] === 'ask-owners')) ||
-      (segments[3] === 'suggestions' && (segments[5] === 'accept' || segments[5] === 'dismiss')) ||
-      (segments[3] === 'agents' && segments[5] === 'scopes')
+      (segments[3] === 'suggestions' && (segments[5] === 'accept' || segments[5] === 'dismiss'))
     );
   return false;
 }

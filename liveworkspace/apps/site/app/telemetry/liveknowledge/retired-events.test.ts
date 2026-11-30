@@ -20,6 +20,13 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('Help', 'Helpful', 'activity-panel')).toBe(true);
   });
 
+  it('retires Allow Writing and Stop Writing on an agent’s card, not the AI Editing changes', () => {
+    expect(isRetiredEvent('UI', 'Used', 'AgentWriteAllowed')).toBe(true);
+    expect(isRetiredEvent('UI', 'Used', 'AgentWriteStopped')).toBe(true);
+    expect(isRetiredEvent('UI', 'Changed', 'AiEditingAny')).toBe(false);
+    expect(isRetiredEvent('UI', 'Used', 'SuggestionAccepted')).toBe(false);
+  });
+
   it('retires the isometric view, its export toggle and its help article, not the other modes', () => {
     expect(isRetiredEvent('Canvas', 'Used', 'Isometric')).toBe(true);
     expect(isRetiredEvent('UI', 'Toggled', 'IsometricExport')).toBe(true);

@@ -95,13 +95,23 @@ const CALL_SUMMARY_AI: Metric = {
     'Write With AI pressed in Wrap Up, the draft rewritten from the notes. Read against summaries sent.',
 };
 
+export const CALL_ENDED: Metric = {
+  category: 'UI',
+  action: 'Ended',
+  type: 'ItemCall',
+  title: 'Calls Ended',
+  blurb:
+    "End Call pressed in someone's Calls Space, the call about the item ended and the Space a plain Space again.",
+  rising: 'neutral',
+};
+
 export const CALLS_FROM_ITEMS: MetricStack = {
   stack: true,
   title: 'Calls About Items',
   blurb:
-    'Calls started from an item in another app: how often the item is opened from the call, invites are sent, and Wrap Up sends a summary, written with AI or by hand.',
+    'Calls started from an item in another app: how often the item is opened from the call, invites are sent, Wrap Up sends a summary, written with AI or by hand, and End Call ends a call in a Calls Space.',
   headline: CALL_SUMMARY_SENT,
-  members: [CALL_ITEM_OPENED, CALL_INVITE_SENT, CALL_SUMMARY_SENT, CALL_SUMMARY_AI],
+  members: [CALL_ITEM_OPENED, CALL_INVITE_SENT, CALL_SUMMARY_SENT, CALL_SUMMARY_AI, CALL_ENDED],
 };
 
 // The sentences, in the `Category|Action|Type` shape each app's EXACT explanation table takes.
@@ -119,4 +129,5 @@ export const CALL_FROM_ITEM_EXACT: Readonly<Record<string, string>> = {
   'UI|Created|CallInvite': 'Someone invited teammates to a call about an item.',
   'UI|Created|CallSummary': "Someone sent a call's summary to a knowledgebase.",
   'UI|Used|CallSummaryAi': "Someone had AI write a call's summary from its notes.",
+  'UI|Ended|ItemCall': 'Someone ended the call about an item in their Calls Space, with End Call.',
 };

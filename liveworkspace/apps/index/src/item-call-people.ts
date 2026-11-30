@@ -3,18 +3,19 @@
 //   PUT /app/items/:space/call-people  {people, names}  livehuddle's key only  → 204
 //
 // The names are merged into the meeting's, first come, at most ITEM_CALL_NAMES_MAX. Someone in it makes it live again;
-// nobody ends it. The Space's call is its newest row; a Calls Space's call, once over for good, takes nothing more. When the count moved, the item's app is told (`source-changed` with `calls`), so its open editors
+// nobody ends it. The Space's call is its newest row; a Calls Space's call, once over for good, lets go of the Space and
+// answers 404, as a Space with no call does, so the room drops its mark. When the count moved, the item's app is told (`source-changed` with `calls`), so its open editors
 // read the item's calls again.
 
 import {
   callNames,
   ITEM_CALL_APP,
-  ITEM_CALL_START_GRACE_MS,
   readCallPeoplePush,
   type App,
 } from '@liveworkspace/index-client';
 import type { Env } from './env';
 import { badRequest, fail, noContent, notFound, readObject } from './http';
+import { endedForGood, letGo } from './item-call-end';
 import { tellItemCalls } from './item-call-reads';
 import { getItemRow } from './rows';
 
@@ -27,16 +28,6 @@ type CallPeopleRow = {
   ended_at: number | null;
   chosen: number;
 };
-
-/** Whether a Calls Space's call is over for good: it was live once and has been empty past the start's grace. */
-const endedForGood = (
-  call: Pick<CallPeopleRow, 'chosen' | 'live_at' | 'ended_at'>,
-  now: number,
-): boolean =>
-  call.chosen === 1 &&
-  call.live_at !== null &&
-  call.ended_at !== null &&
-  call.ended_at < now - ITEM_CALL_START_GRACE_MS;
 
 export async function handleCallPeople(
   request: Request,
@@ -59,8 +50,12 @@ export async function handleCallPeople(
   if (!call) return notFound();
   const now = Date.now();
   // A call in someone's Calls Space that has been live and has stood empty past the grace has ended for good: people
-  // back in the Space later are not that item's call (item-calls.md "Your Calls Space").
-  if (endedForGood(call, now)) return noContent();
+  // back in the Space later are not that item's call (item-calls.md "Your Calls Space"). It lets go of the Space, and
+  // the 404 tells the room to drop its mark.
+  if (endedForGood(call, now)) {
+    await letGo(env.INDEX_DB, call.id, spaceId, now).run();
+    return notFound('call_ended');
+  }
   let held: unknown = [];
   try {
     held = JSON.parse(call.names);

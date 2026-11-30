@@ -558,12 +558,9 @@ describe('Insights', () => {
             id: expect.any(String),
             name: 'Coding Agent',
             door: 'mcp',
-            // What the room holds for the token: the default, whatever this test's caller was handed.
-            scopes: ['read', 'suggest'],
-            canHoldWrite: true,
+            // What the token holds from its kind and its person's role: the owner's full token, nothing granted.
+            scopes: ['read', 'suggest', 'write'],
             lastSeenAt: expect.any(Number),
-            // The token's id is an Editor's alone, in person.
-            ...(who === 'editor' ? { tokenId: 'tok_1' } : {}),
             readsThisWeek: 2,
             topPages: [{ tab: 'deploys', title: 'Deploys' }],
           },

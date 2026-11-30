@@ -21,7 +21,7 @@ describe('who may do what in Ask and Insights', () => {
       resolve: true,
       acceptSuggestions: true,
       context: true,
-      grantAgents: true,
+      manageAgents: true,
       emailOwners: true,
     });
   });
@@ -34,7 +34,7 @@ describe('who may do what in Ask and Insights', () => {
       resolve: false,
       acceptSuggestions: false,
       context: false,
-      grantAgents: false,
+      manageAgents: false,
       emailOwners: false,
     });
   });
@@ -59,7 +59,7 @@ describe('who may do what in Ask and Insights', () => {
       resolve: false,
       acceptSuggestions: false,
       context: false,
-      grantAgents: false,
+      manageAgents: false,
       emailOwners: false,
     });
   });

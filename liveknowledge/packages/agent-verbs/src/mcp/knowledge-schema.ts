@@ -141,17 +141,19 @@ export const getContextOutput = {
   knowledgebase: z.string().describe('The knowledgebase name.'),
   role: z
     .enum(['edit', 'participate', 'view'])
-    .describe('The level this connection acts at here: its person’s, narrowed by its scopes.'),
+    .describe(
+      'The level this connection acts at here: its person’s, or view for a read-only token.',
+    ),
   scopes: z
     .array(z.enum(['read', 'suggest', 'write']))
     .describe(
-      'What this connection may do here: read; suggest (suggest_edit, create_page, and move_page for a page whose subtree is all never-verified); write (write_page, and move_page for any page).',
+      'What this connection may do here, from its token and its person’s role (nothing is granted per agent): read; suggest (suggest_edit, create_page, and move_page for a page whose subtree is all never-verified), a Participant’s and an Editor’s; write (write_page, and move_page for any page), an Editor’s alone. A read-only token only reads.',
     ),
   review_period: reviewPeriod,
   ai_editing: z
     .enum(AI_EDITING_VALUES)
     .describe(
-      'The knowledgebase’s AI Editing, set by an Editor (no tool sets it): "suggest" (Suggest Edits Only, the default: every agent change goes through suggest_edit), "unverified" (write_page rewrites never-verified pages only) or "any" (write_page rewrites any page, verified ones too). It caps the write scope: a connection without write only suggests whatever this says.',
+      'The knowledgebase’s AI Editing, set by an Editor (no tool sets it): "suggest" (Suggest Edits Only, the default: every agent change goes through suggest_edit), "unverified" (write_page rewrites never-verified pages only) or "any" (write_page rewrites any page, verified ones too). It is the one setting of how far an Editor’s connection writes; a Participant’s only suggests whatever this says.',
     ),
   ai_edit_unverifies: z
     .boolean()
@@ -161,7 +163,7 @@ export const getContextOutput = {
   ai_editing_allows: z
     .string()
     .describe(
-      'What this connection may change here, the lower of its scopes and ai_editing, in one sentence.',
+      'What this connection may change here, ai_editing within its person’s role, in one sentence.',
     ),
   budget_tokens: z.number().describe('The most the Always in Context pages may hold together.'),
   tokens: z.number().describe('What the pages below hold.'),

@@ -37,7 +37,7 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
 | `ItemCallsRead`   | `{live: ItemCall \| null, meetings: ItemMeeting[]}`                                                                                                                             |
 | `ItemCallStart`   | `{call: ItemCall, started: boolean, fallback?: 'unavailable' \| 'busy'}` (the Calls Space was skipped, and why)                                                                 |
 | `ItemCallAsk`     | `{space?: id}`: the start's body, the person's Calls Space when they chose one                                                                                                  |
-| `SpaceCall`       | `{id, item: {app, id, title, link}, host: boolean, live, names, startedAt, summary, plan, summaryDefault: {id, title} \| null}`                                                 |
+| `SpaceCall`       | `{id, item: {app, id, title, link}, host: boolean, chosen: boolean (held in a Calls Space: End Call), live, names, startedAt, summary, summaryDefault: {id, title} \| null}`    |
 | `CallPeoplePush`  | `{people: number, names: string[]}`: livehuddle's room's push                                                                                                                   |
 | `CallSummaryAsk`  | `{knowledgebase: id, title, body}`                                                                                                                                              |
 | `CallInviteAsk`   | `{people: id[]}` (1 to `ITEM_CALL_INVITES_MAX`)                                                                                                                                 |
@@ -59,6 +59,7 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
   `readCallSpaceSetting(prefs)` (a stored id, else null).
 - `IndexClient.keepCallSpace(spaceId)` (`POST /items/:space/call/keep`, 204): the Space chosen as the Calls Space
   loses the made-by-Call mark.
+- `IndexClient.endSpaceCall(spaceId, share?)` (`POST /items/:space/call/end`, 204): End Call.
 - `IndexClient.startItemCall(itemId, share?, space?)` (sends `{space}` only when given), `IndexClient.itemCalls(itemId, share?)`, `IndexClient.spaceCall(spaceId,
 share?)`, `IndexClient.sendCallSummary(spaceId, ask)`, `IndexClient.callInvitePeople(spaceId, share?)` (`GET
 /items/:space/call/people`: `{teamId, people}`, who Invite may name), `IndexClient.inviteToCall(spaceId, ask)`;
@@ -69,6 +70,7 @@ share?)`, `IndexClient.sendCallSummary(spaceId, ask)`, `IndexClient.callInvitePe
 ```
 src/item-calls.ts         POST|GET /items/:id/calls, GET /items/:space/call, POST /items/:space/call/summary,
                           POST /items/:space/call/invite
+src/item-call-end.ts      POST /items/:space/call/end (End Call); `letGo`, `endedForGood`, `clearRoomMark`
 src/item-call-people.ts   PUT /app/items/:space/call-people (livehuddle's room), the signal to the item
 src/item-call-reads.ts    rows to wire: ItemCall, ItemMeeting (with the reader's access to the page and the plan)
 src/item-call-sweep.ts    the quarter-hourly run: ended calls' Spaces made by Call to the Trash; `keepMadeSpace`
@@ -119,8 +121,9 @@ existing row (no backfill: a Space made before it is left alone); the partial in
   With `space` in the body (`readItemCallAsk`, malformed 400), and no live call: the Space is `loadItem(edit,
 {manage: true})` as the person with no share code, livehuddle's, not trashed or archived; anything else answers the
   default path with `fallback: 'unavailable'`. Its newest row live → the default path with `fallback: 'busy'`. Else
-  one batch: every earlier row of the Space still open is ended (`ended_at`, `people = 0`); the call link is the newest
-  row's `share_code` when that link is still on the Space at `participate`, its `expires_at` moved to now +
+  one batch: every earlier row of the Space still open is ended and let go (`ended_at`, `people = 0`, `space_id =
+NULL`); the call link is the Space's newest `participate` link that a call row names (`share_links` by `item_id`,
+  `EXISTS` a row with that `share_code`, so it is found after its call let go), its `expires_at` moved to now +
   `CALL_SPACE_LINK_DAYS` (`expiry` `week`), else a new one so; every row of the Space loses `made`; the row is
   inserted with `chosen = 1`. Then the room is
   marked, as for a made Space. 201 `{call, started: true}`. Without `space`, nothing above runs: the default path is
@@ -129,7 +132,8 @@ existing row (no backfill: a Space made before it is left alone); the partial in
   `ITEM_CALLS_READ_MAX` rows; the summary's knowledgebase and the plan checked with the reader's own access (at most
   `ITEM_CALL_CHECKS_MAX` distinct items, each `loadItem(view)` with no share code), shown only where it opens.
 - `GET /items/:space/call`: the Space's newest row first (one indexed read; none answers `{call: null}`), then
-  `loadItem(view)` on the Space with the caller. `summaryDefault` only for the host: the knowledgebase connected to the
+  `loadItem(view)` on the Space with the caller. A row `endedForGood` (below) is let go there and then and answers
+  `{call: null}`. `chosen` is the row's `chosen = 1`. `summaryDefault` only for the host: the knowledgebase connected to the
   item (`connections` either way, the target's app liveknowledge, not trashed), else the newest liveknowledge item in
   the item's team the host can edit.
 - `GET /items/:space/call/people`: an account at `participate` or above on the Space (as invite) who reaches the
@@ -147,7 +151,17 @@ people_before`; names merged in order, first come, at most `ITEM_CALL_NAMES_MAX`
   clears `ended_at`; `0` sets `ended_at` once the call has been live (`live_at`), and on a call nobody has joined
   yet (the room's first push, as it is marked) ends nothing, so the start's grace holds. When the count moved, the item's app is told through `source-changed`.
   The Space's newest row takes it. A `chosen` row that has been live (`live_at`) and ended more than
-  `ITEM_CALL_START_GRACE_MS` ago takes nothing (204, no write): a Calls Space's later use is not that item's call.
+  `ITEM_CALL_START_GRACE_MS` ago (`endedForGood`) is let go and answers 404 `call_ended`: a Calls Space's later use is
+  not that item's call, and the room drops its mark on a 404. No row (a Space no call holds, or let go) is 404 too.
+- **Letting go** (`letGo(db, callId, spaceId, now)`, Work Tracker 1544): one `UPDATE item_calls SET space_id = NULL,
+people = 0, ended_at = COALESCE(ended_at, now), updated_at = now WHERE id = ? AND space_id = ? AND chosen = 1`. The
+  row keeps `share_code`, its summary and plan; `callOf` reads it as a meeting with no Space. Only `chosen` rows are
+  ever let go: a Space made by Call keeps its row for the sweep.
+- `POST /items/:space/call/end` (End Call): an account in person (a guest 401 or 403 `sign_in_required`, a delegate
+  403); the Space's newest row (none 404); not `chosen` → 409 `not_calls_space`; the person is the host (`host_id`)
+  or `loadItem(edit)` on the Space with the caller passes, else 403; `letGo`; then, in `waitUntil`, the item told
+  (`tellItemCalls`) and the room's mark cleared (`clearRoomMark`: `callApp(livehuddle, POST, /items/:space/call,
+{callId: null})`, a failure logged `[index] call mark not cleared`). 204. Logged `[index] call ended`.
 - `POST /items/:space/call/keep` (Settings › Calls choosing the Space): an account in person, `loadItem(edit,
 {manage: true})` on the Space with no share code (its owner or its team's), livehuddle's; `UPDATE item_calls SET made
 = 0 WHERE space_id = ?`; 204. Anything else as `loadItem` answers it.
@@ -213,7 +227,8 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
 ## livehuddle
 
 - `packages/index-app`: the internal door `POST /api/internal/items/:id/call {callId}` calls the app's `call` handler
-  (absent: 404). livehuddle's handler asks the Space's room to keep the call's id (`ctx.storage.put('item-call', id)`).
+  (absent: 404); `{callId: null}` clears it (`itemCall(id, null)`). livehuddle's handler asks the Space's room to keep
+  the call's id (`ctx.storage.put('item-call', id)`), or to drop it.
 - The room (`document-room/room-item-call.ts`): after `noteAttendance` on a hello, a tab-focus and a close, when the
   room holds a call id, counts the distinct presence keys of its sockets and their names, and arms one
   `setTimeout(ITEM_CALL_SETTLE_MS)`; when it fires, pushes `{people, names}` if it differs from the last pushed. A
@@ -242,6 +257,11 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
   Calls Space are kept; a rejoin between the read and the move keeps it; a purged Space leaves the meeting with its
   summary and plan, and the next Call makes a new Space; keep is the owner's or team's alone.
 
+- Ending (index, `item-call-end.test.ts`, Work Tracker 1544): End Call by the host and by a Space Editor lets go,
+  tells the item and clears the room's mark; a Participant of the Space, a Viewer, a guest and a made-by-Call Space
+  refused, nothing written; the grace path (`GET /items/:space/call` and the room's push past the grace) lets go and
+  answers none / 404; within the grace nothing is let go; after letting go the item's Meetings keep the meeting with
+  no link, and a call from another item in the same Space shows only it, its link reused.
 - Calls Space (index): unset is the default path, statement for statement; set starts in the Space with `chosen` and a
   week's link, reused and extended by the next; a live call about the item joined, not restarted; a deleted, trashed,
   archived, someone else's or link-only Space falls back `unavailable`; a Space in another live call falls back
@@ -254,7 +274,8 @@ CALL_SPACES_LISTED})`) kept with `choosableSpaces` and previewed with `useSpaceP
   can't edit refused), invite (someone who can't reach the item refused before any row), Send to Plan's line back,
   Inbox `calls`, purge.
 - index-client: each reader's caps and wrong types; `readSourceChange` with `calls`.
-- livehuddle: the room's push settles and pushes once, only for a call; the door.
+- livehuddle: the room's push settles and pushes once, only for a call; the door, its `{callId: null}` clearing; a
+  404 push drops the mark.
 - workbench: the button's states (idle, live, guest, failure); Call opens the popover and starts nothing; the popover
   preselects the setting (unset, a Space, Unavailable), a pick for this call writes no setting, A New Space sends
   null over a set Space, Cancel, Escape and a press outside start nothing, Enter starts, the Spaces' loading, empty

@@ -17,7 +17,7 @@ describe('aiEditingFieldsOf', () => {
     ['unverified', true, ALL, 'never-verified page'],
     ['any', true, ALL, 'takes its verification away'],
     ['any', false, ALL, 'they stay verified'],
-    ['any', true, ['read', 'suggest'], 'no write scope'],
+    ['any', true, ['read', 'suggest'], 'acts for a Participant here'],
     ['any', true, ['read'], 'only reads here'],
   ] as const)('%s (unverifies %s) to %j says %s', (level, unverifies, scopes, says) => {
     const fields = aiEditingFieldsOf(level, unverifies, scopes);

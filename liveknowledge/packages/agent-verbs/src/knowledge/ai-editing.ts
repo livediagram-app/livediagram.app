@@ -39,7 +39,7 @@ function allowsSentence(
       return 'This connection only reads here: it cannot change or suggest changes to pages.';
     return level === 'suggest'
       ? 'AI Editing is Suggest Edits Only: change a page with suggest_edit, for a person to accept. write_page is refused.'
-      : 'This connection has no write scope: change a page with suggest_edit, for a person to accept.';
+      : 'This connection acts for a Participant here, so it suggests: change a page with suggest_edit, for a person to accept.';
   }
   if (reach === 'unverified')
     return 'AI Editing is Edit Unverified Pages: write_page rewrites a never-verified page; for a verified or review-due page, use suggest_edit.';

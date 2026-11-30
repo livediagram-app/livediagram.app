@@ -303,6 +303,8 @@ export function EditorView() {
               spaceId={documentId}
               accountId={accountUserId ?? null}
               mayInvite={ctx.can.level !== 'view'}
+              editsSpace={ctx.can.level === 'edit'}
+              share={sessionShareCode ? { code: sessionShareCode } : null}
               tabs={tabs}
               onSent={rereadSpaceCall}
             />

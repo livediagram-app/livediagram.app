@@ -64,7 +64,7 @@ export function useKnowledgebaseMenu(onRename: (() => void) | undefined): Knowle
     rows.push({ verb: 'publish', label: 'Publish to the Web', run: openPublishing });
   if (editor && manageAi) rows.push({ verb: 'ai', label: 'AI Settings', run: openAiSettings });
   // How far agents may change pages (ai-editing.md): an Editor's in person, not kept Offline.
-  if (editor && ask?.rights.grantAgents)
+  if (editor && ask?.rights.manageAgents)
     rows.push({
       verb: 'aiEditing',
       label: 'AI Editing',

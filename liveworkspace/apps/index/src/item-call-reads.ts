@@ -32,7 +32,11 @@ export type CallRow = {
   people: number;
   names: string;
   started_at: number;
+  // When someone was first in it; null while nobody has joined.
+  live_at: number | null;
   ended_at: number | null;
+  // 1 for a call held in the host's Calls Space.
+  chosen: number;
   summary_item_id: string | null;
   summary_link: string | null;
   summary_title: string | null;
@@ -40,8 +44,8 @@ export type CallRow = {
 };
 
 export const CALL_COLUMNS =
-  'id, item_id, space_id, host_id, share_code, people, names, started_at, ended_at, summary_item_id, ' +
-  'summary_link, summary_title, plan_id';
+  'id, item_id, space_id, host_id, share_code, people, names, started_at, live_at, ended_at, chosen, ' +
+  'summary_item_id, summary_link, summary_title, plan_id';
 
 const enc = encodeURIComponent;
 // The most invites one Inbox read carries.

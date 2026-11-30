@@ -6,10 +6,9 @@
 //   POST /api/documents/<id>/pages                 a new page from Markdown (create_page): an Editor, or an
 //                                                  Editor's agent holding `suggest`
 //   PUT  /api/documents/<id>/pages/<tab>           the page's writing replaced, or added to (write_page): Editor;
-//                                                  an agent needs `write`, and goes as far as AI Editing allows
-//   POST /api/documents/<id>/pages/<tab>/move      a page moved in the tree (move_page): Editor; an agent holding
-//                                                  `suggest` moves a page whose subtree is all Never Verified
-//   PUT  /api/documents/<id>/agents/<token>/scopes what an API token may do here: an Editor in person
+//                                                  an Editor's agent goes as far as AI Editing allows
+//   POST /api/documents/<id>/pages/<tab>/move      a page moved in the tree (move_page): Editor; a Participant's
+//                                                  agent moves a page whose subtree is all Never Verified
 // Reading is every role's. A page read here is counted as `GET tabs/<tab>` counts it. `<tab>`, `parent` and `before`
 // take a page's id, or its title when one page alone has it.
 import {
@@ -24,7 +23,6 @@ import { routeWho } from '../document-room/automations/knowledge-who';
 import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import {
   agentScopesFor,
-  parseAgentScopes,
   type CreatePageRequest,
   type KnowledgeAgentContextResponse,
   type KnowledgePageRead,
@@ -71,7 +69,6 @@ import {
   tabParentRefusal,
   writeTabParents,
 } from '../document-room/page-tree-store';
-import { isTokenId, writeScopes } from '../knowledge/agent-grants';
 import { notePageWrite } from '../knowledge/page-authors';
 import { writerOf } from '../knowledge/page-writer';
 import { noteWatched, writerActor } from '../knowledge/watch-notes';
@@ -294,9 +291,8 @@ async function handleContext({ ctx, document, grant }: KnowledgeRoute): Promise<
   const answer: KnowledgeAgentContextResponse = {
     name: document.name,
     role: grant.role,
-    scopes:
-      grant.scopes ??
-      agentScopesFor({ readOnly: false, role: grant.role, granted: ['write', 'suggest'] }),
+    // A person's own read says what an agent of theirs would hold: their role's scopes.
+    scopes: grant.scopes ?? agentScopesFor({ readOnly: false, role: grant.role }),
     budget: CONTEXT_BUDGET_TOKENS,
     tokens: context.tokens,
     reviewEvery: document.knowledgeSettings.reviewEvery,
@@ -492,9 +488,9 @@ async function handleCreate(route: KnowledgeRoute): Promise<Response> {
   );
 }
 
-// Moving a page changes none of its writing, so a connection holding `suggest` arranges the drafts it makes: a page
-// whose subtree is all Never Verified (knowledgebase-for-agents.md "Moving pages with the suggest scope"). A page a
-// person vouched for, or one with such a page under it, still needs `write`. AI Editing does not bound a move.
+// Moving a page changes none of its writing, so a Participant's connection (`suggest`) arranges the drafts it makes: a
+// page whose subtree is all Never Verified (knowledgebase-for-agents.md "Moving pages with the suggest scope"). A page
+// a person vouched for, or one with such a page under it, is an Editor's to move. AI Editing does not bound a move.
 const STATE_WORDS = { verified: 'is verified', 'review-due': 'is due for review' } as const;
 
 /** The first page in the subtree at `tab` (itself, then the pages under it in tree order) that a person verified,
@@ -549,7 +545,7 @@ function moveRefusal(route: KnowledgeRoute, tab: string): Response | null {
       needs: 'write',
       scopes: grant.scopes,
       page: { tab: held.summary.id, title: held.summary.name, state: held.state },
-      message: `This connection holds the suggest scope here, so it moves only never-verified pages. ${which}. Ask an Editor of the knowledgebase to move it, or to grant this connection the write scope.`,
+      message: `This connection acts for a Participant here, so it moves only never-verified pages. ${which}. Ask an Editor of the knowledgebase to move it.`,
     },
     { status: 403 },
   );
@@ -618,20 +614,6 @@ async function handleMove(route: KnowledgeRoute, tab: string): Promise<Response>
   });
 }
 
-async function handleScopes(route: KnowledgeRoute, tokenId: string): Promise<Response> {
-  const { ctx, document, grant } = route;
-  // An Editor decides, in person: a token never raises its own scopes, nor another token's.
-  if (grant.role !== 'edit' || ctx.token || ctx.workbench) return forbidden();
-  if (!isTokenId(tokenId)) return notFound();
-  const body = (await ctx.request.json().catch(() => null)) as { scopes?: unknown } | null;
-  const scopes = parseAgentScopes(body?.scopes);
-  if (!scopes)
-    return invalid('invalid_scopes', '"scopes" is a list of "read", "suggest" and "write".');
-  await writeScopes(ctx.env, tokenId, scopes);
-  console.info('[knowledge] scopes granted', { documentId: document.id, tokenId, scopes });
-  return json({ tokenId, scopes });
-}
-
 const createdPage = (answer: Record<string, unknown>) => {
   const page = answer.page as { tab?: unknown; title?: unknown } | undefined;
   return typeof page?.tab === 'string'
@@ -650,8 +632,6 @@ export async function handleAgentRoutes(route: KnowledgeRoute): Promise<Response
   }
   if (segments[3] === 'context' && segments.length === 4)
     return request.method === 'GET' ? handleContext(route) : methodNotAllowed();
-  if (segments[3] === 'agents' && segments.length === 6 && segments[4] && segments[5] === 'scopes')
-    return request.method === 'PUT' ? handleScopes(route, segments[4]) : methodNotAllowed();
   return null;
 }
 

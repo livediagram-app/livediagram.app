@@ -111,8 +111,7 @@ Paths are relative to the monorepo root. "Undo toast" rows no longer ask.
 Board delete's "Delete Its Cards Too?" (liveplanner `useBoardDeleteGuard.ts`), Take Offline and Sync to Your Account
 (`useOfflineConversion.ts`, `conversion-handoff.ts`, `OpenDialog.tsx`), Move a card here (`LinkExistingCardDialog.tsx`),
 Publish Instead (`RoadmapDialog.tsx`), apply a style to the whole knowledgebase (`KnowledgeStyleDialog.tsx`), Choose
-Provider (`AiSettingsDialog.tsx`), Save and Leave (`useEditorPageEditing.ts`), an AI agent's write
-(`AgentWriteDialog.tsx`), an archived item (`OpenDialog.tsx`). Each asks the person to choose, so it stays.
+Provider (`AiSettingsDialog.tsx`), Save and Leave (`useEditorPageEditing.ts`), an archived item (`OpenDialog.tsx`). Each asks the person to choose, so it stays.
 
 ## New work
 

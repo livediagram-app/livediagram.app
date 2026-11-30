@@ -109,7 +109,7 @@ type DocumentRoomClient = {
   // A plan's sent cards changed (the index's source-changed door, send-to-plan.md "The chip"): every open session.
   sourceChanged(change: SourceChange): Promise<void>;
   // This Space is a call about an item (docs/specs/012-collaboration/calls-from-items.md): room-item-call.ts.
-  markItemCall(callId: string): Promise<void>;
+  markItemCall(callId: string | null): Promise<void>;
   // The calls mint route's question (calls/room-calls.ts, #483): may this call session receive these tracks now?
   callsHearing(subscriberSession: string, asks: HearingAsk[]): Promise<HearingAnswer[]>;
   // Call Minutes (calls/call-meter.ts, docs/specs/012-collaboration/call-minutes.md), asked only with Pro on: may a
@@ -224,7 +224,7 @@ type DocumentRoomRpc = {
   ): Promise<boolean>;
   receiveShares(documentId: string, from: string, messages: ShareMessage[]): Promise<ShareAnswer[]>;
   sourceChanged(documentId: string, change: SourceChange): Promise<void>;
-  markItemCall(documentId: string, callId: string): Promise<void>;
+  markItemCall(documentId: string, callId: string | null): Promise<void>;
   callsHearing(
     documentId: string,
     subscriberSession: string,

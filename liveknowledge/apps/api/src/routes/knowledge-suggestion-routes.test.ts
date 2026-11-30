@@ -167,14 +167,14 @@ describe('accepting a suggestion', () => {
     expect(after.page.rev).toBe(before.page.rev);
   });
 
-  it('tells an agent without write what it holds and what to do', async () => {
+  it('tells a read-only agent what it holds and what to do, in words about its token', async () => {
     const { id } = await made();
-    const answer = await (await accept('agent-stored', id)).json<Record<string, unknown>>();
-    expect(answer).toMatchObject({
-      error: 'scope_needed',
-      needs: 'write',
-      scopes: ['read', 'suggest'],
-    });
+    const answer = await (
+      await accept('agent-read-only', id)
+    ).json<{ error: string; needs: string; scopes: string[]; message: string }>();
+    expect(answer).toMatchObject({ error: 'scope_needed', needs: 'write', scopes: ['read'] });
+    expect(answer.message).toContain('read-only');
+    expect(answer.message).not.toMatch(/scope|Allow Writing/i);
   });
 
   it('applies it as one change and leaves the verified state as it was', async () => {

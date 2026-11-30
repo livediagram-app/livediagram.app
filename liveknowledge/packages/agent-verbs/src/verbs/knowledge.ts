@@ -401,7 +401,7 @@ export const write = defineVerb({
   id: 'write',
   summary: 'Write a page directly',
   description:
-    'Replaces a page’s whole writing with a Markdown file (or - for stdin), or adds it after the last block with --append, at once and with no review. Needs the write scope, and goes only as far as the knowledgebase’s AI Editing allows (context prints it): Suggest Edits Only refuses it, Edit Unverified Pages refuses a verified page and one whose review is due, Edit Any Page takes every page. Suggest the change where it is refused.',
+    'Replaces a page’s whole writing with a Markdown file (or - for stdin), or adds it after the last block with --append, at once and with no review. Only for an Editor’s credential, and goes only as far as the knowledgebase’s AI Editing allows (context prints it): Suggest Edits Only refuses it, Edit Unverified Pages refuses a verified page and one whose review is due, Edit Any Page takes every page. Suggest the change where it is refused.',
   behaviour: 'destructive',
   input: z.object({
     doc: docArg,
@@ -435,7 +435,7 @@ export const move = defineVerb({
   id: 'move',
   summary: 'Move a page in the tree',
   description:
-    'Moves a page, with the pages under it, under --parent or to the top level (--top), in front of --before or last. With --before alone it goes where that page is. Links to the page keep working. With the suggest scope it moves a page whose subtree is all never verified; any other page needs the write scope.',
+    'Moves a page, with the pages under it, under --parent or to the top level (--top), in front of --before or last. With --before alone it goes where that page is. Links to the page keep working. With the suggest scope it moves a page whose subtree is all never verified; any other page needs the write scope (an Editor’s credential).',
   behaviour: 'write',
   input: z.object({
     doc: docArg,

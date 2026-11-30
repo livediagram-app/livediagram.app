@@ -31,7 +31,16 @@ export const DEFAULT_PILL = 'Default';
 export const UNVERIFY_LABEL = 'Remove Verification When AI Edits';
 export const UNVERIFY_ABOUT =
   'A verified page an agent rewrites goes back to Not Verified, for a person to check and verify again.';
-export const ALLOW_WRITING_NOTE =
-  'A connection also needs Allow Writing, from its card in Insights. Without it, an agent only suggests.';
+// AI Editing is the one control (Work Tracker 1542): the person's role is the only other bound.
+export const AGENTS_NOTE =
+  'This applies to every connected agent. An agent never does more than its person may: a Participant’s only suggests, and a Viewer’s or a read-only one only reads.';
+
+/** The level's name, as the dialog's card names it. */
+export const aiEditingLabel = (level: AiEditing): string =>
+  AI_EDITING_LEVELS_WORDS.find((w) => w.id === level)!.label;
+
+/** Insights' line under Connected Agents (insights.md "What agents may change"), after the level's name. */
+export const AI_EDITING_LINE_AFTER =
+  'It sets what every connected agent may change, within its person’s role.';
 export const SAVE_FAILED = 'AI Editing could not be saved. Check your connection and try again.';
 export const SAVE_REFUSED = 'Only an Editor of this knowledgebase can change AI Editing.';
