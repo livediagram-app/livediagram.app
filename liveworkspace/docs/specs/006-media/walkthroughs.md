@@ -302,7 +302,7 @@ app's: every route answers another app's walkthrough as missing.
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `GET /walkthroughs?item=`                            | The document's ready walkthroughs, newest first: `{ walkthroughs: [{ walkthrough, owner }] }`                                        |
 | `GET /walkthroughs?owner=`                           | A person's own ready walkthroughs in the app, newest first (at most 200), for the Explorer's library: the same shape                 |
-| `POST /walkthroughs/items`                           | `{ items }` (1 to 500 ids): the ready walkthroughs on those items, newest first (at most 200), for a space's page: the same shape |
+| `POST /walkthroughs/items`                           | `{ items }` (1 to 500 ids): the ready walkthroughs on those items, newest first (at most 200), for a space's page: the same shape    |
 | `POST /walkthroughs?owner=`                          | Start one: `{ item, title, author, mediaType, mediaBytes, events }`, the events stored at once; `201 { walkthrough }`, not yet ready |
 | `PUT /walkthroughs/<id>/media?owner=`                | Its media, the raw body, exactly `mediaBytes` long and of `mediaType`; then it is ready: `{ walkthrough }`                           |
 | `GET /walkthroughs/<id>`                             | A ready one, whose it is, and its events: `{ walkthrough, owner, events }`                                                           |

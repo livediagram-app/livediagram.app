@@ -501,11 +501,11 @@ Inside My Work and inside each team, after the space's folders, the sidebar draw
 has the page: **Image Gallery**, **Shape Libraries** and **Walkthroughs**. They are the space's own pages, not
 filters of one list:
 
-| Page            | In My Work                                                                       | In a team                                                                                     |
-| --------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Image Gallery   | The person's own pictures, from every app (as the one Gallery was)               | The team's gallery (`team:<id>`, [media.md](../006-media/media.md#team-galleries))            |
-| Shape Libraries | The Personal Library's items, then the shape libraries imported from draw.io     | The team's Library items alone ([libraries.md](../006-media/libraries.md#in-the-explorer))    |
-| Walkthroughs    | The walkthroughs of My Work's items                                              | The walkthroughs of the team's items ([walkthroughs.md](../006-media/walkthroughs.md#the-explorers-walkthroughs)) |
+| Page            | In My Work                                                                   | In a team                                                                                                         |
+| --------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Image Gallery   | The person's own pictures, from every app (as the one Gallery was)           | The team's gallery (`team:<id>`, [media.md](../006-media/media.md#team-galleries))                                |
+| Shape Libraries | The Personal Library's items, then the shape libraries imported from draw.io | The team's Library items alone ([libraries.md](../006-media/libraries.md#in-the-explorer))                        |
+| Walkthroughs    | The walkthroughs of My Work's items                                          | The walkthroughs of the team's items ([walkthroughs.md](../006-media/walkthroughs.md#the-explorers-walkthroughs)) |
 
 - **Addresses.** My Work's are the ones the Library's pages always had (`/explorer/images`, `/explorer/shape-libraries`,
   `/explorer/walkthroughs`), so every old link lands on the same pictures; a team's add `?team=<id>`. A team the

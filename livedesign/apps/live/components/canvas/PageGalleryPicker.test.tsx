@@ -12,6 +12,8 @@ const images = [
 ];
 vi.mock('@/lib/api-client', () => ({
   apiListImages: vi.fn(async () => images),
+  // The open item's list (`?d=`): the person's own here, no team's.
+  apiListPickerImages: vi.fn(async () => ({ images })),
   apiFetchImageDataUrl: vi.fn(),
 }));
 vi.mock('@/lib/offline/offline-store', () => ({ isOfflineIdSync: () => false }));
@@ -43,8 +45,8 @@ describe('PageGalleryPicker', () => {
   });
 
   it('says so when there are no pictures yet', async () => {
-    const { apiListImages } = await import('@/lib/api-client');
-    vi.mocked(apiListImages).mockResolvedValueOnce([]);
+    const { apiListPickerImages } = await import('@/lib/api-client');
+    vi.mocked(apiListPickerImages).mockResolvedValueOnce({ images: [] });
     render(<PageGalleryPicker ownerId="o" designId="d" onPicked={vi.fn()} />);
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: CHOOSE_FROM_MY_IMAGES }));

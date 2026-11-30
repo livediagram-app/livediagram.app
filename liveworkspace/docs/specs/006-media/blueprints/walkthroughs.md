@@ -138,14 +138,14 @@ with empty device ids.
 ready }`. The door answers `WalkthroughSummary` = `Walkthrough` without `item` and `ready`, plus `mine: boolean` and
 `canDelete: boolean`.
 
-| Door route (app api)                 | Grant                                        | Service call                                    | Answers                                               |
-| ------------------------------------ | -------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------- |
-| `GET /api/walkthroughs?d=`           | read, whole item, not trashed, not Community | `GET /walkthroughs?item=`                       | `{ walkthroughs: WalkthroughSummary[] }`, `canRecord` |
-| `POST /api/walkthroughs?d=`          | edit, a person with an owner                 | `POST /walkthroughs?owner=`                     | `201 { walkthrough }`; the service's refusals         |
-| `PUT /api/walkthroughs/:id/media?d=` | edit, the same owner                         | `PUT /walkthroughs/:id/media?owner=` (streamed) | `{ walkthrough }`                                     |
-| `GET /api/walkthroughs/:id?d=`       | read, whole item                             | `GET /walkthroughs/:id` (item must equal `d`)   | `{ walkthrough, events }`                             |
-| `GET /api/walkthroughs/:id/media?d=` | read, whole item                             | `GET /walkthroughs/:id/media`                   | bytes, `private, max-age=86400`, `nosniff`            |
-| `DELETE /api/walkthroughs/:id?d=`    | its owner (any read), or edit                | `DELETE …?owner=` or `?item=`                   | `{ ok: true }`                                        |
+| Door route (app api)                 | Grant                                        | Service call                                    | Answers                                                                        |
+| ------------------------------------ | -------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------ |
+| `GET /api/walkthroughs?d=`           | read, whole item, not trashed, not Community | `GET /walkthroughs?item=`                       | `{ walkthroughs: WalkthroughSummary[] }`, `canRecord`                          |
+| `POST /api/walkthroughs?d=`          | edit, a person with an owner                 | `POST /walkthroughs?owner=`                     | `201 { walkthrough }`; the service's refusals                                  |
+| `PUT /api/walkthroughs/:id/media?d=` | edit, the same owner                         | `PUT /walkthroughs/:id/media?owner=` (streamed) | `{ walkthrough }`                                                              |
+| `GET /api/walkthroughs/:id?d=`       | read, whole item                             | `GET /walkthroughs/:id` (item must equal `d`)   | `{ walkthrough, events }`                                                      |
+| `GET /api/walkthroughs/:id/media?d=` | read, whole item                             | `GET /walkthroughs/:id/media`                   | bytes, `private, max-age=86400`, `nosniff`                                     |
+| `DELETE /api/walkthroughs/:id?d=`    | its owner (any read), or edit                | `DELETE …?owner=` or `?item=`                   | `{ ok: true }`                                                                 |
 | `GET /api/walkthroughs?space=`       | a person; the index lists the space's items  | `POST /walkthroughs/items` (≤ 500 ids a call)   | `{ walkthroughs: WalkthroughLibraryEntry[] }`, each with `item` and `itemName` |
 
 A space's list (`?space=personal` or a team id): the app binds `spaceItems(space)`, the index's `listItems({ app, team,

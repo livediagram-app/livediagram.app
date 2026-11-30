@@ -68,12 +68,12 @@ so nothing in the service's tables changes: no migration, no new column. The ser
 name; each app's api decides who may act for a team, from the caller's teams (the token's `teams` claim, and accounts
 for a team joined since, as the Library does: [libraries.md](libraries.md#who-may-do-what)).
 
-| Action                                         | My Work (the person's own) | A team's gallery                                    |
-| ---------------------------------------------- | -------------------------- | --------------------------------------------------- |
-| See its pictures, and read their bytes         | its owner                  | every member (admin or member)                      |
-| Upload to it                                   | its owner                  | every member                                        |
-| Place its pictures in an item                  | its owner                  | every member (the placement rules below)            |
-| Delete a picture                               | its owner                  | the team's admins                                   |
+| Action                                 | My Work (the person's own) | A team's gallery                         |
+| -------------------------------------- | -------------------------- | ---------------------------------------- |
+| See its pictures, and read their bytes | its owner                  | every member (admin or member)           |
+| Upload to it                           | its owner                  | every member                             |
+| Place its pictures in an item          | its owner                  | every member (the placement rules below) |
+| Delete a picture                       | its owner                  | the team's admins                        |
 
 There is no rename: a picture keeps the name its file had. A team the caller is not in answers `404`, as missing; a
 member deleting answers `403 { error: "admin_only" }`. A guest has no teams.

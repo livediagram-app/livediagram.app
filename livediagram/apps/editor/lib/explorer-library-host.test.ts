@@ -14,7 +14,12 @@ describe('explorer library host', () => {
 
   it('lends the Gallery, Shape Libraries and Walkthroughs over this site, the same objects every time', () => {
     const hosts = explorerLibraryHosts();
-    expect(Object.keys(hosts).sort()).toEqual(['gallery', 'shapeLibraries', 'walkthroughs']);
+    expect(Object.keys(hosts).sort()).toEqual([
+      'gallery',
+      'shapeLibraries',
+      'spaces',
+      'walkthroughs',
+    ]);
     expect(explorerLibraryHosts()).toBe(hosts);
   });
 });

@@ -187,21 +187,21 @@ hash. `source` is present only for a tool's upload.
 The service is unchanged: a team's gallery is the owner `team:<teamId>` on every route above. Each app's api decides
 who acts for it, with `@liveworkspace/media`'s `team-gallery.ts`:
 
-| Function                                     | What it answers                                                                                               |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `teamGalleryOwner(teamId)`                   | `team:<teamId>`                                                                                               |
-| `teamOfGalleryOwner(owner)`                  | The team id of a `team:` owner, else null                                                                     |
-| `galleryTeamIn(teams, teamId)`               | `{ id, name, admin }` when `teams` (the caller's, claim then accounts) holds `teamId`, else null              |
+| Function                                      | What it answers                                                                                                                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `teamGalleryOwner(teamId)`                    | `team:<teamId>`                                                                                                                                                                                  |
+| `teamOfGalleryOwner(owner)`                   | The team id of a `team:` owner, else null                                                                                                                                                        |
+| `galleryTeamIn(teams, teamId)`                | `{ id, name, admin }` when `teams` (the caller's, claim then accounts) holds `teamId`, else null                                                                                                 |
 | `uploadGalleryOf({ own, team, item, teams })` | The owner an upload goes to: `?team=` (a member), else the item's team (a member, grant `edit`/`participate`, not trashed), else `own`; `null` for `?team=` of a team the caller is not in (404) |
 
-| App route                               | Who                       | Answers                                                                          |
-| --------------------------------------- | ------------------------- | -------------------------------------------------------------------------------- |
-| `GET /api/images?team=<id>`             | a member                  | `{ images, storage? }` of `team:<id>`; `404` for anyone else                     |
-| `GET /api/images?d=<item>`              | the caller                | `{ images, storage?, team?: { id, name, images } }`, `team` when the item is a team's the caller is in |
-| `POST /api/images?team=<id>` or `?d=`   | a member / the uploader   | `{ image, deduped, team? }`, stored under `uploadGalleryOf`                       |
-| `GET /api/images/usage?team=<id>`       | a member                  | the gallery usage of `team:<id>`; items kept: the team's own                     |
-| `DELETE /api/images/<id>?team=<id>`     | an admin                  | `{ ok: true }`; `403 admin_only` for a member; `404` for anyone else             |
-| `GET /api/images/<id>`                  | the owner, or a member of the owning team | the bytes (no `?d=` needed)                                      |
+| App route                             | Who                                       | Answers                                                                                                |
+| ------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `GET /api/images?team=<id>`           | a member                                  | `{ images, storage? }` of `team:<id>`; `404` for anyone else                                           |
+| `GET /api/images?d=<item>`            | the caller                                | `{ images, storage?, team?: { id, name, images } }`, `team` when the item is a team's the caller is in |
+| `POST /api/images?team=<id>` or `?d=` | a member / the uploader                   | `{ image, deduped, team? }`, stored under `uploadGalleryOf`                                            |
+| `GET /api/images/usage?team=<id>`     | a member                                  | the gallery usage of `team:<id>`; items kept: the team's own                                           |
+| `DELETE /api/images/<id>?team=<id>`   | an admin                                  | `{ ok: true }`; `403 admin_only` for a member; `404` for anyone else                                   |
+| `GET /api/images/<id>`                | the owner, or a member of the owning team | the bytes (no `?d=` needed)                                                                            |
 
 Placement (`packages/index-app/src/image-grants.ts`): `servableImageIds` serves `team:<T>`'s picture in an item whose
 `teamId` is `T`; `entitled` counts a `team:<T>` picture when an editor since the last push is one of `T`'s joined
