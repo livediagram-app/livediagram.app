@@ -37,7 +37,7 @@ livehuddle room: hello / tab-focus / close ── 1.5 s settle ─▶ PUT /app/i
 | `ItemCallsRead`   | `{live: ItemCall \| null, meetings: ItemMeeting[]}`                                                                                                                             |
 | `ItemCallStart`   | `{call: ItemCall, started: boolean, fallback?: 'unavailable' \| 'busy'}` (the Calls Space was skipped, and why)                                                                 |
 | `ItemCallAsk`     | `{space?: id}`: the start's body, the person's Calls Space when they chose one                                                                                                  |
-| `SpaceCall`       | `{id, item: {app, id, title, link}, host: boolean, chosen: boolean (held in a Calls Space: End Call), live, names, startedAt, summary, summaryDefault: {id, title} \| null}` |
+| `SpaceCall`       | `{id, item: {app, id, title, link}, host: boolean, chosen: boolean (held in a Calls Space: End Call), live, names, startedAt, summary, summaryDefault: {id, title} \| null}`    |
 | `CallPeoplePush`  | `{people: number, names: string[]}`: livehuddle's room's push                                                                                                                   |
 | `CallSummaryAsk`  | `{knowledgebase: id, title, body}`                                                                                                                                              |
 | `CallInviteAsk`   | `{people: id[]}` (1 to `ITEM_CALL_INVITES_MAX`)                                                                                                                                 |
