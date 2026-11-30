@@ -21,7 +21,7 @@ import { DeviceGlyph } from './wireframe/DeviceGlyph';
 
 const AppearanceIcon = lucideGlyph(lucideSparkles, 14);
 
-export type AppearanceRow = 'device' | 'layout' | 'background';
+type AppearanceRow = 'device' | 'layout' | 'background';
 
 // The room it takes in the bar: its icon alone, or named beside it (measured: the name's 69.5 px at the bar's 12 px
 // medium, with the button's padding, icon and gap, 38 px).

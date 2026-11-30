@@ -11,11 +11,9 @@ export type {
   ProjectSummary,
   TabSummary as TabSummaryDTO,
   TabRecord as TabDTO,
-  Folder as FolderDTO,
   ParticipantRecord as ParticipantDTO,
   ParticipantPresence,
   ShareRole,
-  ShareLink as ShareLinkDTO,
   ServerMessage,
   ClientMessage,
 } from '@liveplanner/api-schema';

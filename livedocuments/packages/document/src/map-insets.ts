@@ -8,7 +8,7 @@ import { projectLonLat, unprojectPoint } from './map-model';
 
 type Box = readonly [number, number, number, number];
 
-export type MapInsetDef = {
+type MapInsetDef = {
   // Names the inset among the country's (a React key, `data-map-inset`).
   part: string;
   // The plane box (x0, y0, x1, y1) its rings lie in, where the country's path draws them.
@@ -32,9 +32,9 @@ const INSET_GAP = 0.015;
 const INSET_PAD = 0.012;
 
 /** One inset's land, as an absolute path in plane units. */
-export type MapInset = { part: string; d: string };
+type MapInset = { part: string; d: string };
 /** A country's insets, and the one paper plate under them all that keeps the context land beneath out of them. */
-export type MapInsets = { plate: string; insets: MapInset[] };
+type MapInsets = { plate: string; insets: MapInset[] };
 
 type Ring = { points: [number, number][]; box: [number, number, number, number] };
 

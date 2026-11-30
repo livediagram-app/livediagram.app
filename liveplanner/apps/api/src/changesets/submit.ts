@@ -259,7 +259,7 @@ function rejected(
 
 // The rules every tab write meets (CS30): migrated elements, a created tab's name capped, new
 // comments credited to the author whatever the body claimed.
-export function withServerRules(tab: Tab, stored: StoredTab | null, author: Author): Tab {
+function withServerRules(tab: Tab, stored: StoredTab | null, author: Author): Tab {
   const migrated = migrateIncomingTab(tab) as Tab;
   const previous = stored?.tab.elements ?? [];
   // An element's own thread takes no new comment (docs/specs/026-plan/plan-mode.md "No comment thread on any canvas

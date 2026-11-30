@@ -27,7 +27,7 @@ type Token = {
   revoked: boolean;
 };
 
-export type SeededToken = {
+type SeededToken = {
   id: string;
   name: string;
   readOnly: boolean;

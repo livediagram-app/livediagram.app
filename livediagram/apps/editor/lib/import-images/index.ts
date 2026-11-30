@@ -11,8 +11,6 @@ export {
   importImageReportTotal,
 } from '@liveworkspace/workbench/lib/import-images/report';
 export {
-  type ImportImageFailure,
-  type ImportImageOutcome,
   type ImportImageProgress,
   type ImportImageReport,
   type ImportImageRequest,

@@ -41,7 +41,7 @@ export const DEMO_IDS = {
 } as const;
 
 // The tiles, by their buttons' labels (palette-tile-defs.tsx tools:reaction-confetti, tools:reveal).
-export const TILES = { pad: 'Add Confetti Pad', cover: 'Add Reveal Zone' } as const;
+const TILES = { pad: 'Add Confetti Pad', cover: 'Add Reveal Zone' } as const;
 
 // Session's rail (session-category.tsx SESSION_GROUP_IDS): Tools first, React third.
 const SESSION = 'session tools';

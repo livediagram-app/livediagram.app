@@ -19,7 +19,7 @@ type DocumentVisibility = {
 let visibility: DocumentVisibility | null = null;
 const listeners = createListeners();
 
-export function setDocumentVisibility(next: DocumentVisibility | null): void {
+function setDocumentVisibility(next: DocumentVisibility | null): void {
   if (next === visibility) return;
   visibility = next;
   listeners.notify();

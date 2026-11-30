@@ -15,7 +15,7 @@ const TabMenu = dynamic(() => import('./TabMenu').then((m) => m.TabMenu), {
 // Canvas-scoped actions folded into the canvas menu. (Add-element actions and the
 // Cleanup category used to live here too but were removed: the palette and quick-connect cover
 // adding, and the command palette's Actions keep Auto Layout and Auto-align.)
-export type CanvasMenuActions = {
+type CanvasMenuActions = {
   // Paste straight from the empty-canvas right-click (docs/specs/008-canvas/canvas-and-palette.md); greyed,
   // not hidden, when the buffer is empty.
   onPaste: () => void;
@@ -23,7 +23,7 @@ export type CanvasMenuActions = {
 };
 
 // Where the canvas right-click menu should open. `openUp` grows it upward from y rather than down from the cursor.
-export type CanvasMenuTarget = { x: number; y: number; openUp?: boolean };
+type CanvasMenuTarget = { x: number; y: number; openUp?: boolean };
 
 // The current page's verbs, as the canvas menu lists them (TabMenu). A page has no lock to toggle
 // (docs/specs/030-knowledgebase/page-surface.md "What a page no longer has"); `locked` still greys Import and Delete.

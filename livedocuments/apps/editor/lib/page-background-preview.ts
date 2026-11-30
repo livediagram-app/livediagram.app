@@ -15,12 +15,6 @@ type PageBackgroundPreview = { pageId: string; patch: Partial<PageBackground> } 
 let current: PageBackgroundPreview = null;
 const listeners = createListeners();
 
-export function setPageBackgroundPreview(next: PageBackgroundPreview): void {
-  if (current === next) return;
-  current = next;
-  listeners.notify();
-}
-
 export function usePageBackgroundPreview(): PageBackgroundPreview {
   return useSyncExternalStore(
     listeners.subscribe,

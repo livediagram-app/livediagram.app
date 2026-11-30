@@ -79,7 +79,7 @@ export function LabelPickerHost() {
   return <LabelPicker picker={picker} />;
 }
 
-export function LabelPicker({ picker }: { picker: LabelPickerState }) {
+function LabelPicker({ picker }: { picker: LabelPickerState }) {
   const titleId = useId();
   return (
     <ResponsivePopover

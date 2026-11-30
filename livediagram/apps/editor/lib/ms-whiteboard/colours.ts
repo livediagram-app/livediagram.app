@@ -9,7 +9,7 @@ const DARK_BACKGROUND_MAX_LIGHTNESS = 0.5;
 // Whiteboard's dark-board ink #ebebeb is L 0.94.
 const INK_MIN_LIGHTNESS_ON_DARK = 0.8;
 // Near-neutral, as the landing's ink rule.
-export const INK_MAX_CHROMA = 0.04;
+const INK_MAX_CHROMA = 0.04;
 // OKLab distance below which a line disappears into its board (#000000 on #1f1f1f is 0.24 apart
 // in lightness, yet Whiteboard draws black as #1f1f1f, so black counts as the board colour).
 const INVISIBLE_DISTANCE = 0.03;

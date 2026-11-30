@@ -238,7 +238,7 @@ export function spacePlaces(tabs: readonly WayTab[]): { tab: WayTab; places: Spa
 }
 
 /** The place whose call a point is in (docs/specs/009-elements/directory.md "The list"): a stage's top first. */
-export function placeAt(
+function placeAt(
   at: WayPoint,
   zones: ReturnType<typeof roomZones>,
   stages: ReturnType<typeof callStages>,

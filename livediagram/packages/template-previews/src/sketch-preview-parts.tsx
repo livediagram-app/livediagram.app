@@ -2,7 +2,7 @@
 // the off-white board, the stock marker colours, a marker line's stroke and a stick figure.
 
 export const BOARD = 'rgb(251 250 247)';
-export const EDGE = 'rgb(148 163 184)';
+const EDGE = 'rgb(148 163 184)';
 export const INK = 'rgb(28 25 23)';
 export const BLUE = 'rgb(37 99 235)';
 export const RED = 'rgb(225 29 72)';

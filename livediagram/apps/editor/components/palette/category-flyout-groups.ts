@@ -143,7 +143,7 @@ function optionalGroupKey(slug: string): string {
 /** What an optional group carries: where its open state is kept, and what opening it reports. */
 type OptionalGroup = { storageKey: string; telemetryType: string };
 
-export type FlyoutGroup = {
+type FlyoutGroup = {
   id: string;
   title: string | null;
   tiles: PaletteTileDef[];

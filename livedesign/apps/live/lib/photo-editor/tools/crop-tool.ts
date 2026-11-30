@@ -48,7 +48,7 @@ export function useCropBox(): CropState | null {
   );
 }
 
-export type CropRect = { x: number; y: number; width: number; height: number; angle: number };
+type CropRect = { x: number; y: number; width: number; height: number; angle: number };
 
 export const cropReadout = (c: CropState): CropRect => boxReadout(c.matrix, UNIT, UNIT);
 

@@ -6,7 +6,7 @@
 import { isCreationTabKind, isTemplateFamily, type RecordedIntent } from '@liveplanner/api-schema';
 import { parseEditorMode } from '@liveplanner/project';
 
-export type RecordedIntentRow = {
+type RecordedIntentRow = {
   opens_in: string | null;
   tab_kind: string | null;
   template_family: string | null;

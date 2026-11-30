@@ -15,7 +15,7 @@ import type { ReactNode } from 'react';
 import { FONT, at } from '@/components/art-tokens';
 
 // An A4 portrait page at the scene's scale (1 : 1.414).
-export const SHEET = { w: 260, h: 368 };
+const SHEET = { w: 260, h: 368 };
 // The page's margin and the measure its copy runs to.
 export const LEFT = 22;
 export const MEASURE = SHEET.w - LEFT * 2;

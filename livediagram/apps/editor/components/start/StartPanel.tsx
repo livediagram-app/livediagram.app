@@ -10,8 +10,6 @@ import { chosenLabel } from './start-palette';
 import { StartCardGrid, startTint } from '@liveworkspace/workbench/components/start/StartCard';
 import { StartOtherModes } from './StartOtherModes';
 
-export type { StartPanelCard } from '@liveworkspace/workbench/components/start/StartCard';
-
 export const StartPanel = createStartPanel({
   app: 'livediagram',
   HelpLink: HelpArticleLink,

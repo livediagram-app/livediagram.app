@@ -20,7 +20,7 @@ const CARD_SURFACE =
 
 // An SVG drawn as an image needs its namespace, which markup rendered by React leaves out.
 const SVG_NS = 'xmlns="http://www.w3.org/2000/svg"';
-export const svgDataUri = (svg: string) =>
+const svgDataUri = (svg: string) =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
     svg.includes('xmlns=') ? svg : svg.replace(/^<svg\b/, `<svg ${SVG_NS}`),
   )}`;

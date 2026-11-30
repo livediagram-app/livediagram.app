@@ -35,7 +35,7 @@ import type { DocumentEnv } from './types';
 const IMAGE_EMBED_BUDGET_BYTES = 3 * 1024 * 1024;
 
 // The document fields a drawing needs.
-export type DrawSubject = { id: string; name: string };
+type DrawSubject = { id: string; name: string };
 
 // The first tab (or `tabId`) drawn, or null when there is nothing to draw: no tab, an empty or unparseable one.
 // `community`: a Community visitor's drawing (docs/specs/025-community/community.md "Viewing a post's document"),

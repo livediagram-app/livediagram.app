@@ -9,7 +9,7 @@ import type { ExplorerView } from '../views';
 import { useExplorer } from './context';
 import { Callout } from '@liveworkspace/ui/callout';
 
-export const SECTION_HEADING =
+const SECTION_HEADING =
   'text-2xl font-extrabold tracking-[-0.03em] text-[#17153a] dark:text-slate-100';
 const PANEL_HEADING =
   'text-base font-extrabold tracking-[-0.02em] text-[#17153a] dark:text-slate-100';

@@ -35,8 +35,6 @@ import { SIDEBAR_LABELS } from '../views';
 import { useDragging, useDragStore } from './store';
 import { quoted } from '../quoted';
 
-export { useDragging } from './store';
-
 export const ITEM_DRAG_MIME = 'application/x-liveworkspace-item';
 export const FOLDER_DRAG_MIME = 'application/x-liveworkspace-folder';
 export const THIS_BROWSER_DRAG_MIME = 'application/x-liveworkspace-this-browser';

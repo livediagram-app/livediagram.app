@@ -8,14 +8,13 @@ import {
   testIndexGrant,
   testItemGrant,
   testOutboxFlush,
-  testRequestGrant as requestTestGrant,
   testRoomNamespace,
   type TestGrantCaller,
 } from '@liveworkspace/index-app/testing';
-import { IndexError, type IndexClient, type ShareAccess } from '@liveworkspace/index-client';
+import { IndexError, type IndexClient } from '@liveworkspace/index-client';
 import type { AccessLevel } from '@livehuddle/api-schema';
 import { migrateDocumentSchema } from './document-room/document-schema';
-import type { GrantCaller, GrantOutcome, ItemGrant } from './index-service';
+import type { GrantCaller, ItemGrant } from './index-service';
 import { testPersonStores } from './test-person-store';
 import type { Env, DocumentEnv } from './types';
 
@@ -133,15 +132,6 @@ export function testIndexFor(env: unknown, caller: GrantCaller): IndexClient | n
     folderPreviews: testFolderPreviews(sql, person, teams),
   };
   return client as IndexClient;
-}
-
-export async function testRequestGrant(
-  env: Env,
-  caller: GrantCaller,
-  documentId: string,
-  share: ShareAccess | null,
-): Promise<GrantOutcome> {
-  return requestTestGrant(testIndexFor(env, caller), documentId, share);
 }
 
 // What the index would grant on a canvas in a test (test-route-context.ts): the owner and a member of its team

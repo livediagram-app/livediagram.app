@@ -106,7 +106,7 @@ export function rowFromStripe(
   return { row, owner };
 }
 
-export type Synced = { owner: OwnerScope; row: SubscriptionRow } | Unsynced;
+type Synced = { owner: OwnerScope; row: SubscriptionRow } | Unsynced;
 
 /**
  * Reads a subscription from Stripe and writes its owner's row. A duplicate (a second live subscription for one

@@ -145,7 +145,7 @@ export async function readDocumentHead(
 
 // What a create or a first open writes about the document. A started document keeps its owner, team and
 // provenance; only its name and last save move after.
-export type DocumentStart = {
+type DocumentStart = {
   name: string;
   ownerId: string;
   teamId: string | null;
@@ -236,7 +236,7 @@ export async function setDocumentPresentation(
 }
 
 // What a merged deck write did: written, or refused because the merged deck is past the deck cap.
-export type DeckWrite = 'written' | 'too_large';
+type DeckWrite = 'written' | 'too_large';
 
 async function readStoredPresentation(env: DocumentEnv, documentId: string) {
   const row = await env.DOCUMENT_DB.prepare('SELECT presentation FROM document WHERE id = ?')
@@ -427,13 +427,13 @@ export async function exportDocumentCopyFor(
 }
 
 // The images a copy's bodies place, for the placement grants the copy carries (db/image-grants.ts).
-export function copyImageIds(copy: DocumentCopy): string[] {
+function copyImageIds(copy: DocumentCopy): string[] {
   return [...new Set(copy.tabs.flatMap((tab) => imageRefIdsFromData(tab.data)))];
 }
 
 // Re-point the tab / element links inside one tab's stored `data` JSON at the copy's tab ids. The data is only
 // parsed when it mentions a tab id, so the common link-free tab is copied byte for byte.
-export function remapTabDataLinks(data: string, tabIdMap: Map<string, string>): string {
+function remapTabDataLinks(data: string, tabIdMap: Map<string, string>): string {
   // A tab or element link, or a Tab Window's tab: nothing to re-point without one.
   if (!data.includes('"tabId"') && !data.includes('"windowTabId"')) return data;
   try {

@@ -9,7 +9,7 @@ import {
   trustedTypesCsp,
 } from '@liveworkspace/trusted-types/csp';
 
-export const HELP_SCOPES = [
+const HELP_SCOPES = [
   'livediagram',
   'liveplanner',
   'livedocuments',
@@ -22,7 +22,7 @@ export type Scope = (typeof HELP_SCOPES)[number];
 export type App = Exclude<Scope, 'all'>;
 
 /** The header an app's router sends on the help forward, naming its app. */
-export const HELP_APP_HEADER = 'x-help-app';
+const HELP_APP_HEADER = 'x-help-app';
 
 /** dist/manifest.json, written by scripts/build-scopes.mjs from the catalogue. */
 export interface HelpManifest {
@@ -57,7 +57,7 @@ const routeKey = (path: string) => path.replace(/^\/+|\/+$/g, '');
 /** The redirect for `route` in `scope`, exact paths before prefixes, an app-limited one only on its apps. All Apps
  *  holds every app's articles, so there an app-limited one holds only for a path that is none of them: one app
  *  retiring a path never hides the page the others still have. */
-export function redirectOf(
+function redirectOf(
   manifest: HelpManifest,
   route: string,
   scope: Scope,

@@ -11,12 +11,7 @@ type CallsSwitchEnv = {
 import type { CallsMode } from '@livehuddle/api-schema';
 
 // The modes and what each allows are shared with the editor (@livehuddle/api-schema's calls-mode.ts).
-export {
-  callsModeAllows,
-  callTrackKind,
-  type CallsMediaKind,
-  type CallsMode,
-} from '@livehuddle/api-schema';
+export { callsModeAllows, callTrackKind, type CallsMode } from '@livehuddle/api-schema';
 
 export const CALLS_MODE_KEY = 'calls-mode';
 

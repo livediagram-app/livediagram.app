@@ -31,7 +31,7 @@ type WritingText = { text: string; runs: Run[]; blocks: Block[] };
 
 /** The writing as text, with each text node's place: a block nested in a block (a table's cell, a list's paragraph)
  *  and a line break start a new line, so a passage's words are matched across them as across blocks. */
-export function writingText(doc: PMNode): WritingText {
+function writingText(doc: PMNode): WritingText {
   let text = '';
   const runs: Run[] = [];
   const blocks: Block[] = [];

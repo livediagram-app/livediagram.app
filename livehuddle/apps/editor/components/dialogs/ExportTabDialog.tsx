@@ -22,7 +22,6 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 // A tab export's file name before its extension (docs/specs/020-import-export/export-fidelity.md "File names"):
 // the shared rule, "document" when nothing safe is left.
-export { tabExportBaseName };
 
 // Telemetry (docs/specs/017-telemetry/telemetry.md): map the internal format key to the public label
 // the dashboard shows. 'file' is the portable .json export.

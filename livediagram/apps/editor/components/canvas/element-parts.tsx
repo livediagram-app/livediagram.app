@@ -99,7 +99,7 @@ const HIT_PAD_CLASSES =
 // The pad leans outward: toward the element it reaches only 4 px past the grip. Fanned out evenly it reached
 // 19 to 22 px into the element from every edge and corner, so on a phone a finger on a small element's body
 // grabbed a grip and resized it instead of moving it. Each pad is still at least 26 px across.
-export const HIT_PAD_INWARD: Record<HandlePosition | 'n' | 'e' | 's' | 'w', string> = {
+const HIT_PAD_INWARD: Record<HandlePosition | 'n' | 'e' | 's' | 'w', string> = {
   n: 'pointer-coarse:before:bottom-[-4px]',
   e: 'pointer-coarse:before:left-[-4px]',
   s: 'pointer-coarse:before:top-[-4px]',

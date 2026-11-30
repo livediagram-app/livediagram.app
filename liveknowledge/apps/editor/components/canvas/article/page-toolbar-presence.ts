@@ -107,7 +107,7 @@ export function useHoveredArticlePage(
 
 // A press off the active article's pages (and off its toolbar, menus and zone bar) ends working on
 // it: its toolbar goes.
-export function useOffPagePressClears(
+function useOffPagePressClears(
   active: ActiveArticle | null,
   pages: readonly { id: string; flow: string }[],
 ) {

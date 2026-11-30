@@ -15,8 +15,6 @@ import { useMindLabelKeys } from '@/components/canvas/useMindLabelKeys';
 import { leaveByEscape } from '@/lib/placed-edit';
 import { track } from '@/lib/telemetry';
 
-export type { LabelEditorProps as RichTextEditorProps } from '@liveworkspace/workbench/components/label-editor/LabelEditor.types';
-
 function LabelToolbar({ onPatch, ...props }: LabelToolbarProps<BoxedElement>) {
   return <RichTextToolbar {...props} onColor={(color) => onPatch({ color })} />;
 }

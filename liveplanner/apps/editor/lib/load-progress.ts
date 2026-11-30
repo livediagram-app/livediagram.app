@@ -5,11 +5,7 @@ import {
   type LoadProgressOf,
 } from '@liveworkspace/workbench/lib/load-progress';
 
-export {
-  AUTO_RELOAD_DELAY_MS,
-  AUTO_RELOAD_WINDOW_MS,
-  LOAD_TIMEOUT_MS,
-} from '@liveworkspace/workbench/lib/load-progress';
+export { AUTO_RELOAD_DELAY_MS, LOAD_TIMEOUT_MS } from '@liveworkspace/workbench/lib/load-progress';
 
 export type LoadStep = 'identity' | 'participant' | 'project' | 'share' | 'first-tab' | 'done';
 

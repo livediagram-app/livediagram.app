@@ -22,7 +22,7 @@ import {
 import { loadTabImages, type ExportImageMap } from '@/lib/export-tab-images';
 import { ensureMapGeometryFor } from '@/lib/map-geometry-loader';
 
-export type ChangeMarks = { removed: ReadonlySet<string>; changed: ReadonlySet<string> };
+type ChangeMarks = { removed: ReadonlySet<string>; changed: ReadonlySet<string> };
 
 type Mark = { id: string; kind: 'removed' | 'changed'; x: number; y: number; w: number; h: number };
 

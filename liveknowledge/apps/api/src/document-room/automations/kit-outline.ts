@@ -17,7 +17,7 @@ export const documentTabUrl = (env: DocumentEnv, documentId: string, tabId: stri
   `${documentUrl(env, documentId)}#t=${encodeURIComponent(tabId)}`;
 
 // The most people an outline names: a team past it keeps its first (the picker and Who Did It read no more).
-export const OUTLINE_PEOPLE_MAX = 200;
+const OUTLINE_PEOPLE_MAX = 200;
 
 async function peopleOf(
   env: DocumentEnv,

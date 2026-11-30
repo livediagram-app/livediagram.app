@@ -6,8 +6,6 @@ import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalo
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { slideThumbFor, type SlideThumb } from '@/lib/slide-thumb';
 
-export type { SlideThumb } from '@/lib/slide-thumb';
-
 // Per-slide preview markup for the Slide Deck panel's rows (docs/specs/012-collaboration/presentation-mode.md), from
 // the SAME headless renderer the Map, the exports and the Layers panel's own
 // previews use. A deck row without a picture is a list of names, and the

@@ -132,7 +132,7 @@ export async function communityOf(room: PlanRoom, planId: string): Promise<Commu
 }
 
 // The post when `code` is its link and it opens the plan now; null otherwise.
-export async function openPost(
+async function openPost(
   room: PlanRoom,
   planId: string,
   code: string,

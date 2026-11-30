@@ -77,7 +77,7 @@ const SCATTER = [0.3, 0.62] as const;
 const RERACK = [0.8, 0.99] as const;
 
 /** Where break ball `i` is at time t: rolling in (the cue ball), knocked out and settled, then back to its spot. */
-export function breakAt(
+function breakAt(
   r: Roll,
   cueBall: boolean,
   t: number,

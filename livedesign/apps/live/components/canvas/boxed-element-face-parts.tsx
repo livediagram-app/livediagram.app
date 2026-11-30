@@ -24,7 +24,7 @@ import type { BoxedElementViewProps } from './BoxedElementView.types';
 type Animation = ReturnType<typeof useBoxedElementAnimation>;
 
 // What BoxedElementView works out for its face, handed down as it is.
-export type BoxedFaceLocals = {
+type BoxedFaceLocals = {
   tagColours: ReturnType<typeof useTagColours>;
   own: { fill?: string; stroke?: string; text?: string };
   surface: ReturnType<typeof useElementSurface>;

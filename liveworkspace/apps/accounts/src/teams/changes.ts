@@ -5,7 +5,7 @@ import type { MemberStatus, TeamRole } from './shared.ts';
 // The change feed the apps keep their copies in step with: every team and member row written after
 // the cursor, oldest first. A cursor is "rev:id" for each table, so rows that share a rev (one
 // statement touching several) are never skipped at a page boundary.
-export interface TeamChange {
+interface TeamChange {
   id: string;
   name: string;
   organisation: string | null;
@@ -23,7 +23,7 @@ export interface MemberChange {
   createdAt: number;
   updatedAt: number;
 }
-export interface TeamChanges {
+interface TeamChanges {
   teams: TeamChange[];
   members: MemberChange[];
   cursor: string;

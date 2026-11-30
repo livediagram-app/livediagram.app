@@ -75,7 +75,7 @@ const pasteProps = articleTablePasteProps(articlePasteProps);
 export const articleFlowClass = (editable: boolean): string =>
   editable ? 'article-flow' : 'article-flow select-text';
 
-export type MountContext = {
+type MountContext = {
   host: MutableRefObject<HTMLDivElement | null>;
   viewRef: MutableRefObject<EditorView | null>;
   latest: MutableRefObject<ArticleEditorProps>;

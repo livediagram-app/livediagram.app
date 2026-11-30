@@ -14,7 +14,7 @@ import { loadCanvasThemeDialog } from '@/components/dialogs/canvas-theme-dialog-
 // Nothing in the dialog is ever pressed for real (a look or pattern press writes the tab): each pick is drawn as the
 // look the press would give, through the frame's `tab`, which the canvas and the dialog both show.
 
-export const CHAPTERS: readonly Chapter[] = [
+const CHAPTERS: readonly Chapter[] = [
   {
     id: 'look-open',
     name: 'Open Style',
@@ -42,8 +42,8 @@ export const CHAPTERS: readonly Chapter[] = [
 ];
 
 export const OPEN = { press: 1400 } as const;
-export const PICK = { first: 1000, second: 3600 } as const;
-export const CANVAS = { open: 1500, pick: 4000 } as const;
+const PICK = { first: 1000, second: 3600 } as const;
+const CANVAS = { open: 1500, pick: 4000 } as const;
 
 const LOOK_IDS = { a: 'wib-look-a', b: 'wib-look-b', c: 'wib-look-c' } as const;
 

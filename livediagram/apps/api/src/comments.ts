@@ -22,11 +22,11 @@ import { buildViewModel, commentHosts } from '@livediagram/document-views';
 // a deployment keeps none; liveworkspace may be out of reach). Then their own new comments keep the
 // name and colour they were posted under, clamped and checked, and still carry the writer's id, so
 // nobody else's comment can be relabelled either way.
-export type CommentWriter = { id: string; name: string | null; color: string | null };
+type CommentWriter = { id: string; name: string | null; color: string | null };
 
 // The comment author fallbacks, as the comment routes use them.
-export const UNKNOWN_AUTHOR_NAME = 'Anonymous';
-export const UNKNOWN_AUTHOR_COLOR = '#94a3b8';
+const UNKNOWN_AUTHOR_NAME = 'Anonymous';
+const UNKNOWN_AUTHOR_COLOR = '#94a3b8';
 
 const threadOf = (el: Element): CommentThread | undefined =>
   (el as { commentThread?: CommentThread }).commentThread;

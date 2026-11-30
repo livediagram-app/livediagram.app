@@ -35,7 +35,7 @@ import {
   type DocumentCopy,
 } from './document-content';
 
-export const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.liveknowledge;
+const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.liveknowledge;
 
 // ---------- Export ------------------------------------------------------------------------------------------------
 
@@ -106,7 +106,7 @@ export type DocumentFileContent = {
   copy: DocumentCopy;
 };
 
-export type DocumentFileRead =
+type DocumentFileRead =
   { ok: true; content: DocumentFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
 
 // The fields a tab read adds beside the body (tab-row.ts rowToTab), which a file the CLI wrote carries; the body

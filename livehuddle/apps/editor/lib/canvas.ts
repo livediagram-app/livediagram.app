@@ -10,11 +10,7 @@ import { floorPointer } from '@/lib/space-3d/floor-pointer';
 
 // The snap thresholds, the arrow end and the icon drop side every editor shares
 // (@liveworkspace/workbench/lib/canvas-snap.ts), re-exported so importers keep resolving.
-export {
-  iconDropSide,
-  SNAP_THRESHOLD,
-  ALIGN_SNAP_THRESHOLD,
-} from '@liveworkspace/workbench/lib/canvas-snap';
+export { iconDropSide, ALIGN_SNAP_THRESHOLD } from '@liveworkspace/workbench/lib/canvas-snap';
 
 // Convert a pointer's screen coords into canvas coords: shift by the canvas
 // element's top-left, then divide by zoom (the canvas transform is

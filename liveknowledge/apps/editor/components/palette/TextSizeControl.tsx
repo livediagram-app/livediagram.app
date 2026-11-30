@@ -35,10 +35,10 @@ export const TEXT_SIZE_TICKS: readonly number[] = [6, 12, 24, 36, 48];
 export const DOCUMENT_TEXT_SIZE_TICKS: readonly number[] = [24, 36, 48, 60, 72];
 
 /** The model's range, every product's: a note, an arrow's caption, a table cell, a chart key, a Legend. */
-export const MODEL_TEXT_PX: TextPxRange = { min: TEXT_PX_MIN, max: TEXT_PX_MAX };
+const MODEL_TEXT_PX: TextPxRange = { min: TEXT_PX_MIN, max: TEXT_PX_MAX };
 
 /** The breakpoints for a range: a document's, or the model's. */
-export function textSizeTicks(range: TextPxRange): readonly number[] {
+function textSizeTicks(range: TextPxRange): readonly number[] {
   return range.min === DOCUMENT_TEXT_PX_MIN && range.max === DOCUMENT_TEXT_PX_MAX
     ? DOCUMENT_TEXT_SIZE_TICKS
     : TEXT_SIZE_TICKS;

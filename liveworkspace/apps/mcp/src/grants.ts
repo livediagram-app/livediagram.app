@@ -4,7 +4,7 @@
 import { CLIENT_TTL } from '@liveworkspace/mcp-kit/oauth';
 import { APPS, appById, type AppSpec } from './apps';
 
-export async function tokenKey(token: string): Promise<string> {
+async function tokenKey(token: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   return `apps:${[...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 }

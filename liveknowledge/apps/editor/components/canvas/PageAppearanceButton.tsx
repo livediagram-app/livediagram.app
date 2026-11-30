@@ -20,7 +20,7 @@ import { TitlePopoverButton, titleButtonClass } from './TitlePopoverButton';
 
 const AppearanceIcon = lucideGlyph(lucideSparkles, 14);
 
-export type AppearanceRow = 'style' | 'layout' | 'background' | 'text';
+type AppearanceRow = 'style' | 'layout' | 'background' | 'text';
 
 // The room it takes in the bar: its icon alone, or named beside it (measured: the name's 69.5 px at the bar's 12 px
 // medium, with the button's padding, icon and gap, 38 px, as Notes).

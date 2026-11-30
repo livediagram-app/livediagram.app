@@ -31,7 +31,7 @@ import {
 } from '../document-room/automations/version-events';
 import { parseVersionBody, restoredTab, restoreRoomOps, sameContent } from './restore-tab';
 
-export type RestoreResult =
+type RestoreResult =
   | { status: 200; body: VersionRestoreResponse }
   | { status: 404; body: { error: 'not_found'; message: string } }
   | { status: 409; body: { error: 'elements_held'; held: HeldElement[] } }

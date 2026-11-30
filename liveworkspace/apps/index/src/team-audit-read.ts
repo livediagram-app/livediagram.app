@@ -162,7 +162,7 @@ function personOf(
   return { id, name: names?.get(id) ?? carried ?? null };
 }
 
-export function eventOf(row: Row, names: ReadonlyMap<string, string> | null): TeamAuditEvent {
+function eventOf(row: Row, names: ReadonlyMap<string, string> | null): TeamAuditEvent {
   const detail = parseDetail(row.detail);
   return {
     id: row.id,

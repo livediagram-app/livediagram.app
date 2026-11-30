@@ -19,7 +19,7 @@ import type { BoundaryBackend, BoundaryOutcome, ClassicalReason } from './photo-
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { photoTypeError, type PhotoDetectError } from './photo-accept';
 
-export { PHOTO_ACCEPT_ATTR, photoTypeError, type PhotoDetectError } from './photo-accept';
+export { photoTypeError } from './photo-accept';
 
 // Getting a photograph ready to become notes (docs/specs/021-event-storming/event-storming.md Phase 8) — all of it in
 // the browser.

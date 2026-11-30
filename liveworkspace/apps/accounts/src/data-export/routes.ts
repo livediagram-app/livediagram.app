@@ -34,7 +34,7 @@ export type Signed = { id: string; name: string; email: string | null };
 type AdminTeam = { id: string; name: string };
 
 // The teams the person administers now, by name: at most one status call's worth beside their own.
-export async function adminTeams(db: D1Database, userId: string): Promise<AdminTeam[]> {
+async function adminTeams(db: D1Database, userId: string): Promise<AdminTeam[]> {
   const { results } = await db
     .prepare(
       `SELECT t.id, t.name FROM team_member m JOIN team t ON t.id = m.teamId

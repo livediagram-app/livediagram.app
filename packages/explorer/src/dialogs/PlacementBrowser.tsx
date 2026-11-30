@@ -67,7 +67,7 @@ const PERSONAL = 'personal';
 const NO_SPACES: readonly PlacementSpace[] = [];
 
 // The longest team name accounts keep (liveworkspace/apps/accounts teams.ts TEAM_NAME_MAX_LENGTH).
-export const TEAM_NAME_MAX = 80;
+const TEAM_NAME_MAX = 80;
 
 function pathTo(byId: Map<string, PickerFolder>, id: string | null): PickerFolder[] {
   const path: PickerFolder[] = [];

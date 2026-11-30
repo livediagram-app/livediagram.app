@@ -10,7 +10,7 @@ import { createContext, use, useRef, useSyncExternalStore } from 'react';
 import { usePlan } from './PlanContext';
 import { noSubscribe, useValueStore, type ValueStore } from './value-store';
 
-export type PlanItems = ReadonlyMap<string, Item>;
+type PlanItems = ReadonlyMap<string, Item>;
 
 type PlanItemsStore = ValueStore<PlanItems | undefined>;
 

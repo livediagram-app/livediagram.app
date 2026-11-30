@@ -12,7 +12,7 @@ import { NoteCardList } from '@/components/slide-notes/NoteCardList';
 import { NoteCardsIcon } from '@/components/slide-notes/NoteCardsIcon';
 import { TitlePopoverButton, titleButtonClass } from './TitlePopoverButton';
 
-export const NOTES = 'Notes';
+const NOTES = 'Notes';
 
 // The title-bar room it takes (24 px and the gap, or named beside its icon), so the page's label
 // truncates first.

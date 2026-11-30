@@ -46,13 +46,13 @@ export type PageDrawer = {
 };
 
 /** EMU per page px: a 1920 px slide is PowerPoint's 13.33 in widescreen, a 1440 px one its 10 in standard. */
-export const SLIDE_EMU_PER_PX = 6350;
+const SLIDE_EMU_PER_PX = 6350;
 
 // What a picture keeps around its element's box, px: a stroke's overhang and an arrowhead past the route's end.
 const PICTURE_PAD = 4;
 const ARROW_PAD = 16;
 
-export type DeckInput = {
+type DeckInput = {
   tab: Tab;
   pages: readonly LaidOutPage[];
   deck?: Deck;
@@ -86,7 +86,7 @@ export function backgroundKind(page: LaidOutPage): 'none' | 'solid' | 'picture' 
 }
 
 /** The box a picture of the element covers, before the page's edge cuts it. */
-export function pictureRect(el: Element, elements: Element[], labels: ArrowLabelPass): PageRect {
+function pictureRect(el: Element, elements: Element[], labels: ArrowLabelPass): PageRect {
   if (el.type === 'arrow') {
     const pts = [...arrowRoutePoints(el, elements)];
     const l = labels.layouts.get(el.id);

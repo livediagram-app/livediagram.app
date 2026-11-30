@@ -24,7 +24,7 @@ export type MiniHand = Exclude<HandState, 'down'> | null;
  * The bust: the sprite's front head (its face and the person's hair) over shoulders in their presence colour, on the
  * sprite's 16-wide grid, cropped to the head and shoulders.
  */
-export function MiniBust({
+function MiniBust({
   config,
   color,
   speaking,

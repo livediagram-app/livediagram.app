@@ -23,13 +23,11 @@ import type { OfficePicture } from './docx';
 import type { SkipTally } from '@liveworkspace/office-files/tally';
 
 export { officeErrorMessage } from './errors';
-export type { FileImportFormat } from '@liveworkspace/office-files/errors';
-export type { ImportedSlideDetail } from './build-deck';
 
 export type OfficeImportStage =
   { stage: 'reading' } | { stage: 'images'; done: number; total: number };
 
-export type OfficeImportDeps = {
+type OfficeImportDeps = {
   tabName: string;
   /** An Offline Mode document: images are embedded and the tab never reaches the api, so its size is not capped. */
   offline: boolean;
@@ -38,7 +36,7 @@ export type OfficeImportDeps = {
   onStage?: (stage: OfficeImportStage) => void;
 };
 
-export type OfficeImportResult =
+type OfficeImportResult =
   | { ok: true; tab: Tab; slides?: ImportedSlideDetail[]; failures: ReportLine[] }
   | { ok: false; failure: OfficeImportFailure; count?: number };
 

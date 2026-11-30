@@ -31,7 +31,7 @@ function nodeSql(db: DatabaseSync): SqlExec {
 
 export type MemoryStorage = WorkbenchStorage & { alarmAt: number | null; dropped: number };
 
-export function memoryStorage(): MemoryStorage {
+function memoryStorage(): MemoryStorage {
   let db = new DatabaseSync(':memory:');
   const storage: MemoryStorage = {
     sql: nodeSql(db),

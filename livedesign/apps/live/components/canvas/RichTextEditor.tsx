@@ -7,8 +7,6 @@ import type { LabelToolbarProps } from '@liveworkspace/workbench/components/labe
 import { RichTextToolbar } from '@/components/canvas/RichTextToolbar';
 import { track } from '@/lib/telemetry';
 
-export type { LabelEditorProps as RichTextEditorProps } from '@liveworkspace/workbench/components/label-editor/LabelEditor.types';
-
 function LabelToolbar({ onPatch, ...props }: LabelToolbarProps<BoxedElement>) {
   return <RichTextToolbar {...props} onColor={(color) => onPatch({ color })} />;
 }

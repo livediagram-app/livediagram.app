@@ -31,8 +31,6 @@ import {
 } from '@liveworkspace/automations-ui/step-panels/ScheduledPanel';
 import { Callout } from '@liveworkspace/ui/callout';
 
-export { QUARTER_HOURS } from '@liveworkspace/automations-ui/step-panels/ScheduledPanel';
-
 const AlertIcon = lucideGlyph(lucideTriangleAlert, 13);
 const ClockIcon = lucideGlyph(lucideClock, 13);
 

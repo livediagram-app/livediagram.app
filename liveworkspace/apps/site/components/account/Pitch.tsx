@@ -10,7 +10,7 @@ import {
 import { lucideGlyph } from '@livediagram/ui';
 import type { ReactNode } from 'react';
 
-export const APP_NAMES = APP_SITES.map((site) => site.name).join(', ');
+const APP_NAMES = APP_SITES.map((site) => site.name).join(', ');
 
 const TONES = {
   emerald: {

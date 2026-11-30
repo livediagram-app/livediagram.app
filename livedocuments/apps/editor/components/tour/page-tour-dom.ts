@@ -10,7 +10,7 @@ import { isOnScreen, waitForSelector } from '@liveworkspace/workbench/components
 export const pageSheet = (pageId: string) => `[data-page-id="${CSS.escape(pageId)}"]`;
 
 /** A control in the tour page's title bar, by its name. */
-export const pageButton = (pageId: string, name: string) =>
+const pageButton = (pageId: string, name: string) =>
   `${pageSheet(pageId)} button[aria-label="${name}"]`;
 
 /** The tour page's cog, which opens its panel. */

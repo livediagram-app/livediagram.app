@@ -12,10 +12,7 @@ export {
   PRIVACY_ROWS,
   readAccountToggle as readToggle,
   uncatalogued,
-  type AccountToggle as ToggleRow,
 } from '@liveworkspace/settings/account';
-
-export type SettingsBlob = Record<string, unknown>;
 
 // Each app, for what only its own Settings holds (appearance, shortcuts), which opens inside the
 // editor. Its Explorer Home, not its `?settings=` deep link: the Explorer sends an app's categories

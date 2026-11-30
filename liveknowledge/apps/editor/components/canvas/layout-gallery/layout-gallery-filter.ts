@@ -10,12 +10,12 @@ export type GalleryLayout = {
   category: string;
 };
 
-export type GalleryCategory = { id: string; label: string };
+type GalleryCategory = { id: string; label: string };
 
 /** Every category: the gallery's first chip, which shows the layouts in their sections. */
 export const ALL_LAYOUTS = 'all';
 
-export type GallerySection = {
+type GallerySection = {
   // The category's id, or null for one unnamed run of results (a search, or one category).
   id: string | null;
   label: string | null;

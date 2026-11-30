@@ -5,7 +5,7 @@ import { shade as tone, type Vec3 } from '../mesh-builder';
 import type { ModelTable } from './kit';
 
 /** The iron, its own (it takes no theme), and the lantern's glass. */
-export const STREET_LAMP_IRON = 0x2f3b36;
+const STREET_LAMP_IRON = 0x2f3b36;
 const IRON_DEEP = 0x1f2724;
 const GLASS = 0xfff1c8;
 /** How much brighter than lit the lantern's glass is: it reads lit from within on every side. */

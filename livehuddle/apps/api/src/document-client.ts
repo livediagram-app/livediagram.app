@@ -31,12 +31,12 @@ import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace
 import type { ConnectedTabWrite, ItemStanding, SourceChange } from '@liveworkspace/index-client';
 import type { Env } from './types';
 
-export type CopySource = { copy: DocumentCopy; community: boolean };
+type CopySource = { copy: DocumentCopy; community: boolean };
 
 // Whoever asked for access, as the index's notice names them.
-export type AccessRequester = { id: string; name: string | null; requestId?: string };
+type AccessRequester = { id: string; name: string | null; requestId?: string };
 
-export type DocumentRoomClient = {
+type DocumentRoomClient = {
   // The tabs (no bodies) and slide deck a document read carries.
   outline(): Promise<DocumentOutline>;
   // One API request about this document, answered inside its Durable Object by the same handlers as before
@@ -171,7 +171,7 @@ export function documentRoom(
 }
 
 // The DocumentRoom RPC surface, by the document id each call names (the room checks it is its own).
-export type DocumentRoomRpc = {
+type DocumentRoomRpc = {
   outline(documentId: string): Promise<DocumentOutline>;
   route(documentId: string, request: Request, identity: RouteIdentity): Promise<Response>;
   exportImage(documentId: string, query: ExportQuery): Promise<ExportResult>;

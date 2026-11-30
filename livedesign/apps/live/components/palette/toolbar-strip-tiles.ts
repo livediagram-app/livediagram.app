@@ -67,7 +67,7 @@ export function fitStripTiles({
 }
 
 // Whether the strip reaches into a top-corner panel stack (@liveworkspace/workbench/lib/strip-crowds-corners).
-export { stripCrowdsCorners, type Span } from '@liveworkspace/workbench/lib/strip-crowds-corners';
+export { stripCrowdsCorners } from '@liveworkspace/workbench/lib/strip-crowds-corners';
 
 // Categories whose body carries more than tiles: a search box or a library
 // picker. They always get More, even

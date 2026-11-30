@@ -57,7 +57,7 @@ type TabRow = {
 
 // A tab's comment threads and actions as the index takes them (`tab` null: the tab is gone, so are its rows).
 // Capped as the index caps one push: a tab past it keeps its newest.
-export function collabPushOf(
+function collabPushOf(
   threads: readonly CollabThreadRow[],
   actions: readonly CollabActionRow[],
   tabName?: string,
@@ -223,7 +223,7 @@ export const PLAN_OUTBOX = { table: 'outbox', itemColumn: 'plan_id' } as const;
 // ---------- The drain ----------------------------------------------------------------------------------------
 
 // `more`: keys were left for the next drain (a drain takes at most DRAIN_TABS tabs).
-export type DrainResult = { keys: number; pushes: number; more: boolean };
+type DrainResult = { keys: number; pushes: number; more: boolean };
 
 export { DRAIN_TABS } from '@liveworkspace/index-app';
 

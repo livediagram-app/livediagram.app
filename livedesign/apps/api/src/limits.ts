@@ -63,11 +63,6 @@ export class TabTooLargeError extends Error {
   }
 }
 
-// Human-facing names outside the design / tab name cap: folder / theme / API
-// token / OAuth client. Design and tab names are shortened to the far tighter
-// NAME_MAX_LENGTH instead (names.ts, docs/specs/006-design/name-length.md).
-export const MAX_NAME_LEN = 500;
-
 // UTF-8 byte length of a string, for size-gating JSON payloads (a char count
 // would under-count multi-byte content).
 export function byteLength(s: string): number {

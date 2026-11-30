@@ -106,7 +106,7 @@ export type RiverRun = {
   water: number;
 };
 
-export type Crossing = { s: number; half: number };
+type Crossing = { s: number; half: number };
 
 export type LineRun = {
   id: string;

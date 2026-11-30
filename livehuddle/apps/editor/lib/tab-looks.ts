@@ -350,12 +350,6 @@ export const TAB_LOOKS: readonly TabLook[] = [
 
 export { LOOKS_PER_PAGE } from '@liveworkspace/workbench/lib/tab-looks';
 
-/** The four settings a look sets, as a tab holds them. */
-export type LookSettings = Pick<
-  Tab,
-  'theme' | 'finish' | 'font' | 'backgroundPattern' | 'backgroundOpacity'
->;
-
 // The lookup, apply and match are the shared ones (@liveworkspace/workbench/lib/tab-looks), over every named look,
 // year-round and seasonal: a tab wearing a seasonal look reads as that look too.
 const shared = createTabLooks<Tab, TabLook>({

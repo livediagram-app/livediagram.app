@@ -24,7 +24,7 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
 export const STYLE_MEMORY_WRITE_DEBOUNCE_MS = 250;
 
-export type StyleMemoryApi = {
+type StyleMemoryApi = {
   // Record one style commit: the active tab's elements before and after it.
   recordEdit: (before: readonly Element[], after: readonly Element[]) => void;
   // Dress a user-drawn element from memory; identity when nothing applies.

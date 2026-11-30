@@ -32,7 +32,7 @@ type SubscriptionInput = {
   miniView?: boolean;
 };
 
-export type Subscriptions = { heard: ReadonlySet<string>; wants: SfuWant[] };
+type Subscriptions = { heard: ReadonlySet<string>; wants: SfuWant[] };
 
 /**
  * Whose bubbles may be received: everyone heard but a speaker on a stage that does not show its cameras, unless you

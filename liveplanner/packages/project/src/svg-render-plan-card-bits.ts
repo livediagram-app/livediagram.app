@@ -71,7 +71,7 @@ export const BIT_GAP = 6;
 export const TITLE_PX = 13;
 export const TITLE_LINE = 17;
 const BIT_PX = 11;
-export const CHAR_EM = 0.56;
+const CHAR_EM = 0.56;
 
 export type Bit =
   | { kind: 'text'; text: string; color: string; weight?: number; pill?: boolean; dot?: string }

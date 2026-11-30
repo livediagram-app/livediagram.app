@@ -20,7 +20,7 @@ import {
 
 // Below this canvas zoom the on-element adornments (badge pill,
 // badge, remote-selector avatars) disappear entirely.
-export const ADORNMENT_MIN_ZOOM = 0.4;
+const ADORNMENT_MIN_ZOOM = 0.4;
 
 // What a remote selector's disc says (docs/specs/007-editor/editor-app.md "Concurrent-selection lock"): an Editor or
 // Participant holds the element, a Viewer only looks at it, so their disc never claims a lock.

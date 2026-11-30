@@ -7,7 +7,7 @@
 // or Space to pick, and More colours at its end.
 
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { Tooltip, Glyph } from '@liveknowledge/ui';
+import { Tooltip } from '@liveknowledge/ui';
 import { SwatchChip } from '@liveworkspace/workbench/components/colour/ColourSwatch';
 import { colourKeyTarget } from '@liveworkspace/workbench/components/colour/useColourKeys';
 import { QUICK_TARGET_PX } from './quick-style-metrics';
@@ -277,15 +277,5 @@ export function IconAlignGlyph({ align }: { align: 'left' | 'above' | 'right' })
       <rect x={textX} y="6.8" width="8" height="1.6" rx="0.8" fill="currentColor" opacity="0.7" />
       <rect x={textX} y="9.8" width="6" height="1.6" rx="0.8" fill="currentColor" opacity="0.7" />
     </svg>
-  );
-}
-
-export function ClearStylesGlyph() {
-  return (
-    <Glyph size={14} units={16}>
-      <path d="M9.5 2.5 13.5 6.5 7 13H3.5L2 11.5z" />
-      <path d="M6 6l4 4" />
-      <path d="M8 13h6" />
-    </Glyph>
   );
 }

@@ -10,7 +10,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { cardSlotFits, type CardField, type CardSize, type CardSlot } from '@liveplanner/items';
 
 // How far a press travels before it is a drag (a shorter press is a click).
-export const DRAG_START_PX = 4;
+const DRAG_START_PX = 4;
 
 type FieldDrag = { field: CardField; startX: number; startY: number; moving: boolean };
 type FieldDropTarget = { slot: CardSlot; index: number };

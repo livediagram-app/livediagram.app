@@ -24,7 +24,7 @@ const PURGE_TIMEOUT_MS = 15_000;
 // The accounts Worker's frequent cron (wrangler.toml), which sends waiting requests again.
 export const PURGE_RETRY_CRON = '*/15 * * * *';
 // Requests the cron sends per run, oldest try first.
-export const PURGES_PER_RUN = 25;
+const PURGES_PER_RUN = 25;
 // A request whose account is still open this long after its first try (a closing nobody finished) is dropped.
 export const STALE_PURGE_DAYS = 30;
 // From this many failed tries on, each failure is logged as an error, not a warning.

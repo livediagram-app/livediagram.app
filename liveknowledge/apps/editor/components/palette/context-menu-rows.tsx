@@ -46,9 +46,7 @@ export {
 export {
   ChartMenuGlyph,
   PieAnimTiles,
-  ProgressAnimTiles,
   ProgressRow,
-  RatingAnimTiles,
   RatingMenuGlyph,
   RatingPickerRow,
 } from './context-menu-data-rows';

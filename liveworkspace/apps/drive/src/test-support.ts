@@ -76,7 +76,7 @@ class FakeAlarm implements Scheduler {
 type IndexItem = MirrorItem & { trashedAt: number | null };
 
 /** The index as one person's own work: items, folders and the Trash, with the index's rules for each write. */
-export class FakeIndex implements IndexApi {
+class FakeIndex implements IndexApi {
   items = new Map<string, IndexItem>();
   folders = new Map<string, MirrorFolder>();
   mirrored = new Set<string>();

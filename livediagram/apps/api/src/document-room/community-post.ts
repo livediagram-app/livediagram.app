@@ -6,11 +6,9 @@
 import {
   checkCommunityPost as checkPost,
   communityPostAuthor as postAuthor,
-  deleteCommunityPost as deletePost,
   ownerCommunityState,
   readCommunityPost as readPost,
   saveCommunityPost as savePost,
-  updateCommunityPost as updatePost,
   type CommunityIndex,
   type CommunityPost,
 } from '@liveworkspace/community/app';
@@ -41,18 +39,12 @@ export const saveCommunityPost = (
   post: Pick<CommunityPost, 'shareCode' | 'authorId' | 'postId' | 'title' | 'anonymous'>,
   now: number,
 ) => savePost(env.DOCUMENT_DB, post, now);
-export const updateCommunityPost = (
-  env: DocumentEnv,
-  post: { title: string; anonymous: boolean; hiddenAt?: number | null },
-) => updatePost(env.DOCUMENT_DB, post);
-export const deleteCommunityPost = (env: DocumentEnv) => deletePost(env.DOCUMENT_DB);
-
 // Who a post shows on its link's doors: "Anonymous" when the author chose it, else their display identity.
 export const communityPostAuthor = (env: Env, post: CommunityPost): Promise<CommunityAuthor> =>
   postAuthor(post, (personId) => getParticipant(env, personId));
 
 // The index as the post's author, in the canvas's team when it has one.
-export const communityIndexAs =
+const communityIndexAs =
   (env: Env) =>
   (authorId: string, teamId: string | null): CommunityIndex | null =>
     indexFor(env, { kind: 'delegate', personId: authorId, teams: teamId ? [teamId] : [] });

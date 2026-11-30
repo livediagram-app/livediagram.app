@@ -6,7 +6,7 @@
 import type { Box } from './indoor-boxes';
 
 /** A cell of the field, in canvas px. */
-export const CELL = 256;
+const CELL = 256;
 /** How many cells the field reaches each way from the middle's cell: 21 x 21 cells (D157). */
 const FIELD_CELLS = 10;
 /** Drops (or flakes, or rings) per cell, by what falls (D157). */

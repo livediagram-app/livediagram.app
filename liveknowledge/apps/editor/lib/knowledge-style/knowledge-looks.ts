@@ -93,7 +93,7 @@ export function withKnowledgeLook(style: KnowledgeStyle, look: KnowledgeLook): K
 // ---------- Mashup ---------------------------------------------------------------------------------------------
 
 /** A source of uniform numbers in [0, 1): Math.random in the app, a seeded one in tests. */
-export type Random = () => number;
+type Random = () => number;
 
 /** How many times a roll that lands on a named look, or on the one before, is rolled again. Safe range 1..32. */
 const KNOWLEDGE_MASHUP_REROLLS = 8;

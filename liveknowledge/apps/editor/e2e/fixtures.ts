@@ -130,21 +130,6 @@ export async function openStartBlank(page: Page, url = '/new?blank=1'): Promise<
   await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
 }
 
-// A point on the first page as a fraction of its width and height (0..1), relative to the canvas: what a canvas
-// click's `position` takes. Elements are placed only on a page, which sits small in the middle of a blank tab.
-export async function onPage(
-  page: Page,
-  fx: number,
-  fy: number,
-): Promise<{ x: number; y: number }> {
-  const sheet = await settledBox(page.locator('[data-page-id]').first());
-  const canvas = (await page.locator('[data-canvas-a11y-root]').boundingBox())!;
-  return {
-    x: Math.round(sheet.x + sheet.width * fx - canvas.x),
-    y: Math.round(sheet.y + sheet.height * fy - canvas.y),
-  };
-}
-
 // A blank document with its start closed: the same /new?blank=1 (kept as its own name for the specs that read as
 // "start a blank document"), on liveknowledge (serverNewUrl) so seedTab can write it through the api.
 export async function startBlankDocument(page: Page): Promise<void> {
@@ -177,7 +162,7 @@ export async function serverNewUrl(page: Page, url = '/new'): Promise<string> {
   return `${at.pathname}${at.search}`;
 }
 
-export type Seed = Record<string, unknown>[];
+type Seed = Record<string, unknown>[];
 
 // Write the seed into the new document's first tab through the api, then open the document again. The editor is
 // closed first and its last write waited out: a new knowledgebase opens Start Here in edit mode, and a save of that
@@ -288,7 +273,7 @@ export function ownerHeaders(
 
 // The index's grant on a document for whoever `headers` names (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"):
 // every api request about one document carries it as X-Index-Grant.
-export async function documentGrant(
+async function documentGrant(
   request: import('@playwright/test').APIRequestContext,
   headers: Record<string, string>,
   documentId: string,
@@ -339,7 +324,7 @@ export async function seedDocumentItem(
 // The page's OWN guest identity as request headers, for api calls a spec makes from inside the page
 // (`page.evaluate`, which cannot import this module): its guest token, and with `documentId` the grant on that document.
 // Read once, before the evaluate, and passed in as an argument.
-export async function pageOwnerHeaders(
+async function pageOwnerHeaders(
   page: Page,
   extra: Record<string, string> = {},
   documentId?: string,
@@ -355,7 +340,7 @@ export async function pageOwnerHeaders(
 // A box once it has stopped moving: a surface that pops in (the `pop-in` scale animation) reports a
 // smaller, then overshooting, box until it settles, so one measurement mid-animation, or two from
 // different frames, misplaces its edges.
-export async function settledBox(
+async function settledBox(
   locator: Locator,
 ): Promise<{ x: number; y: number; width: number; height: number }> {
   let last = '';

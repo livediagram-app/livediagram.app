@@ -70,7 +70,7 @@ export async function writePreferences(
 
 // The email-notification switches (docs/specs/014-identity/profile-and-email-notifications.md), read
 // on someone else's request before an email goes to the owner. Each is on unless stored `false`.
-export type NotificationPrefs = {
+type NotificationPrefs = {
   notifyDocumentJoin: boolean;
   notifyInviteResponse: boolean;
   notifyComments: boolean;

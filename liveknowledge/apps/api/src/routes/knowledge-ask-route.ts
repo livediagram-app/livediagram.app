@@ -49,7 +49,7 @@ import { CORS_HEADERS, json } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
 
 /** An earlier answer sent back as a turn is read up to here. */
-export const ASK_MAX_TURN_ANSWER_CHARS = 8_000;
+const ASK_MAX_TURN_ANSWER_CHARS = 8_000;
 
 const REFUSAL: Record<AskRefusal, { status: number; message: string }> = {
   'no-question': { status: 400, message: 'Ask a question.' },

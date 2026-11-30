@@ -82,7 +82,7 @@ const AMBER: BranchTone = {
 
 // In the order their nodes land. You fill Marketing (Tab, then Enter, Enter), then Product and
 // Support; the teammate fills Events at the same time.
-export const BRANCHES: Branch[] = [
+const BRANCHES: Branch[] = [
   {
     key: 'marketing',
     label: 'Marketing',

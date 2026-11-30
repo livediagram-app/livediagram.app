@@ -20,7 +20,7 @@ import { join } from 'node:path';
 export type Db = 'accounts' | 'index' | 'media' | 'community';
 export const DBS: readonly Db[] = ['accounts', 'index', 'media', 'community'];
 
-export type SqlValue = string | number | boolean | null | { raw: string };
+type SqlValue = string | number | boolean | null | { raw: string };
 
 /** A value as a SQLite literal. Strings are quoted with their quotes doubled; numbers must be finite. */
 export function literal(value: SqlValue): string {
@@ -71,7 +71,7 @@ export const BATCH_ROWS = 100;
 const BATCH_BYTES = 90_000;
 // A chunk file stays a few MB, so one `wrangler d1 execute --file` is quick to retry.
 const CHUNK_STATEMENTS = 5_000;
-export const CHUNK_BYTES = 6_000_000;
+const CHUNK_BYTES = 6_000_000;
 
 type Batch = {
   head: string;

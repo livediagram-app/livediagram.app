@@ -89,7 +89,7 @@ export interface WriteDeps {
 
 // `notes`: lines the Audit Trail adds after the planned ones (an address that unsubscribed); `skipped`: a step the
 // day's limit on emails to typed-in addresses held back, which makes the run Skipped when nothing failed.
-export type WriteOutcome =
+type WriteOutcome =
   { ok: true; notes?: AutomationStepLine[]; skipped?: string } | { ok: false; reason: string };
 
 // Spec "Typed-in addresses": the Audit Trail's words when the day's limit, or a count that would not read, held an

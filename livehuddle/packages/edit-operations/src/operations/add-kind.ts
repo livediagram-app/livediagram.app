@@ -131,7 +131,7 @@ function paint<T extends Element>(el: T, theme: ThemeDefinition): T {
 }
 
 // A new element of `kind` with its fields, sized for its label, painted and placed.
-export function createKind(
+function createKind(
   state: EditState,
   spec: { kind: string; id?: string; fields?: Fields },
   operation: number,
@@ -200,7 +200,7 @@ export function createKind(
 }
 
 // A made element, added.
-export function commitNew(
+function commitNew(
   state: EditState,
   made: { el: BoxedElement; placed: Placed },
   index: number,

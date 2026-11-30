@@ -165,7 +165,7 @@ export type StaticScene = {
   roofs: Map<string, { group: THREE.Group; lift: number; mats: THREE.Material[] }>;
 };
 
-export function geometryOf(b: MeshBuilder, glass = false): THREE.BufferGeometry {
+function geometryOf(b: MeshBuilder, glass = false): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute(
     'position',

@@ -26,8 +26,6 @@ type PlayerPhase =
   | { kind: 'failed'; message: string }
   | ({ kind: 'ready' } & Loaded);
 
-export type PlayerState = ReturnType<typeof usePlayer>;
-
 type Restore = { tab: string; view: CanvasView; slide: string | null };
 
 export function usePlayer(host: WalkthroughHost, api: WalkthroughApi | null) {

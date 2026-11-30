@@ -35,7 +35,7 @@ type PageKnowledgeApi = {
 };
 
 /** A page as the store reads it: its id and the fields its tab carries. */
-export type KnowledgePage = { id: string; knowledge?: unknown };
+type KnowledgePage = { id: string; knowledge?: unknown };
 
 type Override = { fields: KnowledgeFields; base: unknown };
 

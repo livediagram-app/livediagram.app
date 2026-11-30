@@ -220,5 +220,3 @@ export function useInbox(
     [data, loading, error, reload, settle, markRead, markUnread, markAllRead],
   );
 }
-
-export { inboxCount } from '../explorer/inbox/inbox-count';

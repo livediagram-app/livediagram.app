@@ -40,7 +40,7 @@ import { webhookDeliveryPurgeStatement, webhookPurgeStatements } from './webhook
 export { ANONYMISED_PERSON };
 
 // Rows per statement.
-export const CHUNK = 500;
+const CHUNK = 500;
 // The teams a request may name: accounts caps how many a person makes; this is a sanity bound.
 const TEAMS_MAX = 200;
 

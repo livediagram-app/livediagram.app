@@ -20,8 +20,6 @@ export {
   SEND_NOT_SENT,
   MESSAGE_RUNS_USED,
   heldSends,
-  type SendsOutcome,
-  type SpendDeliveries,
 } from '@liveworkspace/automations/room';
 
 // The index's automation sends (packages/index-client webhooks.ts). The room's client is the index's app client;

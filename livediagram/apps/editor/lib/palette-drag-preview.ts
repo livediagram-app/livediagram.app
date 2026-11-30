@@ -40,8 +40,6 @@ export function setPaletteDragPreview(next: PaletteDragPreview | null): void {
 export function getPaletteDragPreview(): PaletteDragPreview | null {
   return current;
 }
-export const subscribePaletteDragPreview = listeners.subscribe;
-
 export function usePaletteDragPreview(): PaletteDragPreview | null {
   return useSyncExternalStore(
     listeners.subscribe,

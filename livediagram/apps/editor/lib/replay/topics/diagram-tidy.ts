@@ -13,7 +13,7 @@ import { boxedShape } from './shared';
 // gives. The press itself would rearrange the person's own tab, so it is never made; the glide ends exactly where the
 // editor's own tidier (lib/tab-cleanup.ts) puts the demo.
 
-export const CHAPTERS: readonly Chapter[] = [
+const CHAPTERS: readonly Chapter[] = [
   {
     id: 'tidy-mess',
     name: 'The Mess',

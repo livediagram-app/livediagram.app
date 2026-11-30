@@ -50,12 +50,7 @@ export function pushTag(planId: string, place: string): string {
 }
 
 /** The link to a thread on a tab's element (a Sheet cell's, by its cell thread key, opens on that cell). */
-export function elementThreadUrl(
-  env: Env,
-  planId: string,
-  tabId: string,
-  elementId: string,
-): string {
+function elementThreadUrl(env: Env, planId: string, tabId: string, elementId: string): string {
   return `${appBaseUrl(env)}/project/${enc(planId)}#t=${enc(tabId)}&el=${enc(elementId)}&open=comments`;
 }
 

@@ -52,7 +52,7 @@ export function lastAdmin(members: readonly TeamMember[], myMemberId: string) {
   return { onlyAdmin, alone, canLeave: !onlyAdmin || alone };
 }
 
-export type Removal = 'self' | 'invite' | 'declined' | 'member';
+type Removal = 'self' | 'invite' | 'declined' | 'member';
 
 export function removalOf(m: TeamMember, self: boolean): Removal {
   if (self) return 'self';

@@ -48,12 +48,12 @@ import type { DesignEnv } from './types';
 const IMAGE_EMBED_BUDGET_BYTES = 3 * 1024 * 1024;
 
 // The design fields a drawing needs.
-export type DrawSubject = { id: string; name: string };
+type DrawSubject = { id: string; name: string };
 
 // `defer` hands the count stamp (below) to a waitUntil, so the drawing goes out as soon as it is drawn.
 // `community`: a Community visitor's drawing (docs/specs/025-community/community.md "Viewing a post's design"), from
 // the redacted tab, so comment threads, their authors and action assignees never reach the public card image.
-export type DrawOptions = { defer?: (write: Promise<unknown>) => void; community?: boolean };
+type DrawOptions = { defer?: (write: Promise<unknown>) => void; community?: boolean };
 
 // The first tab (or `tabId`) drawn, or null when there is nothing to draw: no tab, an empty or unparseable one.
 export async function drawDesign(

@@ -230,7 +230,7 @@ const HUNG_KINDS: ReadonlySet<string> = new Set([
 ]);
 
 /** Whether a piece of this kind (and type: a TV stands free, screen-and-room-sign.md "TV") hangs on a wall in 3D. */
-export function hangsOnWall(kind: string, variant?: unknown): boolean {
+function hangsOnWall(kind: string, variant?: unknown): boolean {
   return HUNG_KINDS.has(kind) && !isTvScreen({ shape: kind, variant });
 }
 

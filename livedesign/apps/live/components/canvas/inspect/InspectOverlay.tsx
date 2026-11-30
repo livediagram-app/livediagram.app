@@ -16,7 +16,7 @@ import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
 
 // The measurement ink: a red that reads on white, grey and dark screens alike, apart from the brand-coloured
 // selection so a line is never mistaken for an outline.
-export const INSPECT_LINE_COLOUR = '#e5484d';
+const INSPECT_LINE_COLOUR = '#e5484d';
 const PILL_TEXT = '#ffffff';
 // The pill's size: an 11px label, measured as ~6.4px a character (tabular digits) plus its padding.
 const PILL_H = 18;

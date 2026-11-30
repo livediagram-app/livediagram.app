@@ -26,7 +26,7 @@ import { statePoint, styleNumber, styleValue, truthy, type CellState } from './s
 /** One end of an edge: a terminal cell's state, or a point when nothing is there. */
 export type RouteEnd = { kind: 'terminal'; state: CellState } | { kind: 'point'; at: Pt };
 
-export type RouteInput = {
+type RouteInput = {
   style: DrawioStyle;
   /** The origin the waypoints are relative to (the edge's parent). */
   origin: Pt;

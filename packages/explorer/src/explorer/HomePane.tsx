@@ -249,7 +249,7 @@ export function HomePane({ hero }: { hero: boolean }) {
  * across the width (the timeline alone, or a lone panel or panel stack). Narrower, every layout is one column, in the
  * order the sections are written.
  */
-export type HomeLayout = 'rail' | 'split' | 'single';
+type HomeLayout = 'rail' | 'split' | 'single';
 
 export function homeLayout(shown: {
   timeline: boolean;

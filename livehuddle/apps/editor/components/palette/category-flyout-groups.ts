@@ -88,7 +88,7 @@ const GROUP_NAMES: Readonly<Record<string, string>> = {
   ...SPACE_GROUP_NAMES,
 };
 
-export type FlyoutGroup = { id: string; title: string | null; tiles: PaletteTileDef[] };
+type FlyoutGroup = { id: string; title: string | null; tiles: PaletteTileDef[] };
 
 /** The category's tiles split into its named groups, in order; one untitled group when they are not all named. */
 export function flyoutGroups(categoryId: string, tiles: readonly PaletteTileDef[]): FlyoutGroup[] {

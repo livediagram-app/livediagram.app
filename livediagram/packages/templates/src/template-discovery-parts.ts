@@ -53,7 +53,7 @@ export function titleBlock(
   ];
 }
 
-export type ChipTone = { fill: string; stroke: string; ink: string };
+type ChipTone = { fill: string; stroke: string; ink: string };
 
 // A pill with its own paper and ink, so it reads the same on a light or a
 // dark canvas and under every theme.

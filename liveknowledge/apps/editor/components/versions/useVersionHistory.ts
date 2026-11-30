@@ -20,14 +20,14 @@ import { beginOwnVersionWrite } from '@/lib/own-version-writes';
 export type VersionWho = { ownerId: string; shareCode: string | null };
 
 // How many opened versions' bodies the panel keeps while it is open (spec "Speed").
-export const VERSION_BODY_CACHE = 8;
+const VERSION_BODY_CACHE = 8;
 
 export type VersionList =
   | { state: 'loading' }
   | { state: 'failed'; gone: boolean }
   | { state: 'ready'; versions: VersionSummary[] };
 
-export type VersionBody = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; tab: Tab };
+type VersionBody = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; tab: Tab };
 
 export type RestoreOutcome =
   | { kind: 'restored'; undoVersionId: string }

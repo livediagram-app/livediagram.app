@@ -87,7 +87,7 @@ export function describeLayer(layer: PhotoLayer, pct: number, shown: boolean): s
   return parts.join(' · ');
 }
 
-export type LayerRowMenu = {
+type LayerRowMenu = {
   id: string;
   label: string;
   // The group it sits in: a separator between groups (photo-layers.md "Layer operations").

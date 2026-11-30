@@ -41,8 +41,6 @@ const SelectIcon = lucideGlyph(lucideScan, 14);
 const FilterIcon = lucideGlyph(lucideFunnel, 14);
 const AdjustIcon = lucideGlyph(lucideSlidersHorizontal, 16);
 
-export { photoTitleBarRoom } from './photo-title-bar-room';
-
 const CATEGORIES = Object.keys(FILTER_CATEGORY_NAMES) as FilterCategory[];
 
 function ActionRows({

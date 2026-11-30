@@ -17,7 +17,7 @@ export type { ImageSummary, ShareLink, ShareLinkExpiry, ShareRole } from '@lived
 // `ApiError`, the error type every call throws on non-2xx: callers
 // catch it to branch on `err.status` / `err.code` (the api worker's
 // snake_case error token), so it belongs in the public surface.
-export { ApiError, SessionTokenUnavailableError } from './api/core';
+export { ApiError } from './api/core';
 export { reportSaveFailure, setApiErrorReporter, setApiWarningReporter } from './api/error-report';
 export {
   API_BASE,

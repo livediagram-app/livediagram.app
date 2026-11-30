@@ -85,10 +85,10 @@ const AUTOMATION_MORE_MS = 1000;
 // The most a wake spends before leaving the rest to the next (AI steps make a run slow: up to 15 s each).
 const AUTOMATION_WAKE_MS = 60_000;
 
-export const CHAIN_STOPPED = `Chain stopped after ${AUTOMATION_CHAIN_MAX} rules`;
-export const CHAIN_KEPT = "Started by another rule's change";
-export const QUEUE_FULL = 'Too many changes at once';
-export const BUDGET_SPENT = 'Daily limit reached: rules run again tomorrow';
+const CHAIN_STOPPED = `Chain stopped after ${AUTOMATION_CHAIN_MAX} rules`;
+const CHAIN_KEPT = "Started by another rule's change";
+const QUEUE_FULL = 'Too many changes at once';
+const BUDGET_SPENT = 'Daily limit reached: rules run again tomorrow';
 const WENT_WRONG = 'Something went wrong';
 
 export interface RunnerDeps extends WriteDeps {

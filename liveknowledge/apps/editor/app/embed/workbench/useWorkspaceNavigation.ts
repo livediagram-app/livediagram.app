@@ -25,7 +25,7 @@ type FrameEntryState = { workbenchFrom?: string };
 const currentPath = (win: Window) => `${win.location.pathname}${win.location.search}`;
 const isDocumentPath = (path: string) => path.startsWith('/embed/workbench/document/');
 
-export type WorkspaceNavigation = {
+type WorkspaceNavigation = {
   // Moves the frame to a place.
   go: (place: WorkspacePlace) => void;
   // Back to where the open document was opened from, else Home.

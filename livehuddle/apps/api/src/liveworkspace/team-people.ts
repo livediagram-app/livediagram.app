@@ -7,8 +7,6 @@ import { readTeamPeople, type TeamPerson } from '@liveworkspace/auth-client';
 import { accountCredentials } from '../auth/accounts';
 import type { Env } from '../types';
 
-export type { TeamPerson };
-
 // A team's joined and invited people, or null for no such team (or no accounts Worker).
 export async function teamPeople(env: Env, teamId: string): Promise<TeamPerson[] | null> {
   const credentials = accountCredentials(env);

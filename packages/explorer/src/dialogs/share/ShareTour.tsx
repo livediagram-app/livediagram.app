@@ -17,7 +17,7 @@ import { FootprintsGlyph } from './glyphs';
 import { scopeWords, type ScopeWords } from '../../words';
 import type { ShareTelemetry } from './types';
 
-export type TourStep = { id: string; title: string; body: string; target?: string };
+type TourStep = { id: string; title: string; body: string; target?: string };
 
 function shareTourSteps(
   multiTab: boolean,
@@ -73,7 +73,7 @@ function shareTourSteps(
   ];
 }
 
-export type ShareTour = {
+type ShareTour = {
   active: boolean;
   step: TourStep | null;
   index: number;

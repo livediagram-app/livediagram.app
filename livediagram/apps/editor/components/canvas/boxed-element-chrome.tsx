@@ -25,7 +25,7 @@ import type { BoxedElementViewProps } from './BoxedElementView.types';
 type Animation = ReturnType<typeof useBoxedElementAnimation>;
 
 // What BoxedElementView works out for its chrome, handed down as it is.
-export type BoxedChromeLocals = {
+type BoxedChromeLocals = {
   shapeHit: ReturnType<typeof outlineHit>;
   variant: ReturnType<typeof describeVariant>;
   layer: Animation['layer'];

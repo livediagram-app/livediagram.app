@@ -37,7 +37,7 @@ import { PassState } from './pass-state';
 import { drivePicturePagesPerPass, pictureIndex } from './picture';
 import { NeedsReconnect, NotConnected, TokenSource } from './tokens';
 
-export type Refusal = { refused: DriveErrorCode };
+type Refusal = { refused: DriveErrorCode };
 
 const MINUTE = 60_000;
 

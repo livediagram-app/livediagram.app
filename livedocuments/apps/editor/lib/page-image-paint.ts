@@ -47,4 +47,3 @@ export function pageImageSrc(
 }
 
 // The picture as SVG for the exports and previews (@livedocuments/document's page-frame.ts).
-export { pageImageSvg } from '@livedocuments/document';

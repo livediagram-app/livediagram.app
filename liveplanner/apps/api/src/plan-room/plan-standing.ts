@@ -25,7 +25,7 @@ export const STANDING_KEY = 'planStanding';
 // A held run whose time came while the plan was put away, more than a day before it came back.
 export const WAIT_PUT_AWAY = 'The plan was archived or in the Trash when this run was due';
 
-export type StoredStanding = KeptStanding;
+type StoredStanding = KeptStanding;
 
 export class PlanStanding {
   private stored: StoredStanding | null = null;

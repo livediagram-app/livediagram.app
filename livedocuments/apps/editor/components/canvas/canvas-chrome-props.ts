@@ -75,7 +75,7 @@ export const CANVAS_CHROME_PROP_KEYS = [
 export type CanvasChromeOwnProps = Pick<CanvasProps, (typeof CANVAS_CHROME_PROP_KEYS)[number]>;
 
 /** Just the chrome's props out of the Canvas's. */
-export function pickCanvasChromeProps(props: CanvasProps): CanvasChromeOwnProps {
+function pickCanvasChromeProps(props: CanvasProps): CanvasChromeOwnProps {
   const out: Partial<Record<keyof CanvasChromeOwnProps, unknown>> = {};
   for (const key of CANVAS_CHROME_PROP_KEYS) out[key] = props[key];
   return out as CanvasChromeOwnProps;
@@ -86,7 +86,7 @@ const NONE = {};
 /** The pages' view as the chrome sees it: without the writing (Contents reads that from `useWritingStore`), its
  *  actions as stable forwarders, and its identity changing only when a page, the stage or the arrangement does. The
  *  editor rebuilds the view on every render, a typing commit among them. */
-export function useChromePagesView(
+function useChromePagesView(
   view: PagesModeView | null | undefined,
 ): PagesModeView | null | undefined {
   const {
@@ -107,7 +107,7 @@ export function useChromePagesView(
 
 /** The writing as a store, given each render's after it commits, so a typing commit renders what reads it (Contents)
  *  and not the chrome between. */
-export function useWritingStore(articles: ArticlesView | null | undefined): WritingStore {
+function useWritingStore(articles: ArticlesView | null | undefined): WritingStore {
   const [store] = useState(() => createStateStore(articles));
   useLayoutEffect(() => store.set(articles));
   return store;

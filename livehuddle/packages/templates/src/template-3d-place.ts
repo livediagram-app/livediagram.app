@@ -50,7 +50,7 @@ const HUNG = new Set([
 const OPPOSITE: Record<WallSide, ChairFacing> = { n: 's', s: 'n', e: 'w', w: 'e' };
 
 /** A piece's box at a facing: its turned drawing's size, as turning it in the editor gives it. */
-export function boxAt(
+function boxAt(
   kind: ShapeKind,
   facing: ChairFacing = 'n',
   variant?: string,

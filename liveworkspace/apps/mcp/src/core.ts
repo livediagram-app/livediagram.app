@@ -566,7 +566,7 @@ export async function appOfTool(
 }
 
 /** Whether an app tool only reads, as its own annotations say. */
-export function isReadOnly(tool: ListedTool): boolean {
+function isReadOnly(tool: ListedTool): boolean {
   return tool.annotations?.readOnlyHint === true;
 }
 

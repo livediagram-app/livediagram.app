@@ -8,7 +8,7 @@
 // detours never draw as one line. Pure; the grid is capped, beyond which the caller keeps its own route.
 
 export type Pt = { x: number; y: number };
-export type Rect = { x: number; y: number; width: number; height: number };
+type Rect = { x: number; y: number; width: number; height: number };
 export type Side = 'n' | 'e' | 's' | 'w';
 
 // How far a route keeps off a box, the cost of a bend and of sharing a channel, and the largest grid searched.

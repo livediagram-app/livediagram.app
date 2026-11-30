@@ -14,7 +14,7 @@ import { photoViewOptions } from './view-options';
 // The largest drawing buffer a side, device px (past it the view is drawn smaller and stretched).
 export const SURFACE_MAX_SIDE = 4096;
 // Screen px a photo px from which the pixel grid shows.
-export const PIXEL_GRID_FROM = 8;
+const PIXEL_GRID_FROM = 8;
 // The CPU view's least gap between frames, ms: it composites on this thread.
 const CPU_FRAME_MS = 120;
 

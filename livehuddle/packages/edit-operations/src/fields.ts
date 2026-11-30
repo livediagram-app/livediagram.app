@@ -47,7 +47,7 @@ type Alias = (typeof FIELD_ALIASES)[number];
 export const TEXT_SIZES = ['sm', 'md', 'lg', 'scale'] as const;
 /** What the `text` alias takes, as the format line and a rejection spell it. */
 const TEXT_SIZE_VALUES = `${TEXT_SIZES.join(' ')} or a px from ${TEXT_PX_MIN} to ${TEXT_PX_MAX}`;
-export const ARROW_STYLES = ['straight', 'angled', 'curved'] as const;
+const ARROW_STYLES = ['straight', 'angled', 'curved'] as const;
 export const BORDER_STYLES = Object.keys(BORDER_DASH_ARRAY);
 const LIVE_FIELDS: ReadonlySet<string> = new Set(LIVE_ELEMENT_FIELDS);
 // `addedBy` is the server's record of which Participant added an element (docs/specs/013-workspace/share-roles.md).

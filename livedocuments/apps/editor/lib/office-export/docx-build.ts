@@ -73,7 +73,7 @@ export function articleFlowsInOrder(tab: Tab): string[] {
   return pageUnits(pagesOf(tab)).flatMap((u) => (u.flow && articles[u.flow] ? [u.flow] : []));
 }
 
-export type DocxInput = {
+type DocxInput = {
   tab: Tab;
   pages: readonly LaidOutPage[];
   title: string;

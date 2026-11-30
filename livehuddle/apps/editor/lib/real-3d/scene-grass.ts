@@ -64,7 +64,7 @@ const INSET = 2;
 const STAGE_CLEAR = 14;
 
 /** The floor pieces no blade grows through (as the flat view's lawn lies under them). */
-export const COVERS_GRASS = new Set<string>([
+const COVERS_GRASS = new Set<string>([
   'room',
   'corridor',
   'office-pod',

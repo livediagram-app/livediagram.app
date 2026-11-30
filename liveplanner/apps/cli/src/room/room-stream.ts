@@ -12,9 +12,9 @@ export const ROOM_RECONNECT_MIN_MS = 1_000;
 export const ROOM_RECONNECT_MAX_MS = 30_000;
 const NORMAL_CLOSE = 1000;
 
-export type RoomStreamEnd = 'stopped' | 'trashed';
+type RoomStreamEnd = 'stopped' | 'trashed';
 
-export type RoomStream = {
+type RoomStream = {
   // Closes the socket with 1000 and ends the stream as stopped.
   stop(): void;
   ended: Promise<RoomStreamEnd>;

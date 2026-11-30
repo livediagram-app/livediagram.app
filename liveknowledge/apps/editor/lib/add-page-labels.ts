@@ -10,7 +10,7 @@ const KIND_NOUN: Record<PageKind, string> = {
 };
 
 /** The page a press of the + adds, in words: its kind. */
-export function anotherPageNoun(page: Pick<Page, 'kind'>): string {
+function anotherPageNoun(page: Pick<Page, 'kind'>): string {
   return KIND_NOUN[pageKindOf(page)];
 }
 

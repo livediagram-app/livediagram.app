@@ -29,10 +29,6 @@ export type CampusRoom = Omit<OfficeRoom, 'door'> & {
   // `variant` is the Door's type (docs/specs/009-elements/room-builder.md "Door types"): a glass room's sliding door.
   door: { side: DoorSide; at: number; sign: -1 | 1; reach?: number; variant?: DoorVariant };
 };
-
-// The Room Sign at a campus size: 88 wide (aspect locked, 136 x 72 drawn, so about 47 high), hung inside its room
-// (doorSign).
-export const CAMPUS_SIGN_W = 88;
 export const PATH = 64;
 // How far a walk keeps from a wall with doors on it: a strip of lawn either side of each door's path (the width a sign
 // on the lawn once took, kept so every campus's walks stay where they are).
@@ -124,7 +120,7 @@ export function doorPath(r: CampusRoom): OfficePiece {
  * The Room Sign beside a room's Door, hung inside the room on a wall that stays up in Edit (template-3d-place.ts
  * signInside; docs/specs/009-elements/screen-and-room-sign.md "It hangs inside"), site-relative.
  */
-export function doorSign(r: CampusRoom): OfficePiece {
+function doorSign(r: CampusRoom): OfficePiece {
   const p = signInside(r, r.door);
   return { ...p, x: r.x + p.x, y: r.y + p.y };
 }

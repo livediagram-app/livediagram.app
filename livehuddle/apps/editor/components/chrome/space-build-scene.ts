@@ -95,7 +95,7 @@ export const PIECES = {
 export const DOOR_OPEN: readonly [number, number] = [3, 8];
 // Seated across the table, they meet: the ring, then each talks in turn.
 const RING_IN = 39;
-export const TALK: Record<'you' | 'sam', readonly [number, number]> = {
+const TALK: Record<'you' | 'sam', readonly [number, number]> = {
   you: [41, 58],
   sam: [57, 76],
 };
@@ -103,7 +103,7 @@ export const TALK: Record<'you' | 'sam', readonly [number, number]> = {
 export const OUT: readonly [number, number] = [90, 96];
 
 // The stride: two frames, swapped on a short loop of their own (only seen while a character walks).
-export const STEP_MS = 360;
+const STEP_MS = 360;
 
 const r1 = (v: number) => Math.round(v * 100) / 100;
 

@@ -65,12 +65,7 @@ function elementLink(
 }
 
 /** The link to an element's comment thread. */
-export function elementThreadUrl(
-  env: Env,
-  designId: string,
-  tabId: string,
-  elementId: string,
-): string {
+function elementThreadUrl(env: Env, designId: string, tabId: string, elementId: string): string {
   return elementLink(env, designId, tabId, elementId, 'comments');
 }
 

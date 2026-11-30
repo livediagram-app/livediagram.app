@@ -57,17 +57,12 @@ export const ORDER_ENDS = ['front', 'back'] as const;
 // The layout sweep's row gap (EO23); larger reads as a separate drawing.
 export { LAYER_GAP as PLACEMENT_GAP } from '@livehuddle/document';
 export const PLACEMENT_GAP_MAX = 2000;
-// Below it boxes read as touching (EO32).
-export const INSERT_MIN_GAP = 16;
-
 // The engine's bounds, the same in every product.
 export {
   PROTOTYPE_KEYS,
   EDIT_LINE_MAX_CHARS,
   REJECTION_CANDIDATES_MAX,
   EDIT_MAX_ERRORS,
-  NEAREST_CANDIDATES_MAX,
-  NEAREST_MAX_DISTANCE,
   DID_YOU_MEAN_MAX_DISTANCE,
   LABEL_CUT_CHARS,
   VALUE_CUT_CHARS,

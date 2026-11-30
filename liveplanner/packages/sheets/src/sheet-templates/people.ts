@@ -288,7 +288,7 @@ export function gradesDesign(): SheetDesign {
 }
 
 // A habit's day is a checkbox (data-validation.md): ticked is TRUE.
-export const TICK = 'TRUE';
+const TICK = 'TRUE';
 const UNTICKED = 'FALSE';
 
 export function habitsDesign(): SheetDesign {

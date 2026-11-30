@@ -113,7 +113,7 @@ export async function listMyTeams(db: D1Database, userId: string): Promise<MyTea
   return teams;
 }
 
-export interface TeamClaim {
+interface TeamClaim {
   id: string;
   name: string;
   role: TeamRole;

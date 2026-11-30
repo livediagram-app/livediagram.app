@@ -107,7 +107,7 @@ const MEN: Record<string, Turned> = {
  * Where a board square (0..63, a1 first) lies on the table, in the model's frame: the ranks run along the table from
  * the left seat (White's, or Dark's, rank 1) to the right, the a-file at the back (White's left as it faces right).
  */
-export function squareAt(sq: number, cx: number, cy: number): { x: number; y: number } {
+function squareAt(sq: number, cx: number, cy: number): { x: number; y: number } {
   const file = sq % 8;
   const rank = Math.floor(sq / 8);
   return {

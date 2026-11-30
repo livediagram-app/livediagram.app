@@ -26,7 +26,7 @@ type CountRow = {
   count: number;
 };
 
-export type TestEnv = Env & {
+type TestEnv = Env & {
   raw: DatabaseSync;
   readonly rows: Row[];
   readonly counts: CountRow[];

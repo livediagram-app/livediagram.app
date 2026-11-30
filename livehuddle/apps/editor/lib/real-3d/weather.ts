@@ -16,7 +16,7 @@ const CLOUD_SHARE = 0.18;
 const CLEAR: Weather = { kind: 'clear', amount: 0 };
 
 /** FNV-1a over a string: 32 bits, the same on every device. */
-export function fnv1a(s: string): number {
+function fnv1a(s: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);

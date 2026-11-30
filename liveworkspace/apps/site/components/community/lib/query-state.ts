@@ -41,7 +41,7 @@ export const EMPTY_FILTERS: GalleryFilters = {
 // names a category with its app, since ids repeat across apps with different meanings: a bare id there could be any
 // app's, so it reads as none, as another app's category does on one app's gallery. With no scope, any valid category
 // stands as written (the search box's echo, tidying what was typed).
-export function placeCategory(
+function placeCategory(
   category: CommunityCategoryFilter,
   scope?: CommunityScope,
 ): CommunityCategoryFilter | null {

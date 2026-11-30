@@ -12,7 +12,6 @@
 // Order IS layout: the category picker renders the dropdown straight from the layout's order,
 // grouping by `group` under the CATEGORY_BANDS headings.
 
-import { PALETTE_CATEGORIES } from './palette-categories';
 import { StickerPickerTab } from '@/components/palette/StickerPickerTab';
 import { PaletteCollaborateTab, PaletteMediaTab } from '@/components/palette/palette-create-tabs';
 import type { ComponentProps } from 'react';
@@ -28,8 +27,6 @@ type StickerDeps = Pick<
   ComponentProps<typeof StickerPickerTab>,
   'addSticker' | 'stickerQuery' | 'setStickerQuery' | 'stickerResults' | 'loading'
 >;
-
-export { PALETTE_CATEGORIES };
 
 export function paletteCategoryTabs(
   deps: {

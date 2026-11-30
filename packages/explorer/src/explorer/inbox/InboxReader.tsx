@@ -56,7 +56,7 @@ const SuggestionActions = lazy(() =>
 );
 
 // Where a row leads lives in ./inbox-entry-place; re-exported so callers' imports stay as they were.
-export { entryPlace, entryTarget, offeredVerbs } from './inbox-entry-place';
+export { entryPlace } from './inbox-entry-place';
 
 /** What the Inbox's keyboard asks of the pane. */
 export type ReaderHandle = {

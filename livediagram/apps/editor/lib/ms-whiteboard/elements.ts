@@ -88,7 +88,7 @@ function placed(node: WbNode): Placed | null {
 }
 
 /** A text body's plain text: paragraphs joined by line breaks, runs and strings concatenated. */
-export function readText(node: WbNode): string {
+function readText(node: WbNode): string {
   return children(node, T.children)
     .filter((p) => p.type === MSWB_TYPE.paragraph)
     .map((p) =>

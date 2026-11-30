@@ -18,10 +18,8 @@ import {
 } from './offline-store';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
-export type { LocalOpens };
-
 /** A local document that has been opened, as Home's Recent merges it. */
-export type LocalOpenDocument = { document: DocumentSummary; opens: LocalOpens };
+type LocalOpenDocument = { document: DocumentSummary; opens: LocalOpens };
 
 // Reading and moving on a record's opens (pure, local-opens.ts), kept importable from here.
 export { localOpensOf, nextLocalOpens };

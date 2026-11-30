@@ -20,7 +20,7 @@ import { styleNumber, styleValue, type CellState } from './state';
 type Perimeter = (bounds: Box, vertex: CellState, next: Pt, orthogonal: boolean) => Pt | null;
 
 /** mxPerimeter.RectanglePerimeter */
-export const rectanglePerimeter: Perimeter = (bounds, _vertex, next, orthogonal) => {
+const rectanglePerimeter: Perimeter = (bounds, _vertex, next, orthogonal) => {
   const cx = centreX(bounds);
   const cy = centreY(bounds);
   const alpha = Math.atan2(next.y - cy, next.x - cx);
@@ -53,7 +53,7 @@ export const rectanglePerimeter: Perimeter = (bounds, _vertex, next, orthogonal)
 };
 
 /** mxPerimeter.EllipsePerimeter */
-export const ellipsePerimeter: Perimeter = (bounds, _vertex, next, orthogonal) => {
+const ellipsePerimeter: Perimeter = (bounds, _vertex, next, orthogonal) => {
   const { x, y } = bounds;
   const a = bounds.width / 2;
   const b = bounds.height / 2;
@@ -96,7 +96,7 @@ export const ellipsePerimeter: Perimeter = (bounds, _vertex, next, orthogonal) =
 };
 
 /** mxPerimeter.RhombusPerimeter */
-export const rhombusPerimeter: Perimeter = (bounds, _vertex, next, orthogonal) => {
+const rhombusPerimeter: Perimeter = (bounds, _vertex, next, orthogonal) => {
   const { x, y, width: w, height: h } = bounds;
   const cx = x + w / 2;
   const cy = y + h / 2;
@@ -123,7 +123,7 @@ export const rhombusPerimeter: Perimeter = (bounds, _vertex, next, orthogonal) =
 const directionOf = (vertex: CellState) => String(styleValue(vertex.style, 'direction') ?? 'east');
 
 /** mxPerimeter.TrianglePerimeter */
-export const trianglePerimeter: Perimeter = (bounds, vertex, next, orthogonal) => {
+const trianglePerimeter: Perimeter = (bounds, vertex, next, orthogonal) => {
   const direction = styleValue(vertex.style, 'direction');
   const vertical = direction === 'north' || direction === 'south';
   const { x, y, width: w, height: h } = bounds;
@@ -392,7 +392,7 @@ const calloutPerimeter: Perimeter = (bounds, vertex, next, orthogonal) => {
 };
 
 /** Shapes.js mxPerimeter.CenterPerimeter */
-export const centerPerimeter: Perimeter = (bounds) => ({ x: centreX(bounds), y: centreY(bounds) });
+const centerPerimeter: Perimeter = (bounds) => ({ x: centreX(bounds), y: centreY(bounds) });
 
 /** The registered perimeters by style name (mxStyleRegistry and Shapes.js). */
 const PERIMETERS: Record<string, Perimeter> = {

@@ -34,7 +34,7 @@ import { handProp, StatusProps, statusHandProp, type StatusHandProp } from './st
 
 /** Regular's walk in sprite px a second (walk.ts AVATAR_SPEED over Regular's sprite pixel), for a walking pose with
  *  no real motion (the model sheet). */
-export const WALK_SPEED = AVATAR_SPEED / ((60 / 24) * AVATAR_SIZE_SCALE.regular);
+const WALK_SPEED = AVATAR_SPEED / ((60 / 24) * AVATAR_SIZE_SCALE.regular);
 
 /** What a walker says its character is doing (AvatarWalker's `data-figure`). */
 export type WalkerPose = RigPose & {
@@ -457,7 +457,7 @@ function cupProp(colour = 0xf8fafc): THREE.Object3D {
  * middle a hand's width out from the grip on the thumb side so the fingers close round it rather than through it.
  * Made upright along +y.
  */
-export function drinkProp(kind: string): THREE.Object3D {
+function drinkProp(kind: string): THREE.Object3D {
   const g = new THREE.Group();
   const lam = (c: number) => solidBothSides(new THREE.MeshLambertMaterial({ color: c }));
   const along = (m: THREE.Mesh, z: number) => {

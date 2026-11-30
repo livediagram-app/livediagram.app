@@ -32,7 +32,7 @@ import {
 import { parseVersionBody, restoredTab, restoreRoomOps, sameContent } from './restore-tab';
 import { noteWatched } from '../knowledge/watch-notes';
 
-export type RestoreResult =
+type RestoreResult =
   | { status: 200; body: VersionRestoreResponse }
   | { status: 404; body: { error: 'not_found'; message: string } }
   | { status: 409; body: { error: 'elements_held'; held: HeldElement[] } }

@@ -7,19 +7,12 @@
 // apps can follow every change through teamChanges().
 
 export {
-  TEAM_NAME_MAX_LENGTH,
   MAX_TEAMS_PER_ACCOUNT,
   MAX_MEMBERS_PER_TEAM,
-  ORGANISATION_MAX_LENGTH,
   INVITE_LINK_TTL_MS,
-  REMINDER_AGES_MS,
   INVITATION_TTL_MS,
-  EXPIRE_BATCH,
-  REMINDER_BATCH,
-  MAX_REMINDER_ATTEMPTS,
   RESEND_GAP_MS,
   type TeamRole,
-  type MemberStatus,
   type Actor,
   type Result,
   cleanOrganisation,
@@ -27,11 +20,8 @@ export {
   cleanEmail,
 } from './teams/shared.ts';
 export {
-  type MemberPreview,
   LIST_PREVIEW_MEMBERS,
-  type MyTeam,
   listMyTeams,
-  type TeamClaim,
   teamsClaim,
   type Invitation,
   listMyInvitations,
@@ -49,14 +39,7 @@ export {
   DELETED_MEMBER_EMAIL,
   leaveAllTeams,
 } from './teams/members.ts';
-export {
-  type TeamChange,
-  type MemberChange,
-  type TeamChanges,
-  parseCursor,
-  CHANGES_PAGE_SIZE,
-  teamChanges,
-} from './teams/changes.ts';
+export { type MemberChange, parseCursor, CHANGES_PAGE_SIZE, teamChanges } from './teams/changes.ts';
 export { sha256, type DeclineStatus, readDeclineToken, declineByToken } from './teams/tokens.ts';
 export {
   inviteLinkToken,

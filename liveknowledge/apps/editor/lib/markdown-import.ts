@@ -19,7 +19,7 @@ import {
   type Tab,
 } from '@liveknowledge/document';
 
-export type MarkdownImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
+type MarkdownImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
 
 /** The tab a Markdown file imports as: one article holding its writing. */
 export function buildTabFromMarkdown(

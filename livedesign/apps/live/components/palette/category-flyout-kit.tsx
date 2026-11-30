@@ -24,7 +24,7 @@ import { DesignComponentsBand } from './component-tiles';
 /** Whether pressing this tile opens a side panel (its presets, or what an opener stands for) rather than placing. */
 // The Fill tool's side panel holds its colour (CategoryBar's sideExtra); a press still picks it up
 // (CategoryBar's pressSide), save on a phone, where the panel is the only way to its colour.
-export function opensSide(def: PaletteTileDef): boolean {
+function opensSide(def: PaletteTileDef): boolean {
   return !!def.variants?.length || def.action.type === 'open' || def.action.type === 'fill';
 }
 

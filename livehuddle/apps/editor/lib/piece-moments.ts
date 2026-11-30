@@ -18,7 +18,7 @@ const SCENE_ONLY_KINDS_LIST = [
 ] as const;
 
 /** The kinds whose moment a walk up never plays: something stored (a burst, a watering) plays it on every screen. */
-export const PLAYED_ONLY_KINDS: ReadonlySet<string> = new Set(['balloons', 'garden-bed']);
+const PLAYED_ONLY_KINDS: ReadonlySet<string> = new Set(['balloons', 'garden-bed']);
 
 export const MOMENT_KINDS = [
   'tree',

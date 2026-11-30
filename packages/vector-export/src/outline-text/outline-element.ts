@@ -120,7 +120,7 @@ export function baselineShifts(text: SVGTextContentElement, count: number): Shif
 }
 
 /** Where the browser laid out character `index`, moved by its baseline shift; null where it is not laid out. */
-export function placeOf(
+function placeOf(
   text: SVGTextContentElement,
   index: number,
   [dx, dy]: Shift = NO_SHIFT,

@@ -17,7 +17,7 @@ import {
 
 const NO_THEME_MAP: ReadonlyMap<string, string> = new Map();
 
-export type StockColourProjector = ((
+type StockColourProjector = ((
   elements: Element[],
   surface: CanvasSurface,
   themeMap?: ReadonlyMap<string, string>,

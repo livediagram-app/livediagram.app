@@ -25,7 +25,7 @@ export type ExportImageMap = Map<string, ExportImageEntry>;
 const SAFE_INLINE_IMAGE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
 
 /** The image ids a tab draws, once each: its image elements'. */
-export function tabImageIds(tab: Pick<Tab, 'elements'>): string[] {
+function tabImageIds(tab: Pick<Tab, 'elements'>): string[] {
   return Array.from(
     new Set(tab.elements.flatMap((el) => (el.type === 'image' && el.imageId ? [el.imageId] : []))),
   );

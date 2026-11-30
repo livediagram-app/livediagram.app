@@ -14,10 +14,10 @@ import { buildDeck } from './pptx-build';
 import { PPTX_MIME, writePptx } from '@liveworkspace/office-files/pptx-write';
 import { ExportCancelled, type ExportProgress } from '@liveworkspace/office-files/progress';
 
-export type OfficeExportFormat = 'pptx' | 'docx';
+type OfficeExportFormat = 'pptx' | 'docx';
 export type OfficeExportFailure = 'draw' | 'gone' | 'failed';
 
-export type OfficeExportInput = {
+type OfficeExportInput = {
   format: OfficeExportFormat;
   tab: Tab;
   pages: readonly LaidOutPage[];
@@ -29,7 +29,7 @@ export type OfficeExportInput = {
   resolveTabWindow?: ImageExportOpts['resolveTabWindow'];
 };
 
-export type OfficeExportResult =
+type OfficeExportResult =
   | { ok: true; blob: Blob }
   | { ok: false; failure: OfficeExportFailure }
   | { ok: false; cancelled: true };

@@ -167,12 +167,7 @@ export function webSocketMessage(
 //     already has from its D1 hydrate is harmless.
 //   - Any other epoch mismatch with prior progress → resync: the client
 //     saw a previous room instance and we can't map its seq onto ours.
-export function sendCatchup(
-  room: PlanRoom,
-  ws: WebSocket,
-  epoch: string | null,
-  lastSeq: number,
-): void {
+function sendCatchup(room: PlanRoom, ws: WebSocket, epoch: string | null, lastSeq: number): void {
   const { ops, resync } = resolveCatchup(
     { epoch, lastSeq },
     { epoch: room.epoch, seq: room.seq, opLog: room.opLog },
@@ -207,7 +202,7 @@ export function sendCatchup(
   }
 }
 
-export function refusesElementOp(
+function refusesElementOp(
   room: PlanRoom,
   ws: WebSocket,
   msg: { op: unknown; ref?: unknown },

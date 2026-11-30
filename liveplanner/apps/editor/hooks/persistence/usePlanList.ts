@@ -13,7 +13,7 @@ import { apiFetchProjectThumbnailSvg } from '@/lib/api-client';
 import { rememberRecentDiagrams } from '@/lib/recent-diagrams-snapshot';
 
 // One page: the pickers show the most recent few, and search filters what is here.
-export const PLAN_LIST_LIMIT = 100;
+const PLAN_LIST_LIMIT = 100;
 // Waits at most this long for an idle moment.
 const IDLE_TIMEOUT_MS = 4_000;
 

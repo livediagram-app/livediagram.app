@@ -48,7 +48,7 @@ import type {
 /** Where a page's px land on its slide: an offset and one scale, EMU per px (and so points per px). */
 export type SlidePlacement = { ox: number; oy: number; emuPerPx: number };
 
-export type NativeContext = {
+type NativeContext = {
   place: SlidePlacement;
   surface: CanvasSurface;
   tabFont?: string;
@@ -57,7 +57,7 @@ export type NativeContext = {
   layerOpacity?: number;
 };
 
-export const EMU_PER_PT = 12_700;
+const EMU_PER_PT = 12_700;
 
 // The kinds drawn as a preset of the same look; the outline kinds (diamond, triangle, hexagon, parallelogram,
 // trapezoid, star, cloud, document) are drawn from their own outline instead (shapePolygonVertices,
@@ -80,7 +80,7 @@ const OUTLINE_KINDS: ReadonlySet<ShapeKind> = new Set([
 ]);
 
 /** An outline kind's silhouette as an SVG path in its 0..100 box. */
-export function outlineOf(kind: ShapeKind): string | null {
+function outlineOf(kind: ShapeKind): string | null {
   const vertices = shapePolygonVertices(kind);
   if (vertices) return `M ${vertices.map(([x, y]) => `${x} ${y}`).join(' L ')} Z`;
   return shapePathData(kind);
@@ -91,7 +91,7 @@ const ADJ_FULL = 100_000;
 const ADJ_MAX = 50_000;
 
 /** Whether a shape kind has a native counterpart at all. */
-export function isNativeShapeKind(kind: ShapeKind): boolean {
+function isNativeShapeKind(kind: ShapeKind): boolean {
   return kind in PRESET || OUTLINE_KINDS.has(kind);
 }
 
@@ -144,7 +144,7 @@ function runEffectsOf(
 }
 
 /** A text shadow as DrawingML measures it: its offset as a distance and a direction clockwise from east. */
-export function textShadowOf(s: ElementShadow, emuPerPx: number): PptxTextShadow {
+function textShadowOf(s: ElementShadow, emuPerPx: number): PptxTextShadow {
   const c = clampShadow(s);
   const dir = ((Math.atan2(c.offsetY, c.offsetX) * 180) / Math.PI + 360) % 360;
   return {

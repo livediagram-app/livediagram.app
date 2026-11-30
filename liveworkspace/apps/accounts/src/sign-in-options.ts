@@ -7,7 +7,7 @@ import type { Env } from './env.ts';
 
 export const SIGN_IN_OPTIONS_PATH = '/sign-in-options';
 
-export interface SignInOptions {
+interface SignInOptions {
   turnstileSiteKey: string;
   google: boolean;
   nameMaxLength: number;

@@ -42,14 +42,14 @@ export const DEMO_IDS = {
   vote: 'wib-run-vote',
 } as const;
 
-export const NOTES = ['Ship sooner', 'More demos', 'Pair up'] as const;
+const NOTES = ['Ship sooner', 'More demos', 'Pair up'] as const;
 
 export const TIMER = { press: 1200, strip: 3200 } as const;
 export const VOTE = { press: 1000, strip: 2600, look: 5600 } as const;
 export const RESULTS = { press: 1200, look: 3000 } as const;
 
 // The room's dots as they land, in ms into Vote: [when, which idea, who]. Ship Sooner ends with the most.
-export const DOTS: readonly (readonly [number, number, string])[] = [
+const DOTS: readonly (readonly [number, number, string])[] = [
   [2000, 0, 'wib-room-1'],
   [2500, 1, 'wib-room-2'],
   [3000, 0, 'wib-room-3'],

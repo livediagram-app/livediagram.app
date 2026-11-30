@@ -4,7 +4,7 @@
 import { InputRule, inputRules, undoInputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';
 import { baseKeymap, chainCommands } from 'prosemirror-commands';
-import { NodeSelection, TextSelection, type Command, type Plugin } from 'prosemirror-state';
+import { TextSelection, type Command, type Plugin } from 'prosemirror-state';
 import type { MarkType } from 'prosemirror-model';
 import type { ArticleParagraphStyle } from '@livedocuments/document';
 import { articleSchema } from './article-schema';
@@ -176,5 +176,3 @@ export function articleKeymap(host: {
     keymap(baseKeymap),
   ];
 }
-
-export { NodeSelection };

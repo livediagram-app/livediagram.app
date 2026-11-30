@@ -14,7 +14,7 @@ const RULE_REVIEW_MARK = 'rule-review';
 // The mark that says the first check was made.
 const BASELINE_KEY = '';
 
-export type ReviewPage = {
+type ReviewPage = {
   tab: string;
   state: string;
   verifiedAt?: number | undefined;

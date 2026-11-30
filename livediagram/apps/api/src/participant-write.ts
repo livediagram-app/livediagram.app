@@ -28,9 +28,8 @@ import type { DocumentEnv } from './types';
 
 export { TAB_CAS_MAX_ATTEMPTS } from '@liveworkspace/api-kit/tab-swap';
 
-export type ParticipantWriteFailure = TabSwapFailure;
-export type ParticipantWriteResult =
-  { ok: true; outcome: ParticipantOpResult } | ParticipantWriteFailure;
+type ParticipantWriteFailure = TabSwapFailure;
+type ParticipantWriteResult = { ok: true; outcome: ParticipantOpResult } | ParticipantWriteFailure;
 
 type ParticipantOpRequest = {
   documentId: string;

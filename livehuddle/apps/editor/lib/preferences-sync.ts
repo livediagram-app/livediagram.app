@@ -46,9 +46,6 @@ export const preferencesStore = createPreferencesStore<UserPreferences>({
     return result ? 'saved' : 'failed';
   },
 });
-
-// Whether this device holds preferences for `ownerId` that the server has not confirmed.
-export const preferencesUnsynced = (ownerId: string): boolean => preferencesStore.unsynced(ownerId);
 // Queue the blob for the server; only what changed is sent.
 export const savePreferences = (ownerId: string, prefs: UserPreferences): void =>
   preferencesStore.save(ownerId, prefs);

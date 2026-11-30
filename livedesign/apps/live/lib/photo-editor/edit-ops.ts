@@ -19,7 +19,7 @@ import { shakeLock } from './lock-shake';
 export type FillContents =
   'foreground' | 'background' | 'colour' | 'black' | 'grey' | 'white' | 'content-aware';
 
-export type FillChoice = {
+type FillChoice = {
   contents: FillContents;
   colour?: string;
   mode?: BlendMode;

@@ -8,7 +8,7 @@ import { CELL_SIZE_OPTIONS } from './sheet-cell-sizes';
 import type { PlanPalette } from '@/components/plan/plan-palette';
 import { SwitchRow } from '@liveplanner/ui';
 
-export const LOOKS: readonly { id: SheetLook; label: string; hint: string }[] = [
+const LOOKS: readonly { id: SheetLook; label: string; hint: string }[] = [
   { id: 'header', label: 'Header', hint: 'A bold, tinted first row' },
   { id: 'banded', label: 'Banded', hint: 'And every other row tinted' },
   { id: 'boxed', label: 'Boxed', hint: 'And a border round each cell' },

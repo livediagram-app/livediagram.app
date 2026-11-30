@@ -40,7 +40,7 @@ import { readBody, type PlanRouteContext } from './context';
 import { draftAi, keyFailedResponse, keyFailureOf } from './draft-ai';
 
 // The asks one draft may make: the first, and one more with the check's words.
-export const DRAFT_ASKS_MAX = 2;
+const DRAFT_ASKS_MAX = 2;
 
 const refuse = (status: number, error: AutomationError, message: string, path?: string) =>
   json({ error, message, ...(path ? { path } : {}) } satisfies AutomationErrorBody, { status });

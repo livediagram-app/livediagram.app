@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-export const OVERSCAN = 8;
+const OVERSCAN = 8;
 // Without a viewport to measure: a screen's worth.
 const FALLBACK_VIEWPORT = 900;
 

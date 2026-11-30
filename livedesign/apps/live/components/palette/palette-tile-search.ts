@@ -98,7 +98,7 @@ function unique(tiles: Iterable<PaletteTileDef>): PaletteTileDef[] {
 
 /** A layout's tiles with each parent row (the Devices row) swapped for the elements it gathers, so Search finds each
  *  frame by name and never offers a row that only opens. */
-export function withRowChildren(tiles: readonly PaletteTileDef[]): PaletteTileDef[] {
+function withRowChildren(tiles: readonly PaletteTileDef[]): PaletteTileDef[] {
   return tiles.flatMap((t) => (t.parentOf && t.variants ? [...t.variants] : [t]));
 }
 

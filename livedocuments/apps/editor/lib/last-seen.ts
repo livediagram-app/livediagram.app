@@ -6,7 +6,7 @@ import { createLastSeenCopies } from '@liveworkspace/workbench/lib/api/last-seen
 import { createLastSeenFollower } from '@liveworkspace/workbench/lib/api/last-seen-follower';
 import { createLastSeenStore } from '@liveworkspace/workbench/lib/api/last-seen-store';
 
-export const LAST_SEEN_DB = 'livedocuments-last-seen';
+const LAST_SEEN_DB = 'livedocuments-last-seen';
 
 export const lastSeenCopies = createLastSeenFollower<LiveDoc>(
   createLastSeenCopies<LiveDoc, unknown>(createLastSeenStore(LAST_SEEN_DB)),

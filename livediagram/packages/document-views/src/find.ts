@@ -24,7 +24,7 @@ import { outlineLine } from './outline';
 import { jsonString, plural } from '@liveworkspace/document-views/text';
 import { depthFirst, type ViewNode } from './tree';
 
-export type FindOptions = { budget?: number; door?: ViewDoor };
+type FindOptions = { budget?: number; door?: ViewDoor };
 
 const LINE = { one: 'line', many: 'lines' };
 

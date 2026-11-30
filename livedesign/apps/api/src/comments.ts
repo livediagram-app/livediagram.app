@@ -26,7 +26,7 @@ export function commentThreadOf(el: Element): CommentThread | undefined {
 }
 
 // The element with its thread set, or removed when `thread` is undefined.
-export function withCommentThread(el: Element, thread: CommentThread | undefined): Element {
+function withCommentThread(el: Element, thread: CommentThread | undefined): Element {
   const { commentThread: _drop, ...rest } = el as Element & { commentThread?: CommentThread };
   return (thread ? { ...rest, commentThread: thread } : rest) as Element;
 }

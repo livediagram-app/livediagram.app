@@ -168,11 +168,7 @@ function appended(tab: TabDTO, elementId: string, comment: Comment): Mutation {
 // The emails a posted comment sends (add and reply alike): the owner's new-comment email, and on a team document
 // one to each teammate it @-mentions (docs/specs/012-collaboration/comment-mentions.md), for a signed-in person's
 // comment (never an API token's).
-export function afterCommentPosted(
-  ctx: DocumentRouteContext,
-  caller: Caller,
-  comment: Comment,
-): void {
+function afterCommentPosted(ctx: DocumentRouteContext, caller: Caller, comment: Comment): void {
   const { doc, owner } = caller;
   if (!emailEnabled(ctx.env)) return;
   if (owner !== doc.ownerId)

@@ -110,7 +110,7 @@ export async function searchSourceHits(
 }
 
 /** A stored place, read defensively: `{}` for anything unreadable (the item opens at its start). */
-export function placeOf(text: string): AskSourceItem['place'] {
+function placeOf(text: string): AskSourceItem['place'] {
   try {
     const value = JSON.parse(text) as Record<string, unknown>;
     const place: AskSourceItem['place'] = {};

@@ -27,7 +27,7 @@ type DoorAnswer =
 
 // A render can take a while (a tab of photos inlined from the media service); past this the preview gives up and
 // serves what it has.
-export const DOOR_TIMEOUT_MS = 15_000;
+const DOOR_TIMEOUT_MS = 15_000;
 
 export async function callDoor(env: Env, app: App, query: DoorQuery): Promise<DoorAnswer> {
   const door = appDoor(env, app);

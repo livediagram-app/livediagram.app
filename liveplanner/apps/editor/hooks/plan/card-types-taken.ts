@@ -20,7 +20,7 @@ let taken: CardTypesTaken = { kind: 'all' };
 let key = 'all';
 const listeners = createListeners();
 
-function setCardTypesTaken(next: CardTypesTaken): void {
+export function setCardTypesTaken(next: CardTypesTaken): void {
   const k = cardTypesTakenKey(next);
   if (k === key) return;
   taken = next;

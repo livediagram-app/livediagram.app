@@ -26,7 +26,7 @@ export type AiKeyRow = {
 };
 
 /** A key as Settings may know it: never the key, never the sealed form. */
-export type AiKeyState = { provider: KeyProviderId; model: string; hint: string; setAt: number };
+type AiKeyState = { provider: KeyProviderId; model: string; hint: string; setAt: number };
 
 export const ownerOf = (row: Pick<AiKeyRow, 'ownerKind' | 'ownerId'>): AiKeyOwner =>
   `${row.ownerKind}:${row.ownerId}` as AiKeyOwner;

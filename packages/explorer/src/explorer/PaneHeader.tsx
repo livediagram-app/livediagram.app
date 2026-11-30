@@ -248,7 +248,7 @@ const segment = (active: boolean) =>
 
 /** This app's items, or every app's: the app's own name ("livediagram") beside All (@liveworkspace/ui AppScopeToggle,
  *  which the Community page draws too). */
-export function FilterToggle() {
+function FilterToggle() {
   const { app, filter, setFilter, kind, renderAppLogo } = useExplorer();
   const { allLabel, showAppFilter } = useHostExtras();
   if (!showAppFilter) return null;

@@ -19,7 +19,7 @@ import { useKnowledgePeople, usePageKnowledge } from './usePageKnowledge';
 /** How many discs stand in the row; the rest are counted in a last "+N" disc. */
 export const STACK_MAX = 6;
 
-export type Maker = {
+type Maker = {
   key: string;
   name: string;
   ai: boolean;

@@ -11,7 +11,7 @@ import { svgFrameOf } from '@liveworkspace/workbench/lib/svg-frame';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 
-export type TabSvg = {
+type TabSvg = {
   markup: string;
   // The drawing's own size in canvas units (the SVG's width / height), for fitting it to a pane.
   width: number;

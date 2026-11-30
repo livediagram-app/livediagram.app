@@ -18,7 +18,7 @@ import { MenuIcon, useClickOutside, Glyph, useMenu, useMenuButton } from '@liveh
 import type { Tab } from '@livehuddle/document';
 
 // The external-link glyph.
-export function OpenExternalIcon() {
+function OpenExternalIcon() {
   return (
     <Glyph size={12} units={12}>
       <path d="M5 2H2.5A.5.5 0 0 0 2 2.5v7a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V7" />

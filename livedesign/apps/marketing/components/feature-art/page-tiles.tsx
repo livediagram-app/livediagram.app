@@ -28,7 +28,7 @@ const INK = 'fill-slate-800 dark:fill-slate-100';
 const LABEL = 'fill-slate-500 dark:fill-slate-400';
 
 /** A photo's sky, sun and hills filling a box. Fixed colours: it is a picture, not chrome. */
-export function PhotoFill({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+function PhotoFill({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx="1" fill="#bae6fd" />

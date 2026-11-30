@@ -47,7 +47,7 @@ function normalise(name: string): string {
 }
 
 /** `target` resolved against the folder of `base`; null when it climbs out of the package. */
-export function resolveTarget(base: string, target: string): string | null {
+function resolveTarget(base: string, target: string): string | null {
   const parts = target.startsWith('/') ? [] : base.split('/').slice(0, -1);
   for (const segment of target.split('/')) {
     if (segment === '' || segment === '.') continue;

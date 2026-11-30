@@ -28,7 +28,7 @@ export type TabDef = { name: string; color: string; active?: boolean };
 // Every window sits on the Default scheme's canvas (the --art-* palette in
 // hero-animations.css, its light or dark half with the appearance), dotted as the
 // editor dots it: 1px dots on a 24px grid.
-export const CANVAS =
+const CANVAS =
   'bg-(color:--art-paper) bg-[radial-gradient(circle_at_center,_var(--art-grid)_1px,_transparent_1px)] bg-[size:24px_24px]';
 
 // A tab pill in the accent it is given as --tab. Dark lifts that accent 60% toward

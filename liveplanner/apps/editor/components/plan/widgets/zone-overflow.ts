@@ -25,7 +25,7 @@ export const MORE_DOT_PX = 12;
 // More with the rest (when not even the button fits beside More and the zone's buttons).
 type FilterPlace = 'whole' | 'compact' | 'more';
 
-export type ZoneFit = {
+type ZoneFit = {
   // Some widgets are in More.
   overflow: boolean;
   // The Filter holds the zone's start (whole or compact).

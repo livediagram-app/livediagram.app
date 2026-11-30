@@ -11,7 +11,7 @@
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import { FillTabPending } from '@/components/plan/FillTabPending';
 
-export const loadTableView = () => import('@/components/canvas/TableView').then((m) => m.TableView);
+const loadTableView = () => import('@/components/canvas/TableView').then((m) => m.TableView);
 export const loadCollabFaceRouter = () =>
   import('@/components/canvas/collab/CollabFaceRouter').then((m) => m.CollabFaceRouter);
 

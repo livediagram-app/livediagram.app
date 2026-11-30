@@ -115,7 +115,7 @@ function splitKey(key: string, n: number): string[] {
   return [parts.slice(0, parts.length - n + 1).join('|'), ...parts.slice(parts.length - n + 1)];
 }
 
-export type Execute = (db: Db, sql: string) => Promise<Record<string, unknown>[]>;
+type Execute = (db: Db, sql: string) => Promise<Record<string, unknown>[]>;
 
 type VerifyTable = {
   db: Db;

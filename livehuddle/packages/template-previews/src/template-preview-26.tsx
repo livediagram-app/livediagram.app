@@ -24,7 +24,7 @@ const SAND = 'rgb(250 232 180)';
 const MARBLE = 'rgb(236 232 226)';
 const WOOD_FLOOR = 'rgb(234 218 192)';
 const STEEL = 'rgb(148 163 184)';
-export const FIRE = 'rgb(249 115 22)';
+const FIRE = 'rgb(249 115 22)';
 const UMBRELLA = 'rgb(248 113 113)';
 
 // A building's floor: its colour, inside an outline open at the entrance in the bottom wall.

@@ -159,7 +159,7 @@ export function historyRedo(h: History): History {
 /** An undo's or redo's `next` that leaves every block collaborators hold as `prev` has it (docs/specs/007-editor/
  *  article-pages.md "Holding a paragraph", "Undo and redo"): `next` itself when nothing held would change. The redo
  *  or undo side keeps the step as it was. */
-export function historyKeepingHeld(prev: History, next: History, heldIn: HeldIn): History {
+function historyKeepingHeld(prev: History, next: History, heldIn: HeldIn): History {
   if (next === prev) return next;
   const present = keepHeldWriting(prev.present, next.present, heldIn);
   return present === next.present ? next : { ...next, present };

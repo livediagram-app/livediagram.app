@@ -21,7 +21,7 @@ import { applyFillColorToEl } from './style-presets';
 
 type Point = { x: number; y: number };
 
-export type BucketTarget =
+type BucketTarget =
   // A closed element: its fill is set.
   | { kind: 'fill'; el: Element }
   // An open marker stroke whose ends meet: it is closed and filled.

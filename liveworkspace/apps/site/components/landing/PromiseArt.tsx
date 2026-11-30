@@ -38,7 +38,7 @@ const appById = (id: string) => listedApps().find((a) => a.id === id) ?? listedA
 
 // The panel every illustration sits in: the same white card, the same height, so a row of tiles
 // lines up.
-export function ArtFrame({
+function ArtFrame({
   children,
   className = '',
   surface = 'bg-white ring-slate-200 dark:bg-slate-950/50 dark:ring-slate-800',

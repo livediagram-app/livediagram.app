@@ -26,7 +26,7 @@ const CHEVRON = <ChevronDownIcon size={12} />;
 // trigger's left edge ('toolbar'), for a dropdown inside a strip that scrolls sideways, whose clip would cut the menu
 // off. The menu keeps its static left there, which ignores the strip's scroll, so it is pulled back by that scroll
 // on opening, and closes if the strip scrolls while it is open.
-export type ToolbarDropdownMenuAnchor = 'self' | 'toolbar';
+type ToolbarDropdownMenuAnchor = 'self' | 'toolbar';
 
 export function ToolbarDropdown({
   label,

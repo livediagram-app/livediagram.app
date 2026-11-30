@@ -6,7 +6,7 @@ import type { HelpSiteConfig } from '../types';
 // A small help centre in the shape a product writes, for the package's own tests: two feature categories (one
 // grouped), a support category, nested sub-articles and a title with a key symbol.
 
-export const CATEGORIES: Category[] = [
+const CATEGORIES: Category[] = [
   {
     slug: 'canvas',
     title: 'Canvas',

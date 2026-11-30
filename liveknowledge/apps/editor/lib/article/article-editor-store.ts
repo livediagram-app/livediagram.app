@@ -265,11 +265,6 @@ export function requestArticleLink(): void {
   emit();
 }
 
-export function requestStylePanel(pageId: string): void {
-  panelSignal = { seq: panelSignal.seq + 1, pageId };
-  emit();
-}
-
 export function useArticleLinkRequest(): number {
   return useSyncExternalStore(
     listeners.subscribe,

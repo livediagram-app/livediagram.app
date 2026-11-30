@@ -27,8 +27,6 @@ export type DocumentGrant = ItemGrant;
 export const setGrantVerifierForTests = indexService.setGrantVerifierForTests;
 export const clearGrantCacheForTests = indexService.clearGrantCacheForTests;
 
-export { itemGrantOf as documentGrantOf } from '@liveworkspace/index-app';
-
 export const requestGrant = (
   env: Env,
   caller: GrantCaller,

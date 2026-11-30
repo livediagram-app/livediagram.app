@@ -37,9 +37,4 @@ export function parseWebhookUrl(
 }
 
 // The address checks are api-kit's, shared with every server-side fetch of a URL someone typed.
-export {
-  dohResolve,
-  isPrivateAddress,
-  resolvesPublic,
-  type Resolve,
-} from '@liveworkspace/api-kit/public-address';
+export { dohResolve, resolvesPublic, type Resolve } from '@liveworkspace/api-kit/public-address';

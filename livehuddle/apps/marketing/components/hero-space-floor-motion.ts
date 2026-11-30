@@ -189,10 +189,10 @@ const SEATED_DROP = Math.round(atlas.head - atlas.seatedHead);
 
 // The name chip over a head (avatar-chip.tsx, as Avatar mode draws a peer's): 18px tall, 4px over the head's top.
 export const CHIP_HEIGHT = 18;
-export const CHIP_GAP = 4;
+const CHIP_GAP = 4;
 
 /** The head's top over the feet: the figure's height, less a seated figure's drop. */
-export const headOf = (walker: Walker) => FIGURE_HEIGHT - (walker.seated ? SEATED_DROP : 0);
+const headOf = (walker: Walker) => FIGURE_HEIGHT - (walker.seated ? SEATED_DROP : 0);
 
 /** The name chip's top over the feet (negative: up). */
 export const chipTopOf = (walker: Walker) => -headOf(walker) - CHIP_GAP - CHIP_HEIGHT;

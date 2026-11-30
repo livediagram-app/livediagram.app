@@ -63,7 +63,7 @@ const button =
 
 const stop = (e: ReactPointerEvent) => e.stopPropagation();
 
-export function ConceptRowBar({
+function ConceptRowBar({
   rect,
   room,
   index,

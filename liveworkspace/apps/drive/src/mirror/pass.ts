@@ -31,7 +31,7 @@ import { PassState } from './pass-state';
 import type { Connection, StoredRow } from './store';
 import { NeedsReconnect } from './tokens';
 
-export type PassOutcome =
+type PassOutcome =
   // Finished, or stopped at the batch limit (`more`); `stalled` when it stopped short with nothing moved on.
   | { kind: 'done'; more: boolean; nextDueAt: number | null; stalled?: true }
   // Failed; the next pass tries again after `retryAt`.

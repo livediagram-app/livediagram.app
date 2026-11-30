@@ -176,7 +176,6 @@ import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
 // How long the outbox waits after a write before it pushes, the least gap between two pushes, and the retry after a
 // failed one: @liveworkspace/index-app's (outbox.ts), the same for every app's items.
-export { FLUSH_IDLE_MS, FLUSH_MIN_GAP_MS } from '@liveworkspace/index-app';
 export { MAINTENANCE_EVERY_MS } from './document-room-content';
 
 export class DocumentRoom extends DurableObject<Env> {

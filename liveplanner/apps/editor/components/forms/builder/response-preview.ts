@@ -119,9 +119,9 @@ export function sampleAnswers(
 type PreviewLine = { label: string; value: string; questionId?: string };
 
 // One Description block, as the real card writes it: the prompt (bold on the card), then the answer.
-export type PreviewBlock = { questionId?: string; prompt: string; answer: string };
+type PreviewBlock = { questionId?: string; prompt: string; answer: string };
 
-export type CardPreview = {
+type CardPreview = {
   // A card for PlanCardFace, its fields the real responseCard's.
   item: Item;
   // Title, then each mapped field, then the fields set automatically.

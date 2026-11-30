@@ -35,7 +35,7 @@ import { SIDEBAR_LABELS } from '../views';
 // Every list row is this tall, so a long list can be windowed by arithmetic.
 export const ROW_HEIGHT = 48;
 
-export const ROW_GRID = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_90px_140px_40px]';
+const ROW_GRID = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_90px_140px_40px]';
 // With the Owner column (Recent and Search, as livediagram's list).
 const ROW_GRID_OWNER = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_110px_90px_140px_40px]';
 export const rowGrid = (showOwner: boolean) => (showOwner ? ROW_GRID_OWNER : ROW_GRID);
@@ -51,7 +51,7 @@ export type RowOptions = {
   showOwner?: boolean;
 };
 
-export type ItemPlace = { label: string; open: () => void };
+type ItemPlace = { label: string; open: () => void };
 
 /** Who a row's Owner cell names: the team for a team item, "Shared with you" for one reached through a link or
  * owned by someone else, otherwise "You". The index keeps no names, so a sharer is not named. */

@@ -4,7 +4,7 @@
 import type { RoadmapError } from '@liveplanner/api-schema';
 import { json } from '../responses';
 
-export const PUBLIC_HEADERS = {
+const PUBLIC_HEADERS = {
   'Cache-Control': 'no-store',
   'X-Robots-Tag': 'noindex',
   'Referrer-Policy': 'no-referrer',

@@ -139,7 +139,7 @@ export function askerOf(
 /** The shared key's door (tests hand in a stand-in). */
 type SharedKeyDoor = typeof aiKeyFor;
 
-export type AiSource = 'knowledgebase' | 'team' | 'personal';
+type AiSource = 'knowledgebase' | 'team' | 'personal';
 type AppliedAi = OpenedAi & { source: AiSource };
 type AiUnavailable =
   | 'no-secret'

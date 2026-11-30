@@ -46,7 +46,7 @@ export type ConnectedRowStore = {
 type OpenClient = Pick<IndexClient, 'openConnection'>;
 
 /** The answer an open makes into a row's state. */
-export function rowStateOf(open: ConnectionOpen): ConnectedRowState {
+function rowStateOf(open: ConnectionOpen): ConnectedRowState {
   return { kind: 'ready', href: open.href, name: open.name };
 }
 

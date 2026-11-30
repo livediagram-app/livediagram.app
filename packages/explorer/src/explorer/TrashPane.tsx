@@ -33,15 +33,7 @@ import {
   trashGroups,
   trashStats,
 } from './trash-days';
-export {
-  daysLeft,
-  daysLeftLabel,
-  SOON_DAYS,
-  TRASH_DAYS,
-  trashedOnLabel,
-  trashGroups,
-  trashStats,
-} from './trash-days';
+export { trashGroups } from './trash-days';
 
 function TrashIntro({ words, stats }: { words: Words; stats?: ShelfStat[] }) {
   return (

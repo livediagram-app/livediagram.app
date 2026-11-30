@@ -31,7 +31,7 @@ async function teamOf(env: DocumentEnv, teamId: string, now: number) {
   return people;
 }
 
-export type Audience = {
+type Audience = {
   /** Everyone counted, in a stable order: the chosen as chosen; for Everyone the team, the owner, then confirmers. */
   ids: string[];
   /** The names the team gave, by id. */

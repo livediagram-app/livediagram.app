@@ -22,11 +22,11 @@ export type HoldingSession = {
 };
 
 /** Whether a hold was said again within ARTICLE_HOLD_EXPIRE_MS: past it, it holds nothing. */
-export function holdIsLive(hold: StoredArticleHold, now: number): boolean {
+function holdIsLive(hold: StoredArticleHold, now: number): boolean {
   return now - hold.at < ARTICLE_HOLD_EXPIRE_MS;
 }
 
-export type HoldVerdict =
+type HoldVerdict =
   { kind: 'granted' } | { kind: 'refused'; holder: HoldingSession & { hold: StoredArticleHold } };
 
 /** A claim judged against every other live session's hold: refused when one holds the same place on the same tab

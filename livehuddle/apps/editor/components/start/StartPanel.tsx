@@ -9,8 +9,6 @@ import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { chosenLabel } from './start-palette';
 import { StartCardGrid, startTint } from '@liveworkspace/workbench/components/start/StartCard';
 
-export type { StartPanelCard } from '@liveworkspace/workbench/components/start/StartCard';
-
 export const StartPanel = createStartPanel({
   app: 'livehuddle',
   HelpLink: HelpArticleLink,

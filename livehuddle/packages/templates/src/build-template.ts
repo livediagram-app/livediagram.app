@@ -75,7 +75,7 @@ export function lockGrounds(elements: Element[]): Element[] {
  * Every wall piece (a Fireplace, a Screen, a Notice Board, a Room Sign...) against a wall, as placing one puts it
  * (docs/specs/009-elements/wall-pieces.md "Only on a wall"): one already on its wall stays where the builder put it.
  */
-export function onWalls(elements: Element[]): Element[] {
+function onWalls(elements: Element[]): Element[] {
   return elements.map((el) => (el.type === 'shape' ? snapToWallFace(el, elements) : el));
 }
 

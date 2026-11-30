@@ -7,7 +7,7 @@ import { boxedShape } from './shared';
 // The menu's rows and accordions are pressed for real (they only open); a tile press would write the shape, so each
 // pick is drawn as the shape that press gives.
 
-export const CHAPTERS: readonly Chapter[] = [
+const CHAPTERS: readonly Chapter[] = [
   {
     id: 'shape-border',
     name: 'Border',
@@ -34,9 +34,9 @@ export const CHAPTERS: readonly Chapter[] = [
   },
 ];
 
-export const BORDER = { menu: 900, style: 1900, border: 2900, thick: 4200, dashed: 5600 } as const;
-export const SHADOW = { open: 1200, pick: 2800 } as const;
-export const FONT = { text: 1100, font: 2300, pick: 3800, close: 5600 } as const;
+const BORDER = { menu: 900, style: 1900, border: 2900, thick: 4200, dashed: 5600 } as const;
+const SHADOW = { open: 1200, pick: 2800 } as const;
+const FONT = { text: 1100, font: 2300, pick: 3800, close: 5600 } as const;
 
 const SHAPE_ID = 'wib-shape';
 const FONT_PICK = { id: 'caveat', label: 'Kalam' } as const;

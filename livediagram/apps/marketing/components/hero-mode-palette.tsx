@@ -98,7 +98,7 @@ const DRAW_TILES: Tile[] = [
 export const DRAW_DOCK: readonly Tile[] = DRAW_TILES;
 
 // A category on the bar: its glyph (the editor's own, @livediagram/ui) and its one-word name.
-export type BarCategory = { key: string; label: string; Icon: ComponentType };
+type BarCategory = { key: string; label: string; Icon: ComponentType };
 
 // Each bar mode's categories, band by band (a hairline between bands), as the editor lays them out.
 // Library joins only while someone has a shape library, so it is not here.

@@ -11,9 +11,9 @@ import { footnoteKey, setSplitRowLooks, type SplitRowLook } from './article-foot
 import type { FootSplit } from './article-footnote-layout';
 
 /** One part of a broken row as laid out (layout px): its page (column), its top and its height. */
-export type RowPart = { col: number; top: number; height: number };
+type RowPart = { col: number; top: number; height: number };
 /** Where a split row's part on `page` ends (layout px from the text area's top). */
-export type RowEnd = { page: number; end: number };
+type RowEnd = { page: number; end: number };
 
 // Layout px kept to a half, so a look is redrawn only when the row's end really moves.
 const half = (n: number) => Math.round(n * 2) / 2;

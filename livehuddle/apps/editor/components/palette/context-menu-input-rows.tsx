@@ -23,7 +23,7 @@ const isTransparent = (color: string): boolean =>
 
 // The palette half of a ColourRow's props: the active theme's colours, spread at every call site
 // (useColourPalette) so every row offers the SAME Theme Palette.
-export type ColourPalette = {
+type ColourPalette = {
   presets: string[];
 };
 

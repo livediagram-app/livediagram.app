@@ -8,7 +8,7 @@ import { apiFetchImageDataUrl, apiListImages, type ImageSummary } from '@/lib/ap
 import { isOfflineIdSync } from '@/lib/offline/offline-store';
 import type { PickedImage } from '@/lib/upload-image';
 
-export type ImageGallery = {
+type ImageGallery = {
   // Null while it loads.
   gallery: ImageSummary[] | null;
   setGallery: (update: (prev: ImageSummary[] | null) => ImageSummary[] | null) => void;

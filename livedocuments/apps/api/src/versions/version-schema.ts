@@ -16,7 +16,7 @@ import {
 } from '@livedocuments/api-schema';
 
 // A version id: `v_` and 16 lower-case hex characters, minted the same way in SQL and in the api (versionId).
-export const SQL_VERSION_ID = "'v_' || lower(hex(randomblob(8)))";
+const SQL_VERSION_ID = "'v_' || lower(hex(randomblob(8)))";
 
 export const VERSION_SCHEMA = `
 CREATE TABLE IF NOT EXISTS tab_versions (

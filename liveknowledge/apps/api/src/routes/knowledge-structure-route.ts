@@ -56,7 +56,7 @@ const REFUSAL: Record<StructureRefusal, { status: number; message: string }> = {
 };
 
 /** What a reply with no heading that reads is called (the dialog: "The AI Could Not Draft This Page"). */
-export const NO_STRUCTURE = 'no-structure';
+const NO_STRUCTURE = 'no-structure';
 const NO_STRUCTURE_WORDS = 'The AI could not draft this page. Try again.';
 
 /** Built-in AI's refusals: their kind, status and fixed words. */

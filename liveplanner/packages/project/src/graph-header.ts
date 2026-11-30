@@ -52,7 +52,7 @@ const SYSTEM_MEANING: Readonly<Record<string, string>> = {
 };
 
 // A key: every shape's meaning as given, else the defaults (flowchart or system).
-export type GraphKey = boolean | Readonly<Record<string, string>>;
+type GraphKey = boolean | Readonly<Record<string, string>>;
 
 let nextId = 0;
 const idOf = (makeId: (() => string) | undefined, base: string) =>

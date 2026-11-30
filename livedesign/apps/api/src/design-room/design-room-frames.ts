@@ -222,12 +222,7 @@ export function webSocketMessage(
 //     already has from its D1 hydrate is harmless.
 //   - Any other epoch mismatch with prior progress → resync: the client
 //     saw a previous room instance and we can't map its seq onto ours.
-export function sendCatchup(
-  room: DesignRoom,
-  ws: WebSocket,
-  epoch: string | null,
-  lastSeq: number,
-): void {
+function sendCatchup(room: DesignRoom, ws: WebSocket, epoch: string | null, lastSeq: number): void {
   const { ops, resync } = resolveCatchup(
     { epoch, lastSeq },
     { epoch: room.epoch, seq: room.seq, opLog: room.opLog },
@@ -258,7 +253,7 @@ export function sendCatchup(
   }
 }
 
-export function refusesElementOp(
+function refusesElementOp(
   room: DesignRoom,
   ws: WebSocket,
   msg: { op: unknown; ref?: unknown },
@@ -270,7 +265,7 @@ export function refusesElementOp(
 
 // Who this session follows (docs/specs/012-collaboration/follow-me-viewport.md "Who follows whom"): kept on the
 // session, then the person it stopped following and the one it now follows each hear their new list.
-export function noteFollow(
+function noteFollow(
   room: DesignRoom,
   ws: WebSocket,
   session: SessionAttachment,
@@ -291,7 +286,7 @@ export function noteFollow(
 }
 
 /** The one connected socket wearing this presence id. */
-export function socketByPresence(room: DesignRoom, presenceId: string): WebSocket | null {
+function socketByPresence(room: DesignRoom, presenceId: string): WebSocket | null {
   for (const ws of room.state.getWebSockets()) {
     if (room.readSession(ws)?.presence?.id === presenceId) return ws;
   }
@@ -309,7 +304,7 @@ export function socketByPresence(room: DesignRoom, presenceId: string): WebSocke
  * Any editor may ask; a view-role visitor cannot select or edit, so it cannot free an editor's hold. Silent on
  * every refusal: a room that answered would be telling a peer which presence ids are live.
  */
-export function releaseSelectionLock(
+function releaseSelectionLock(
   room: DesignRoom,
   session: SessionAttachment,
   target: string,

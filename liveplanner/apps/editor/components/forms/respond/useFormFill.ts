@@ -28,7 +28,7 @@ const EMPTY: FillState = { answers: {}, other: {} };
 // How long unsent answers are kept in the browser (forms.md "Answers are kept while filling in"): long enough to come
 // back to a form closed by mistake or left for the evening, short enough that they do not sit on a shared computer
 // for good. Safe range 1 hour..7 days.
-export const DRAFT_KEEP_MS = 24 * 60 * 60 * 1000;
+const DRAFT_KEEP_MS = 24 * 60 * 60 * 1000;
 
 type StoredDraft = FillState & { at?: number };
 

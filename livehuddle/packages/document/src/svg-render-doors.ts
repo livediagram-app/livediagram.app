@@ -32,7 +32,7 @@ function geometry(p: DoorArtPart): string {
 }
 
 /** A door part's paint as SVG attributes, `floor` and `line` already escaped. */
-export function doorPaintAttrs(p: DoorArtPart, floor: string, line: string): string {
+function doorPaintAttrs(p: DoorArtPart, floor: string, line: string): string {
   switch (p.paint) {
     case 'floor':
       return `fill="${floor}"`;

@@ -28,7 +28,7 @@ import type { LayoutOperation } from '../types';
 const DIRECTIONS = { down: 'TB', right: 'LR' } as const;
 
 // The selection's boxes laid out, the arrows between them re-anchored, in the given order.
-export function laidOut(
+function laidOut(
   boxes: readonly BoxedElement[],
   arrows: readonly Element[],
   style: LaidOut['style'],
@@ -51,7 +51,7 @@ export function laidOut(
 
 // Lays out `boxes` and the arrows between them in place, reporting each box as laid out. The
 // caller has refused locked boxes; locked arrows keep their ends.
-export function layOut(
+function layOut(
   state: EditState,
   boxes: readonly BoxedElement[],
   style: LaidOut['style'],
@@ -90,7 +90,7 @@ export function layOut(
 }
 
 // The first locked box, refused.
-export function lockedAmong(
+function lockedAmong(
   state: EditState,
   boxes: readonly BoxedElement[],
   op: 'layout',

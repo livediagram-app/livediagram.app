@@ -231,7 +231,7 @@ export async function listTrash(
   }));
 }
 
-export type RestoreOutcome = PageRestoreResponse | 'not_in_trash' | 'page_limit';
+type RestoreOutcome = PageRestoreResponse | 'not_in_trash' | 'page_limit';
 
 /**
  * Put a trashed page and every trashed page under it back where it stood: under its old parent, at its old place.

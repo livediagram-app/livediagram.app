@@ -33,7 +33,7 @@ const teamAccess = createTeamAccess();
 
 // Elements drawn as a library tile: the canvas's own DOM-free renderer, on a transparent ground; a picture from the
 // small copy the save sent (`imageHref`), else as its name.
-export function drawLibraryElements(
+function drawLibraryElements(
   elements: readonly unknown[],
   name = '',
   imageHref?: (imageId: string) => string | undefined,
@@ -57,7 +57,7 @@ const elementKit = libraryKitOf({
 // The elements livedocuments keeps, and a saved Page Design (docs/specs/011-theme/page-designs.md "Saved designs"):
 // one element of its own kind, kept whole, with a preview that carries the design. A saved design's element beside
 // others is left out, so such a save is refused as any element that fails the check.
-export const libraryKit: LibraryDoorKit = {
+const libraryKit: LibraryDoorKit = {
   kinds: new Set([...ELEMENT_TYPES, SAVED_DESIGN_KIND]),
   clean: (elements) => {
     const design = savedDesignOf(elements);

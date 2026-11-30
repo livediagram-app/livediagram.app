@@ -14,7 +14,7 @@ const A = ROOM_SIGN_ART;
 /** The most faces on the plaque; past it the last disc reads +N. */
 export const SIGN_FACES_MAX = 3;
 /** The most names the hover card lists before "and N more". */
-export const SIGN_NAMES_MAX = 8;
+const SIGN_NAMES_MAX = 8;
 /** The most names the walk-up tag lists. */
 const SIGN_TAG_MAX = 3;
 

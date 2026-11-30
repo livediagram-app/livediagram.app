@@ -8,7 +8,6 @@ import {
   layerNameStem,
   newLayerId,
   nextLayerName,
-  type Mask8,
   type Matrix,
   type Photo,
   type PhotoLayer,
@@ -192,6 +191,3 @@ export function targetOffset(
 /** The layer's locked transparency (painting keeps each pixel's alpha). */
 export const alphaLocked = (layer: PhotoLayer): boolean =>
   !!(layer.locks?.transparency || layer.locks?.all);
-
-/** The selection in the layer's own coordinates, or null for everything. */
-export const selectionOf = (ctx: ToolCtx): Mask8 | null => ctx.session.selection;

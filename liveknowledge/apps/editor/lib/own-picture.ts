@@ -11,7 +11,7 @@
 import { useSyncExternalStore } from 'react';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
 
-export type OwnPicture = { picture: string | null; hidden: boolean };
+type OwnPicture = { picture: string | null; hidden: boolean };
 
 const NONE: OwnPicture = { picture: null, hidden: false };
 let current: OwnPicture = NONE;

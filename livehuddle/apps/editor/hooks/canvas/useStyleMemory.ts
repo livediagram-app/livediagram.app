@@ -24,7 +24,7 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
 export const STYLE_MEMORY_WRITE_DEBOUNCE_MS = 250;
 
-export type StyleMemoryApi = {
+type StyleMemoryApi = {
   // Which memory this is: the document's. A consumer that memoises something dressed from memory keys it on this, so a
   // document switch re-dresses it.
   scope: string;

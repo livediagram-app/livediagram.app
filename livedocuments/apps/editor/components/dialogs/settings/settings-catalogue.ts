@@ -183,7 +183,7 @@ export type SettingsToggleRowSpec = RowBase & {
 
 // One switch inside a toggle group: its own preference and telemetry, like a toggle row, drawn as a
 // tile in the group's grid under the group's heading and description.
-export type SettingsToggleOptionSpec = {
+type SettingsToggleOptionSpec = {
   key: string;
   label: string;
   // Linked from the group's description by this switch's label.
@@ -1318,12 +1318,6 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
   },
 ];
 
-// A section's target id: "Offline" → "this-browser". Settings can open on one
-// (docs/specs/007-editor/user-preferences.md).
-export function settingsSectionId(section: string): string {
-  return section.trim().toLowerCase().replace(/\s+/g, '-');
-}
-
 // The categories actually offered right now, with each one's rows filtered to
 // those that apply. A category left with no applicable rows drops out entirely rather than
 // becoming a row that pushes a blank pane.
@@ -1373,13 +1367,4 @@ function parentSwitchOn(
 export function settingsCategoryPath(category: SettingsCategorySpec): string {
   const parent = category.parent && SETTINGS_CATEGORIES.find((c) => c.id === category.parent);
   return parent ? `${parent.label} › ${category.label}` : category.label;
-}
-
-// A choice row's telemetry type carries the option picked, as a toggle's
-// carries its new state (docs/specs/017-telemetry/telemetry.md): 'ElementIndicators' + 'top' →
-// 'ElementIndicatorsTop', so the dashboard shows which way people moved, not
-// just that they touched the setting. Option ids are catalogue constants,
-// never user content.
-export function choiceTelemetryType(changed: string, optionId: string): string {
-  return `${changed}${optionId.charAt(0).toUpperCase()}${optionId.slice(1)}`;
 }

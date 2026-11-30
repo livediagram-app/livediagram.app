@@ -27,7 +27,7 @@ export function elementAsSeen(
   return resolveStockColours(viewElementInTheme(el, themeMap), surface);
 }
 
-export type StockColourProjector = ((
+type StockColourProjector = ((
   elements: Element[],
   surface: CanvasSurface,
   themeMap?: ReadonlyMap<string, string>,

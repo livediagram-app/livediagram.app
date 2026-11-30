@@ -83,7 +83,7 @@ export function grantCallerOf(ctx: RouteContext): GrantCaller {
 // A link visitor's share code (X-Share-Code) and its password (X-Share-Password), as @liveworkspace/index-app
 // reads them. The code's PRESENCE is the only honest signal that a caller arrived through a share link: a joined
 // team member reads every team canvas without one.
-export { shareAccessOf, shareCodeOf } from '@liveworkspace/index-app';
+export { shareAccessOf } from '@liveworkspace/index-app';
 
 // What a caller holds on a canvas (docs/specs/013-workspace/share-roles.md): a level, the one tab it is confined to
 // (docs/specs/013-workspace/tab-scoped-share-links.md), and the share code that granted it. All of it is the
@@ -92,7 +92,7 @@ export { shareAccessOf, shareCodeOf } from '@liveworkspace/index-app';
 // `community` marks a grant through the canvas's Community post's link (docs/specs/025-community/community.md
 // "Viewing a post's document"): read-only like any view link, and a content-only pass: no realtime room and no
 // comments.
-export type DocumentGrant = {
+type DocumentGrant = {
   role: ShareRole;
   tabScope: string | null;
   shareCode: string | null;

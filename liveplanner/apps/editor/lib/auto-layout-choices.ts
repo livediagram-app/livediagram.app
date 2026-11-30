@@ -62,7 +62,3 @@ export const AUTO_LAYOUT_CHOICES: Record<AutoLayoutChoice, ChoiceSpec> = {
     telemetryType: 'Mindmap',
   },
 };
-
-// The explicit styles shown as their own commands, in display order.
-// 'smart' stays the plain "Auto Layout" entry rather than joining this row.
-export const AUTO_LAYOUT_STYLE_IDS = ['flow-down', 'flow-right', 'tree', 'mindmap'] as const;

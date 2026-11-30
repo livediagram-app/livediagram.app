@@ -47,7 +47,7 @@ export function pageAuthorKindsSchemaStep(exec: Exec): void {
 }
 
 /** The longest agent name kept: a token's name is the platform's, at most this many characters shown. */
-export const AGENT_NAME_MAX = 80;
+const AGENT_NAME_MAX = 80;
 
 const VIA: Record<ReturnType<typeof frontDoorOf>, PageAuthorVia> = {
   Mcp: 'mcp',

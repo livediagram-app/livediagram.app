@@ -29,9 +29,9 @@ export type GalleryStructure = {
   pages: SetupStructure['pages'];
 };
 
-export type ShelfId = StructureGroup;
+type ShelfId = StructureGroup;
 
-export type GalleryShelf = { id: ShelfId; label: string; templates: GalleryStructure[] };
+type GalleryShelf = { id: ShelfId; label: string; templates: GalleryStructure[] };
 
 /** A structure by its id, as the gallery deals it; null for an id no structure has. */
 export function galleryStructure(id: string): GalleryStructure | null {

@@ -22,7 +22,7 @@ import {
 
 export type SlideThumb = { markup: string; viewBox: string };
 
-export type SlideThumbOptions = {
+type SlideThumbOptions = {
   // Whether the icon catalogues have landed: until then icons draw as nothing.
   iconsLoaded: boolean;
   // The tab's arrow labels, laid out once for many slides of one tab; laid out here when absent.
@@ -32,7 +32,7 @@ export type SlideThumbOptions = {
 };
 
 /** The tab's arrow labels as the canvas lays them out, for slideThumbFor's `labels`. */
-export function tabArrowLabels(tab: Tab): ReturnType<typeof arrowLabelPass> {
+function tabArrowLabels(tab: Tab): ReturnType<typeof arrowLabelPass> {
   return arrowLabelPass(tab.elements, {
     fontFamilyOf: (a) => arrowLabelFontStack(a, tab.font, tab.finish),
   });

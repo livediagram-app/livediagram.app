@@ -170,7 +170,7 @@ const INK_CACHE_MAX = 128;
 const inkCache = new Map<string, TextInk | null>();
 
 /** A line's ink, built once per text (bounded), or null where there is no raster. */
-export function textInk(text: string): TextInk | null {
+function textInk(text: string): TextInk | null {
   if (inkCache.has(text)) return inkCache.get(text)!;
   const r = rasterise(text);
   const ink = r ? { width: r.width, height: r.height, traps: inkTraps(r) } : null;

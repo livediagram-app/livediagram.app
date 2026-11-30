@@ -78,7 +78,7 @@ export async function pushAutomationNotices(
   return { ok: true, text: left ? `${said} (${left} can't open this item)` : said };
 }
 
-export type InboxNotice = {
+type InboxNotice = {
   id: string;
   app: App;
   itemId: string;

@@ -9,7 +9,7 @@ import { applyOverlay, useDragPreview, type DragOverlay } from '@/lib/drag-previ
 // derives from it (its index, the selection) is built once a frame, not once per reader.
 const laidOver = new WeakMap<DragOverlay, WeakMap<readonly Element[], Element[]>>();
 
-export function previewedElements(elements: Element[], overlay: DragOverlay): Element[] {
+function previewedElements(elements: Element[], overlay: DragOverlay): Element[] {
   let byList = laidOver.get(overlay);
   if (!byList) laidOver.set(overlay, (byList = new WeakMap()));
   let out = byList.get(elements);

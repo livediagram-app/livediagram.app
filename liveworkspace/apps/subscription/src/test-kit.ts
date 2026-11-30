@@ -10,7 +10,7 @@ import { writeSubscriptionStatement } from './subscriptions/store';
 
 export const BASE = 'https://www.liveworkspace.app/api/subscription';
 export const ACCOUNTS = 'https://accounts.test';
-export const AUDIENCE = 'https://livediagram.app/api';
+const AUDIENCE = 'https://livediagram.app/api';
 export const SITE = 'https://www.liveworkspace.app';
 
 export type Signer = {

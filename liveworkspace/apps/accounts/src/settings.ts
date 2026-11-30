@@ -13,8 +13,8 @@ export const SETTINGS_MAX_BYTES = 16_384;
 const KEY = /^[A-Za-z0-9_.-]{1,64}$/;
 
 export type SettingsApp = Exclude<SiteId, 'liveworkspace.app'>;
-export type SettingsScope = 'all' | SettingsApp;
-export type Prefs = Record<string, unknown>;
+type SettingsScope = 'all' | SettingsApp;
+type Prefs = Record<string, unknown>;
 
 // Every registered app, a held one too (integrating-an-app.md "Registered before launch"): its settings scope, its
 // OAuth client and its sightings are accepted before it is listed anywhere.

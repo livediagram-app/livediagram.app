@@ -59,7 +59,7 @@ export { SettingsError };
 
 // The email notifications someone can turn off (docs/specs/014-identity/profile-and-email-notifications.md).
 // Each is on unless stored `false`. `notifyDesignJoin` is livedesign's own; the rest are shared by every app.
-export type NotificationPrefs = {
+type NotificationPrefs = {
   notifyDesignJoin: boolean;
   notifyInviteResponse: boolean;
   notifyComments: boolean;

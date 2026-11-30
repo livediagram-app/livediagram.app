@@ -142,7 +142,7 @@ function toward(b: FlowPoint, a: FlowPoint, r: number): FlowPoint {
 
 /** A path through `points` in straight runs joined by rounded corners of `radius`: a corner never rounds past half a
  *  run it joins (past the whole of the first or the last run, which has no other corner). */
-export function roundedPath(points: readonly FlowPoint[], radius: number): string {
+function roundedPath(points: readonly FlowPoint[], radius: number): string {
   const parts = [`M ${pt(points[0]!)}`];
   const last = points.length - 2;
   for (let i = 1; i <= last; i++) {

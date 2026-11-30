@@ -51,7 +51,7 @@ export function copierHash(owner: string): string {
 const b64url = (bytes: Uint8Array) =>
   Buffer.from(bytes).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-export const SHARE_PASSWORD_ITERATIONS = 100_000;
+const SHARE_PASSWORD_ITERATIONS = 100_000;
 
 /** A share password the old site still kept in plain text (from before hashing shipped), hashed the way the index
  *  stores it (liveworkspace/apps/index/src/password-hash.ts): `pbkdf2-sha256$<iterations>$<salt>$<hash>`. The salt is

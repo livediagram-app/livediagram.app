@@ -9,8 +9,7 @@ import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 // - Surfaces someone opens (the Explorer, search, the Quick Style bar, tool panels): fetched
 //   once the opened design has rendered and the page is idle, so a first open does not wait.
 
-export const loadCanvasPages = () =>
-  import('@/components/canvas/CanvasPages').then((m) => m.CanvasPages);
+const loadCanvasPages = () => import('@/components/canvas/CanvasPages').then((m) => m.CanvasPages);
 // A photo page's surfaces (docs/specs/031-photo/photo-pages.md): its pictures on the sheets, its tools on the
 // canvas, its chrome and its panel, fetched once a tab has a photo page.
 export const loadPhotoPagesLayer = () =>
@@ -35,7 +34,7 @@ export const PageContentsSidebar = lazyPanel('PageContentsSidebar', () =>
 export const loadExplorerPanel = () => import('@/components/panels/Explorer');
 export const loadEditorSearchPanel = () =>
   import('@/components/panels/EditorSearchPanel').then((m) => m.EditorSearchPanel);
-export const loadQuickStyleBar = () =>
+const loadQuickStyleBar = () =>
   import('@/components/canvas/QuickStyleBar').then((m) => m.QuickStyleBar);
 export const QuickStyleBar = lazyPanel('QuickStyleBar', loadQuickStyleBar);
 // The tours (docs/specs/007-editor/pages-tour.md, element-tours.md), mounted with the editor.

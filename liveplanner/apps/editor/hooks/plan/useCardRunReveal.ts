@@ -94,7 +94,7 @@ export const RunRevealContext = createContext<RunReveal | null>(null);
 
 // The board's scroll body, a run's observer root: found from the run, as React sets the body's ref only after its
 // runs' layout effects.
-export const RUN_BODY_ATTR = 'data-plan-body';
+const RUN_BODY_ATTR = 'data-plan-body';
 
 function createRunReveal(): RunReveal {
   let io: IntersectionObserver | null = null;

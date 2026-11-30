@@ -32,9 +32,9 @@ export type GalleryTemplate = TemplateDescriptor & {
 };
 
 // The open shelf: Blank Slate (its id `popular`, the shelf it replaced), or a category.
-export type ShelfId = 'popular' | TemplateCategory;
+type ShelfId = 'popular' | TemplateCategory;
 
-export type GalleryShelf = { id: ShelfId; label: string; templates: GalleryTemplate[] };
+type GalleryShelf = { id: ShelfId; label: string; templates: GalleryTemplate[] };
 
 const POPULAR_LABEL = 'Blank Slate';
 

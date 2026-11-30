@@ -49,7 +49,7 @@ export {
   flattenDiscards,
   flatten,
 } from './layer-merges';
-export { extentOf, layerBelow } from './layer-pixels';
+export { extentOf } from './layer-pixels';
 
 export function newLayer(s: PhotoSession): void {
   const layer: PixelLayer = {

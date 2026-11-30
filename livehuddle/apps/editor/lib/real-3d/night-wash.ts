@@ -8,7 +8,7 @@ import type { Box } from './indoor-boxes';
 /** How far the wash reaches past the rooms (and round the board's origin), in canvas px: past any view's horizon. */
 const WASH_REACH = 40_000;
 
-export type Wash = {
+type Wash = {
   /** Triangles (x, y pairs) of the floor outdoors. */
   outdoor: Float32Array;
   /** Triangles of the floor inside rooms. */

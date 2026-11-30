@@ -16,7 +16,7 @@
 type Body = Record<string, unknown>;
 type Rec = Record<string, unknown>;
 
-export type PageRect = { pageId: string; x: number; y: number; width: number; height: number };
+type PageRect = { pageId: string; x: number; y: number; width: number; height: number };
 
 // The space between two pages in the row, as both products keep it.
 export const PAGE_GAP = 96;

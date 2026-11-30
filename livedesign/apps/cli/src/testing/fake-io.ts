@@ -9,13 +9,7 @@ import {
 } from '@liveworkspace/cli-kit/testing/fake-io';
 import { PRODUCT } from '../product';
 
-export {
-  NOW,
-  TOKEN,
-  type FakeIo,
-  type FakeSocket,
-  type Route,
-} from '@liveworkspace/cli-kit/testing/fake-io';
+export { NOW, TOKEN, type FakeIo, type Route } from '@liveworkspace/cli-kit/testing/fake-io';
 
 export const fakeIo = (options: FakeIoOptions = {}): FakeIo => kitFakeIo(PRODUCT, options);
 

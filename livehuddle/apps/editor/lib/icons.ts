@@ -29,7 +29,7 @@ import {
 import type { IconDef, IconPrim } from '@liveworkspace/workbench/lib/icon-types';
 import { getIconLoaded } from '@liveworkspace/workbench/lib/icon-registry';
 
-export type { IconDef, IconPrim };
+export type { IconPrim };
 
 // Drag-from-palette MIME: a palette tile dragged onto the canvas drops a new
 // element at that point. Value carried = the ShapeKind (shapes + devices).
@@ -42,7 +42,7 @@ export const STICKER_DND_MIME = 'application/x-livehuddle-sticker';
 // anim = static, no class). The shared shape behind the per-element animation
 // classes — icon glyphs, rating stars, pie slices — so the `lvd-` naming
 // convention lives in one place.
-export function animClass(prefix: string, anim: string | null | undefined): string | undefined {
+function animClass(prefix: string, anim: string | null | undefined): string | undefined {
   return anim ? `lvd-${prefix}-${anim}` : undefined;
 }
 
@@ -70,22 +70,6 @@ export function iconAnimationStyle(
   if (resolved !== 'normal') style['--lvd-icon-anim-speed'] = ANIMATION_SPEED_FACTOR[resolved];
   if (repeat === false) style['--lvd-icon-anim-iter'] = 1;
   return Object.keys(style).length > 0 ? style : undefined;
-}
-
-// The `--lvd-{prefix}-speed` / `-iter` custom properties the per-element
-// animation keyframes read (progress / pie / rating). `speed` maps to its
-// duration multiplier (undefined = normal); `loops` selects an infinite vs
-// single iteration. Shared so the var-naming + the speed/iter mapping live in
-// one place; callers spread the result into their own style object.
-export function animSpeedVars(
-  prefix: string,
-  speed: AnimationSpeed | undefined,
-  loops: boolean,
-): CSSProperties {
-  return {
-    [`--lvd-${prefix}-speed`]: ANIMATION_SPEED_FACTOR[speed ?? DEFAULT_ANIMATION_SPEED],
-    [`--lvd-${prefix}-iter`]: loops ? 'infinite' : 1,
-  };
 }
 
 // Fallback when an iconId isn't in the catalogue (e.g. a document saved

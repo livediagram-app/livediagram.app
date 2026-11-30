@@ -59,7 +59,7 @@ function remember(id: string, profile: StoredProfile, now: number): void {
 // colour picked from the name, the one rule every app and liveworkspace.app use
 // (liveworkspace/docs/specs/003-accounts/accounts.md "Profiles"), so a cursor, a comment and an owner badge match the
 // person's avatar in every header.
-export function participantOf(id: string, profile: Profile | undefined): StoredProfile {
+function participantOf(id: string, profile: Profile | undefined): StoredProfile {
   if (!profile) return NO_PROFILE;
   const ownSet = profile.createdAt !== null;
   return {
@@ -80,7 +80,7 @@ export function participantOf(id: string, profile: Profile | undefined): StoredP
 // The stored profiles of these owners, in one accounts request per 100 not already remembered.
 // `strict` throws when the accounts Worker can't be reached, for a caller that must not mistake that for
 // "no profile" (the editor seeds a new one on no profile).
-export async function readStoredProfiles(
+async function readStoredProfiles(
   env: Env,
   ids: Iterable<string>,
   { strict = false }: { strict?: boolean } = {},
@@ -162,11 +162,6 @@ export async function writeParticipant(
   const profile = participantOf(id, await writeProfile(client, { owner, ...patch }));
   remember(id, profile, Date.now());
   return profile;
-}
-
-// Forgets what this isolate remembers of these people, after their profile changed elsewhere.
-export function forgetProfiles(ids: Iterable<string>): void {
-  for (const id of ids) remembered.delete(id);
 }
 
 export { ProfileError };

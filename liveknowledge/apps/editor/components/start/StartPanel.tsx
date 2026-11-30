@@ -9,8 +9,6 @@ import { chosenLabelInk } from '@liveworkspace/workbench/components/start/start-
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { StartCardGrid, startTint } from '@liveworkspace/workbench/components/start/StartCard';
 
-export type { StartPanelCard } from '@liveworkspace/workbench/components/start/StartCard';
-
 export const StartPanel = createStartPanel({
   app: 'liveknowledge',
   HelpLink: HelpArticleLink,

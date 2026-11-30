@@ -35,7 +35,7 @@ import {
   parseThread,
 } from './collab-parse';
 
-export { parseAction, parseCard, parseColumn, parseSuggestion, parseThread } from './collab-parse';
+export { parseCard, parseColumn } from './collab-parse';
 export { formByCode, formSeen, parseForm, pushForm, pushFormSeen } from './collab-forms';
 
 export async function pushCollab(
@@ -358,7 +358,7 @@ type HeldAction = {
 };
 
 /** The events one tab's push makes, against what the tab held (at most COLLAB_EVENTS_MAX, newest). */
-export function collabEvents(
+function collabEvents(
   item: { app: App; itemId: string; tabId: string } & HeldItem,
   heldThreads: readonly HeldThread[],
   heldActions: readonly HeldAction[],

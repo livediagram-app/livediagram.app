@@ -5,18 +5,7 @@
 // word in a passage is softly marked. Everything else stays the characters it was. Pure and linear in the text.
 import type { AskSource } from '@liveknowledge/api-schema';
 
-export {
-  answerParts,
-  answerWithoutMarkers,
-  markedParts,
-  type AnswerPart,
-  type MarkedPart,
-} from '@liveworkspace/ask';
-import { MAX_MARK_WORDS, contentWords as sharedContentWords } from '@liveworkspace/ask';
-
-/** The question's content words: letters or digits, three or more, not common, each once, twelve at most. */
-export const contentWords = (question: string): string[] =>
-  sharedContentWords(question, MAX_MARK_WORDS);
+export { answerParts, answerWithoutMarkers, markedParts } from '@liveworkspace/ask';
 
 /** An answer as Markdown, for Copy Answer and Save as Page: the answer as written, then the pages it cites. */
 export function answerMarkdown(

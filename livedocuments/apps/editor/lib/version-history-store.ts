@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from 'react';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
-export type VersionHistoryState = { tabId: string } | null;
+type VersionHistoryState = { tabId: string } | null;
 
 let state: VersionHistoryState = null;
 const listeners = createListeners();

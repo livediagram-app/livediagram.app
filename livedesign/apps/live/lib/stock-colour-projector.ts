@@ -83,7 +83,7 @@ const sameInks = (a: Element, b: Element): boolean =>
   (a as Inks).fillColor === (b as Inks).fillColor &&
   (a as Inks).strokeColor === (b as Inks).strokeColor;
 
-export type StockColourProjector = ((
+type StockColourProjector = ((
   elements: Element[],
   surface: CanvasSurface,
   themeMap?: ReadonlyMap<string, string>,

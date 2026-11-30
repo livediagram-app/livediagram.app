@@ -31,8 +31,6 @@ import {
   topPixelLayer,
 } from './session-tiles';
 
-export { topPixelLayer } from './session-tiles';
-
 type SessionDeps = {
   tabId: string;
   pageId: string;

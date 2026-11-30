@@ -12,7 +12,7 @@ import { getTheme } from '@/lib/themes';
 // The theme every new document starts in.
 export const NEW_DOCUMENT_THEME_ID = 'brand';
 
-export type NewDocumentContent = {
+type NewDocumentContent = {
   // The template's tabs, or null for no template.
   tabs: Tab[] | null;
   // The tab that opens: the template's first, or the blank one.

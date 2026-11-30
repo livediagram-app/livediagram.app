@@ -9,7 +9,7 @@ import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitive
 import { svgFontFamilyAttr } from '@liveworkspace/element-model/svg-render-labels';
 
 // The placeholder's opacity while no geometry is provided (D198).
-export const MAP_PLACEHOLDER_OPACITY = 0.6;
+const MAP_PLACEHOLDER_OPACITY = 0.6;
 
 export function svgMap(
   el: ShapeElement,

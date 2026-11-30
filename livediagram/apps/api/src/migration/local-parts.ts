@@ -45,7 +45,7 @@ export function localPartId(callerId: string, seed: string): string {
 }
 
 // Where an app opens one of its items, from the site list (@liveworkspace/sites): the editor's link to the part.
-export function partUrl(app: MigrationApp, id: string, tabId: string | null = null): string {
+function partUrl(app: MigrationApp, id: string, tabId: string | null = null): string {
   const items = APP_ITEMS[app];
   const site = APP_SITES.find((s) => s.id === items.site)!;
   const tab = tabId ? `#t=${encodeURIComponent(tabId)}` : '';

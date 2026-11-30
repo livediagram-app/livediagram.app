@@ -17,7 +17,7 @@ import {
   type InsertLibraryItem,
 } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 
-export type LibraryElementInsertDeps = {
+type LibraryElementInsertDeps = {
   activeTab: Tab;
   editsBlocked: boolean;
   commit: (mapElements: (els: Element[]) => Element[]) => void;

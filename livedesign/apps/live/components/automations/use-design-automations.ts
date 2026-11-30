@@ -47,7 +47,7 @@ export type DesignAutomations = {
 };
 
 /** The badges the Tools row wears while a gate stands, in History's words: Sign In, then Sync Design. */
-export const automationsBadges = (signedIn: boolean, offline: boolean): readonly string[] => [
+const automationsBadges = (signedIn: boolean, offline: boolean): readonly string[] => [
   ...(signedIn ? [] : ['Sign In']),
   ...(offline ? ['Sync Design'] : []),
 ];

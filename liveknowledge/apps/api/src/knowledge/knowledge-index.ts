@@ -180,7 +180,7 @@ export function settlePage(sql: ItemSql, tab: string, indexed?: IndexedPage[]): 
 }
 
 /** `trust` counts the pages whose verification changed. */
-export type Settled = {
+type Settled = {
   pages: number;
   indexed: IndexedPage[];
   queued: number;

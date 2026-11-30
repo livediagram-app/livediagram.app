@@ -35,8 +35,6 @@ export const SWEEP_LIMIT = 100;
 // outage, and an address that has failed three times running is dead. A success resets the count.
 export const MAX_SEND_ATTEMPTS = 3;
 
-export type { LifecycleStage } from './lifecycle-email.ts';
-
 type Stage = {
   column: string;
   // Which rows are owed the stage, given the cutoff (one `?`).

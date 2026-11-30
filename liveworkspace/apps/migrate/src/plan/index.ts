@@ -58,7 +58,7 @@ export type Manifest = {
   steps: ManifestStep[];
 };
 
-export type PlanInput = {
+type PlanInput = {
   snapshot: DatabaseSync;
   snapshotMeta: { exportSha256: string; level: string; snapshotAt: number };
   clerkCsv: string;

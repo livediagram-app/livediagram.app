@@ -537,14 +537,14 @@ async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
 }
 
 // The document an upload is for: null when none was named, false when it is longer than an id may be.
-export function documentOf(header: string | null): string | null | false {
+function documentOf(header: string | null): string | null | false {
   if (header === null || header === '') return null;
   return header.length > MEDIA_ID_MAX ? false : header;
 }
 
 // The file's own name: percent-encoded by the app, read raw when it doesn't decode, cut to
 // ORIGINAL_NAME_MAX characters. Null when none was sent.
-export function originalNameOf(header: string | null): string | null {
+function originalNameOf(header: string | null): string | null {
   if (header === null || header === '') return null;
   let name = header;
   try {

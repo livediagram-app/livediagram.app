@@ -17,7 +17,7 @@ import {
 import { wizardBypassKind } from '@/lib/new-document-params';
 import type { WorkspacePlace } from '@/lib/workbench/workspace-place';
 
-export type CreateInPlace = {
+type CreateInPlace = {
   // A folder; `null` the root chosen on purpose; `undefined` no choice, where a default folder may answer.
   folderId: string | null | undefined;
   teamId: string | null;

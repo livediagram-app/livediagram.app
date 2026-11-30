@@ -6,7 +6,7 @@
 
 import { createShape, type Element } from '@livehuddle/document';
 
-export const LARGE_GRID = 30;
+const LARGE_GRID = 30;
 export const LARGE_NODE_COUNT = LARGE_GRID * LARGE_GRID;
 export const LARGE_CAPTION_COUNT = (LARGE_GRID - 1) * LARGE_GRID;
 const STEP_X = 200;

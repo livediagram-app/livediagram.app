@@ -26,7 +26,7 @@ function verifierFor(env: Env): Verify | null {
   return verify;
 }
 
-export const bearerOf = (request: Request): string | null =>
+const bearerOf = (request: Request): string | null =>
   request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
 
 /** The account id a request's access token names, or null: no token, a guest's, or one that doesn't check out. */

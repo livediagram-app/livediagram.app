@@ -38,7 +38,7 @@ import { reachedSharedFiles } from './shared-reach';
 const MONOREPO = resolve(__dirname, '../../../../..');
 
 // The platform code that reports in an app's name.
-export const PLATFORM_ROOTS = [
+const PLATFORM_ROOTS = [
   'liveworkspace/apps/accounts/src',
   'liveworkspace/apps/site/lib/explorer',
   'liveworkspace/apps/site/lib/community',

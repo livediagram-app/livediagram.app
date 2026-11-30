@@ -19,7 +19,7 @@ import { pageTrust } from './page-trust';
 /** How long the typing rests before a search is sent (ms). */
 export const SEARCH_DEBOUNCE_MS = 150;
 
-export type MarkedPart = { text: string; marked: boolean };
+type MarkedPart = { text: string; marked: boolean };
 
 /** A snippet as the pieces to draw: the words between U+0002 and U+0003 are the matched ones. Whatever else the
  *  text holds is text: nothing in it is read as markup. */

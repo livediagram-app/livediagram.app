@@ -55,7 +55,7 @@ export type MomentAct = {
 
 export const damp = (t: number, hz: number, k = 3.2) =>
   Math.exp(-k * t) * Math.sin(Math.PI * 2 * hz * t);
-export const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
+const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
 export const easeOut = (u: number) => 1 - (1 - u) ** 3;
 export const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 /** 0..1 over [a, b] of the moment. */

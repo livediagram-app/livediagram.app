@@ -90,7 +90,6 @@ export function getTheme(
 //
 // Only the two COLOURS swap. The pattern, its opacity and its scale are layout
 // choices, identical in both appearances, so they pass straight through.
-export type { ResolvedBackdrop } from '@livehuddle/document';
 
 export function resolveTabBackdrop(
   tab: Pick<

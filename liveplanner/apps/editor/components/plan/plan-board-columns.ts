@@ -15,7 +15,7 @@ export const SLOT_COLUMN_GAP_PX = 8;
 // How many column slots a maximised board shows across its body before it scrolls (blueprint DEFAULTS).
 export const MAXIMISED_BOARD_SLOTS = 5;
 // The gap between columns (the grid's `gap-3`).
-export const PLAN_COLUMN_GAP_PX = 12;
+const PLAN_COLUMN_GAP_PX = 12;
 // How much of its neighbours a phone shows beside the centred column, both gaps included (blueprint DEFAULTS).
 export const PHONE_COLUMN_PEEK_PX = 64;
 

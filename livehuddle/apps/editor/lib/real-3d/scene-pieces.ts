@@ -84,7 +84,7 @@ export function modelled(el: Element): el is Extract<Element, { type: 'shape' }>
 }
 
 /** The pieces' one geometry, and each piece's box for presses (piece-pick.ts). */
-export class PiecesMesh extends MeshBuilder {
+class PiecesMesh extends MeshBuilder {
   bounds: PieceBounds[] = [];
   /** Where each piece's corners sit in `positions` (in corners, from and to), so one can be lifted out to move. */
   ranges = new Map<string, { from: number; to: number }>();

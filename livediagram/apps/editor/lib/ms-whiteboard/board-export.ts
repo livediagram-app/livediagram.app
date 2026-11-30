@@ -5,7 +5,7 @@ import { isRecord } from '@livediagram/document';
 /** A Zip's or a folder's files by path ('/' separators), each read on demand. */
 export type ExportFileSet = Map<string, () => Promise<Uint8Array>>;
 
-export type BoardRef = { dir: string };
+type BoardRef = { dir: string };
 
 type BoardRejection = 'board-unreadable';
 

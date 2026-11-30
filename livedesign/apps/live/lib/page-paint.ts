@@ -24,13 +24,7 @@ import {
 } from './page-image-paint';
 
 // The background edit itself is the design's, shared with the agents' page changes.
-export {
-  PAGE_GRADIENT_ANGLE,
-  PAGE_PATTERN_PITCH,
-  pagePatternInk,
-  sameFill,
-  withBackgroundPatch,
-} from '@livedesign/design';
+export { sameFill, withBackgroundPatch } from '@livedesign/design';
 
 type GradientPreset = { id: string; label: string; from: string; to: string };
 

@@ -27,9 +27,6 @@ import { getCommunityKey } from '../lib/community-key';
 /** Where the service is, and where this browser's community key is kept. */
 type ForumApiSite = { communityApi?: string; keyStorage: string };
 
-/** The page's account token, or null signed out. */
-export type TokenSource = () => Promise<string | null>;
-
 export type ForumApi = {
   listTopics: (
     query: ForumListQuery,

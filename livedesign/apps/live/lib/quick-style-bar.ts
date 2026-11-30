@@ -17,7 +17,7 @@ export function quickStyleStyledIds(view: QuickStyleView): string[] {
 }
 
 /** The most elements a selection counts to find its page. */
-export const QUICK_STYLE_BAR_SAMPLE = 256;
+const QUICK_STYLE_BAR_SAMPLE = 256;
 
 export function quickStyleBarPage(
   styledIds: readonly string[],

@@ -9,7 +9,7 @@ import { useId, useState, type KeyboardEvent } from 'react';
 import { TextInput } from '@livedocuments/ui';
 import type { MapGeometry } from '@livedocuments/document';
 
-export type MapSearchRow = {
+type MapSearchRow = {
   id: string;
   label: string;
   detail?: string;

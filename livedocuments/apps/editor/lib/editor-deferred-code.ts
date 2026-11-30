@@ -10,9 +10,8 @@ import type { PresentationOverlay as PresentationOverlayComponent } from '@/comp
 // - Surfaces someone opens (the Explorer, search, the Quick Style bar, tool panels, presenting): fetched
 //   once the opened document has rendered and the page is idle, so a first open does not wait.
 
-export const loadCanvasPages = () =>
-  import('@/components/canvas/CanvasPages').then((m) => m.CanvasPages);
-export const loadArticleFlows = () =>
+const loadCanvasPages = () => import('@/components/canvas/CanvasPages').then((m) => m.CanvasPages);
+const loadArticleFlows = () =>
   import('@/components/canvas/article/ArticleFlows').then((m) => m.ArticleFlows);
 export const loadTableView = () => import('@/components/canvas/TableView').then((m) => m.TableView);
 // What the editor draws with a document's pages, drawn as lazy panels (@liveworkspace/ui/lazy-panel) so the warm paint
@@ -27,7 +26,7 @@ export const PageContentsSidebar = lazyPanel('PageContentsSidebar', () =>
 export const loadExplorerPanel = () => import('@/components/panels/Explorer');
 export const loadEditorSearchPanel = () =>
   import('@/components/panels/EditorSearchPanel').then((m) => m.EditorSearchPanel);
-export const loadQuickStyleBar = () =>
+const loadQuickStyleBar = () =>
   import('@/components/canvas/QuickStyleBar').then((m) => m.QuickStyleBar);
 export const QuickStyleBar = lazyPanel('QuickStyleBar', loadQuickStyleBar);
 // The tours (docs/specs/007-editor/pages-tour.md, element-tours.md), mounted with the editor.

@@ -28,7 +28,7 @@ import { patiently } from './export';
 
 type KnowledgeExportInput = { doc: string; dir: string };
 
-export const PICTURES_FOLDER = 'pictures';
+const PICTURES_FOLDER = 'pictures';
 
 const EXTENSIONS: Readonly<Record<string, string>> = {
   'image/png': 'png',

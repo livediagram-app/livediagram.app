@@ -43,7 +43,7 @@ export type Stakeholder = {
   dy: number;
 };
 
-export type Quadrant = {
+type Quadrant = {
   label: string;
   rule: string;
   icon: string;

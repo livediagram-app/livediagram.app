@@ -369,7 +369,7 @@ export async function exportDesignCopy(
 
 // Re-point the tab / element links inside one tab's stored `data` JSON at the copy's tab ids. The data is only
 // parsed when it mentions a tab id, so the common link-free tab is copied byte for byte.
-export function remapTabDataLinks(data: string, tabIdMap: Map<string, string>): string {
+function remapTabDataLinks(data: string, tabIdMap: Map<string, string>): string {
   // A tab or element link, or a Tab Window's tab: nothing to re-point without one.
   if (!data.includes('"tabId"') && !data.includes('"windowTabId"')) return data;
   try {

@@ -11,7 +11,7 @@ import { moveElement, type EditState } from '../state';
 import type { LayoutOperation } from '../types';
 
 // The selection's boxes swept into rows at its top-left, in the given order.
-export function laidOut(boxes: readonly BoxedElement[]): BoxedElement[] {
+function laidOut(boxes: readonly BoxedElement[]): BoxedElement[] {
   const originX = Math.min(...boxes.map((el) => el.x));
   const originY = Math.min(...boxes.map((el) => el.y));
   // The sweep starts at 0,0: the rows belong at the selection's top-left.

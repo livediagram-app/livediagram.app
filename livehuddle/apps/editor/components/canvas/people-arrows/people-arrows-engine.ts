@@ -22,7 +22,7 @@ import { restingMotion, stepArrow, type ArrowGoal, type ArrowMotion } from './pe
  * (the menu card, the toolbar strip, the banners, the Map, the Call dock), every region root over the canvas (the zoom
  * cluster), and any open non-modal dialog or menu (a popover, a flyout), wherever it was portalled.
  */
-export const OBSTACLE_SELECTOR = [
+const OBSTACLE_SELECTOR = [
   '[data-canvas-obstacle]',
   '[data-floating-panel]',
   '[data-region]:not([data-region="canvas"])',

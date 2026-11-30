@@ -33,7 +33,7 @@ export const NOTHING_TO_CHART = 'Select the cells to chart first';
 // place); and this far right of the charted range, and in from the edges of the cells in view (its anchor).
 const INSET_PX = 24;
 const TOP_PX = 120;
-export const CHART_GAP_PX = 24;
+const CHART_GAP_PX = 24;
 
 // The id range a chart reads: the selection, or for one cell the data around it; null for one empty cell alone.
 // What a chart reads from the selection: a range, and only some of its columns when several ranges were picked.

@@ -9,7 +9,7 @@ import { resolveViewBackdrop } from '@/lib/view-backdrop';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 
 /** Paints a canvas whose origin sits at `origin` (px in the box painted) at zoom `k`. */
-export type TabBackdropPaint = (origin: { x: number; y: number }, k: number) => CSSProperties;
+type TabBackdropPaint = (origin: { x: number; y: number }, k: number) => CSSProperties;
 
 export function useTabBackdropPaint(tab: Tab): TabBackdropPaint {
   const { appearance } = useAppearance();

@@ -22,7 +22,7 @@ export const at = (seconds: number, extra?: CSSProperties) =>
   ({ '--d': `${seconds}s`, ...extra }) as CSSProperties;
 
 // Chrome: a panel's face and edge, its text, and the soft shadow it floats on.
-export const PANEL = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-700';
+const PANEL = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-700';
 const PANEL_SUNK = 'fill-slate-50 stroke-slate-200 dark:fill-slate-900 dark:stroke-slate-700';
 export const TEXT = 'fill-slate-700 dark:fill-slate-200';
 export const MUTED = 'fill-slate-400 dark:fill-slate-500';

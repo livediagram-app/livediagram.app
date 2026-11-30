@@ -21,11 +21,7 @@ import {
   type WireframeFlowKind,
 } from './wireframe-flow-data';
 
-export {
-  WIREFRAME_FLOWS,
-  isWireframeFlowKind,
-  type WireframeFlowKind,
-} from './wireframe-flow-data';
+export { WIREFRAME_FLOWS, isWireframeFlowKind } from './wireframe-flow-data';
 
 // The devices whose screens slide in, as a phone's do; a browser's and a laptop's change at once.
 export const FLOW_SLIDE_DEVICES: ReadonlySet<WireframeDeviceId> = new Set([

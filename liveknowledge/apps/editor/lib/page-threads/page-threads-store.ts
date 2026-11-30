@@ -29,7 +29,7 @@ const byAge = (a: PageThread, b: PageThread) =>
   a.createdAt - b.createdAt || a.id.localeCompare(b.id);
 
 /** The threads with `thread` put in (replacing the one of its id), oldest first. */
-export function withThread(threads: readonly PageThread[], thread: PageThread): PageThread[] {
+function withThread(threads: readonly PageThread[], thread: PageThread): PageThread[] {
   return [...threads.filter((t) => t.id !== thread.id), thread].sort(byAge);
 }
 

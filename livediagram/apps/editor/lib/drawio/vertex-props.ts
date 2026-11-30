@@ -145,7 +145,7 @@ export function elementLink(
 }
 
 /** The tooltip and custom properties as a note. */
-export function noteOf(cell: DrawioCell): string | undefined {
+function noteOf(cell: DrawioCell): string | undefined {
   const lines = [
     ...(cell.tooltip ? [cell.tooltip] : []),
     ...cell.props.map(([k, v]) => `${k}: ${v}`),

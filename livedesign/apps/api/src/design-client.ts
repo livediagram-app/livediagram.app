@@ -36,7 +36,7 @@ export type CopySource = { copy: DesignCopy; community: boolean };
 export type CommunityListing = CommunityShareInfo;
 
 // Whoever asked for access, as the index's notice names them.
-export type AccessRequester = { id: string; name: string | null; requestId?: string };
+type AccessRequester = { id: string; name: string | null; requestId?: string };
 
 type DesignRoomClient = {
   // The tabs (no bodies) and what the design knows of itself, for a design read.

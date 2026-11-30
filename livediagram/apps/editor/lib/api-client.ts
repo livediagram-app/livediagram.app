@@ -8,13 +8,7 @@
 // historically imported from here. The canonical definitions live in
 // `@livediagram/api-schema`; see that package's index.ts for the shapes
 // and per-type rationale.
-export type {
-  ImageSummary,
-  ShareLink,
-  ShareLinkExpiry,
-  ShareRole,
-  TeamMemberStatus,
-} from '@livediagram/api-schema';
+export type { ImageSummary, ShareLink, ShareLinkExpiry, ShareRole } from '@livediagram/api-schema';
 
 // Core plumbing the app uses directly (base URL, identity headers,
 // token / share-password session state). The internal helpers
@@ -23,7 +17,7 @@ export type {
 // `ApiError`, the error type every call throws on non-2xx: callers
 // catch it to branch on `err.status` / `err.code` (the api worker's
 // snake_case error token), so it belongs in the public surface.
-export { ApiError, SessionTokenUnavailableError } from './api/core';
+export { ApiError } from './api/core';
 export { reportSaveFailure, setApiErrorReporter, setApiWarningReporter } from './api/error-report';
 export {
   API_BASE,

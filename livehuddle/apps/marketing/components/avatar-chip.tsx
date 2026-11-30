@@ -5,7 +5,6 @@
 // the colour itself in light mode under the dark ink white cannot read on it, its deep shade under white in dark.
 
 import type { CSSProperties } from 'react';
-import { avatarStatusLabel, type AvatarStatus } from '@livehuddle/avatar/status';
 
 // Each presence colour's dark-mode shade, its Tailwind 700 step (@liveworkspace/settings presence.ts PRESENCE_COLOURS).
 const DEEP: Record<string, string> = {
@@ -57,25 +56,4 @@ export function identityPaint(colour: string): CSSProperties {
     '--identity-ink': whiteContrast(colour) >= 4.5 ? '#ffffff' : DARK_INK,
     '--identity-deep': deepOf(colour),
   } as CSSProperties;
-}
-
-// The chip in the art's canvas px: a little larger than the product's 10px type, so it reads at a card's scale.
-export const CHIP_HEIGHT = 20;
-// The gap from the top of the head to the chip's foot.
-export const CHIP_GAP = 4;
-const PAD = 7;
-const DOT = 8;
-const GAP = 4;
-
-/** About how wide the name (6.4px a letter, semibold) and its status (5.6px, medium) run at 12px. */
-function textWidth(name: string, status?: AvatarStatus) {
-  const nameWidth = [...name].length * 6.4;
-  const statusWidth = status ? GAP + `· ${avatarStatusLabel(status)}`.length * 5.6 : 0;
-  return { nameWidth, statusWidth };
-}
-
-/** A chip's width, for whatever must stand clear of it. */
-export function chipWidth(name: string, status?: AvatarStatus): number {
-  const { nameWidth, statusWidth } = textWidth(name, status);
-  return Math.round(PAD * 2 + (status ? DOT + GAP : 0) + nameWidth + statusWidth);
 }

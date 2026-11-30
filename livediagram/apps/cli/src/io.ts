@@ -4,13 +4,7 @@
 
 import type { CliFiles as KitFiles, CliIo as KitIo } from '@liveworkspace/cli-kit/io';
 
-export type {
-  CliAsset,
-  LoopbackRequest,
-  LoopbackServer,
-  RoomSocket,
-  ToolRun,
-} from '@liveworkspace/cli-kit/io';
+export type { RoomSocket, ToolRun } from '@liveworkspace/cli-kit/io';
 
 export type CliFiles = KitFiles & {
   // Entries of a directory, or null when it is not one; symbolic links reported as 'link' and never followed.

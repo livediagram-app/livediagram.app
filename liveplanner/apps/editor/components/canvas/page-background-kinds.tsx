@@ -13,7 +13,7 @@ import { tileClass } from './page-panel-sections';
 
 const SparklesGlyph = lucideGlyph(lucideSparkles, 13);
 
-export const CATEGORY_LABEL: Record<BackgroundCategory, string> = {
+const CATEGORY_LABEL: Record<BackgroundCategory, string> = {
   solid: 'Solid',
   gradient: 'Gradient',
   animated: 'Animated',

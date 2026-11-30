@@ -11,7 +11,7 @@ import { testDb, type TestDb } from './test-sqlite-d1';
 import type { Env } from './env';
 
 export const BASE = 'https://liveworkspace.app/api/index';
-export const ISSUER = 'https://liveworkspace.app/api/auth';
+const ISSUER = 'https://liveworkspace.app/api/auth';
 export const AUDIENCE = 'https://liveplanner.app/api';
 
 let accountsKey: CryptoKey;
@@ -23,7 +23,7 @@ export const accountsKeySet = () => ({ keys: [accountsJwk] });
 
 export type AppCall = { method: string; url: string; body: unknown; headers: Headers };
 
-export type Harness = {
+type Harness = {
   db: TestDb;
   appCalls: AppCall[];
   // What an app's internal route answers; 200 by default.
@@ -114,7 +114,7 @@ const ctx = {
   passThroughOnException: () => {},
 } as unknown as ExecutionContext;
 
-export type CallOptions = {
+type CallOptions = {
   method?: string;
   body?: unknown;
   // A bearer: a token, or an app's or accounts' key.

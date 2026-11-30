@@ -8,7 +8,6 @@ import { listRuns as listStoredRuns, type Sql } from '@liveworkspace/automations
 
 export {
   AUTOMATION_NO_MATCH_LOG_MAX,
-  AUTOMATION_RUNS_LIST_MAX,
   burstLineId,
   claimRun,
   derivedLineId,

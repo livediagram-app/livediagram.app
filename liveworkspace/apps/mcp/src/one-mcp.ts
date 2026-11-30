@@ -20,7 +20,7 @@ const app = createMcpApp<RequestEnv>({ buildServer, oauth: OAUTH, listing: LISTI
  * An answer made here rather than by mcp-kit's app, with the CORS headers that app gives every answer: without them a
  * client in a page can read neither a refused token's 401 nor an old address's pointer, and never signs in again.
  */
-export function withCors(response: Response): Response {
+function withCors(response: Response): Response {
   const headers = new Headers(response.headers);
   headers.set('Access-Control-Allow-Origin', '*');
   headers.set('Access-Control-Expose-Headers', MCP_EXPOSED_HEADERS.join(', '));

@@ -6,7 +6,7 @@
 import { isCreationTabKind, type RecordedIntent } from '@livedesign/api-schema';
 import { parseEditorMode } from '@livedesign/design';
 
-export type RecordedIntentRow = {
+type RecordedIntentRow = {
   opens_in: string | null;
   tab_kind: string | null;
 };

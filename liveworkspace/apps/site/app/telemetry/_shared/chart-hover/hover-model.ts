@@ -93,7 +93,7 @@ type TooltipSide = 'right' | 'left' | 'above' | 'below';
 type TooltipPlace = { left: number; top: number; side: TooltipSide };
 
 // Room between the crosshair and the tooltip, and between the tooltip and the viewport's edge.
-export const TOOLTIP_GAP_PX = 14;
+const TOOLTIP_GAP_PX = 14;
 const TOOLTIP_MARGIN_PX = 8;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, Math.max(lo, hi)));

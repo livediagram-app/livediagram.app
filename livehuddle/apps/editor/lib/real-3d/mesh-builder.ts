@@ -9,7 +9,7 @@ export type Rgb = number;
 
 /** How each side of a box is lit, as a factor on its colour (the drawings' light comes from above and in front). */
 // The scene is lit (Real3DLayer's lights), so faces keep their own colour and the light shades them.
-export const SHADE = { top: 1, front: 1, back: 1, side: 1, bottom: 1 } as const;
+const SHADE = { top: 1, front: 1, back: 1, side: 1, bottom: 1 } as const;
 
 export function parseColour(c: string): Rgb {
   const s = c.trim();

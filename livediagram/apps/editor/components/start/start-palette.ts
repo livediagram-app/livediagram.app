@@ -25,7 +25,7 @@ export type StartPalette = {
 };
 
 // What the tab's theme says: its paper, accent and ink, each absent when unset.
-export type StartOwnColours = {
+type StartOwnColours = {
   fill?: string | null;
   stroke?: string | null;
   text?: string | null;

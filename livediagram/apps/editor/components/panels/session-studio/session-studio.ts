@@ -99,7 +99,7 @@ export function voteRules(
 // at the end you were heading for instead, the way a physical kitchen timer
 // stops at its pin, until the pointer comes back round.
 // How close (in minutes, round the dial) a press must land to the handle to grab it where it is rather than jump.
-export const DIAL_GRAB_MINUTES = 2;
+const DIAL_GRAB_MINUTES = 2;
 
 // Whether a press at `pressed` minutes takes hold of the handle showing `current` (docs/specs/012-collaboration/
 // session-tools.md "dial"): measured round the dial, so a press a hair left of twelve on a 1-minute handle is on

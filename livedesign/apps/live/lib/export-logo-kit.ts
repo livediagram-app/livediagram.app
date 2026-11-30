@@ -59,7 +59,7 @@ function canvasOf(side: number): HTMLCanvasElement {
 
 /** `source` scaled to a `side` square: halved while that stays above the target, then drawn at
  *  the target with high-quality smoothing, so small sizes stay crisp rather than aliased. */
-export function downscale(source: HTMLCanvasElement, side: number): HTMLCanvasElement {
+function downscale(source: HTMLCanvasElement, side: number): HTMLCanvasElement {
   let current = source;
   while (current.width / 2 >= side * 1.5) {
     const half = canvasOf(Math.round(current.width / 2));

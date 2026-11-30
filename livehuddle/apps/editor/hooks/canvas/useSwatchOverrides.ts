@@ -21,7 +21,7 @@ import {
   type SwatchOverrides,
 } from '@liveworkspace/workbench/lib/swatch-overrides';
 
-export type SwatchOverridesApi = {
+type SwatchOverridesApi = {
   // The active theme's overrides only: another theme shows its own slots.
   overrides: SwatchOverrides;
   setOverride: (role: QuickSwatchRole, slot: QuickSwatchSlot, hex: string) => void;

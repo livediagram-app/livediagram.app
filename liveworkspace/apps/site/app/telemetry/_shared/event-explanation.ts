@@ -189,7 +189,7 @@ export function words(token: string): string {
     .toLowerCase();
 }
 
-export const withArticle = (phrase: string): string =>
+const withArticle = (phrase: string): string =>
   `${/^[aeiou]/i.test(phrase) ? 'an' : 'a'} ${phrase}`;
 
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

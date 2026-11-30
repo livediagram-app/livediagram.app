@@ -57,7 +57,7 @@ export type ListSpec = ListFilters & {
   newest?: number;
 };
 
-export type BuiltQuery = { sql: string; args: unknown[] };
+type BuiltQuery = { sql: string; args: unknown[] };
 
 const IN_JSON = 'IN (SELECT value FROM json_each(?))';
 

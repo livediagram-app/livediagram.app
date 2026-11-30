@@ -9,7 +9,7 @@ import { NEW_DESIGN_THEME_ID, newDesignContent } from '@/lib/new-design-content'
 import { newDesignKind } from '@/lib/new-design-params';
 import type { WorkspacePlace } from '@/lib/workbench/workspace-place';
 
-export type CreateInPlace = {
+type CreateInPlace = {
   // A folder; `null` the root chosen on purpose; `undefined` no choice, where a default folder may answer.
   folderId: string | null | undefined;
   teamId: string | null;

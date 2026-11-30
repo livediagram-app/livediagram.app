@@ -46,7 +46,7 @@ export const { buildArrowLinks, affectedArrows, movedBoxesGrid, previewArrowGeom
 
 // A mind map's connector: a finish may route it from the map's shape (mind-connector-route.ts), so what it draws reads
 // more than its neighbours.
-export const mindRoutable = (el: Element): boolean =>
+const mindRoutable = (el: Element): boolean =>
   el.type === 'arrow' &&
   el.from.kind === 'pinned' &&
   el.to.kind === 'pinned' &&

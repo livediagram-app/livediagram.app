@@ -22,7 +22,7 @@ export { configured, readCookie } from '@liveworkspace/auth-client/app-auth';
 const DEFAULT_RETURN = '/explorer/home';
 
 // What the page renders for the signed-in account (AuthControls, Settings, the editor's name).
-export type AuthUser = {
+type AuthUser = {
   id: string;
   email: string | null;
   // The header's name first, as liveworkspace.app's (accountNameOf).

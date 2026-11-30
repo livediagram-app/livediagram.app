@@ -31,8 +31,7 @@ export const preloadTeamCard = (): Promise<void> =>
     () => {},
   );
 
-export { initialsOf, teamHeadline } from '../teams/team-details';
-export { memberName } from '../teams/rules';
+export { teamHeadline } from '../teams/team-details';
 
 export function TeamPage({
   teamId,

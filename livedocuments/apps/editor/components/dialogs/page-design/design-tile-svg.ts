@@ -18,8 +18,8 @@ import {
 } from '@livedocuments/document';
 
 // Tiles draw a 16:10 page at this size (the unit the designs scale by, as on a 1280 px wide page).
-export const TILE_W = 1280;
-export const TILE_H = 800;
+const TILE_W = 1280;
+const TILE_H = 800;
 
 export type DesignTileInput = {
   design: PageDesign;

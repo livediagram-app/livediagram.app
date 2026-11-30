@@ -115,7 +115,7 @@ export async function communityOf(
 }
 
 // The post when `code` is its link and it opens the design now; null otherwise.
-export async function openPost(
+async function openPost(
   room: DesignRoom,
   designId: string,
   code: string,

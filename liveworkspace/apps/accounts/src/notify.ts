@@ -50,7 +50,7 @@ export async function readNotifySettings(
   return out;
 }
 
-export interface TeamPerson {
+interface TeamPerson {
   // The membership row: the key for someone invited who has no account yet.
   id: string;
   userId: string | null;

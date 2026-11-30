@@ -38,7 +38,7 @@ export type SvgImportResult =
   | { kind: 'unreadable' }
   | { kind: 'empty'; report: SvgImportReport | null };
 
-export type SvgImportDeps = {
+type SvgImportDeps = {
   /** The boolean engine, loaded only when a nonzero fill needs resolving or a stroke outlining. */
   loadEngine: () => Promise<BooleanEngine>;
   newId?: () => string;
@@ -53,7 +53,7 @@ function overByteCap(text: string): boolean {
 
 /** The drawn box: each element's curves, grown by half its stroke width when it is stroked (a stroke paints half its
  *  width either side of the line), in root units. */
-export function drawnBox(drawn: readonly Drawn[]): Box | null {
+function drawnBox(drawn: readonly Drawn[]): Box | null {
   const out: Box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   for (const d of drawn) {
     const b = contoursBox(d.contours);

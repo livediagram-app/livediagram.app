@@ -6,7 +6,7 @@ import type { StubUser } from './session';
 // square, his participant row, and an API token for his agent; and opening that document until its room greets the
 // editor.
 
-export const CANVAS = '[data-canvas-a11y-root]';
+const CANVAS = '[data-canvas-a11y-root]';
 export const WEBBER: StubUser = {
   firstName: 'Webber',
   lastName: 'Takken',

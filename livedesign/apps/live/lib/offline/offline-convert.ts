@@ -12,12 +12,7 @@ import { DESIGN_CONVERSION_HEADER } from '@livedesign/api-schema';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
-import {
-  offlineCreateDesign,
-  offlineDeleteDesign,
-  offlinePutRecord,
-  type OfflineDesignRecord,
-} from './offline-store';
+import { offlineDeleteDesign, offlinePutRecord, type OfflineDesignRecord } from './offline-store';
 import {
   OfflineSyncIncompleteError,
   syncOfflineDesign,
@@ -178,4 +173,3 @@ export function syncFailureMessage(e: unknown, name?: string | null): string {
 
 // Re-exported for callers that only need to create an offline design from
 // scratch (kept here so conversion + creation share one import site).
-export { offlineCreateDesign };

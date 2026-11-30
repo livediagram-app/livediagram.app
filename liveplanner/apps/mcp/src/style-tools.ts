@@ -20,7 +20,7 @@ const FONT_IDS = PLANNER_FONTS.map((f) => f.id);
 type Styled = { tabId: string; name: string; rev: number | null };
 
 /** The style asked for, or why it is refused: at least one part, each an id the catalogues hold. */
-export function styleOf(args: {
+function styleOf(args: {
   theme?: string;
   finish?: ChangesetStyleBody['finish'];
   font?: string;

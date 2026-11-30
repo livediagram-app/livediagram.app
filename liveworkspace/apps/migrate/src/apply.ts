@@ -50,7 +50,7 @@ export interface Http {
   send(request: HttpRequest): Promise<HttpResponse>;
 }
 
-export type ApplyOptions = {
+type ApplyOptions = {
   bundleDir: string;
   env: Env;
   ledgerPath: string;

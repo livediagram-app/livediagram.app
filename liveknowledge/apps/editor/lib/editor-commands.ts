@@ -135,7 +135,7 @@ export type CommandHandlers = {
 //
 // Only the id + the words are restated. The gating (empty canvas, mobile,
 // read-only) is expressed once, below.
-export const CANVAS_TOOLS: {
+const CANVAS_TOOLS: {
   id: string;
   name: string;
   keywords: string;

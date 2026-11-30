@@ -30,7 +30,7 @@ export type FootBreak = { page: number; pos: number; block: boolean; also?: read
  *  and the attributes its node decoration carries. */
 export type SplitRowLook = { row: number; attrs: Readonly<Record<string, string>> };
 
-export type FootState = {
+type FootState = {
   // Every reference's position, in the writing's order: number n is refs[n - 1].
   refs: readonly number[];
   breaks: readonly FootBreak[];

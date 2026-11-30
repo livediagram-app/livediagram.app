@@ -29,7 +29,7 @@ type HistorySpec = {
   now: number;
 };
 
-export type BuiltQuery = { sql: string; args: unknown[] };
+type BuiltQuery = { sql: string; args: unknown[] };
 
 /** One page of an item's History as one statement (exported for its plan test). */
 export function buildHistoryQuery(spec: HistorySpec): BuiltQuery {

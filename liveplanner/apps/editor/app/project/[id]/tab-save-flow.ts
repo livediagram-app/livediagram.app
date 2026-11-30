@@ -27,7 +27,7 @@ export type SaveRoom = {
 // first is not shown over ours. Taken when the snapshot is, not when a queued save gets to run.
 // `releaseLayout` ends the hold on the layout fields its `dashboard-delta` writes, once the room has ordered that op
 // (collab-race-hardening.md "A Dashboard's layout travels as deltas").
-export type PreparedTabSave = {
+type PreparedTabSave = {
   ops: RoomOp[];
   release: (() => void) | null;
   releaseLayout?: (() => void) | null;

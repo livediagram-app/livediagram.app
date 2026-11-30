@@ -31,7 +31,7 @@ type Rec = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
 
 /** Changes in replay order: timestamp, then sync order. */
-export function orderChanges(changes: Rec[]): Rec[] {
+function orderChanges(changes: Rec[]): Rec[] {
   const stamp = (c: Rec) => (isRecord(c.gch) ? (str(c.gch.dtu) ?? '') : '');
   const order = (c: Rec) => (typeof c.changeOrder === 'number' ? c.changeOrder : 0);
   return [...changes].sort((a, b) => {

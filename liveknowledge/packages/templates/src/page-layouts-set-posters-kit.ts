@@ -18,7 +18,7 @@ export type Block = {
 };
 
 // Taller than this many times its width, a poster stacks; anything squarer sets side by side.
-export const SPLIT_RATIO = 1.2;
+const SPLIT_RATIO = 1.2;
 export const isSplit = (k: Kit) => k.wide || k.box.height < k.box.width * SPLIT_RATIO;
 
 // How far the gaps may close up before a column overflows, as a share of their set size.

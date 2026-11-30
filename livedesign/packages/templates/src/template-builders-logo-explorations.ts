@@ -16,11 +16,7 @@ import { LOGO_LAYOUTS } from './logo-layouts';
 import { buildPageLayout } from './page-layout-build';
 import { templateLogoPage } from './template-page-kit';
 
-export {
-  LOGO_EXPLORATIONS,
-  isLogoExplorationKind,
-  type LogoExplorationKind,
-} from './logo-exploration-data';
+export { LOGO_EXPLORATIONS, isLogoExplorationKind } from './logo-exploration-data';
 
 const LABEL: ReadonlyMap<string, string> = new Map(LOGO_LAYOUTS.map((l) => [l.id, l.label]));
 

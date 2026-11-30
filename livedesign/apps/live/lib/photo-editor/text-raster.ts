@@ -16,7 +16,7 @@ import {
 
 const SANS = 'Inter, ui-sans-serif, system-ui, sans-serif';
 
-export function textFont(spec: TextLayer['text']): string {
+function textFont(spec: TextLayer['text']): string {
   return `${spec.italic ? 'italic ' : ''}${spec.weight} ${spec.size}px ${resolveFontStack(spec.font) ?? SANS}`;
 }
 

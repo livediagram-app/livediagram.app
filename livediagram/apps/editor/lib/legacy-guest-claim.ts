@@ -20,7 +20,7 @@ export const LEGACY_GUEST_SIG_KEY = LOCAL_IDENTITY_KEYS.legacyGuestSig;
 // The old site's ids are crypto.randomUUID()s: anything else was not written by it, and is never sent.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type LegacyGuestClaimOutcome =
+type LegacyGuestClaimOutcome =
   // Nothing to claim, or this page load already tried.
   | 'none'
   // The api merged the old guest into the caller: keys forgotten.

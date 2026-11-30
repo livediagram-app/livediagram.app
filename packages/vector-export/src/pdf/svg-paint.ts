@@ -27,7 +27,7 @@ const CAPS: Record<string, number> = { butt: 0, round: 1, square: 2 };
 const JOINS: Record<string, number> = { miter: 0, 'miter-clip': 0, arcs: 0, round: 1, bevel: 2 };
 
 /** A computed dash array as lengths: an odd list repeated, none when any is negative or all are zero. */
-export function dashOf(value: string): number[] {
+function dashOf(value: string): number[] {
   if (!value || value === 'none') return [];
   const parts = value
     .split(/[\s,]+/)

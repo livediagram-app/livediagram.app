@@ -5,7 +5,7 @@ import { kindWordOf, type Element, type ElementId } from '@livehuddle/document';
 import { labelOf, quoteCut } from '@liveworkspace/edit-operations/element-text';
 import { LABEL_CUT_CHARS } from './vocabulary';
 
-export { endRef, labelOf, quoteCut } from '@liveworkspace/edit-operations/element-text';
+export { labelOf, quoteCut } from '@liveworkspace/edit-operations/element-text';
 
 // The kind word views print: a shape's kind, else the type.
 export function kindOf(el: Element): string {

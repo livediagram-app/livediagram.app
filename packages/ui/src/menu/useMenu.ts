@@ -89,7 +89,7 @@ export function useSurfaceElement() {
  * When both are gone (the control re-renders as the menu closes, as the selection toolbar's More
  * actions does), the next frame looks the place up again by its id.
  */
-export function returnFocus(target: HTMLElement | null, trigger: HTMLElement | null): void {
+function returnFocus(target: HTMLElement | null, trigger: HTMLElement | null): void {
   const to = target?.isConnected ? target : trigger?.isConnected ? trigger : null;
   if (to) {
     to.focus({ preventScroll: true });

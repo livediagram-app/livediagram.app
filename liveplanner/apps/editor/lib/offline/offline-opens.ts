@@ -18,8 +18,6 @@ import {
 } from './offline-store';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
-export type { LocalOpens };
-
 /** A local project that has been opened, as Home's Recent merges it. */
 type LocalOpenProject = { project: ProjectSummary; opens: LocalOpens };
 

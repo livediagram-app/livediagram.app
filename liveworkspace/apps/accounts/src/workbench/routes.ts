@@ -30,18 +30,10 @@ import {
 } from './pairing-routes.ts';
 
 export {
-  LIVE_EMBED_SESSION_TTL_MS,
   WORKBENCH_NAME_MAX_LENGTH,
   WORKBENCH_ORIGIN_MAX_LENGTH,
-  WORKBENCH_POLL_INTERVAL_S,
-  WORKBENCH_SESSION_TTL_MS,
   WORKBENCH_TICKETS_PER_MINUTE,
-  WORKBENCH_TICKET_TTL_MS,
-  capLevel,
-  normaliseWorkbenchName,
-  parseWorkbenchOrigin,
 } from './route-kit.ts';
-export type { WorkbenchContext } from './route-kit.ts';
 
 // ---------- Routing ---------------------------------------------------------------------------------------------
 

@@ -9,7 +9,7 @@ import {
 
 export type ImportSourceId = 'microsoft-whiteboard' | 'excalidraw' | 'drawio';
 
-export type ImportSource = { id: ImportSourceId; name: string; icon: ReactNode };
+type ImportSource = { id: ImportSourceId; name: string; icon: ReactNode };
 
 export const IMPORT_SOURCES: readonly ImportSource[] = [
   { id: 'microsoft-whiteboard', name: 'Microsoft Whiteboard', icon: <MsWhiteboardSourceIcon /> },

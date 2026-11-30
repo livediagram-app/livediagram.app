@@ -25,13 +25,7 @@ import {
 } from './page-image-paint';
 
 // The background edit itself is the document's, shared with the agents' page changes.
-export {
-  PAGE_GRADIENT_ANGLE,
-  PAGE_PATTERN_PITCH,
-  pagePatternInk,
-  sameFill,
-  withBackgroundPatch,
-} from '@liveknowledge/document';
+export { sameFill, withBackgroundPatch } from '@liveknowledge/document';
 
 // The named gradients a page's background and its cover offer (packages/document page-cover.ts).
 export { PAGE_GRADIENT_PRESETS };
@@ -171,7 +165,6 @@ export { themeBackgroundPresets, type ThemeBackgroundPreset } from '@liveknowled
 
 // The theme's accent and its default page background are the document's, shared with every path
 // that makes a page.
-export { themeAccent } from '@liveknowledge/document';
 const FALLBACK_ACCENT = FALLBACK_THEME_ACCENT;
 const isHex = (c: string | null | undefined): c is string => !!c && /^#[0-9a-f]{6}$/i.test(c);
 

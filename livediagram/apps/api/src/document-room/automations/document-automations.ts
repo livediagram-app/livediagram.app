@@ -21,7 +21,7 @@ import { documentKit } from './document-kit';
 export const STANDING_KEY = 'documentStanding';
 
 // The tab link table the engine's triggers and the collab baseline read.
-export const TAB_LINKS = 'document_tabs';
+const TAB_LINKS = 'document_tabs';
 
 /** The room's engine. Its schedule reads as empty, and its rules hear nothing, until the schema stands and while
  *  the document is put away. */
