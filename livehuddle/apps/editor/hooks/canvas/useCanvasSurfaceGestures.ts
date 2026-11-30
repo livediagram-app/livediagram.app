@@ -56,19 +56,6 @@ const inCornerCluster = (target: EventTarget | null): boolean =>
  * What floats over the canvas with presses of its own, so a press on it is never a walk (Avatar mode): the Receptionist and his
  * bubble too (docs/specs/008-canvas/receptionist.md "Asking the Receptionist").
  */
-/**
- * A press on the content layer itself, or one that came up through a locked element (docs/specs/008-canvas/
- * element-locking.md "What a lock does on the canvas"), which lets its press through to the canvas. A finger's press
- * there already pans (pan-through), so it is not one.
- */
-export const isCanvasPress = (e: {
-  target: EventTarget | null;
-  currentTarget: EventTarget | null;
-  nativeEvent: Event;
-}): boolean =>
-  e.target === e.currentTarget ||
-  (!!(e.target as Element | null)?.closest?.('[data-element-locked]') && !isPanThrough(e));
-
 const CHROME_OVER_CANVAS =
   '[data-talking-bars], [data-call-bubbles], [data-call-maximised], [data-receptionist], [data-receptionist-bubble]';
 
@@ -539,7 +526,7 @@ export function useCanvasSurfaceGestures({
   };
 
   const onWrapperPointerDown = (e: ReactPointerEvent) => {
-    if (!isCanvasPress(e)) return;
+    if (e.target !== e.currentTarget) return;
     // Primary button only — see the outer handler: a right-click
     // must reach onContextMenu without arming a marquee whose
     // pointerup would deselect and close the menu instantly.
@@ -569,7 +556,7 @@ export function useCanvasSurfaceGestures({
   };
 
   const onWrapperDoubleClick = (e: ReactMouseEvent) => {
-    if (!isCanvasPress(e)) return;
+    if (e.target !== e.currentTarget) return;
     const at = doublePressAt(e);
     if (at) onCanvasDoubleClick(at.x, at.y, pressedByFinger());
   };

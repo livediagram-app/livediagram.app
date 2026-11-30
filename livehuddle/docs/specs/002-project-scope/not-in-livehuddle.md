@@ -263,7 +263,8 @@ menu's Lock) is the one to read for them.
   migration runs it beside the other retired cleanups, so no data migration is needed and the tab is saved without
   it next time. An element's `locked` is dropped too ([below](#element-locking-again)).
 - **Help**: Locking a Tab's old address redirects (router `legacy-help-route.ts`) to [Tabs](/help/tabs/using-tabs/).
-  Locking Elements' old address redirects to [Selecting Elements](/help/canvas/selecting/). The marketing FAQ's "Can I stop
+  Locking Elements' old address redirects to
+  [Selecting and Grouping](/help/canvas/selecting-and-grouping/). The marketing FAQ's "Can I stop
   a finished tab being changed?" goes.
 - **Share roles**: nothing changes in who may do what. The rules that turned on a tab lock go: a locked tab no longer
   makes an Editor read-only, and a Participant swings any Door ([Share roles](../013-workspace/share-roles.md)).
@@ -275,17 +276,18 @@ them") is gone (owner, 2026-11-30). A Space's pieces are the share roles' to pro
 
 - **Gone from every surface**: the selection toolbar's and the multi-selection toolbar's **Lock** button, the
   element and selection menus' **Lock** row, the Locked element menu and its **Unlock**, the canvas menu's
-  **Unlock All Elements**, the hover padlock on a locked element, `Cmd+Shift+L` / `Ctrl+Shift+L` and its row in
-  Keyboard Shortcuts, and the help article Locking Elements.
+  **Unlock All Elements**, the hover padlock on a locked element, `Cmd+Shift+L` / `Ctrl+Shift+L` (left to the
+  browser), and the help article Locking Elements.
 - **No pass-through**: nothing about an element sends a press, a double-click or a finger to the canvas. Every
   element selects, moves, resizes, turns, deletes and edits as any other, a marquee and Select All pick it up, Tab
-  traversal reaches it, and a room's move carries what stands in it.
+  traversal reaches it, and a room's move carries what stands in it. Grass, which the templates had locked, is never
+  carried by a room it lies under ([Office](../009-elements/office.md) "A Room carries what is in it").
 - **A stored lock reads as unlocked**: `dropRetiredLocks` and `dropRetiredElementLocks`
   (`packages/document/src/retired-locks.ts`) drop an element's `locked` beside the tab's own, in the stored-element
   migration that every stored and incoming tab, a peer's element, a paste and a file run. The field is dropped when
   a tab loads, so it is saved without it next time; no data migration is needed. It leaves every element type, the
   OpenAPI element schemas and the document views (no `locked` flag after `alt=`); an edit operation that names it
-  sets nothing that survives the next read.
+  is refused as `unknown_field`.
 - **Templates**: no template's Grass starts locked (`lockGrounds` is gone from `packages/templates`).
 - **Telemetry**: `Element Locked` and `Element Unlocked` are no longer sent, and the site's chart for them goes.
 - **Kept**: the concurrent-selection lock ("In use by <name>", `LockedElementMenu` in `packages/workbench`) and

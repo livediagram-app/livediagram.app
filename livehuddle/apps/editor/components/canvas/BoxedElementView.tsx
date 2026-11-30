@@ -23,7 +23,6 @@ import {
   rotationOf,
   finishSplitsFace,
   faceFinishOf,
-  isLocked,
 } from '@livehuddle/document';
 import { renderLabel } from '@/components/canvas/element-labels';
 import { ElementFaceRouter } from '@/components/canvas/ElementFaceRouter';
@@ -47,11 +46,7 @@ import { FaceFinishProvider } from '@liveworkspace/workbench/components/canvas/C
 import { useFaceFinishPass } from '@liveworkspace/workbench/components/canvas/useFaceFinishPass';
 import { liveFiltersRedrawOnRepaint } from '@liveworkspace/workbench/lib/live-filter-cost';
 import { useIsSketchBackdrop } from '@liveworkspace/workbench/lib/sketch-backdrop-store';
-import {
-  LockedMark,
-  RemoteSelectorsStrip,
-  SentCardBadge,
-} from '@/components/canvas/element-badges';
+import { RemoteSelectorsStrip, SentCardBadge } from '@/components/canvas/element-badges';
 import { useBoxedElementGestures } from '@/components/canvas/useBoxedElementGestures';
 import { useBoxedElementAnimation } from '@/components/canvas/useBoxedElementAnimation';
 import { useLabelTextAnimation } from '@/components/canvas/useTextAnimation';
@@ -116,8 +111,6 @@ function BoxedElementViewImpl({
   // selection) and holds it: a Viewer's selection only shows its badge. We block select / drag / edit and show a not-allowed
   // cursor so two people don't fight over the same element.
   const remotelyLocked = remoteSelectors.some((s) => s.holds);
-  // Locked (docs/specs/008-canvas/element-locking.md): out of the pointer's reach for editing.
-  const locked = isLocked(element);
   // Clockwise rotation about the element centre. The resize handles stay
   // while rotated, turned with the box: resolveBoxedResize projects the drag
   // into the element's own frame and anchors the opposite side, it just
@@ -180,7 +173,6 @@ function BoxedElementViewImpl({
       wrapperRef,
       isEditing,
       remotelyLocked,
-      locked,
       isMultiSelected,
       isSelected,
       onShiftSelect,
@@ -194,16 +186,13 @@ function BoxedElementViewImpl({
 
   // A label being typed wears the text cursor and rises; a path in its edit mode does neither.
   const editLook = editingLook(isEditing);
-  // A locked element wears the canvas's cursor: a press on it is a press on the canvas.
-  const cursor = locked
-    ? ''
-    : remotelyLocked
-      ? 'cursor-not-allowed'
-      : editLook.textCursor
-        ? 'cursor-text'
-        : !movable
-          ? 'cursor-default'
-          : 'cursor-move';
+  const cursor = remotelyLocked
+    ? 'cursor-not-allowed'
+    : editLook.textCursor
+      ? 'cursor-text'
+      : !movable
+        ? 'cursor-default'
+        : 'cursor-move';
 
   // When at least one remote participant has selected this element, the
   // border / stroke colour is overridden with the first remote selector's
@@ -305,8 +294,6 @@ function BoxedElementViewImpl({
     <div
       ref={wrapperRef}
       data-element-id={element.id}
-      // Locked (docs/specs/008-canvas/element-locking.md): the canvas takes a press that lands on it.
-      data-element-locked={locked ? '' : undefined}
       // What a click on it means in Avatar mode (docs/specs/008-canvas/avatar-mode.md "Clicking a piece";
       // lib/avatar-click-intent ELEMENT_KIND_ATTR).
       data-element-kind={elementClickKind(element)}
@@ -487,7 +474,6 @@ function BoxedElementViewImpl({
           a brand ring + a translucent band on the side the icon will
           land. Cleared on drop / drag-leave. */}
 
-      {locked ? <LockedMark /> : null}
       {remoteSelectors.length > 0 ? <RemoteSelectorsStrip selectors={remoteSelectors} /> : null}
       <SentCardBadge elementId={element.id} />
 

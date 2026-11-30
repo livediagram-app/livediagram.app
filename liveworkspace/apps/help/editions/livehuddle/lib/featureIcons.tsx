@@ -252,14 +252,6 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M20 16v4.5M18 18.5l2 2 2-2" />
     </Glyph>
   ),
-  // A padlock: an element held in place (docs/specs/008-canvas/element-locking.md).
-  locking: (
-    <Glyph>
-      <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
-      <path d="M8 10.5V7.5a4 4 0 018 0v3" />
-      <path d="M12 14.5v2.5" />
-    </Glyph>
-  ),
   'selecting-and-grouping': (
     <Glyph>
       <path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3" />

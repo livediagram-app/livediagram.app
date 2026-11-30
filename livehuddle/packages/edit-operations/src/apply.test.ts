@@ -48,15 +48,11 @@ describe('applyEditOperations', () => {
     expect(refused(run(operations)).code).toBe('too_large');
   });
 
-  // docs/specs/008-canvas/element-locking.md "Agents and the API": a lock guards the pointer, never an agent's edit,
-  // and a tab's own lock (gone, not-in-livehuddle.md "Element and Tab Locking") refuses nothing either.
-  it('applies to a tab and an element saved locked as to any other', () => {
+  // A tab's own lock (gone, not-in-livehuddle.md "Element and Tab Locking") refuses nothing, and an element's lock is
+  // gone too ("Element locking, again"): `locked` is no field an operation may name.
+  it('applies to a tab saved locked as to any other', () => {
     const flow = checkoutFlow();
-    const tab = {
-      ...flow,
-      locked: true,
-      elements: flow.elements.map((el) => (el.id === 'n4' ? { ...el, locked: true } : el)),
-    } as Tab;
+    const tab = { ...flow, locked: true } as Tab;
     const { tab: next } = applied(
       run([set('n4', { label: 'x' }), { op: 'rm', target: 'n3' }], tab),
     );
@@ -64,11 +60,8 @@ describe('applyEditOperations', () => {
     expect(next.elements.some((el) => el.id === 'n3')).toBe(false);
   });
 
-  it('locks with `locked: true` and unlocks with null', () => {
-    const { tab: locked } = applied(run([set('n4', { locked: true })]));
-    expect(locked.elements.find((el) => el.id === 'n4')).toMatchObject({ locked: true });
-    const { tab: unlocked } = applied(run([set('n4', { locked: null })], locked));
-    expect(unlocked.elements.find((el) => el.id === 'n4')).not.toHaveProperty('locked');
+  it('refuses `locked` as an unknown field', () => {
+    expect(refused(run([set('n4', { locked: true })])).code).toBe('unknown_field');
   });
 
   describe('invariants', () => {

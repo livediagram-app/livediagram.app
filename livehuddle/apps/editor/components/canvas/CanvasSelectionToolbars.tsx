@@ -206,7 +206,6 @@ export function CanvasSelectionToolbars({
             }
             settingsLabel={selected ? `${elementKindLabel(selected)} Settings` : undefined}
             onDelete={readOnly ? undefined : onDeleteSelected}
-            onLock={editable ? props.onLockSelected : undefined}
             onOpenContextMenu={
               !editable || (selected && onOpenElementTools)
                 ? undefined
@@ -266,7 +265,6 @@ export function CanvasSelectionToolbars({
               onDelete={props.onDeleteMultiSelected}
               onFilter={readOnly ? undefined : props.onFilterMultiSelected}
               onExport={props.onExportMultiSelected}
-              onLock={readOnly ? undefined : props.onLockSelected}
               onTurn={multiTurns ? onTurnSelected : undefined}
               onOpenContextMenu={readOnly ? undefined : onOpenMultiContextMenu}
             />

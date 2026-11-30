@@ -7,7 +7,6 @@ import { ROOM_BACK_FACE, ROOM_WALL, officeFootprint } from '@livehuddle/avatar/o
 import {
   freeWallSpot,
   isGlassRoom,
-  isLocked,
   isOutlinedRoom,
   modelBackInset,
   mountsOnWall,
@@ -72,7 +71,7 @@ export function roomClampMove(
   el: Element,
   rooms: readonly ShapeElement[],
 ): { dx: number; dy: number } | null {
-  if (!snapsToWalls(el) || el.type !== 'shape' || isLocked(el)) return null;
+  if (!snapsToWalls(el) || el.type !== 'shape') return null;
   const centre = { x: el.x + el.width / 2, y: el.y + el.height / 2 };
   const room = rooms.find((r) => r.id !== el.id && onFloorOf(r, centre));
   if (!room) return null;

@@ -510,10 +510,9 @@ export { dropRetiredVote } from './retired-vote';
 // The retired Session strip's tab timer, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "The Session
 // strip's Timer").
 export { dropRetiredTimer } from './retired-timer';
-// The retired tab lock, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab Locking").
-export { dropRetiredLocks } from './retired-locks';
-// Element locking (docs/specs/008-canvas/element-locking.md).
-export { isLocked, lockedElementIds, withLock } from './element-lock';
+// The retired tab and element locks, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "Element and
+// Tab Locking").
+export { dropRetiredElementLocks, dropRetiredLocks } from './retired-locks';
 export { dropRetiredDoorSwing } from './retired-door-swing';
 // The retired texts and sticky notes, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "The Write
 // category").

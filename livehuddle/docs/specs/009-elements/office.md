@@ -162,7 +162,8 @@ Four walls round a floor, with a doorway; its name shows on the Room Signs an Ed
     no floor (hung on the outside of a wall, or in a back wall's band), and its Doors and Windows as before
     ([Room Builder](room-builder.md) "It rides its room");
   - **its signs**: a Room Sign on one of its walls rides its room even when it hangs outside, over a corridor's floor.
-  - **Not carried**: a piece that only overlaps the edge (its centre outside the floor) stays put. Carried pieces keep their place on
+  - **Not carried**: a piece that only overlaps the edge (its centre outside the floor) stays put, and so does
+    **Grass**, the ground the plan stands on (a room on a lawn moves over it, never with it). Carried pieces keep their place on
     their walls: they are moved, never snapped onto another wall as a dragged wall piece is. What rides is worked out
     as the press starts, never stored (`withCarriedContents` in `@livehuddle/document`).
   - **A copy brings them too** (the owner, 2026-11-28): duplicating a Room, a Corridor or an Office Pod (Duplicate,

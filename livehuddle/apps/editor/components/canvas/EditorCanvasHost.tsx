@@ -39,7 +39,6 @@ export function EditorCanvasHost() {
   const {
     activeTab,
     activeTabLoadState,
-    lockSelected,
     turnSelected,
 
     addAvatar,
@@ -375,7 +374,6 @@ export function EditorCanvasHost() {
         // selection popover stands down (see deriveCanvasSelection).
         elementMenuOpen={contextMenu?.mode === 'element'}
         onDuplicateSelected={duplicateSelected}
-        onLockSelected={can.level === 'edit' ? lockSelected : undefined}
         onTurnSelected={can.level === 'edit' ? turnSelected : undefined}
         tabLoadState={tabLoadState}
         onRetryTabLoad={retryActiveTabLoad}

@@ -383,10 +383,6 @@ export function EditorView() {
             // Paste straight from the empty-canvas right-click (docs/specs/008-canvas/canvas-and-palette.md).
             onPaste: () => pasteFromClipboard(),
             canPaste: hasClipboard,
-            // Unlock All Elements (docs/specs/008-canvas/element-locking.md): an Editor's, while any is locked.
-            ...(ctx.can.level === 'edit' && ctx.lockedIds.size > 0
-              ? { unlockAll: { count: ctx.lockedIds.size, onUnlock: ctx.unlockAll } }
-              : {}),
           }}
         />
       </AreaErrorBoundary>

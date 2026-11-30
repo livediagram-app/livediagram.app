@@ -84,13 +84,13 @@ afterEach(() => {
 describe('dragging a room', () => {
   const room = at('room', 'room', 0, 0, { width: 600, height: 400, roomDoor: 'none' });
   const desk = at('desk', 'desk', 200, 150);
-  const locked = at('plant', 'locked', 100, 150, { locked: true });
+  const lawn = at('grass', 'lawn', 100, 150);
   const edge = at('plant', 'edge', 580, 200, { width: 60, height: 60 });
   // A clock hung on the outside of the right wall (its line x 595).
   const clock = at('world-clock', 'clock', 600, 150, { width: 40, height: 40 });
 
-  it('carries what is in it and on its walls, and leaves a locked or edge piece', () => {
-    const h = harness([room, desk, locked, edge, clock]);
+  it('carries what is in it and on its walls, and leaves the Grass or an edge piece', () => {
+    const h = harness([room, desk, lawn, edge, clock]);
     const clockAt = h.where('clock');
     h.drag('room', 80, 40);
     // However the room snapped, what it carries moved exactly as it did.
@@ -99,12 +99,12 @@ describe('dragging a room', () => {
     expect(h.where('desk')).toEqual({ x: 200 + dx, y: 150 + dy });
     // Moved with its wall, never sent to the wall the pointer aims at.
     expect(h.where('clock')).toEqual({ x: clockAt.x + dx, y: clockAt.y + dy });
-    expect(h.where('locked')).toEqual({ x: 100, y: 150 });
+    expect(h.where('lawn')).toEqual({ x: 100, y: 150 });
     expect(h.where('edge')).toEqual({ x: 580, y: 200 });
   });
 
   it('is unlike dragging a piece, which carries nothing', () => {
-    const h = harness([room, desk, locked, edge, clock]);
+    const h = harness([room, desk, lawn, edge, clock]);
     h.drag('edge', 80, 40);
     expect(h.where('desk')).toEqual({ x: 200, y: 150 });
     expect(h.where('room')).toEqual({ x: 0, y: 0 });

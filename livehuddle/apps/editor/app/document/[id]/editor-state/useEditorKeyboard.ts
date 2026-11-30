@@ -2,7 +2,6 @@
 
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { dropsOnTap } from '@/lib/draw-mode';
-import { selectAllIds } from '@/lib/select-all-ids';
 import { useEditorKeyboardShortcuts } from '@/hooks/canvas/useEditorKeyboardShortcuts';
 import type { EditorSelectionSlice } from './useEditorSelection';
 import type { EditorDialogsSlice } from './useEditorDialogs';
@@ -32,7 +31,7 @@ export function useEditorKeyboard({
   fromInteraction,
 }: {
   fromSelection: EditorSelectionSlice;
-  fromStyle: Pick<EditorStyleSlice, 'lockSelected' | 'turnSelected'>;
+  fromStyle: Pick<EditorStyleSlice, 'turnSelected'>;
   fromDialogs: EditorDialogsSlice;
   fromTools: EditorToolsSlice;
   fromCollaboration: EditorCollaborationSlice;
@@ -89,7 +88,7 @@ export function useEditorKeyboard({
       return true;
     },
     onSelectAll: () => {
-      const allIds = selectAllIds(activeTab);
+      const allIds = new Set(activeTab.elements.map((el) => el.id));
       if (allIds.size === 0) return;
       setSelectedId(null);
       setMultiSelectedIds(allIds);
@@ -112,8 +111,6 @@ export function useEditorKeyboard({
         deleteSelected();
       }
     },
-    // Cmd/Ctrl+Shift+L locks the selection (docs/specs/008-canvas/element-locking.md "Locking").
-    onLockSelection: fromStyle.lockSelected,
     onTurnSelection: fromStyle.turnSelected,
     onFitToScreen: fitToScreen,
     onDeselect: () => {

@@ -11,7 +11,7 @@ let isReadOnly = false;
 const tabElements = [
   { ...createShape('room', 0, 0), id: 'room' },
   { ...createShape('plant', 200, 0), id: 'plant' },
-  { ...createShape('plant', 400, 0), id: 'locked-plant', locked: true },
+  { ...createShape('plant', 400, 0), id: 'stale-plant', locked: true },
 ];
 vi.mock('@/app/document/[id]/EditorContext', () => ({
   useEditorContext: () => ({
@@ -76,10 +76,12 @@ describe('an element right-clicked', () => {
     expect(setContextMenu).not.toHaveBeenCalled();
   });
 
-  it('still opens a locked piece, to its Unlock', () => {
+  // Element locking is gone (not-in-livehuddle.md "Element locking, again"): a stray `locked` opens no Unlock, and a
+  // plant with no settings opens nothing, as any plant.
+  it('reads a stray `locked` as unlocked', () => {
     setContextMenu.mockClear();
-    useCanvasMenuProps(vi.fn()).onElementContextMenu!('locked-plant', 10, 20);
-    expect(state()).toMatchObject({ mode: 'element', elementId: 'locked-plant', tools: true });
+    useCanvasMenuProps(vi.fn()).onElementContextMenu!('stale-plant', 10, 20);
+    expect(setContextMenu).toHaveBeenCalledExactlyOnceWith(null);
   });
 
   it('opens the small menu for a Participant or a Viewer', () => {

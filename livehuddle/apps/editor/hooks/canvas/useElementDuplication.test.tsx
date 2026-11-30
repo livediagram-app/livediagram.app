@@ -172,18 +172,11 @@ describe('duplicateSelected: a Room', () => {
 describe('duplicating a room brings what it carries', () => {
   const room = shape('room', { shape: 'room', width: 480, height: 360, roomDoor: 'none' });
   const plant = shape('plant', { shape: 'plant', x: 100, y: 100, width: 40, height: 40 });
-  const locked = shape('locked', {
-    shape: 'plant',
-    x: 200,
-    y: 100,
-    width: 40,
-    height: 40,
-    locked: true,
-  });
+  const lawn = shape('lawn', { shape: 'grass', x: 200, y: 100, width: 40, height: 40 });
   const other = shape('other', { shape: 'plant', x: 900, y: 100, width: 40, height: 40 });
 
   it('in a multi-selection, copying its contents and selecting only the copies of the selection', () => {
-    let committed: Element[] = [room, plant, locked, other];
+    let committed: Element[] = [room, plant, lawn, other];
     const setMultiSelectedIds = vi.fn();
     const { result } = renderHook(() =>
       useElementDuplication({
@@ -208,7 +201,7 @@ describe('duplicating a room brings what it carries', () => {
   });
 
   it('on its own, in one commit, with only the room selected', () => {
-    let committed: Element[] = [room, plant, locked];
+    let committed: Element[] = [room, plant, lawn];
     const commit = vi.fn((m: (els: Element[]) => Element[]) => {
       committed = m(committed);
     });

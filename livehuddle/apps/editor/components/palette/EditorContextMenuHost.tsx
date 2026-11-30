@@ -61,8 +61,6 @@ export function EditorContextMenuHost() {
     commitLabel,
     addRoomSign,
     addSignsToEveryRoom,
-    lockSelected,
-    unlockElement,
   } = useEditorContext();
   // The selection the menu acts on, read from the store while a menu is open: a closed menu never
   // renders for a selection change (docs/specs/008-canvas/blueprints/selection-store.md).
@@ -167,9 +165,6 @@ export function EditorContextMenuHost() {
       activeTabId={activeTab.id}
       onResetAspectRatio={resetAspectRatioSelected}
       onSetSize={setSizeSelected}
-      // Lock and Unlock are an Editor's (docs/specs/008-canvas/element-locking.md "Share roles").
-      onLockSelection={can.level === 'edit' ? lockSelected : undefined}
-      onUnlockElement={can.level === 'edit' ? unlockElement : undefined}
       selectionElements={ctxMemberIds
         .map((id) => activeTab.elements.find((e) => e.id === id))
         .filter((e): e is NonNullable<typeof e> => e != null)}
