@@ -109,11 +109,9 @@ const rooms = (): IndoorRoom[] => [
     indoor: true,
     door: { side: 's', at: RETRO_DOOR, sign: -1 },
     pieces: [
-      // The Whiteboard on the back wall over the table, two Easel Whiteboards beside it.
-      against('whiteboard', 'n', 260, RETRO),
+      // A Small Diagram Board on the back wall over the table (docs/specs/009-elements/app-boards.md).
+      hangSized('diagram-board', 'n', 260, RETRO, 'small'),
       ...tableWithChairs(144, 240, { ends: true }),
-      standAt('whiteboard-easel', 590, 220),
-      standAt('whiteboard-easel', 590, 420),
       // The Suggestion Box for what nobody says aloud, a Floor Lamp in the corner.
       against('suggestion-box', 'e', 140, RETRO),
       against('floor-lamp', 'w', 80, RETRO),

@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type * as THREE from 'three';
 import {
+  isAppBoardShape,
   isWhiteboardShape,
   posterPicture,
   type Element,
@@ -43,7 +44,7 @@ export function posterEntries(
     // Plan Board's face is the same unlit white face with no marks (team-pieces.md "Plan Board").
     if (el?.type === 'shape' && isWhiteboardShape(el.shape))
       out.set(id, { corners, imageId: null, marks: el.whiteboardMarks ?? NO_MARKS, hint: true });
-    else if (el?.type === 'shape' && el.shape === 'plan-board')
+    else if (el?.type === 'shape' && isAppBoardShape(el.shape))
       out.set(id, { corners, imageId: null, marks: NO_MARKS });
     else out.set(id, { corners, imageId: posterPicture(el) });
   }

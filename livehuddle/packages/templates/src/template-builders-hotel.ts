@@ -128,11 +128,11 @@ const LOBBY_ROOMS: IndoorRoom[] = [
       { side: 'e', at: 400 },
     ],
     pieces: [
-      // The print corner on the back wall, two desks below it with a Desk Lamp each, the Whiteboard on the Ballroom's
-      // wall, and the meeting table under the Screen.
+      // The print corner on the back wall, two desks below it with a Desk Lamp each, the Diagram Board on the
+      // Ballroom's wall, and the meeting table under the Screen.
       { kind: 'copier', x: 40, y: 40 },
       { kind: 'printer', x: 170, y: 44 },
-      against('whiteboard', 'w', 220, BUSINESS),
+      hangSized('diagram-board', 'w', 220, BUSINESS, 'small'),
       { kind: 'desk', x: 120, y: 300, facing: 'n' },
       { kind: 'desk', x: 256, y: 300, facing: 'n' },
       standAt('desk-lamp', 210, 340),

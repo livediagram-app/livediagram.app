@@ -21,7 +21,12 @@ const WALL_MOUNTED: ReadonlySet<string> = new Set([
   'dartboard',
   'calendar-wall',
   'photo-wall',
+  // The app boards (docs/specs/009-elements/app-boards.md "Sizes"): every one hangs on its wall.
+  'diagram-board',
   'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   'poster',
   'hand-dryer',
 ]);

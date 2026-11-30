@@ -73,13 +73,13 @@ const island = (x: number, y: number): OfficePiece[] => four('desk', x, y);
 const poster = (at: number, box: { w: number; h: number }): OfficePiece =>
   against('poster', 'n', at, box, { variant: 'small-portrait' });
 
-// A meeting room: a table with a Table Lamp, a Screen, a Whiteboard and a Clock on the back wall and a plant, its door
-// in the bottom wall.
+// A meeting room: a table with a Table Lamp, a Screen, a Diagram Board and a Clock on the back wall and a plant, its
+// door in the bottom wall.
 function meetingRoom(name: string, x: number, y: number, w: number): IndoorRoom {
   const box = { w, h: 360 };
   const wide = w > 600;
-  // A wide room has the window beside its boards and the table right of them; a narrow one puts the Whiteboard first,
-  // the table beside it and a small Screen and the Clock over the table.
+  // A wide room has the window beside its boards and the table right of them; a narrow one puts the Diagram Board
+  // first, the table beside it and a small Screen and the Clock over the table.
   const tableX = wide ? w - 272 : 176;
   return {
     name,
@@ -96,11 +96,11 @@ function meetingRoom(name: string, x: number, y: number, w: number): IndoorRoom 
       ...(wide
         ? [
             { kind: 'screen' as const, x: 24, y: 44, w: 110 },
-            against('whiteboard', 'n', 240, box),
+            hangSized('diagram-board', 'n', 240, box, 'small'),
             against('world-clock', 'n', 376, box),
           ]
         : [
-            { ...against('whiteboard', 'n', 95, box), w: 150 },
+            { ...hangSized('diagram-board', 'n', 95, box, 'small'), w: 150 },
             hangSized('screen', 'n', 280, box, 'monitor'),
             against('world-clock', 'n', 370, box),
           ]),

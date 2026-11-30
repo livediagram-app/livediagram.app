@@ -358,9 +358,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
         art: <TeamPiecesArt />,
         href: '/help/palette/virtual-office/',
         group: 'Run the room',
-        title: 'Whiteboards and a plan board',
+        title: 'A board for every app',
         description:
-          'Draw together on a Whiteboard on the wall or an Easel Whiteboard on its stand, each stroke landing live for everyone with it open. Put up a Plan Board to show a liveplanner board live on the wall, and a Focus Light on a desk glows red while whoever sits there is heads down.',
+          'Hang a board on the wall for any of the other apps to show a canvas, a plan, a document, a design or a knowledgebase page live, each person seeing it with their own access. And a Focus Light on a desk glows red while whoever sits there is heads down.',
       },
       {
         art: <FacilitatorArt />,

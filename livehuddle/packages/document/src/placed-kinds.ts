@@ -6,6 +6,7 @@ import { isSeatingShape } from '@livehuddle/avatar/office-geometry';
 import { isGridOfficeShape, isLongTable } from './office';
 import { isFixedSizeShape } from './selection-mode';
 import { takesTypedLabel } from './typed-label';
+import { isAppBoardShape } from './team-utility-kinds';
 
 /**
  * Pieces that are PLACED, not sized (docs/specs/010-palette/palette-drag-ghost.md "Placed pieces preview
@@ -64,6 +65,8 @@ export function isFixedSizeElement(el: {
   if (el.shape === 'screen') return false;
   // A Poster is any size of frame (docs/specs/009-elements/poster.md "The piece").
   if (el.shape === 'poster') return false;
+  // An app board resizes between its bounds (docs/specs/009-elements/app-boards.md "Sizes").
+  if (isAppBoardShape(el.shape)) return false;
   return isPlacedShape(el.shape);
 }
 

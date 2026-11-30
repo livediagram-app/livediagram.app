@@ -185,12 +185,16 @@ A small status light for a desk: a round walnut base, a short brass stem and a f
 
 ## Plan Board
 
+The liveplanner one of the [App boards](app-boards.md) (owner, 2026-11-30: "a different type of board for each of our
+apps"): its sizes, its logo with no plan chosen, New Plan and the Meet category's Boards group are that spec's; the
+rest of this section is every board's, in its own app's words.
+
 A team's plan on the office wall: an aluminium-framed whiteboard with a marker tray, the liveplanner mark and **Plan
 Board** in its header strip, and below it a liveplanner board, its columns and its cards' titles, live.
 
 - **Placed as a Screen is** ([Screen](screen-and-room-sign.md#screen)): it hangs on the nearest wall, its back to it,
-  at 320 × 200, its proportions kept as every piece's are (sized like the Calendar Wall, with no size range of its
-  own). Never blocks walking, never a destination, takes no label.
+  at 320 × 200 (the Medium; [App boards "Sizes"](app-boards.md#sizes) has the Small, Large and Wall), its proportions
+  kept. Never blocks walking, never a destination, takes no label.
 - **Kept when a tab is read back.** It shares its kind, `plan-board`, with the board the retired Plan mode drew; the
   stored-tab migration drops only that old board, the one carrying Plan's `planBoard` columns or standing on a tab that was Plan's, so a saved Plan Board
   stays on its wall after a reload.
@@ -219,10 +223,10 @@ Board** in its header strip, and below it a liveplanner board, its columns and i
     Opened large it offers **Request Access** (signed in) and **Open in liveplanner**, as every live embed does.
   - **In the Trash or gone**: **No Longer There**; a failure: **Couldn't show it just now**, with **Try Again** opened
     large.
-  - **No plan chosen**: the still and **No Plan Yet**, for everyone (an Editor chooses one from the menu; the face
+  - **No plan chosen**: the liveplanner logo on the white face ([App boards "The face"](app-boards.md#the-face)), for everyone (an Editor chooses one from the menu; the face
     never reads the session's role, so it never redraws with the editor). Pressed while walking it opens in the
     [reader](../008-canvas/avatar-mode.md#the-reader) titled **Plan Board**, under the Plan Board's own illustrated
-    header (a framed board of three columns of card bars, one card in the accent; `plan-board-hero-art.tsx`) with
+    header (a framed board of three columns of card bars, one card in the accent; `app-board-hero-art.tsx`) with
     the line "A plan from liveplanner, live on the wall once an Editor chooses one.", over a copy of its face.
 - **Live by push, never polled.** The frame is liveplanner's own live board, joined to the plan's realtime room, so a
   card moved or renamed reaches the wall as its people make it. livehuddle asks nothing on a timer. It goes live only

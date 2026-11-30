@@ -46,7 +46,11 @@ const IN_PLACE = [
   'calendar-wall',
   'suggestion-box',
   'signpost',
+  'diagram-board',
   'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   'whiteboard',
   'whiteboard-easel',
 ];

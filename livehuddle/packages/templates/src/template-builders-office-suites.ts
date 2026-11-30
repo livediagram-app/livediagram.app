@@ -28,8 +28,8 @@ const suiteRoomX = (i: number) => 60 + i * (SUITE_ROOM_W - 10);
 const DEBRIEF_X = suiteRoomX(2);
 
 // An interview room: a table for the candidate and the panel, a Screen on the back wall for a portfolio or a coding
-// exercise (docs/specs/009-elements/screen-and-room-sign.md), a Whiteboard on its right wall for a system design
-// question (whiteboard.md), a Timer to keep the question to time, and its walls keeping the call to the room
+// exercise (docs/specs/009-elements/screen-and-room-sign.md), a Diagram Board on its right wall for a system design
+// question (app-boards.md), a Timer to keep the question to time, and its walls keeping the call to the room
 // (docs/specs/012-collaboration/meeting-rooms-and-stage.md "Rooms are calls").
 const interviewRoom = (
   name: string,
@@ -48,7 +48,7 @@ const interviewRoom = (
   pieces: [
     { kind: 'screen', x: SUITE_ROOM_W / 2 - 60, y: 4, w: 120 },
     { kind: 'meeting-table', x: SUITE_ROOM_W / 2 - 116, y: 110 },
-    { kind: 'whiteboard', x: SUITE_ROOM_W - 15 - 120, y: 200, w: 120 },
+    { kind: 'diagram-board', x: SUITE_ROOM_W - 15 - 120, y: 200, w: 120, variant: 'small' },
     { kind: 'timer', x: 420, y: 300 },
     { kind: 'plant', x: 24, y: 52 },
     { kind: 'plant', x: SUITE_ROOM_W - 80, y: 52 },
@@ -85,9 +85,9 @@ const SUITE_ROOMS: IndoorRoom[] = [
       { kind: 'meeting-table', x: DEBRIEF_W / 2 - 116, y: 120 },
       // A Timer to keep the debrief short (docs/specs/009-elements/timer-and-stopwatch.md).
       { kind: 'timer', x: DEBRIEF_W - 150, y: 96 },
-      // The water cooler on the left wall, clear of the table's chairs, a Whiteboard on the right.
+      // The water cooler on the left wall, clear of the table's chairs, a Diagram Board on the right.
       { kind: 'water-cooler', x: 12, y: 150, facing: 'w' },
-      { kind: 'whiteboard', x: DEBRIEF_W - 15 - 140, y: 240, w: 140 },
+      { kind: 'diagram-board', x: DEBRIEF_W - 15 - 140, y: 240, w: 140, variant: 'small' },
     ],
   },
 ];
@@ -190,9 +190,9 @@ const LOUNGE_ROOMS: IndoorRoom[] = [
       { kind: 'meeting-table', x: 100, y: 160, variant: 'long' },
       { kind: 'plant', x: 24, y: 52 },
       { kind: 'plant', x: 700, y: 52 },
-      // A Whiteboard on the right wall, a Drinks Cabinet on the left for the client, and a Floor Lamp in each front
+      // A Diagram Board on the right wall, a Drinks Cabinet on the left for the client, and a Floor Lamp in each front
       // corner (docs/specs/012-collaboration/immersive-templates.md "Client Lounge").
-      { kind: 'whiteboard', x: 760 - 15 - 140, y: 380, w: 140 },
+      { kind: 'diagram-board', x: 760 - 15 - 140, y: 380, w: 140, variant: 'small' },
       against('drinks-cabinet', 'w', 380, BOARDROOM),
       standAt('floor-lamp', 150, 452),
       standAt('floor-lamp', 540, 452),
@@ -210,12 +210,11 @@ const LOUNGE_ROOMS: IndoorRoom[] = [
     glass: true,
     door: { side: 's', at: 280, sign: 1, variant: 'sliding' },
     pieces: [
-      // The client's project on a Plan Board beside the Screen (team-pieces.md "Plan Board"), an Easel Whiteboard by
-      // the table to sketch on, and a Floor Lamp in each front corner.
+      // The client's project on a Plan Board beside the Screen (team-pieces.md "Plan Board"), and a Floor Lamp in each
+      // front corner.
       { kind: 'plan-board', x: 70, y: 4, w: 180 },
       { kind: 'screen', x: 300, y: 4, w: 160 },
       { kind: 'meeting-table', x: 164, y: 130 },
-      standAt('whiteboard-easel', 476, 280),
       { kind: 'plant', x: 480, y: 52 },
       standAt('floor-lamp', 50, 372),
       standAt('floor-lamp', 510, 372),

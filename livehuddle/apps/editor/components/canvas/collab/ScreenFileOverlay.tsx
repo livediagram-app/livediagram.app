@@ -22,7 +22,7 @@ import { useDeferredAuth } from '@liveworkspace/workbench/components/providers/d
 import { ReaderShell } from './ReaderShell';
 import { SCREEN_FRAME_SANDBOX } from './ScreenFileFace';
 import { screenWords } from './screen-words';
-import type { OverlayWords } from './plan-board-words';
+import type { OverlayWords } from './app-board-words';
 
 const OpenGlyph = lucideGlyph(lucideExternalLink, 15);
 const ShowGlyph = lucideGlyph(lucidePresentation, 15);

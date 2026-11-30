@@ -150,7 +150,7 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'meeting',
     label: 'Meet',
     description:
-      'What a meeting room and a team need: a screen on the wall, a sign by its door, a notice board, a whiteboard to sketch on, a clock, a calendar wall, a suggestion box, a team photo wall, a poster, a timer and a stopwatch.',
+      'What a meeting room and a team need: a screen on the wall, a sign by its door, a notice board, boards showing files from the other apps, a clock, a calendar wall, a suggestion box, a team photo wall, a poster, a timer and a stopwatch.',
     tagline: 'Share on the wall, knock at the door.',
     icon: <ScreenIcon size={18} />,
     band: ACTIVITY_BAND,

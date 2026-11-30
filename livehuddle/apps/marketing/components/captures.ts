@@ -68,7 +68,7 @@ export const CAPTURES = {
   river: { ...CARD, alt: 'The river, its bridges and the road through Riverside Town.' },
   'team-pieces': {
     ...CARD,
-    alt: 'The Meet flyout: the Whiteboard, the Plan Board and the Focus Light.',
+    alt: 'The Meet flyout: the boards for the walls and the Focus Light.',
   },
   social: { ...CARD, alt: 'The Play flyout: the games and the social pieces.' },
 } satisfies Record<string, Capture>;

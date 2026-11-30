@@ -107,13 +107,12 @@ describe('the Training Room', () => {
   const { inRoom } = site('training-room');
   it('hangs a Large Screen behind the stage and dresses its walls', () => {
     expect(inRoom('Training Room', 'screen', 'large')).toBe(1);
-    expect(inRoom('Training Room', 'whiteboard')).toBe(1);
+    expect(inRoom('Training Room', 'diagram-board', 'small')).toBe(1);
     expect(inRoom('Training Room', 'plan-board')).toBe(1);
     expect(inRoom('Training Room', 'poster')).toBe(2);
     expect(inRoom('Training Room', 'world-clock')).toBe(1);
   });
-  it('stands an Easel Whiteboard by each table, a Coat Rack and a Floor Lamp in each back corner', () => {
-    expect(inRoom('Training Room', 'whiteboard-easel')).toBe(4);
+  it('stands a Coat Rack and a Floor Lamp in each back corner', () => {
     expect(inRoom('Training Room', 'coat-rack')).toBe(1);
     expect(inRoom('Training Room', 'floor-lamp')).toBe(2);
   });
@@ -123,7 +122,7 @@ describe('the Classroom', () => {
   const { inRoom } = site('classroom');
   it('gives the classroom its teacher’s lamp, its boards, posters, shelves and class pet', () => {
     expect(inRoom('Classroom', 'desk-lamp')).toBe(1);
-    expect(inRoom('Classroom', 'whiteboard')).toBe(1);
+    expect(inRoom('Classroom', 'diagram-board', 'small')).toBe(1);
     expect(inRoom('Classroom', 'plan-board')).toBe(1);
     expect(inRoom('Classroom', 'calendar-wall')).toBe(1);
     expect(inRoom('Classroom', 'poster')).toBe(4);
@@ -143,9 +142,8 @@ describe('the Classroom', () => {
 
 describe('the Hackathon Hall', () => {
   const { inRoom } = site('hackathon-hall');
-  it('puts an easel between each pair of team tables, the Plan Board, a Clock and Posters on the floor', () => {
+  it('puts the Plan Board, a Clock and Posters on the floor', () => {
     expect(inRoom('Hack Floor', 'meeting-table')).toBe(6);
-    expect(inRoom('Hack Floor', 'whiteboard-easel')).toBe(3);
     expect(inRoom('Hack Floor', 'plan-board')).toBe(1);
     expect(inRoom('Hack Floor', 'world-clock')).toBe(1);
     expect(inRoom('Hack Floor', 'poster')).toBe(4);
@@ -156,8 +154,8 @@ describe('the Hackathon Hall', () => {
     expect(inRoom('Main Stage', 'screen')).toBe(2);
     expect(inRoom('Main Stage', 'screen', 'cinema')).toBe(1);
   });
-  it('gives the Mentor Room a Whiteboard, the Nap Room a nook, and the Snack Bar a kitchen', () => {
-    expect(inRoom('Mentor Room', 'whiteboard')).toBe(1);
+  it('gives the Mentor Room a Diagram Board, the Nap Room a nook, and the Snack Bar a kitchen', () => {
+    expect(inRoom('Mentor Room', 'diagram-board', 'small')).toBe(1);
     expect(inRoom('Nap Room', 'reading-nook')).toBe(1);
     expect(inRoom('Nap Room', 'bean-bag')).toBe(3);
     expect(inRoom('Nap Room', 'floor-lamp')).toBe(1);
@@ -183,8 +181,8 @@ describe('the Expo Hall', () => {
     expect(inRoom('Speaker Lounge', 'bookshelf')).toBe(1);
     expect(inRoom('Speaker Lounge', 'floor-lamp')).toBe(2);
     expect(inRoom('Speaker Lounge', 'rug', 'persian')).toBe(1);
-    expect(inRoom('Speaker Lounge', 'whiteboard')).toBe(1);
-    expect(inRoom('Meeting Room', 'whiteboard')).toBe(1);
+    expect(inRoom('Speaker Lounge', 'diagram-board', 'small')).toBe(1);
+    expect(inRoom('Meeting Room', 'diagram-board', 'small')).toBe(1);
   });
   it('opens onto a forecourt with a Road, two Food Trucks, a Bus Stop and four Street Lamps', () => {
     expect(outdoors('road')).toBe(1);

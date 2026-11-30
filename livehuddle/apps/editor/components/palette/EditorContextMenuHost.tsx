@@ -47,7 +47,7 @@ export function EditorContextMenuHost() {
     setStageSelected,
     setPadReceptionistSelected,
     setScreenSourceSelected,
-    setPlanBoardSourceOf,
+    setAppBoardSourceOf,
     setJukeboxSourceSelected,
     setWindowViewSelected,
     applyElementDelta,
@@ -151,7 +151,7 @@ export function EditorContextMenuHost() {
       onSetStage={setStageSelected}
       onSetPadReceptionist={setPadReceptionistSelected}
       onSetScreenSource={setScreenSourceSelected}
-      onSetPlanBoardSource={setPlanBoardSourceOf}
+      onSetAppBoardSource={setAppBoardSourceOf}
       onSetJukeboxSource={setJukeboxSourceSelected}
       onSetWindowView={setWindowViewSelected}
       onClearArcadeScores={can.level === 'edit' ? clearArcadeScores : undefined}

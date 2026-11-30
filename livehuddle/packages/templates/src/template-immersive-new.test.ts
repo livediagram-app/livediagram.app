@@ -97,8 +97,7 @@ const PROMISED: Record<NewKind, Record<string, Record<string, number>>> = {
       poster: 4,
     },
     'Retro Room': {
-      whiteboard: 1,
-      'whiteboard-easel': 2,
+      'diagram-board:small': 1,
       'meeting-table': 1,
       'suggestion-box': 1,
       'floor-lamp': 1,
@@ -128,7 +127,7 @@ const PROMISED: Record<NewKind, Record<string, Record<string, number>>> = {
     '1. Meet the Team': { 'photo-wall': 2, sofa: 1, chair: 2, 'floor-lamp': 1, 'notice-board': 1 },
     '2. How We Work': {
       'plan-board': 1,
-      whiteboard: 1,
+      'diagram-board:small': 1,
       'meeting-table': 1,
       'table-lamp': 1,
       'notice-board': 1,
@@ -272,8 +271,7 @@ const PROMISED: Record<NewKind, Record<string, Record<string, number>>> = {
     },
     'Workshop Room': {
       'plan-board': 1,
-      whiteboard: 1,
-      'whiteboard-easel': 2,
+      'diagram-board:small': 1,
       'meeting-table:long': 1,
       'table-lamp': 1,
       timer: 1,
@@ -312,7 +310,7 @@ const PROMISED: Record<NewKind, Record<string, Record<string, number>>> = {
     ...Object.fromEntries(
       [1, 2, 3, 4].map((n) => [
         `Interview ${n}`,
-        { 'meeting-table': 1, timer: 1, whiteboard: 1, 'room-sign': 1 },
+        { 'meeting-table': 1, timer: 1, 'diagram-board:small': 1, 'room-sign': 1 },
       ]),
     ),
     'Waiting Lounge': {

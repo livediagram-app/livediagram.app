@@ -12,6 +12,7 @@ import {
   type ShapeElement,
 } from '@livehuddle/document';
 import { against, standAt } from './template-3d-place';
+import { hangSized } from './template-place-parts';
 import { arrival } from './template-arrival';
 import type { TemplateNote } from './template-notes';
 import { officePlan, type OfficePiece, type OfficeRoom } from './template-office-parts';
@@ -177,8 +178,8 @@ export function buildCoworkingSpace(cx: number, cy: number): Element[] {
       pieces: [
         { kind: 'screen', x: 120, y: 4, w: 120 },
         { kind: 'meeting-table', x: 64, y: 96 },
-        // An Easel Whiteboard beside the table, to sketch on (docs/specs/009-elements/whiteboard.md).
-        standAt('whiteboard-easel', 310, 300),
+        // A Small Diagram Board on the right wall beside the table (docs/specs/009-elements/app-boards.md).
+        hangSized('diagram-board', 'e', 240, { w: 360, h: 360 }, 'small'),
         // The plant in the far corner, clear of the table, the front wall right of the door kept for the sign.
         { kind: 'plant', x: 296, y: 52 },
         // The Meeting Room's sign, right of its door on the face of its front wall: inside the room's box, so it
@@ -245,9 +246,9 @@ export function buildTeamPod(cx: number, cy: number): Element[] {
         // A Phone Booth in the corner by the table, for a call away from the team: a call of its own, Busy while you
         // sit in it (docs/specs/009-elements/workday-pieces.md "Phone Booth").
         { kind: 'phone-booth', x: POD_W - 94, y: 40 },
-        // Down the right wall a Whiteboard to sketch on and the bookshelf, a Fish Tank in front of it
-        // (docs/specs/009-elements/whiteboard.md, fish-tank.md).
-        { kind: 'whiteboard', x: POD_W - 15 - 140, y: 200, w: 140 },
+        // Down the right wall a Diagram Board to sketch on and the bookshelf, a Fish Tank in front of it
+        // (docs/specs/009-elements/app-boards.md, fish-tank.md).
+        { kind: 'diagram-board', x: POD_W - 15 - 140, y: 200, w: 140, variant: 'small' },
         against('bookshelf', 'e', 420, { w: POD_W, h: POD_H }),
         { kind: 'fish-tank', x: 700, y: 410 },
         { kind: 'coffee-machine', x: 12, y: 330, facing: 'w' },

@@ -60,8 +60,8 @@ const CV_PLAZA_Y = PROMENADE_Y + PATH / 2;
 const CV_PLAZA = 300;
 const CV_PLAZA_IN = plazaReach(CV_PLAZA);
 
-// A breakout room: a table to work round with its Table Lamp, a Screen and a Whiteboard on the walls, an Easel
-// Whiteboard to sketch on and a plant, its door in the back wall.
+// A breakout room: a table to work round with its Table Lamp, a Screen and a Small Diagram Board on the walls and a
+// plant, its door in the back wall.
 function breakout(name: string, x: number, w: number, sign: -1 | 1): CampusRoom {
   const at = w / 2;
   return {
@@ -78,9 +78,8 @@ function breakout(name: string, x: number, w: number, sign: -1 | 1): CampusRoom 
       { kind: 'screen', x: 24, y: 44, w: 110 },
       { kind: 'meeting-table', x: at - 110, y: 172, w: 190 },
       { kind: 'table-lamp', x: at - 33, y: 218 },
-      // The Whiteboard on the right wall below the plant, the Easel Whiteboard in the front corner (whiteboard.md).
-      { kind: 'whiteboard', x: w - 15 - 110, y: 150, w: 110 },
-      { kind: 'whiteboard-easel', x: w - 124, y: 266, w: 112 },
+      // The Small Diagram Board on the right wall below the plant (app-boards.md).
+      { kind: 'diagram-board', x: w - 15 - 110, y: 150, w: 110, variant: 'small' },
       { kind: 'plant', x: w - 80, y: 50 },
     ],
   };
@@ -363,11 +362,12 @@ const HQ_ROOMS: CampusRoom[] = [
       { kind: 'bookshelf', x: 30, y: 360 },
       { kind: 'coffee-machine', x: 220, y: 380, facing: 's' },
       { kind: 'notice-board', x: 470, y: 330, notes: HQ_NOTES },
-      // The roadmap on a Plan Board over the first island, two Posters beside it, and a Whiteboard on the front wall.
+      // The roadmap on a Plan Board over the first island, two Posters beside it, and a Diagram Board on the front
+      // wall.
       { kind: 'plan-board', x: 40, y: 4, w: 224 },
       { kind: 'poster', x: 300, y: 4 },
       { kind: 'poster', x: 372, y: 4 },
-      { kind: 'whiteboard', x: 600, y: 480 - 15 - 99, w: 150 },
+      { kind: 'diagram-board', x: 600, y: 480 - 15 - 99, w: 150, variant: 'small' },
     ],
   },
   {

@@ -186,9 +186,9 @@ describe('a flyout’s groups', () => {
   });
 
   // The owner (2026-11-30): "sub categorise the meet menu", "sub categorise the travel menu".
-  it('splits Meet into Present, Walls and Time, and Travel into Arrive, Move and Find', () => {
+  it('splits Meet into Present, Boards, Walls and Time, and Travel into Arrive, Move and Find', () => {
     const titles = (id: string) => flyoutGroups(id, tiles(id)).map((g) => g.title);
-    expect(titles('collab-meeting')).toEqual(['Present', 'Walls', 'Time']);
+    expect(titles('collab-meeting')).toEqual(['Present', 'Boards', 'Walls', 'Time']);
     expect(titles('collab-travel')).toEqual(['Arrive', 'Move', 'Find']);
   });
 

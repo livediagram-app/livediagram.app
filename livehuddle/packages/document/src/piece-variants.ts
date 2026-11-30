@@ -3,10 +3,11 @@
 // Absent is a kind's first type, and a value its kind does not take draws as the first, so an unknown value never
 // breaks a drawing.
 //
-// A LEAF module: types only from './index'.
+// A LEAF module: types only from './index', and the board kinds from the leaf team-utility-kinds.ts.
 
 import { CORRIDOR_VARIANTS, corridorShape } from '@livehuddle/avatar/corridor';
 import { BED_SIZES, BED_VARIANTS } from '@livehuddle/avatar/seats';
+import { APP_BOARD_KINDS, APP_BOARD_VARIANT_SIZES, APP_BOARD_VARIANTS } from './team-utility-kinds';
 
 /** A Bed's types (bed.md "Where it lives"): the Single, the one an absent `variant` draws, and the Double. */
 export { BED_VARIANTS };
@@ -84,6 +85,8 @@ const STORED_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   'train-line': TRAIN_LINE_VARIANTS,
   // The Bed (docs/specs/009-elements/bed.md): Single, Double or Hospital (care-pieces.md).
   bed: BED_VARIANTS,
+  // The app boards' sizes (docs/specs/009-elements/app-boards.md "Sizes"): Medium, Small, Large and Wall.
+  ...Object.fromEntries(APP_BOARD_KINDS.map((kind) => [kind, APP_BOARD_VARIANTS])),
 };
 
 /** Whether a kind keeps its type in `variant`. */
@@ -152,6 +155,8 @@ export const PIECE_VARIANT_SIZES: Readonly<
     'small-square': { width: 44, height: 44 },
     'large-square': { width: 108, height: 108 },
   },
+  // The app boards' sizes, 16 by 10, as the Medium's 320 by 200 (app-boards.md "Sizes").
+  ...Object.fromEntries(APP_BOARD_KINDS.map((kind) => [kind, APP_BOARD_VARIANT_SIZES])),
   corridor: {
     corner: { width: 360, height: 360 },
     tee: { width: 480, height: 360 },

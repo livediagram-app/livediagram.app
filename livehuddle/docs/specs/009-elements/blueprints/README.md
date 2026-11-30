@@ -35,4 +35,5 @@ Follow the references below only as needed; never upfront.
 - ./DEFAULTS.md - when an elements blueprint applies a default the spec leaves open
 - ./COMPLETENESS.md - when checking which completeness categories an elements blueprint covers
 - ./timer-and-stopwatch.md - when implementing or changing the Timer or Stopwatch piece, its delta, ticker, chime or export
-- ./whiteboard.md - when implementing or changing the Whiteboard or Easel Whiteboard, its marks, deltas, live ink, drawing view or 3D face
+- ./app-boards.md - when implementing or changing the app boards (Diagram, Plan, Docs, Design, Knowledge Board): their kinds, sizes, idle logo, New <File>, the shared face, menu, dialog and 3D model
+- ./whiteboard.md - (retired from the palette) when implementing or changing the Whiteboard or Easel Whiteboard, its marks, deltas, live ink, drawing view or 3D face

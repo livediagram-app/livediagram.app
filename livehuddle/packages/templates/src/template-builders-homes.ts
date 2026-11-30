@@ -30,7 +30,7 @@ import {
   tree,
   type Box,
 } from './template-homes-parts';
-import { padAt } from './template-place-parts';
+import { hangSized, padAt } from './template-place-parts';
 
 export {
   buildCityTownhouse,
@@ -191,8 +191,9 @@ const familyDownstairs = houseFloor(FAMILY_W, FAMILY_H, () => ({
         against('arcade-machine', 'n', 700, F_LOW_RIGHT),
         standAt('balloons', 830, 130),
         standAt('foosball-table', 560, 300),
-        // The Easel Whiteboard to draw on, a Floor Lamp by the door.
-        standAt('whiteboard-easel', 770, 340, 'e'),
+        // A Small Diagram Board on the front wall to draw on (docs/specs/009-elements/app-boards.md), a Floor Lamp
+        // by the door.
+        hangSized('diagram-board', 's', 760, F_LOW_RIGHT, 'small'),
         { kind: 'floor-lamp', x: 20, y: 300 },
         against('plant', 'e', 400, F_LOW_RIGHT),
       ],

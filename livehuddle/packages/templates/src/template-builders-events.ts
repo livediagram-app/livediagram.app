@@ -23,9 +23,6 @@ const STAGE_X = (ROOM_W - STAGE_W) / 2;
 // The four group tables, two either side of a centre aisle, their rows an aisle apart.
 const TABLE_XS = [180, 968];
 const TABLE_YS = [340, 680];
-// An Easel Whiteboard by each table, on its centre-aisle side, the aisle between them still wide.
-const EASEL_XS = [432, 820];
-const EASEL_DY = 6;
 
 export function buildTrainingRoom(cx: number, cy: number): Element[] {
   const width = ROOM_W;
@@ -54,10 +51,6 @@ export function buildTrainingRoom(cx: number, cy: number): Element[] {
         // Four tables for group work, two each side of the aisle up from the doorway
         // (docs/specs/007-editor/templates-by-mode.md "Every Space is roomy").
         ...TABLE_YS.flatMap((y) => TABLE_XS.map((x) => ({ kind: 'meeting-table' as const, x, y }))),
-        // An Easel Whiteboard by each table, to sketch the group's answer on (docs/specs/009-elements/whiteboard.md).
-        ...TABLE_YS.flatMap((y) =>
-          EASEL_XS.map((x) => ({ kind: 'whiteboard-easel' as const, x, y: y + EASEL_DY })),
-        ),
         // A lamp on each table for the evening sessions (immersive-templates.md "Light indoors").
         ...TABLE_YS.flatMap((y) => TABLE_XS.map((x) => lampOnTable(x, y))),
         // The front wall: a Large Screen behind the stage for the slides, the day's agenda on a Plan Board to its
@@ -65,8 +58,9 @@ export function buildTrainingRoom(cx: number, cy: number): Element[] {
         hangSized('screen', 'n', ROOM_W / 2, ROOM, 'large'),
         against('plan-board', 'n', 300, ROOM),
         against('world-clock', 'n', 1230, ROOM),
-        // A Whiteboard on the right wall above the tables, for the questions that come up.
-        against('whiteboard', 'e', 200, ROOM),
+        // A Small Diagram Board on the right wall above the tables, for the questions that come up
+        // (docs/specs/009-elements/app-boards.md).
+        hangSized('diagram-board', 'e', 200, ROOM, 'small'),
         // A Poster on each side wall between its windows.
         ...postersOn('w', [650], ROOM, 'large-portrait'),
         ...postersOn('e', [650], ROOM, 'large-portrait'),

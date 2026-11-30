@@ -129,7 +129,11 @@ export const SHAPE_KINDS = new Set<string>([
   'photo-wall',
   // The team utility pieces (team-pieces.md): TEAM_UTILITY_KINDS, kept here as literals (this module is a LEAF).
   'focus-light',
+  'diagram-board',
   'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   // The gathering pieces (docs/specs/009-elements/gathering-pieces.md): GATHERING_KINDS, kept here as literals so
   // this LEAF module keeps no runtime imports.
   'chess-table',

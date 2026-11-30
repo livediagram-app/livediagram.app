@@ -78,9 +78,10 @@ const breakout = (name: string, box: typeof B1): IndoorRoom => ({
   pieces: [
     against('screen', 'n', 400, box),
     { kind: 'meeting-table', x: 284, y: 170 },
-    { kind: 'timer', x: 600, y: 60 },
-    // An Easel Whiteboard by the table, to sketch on together (docs/specs/009-elements/whiteboard.md).
-    { kind: 'whiteboard-easel', x: 600, y: 180 },
+    // A Small Diagram Board on the back wall right of the Screen, to sketch on together
+    // (docs/specs/009-elements/app-boards.md), the Timer before it.
+    hangSized('diagram-board', 'n', 600, box, 'small'),
+    { kind: 'timer', x: 600, y: 180 },
     against('plant', 's', 740, box),
     // A Clock to keep the exercise to time, and a lamp on the table (immersive-templates-more.md "Classroom").
     against('world-clock', 'w', 90, box),
@@ -99,10 +100,10 @@ const classRooms = (): IndoorRoom[] => [
       { side: 'w', at: 790 },
     ],
     pieces: [
-      // The front wall: the class board, a Whiteboard to sketch on together (docs/specs/009-elements/whiteboard.md),
+      // The front wall: the class board, a Diagram Board to sketch on together (docs/specs/009-elements/app-boards.md),
       // the Screen, and the lesson's Plan Board (docs/specs/009-elements/team-pieces.md "Plan Board").
       against('notice-board', 'n', 130, CLASS, { notes: CLASS_NOTES }),
-      against('whiteboard', 'n', 360, CLASS),
+      hangSized('diagram-board', 'n', 360, CLASS, 'small'),
       against('screen', 'n', 590, CLASS),
       against('plan-board', 'n', 900, CLASS),
       // The teacher's desk in front of the Screen, its sitter facing the class, a Desk Lamp on it.
@@ -194,14 +195,13 @@ const HACK_NOTES: readonly TemplateNote[] = [
 const STAGE_ROOM = { x: 75, y: 75, w: 1400, h: 1000 };
 const MENTOR = { x: besideX(STAGE_ROOM), y: 75, w: 600, h: 1000 };
 const NAP = { x: besideX(MENTOR), y: 75, w: 525, h: 1000 };
-// The Snack Bar and the Hack Floor 150 px deeper than before the immersive pass, for an easel between each pair of
-// team tables.
+// The Snack Bar and the Hack Floor 150 px deeper than before the immersive pass, for a walk between each pair of team
+// tables.
 const SNACK = { x: 75, y: belowY(STAGE_ROOM), w: 700, h: 900 };
 const FLOOR = { x: besideX(SNACK), y: SNACK.y, w: NAP.x + NAP.w - besideX(SNACK), h: 900 };
-// The team tables' columns and rows on the floor, and the easel between each column's pair.
+// The team tables' columns and rows on the floor.
 const TEAM_XS = [250, 700, 1150];
 const TEAM_YS = [230, 620];
-const EASEL_Y = 432;
 const HACK_W = FLOOR.x + FLOOR.w + 75;
 const HACK_H = FLOOR.y + FLOOR.h + 75;
 
@@ -247,8 +247,8 @@ const hackRooms = (): IndoorRoom[] => [
       lampOnTable(184, 200),
       against('plant', 'n', 60, MENTOR),
       against('plant', 'n', 540, MENTOR),
-      // A Whiteboard on the left wall to work a problem through (docs/specs/009-elements/whiteboard.md).
-      against('whiteboard', 'w', 520, MENTOR),
+      // A Diagram Board on the left wall to work a problem through (docs/specs/009-elements/app-boards.md).
+      hangSized('diagram-board', 'w', 520, MENTOR, 'small'),
       // A sofa on the right wall to wait on, looking over its rug, a Floor Lamp at its end.
       ...sofaOnRug('e', 620, MENTOR, { w: 140, h: 200, variant: 'kilim' }),
       floorLamp('e', 490, MENTOR),
@@ -293,7 +293,7 @@ const hackRooms = (): IndoorRoom[] => [
     ],
   },
   {
-    // The floor of team tables with an Easel Whiteboard between each pair, the board of how it works, a Plan Board of
+    // The floor of team tables, the board of how it works, a Plan Board of
     // the judging and the schedule, a Clock and a Timer for the deadline, Posters, and Bean Bags to rest on.
     name: 'Hack Floor',
     ...FLOOR,
@@ -302,7 +302,6 @@ const hackRooms = (): IndoorRoom[] => [
     pieces: [
       ...TEAM_XS.flatMap((x): OfficePiece[] => [
         ...TEAM_YS.map((y): OfficePiece => ({ kind: 'meeting-table', x, y })),
-        { kind: 'whiteboard-easel', x: x + 52, y: EASEL_Y },
         lampOnTable(x, TEAM_YS[0]!),
       ]),
       // On the back wall, clear of the three Doors onto it: the Plan Board and two Posters; the deadline's Clock on the

@@ -42,7 +42,7 @@ describe('the shape vocabulary', () => {
   // docs/specs/008-canvas/canvas-and-palette.md cites this number in its prose. Themes and
   // templates are pinned the same way, and the counts that stayed accurate
   // are exactly the ones a test held.
-  it('has 122 kinds (matches docs/specs/008-canvas/canvas-and-palette.md)', () => {
-    expect(unionMembers).toHaveLength(122);
+  it('has 126 kinds (matches docs/specs/008-canvas/canvas-and-palette.md)', () => {
+    expect(unionMembers).toHaveLength(126);
   });
 });

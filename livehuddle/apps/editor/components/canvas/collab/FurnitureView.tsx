@@ -191,7 +191,12 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'karaoke-mic': 'Karaoke mic',
   'garden-bed': 'Team garden',
   'focus-light': 'Focus light',
+  // The app boards (docs/specs/009-elements/app-boards.md).
+  'diagram-board': 'Diagram board',
   'plan-board': 'Plan board',
+  'docs-board': 'Docs board',
+  'design-board': 'Design board',
+  'knowledge-board': 'Knowledge board',
   poster: 'Poster',
 };
 

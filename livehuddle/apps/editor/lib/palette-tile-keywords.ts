@@ -60,9 +60,6 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'food-truck': 'food truck van lunch snack drink street food hatch menu',
   grass: 'grass lawn turf green garden park field outdoor floor',
   'notice-board': 'notice board cork board pin pinned notes announcements wall bulletin message',
-  whiteboard:
-    'whiteboard white board draw sketch pen marker drawing doodle diagram brainstorm wall',
-  'whiteboard-easel': 'easel whiteboard flip chart stand draw sketch pen marker drawing brainstorm',
   'world-clock': 'clock wall clock world clock time local time hours minutes watch analogue analog',
   timer:
     'timer countdown count down timebox time box minutes clock alarm chime meeting stand-up standup pomodoro',
@@ -143,7 +140,13 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'pet-bed': 'pet bed dog cat office dog pet corner puppy animal pat',
   'reception-desk': 'reception desk front desk welcome lobby arrival bell service bell concierge',
   'calendar-wall': 'calendar wall planner month dates days schedule events notes year diary',
+  // The app boards (docs/specs/009-elements/app-boards.md): the Diagram Board is where a whiteboard is looked for now.
+  'diagram-board':
+    'diagram board livediagram canvas flowchart diagram whiteboard white board sketch brainstorm draw live',
   'plan-board': 'plan board liveplanner kanban columns cards tasks roadmap sprint whiteboard live',
+  'docs-board': 'docs board livedocuments document slides deck article infographic live',
+  'design-board': 'design board livedesign design mockup page artboard live',
+  'knowledge-board': 'knowledge board liveknowledge knowledgebase wiki page how-to live',
   'focus-light': 'focus light status lamp busy do not disturb dnd available desk signal red green',
   'suggestion-box': 'suggestion box ideas feedback anonymous idea box comments survey drop note',
   signpost: 'signpost sign post arrows directions wayfinding finger post way walk rooms nearest',

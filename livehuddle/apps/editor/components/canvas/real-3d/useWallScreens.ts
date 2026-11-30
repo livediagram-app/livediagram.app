@@ -7,7 +7,7 @@
 // frame that draws, and writes a slot's style only where it changed, so a still scene writes nothing and stays asleep.
 
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import type { Element as BoardElement } from '@livehuddle/document';
+import { isAppBoardShape, type Element as BoardElement } from '@livehuddle/document';
 import { readSlot, wallScreenHost } from '@/lib/real-3d/wall-screens';
 import {
   layoutHeight,
@@ -22,7 +22,7 @@ import type { Real3DEngine } from './useReal3DEngine';
 type Written = { height: string; transform: string; shown: boolean };
 type Places = ReadonlyMap<string, readonly number[]>;
 
-/** Each Plan Board's and Screen's live quad, from the pieces' picture places (scene-pieces.ts) and the board. */
+/** Each app board's and Screen's live quad, from the pieces' picture places (scene-pieces.ts) and the board. */
 export function wallScreenFaces(
   screenFaces: Places,
   posterPictures: Places,
@@ -35,8 +35,8 @@ export function wallScreenFaces(
   }
   for (const [id, corners] of posterPictures) {
     const el = byId.get(id);
-    if (el?.type !== 'shape' || el.shape !== 'plan-board') continue;
-    const quad = wallScreenCorners('plan-board', corners);
+    if (el?.type !== 'shape' || !isAppBoardShape(el.shape)) continue;
+    const quad = wallScreenCorners('board', corners);
     if (quad) out.set(id, quad);
   }
   return out;

@@ -79,33 +79,43 @@ function stillParts(): FurniturePart[] {
   return out;
 }
 
-// An aluminium-framed whiteboard: a white face with its header strip, the still's blank columns, and a marker tray
-// with two markers along its foot. The live face lays the plan's frame over the columns.
-const PLAN_BOARD_VIEW: FurnitureDrawing = {
-  width: 320,
-  height: 200,
-  parts: [
-    rect('panel', 0, 0, 320, 188, 6, T.frame),
-    rect('panel', 6, 6, 308, 176, 3, T.face),
-    rect(
-      'mark',
-      PLAN_BOARD_HEADER.x,
-      PLAN_BOARD_HEADER.y,
-      PLAN_BOARD_HEADER.w,
-      PLAN_BOARD_HEADER.h,
-      2,
-      T.header,
-    ),
-    ...stillParts(),
-    rect('panel', 36, 186, 248, 9, 3, T.tray),
-    rect('mark', 60, 183, 26, 5, 2, T.markerBlue),
-    rect('mark', 92, 183, 26, 5, 2, T.markerRed),
-    path('glint', 'M14 12L40 12'),
-  ],
-  seats: [],
-};
+// An aluminium-framed whiteboard: a white face with its header strip, and a marker tray with two markers along its
+// foot. The Plan Board's still draws blank columns on the face (team-pieces.md "Plan Board"); every other app board's
+// still is the plain face (app-boards.md "The face"). The live face lays the file's frame, or the app's logo, over it.
+function boardView(columns: boolean): FurnitureDrawing {
+  return {
+    width: 320,
+    height: 200,
+    parts: [
+      rect('panel', 0, 0, 320, 188, 6, T.frame),
+      rect('panel', 6, 6, 308, 176, 3, T.face),
+      rect(
+        'mark',
+        PLAN_BOARD_HEADER.x,
+        PLAN_BOARD_HEADER.y,
+        PLAN_BOARD_HEADER.w,
+        PLAN_BOARD_HEADER.h,
+        2,
+        T.header,
+      ),
+      ...(columns ? stillParts() : []),
+      rect('panel', 36, 186, 248, 9, 3, T.tray),
+      rect('mark', 60, 183, 26, 5, 2, T.markerBlue),
+      rect('mark', 92, 183, 26, 5, 2, T.markerRed),
+      path('glint', 'M14 12L40 12'),
+    ],
+    seats: [],
+  };
+}
+
+const PLAN_BOARD_VIEW = boardView(true);
+const APP_BOARD_VIEW = boardView(false);
 
 export const OFFICE_TEAM_UTILITY_ART = {
   'focus-light': allSides(FOCUS_LIGHT_VIEW),
+  'diagram-board': allSides(APP_BOARD_VIEW),
   'plan-board': allSides(PLAN_BOARD_VIEW),
+  'docs-board': allSides(APP_BOARD_VIEW),
+  'design-board': allSides(APP_BOARD_VIEW),
+  'knowledge-board': allSides(APP_BOARD_VIEW),
 } as const;

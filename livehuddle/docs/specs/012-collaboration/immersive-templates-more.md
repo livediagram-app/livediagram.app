@@ -25,17 +25,17 @@ expect (`template-tower-stairs.test.ts`, `template-floors.test.ts`).
   **Table Lamp**.
 - **Ballroom**: a **Double Door**, a **Podium** and **Stage Curtains** on the stage, **Balloons** either side of it
   and twelve more chairs (twenty-four).
-- **Business Centre**: a Printer, a Copier, two Desks with a **Desk Lamp** each and a **Whiteboard**.
+- **Business Centre**: a Printer, a Copier, two Desks with a **Desk Lamp** each and a **Small Diagram Board**.
 - **Library Lounge**: a **Reading Nook**, a **Floor Lamp** and a **Chess Table**.
 
 **Suites**, the headline: the six identical suites become three kinds, two of each, every one keeping its window, its
 Room Sign and its door onto the corridor.
 
-| Suite kind  | What is in it                                                                                                                                                         |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Classic** | A **Double Bed**, its headboard on the back wall, a **Floor Lamp** either side; a sofa on a Persian Rug facing a Fireplace; a Desk with a **Table Lamp**; a Bookshelf |
-| **Work**    | A **Single Bed** against the back wall with a **Floor Lamp**; a Standing Desk with a **Focus Light**, a Desk with a **Desk Lamp**; a **Clock** and a **Whiteboard**   |
-| **Family**  | A **Double Bed** and a **Single Bed** side by side against the back wall, a **Floor Lamp** between; a Reading Nook, two Bean Bags and a Small **Screen** on the wall  |
+| Suite kind  | What is in it                                                                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Classic** | A **Double Bed**, its headboard on the back wall, a **Floor Lamp** either side; a sofa on a Persian Rug facing a Fireplace; a Desk with a **Table Lamp**; a Bookshelf  |
+| **Work**    | A **Single Bed** against the back wall with a **Floor Lamp**; a Standing Desk with a **Focus Light**, a Desk with a **Desk Lamp**; a **Clock** and a **Diagram Board** |
+| **Family**  | A **Double Bed** and a **Single Bed** side by side against the back wall, a **Floor Lamp** between; a Reading Nook, two Bean Bags and a Small **Screen** on the wall   |
 
 Each suite grows as far as its beds need to keep its fill under 0.4 and a 120 px walk round each bed; the corridor
 keeps its width and the Suites Lift and Directory stay at its end.
@@ -57,13 +57,13 @@ keeps its width and the Suites Lift and Directory stay at its end.
 - A **Revolving Door** in a **Front Entrance** porch below the ground floor's lobby (the Directory just inside it, its
   inner door onto the lobby), a **Fish Tank** in the lobby and two **Floor Lamps** by the lobby sofa.
 - **Hot Desks**: a **Focus Light** on all twelve, a **Plan Board** and four **Posters**.
-- **Meeting Room**: a **Whiteboard**.
+- **Meeting Room**: a **Small Diagram Board**.
 - **Cafe**: a Kitchen Counter, a Kettle and a Microwave on it.
 
 **Level 2**
 
 - **Quiet Room**: a **Desk Lamp** on both desks and a **Floor Lamp**.
-- **Meeting Room A** and **Meeting Room B**: a **Whiteboard** and a **Clock** each.
+- **Meeting Room A** and **Meeting Room B**: a **Small Diagram Board** and a **Clock** each.
 - **Phone Booths**: a Water Cooler and two **Posters**.
 
 **Level 3**
@@ -87,8 +87,8 @@ staying where they are.
 
 - **Living Room**: a **Fish Tank**, two **Floor Lamps** at the sofa's ends and a **Chess Table**.
 - **Kitchen**: a **Table Lamp** on the Long Table.
-- **Playroom** (at 0.10): **Balloons**, a Small **Screen** with a **Karaoke Mic** before it, three **Posters** and an
-  **Easel Whiteboard** to draw on.
+- **Playroom** (at 0.10): **Balloons**, a Small **Screen** with a **Karaoke Mic** before it, three **Posters** and a
+  **Small Diagram Board** on the front wall to draw on.
 - **Cloakroom**: a Washbasin inside it.
 - **Back garden**, new, the site growing about 600 px down, through a back door off the hall: **Grass** inside a
   **Garden Fence**, a **Garden Path**, two **Team Gardens** as the vegetable patch, a cherry and a maple, a
@@ -116,7 +116,7 @@ staying where they are.
 **Upstairs**
 
 - **Home Office** (glass): a **Focus Light** and a **Desk Lamp** on all three desks, a **Plan Board** and a
-  **Whiteboard**.
+  **Small Diagram Board**.
 - **Music Room**: a Small **Screen** with a **Karaoke Mic** before it and a **Floor Lamp**.
 - **Bathroom** (at 0.05): a Washbasin inside it.
 - **Bedroom**, new: a **Double Bed** on the back wall, a **Floor Lamp** either side and a window.
@@ -140,8 +140,8 @@ staying where they are.
 
 **Upstairs**
 
-- **Attic Studio**: an **Easel Whiteboard** as the artist's easel, four **Posters**, a **Desk Lamp** on the desk and
-  a **Floor Lamp**.
+- **Attic Studio**: a **Small Diagram Board** on the left wall to sketch on, four **Posters**, a **Desk Lamp** on the
+  desk and a **Floor Lamp**.
 - **Reading Room**: two **Floor Lamps**.
 - **Bedroom**, new, under the eaves: a **Double Bed** on the back wall, a **Floor Lamp**, a **Kilim Rug** and a
   window.
@@ -151,8 +151,8 @@ staying where they are.
 ### Garden Retreat
 
 - **Site** grows about 25%.
-- **Summer House** grows to about 560 × 480 (it is at 0.31), then takes an **Easel Whiteboard**, a **Floor Lamp** and
-  a Bookshelf.
+- **Summer House** grows to about 560 × 480 (it is at 0.31), then takes a **Small Diagram Board** on the back wall, a
+  **Floor Lamp** and a Bookshelf.
 - **Greenhouse**, new, a glass room about 400 × 320 on the lawn: two **Team Gardens** inside, four plants and a Bench.
 - **Grounds**: a small **River** with a **Bridge** on the path, a willow at the water, two cherries and a birch, a
   **Fountain** at the path crossing, a **Picnic Table** under a Garden Umbrella, a **Signpost** and a **Chess Table**
@@ -178,7 +178,7 @@ staying where they are.
 - **Trees**: all four become **Palms**, and four more palms join them.
 - **On the sand**: a **Food Truck** as the beach shack, three more Garden Umbrellas with Benches along the shore, two
   **Picnic Tables**, two more **Hammocks** and an outdoor **Chess Table**.
-- **Beach Hut**: a **Plan Board** of the offsite's plan, an **Easel Whiteboard** and a sofa.
+- **Beach Hut**: a **Plan Board** of the offsite's plan and a sofa.
 - **Tiki Bar**: a Small **Screen** with a **Karaoke Mic** before it, and **Balloons** either side of the door.
 - **Lit by**: four **Garden Torches** round the campfire circle and more along the boardwalk paths, **Festoon
   Lights** over the Tiki Bar's terrace.
@@ -235,8 +235,8 @@ The emptiest building in the catalogue today (its Yoga Studio at 0.05).
 ### Training Room
 
 - **Stage**: a Large **Screen** on the wall behind it.
-- **Walls**: a **Whiteboard** on a side wall, a **Plan Board** of the day's agenda, two **Posters** and a **Clock**.
-- **Tables**: an **Easel Whiteboard** by each of the four tables.
+- **Walls**: a **Small Diagram Board** on a side wall, a **Plan Board** of the day's agenda, two **Posters** and a
+  **Clock**.
 - **Corners**: a Coat Rack by the door and a **Floor Lamp** in each back corner.
 
 ### Classroom
@@ -244,15 +244,15 @@ The emptiest building in the catalogue today (its Yoga Studio at 0.05).
 - **Classroom**: a **Desk Lamp** on the teacher's desk, a **Plan Board** of the lesson, a **Calendar Wall**, four
   **Posters**, a **Clock**, two Bookshelves and a **Fish Tank** as the class pet.
 - **Lobby** (at 0.07): two Benches, a **Vending Machine**, two **Posters** and a **Signpost** to the breakouts.
-- **Breakout 1** to **Breakout 3**: a **Clock** each.
+- **Breakout 1** to **Breakout 3**: a **Clock** each, and a **Small Diagram Board** on the back wall right of the
+  Screen, the Timer before it.
 
 ### Hackathon Hall
 
-- **Hack Floor**: an **Easel Whiteboard** between each pair of team tables (three), a **Plan Board** of the judging
-  and the schedule, a **Clock** for the deadline and four **Posters**.
+- **Hack Floor**: a **Plan Board** of the judging and the schedule, a **Clock** for the deadline and four **Posters**.
 - **Main Stage**: **Stage Curtains**, **Balloons** either side for the winners and a **Cinema Screen** in place of one
   of its two Screens.
-- **Mentor Room**: a **Whiteboard**.
+- **Mentor Room**: a **Small Diagram Board**.
 - **Nap Room** (at 0.07): a **Reading Nook**, three Bean Bags and a **Floor Lamp**.
 - **Snack Bar**: a Kitchen Counter with a Microwave for the pizza, and the Vending Machine moved in beside it.
 
@@ -272,8 +272,9 @@ The emptiest building in the catalogue today (its Yoga Studio at 0.05).
 - **Expo Floor**: **Balloons** at four sponsor booths, three **Signposts** at aisle junctions, two Large **Screens**
   on the floor's back wall and eight **Posters** of sponsor art on its outer walls.
 - **Food Court**: a Kitchen Counter, a **Vending Machine** and a **Floor Lamp**.
-- **Speaker Lounge** (at 0.11): a Bookshelf, two **Floor Lamps**, a **Persian Rug** and a **Whiteboard** for talk prep.
-- **Meeting Room**: a **Whiteboard**.
+- **Speaker Lounge** (at 0.11): a Bookshelf, two **Floor Lamps**, a **Persian Rug** and a **Small Diagram Board** for
+  talk prep.
+- **Meeting Room**: a **Small Diagram Board**.
 - **Forecourt**, new, outside the entrance: a **Road**, two **Food Trucks**, a **Bus Stop** and four **Street
   Lamps**.
 

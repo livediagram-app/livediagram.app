@@ -7,6 +7,7 @@ import {
   CALENDAR_HEADER,
   CALENDAR_WEEKDAYS,
   DEFAULT_NOTE_COLOR,
+  isAppBoardShape,
   localDay,
   NOTE_PAPER,
   OFFICE_ART,
@@ -21,7 +22,7 @@ import { Overlay, PILL, ReaderHit } from './SocialFaces';
 import { useFreshMoment } from './moment-kit';
 import { PageLift } from './WalkUpMoments';
 import { FocusLightFace } from './FocusLightFace';
-import { PlanBoardFace } from './PlanBoardFace';
+import { AppBoardFace } from './AppBoardFace';
 
 // The live faces of the Calendar Wall and the Suggestion Box (docs/specs/009-elements/team-pieces.md) laid over their
 // art: the calendar's month on the viewer's clock with its notes' tabs and its Calendar button, and the box's Suggest
@@ -66,9 +67,9 @@ export function hasTeamFace(kind: string): boolean {
   return (
     kind === 'calendar-wall' ||
     kind === 'suggestion-box' ||
-    // The team utility pieces (team-pieces.md "Focus Light", "Plan Board").
+    // The team utility pieces (team-pieces.md "Focus Light") and the app boards (app-boards.md).
     kind === 'focus-light' ||
-    kind === 'plan-board'
+    isAppBoardShape(kind)
   );
 }
 
@@ -84,7 +85,7 @@ export function TeamFace({
   if (element.shape === 'suggestion-box')
     return <SuggestionBoxFace element={element} walking={walking} />;
   if (element.shape === 'focus-light') return <FocusLightFace element={element} />;
-  if (element.shape === 'plan-board') return <PlanBoardFace element={element} />;
+  if (isAppBoardShape(element.shape)) return <AppBoardFace element={element} />;
   return null;
 }
 

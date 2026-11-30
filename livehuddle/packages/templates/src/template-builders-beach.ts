@@ -72,13 +72,12 @@ const rooms = (): CampusRoom[] => [
     door: { side: 's', at: 400, sign: 1, reach: DOWN },
     windows: [{ side: 'e', at: 260 }],
     pieces: [
-      // The offsite's Plan Board on the back wall beside the Screen, the table before the Screen, a Table Lamp on
-      // it, and an Easel Whiteboard by it to think on.
+      // The offsite's Plan Board on the back wall beside the Screen, the table before the Screen and a Table Lamp on
+      // it.
       { ...against('plan-board', 'n', 190, HUT), w: 240, h: 150 },
       against('screen', 'n', 500, HUT),
       { kind: 'meeting-table', x: 384, y: 190 },
       standAt('table-lamp', 500, 274),
-      standAt('whiteboard-easel', 720, 420),
       // A sofa on the front wall over its rug, a Floor Lamp at its end.
       ...sofaOnRug('s', 150, HUT),
       standAt('floor-lamp', 40, HUT.h - 50),

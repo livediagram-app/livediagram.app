@@ -11,6 +11,10 @@ they are drawn and each other's pens move. It comes in two kinds:
 - **Easel Whiteboard** (`whiteboard-easel`): the same board on a free-standing A-frame easel, for the middle of a
   room or out of doors.
 
+**Retired from the palette** (owner, 2026-11-30: "The whiteboard with drawing should actually be a livediagram
+board"): the [Diagram Board](app-boards.md) takes its place in the palette and the templates. A Space saved with a
+whiteboard keeps it, and everything below still holds for it ([App boards "Old whiteboards"](app-boards.md#old-whiteboards)).
+
 It is an [Office](office.md) piece in every way not said here: an Editor's to place, move, resize and delete, no
 words of its own, aspect locked. Neither kind turns. It is never a sticky note: livehuddle has none
 ([Not in livehuddle](../002-project-scope/not-in-livehuddle.md)), and a whiteboard holds strokes and labels only.
@@ -23,7 +27,8 @@ opened beside it.
 
 ## Where it lives
 
-Both tiles are in the palette's **Meet** category, beside the Notice Board. Shape kinds: `whiteboard` and
+Neither is in the palette any more (it was the **Meet** category's, beside the Notice Board); a stored one is drawn
+and used as before. Shape kinds: `whiteboard` and
 `whiteboard-easel`. Defaults: the wall board 200 × 132, the easel 128 × 156. The wall board is
 [wall mounted](wall-pieces.md): placed against a wall it hangs there.
 
@@ -100,18 +105,24 @@ under any of the scene's light, day or night, never the grey a lit white wall tu
 
 ## In the templates
 
-After [The immersive pass](../012-collaboration/immersive-templates.md) (planned):
+No template places a whiteboard now ([App boards "Old whiteboards"](app-boards.md#old-whiteboards)). Where they
+were, and what each template places instead:
 
-- **Whiteboard** (on a wall): the Virtual Office's Meeting Room, the Team Pod, the Interview Suite's two interview
-  rooms and Debrief Room, the Client Lounge's Boardroom, the Document Room, the Company Campus's Desks and Meeting
-  Room, the Conference Venue's three breakouts, the Startup HQ's Studio, the School Quad's two classrooms, the Hotel's
-  Business Centre and Work suites, the Co-working Tower's three meeting rooms, the City Townhouse's Home Office, the
-  Training Room, the Hackathon Hall's Mentor Room, and the Expo Hall's Speaker Lounge and Meeting Room; the Sprint
-  Studio's Retro Room, the Onboarding Centre, the Mountain Lodge and the Career Fair's interview rooms ([New Space templates](../012-collaboration/new-space-templates.md)).
-- **Easel Whiteboard**: the Coworking Space's Meeting Room, the Client Lounge's Pitch Room, the Conference Venue's
-  breakouts, the Family House's Playroom, the Country Cottage's Attic Studio, the Garden Retreat's Summer House, the
-  Beach Offsite's Beach Hut, the Training Room (four) and the Hackathon Hall (three); two in the Sprint Studio's Retro
-  Room and two in the Mountain Lodge's Workshop Room.
+- **A wall Whiteboard became a Small Diagram Board** in its place: the Virtual Office's Meeting Room, the Team Pod,
+  the Interview Suite's two interview rooms and Debrief Room, the Client Lounge's Boardroom, the Document Room, the
+  Company Campus's Desks and Meeting Room, the Conference Venue's three breakouts, the Startup HQ's Studio, the School
+  Quad's two classrooms, the Hotel's Business Centre and Work suites, the Co-working Tower's three meeting rooms, the
+  City Townhouse's Home Office, the Training Room, the Classroom's Classroom, the Hackathon Hall's Mentor Room, and
+  the Expo Hall's Speaker Lounge and Meeting Room; the Sprint Studio's Retro Room, the Onboarding Centre, the Mountain
+  Lodge's Workshop Room and the Career Fair's interview rooms
+  ([New Space templates](../012-collaboration/new-space-templates.md)).
+- **An Easel Whiteboard is left out** where its room has a wall board: the Client Lounge's Pitch Room, the Conference
+  Venue's breakouts, the Beach Offsite's Beach Hut, the Training Room (four), the Hackathon Hall (three), the Sprint
+  Studio's Retro Room (two) and the Mountain Lodge's Workshop Room (two).
+- **An Easel Whiteboard that was its room's only board became a Small Diagram Board** on the wall nearest it: the
+  Coworking Space's Meeting Room (its right wall), the Family House's Playroom (its front wall), the Country
+  Cottage's Attic Studio (its left wall), the Garden Retreat's Summer House (its back wall) and the Classroom's three
+  breakouts (their back wall, right of the Screen, the Timer moved before it).
 
 ## Share roles
 

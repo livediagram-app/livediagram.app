@@ -7,7 +7,7 @@
 // | Classic | A Double Bed on the outside wall, a Floor Lamp either side; a sofa on a Persian Rug facing a          |
 // |         | Fireplace; a Desk with a Table Lamp; a Bookshelf                                                      |
 // | Work    | A Single Bed with a Floor Lamp; a Standing Desk with a Focus Light, a Desk with a Desk Lamp; a Clock   |
-// |         | and a Whiteboard                                                                                      |
+// |         | and a Diagram Board                                                                                    |
 // | Family  | A Double and a Single Bed side by side, a Floor Lamp between; a Reading Nook, two Bean Bags and a     |
 // |         | Small Screen                                                                                          |
 //
@@ -21,6 +21,7 @@ import type { ChairFacing, Element, ShapeKind } from '@livehuddle/document';
 import type { OfficePiece } from './template-office-parts';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
 import { against, standAt, type WallSide } from './template-3d-place';
+import { hangSized } from './template-place-parts';
 
 const SUITES_W = 2580;
 const SUITES_H = 1280;
@@ -46,6 +47,9 @@ function suiteLayout(kind: Kind, top: boolean): OfficePiece[] {
   // `at` runs along a wall from its left or top end, and turns with it.
   const wall = (k: ShapeKind, side: WallSide, at: number, extra: Partial<OfficePiece> = {}) =>
     against(k, turn(side), side === 'e' || side === 'w' ? Y(at) : X(at), BOX, extra);
+  // A sized wall piece (a Small Diagram Board), its middle kept where the default one's would be.
+  const hang = (k: ShapeKind, side: WallSide, at: number, variant: string) =>
+    hangSized(k, turn(side), side === 'e' || side === 'w' ? Y(at) : X(at), BOX, variant);
   const at = (k: ShapeKind, x: number, y: number, f: ChairFacing = 'n', extra = {}) =>
     standAt(k, X(x), Y(y), turn(f), extra);
   const rug = (x: number, y: number, w: number, h: number, variant: string): OfficePiece => ({
@@ -85,8 +89,8 @@ function suiteLayout(kind: Kind, top: boolean): OfficePiece[] {
         at('desk-lamp', 446, 104),
         at('standing-desk', 544, 110, 's'),
         at('focus-light', 564, 104),
-        // The Whiteboard on the side wall to think at, the Clock on the other.
-        wall('whiteboard', 'e', 300),
+        // The Diagram Board on the side wall to think at, the Clock on the other.
+        hang('diagram-board', 'e', 300, 'small'),
         wall('world-clock', 'w', 330),
         rug(40, 250, 240, 150, 'kilim'),
         at('plant', 650, 410),

@@ -60,10 +60,10 @@ const ROOM_PIECES: OfficePiece[] = [
   { kind: 'plant', x: 40, y: 920 },
   { kind: 'plant', x: 944, y: 920 },
   // A light touch round the hero Screen (docs/specs/012-collaboration/immersive-templates.md "Document Room"): a
-  // Bordered Rug under the front rows, a Whiteboard on the left wall for notes, a Clock on the right wall near the
+  // Bordered Rug under the front rows, a Diagram Board on the left wall for notes, a Clock on the right wall near the
   // front, and a Floor Lamp in each back corner.
   { kind: 'rug', x: 170, y: 430, w: 700, h: 130, variant: 'bordered' },
-  { kind: 'whiteboard', x: 15, y: 260, w: 140 },
+  { kind: 'diagram-board', x: 15, y: 260, w: 140, variant: 'small' },
   { kind: 'world-clock', x: ROOM_W - 15 - 64, y: 300 },
   standAt('floor-lamp', 140, ROOM_H - 40),
   standAt('floor-lamp', ROOM_W - 140, ROOM_H - 40),

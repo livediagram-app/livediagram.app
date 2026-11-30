@@ -152,9 +152,14 @@ export type ShapeKind =
   | 'balloons'
   | 'karaoke-mic'
   | 'garden-bed'
-  // The team utility pieces (docs/specs/009-elements/team-pieces.md "Focus Light", "Plan Board").
+  // The team utility pieces (docs/specs/009-elements/team-pieces.md "Focus Light", "Plan Board") and the other app
+  // boards (docs/specs/009-elements/app-boards.md).
   | 'focus-light'
+  | 'diagram-board'
   | 'plan-board'
+  | 'docs-board'
+  | 'design-board'
+  | 'knowledge-board'
   // The Whiteboard and Easel Whiteboard (docs/specs/009-elements/whiteboard.md).
   | 'whiteboard'
   | 'whiteboard-easel'

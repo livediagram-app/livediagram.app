@@ -5,7 +5,7 @@
 // (template-campus-parts.ts), spacious by the same rule as the other campuses.
 //
 // The immersive pass (docs/specs/012-collaboration/immersive-templates.md "School Quad"): the side rooms grow to take a
-// teacher's desk, a Whiteboard, a timetable and posters, the Library its reading corner and the Canteen its kitchen;
+// teacher's desk, a Diagram Board, a timetable and posters, the Library its reading corner and the Canteen its kitchen;
 // the quad gains a school garden, Chess Tables and Lampposts round its walk, and a Road with the school bus's stop
 // runs past the gate. The lawn runs on below the side rooms to a pond, a hammock and the gate's arrivals.
 //
@@ -64,7 +64,7 @@ const SIDE = { w: SIDE_W, h: SIDE_H };
 const seats = (xs: readonly number[], ys: readonly number[]): OfficePiece[] =>
   ys.flatMap((y) => xs.map((x) => ({ kind: 'chair' as const, x, y, facing: 's' as const })));
 
-// Desks in a row, their sitters facing the front of the room (its Screen and Whiteboard).
+// Desks in a row, their sitters facing the front of the room (its Screen and Diagram Board).
 const deskRow = (xs: readonly number[], y: number): OfficePiece[] =>
   xs.map((x) => ({ kind: 'desk' as const, x, y, facing: 's' as const }));
 
@@ -74,7 +74,7 @@ const lampDesk = (x: number, y: number, facing: 'n' | 's'): OfficePiece[] => [
   { kind: 'desk-lamp', x: x + 80, y: facing === 'n' ? y + 4 : y + 64 },
 ];
 
-// A classroom: a Whiteboard and a Screen on the front wall with the Clock, two rows of three desks facing them, the
+// A classroom: a Diagram Board and a Screen on the front wall with the Clock, two rows of three desks facing them, the
 // teacher's desk with its Desk Lamp facing the class, the timetable on a Calendar Wall, three Posters between the
 // windows and a Bookshelf on the back wall. Classroom A keeps its class pet in a Fish Tank.
 function classroom(name: string, y: number, pet: boolean): CampusRoom {
@@ -91,7 +91,7 @@ function classroom(name: string, y: number, pet: boolean): CampusRoom {
       { side: 'w', at: 560 },
     ],
     pieces: [
-      { kind: 'whiteboard', x: 40, y: 4, w: 160 },
+      { kind: 'diagram-board', x: 40, y: 4, w: 160, variant: 'small' },
       { kind: 'screen', x: 220, y: 44, w: 176 },
       { kind: 'world-clock', x: 480, y: 44 },
       ...deskRow([70, 190, 310], 200),
