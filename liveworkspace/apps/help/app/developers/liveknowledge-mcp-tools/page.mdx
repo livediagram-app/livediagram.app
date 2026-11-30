@@ -62,7 +62,7 @@ A search is at most 200 characters, a gap's question 1,000, a suggestion 20,000 
 
 ## The Scopes
 
-`read` covers the five read tools; `suggest` adds `create_knowledge_page`, `suggest_knowledge_edit`, and `move_knowledge_page` for a page whose subtree has never been verified; `write` adds `write_knowledge_page`, and `move_knowledge_page` for any page. A connection your AI tool makes holds `read` and `suggest`. Only an Editor grants `write`, for one connection in one Knowledgebase. A person's role still bounds the agent: a Viewer's agent only reads. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
+`read` covers the five read tools; `suggest` adds `create_knowledge_page`, `suggest_knowledge_edit`, and `move_knowledge_page` for a page whose subtree has never been verified; `write` adds `write_knowledge_page`, and `move_knowledge_page` for any page. The scopes come from the person a connection acts for, and nothing is granted per connection: an Editor's holds all three, a Participant's `read` and `suggest`, and a Viewer's, or a read-only one, `read`. How far `write` reaches is the Knowledgebase's AI Editing, the same for every agent. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
 
 ## The Knowledgebase Tools
 

@@ -1,23 +1,22 @@
 import { ArticleLayout } from '@/components/ArticleLayout';
 import { helpMetadata } from '@/lib/seo';
-import { AgentCardScene } from '@/editions/liveknowledge/components/illustrations/insights';
 
 export const metadata = helpMetadata({
   title: 'An Agent Cannot Write',
   description:
-    "Why an agent's write to a Knowledgebase page was refused (AI Editing, page_verified, page_review_due or scope_needed), and how to allow it or suggest instead.",
+    "Why an agent's write to a Knowledgebase page was refused (AI Editing, page_verified, page_review_due, a read-only token or its role), and what to do instead.",
   path: '/help/troubleshooting/an-agent-cannot-write/',
 });
 
-<ArticleLayout path="troubleshooting/an-agent-cannot-write" title="An Agent Cannot Write" description="Why an agent's write was refused, and whether to allow writing or have it suggest the edit." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
+<ArticleLayout path="troubleshooting/an-agent-cannot-write" title="An Agent Cannot Write" description="Why an agent's write was refused, and whether to change AI Editing or have it suggest the edit." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
 
-An agent that is refused says why, in the refusal's own words. Find the code below. What each scope allows is in [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
+An agent that is refused says why, in the refusal's own words. Find the code below. What each role's agent may do is in [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
 
 ## AI Editing Is Suggest Edits Only
 
 `ai_editing_suggest_only`, with "This knowledgebase's AI Editing setting is Suggest Edits Only, so agents do not change pages directly. Suggest the change instead with suggest_edit, for a person to accept."
 
-**Suggest Edits Only** is the default. To let agents write, an Editor opens the Knowledgebase's menu (its name at the top of the sidebar), chooses **AI Editing**, picks **Edit Unverified Pages** or **Edit Any Page**, and presses **Save**. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
+**Suggest Edits Only** is the default. To let agents write, an Editor opens the Knowledgebase's menu (its name at the top of the sidebar), or presses **Change** under **Connected Agents** in Insights, chooses **AI Editing**, picks **Edit Unverified Pages** or **Edit Any Page**, and presses **Save**. See [What Agents Can Do](/help/knowledgebase/what-agents-can-do/).
 
 ## The Page Is Verified or Due for Review
 
@@ -28,36 +27,17 @@ An agent that is refused says why, in the refusal's own words. Find the code bel
 
 Under **Edit Unverified Pages** a page a person vouched for changes only when a person accepts the change. Have the agent use `suggest_edit` (`suggest_knowledge_edit` on the liveworkspace server, the CLI's `suggest`), then accept it from **Needs Attention** in the **Insights** tab, or from **Suggested Edits** on the page. See [Suggested Edits](/help/knowledgebase/suggested-edits/). To let agents rewrite verified pages too, an Editor sets AI Editing to **Edit Any Page**.
 
-## The Connection Does Not Hold the Write Scope
+## The Token Is Read-Only
 
-`scope_needed`, with "This connection holds the read and suggest scopes here, so it does not change the knowledgebase directly." A new connection reads and suggests. To let it write:
+`scope_needed`, with "This connection's token is read-only, so it reads the knowledgebase and changes nothing here. Connect again without Read-only access to suggest or change pages." A read-only token reads and reports questions, whatever AI Editing says. Connect again without **Read-only access**, or make a full token in Settings, under API Tokens.
 
-<Step n={1}>
-  Open the **Insights** tab in the footer and find the agent under **Connected Agents**.
-</Step>
+## The Agent Acts for a Participant or a Viewer
 
-<Step n={2}>
-  Press the More button (⋯) on its card, choose **Allow Writing**, and confirm.
-</Step>
-
-<Figure caption="An Editor allows one connection to write from its card in Connected Agents.">
-  <AgentCardScene />
-</Figure>
-
-Only an Editor can do this. The agent can then move any page, and write pages as far as AI Editing allows, in this Knowledgebase only.
+Writing is an Editor's agent's alone. An agent never does more than the person it acts for: a **Participant's** agent suggests edits and moves pages nobody has verified, and a **Viewer's** only reads. Nothing in AI Editing changes that. Have the agent suggest the change, or ask an Editor for the Editor role.
 
 ## The Agent Cannot Move a Verified Page
 
-`scope_needed`, with "This connection holds the suggest scope here, so it moves only never-verified pages." and the page that held it back ("\"Deploys\" is verified"). Without `write`, an agent moves only pages nobody has verified, with everything under them. Move the page yourself, or allow the connection to write as above.
-
-## The Card Has No Menu
-
-The card says why the connection cannot be allowed to write:
-
-- "Its token is read-only, or its person only views this knowledgebase, so it cannot be allowed to write." Make a full API token in Settings and connect with that. If you only view this Knowledgebase, ask for the Editor role.
-- "It acts for someone who is not an Editor here, so it cannot be allowed to write." Writing is an Editor's agent's alone. Ask an Editor for the Editor role, or have the agent suggest.
-
-"This connection holds the read scope alone here" means the token is read-only: it can read and report questions, but not suggest. Connect with a full token.
+`scope_needed`, with "This connection acts for a Participant here, so it moves only never-verified pages." and the page that held it back ("\"Deploys\" is verified. Ask an Editor of the knowledgebase to move it."). A Participant's agent moves only pages nobody has verified, with everything under them. An Editor moves the page, or connects their own agent.
 
 ## The Agent Is Not Listed at All
 
