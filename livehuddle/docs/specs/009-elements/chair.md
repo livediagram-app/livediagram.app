@@ -210,9 +210,30 @@ Where they differ from the chair:
   table of parts in `@livehuddle/document` (`FURNITURE_ART`), one drawing per view, that both
   renderers paint.
 
+## Lounge Sofa
+
+A comfier sofa for a home, apart from the office's **Sofa** (the owner, 2026-11-30: "The current sofa should move to
+office, you should make a new comfier sofa for Home"). Shape kind `lounge-sofa`, caption **Lounge Sofa**, the first
+tile in **Home**'s **Lounge** group ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
+
+- **Look**: plush and homely beside the Sofa's trim two-seater. A deep, low three-seater: a tall, soft back of three
+  plump back cushions, thick rounded arms, three deep seat cushions, two scatter cushions (mustard and cream) in its
+  corners, and short tapered wooden legs. Unstyled it is a warm terracotta fabric (`#c0714f`); its fill recolours the
+  fabric, and the cushions and legs keep theirs.
+- **Seats three**: three seat points side by side, one on each cushion; a character sits on the one you clicked, or
+  walked in by keys the one nearest where it arrived, as on the Sofa ("Which seat" above). Seat 0 is the same cushion
+  in every view.
+- **Turns** like the Sofa: four facings, a new one facing the reader (`'n'`); a quarter turn gives its box the side
+  view's proportions. Aspect locked, no label.
+- **Size**: 184 x 88 px on the canvas (the Sofa's 152 x 85 seats two), its three seats 46 px apart.
+- **In 3D**: rounded soft cushions (no blocky soft goods), its seats at the Sofa's height, so a sitter sinks into
+  the middle of each cushion. Indoors only, like the Sofa.
+- Everything else is the chair's: the same walk, seated guards, ways of standing, occupancy as presence and the
+  `Sit` telemetry below.
+
 ## Telemetry
 
-Sitting down fires `track('Canvas', 'Used', 'Sit')` from `useAvatarWalk`'s `sitOn`, once per sitting, on any piece with a seat (a chair, a desk, a sofa, a bench, a bar stool): that someone sat, never where or on what ([Telemetry](../017-telemetry/telemetry.md)). Standing up is not counted.
+Sitting down fires `track('Canvas', 'Used', 'Sit')` from `useAvatarWalk`'s `sitOn`, once per sitting, on any piece with a seat (a chair, a desk, a sofa, a lounge sofa, a bench, a bar stool): that someone sat, never where or on what ([Telemetry](../017-telemetry/telemetry.md)). Standing up is not counted.
 
 ## Not in scope
 

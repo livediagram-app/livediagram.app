@@ -21,6 +21,8 @@ const MATERIAL: Readonly<Record<string, string>> = {
   'coat-rack': '#7c4f2c',
   // The Bed's frame and headboard (bed.md, D312): an oak.
   bed: '#b98352',
+  // The Lounge Sofa's fabric (chair.md "Lounge Sofa"): a warm terracotta.
+  'lounge-sofa': '#c0714f',
 };
 
 /** The appliance white a machine is made of: a printer, a fridge, a water cooler. */

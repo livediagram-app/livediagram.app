@@ -83,6 +83,7 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   hammock: W,
   'ping-pong-table': W,
   'bean-bag': W,
+  'lounge-sofa': W,
   'reading-nook': W,
   // Walk: the office amenities (docs/specs/009-elements/office-amenities.md): scenery you stand by, and the hand dryer,
   // microwave and kettle, walked past as wall pieces (the counter under the last two is what you walk to).

@@ -80,6 +80,39 @@ export const BENCH_SEATS: FixedSeatGrid = {
   ],
 };
 
+// The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): a deep three-seater for a home, its three
+// sitters side by side on its seat cushions, 46 px apart, facing you. From behind they swap ends; on its side the
+// left cushion is at the top, its front on the left, as the bench's.
+export const LOUNGE_SOFA_SEATS: FixedSeatGrid = {
+  width: 184,
+  height: 88,
+  seats: [
+    { u: 46 / 184, v: 56 / 88, facing: 'down' },
+    { u: 92 / 184, v: 56 / 88, facing: 'down' },
+    { u: 138 / 184, v: 56 / 88, facing: 'down' },
+  ],
+};
+
+export const LOUNGE_SOFA_SEATS_BACK: SeatGrid = {
+  width: 184,
+  height: 88,
+  seats: [
+    { u: 138 / 184, v: 30 / 88 },
+    { u: 92 / 184, v: 30 / 88 },
+    { u: 46 / 184, v: 30 / 88 },
+  ],
+};
+
+export const LOUNGE_SOFA_SEATS_SIDE: SeatGrid = {
+  width: 88,
+  height: 184,
+  seats: [
+    { u: 38 / 88, v: 46 / 184 },
+    { u: 38 / 88, v: 92 / 184 },
+    { u: 38 / 88, v: 138 / 184 },
+  ],
+};
+
 export const PICNIC_TABLE_SEATS: FixedSeatGrid = {
   width: 200,
   height: 152,

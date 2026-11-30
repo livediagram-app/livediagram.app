@@ -17,6 +17,7 @@ const KINDS = [
   'desk',
   'meeting-table',
   'sofa',
+  'lounge-sofa',
   'bench',
   'bar-stool',
   'phone-booth',

@@ -293,6 +293,7 @@ const LENGTH_HEIGHT: Readonly<Record<string, number>> = {
   'foosball-table': 26,
   'ping-pong-table': 24,
   sofa: 20,
+  'lounge-sofa': 22,
   bench: 18,
   'bike-rack': 16,
 };

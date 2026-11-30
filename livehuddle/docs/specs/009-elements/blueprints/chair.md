@@ -41,6 +41,18 @@ Desk and sofa (spec "Desk and sofa") add:
 | `apps/editor/hooks/canvas/useDataShapeSetters.ts`         | `setChairFacingSelected` for all three; quarter turns swap the box                                                                                                                                                                                                       |
 | `apps/editor/components/palette/tile-defs/room-tiles.tsx` | `tools:desk`, `tools:sofa` after `tools:chair`                                                                                                                                                                                                                           |
 
+The Lounge Sofa (spec "Lounge Sofa") is wired as a fixed seat, as the Bench is, rather than into the chair family:
+
+| File                                                      | Role                                                                                        |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `packages/avatar/src/piece-seats.ts`                      | `LOUNGE_SOFA_SEATS` (184x88, three seats 46 px apart), `_BACK`, `_SIDE` (88x184)            |
+| `packages/avatar/src/office-geometry.ts`, `seats.ts`      | `FixedSeatKind` `'lounge-sofa'`, `DEFAULT_SEATING_FACING` `'n'`, `SEAT_VIEWS`               |
+| `packages/document/src/office-lounge-sofa.ts`             | `LOUNGE_SOFA_TONES`, the three drawings, `OFFICE_LOUNGE_SOFA_ART` (joins `OFFICE_ART`)      |
+| `packages/document/src/piece-material.ts`                 | Fabric `#c0714f` unstyled                                                                   |
+| `packages/document/src/shape-factory.ts`                  | 184x88, no label, aspect locked                                                             |
+| `apps/editor/lib/real-3d/models/lounge-sofa.ts`           | The 3D model: rounded cushions (`pillow`), `LOUNGE_SOFA_MODELS`; `KIND_HEIGHT` 34           |
+| `apps/editor/components/palette/tile-defs/room-tiles.tsx` | `tools:lounge-sofa` (`tileGroup: 'home'`), first in Home's Lounge (`space-category-groups`) |
+
 ## Domain and naming
 
 | Term           | Identifier                                 | Meaning                                                 |

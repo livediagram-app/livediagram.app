@@ -194,6 +194,19 @@ export function VendingMachineIcon({ size = 14 }: IconSizeProps = {}) {
   );
 }
 
+// The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): a plump three-seater, its soft back, rounded arms,
+// a scatter cushion in its corner and short legs, set apart from the office Sofa's trim two-seat glyph.
+export function LoungeSofaIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <path d="M4.5 11V8.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3V11" />
+      <path d="M2 13.5a2.5 2.5 0 0 1 5 0v1h10v-1a2.5 2.5 0 0 1 5 0V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" />
+      <path d="M7 11.5c0-2 1-2.8 2.6-2.2l1 .4c.9.4 1 1.4.7 2.3" />
+      <path d="M10 14.5v4M14 14.5v4M4.5 19l-.5 2M19.5 19l.5 2" />
+    </Glyph>
+  );
+}
+
 export function BeanBagIcon({ size = 14 }: IconSizeProps = {}) {
   return (
     <Glyph size={size} units={24}>

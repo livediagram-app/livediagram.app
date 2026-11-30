@@ -89,6 +89,7 @@ const WALK = [
   'hammock',
   'ping-pong-table',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'water-cooler',
   'coffee-machine',

@@ -39,6 +39,7 @@ describe('facings', () => {
       // The social pieces' fixed seats (docs/specs/009-elements/social-pieces.md).
       'ping-pong-table': 'n',
       bench: 'n',
+      'lounge-sofa': 'n',
       'picnic-table': 'n',
       podium: 'n',
       'chess-table': 'n',

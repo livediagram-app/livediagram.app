@@ -120,6 +120,7 @@ describe('a flyout’s groups', () => {
       [
         'Lounge',
         [
+          'tools:lounge-sofa',
           'tools:bean-bag',
           'tools:reading-nook',
           'tools:bed',

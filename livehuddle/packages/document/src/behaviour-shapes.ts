@@ -76,6 +76,7 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',

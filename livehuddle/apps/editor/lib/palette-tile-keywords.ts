@@ -23,6 +23,8 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   chair: 'seat sit stool furniture',
   desk: 'computer office workstation monitor screen sit seat furniture',
   sofa: 'couch settee loveseat two seater sit seat furniture lounge',
+  'lounge-sofa':
+    'lounge sofa couch settee three seater comfy cosy plush cushions sit seat furniture home living room',
   fence: 'barrier wall block boundary enclosure keep out avatar walk',
   'avatar-pad': 'spawn start entrance arrive arrival teleport beam lobby avatar walk pad',
   directory:

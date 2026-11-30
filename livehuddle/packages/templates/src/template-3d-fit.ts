@@ -110,6 +110,7 @@ const SIGHTS = new Set([
   'rug',
   'chair',
   'sofa',
+  'lounge-sofa',
   'bench',
   'bean-bag',
   'jukebox',
@@ -122,7 +123,15 @@ const SIGHTS = new Set([
 ]);
 // The seats the facing rule reads: the ones a character sits on facing out of them. A desk, a table, a pod or a booth
 // is its own table.
-const LOOSE_SEATS = new Set(['chair', 'sofa', 'bar-stool', 'bench', 'bean-bag', 'reading-nook']);
+const LOOSE_SEATS = new Set([
+  'chair',
+  'sofa',
+  'lounge-sofa',
+  'bar-stool',
+  'bench',
+  'bean-bag',
+  'reading-nook',
+]);
 // The seats a sitter takes at their back, facing out across them.
 const DESKS = new Set(['desk', 'hot-desk', 'standing-desk']);
 // Pieces someone walks up to use, beside the seats.
@@ -637,6 +646,8 @@ export const INDOOR_ONLY: ReadonlySet<string> = new Set([
   'standing-desk',
   'hot-desk',
   'sofa',
+  // The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): indoors only, like the Sofa.
+  'lounge-sofa',
   'meeting-table',
   'reception-desk',
   'bookshelf',

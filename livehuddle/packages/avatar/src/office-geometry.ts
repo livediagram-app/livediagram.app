@@ -61,6 +61,8 @@ export type FixedSeatKind =
   | 'bar-stool'
   | 'ping-pong-table'
   | 'bench'
+  // livehuddle's Lounge Sofa (its docs/specs/009-elements/chair.md "Lounge Sofa"): three cushions side by side.
+  | 'lounge-sofa'
   | 'picnic-table'
   | 'hammock'
   | 'bean-bag'
@@ -87,6 +89,7 @@ const FIXED_SEAT_KINDS: readonly string[] = [
   'bar-stool',
   'ping-pong-table',
   'bench',
+  'lounge-sofa',
   'picnic-table',
   'hammock',
   'bean-bag',

@@ -87,6 +87,8 @@ export type ShapeKind =
   | 'dartboard'
   | 'vending-machine'
   | 'bean-bag'
+  // The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): Home's comfier three-seater.
+  | 'lounge-sofa'
   | 'reading-nook'
   // The office amenities (docs/specs/009-elements/office-amenities.md).
   | 'printer'

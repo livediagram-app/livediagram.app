@@ -66,6 +66,8 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
     {
       name: 'Lounge',
       tiles: [
+        // The Lounge Sofa (chair.md "Lounge Sofa"): Home's comfier sofa, first.
+        'tools:lounge-sofa',
         'tools:bean-bag',
         'tools:reading-nook',
         'tools:bed',

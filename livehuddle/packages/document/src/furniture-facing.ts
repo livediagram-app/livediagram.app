@@ -26,6 +26,7 @@ const TURNING_KINDS = [
   'picnic-table',
   'hammock',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   // The Bed (docs/specs/009-elements/bed.md) turns as the Sofa does.
   'bed',

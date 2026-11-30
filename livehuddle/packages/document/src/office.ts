@@ -30,6 +30,7 @@ import { OFFICE_OUTDOOR_LIGHT_ART } from './office-outdoor-lights';
 import { OFFICE_VENUE_ART } from './office-venue';
 import { OFFICE_WORKDAY_ART } from './office-workday';
 import { OFFICE_BED_ART } from './office-bed';
+import { OFFICE_LOUNGE_SOFA_ART } from './office-lounge-sofa';
 import { WAYFINDING_ART } from './office-wayfinding';
 import { OFFICE_TEAM_ART } from './office-team';
 import { OFFICE_TRANSPORT_ART } from './office-transport';
@@ -101,6 +102,7 @@ export type OfficeKind =
   | 'dartboard'
   | 'vending-machine'
   | 'bean-bag'
+  | 'lounge-sofa'
   | 'reading-nook'
   // The office amenities (docs/specs/009-elements/office-amenities.md).
   | 'printer'
@@ -213,6 +215,7 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',
@@ -349,6 +352,7 @@ export const OFFICE_ART: Record<GridOfficeKind, FurnitureArt> = {
   ...OFFICE_VENUE_ART,
   ...OFFICE_WORKDAY_ART,
   ...OFFICE_BED_ART,
+  ...OFFICE_LOUNGE_SOFA_ART,
   ...WAYFINDING_ART,
   ...OFFICE_TEAM_ART,
   ...OFFICE_GATHERING_ART,

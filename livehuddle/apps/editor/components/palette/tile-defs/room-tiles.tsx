@@ -24,7 +24,7 @@ import {
 import { SignpostIcon } from '../palette-icons-team';
 import { HotDeskIcon, StandingDeskIcon } from '../palette-icons-workday';
 import { PodiumIcon, StageCurtainsIcon } from '../palette-icons-venue';
-import { BeanBagIcon, ReadingNookIcon } from '../palette-icons-social';
+import { BeanBagIcon, LoungeSofaIcon, ReadingNookIcon } from '../palette-icons-social';
 import { BED_TILE } from '../palette-bed-presets';
 import { Glyph } from '@livehuddle/ui';
 import { TILE_GLYPH_PX, type PaletteTileDef } from './types';
@@ -400,6 +400,22 @@ export const ROOM_TILES: PaletteTileDef[] = [
     filled: true,
     action: { type: 'shape', kind: 'meeting-table', variant: 'long' },
     icon: <LongTableIcon size={TILE_GLYPH_PX} />,
+  },
+  {
+    // Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): Home's comfier three-seater, apart from the
+    // office's Sofa.
+    id: 'tools:lounge-sofa',
+    tileGroup: 'home',
+    blurb: 'A plush, comfy sofa for three',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Lounge Sofa',
+    caption: 'Lounge Sofa',
+    description:
+      'A deep, cushioned three-seater for a home lounge: walk your character in and it sinks into the nearest cushion, room for three.',
+    filled: true,
+    action: { type: 'shape', kind: 'lounge-sofa' },
+    icon: <LoungeSofaIcon size={TILE_GLYPH_PX} />,
   },
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).

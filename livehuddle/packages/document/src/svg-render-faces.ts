@@ -138,6 +138,7 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',
@@ -311,6 +312,7 @@ export function svgBehaviourFace(
     case 'dartboard':
     case 'vending-machine':
     case 'bean-bag':
+    case 'lounge-sofa':
     case 'reading-nook':
     case 'printer':
     case 'copier':

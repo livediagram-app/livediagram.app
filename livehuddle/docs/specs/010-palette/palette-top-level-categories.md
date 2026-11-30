@@ -26,7 +26,7 @@ question somebody building a Space asks, in the Meet band (Travel in a band of i
 | ---------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Rooms**  | `collab-rooms`   | **Build**: Room, Room Builder, Corridor, Door, Window; **Floor**: Fence, Rug                                                                                                                                                                                                                                            |
 | **Office** | `collab-office`  | **Desks**: Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table; **Pods**: Office Pod, Phone Booth, Nap Pod; **Equipment**: Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp, Focus Light; **Breakout**: Sofa, Water Cooler, Coffee Machine, Vending Machine |
-| **Home**   | `collab-home`    | **Lounge**: Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed; **Kitchen**: Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle; **Bathroom**: Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                                                                    |
+| **Home**   | `collab-home`    | **Lounge**: Lounge Sofa, Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed; **Kitchen**: Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle; **Bathroom**: Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                                                       |
 | **Gym**    | `collab-gym`     | Treadmill, Weight Bench                                                                                                                                                                                                                                                                                                 |
 | **Bar**    | `collab-bar`     | Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Jukebox, Karaoke Mic                                                                                                                                                                                                                                                     |
 | **Garden** | `collab-garden`  | **Plants**, **Paths**, **Lights**, **Furniture**, **Features**, **Parking**, **Street** ([Groups in a flyout](#groups-in-a-flyout))                                                                                                                                                                                     |
@@ -37,7 +37,7 @@ question somebody building a Space asks, in the Meet band (Travel in a band of i
 
 The owner (2026-11-30) set these ten: "Rooms (1st), Office, Home (including sub sections for Lounge, Kitchen,
 Bathroom), Gym, Bar, Garden, Separator, Fun, Meet, Travel", then "Stage, Pillar, Column should move to a new category
-called Venues", and "The current sofa should move to office". They replace Seats, Perks and Play: a piece is found
+called Venues", and "The current sofa should move to office, you should make a new comfier sofa for Home" (the Lounge Sofa, [chair.md](../009-elements/chair.md#lounge-sofa)). They replace Seats, Perks and Play: a piece is found
 under the place it furnishes, not the kind of thing it is.
 
 - **Data, not special cases.** Each tile names its category through its `tileGroup` (`travel`, `seating`, `rooms`,
@@ -75,24 +75,24 @@ The owner (2026-11-06): "Sub categorise the garden elements in the palette popov
 Categories into Recreation, then subcategorise". A flyout that mixes kinds of piece reads as a list of named groups,
 each under its heading, in this order:
 
-| Category   | Group         | Tiles                                                                                         |
-| ---------- | ------------- | --------------------------------------------------------------------------------------------- |
-| **Rooms**  | **Build**     | Room, Room Builder, Corridor, Door, Window                                                    |
-|            | **Floor**     | Fence, Rug                                                                                    |
-| **Office** | **Desks**     | Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table               |
-|            | **Pods**      | Office Pod, Phone Booth, Nap Pod                                                              |
-|            | **Equipment** | Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp, Focus Light |
-|            | **Breakout**  | Sofa, Water Cooler, Coffee Machine, Vending Machine                                           |
-| **Home**   | **Lounge**    | Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed            |
-|            | **Kitchen**   | Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                      |
-|            | **Bathroom**  | Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                               |
-| **Garden** | **Plants**    | Outdoor Plant, Tree, Team Garden, Grass                                                       |
-|            | **Paths**     | Garden Path, Road, Bridge, Garden Fence                                                       |
-|            | **Lights**    | Street Lamp, Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch                   |
-|            | **Furniture** | Bench, Picnic Table, Hammock, Garden Umbrella                                                 |
-|            | **Features**  | Fountain, Pond, River, Swimming Pool, Campfire                                                |
-|            | **Parking**   | Car Park, Bike Rack                                                                           |
-|            | **Street**    | Train Line, Train Platform, Bus Stop, Food Truck                                              |
+| Category   | Group         | Tiles                                                                                           |
+| ---------- | ------------- | ----------------------------------------------------------------------------------------------- |
+| **Rooms**  | **Build**     | Room, Room Builder, Corridor, Door, Window                                                      |
+|            | **Floor**     | Fence, Rug                                                                                      |
+| **Office** | **Desks**     | Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table                 |
+|            | **Pods**      | Office Pod, Phone Booth, Nap Pod                                                                |
+|            | **Equipment** | Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp, Focus Light   |
+|            | **Breakout**  | Sofa, Water Cooler, Coffee Machine, Vending Machine                                             |
+| **Home**   | **Lounge**    | Lounge Sofa, Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed |
+|            | **Kitchen**   | Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                        |
+|            | **Bathroom**  | Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                                 |
+| **Garden** | **Plants**    | Outdoor Plant, Tree, Team Garden, Grass                                                         |
+|            | **Paths**     | Garden Path, Road, Bridge, Garden Fence                                                         |
+|            | **Lights**    | Street Lamp, Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch                     |
+|            | **Furniture** | Bench, Picnic Table, Hammock, Garden Umbrella                                                   |
+|            | **Features**  | Fountain, Pond, River, Swimming Pool, Campfire                                                  |
+|            | **Parking**   | Car Park, Bike Rack                                                                             |
+|            | **Street**    | Train Line, Train Platform, Bus Stop, Food Truck                                                |
 
 - **Names** are Title Case and short, as the other flyouts' groups (Basics, Flowchart, Code); never two names joined by "and".
 - **Office reads by the day**: where people sit, the rooms within the floor, the kit, then the breakout corner.

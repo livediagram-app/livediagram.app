@@ -262,7 +262,7 @@ export const articles: Article[] = [
     title: 'Chairs',
     description: 'Chairs, desks and sofas for Avatar mode: walk a character in and it sits down.',
     keywords:
-      'chair chairs seat seating sit sitting sat furniture avatar character walk stand table room seating plan attendance behaviour navigate facing up desk desks computer monitor screen office workstation sofa sofas couch settee loveseat two seater',
+      'chair chairs seat seating sit sitting sat furniture avatar character walk stand table room seating plan attendance behaviour navigate facing up desk desks computer monitor screen office workstation sofa sofas couch settee loveseat two seater lounge sofa three seater comfy plush home',
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Meeting Kits',
