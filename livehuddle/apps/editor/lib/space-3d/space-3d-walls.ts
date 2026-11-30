@@ -3,7 +3,15 @@
 // doorways cut out and a Door standing in each. Built once per board change, never per frame. Pure.
 
 import { SPACE_STAGE_LIFT } from './space-3d-pieces';
-import { isGlassRoom, isGlassWall, type Element } from '@livehuddle/document';
+import {
+  isGlassRoom,
+  isGlassWall,
+  roomWallPaintOf,
+  roomWallPaintHex,
+  roomWallpaperOf,
+  type Element,
+  type RoomWallpaper,
+} from '@livehuddle/document';
 import { roomWalls, type WallSegment } from '@livehuddle/avatar/office-geometry';
 import { cutByDoors, doorLine, doorSpanOnWall } from '@livehuddle/avatar/room-outline';
 import { corridorWalls } from '@livehuddle/avatar/corridor';
@@ -59,6 +67,11 @@ export type SpaceWall = {
   hinge?: 'start' | 'end';
   // A doorway in a glass wall: the panel over its frame is glass, as the wall is (3d-view.md "Doorways").
   glass?: boolean;
+  // A solid room's paint and wallpaper (office.md "Wall paint and wallpaper"), on the face toward `inside` (a point in
+  // the room); absent, plaster.
+  paint?: string;
+  paper?: RoomWallpaper;
+  inside?: Point;
 };
 
 const HEIGHT: Record<SpaceWallKind, number> = {
@@ -127,7 +140,11 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
       const glass = isGlassRoom(el);
       // A plaster wall's windows are cut out of it and stand as windows; a glass wall is all window already.
       const open = cutByDoors(sidesToCorners(walls), doorLines);
+      const start = out.length;
       push(glass ? open : cutByDoors(open, windowLines), glass ? 'glass' : 'wall', true);
+      // Its paint and wallpaper on the inside of the walls it stands (office.md "Wall paint and wallpaper").
+      const look = roomWallLook(el);
+      if (look) for (let i = start; i < out.length; i++) Object.assign(out[i]!, look);
     } else if (el.shape === 'corridor') {
       const walls = corridorWalls(el);
       doorable.push(...walls);
@@ -175,6 +192,18 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
     if (wall) out.push({ ...wall, windowId: windows[i]!.id });
   });
   return out;
+}
+
+/** A painted or papered room's look for its walls, or null for plaster (and for every glass room). */
+function roomWallLook(el: Shape): Pick<SpaceWall, 'paint' | 'paper' | 'inside'> | null {
+  const paint = roomWallPaintOf(el);
+  const paper = roomWallpaperOf(el);
+  if (paint === 'default' && paper === 'none') return null;
+  return {
+    ...(paint === 'default' ? {} : { paint: roomWallPaintHex(el) }),
+    ...(paper === 'none' ? {} : { paper }),
+    inside: { x: el.x + el.width / 2, y: el.y + el.height / 2 },
+  };
 }
 
 type SharedLines = Map<string, { lo: number; hi: number; wall: SpaceWall; owner: string }[]>;

@@ -18,7 +18,10 @@ import {
   ROOM_DOOR_LABELS,
   ROOM_DOORS,
   roomWallsOf,
+  roomWallPaintOf,
+  roomWallpaperOf,
   type RoomWalls,
+  type RoomWallLookPick,
   type RoomDoor,
   ROOM_FLOOR_COLOURS,
   roomFloorOf,
@@ -30,6 +33,7 @@ import { MenuAccordionSection } from '@liveworkspace/workbench/components/primit
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { ColourSwatch } from '@liveworkspace/workbench/components/colour/ColourSwatch';
 import { RoomFloorTiles, RoomWallsTiles } from '@/components/palette/RoomLookTiles';
+import { RoomWallLookRows } from '@/components/palette/RoomWallLookRows';
 import { ToolsMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { FloorMenuGlyph, WallsMenuGlyph } from '@/components/palette/context-menu-icons';
 
@@ -135,10 +139,13 @@ export function RoomWallsMenuSection({
   target,
   sectionProps,
   onSetWalls,
+  onSetWallLook,
 }: {
   target: ShapeElement | undefined;
   sectionProps: (id: string) => { open: boolean; onToggle: () => void };
   onSetWalls: (walls: RoomWalls) => void;
+  // A solid room's paint and wallpaper (office.md "Wall paint and wallpaper"); absent, no Paint or Wallpaper rows.
+  onSetWallLook?: (pick: RoomWallLookPick) => void;
 }) {
   const walls = target ? roomWallsOf(target) : 'solid';
   return (
@@ -146,6 +153,15 @@ export function RoomWallsMenuSection({
       <div className="px-2">
         <RoomWallsTiles walls={walls} fill={target?.fillColor} onSetWalls={onSetWalls} />
       </div>
+      {/* Paint and Wallpaper only while Solid is chosen: glass draws neither. */}
+      {walls === 'solid' && onSetWallLook ? (
+        <RoomWallLookRows
+          paint={target ? roomWallPaintOf(target) : 'default'}
+          paper={target ? roomWallpaperOf(target) : 'none'}
+          fill={target?.fillColor}
+          onPick={onSetWallLook}
+        />
+      ) : null}
       <p className="px-2 pb-1.5 pt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
         Glass walls let everyone see who is inside. They still block walking, and nobody outside
         hears the room.

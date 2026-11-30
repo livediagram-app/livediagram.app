@@ -9,6 +9,12 @@
 
 import { isRoomDoor, isStageSpeakers } from './office';
 import { isRoomFloor } from './room-floors';
+import {
+  isRoomWallPaint,
+  isRoomWallpaper,
+  ROOM_WALL_PAINT_IDS,
+  ROOM_WALLPAPERS,
+} from './room-wall-look';
 import { isPieceVariant, PIECE_VARIANT_MAX } from './piece-variants';
 import {
   CLOCK_LABEL_MAX,
@@ -57,6 +63,12 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     valid: isRoomFloor,
     rule: 'a room floor (boards, tiles, carpet, stone or concrete)',
   },
+  {
+    field: 'wallPaint',
+    valid: isRoomWallPaint,
+    rule: oneOfRule(ROOM_WALL_PAINT_IDS),
+  },
+  { field: 'wallpaper', valid: isRoomWallpaper, rule: oneOfRule(ROOM_WALLPAPERS) },
   {
     field: 'roomOutline',
     valid: isRoomOutline,

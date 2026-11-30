@@ -41,6 +41,13 @@ import { pieceMaterial } from './piece-material';
 import { plasterWallsSvg } from './svg-render-doors';
 import { outlinedRoomPaths } from './room-builder';
 import { rectPath, roomFloorOf, roomFloorSvg } from './room-floors';
+import {
+  backFacePath,
+  paintBackFaces,
+  roomWallPaintHex,
+  roomWallpaperOf,
+  wallpaperSvg,
+} from './room-wall-look';
 import { grassEdgePath } from './office-garden';
 import { treeArt } from './tree-species';
 import { bedArt } from './office-bed';
@@ -211,19 +218,28 @@ export function roomSvg(
       `<g transform="translate(${r2(el.x)} ${r2(el.y)})">` +
       `<path d="${area}" fill="${f}"/>` +
       roomFloorSvg(el.id, roomFloorOf(el), area) +
-      plasterWallsSvg(walls) +
+      plasterWallsSvg(walls, roomWallPaintHex(el)) +
       `</g>`
     );
   }
   // Its floor type (office.md "Floors"): Floorboards are the room's own parts, another type a pattern laid on its floor.
+  // And its paint and wallpaper (office.md "Wall paint and wallpaper") on its back wall's face.
   const type = roomFloorOf(el);
   const a = roomFloorArea(el.width, el.height);
+  const parts = roomParts(
+    el.width,
+    el.height,
+    el.roomDoor ?? DEFAULT_ROOM_DOOR,
+    backDoors,
+    type === 'boards',
+  );
   return sizedSvg(
     el,
-    roomParts(el.width, el.height, el.roomDoor ?? DEFAULT_ROOM_DOOR, backDoors, type === 'boards'),
+    paintBackFaces(parts, roomWallPaintHex(el)),
     floor,
     stroke,
     roomFloorSvg(el.id, type, rectPath(a.x, a.y, a.w, a.h)),
+    wallpaperSvg(el.id, roomWallpaperOf(el), backFacePath(parts)),
   );
 }
 
@@ -270,12 +286,14 @@ export function sizedSvg(
   stroke: string,
   // What lies on its floor, drawn just over its first part (a room's floor pattern, room-floors.ts).
   onFloor = '',
+  // What is drawn over every part (a room's wallpaper, room-wall-look.ts).
+  after = '',
 ): string {
   const light = lightOf(el.id, parts, floor);
   const drawn = parts
     .map((p, i) => furniturePart(p, floor, xmlEscape(stroke), light) + (i === 0 ? onFloor : ''))
     .join('');
-  return `<g transform="translate(${r2(el.x)} ${r2(el.y)})">${lightDefs(light)}${drawn}</g>`;
+  return `<g transform="translate(${r2(el.x)} ${r2(el.y)})">${lightDefs(light)}${drawn}${after}</g>`;
 }
 
 // A drawing's light, as the canvas paints it (furniture-paint.tsx): one gradient per material and a soft shadow.

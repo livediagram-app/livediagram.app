@@ -59,6 +59,8 @@ export type EditorContextMenuProps = {
   onSetRoomDoor: (door: import('@livehuddle/document').RoomDoor) => void;
   // And its walls (docs/specs/009-elements/office.md "Glass walls"): Solid or Glass.
   onSetRoomWalls: (walls: import('@livehuddle/document').RoomWalls) => void;
+  // And a solid room's paint and wallpaper (office.md "Wall paint and wallpaper").
+  onSetRoomWallLook?: (pick: import('@livehuddle/document').RoomWallLookPick) => void;
   // A room's floor type and floor colour (docs/specs/009-elements/office.md "Floors").
   onSetRoomFloor: (floor: import('@livehuddle/document').RoomFloor) => void;
   onSetRoomFloorColour: (hex: string) => void;

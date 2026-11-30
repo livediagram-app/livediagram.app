@@ -49,7 +49,10 @@ consistent across all possible views".
   outline). A door is its type's own model in its frame (leaves on hinges, sliding panels, a revolving drum), its moving
   parts their own meshes so they open and close as characters come near (3d-view.md "Doorways"). A walking character
   stops with its body at a wall's face, never in it: each wall's reach is grown by its half-thickness and the figure's
-  half-width (fence.md "A wall keeps the whole body out of it").
+  half-width (fence.md "A wall keeps the whole body out of it"). A solid room's paint and wallpaper (office.md "Wall
+  paint and wallpaper") colour the inside face of its walls, the outside staying plaster; a wallpaper is one small
+  pattern texture and one material per wallpaper, made once and shared by every wall that wears it, laid over the
+  painted face, never a texture per room.
 - **Pieces** are block models (below), placed on their footprint at their facing. Turning a piece on the plan turns
   its model; turning the camera shows its other sides. Nothing is narrowed, slid, lifted or stood in a layer.
 - **Characters** are modelled characters (below). A sitter sits on the seat's real position and height, so they are inside a

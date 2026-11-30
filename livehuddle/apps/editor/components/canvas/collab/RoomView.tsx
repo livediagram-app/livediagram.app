@@ -1,8 +1,10 @@
 'use client';
 
 import {
+  backFacePath,
   DEFAULT_ROOM_DOOR,
   isGlassRoom,
+  paintBackFaces,
   rectPath,
   roomFloorArea,
   roomFloorOf,
@@ -11,6 +13,8 @@ import {
   roomBackParts,
   roomSideParts,
   roomParts,
+  roomWallPaintHex,
+  roomWallpaperOf,
   type FurniturePart,
   type ShapeElement,
 } from '@livehuddle/document';
@@ -19,6 +23,7 @@ import { useRoomBackDoors } from './back-wall-doors-store';
 import { OutlinedRoomView } from './RoomBuilderViews';
 import { GlassRoomView } from './WindowView';
 import { RoomFloorPattern } from './RoomFloorPattern';
+import { RoomWallpaperPattern } from './RoomWallpaperPattern';
 
 // A room (docs/specs/009-elements/office.md "Room"): a floor in the element's fill, the back wall standing up (its
 // name is not drawn: it reads on the Room Signs hung on its walls, office.md "The name"), the side and front walls
@@ -63,6 +68,11 @@ export function RoomView({
   // Its floor type (office.md "Floors"): Floorboards are its own parts, another type a pattern laid on its floor.
   const type = roomFloorOf(element);
   const area = roomFloorArea(width, height);
+  // And its paint and wallpaper on its back wall's face (office.md "Wall paint and wallpaper").
+  const walls = [
+    ...roomBackParts(width, element.roomDoor ?? DEFAULT_ROOM_DOOR, backDoors),
+    ...roomSideParts(width, height, element.roomDoor ?? DEFAULT_ROOM_DOOR),
+  ];
   return (
     <SizedPieceView
       parts={roomParts(
@@ -87,13 +97,11 @@ export function RoomView({
             shows"). */}
           <g data-room-back="">
             <LitParts
-              parts={[
-                ...roomBackParts(width, element.roomDoor ?? DEFAULT_ROOM_DOOR, backDoors),
-                ...roomSideParts(width, height, element.roomDoor ?? DEFAULT_ROOM_DOOR),
-              ]}
+              parts={paintBackFaces(walls, roomWallPaintHex(element))}
               seat={floor}
               stroke={stroke}
             />
+            <RoomWallpaperPattern paper={roomWallpaperOf(element)} d={backFacePath(walls)} />
           </g>
           {/* Only from the back wall's line in: behind it is outside the room, so a turned camera never sees the
             room's floor carry on past its wall (the owner, 2026-11-18). */}

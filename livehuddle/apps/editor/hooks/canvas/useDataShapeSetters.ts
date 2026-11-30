@@ -7,6 +7,8 @@ import {
   type RoomDoor,
   type RoomFloor,
   type RoomWalls,
+  type RoomWallLookPick,
+  roomWallLookPatch,
   GLASS_ROOM_VARIANT,
   retypePiece,
   retypeCorridorDoors,
@@ -93,6 +95,9 @@ export function useDataShapeSetters({
     setRoomDoorSelected({ floor: floor === 'boards' ? undefined : floor }, 'Room');
   const setRoomFloorColour = (hex: string) =>
     setRoomDoorSelected({ fillColor: hex, fillSwatch: undefined }, 'Room');
+  // And a solid room's paint and wallpaper (office.md "Wall paint and wallpaper"): Default and None clear their field.
+  const setRoomWallLook = (pick: RoomWallLookPick) =>
+    setRoomDoorSelected(roomWallLookPatch(pick), 'Room');
 
   // A piece's type (docs/specs/009-elements/office.md "A piece's type"): every selected piece of `kind` changed in
   // place, others left alone; a Door on a wall stays inside it, and keeps its type when the new one is wider than the
@@ -187,6 +192,7 @@ export function useDataShapeSetters({
     setRoomWallsSelected: setRoomWalls,
     setRoomFloorSelected: setRoomFloor,
     setRoomFloorColourSelected: setRoomFloorColour,
+    setRoomWallLookSelected: setRoomWallLook,
     setPieceTypeSelected,
     setStageSelected,
     setScreenSourceSelected,

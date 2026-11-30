@@ -34,6 +34,9 @@ export function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
+/** One wallpaper's quads, as flat arrays: three numbers a corner, two a texture coordinate. */
+export type PaperQuads = { positions: number[]; uvs: number[]; normals: number[] };
+
 export type BoxSpec = {
   /** The box's near-bottom-left corner and size, in the model's units: x across, y deep (down the canvas), z up. */
   x: number;
@@ -81,6 +84,42 @@ export class MeshBuilder {
    */
   readonly pictures: number[] = [];
 
+  /**
+   * Wallpaper laid on a wall's face (docs/specs/009-elements/office.md "Wall paint and wallpaper"): per wallpaper, its
+   * quads' corners, texture coordinates and normals, which the 3D layer draws with that wallpaper's one shared material.
+   */
+  readonly papers = new Map<string, PaperQuads>();
+
+  /**
+   * An upright quad of wallpaper `style`: corners bottom left, bottom right, top right, top left as you face it, its
+   * texture from (u0, v0) to (u1, v1), facing `n`.
+   */
+  paper(
+    style: string,
+    c: readonly [Vec3, Vec3, Vec3, Vec3],
+    uv: readonly [number, number, number, number],
+    n: Vec3,
+  ): void {
+    let q = this.papers.get(style);
+    if (!q) this.papers.set(style, (q = { positions: [], uvs: [], normals: [] }));
+    const [u0, v0, u1, v1] = uv;
+    const corners: [Vec3, number, number][] = [
+      [c[0], u0, v0],
+      [c[1], u1, v0],
+      [c[2], u1, v1],
+      [c[3], u0, v1],
+    ];
+    const f = faceNormal(c[0], c[1], c[2]);
+    const order =
+      f[0] * n[0] + f[1] * n[1] + f[2] * n[2] < 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
+    for (const i of order) {
+      const [v, u, w] = corners[i]!;
+      q.positions.push(v[0], v[1], v[2]);
+      q.uvs.push(u, w);
+      q.normals.push(n[0], n[1], n[2]);
+    }
+  }
+
   /** Marks an upright picture place from (x0, z0) to (x1, z1) at depth `y`, facing +y. */
   picture(x0: number, y: number, z0: number, x1: number, z1: number): void {
     this.pictures.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1);
@@ -95,7 +134,8 @@ export class MeshBuilder {
 
   /** Stretches everything built so far `k` times taller (z), its normals turned to match. */
   rise(k: number): this {
-    for (const arr of [this.positions, this.glassPositions, this.lines, this.pictures])
+    const papers = [...this.papers.values()].map((q) => q.positions);
+    for (const arr of [this.positions, this.glassPositions, this.lines, this.pictures, ...papers])
       for (let i = 2; i < arr.length; i += 3) arr[i]! *= k;
     for (const arr of [this.normals, this.glassNormals])
       for (let i = 0; i < arr.length; i += 3) {
@@ -234,7 +274,9 @@ export class MeshBuilder {
     z0: number,
     z1: number,
     colour: Rgb,
-    opts: { top?: Rgb; glass?: boolean; bare?: boolean } = {},
+    // `faces`: a colour of its own for its long face on the +normal side (`pos`, the left as you go from a to b) or
+    // the other (`neg`): a room's painted inside face.
+    opts: { top?: Rgb; glass?: boolean; bare?: boolean; faces?: { pos?: Rgb; neg?: Rgb } } = {},
   ): void {
     const len = Math.hypot(b.x - a.x, b.y - a.y);
     if (len < 0.01 || z1 <= z0) return;
@@ -259,7 +301,10 @@ export class MeshBuilder {
       [2, 3],
       [3, 0],
     ];
-    for (const [i, j] of sides) this.quad(v(i, z0), v(j, z0), v(j, z1), v(i, z1), face, g);
+    const pos = opts.faces?.pos === undefined ? face : shade(opts.faces.pos, 1);
+    const neg = opts.faces?.neg === undefined ? face : shade(opts.faces.neg, 1);
+    for (const [i, j] of sides)
+      this.quad(v(i, z0), v(j, z0), v(j, z1), v(i, z1), i === 0 ? pos : i === 2 ? neg : face, g);
     if (opts.bare) return;
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;

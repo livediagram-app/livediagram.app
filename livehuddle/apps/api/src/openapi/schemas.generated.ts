@@ -4990,6 +4990,29 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "RoomWallPaint": {
+    "enum": [
+      "default",
+      "chalk",
+      "sage",
+      "sky",
+      "blush",
+      "ochre",
+      "slate",
+      "navy"
+    ],
+    "type": "string"
+  },
+  "RoomWallpaper": {
+    "enum": [
+      "none",
+      "stripes",
+      "damask",
+      "panel",
+      "brick"
+    ],
+    "type": "string"
+  },
   "RunHeading": {
     "enum": [
       1,
@@ -5337,6 +5360,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "type": "object"
         },
         "type": "array"
+      },
+      "wallPaint": {
+        "$ref": "#/components/schemas/RoomWallPaint"
+      },
+      "wallpaper": {
+        "$ref": "#/components/schemas/RoomWallpaper"
       },
       "whiteboardMarks": {
         "items": {

@@ -270,6 +270,36 @@ Work Tracker #539.
   hearing check treats it as any room. Glass is seen through, never heard through.
 - **Export** draws glass walls as the canvas does.
 
+### Wall paint and wallpaper
+
+A solid room's walls take a paint colour and a wallpaper (the owner, 2026-11-30: "Would be nice to be able to choose
+the room wall style as well beyond solid glass, for example solid might have paint colours or a few wallpaper styles").
+
+- **Stored as two optional fields on the room**: `wallPaint`, a paint's id, and `wallpaper`, a wallpaper's id. Absent
+  is today's look: the **Default** paint (the plaster every room had) and **None** for wallpaper, so an older room
+  draws exactly as before. A value the room does not know draws as absent, so an older client reading a painted room
+  sees plaster and nothing breaks. Neither field is ever stored as its default.
+- **The paints**, in order: **Default** (the plaster, `#ddd3c3`), **Chalk**, **Sage**, **Sky**, **Blush**, **Ochre**,
+  **Slate** and **Navy**.
+- **The wallpapers**: **None**, **Stripes** (soft vertical bands), **Damask** (a small repeating lozenge motif),
+  **Wood Panel** (tall planks with a fine grain) and **Brick** (offset rows with pale mortar). Each is drawn
+  as light and shade over the paint, as a floor type is over the floor's colour, so every wallpaper works in every
+  paint, on light and dark paper.
+- **Glass ignores them**: a glass room draws its panes whatever it stores, and keeps the fields, so switching back to
+  Solid brings its paint and wallpaper back.
+- **Where it is set**: the **Walls** section of the room's settings. Under the Solid and Glass tiles, while Solid is
+  chosen, a **Paint** row of the colour swatches every colour picker draws (the chosen one named beside the heading)
+  and a **Wallpaper** row of large picture tiles, one per wallpaper, each a corner of a room papered in the room's
+  paint with its name under it. With Glass chosen neither row shows. A selection of several rooms sets them all;
+  other kinds are left alone; one undoable change, `Element · Changed · Room`. Editors only, as Walls: a
+  Participant's short menu has no Walls section, and the participant content rule keeps both fields as stored.
+- **Drawn the same everywhere**: on the canvas and in export, a rectangular room's back wall face (the inner face the
+  plan shows standing up) takes the paint and the wallpaper's pattern, the tops of the walls staying plaster; a room
+  drawn with the [Room Builder](room-builder.md) has no face in the plan, so its walls' edge lines take the paint. In
+  the 3D view every wall of the room is painted on its inside face (the outside stays plaster) and papered there, the
+  pattern fixed in canvas px whatever the room's size. A stretch of wall two rooms share stands once, painted on the
+  inside of the room that stands it.
+
 ### Floors
 
 A room's floor is chosen like its walls (the owner, 2026-11-18: "I want to be able to edit the floor type and color

@@ -4,6 +4,7 @@
 
 import { SPACE_DOOR_HEIGHT, type SpaceWall } from '@/lib/space-3d/space-3d-walls';
 import { MeshBuilder, mix, parseColour, type Rgb } from './mesh-builder';
+import { paperOnWall, paintedFaces } from './wall-paint-3d';
 import { DOOR_FRAME } from './scene-doors';
 import { wallLabel } from './scene-labels';
 
@@ -73,15 +74,23 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
   const slab = (...[a, b, t, z0, z1, colour, opts = {}]: Parameters<MeshBuilder['slab']>) => {
     if (z0 >= cap) return;
     if (z1 <= cap) return m.slab(a, b, t, z0, z1, colour, opts);
-    m.slab(a, b, t, z0, cap, opts.glass ? mix(p.glass, 0x94a3b8, 0.7) : colour, { top: p.wallTop });
+    m.slab(a, b, t, z0, cap, opts.glass ? mix(p.glass, 0x94a3b8, 0.7) : colour, {
+      top: p.wallTop,
+      faces: opts.faces,
+    });
   };
   const { a, b, height: h } = wall;
   const len = Math.hypot(b.x - a.x, b.y - a.y);
   switch (wall.kind) {
     case 'wall':
       slab(a, b, WALL_THICKNESS.wall + 2, 0, SKIRTING, p.skirting, { top: p.skirting });
-      slab(a, b, WALL_THICKNESS.wall, SKIRTING, h - COPING, p.wall, { top: p.wallTop });
+      // A painted room's inside face in its paint, its wallpaper over it (office.md "Wall paint and wallpaper").
+      slab(a, b, WALL_THICKNESS.wall, SKIRTING, h - COPING, p.wall, {
+        top: p.wallTop,
+        faces: paintedFaces(wall, p.wall),
+      });
       slab(a, b, WALL_THICKNESS.wall + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25));
+      paperOnWall(m, wall, WALL_THICKNESS.wall, SKIRTING, Math.min(h - COPING, cap));
       break;
     case 'glass':
       slab(a, b, WALL_THICKNESS.glass + 2, 0, 3, mix(p.glass, 0x64748b, 0.6), { bare: true });
