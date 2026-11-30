@@ -27,7 +27,6 @@ export type PlanGrant = ItemGrant;
 export const setGrantVerifierForTests = indexService.setGrantVerifierForTests;
 export const clearGrantCacheForTests = indexService.clearGrantCacheForTests;
 
-
 export const requestGrant = (
   env: Env,
   caller: GrantCaller,
