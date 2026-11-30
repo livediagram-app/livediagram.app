@@ -118,13 +118,7 @@ describe('turning and settings on the toolbars', () => {
       onTurnSelected: vi.fn(),
       onOpenElementTools: vi.fn(),
     });
-    expect(names()).toEqual([
-      'Rotate Left',
-      'Facing: Down',
-      'Rotate Right',
-      'Duplicate',
-      'Delete',
-    ]);
+    expect(names()).toEqual(['Rotate Left', 'Facing: Down', 'Rotate Right', 'Duplicate', 'Delete']);
   });
 
   it('turns the selection a quarter each way', () => {

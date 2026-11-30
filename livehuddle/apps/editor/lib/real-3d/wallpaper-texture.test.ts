@@ -3,6 +3,7 @@
 // wallpaper (one shared material each), the texture's pixels from the same tile the plan draws.
 
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { createShape, WALLPAPER_TILES, type Element } from '@livehuddle/document';
 import { spaceWalls, type SpaceWall } from '@/lib/space-3d/space-3d-walls';
 import { MeshBuilder, parseColour, shade } from './mesh-builder';
@@ -239,23 +240,20 @@ describe('a painted, papered room in 3D', () => {
       Array.from({ length: 20 }, (_, i) =>
         room({ id: `r${i}`, x: (i % 5) * 420, y: Math.floor(i / 5) * 320, ...look }),
       );
-    const build = (els: Element[]) => {
-      const t0 = performance.now();
-      for (let k = 0; k < 20; k++) for (const w of spaceWalls(els)) wallMesh(w, PALETTE);
-      return (performance.now() - t0) / 20;
-    };
+    const build = (els: Element[]) =>
+      cpuMsOf(() => {
+        for (let k = 0; k < 20; k++) for (const w of spaceWalls(els)) wallMesh(w, PALETTE);
+      }) / 20;
     build(rooms({}));
     const plain = build(rooms({}));
     const dressed = build(rooms({ wallPaint: 'sage', wallpaper: 'brick' }));
-    const texture = (() => {
-      const t0 = performance.now();
+    const texture = cpuMsOf(() => {
       wallpaperPixels('brick');
-      return performance.now() - t0;
-    })();
+    });
     console.info(
       `[wall-look perf] 20 rooms, walls built: plaster ${plain.toFixed(2)} ms, painted+papered ${dressed.toFixed(2)} ms; brick texture ${texture.toFixed(2)} ms once`,
     );
-    expect(dressed).toBeLessThan(plain * 3 + 5);
+    expect(dressed).toBeLessThan(plain * 3 + cpuBudgetMs(5));
     expect(parseColour('#3f5373')).toBe(0x3f5373);
   });
 });
