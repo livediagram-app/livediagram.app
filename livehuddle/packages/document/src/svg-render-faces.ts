@@ -354,7 +354,11 @@ export function svgBehaviourFace(
     case 'signpost':
     case 'photo-wall':
     case 'focus-light':
+    case 'diagram-board':
     case 'plan-board':
+    case 'docs-board':
+    case 'design-board':
+    case 'knowledge-board':
     case 'chess-table':
     case 'balloons':
     case 'karaoke-mic':

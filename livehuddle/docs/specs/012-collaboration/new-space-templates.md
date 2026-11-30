@@ -40,8 +40,8 @@ that room themselves. Its Plan Board is the live link into the team's liveplanne
   **Standing Desks**, a Bookshelf and a **Pet Bed** for the team's dog.
 - **Stand-up Corner**, on the Team Floor by the islands: a **Round Rug** to stand on, a **Plan Board** on the wall
   showing the sprint board, a **Timer** for the fifteen minutes and a **Clock** of the team's time zones.
-- **Retro Room**: a **Whiteboard** on the back wall, two **Easel Whiteboards**, a Meeting Table, a **Suggestion Box**
-  for the things nobody says aloud and a **Floor Lamp**.
+- **Retro Room**: a **Small Diagram Board** on the back wall, a Meeting Table, a **Suggestion Box** for the things
+  nobody says aloud and a **Floor Lamp**.
 - **Planning Room** (glass, a sliding Door): a Long Table with a **Table Lamp**, a Large **Screen**, a **Calendar
   Wall** of the sprint's dates and a **Clock**.
 - **Focus Pods**: three **Office Pods** and a desk with a **Desk Lamp**, the quiet end.
@@ -50,7 +50,7 @@ that room themselves. Its Plan Board is the live link into the team's liveplanne
 - **Walls**: a **Notice Board** of three pinned notes (how stand-up works here, where the sprint board lives, retro
   on Fridays) and four **Posters** of the team's values.
 
-**Signature pieces**: the Plan Board, the Whiteboards, the Focus Lights, the Timer.
+**Signature pieces**: the Plan Board, the Diagram Board, the Focus Lights, the Timer.
 
 **Arrival**: the Team Floor, between the two desk islands, the Stand-up Corner in view.
 
@@ -68,8 +68,8 @@ one, livehuddle has nothing for the hiring moment.
   company, **Balloons** either side of the desk, a sofa on a Persian Rug with a **Floor Lamp**, a Coat Rack.
 - **1. Meet the Team**: two **Team Photo Walls**, a sofa and two chairs on a rug, a **Floor Lamp** and a **Notice
   Board** (who is who, who your buddy is).
-- **2. How We Work**: a **Plan Board**, a **Whiteboard**, a Meeting Table with a **Table Lamp** and a **Notice Board**
-  (how a week runs, where decisions are written down).
+- **2. How We Work**: a **Plan Board**, a **Small Diagram Board**, a Meeting Table with a **Table Lamp** and a **Notice
+  Board** (how a week runs, where decisions are written down).
 - **3. Your Tools**: four desks, each with a Monitor **Screen** on the wall before it and a **Desk Lamp**, and a
   **Notice Board** (the tools, how to get access).
 - **4. Ask Anything**: a **Suggestion Box**, a Meeting Table, a **Clock** and a **Notice Board** (who to ask, the
@@ -195,8 +195,8 @@ forest, working in the day, a fire at night, a cabin to sleep in.
 
 - **Lodge Hall**: a Fireplace on the back wall, two sofas on **Kilim Rugs** facing it, **Floor Lamps** at their ends,
   three Bookshelves, a **Chess Table**, a **Pet Bed** and windows on the forest.
-- **Workshop Room**: a **Plan Board** of the offsite's goals, a **Whiteboard**, two **Easel Whiteboards**, a Long
-  Table with **Table Lamps** and a **Timer**.
+- **Workshop Room**: a **Plan Board** of the offsite's goals, a **Small Diagram Board**, a Long Table with **Table
+  Lamps** and a **Timer**.
 - **Dining Room**: two **Long Tables**, the kitchen set and a Coffee Machine.
 - **Boot Room**, by the front door: Lockers, two Coat Racks and an Umbrella Stand.
 - **Cabin 1** to **Cabin 3**, each its own small room along the path: a **Double Bed** with its headboard on the back
@@ -230,8 +230,8 @@ Built last, once the six above land: it overlaps the Expo Hall and the Interview
 - **Info Desk**, by the entrance: a Reception Desk, a **Directory** and a **Notice Board** of today's employers.
 - **Booth Hall**: ten **Office Pods** as employer booths in rows, a **Poster** and **Balloons** beside each, two
   **Signposts** at the aisle junctions and a Large **Screen** on the back wall.
-- **Interview Row**: four small rooms with a Meeting Table, a **Timer** and a **Whiteboard** each, every one with a
-  Room Sign so a passer-by knocks.
+- **Interview Row**: four small rooms with a Meeting Table, a **Timer** and a **Small Diagram Board** each, every one
+  with a Room Sign so a passer-by knocks.
 - **Waiting Lounge**: two sofas on rugs, two **Floor Lamps**, a Coffee Machine, a Water Cooler and a **Clock**.
 
 **Signature pieces**: the booths, the Interview Row, the Timers.
@@ -250,9 +250,9 @@ Built last, once the six above land: it overlaps the Expo Hall and the Interview
 
 ## Share roles
 
-As every template ([Virtual Office and space templates](virtual-office-template.md#share-roles)): an Editor creates
-a document or tab from it; everyone walks, sits, talks and uses its pieces by each piece's own rules. A Participant
-writes on the Whiteboards, plays the Chess Tables and sings at the Karaoke Mic; a Viewer walks the Space and reads its
+As every template ([Virtual Office and space templates](virtual-office-template.md#share-roles)): an Editor creates a
+document or tab from it; everyone walks, sits, talks and uses its pieces by each piece's own rules. A Participant opens
+the Diagram Boards large, plays the Chess Tables and sings at the Karaoke Mic; a Viewer walks the Space and reads its
 boards. No template places a Bring Focus.
 
 ## Telemetry

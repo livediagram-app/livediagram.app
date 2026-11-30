@@ -111,10 +111,10 @@ const ROOMS: CampusRoom[] = [
       ...lit(176, 400, 'n'),
       ...lit(40, 512, 's'),
       ...lit(176, 512, 's'),
-      // The team's work on the back wall over the far island and a Whiteboard beside it; the bookshelf and the water
+      // The team's work on the back wall over the far island and a Diagram Board beside it; the bookshelf and the water
       // cooler on the side wall either side of the door.
       { kind: 'plan-board', x: 40, y: 4, w: 224 },
-      { kind: 'whiteboard', x: 320, y: 4, w: 150 },
+      { kind: 'diagram-board', x: 320, y: 4, w: 150, variant: 'small' },
       { kind: 'water-cooler', x: 440, y: 124, facing: 'e' },
       { kind: 'bookshelf', x: 368, y: 390, facing: 'w' },
       { kind: 'plant', x: 430, y: 540 },
@@ -130,8 +130,8 @@ const ROOMS: CampusRoom[] = [
     windows: [{ side: 'w', at: 140 }],
     pieces: [
       { kind: 'screen', x: 140, y: 4, w: 106 },
-      // A Whiteboard beside the Screen to think on together (docs/specs/009-elements/whiteboard.md).
-      { kind: 'whiteboard', x: 360, y: 4, w: 120 },
+      // A Diagram Board beside the Screen to think on together (docs/specs/009-elements/app-boards.md).
+      { kind: 'diagram-board', x: 360, y: 4, w: 120, variant: 'small' },
       { kind: 'meeting-table', x: 120, y: 74 },
       { kind: 'table-lamp', x: 218, y: 134 },
       { kind: 'plant', x: 20, y: 186 },

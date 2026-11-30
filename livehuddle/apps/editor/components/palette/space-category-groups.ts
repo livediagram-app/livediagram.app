@@ -110,9 +110,18 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
   ],
   // The owner (2026-11-30): "sub categorise the meet menu". What a meeting shows, what hangs on its walls, its time.
   'collab-meeting': [
+    { name: 'Present', tiles: ['tools:screen'] },
+    // One board per app (docs/specs/009-elements/app-boards.md), the drawing Whiteboards' place (owner, 2026-11-30:
+    // "a different type of board for each of our apps, not just one whiteboard (so sub category)").
     {
-      name: 'Present',
-      tiles: ['tools:screen', 'tools:whiteboard', 'tools:whiteboard-easel', 'tools:plan-board'],
+      name: 'Boards',
+      tiles: [
+        'tools:diagram-board',
+        'tools:plan-board',
+        'tools:docs-board',
+        'tools:design-board',
+        'tools:knowledge-board',
+      ],
     },
     {
       name: 'Walls',

@@ -32,13 +32,16 @@ const HANG_INSET = 4;
 const HUNG = new Set([
   'screen',
   'notice-board',
-  'whiteboard',
   'room-sign',
   'world-clock',
   'dartboard',
   'calendar-wall',
   'photo-wall',
   'plan-board',
+  'diagram-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   'hand-dryer',
 ]);
 

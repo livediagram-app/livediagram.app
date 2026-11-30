@@ -1,19 +1,23 @@
 'use client';
 
-// The Plan Board's live face (docs/specs/009-elements/team-pieces.md "Plan Board"), laid over its whiteboard art: the
-// header's liveplanner mark and Plan Board, and over the art's still of blank columns, the chosen plan's own read-only
-// frame, minted with this viewer's own access, laid out at PLAN_BOARD_LAYOUT_WIDTH and scaled to the board. Live by the
+// An app board's live face (docs/specs/009-elements/app-boards.md; team-pieces.md "Plan Board"), laid over its
+// whiteboard art: the header's app mark and the board's name, and over the art's still, the chosen file's own read-only
+// frame, minted with this viewer's own access, laid out at PLAN_BOARD_LAYOUT_WIDTH and scaled to the board. With no
+// file chosen the face shows the app's logo, as an idle Screen shows the liveworkspace one, flat and in Real 3D. Live by the
 // plan's own pushes, never polled; it holds one of the page's few live places (useLiveEmbedSlot) only while on screen.
-// A viewer who can't open the plan sees the still frosted, a lock and Locked Plan: the board keeps no name, so nothing
-// of the plan reaches them. Pressing it opens the plan large in the Screen's file overlay. In Real 3D the frame, or the
+// A viewer who can't open the file sees the still frosted, a lock and Locked <File>: the board keeps no name, so
+// nothing of the file reaches them. Pressing it opens the file large in the Screen's file overlay. In Real 3D the frame, or the
 // still with its lock, is laid on the board's face on its wall instead (WallScreenSlot); the flat face stays hidden.
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import {
+  APP_BOARD_APP,
+  appBoardFile,
+  isAppBoardShape,
   OFFICE_ART,
   PLAN_BOARD_AREA,
   PLAN_BOARD_HEADER,
-  screenFile,
   TEAM_UTILITY_TONES,
+  type AppBoardKind,
   type ScreenFile,
   type ShapeElement,
 } from '@livehuddle/document';
@@ -30,10 +34,10 @@ import { ScreenFileOverlayPanel } from '@/components/dialogs/screen-source-panel
 import { track } from '@/lib/telemetry';
 import { SCREEN_FRAME_SANDBOX } from './ScreenFileFace';
 import { Overlay } from './SocialFaces';
-import { planBoardWords as words } from './plan-board-words';
+import { appBoardWords, type AppBoardWords } from './app-board-words';
 import { useWallScreenSlotted, WallScreenSlot } from './WallScreenSlot';
 
-/** The width the board lays the plan out at before it is scaled down to the board (team-pieces.md "Plan Board"). */
+/** The width a board lays its file out at before it is scaled down to the board (team-pieces.md "Plan Board"). */
 export const PLAN_BOARD_LAYOUT_WIDTH = 800;
 
 const LockGlyph = lucideGlyph(lucideLock, 14);
@@ -48,8 +52,8 @@ const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 // Type sized to the board's width (the face's container), so a board drawn larger keeps its proportions.
 const cq = (px: number) => `${(px / art.width) * 100}cqw`;
 
-/** What the face says: the plan's frame state in words, never its name. */
-export function planBoardState(
+/** What the face says: the file's frame state in words, never its name. */
+export function appBoardState(
   file: ScreenFile | null,
   frame: LiveEmbedFrame | null,
 ): 'empty' | 'still' | 'live' | 'locked' | 'gone' | 'failed' {
@@ -62,39 +66,43 @@ export function planBoardState(
   return 'still';
 }
 
-export function PlanBoardFace({ element }: { element: ShapeElement }) {
-  const file = screenFile(element);
+/** The Plan Board's state words, as before the other boards came (plan-board.test.tsx). */
+export const planBoardState = appBoardState;
+
+export function AppBoardFace({ element }: { element: ShapeElement }) {
+  const kind: AppBoardKind = isAppBoardShape(element.shape) ? element.shape : 'plan-board';
+  const words = appBoardWords(kind);
+  const file = appBoardFile(element);
   const [reading, setReading] = useState(false);
   if (reading && !file) setReading(false);
   // No editor context here (a face never re-renders with the editor): an Editor chooses from the element menu.
   const open = file
     ? () => {
-        track('Canvas', 'Used', 'PlanBoardOpen');
+        track('Canvas', 'Used', words.openEvent);
         setReading(true);
       }
     : undefined;
   const press = usePressWithoutDrag(open);
-  const label = 'Open the Plan Board';
+  const label = `Open the ${words.heading}`;
   return (
     <Overlay element={element}>
       <div className="absolute inset-0" style={{ containerType: 'size' }}>
         {file ? (
-          <LivePlan
+          <LiveFile
             key={`${file.liveItem.itemId}:${file.liveTab?.id ?? ''}`}
             file={file}
             paused={reading}
             elementId={element.id}
+            kind={kind}
+            words={words}
           />
         ) : (
-          <>
-            <Header />
-            <Note>{words.noPlanYet}</Note>
-          </>
+          <IdleBoard elementId={element.id} kind={kind} words={words} />
         )}
         {open ? (
           <HoverCard
             title={label}
-            description="Opens the plan large, read-only"
+            description={`Opens the ${words.fileWord} large, read-only`}
             className="pointer-events-auto absolute inset-0"
           >
             <button
@@ -121,8 +129,86 @@ export function PlanBoardFace({ element }: { element: ShapeElement }) {
   );
 }
 
-// The header strip: the liveplanner mark and Plan Board, never the plan's name.
-function Header({ live = false }: { live?: boolean }) {
+// No file chosen (app-boards.md "The face"): the app's logo, its mark over its name, centred on the white face under
+// the header strip, the same for everyone. In Real 3D the same logo is laid on the board's face as its page.
+function IdleBoard({
+  elementId,
+  kind,
+  words,
+}: {
+  elementId: string;
+  kind: AppBoardKind;
+  words: AppBoardWords;
+}) {
+  const a = PLAN_BOARD_AREA;
+  return (
+    <>
+      <WallScreenSlot
+        elementId={elementId}
+        width={PLAN_BOARD_LAYOUT_WIDTH}
+        show
+        background={T.face}
+      >
+        <AppLogo kind={kind} words={words} wall />
+      </WallScreenSlot>
+      <Header kind={kind} words={words} />
+      <div
+        role="img"
+        aria-label={words.nothingYet}
+        data-app-board-idle={APP_BOARD_APP[kind]}
+        className="absolute"
+        style={{
+          left: pct(a.x, art.width),
+          top: pct(a.y, art.height),
+          width: pct(a.w, art.width),
+          height: pct(a.h, art.height),
+        }}
+      >
+        <AppLogo kind={kind} words={words} />
+      </div>
+    </>
+  );
+}
+
+// The app's logo: its mark over its name, sized to the board's width (cq), or to the 3D page's own (`wall`, the page is
+// the area alone, so it is drawn larger to read from across the room).
+function AppLogo({
+  kind,
+  words,
+  wall = false,
+}: {
+  kind: AppBoardKind;
+  words: AppBoardWords;
+  wall?: boolean;
+}) {
+  const k = wall ? WALL_NOTE_SCALE : 1;
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-0 flex flex-col items-center justify-center"
+      style={{ gap: cq(6 * k) }}
+    >
+      <AppBrandMark app={APP_BOARD_APP[kind]} style={{ width: cq(44 * k), height: cq(44 * k) }} />
+      <span
+        className="font-semibold tracking-tight text-slate-600"
+        style={{ fontSize: cq(15 * k) }}
+      >
+        {words.app}
+      </span>
+    </div>
+  );
+}
+
+// The header strip: the app's mark and the board's name, never the file's name.
+function Header({
+  kind,
+  words,
+  live = false,
+}: {
+  kind: AppBoardKind;
+  words: AppBoardWords;
+  live?: boolean;
+}) {
   const h = PLAN_BOARD_HEADER;
   return (
     <div
@@ -138,17 +224,17 @@ function Header({ live = false }: { live?: boolean }) {
       }}
     >
       <AppBrandMark
-        app="liveplanner"
+        app={APP_BOARD_APP[kind]}
         className="shrink-0"
         style={{ width: cq(13), height: cq(13) }}
       />
       <span className="truncate">{words.heading}</span>
-      {live ? <LiveDot /> : null}
+      {live ? <LiveDot words={words} /> : null}
     </div>
   );
 }
 
-function LiveDot() {
+function LiveDot({ words }: { words: AppBoardWords }) {
   return (
     <span
       role="status"
@@ -162,7 +248,7 @@ function LiveDot() {
   );
 }
 
-// A line over the still: why there is no plan on it. `fill`: over the whole of its container (the 3D wall's page,
+// A line over the still: why there is no file on it. `fill`: over the whole of its container (the 3D wall's page,
 // which is the area alone), else over the board's area. On the wall it is drawn WALL_NOTE_SCALE times larger, so it
 // reads from across the room at the 3D view's default zoom (a pill sized for the flat board was a speck there).
 function Note({
@@ -210,8 +296,9 @@ function Note({
 const T = TEAM_UTILITY_TONES;
 const STILL_CARDS = [3, 2, 4] as const;
 
-// The still drawn as the page (the 3D wall's, under a lock or a note): three blank columns of blank cards in the
-// whiteboard's greys, as the flat art and the model draw it, the same for every plan.
+// The still drawn as the page (the 3D wall's, under a lock or a note): the Plan Board's three blank columns of blank
+// cards in the whiteboard's greys, as the flat art and the model draw it, the same for every plan; every other board's
+// still is its plain face (the slot's own background).
 function PlanStill() {
   return (
     <div aria-hidden className="absolute inset-0 flex" style={{ gap: cq(8), padding: cq(6) }}>
@@ -238,14 +325,18 @@ function PlanStill() {
   );
 }
 
-function LivePlan({
+function LiveFile({
   file,
   paused,
   elementId,
+  kind,
+  words,
 }: {
   file: ScreenFile;
   paused: boolean;
   elementId: string;
+  kind: AppBoardKind;
+  words: AppBoardWords;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -266,7 +357,7 @@ function LivePlan({
   });
   const done = settledWithoutFrame(frame);
   if (done !== settled) setSettled(done);
-  const state = planBoardState(file, frame);
+  const state = appBoardState(file, frame);
   const slotted = useWallScreenSlotted(elementId);
   const scale = useAreaScale(rootRef, frame.state === 'live' && !slotted);
   const a = PLAN_BOARD_AREA;
@@ -299,9 +390,9 @@ function LivePlan({
               referrerPolicy="no-referrer"
               className="pointer-events-none absolute left-0 top-0 h-full w-full border-0 bg-white"
             />
-          ) : (
+          ) : kind === 'plan-board' ? (
             <PlanStill />
-          )}
+          ) : null}
           {state === 'locked' ? (
             <span aria-hidden className="absolute inset-0 bg-white/40 backdrop-blur-[2px]" />
           ) : null}
@@ -312,7 +403,7 @@ function LivePlan({
           ) : null}
         </WallScreenSlot>
       ) : null}
-      <Header live={state === 'live'} />
+      <Header kind={kind} words={words} live={state === 'live'} />
       <div
         ref={rootRef}
         data-plan-board={state}

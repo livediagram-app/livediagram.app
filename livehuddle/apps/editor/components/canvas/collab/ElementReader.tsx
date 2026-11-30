@@ -5,13 +5,13 @@
 // their words at reading size, an Image its picture; a Screen says what it shows and a Room Sign opens its own door panel (RoomSignReader); everything else is
 // a still, read-only copy of its own face scaled to fit. Mounted only while open.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { BoxedElement, Element } from '@livehuddle/document';
+import { isAppBoardShape, type BoxedElement, type Element } from '@livehuddle/document';
 import { kindLabel, titleCase } from '@/lib/element-names';
 import { CompactEmptyState, lazyPanel, lucideGlyph } from '@livehuddle/ui';
 import { lucideImage, lucideMusic } from '@liveworkspace/icons/lucide';
 import { loadRoomSignReader } from '@/lib/editor-deferred-code';
-import { planBoardHeroArt } from './plan-board-hero-art';
-import { planBoardWords } from './plan-board-words';
+import { appBoardHeroArt } from './app-board-hero-art';
+import { appBoardWords } from './app-board-words';
 import { ReaderShell } from './ReaderShell';
 import { ScreenReaderBody } from './ScreenReaderBody';
 
@@ -61,13 +61,13 @@ export function ElementReader({ element, onClose }: { element: Element; onClose:
     label && element.type !== 'text' && element.type !== 'sticky'
       ? label
       : titleCase(kindLabel(element));
-  // A Plan Board with no plan (its press opens the plan once one is chosen) wears its own illustrated header.
-  const hero =
-    element.type === 'shape' && element.shape === 'plan-board' ? planBoardHeroArt : undefined;
+  // An app board with no file (its press opens the file once one is chosen) wears its own illustrated header.
+  const board = element.type === 'shape' && isAppBoardShape(element.shape) ? element.shape : null;
+  const hero = board ? appBoardHeroArt(board) : undefined;
   return (
     <ReaderShell
       title={title}
-      subtitle={hero ? planBoardWords.readerLine : undefined}
+      subtitle={board ? appBoardWords(board).readerLine : undefined}
       hero={hero}
       onClose={onClose}
       data-element-reader={element.id}

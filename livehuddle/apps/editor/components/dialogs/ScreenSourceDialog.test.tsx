@@ -171,3 +171,84 @@ describe('Show on the Screen, as the editor opens it', () => {
     await waitFor(() => expect(screenPickerOpen()).toBeNull());
   });
 });
+
+// docs/specs/009-elements/app-boards.md "Choosing what it shows": a board's dialog lists its own app's files alone,
+// offers New <File> in this Space's own place, and is an Editor's alone.
+describe('Show on the Diagram Board', () => {
+  const boardEl = { ...createShape('diagram-board', 0, 0), id: 'db' } as ShapeElement;
+
+  beforeEach(() => {
+    client.listItems.mockResolvedValue({
+      items: [item('D1', 'Architecture', 'livediagram'), item('P1', 'Launch Plan')],
+      next: null,
+    });
+    client.getItem.mockResolvedValue({ item: { folderId: 'F1', teamId: null } });
+  });
+
+  it('opens for an Editor as Show on the Diagram Board, its File source alone', async () => {
+    context = {
+      activeTab: { elements: [boardEl] },
+      documentId: 'S2',
+      can: { level: 'edit' },
+      setScreenSourceOf: vi.fn(),
+      setAppBoardSourceOf: vi.fn(),
+    };
+    render(<ScreenSourceDialogHost />);
+    act(() => openScreenPicker('db'));
+    expect(await screen.findByRole('dialog', { name: 'Show on the Diagram Board' })).toBeTruthy();
+    expect(screen.queryByText('Video')).toBeNull();
+  });
+
+  it('lists only canvases and hands the choice back', async () => {
+    const onChoose = vi.fn();
+    render(
+      <ScreenSourceDialog
+        initialTab="file"
+        hostId="S2"
+        savedUrl=""
+        board="diagram-board"
+        onChoose={onChoose}
+        onClose={vi.fn()}
+        client={client as never}
+      />,
+    );
+    fireEvent.click(await screen.findByText('Architecture'));
+    expect(screen.queryByText('Launch Plan')).toBeNull();
+    await waitFor(() =>
+      expect(onChoose).toHaveBeenCalledWith(
+        expect.objectContaining({ kind: 'file', liveItem: { app: 'livediagram', itemId: 'D1' } }),
+      ),
+    );
+  });
+
+  it("opens livediagram's New in this Space's folder, in a new tab", async () => {
+    render(
+      <ScreenSourceDialog
+        initialTab="file"
+        hostId="S2"
+        savedUrl=""
+        board="diagram-board"
+        onChoose={vi.fn()}
+        onClose={vi.fn()}
+        client={client as never}
+      />,
+    );
+    const link = (await screen.findByText('New Canvas')).closest('a')!;
+    expect(client.getItem).toHaveBeenCalledWith('S2');
+    await waitFor(() => expect(link.getAttribute('href')).toMatch(/\/new\?folder=F1$/));
+    expect(link.getAttribute('target')).toBe('_blank');
+    fireEvent.click(link);
+    expect(tracked).toContainEqual(['Canvas', 'Used', 'BoardNewFile']);
+  });
+
+  it('never opens for a Participant or a Viewer', async () => {
+    for (const level of ['participate', 'view']) {
+      context = { activeTab: { elements: [boardEl] }, documentId: 'S2', can: { level } };
+      render(<ScreenSourceDialogHost />);
+      act(() => openScreenPicker('db'));
+      await waitFor(() => expect(screenPickerOpen()).toBeNull());
+      expect(screen.queryByRole('dialog')).toBeNull();
+      cleanup();
+    }
+  });
+});

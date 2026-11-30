@@ -26,7 +26,7 @@ import {
   tree,
   type Box,
 } from './template-homes-parts';
-import { padAt } from './template-place-parts';
+import { hangSized, padAt } from './template-place-parts';
 
 const T_BACK: Box = { x: 75, y: 75, w: 1600, h: 650 };
 const T_LOW_LEFT: Box = { x: 75, y: belowY(T_BACK), w: 875, h: 500 };
@@ -159,8 +159,8 @@ const townUpstairs = houseFloor(
         { side: 's', at: 930, sign: 1, variant: 'sliding' },
         [{ side: 'n', at: 920 }],
         [
-          // A Whiteboard, the Plan Board and the Screen along the back wall, the Bookshelf on the side wall.
-          against('whiteboard', 'n', 130, T_OFFICE),
+          // A Diagram Board, the Plan Board and the Screen along the back wall, the Bookshelf on the side wall.
+          hangSized('diagram-board', 'n', 130, T_OFFICE, 'small'),
           against('plan-board', 'n', 420, T_OFFICE),
           against('screen', 'n', 720, T_OFFICE),
           against('bookshelf', 'w', 300, T_OFFICE),

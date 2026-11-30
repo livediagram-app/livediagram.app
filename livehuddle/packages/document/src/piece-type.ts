@@ -30,6 +30,12 @@ export const RETYPED_KINDS = [
   'poster',
   // The Bed (docs/specs/009-elements/bed.md): its length is the same for both types, so its head stays where it was.
   'bed',
+  // The app boards' sizes (docs/specs/009-elements/app-boards.md "Sizes"), each kept on its wall as a Screen's is.
+  'diagram-board',
+  'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
 ] as const;
 
 const RETYPED = new Set<string>(RETYPED_KINDS);

@@ -22,6 +22,18 @@ describe('buildTemplateTab', () => {
       for (const el of tab.elements) expect(isRetiredElement(el), `${kind} ${el.id}`).toBe(false);
     }
   });
+
+  // docs/specs/009-elements/app-boards.md "Old whiteboards": the templates place Diagram Boards, never a Whiteboard.
+  it('places no Whiteboard or Easel Whiteboard', () => {
+    for (const { kind } of TEMPLATES) {
+      const tab = buildTemplateTab(`tab-${kind}`, kind, kind);
+      const boards = tab.elements.filter(
+        (el) =>
+          el.type === 'shape' && (el.shape === 'whiteboard' || el.shape === 'whiteboard-easel'),
+      );
+      expect(boards, kind).toEqual([]);
+    }
+  });
 });
 
 // docs/specs/007-editor/templates-by-mode.md: every template makes a general tab that opens on a meeting board; there is

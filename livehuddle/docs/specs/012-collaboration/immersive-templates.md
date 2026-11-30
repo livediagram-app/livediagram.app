@@ -6,7 +6,7 @@ detailed and incredible."). Planned, not built yet.
 
 Every Space in the catalogue ([Virtual Office and space templates](virtual-office-template.md)) is rebuilt once more,
 after [Laid out for the 3D view](virtual-office-template.md#laid-out-for-the-3d-view), so each one uses the pieces
-livehuddle now has: lamps and outdoor lights for the night, the Plan Board, Whiteboards and Posters on the walls, the
+livehuddle now has: lamps and outdoor lights for the night, the Plan Board, Diagram Boards and Posters on the walls, the
 Fish Tank, the Chess Table, Balloons, the Karaoke Mic, the Team Garden, Rivers, Bridges, Roads, Bus Stops, Food
 Trucks and the Train Line outside, tree species and rug and Door types, and the new [Bed](../009-elements/bed.md).
 This page holds the rules of the pass and the Office and Campus Spaces;
@@ -91,8 +91,8 @@ light](../009-elements/outdoor-lights.md) for each place:
   menus in a cafe, gig posters in a foyer, art in a gallery, high scores in an arcade. Each hangs on a wall face clear
   of every other wall piece (`template-wall-pieces.test.ts`); a template's posters start with no picture, the empty
   frame, for an Editor to fill.
-- **A Plan Board** ([Plan Board](../009-elements/team-pieces.md#plan-board)) where a team plans (a studio, a team
-  floor, a training day), a **Whiteboard** ([Whiteboard](../009-elements/whiteboard.md)) wherever people meet to think
+- **A Plan Board** ([Plan Board](../009-elements/team-pieces.md#plan-board)) where a team plans (a studio, a team floor,
+  a training day), a **Small Diagram Board** ([App boards](../009-elements/app-boards.md)) wherever people meet to think
   (a meeting room, an interview room, a classroom), a **Calendar Wall** where a group keeps its dates.
 - **A Karaoke Mic** stands only in a room with a Screen, since its words show on the nearest Screen
   ([Karaoke Mic](../009-elements/gathering-pieces.md#karaoke-mic)); a room that gains a Mic and has no Screen gains a
@@ -124,13 +124,13 @@ Riverside Town and the Company Campus after the change.
   sofa, a **Floor Lamp** at the sofa's end and a **Team Photo Wall** on the side wall.
 - **Desks** grows 15% deeper (it is at 0.31): a **Focus Light** on every one of the six desks (four more), a **Plan
   Board** on the back wall for the team's work, and two small portrait **Posters** either side of it.
-- **Meeting Room**: a **Whiteboard** on its side wall and a **Clock** over the door.
+- **Meeting Room**: a **Small Diagram Board** on its side wall and a **Clock** over the door.
 - **Kitchen**: keeps its Fish Tank; a **Calendar Wall** of team events on its back wall beside the counter run.
 - **Lounge**: the **Jukebox** moves here from the Focus Room, a **Chess Table** for two by the bookshelf, and a
   **Floor Lamp** at the sofa's end.
 - **Focus Room**: a **Desk Lamp** and a **Focus Light** on its desk.
 - **Lit by**: two Floor Lamps, a Desk Lamp and seven Focus Lights.
-- **To use**: the Plan Board, the Whiteboard, the Calendar Wall, the Chess Table, the Jukebox, the Fish Tank, with
+- **To use**: the Plan Board, the Diagram Board, the Calendar Wall, the Chess Table, the Jukebox, the Fish Tank, with
   the Reception Desk's bell, the Nap Pod, the Phone Booth and the dog as before.
 - **Signs**: the Room Signs as before.
 
@@ -145,15 +145,15 @@ Riverside Town and the Company Campus after the change.
 - **Lounge**: a **Kilim Rug** under its sofa, two **Floor Lamps** either end and a **Reading Nook**.
 - **By the entrance**: a Coat Rack, an Umbrella Stand and a **Directory**.
 - **Booth 2** gains a second Phone Booth, matching Booth 1.
-- **Meeting Room**: an **Easel Whiteboard** beside the table.
+- **Meeting Room**: a **Small Diagram Board** on its right wall beside the table.
 - **Lit by**: two Floor Lamps and six Focus Lights.
 - **Signs**: the Directory by the entrance and the Room Signs as before.
 
 ### Team Pod
 
 - **The pod** grows 20% wider.
-- A **Plan Board** on the back wall behind the stand-up table, the room's signature, and a **Whiteboard** on the side
-  wall.
+- A **Plan Board** on the back wall behind the stand-up table, the room's signature, and a **Small Diagram Board** on
+  the side wall.
 - A **Focus Light** on each of the four desks.
 - A sofa nook on a **Round Rug** with a **Floor Lamp**, two **Posters** and a **Fish Tank** against the side wall.
 - **Lit by**: a Floor Lamp and four Focus Lights.
@@ -184,9 +184,9 @@ Riverside Town and the Company Campus after the change.
 
 ### Interview Suite
 
-- **Interview 1** and **Interview 2**: a **Whiteboard** each for a system design question and a **Timer** each; a
-  Water Cooler in Interview 1.
-- **Debrief Room** grows 20% wider first (it is at the limit), then takes a **Whiteboard**.
+- **Interview 1** and **Interview 2**: a **Small Diagram Board** each for a system design question and a **Timer** each;
+  a Water Cooler in Interview 1.
+- **Debrief Room** grows 20% wider first (it is at the limit), then takes a **Small Diagram Board**.
 - **Waiting area**: a **Fish Tank** to calm the nerves, two **Floor Lamps** by the sofas, three landscape **Posters**
   of the company's values, a Bookshelf, a Coat Rack and a **Team Photo Wall** of the team they would join.
 - **Lit by**: two Floor Lamps.
@@ -194,8 +194,8 @@ Riverside Town and the Company Campus after the change.
 
 ### Client Lounge
 
-- **Boardroom**: a **Whiteboard**, a Drinks Cabinet and two **Floor Lamps**.
-- **Pitch Room**: an **Easel Whiteboard** and a **Plan Board** showing the client's project.
+- **Boardroom**: a **Small Diagram Board**, a Drinks Cabinet and two **Floor Lamps**.
+- **Pitch Room**: a **Plan Board** showing the client's project.
 - **Quiet Room**: a **Floor Lamp** and a **Reading Nook**.
 - **Lounge**: a **Fish Tank**, a **Persian Rug** under the sofas, two **Floor Lamps**, a **Team Photo Wall** as the
   portfolio and two large landscape **Posters**.
@@ -207,8 +207,8 @@ Riverside Town and the Company Campus after the change.
 
 A light touch: the wall screen stays the hero.
 
-- A **Whiteboard** on a side wall for notes, a **Clock** on the other side wall near the front, two **Floor Lamps** in
-  the back corners and a **Bordered Rug** under the front rows.
+- A **Small Diagram Board** on a side wall for notes, a **Clock** on the other side wall near the front, two **Floor
+  Lamps** in the back corners and a **Bordered Rug** under the front rows.
 - **Lit by**: two Floor Lamps.
 
 ## Campus
@@ -216,8 +216,9 @@ A light touch: the wall screen stays the hero.
 ### Company Campus
 
 - **Site** grows about 600 px wider, on the gate side.
-- **Desks**: a **Focus Light** on each of the eight desks, a **Plan Board** and a **Whiteboard** on the walls.
-- **Meeting Room**: a **Whiteboard**.
+- **Desks**: a **Focus Light** on each of the eight desks, a **Plan Board** and a **Small Diagram Board** on the
+  walls.
+- **Meeting Room**: a **Small Diagram Board**.
 - **Focus Room**: a **Desk Lamp** on its desk.
 - **Auditorium**: a **Double Door** and a **Podium** on the stage.
 - **Bar**: a **Floor Lamp** by its sofa.
@@ -241,7 +242,7 @@ A light touch: the wall screen stays the hero.
 - **Site** grows about 300 px down for a road.
 - **Foyer Bar**: a registration **Reception Desk** and six **Posters** on its free walls for the poster session.
 - **Main Hall**: a **Double Door** and **Balloons** either side of the stage.
-- **Breakout 1** to **Breakout 3**: a **Whiteboard** and an **Easel Whiteboard** each.
+- **Breakout 1** to **Breakout 3**: a **Small Diagram Board** each.
 - **Quiet Room**: a **Reading Nook** and two **Floor Lamps**.
 - **Green Room**: a **Floor Lamp** and a Bookshelf.
 - **Courtyard**:
@@ -256,7 +257,7 @@ A light touch: the wall screen stays the hero.
 ### Startup HQ
 
 - **Studio**: a **Focus Light** on each of the six seated desks beside its two Standing Desks, a **Plan Board** of the
-  roadmap, a **Whiteboard** and two **Posters**.
+  roadmap, a **Small Diagram Board** and two **Posters**.
 - **Town Hall**: a **Podium** on the stage and **Balloons** either side for launch day.
 - **Kitchen Bar**: a Kitchen Counter, a Fridge, a Microwave and a **Floor Lamp**.
 - **Games Room**: a **Foosball Table** and a **Chess Table** (it is at 0.16, with room).
@@ -268,8 +269,8 @@ A light touch: the wall screen stays the hero.
 
 ### School Quad
 
-- **Classroom A** and **Classroom B**: a **Whiteboard** at the front, a teacher's Desk with a **Desk Lamp** and a
-  Chair, a Bookshelf, a **Calendar Wall** as the timetable, three **Posters** and a **Clock** each; a **Fish Tank** as
+- **Classroom A** and **Classroom B**: a **Small Diagram Board** at the front, a teacher's Desk with a **Desk Lamp** and
+  a Chair, a Bookshelf, a **Calendar Wall** as the timetable, three **Posters** and a **Clock** each; a **Fish Tank** as
   Classroom A's class pet.
 - **Lecture Hall**: a **Podium** and **Stage Curtains** on the stage.
 - **Library**: two more Bookshelves, a **Reading Nook**, a **Desk Lamp** on both desks and a **Floor Lamp**.
@@ -298,9 +299,9 @@ A light touch: the wall screen stays the hero.
 
 ## Share roles
 
-As every template ([Virtual Office and space templates](virtual-office-template.md#share-roles)): an Editor creates
-a document or tab from it. What each new piece in a Space lets each role do is the piece's own spec's: a Participant
-writes on a Whiteboard, plays a Chess Table, sings at a Karaoke Mic and tends a Team Garden as everyone does; a Viewer
+As every template ([Virtual Office and space templates](virtual-office-template.md#share-roles)): an Editor creates a
+document or tab from it. What each new piece in a Space lets each role do is the piece's own spec's: a Participant opens
+a Diagram Board large, plays a Chess Table, sings at a Karaoke Mic and tends a Team Garden as everyone does; a Viewer
 walks the Space, sees the lights come on and the trains go by, and reads every board.
 
 ## Not in scope

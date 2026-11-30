@@ -209,7 +209,12 @@ const HUNG_KINDS: ReadonlySet<string> = new Set([
   'dartboard',
   'calendar-wall',
   'photo-wall',
+  // The app boards (docs/specs/009-elements/app-boards.md).
+  'diagram-board',
   'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   'poster',
   'hand-dryer',
   'screen',

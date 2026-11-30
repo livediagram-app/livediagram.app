@@ -31,7 +31,7 @@ import type { FurnitureDrawing } from './seating';
 
 // docs/specs/009-elements/office.md
 describe('the office pieces', () => {
-  it('are ninety-two shape kinds, each made at its drawing’s size', () => {
+  it('are ninety-six shape kinds, each made at its drawing’s size', () => {
     expect(OFFICE_KINDS).toEqual([
       'room',
       'corridor',
@@ -139,7 +139,11 @@ describe('the office pieces', () => {
       'garden-bed',
       // The team utility pieces (docs/specs/009-elements/team-pieces.md "Focus Light", "Plan Board").
       'focus-light',
+      'diagram-board',
       'plan-board',
+      'docs-board',
+      'design-board',
+      'knowledge-board',
       // The Whiteboard and Easel Whiteboard (docs/specs/009-elements/whiteboard.md).
       'whiteboard',
       'whiteboard-easel',

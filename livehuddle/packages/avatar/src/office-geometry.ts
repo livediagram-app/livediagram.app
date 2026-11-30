@@ -137,9 +137,13 @@ const WALL_PIECE_KINDS: readonly string[] = [
   // livehuddle's team pieces (its team-pieces.md "How each one walks"): the Calendar Wall and the Team Photo Wall.
   'calendar-wall',
   'photo-wall',
-  // And its team utility pieces: the Focus Light stands on a desk, the Plan Board hangs on a wall.
+  // And its team utility pieces: the Focus Light stands on a desk, the app boards (its app-boards.md) hang on a wall.
   'focus-light',
+  'diagram-board',
   'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   // livehuddle's wall Whiteboard (its whiteboard.md); the easel stands and blocks at its feet, below.
   'whiteboard',
   'poster',

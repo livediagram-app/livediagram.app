@@ -32,7 +32,7 @@ question somebody building a Space asks, in the Meet band (Travel in a band of i
 | **Street** | `collab-street`  | **Transport**: Road, Train Line, Train Platform, Bus Stop, Food Truck; **Parking**: Car Park, Bike Rack                                                                                                                                                                                                                 |
 | **Venues** | `collab-venues`  | Stage, Stage Curtains, Podium, Pillar, Column ([Venue pieces](../009-elements/venue-pieces.md#where-they-live))                                                                                                                                                                                                         |
 | **Fun**    | `collab-fun`     | Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Chess Table, Balloons                                                                                                                                                                                                                           |
-| **Meet**   | `collab-meeting` | Screen, Room Sign, Notice Board, Whiteboard, Clock, Calendar Wall, Plan Board, Suggestion Box, Team Photo Wall, Poster, Timer, Stopwatch ([Team pieces](../009-elements/team-pieces.md#where-they-live))                                                                                                                |
+| **Meet**   | `collab-meeting` | Screen, Room Sign, Notice Board, Clock, Calendar Wall, the five app boards ([App boards](../009-elements/app-boards.md)), Suggestion Box, Team Photo Wall, Poster, Timer, Stopwatch ([Team pieces](../009-elements/team-pieces.md#where-they-live))                                                                     |
 | **Travel** | `collab-travel`  | Portal, Avatar Pad, Directory, Signpost, Elevator, Stairs                                                                                                                                                                                                                                                               |
 
 The owner (2026-11-30) set these ten: "Rooms (1st), Office, Home (including sub sections for Lounge, Kitchen,
@@ -76,31 +76,32 @@ The owner (2026-11-06): "Sub categorise the garden elements in the palette popov
 Categories into Recreation, then subcategorise". A flyout that mixes kinds of piece reads as a list of named groups,
 each under its heading, in this order:
 
-| Category   | Group         | Tiles                                                                                         |
-| ---------- | ------------- | --------------------------------------------------------------------------------------------- |
-| **Rooms**  | **Build**     | Room, Room Builder, Corridor, Door, Window                                                    |
-|            | **Floor**     | Fence, Rug                                                                                    |
-| **Office** | **Desks**     | Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table               |
-|            | **Pods**      | Office Pod, Phone Booth, Nap Pod                                                              |
-|            | **Equipment** | Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp, Focus Light |
-|            | **Breakout**  | Sofa, Water Cooler, Coffee Machine, Vending Machine                                           |
-| **Home**   | **Lounge**    | Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed            |
-|            | **Kitchen**   | Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                      |
-|            | **Bathroom**  | Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                               |
-|            | **Gym**       | Treadmill, Weight Bench                                                                       |
-| **Garden** | **Plants**    | Outdoor Plant, Tree, Team Garden, Grass                                                       |
-|            | **Paths**     | Garden Path, Bridge, Garden Fence                                                             |
-|            | **Lights**    | Street Lamp, Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch                   |
-|            | **Furniture** | Bench, Picnic Table, Hammock, Garden Umbrella                                                 |
-|            | **Features**  | Fountain, Pond, River, Swimming Pool, Campfire                                                |
-| **Street** | **Transport** | Road, Train Line, Train Platform, Bus Stop, Food Truck                                        |
-|            | **Parking**   | Car Park, Bike Rack                                                                           |
-| **Meet**   | **Present**   | Screen, Whiteboard, Easel Whiteboard, Plan Board                                              |
-|            | **Walls**     | Room Sign, Notice Board, Calendar Wall, Team Photo Wall, Poster, Suggestion Box               |
-|            | **Time**      | Clock, Timer, Stopwatch                                                                       |
-| **Travel** | **Arrive**    | Avatar Pad                                                                                    |
-|            | **Move**      | Portal, Elevator, Stairs                                                                      |
-|            | **Find**      | Directory, Signpost                                                                           |
+| Category   | Group         | Tiles                                                                                                              |
+| ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Rooms**  | **Build**     | Room, Room Builder, Corridor, Door, Window                                                                         |
+|            | **Floor**     | Fence, Rug                                                                                                         |
+| **Office** | **Desks**     | Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table                                    |
+|            | **Pods**      | Office Pod, Phone Booth, Nap Pod                                                                                   |
+|            | **Equipment** | Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp, Focus Light                      |
+|            | **Breakout**  | Sofa, Water Cooler, Coffee Machine, Vending Machine                                                                |
+| **Home**   | **Lounge**    | Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed                                 |
+|            | **Kitchen**   | Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                                           |
+|            | **Bathroom**  | Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                                                    |
+|            | **Gym**       | Treadmill, Weight Bench                                                                                            |
+| **Garden** | **Plants**    | Outdoor Plant, Tree, Team Garden, Grass                                                                            |
+|            | **Paths**     | Garden Path, Bridge, Garden Fence                                                                                  |
+|            | **Lights**    | Street Lamp, Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch                                        |
+|            | **Furniture** | Bench, Picnic Table, Hammock, Garden Umbrella                                                                      |
+|            | **Features**  | Fountain, Pond, River, Swimming Pool, Campfire                                                                     |
+| **Street** | **Transport** | Road, Train Line, Train Platform, Bus Stop, Food Truck                                                             |
+|            | **Parking**   | Car Park, Bike Rack                                                                                                |
+| **Meet**   | **Present**   | Screen                                                                                                             |
+|            | **Boards**    | Diagram Board, Plan Board, Docs Board, Design Board, Knowledge Board ([App boards](../009-elements/app-boards.md)) |
+|            | **Walls**     | Room Sign, Notice Board, Calendar Wall, Team Photo Wall, Poster, Suggestion Box                                    |
+|            | **Time**      | Clock, Timer, Stopwatch                                                                                            |
+| **Travel** | **Arrive**    | Avatar Pad                                                                                                         |
+|            | **Move**      | Portal, Elevator, Stairs                                                                                           |
+|            | **Find**      | Directory, Signpost                                                                                                |
 
 - **Names** are Title Case and short, as the other flyouts' groups (Basics, Flowchart, Code); never two names joined by "and".
 - **Office reads by the day**: where people sit, the rooms within the floor, the kit, then the breakout corner.

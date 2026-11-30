@@ -144,9 +144,13 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   balloons: W,
   'karaoke-mic': W,
   'garden-bed': W,
-  // The team utility pieces (team-pieces.md): a Focus Light is walked to, a Plan Board opens large.
+  // The team utility pieces (team-pieces.md): a Focus Light is walked to; an app board (app-boards.md) opens large.
   'focus-light': W,
+  'diagram-board': U,
   'plan-board': U,
+  'docs-board': U,
+  'design-board': U,
+  'knowledge-board': U,
   // The Poster (docs/specs/009-elements/poster.md) is walked to, like a picture.
   poster: W,
   // Walk: arriving gives you a drink.

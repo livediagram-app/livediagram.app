@@ -160,8 +160,8 @@ const ROOMS: RoomSpec[] = [
       // The Clock right of it, on the back wall.
       { kind: 'world-clock', x: 330, y: 4 },
       { kind: 'meeting-table', x: 109, y: 80 },
-      // A Whiteboard on the side wall to think on together (docs/specs/009-elements/whiteboard.md).
-      { kind: 'whiteboard', x: MEETING_W - 15 - 140, y: 270, w: 140 },
+      // A Diagram Board on the side wall to think on together (docs/specs/009-elements/app-boards.md).
+      { kind: 'diagram-board', x: MEETING_W - 15 - 140, y: 270, w: 140, variant: 'small' },
       { kind: 'plant', x: 22, y: 52 },
       { kind: 'plant', x: 22, y: 290 },
     ],

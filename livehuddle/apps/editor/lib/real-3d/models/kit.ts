@@ -118,7 +118,12 @@ export const KIND_HEIGHT: Record<string, number> = {
   // The team utility pieces (team-pieces.md): a Focus Light on a desk, a Plan Board on a wall, its top under the
   // wall's (at 100 its frame stood over every wall).
   'focus-light': 16,
+  // Every app board (app-boards.md) at the Medium's height; a smaller board is built shorter (models/team-utility.ts).
+  'diagram-board': 80,
   'plan-board': 80,
+  'docs-board': 80,
+  'design-board': 80,
+  'knowledge-board': 80,
   // Water and transport (water-and-transport.md): a shelter's roof and sign, a food truck's roof.
   'bus-stop': 82,
   'food-truck': 48,

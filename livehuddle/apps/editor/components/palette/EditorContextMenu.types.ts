@@ -73,7 +73,11 @@ export type EditorContextMenuProps = {
   // or none.
   onSetScreenSource?: (source: import('@livehuddle/document').ScreenSource) => void;
   // A Plan Board's plan (docs/specs/009-elements/team-pieces.md "Plan Board"), by its id: Clear, from its section.
-  onSetPlanBoardSource?: (id: string, source: import('@livehuddle/document').ScreenSource) => void;
+  onSetAppBoardSource?: (
+    id: string,
+    source: import('@livehuddle/document').ScreenSource,
+    kind: import('@livehuddle/document').AppBoardKind,
+  ) => void;
   // The social pieces (docs/specs/009-elements/social-pieces.md): a Jukebox's source.
   onSetJukeboxSource?: (source: string | undefined) => void;
   // A Window's View (docs/specs/009-elements/room-builder.md "Its View"): an Editor's.

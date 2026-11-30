@@ -4,7 +4,7 @@
 // - Booth Hall, the big room: ten Office Pods as employer booths, five along the back wall either side of the Large
 //   Screen and five along the front between the interview rooms' doors, a Poster and Balloons beside each, and two
 //   Signposts where the aisles meet.
-// - Interview Row along the front: four small rooms, each with a Meeting Table, a Timer and a Whiteboard, and a Room
+// - Interview Row along the front: four small rooms, each with a Meeting Table, a Timer and a Diagram Board, and a Room
 //   Sign so a passer-by knocks.
 // - The Info Desk (the entrance) and the Waiting Lounge down the right.
 //
@@ -82,9 +82,9 @@ const interviewRoom = (n: number, x: number): IndoorRoom => {
     indoor: true,
     door: { side: 'n', at: INTERVIEW_DOOR, sign: n % 2 === 0 ? -1 : 1 },
     pieces: [
-      // A Meeting Table with a Table Lamp, the Whiteboard on the side wall, the Timer by the table.
+      // A Meeting Table with a Table Lamp, the Diagram Board on the side wall, the Timer by the table.
       ...tableWithChairs(n % 2 === 0 ? 98 : 230, 200, { top: false, lamp: true }),
-      against('whiteboard', n % 2 === 0 ? 'e' : 'w', 300, box),
+      hangSized('diagram-board', n % 2 === 0 ? 'e' : 'w', 300, box, 'small'),
       { kind: 'timer', x: n % 2 === 0 ? 400 : 30, y: 400 },
     ],
   };

@@ -75,7 +75,7 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   'collab-street': 7,
   'collab-venues': 5,
   'collab-fun': 7,
-  'collab-meeting': 13,
+  'collab-meeting': 15,
 };
 
 describe('PALETTE_CATEGORIES', () => {

@@ -139,11 +139,14 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Screen',
     'Room-sign',
     'Notice-board',
-    'Whiteboard',
-    'Whiteboard-easel',
     'World-clock',
     'Calendar-wall',
+    // The app boards (docs/specs/009-elements/app-boards.md).
+    'Diagram-board',
     'Plan-board',
+    'Docs-board',
+    'Design-board',
+    'Knowledge-board',
     'Suggestion-box',
     'Photo-wall',
     'Poster',
@@ -163,6 +166,9 @@ export const PALETTE_TELEMETRY_TYPES = {
   ],
   // Retired: what came from livediagram and no category offers (above).
   retired: [
+    // The drawing Whiteboards (whiteboard.md), out of the palette since the app boards (app-boards.md).
+    'Whiteboard',
+    'Whiteboard-easel',
     'Square',
     'Circle',
     'Diamond',
