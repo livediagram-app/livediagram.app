@@ -28,8 +28,11 @@ import { ContextMenu } from '@liveworkspace/workbench/components/palette/Context
 import { SizeMenuIcon } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import {
   MenuAccordionSection,
+  MenuCardSurface,
   MenuGroupSeparator,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
+import { Button } from '@liveworkspace/ui';
+import { LockIcon } from '@livehuddle/ui';
 import { SizeSection } from '@liveworkspace/workbench/components/palette/SizeSection';
 
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
@@ -54,7 +57,9 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
   const viewportHeight = useViewportHeight();
   const anchorBottom = menu.y > viewportHeight * 0.8;
   // The one-open-at-a-time accordion, shared with the multi-selection branch.
-  const { sectionProps } = useContextMenuScaffold();
+  const { sectionProps } = useContextMenuScaffold(
+    menu.mode === 'element' && menu.tools ? 'closed' : 'auto',
+  );
 
   if (menu.mode === 'multi') {
     return (
@@ -120,46 +125,59 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
           subtitle="Each change shows on the Space as you make it."
           backdrop="desktop-light"
           onClose={onClose}
-        >
-          <div data-context-menu="" className="-mx-6 -my-4 text-sm">
-            {showOwn ? (
-              <ElementDataSections
-                props={props}
-                target={target}
-                sectionProps={sectionProps}
-                surface="dialog"
-              />
-            ) : null}
-            {showSize ? (
-              <MenuAccordionSection title="Size" icon={<SizeMenuIcon />} {...sectionProps('size')}>
-                <SizeSection
-                  width={(target as { width: number }).width}
-                  height={(target as { height: number }).height}
-                  aspectLocked={!!(target as { aspectLocked?: boolean }).aspectLocked}
-                  onSetSize={props.onSetSize}
-                  onToggleAspectLock={props.onToggleAspectLock}
-                  onResetAspectRatio={props.onResetAspectRatio}
-                  showReset={morphable}
-                />
-              </MenuAccordionSection>
-            ) : null}
-            {showContentGroup ? <MenuGroupSeparator /> : null}
-            <ElementContentSections
-              props={props}
-              target={target}
-              onClose={onClose}
-              hasImage={hasImage}
-              hasLink={hasLink}
-              sectionProps={sectionProps}
-            />
-            {showLock ? (
-              <LockMenuRow
-                onLock={() => {
+          // Lock is always a button left of Done (the owner, 2026-11-30), never a row among the settings.
+          footerStart={
+            showLock ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
                   props.onLockSelection?.();
                   onClose();
                 }}
+              >
+                <LockIcon size={14} />
+                Lock
+              </Button>
+            ) : null
+          }
+        >
+          <div data-context-menu="" className="-mx-2 -my-1 text-sm">
+            <MenuCardSurface>
+              {showOwn ? (
+                <ElementDataSections
+                  props={props}
+                  target={target}
+                  sectionProps={sectionProps}
+                  surface="dialog"
+                />
+              ) : null}
+              {showSize ? (
+                <MenuAccordionSection
+                  title="Size"
+                  icon={<SizeMenuIcon />}
+                  {...sectionProps('size')}
+                >
+                  <SizeSection
+                    width={(target as { width: number }).width}
+                    height={(target as { height: number }).height}
+                    aspectLocked={!!(target as { aspectLocked?: boolean }).aspectLocked}
+                    onSetSize={props.onSetSize}
+                    onToggleAspectLock={props.onToggleAspectLock}
+                    onResetAspectRatio={props.onResetAspectRatio}
+                    showReset={morphable}
+                  />
+                </MenuAccordionSection>
+              ) : null}
+              {showContentGroup ? <MenuGroupSeparator /> : null}
+              <ElementContentSections
+                props={props}
+                target={target}
+                onClose={onClose}
+                hasImage={hasImage}
+                hasLink={hasLink}
+                sectionProps={sectionProps}
               />
-            ) : null}
+            </MenuCardSurface>
           </div>
         </ElementRowsDialog>
       );

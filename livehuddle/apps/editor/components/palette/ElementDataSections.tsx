@@ -64,11 +64,8 @@ export function ElementDataSections({
   sectionProps: menuSectionProps,
   surface = 'menu',
 }: ElementDataSectionsProps) {
-  // In the element's settings dialog every section lies open: there is room, and nothing to fold away.
-  const sectionProps: typeof menuSectionProps =
-    surface === 'dialog'
-      ? () => ({ open: true, onToggle: () => {}, flush: true })
-      : menuSectionProps;
+  // One accordion in the menu and in the settings dialog alike: one section open at a time (the owner, 2026-11-30).
+  const sectionProps = menuSectionProps;
   const shapeTarget = target.type === 'shape' ? target : null;
   // Portal (docs/specs/009-elements/portal-element.md): its one setting is which portal it leads to.
   const isPortal = shapeTarget?.shape === 'portal';

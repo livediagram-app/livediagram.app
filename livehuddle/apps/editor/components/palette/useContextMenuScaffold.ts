@@ -12,10 +12,13 @@ import { useState } from 'react';
 const AUTO = Symbol('auto');
 const NOT_AUTO: ReadonlySet<string> = new Set(['size']);
 
-export function useContextMenuScaffold() {
+export function useContextMenuScaffold(start: 'auto' | 'closed' = 'auto') {
   // Which collapsible section is open, at most one once a row is toggled (null = all collapsed, AUTO = as opened).
-  // Rows sit flush; the MenuGroupSeparator bands are the only rules.
-  const [openSection, setOpenSection] = useState<string | null | typeof AUTO>(AUTO);
+  // Rows sit flush; the MenuGroupSeparator bands are the only rules. The settings dialog starts `closed`: its card
+  // surface opens the first section as it arrives (MenuCardSurface), so only one is ever open.
+  const [openSection, setOpenSection] = useState<string | null | typeof AUTO>(
+    start === 'auto' ? AUTO : null,
+  );
   const sectionProps = (id: string) => {
     const open = openSection === AUTO ? !NOT_AUTO.has(id) : openSection === id;
     return {

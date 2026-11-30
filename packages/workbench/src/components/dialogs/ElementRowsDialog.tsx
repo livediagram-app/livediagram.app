@@ -22,8 +22,11 @@ export function ElementRowsDialog({
   onClose,
   size = 'md',
   backdrop,
+  footerStart,
   children,
 }: {
+  // A button or two left of Done (a livehuddle piece's Lock).
+  footerStart?: ReactNode;
   // 'desktop-light' keeps the canvas in view behind it on a desktop, so each change is seen as it is made (a
   // livehuddle piece's settings).
   backdrop?: 'dim' | 'desktop-light';
@@ -62,6 +65,7 @@ export function ElementRowsDialog({
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>
       <DialogFooter>
+        {footerStart}
         <Button variant="primary" onClick={close}>
           Done
         </Button>

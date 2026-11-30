@@ -1,6 +1,15 @@
 'use client';
 
-import { useId, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import {
   ChevronDownIcon,
   MENU_LABEL_ATTR,
@@ -200,6 +209,34 @@ function PortalMenuFrame({
 // to a flush separator, and the content height animates via the grid-rows
 // 0fr<->1fr trick (no fixed height needed). Shared by the element context
 // menu + the tab menu so both read alike.
+// Where a menu's sections are drawn: in a menu (a hairline between header rows) or as cards in a dialog (an element's
+// settings, the owner 2026-11-30: closed sections read as tidy rows of their own, not a menu's small caps).
+// Each card keeps its own gap below (mb-2.5, the surface takes back the last): a piece's own sections sit in
+// wrappers of their own, where a flex gap would not reach them.
+const MenuSurfaceContext = createContext<'menu' | 'cards'>('menu');
+
+/**
+ * Draws the menu sections inside it as cards: each a rounded row with its icon in a tile, its name in title case. It
+ * opens its first section as it arrives, so one alone is open at once (the owner, 2026-11-30: one open at a time, and
+ * a lone section expanded).
+ */
+export function MenuCardSurface({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const headers = ref.current?.querySelectorAll<HTMLButtonElement>('[data-menu-section]');
+    if (!headers?.length) return;
+    const open = [...headers].some((h) => h.getAttribute('aria-expanded') === 'true');
+    if (!open) headers[0]!.click();
+  }, []);
+  return (
+    <MenuSurfaceContext.Provider value="cards">
+      <div ref={ref} className="-mb-2.5">
+        {children}
+      </div>
+    </MenuSurfaceContext.Provider>
+  );
+}
+
 export function MenuAccordionSection({
   title,
   icon,
@@ -227,6 +264,53 @@ export function MenuAccordionSection({
   // the group is inert in either kind of menu, so neither Tab nor the arrows reach hidden rows.
   const { inCommandMenu, itemProps } = useMenuItemProps();
   const headerId = useId();
+  const cards = useContext(MenuSurfaceContext) === 'cards';
+  if (cards)
+    return (
+      <div
+        className={`mb-2.5 overflow-hidden rounded-xl border bg-white transition-colors dark:bg-slate-900 ${
+          open
+            ? 'border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.05)] dark:border-slate-700/70'
+            : 'border-slate-200/60 hover:border-slate-200 dark:border-slate-700/50 dark:hover:border-slate-700'
+        }`}
+      >
+        <button
+          type="button"
+          id={headerId}
+          {...itemProps}
+          onClick={onToggle}
+          onMouseDown={preserveFocus ? (e) => e.preventDefault() : undefined}
+          aria-expanded={open}
+          data-menu-section={title}
+          className="flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 dark:hover:bg-slate-800/60"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300 [&_svg]:h-4 [&_svg]:w-4">
+            {icon}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+            {title}
+          </span>
+          <ChevronDownIcon
+            className={`shrink-0 text-slate-400 transition-transform duration-short ${open ? '' : '-rotate-90'}`}
+          />
+        </button>
+        <div
+          role={inCommandMenu ? 'group' : undefined}
+          aria-labelledby={inCommandMenu ? headerId : undefined}
+          inert={!open}
+          aria-hidden={!open || undefined}
+          className={`grid transition-all duration-short ease-out ${
+            open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+          }`}
+        >
+          <div className="overflow-hidden">
+            <div className="border-t border-slate-100/80 py-1.5 dark:border-slate-800/70">
+              {children}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   return (
     <div
       className={flush ? '' : 'border-t border-slate-100 first:border-t-0 dark:border-slate-800'}
@@ -405,6 +489,8 @@ export function MenuHeader({ title, aside }: { title: string; aside?: ReactNode 
 export function MenuGroupSeparator() {
   // A command menu announces its separators between groups of items.
   const inCommandMenu = useMenuKind() === 'command';
+  // Cards keep their own gap; a rule between them would only add noise.
+  if (useContext(MenuSurfaceContext) === 'cards') return null;
   return (
     // Never a menu's first row (a group whose rows above it all left out, as a Plan board's Style is): nothing to
     // set apart from, so it hides.
