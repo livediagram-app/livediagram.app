@@ -154,6 +154,9 @@ describe('an article write', () => {
     // The page as now stored, its writing, and the tree: the Title named the page (knowledgebases-and-pages.md
     // "Name").
     expect(kinds).toEqual(['tab-meta', 'article', 'document-meta']);
+    // The new name rides the tab-meta patch, as an editor's own rename sends it: an open editor keeps its own names
+    // through a document-meta list, so that alone left the old name in its tree.
+    expect(room.bodies[0]!.op).toMatchObject({ kind: 'tab-meta', patch: { name: 'Brief' } });
     expect(
       (db.sql.prepare("SELECT name FROM tabs WHERE id = 't1'").get() as { name: string }).name,
     ).toBe('Brief');
@@ -263,5 +266,9 @@ describe('the room ops', () => {
       },
     ]);
     expect(pagesRoomOps(after, after)).toEqual([]);
+    // A retitled page's name rides the patch (agent-changesets.md: a tab rename relays as `tab-meta { name }`).
+    expect(pagesRoomOps(after, { ...after, name: 'Renamed' })).toEqual([
+      { kind: 'tab-meta', tabId: 't', patch: { name: 'Renamed' } },
+    ]);
   });
 });

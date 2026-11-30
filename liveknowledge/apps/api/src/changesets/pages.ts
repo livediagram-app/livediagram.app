@@ -72,6 +72,9 @@ export function pagesRoomOps(before: Tab, after: Tab): RoomOp[] {
   const ops: RoomOp[] = [];
   const patch: Record<string, unknown> = {};
   const clear: string[] = [];
+  // A write that retitled the page renamed it (withServerRules): the name rides the patch, as an editor's own rename
+  // sends it. The tree's `document-meta` relay keeps every open editor's names, so it alone renamed nothing there.
+  if (after.name !== before.name) patch.name = after.name;
   for (const key of PAGE_FIELDS) {
     if (before[key] === after[key]) continue;
     if (after[key] === undefined) clear.push(key);
