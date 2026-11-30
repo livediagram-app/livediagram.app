@@ -52,6 +52,12 @@ Derived from [Action parity](../action-parity.md). Paths start at the repo root.
   liveplanner renders it directly; each other editor's `components/chrome/CommunityBar.tsx` is a binding of a few
   lines that renders it with `own` set to its own item's address and **Edit Your <Noun>** when the visitor is the
   post's author (`ownDocumentId`, or livedesign's `ownDesignId`). The bar's markup lives only in the package.
+- **Where it sits.** Every editor draws the bar in flow at the very top, before its header layer: it is passed to
+  `SplitViewFrame` as the first part of the header (`communityBar ? <>{communityBar}{header}</> : header`), so with
+  no split it leads the editor's column and side by side it spans both panes. The header layer is zero-height and its
+  corner card hangs `top-3` below where the layer starts, so a bar after it sat under the card (Work Tracker 1546);
+  a bar before it pushes the card, the menu card and the mode strip down by its own measured height, wrapped on a
+  phone or not, with no offset to keep in step. The approver's banner stays in the column above it.
 
 ## The tab menu
 

@@ -332,7 +332,6 @@ blocks, charts, checklists, Timelines, stacks, pages, cards, badges and steps, t
 | `icon=`          | a non-`icon`-shape with `iconId`, or an `icon` shape                    | `icon=<iconId>`                                                                             |
 | `link=`          | `link` set (`VW28`)                                                     | `link=<url>`, `link=tab:<tabRef>`, `link=tab:<tabRef>#<elementId>`, `link=doc:<documentId>` |
 | `alt=`           | an `image` with `alt`                                                   | `alt=` cut at `ALT_CUT_CHARS`                                                               |
-| `locked`         | `locked: true` ([Element locking](../../008-canvas/element-locking.md)) | the flag `locked`                                                                           |
 | `action=`        | one `action` (`VW29`)                                                   | `action="<name cut at ACTION_CUT_CHARS>" @<assignee name>`, then `done` when done           |
 | `actions=`       | an `actions` list                                                       | `actions=<open> open/<total>`                                                               |
 | `note=`          | `note` non-blank                                                        | `note=` JSON string cut at `NOTE_CUT_CHARS`                                                 |

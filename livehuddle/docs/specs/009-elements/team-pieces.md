@@ -88,8 +88,7 @@ centred and never mirrored, at every facing.
   with its day ("5 Nov") and **Remove**, the add box below theirs too. A **Refresh** fetches again: a drop is not sent
   live. The box reads **No notes yet** when empty.
 - **Up to 200 notes a box.** A full box refuses a drop (**The box is full. An Editor can empty it.**). A box never
-  closes otherwise: a locked box still takes notes ([Element locking](../008-canvas/element-locking.md) keeps only the
-  pointer from picking it up).
+  closes otherwise.
 - **Where notes go**: deleting the box leaves its notes unread (undo brings the box back with them); they go with
   the tab or the Space. Removing a note removes it for good.
 - **A Space saved Offline** has nobody else to collect from: the box says **Share this Space to collect
