@@ -110,6 +110,27 @@
   }
 }
 
+/* A fire's light on dark paper (FireLight.tsx): the pool breathes with the flames, never dark, an uneven beat so it
+   reads as fire rather than a pulse. Opacity only. */
+.lh-fire-light {
+  animation: lh-fire-light 1.9s ease-in-out infinite;
+}
+@keyframes lh-fire-light {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  45% {
+    opacity: 0.92;
+  }
+  70% {
+    opacity: 0.76;
+  }
+}
+
 /* The fountain: its water running down every stream (the dashes travel one period, 9 units, a loop), rings rippling
    out where it lands, a shimmer drifting across the basin. */
 .lh-water-run {
