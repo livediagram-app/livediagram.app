@@ -11,6 +11,7 @@ import { seatsACharacter } from '@livehuddle/avatar/office-geometry';
 import { FURNITURE_ART, isSeatingShape, type FurnitureArt } from './seating';
 import { isGridOfficeShape, isLongTable, longTableArt, OFFICE_ART } from './office';
 import { bedArt } from './office-bed';
+import { TURNING_CARE_KINDS } from './care-kinds';
 import { isTvScreen } from './tv-screen';
 
 /** The facing a number of clockwise quarter turns away, for the editor's turn while placing. */
@@ -30,6 +31,8 @@ const TURNING_KINDS = [
   'reading-nook',
   // The Bed (docs/specs/009-elements/bed.md) turns as the Sofa does.
   'bed',
+  // The care pieces (care-pieces.md "Turning"): the Bedside Cabinet, the Privacy Curtain and the Wheelchair.
+  ...TURNING_CARE_KINDS,
   // The pod and the bar.
   'office-pod',
   'bar',

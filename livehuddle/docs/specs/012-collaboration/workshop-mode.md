@@ -71,7 +71,8 @@ The meeting palette is livehuddle's one palette, in order:
     Plant, Desk Lamp, Focus Light) and **Breakout** (Sofa, Water Cooler, Coffee Machine, Vending Machine).
   - **Home**: **Lounge** (Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed),
     **Kitchen** (Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle) and **Bathroom** (Restroom, Toilet Cubicle,
-    Washbasin, Hand Dryer) and **Gym** (Treadmill, Weight Bench).
+    Washbasin, Hand Dryer), **Gym** (Treadmill, Weight Bench) and **Care** (Hospital Bed, Bedside Cabinet, Privacy
+    Curtain, Drip Stand, Wheelchair).
   - **Bar**: Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Jukebox and Karaoke Mic.
   - **Garden**: **Plants** (Outdoor Plant, Tree, Grass), **Paths** (Garden Path, Garden Fence),
     **Furniture** (Bench, Picnic Table, Hammock, Garden Umbrella), **Features** (Fountain, Pond, Campfire).

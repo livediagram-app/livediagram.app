@@ -357,6 +357,7 @@ export * from './office-venue';
 // The workday pieces (docs/specs/009-elements/workday-pieces.md) and the office dog's legs.
 export * from './office-workday';
 export * from './office-bed';
+export * from './office-bed-hospital';
 export * from './pet-wander';
 export * from './room-presets';
 export * from './office-wayfinding';
@@ -574,3 +575,5 @@ export * from '@liveworkspace/model-core/civil-dates';
 export { sha256, sha256Fallback } from '@liveworkspace/model-core/sha256';
 export * from './team-utility-kinds';
 export * from './office-team-utility';
+export * from './care-kinds';
+export * from './office-care';

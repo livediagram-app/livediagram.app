@@ -82,6 +82,11 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Toilet-cubicle',
     'Washbasin',
     'Hand-dryer',
+    // The care pieces (docs/specs/009-elements/care-pieces.md "Telemetry"); a Hospital Bed counts as a Bed.
+    'Bedside-cabinet',
+    'Privacy-curtain',
+    'Drip-stand',
+    'Wheelchair',
   ],
   // Play: the bar, the games, the gym and the lounge.
   play: [

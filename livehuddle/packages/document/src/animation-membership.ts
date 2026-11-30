@@ -14,6 +14,7 @@ import type { Element } from './index';
 import { selfLabelled } from './svg-render-describe';
 import { GATHERING_KINDS } from './gathering-kinds';
 import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { CARE_KINDS } from './care-kinds';
 import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 
 // Shapes with a set of their own (the Icon), owned outside these catalogues.
@@ -179,6 +180,8 @@ const WORDLESS_SHAPES = new Set<string>([
   'pet-bed',
   'reception-desk',
   'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_KINDS,
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',

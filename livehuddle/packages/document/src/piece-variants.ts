@@ -80,7 +80,7 @@ const STORED_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   screen: SCREEN_VARIANTS,
   poster: POSTER_VARIANTS,
   'train-line': TRAIN_LINE_VARIANTS,
-  // The Bed (docs/specs/009-elements/bed.md): Single or Double.
+  // The Bed (docs/specs/009-elements/bed.md): Single, Double or Hospital (care-pieces.md).
   bed: BED_VARIANTS,
 };
 
@@ -119,7 +119,7 @@ export const PIECE_VARIANT_SIZES: Readonly<
   'meeting-table': { long: { width: 560, height: 168 } },
   'train-line': { platform: { width: 640, height: 160 } },
   // The Bed's Double (D310), as wide again as half a Single, as long.
-  bed: { double: BED_SIZES.double },
+  bed: { double: BED_SIZES.double, hospital: BED_SIZES.hospital },
   door: { double: { width: 144, height: 24 }, sliding: { width: 120, height: 24 } },
   rug: {
     round: { width: 160, height: 160 },

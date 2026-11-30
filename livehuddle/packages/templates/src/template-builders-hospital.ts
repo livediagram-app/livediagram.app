@@ -1,6 +1,6 @@
 // The Hospital (docs/specs/012-collaboration/new-space-templates.md "Hospital"): a small hospital ward a clinical team
 // meets in. In at the gate past the Directory, up the front walk through the garden to the front door, into the
-// Reception with its waiting area, front desk and coffee bar, then straight on into the Main Corridor with the Nurses'
+// Reception with its waiting area, front desk and coffee point, then straight on into the Main Corridor with the Nurses'
 // Station in its middle. Four Patient Rooms and the Restrooms open off the corridor's top side, the Consultation Room
 // and the Staff Room off its bottom side either side of the Reception. Tiles underfoot.
 //
@@ -16,7 +16,7 @@ import type { Element } from '@livehuddle/document';
 import type { OfficePiece } from './template-office-parts';
 import type { TemplateNote } from './template-notes';
 import { campusPlan, run, type IndoorRoom } from './template-campus-parts';
-import { against, BAR_STOOL_Y, besideX, belowY, sofaOnRug, standAt } from './template-3d-place';
+import { against, besideX, belowY, sofaOnRug, standAt } from './template-3d-place';
 import { hangSized, lineDown, padAt, treeOf } from './template-place-parts';
 import { withBackSigns } from './template-new-parts';
 
@@ -81,10 +81,16 @@ const STAFF_NOTES: readonly TemplateNote[] = [
   },
 ];
 
-// Where a Patient Room's Single Bed stands along its back wall, and its width, for the visitor's chair drawn up beside
-// it.
-const BED_W = 112;
-const BED_AT = 140;
+// Where a Patient Room's Hospital Bed stands along its back wall (its middle), and its width
+// (docs/specs/009-elements/care-pieces.md): the Privacy Curtain runs down its left side with the Drip Stand at its head
+// between them, the Bedside Cabinet stands at its right and the visitor's chair beyond.
+const BED_W = 124;
+const BED_AT = 210;
+const BED_LEFT = BED_AT - BED_W / 2;
+const BED_RIGHT = BED_AT + BED_W / 2;
+// The curtain's run, down from the back wall's face (35 px into the room) the bed's length.
+const CURTAIN_X = BED_LEFT - 56;
+const CURTAIN_Y = 36 + 92;
 
 const patientRoom = (n: number, x: number): IndoorRoom => {
   const box = PATIENT;
@@ -97,15 +103,19 @@ const patientRoom = (n: number, x: number): IndoorRoom => {
     door: { side: 's', at: PATIENT_DOOR, sign: -1 },
     windows: [{ side: 'n', at: 370 }],
     pieces: [
-      // The bed with its headboard on the back wall beside the window, a Floor Lamp at its head for the bedside
-      // light, a visitor's chair drawn up close beside it and a Clock on the wall.
-      against('bed', 'n', BED_AT, box),
-      against('floor-lamp', 'n', 250, box),
-      { kind: 'chair', x: BED_AT + BED_W / 2 + 8, y: 150, facing: 'n' },
+      // The Hospital Bed with its head on the back wall, the Privacy Curtain drawn along its left side, the Drip Stand
+      // at its head between them, the Bedside Cabinet at its right, a visitor's chair an aisle beyond it, a Floor Lamp
+      // on the side wall past the curtain's end for the evening and a Clock on the wall.
+      against('bed', 'n', BED_AT, box, { variant: 'hospital' }),
+      standAt('privacy-curtain', CURTAIN_X, CURTAIN_Y, 'w'),
+      standAt('drip-stand', BED_LEFT - 24, 64),
+      against('bedside-cabinet', 'n', BED_RIGHT + 30, box),
+      { kind: 'chair', x: BED_RIGHT + 120, y: 150, facing: 'n' },
+      against('floor-lamp', 'w', 300, box),
       against('world-clock', 'w', 380, box),
       // The washbasin on the side wall, a plant by the door.
       against('washbasin', 'e', 200, box),
-      against('plant', 'e', 470, box),
+      against('plant', 'e', 330, box),
     ],
   };
 };
@@ -149,11 +159,14 @@ const rooms = (): IndoorRoom[] => [
       ...[230, 434].flatMap((y) => [120, 196, 272].map((x) => standAt('chair', x, y, 's'))),
       against('floor-lamp', 'n', 340, RECEPTION),
       against('fish-tank', 's', 330, RECEPTION),
-      // The front desk on the right, facing the way in, and the coffee bar behind it with its stools.
+      // The front desk on the right, facing the way in, and the coffee point behind it: two Kitchen Counters along
+      // the back wall with the Coffee Machine on one (a hospital's coffee point, not a bar of bottles).
       standAt('reception-desk', 760, 420, 'n'),
-      against('bar', 'n', 820, RECEPTION),
-      ...[730, 774, 818, 862].map((x) => standAt('bar-stool', x, BAR_STOOL_Y, 's')),
-      against('coffee-machine', 'n', 900, RECEPTION),
+      against('kitchen-counter', 'n', 784, RECEPTION),
+      against('kitchen-counter', 'n', 896, RECEPTION),
+      standAt('coffee-machine', 896, 62, 'n'),
+      // A Wheelchair waiting by the way in, clear of the walk to the front desk.
+      standAt('wheelchair', 400, 470, 'n'),
       against('water-cooler', 'e', 300, RECEPTION),
       against('vending-machine', 'e', 520, RECEPTION),
       against('floor-lamp', 's', 640, RECEPTION),
@@ -205,6 +218,8 @@ const rooms = (): IndoorRoom[] => [
       against('water-cooler', 'n', 220, CORRIDOR),
       against('floor-lamp', 'n', 650, CORRIDOR),
       against('world-clock', 'n', 1700, CORRIDOR),
+      // A Wheelchair parked against the wall between the Floor Lamp and Patient Room 4's door.
+      against('wheelchair', 'n', 1940, CORRIDOR),
       against('floor-lamp', 'n', 1800, CORRIDOR),
       against('floor-lamp', 'n', 2250, CORRIDOR),
       against('plant', 'w', 220, CORRIDOR),

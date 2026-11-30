@@ -5,7 +5,7 @@ the template audit found the Hotel and Suites' six suites alike and nearly empty
 biggest win here"). Built 2026-11-28; the templates place it in their own batches.
 
 A **Bed** is a bed for a hotel suite, a home's bedroom or a lodge's cabin: a low wooden frame, a headboard at its head,
-a mattress with a pillow and a turned-down duvet. It comes in two types, **Single** and **Double**. It is an
+a mattress with a pillow and a turned-down duvet. It comes in three types, **Single**, **Double** and **Hospital** (the [Care pieces](care-pieces.md)' Hospital Bed, 2026-11-30). It is an
 [Office](office.md) piece in every way not said here: drawn upright from the room's camera, placed at a fixed size
 for its type, aspect locked, no settings `…`, no words on it, an Editor's to place, move, turn, recolour and delete,
 and walked round and lain on by everyone in [Avatar mode](../008-canvas/avatar-mode.md).
@@ -18,14 +18,19 @@ day.
 
 ## Where it lives
 
-Its tile is in **Home**, in the **Lounge** group after the Reading Nook, with a type picker for Single and Double, as every typed piece has
-([A piece's type](office.md#a-pieces-type)). Shape kind: `bed`; its type is the stored `variant` (`single`, `double`),
+Its tile is in **Home**, in the **Lounge** group after the Reading Nook, with a type picker for Single, Double and Hospital, as every typed piece has
+([A piece's type](office.md#a-pieces-type)). Shape kind: `bed`; its type is the stored `variant` (`single`, `double`, `hospital`),
 the Single the one an absent `variant` draws.
 
-| Type   | Default size | Seats                                            |
-| ------ | ------------ | ------------------------------------------------ |
-| Single | 112 × 184    | One, down the middle of the mattress             |
-| Double | 168 × 184    | Two, side by side, one either side of the middle |
+| Type     | Default size | Seats                                            |
+| -------- | ------------ | ------------------------------------------------ |
+| Single   | 112 × 184    | One, down the middle of the mattress             |
+| Double   | 168 × 184    | Two, side by side, one either side of the middle |
+| Hospital | 124 × 184    | One, down the middle of the mattress             |
+
+The Hospital type also has a tile of its own, **Hospital Bed**, in Home's **Care** group ([Care pieces](care-pieces.md)),
+as the Long Table's tile places a Meeting Table's `long` type. Its look is the Care pieces' to say: raised on castors,
+steel side rails, a padded head board and a lower foot board, a pale blue blanket.
 
 Changing the type in place keeps the bed's head where it was, so a bed against a wall stays against it.
 
@@ -67,8 +72,8 @@ A Bed is a seat in every way the [Chair](chair.md) rules say, with a reclined po
 - **City Townhouse**: a Double in the new Bedroom, Upstairs.
 - **Country Cottage**: a Double in the new Bedroom under the eaves, Upstairs.
 - **Mountain Lodge**: a Double in each of its three Cabins ([New Space templates](../012-collaboration/new-space-templates.md#mountain-lodge)).
-- **Hospital**: a Single in each of its four Patient Rooms, and one along the Consultation Room's side wall as its
-  examination couch ([New Space templates](../012-collaboration/new-space-templates.md#hospital)).
+- **Hospital**: a Hospital Bed in each of its four Patient Rooms, and a Single along the Consultation Room's side wall
+  as its examination couch ([New Space templates](../012-collaboration/new-space-templates.md#hospital)).
 
 ## Share roles
 

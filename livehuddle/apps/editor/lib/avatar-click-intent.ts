@@ -130,6 +130,11 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'hot-desk': W,
   // Walk: a Bed (bed.md "Lying on it"): arriving lays you down.
   bed: W,
+  // Walk: the care pieces (docs/specs/009-elements/care-pieces.md): scenery you stand by.
+  'bedside-cabinet': W,
+  'privacy-curtain': W,
+  'drip-stand': W,
+  wheelchair: W,
   'pet-bed': W,
   'reception-desk': W,
   // The team pieces (docs/specs/009-elements/team-pieces.md): the calendar and the box open, the signpost walks to its

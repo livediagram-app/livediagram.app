@@ -406,7 +406,11 @@ const chairLike = (grids: Readonly<Record<SeatView, SeatGrid>>): SeatViews => ({
  * matters.
  */
 export function bedSeatViews(v: BedVariant): SeatViews {
-  bedViews ??= { single: buildBedViews('single'), double: buildBedViews('double') };
+  bedViews ??= {
+    single: buildBedViews('single'),
+    double: buildBedViews('double'),
+    hospital: buildBedViews('hospital'),
+  };
   return bedViews[v];
 }
 let bedViews: Record<BedVariant, SeatViews> | undefined;

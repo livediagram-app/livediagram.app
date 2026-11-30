@@ -30,7 +30,7 @@ describe('the Bed piece', () => {
     expect(turnsWithFacing('bed')).toBe(true);
     expect(isSelfDrawingShape('bed')).toBe(true);
     expect(changesType('bed')).toBe(true);
-    expect(BED_VARIANTS).toEqual(['single', 'double']);
+    expect(BED_VARIANTS).toEqual(['single', 'double', 'hospital']);
   });
 
   it('places a Single at 112 by 184, aspect locked, no words, no stored type', () => {
