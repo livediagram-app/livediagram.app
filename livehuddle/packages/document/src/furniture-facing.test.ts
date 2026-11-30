@@ -111,6 +111,20 @@ describe('a turn', () => {
     expect(centre(back).x).toBeCloseTo(centre(sofa).x);
   });
 
+  // fish-tank.md "Turning" (the owner, 2026-11-30: "why can't I rotate the fish tank"): it turns, its box taking the
+  // side drawing's proportions about its centre on a quarter turn and keeping its own on a half turn.
+  it('turns a Fish Tank four ways', () => {
+    expect(turnsWithFacing('fish-tank')).toBe(true);
+    const tank = createShape('fish-tank', 100, 50);
+    const art = pieceArt('fish-tank')!;
+    const side = turnPiece(tank, 'w');
+    expect(side.chairFacing).toBe('w');
+    expect(side.width / side.height).toBeCloseTo(art.side.width / art.side.height);
+    expect(centre(side).x).toBeCloseTo(centre(tank).x);
+    const back = turnPieceBy(tank, 2);
+    expect(back).toMatchObject({ chairFacing: 's', width: tank.width, height: tank.height });
+  });
+
   it('drops a rotation stored before furniture stopped rotating', () => {
     const sofa = { ...createShape('sofa', 0, 0), rotation: 45 } as ShapeElement;
     expect(turnPiece(sofa, 's')).not.toHaveProperty('rotation');

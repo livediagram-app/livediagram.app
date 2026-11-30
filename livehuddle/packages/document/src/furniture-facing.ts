@@ -71,6 +71,8 @@ const TURNING_KINDS = [
   'nap-pod',
   'treadmill',
   'weight-bench',
+  // The Fish Tank (docs/specs/009-elements/fish-tank.md): its doors and strip light are its front.
+  'fish-tank',
   // Venue and wayfinding.
   'podium',
   'car-park',

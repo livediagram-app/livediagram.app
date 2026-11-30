@@ -173,6 +173,22 @@ describe('turning and settings on the toolbars', () => {
     expect(onOpenElementTools).toHaveBeenCalledWith('room');
   });
 
+  // canvas-and-palette.md "One settings dialog, no element menu" (the owner, 2026-11-30: "Fish Tank has a modal with no
+  // options in it"): no Settings where the dialog would hold Lock alone.
+  it('gives no settings button to a piece with nothing to set, and turns a Fish Tank', () => {
+    renderToolbars(false, { elements: [plant, sofa], onOpenElementTools: vi.fn() });
+    expect(screen.queryByRole('button', { name: /Settings$/ })).toBeNull();
+    cleanup();
+    const tank = { ...createShape('fish-tank', 100, 100), id: 'tank' };
+    renderToolbars(false, {
+      elements: [tank, plant],
+      onOpenElementTools: vi.fn(),
+      onTurnSelected: vi.fn(),
+    });
+    expect(screen.getByRole('button', { name: 'Fish Tank Settings' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Rotate Right' })).toBeTruthy();
+  });
+
   it('gives every piece a settings button, but none to a Viewer', () => {
     renderToolbars(false, { elements: [sofa, plant], onOpenElementTools: vi.fn() });
     expect(screen.getByRole('button', { name: 'Sofa Settings' })).toBeTruthy();
