@@ -54,6 +54,14 @@ const SETTLE_STILL = 8;
 const SETTLE_MAX = 120;
 // The scale the 3D card may wear to read at its own size: the camera's depth runs about 0.5 to 2 at the walk's zooms.
 const FIT_RANGE = [0.25, 4] as const;
+// How far (screen px) the card must clear the room over his head before it leaves its place under his feet or beside
+// him: its whole height is measured a few px apart capped and uncapped, and without the slack a card whose height sat
+// right at the room flipped place on every pass ("Maximum update depth exceeded" on a Community link, whose bar takes
+// the canvas's top).
+const SWITCH_SLACK = 12;
+// The most places one layout input may set in a row before the card keeps the place it has: a backstop, so no measure
+// can loop the layout effect. Each animation frame (the settle loop) gets a fresh run.
+const MAX_PASSES = 8;
 
 /** The controls on screen his card keeps clear of (keep-clear.ts): each one's box, skipping any not laid out. */
 function keepClearBoxes(): ScreenBox[] {
@@ -210,6 +218,15 @@ export function ReceptionistBubble({
   const viewport = useViewportStoreIfAny();
   // The pans this opening has made (PAN_TRIES at most), reset as it opens.
   const pans = useRef(0);
+  // The places set in a row by this card's own passes (MAX_PASSES), and whether the render now laying out was one.
+  const passes = useRef(0);
+  const selfSet = useRef(false);
+  const settle = (next: typeof place) => {
+    if (passes.current >= MAX_PASSES) return;
+    passes.current += 1;
+    selfSet.current = true;
+    setPlace(next);
+  };
   function placeCard() {
     const el = card.current;
     const list = scroller.current;
@@ -230,7 +247,7 @@ export function ReceptionistBubble({
         : Math.min(FIT_RANGE[1], Math.max(FIT_RANGE[0], fit / depth))
       : 1;
     if (Math.abs(nextFit - fit) > 0.02 * fit) {
-      setPlace({ ...place, fit: nextFit });
+      settle({ ...place, fit: nextFit });
       return;
     }
     const box = el.closest('[data-canvas-root]')?.getBoundingClientRect();
@@ -284,7 +301,9 @@ export function ReceptionistBubble({
     const underTop = feetY + UNDER_FEET;
     const under = { left, right, top: underTop, bottom: underTop + Math.min(natural, roomBelow) };
     const underClear = keep.length === 0 || clearNudge(under, inside, keep, minX, maxX) !== null;
-    const nextBelow = !in3D && natural > roomAbove + 1 && roomBelow > roomAbove && underClear;
+    // Once under his feet it stays there until the card fits over his head with SWITCH_SLACK to spare.
+    const overRoom = (stay: boolean) => natural > roomAbove + (stay ? -SWITCH_SLACK : 1);
+    const nextBelow = !in3D && overRoom(below) && roomBelow > roomAbove && underClear;
     const room = nextBelow ? roomBelow : roomAbove;
     // In 3D with too little room over his head for the whole card, it stands beside him instead, on the side with
     // more room, level with his head and kept between the top and bottom edges, its tail dropped (receptionist.md "His
@@ -292,7 +311,7 @@ export function ReceptionistBubble({
     const headX = (left + right) / 2;
     const roomLeft = headX - SIDE_GAP - minX;
     const roomRight = maxX - headX - SIDE_GAP;
-    const nextBeside = in3D && natural > roomAbove + 1 && Math.max(roomLeft, roomRight) >= r.width;
+    const nextBeside = in3D && overRoom(beside) && Math.max(roomLeft, roomRight) >= r.width;
     const sideH = Math.min(natural, bottom - top);
     const sideNudge = (roomRight >= roomLeft ? 1 : -1) * (r.width / 2 + SIDE_GAP);
     const sideTop = Math.min(Math.max(headY - sideH / 2, top), bottom - sideH);
@@ -326,7 +345,7 @@ export function ReceptionistBubble({
       nextLift !== lift ||
       nextBeside !== beside
     )
-      setPlace({
+      settle({
         fit,
         nudge: nextNudge,
         below: nextBelow,
@@ -345,6 +364,9 @@ export function ReceptionistBubble({
     if (open) pans.current = 0;
   }, [open]);
   useLayoutEffect(() => {
+    // A render this card's own pass did not cause is a new layout input: the passes start again.
+    if (!selfSet.current) passes.current = 0;
+    selfSet.current = false;
     placeAgain.current = placeCard;
     placeCard();
   });
@@ -360,6 +382,7 @@ export function ReceptionistBubble({
     let last = '';
     const tick = () => {
       frame = 0;
+      passes.current = 0;
       placeAgain.current();
       const b = card.current?.getBoundingClientRect();
       const now = b ? `${Math.round(b.left)} ${Math.round(b.top)} ${Math.round(b.width)}` : '';
