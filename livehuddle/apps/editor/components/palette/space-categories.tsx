@@ -15,7 +15,7 @@
 import { Glyph, MoveGroupIcon, Prims } from '@livehuddle/ui';
 import {
   lucideBriefcase,
-  lucideDumbbell,
+  lucideBus,
   lucideGamepad2,
   lucideHouse,
   lucidePanelsTopLeft,
@@ -26,7 +26,16 @@ import {
 import { ScreenIcon } from './palette-icons-meeting';
 
 export type SpaceTileGroup =
-  'rooms' | 'office' | 'home' | 'gym' | 'bar' | 'garden' | 'venues' | 'fun' | 'meeting' | 'travel';
+  | 'rooms'
+  | 'office'
+  | 'home'
+  | 'bar'
+  | 'garden'
+  | 'street'
+  | 'venues'
+  | 'fun'
+  | 'meeting'
+  | 'travel';
 
 export type SpaceCategory = {
   id: `collab-${SpaceTileGroup}`;
@@ -79,17 +88,9 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'home',
     label: 'Home',
     description:
-      'The rooms of a home: a lounge with a sofa, a bean bag, a reading nook, a bed, a fireplace, lamps, a fish tank and a pet bed; a kitchen; and a bathroom.',
-    tagline: 'A lounge, a kitchen and a bathroom.',
+      'The rooms of a home: a lounge with a bean bag, a reading nook, a bed, a fireplace, lamps, a fish tank and a pet bed; a kitchen; a bathroom; and a gym corner with a treadmill and a weight bench.',
+    tagline: 'A lounge, a kitchen, a bathroom and a gym.',
     icon: lucide(lucideHouse),
-  },
-  {
-    id: 'collab-gym',
-    tileGroup: 'gym',
-    label: 'Gym',
-    description: 'Somewhere to work out: a treadmill and a weight bench.',
-    tagline: 'A run, a lift, a break from the desk.',
-    icon: lucide(lucideDumbbell),
   },
   {
     // The bar and its music (docs/specs/009-elements/social-pieces.md). The wine glass is the glyph Start a Space's
@@ -107,9 +108,19 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'garden',
     label: 'Garden',
     description:
-      'The outdoors: plants, trees, a team garden, paths, a road, grass, low fences, street lamps, lampposts, festoon lights, bollard lights, lanterns, garden torches, benches, a picnic table, a hammock, a parasol, a fountain, a pond, a river, a bridge, a swimming pool, a campfire, a car park, a bike rack, a train line and platform, a bus stop and a food truck.',
+      'The outdoors: plants, trees, a team garden, paths, grass, low fences, street lamps, lampposts, festoon lights, bollard lights, lanterns, garden torches, benches, a picnic table, a hammock, a parasol, a fountain, a pond, a river, a bridge, a swimming pool and a campfire.',
     tagline: 'Take the meeting outside.',
     icon: lucide(lucideTreePine),
+  },
+  {
+    // The owner (2026-11-30): "split Street from Garden into a parent category, give it a good short name".
+    id: 'collab-street',
+    tileGroup: 'street',
+    label: 'Street',
+    description:
+      'Out on the street: a road, a train line and platform, a bus stop, a food truck, a car park and a bike rack.',
+    tagline: 'Roads, rails and somewhere to park.',
+    icon: lucide(lucideBus),
   },
   {
     // The owner (2026-11-30): "Stage, Pillar, Column should move to a new category called Venues"

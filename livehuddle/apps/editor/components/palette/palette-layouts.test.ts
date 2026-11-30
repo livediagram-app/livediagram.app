@@ -43,9 +43,9 @@ describe('palette layouts', () => {
       'collab-rooms',
       'collab-office',
       'collab-home',
-      'collab-gym',
       'collab-bar',
       'collab-garden',
+      'collab-street',
       'collab-venues',
       'collab-fun',
       'collab-meeting',
@@ -95,12 +95,18 @@ describe('palette layouts', () => {
         .map((t) => t.id);
     expect(dividers('collab-rooms')).toEqual(['tools:window']);
     // Office and Home list their named groups in order, a divider ending each but the last.
-    for (const id of ['collab-office', 'collab-home', 'collab-meeting', 'collab-travel']) {
+    for (const id of [
+      'collab-office',
+      'collab-home',
+      'collab-garden',
+      'collab-street',
+      'collab-meeting',
+      'collab-travel',
+    ]) {
       const groups = SPACE_CATEGORY_GROUPS[id]!;
       expect(tileIds(id), id).toEqual(groups.flatMap((g) => g.tiles));
       expect(dividers(id), id).toEqual(groups.slice(0, -1).map((g) => g.tiles.at(-1)));
     }
-    expect(tileIds('collab-gym')).toEqual(['tools:treadmill', 'tools:weight-bench']);
     expect(tileIds('collab-bar')).toEqual([
       'tools:bar',
       'tools:bar-stool',
@@ -125,45 +131,6 @@ describe('palette layouts', () => {
       'tools:dartboard',
       'tools:chess-table',
       'tools:balloons',
-    ]);
-    expect(tileIds('collab-garden')).toEqual([
-      'tools:outdoor-plant',
-      'tools:tree',
-      'tools:garden-bed',
-      'tools:grass',
-      'tools:garden-path',
-      'tools:bridge',
-      'tools:garden-fence',
-      'tools:street-lamp',
-      'tools:lamppost',
-      'tools:festoon-lights',
-      'tools:bollard-light',
-      'tools:lantern',
-      'tools:garden-torch',
-      'tools:bench',
-      'tools:picnic-table',
-      'tools:hammock',
-      'tools:garden-umbrella',
-      'tools:fountain',
-      'tools:pond',
-      'tools:river',
-      'tools:swimming-pool',
-      'tools:campfire',
-      'tools:car-park',
-      'tools:bike-rack',
-      'tools:road',
-      'tools:train-line',
-      'tools:train-platform',
-      'tools:bus-stop',
-      'tools:food-truck',
-    ]);
-    expect(dividers('collab-garden')).toEqual([
-      'tools:grass',
-      'tools:garden-fence',
-      'tools:garden-torch',
-      'tools:garden-umbrella',
-      'tools:campfire',
-      'tools:bike-rack',
     ]);
   });
 

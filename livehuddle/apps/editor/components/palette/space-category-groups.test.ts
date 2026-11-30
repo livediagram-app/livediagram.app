@@ -55,6 +55,9 @@ describe('the Space categories’ groups', () => {
       'tools:toilet-cubicle',
       'tools:washbasin',
       'tools:hand-dryer',
+      '|',
+      'tools:treadmill',
+      'tools:weight-bench',
     ]);
   });
 
@@ -63,14 +66,13 @@ describe('the Space categories’ groups', () => {
     const own = [...ids('collab-garden').filter((id) => id !== 'tools:pond'), 'tools:sundial'];
     const tiles = groupedSpaceTiles('collab-garden', own, '|')!;
     expect(tiles).not.toContain('tools:pond');
-    // The last group is the Street (water-and-transport.md).
-    expect(tiles.slice(-7)).toEqual([
+    // The last group is the Features.
+    expect(tiles.slice(-6)).toEqual([
       '|',
-      'tools:road',
-      'tools:train-line',
-      'tools:train-platform',
-      'tools:bus-stop',
-      'tools:food-truck',
+      'tools:fountain',
+      'tools:river',
+      'tools:swimming-pool',
+      'tools:campfire',
       'tools:sundial',
     ]);
     expect(tiles).toContain('tools:fountain');

@@ -48,8 +48,8 @@ describe('a flyout’s layout', () => {
 });
 
 describe('a flyout’s groups', () => {
-  it('shows Gym, Bar, Venues and Fun as one block, unheaded', () => {
-    for (const id of ['collab-gym', 'collab-bar', 'collab-venues', 'collab-fun']) {
+  it('shows Bar, Venues and Fun as one block, unheaded', () => {
+    for (const id of ['collab-bar', 'collab-venues', 'collab-fun']) {
       const groups = flyoutGroups(id, tiles(id));
       expect(groups, id).toHaveLength(1);
       expect(groups[0]!.title, id).toBeNull();
@@ -108,7 +108,7 @@ describe('a flyout’s groups', () => {
   });
 
   // The owner (2026-11-30): Home "including sub sections for Lounge, Kitchen, Bathroom".
-  it('splits Home into Lounge, Kitchen and Bathroom', () => {
+  it('splits Home into Lounge, Kitchen, Bathroom and Gym', () => {
     const groups = flyoutGroups('collab-home', tiles('collab-home'));
     expect(groups.map((g) => [g.title, g.tiles.map((t) => t.id)])).toEqual([
       [
@@ -138,10 +138,11 @@ describe('a flyout’s groups', () => {
         'Bathroom',
         ['tools:restroom', 'tools:toilet-cubicle', 'tools:washbasin', 'tools:hand-dryer'],
       ],
+      ['Gym', ['tools:treadmill', 'tools:weight-bench']],
     ]);
   });
 
-  it('splits Garden into Plants, Paths, Lights, Furniture, Features, Parking and Street', () => {
+  it('splits Garden into Plants, Paths, Lights, Furniture and Features, and Street into Transport and Parking', () => {
     const groups = flyoutGroups('collab-garden', tiles('collab-garden'));
     expect(groups.map((g) => [g.title, g.tiles.map((t) => t.id)])).toEqual([
       ['Plants', ['tools:outdoor-plant', 'tools:tree', 'tools:garden-bed', 'tools:grass']],
@@ -165,17 +166,10 @@ describe('a flyout’s groups', () => {
         'Features',
         ['tools:fountain', 'tools:pond', 'tools:river', 'tools:swimming-pool', 'tools:campfire'],
       ],
-      ['Parking', ['tools:car-park', 'tools:bike-rack']],
-      [
-        'Street',
-        [
-          'tools:road',
-          'tools:train-line',
-          'tools:train-platform',
-          'tools:bus-stop',
-          'tools:food-truck',
-        ],
-      ],
+    ]);
+    expect(flyoutGroups('collab-street', tiles('collab-street')).map((g) => g.title)).toEqual([
+      'Transport',
+      'Parking',
     ]);
   });
 

@@ -69,10 +69,10 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   'collab-rooms': 7,
   'collab-office': 23,
   // Lounge, Kitchen and Bathroom.
-  'collab-home': 17,
-  'collab-gym': 2,
+  'collab-home': 19,
   'collab-bar': 6,
-  'collab-garden': 29,
+  'collab-garden': 22,
+  'collab-street': 7,
   'collab-venues': 5,
   'collab-fun': 7,
   'collab-meeting': 13,

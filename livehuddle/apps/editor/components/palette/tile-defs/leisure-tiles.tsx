@@ -148,7 +148,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Road (docs/specs/009-elements/road.md).
     id: 'tools:road',
-    tileGroup: 'garden',
+    tileGroup: 'street',
     blurb: 'A street with passing cars',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -311,7 +311,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:treadmill',
-    tileGroup: 'gym',
+    tileGroup: 'home',
     blurb: 'Walk on, shown On a Break',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -326,7 +326,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:weight-bench',
-    tileGroup: 'gym',
+    tileGroup: 'home',
     blurb: 'Lift, shown On a Break',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -472,7 +472,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Venue pieces (docs/specs/009-elements/venue-pieces.md).
     id: 'tools:car-park',
-    tileGroup: 'garden',
+    tileGroup: 'street',
     blurb: 'Bays with parked cars',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -487,7 +487,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Venue pieces (docs/specs/009-elements/venue-pieces.md).
     id: 'tools:bike-rack',
-    tileGroup: 'garden',
+    tileGroup: 'street',
     blurb: 'Two bikes at their stands',
     section: 'tools',
     toolGroup: 'behaviour',

@@ -90,6 +90,23 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
       name: 'Bathroom',
       tiles: ['tools:restroom', 'tools:toilet-cubicle', 'tools:washbasin', 'tools:hand-dryer'],
     },
+    // The owner (2026-11-30): "Combine Gym into Home as a sub category".
+    { name: 'Gym', tiles: ['tools:treadmill', 'tools:weight-bench'] },
+  ],
+  // The street (owner, 2026-11-30: "split Street from Garden"): what moves along it, then where people park.
+  'collab-street': [
+    {
+      name: 'Transport',
+      tiles: [
+        'tools:road',
+        'tools:train-line',
+        'tools:train-platform',
+        'tools:bus-stop',
+        'tools:food-truck',
+      ],
+    },
+    // Where people leave what they came in (docs/specs/009-elements/venue-pieces.md).
+    { name: 'Parking', tiles: ['tools:car-park', 'tools:bike-rack'] },
   ],
   // The owner (2026-11-30): "sub categorise the meet menu". What a meeting shows, what hangs on its walls, its time.
   'collab-meeting': [
@@ -150,20 +167,6 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
         'tools:river',
         'tools:swimming-pool',
         'tools:campfire',
-      ],
-    },
-    // Where people leave what they came in (docs/specs/009-elements/venue-pieces.md).
-    { name: 'Parking', tiles: ['tools:car-park', 'tools:bike-rack'] },
-    // Out on the street (docs/specs/009-elements/water-and-transport.md).
-    {
-      name: 'Street',
-      // The Road is the street's (owner 2026-11-30: "Road should be in Street").
-      tiles: [
-        'tools:road',
-        'tools:train-line',
-        'tools:train-platform',
-        'tools:bus-stop',
-        'tools:food-truck',
       ],
     },
   ],
