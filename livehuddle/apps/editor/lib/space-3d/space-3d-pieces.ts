@@ -36,6 +36,8 @@ const FLAT_KINDS = new Set<ShapeKind>([
   'garden-fence',
   'door',
   'window',
+  // A drawn Wall (room-builder.md "Wall"): its wall stands instead.
+  'wall',
   'rug',
   'grass',
   'garden-path',
@@ -57,9 +59,15 @@ const FLAT_KINDS = new Set<ShapeKind>([
   'sticker',
 ]);
 
-/** Whether an element's flat drawing hides in the 3D view because its wall stands instead: a Fence and a Garden Fence. */
+/**
+ * Whether an element's flat drawing hides in the 3D view because its wall stands instead: a Fence, a Garden Fence and a
+ * drawn Wall (room-builder.md "Wall").
+ */
 export function walledIn3D(el: Element): boolean {
-  return el.type === 'shape' && (el.shape === 'fence' || el.shape === 'garden-fence');
+  return (
+    el.type === 'shape' &&
+    (el.shape === 'fence' || el.shape === 'garden-fence' || el.shape === 'wall')
+  );
 }
 
 /** Whether an element stands up in the 3D view: a shape of the Space drawn upright. */

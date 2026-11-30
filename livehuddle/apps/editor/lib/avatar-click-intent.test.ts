@@ -79,6 +79,7 @@ const WALK = [
   'food-truck',
   'door',
   'window',
+  'wall',
   'chair',
   'desk',
   'sofa',

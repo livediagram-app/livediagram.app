@@ -13,7 +13,7 @@
 
 import { ROOM_FLOOR, RUG_FILL, STAGE_FLOOR, stageParts } from './office';
 import { chairSeatFill } from './shape-geometry';
-import { corridorSvg, doorSvg, glassRoomSvg, windowSvg } from './svg-render-doors';
+import { corridorSvg, doorSvg, glassRoomSvg, wallLineSvg, windowSvg } from './svg-render-doors';
 import { isGlassRoom } from './glass-walls';
 import { NO_BACK_WALL_DOORS, type BackWallDoors } from './back-wall-doors';
 import { rugDrawnToSize, rugParts } from './rug-art';
@@ -199,6 +199,7 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'poster',
   'door',
   'window',
+  'wall',
   'directory',
   'elevator',
   'stairs',
@@ -471,6 +472,9 @@ export function svgBehaviourFace(
     // A Window (room-builder.md "Window"): its frame and pane in the wall, its light inside.
     case 'window':
       return windowSvg(el, fill ?? el.fillColor ?? ROOM_FLOOR, stroke, surface);
+    // A Wall (room-builder.md "Wall"): its plaster or glass run.
+    case 'wall':
+      return wallLineSvg(el, stroke);
     case 'stage':
       return sizedSvg(
         el,

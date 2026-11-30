@@ -72,6 +72,8 @@ export type OfficeKind =
   | 'door'
   // The Window (docs/specs/009-elements/room-builder.md "Window").
   | 'window'
+  // The Wall (docs/specs/009-elements/room-builder.md "Wall").
+  | 'wall'
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md).
   | 'directory'
   | 'elevator'
@@ -191,6 +193,7 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'garden-fence',
   'door',
   'window',
+  'wall',
   'directory',
   'elevator',
   'stairs',
@@ -282,6 +285,7 @@ export type SizedOfficeKind =
   | 'garden-fence'
   | 'door'
   | 'window'
+  | 'wall'
   | 'pond'
   | 'river'
   | 'bridge'
@@ -301,6 +305,8 @@ const SIZED_OFFICE_KINDS: readonly string[] = [
   'door',
   // The Window (room-builder.md "Window"): its light falls past its box, drawn to its size.
   'window',
+  // The Wall (room-builder.md "Wall"): a wall's thickness along its run, whatever its length.
+  'wall',
   // The pond (docs/specs/009-elements/social-pieces.md "Pond"): resizable, drawn to its size like grass.
   'pond',
   // The River, Bridge and Train Line (water-and-transport.md): drawn to their size, long either way.

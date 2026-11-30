@@ -12,6 +12,7 @@ export type SpaceCategoryGroup = { name: string; tiles: readonly string[] };
 const ROOMS_BUILD = [
   'tools:room',
   'tools:room-builder',
+  'tools:wall-line',
   'tools:corridor',
   'tools:wall-door',
   'tools:window',

@@ -200,12 +200,17 @@ export function groupDuplicateOffset(
 }
 
 /**
- * Whether a piece's copy brings what is its own (a Room, a box or a Room Builder room, a Corridor or an Office Pod):
+ * Whether a piece's copy brings what is its own (a Room, a box or a Room Builder room, a Corridor, an Office Pod or a
+ * drawn Wall):
  * the Doors and Windows on its walls and what a move of it carries.
  */
 export const isWalled = (el: Element): el is ShapeElement =>
   el.type === 'shape' &&
-  (el.shape === 'room' || el.shape === 'corridor' || el.shape === 'office-pod');
+  (el.shape === 'room' ||
+    el.shape === 'corridor' ||
+    el.shape === 'office-pod' ||
+    // A drawn Wall (room-builder.md "Wall") brings its Doors, Windows and what hangs on it.
+    el.shape === 'wall');
 
 /**
  * A Room's, a Corridor's or an Office Pod's copies (docs/specs/008-canvas/canvas-and-palette.md "Duplicate", Work

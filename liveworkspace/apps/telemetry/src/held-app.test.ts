@@ -68,6 +68,7 @@ describe('livehuddle in the telemetry service', () => {
         'Garden-fence',
         'Door',
         'Window',
+        'Wall',
         'Directory',
         'Elevator',
         'Stairs',

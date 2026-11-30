@@ -78,10 +78,11 @@ describe('palette layouts', () => {
   // docs/specs/010-palette/palette-top-level-categories.md "The Space categories".
   it('splits the Space pieces into their categories', () => {
     // Rooms opens on Build (docs/specs/010-palette/palette-top-level-categories.md "Rooms opens on Build"): Room,
-    // Room Builder, Corridor, Door and Window, a divider, then the Floor.
+    // Room Builder, Wall, Corridor, Door and Window, a divider, then the Floor.
     expect(tileIds('collab-rooms')).toEqual([
       'tools:room',
       'tools:room-builder',
+      'tools:wall-line',
       'tools:corridor',
       'tools:wall-door',
       'tools:window',

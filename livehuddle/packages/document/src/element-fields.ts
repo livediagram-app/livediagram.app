@@ -81,6 +81,7 @@ export const ELEMENT_FIELD_NAMES = {
     'roomDoor',
     'floor',
     'roomOutline',
+    'wallEnds',
     'receptionistLeft',
     'variant',
     'stageSpeakers',

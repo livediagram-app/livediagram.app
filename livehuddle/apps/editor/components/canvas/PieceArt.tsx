@@ -20,7 +20,7 @@ import {
   GrassView,
   RoadView,
 } from '@/components/canvas/collab/GardenViews';
-import { CorridorView, DoorView } from '@/components/canvas/collab/RoomBuilderViews';
+import { CorridorView, DoorView, WallLineView } from '@/components/canvas/collab/RoomBuilderViews';
 import { WindowView } from '@/components/canvas/collab/WindowView';
 import { isTransportViewShape, TransportView } from '@/components/canvas/collab/TransportViews';
 import { PondView } from '@/components/canvas/collab/PondView';
@@ -55,6 +55,8 @@ export function hasPieceArt(kind: string): boolean {
     kind === 'door' ||
     // The Window (docs/specs/009-elements/room-builder.md "Window"), with its light.
     kind === 'window' ||
+    // The Wall (docs/specs/009-elements/room-builder.md "Wall"), drawn to its size.
+    kind === 'wall' ||
     kind === 'stage' ||
     kind === 'garden-path' ||
     // The Road (docs/specs/009-elements/road.md), drawn to its size.
@@ -189,6 +191,9 @@ export function PieceArt({
     // A Window (room-builder.md "Window"): glass in its wall and the light it lets in.
     case 'window':
       return <WindowView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
+    // A Wall (room-builder.md "Wall"): its plaster or glass run.
+    case 'wall':
+      return <WallLineView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
     // A stage (office.md "Stage"): its top, front edge and plate; its name is the ordinary label on the plate.
     case 'stage':
       return (

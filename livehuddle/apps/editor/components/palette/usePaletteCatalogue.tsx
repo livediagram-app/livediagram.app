@@ -51,6 +51,8 @@ export function usePaletteCatalogue({
   // Components arm the draw gesture (tap-or-drag) and close a popover
   // palette so the canvas is clear to draw on.
   const beginRoomWalls = armed(() => onBeginRoomWalls?.());
+  // The Wall tool (room-builder.md "The Wall tool") arms through the same handler.
+  const beginWallLine = armed(() => onBeginRoomWalls?.('wall-line'));
   const addImage = armed(() => onAddImage?.());
   // One handler per composite-component kind, so the tile catalogue can
   // address them by kind (see PaletteTileGrid).
@@ -71,6 +73,7 @@ export function usePaletteCatalogue({
     {
       addShape,
       beginRoomWalls,
+      beginWallLine,
       addImage,
       addLinkCard,
       addSticker,

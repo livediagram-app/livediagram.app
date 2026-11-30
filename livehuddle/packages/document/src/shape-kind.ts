@@ -158,6 +158,9 @@ export type ShapeKind =
   | 'door'
   // A Window (docs/specs/009-elements/room-builder.md "Window"): snaps onto a wall like a Door, never cuts it.
   | 'window'
+  // A Wall (docs/specs/009-elements/room-builder.md "Wall"): one straight interior wall drawn from an existing wall,
+  // its two ends in `wallEnds`.
+  | 'wall'
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md): a stand listing the space's rooms and who is in
   // each, and a lift between the space's tabs (its floors); and Stairs (docs/specs/009-elements/stairs.md), a flight
   // to the floor above or below.

@@ -32,6 +32,8 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Door',
     // The Window (docs/specs/009-elements/room-builder.md "Window").
     'Window',
+    // The Wall (docs/specs/009-elements/room-builder.md "Wall").
+    'Wall',
     'Fence',
     'Stage',
     'Stage-curtains',

@@ -1,5 +1,5 @@
 import type { ShapeKind } from '@livehuddle/document';
-import type { PendingDraw } from '@/lib/draw-mode';
+import type { PendingDraw, WallTool } from '@/lib/draw-mode';
 import type { PaletteTint } from '@/components/palette/palette-controls';
 
 // The canvas tool (docs/specs/008-canvas/canvas-and-palette.md "Canvas tools"). Only two are picked, from the
@@ -44,7 +44,7 @@ export type PaletteProps = {
   // Disarm the armed tool: its tile pressed again (docs/specs/008-canvas/canvas-and-palette.md "Placement on add").
   onCancelDraw?: () => void;
   // The Room Builder (docs/specs/009-elements/room-builder.md): arms the room-walls gesture.
-  onBeginRoomWalls?: () => void;
+  onBeginRoomWalls?: (tool?: WallTool) => void;
   // Currently-queued draw-to-size intent, or null. When set, the
   // matching palette button (shape, text, sticky, image)
   // renders pressed so the user can see what's queued for the next

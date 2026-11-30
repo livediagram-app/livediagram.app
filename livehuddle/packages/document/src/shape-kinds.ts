@@ -139,6 +139,8 @@ export const SHAPE_KINDS = new Set<string>([
   'door',
   // Window (docs/specs/009-elements/room-builder.md "Window").
   'window',
+  // Wall (docs/specs/009-elements/room-builder.md "Wall").
+  'wall',
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md).
   'directory',
   'elevator',

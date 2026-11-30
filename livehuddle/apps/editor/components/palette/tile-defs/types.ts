@@ -28,6 +28,8 @@ type PaletteTileAction =
   | { type: 'sticker'; stickerId: string }
   // The Room Builder (docs/specs/009-elements/room-builder.md): walls placed corner by corner.
   | { type: 'room-walls' }
+  // The Wall tool (room-builder.md "The Wall tool"): one wall drawn from an existing wall.
+  | { type: 'wall-line' }
   | { type: 'image' }
   | { type: 'link-card' }
   | { type: 'component'; kind: ComponentKind };

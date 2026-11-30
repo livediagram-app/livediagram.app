@@ -8,6 +8,7 @@
   "exports": {
     "./action-keys": "./src/action-keys.ts",
     "./water-crossing": "./src/water-crossing.ts",
+    "./wall-line": "./src/wall-line.ts",
     "./bindings": "./src/bindings.ts",
     "./bed-seats": "./src/bed-seats.ts",
     "./billboard": "./src/billboard.ts",

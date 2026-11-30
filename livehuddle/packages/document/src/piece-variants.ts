@@ -71,6 +71,8 @@ export const ROOM_WALL_VARIANTS = ['solid', 'glass'] as const;
 const STORED_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   // A Room's walls (office.md "Glass walls"): Solid or Glass. Its presets are not stored (room-preset-shapes).
   room: ROOM_WALL_VARIANTS,
+  // A drawn Wall (room-builder.md "Wall") takes its room's: Solid or Glass.
+  wall: ROOM_WALL_VARIANTS,
   // The Meeting Table and its Long Table (office.md "Long Table").
   'meeting-table': ['standard', 'long'],
   door: DOOR_VARIANTS,

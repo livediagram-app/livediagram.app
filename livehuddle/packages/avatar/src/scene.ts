@@ -21,6 +21,9 @@ export type AvatarSceneShape = {
   // A room drawn with the Room Builder (docs/specs/009-elements/room-builder.md): its walls' centre
   // line as 0..1 fractions of its box. A Door's rotation turns it onto its wall.
   readonly roomOutline?: readonly { readonly x: number; readonly y: number }[];
+  // A drawn Wall (docs/specs/009-elements/room-builder.md "Wall"): its centre line's two ends as 0..1 fractions of
+  // its box.
+  readonly wallEnds?: readonly { readonly x: number; readonly y: number }[];
   readonly rotation?: number;
   // A piece's type within its kind (docs/specs/009-elements/room-builder.md "Door types"): a Corridor's
   // shape.

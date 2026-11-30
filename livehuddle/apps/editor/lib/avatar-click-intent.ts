@@ -72,6 +72,8 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   door: W,
   // Walk: a Window is walked up to like the floor; it never swings.
   window: W,
+  // Walk: a drawn Wall (room-builder.md "Wall") is walked up to like the floor.
+  wall: W,
   // Walk: seats; arriving sits you.
   chair: W,
   desk: W,

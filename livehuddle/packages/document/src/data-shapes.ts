@@ -127,6 +127,8 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'door' ||
     // A window (room-builder.md "Window") is glass in a wall.
     kind === 'window' ||
+    // A Wall (room-builder.md "Wall") is plaster or glass, with nothing on it.
+    kind === 'wall' ||
     // The Directory (docs/specs/009-elements/directory.md) draws its own words; an Elevator keeps its name.
     kind === 'directory' ||
     // Stairs (docs/specs/009-elements/stairs.md) carry no name.

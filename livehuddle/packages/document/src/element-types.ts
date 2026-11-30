@@ -201,6 +201,9 @@ export type ShapeElement = {
   // A room drawn with the Room Builder (docs/specs/009-elements/room-builder.md): its walls' centre line, the corners
   // as 0..1 fractions of the box. Absent on a rectangular Room.
   roomOutline?: { x: number; y: number }[];
+  // A drawn Wall (docs/specs/009-elements/room-builder.md "Wall"): its centre line's two ends as 0..1 fractions of the
+  // box. Absent on every other kind.
+  wallEnds?: { x: number; y: number }[];
   // Stage (docs/specs/009-elements/office.md "Stage"): who may speak from it, and whether its speakers' cameras and
   // screens reach the whole tab. Absent = DEFAULT_STAGE_SPEAKERS ('edit') and off.
   stageSpeakers?: StageSpeakers;

@@ -14,6 +14,7 @@ import { ROOM_TONES, ROOM_WALL, WALL_EDGE } from './office';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import type { Face } from './svg-render-face-kit';
 import type { BackWallDoor } from './back-wall-doors';
+import { isGlassWall, wallLineArt } from './wall-line';
 
 // A glass pane's wash of the stroke.
 const GLASS_OPACITY = 0.16;
@@ -160,6 +161,24 @@ export function glassRoomSvg(
       : '') +
     `</g>`
   );
+}
+
+/**
+ * A drawn Wall (room-builder.md "Wall"): its run of plaster, or a glass Wall's faint band, pane line and mullions, as the
+ * canvas's WallLineView draws it.
+ */
+export function wallLineSvg(el: Face, stroke: string): string {
+  const { line, mullions } = wallLineArt(el);
+  if (!line) return '';
+  const l = xmlEscape(stroke);
+  const body = isGlassWall(el)
+    ? `<path d="${line}" fill="none" stroke="${l}" stroke-opacity="${GLASS_WALL.band}" stroke-width="${ROOM_WALL + 2 * FURNITURE_PANEL_STROKE}"/>` +
+      `<path d="${line}" fill="none" stroke="${l}" stroke-opacity="${GLASS_WALL.pane}" stroke-width="1"/>` +
+      (mullions
+        ? `<path d="${mullions}" fill="none" stroke="${l}" stroke-opacity="${GLASS_WALL.mullion}" stroke-width="${GLASS_WALL.mullionWidth}"/>`
+        : '')
+    : plasterWallsSvg(line);
+  return `<g transform="translate(${r2(el.x)} ${r2(el.y)})">${body}</g>`;
 }
 
 /** A run of plaster wall, as the canvas draws a Corridor's and a drawn room's (furniture-art-style.md "Rooms"). */

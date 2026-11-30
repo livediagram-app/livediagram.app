@@ -6,6 +6,9 @@ import type { SVGProps } from 'react';
 import {
   corridorPaths,
   doorArt,
+  GLASS_WALL,
+  isGlassWall,
+  wallLineArt,
   FURNITURE_PANEL_STROKE,
   FURNITURE_RAIL_OPACITY,
   FURNITURE_RAIL_STROKE,
@@ -209,6 +212,65 @@ export function CorridorView({
       >
         <path d={area} fill={floor} />
         <PlasterWalls d={runs} />
+      </svg>
+    </div>
+  );
+}
+
+// A drawn Wall (docs/specs/009-elements/room-builder.md "Wall"): one run ROOM_WALL thick along its centre line, plaster as
+// a room's walls, or a glass Wall's faint band, pane line and mullions (the export's wallLineSvg). Drawn at its own size
+// so it keeps its thickness; it also blocks walking (@livehuddle/avatar collision, cut where a Door stands).
+export function WallLineView({
+  element,
+  stroke,
+  animClass,
+}: {
+  element: ShapeElement;
+  stroke: string;
+  floor: string;
+  animClass?: string;
+}) {
+  const { width, height } = element;
+  const { line, mullions } = wallLineArt(element);
+  const glass = isGlassWall(element);
+  return (
+    <div className={`pointer-events-none absolute inset-0 ${animClass ?? ''}`}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full overflow-visible"
+        role="img"
+        aria-label={glass ? 'Glass wall' : 'Wall'}
+      >
+        {!line ? null : glass ? (
+          <>
+            <path
+              d={line}
+              fill="none"
+              stroke={stroke}
+              strokeOpacity={GLASS_WALL.band}
+              strokeWidth={ROOM_WALL + 2 * FURNITURE_PANEL_STROKE}
+            />
+            <path
+              d={line}
+              fill="none"
+              stroke={stroke}
+              strokeOpacity={GLASS_WALL.pane}
+              strokeWidth={1}
+            />
+            {mullions ? (
+              <path
+                d={mullions}
+                fill="none"
+                stroke={stroke}
+                strokeOpacity={GLASS_WALL.mullion}
+                strokeWidth={GLASS_WALL.mullionWidth}
+              />
+            ) : null}
+          </>
+        ) : (
+          <PlasterWalls d={line} />
+        )}
       </svg>
     </div>
   );

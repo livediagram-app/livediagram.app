@@ -16,6 +16,8 @@ const WALL_KINDS = new Set([
   'garden-fence',
   'door',
   'window',
+  // A drawn Wall (room-builder.md "Wall").
+  'wall',
   'stage',
   'grass',
 ]);
@@ -63,13 +65,14 @@ export function wallMoves(
   return out;
 }
 
-// What else shapes a wall besides its box: a room's door side and outline, a corridor's and a door's type, a glass
+// What else shapes a wall besides its box: a room's door side and outline, a drawn Wall's ends, a corridor's and a door's type, a glass
 // room's walls, a pod's facing and door.
 function wallShapeKey(el: Element): string {
   const s = el as unknown as Record<string, unknown>;
   return JSON.stringify([
     s.roomDoor,
     s.roomOutline,
+    s.wallEnds,
     s.variant,
     s.chairFacing,
     s.podClosed,

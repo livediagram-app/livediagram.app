@@ -193,3 +193,54 @@ Notes:
 - Tests: `packages/avatar/src/collision.door.test.ts` (a door saved shut is a way through; walks at an angle, at every
   Size, pass the doorway), `lib/real-3d/scene-doors.test.ts` (the open and close rule, each type's parts),
   `retired-door-swing.test.ts`.
+
+## Wall
+
+Derived from [Wall](../room-builder.md#wall) (the owner, 2026-11-30).
+
+| File                                                               | Role                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/avatar/src/wall-line.ts`                                 | `wallLineSegment(el)`: a Wall's centre line in canvas px from `wallEnds` (fractions of its box), turned by `rotation`; no ends runs along the box's longer side; `wallLineWalls(el)` lists it as a room's walls are listed                                            |
+| `packages/avatar/src/collision.ts`                                 | `fenceSegments` adds a Wall's run, cut by the Doors on it, with `WALL_PAD`                                                                                                                                                                                            |
+| `packages/document/src/wall-line.ts`                               | `WALL_START_REACH_PX` (16), `WALL_LINE_MIN` (`ROOM_WALL`), `wallLineStart` (nearest wall within a reach, `wallsOf`), `wallLineEnd` (square or 45-degree run, snapped onto another wall), `createWallLine` (the commit), `isGlassWall`, `wallLineArt` (path, mullions) |
+| `packages/document/src/room-outline-field.ts`, `validate-shape.ts` | `isWallEnds`: exactly two points, each x and y in 0..1                                                                                                                                                                                                                |
+| `packages/document/src/room-builder.ts`                            | `isWalled` and `wallLines` take a Wall, so `wallsOf`, `snapDoorToWall`, `onRoomWall`, `withAttachedDoors` and `doorsFollowRooms` work on it; `onFloorOf` is false for it; `facingInside` keeps the wall's angle                                                       |
+| `packages/document/src/room-carry.ts`                              | `wall` is a carrier: a moved Wall carries what hangs on it; a piece hung on a Wall is owned by its room's floor and by the Wall                                                                                                                                       |
+| `packages/document/src/paint-order.ts`                             | A Wall is a backdrop of rank 3 (after the floors, before the Windows at 4), kept in array order                                                                                                                                                                       |
+| `packages/document/src/svg-render-doors.ts`                        | The export's `wallLineSvg`: plaster (`plasterWallsSvg`) or glass (band, pane line, mullions)                                                                                                                                                                          |
+| `packages/document/src/piece-variants.ts`                          | `wall: ROOM_WALL_VARIANTS`, so `pieceVariant` reads a Wall's Solid or Glass                                                                                                                                                                                           |
+| `apps/editor/lib/draw-mode.ts`                                     | `PendingDraw` `{ type: 'wall-line' }`, `WallTool`, its banner and cursor; `dropsOnTap` is false for it                                                                                                                                                                |
+| `apps/editor/lib/wall-line-pick.ts`                                | `wallLineStartAt` (the flat plan by its zoom; Real 3D through `real3DScreenAt` against each wall's standing face, D330) and `wallReachAt` (16 screen px in canvas px at a point)                                                                                      |
+| `apps/editor/components/canvas/useCanvasWallLineGesture.ts`        | The gesture: start (claims every press while armed), the rAF-throttled rubber band, the second press or the drag's release (`WALL_DRAG_PX`, D331), Escape                                                                                                             |
+| `apps/editor/components/canvas/useCanvasDrawTools.tsx`             | Composes it in front of the Room Builder's; hands the preview its start and end as `polygonVertices` / `polygonCursor`                                                                                                                                                |
+| `apps/editor/components/canvas/CanvasDrawPreview.tsx`              | Draws the Wall's preview with the Room Builder's (no closing dash)                                                                                                                                                                                                    |
+| `apps/editor/hooks/canvas/useShapeDrawing.ts`                      | `beginRoomWalls('wall-line')` arms it; `commitWallLine(start, end)` commits one Wall (its look from `wallLineStart(start, ..., 1).from`), selected, `Element · Added · Wall`                                                                                          |
+| `apps/editor/components/palette/tile-defs/room-tiles.tsx`          | The `tools:wall-line` tile (action `{ type: 'wall-line' }`), in Build after the Room Builder (`space-category-groups.ts`)                                                                                                                                             |
+| `apps/editor/components/canvas/collab/RoomBuilderViews.tsx`        | `WallLineView` (plaster or glass), routed by `PieceArt`                                                                                                                                                                                                               |
+| `apps/editor/lib/space-3d/space-3d-walls.ts`                       | `spaceWalls` stands a Wall as `wall` or `glass`, cut by its Doors (and a plaster one by its Windows), shareable, and counts it doorable                                                                                                                               |
+| `apps/editor/lib/space-3d/space-3d-pieces.ts`                      | `wall` is a flat kind and `walledIn3D`                                                                                                                                                                                                                                |
+| `apps/editor/lib/space-3d/wall-snap.ts`                            | A Wall has no inside: furniture snaps to either face                                                                                                                                                                                                                  |
+| `apps/editor/lib/real-3d/wall-drag.ts`                             | `wall` in `WALL_KINDS`; `wallEnds` in `wallShapeKey`                                                                                                                                                                                                                  |
+| `apps/editor/lib/real-3d/opening-bounds.ts`                        | A Wall's box along its run (`ROOM_WALL` thick, floor to `SPACE_WALL_HEIGHT`), so a press in 3D meets it and its selection is marked                                                                                                                                   |
+| `apps/editor/lib/duplicate-placement.ts`                           | `isWalled` takes a Wall: its copy brings its Doors, Windows and hung pieces                                                                                                                                                                                           |
+| `packages/edit-operations/src/element-format.ts`                   | `wall: ['wallEnds', 'variant']` for agents                                                                                                                                                                                                                            |
+
+Notes:
+
+- The end's snap: the candidates are `snap45` from the start and the start wall's normal toward the pointer at the
+  pointer's distance across it; the one whose direction has the larger cosine with the pointer's wins. Within the reach
+  of another wall (any wall but the start's), the end moves to where the run's line meets that wall's centre line,
+  only when that point is ahead of the start, on that wall and within the reach of the end; run freely, it takes the
+  nearest point on that wall.
+- The commit re-finds the piece the Wall starts on from the live board (`wallLineStart(start, elements, 1)`) for its
+  look: `variant: 'glass'` from a glass room or Wall, `fillColor` copied.
+- Performance: the Wall adds one segment to `wallsOf`, `fenceSegments` and `spaceWalls`, each built once per board
+  change, never per frame; the gesture runs `wallLineStartAt` once per press (Real 3D: 5 heights x 24 search steps x
+  2 projections per wall) and `wallLineEnd` once per animation frame while the pointer moves. Measured 2026-11-30 on a
+  2000 x 600 room split by 20 Walls, each with a Door: `spaceWalls` 0.37 ms, `fenceSegments` 0.32 ms per rebuild (a
+  Virtual Office template's `spaceWalls` alone is 0.81 ms). Guarded by `space-3d-wall-line.test.ts` (100 rebuilds of
+  both under `cpuBudgetMs(200)`).
+- Tests: `packages/document/src/wall-line.test.ts`, `packages/avatar/src/collision.wall-line.test.ts`,
+  `apps/editor/components/canvas/useCanvasWallLineGesture.test.tsx`, `apps/editor/hooks/canvas/useShapeDrawing.test.tsx`
+  ("Wall tool", roles), `apps/editor/lib/space-3d/space-3d-wall-line.test.ts`, `apps/editor/lib/real-3d/opening-bounds.test.ts`,
+  `apps/editor/lib/draw-mode.test.ts`.

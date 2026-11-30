@@ -86,6 +86,7 @@ const FLOOR_FILLS: Record<
   | 'grass'
   | 'door'
   | 'window'
+  | 'wall'
   | 'pond'
   | 'river'
   | 'swimming-pool',
@@ -101,6 +102,8 @@ const FLOOR_FILLS: Record<
   door: [ROOM_FLOOR, '#292524'],
   // A window's frame is the wall's band in the room's floor (room-builder.md "Window").
   window: [ROOM_FLOOR, '#292524'],
+  // A Wall carries the floor of the room it was drawn from (room-builder.md "Wall"), for a Door's gap in it.
+  wall: [ROOM_FLOOR, '#292524'],
   'garden-path': [GARDEN_PATH_FILL, GARDEN_PATH_FILL_DARK],
   // A road's asphalt (docs/specs/009-elements/road.md).
   road: [ROAD_FILL, ROAD_FILL_DARK],
@@ -138,6 +141,7 @@ function behaviourSkin(
     kind === 'grass' ||
     kind === 'door' ||
     kind === 'window' ||
+    kind === 'wall' ||
     kind === 'pond' ||
     kind === 'river' ||
     kind === 'swimming-pool'
@@ -517,6 +521,8 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'door',
   // A Window (room-builder.md "Window") draws its frame, pane and light.
   'window',
+  // A Wall (room-builder.md "Wall") draws its plaster or glass run.
+  'wall',
   // Web components (docs/specs/009-elements/web-components-and-no-groups.md) that lay out their own surfaces: an accent bar
   // (banner, header), a row of cards, circles and connectors. A callout is
   // NOT here: its card is an ordinary bordered box with content inside.
