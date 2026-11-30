@@ -19,9 +19,9 @@ const PNG = new Uint8Array([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 1, 2, 3, 4,
 ]);
 
-const ADMIN: TeamClaim[] = [{ id: 't1', name: 'Design', role: 'admin' } as TeamClaim];
-const MEMBER: TeamClaim[] = [{ id: 't1', name: 'Design', role: 'member' } as TeamClaim];
-const OUTSIDER: TeamClaim[] = [{ id: 't2', name: 'Ops', role: 'admin' } as TeamClaim];
+const ADMIN: TeamClaim[] = [{ id: 't1', name: 'Design', role: 'admin' }];
+const MEMBER: TeamClaim[] = [{ id: 't1', name: 'Design', role: 'member' }];
+const OUTSIDER: TeamClaim[] = [{ id: 't2', name: 'Ops', role: 'admin' }];
 
 let db: SqliteD1;
 

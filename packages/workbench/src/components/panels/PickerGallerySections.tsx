@@ -48,11 +48,11 @@ export function PickerGallerySections({
       {sections.map((section) => (
         <section key={section.key} aria-label={section.label} data-picker-space={section.key}>
           <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
-            <span aria-hidden className="flex text-slate-400 dark:text-slate-500">
+            <span aria-hidden className="flex text-slate-400 dark:text-slate-400">
               {section.team ? <TeamGlyph /> : <MineGlyph />}
             </span>
             <span className="truncate">{section.label}</span>
-            <span className="font-medium normal-case tracking-normal text-slate-400 dark:text-slate-500">
+            <span className="font-medium normal-case tracking-normal text-slate-400 dark:text-slate-400">
               {section.images.length}
             </span>
           </h3>

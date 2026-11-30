@@ -89,12 +89,16 @@ describe('the picker’s list', () => {
   });
 
   it('says when the list fails, and re-homes an Offline pick or says why it cannot', async () => {
-    const d = deps({ apiListImages: vi.fn(async () => Promise.reject(new Error('down'))) });
+    const fetchUrl = vi.fn(async (): Promise<string | null> => 'data:x');
+    const d = deps({
+      apiListImages: vi.fn(async () => Promise.reject(new Error('down'))),
+      apiFetchImageDataUrl: fetchUrl,
+    });
     const use = createImageGallery(d);
     const { result } = renderHook(() => use('me', 'offline'));
     await waitFor(() => expect(result.current.error).toBe('Could not load your gallery.'));
     expect(await result.current.pick(img('a'))).toEqual(img('a', { id: 'data:x' }));
-    d.apiFetchImageDataUrl.mockResolvedValueOnce(null);
+    fetchUrl.mockResolvedValueOnce(null);
     await act(async () => {
       expect(await result.current.pick(img('a'))).toBeNull();
     });
