@@ -173,6 +173,16 @@ describe('livehuddle in the telemetry service', () => {
         'Cubicle-divider',
         // And, since the Bed (2026-11-28).
         'Bed',
+        // And, since the Lounge Sofa, the care pieces and the app boards (2026-11-30).
+        'Lounge-sofa',
+        'Bedside-cabinet',
+        'Privacy-curtain',
+        'Drip-stand',
+        'Wheelchair',
+        'Diagram-board',
+        'Docs-board',
+        'Design-board',
+        'Knowledge-board',
       ].toSorted(),
     );
   });
