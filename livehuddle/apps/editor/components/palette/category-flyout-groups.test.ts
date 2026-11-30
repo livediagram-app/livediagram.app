@@ -49,7 +49,13 @@ describe('a flyout’s layout', () => {
 
 describe('a flyout’s groups', () => {
   it('shows each Space category but Rooms, Office, Home and Garden as one block, unheaded', () => {
-    for (const id of ['collab-gym', 'collab-bar', 'collab-fun', 'collab-meeting', 'collab-travel']) {
+    for (const id of [
+      'collab-gym',
+      'collab-bar',
+      'collab-fun',
+      'collab-meeting',
+      'collab-travel',
+    ]) {
       const groups = flyoutGroups(id, tiles(id));
       expect(groups, id).toHaveLength(1);
       expect(groups[0]!.title, id).toBeNull();
