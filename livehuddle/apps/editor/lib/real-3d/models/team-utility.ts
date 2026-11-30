@@ -67,7 +67,8 @@ export function appBoardSpan(W: number): { z0: number; z1: number } {
   return { z0: mid - h / 2, z1: mid + h / 2 };
 }
 
-// An aluminium frame round a white face, a header strip, and a marker tray; the Plan Board's face also draws three
+// An aluminium frame round a white face and a marker tray, with no header strip: on the wall the strip had no words
+// (they are the flat board's), so it read as an empty grey bar (QA 2026-11-30); the page sits under where it was. the Plan Board's face also draws three
 // blank columns of blank cards, its still (team-pieces.md "Plan Board"). The file's frame, or the app's logo, is a page
 // laid over the face's picture place (useWallScreens), never this geometry.
 function appBoard(m: Builder, W: number, D: number, columns: boolean) {
@@ -77,9 +78,8 @@ function appBoard(m: Builder, W: number, D: number, columns: boolean) {
   const yb = y + BOARD;
   m.b(-hw, y, z0, hw, yb, z1, c(T.frame));
   m.b(-hw + 3, yb, z0 + 3, hw - 3, yb + 0.5, z1 - 3, c(T.face), { bare: true });
-  // The face's white, unlit so it reads white under any light (board-faces.ts), under the strip and the columns.
+  // The face's white, unlit so it reads white under any light (board-faces.ts), under the columns.
   m.picture(-hw + 3, yb + 0.52, z0 + 3, hw - 3, z1 - 3);
-  onFace(m, yb + 0.5, -hw + 4, z1 - 15, hw - 4, z1 - 4, c(T.header), 0.3);
   if (columns) {
     const cols = 3;
     const gap = 5;
