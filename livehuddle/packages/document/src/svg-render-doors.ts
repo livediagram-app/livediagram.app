@@ -7,6 +7,7 @@ import { roomFloorOf, roomFloorSvg } from './room-floors';
 import { doorArt, doorPoseTransform, type DoorArtPart } from './door-art';
 import { corridorPaths } from './piece-variants';
 import { GLASS_WALL, glassRoomArt } from './glass-walls';
+import { wallEdgeOf } from './room-wall-look';
 import { SEE_THROUGH_OPACITY, WINDOW_LIGHT, windowArt, windowPaneLook } from './window-art';
 import type { CanvasSurface } from './colors';
 import { FURNITURE_PANEL_STROKE, FURNITURE_RAIL_OPACITY, FURNITURE_RAIL_STROKE } from './seating';
@@ -182,9 +183,11 @@ export function wallLineSvg(el: Face, stroke: string): string {
 }
 
 /** A run of plaster wall, as the canvas draws a Corridor's and a drawn room's (furniture-art-style.md "Rooms"). */
-export function plasterWallsSvg(d: string): string {
+export function plasterWallsSvg(d: string, paint: string = ROOM_TONES.wallFace): string {
+  // A painted room's edge lines take its paint (office.md "Wall paint and wallpaper"); the plaster keeps its own edge.
+  const edge = xmlEscape(wallEdgeOf(paint));
   return (
-    `<path d="${d}" fill="none" stroke="${ROOM_TONES.wallEdge}" stroke-width="${ROOM_WALL + WALL_EDGE}" stroke-linejoin="miter"/>` +
+    `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${ROOM_WALL + WALL_EDGE}" stroke-linejoin="miter"/>` +
     `<path d="${d}" fill="none" stroke="${ROOM_TONES.wallTop}" stroke-width="${ROOM_WALL}" stroke-linejoin="miter"/>`
   );
 }

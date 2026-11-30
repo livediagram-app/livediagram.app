@@ -232,6 +232,7 @@ export * from './window-art';
 export * from './window-view';
 export * from './glass-walls';
 export * from './room-floors';
+export * from './room-wall-look';
 export * from './space-settings';
 export * from './rug-art';
 export * from './room-preset-shapes';

@@ -5,6 +5,7 @@
 // stay in index.ts and are imported here (type-only, so no runtime cycle).
 import type { RoomDoor, StageSpeakers } from './office';
 import type { RoomFloor } from './room-floors';
+import type { RoomWallPaint, RoomWallpaper } from './room-wall-look';
 import type { ClockZone, NoticeNote } from './office-social';
 import type { PieceTimer } from './timer-pieces';
 import type { ArcadeScore } from './arcade-scores';
@@ -198,6 +199,10 @@ export type ShapeElement = {
   roomDoor?: RoomDoor;
   // Room (docs/specs/009-elements/office.md "Floors"): its floor type. Absent = Floorboards.
   floor?: RoomFloor;
+  // Room (docs/specs/009-elements/office.md "Wall paint and wallpaper"): a solid room's paint and wallpaper. Absent =
+  // Default (the plaster) and None; a glass room keeps them but draws neither.
+  wallPaint?: RoomWallPaint;
+  wallpaper?: RoomWallpaper;
   // A room drawn with the Room Builder (docs/specs/009-elements/room-builder.md): its walls' centre line, the corners
   // as 0..1 fractions of the box. Absent on a rectangular Room.
   roomOutline?: { x: number; y: number }[];

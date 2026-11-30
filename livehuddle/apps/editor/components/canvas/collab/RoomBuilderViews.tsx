@@ -1,6 +1,6 @@
 'use client';
 
-import { roomFloorOf } from '@livehuddle/document';
+import { roomFloorOf, roomWallPaintHex, wallEdgeOf } from '@livehuddle/document';
 import { RoomFloorPattern } from './RoomFloorPattern';
 import type { SVGProps } from 'react';
 import {
@@ -50,7 +50,8 @@ export function OutlinedRoomView({
       >
         <path d={area} fill={floor} />
         <RoomFloorPattern floor={roomFloorOf(element)} d={area} />
-        <PlasterWalls d={walls} />
+        {/* Its paint on its walls' edge lines (office.md "Wall paint and wallpaper"): no face shows in the plan. */}
+        <PlasterWalls d={walls} edge={wallEdgeOf(roomWallPaintHex(element))} />
       </svg>
     </div>
   );
@@ -277,13 +278,14 @@ export function WallLineView({
 }
 
 // A run of plaster wall (furniture-art-style.md "Rooms"): the plaster, edged in its deeper shade, as a room's walls.
-function PlasterWalls({ d }: { d: string }) {
+function PlasterWalls({ d, edge = ROOM_TONES.wallEdge }: { d: string; edge?: string }) {
   return (
     <>
       <path
         d={d}
         fill="none"
-        stroke={ROOM_TONES.wallEdge}
+        stroke={edge}
+        data-wall-edge={edge}
         strokeWidth={ROOM_WALL + WALL_EDGE}
         strokeLinejoin="miter"
       />

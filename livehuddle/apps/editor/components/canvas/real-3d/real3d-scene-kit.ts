@@ -13,6 +13,8 @@ import type { seatSurface } from '@/lib/real-3d/seat-surface';
 import type { FigureMotion } from '@/lib/real-3d/figure-motion';
 import type { CharacterRig } from './character-rig';
 import { NO_DOOR_MOTION, type DoorMotion } from './door-motion';
+import { wallpaperMaterial } from './wallpaper-materials';
+import type { RoomWallpaper } from '@livehuddle/document';
 
 /** The scene draws at the screen's own resolution, so edges are as crisp as the flat drawings. */
 export const MAX_RATIO = 2;
@@ -207,6 +209,19 @@ export function buildGroup(
     const g = linesOf(b);
     geos.push(g);
     group.add(new THREE.LineSegments(g, mats.line));
+  }
+  // A room's wallpaper (office.md "Wall paint and wallpaper"): a mesh per wallpaper, its one shared material.
+  for (const [paper, q] of b.papers) {
+    if (!q.positions.length) continue;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(q.positions, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(q.uvs, 2));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(q.normals, 3));
+    geos.push(g);
+    const mesh = new THREE.Mesh(g, wallpaperMaterial(paper as Exclude<RoomWallpaper, 'none'>));
+    mesh.receiveShadow = true;
+    mesh.renderOrder = 1;
+    group.add(mesh);
   }
   for (const o of group.children) o.frustumCulled = false;
   return { group, dispose: () => geos.forEach((g) => g.dispose()) };

@@ -118,6 +118,7 @@ export function ElementDataSections({
               target={shapeTarget}
               sectionProps={sectionProps}
               onSetWalls={props.onSetRoomWalls}
+              onSetWallLook={props.onSetRoomWallLook}
             />
           ) : null}
           {/* And its floor: its type and a floor colour (docs/specs/009-elements/office.md "Floors"). */}

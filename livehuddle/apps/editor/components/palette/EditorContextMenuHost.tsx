@@ -43,6 +43,7 @@ export function EditorContextMenuHost() {
     setRoomWallsSelected,
     setRoomFloorSelected,
     setRoomFloorColourSelected,
+    setRoomWallLookSelected,
     setPieceTypeSelected,
     setStageSelected,
     setPadReceptionistSelected,
@@ -147,6 +148,7 @@ export function EditorContextMenuHost() {
       onSetRoomWalls={setRoomWallsSelected}
       onSetRoomFloor={setRoomFloorSelected}
       onSetRoomFloorColour={setRoomFloorColourSelected}
+      onSetRoomWallLook={setRoomWallLookSelected}
       onSetPieceType={setPieceTypeSelected}
       onSetStage={setStageSelected}
       onSetPadReceptionist={setPadReceptionistSelected}

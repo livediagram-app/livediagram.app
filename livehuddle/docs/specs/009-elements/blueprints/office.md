@@ -4,56 +4,63 @@ Derived from [Office](../office.md).
 
 ## Files
 
-| File                                                      | Role                                                                                                       |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `packages/document/src/office.ts`                         | Kinds, drinks, tones, the drawings (`OFFICE_ART`), footprints, the room's and stage's parts                |
-| `packages/document/src/seating.ts`                        | The meeting table as seating: `FURNITURE_ART['meeting-table']`, seats with a facing each                   |
-| `packages/document/src/shape-factory.ts`                  | Default sizes and fields (`roomDoor`, label, padding, aspect lock)                                         |
-| `packages/document/src/validate-shape.ts`                 | `roomDoor` validation                                                                                      |
-| `packages/document/src/colors.ts`                         | Skins (floor and rug fills), the room's `md` padding                                                       |
-| `packages/document/src/svg-render-office-art.ts`          | Export: `furnitureArt` for the pieces, `roomSvg` for a room                                                |
-| `packages/api-schema/src/room-messages.ts`                | `AvatarPresence.holding`                                                                                   |
-| `apps/editor/components/canvas/collab/FurnitureView.tsx`  | Canvas drawing of every piece but the room; `MachineAnswer`                                                |
-| `apps/editor/components/canvas/collab/RoomView.tsx`       | Canvas drawing of a room at its own size; `SizedPieceView`, shared with the stage                          |
-| `apps/editor/components/canvas/collab/StageView.tsx`      | Canvas drawing of a stage at its own size                                                                  |
-| `packages/avatar/src/collision.ts`                        | `fenceSegments`: fences, room walls and footprints                                                         |
-| `packages/avatar/src/walk.ts`                             | `elementUnderFeet` skips floor and scenery                                                                 |
-| `packages/avatar/src/hooks/useAvatarWalk.ts`              | `giveDrink`, the held drink, `onWalkIntoDrink`, presence `holding`                                         |
-| `packages/avatar/src/components/avatar-sprite.tsx`        | `HeldCup`                                                                                                  |
-| `apps/editor/components/canvas/useCanvasAvatar.tsx`       | Drink on arrival, the machine's answer, a table seat's facing                                              |
-| `apps/editor/app/document/[id]/useElementHelpers.ts`      | A room, rug or stage goes in at the back; a drop selects every piece it placed                             |
-| `apps/editor/lib/placed-selection.ts`                     | `placedSelection`: one piece alone, several as one multi-selection (also `useShapeDrawing`'s armed tap)    |
-| `apps/editor/components/palette/CollabMenuSections.tsx`   | `RoomMenuSection`                                                                                          |
-| `apps/editor/components/palette/RoomNameField.tsx`        | `RoomNameField`, `RoomNameMenuSection`, `ROOM_NAME_MAX`: the Room name field                               |
-| `apps/editor/components/palette/RoomLookTiles.tsx`        | `RoomWallsTiles`, `RoomFloorTiles`, `WallsPicture`, `FloorPicture`: the large Walls and Floor tiles        |
-| `apps/editor/components/palette/StageMenuSection.tsx`     | `StageMenuSection`: Who Can Speak, Show Cameras                                                            |
-| `apps/editor/hooks/canvas/useDataShapeSetters.ts`         | `setRoomDoorSelected`, `setStageSelected`                                                                  |
-| `apps/editor/components/palette/palette-tile-defs.tsx`    | The office tiles                                                                                           |
-| `packages/document/src/office-garden.ts`                  | The pod, bar and garden drawings (`OFFICE_EXTRA_ART`), `gardenPathParts`, `grassParts`, `gardenFenceParts` |
-| `packages/avatar/src/pod.ts`                              | `POD_SEATS`, `podWalls`, `podInterior`, `podClosed`, `closePods`                                           |
-| `apps/editor/components/canvas/collab/GardenViews.tsx`    | Canvas drawing of a garden path, grass and a garden fence at their own size                                |
-| `packages/document/src/call-geometry.ts`                  | `roomZones` takes a pod's interior as a call                                                               |
-| `packages/document/src/tree-species.ts`                   | Tree species: `TREE_SPECIES_ART` (each species' drawing) and `treeArt(variant)`, the art a tree draws      |
-| `packages/document/src/piece-variants.ts`                 | `TREE_VARIANTS` (`oak` first) in the stored variants, so a tree keeps its species and retypes in place     |
-| `apps/editor/components/palette/palette-tree-presets.tsx` | `TREE_PRESET_TILES`: the Tree tile's species tiles and their glyphs (the tile's `variants`)                |
-| `apps/editor/lib/real-3d/models/trees.ts`                 | Each species' 3D model, picked by the model context's `variant`                                            |
+| File                                                            | Role                                                                                                       |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `packages/document/src/office.ts`                               | Kinds, drinks, tones, the drawings (`OFFICE_ART`), footprints, the room's and stage's parts                |
+| `packages/document/src/seating.ts`                              | The meeting table as seating: `FURNITURE_ART['meeting-table']`, seats with a facing each                   |
+| `packages/document/src/shape-factory.ts`                        | Default sizes and fields (`roomDoor`, label, padding, aspect lock)                                         |
+| `packages/document/src/validate-shape.ts`                       | `roomDoor` validation                                                                                      |
+| `packages/document/src/colors.ts`                               | Skins (floor and rug fills), the room's `md` padding                                                       |
+| `packages/document/src/svg-render-office-art.ts`                | Export: `furnitureArt` for the pieces, `roomSvg` for a room                                                |
+| `packages/api-schema/src/room-messages.ts`                      | `AvatarPresence.holding`                                                                                   |
+| `apps/editor/components/canvas/collab/FurnitureView.tsx`        | Canvas drawing of every piece but the room; `MachineAnswer`                                                |
+| `apps/editor/components/canvas/collab/RoomView.tsx`             | Canvas drawing of a room at its own size; `SizedPieceView`, shared with the stage                          |
+| `apps/editor/components/canvas/collab/StageView.tsx`            | Canvas drawing of a stage at its own size                                                                  |
+| `packages/avatar/src/collision.ts`                              | `fenceSegments`: fences, room walls and footprints                                                         |
+| `packages/avatar/src/walk.ts`                                   | `elementUnderFeet` skips floor and scenery                                                                 |
+| `packages/avatar/src/hooks/useAvatarWalk.ts`                    | `giveDrink`, the held drink, `onWalkIntoDrink`, presence `holding`                                         |
+| `packages/avatar/src/components/avatar-sprite.tsx`              | `HeldCup`                                                                                                  |
+| `apps/editor/components/canvas/useCanvasAvatar.tsx`             | Drink on arrival, the machine's answer, a table seat's facing                                              |
+| `apps/editor/app/document/[id]/useElementHelpers.ts`            | A room, rug or stage goes in at the back; a drop selects every piece it placed                             |
+| `apps/editor/lib/placed-selection.ts`                           | `placedSelection`: one piece alone, several as one multi-selection (also `useShapeDrawing`'s armed tap)    |
+| `apps/editor/components/palette/CollabMenuSections.tsx`         | `RoomMenuSection`                                                                                          |
+| `apps/editor/components/palette/RoomNameField.tsx`              | `RoomNameField`, `RoomNameMenuSection`, `ROOM_NAME_MAX`: the Room name field                               |
+| `apps/editor/components/palette/RoomLookTiles.tsx`              | `RoomWallsTiles`, `RoomFloorTiles`, `WallsPicture`, `FloorPicture`: the large Walls and Floor tiles        |
+| `packages/document/src/room-wall-look.ts`                       | Wall paints and wallpapers: `ROOM_WALL_PAINTS`, `ROOM_WALLPAPERS`, `WALLPAPER_TILES`, `wallpaperSvg`       |
+| `apps/editor/components/palette/RoomWallLookRows.tsx`           | `RoomWallLookRows`, `WallpaperPicture`: the Walls section's Paint swatches and Wallpaper tiles             |
+| `apps/editor/components/canvas/collab/RoomWallpaperPattern.tsx` | The canvas's wallpaper over a room's back wall face                                                        |
+| `apps/editor/lib/real-3d/wallpaper-texture.ts`                  | `wallpaperPixels`: a wallpaper's tile as RGBA pixels for the 3D view (pure)                                |
+| `apps/editor/components/canvas/real-3d/wallpaper-materials.ts`  | `wallpaperMaterial`: one texture and material per wallpaper, made once, shared by every wall               |
+| `apps/editor/components/palette/StageMenuSection.tsx`           | `StageMenuSection`: Who Can Speak, Show Cameras                                                            |
+| `apps/editor/hooks/canvas/useDataShapeSetters.ts`               | `setRoomDoorSelected`, `setStageSelected`                                                                  |
+| `apps/editor/components/palette/palette-tile-defs.tsx`          | The office tiles                                                                                           |
+| `packages/document/src/office-garden.ts`                        | The pod, bar and garden drawings (`OFFICE_EXTRA_ART`), `gardenPathParts`, `grassParts`, `gardenFenceParts` |
+| `packages/avatar/src/pod.ts`                                    | `POD_SEATS`, `podWalls`, `podInterior`, `podClosed`, `closePods`                                           |
+| `apps/editor/components/canvas/collab/GardenViews.tsx`          | Canvas drawing of a garden path, grass and a garden fence at their own size                                |
+| `packages/document/src/call-geometry.ts`                        | `roomZones` takes a pod's interior as a call                                                               |
+| `packages/document/src/tree-species.ts`                         | Tree species: `TREE_SPECIES_ART` (each species' drawing) and `treeArt(variant)`, the art a tree draws      |
+| `packages/document/src/piece-variants.ts`                       | `TREE_VARIANTS` (`oak` first) in the stored variants, so a tree keeps its species and retypes in place     |
+| `apps/editor/components/palette/palette-tree-presets.tsx`       | `TREE_PRESET_TILES`: the Tree tile's species tiles and their glyphs (the tile's `variants`)                |
+| `apps/editor/lib/real-3d/models/trees.ts`                       | Each species' 3D model, picked by the model context's `variant`                                            |
 
 ## Domain and naming
 
-| Term         | Identifier                              | Meaning                                                                          |
-| ------------ | --------------------------------------- | -------------------------------------------------------------------------------- |
-| Office piece | `OfficeKind`, `OFFICE_KINDS`            | The eight kinds                                                                  |
-| Floor piece  | `isFloorShape`                          | Room, rug, stage (and the Avatar Pad): at the back, never block, never rung      |
-| Stage        | `stageParts`, `stageTop`, `STAGE_FRONT` | Its drawing, the top feet stand on, the front face's height                      |
-| Doorway      | `RoomDoor` (`ShapeElement.roomDoor`)    | `'n' \| 'e' \| 's' \| 'w' \| 'none'`; absent = `'s'`                             |
-| Wall         | `roomWalls(el)` → `WallSegment[]`       | Blocking lines, broken at the doorway                                            |
-| Footprint    | `officeFootprint(el)`                   | The blocking box of a plant or bookshelf                                         |
-| Drink        | `DrinkKind`, `drinkFrom(kind)`          | `'water'` (cooler), `'coffee'` (machine), `'juice'` (cabinet), `'soda'` (fridge) |
-| Fixed seat   | `FixedSeatKind`, `seatsACharacter`      | A pod or a bar stool: seats that never turn, each with its sitter's facing       |
-| Scenery      | `isSceneryShape`                        | Blocks with a footprint, never rung: plant, bookshelf, bar, outdoor plant, tree  |
-| Pod door     | `podClosed(el, peersSeatedOn)`          | Both seats held: closed; the walk reads `podClosed` on the element               |
-| Held drink   | `AvatarPresence.holding`                | The drink in a character's hand, or none                                         |
-| Table seat   | `TableSeat`                             | `{ u, v, facing }`: a seat and its sitter's facing                               |
+| Term         | Identifier                                 | Meaning                                                                          |
+| ------------ | ------------------------------------------ | -------------------------------------------------------------------------------- |
+| Office piece | `OfficeKind`, `OFFICE_KINDS`               | The eight kinds                                                                  |
+| Floor piece  | `isFloorShape`                             | Room, rug, stage (and the Avatar Pad): at the back, never block, never rung      |
+| Stage        | `stageParts`, `stageTop`, `STAGE_FRONT`    | Its drawing, the top feet stand on, the front face's height                      |
+| Doorway      | `RoomDoor` (`ShapeElement.roomDoor`)       | `'n' \| 'e' \| 's' \| 'w' \| 'none'`; absent = `'s'`                             |
+| Wall         | `roomWalls(el)` → `WallSegment[]`          | Blocking lines, broken at the doorway                                            |
+| Wall paint   | `RoomWallPaint` (`ShapeElement.wallPaint`) | A paint id from `ROOM_WALL_PAINTS`; absent = `default` (the plaster)             |
+| Wallpaper    | `RoomWallpaper` (`ShapeElement.wallpaper`) | `stripes`, `damask`, `panel`, `brick`; absent = `none`                           |
+| Footprint    | `officeFootprint(el)`                      | The blocking box of a plant or bookshelf                                         |
+| Drink        | `DrinkKind`, `drinkFrom(kind)`             | `'water'` (cooler), `'coffee'` (machine), `'juice'` (cabinet), `'soda'` (fridge) |
+| Fixed seat   | `FixedSeatKind`, `seatsACharacter`         | A pod or a bar stool: seats that never turn, each with its sitter's facing       |
+| Scenery      | `isSceneryShape`                           | Blocks with a footprint, never rung: plant, bookshelf, bar, outdoor plant, tree  |
+| Pod door     | `podClosed(el, peersSeatedOn)`             | Both seats held: closed; the walk reads `podClosed` on the element               |
+| Held drink   | `AvatarPresence.holding`                   | The drink in a character's hand, or none                                         |
+| Table seat   | `TableSeat`                                | `{ u, v, facing }`: a seat and its sitter's facing                               |
 
 ## Behaviour and state
 
@@ -128,18 +135,23 @@ export function officeFootprints(el: Box & { shape: string }): Box[];
 holding?: 'water' | 'coffee' | null;
 ```
 
-| Input                     | Handling                                     |
-| ------------------------- | -------------------------------------------- |
-| `roomDoor` absent         | `'s'`                                        |
-| `roomDoor` off-vocabulary | `isValidElement` false (`validate-shape.ts`) |
-| `stageSpeakers` absent    | `'edit'`                                     |
-| `stageSpeakers` other     | `isValidElement` false                       |
-| `stageCameras` not a bool | `isValidElement` false                       |
-| `holding` anything else   | The receiver draws an empty hand             |
+| Input                      | Handling                                                                  |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `roomDoor` absent          | `'s'`                                                                     |
+| `wallPaint` absent         | Default (`ROOM_TONES.wallFace`)                                           |
+| `wallPaint` off-vocabulary | `isValidElement` false; a reader draws Default                            |
+| `wallpaper` absent         | None                                                                      |
+| `wallpaper` off-vocabulary | `isValidElement` false; a reader draws None                               |
+| Either on a glass room     | Kept, not drawn (`roomWallPaintOf`, `roomWallpaperOf` read Default, None) |
+| `roomDoor` off-vocabulary  | `isValidElement` false (`validate-shape.ts`)                              |
+| `stageSpeakers` absent     | `'edit'`                                                                  |
+| `stageSpeakers` other      | `isValidElement` false                                                    |
+| `stageCameras` not a bool  | `isValidElement` false                                                    |
+| `holding` anything else    | The receiver draws an empty hand                                          |
 
 ## Data and persistence
 
-`roomDoor`, `stageSpeakers` and `stageCameras` are the stored fields (synced, exported, undoable). A held drink, the machine's answer, and seating
+`roomDoor`, `floor`, `wallPaint`, `wallpaper`, `stageSpeakers` and `stageCameras` are the stored fields (synced, exported, undoable). A held drink, the machine's answer, and seating
 are presence or local, never stored.
 
 ## Errors and edge cases
@@ -162,7 +174,11 @@ reaches the document.
 
 `fenceSegments` is memoised per change to the elements; a room adds at most 5 segments and a footprint 4, so a
 large office (20 rooms, 40 plants) is 260 segments, each step tested in O(segments) (measured with fences:
-4.3 µs per step at 1,000). The answer animation runs only on a drink; the cup's loops are CSS.
+4.3 µs per step at 1,000). Wall paint is a vertex colour on the wall's inside face (no material); a wallpaper is one
+small RGBA `DataTexture` (`WALLPAPER_PX` a canvas px) and one `MeshLambertMaterial` per wallpaper (`wallpaperMaterial`, made on first use, never
+per room), its quads a mesh of their own in each wall's group, faded with the wall's shared faded copies. Measured (`wallpaper-texture.test.ts`, 20 rooms): the walls'
+geometry builds in about 1.1 to 1.5 ms plastered and 1.5 to 2.0 ms painted and papered; a wallpaper's pixels take 0.15 to
+0.3 ms, once. A papered wall is one more draw call (its paper mesh), standing and cut down. The answer animation runs only on a drink; the cup's loops are CSS.
 
 ## Presentation and UX
 
@@ -192,6 +208,11 @@ Room settings (the dialog from the menu's **Room** row, and the Quick Style pane
   opening on the room's type). The floor picture is `FloorPicture`: the pattern of `FLOOR_TILES`
   over the room's fill (Floorboards drawn as offset planks), shown at the scale `FLOOR_SWATCH_LG_SCALE` gives each
   type so two or more repeats are visible. Floor colours stay small `MenuTile`s.
+- **Paint** and **Wallpaper** rows (`RoomWallLookRows`) under the Walls tiles, only while Solid is chosen: Paint is a
+  `flex-wrap` row of the shared `ColourSwatch` (the avatar's Hair Colour row's swatch), one per `ROOM_WALL_PAINTS`, the
+  chosen one named beside the heading; Wallpaper a `grid-cols-3` of `LookTile`s (the Walls tiles' own), each a
+  `WallpaperPicture`: a room's corner, its back wall in the paint with `WALLPAPER_TILES`' marks over it. A pick calls
+  `onSetWallLook({ wallPaint })` or `onSetWallLook({ wallpaper })`; Default and None clear the field.
 
 ## Accessibility
 
@@ -217,20 +238,26 @@ Element add / change telemetry as every element; `Canvas · Used · WaterCooler 
 | Views draw; plant stays green; table pill                         | `apps/editor/components/canvas/collab/office-views.test.tsx`          |
 | Room name: shown, commits on blur and Enter, Escape, Editors only | `apps/editor/components/palette/RoomNameField.test.tsx`               |
 | Large Walls and Floor tiles set the room; carousel pages floors   | `RoomFloorMenuSection.test.tsx`, `SpaceQuickStylePanel.test.tsx`      |
+| Paint and Wallpaper rows only for Solid; a pick sets the room     | `RoomWallLookRows.test.tsx`                                           |
+| Paint and wallpaper validate, read, draw in export                | `packages/document/src/room-wall-look.test.ts`                        |
+| The canvas's back wall face takes the paint and the wallpaper     | `apps/editor/components/canvas/collab/RoomWallLook.view.test.tsx`     |
+| 3D: the inside face painted, papered quads per wallpaper          | `apps/editor/lib/real-3d/wallpaper-texture.test.ts`                   |
 
 ## Constants and configuration
 
-| Constant                  | Value                                                   | Provenance                                |
-| ------------------------- | ------------------------------------------------------- | ----------------------------------------- |
-| `ROOM_WALL`               | 10 canvas px                                            | D208                                      |
-| `ROOM_BACK_FACE`          | 36 canvas px                                            | Holds an `sm` label at `md` padding       |
-| `ROOM_DOOR_WIDTH`         | 96 canvas px                                            | 72 px clear after the walls' reach (D209) |
-| `DRINK_HOLD_MS`           | 60 000                                                  | Spec                                      |
-| `DRINK_SIP_EVERY_MS`      | 8 000                                                   | Spec (the CSS loop's period)              |
-| `MACHINE_ANSWER_MS`       | 1 500                                                   | Spec                                      |
-| `ROOM_FLOOR` / `RUG_FILL` | `#f5f0e6` / `#fde68a` light; `#292524` / `#713f12` dark | D210                                      |
-| `POD_DOOR_MS`             | 600                                                     | Spec                                      |
-| `GARDEN_PATH_FILL`        | `#e7dcc4`                                               | A warm sand on either paper               |
-| `ROOM_NAME_MAX`           | 80 characters                                           | A plate's line; far past any real name    |
+| Constant                  | Value                                                                                                                                | Provenance                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| `ROOM_WALL`               | 10 canvas px                                                                                                                         | D208                                                |
+| `ROOM_BACK_FACE`          | 36 canvas px                                                                                                                         | Holds an `sm` label at `md` padding                 |
+| `ROOM_DOOR_WIDTH`         | 96 canvas px                                                                                                                         | 72 px clear after the walls' reach (D209)           |
+| `DRINK_HOLD_MS`           | 60 000                                                                                                                               | Spec                                                |
+| `DRINK_SIP_EVERY_MS`      | 8 000                                                                                                                                | Spec (the CSS loop's period)                        |
+| `MACHINE_ANSWER_MS`       | 1 500                                                                                                                                | Spec                                                |
+| `ROOM_FLOOR` / `RUG_FILL` | `#f5f0e6` / `#fde68a` light; `#292524` / `#713f12` dark                                                                              | D210                                                |
+| `POD_DOOR_MS`             | 600                                                                                                                                  | Spec                                                |
+| `GARDEN_PATH_FILL`        | `#e7dcc4`                                                                                                                            | A warm sand on either paper                         |
+| `ROOM_NAME_MAX`           | 80 characters                                                                                                                        | A plate's line; far past any real name              |
+| `ROOM_WALL_PAINTS`        | Default `#ddd3c3`, Chalk `#f3efe6`, Sage `#b8c6a9`, Sky `#bcd0e2`, Blush `#e8c7bf`, Ochre `#e3c37f`, Slate `#7f8c9b`, Navy `#3f5373` | office.md "Wall paint and wallpaper"                |
+| `WALLPAPER_PX`            | 4 texture pixels a canvas px (a 24 px tile is 96 across)                                                                             | Crisp at the 3D view's zoom, one small texture each |
 
 Custom-shaped rooms and doors: [Room Builder blueprint](room-builder.md).

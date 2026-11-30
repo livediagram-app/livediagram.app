@@ -80,6 +80,8 @@ export const ELEMENT_FIELD_NAMES = {
     'chairFacing',
     'roomDoor',
     'floor',
+    'wallPaint',
+    'wallpaper',
     'roomOutline',
     'wallEnds',
     'receptionistLeft',
