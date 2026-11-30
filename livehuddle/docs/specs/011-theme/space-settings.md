@@ -51,10 +51,13 @@ title is **Space Settings**, its line "For <tab name> only. Copy them to every t
   A fixed weather is at full strength all the time (no fading in and out). Rain and snow still never fall inside a
   room. Under reduced motion there is no weather, whatever the tab says.
 
-- **Night & Day**: a **Night & Day Cycle** switch. On (the default), the light follows each viewer's own clock, as it
-  always has. Off, a **Time of Day** slider holds the tab at one time for everyone, from 00:00 to 23:45 in quarter
-  hours, its readout the time and the look it falls in (`18:30, Golden Evening`); the track is painted with the sky's
-  colour through the day. Turning the cycle off starts the slider at the hour the editor sees now, so nothing jumps.
+- **Night & Day**: six tiles, each with its slice of sky. **Follow the Clock** (the default) lets the light follow each
+  viewer's own clock, as it always has. The other five hold the tab at one moment for everyone: **Sunrise** (06:30),
+  **Day** (12:00), **Sunset** (18:30), **Dusk** (20:00) and **Night** (23:00), each on its look's key in the sky's day
+  (the owner, 2026-11-30: "on day night cycle let me also lock in either day OR night", "and maybe others like
+  sunset etc"). With a moment held, an **Exact Time** slider fine-tunes it, from 00:00 to 23:45 in quarter hours, its
+  readout the time and the look it falls in (`18:30, Golden Evening`); the track is painted with the sky's colour
+  through the day. A tile is marked while the tab's hour is exactly its own.
   A viewer with **Always Daylight** on (Settings > Appearance) still sees Day: that is their own preference, and the
   section says so to an editor who has it on.
 - **The footer**: "Changes apply to this tab only." and a **Copy to All Tabs** button (a glyph of stacked tabs), its
@@ -64,10 +67,10 @@ title is **Space Settings**, its line "For <tab name> only. Copy them to every t
 
 ## Applying a change
 
-- **At once, to this tab only**: each pick, switch and slider move changes the open tab for everyone in the room
+- **At once, to this tab only**: each pick and slider move changes the open tab for everyone in the room
   straight away, and the dialog stays open so another can be tried. Closing it (the X, Escape, a click outside)
   dismisses it, nothing rolled back.
-- **One undo step each**: a pick, a switch flip, and a whole slider drag (not one per tick). Picking what the tab
+- **One undo step each**: a pick and a whole slider drag (not one per tick). Picking what the tab
   already has does nothing (no undo step, no event).
 - **Copy to All Tabs** gives every other tab of the Space this tab's floor, weather and night and day (a setting this
   tab leaves at its default clears the others' to the default too), as **one** undo step, and says what it did in a
@@ -107,8 +110,8 @@ The room drops a Participant's or Viewer's tab change whatever sends it (`share-
 
 - Opening: `track('UI', 'Opened', 'SpaceSettings')`.
 - A floor pick: `track('Canvas', 'Changed', <Floor>)`, as it always was ([Floors](floors.md#telemetry)).
-- A weather pick: `track('Canvas', 'Changed', 'Weather')`; the cycle switch: `'DayNightCycle'`; a slider drag:
-  `'TimeOfDay'` (debounced, once a drag).
+- A weather pick: `track('Canvas', 'Changed', 'Weather')`; Follow the Clock: `'DayNightCycle'`; a moment or a slider
+  drag: `'TimeOfDay'` (debounced, once a drag).
 - Copy to All Tabs: `track('Tab', 'Changed', 'SpaceSettingsAllTabs')`.
 
 ## Out of scope

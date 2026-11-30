@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   SKY_TRACK_GRADIENT,
+  TIME_CHOICES,
   WEATHER_CHOICES,
   clockTime,
+  skySlice,
   spaceSettingsCopyMessage,
   timeOfDayReadout,
 } from './space-settings';
@@ -55,5 +57,28 @@ describe('spaceSettingsCopyMessage', () => {
     expect(spaceSettingsCopyMessage({ styled: 0, locked: 2, unloaded: 0 })).toBe(
       'No other tab took these Space Settings. 2 locked tabs kept their own.',
     );
+  });
+});
+
+describe('the Night & Day moments', () => {
+  it('follow the clock first, then hold Sunrise, Day, Sunset, Dusk and Night on their looks', () => {
+    expect(TIME_CHOICES.map((c) => c.label)).toEqual([
+      'Follow the Clock',
+      'Sunrise',
+      'Day',
+      'Sunset',
+      'Dusk',
+      'Night',
+    ]);
+    expect(TIME_CHOICES[0]!.hour).toBeNull();
+    expect(TIME_CHOICES.slice(1).map((c) => timeOfDayReadout(c.hour!))).toEqual([
+      '06:30, Morning',
+      '12:00, Day',
+      '18:30, Golden Evening',
+      '20:00, Dusk',
+      '23:00, Night',
+    ]);
+    // Night's slice runs past midnight without a gap.
+    expect(skySlice(23)).toMatch(/^linear-gradient\(to right(, #[0-9a-f]{6}){3}\)$/);
   });
 });

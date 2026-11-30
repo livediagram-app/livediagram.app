@@ -90,27 +90,38 @@ describe('SpaceSettingsDialog', () => {
     expect(props.onSetWeather).toHaveBeenCalledWith(null);
   });
 
-  it('runs the cycle by default, with no slider, and turns it off', () => {
+  it('follows the clock by default, with no slider, and holds a moment when one is picked', () => {
     const { props } = open();
     section('Night & Day');
-    const cycle = screen.getByRole('switch', { name: 'Night & Day Cycle' });
-    expect(cycle.getAttribute('aria-checked')).toBe('true');
+    const clock = screen.getByRole('button', { name: /^Follow the Clock/ });
+    expect(clock.getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByRole('slider')).toBeNull();
-    fireEvent.click(cycle);
-    expect(props.onSetDayNightCycle).toHaveBeenCalledWith(false);
+    fireEvent.click(clock);
+    expect(props.onSetDayNightCycle).not.toHaveBeenCalled();
+    // The owner, 2026-11-30: "let me also lock in either day OR night ... and maybe others like sunset".
+    for (const [name, hour] of [
+      ['Sunrise', 6.5],
+      ['Day', 12],
+      ['Sunset', 18.5],
+      ['Dusk', 20],
+      ['Night', 23],
+    ] as const) {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }));
+      expect(props.onSetTimeOfDay).toHaveBeenLastCalledWith(hour);
+    }
   });
 
-  it('holds a fixed hour on the slider, reads it out, and moves it', () => {
+  it('marks a held moment, fine-tunes it on the slider, and goes back to the clock', () => {
     const { props } = open({ tab: { ...baseTab, timeOfDay: 18.5 } });
     section('Night & Day');
-    expect(
-      screen.getByRole('switch', { name: 'Night & Day Cycle' }).getAttribute('aria-checked'),
-    ).toBe('false');
-    const slider = screen.getByRole('slider', { name: 'Time of Day' });
+    expect(screen.getByRole('button', { name: /^Sunset/ }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    const slider = screen.getByRole('slider', { name: 'Exact Time' });
     expect(slider.getAttribute('aria-valuetext')).toBe('18:30, Golden Evening');
     fireEvent.change(slider, { target: { value: '22' } });
     expect(props.onSetTimeOfDay).toHaveBeenCalledWith(22);
-    fireEvent.click(screen.getByRole('switch', { name: 'Night & Day Cycle' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Follow the Clock/ }));
     expect(props.onSetDayNightCycle).toHaveBeenCalledWith(true);
   });
 

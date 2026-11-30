@@ -105,7 +105,15 @@ export function SpaceSettingsDialog({
   };
 
   return (
-    <Dialog open onClose={onClose} titleId={titleId} size="3xl">
+    <Dialog
+      open
+      onClose={onClose}
+      titleId={titleId}
+      size="3xl"
+      // The Space stays in view on a desktop, so each change is seen as it is made; a phone gets a bottom sheet.
+      backdrop="desktop-light"
+      phoneSheet
+    >
       <HeroDialogHeader
         art={spaceSettingsHeroArt}
         titleId={titleId}

@@ -43,13 +43,41 @@ export function timeOfDayReadout(hour: number): string {
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
+/** A moment's sky, as the track paints it: its colour deepened toward navy as night falls. */
+export function skySwatch(hour: number): string {
+  const look = skyLookAt(((hour % 24) + 24) % 24);
+  return hex(mixColour(look.skyColour, 0x0b1530, look.night * 0.75));
+}
+
+/** A moment's tile: the sky an hour either side of it, so a sunset reads as the light going. */
+export function skySlice(hour: number): string {
+  return `linear-gradient(to right, ${skySwatch(hour - 1)}, ${skySwatch(hour)}, ${skySwatch(hour + 1)})`;
+}
+
+export type TimeChoice = { hour: number | null; label: string; description: string };
+
+/**
+ * The Night & Day section's tiles (the owner, 2026-11-30: "let me also lock in either day OR night ... and maybe others
+ * like sunset"): the cycle first (no setting), then a moment held for everyone. Each hour sits on its look's key in
+ * time-of-day.ts, so the tile shows what the Space will.
+ */
+export const TIME_CHOICES: readonly TimeChoice[] = [
+  {
+    hour: null,
+    label: 'Follow the Clock',
+    description: 'Morning to night, on each person’s own clock.',
+  },
+  { hour: 6.5, label: 'Sunrise', description: 'The first light of morning.' },
+  { hour: 12, label: 'Day', description: 'Bright daylight, always.' },
+  { hour: 18.5, label: 'Sunset', description: 'A golden evening glow.' },
+  { hour: 20, label: 'Dusk', description: 'The last light, lamps coming on.' },
+  { hour: 23, label: 'Night', description: 'Dark outside, every lamp and window lit.' },
+];
+
 /** The Time of Day track: the sky's colour through the day, deepened toward navy as night falls. Built once. */
 export const SKY_TRACK_GRADIENT = `linear-gradient(to right, ${Array.from(
   { length: 25 },
-  (_, h) => {
-    const look = skyLookAt(h);
-    return `${hex(mixColour(look.skyColour, 0x0b1530, look.night * 0.75))} ${(h / 24) * 100}%`;
-  },
+  (_, h) => `${skySwatch(h)} ${(h / 24) * 100}%`,
 ).join(', ')})`;
 
 /** The toast after Copy to All Tabs: how many tabs took this tab's settings, and which kept their own. */
