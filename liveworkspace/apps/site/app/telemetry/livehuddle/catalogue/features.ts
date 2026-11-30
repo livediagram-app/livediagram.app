@@ -304,13 +304,31 @@ export const SCREENS_OPENED = chart(
   { types: ['ScreenOpen'] },
 );
 
-// A Plan Board opened large (docs/specs/009-elements/team-pieces.md "Plan Board"): one per press, never per update.
+// An app board opened large (docs/specs/009-elements/app-boards.md "Telemetry"): one per press, never per update,
+// every app's board together.
 export const PLAN_BOARDS_OPENED = chart(
   'Canvas',
   'Used',
-  'Plan Boards Opened',
-  "A Plan Board on a Space's wall opened large to read its plan.",
-  { types: ['PlanBoardOpen'] },
+  'App Boards Opened',
+  "A Diagram, Plan, Docs, Design or Knowledge Board on a Space's wall opened large to read its file.",
+  {
+    types: [
+      'DiagramBoardOpen',
+      'PlanBoardOpen',
+      'DocsBoardOpen',
+      'DesignBoardOpen',
+      'KnowledgeBoardOpen',
+    ],
+  },
+);
+
+// New <File> pressed in an app board's dialog (app-boards.md "Choosing what it shows"): the app's New flow opened.
+export const BOARD_NEW_FILES = chart(
+  'Canvas',
+  'Used',
+  'Board New Files',
+  "New Canvas, New Plan and the rest pressed in a board's dialog, opening the app's New flow in this Space's place.",
+  { types: ['BoardNewFile'] },
 );
 
 // Avatar Pad arrivals (docs/specs/009-elements/avatar-pad.md "Telemetry"): an entry into Avatar mode that started on a
@@ -405,6 +423,7 @@ export const IN_THE_SPACE: MetricStack = {
     WHITEBOARD_EXPORTS,
     SCREENS_OPENED,
     PLAN_BOARDS_OPENED,
+    BOARD_NEW_FILES,
   ],
 };
 
