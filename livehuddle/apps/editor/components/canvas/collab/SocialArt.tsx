@@ -81,7 +81,7 @@ export function SocialArt({
       return side ? (
         onSide(
           <>
-            <FireLight kind="fireplace" side />
+            <FireLight pieceId={id} kind="fireplace" side />
             <Flicker
               cx={FIREPLACE_FLAMES_SIDE.cx}
               base={FIREPLACE_FLAMES_SIDE.base}
@@ -93,14 +93,14 @@ export function SocialArt({
         )
       ) : (
         <>
-          <FireLight kind="fireplace" />
+          <FireLight pieceId={id} kind="fireplace" />
           <Flicker cx={FIREPLACE_FLAMES.cx} base={FIREPLACE_FLAMES.base} tall={30} glowY={104} />
         </>
       );
     case 'campfire':
       return (
         <>
-          <FireLight kind="campfire" />
+          <FireLight pieceId={id} kind="campfire" />
           <Flicker cx={CAMPFIRE_FLAMES.cx} base={CAMPFIRE_FLAMES.base} tall={30} glowY={58} />
         </>
       );

@@ -5,6 +5,7 @@ import { createShape } from '@livehuddle/document';
 import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
 import { FurnitureView } from './FurnitureView';
 import { FIRE_LIGHT } from './FireLight';
+import { FIRE_LIGHT_ANIMATED_MAX } from './fire-light-slots';
 
 // docs/specs/009-elements/social-pieces.md "Fireplace, Campfire": a fire lights the dark round it on dark paper.
 
@@ -42,6 +43,35 @@ describe('a fire’s light', () => {
       expect(pool.getAttribute('class')).toContain('lh-social-anim');
       unmount();
     }
+  });
+
+  it('flickers only the first few pools on a board of many fires, the rest steady, and frees a slot on leaving', () => {
+    const many = FIRE_LIGHT_ANIMATED_MAX + 14;
+    const fires = Array.from({ length: many }, (_, i) => ({
+      ...createShape('campfire', i * 100, 0),
+      id: `fire-${i}`,
+    }));
+    const board = (list: typeof fires) => (
+      <CanvasSurfaceProvider surface="dark">
+        {list.map((el) => (
+          <FurnitureView key={el.id} element={el} stroke="#94a3b8" sitters={[]} />
+        ))}
+      </CanvasSurfaceProvider>
+    );
+    const { container, rerender } = render(board(fires));
+    const pools = () => [...container.querySelectorAll('[data-fire-light] ellipse')];
+    expect(pools()).toHaveLength(many);
+    const flickering = () => pools().filter((p) => p.classList.contains('lh-fire-light'));
+    expect(flickering()).toHaveLength(FIRE_LIGHT_ANIMATED_MAX);
+    expect(container.querySelectorAll('[data-fire-steady]')).toHaveLength(
+      many - FIRE_LIGHT_ANIMATED_MAX,
+    );
+    // The first one gone: the next in line takes its slot, still no more than the cap.
+    rerender(board(fires.slice(1)));
+    expect(flickering()).toHaveLength(FIRE_LIGHT_ANIMATED_MAX);
+    expect(container.querySelectorAll('[data-fire-steady]')).toHaveLength(
+      many - 1 - FIRE_LIGHT_ANIMATED_MAX,
+    );
   });
 
   it('reaches a few metres past the piece, fading out', () => {

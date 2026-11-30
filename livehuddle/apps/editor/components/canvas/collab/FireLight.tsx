@@ -1,13 +1,15 @@
 'use client';
 
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { useFireLightAnimated } from './fire-light-slots';
 
 // A fire's light on dark paper (docs/specs/009-elements/social-pieces.md "Fireplace, Campfire", the owner,
 // 2026-11-30: "Bonfire element seems to emit no light in the dark"): a wide, warm pool of light round a Campfire, and
 // in front of a Fireplace's hearth, fading with distance and running out past the piece's box onto the floor and what
 // stands near it, as the Vending Machine's and the Reading Nook's lights do (SocialArt's NightGlow). It flickers
 // gently with the flames: one CSS opacity loop on one ellipse (app/social-motion.css `lh-fire-light`), so nothing
-// runs per frame in JavaScript, and it holds still, lit, under reduced motion (`lh-social-anim`). Light paper draws
+// runs per frame in JavaScript, and it holds still, lit, under reduced motion (`lh-social-anim`). An SVG opacity loop
+// repaints its pool each frame, so only the first FIRE_LIGHT_ANIMATED_MAX fires shown flicker; the rest glow steady. Light paper draws
 // nothing: by day a fire lights nothing more than it did.
 
 type Ellipse = { cx: number; cy: number; rx: number; ry: number };
@@ -29,14 +31,19 @@ export const FIRE_LIGHT: Readonly<{
 };
 
 export function FireLight({
+  pieceId,
   kind,
   side = false,
 }: {
+  // The piece's id: the first few fires shown flicker, the rest glow steady (fire-light-slots.ts).
+  pieceId: string;
   kind: 'campfire' | 'fireplace';
   side?: boolean;
 }) {
   const surface = useCanvasSurface();
-  if (surface !== 'dark') return null;
+  const dark = surface === 'dark';
+  const animated = useFireLightAnimated(dark ? `${pieceId}:${side ? 'side' : 'front'}` : null);
+  if (!dark) return null;
   const at =
     kind === 'campfire'
       ? FIRE_LIGHT.campfire
@@ -54,7 +61,12 @@ export function FireLight({
           <stop offset="1" stopColor={FIRE_LIGHT.colour} stopOpacity={0} />
         </radialGradient>
       </defs>
-      <ellipse {...at} fill={`url(#${id})`} className="lh-social-anim lh-fire-light" />
+      <ellipse
+        {...at}
+        fill={`url(#${id})`}
+        className={animated ? 'lh-social-anim lh-fire-light' : undefined}
+        data-fire-steady={animated ? undefined : ''}
+      />
     </g>
   );
 }

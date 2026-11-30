@@ -515,7 +515,8 @@ Gathering spots with a fire that flickers.
   80 × 72 grid), and a Fireplace onto the floor in front of its hearth (out to the left when it faces left; nothing
   from behind, its fire out of sight), fading with distance over the floor and the pieces near it, as the Vending
   Machine's and the Reading Nook's lights do. It breathes with the flames, one CSS opacity loop that never goes dark,
-  and holds still, lit, under reduced motion. Light paper draws none. In Real 3D it is a light like a lamp's
+  and holds still, lit, under reduced motion. Only the first six fires shown flicker (`FIRE_LIGHT_ANIMATED_MAX`): a
+  flickering pool repaints each frame, so the rest glow steady, lit. Light paper draws none. In Real 3D it is a light like a lamp's
   ([Sky, light and weather](../008-canvas/sky-and-weather.md) "After dark the lights come on").
 - **A turned Fireplace** ([Turning furniture](furniture-facing.md)): to face left, its chimney breast's brick side is
   toward you, the mantel's end and the hearth jutting left past it, and its front a narrow strip down the left: the
