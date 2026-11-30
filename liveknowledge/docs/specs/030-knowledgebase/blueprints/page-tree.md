@@ -323,7 +323,8 @@ alone, holds `knowledgeTabTitle(live, ...)` while a live title is set and nothin
 **One model, every way in.** The Title is the page's name; `Tab.name` is the copy kept so a page lists without its
 writing. `pageFlowOf`, `pageTitleOf`, `withPageTitle` and `withNameFromTitle` live in `@liveknowledge/document`
 (`page-title.ts`) for the editor and the api alike. The api's `withServerRules` keeps a stored page's name unless
-the write changed its Title, which it follows (`withNameFromTitle`), and `submitPages` relays the tree
+the write changed its Title, which it follows (`withNameFromTitle`), and `submitPages` relays the new name in its
+`tab-meta` patch (`pagesRoomOps`: an open editor keeps its own names through a `document-meta`) and the tree
 (`relayDocumentTree`, `room-tree.ts`) when it did. `write_page` with no front matter keeps the page's title (the
 route adds it), and `create_page` with no Markdown writes the title into the Title (`newPageFromMarkdown`).
 

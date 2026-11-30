@@ -10,7 +10,7 @@ import {
   type ArticlePageLinkRun,
   type ArticleRun,
 } from '@liveworkspace/article/article-flow';
-import { pageParents, pageTreeRows, type TreePage } from './page-tree';
+import { isConnectedRow, pageParents, pageTreeRows, type TreePage } from './page-tree';
 
 /** The run field that holds a page link's target. `@liveknowledge/knowledge` reads the same key (PAGE_LINK_KEY). */
 export const ARTICLE_PAGE_LINK_KEY = 'page';
@@ -223,12 +223,14 @@ export function withPageLinksResolved(
 
 const titleKey = (title: string) => title.trim().toLowerCase();
 
-/** The lookup `withPageLinksResolved` takes: a title's page, the first match in tree order, letter case ignored. */
+/** The lookup `withPageLinksResolved` takes: a title's page, the first match in tree order, letter case ignored. A
+ *  connected row is no page to link to (links-and-embeds.md "Connected files in the sidebar"), whatever its name. */
 export function pageByTitleIn(
   pages: readonly LinkablePage[],
 ): (title: string) => string | undefined {
   const byTitle = new Map<string, string>();
   for (const { page } of pageTreeRows(pages)) {
+    if (isConnectedRow(page)) continue;
     const key = titleKey(page.name);
     if (key && !byTitle.has(key)) byTitle.set(key, page.id);
   }
