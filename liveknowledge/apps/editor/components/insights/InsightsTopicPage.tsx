@@ -186,6 +186,7 @@ function TopicCards({
           agents={overview.agents}
           level={level}
           canChangeAiEditing={rights.manageAgents}
+          canConnect={rights.askOff === null}
           now={now}
           onConnect={actions.connect}
           onOpenPage={actions.openPage}

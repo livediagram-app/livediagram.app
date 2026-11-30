@@ -284,7 +284,10 @@ working through it.
   Every figure below comes from that one read; moving between the dashboard and a topic's page reads nothing more.
 - **Header:** on the dashboard "Insights" and its one line; on a topic's page the topic's name ("Agents") and the
   topic's line, with the way back to Insights before it ([A topic's page](#a-topics-page)). **Connect an Agent**
-  and **AI Settings** stand at its right on both.
+  and **AI Settings** stand at its right on both. Connect an Agent is every signed-in role's, a Viewer's too (their
+  agent reads, [Connect](mcp-connect.md) "Share roles"), and is not drawn where no agent can connect: signed out, or
+  a knowledgebase kept Offline. On Connected Agents' own row it stays beside the heading, as its icon alone on a
+  phone (its name in its label and tooltip).
 
 ### The topics
 

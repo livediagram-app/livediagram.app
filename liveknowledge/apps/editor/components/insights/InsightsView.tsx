@@ -126,17 +126,19 @@ function Insights({ session }: { session: AskSession }) {
         back={heading ? TO_DASHBOARD : undefined}
       >
         {/* Icon only on a phone, as AI Settings beside it: the top row has no room for both labels and Share
-            (sweep 2026-11-21: they overlapped). */}
-        <Button
-          variant="secondary"
-          size="xs"
-          onClick={connect}
-          aria-label="Connect an Agent"
-          className="cursor-pointer"
-        >
-          <AgentIcon />
-          <span className="phone:sr-only">Connect an Agent</span>
-        </Button>
+            (sweep 2026-11-21: they overlapped). Not drawn where no agent can connect (signed out, Offline). */}
+        {rights.askOff !== null ? null : (
+          <Button
+            variant="secondary"
+            size="xs"
+            onClick={connect}
+            aria-label="Connect an Agent"
+            className="cursor-pointer"
+          >
+            <AgentIcon />
+            <span className="phone:sr-only">Connect an Agent</span>
+          </Button>
+        )}
         {offline ? null : <AiSettingsButton />}
       </KnowledgeViewHeader>
       <div className="min-h-0 flex-1 overflow-y-auto" data-insights="">

@@ -476,8 +476,9 @@ describe.each(ROLES)('as %s', (role) => {
     expect(agent.queryByRole('button', { name: 'More for Coding Agent' })).toBeNull();
     expect(section('Connected Agents').getByText(/^AI Editing: Suggest Edits Only\./)).toBeTruthy();
     expect(has(section('Connected Agents'), 'Change AI Editing')).toBe(editor);
-    // Everyone may see how to connect an agent and how the key stands.
-    expect(screen.getAllByRole('button', { name: 'Connect an Agent' }).length).toBeGreaterThan(0);
+    // Everyone signed in may connect an agent, a Viewer's reading (mcp-connect.md "Share roles"): in the header and
+    // beside Connected Agents' heading, and see how the key stands.
+    expect(screen.getAllByRole('button', { name: 'Connect an Agent' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'AI Settings' })).toBeTruthy();
   });
 
@@ -613,6 +614,22 @@ describe('an Editor’s actions', () => {
 
 // insights.md "What agents may change": AI Editing is the one control (Work Tracker 1542), said under Connected
 // Agents, and an Editor's Change opens its dialog. No card allows or stops an agent.
+// insights.md "Header": no Connect an Agent where no agent can connect.
+describe('Connect an Agent where no agent can connect', () => {
+  it('is not drawn signed out', async () => {
+    await open('view', { accountUserId: null }, 'agents');
+    expect(screen.queryByRole('button', { name: 'Connect an Agent' })).toBeNull();
+    expect(section('Connected Agents').getByText('Coding Agent')).toBeTruthy();
+  });
+
+  it('is not drawn for a knowledgebase kept Offline', () => {
+    offline.value = true;
+    window.history.replaceState(null, '', '/document/d1?view=insights');
+    renderInEditor(<InsightsView />);
+    expect(screen.queryByRole('button', { name: 'Connect an Agent' })).toBeNull();
+  });
+});
+
 describe('what agents may change', () => {
   const line = () => document.querySelector<HTMLElement>('[data-ai-editing-line]')!;
 
