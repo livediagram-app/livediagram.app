@@ -22,6 +22,7 @@ import {
   type LiveEmbedApp,
 } from '@liveworkspace/element-model/live-item';
 import { Button, CompactEmptyState, lucideGlyph } from '@liveworkspace/ui';
+import { chooserHints } from './chooser-hints';
 import {
   lucideClock,
   lucideLink,
@@ -121,6 +122,7 @@ export function LiveEmbedChooser({
 }: LiveEmbedChooserProps) {
   // The apps by value, so a caller's fresh array each render filters nothing again.
   const appsKey = apps.join(',');
+  const { linkExample, searchHint } = chooserHints(apps, kindWord);
   const offered = useMemo(() => {
     const allowed = new Set(appsKey.split(','));
     return (app: string) => isLiveEmbedApp(app) && allowed.has(app);
@@ -286,7 +288,7 @@ export function LiveEmbedChooser({
               aria-label="Share link"
               aria-invalid={pasteError ? true : undefined}
               aria-describedby={pasteError ? 'live-embed-paste-error' : undefined}
-              placeholder="https://www.liveplanner.app/project/shared?s=…"
+              placeholder={linkExample}
               value={paste}
               autoComplete="off"
               spellCheck={false}
@@ -322,7 +324,7 @@ export function LiveEmbedChooser({
         <SearchGlyph />
         <input
           aria-label="Find a file"
-          placeholder="Find a file in any app"
+          placeholder={searchHint}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--cp-text)] outline-none placeholder:text-[var(--cp-muted)]"
