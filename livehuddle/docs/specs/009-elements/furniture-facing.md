@@ -56,6 +56,9 @@ Every piece below takes a facing: its tile in the palette, its piece on the canv
 | Play and rest        | Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Arcade Machine, Fireplace, Nap Pod, Treadmill, Weight Bench |
 | Venue and wayfinding | Podium, Car Park, Bike Rack, Stairs, Suggestion Box, Rug, Road ([Road](road.md): turns as the Rug does)           |
 
+A Screen of type [TV](screen-and-room-sign.md#tv) also turns, as the Rug does (its box's sides swap about its middle),
+though no other Screen does: the rest hang on their wall.
+
 **What does not turn**, and shows no Rotate buttons:
 
 - **Pieces that read the same from every side**: Plant, Outdoor Plant, Tree, Campfire, Fountain, Garden Umbrella,

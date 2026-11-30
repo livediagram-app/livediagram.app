@@ -171,7 +171,9 @@ export function CanvasChrome(props: CanvasChromeProps) {
   // A wall piece never lands under the pointer but on the wall face it snaps to, which its preview shows, so the
   // pointer's snap dot and its guides would point somewhere it won't go (QA 2026-11-29, wall-pieces.md).
   const drawHover =
-    pendingDraw?.type === 'shape' && mountsOnWall(pendingDraw.kind) ? null : pointerHover;
+    pendingDraw?.type === 'shape' && mountsOnWall(pendingDraw.kind, pendingDraw.variant)
+      ? null
+      : pointerHover;
   const { alignGuides, allSnapTargets } = computeDrawGuides({
     drawDrag,
     pendingDraw,

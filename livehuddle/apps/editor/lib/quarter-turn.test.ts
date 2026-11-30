@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createShape, type ShapeElement } from '@livehuddle/document';
+import { applyShapeVariant, createShape, type ShapeElement } from '@livehuddle/document';
 import { quarterTurn, turnGroup, turnsAQuarter } from './quarter-turn';
 
 const corridor = { ...createShape('corridor', 0, 0), id: 'c' } as ShapeElement;
@@ -10,6 +10,23 @@ describe('quarter turns', () => {
     expect(quarterTurn(corridor, 1).rotation).toBe(90);
     expect(quarterTurn(corridor, -1).rotation).toBe(270);
     expect(quarterTurn({ ...corridor, rotation: 270 }, 1).rotation).toBeUndefined();
+  });
+
+  // screen-and-room-sign.md "TV": the free-standing Screen turns from Rotate as a Rug does; a wall Screen never does.
+  it('turns a TV by its facing, and leaves a wall Screen alone', () => {
+    const tv = {
+      ...applyShapeVariant(createShape('screen', 100, 100), 'tv'),
+      id: 'tv',
+    } as ShapeElement;
+    expect(turnsAQuarter(tv)).toBe(true);
+    const right = quarterTurn(tv, 1);
+    expect(right.chairFacing).toBe('e');
+    expect([right.width, right.height]).toEqual([tv.height, tv.width]);
+    expect(quarterTurn(tv, -1).chairFacing).toBe('w');
+    expect(quarterTurn(right, -1).chairFacing).toBe('n');
+    const wall = { ...createShape('screen', 0, 0), id: 's' } as ShapeElement;
+    expect(turnsAQuarter(wall)).toBe(false);
+    expect(quarterTurn(wall, 1)).toBe(wall);
   });
 
   it('leaves a piece that does not turn alone', () => {

@@ -142,7 +142,7 @@ function onWall(
 ): Placed & { facing: ChairFacing; size: { w: number; h: number } } {
   const facing: ChairFacing = inward ? side : OPPOSITE[side];
   const size = boxAt(kind, facing, variant);
-  if (mountsOnWall(kind)) {
+  if (mountsOnWall(kind, variant)) {
     const hung = HUNG.has(kind);
     const along = side === 'n' || side === 's' ? at - size.w / 2 : at - size.h / 2;
     const across = (() => {

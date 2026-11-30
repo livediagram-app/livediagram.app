@@ -26,7 +26,7 @@ const across = (a: Box, b: Box, vertical: boolean) =>
 function faceMates(piece: ShapeElement, face: MountedFace, elements: readonly Element[]): Box[] {
   const out: Box[] = [];
   for (const o of elements) {
-    if (o.type !== 'shape' || o.id === piece.id || !mountsOnWall(o.shape)) continue;
+    if (o.type !== 'shape' || o.id === piece.id || !mountsOnWall(o.shape, o.variant)) continue;
     if (!across(piece, o, face.vertical)) continue;
     const f = mountedFace(o, elements);
     if (f && sameFace(f, face)) out.push(o);
@@ -56,7 +56,7 @@ const OPENING_ON_LINE = 4;
 
 /** Whether `piece` overlaps another wall piece hung on the same wall face. */
 export function overHungPiece(piece: ShapeElement, elements: readonly Element[]): boolean {
-  if (!mountsOnWall(piece.shape)) return false;
+  if (!mountsOnWall(piece.shape, piece.variant)) return false;
   const face = mountedFace(piece, elements);
   return !!face && faceMates(piece, face, elements).some((o) => overlaps(piece, o));
 }
@@ -67,7 +67,7 @@ export function overHungPiece(piece: ShapeElement, elements: readonly Element[])
  * stands wins. The same piece when it overlaps nothing, stands on no wall, is not a wall piece, or no spot is free.
  */
 export function freeWallSpot(piece: ShapeElement, elements: readonly Element[]): ShapeElement {
-  if (!mountsOnWall(piece.shape)) return piece;
+  if (!mountsOnWall(piece.shape, piece.variant)) return piece;
   const face = mountedFace(piece, elements);
   if (!face) return piece;
   const mates = faceMates(piece, face, elements);

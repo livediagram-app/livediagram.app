@@ -9,7 +9,15 @@ import { applyShapeVariant } from './shape-variants';
 import { pieceVariant, variantsOf } from './piece-variants';
 import { pieceFacing, turnPiece, turnsWithFacing } from './furniture-facing';
 import { snapDoorToWall, wallUnder } from './room-builder';
-import { mountedFace } from './wall-mounted';
+import {
+  mountedFace,
+  mountsOnWall,
+  snapToWallFace,
+  WALL_MOUNT_GAP,
+  type MountedFace,
+} from './wall-mounted';
+import { isTvScreen } from './tv-screen';
+import type { SeatFacing } from '@livehuddle/avatar/facing';
 
 /** The kinds whose type the element menu changes. A Room's `variant` is its walls, set from its own Walls section. */
 export const RETYPED_KINDS = [
@@ -42,9 +50,17 @@ export function withPieceType(el: ShapeElement, type: string): ShapeElement {
   // The type as its palette card places it, then turned to the piece's facing (a rug, a table on its side).
   const fresh = applyShapeVariant(createShape(el.shape, 0, 0), plain ? undefined : type);
   const facing = pieceFacing(el);
+  // A TV turns as furniture does (screen-and-room-sign.md "TV"); no other Screen keeps a facing.
+  const tv = isTvScreen(fresh);
   const box =
-    turnsWithFacing(el.shape) && facing !== pieceFacing(fresh) ? turnPiece(fresh, facing) : fresh;
+    (turnsWithFacing(el.shape) || tv) && facing !== pieceFacing(fresh)
+      ? turnPiece(fresh, facing)
+      : fresh;
   const { variant: _variant, aspectLocked: _locked, ...kept } = el;
+  if (el.shape === 'screen') {
+    delete kept.chairFacing;
+    if (tv && facing !== 'n') kept.chairFacing = facing;
+  }
   const cx = el.x + el.width / 2;
   const cy = el.y + el.height / 2;
   return {
@@ -92,12 +108,31 @@ export function retypePiece(
     // A wall piece (a Screen, a Poster) keeps its back on its wall, its middle along it (screen-and-room-sign.md and
     // poster.md "Sizes").
     const face = mountedFace(el, elements);
-    if (face) return keepOnWall(el, next, face);
+    // A wall Screen retyped to a TV stands where it hung, its back to that wall (screen-and-room-sign.md "TV").
+    if (face) return isTvScreen(next) ? standByWall(next, face) : keepOnWall(el, next, face);
+    // A TV retyped to a wall size goes on the nearest wall, as a wall piece placed there does.
+    if (mountsOnWall(next.shape, next.variant)) return snapToWallFace(next, elements);
   }
   const length = next === el ? null : wallLengthUnder(el, elements);
   if (length === null) return next;
   if (next.width > length) return el;
   return snapDoorToWall(next, elements);
+}
+
+// The facing of a piece with its back to this wall face (wall-mounted.ts sidesOf): a facing names where its back is.
+function faceFacing(face: MountedFace): SeatFacing {
+  if (face.vertical) return face.dir === 1 ? 'w' : 'e';
+  return face.dir === 1 ? 'n' : 's';
+}
+
+// A TV turned to face away from this wall face and stood on the floor flush against it (its box's near side where a
+// wall piece's back goes, never up on a back wall's standing face where a Screen hangs), its middle along the wall
+// where the Screen's was.
+function standByWall(next: ShapeElement, face: MountedFace): ShapeElement {
+  const tv = turnPiece(next, faceFacing(face));
+  const near = face.line + face.dir * WALL_MOUNT_GAP;
+  if (face.vertical) return { ...tv, x: face.dir === 1 ? near : near - tv.width };
+  return { ...tv, y: face.dir === 1 ? near : near - tv.height };
 }
 
 // `next` (`el` retyped about its centre) moved back so its side against the wall is where `el`'s was.

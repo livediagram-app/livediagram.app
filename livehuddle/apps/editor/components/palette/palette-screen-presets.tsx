@@ -5,7 +5,7 @@ import { TILE_GLYPH_PX, type PaletteTileDef } from './tile-defs/types';
 // The Screen tile's sizes (docs/specs/009-elements/screen-and-room-sign.md "Sizes"), as the Tree tile opens its species
 // (palette-tree-presets.tsx): each an ordinary tile carrying its size as its variant, which places, drags and previews
 // as its tile does. Not in PALETTE_TILES: they live under the Screen tile, so Meet's tile count and Search keep the
-// one Screen. Smallest first; the Medium is the Screen's own default.
+// one Screen. Smallest first, then the free-standing TV; the Medium is the Screen's own default.
 
 const screen = (
   variant: string | undefined,
@@ -19,7 +19,7 @@ const screen = (
   toolGroup: 'behaviour',
   tileGroup: 'meeting',
   caption,
-  label: `Add ${caption} Screen`,
+  label: variant === 'tv' ? 'Add TV' : `Add ${caption} Screen`,
   blurb,
   description,
   filled: true,
@@ -44,6 +44,16 @@ const panel = (w: number, h: number, stand: 'foot' | 'legs' | 'none') => {
     </Glyph>
   );
 };
+
+// The TV: its panel on a short neck over a cabinet as wide as the glyph's floor, two doors split down its middle.
+const tvGlyph = (
+  <Glyph size={TILE_GLYPH_PX} units={24}>
+    <rect x={5} y={4} width={14} height={8.5} rx={1.2} />
+    <path d="M12 12.5V15" />
+    <rect x={3} y={15} width={18} height={5.5} rx={1} />
+    <path d="M12 15v5.5" />
+  </Glyph>
+);
 
 export const SCREEN_PRESET_TILES: readonly PaletteTileDef[] = [
   screen(
@@ -80,5 +90,13 @@ export const SCREEN_PRESET_TILES: readonly PaletteTileDef[] = [
     'A video wall for an audience',
     'A cinema-sized screen, 640 by 400, on a wide stand: a video wall for an auditorium, a stage or a garden screening.',
     panel(22, 13, 'legs'),
+  ),
+  // The one Screen that stands free (screen-and-room-sign.md "TV"): a TV on a low cabinet, anywhere in a room.
+  screen(
+    'tv',
+    'TV',
+    'A TV on a stand, anywhere in a room',
+    'A flat TV on a low media cabinet, 120 by 80, that stands on the floor anywhere in a room, for a lounge or a sports bar. It turns from Rotate and shows what any Screen shows.',
+    tvGlyph,
   ),
 ];

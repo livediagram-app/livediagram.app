@@ -25,7 +25,8 @@ describe('Screen sizes', () => {
   });
 
   it('places each size at its box, 16 by 10, aspect locked', () => {
-    const sizes = SCREEN_VARIANTS.slice(1).map((v) => {
+    // The TV stands free on its cabinet, its own proportions (tv-screen.test.ts).
+    const sizes = SCREEN_VARIANTS.slice(1, -1).map((v) => {
       const el = applyShapeVariant(createShape('screen', 0, 0), v);
       expect(el.variant).toBe(v);
       expect(el.width / el.height).toBeCloseTo(1.6);

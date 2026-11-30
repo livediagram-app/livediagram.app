@@ -109,7 +109,7 @@ export function settleReleased(elements: Element[], ids: ReadonlySet<ElementId>)
   let out = kept;
   for (let i = 0; i < out.length; i++) {
     const el = out[i]!;
-    if (!ids.has(el.id) || el.type !== 'shape' || !mountsOnWall(el.shape)) continue;
+    if (!ids.has(el.id) || el.type !== 'shape' || !mountsOnWall(el.shape, el.variant)) continue;
     const next = freeWallSpot(el, out);
     if (next === el) continue;
     if (!changed) out = [...out];

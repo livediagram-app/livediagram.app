@@ -10,8 +10,8 @@ type Wall = { id: string; a: Point; b: Point };
 const ON_THE_FLOOR: ReadonlySet<string> = new Set(['fireplace', 'bookshelf']);
 
 /** Whether a wall piece of this kind hangs on its wall, and so goes with it when the wall is cut down. */
-export const hangsOnWall = (shape: string): boolean =>
-  mountsOnWall(shape) && !ON_THE_FLOOR.has(shape);
+export const hangsOnWall = (shape: string, variant?: unknown): boolean =>
+  mountsOnWall(shape, variant) && !ON_THE_FLOOR.has(shape);
 
 /** Whether a wall face (a line along x or y, its span) runs along any of these walls, overlapping it. */
 export function faceOnWalls(
@@ -37,7 +37,7 @@ export function wallHeldPieces(
 ): Map<string, string[]> {
   const out = new Map<string, string[]>();
   for (const el of elements) {
-    if (el.type !== 'shape' || !hangsOnWall(el.shape)) continue;
+    if (el.type !== 'shape' || !hangsOnWall(el.shape, el.variant)) continue;
     const face = mountedFace(el, elements);
     if (!face) continue;
     // The piece's span along its wall.

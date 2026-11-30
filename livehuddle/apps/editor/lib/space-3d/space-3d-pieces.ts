@@ -3,7 +3,7 @@
 // characters do. Which kinds stand, which of them are near enough to stand now, how far a sitter is lifted in front
 // of the piece it sits on, and the piece under a press on the tilted screen. Pure: no React, no DOM.
 
-import type { Element, ShapeKind } from '@livehuddle/document';
+import { isTvScreen, type Element, type ShapeKind } from '@livehuddle/document';
 import type { SpaceArea } from './space-3d-cutaway';
 import { boxToCamera, toCamera, turnQuarter } from './space-3d-turn';
 
@@ -216,9 +216,9 @@ const HUNG_KINDS: ReadonlySet<string> = new Set([
   'room-sign',
 ]);
 
-/** Whether a piece of this kind hangs on a wall in the 3D view. */
-export function hangsOnWall(kind: string): boolean {
-  return HUNG_KINDS.has(kind);
+/** Whether a piece of this kind (and type: a TV stands free, screen-and-room-sign.md "TV") hangs on a wall in 3D. */
+export function hangsOnWall(kind: string, variant?: unknown): boolean {
+  return HUNG_KINDS.has(kind) && !isTvScreen({ shape: kind, variant });
 }
 
 /** A piece's rotation on the plan in clockwise quarter turns (0 to 3), or null for any other angle. */
@@ -234,7 +234,8 @@ export function pieceQuarters(el: Element): number | null {
  */
 export function seenFromCamera(el: Element): boolean {
   // A backdrop stands on its own line and is seen from wherever the camera is.
-  if (el.type !== 'shape' || hangsOnWall(el.shape) || STANDS_ALONG.has(el.shape)) return false;
+  if (el.type !== 'shape' || hangsOnWall(el.shape, el.variant) || STANDS_ALONG.has(el.shape))
+    return false;
   if (standsInside3D(el)) return false;
   // A piece turned by quarter turns on the plan (a sofa facing into the room, lockers along a side wall) is seen as
   // the camera sees it too (the owner, 2026-11-18: they looked "like they are floating in the air on one side").

@@ -2,6 +2,7 @@
 
 import {
   festoonParts,
+  isTvScreen,
   OUTDOOR_LIGHT_TONES,
   rugDrawnToSize,
   rugParts,
@@ -30,6 +31,7 @@ import { GatheringFace, hasGatheringFace } from '@/components/canvas/gathering/G
 import { RoomView, SizedPieceView } from '@/components/canvas/collab/RoomView';
 import { RoomSignView } from '@/components/canvas/collab/RoomSignView';
 import { ScreenView } from '@/components/canvas/collab/ScreenView';
+import { TvView } from '@/components/canvas/collab/TvView';
 import { StageView } from '@/components/canvas/collab/StageView';
 import { TimerView } from '@/components/canvas/collab/TimerView';
 import { useChairSitters, type SittersSource } from './chair-sitters-source';
@@ -231,7 +233,12 @@ export function PieceArt({
       return <FenceView element={element} stroke={stroke} animClass={animClass} />;
     // An Avatar Pad (avatar-pad.md): the teleport platform characters start on.
     case 'screen':
-      return <ScreenView element={element} animClass={animClass} />;
+      // The TV stands free on its cabinet (screen-and-room-sign.md "TV").
+      return isTvScreen(element) ? (
+        <TvView element={element} animClass={animClass} />
+      ) : (
+        <ScreenView element={element} animClass={animClass} />
+      );
     case 'room-sign':
       return <RoomSignView element={element} animClass={animClass} />;
     case 'timer':

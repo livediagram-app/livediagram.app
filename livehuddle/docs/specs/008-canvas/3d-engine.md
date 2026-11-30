@@ -191,6 +191,10 @@ camera it matches its flat front drawing.
   Cinema) stands on the floor on a wide stand of two splayed feet against its wall, its panel as tall as 9/16 of its
   width up to 280 px (a cinema's wide frame). Every size keeps a camera bar on its top and a status light on its
   lower edge.
+- **The TV stands free** ([TV](../009-elements/screen-and-room-sign.md#tv)): never hung, it stands in the middle of
+  its box on a low media cabinet as wide as the box (16 px tall at the default size, everything scaled with the box's
+  width), its 16 by 9 panel 0.8 of that width on a short neck above it, its glass (the Screen's picture place, where a
+  share, a file or the idle logo shows) on its front, turned to its facing.
 - <a id="idle-screens-show-the-logo"></a>**An idle Screen shows the logo** ([The idle
   face](../009-elements/screen-and-room-sign.md#the-idle-face)): the Screen's model marks its glass (as a Poster marks
   its opening), and every Screen with nothing chosen gets a quad there, all of them one mesh on one shared canvas
