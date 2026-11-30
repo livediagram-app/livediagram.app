@@ -1,0 +1,320 @@
+{
+  "period": 0.5983,
+  "frame": {
+    "width": 69.33,
+    "height": 71.33,
+    "ax": 23.33,
+    "ay": 57.33
+  },
+  "sizes": {
+    "furniture": [1266.67, 185.33],
+    "cast": [1941.33, 642]
+  },
+  "head": 57.33,
+  "seatedHead": 45.33,
+  "rows": ["Maya", "Sam", "Ana", "Leo", "Noor", "Ravi", "Priya", "Kit", "Jo"],
+  "pieces": {
+    "bookshelf": {
+      "x": 0,
+      "y": 0,
+      "width": 164.67,
+      "height": 116.67,
+      "ax": 50.67,
+      "ay": 83.33
+    },
+    "drinks-fridge": {
+      "x": 166,
+      "y": 0,
+      "width": 112,
+      "height": 116,
+      "ax": 30.67,
+      "ay": 96.67
+    },
+    "arcade-machine": {
+      "x": 279.33,
+      "y": 0,
+      "width": 94,
+      "height": 93.33,
+      "ax": 28.67,
+      "ay": 64
+    },
+    "meeting-table": {
+      "x": 374.67,
+      "y": 0,
+      "width": 204,
+      "height": 84.67,
+      "ax": 94.67,
+      "ay": 58
+    },
+    "fireplace": {
+      "x": 580,
+      "y": 0,
+      "width": 145.33,
+      "height": 80.67,
+      "ax": 55.33,
+      "ay": 47.33
+    },
+    "jukebox": {
+      "x": 726.67,
+      "y": 0,
+      "width": 87.33,
+      "height": 79.33,
+      "ax": 28.67,
+      "ay": 50
+    },
+    "meeting-table--150": {
+      "x": 815.33,
+      "y": 0,
+      "width": 174.67,
+      "height": 77.33,
+      "ax": 79.33,
+      "ay": 54
+    },
+    "water-cooler": {
+      "x": 991.33,
+      "y": 0,
+      "width": 72,
+      "height": 74.67,
+      "ax": 20,
+      "ay": 62.67
+    },
+    "desk-n": {
+      "x": 1064.67,
+      "y": 0,
+      "width": 116,
+      "height": 70,
+      "ax": 49.33,
+      "ay": 54.67
+    },
+    "coffee-machine": {
+      "x": 1182,
+      "y": 0,
+      "width": 83.33,
+      "height": 68,
+      "ax": 29.33,
+      "ay": 58
+    },
+    "ping-pong-table": {
+      "x": 0,
+      "y": 118,
+      "width": 123.33,
+      "height": 67.33,
+      "ax": 54.67,
+      "ay": 46
+    },
+    "office-pod": {
+      "x": 124.67,
+      "y": 118,
+      "width": 161.33,
+      "height": 63.33,
+      "ax": 68.67,
+      "ay": 32.67
+    },
+    "foosball-table": {
+      "x": 287.33,
+      "y": 118,
+      "width": 138.67,
+      "height": 61.33,
+      "ax": 62,
+      "ay": 32
+    },
+    "plant": {
+      "x": 427.33,
+      "y": 118,
+      "width": 58.67,
+      "height": 59.33,
+      "ax": 15.33,
+      "ay": 35.33
+    },
+    "sofa-s": {
+      "x": 487.33,
+      "y": 118,
+      "width": 127.33,
+      "height": 54.67,
+      "ax": 58,
+      "ay": 35.33
+    }
+  },
+  "flat": {
+    "rug--186": {
+      "width": 186,
+      "height": 111.6,
+      "light": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"186\" height=\"111.6\" viewBox=\"0 0 186 111.6\">\n<rect x=\"0\" y=\"0\" width=\"186\" height=\"111.6\" fill=\"none\"/>\n<g><g font-family=\"system-ui, sans-serif\"><svg x=\"0\" y=\"0\" width=\"186\" height=\"111.6\" viewBox=\"0 0 200 120\" preserveAspectRatio=\"xMidYMid meet\" overflow=\"visible\"><defs><linearGradient id=\"fl-rug--186-light-0\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fefaec\"/><stop offset=\"1\" stop-color=\"#e5e0d0\"/></linearGradient><radialGradient id=\"fl-rug--186-light-shadow\"><stop offset=\"0\" stop-color=\"#0b1220\" stop-opacity=\"0.3\"/><stop offset=\"0.55\" stop-color=\"#0b1220\" stop-opacity=\"0.2\"/><stop offset=\"1\" stop-color=\"#0b1220\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"100\" cy=\"60\" rx=\"96\" ry=\"56\" fill=\"url(#fl-rug--186-light-0)\" stroke=\"#7f7d74\" stroke-width=\"1.25\" stroke-linejoin=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"84\" ry=\"46\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"60\" ry=\"30\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/></svg></g></g>\n</svg>",
+      "dark": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"186\" height=\"111.6\" viewBox=\"0 0 186 111.6\">\n<rect x=\"0\" y=\"0\" width=\"186\" height=\"111.6\" fill=\"none\"/>\n<g><g font-family=\"system-ui, sans-serif\"><svg x=\"0\" y=\"0\" width=\"186\" height=\"111.6\" viewBox=\"0 0 200 120\" preserveAspectRatio=\"xMidYMid meet\" overflow=\"visible\"><defs><linearGradient id=\"fl-rug--186-dark-0\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4b5462\"/><stop offset=\"1\" stop-color=\"#1b2535\"/></linearGradient><radialGradient id=\"fl-rug--186-dark-shadow\"><stop offset=\"0\" stop-color=\"#0b1220\" stop-opacity=\"0.3\"/><stop offset=\"0.55\" stop-color=\"#0b1220\" stop-opacity=\"0.2\"/><stop offset=\"1\" stop-color=\"#0b1220\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"100\" cy=\"60\" rx=\"96\" ry=\"56\" fill=\"url(#fl-rug--186-dark-0)\" stroke=\"#0f151e\" stroke-width=\"1.25\" stroke-linejoin=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"84\" ry=\"46\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"60\" ry=\"30\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/></svg></g></g>\n</svg>"
+    },
+    "rug--300": {
+      "width": 300,
+      "height": 180,
+      "light": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"180\" viewBox=\"0 0 300 180\">\n<rect x=\"0\" y=\"0\" width=\"300\" height=\"180\" fill=\"none\"/>\n<g><g font-family=\"system-ui, sans-serif\"><svg x=\"0\" y=\"0\" width=\"300\" height=\"180\" viewBox=\"0 0 200 120\" preserveAspectRatio=\"xMidYMid meet\" overflow=\"visible\"><defs><linearGradient id=\"fl-rug--300-light-0\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fefaec\"/><stop offset=\"1\" stop-color=\"#e5e0d0\"/></linearGradient><radialGradient id=\"fl-rug--300-light-shadow\"><stop offset=\"0\" stop-color=\"#0b1220\" stop-opacity=\"0.3\"/><stop offset=\"0.55\" stop-color=\"#0b1220\" stop-opacity=\"0.2\"/><stop offset=\"1\" stop-color=\"#0b1220\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"100\" cy=\"60\" rx=\"96\" ry=\"56\" fill=\"url(#fl-rug--300-light-0)\" stroke=\"#7f7d74\" stroke-width=\"1.25\" stroke-linejoin=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"84\" ry=\"46\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"60\" ry=\"30\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/></svg></g></g>\n</svg>",
+      "dark": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"180\" viewBox=\"0 0 300 180\">\n<rect x=\"0\" y=\"0\" width=\"300\" height=\"180\" fill=\"none\"/>\n<g><g font-family=\"system-ui, sans-serif\"><svg x=\"0\" y=\"0\" width=\"300\" height=\"180\" viewBox=\"0 0 200 120\" preserveAspectRatio=\"xMidYMid meet\" overflow=\"visible\"><defs><linearGradient id=\"fl-rug--300-dark-0\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4b5462\"/><stop offset=\"1\" stop-color=\"#1b2535\"/></linearGradient><radialGradient id=\"fl-rug--300-dark-shadow\"><stop offset=\"0\" stop-color=\"#0b1220\" stop-opacity=\"0.3\"/><stop offset=\"0.55\" stop-color=\"#0b1220\" stop-opacity=\"0.2\"/><stop offset=\"1\" stop-color=\"#0b1220\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"100\" cy=\"60\" rx=\"96\" ry=\"56\" fill=\"url(#fl-rug--300-dark-0)\" stroke=\"#0f151e\" stroke-width=\"1.25\" stroke-linejoin=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"84\" ry=\"46\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"60\" ry=\"30\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/></svg></g></g>\n</svg>"
+    },
+    "rug--220": {
+      "width": 220,
+      "height": 132,
+      "light": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"220\" height=\"132\" viewBox=\"0 0 220 132\">\n<rect x=\"0\" y=\"0\" width=\"220\" height=\"132\" fill=\"none\"/>\n<g><g font-family=\"system-ui, sans-serif\"><svg x=\"0\" y=\"0\" width=\"220\" height=\"132\" viewBox=\"0 0 200 120\" preserveAspectRatio=\"xMidYMid meet\" overflow=\"visible\"><defs><linearGradient id=\"fl-rug--220-light-0\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fefaec\"/><stop offset=\"1\" stop-color=\"#e5e0d0\"/></linearGradient><radialGradient id=\"fl-rug--220-light-shadow\"><stop offset=\"0\" stop-color=\"#0b1220\" stop-opacity=\"0.3\"/><stop offset=\"0.55\" stop-color=\"#0b1220\" stop-opacity=\"0.2\"/><stop offset=\"1\" stop-color=\"#0b1220\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"100\" cy=\"60\" rx=\"96\" ry=\"56\" fill=\"url(#fl-rug--220-light-0)\" stroke=\"#7f7d74\" stroke-width=\"1.25\" stroke-linejoin=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"84\" ry=\"46\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"60\" ry=\"30\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/></svg></g></g>\n</svg>",
+      "dark": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"220\" height=\"132\" viewBox=\"0 0 220 132\">\n<rect x=\"0\" y=\"0\" width=\"220\" height=\"132\" fill=\"none\"/>\n<g><g font-family=\"system-ui, sans-serif\"><svg x=\"0\" y=\"0\" width=\"220\" height=\"132\" viewBox=\"0 0 200 120\" preserveAspectRatio=\"xMidYMid meet\" overflow=\"visible\"><defs><linearGradient id=\"fl-rug--220-dark-0\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4b5462\"/><stop offset=\"1\" stop-color=\"#1b2535\"/></linearGradient><radialGradient id=\"fl-rug--220-dark-shadow\"><stop offset=\"0\" stop-color=\"#0b1220\" stop-opacity=\"0.3\"/><stop offset=\"0.55\" stop-color=\"#0b1220\" stop-opacity=\"0.2\"/><stop offset=\"1\" stop-color=\"#0b1220\" stop-opacity=\"0\"/></radialGradient></defs><ellipse cx=\"100\" cy=\"60\" rx=\"96\" ry=\"56\" fill=\"url(#fl-rug--220-dark-0)\" stroke=\"#0f151e\" stroke-width=\"1.25\" stroke-linejoin=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"84\" ry=\"46\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"60\" ry=\"30\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/><ellipse cx=\"100\" cy=\"60\" rx=\"34\" ry=\"14\" fill=\"none\" stroke=\"#94a3b8\" stroke-width=\"1.5\" opacity=\"0.55\" stroke-linecap=\"round\"/></svg></g></g>\n</svg>"
+    }
+  },
+  "stages": {
+    "wide": [
+      {
+        "key": "bookshelf",
+        "x": 152,
+        "y": 226.8
+      },
+      {
+        "key": "jukebox",
+        "x": 254.8,
+        "y": 234.8
+      },
+      {
+        "key": "arcade-machine",
+        "x": 325.6,
+        "y": 234.8
+      },
+      {
+        "key": "foosball-table",
+        "x": 517.2,
+        "y": 237.6
+      },
+      {
+        "key": "ping-pong-table",
+        "x": 800.6,
+        "y": 234.8
+      },
+      {
+        "key": "fireplace",
+        "x": 1111.2,
+        "y": 232
+      },
+      {
+        "key": "office-pod",
+        "x": 1306.4,
+        "y": 222.6
+      },
+      {
+        "key": "drinks-fridge",
+        "x": 1432.8,
+        "y": 229.2
+      },
+      {
+        "key": "plant",
+        "x": 1492.4,
+        "y": 245.2
+      },
+      {
+        "key": "rug--186",
+        "x": 283,
+        "y": 645.8
+      },
+      {
+        "key": "bookshelf",
+        "x": 144,
+        "y": 494.8
+      },
+      {
+        "key": "coffee-machine",
+        "x": 254.8,
+        "y": 508.4
+      },
+      {
+        "key": "water-cooler",
+        "x": 322.4,
+        "y": 502.8
+      },
+      {
+        "key": "plant",
+        "x": 142.4,
+        "y": 695.2
+      },
+      {
+        "key": "desk-n",
+        "x": 1284,
+        "y": 478.8
+      },
+      {
+        "key": "desk-n",
+        "x": 1388,
+        "y": 478.8
+      },
+      {
+        "key": "plant",
+        "x": 1482.4,
+        "y": 485.2
+      },
+      {
+        "key": "sofa-s",
+        "x": 1348.8,
+        "y": 654
+      },
+      {
+        "key": "plant",
+        "x": 1452.4,
+        "y": 665.2
+      },
+      {
+        "key": "desk-n",
+        "x": 178,
+        "y": 986.8
+      },
+      {
+        "key": "desk-n",
+        "x": 282,
+        "y": 986.8
+      },
+      {
+        "key": "plant",
+        "x": 538.4,
+        "y": 999.2
+      },
+      {
+        "key": "rug--300",
+        "x": 800,
+        "y": 938
+      },
+      {
+        "key": "meeting-table",
+        "x": 799.8,
+        "y": 929.2
+      },
+      {
+        "key": "plant",
+        "x": 1042.4,
+        "y": 999.2
+      },
+      {
+        "key": "water-cooler",
+        "x": 1162.4,
+        "y": 982.8
+      },
+      {
+        "key": "bookshelf",
+        "x": 1338,
+        "y": 964.8
+      }
+    ],
+    "floor": [],
+    "phone": [
+      {
+        "key": "rug--220",
+        "x": 320,
+        "y": 84
+      },
+      {
+        "key": "meeting-table--150",
+        "x": 320,
+        "y": 84.3
+      },
+      {
+        "key": "plant",
+        "x": 160.4,
+        "y": 117.2
+      },
+      {
+        "key": "coffee-machine",
+        "x": 476.8,
+        "y": 118.4
+      }
+    ]
+  }
+}
