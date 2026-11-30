@@ -18,7 +18,7 @@ export function useEditorTools({
   fromSelection: EditorSelectionSlice;
 }) {
   const { embedMode } = fromDocument;
-  const { activeId, setMultiSelectedIds, setSelectedId } = fromSelection;
+  const { setMultiSelectedIds, setSelectedId } = fromSelection;
   // Canvas tool (Pan / Select / Avatar ...). See useCanvasTool: the raw
   // setter serves internal auto-switches, the tracked selectCanvasTool
   // serves the user-facing pickers.
@@ -29,11 +29,9 @@ export function useEditorTools({
     openWalking: enterWalking,
     exitAvatarTool,
     toolBeforeCurrent,
-    keepWalkingTo,
     holdWalking,
   } = useCanvasTool({
     defaultPan: embedMode,
-    tabId: activeId,
   });
 
   // User-facing tool picker. Avatar mode is a non-editing mode, so entering it clears any selection. Wraps the tracked selectCanvasTool so every entry point (palette
@@ -68,7 +66,6 @@ export function useEditorTools({
     canvasTool,
     enterWalking,
     holdWalking,
-    keepWalkingTo,
     pickCanvasTool,
     setCanvasTool,
     shortcutsEnabled,

@@ -96,7 +96,7 @@ Adding one emits `Element·Added·Elevator`. Riding is navigation and is not tra
 - **`packages/document/src/office-wayfinding.ts`**: the drawing (`WAYFINDING_ART.elevator`); a grid office piece.
 - **`apps/editor/lib/wayfinding.ts`**: `floorElevators` / `elevatorName` (names), `spaceFloors` (each tab's
   Elevators and its arrival point), `elevatorExitPoint`. Unit-tested.
-- **`hooks/canvas/useCanvasTool.ts`**: `keepWalkingTo(tabId)` marks the next change of tab as travel.
+- **`app/document/[id]/editor-state/useEditorFollowing.ts`**: `keepWalkingTo(tabId)` marks the next change of tab as travel, so the tab-entry fit leaves the landing alone (every change of tab keeps Avatar mode).
 - **Floors not opened yet**: `WayTab.loaded` (from the editor's `loadedTabIds`, through Canvas's
   `portalTabsLoaded`) marks a floor whose elements are real; `ElevatorPanel` calls `wayfinding.actions.loadFloors`
   (Canvas's `onLoadPortalTabs`, the editor's `loadAllTabs`) on opening when any floor is not, and `spaceFloors`

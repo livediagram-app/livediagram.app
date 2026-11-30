@@ -20,6 +20,8 @@ import type { AvatarSnapshot, HeldDrink, PlayingReaction, WalkRects } from './av
 
 /** How long a travel's landing stays the entry's start (a tab switch re-entering the walk soon after). */
 const ARRIVAL_FRESH_MS = 4000;
+/** How long a walk on to a tab still loading waits for its pieces before it stays where it arrived. */
+const TAB_LOAD_WAIT_MS = 5000;
 
 /**
  * How long after landing on the pad the character waves hello (docs/specs/009-elements/avatar-pad.md "A wave on
@@ -263,6 +265,33 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   useEffect(() => {
     enterOrLeave(active);
   }, [active]);
+  // Walking on to another tab (the tab bar, a tab link; avatar-mode.md "Changing tab") is a fresh arrival there: the
+  // spot on the tab you left could be inside a wall or a chair here, so the character arrives as any entry does (its
+  // Avatar Pad, else the middle of the view). A travel's landing (a lift, the stairs) still wins, as it arrives with
+  // the switch.
+  // A tab still loading has no pieces yet: the arrival runs again as they come, so it still lands on the pad.
+  const keyRef = useRef(resumeKey);
+  const awaitingRef = useRef(0);
+  const arriveOnNewTab = useEffectEvent(() => {
+    if (!activeRef.current) return;
+    enterOrLeave(false);
+    leftOnRef.current = undefined;
+    posRef.current = null;
+    enterOrLeave(true);
+    awaitingRef.current = elements.length === 0 ? performance.now() : 0;
+  });
+  useEffect(() => {
+    if (keyRef.current === resumeKey) return;
+    keyRef.current = resumeKey;
+    arriveOnNewTab();
+  }, [resumeKey]);
+  const loaded = elements.length > 0;
+  useEffect(() => {
+    const since = awaitingRef.current;
+    if (!loaded || since === 0) return;
+    awaitingRef.current = 0;
+    if (performance.now() - since < TAB_LOAD_WAIT_MS) arriveOnNewTab();
+  }, [loaded]);
   // Build the route grid while the browser is idle after the walls change (docs/specs/008-canvas/avatar-mode.md
   // "Finding the way"), so the next click routes at once: ~13 ms on a 100-room board, once per change, never per frame.
   const prebuild = useEffectEvent(() => {

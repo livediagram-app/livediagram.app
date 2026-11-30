@@ -15,7 +15,6 @@ import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { boundsOfElements } from '@liveworkspace/workbench/lib/changeset-reveals';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorSelectionSlice } from './useEditorSelection';
-import type { EditorToolsSlice } from './useEditorTools';
 import type { EditorCollaborationSlice } from './useEditorCollaboration';
 import type { EditorPersistenceSlice } from './useEditorPersistence';
 import type { EditorRoomSlice } from './useEditorRoom';
@@ -28,7 +27,6 @@ import type { EditorViewportSlice } from './useEditorViewport';
 export function useEditorFollowing({
   fromDocument,
   fromSelection,
-  fromTools,
   fromCollaboration,
   fromPersistence,
   fromRoom,
@@ -37,7 +35,6 @@ export function useEditorFollowing({
 }: {
   fromDocument: EditorDocumentSlice;
   fromSelection: EditorSelectionSlice;
-  fromTools: EditorToolsSlice;
   fromCollaboration: EditorCollaborationSlice;
   fromPersistence: EditorPersistenceSlice;
   fromRoom: EditorRoomSlice;
@@ -46,7 +43,6 @@ export function useEditorFollowing({
 }) {
   const { hydrated, loadedTabIds, warmTabId, selfParticipant, toast } = fromDocument;
   const { activeId, setActiveId } = fromSelection;
-  const { keepWalkingTo } = fromTools;
   const {
     followerIds,
     followingRef,
@@ -137,11 +133,10 @@ export function useEditorFollowing({
   // fit-to-screen below leaves it alone (it runs a frame later and would
   // otherwise snap the view straight back off the element).
   const skipTabFitRef = useRef<string | null>(null);
-  // Travel to another tab (a Portal, an Elevator, the Directory's Go) keeps Avatar mode and lands already aimed: the
-  // tab-entry fit leaves it alone, and the walk's camera centres the character at 100% (avatar-mode.md "Changing tab").
+  // Travel to another tab (a Portal, an Elevator, the Directory's Go) lands already aimed: the tab-entry fit leaves it
+  // alone, and the walk's camera centres the character (avatar-mode.md "Changing tab").
   const travelKeepingWalk = (tabId: string) => {
     skipTabFitRef.current = tabId;
-    keepWalkingTo(tabId);
   };
 
   // Bring Focus (docs/specs/012-collaboration/bring-focus.md): the invitation somebody else's press leaves on

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_AVATAR_CONFIG } from '../config';
 import type { AvatarPoint } from '../walk';
@@ -104,5 +104,73 @@ describe('useAvatarWalk coming back from a detour', () => {
 
   it('lands on the pad on another tab', () => {
     expect(detour('tab-b')).not.toEqual({ x: 200, y: 300 });
+  });
+});
+
+// Walking on to another tab (avatar-mode.md "Changing tab"): the mode stays on, and the character arrives as a fresh
+// entry there (the new tab's pad), never at the spot it held on the tab it left; a lift's landing still wins.
+describe('useAvatarWalk walking on to another tab', () => {
+  type Props = { resumeKey: string; withPad: boolean };
+  function onTabs() {
+    return renderHook(
+      ({ resumeKey, withPad }: Props) =>
+        useAvatarWalk({
+          active: true,
+          config: DEFAULT_AVATAR_CONFIG,
+          onToggleGender: vi.fn(),
+          elements: withPad ? [PAD] : [],
+          mainRef: { current: node(rect(0, 0, 1000, 800)) },
+          wrapperRef: { current: node(rect(0, 0, 1000, 800)) },
+          viewportOffset: { x: 0, y: 0 },
+          viewportZoom: 1,
+          setViewportOffset: vi.fn(),
+          spawnAtRef: { current: withPad ? null : { x: 200, y: 300 } },
+          resumeKey,
+        }),
+      { initialProps: { resumeKey: 'tab-a', withPad: false } },
+    );
+  }
+
+  it("arrives on the new tab's pad, not where it stood on the last one", () => {
+    const hook = onTabs();
+    expect(hook.result.current.readPos()).toEqual({ x: 200, y: 300 });
+    hook.rerender({ resumeKey: 'tab-b', withPad: true });
+    const at = hook.result.current.readPos()!;
+    expect(at).not.toEqual({ x: 200, y: 300 });
+    expect(at.x).toBeGreaterThan(PAD.x);
+    expect(at.x).toBeLessThan(PAD.x + PAD.width);
+  });
+
+  it("keeps a lift's landing", () => {
+    const hook = onTabs();
+    act(() => hook.result.current.teleportTo({ x: 420, y: 260 }, undefined, true));
+    hook.rerender({ resumeKey: 'tab-b', withPad: true });
+    expect(hook.result.current.readPos()).toEqual({ x: 420, y: 260 });
+  });
+});
+
+describe('useAvatarWalk walking on to a tab still loading', () => {
+  it('lands on its pad once its pieces arrive', () => {
+    const hook = renderHook(
+      ({ resumeKey, elements }: { resumeKey: string; elements: (typeof PAD)[] }) =>
+        useAvatarWalk({
+          active: true,
+          config: DEFAULT_AVATAR_CONFIG,
+          onToggleGender: vi.fn(),
+          elements,
+          mainRef: { current: node(rect(0, 0, 1000, 800)) },
+          wrapperRef: { current: node(rect(0, 0, 1000, 800)) },
+          viewportOffset: { x: 0, y: 0 },
+          viewportZoom: 1,
+          setViewportOffset: vi.fn(),
+          resumeKey,
+        }),
+      { initialProps: { resumeKey: 'tab-a', elements: [] as (typeof PAD)[] } },
+    );
+    hook.rerender({ resumeKey: 'tab-b', elements: [] });
+    hook.rerender({ resumeKey: 'tab-b', elements: [PAD] });
+    const at = hook.result.current.readPos()!;
+    expect(at.x).toBeGreaterThan(PAD.x);
+    expect(at.x).toBeLessThan(PAD.x + PAD.width);
   });
 });
