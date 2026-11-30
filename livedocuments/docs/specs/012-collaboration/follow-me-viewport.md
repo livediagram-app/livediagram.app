@@ -18,6 +18,8 @@ move the audience to the pointer.
 
 A new **`viewport` RoomOp**: `{ kind: 'viewport', tabId, pan: {x, y}, zoom, size?: {width, height} }`. `size` is the sender's canvas; Follow Me does not use it.
 
+A `viewport` is presence from any share level, so it is checked (`parseViewport`, `@liveworkspace/api-schema/viewport`, one copy for every product) where the room relays it and again where a screen applies it: a `tabId` of 1 to 128 characters, a finite `pan`, and a finite `zoom` above 0. One that fails reaches nobody, so a malformed camera never sends a follower's canvas to a blank view or stops their editor. A `size` that is not two positive sides up to 100,000 px is left out, read as unknown.
+
 Ephemeral presence exactly like `cursor` / `laser`: throttled, never
 logged, never ordered (no `seq`), never replayed to a reconnecting client.
 

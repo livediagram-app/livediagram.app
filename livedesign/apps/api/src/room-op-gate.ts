@@ -2,6 +2,7 @@
 // role gate as one pure decision, so every rule is testable without a socket. The room acts on the answer.
 import { isPresenceOpKind, isSystemOpKind, parseStoredLevel } from '@livedesign/api-schema';
 import { scopedSenderMayRelay } from './room-scope';
+import { parseViewport } from '@liveworkspace/api-schema/viewport';
 
 type OpGate =
   /** Never relayed, never answered. */
@@ -73,6 +74,9 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   if (!scopedSenderMayRelay(op, sender.tabScope)) return DROP;
   // From anyone: a tab op's payload keeps to the tab it names.
   if (!keepsToItsTab(op)) return DROP;
+  // A camera (docs/specs/012-collaboration/follow-me-viewport.md): presence from any level, which a follower applies
+  // to its own view, so a malformed one (a zoom of 0 or a string, no pan) reaches nobody.
+  if (opKind === 'viewport' && !parseViewport(op)) return DROP;
   const presence = isPresenceOpKind(opKind);
   // The level ladder (docs/specs/013-workspace/share-roles.md): presence from anyone; a Participant's `el` op
   // goes through the participant content rule and never relays as sent; everything else needs an Editor.
