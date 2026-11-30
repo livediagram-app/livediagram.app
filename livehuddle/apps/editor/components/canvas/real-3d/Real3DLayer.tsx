@@ -17,15 +17,16 @@ import { idleScreen } from '@/lib/real-3d/idle-screen-logo';
 import { posterEntries, usePosterPictures } from './usePosterPictures';
 import { seatSurface } from '@/lib/real-3d/seat-surface';
 import { placingPiece } from '@/lib/real-3d/placing-piece';
+import { heldWallsMemo } from '@/lib/real-3d/held-up-walls';
 import { pieceFacing } from '@livehuddle/document';
 import { setModelFootprints } from '@livehuddle/avatar/office-geometry';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import * as THREE from 'three';
 import type { Element } from '@livehuddle/document';
-import { spaceWalls } from '@/lib/space-3d/space-3d-walls';
-import { spaceRoofs, roofOver } from '@/lib/space-3d/space-3d-roofs';
-import { cutAwayIds, frontWallIds, spaceRooms } from '@/lib/space-3d/space-3d-cutaway';
+import { useSceneShell } from './useSceneShell';
+import { roofOver } from '@/lib/space-3d/space-3d-roofs';
+import { cutAwayIds, frontWallIds } from '@/lib/space-3d/space-3d-cutaway';
 import { space3DTiltNow } from '@/lib/space-3d/space-3d-preference';
 import { wallHeldPieces } from '@/lib/real-3d/wall-held-pieces';
 import { clipMatrix, scaleZ } from '@/lib/real-3d/projection';
@@ -37,6 +38,7 @@ import { RISE } from '@/lib/real-3d/models/kit';
 import { grassKey, onLawn } from '@/lib/real-3d/scene-grass';
 import { SceneMovers, useMoverRuns } from './scene-movers';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
+import { openingsOf } from '@/lib/real-3d/opening-bounds';
 import { setReal3DModels } from '@/lib/real-3d/real-3d-pick';
 import { installScenePicking } from './scene-picking';
 import { lookKey, type CharacterLook } from '@/lib/real-3d/character';
@@ -133,14 +135,8 @@ export default function Real3DLayer({
     [moving, frozen, elements],
   );
   const wallBase = frozen && wallMoved ? frozen : elements;
-  // Lawns grow real blades (grass-field.ts) in place of the stood-up rows of the old view.
-  // Walls, roofs and rooms kept by their content, so a board change that moves no wall (a piece dragged, a note
-  // typed) keeps the same ones and rebuilds none of them.
-  const wallsKey = useMemo(
-    () => JSON.stringify(spaceWalls(wallBase).filter((w) => w.kind !== 'grass')),
-    [wallBase],
-  );
-  const walls = useMemo(() => JSON.parse(wallsKey) as ReturnType<typeof spaceWalls>, [wallsKey]);
+  // Walls, roofs and rooms kept by their content (useSceneShell.ts).
+  const { walls, roofs, rooms } = useSceneShell(wallBase, grassFloor);
   // The blades take the lawn's colour as the floor draws it on this paper (light or dark), so they regrow with it.
   const surface = useCanvasSurface();
   // The latest board and paper, for effects that run on their own keys (the grass, a press's floor piece).
@@ -153,13 +149,6 @@ export default function Real3DLayer({
   // The roads the cars drive on (road.md "Traffic") and water and transport's runs, read by the frame loop.
   const moverRuns = useMoverRuns(elements);
   const lawnKey = useMemo(() => `${surface}|${grassKey(elements)}`, [elements, surface]);
-  const roofsKey = useMemo(
-    () => JSON.stringify(spaceRoofs(wallBase, { grassFloor })),
-    [wallBase, grassFloor],
-  );
-  const roofs = useMemo(() => JSON.parse(roofsKey) as ReturnType<typeof spaceRoofs>, [roofsKey]);
-  const roomsKey = useMemo(() => JSON.stringify(spaceRooms(wallBase)), [wallBase]);
-  const rooms = useMemo(() => JSON.parse(roomsKey) as ReturnType<typeof spaceRooms>, [roomsKey]);
 
   // The Posters' pictures, quads of their own over their frames (poster-pictures.ts).
   const posters = usePosterPictures(() => engineRef.current?.scene ?? null, pictureSource);
@@ -238,7 +227,11 @@ export default function Real3DLayer({
       if (screensRef.current === lit) screensRef.current = null;
     });
     disposers.push(installScenePicking(e.camera, canvas, piecesBuilt, () => elementsRef.current));
-    setReal3DModels(new Map(piecesBuilt.bounds.map((b) => [b.id, b])));
+    // A Door's and a Window's opening stand in for a model, so the selection toolbar sits above the opening rather than
+    // on it (lib/real-3d/opening-bounds.ts).
+    setReal3DModels(
+      new Map([...openingsOf(elements), ...piecesBuilt.bounds].map((b) => [b.id, b] as const)),
+    );
     disposers.push(() => setReal3DModels(new Map()));
     // A piece a gesture changes is lifted out of this geometry (piece-lift.ts).
     const lift = pieceLifter(pieces.group, piecesBuilt, grounding, e.mats);
@@ -279,7 +272,7 @@ export default function Real3DLayer({
   // The Focus Lights' domes and the Room Signs' lamps, each written when a status changes (useSceneFocusLights.ts).
   useSceneStatusLights(engineRef, pieceBase);
   usePlacingPreview(engineRef, canvasRef, staticRef, elements, walls);
-  const grassRef = useSceneGrass(engineRef, elementsRef, surfaceRef, lawnKey);
+  const grassRef = useSceneGrass(engineRef, elementsRef, surfaceRef, lawnKey, wallMoved);
   // The birds, pigeons, butterflies and ducks out of doors (wildlife.md), found again only when their places change.
   const wildRef = useSceneWildlife(engineRef, elements, tabId, grassFloor);
   // The time of day, the weather and the windows' views (sky-and-weather.md).
@@ -309,6 +302,8 @@ export default function Real3DLayer({
     // The cars, water and transport's movers and the wildlife, each built when first needed (scene-movers.ts).
     const movers = new SceneMovers(scene, canvas, moverRuns, wildRef);
     let selfFeet: { x: number; y: number } | null = null;
+    // The walls a selected Door or Window holds up, found again only as the walls or the selection change.
+    const heldWalls = heldWallsMemo();
     // Each piece's moment seen so far, so a new one (its seq grew) starts its 3D answer.
     const seenSeq = new Map<string, number>();
     for (const [id, p] of latestMoments()) seenSeq.set(id, p.seq);
@@ -599,6 +594,10 @@ export default function Real3DLayer({
           };
           for (const id of cutAwayIds(walls, at, turnRef.current, rooms, tilt)) cut.add(id);
         }
+        // A selected Door or Window keeps the wall it stands in standing while editing, so it is seen, not only its
+        // box (lib/real-3d/held-up-walls.ts).
+        if (!self && selectionStore)
+          for (const id of heldWalls(walls, selectionStore.get())) cut.delete(id);
         // A sight line from your head to the camera: whatever wall or roof it passes through is in your way.
         let reach = 0;
         if (focus) {
@@ -766,7 +765,19 @@ export default function Real3DLayer({
       movers.dispose();
       shadowGeo.dispose();
     };
-  }, [engineRef, grassRef, wildRef, skyRef, moverRuns, walls, roofs, rooms, posters, wallScreens]);
+  }, [
+    engineRef,
+    grassRef,
+    wildRef,
+    skyRef,
+    moverRuns,
+    walls,
+    roofs,
+    rooms,
+    posters,
+    wallScreens,
+    selectionStore,
+  ]);
 
   return (
     <>

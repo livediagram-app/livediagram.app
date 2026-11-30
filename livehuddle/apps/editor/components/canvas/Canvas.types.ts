@@ -302,6 +302,12 @@ export type CanvasProps = {
   // Touch-friendly fallback for right-click: a SelectionPopover
   // ellipsis button opens the same context menu under the cursor.
   onOpenElementContextMenu?: (elementId: string, screenX: number, screenY: number) => void;
+  // The selection toolbar's settings button: the element's own settings, laid open in their dialog
+  // (docs/specs/008-canvas/canvas-and-palette.md "Selection popover"). An Editor's alone.
+  onOpenElementTools?: (elementId: string) => void;
+  // The selection toolbars' Rotate Left and Rotate Right (docs/specs/009-elements/furniture-facing.md "A turn"): a quarter
+  // turn of every selected piece that turns. An Editor's alone; absent, no buttons.
+  onTurnSelected?: (quarters: number) => void;
   // The visitor name prompt (IdentityPrompt).
   showIdentityPrompt: boolean;
   // The name tray: a guest visitor's name, defaulted, with Change Name and Keep It (first-edit.md).

@@ -12,7 +12,8 @@
 import { useSelectionOf } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
 import { EMPTY_SELECTION, type Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useCallback, useMemo } from 'react';
-import { isBoxed, turnsWithFacing } from '@livehuddle/document';
+import { isBoxed } from '@livehuddle/document';
+import { turnsAQuarter } from '@/lib/quarter-turn';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
@@ -110,10 +111,7 @@ export function useEditorCommands(open: boolean): {
   const selectionTurns =
     selectionCount > 0 &&
     activeTab.elements.some(
-      (el) =>
-        (isMulti ? multiSelectedIds.has(el.id) : el.id === selectedId) &&
-        el.type === 'shape' &&
-        turnsWithFacing(el.shape),
+      (el) => (isMulti ? multiSelectedIds.has(el.id) : el.id === selectedId) && turnsAQuarter(el),
     );
   const marker = single?.type === 'shape' ? (single.marker ?? null) : null;
   const hasAnimation =

@@ -157,7 +157,11 @@ function placeWallPiece(
         const along = sign * step * k;
         const moved = { ...copy, x: source.x + ux * along, y: source.y + uy * along };
         const snapped = snapDoorToWall(moved, elements);
-        if (wallUnder(snapped, elements) && !clashes(snapped, elements, copy.id)) return snapped;
+        // Taken only where it was put: the snap slides one landing on another Door or Window clear of it
+        // (snapDoorToWall), which may be past it on this side when the other side is nearer.
+        const stayed = Math.hypot(snapped.x - moved.x, snapped.y - moved.y) < 2;
+        if (stayed && wallUnder(snapped, elements) && !clashes(snapped, elements, copy.id))
+          return snapped;
       }
     }
   }

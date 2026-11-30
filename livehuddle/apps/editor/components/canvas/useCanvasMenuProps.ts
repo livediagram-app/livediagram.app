@@ -26,6 +26,7 @@ export function useCanvasMenuProps(
   | 'onMultiContextMenu'
   | 'onOpenMultiContextMenu'
   | 'onOpenElementContextMenu'
+  | 'onOpenElementTools'
   | 'onCanvasContextMenu'
 > {
   const { facilitator, isReadOnly, lockedByOther, remoteSelectionsByElement, setContextMenu } =
@@ -109,6 +110,18 @@ export function useCanvasMenuProps(
               ? null
               : { mode: 'element', elementId: id, x: sx, y: sy },
           ),
+    // The toolbar's settings button: straight to the element's own settings dialog, no menu row between
+    // (canvas-and-palette.md "Selection popover").
+    onOpenElementTools: isReadOnly
+      ? undefined
+      : (elementId) => {
+          const node = document.querySelector(elementSelector(elementId));
+          const at =
+            node instanceof HTMLElement
+              ? elementMenuAnchor(node.getBoundingClientRect())
+              : { x: 0, y: 0 };
+          setContextMenu({ mode: 'element', elementId, x: at.x, y: at.y, tools: true });
+        },
     onCanvasContextMenu: isReadOnly
       ? undefined
       : (sx, sy) =>

@@ -45,21 +45,30 @@ describe('the facing setter', () => {
 });
 
 describe('a quarter turn', () => {
-  it('turns each piece about its own centre, in one change', () => {
+  it('turns the pieces as one about their middle, in one change, and back again', () => {
     const sofa = { ...createShape('sofa', 0, 0), id: 'sofa' } as Element;
     const lockers = { ...createShape('lockers', 500, 0), id: 'lockers' } as Element;
     const plant = { ...createShape('plant', 900, 0), id: 'plant' } as Element;
     const h = useTurnSetup([sofa, lockers, plant], ['sofa', 'lockers', 'plant']);
+    const middle = (el: ShapeElement) => ({ x: el.x + el.width / 2, y: el.y + el.height / 2 });
     h.turnSelected(1);
     expect(h.state.commits).toBe(1);
     const [s, l, p] = h.state.els as ShapeElement[];
     expect(s).toHaveProperty('chairFacing', 'e');
     expect(l).toHaveProperty('chairFacing', 'e');
     expect(p).toBe(plant);
-    const was = sofa as ShapeElement;
-    expect(s!.x + s!.width / 2).toBeCloseTo(was.x + was.width / 2);
+    // Side by side before, one above the other now: the sofa's offset from the lockers turned a quarter clockwise.
+    const before = {
+      x: middle(sofa as ShapeElement).x - middle(lockers as ShapeElement).x,
+      y: middle(sofa as ShapeElement).y - middle(lockers as ShapeElement).y,
+    };
+    expect(middle(s!).x - middle(l!).x).toBeCloseTo(-before.y);
+    expect(middle(s!).y - middle(l!).y).toBeCloseTo(before.x);
     h.turnSelected(-1);
-    expect(h.state.els[0]).toHaveProperty('chairFacing', 'n');
+    const back = h.state.els[0] as ShapeElement;
+    expect(back).toHaveProperty('chairFacing', 'n');
+    expect(middle(back).x).toBeCloseTo(middle(sofa as ShapeElement).x);
+    expect(middle(back).y).toBeCloseTo(middle(sofa as ShapeElement).y);
   });
 
   it('changes nothing when nothing turns', () => {

@@ -75,7 +75,8 @@ export class SelectionMarks {
     const key =
       bounds
         .map(
-          (b) => `${b.id}:${b.f.cx},${b.f.cy},${b.f.yaw},${b.x0},${b.x1},${b.y0},${b.y1},${b.z1}`,
+          (b) =>
+            `${b.id}:${b.f.cx},${b.f.cy},${b.f.yaw},${b.x0},${b.x1},${b.y0},${b.y1},${b.z0 ?? 0},${b.z1}`,
         )
         .join('|') +
       '#' +
@@ -113,7 +114,8 @@ export class SelectionMarks {
       const x1 = b.x1 + pad;
       const y0 = b.y0 - pad;
       const y1 = b.y1 + pad;
-      const z0 = 0.5;
+      // From the floor, or from a window's sill.
+      const z0 = Math.max(0.5, (b.z0 ?? 0) - pad);
       const z1 = Math.max(b.z1, 2) + pad;
       const corners = [
         [x0, y0],

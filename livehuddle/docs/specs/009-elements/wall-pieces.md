@@ -32,18 +32,30 @@ other places").
   sight line passes over a cut wall for it, and of the faces turned toward the camera it takes only those of
   standing walls (any face when no standing one is left).
 - **Moving one** snaps it the same way when the drag ends, so it slides from wall to wall.
+- **It rides its wall** (QA 2026-11-29: a Screen on a room's right wall stood in the middle of the room once the room
+  was widened): resizing a box Room carries each wall piece on a wall the resize moves with that wall, across by the
+  wall's move and along at the same fraction of the wall's length, kept inside it, as its Doors and Windows are
+  (`hungPiecesFollowRooms` in `@livehuddle/document`, run with `doorsFollowRooms`). A drawn or turned room's pieces stay
+  where they are.
 - **Never over another** (the owner, 2026-11-28: posters dropped on an occupied wall stacked): a wall piece placed
   (a click, a drop from the palette, a drawn box) or let go after a drag where another wall piece already hangs on
   the same wall face, overlapping it, slides along that face to the nearest free spot, as Add Another Room Sign
   passes over a taken spot ([Screen and Room Sign](screen-and-room-sign.md#room-sign)): the free spots tried are just
   past each piece already on the face (a 12 px gap), kept inside the wall's run, and the one nearest where it was let
-  go wins. With no free spot on the face it stays where it landed. Only on release: mid-drag it follows the pointer
+  go wins. A Door or a Window in that wall takes its stretch the same way, so a piece never hangs over a doorway or
+  the glass (QA 2026-11-29: a Screen dropped on a back wall hung over the room's door). With no free spot on the face
+  it stays where it landed. Only on release: mid-drag it follows the pointer
   over the others, and settles once when let go (`freeWallSpot` in `@livehuddle/document`). The preview while
   placing shows the spot it settles on. A paste or a duplicate keeps its place.
+- **Read on the face it was put on** (QA 2026-11-29: a Screen snapped onto a back wall deep in a corner was read as
+  hung on the side wall beside it, cut down in Edit, and vanished as it was dropped): a piece flush where the snap puts
+  a piece on a face belongs to that face, however near another wall it stands.
 - **One already on a wall stays where it is**: its middle along the wall and its edge within 24 px of the wall's
   face (or anywhere on a back wall's standing face), on the room's side of it.
 - **No wall on the board**: it is placed where it was dropped, as before.
-- The preview while placing shows where it will land.
+- The preview while placing shows where it will land, hung as it will hang: flat on a back wall, edge on against a
+  side wall (QA 2026-11-29: a Dartboard's preview floated face on beside a side wall it then hung on edge on). The
+  pointer's snap dot and its alignment guides step aside for a wall piece, which never lands under the pointer.
 
 ## Templates
 

@@ -4,6 +4,12 @@ import { FloatingTitle } from '@liveworkspace/workbench/components/chrome/Floati
 import { DuplicateIcon, LockIcon, TrashIcon, HoverCard } from '@livehuddle/ui';
 import { EllipsisIcon } from '@liveworkspace/workbench/components/canvas/selection-popover-icons';
 import { ImageGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
+import {
+  lucideRotateCcw,
+  lucideRotateCw,
+  lucideSlidersHorizontal,
+} from '@liveworkspace/icons/lucide';
+import { lucideGlyph } from '@liveworkspace/ui';
 import { Divider, PopoverButton } from '@/components/canvas/SelectionPopoverButton';
 import type { Rect } from '@livehuddle/document';
 
@@ -29,6 +35,14 @@ type SelectionPopoverProps = {
   // Editor's alone; `pictureLabel` says Choose or Change.
   onChoosePicture?: () => void;
   pictureLabel?: string;
+  // A piece that turns (docs/specs/009-elements/furniture-facing.md "A turn"): a quarter turn, -1 Rotate Left and +1 Rotate
+  // Right, one press each (the owner, 2026-11-29: "rotating is annoying atm, I have to go into a menu and then sub
+  // menu"). Omitted for anything that does not turn.
+  onTurn?: (quarters: -1 | 1) => void;
+  // The element's own settings (its type, a room's walls and floor, a screen's source), laid open in their dialog in
+  // one press. Omitted when it has none beyond its facing, which the turn buttons cover. `settingsLabel` names it.
+  onOpenSettings?: () => void;
+  settingsLabel?: string;
   // Small caption above (or below) the toolbar naming what's selected
   // ("Selected Square", "Selected Element").
   title?: string;
@@ -51,6 +65,9 @@ type SelectionPopoverProps = {
 // felt visually cramped). `compact` callers (no "+" showing) drop to
 // 16 px since there's no plus button to clear.
 const GAP_DEFAULT = 48;
+const SettingsIcon = lucideGlyph(lucideSlidersHorizontal, 16);
+const TurnLeftIcon = lucideGlyph(lucideRotateCcw, 16);
+const TurnRightIcon = lucideGlyph(lucideRotateCw, 16);
 const GAP_COMPACT = 16;
 
 export function SelectionPopover({
@@ -63,6 +80,9 @@ export function SelectionPopover({
   onOpenContextMenu,
   onChoosePicture,
   pictureLabel = 'Choose Picture',
+  onTurn,
+  onOpenSettings,
+  settingsLabel = 'Settings',
   compact = false,
   suspended = false,
   title,
@@ -123,28 +143,35 @@ export function SelectionPopover({
           data-testid="selection-popover-strip"
           className="isolate -my-1.5 flex touch-pan-x items-center gap-1 overflow-x-auto overscroll-x-contain py-1.5 [scrollbar-width:none]"
         >
-          {showMore && onOpenContextMenu ? (
+          {onOpenSettings ? (
             <>
-              <HoverCard title="More" description="Open the element menu.">
-                <button
-                  ref={ellipsisRef}
-                  // A stable id: this toolbar unmounts while the element menu it opens is up, and
-                  // the menu's Escape finds it again by id (docs/specs/004-interface-design/menus.md).
-                  id="selection-more-actions"
-                  type="button"
-                  data-context-menu-trigger
-                  onClick={() => {
-                    const rect = ellipsisRef.current?.getBoundingClientRect();
-                    if (!rect) return;
-                    onOpenContextMenu(rect.left, rect.bottom);
-                  }}
-                  aria-label="More actions"
-                  aria-haspopup="dialog"
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-                >
-                  <EllipsisIcon />
-                </button>
-              </HoverCard>
+              <PopoverButton
+                label={settingsLabel}
+                description="Everything this piece has of its own, in one place."
+                onClick={onOpenSettings}
+              >
+                <SettingsIcon />
+              </PopoverButton>
+              <Divider />
+            </>
+          ) : null}
+
+          {onTurn ? (
+            <>
+              <PopoverButton
+                label="Rotate Left"
+                description="Turn it a quarter anticlockwise. Shift+R."
+                onClick={() => onTurn(-1)}
+              >
+                <TurnLeftIcon />
+              </PopoverButton>
+              <PopoverButton
+                label="Rotate Right"
+                description="Turn it a quarter clockwise. R."
+                onClick={() => onTurn(1)}
+              >
+                <TurnRightIcon />
+              </PopoverButton>
               <Divider />
             </>
           ) : null}
@@ -198,6 +225,32 @@ export function SelectionPopover({
                   className="flex h-8 w-8 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <TrashIcon />
+                </button>
+              </HoverCard>
+            </>
+          ) : null}
+
+          {showMore && onOpenContextMenu ? (
+            <>
+              {showDelete ? <Divider /> : null}
+              <HoverCard title="More" description="Open the element menu.">
+                <button
+                  ref={ellipsisRef}
+                  // A stable id: this toolbar unmounts while the element menu it opens is up, and
+                  // the menu's Escape finds it again by id (docs/specs/004-interface-design/menus.md).
+                  id="selection-more-actions"
+                  type="button"
+                  data-context-menu-trigger
+                  onClick={() => {
+                    const rect = ellipsisRef.current?.getBoundingClientRect();
+                    if (!rect) return;
+                    onOpenContextMenu(rect.left, rect.bottom);
+                  }}
+                  aria-label="More actions"
+                  aria-haspopup="dialog"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  <EllipsisIcon />
                 </button>
               </HoverCard>
             </>

@@ -32,6 +32,7 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
       { keys: ['⌘', 'D'], label: 'Duplicate Selection' },
       { keys: ['⌘', 'A'], label: 'Select All' },
       { keys: ['Del', '/  ⌫'], label: 'Delete Selection' },
+      { keys: ['R'], label: 'Rotate Right  (Shift: Rotate Left)' },
     ],
   },
   {

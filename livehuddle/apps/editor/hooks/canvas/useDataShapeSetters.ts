@@ -1,9 +1,8 @@
 import {
   type ChairFacing,
   type Element,
-  turnsWithFacing,
   turnPiece,
-  turnPieceBy,
+  doorsFollowRooms,
   type ShapeElement,
   type RoomDoor,
   type RoomFloor,
@@ -15,6 +14,7 @@ import {
   type ScreenSource,
 } from '@livehuddle/document';
 import { track } from '@/lib/telemetry';
+import { turnGroup, turnsAQuarter } from '@/lib/quarter-turn';
 import { shapeTelemetryToken } from '@/lib/element-telemetry';
 import { makeShapePatcher } from '@/hooks/canvas/shape-patcher';
 import { corridorDoorsNotice } from '@/lib/corridor-doors-notice';
@@ -43,19 +43,35 @@ export function useDataShapeSetters({
   // the element menu, or a quarter turn from the Rotate buttons, the command palette or a multi-selection. Each piece
   // turns about its own centre, its box taking the turned drawing's proportions; a piece that does not turn stays as
   // it is. One change, so one undo step, reported once under the first piece turned.
-  const turnSelection = (turn: (el: ShapeElement) => ShapeElement) => {
+  // True when something turned, so the R key is taken only by a selection holding a piece that turns.
+  const turnSelection = (turn: (el: ShapeElement) => ShapeElement): boolean => {
     const ids = currentSelectionIds();
-    if (ids.size === 0) return;
-    const turns = (el: Element): el is ShapeElement =>
-      ids.has(el.id) && el.type === 'shape' && turnsWithFacing(el.shape);
+    if (ids.size === 0) return false;
+    const turns = (el: Element): el is ShapeElement => ids.has(el.id) && turnsAQuarter(el);
     const first = elements().find(turns);
-    if (!first) return;
-    commit((els) => els.map((el) => (turns(el) ? turn(el) : el)));
+    if (!first) return false;
+    // A turned Corridor carries the Doors and Windows on its walls (corridor.md "Doors snap onto them").
+    commit((els) =>
+      doorsFollowRooms(
+        els,
+        els.map((el) => (turns(el) ? turn(el) : el)),
+      ),
+    );
     track('Element', 'Changed', shapeTelemetryToken(first.shape));
+    return true;
   };
-  const setChairFacingSelected = (facing: ChairFacing) =>
+  const setChairFacingSelected = (facing: ChairFacing) => {
     turnSelection((el) => turnPiece(el, facing));
-  const turnSelected = (quarters: number) => turnSelection((el) => turnPieceBy(el, quarters));
+  };
+  // Several pieces turn as one, about their middle, so a set keeps its shape (quarter-turn.ts `turnGroup`).
+  const turnSelected = (quarters: number) => {
+    const ids = currentSelectionIds();
+    const group = turnGroup(
+      elements().filter((el): el is ShapeElement => el.type === 'shape' && ids.has(el.id)),
+      quarters,
+    );
+    return turnSelection((el) => group.get(el.id) ?? el);
+  };
 
   // Room (docs/specs/009-elements/office.md "Room"): which wall the doorway is in.
   const setRoomDoorSelected = makeShapePatcher({

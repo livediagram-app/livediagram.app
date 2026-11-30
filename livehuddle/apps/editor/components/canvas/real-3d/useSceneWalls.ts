@@ -2,7 +2,7 @@
 // each wall standing and cut down, the doors in its doorways and each roof, built only when they change; and the aim
 // of a wall piece at the wall the pointer is over (wall-aim.ts).
 
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import { roofMesh } from '@/lib/real-3d/scene-roofs';
 import {
@@ -18,7 +18,13 @@ import { wallHitAlong } from '@/lib/real-3d/wall-aim';
 import type { spaceWalls } from '@/lib/space-3d/space-3d-walls';
 import type { spaceRoofs } from '@/lib/space-3d/space-3d-roofs';
 import { createDoorMotion, NO_DOOR_MOTION } from './door-motion';
-import { buildGroup, disposeFades, type SceneState, type StaticScene } from './real3d-scene-kit';
+import {
+  buildGroup,
+  disposeFades,
+  fadeGroup,
+  type SceneState,
+  type StaticScene,
+} from './real3d-scene-kit';
 import type { Real3DEngine } from './useReal3DEngine';
 
 export function useSceneWalls(
@@ -29,6 +35,10 @@ export function useSceneWalls(
   roofs: ReturnType<typeof spaceRoofs>,
   paletteKey: string,
 ): void {
+  // Each wall's cut-away as the last build left it, by id: a rebuild (every tick of a room's resize) keeps a wall that was
+  // cut down cut down, rather than standing it back up for the frame loop to fade down again (QA 2026-11-29: the front
+  // wall of a room being resized stood up over it for the whole drag).
+  const lastCut = useRef(new Map<string, { cut: number; want: number; seen: number }>());
   // The walls and roofs: rebuilt only when they change, not on every board change (each wall clones its materials).
   useEffect(() => {
     const e = engineRef.current;
@@ -45,15 +55,23 @@ export function useSceneWalls(
       // Each wall standing, and cut down (shown in its place while you stand in front of it).
       const built = buildGroup(wallMesh(w, palette).rise(WALL_RISE), e.mats);
       const low = buildGroup(wallMesh(w, palette, WALL_CUT_HEIGHT).rise(WALL_RISE), e.mats);
-      low.group.visible = false;
+      const was = lastCut.current.get(w.id);
+      const cut = was?.cut ?? 0;
+      built.group.visible = cut < 1;
+      low.group.visible = cut > 0;
+      if (cut > 0) {
+        const t = cut * cut * (3 - 2 * cut);
+        fadeGroup(built.group, 1 - t);
+        fadeGroup(low.group, t);
+      }
       root.add(built.group, low.group);
       wallMap.set(w.id, {
         group: built.group,
         low: low.group,
         height: w.height,
-        cut: 0,
-        want: 0,
-        seen: 0,
+        cut,
+        want: was?.want ?? 0,
+        seen: was?.seen ?? 0,
       });
       disposers.push(built.dispose, low.dispose, () => {
         disposeFades(built.group);
@@ -90,7 +108,11 @@ export function useSceneWalls(
     st.walls = wallMap;
     st.roofs = roofMap;
     st.doors = doorMotion;
+    const cuts = lastCut.current;
     return () => {
+      cuts.clear();
+      for (const [id, w] of wallMap)
+        if (w.cut > 0) cuts.set(id, { cut: w.cut, want: w.want, seen: w.seen });
       e.scene.remove(root);
       disposers.forEach((d) => d());
       st.walls = new Map();

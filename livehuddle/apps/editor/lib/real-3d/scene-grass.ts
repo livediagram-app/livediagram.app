@@ -28,6 +28,8 @@ export type GrassField = {
   flowers: Float32Array;
   /** r, g, b (0..1) per flower. */
   flowerColours: Float32Array;
+  /** Each lawn's blades and flowers, as ranges of the arrays above, so a dragged lawn's can slide with it. */
+  lawns: { id: string; from: number; to: number; flowerFrom: number; flowerTo: number }[];
 };
 
 /** Canvas px² of lawn per blade: dense enough to hide the ground between blades from the walk's camera. */
@@ -252,7 +254,10 @@ export function grassField(
   const flowerLight = surface === 'dark' ? 0.62 : 1;
   let count = 0;
   let flowerCount = 0;
+  const ranges: GrassField['lawns'] = [];
   for (const lawn of lawns) {
+    const from = count;
+    const flowerFrom = flowerCount;
     const seed = hash(lawn.id);
     const rand = seeded(seed);
     const tall = patchNoise(seed ^ 0x9e3779b9);
@@ -337,6 +342,7 @@ export function grassField(
         }
       }
     }
+    ranges.push({ id: lawn.id, from, to: count, flowerFrom, flowerTo: flowerCount });
   }
   return {
     count,
@@ -345,6 +351,7 @@ export function grassField(
     flowerCount,
     flowers: flowers.subarray(0, flowerCount * FLOWER_STRIDE),
     flowerColours: flowerColours.subarray(0, flowerCount * 3),
+    lawns: ranges,
   };
 }
 

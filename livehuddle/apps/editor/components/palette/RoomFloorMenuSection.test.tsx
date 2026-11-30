@@ -27,8 +27,11 @@ function showSection(target: ShapeElement | undefined) {
   return { onSetFloor, onSetFloorColour };
 }
 
+// A type's tile by its caption, a colour's swatch by its name.
 const tile = (name: string) =>
-  screen.getAllByRole('button').find((b) => b.textContent?.trim() === name)!;
+  screen
+    .getAllByRole('button')
+    .find((b) => b.textContent?.trim() === name || b.getAttribute('aria-label') === name)!;
 
 describe('a room’s Floor', () => {
   it('offers every floor type, Floorboards chosen on a room that stores none', () => {
@@ -44,6 +47,8 @@ describe('a room’s Floor', () => {
     const { onSetFloorColour } = showSection(room({ floor: 'tiles', fillColor: '#A3ADB8' }));
     expect(tile('Tiles').getAttribute('aria-pressed')).toBe('true');
     expect(tile('Slate').getAttribute('aria-pressed')).toBe('true');
+    // The heading names the colour chosen.
+    expect(screen.getByRole('group', { name: 'Floor colour' }).textContent).toContain('Slate');
     fireEvent.click(tile('Walnut'));
     expect(onSetFloorColour).toHaveBeenLastCalledWith('#a2764e');
   });

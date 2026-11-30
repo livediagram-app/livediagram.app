@@ -2,9 +2,12 @@
 
 Status: **approved** (owner, 2026-11-07). Every piece of furniture with a front can face four ways, and turning it
 turns everything about it: its drawing, its seats and the way its sitters face, what blocks walking, and its live
-face. The facing tiles in a placed piece's menu section and the Rotate commands in Search turn it; **Space** turns a
-piece while it is being placed. The selection toolbar's Rotate buttons went on 2026-11-27 (owner: "remove rotation";
-[Element looks, layers, opacity and rotation](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)).
+face. The selection toolbar's **Rotate Left** and **Rotate Right**, **R** and **Shift+R**, the facing tiles in a placed
+piece's menu section and the Rotate commands in Search turn it; **Space** turns a piece while it is being placed. The
+toolbar's Rotate buttons went on 2026-11-27 (owner: "remove rotation") and came back on 2026-11-29 as quarter turns of
+a piece that turns (owner: "rotating is annoying atm, I have to go into a menu and then sub menu";
+[Selection popover](../008-canvas/canvas-and-palette.md#selection-popover)). The tiles read **Down**, **Left**, **Up**
+and **Right**.
 
 ## Why
 
@@ -67,7 +70,9 @@ Every piece below takes a facing: its tile in the palette, its piece on the canv
 ## A turn
 
 A turn is a quarter turn clockwise (**Rotate Right**: Down, Left, Up, Right, Down) or anticlockwise (**Rotate
-Left**), or a facing picked outright from the element menu.
+Left**), or a facing picked outright from the element menu. A Corridor turns a quarter from the same buttons and keys,
+by its Rotation rather than a facing ([Corridor](corridor.md), "It turns"; `quarterTurn` in
+`apps/editor/lib/quarter-turn.ts`).
 
 - **The piece keeps its centre and its scale**; its box takes the turned drawing's proportions, so a quarter turn of
   a sofa or a bank of lockers changes its width and height and a chair turns in place.
@@ -85,13 +90,20 @@ Left**), or a facing picked outright from the element menu.
 
 ## Turning a placed piece
 
-- **Selection toolbar.** No Rotate buttons, on one piece or a selection (owner, 2026-11-27,
-  [Element looks, layers, opacity and rotation](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)). The toolbar's More opens the element menu below.
-- **Several pieces at once.** **Rotate Left** and **Rotate Right** in Search turn every piece in the selection that
-  turns, each about its own centre; pieces that do not turn stay as they are.
+- **Selection toolbar.** **Rotate Left** and **Rotate Right** on the toolbar, and **R** (Shift+R back), turn a piece
+  or every piece in a selection that turns a quarter ([Canvas and palette](../008-canvas/canvas-and-palette.md)
+  "Settings and turning"; free rotation stays gone, [not in livehuddle](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)).
+- **Several pieces at once** (QA 2026-11-29: three Pool Tables in a row, each turned where it stood, overlapped one
+  another and the wall). The pieces that turn turn as one: each turns a quarter, and its middle swings the same quarter
+  about the middle of theirs, so a set keeps its shape (a row of desks becomes a column, a table keeps its chairs
+  round it), and turning back puts every piece exactly where it was. One piece turns where it stands; pieces that do
+  not turn stay as they are (`turnGroup` in the editor's `lib/quarter-turn.ts`).
 - **Element menu.** Every piece that turns has a section titled for it (Sofa, Lockers) with four tiles, **Down**,
   **Left**, **Up** and **Right**, the current one pressed, and a line saying what the facing means: "Which way
   somebody sitting here faces" on a piece with seats, "Which way its front faces" on the rest.
+  The tiles are the screen's ways: with the camera turned, **Down** faces the piece down the screen, whichever way that
+  is on the plan, and each arrow points where the piece will face (QA 2026-11-29: after a camera turn, Up turned a
+  chair sideways; `screenFacings` in `apps/editor/lib/screen-facings.ts`).
 - **Command palette.** **Rotate Left** and **Rotate Right** turn the selection, beside the other selection commands.
 - **No free rotation.** Furniture has no Rotation category in its menu and no Rotate commands at an angle: a turn is
   the only way round, so a piece is always drawn upright. A rotation stored on a piece before this rule is ignored:
@@ -105,8 +117,10 @@ Left**), or a facing picked outright from the element menu.
   dragging the tile** onto the canvas. A browser's own drag hears no keys, so the tile of a piece that turns is
   carried by the pointer instead: press, move and release over the canvas, exactly as a drag looks and feels, with the
   same preview, the same alignment snap and guides, and the same drop. Released over a panel, the palette or off the
-  canvas, it places nothing; **Escape** puts it down. On a touch screen the tile drags as before and the piece is
-  turned from its menu once placed.
+  canvas, it places nothing; **Escape** puts it down. As with a drag, the category's flyout fades while the piece is
+  carried, so a release on the canvas under it lands there, and it closes on the release (it stayed faded over the
+  canvas until 2026-11-29: the carry ends without the browser's dragend the flyout waited for). On a touch screen the
+  tile drags as before and the piece is turned from its menu once placed.
 - While a piece is being placed, Space turns it and does nothing else: it neither pans the canvas nor starts editing
   the selected element's label. With nothing being placed Space is the pan key and the label key, as before.
 - The turn lasts while the tile stays armed (placing several sofas in a row faces each the same way) and is forgotten

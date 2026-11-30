@@ -463,3 +463,31 @@ describe('a turned room', () => {
     expect(roomZones([tiny])).toEqual([]);
   });
 });
+
+// QA 2026-11-29: a Window snapped straight over a Door stood in its doorway.
+describe('a door or a window snaps clear of the others on its wall', () => {
+  const room = {
+    ...createShape('room', 0, 0),
+    id: 'room',
+    width: 600,
+    height: 300,
+  } as ShapeElement;
+  const door = snapDoorToWall({ ...createShape('door', 250, 0), id: 'door' }, [room]);
+  const centreX = (el: ShapeElement) => el.x + el.width / 2;
+
+  it('slides a window dropped on a door to the nearer side of it', () => {
+    const win = { ...createShape('window', 0, 0), id: 'win' } as ShapeElement;
+    const dropped = { ...win, x: centreX(door) + 10 - win.width / 2, y: 0 };
+    const snapped = snapDoorToWall(dropped, [room, door]);
+    expect(Math.abs(centreX(snapped) - centreX(door))).toBeGreaterThanOrEqual(
+      (door.width + win.width) / 2,
+    );
+    expect(centreX(snapped)).toBeGreaterThan(centreX(door));
+  });
+
+  it('leaves one already clear where it is', () => {
+    const win = { ...createShape('window', 0, 0), id: 'win' } as ShapeElement;
+    const dropped = { ...win, x: 450, y: 0 };
+    expect(centreX(snapDoorToWall(dropped, [room, door]))).toBeCloseTo(450 + win.width / 2);
+  });
+});

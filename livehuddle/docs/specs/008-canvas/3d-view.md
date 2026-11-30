@@ -433,6 +433,17 @@ to the left of the navigator and zoom control, not below it", then "at the botto
 The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the same as I built and then walk in it".
 
 - **The 3D view shows in Edit too**, always: switching between Edit and Walk keeps it 3D.
+- **A press on a Door or a Window selects it** (QA 2026-11-29: a press on a Door's leaf fell through to the floor outside
+  the room and selected nothing). They are built into their wall rather than as models, so each is met by its
+  opening's box (a Door from the floor to its doorway's head, a Window from its sill to its head), the nearer of it and
+  a piece taking the press; selected, that box is marked in the selection colour, as a model's is, and the selection
+  toolbar stands over it rather than on it (`openingBounds` in `apps/editor/lib/real-3d/opening-bounds.ts`). A Fence
+  and a Garden Fence, built as walls too, are pressed by their box from the floor to their rail the same way. Walking,
+  none of these boxes takes a press: one through a doorway still walks to the floor beyond it.
+- **A selected Door or Window keeps its wall standing** (QA 2026-11-29: placed on a front wall, a Window went down with
+  it the moment it landed, its selection box round nothing): while editing, the wall it stands in (its own opening
+  and the run of segments in line with it, up to the wall's corners) stays up however the camera faces, and goes down
+  again once it is deselected (`heldUpWalls` in `apps/editor/lib/real-3d/held-up-walls.ts`).
 - **A press on a Room's or a Corridor's floor selects it** (the owner, 2026-11-27: "if in edit mode I click a room
   (not furniture in it) it should select it"): a press that meets no piece's model is traced through the camera to
   the floor, and the smallest Room or Corridor whose floor holds that point (turned and drawn rooms by their outline)
@@ -479,7 +490,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   wall in your way slides down over 320 ms and grows back only once it has been out of your way for 450 ms, so a pan
   past it never flickers it; a roof lifts and fades over 380 ms and settles back the same way.
 - Selection outlines and handles lie on the floor around the piece's footprint; menus and the building strip stay
-  flat over the view. A selected Room or Corridor is outlined on its floor with its four edge grips marked, drawn over
+  flat over the view. A piece that stands as a model is marked once, by its model's box drawn in the selection
+  colour; its flat box draws no ring of its own beside it (QA 2026-11-29: a multi-selection showed a blue box and a
+  green ring around every piece). A collaborator's selection still outlines it in their colour. A selected Room or Corridor is outlined on its floor with its four edge grips marked, drawn over
   the scene: its walls stand over its edges, where the grips are, and hid them (QA 2026-11-28: a selected room showed
   no outline and could be resized only by finding its grips blind). They follow it as it is moved or resized.
 - **The selection toolbar stays over the piece as drawn** (the owner, 2026-11-27: "the element toolbar needs to stay on
@@ -505,12 +518,21 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   A room moved (or a corridor, a pod, a door, a window, a fence) takes its walls, doorways, doors, windows and roof with
   it every frame, the ones already built slid by the move rather than built again (the owner, 2026-11-28: "When I move
   a room in edit mode only the floor moves till I let go and then the walls come too", "moving rooms is laggy"); they
-  are built once where it lands as you let go. A resize, which changes a wall's length, rebuilds them as you let go.
+  are built once where it lands as you let go. A moved Grass takes its blades and flowers with it the same way, slid on
+  the graphics card with nothing uploaded a frame, and they grow again where it lands as you let go (QA 2026-11-29).
+  A resize, which changes a wall's length, rebuilds them as you let go.
   The pieces a moved room carries ([Office](../009-elements/office.md) "A Room carries what is in it"), and any
   selection only moved, are built once as the move starts and slid by it each frame, never rebuilt per pointer move.
   A collaborator's live drag is drawn the same way on your screen: what they move is lifted and slid, the rest held
   until their move lands (CI, 2026-11-28: a 250-piece drag rebuilt every model on the collaborator's screen for each
   of their moves and froze the page).
+- **A rebuilt wall keeps its cut-away.** When the walls are built again (a room resized, a wall drawn, an undo), a wall
+  that was cut down stays cut down and one fading goes on from where it was, never standing back up first (QA
+  2026-11-29: the front wall of a room being resized stood up over it for the whole drag, and fell again on release).
+- **The selection lands with the piece.** As a drag ends the scene is rebuilt from the board, so the selection's box and
+  the pieces' press targets are where they landed; what the drag lifted gives back only what the rebuild has not
+  replaced (the owner, 2026-11-29: "the blue box around a selected element sometimes stays in the original position
+  when I move an element": it was drawn at the start the next time the selection changed).
 - **Editing stays inside a frame** (the owner, 2026-11-28: "more seamless and performant"; measured on Virtual Office in
   the dev build): every drag (a piece, a room and what it carries, a multi-selection, a resize, a turn of the camera)
   costs under 8 ms of the main thread a pointer move, and a one-off edit (select, undo, redo, delete, a drop from the

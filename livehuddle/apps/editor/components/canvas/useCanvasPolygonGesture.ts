@@ -1,11 +1,30 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import { snap45 } from '@livehuddle/document';
 import { pointerToCanvas } from '@/lib/canvas';
+import { real3DScreenAt } from '@/lib/real-3d/real-3d-pick';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 
 // Screen-space distance (px) within which a click on the FIRST corner
 // closes the loop: corners are placed deliberately, so it is tight.
 export const POLYGON_CLOSE_PX = 12;
+
+/**
+ * Whether a pointer at `client` (screen px), standing for canvas point `raw`, is on the start corner, so a press closes
+ * the room and the rubber band snaps to it. Measured on the screen: through Real 3D's camera when it draws (QA
+ * 2026-11-29: the flat zoom's reach missed the start corner as the scene drew it), else by the plan's zoom.
+ */
+export function onStartCorner(
+  vertices: readonly { x: number; y: number }[],
+  raw: { x: number; y: number },
+  client: { x: number; y: number },
+  viewportZoom: number,
+): boolean {
+  const first = vertices[0];
+  if (!first || vertices.length < 3) return false;
+  const seen = real3DScreenAt(first.x, first.y);
+  if (seen) return Math.hypot(client.x - seen.x, client.y - seen.y) <= POLYGON_CLOSE_PX;
+  return Math.hypot(raw.x - first.x, raw.y - first.y) <= POLYGON_CLOSE_PX / viewportZoom;
+}
 
 // The Room Builder's click-to-place gesture (docs/specs/009-elements/room-builder.md), sibling to
 // useCanvasDrawGesture. Owns the placed-corner accumulator, the live
@@ -77,12 +96,9 @@ export function useCanvasPolygonGesture({
     const vertices = verticesRef.current;
     // Close the loop: a click near the FIRST vertex with enough points
     // for a real polygon commits closed (the click adds no vertex).
-    if (vertices.length >= 3) {
-      const first = vertices[0]!;
-      if (Math.hypot(raw.x - first.x, raw.y - first.y) <= POLYGON_CLOSE_PX / viewportZoom) {
-        finishClosed();
-        return true;
-      }
+    if (onStartCorner(vertices, raw, { x: e.clientX, y: e.clientY }, viewportZoom)) {
+      finishClosed();
+      return true;
     }
     // Swallow the double-click's second pointer-down (it lands on the
     // last vertex): the dblclick handler finishes the line, and a
@@ -128,7 +144,12 @@ export function useCanvasPolygonGesture({
       if (!rect) return;
       const raw = pointerToCanvas(e.clientX, e.clientY, rect, viewportZoom);
       const last = verticesRef.current[verticesRef.current.length - 1];
-      latest = last && !(e.metaKey || e.ctrlKey) ? snap45(last, raw) : raw;
+      // On the start corner the band snaps to it, so the ring shows where a press closes the room.
+      latest = onStartCorner(verticesRef.current, raw, { x: e.clientX, y: e.clientY }, viewportZoom)
+        ? verticesRef.current[0]!
+        : last && !(e.metaKey || e.ctrlKey)
+          ? snap45(last, raw)
+          : raw;
       if (rafId !== null) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = null;

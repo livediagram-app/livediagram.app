@@ -46,7 +46,7 @@ export const metadata = helpMetadata({
 </Figure>
 <Figure
   app="livehuddle"
-  caption="With one piece selected, the toolbar floats beside it with More, Duplicate and Delete."
+  caption="With a sofa selected, the toolbar floats beside it with Rotate Left, Rotate Right, Duplicate, Lock, Delete and More."
 >
   <LivehuddleContextualToolbar />
 </Figure>
@@ -85,11 +85,14 @@ On a Participant or view-only link the same right-click opens a short menu with 
 </AppNote>
 
 <AppNote app="livehuddle">
-- **More** (**⋯**): opens the element's menu, the same one a right-click opens, with its size and its own settings. See [Context Menus](/help/user-interface/context-menus/).
+- **Settings** (named for the piece: **Room Settings**, **Screen Settings**): opens everything the piece has of its own in one place, such as a Room's name, walls and floor or a Screen's source. Shown on pieces that have settings besides the way they face.
+- **Rotate Left** and **Rotate Right**: turn a piece of furniture a quarter, or press **R** (**Shift+R** for the other way). See [Turning Furniture](/help/palette/virtual-office/turning-furniture/).
 - **Duplicate**.
+- **Lock**: keeps it in place; right-click it to unlock.
 - **Delete**.
+- **More** (**⋯**): opens the element's menu, the same one a right-click opens, already open on the piece's own section. See [Context Menus](/help/user-interface/context-menus/).
 
-To rename a piece, double-click it and type; a Room's **Room name** is in its settings (**More**, then **Room**). To turn a piece of furniture, open **More** and pick a way in its own section (see [Turning Furniture](/help/palette/virtual-office/turning-furniture/)). An element from a feature <AppName /> no longer has keeps **Delete** alone.
+To rename a piece, double-click it and type; a Room's **Room name** is in **Room Settings**. An element from a feature <AppName /> no longer has keeps **Delete** alone.
 
 The toolbar is an Editor's. On a Participant or Viewer link, selecting an element shows no toolbar, and a right-click opens a [short element menu](/help/user-interface/context-menus/#on-a-participant-or-view-only-link) instead.
 
@@ -139,10 +142,12 @@ The toolbar is an Editor's. On a Participant or Viewer link, selecting an elemen
 </AppNote>
 
 <AppNote app="livehuddle">
-  - **More** (**⋯**): the selection's menu, for styling everything at once. - **Filter Selection**
-  (only when the selection mixes kinds): narrows it by type, so you can marquee over a busy area and
-  keep, say, just the chairs. See [Multi-Select](/help/canvas/selecting-and-grouping/multi-select/).
-  - **Duplicate**. - **Export**: export just these elements. - **Delete**.
+  - **Filter Selection** (only when the selection mixes kinds): narrows it by type, so you can
+  marquee over a busy area and keep, say, just the chairs. See
+  [Multi-Select](/help/canvas/selecting-and-grouping/multi-select/). - **Rotate Left** and **Rotate
+  Right** (when the selection holds furniture that turns): the pieces turn together, as one. -
+  **Duplicate**. - **Export**: export just these elements. - **Lock** and **Delete**. - **More**
+  (**⋯**): the selection's menu, with its size and type.
 </AppNote>
 
 <AppNote app="livedesign,livediagram,livehuddle">
@@ -174,7 +179,7 @@ The toolbar is an Editor's. On a Participant or Viewer link, selecting an elemen
 </Figure>
 <Figure
   app="livehuddle"
-  caption="Select a mix of elements and the toolbar switches to More, Filter Selection, Duplicate, Export and Delete."
+  caption="Select a mix of elements and the toolbar switches to Filter Selection, Rotate Left, Rotate Right, Duplicate, Export, Lock, Delete and More."
 >
   <LivehuddleMultiSelectToolbar />
 </Figure>

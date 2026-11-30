@@ -179,3 +179,18 @@ describe('mountedFace: a wide piece hung at a back wall’s top near a side wall
     expect(mountedFace(board, [hall, board])?.vertical).toBe(true);
   });
 });
+
+describe('mountedFace in a corner', () => {
+  // QA 2026-11-29: a Screen snapped onto the wall a room shares with the room above it, deep in the corner by a side
+  // wall, was read as hung on the side wall (cut down in Edit), so it vanished as it was dropped.
+  it('keeps a piece on the face it was snapped flush against', () => {
+    const room = (x: number, y: number, width: number, height: number) =>
+      ({ ...createShape('room', x, y), width, height }) as ShapeElement;
+    // The board as it was: the lower room's back wall is the upper room's front wall.
+    const board = [room(529.75, 787, 797.5, 453.5), room(529.75, 1204.5, 640, 440)] as Element[];
+    // Where the 3D aim snapped it: flush on that wall's lower face, 10 px from the lower room's right wall.
+    const screen = piece('screen', 962.75, 1235.5 + WALL_MOUNT_GAP, { width: 192, height: 120 });
+    const face = mountedFace(screen, board)!;
+    expect(face).toMatchObject({ vertical: false, line: 1235.5, dir: 1 });
+  });
+});

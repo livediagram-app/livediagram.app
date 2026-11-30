@@ -100,7 +100,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
     // computer on it; whoever sits faces the screen.
     id: 'tools:desk',
     tileGroup: 'seating',
-    blurb: 'A desk with a computer for an Avatar to sit at',
+    blurb: 'A desk and computer to sit at',
     section: 'tools',
     toolGroup: 'behaviour',
     label: 'Add Desk',

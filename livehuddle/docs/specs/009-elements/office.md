@@ -34,7 +34,7 @@ its own beside it), and `plant`, `bookshelf`,
 [Office amenities](office-amenities.md#where-they-live) group them under Office, Kitchen and Restroom. `office-pod`
 joins **Seats**; `bar`, `bar-stool`, `drinks-cabinet` and `drinks-fridge` are **Play**'s **Bar** group (Bar
 was a category of its own until 2026-11-06), and `outdoor-plant`, `tree`, `garden-path`, `grass` and `garden-fence` are
-**Garden**'s **Plants** and **Paths and Fences** groups
+**Garden**'s **Plants** and **Paths** groups
 ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
 Every one is drawn from the room's camera like the furniture ([Chair](chair.md#facing)): upright, legs and
 pots on the ground, a contact shadow below. Each is an ordinary element otherwise: move, resize, group, copy,
@@ -289,7 +289,8 @@ styles of rooms, like Carpet, Tiles, Floorboards etc, like I can edit the walls 
   carousel (the workbench's `PagedCarousel`, as livedocuments' Page Design picker pages its designs: arrows and page
   dots, swipe on touch), opening on the page that holds the room's type; and under them the **floor
   colours** that suit floors: Oak, Walnut, Ash, Cream, Slate, Charcoal, Sage, Navy and Berry (each sets the room's
-  fill, the one shown as chosen when it matches). A selection of several rooms sets them all; other kinds are left
+  fill, the one shown as chosen when it matches), a row of the colour swatches every colour picker draws, each named
+  on hover and the chosen one named beside the Colour heading. A selection of several rooms sets them all; other kinds are left
   alone; one undoable change, `Element · Changed · Room`. Editors only, as Walls.
 - **Drawn the same everywhere**: the canvas, the 3D view (it is the floor) and export draw it, from one pattern
   description, its seams fixed in canvas px whatever the room's size, never scaled with the room.
@@ -587,7 +588,9 @@ stretching. Not aspect locked. Default 240 × 64. The gravel takes the element's
 - **Whole stones only.** The stones run along the longer side, the same size however long the path, spaced evenly
   between two insets: every stone stays at least 0.7 of the path's width in from each end, so the first and last are
   whole and the rounded ends are bare gravel. A path too short for two holds one stone in its middle. However the
-  path is stretched, no stone is ever cut by its own edge.
+  path is stretched, no stone is ever cut by its own edge. **Rotate Left** and **Rotate Right** (and **R** /
+  **Shift+R**) turn it a quarter about its middle, its length and width swapping, so a path runs the other way in one
+  press, as a [Fence](fence.md) does (QA 2026-11-29).
 - **Round when about square.** A path whose longer side is at most 1.25 times its shorter is a **plaza**: a round
   paved patch filling its box, a kerb round the rim, a ring of flagstone setts inside it and an open middle for a fountain or a
   statue. Placed where paths meet, a small one reads as a junction; a large one is a square to gather in.

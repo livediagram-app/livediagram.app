@@ -27,7 +27,7 @@ These pieces give a Space those small, social places, built from the same parts 
 
 Play (`collab-recreation`) sits after Perks and before Garden, and since 2026-11-06 holds the bar pieces too,
 in named groups: **Bar**, **Games** (Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard) and
-**Lounge** (Jukebox, Fireplace). Garden's pieces sit in **Plants**, **Paths and Fences**, **Furniture** and **Features**
+**Lounge** (Jukebox, Fireplace). Garden's pieces sit in **Plants**, **Paths**, **Furniture** and **Features**
 ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
 
 Shape kinds: `notice-board`, `world-clock`, `jukebox`, `ping-pong-table`, `arcade-machine`, `fireplace`, `bench`,

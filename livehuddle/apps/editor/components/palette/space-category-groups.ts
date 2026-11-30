@@ -75,7 +75,7 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
       tiles: ['tools:outdoor-plant', 'tools:tree', 'tools:garden-bed', 'tools:grass'],
     },
     {
-      name: 'Paths and Fences',
+      name: 'Paths',
       tiles: ['tools:garden-path', 'tools:road', 'tools:bridge', 'tools:garden-fence'],
     },
     {

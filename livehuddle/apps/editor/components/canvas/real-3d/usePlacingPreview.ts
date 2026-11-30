@@ -30,7 +30,10 @@ export function usePlacingPreview(
       placingDrawn.set(false);
       return;
     }
-    const built = piecesMesh([placing]);
+    // Built against the board, so a wall piece hangs on the wall face it will land on, flat on a back wall or edge on
+    // against a side one, as it stands once dropped (QA 2026-11-29: a Dartboard's preview floated face on beside a
+    // side wall it then hung on edge on). The board's wall faces are found once (mountedFace caches them by board).
+    const built = piecesMesh([placing], elements);
     const group = buildGroup(built, e.mats);
     const kind = placing.shape;
     const grounding = contactShadows(

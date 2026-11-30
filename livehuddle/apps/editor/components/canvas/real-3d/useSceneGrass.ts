@@ -13,6 +13,8 @@ export function useSceneGrass(
   elementsRef: RefObject<readonly Element[]>,
   surfaceRef: RefObject<CanvasSurface>,
   lawnKey: string,
+  // The lawns a drag is moving (wallMoves), or null when nothing is being dragged.
+  moves: ReadonlyMap<string, { dx: number; dy: number }> | null,
 ): RefObject<GrassMesh | null> {
   // The lawns' blades, regrown only when a lawn or what covers it changes: at once the first time, then once a change
   // settles (growing a big lawn takes tens of ms; a lawn being dragged keeps its old blades until it is let go).
@@ -34,9 +36,17 @@ export function useSceneGrass(
       grow();
       return;
     }
+    // Mid-drag the blades slide (below) rather than regrow; a lawn just let go regrows at once, where it now lies.
+    if (moves) return;
+    if (grassRef.current.slid()) {
+      grow();
+      return;
+    }
     const t = window.setTimeout(grow, GRASS_SETTLE_MS);
     return () => window.clearTimeout(t);
-  }, [engineRef, elementsRef, surfaceRef, lawnKey]);
+  }, [engineRef, elementsRef, surfaceRef, lawnKey, moves]);
+  // A dragged lawn's blades go with it, each frame of the drag (grass-field.ts `slide`).
+  useEffect(() => grassRef.current?.slide(moves), [moves]);
   useEffect(
     () => () => {
       const e = engineRef.current;

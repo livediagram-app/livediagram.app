@@ -350,3 +350,46 @@ describe('arrow nudges on a turned Space', () => {
     ]);
   });
 });
+
+// docs/specs/009-elements/furniture-facing.md "A turn": R turns the selection clockwise, Shift+R anticlockwise.
+describe('R turns the selection', () => {
+  it('turns a quarter each way and claims the key when something turned', () => {
+    const onTurnSelection = vi.fn(() => true);
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ onTurnSelection, onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('r').defaultPrevented).toBe(true);
+    expect(press('R', { shiftKey: true }).defaultPrevented).toBe(true);
+    expect(onTurnSelection.mock.calls).toEqual([[1], [-1]]);
+    // The piece turned rather than starting its name with "r".
+    expect(onTypeIntoSelected).not.toHaveBeenCalled();
+  });
+
+  it('leaves R to type-to-edit when nothing in the selection turns', () => {
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ onTurnSelection: () => false, onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('r');
+    expect(onTypeIntoSelected).toHaveBeenCalledWith('a', 'r');
+  });
+
+  it('does nothing read-only, walking, with nothing selected or with Alt', () => {
+    for (const over of [
+      { isReadOnly: true },
+      { canvasTool: 'avatar' as const },
+      { selectedId: null },
+    ]) {
+      const onTurnSelection = vi.fn(() => true);
+      const { bag } = deps({ onTurnSelection, ...over });
+      renderHook(() => useEditorKeyboardShortcuts(bag));
+      press('r');
+      expect(onTurnSelection).not.toHaveBeenCalled();
+      cleanup();
+    }
+    const onTurnSelection = vi.fn(() => true);
+    const { bag } = deps({ onTurnSelection });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('r', { altKey: true });
+    expect(onTurnSelection).not.toHaveBeenCalled();
+  });
+});

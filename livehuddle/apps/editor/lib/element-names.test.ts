@@ -58,6 +58,16 @@ describe('describeOne / describeMany', () => {
   });
 });
 
+describe('a kind named by a plural noun', () => {
+  // QA 2026-11-29: placing Stairs announced "Selected a Stairs".
+  it('takes no article, and counts by the same word', () => {
+    const stairs = { ...createShape('stairs', 0, 0), id: 's' } as Element;
+    const lockers = { ...createShape('lockers', 0, 0), id: 'l' } as Element;
+    expect(describeOne(stairs)).toBe('Stairs');
+    expect(describeMany([stairs, { ...stairs, id: 't' }, lockers])).toBe('2 Stairs & Lockers');
+  });
+});
+
 describe('elementAriaLabel', () => {
   it('leads with the kind, then the quoted label when present', () => {
     expect(elementAriaLabel(room('Login'))).toBe('Room "Login"');
