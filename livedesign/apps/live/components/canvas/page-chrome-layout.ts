@@ -11,8 +11,8 @@ import {
 } from './page-title-bar-room';
 
 // The empty page's layout button beside the cog: with its words, or just its icon.
-export const INVITE_WIDE = 150;
-export const INVITE_ICON = 30;
+const INVITE_WIDE = 150;
+const INVITE_ICON = 30;
 
 export function pageChromeLayout(
   page: LaidOutPage,

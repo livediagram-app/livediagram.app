@@ -32,7 +32,6 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@liveknowledge/document": "workspace:*",
     "@liveknowledge/help-registry": "workspace:*",
     "@liveknowledge/licences": "workspace:*",
     "@liveknowledge/tailwind-config": "workspace:*",

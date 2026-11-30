@@ -46,7 +46,7 @@ import { ITEM_TELEMETRY_ACTION } from './telemetry';
 import { json, readBody, refuse, type Gated } from './route-kit';
 
 // The asks one draft may make: the first, and one more with the check's words.
-export const ITEM_DRAFT_ASKS_MAX = 2;
+const ITEM_DRAFT_ASKS_MAX = 2;
 
 const say = (status: number, error: AutomationError, message: string, path?: string) =>
   refuse(status, error, { message, ...(path ? { path } : {}) });

@@ -16,7 +16,7 @@ export const COMMON_GROUP = 'common';
 
 /** The scopes Common reads: `all`, and in place of one app's scope, each common setting's old copy from the first
  *  app in `order` that kept one. `from` names that app, per key. */
-export function commonScopes(
+function commonScopes(
   all: SettingsBlob,
   apps: PanelScopes['apps'],
   order: readonly SettingsAppId[],

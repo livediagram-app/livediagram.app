@@ -11,7 +11,7 @@ import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 // Field, Add Related Entity) that need to open a row on an element they did not render. Only the selected,
 // editable entity's controls subscribe, so a change re-renders one element.
 
-export type EntityFieldEdit = { entityId: string; index: number };
+type EntityFieldEdit = { entityId: string; index: number };
 
 let current: EntityFieldEdit | null = null;
 const listeners = createListeners();

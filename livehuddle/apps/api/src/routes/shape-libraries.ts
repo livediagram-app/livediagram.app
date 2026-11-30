@@ -14,7 +14,7 @@ import { requireOwner, type RouteContext } from './context';
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 // The error token a refused write answers with, beside the 403 the api gives any write it will not take.
-export const SHAPE_LIBRARIES_READ_ONLY = 'shape_libraries_read_only';
+const SHAPE_LIBRARIES_READ_ONLY = 'shape_libraries_read_only';
 
 export async function handleShapeLibraries(ctx: RouteContext): Promise<Response> {
   const { request, env, segments } = ctx;

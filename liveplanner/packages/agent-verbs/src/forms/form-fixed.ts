@@ -30,7 +30,7 @@ import type { FormDraft } from './form-draft';
 import { refuse, type FormRefusal, type Named } from './form-names';
 
 // A value as agents give it: a value, or the submitted day plus some days in a zone. `value: null` clears.
-export interface FixedInput {
+interface FixedInput {
   value?: string | number | readonly string[] | null;
   submitted?: { days?: number; timeZone?: string };
 }

@@ -15,7 +15,6 @@
 import { LibraryPaletteTab } from '@liveworkspace/workbench/components/library/LibraryPaletteTab';
 import type { LibraryInsertItem } from '@liveworkspace/workbench/hooks/canvas/useLibraryItemInsert';
 import { PaletteLogoTab } from './PaletteLogoTab';
-import { PALETTE_CATEGORIES } from './palette-categories';
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
 import { TechPickerTab } from '@/components/palette/TechPickerTab';
 import {
@@ -47,8 +46,6 @@ type TechDeps = Pick<
   ComponentProps<typeof TechPickerTab>,
   'addTechIcon' | 'techQuery' | 'setTechQuery' | 'techResults'
 >;
-
-export { PALETTE_CATEGORIES };
 
 export function paletteCategoryTabs(
   deps: {

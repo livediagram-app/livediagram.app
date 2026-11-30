@@ -23,7 +23,7 @@ import { useOptionalExplorer } from './context';
 
 export type ViewModeTelemetry = 'ExplorerViewList' | 'ExplorerViewCard' | 'ExplorerViewDetails';
 
-export type ExplorerExtras = {
+type ExplorerExtras = {
   accounts: ExplorerAccounts | null;
   people: PeopleStore;
   // A guest sees the Sign In to Use Teams nudge.
@@ -43,7 +43,7 @@ export type ExplorerExtras = {
   slideOut: (id: string, run: () => void) => void;
 };
 
-export type ExtrasProps = {
+type ExtrasProps = {
   accounts?: ExplorerAccounts | null;
   signedIn?: boolean;
   signInHref?: string;
@@ -53,7 +53,7 @@ export type ExtrasProps = {
 };
 
 // The exit's length (the row's slide-row-out).
-export const SLIDE_OUT_MS = 160;
+const SLIDE_OUT_MS = 160;
 
 // Items whose snapshot was asked for, kept for the page; past this the record starts again.
 const PREFETCHED_MAX = 5000;

@@ -61,6 +61,6 @@ export const ownersEmailedText = (kind: OwnersEmail, at: number, now: number): s
   `Owners ${kind === 'ask' ? 'asked' : 'reminded'} ${shortDate(at, now)}`;
 
 /** Whether the owners may be reminded again: a week after the last time. */
-export const REMIND_GAP_MS = 7 * 86_400_000;
+const REMIND_GAP_MS = 7 * 86_400_000;
 export const remindedThisWeek = (remindedAt: number | undefined, now: number): boolean =>
   remindedAt !== undefined && remindedAt > now - REMIND_GAP_MS;

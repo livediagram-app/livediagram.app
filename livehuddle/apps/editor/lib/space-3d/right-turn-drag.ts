@@ -9,7 +9,7 @@ export const RIGHT_TURN_PX_PER_QUARTER = 240;
 /** How far up or down, in screen px, tilts the camera one degree. */
 export const RIGHT_TILT_PX_PER_DEG = 4;
 /** How far a right press moves before it is a turn rather than a click. */
-export const RIGHT_TURN_SLOP = 4;
+const RIGHT_TURN_SLOP = 4;
 /** How long after a turn's release a late context menu (Windows opens it on the release) is still swallowed. */
 const LATE_MENU_MS = 300;
 
@@ -30,7 +30,7 @@ type Press = {
   menu: { target: EventTarget; x: number; y: number } | null;
 };
 
-export type RightTurnOptions = {
+type RightTurnOptions = {
   /** Whether a press on this target is on the 3D view (not on a toolbar, menu or field over it). */
   inView: (target: EventTarget | null) => boolean;
   /** The camera's turn now, in quarters. */

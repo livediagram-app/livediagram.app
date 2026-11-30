@@ -31,7 +31,7 @@ const RESULT_TONES: Readonly<Record<GithubResult, CalloutTone>> = {
   requested: 'warning',
 };
 
-export const DISCONNECT_WORDS =
+const DISCONNECT_WORDS =
   'Cards stop showing pull request states, and GitHub rules stop running until you connect again. Your rules and fields stay.';
 
 function Bar({

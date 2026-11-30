@@ -20,7 +20,7 @@ import { receptionistPad } from '@/lib/receptionist/receptionist-day';
  * What this session may change in an element's settings: the menu's own callbacks (EditorContextMenuProps), present
  * when the session may use them, and the tab's elements (which Avatar Pad is the Receptionist's).
  */
-export type SettingsAbilities = {
+type SettingsAbilities = {
   elements: readonly Element[];
   onSetPieceType?: unknown;
   onSetPadReceptionist?: unknown;

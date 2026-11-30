@@ -13,11 +13,6 @@ export const ELEMENT_TOUR_KINDS = ['portal'] as const;
 
 export type ElementTourKind = (typeof ELEMENT_TOUR_KINDS)[number];
 
-// What each toured kind's offer and Settings row call its element, in a sentence ("a timeline").
-export const ELEMENT_TOUR_NAMES: Record<ElementTourKind, string> = {
-  portal: 'portal',
-};
-
 // The toured kind an element is, or null when its type has no tour.
 export function elementTourKindOf(el: Element | null | undefined): ElementTourKind | null {
   return el?.type === 'shape' && el.shape === 'portal' ? 'portal' : null;

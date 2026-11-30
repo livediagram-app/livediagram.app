@@ -1,28 +1,10 @@
 import type { Browser, Page } from '@playwright/test';
-import {
-  adoptGuest,
-  expect,
-  ownerHeaders,
-  documentHeaders,
-  seedDocumentItem,
-  test,
-} from './fixtures';
+import { expect, ownerHeaders, documentHeaders, seedDocumentItem, test } from './fixtures';
 
 // Screens the dark-mode audits (contrast, optical alignment) open: a seeded diagram shaped like a real one,
 // a dark visitor, a share link, and a fresh identity-less visitor.
 
-export const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? '/api';
-export const CANVAS = '[data-canvas-a11y-root]';
-
-// A minted guest (mintGuest) brings its guest token, so the browser is that guest on every page load.
-export async function darkVisitor(page: Page, owner?: string): Promise<void> {
-  if (owner) await adoptGuest(page, owner);
-  await page.addInitScript(() => {
-    localStorage.setItem('liveknowledge:v2:ui-mode', 'dark');
-    localStorage.setItem('liveknowledge:v2:name-confirmed', '1');
-  });
-}
-
+const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? '/api';
 // A diagram shaped like a real one: an actor, boxes, and solid and dashed labelled arrows, on the
 // Default scheme, so the canvas ink is the palette's own.
 export async function seedDocument(page: Page, owner: string, origin: string): Promise<string> {

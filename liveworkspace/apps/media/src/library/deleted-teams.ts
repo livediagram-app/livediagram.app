@@ -12,14 +12,14 @@ import { deleteRows } from './store';
 // Ids per call, the accounts door's own limit (MAX_DELETED_TEAM_IDS).
 export const DELETED_TEAMS_CHUNK = 100;
 // Teams asked about per run, at most: fifty calls.
-export const DELETED_TEAMS_ASK_MAX = 5_000;
+const DELETED_TEAMS_ASK_MAX = 5_000;
 const ASK_TIMEOUT_MS = 10_000;
 // Reached through the binding: the host is never looked up.
 const DOOR_URL = 'https://accounts/api/account/media/teams-deleted';
 // R2 deletes take at most this many keys a call.
 const R2_DELETE_MAX = 1_000;
 
-export type DeletedTeamsOutcome =
+type DeletedTeamsOutcome =
   | { skipped: true }
   | { skipped: false; asked: number; teams: number; items: number; pictures: number };
 
@@ -72,7 +72,7 @@ async function askAccounts(
 }
 
 // One deleted team's Library items (with their picture references) and its gallery, rows and bytes.
-export async function deleteTeamLibrary(
+async function deleteTeamLibrary(
   env: Env,
   bucket: R2Bucket | undefined,
   teamId: string,

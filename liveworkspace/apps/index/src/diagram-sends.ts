@@ -44,7 +44,7 @@ type SendRow = {
 };
 
 /** The diagram's address in livediagram, opened on the tab drawn. */
-export const diagramLink = (
+const diagramLink = (
   env: Pick<Env, 'ENVIRONMENT'>,
   diagramId: string,
   tabId: string | null,

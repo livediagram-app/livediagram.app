@@ -46,7 +46,7 @@ export function addIntakeTarget(
 }
 
 // Cards one address makes an hour, and one sender to one address.
-export const INTAKE_CARDS_PER_HOUR = 100;
+const INTAKE_CARDS_PER_HOUR = 100;
 export const INTAKE_SENDER_PER_HOUR = 20;
 const HOUR_MS = 3_600_000;
 

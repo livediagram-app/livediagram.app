@@ -26,7 +26,7 @@ export type SizeFormatId =
   | 'youtube-thumbnail'
   | 'custom';
 
-export type SizeFormat = { id: SizeFormatId; name: string; width: number; height: number };
+type SizeFormat = { id: SizeFormatId; name: string; width: number; height: number };
 
 // Each platform's documented upload size (photo-pages.md "The formats", blueprint D29).
 export const PHOTO_SIZE_FORMATS: readonly SizeFormat[] = [
@@ -62,7 +62,7 @@ const IDS = new Set<string>([...PHOTO_SIZE_FORMATS.map((f) => f.id), 'custom']);
 const side = (v: unknown, d: number) =>
   typeof v === 'number' && Number.isInteger(v) && v >= 1 ? v : d;
 
-export type SizeTicks = { ticked: SizeFormatId[]; custom: { width: number; height: number } };
+type SizeTicks = { ticked: SizeFormatId[]; custom: { width: number; height: number } };
 
 export const sizeTicks = {
   get(): SizeTicks {

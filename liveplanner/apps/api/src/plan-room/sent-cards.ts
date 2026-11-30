@@ -15,7 +15,7 @@ import { isItemsOp } from './items-op-split';
 type Sql = { exec: (query: string, ...bindings: unknown[]) => { toArray(): unknown[] } };
 
 /** The board's word for a card: its column's name, and whether that column is a done one. */
-export type CardPlaces = {
+type CardPlaces = {
   columnOf: (status: string | undefined) => string;
   isDone: (status: string | undefined) => boolean;
 };

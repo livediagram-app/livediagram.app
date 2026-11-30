@@ -1,6 +1,5 @@
 // What the read verbs share: the list limits, dates, and reading a design's tabs.
 
-import type { ApiClient } from '@liveworkspace/api-client';
 import { resolveDesign, resolveTab, type ResolvedDesign, type TabSummary } from '../addressing';
 import type { VerbContext } from '../define';
 
@@ -34,5 +33,3 @@ export async function tabOf(ctx: VerbContext, doc: string, tab: string | undefin
 
 export const tabPath = (designId: string, tabId: string) =>
   `/designs/${encodeURIComponent(designId)}/tabs/${encodeURIComponent(tabId)}`;
-
-export type { ApiClient };

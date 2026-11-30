@@ -14,7 +14,7 @@ import { laneHasBus, outdoorRuns, type OutdoorRuns } from '@/lib/real-3d/outdoor
 import { wildlifeOn } from '@/lib/real-3d/wildlife-setting';
 import type { Wildlife } from './wildlife-mesh';
 
-export type MoverRuns = {
+type MoverRuns = {
   roads: RefObject<readonly TrafficRoad[]>;
   outdoor: RefObject<OutdoorRuns>;
 };

@@ -3,7 +3,7 @@
 // passages of one page count once.
 import type { AskSource } from '@liveknowledge/api-schema';
 
-export type AnswerTrust = {
+type AnswerTrust = {
   verified: number;
   reviewDue: number;
   neverVerified: number;

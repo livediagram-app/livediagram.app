@@ -103,7 +103,7 @@ function sheetsOf(plan: MigrationPlanData, ids: ReadonlySet<string>): unknown[] 
 }
 
 /** The drawing as SVG: the old tab (or one element of it) as it last drew. */
-export function pictureSvg(
+function pictureSvg(
   input: OldDocumentInput,
   picture: { tabId: string; elementId: string | null },
   upgradeTab: (body: Record<string, unknown>) => Record<string, unknown>,

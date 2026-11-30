@@ -10,7 +10,7 @@ import { scopesOf, type Person } from './auth';
 import type { Env } from './env';
 import type { FolderRow } from './folders';
 
-export type DefaultPlacement = { folderId: string; teamId: string | null; scope: string };
+type DefaultPlacement = { folderId: string; teamId: string | null; scope: string };
 
 /** The first working default of this create's keys, or null. One read for the defaults and their folders. */
 export async function defaultPlacement(

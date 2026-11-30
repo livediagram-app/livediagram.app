@@ -54,5 +54,3 @@ export function useEditorWorkbench({
     view: {},
   };
 }
-
-export type EditorWorkbenchSlice = ReturnType<typeof useEditorWorkbench>;

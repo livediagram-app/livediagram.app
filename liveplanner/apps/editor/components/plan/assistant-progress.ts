@@ -13,7 +13,7 @@ import type { CardThread } from '@liveplanner/project';
 // The most of a note the line repeats.
 export const ASSISTANT_NOTE_MAX = 80;
 
-export type AssistantProgressLine = {
+type AssistantProgressLine = {
   assistant: ItemAssistant;
   // "In Progress for 2 hours", or null for a card in no column.
   column: string | null;

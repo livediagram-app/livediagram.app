@@ -26,7 +26,7 @@ const SAFE_INLINE_IMAGE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=
 
 /** The image ids a tab draws, once each: its image elements' and its pages' pictures
  *  (docs/specs/007-editor/pages-mode.md "Image backgrounds"). */
-export function tabImageIds(tab: Pick<Tab, 'elements' | 'pages'>): string[] {
+function tabImageIds(tab: Pick<Tab, 'elements' | 'pages'>): string[] {
   return Array.from(
     new Set([
       // An image's picture and a quote's photo (elementsImageIds, docs/specs/009-elements/quote.md).

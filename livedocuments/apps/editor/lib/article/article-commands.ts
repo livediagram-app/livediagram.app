@@ -2,7 +2,7 @@
 // what a key, the toolbar or the slash menu does to the blocks and the text. Each is a ProseMirror
 // command (state, dispatch?) so a caller can ask whether it applies before running it.
 import type { Mark, MarkType, Node as PMNode, ResolvedPos } from 'prosemirror-model';
-import { NodeSelection, TextSelection, type Command, type Transaction } from 'prosemirror-state';
+import { NodeSelection, TextSelection, type Command } from 'prosemirror-state';
 import { toggleMark } from 'prosemirror-commands';
 import { isSafeArticleHref } from '@livedocuments/document';
 import { safeMarkColor } from './article-schema';
@@ -151,5 +151,3 @@ export function insertBlocksAfterCaret(nodes: PMNode[]): Command {
     return true;
   };
 }
-
-export type { Transaction };

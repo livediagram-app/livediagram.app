@@ -87,7 +87,7 @@ export function AlignmentGrid({
 // in a popover under its trigger: the canvas and pattern colours here. Free colours, so it offers both tones of the standard colours (soft first, for
 // backgrounds), by hex, for the canvas behind; Custom colours; and +. A pick closes it and hands focus
 // back to the trigger.
-export function useColourWell({
+function useColourWell({
   label,
   value,
   onChange,

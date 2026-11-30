@@ -15,7 +15,7 @@ const SCOPES: readonly { id: PrintScope; label: string }[] = [
 ];
 
 /** What will print, in words: "1 page." or "12 pages from 3 tabs." */
-export function printOutcome(pageCount: number, tabCount: number): string {
+function printOutcome(pageCount: number, tabCount: number): string {
   const pages = plural(pageCount, 'page');
   return tabCount > 1 ? `${pages} from ${tabCount} tabs.` : `${pages}.`;
 }

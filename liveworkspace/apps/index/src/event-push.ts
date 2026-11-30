@@ -133,7 +133,7 @@ const DROPPED_ACCOUNT_TYPES: ReadonlySet<unknown> = new Set([
 
 /** One account event as the index keeps it; `dropped` for a kind it takes but no longer keeps; null when malformed.
  *  An old Worker's `scopes` are ignored: the audit log reads the team from `detail.teamId`. */
-export function parseAccountEvent(value: unknown, now: number): AccountEvent | 'dropped' | null {
+function parseAccountEvent(value: unknown, now: number): AccountEvent | 'dropped' | null {
   const e = value as Record<string, unknown> | null;
   if (!e || typeof e !== 'object') return null;
   const dropped = DROPPED_ACCOUNT_TYPES.has(e.type);

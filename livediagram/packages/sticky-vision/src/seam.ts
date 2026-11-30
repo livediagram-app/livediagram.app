@@ -66,7 +66,7 @@ const SEAM_MIN_PAPER = 0.5;
 // A block of notes is cut again piece by piece, up to this depth.
 const SEAM_MAX_DEPTH = 3;
 
-export type Seam = {
+type Seam = {
   vertical: boolean;
   // Where the line crosses the middle of the box, in image pixels.
   at: number;

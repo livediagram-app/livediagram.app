@@ -8,7 +8,7 @@ import { apiFetch } from '@/lib/api/core';
 import { knowledgeHeaders, knowledgeUrl, type KnowledgeCaller } from '@/lib/api/knowledge';
 
 /** One model call of at most 3,000 tokens, asked twice at most on built-in AI. */
-export const DIAGRAM_DRAFT_TIMEOUT_MS = 90_000;
+const DIAGRAM_DRAFT_TIMEOUT_MS = 90_000;
 
 const FALLBACK = "Couldn't read the words as a diagram. Check your connection and try again.";
 

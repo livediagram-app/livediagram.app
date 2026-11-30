@@ -17,12 +17,7 @@ import { getTheme } from '@/lib/themes';
 import { useTabStylePages } from './tab-style-pages';
 
 // The surround's calm patterns: around pages, a busy or moving one fights them.
-export const AROUND_THE_PAGES_PATTERNS: readonly BackgroundPattern[] = [
-  'blank',
-  'grid',
-  'lines',
-  'graph',
-];
+const AROUND_THE_PAGES_PATTERNS: readonly BackgroundPattern[] = ['blank', 'grid', 'lines', 'graph'];
 const AROUND = PATTERNS.filter((p) => AROUND_THE_PAGES_PATTERNS.includes(p.id));
 
 type Mode = 'carry' | 'own';

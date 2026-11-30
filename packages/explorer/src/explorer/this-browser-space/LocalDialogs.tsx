@@ -35,7 +35,7 @@ const pickLocal = (f: ThisBrowserFolder): PickerFolder => ({
 });
 
 /** Offline as a space of the placement browser, beside My Work and the teams. */
-export function localSpace(folders: readonly ThisBrowserFolder[]): PickerTeam {
+function localSpace(folders: readonly ThisBrowserFolder[]): PickerTeam {
   return {
     id: LOCAL_SPACE_ID,
     name: SIDEBAR_LABELS.thisBrowser,

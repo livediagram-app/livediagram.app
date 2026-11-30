@@ -7,21 +7,21 @@
 import type { Metric, MetricStack } from './metric-series';
 
 // Snapshots: taken by hand, reverted to, deleted. No type: never a name, an id or a size.
-export const SNAPSHOTS_TAKEN: Metric = {
+const SNAPSHOTS_TAKEN: Metric = {
   category: 'Snapshot',
   action: 'Created',
   title: 'Snapshots Taken',
   blurb: 'A snapshot taken by hand from History, to come back to later.',
 };
 
-export const SNAPSHOTS_REVERTED: Metric = {
+const SNAPSHOTS_REVERTED: Metric = {
   category: 'Snapshot',
   action: 'Reverted',
   title: 'Snapshots Reverted',
   blurb: 'Someone put the whole file back as a snapshot had it. Read against snapshots taken.',
 };
 
-export const SNAPSHOTS_DELETED: Metric = {
+const SNAPSHOTS_DELETED: Metric = {
   category: 'Snapshot',
   action: 'Deleted',
   title: 'Snapshots Deleted',
@@ -38,21 +38,21 @@ export const SNAPSHOTS: MetricStack = {
 };
 
 // Walkthroughs: recorded, saved, played and deleted, and where recording stopped short. A refusal's type is the limit.
-export const WALKTHROUGHS_STARTED: Metric = {
+const WALKTHROUGHS_STARTED: Metric = {
   category: 'Walkthrough',
   action: 'Started',
   title: 'Recordings Started',
   blurb: 'A walkthrough recording began, after the three-second count.',
 };
 
-export const WALKTHROUGHS_SAVED: Metric = {
+const WALKTHROUGHS_SAVED: Metric = {
   category: 'Walkthrough',
   action: 'Created',
   title: 'Walkthroughs Saved',
   blurb: 'A recording saved as a walkthrough. Read against recordings started.',
 };
 
-export const WALKTHROUGHS_ABANDONED: Metric = {
+const WALKTHROUGHS_ABANDONED: Metric = {
   category: 'Walkthrough',
   action: 'Abandoned',
   title: 'Recordings Abandoned',
@@ -60,14 +60,14 @@ export const WALKTHROUGHS_ABANDONED: Metric = {
   rising: 'bad',
 };
 
-export const WALKTHROUGHS_PLAYED: Metric = {
+const WALKTHROUGHS_PLAYED: Metric = {
   category: 'Walkthrough',
   action: 'Played',
   title: 'Walkthroughs Played',
   blurb: 'A saved walkthrough opened to play.',
 };
 
-export const WALKTHROUGHS_DELETED: Metric = {
+const WALKTHROUGHS_DELETED: Metric = {
   category: 'Walkthrough',
   action: 'Deleted',
   title: 'Walkthroughs Deleted',
@@ -75,7 +75,7 @@ export const WALKTHROUGHS_DELETED: Metric = {
   rising: 'neutral',
 };
 
-export const WALKTHROUGHS_REFUSED: Metric = {
+const WALKTHROUGHS_REFUSED: Metric = {
   category: 'Walkthrough',
   action: 'Refused',
   allTypes: true,

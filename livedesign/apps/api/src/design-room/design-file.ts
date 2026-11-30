@@ -37,7 +37,7 @@ import {
 } from './design-content';
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
 
-export const DESIGN_FILE_FORMAT = APP_FILE_FORMATS.livedesign;
+const DESIGN_FILE_FORMAT = APP_FILE_FORMATS.livedesign;
 
 // ---------- Export ------------------------------------------------------------------------------------------------
 
@@ -99,7 +99,7 @@ export async function exportDesignFile(
 // grants, image owners or photo blobs travel: the file names images, it holds no right to serve them.
 export type DesignFileContent = { copy: DesignCopy };
 
-export type DesignFileRead =
+type DesignFileRead =
   { ok: true; content: DesignFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
 
 // The fields a tab read adds beside the body (tab-row.ts rowToTab), which a file the CLI wrote carries; the body is

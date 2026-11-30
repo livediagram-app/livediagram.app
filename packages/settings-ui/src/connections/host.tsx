@@ -7,7 +7,7 @@ import type { DocumentWebhooksApi } from './connections-api';
 // The item a Connections list is for (liveworkspace/docs/specs/004-index/webhooks.md "Managing them"): its calls,
 // bound to its id, and its app, whose word for the item the list uses. Every part of the list reads it here, so none
 // is handed the client or the id.
-export type DocumentWebhooksHost = { api: DocumentWebhooksApi; app: App };
+type DocumentWebhooksHost = { api: DocumentWebhooksApi; app: App };
 
 const Host = createContext<DocumentWebhooksHost | null>(null);
 

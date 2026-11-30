@@ -8,7 +8,7 @@
 // the page being written), and a page is read no further than EMPTY_SCAN_BLOCKS blocks.
 import type { ArticleBlock, Tab } from '@liveknowledge/document';
 
-export const EMPTY_MAX_PAGES = 3;
+const EMPTY_MAX_PAGES = 3;
 /** A page with more blocks than this is not untouched, whatever they hold. */
 export const EMPTY_SCAN_BLOCKS = 24;
 

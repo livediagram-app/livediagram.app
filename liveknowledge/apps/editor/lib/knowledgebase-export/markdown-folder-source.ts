@@ -9,7 +9,7 @@ import { apiReadSavedTab } from '@/lib/api/tabs';
 import { apiFetchImageBlob } from '@/lib/api/images';
 import type { FolderPage, FolderPicture, MarkdownFolderSource } from './markdown-folder';
 
-export type MarkdownFolderContext = {
+type MarkdownFolderContext = {
   documentId: string;
   ownerId: string;
   shareCode: string | null;

@@ -23,7 +23,7 @@ import {
 } from '@/lib/display-fonts-loader';
 
 // The list's tallest, in px: about six rows in view inside a menu flyout.
-export const DISPLAY_LIBRARY_LIST_MAX_PX = 240;
+const DISPLAY_LIBRARY_LIST_MAX_PX = 240;
 const ALL = 'all';
 
 const CATEGORY_LABEL = new Map(DISPLAY_FONT_CATEGORIES.map((c) => [c.id, c.label] as const));

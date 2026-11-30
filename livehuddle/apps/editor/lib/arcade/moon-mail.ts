@@ -19,32 +19,32 @@ export const START_ORBIT = 1;
 export const SHIELDS = 3;
 
 /** One step of the model: 60 a second. */
-export const STEPS_PER_SECOND = 60;
+const STEPS_PER_SECOND = 60;
 export const STEP_MS = 1000 / STEPS_PER_SECOND;
 /** The most one call to `advance` plays: a frame after a long stall never fast-forwards a run into a rock. */
 export const MAX_FRAME_MS = 250;
 
 export const SHIP_SPEED_START = 1.1;
 /** Radians a second gained each second played. */
-export const SHIP_SPEED_GAIN = 0.015;
+const SHIP_SPEED_GAIN = 0.015;
 export const SHIP_SPEED_MAX = 2.6;
 
 export const LETTERS_MAX = 5;
 export const ROCKS_MAX = 7;
 export const FIRST_ROCK_MS = 2_000;
-export const ROCK_EVERY_START_MS = 2_600;
+const ROCK_EVERY_START_MS = 2_600;
 /** Milliseconds taken off the rock interval each second played. */
-export const ROCK_EVERY_GAIN = 15;
+const ROCK_EVERY_GAIN = 15;
 export const ROCK_EVERY_MIN_MS = 800;
-export const ROCK_SPEED_MIN = 0.5;
-export const ROCK_SPEED_MAX = 0.9;
+const ROCK_SPEED_MIN = 0.5;
+const ROCK_SPEED_MAX = 0.9;
 export const ROCK_LIFE_MS = 9_000;
 /** A new rock is never the third of a wall: rocks this close (radians) on the other two orbits move it onto theirs. */
-export const ROCK_WALL_GAP = 0.6;
+const ROCK_WALL_GAP = 0.6;
 
 /** How near (play units of arc) the ship must pass to collect a letter, or to strike a rock. */
-export const LETTER_REACH = 0.045;
-export const ROCK_REACH = 0.035;
+const LETTER_REACH = 0.045;
+const ROCK_REACH = 0.035;
 /** After a hit, nothing can hit the ship for this long. */
 export const HURT_MS = 1_500;
 

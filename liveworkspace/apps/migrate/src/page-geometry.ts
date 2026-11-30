@@ -15,7 +15,7 @@ import {
   type WireframeDeviceId,
 } from '../../../../livedesign/packages/design/src/wireframe-device.ts';
 
-export type PageRect = { pageId: string; x: number; y: number; width: number; height: number };
+type PageRect = { pageId: string; x: number; y: number; width: number; height: number };
 
 type Orientation = 'portrait' | 'landscape';
 type Size =

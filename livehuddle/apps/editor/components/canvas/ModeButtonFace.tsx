@@ -28,7 +28,7 @@ const MODE_ICON: Record<SelectionMode, React.ReactNode> = {
 
 // The mode names come from the shared table the export reads too
 // (SELECTION_MODE_LABEL), so a face and its export always agree.
-export const MODE_LABEL: Record<SelectionMode, string> = SELECTION_MODE_LABEL;
+const MODE_LABEL: Record<SelectionMode, string> = SELECTION_MODE_LABEL;
 
 // The glyphs are 13px for the palette; on a button face they need to read from
 // across a room, so the wrapper scales the child SVG up. CSS beats the SVG's own

@@ -38,7 +38,7 @@ const STATES: Record<StripeSubscriptionStatus, Exclude<SubscriptionState, 'cance
 };
 
 /** Why a subscription read from Stripe wrote nothing. */
-export type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate';
+type Unsynced = 'not_ours' | 'not_used' | 'another_is_live' | 'duplicate';
 
 /**
  * The row Stripe's subscription makes for its owner, given what the owner's row holds now, or why it makes none.
@@ -106,7 +106,7 @@ export function rowFromStripe(
   return { row, owner };
 }
 
-export type Synced = { owner: OwnerScope; row: SubscriptionRow } | Unsynced;
+type Synced = { owner: OwnerScope; row: SubscriptionRow } | Unsynced;
 
 /**
  * Reads a subscription from Stripe and writes its owner's row. A duplicate (a second live subscription for one

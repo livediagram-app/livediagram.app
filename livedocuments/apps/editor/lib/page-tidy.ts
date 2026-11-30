@@ -43,12 +43,12 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /** The least move that makes a page untidy, as a share of the page's short side (about 8 px on A4, 11 on a slide):
  *  below it a press would look like it did nothing, and a designed layout's own small offsets read as tidy. */
-export const PAGE_TIDY_MIN_MOVE_FRACTION = 0.01;
+const PAGE_TIDY_MIN_MOVE_FRACTION = 0.01;
 /** Its floor in canvas px, so a small page still asks for a move someone would see. */
 export const PAGE_TIDY_MIN_MOVE = 8;
 
 /** The least move, in canvas px, that makes this page untidy. */
-export function pageTidyMinMove(rect: { width: number; height: number }): number {
+function pageTidyMinMove(rect: { width: number; height: number }): number {
   return Math.max(
     PAGE_TIDY_MIN_MOVE,
     Math.min(rect.width, rect.height) * PAGE_TIDY_MIN_MOVE_FRACTION,

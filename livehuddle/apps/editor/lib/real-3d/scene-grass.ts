@@ -33,7 +33,7 @@ export type GrassField = {
 };
 
 /** Canvas px² of lawn per blade: dense enough to hide the ground between blades from the walk's camera. */
-export const PX_PER_BLADE = 7;
+const PX_PER_BLADE = 7;
 /** The most blades a scene grows; past it every lawn grows sparser alike. */
 export const MAX_BLADES = 160_000;
 /** The most wild flowers a scene grows. */
@@ -64,7 +64,7 @@ const INSET = 2;
 const STAGE_CLEAR = 14;
 
 /** The floor pieces no blade grows through (as the flat view's lawn lies under them). */
-export const COVERS_GRASS = new Set<string>([
+const COVERS_GRASS = new Set<string>([
   'room',
   'corridor',
   'office-pod',

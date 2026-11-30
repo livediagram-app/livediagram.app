@@ -6,7 +6,7 @@ import type { CanvasProps } from '@/components/canvas/Canvas.types';
 
 // Screen-space distance (px) within which a click on the FIRST corner
 // closes the loop: corners are placed deliberately, so it is tight.
-export const POLYGON_CLOSE_PX = 12;
+const POLYGON_CLOSE_PX = 12;
 
 /**
  * Whether a pointer at `client` (screen px), standing for canvas point `raw`, is on the start corner, so a press closes

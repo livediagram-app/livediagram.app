@@ -12,7 +12,7 @@ import {
 } from '@liveworkspace/ui/dialog-hero';
 
 /** A card led by its type's tile, in the accent. */
-export const CARD_TYPES_GLYPH = (
+const CARD_TYPES_GLYPH = (
   <g
     fill="none"
     stroke="var(--hero-accent)"

@@ -51,7 +51,7 @@ export const scopePagesOf = (outline: { tabs: readonly TabSummaryDTO[] }): Scope
   }));
 
 /** How many bodies a refresh reads at once. */
-export const PUBLISH_RENDER_BATCH = 50;
+const PUBLISH_RENDER_BATCH = 50;
 
 /** The site's settings as stored. */
 export type PublishedSiteRow = {
@@ -67,10 +67,7 @@ export type PublishedSiteRow = {
   counted: boolean | null;
 };
 
-export type PublishSettings = Pick<
-  PublishedSiteRow,
-  'address' | 'root' | 'noindex' | 'showWriters'
->;
+type PublishSettings = Pick<PublishedSiteRow, 'address' | 'root' | 'noindex' | 'showWriters'>;
 
 type SiteDbRow = {
   address: string;

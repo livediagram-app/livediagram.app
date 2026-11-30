@@ -20,7 +20,7 @@ export type ShownFolderPreview = FolderPreview & {
   elsewhere?: Pick<FolderPreview, 'itemCount' | 'items'>;
 };
 
-export type FolderPreviews = ReadonlyMap<string, ShownFolderPreview>;
+type FolderPreviews = ReadonlyMap<string, ShownFolderPreview>;
 
 const NONE: FolderPreviews = new Map();
 

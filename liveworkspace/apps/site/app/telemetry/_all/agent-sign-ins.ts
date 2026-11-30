@@ -11,14 +11,14 @@ import {
   type TelemetryWindowKey,
 } from '@liveworkspace/telemetry';
 
-export const TOKEN_CATEGORY = 'Token';
-export const TOKEN_CREATED = 'Created';
+const TOKEN_CATEGORY = 'Token';
+const TOKEN_CREATED = 'Created';
 
-export type AgentSignInType = (typeof PLATFORM_OWN_TELEMETRY_EVENTS)['Token·Created'][number];
-export const AGENT_SIGN_IN_TYPES: readonly AgentSignInType[] =
+type AgentSignInType = (typeof PLATFORM_OWN_TELEMETRY_EVENTS)['Token·Created'][number];
+const AGENT_SIGN_IN_TYPES: readonly AgentSignInType[] =
   PLATFORM_OWN_TELEMETRY_EVENTS['Token·Created'];
 
-export type AgentSignInFigures = {
+type AgentSignInFigures = {
   totals: Record<AgentSignInType, { now: number; before: number }>;
   // Each one's count a day, oldest first.
   daily: Record<AgentSignInType, number[]>;

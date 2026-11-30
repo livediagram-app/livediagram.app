@@ -31,7 +31,7 @@ export function onBoardInk(listener: InkListener): () => void {
 }
 
 /** What the view's pen is now: its place, whether it is down, the tool and the ink. */
-export type PenState = Omit<BoardInkOp, 'kind' | 'tabId' | 'boardId' | 'pts'>;
+type PenState = Omit<BoardInkOp, 'kind' | 'tabId' | 'boardId' | 'pts'>;
 
 type Send = (op: Omit<BoardInkOp, 'tabId'>) => void;
 

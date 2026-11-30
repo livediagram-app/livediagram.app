@@ -12,7 +12,7 @@ import {
 } from '@liveworkspace/subscription';
 import { ENTITLED_LIMIT, LIMIT_BINDS, limitBinds, meterResult, type MeterRow } from './limits';
 
-export type ItemCount = {
+type ItemCount = {
   owner: OwnerScope;
   meter: ItemMeter;
   item: string;

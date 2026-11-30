@@ -11,7 +11,7 @@ import { redactCommentAuthorIds } from './comments';
 // `redactFor`: whose own comment author ids stay (every other is blanked); null keeps them all (the owner).
 // `role`: the reader's grant; a Viewer's reads no one else's account or guest id
 // (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees").
-export type MainReader = { community: boolean; redactFor: string | null; role?: string };
+type MainReader = { community: boolean; redactFor: string | null; role?: string };
 
 export function mainsForReader(
   mains: readonly DesignComponent[],

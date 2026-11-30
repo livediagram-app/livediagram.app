@@ -59,7 +59,7 @@ export const TILES = {
 
 // Each chapter's beats, in ms: open Ask, then carry its tile out (Ask closes as the carry leaves it).
 export const VOTE = { open: 1000, carry: [2400, 4000] } as const;
-export const POLL = { open: 900, carry: [2200, 3800] } as const;
+const POLL = { open: 900, carry: [2200, 3800] } as const;
 export const CHECK = { open: 900, carry: [2200, 3800] } as const;
 
 const CARRIES: readonly Carry[] = [
@@ -68,7 +68,7 @@ const CARRIES: readonly Carry[] = [
   { tile: TILES.check, chapter: 2, at: CHECK.carry[0] },
 ];
 
-export type AskLayout = TileMemory & {
+type AskLayout = TileMemory & {
   readonly vote: ShapeElement;
   readonly poll: ShapeElement;
   readonly check: ShapeElement;

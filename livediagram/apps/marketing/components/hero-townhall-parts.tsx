@@ -14,7 +14,7 @@ export const ACCENT_INK = 'fill-sky-700 dark:fill-sky-300';
 export const INK = 'fill-slate-800 dark:fill-slate-100';
 export const MUTED = 'fill-slate-500 dark:fill-slate-400';
 export const FAINT = 'fill-slate-400 dark:fill-slate-500';
-export const CARD = 'fill-white stroke-slate-200 dark:fill-slate-900 dark:stroke-slate-700';
+const CARD = 'fill-white stroke-slate-200 dark:fill-slate-900 dark:stroke-slate-700';
 // A collab panel's surface: the theme's unpainted fill and stroke, as the Q&A board, the agenda and
 // the checklist wear them on the Default theme.
 export const PANEL = 'fill-(--art-ink-fill) stroke-(--art-ink-stroke)';

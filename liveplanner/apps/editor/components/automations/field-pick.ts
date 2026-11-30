@@ -10,7 +10,7 @@ export type Choice = { value: string; label: string };
 
 // A field of fixed values: its values, the Set To option and the select's label, and what text it holds that is no
 // value reads as (a value filled in, an old option or name as it is; a person picked who has left in words).
-export type FieldPick = {
+type FieldPick = {
   choices: Choice[];
   option: string;
   label: string;

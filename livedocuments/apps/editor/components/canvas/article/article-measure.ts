@@ -21,7 +21,7 @@ const REPEAT_SETTLE_TRIES = 4;
 const WRITER_WINDOW_MS = 3000;
 
 // What a layout pass reads and writes (ArticleEditor's refs and setters).
-export type MeasureContext = {
+type MeasureContext = {
   barsCache: MutableRefObject<{ ink: string; ops: ArticleDrawOp[] } | null>;
   measureFrame: MutableRefObject<number | null>;
   viewRef: MutableRefObject<EditorView | null>;

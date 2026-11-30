@@ -73,7 +73,7 @@ const BOUND_BASE = `https://index${INDEX_API_PATH}`;
 
 /** Every page of an index list, or a throw when there are more than a pass may read: the mirror takes an item or
  *  folder missing from a list as gone, so a list cut short must stop the pass rather than bin files. */
-export async function everyPage<T, K extends string>(
+async function everyPage<T, K extends string>(
   read: (cursor: string | undefined) => Promise<Page<T, K>>,
   key: K,
 ): Promise<T[]> {

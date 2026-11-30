@@ -8,7 +8,6 @@ import {
   type PageWatchResponse,
   type PageWatchScope,
 } from '@liveknowledge/api-schema';
-import { pageParents, type TreePage } from '@liveknowledge/document';
 import type { DocumentEnv } from '../types';
 import { knowledgeDb } from './knowledge-db';
 
@@ -52,10 +51,7 @@ export async function anyWatch(env: DocumentEnv): Promise<boolean> {
 }
 
 /** The page and the pages above it, nearest first. */
-export function pageAndAncestors(
-  parents: ReadonlyMap<string, string | undefined>,
-  tab: string,
-): string[] {
+function pageAndAncestors(parents: ReadonlyMap<string, string | undefined>, tab: string): string[] {
   const out = [tab];
   for (let at = parents.get(tab); at !== undefined && !out.includes(at); at = parents.get(at))
     out.push(at);
@@ -78,9 +74,6 @@ export function coveringWatchers(
   }
   return out;
 }
-
-/** A tree's parents, for pages as the document lists them. */
-export const parentsOf = (pages: readonly TreePage[]) => pageParents(pages);
 
 /** What a person's watch of the page reads as: its own, else the nearest section above that covers it. */
 export function watchOf(
@@ -124,7 +117,7 @@ export async function watcherCount(
   return row?.n ?? 0;
 }
 
-export type WatchOutcome = { refusal: 'watchers_full' } | { changed: boolean };
+type WatchOutcome = { refusal: 'watchers_full' } | { changed: boolean };
 
 /** Set the person's watch of the page: `scope`, or none. `changed` is false when it already stood so. */
 export async function setPageWatch(

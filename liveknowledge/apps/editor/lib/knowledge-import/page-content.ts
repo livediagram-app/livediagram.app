@@ -55,7 +55,7 @@ export type ImportedPageInput = {
   offline?: boolean;
 };
 
-export type ImportedPage = { ok: true; tab: Tab; flow: string } | { ok: false; reason: string };
+type ImportedPage = { ok: true; tab: Tab; flow: string } | { ok: false; reason: string };
 
 // A page link's address while the Markdown is read: the article reader keeps only http, https and mailto, so the
 // plan's own scheme would be dropped. `.invalid` never resolves (RFC 2606), and the nonce keeps a page that

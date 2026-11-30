@@ -362,7 +362,7 @@ export function kindMatches(
 
 export const hasOptions = (kind: CustomFieldKind) => kind === 'choice' || kind === 'multichoice';
 
-export type Readiness = 'name' | 'options' | 'links' | 'formula' | 'through' | 'source';
+type Readiness = 'name' | 'options' | 'links' | 'formula' | 'through' | 'source';
 
 /** What a new field still needs before it can be added (null: nothing): a name, an option, a type it links to. */
 export function kindReadiness(field: Omit<CustomFieldDef, 'id'>): Readiness | null {

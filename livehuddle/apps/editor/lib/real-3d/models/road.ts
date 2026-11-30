@@ -32,7 +32,7 @@ export const ROAD_MODELS: ModelTable = {
 };
 
 /** One part of the car: its corners, their colours and normals (three numbers each). */
-export type CarPart = { positions: Float32Array; colours: Float32Array; normals: Float32Array };
+type CarPart = { positions: Float32Array; colours: Float32Array; normals: Float32Array };
 
 /**
  * The traffic's car, centred on the origin with its nose toward +y, risen as the pieces are: `body` is the shell a

@@ -10,7 +10,7 @@ export type WalkInButton = { x: number; y: number; width: number; height: number
 // one at its entrance), or a Selection Mode button set to Avatar (a board made before the pads kept its Walk In), which
 // the character starts just below. The button's box, not a
 // spot: where the feet go depends on the character's Size, which only the canvas knows (useWalkIn).
-export type WalkEntrance = { kind: 'pad' } | { kind: 'button'; button: WalkInButton };
+type WalkEntrance = { kind: 'pad' } | { kind: 'button'; button: WalkInButton };
 
 const isShape = (el: Element): el is ShapeElement => el.type === 'shape';
 

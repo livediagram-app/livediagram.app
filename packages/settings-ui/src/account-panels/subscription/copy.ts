@@ -93,7 +93,7 @@ export function askedLine(team: TeamSubscription): string | null {
 
 /** One thing that works differently now Pro has ended: its name, what changed, and where it stands. `waiting` marks
  *  what is held until something is done (amber); the rest are only smaller. */
-export type LapsedChange = {
+type LapsedChange = {
   key: string;
   name: string;
   what: string;

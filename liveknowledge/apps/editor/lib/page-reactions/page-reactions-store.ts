@@ -94,7 +94,5 @@ export function createPageReactionsStore(
   };
 }
 
-export type PageReactionsStore = ReturnType<typeof createPageReactionsStore>;
-
 /** The editor's one store. */
 export const pageReactionsStore = createPageReactionsStore();

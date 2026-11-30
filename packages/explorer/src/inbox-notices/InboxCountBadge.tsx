@@ -5,9 +5,9 @@
 
 import { CountBadge } from '@liveworkspace/ui';
 
-export const INBOX_BADGE_MAX = 9;
+const INBOX_BADGE_MAX = 9;
 
-export const inboxBadgeText = (count: number) =>
+const inboxBadgeText = (count: number) =>
   count > INBOX_BADGE_MAX ? `${INBOX_BADGE_MAX}+` : String(count);
 
 /** The button's name with the count: "Explorer, 3 in Inbox". */

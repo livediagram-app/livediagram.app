@@ -16,7 +16,7 @@ import { cutTo } from '@liveworkspace/automations/room';
 // The most lines and characters `{{poll.results}}` carries: a free-text poll's answers are grouped, the most given
 // first, and the rest left out.
 export const POLL_RESULT_LINES_MAX = 50;
-export const POLL_RESULTS_MAX = 4000;
+const POLL_RESULTS_MAX = 4000;
 
 /** What a Poll Ended rule reads of the poll and its answers (`null`: skipped). */
 export function pollEventData(

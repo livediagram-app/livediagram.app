@@ -22,7 +22,7 @@ import {
 // spotlights it (Now discussing), marks it done (it folds into Discussed) and spotlights the next.
 
 /** What the board reads from a window's layout: its box, its row height and the question's text size. */
-export type QaLayout = { board: Box; rowH: number; question: number };
+type QaLayout = { board: Box; rowH: number; question: number };
 
 const SAM: Person = { initials: 'SL', name: 'Sam Lee', colour: '#f59e0b' };
 const ALEX: Person = { initials: 'AR', name: 'Alex Rivera', colour: '#10b981' };

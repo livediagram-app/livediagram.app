@@ -25,7 +25,7 @@ const FIELD_KEY = /^([a-zA-Z][a-zA-Z-]*)=/;
 // A whole JSON number, `true` or `false`; `2FA`, `3D` or `1st` are strings (EO19).
 const JSON_LITERAL = /^(-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?|true|false)$/;
 // What an `add` line must be.
-export const ADD_LINE_EXPECTED =
+const ADD_LINE_EXPECTED =
   'a whole element as a JSON line: {"op":"add","element":{"type":"shape","shape":"plan-view",…}}';
 
 const fail = (word: Word | undefined, fallback: number, expected: string): LineResult => ({

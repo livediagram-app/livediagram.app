@@ -9,7 +9,7 @@ import type { MigrationDoorAnswer, MigrationRoomPayload } from '@liveworkspace/m
 import { tabStatsOfData } from '../db/tab-stats';
 import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
 
-export const DOCUMENT_MIGRATION_SHAPE: MigrationRoomShape = {
+const DOCUMENT_MIGRATION_SHAPE: MigrationRoomShape = {
   itemTable: 'document',
   linkTable: 'document_tabs',
   itemColumn: 'document_id',

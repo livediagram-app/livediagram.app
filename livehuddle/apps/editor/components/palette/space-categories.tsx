@@ -37,7 +37,7 @@ export type SpaceTileGroup =
   | 'meeting'
   | 'travel';
 
-export type SpaceCategory = {
+type SpaceCategory = {
   id: `collab-${SpaceTileGroup}`;
   tileGroup: SpaceTileGroup;
   // One word: the category bar names every category in one (docs/specs/007-editor/toolbar-layout.md).
@@ -54,7 +54,7 @@ export type SpaceCategory = {
 // The bands the Space categories sit in: the places a Space is built from (Rooms to Garden), then what happens in
 // them (Fun, Meet, Travel), a divider between (palette-top-level-categories.md "The strip's order").
 export const BUILD_BAND = 6;
-export const ACTIVITY_BAND = 7;
+const ACTIVITY_BAND = 7;
 
 const lucide = (prims: Parameters<typeof Prims>[0]['prims']) => (
   <Glyph size={18} units={24}>

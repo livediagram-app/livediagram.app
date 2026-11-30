@@ -13,7 +13,7 @@ export type SheetChange = Extract<QueuedChange, { store: 'sheets' }>;
 export type SheetQueueDeps = { queue?: PlanQueue | null; rights?: SheetQueueRights };
 
 // One change's parts, as SheetStore.writeAll plans them.
-export type PlannedSheetWrite = {
+type PlannedSheetWrite = {
   sheetId: string;
   parts: SheetWrite[];
   ids: { wid: string; seq: number }[];

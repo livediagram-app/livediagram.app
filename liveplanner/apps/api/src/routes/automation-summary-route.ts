@@ -40,7 +40,7 @@ function ruleOf(rules: readonly AutomationRule[], url: URL): AutomationRule | un
 
 // Whether the rule acted on one of these cards: an entry of their history written as it, or its comment on one of
 // their threads. Two reads, each stopping at its first match, the cards as one JSON parameter.
-export async function actedOnCards(
+async function actedOnCards(
   env: Pick<PlanEnv, 'PLAN_DB'>,
   projectId: string,
   cards: ReadonlySet<string>,

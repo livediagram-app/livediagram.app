@@ -21,7 +21,7 @@ import * as LIVEPLANNER_CATALOGUE from '../liveplanner/metric-catalogue';
 import type { TelemetryAppConfig } from './app';
 import { RETIRED_CATEGORIES } from './retired-explorer';
 
-export type TestApp = {
+type TestApp = {
   name: string;
   config: TelemetryAppConfig;
   categories: readonly string[];

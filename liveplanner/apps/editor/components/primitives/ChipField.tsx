@@ -17,7 +17,7 @@ import { CloseIcon, FIELD_INVALID } from '@liveplanner/ui';
 // focus back in the field, or on the last chip's remove button while the field is disabled, rather
 // than letting it fall out of the dialog with the button that had it.
 
-export type ChipFieldHandle = {
+type ChipFieldHandle = {
   // Focus the field (or the last remove button) after the next render.
   refocus: () => void;
 };

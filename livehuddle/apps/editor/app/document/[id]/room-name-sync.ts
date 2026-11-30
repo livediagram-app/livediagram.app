@@ -36,7 +36,7 @@ export function createRoomNameSync(): RoomNameSync {
 }
 
 /** What telling the room needs: who we are, where, and how. */
-export type RoomNameAnnounce = {
+type RoomNameAnnounce = {
   sync: RoomNameSync;
   name: string;
   // A person (an account, or a guest with a token) has a profile; a link visitor has none.

@@ -17,24 +17,13 @@ import type { ZodRawShape } from 'zod';
 import type { McpToolVerb } from '@liveknowledge/agent-verbs/mcp';
 import { pascalToken } from '@liveknowledge/api-schema';
 import { apiRefusalOf } from '@liveknowledge/agent-verbs';
-import {
-  answerFixable,
-  isErrorResult,
-  TOOL_ANNOTATIONS,
-  toolAnnotations,
-} from '@liveworkspace/mcp-kit/tool-result';
+import { answerFixable, isErrorResult, toolAnnotations } from '@liveworkspace/mcp-kit/tool-result';
 import { postTelemetry } from './api';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { runInTool } from './tool-scope';
 
-// Three behaviours cover every tool (a verb's `behaviour`). The split mirrors docs/specs/015-api/mcp-server.md §4.11's
-// read-only-token boundary: what a `read_only = 1` token can still reach is
-// exactly what `read` annotates, so the hint a client sees and the rule the
-// api enforces can't drift apart.
-export type ToolBehaviour = McpToolVerb['behaviour'];
-
 // The hints each behaviour ships (`@liveworkspace/mcp-kit/tool-result`).
-export { TOOL_ANNOTATIONS, toolAnnotations };
+export { toolAnnotations };
 
 /**
  * Register an MCP tool with its behaviour annotations attached.

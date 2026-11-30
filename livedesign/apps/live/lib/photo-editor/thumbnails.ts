@@ -4,7 +4,7 @@
 import type { Raster } from '@livedesign/photo-engine';
 import type { PhotoSession } from './session';
 
-export const THUMB_SIDE = 32;
+const THUMB_SIDE = 32;
 
 /** The thumbnail's size for a photo: its shape within a THUMB_SIDE square. */
 export function thumbSize(photo: { width: number; height: number }, side = THUMB_SIDE) {

@@ -27,7 +27,7 @@ export function useTeamTier(teamId: string): string | null {
 
 /** Whether a space is on a paid tier, for the Pro badge after its name: My Work (`null`) on the person's own Pro, a
  *  team on Pro for Teams. False with Pro off, until the service answers, or for a team it doesn't list yet. */
-export function useSpacePro(teamId: string | null): boolean {
+function useSpacePro(teamId: string | null): boolean {
   const load = useSubscription();
   if (!proOn() || load.status !== 'ready') return false;
   if (teamId === null) return load.me.personal.tier !== 'free';

@@ -12,7 +12,7 @@ import {
 import type { CliIo } from '../io';
 import { PRODUCT } from '../product';
 
-export { NOW, TOKEN, type FakeSocket, type Route } from '@liveworkspace/cli-kit/testing/fake-io';
+export { NOW, TOKEN, type Route } from '@liveworkspace/cli-kit/testing/fake-io';
 
 export type FakeIo = Omit<KitFakeIo, 'files'> &
   CliIo & {

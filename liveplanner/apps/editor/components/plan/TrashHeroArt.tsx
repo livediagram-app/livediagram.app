@@ -11,7 +11,7 @@ import {
 } from '@liveworkspace/ui/dialog-hero';
 
 /** A bin: its lid, its handle and its body, in the accent. */
-export const TRASH_GLYPH = (
+const TRASH_GLYPH = (
   <g
     fill="none"
     stroke="var(--hero-accent)"

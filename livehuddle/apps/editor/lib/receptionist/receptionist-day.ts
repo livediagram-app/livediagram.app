@@ -38,7 +38,7 @@ export const RECEPTIONIST_HOME_EVERY = 4;
 /** How many draws one floor spot takes in a turned or drawn room's floor polygon before it counts as a miss. */
 const POLYGON_DRAWS = 6;
 /** How many floor spots a leg tries before he goes home instead. */
-export const RECEPTIONIST_TRIES = 12;
+const RECEPTIONIST_TRIES = 12;
 /** How long a greeting keeps him by the pad once he gets there. */
 export const RECEPTIONIST_GREET_MS = 10_000;
 /** How far beside the pad's edge he stands, and how far in front of a piece. */

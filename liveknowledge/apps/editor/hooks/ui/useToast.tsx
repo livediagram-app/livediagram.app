@@ -5,8 +5,5 @@
 export {
   ToastProvider,
   useToast,
-  type ToastAction,
   type ToastActionSpec,
-  type ToastOffer,
-  type ToastTone,
 } from '@liveworkspace/workbench/hooks/ui/useToast';

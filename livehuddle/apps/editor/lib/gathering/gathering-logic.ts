@@ -120,8 +120,8 @@ export function pieceIsSide(rules: BoardGame['rules'], piece: string, side: Boar
 // --- Balloons -------------------------------------------------------------------------------------------------
 
 /** How near the weight a character counts in the crowd, how many make one, and the least time between its bursts. */
-export const CROWD_RADIUS = 120;
-export const CROWD_MIN = 3;
+const CROWD_RADIUS = 120;
+const CROWD_MIN = 3;
 export const CROWD_GAP_MS = 2 * 60 * 1000;
 /** How long the banner shows after a burst. */
 export const BANNER_MS = 6000;

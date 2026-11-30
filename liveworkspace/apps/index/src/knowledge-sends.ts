@@ -60,7 +60,7 @@ type SendRow = {
 };
 
 /** The page's address in liveknowledge. */
-export const pageLink = (env: Pick<Env, 'ENVIRONMENT'>, kbId: string, pageId: string): string =>
+const pageLink = (env: Pick<Env, 'ENVIRONMENT'>, kbId: string, pageId: string): string =>
   `${appSiteOrigin(env, KNOWLEDGE_APP)}${APP_ITEMS[KNOWLEDGE_APP].itemPath}${enc(kbId)}#t=${enc(pageId)}`;
 
 const elementsOf = (raw: string): string[] => {

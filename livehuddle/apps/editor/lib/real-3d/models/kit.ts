@@ -223,10 +223,7 @@ export class Builder extends MeshBuilder {
 
 export const WOOD = 0xb8834f;
 export const WOOD_DARK = 0x8a5a33;
-export const METAL = 0x94a3b8;
 export const METAL_DARK = 0x475569;
-export const GLASS = 0xcfe6f3;
-
 /** A seat for one: a cushioned seat on legs, a back behind, facing +y. */
 export function chairAt(
   m: Builder,

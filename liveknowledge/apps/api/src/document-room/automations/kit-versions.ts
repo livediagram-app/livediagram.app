@@ -27,10 +27,10 @@ import { nameCurrentVersion } from '../../versions/name-current';
 import { restoreVersion } from '../../versions/restore';
 import { ruleWho } from './version-events';
 
-export const NO_RUN_TAB = 'This run has no tab to name';
-export const TAB_GONE = 'The tab is gone';
+const NO_RUN_TAB = 'This run has no tab to name';
+const TAB_GONE = 'The tab is gone';
 export const VERSION_GONE = 'The version is gone';
-export const TAB_BUSY = 'The tab kept changing';
+const TAB_BUSY = 'The tab kept changing';
 export const namesFullWords = `This tab has ${VERSION_NAMED_MAX} named versions`;
 
 const failed = (text: string): StepOutcome => ({ ok: false, text });

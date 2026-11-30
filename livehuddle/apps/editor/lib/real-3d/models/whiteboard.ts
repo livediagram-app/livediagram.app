@@ -17,7 +17,7 @@ const MARKERS = [0x1e293b, 0xdc2626, 0x2563eb] as const;
 /** The board's width over its height, as seen: its 640 x 400 units. */
 const ASPECT = 1.6;
 /** Where the wall board's face starts, as built: its middle about a character's eyes once risen. */
-export const WHITEBOARD_Z0 = 40;
+const WHITEBOARD_Z0 = 40;
 /** The tallest a face is built, under the wall's top. */
 const FACE_H_MAX = 62;
 /** The frame's width round the face, and the easel's face's foot off the floor. */
@@ -25,7 +25,7 @@ const RIM = 3;
 const EASEL_Z0 = 44;
 
 /** A face up to `w` wide at 16:10 as seen, its height in z under RISE and at most `hMax`. */
-export function faceSpan(w: number, hMax: number): { w: number; h: number } {
+function faceSpan(w: number, hMax: number): { w: number; h: number } {
   const h = Math.min(hMax, w / ASPECT / RISE);
   return { w: h * ASPECT * RISE, h };
 }

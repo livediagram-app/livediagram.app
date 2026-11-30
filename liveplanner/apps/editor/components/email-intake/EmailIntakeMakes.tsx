@@ -14,7 +14,7 @@ const BoardIcon = lucideGlyph(lucideSquareKanban, 13);
 const LABEL = 'text-xs font-medium text-slate-600 dark:text-slate-300';
 
 /** What picking `typeId` makes: the column kept while the type has it, else the type's first. */
-export function targetForType(
+function targetForType(
   types: readonly EmailIntakeType[],
   typeId: string,
   status: string | undefined,

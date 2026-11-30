@@ -83,11 +83,11 @@ function verifierFor(env: Env): Verify | null {
   return verify;
 }
 
-export const bearerOf = (request: Request): string | null =>
+const bearerOf = (request: Request): string | null =>
   request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
 
 // The person a request's bearer token names, or null for none (or one that doesn't check out).
-export async function personOf(request: Request, env: Env): Promise<Person | null> {
+async function personOf(request: Request, env: Env): Promise<Person | null> {
   const token = bearerOf(request);
   if (!token) return null;
   const verify = verifierFor(env);
@@ -106,7 +106,7 @@ export async function personOf(request: Request, env: Env): Promise<Person | nul
   };
 }
 
-export function shareOf(request: Request, env: Env): ShareCredentials | null {
+function shareOf(request: Request, env: Env): ShareCredentials | null {
   const code = request.headers.get(SHARE_CODE_HEADER);
   if (!isShareCode(code)) return null;
   const password = request.headers.get(SHARE_PASSWORD_HEADER);
@@ -118,15 +118,15 @@ export function shareOf(request: Request, env: Env): ShareCredentials | null {
 }
 
 // What the Drive mirror's service names itself in X-Index-App when it acts for a person.
-export const DRIVE_DELEGATE = 'drive';
+const DRIVE_DELEGATE = 'drive';
 
 // What the data export's service names itself in X-Index-App when it acts for a person.
-export const EXPORT_DELEGATE = 'export';
+const EXPORT_DELEGATE = 'export';
 
 // The account an app's server acts for, or null when the request names none. A request that names one without
 // the app's key, or names a guest or a malformed id, is refused rather than read as nobody. The Drive mirror's
 // service naming a guest is `guest` (403): its key is right, the person can't be mirrored.
-export async function delegatedPersonOf(
+async function delegatedPersonOf(
   request: Request,
   env: Env,
 ): Promise<Person | null | 'refused' | 'guest'> {

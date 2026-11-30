@@ -51,9 +51,6 @@ export type TableCommandName =
   | 'header'
   | 'deleteTable';
 
-/** Whether the selection is in a table cell (a caret, a text selection or a cell selection). */
-export const inTableCell = (state: EditorState): boolean => isInTable(state);
-
 /** The table around the selection: its node, its position and its columns. */
 function tableAt(state: EditorState): { node: PMNode; pos: number } | null {
   const { $from } = state.selection;

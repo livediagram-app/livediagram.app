@@ -28,7 +28,7 @@ export type DailyRow = {
   worst: 'up' | 'slow' | 'down';
 };
 
-export function latestEntry(r: CheckResult): LatestEntry {
+function latestEntry(r: CheckResult): LatestEntry {
   return r.error ? [LETTER[r.state], r.code, r.ms, r.error] : [LETTER[r.state], r.code, r.ms];
 }
 

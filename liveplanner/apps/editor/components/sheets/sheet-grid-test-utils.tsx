@@ -34,10 +34,10 @@ import { COL_HEADER_PX, ROW_HEADER_PX } from './sheet-geometry';
 export const VIEW = { width: 800, height: 400 };
 // A fresh sheet id per mount: the controller keeps each sheet's last selection for the session.
 let seq = 0;
-export const TAB_ID = 't1';
+const TAB_ID = 't1';
 
 // Axis ids as the engine accepts them (4 to 12 lowercase letters and digits): row0.., col0...
-export function gridLayout(rows: number, cols: number, extra: Partial<SheetLayout> = {}) {
+function gridLayout(rows: number, cols: number, extra: Partial<SheetLayout> = {}) {
   return {
     rows: Array.from({ length: rows }, (_, i) => `row${i}`),
     cols: Array.from({ length: cols }, (_, i) => `col${i}`),

@@ -27,7 +27,7 @@ import { track } from '@/lib/telemetry';
 
 // Each a literal pair, so the telemetry manifest's coverage test sees it (docs/specs/017-telemetry/telemetry.md):
 // Shared and Changed carry the post's category (communityCategoryType), Removed the word Post.
-export const trackCommunity: CommunityTrack = (action, type) => {
+const trackCommunity: CommunityTrack = (action, type) => {
   switch (action) {
     case 'Shared':
       return track('Community', 'Shared', type);
@@ -38,7 +38,7 @@ export const trackCommunity: CommunityTrack = (action, type) => {
   }
 };
 
-export function livedesignCommunityClient(ownerId: string, designId: string): CommunityOwnerClient {
+function livedesignCommunityClient(ownerId: string, designId: string): CommunityOwnerClient {
   return {
     get: () => apiGetCommunityPost(ownerId, designId),
     publish: (input) => apiPublishCommunityPost(ownerId, designId, input),
@@ -49,7 +49,7 @@ export function livedesignCommunityClient(ownerId: string, designId: string): Co
 
 // The card preview's picture: the design's own snapshot (its first page) through the owner's read (the public card
 // image only exists once the post does), at one version for the dialog's life.
-export function communityThumbnail(ownerId: string, designId: string, version: number): ReactNode {
+function communityThumbnail(ownerId: string, designId: string, version: number): ReactNode {
   return (
     <DesignThumbnail
       ownerId={ownerId}

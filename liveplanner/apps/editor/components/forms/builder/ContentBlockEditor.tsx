@@ -35,7 +35,7 @@ const FIELD =
 const LABEL = 'mb-1.5 block text-[12px] font-semibold text-slate-500 dark:text-slate-400';
 
 // A typed address as a link keeps it: https:// added to a bare host; null for anything that is not one.
-export function linkAddress(text: string): string | null {
+function linkAddress(text: string): string | null {
   const t = text.trim();
   if (!t) return null;
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`;

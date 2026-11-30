@@ -20,7 +20,7 @@ import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 
 /** The names read from the working directory when no file is given, in this order. */
-export const STANDARD_INFRA_FILES = [
+const STANDARD_INFRA_FILES = [
   'wrangler.toml',
   'docker-compose.yml',
   'docker-compose.yaml',

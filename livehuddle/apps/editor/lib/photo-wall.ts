@@ -3,7 +3,7 @@
 // the wall's frames, so a big Space never makes a big wall. Pure.
 import type { WayPerson } from './wayfinding';
 
-export type PhotoWallFrames = {
+type PhotoWallFrames = {
   /** The people in frames, in order. */
   shown: readonly WayPerson[];
   /** Everyone left over, named by the last frame's +N; empty when everyone has a frame. */

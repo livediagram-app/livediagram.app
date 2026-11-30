@@ -6,7 +6,7 @@
 import { isBoxed, type BoxedElement, type Element } from '@livehuddle/document';
 import { cleanupElements } from '@/lib/tab-cleanup';
 
-export type CleanupVerdict =
+type CleanupVerdict =
   | { kind: 'ok' }
   | { kind: 'unchanged' }
   | { kind: 'covers'; count: number }

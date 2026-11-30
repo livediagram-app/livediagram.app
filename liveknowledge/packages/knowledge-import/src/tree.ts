@@ -1,7 +1,7 @@
 // The page tree in the order it is written (docs/specs/020-import-export/blueprints/knowledgebase-import.md "The
 // tree"): depth first, siblings as listed, no page deeper than the limit. One walk: every page is placed once.
 
-export type TreeItem = { id: string; parentId: string | null };
+type TreeItem = { id: string; parentId: string | null };
 
 export type Placed<T> = {
   item: T;

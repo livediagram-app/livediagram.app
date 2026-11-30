@@ -10,7 +10,7 @@ export const INBOX_SUGGESTION_TEXT_MAX = 2_000;
 const INBOX_REASON_MAX = 500;
 const INBOX_AGENT_MAX = 200;
 
-export type InboxSuggestionPush = {
+type InboxSuggestionPush = {
   id: string;
   ownerId: string | null;
   agent: string;

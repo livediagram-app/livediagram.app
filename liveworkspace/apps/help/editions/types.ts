@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { AppId, HelpScope } from '@liveworkspace/help-registry';
+import type { HelpScope } from '@liveworkspace/help-registry';
 import type { HelpHomeLayout } from '@liveworkspace/help-site/lib/home';
 import type { HelpArt, HelpSiteConfig } from '@liveworkspace/help-site/site';
 
@@ -31,6 +31,3 @@ export interface Edition {
   /** An open-source app's issue tracker, for the closing band's "Report a bug on GitHub". */
   issuesUrl?: string;
 }
-
-/** An app's edition (every edition but All Apps'). */
-export type AppEdition = Edition & { app: AppId };

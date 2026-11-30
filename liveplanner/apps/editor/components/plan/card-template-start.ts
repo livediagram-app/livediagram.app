@@ -15,7 +15,7 @@ import {
 export type NewCard = { type: string; fields: ItemFields; template?: string };
 
 // One row of the Add a Card menu: a type (a blank card) or one of its templates.
-export type AddCardChoice = { id: string; type: ItemTypeDef; template?: CardTemplate };
+type AddCardChoice = { id: string; type: ItemTypeDef; template?: CardTemplate };
 
 // A template row's id: its type's and its own, `::` never occurring in either.
 const choiceId = (type: ItemTypeDef, template: CardTemplate) => `${type.id}::${template.id}`;

@@ -4,7 +4,7 @@
 // reloads; the page it lands on takes the note once and explains. (A revoked pass sends its sessions to the Explorer
 // with `?ended=revoked` in the address instead: the Explorer is on another origin.)
 
-export type AccessEnded = 'changed';
+type AccessEnded = 'changed';
 
 const KEY = 'livedocuments:access-ended:v1';
 // Only the landing that follows the eject explains it; a stale note never reaches a later visit.

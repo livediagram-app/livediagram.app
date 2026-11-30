@@ -5,7 +5,7 @@ import { agentForPerson } from '@liveworkspace/ui/agent-for-person';
 import { relativeSince } from '@/lib/relative-time';
 import { shortDate } from './page-trust';
 
-export type MakerWhich = 'created' | 'updated';
+type MakerWhich = 'created' | 'updated';
 
 /** Who did something to the page, and when, as Page Health's foot draws it. `by` is a name the editor could resolve;
  *  `agent` the agent that wrote for them, `accepted` when they accepted its suggestion (verification.md "An agent

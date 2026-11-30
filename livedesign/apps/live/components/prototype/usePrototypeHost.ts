@@ -33,7 +33,7 @@ type HostInput = {
   focusPage: (pageId: string) => void;
 };
 
-export type PrototypeHost = PrototypePlayerState & {
+type PrototypeHost = PrototypePlayerState & {
   close: (shownId: string) => void;
   copyLink: (() => void) | null;
 };

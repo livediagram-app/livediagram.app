@@ -50,7 +50,7 @@ const HUNG = new Set([
 const OPPOSITE: Record<WallSide, ChairFacing> = { n: 's', s: 'n', e: 'w', w: 'e' };
 
 /** A piece's box at a facing: its turned drawing's size, as turning it in the editor gives it. */
-export function boxAt(
+function boxAt(
   kind: ShapeKind,
   facing: ChairFacing = 'n',
   variant?: string,
@@ -68,7 +68,7 @@ export function boxAt(
  * Where a piece's model stands inside its box, from the box's top left (piece-frame.ts pieceFrame): the front
  * drawing's footprint, on its model's frame (@livehuddle/document's modelFrame), turned to the facing.
  */
-export function footIn(
+function footIn(
   kind: ShapeKind,
   facing: ChairFacing,
   w: number,

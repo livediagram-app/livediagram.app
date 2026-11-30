@@ -113,7 +113,7 @@ export function useRowMarksInset(rowKey: string): number {
 /** A row's cluster: its apps' marks in the panel's order, left-aligned in a column `width` wide, so one mark and the first of
  *  several sit at the same place, named for a screen reader and in a tooltip. Memoised on the row's apps, which keep their identity while
  *  the row does. */
-export const AppMarks = memo(function AppMarks({
+const AppMarks = memo(function AppMarks({
   apps,
   width,
   hidden = false,

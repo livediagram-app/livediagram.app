@@ -138,7 +138,7 @@ const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
 
 let nextId = 0;
 /** A fresh node id in Whiteboard's `<session>-<counter>` shape. */
-export const freshId = () => `00000000-0000-4000-8000-000000000000-${(++nextId).toString(16)}`;
+const freshId = () => `00000000-0000-4000-8000-000000000000-${(++nextId).toString(16)}`;
 
 export function node(
   type: string,

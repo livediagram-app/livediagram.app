@@ -14,7 +14,7 @@ import { boardCardType } from '@liveplanner/items';
 import type { BoardSpec, FormSpec, PlanTabSpec } from './plan-template-catalogue';
 
 // The tab a template form's responses go to: a board's tab (its spec) or a Sheet's (its sheet's id).
-export type TemplateFormTarget =
+type TemplateFormTarget =
   { tabId: string; board: BoardSpec } | { tabId: string; sheetId: string } | null;
 
 // The tab named `to` among a template's tab specs, given every tab's id and each Sheet's id in order: its board, or

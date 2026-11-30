@@ -16,7 +16,7 @@ export { IconButton, PaletteTintProvider, type PaletteTint } from './PaletteIcon
 
 // The floor catalogue (docs/specs/011-theme/floors.md) lives in its own data module;
 // re-exported here so existing import sites stay unchanged.
-export { PATTERNS, type PatternEntry } from './palette-patterns';
+export { type PatternEntry } from './palette-patterns';
 
 const ALIGN_GRID: { x: TextAlignX; y: TextAlignY }[] = [
   { y: 'top', x: 'left' },
@@ -88,7 +88,7 @@ export function AlignmentGrid({
 // in a popover under its trigger: the canvas and pattern colours here. Free colours, so it offers both tones of the standard colours (soft first, for
 // backgrounds), by hex, for the canvas behind; Custom colours; and +. A pick closes it and hands focus
 // back to the trigger.
-export function useColourWell({
+function useColourWell({
   label,
   value,
   onChange,

@@ -93,7 +93,7 @@ const EVENT_MARKERS: Readonly<Record<string, string>> = {
 const DATA_OBJECTS = new Set(['dataObjectReference', 'dataObject', 'dataInput', 'dataOutput']);
 
 /** What a shape's semantic element becomes. */
-export function mapNode(node: BpmnNode | undefined, di: DiShape): Mapped {
+function mapNode(node: BpmnNode | undefined, di: DiShape): Mapped {
   if (!node) return { kind: 'unmatched' };
   const t = node.type;
   const base = EVENT_BASES[t];

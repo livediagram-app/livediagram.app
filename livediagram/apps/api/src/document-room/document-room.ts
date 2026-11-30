@@ -172,7 +172,6 @@ const OP_LOG_LIMIT = 256;
 
 // How long the outbox waits after a write before it pushes, the least gap between two pushes, and the retry after a
 // failed one: @liveworkspace/index-app's (outbox.ts), the same for every app's items.
-export { FLUSH_IDLE_MS, FLUSH_MIN_GAP_MS } from '@liveworkspace/index-app';
 // The document's own daily upkeep (room-content-state.ts).
 export { MAINTENANCE_EVERY_MS } from './room-content-state';
 

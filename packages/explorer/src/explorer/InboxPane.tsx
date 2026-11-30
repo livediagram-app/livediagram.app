@@ -55,7 +55,7 @@ export const INBOX_FILTER_KEY = 'liveworkspace:explorer-inbox-filter';
 const filterKey = (viewerId: string | null) => `${INBOX_FILTER_KEY}:${viewerId ?? 'guest'}`;
 
 /** Below this the page shows the list alone and the pane in its place (Tailwind's `md`). */
-export const INBOX_STACKED_QUERY = '(max-width: 767px)';
+const INBOX_STACKED_QUERY = '(max-width: 767px)';
 
 /** How long a row is shown in the pane before it reads as read (inbox-reading.md): a glance on the way past isn't. */
 export const READ_AFTER_MS = 1_000;

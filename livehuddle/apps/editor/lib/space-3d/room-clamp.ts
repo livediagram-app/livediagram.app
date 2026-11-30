@@ -67,7 +67,7 @@ function inward(a0: number, a1: number, f0: number, f1: number): number {
 }
 
 /** The move that keeps one piece of furniture inside the room whose floor holds its centre, or null for none. */
-export function roomClampMove(
+function roomClampMove(
   el: Element,
   rooms: readonly ShapeElement[],
 ): { dx: number; dy: number } | null {

@@ -67,7 +67,7 @@ const REFUSED: Record<string, string> = {
   reading_too_fast: 'That was a lot of changes at once. Try again in a moment.',
 };
 
-export type ReadingAct = 'confirm' | 'set' | 'stop' | 'again' | 'remind';
+type ReadingAct = 'confirm' | 'set' | 'stop' | 'again' | 'remind';
 
 const FALLBACK: Record<ReadingAct, string> = {
   confirm: 'Your confirmation could not be saved. Try again.',

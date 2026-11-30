@@ -10,7 +10,7 @@ import type { TabDef } from './hero-editor-window';
 
 export type HeroSceneKey = 'logo' | 'photo' | 'together';
 
-export type HeroSceneData = {
+type HeroSceneData = {
   key: HeroSceneKey;
   // The design's name in the window's header.
   title: string;
@@ -21,7 +21,7 @@ export type HeroSceneData = {
   landscapeViewBox?: string;
 };
 
-export const HERO_SCENE_DATA: HeroSceneData[] = [
+const HERO_SCENE_DATA: HeroSceneData[] = [
   {
     key: 'logo',
     title: 'Bloom brand',

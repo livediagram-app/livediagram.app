@@ -39,7 +39,7 @@ export type SeenInput = {
 };
 
 // `small`: every camera on the small layer, the maximised one too (a hidden tab's mini view tiles).
-export type Seen = { video: readonly string[]; screen: readonly string[]; small?: boolean };
+type Seen = { video: readonly string[]; screen: readonly string[]; small?: boolean };
 
 const NONE: Seen = { video: [], screen: [] };
 

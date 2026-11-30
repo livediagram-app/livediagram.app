@@ -12,7 +12,7 @@ import { goneText } from './needs-words';
 const RELATED = /^(#\d+) (.*)$/s;
 
 /** Which lines sit under a branch: the related cards' own, from the branch's line until one that names no card. */
-export function insetLines(steps: readonly AutomationStepLine[]): boolean[] {
+function insetLines(steps: readonly AutomationStepLine[]): boolean[] {
   const out: boolean[] = [];
   let inBranch = false;
   for (const line of steps) {

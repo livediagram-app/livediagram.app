@@ -18,7 +18,7 @@ export const LINK_GOOGLE_PATH = '/link-google';
 // The hop is one click away, so five minutes is generous; one lifted from a log is stale.
 export const LINK_TICKET_TTL_SECONDS = 5 * 60;
 
-export type GoogleMethod = 'connected' | 'available' | 'off';
+type GoogleMethod = 'connected' | 'available' | 'off';
 
 const NO_STORE = { 'cache-control': 'no-store' };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: NO_STORE });

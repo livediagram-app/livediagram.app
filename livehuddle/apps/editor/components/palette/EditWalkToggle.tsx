@@ -14,7 +14,7 @@ import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-sca
 import { AvatarModeIcon, SelectIcon } from './palette-icons';
 import { CARD_CLASS, stripRootLayout } from './ToolbarPalette';
 
-export type EditWalkSide = 'edit' | 'walk';
+type EditWalkSide = 'edit' | 'walk';
 
 // What each side's tooltip says, and its key (left out on a phone, which has no keyboard to speak of).
 export function editWalkHint(side: EditWalkSide, mobile: boolean): string {

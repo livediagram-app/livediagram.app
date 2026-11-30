@@ -62,5 +62,3 @@ export function useMapSetters({
 
   return { setMap, setMapViewSelected };
 }
-
-export type MapSetters = ReturnType<typeof useMapSetters>;

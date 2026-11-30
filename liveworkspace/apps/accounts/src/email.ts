@@ -129,7 +129,7 @@ export function settingsUrl(baseUrl: string): string {
 
 // The page an invitation email's Decline link opens: it reads the token and declines only when its
 // button is pressed, so a mail scanner opening the link changes nothing.
-export const declineUrl = (baseUrl: string, token: string) =>
+const declineUrl = (baseUrl: string, token: string) =>
   `${origin(baseUrl)}/join/decline?token=${encodeURIComponent(token)}`;
 
 // An invitation to a team, sent when an admin invites an address in the Explorer, and again as a

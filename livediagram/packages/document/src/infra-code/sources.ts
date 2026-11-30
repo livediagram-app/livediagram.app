@@ -39,8 +39,8 @@ export function sourceFiles(files: readonly InfraFile[]): DiagramSourceFile[] {
 }
 
 /** The header texts' keys: they are not nodes, so they take keys no slug can be. */
-export const TITLE_KEY = '#title';
-export const CAPTION_KEY = '#caption';
+const TITLE_KEY = '#title';
+const CAPTION_KEY = '#caption';
 
 /** A node's record: its element and the values of the fields a re-read may update (I7). */
 export function nodeRecord(el: Element): DiagramSourceNode {

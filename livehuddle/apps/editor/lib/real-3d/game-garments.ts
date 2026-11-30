@@ -83,7 +83,7 @@ export function tint(hex: string, k: number): string {
 }
 
 /** True for a light colour (by its luma). */
-export function isLight(hex: string): boolean {
+function isLight(hex: string): boolean {
   const [r, g, b] = channels(hex);
   return 0.299 * r + 0.587 * g + 0.114 * b > 150;
 }

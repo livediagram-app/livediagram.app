@@ -16,7 +16,7 @@ import {
 } from '@/lib/api/page-reading';
 import type { KnowledgeCaller } from '@/lib/api/knowledge';
 
-export type PageReadingApi = {
+type PageReadingApi = {
   read: typeof apiPageReading;
   set: typeof apiSetPageReading;
   press: typeof apiPressReading;
@@ -149,8 +149,6 @@ export function createReadingStore(
     },
   };
 }
-
-export type ReadingStore = ReturnType<typeof createReadingStore>;
 
 /** The editor's one store. */
 export const readingStore = createReadingStore();

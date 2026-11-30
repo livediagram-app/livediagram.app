@@ -57,7 +57,7 @@ export type ListSpec = ListFilters & {
   newest?: number;
 };
 
-export type BuiltQuery = { sql: string; args: unknown[] };
+type BuiltQuery = { sql: string; args: unknown[] };
 
 const IN_JSON = 'IN (SELECT value FROM json_each(?))';
 
@@ -454,7 +454,7 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   return out;
 }
 
-export type ListAnswer = {
+type ListAnswer = {
   items: Item[];
   nextCursor: string | null;
   mostUsed?: Item[];

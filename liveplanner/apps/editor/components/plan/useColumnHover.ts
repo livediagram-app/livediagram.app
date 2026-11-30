@@ -10,7 +10,7 @@ import { COLUMN_ATTR } from './column-move-flip';
 
 export const COLUMN_HOVER_ATTR = 'data-column-hover';
 // The class a column's painted parts wear (its head, its cells, a collapsed column's strip).
-export const COLUMN_PART_CLASS = 'plan-col';
+const COLUMN_PART_CLASS = 'plan-col';
 
 function partsOf(grid: HTMLElement, id: string): HTMLElement[] {
   return [

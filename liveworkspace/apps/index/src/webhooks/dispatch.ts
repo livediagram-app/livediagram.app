@@ -42,7 +42,7 @@ export type DispatchDeps = {
   personTeams: PersonTeams;
 };
 
-export type DispatchResult = {
+type DispatchResult = {
   delivered: number;
   failed: number;
   retrying: number;

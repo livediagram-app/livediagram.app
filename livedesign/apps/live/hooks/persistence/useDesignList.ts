@@ -11,11 +11,11 @@ import type { DesignListItem } from '@/lib/api-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 
 // One page: the pickers show the most recent few, and search filters what is here.
-export const DESIGN_LIST_LIMIT = 100;
+const DESIGN_LIST_LIMIT = 100;
 // Waits at most this long for an idle moment.
 const IDLE_TIMEOUT_MS = 4_000;
 
-export function designListItem(item: Item): DesignListItem {
+function designListItem(item: Item): DesignListItem {
   return {
     id: item.id,
     name: item.title,
@@ -28,7 +28,7 @@ export function designListItem(item: Item): DesignListItem {
 }
 
 // The person's live designs.
-export async function fetchDesignList(): Promise<DesignListItem[]> {
+async function fetchDesignList(): Promise<DesignListItem[]> {
   const page = await indexClient.listItems({ app: 'livedesign', limit: DESIGN_LIST_LIMIT });
   return page.items.filter((item) => item.trashedAt === null).map(designListItem);
 }

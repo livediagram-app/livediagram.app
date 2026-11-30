@@ -73,7 +73,7 @@ export function keptByPass(
 const sourceOf = (source: string | null): string | null =>
   source === 'mcp' ? 'ai' : source && ITEM_SOURCES.has(source) ? source : null;
 
-export type DocumentPassDeps = {
+type DocumentPassDeps = {
   hooks: SplitHooks;
   split?: SplitFn;
   drawPicture: PictureDrawer | null;

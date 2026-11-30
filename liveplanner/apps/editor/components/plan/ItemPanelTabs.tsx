@@ -24,14 +24,14 @@ export const DETAILS_TAB = 'details';
 // The generated Linked Cards tab, never saved into the type. A type's own tab ids start `t-` (newTabId), so it never
 // clashes with one.
 export const LINKED_TAB = 'card-linked';
-export const LINKED_TAB_LABEL = 'Linked Cards';
+const LINKED_TAB_LABEL = 'Linked Cards';
 // The generated Hidden tab, never saved into the type either.
 export const HIDDEN_TAB = 'card-hidden';
 
 // `count`: a number beside the label (the cards linked here, the hidden values); absent or 0, none. `unit`: what it
 // counts, for its accessible name (cards when absent).
 // `glyph`: its icon (absent, the default tab icon).
-export type PanelTab = {
+type PanelTab = {
   id: string;
   label: string;
   fields: readonly string[];

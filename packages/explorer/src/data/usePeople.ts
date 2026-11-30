@@ -21,7 +21,7 @@ export type PeopleStore = {
 };
 
 // Names kept for the page: past this many the oldest are let go.
-export const PEOPLE_CACHE_MAX = 2000;
+const PEOPLE_CACHE_MAX = 2000;
 // How long asks are gathered before one request goes.
 const GATHER_MS = 30;
 // A failed request is asked again on its own after these waits (a row that stays on screen never asks twice), then

@@ -4,14 +4,9 @@
 // the service what only it knows: who may publish, where its canvas stands, and who copied it.
 
 import { communityAppClient, type CommunityAppCall } from '@liveworkspace/community/app';
-import type { CommunityAppPublish } from '@livediagram/api-schema';
 import type { Env } from './types';
 
-export {
-  communityKeyHeaders,
-  communityServiceConfigured,
-  copierHash,
-} from '@liveworkspace/community/app';
+export { communityServiceConfigured } from '@liveworkspace/community/app';
 
 export const COMMUNITY_APP = 'livediagram.app';
 
@@ -19,12 +14,6 @@ const client = communityAppClient(COMMUNITY_APP);
 
 export const communityService = (env: Env, path: string, init?: CommunityAppCall) =>
   client.call(env, path, init);
-export const getServicePost = (env: Env, documentId: string, ownerId: string) =>
-  client.getPost(env, documentId, ownerId);
-export const publishServicePost = (env: Env, documentId: string, publish: CommunityAppPublish) =>
-  client.publishPost(env, documentId, publish);
-export const removeServicePost = (env: Env, documentId: string, ownerId: string) =>
-  client.removePost(env, documentId, ownerId);
 export const countCommunityCopy = (env: Env, documentId: string, copierId: string, ip: string) =>
   client.countCopy(env, documentId, copierId, ip);
 export const forgetCommunityCopier = (env: Env, ownerId: string) =>

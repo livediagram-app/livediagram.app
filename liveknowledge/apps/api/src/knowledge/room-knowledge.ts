@@ -21,14 +21,14 @@ import {
 } from './knowledge-index';
 
 /** The pause between two batches of the backfill: the room's alarm never fires sooner than a second on. */
-export const BACKFILL_GAP_MS = 1_000;
+const BACKFILL_GAP_MS = 1_000;
 
-export type KnowledgeStorage = {
+type KnowledgeStorage = {
   sql: ItemSql;
   transactionSync: <T>(fn: () => T) => T;
 };
 
-export type KnowledgeWork = (now: number) => Promise<number | null>;
+type KnowledgeWork = (now: number) => Promise<number | null>;
 
 export class RoomKnowledge {
   /** When the alarm should next give this a turn; null for nothing owed. */

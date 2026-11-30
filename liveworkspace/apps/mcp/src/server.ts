@@ -117,7 +117,7 @@ async function listPrompts(env: Env, state: RequestState) {
 }
 
 /** The app that owns a resource: `<app>://…` or `ui://<app>/…`, among those allowed. */
-export function resourceApp(allowed: readonly AppSpec[], uri: string): AppSpec | null {
+function resourceApp(allowed: readonly AppSpec[], uri: string): AppSpec | null {
   return (
     allowed.find(
       (spec) => uri.startsWith(`${spec.app}://`) || uri.startsWith(`ui://${spec.app}/`),

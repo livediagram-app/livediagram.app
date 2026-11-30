@@ -49,7 +49,7 @@ const NO_DETOUR: { padId: string | null; detour: ReceptionistDetour | null } = {
   detour: null,
 };
 
-export type ReceptionistView = {
+type ReceptionistView = {
   world: ReceptionistWorld;
   pose: ReceptionistPose;
   /** An ask he has not set off on yet: the render that opens his bubble still draws him where his day had him. */

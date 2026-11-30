@@ -14,7 +14,7 @@ import {
 
 type Glyph = ReturnType<typeof lucideGlyph>;
 
-export type ForumCategoryLook = { Icon: Glyph; blurb: string; tile: string };
+type ForumCategoryLook = { Icon: Glyph; blurb: string; tile: string };
 
 export const FORUM_CATEGORY_LOOK: Record<ForumCategory, ForumCategoryLook> = {
   question: {

@@ -27,12 +27,12 @@ const sliceValue = (v: unknown): number => {
 };
 
 /** Whether a line series reads as one: an object with a text name and a list of values. */
-export function isChartSeries(v: unknown): boolean {
+function isChartSeries(v: unknown): boolean {
   return isRecord(v) && typeof v.name === 'string' && Array.isArray(v.values);
 }
 
 /** Whether a line category reads as one: text. */
-export function isChartCategory(v: unknown): boolean {
+function isChartCategory(v: unknown): boolean {
   return typeof v === 'string';
 }
 

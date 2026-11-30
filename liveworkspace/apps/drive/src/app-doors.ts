@@ -8,7 +8,7 @@ import { createAppDoors as createDoors, type AppDoors as AllDoors } from '@livew
 import { isAppName } from '@liveworkspace/drive';
 import { appKey, appOrigin, type Env } from './env';
 
-export { DoorError, DOOR_TIMEOUT_MS, type ImportAnswer } from '@liveworkspace/app-doors';
+export { type ImportAnswer } from '@liveworkspace/app-doors';
 
 export type AppDoors = Pick<AllDoors, 'exportFile' | 'exportSvg' | 'importFile' | 'itemUrl'>;
 

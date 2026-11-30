@@ -16,7 +16,7 @@ import type { DocumentDTO, DocumentEnv } from '../types';
 import { writeChangeset, type Author } from '../changesets/write';
 import { parseVersionBody } from './restore-tab';
 
-export type CopyResult =
+type CopyResult =
   | { status: 201; body: VersionCopyResponse }
   | { status: 404; body: { error: 'not_found'; message: string } }
   | { status: 409; body: { error: 'tab_busy'; message: string } }

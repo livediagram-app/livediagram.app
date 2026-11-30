@@ -5,7 +5,7 @@ import { Workbook } from '../engine/workbook';
 import { cellKey, type Sheet, type SheetLayout } from '../sheet';
 import { readTypedInput } from '../typed-input';
 
-export function gridLayout(tag: string, rows = 30, cols = 12): SheetLayout {
+function gridLayout(tag: string, rows = 30, cols = 12): SheetLayout {
   return {
     rows: Array.from({ length: rows }, (_, i) => `${tag}r${i}`),
     cols: Array.from({ length: cols }, (_, i) => `${tag}c${i}`),

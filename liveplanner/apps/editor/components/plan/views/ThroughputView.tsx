@@ -221,6 +221,6 @@ function ThroughputPlot({
 }
 
 // A bar from (x, y) of `w` × `h` with its top corners rounded by `r`, square on the baseline.
-export function roundedTop(x: number, y: number, w: number, h: number, r: number): string {
+function roundedTop(x: number, y: number, w: number, h: number, r: number): string {
   return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`;
 }

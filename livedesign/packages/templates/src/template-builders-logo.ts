@@ -28,7 +28,7 @@ const TAGLINE = '#92400e';
 
 const BRAND = 'Sunny Side';
 // The wordmark's display face (docs/specs/007-editor/logo-pages.md "Branding templates"): a warm, high-contrast serif.
-export const LOGO_DESIGN_FACE = 'dm-serif-display';
+const LOGO_DESIGN_FACE = 'dm-serif-display';
 const TAG = 'Small-batch, roasted at dawn';
 
 // The lockups are drawn at this multiple of their artboard-sheet size: page scale on the 1024

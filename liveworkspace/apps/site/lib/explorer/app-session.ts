@@ -70,7 +70,7 @@ function nameOf(user: Record<string, unknown> | null): string {
 // The app's answer about its session: `reached` false when it gave none (no answer in APP_TOKEN_TIMEOUT_MS, a network
 // error, or a 5xx such as the API's 503 when the accounts site didn't answer it), which is not "signed out": the
 // Explorer says it couldn't reach the account rather than starting a guest's handoff.
-export type AppAccountAnswer = { account: AppAccount | null; reached: boolean };
+type AppAccountAnswer = { account: AppAccount | null; reached: boolean };
 
 // The app's token answer, given up on after this long (a stalled fetch behind the router, 2026-11-15), so the
 // Explorer never waits on it for good.

@@ -20,7 +20,7 @@ const TITLE_SAFE_WIDTH = 0.92;
 const BODY_LEADING = 1.32;
 
 // The account every post is signed by.
-export const HANDLE = '@northwind';
+const HANDLE = '@northwind';
 
 // A post much taller than wide (a story) has the height for bigger parts: its unit grows by the
 // page's height over width past STORY_FROM, up to STORY_BOOST_MAX, so a story fills like a square.

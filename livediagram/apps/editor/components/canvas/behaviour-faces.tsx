@@ -37,7 +37,7 @@ const CollabFaceRouter = dynamic(loadCollabFaceRouter, { ssr: false });
 // a picker, a collaboration panel, a comment or action panel, a reaction pad). Each one falls
 // through, mid-edit, to the router's ordinary label editor. Called as a function, not rendered as a component,
 // so the router's tree is what it always was; undefined when none of these is the element's face.
-export type BehaviourFaceProps = Omit<ElementFaceRouterProps, 'writable'> & {
+type BehaviourFaceProps = Omit<ElementFaceRouterProps, 'writable'> & {
   surface: CanvasSurface;
   // A card's own fill, for the modern collab faces' accent scope.
   cardFill: string;

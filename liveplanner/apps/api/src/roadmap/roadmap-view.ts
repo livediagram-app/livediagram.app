@@ -98,7 +98,7 @@ export function publicCardOf(
   return card;
 }
 
-export type RoadmapViewInput = {
+type RoadmapViewInput = {
   settings: RoadmapSettings;
   setup: PlanBoardSetup;
   items: readonly Item[];

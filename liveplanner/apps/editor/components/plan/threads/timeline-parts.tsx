@@ -27,7 +27,7 @@ export const conversationRailClass = (kind: 'through' | 'end' | 'into') =>
   }`;
 
 // GitHub as an author: its dark disc with GitHub's own mark, ringed as a person's disc is.
-export function GithubDisc({ size = 24 }: { size?: 24 | 28 }) {
+function GithubDisc({ size = 24 }: { size?: 24 | 28 }) {
   return (
     <span
       aria-hidden

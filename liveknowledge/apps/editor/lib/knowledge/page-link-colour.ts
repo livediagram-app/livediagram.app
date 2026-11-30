@@ -8,7 +8,7 @@ import { legibleOn } from '@liveknowledge/document';
 export const PAGE_LINK_ON_LIGHT = '#3f6212';
 export const PAGE_LINK_ON_DARK = '#bef264';
 // WCAG 2.2 AA for text.
-export const PAGE_LINK_CONTRAST = 4.5;
+const PAGE_LINK_CONTRAST = 4.5;
 
 /** The colour of a live page link on paper of `tone`. `themed` is the accent of a knowledgebase whose theme is not
  *  the product's own (docs/specs/030-knowledgebase/page-surface.md "The chrome follows the theme"): its page links

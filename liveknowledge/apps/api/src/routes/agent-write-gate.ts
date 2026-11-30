@@ -16,7 +16,7 @@ import type { DocumentDTO } from '../types';
 
 /** `rewrite` replaces a page's writing (an article write, a version restore); `other` is every other token write of
  *  a page (a cover alone, the Pages route's page changes, a changeset). */
-export type AgentWriteKind = 'rewrite' | 'other';
+type AgentWriteKind = 'rewrite' | 'other';
 
 const SUGGEST_INSTEAD = 'Suggest the change instead with suggest_edit, for a person to accept.';
 

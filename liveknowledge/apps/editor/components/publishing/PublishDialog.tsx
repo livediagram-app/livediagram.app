@@ -65,7 +65,7 @@ export function PublishHost() {
 
 type Settings = { root: string; address: string; noindex: boolean; showWriters: boolean };
 
-export function PublishDialog({ session, onClose }: { session: AskSession; onClose: () => void }) {
+function PublishDialog({ session, onClose }: { session: AskSession; onClose: () => void }) {
   const { documentId, who } = session;
   const titleId = useId();
   const tabs = useEditorChrome((s) => s.tabs);

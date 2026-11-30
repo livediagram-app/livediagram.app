@@ -11,7 +11,7 @@ import { walkInputBlocked } from '@livehuddle/avatar/walk-guard';
 import { isEnterActivatedTarget, isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
-export const isPieceOpenKey = (e: ClaimedKey) =>
+const isPieceOpenKey = (e: ClaimedKey) =>
   (e.key === 'Enter' || e.key === ' ') && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey;
 
 /** While `on`, plain Enter and Space are the piece's: they call `open` and neither jump nor open the message box. */

@@ -21,7 +21,7 @@ export function accountsIssuer(env: Pick<Env, 'ACCOUNTS_URL'>): string | null {
 // The identity a verified access token asserts. `email` is only ever the token's own claim, and only
 // once the accounts Worker has verified it (signing in by code is what verifies it): it is the ONLY
 // email the worker trusts, because Teams invites match on it (docs/specs/013-workspace/teams.md).
-export type AccountIdentity = {
+type AccountIdentity = {
   kind: 'account';
   userId: string;
   email: string | null;
@@ -33,7 +33,7 @@ export type AccountIdentity = {
 // A guest: no account, an id liveworkspace minted, carried in a signed guest token.
 export type GuestIdentity = { kind: 'guest'; guestId: string };
 
-export type PersonIdentity = AccountIdentity | GuestIdentity;
+type PersonIdentity = AccountIdentity | GuestIdentity;
 
 // This app's client at the accounts Worker, for the account API: one reading for every product
 // (@liveworkspace/auth-client/api-tokens).

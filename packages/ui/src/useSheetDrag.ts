@@ -85,7 +85,7 @@ export function sheetExitMs(remaining: number, speed: number): number {
 }
 
 // The style while sliding out: from where it was let go to past its own height, or fading where it stands.
-export function exitStyle(exit: Exit, expanded: boolean): CSSProperties {
+function exitStyle(exit: Exit, expanded: boolean): CSSProperties {
   const height: CSSProperties = expanded ? { height: SHEET_FULL_HEIGHT, maxHeight: 'none' } : {};
   if (exit.fade)
     return {

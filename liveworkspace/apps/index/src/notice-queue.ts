@@ -19,7 +19,7 @@ export type NoticeQueue = {
 };
 
 // The rows a statement covers: each key column equal to its value and, given `items`, only those item_ids.
-export type NoticeScope = {
+type NoticeScope = {
   key: Readonly<{ app: App } & Record<string, string>>;
   items?: readonly string[];
 };

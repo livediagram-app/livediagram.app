@@ -10,7 +10,7 @@ import type { PaletteTileDef } from './palette-tile-defs';
 
 // Matches shown per catalogue: five rows of the popover's three-wide grid. The catalogue's own
 // category has the rest, with its browse.
-export const CATALOGUE_MATCH_LIMIT = 15;
+const CATALOGUE_MATCH_LIMIT = 15;
 
 type Catalogue<T> = {
   entries: () => readonly T[];

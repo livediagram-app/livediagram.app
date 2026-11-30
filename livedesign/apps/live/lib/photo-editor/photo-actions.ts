@@ -60,7 +60,7 @@ import { beginTransform } from './tools/transform-tool';
 // The View items are the command palette's alone (photo-pages.md "Navigating").
 export type PhotoMenu = 'Image' | 'Select' | 'Layer' | 'Edit' | 'View';
 
-export type PhotoAction = {
+type PhotoAction = {
   id: string;
   label: string;
   menu: PhotoMenu;

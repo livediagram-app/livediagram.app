@@ -148,7 +148,7 @@ export const c4Layered = (scaffold: Element[], content: Element[]): Element[] =>
 
 // A short relationship label's own wrap width: wide enough for "Gets routes, ETAs · REST" at 12px (141px measured)
 // on one line, narrow enough to sit clear of the next arrow.
-export const C4_ONE_LINE_LABEL = 160;
+const C4_ONE_LINE_LABEL = 160;
 
 // Level 1: who uses the platform and what it depends on. Three people above the platform's top anchors and three
 // systems below its bottom ones, so every arrow drops straight; the fourth person and the fourth system sit level

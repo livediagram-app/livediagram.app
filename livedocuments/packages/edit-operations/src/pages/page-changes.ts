@@ -131,7 +131,7 @@ function messageFor(why: PageEditRefusal, tab: Tab, page: Pick<Page, 'kind'>): s
 }
 
 /** A design in a result line: its name and id, and what is tuned. */
-export function describeDesign(d: PageDesign): string {
+function describeDesign(d: PageDesign): string {
   const tuned = Object.keys(d).filter((k) => k !== 'id');
   return `${pageDesignLabel(d.id)} (${d.id})${tuned.length ? `, ${tuned.join(', ')} set` : ''}`;
 }

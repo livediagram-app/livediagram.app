@@ -9,7 +9,7 @@ export type Rgb = number;
 
 /** How each side of a box is lit, as a factor on its colour (the drawings' light comes from above and in front). */
 // The scene is lit (Real3DLayer's lights), so faces keep their own colour and the light shades them.
-export const SHADE = { top: 1, front: 1, back: 1, side: 1, bottom: 1 } as const;
+const SHADE = { top: 1, front: 1, back: 1, side: 1, bottom: 1 } as const;
 
 export function parseColour(c: string): Rgb {
   const s = c.trim();
@@ -35,7 +35,7 @@ export function mix(a: Rgb, b: Rgb, t: number): Rgb {
 }
 
 /** One wallpaper's quads, as flat arrays: three numbers a corner, two a texture coordinate. */
-export type PaperQuads = { positions: number[]; uvs: number[]; normals: number[] };
+type PaperQuads = { positions: number[]; uvs: number[]; normals: number[] };
 
 export type BoxSpec = {
   /** The box's near-bottom-left corner and size, in the model's units: x across, y deep (down the canvas), z up. */

@@ -6,8 +6,7 @@
 import { memo, useMemo } from 'react';
 import { designTileSvg, type DesignTileInput } from './design-tile-svg';
 
-export const svgDataUri = (svg: string) =>
-  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+const svgDataUri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
 export const DesignTileImage = memo(function DesignTileImage({
   input,

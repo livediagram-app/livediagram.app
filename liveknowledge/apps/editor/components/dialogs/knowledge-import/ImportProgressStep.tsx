@@ -2,7 +2,7 @@ import { Button } from '@liveknowledge/ui';
 import type { ImportProgress } from '@/lib/knowledge-import/write-plan';
 
 /** "Importing 140 of 320 Pages". */
-export const progressLine = ({ done, total }: ImportProgress): string =>
+const progressLine = ({ done, total }: ImportProgress): string =>
   `Importing ${done.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} ${total === 1 ? 'Page' : 'Pages'}`;
 
 // An import under way (docs/specs/020-import-export/knowledgebase-import.md "Bounds"): how far it is, as a bar that

@@ -4,7 +4,7 @@
 // SHA-256.
 
 export const FEED_TOKEN_PREFIX = 'lpf_';
-export const FEED_TOKEN_BYTES = 32;
+const FEED_TOKEN_BYTES = 32;
 
 // `lpf_` and 43 base64url characters (32 bytes, unpadded).
 export const FEED_TOKEN_PATTERN = /^lpf_[A-Za-z0-9_-]{43}$/;

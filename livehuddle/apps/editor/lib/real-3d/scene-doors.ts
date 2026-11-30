@@ -16,9 +16,9 @@ export const DOOR_CLOSE_DELAY_MS = 600;
 export const DOOR_OPEN_MS = 350;
 export const DOOR_CLOSE_MS = 500;
 /** How far a swinging leaf opens, out of the wall to the side the plan's arc shows. */
-export const DOOR_SWING = (85 * Math.PI) / 180;
+const DOOR_SWING = (85 * Math.PI) / 180;
 /** How fast a revolving door's wings turn while anyone is near (radians a second): a quarter turn in about 1.6 s. */
-export const DOOR_SPIN_SPEED = 1;
+const DOOR_SPIN_SPEED = 1;
 
 /** The frame's width at each jamb and over the head (scene-walls.ts draws it). */
 export const DOOR_FRAME = 4;

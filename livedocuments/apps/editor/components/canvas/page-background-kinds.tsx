@@ -14,7 +14,7 @@ import { tileClass } from './page-panel-sections';
 const ImageGlyph = lucideGlyph(lucideImage, 14);
 const SparklesGlyph = lucideGlyph(lucideSparkles, 13);
 
-export const CATEGORY_LABEL: Record<BackgroundCategory, string> = {
+const CATEGORY_LABEL: Record<BackgroundCategory, string> = {
   solid: 'Solid',
   gradient: 'Gradient',
   image: 'Image',

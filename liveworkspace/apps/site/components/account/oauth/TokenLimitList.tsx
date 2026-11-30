@@ -17,7 +17,7 @@ import {
 } from '@liveworkspace/settings-ui/token-list';
 
 /** Least recently used first (a token never used by when it was made), the order to choose one to revoke in. */
-export function leastRecentlyUsedFirst(tokens: readonly ApiToken[]): ApiToken[] {
+function leastRecentlyUsedFirst(tokens: readonly ApiToken[]): ApiToken[] {
   return [...tokens].sort((a, b) => (a.lastUsedAt ?? a.createdAt) - (b.lastUsedAt ?? b.createdAt));
 }
 

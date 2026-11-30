@@ -26,7 +26,7 @@ export type TimelineRun = {
   entries: TimelineEntry[];
 };
 
-export type TimelineDay = { key: string; heading: string; runs: TimelineRun[] };
+type TimelineDay = { key: string; heading: string; runs: TimelineRun[] };
 
 // For each entry (newest first), each change's earlier value: walked from the oldest, tracking every field's last
 // known value. A field named but not copied (a description) is unknown from there on.

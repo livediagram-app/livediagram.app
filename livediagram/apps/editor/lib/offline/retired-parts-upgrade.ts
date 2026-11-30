@@ -30,7 +30,7 @@ export const RETIRED_RECORD_FIELDS = [
 
 // Whether a stored record must be set aside. A check that throws sets it aside too: a copy costs nothing, and
 // content lost to a read cannot be had back.
-export function needsSetAside(record: unknown): boolean {
+function needsSetAside(record: unknown): boolean {
   if (!record || typeof record !== 'object') return false;
   const { id, tabs, items, sheets } = record as {
     id?: unknown;

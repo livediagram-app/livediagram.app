@@ -30,7 +30,7 @@ type Over = {
 
 // Where the ghost's top left sits from the pointer: just below and right of it, so the cell under the pointer stays
 // in view.
-export const CHIP_GHOST_OFFSET = { x: 12, y: 12 };
+const CHIP_GHOST_OFFSET = { x: 12, y: 12 };
 
 export function useCardTypeDrag(opts: {
   // A press that never travelled: the chip's click.

@@ -517,10 +517,6 @@ export const LogOutIcon = lucide(
   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
   15,
 );
-export const DownloadIcon = lucide(
-  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />,
-  15,
-);
 export const SortIcon = lucide(<path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16" />, 14);
 
 // The Inbox's read state (inbox-reading.md): Mark All Read (lucide check-check), Mark Unread (lucide mail-dot) and an

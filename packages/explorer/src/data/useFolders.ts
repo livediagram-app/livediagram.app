@@ -237,7 +237,7 @@ export function useFolderStore(
 
 const NONE: Folder[] = [];
 
-export function newId(): string {
+function newId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
     : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;

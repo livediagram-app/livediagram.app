@@ -18,7 +18,7 @@ const OWNERS_PER_BATCH = 90;
 
 type Counted = { owner: OwnerScope; meter: string; used: number };
 
-export type OwnersRead = {
+type OwnersRead = {
   subscriptions: Map<OwnerScope, SubscriptionRow>;
   usage: Map<OwnerScope, Usage>;
   /** What the statements handed in as `beside` answered, in their order. */

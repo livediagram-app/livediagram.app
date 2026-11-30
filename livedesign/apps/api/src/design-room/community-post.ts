@@ -36,7 +36,7 @@ export const communityPostAuthor = (env: Env, post: CommunityPost): Promise<Comm
   postAuthor(post, (personId) => getParticipant(env, personId));
 
 // The index as the post's author, in the design's team when it has one.
-export const communityIndexAs =
+const communityIndexAs =
   (env: Env) =>
   (authorId: string, teamId: string | null): CommunityIndex | null =>
     indexFor(env, { kind: 'delegate', personId: authorId, teams: teamId ? [teamId] : [] });

@@ -31,7 +31,6 @@ import type { TeamsHost } from '../data/teams';
 import { TeamsProvider, useTeams } from '../teams/context';
 import type { AppFilter } from '../words';
 
-export { folderCountLabel } from '../words';
 import type {
   ItemHref,
   LinkComponent,

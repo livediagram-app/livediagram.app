@@ -6,7 +6,7 @@ import { MEDIA_ITEM_OWNER_HEADER, payerLimits, type PayerLimits } from '@livewor
 import { subscriptionClientOf, type SubscriptionClient } from '@liveworkspace/subscription';
 import type { Env } from './env';
 
-export function subscriptionOf(env: Env): SubscriptionClient {
+function subscriptionOf(env: Env): SubscriptionClient {
   return subscriptionClientOf(env, 'liveworkspace.app');
 }
 

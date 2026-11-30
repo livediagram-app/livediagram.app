@@ -64,7 +64,6 @@ export type {
   ShareNotify,
   ShareTelemetry,
 } from './share/types';
-export { LEVEL_PASS, LIFETIMES } from './share/parts';
 
 // How long a just-issued pass wears its ring.
 const PASS_HIGHLIGHT_MS = 1400;

@@ -24,7 +24,7 @@ import { setJukeboxArea } from '@/lib/jukebox-listening';
 /** How far round a jukebox standing in no room it is heard, from its base. */
 export const JUKEBOX_RADIUS = 280;
 /** How near an arcade machine's front your feet must be for its bubble. */
-export const ARCADE_REACH = 24;
+const ARCADE_REACH = 24;
 /** How near a Ping-Pong Table's box your feet must be for its bubble (social-pieces.md "The game panel"). */
 export const PING_PONG_REACH = 24;
 

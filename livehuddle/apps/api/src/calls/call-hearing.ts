@@ -104,7 +104,7 @@ export function mayLetSpeakNow(world: HearingWorld, id: string): boolean {
  * (once it does not, as after their reconnect) another session with their key does. The key is the server's (the
  * session's collab key), and the session it finds must itself be one the room would take a let-speak from.
  */
-export function letterMayNow(world: HearingWorld, letter: Letter): boolean {
+function letterMayNow(world: HearingWorld, letter: Letter): boolean {
   if (mayLetSpeakNow(world, letter.id)) return true;
   if (letter.key === null) return false;
   for (const [id, key] of world.keys) {

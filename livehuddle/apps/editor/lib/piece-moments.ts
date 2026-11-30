@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 /** The kinds whose moment plays in the 3D scene only (momentInSceneOnly). */
-export const SCENE_ONLY_KINDS_LIST = [
+const SCENE_ONLY_KINDS_LIST = [
   'jukebox',
   'arcade-machine',
   'coffee-machine',
@@ -18,7 +18,7 @@ export const SCENE_ONLY_KINDS_LIST = [
 ] as const;
 
 /** The kinds whose moment a walk up never plays: something stored (a burst, a watering) plays it on every screen. */
-export const PLAYED_ONLY_KINDS: ReadonlySet<string> = new Set(['balloons', 'garden-bed']);
+const PLAYED_ONLY_KINDS: ReadonlySet<string> = new Set(['balloons', 'garden-bed']);
 
 export const MOMENT_KINDS = [
   'tree',
@@ -98,8 +98,8 @@ export function walkUpMoment(kind: string): kind is MomentKind {
 }
 
 /** The kinds that look the same from every side, so they play their own moment at every facing. */
-export const SWAY_KINDS = ['tree', 'outdoor-plant', 'plant'] as const;
-export type SwayKind = (typeof SWAY_KINDS)[number];
+const SWAY_KINDS = ['tree', 'outdoor-plant', 'plant'] as const;
+type SwayKind = (typeof SWAY_KINDS)[number];
 
 export function swaysOnMoment(kind: string): kind is SwayKind {
   return kind === 'tree' || kind === 'outdoor-plant' || kind === 'plant';
@@ -184,7 +184,7 @@ const BELOW_WALL_OR_COUNTER: Partial<Record<MomentKind, number>> = {
   'desk-lamp': COUNTER_REACH,
 };
 // Every kind filled in, so the check on every step never misses a key.
-export const MOMENT_BELOW = Object.fromEntries(
+const MOMENT_BELOW = Object.fromEntries(
   MOMENT_KINDS.map((k) => [k, BELOW_WALL_OR_COUNTER[k] ?? MOMENT_REACH]),
 ) as Record<MomentKind, number>;
 

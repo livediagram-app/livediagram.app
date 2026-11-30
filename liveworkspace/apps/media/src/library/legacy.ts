@@ -69,7 +69,7 @@ export const legacyFolderOf = (name: unknown) =>
 const sideOf = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : 0);
 
 // One shape library's items as Library summaries, in its order.
-export function legacySummaries(app: MediaApp, library: LegacyShapeLibrary): LibraryItemSummary[] {
+function legacySummaries(app: MediaApp, library: LegacyShapeLibrary): LibraryItemSummary[] {
   return (library.items ?? []).map((item, i) => {
     const preview = library.previews?.[item.id] ?? null;
     return {

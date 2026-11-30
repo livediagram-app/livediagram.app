@@ -16,7 +16,7 @@ import {
 } from '@liveknowledge/api-schema';
 
 // A version id: `v_` and 16 lower-case hex characters, minted the same way in SQL and in the api (versionId).
-export const SQL_VERSION_ID = "'v_' || lower(hex(randomblob(8)))";
+const SQL_VERSION_ID = "'v_' || lower(hex(randomblob(8)))";
 
 // Schema step 8 as it was written: a migration is history, so the step after it (VERSION_SAVE_STEP) changes it.
 export const VERSION_SCHEMA = `

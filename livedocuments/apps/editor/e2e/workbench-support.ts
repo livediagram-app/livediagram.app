@@ -101,7 +101,7 @@ export async function apiJson<T>(
   return { status: res.status(), body: (text ? JSON.parse(text) : null) as T };
 }
 
-export type Seeded = { documentId: string; tabId: string; token: string };
+type Seeded = { documentId: string; tabId: string; token: string };
 
 // A document of the person's with one labelled square, and an API token, as the CLI holds.
 export async function seedDocumentAndToken(

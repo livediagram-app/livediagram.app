@@ -32,7 +32,7 @@ const LOOKS: Readonly<Record<TrackerSource, Pick<ItemTypeDef, 'glyph' | 'color' 
 
 // The built-in fields an import may fill, in the order the type offers them; Title, Description and Status always,
 // Comments always (people go on talking about imported cards).
-export const TRACKER_FIELD_ORDER: readonly ItemFieldId[] = [
+const TRACKER_FIELD_ORDER: readonly ItemFieldId[] = [
   'assignee',
   'priority',
   'estimate',

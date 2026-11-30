@@ -107,7 +107,7 @@ export type DocumentRouteContext = RouteContext & { env: DocumentEnv };
 
 // A link visitor's share code (X-Share-Code) and its password (X-Share-Password), as @liveworkspace/index-app
 // reads them.
-export { shareAccessOf, shareCodeOf } from '@liveworkspace/index-app';
+export { shareAccessOf } from '@liveworkspace/index-app';
 
 // Who the index is asked for on this request's behalf (index-service.ts): an API token's or a workbench session's
 // account, vouched for with this app's key, or the browser's own bearer (none for a link visitor).
@@ -141,7 +141,7 @@ export type DocumentAccess = {
 
 /** The level a token acts at: its person's with `write`, a Participant's at most with `suggest`, a Viewer's with
  *  `read` alone. */
-export function roleUnderScopes(role: ShareRole, scopes: readonly AgentScope[]): ShareRole {
+function roleUnderScopes(role: ShareRole, scopes: readonly AgentScope[]): ShareRole {
   if (scopes.includes('write')) return role;
   return scopes.includes('suggest') ? lowerLevel(role, 'participate') : 'view';
 }

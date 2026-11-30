@@ -12,8 +12,6 @@ const DB_NAME = APP_ITEMS.livehuddle.offlineStore.db;
 // (docs/specs/006-document/offline-mode.md): kept so no browser that opened it is asked to go back a version.
 const DB_VERSION = 3;
 const STORE = APP_ITEMS.livehuddle.offlineStore.store;
-export const OFFLINE_DOCUMENTS_STORE = STORE;
-
 // What a read-modify-write gets: the stored record (undefined when there is none), and what it
 // answers: the record to store, 'delete' to remove it, or undefined to write nothing. Synchronous, because IndexedDB
 // commits a transaction the moment it is left with no pending request; a throw writes nothing

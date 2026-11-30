@@ -13,7 +13,7 @@ import {
 } from './limits';
 import { VisioRefused } from './refusals';
 
-export type VisioKind = 'vsdx' | 'vsd' | 'vdx';
+type VisioKind = 'vsdx' | 'vsd' | 'vdx';
 
 const SNIFF_TEXT_BYTES = 4096;
 export const PAGES_PART = 'visio/pages/pages.xml';
@@ -47,7 +47,7 @@ function normalise(name: string): string {
 }
 
 /** `target` resolved against the folder of `base`; null when it climbs out of the package. */
-export function resolveTarget(base: string, target: string): string | null {
+function resolveTarget(base: string, target: string): string | null {
   const parts = target.startsWith('/') ? [] : base.split('/').slice(0, -1);
   for (const segment of target.split('/')) {
     if (segment === '' || segment === '.') continue;

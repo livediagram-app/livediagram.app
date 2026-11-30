@@ -31,8 +31,8 @@ import { cookieDomain, domainAttribute } from './cookie-scope.ts';
 import { GUEST_COOKIE } from './guests.ts';
 import { sameSecret } from './secrets.ts';
 
-export const HANDOFF_PATH = '/handoff';
-export const HANDOFF_START_PATH = '/handoff/start';
+const HANDOFF_PATH = '/handoff';
+const HANDOFF_START_PATH = '/handoff/start';
 // The nonce cookie, on this Worker's hand-off path alone. Production's name; every other deployment's has its own, so
 // production's nonce (on the domain, so it reaches staging) is never taken for staging's (own-cookies.ts).
 export const HANDOFF_NONCE_COOKIE = 'lw_handoff';
@@ -46,7 +46,7 @@ export const HANDOFF_BIND_PARAM = 'handoff';
 // A token lives this long: the hop is one redirect, so a minute is generous.
 export const HANDOFF_TTL_SECONDS = 60;
 // The nonce lasts as long as typing an emailed code may (the code's ten minutes, and some).
-export const HANDOFF_NONCE_MAX_AGE_SECONDS = 900;
+const HANDOFF_NONCE_MAX_AGE_SECONDS = 900;
 // The sign-in pages, whose redirect from authorize goes to the app's address. Not /consent: asked at authorize, it
 // is for someone already signed in here, whose session the page needs, so it stays on this site.
 const SIGN_IN_PAGES = new Set(['/sign-in', '/sign-up']);
@@ -121,7 +121,7 @@ export function appOriginOfProxy(request: Request, environment: AppEnvironment):
 
 // ---------- 1. authorize: the sign-in pages on the app's address --------------------------------------------------------
 
-export interface HandoffEnv {
+interface HandoffEnv {
   environment: AppEnvironment;
   // This Worker's own origin (BASE_URL).
   baseUrl: string;

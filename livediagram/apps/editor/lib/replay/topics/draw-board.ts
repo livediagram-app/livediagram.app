@@ -38,7 +38,7 @@ const patternOf = (id: 'dots' | 'grid') =>
 export const DOTS = { label: 'Dots', pattern: patternOf('dots') } as const;
 export const GRID = { label: 'Grid', pattern: patternOf('grid') } as const;
 
-export type BoardLayout = {
+type BoardLayout = {
   readonly strokes: readonly Stroke[];
   // The stroke rubbed out, and the eraser's path back and forth across it.
   readonly erasedId: string;

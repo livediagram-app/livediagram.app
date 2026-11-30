@@ -34,7 +34,7 @@ const TYPE_TILES: Readonly<Record<string, readonly PaletteTileDef[]>> = {
 };
 
 /** One type a piece can take: its stored name, and the caption and glyph its palette card shows. */
-export type PieceTypeChoice = { type: string; label: string; icon: React.ReactNode };
+type PieceTypeChoice = { type: string; label: string; icon: React.ReactNode };
 
 /** The types a kind's Type section offers, in palette order; none for a kind whose type the menu does not change. */
 export function pieceTypeChoices(kind: string): PieceTypeChoice[] {

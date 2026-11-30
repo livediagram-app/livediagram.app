@@ -95,7 +95,7 @@ export type SubscriptionChange =
   | { kind: 'seats'; seats: number };
 
 /** The columns a change may write. */
-export type SubscriptionPatch = Partial<
+type SubscriptionPatch = Partial<
   Pick<
     SubscriptionRow,
     | 'state'

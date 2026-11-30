@@ -11,14 +11,12 @@ import {
 } from '@liveplanner/items';
 import {
   AutomationStore as RuleStore,
-  LEGACY_AUTOMATION_LIMITS,
   type AutomationLimits,
   type AutomationStoreKit,
   type Sql,
 } from '@liveworkspace/automations/room';
 
 export type { AutomationLimits, Sql };
-export { LEGACY_AUTOMATION_LIMITS };
 
 export const PLAN_RULES: AutomationStoreKit<AutomationRule, AutomationEventKind> = {
   hears: (rule) => TRIGGER_EVENT_KINDS[rule.trigger.kind],

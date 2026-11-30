@@ -29,15 +29,9 @@ import {
   type BoxedElement,
   type Element,
   type IconPosition,
-  type IconSize,
   type IconWeight,
-  type Padding,
   supportsRotation,
   type ShapeMarker,
-  type TextAlignX,
-  type TextAlignY,
-  type TextSize,
-  type TextSizePreset,
 } from '@livehuddle/document';
 import type { ShapeColorPreset } from './themes';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
@@ -180,12 +174,6 @@ export function applyRotationToEl(el: Element, deg: number): Element {
   return { ...el, rotation: next === 0 ? undefined : next };
 }
 
-// A Technology icon's fixed tile-size preset (docs/specs/010-palette/technology-icons.md). Icon shapes only.
-export function applyIconSizeToEl(el: Element, iconSize: IconSize): Element {
-  if (isRetiredElement(el)) return el;
-  return el.type === 'shape' && el.shape === 'icon' ? { ...el, iconSize } : el;
-}
-
 // A line-art icon's thin / regular / bold weight (docs/specs/004-interface-design/iconography.md). Technology
 // marks are filled tiles and keep their art, so they are left alone.
 export function applyIconWeightToEl(el: Element, iconWeight: IconWeight): Element {
@@ -202,40 +190,6 @@ export function applyMarkerToEl(el: Element, marker: ShapeMarker | null): Elemen
   return el.type === 'shape' ? { ...el, marker: marker ?? undefined } : el;
 }
 
-export function applyMarkerSizeToEl(el: Element, size: TextSizePreset): Element {
-  if (isRetiredElement(el)) return el;
-  return el.type === 'shape' ? { ...el, markerSize: size } : el;
-}
-
-// Text alignment inside the box (the toolbar's 3×3 grid). Boxed elements only.
-export function applyTextAlignToEl(el: Element, x: TextAlignX, y: TextAlignY): Element {
-  return styleable(el) ? { ...el, textAlignX: x, textAlignY: y } : el;
-}
-
-// Label size preset. Boxed elements only.
-export function applyTextSizeToEl(el: Element, size: TextSize): Element {
-  return styleable(el) ? { ...el, textSize: size } : el;
-}
-
-// Label font. Boxed elements only; `null` clears the override back to the
-// tab default. Mirrors setFontSelected so the hover-preview + click-commit path
-// applies the same change.
-export function applyFontToEl(el: Element, font: string | null): Element {
-  if (!styleable(el)) return el;
-  if (!font) {
-    const copy = { ...el };
-    delete (copy as { font?: string }).font;
-    return copy;
-  }
-  return { ...el, font };
-}
-
-// Box padding preset (space between the label and the element edge). Boxed
-// elements only.
-export function applyPaddingToEl(el: Element, padding: Padding): Element {
-  return styleable(el) ? { ...el, padding } : el;
-}
-
 // An inline icon set on a shape (dropped, picked or folded in), on the side asked when one is; anything but a shape
 // is left as it is.
 export function withInlineIcon<T extends Element>(
@@ -245,10 +199,4 @@ export function withInlineIcon<T extends Element>(
 ): T {
   if (el.type !== 'shape') return el;
   return { ...el, iconId, ...(position ? { iconPosition: position } : {}) };
-}
-
-// Re-place a shape's inline icon on another side (docs/specs/008-canvas/canvas-and-palette.md icons). Regular
-// shapes only: the dedicated 'icon' shape has no inline-icon slot.
-export function applyInlineIconToEl(el: Element, iconId: string, position: IconPosition): Element {
-  return el.type === 'shape' && el.shape !== 'icon' ? withInlineIcon(el, iconId, position) : el;
 }

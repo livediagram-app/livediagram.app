@@ -41,7 +41,7 @@ function visibleText(line: string): string {
 }
 
 /** Each line of `source` a reader sees that names the other app's item, as `<label>:<line>: <text>`. */
-export function misnamedLines(label: string, source: string): string[] {
+function misnamedLines(label: string, source: string): string[] {
   const out: string[] = [];
   let fenced = false;
   source.split('\n').forEach((line, i) => {

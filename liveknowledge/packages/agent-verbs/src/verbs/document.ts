@@ -7,17 +7,17 @@ import { listAllDocuments, searchDocuments, type FoundDocument } from '../find-d
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
 import { columns, day, documentOf, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, moreLine } from './shared';
 
-export const listedDocument = z.object({
+const listedDocument = z.object({
   ref: z.string(),
   id: z.string(),
   name: z.string(),
   library: z.string(),
   updated: z.string(),
 });
-export type ListedDocument = z.infer<typeof listedDocument>;
+type ListedDocument = z.infer<typeof listedDocument>;
 
 // The rows `document ls` prints: each document's ref, name, library and last saved day.
-export function documentRows(
+function documentRows(
   found: readonly FoundDocument[],
   refs: ReadonlyMap<string, string>,
 ): ListedDocument[] {
@@ -31,7 +31,7 @@ export function documentRows(
 }
 
 // A document list as compact lines: an empty list says so, a cut one says how many more.
-export function documentListText({
+function documentListText({
   documents,
   more,
   query,

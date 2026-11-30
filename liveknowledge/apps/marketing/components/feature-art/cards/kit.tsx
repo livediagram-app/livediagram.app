@@ -8,13 +8,13 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
 
-export const PAPER = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-600';
-export const INK = 'fill-slate-800 dark:fill-slate-100';
-export const QUIET = 'fill-slate-500 dark:fill-slate-400';
-export const BRAND = 'fill-brand-700 dark:fill-brand-300';
-export const LINE = 'fill-slate-200 dark:fill-slate-600';
+const PAPER = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-600';
+const INK = 'fill-slate-800 dark:fill-slate-100';
+const QUIET = 'fill-slate-500 dark:fill-slate-400';
+const BRAND = 'fill-brand-700 dark:fill-brand-300';
+const LINE = 'fill-slate-200 dark:fill-slate-600';
 export const GUIDE = 'stroke-slate-300 dark:stroke-slate-600';
-export const LIME = 'fill-brand-100 stroke-brand-300 dark:fill-brand-900 dark:stroke-brand-700';
+const LIME = 'fill-brand-100 stroke-brand-300 dark:fill-brand-900 dark:stroke-brand-700';
 
 /** A delay on the kb-* timeline, so the pieces of one drawing land in turn. */
 export const at = (seconds: number) => ({ '--d': `${seconds}s` }) as CSSProperties;
@@ -353,19 +353,6 @@ export function Arrow({
       strokeLinecap="round"
       strokeLinejoin="round"
       className="kb-draw stroke-brand-600 dark:stroke-brand-400"
-    />
-  );
-}
-
-/** A text caret, blinking. */
-export function Caret({ x, y, h = 8 }: { x: number; y: number; h?: number }) {
-  return (
-    <rect
-      x={x}
-      y={y}
-      width={0.9}
-      height={h}
-      className="kb-caret fill-slate-800 dark:fill-slate-100"
     />
   );
 }

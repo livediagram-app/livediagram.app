@@ -36,7 +36,7 @@ export class CommunityApiError extends Error {
 }
 
 /** What createCommunityApi needs from the page's binding. */
-export type CommunityApiSite = {
+type CommunityApiSite = {
   // Whose posts the gallery lists: one app's, or every app's (`all`).
   scope: CommunityScope;
   // The app whose address the page is on (its post page, its My Shares), or null on liveworkspace.app.

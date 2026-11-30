@@ -32,7 +32,7 @@ export function textHasCaretIn(canvas: HTMLElement | null, focused: Element | nu
   );
 }
 
-export type SnapMeasure = {
+type SnapMeasure = {
   screen: { width: number; height: number };
   band: SnapBand;
 };

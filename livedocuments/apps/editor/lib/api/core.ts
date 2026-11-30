@@ -170,21 +170,6 @@ export function apiDelete(url: string, ownerId: string, opts: ApiDeleteOptions):
   return core.apiDelete(url, ownerId, opts);
 }
 
-// Envelope shapes the API wraps payloads in. The canonical inner
-// types come from `@livedocuments/api-schema`, as do the envelopes the
-// MCP server reads too (DocumentResponse, TabResponse, ...); the ones
-// below are the editor-only glue for `expectOk` to destructure.
-// GET /api/participants/<id>. `null` when you ask for your own id before you have saved a profile
-// (docs/specs/015-api/api.md); another absent id is a 404.
-export type ParticipantResponse = {
-  participant: {
-    id: string;
-    name: string;
-    color: string;
-    createdAt: number;
-  } | null;
-};
-
 // Result of resolving a share code (docs/specs/013-workspace/share-password.md). A protected document
 // returns `passwordRequired` instead of the document until the visitor
 // supplies the matching password; `invalid` is true only when a wrong

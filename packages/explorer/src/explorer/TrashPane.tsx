@@ -33,17 +33,9 @@ import {
   trashGroups,
   trashStats,
 } from './trash-days';
-export {
-  daysLeft,
-  daysLeftLabel,
-  SOON_DAYS,
-  TRASH_DAYS,
-  trashedOnLabel,
-  trashGroups,
-  trashStats,
-} from './trash-days';
+export { trashGroups } from './trash-days';
 
-export function TrashIntro({ words, stats }: { words: Words; stats?: ShelfStat[] }) {
+function TrashIntro({ words, stats }: { words: Words; stats?: ShelfStat[] }) {
   return (
     <ShelfIntro
       data-trash-intro=""
@@ -57,7 +49,7 @@ export function TrashIntro({ words, stats }: { words: Words; stats?: ShelfStat[]
 }
 
 /** A group's header: the space's disc (yours, or the team's), its name, how many, and an action at its right. */
-export function TrashGroupHeader({
+function TrashGroupHeader({
   id,
   title,
   icon,
@@ -103,7 +95,7 @@ export function TrashGroupHeader({
 }
 
 /** The days an item has left, as a short bar and its words: slate while it has time, amber in its last week. */
-export function DaysLeftMeter({ trashedAt, now }: { trashedAt: number; now: number }) {
+function DaysLeftMeter({ trashedAt, now }: { trashedAt: number; now: number }) {
   const days = daysLeft(trashedAt, now);
   const soon = days <= SOON_DAYS;
   const fill = Math.max(4, Math.round((days / TRASH_DAYS) * 100));
@@ -309,7 +301,7 @@ export function TrashPane({
 }
 
 /** The Trash's Offline group: each opens in its app, whose own Trash restores or deletes it. */
-export function ThisBrowserTrashGroup() {
+function ThisBrowserTrashGroup() {
   const { thisBrowser } = useHostExtras();
   const [now] = useState(() => Date.now());
   const trashed = useMemo(() => thisBrowser?.items.filter(localTrashed) ?? [], [thisBrowser]);

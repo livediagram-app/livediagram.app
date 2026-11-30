@@ -27,7 +27,7 @@ const WASH_Z = 0.2;
 const LAMP_LIGHT = 0xffc979;
 const CEILING_LIGHT = 0xffe2b0;
 /** Each layer's strength at full glow (D297): the pools on the floor, the halos round the shades, the bright cores. */
-export const GLOW_STRENGTH = { pool: 0.95, halo: 0.7, core: 1, ceiling: 0.3 } as const;
+const GLOW_STRENGTH = { pool: 0.95, halo: 0.7, core: 1, ceiling: 0.3 } as const;
 /** A core's radius against its halo's. */
 const CORE_SHARE = 0.32;
 /** The grey an overcast sky tends to. */

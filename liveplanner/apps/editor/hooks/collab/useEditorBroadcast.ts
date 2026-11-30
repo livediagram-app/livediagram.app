@@ -12,7 +12,7 @@
 import { useEffect, useRef } from 'react';
 import type { RoomOutgoing } from '@liveplanner/api-schema';
 
-export const BROADCAST_THROTTLE_MS = 33;
+const BROADCAST_THROTTLE_MS = 33;
 
 // Minimal shape of the room-handle the realtime effect stashes in a
 // ref. We only need `send` here; the rest of the connectRoom API

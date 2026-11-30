@@ -12,7 +12,6 @@
 // Order IS layout: the category picker renders the dropdown straight from the layout's order,
 // grouping by `group` under the CATEGORY_BANDS headings.
 
-import { PALETTE_CATEGORIES } from './palette-categories';
 import { PaletteLibraryTab } from './PaletteLibraryTab';
 import type { ShapeLibraryItem } from '@livediagram/api-schema';
 import { IconsCategoryTab } from '@/components/palette/IconsCategoryTab';
@@ -49,8 +48,6 @@ type TechDeps = Pick<
   ComponentProps<typeof TechPickerTab>,
   'addTechIcon' | 'techQuery' | 'setTechQuery' | 'techResults'
 >;
-
-export { PALETTE_CATEGORIES };
 
 export function paletteCategoryTabs(
   deps: {

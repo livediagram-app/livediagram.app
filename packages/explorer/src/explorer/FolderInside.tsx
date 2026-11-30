@@ -102,7 +102,7 @@ const TRAY = {
 // A thin ring the colour of the card behind, so overlapping discs read as separate coins.
 const RING = 'ring-[1.5px] ring-white dark:ring-slate-800';
 
-export type BadgeSize = keyof typeof DISC;
+type BadgeSize = keyof typeof DISC;
 
 /** The apps' logos, overlapping, three at most then "+N", naming what is inside on hover, focus or a long press. */
 export function FolderAppBadges({

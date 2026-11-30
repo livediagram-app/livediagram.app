@@ -47,7 +47,7 @@ export function pageAuthorKindsSchemaStep(exec: Exec): void {
 }
 
 /** The longest agent name kept: a token's name is the platform's, at most this many characters shown. */
-export const AGENT_NAME_MAX = 80;
+const AGENT_NAME_MAX = 80;
 
 const VIA: Record<ReturnType<typeof frontDoorOf>, PageAuthorVia> = {
   Mcp: 'mcp',
@@ -87,7 +87,7 @@ export function writerOf(
 
 /** A rule's step from another app (Write a Page in a Knowledgebase): the author's stamp, named by the rule and the
  *  item it came from ("Release Note in Launch"). */
-export const automationWriter = (by: string, step: { rule: string; from: string }): PageWriter => ({
+const automationWriter = (by: string, step: { rule: string; from: string }): PageWriter => ({
   by,
   kind: 'human',
   agent: agentName(`${step.rule.trim() || 'Untitled'} in ${step.from.trim() || 'Untitled'}`),

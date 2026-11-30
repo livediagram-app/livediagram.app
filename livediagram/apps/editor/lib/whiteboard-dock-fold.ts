@@ -26,10 +26,10 @@ const NOTHING_FOLDED: ReadonlySet<FoldableTool> = new Set();
 // The dock's fixed sizes, in dock px (the toolbar UI scale's units): a tile (DockButton, h-9 w-9),
 // the gap between a row's children (gap-0.5), a hairline (TOOLBAR_DIVIDER: w-px mx-0.5) and the
 // card's chrome (TOOLBAR_CARD: p-1 and a 1 px border, both sides).
-export const DOCK_TILE_PX = 36;
-export const DOCK_GAP_PX = 2;
-export const DOCK_DIVIDER_PX = 5;
-export const DOCK_CARD_CHROME_PX = 10;
+const DOCK_TILE_PX = 36;
+const DOCK_GAP_PX = 2;
+const DOCK_DIVIDER_PX = 5;
+const DOCK_CARD_CHROME_PX = 10;
 
 // The drawing tools as the bar shows them: runs with a hairline between each (Select; the markers;
 // Text and the Path tool; Fill and the Eraser), folded tools left out and a run left empty dropped.
@@ -86,7 +86,7 @@ export function dockBarWidth(
   );
 }
 
-export type DockFit = { pins: number; folded: ReadonlySet<FoldableTool> };
+type DockFit = { pins: number; folded: ReadonlySet<FoldableTool> };
 
 // Half a pixel of give: the room is a rounded measurement.
 const FIT_SLACK_PX = 0.5;
@@ -167,4 +167,4 @@ export function placeTopDock({
 }
 
 // A top dock beside the menu card keeps 12 px (0.75rem) from the right edge.
-export const DOCK_RIGHT_MARGIN_PX = 12;
+const DOCK_RIGHT_MARGIN_PX = 12;

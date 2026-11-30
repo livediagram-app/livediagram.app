@@ -9,13 +9,10 @@ import { createItemGrants } from '@liveworkspace/index-client/browser';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { isWorkbenchConfined } from './workbench-confinement';
 
-export {
-  GRANT_RENEW_BEFORE_MS,
-  type ItemShare as PlanShare,
-} from '@liveworkspace/index-client/browser';
+export { GRANT_RENEW_BEFORE_MS } from '@liveworkspace/index-client/browser';
 
 // The window global app/pre-hydration-scripts.ts PLAN_GRANT_BOOT_SCRIPT leaves the early grant on.
-export const PLAN_GRANT_BOOT_GLOBAL = '__lpGrant';
+const PLAN_GRANT_BOOT_GLOBAL = '__lpGrant';
 
 const grants = createItemGrants({
   client: () => indexClient,

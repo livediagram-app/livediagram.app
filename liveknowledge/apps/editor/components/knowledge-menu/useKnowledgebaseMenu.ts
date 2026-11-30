@@ -21,7 +21,7 @@ import { openAiEditing } from '@/lib/knowledge-settings/ai-editing-open';
 export type KnowledgeMenuVerb =
   'rename' | 'describe' | 'import' | 'export' | 'publish' | 'ai' | 'aiEditing' | 'delete';
 
-export type KnowledgeMenuRow = { verb: KnowledgeMenuVerb; label: string; run: () => void };
+type KnowledgeMenuRow = { verb: KnowledgeMenuVerb; label: string; run: () => void };
 
 /** The rows, in order; Delete, when offered, is the last and stands under a separator. */
 export function useKnowledgebaseMenu(onRename: (() => void) | undefined): KnowledgeMenuRow[] {

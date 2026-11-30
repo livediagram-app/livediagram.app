@@ -32,7 +32,7 @@ let hands: ReadonlyMap<string, CallHand> = new Map();
 const handListeners = createListeners();
 let letByMe: ReadonlySet<string> = new Set();
 /** What the canvas draws hands from: every raised hand, and the ones this browser let speak. */
-export type CallHandsView = {
+type CallHandsView = {
   readonly hands: ReadonlyMap<string, CallHand>;
   readonly letByMe: ReadonlySet<string>;
 };

@@ -28,7 +28,7 @@ export const ATTACHMENTS_OFFLINE = 'Save this plan to your account to add images
 const IMAGE_UNAVAILABLE = "Image uploads aren't available here.";
 const IMAGE_NOT_SAVED = "The images couldn't be added to the card. Try again.";
 
-export type AttachmentUpload = {
+type AttachmentUpload = {
   // Whether this person may add pictures to the card here (a writer, a plan the server holds, a media service).
   canAdd: boolean;
   // Why not, when it is the plan or the server (null otherwise: a reader simply sees no zone).

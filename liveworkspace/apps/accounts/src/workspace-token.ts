@@ -26,7 +26,7 @@ const COOKIE_MAX_AGE_SECONDS = 10 * 365 * 24 * 60 * 60;
 
 const NO_STORE = { 'cache-control': 'no-store' };
 
-export type WorkspaceToken = {
+type WorkspaceToken = {
   token: string;
   kind: 'account' | 'guest';
   sub: string;

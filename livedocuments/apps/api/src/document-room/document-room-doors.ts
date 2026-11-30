@@ -118,7 +118,7 @@ export async function communityOf(
 }
 
 // The post when `code` is its link and it opens the document now; null otherwise.
-export async function openPost(
+async function openPost(
   room: DocumentRoom,
   documentId: string,
   code: string,

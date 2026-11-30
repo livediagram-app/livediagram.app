@@ -5,7 +5,7 @@
 // with `?ended=revoked` in the address instead: the Explorer is liveworkspace's page, which never reads this app's
 // storage, so a note left here lingered for its minute and could explain a later, unrelated refusal.)
 
-export type AccessEnded = 'changed';
+type AccessEnded = 'changed';
 
 const KEY = 'livediagram:access-ended:v1';
 // Only the landing that follows the eject explains it; a stale note never reaches a later visit.

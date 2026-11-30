@@ -3,7 +3,7 @@
 import { wantsFlag, withFlag } from './link-flag';
 
 /** The URL parameter that opens a wireframe tab with Inspect on. */
-export const INSPECT_PARAM = 'inspect';
+const INSPECT_PARAM = 'inspect';
 
 /** Whether an address asks to open with Inspect (`?inspect`, `?inspect=1`; never `?inspect=0`). */
 export function wantsInspect(search: string): boolean {

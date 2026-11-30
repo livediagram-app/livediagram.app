@@ -85,7 +85,7 @@ export function aiKeyChangedEmail(
 }
 
 /** The addresses a change is emailed to: the account's own verified address, or every joined admin's of the team. */
-export async function aiKeyRecipients(
+async function aiKeyRecipients(
   db: D1Database,
   owner: { kind: 'account' | 'team'; id: string },
 ): Promise<string[]> {

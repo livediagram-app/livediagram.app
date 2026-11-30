@@ -4,12 +4,9 @@ import type { PickerCandidate as Candidate } from '@liveworkspace/workbench/lib/
 import type { Participant } from './identity';
 
 export {
-  PICKER_SPIN_MS,
   pickerCandidates,
   pickerOffer,
   rollPicker,
-  spinFrameDelays,
-  spinReel,
   undrawnCandidates,
   withDraw,
   withRoundCleared,

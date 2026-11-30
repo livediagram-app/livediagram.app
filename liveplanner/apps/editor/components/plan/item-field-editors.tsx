@@ -205,7 +205,6 @@ export function PriorityPicker({
 }
 
 // A label's colour: one of the Plan swatches, the same for the same label everywhere (label-colour.ts).
-export { labelColour } from './label-colour';
 
 // An Estimate (docs/specs/026-plan/items.md "Fields"): picked from the story-point sizes, or None. A value a card
 // already holds that is not a size (set before, or by an agent) stays offered, so opening the card loses nothing.

@@ -5,7 +5,7 @@
 import { bpmnKindOf, isBpmnSymbol, type BpmnSymbol, type ShapeKind } from '@livediagram/document';
 import type { DrawioStyle } from './style';
 
-export type BpmnStencil = { shape: ShapeKind; bpmn: BpmnSymbol; approximated: boolean };
+type BpmnStencil = { shape: ShapeKind; bpmn: BpmnSymbol; approximated: boolean };
 
 // An event's `outline`: where in the process it sits.
 const OUTLINE_BASE: Readonly<Record<string, 'start' | 'intermediate' | 'end'>> = {

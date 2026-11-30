@@ -17,7 +17,7 @@ import {
 // The placeholder's opacity while the geometry loads (D198), as in the export.
 const PLACEHOLDER_OPACITY = 0.6;
 
-export type MapDrawingProps = {
+type MapDrawingProps = {
   fields: MapFields;
   width: number;
   height: number;

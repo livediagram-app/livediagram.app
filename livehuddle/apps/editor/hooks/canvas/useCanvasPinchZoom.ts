@@ -346,7 +346,7 @@ function onWalkStick(target: EventTarget | null): boolean {
 }
 
 /** The touches a pinch counts: every one but a thumb on the walk stick, in order. */
-export function pinchTouches(touches: TouchList | readonly Touch[]): Touch[] {
+function pinchTouches(touches: TouchList | readonly Touch[]): Touch[] {
   const out: Touch[] = [];
   for (let i = 0; i < touches.length; i++) {
     const t = (touches as TouchList)[i]!;

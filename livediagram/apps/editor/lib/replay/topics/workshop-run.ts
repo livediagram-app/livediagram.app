@@ -42,14 +42,14 @@ export const DEMO_IDS = {
   vote: 'wib-run-vote',
 } as const;
 
-export const NOTES = ['Ship sooner', 'More demos', 'Pair up'] as const;
+const NOTES = ['Ship sooner', 'More demos', 'Pair up'] as const;
 
 export const TIMER = { press: 1200, strip: 3200 } as const;
 export const VOTE = { press: 1000, strip: 2600, look: 5600 } as const;
 export const RESULTS = { press: 1200, look: 3000 } as const;
 
 // The room's dots as they land, in ms into Vote: [when, which idea, who]. Ship Sooner ends with the most.
-export const DOTS: readonly (readonly [number, number, string])[] = [
+const DOTS: readonly (readonly [number, number, string])[] = [
   [2000, 0, 'wib-room-1'],
   [2500, 1, 'wib-room-2'],
   [3000, 0, 'wib-room-3'],
@@ -60,7 +60,7 @@ export const DOTS: readonly (readonly [number, number, string])[] = [
   [5500, 2, 'wib-room-4'],
 ];
 
-export type RunLayout = {
+type RunLayout = {
   readonly notes: readonly StickyElement[];
   readonly timer: ShapeElement;
   readonly vote: ShapeElement;
@@ -72,7 +72,7 @@ export type RunLayout = {
 const FIVE_MINUTES = 5 * 60_000;
 
 /** The countdown the Timer press starts, as startTimer would set it (session.ts TabTimer). */
-export function runningTimer(layout: RunLayout): TabTimer {
+function runningTimer(layout: RunLayout): TabTimer {
   const at = layout.startedAt + TIMER.press;
   return {
     mode: 'countdown',
@@ -84,7 +84,7 @@ export function runningTimer(layout: RunLayout): TabTimer {
 }
 
 /** The dots cast by `ms` into Vote, by idea. */
-export function votesAt(layout: RunLayout, ms: number): Record<string, string[]> {
+function votesAt(layout: RunLayout, ms: number): Record<string, string[]> {
   const votes: Record<string, string[]> = {};
   for (const [at, note, who] of DOTS) {
     if (ms < at) continue;

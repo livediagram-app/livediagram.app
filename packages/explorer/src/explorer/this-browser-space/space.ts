@@ -20,7 +20,7 @@ import { useThisBrowserFolders, useThisBrowserItems, thenReload } from '../ThisB
 export const LOCAL_SPACE_ID = 'this-browser';
 
 /** What a new local folder is called until the person names it, as My Work's are. */
-export const NEW_FOLDER_NAME = 'New Folder';
+const NEW_FOLDER_NAME = 'New Folder';
 
 export const LOCAL_FOLDER_COPY = {
   full: 'Offline keeps as many folders as it can. Delete one to make another.',

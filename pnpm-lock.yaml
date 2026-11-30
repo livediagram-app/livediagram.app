@@ -590,9 +590,6 @@ importers:
       '@resvg/resvg-wasm':
         specifier: ^2.6.2
         version: 2.6.2
-      hono:
-        specifier: ^4.13.22
-        version: 4.13.23
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -783,9 +780,6 @@ importers:
       '@liveworkspace/page-background':
         specifier: workspace:*
         version: link:../../../packages/page-background
-      perfect-freehand:
-        specifier: ^1.2.3
-        version: 1.2.3
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -1128,9 +1122,6 @@ importers:
       '@liveworkspace/community-ui':
         specifier: workspace:*
         version: link:../../../packages/community-ui
-      '@liveworkspace/settings':
-        specifier: workspace:*
-        version: link:../../../packages/settings
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
@@ -1751,9 +1742,6 @@ importers:
       '@resvg/resvg-wasm':
         specifier: ^2.6.2
         version: 2.6.2
-      hono:
-        specifier: ^4.13.22
-        version: 4.13.23
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -1969,9 +1957,6 @@ importers:
       js-yaml:
         specifier: ^5.5.0
         version: 5.5.0
-      perfect-freehand:
-        specifier: ^1.2.3
-        version: 1.2.3
       smol-toml:
         specifier: ^1.9.1
         version: 1.9.1
@@ -2297,9 +2282,6 @@ importers:
       '@liveworkspace/index-client':
         specifier: workspace:*
         version: link:../../../packages/index-client
-      '@liveworkspace/settings':
-        specifier: workspace:*
-        version: link:../../../packages/settings
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
@@ -2917,9 +2899,6 @@ importers:
       '@resvg/resvg-wasm':
         specifier: ^2.6.2
         version: 2.6.2
-      hono:
-        specifier: ^4.13.22
-        version: 4.13.23
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -3150,9 +3129,6 @@ importers:
       '@liveworkspace/page-background':
         specifier: workspace:*
         version: link:../../../packages/page-background
-      perfect-freehand:
-        specifier: ^1.2.3
-        version: 1.2.3
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -3425,9 +3401,6 @@ importers:
       '@liveworkspace/community-ui':
         specifier: workspace:^
         version: link:../../../packages/community-ui
-      '@liveworkspace/settings':
-        specifier: workspace:*
-        version: link:../../../packages/settings
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
@@ -3640,9 +3613,6 @@ importers:
       '@livehuddle/document':
         specifier: workspace:*
         version: link:../../packages/document
-      '@livehuddle/document-views':
-        specifier: workspace:*
-        version: link:../../packages/document-views
       '@livehuddle/help-registry':
         specifier: workspace:*
         version: link:../../packages/help-registry
@@ -4080,9 +4050,6 @@ importers:
       '@liveworkspace/model-core':
         specifier: workspace:*
         version: link:../../../packages/model-core
-      perfect-freehand:
-        specifier: ^1.2.3
-        version: 1.2.3
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -4361,9 +4328,6 @@ importers:
       '@liveworkspace/index-client':
         specifier: workspace:*
         version: link:../../../packages/index-client
-      '@liveworkspace/settings':
-        specifier: workspace:*
-        version: link:../../../packages/settings
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
@@ -4742,9 +4706,6 @@ importers:
       '@liveworkspace/workbench':
         specifier: workspace:*
         version: link:../../../packages/workbench
-      gifenc:
-        specifier: 1.0.3
-        version: 1.0.3
       next:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4891,9 +4852,6 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@liveknowledge/document':
-        specifier: workspace:*
-        version: link:../../packages/document
       '@liveknowledge/help-registry':
         specifier: workspace:*
         version: link:../../packages/help-registry
@@ -4960,9 +4918,6 @@ importers:
       '@liveknowledge/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
-      '@liveknowledge/diagram-lint':
-        specifier: workspace:*
-        version: link:../../packages/diagram-lint
       '@liveknowledge/document':
         specifier: workspace:*
         version: link:../../packages/document
@@ -4993,9 +4948,6 @@ importers:
       '@resvg/resvg-wasm':
         specifier: ^2.6.2
         version: 2.6.2
-      hono:
-        specifier: ^4.13.22
-        version: 4.13.23
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -5223,9 +5175,6 @@ importers:
       '@liveworkspace/page-background':
         specifier: workspace:*
         version: link:../../../packages/page-background
-      perfect-freehand:
-        specifier: ^1.2.3
-        version: 1.2.3
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -5566,9 +5515,6 @@ importers:
       '@liveworkspace/icons':
         specifier: workspace:*
         version: link:../../../packages/icons
-      '@liveworkspace/settings':
-        specifier: workspace:*
-        version: link:../../../packages/settings
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
@@ -6174,18 +6120,12 @@ importers:
       '@liveworkspace/mcp-kit':
         specifier: workspace:*
         version: link:../../../packages/mcp-kit
-      '@liveworkspace/render-png':
-        specifier: workspace:*
-        version: link:../../../packages/render-png
       '@liveworkspace/telemetry':
         specifier: workspace:*
         version: link:../../../packages/telemetry
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
-      hono:
-        specifier: ^4.13.22
-        version: 4.13.23
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -6568,9 +6508,6 @@ importers:
       '@liveworkspace/page-background':
         specifier: workspace:*
         version: link:../../../packages/page-background
-      perfect-freehand:
-        specifier: ^1.2.3
-        version: 1.2.3
     devDependencies:
       '@liveworkspace/oxlint-config':
         specifier: workspace:*
@@ -6805,9 +6742,6 @@ importers:
       '@liveworkspace/community-ui':
         specifier: workspace:*
         version: link:../../../packages/community-ui
-      '@liveworkspace/settings':
-        specifier: workspace:*
-        version: link:../../../packages/settings
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../../../packages/sites
@@ -7370,9 +7304,6 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
-      hono:
-        specifier: ^4.13.22
-        version: 4.13.23
     devDependencies:
       '@anthropic-ai/sdk':
         specifier: ^1.14.0
@@ -8988,9 +8919,6 @@ importers:
       '@liveworkspace/settings':
         specifier: workspace:^
         version: link:../settings
-      '@liveworkspace/settings-ui':
-        specifier: workspace:^
-        version: link:../settings-ui
       '@liveworkspace/sites':
         specifier: workspace:*
         version: link:../sites

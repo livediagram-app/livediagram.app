@@ -6,13 +6,6 @@ import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
 import { reportParticipantCreated } from './local-identity';
 import { GUEST_TOKEN_STORAGE_KEY } from './guest-token-key';
 
-export {
-  GUEST_TOKEN_REFRESH_BEFORE_MS,
-  guestTokenNeedsRefresh,
-  parseGuestToken,
-  type GuestToken,
-} from '@liveworkspace/index-client/browser';
-
 export const {
   readGuestToken,
   clearGuestToken,

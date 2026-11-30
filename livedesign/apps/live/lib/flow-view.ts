@@ -34,19 +34,19 @@ export const FLOW_LANE_SPREAD = 4;
 // Where an arc drops beside its target (screen px out from the target's near edge, into the gap), a step further out
 // for each arc nested inside it, never past the room the gap leaves on the target's side of the arcs rising in it.
 export const FLOW_DROP_PX = 14;
-export const FLOW_DROP_STEP_PX = 8;
+const FLOW_DROP_STEP_PX = 8;
 // Where an arc enters its target's near side: FLOW_ENTRY_INSET (canvas px) below the frame's top, past a phone frame's
 // rounded corner onto its straight side, a step (screen px) lower for each arc nested inside it.
 export const FLOW_ENTRY_INSET = 64;
 export const FLOW_ENTRY_STEP_PX = 14;
 // An arc's corner radius (screen px), never more than half the gap it turns in.
-export const FLOW_CORNER_PX = 12;
+const FLOW_CORNER_PX = 12;
 // The broken stub's length (screen px).
 export const FLOW_STUB_PX = 32;
 // The tags (screen px). The gap between a box (or a stub's end) and its tag, and the clearance kept from an arrow's run
 // (its halo's half).
 export const FLOW_TAG_GAP_PX = 6;
-export const FLOW_TAG_CLEAR_PX = 3;
+const FLOW_TAG_CLEAR_PX = 3;
 // What a tag is made of, as FlowViewLayer draws it, so its size is worked out from the same parts (FlowViewLayer.test
 // ties them to the drawing): its words, its side padding (`px-2`), its glyph and the gap after it (`gap-1`), its
 // padding above and below (`py-0.5`), the line of its `text-xs` text, and its `ring-1`.
@@ -142,7 +142,7 @@ function toward(b: FlowPoint, a: FlowPoint, r: number): FlowPoint {
 
 /** A path through `points` in straight runs joined by rounded corners of `radius`: a corner never rounds past half a
  *  run it joins (past the whole of the first or the last run, which has no other corner). */
-export function roundedPath(points: readonly FlowPoint[], radius: number): string {
+function roundedPath(points: readonly FlowPoint[], radius: number): string {
   const parts = [`M ${pt(points[0]!)}`];
   const last = points.length - 2;
   for (let i = 1; i <= last; i++) {

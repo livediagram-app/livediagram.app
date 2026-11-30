@@ -7,7 +7,7 @@ import { createLastSeenFollower } from '@liveworkspace/workbench/lib/api/last-se
 import { createLastSeenStore } from '@liveworkspace/workbench/lib/api/last-seen-store';
 import type { PlanCopyItem } from './last-seen-plan';
 
-export const LAST_SEEN_DB = 'liveplanner-last-seen';
+const LAST_SEEN_DB = 'liveplanner-last-seen';
 
 export const lastSeenCopies = createLastSeenFollower<PlanCopyItem>(
   createLastSeenCopies<PlanCopyItem, unknown>(createLastSeenStore(LAST_SEEN_DB)),

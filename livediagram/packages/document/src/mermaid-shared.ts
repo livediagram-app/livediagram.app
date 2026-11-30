@@ -76,7 +76,7 @@ export function mermaidStatements(text: string): string[] {
 
 // Mermaid's markdown string, `"\`**bold** text\`"`: the backticks and the emphasis marks are Mermaid's formatting,
 // not the label's words.
-export function plainMarkdownString(label: string): string {
+function plainMarkdownString(label: string): string {
   if (label.length < 2 || !label.startsWith('`') || !label.endsWith('`')) return label;
   return label
     .slice(1, -1)

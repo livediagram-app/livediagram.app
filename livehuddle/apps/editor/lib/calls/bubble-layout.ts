@@ -20,7 +20,7 @@ export type BubbleRect = { left: number; top: number; right: number; bottom: num
 /** The visible canvas's span across, in canvas px: a row wider than it wraps. */
 export type BubbleView = { left: number; width: number };
 
-export type BubbleLayout = {
+type BubbleLayout = {
   // How far each person's bubbles moved sideways from above their head.
   dx: ReadonlyMap<string, number>;
   // How far each person's bubbles were lifted onto a wrapped row (negative: up); absent for none.
@@ -197,11 +197,11 @@ export function layoutBubbles(
 }
 
 /** A crowd: this many bubbles or more over people standing together shrink (owner, 2026-11-25). */
-export const BUBBLE_CROWD_COUNT = 3;
+const BUBBLE_CROWD_COUNT = 3;
 /** Two heads this close across, in canvas px, stand together. */
 export const BUBBLE_CROWD_REACH_PX = 360;
 /** And this close up or down. */
-export const BUBBLE_CROWD_RISE_PX = 120;
+const BUBBLE_CROWD_RISE_PX = 120;
 /** Someone already in a crowd leaves it only this much further out, so the edge does not flicker. */
 export const BUBBLE_CROWD_STICK = 1.25;
 

@@ -49,7 +49,7 @@ import { findChordOf, seedFromSelection } from './find-shortcut';
 // How long typing pauses before the search runs.
 export const FIND_DEBOUNCE_MS = 150;
 // The longest writing selection taken as the query on opening.
-export const FIND_SEED_MAX = 200;
+const FIND_SEED_MAX = 200;
 
 export type FindView = {
   open: boolean;

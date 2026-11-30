@@ -4,7 +4,7 @@
 import type { AvatarFacing, AvatarPoint } from '@livehuddle/avatar/walk';
 
 export type FrameBox = { x: number; y: number; width: number; height: number };
-export type ViewPose = { zoom: number; offset: AvatarPoint };
+type ViewPose = { zoom: number; offset: AvatarPoint };
 
 /** The least the frame zooms out to: below it the Screen's words are too small to read. */
 export const SEATED_FRAME_MIN_ZOOM = 0.6;

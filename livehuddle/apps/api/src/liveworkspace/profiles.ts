@@ -18,7 +18,7 @@ import { liveworkspaceOwnerOf, liveworkspaceTarget } from './owner';
 // isolate. A minute, as liveworkspace's own token checks are remembered. Safe range 10 s .. 5 min.
 export const PROFILE_CACHE_MS = 60_000;
 // Profiles remembered per isolate; the oldest go first. ~200 bytes each, so ~400 KB at most.
-export const PROFILE_CACHE_MAX = 2000;
+const PROFILE_CACHE_MAX = 2000;
 
 type Remembered = { participant: ParticipantDTO | null; until: number };
 const remembered = new Map<string, Remembered>();

@@ -10,13 +10,13 @@ export const SPELL_MS = 3 * 60 * 60 * 1000;
 /** How long weather takes to come and go at a spell's edge. */
 export const FADE_MS = 10 * 60 * 1000;
 /** The share of spells that rain (or snow in December), and that bring cloud shadows (D155). */
-export const RAIN_SHARE = 0.1;
-export const CLOUD_SHARE = 0.18;
+const RAIN_SHARE = 0.1;
+const CLOUD_SHARE = 0.18;
 
 const CLEAR: Weather = { kind: 'clear', amount: 0 };
 
 /** FNV-1a over a string: 32 bits, the same on every device. */
-export function fnv1a(s: string): number {
+function fnv1a(s: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);

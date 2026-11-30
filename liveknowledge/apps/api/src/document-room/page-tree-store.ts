@@ -108,7 +108,7 @@ export function placedEntries(raw: unknown): PlacedEntry[] {
 }
 
 /** One entry of a tab list that may place its page: `parent` a string, null (the top level) or absent (as stored). */
-export type PlacedEntry = { id: string; parent?: unknown };
+type PlacedEntry = { id: string; parent?: unknown };
 
 /**
  * The tree a tab list asks for, over the stored one: the list's order, each page under the parent its entry names

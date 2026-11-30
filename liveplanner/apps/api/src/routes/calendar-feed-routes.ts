@@ -26,7 +26,7 @@ import { json, methodNotAllowed, noContent } from '../responses';
 import { grantOn, missingProject, readBody, requireOwner, type PlanRouteContext } from './context';
 
 // The longest board id the Board option takes: element ids are far shorter.
-export const FEED_BOARD_ID_MAX = 200;
+const FEED_BOARD_ID_MAX = 200;
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 

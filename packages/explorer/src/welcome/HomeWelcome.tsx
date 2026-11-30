@@ -20,13 +20,13 @@ const CARD_SURFACE =
 
 // An SVG drawn as an image needs its namespace, which markup rendered by React leaves out.
 const SVG_NS = 'xmlns="http://www.w3.org/2000/svg"';
-export const svgDataUri = (svg: string) =>
+const svgDataUri = (svg: string) =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
     svg.includes('xmlns=') ? svg : svg.replace(/^<svg\b/, `<svg ${SVG_NS}`),
   )}`;
 
 /** A start's picture: the host's, or the manifest's SVG as an image (an image runs no script). */
-export function StartPicture({ start }: { start: WelcomeStart }) {
+function StartPicture({ start }: { start: WelcomeStart }) {
   const { welcome } = useFirstRun();
   const own = welcome?.renderPicture?.(start);
   if (own) return <>{own}</>;

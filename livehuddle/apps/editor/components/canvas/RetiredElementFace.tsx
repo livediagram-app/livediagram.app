@@ -45,13 +45,13 @@ export const RETIRED_DELETE_MIN_HEIGHT = 48;
 // 7px at an edge's middle (element-parts.tsx, HIT_PAD_INWARD), so a tap on the button is never a resize.
 export const RETIRED_DELETE_SIZE = 24;
 export const RETIRED_DELETE_INSET = 12;
-export const RETIRED_DELETE_GAP = 4;
+const RETIRED_DELETE_GAP = 4;
 
 // Where the button goes on a card of this size at this zoom, as a box in screen pixels from the card's top-left
 // corner, or null when it has no room. It sits in the top-right corner, and shows only where it also keeps clear of
 // the words. (It used to step left of the element's indicators, which left livehuddle with comments, actions, links
 // and notes: docs/specs/002-project-scope/not-in-livehuddle.md "Comments, actions, links and notes".)
-export type RetiredDeletePlacement = { left: number; top: number; size: number };
+type RetiredDeletePlacement = { left: number; top: number; size: number };
 
 export function retiredDeletePlacement(
   card: RetiredPlaceholderLayout,

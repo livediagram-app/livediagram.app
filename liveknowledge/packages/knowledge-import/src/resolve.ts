@@ -18,7 +18,7 @@ import {
 
 export type KeyedDraft = { draft: DraftPage; key: string; parentKey: string | null };
 
-export type Lookups = {
+type Lookups = {
   /** A page's key by each archive path that is it. */
   byPath: Map<string, string>;
   /** The first page in tree order by title, then by file name: what `[[Title]]` finds. */
@@ -43,7 +43,7 @@ export function buildLookups(pages: KeyedDraft[]): Lookups {
   return { byPath, byName: new Map([...byStem, ...byTitle]) };
 }
 
-export type ResolveContext = {
+type ResolveContext = {
   listing: ArchiveListing;
   lookups: Lookups;
   limits: ImportLimits;

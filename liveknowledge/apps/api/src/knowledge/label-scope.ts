@@ -12,7 +12,7 @@ import {
 import { json } from '../responses';
 import type { DocumentDTO } from '../types';
 
-export type LabelScope = { ids: string[]; tabs: ReadonlySet<string> };
+type LabelScope = { ids: string[]; tabs: ReadonlySet<string> };
 
 /** The labels a query string names: `labels=a,b` (and repeated `labels=`), each trimmed, empties left out. */
 export function labelsParam(params: URLSearchParams): string[] {

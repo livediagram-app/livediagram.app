@@ -171,7 +171,7 @@ async function handleRevert(
 
 // A token's written changeset or revert keeps its presence on the tab (docs/specs/024-agents/agent-presence.md
 // "Presence"); a dry run, a refusal and a session's write leave presence alone. Off the response path.
-export function refreshAfterWrite(
+function refreshAfterWrite(
   ctx: DocumentRouteContext,
   documentId: string,
   tabId: string,

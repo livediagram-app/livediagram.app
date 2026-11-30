@@ -5,9 +5,9 @@
 /** Screen px one arrow key moves the page: about three lines. */
 export const PAGE_ARROW_STEP = 72;
 /** The share of the window a Page Down or a Space moves: a line or two of the last screen stays in sight. */
-export const PAGE_STEP_SHARE = 0.88;
+const PAGE_STEP_SHARE = 0.88;
 
-export type PageScroll = { to: 'top' | 'bottom' } | { by: number };
+type PageScroll = { to: 'top' | 'bottom' } | { by: number };
 
 /** What a key scrolls, or null for a key that is not a scroll key. `height` is the scrolled window's own. */
 export function pageScrollOf(key: string, shift: boolean, height: number): PageScroll | null {

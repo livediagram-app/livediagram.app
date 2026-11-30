@@ -97,7 +97,7 @@ export async function readPassHolds(
 
 /** A charged read's note count, as the request declares it: a whole number from 1 to the most one photo may yield,
  *  or null for anything else. */
-export function readNotesOf(notes: unknown): number | null {
+function readNotesOf(notes: unknown): number | null {
   return typeof notes === 'number' &&
     Number.isInteger(notes) &&
     notes >= 1 &&
@@ -111,7 +111,7 @@ export function readNotesOf(notes: unknown): number | null {
  * the photo's found notes, numbered from 0, or a box drawn in the review, numbered from -1 down, within the notes
  * the credits paid for (24 a credit).
  */
-export function readCovers(notes: number, crops: readonly Pick<NoteCrop, 'id'>[]): boolean {
+function readCovers(notes: number, crops: readonly Pick<NoteCrop, 'id'>[]): boolean {
   const drawn = photoReadCredits(notes) * PHOTO_NOTES_PER_CREDIT;
   return crops.every((crop) => crop.id < notes && crop.id >= -drawn);
 }
@@ -120,7 +120,7 @@ export function readCovers(notes: number, crops: readonly Pick<NoteCrop, 'id'>[]
  * Who pays, and whether the caller may know the payer's count (the payer themself, or the paying team's member).
  * `documentId`: the diagram whose owner pays, when the payer is not the reader: its day's count of such reads.
  */
-export type ReadPayer = { scope: OwnerScope; theirs: boolean; documentId: string | null };
+type ReadPayer = { scope: OwnerScope; theirs: boolean; documentId: string | null };
 
 /**
  * Who pays for a read (note-reader.md "Who pays"). Nobody for a reader without an account, whatever they read into:
@@ -130,7 +130,7 @@ export type ReadPayer = { scope: OwnerScope; theirs: boolean; documentId: string
  * subscription service; else the reader themself. Never anything the request claims: the diagram's owner is the
  * index's word.
  */
-export async function readPayer(ctx: RouteContext, documentId: unknown): Promise<ReadPayer | null> {
+async function readPayer(ctx: RouteContext, documentId: unknown): Promise<ReadPayer | null> {
   const caller = ctx.verifiedUserId ?? ctx.accountUserId;
   if (!caller) return null;
   if (typeof documentId === 'string' && documentId !== '' && documentId.length <= DOCUMENT_ID_MAX) {
@@ -153,7 +153,7 @@ export async function readPayer(ctx: RouteContext, documentId: unknown): Promise
   return { scope: personScope(caller), theirs: true, documentId: null };
 }
 
-export type ReadCharge = { refused: Response } | { credits: ReadCredits | null };
+type ReadCharge = { refused: Response } | { credits: ReadCredits | null };
 
 // One more read charged to the diagram's owner by someone else today, or false at the day's cap. The diagram's own
 // room keeps the count. A room that cannot answer refuses: this guards somebody else's credits, and the reader still

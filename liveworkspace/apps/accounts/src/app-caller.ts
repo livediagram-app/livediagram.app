@@ -28,7 +28,7 @@ export interface CallerConfig {
   auth: Auth;
 }
 
-export type Caller =
+type Caller =
   | { ok: true; userId: string; clientId: string; body: Record<string, unknown> }
   | { ok: false; response: Response };
 

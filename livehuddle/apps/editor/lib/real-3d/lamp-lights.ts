@@ -47,7 +47,7 @@ type PieceBoxFoot = { y0: number; y1: number };
 const footMiddle = (f: PieceBoxFoot) => ({ x: 0, y: (f.y0 + f.y1) / 2 });
 
 /** Each lamp kind's light, by its model's own numbers. */
-export const LAMP_SPOTS: Readonly<Record<string, Spot>> = {
+const LAMP_SPOTS: Readonly<Record<string, Spot>> = {
   'floor-lamp': {
     at: footMiddle,
     z: LAMP_SHADE_Z['floor-lamp']! * RISE,
@@ -111,7 +111,7 @@ export const LAMP_SPOTS: Readonly<Record<string, Spot>> = {
 const MANY_LIGHT_KINDS = new Set(['lamppost', 'festoon-lights']);
 
 /** Whether a kind glows after dark. */
-export function isLamp(kind: string): boolean {
+function isLamp(kind: string): boolean {
   return kind in LAMP_SPOTS || MANY_LIGHT_KINDS.has(kind);
 }
 

@@ -8,7 +8,7 @@ import type { FurnitureArt, FurnitureDrawing } from './seating';
 import { ellipse, path, rect } from './furniture-parts';
 
 // Fixed colours: the water, the light, the sand, the plants and the fish. The stand takes the piece's own colour.
-export const AQUARIUM_TONES = {
+const AQUARIUM_TONES = {
   frame: '#2f3640',
   water: '#7fd3dc',
   deep: '#4fb3c4',

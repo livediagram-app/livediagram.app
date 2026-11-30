@@ -20,13 +20,11 @@ export type Loaded = {
   edited: boolean;
 };
 
-export type PlayerPhase =
+type PlayerPhase =
   | { kind: 'off' }
   | { kind: 'loading'; id: string }
   | { kind: 'failed'; message: string }
   | ({ kind: 'ready' } & Loaded);
-
-export type PlayerState = ReturnType<typeof usePlayer>;
 
 type Restore = { tab: string; view: CanvasView; slide: string | null };
 

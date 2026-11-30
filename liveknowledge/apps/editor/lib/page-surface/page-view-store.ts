@@ -20,7 +20,7 @@ export type PageViewState = {
 };
 
 /** The most pages whose narrow layout is kept: the pages read lately in this window. */
-export const PAGE_VIEW_LAYOUTS_KEPT = 32;
+const PAGE_VIEW_LAYOUTS_KEPT = 32;
 // Under this far (canvas px) a measured place has not moved: layout noise (article-zones.ts SETTLE_TOLERANCE).
 const MOVE_TOLERANCE = 0.75;
 

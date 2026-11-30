@@ -33,7 +33,7 @@ import { lucideScaling } from '@liveworkspace/icons/lucide';
 const TransformIcon = lucideGlyph(lucideScaling, 18);
 
 // The card's width, px, and its room from the window's edges.
-export const FLYOUT_WIDTH = 360;
+const FLYOUT_WIDTH = 360;
 const EDGE = 12;
 // The pointer's half width, px.
 const POINTER = 6;

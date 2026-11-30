@@ -7,14 +7,14 @@ import { fetchBlob, type PhotoBlobScope } from './blob-client';
 import { coarsePointer } from './coarse-pointer';
 import { photoWorkers } from './photo-worker-client';
 
-export const TILE_CACHE_BYTES_DESKTOP = 512 * 1024 * 1024;
-export const TILE_CACHE_BYTES_COARSE = 128 * 1024 * 1024;
+const TILE_CACHE_BYTES_DESKTOP = 512 * 1024 * 1024;
+const TILE_CACHE_BYTES_COARSE = 128 * 1024 * 1024;
 // Whole source pictures kept decoded, the most recently used: each up to 8192 px a side (256 MiB),
 // so a few, not every picture a long session opened.
 export const SOURCE_CACHE_LIMIT = 4;
 const MISSING_RETRIES_MS = [1000, 2000, 4000, 8000];
 
-export type BlobFetcher = (tabId: string, id: string) => Promise<Blob | null>;
+type BlobFetcher = (tabId: string, id: string) => Promise<Blob | null>;
 
 export function apiFetcher(scope: () => PhotoBlobScope): BlobFetcher {
   return (tabId, id) => fetchBlob(scope(), tabId, id);

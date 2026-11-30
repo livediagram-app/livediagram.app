@@ -13,7 +13,7 @@ import { WALL_RISE } from './models/kit';
 
 const PLASTER = parseColour(ROOM_TONES.wallFace);
 /** How far the wallpaper stands proud of the face, in canvas px: clear of it in the depth, never seen apart from it. */
-export const PAPER_PROUD = 0.35;
+const PAPER_PROUD = 0.35;
 
 /** How far the paint stands proud of the face, canvas px: a sheet clear of the plaster in the depth. */
 const PAINT_PROUD = 0.15;

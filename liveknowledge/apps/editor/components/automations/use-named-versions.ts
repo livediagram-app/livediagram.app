@@ -12,7 +12,7 @@ import { apiListVersions } from '@/lib/api/versions';
 
 export type NamedVersion = { id: string; name: string; createdAt: number };
 
-export type NamedVersions = {
+type NamedVersions = {
   status: 'loading' | 'ready' | 'error';
   list: readonly NamedVersion[];
   retry: () => void;

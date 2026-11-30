@@ -16,7 +16,7 @@ const OTHER_WORKER_PREFIXES = ['/explorer'];
 
 /** /help/<path>/ links in Markdown [label](/help/...) or JSX href="/help/...", as `<path>` with no slashes, anchors
  *  or query. */
-export function helpLinksIn(source: string): string[] {
+function helpLinksIn(source: string): string[] {
   const out: string[] = [];
   for (const m of source.matchAll(/(?:\]\(|href=")(\/help\/[^)"\s]*)/g)) {
     const raw = m[1]!.replace(/[#?].*$/, '');
@@ -26,7 +26,7 @@ export function helpLinksIn(source: string): string[] {
 }
 
 /** Links to the product's own routes ([label](/path), href="/path"), /help ones and absolute ones left out. */
-export function productLinksIn(source: string): string[] {
+function productLinksIn(source: string): string[] {
   const out: string[] = [];
   for (const m of source.matchAll(/(?:\]\(|href=")(\/[a-z][^)"\s]*)/g)) {
     const raw = m[1]!.replace(/[#?].*$/, '').replace(/\/$/, '');

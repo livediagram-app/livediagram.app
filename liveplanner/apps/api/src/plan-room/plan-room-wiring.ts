@@ -28,7 +28,7 @@ import { moveRoadmapGauge } from '../roadmap/roadmap-gauge';
 
 // This env's PLAN_ROOM, answering this plan's own id with this object: the code shared with the worker (a
 // project read's outline, the room relays) then calls straight in rather than through a stub.
-export function localNamespace(
+function localNamespace(
   room: PlanRoom,
   real: DurableObjectNamespace<PlanRoom> | undefined,
 ): DurableObjectNamespace<PlanRoom> {

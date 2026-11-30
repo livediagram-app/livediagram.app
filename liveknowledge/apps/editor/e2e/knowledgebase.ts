@@ -5,10 +5,8 @@ import { expect, serverNewUrl } from './fixtures';
 // knowledgebase, the writing of the open page, the page tree and its row menu. Everything is found by role and
 // accessible name where the page gives one; the writing's blocks have no role of their own, so they are found by the
 // classes the article engine gives them.
-
-export const CANVAS = '[data-canvas-a11y-root]';
 /** The open page's writing: one article, its Title first. */
-export const WRITING = '.article-flow';
+const WRITING = '.article-flow';
 
 export const writing = (page: Page): Locator => page.locator(WRITING);
 export const titleOf = (page: Page): Locator =>
@@ -21,7 +19,7 @@ export const pageTree = (page: Page): Locator => page.getByRole('tree', { name: 
 export const pageRow = (page: Page, name: string | RegExp): Locator =>
   pageTree(page).getByRole('treeitem', { name, exact: true });
 /** A row by its page's name alone, whatever its verified state says after it. */
-export const pageRowNamed = (page: Page, name: string): Locator =>
+const pageRowNamed = (page: Page, name: string): Locator =>
   pageTree(page).getByRole('treeitem', {
     name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(, (Verified|Review Due))?$`),
   });
@@ -34,7 +32,7 @@ export const treeShape = (page: Page): Promise<string[]> =>
     );
 
 /** The style of the block the caret is in ("title", "body", ...), or null when the writing does not hold it. */
-export const caretBlock = (page: Page): Promise<string | null> =>
+const caretBlock = (page: Page): Promise<string | null> =>
   page.evaluate(() => {
     const active = document.activeElement;
     if (!active?.classList.contains('article-flow')) return null;

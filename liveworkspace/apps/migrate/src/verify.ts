@@ -9,7 +9,7 @@ import { databaseOf, configOf, REPO_ROOT, TARGET_TOKEN_VAR, type Env } from './t
 import { DBS, literal, type Db, type LedgerEntry } from './sql.ts';
 
 /** Each table's key columns, in the order the plan joins them (with `|`) into a ledger key. */
-export const KEY_COLUMNS: Record<Db, Record<string, readonly string[]>> = {
+const KEY_COLUMNS: Record<Db, Record<string, readonly string[]>> = {
   accounts: {
     '"user"': ['id'],
     team: ['id'],
@@ -44,7 +44,7 @@ export const KEY_COLUMNS: Record<Db, Record<string, readonly string[]>> = {
 // Keys per query: a statement stays well under D1's 100 KB.
 const KEYS_PER_QUERY = 500;
 
-export type VerifyQuery =
+type VerifyQuery =
   | { db: Db; table: string; kind: 'count'; sql: string }
   | { db: Db; table: string; kind: 'missing'; sql: string; keys: number };
 
@@ -115,9 +115,9 @@ function splitKey(key: string, n: number): string[] {
   return [parts.slice(0, parts.length - n + 1).join('|'), ...parts.slice(parts.length - n + 1)];
 }
 
-export type Execute = (db: Db, sql: string) => Promise<Record<string, unknown>[]>;
+type Execute = (db: Db, sql: string) => Promise<Record<string, unknown>[]>;
 
-export type VerifyTable = {
+type VerifyTable = {
   db: Db;
   table: string;
   total: number;

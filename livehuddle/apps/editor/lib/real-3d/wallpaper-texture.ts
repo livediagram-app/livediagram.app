@@ -14,7 +14,7 @@ export const WALLPAPER_PX = 4;
  */
 export const WALLPAPER_GAIN_3D = 2.6;
 
-export type WallpaperPixels = { width: number; height: number; data: Uint8Array };
+type WallpaperPixels = { width: number; height: number; data: Uint8Array };
 
 /** The tile's pixels, RGBA, each mark composited over the last at its opacity. */
 export function wallpaperPixels(paper: Exclude<RoomWallpaper, 'none'>): WallpaperPixels {

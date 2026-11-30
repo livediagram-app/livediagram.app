@@ -30,7 +30,7 @@ export { appUrl };
 // used), where its links go. Null speaks for liveworkspace itself: someone who signed up on
 // liveworkspace.app and hasn't opened an app yet is sent to the apps, to pick one. Tips are turned
 // off on liveworkspace.app, whichever app.
-export interface Recipient {
+interface Recipient {
   home: SettingsApp | null;
 }
 

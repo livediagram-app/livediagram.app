@@ -17,7 +17,7 @@ export function setCommunityState(documentId: string, state: CommunityPostState 
   listeners.notify();
 }
 
-export function getCommunityState(documentId: string | null): CommunityPostState | null {
+function getCommunityState(documentId: string | null): CommunityPostState | null {
   return documentId ? (states.get(documentId) ?? null) : null;
 }
 

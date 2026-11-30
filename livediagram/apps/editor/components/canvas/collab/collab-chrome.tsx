@@ -265,13 +265,7 @@ export function CollabButton({
 }
 
 // A panel header's plain caption ("3 notes"), in the quiet caps style.
-export function CollabCaption({
-  textColor,
-  children,
-}: {
-  textColor: string;
-  children: React.ReactNode;
-}) {
+function CollabCaption({ textColor, children }: { textColor: string; children: React.ReactNode }) {
   return (
     <span
       className="text-[10px] font-medium uppercase tracking-[0.06em] opacity-55"

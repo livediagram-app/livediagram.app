@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from 'react';
 
 export type ScreenPickerTab = 'file' | 'video';
-export type ScreenPickerOpen = { elementId: string; tab: ScreenPickerTab } | null;
+type ScreenPickerOpen = { elementId: string; tab: ScreenPickerTab } | null;
 
 let open: ScreenPickerOpen = null;
 const listeners = new Set<() => void>();

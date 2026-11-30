@@ -15,7 +15,7 @@ export type ArticleTextMeasure = ((text: string, font: string) => number) & {
 };
 
 /** How a block's characters are drawn: the CSS font for a character's style, and the block's letter spacing in em. */
-export type MeasuredSet = { fontOf: (s: Style) => string; px: number; tracking: number };
+type MeasuredSet = { fontOf: (s: Style) => string; px: number; tracking: number };
 
 // A line may run this far past its width and still fit: the browser lays out in fractional px, the canvas measures
 // them, and a sum of words can round a hair over a line the browser keeps.

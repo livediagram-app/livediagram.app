@@ -34,7 +34,7 @@ export function planKitSnapshots(env: PlanEnv, planId: string): ItemRoomKit['sna
   });
 }
 
-export interface PlanSnapshotRun {
+interface PlanSnapshotRun {
   env: PlanEnv;
   planId: string;
   rule: { name: string };
@@ -42,7 +42,7 @@ export interface PlanSnapshotRun {
   tally?: AutomationTally | undefined;
 }
 
-export type PlanSnapshotOutcome = { failed?: string; gone?: AutomationGone; reverted?: true };
+type PlanSnapshotOutcome = { failed?: string; gone?: AutomationGone; reverted?: true };
 
 /** The run's snapshot steps, in their order, each settling its line. Stops at the first that fails. */
 export async function runPlanSnapshotSteps(

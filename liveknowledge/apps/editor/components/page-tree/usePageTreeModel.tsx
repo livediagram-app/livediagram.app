@@ -45,7 +45,7 @@ export function pageLinkOf(
   return `${origin}${path}#t=${encodeURIComponent(pageId)}`;
 }
 
-export type PageTreeModel = PageTreeProps & {
+type PageTreeModel = PageTreeProps & {
   name: string;
   onRenameKnowledgebase: ((name: string) => void) | undefined;
   // The Connect File dialog while it is open (links-and-embeds.md "Connected files in the sidebar").

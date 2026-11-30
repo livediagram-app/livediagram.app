@@ -4,7 +4,7 @@ import type { TelemetrySummary, TelemetryWindow } from '@liveworkspace/telemetry
 // events are retired is each app's own (its retired-events.ts `isRetiredEvent`); taking them out of a
 // summary is the same for every app.
 
-export type IsRetired = (category: string, action: string, type: string | null) => boolean;
+type IsRetired = (category: string, action: string, type: string | null) => boolean;
 
 function dropFromWindow(window: TelemetryWindow, isRetired: IsRetired): TelemetryWindow {
   let dropped = 0;

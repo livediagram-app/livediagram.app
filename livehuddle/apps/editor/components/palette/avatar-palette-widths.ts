@@ -50,7 +50,7 @@ export const AVATAR_FLYOUT_WIDTH_CLASS: Record<AvatarPaletteCategoryId, string> 
 // design width, the gap it keeps from the flyout, and the room it keeps from the window's edge.
 export const PREVIEW_PX = 288;
 export const PREVIEW_GAP_PX = 8;
-export const PREVIEW_EDGE_PX = 8;
+const PREVIEW_EDGE_PX = 8;
 
 /** Whether the preview card fits right of a flyout whose right edge is `right` px in from the strip root's. */
 export function previewFits(rootRight: number, right: number, windowWidth: number): boolean {

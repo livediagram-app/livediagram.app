@@ -28,7 +28,7 @@ function trackChange(change: PageThreadChange): void {
 // The wait before a failed first read tries once more.
 const RETRY_MS = 2000;
 
-export type PageCommentsView = {
+type PageCommentsView = {
   pageId: string;
   entry: PageThreadsEntry;
   /** Start, reply, resolve, reopen, and edit and delete one's own: an Editor's and a Participant's. */

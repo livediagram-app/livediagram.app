@@ -16,7 +16,7 @@ import {
 /** Items asked of the index: one page. A person with more sees the twelve most recent of these. */
 const LIST_LIMIT = 100;
 
-export type HomeData = {
+type HomeData = {
   status: 'loading' | 'ready' | 'failed';
   knowledgebases: readonly HomeKnowledgebase[];
   total: number;

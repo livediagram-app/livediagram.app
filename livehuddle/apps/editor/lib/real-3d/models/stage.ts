@@ -16,19 +16,19 @@ export const STAGE_DECK = (SPACE_STAGE_LIFT * WALL_RISE) / RISE;
 /** The steps up at the front: how wide, how deep each tread, and how far in from the left end. */
 export const STAGE_STEP = { width: 34, tread: 7, inset: 14 } as const;
 /** A stage narrower than this has no steps (they would run into its name plate). */
-export const STAGE_STEPS_FROM = 150;
+const STAGE_STEPS_FROM = 150;
 /** The footlights: one about every this far along the front edge, clear of the plate. */
 const LAMP_EVERY = 40;
 const PLANK = 12;
 const PLANKS_MAX = 40;
 
 /** The name plate's width along the front edge: 40% of the stage, between 64 and 160, as the drawing has it. */
-export function stagePlateWidth(width: number): number {
+function stagePlateWidth(width: number): number {
   return Math.min(width - 16, Math.max(64, Math.min(160, width * 0.4)));
 }
 
 /** The deck's colour: the stage's own fill when it is a colour, else the drawing's honey boards. */
-export function stageDeckColour(fill: unknown): number {
+function stageDeckColour(fill: unknown): number {
   if (typeof fill === 'string' && /^#[0-9a-f]{3,8}$/i.test(fill.trim())) return parseColour(fill);
   return hex(STAGE_FLOOR);
 }

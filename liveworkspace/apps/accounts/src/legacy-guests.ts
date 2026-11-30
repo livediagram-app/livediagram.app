@@ -24,7 +24,7 @@ const SIGNATURE = /^[A-Za-z0-9_-]{43}$/;
 // overtaken, and short enough that one which died midway (its Worker gone) frees the id within the minute.
 export const LEGACY_CLAIM_HOLD_MS = 60_000;
 
-export type ClaimOutcome =
+type ClaimOutcome =
   | { status: 200; body: LegacyGuestClaimAnswer }
   | { status: 400 | 403 | 502 | 503; body: { error: string } };
 
@@ -48,7 +48,7 @@ function fromBase64url(text: string): Uint8Array<ArrayBuffer> {
 
 // The old site's signature: HMAC-SHA-256 of the UTF-8 bare id under the secret's UTF-8 bytes. crypto.subtle.verify
 // compares in constant time.
-export async function legacySignatureValid(
+async function legacySignatureValid(
   legacyId: string,
   signature: string,
   secret: string,
@@ -65,7 +65,7 @@ export async function legacySignatureValid(
   return crypto.subtle.verify('HMAC', key, fromBase64url(signature), encoder.encode(legacyId));
 }
 
-export type ClaimConfig = {
+type ClaimConfig = {
   db: D1Database;
   secret: string;
   // LEGACY_GUEST_REKEY_SECRET: unset, no id is taken as re-keyed and unsigned claims stay paused.

@@ -48,7 +48,7 @@ const TILE = `group flex w-full min-w-0 items-center gap-3 rounded-xl p-2 text-l
 const DASHED = `group flex w-full min-w-0 items-center gap-3 rounded-xl border border-dashed border-slate-300 p-2 text-left transition duration-micro hover:border-brand-300 hover:bg-brand-50/40 dark:border-slate-600 dark:hover:border-brand-400/60 dark:hover:bg-brand-400/[0.06] ${FOCUS_RING}`;
 
 /** Spaces' read, held by HomePane: the previews, the spaces in order, Offline's, and whether all of it is empty. */
-export type HomeSpacesState = {
+type HomeSpacesState = {
   previews: SpacePreviews;
   spaces: SpaceEntry[];
   local: ReturnType<typeof useThisBrowserSpace>;

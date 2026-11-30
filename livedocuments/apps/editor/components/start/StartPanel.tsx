@@ -8,8 +8,6 @@ import { createStartPanel } from '@liveworkspace/workbench/components/start/Star
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { StartCardGrid, startTint } from '@liveworkspace/workbench/components/start/StartCard';
 
-export type { StartPanelCard } from '@liveworkspace/workbench/components/start/StartCard';
-
 export const StartPanel = createStartPanel({
   app: 'livedocuments',
   HelpLink: HelpArticleLink,

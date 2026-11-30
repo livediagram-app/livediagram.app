@@ -7,7 +7,7 @@ import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { PULL_FILE_SUFFIX } from '../sync/pull-file';
 
-export type ReviewRange = { base: string; head: string };
+type ReviewRange = { base: string; head: string };
 
 const git = (io: CliIo, args: readonly string[]) => io.runTool('git', ['-C', io.cwd, ...args], '');
 

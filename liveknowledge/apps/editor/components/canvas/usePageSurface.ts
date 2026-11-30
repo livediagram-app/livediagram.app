@@ -30,7 +30,7 @@ const setVar = (el: HTMLElement, name: string, value: string) => {
   if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
 };
 
-export type PageSurface = {
+type PageSurface = {
   /** The view the canvas world is drawn at: the lock, or the store's own view outside a page surface. */
   view: View;
   /** Ref of the element that scrolls the page. */

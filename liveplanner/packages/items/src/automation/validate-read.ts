@@ -9,12 +9,10 @@ import { unknownValueIn, type ValuePlace } from './values';
 
 export {
   AUTOMATION_LIST_MAX,
-  ID_MAX,
   Refused,
   clock,
   id,
   ids,
-  isObj,
   not,
   obj,
   optionalIds,

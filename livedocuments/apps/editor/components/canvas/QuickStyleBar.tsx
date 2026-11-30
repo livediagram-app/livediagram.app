@@ -30,7 +30,7 @@ import {
 } from './quick-style-sections';
 
 // Screen px between the bar and the title bar (the row's gap), counted in the room the bar takes.
-export const QUICK_STYLE_BAR_GAP = 6;
+const QUICK_STYLE_BAR_GAP = 6;
 
 // The swatch whose custom-colour popover is open.
 type Editing = { role: QuickSwatchRole; slot: QuickSwatchSlot; anchor: HTMLButtonElement };

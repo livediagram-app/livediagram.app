@@ -19,7 +19,7 @@ import { LIST_PAGE, type ListLoader } from './useItemList';
 
 export type SharedMeta = { level: Level; tabId: string | null; lastSeenAt: number };
 
-export type ViewList = {
+type ViewList = {
   key: string;
   load: ListLoader;
   belongs: (item: ShownItem) => boolean;
@@ -29,7 +29,7 @@ export type ViewList = {
 };
 
 /** Recent shows the 12 most recently opened. It reads twice that, so hiding one from Recent lets the next in. */
-export const RECENT_LIMIT = 12;
+const RECENT_LIMIT = 12;
 
 // Live: out of the Trash and out of Archived, which every list but Archived and Search leaves out.
 const live = (i: ShownItem) => i.trashedAt === null && !i.archivedAt;

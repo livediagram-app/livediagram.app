@@ -23,7 +23,7 @@ import type { ToolOverlay } from '@/lib/photo-editor/tools/tool-context';
 type Size = { width: number; height: number };
 
 /** The selection's edge as an SVG path, in photo px. */
-export function antsPath(m: Mask8 | null): string {
+function antsPath(m: Mask8 | null): string {
   if (!m) return '';
   return maskOutline(m)
     .map((loop) => `M${loop.map((p) => `${p.x} ${p.y}`).join('L')}Z`)

@@ -16,7 +16,7 @@ import {
 import type { StageSpeakers } from '@livehuddle/document';
 import type { CallZoning } from './zones';
 
-export type StagedScene = {
+type StagedScene = {
   // Everyone's room, with the staging when anyone speaks from a stage.
   zoning: CallZoning;
   // The hands let speak, and whether yours is.

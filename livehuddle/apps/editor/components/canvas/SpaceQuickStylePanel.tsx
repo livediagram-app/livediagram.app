@@ -43,7 +43,7 @@ const selectionSetOf = (s: Selection) => selectionIds(s.selectedId, s.multiSelec
 const NONE: ReadonlySet<string> = new Set();
 
 /** What the panel styles: every selected room, or every selected piece of one kind with a type; else nothing. */
-export type SpaceQuickStyleTarget =
+type SpaceQuickStyleTarget =
   { kind: 'room'; rooms: ShapeElement[] } | { kind: 'type'; pieces: ShapeElement[] };
 
 export function spaceQuickStyleTarget(

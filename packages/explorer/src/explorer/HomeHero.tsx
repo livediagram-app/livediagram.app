@@ -25,7 +25,7 @@ import { LENS_VALUE_SEPARATOR, SPACE_TEAM_PREFIX } from '../lens/dimensions';
 
 const HEADING_ID = 'explorer-home-hero';
 
-export const HERO_COPY = {
+const HERO_COPY = {
   hideBanner: 'Hide Home Banner',
   help: 'Help',
 } as const;
@@ -35,7 +35,7 @@ const PILL_DOT = { emerald: 'bg-emerald-500', sky: 'bg-sky-500' } as const;
 const PILL =
   'inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 text-[13px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
 
-export type HeroPill = {
+type HeroPill = {
   id: 'items' | 'inbox';
   label: string;
   tone: keyof typeof PILL_DOT;

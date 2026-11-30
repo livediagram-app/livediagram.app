@@ -36,7 +36,6 @@ export {
   setCallLevels,
   useCallHands,
   type CallHand,
-  type CallHandsView,
 } from './calls-hands-store';
 export {
   callMaximised,

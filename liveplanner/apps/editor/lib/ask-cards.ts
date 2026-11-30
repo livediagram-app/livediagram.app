@@ -14,7 +14,7 @@ import {
 import type { AskPassage } from '@liveworkspace/ask';
 
 /** A card's passage id begins with this: what tells a card's source from an element's. */
-export const CARD_PASSAGE_PREFIX = 'card:';
+const CARD_PASSAGE_PREFIX = 'card:';
 
 export const isCardSource = (source: Pick<AskPassage, 'id'>): boolean =>
   source.id.startsWith(CARD_PASSAGE_PREFIX);

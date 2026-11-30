@@ -12,11 +12,8 @@ import { CONTENTS_SIDEBAR_SELECTOR } from '@liveworkspace/workbench/lib/contents
 import { MAP_PANEL_SELECTOR } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 
-export const BUBBLE_PX = 132;
-// The voice chip's height: a label beside the canvas, not a picture.
-export const VOICE_CHIP_PX = 40;
-// The player's bar (Player.tsx), which a bottom corner's mark keeps clear of on a narrow window.
-export const PLAYER_BAR_SELECTOR = '[data-walkthrough-bar]';
+const BUBBLE_PX = 132; // The player's bar (Player.tsx), which a bottom corner's mark keeps clear of on a narrow window.
+const PLAYER_BAR_SELECTOR = '[data-walkthrough-bar]';
 
 // Clear of each app's bottom chrome (the tab strip and zoom) and of the header.
 const CORNER_CLASS: Record<WalkthroughCorner, string> = {

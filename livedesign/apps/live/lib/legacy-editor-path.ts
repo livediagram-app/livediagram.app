@@ -12,7 +12,7 @@ export function isEditorPath(pathname: string): boolean {
 // A share link's own address, `/design/shared?s=<code>`: the code names the design, so the path names none
 // (docs/specs/013-workspace/share-link-previews.md). It is the address the Share dialog copies, because its page
 // head names the design.
-export const SHARED_PATH_SEGMENT = 'shared';
+const SHARED_PATH_SEGMENT = 'shared';
 
 export function designIdFromPath(pathname: string): { id: string | null; legacy: boolean } {
   const match = /^\/(design|diagram)\/([^/?#]+)/.exec(pathname);

@@ -11,8 +11,8 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import type { AutomationsScope } from '../automations-client';
 import { GithubRefusal, readGithub } from './github-client';
 
-export type GithubStatus = 'idle' | 'loading' | 'ready' | 'error' | 'refused';
-export type GithubState = { status: GithubStatus; connection: GithubConnectionView | null };
+type GithubStatus = 'idle' | 'loading' | 'ready' | 'error' | 'refused';
+type GithubState = { status: GithubStatus; connection: GithubConnectionView | null };
 
 const IDLE: GithubState = { status: 'idle', connection: null };
 

@@ -30,7 +30,7 @@ const AA_CONTRAST = 4.5;
 /** A colour that reads on `tone`: the same hue lightened on a dark tone or darkened on a light one,
  *  stepwise until it reaches AA contrast (or `floor`, where that is higher); unchanged while it
  *  already clears `floor`. */
-export function legibleOn(color: string, tone: string, floor: number): string {
+function legibleOn(color: string, tone: string, floor: number): string {
   const ratio = contrastRatio(color, tone);
   if (Number.isNaN(ratio) || ratio >= floor) return color;
   const target = Math.max(AA_CONTRAST, floor);

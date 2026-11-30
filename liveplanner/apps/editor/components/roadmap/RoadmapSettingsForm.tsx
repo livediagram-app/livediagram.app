@@ -32,7 +32,7 @@ const DoneIcon = lucideGlyph(lucideCircleCheck, 14);
 
 // No suggestion form, and the option that makes one when the roadmap is published.
 const NO_FORM = '';
-export const CREATE_FORM = '__create__';
+const CREATE_FORM = '__create__';
 
 // Each field's glyph on a soft tile, in the brand's tint.
 const FIELD_ICONS: Readonly<Record<RoadmapField, ReturnType<typeof lucideGlyph>>> = {

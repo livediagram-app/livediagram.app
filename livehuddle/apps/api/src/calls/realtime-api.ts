@@ -10,9 +10,9 @@ import type {
 } from '@livehuddle/api-schema';
 import type { Env } from '../types';
 
-export const REALTIME_BASE = 'https://rtc.live.cloudflare.com/v1';
+const REALTIME_BASE = 'https://rtc.live.cloudflare.com/v1';
 // TURN credentials outlive any likely session; a browser that stays longer joins again.
-export const TURN_TTL_S = 4 * 60 * 60;
+const TURN_TTL_S = 4 * 60 * 60;
 
 export type RealtimeEnv = Required<
   Pick<Env, 'REALTIME_APP_ID' | 'REALTIME_APP_TOKEN' | 'TURN_KEY_ID' | 'TURN_KEY_API_TOKEN'>

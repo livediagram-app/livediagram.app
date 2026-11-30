@@ -17,7 +17,7 @@ import type { TextItem } from './text-layer';
 
 /** The text's runs on one baseline each, in PDF points on the page: a new run wherever a character does not start
  *  where the one before it ended (a line break, a tspan placed on its own, a turn on an arc). */
-export function textItemsOf(t: SVGTextContentElement, toPage: Matrix): TextItem[] {
+function textItemsOf(t: SVGTextContentElement, toPage: Matrix): TextItem[] {
   const placed = placedChars(t);
   if (!placed) return [];
   const size =

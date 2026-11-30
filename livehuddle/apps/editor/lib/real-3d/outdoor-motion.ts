@@ -36,30 +36,28 @@ type Box = { x: number; y: number; width: number; height: number };
 // --- The schedules' constants ---------------------------------------------------------------------------------
 
 /** The river's pace, canvas px a second, and a leaf's (a little slower, out in the stream). */
-export const FLOW_SPEED = 22;
-export const LEAF_SPEED = 17;
+const FLOW_SPEED = 22;
+const LEAF_SPEED = 17;
 /** Glints per 60 px of river, at most this many on one river. */
 const GLINTS_MAX = 24;
 /** A train's slot (s): every slot sends one train through. */
 export const TRAIN_SLOT_S = 150;
-export const TRAIN_SPEED = 420;
+const TRAIN_SPEED = 420;
 /** How far a carriage or a bus fades in and out at the ends, canvas px. */
 const FADE_PX = 60;
 /** A crossing's lights start this long before a train reaches it (s). */
 const CROSSING_WARN_S = 4;
 /** A bus's slot (s), the share of slots that send one, its pace, braking distance and wait at the stop. */
 export const BUS_SLOT_S = 200;
-export const BUS_CHANCE = 0.75;
-export const BUS_SPEED = 220;
+const BUS_CHANCE = 0.75;
+const BUS_SPEED = 220;
 const BUS_BRAKE = 150;
 export const BUS_DWELL_S = 7;
 /** How near a road a Bus Stop must stand (canvas px from its box to the road's long side). */
-export const BUS_REACH = 96;
+const BUS_REACH = 96;
 
 /** Each line's colour, by its id: signal red, navy, forest green, mustard, teal, plum. */
-export const LINE_TONES: readonly number[] = [
-  0xc8463d, 0x2e4a7d, 0x3f7a4f, 0xd8a531, 0x2f8f8c, 0x7a4b8c,
-];
+const LINE_TONES: readonly number[] = [0xc8463d, 0x2e4a7d, 0x3f7a4f, 0xd8a531, 0x2f8f8c, 0x7a4b8c];
 const LEAF_TONES: readonly number[] = [0x6f9d3e, 0xd9822b, 0xc9a23a];
 const GLINT = 0xeef8ff;
 const DROP = 0xd8f1ff;
@@ -108,7 +106,7 @@ export type RiverRun = {
   water: number;
 };
 
-export type Crossing = { s: number; half: number };
+type Crossing = { s: number; half: number };
 
 export type LineRun = {
   id: string;

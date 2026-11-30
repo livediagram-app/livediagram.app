@@ -76,7 +76,7 @@ const QUICK_HUES = STANDARD_COLOUR_NAMES.filter((c): c is HuedPenColourName =>
 );
 
 /** The whiteboard's colours as choices: Ink, the eight hued stock colours, adaptive per board. */
-export const stockOptions = (palette: PenPalette): PenColourOption[] => [
+const stockOptions = (palette: PenPalette): PenColourOption[] => [
   inkOption(palette),
   ...QUICK_HUES.map((c) => optionOf(c, palette)),
 ];

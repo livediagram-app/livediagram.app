@@ -50,7 +50,7 @@ const KEYS: Record<SettingsApp, keyof TelemetryEnv> = {
 type WireEvent = { category: string; action: string; type?: string };
 
 // The app an event is counted under, or how to find it when the batch goes (null: not counted).
-export type EventApp = SettingsApp | (() => Promise<SettingsApp | null>);
+type EventApp = SettingsApp | (() => Promise<SettingsApp | null>);
 
 const waiting: { app: EventApp; event: WireEvent }[] = [];
 

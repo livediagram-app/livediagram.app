@@ -29,10 +29,9 @@ import type { DocumentEnv } from './types';
 
 export { TAB_CAS_MAX_ATTEMPTS } from '@liveworkspace/api-kit/tab-swap';
 
-export type ParticipantWriteFailure = TabSwapFailure;
-export type ParticipantWriteResult =
-  { ok: true; outcome: ParticipantOpResult } | ParticipantWriteFailure;
-export type ParticipantArticleWriteResult =
+type ParticipantWriteFailure = TabSwapFailure;
+type ParticipantWriteResult = { ok: true; outcome: ParticipantOpResult } | ParticipantWriteFailure;
+type ParticipantArticleWriteResult =
   { ok: true; outcome: ParticipantArticleResult } | ParticipantWriteFailure;
 
 type ParticipantOpRequest = {
@@ -85,7 +84,7 @@ export async function writeParticipantOp(
 
 // One article frame's writing through the participant article rule: written only when it applied and changed
 // something.
-export function participantArticleChange(
+function participantArticleChange(
   flow: string,
   ops: readonly ArticleOp[],
 ): TabChange<Tab, ParticipantArticleResult> {

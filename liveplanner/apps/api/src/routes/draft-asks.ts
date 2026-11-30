@@ -11,7 +11,7 @@ export const DRAFT_ASKS_MAX = 2;
 type Refused = { path: string; message: string };
 type Read = { off: true } | { draft: unknown } | { refused: Refused };
 
-export type DraftAsked<D> =
+type DraftAsked<D> =
   | { answer: 'drafted'; asks: number; out: D }
   | { answer: 'off_topic'; asks: number }
   // `reason`: the ask's fixed words; `keyFailure`: on a person's key, a failure they fix in Settings.

@@ -39,15 +39,15 @@ export const CHAPTERS: readonly Chapter[] = [
 export const MARKER = 'second';
 // The swatch and the width picked, by their accessible names (ColourPicker.tsx's stock colours by name;
 // dock-flyouts.tsx PenFlyoutBody's widths).
-export const COLOUR = { name: 'green', label: 'Green' } as const;
-export const WIDTH_LABEL = 'Thick';
+const COLOUR = { name: 'green', label: 'Green' } as const;
+const WIDTH_LABEL = 'Thick';
 export const OPEN = { pick: 1000, again: 2600, flyout: 2700 } as const;
 export const COLOUR_BEATS = { colour: 1500, width: 3200, close: 4800 } as const;
 export const DRAW = { stroke: [600, 4200], rest: 5200 } as const;
 
 export const NEW_PEN: Pen = { colour: COLOUR.name, width: THICK_PX };
 
-export type PensLayout = { readonly stroke: Stroke; readonly rest: Point };
+type PensLayout = { readonly stroke: Stroke; readonly rest: Point };
 
 // The marker in hand, as far as the Colour chapter has changed it.
 const dockAt = (colour: boolean, width: boolean): ReplayDock =>

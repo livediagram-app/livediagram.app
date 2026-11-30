@@ -23,7 +23,7 @@ export const REKEY_PATH = `${AUTH_BASE_PATH}/internal/legacy-guests/rekey`;
 // Rows one call re-keys: each is an index merge (up to its 5-second timeout) and two writes here, so a call stays
 // well inside a request's limits; the command calls again until none are left.
 export const REKEY_BATCH_MAX = 50;
-export const REKEY_BATCH_DEFAULT = 25;
+const REKEY_BATCH_DEFAULT = 25;
 const SAMPLE_SIZE = 5;
 
 type Row = {
@@ -34,14 +34,14 @@ type Row = {
   rekeyedAt: number | null;
 };
 
-export type RekeyConfig = {
+type RekeyConfig = {
   db: D1Database;
   secret: string;
   merge: MergeConfig;
   now?: () => number;
 };
 
-export type DryRunAnswer = {
+type DryRunAnswer = {
   rows: number;
   claimed: number;
   unclaimed: number;
@@ -54,7 +54,7 @@ export type DryRunAnswer = {
   sample: { from: string; to: string }[];
 };
 
-export type RunAnswer = { rekeyed: number; skipped: number; failed: number; remaining: number };
+type RunAnswer = { rekeyed: number; skipped: number; failed: number; remaining: number };
 
 // Unclaimed, not re-keyed, from before signing: the rows a run moves.
 const CANDIDATE = (row: Row) =>

@@ -15,7 +15,7 @@ import { PHASE_COLOURS } from '@liveplanner/plan-art';
 
 // The plot's margins inside the chart body: the y labels at the left, the day labels at the foot.
 // The top leaves room for a count over a bar that reaches the top tick, and the percentile labels.
-export const FLOW_PLOT_PAD = { left: 30, right: 14, top: 18, bottom: 22 } as const;
+const FLOW_PLOT_PAD = { left: 30, right: 14, top: 18, bottom: 22 } as const;
 // A body smaller than this shows the summary line alone (no room for a readable plot).
 export const FLOW_PLOT_MIN = { width: 200, height: 140 } as const;
 // The summary line and the key's heights, above the plot.

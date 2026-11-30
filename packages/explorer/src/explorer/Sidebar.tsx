@@ -81,7 +81,7 @@ export function rowsForView(view: ExplorerView, byId: Parameters<typeof rowsAbov
 
 /** Opens the current view's rows (rowsForView) as it changes, before paint: only ever adds to what is open, and once
  *  per change of the rows it needs, so a row the person folds stays folded until the view (or its place) changes. */
-export function useOpenCurrentRows(
+function useOpenCurrentRows(
   view: ExplorerView,
   byId: Parameters<typeof rowsAbove>[1],
   expansion: Pick<Expansion, 'expand'>,

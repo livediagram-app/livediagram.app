@@ -12,7 +12,7 @@ import { onBoardInk } from '@/lib/whiteboard/board-ink';
 import { tableGameScene } from '@/lib/table-games/table-game-scene';
 
 /** How long a peer's pen stays shown after its last op. */
-export const PEER_INK_STALE_MS = 4000;
+const PEER_INK_STALE_MS = 4000;
 /** The most points a peer's stroke in progress keeps on screen (its mark lands whole). */
 const PEER_POINTS_MAX = 1200;
 
@@ -30,7 +30,7 @@ export type PeerInk = {
 };
 
 /** One op folded into a peer's ink (pure, for the tests). */
-export function foldPeerInk(
+function foldPeerInk(
   prev: PeerInk | undefined,
   from: string,
   op: BoardInkOp,

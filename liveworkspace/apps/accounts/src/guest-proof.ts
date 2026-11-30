@@ -17,9 +17,9 @@ export const GUEST_PROOF_COOKIE_MAX_AGE_SECONDS = 120;
 // guest was made), so a stolen token can't be renewed for ever (owner, 2026-11-15).
 export const GUEST_PROOF_MAX_AGE_SECONDS = 180 * 24 * 60 * 60;
 // An `oiat` this far ahead of this Worker's clock is still believed; any further is not ours.
-export const GUEST_PROOF_CLOCK_SKEW_SECONDS = 60;
+const GUEST_PROOF_CLOCK_SKEW_SECONDS = 60;
 
-export type GuestProof = { guestId: string; oiat: number };
+type GuestProof = { guestId: string; oiat: number };
 
 /** The guest a presented guest token proves, with the time its chain started (`oiat`), or null when it is not a guest
  *  token this Worker signed for `resource`, has lapsed, or its chain is older than GUEST_PROOF_MAX_AGE_SECONDS. */

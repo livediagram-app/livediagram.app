@@ -26,7 +26,7 @@ import {
 } from '@/lib/api/knowledge';
 import { apiPageApproval } from '@/lib/api/page-feedback';
 
-export type PageKnowledgeApi = {
+type PageKnowledgeApi = {
   health: typeof apiPageHealth;
   verify: typeof apiVerifyPage;
   set: typeof apiSetPageKnowledge;
@@ -35,7 +35,7 @@ export type PageKnowledgeApi = {
 };
 
 /** A page as the store reads it: its id and the fields its tab carries. */
-export type KnowledgePage = { id: string; knowledge?: unknown };
+type KnowledgePage = { id: string; knowledge?: unknown };
 
 type Override = { fields: KnowledgeFields; base: unknown };
 
@@ -279,8 +279,6 @@ export function createPageKnowledgeStore(
     return fields && typeof fields === 'object' ? { ...(fields as KnowledgeFields) } : {};
   }
 }
-
-export type PageKnowledgeStore = ReturnType<typeof createPageKnowledgeStore>;
 
 /** The editor's one store: a page's health is kept for the session. */
 export const pageKnowledgeStore = createPageKnowledgeStore();

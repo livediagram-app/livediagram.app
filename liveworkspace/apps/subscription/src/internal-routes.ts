@@ -26,7 +26,7 @@ import { entitlementAt } from './subscriptions/entitlement';
 import { readSubscription } from './subscriptions/store';
 
 /** The app this request speaks for, or null when it doesn't carry that app's key. */
-export async function callerApp(request: Request, env: Env): Promise<SubscriptionApp | null> {
+async function callerApp(request: Request, env: Env): Promise<SubscriptionApp | null> {
   const app = request.headers.get(SUBSCRIPTION_APP_HEADER);
   if (!isSubscriptionApp(app)) return null;
   const expected = appKey(env, app);

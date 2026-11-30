@@ -29,7 +29,7 @@ import { miniTiles, MiniViewTiles } from './MiniViewTiles';
 
 const BackIcon = lucideGlyph(lucideArrowUpRight, 14);
 
-export const GROUP_TITLE: Record<MiniGroup['id'], string> = {
+const GROUP_TITLE: Record<MiniGroup['id'], string> = {
   near: 'Near You',
   space: 'In the Space',
 };

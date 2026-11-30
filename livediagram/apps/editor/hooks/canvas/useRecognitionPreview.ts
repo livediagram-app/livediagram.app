@@ -22,9 +22,9 @@ import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 type Point = { x: number; y: number };
 
 /** The chip's offer: make the ink a shape, or keep drawing out of the shape shown. */
-export type RecognitionChipAction = 'make' | 'keep';
+type RecognitionChipAction = 'make' | 'keep';
 /** The chip, where the pen holds still (canvas px). */
-export type RecognitionChipState = { action: RecognitionChipAction; at: Point };
+type RecognitionChipState = { action: RecognitionChipAction; at: Point };
 
 type RecognitionView = {
   /** The shape the stroke shows in place of its ink; null while it shows as ink. */

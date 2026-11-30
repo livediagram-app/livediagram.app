@@ -9,9 +9,9 @@ const box = (top: number, height: number) =>
   ({ top, bottom: top + height, left: 0, right: 300, width: 300, height, x: 0, y: top }) as DOMRect;
 
 /** The height each run is laid out at, and so how many runs sit inside the body's view. */
-export const RUN_HEIGHT = 400;
+const RUN_HEIGHT = 400;
 /** The body's view, the 800 px a browser window's board fills. */
-export const VIEW_HEIGHT = 800;
+const VIEW_HEIGHT = 800;
 
 /** A browser's IntersectionObserver that never reports (the board's own first pass decides what is near), and runs
  *  laid one under another in their cell by their place in it: the first few of each cell sit in the body's 800 px

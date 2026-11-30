@@ -29,7 +29,7 @@ export function mirrorDocumentLook(from: Document, to: Document): void {
 }
 
 /** The `<html>` element's look: its classes (the theme's `dark`), inline custom properties, language and colour scheme. */
-export function mirrorRootLook(from: Document, to: Document): void {
+function mirrorRootLook(from: Document, to: Document): void {
   const html = to.documentElement;
   html.className = from.documentElement.className;
   const inline = from.documentElement.getAttribute('style');

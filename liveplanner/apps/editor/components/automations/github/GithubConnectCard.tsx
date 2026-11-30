@@ -15,7 +15,7 @@ import { GithubRefusal } from './github-client';
 import type { KeptRule } from './github-hash';
 import { goConnectGithub } from './github-return';
 
-export const GITHUB_CONNECT_LINE =
+const GITHUB_CONNECT_LINE =
   'Link pull requests to cards: a card shows its pull request’s state, and rules run when one opens, merges, closes or its checks finish.';
 
 const FACTS = [

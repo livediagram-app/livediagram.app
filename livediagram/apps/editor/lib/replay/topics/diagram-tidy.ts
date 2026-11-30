@@ -13,7 +13,7 @@ import { boxedShape } from './shared';
 // gives. The press itself would rearrange the person's own tab, so it is never made; the glide ends exactly where the
 // editor's own tidier (lib/tab-cleanup.ts) puts the demo.
 
-export const CHAPTERS: readonly Chapter[] = [
+const CHAPTERS: readonly Chapter[] = [
   {
     id: 'tidy-mess',
     name: 'The Mess',
@@ -33,8 +33,8 @@ export const CHAPTERS: readonly Chapter[] = [
 ];
 
 // The Mess: the steps land one after another. Tidy Up: open it, pick Auto Layout, and the glide.
-export const MESS = { every: 450 } as const;
-export const TIDY = { open: 1300, pick: 3000, glide: [3300, 4900] } as const;
+const MESS = { every: 450 } as const;
+const TIDY = { open: 1300, pick: 3000, glide: [3300, 4900] } as const;
 
 const STEPS = [
   { id: 'wib-tidy-start', label: 'Start', kind: 'circle', w: 90, h: 90, dx: -170, dy: -330 },
@@ -53,7 +53,7 @@ const JOINS = [
 
 const TIDY_KIND: CursorTarget = { kind: 'find', selector: '[data-tidy-kind="smart"]' };
 
-export type TidyLayout = {
+type TidyLayout = {
   readonly mess: readonly Element[];
   // The same elements as Tidy Up leaves them, by id: the shapes moved, the arrows' ends chosen again.
   readonly tidy: ReadonlyMap<string, Element>;

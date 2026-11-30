@@ -17,7 +17,7 @@ export const automationsBase = (documentId: string): string =>
   `${API_BASE}/documents/${encodeURIComponent(documentId)}/automations`;
 
 // Each module function is read at the call, so a test's mock of one is the one called.
-export const DOCUMENT_AUTOMATIONS_CLIENT = createItemAutomationsClient({
+const DOCUMENT_AUTOMATIONS_CLIENT = createItemAutomationsClient({
   base: (scope) => automationsBase(scope.itemId),
   fetch: (url, init) => apiFetch(url, init),
   headers: (scope, body) => apiHeaders(scope.ownerId, { share: scope.shareCode, body }),

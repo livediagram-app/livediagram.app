@@ -27,7 +27,7 @@ const OWN_ENTER =
 
 // Enter presses the primary action, except where it already means something: a text field, a link, a button (an
 // option row not yet chosen is picked by it; a chosen one lets it through).
-export function entersPrimary(target: EventTarget | null): boolean {
+function entersPrimary(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return true;
   if (target.closest(OWN_ENTER)) return false;
   const button = target.closest('button, [role="button"]');

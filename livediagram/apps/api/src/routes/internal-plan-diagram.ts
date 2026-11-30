@@ -49,7 +49,7 @@ export function planGraphInput(draw: PlanDiagramDraw): GraphInput {
 }
 
 /** The compiled drawing with the plan's ids: arrows between two cards' boxes, the heading and its caption. */
-export function withPlanIds(elements: readonly Element[], draw: PlanDiagramDraw): Element[] {
+function withPlanIds(elements: readonly Element[], draw: PlanDiagramDraw): Element[] {
   const cardOf = (id: string) => {
     const read = readPlanElementId(id);
     return read?.kind === 'card' ? read.card : null;

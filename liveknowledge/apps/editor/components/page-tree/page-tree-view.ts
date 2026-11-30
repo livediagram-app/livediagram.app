@@ -149,7 +149,7 @@ function keptUnderFilter(
 }
 
 /** What a key pressed on a row asks for. */
-export type TreeKeyAction =
+type TreeKeyAction =
   | { kind: 'focus'; id: string }
   | { kind: 'open'; id: string }
   | { kind: 'close'; id: string }

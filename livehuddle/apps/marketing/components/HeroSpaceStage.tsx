@@ -168,7 +168,7 @@ function Bubbles({ stage, walker, shown }: Placed) {
  * splits the wide stage's characters: the back row's players live on its own layer (HeroSpaceBackRow), the rest on
  * the stage.
  */
-export function HeroSpaceFloor({
+function HeroSpaceFloor({
   stage: key,
   className,
   part = 'stage',

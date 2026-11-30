@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
-export type ReceptionistChat =
+type ReceptionistChat =
   | { open: false }
   | {
       open: true;
@@ -17,7 +17,7 @@ export type ReceptionistChat =
       topicId: string | null;
     };
 
-export type ReceptionistState = {
+type ReceptionistState = {
   chat: ReceptionistChat;
   // Counts each Ask Receptionist, so the canvas sends him over once per ask.
   asks: number;

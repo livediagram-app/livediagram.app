@@ -43,7 +43,7 @@ export type CanvasMenuActions = {
 
 // Where the canvas right-click / footer-button menu should open. `openUp`
 // grows it upward from y (footer button) rather than down from the cursor.
-export type CanvasMenuTarget = { x: number; y: number; openUp?: boolean };
+type CanvasMenuTarget = { x: number; y: number; openUp?: boolean };
 
 type TabBarProps = {
   // Optional callback that pops the user-preferences dialog

@@ -56,14 +56,14 @@ export type ThreadWriteResult =
   { ok: true; thread: CardThread | null } | { ok: false; error: ThreadError | 'unchanged' };
 
 // How long a new link may wait for its home to list its card before a read takes it as stale.
-export const LINK_GRACE_MS = 120_000;
+const LINK_GRACE_MS = 120_000;
 
 // Lost races a write retries before it answers thread_busy (an item write's ITEM_WRITE_RETRIES).
 const THREAD_WRITE_RETRIES = 4;
 
 // What `actor` may not do to `thread` (null: they may): the rules items.md "Who may do what" gives each write.
 // A thread is deleted only by someone every comment in it is theirs, Editors included; an agent never.
-export function threadRightRefusal(
+function threadRightRefusal(
   thread: CardThread,
   op: ThreadOp,
 ): 'forbidden' | 'thread_has_others' | null {
@@ -181,11 +181,11 @@ export async function threadsForVia(
   return threads.filter((t) => t.cards.some((c) => c.projectId === via));
 }
 
-export type ThreadLinkRefusal = 'item_not_found' | 'threads_full' | 'thread_on_card';
+type ThreadLinkRefusal = 'item_not_found' | 'threads_full' | 'thread_on_card';
 // The card's number and its prefixed ref (none for a type of no prefix), for the thread's card list, or why it takes
 // no link. The ref is what another plan holding the thread shows (docs/specs/026-plan/item-types.md "Card number
 // prefixes" "Across plans").
-export type ThreadLinked =
+type ThreadLinked =
   { ok: true; key: number; ref?: string } | { ok: false; error: ThreadLinkRefusal };
 
 /** A card of this plan takes a thread (stored here or elsewhere): its link, after the card and its room are checked. */
@@ -255,7 +255,7 @@ function plansOf(home: string, ...threads: (CardThread | null)[]): string[] {
 /** Tells every plan `before` or `after` is on of the write: the home's own room directly, each other plan through
  *  its `threadsRelayed`. A plan that no longer holds the thread is taken off its cards (`card.gone`). Each failure is
  *  logged and left: the next read there reads the thread afresh. */
-export async function relayThread(
+async function relayThread(
   env: PlanEnv,
   home: string,
   before: CardThread | null,

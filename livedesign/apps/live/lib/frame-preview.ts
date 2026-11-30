@@ -17,7 +17,7 @@ import { withThemeApplied } from '@/lib/tab-theme-apply';
 
 const PAGE_ID = 'tab-style-frame';
 // The frame's sides: a small landscape screen, wide enough for two cards.
-export const FRAME_PREVIEW_SIDES = { width: 560, height: 320 } as const;
+const FRAME_PREVIEW_SIDES = { width: 560, height: 320 } as const;
 
 // What sits on the frame, in its own coordinates (the page's top left at 0, 0).
 function frameElements(textSize: TextSize | undefined): Element[] {

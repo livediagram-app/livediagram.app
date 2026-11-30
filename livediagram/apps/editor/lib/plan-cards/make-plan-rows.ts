@@ -46,7 +46,7 @@ export type MakeRow = {
   updates: PlanSend | null;
 };
 
-export type MakePreview = {
+type MakePreview = {
   rows: MakeRow[];
   // Removed shapes' cards in this plan.
   removed: PlanSend[];

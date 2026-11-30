@@ -8,7 +8,7 @@ import type { PageWatchResponse, PageWatchScope } from '@liveknowledge/api-schem
 import { apiPageWatch, apiSetPageWatch } from '@/lib/api/page-feedback';
 import type { KnowledgeCaller } from '@/lib/api/knowledge';
 
-export type PageWatchApi = { read: typeof apiPageWatch; set: typeof apiSetPageWatch };
+type PageWatchApi = { read: typeof apiPageWatch; set: typeof apiSetPageWatch };
 
 export type PageWatchEntry = {
   status: 'loading' | 'ready' | 'failed';
@@ -102,8 +102,6 @@ export function createPageWatchStore(
     },
   };
 }
-
-export type PageWatchStore = ReturnType<typeof createPageWatchStore>;
 
 /** The editor's one store. */
 export const pageWatchStore = createPageWatchStore();

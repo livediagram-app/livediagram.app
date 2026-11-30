@@ -21,7 +21,7 @@ import {
 } from './DrivePage';
 
 /** liveworkspace's own pages and every app's, in this environment. */
-export function isOurOrigin(url: URL): boolean {
+function isOurOrigin(url: URL): boolean {
   return (
     url.origin === workspaceOrigin() ||
     url.origin === window.location.origin ||

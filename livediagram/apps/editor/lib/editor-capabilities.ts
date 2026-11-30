@@ -95,7 +95,7 @@ export function contentAddBlocked(input: {
 }
 
 /** The canvas's role gates (docs/specs/013-workspace/share-roles.md "Tests"), read from `can`. */
-export type RoleGates = {
+type RoleGates = {
   // Start, end, reveal, clear or configure a session tool; press Bring Focus or a session button. An Editor's, and
   // only the facilitator's while someone holds the baton (`runBlocked`).
   run: boolean;

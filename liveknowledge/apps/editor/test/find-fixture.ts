@@ -12,13 +12,13 @@ import {
   type Tab,
 } from '@liveknowledge/document';
 
-export const PAGES: Page[] = [
+const PAGES: Page[] = [
   { id: 'p1', orientation: 'portrait', kind: 'infographic' },
   { id: 'p2', orientation: 'portrait', kind: 'article', flow: 'f1' },
   { id: 'p3', orientation: 'portrait', kind: 'article', flow: 'f1' },
 ];
 
-export const ARTICLE: ArticleFlow = {
+const ARTICLE: ArticleFlow = {
   blocks: [
     { id: 'title', type: 'paragraph', style: 'title', runs: [{ text: 'The Plan' }] },
     {

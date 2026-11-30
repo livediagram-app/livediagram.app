@@ -6,7 +6,7 @@ import { apiAddComment, apiDeleteComment, apiSetThreadResolved } from '@/lib/api
 // read) has no autosave, so its add, delete, resolve and reopen go through the dedicated comment endpoints. Shared by
 // every surface that drives the thread machinery, so none of them can forget it: the Comment panel did, and a
 // Participant's panel comment stayed on their own screen, unsaved and unseen by anyone else.
-export type CommentSession = {
+type CommentSession = {
   readOnly: boolean;
   designId: string | null;
   tabId: string;

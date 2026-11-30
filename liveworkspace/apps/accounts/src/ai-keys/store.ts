@@ -26,7 +26,7 @@ export type AiKeyRow = {
 };
 
 /** A key as Settings may know it: never the key, never the sealed form. */
-export type AiKeyState = { provider: KeyProviderId; model: string; hint: string; setAt: number };
+type AiKeyState = { provider: KeyProviderId; model: string; hint: string; setAt: number };
 
 export const ownerOf = (row: Pick<AiKeyRow, 'ownerKind' | 'ownerId'>): AiKeyOwner =>
   `${row.ownerKind}:${row.ownerId}` as AiKeyOwner;
@@ -53,7 +53,7 @@ export function readAiKey(
     .first<AiKeyRow>();
 }
 
-export type TeamAiKey = {
+type TeamAiKey = {
   id: string;
   name: string;
   role: 'admin' | 'member';
@@ -155,9 +155,9 @@ export async function deleteAccountAiKey(db: D1Database, userId: string): Promis
 }
 
 /** Rows re-sealed a cron run, at most. */
-export const RESEAL_BATCH = 50;
+const RESEAL_BATCH = 50;
 
-export type ResealResult = { resealed: number; unreadable: number; left: number };
+type ResealResult = { resealed: number; unreadable: number; left: number };
 
 /** A rotation's second half (ai-keys.md "Rotating the master secret"): rows sealed under the previous version, opened
  *  and sealed again under the current secret, `RESEAL_BATCH` a run, oldest first. A row replaced meanwhile is left

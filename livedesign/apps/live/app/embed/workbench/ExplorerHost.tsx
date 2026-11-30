@@ -63,7 +63,7 @@ const trackWelcomeOpened = () => track('Home', 'Opened', 'Welcome');
 const trackLens = (type: LensTelemetryType) => track('Explorer', 'Selected', type);
 
 /** What the host's chrome around the Explorer needs: the person's synced preferences and whose they are. */
-export type ExplorerChrome = { prefs: UserPreferences; ownerId: string | null; signedIn: boolean };
+type ExplorerChrome = { prefs: UserPreferences; ownerId: string | null; signedIn: boolean };
 
 /** The person the Explorer pages are for (an account, or a guest from liveworkspace, which the first visit fetches)
  *  and their synced preferences (docs/specs/007-editor/user-preferences.md): the device cache at once, the server's

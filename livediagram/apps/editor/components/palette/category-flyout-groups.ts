@@ -136,14 +136,14 @@ const OPTIONAL_GROUPS: Readonly<Record<string, { slug: string; telemetry: string
 };
 
 /** The browser-storage key that remembers whether an optional group is open. */
-export function optionalGroupKey(slug: string): string {
+function optionalGroupKey(slug: string): string {
   return `livediagram:v2:palette-group-open:${slug}`;
 }
 
 /** What an optional group carries: where its open state is kept, and what opening it reports. */
-export type OptionalGroup = { storageKey: string; telemetryType: string };
+type OptionalGroup = { storageKey: string; telemetryType: string };
 
-export type FlyoutGroup = {
+type FlyoutGroup = {
   id: string;
   title: string | null;
   tiles: PaletteTileDef[];

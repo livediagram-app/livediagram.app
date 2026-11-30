@@ -41,7 +41,7 @@ export function approvalFailureText(
   return page ? APPROVAL_FALLBACK_ON[action](page) : APPROVAL_FALLBACK[action];
 }
 
-export type CommentAction = 'start' | 'reply' | 'resolve' | 'reopen' | 'edit' | 'delete' | 'load';
+type CommentAction = 'start' | 'reply' | 'resolve' | 'reopen' | 'edit' | 'delete' | 'load';
 
 const COMMENT_FALLBACK: Record<CommentAction, string> = {
   start: 'The comment could not be posted. Try again.',

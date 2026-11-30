@@ -26,8 +26,8 @@ export const VIEW_CARD_TITLE_MAX = 120;
 
 const HEX_COLOUR = /^#[0-9a-f]{3,8}$/i;
 
-export type ViewCard = { id: string; ref: string; title: string; color: string | null };
-export type ViewColumn = {
+type ViewCard = { id: string; ref: string; title: string; color: string | null };
+type ViewColumn = {
   name: string;
   status: string;
   count: number;
@@ -35,8 +35,8 @@ export type ViewColumn = {
   done: boolean;
   cards: ViewCard[];
 };
-export type ViewBoard = { id: string; title: string; columns: ViewColumn[] };
-export type BoardView = {
+type ViewBoard = { id: string; title: string; columns: ViewColumn[] };
+type BoardView = {
   tabId: string;
   name: string;
   tabs: { id: string; name: string }[];

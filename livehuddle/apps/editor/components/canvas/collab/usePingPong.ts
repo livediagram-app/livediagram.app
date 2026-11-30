@@ -33,7 +33,7 @@ const REDUCED_TICK_MS = 250;
 const MAX_FRAME_MS = 100;
 
 /** Where the drawing puts the ball and paddles each frame: the play area's 0 to 1, onto the art's grid. */
-export type PongDraw = (session: PongSession, now: number) => void;
+type PongDraw = (session: PongSession, now: number) => void;
 
 const newMatchId = (): string => crypto.randomUUID().slice(0, 12);
 

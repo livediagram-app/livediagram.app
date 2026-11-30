@@ -10,7 +10,7 @@ const CAPTURE = { capture: true, passive: true } as const;
 
 type Listenable = Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
 
-export type AudioWakeTargets = {
+type AudioWakeTargets = {
   // Where a press, a key, focus and pageshow are heard: the window.
   window?: Listenable | null;
   // Where visibilitychange is heard, and whether the page shows: the document.

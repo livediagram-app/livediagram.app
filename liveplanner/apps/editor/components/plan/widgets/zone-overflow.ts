@@ -12,7 +12,7 @@ import { nudgeWidget, type BoardWidgetId } from '@liveplanner/items';
 export const PINNED_WIDGET: BoardWidgetId = 'filter';
 
 // The gap between the zone's items, its `gap-1.5`.
-export const ZONE_GAP_PX = 6;
+const ZONE_GAP_PX = 6;
 
 // The most a pressed value's name takes on More (it is cut short past it). The fit reserves this much whenever a
 // widget More would hold has a press, so the name's own width never feeds back into which widgets fit.
@@ -23,9 +23,9 @@ export const MORE_DOT_PX = 12;
 
 // How the Filter sits while some widgets are in More: whole at the zone's start, as one button there (compact), or in
 // More with the rest (when not even the button fits beside More and the zone's buttons).
-export type FilterPlace = 'whole' | 'compact' | 'more';
+type FilterPlace = 'whole' | 'compact' | 'more';
 
-export type ZoneFit = {
+type ZoneFit = {
   // Some widgets are in More.
   overflow: boolean;
   // The Filter holds the zone's start (whole or compact).
@@ -56,7 +56,7 @@ export const FITS_ALL: ZoneFit = {
   bare: false,
 };
 
-export type FitInput = {
+type FitInput = {
   // The board's widgets, in order.
   order: readonly BoardWidgetId[];
   // Each widget's width, as drawn (the Filter's whole).
@@ -190,7 +190,7 @@ export function keptFit(input: FitInput, prev: ZoneFit): ZoneFit | null {
   return null;
 }
 
-export type ZoneLayout = {
+type ZoneLayout = {
   // The Filter holds the zone's start.
   pin: boolean;
   // The widgets the row holds after it, in order.

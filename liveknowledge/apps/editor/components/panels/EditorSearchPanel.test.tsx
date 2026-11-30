@@ -40,7 +40,6 @@ vi.mock('@/hooks/canvas/useEditorCommands', () => ({
 vi.mock('@liveworkspace/workbench/hooks/ui/useIconCatalogs', () => ({
   useIconCatalogs: () => undefined,
 }));
-vi.mock('@/components/palette/useEditorTileActions', () => ({ useEditorTileActions: () => ({}) }));
 
 import { EditorSearchPanel } from './EditorSearchPanel';
 

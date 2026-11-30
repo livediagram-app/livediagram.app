@@ -8,7 +8,7 @@ import { FONT } from '@/components/art-tokens';
 // at the end. A narrow (phone) card keeps the header, the title, one label and the avatar.
 
 // Item types (docs/specs/026-plan/item-types.md): Task, Bug, Idea, each in its colour.
-export const TYPE = {
+const TYPE = {
   task: { name: 'Task', colour: '#0ea5e9' },
   bug: { name: 'Bug', colour: '#ef4444' },
   idea: { name: 'Idea', colour: '#f59e0b' },

@@ -14,7 +14,7 @@ import {
   type EditorContextValue,
 } from '@/app/document/[id]/EditorContext';
 
-export function exampleTrayShown(
+function exampleTrayShown(
   editor: Pick<
     EditorContextValue,
     'hydrated' | 'zenMode' | 'embedMode' | 'isReadOnly' | 'activeTab' | 'can'

@@ -7,9 +7,9 @@ import { useEffect, useState } from 'react';
 // shows or folds away. Landing on Home shows it at once, so the first paint never waits on it. Under reduced
 // motion the fold is instant (`motion-reduce:transition-none` on the wrapper) and the unmount simply follows.
 
-export const HERO_FOLD_MS = 250;
+const HERO_FOLD_MS = 250;
 
-export type HeroPresence = {
+type HeroPresence = {
   /** Whether the hero is in the page at all. */
   mounted: boolean;
   /** Whether it is unfolded (its full height, opaque); false while it folds in or away. */

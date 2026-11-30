@@ -43,18 +43,18 @@ import { AVATAR_WIDTH } from '@livehuddle/avatar/walk';
 
 export type FitRule =
   'wall' | 'facing' | 'overlap' | 'reach' | 'shared-wall' | 'indoor' | 'outdoor';
-export type FitIssue = { rule: FitRule; message: string };
+type FitIssue = { rule: FitRule; message: string };
 
 type Box = { x: number; y: number; width: number; height: number };
 
 /** A character's walking width: a Regular character at the scale it collides at (templates-by-mode.md "roomy"). */
-export const FIT_CHARACTER = AVATAR_WIDTH * 1.5;
+const FIT_CHARACTER = AVATAR_WIDTH * 1.5;
 /** A corridor's width: rooms not sharing a wall stand at least this far apart (corridor.md, a Corridor's 120 px). */
-export const FIT_CORRIDOR = 120;
+const FIT_CORRIDOR = 120;
 /** Half a 3D wall: its face stands this far from its line (scene-walls.ts WALL_THICKNESS.wall / 2). */
-export const FIT_WALL_FACE = 4;
+const FIT_WALL_FACE = 4;
 /** How far off its wall's face a piece's back may stand and still be flush, in canvas px. */
-export const FIT_FLUSH = 8;
+const FIT_FLUSH = 8;
 /** How near a table, desk or bar a seat stands to belong to it, in canvas px. */
 const BELONGS = 48;
 /** How far a seat's look may reach what it faces, in canvas px. */
@@ -646,7 +646,7 @@ function sharedWallRule(els: readonly Element[], out: FitIssue[]): void {
 // The furniture made for indoors (the owner, 2026-11-27: "some templates seem to put an indoor chair outside which is
 // weird, don't do that"). Outdoors keeps its own: a Bench, a Picnic Table, a Hammock, a Garden Umbrella, a Campfire, a
 // Ping-Pong Table, Outdoor Plants and Trees. A bar and its stools out of doors stand in a tent (a room).
-export const INDOOR_ONLY: ReadonlySet<string> = new Set([
+const INDOOR_ONLY: ReadonlySet<string> = new Set([
   'chair',
   'desk',
   'standing-desk',

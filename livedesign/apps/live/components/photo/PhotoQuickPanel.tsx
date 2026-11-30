@@ -28,7 +28,7 @@ import { sectionFields } from './PhotoToolOptionsBody';
 const MoreIcon = lucideGlyph(lucideSlidersHorizontal, 14);
 
 // The most numbers the panel holds.
-export const QUICK_FIELDS = 4;
+const QUICK_FIELDS = 4;
 
 /** The tool's numbers the panel shows, in the flyout's section order (Tip first), up to QUICK_FIELDS. */
 export function quickFields(tool: PhotoToolId): Extract<OptionField, { kind: 'slider' }>[] {

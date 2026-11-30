@@ -23,7 +23,7 @@ import { loadGithub, setGithub } from './use-github-connection';
 import { Callout } from '@liveworkspace/ui/callout';
 
 /** The most repositories one plan hears (the api's REPOSITORIES_MAX). */
-export const GITHUB_REPOSITORIES_MAX = 20;
+const GITHUB_REPOSITORIES_MAX = 20;
 
 const CHOOSE_WORDS: Readonly<Record<string, string>> = {
   github_repository_full: 'One of these repositories already sends to 20 plans, the most it can.',
@@ -62,7 +62,7 @@ const byName = (a: GithubRepositoryView, b: GithubRepositoryView) =>
  * A long list's order: the ones the plan hears (as saved, so a row never jumps while it is flipped) pinned first, then
  * the rest, each part by name. One sort.
  */
-export function pinnedFirst(
+function pinnedFirst(
   repositories: readonly GithubRepositoryView[],
 ): readonly GithubRepositoryView[] {
   return [...repositories].sort((a, b) => Number(b.chosen) - Number(a.chosen) || byName(a, b));

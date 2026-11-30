@@ -55,7 +55,7 @@ export type MomentAct = {
 
 export const damp = (t: number, hz: number, k = 3.2) =>
   Math.exp(-k * t) * Math.sin(Math.PI * 2 * hz * t);
-export const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
+const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
 export const easeOut = (u: number) => 1 - (1 - u) ** 3;
 export const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 /** 0..1 over [a, b] of the moment. */
@@ -111,8 +111,6 @@ export const COIN_GEO = new THREE.CylinderGeometry(2.2, 2.2, 0.5, 20);
 export const BOX_GEO = new THREE.BoxGeometry(1, 1, 1);
 /** A unit can standing up the z axis, about its middle. */
 export const CAN_GEO = new THREE.CylinderGeometry(0.5, 0.5, 1, 12).rotateX(Math.PI / 2);
-/** An open band round the z axis, about its middle: a pillar's band of light. */
-export const BAND_GEO = new THREE.CylinderGeometry(1, 1, 1, 24, 1, true).rotateX(Math.PI / 2);
 export const WING_GEO = (() => {
   const g = new THREE.BufferGeometry();
   g.setAttribute(

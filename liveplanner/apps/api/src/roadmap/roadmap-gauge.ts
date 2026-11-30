@@ -19,10 +19,10 @@ import { roadmapsOf, setRoadmapCounted } from './roadmap-store';
 
 const GAUGE = 'publicRoadmaps';
 
-export const roadmapKey = (planId: string, boardId: string): string => `${planId}:${boardId}`;
+const roadmapKey = (planId: string, boardId: string): string => `${planId}:${boardId}`;
 
 /** A roadmap row as the count reads it. */
-export type CountedRow = { boardId: string; counted: boolean | null };
+type CountedRow = { boardId: string; counted: boolean | null };
 
 /** Whether a roadmap answers the public: always with Pro off; with it on, unless its place was given back or refused. */
 export function roadmapServes(

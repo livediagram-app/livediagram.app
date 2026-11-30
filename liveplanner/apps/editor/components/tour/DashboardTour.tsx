@@ -20,7 +20,7 @@ import { TOUR_OFFER_RANK, useOfferTour } from '@liveworkspace/workbench/componen
 type Ctx = NonNullable<ReturnType<typeof useOptionalEditorContext>>;
 
 // The tour's handle: whether it runs, and starting and ending it. `n` remounts a run started afresh.
-export type DashboardTour = {
+type DashboardTour = {
   active: boolean;
   n: number;
   // `intro`: open on the start panel first (a press on the footer's Start Tour); Show Me goes straight in.

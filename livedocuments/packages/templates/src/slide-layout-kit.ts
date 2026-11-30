@@ -7,7 +7,7 @@ import { LABEL_FONT_PX, type Element } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 
 // Body type on a slide: large text scaled so its glyphs stand this many units tall.
-export const BODY_UNITS = 4.6;
+const BODY_UNITS = 4.6;
 
 /** Slide type: large text scaled so its glyphs stand `units` of the box tall, shared with the
  *  slide deck template. */

@@ -12,7 +12,7 @@ import {
 import type { PlanEnv } from '../types';
 
 // The counting itself is the project model's, shared with the browser's own projects.
-export { tabStatsOf, type TabStats };
+export { type TabStats };
 
 // What a tab write keeps beside its body: the Details view's numbers, and the tab's kind, so the tab picker's read
 // (`GET /api/projects/:id/tabs`) names each tab's kind without parsing any body.

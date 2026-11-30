@@ -42,7 +42,7 @@ const MONO_FONTS = new Set([
   'cascadia code',
 ]);
 
-export function isMonoFont(font: string | undefined): boolean {
+function isMonoFont(font: string | undefined): boolean {
   if (!font) return false;
   const f = font.trim().toLowerCase();
   return f.includes('mono') || MONO_FONTS.has(f);

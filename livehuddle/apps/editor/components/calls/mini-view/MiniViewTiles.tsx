@@ -14,7 +14,7 @@ import { MediaVideo, mediaTitle } from '../MediaBubble';
 import { Bars } from '../TalkingBars';
 
 /** A heard person's received camera, as the window shows it. */
-export type MiniTile = { person: MiniPerson; stream: MediaStream };
+type MiniTile = { person: MiniPerson; stream: MediaStream };
 
 export const TILES_LABEL = 'Cameras';
 
@@ -88,7 +88,7 @@ function MiniViewTileView({
 }
 
 /** Memoised: a level tick re-renders only the speaker's chip, never the video. */
-export const MiniViewTile = memo(MiniViewTileView);
+const MiniViewTile = memo(MiniViewTileView);
 
 /** The tiles' grid, or nothing with no camera to show. */
 export function MiniViewTiles({

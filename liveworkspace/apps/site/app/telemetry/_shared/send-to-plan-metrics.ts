@@ -5,7 +5,7 @@
 
 import type { Metric, MetricStack } from './metric-series';
 
-export const SEND_TO_PLAN_OPENED: Metric = {
+const SEND_TO_PLAN_OPENED: Metric = {
   category: 'UI',
   action: 'Opened',
   type: 'SendToPlan',
@@ -13,7 +13,7 @@ export const SEND_TO_PLAN_OPENED: Metric = {
   blurb: 'The Send to Plan picker opened, from an element, a selection, some words or a thread.',
 };
 
-export const SEND_TO_PLAN_SENT: Metric = {
+const SEND_TO_PLAN_SENT: Metric = {
   category: 'UI',
   action: 'Created',
   type: 'SendToPlan',
@@ -21,7 +21,7 @@ export const SEND_TO_PLAN_SENT: Metric = {
   blurb: 'A send that made its cards in a liveplanner plan. Read against the picker opened.',
 };
 
-export const SEND_TO_PLAN_REFUSED: Metric = {
+const SEND_TO_PLAN_REFUSED: Metric = {
   category: 'UI',
   action: 'Refused',
   type: 'SendToPlan',
@@ -31,7 +31,7 @@ export const SEND_TO_PLAN_REFUSED: Metric = {
   rising: 'bad',
 };
 
-export const SENT_CARD_OPENED: Metric = {
+const SENT_CARD_OPENED: Metric = {
   category: 'UI',
   action: 'Opened',
   type: 'SentCard',

@@ -51,7 +51,7 @@ type WakeReads = {
   statusNames: [string, string][];
 };
 
-export type RepeatRun = { made: number; settled: number };
+type RepeatRun = { made: number; settled: number };
 
 export class RepeatSchedule {
   // The wake this schedule asks for, or null.

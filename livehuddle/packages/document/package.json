@@ -15,8 +15,7 @@
     "@liveworkspace/automations": "workspace:^",
     "@liveworkspace/element-model": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
-    "@liveworkspace/model-core": "workspace:*",
-    "perfect-freehand": "^1.2.3"
+    "@liveworkspace/model-core": "workspace:*"
   },
   "scripts": {
     "lint": "oxlint",

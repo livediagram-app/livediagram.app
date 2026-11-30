@@ -13,7 +13,7 @@ import { API_BASE, apiFetch, apiHeaders, expectOk, expectOkVoid } from '@/lib/ap
 import type { AutomationsScope } from '../automations-client';
 
 /** The api's named refusals: not an Editor in person, not connected, a repository gone or full, GitHub away. */
-export const GITHUB_REFUSALS = [
+const GITHUB_REFUSALS = [
   'github_needs_editor',
   'github_not_connected',
   'github_invalid',
@@ -21,7 +21,7 @@ export const GITHUB_REFUSALS = [
   'github_repository_full',
   'github_unavailable',
 ] as const;
-export type GithubRefusalCode = (typeof GITHUB_REFUSALS)[number];
+type GithubRefusalCode = (typeof GITHUB_REFUSALS)[number];
 
 export class GithubRefusal extends Error {
   readonly status: number;

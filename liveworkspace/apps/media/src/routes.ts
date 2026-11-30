@@ -68,7 +68,7 @@ const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MEDIA_ID_MAX;
 
 // What the data export's service names itself in X-Media-App (liveworkspace/docs/specs/006-media/media.md).
-export const EXPORT_CALLER = 'export';
+const EXPORT_CALLER = 'export';
 
 // Whether a request is the data export's service with its key (MEDIA_KEY_EXPORT).
 async function isExportCaller(request: Request, env: Env): Promise<boolean> {
@@ -537,14 +537,14 @@ async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
 }
 
 // The document an upload is for: null when none was named, false when it is longer than an id may be.
-export function documentOf(header: string | null): string | null | false {
+function documentOf(header: string | null): string | null | false {
   if (header === null || header === '') return null;
   return header.length > MEDIA_ID_MAX ? false : header;
 }
 
 // The file's own name: percent-encoded by the app, read raw when it doesn't decode, cut to
 // ORIGINAL_NAME_MAX characters. Null when none was sent.
-export function originalNameOf(header: string | null): string | null {
+function originalNameOf(header: string | null): string | null {
   if (header === null || header === '') return null;
   let name = header;
   try {

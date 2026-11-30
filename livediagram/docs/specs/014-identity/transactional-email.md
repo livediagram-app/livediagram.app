@@ -65,8 +65,8 @@ only the first claim answers true, so a burst of saves sends one email, and any
 doubt (liveworkspace out of reach) sends none. liveworkspace keeps the claim per
 app, so each app celebrates its own.
 
-The opt-out switches are read in `getNotificationPrefs`
-(`apps/api/src/liveworkspace/notification-prefs.ts`), from the preferences
+The opt-out switches are read at accounts through `notify.ts`
+(`apps/api/src/liveworkspace/notify.ts`), from the preferences
 liveworkspace keeps; all but `notifyDocumentJoin` are in the `all` scope, so
 turning one off in any app turns it off everywhere. Every opt-out email's footer
 links to `/explorer?settings=notifications` (also emitted as a

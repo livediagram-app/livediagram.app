@@ -63,7 +63,7 @@ export const AGAIN = {
   away: 5200,
 } as const;
 
-export type RecognitionLayout = {
+type RecognitionLayout = {
   readonly circle: Stroke;
   readonly box: Stroke;
   // What each stroke lands as: the board's own reading of it.

@@ -91,7 +91,7 @@ export function broadcast(room: DocumentRoom, payload: ServerMessage, except?: W
 // unscoped session, redacted or withheld (null) for a tab-scoped one
 // (docs/specs/013-workspace/tab-scoped-share-links.md), and with other people's ids hidden for a Viewer's
 // (docs/specs/013-workspace/share-roles.md "Ids a Viewer sees"). Only op frames carry tab content.
-export function frameFor(
+function frameFor(
   room: DocumentRoom,
   ws: WebSocket,
   payload: ServerMessage,
@@ -120,7 +120,7 @@ export function replayForSocket(room: DocumentRoom, ws: WebSocket, op: unknown):
 }
 
 // A socket's own ids when it is a Viewer's, read once per socket and kept on the room (its `viewers`).
-export function viewerOf(room: DocumentRoom, ws: WebSocket): IsOwnId | null {
+function viewerOf(room: DocumentRoom, ws: WebSocket): IsOwnId | null {
   if (room.viewers.has(ws)) return room.viewers.get(ws) ?? null;
   const session = room.readSession(ws);
   const own = viewerOwnIds(session);
@@ -130,7 +130,7 @@ export function viewerOf(room: DocumentRoom, ws: WebSocket): IsOwnId | null {
 
 // One op as this socket may receive it: confined to its tab scope, and without a page's draft for a session that
 // cannot edit (room-draft-filter.ts, docs/specs/030-knowledgebase/editing.md). Null to withhold it.
-export function opForSocket(room: DocumentRoom, ws: WebSocket, op: unknown): unknown {
+function opForSocket(room: DocumentRoom, ws: WebSocket, op: unknown): unknown {
   const scope = scopeOf(room, ws);
   const scoped = scope === null ? op : opForScope(op, scope);
   if (scoped === null || readsDraftOf(room, ws)) return scoped;
@@ -149,7 +149,7 @@ function readsDraftOf(room: DocumentRoom, ws: WebSocket): boolean {
   return reads;
 }
 
-export function scopeOf(room: DocumentRoom, ws: WebSocket): string | null {
+function scopeOf(room: DocumentRoom, ws: WebSocket): string | null {
   if (room.scopes.has(ws)) return room.scopes.get(ws) ?? null;
   const scope = room.readSession(ws)?.tabScope ?? null;
   room.scopes.set(ws, scope);
@@ -228,7 +228,7 @@ export function sequenceMutation(
 // Record the seq we just handed out. Not awaited: the DO output gate holds
 // outbound messages until pending writes land, so a peer can never see an
 // op whose seq failed to persist.
-export function persistOrder(room: DocumentRoom): void {
+function persistOrder(room: DocumentRoom): void {
   void room.state.storage.put(ORDER_STATE_KEY, { epoch: room.epoch, seq: room.seq });
 }
 

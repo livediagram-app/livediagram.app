@@ -11,7 +11,7 @@ export const ACCOUNTS_ORIGIN: Record<Env, string> = {
   production: 'https://www.liveworkspace.app',
   staging: 'https://staging.liveworkspace.app',
 };
-export const REKEY_ROUTE = '/api/auth/internal/legacy-guests/rekey';
+const REKEY_ROUTE = '/api/auth/internal/legacy-guests/rekey';
 /** The accounts Worker's ADMIN_TOKEN for that environment. */
 export const ADMIN_TOKEN_VAR = 'MIGRATE_ADMIN_TOKEN';
 const BATCH = 25;
@@ -26,7 +26,7 @@ export type Post = (request: {
 
 export type RekeyBatch = { rekeyed: number; skipped: number; failed: number; remaining: number };
 
-export type RekeyGuestsOptions = {
+type RekeyGuestsOptions = {
   env: Env;
   dryRun: boolean;
   vars: Record<string, string | undefined>;

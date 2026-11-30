@@ -30,7 +30,7 @@ const ACCESS_TOKEN_TTL_S = 3600;
 // Google's ceiling for a changes channel: a week.
 const CHANNEL_TTL_MS = 7 * 24 * 3600 * 1000;
 
-export type WatchChannel = {
+type WatchChannel = {
   id: string;
   type: 'web_hook';
   address: string;

@@ -4,7 +4,7 @@
 
 import type { Metric, MetricStack } from './metric-series';
 
-export const SEND_TO_DIAGRAM_OPENED: Metric = {
+const SEND_TO_DIAGRAM_OPENED: Metric = {
   category: 'UI',
   action: 'Opened',
   type: 'SendToDiagram',
@@ -12,7 +12,7 @@ export const SEND_TO_DIAGRAM_OPENED: Metric = {
   blurb: 'The Send to Diagram picker opened on some words.',
 };
 
-export const SEND_TO_DIAGRAM_PREVIEWED: Metric = {
+const SEND_TO_DIAGRAM_PREVIEWED: Metric = {
   category: 'UI',
   action: 'Used',
   type: 'SendToDiagram',
@@ -20,7 +20,7 @@ export const SEND_TO_DIAGRAM_PREVIEWED: Metric = {
   blurb: 'Drafts the AI drew and the picker showed as a sketch, before anything was written.',
 };
 
-export const SENT_DIAGRAM_OPENED: Metric = {
+const SENT_DIAGRAM_OPENED: Metric = {
   category: 'UI',
   action: 'Opened',
   type: 'SentDiagram',
@@ -28,7 +28,7 @@ export const SENT_DIAGRAM_OPENED: Metric = {
   blurb: "A sent place's diagram chip pressed, opening its diagram in livediagram.",
 };
 
-export const SEND_TO_DIAGRAM_MADE: Metric = {
+const SEND_TO_DIAGRAM_MADE: Metric = {
   category: 'UI',
   action: 'Created',
   type: 'SendToDiagram',
@@ -37,7 +37,7 @@ export const SEND_TO_DIAGRAM_MADE: Metric = {
     'Words the AI drew in livediagram: a new diagram, a new tab or a tab updated. Read against the picker opened.',
 };
 
-export const SEND_TO_DIAGRAM_REFUSED: Metric = {
+const SEND_TO_DIAGRAM_REFUSED: Metric = {
   category: 'UI',
   action: 'Refused',
   type: 'SendToDiagram',

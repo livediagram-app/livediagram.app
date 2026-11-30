@@ -21,7 +21,7 @@ export const STRIPE_ENV: Pick<
   STRIPE_PRICE_TEAM: 'price_team',
 };
 
-export type StripeCallRecord = {
+type StripeCallRecord = {
   method: string;
   path: string;
   form: URLSearchParams;

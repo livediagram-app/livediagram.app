@@ -25,7 +25,7 @@ import { knowledgeDb, runAll } from './knowledge-db';
 export const KNOWLEDGE_EMAILS_PER_DAY = 50;
 const EMAILS_SCOPE = 'emails';
 
-export type MarkKind =
+type MarkKind =
   | 'review-page'
   | 'review-owner'
   | 'remind'
@@ -103,7 +103,7 @@ export async function putMarks(
 }
 
 /** A Required Reading reminder's mark is kept this long: a day past its week (READING_REMIND_GAP_MS). */
-export const READING_MARKS_KEPT_MS = 8 * 86_400_000;
+const READING_MARKS_KEPT_MS = 8 * 86_400_000;
 
 /** The daily prune: marks of pages and conflicts the knowledgebase no longer holds, and reminders past their week. */
 export const pruneEmailMarks = (now: number) => [

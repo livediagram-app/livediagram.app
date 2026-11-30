@@ -188,7 +188,7 @@ export function documentRoom(
 }
 
 // The DocumentRoom RPC surface, by the document id each call names (the room checks it is its own).
-export type DocumentRoomRpc = {
+type DocumentRoomRpc = {
   outline(documentId: string): Promise<DocumentOutline>;
   route(documentId: string, request: Request, identity: RouteIdentity): Promise<Response>;
   exportImage(documentId: string, query: ExportQuery): Promise<ExportResult>;

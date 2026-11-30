@@ -28,7 +28,7 @@ export function pageAuthorsSchemaStep(exec: Exec): void {
 
 /** The upsert for one write of a page, by a person (a bare id) or a writer: made by them when it is new to the
  *  table, updated by them always. */
-export function pageAuthorStatement(
+function pageAuthorStatement(
   env: DocumentEnv,
   tab: string,
   by: string | PageWriter,
@@ -121,7 +121,7 @@ export async function notePageWrites(
   }
 }
 
-export type PageAuthors = { created: PageAuthorStamp; updated: PageAuthorStamp };
+type PageAuthors = { created: PageAuthorStamp; updated: PageAuthorStamp };
 
 type AuthorsRow = Record<
   'created_by' | 'updated_by' | `${'created' | 'updated'}_${'kind' | 'agent' | 'via'}`,

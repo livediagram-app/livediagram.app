@@ -9,7 +9,7 @@ import { isCovered } from './coverage';
 import type { MirrorLevel } from './link-file';
 import type { MirrorFile } from './mirror-file';
 import { mirrorPathCandidates, mirrorPathFor } from './mirror-paths';
-import type { ScannedFile, TabHashes } from './mirror-scan';
+import type { ScannedFile } from './mirror-scan';
 import { recordedStateOf, type RecordedDocument } from './recorded-state';
 import { remoteTabsOf, type RemoteFact } from './remote';
 import { isLocallyChanged, syncStateOf, type SyncState } from './sync-state';
@@ -291,5 +291,3 @@ export function planSync(input: PlanInput): Plan {
   }
   return { actions: [...documentActions, ...fileActions], states, names };
 }
-
-export type { TabHashes };

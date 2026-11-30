@@ -56,10 +56,7 @@ function refuse(status: number, error: EmailIntakeError, reason: string): Respon
 }
 
 /** The door every route passes: an Editor of the whole plan, in person, signed in; or the refusal. */
-export async function intakeEditor(
-  ctx: PlanRouteContext,
-  projectId: string,
-): Promise<Response | null> {
+async function intakeEditor(ctx: PlanRouteContext, projectId: string): Promise<Response | null> {
   const owner = requireOwner(ctx);
   if (owner instanceof Response) return owner;
   if (!(await getProject(ctx.env, projectId))) return missingProject(ctx, projectId);

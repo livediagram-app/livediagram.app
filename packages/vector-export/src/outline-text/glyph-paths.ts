@@ -32,9 +32,9 @@ export type GlyphRun = {
 };
 
 // Chromium and Skia slant an upright face by a quarter for a synthetic italic.
-export const SYNTHETIC_ITALIC_SKEW = 0.25;
+const SYNTHETIC_ITALIC_SKEW = 0.25;
 // Path coordinates to 0.01 px: far inside the half pixel the outline must keep to.
-export const OUTLINE_PRECISION = 2;
+const OUTLINE_PRECISION = 2;
 const LIGATURES_OFF = { liga: false, clig: false, dlig: false, hlig: false, calt: false };
 
 /** The device scale the browser's synthetic bold is matched at: the PNG export draws at 2x, as a Retina screen does.

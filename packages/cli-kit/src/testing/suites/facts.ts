@@ -2,7 +2,6 @@
 // the names its modules export them under. Each suite takes only the ones it reads, so a product's test file
 // imports no more than the module under test.
 
-import type { CliFailure } from '../../cli-error';
 import type { ConfigFile } from '../../config-file';
 import type * as kitCredentials from '../../credentials';
 import type { DebugLog } from '../../debug';
@@ -74,5 +73,3 @@ export type CliSuiteFacts<Io extends FakeIo> = {
   /** `DEVICE_SLOW_DOWN_S` in the product's api-schema. */
   deviceSlowDownS: number;
 };
-
-export type { CliFailure };

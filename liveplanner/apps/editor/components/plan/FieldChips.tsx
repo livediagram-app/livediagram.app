@@ -10,7 +10,7 @@ import { FIELD_VALUES_MAX } from '@liveplanner/items';
 import { CloseIcon, PlusIcon } from '@liveplanner/ui';
 import { TINT_CHIP } from './label-colour';
 
-export interface FieldChip {
+interface FieldChip {
   key: string;
   // What the chip says, for its remove button's name ("Remove Sam from Reviewers").
   name: string;

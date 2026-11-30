@@ -4,7 +4,7 @@
 import type { RoadmapError } from '@liveplanner/api-schema';
 import { json } from '../responses';
 
-export const PUBLIC_HEADERS = {
+const PUBLIC_HEADERS = {
   'Cache-Control': 'no-store',
   'X-Robots-Tag': 'noindex',
   'Referrer-Policy': 'no-referrer',
@@ -18,7 +18,7 @@ export const publicAnswer = (body: unknown, status = 200): Response =>
 export const publicRefusal = (error: RoadmapError | 'method_not_allowed', status: number) =>
   publicAnswer({ error }, status);
 
-export type MissReason =
+type MissReason =
   'malformed' | 'no_plan' | 'unknown_code' | 'no_board' | 'voting_off' | 'uncounted';
 
 /** The one answer for every roadmap that is not there now, its reason logged. */

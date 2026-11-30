@@ -11,7 +11,7 @@ import type { DriveClient } from '@liveworkspace/drive/client';
 import { switchOutcome } from '@/lib/drive/pages';
 import { ACCOUNT_BUTTON as BUTTON } from '@liveworkspace/settings-ui';
 
-export const ACCOUNT_SWITCH_TITLE = 'Switch Google Account?';
+const ACCOUNT_SWITCH_TITLE = 'Switch Google Account?';
 export const ACCOUNT_SWITCH_BODY =
   'This Google account is not the one liveworkspace syncs with. Switching moves Cloud Sync to the new account and starts a fresh copy of your work in its Drive. The files already in the other account’s Drive stay there untouched.';
 export const ACCOUNT_SWITCH_EXPIRED =

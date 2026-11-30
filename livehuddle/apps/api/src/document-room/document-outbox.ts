@@ -127,7 +127,7 @@ export const DOCUMENT_OUTBOX = { table: 'outbox', itemColumn: 'document_id' } as
 // always whole: `complete`. Then the images whose owners may place them here right now are granted
 // (db/image-grants.ts): `editorKeys` are the outbox's edit keys, whoever wrote since the last push. Without the
 // service there is nobody to tell, and no image to serve: answers whether it told the service.
-export async function pushImageRefs(
+async function pushImageRefs(
   env: DocumentEnv,
   documentId: string,
   editorKeys: readonly string[] = [],
@@ -169,7 +169,7 @@ export async function forgetImageRefs(
 // ---------- The drain ----------------------------------------------------------------------------------------
 
 // `more`: keys were left for the next drain (a drain takes at most DRAIN_TABS tabs).
-export type DrainResult = { keys: number; pushes: number; more: boolean };
+type DrainResult = { keys: number; pushes: number; more: boolean };
 
 export { DRAIN_TABS } from '@liveworkspace/index-app';
 

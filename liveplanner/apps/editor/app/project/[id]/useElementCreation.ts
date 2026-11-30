@@ -21,7 +21,7 @@ type SetState<T> = Dispatch<SetStateAction<T>>;
 
 // What Start Planning places (docs/specs/026-plan/plan-mode.md "Starting a board"): a board or a Sheet, centred on
 // a canvas point; and the double-click Text box on an empty spot of the canvas.
-export type PlacedPlanKind = 'plan-board' | 'plan-sheet';
+type PlacedPlanKind = 'plan-board' | 'plan-sheet';
 
 export function useElementCreation(opts: {
   editsBlocked: boolean;

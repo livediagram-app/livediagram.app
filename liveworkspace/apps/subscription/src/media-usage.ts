@@ -15,7 +15,7 @@ import {
 import { SERVICE_CALL_TIMEOUT_MS } from './config';
 import { appKey, mediaUrl, type Env } from './env';
 
-export type MediaUsage = Map<OwnerScope, Record<MediaCount, number>>;
+type MediaUsage = Map<OwnerScope, Record<MediaCount, number>>;
 
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0;

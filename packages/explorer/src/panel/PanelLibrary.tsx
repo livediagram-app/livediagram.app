@@ -13,7 +13,7 @@ import { SIDEBAR_LABELS } from '../views';
 import type { LibraryTab } from './sections';
 
 /** The Library's tabs the host keeps, Image Gallery first. */
-export function libraryTabs(host: {
+function libraryTabs(host: {
   gallery?: unknown;
   shapeLibraries?: unknown;
   walkthroughs?: unknown;

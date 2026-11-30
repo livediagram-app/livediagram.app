@@ -21,7 +21,7 @@ import { tileDragStart } from './palette-tile-drag';
 import { tileActive, tileHandler, visibleTiles, type PaletteTileActions } from './PaletteTileGrid';
 import { PointerWords } from '@liveworkspace/workbench/components/palette/PointerWords';
 
-export function PaletteToolRow({
+function PaletteToolRow({
   def,
   actions,
   pendingDraw,

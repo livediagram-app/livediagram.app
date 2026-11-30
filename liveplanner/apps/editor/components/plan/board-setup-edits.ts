@@ -51,7 +51,7 @@ const withColumn = (
 });
 
 // A column's name as saved: Title Case (docs/specs/026-plan/plan-board.md "Column names"), within the limit.
-export const columnName = (name: string) => statusTitleCase(name).slice(0, COLUMN_NAME_MAX);
+const columnName = (name: string) => statusTitleCase(name).slice(0, COLUMN_NAME_MAX);
 
 export function renameColumn(setup: PlanBoardSetup, id: string, name: string): PlanBoardSetup {
   const trimmed = columnName(name);

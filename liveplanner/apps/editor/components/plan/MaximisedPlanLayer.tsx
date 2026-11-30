@@ -39,7 +39,6 @@ export { CanvasCover } from './CanvasCover';
 export {
   escapeRestores,
   flipTransform,
-  openBox,
   originOf,
   useMaximisedPlanLifetime,
 } from './maximise-motion';
@@ -171,7 +170,7 @@ function OverFace({ id, over, children }: { id: string; over: boolean; children:
 // fades in over the last REVEAL_MS (the frame is all but full size by then on this ease), so the whole maximise
 // settles within MOTION_MS.long; the frame drops its ghost surface once the grow ends. Returns the cancel, which
 // drops whatever is still pending and never reveals: restoring, or the layer going, takes the host from here.
-export function MaximisedPlanLayer({
+function MaximisedPlanLayer({
   id,
   host,
   onSize,

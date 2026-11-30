@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Portal } from '@liveworkspace/ui';
 
-export const HOVER_PREVIEW_MS = 600;
+const HOVER_PREVIEW_MS = 600;
 const WIDTH = 224;
 const HEIGHT = 140;
 const GAP = 12;

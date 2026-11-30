@@ -8,7 +8,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 import { useMarkdownFolderExport, type MarkdownFolderRun } from './useMarkdownFolderExport';
 
 /** What every file holds, as the panel lists it. */
-export const MARKDOWN_FOLDER_HOLDS: readonly string[] = [
+const MARKDOWN_FOLDER_HOLDS: readonly string[] = [
   'Each page’s title, owner, last update and labels at the top of its file',
   'Links between pages as relative links, so they work in any Markdown viewer',
   'Pictures as files in a pictures folder',

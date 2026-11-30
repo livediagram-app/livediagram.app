@@ -90,7 +90,7 @@ const subjectOf = (event: DeliveryEvent) =>
   event.type === 'automation' ? automationOf(event).subject : null;
 
 /** The plain endpoint's event: `{id, type, occurredAt, app, item, actor, detail}`. */
-export function jsonBodyOf(event: DeliveryEvent, detail = event.detail): unknown {
+function jsonBodyOf(event: DeliveryEvent, detail = event.detail): unknown {
   return {
     id: event.eventId,
     type: event.type,
@@ -121,7 +121,7 @@ export function slackCut(escaped: string, max: number): string {
 }
 
 /** A Slack incoming webhook's message: the sentence, a link back, and what sent it beneath. */
-export function slackBodyOf(event: DeliveryEvent, summary = summaryOf(event)): unknown {
+function slackBodyOf(event: DeliveryEvent, summary = summaryOf(event)): unknown {
   const url = linkOf(event);
   const subject = subjectOf(event);
   const open = url ? `<${url}|Open in ${appName(event.app)}>` : '';
@@ -153,7 +153,7 @@ const teamsText = (
 });
 
 /** A Teams Workflows webhook's message: one Adaptive Card with the sentence, what sent it, and a button back. */
-export function teamsBodyOf(event: DeliveryEvent, summary = summaryOf(event)): unknown {
+function teamsBodyOf(event: DeliveryEvent, summary = summaryOf(event)): unknown {
   const url = linkOf(event);
   const subject = subjectOf(event);
   return {

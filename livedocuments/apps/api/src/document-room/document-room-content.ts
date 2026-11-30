@@ -165,7 +165,7 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
 
 // The ledger's share of the upkeep: an entry nobody has touched for 30 days goes (room-ledger-store.ts). It never
 // stops the rest of the upkeep.
-export async function keepLedger(room: DocumentRoom, now: number): Promise<void> {
+async function keepLedger(room: DocumentRoom, now: number): Promise<void> {
   try {
     const kept = await room.ledger.upkeep({ now, seq: room.seq, tabs: storedTabIds(room) });
     if (kept.dropped > 0 || kept.stamped > 0) console.info('[ledger] upkeep', kept);
@@ -175,7 +175,7 @@ export async function keepLedger(room: DocumentRoom, now: number): Promise<void>
 }
 
 // The ids of the tabs this room stores, or null when it can't say (no schema yet, or no tabs).
-export function storedTabIds(room: DocumentRoom): ReadonlySet<string> | null {
+function storedTabIds(room: DocumentRoom): ReadonlySet<string> | null {
   const sql = room.state.storage.sql;
   if (!sql || !(room.schemaReady || hasDocumentSchema((q) => sql.exec(q)))) return null;
   const ids = new Set(
@@ -189,7 +189,7 @@ export function storedTabIds(room: DocumentRoom): ReadonlySet<string> | null {
 
 // A document going for good tells the other holders of its shared tabs it left, so their copies stop counting it.
 // Best effort: a holder that misses this hears `gone` the next time it sends here, and drops it then.
-export async function leaveShares(room: DocumentRoom): Promise<void> {
+async function leaveShares(room: DocumentRoom): Promise<void> {
   const env = room.roomEnv;
   const documentId = room.documentId;
   const sql = room.state.storage.sql;

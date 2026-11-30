@@ -9,7 +9,7 @@
 import type { FloorPattern } from '@livehuddle/document';
 
 /** One floor tile: its size in canvas px and its SVG content, raw `#` colours. */
-export type FloorTile = { w: number; h: number; inner: string };
+type FloorTile = { w: number; h: number; inner: string };
 
 // Seeded, so a floor draws the same on every machine and every load.
 function seeded(seed: number): () => number {

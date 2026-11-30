@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from 'react';
 import type { KnowledgeStyle } from '@liveknowledge/document';
 
-export type StyleChange = (next: KnowledgeStyle) => void;
+type StyleChange = (next: KnowledgeStyle) => void;
 
 let bound: StyleChange | null = null;
 

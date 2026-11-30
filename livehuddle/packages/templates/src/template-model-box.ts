@@ -6,7 +6,6 @@
 import {
   footprintFractions,
   modelFrameSpot,
-  pieceFacing,
   turnsWithFacing,
   type ShapeElement,
 } from '@livehuddle/document';
@@ -98,19 +97,4 @@ export function modelRectIn(
     width: w * (t.x1 - t.x0),
     height: h * (t.y1 - t.y0),
   };
-}
-
-/** How far a model's back side is from the box's matching edge, so a builder can stand it on a wall's face. */
-export function modelBackInset(el: ShapeElement): number {
-  const m = modelFloorBox({ ...el, x: 0, y: 0 });
-  switch (pieceFacing(el)) {
-    case 'n':
-      return m.y;
-    case 's':
-      return el.height - (m.y + m.height);
-    case 'w':
-      return m.x;
-    case 'e':
-      return el.width - (m.x + m.width);
-  }
 }

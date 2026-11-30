@@ -5,13 +5,13 @@
 import { SCREEN_CONSTRAINTS, type ScreenShareOptions } from './media-constraints';
 
 /** The browser's picker, or a test's. */
-export type DisplayMediaPicker = (options: DisplayMediaStreamOptions) => Promise<MediaStream>;
+type DisplayMediaPicker = (options: DisplayMediaStreamOptions) => Promise<MediaStream>;
 
 /** What a `CaptureController` gives us (Chromium 109+; the DOM types may not have it yet). */
 export type FocusController = {
   setFocusBehavior(behavior: 'focus-captured-surface' | 'no-focus-change'): void;
 };
-export type FocusControllerClass = new () => FocusController;
+type FocusControllerClass = new () => FocusController;
 
 /** This browser's `CaptureController`, when it has one: Firefox and Safari do not. */
 export function captureControllerClass(): FocusControllerClass | undefined {

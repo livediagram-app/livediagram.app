@@ -42,7 +42,7 @@ export const publishedMediaPath = (site: string, imageId: string): string =>
 type ZoneAt = { rect: PageRect; members: Element[] };
 
 /** What a page places in its writing and its cover, read once for both the candidates and the drawing. */
-export type PageObjects = { tab: Tab; zones: Map<string, ZoneAt>; coverImage: string | null };
+type PageObjects = { tab: Tab; zones: Map<string, ZoneAt>; coverImage: string | null };
 
 export function pageObjectsOf(stored: Tab): PageObjects {
   const zones = new Map<string, ZoneAt>();
@@ -69,7 +69,7 @@ export function pageObjectsOf(stored: Tab): PageObjects {
 }
 
 /** The gallery pictures a page could make public: its zones' and its cover's. */
-export function candidatePictures(objects: PageObjects): string[] {
+function candidatePictures(objects: PageObjects): string[] {
   const ids = new Set<string>();
   for (const zone of objects.zones.values())
     for (const id of imageRefIds(zone.members)) ids.add(id);

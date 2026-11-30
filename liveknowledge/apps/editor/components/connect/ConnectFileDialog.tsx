@@ -19,7 +19,7 @@ import {
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { track } from '@/lib/telemetry';
 
-export type ConnectFileDialogProps = {
+type ConnectFileDialogProps = {
   hostId: string;
   // The person may manage the knowledgebase's links (its owner, or a member of its team): both ways needs it.
   hostManaged: boolean;

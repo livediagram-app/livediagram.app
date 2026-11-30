@@ -131,7 +131,7 @@ export async function createItem(ctx: PersonContext): Promise<Response> {
 
 /** A `created` event's detail: what made it, when not a person, and the agent that made it, when one did. Null
  *  when there is nothing to say. */
-export function createdDetail(
+function createdDetail(
   source: ItemSource | null,
   agent: ItemAgent | null,
 ): Record<string, string | null> | null {

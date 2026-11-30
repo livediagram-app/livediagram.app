@@ -9,12 +9,12 @@ export const STRIP_MORPH_MS = MOTION_CEILING_MS - 10;
 /** A soft ease-out with no overshoot, so the bar never passes its new size. */
 export const STRIP_MORPH_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 /** How far the contents slide as they leave and arrive (px). */
-export const STRIP_CONTENT_SHIFT_PX = 12;
+const STRIP_CONTENT_SHIFT_PX = 12;
 /** The outgoing contents fade out over the micro token, leaving faster than the bar settles. */
 export const STRIP_OUT_MS = MOTION_MS.micro;
 /** The incoming contents: a short beat after the outgoing start to go, then a small cascade. */
-export const STRIP_IN_DELAY_MS = 50;
-export const STRIP_IN_STEP_MS = 10;
+const STRIP_IN_DELAY_MS = 50;
+const STRIP_IN_STEP_MS = 10;
 export const STRIP_IN_MS = 160;
 /** The cascade stops growing here, so the last item still lands within STRIP_MORPH_MS. */
 export const STRIP_IN_MAX_STEPS = Math.floor(

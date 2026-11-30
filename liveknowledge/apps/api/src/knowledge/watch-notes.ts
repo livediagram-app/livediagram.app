@@ -12,19 +12,19 @@ import { anyWatch } from './page-watch';
 import type { PageWriter } from './page-writer';
 
 /** How long an update stays open to the page's next changes. */
-export const WATCH_UPDATE_WINDOW_MS = 60 * 60 * 1000;
+const WATCH_UPDATE_WINDOW_MS = 60 * 60 * 1000;
 /** How long after a change the push to the Inbox runs: a burst of saves is one push. */
 export const WATCH_PUSH_DELAY_MS = 60_000;
 /** The most ids an update keeps of who changed the page (its own changes never tell a watcher). */
-export const WATCH_ACTOR_IDS_MAX = 50;
+const WATCH_ACTOR_IDS_MAX = 50;
 /** The longest name an update keeps. */
 const NAME_MAX = 80;
 
 /** Who made a change: a person's id (an agent's is its token's person) and the name to show; null for nobody (a
  *  review that came due). */
-export type WatchActor = UpdateActor | null;
+type WatchActor = UpdateActor | null;
 
-export type WatchNote = {
+type WatchNote = {
   tabs: readonly string[];
   kind: UpdateKind;
   /** Asked only when the knowledgebase has a watch. */

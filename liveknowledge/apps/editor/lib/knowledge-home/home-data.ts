@@ -11,9 +11,9 @@ import type {
 export const HOME_KNOWLEDGEBASES_MAX = 12;
 /** How long a summary read is kept (the route's own `max-age`). */
 export const HOME_SUMMARY_TTL_MS = 60_000;
-export const HOME_RECENT_PAGES = 8;
+const HOME_RECENT_PAGES = 8;
 /** Results the hero's field shows. */
-export const HOME_SEARCH_RESULTS = 12;
+const HOME_SEARCH_RESULTS = 12;
 
 export type HomeKnowledgebase = { id: string; name: string; at: number };
 

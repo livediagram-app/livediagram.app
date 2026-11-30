@@ -50,7 +50,7 @@ const REFUSAL_DOMAINS_MAX = 20;
 const REFUSAL_DOMAIN_MAX = 253;
 
 /** A refusal's `domains`, kept only as a short list of short strings; null otherwise. */
-export function refusalDomainsOf(value: unknown): string[] | null {
+function refusalDomainsOf(value: unknown): string[] | null {
   if (!Array.isArray(value) || value.length > REFUSAL_DOMAINS_MAX) return null;
   return value.every((d) => typeof d === 'string' && d !== '' && d.length <= REFUSAL_DOMAIN_MAX)
     ? (value as string[])

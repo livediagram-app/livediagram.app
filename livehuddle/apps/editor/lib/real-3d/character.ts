@@ -88,7 +88,7 @@ export function hairColour(id: string | undefined): Rgb {
 const darker = (c: Rgb, t: number) => mix(c, 0x000000, t);
 
 /** A look's skin: the figure's own colours for none or Tone 3, else the tone with a darker ear and a shaded mark. */
-export type SkinRgb = { base: Rgb; dark: Rgb; shade: Rgb };
+type SkinRgb = { base: Rgb; dark: Rgb; shade: Rgb };
 const OWN_SKIN: SkinRgb = { base: SKIN, dark: SKIN_DARK, shade: SKIN_SHADE };
 export function skinOf(look: Pick<CharacterLook, 'skin'>): SkinRgb {
   const hex = skinToneHex(look.skin);

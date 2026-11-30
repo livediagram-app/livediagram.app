@@ -86,9 +86,9 @@ and syncs across devices. Each flip emits `UI` / `Toggled` / `Notify<Key>{On,Off
 
 ### Server-side read
 
-The api worker decides whether to send by reading the recipient's preferences server-side: `getNotificationPrefs`
-(`apps/api/src/liveworkspace/notification-prefs.ts`) makes one accounts read of both scopes, falling back to all
-defaults (notify) when nothing is kept or liveworkspace can't be reached. A missing key means the default (on).
+The api worker decides whether to send by reading the recipient's preferences server-side: `notify.ts`
+(`apps/api/src/liveworkspace/notify.ts`) asks accounts for the recipients who have not turned the switch off
+(`notificationRecipients`, @liveworkspace/auth-client), and sends to nobody when liveworkspace can't be reached. A missing key means the default (on).
 
 ## 4. The notifications
 

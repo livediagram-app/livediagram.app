@@ -15,7 +15,7 @@ export const COLLAB_ON_ACCENT = 'var(--collab-on-accent)';
 // The accent as TEXT on the card. A theme's accent can sit on the same side of light as its card (a pale yellow
 // stroke on cream), where it fills a button fine but vanishes as a word, so labels and glyphs read this instead:
 // the accent where it contrasts, pulled toward the theme's ink where it doesn't.
-export const COLLAB_ACCENT_INK = 'var(--collab-accent-ink)';
+const COLLAB_ACCENT_INK = 'var(--collab-accent-ink)';
 
 // The one LOUD act on a card, filled in the accent with a soft glow under it: the Action panel's "Add Action".
 export const LOUD_ACCENT = {
@@ -36,8 +36,6 @@ const svg = (size: number, children: React.ReactNode) => (
   </Glyph>
 );
 export const CheckGlyph = ({ size = 12 }: GlyphProps) => svg(size, <path d="m3.5 8.5 3 3 6-7" />);
-export const ReopenGlyph = ({ size = 12 }: GlyphProps) =>
-  svg(size, <path d="M4 6.5A4.5 4.5 0 1 1 3.5 10M4 3v3.5h3.5" />);
 export const SendGlyph = ({ size = 12 }: GlyphProps) =>
   svg(size, <path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" />);
 // A speech bubble with a typing ellipsis: a conversation.

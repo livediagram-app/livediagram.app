@@ -25,7 +25,7 @@ export type ScreenForm = 'watch' | 'phone' | 'wide';
 const WATCH_MAX_WIDTH = 300;
 const PHONE_MAX_WIDTH = 600;
 
-export function screenForm(box: LayoutBox): ScreenForm {
+function screenForm(box: LayoutBox): ScreenForm {
   if (box.width < WATCH_MAX_WIDTH) return 'watch';
   if (box.width < PHONE_MAX_WIDTH) return 'phone';
   return 'wide';
@@ -271,7 +271,7 @@ export function tabBar(u: Ui, tabs: readonly [string, string][] = PHONE_TABS): v
   });
 }
 
-export const PHONE_TABS: readonly [string, string][] = [
+const PHONE_TABS: readonly [string, string][] = [
   ['home', 'Home'],
   ['search', 'Search'],
   ['bell', 'Inbox'],

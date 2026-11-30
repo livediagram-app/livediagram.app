@@ -11,7 +11,7 @@ import { AddIcon, AgentIcon } from './insights-icons';
 import { InsightsSection } from './InsightsSection';
 import { useShowAll } from './useShowAll';
 
-export const AGENTS_CAP = 4;
+const AGENTS_CAP = 4;
 
 export function AgentsSection({
   agents,

@@ -17,7 +17,7 @@ import { json } from '../responses';
 import type { AutomationsAi, Env } from '../types';
 import { aiClient } from '../plan-room/automations/automation-ai';
 
-export type DraftAi =
+type DraftAi =
   // On a key: the runner, whose key it is, and the longer wait a thinking model needs. Nothing built-in is spent.
   | { keyed: true; client: AutomationsAi; source: AiKeySource; timeoutMs: number }
   // Built-in AI: the binding (null where there is none), spending the feature's allowance as before.

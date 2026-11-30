@@ -17,7 +17,7 @@ import { applyDeltaToTabs } from '@/app/document/[id]/room-op-apply';
 //
 // Through `tickTabs`, never a history commit: these are the room's answers,
 // and one person's Ctrl+Z must not take them back (docs/specs/012-collaboration/participant-responses.md).
-export type ApplyElementDelta = (elementId: string, delta: ElementDelta, tabId?: string) => void;
+type ApplyElementDelta = (elementId: string, delta: ElementDelta, tabId?: string) => void;
 
 export function useElementDeltas(deps: {
   activeId: string;

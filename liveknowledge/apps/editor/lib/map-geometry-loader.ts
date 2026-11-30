@@ -17,7 +17,7 @@ let pending: Promise<MapGeometry | null> | null = null;
 const listeners = new Set<() => void>();
 
 /** Load the geometry once; a failed load (offline first visit) resolves null and is tried again next time. */
-export function loadMapGeometry(): Promise<MapGeometry | null> {
+function loadMapGeometry(): Promise<MapGeometry | null> {
   const ready = providedMapGeometry();
   if (ready) return Promise.resolve(ready);
   pending ??= import('@liveknowledge/document/map-geometry')

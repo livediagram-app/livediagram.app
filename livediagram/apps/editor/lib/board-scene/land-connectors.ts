@@ -41,7 +41,7 @@ const withHex = <K extends string>(key: K, hex: string | undefined) =>
   (hex ? { [key]: hex } : {}) as Partial<Record<K, string>>;
 
 /** The anchor on `target` nearest `point`: how a source's binding becomes one of our pins. */
-export function nearestAnchor(target: BoxedElement, point: Point): Anchor {
+function nearestAnchor(target: BoxedElement, point: Point): Anchor {
   let best: Anchor = 'e';
   let bestDistance = Infinity;
   for (const anchor of offeredAnchors(target)) {

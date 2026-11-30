@@ -23,7 +23,7 @@ import {
 
 type Point = { x: number; y: number };
 
-export type MomentPress = { id: string; kind: MomentKind; side: Side };
+type MomentPress = { id: string; kind: MomentKind; side: Side };
 
 /** Whether a click on this kind may replay its moment: a moment piece walked to that is not a seat. */
 export function replaysOnPress(kind: string): kind is MomentKind {

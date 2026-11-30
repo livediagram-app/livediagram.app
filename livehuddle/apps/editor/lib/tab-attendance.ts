@@ -13,7 +13,7 @@ const DAY_WITH_YEAR = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
 });
 
-export type AttendanceDay = { key: string; label: string; visits: AttendanceVisit[] };
+type AttendanceDay = { key: string; label: string; visits: AttendanceVisit[] };
 
 // The local day a moment falls on, as a sortable key.
 function dayKey(ms: number): string {

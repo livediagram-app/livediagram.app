@@ -6,7 +6,7 @@
 import type { Env } from './env.ts';
 
 /** The domain production's cookies are scoped to. */
-export const PRODUCTION_COOKIE_DOMAIN = 'liveworkspace.app';
+const PRODUCTION_COOKIE_DOMAIN = 'liveworkspace.app';
 
 /** This deployment's cookie domain, or undefined for host-only cookies. */
 export function cookieDomain(environment: Env['ENVIRONMENT']): string | undefined {

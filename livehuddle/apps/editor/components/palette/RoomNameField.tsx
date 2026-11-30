@@ -149,7 +149,7 @@ export function AddRoomSignButton({
  * Add Signs to Every Room (screen-and-room-sign.md "A sign on every room"): a Room Sign in every Room on the tab that
  * has none, in one change. Dimmed, saying so, when every room already has one.
  */
-export function AddSignsToEveryRoomButton({
+function AddSignsToEveryRoomButton({
   elements,
   onAdd,
 }: {

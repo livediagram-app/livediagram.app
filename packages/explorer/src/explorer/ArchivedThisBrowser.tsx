@@ -22,7 +22,7 @@ import { useHostExtras } from './host';
 import { LocalPreview } from './LocalPreview';
 
 /** Renames one archived here, in the app's offline store and Offline's list; a toast says when it couldn't. */
-export function useRenameLocal(): (item: ThisBrowserItem, title: string) => Promise<boolean> {
+function useRenameLocal(): (item: ThisBrowserItem, title: string) => Promise<boolean> {
   const { app, toast } = useExplorer();
   return useCallback(
     async (item: ThisBrowserItem, title: string) => {

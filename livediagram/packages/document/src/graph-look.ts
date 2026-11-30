@@ -32,7 +32,6 @@ export {
   sideStepEdges,
   TONE_PRESET,
   withTones,
-  type GraphTone,
   type LookNode,
 } from './graph-look-tones';
 export {

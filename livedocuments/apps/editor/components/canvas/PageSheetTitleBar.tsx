@@ -30,7 +30,7 @@ export const steady = (zoom: number, origin: string): CSSProperties => ({
   transformOrigin: origin,
 });
 
-export type PageSheetTitleBarProps = {
+type PageSheetTitleBarProps = {
   page: LaidOutPage;
   zoom: number;
   mobile: boolean;

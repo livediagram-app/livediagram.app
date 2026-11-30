@@ -44,7 +44,7 @@ export type StatusSources = {
 };
 
 /** What the checks need of the room: its storage, sockets and clock, and how one URL is fetched. */
-export type ServiceStatusDeps = {
+type ServiceStatusDeps = {
   storage: Pick<DurableObjectStorage, 'get' | 'put' | 'delete'>;
   // LIVE_STATUS_ENABLED is "true" on this deployment.
   enabled: () => boolean;

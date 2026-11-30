@@ -20,7 +20,7 @@ import { badRequest, json, notFound } from './http';
 import { decorate, ITEM_COLUMNS, type ItemRow } from './rows';
 
 /** The person's spaces in the order the tiles take them: their own, then each team in the token's order. */
-export function spacesOf(person: Person): { scope: string; teamId: string | null }[] {
+function spacesOf(person: Person): { scope: string; teamId: string | null }[] {
   return [
     { scope: personalScope(person.id), teamId: null },
     ...[...new Set(person.teams)].map((id) => ({ scope: teamScope(id), teamId: id })),
@@ -56,11 +56,7 @@ export function spacePreviewQueries(
   };
 }
 
-export async function spacePreviews(
-  env: Env,
-  person: Person,
-  app: App | null,
-): Promise<SpacePreview[]> {
+async function spacePreviews(env: Env, person: Person, app: App | null): Promise<SpacePreview[]> {
   const spaces = spacesOf(person);
   const q = spacePreviewQueries(person, app);
   const db = env.INDEX_DB;

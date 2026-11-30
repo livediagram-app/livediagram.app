@@ -8,7 +8,7 @@ import { parsePositiveCap, type Env } from '../env';
 import { findBySha, getImage, insertImage, type Caps, type ImageRow } from '../images';
 import { ownLimits } from '../tier';
 
-export type CopyOutcome = { copies: Map<string, string> } | { full: true };
+type CopyOutcome = { copies: Map<string, string> } | { full: true };
 
 // Copies each of `ids` that `from` owns into `to`'s gallery; an id `from` doesn't own, or that is gone, is left as it
 // is. Answers each copied id's copy, or `full` when `to`'s gallery can't take one.

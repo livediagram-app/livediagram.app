@@ -15,7 +15,7 @@ const MUSTARD = 0xe0a943;
 const CREAM = 0xf1e6d2;
 
 /** Heights as built (kit.ts RISE lifts them all): the legs, the plinth's top, the arms' and the back's tops. */
-export const LOUNGE_SOFA_Z = { leg: 5, plinth: 10, arm: 25, back: 32 } as const;
+const LOUNGE_SOFA_Z = { leg: 5, plinth: 10, arm: 25, back: 32 } as const;
 
 /** Its drawing's grid (packages/avatar piece-seats.ts LOUNGE_SOFA_SEATS). */
 const GRID_W = 184;
@@ -54,7 +54,7 @@ const FLAT_B: Vec3 = [0, 1, 0];
 const UP: Vec3 = [0, 0, 1];
 
 /** The Lounge Sofa's model, for its box. */
-export function loungeSofaModel(m: Builder, { f, t }: ModelContext): void {
+function loungeSofaModel(m: Builder, { f, t }: ModelContext): void {
   const sx = f.W / GRID_W;
   const sy = f.D / GRID_D;
   const X = (x: number) => x * sx;

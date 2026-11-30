@@ -71,7 +71,7 @@ import { handleDescribeDiagram } from './knowledge-diagram-route';
 import { handleSuggest, handleSuggestionRoutes } from './knowledge-suggestion-routes';
 
 /** How long a client may keep the summary (knowledgebase-home.md: "cached for a minute"). */
-export const SUMMARY_MAX_AGE_SECONDS = 60;
+const SUMMARY_MAX_AGE_SECONDS = 60;
 
 export type KnowledgeRoute = {
   ctx: DocumentRouteContext;

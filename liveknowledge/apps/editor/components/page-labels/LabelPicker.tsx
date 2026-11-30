@@ -32,7 +32,7 @@ import {
   usePageLabelIds,
 } from './page-labels-state';
 
-export type LabelPickerState = {
+type LabelPickerState = {
   open: boolean;
   anchor: HTMLElement | null;
   openFrom: (el: HTMLElement) => void;
@@ -79,7 +79,7 @@ export function LabelPickerHost() {
   return <LabelPicker picker={picker} />;
 }
 
-export function LabelPicker({ picker }: { picker: LabelPickerState }) {
+function LabelPicker({ picker }: { picker: LabelPickerState }) {
   const titleId = useId();
   return (
     <ResponsivePopover

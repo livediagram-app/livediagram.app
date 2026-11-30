@@ -4,7 +4,7 @@ import type { CrossReference } from '@liveworkspace/migration';
 
 const LIST_CAP = 1_000;
 
-export class CappedList<T> {
+class CappedList<T> {
   readonly items: T[] = [];
   count = 0;
   push(item: T): void {

@@ -8,7 +8,6 @@ import { infographicTourSteps } from './infographic-tour-steps';
 import type { PageTourApi, PageTourStep } from './page-tour-api';
 import type { TrackOptions } from './page-tour-parts';
 import { slideTourSteps } from './slide-tour-steps';
-import { stepTelemetryType } from '@liveworkspace/workbench/components/tour/tour-step';
 
 // The DOM tidy-up a page's tour needs, loaded with its steps so neither sits in the editor's first load.
 export { resetPageTour, tidyPageTour } from './page-tour-dom';
@@ -50,9 +49,4 @@ export function shownPageTourSteps(
   options: TrackOptions = {},
 ): PageTourStep[] {
   return pageTourSteps(kind, options).filter((step) => stepShown(step, api, exists));
-}
-
-/** The telemetry `type` of a step view: ('slide', 'add-page') → 'PagesTourStepSlideAddPage'. */
-export function pagesTourStepTelemetryType(kind: PageKind, stepId: string): string {
-  return stepTelemetryType('PagesTourStep', `${kind}-${stepId}`);
 }

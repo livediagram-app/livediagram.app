@@ -15,7 +15,7 @@ export const FULL_VOLUME_RADIUS_PX = 140;
 /** Never hard left or right. */
 export const MAX_PAN = 0.8;
 /** Out of earshot, the bars fade from BARS_FAR_OPACITY_NEAR at the release radius to the minimum here. */
-export const BARS_FADE_END_PX = 1500;
+const BARS_FADE_END_PX = 1500;
 export const BARS_FAR_OPACITY_NEAR = 0.9;
 export const BARS_FAR_OPACITY_MIN = 0.3;
 
@@ -156,7 +156,7 @@ export function barsOpacity(d: number, heard: boolean): number {
 }
 
 /** Where to walk to reach a talker: a short way short of them, along the line from you. */
-export const WALK_TO_TALKER_STOP_PX = 60;
+const WALK_TO_TALKER_STOP_PX = 60;
 export function walkTowards(self: Point, target: Point): Point {
   const d = distance(self, target);
   if (d <= WALK_TO_TALKER_STOP_PX) return self;

@@ -4,19 +4,14 @@
 // through callsMode() before every session and track. Text, avatars and the Space never depend on it.
 
 /** The KV binding the switch lives in; the slice of Env this module needs. */
-export type CallsSwitchEnv = {
+type CallsSwitchEnv = {
   CALLS_SWITCH?: KVNamespace;
 };
 
 import type { CallsMode } from '@livehuddle/api-schema';
 
 // The modes and what each allows are shared with the editor (@livehuddle/api-schema's calls-mode.ts).
-export {
-  callsModeAllows,
-  callTrackKind,
-  type CallsMediaKind,
-  type CallsMode,
-} from '@livehuddle/api-schema';
+export { callsModeAllows, callTrackKind, type CallsMode } from '@livehuddle/api-schema';
 
 export const CALLS_MODE_KEY = 'calls-mode';
 

@@ -61,7 +61,7 @@ export function emailBoardNote(
 }
 
 /** The trigger with `board` and `sender` set, each left out when empty. */
-export function emailTrigger(board: string | undefined, sender: string | undefined): EmailTrigger {
+function emailTrigger(board: string | undefined, sender: string | undefined): EmailTrigger {
   return {
     kind: 'email_received',
     ...(board ? { board } : {}),

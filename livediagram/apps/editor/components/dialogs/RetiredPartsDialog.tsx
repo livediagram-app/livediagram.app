@@ -14,10 +14,10 @@ import { retiredPartsHeroArt } from './RetiredPartsHeroArt';
 // (docs/specs/006-document/offline-mode.md "Moving retired parts to the other apps"). Drawn from the hook's phase;
 // opened on load (RetiredPartsOffer) and from Settings (SettingsRetiredPartsRow).
 
-export const RETIRED_PARTS_TITLE = 'Some Pages and Boards Have a New Home';
-export const RETIRED_PARTS_SUBTITLE =
+const RETIRED_PARTS_TITLE = 'Some Pages and Boards Have a New Home';
+const RETIRED_PARTS_SUBTITLE =
   'Pages, boards and designs you made in this browser now live in livedocuments, liveplanner and livedesign. They’re kept safe here until you move them.';
-export const RETIRED_PARTS_FAILED =
+const RETIRED_PARTS_FAILED =
   'These couldn’t be moved yet. They’re still safe in this browser, so try again from Settings.';
 
 // The hero header's title: these run long for a 30rem dialog, so they wrap inside the 100px band instead of

@@ -11,7 +11,6 @@ import {
 } from '@liveworkspace/status';
 
 // The same thresholds as the status Worker's (@liveworkspace/status), so the two judge alike.
-export { SLOW_MS, TIMEOUT_MS };
 
 // A service's state, always shown as an icon and a word, never colour alone.
 //  - up: answered as expected, in time.

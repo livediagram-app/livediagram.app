@@ -30,7 +30,7 @@ export const MASK_REFINE_DEFAULTS: MaskRefine = {
 };
 
 // Smooth's radius at 100, px; Shift Edge's reach at its ends, px. At full size (scaled for a preview).
-export const SMOOTH_MAX_PX = 10;
+const SMOOTH_MAX_PX = 10;
 export const SHIFT_EDGE_MAX_PX = 16;
 
 /** The selection worked by the dialog's settings, at `scale` (a preview's size over the photo's). */

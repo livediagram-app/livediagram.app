@@ -23,7 +23,7 @@ type Shader = Parameters<THREE.Material['onBeforeCompile']>[0];
  * behind, which the mirrored projection gets the wrong way round. A solid's faces carry outward normals and the depth
  * test keeps the outer one, so each face keeps its own.
  */
-export const OWN_NORMAL_BEGIN = THREE.ShaderChunk.normal_fragment_begin.replace(
+const OWN_NORMAL_BEGIN = THREE.ShaderChunk.normal_fragment_begin.replace(
   'gl_FrontFacing ? 1.0 : - 1.0',
   '1.0',
 );

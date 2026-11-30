@@ -13,7 +13,7 @@ export type MoverGeometry = {
 };
 
 /** A train's carriage and a bus, canvas px: across and nose to tail. */
-export const CARRIAGE_WIDTH = 54;
+const CARRIAGE_WIDTH = 54;
 export const CARRIAGE_LENGTH = 150;
 export const CARRIAGE_GAP = 8;
 export const BUS_WIDTH = 52;

@@ -6,7 +6,6 @@ import { logoTourSteps } from './logo-tour-steps';
 import { wireframeTourSteps } from './wireframe-tour-steps';
 import { photoTourSteps } from './photo-tour-steps';
 import type { PageTourApi, PageTourStep } from './page-tour-api';
-import { stepTelemetryType } from '@liveworkspace/workbench/components/tour/tour-step';
 
 // The DOM tidy-up a page's tour needs, loaded with its steps so neither sits in the editor's first load.
 export { resetPageTour, tidyPageTour } from './page-tour-dom';
@@ -39,9 +38,4 @@ export function shownPageTourSteps(
   exists: (selector: string) => boolean,
 ): PageTourStep[] {
   return pageTourSteps(kind).filter((step) => stepShown(step, api, exists));
-}
-
-/** The telemetry `type` of a step view: ('logo', 'add-page') → 'PagesTourStepLogoAddPage'. */
-export function pagesTourStepTelemetryType(kind: PageKind, stepId: string): string {
-  return stepTelemetryType('PagesTourStep', `${kind}-${stepId}`);
 }

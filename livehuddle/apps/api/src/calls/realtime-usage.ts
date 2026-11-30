@@ -2,10 +2,10 @@
 // one GraphQL Analytics request summing egress bytes from the SFU and TURN datasets since the first of the month,
 // priced at $0.05 per GB above the 1,000 GB the two share each month. Realtime bills egress only.
 
-export const REALTIME_FREE_GB = 1_000;
-export const REALTIME_USD_PER_GB = 0.05;
+const REALTIME_FREE_GB = 1_000;
+const REALTIME_USD_PER_GB = 0.05;
 export const BYTES_PER_GB = 1e9;
-export const ANALYTICS_TIMEOUT_MS = 10_000;
+const ANALYTICS_TIMEOUT_MS = 10_000;
 
 const GRAPHQL_URL = 'https://api.cloudflare.com/client/v4/graphql';
 

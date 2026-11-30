@@ -70,7 +70,7 @@ type Deps = {
 } & WhiteboardDockPrefsDeps;
 
 // Where this browser keeps the Fill tool's colour (fill-tool.md "Its colour").
-export const FILL_CHOICE_KEY = 'livediagram:v2:whiteboard-fill';
+const FILL_CHOICE_KEY = 'livediagram:v2:whiteboard-fill';
 
 export type WhiteboardDockModel = ReturnType<typeof useWhiteboard>;
 

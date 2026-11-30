@@ -4,13 +4,13 @@
 import { CLIENT_TTL } from '@liveworkspace/mcp-kit/oauth';
 import { APPS, appById, type AppSpec } from './apps';
 
-export async function tokenKey(token: string): Promise<string> {
+async function tokenKey(token: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   return `apps:${[...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 }
 
 /** The apps a grant names, as far as they are apps; null when it names none (then every app). */
-export function grantedApps(value: unknown): AppSpec[] | null {
+function grantedApps(value: unknown): AppSpec[] | null {
   if (!Array.isArray(value)) return null;
   const specs = APPS.filter((spec) => value.includes(spec.app));
   return specs.length > 0 ? specs : null;

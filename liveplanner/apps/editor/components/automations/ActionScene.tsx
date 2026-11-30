@@ -44,7 +44,7 @@ import {
 } from '@liveworkspace/automations-ui/scene-parts';
 import type { AddKind } from './step-defaults';
 
-export const ACTION_GROUP_TONES: Readonly<Record<ActionGroupId, SceneTone>> = {
+const ACTION_GROUP_TONES: Readonly<Record<ActionGroupId, SceneTone>> = {
   cards: 'blue',
   create: 'blue',
   archive: 'blue',

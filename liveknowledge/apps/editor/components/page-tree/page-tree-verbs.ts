@@ -7,7 +7,7 @@ import type { PageMenuVerb } from './PageTreeRowMenu';
 import type { PageTreeActions, PageTreeKnowledge } from './PageTree';
 import type { RowFocus } from '@liveworkspace/workbench/lib/row-focus';
 
-export type PageVerbDeps = {
+type PageVerbDeps = {
   actions: PageTreeActions;
   onSetOpen: (id: string, open: boolean) => void;
   knowledge?: PageTreeKnowledge | undefined;

@@ -52,7 +52,7 @@ function slab(
 }
 
 /** The Bed's model, for its box and its type. */
-export function bedModel(m: Builder, c: ModelContext): void {
+function bedModel(m: Builder, c: ModelContext): void {
   // The Hospital Bed (care-pieces.md) is built by its own module: raised on castors, with its side rails.
   if (c.variant === 'hospital') {
     hospitalBedModel(m, c);

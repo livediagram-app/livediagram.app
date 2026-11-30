@@ -18,8 +18,8 @@ import { elementsByPage } from '@/lib/elements-by-page';
 import type { ReplaceScope } from '@/lib/editor-capabilities';
 
 // An element's own text fields, searched in this order.
-export const FIND_ELEMENT_FIELDS = ['label', 'pageTitle', 'pageSubtitle', 'code'] as const;
-export type FindElementField = (typeof FIND_ELEMENT_FIELDS)[number];
+const FIND_ELEMENT_FIELDS = ['label', 'pageTitle', 'pageSubtitle', 'code'] as const;
+type FindElementField = (typeof FIND_ELEMENT_FIELDS)[number];
 
 export type FindRef =
   | { kind: 'block'; flow: string; blockId: string }
@@ -39,7 +39,7 @@ export type FindTarget = {
   ref: FindRef;
 };
 
-export type FindTargetOptions = {
+type FindTargetOptions = {
   scope: ReplaceScope;
   // The page a block of an article starts on, as its editor lays it out; absent, its article's first page.
   blockPage?: (flow: string, blockId: string) => string | undefined;

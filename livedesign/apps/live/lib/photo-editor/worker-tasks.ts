@@ -86,7 +86,7 @@ async function toBlob(
   );
 }
 
-export async function encodePixels(
+async function encodePixels(
   width: number,
   height: number,
   data: Uint8ClampedArray,
@@ -109,7 +109,7 @@ export async function encodePixels(
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-export async function decodePixels(bytes: Uint8Array, type: string): Promise<Raster> {
+async function decodePixels(bytes: Uint8Array, type: string): Promise<Raster> {
   // The tiles we wrote (and most PNGs) decode exactly; anything else through the platform.
   if (type === 'image/png') {
     const exact = await decodePng(bytes);

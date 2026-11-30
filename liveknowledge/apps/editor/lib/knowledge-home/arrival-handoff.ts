@@ -3,9 +3,9 @@
 // ignored when older than two minutes or meant for another knowledgebase.
 
 export const ARRIVAL_KEY = 'liveknowledge:home-arrival:v1';
-export const ARRIVAL_TTL_MS = 120_000;
+const ARRIVAL_TTL_MS = 120_000;
 
-export type Arrival =
+type Arrival =
   | { kind: 'ask'; documentId: string; question: string }
   // `documentId` null: the knowledgebase /new is about to make.
   | { kind: 'import'; documentId: string | null }

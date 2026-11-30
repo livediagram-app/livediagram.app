@@ -25,7 +25,7 @@ import { usePublishFaceControls } from '@/components/canvas/collab/face-controls
 
 // "1h 5m" / "45m". The number in the header is what tells you the plan doesn't
 // fit before you start.
-export function formatMinutes(total: number): string {
+function formatMinutes(total: number): string {
   if (total < 60) return `${total}m`;
   const hours = Math.floor(total / 60);
   const rest = total % 60;

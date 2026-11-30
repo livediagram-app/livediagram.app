@@ -14,8 +14,8 @@ import { loadItem } from './access';
 import { isId } from './codec';
 import type { Env } from './env';
 
-export const AUTOMATION_NOTICES_READ_MAX = 50;
-export const AUTOMATION_NOTICE_DAYS = 30;
+const AUTOMATION_NOTICES_READ_MAX = 50;
+const AUTOMATION_NOTICE_DAYS = 30;
 const RULE_MAX = 60;
 const TEXT_MAX = 2000;
 
@@ -78,7 +78,7 @@ export async function pushAutomationNotices(
   return { ok: true, text: left ? `${said} (${left} can't open this item)` : said };
 }
 
-export type InboxNotice = {
+type InboxNotice = {
   id: string;
   app: App;
   itemId: string;

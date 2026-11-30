@@ -22,7 +22,7 @@ import { designKit } from './design-kit';
 export const STANDING_KEY = 'designStanding';
 
 // The tab link table the engine's triggers and the collab baseline read.
-export const TAB_LINKS = 'design_tabs';
+const TAB_LINKS = 'design_tabs';
 
 /** The room's engine. Its schedule reads as empty, and its rules hear nothing, until the schema stands and while
  *  the design is put away. */

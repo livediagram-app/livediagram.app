@@ -5,7 +5,7 @@ import type { TabBar } from './TabBar';
 
 // Shared fixture for the TabBar component tests: every callback a no-op,
 // only the data the bar renders is real.
-export type TabBarProps = ComponentProps<typeof TabBar>;
+type TabBarProps = ComponentProps<typeof TabBar>;
 
 const TWO_TABS: Tab[] = [
   { id: 't1', name: 'First', elements: [] },

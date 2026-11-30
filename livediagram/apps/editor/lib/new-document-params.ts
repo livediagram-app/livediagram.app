@@ -7,7 +7,7 @@ import { BLANK_TEMPLATE_FOR_MODE, templateKindOf, type TemplateKind } from '@liv
 // start closed. One reader for both.
 
 // The params a template link reads.
-export const WIZARD_BYPASS_PARAMS = ['blank', 'template'] as const;
+const WIZARD_BYPASS_PARAMS = ['blank', 'template'] as const;
 
 // Which template the query asks to commit without the wizard, or null for
 // the wizard itself. `blank` wins when both are present (it is the older,

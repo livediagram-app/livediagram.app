@@ -3,7 +3,7 @@
 // layout size onto that quad as the camera projects it. Pure: no three.js, no DOM.
 
 /** Which face a live screen lies on: a Screen's glass, or an app board's white face. */
-export type WallScreenKind = 'screen' | 'board';
+type WallScreenKind = 'screen' | 'board';
 
 /**
  * How far out from its picture place each face lies (scene units, along the face's normal into the room): proud of

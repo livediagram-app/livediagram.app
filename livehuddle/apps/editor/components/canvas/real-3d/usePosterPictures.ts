@@ -24,7 +24,7 @@ import { createBoardFaces, type BoardFaceEntry, type BoardFaces } from './board-
 const NO_MARKS: readonly WhiteboardMark[] = [];
 
 /** A Whiteboard's face rides the posters' places (its model marks it the same way) and draws its marks instead. */
-export type PictureEntry = PosterPictureEntry & {
+type PictureEntry = PosterPictureEntry & {
   marks?: readonly WhiteboardMark[];
   hint?: boolean;
 };

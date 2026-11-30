@@ -25,7 +25,7 @@ import { getTheme } from '@/lib/themes';
 // The theme every new project starts in.
 export const NEW_PROJECT_THEME_ID = 'brand';
 
-export type NewProjectContent = {
+type NewProjectContent = {
   // The template's tabs, or null for no template.
   tabs: Tab[] | null;
   // The tab that opens: the template's first, or the blank one.

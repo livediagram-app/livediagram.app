@@ -49,7 +49,7 @@ export {
   flattenDiscards,
   flatten,
 } from './layer-merges';
-export { extentOf, layerBelow } from './layer-pixels';
+export { extentOf } from './layer-pixels';
 
 export function newLayer(s: PhotoSession): void {
   const layer: PixelLayer = {
@@ -98,7 +98,7 @@ export function deleteLayers(s: PhotoSession, ids: readonly string[]): void {
   s.commitStack(removeLayers(s.photo, ids), ids.length > 1 ? 'Delete Layers' : 'Delete Layer');
 }
 
-export type ArrangeHow = 'forward' | 'backward' | 'front' | 'back';
+type ArrangeHow = 'forward' | 'backward' | 'front' | 'back';
 const ARRANGE_LABEL: Record<ArrangeHow, string> = {
   forward: 'Bring Forward',
   backward: 'Send Backward',

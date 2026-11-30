@@ -28,7 +28,7 @@ import type { LayoutOperation } from '../types';
 const DIRECTIONS = { down: 'TB', right: 'LR' } as const;
 
 // The selection's boxes laid out, the arrows between them re-anchored, in the given order.
-export function laidOut(
+function laidOut(
   boxes: readonly BoxedElement[],
   arrows: readonly Element[],
   style: LaidOut['style'],

@@ -24,7 +24,7 @@ import { getTheme, resolveTabBackdrop } from '@/lib/themes';
 import { useTabStylePages } from './tab-style-pages';
 
 /** The background the sample page wears: the tab's New Page Background, else what a first page of the kind takes. */
-export function previewPageBackground(
+function previewPageBackground(
   kind: PageKind,
   own: PageBackground | undefined,
   themeId: string,

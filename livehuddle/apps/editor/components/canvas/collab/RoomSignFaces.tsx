@@ -14,9 +14,9 @@ const A = ROOM_SIGN_ART;
 /** The most faces on the plaque; past it the last disc reads +N. */
 export const SIGN_FACES_MAX = 3;
 /** The most names the hover card lists before "and N more". */
-export const SIGN_NAMES_MAX = 8;
+const SIGN_NAMES_MAX = 8;
 /** The most names the walk-up tag lists. */
-export const SIGN_TAG_MAX = 3;
+const SIGN_TAG_MAX = 3;
 
 // The faces' geometry on the plaque's 136 × 72 design box: discs of FACE, each STEP along, the last one's right edge at
 // RIGHT, centred on the name line.

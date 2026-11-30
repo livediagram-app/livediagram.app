@@ -13,7 +13,7 @@ import {
 import { BottomSheet } from '@liveworkspace/workbench/components/primitives/BottomSheet';
 
 /** The popover's width, as the approved design draws it. */
-export const SUGGESTION_POPOVER_WIDTH = 500;
+const SUGGESTION_POPOVER_WIDTH = 500;
 const GAP = 8;
 
 type Place = { left: number; top: number; width: number } | null;

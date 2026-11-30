@@ -3,7 +3,7 @@
 // match has a rank and the name's matched letters, to draw bold. Pure, and cheap: a few dozen short names per key.
 
 /** A match: higher `score` ranks first; `marks` are the indices of the name's matched characters. */
-export type SlashMatch = { score: number; marks: readonly number[] };
+type SlashMatch = { score: number; marks: readonly number[] };
 
 // The ranks, each band above the next whatever its bonuses: a name starting with the query, a word of the name
 // starting with it, a name holding it, the name's letters in order, a keyword starting with it.

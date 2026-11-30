@@ -13,11 +13,11 @@ import { KeyIcon, OfflineIcon, SearchIcon, SignInIcon } from './ask-icons';
 
 /** Search the pages: the search opens over the view showing, which stays (owner 2026-11-21); a page picked in it
  *  shows Pages. */
-export function searchThePages(): void {
+function searchThePages(): void {
   knowledgeSearch.open();
 }
 
-export function SearchPagesButton({
+function SearchPagesButton({
   variant = 'secondary',
   before,
 }: {

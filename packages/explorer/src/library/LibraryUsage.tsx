@@ -15,7 +15,7 @@ export function minutesOf(ms: number): string {
   return minutes === 1 ? '1 minute' : `${minutes} minutes`;
 }
 
-export type LibraryUsageProps =
+type LibraryUsageProps =
   | {
       kind: 'images';
       used: number;

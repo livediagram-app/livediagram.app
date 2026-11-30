@@ -15,7 +15,7 @@ export function memberName(m: Pick<TeamMember, 'name' | 'email'>, self: boolean)
   return self ? 'You' : 'Member';
 }
 
-export type MemberState = 'joined' | 'invited' | 'declined' | 'expired';
+type MemberState = 'joined' | 'invited' | 'declined' | 'expired';
 
 export function memberState(m: Pick<TeamMember, 'status' | 'expired'>): MemberState {
   if (m.status === 'joined') return 'joined';
@@ -52,7 +52,7 @@ export function lastAdmin(members: readonly TeamMember[], myMemberId: string) {
   return { onlyAdmin, alone, canLeave: !onlyAdmin || alone };
 }
 
-export type Removal = 'self' | 'invite' | 'declined' | 'member';
+type Removal = 'self' | 'invite' | 'declined' | 'member';
 
 export function removalOf(m: TeamMember, self: boolean): Removal {
   if (self) return 'self';

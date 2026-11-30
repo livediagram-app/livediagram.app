@@ -13,7 +13,7 @@ import { TAB_LOOKS } from '@/lib/tab-looks';
 import { THEMES } from '@/lib/themes';
 
 /** The typeface a look that names none is set in. */
-export const EVERYDAY_FONT = 'inter';
+const EVERYDAY_FONT = 'inter';
 
 export type KnowledgeLook = {
   id: string;
@@ -93,10 +93,10 @@ export function withKnowledgeLook(style: KnowledgeStyle, look: KnowledgeLook): K
 // ---------- Mashup ---------------------------------------------------------------------------------------------
 
 /** A source of uniform numbers in [0, 1): Math.random in the app, a seeded one in tests. */
-export type Random = () => number;
+type Random = () => number;
 
 /** How many times a roll that lands on a named look, or on the one before, is rolled again. Safe range 1..32. */
-export const KNOWLEDGE_MASHUP_REROLLS = 8;
+const KNOWLEDGE_MASHUP_REROLLS = 8;
 
 // The ingredients: every built-in theme but the seasonal ones (the product's own among them), and the typefaces the year-round looks use.
 const MASHUP_THEMES: readonly string[] = THEMES.filter((t) => !t.seasonal).map((t) => t.id);

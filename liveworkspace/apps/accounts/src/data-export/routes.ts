@@ -34,7 +34,7 @@ export type Signed = { id: string; name: string; email: string | null };
 type AdminTeam = { id: string; name: string };
 
 // The teams the person administers now, by name: at most one status call's worth beside their own.
-export async function adminTeams(db: D1Database, userId: string): Promise<AdminTeam[]> {
+async function adminTeams(db: D1Database, userId: string): Promise<AdminTeam[]> {
   const { results } = await db
     .prepare(
       `SELECT t.id, t.name FROM team_member m JOIN team t ON t.id = m.teamId
@@ -95,7 +95,7 @@ async function profileOf(db: D1Database, actor: Signed): Promise<Record<string, 
   return { account, profile, teams: teams.results, settings: settings.all };
 }
 
-export type RouteOptions = { now?: number; service?: ExportService | null };
+type RouteOptions = { now?: number; service?: ExportService | null };
 
 /** `GET` and `POST /api/account/data-export`, for the signed-in person. */
 export async function handleDataExport(

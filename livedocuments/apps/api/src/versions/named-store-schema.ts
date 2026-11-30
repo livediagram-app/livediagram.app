@@ -6,7 +6,7 @@
 
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 
-export const NAMED_VERSION_SCHEMA = `
+const NAMED_VERSION_SCHEMA = `
 CREATE TABLE IF NOT EXISTS tab_named_versions (
   snapshot_id   TEXT    PRIMARY KEY,
   tab_id        TEXT    NOT NULL REFERENCES tabs (id) ON DELETE CASCADE,

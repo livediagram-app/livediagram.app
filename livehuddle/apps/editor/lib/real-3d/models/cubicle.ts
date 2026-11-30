@@ -15,7 +15,7 @@ const RAIL = 4.2;
 const LIFT = 5;
 
 /** The divider's model in its frame: along x when its box is wider than deep, else along y. */
-export function cubicleDivider(m: Builder, c: ModelContext): void {
+function cubicleDivider(m: Builder, c: ModelContext): void {
   const { W, D } = c.f;
   const along = W >= D;
   const L = along ? W : D;

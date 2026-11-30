@@ -12,7 +12,7 @@ import type {
 import { apiChangePageThread, apiPageThreads } from '@/lib/api/page-feedback';
 import type { KnowledgeCaller } from '@/lib/api/knowledge';
 
-export type PageThreadsApi = { list: typeof apiPageThreads; change: typeof apiChangePageThread };
+type PageThreadsApi = { list: typeof apiPageThreads; change: typeof apiChangePageThread };
 
 export type PageThreadsEntry = {
   status: 'loading' | 'ready' | 'failed';
@@ -20,7 +20,7 @@ export type PageThreadsEntry = {
 };
 
 /** Who is writing here, for the comment shown before the api answers. */
-export type PageThreadAuthor = { by: string; name: string; color: string };
+type PageThreadAuthor = { by: string; name: string; color: string };
 
 const EMPTY: readonly PageThread[] = [];
 const LOADING: PageThreadsEntry = { status: 'loading', threads: EMPTY };
@@ -29,7 +29,7 @@ const byAge = (a: PageThread, b: PageThread) =>
   a.createdAt - b.createdAt || a.id.localeCompare(b.id);
 
 /** The threads with `thread` put in (replacing the one of its id), oldest first. */
-export function withThread(threads: readonly PageThread[], thread: PageThread): PageThread[] {
+function withThread(threads: readonly PageThread[], thread: PageThread): PageThread[] {
   return [...threads.filter((t) => t.id !== thread.id), thread].sort(byAge);
 }
 
@@ -187,8 +187,6 @@ export function createPageThreadsStore(
     },
   };
 }
-
-export type PageThreadsStore = ReturnType<typeof createPageThreadsStore>;
 
 /** The editor's one store. */
 export const pageThreadsStore = createPageThreadsStore();

@@ -11,7 +11,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { seenStoreFor } from '../../inbox-notices/seen';
 import type { InboxEntry } from './sections';
 
-export const INBOX_AT_PARAM = 'at';
+const INBOX_AT_PARAM = 'at';
 
 function readAtParam(): string | null {
   try {

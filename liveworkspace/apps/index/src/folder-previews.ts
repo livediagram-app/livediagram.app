@@ -71,7 +71,7 @@ export function folderPreviewQueries(
   };
 }
 
-export async function folderPreviews(
+async function folderPreviews(
   env: Env,
   person: Person,
   folderIds: string[],

@@ -422,7 +422,7 @@ export function OpenDialog() {
 }
 
 /** What emptying this Trash deletes: whose, and of which kind when the Explorer shows one app's. */
-export function emptyTrashMessage(
+function emptyTrashMessage(
   target: { teamId: string | null; title: string },
   // The one app's kind ("plan") while the Explorer shows one app's items; null for every app's.
   kind: string | null,

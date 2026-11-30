@@ -22,7 +22,7 @@ export const WINDOW_VIEW_INDEX: Record<Exclude<WindowView, 'see-through'>, numbe
 };
 
 /** How many canvas px along a wall the panorama spans before it repeats. */
-export const PANO_SPAN = 320;
+const PANO_SPAN = 320;
 /** The frame round the pane, along the wall and at its sill and head, in canvas px. */
 const FRAME = 4;
 /** How far off the pane's middle each face lies: just proud of the glass, inside the frame's recess. */

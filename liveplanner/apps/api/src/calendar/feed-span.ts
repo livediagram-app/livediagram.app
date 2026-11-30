@@ -13,10 +13,10 @@ export const FEED_SUMMARY_MAX = 200;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A built-in date as a day number: only a plain `YYYY-MM-DD` day counts (a timed value waits for timed events). */
-export const dayOf = (value: unknown): number | undefined =>
+const dayOf = (value: unknown): number | undefined =>
   typeof value === 'string' && ISO_DAY.test(value) ? dayNumber(value) : undefined;
 
-export type FeedSpan = { startDay: number; endDay: number; startOnly: boolean };
+type FeedSpan = { startDay: number; endDay: number; startOnly: boolean };
 
 /** A card's event, both days included: Start to Due, Due alone (or a Start after its Due), or a Start alone. Null for
  *  a card with neither. */
@@ -33,7 +33,7 @@ export function spanOf(startValue: unknown, dueValue: unknown): FeedSpan | null 
 }
 
 /** A title cut to `max` characters (whole code points), an ellipsis last when it was cut. */
-export const cutText = (text: string, max: number) =>
+const cutText = (text: string, max: number) =>
   [...text].length > max ? `${[...text].slice(0, max - 1).join('')}…` : text;
 
 /** An event's title: the card's number and title, `Starts: ` before it for a Start alone, cut to FEED_SUMMARY_MAX. */

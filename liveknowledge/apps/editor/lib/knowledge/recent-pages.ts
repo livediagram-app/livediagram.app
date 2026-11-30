@@ -12,7 +12,7 @@ const KEY = 'liveknowledge:v2:recent-pages';
 /** How many pages one knowledgebase lists. */
 export const RECENT_PAGES_MAX = 8;
 /** How many knowledgebases' recent pages are kept. */
-export const RECENT_PAGES_KEPT = 50;
+const RECENT_PAGES_KEPT = 50;
 
 type Stored = Record<string, string[]>;
 

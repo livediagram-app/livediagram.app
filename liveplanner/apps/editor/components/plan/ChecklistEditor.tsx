@@ -15,7 +15,7 @@ type Row = { text: string; done: boolean };
 // The most characters a step holds (items.md "Limits").
 const STEP_MAX = 200;
 // The tallest an edited step grows before it scrolls: past what 200 characters wrap to on the narrowest phone.
-export const CHECKLIST_STEP_LINES = 12;
+const CHECKLIST_STEP_LINES = 12;
 // A step's words: wrapped at a comfortable height, a long URL or word broken rather than overflowing.
 const STEP_TEXT = 'text-[13px] leading-[1.45] [overflow-wrap:anywhere]';
 

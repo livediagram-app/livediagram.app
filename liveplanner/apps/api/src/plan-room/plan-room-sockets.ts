@@ -60,7 +60,7 @@ export function broadcast(
 // The frame one socket should receive for `payload`: as serialised for an
 // unscoped session, redacted or withheld (null) for a tab-scoped one
 // (docs/specs/013-workspace/tab-scoped-share-links.md). Only op frames carry tab content.
-export function frameFor(
+function frameFor(
   room: PlanRoom,
   ws: WebSocket,
   payload: ServerMessage,
@@ -155,7 +155,7 @@ export function sequenceMutation(
 // Record the seq we just handed out. Not awaited: the DO output gate holds
 // outbound messages until pending writes land, so a peer can never see an
 // op whose seq failed to persist.
-export function persistOrder(room: PlanRoom): void {
+function persistOrder(room: PlanRoom): void {
   void room.state.storage.put(ORDER_STATE_KEY, { epoch: room.epoch, seq: room.seq });
 }
 

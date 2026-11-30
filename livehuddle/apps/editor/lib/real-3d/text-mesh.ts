@@ -16,17 +16,10 @@ export const TEXT_RASTER_H = 128;
  * A piece of a line's ink in raster px (x right, y down): a trapezoid from its top edge `y0` (running from `l0` to
  * `r0`) down to its bottom edge `y1` (from `l1` to `r1`).
  */
-export type InkTrap = readonly [
-  y0: number,
-  l0: number,
-  r0: number,
-  y1: number,
-  l1: number,
-  r1: number,
-];
+type InkTrap = readonly [y0: number, l0: number, r0: number, y1: number, l1: number, r1: number];
 
 /** A line's ink as trapezoids in raster px, and the raster's size. */
-export type TextInk = {
+type TextInk = {
   width: number;
   height: number;
   traps: readonly InkTrap[];
@@ -177,7 +170,7 @@ const INK_CACHE_MAX = 128;
 const inkCache = new Map<string, TextInk | null>();
 
 /** A line's ink, built once per text (bounded), or null where there is no raster. */
-export function textInk(text: string): TextInk | null {
+function textInk(text: string): TextInk | null {
   if (inkCache.has(text)) return inkCache.get(text)!;
   const r = rasterise(text);
   const ink = r ? { width: r.width, height: r.height, traps: inkTraps(r) } : null;

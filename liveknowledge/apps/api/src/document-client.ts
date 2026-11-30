@@ -41,9 +41,9 @@ export type CopySource = { copy: DocumentCopy; community: boolean };
 export type CommunityListing = CommunityShareInfo;
 
 // Whoever asked for access, as the index's notice names them.
-export type AccessRequester = { id: string; name: string | null; requestId?: string };
+type AccessRequester = { id: string; name: string | null; requestId?: string };
 
-export type DocumentRoomClient = {
+type DocumentRoomClient = {
   // The tabs (no bodies) and slide deck a document read carries.
   outline(): Promise<DocumentOutline>;
   // A public site's read, from the published snapshot alone (publishing/published-reads.ts).
@@ -164,7 +164,7 @@ export function documentRoom(
 }
 
 // The DocumentRoom RPC surface, by the document id each call names (the room checks it is its own).
-export type DocumentRoomRpc = {
+type DocumentRoomRpc = {
   outline(documentId: string): Promise<DocumentOutline>;
   publishedRead(documentId: string, read: PublishedRead): Promise<PublishedAnswer>;
   route(documentId: string, request: Request, identity: RouteIdentity): Promise<Response>;

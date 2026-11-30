@@ -89,7 +89,7 @@ export async function exportDocumentFile(
 // placement grants travel: the file names images, it holds no right to serve them.
 export type DocumentFileContent = { presentation: string | null; copy: DocumentCopy };
 
-export type DocumentFileRead =
+type DocumentFileRead =
   { ok: true; content: DocumentFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
 
 // The fields a tab read adds beside the body (tab-row.ts rowToTab), which an exported file carries; the body

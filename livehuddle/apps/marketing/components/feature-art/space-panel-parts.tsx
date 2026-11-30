@@ -6,7 +6,7 @@ export const RULE = 'stroke-slate-100 dark:stroke-slate-800';
 export const STRONG = 'fill-slate-800 dark:fill-slate-100';
 export const BODY = 'fill-slate-600 dark:fill-slate-300';
 export const SUBTLE = 'fill-slate-500 dark:fill-slate-400';
-export const SECONDARY = 'fill-white stroke-slate-300 dark:fill-slate-800 dark:stroke-slate-600';
+const SECONDARY = 'fill-white stroke-slate-300 dark:fill-slate-800 dark:stroke-slate-600';
 
 /** A dialog's close cross, centred on (x, y). */
 export function Close({ x, y }: { x: number; y: number }) {

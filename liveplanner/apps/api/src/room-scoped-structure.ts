@@ -48,7 +48,7 @@ export class RoomScopedStructure {
 }
 
 // How many scoped tabs' stored structure one room keeps parsed: a room's scoped sessions are usually on one tab.
-export const SCOPED_TABS_CACHED = 4;
+const SCOPED_TABS_CACHED = 4;
 
 /**
  * The stored tab as the check reads it, parsed again only when its revision has moved on: a scoped Editor's drags

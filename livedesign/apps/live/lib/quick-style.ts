@@ -33,7 +33,7 @@ import {
 } from '@liveworkspace/workbench/lib/swatch-overrides';
 import type { QuickPenStyle } from './quick-style-pen';
 
-export type QuickStyleTarget = ShapeElement | ArrowElement | TextElement | PathElement;
+type QuickStyleTarget = ShapeElement | ArrowElement | TextElement | PathElement;
 type QuickSectionId =
   'stroke' | 'background' | 'textColour' | 'width' | 'style' | 'textAlign' | 'iconAlign';
 export type QuickSwatchValue = 0 | QuickSwatchSlot;

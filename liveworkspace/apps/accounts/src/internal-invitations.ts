@@ -13,7 +13,7 @@
 import { USER_ID } from './ids.ts';
 import { listMyInvitations, type Invitation } from './teams.ts';
 
-export type InvitationsAnswer =
+type InvitationsAnswer =
   { ok: true; invitations: Invitation[] } | { ok: false; status: number; error: string };
 
 export async function pendingInvitations(

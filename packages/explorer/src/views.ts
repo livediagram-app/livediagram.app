@@ -49,11 +49,11 @@ export const TEAM_TABS = ['library', 'people', 'usage', 'audit'] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
 export const DEFAULT_TEAM_TAB: TeamTab = 'library';
 
-export function teamTabOf(raw: string | null | undefined): TeamTab {
+function teamTabOf(raw: string | null | undefined): TeamTab {
   return TEAM_TABS.includes(raw as TeamTab) ? (raw as TeamTab) : DEFAULT_TEAM_TAB;
 }
 
-export type LensViewKind = 'scoped' | 'aggregate';
+type LensViewKind = 'scoped' | 'aggregate';
 
 const LENS_VIEWS: Partial<Record<ExplorerView['kind'], LensViewKind>> = {
   all: 'scoped',

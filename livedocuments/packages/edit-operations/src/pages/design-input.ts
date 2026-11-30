@@ -17,7 +17,7 @@ import {
   type PageDesignId,
 } from '@livedocuments/document';
 
-export type DesignInputRefusal = { code: 'invalid_value' | 'design_unknown'; message: string };
+type DesignInputRefusal = { code: 'invalid_value' | 'design_unknown'; message: string };
 
 const PAGE_FIELDS = [
   'id',

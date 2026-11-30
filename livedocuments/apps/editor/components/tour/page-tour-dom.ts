@@ -10,7 +10,7 @@ import { isOnScreen, waitForSelector } from '@liveworkspace/workbench/components
 export const pageSheet = (pageId: string) => `[data-page-id="${CSS.escape(pageId)}"]`;
 
 /** A control in the tour page's title bar, by its name. */
-export const pageButton = (pageId: string, name: string) =>
+const pageButton = (pageId: string, name: string) =>
   `${pageSheet(pageId)} button[aria-label="${name}"]`;
 
 /** The tour page's cog, which opens its panel. */
@@ -22,7 +22,7 @@ const titlePopover = (name: string) =>
 
 /** A phone's Appearance on the tour page: one button for its looks (pages-mode.md "On a phone, three buttons at
  *  most"), whose sheet lists a row per look control (PageAppearanceButton). */
-export const pageAppearance = (pageId: string) => pageButton(pageId, 'Appearance');
+const pageAppearance = (pageId: string) => pageButton(pageId, 'Appearance');
 const APPEARANCE_SHEET = titlePopover('Appearance');
 // Each look control's row in Appearance's sheet, by the control's name.
 const APPEARANCE_ROW: Readonly<Record<string, string>> = {
@@ -55,9 +55,9 @@ export function addPageAnchor(): string | null {
 }
 
 /** Contents' own Add Page, at its foot (ContentsAddPage): in the docked sidebar, or in Contents opened from its button. */
-export const CONTENTS_ADD = '[data-contents-add]';
+const CONTENTS_ADD = '[data-contents-add]';
 /** Contents' button in the bottom-right cluster: Contents minimised, and always on a phone. */
-export const CONTENTS_BUTTON = '[data-tour-id="contents"]';
+const CONTENTS_BUTTON = '[data-tour-id="contents"]';
 
 /** Where the Add step points: a + in the window, else Contents' Add Page (opened by the step's prepare). */
 export function addPageTarget(): string | null {

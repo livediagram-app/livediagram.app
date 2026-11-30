@@ -8,7 +8,7 @@ import { parseCallMinutesOp, type CallSessionMinutes } from '@livehuddle/api-sch
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 import type { CallMinutesUsed, CallsCaller } from '@/lib/api/calls';
 
-export type CallMinutes = {
+type CallMinutes = {
   /** Who asks the api about this Space (the call's own caller), for the notices' reads. */
   caller: CallsCaller | null;
   /** The server has said the Space's calls are counted (a session's answer, a refusal, the room's word). */

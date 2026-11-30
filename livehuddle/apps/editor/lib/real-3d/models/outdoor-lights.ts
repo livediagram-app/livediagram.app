@@ -38,7 +38,7 @@ export const OUTDOOR_LIGHT_Z = {
 /** How far out each Lamppost globe hangs from the post, as built. */
 export const LAMPPOST_ARM = 21;
 /** How high the festoon's string meets each pole, as built. */
-export const FESTOON_TOP = 76;
+const FESTOON_TOP = 76;
 /** How far the bulbs hang under the string, as built. */
 const BULB_DROP = 4;
 

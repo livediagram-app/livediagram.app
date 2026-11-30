@@ -18,7 +18,7 @@ export const IMAGE_RELEASES_PER_WAKE = 20;
 // A release the service could not answer waits a minute, doubling to an hour, and is dropped after this many tries
 // (the service's daily sweep is the backstop).
 export const IMAGE_RELEASE_RETRY_MS = 60 * 1000;
-export const IMAGE_RELEASE_RETRY_MAX_MS = 60 * 60 * 1000;
+const IMAGE_RELEASE_RETRY_MAX_MS = 60 * 60 * 1000;
 export const IMAGE_RELEASE_ATTEMPTS_MAX = 12;
 // How long one release may hold the room's doors (below): an answer slower than this is a failure, tried again later.
 // Well under the runtime's 30 s limit on blockConcurrencyWhile.
@@ -150,7 +150,7 @@ export async function planStillHolds(
   return !!inSnapshot;
 }
 
-export type ReleaseRun = { released: number; kept: number; held: number; retried: number };
+type ReleaseRun = { released: number; kept: number; held: number; retried: number };
 
 // The releases due now, at most IMAGE_RELEASES_PER_WAKE: one the plan still holds is dropped (it stays); the rest
 // are asked of the media service, which deletes only what nothing else places. An answer, released or kept, ends

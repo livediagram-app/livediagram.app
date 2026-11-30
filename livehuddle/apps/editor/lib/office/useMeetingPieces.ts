@@ -77,7 +77,7 @@ function sendKnock(
 const distance2 = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 
 /** How near a Room Sign your feet must be for its name tag (screen-and-room-sign.md "Who's inside, on the door"). */
-export const SIGN_NEAR = 96;
+const SIGN_NEAR = 96;
 
 /** Who stands in which room: each walker's innermost zone (null on the open floor). Pure, for the tests. */
 export function zonesOfWalkers<W extends { id: string; at: Point }>(

@@ -10,7 +10,7 @@ import type { EditState } from './state';
 import { RESERVED_WORDS } from './vocabulary';
 
 // An id no one named: a slug of the label, or of the kind word, free among taken ids and keywords.
-export function mintId(state: EditState, label: string | undefined, kind: string): string {
+function mintId(state: EditState, label: string | undefined, kind: string): string {
   return slugIdFor(label ?? '', kind, state.taken);
 }
 

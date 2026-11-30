@@ -6,7 +6,7 @@ import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 
 /** An open locked-element menu: the element, where it opened, and who holds it. */
-export type LockedMenuState = {
+type LockedMenuState = {
   elementId: string;
   at: { x: number; y: number };
   holders: LockHolder[];

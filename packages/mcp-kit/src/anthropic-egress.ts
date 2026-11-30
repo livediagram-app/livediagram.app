@@ -1,8 +1,3 @@
-// Anthropic's outbound address range (each product's docs/specs/015-api/mcp-server.md "Claude connector directory"):
-// every claude.ai user's connector reaches the MCP server from it, so a per-address limit sized for one person would
-// stop all of them at once. https://claude.com/docs/connectors/building/authentication lists it.
-export const ANTHROPIC_EGRESS_V4 = '160.79.104.0/21';
-
 // 160.79.104.0/21 is 160.79.104.0 to 160.79.111.255: the first two octets fixed, the third 104 to 111.
 const FIRST = 160;
 const SECOND = 79;

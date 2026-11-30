@@ -40,7 +40,7 @@ import {
 import { pickCsvSink } from './csv-sink';
 import { exportAuditCsv, streamAuditCsv, useAuditLog, type AuditFilter } from './useAuditLog';
 
-export const AUDIT_LOG_TITLE = 'Audit Log';
+const AUDIT_LOG_TITLE = 'Audit Log';
 
 // The two selects at the date fields' height and 13px type, so the four filters line up in one row.
 const FILTER_SELECT = 'h-[34px] text-[13px]';

@@ -16,9 +16,9 @@ import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/Edito
 import { useToast } from '@/hooks/ui/useToast';
 
 /** A knowledgebase with no more pages than this, and nothing connected, is new. */
-export const NEW_KB_PAGES_MAX = 3;
+const NEW_KB_PAGES_MAX = 3;
 /** Recent items of each app it connects. */
-export const BRING_IN_PER_APP = 3;
+const BRING_IN_PER_APP = 3;
 const APPS = ['livediagram', 'livedocuments'] as const;
 
 // The person's recent diagrams and documents, asked once a page load.

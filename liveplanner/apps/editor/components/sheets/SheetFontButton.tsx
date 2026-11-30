@@ -8,7 +8,7 @@ import { ChevronDownIcon } from '@liveplanner/ui';
 // The button's width on the toolbar: room for the longest name (Space Grotesk, Shantell Sans) at 12px, and the chevron.
 export const FONT_BUTTON_PX = 132;
 
-export function fontLabel(id: string | undefined): string {
+function fontLabel(id: string | undefined): string {
   return (id && FONTS.find((f) => f.id === id)?.label) || 'Default';
 }
 

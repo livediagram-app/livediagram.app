@@ -42,9 +42,6 @@ export const preferencesStore = createPreferencesStore<UserPreferences>({
   confined: () => getWorkbenchConfinement() !== null,
   debounceMs: SAVE_DEBOUNCE_MS,
 });
-
-// Whether this device holds preferences for `ownerId` that the server has not confirmed.
-export const preferencesUnsynced = (ownerId: string): boolean => preferencesStore.unsynced(ownerId);
 // Queue the blob for the server, sent SAVE_DEBOUNCE_MS after the last change.
 export const savePreferences = (ownerId: string, prefs: UserPreferences): void =>
   preferencesStore.save(ownerId, prefs);

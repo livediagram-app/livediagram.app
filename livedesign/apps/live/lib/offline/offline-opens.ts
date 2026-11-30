@@ -18,10 +18,8 @@ import {
 } from './offline-store';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
-export type { LocalOpens };
-
 /** A local design that has been opened, as Home's Recent merges it. */
-export type LocalOpenDesign = { design: DesignSummary; opens: LocalOpens };
+type LocalOpenDesign = { design: DesignSummary; opens: LocalOpens };
 
 /** A record's stored opens as the current shape. The shape written before Within reach still
  *  vouches for its last open day and last open; anything unreadable is never opened. */

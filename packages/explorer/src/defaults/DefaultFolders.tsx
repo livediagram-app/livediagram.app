@@ -48,7 +48,7 @@ type Lists = {
 
 const pick = (f: Folder): PickerFolder => ({ id: f.id, name: f.name, parentId: f.parentId });
 
-export function DefaultFoldersList({
+function DefaultFoldersList({
   entries,
   defaults,
   lists,
@@ -149,7 +149,7 @@ export function DefaultFoldersList({
   );
 }
 
-export function DefaultFolderPickerDialog({
+function DefaultFolderPickerDialog({
   entry,
   current,
   lists,

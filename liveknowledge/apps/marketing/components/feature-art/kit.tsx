@@ -5,7 +5,7 @@
 // 520 by 380 board, decorative (the section's words say what it shows).
 import type { CSSProperties, ReactNode } from 'react';
 
-export const BOARD = '0 0 520 380';
+const BOARD = '0 0 520 380';
 
 // A delay on the kb-* timeline (app/feature-art/knowledge.css): lines of writing type in, ticks and pills pop, each
 // at its own moment, so a drawing assembles, holds, and starts again. Still under reduced motion; the panel is
@@ -13,7 +13,7 @@ export const BOARD = '0 0 520 380';
 export const at = (seconds: number) => ({ '--d': `${seconds}s` }) as CSSProperties;
 
 export const INK = 'stroke-slate-900 dark:stroke-slate-200';
-export const PAPER = 'fill-white dark:fill-slate-800';
+const PAPER = 'fill-white dark:fill-slate-800';
 const WORDS = 'fill-slate-900 dark:fill-slate-50';
 const QUIET = 'fill-slate-500 dark:fill-slate-400';
 const BRAND = 'fill-brand-800 dark:fill-brand-200';

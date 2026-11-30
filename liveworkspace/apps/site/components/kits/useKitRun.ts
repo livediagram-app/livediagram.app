@@ -15,7 +15,7 @@ export type KitPhase =
   | { kind: 'confirming'; run: KitRun }
   | { kind: 'removing'; run: KitRun };
 
-export type KitRunState = {
+type KitRunState = {
   phase: KitPhase;
   // Why the last request was refused, in words, shown where it was asked from.
   error: string | null;

@@ -6,7 +6,7 @@ import { aiClients, type AiClient } from '@liveworkspace/marketing-site/lib/ai-c
 
 export type ConnectAppId = 'claude' | 'claude-code' | 'chatgpt' | 'cursor' | 'vscode' | 'other';
 
-export const CONNECT_APP_IDS: readonly ConnectAppId[] = [
+const CONNECT_APP_IDS: readonly ConnectAppId[] = [
   'claude',
   'claude-code',
   'chatgpt',

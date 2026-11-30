@@ -12,9 +12,9 @@ import { apiFetch } from '@/lib/api/core';
 import { knowledgeHeaders, knowledgeUrl, type KnowledgeCaller } from '@/lib/api/knowledge';
 
 /** How long a suggestion may take: one model call of at most 4,000 tokens. */
-export const SETUP_TIMEOUT_MS = 90_000;
+const SETUP_TIMEOUT_MS = 90_000;
 
-export type SetupOutcome =
+type SetupOutcome =
   | { ok: true; suggestion: KnowledgeSetupSuggestion }
   /** `kind`: the model call's failure, the route's refusal (`person-limit`, `ask_unavailable`, `no-structure`),
    *  or this client's own (`network`, `aborted`). */

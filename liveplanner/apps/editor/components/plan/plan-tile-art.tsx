@@ -323,13 +323,3 @@ export function SparkArt({ size = 14 }: { size?: number }) {
     </Glyph>
   );
 }
-
-// An "i" in a circle: the hint a board's empty widget zone gives.
-export function InfoArt({ size = 14 }: { size?: number }) {
-  return (
-    <Glyph size={size} units={22}>
-      <circle cx="11" cy="11" r="8" />
-      <path d="M11 10v5.5M11 7v.25" />
-    </Glyph>
-  );
-}

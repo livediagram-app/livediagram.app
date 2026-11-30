@@ -136,11 +136,6 @@ export function stillKeysOf(walker: Walker): StillKey[] {
   return keys;
 }
 
-/** A still's id in the atlas: the same character on every stage shares its stills. */
-export function stillId(walker: Walker, key: StillKey): string {
-  return `${walker.name.toLowerCase()}-${key}`;
-}
-
 /**
  * Every still a character shows on any stage, in its atlas row's order: the strip is that row, so a character on two
  * stages shares one row and each stage's keyframes point into it.
@@ -189,15 +184,15 @@ export const FRAME = {
   feetY: atlas.frame.ay,
 } as const;
 // The drawn figure's height above its feet, and a seated figure's drop: measured from the drawings.
-export const FIGURE_HEIGHT = Math.round(atlas.head);
-export const SEATED_DROP = Math.round(atlas.head - atlas.seatedHead);
+const FIGURE_HEIGHT = Math.round(atlas.head);
+const SEATED_DROP = Math.round(atlas.head - atlas.seatedHead);
 
 // The name chip over a head (avatar-chip.tsx, as Avatar mode draws a peer's): 18px tall, 4px over the head's top.
 export const CHIP_HEIGHT = 18;
-export const CHIP_GAP = 4;
+const CHIP_GAP = 4;
 
 /** The head's top over the feet: the figure's height, less a seated figure's drop. */
-export const headOf = (walker: Walker) => FIGURE_HEIGHT - (walker.seated ? SEATED_DROP : 0);
+const headOf = (walker: Walker) => FIGURE_HEIGHT - (walker.seated ? SEATED_DROP : 0);
 
 /** The name chip's top over the feet (negative: up). */
 export const chipTopOf = (walker: Walker) => -headOf(walker) - CHIP_GAP - CHIP_HEIGHT;
@@ -215,7 +210,7 @@ export function bubbleWidth(text: string): number {
 }
 
 // How far in from a leaning bubble's edge its tail points down at the speaker: as far to one side as the tail goes.
-export const BUBBLE_TAIL_INSET = 18;
+const BUBBLE_TAIL_INSET = 18;
 
 /**
  * Where a bubble stands over its speaker, relative to the speaker's feet: over the head and its name chip, centred, or

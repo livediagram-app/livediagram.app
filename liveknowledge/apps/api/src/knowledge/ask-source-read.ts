@@ -110,7 +110,7 @@ export async function searchSourceHits(
 }
 
 /** A stored place, read defensively: `{}` for anything unreadable (the item opens at its start). */
-export function placeOf(text: string): AskSourceItem['place'] {
+function placeOf(text: string): AskSourceItem['place'] {
   try {
     const value = JSON.parse(text) as Record<string, unknown>;
     const place: AskSourceItem['place'] = {};
@@ -138,7 +138,7 @@ export function askSourceItemOf(passage: FoundPassage): AskSourceItem | undefine
 }
 
 /** Gaps a likely look is made for at most, after one answer. */
-export const LIKELY_GAPS_MAX = 3;
+const LIKELY_GAPS_MAX = 3;
 
 /** After an answer left gaps (insights.md "Likely answered elsewhere"): for each, the first item the asker can open
  *  whose name holds its words and that is not a source yet, kept beside the question. One index call a gap, at most

@@ -16,7 +16,7 @@ import { ShapeSheet, visioColour } from './sheet';
 import { shapeText, textStyle, type StylePairs } from './text';
 import { applyFrame, compose, localFrame, shapeBox, type Frame } from './transform';
 
-export type VisioPageInput = {
+type VisioPageInput = {
   /** The page part's root (`PageContents`); null for a page with no part. */
   contents: Element | null;
   /** The page part's relationships, for its pictures. */

@@ -14,7 +14,7 @@ import {
   type HeroBackdropKind,
 } from './hero-theme';
 
-export { heroHeadingFace, type HeroBackdropKind } from './hero-theme';
+export { heroHeadingFace } from './hero-theme';
 
 export function heroBackdropOf(app: App, filter: AppFilter): HeroBackdropKind {
   return filter === 'all' ? 'dots' : APP_BACKDROP[app];

@@ -41,7 +41,7 @@ const FACTS = `SELECT t.id AS tab, t.name AS title, pt.verified_at AS verifiedAt
 
 /** A page's facts row with its tree place, for ties, and its latest read day kept (Not Read in 90 Days: one seek
  *  of `page_reads_tab`), null for none. */
-export type PageHealthFactsRow = PageHealthRow & { order: number; lastRead: string | null };
+type PageHealthFactsRow = PageHealthRow & { order: number; lastRead: string | null };
 
 /** The facts of every page (`tabs` undefined), or of the given pages, in tree order. */
 export async function pageHealthRows(

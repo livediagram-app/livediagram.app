@@ -10,7 +10,7 @@ import { besideOfferFor } from '@/components/connect/beside-offer';
 import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import { useIsOfflineDocument } from '@/hooks/persistence/useIsOfflineDocument';
 
-export type ConnectHost = Omit<ConnectFilePanelProps, 'addTab' | 'ink' | 'offer'> & {
+type ConnectHost = Omit<ConnectFilePanelProps, 'addTab' | 'ink' | 'offer'> & {
   // The connected tab's add at the end of the bar; `replacing` is the empty start tab it takes the place of.
   addConnectedTab: (
     made: Parameters<ConnectFilePanelProps['addTab']>[0],

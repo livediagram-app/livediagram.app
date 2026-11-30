@@ -101,7 +101,7 @@ export async function handleTabPut(
 type StoredTab = Awaited<ReturnType<typeof getTab>>;
 
 // What a whole-tab save wrote: the echo the PUT answers, the elements now stored and the revision written.
-export type SavedTab = {
+type SavedTab = {
   tab: Tab & Record<string, unknown>;
   elements: Tab['elements'];
   rev: number;

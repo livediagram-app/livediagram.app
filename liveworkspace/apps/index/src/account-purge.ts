@@ -40,7 +40,7 @@ import { webhookDeliveryPurgeStatement, webhookPurgeStatements } from './webhook
 export { ANONYMISED_PERSON };
 
 // Rows per statement.
-export const CHUNK = 500;
+const CHUNK = 500;
 // The teams a request may name: accounts caps how many a person makes; this is a sanity bound.
 const TEAMS_MAX = 200;
 
@@ -52,14 +52,14 @@ export const LINGER_MS = 2 * 60 * 60 * 1000;
 export const FREQUENT_CRON = '*/15 * * * *';
 // Per run of the frequent cron: tombstones tried (one app call each), how long before a failed one is
 // tried again, and how many person purges are looked at.
-export const TOMBSTONES_PER_FREQUENT_RUN = 300;
+const TOMBSTONES_PER_FREQUENT_RUN = 300;
 export const TOMBSTONE_RETRY_AFTER_MS = 60 * 60 * 1000;
 const PURGES_PER_RUN = 20;
 
 // How much one invocation may spend: wall time, and D1 calls (each a subrequest).
 export type Budget = { deadline: number; calls: number };
-export const CALL_BUDGET = { ms: 5_000, calls: 300 };
-export const CRON_BUDGET = { ms: 30_000, calls: 300 };
+const CALL_BUDGET = { ms: 5_000, calls: 300 };
+const CRON_BUDGET = { ms: 30_000, calls: 300 };
 
 export const budgetOf = (limits: { ms: number; calls: number }, now = Date.now()): Budget => ({
   deadline: now + limits.ms,
@@ -333,7 +333,7 @@ async function anonymiseThreads(db: Db, budget: Budget, person: string): Promise
   }
 }
 
-export type PurgeOutcome = { done: boolean; items: number; purged: string[] };
+type PurgeOutcome = { done: boolean; items: number; purged: string[] };
 
 // One pass over everything the index holds for `person`, within `budget`. Safe to run any number of
 // times; `done` says nothing was left when it stopped.

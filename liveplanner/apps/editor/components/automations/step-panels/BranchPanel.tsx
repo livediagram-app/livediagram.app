@@ -21,7 +21,7 @@ import { SavedFilterSelect } from './SavedFilterConditionPanel';
 
 type RelatedKind = AutomationRelated['kind'];
 
-export const RELATED_CHOICES: readonly { kind: RelatedKind; label: string; hint: string }[] = [
+const RELATED_CHOICES: readonly { kind: RelatedKind; label: string; hint: string }[] = [
   {
     kind: 'linked',
     label: 'Linked Cards',

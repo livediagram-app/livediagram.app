@@ -22,9 +22,9 @@ import {
 import type { AppFilter } from '../words';
 
 /** Recent's first page and its Most Used. */
-export type RecentAsk = { limit: number; used: number };
-export type RecentAnswer = { items: Item[]; nextCursor: string | null; mostUsed: Item[] };
-export type MineAnswer = { count: number; more: boolean };
+type RecentAsk = { limit: number; used: number };
+type RecentAnswer = { items: Item[]; nextCursor: string | null; mostUsed: Item[] };
+type MineAnswer = { count: number; more: boolean };
 
 type HomeAsk = { recent?: RecentAsk; mine?: number; any?: true; newest?: number };
 type HomeAnswer = { recent?: RecentAnswer; mine?: MineAnswer; any?: boolean; newest?: Item[] };

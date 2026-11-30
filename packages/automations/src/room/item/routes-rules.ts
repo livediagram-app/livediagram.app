@@ -66,7 +66,7 @@ const needsAPerson = (g: Gated, rule: Pick<ItemRuleBody, 'steps'>): Response | n
   g.ai && ruleNeedsPerson(rule, g.deps.kit.kinds) ? refuse(403, 'automation_needs_a_person') : null;
 
 /** The connections a rule (or any part of one) names: every non-empty `webhook` field, each once. */
-export const ruleConnections = (value: unknown): Set<string> =>
+const ruleConnections = (value: unknown): Set<string> =>
   new Set(
     refsOf(value)
       .filter((r) => r.kind === 'connection' && r.id !== '')

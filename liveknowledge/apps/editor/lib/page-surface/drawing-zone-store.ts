@@ -22,7 +22,7 @@ const listeners = new Set<() => void>();
 // was being edited. The zone bar letting go right after that is the answer to it, and ends the edit at once.
 let elsewhereAt = -Infinity;
 /** How long after a press or key elsewhere the writing's "no longer edited" is taken as its answer, ms. */
-export const ELSEWHERE_ANSWER_MS = 400;
+const ELSEWHERE_ANSWER_MS = 400;
 const noteElsewhere = (event: Event): void => {
   if (elsewhere(event)) elsewhereAt = performance.now();
 };

@@ -8,7 +8,7 @@
 
 import * as THREE from 'three';
 
-export const PANO_SIZE = 1024;
+const PANO_SIZE = 1024;
 export const PANO_ROW = 256;
 /** The rows, top down: each view's land row, then its lights row (window-views.ts WINDOW_VIEW_INDEX k: rows 2k, 2k+1). */
 export const PANO_ROWS = {

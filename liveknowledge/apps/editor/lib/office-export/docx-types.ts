@@ -5,7 +5,6 @@ import type {
   ArticleBand,
   ArticleBlock,
   ArticleTocEntry,
-  ArticleParagraphStyle,
   ArticleRules,
   ArticleZoneAlign,
   ArticleZoneWrap,
@@ -80,5 +79,3 @@ export type DocxDocument = {
   blocks: DocxBlock[];
   bands?: DocxBands;
 };
-
-export type { ArticleParagraphStyle };

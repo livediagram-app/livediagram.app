@@ -19,7 +19,7 @@ export const MAX_FOCUS_LIGHTS = 128;
 /** How much larger the lit dome is than the model's, so it covers it without fighting it. */
 const OVER = 1.08;
 
-export type FocusLights = {
+type FocusLights = {
   object: THREE.Object3D;
   /** Re-lays the lit domes: the board's lights and their states now. */
   update: (places: readonly FocusLightPlace[], states: ReadonlyMap<string, DeskLight>) => void;

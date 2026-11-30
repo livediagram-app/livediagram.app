@@ -51,7 +51,7 @@ const SUBJECT_WORDS: ReadonlySet<string> = new Set([
   'items',
 ]);
 
-export function hasSubject(name: string): boolean {
+function hasSubject(name: string): boolean {
   return name.split('_').some((segment) => SUBJECT_WORDS.has(segment));
 }
 

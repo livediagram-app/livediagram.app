@@ -21,10 +21,10 @@ import { PUBLISH_PURGE_HEADER } from './publishing-routes';
 import { siteAddress } from './site-addresses';
 
 /** How long the edge keeps a public answer: a save or an Unpublish reaches every reader within it. */
-export const PUBLISHED_EDGE_SECONDS = 60;
+const PUBLISHED_EDGE_SECONDS = 60;
 
 /** The answer's Content Security Policy: no script, ever (P22). */
-export const PUBLIC_SITE_CSP =
+const PUBLIC_SITE_CSP =
   "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
   "img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 

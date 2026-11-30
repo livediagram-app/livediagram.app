@@ -23,7 +23,7 @@ const TONES = {
   dark: 'bg-white/10 text-white hover:bg-white/20 active:bg-white/25',
 } as const;
 
-export type DialogCloseButtonProps = {
+type DialogCloseButtonProps = {
   onClick: () => void;
   /** The accessible name and tooltip; "Close" unless the header names what it closes. */
   label?: string;

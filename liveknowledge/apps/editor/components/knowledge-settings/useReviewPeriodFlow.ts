@@ -29,7 +29,7 @@ import { useReviewEvery } from './useReviewEvery';
 /** A shorter period waiting to be applied: `due` is how many pages it makes due, null while they are counted. */
 export type PeriodAsk = { every: ReviewEvery; due: number | null };
 
-export type ReviewPeriodFlow = {
+type ReviewPeriodFlow = {
   value: ReviewEvery;
   asked: PeriodAsk | null;
   pick: (every: ReviewEvery) => void;

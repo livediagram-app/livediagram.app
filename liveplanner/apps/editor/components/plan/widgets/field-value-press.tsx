@@ -29,7 +29,7 @@ export type LegendValue = Value & { count: number; color: string; share?: number
 // The kinds whose cards hold several values: pressing a second value keeps the first.
 const STACKING = new Set(['labels', 'multichoice']);
 // The "+n" popover's width.
-export const MORE_VALUES_PX = 240;
+const MORE_VALUES_PX = 240;
 
 // Whether a value's chip is on, whether it can still be pressed (the chip cap), and the press itself.
 function valuePress(field: BoardField, value: Value, filter: FilterPress) {

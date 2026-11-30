@@ -11,7 +11,7 @@ const CI_SHARED = [
 ];
 
 // Changing one of these can break any workspace without turbo seeing it as theirs: run everything.
-export const RUN_ALL = [
+const RUN_ALL = [
   ...CI_SHARED,
   /^package\.json$/,
   /^pnpm-workspace\.yaml$/,
@@ -24,7 +24,7 @@ export const RUN_ALL = [
 ];
 
 // What only the e2e jobs run: every product's E2E, and nothing else for it.
-export const E2E_ALL = [
+const E2E_ALL = [
   /^\.github\/workflows\/(e2e|e2e-product)\.yml$/,
   /^\.github\/actions\/(e2e-setup|next-cache-restore|next-cache-save)\//,
   /^\.github\/scripts\/next-build-cold-retry\.sh$/,

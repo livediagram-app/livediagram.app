@@ -102,7 +102,7 @@ export const MENU_W = 97;
 
 /** The mode switch, top-left at (x, y), 66 wide and 20 tall: the mode's mark and name in brand on its pale tile, then
  *  the chevron. `open` deepens the tile, as while its menu is showing. */
-export function ModeSwitch({
+function ModeSwitch({
   x,
   y,
   mode = 'Diagram',

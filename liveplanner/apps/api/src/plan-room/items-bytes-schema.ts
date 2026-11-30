@@ -14,7 +14,7 @@ type Exec = (query: string) => { toArray(): Record<string, unknown>[] };
 
 const BYTES_OF = (row: 'NEW' | 'OLD') => `length(CAST(${row}.fields AS BLOB))`;
 
-export const ITEMS_BYTES_TRIGGERS = `
+const ITEMS_BYTES_TRIGGERS = `
 CREATE TRIGGER IF NOT EXISTS items_bytes_insert AFTER INSERT ON items
 BEGIN
   UPDATE plan SET items_bytes = items_bytes + ${BYTES_OF('NEW')} WHERE id = NEW.plan_id;

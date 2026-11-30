@@ -14,9 +14,9 @@ import type { DocumentEnv } from '../types';
 import { rowsOf, runAll } from './knowledge-db';
 import { workerTierOf } from './tier-limits';
 
-export const AI_CREDITS_USED_WORDS = "This month's AI credits are used.";
-export const AI_CREDITS_UNCHECKED_WORDS = 'AI credits could not be checked. Try again in a moment.';
-export const AI_BY_OTHERS_WORDS =
+const AI_CREDITS_USED_WORDS = "This month's AI credits are used.";
+const AI_CREDITS_UNCHECKED_WORDS = 'AI credits could not be checked. Try again in a moment.';
+const AI_BY_OTHERS_WORDS =
   'Built-in AI here has had its fill for today. Try again tomorrow, or add your own AI key.';
 
 /**
@@ -30,7 +30,7 @@ export const OWNER_CREDITS_BY_OTHERS_PER_DAY = 20;
 export const BY_OTHERS_SCOPE = 'ai-credits-by-others';
 
 /** Who asked: the person and the teams they have joined, or null for no one (an edit's own conflict check). */
-export type CreditCaller = { personId: string; teams: readonly string[] } | null;
+type CreditCaller = { personId: string; teams: readonly string[] } | null;
 
 /** The caller of a route, as the spend weighs it. */
 export const creditCallerOf = (
@@ -47,14 +47,14 @@ export function theirs(
   return head.teamId ? caller.teams.includes(head.teamId) : head.ownerId === caller.personId;
 }
 
-export type CreditSpend =
+type CreditSpend =
   // Go ahead: `credits` the owner's month after this spend, or null when nothing is metered.
   { ok: true; credits: KnowledgeAiCredits | null } | { ok: false; response: Response };
 
 /** The answer to one spend: what the route goes on with, or the refusal it sends. */
 // The owner's numbers (what is used of the month, and the month) go to the owner or the owning team alone (019 "What
 // a collaborator is told"); anyone else gets the go-ahead or the refusal, never a figure.
-export function creditOutcome(spent: SpendResult | null, own = true): CreditSpend {
+function creditOutcome(spent: SpendResult | null, own = true): CreditSpend {
   if (!spent) return { ok: true, credits: null };
   if (spent.ok)
     return {
@@ -84,7 +84,7 @@ export function creditOutcome(spent: SpendResult | null, own = true): CreditSpen
 }
 
 /** The liveknowledge operations that spend AI credits. */
-export type KnowledgeAiOperation = 'knowledgeAsk' | 'knowledgeConflictCheck' | 'knowledgeSetup';
+type KnowledgeAiOperation = 'knowledgeAsk' | 'knowledgeConflictCheck' | 'knowledgeSetup';
 
 /** What a built-in call costs from the knowledgebase's payer's month (019 "What an AI operation costs"). */
 // `caller` is who asked, or 'edit' for a conflict check an edit started (bounded by its own daily cap, and its

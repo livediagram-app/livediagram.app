@@ -58,7 +58,7 @@ export type Manifest = {
   steps: ManifestStep[];
 };
 
-export type PlanInput = {
+type PlanInput = {
   snapshot: DatabaseSync;
   snapshotMeta: { exportSha256: string; level: string; snapshotAt: number };
   clerkCsv: string;
@@ -72,7 +72,7 @@ export type PlanInput = {
   split?: SplitFn;
 };
 
-export type PlanResult = { manifest: Manifest; report: Report; ms: number };
+type PlanResult = { manifest: Manifest; report: Report; ms: number };
 
 export async function plan(input: PlanInput): Promise<PlanResult> {
   const started = performance.now();

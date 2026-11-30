@@ -133,7 +133,7 @@ const quad = (a: Pt, c: Pt, b: Pt, t: number): Pt => ({
 /** draw.io's curve through a route (mxPolyline.paintCurvedLine): a quadratic from each segment's
  *  middle to the next, the corner between them its control point, the ends the route's own;
  *  `perPiece` points on each quadratic, both ends of the route included. */
-export function drawioCurve(points: Pt[], perPiece: number): Pt[] {
+function drawioCurve(points: Pt[], perPiece: number): Pt[] {
   const out: Pt[] = [points[0]!];
   let start = points[0]!;
   const piece = (control: Pt, end: Pt) => {
@@ -210,7 +210,7 @@ function curveThrough(points: Pt[]): Pt[] {
 }
 
 /** How the arrow draws its route (blueprint step 12.9). */
-export type RouteShape = {
+type RouteShape = {
   arrowStyle: ArrowStyle;
   curvePoints?: { dx: number; dy: number }[];
   curveOffset?: { dx: number; dy: number };

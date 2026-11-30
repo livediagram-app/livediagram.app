@@ -27,7 +27,7 @@ export type LabelDoors = {
   store: KnowledgeSettingsStore;
 };
 
-export const LABEL_DOORS: LabelDoors = {
+const LABEL_DOORS: LabelDoors = {
   create: apiCreateLabel,
   update: apiUpdateLabel,
   remove: apiDeleteLabel,

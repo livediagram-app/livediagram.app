@@ -13,7 +13,6 @@
 import { useMemo, type ReactNode } from 'react';
 import {
   BROWSER_STORAGE_COPY,
-  THIS_BROWSER_COPY,
   type ThisBrowserConversion,
   type ThisBrowserItem,
 } from '../this-browser';
@@ -29,7 +28,6 @@ import { useArchiveLocal, ThisBrowserPill } from './ThisBrowserItemMenu';
 export { useThisBrowserList, useThisBrowserFolders } from './this-browser-store';
 export {
   thenReload,
-  useArchiveLocal,
   openThisBrowserItem,
   ThisBrowserPill,
   ChangedAgo,
@@ -57,7 +55,7 @@ export type ThisBrowserHost = {
   handOverHref?: (conversion: ThisBrowserConversion, id: string) => string;
 };
 
-export { BROWSER_STORAGE_COPY, THIS_BROWSER_COPY };
+export { BROWSER_STORAGE_COPY };
 
 /** What Offline says with nothing kept, on the page and in the panel. */
 export const THIS_BROWSER_EMPTY = 'Nothing is kept Offline.';

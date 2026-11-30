@@ -227,7 +227,7 @@ export function webSocketMessage(
 //     already has from its hydrate is harmless.
 //   - Any other epoch mismatch with prior progress → resync: the client
 //     saw a previous room instance and we can't map its seq onto ours.
-export function sendCatchup(
+function sendCatchup(
   room: DocumentRoom,
   ws: WebSocket,
   epoch: string | null,
@@ -258,7 +258,7 @@ export function sendCatchup(
   }
 }
 
-export function refusesElementOp(
+function refusesElementOp(
   room: DocumentRoom,
   ws: WebSocket,
   msg: { op: unknown; ref?: unknown },
@@ -271,7 +271,7 @@ export function refusesElementOp(
 // An Editor's op that would break the page tree (page-tree-store.ts): over the page limit, below the deepest level,
 // under a page of another knowledgebase or inside its own subtree. Its sender alone hears why; nobody else gets it.
 // Only an op that can place a page reads the stored tree, so a typing stream costs no read.
-export function refusesPageTreeOp(
+function refusesPageTreeOp(
   room: DocumentRoom,
   ws: WebSocket,
   documentId: string | null,
@@ -311,7 +311,7 @@ export function refusesPageTreeOp(
 // The page this session is editing (docs/specs/030-knowledgebase/editing.md "Edit mode"), or none: kept on its presence
 // as `editing`, clamped like a tab id, and the roster sent again so everyone (a late joiner too) sees who is editing.
 // Nothing changes when it says what the presence already holds.
-export function notePageEditing(
+function notePageEditing(
   room: DocumentRoom,
   ws: WebSocket,
   session: SessionAttachment,
@@ -330,7 +330,7 @@ export function notePageEditing(
 
 // Who this session follows (docs/specs/012-collaboration/follow-me-viewport.md "Who follows whom"): kept on the
 // session, then the person it stopped following and the one it now follows each hear their new list.
-export function noteFollow(
+function noteFollow(
   room: DocumentRoom,
   ws: WebSocket,
   session: SessionAttachment,
@@ -351,7 +351,7 @@ export function noteFollow(
 }
 
 /** The one connected socket wearing this presence id. */
-export function socketByPresence(room: DocumentRoom, presenceId: string): WebSocket | null {
+function socketByPresence(room: DocumentRoom, presenceId: string): WebSocket | null {
   for (const ws of room.state.getWebSockets()) {
     if (room.readSession(ws)?.presence?.id === presenceId) return ws;
   }
@@ -369,7 +369,7 @@ export function socketByPresence(room: DocumentRoom, presenceId: string): WebSoc
  * Any editor may ask; a view-role visitor cannot select or edit, so it cannot free an editor's hold. Silent on
  * every refusal: a room that answered would be telling a peer which presence ids are live.
  */
-export function releaseSelectionLock(
+function releaseSelectionLock(
   room: DocumentRoom,
   session: SessionAttachment,
   target: string,

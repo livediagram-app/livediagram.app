@@ -14,7 +14,7 @@ export function connectRole(rights: Pick<AskRights, 'manageAgents' | 'makePages'
 
 export type AccessKey = 'read' | 'suggest' | 'write';
 
-export type AccessRow = {
+type AccessRow = {
   key: AccessKey;
   title: string;
   about: string;

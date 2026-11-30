@@ -13,7 +13,7 @@ import {
 // A card as written: its title and its body, each body entry a paragraph or a list of bullets.
 type CardText = { title: string; body: readonly (string | readonly string[])[] };
 
-export type FlashcardTemplateKind =
+type FlashcardTemplateKind =
   'talk-flashcards' | 'wedding-toast' | 'pitch-flashcards' | 'class-presentation';
 
 const CARDS: Readonly<Record<FlashcardTemplateKind, readonly CardText[]>> = {

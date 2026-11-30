@@ -71,7 +71,7 @@ export function writeSubscriptionStatement(
 }
 
 /** Why a change was not made: the owner has no subscription, or its state does not allow the change. */
-export type ChangeRefusal = 'not_subscribed' | 'invalid_state';
+type ChangeRefusal = 'not_subscribed' | 'invalid_state';
 
 /**
  * Applies a provider's report to an owner's subscription and answers the row as it now is. The write only lands on

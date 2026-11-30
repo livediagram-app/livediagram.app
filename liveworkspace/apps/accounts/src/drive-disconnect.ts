@@ -10,7 +10,7 @@ const PEOPLE_URL = 'https://drive/app/people/';
 // The service revokes at Google before it answers; past this the close carries on without it.
 const DISCONNECT_TIMEOUT_MS = 10_000;
 
-export interface DriveDisconnectConfig {
+interface DriveDisconnectConfig {
   // The Drive Worker's service binding: absent until liveworkspace-drive is deployed (wrangler.toml).
   driveService?: Fetcher;
   driveKey?: string;
@@ -21,7 +21,7 @@ export const driveDisconnectConfig = (env: Env): DriveDisconnectConfig => ({
   driveKey: env.DRIVE_KEY_ACCOUNTS,
 });
 
-export type DriveDisconnectResult = 'done' | 'skipped' | 'failed';
+type DriveDisconnectResult = 'done' | 'skipped' | 'failed';
 
 /** Tells the Drive service the account closed. Never throws. */
 export async function disconnectDrive(

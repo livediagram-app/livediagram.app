@@ -6,7 +6,7 @@ import { APPS } from './apps';
 import { keepGrant } from './grants';
 import type { RequestEnv } from './server';
 
-export const HOSTED_CONSENT = 'https://www.liveworkspace.app';
+const HOSTED_CONSENT = 'https://www.liveworkspace.app';
 
 // Each app's CLI client, as the app's api-schema names it (`<app>-cli`, "<app> CLI"); oauth.test.ts checks them.
 export const CLI_CLIENTS = Object.assign(

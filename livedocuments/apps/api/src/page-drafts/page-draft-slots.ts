@@ -18,7 +18,7 @@ type Box = { x: number; y: number; width: number; height: number };
 
 /** Each slot's role in words, which slot (if any) is the page's heading, and the texts written as one (a card's
  *  figure and caption, page-draft-groups.ts). */
-export type SlotRoles = { roles: Map<string, string>; heading: string | null; groups: SlotGroup[] };
+type SlotRoles = { roles: Map<string, string>; heading: string | null; groups: SlotGroup[] };
 
 const boxOf = (el: SlotElement): Box => ({
   x: el.x ?? 0,

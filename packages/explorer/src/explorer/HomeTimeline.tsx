@@ -16,8 +16,8 @@ import { HomeRow } from './HomeCards';
 
 type Shown = ShownItem | ThisBrowserItem;
 
-export type TimelineEvent = { item: Shown; at: number; made: boolean };
-export type TimelineDay = { key: string; at: number; events: TimelineEvent[] };
+type TimelineEvent = { item: Shown; at: number; made: boolean };
+type TimelineDay = { key: string; at: number; events: TimelineEvent[] };
 
 const DAY_MS = 86_400_000;
 

@@ -4,7 +4,7 @@
 // OAuth state and the consent page's origin. `Env` is what the router reads: the same OAuth state and consent
 // origin, with each app's MCP package as a `Fetcher` under the app's binding name (app-workers.ts builds them), and
 // one app api to check account tokens on.
-import type { AppId, Binding } from './apps';
+import type { Binding } from './apps';
 
 export type Env = Record<Binding, Fetcher> & {
   OAUTH_KV: KVNamespace;
@@ -27,5 +27,3 @@ export type WorkerEnv = PerApp<'_API', Fetcher> &
     // tool names and no renaming, for the apps' evals (app-workers.ts).
     SERVE_APP_PACKAGES?: string;
   };
-
-export type { AppId };

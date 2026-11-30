@@ -48,7 +48,7 @@ export type Who = {
 };
 
 /** The caller as the worker would have resolved them, with the index's grant on the document. */
-export function identityOf(who: Who = {}, documentId = DOC): RouteIdentity {
+function identityOf(who: Who = {}, documentId = DOC): RouteIdentity {
   const id = who.id === undefined ? ANA : who.id;
   const account = id !== null && !who.guest;
   const grant: ItemGrant | null = who.stranger

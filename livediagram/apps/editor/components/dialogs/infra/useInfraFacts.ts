@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 type InfraCode = typeof import('@livediagram/document/infra-code');
 
-export type InfraFacts = { format: string; envs: string[] };
+type InfraFacts = { format: string; envs: string[] };
 
 let loading: Promise<InfraCode> | null = null;
 

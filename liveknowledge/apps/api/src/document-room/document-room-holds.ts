@@ -22,7 +22,7 @@ import type { DocumentRoom } from './document-room';
 import { sendTo } from './document-room-sockets';
 
 /** Every hello'd session with a live socket, and the hold on its attachment. */
-export function holdingSessions(room: DocumentRoom): HoldingSession[] {
+function holdingSessions(room: DocumentRoom): HoldingSession[] {
   const out: HoldingSession[] = [];
   for (const ws of room.state.getWebSockets()) {
     const session = room.readSession(ws);

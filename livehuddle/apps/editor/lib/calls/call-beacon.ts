@@ -7,7 +7,7 @@ import { CALLS_CHECK_MS, LOCATOR_RESEND_MS, type CallSignal } from './call-confi
 import type { SfuSession } from './sfu-session';
 
 /** Which of this browser's tracks the locator names: published or announced once, and on now. */
-export type TrackSlots = {
+type TrackSlots = {
   published: boolean;
   cameraAnnounced: boolean;
   camera: boolean;
@@ -36,7 +36,7 @@ export function trackSignalOf(
 }
 
 /** What the beacon needs of its call. */
-export type CallBeaconHost = {
+type CallBeaconHost = {
   send: (signal: CallSignal) => void;
   // The locator to send now, or null while there is nothing to say.
   trackSignal: () => CallSignal | null;

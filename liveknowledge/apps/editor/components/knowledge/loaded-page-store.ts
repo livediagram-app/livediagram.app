@@ -25,7 +25,7 @@ export const openPageLoaded = (v: Loaded): boolean => {
   return loaded === undefined || loaded.has(v.activeId);
 };
 
-export type LoadedPageStore = EditorChromeStore & {
+type LoadedPageStore = EditorChromeStore & {
   /** Follows the live store; returns the unfollow. */
   connect: () => () => void;
 };

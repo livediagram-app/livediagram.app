@@ -193,7 +193,7 @@ export async function writeChangeset(env: DocumentEnv, w: ChangesetWrite): Promi
 
 // The Tab Style fields of a tab (docs/specs/011-theme/canvas-and-theme-dialog.md): what a `style` changeset changes
 // besides elements, and what the editors must hear of it. Only a style changes them on an existing tab.
-export const TAB_STYLE_FIELDS = [
+const TAB_STYLE_FIELDS = [
   'theme',
   'backgroundColor',
   'backgroundPattern',

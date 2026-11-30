@@ -32,7 +32,7 @@ import {
   type PageRow,
 } from './page-tree-view';
 
-export type ConnectedTreeRowProps = {
+type ConnectedTreeRowProps = {
   row: PageRow;
   tabStop: boolean;
   menuOpen: boolean;

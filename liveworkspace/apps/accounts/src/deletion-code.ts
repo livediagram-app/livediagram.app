@@ -12,18 +12,18 @@ import { introspectCaller, type CallerConfig } from './app-caller.ts';
 export const DELETION_CODE_PATH = '/delete-account/code';
 export const DELETION_CHECK_PATH = '/delete-account/check';
 export const DELETION_CODE_TTL_SECONDS = 600;
-export const DELETION_CODE_TRIES = 3;
+const DELETION_CODE_TRIES = 3;
 
 const CODE_DIGITS = 6;
 const CODE_SPACE = 10 ** CODE_DIGITS;
 // The largest multiple of a million a Uint32 holds: a draw at or above it is drawn again, so every code is as likely.
 const UNBIASED_CEILING = Math.floor(2 ** 32 / CODE_SPACE) * CODE_SPACE;
 
-export type CodeCheck = 'ok' | 'invalid_code' | 'too_many_attempts';
+type CodeCheck = 'ok' | 'invalid_code' | 'too_many_attempts';
 
 const identifierOf = (userId: string) => `delete-account-otp-${userId}`;
 
-export const isCodeShape = (value: unknown): value is string =>
+const isCodeShape = (value: unknown): value is string =>
   typeof value === 'string' && /^[0-9]{6}$/.test(value);
 
 /** A fresh 6-digit code, every value equally likely. */

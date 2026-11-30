@@ -68,8 +68,6 @@ export function createKnowledgeStyleStore() {
   };
 }
 
-export type KnowledgeStyleStore = ReturnType<typeof createKnowledgeStyleStore>;
-
 /** The editor's one store. */
 export const knowledgeStyleStore = createKnowledgeStyleStore();
 

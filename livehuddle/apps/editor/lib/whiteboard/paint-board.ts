@@ -35,7 +35,7 @@ export type BoardContext = Pick<
 >;
 
 /** Builds a path from an SVG path string (Path2D in a browser). */
-export type MakePath = (d: string) => Path2D;
+type MakePath = (d: string) => Path2D;
 
 const browserPath: MakePath = (d) => new Path2D(d);
 
@@ -78,7 +78,7 @@ export function paintBoard(
 }
 
 /** The board as a PNG file, `scale` canvas px per board unit, and a name for it. */
-export async function boardPng(
+async function boardPng(
   marks: readonly WhiteboardMark[] | undefined,
   scale = 2,
 ): Promise<Blob | null> {

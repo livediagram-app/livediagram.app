@@ -21,7 +21,7 @@ import { useLatest } from './useLatest';
 const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 const MARGIN = 8;
 
-export type MenuPlace = { left: number; top: number; maxHeight?: number };
+type MenuPlace = { left: number; top: number; maxHeight?: number };
 
 type Box = { width: number; height: number };
 

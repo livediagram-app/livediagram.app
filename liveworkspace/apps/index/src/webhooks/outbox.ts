@@ -24,7 +24,7 @@ const dueAt = (now: string, webhook: string) =>
 
 /** A webhook an automation send names, as the push reads it: whether it is paused, and how many wait (stopped at
  *  WEBHOOK_PENDING_MAX). */
-export type AutomationTarget = {
+type AutomationTarget = {
   id: string;
   paused_at: number | null;
   paused_reason: WebhookPauseReason | null;
@@ -123,7 +123,7 @@ export function pingStatement(db: D1Database, webhookId: string, name: string, n
 }
 
 /** The one dispatcher. */
-export function dispatcherOf(env: Env) {
+function dispatcherOf(env: Env) {
   return env.WEBHOOKS!.get(env.WEBHOOKS!.idFromName(DISPATCHER_NAME));
 }
 

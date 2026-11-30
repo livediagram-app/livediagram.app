@@ -13,7 +13,7 @@ const HANDOFF_MAX_AGE_MS = 30_000;
 
 type Handoff = { id: string; name?: string; at: number };
 
-export type TrashedPlan = { id: string; title: string | null };
+type TrashedPlan = { id: string; title: string | null };
 
 /**
  * The open plan to the Trash, then to the Explorer with its Undo. Resolves false, with the plan writable again,

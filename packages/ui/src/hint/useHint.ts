@@ -19,7 +19,7 @@ type HintOpenSource = 'pointer' | 'focus' | 'touch';
 
 // Presses are heard in the capture phase: many canvas controls stop their
 // pointer events from bubbling, and the hint must still see them.
-export type HintTriggerProps = {
+type HintTriggerProps = {
   onPointerEnter: (e: React.PointerEvent) => void;
   onPointerLeave: (e: React.PointerEvent) => void;
   onPointerMove: (e: React.PointerEvent) => void;
@@ -98,7 +98,7 @@ export function forgetHintPress(): void {
  * Whether a pointer at (x, y) over `trigger` is still where it pressed that same trigger shut (by name, so its remount
  * counts and a different control arriving under the pointer does not).
  */
-export function pressedShutAt(x: number, y: number, trigger: EventTarget | null = null): boolean {
+function pressedShutAt(x: number, y: number, trigger: EventTarget | null = null): boolean {
   return (
     pressedAt !== null &&
     pressedAt.name === triggerName(trigger) &&

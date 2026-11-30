@@ -129,7 +129,7 @@ function parsePresentationConfig(raw: unknown): PresentationConfig {
 }
 
 /** The presenter config this browser kept before it followed the account: read once, as the first stored value. */
-export function loadPresentationConfig(): PresentationConfig {
+function loadPresentationConfig(): PresentationConfig {
   const raw = readLocalStorageSafe(KEY);
   if (!raw) return DEFAULT_PRESENTATION_CONFIG;
   try {

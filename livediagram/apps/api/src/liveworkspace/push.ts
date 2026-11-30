@@ -58,12 +58,7 @@ export function documentUrl(env: Env, documentId: string): string {
 }
 
 /** The link to an element's comment thread (the editor's deep link, lib/collab-deep-link.ts). */
-export function elementThreadUrl(
-  env: Env,
-  documentId: string,
-  tabId: string,
-  elementId: string,
-): string {
+function elementThreadUrl(env: Env, documentId: string, tabId: string, elementId: string): string {
   return `${documentUrl(env, documentId)}#t=${enc(tabId)}&el=${enc(elementId)}&open=comments`;
 }
 

@@ -30,7 +30,7 @@ export function getLibrary(sql: DocumentSql, ownerId: string, id: string): Shape
 }
 
 // The names in use, oldest first (for the cap and the clash rule).
-export function libraryNames(sql: DocumentSql): string[] {
+function libraryNames(sql: DocumentSql): string[] {
   return sql
     .exec('SELECT name FROM shape_libraries ORDER BY created_at, id')
     .toArray()
@@ -44,7 +44,7 @@ export type NewShapeLibrary = {
   items: ShapeLibraryItem[];
 };
 
-export function createLibrary(
+function createLibrary(
   sql: DocumentSql,
   ownerId: string,
   lib: NewShapeLibrary,
@@ -63,7 +63,7 @@ export function createLibrary(
 }
 
 // Partial: an absent field is left alone.
-export function updateLibrary(
+function updateLibrary(
   sql: DocumentSql,
   id: string,
   patch: { name?: string; items?: ShapeLibraryItem[] },

@@ -8,7 +8,7 @@ import { allSides, ellipse, path, rect } from './furniture-parts';
 import { CHESS_TABLE_SEATS, KARAOKE_MIC_SEATS } from '@livehuddle/avatar/seats';
 
 // Fixed colours (DEFAULTS D250, D251): the table's woods and board, the balloons, the chrome, the soil and leaves.
-export const GATHERING_TONES = {
+const GATHERING_TONES = {
   wood: '#b98352',
   woodDeep: '#7a4b2a',
   boardLight: '#e8d2a6',

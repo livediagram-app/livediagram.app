@@ -8,12 +8,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
 import { apiKnowledgeOverview, type KnowledgeCaller } from '@/lib/api/knowledge';
 
-export type OverviewState =
+type OverviewState =
   | { status: 'loading' }
   | { status: 'ready'; overview: KnowledgeOverviewResponse }
   | { status: 'failed' };
 
-export type KnowledgeOverview = {
+type KnowledgeOverview = {
   state: OverviewState;
   /** The ids of the actions running now (a conflict's, a question's key, a page's). */
   busy: ReadonlySet<string>;

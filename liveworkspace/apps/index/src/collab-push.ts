@@ -35,7 +35,7 @@ import {
   parseThread,
 } from './collab-parse';
 
-export { parseAction, parseCard, parseColumn, parseSuggestion, parseThread } from './collab-parse';
+export { parseCard, parseColumn } from './collab-parse';
 export { formByCode, formSeen, parseForm, pushForm, pushFormSeen } from './collab-forms';
 
 export async function pushCollab(
@@ -189,7 +189,7 @@ const updateIfChanged = (table: string, columns: readonly string[]): string =>
  *  holds is deleted, a new one inserted, a held one updated only where a column differs. A push sent again writes
  *  nothing, and one that changes one row of a thousand writes one, on the platform's one database. Each table is one
  *  statement through json_each, under D1's bound-parameter cap whatever the count. */
-export function collabRowStatements(
+function collabRowStatements(
   db: D1Database,
   key: readonly [App, string, string],
   tabName: string,
@@ -280,7 +280,7 @@ const SUGGESTION_COLUMNS = [
 /** The statements that make one tab's suggested edits match a push, as collabRowStatements does its threads: one
  *  delete of the rows the push no longer holds (the whole tab's when it holds none), then, when it holds any, one
  *  upsert through json_each that writes only a row whose columns differ. Both are a range of the primary key. */
-export function suggestionRowStatements(
+function suggestionRowStatements(
   db: D1Database,
   key: readonly [App, string, string],
   tabName: string,
@@ -318,7 +318,7 @@ export function suggestionRowStatements(
 /** The comment events a push takes back: for each thread it held with more comments than it now has, its event id
  *  prefix and the count to keep (`commented` past it goes; a thread that is gone keeps nothing, its
  *  `comment_resolved` included). A push at the thread cap is never read as deletions (the oldest were cut). */
-export function retractedComments(
+function retractedComments(
   itemId: string,
   tabId: string,
   held: readonly HeldThread[],
@@ -358,7 +358,7 @@ type HeldAction = {
 };
 
 /** The events one tab's push makes, against what the tab held (at most COLLAB_EVENTS_MAX, newest). */
-export function collabEvents(
+function collabEvents(
   item: { app: App; itemId: string; tabId: string } & HeldItem,
   heldThreads: readonly HeldThread[],
   heldActions: readonly HeldAction[],

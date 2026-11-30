@@ -24,13 +24,10 @@ export function cutDepth(height: number, tiltDeg = SPACE_3D_TILT_DEG): number {
 
 /** How far in front of your feet a full-height Room wall is cut away at the resting tilt: about 233 canvas px. */
 export const SPACE_CUT_DEPTH = cutDepth(SPACE_WALL_HEIGHT);
-/** A cut-away wall's opacity. */
-export const SPACE_CUT_OPACITY = 0.18;
-
 // The area drawn, in screens at the zoom (DEFAULTS.md D139).
-export const SPACE_AREA_SIDE = 1.5;
-export const SPACE_AREA_AHEAD = 3;
-export const SPACE_AREA_BEHIND = 1.5;
+const SPACE_AREA_SIDE = 1.5;
+const SPACE_AREA_AHEAD = 3;
+const SPACE_AREA_BEHIND = 1.5;
 
 type Point = { x: number; y: number };
 
@@ -81,7 +78,7 @@ function segmentMeetsBox(
   );
 }
 
-export type SpaceRoom = { id: string; x: number; y: number; width: number; height: number };
+type SpaceRoom = { id: string; x: number; y: number; width: number; height: number };
 
 // How close to a room's edge a doorway or window stands to be in that room's wall, in canvas px.
 const ROOM_EDGE = 16;

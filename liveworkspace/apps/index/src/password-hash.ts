@@ -8,7 +8,7 @@ import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
 
 const PREFIX = 'pbkdf2-sha256';
 // About 16 ms per derivation in V8's WebCrypto.
-export const SHARE_PASSWORD_ITERATIONS = 100_000;
+const SHARE_PASSWORD_ITERATIONS = 100_000;
 // A stored value outside this range is refused rather than derived: a corrupt row must not make every
 // check burn seconds of CPU.
 const MIN_STORED_ITERATIONS = 1_000;

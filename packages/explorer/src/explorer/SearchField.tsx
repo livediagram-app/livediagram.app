@@ -44,7 +44,7 @@ import { useExplorer } from './context';
 
 // How often, at most, typing rewrites the address (a trailing write; leaving the field writes at once). A write
 // per keystroke ran a held key past Safari's limit of 100 history writes in 10 seconds, which throws.
-export const SEARCH_DEBOUNCE_MS = 250;
+const SEARCH_DEBOUNCE_MS = 250;
 
 const SIZES = {
   bar: {
@@ -61,7 +61,7 @@ const SIZES = {
   },
 } as const;
 
-export type SearchFieldSize = keyof typeof SIZES;
+type SearchFieldSize = keyof typeof SIZES;
 
 // Set by the hero's field as it hands the typing over; the bar that mounts next takes the focus.
 let barFocusRequested = false;

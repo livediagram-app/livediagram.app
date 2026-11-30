@@ -36,7 +36,7 @@ export type ToolResult = {
   [key: string]: unknown;
 };
 
-export const CATALOGUE_TTL_MS = 10 * 60 * 1000;
+const CATALOGUE_TTL_MS = 10 * 60 * 1000;
 
 const catalogues = new Map<string, { at: number; catalogue: AppCatalogue }>();
 

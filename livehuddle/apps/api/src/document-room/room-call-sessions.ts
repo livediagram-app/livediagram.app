@@ -89,7 +89,7 @@ export async function noteCallSession(
 // guest by their collab key (the api derived it from their guest id, so their tabs are one), a link visitor by the
 // connection, never by the key their browser's own secret gave (visitors sharing one secret would be one person,
 // never charged, and one visitor with many secrets would be many).
-export function callPersonOf(session: SessionAttachment): string {
+function callPersonOf(session: SessionAttachment): string {
   const ownKey = session.collabKey && !session.keyMinted && !session.keyVisitor;
   if (ownKey && session.account) return session.collabKey!;
   return unverifiedPerson(ownKey ? session.collabKey! : session.presenceId);

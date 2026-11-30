@@ -12,7 +12,7 @@ import { publishedMediaPath } from './published-media';
 import { siteAddress } from './site-addresses';
 
 /** How long the edge and a browser keep a picture: its page's own lifetime (public-site.ts). */
-export const PUBLISHED_MEDIA_SECONDS = 60;
+const PUBLISHED_MEDIA_SECONDS = 60;
 
 /** A picture answered on its own runs nothing and is not another site's to embed (P35). */
 export const PUBLIC_MEDIA_CSP = "default-src 'none'; style-src 'unsafe-inline'; sandbox";

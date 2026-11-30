@@ -26,7 +26,7 @@ export function reportAppSetting(app: AppId, binding: CatalogueBinding, stored: 
 }
 
 /** The app the settings page was opened for, if any. */
-export function settingsPageApp(): AppId | null {
+function settingsPageApp(): AppId | null {
   if (typeof window === 'undefined') return null;
   return appFromParam(new URLSearchParams(window.location.search).get('app'));
 }

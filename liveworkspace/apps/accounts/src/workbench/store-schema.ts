@@ -115,7 +115,7 @@ CREATE INDEX IF NOT EXISTS wb_token_rooms_until ON wb_token_rooms (until)`;
 
 export type Row = Record<string, unknown>;
 
-export type ReachColumns = { scope: string; item_id: string | null; folder_id: string | null };
+type ReachColumns = { scope: string; item_id: string | null; folder_id: string | null };
 
 export function reachOf(row: ReachColumns): WorkbenchReach {
   if (row.scope === 'workspace')

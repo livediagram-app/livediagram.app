@@ -7,8 +7,6 @@ import { createImageGallery } from '@liveworkspace/workbench/hooks/ui/useImageGa
 import { apiFetchImageDataUrl, apiListImages, apiListPickerImages } from '@/lib/api-client';
 import { isOfflineIdSync } from '@/lib/offline/offline-store';
 
-export type { ImageGallery } from '@liveworkspace/workbench/hooks/ui/useImageGallery';
-
 export const useImageGallery = createImageGallery({
   apiListImages: (ownerId) => apiListImages(ownerId),
   apiListPickerImages: (ownerId, itemId) => apiListPickerImages(ownerId, itemId),

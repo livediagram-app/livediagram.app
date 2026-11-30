@@ -16,7 +16,7 @@ export const TRACKER_FILE_ACCEPT =
 
 export const TRACKER_TOO_BIG = 'That file is too big to import. Imports read files up to 20 MB.';
 
-export type TrackerFileRead =
+type TrackerFileRead =
   { board: TrackerBoard } | { error: string; refusal?: TrackerRefusal['refusal'] };
 
 // The text of a file named `name` as a board, or the sentence saying why it can't be imported (and the refusal, so

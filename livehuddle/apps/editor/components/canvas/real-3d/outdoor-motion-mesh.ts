@@ -29,7 +29,7 @@ import {
 import { FadeInstances } from './fade-instances';
 
 /** The most of each sort drawn at once (ten of every piece in view fit); past it the rest are left out. */
-export const OUTDOOR_CAPACITY = {
+const OUTDOOR_CAPACITY = {
   boxes: 1536,
   leaves: 64,
   rings: 160,

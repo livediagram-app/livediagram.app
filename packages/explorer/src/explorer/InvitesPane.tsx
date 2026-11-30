@@ -26,13 +26,7 @@ const members = (n: number) => `${n} ${n === 1 ? 'member' : 'members'}`;
 // Invites opened signed out, most often from an invitation email by someone with no account yet: never "none", since
 // invitations wait for whoever signs in with the invited address. It says nothing of any invitation itself, and offers
 // Sign In and Create Account, both back here (the host's hrefs name this page).
-export function SignedOutInvites({
-  signInHref,
-  signUpHref,
-}: {
-  signInHref: string;
-  signUpHref?: string;
-}) {
+function SignedOutInvites({ signInHref, signUpHref }: { signInHref: string; signUpHref?: string }) {
   return (
     <EmptyState
       icon={<MailIcon size={28} />}

@@ -16,7 +16,7 @@ import type { AskAiChoice } from './ask-ai-choice';
 import { AlertIcon, KeyIcon, MenuChevronIcon } from './ask-icons';
 import { BUILT_IN_LABEL, builtInDetail, type AskAiView } from './ask-words';
 
-export const ANSWER_WITH_WIDTH_PX = 400;
+const ANSWER_WITH_WIDTH_PX = 400;
 
 const PILL =
   'touch-target relative -ml-1 flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full bg-slate-100 py-1.5 pl-2 pr-2 text-[12.5px] font-semibold text-slate-700 outline-none motion-safe:transition-colors motion-safe:duration-micro hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-brand-500/60 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700';

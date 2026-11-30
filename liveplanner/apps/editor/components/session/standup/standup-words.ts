@@ -14,7 +14,7 @@ export const BLOCKED_CHIPS = [
 ] as const;
 
 // What the cards with no assignee are called.
-export const UNASSIGNED_NAME = 'Unassigned';
+const UNASSIGNED_NAME = 'Unassigned';
 
 export const personName = (person: Pick<ItemPerson, 'name'> | null): string =>
   person ? person.name || 'Someone' : UNASSIGNED_NAME;

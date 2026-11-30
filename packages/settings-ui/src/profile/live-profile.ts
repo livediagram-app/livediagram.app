@@ -9,7 +9,7 @@ import { onProfileSaved } from './profile-events';
 // it from the same host and follows each save, as the Name and Colour editor beside it does.
 
 /** The display name (null: the account's own) and colour (null: Automatic), as the accounts API answers them. */
-export type LiveProfile = { name: string | null; color: string | null };
+type LiveProfile = { name: string | null; color: string | null };
 
 /** The profile as it now is, or null until it is read (and with no host, or when the read fails). */
 export function useLiveProfile(host: ProfileHost | undefined): LiveProfile | null {

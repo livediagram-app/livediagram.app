@@ -41,7 +41,7 @@ export function withTabIcon<T extends Tab>(tab: T, icon: TabIcon | undefined): T
   return { ...tab, icon };
 }
 
-export type IconWriter = (icon: TabIcon | undefined) => void;
+type IconWriter = (icon: TabIcon | undefined) => void;
 
 /** The writer of the open page's icon: one commit, which saves it and tells the room. */
 export function useSetPageIcon(): IconWriter {

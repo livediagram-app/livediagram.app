@@ -31,7 +31,7 @@ const derived = new WeakMap<
   }
 >();
 
-export function sharedCanvasSelection(
+function sharedCanvasSelection(
   input: CanvasSelectionInput,
   elements: Element[],
   selectedId: string | null,

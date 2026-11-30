@@ -24,7 +24,7 @@ const ROOM_H = 1040;
 
 // The wall screen: 800 x 500 (the Screen's 8:5), centred on the back wall. It keeps its size as the room opens out
 // (template-roomy.ts), so it fills most of the wall between the Notice Board and the Timer.
-export const DOCUMENT_ROOM_SCREEN = { width: 800, height: 500 } as const;
+const DOCUMENT_ROOM_SCREEN = { width: 800, height: 500 } as const;
 const SCREEN_X = (ROOM_W - DOCUMENT_ROOM_SCREEN.width) / 2;
 
 // Two rows of six chairs, three either side of a 160 px aisle up from the door, every sitter facing the screen. Drawn

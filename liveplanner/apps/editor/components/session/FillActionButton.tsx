@@ -14,9 +14,7 @@ const TickIcon = lucideGlyph(lucideCheck, 18);
 // The whole press, in and out: the fill, the tick held, the drain.
 export const FILL_IN_MS = 250;
 export const FILL_HOLD_MS = 200;
-export const FILL_DRAIN_MS = 250;
-export const FILL_MS = FILL_IN_MS + FILL_HOLD_MS + FILL_DRAIN_MS;
-// Under reduced motion: how long the tick shows.
+export const FILL_DRAIN_MS = 250; // Under reduced motion: how long the tick shows.
 export const FILL_STILL_MS = 400;
 
 type Phase = 'idle' | 'fill' | 'done' | 'drain';

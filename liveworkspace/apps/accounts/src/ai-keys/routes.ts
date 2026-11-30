@@ -29,14 +29,14 @@ import {
   type AiKeyOwnerKind,
 } from './store.ts';
 
-export type AiKeyDeps = {
+type AiKeyDeps = {
   // The provider check's way out: the global fetch, through providerFetch (tests hand in a fake).
   fetch?: typeof fetch;
   now?: () => number;
 };
 
 /** The providers and their models, as Settings lists them: the one list, @liveworkspace/ai's. */
-export const AI_PROVIDERS = MODEL_PROVIDERS.map((p) => ({
+const AI_PROVIDERS = MODEL_PROVIDERS.map((p) => ({
   id: p.id,
   label: p.name,
   keyPrefix: p.keyPrefix,
@@ -53,7 +53,7 @@ const CHECK_REFUSAL: Partial<Record<ModelFailureKind, [number, string]>> = {
 
 // The most a change's body may be: a key is at most 512 characters, so a few KB is plenty, and a bigger body is
 // refused before it is read.
-export const MAX_AI_KEY_BODY_BYTES = 4096;
+const MAX_AI_KEY_BODY_BYTES = 4096;
 
 /** Whether `parts` is an AI key route (`['ai-key']`, `['teams', id, 'ai-key']`). */
 export const isAiKeyPath = (parts: string[]): boolean =>

@@ -18,18 +18,12 @@ import { appBaseUrl, sendEmail } from '../../email/client';
 import { automationAddressEmail } from '../../email/templates';
 import type { PlanEnv } from '../../types';
 
-export {
-  OPTOUT_TOKEN,
-  addressEmailsToday,
-  claimAddresses,
-  optOutAddress,
-  type AddressClaim,
-} from '@liveworkspace/automations/room';
+export { claimAddresses, optOutAddress, type AddressClaim } from '@liveworkspace/automations/room';
 
 // The one-click door a mail client POSTs to (List-Unsubscribe), and the page the email's link opens.
-export const optOutDoor = (env: PlanEnv, planId: string, token: string): string =>
+const optOutDoor = (env: PlanEnv, planId: string, token: string): string =>
   `${appBaseUrl(env)}/api/email-optout/${encodeURIComponent(planId)}/${token}`;
-export const optOutPage = (env: PlanEnv, planId: string, token: string): string =>
+const optOutPage = (env: PlanEnv, planId: string, token: string): string =>
   `${appBaseUrl(env)}/email-optout?p=${encodeURIComponent(planId)}&t=${token}`;
 
 /** The claimed addresses emailed, one at a time, from liveplanner's own sender with the fixed words and each one's

@@ -28,7 +28,7 @@ export async function readPageSource(
 const FRONT_MATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
 const HEADING = /^#\s+(.*?)\s*#*\s*$/;
 
-export type TitledMarkdown = {
+type TitledMarkdown = {
   title: string | null;
   markdown: string;
   /** The front matter's `cover`: a picture's address, as an export from liveknowledge writes it. */
@@ -59,7 +59,7 @@ export function titleOfMarkdown(source: string): TitledMarkdown {
 export const frontMatterTitle = (front: string): string | null => frontMatterValue(front, 'title');
 
 /** One top-level field of a page's front matter, unquoted; null when it has none or an empty one. */
-export function frontMatterValue(front: string, field: string): string | null {
+function frontMatterValue(front: string, field: string): string | null {
   for (const line of front.split(/\r?\n/)) {
     if (!line.startsWith(`${field}:`)) continue;
     let value = line.slice(field.length + 1).trim();

@@ -11,7 +11,7 @@ import {
 } from '@liveworkspace/ui/dialog-hero';
 
 /** A stack of sheets seen from above their corner, in the accent. */
-export const LAYERS_GLYPH = (
+const LAYERS_GLYPH = (
   <g
     fill="none"
     stroke="var(--hero-accent)"

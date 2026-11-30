@@ -43,7 +43,7 @@ const refusalKey = (l: CallTrackLocator) => `${l.sessionId}|${l.trackName}|${l.t
 const layerOf = (l: SfuWant): CallLayer | undefined =>
   l.trackName === CALL_VIDEO_TRACK_NAME ? (l.layer ?? 'h') : undefined;
 
-export type SfuEvents = {
+type SfuEvents = {
   // Someone's track arrived: by publishing session and track name.
   onTrack: (publisherSessionId: string, trackName: string, stream: MediaStream) => void;
   // A subscription ended (its owner walked away, or it is no longer wanted): stop playing or showing it.

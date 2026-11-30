@@ -20,7 +20,7 @@ import type { ItemUndoStep } from '@/hooks/plan/item-undo-journal';
 import type { PracticeSheetCtx } from './plan-tour-steps';
 
 // The practice budget, typed in as a person would (plan-tour.md's table).
-export const PRACTICE_CELLS: Readonly<Record<string, string>> = {
+const PRACTICE_CELLS: Readonly<Record<string, string>> = {
   A1: 'Category',
   B1: 'Planned',
   C1: 'Actual',

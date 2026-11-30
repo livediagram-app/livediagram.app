@@ -3,7 +3,7 @@
 // input, value and display were the same thing three times.
 import type { ReadCell } from '@liveplanner/agent-verbs';
 
-export type LeanCell = Pick<ReadCell, 'at' | 'input' | 'invalid'> &
+type LeanCell = Pick<ReadCell, 'at' | 'input' | 'invalid'> &
   Partial<Pick<ReadCell, 'value' | 'display'>>;
 
 // Text and numbers read back as typed; a boolean or an empty value never does (TRUE is typed, true worked out).

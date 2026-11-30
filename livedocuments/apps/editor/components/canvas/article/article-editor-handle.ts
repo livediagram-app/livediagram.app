@@ -73,7 +73,7 @@ export function linkAreas(view: EditorView, p: WritingLayout): ArticleLinkArea[]
  * box, so it holds mid-zoom; the zoom only when the writing is not laid out).
  */
 // A top-level block of the writing and its boxes on screen (one per column or page it runs across).
-export type DropBox = {
+type DropBox = {
   pos: number;
   size: number;
   rects: readonly Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'height'>[];

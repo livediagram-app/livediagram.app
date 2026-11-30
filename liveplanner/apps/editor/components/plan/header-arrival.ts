@@ -10,15 +10,15 @@ import { useLayoutEffect, type CSSProperties, type RefObject } from 'react';
 // an element's animation whenever the element is put back in the page, which React does to a widget or chip it
 // reorders; outside the arrival the items have no animation to restart, so only a mount ever plays it.
 
-export const HEADER_ARRIVING_ATTR = 'data-header-arriving';
+const HEADER_ARRIVING_ATTR = 'data-header-arriving';
 
 // How long the header stays marked: the whole cascade (at most the 250 ms ceiling) with room for a first frame that
 // comes late on a heavy board, so a late start is never cut short.
-export const HEADER_ARRIVAL_MS = 600;
+const HEADER_ARRIVAL_MS = 600;
 
 // The beat between two items, set on the row as the cascade step; the shared 100 ms cap still holds, so the row lands
 // within the 250 ms ceiling (docs/specs/004-interface-design/motion.md "Cascades").
-export const HEADER_ARRIVAL_STEP = '25ms';
+const HEADER_ARRIVAL_STEP = '25ms';
 
 export const HEADER_ARRIVAL_CLASS = '[[data-header-arriving]_&]:animate-header-in stagger-enter';
 

@@ -77,7 +77,7 @@ export const askAiOf = (
   settings: Pick<KnowledgeAiSettings, 'builtIn'> | null,
 ): AskAiChoice => (settings && !settings.builtIn ? 'key' : choice);
 
-export const BUILT_IN_LABEL = 'Built-In AI';
+const BUILT_IN_LABEL = 'Built-In AI';
 
 /** Which AI answered a turn, for its card: "Built-In AI", the model's label, or nothing for a turn kept from before
  *  the choice. */

@@ -122,7 +122,7 @@ type WireframeLayoutCategoryId =
   | 'wf-travel'
   | 'wf-watch';
 
-export const WIREFRAME_LAYOUT_CATEGORIES: readonly {
+const WIREFRAME_LAYOUT_CATEGORIES: readonly {
   id: WireframeLayoutCategoryId;
   label: string;
 }[] = [

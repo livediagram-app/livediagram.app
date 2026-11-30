@@ -248,7 +248,7 @@ const segment = (active: boolean) =>
 
 /** This app's items, or every app's: the app's own name ("livediagram") beside All (@liveworkspace/ui AppScopeToggle,
  *  which the Community page draws too). */
-export function FilterToggle() {
+function FilterToggle() {
   const { app, filter, setFilter, kind, renderAppLogo } = useExplorer();
   const { allLabel, showAppFilter } = useHostExtras();
   if (!showAppFilter) return null;
@@ -268,13 +268,13 @@ export function FilterToggle() {
 }
 
 // The telemetry name of a real switch to each layout (`UI / Toggled / <type>`).
-export const VIEW_TOGGLE_TELEMETRY = {
+const VIEW_TOGGLE_TELEMETRY = {
   list: 'ExplorerViewList',
   card: 'ExplorerViewCard',
   details: 'ExplorerViewDetails',
 } as const satisfies Record<ViewMode, ViewModeTelemetry>;
 
-export function ViewToggle({
+function ViewToggle({
   mode,
   onChange,
   modes = VIEW_MODES,

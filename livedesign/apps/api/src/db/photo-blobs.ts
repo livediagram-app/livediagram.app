@@ -11,7 +11,7 @@ import { photoBlobIdsOf, PHOTO_SWEEP_GRACE_MS } from '@livedesign/photo-engine';
 import type { DesignEnv, Env } from '../types';
 
 export const photoBlobKey = (id: string): string => `photo/${id}`;
-export const photoBlobMarkerKey = (blobId: string, designId: string): string =>
+const photoBlobMarkerKey = (blobId: string, designId: string): string =>
   `photo-refs/${blobId}/${designId}`;
 
 export type PhotoBlobMeta = { id: string; type: string; size: number };
@@ -184,9 +184,9 @@ export async function releaseBlobs(
 // The design's part of the photo sweep (docs/specs/031-photo/photo-store.md "Retention"), in its daily upkeep:
 // each tab's refs older than a day that its saved body no longer names go (every ref of a tab that is gone),
 // then the blobs the design no longer holds at all are released. Bounded per run; resumes the next day.
-export const PHOTO_SWEEP_TABS = 200;
+const PHOTO_SWEEP_TABS = 200;
 
-export type PhotoSweepResult = { refs: number; blobs: number };
+type PhotoSweepResult = { refs: number; blobs: number };
 
 export async function sweepDesignPhotoBlobs(
   env: DesignEnv,

@@ -24,7 +24,7 @@ import {
   type LabelFrame,
 } from '@liveworkspace/workbench/components/canvas/lane-title-frame';
 
-export type LaneTitle = {
+type LaneTitle = {
   // Where the label lays out (and, upright, turns), or null when the element is no lane or its title is a band's.
   frame: LabelFrame | null;
   // The label as shown: a plain across title at rest arrives laid out in whole words, one line per line.

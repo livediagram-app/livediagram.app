@@ -30,11 +30,11 @@ import { useFirstRun } from '../welcome/context';
 import { HomeWelcome } from '../welcome/HomeWelcome';
 import { useThisBrowserItems } from './ThisBrowser';
 
-export const HOME_SHARED = 4;
+const HOME_SHARED = 4;
 // Recent with this browser's own items merged in.
 const HOME_RECENT_MAX = JUMP_BACK_IN_PER_GROUP;
 
-export const HOME_COPY = {
+const HOME_COPY = {
   sharedRecently: 'Shared With You Recently',
   seeMore: 'See More',
   seeAll: 'See All',
@@ -249,7 +249,7 @@ export function HomePane({ hero }: { hero: boolean }) {
  * across the width (the timeline alone, or a lone panel or panel stack). Narrower, every layout is one column, in the
  * order the sections are written.
  */
-export type HomeLayout = 'rail' | 'split' | 'single';
+type HomeLayout = 'rail' | 'split' | 'single';
 
 export function homeLayout(shown: {
   timeline: boolean;

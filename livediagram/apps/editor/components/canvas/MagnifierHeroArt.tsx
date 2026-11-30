@@ -10,7 +10,7 @@ import {
 } from '@liveworkspace/ui/dialog-hero';
 
 /** A magnifying glass with a plus, in the accent. */
-export const MAGNIFIER_GLYPH = (
+const MAGNIFIER_GLYPH = (
   <g
     fill="none"
     stroke="var(--hero-accent)"

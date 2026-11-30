@@ -55,8 +55,8 @@ export const createLabel = (count: number): string =>
 
 export const UNDO_NOTE = 'Pages are made twenty at a time; Undo takes back the last twenty.';
 
-export type SetupNextStep = 'ai-settings' | 'try-again' | 'none';
-export type SetupFailureWords = { title: string; text: string; step: SetupNextStep };
+type SetupNextStep = 'ai-settings' | 'try-again' | 'none';
+type SetupFailureWords = { title: string; text: string; step: SetupNextStep };
 
 const MODEL_KINDS = new Set([
   'bad-key',

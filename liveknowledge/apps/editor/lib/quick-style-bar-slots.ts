@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { AppearanceRowItem } from '@liveworkspace/workbench/components/canvas/AppearanceRowList';
 
-export type QuickStyleBarSlot = { el: HTMLElement; named: boolean };
+type QuickStyleBarSlot = { el: HTMLElement; named: boolean };
 
 const slots = new Map<string, QuickStyleBarSlot>();
 // Screen px the bar takes beside a page's title bar (its width and the gap), by page.
@@ -67,7 +67,7 @@ export function useQuickStyleBarRoom(pageId: string): number {
 
 /** On a phone, the selection's Quick Style rows for its page's Appearance sheet (docs/specs/008-canvas/
  *  quick-style-panel.md "On a phone, in Appearance"), and how to open one's own sheet. */
-export type QuickStylePhoneRows = {
+type QuickStylePhoneRows = {
   rows: readonly AppearanceRowItem<string>[];
   open: (id: string) => void;
 };

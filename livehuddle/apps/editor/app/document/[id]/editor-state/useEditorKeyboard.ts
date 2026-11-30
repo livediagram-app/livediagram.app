@@ -127,5 +127,3 @@ export function useEditorKeyboard({
     view: {},
   };
 }
-
-export type EditorKeyboardSlice = ReturnType<typeof useEditorKeyboard>;

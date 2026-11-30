@@ -23,7 +23,7 @@ export function focusLightDomes(elements: readonly Element[]): FocusLightPlace[]
   return out;
 }
 
-export function useSceneFocusLights(
+function useSceneFocusLights(
   engineRef: RefObject<Real3DEngine | null>,
   pieceBase: readonly Element[],
 ): void {

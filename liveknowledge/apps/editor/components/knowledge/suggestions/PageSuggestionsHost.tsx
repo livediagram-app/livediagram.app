@@ -22,7 +22,7 @@ import { usePageSuggestions } from './usePageSuggestions';
 const SUGGESTION_PARAM = 'suggestion';
 
 /** The suggestion an address's hash names, if any. */
-export function askedSuggestionOf(hash: string): string | null {
+function askedSuggestionOf(hash: string): string | null {
   const id = new URLSearchParams(hash.replace(/^#/, '')).get(SUGGESTION_PARAM);
   return id && /^[\w-]{1,64}$/.test(id) ? id : null;
 }

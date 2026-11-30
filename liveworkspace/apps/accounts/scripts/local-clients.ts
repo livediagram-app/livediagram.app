@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 
 export const LOCAL_RESOURCE = 'http://localhost/api';
 
-export interface LocalClient {
+interface LocalClient {
   // The app's site id, as @liveworkspace/sites spells it.
   app:
     | 'livediagram.app'

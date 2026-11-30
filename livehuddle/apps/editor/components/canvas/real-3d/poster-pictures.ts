@@ -14,7 +14,7 @@ import { wakeSceneFrames } from './frame-end';
 export const POSTER_TEXTURE_EDGE = 1024;
 
 /** Reads a picture's bytes as a URL to decode, and gives one back once decoded. */
-export type PosterPictureLoader = {
+type PosterPictureLoader = {
   load: (imageId: string, maxEdge: number) => Promise<string | null>;
   release: (url: string) => void;
 };

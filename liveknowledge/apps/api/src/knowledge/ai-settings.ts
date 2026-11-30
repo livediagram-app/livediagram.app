@@ -63,7 +63,7 @@ export async function readAiSettings(
   };
 }
 
-export type KeyOutcome = 'stored' | 'unavailable' | 'invalid' | 'invalid-provider';
+type KeyOutcome = 'stored' | 'unavailable' | 'invalid' | 'invalid-provider';
 
 /** Seal and store the key with its provider. No provider sent: the one already stored. Another provider than the
  *  stored one replaces the key and forgets the model, in the same transaction. `unavailable`: this deployment has
@@ -101,7 +101,7 @@ export async function storeAiModel(env: DocumentEnv, model: unknown): Promise<bo
   return true;
 }
 
-export type OpenedAi = { provider: KeyProviderId; apiKey: string; model: string };
+type OpenedAi = { provider: KeyProviderId; apiKey: string; model: string };
 
 /** The key in plain form with its provider and model, for a call; `no-secret`, `no-key` or `unreadable` when no
  *  model can be called. */
@@ -126,7 +126,7 @@ export async function openAi(
 /** Whose request may reach a shared key (search-and-ask.md "Which key answers"): a signed-in person's own, with their
  *  access token, in the knowledgebase's team. An API token, a workbench session, a guest and a link visitor have no
  *  asker: they get the knowledgebase's key or built-in AI. */
-export type AiAsker = { accessToken: string; teamId: string | null };
+type AiAsker = { accessToken: string; teamId: string | null };
 
 export function askerOf(
   ctx: Pick<RouteContext, 'accountUserId' | 'token' | 'workbench' | 'bearer'>,
@@ -137,11 +137,11 @@ export function askerOf(
 }
 
 /** The shared key's door (tests hand in a stand-in). */
-export type SharedKeyDoor = typeof aiKeyFor;
+type SharedKeyDoor = typeof aiKeyFor;
 
-export type AiSource = 'knowledgebase' | 'team' | 'personal';
-export type AppliedAi = OpenedAi & { source: AiSource };
-export type AiUnavailable =
+type AiSource = 'knowledgebase' | 'team' | 'personal';
+type AppliedAi = OpenedAi & { source: AiSource };
+type AiUnavailable =
   | 'no-secret'
   | 'no-key'
   | 'unreadable'
@@ -190,7 +190,7 @@ export async function applyingAi(
 
 /** The answers refused in words rather than passed to built-in AI: a key that is kept but does not open, and accounts
  *  that could not say whose key applies. */
-export type AiRefusal = Exclude<AiUnavailable, 'no-secret' | 'no-key'>;
+type AiRefusal = Exclude<AiUnavailable, 'no-secret' | 'no-key'>;
 export const isAiRefusal = (ai: AppliedAi | AiUnavailable | 'chosen'): ai is AiRefusal =>
   ai === 'unreadable' ||
   ai === 'team-unreadable' ||

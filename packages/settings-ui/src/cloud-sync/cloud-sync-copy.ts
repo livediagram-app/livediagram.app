@@ -25,8 +25,7 @@ export type DriveConnectState = {
   returned: boolean;
 };
 
-export const DRIVE_NOT_SYNCED_YET = 'Not synced yet';
-export const DRIVE_CONNECT_FAILED = 'Couldn’t reach Google. Check your connection and try again.';
+const DRIVE_NOT_SYNCED_YET = 'Not synced yet';
 export const DRIVE_CONNECT_CANCELLED = 'Connection cancelled. Connect whenever you’re ready.';
 export const DRIVE_OFFLINE = 'Can’t reach Google Drive. Trying again automatically.';
 export const DRIVE_NEEDS_RECONNECT = 'Google Drive needs reconnecting. Your files are safe.';
@@ -56,16 +55,16 @@ const DRIVE_JUST_NOW_MS = 15_000;
 const DRIVE_UNDER_A_MINUTE_MS = 60_000;
 export const DRIVE_SINCE_STEPS_MS = [DRIVE_JUST_NOW_MS, DRIVE_UNDER_A_MINUTE_MS] as const;
 
-export function driveSince(at: number, now: number): string {
+function driveSince(at: number, now: number): string {
   const ago = now - at;
   if (ago < DRIVE_JUST_NOW_MS) return 'just now';
   if (ago < DRIVE_UNDER_A_MINUTE_MS) return '< 1 min ago';
   return relativeSince(at, now);
 }
 
-export type DriveSyncPhase = 'not-connected' | 'connected' | 'attention';
+type DriveSyncPhase = 'not-connected' | 'connected' | 'attention';
 
-export function driveSyncPhase(row: DriveRowConnection): DriveSyncPhase {
+function driveSyncPhase(row: DriveRowConnection): DriveSyncPhase {
   if (row.kind === 'connected') {
     return row.connection.status === 'needs_reconnect' ? 'attention' : 'connected';
   }
@@ -117,12 +116,12 @@ export function driveStatusOptions(
   }
 }
 
-export type DriveProblemAction = 'reconnect' | null;
+type DriveProblemAction = 'reconnect' | null;
 
 /** The second line: only while something is wrong, with what to press. */
-export type DriveProblem = { text: string; action: DriveProblemAction; failed?: true };
+type DriveProblem = { text: string; action: DriveProblemAction; failed?: true };
 
-export type DriveSyncCopy = {
+type DriveSyncCopy = {
   phase: DriveSyncPhase;
   status: DriveStatusText;
   problem: DriveProblem | null;

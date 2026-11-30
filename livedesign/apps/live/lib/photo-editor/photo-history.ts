@@ -5,7 +5,7 @@
 
 import { PHOTO_HISTORY_STEPS } from '@livedesign/photo-engine';
 
-export type PhotoHistoryEntry = { label: string; pageId: string; depth: number };
+type PhotoHistoryEntry = { label: string; pageId: string; depth: number };
 
 export class PhotoHistory {
   private list: PhotoHistoryEntry[] = [];

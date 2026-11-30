@@ -22,7 +22,7 @@ import { leaveAllTeams } from './teams.ts';
 
 export const DELETE_ACCOUNT_PATH = '/delete-account';
 
-export interface DeleteAccountConfig extends CallerConfig {
+interface DeleteAccountConfig extends CallerConfig {
   index?: IndexPurgeConfig;
   // The account's workbench: its store dropped and its rooms closed (workbench/revoke.ts). Never fails the close.
   closeWorkbench?: (userId: string) => Promise<void>;

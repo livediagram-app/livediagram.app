@@ -47,9 +47,9 @@ export type ParsedChangeset = {
   summary: string | null;
 };
 
-export type Refusal = { status: number; body: Record<string, unknown> };
+type Refusal = { status: number; body: Record<string, unknown> };
 
-export type ParseResult = { ok: true; value: ParsedChangeset } | { ok: false; refusal: Refusal };
+type ParseResult = { ok: true; value: ParsedChangeset } | { ok: false; refusal: Refusal };
 
 const REPLACE_SOURCES = ['graph', 'mermaid', 'template', 'elements'] as const;
 const STYLE_FIELDS = ['theme', 'finish', 'font'] as const;

@@ -8,7 +8,7 @@ import { capEvents, spanOf, summaryOf } from './feed-span';
 import type { FeedEvent } from './ics';
 
 // What the calendar app shows the feed as (writeCalendar adds " · liveplanner").
-export const MY_WORK_FEED_NAME = 'My Work';
+const MY_WORK_FEED_NAME = 'My Work';
 
 /** The person's cards as a calendar. `base` is the app's address the links open in. */
 export function myWorkEventsOf(

@@ -1,7 +1,7 @@
 // Telling a mouse wheel from a trackpad's two-finger scroll (docs/specs/008-canvas/avatar-mode.md "The camera"). Pure.
 
 /** What a wheel event carries that tells the two apart; `wheelDeltaY` is the legacy field Chromium and Safari keep. */
-export type WheelLike = {
+type WheelLike = {
   deltaMode: number;
   deltaX: number;
   deltaY: number;

@@ -12,7 +12,7 @@ import { ReadingBookIcon, ReadTickIcon } from './reading-icons';
 import { useRequiredReading } from './useRequiredReading';
 
 /** The banner itself, for its tests. */
-export function RequiredReadingBannerView({
+function RequiredReadingBannerView({
   round,
   askedAt,
   now,

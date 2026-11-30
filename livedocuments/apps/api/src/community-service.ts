@@ -6,11 +6,7 @@
 
 import { communityAppClient } from '@liveworkspace/community/app';
 
-export {
-  communityEnabled,
-  communityOn,
-  communityServiceConfigured,
-} from '@liveworkspace/community/app';
+export { communityOn } from '@liveworkspace/community/app';
 
 export const COMMUNITY_APP = 'livedocuments.app';
 

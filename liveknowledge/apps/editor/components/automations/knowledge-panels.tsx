@@ -27,7 +27,7 @@ import {
 type Props<Step> = ActionPanelProps<Step, ItemUiOutline>;
 
 /** Whether the rule's trigger is about one page, so a run has a page of its own. */
-export function useRunHasPage(): boolean {
+function useRunHasPage(): boolean {
   const trigger = useRuleContext().body?.trigger.kind ?? '';
   return KINDS.trigger(trigger)?.tabbed === true;
 }

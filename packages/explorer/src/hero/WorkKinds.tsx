@@ -13,7 +13,7 @@ import { workTiles, type WorkTile } from './work-kinds';
 /** Where a tile starts its kind: the app's New route with the template, or null for no link. */
 export type TemplateHref = (app: App, template: string, param?: 'structure') => string | null;
 
-export const WORK_KINDS_COPY = { heading: 'What you can make', kits: 'Start a Project' } as const;
+const WORK_KINDS_COPY = { heading: 'What you can make', kits: 'Start a Project' } as const;
 
 /** liveworkspace's Start a Project (010-site/site.md "Start a Project"), from whichever address the Explorer is on. */
 export const kitsUrl = (

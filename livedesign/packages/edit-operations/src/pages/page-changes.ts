@@ -134,7 +134,7 @@ function messageFor(why: PageEditRefusal, tab: Tab, page: Pick<Page, 'kind'>): s
 }
 
 /** Why a page of `kind` cannot join the tab (docs/specs/007-editor/pages-mode.md "One kind a tab"). */
-export function kindNotOffered(tab: Tab, kind: string): string {
+function kindNotOffered(tab: Tab, kind: string): string {
   return `This tab holds ${kindWord(tabPageKind(pagesOf(tab)))} pages: every page of a tab is one kind. Put ${kind} pages in a tab of their own (add_tab).`;
 }
 

@@ -14,7 +14,7 @@ import {
   STRIP_TINT_BUTTON,
 } from '@/components/chrome/toolbar-surface';
 
-export type SegmentTone = 'rest' | 'live' | 'warn' | 'muted' | 'hand';
+type SegmentTone = 'rest' | 'live' | 'warn' | 'muted' | 'hand';
 
 /** Whether the call group names its buttons: on a desktop, never on a phone (CallDock; owner 2026-11-07). */
 export const CallNames = createContext(false);

@@ -13,7 +13,7 @@ export type TemplateKit = {
   vote?: string;
 };
 
-export type TemplateNote = { note: string; kit?: TemplateKit };
+type TemplateNote = { note: string; kit?: TemplateKit };
 
 const NOTES: Readonly<Record<TemplateKind, TemplateNote | null>> = {
   // The blanks start from nothing, so they say nothing.

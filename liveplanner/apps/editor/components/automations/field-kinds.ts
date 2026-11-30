@@ -4,7 +4,7 @@
 
 import type { AutomationFieldOp } from '@liveplanner/items';
 
-export type FieldClass = 'text' | 'number' | 'date' | 'list' | 'choice' | 'flag';
+type FieldClass = 'text' | 'number' | 'date' | 'list' | 'choice' | 'flag';
 
 const CLASSES: Readonly<Record<string, FieldClass>> = {
   text: 'text',

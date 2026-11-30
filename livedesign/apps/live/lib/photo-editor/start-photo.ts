@@ -164,7 +164,7 @@ export function startFromPsd(s: PhotoSession, psd: Extract<ReadPicture, { kind: 
 }
 
 // 'white', 'transparent', or a colour's #rrggbb.
-export type BlankFill = string;
+type BlankFill = string;
 
 /** A blank photo: one layer, Background, filled white, a colour, or left transparent. One edit. */
 export function startBlank(s: PhotoSession, width: number, height: number, fill: BlankFill): void {

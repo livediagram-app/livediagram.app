@@ -26,7 +26,6 @@
     "@livehuddle/api-schema": "workspace:*",
     "@livehuddle/avatar": "workspace:*",
     "@livehuddle/document": "workspace:*",
-    "@livehuddle/document-views": "workspace:*",
     "@livehuddle/help-registry": "workspace:*",
     "@livehuddle/telemetry-client": "workspace:*",
     "@livehuddle/template-previews": "workspace:*",

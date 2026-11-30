@@ -22,7 +22,7 @@ import { hungFrame } from '@/lib/real-3d/scene-pieces';
 import type { Real3DEngine } from './useReal3DEngine';
 
 /** Where one sign's lamp and strip sit: the canvas point of each (the model's frame, models/first.ts) and its yaw. */
-export type SignLampPlace = {
+type SignLampPlace = {
   id: string;
   lamp: { x: number; y: number };
   strip: { x: number; y: number };

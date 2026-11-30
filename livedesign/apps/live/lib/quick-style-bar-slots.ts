@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import type { AppearanceRowItem } from '@liveworkspace/workbench/components/canvas/AppearanceRowList';
 
-export type QuickStyleBarSlot = { el: HTMLElement; named: boolean };
+type QuickStyleBarSlot = { el: HTMLElement; named: boolean };
 // Screen px the bar takes beside a page's title bar (its width and the gap), and what it would take with its buttons
 // named (quickStyleBarNamedRoom), which decides whether the title bar names its own. One bar, so one page at a time.
 export type QuickStyleBarRoom = { pageId: string; px: number; namedPx: number };

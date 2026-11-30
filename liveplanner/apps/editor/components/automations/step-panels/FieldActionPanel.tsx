@@ -33,7 +33,7 @@ type Field = Parameters<typeof startText>[0];
 type PickOutline = Parameters<typeof startText>[1];
 
 /** What Set Field on `field` starts on afresh: a date on Today, a number on 0, any other as startText says. */
-export function startValue(field: Field, outline: PickOutline): AutomationSetValue {
+function startValue(field: Field, outline: PickOutline): AutomationSetValue {
   if (!fieldPick(field, outline)) {
     const cls = fieldClass(field?.kind ?? 'text');
     if (cls === 'date') return { date: { today: 0 } };
@@ -44,7 +44,7 @@ export function startValue(field: Field, outline: PickOutline): AutomationSetVal
 
 /** Whether `value` already suits `field`: the form startValue would give it (a day for a date, a number for a
  *  number), or text for a text field, or one of a field of fixed values' own. */
-export function fitsField(value: AutomationSetValue, field: Field, outline: PickOutline): boolean {
+function fitsField(value: AutomationSetValue, field: Field, outline: PickOutline): boolean {
   if (!field) return false;
   const pick = fieldPick(field, outline);
   if (pick) return 'text' in value && pick.choices.some((c) => c.value === value.text);

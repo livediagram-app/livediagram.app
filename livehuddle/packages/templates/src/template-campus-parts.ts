@@ -29,12 +29,6 @@ export type CampusRoom = Omit<OfficeRoom, 'door'> & {
   // `variant` is the Door's type (docs/specs/009-elements/room-builder.md "Door types"): a glass room's sliding door.
   door: { side: DoorSide; at: number; sign: -1 | 1; reach?: number; variant?: DoorVariant };
 };
-
-// The Room Sign at a campus size: 88 wide (aspect locked, 136 x 72 drawn, so about 47 high), hung inside its room
-// (doorSign).
-export const CAMPUS_SIGN_W = 88;
-export const CAMPUS_SIGN_H = 47;
-
 export const PATH = 64;
 // How far a walk keeps from a wall with doors on it: a strip of lawn either side of each door's path (the width a sign
 // on the lawn once took, kept so every campus's walks stay where they are).
@@ -42,7 +36,7 @@ export const REACH_SIDE = 107;
 export const REACH_END = 72;
 // How far a path's end runs onto the walk it joins, from the walk's near edge: its rounded end on the walk's gravel,
 // its stones (kept back 0.7 of its width from its end) stopping short of the walk's edge.
-export const TUCK = PATH / 2;
+const TUCK = PATH / 2;
 // A path ending on a walk running across it starts or stops this far in from the walk's edge (its cap on the walk,
 // its first stone clear of it).
 export const ONTO = 24;
@@ -126,7 +120,7 @@ export function doorPath(r: CampusRoom): OfficePiece {
  * The Room Sign beside a room's Door, hung inside the room on a wall that stays up in Edit (template-3d-place.ts
  * signInside; docs/specs/009-elements/screen-and-room-sign.md "It hangs inside"), site-relative.
  */
-export function doorSign(r: CampusRoom): OfficePiece {
+function doorSign(r: CampusRoom): OfficePiece {
   const p = signInside(r, r.door);
   return { ...p, x: r.x + p.x, y: r.y + p.y };
 }

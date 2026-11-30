@@ -9,13 +9,10 @@
 import { createItemGrants } from '@liveworkspace/index-client/browser';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 
-export {
-  GRANT_RENEW_BEFORE_MS,
-  type ItemShare as DocumentShare,
-} from '@liveworkspace/index-client/browser';
+export { GRANT_RENEW_BEFORE_MS } from '@liveworkspace/index-client/browser';
 
 // The window global app/pre-hydration-scripts.ts DOCUMENT_GRANT_BOOT_SCRIPT leaves the early grant on.
-export const DOCUMENT_GRANT_BOOT_GLOBAL = '__ldiaGrant';
+const DOCUMENT_GRANT_BOOT_GLOBAL = '__ldiaGrant';
 
 const grants = createItemGrants({
   client: () => indexClient,
@@ -36,9 +33,8 @@ export const documentGrant = grants.grant;
 /** The held grant, synchronously, while it has not lapsed: for the unload flush, which cannot wait for a request. */
 export const heldDocumentGrant = grants.held;
 /** Why the index last refused this document (`password_required`, `password_invalid`, `not_found`, ...), or null. */
-export const documentGrantRefusal = grants.refusal;
-export const documentGrantRefusalDomains = grants.refusalDomains;
-/** The link to ask for the password through when the document, reopened with no code, needs one, or null. */
+export const documentGrantRefusal =
+  grants.refusal; /** The link to ask for the password through when the document, reopened with no code, needs one, or null. */
 export const documentPasswordLink = grants.passwordLink;
 /** Keeps the open document's grant fresh while it stays open; answers the stop. */
 export const keepDocumentGrantFresh = grants.keepFresh;

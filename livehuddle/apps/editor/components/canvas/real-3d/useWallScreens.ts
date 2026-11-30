@@ -75,7 +75,7 @@ type View = {
  * Lays each slot in the layer on its face's quad as the camera sees it, writing a style only where it changed, and
  * answers the faces it shows (null for none).
  */
-export function laySlots(
+function laySlots(
   layer: HTMLElement,
   faces: Places,
   written: WeakMap<Element, Written>,

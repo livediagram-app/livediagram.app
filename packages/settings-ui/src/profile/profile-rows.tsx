@@ -16,7 +16,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 // edited in place wherever the panel opens (the host's ProfileHost); only sign-in and devices, which are
 // liveworkspace.app's session's, link there from elsewhere.
 
-export const PROFILE_SECTIONS = {
+const PROFILE_SECTIONS = {
   name: 'Name and Colour',
   timeZone: 'Time Zone',
   security: 'Sign-in Methods',
@@ -162,7 +162,7 @@ export function profileRows(section: AccountSection): SettingsRow[] {
 // Delete Account where the host can close the account but draws no row for it (the Explorer on an app's address,
 // liveworkspace/docs/specs/010-site/site.md "Settings", "Your Account"; Work Tracker 1228): the editors' row, its button
 // opening the host's own dialog, which asks for the typed email and the emailed code as it does in the editor.
-export const DELETE_ACCOUNT_DESCRIPTION =
+const DELETE_ACCOUNT_DESCRIPTION =
   'Permanently deletes your liveworkspace account and everything you own in every liveworkspace app.';
 
 function deleteAccountRow(open: () => void): SettingsRow {

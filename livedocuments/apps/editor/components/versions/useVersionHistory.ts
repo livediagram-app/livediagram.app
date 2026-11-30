@@ -26,7 +26,7 @@ import { beginOwnVersionWrite } from '@/lib/own-version-writes';
 export type VersionWho = { ownerId: string; shareCode: string | null };
 
 // How many opened versions' bodies the panel keeps while it is open (spec "Speed").
-export const VERSION_BODY_CACHE = 8;
+const VERSION_BODY_CACHE = 8;
 
 export type VersionList =
   | { state: 'loading' }
@@ -34,7 +34,7 @@ export type VersionList =
   // `retention`: with Pro on, how long the owner's tier keeps automatic versions, as the server answered it.
   | { state: 'ready'; versions: VersionSummary[]; retention?: VersionRetentionInfo | null };
 
-export type VersionBody = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; tab: Tab };
+type VersionBody = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; tab: Tab };
 
 export type RestoreOutcome =
   | { kind: 'restored'; undoVersionId: string }

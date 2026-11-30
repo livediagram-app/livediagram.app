@@ -63,11 +63,6 @@ export class TabTooLargeError extends Error {
   }
 }
 
-// Human-facing names outside the document / tab name cap: folder / theme / API
-// token / OAuth client. Document and tab names are shortened to the far tighter
-// NAME_MAX_LENGTH instead (names.ts, docs/specs/006-document/name-length.md).
-export const MAX_NAME_LEN = 500;
-
 // A document's slide deck (docs/specs/012-collaboration/presentation-mode.md). Slides hold element REFERENCES, never
 // element copies, so a deck stays tiny however large the document is: a few
 // hundred bytes per slide. 256KB is roughly a thousand slides and exists to

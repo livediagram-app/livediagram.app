@@ -29,25 +29,24 @@ import {
   putPageTrust,
   replacePageIndex,
   stableHash,
-  writingText,
   type KnowledgeFields,
   type SqlStatement,
 } from '@liveknowledge/knowledge';
 
 /** Pages one write settles inside its own transaction; more than this (an import, a restore of a whole
  *  knowledgebase) are left to the alarm, in batches, so no save holds a transaction for 500 pages. */
-export const SETTLE_INLINE_MAX = 12;
+const SETTLE_INLINE_MAX = 12;
 /** Pages the alarm settles a turn. At 123 passages a page (100,000 characters) that is about 3,000 rows written. */
-export const SETTLE_BATCH = 12;
+const SETTLE_BATCH = 12;
 /** A page whose tab cannot be read is tried this many times, then left out of the index until its next write. */
-export const SETTLE_MAX_TRIES = 3;
+const SETTLE_MAX_TRIES = 3;
 
 const run = (sql: ItemSql, statement: SqlStatement) =>
   sql.exec(statement.sql, ...statement.params).toArray();
 
 /** The writing of a page: its articles' blocks in the order their pages run. A page holds one article; a tab that
  *  holds more (an import from livedocuments) is read whole. */
-export function pageBlocks(tab: Tab): ArticleBlock[] {
+function pageBlocks(tab: Tab): ArticleBlock[] {
   // The saved writing: a draft is never indexed, linked or trusted (docs/specs/030-knowledgebase/editing.md).
   const written = savedArticlesOf(tab);
   const seen = new Set<string>();
@@ -63,7 +62,7 @@ export function pageBlocks(tab: Tab): ArticleBlock[] {
   return blocks;
 }
 
-export type PageSource = {
+type PageSource = {
   tab: string;
   title: string;
   blocks: ArticleBlock[];
@@ -79,11 +78,10 @@ export function pageSourceOf(tab: string, title: string, data: string): PageSour
 
 // When the page was verified, and nothing else: the Review Period is the knowledgebase's, bound to each read, so
 // changing it settles no page.
-export const trustHashOf = (fields: KnowledgeFields): string => `${fields.verifiedAt ?? ''}`;
+const trustHashOf = (fields: KnowledgeFields): string => `${fields.verifiedAt ?? ''}`;
 
 // `indexed-trust`: the writing was indexed anew and the page's verification changed with it.
-export type SettledPage =
-  'indexed' | 'indexed-trust' | 'trust' | 'unchanged' | 'removed' | 'unreadable';
+type SettledPage = 'indexed' | 'indexed-trust' | 'trust' | 'unchanged' | 'removed' | 'unreadable';
 
 /** A page whose writing was indexed anew, with its passages' hashes as they stood before (for the conflict check's
  *  probes: conflicts.ts `conflictProbes`). Read for every knowledgebase, since built-in AI checks one with no key
@@ -181,20 +179,8 @@ export function settlePage(sql: ItemSql, tab: string, indexed?: IndexedPage[]): 
   return writingChanged ? (trustChanged ? 'indexed-trust' : 'indexed') : 'trust';
 }
 
-/** The writing of a stored page as text (no Markdown syntax), for the print Verify keeps and its comparison. */
-export function storedWritingText(sql: ItemSql, tab: string): string | null {
-  const row = sql.exec('SELECT name, data FROM tabs WHERE id = ?', tab).toArray()[0] as
-    { name: string; data: string } | undefined;
-  if (!row) return null;
-  try {
-    return writingText({ blocks: pageSourceOf(tab, row.name, row.data).blocks });
-  } catch {
-    return null;
-  }
-}
-
 /** `trust` counts the pages whose verification changed. */
-export type Settled = {
+type Settled = {
   pages: number;
   indexed: IndexedPage[];
   queued: number;
@@ -245,7 +231,7 @@ export function settleQueued(sql: ItemSql, limit = SETTLE_BATCH): Settled {
 export const hasQueuedPages = (sql: ItemSql): boolean =>
   sql.exec('SELECT 1 AS queued FROM knowledge_dirty WHERE queued = 1 LIMIT 1').toArray().length > 0;
 
-export type KnowledgeIndexEvents = {
+type KnowledgeIndexEvents = {
   /** Pages were left for the alarm. */
   onQueued?: () => void;
   /** These pages' writing was indexed anew (a conflict check may follow). */

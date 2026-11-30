@@ -44,7 +44,7 @@ const MIN_TILE_PORTRAIT = 112;
 const TILE_GAP = 8;
 const TILE_PAD = 12;
 
-export type LayoutGalleryProps = {
+type LayoutGalleryProps = {
   page: LaidOutPage;
   onApply: (layout: PageLayoutId) => void;
   // Shows a layout on the page while its tile is hovered or focused; null takes it away.

@@ -14,8 +14,7 @@ import { choicePicture } from './option-pictures';
 /** What the footer shows for a pointed-at control. */
 export type Pointed = { name: string; text: string; shortcut?: string | undefined } | null;
 
-export const guideLine = (guide: string, label: string): string =>
-  OPTION_GUIDES[guide]?.blurb ?? label;
+const guideLine = (guide: string, label: string): string => OPTION_GUIDES[guide]?.blurb ?? label;
 
 export function FlyoutSection({ title, children }: { title: string; children: ReactNode }) {
   return (

@@ -17,8 +17,8 @@ export async function preloadSubscriptionPanel(): Promise<void> {
   await load();
 }
 
-export const TEAMS_SECTION = 'Your Teams';
-export const USAGE_SECTION = 'Your Usage';
+const TEAMS_SECTION = 'Your Teams';
+const USAGE_SECTION = 'Your Usage';
 
 export const SUBSCRIPTION_SECTION_NOTES: Readonly<Record<string, SettingsSectionNote>> = {
   [TEAMS_SECTION]: {

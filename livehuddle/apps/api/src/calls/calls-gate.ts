@@ -8,7 +8,7 @@ import type { Env } from '../types';
 import { callsMode } from './calls-mode';
 
 /** Open, with the switch's mode (`on` or `audio-only`); or shut, and why. */
-export type CallsGate =
+type CallsGate =
   { open: true; mode: 'on' | 'audio-only' } | { open: false; reason: CallsOffReason };
 
 /** Whether the Realtime app and the TURN key are both configured. */

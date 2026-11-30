@@ -8,7 +8,7 @@ import { toCsv } from '@liveworkspace/api-kit/csv';
 
 export { toCsv };
 
-export const NAME_MAX = 80;
+const NAME_MAX = 80;
 
 // oxlint-disable-next-line no-control-regex -- characters no file system takes in a name, and control characters
 const UNSAFE = /[\\/:*?"<>|\u0000-\u001f\u007f]+/g;

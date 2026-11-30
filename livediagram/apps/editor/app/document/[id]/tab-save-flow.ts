@@ -23,7 +23,7 @@ export type SaveRoom = {
 // The save's ops, derived at the snapshot, and (with `writes`) the elements they write held from that moment
 // until the room sequences them (own-element-writes.ts), so a peer's update of one of them that the room ordered
 // first is not shown over ours. Taken when the snapshot is, not when a queued save gets to run.
-export type PreparedTabSave = { ops: RoomOp[]; release: (() => void) | null };
+type PreparedTabSave = { ops: RoomOp[]; release: (() => void) | null };
 
 export function prepareTabSave(
   before: Tab | undefined,

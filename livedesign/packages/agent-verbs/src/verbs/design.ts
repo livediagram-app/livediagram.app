@@ -7,17 +7,17 @@ import { listAllDesigns, searchDesigns, type FoundDesign } from '../find-designs
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
 import { columns, day, designOf, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, moreLine } from './shared';
 
-export const listedDesign = z.object({
+const listedDesign = z.object({
   ref: z.string(),
   id: z.string(),
   name: z.string(),
   library: z.string(),
   updated: z.string(),
 });
-export type ListedDesign = z.infer<typeof listedDesign>;
+type ListedDesign = z.infer<typeof listedDesign>;
 
 // The rows `design ls` prints: each design's ref, name, library and last saved day.
-export function designRows(
+function designRows(
   found: readonly FoundDesign[],
   refs: ReadonlyMap<string, string>,
 ): ListedDesign[] {
@@ -31,7 +31,7 @@ export function designRows(
 }
 
 // A design list as compact lines: an empty list says so, a cut one says how many more.
-export function designListText({
+function designListText({
   designs,
   more,
   query,

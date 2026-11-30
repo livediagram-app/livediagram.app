@@ -27,7 +27,7 @@ export type PortraitRequest = {
 };
 
 /** The device pixels a picture is rendered at, per CSS px, at most (a retina screen's 2). */
-export const PORTRAIT_MAX_RATIO = 2;
+const PORTRAIT_MAX_RATIO = 2;
 /** The side of the renderer's square drawing buffer: the largest picture (the preview card's) fits in it. */
 export const PORTRAIT_BUFFER_PX = 512;
 /** Images kept before the oldest goes: every look tile of every flyout, both genders, with room to spare. */
@@ -41,9 +41,9 @@ export const PORTRAIT_IDLE_RELEASE_MS = 15_000;
 /** The camera's vertical field of view, narrow, so a portrait is not distorted. */
 export const PORTRAIT_FOV_DEG = 20;
 /** The camera turned off straight on, so the figure has depth. */
-export const PORTRAIT_TURN_DEG = 15;
+const PORTRAIT_TURN_DEG = 15;
 /** The camera raised above the figure's middle. */
-export const PORTRAIT_PITCH_DEG = 12;
+const PORTRAIT_PITCH_DEG = 12;
 /** A still's pose settles over this many updates of this many seconds (the arms ease about 0.1 s). */
 export const PORTRAIT_SETTLE_STEPS = 12;
 export const PORTRAIT_SETTLE_DT = 0.05;
@@ -52,7 +52,7 @@ export const PORTRAIT_LOOP_REST_MS = 500;
 /** The ink pass's grade, as a CSS filter on the image (outline-pass.ts: saturation 1.14, contrast 1.07). */
 export const PORTRAIT_GRADE = 'saturate(1.14) contrast(1.07)';
 /** Canvas px per sprite px of a Regular character (Real3DLayer's 60/24 a sprite px, at the Regular scale 1.9). */
-export const CANVAS_PX_PER_SPRITE_PX = (60 / 24) * 1.9;
+const CANVAS_PX_PER_SPRITE_PX = (60 / 24) * 1.9;
 
 /** The device pixel ratio a picture renders at. */
 export function portraitRatio(dpr: number | undefined): number {

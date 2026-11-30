@@ -8,4 +8,4 @@ export const { fakeApi, contextOf, library, tabsOfA } = createFakeApi(
   AGENT_PRODUCT,
   'https://livedesign.app',
 );
-export { DOC_A, DOC_B, DOC_C } from '@liveworkspace/agent-verbs/testing/fake-api';
+export { DOC_A, DOC_C } from '@liveworkspace/agent-verbs/testing/fake-api';

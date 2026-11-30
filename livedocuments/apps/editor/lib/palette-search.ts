@@ -26,7 +26,7 @@ import { isLegacyEmojiIconId } from '@liveworkspace/icons';
 // deliberately: those catalogues are enumerated in full below, so including
 // their single "open the picker" tile would add a duplicate result.
 // A parent row (the Devices row) only opens its elements, which are tiles of their own here.
-export const SHAPE_TILES = PALETTE_TILES.filter(
+const SHAPE_TILES = PALETTE_TILES.filter(
   (t) =>
     !t.parentOf &&
     t.action.type === 'shape' &&
@@ -37,7 +37,7 @@ export const SHAPE_TILES = PALETTE_TILES.filter(
 // One shape tile as a search item. Also read by the whiteboard's More shapes
 // search (lib/whiteboard-shape-catalogue.ts), so both searches find a shape by
 // the same words.
-export function shapeTileSearchItem(tile: PaletteTileDef) {
+function shapeTileSearchItem(tile: PaletteTileDef) {
   const action = tile.action as {
     type: 'shape';
     kind: ShapeKind;

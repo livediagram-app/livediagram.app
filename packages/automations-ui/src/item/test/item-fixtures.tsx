@@ -230,7 +230,7 @@ export const WEBHOOKS = [
 // The person's Recent across the apps (a step in another app's picker), one of them only viewed.
 const recent = (id: string, app: string, title: string, access = 'edit') =>
   ({ id, app, title, access, updatedAt: Date.UTC(2026, 10, 20), lastOpenedAt: null }) as never;
-export const RECENT = [
+const RECENT = [
   recent('p1', 'liveplanner', 'Launch Board'),
   recent('p2', 'liveplanner', 'Finance Plan', 'view'),
   recent('k1', 'liveknowledge', 'Handbook'),
@@ -238,7 +238,7 @@ export const RECENT = [
   recent('x1', 'livedocuments', 'Release Notes'),
 ];
 // What each target offers the step's pickers.
-export const TARGETS: Readonly<Record<string, unknown>> = {
+const TARGETS: Readonly<Record<string, unknown>> = {
   p1: {
     app: 'liveplanner',
     title: 'Launch Board',

@@ -26,7 +26,7 @@ export function infraUpdateOffered(tab: Pick<Tab, 'sources' | 'locked'>, level: 
   return level === 'edit' && !tab.locked && tabSourcesOf(tab) !== null;
 }
 
-export type InfraUpdateCounts = {
+type InfraUpdateCounts = {
   added: number;
   removed: number;
   kept: number;
@@ -61,7 +61,7 @@ export function infraUpdateOutcome(
   };
 }
 
-export type InfraSummary = {
+type InfraSummary = {
   // The skipped keys as one line (`vars, observability (2)`), and how many distinct keys it names.
   skippedLine: string;
   skippedKeys: number;

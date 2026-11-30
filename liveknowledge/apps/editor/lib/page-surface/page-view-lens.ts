@@ -30,7 +30,7 @@ import {
 import type { NarrowLayout, PageViewState } from './page-view-store';
 
 /** The least column the narrow view draws, canvas px: narrower than any phone leaves. */
-export const PAGE_VIEW_MIN_COLUMN = 120;
+const PAGE_VIEW_MIN_COLUMN = 120;
 
 /** The room the narrow view takes off each side of a column whose page has margin notes, canvas px: a phone's side
  *  room (20) is narrower than a marker and its assignee badge, so the column gives this much on each side for both

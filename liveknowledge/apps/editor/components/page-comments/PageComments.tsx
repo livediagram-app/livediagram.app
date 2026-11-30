@@ -20,7 +20,7 @@ import type { PageNote } from '@/lib/page-notes/page-notes';
 
 const PlusIcon = lucideGlyph(lucidePlus, 14);
 
-export type PageCommentsViewProps = {
+type PageCommentsViewProps = {
   status: 'loading' | 'ready' | 'failed';
   threads: readonly PageThread[];
   canWrite: boolean;

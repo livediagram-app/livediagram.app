@@ -1,6 +1,6 @@
 import type { Browser, Locator, Page } from '@playwright/test';
 import { documentHeaders, enableDebugLogs, expect, markModeToursSeen } from '../fixtures';
-import { newKnowledgebase, openPageId, titleOf } from '../knowledgebase';
+import { newKnowledgebase, titleOf } from '../knowledgebase';
 import { freshUserId, installSession, type StubUser } from './session';
 
 // What the signed-in knowledgebase specs share (docs/specs/003-system-architecture/e2e-smoke.md "Signed-in specs"): a
@@ -142,5 +142,3 @@ export async function saveKey(
   });
   expect(res.ok(), `saving the key: ${res.status()}`).toBe(true);
 }
-
-export { openPageId };

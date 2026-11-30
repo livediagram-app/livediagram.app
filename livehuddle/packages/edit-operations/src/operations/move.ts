@@ -10,7 +10,7 @@ import { type EditState, writeFields } from '../state';
 import type { MoveOperation } from '../types';
 
 // The bounding box of boxed elements, or null when none is boxed.
-export function boundsOf(
+function boundsOf(
   els: readonly Element[],
 ): { x: number; y: number; width: number; height: number } | null {
   const boxes = els.flatMap((el) => {

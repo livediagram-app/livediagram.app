@@ -8,7 +8,7 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
 // computer, the tab's name, so its width is measured rather than assumed. In the dock's own CSS pixels: the dock
 // draws at the toolbar UI scale (`scale`), so a screen length is divided by it. Null until measured (and where there
 // is no card), when the dock's class fallbacks hold.
-export const MENU_CARD_GAP_PX = 8;
+const MENU_CARD_GAP_PX = 8;
 
 export function menuCardClearance(card: DOMRect, container: DOMRect, scale: number): number {
   return (card.right - container.left + MENU_CARD_GAP_PX) / (scale > 0 ? scale : 1);

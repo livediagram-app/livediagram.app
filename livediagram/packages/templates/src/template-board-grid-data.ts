@@ -5,7 +5,7 @@
 import type { TemplateKind } from './templates';
 
 // A panel's colour family, by the retro kit's names (RETRO_HUES in template-retro-kit.ts).
-export type BoardGridHue =
+type BoardGridHue =
   'green' | 'rose' | 'violet' | 'sky' | 'orange' | 'blue' | 'lime' | 'amber' | 'teal' | 'slate';
 
 export type BoardGridPanel = {

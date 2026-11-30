@@ -17,7 +17,6 @@ import {
 import { IconPrims } from '@/components/primitives/icon-glyph';
 
 export {
-  NOOP,
   TileLabel,
   useSpeedRowGate,
   withNone,

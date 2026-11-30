@@ -222,7 +222,7 @@ export function FlashcardFooter({
 
 // Screen px in from an infographic page's bottom-right corner to its nav, at any zoom. Inside the page, as a card's is:
 // under it, the nav fell on the bottom-right cluster's row, which the framed page sits just above.
-export const PAGE_STACK_NAV_INSET = 10;
+const PAGE_STACK_NAV_INSET = 10;
 
 /** An infographic (or stacked slide) page's Previous, "Page 3 of 10" ("Slide 3 of 10") and Next: inside the page in front's bottom-right corner,
  *  held at one screen size (as the title bar is) so it reads and presses alike at any zoom. */

@@ -28,7 +28,7 @@ import { OptionToggle } from './photo-controls';
 const OpenIcon = lucideGlyph(lucideImagePlus, 16);
 const CloseIcon = lucideGlyph(lucideX, 14);
 
-export const BLANK_PRESETS: readonly { name: string; width: number; height: number }[] = [
+const BLANK_PRESETS: readonly { name: string; width: number; height: number }[] = [
   { name: 'HD', width: 1920, height: 1080 },
   { name: '4K', width: 3840, height: 2160 },
   { name: 'Square', width: 1080, height: 1080 },

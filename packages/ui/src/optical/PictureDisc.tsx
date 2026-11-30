@@ -19,7 +19,7 @@ export type PictureDiscProps = GlyphDiscProps & {
 
 // Pictures that failed to load on this page: their avatars stay on the initials for the rest of the page's life
 // rather than asking again. Bounded, the oldest let go first.
-export const PICTURE_FAILURES_MAX = 500;
+const PICTURE_FAILURES_MAX = 500;
 const failed = new Set<string>();
 const failedListeners = new Set<() => void>();
 let failedVersion = 0;

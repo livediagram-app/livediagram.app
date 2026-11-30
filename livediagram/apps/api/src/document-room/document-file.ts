@@ -34,7 +34,7 @@ import {
 } from './document-content';
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
 
-export const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.livediagram;
+const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.livediagram;
 
 // ---------- Export ------------------------------------------------------------------------------------------------
 
@@ -92,7 +92,7 @@ export async function exportDocumentFile(
 // placement grants travel: the file names images, it holds no right to serve them.
 export type DocumentFileContent = { presentation: string | null; copy: DocumentCopy };
 
-export type DocumentFileRead =
+type DocumentFileRead =
   { ok: true; content: DocumentFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
 
 // The fields a tab read adds beside the body (tab-row.ts rowToTab), which a file the CLI wrote carries; the body

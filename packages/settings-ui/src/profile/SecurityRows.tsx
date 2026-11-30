@@ -132,7 +132,7 @@ const LINK_REFUSALS: Record<string, string> = {
 };
 
 /** The refusal Google's way back named, read once (and taken off the address, so a reload doesn't say it again). */
-export function linkRefusalOnReturn(): string | null {
+function linkRefusalOnReturn(): string | null {
   if (typeof window === 'undefined') return null;
   const url = new URL(window.location.href);
   const code = url.searchParams.get('error');

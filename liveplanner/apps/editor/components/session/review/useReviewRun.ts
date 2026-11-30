@@ -36,10 +36,8 @@ import {
   latestFeedback,
 } from './review-feedback';
 
-export type ReviewRun = ReturnType<typeof useReviewRun>;
-
 // What a follow-up is made of: the card it comes from, its title and its type.
-export type FollowUpInput = { from: Item; title: string; typeId: string };
+type FollowUpInput = { from: Item; title: string; typeId: string };
 
 export function useReviewRun({
   tabId,

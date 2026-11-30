@@ -31,7 +31,7 @@ import {
   type SwatchOverrides,
 } from '@liveworkspace/workbench/lib/swatch-overrides';
 
-export type QuickStyleTarget = ShapeElement | ArrowElement | TextElement;
+type QuickStyleTarget = ShapeElement | ArrowElement | TextElement;
 type QuickSectionId =
   'stroke' | 'background' | 'textColour' | 'width' | 'style' | 'textAlign' | 'iconAlign';
 export type QuickSwatchValue = 0 | QuickSwatchSlot;
@@ -85,7 +85,7 @@ export function isQuickStyleTarget(el: Element): el is QuickStyleTarget {
   return (el.type === 'shape' || el.type === 'arrow' || el.type === 'text') && el.locked !== true;
 }
 
-export function supportsQuickSection(el: QuickStyleTarget, section: QuickSectionId): boolean {
+function supportsQuickSection(el: QuickStyleTarget, section: QuickSectionId): boolean {
   switch (section) {
     // A chart or a Sankey paints from its palette per datum or node (docs/specs/009-elements/pie-chart.md,
     // docs/specs/009-elements/sankey.md): a stroke or fill swatch would write a colour nothing draws.

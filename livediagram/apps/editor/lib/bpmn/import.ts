@@ -11,7 +11,7 @@ import { BpmnRefused, readBpmn } from './read';
 
 export const BPMN_REPORT_SUBTITLE = "Here's how your BPMN came across.";
 
-export type BpmnImport =
+type BpmnImport =
   { ok: true; elements: Element[]; tally: BpmnTally } | { ok: false; error: string };
 
 /** The file's first diagram as elements; a refusal's message when it can't be read. */

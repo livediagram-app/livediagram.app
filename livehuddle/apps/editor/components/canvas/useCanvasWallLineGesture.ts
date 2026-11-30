@@ -5,7 +5,7 @@ import { wallLineStartAt, wallReachAt } from '@/lib/wall-line-pick';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 
 /** How far (screen px) a press must travel before its release ends the wall: a drag, not a click. */
-export const WALL_DRAG_PX = 6;
+const WALL_DRAG_PX = 6;
 
 type Pt = { x: number; y: number };
 

@@ -12,14 +12,8 @@ import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 type PageBackgroundPreview = { pageId: string; patch: Partial<PageBackground> } | null;
 
-let current: PageBackgroundPreview = null;
+const current: PageBackgroundPreview = null;
 const listeners = createListeners();
-
-export function setPageBackgroundPreview(next: PageBackgroundPreview): void {
-  if (current === next) return;
-  current = next;
-  listeners.notify();
-}
 
 export function usePageBackgroundPreview(): PageBackgroundPreview {
   return useSyncExternalStore(

@@ -38,7 +38,7 @@ type Loaded =
   | { status: 'failed' }
   | { status: 'ready'; images: GalleryImage[]; usage: GalleryUsage };
 
-export function formatBytes(n: number): string {
+function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
@@ -86,7 +86,7 @@ export function useGallery(host: GalleryHost | undefined) {
   return { loaded, reload, drop };
 }
 
-export type GalleryState = ReturnType<typeof useGallery>;
+type GalleryState = ReturnType<typeof useGallery>;
 
 /** The Gallery on its own, reading its images itself (the editor panel's compact Gallery). */
 export function GalleryPane({

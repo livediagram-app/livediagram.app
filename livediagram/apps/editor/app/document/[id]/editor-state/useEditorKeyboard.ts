@@ -237,5 +237,3 @@ export function useEditorKeyboard({
     },
   };
 }
-
-export type EditorKeyboardSlice = ReturnType<typeof useEditorKeyboard>;

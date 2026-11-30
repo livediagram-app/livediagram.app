@@ -68,7 +68,7 @@ export type CallMeterState = {
   orphans: { id: string; due: number }[];
 };
 
-export type CallMeterHost = {
+type CallMeterHost = {
   /** The subscription client, or null for a room with no env (a unit test's). */
   client: () => SubscriptionClient | null;
   now: () => number;

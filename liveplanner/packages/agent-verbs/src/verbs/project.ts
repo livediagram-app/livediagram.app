@@ -7,17 +7,17 @@ import { listAllProjects, searchProjects, type FoundProject } from '../find-proj
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
 import { columns, day, projectOf, LIST_DEFAULT_LIMIT, LIST_MAX_LIMIT, moreLine } from './shared';
 
-export const listedProject = z.object({
+const listedProject = z.object({
   ref: z.string(),
   id: z.string(),
   name: z.string(),
   library: z.string(),
   updated: z.string(),
 });
-export type ListedProject = z.infer<typeof listedProject>;
+type ListedProject = z.infer<typeof listedProject>;
 
 // The rows `project ls` prints: each project's ref, name, library and last saved day.
-export function projectRows(
+function projectRows(
   found: readonly FoundProject[],
   refs: ReadonlyMap<string, string>,
 ): ListedProject[] {

@@ -39,10 +39,10 @@ export type SignPerson = { id: string; name: string; color: string; self: boolea
 export type MeetingLive = ScreenLive | SignLive;
 
 /** Knock on a room (docs/specs/012-collaboration/knock.md), or null while you cannot (not walking, no room). */
-export type Knocker = ((roomId: string) => void) | null;
+type Knocker = ((roomId: string) => void) | null;
 
 /** Walk your character into a room (the sign's reader's Walk In), or null while not walking. */
-export type RoomWalker = ((roomId: string) => void) | null;
+type RoomWalker = ((roomId: string) => void) | null;
 
 let pieces = new Map<string, MeetingLive>();
 let knocker: Knocker = null;

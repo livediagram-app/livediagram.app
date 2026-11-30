@@ -22,7 +22,7 @@ const SAND_MUTED = '#d6cfc2';
 const NAME = 'Tandem';
 const SHOP = 'Tandem Cycles';
 const TAG = 'Bikes built for two';
-export const BRAND_BOARD_FACE = 'syne';
+const BRAND_BOARD_FACE = 'syne';
 
 const PAGES = ['Logo', 'Mark and Icons', 'Colours', 'Type', 'On Dark'] as const;
 

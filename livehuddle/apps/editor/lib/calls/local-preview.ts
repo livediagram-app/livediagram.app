@@ -9,7 +9,7 @@ import type { CallMedia, CallSelf } from './calls-store';
 import { CAMERA_CONSTRAINTS } from './media-constraints';
 import { pickScreen } from './screen-picker';
 
-export type PreviewKind = 'camera' | 'screen';
+type PreviewKind = 'camera' | 'screen';
 
 /** The browser's capture calls, unless a test brings its own. */
 export type PreviewCapture = {

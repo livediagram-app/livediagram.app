@@ -22,7 +22,7 @@ export function slotSetup(setup: PlanBoardSetup): PlanBoardSetup {
 
 // How much of the next column shows at a too-narrow slot board's right edge, so it reads as "scroll for more" (blueprint
 // DEFAULTS D59): its columns are sized so whole ones fit and this share of the next peeks in, never under the floor.
-export const SLOT_COLUMN_PEEK = 0.4;
+const SLOT_COLUMN_PEEK = 0.4;
 
 // A slot board's one-unit column width for a body this wide (a column `width` wide takes that many units and the gaps
 // between them): the columns' even share while it is at least SLOT_COLUMN_MIN_PX; narrower, the widest that fits whole

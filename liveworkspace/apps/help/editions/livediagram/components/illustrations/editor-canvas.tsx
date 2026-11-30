@@ -80,7 +80,7 @@ const UNGROUP: readonly Prim[] = [
 ];
 
 /** The element toolbar's width. */
-export const TOOLBAR_W = 160;
+const TOOLBAR_W = 160;
 
 // Each button's glyph and centre from the toolbar's left edge, and the hairlines between its groups.
 const BUTTONS: [readonly Prim[], number][] = [
@@ -130,7 +130,7 @@ export function ElementToolbar({ x, y, title }: { x: number; y: number; title?: 
 }
 
 /** The small-caps chip naming a selection, centred on x with its top at y. */
-export function TitleChip({ x, y, text }: { x: number; y: number; text: string }) {
+function TitleChip({ x, y, text }: { x: number; y: number; text: string }) {
   const w = Math.round(text.length * 5.4 + 12);
   return (
     <g>

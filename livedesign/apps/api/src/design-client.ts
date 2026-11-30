@@ -36,9 +36,9 @@ export type CopySource = { copy: DesignCopy; community: boolean };
 export type CommunityListing = CommunityShareInfo;
 
 // Whoever asked for access, as the index's notice names them.
-export type AccessRequester = { id: string; name: string | null; requestId?: string };
+type AccessRequester = { id: string; name: string | null; requestId?: string };
 
-export type DesignRoomClient = {
+type DesignRoomClient = {
   // The tabs (no bodies) and what the design knows of itself, for a design read.
   outline(): Promise<DesignOutline>;
   // One API request about this design, answered inside its Durable Object by the same handlers as before
@@ -151,7 +151,7 @@ export function designRoom(env: Pick<Env, 'DESIGN_ROOM'>, designId: string): Des
 }
 
 // The DesignRoom RPC surface, by the design id each call names (the room checks it is its own).
-export type DesignRoomRpc = {
+type DesignRoomRpc = {
   outline(designId: string): Promise<DesignOutline>;
   route(designId: string, request: Request, identity: RouteIdentity): Promise<Response>;
   exportImage(designId: string, query: ExportQuery): Promise<ExportResult>;

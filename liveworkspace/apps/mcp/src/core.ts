@@ -540,7 +540,7 @@ function withAppId(
 }
 
 // What a tool does, in a line: its description's first sentence after the "For a ..." opening.
-export function firstSentence(description: string): string {
+function firstSentence(description: string): string {
   const body = description.replace(/^For [^.]*\(\w+\)\.\s*/, '');
   const end = body.search(/[.!?](\s|$)/);
   const sentence = end === -1 ? body : body.slice(0, end + 1);
@@ -566,7 +566,7 @@ export async function appOfTool(
 }
 
 /** Whether an app tool only reads, as its own annotations say. */
-export function isReadOnly(tool: ListedTool): boolean {
+function isReadOnly(tool: ListedTool): boolean {
   return tool.annotations?.readOnlyHint === true;
 }
 

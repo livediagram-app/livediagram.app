@@ -9,8 +9,8 @@ import { showKnowledgeView } from '@/lib/knowledge-ask/knowledge-view';
 import { commitUserPreferences } from '@/lib/user-preferences';
 import { track } from '@/lib/telemetry';
 
-export const HIDE_CONNECT_LABEL = 'Hide Connect MCP';
-export const HIDE_CONNECT_TIP = 'Hide Connect MCP. Settings, Appearance brings it back';
+const HIDE_CONNECT_LABEL = 'Hide Connect MCP';
+const HIDE_CONNECT_TIP = 'Hide Connect MCP. Settings, Appearance brings it back';
 
 // The tabs' trailing button: 24 px (a 44 px target on touch), the tab's ink, its own inset wash on hover and the
 // brand ring on keyboard focus.

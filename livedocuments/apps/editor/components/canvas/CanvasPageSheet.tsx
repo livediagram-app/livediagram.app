@@ -76,7 +76,7 @@ export type PageSheetActions = {
 /** One page's sheet and chrome, from what that page shows alone (canvas-performance.md "A render of the pages
  *  re-renders only the pages it changed"). Every prop is a value or a handle that keeps its identity, so a render of
  *  the row that leaves this page as it was skips it. */
-export type PageSheetProps = {
+type PageSheetProps = {
   page: LaidOutPage;
   // The row's pages (one array per change of the stored pages): an article page's header and footer number it
   // among its article's own.

@@ -22,9 +22,9 @@ import { knowledgeDb, rowsOf, runAll } from './knowledge-db';
 
 const DAY_MS = 86_400_000;
 /** The pages Home lists as recently updated. */
-export const RECENT_PAGES = 8;
+const RECENT_PAGES = 8;
 /** The pages of the caller's own Home lists as due for review. */
-export const OWN_DUE_PAGES = 10;
+const OWN_DUE_PAGES = 10;
 
 /** The pages marked Always in Context, in the tab list's order, each with its size. */
 export async function contextPages(

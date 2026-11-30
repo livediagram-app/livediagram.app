@@ -116,11 +116,7 @@ async function imageSize(file: File): Promise<{ width: number; height: number }>
 // this app's. One in the Trash is marked and has no link (it opens nowhere until restored).
 type WireUse = { id: string; name: string; app?: string; trashed?: boolean };
 
-export function galleryUse(
-  host: AppName,
-  use: WireUse,
-  itemUrl: (id: string) => string,
-): GalleryUse {
+function galleryUse(host: AppName, use: WireUse, itemUrl: (id: string) => string): GalleryUse {
   const app = use.app && isAppName(use.app) ? use.app : host;
   const trashed = use.trashed === true;
   const mark = trashed ? { trashed } : {};

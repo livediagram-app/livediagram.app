@@ -5,7 +5,7 @@ import type { ForumListQuery, ForumTopicSummary } from '@liveworkspace/community
 import type { ForumApi } from './forum-api';
 import type { ForumAccount } from './useForumAccount';
 
-export type ForumTopicsState = {
+type ForumTopicsState = {
   status: 'loading' | 'ready' | 'error';
   topics: ForumTopicSummary[];
   hasMore: boolean;

@@ -15,7 +15,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-export type StandInTeam = { id: string; name: string; role: string };
+type StandInTeam = { id: string; name: string; role: string };
 
 type Token = {
   id: string;
@@ -27,7 +27,7 @@ type Token = {
   revoked: boolean;
 };
 
-export type SeededToken = {
+type SeededToken = {
   id: string;
   name: string;
   readOnly: boolean;
@@ -38,7 +38,7 @@ export type SeededToken = {
 const TOKEN_LIFE_MS = 90 * 24 * 60 * 60 * 1000;
 
 // A profile as the account API answers it (account.ts `Profile`).
-export type StandInProfile = {
+type StandInProfile = {
   id: string;
   name: string | null;
   color: string | null;
@@ -52,7 +52,7 @@ const PROFILE_NAME_MAX = 120;
 const PROFILE_COLOR_MAX = 64;
 const PROFILE_OWNER = /^(user|guest)_[A-Za-z0-9_-]+$/;
 
-export type TokenStandIn = {
+type TokenStandIn = {
   // A token as if the person made it on liveworkspace.app.
   seed(input: {
     userId: string;

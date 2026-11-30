@@ -10,7 +10,7 @@ import { ICONS_SIDE_SELECTOR } from '@/lib/replay/topics/workshop-shared';
 // what people see is exactly what they will use. Nothing here writes the document: a press that would (a look in the
 // Theme & canvas dialog) is never made; the topic's frame draws its result instead.
 
-export function centreOfNode(el: Element | null | undefined): Point | null {
+function centreOfNode(el: Element | null | undefined): Point | null {
   const r = el?.getBoundingClientRect();
   return r && r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
 }
@@ -42,7 +42,7 @@ export function findNode(selector: string, text?: string): HTMLElement | null {
 }
 
 /** A button in the element menu or its flyout, by the words on it. */
-export function menuButton(name: string): HTMLElement | null {
+function menuButton(name: string): HTMLElement | null {
   return findNode('[data-context-menu] button, [data-menu-flyout] button', name);
 }
 
@@ -86,7 +86,7 @@ export function resolveTarget(to: CursorTarget, toScreen: (p: Point) => Point): 
 }
 
 /** A part of the real chrome the replay can hold open: whether it is open, and the press that opens or closes it. */
-export type Openable = { isOpen(): boolean; toggle(): void };
+type Openable = { isOpen(): boolean; toggle(): void };
 
 const byTour = (trigger: string, open: () => Element | null): Openable => ({
   isOpen: () => !!open(),
@@ -247,7 +247,7 @@ export function holdOpen(
 // A section row of the element menu or its flyouts (a flyout, an accordion: data-menu-section, the workbench's
 // MenuFlyoutSection and MenuAccordionSection), so a control with the same words inside a section (Colours' "Border"
 // colour, which opens its own picker) is never taken for the Border section's row.
-export const MENU_ROWS =
+const MENU_ROWS =
   '[data-context-menu] button[data-menu-section], [data-menu-flyout] button[data-menu-section]';
 
 /** The element menu opened as far as `path` goes, each row pressed by its words when not yet expanded. */

@@ -230,7 +230,7 @@ const HUNG_KINDS: ReadonlySet<string> = new Set([
 ]);
 
 /** Whether a piece of this kind (and type: a TV stands free, screen-and-room-sign.md "TV") hangs on a wall in 3D. */
-export function hangsOnWall(kind: string, variant?: unknown): boolean {
+function hangsOnWall(kind: string, variant?: unknown): boolean {
   return HUNG_KINDS.has(kind) && !isTvScreen({ shape: kind, variant });
 }
 
@@ -294,7 +294,7 @@ export const SIDE_IS_ELEVATION: ReadonlySet<string> = new Set([
 ]);
 
 /** A front drawing less tall than this share of its width is long and low (a bench, a sofa, a bar). */
-export const SPACE_LONG_LOW_SHARE = 0.7;
+const SPACE_LONG_LOW_SHARE = 0.7;
 
 /**
  * How tall a long, low piece stands seen side on, in canvas px at its drawing's own scale (3d-view.md "Turning the

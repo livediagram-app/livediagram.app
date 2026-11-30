@@ -15,8 +15,7 @@ import { DescribeFormDialog } from './DescribeFormDialog';
 import { draftForm } from './form-draft-client';
 
 // Create Form's words when the tab can't take the form (locked meanwhile, or the actions not there).
-export const DESCRIBE_FORM_NOT_READY =
-  'This tab can’t take a form just now. Try again in a moment.';
+const DESCRIBE_FORM_NOT_READY = 'This tab can’t take a form just now. Try again in a moment.';
 
 export function DescribeFormHost({ onClose }: { onClose: () => void }) {
   const ctx = useEditorContext();

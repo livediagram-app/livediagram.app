@@ -19,7 +19,7 @@ export const BRIDGE_STEPS = 8;
 const BRIDGE_FLIGHT = 80;
 
 /** One stretch of the span: from `s0` to `s1` along it (canvas px), its top at `z` (as built). */
-export type BridgeStep = { s0: number; s1: number; z: number };
+type BridgeStep = { s0: number; s1: number; z: number };
 
 /** The deck and steps along a span `length` long, ends first then the deck, low or high. */
 export function bridgeProfile(length: number, high: boolean): BridgeStep[] {

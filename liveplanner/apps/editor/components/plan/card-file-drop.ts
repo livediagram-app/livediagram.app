@@ -10,7 +10,7 @@ import { ITEM_TYPES, typeIn, type Item } from '@liveplanner/items';
 import { usePlanCard, usePlanLatest } from './PlanCardContext';
 import { imageFilesOf, useAttachmentUpload } from './use-attachment-upload';
 
-export type CardFileDrop = {
+type CardFileDrop = {
   over: boolean;
   uploading: boolean;
   // The share of the bytes sent of the file going now (0 to 1), or undefined until the browser says.

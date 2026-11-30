@@ -585,7 +585,7 @@ function InboxTime({ at }: { at: number }) {
   );
 }
 
-export type LeadGlyph = 'form' | 'watch' | 'call' | 'automation';
+type LeadGlyph = 'form' | 'watch' | 'call' | 'automation';
 
 /** The glyph a row with nobody behind it shows. */
 export const leadGlyph = (e: InboxEntry): LeadGlyph =>

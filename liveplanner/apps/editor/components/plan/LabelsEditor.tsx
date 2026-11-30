@@ -23,7 +23,7 @@ import { LabelMenu } from './LabelMenu';
 type Save = (value: ItemFieldValue | undefined) => void | boolean | Promise<boolean>;
 
 // The menu's least width: a few chips to a row, however narrow the field.
-export const LABEL_MENU_MIN_PX = 280;
+const LABEL_MENU_MIN_PX = 280;
 
 const NO_USES: readonly LabelUse[] = [];
 

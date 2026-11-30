@@ -9,8 +9,8 @@ import type { APIRequestContext } from '@playwright/test';
 // An access token carries the teams its account is in when it is minted, so mint the token a request
 // sends (`/e2e/token`) after the team it should see is made.
 
-export type SeededTeam = { id: string; name: string };
-export type SeededToken = { id: string; secret: string };
+type SeededTeam = { id: string; name: string };
+type SeededToken = { id: string; secret: string };
 
 async function seed<T>(request: APIRequestContext, route: string, data: unknown): Promise<T> {
   const res = await request.post(`/e2e/accounts/__seed/${route}`, { data });

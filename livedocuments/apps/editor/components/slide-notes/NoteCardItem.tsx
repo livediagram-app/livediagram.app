@@ -28,12 +28,12 @@ const BinIcon = lucideGlyph(lucideTrash2, 12);
 const ClockIcon = lucideGlyph(lucideClock, 10);
 
 // The counter shows from here (80 % of the cap), so it never nags a short card.
-export const NOTE_CARD_COUNTER_FROM = 800;
+const NOTE_CARD_COUNTER_FROM = 800;
 // The open box grows to this many lines, then scrolls.
 const EDIT_LINES = 12;
 const LINE_PX = 19;
 
-export type NoteCardItemProps = {
+type NoteCardItemProps = {
   card: NoteCard;
   index: number;
   count: number;

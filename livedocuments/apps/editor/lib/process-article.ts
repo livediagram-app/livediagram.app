@@ -5,7 +5,7 @@
 import type { ArticleBlock, ArticleFlow } from '@livedocuments/document';
 
 /** Steps that make a process. */
-export const PROCESS_STEPS_MIN = 3;
+const PROCESS_STEPS_MIN = 3;
 
 const HEADING_STYLES = new Set(['title', 'subtitle', 'h1', 'h2', 'h3']);
 

@@ -24,7 +24,7 @@ export function setIn<K, V>(map: Map<K, Set<V>>, key: K): Set<V> {
 export const maskId = (layerId: string) => `${layerId}#mask`;
 
 /** A mask tile (one channel) as RGBA grey, as it is stored. */
-export function maskToRgba(tile: Uint8ClampedArray): Uint8ClampedArray {
+function maskToRgba(tile: Uint8ClampedArray): Uint8ClampedArray {
   const out = new Uint8ClampedArray(tile.length * 4);
   for (let i = 0; i < tile.length; i++) {
     const v = tile[i]!;

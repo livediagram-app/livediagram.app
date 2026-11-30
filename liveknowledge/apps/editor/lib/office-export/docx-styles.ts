@@ -235,7 +235,7 @@ export const settingsXml = (footnotes = false) =>
   '</w:settings>';
 
 /** A field run (`PAGE`, `NUMPAGES`): Word works its value out; `shown` is what reads until it does. */
-export function fieldRuns(instr: string, shown: string, rPr = ''): string {
+function fieldRuns(instr: string, shown: string, rPr = ''): string {
   return (
     `<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rPr}<w:instrText xml:space="preserve"> ${instr} </w:instrText></w:r>` +
     `<w:r>${rPr}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rPr}<w:t>${xmlText(shown)}</w:t></w:r>` +

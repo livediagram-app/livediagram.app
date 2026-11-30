@@ -51,7 +51,7 @@ const refused = (code: keyof typeof REFUSALS) =>
 const isText = (v: unknown): v is string => typeof v === 'string';
 
 /** The body as a change, or null when it is none. */
-export function parseThreadChange(body: unknown): PageThreadChange | null {
+function parseThreadChange(body: unknown): PageThreadChange | null {
   if (!body || typeof body !== 'object') return null;
   const b = body as Record<string, unknown>;
   const name = isText(b.name) ? { name: b.name } : {};
@@ -79,7 +79,7 @@ export function parseThreadChange(body: unknown): PageThreadChange | null {
 }
 
 /** Whether the grant comments: a Participant's or an Editor's (a token that may suggest acts as a Participant). */
-export const commentsOnPages = (grant: Pick<DocumentAccess, 'role'>): boolean =>
+const commentsOnPages = (grant: Pick<DocumentAccess, 'role'>): boolean =>
   grant.role === 'edit' || grant.role === 'participate';
 
 // The longest display name a comment takes from a guest (a presence name's bound, as comment-routes.ts).

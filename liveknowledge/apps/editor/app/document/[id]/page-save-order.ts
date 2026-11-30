@@ -6,7 +6,7 @@
 // PARENT_SAVE_WAIT_MS, and they are then saved, or refused and retried, as before.
 
 /** The longest a page's save waits for its parent's first save before it goes anyway. */
-export const PARENT_SAVE_WAIT_MS = 15_000;
+const PARENT_SAVE_WAIT_MS = 15_000;
 
 type FirstSave = { settled: Promise<void>; settle: () => void };
 

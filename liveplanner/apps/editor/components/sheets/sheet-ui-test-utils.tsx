@@ -156,7 +156,7 @@ export async function makeSheet(
   return h;
 }
 
-export type SheetParts = { c: SheetController; actions: SheetActions; input: FormulaInput };
+type SheetParts = { c: SheetController; actions: SheetActions; input: FormulaInput };
 
 function Parts({ ui }: { ui: (p: SheetParts) => ReactNode }) {
   const c = useSheetController();

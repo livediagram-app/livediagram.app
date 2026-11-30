@@ -55,8 +55,6 @@ const COPING = 3;
 export const WINDOW_SILL = 46;
 export const WINDOW_HEAD = 118;
 
-export type WallMesh = { id: string; builder: MeshBuilder };
-
 const along = (a: { x: number; y: number }, b: { x: number; y: number }, t: number) => ({
   x: a.x + (b.x - a.x) * t,
   y: a.y + (b.y - a.y) * t,

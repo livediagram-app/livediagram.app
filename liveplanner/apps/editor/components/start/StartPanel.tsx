@@ -10,7 +10,6 @@ import { StartCardGrid, startTint } from './StartCard';
 
 export type { StartPanelCard } from './StartCard';
 // An entry at the rail's foot, below Connect File, that opens a dialog (Start Planning's Import).
-export type { StartPanelFootAction } from '@liveworkspace/workbench/components/start/StartPanel';
 
 export const StartPanel = createStartPanel({
   app: 'liveplanner',
