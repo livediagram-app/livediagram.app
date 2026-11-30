@@ -276,6 +276,8 @@ room.
     closer, `INTRO_MIN_RATIO`) lands at once. So does Edit, whose arrival is the fit itself, and a tab with no
     character to zoom to.
   - **Reduced motion lands at once**, on the end view.
+  - **On a first load it starts as the opening screen goes** ([3D engine](3d-engine.md#first-load)): the overview
+    is set under the screen and its hold counts only once the Space is shown.
   - Switching to Walk on the tab you are on still glides in over the Edit | Walk morph, without the overview.
   - While it plays, the drawn area (below, "Performance") stays the one chosen for the whole Space, and is chosen again
     once it ends, so the zoom re-renders nothing but the view.

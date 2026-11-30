@@ -366,6 +366,8 @@ creating stage and the editor's own load (`DocumentLoading`) render the same
 full-screen component, so the handoff above never visibly changes screens.
 Its label moves from **"Creating your space"** to **"Opening your
 space"**; everything else stays put.
+It stays up over the editor until the Space's first whole frame is ready, then
+fades out ([3D engine](../008-canvas/3d-engine.md#first-load) "First load").
 
 - **Surface:** headerless and full height, on the canvas colour
   (`slate-50` / `slate-950`) with the editor's dot grid faded out towards the

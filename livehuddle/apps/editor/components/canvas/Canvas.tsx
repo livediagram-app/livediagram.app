@@ -61,7 +61,11 @@ import { useStickyPeelVars } from '@liveworkspace/workbench/lib/sticky-peel-imag
 import { isPieceControlPress } from '@/lib/piece-control';
 import { useElementReader } from '@/components/canvas/collab/ElementReader';
 import dynamic from 'next/dynamic';
-import { loadSpace3DWalls } from '@/lib/editor-deferred-code';
+import {
+  loadReal3DLayer,
+  loadSpace3DWalls,
+  loadSpaceFloorGround,
+} from '@/lib/editor-deferred-code';
 import {
   space3DStageStyle,
   space3DTurned,
@@ -81,9 +85,9 @@ import {
 // The 3D view's walls (docs/specs/008-canvas/3d-view.md "Performance"): loaded the first time a walk wants them.
 const Space3DWalls = dynamic(loadSpace3DWalls, { ssr: false });
 // Real 3D (docs/specs/008-canvas/3d-engine.md): the WebGL scene, fetched the first time it shows.
-const Real3DLayer = dynamic(() => import('./real-3d/Real3DLayer'), { ssr: false });
+const Real3DLayer = dynamic(loadReal3DLayer, { ssr: false });
 // The tab's floor on the GPU (3d-view.md "The tab's floor is drawn, not painted"), fetched with the 3D view.
-const SpaceFloorGround = dynamic(() => import('./space-3d/SpaceFloorGround'), { ssr: false });
+const SpaceFloorGround = dynamic(loadSpaceFloorGround, { ssr: false });
 
 // The canvas boundary (docs/specs/008-canvas/canvas-performance.md "The canvas re-renders only for what it
 // shows"): memoised, its `on…` props stable, so an editor render that changes nothing it shows stops here.
@@ -605,6 +609,8 @@ function CanvasView(props: CanvasProps) {
           paletteKey={`${tabWallColor ?? ''}|${isDarkCanvas(tabBackgroundColor)}`}
           pictureSource={props.imageContext}
           grassFloor={tabBackgroundPattern === 'grass'}
+          // The first load's screen waits for the board built from the tab's loaded content (3d-engine.md "First load").
+          boardLoaded={tabLoadState !== 'loading'}
         />
         <SignpostHover mainRef={mainRef} on={hasSignpost} />
         {/* The horizon the tilted floor fades into (docs/specs/008-canvas/3d-view.md "What it shows"). */}

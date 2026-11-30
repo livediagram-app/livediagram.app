@@ -601,6 +601,37 @@ ears, a cream snout and chest, a dark nose and eyes, a red collar with a gold ta
   off. Any other wall or roof a sight line from your head to the camera passes through goes too, so a turn never leaves
   you behind a building. A piece never needs to.
 
+## First load
+
+The owner, 2026-11-30: "when I first load in, the space is empty and stuff slowly adds ... keep the loading screen
+until the space is rendered". The opening screen ([The opening screen](../007-editor/new-document-route.md#the-opening-screen))
+stays up over the editor until the Space's first whole frame is ready, then fades out once, so the first thing you see
+is the Space as it stands, never a floor that fills in.
+
+- **Why it came in stages**: the opening screen went as soon as the document arrived, and only then did the 3D code
+  start to load (three.js and the scene, fetched as the canvas mounted), then the tab's content (a lazy tab's own
+  fetch), then the scene's first frame (held while its shader programs compiled in parallel), and then the characters'
+  game models (two packs of about 1.1 MB and 0.96 MB, fetched the first time a character drew), each character
+  showing its modelled stand-in until its pack arrived. Five steps, each visible.
+- **What it waits for** (`lib/real-3d/scene-ready.ts`, the `sceneReady` gate): the scene's code in and mounted; the
+  board built from the tab's loaded content (walls, roofs, pieces and grass, all built at once from it); a frame drawn
+  with every program it needs compiled; and every character it shows dressed in its game model (or its pack having
+  failed, when the stand-in stays). Then it waits for a quiet moment (`SCENE_SETTLE_MS`, 200 ms) in which nothing new
+  joins the scene and no frame is held, so a character arriving a beat later is in the first frame too.
+- **Never stuck**: whatever is still out after `SCENE_READY_TIMEOUT_MS` (8 s from the editor mounting), the screen goes
+  anyway and the rest comes in as before. A Poster's picture and a live wall screen fill in after it, as they do on
+  any change.
+- **Never slower**: the 3D code (the scene, the GPU floor, the walls layer) and both character packs are fetched as the
+  editor mounts, in parallel with the document's own fetch, rather than after it. The packs follow the code, so the
+  code is first in line.
+- **The fade**: a 240 ms crossfade (`CURTAIN_FADE_MS`) from the opening screen to the Space, taking no press while it
+  fades; with reduced motion it goes at once. The arrival's overview ([3D view](3d-view.md#arriving)) waits under
+  the screen and starts its hold as the screen goes, so it is never half played behind it.
+- **Once a page**: only the first open of a page waits. A change of tab, travel, a password retried or a reconnect
+  shows what it shows today.
+- **The test suite's switch**: with the scene's drawing off (below, "Performance") the screen goes as soon as the
+  document is in, as it did before, so the end-to-end suite never waits on it.
+
 ## Rollout
 
 1. **Prototype** behind `real3D` (now removed): floor, walls, doors, fences, roofs, characters, and the Phone Booth, Office Pod, Bench, Reception Desk and Fence as models, beside the current view

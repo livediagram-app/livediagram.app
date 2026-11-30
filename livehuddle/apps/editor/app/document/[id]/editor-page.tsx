@@ -8,11 +8,11 @@ import {
   editorTabTitle,
   useBrowserTabTitle,
 } from '@liveworkspace/workbench/hooks/editor/useBrowserTabTitle';
-import { EDITOR_SURFACE_CODE } from '@/lib/editor-deferred-code';
+import { EDITOR_SURFACE_CODE, prefetchSpace3D } from '@/lib/editor-deferred-code';
 import { prefetchWhenIdle } from '@liveworkspace/workbench/lib/idle-prefetch';
 import { track } from '@/lib/telemetry';
 import { EditorHeader } from '@/components/chrome/EditorHeader';
-import { OpeningScreen } from '@/components/chrome/OpeningScreen';
+import { FirstLoadCurtain } from '@/components/chrome/FirstLoadCurtain';
 // Static, unlike the other status cards: it must render offline (docs/specs/007-editor/load-recovery.md
 // "Offline"); its recovery tools are the lazy part.
 import { LoadErrorCard } from '@/components/chrome/LoadErrorCard';
@@ -69,6 +69,8 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // useIconCatalogs, so this is purely a head start.
   useEffect(() => {
     void ensureIconCatalogs();
+    // The Space's 3D code and its characters, alongside the document's fetch (3d-engine.md "First load").
+    prefetchSpace3D();
   }, []);
   // The code the editor loads on demand (lib/editor-deferred-code.ts): the surfaces someone opens, fetched once the
   // document has rendered.
@@ -237,21 +239,24 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
     );
   }
 
-  if (loadingDocument) {
-    // Arriving from the hero's launch window, the load holds the quiet blank canvas /new showed.
-    return <OpeningScreen />;
-  }
-
+  // The opening screen covers the load, then stays over the editor until the Space's first whole frame is ready
+  // (docs/specs/008-canvas/3d-engine.md "First load"). The same element in the same place either way, so it never
+  // remounts as the editor comes in under it.
   return (
-    <EditorContext.Provider value={state}>
-      <EditorView />
-      {/* This browser's own store: an old livehuddle.app guest's claim and moving documents in
-          Offline after signing in (docs/specs/014-identity/auth-and-guest-access.md); never inside someone
-          else's page. */}
-      {appChrome ? <LocalMovePrompt /> : null}
-      {/* A Take Offline or Sync the Explorer page handed over in the address. */}
-      <ConversionHandoff />
-    </EditorContext.Provider>
+    <>
+      {loadingDocument ? null : (
+        <EditorContext.Provider value={state}>
+          <EditorView />
+          {/* This browser's own store: an old livehuddle.app guest's claim and moving documents in
+              Offline after signing in (docs/specs/014-identity/auth-and-guest-access.md); never inside someone
+              else's page. */}
+          {appChrome ? <LocalMovePrompt /> : null}
+          {/* A Take Offline or Sync the Explorer page handed over in the address. */}
+          <ConversionHandoff />
+        </EditorContext.Provider>
+      )}
+      <FirstLoadCurtain loading={loadingDocument} />
+    </>
   );
 }
 

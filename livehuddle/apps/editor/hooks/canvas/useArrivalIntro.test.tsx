@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import type { ViewPose } from '@liveworkspace/workbench/lib/viewport-glide';
 import { arrivalIntroPlaying, INTRO_HOLD_MS, INTRO_ZOOM_MS } from '@/lib/space-3d/arrival-intro';
+import { SCENE_SETTLE_MS, sceneReady } from '@/lib/real-3d/scene-ready';
 import { useArrivalIntro } from './useArrivalIntro';
 import { useAvatarCamera } from './useAvatarCamera';
 
@@ -28,6 +29,7 @@ afterEach(() => {
   canvas.remove();
   document.documentElement.classList.remove('reduce-motion');
   arrivalIntroPlaying.set(false);
+  sceneReady.resetForTests();
 });
 
 function setup(overview: ViewPose | null = OVERVIEW) {
@@ -63,6 +65,36 @@ describe('useArrivalIntro', () => {
     });
     expect(viewport.get()).toEqual(TO);
     expect(arrivalIntroPlaying.get()).toBe(false);
+  });
+
+  // docs/specs/008-canvas/3d-engine.md "First load": set under the opening screen, its hold starts as the screen goes.
+  it("waits under the first load's opening screen, then holds and zooms in from the reveal", () => {
+    sceneReady.arm();
+    const { result, viewport } = setup();
+    act(() => {
+      result.current.play(TO, TARGET);
+    });
+    expect(viewport.get()).toEqual(OVERVIEW);
+    act(() => {
+      vi.advanceTimersByTime(INTRO_HOLD_MS + INTRO_ZOOM_MS);
+    });
+    expect(viewport.get()).toEqual(OVERVIEW);
+    expect(arrivalIntroPlaying.get()).toBe(true);
+    act(() => {
+      sceneReady.stage('code');
+      sceneReady.stage('board');
+      sceneReady.frame(true);
+      vi.advanceTimersByTime(SCENE_SETTLE_MS);
+    });
+    expect(sceneReady.state).toBe('ready');
+    act(() => {
+      vi.advanceTimersByTime(INTRO_HOLD_MS - 20);
+    });
+    expect(viewport.get()).toEqual(OVERVIEW);
+    act(() => {
+      vi.advanceTimersByTime(INTRO_ZOOM_MS + 50);
+    });
+    expect(viewport.get()).toEqual(TO);
   });
 
   it.each(['pointerdown', 'wheel', 'keydown', 'touchstart'])(

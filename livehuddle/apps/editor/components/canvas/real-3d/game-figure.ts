@@ -36,6 +36,13 @@ type Pack = {
 const packs = new Map<GamePack, Pack>();
 const loading = new Map<GamePack, Promise<void>>();
 const listeners = new Set<() => void>();
+/** Packs whose last load failed: their characters keep the modelled stand-in (until a later look tries again). */
+const failed = new Set<GamePack>();
+
+/** Whether a pack is loaded or its last load failed: either way its characters are as dressed as they will get. */
+export function gamePackSettled(pack: GamePack): boolean {
+  return packs.has(pack) || failed.has(pack);
+}
 
 /** Calls back when a pack finishes loading (the rigs swap their stand-ins for it). */
 export function onGamePack(f: () => void): () => void {
@@ -55,6 +62,7 @@ export function gamePack(pack: GamePack): Pack | null {
   const have = packs.get(pack);
   if (have) return have;
   if (!loading.has(pack) && typeof window !== 'undefined') {
+    failed.delete(pack);
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loading.set(
       pack,
@@ -98,6 +106,7 @@ export function gamePack(pack: GamePack): Pack | null {
         () => {
           // A failed load keeps the modelled characters; a later look may try again.
           loading.delete(pack);
+          failed.add(pack);
         },
       ),
     );

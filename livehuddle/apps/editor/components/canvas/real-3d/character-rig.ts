@@ -18,7 +18,7 @@ import type { MeshBuilder } from '@/lib/real-3d/mesh-builder';
 import { RISE, SEAT_Z } from '@/lib/real-3d/models/kit';
 import { cadence, gaitPose } from '@/lib/real-3d/gait';
 import { gameLook, gameLookKey } from '@/lib/real-3d/game-look';
-import { GameFigure, gamePack, onGamePack } from './game-figure';
+import { GameFigure, gamePack, gamePackSettled, onGamePack } from './game-figure';
 import { parseAvatarStatus } from '@livehuddle/avatar/status';
 import { AVATAR_SPEED } from '@livehuddle/avatar/walk';
 import { AVATAR_SIZE_SCALE } from '@livehuddle/avatar/size-scale';
@@ -211,6 +211,15 @@ export class CharacterRig {
     mesh(g.footL, this.ankleL);
     mesh(g.footR, this.ankleR);
     if (g.skirt) mesh(g.skirt, this.skirtJoint);
+  }
+
+  /**
+   * Whether the rig is as dressed as it will get: in its game character, or its pack failed and the modelled one stays
+   * (the first load's gate waits on it, lib/real-3d/scene-ready.ts).
+   */
+  get dressed(): boolean {
+    if (!this.look || this.game) return true;
+    return gamePackSettled(gameLook(this.look).pack);
   }
 
   /** Swaps in the look's game character when its pack is ready (and waits for it when not). */
