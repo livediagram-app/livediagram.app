@@ -45,6 +45,7 @@ export const DRAWN_TO_SIZE: Set<string> = new Set<string>([
   'riverside-town',
   'mountain-lodge',
   'career-fair',
+  'hospital',
 ]);
 
 /**

@@ -67,6 +67,8 @@ A Bed is a seat in every way the [Chair](chair.md) rules say, with a reclined po
 - **City Townhouse**: a Double in the new Bedroom, Upstairs.
 - **Country Cottage**: a Double in the new Bedroom under the eaves, Upstairs.
 - **Mountain Lodge**: a Double in each of its three Cabins ([New Space templates](../012-collaboration/new-space-templates.md#mountain-lodge)).
+- **Hospital**: a Single in each of its four Patient Rooms, and one along the Consultation Room's side wall as its
+  examination couch ([New Space templates](../012-collaboration/new-space-templates.md#hospital)).
 
 ## Share roles
 

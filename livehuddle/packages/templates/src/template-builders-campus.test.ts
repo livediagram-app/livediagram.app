@@ -79,9 +79,11 @@ const SITES: Record<string, { stage: boolean; lawn: boolean }> = {
   'music-hall': { stage: true, lawn: false },
   'festival-field': { stage: true, lawn: true },
   'riverside-town': { stage: true, lawn: true },
+  // A ward has no stage; its bar is the Reception's coffee bar (new-space-templates.md "Hospital").
+  hospital: { stage: false, lawn: true },
 };
 
-it('files five Spaces under Campus and four under Venues, and cross-lists the Beach Offsite, the Expo Hall and the Festival Field', () => {
+it('files five Spaces under Campus and five under Venues, and cross-lists the Beach Offsite, the Expo Hall and the Festival Field', () => {
   expect(CAMPUS).toEqual(Object.keys(SITES));
   expect(TEMPLATES.filter((t) => templateCategory(t.kind) === 'campus').map((t) => t.kind)).toEqual(
     ['company-campus', 'startup-hq', 'school-quad', 'coworking-tower', 'riverside-town'],

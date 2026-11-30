@@ -9,8 +9,8 @@ import { DRAWN_TO_SIZE } from './template-roomy';
 import { templateCanvasOverrides } from './template-canvas-overrides';
 import type { TemplateKind } from './templates';
 
-// docs/specs/012-collaboration/new-space-templates.md: the seven Spaces the immersive pass adds, each room with the
-// pieces its section promises, lit indoors and out, filed in its categories on its floor, drawn to size and passing the
+// docs/specs/012-collaboration/new-space-templates.md: the seven Spaces the immersive pass adds and the Hospital after
+// them, each room with the pieces its section promises, lit indoors and out, filed in its categories on its floor, drawn to size and passing the
 // 3D layout check.
 
 const KINDS = [
@@ -21,6 +21,7 @@ const KINDS = [
   'riverside-town',
   'mountain-lodge',
   'career-fair',
+  'hospital',
 ] as const satisfies readonly TemplateKind[];
 type NewKind = (typeof KINDS)[number];
 const LAMPS = new Set(['floor-lamp', 'table-lamp', 'desk-lamp', 'focus-light']);
@@ -322,6 +323,72 @@ const PROMISED: Record<NewKind, Record<string, Record<string, number>>> = {
       'world-clock': 1,
     },
   },
+  hospital: {
+    Reception: {
+      'reception-desk': 1,
+      chair: 6,
+      screen: 1,
+      'fish-tank': 1,
+      bar: 1,
+      'bar-stool': 4,
+      'coffee-machine': 1,
+      'water-cooler': 1,
+      'vending-machine': 1,
+      'floor-lamp': 2,
+    },
+    'Main Corridor': {
+      'reception-desk': 1,
+      'screen:monitor': 1,
+      'notice-board': 1,
+      'world-clock': 1,
+      'water-cooler': 1,
+      'floor-lamp': 3,
+    },
+    ...Object.fromEntries(
+      [1, 2, 3, 4].map((n) => [
+        `Patient Room ${n}`,
+        { bed: 1, 'floor-lamp': 1, chair: 1, washbasin: 1, 'world-clock': 1, window: 1 },
+      ]),
+    ),
+    Restrooms: { 'toilet-cubicle': 2, washbasin: 2, 'hand-dryer': 1 },
+    'Consultation Room': {
+      desk: 1,
+      'desk-lamp': 1,
+      'screen:monitor': 1,
+      chair: 2,
+      bed: 1,
+      washbasin: 1,
+      bookshelf: 1,
+      'floor-lamp': 1,
+    },
+    'Staff Room': {
+      fridge: 1,
+      'kitchen-counter': 2,
+      'coffee-machine': 1,
+      microwave: 1,
+      'kitchen-sink': 1,
+      sofa: 1,
+      'meeting-table': 1,
+      'table-lamp': 1,
+      lockers: 1,
+      'notice-board': 1,
+      'floor-lamp': 1,
+    },
+    '': {
+      grass: 1,
+      'garden-path': 1,
+      directory: 1,
+      fountain: 1,
+      bench: 3,
+      'garden-bed': 1,
+      'tree:cherry': 1,
+      'tree:maple': 1,
+      'tree:oak': 1,
+      'tree:birch': 1,
+      lantern: 2,
+      'bollard-light': 3,
+    },
+  },
 };
 
 // new-space-templates.md's table: each Space's categories, primary first, and its floor.
@@ -333,6 +400,7 @@ const FILED: Record<NewKind, [readonly string[], string]> = {
   'riverside-town': [['campus', 'outdoor'], 'grass'],
   'mountain-lodge': [['outdoor', 'venues'], 'grass'],
   'career-fair': [['events', 'venues'], 'carpet-tiles'],
+  hospital: [['venues'], 'tiles'],
 };
 
 describe.each(KINDS)('the %s, a new Space', (kind) => {
@@ -351,8 +419,8 @@ describe.each(KINDS)('the %s, a new Space', (kind) => {
   it('lights every room (immersive-templates.md "Light indoors") and the walks outside', () => {
     for (const [room, pieces] of rooms) {
       if (room === '') continue;
-      // A cloakroom with no seat needs no lamp of its own.
-      if (!pieces.some((p) => LAMPS.has(p.shape)) && room !== 'Boot Room')
+      // A cloakroom or a restroom, with no seat, needs no lamp of its own.
+      if (!pieces.some((p) => LAMPS.has(p.shape)) && !['Boot Room', 'Restrooms'].includes(room))
         expect.fail(`${room} has no lamp`);
     }
     if (all.some((e) => e.shape === 'grass'))

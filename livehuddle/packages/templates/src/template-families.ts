@@ -48,6 +48,7 @@ const TEMPLATE_FAMILY: Record<TemplateKind, TemplateFamilyOrNone> = {
   'riverside-town': null,
   'mountain-lodge': null,
   'career-fair': null,
+  hospital: null,
 };
 
 /** The family a document made from this template belongs to; null for no template or no family. */
