@@ -35,11 +35,10 @@ PRO_ENABLED = "false"
 # secrets STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET (wrangler secret put) and the two Prices below. Until then
 # checkout and the portal answer 503 `billing_unavailable`. The mock NEVER runs in production, whatever this says.
 BILLING_PROVIDER = "stripe"
-# PLACEHOLDER: the live Prices' ids (price_...), from `node scripts/stripe-setup.mjs` with the live key.
-STRIPE_PRICE_PRO = ""
-STRIPE_PRICE_TEAM = ""
-# PLACEHOLDER: the portal configuration (bpc_...) the setup script makes. Empty opens the account's default.
-STRIPE_PORTAL_CONFIGURATION = ""
+# The live account (liveworkspace), set up by `stripe:setup --live` with the production webhook URL.
+STRIPE_PRICE_PRO = "price_1UhVeSE6jpyGAZ14D6zGetPP"
+STRIPE_PRICE_TEAM = "price_1UhVeTE6jpyGAZ14sdjy9u8i"
+STRIPE_PORTAL_CONFIGURATION = "bpc_1UhVeUE6jpyGAZ14xHVcFBOd"
 # Where media answers what each owner holds (Image Storage, Walkthroughs Stored), with the key the two Workers share
 # (src/media-usage.ts). The service binding below is used when it is there.
 MEDIA_URL = "https://www.liveworkspace.app/api/media"
@@ -56,13 +55,12 @@ INDEX_AUDIENCES = "https://livediagram.app/api,https://liveplanner.app/api,https
 crons = ["17 * * * *"]
 
 # Its own database, apart from accounts, telemetry and every app's own data.
-# PLACEHOLDER: the first production deploy finds or creates this database by name and names its id in a notice
-# (docs/ci.md "A new database"); put that id here. Local development needs no id:
+# Created by the first production deploy (docs/ci.md "A new database") and pinned here. Local development needs no id:
 # `wrangler d1 migrations apply liveworkspace-subscription --local`.
 [[d1_databases]]
 binding = "SUBSCRIPTION_DB"
 database_name = "liveworkspace-subscription"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "8a939763-b075-4f31-9754-a96bd113471a"
 migrations_dir = "migrations"
 
 # The budget for the mock provider's pages (per network) and for starting a checkout or opening the portal (per

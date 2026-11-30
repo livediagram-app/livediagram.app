@@ -164,11 +164,14 @@ test("a site's steps: its build with the build id and hosted build vars, then de
     retry: true,
   });
 
-  // Production: the top-level config, and no staging MCP origin.
+  // Production: the top-level config, Pro on, and no staging MCP origin.
   const production = workerSteps(site, { environment: 'production', ref: REF, exists: () => true });
-  assert.deepEqual(production[0].env, { NEXT_PUBLIC_BUILD_ID: REF });
+  assert.deepEqual(production[0].env, {
+    NEXT_PUBLIC_BUILD_ID: REF,
+    NEXT_PUBLIC_PRO_ENABLED: 'true',
+  });
   assert.deepEqual(production[0].envFrom.args, ['scripts/hosted-vars.mjs', 'build-env']);
-  assert.deepEqual(production[1].args, ['exec', 'wrangler', 'deploy']);
+  assert.deepEqual(production[1].args, ['exec', 'wrangler', 'deploy', '--var', 'PRO_ENABLED:true']);
 
   // A product without hosted vars (the platform's site) builds with its build id alone.
   const platform = EVERY.find((w) => w.name === '@liveworkspace/site');
@@ -233,7 +236,7 @@ test('a service with D1 applies its migrations before its code', () => {
         'liveworkspace/apps/telemetry',
         'exec wrangler d1 migrations apply DB --remote',
       ],
-      ['Deploy', 'liveworkspace/apps/telemetry', 'exec wrangler deploy'],
+      ['Deploy', 'liveworkspace/apps/telemetry', 'exec wrangler deploy --var PRO_ENABLED:true'],
     ],
   );
 });
