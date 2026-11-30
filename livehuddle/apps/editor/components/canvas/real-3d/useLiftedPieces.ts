@@ -5,7 +5,7 @@
 // geometry is then rebuilt from the board as it now is).
 
 import { useEffect, useRef, type RefObject } from 'react';
-import type { Element } from '@livehuddle/document';
+import { mountsOnWall, type Element } from '@livehuddle/document';
 import { modelled, piecesMesh } from '@/lib/real-3d/scene-pieces';
 import { onLawn } from '@/lib/real-3d/scene-grass';
 import type { PieceBounds } from '@/lib/real-3d/piece-pick';
@@ -65,7 +65,12 @@ export function useLiftedPieces(
     const st = staticRef.current;
     for (const el of changed)
       if (!liftedRef.current.has(el.id)) liftedRef.current.set(el.id, st.lift(el.id));
-    const shift = sharedShift(changed, before);
+    // A wall piece is never slid: it hangs on whichever wall face it is snapped to, and its box's move is not its
+    // model's (a Clock on a back wall moved 40px up the plan while its face stayed put, so the slid copy went behind
+    // the wall, out of sight until the drop; the owner, 2026-11-30). One is built where it is each frame instead.
+    const shift = changed.some((el) => el.type === 'shape' && mountsOnWall(el.shape, el.variant))
+      ? null
+      : sharedShift(changed, before);
     const key = changed.map((el) => el.id).join('|');
     let held = current.current;
     // Only moved, the same pieces as last tick, already built where they started: slide them.

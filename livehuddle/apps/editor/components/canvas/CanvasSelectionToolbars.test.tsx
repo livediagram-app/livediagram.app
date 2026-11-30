@@ -110,7 +110,8 @@ describe('turning and settings on the toolbars', () => {
   const names = () =>
     screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
 
-  it('leads with Settings, then Rotate Left, Facing and Rotate Right, the `…` menu gone', () => {
+  // The owner, 2026-11-30: facing is the toolbar's, never a settings dialog's, so a Sofa has no Settings.
+  it('leads with Rotate Left, Facing and Rotate Right, no Settings for a piece whose only setting is its facing', () => {
     renderToolbars(false, {
       elements: [sofa, plant],
       onOpenElementContextMenu: vi.fn(),
@@ -118,7 +119,6 @@ describe('turning and settings on the toolbars', () => {
       onOpenElementTools: vi.fn(),
     });
     expect(names()).toEqual([
-      'Sofa Settings',
       'Rotate Left',
       'Facing: Down',
       'Rotate Right',
@@ -175,7 +175,7 @@ describe('turning and settings on the toolbars', () => {
 
   // canvas-and-palette.md "One settings dialog, no element menu" (the owner, 2026-11-30: "Fish Tank has a modal with no
   // options in it"): no Settings where the dialog would hold Lock alone.
-  it('gives no settings button to a piece with nothing to set, and turns a Fish Tank', () => {
+  it('gives no settings button to a piece with nothing to set, and turns a Fish Tank from the toolbar alone', () => {
     renderToolbars(false, { elements: [plant, sofa], onOpenElementTools: vi.fn() });
     expect(screen.queryByRole('button', { name: /Settings$/ })).toBeNull();
     cleanup();
@@ -185,13 +185,13 @@ describe('turning and settings on the toolbars', () => {
       onOpenElementTools: vi.fn(),
       onTurnSelected: vi.fn(),
     });
-    expect(screen.getByRole('button', { name: 'Fish Tank Settings' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Fish Tank Settings' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Rotate Right' })).toBeTruthy();
   });
 
-  it('gives every piece a settings button, but none to a Viewer', () => {
-    renderToolbars(false, { elements: [sofa, plant], onOpenElementTools: vi.fn() });
-    expect(screen.getByRole('button', { name: 'Sofa Settings' })).toBeTruthy();
+  it('gives a piece with settings its button, but none to a Viewer', () => {
+    renderToolbars(false, { elements: [room, plant], onOpenElementTools: vi.fn() });
+    expect(screen.getByRole('button', { name: 'Room Settings' })).toBeTruthy();
     cleanup();
     renderToolbars(false, { elements: [room, plant], onOpenElementTools: vi.fn(), readOnly: true });
     expect(screen.queryByRole('button', { name: /Settings$/ })).toBeNull();

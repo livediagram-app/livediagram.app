@@ -276,7 +276,15 @@ export class MeshBuilder {
     colour: Rgb,
     // `faces`: a colour of its own for its long face on the +normal side (`pos`, the left as you go from a to b) or
     // the other (`neg`): a room's painted inside face.
-    opts: { top?: Rgb; glass?: boolean; bare?: boolean; faces?: { pos?: Rgb; neg?: Rgb } } = {},
+    opts: {
+      top?: Rgb;
+      glass?: boolean;
+      bare?: boolean;
+      // No upright edge lines at its ends: a wall run split round a window or a doorway, whose joins drew as black
+      // seams up the wall (QA 2026-11-30).
+      ends?: false;
+      faces?: { pos?: Rgb; neg?: Rgb };
+    } = {},
   ): void {
     const len = Math.hypot(b.x - a.x, b.y - a.y);
     if (len < 0.01 || z1 <= z0) return;
@@ -309,7 +317,7 @@ export class MeshBuilder {
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
       this.line(v(i, z1), v(j, z1));
-      this.line(v(i, z0), v(i, z1));
+      if (opts.ends !== false) this.line(v(i, z0), v(i, z1));
     }
   }
 

@@ -19,7 +19,6 @@ import {
   hasBuiltInDoorway,
   isAppBoardShape,
   isWhiteboardShape,
-  turnsWithFacing,
   type AppBoardKind,
 } from '@livehuddle/document';
 import { ToolsMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
@@ -37,7 +36,6 @@ import { WhiteboardMenuSection } from '@/components/palette/WhiteboardMenuSectio
 import { PieceTypeMenuSection } from '@/components/palette/PieceTypeMenuSection';
 import {
   // The office pieces' settings: a chair's facing and a room's doorway.
-  ChairMenuSection,
   RoomMenuSection,
   RoomFloorMenuSection,
   RoomWallsMenuSection,
@@ -70,9 +68,6 @@ export function ElementDataSections({
   const shapeTarget = target.type === 'shape' ? target : null;
   // Portal (docs/specs/009-elements/portal-element.md): its one setting is which portal it leads to.
   const isPortal = shapeTarget?.shape === 'portal';
-  // Every piece of furniture that turns has a facing section titled for it
-  // (docs/specs/009-elements/furniture-facing.md "Turning a placed piece").
-  const isChair = !!shapeTarget && turnsWithFacing(shapeTarget.shape);
   const retypes = !!shapeTarget && changesType(shapeTarget.shape) && !!props.onSetPieceType;
   const showTools = hasOwnSection(props, target);
   return (
@@ -202,13 +197,6 @@ export function ElementDataSections({
                 )
               }
               onCloseMenu={props.onClose}
-            />
-          ) : null}
-          {isChair ? (
-            <ChairMenuSection
-              target={shapeTarget ?? undefined}
-              sectionProps={sectionProps}
-              onSetFacing={props.onSetChairFacing}
             />
           ) : null}
           {/* Portal (docs/specs/009-elements/portal-element.md) — its name, where it leads (any tab), and a

@@ -109,12 +109,13 @@ by its Rotation rather than a facing ([Corridor](corridor.md), "It turns"; `quar
   about the middle of theirs, so a set keeps its shape (a row of desks becomes a column, a table keeps its chairs
   round it), and turning back puts every piece exactly where it was. One piece turns where it stands; pieces that do
   not turn stay as they are (`turnGroup` in the editor's `lib/quarter-turn.ts`).
-- **Element menu.** Every piece that turns has a section titled for it (Sofa, Lockers) holding the **facing dial**:
-  the piece from above in the middle, its front a bold bar pointing the way it faces, and a round button on each side
-  (**Face Up**, **Face Left**, **Face Right**, **Face Down**), the current one filled. Beside it "Faces Down" (its
-  way), a line saying what the facing means ("Which way somebody sitting here faces" on a piece with seats, "Which way
-  its front faces" on the rest) and **Turn Left** and **Turn Right**. It replaced a row of four arrow tiles (the owner,
-  2026-11-30: "I hate the way we show the rotation"). The dial's ways are the screen's: with the camera turned, **Down** faces the piece down the screen, whichever way that
+- **Not in the settings dialog.** Facing is the toolbar's alone (the owner, 2026-11-30: "Dont show rotation inside
+  modals"): no piece's settings dialog has a facing section, so a piece whose only setting was its facing (a Sofa, a
+  Fish Tank) has no Settings button and no dialog.
+- **The facing dial** (the toolbar's Facing popover): the piece from above in the middle, its front a bold bar
+  pointing the way it faces, and a round button on each side (**Face Up**, **Face Left**, **Face Right**, **Face
+  Down**), the current one filled. It replaced a row of four arrow tiles (the owner, 2026-11-30: "I hate the way we show
+  the rotation"). The dial's ways are the screen's: with the camera turned, **Down** faces the piece down the screen, whichever way that
   is on the plan, and each arrow points where the piece will face (QA 2026-11-29: after a camera turn, Up turned a
   chair sideways; `screenFacings` in `apps/editor/lib/screen-facings.ts`).
 - **Command palette.** **Rotate Left** and **Rotate Right** turn the selection, beside the other selection commands.

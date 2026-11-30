@@ -12,7 +12,6 @@ import {
   isPoster,
   isRetiredElement,
   isWhiteboardShape,
-  turnsWithFacing,
   type Element,
 } from '@livehuddle/document';
 import { receptionistPad } from '@/lib/receptionist/receptionist-day';
@@ -62,8 +61,6 @@ export function hasOwnSection(can: SettingsAbilities, target: Element): boolean 
   // settings open in a dialog"), so a piece's menu doesn't grow a band of bespoke rows.
   return (
     kind === 'portal' ||
-    // Every piece that turns has its facing dial (furniture-facing.md "Turning a placed piece").
-    turnsWithFacing(kind) ||
     // A Door's, Rug's, Corridor's or Meeting Table's type (docs/specs/009-elements/office.md "A piece's type").
     (changesType(kind) && !!can.onSetPieceType) ||
     hasBuiltInDoorway(target) ||

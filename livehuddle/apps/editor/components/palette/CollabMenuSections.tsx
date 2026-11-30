@@ -9,11 +9,7 @@
 // the data-shape sections beside charts and rails.
 
 import {
-  type ChairFacing,
   type ShapeElement,
-  elementKindLabel,
-  pieceFacing,
-  seatsACharacter,
   DEFAULT_ROOM_DOOR,
   ROOM_DOOR_LABELS,
   ROOM_DOORS,
@@ -27,8 +23,6 @@ import {
   roomFloorOf,
   type RoomFloor,
 } from '@livehuddle/document';
-import { FacingPanel } from '@/components/palette/FacingDial';
-import { useSpace3DQuarter } from '@/components/canvas/space-3d/useSpace3DView';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { ColourSwatch } from '@liveworkspace/workbench/components/colour/ColourSwatch';
@@ -41,41 +35,6 @@ import { FloorMenuGlyph, WallsMenuGlyph } from '@/components/palette/context-men
 // `MenuFlyoutSection` promotes a lone section into the host menu (docs/specs/008-canvas/canvas-and-palette.md),
 // where it is an ordinary collapsible row like every other one, so the scaffold's `sectionProps` is passed straight
 // through.
-
-// --- Facing (docs/specs/009-elements/furniture-facing.md "Turning a placed piece") ------------------------------
-
-// Every piece that turns has this section, titled for the piece (Sofa, Lockers), its four facings as tiles.
-export function ChairMenuSection({
-  target,
-  sectionProps,
-  onSetFacing,
-}: {
-  target: ShapeElement | undefined;
-  sectionProps: (id: string) => { open: boolean; onToggle: () => void };
-  onSetFacing: (facing: ChairFacing) => void;
-}) {
-  const facing = target ? pieceFacing(target) : 'n';
-  const quarter = useSpace3DQuarter();
-  const noun = target ? elementKindLabel(target) : 'Chair';
-  // A Podium is stood at, and its speaker faces its front, so it keeps the front's line (venue-pieces.md "Speaking from
-  // the Podium").
-  const seats = !!target && seatsACharacter(target.shape) && target.shape !== 'podium';
-  return (
-    <MenuAccordionSection title={noun} icon={<ToolsMenuGlyph />} {...sectionProps('chair')}>
-      {/* A dial: the piece from above, its front pointing the way it faces on the screen (FacingDial). */}
-      <FacingPanel
-        facing={facing}
-        quarter={quarter}
-        onSetFacing={onSetFacing}
-        hint={
-          seats
-            ? `Which way somebody sitting here faces. In Walk, walk into the ${noun.toLowerCase()} to sit down.`
-            : 'Which way its front faces.'
-        }
-      />
-    </MenuAccordionSection>
-  );
-}
 
 // --- Room (docs/specs/009-elements/office.md "Room") -------------------------------------------------
 

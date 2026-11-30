@@ -2,16 +2,10 @@
 
 // A piece's facing as a dial (docs/specs/009-elements/furniture-facing.md "Turning a placed piece"): the piece seen from
 // above in the middle, its front marked and pointing the way it faces on the screen, a button for each way round it.
-// The owner, 2026-11-30, of the row of four arrow tiles it replaces: "I hate the way we show the rotation". One
-// control for the settings dialog (FacingPanel, with Turn Left and Turn Right beside it) and the selection toolbar's
-// Facing popover, so the two read the same.
+// The owner, 2026-11-30, of the row of four arrow tiles it replaces: "I hate the way we show the rotation". It lives
+// in the selection toolbar's Facing popover alone: facing is never a settings dialog's (the owner, 2026-11-30).
 import type { ChairFacing } from '@livehuddle/document';
-import { lucideRotateCcw, lucideRotateCw } from '@liveworkspace/icons/lucide';
-import { lucideGlyph } from '@liveworkspace/ui';
 import { screenFacings, type ScreenWay } from '@/lib/screen-facings';
-
-const TurnLeftIcon = lucideGlyph(lucideRotateCcw, 14);
-const TurnRightIcon = lucideGlyph(lucideRotateCw, 14);
 
 // Where each way's button sits in the 3x3 grid, and how far the piece's front turns to point that way (its drawing
 // faces Down unturned).
@@ -127,45 +121,6 @@ export function FacingDial({
           <path d="M10 21 12 23.5 14 21Z" className="fill-brand-600 dark:fill-brand-400" />
         </svg>
       </span>
-    </div>
-  );
-}
-
-/** The dial with the way it faces named beside it, a line, and Turn Left and Turn Right: the settings dialog's. */
-export function FacingPanel({
-  facing,
-  quarter,
-  onSetFacing,
-  hint,
-}: {
-  facing: ChairFacing;
-  quarter: number;
-  onSetFacing: (facing: ChairFacing) => void;
-  hint: string;
-}) {
-  const order = screenFacings(quarter).map((t) => t.facing);
-  const turn = (by: 1 | -1) => onSetFacing(order[(order.indexOf(facing) + by + 4) % 4]!);
-  const turnButton =
-    'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
-  return (
-    <div className="flex items-center gap-4 px-3 py-2">
-      <FacingDial facing={facing} quarter={quarter} onSetFacing={onSetFacing} />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-          Faces {facingWay(facing, quarter)}
-        </p>
-        <p className="mt-0.5 text-xs leading-snug text-slate-500 dark:text-slate-400">{hint}</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <button type="button" className={turnButton} onClick={() => turn(-1)}>
-            <TurnLeftIcon />
-            Turn Left
-          </button>
-          <button type="button" className={turnButton} onClick={() => turn(1)}>
-            <TurnRightIcon />
-            Turn Right
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

@@ -70,16 +70,17 @@ describe('an element’s settings', () => {
       (body ? opened : closed).push(label);
       cleanup();
     }
-    // Both sides are well filled: the pieces that turn and the rooms open, the plants and lamps do not.
-    expect(opened).toEqual(
-      expect.arrayContaining(['fish-tank', 'sofa', 'room', 'image', 'link-card']),
+    // Both sides are well filled: the rooms, pictures and links open; the plants, lamps and the pieces whose only
+    // setting is their facing (on the toolbar, the owner 2026-11-30) do not.
+    expect(opened).toEqual(expect.arrayContaining(['room', 'image', 'link-card']));
+    expect(closed).toEqual(
+      expect.arrayContaining(['plant', 'umbrella-stand', 'floor-lamp', 'fish-tank', 'sofa']),
     );
-    expect(closed).toEqual(expect.arrayContaining(['plant', 'umbrella-stand', 'floor-lamp']));
   });
 
-  it('has a Fish Tank’s facing, and nothing for a Plant or an Umbrella Stand', () => {
+  it('has nothing for a Fish Tank (its facing is the toolbar’s), a Plant or an Umbrella Stand', () => {
     const can = (el: Element) => hasElementSettings(editorSettingsAbilities([el], true), el);
-    expect(can({ ...createShape('fish-tank', 0, 0), id: 'f' })).toBe(true);
+    expect(can({ ...createShape('fish-tank', 0, 0), id: 'f' })).toBe(false);
     expect(can({ ...createShape('plant', 0, 0), id: 'p' })).toBe(false);
     expect(can({ ...createShape('umbrella-stand', 0, 0), id: 'u' })).toBe(false);
     expect(can({ ...createShape('room', 0, 0), id: 'r' })).toBe(true);

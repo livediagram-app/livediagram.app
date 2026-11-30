@@ -77,19 +77,26 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
     m.slab(a, b, t, z0, cap, opts.glass ? mix(p.glass, 0x94a3b8, 0.7) : colour, {
       top: p.wallTop,
       faces: opts.faces,
+      ends: opts.ends,
     });
   };
   const { a, b, height: h } = wall;
   const len = Math.hypot(b.x - a.x, b.y - a.y);
   switch (wall.kind) {
     case 'wall':
-      slab(a, b, WALL_THICKNESS.wall + 2, 0, SKIRTING, p.skirting, { top: p.skirting });
+      slab(a, b, WALL_THICKNESS.wall + 2, 0, SKIRTING, p.skirting, {
+        top: p.skirting,
+        ends: false,
+      });
       // A painted room's inside face in its paint, its wallpaper over it (office.md "Wall paint and wallpaper").
       slab(a, b, WALL_THICKNESS.wall, SKIRTING, h - COPING, p.wall, {
         top: p.wallTop,
+        ends: false,
         faces: paintedFaces(wall, p.wall),
       });
-      slab(a, b, WALL_THICKNESS.wall + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25));
+      slab(a, b, WALL_THICKNESS.wall + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25), {
+        ends: false,
+      });
       paperOnWall(m, wall, WALL_THICKNESS.wall, SKIRTING, Math.min(h - COPING, cap));
       break;
     case 'glass':
@@ -97,7 +104,10 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
       slab(a, b, WALL_THICKNESS.glass, 3, h, p.glass, { glass: true, bare: true });
       // The head rail is drawn as glass too, a darker edge: drawn solid it threw a grey bar of shadow across the room's
       // floor, parallel to each wall (QA 2026-11-30). The kerb at its foot is short, so its shadow stays at the wall.
-      slab(a, b, WALL_THICKNESS.glass + 1, h - 3, h, mix(p.glass, 0x64748b, 0.55), { glass: true, bare: true });
+      slab(a, b, WALL_THICKNESS.glass + 1, h - 3, h, mix(p.glass, 0x64748b, 0.55), {
+        glass: true,
+        bare: true,
+      });
       break;
     case 'fence': {
       // Posts and two rails, as the plan's fence is drawn.
@@ -146,13 +156,13 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
       break;
     case 'window': {
       const t = WALL_THICKNESS.window;
-      slab(a, b, t + 2, 0, SKIRTING, p.skirting, { top: p.skirting });
-      slab(a, b, t, SKIRTING, WINDOW_SILL, p.wall, { top: p.wallTop });
+      slab(a, b, t + 2, 0, SKIRTING, p.skirting, { top: p.skirting, ends: false });
+      slab(a, b, t, SKIRTING, WINDOW_SILL, p.wall, { top: p.wallTop, ends: false });
       // A sill standing proud of the wall on both sides, the glass set back in a frame all round, split by a bar.
       slab(a, b, t + 6, WINDOW_SILL - 4, WINDOW_SILL, mix(p.wallTop, 0xffffff, 0.35));
       slab(a, b, 2, WINDOW_SILL, WINDOW_HEAD, p.glass, { glass: true, bare: true });
-      slab(a, b, t, WINDOW_HEAD, h - COPING, p.wall, { top: p.wallTop });
-      slab(a, b, t + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25));
+      slab(a, b, t, WINDOW_HEAD, h - COPING, p.wall, { top: p.wallTop, ends: false });
+      slab(a, b, t + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25), { ends: false });
       const frame = 0xf8fafc;
       const u = 4 / Math.max(len, 1);
       slab(a, along(a, b, u), t + 1, WINDOW_SILL, WINDOW_HEAD, frame);
@@ -172,8 +182,8 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
       // The lintel over the door, in the wall's own stuff.
       if (glass) slab(a, b, WALL_THICKNESS.glass, top, h, p.glass, { glass: true, bare: true });
       else {
-        slab(a, b, t, top, h - COPING, p.wall, { top: p.wallTop });
-        slab(a, b, t + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25));
+        slab(a, b, t, top, h - COPING, p.wall, { top: p.wallTop, ends: false });
+        slab(a, b, t + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25), { ends: false });
       }
       // The frame: two jambs and a head.
       const frame = glass ? 0xcbd5e1 : p.doorFrame;
