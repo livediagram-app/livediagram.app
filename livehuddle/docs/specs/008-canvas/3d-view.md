@@ -515,6 +515,9 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
 - **Dragging is smooth**: while a selection is moved, resized or reshaped only the pieces it changes are rebuilt each
   frame; the rest of the scene, the walls and the roofs stay as they were and are rebuilt once when you let go.
   Measured on Virtual Office (73 elements): rebuilding every piece took 23 ms a frame, more than a frame's budget.
+  A wall piece being moved (a Room Sign, a Poster, a Screen) hangs on the wall it is dragged along the whole way,
+  never out of sight until the drop (the owner, 2026-11-30: "when dragging room sign along wall I can't see it till I
+  drop").
   A room moved (or a corridor, a pod, a door, a window, a fence) takes its walls, doorways, doors, windows and roof with
   it every frame, the ones already built slid by the move rather than built again (the owner, 2026-11-28: "When I move
   a room in edit mode only the floor moves till I let go and then the walls come too", "moving rooms is laggy"); they

@@ -127,7 +127,9 @@ function build(
   key: string,
   slides: boolean,
 ): Lifted {
-  const built = piecesMesh(pieces, pieces, board);
+  // The board for the walls too: a wall piece (a Room Sign, a Poster) hangs on the wall it is dragged along, and built
+  // against itself alone it found no wall and stood out of sight until the drop (QA 2026-11-30).
+  const built = piecesMesh(pieces, board, board);
   const root = buildGroup(built, e.mats);
   const kinds = new Map(pieces.map((el) => [el.id, el.type === 'shape' ? el.shape : ''] as const));
   const grounding = contactShadows(
