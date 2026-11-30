@@ -368,7 +368,7 @@ notifyActionAssigned?: boolean; // someone assigns me an action
 
 - Server-side it is one of the shared settings in `@liveworkspace/settings`, kept by liveworkspace
   accounts in the `all` scope, so turning it off in any app turns it off here. The notify dispatcher
-  reads it through `NotificationPrefs` (`apps/api/src/liveworkspace/notification-prefs.ts`).
+  asks accounts for the recipients who have not turned it off (`apps/api/src/liveworkspace/notify.ts`).
 - Client-side it is a switch in Settings › Notifications › Email ([Account settings & email notifications](../014-identity/profile-and-email-notifications.md)),
   **Someone Assigns Me an Action** (`emailSwitch('notifyActionAssigned', ...)` in `settings-catalogue.ts`), gated with
   the others on `emailEnabled`.

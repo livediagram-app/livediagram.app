@@ -171,8 +171,7 @@ SheetWrite; cells?: CellDto[]; created?: true; deleted?: true; refetch?: true }`
 
 - **Gate (cost)**: a Sheet element's content router (`ShapeContentRouter`) loads `PlanSheetView` with
   `next/dynamic`, so the sheet chunk (the grid, the store client and the engine) loads the first time a Sheet is
-  drawn. `hasPlanContent` (`apps/editor/hooks/plan/usePlanNeeded.ts`) counts `plan-sheet`, so a tab with a Sheet loads
-  the project's items once, for the card functions.
+  drawn. The editor loads the project's items once the project hydrates (`usePlanItems`), so the card functions read them.
 - **Bridge** (`apps/editor/hooks/sheets/useSheetsBridge.ts`, tiny, in the main bundle): `{ scope, activeTabId, self,
 canEdit, locale, peers, pushUndo, toast, notify, sendPresence, commitElements, undo, redo,
 selectElement, attach }`, made in `useEditorState` and provided by `EditorView` (`SheetsBridgeContext`). The room

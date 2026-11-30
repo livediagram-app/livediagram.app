@@ -11,7 +11,7 @@ Scope, by file:
 | `packages/document/src/retired-schemes.ts`          | Frozen retired colours; `retiredSchemeOf`; `migrateRetiredScheme`           |
 | `packages/document/src/stored-tab.ts`               | `migrateStoredTab`: retired scheme + stored-element migrations, one call    |
 | `packages/document/src/themes-data.ts`, `themes.ts` | No legacy theme table; no `'charcoal'` `ThemeId`                            |
-| `apps/editor/lib/themes.ts`, `themes-taxonomy.ts`   | No legacy lookup; no Charcoal taxonomy rows                                 |
+| `apps/editor/lib/themes.ts`                         | No legacy lookup                                                            |
 | `apps/api/src/tab-row.ts`                           | `rowToTab` runs `migrateStoredTab`                                          |
 | `apps/api/src/thumbnail.ts`                         | `drawDocument` and `renderTabSvg` run `migrateStoredTab` on the parsed body |
 | `apps/editor/lib/offline/offline-store.ts`          | `offlineLoadTab` runs `migrateStoredTab`                                    |
@@ -164,7 +164,6 @@ Derived from [Retired colour schemes, UML](../retired-schemes.md#uml). Scope, by
 | `packages/document/src/retired-themes.ts`           | `packages/document/src/retired-themes.ts` binds Autumn, Jewel and `RETIRED_UML` over livehuddle's own `themeHalf` and `themeColourFields` (its retired diagram kinds paint no theme field, so they keep every colour) |
 | `packages/document/src/stored-tab.ts`               | `migrateStoredTab` runs `migrateRetiredTheme` on every read                                                                                                                                                           |
 | `apps/editor/lib/tab-looks.ts`                      | Textbook and Schematic wear `mono`; Textbook sits before Spectrum, Whiteboard after it                                                                                                                                |
-| `apps/editor/lib/themes-taxonomy.ts`                | `THEME_DESCRIPTIONS` is `Record<Exclude<ThemeId, 'uml'>, string>`: UML has no blurb                                                                                                                                   |
 
 Behaviour, `migrateRetiredTheme(tab)`:
 
