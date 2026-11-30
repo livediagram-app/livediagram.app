@@ -4,7 +4,7 @@
 
 import { avatarPadCore, avatarPadFootprint } from './pad-art';
 import { isSceneShape, type AvatarSceneElement, type SceneShapeOf } from './scene';
-import type { AvatarPoint } from './walk';
+import { AVATAR_WIDTH, type AvatarPoint } from './walk';
 
 // A pad as the spawn and arrival rules read it: its id and its box.
 export type AvatarPadBox = {
@@ -71,8 +71,11 @@ export function padEntry<E extends AvatarSceneElement>(
   return { pad, feet, recentre: !onScreen(feet) };
 }
 
-/** How far apart two characters' feet stand on a pad, in canvas px: shoulder to shoulder, as at a piece's front. */
-export const PAD_SPOT_GAP = 24;
+/**
+ * How far apart two characters' feet stand on a pad, in canvas px: shoulder to shoulder, a Regular character's width
+ * (AVATAR_WIDTH, 40) and a little air, so two never overlap (QA 2026-11-30: at 24 px they stood arm in arm).
+ */
+export const PAD_SPOT_GAP = AVATAR_WIDTH + 8;
 
 /**
  * Where a character arriving on `pad` stands (docs/specs/009-elements/avatar-pad.md "Somebody on the pad already"): its
@@ -83,7 +86,11 @@ export const PAD_SPOT_GAP = 24;
 export function freePadSpot(pad: AvatarPadBox, others: readonly AvatarPoint[]): AvatarPoint {
   const core = avatarPadCore(pad);
   const { ry } = avatarPadFootprint(pad);
-  const near = others.filter((o) => Math.abs(o.x - core.x) <= 120 && Math.abs(o.y - core.y) <= 80);
+  // Only those near enough to crowd a candidate: the farthest is 3 gaps out, half a pad's depth plus a gap up or down.
+  const reach = 4 * PAD_SPOT_GAP;
+  const near = others.filter(
+    (o) => Math.abs(o.x - core.x) <= reach && Math.abs(o.y - core.y) <= ry + PAD_SPOT_GAP,
+  );
   const room = (p: AvatarPoint) =>
     near.reduce((m, o) => Math.min(m, Math.hypot(o.x - p.x, o.y - p.y)), Infinity);
   if (room(core) >= PAD_SPOT_GAP) return core;

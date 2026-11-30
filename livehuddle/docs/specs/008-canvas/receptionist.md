@@ -113,7 +113,8 @@ that agree to a second agree on the Receptionist.
 - **Two ways**: press the Receptionist (his label for a screen reader is **Ask Receptionist**), or the footer's Get Started button, which
   reads **Ask Receptionist** while you walk on a tab with the Receptionist (`TOUR_OFFER_RANK.tool`, where the Avatar tour sat). Unlike
   a tour it stays on the button: the Receptionist answers as often as he is asked.
-- **He comes to you.** On your screen only, the Receptionist walks from wherever he is to stand beside you, then opens his bubble.
+- **He comes to you.** On your screen only, the Receptionist walks from wherever he is to stand beside you (56 canvas px from your feet, a
+  character's width and some air, so he never stands in your arm), then opens his bubble.
   On everyone else's screen he carries on with his day.
 - **His bubble** sits over his head, in the speech-bubble look with an amber edge (no name under it: his name tag is over his head), and
   holds replies. Each topic is a full-width row (a tick on one you have heard, a chevron on its right), in a list that

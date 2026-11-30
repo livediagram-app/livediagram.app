@@ -171,8 +171,8 @@ left (the owner, 2026-11-30: popping into Edit to move a chair sent you back to 
   you enter the mode is the one you start on, so a big board with an entrance per area starts you at the area
   you are looking at. Two pads exactly as close: the one first in the tab's element order (furthest back) wins, so the
   choice is the same on every screen showing the same view.
-- **Somebody on the pad already.** Arriving where another character's feet stand (within 24 px of the core), you
-  land shoulder to shoulder beside them on the pad, right first, then left, then a row behind or in front, so a
+- **Somebody on the pad already.** Arriving where another character's feet stand (within 48 px of the core: a character's 40 px width
+  and a little air), you land shoulder to shoulder beside them, never overlapping, on the pad, right first, then left, then a row behind or in front, so a
   Space that everyone joins at once fills its pad rather than stacking everyone on one point (QA 2026-11-30: a guest
   arrived inside the owner's character). A seated character does not count. Only where it lands changes: the beam
   and the wave play as on the core (`freePadSpot` in `@livehuddle/avatar`).
