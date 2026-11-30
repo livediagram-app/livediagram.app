@@ -37,6 +37,7 @@ import { CanvasZoomProvider } from '@liveworkspace/workbench/components/canvas/C
 import { canvasGestureNow } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useCanvasLongTaskLog } from '@liveworkspace/workbench/hooks/canvas/useCanvasLongTaskLog';
 import { useSelectionStore } from '@liveworkspace/workbench/hooks/canvas/useSelectionStore';
+import { useKeyboardElementMenu } from '@liveworkspace/workbench/hooks/canvas/useKeyboardElementMenu';
 import type { CanvasSelectionInput } from '@/hooks/canvas/useCanvasSelectionView';
 import { withStableEventProps } from '@liveworkspace/workbench/components/primitives/withStableEventProps';
 import { CanvasStillProvider } from '@/components/canvas/CanvasStillContext';
@@ -332,6 +333,9 @@ function CanvasView(props: CanvasProps) {
       onElementContextMenu,
       onMultiContextMenu,
     });
+  // The Menu key or Shift+F10 on the canvas opens the selected element's menu: the toolbar has no `…` to Tab to
+  // (docs/specs/004-interface-design/canvas-accessibility.md "Keyboard traversal").
+  useKeyboardElementMenu(mainRef, selectionStore.get, handleElementContextSelect);
 
   const {
     drawDrag,
