@@ -24,6 +24,7 @@ import {
   useJukeboxListening,
 } from '@/lib/jukebox-listening';
 import { ArcadeFace } from './ArcadeFace';
+import { PieceBubblePortal } from '../PieceBubbleLayer';
 import { PingPongGame } from './PingPongGame';
 import { NoticeBoardPopover, NoticeBoardReader } from './NoticeBoardPopover';
 import { useFreshMoment } from './moment-kit';
@@ -389,23 +390,28 @@ function JukeboxFace({ element }: { element: ShapeElement }) {
       : listening === 'on'
         ? 'Mute'
         : 'Unmute';
+  // Drawn over the characters (PieceBubbleLayer), as the Arcade's Insert Coin and the gathering pills are: in the 3D
+  // view the element layer is not drawn, and the button with it, so a click played or muted the music unseen (QA
+  // 2026-11-30). The portal stands it up with its piece there.
   return (
-    <Overlay element={element}>
-      <button
-        type="button"
-        className={`${PILL} top-[calc(100%+3px)]`}
-        aria-pressed={listening === 'on'}
-        data-piece-main=""
-        {...pieceControlProps}
-        onClick={(e) => {
-          e.stopPropagation();
-          // Applied inside this press: the gesture a browser needs before it lets a page play sound.
-          toggleJukeboxListening();
-        }}
-      >
-        <span aria-hidden>{listening === 'on' && !failed ? '♪' : '▶'}</span>
-        {label}
-      </button>
-    </Overlay>
+    <PieceBubblePortal box={element}>
+      <Overlay element={element}>
+        <button
+          type="button"
+          className={`${PILL} top-[calc(100%+3px)]`}
+          aria-pressed={listening === 'on'}
+          data-piece-main=""
+          {...pieceControlProps}
+          onClick={(e) => {
+            e.stopPropagation();
+            // Applied inside this press: the gesture a browser needs before it lets a page play sound.
+            toggleJukeboxListening();
+          }}
+        >
+          <span aria-hidden>{listening === 'on' && !failed ? '♪' : '▶'}</span>
+          {label}
+        </button>
+      </Overlay>
+    </PieceBubblePortal>
   );
 }

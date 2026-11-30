@@ -535,6 +535,11 @@ whose test enumerates both lists, so a new kind cannot ship unclassified):
   beside it, on its rim at most, never in it; flat pieces (a rug, grass, a path) are walked onto. Whether passing or arriving seats you is the [Chair](../009-elements/chair.md)'s rule,
   not this one. A Podium walks you to its speaker spot wherever on it you click, and arriving stands you at it
   ([Venue pieces](../009-elements/venue-pieces.md#speaking-from-the-podium)).
+- **Walking up to a piece**: a click on an Arcade Machine or a Reception Desk walks you to its front, and you arrive
+  **facing it** (your back to the room, toward its screen or its counter, at every facing the piece is turned to),
+  not the way your last step went, as a player at a cabinet stands. The turn is drawn with the arriving step and sent
+  to the room with it (`frontFacing` in `apps/editor/lib/front-walk-point.ts`, `walkTo`'s `face`). A walk that is
+  overtaken before it arrives (a new click, an arrow key) makes no turn.
 - **Use**: the click does the piece's **main action**, from **anywhere on its footprint**, not only its buttons, with
   no walk, no selection and no drag. The main action is the face control marked `data-piece-main` (the Directory's
   stand, the Notice Board's whole face, the Jukebox's Play). A piece with no main action right now (an idle Screen, a

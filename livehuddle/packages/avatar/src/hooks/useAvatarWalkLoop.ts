@@ -38,6 +38,7 @@ export function useAvatarWalkLoop({
   destRef,
   legsRef,
   arriveRef,
+  turnRef,
   stopWalk,
   fences,
   config,
@@ -65,6 +66,8 @@ export function useAvatarWalkLoop({
   destRef: RefObject<AvatarPoint | null>;
   legsRef: RefObject<AvatarPoint[]>;
   arriveRef: RefObject<(() => void) | null>;
+  // A turn the arrival asked for (walkTo's `face`), drawn over this frame's step facing, then dropped.
+  turnRef: RefObject<AvatarFacing | null>;
   stopWalk: () => void;
   fences: FenceSegment[];
   config: AvatarConfig;
@@ -216,6 +219,10 @@ export function useAvatarWalkLoop({
         }
       } else {
         patch.walking = false;
+      }
+      if (turnRef.current) {
+        patch.facing = turnRef.current;
+        turnRef.current = null;
       }
       show(patch);
       // Publish to the room. The broadcaster throttles; sending only on

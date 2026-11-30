@@ -514,7 +514,8 @@ describe('Avatar mode presses', () => {
     (kind) => {
       const { press, walkTo } = avatarSetup([], { elements: [pieceAt('shape', kind)] });
       press('mouse');
-      expect(walkTo).toHaveBeenCalledWith({ x: 120, y: 296 });
+      // Arriving there turns you to face it (avatar-mode.md "Walking up to a piece").
+      expect(walkTo).toHaveBeenCalledWith({ x: 120, y: 296 }, undefined, 'up');
     },
   );
 
@@ -577,8 +578,7 @@ describe('Avatar mode presses', () => {
         elements: [pieceAt('shape', kind)],
       });
       press('mouse');
-      expect(walkTo).toHaveBeenCalledWith({ x: 144, y: 296 });
-      expect(walkTo.mock.calls[0]?.[1]).toBeUndefined();
+      expect(walkTo).toHaveBeenCalledWith({ x: 144, y: 296 }, undefined, 'up');
       expect(onPushPeer).not.toHaveBeenCalled();
     },
   );

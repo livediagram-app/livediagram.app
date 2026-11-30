@@ -176,7 +176,9 @@ A rounded, lit jukebox that plays a shared background stream to the people stand
 - **Turned** ([Turning furniture](furniture-facing.md)): to face left, its rounded side is toward you with a lit tube
   round it, its front a narrow strip down its left (the arch's lit edge, the record window, the grille), and playing
   lights the tube and the arch's edge; from behind, its plain back with a vented service door, the lights out of
-  sight. The **Play** button sits under it at every facing.
+  sight. The **Play** button sits under it at every facing. It draws over the characters with the other piece
+  bubbles, so in the 3D view, where the piece's flat face is not drawn, it stands at the jukebox's foot and plays or
+  mutes in sight (QA 2026-11-30: a click there changed the music with nothing on screen).
 - **In 3D** (the owner, 2026-11-28: "the jukebox needs more depth"): a deep cabinet in its own footprint and height,
   its round arched top a solid curve front to back. A thick gold arch frames a recessed window; behind its glass a
   record stands on its turntable with the tone arm across it, a rack of records behind. Chrome pillars stand proud at
@@ -373,7 +375,8 @@ Machine's, Work Tracker #529, reuses them): they name the piece and a seat, and 
 - A click anywhere on the cabinet walks you to its front, 16 px below it under the click (`walkPointFor` in
   `apps/editor/lib/avatar-click-intent.ts`), never onto the floor behind its screen. A cabinet turned to face another
   way ([Turning furniture](furniture-facing.md)) has its front there: a click walks you 16 px beyond its base on
-  that side (beside its base when it faces left or right), and standing there shows the bubble.
+  that side (beside its base when it faces left or right), and standing there shows the bubble. You arrive facing the
+  cabinet ([Avatar mode](../008-canvas/avatar-mode.md) "Walking up to a piece").
 - **A crowded machine stays reachable** (Work Tracker 635): with somebody already standing where the click would walk
   you, the walk ends at the **nearest free spot along its front** instead (a character's width, 24 px, from every other
   standing character's feet), out to its sides as far as the bubble's reach goes, so two people can stand at a machine
