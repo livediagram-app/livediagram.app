@@ -242,7 +242,9 @@ it): where it posts (Slack, Microsoft Teams, Your Own Service), each a full-widt
 address with how to get it, and a name. Your own service's signing secret shows once. With none yet, the list says
 "No connections yet". A refusal of the address (`webhook_url_invalid`, `webhook_url_private`,
 `webhook_url_unresolved`) shows under the address field, marks it invalid and moves the keyboard there; any other
-refusal shows above Cancel and Add Connection, which stay in reach at the foot of the form's scroll. Settings has no
+refusal shows above Cancel and Add Connection, which stay in reach at the foot of the form's scroll. Every line of
+the list names the item as its app does, its refusals and pause notes included ("Only people who can edit all of
+this plan…", "A canvas can have up to 10 connections"), never "document" in another app. Settings has no
 Webhooks category ([../010-site/site.md "Settings"](../010-site/site.md#settings)).
 
 The routes, under `/api/index`, for a signed-in account who can edit the whole item (checked as above on every
