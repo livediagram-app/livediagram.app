@@ -44,8 +44,13 @@ export type CanvasProps = {
   canResize?: (el: Element) => boolean;
   documentName: string;
   tabBackgroundPattern: BackgroundPattern;
-  // Pick the tab's floor (docs/specs/011-theme/floors.md "The Floor picker"): an Editor's alone; absent, no Floor button.
-  onSetFloor?: (floor: import('@livehuddle/document').FloorPattern | 'blank') => void;
+  // Open Space Settings (docs/specs/011-theme/space-settings.md "Where it opens"): an Editor's alone; absent, no
+  // Space Settings button. `spaceSettingsOpen` reads the button pressed while the screen is up.
+  onOpenSpaceSettings?: () => void;
+  spaceSettingsOpen?: boolean;
+  // The tab's Space Settings the 3D sky reads: a fixed weather (null: Automatic) and hour (null: the cycle).
+  tabWeather?: import('@livehuddle/document').TabWeather | null;
+  tabTimeOfDay?: number | null;
   tabBackgroundColor: string;
   tabBackgroundOpacity: number;
   // Pattern tile scale (the canvas pattern-size slider); defaults to 1.

@@ -24,8 +24,9 @@ Derived from [Sky, light and weather](../sky-and-weather.md). Part of the [Real 
 
 ## Behaviour and state
 
-- **The hour**: `localHour(new Date())`, fractional (14:30 is 14.5), or `DAY_HOUR` (13) while `alwaysDaylight` is
-  true. `alwaysDaylight` is read from `readUserPreferences()` at mount and on
+- **The hour** (`skyHour`): the review pin, else `DAY_HOUR` (13) while `alwaysDaylight` is true, else the tab's fixed
+  `timeOfDay` ([Space Settings](../../011-theme/blueprints/space-settings.md)), else `localHour(new Date())`,
+  fractional (14:30 is 14.5). `alwaysDaylight` is read from `readUserPreferences()` at mount and on
   `PREFERENCES_CHANGED_EVENT`.
 - **The look** (`SkyLook`): `sunColour`, `sunStrength`, `sunFrom` {x, y, z}, `skyColour`, `groundColour`,
   `skyStrength`, `wash` {colour, alpha}, `glow` (lamps and windows, 0 to 1), `fog` (rgba string), `night` (0 to 1,
@@ -33,11 +34,12 @@ Derived from [Sky, light and weather](../sky-and-weather.md). Part of the [Real 
   blends every number linearly, each colour per channel.
 - **Keys** (hour: values): 0 and 5 Night; 6.5 Morning; 9 and 16.5 Day; 18.5 Golden evening; 20 Dusk; 21 and 24 Night.
   Day is `createLook`'s own numbers (sun `0xfff0d8` 1.75 from `SUN_FROM`, sky `0xe4efff` over `0xcbbf9f` 2.2).
-- **Weather**: `spell = floor(utcMs / SPELL_MS)`; `u = fnv1a(spaceId + ':' + spell) / 2^32`. `u < 0.1` rain (snow
+- **Weather** (`tabWeatherAt`): reduced motion is clear; else the review pin; else the tab's fixed `weather` at
+  `amount` 1 (`clear` at 0); else, Automatic, `weatherAt`: `spell = floor(utcMs / SPELL_MS)`; `u = fnv1a(spaceId + ':' + spell) / 2^32`. `u < 0.1` rain (snow
   when the spell starts in December, UTC), `u < 0.28` clouds, else clear. `amount` ramps over `FADE_MS` at each edge
   whose neighbouring spell's kind differs. Reduced motion: always `{ kind: 'clear', amount: 0 }`. Rain and snow
   multiply the sun by `1 - 0.45 * amount` and grey the sky toward `0xb8c2cc` by `0.35 * amount`; clouds by `0.9`.
-- **Per frame** `update(now, focus)`: every `SKY_REFRESH_MS` (20 s) or when Always Daylight flips, recompute the look and
+- **Per frame** `update(now, focus)`: every `SKY_REFRESH_MS` (20 s) or when Always Daylight flips or the tab's settings change, recompute the look and
   the weather and apply them; each frame, when weather shows, set `uTime` and, when the focus moved into another
   cell (`CELL` 256 px), refill the drop field. The window view's `uTime` is set each frame. Nothing calls `stir()`.
 - **Night wash**: drawn only while `wash.alpha > 0.005`. The outdoor mesh blends normally (navy, `wash.alpha`, half on
@@ -78,7 +80,8 @@ Derived from [Sky, light and weather](../sky-and-weather.md). Part of the [Real 
 ## Data and persistence
 
 Nothing is stored or sent but `alwaysDaylight` in the synced preferences blob ([User preferences](../../007-editor/user-preferences.md)),
-and each Window's `windowView` on its element (room-builder.md "Window").
+each Window's `windowView` on its element (room-builder.md "Window"), and a tab's optional `weather` and `timeOfDay`
+([Space Settings](../../011-theme/space-settings.md#stored-data)).
 The Street Lamp is an ordinary `shape` element (`street-lamp`), as are the [outdoor lights](../../009-elements/blueprints/outdoor-lights.md).
 
 ## Errors and edge cases

@@ -611,6 +611,8 @@ function CanvasView(props: CanvasProps) {
           grassFloor={tabBackgroundPattern === 'grass'}
           // The first load's screen waits for the board built from the tab's loaded content (3d-engine.md "First load").
           boardLoaded={tabLoadState !== 'loading'}
+          weather={props.tabWeather ?? null}
+          timeOfDay={props.tabTimeOfDay ?? null}
         />
         <SignpostHover mainRef={mainRef} on={hasSignpost} />
         {/* The horizon the tilted floor fades into (docs/specs/008-canvas/3d-view.md "What it shows"). */}

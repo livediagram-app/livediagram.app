@@ -6082,8 +6082,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "theme": {
         "type": "string"
       },
+      "timeOfDay": {
+        "type": "number"
+      },
       "wallColor": {
         "type": "string"
+      },
+      "weather": {
+        "$ref": "#/components/schemas/TabWeather"
       }
     },
     "required": [
@@ -6234,11 +6240,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "theme": {
         "type": "string"
       },
+      "timeOfDay": {
+        "type": "number"
+      },
       "updatedAt": {
         "type": "number"
       },
       "wallColor": {
         "type": "string"
+      },
+      "weather": {
+        "$ref": "#/components/schemas/TabWeather"
       }
     },
     "required": [
@@ -6292,6 +6304,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "updatedAt"
     ],
     "type": "object"
+  },
+  "TabWeather": {
+    "enum": [
+      "clear",
+      "clouds",
+      "rain",
+      "snow"
+    ],
+    "type": "string"
   },
   "Team": {
     "additionalProperties": false,

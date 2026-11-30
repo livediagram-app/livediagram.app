@@ -42,8 +42,7 @@ import { WalkStick } from './walk-stick/WalkStick';
 import { walkStickShown } from './walk-stick/walk-stick-place';
 import { useRenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor/useRenameCurrentRequest';
 import { useCanvasChromePanels } from './useCanvasChromePanels';
-import { FloorButton, floorButtonShown } from './FloorButton';
-import { floorChoiceOf } from '@/lib/floor-preview';
+import { SpaceSettingsButton, spaceSettingsButtonShown } from './SpaceSettingsButton';
 import { StripMorph } from '@/components/palette/StripMorph';
 import { usePaletteDragGuides } from '@/hooks/canvas/usePaletteDragGuides';
 import { atLeastInset } from '@livehuddle/ui';
@@ -262,14 +261,17 @@ export function CanvasChrome(props: CanvasChromeProps) {
     />
   ) : null;
 
-  // The Floor button (docs/specs/011-theme/floors.md "The Floor picker"): where the Theme & Canvas brush stood.
-  const floorButton =
-    props.onSetFloor &&
-    floorButtonShown({ onSetFloor: props.onSetFloor, chromeAway: chromeAway === true, walking }) ? (
-      <FloorButton
-        current={floorChoiceOf(props.tabBackgroundPattern)}
-        canvasColour={props.tabBackgroundColor}
-        onSetFloor={props.onSetFloor}
+  // The Space Settings button (docs/specs/011-theme/space-settings.md "Where it opens"): where the Floor button stood.
+  const spaceSettingsButton =
+    props.onOpenSpaceSettings &&
+    spaceSettingsButtonShown({
+      onOpenSpaceSettings: props.onOpenSpaceSettings,
+      chromeAway: chromeAway === true,
+      walking,
+    }) ? (
+      <SpaceSettingsButton
+        open={props.spaceSettingsOpen === true}
+        onOpen={props.onOpenSpaceSettings}
       />
     ) : null;
 
@@ -422,7 +424,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
           {/* Undo / Redo: see UndoRedoClusterStrip. An Editor's alone, and not while walking. On a desktop it
               stands just left of the view dial, level with it (the owner, 2026-11-27: "to the left of the
               navigator and zoom control, not below it"). */}
-          {isMobile ? floorButton : null}
+          {isMobile ? spaceSettingsButton : null}
           {isMobile ? undoRedo : null}
           {/* A phone's Turn Left and Turn Right (docs/specs/008-canvas/3d-view.md "Turning the camera"). */}
           {isMobile ? <Space3DTurnButtons /> : null}
@@ -438,7 +440,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
             />
           ) : (
             <div className="flex items-end gap-2">
-              {floorButton}
+              {spaceSettingsButton}
               {undoRedo}
               <ViewDialReader
                 onZoomIn={handleZoomIn}
