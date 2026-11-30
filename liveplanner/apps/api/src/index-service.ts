@@ -27,7 +27,6 @@ export type PlanGrant = ItemGrant;
 export const setGrantVerifierForTests = indexService.setGrantVerifierForTests;
 export const clearGrantCacheForTests = indexService.clearGrantCacheForTests;
 
-export { itemGrantOf as planGrantOf } from '@liveworkspace/index-app';
 
 export const requestGrant = (
   env: Env,

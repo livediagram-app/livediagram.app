@@ -26,8 +26,6 @@ export type DesignGrant = ItemGrant;
 export const setGrantVerifierForTests = indexService.setGrantVerifierForTests;
 export const clearGrantCacheForTests = indexService.clearGrantCacheForTests;
 
-export { itemGrantOf as designGrantOf } from '@liveworkspace/index-app';
-
 export const requestGrant = indexService.requestGrant;
 
 // The index as a caller reaches it: delegated with this app's key, or with the browser's own bearer.

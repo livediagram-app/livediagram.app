@@ -5,6 +5,5 @@ export {
   ItemTier as PlanTier,
   RECHECK_EVERY_MS,
   tierOn,
-  type ItemTierDeps as PlanTierDeps,
   type TierHead,
 } from '@liveworkspace/subscription';
