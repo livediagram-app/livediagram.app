@@ -67,10 +67,11 @@
   z-index: 0;
   transform-origin: 50% 50%;
 }
-.hsf-rug svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.hsf-rug-art {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 /* A character: a zero-size box on its feet, moved by its walk; the one-still window over its strip. */

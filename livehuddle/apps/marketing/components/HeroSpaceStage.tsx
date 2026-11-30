@@ -20,7 +20,6 @@ import {
   type Walker,
 } from './hero-space-floor-cast';
 import atlas from './hero-3d.generated.json';
-import { htmlProps, trustedConstant } from '@livehuddle/ui';
 import { identityPaint } from './avatar-chip';
 import {
   BUBBLE_HEIGHT,
@@ -85,6 +84,9 @@ const flats = atlas.flat as Record<
   { width: number; height: number; light: string; dark: string }
 >;
 
+/** A drawing as a CSS image, inline, so a rug costs no request of its own. */
+const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
 /**
  * One piece where it stands: its model from the furniture atlas, its middle on the piece's place; or a rug, the
  * editor's flat drawing of it tilted as the 3D view tilts its floor. Stacked by how far forward it stands.
@@ -103,9 +105,12 @@ function Piece({ place }: { place: Placement }) {
           transform: SPACE_TILT_CSS,
         }}
       >
-        {/* Our own build-time drawing (scripts/hero-3d-request.ts, the editor's renderer), so a trusted constant. */}
-        <span className="dark:hidden" {...htmlProps(trustedConstant(flat.light))} />
-        <span className="hidden dark:contents" {...htmlProps(trustedConstant(flat.dark))} />
+        {/* The editor's own flat drawing (scripts/hero-3d-request.ts), as a picture: no markup is injected. */}
+        <span className="hsf-rug-art dark:hidden" style={{ backgroundImage: svgUrl(flat.light) }} />
+        <span
+          className="hsf-rug-art hidden dark:block"
+          style={{ backgroundImage: svgUrl(flat.dark) }}
+        />
       </div>
     );
   const at = places[place.key];

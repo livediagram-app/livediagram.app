@@ -83,10 +83,13 @@ describe('the hero', () => {
     expect(html).toContain(`url(${HERO_FURNITURE_HREF})`);
     expect(html).toContain(`url(${HERO_CAST_HREF})`);
     // A rug's own patterns aside (url(#...), inside its inline drawing).
-    const urls = new Set([...html.matchAll(/url\(([^)#][^)]*)\)/g)].map((m) => m[1]));
+    // A rug's drawing aside: it is inline, a data URL, and fetches nothing.
+    const urls = new Set(
+      [...html.matchAll(/url\(([^)]+)\)/g)]
+        .map((m) => m[1]!)
+        .filter((u) => !u.startsWith('&quot;data:') && !u.startsWith('#')),
+    );
     expect([...urls].sort()).toEqual([HERO_CAST_HREF, HERO_FURNITURE_HREF].sort());
-    // Each rug's patterns are its own: no id is drawn twice.
-    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids.length).toBe(new Set(ids).size);
+    expect(html).toContain('url(&quot;data:image/svg+xml,');
   });
 });
