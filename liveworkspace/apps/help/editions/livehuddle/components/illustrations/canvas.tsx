@@ -56,7 +56,7 @@ export function CanvasOverview() {
   );
 }
 
-// Seats' flyout rows, as the palette lists them.
+// Office's flyout rows, as the palette lists them.
 const SEAT_ROWS: readonly [string, string][] = [
   [
     'Chair',
@@ -66,12 +66,12 @@ const SEAT_ROWS: readonly [string, string][] = [
   ['Desk', 'M4 11h16M6 11v8M18 11v8M9 4h6v5H9zM12 9v2'],
 ];
 
-/** Seats' flyout, top-left at (x, y), 150 by 110: Chair, Sofa and Desk, `armed` tinted. */
-export function SeatsFlyout({ x, y, armed = 'Chair' }: { x: number; y: number; armed?: string }) {
+/** Office's flyout, top-left at (x, y), 150 by 110: Chair, Sofa and Desk, `armed` tinted. */
+export function OfficeFlyout({ x, y, armed = 'Chair' }: { x: number; y: number; armed?: string }) {
   return (
     <Card x={x} y={y} w={150} h={110} r={7}>
       <Label x={x + 10} y={y + 14} size={10} weight={650} tone="strong">
-        Seats
+        Office
       </Label>
       {SEAT_ROWS.map(([name, d], i) => {
         const ry = y + 26 + i * 27;
@@ -101,16 +101,16 @@ export function SeatsFlyout({ x, y, armed = 'Chair' }: { x: number; y: number; a
   );
 }
 
-/** Dropping a chair from Seats' flyout onto the floor: Seats pressed on the strip, its rows hanging under it with
+/** Dropping a chair from Office's flyout onto the floor: Office pressed on the strip, its rows hanging under it with
  *  Chair armed, and the chair just placed and still selected. */
 export function AddingElements() {
   const sx = 12;
-  const fx = stripSlot(sx, 'seats') - 30;
+  const fx = stripSlot(sx, 'office') - 30;
   return (
     <Scene w={440} h={220}>
       <Room x={232} y={70} w={196} h={140} name="Team Room" />
-      <Strip x={sx} y={8} open="seats" />
-      <SeatsFlyout x={fx} y={40} />
+      <Strip x={sx} y={8} open="office" />
+      <OfficeFlyout x={fx} y={40} />
       <path
         d={`M${fx + 130} 112 C 250 110, 270 120, 304 136`}
         className="fill-none stroke-slate-400"

@@ -30,7 +30,7 @@ export function SearchPanelArt() {
         },
         {
           heading: 'ELEMENTS',
-          rows: [{ glyph: SOFA_GLYPH, title: 'Lounge Sofa', where: 'Seats' }],
+          rows: [{ glyph: SOFA_GLYPH, title: 'Lounge Sofa', where: 'Home' }],
         },
         {
           heading: 'HELP',
