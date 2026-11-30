@@ -847,7 +847,7 @@ search words (`searchWords`: Games finds "quizzes", Teams "people", Learning "te
 | Strategy       | `strategy`  | Frameworks for where the business stands and goes. | SWOT, PESTLE Analysis, Business Model Canvas, Value Proposition Canvas, Wardley Map, Rich Picture, Stakeholder Map, Pyramid                                                                                                                                                                  | Roadmap, OKR Tree, Flywheel, Pre-Mortem                                 |
 | Teams          | `people`    | Org charts, roles, onboarding and family trees.    | Org Chart, RACI Matrix, 30-60-90 Day Plan, Family Tree                                                                                                                                                                                                                                       | Stakeholder Map                                                         |
 
-Primary counts, in the table's order: 7, 7, 6, 6, 3, 4, 6, 4, 12, 5, 14, 8 and 4 (86 templates, every one but the
+Primary counts, in the table's order: 7, 7, 6, 6, 3, 4, 6, 5, 12, 5, 15, 8 and 4 (88 templates, every one but the
 three blanks, one per mode; pinned by `template-categories.test.ts`). Kanban, Finance, Spreadsheets and Forms went to
 liveplanner with Plan mode ([Editor modes](../007-editor/editor-modes.md)).
 

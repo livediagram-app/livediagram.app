@@ -253,8 +253,9 @@ read budget: past it an article's Markdown stops at a block boundary with "(trun
   articles with them in the same batch. A revision that moved meanwhile is read again and applied
   once more; a second move answers `409 tab_busy`.
 - Relays to the document's room what an editor's own edit sends: the changeset's element ops, a `tab-meta`
-  `{ pages }` patch, and the `article` ops (block diffs) of each article written. The room relays without
-  reading them, as it does an editor's.
+  `{ pages }` patch (with the page's `name` when the write retitled it, as an editor's own rename sends it: the
+  tree's `document-meta` keeps every open editor's names), and the `article` ops (block diffs) of each article
+  written. The room relays without reading them, as it does an editor's.
 - **Known gap** (the tab rename's, [Agent changesets](agent-changesets.md#whole-tab-saves-and-tab-renames)): a
   whole-tab save an editor already had in flight when the write landed carries the pages and writing it had. The
   relay reaches that editor first in every other case, and its next save carries the agent's.

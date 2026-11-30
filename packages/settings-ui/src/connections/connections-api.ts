@@ -134,23 +134,23 @@ const URL_INVALID: Record<WebhookKind, string> = {
   teams: 'That isn’t a Teams Workflows webhook. It’s on logic.azure.com or powerplatform.com.',
 };
 
-const MESSAGES: Record<string, string> = {
+// The refusals, with the item named as its app names it (`one`: "canvas", "plan").
+const messages = (one: string): Record<string, string> => ({
   invalid_webhook: 'Give it a name.',
-  webhooks_need_editor:
-    'Only people who can edit all of this document can manage its connections. Ask its owner for an Editor link.',
-  not_found: 'This document is no longer there, or you can no longer open it.',
-  forbidden: 'Only people who can edit all of this document can manage its connections.',
+  webhooks_need_editor: `Only people who can edit all of this ${one} can manage its connections. Ask its owner for an Editor link.`,
+  not_found: `This ${one} is no longer there, or you can no longer open it.`,
+  forbidden: `Only people who can edit all of this ${one} can manage its connections.`,
   webhook_url_private:
     'That address is on a private or internal network. Use one the internet can reach.',
   webhook_url_unresolved: 'We couldn’t find that address. Check the domain.',
-  webhook_limit: 'A document can have up to 10 connections. Delete one to add another.',
+  webhook_limit: `A ${one} can have up to 10 connections. Delete one to add another.`,
   webhook_not_found: 'That connection is no longer there. It may have changed elsewhere.',
   webhook_paused: 'Resume it to send a test.',
   webhooks_unavailable: 'Connections aren’t available just now. Try again in a minute.',
   webhooks_need_account: 'Sign in to your account to manage connections.',
   unauthorized: 'You’ve been signed out. Sign in again to carry on.',
   offline: 'Couldn’t connect. Check your connection and try again.',
-};
+});
 
 // The refusals that are about the address itself, said by its field rather than at the foot of the form.
 const ADDRESS_ERRORS = new Set([
@@ -162,30 +162,37 @@ const ADDRESS_ERRORS = new Set([
 /** Whether a refusal is the address's: its shape, a private network, or a host that doesn't resolve. */
 export const isAddressError = (error: string): boolean => ADDRESS_ERRORS.has(error);
 
-export function webhookError(error: string, kind: WebhookKind = 'json'): string {
+/** A refusal in words, naming the item as its app does. */
+export function webhookError(error: string, app: App, kind: WebhookKind = 'json'): string {
   if (error === 'webhook_url_invalid') return URL_INVALID[kind];
-  return ownErrorWords(MESSAGES, error);
+  return ownErrorWords(messages(ITEM(app).one.toLowerCase()), error);
 }
 
 // ---------- State -----------------------------------------------------------------------------------------------
 
 export type WebhookTone = 'live' | 'paused' | 'warn';
 
-// Why it paused itself, and what to do about it.
-const PAUSES: Record<Exclude<WebhookPauseReason, 'paused'>, string> = {
-  creator_left:
-    'It paused because whoever added it can no longer edit this document. Resume it to send as you.',
+// Why it paused itself, and what to do about it, naming the item as its app does.
+const pauses = (one: string): Record<Exclude<WebhookPauseReason, 'paused'>, string> => ({
+  creator_left: `It paused because whoever added it can no longer edit this ${one}. Resume it to send as you.`,
   failing:
     'It paused after 20 deliveries in a row failed. Check the address still works, then resume it.',
   gone: 'It paused because the address said it no longer exists. If the address changed, add the connection again.',
-};
+});
 
 /** The connection's state: its badge, and, when it paused itself, why and what to do. */
-export function stateOf(webhook: Webhook): { label: string; tone: WebhookTone; note?: string } {
+export function stateOf(
+  webhook: Webhook,
+  app: App,
+): { label: string; tone: WebhookTone; note?: string } {
   if (webhook.pausedAt === null) return { label: 'Active', tone: 'live' };
   const reason = webhook.pausedReason ?? 'paused';
   if (reason === 'paused') return { label: 'Paused', tone: 'paused' };
-  return { label: 'Needs Attention', tone: 'warn', note: PAUSES[reason] };
+  return {
+    label: 'Needs Attention',
+    tone: 'warn',
+    note: pauses(ITEM(app).one.toLowerCase())[reason],
+  };
 }
 
 // ---------- Deliveries ------------------------------------------------------------------------------------------

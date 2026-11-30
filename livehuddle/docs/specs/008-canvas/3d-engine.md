@@ -656,7 +656,11 @@ is the Space as it stands, never a floor that fills in.
 - **Once a page**: only the first open of a page waits. A change of tab, travel, a password retried or a reconnect
   shows what it shows today.
 - **The test suite's switch**: with the scene's drawing off (below, "Performance") the screen goes as soon as the
-  document is in, as it did before, so the end-to-end suite never waits on it.
+  document is in, as it did before, so the end-to-end suite never waits on it. Nor does it fetch the character packs
+  as the editor mounts: with nothing to wait for they would only spend the page's main thread on every open (decoding
+  and smoothing both packs, measured 2026-11-30 at about 120 ms of the 520 ms a blank Space's open takes in headless
+  Chromium, several times that on CI's shared cores, which pushed the two-person and drawn specs past their budget).
+  A character still loads its pack the first time it is drawn, as it did before the prefetch.
 
 ## Rollout
 

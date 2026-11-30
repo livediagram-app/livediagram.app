@@ -1,7 +1,7 @@
 # Download your data
 
 A signed-in person can download everything they own, from every app, as one zip: each diagram, plan, document,
-design and Space in its portable file, a picture of each tab, CSV for boards and sheets, the comments they wrote, their profile
+design, Space and knowledgebase in its portable file, a picture of each tab, CSV for boards and sheets, the comments they wrote, their profile
 and the images they uploaded. A team admin can download the same for everything the team owns. Exports today were
 one item at a time; one download of everything answers a data-portability request, builds trust, and eases the fear
 of lock-in that stops a team adopting a new tool.
