@@ -60,6 +60,7 @@ export function EditorCanvasHost() {
     accountUserId,
     commitDraw,
     commitRoomWalls,
+    commitWallLine,
     commitLabel,
     deleteMultiSelected,
     deleteSelected,
@@ -286,6 +287,7 @@ export function EditorCanvasHost() {
         pendingDraw={pendingDraw}
         onCommitDraw={commitDraw}
         onCommitRoomWalls={commitRoomWalls}
+        onCommitWallLine={commitWallLine}
         settings={userPreferences}
         onCancelDraw={cancelDrawShape}
         onUndo={undo}

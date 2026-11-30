@@ -3,12 +3,13 @@
 // doorways cut out and a Door standing in each. Built once per board change, never per frame. Pure.
 
 import { SPACE_STAGE_LIFT } from './space-3d-pieces';
-import { isGlassRoom, type Element } from '@livehuddle/document';
+import { isGlassRoom, isGlassWall, type Element } from '@livehuddle/document';
 import { roomWalls, type WallSegment } from '@livehuddle/avatar/office-geometry';
 import { cutByDoors, doorLine, doorSpanOnWall } from '@livehuddle/avatar/room-outline';
 import { corridorWalls } from '@livehuddle/avatar/corridor';
 import { podWalls } from '@livehuddle/avatar/pod';
 import { fenceLine } from '@livehuddle/avatar/fence';
+import { wallLineWalls } from '@livehuddle/avatar/wall-line';
 import { AVATAR_HEIGHT } from '@livehuddle/avatar/walk';
 
 /**
@@ -132,6 +133,16 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
       doorable.push(...walls);
       plaster.push(...walls);
       push(cutByDoors(cutByDoors(walls, doorLines), windowLines), 'wall', true);
+    } else if (el.shape === 'wall') {
+      // A drawn Wall (room-builder.md "Wall"): a room's wall, plaster or glass, cut by its Doors (and a plaster one by
+      // its Windows), standing once where it lies on another's line.
+      const walls = wallLineWalls(el);
+      const glass = isGlassWall(el);
+      doorable.push(...walls);
+      if (glass) glassy.push(...walls);
+      else plaster.push(...walls);
+      const open = cutByDoors(walls, doorLines);
+      push(glass ? open : cutByDoors(open, windowLines), glass ? 'glass' : 'wall', true);
     } else if (el.shape === 'office-pod') {
       const start = out.length;
       // Glass, so you see who meets inside (3d-view.md "Heights").

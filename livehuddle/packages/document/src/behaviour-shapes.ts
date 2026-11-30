@@ -134,6 +134,8 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'door',
   // The Window (docs/specs/009-elements/room-builder.md "Window"): walked past.
   'window',
+  // The Wall (docs/specs/009-elements/room-builder.md "Wall"): walked along.
+  'wall',
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md): pressed, or walked into, to go somewhere.
   'directory',
   'elevator',

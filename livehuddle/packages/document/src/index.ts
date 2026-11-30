@@ -330,6 +330,7 @@ export * from './piece-material';
 export * from './furniture-facing';
 export * from './office';
 export * from './room-builder';
+export * from './wall-line';
 export * from './room-carry';
 export * from './wall-mounted';
 export * from './tv-screen';

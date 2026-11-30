@@ -28,8 +28,9 @@ export function CanvasDrawPreview({
   mainSize,
 }: CanvasDrawPreviewProps) {
   const { viewportZoom, viewKey } = useCanvasViewKey(mainSize);
-  // The Room Builder (docs/specs/009-elements/room-builder.md) previews its walls, at wall thickness.
-  const roomWalls = pendingDraw?.type === 'room-walls';
+  // The Room Builder (docs/specs/009-elements/room-builder.md) previews its walls, at wall thickness, and the Wall tool
+  // (room-builder.md "The Wall tool") its one wall: its start and the rubber band to its end.
+  const roomWalls = pendingDraw?.type === 'room-walls' || pendingDraw?.type === 'wall-line';
   const showsPolygon = roomWalls && polygonVertices.length > 0;
   // A placed piece has no box to draw: it previews itself (PlacementPreview, docs/specs/010-palette/palette-drag-ghost.md
   // "Placed pieces preview themselves").
@@ -89,7 +90,7 @@ export function CanvasDrawPreview({
                   strokeWidth={wallPx}
                   strokeLinejoin="miter"
                 />
-                {pts.length >= 2 && !nearStart ? (
+                {pts.length >= 2 && !nearStart && pendingDraw?.type === 'room-walls' ? (
                   <path
                     d={`M ${cursor?.x ?? pts[pts.length - 1]!.x} ${cursor?.y ?? pts[pts.length - 1]!.y} L ${pts[0]!.x} ${pts[0]!.y}`}
                     fill="none"

@@ -62,8 +62,11 @@ export type GlassRoomArt = {
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-// Ticks across one wall's band, about every GLASS_WALL.mullionEvery px, never at its ends.
-function mullionsOn(a: { x: number; y: number }, b: { x: number; y: number }): string {
+/**
+ * Ticks across one wall's band, about every GLASS_WALL.mullionEvery px, never at its ends: a glass room's walls and a
+ * glass drawn Wall's (room-builder.md "Wall").
+ */
+export function mullionsOn(a: { x: number; y: number }, b: { x: number; y: number }): string {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len = Math.hypot(dx, dy);

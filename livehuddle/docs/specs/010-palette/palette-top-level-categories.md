@@ -24,7 +24,7 @@ question somebody building a Space asks, in the Meet band (Travel in a band of i
 
 | Category   | id               | Holds                                                                                                                                                                                                                                                                                                                   |
 | ---------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Rooms**  | `collab-rooms`   | **Build**: Room, Room Builder, Corridor, Door, Window; **Floor**: Fence, Rug                                                                                                                                                                                                                                            |
+| **Rooms**  | `collab-rooms`   | **Build**: Room, Room Builder, Wall, Corridor, Door, Window; **Floor**: Fence, Rug                                                                                                                                                                                                                                      |
 | **Office** | `collab-office`  | **Desks**: Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table; **Pods**: Office Pod, Phone Booth, Nap Pod; **Equipment**: Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp, Focus Light; **Breakout**: Sofa, Water Cooler, Coffee Machine, Vending Machine |
 | **Home**   | `collab-home`    | **Lounge**: Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed; **Kitchen**: Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle; **Bathroom**: Restroom, Toilet Cubicle, Washbasin, Hand Dryer; **Gym**: Treadmill, Weight Bench                                                  |
 | **Bar**    | `collab-bar`     | Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Jukebox, Karaoke Mic                                                                                                                                                                                                                                                     |
@@ -60,7 +60,7 @@ under the place it furnishes, not the kind of thing it is.
   kind, so their flyout is one block. The others mix kinds, so each flyout splits into named groups
   ([Groups in a flyout](#groups-in-a-flyout)).
 - **Rooms opens on Build.** The owner (2026-11-05): "Room is hard to discover and a critical first piece". So the Rooms
-  flyout leads with a **Build** group, in order **Room**, **Room Builder**, **Corridor**, **Door** and **Window** (what a room is
+  flyout leads with a **Build** group, in order **Room**, **Room Builder**, **Wall**, **Corridor**, **Door** and **Window** (what a room is
   made with, and what joins rooms),
   then **Floor**: the rest of Rooms (Fence, Rug). Each tile
   shows once, and a new rooms piece joins Floor by its `tileGroup` alone ([Groups in a flyout](#groups-in-a-flyout)).
@@ -78,7 +78,7 @@ each under its heading, in this order:
 
 | Category   | Group         | Tiles                                                                                         |
 | ---------- | ------------- | --------------------------------------------------------------------------------------------- |
-| **Rooms**  | **Build**     | Room, Room Builder, Corridor, Door, Window                                                    |
+| **Rooms**  | **Build**     | Room, Room Builder, Wall, Corridor, Door, Window                                              |
 |            | **Floor**     | Fence, Rug                                                                                    |
 | **Office** | **Desks**     | Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table               |
 |            | **Pods**      | Office Pod, Phone Booth, Nap Pod                                                              |

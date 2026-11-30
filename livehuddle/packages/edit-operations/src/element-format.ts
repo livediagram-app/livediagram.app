@@ -134,6 +134,8 @@ export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
   door: ['variant'],
   // room-builder.md "Its View": what a window's glass shows.
   window: ['windowView'],
+  // room-builder.md "Wall": a drawn Wall's two ends and its wall style (Solid or Glass).
+  wall: ['wallEnds', 'variant'],
   // docs/specs/009-elements/office.md "Rug types", corridor.md: a rug's pattern and a corridor's shape.
   rug: ['variant'],
   // office.md "Long Table": a Meeting Table's type.

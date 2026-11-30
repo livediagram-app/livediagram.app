@@ -28,7 +28,12 @@ import { ARCADE_NAME_MAX, ARCADE_SCORES_MAX, isArcadeScores } from './arcade-sco
 import { isPiecePlay } from './piece-play';
 import { GATHERING_KINDS } from './gathering-kinds';
 import { BOARD_MARKS_MAX, BOARD_POINTS_MAX, isWhiteboardMarks } from './whiteboard-marks';
-import { isRoomOutline, ROOM_OUTLINE_MAX, ROOM_OUTLINE_MIN } from './room-outline-field';
+import {
+  isRoomOutline,
+  isWallEnds,
+  ROOM_OUTLINE_MAX,
+  ROOM_OUTLINE_MIN,
+} from './room-outline-field';
 import { SELECTION_MODES, isSelectionMode } from './selection-mode';
 import { isChairFacing } from './collab-shapes';
 import {
@@ -56,6 +61,12 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     field: 'roomOutline',
     valid: isRoomOutline,
     rule: `a room outline (${ROOM_OUTLINE_MIN} to ${ROOM_OUTLINE_MAX} corners, each x and y from 0 to 1)`,
+  },
+  // A drawn Wall's two ends (docs/specs/009-elements/room-builder.md "Wall").
+  {
+    field: 'wallEnds',
+    valid: isWallEnds,
+    rule: "a wall's two ends (each x and y from 0 to 1)",
   },
   {
     field: 'stageSpeakers',

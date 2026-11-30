@@ -16,7 +16,8 @@ export function useEditorTileActions(): PaletteTileActions {
   } as const;
   return {
     addShape,
-    beginRoomWalls,
+    beginRoomWalls: () => beginRoomWalls(),
+    beginWallLine: () => beginRoomWalls('wall-line'),
     addImage: () => addImage?.(),
     addLinkCard,
     addSticker,

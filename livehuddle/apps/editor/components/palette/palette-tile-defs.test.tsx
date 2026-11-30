@@ -62,11 +62,11 @@ const TILES_PER_CATEGORY: Record<string, number> = {
   stickers: 0,
   media: 3,
   // The meeting elements, one category per group (docs/specs/010-palette/palette-top-level-categories.md
-  // "The Space categories"): 99 tiles between them.
+  // "The Space categories"): 100 tiles between them.
   // Travel holds the Avatar Selection Mode button too (docs/specs/009-elements/mode-button.md "Only Avatar").
   'collab-travel': 8,
   // The owner's order (2026-11-30): Rooms, Office, Home, Gym, Bar, Garden, Venues | Fun, Meet, Travel.
-  'collab-rooms': 7,
+  'collab-rooms': 8,
   'collab-office': 23,
   // Lounge, Kitchen and Bathroom.
   'collab-home': 19,

@@ -283,3 +283,71 @@ describe('useShapeDrawing placing a Room beside a room', () => {
     expect(tap(undefined, 480 + 240, true).x).toBe(480);
   });
 });
+
+// The Wall tool (docs/specs/009-elements/room-builder.md "The Wall tool", "Share roles"): an Editor arms it and draws
+// one Wall, selected, in one commit, in the look of the room it starts on; a Viewer or a Participant (edits blocked)
+// can neither arm it nor commit one.
+describe('useShapeDrawing Wall tool', () => {
+  const glassRoom = {
+    ...createShape('room', 0, 0),
+    width: 400,
+    height: 300,
+    roomDoor: 'none' as const,
+    variant: 'glass',
+    fillColor: '#abcdef',
+  };
+  function wallSetup(editsBlocked: boolean) {
+    const commit = vi.fn<Commit>();
+    const selection = createSelectionStore();
+    const hook = renderHook(() =>
+      useShapeDrawing({
+        editsBlocked,
+        readSelection: selection.get,
+        activeTab: { id: 't1', name: 'Tab', elements: [glassRoom] },
+        commit,
+        setSelectedId: selection.setSelectedId,
+        setMultiSelectedIds: selection.setMultiSelectedIds,
+        setSelection: selection.setSelection,
+        setEditingId: vi.fn(),
+        styleNewElement: (el) => el,
+      }),
+    );
+    return { ...hook, commit, selection };
+  }
+
+  it('lets an Editor arm it and commit one Wall, selected, in its room look', () => {
+    const { result, commit, selection } = wallSetup(false);
+    act(() => result.current.beginRoomWalls('wall-line'));
+    expect(result.current.pendingDraw).toEqual({ type: 'wall-line' });
+    act(() => result.current.commitWallLine({ x: 200, y: 295 }, { x: 200, y: 100 }));
+    expect(result.current.pendingDraw).toBeNull();
+    expect(commit).toHaveBeenCalledTimes(1);
+    const added = commit.mock.calls[0]![0]([glassRoom]);
+    expect(added).toHaveLength(2);
+    expect(added[1]).toMatchObject({
+      type: 'shape',
+      shape: 'wall',
+      variant: 'glass',
+      fillColor: '#abcdef',
+    });
+    expect(selection.get().selectedId).toBe(added[1]!.id);
+  });
+
+  it('commits nothing for a wall shorter than its thickness, and stays armed', () => {
+    const { result, commit } = wallSetup(false);
+    act(() => result.current.beginRoomWalls('wall-line'));
+    act(() =>
+      result.current.commitWallLine({ x: 200, y: 295 }, { x: 200, y: 295 - ROOM_WALL + 1 }),
+    );
+    expect(commit).not.toHaveBeenCalled();
+    expect(result.current.pendingDraw).toEqual({ type: 'wall-line' });
+  });
+
+  it('gives a Viewer or a Participant neither the tool nor a Wall', () => {
+    const { result, commit } = wallSetup(true);
+    act(() => result.current.beginRoomWalls('wall-line'));
+    expect(result.current.pendingDraw).toBeNull();
+    act(() => result.current.commitWallLine({ x: 200, y: 295 }, { x: 200, y: 100 }));
+    expect(commit).not.toHaveBeenCalled();
+  });
+});

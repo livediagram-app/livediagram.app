@@ -65,6 +65,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   door: { width: 96, height: 24 },
   // A Window (docs/specs/009-elements/room-builder.md "Window", DEFAULTS.md D228): a wall's band deep.
   window: { width: 120, height: 24 },
+  // A Wall (docs/specs/009-elements/room-builder.md "Wall"): one run a wall thick; the Wall tool sets its own box.
+  wall: { width: 240, height: 10 },
   'meeting-table': { width: 232, height: 168 },
   plant: { width: 56, height: 88 },
   bookshelf: { width: 120, height: 132 },
@@ -302,6 +304,8 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
   if (kind === 'window') return { ...base, label: '' };
   // A Corridor (docs/specs/009-elements/corridor.md) is any size of passage, with no words on it.
   if (kind === 'corridor') return { ...base, label: '' };
+  // A Wall (room-builder.md "Wall") has no words on it.
+  if (kind === 'wall') return { ...base, label: '' };
   // A garden path, grass and a garden fence (docs/specs/009-elements/office.md) are any size, drawn to it, with no
   // words on them.
   if (

@@ -5319,6 +5319,25 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "variant": {
         "type": "string"
       },
+      "wallEnds": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
       "whiteboardMarks": {
         "items": {
           "$ref": "#/components/schemas/WhiteboardMark"
@@ -5456,6 +5475,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "poster",
       "door",
       "window",
+      "wall",
       "directory",
       "elevator",
       "stairs",

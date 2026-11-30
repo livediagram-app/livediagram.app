@@ -10,8 +10,8 @@ import { isLocked } from './element-lock';
 import { onFloorOf, wallsOf, withAttachedDoors } from './room-builder';
 import { mountedFace } from './wall-mounted';
 
-/** The kinds that carry what is in them. */
-const CARRIERS: ReadonlySet<string> = new Set(['room', 'corridor', 'office-pod']);
+/** The kinds that carry what is in them; a drawn Wall (room-builder.md "Wall") carries what hangs on it. */
+const CARRIERS: ReadonlySet<string> = new Set(['room', 'corridor', 'office-pod', 'wall']);
 
 /** Whether an element carries what is in it when it moves. */
 export function carriesContents(el: Element): el is ShapeElement {
@@ -86,8 +86,10 @@ export function withCarriedContents(
       continue;
     }
     const floors = carriers.filter((k) => k.id !== el.id && onCarrierFloor(k, c)).map((k) => k.id);
-    // On a floor it is that floor's; on none, a wall piece is its wall's.
-    const own = floors.length ? floors : walled;
+    // On a floor it is that floor's; on none, a wall piece is its wall's. A piece hung on a drawn Wall is the Wall's
+    // too, so it rides the Wall as well as the room the Wall stands in.
+    const drawn = walled.filter((id) => carriers.some((k) => k.id === id && k.shape === 'wall'));
+    const own = floors.length ? [...floors, ...drawn] : walled;
     if (own.length) owners.set(el.id, own);
   }
   const moving = new Set(ids);

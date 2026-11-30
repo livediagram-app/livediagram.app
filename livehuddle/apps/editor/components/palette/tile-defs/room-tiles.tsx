@@ -270,6 +270,25 @@ export const ROOM_TILES: PaletteTileDef[] = [
     icon: <RoomBuilderIcon size={TILE_GLYPH_PX} />,
   },
   {
+    // The Wall tool (docs/specs/009-elements/room-builder.md "Wall"): one wall from an existing wall, to split a room.
+    id: 'tools:wall-line',
+    tileGroup: 'rooms',
+    blurb: 'Split a room with a wall',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Wall',
+    caption: 'Wall',
+    description:
+      'Draw one wall, a partition inside a room: press on a wall, then click where the new wall ends. It runs square to that wall or at 45 degrees, and snaps onto the wall it ends on. Hold Cmd or Ctrl to run it freely.',
+    filled: true,
+    action: { type: 'wall-line' },
+    icon: (
+      <Glyph size={TILE_GLYPH_PX} units={24}>
+        <path d="M3 4h18M12 4v16" strokeWidth={3} />
+      </Glyph>
+    ),
+  },
+  {
     // The Corridor (docs/specs/009-elements/corridor.md): a passage between rooms, its types as presets.
     id: 'tools:corridor',
     tileGroup: 'rooms',

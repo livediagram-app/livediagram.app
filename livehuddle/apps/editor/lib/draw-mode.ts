@@ -47,7 +47,13 @@ export type PendingDraw =
   | { type: 'component'; kind: ComponentKind }
   // The Room Builder (docs/specs/009-elements/room-builder.md): click-to-place corners, drawing walls
   // snapped to 45 degrees, always closed into a custom-shaped Room.
-  | { type: 'room-walls' };
+  | { type: 'room-walls' }
+  // The Wall tool (docs/specs/009-elements/room-builder.md "The Wall tool"): a press on an existing wall starts one
+  // straight Wall, a second click (or a drag's release) ends it.
+  | { type: 'wall-line' };
+
+/** The click-to-place wall tools the palette arms: the Room Builder's corners, or one Wall. */
+export type WallTool = Extract<PendingDraw, { type: 'room-walls' | 'wall-line' }>['type'];
 
 /** The choices a tile hands `addShape` along with its kind: they ride the shape intent through the gesture. */
 export type AddShapeOptions = Pick<
@@ -67,10 +73,10 @@ const COMPONENT_LABELS: Record<ComponentKind, string> = {
 };
 
 // Whether a tap places the armed intent (docs/specs/008-canvas/canvas-and-palette.md "Adding elements"): every
-// box and component does; the Room Builder's walls are a gesture with no tap.
+// box and component does; the Room Builder's and the Wall tool's walls are gestures with no tap.
 export function dropsOnTap(intent: PendingDraw | null | undefined): intent is PendingDraw {
   if (!intent) return false;
-  return intent.type !== 'room-walls';
+  return intent.type !== 'room-walls' && intent.type !== 'wall-line';
 }
 
 export function drawBannerMessage(intent: PendingDraw, isMobile: boolean): string {
@@ -87,6 +93,10 @@ export function drawBannerMessage(intent: PendingDraw, isMobile: boolean): strin
       return `${press} to drop or drag to draw ${COMPONENT_LABELS[intent.kind]}`;
     case 'room-walls':
       return isMobile ? 'Tap to place corners' : 'Click to place corners, click the start to close';
+    case 'wall-line':
+      return isMobile
+        ? 'Tap a wall, then tap where the new wall ends'
+        : 'Press on a wall, then click where the new wall ends';
   }
 }
 
@@ -112,6 +122,12 @@ export function drawIntentCursor(intent: PendingDraw): string {
     // reading rather than repeating the plain image rectangle.
     return drawCursorFromGlyph(
       `<rect x="12" y="14" width="13" height="9" rx="1.5" fill="none" stroke="black" stroke-width="1.3" /><path d="M16 18.5 a1.8 1.8 0 0 1 1.8 -1.8 h1.4 M21 18.5 a1.8 1.8 0 0 1 -1.8 1.8 h-1.4" stroke="black" stroke-width="1.2" stroke-linecap="round" fill="none" /><path d="M17 20.5 H20.5" stroke="black" stroke-width="1.2" stroke-linecap="round" />`,
+    );
+  }
+  if (intent.type === 'wall-line') {
+    // One thick wall standing off another: "draw a wall from a wall".
+    return drawCursorFromGlyph(
+      `<path d="M13 15 H25" stroke="black" stroke-width="2.6" fill="none" /><path d="M19 15 V25" stroke="black" stroke-width="2.6" fill="none" /><circle cx="19" cy="15" r="1.4" fill="white" stroke="black" stroke-width="1" />`,
     );
   }
   if (intent.type === 'room-walls') {

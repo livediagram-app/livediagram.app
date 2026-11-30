@@ -192,6 +192,7 @@ const WORDLESS_SHAPES = new Set<string>([
   'poster',
   'door',
   'window',
+  'wall',
   'directory',
   'elevator',
   'stairs',
