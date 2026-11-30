@@ -140,7 +140,9 @@ that agree to a second agree on the Receptionist.
   feet it would lie on the floor. Wherever it stands, at least 160 px of its topics show (or of an answer), scrolling
   past that: never a sliver.
 - **In the 3D view his bubble reads at its own size**, however near the camera he stands, as it does flat: it never
-  grows past a phone's sides.
+  grows past a phone's sides. It settles where it is placed however large the camera draws it: its moves sideways and
+  down are measured through the size it is drawn at, so a pass never undoes the last (QA 2026-11-30: a guest arriving as
+  the view swung into 3D sometimes lost the canvas to "Maximum update depth exceeded").
 - **He types his lines**: each line he says (the welcome, a hello, an answer, his farewell) appears a letter at a
   time, about 90 letters a second, so even the longest answer is out in under two seconds. The bubble takes the whole
   line's size from the start, so nothing moves as he types, and the replies are there at once. A screen reader hears

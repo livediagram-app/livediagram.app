@@ -237,11 +237,16 @@ export function ReceptionistBubble({
     // The canvas, and never past the window (a phone's canvas can run wider than its screen).
     const minX = Math.max(box?.left ?? 0, 0) + EDGE;
     const maxX = Math.min(box?.right ?? window.innerWidth, window.innerWidth) - EDGE;
-    const left = r.left - nudge;
-    const right = r.right - nudge;
+    // The nudge and the lift move the card inside its scaled box, so one of their px is `k` px on screen (the zoom,
+    // the fit and, in the 3D view, the camera's depth): measured and set through it, or the place a pass undoes is not
+    // the place the last one set, and a lift a pixel off every pass never settled ("Maximum update depth exceeded" as a
+    // guest's view swung into 3D, QA 2026-11-30).
+    const k = el.offsetWidth > 0 ? r.width / el.offsetWidth : 1;
+    const left = r.left - nudge * k;
+    const right = r.right - nudge * k;
     // Where the card would stand with no lift (it is moved down only beside him, below).
-    const rTop = r.top - lift;
-    const rBottom = r.bottom - lift;
+    const rTop = r.top - lift * k;
+    const rBottom = r.bottom - lift * k;
     const inside = left < minX ? minX - left : right > maxX ? maxX - right : 0;
     // Where his head and feet are on screen, from wherever the card sits now.
     const tall = (feet.y - head.y) * zoom;
@@ -296,7 +301,7 @@ export function ReceptionistBubble({
     const sideH = Math.min(natural, bottom - top);
     const sideNudge = (roomRight >= roomLeft ? 1 : -1) * (r.width / 2 + SIDE_GAP);
     const sideTop = Math.min(Math.max(headY - sideH / 2, top), bottom - sideH);
-    const nextLift = nextBeside ? Math.round(sideTop - (rBottom - sideH)) : 0;
+    const nextLift = nextBeside ? Math.round((sideTop - (rBottom - sideH)) / k) : 0;
     const fitH = nextBeside
       ? sideH < natural
         ? Math.max(MIN_LIST_H, Math.floor(sideH - frame))
@@ -311,7 +316,7 @@ export function ReceptionistBubble({
     const whole = { left, right, top: cardTop, bottom: cardTop + (nextBeside ? sideH : natural) };
     const base = nextBeside ? sideNudge : inside;
     const sideways = keep.length > 0 ? clearNudge(whole, base, keep, minX, maxX) : base;
-    const nextNudge = sideways ?? base;
+    const nextNudge = (sideways ?? base) / k;
     const trim =
       sideways === null && !nextBelow && !nextBeside
         ? clearTrim({ ...whole, left: left + inside, right: right + inside }, keep)
@@ -323,7 +328,7 @@ export function ReceptionistBubble({
       nextBelow !== below ||
       Math.abs(r.width - width) > 0.5 ||
       nextMaxH !== maxH ||
-      nextLift !== lift ||
+      Math.abs(nextLift - lift) > 1 ||
       nextBeside !== beside
     )
       setPlace({
