@@ -13,6 +13,7 @@ import dynamic from 'next/dynamic';
 import { Glyph, HoverCard, lucideGlyph } from '@livehuddle/ui';
 import {
   lucideCircleDot,
+  lucideDroplet,
   lucideHand,
   lucideMessageCircle,
   lucidePartyPopper,
@@ -98,6 +99,8 @@ const ICONS: Record<AvatarPaletteCategoryId, () => ReactNode> = {
   clothes: ShirtIcon,
   hair: lucideGlyph(lucideScissors, 18),
   build: BuildIcon,
+  // A drop of colour, for the skin's tone.
+  skin: lucideGlyph(lucideDroplet, 18),
   status: lucideGlyph(lucideCircleDot, 18),
   behaviour: lucideGlyph(lucideHand, 18),
   reactions: lucideGlyph(lucidePartyPopper, 18),

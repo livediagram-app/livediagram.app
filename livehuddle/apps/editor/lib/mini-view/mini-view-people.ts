@@ -77,10 +77,10 @@ export function miniViewPeople(input: MiniPeopleInput): { count: number; groups:
 /** Everything the rows show, as one string: the memo's key. A move changes none of it. */
 export function miniPeopleKey(input: MiniPeopleInput): string {
   const c = input.self.config;
-  let key = `${input.self.name}|${input.self.color}|${c.gender}|${c.hair}|${c.hairColour}|${input.self.status ?? ''}#`;
+  let key = `${input.self.name}|${input.self.color}|${c.gender}|${c.hair}|${c.hairColour}|${c.skin ?? ''}|${input.self.status ?? ''}#`;
   for (const row of input.rows) {
     const config = peerAvatarConfig(row.avatar.config);
-    key += `${row.id}|${row.name}|${row.color}|${config.gender}|${config.hair}|${config.hairColour}|${
+    key += `${row.id}|${row.name}|${row.color}|${config.gender}|${config.hair}|${config.hairColour}|${config.skin ?? ''}|${
       parseAvatarStatus(row.avatar.status) ?? ''
     };`;
   }

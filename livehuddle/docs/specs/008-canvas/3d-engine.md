@@ -234,7 +234,7 @@ quality of a video game character which I want": game-artist models, in a stylis
 Every character (you, peers, the Receptionist) is an artist-made, rigged game character: Quaternius' Ultimate Modular
 Men and Women packs (CC0, credited on the third-party licences page), one model file per pack, loaded the first time
 3D draws a character of it (about 0.75 MB compressed each, cached). Each pack is one skeleton with swappable heads,
-bodies, legs and feet, so a look (gender, clothes, hair, hair colour, shirt colour) puts together:
+bodies, legs and feet, so a look (gender, clothes, hair, hair colour, skin, shirt colour) puts together:
 
 **Smooth, not faceted** (the owner, 2026-11-27: "Make it cleaner, like I see so many polygons all over it ... make it
 smoother", and "without breaking the character model ... or changing it a lot"): the packs' models, colours, materials
@@ -255,6 +255,11 @@ portraits) alike. Shadows are cast as before.
   punk jacket, overalls, a hi-vis vest; a dress, a crop top), the shirt colour painting the garment (a suit takes
   its darker shade, a lab coat is white, a dress is one colour to its hem);
 - the head nearest its hairstyle, the hair in its hair colour.
+- its skin ([avatar-mode.md "Skin"](avatar-mode.md#skin)): none (or Tone 3) wears the packs' own `Skin` materials as
+  shipped; any other tone multiplies every worn part's `Skin` and `Skin_Darker` materials by the tone over Tone 3,
+  channel by channel (`skin` on the game look, `skinFactor`), so the face, neck, arms, hands, bare legs and anything
+  painted over them (a garment's sleeves and neckline, the nose, a buzz cut's stubble) take it. The modelled stand-in
+  draws its skin in the tone itself, and its own skin colours for none or Tone 3.
 
 Every Clothes option and every Hair option the menu offers looks different in the scene (the owner, 2026-11-27: the
 tiles must not repeat), without changing the packs' models:

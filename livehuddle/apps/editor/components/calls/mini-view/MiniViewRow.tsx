@@ -6,7 +6,8 @@
 import { memo } from 'react';
 import type { VoiceLevel } from '@livehuddle/api-schema';
 import { HeadFront } from '@livehuddle/avatar/components/avatar-sprite-head';
-import { SKIN_DARK } from '@livehuddle/avatar/components/avatar-sprite-palette';
+import { skinTones } from '@livehuddle/avatar/components/avatar-sprite-palette';
+import { AvatarSkin } from '@livehuddle/avatar/components/avatar-sprite-skin';
 import { StatusDot } from '@livehuddle/avatar/components/AvatarWalker';
 import type { AvatarConfig } from '@livehuddle/avatar/config';
 import { avatarStatusLabel } from '@livehuddle/avatar/status';
@@ -41,10 +42,12 @@ export function MiniBust({
       style={speaking ? { ['--tw-ring-color' as string]: color } : undefined}
     >
       <svg viewBox="1 0 14 14" width={28} height={28} shapeRendering="crispEdges" className="mt-1">
-        <rect x={6} y={9} width={4} height={1} fill={SKIN_DARK} />
+        <rect x={6} y={9} width={4} height={1} fill={skinTones(config.skin).dark} />
         <rect x={3} y={10} width={10} height={4} fill={color} />
         <rect x={2} y={11} width={12} height={3} fill={color} />
-        <HeadFront gender={config.gender} hair={config.hair} colour={config.hairColour} />
+        <AvatarSkin skin={config.skin}>
+          <HeadFront gender={config.gender} hair={config.hair} colour={config.hairColour} />
+        </AvatarSkin>
       </svg>
     </span>
   );

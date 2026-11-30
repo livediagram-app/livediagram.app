@@ -6,8 +6,8 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { AVATAR_CLOTHING, AVATAR_GENDERS } from '@livehuddle/avatar/config';
-import { gameLook, type GamePack } from '@/lib/real-3d/game-look';
+import { AVATAR_CLOTHING, AVATAR_GENDERS, AVATAR_SKIN_TONES } from '@livehuddle/avatar/config';
+import { gameLook, skinFactor, SKIN_MATERIALS, type GamePack } from '@/lib/real-3d/game-look';
 import { GameFigure } from './game-figure';
 
 type GltfJson = {
@@ -249,6 +249,93 @@ describe('every Clothes option in 3D', () => {
       }
       // The pack's own T-shirt, Suit and Vest are drawn as shipped.
       for (const c of ['tee', 'suit', 'vest']) expect(look(c).garment, c).toBeUndefined();
+    });
+  }
+});
+
+// Skin (docs/specs/008-canvas/avatar-mode.md "Skin"): a character without a tone, or with Tone 3, is drawn exactly as
+// it was before the choice existed; any other tone multiplies the pack's own skin on every part, and nothing else.
+describe('skin tones in 3D', () => {
+  /** Each mesh's material colour, by part and material, for the figure a look draws. */
+  const colours = (fig: GameFigure) => {
+    const out = new Map<string, string>();
+    fig.object.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || m.name.startsWith('garment:')) return;
+      const part = m.parent && m.parent.type === 'Group' && m.parent.name ? m.parent.name : m.name;
+      const mat = m.material as THREE.MeshLambertMaterial;
+      out.set(`${part}/${mat.name}`, mat.color.getHexString());
+    });
+    return out;
+  };
+  const base = (json: GltfJson, material: string) =>
+    new THREE.Color().setRGB(
+      ...(json.materials
+        .find((x) => x.name === material)!
+        .pbrMetallicRoughness!.baseColorFactor!.slice(0, 3) as [number, number, number]),
+    );
+
+  for (const { id: gender } of AVATAR_GENDERS) {
+    const pack: GamePack = gender === 'female' ? 'women' : 'men';
+    const json = JSON_OF[pack];
+
+    it(`${gender}: no tone (and Tone 3, and an unknown one) draws every option exactly as before`, () => {
+      for (const { id: clothing } of AVATAR_CLOTHING) {
+        const before = drawn(
+          new GameFigure(standIn(json), gameLook({ gender, clothing, shirt: SHIRT })),
+        );
+        for (const skin of ['tone-3', 'tone-99']) {
+          const g = gameLook({ gender, clothing, shirt: SHIRT, skin });
+          expect(g.skin, `${clothing} ${skin}`).toBeUndefined();
+          expect(drawn(new GameFigure(standIn(json), g)), `${clothing} ${skin}`).toEqual(before);
+        }
+        // And the skin itself is the pack's own colour, untinted.
+        for (const [at, hex] of colours(
+          new GameFigure(standIn(json), gameLook({ gender, clothing, shirt: SHIRT })),
+        )) {
+          const mat = at.split('/').pop()!;
+          if (SKIN_MATERIALS.has(mat))
+            expect(hex, `${clothing} ${at}`).toBe(base(json, mat).getHexString());
+        }
+      }
+    });
+
+    it(`${gender}: a tone paints the skin on every worn part, and only the skin`, () => {
+      for (const { id: clothing } of AVATAR_CLOTHING) {
+        const plain = colours(
+          new GameFigure(standIn(json), gameLook({ gender, clothing, shirt: SHIRT })),
+        );
+        const toned = colours(
+          new GameFigure(
+            standIn(json),
+            gameLook({ gender, clothing, shirt: SHIRT, skin: 'tone-8' }),
+          ),
+        );
+        const f = skinFactor('tone-8')!;
+        let skinned = 0;
+        for (const [at, hex] of plain) {
+          const mat = at.split('/').pop()!;
+          if (!SKIN_MATERIALS.has(mat)) {
+            expect(toned.get(at), `${clothing} ${at}`).toBe(hex);
+            continue;
+          }
+          const c = base(json, mat);
+          const want = new THREE.Color().setRGB(c.r * f[0], c.g * f[1], c.b * f[2]).getHexString();
+          expect(toned.get(at), `${clothing} ${at}`).toBe(want);
+          skinned++;
+        }
+        // The head, at least, shows skin in every outfit.
+        expect(skinned, clothing).toBeGreaterThan(0);
+      }
+    });
+
+    it(`${gender}: the ten tones run light to deep`, () => {
+      const light = AVATAR_SKIN_TONES.map(({ id }) => {
+        const f = skinFactor(id) ?? [1, 1, 1];
+        const c = base(json, 'Skin');
+        return 0.299 * c.r * f[0] + 0.587 * c.g * f[1] + 0.114 * c.b * f[2];
+      });
+      for (let i = 1; i < light.length; i++) expect(light[i]!).toBeLessThan(light[i - 1]!);
     });
   }
 });

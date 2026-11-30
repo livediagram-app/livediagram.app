@@ -11,7 +11,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BODY } from '@/lib/real-3d/character';
-import type { GameLook, GamePack } from '@/lib/real-3d/game-look';
+import { SKIN_MATERIALS, type GameLook, type GamePack } from '@/lib/real-3d/game-look';
 import { gameFace } from './game-face';
 import { gameHair } from './game-hair';
 import { dressGarment } from './game-garment';
@@ -117,6 +117,21 @@ export function gamePack(pack: GamePack): Pack | null {
 /** Each look's tinted materials, shared by everyone wearing it. */
 const tinted = new Map<string, THREE.Material>();
 
+/** A pack's skin material in a look's skin tone: a clone multiplied by the tone's factor, each channel capped at 1. */
+function skinned(look: GameLook, part: string, mat: THREE.Material): THREE.Material {
+  const f = look.skin!;
+  // Bounded: the packs' parts with skin times the ten tones.
+  const key = `${look.pack}/${part}/${mat.name}/skin=${f.join(',')}`;
+  let have = tinted.get(key);
+  if (!have) {
+    have = markFigure((mat as THREE.MeshLambertMaterial).clone());
+    const c = (have as THREE.MeshLambertMaterial).color;
+    c.setRGB(Math.min(1, c.r * f[0]), Math.min(1, c.g * f[1]), Math.min(1, c.b * f[2]));
+    tinted.set(key, have);
+  }
+  return have;
+}
+
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
 
@@ -185,6 +200,8 @@ export class GameFigure {
       }
       const list = Array.isArray(m.material) ? m.material : [m.material];
       const next = list.map((mat) => {
+        // A skin tone (avatar-mode.md "Skin"): the pack's own skin times the tone's factor, on every part worn.
+        if (look.skin && SKIN_MATERIALS.has(mat.name)) return skinned(look, part, mat);
         const t = look.tints.find((x) => name(x.part) === part && x.material === mat.name);
         if (!t) return mat;
         const key = `${look.pack}/${part}/${mat.name}/${t.colour}`;

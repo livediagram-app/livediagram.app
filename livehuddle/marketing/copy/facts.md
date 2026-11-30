@@ -46,7 +46,7 @@ The unit of value is the group in the room.
   pieces to build more: rooms with real doors, walls, desks,
   chairs, sofas, meeting tables, rugs, plants, bookshelves, a water cooler, a
   coffee machine, portals between rooms and tabs, fences and Avatar Pads.
-- Avatar mode: a 3D character per person with outfits, hairstyles, hair colours and builds, a status worn on the
+- Avatar mode: a 3D character per person with outfits, hairstyles, hair colours, builds and skin tones, a status worn on the
   character (eleven, from Available and Focusing's headphones to Out to Lunch's
   sandwich and Angry's steaming ears), speech bubbles, five moves (jumping jacks,
   wave, spin, cheer, dance) and Follow to go wherever a teammate goes.

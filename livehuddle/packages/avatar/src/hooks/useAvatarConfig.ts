@@ -1,5 +1,5 @@
 // The Avatar-mode character's customisation state (docs/specs/008-canvas/avatar-mode.md): gender,
-// clothing, hair, hair colour, build and size, loaded from and written back to per-browser
+// clothing, hair, hair colour, build, skin and size, loaded from and written back to per-browser
 // storage so the character you built is the one waiting next time you enter
 // the mode.
 //
@@ -60,7 +60,9 @@ export function useAvatarConfig({ active }: { active: boolean }) {
                 ? 'AvatarHairColour'
                 : changed === 'build'
                   ? 'AvatarBuild'
-                  : 'AvatarSize',
+                  : changed === 'skin'
+                    ? 'AvatarSkin'
+                    : 'AvatarSize',
       );
     }
   };
@@ -83,7 +85,13 @@ export function useAvatarConfig({ active }: { active: boolean }) {
   // first-use roll leaving size alone.
   const randomise = () => {
     const rolled = randomAvatarConfig();
-    setConfig({ ...rolled, size: config.size, build: config.build ?? 'regular' });
+    // The skin is kept too (avatar-mode.md "Skin"): a choice about yourself, never rolled.
+    setConfig({
+      ...rolled,
+      size: config.size,
+      build: config.build ?? 'regular',
+      ...(config.skin ? { skin: config.skin } : {}),
+    });
     avatarBindings.track('UI', 'Changed', 'AvatarRandomised');
   };
 
