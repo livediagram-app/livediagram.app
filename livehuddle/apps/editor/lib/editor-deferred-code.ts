@@ -1,4 +1,5 @@
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
+import { sceneDrawOff } from '@/lib/real-3d/scene-draw-switch';
 
 // The editor's code that loads on demand (docs/specs/016-platform/web-performance.md), in one place so each
 // surface's dynamic import and the prefetch below name the same module.
@@ -22,15 +23,22 @@ export const loadSpaceFloorGround = () => import('@/components/canvas/space-3d/S
 /**
  * The Space's 3D code and its characters' game packs, fetched as the editor mounts, in parallel with the document's
  * fetch (3d-engine.md "First load" "Never slower"): the code first, then both packs, so the opening screen never waits
- * on them one after the other. Once a page; a failure is left to each one's own load, which tries again.
+ * on them one after the other. With the suite's switch the scene draws nothing and the screen waits on no frame, so the
+ * packs are left to the first character drawn ("The test suite's switch"). Once a page; a failure is left to each
+ * one's own load, which tries again.
  */
 let space3DStarted = false;
-export function prefetchSpace3D(): void {
+export function prefetchSpace3D(drawOff: boolean = sceneDrawOff()): void {
   if (space3DStarted || typeof window === 'undefined') return;
   space3DStarted = true;
   void loadSpaceFloorGround().catch(() => {});
   void loadSpace3DWalls().catch(() => {});
-  void loadReal3DLayer()
+  const code = loadReal3DLayer();
+  if (drawOff) {
+    void code.catch(() => {});
+    return;
+  }
+  void code
     .then(() => import('@/components/canvas/real-3d/game-figure'))
     .then((m) => {
       m.gamePack('men');
