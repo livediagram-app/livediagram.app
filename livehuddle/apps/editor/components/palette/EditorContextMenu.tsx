@@ -18,12 +18,7 @@
 import { ElementRowsDialog } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
 import { elementSettingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/element-settings';
 import { elementKindLabel, isLocked, isPoster } from '@livehuddle/document';
-import {
-  isFixedSizeElement,
-  isBoxed,
-  isRetiredElement,
-  isSelfDrawingShape,
-} from '@livehuddle/document';
+import { hasFreeSize, isBoxed, isRetiredElement, isSelfDrawingShape } from '@livehuddle/document';
 import { ContextMenu } from '@liveworkspace/workbench/components/palette/ContextMenu';
 import { SizeMenuIcon } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import {
@@ -108,7 +103,9 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
     // A Poster's Picture section is an Editor's (docs/specs/009-elements/poster.md).
     const posterMenu = isPoster(target) && !!props.onChoosePosterPicture;
     const showContentGroup = target.type === 'image' || target.type === 'link-card' || posterMenu;
-    const showSize = boxed && !isFixedSizeElement(target);
+    // Size only where the width and height are the person's to set (docs/specs/008-canvas/element-size.md "Scope"):
+    // not a placed piece, which keeps its own footprint, nor a Screen, Poster or app board, whose Type sets its size.
+    const showSize = boxed && hasFreeSize(target);
     const showOwn = !retired && hasOwnSection(props, target);
     const showLock = !!props.onLockSelection;
     // A menu with nothing in it does not open (docs/specs/002-project-scope/not-in-livehuddle.md "Format Painter and
@@ -194,8 +191,8 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
             all answer "how big is this": the width / height boxes, the aspect
             lock (which lived in Layer) and the reset (which lived in Shape,
             so it only appeared for morphable kinds). */}
-        {/* Fixed-size elements (docs/specs/009-elements/mode-button.md buttons) have no size to edit: offering the boxes would advertise
-            a resize the drag paths deliberately ignore. */}
+        {/* No Size where the piece keeps its own size or its Type sets it (hasFreeSize): the boxes would
+            advertise a resize the drawing ignores, or repeat the Type section's sizes. */}
         {showSize ? (
           <MenuAccordionSection title="Size" icon={<SizeMenuIcon />} {...sectionProps('size')}>
             <SizeSection

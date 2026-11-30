@@ -15,8 +15,9 @@ The **Meet** category, after the Team Photo Wall ([Team pieces](team-pieces.md#w
 
 ## The piece
 
-- **Default size** 56 × 76, portrait (the Medium Portrait, [Sizes](#sizes)). **Resizable** to any size, its
-  proportions free (not aspect locked): the box's width is the frame's width along the wall and its height the frame's
+- **Default size** 56 × 76, portrait (the Medium Portrait, [Sizes](#sizes)). **Resizable** by its handles to any size, its
+  proportions free (not aspect locked); its menu has no Size section, its Type section's [sizes](#sizes) setting it
+  ([Element size](../008-canvas/element-size.md#scope)): the box's width is the frame's width along the wall and its height the frame's
   height, so a wide poster is a landscape one.
 - **On a wall**: placed, dropped, pasted or moved, it lands on the nearest wall face and hangs flat on it, as every
   [wall piece](wall-pieces.md) does; it keeps the room's facing (it does not turn).

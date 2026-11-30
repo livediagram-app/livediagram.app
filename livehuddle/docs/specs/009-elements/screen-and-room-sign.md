@@ -32,8 +32,9 @@ A flat wall screen: a dark panel in a thin bezel, a small status light on its lo
 - **Default 192 × 120**, its proportions kept. Placed like any office piece (a tap places it at its size, a drag moves
   the drop). Not a destination, never blocks walking, takes no label (it has nothing to write on).
 - **Any size up to a wall** (Work Tracker 1427). Unlike the other placed pieces a Screen keeps its resize handles: an
-  Editor drags it, or types its size in the Size section, from `SCREEN_MIN` (96 × 60) up to `SCREEN_MAX` (1600 × 1000), a wall-filling screen. It keeps its
-  proportions by default (`aspectLocked`), and the Size section's lock frees them, as for any shape. A Screen draws
+  Editor drags it from `SCREEN_MIN` (96 × 60) up to `SCREEN_MAX` (1600 × 1000), a wall-filling screen. It keeps its
+  proportions (`aspectLocked`). Its menu has no Size section: its Type section's [sizes](#sizes) set its size
+  ([Element size](../008-canvas/element-size.md#scope)). A Screen draws
   under the characters and never blocks walking, so a big one over a row of chairs leaves every chair to sit in.
 - <a id="sizes"></a>**Sizes** (the owner, 2026-11-27: "I want various sizes of Screen in sub category, like some small
   ones, some much bigger ones"): the Meet category's Screen tile opens five sizes and the free-standing [TV](#tv), as the Tree tile opens its species
