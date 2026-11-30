@@ -7,8 +7,8 @@ A **Fish Tank** is a lit aquarium on a wooden stand: a glass tank of clear blue 
 and pebbles on its floor, a few water plants and a small rock, and fish swimming in it. It is an
 [Office amenity](office-amenities.md) in every way not said here: drawn upright from the room's camera, placed at a
 fixed size, aspect locked, no words on it, an Editor's to place, move, turn, recolour and delete, and walked round by
-everyone in [Avatar mode](../008-canvas/avatar-mode.md). Its one setting is the way it faces, so its Settings dialog
-holds the facing dial alone.
+everyone in [Avatar mode](../008-canvas/avatar-mode.md). Its one setting is the way it faces, turned from the toolbar (Rotate and the Facing dial), so it has no
+Settings dialog.
 
 ## Why
 

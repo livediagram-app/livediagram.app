@@ -67,11 +67,19 @@ export type SpaceWall = {
   hinge?: 'start' | 'end';
   // A doorway in a glass wall: the panel over its frame is glass, as the wall is (3d-view.md "Doorways").
   glass?: boolean;
-  // A solid room's paint and wallpaper (office.md "Wall paint and wallpaper"), on the face toward `inside` (a point in
-  // the room); absent, plaster.
+  // Each solid room's paint and wallpaper on its side of this wall (office.md "Wall paint and wallpaper"), from `a` to
+  // `b` along it, on the face toward `inside` (a point in that room); none, plaster. A wall two rooms share stands
+  // once but carries each room's lining on its own side (the owner, 2026-11-30: "I set stripes but don't see any").
+  linings?: WallLining[];
+};
+
+/** One room's paint and wallpaper along a stretch of a wall, on the face toward `inside`. */
+export type WallLining = {
+  a: Point;
+  b: Point;
   paint?: string;
   paper?: RoomWallpaper;
-  inside?: Point;
+  inside: Point;
 };
 
 const HEIGHT: Record<SpaceWallKind, number> = {
@@ -110,11 +118,16 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
   // The level and upright Room and Corridor walls so far, by line, so a wall another stands on stands once.
   const lines: SharedLines = new Map();
   for (const el of shapes) {
-    const push = (segs: readonly WallSegment[], kind: SpaceWallKind, shareable = false) => {
+    const push = (
+      segs: readonly WallSegment[],
+      kind: SpaceWallKind,
+      shareable = false,
+      look: RoomLook | null = null,
+    ) => {
       segs.forEach((s, i) => {
         const wall = facingCamera(`${el.id}:${i}`, s, kind);
         if (!wall) return;
-        if (shareable) out.push(...unshared(lines, wall, el.id));
+        if (shareable) out.push(...unshared(lines, wall, el.id, look));
         else out.push(wall);
       });
     };
@@ -140,11 +153,14 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
       const glass = isGlassRoom(el);
       // A plaster wall's windows are cut out of it and stand as windows; a glass wall is all window already.
       const open = cutByDoors(sidesToCorners(walls), doorLines);
-      const start = out.length;
-      push(glass ? open : cutByDoors(open, windowLines), glass ? 'glass' : 'wall', true);
-      // Its paint and wallpaper on the inside of the walls it stands (office.md "Wall paint and wallpaper").
-      const look = roomWallLook(el);
-      if (look) for (let i = start; i < out.length; i++) Object.assign(out[i]!, look);
+      // Its paint and wallpaper on the inside of every wall it has, its own or one a neighbour stands
+      // (office.md "Wall paint and wallpaper").
+      push(
+        glass ? open : cutByDoors(open, windowLines),
+        glass ? 'glass' : 'wall',
+        true,
+        roomWallLook(el),
+      );
     } else if (el.shape === 'corridor') {
       const walls = corridorWalls(el);
       doorable.push(...walls);
@@ -194,8 +210,10 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
   return out;
 }
 
+type RoomLook = Omit<WallLining, 'a' | 'b'>;
+
 /** A painted or papered room's look for its walls, or null for plaster (and for every glass room). */
-function roomWallLook(el: Shape): Pick<SpaceWall, 'paint' | 'paper' | 'inside'> | null {
+function roomWallLook(el: Shape): RoomLook | null {
   const paint = roomWallPaintOf(el);
   const paper = roomWallpaperOf(el);
   if (paint === 'default' && paper === 'none') return null;
@@ -216,10 +234,17 @@ const SAME_LINE = 0.5;
  * that meet share a wall"): each such stretch stands once, its wall listing this owner in `shared`. A level or upright
  * wall only; a slanted one stands as it is. Ids stay unique: a wall split in two takes `.0`, `.1` after its own.
  */
-function unshared(lines: SharedLines, wall: SpaceWall, owner: string): SpaceWall[] {
+function unshared(
+  lines: SharedLines,
+  wall: SpaceWall,
+  owner: string,
+  look: RoomLook | null,
+): SpaceWall[] {
   const level = Math.abs(wall.a.y - wall.b.y) < SAME_LINE;
   const upright = Math.abs(wall.a.x - wall.b.x) < SAME_LINE;
-  if (!level && !upright) return [wall];
+  const lined = (w: SpaceWall): SpaceWall =>
+    look ? { ...w, linings: [...(w.linings ?? []), { ...look, a: w.a, b: w.b }] } : w;
+  if (!level && !upright) return [lined(wall)];
   const at = level ? wall.a.y : wall.a.x;
   const key = `${level ? 'y' : 'x'}:${Math.round(at / SAME_LINE)}`;
   const lo = level ? Math.min(wall.a.x, wall.b.x) : Math.min(wall.a.y, wall.b.y);
@@ -229,6 +254,15 @@ function unshared(lines: SharedLines, wall: SpaceWall, owner: string): SpaceWall
   for (const o of onLine) {
     if (o.owner === owner || o.hi <= lo || o.lo >= hi) continue;
     if (!o.wall.shared?.includes(owner)) (o.wall.shared ??= []).push(owner);
+    // This room's look on its side of the stretch the earlier wall stands for it.
+    if (look) {
+      const p = (t: number) => (level ? { x: t, y: o.wall.a.y } : { x: o.wall.a.x, y: t });
+      (o.wall.linings ??= []).push({
+        ...look,
+        a: p(Math.max(lo, o.lo)),
+        b: p(Math.min(hi, o.hi)),
+      });
+    }
     spans = spans.flatMap(([a, b]): [number, number][] =>
       o.hi <= a || o.lo >= b
         ? [[a, b]]
@@ -240,14 +274,14 @@ function unshared(lines: SharedLines, wall: SpaceWall, owner: string): SpaceWall
   }
   const kept = spans.filter(([a, b]) => b - a >= 1);
   const out = kept.map(([a, b], k): SpaceWall => {
-    if (kept.length === 1 && a === lo && b === hi) return wall;
+    if (kept.length === 1 && a === lo && b === hi) return lined(wall);
     const p = (t: number) => (level ? { x: t, y: wall.a.y } : { x: wall.a.x, y: t });
-    return {
+    return lined({
       ...wall,
       id: kept.length === 1 ? `${wall.id}.0` : `${wall.id}.${k}`,
       a: p(a),
       b: p(b),
-    };
+    });
   });
   for (const w of out) {
     const wl = level ? Math.min(w.a.x, w.b.x) : Math.min(w.a.y, w.b.y);

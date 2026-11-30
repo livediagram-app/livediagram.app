@@ -120,6 +120,14 @@ export class MeshBuilder {
     }
   }
 
+  /** A flat quad in `colour` (lit as a slab's long face), corners in order round it, wound to face `n`. */
+  panel(c: readonly [Vec3, Vec3, Vec3, Vec3], n: Vec3, colour: Rgb): void {
+    const f = faceNormal(c[0], c[1], c[2]);
+    const rgb = shade(colour, 1);
+    if (f[0] * n[0] + f[1] * n[1] + f[2] * n[2] < 0) this.quad(c[0], c[3], c[2], c[1], rgb);
+    else this.quad(c[0], c[1], c[2], c[3], rgb);
+  }
+
   /** Marks an upright picture place from (x0, z0) to (x1, z1) at depth `y`, facing +y. */
   picture(x0: number, y: number, z0: number, x1: number, z1: number): void {
     this.pictures.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1);

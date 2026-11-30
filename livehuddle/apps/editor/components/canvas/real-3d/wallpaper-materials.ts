@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { RoomWallpaper } from '@livehuddle/document';
 import { wallpaperPixels } from '@/lib/real-3d/wallpaper-texture';
+import { ownNormals } from './scene-look';
 
 type Paper = Exclude<RoomWallpaper, 'none'>;
 
@@ -23,14 +24,20 @@ export function wallpaperMaterial(paper: Paper): THREE.MeshLambertMaterial {
   texture.generateMipmaps = true;
   texture.colorSpace = THREE.NoColorSpace;
   texture.needsUpdate = true;
-  m = new THREE.MeshLambertMaterial({
-    map: texture,
-    transparent: true,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
-  });
+  // Both sides, lit on the side the camera sees, as every solid is: the stage's projection mirrors the scene, so a
+  // one-sided paper was culled from the room's side and never seen (the owner, 2026-11-30: "I set stripes but don't
+  // see any stripes").
+  m = ownNormals(
+    new THREE.MeshLambertMaterial({
+      map: texture,
+      side: THREE.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
+  );
   made.set(paper, m);
   return m;
 }

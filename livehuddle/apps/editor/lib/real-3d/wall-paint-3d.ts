@@ -6,17 +6,20 @@
 
 import { ROOM_TONES, WALLPAPER_TILES } from '@livehuddle/document';
 import type { SpaceWall } from '@/lib/space-3d/space-3d-walls';
+
+type Point = { x: number; y: number };
 import { parseColour, type MeshBuilder, type Rgb } from './mesh-builder';
 import { WALL_RISE } from './models/kit';
 
 const PLASTER = parseColour(ROOM_TONES.wallFace);
 /** How far the wallpaper stands proud of the face, in canvas px: clear of it in the depth, never seen apart from it. */
-export const PAPER_PROUD = 0.3;
+export const PAPER_PROUD = 0.35;
 
-/** Whether the room's inside lies on the wall's +normal side (its left as you go from a to b). */
-function insideIsPos(wall: SpaceWall): boolean {
-  const { a, b, inside } = wall;
-  if (!inside) return true;
+/** How far the paint stands proud of the face, canvas px: a sheet clear of the plaster in the depth. */
+const PAINT_PROUD = 0.15;
+
+/** Whether `inside` lies on the line a to b's +normal side (its left as you go from a to b). */
+function insideIsPos(a: Point, b: Point, inside: Point): boolean {
   // The slab's +normal is (-dy, dx) (mesh-builder.ts slab).
   return -(b.y - a.y) * (inside.x - a.x) + (b.x - a.x) * (inside.y - a.y) > 0;
 }
@@ -31,39 +34,58 @@ export function tintedPaint(paint: Rgb, wall: Rgb): Rgb {
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
-/** The colours of a wall's two long faces: its inside face in the room's paint; none for plaster. */
-export function paintedFaces(wall: SpaceWall, plaster: Rgb): { pos?: Rgb; neg?: Rgb } | undefined {
-  if (!wall.paint) return undefined;
-  const c = tintedPaint(parseColour(wall.paint), plaster);
-  return insideIsPos(wall) ? { pos: c } : { neg: c };
-}
-
-/** Lays a papered room's wallpaper on the wall's inside face, from z0 up to z1 (nothing when it has none). */
-export function paperOnWall(
+/**
+ * Lays each room's lining on its side of the wall, from z0 up to z1: its paint a sheet just proud of the face, its
+ * wallpaper over that. A wall two rooms share carries both, one on each face (the owner, 2026-11-30).
+ */
+export function liningsOnWall(
   m: MeshBuilder,
   wall: SpaceWall,
   thickness: number,
   z0: number,
   z1: number,
+  plaster: Rgb,
 ): void {
-  if (!wall.paper || wall.paper === 'none' || z1 <= z0) return;
-  const { a, b } = wall;
-  const len = Math.hypot(b.x - a.x, b.y - a.y);
-  if (len < 0.01) return;
-  const side = insideIsPos(wall) ? 1 : -1;
-  const nx = (-(b.y - a.y) / len) * side;
-  const ny = ((b.x - a.x) / len) * side;
-  const off = thickness / 2 + PAPER_PROUD;
-  const at = (p: { x: number; y: number }, z: number) =>
-    [p.x + nx * off, p.y + ny * off, z] as const;
-  const tile = WALLPAPER_TILES[wall.paper];
-  // Along the wall from where it starts on the board, so walls that meet carry the pattern on; up the wall as it stands
-  // risen (the builder's rise stretches heights, not the pattern).
-  const u0 = (Math.abs(a.x) + Math.abs(a.y)) / tile.w;
-  m.paper(
-    wall.paper,
-    [at(a, z0), at(b, z0), at(b, z1), at(a, z1)],
-    [u0, (z0 * WALL_RISE) / tile.h, u0 + len / tile.w, (z1 * WALL_RISE) / tile.h],
-    [nx, ny, 0],
-  );
+  if (!wall.linings || z1 <= z0) return;
+  for (const l of wall.linings) {
+    const len = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y);
+    if (len < 0.01) continue;
+    // The wall's own direction, so the face is the wall's whichever way the lining's ends were given.
+    const wl = Math.hypot(wall.b.x - wall.a.x, wall.b.y - wall.a.y) || 1;
+    const side = insideIsPos(wall.a, wall.b, l.inside) ? 1 : -1;
+    const nx = (-(wall.b.y - wall.a.y) / wl) * side;
+    const ny = ((wall.b.x - wall.a.x) / wl) * side;
+    const at = (p: Point, off: number, z: number) =>
+      [p.x + nx * (thickness / 2 + off), p.y + ny * (thickness / 2 + off), z] as const;
+    if (l.paint) {
+      const c = tintedPaint(parseColour(l.paint), plaster);
+      m.panel(
+        [
+          at(l.a, PAINT_PROUD, z0),
+          at(l.b, PAINT_PROUD, z0),
+          at(l.b, PAINT_PROUD, z1),
+          at(l.a, PAINT_PROUD, z1),
+        ],
+        [nx, ny, 0],
+        c,
+      );
+    }
+    if (!l.paper || l.paper === 'none') continue;
+    const tile = WALLPAPER_TILES[l.paper];
+    // Along the wall from where it starts on the board, so walls that meet carry the pattern on; up the wall as it
+    // stands risen (the builder's rise stretches heights, not the pattern).
+    const start = Math.min(Math.abs(l.a.x) + Math.abs(l.a.y), Math.abs(l.b.x) + Math.abs(l.b.y));
+    const u0 = start / tile.w;
+    m.paper(
+      l.paper,
+      [
+        at(l.a, PAPER_PROUD, z0),
+        at(l.b, PAPER_PROUD, z0),
+        at(l.b, PAPER_PROUD, z1),
+        at(l.a, PAPER_PROUD, z1),
+      ],
+      [u0, (z0 * WALL_RISE) / tile.h, u0 + len / tile.w, (z1 * WALL_RISE) / tile.h],
+      [nx, ny, 0],
+    );
+  }
 }

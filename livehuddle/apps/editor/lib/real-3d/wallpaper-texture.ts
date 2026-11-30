@@ -8,6 +8,12 @@ import { WALLPAPER_TILES, type RoomWallpaper } from '@livehuddle/document';
 /** Texture pixels per canvas px: a 24 px tile is 96 pixels across. */
 export const WALLPAPER_PX = 4;
 
+/**
+ * How much stronger a mark's light or shade is in 3D than on the plan: lit, shaded and smoothed into the distance, the
+ * plan's 12-24% marks vanished into the plaster (the owner, 2026-11-30: "I set stripes but don't see any stripes").
+ */
+export const WALLPAPER_GAIN_3D = 2.6;
+
 export type WallpaperPixels = { width: number; height: number; data: Uint8Array };
 
 /** The tile's pixels, RGBA, each mark composited over the last at its opacity. */
@@ -27,8 +33,9 @@ export function wallpaperPixels(paper: Exclude<RoomWallpaper, 'none'>): Wallpape
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
         const i = y * width + x;
-        rgb[i] = c * m.opacity + rgb[i]! * (1 - m.opacity);
-        alpha[i] = m.opacity + alpha[i]! * (1 - m.opacity);
+        const o = Math.min(0.85, m.opacity * WALLPAPER_GAIN_3D);
+        rgb[i] = c * o + rgb[i]! * (1 - o);
+        alpha[i] = o + alpha[i]! * (1 - o);
       }
   }
   const data = new Uint8Array(width * height * 4);

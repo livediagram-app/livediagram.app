@@ -4,7 +4,7 @@
 
 import { SPACE_DOOR_HEIGHT, type SpaceWall } from '@/lib/space-3d/space-3d-walls';
 import { MeshBuilder, mix, parseColour, type Rgb } from './mesh-builder';
-import { paperOnWall, paintedFaces } from './wall-paint-3d';
+import { liningsOnWall } from './wall-paint-3d';
 import { DOOR_FRAME } from './scene-doors';
 import { wallLabel } from './scene-labels';
 
@@ -88,16 +88,15 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
         top: p.skirting,
         ends: false,
       });
-      // A painted room's inside face in its paint, its wallpaper over it (office.md "Wall paint and wallpaper").
       slab(a, b, WALL_THICKNESS.wall, SKIRTING, h - COPING, p.wall, {
         top: p.wallTop,
         ends: false,
-        faces: paintedFaces(wall, p.wall),
       });
       slab(a, b, WALL_THICKNESS.wall + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25), {
         ends: false,
       });
-      paperOnWall(m, wall, WALL_THICKNESS.wall, SKIRTING, Math.min(h - COPING, cap));
+      // Each room's paint and wallpaper on its side (office.md "Wall paint and wallpaper").
+      liningsOnWall(m, wall, WALL_THICKNESS.wall, SKIRTING, Math.min(h - COPING, cap), p.wall);
       break;
     case 'glass':
       slab(a, b, WALL_THICKNESS.glass + 2, 0, 3, mix(p.glass, 0x64748b, 0.6), { bare: true });

@@ -297,8 +297,9 @@ the room wall style as well beyond solid glass, for example solid might have pai
   plan shows standing up) takes the paint and the wallpaper's pattern, the tops of the walls staying plaster; a room
   drawn with the [Room Builder](room-builder.md) has no face in the plan, so its walls' edge lines take the paint. In
   the 3D view every wall of the room is painted on its inside face (the outside stays plaster) and papered there, the
-  pattern fixed in canvas px whatever the room's size. A stretch of wall two rooms share stands once, painted on the
-  inside of the room that stands it.
+  pattern fixed in canvas px whatever the room's size. A stretch of wall two rooms share stands once, each room's paint
+  and wallpaper on its own side of it (the owner, 2026-11-30: "I set stripes but don't see any stripes"). In 3D a
+  wallpaper's light and shade are stronger than on the plan, so the pattern still reads lit and at a distance.
 
 ### Floors
 

@@ -7,8 +7,8 @@ import { createShape, WALLPAPER_TILES, type Element } from '@livehuddle/document
 import { spaceWalls, type SpaceWall } from '@/lib/space-3d/space-3d-walls';
 import { MeshBuilder, parseColour, shade } from './mesh-builder';
 import { wallMesh, type WallPalette } from './scene-walls';
-import { paintedFaces, paperOnWall, tintedPaint } from './wall-paint-3d';
-import { WALLPAPER_PX, wallpaperPixels } from './wallpaper-texture';
+import { liningsOnWall, tintedPaint } from './wall-paint-3d';
+import { WALLPAPER_GAIN_3D, WALLPAPER_PX, wallpaperPixels } from './wallpaper-texture';
 
 const PALETTE: WallPalette = {
   wall: 0xddd3c3,
@@ -53,29 +53,67 @@ describe('wallpaperPixels', () => {
       expect(marked, paper).toBeGreaterThan(0);
       expect(marked, paper).toBeLessThan(px.width * px.height);
     }
-    // Stripes: the pale band is white at its opacity, the plain band clear.
+    // Stripes: the pale band is white at its opacity (stronger in 3D, where light and distance soften it), the plain
+    // band clear.
     const s = wallpaperPixels('stripes');
-    expect([...s.data.slice(0, 4)]).toEqual([255, 255, 255, Math.round(0.24 * 255)]);
+    expect([...s.data.slice(0, 4)]).toEqual([
+      255,
+      255,
+      255,
+      Math.round(Math.min(0.85, 0.24 * WALLPAPER_GAIN_3D) * 255),
+    ]);
     const plain = (2 * s.width + 15 * WALLPAPER_PX) * 4;
     expect(s.data[plain + 3]).toBe(0);
   });
 });
 
 describe('a painted, papered room in 3D', () => {
-  it('marks its walls with the paint, the wallpaper and its inside; plaster rooms and glass ones not', () => {
+  it('lines its walls with the paint, the wallpaper and its inside; plaster rooms and glass ones not', () => {
     const walls = spaceWalls([room({ wallPaint: 'navy', wallpaper: 'brick' })]);
     expect(walls.length).toBeGreaterThan(0);
     for (const w of walls) {
-      expect(w.paint).toBe('#3f5373');
-      expect(w.paper).toBe('brick');
-      expect(w.inside).toEqual({ x: 200, y: 150 });
+      expect(w.linings).toHaveLength(1);
+      const l = w.linings![0]!;
+      expect([l.paint, l.paper, l.inside]).toEqual(['#3f5373', 'brick', { x: 200, y: 150 }]);
+      expect([l.a, l.b]).toEqual([w.a, w.b]);
     }
-    expect(spaceWalls([room()]).some((w) => w.paint || w.paper)).toBe(false);
+    expect(spaceWalls([room()]).some((w) => w.linings)).toBe(false);
     expect(
       spaceWalls([room({ variant: 'glass', wallPaint: 'navy', wallpaper: 'brick' })]).some(
-        (w) => w.paint || w.paper,
+        (w) => w.linings,
       ),
     ).toBe(false);
+  });
+
+  // The owner, 2026-11-30: "I set stripes but don't see any stripes". A wall two rooms share stands once, owned by the
+  // first; the second room's look went nowhere.
+  it('lines a shared wall on both sides, each room its own look on the stretch it shares', () => {
+    const a = room({ id: 'a', wallpaper: 'stripes' });
+    // A's bottom wall stands on y = 295 (a room's walls sit inside its box), B's top wall on that line too.
+    const b = room({ id: 'b', y: 264, width: 200, wallPaint: 'sage' });
+    const shared = spaceWalls([a, b]).filter(
+      (w) =>
+        w.a.y === 295 &&
+        w.b.y === 295 &&
+        w.linings?.some((l) => l.paint) &&
+        w.linings.some((l) => l.paper),
+    );
+    expect(shared.length).toBeGreaterThan(0);
+    for (const w of shared) {
+      expect(w.id.startsWith('a:'), 'stands once, A’s').toBe(true);
+      const linings = w.linings!;
+      expect(linings.find((l) => l.paper === 'stripes')?.inside).toEqual({ x: 200, y: 150 });
+      const sage = linings.find((l) => l.paint)!;
+      expect(sage.inside).toEqual({ x: 100, y: 414 });
+      // Only along B's side of the line, never past B's 200 px.
+      expect(Math.max(sage.a.x, sage.b.x)).toBeLessThanOrEqual(200);
+      // Built: the stripes on A's side (y < 295), the sage sheet on B's (y > 295).
+      const m = wallMesh(w, PALETTE);
+      for (const y of m.papers.get('stripes')!.positions.filter((_, i) => i % 3 === 1))
+        expect(y).toBeLessThan(295);
+      const sageRgb = rgbOf(tintedPaint(parseColour(sage.paint!), PALETTE.wall));
+      expect(coloursOf(m).has(sageRgb)).toBe(true);
+    }
   });
 
   it('paints the inside face only, carrying the scene’s tint', () => {
@@ -86,28 +124,28 @@ describe('a painted, papered room in 3D', () => {
       kind: 'wall',
       height: 152,
       shade: 0,
-      paint: '#3f5373',
-      inside: { x: 50, y: 80 },
+      linings: [
+        { a: { x: 0, y: 0 }, b: { x: 100, y: 0 }, paint: '#3f5373', inside: { x: 50, y: 80 } },
+      ],
     };
-    // +normal of a to b along +x is +y, where the room lies.
-    expect(paintedFaces(wall, PALETTE.wall)).toEqual({ pos: 0x3f5373 });
-    expect(paintedFaces({ ...wall, inside: { x: 50, y: -80 } }, PALETTE.wall)).toEqual({
-      neg: 0x3f5373,
-    });
-    expect(paintedFaces({ ...wall, paint: undefined }, PALETTE.wall)).toBeUndefined();
     // Evening: the plaster at half, the paint at half too.
     expect(tintedPaint(0x806040, 0x6f6a62)).toBe(
       (Math.round(0x80 * (0x6f / 0xdd)) << 16) |
         (Math.round(0x60 * (0x6a / 0xd3)) << 8) |
         Math.round(0x40 * (0x62 / 0xc3)),
     );
-    const colours = coloursOf(wallMesh(wall, PALETTE));
+    const m = wallMesh(wall, PALETTE);
+    const colours = coloursOf(m);
     expect(colours.has(rgbOf(0x3f5373))).toBe(true);
     // The outside face stays plaster.
     expect(colours.has(rgbOf(PALETTE.wall))).toBe(true);
-    expect(coloursOf(wallMesh({ ...wall, paint: undefined }, PALETTE)).has(rgbOf(0x3f5373))).toBe(
+    expect(coloursOf(wallMesh({ ...wall, linings: undefined }, PALETTE)).has(rgbOf(0x3f5373))).toBe(
       false,
     );
+    // The sheet stands on the room's side (+y), proud of the face.
+    const navy = new MeshBuilder();
+    liningsOnWall(navy, wall, 8, 7, 149, PALETTE.wall);
+    for (let i = 1; i < navy.positions.length; i += 3) expect(navy.positions[i]).toBeGreaterThan(4);
   });
 
   it('papers the inside face with one quad keyed by its wallpaper, cut down with the wall', () => {
@@ -118,8 +156,9 @@ describe('a painted, papered room in 3D', () => {
       kind: 'wall',
       height: 152,
       shade: 0,
-      paper: 'stripes',
-      inside: { x: 50, y: 80 },
+      linings: [
+        { a: { x: 0, y: 0 }, b: { x: 96, y: 0 }, paper: 'stripes', inside: { x: 50, y: 80 } },
+      ],
     };
     const m = wallMesh(wall, PALETTE);
     const q = m.papers.get('stripes')!;
@@ -138,7 +177,7 @@ describe('a painted, papered room in 3D', () => {
       2 * Math.max(...q.positions.filter((_, i) => i % 3 === 2)),
     );
     const none = new MeshBuilder();
-    paperOnWall(none, { ...wall, paper: undefined }, 8, 7, 149);
+    liningsOnWall(none, { ...wall, linings: undefined }, 8, 7, 149, PALETTE.wall);
     expect(none.papers.size).toBe(0);
   });
 
