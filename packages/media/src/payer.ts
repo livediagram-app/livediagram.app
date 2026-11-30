@@ -20,9 +20,7 @@ import {
 } from '@liveworkspace/subscription';
 import { MAX_IMAGE_BYTES } from './limits';
 import { isGuestOwner } from './owner';
-
-// A team's gallery, as the Library names it (libraries.md "Pictures").
-const TEAM_GALLERY_PREFIX = 'team:';
+import { TEAM_GALLERY_PREFIX } from './team-gallery';
 
 /** The owner scope a media owner's own tier is read under: an account's, a team gallery's team, or null for a guest
  *  (Free). */

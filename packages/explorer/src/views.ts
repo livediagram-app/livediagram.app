@@ -30,12 +30,13 @@ export type ExplorerView =
   | ({ kind: 'team'; id: string; folderId?: string; tab?: TeamTab } & Lensed)
   // The team invitations waiting for the person, each answered where teams are run.
   | { kind: 'invites' }
-  // The person's images, from the host's media source (only where the host has one).
-  | { kind: 'gallery' }
-  // The person's shape libraries, from the host's store (only where the host has one).
-  | { kind: 'shape-libraries' }
-  // The person's walkthroughs in the app (only where the host records them).
-  | { kind: 'walkthroughs' }
+  // A space's Library pages (one-explorer.md "A space's Library pages"): My Work's without `team`, a team's with it.
+  // Its images, from the host's media source (only where the host has one).
+  | { kind: 'gallery'; team?: string }
+  // Its shape libraries and Library items (only where the host has them).
+  | { kind: 'shape-libraries'; team?: string }
+  // The walkthroughs on its items (only where the host records them).
+  | { kind: 'walkthroughs'; team?: string }
   // What the host app keeps only in this browser (only where the host can read it: the app's own address), narrowed
   // by the lens in this browser, since the index never sees them. At its root, or in one of its own folders.
   | ({ kind: 'offline'; folder?: string } & Lensed);
@@ -114,9 +115,12 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
       const tab = view.tab && view.tab !== DEFAULT_TEAM_TAB ? `&tab=${view.tab}` : '';
       return `${b}/team?id=${enc(view.id)}${tab}${lens('&')}`;
     }
-    // livediagram's address for its gallery, kept so its links still land.
+    // livediagram's address for its gallery, kept so its links still land. A team's adds `?team=`.
     case 'gallery':
-      return `${b}/images`;
+      return `${b}/images${view.team ? `?team=${enc(view.team)}` : ''}`;
+    case 'shape-libraries':
+    case 'walkthroughs':
+      return `${b}/${view.kind}${view.team ? `?team=${enc(view.team)}` : ''}`;
     case 'offline':
       return view.folder
         ? `${b}/offline?folder=${enc(view.folder)}${lens('&')}`
@@ -150,15 +154,16 @@ export function viewFromLocation(
     case 'inbox':
     case 'home':
     case 'invites':
+      return { kind: section };
     case 'shape-libraries':
     case 'walkthroughs':
-      return { kind: section };
+      return spaced(section, params.get('team'));
     case 'offline': {
       const folder = params.get('folder');
       return lensed(folder ? { kind: 'offline', folder } : { kind: 'offline' });
     }
     case 'images':
-      return { kind: 'gallery' };
+      return spaced('gallery', params.get('team'));
     case 'search':
       return { kind: 'search', q };
     // The old Unsorted view: My Work's root already lists what is in no folder. The old Favourites view, removed
@@ -181,6 +186,22 @@ export function viewFromLocation(
     default:
       return { kind: 'home' };
   }
+}
+
+/** A space's Library page: My Work's, or a team's with `team`. */
+function spaced(
+  kind: 'gallery' | 'shape-libraries' | 'walkthroughs',
+  team: string | null,
+): ExplorerView {
+  return team ? { kind, team } : { kind };
+}
+
+/** The team whose space a view is in (a team's view, or a team's Library page); null for My Work's and the rest. */
+export function teamOfView(view: ExplorerView): string | null {
+  if (view.kind === 'team') return view.id;
+  if (view.kind === 'gallery' || view.kind === 'shape-libraries' || view.kind === 'walkthroughs')
+    return view.team ?? null;
+  return null;
 }
 
 /** Whether two views show the same place, whatever their lens (the sidebar's highlight). */

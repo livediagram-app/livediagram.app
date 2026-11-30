@@ -222,6 +222,9 @@ export type AppItems = {
   // for the Library's Walkthroughs page (liveworkspace/docs/specs/006-media/walkthroughs.md "The Explorer's
   // Walkthroughs"). Null where the app records none.
   walkthroughsPath: string | null;
+  // The app's Library door (liveworkspace/docs/specs/006-media/libraries.md "Each app's door": `GET`, `PUT`/`DELETE
+  // <id>`), for a space's Shape Libraries page (libraries.md "In the Explorer"). Null where the app has no Library.
+  libraryPath: string | null;
   // "Import from": the other tools the app reads files from, and its page that does it (`${url}${importPath}` with
   // `?source=<id>&what=items|libraries&folder=<id>`), which opens that source's import and comes back to the Explorer.
   // `libraries` marks a source whose files can also become shape libraries. Empty where the app imports nothing.
@@ -299,6 +302,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     imagesPath: '/api/images',
     shapeLibrariesPath: '/api/shape-libraries',
     walkthroughsPath: '/api/walkthroughs',
+    libraryPath: '/api/library',
     imports: [
       { id: 'microsoft-whiteboard', name: 'Microsoft Whiteboard' },
       { id: 'excalidraw', name: 'Excalidraw' },
@@ -321,6 +325,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     imagesPath: null,
     shapeLibrariesPath: null,
     walkthroughsPath: '/api/walkthroughs',
+    libraryPath: null,
     imports: [],
     importPath: null,
     share: shareOf(itemTabsPath('projects'), 'liveplanner tab', itemCommunityPath('projects')),
@@ -339,6 +344,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     imagesPath: '/api/images',
     shapeLibrariesPath: null,
     walkthroughsPath: '/api/walkthroughs',
+    libraryPath: '/api/library',
     imports: [],
     importPath: null,
     share: shareOf(itemTabsPath('documents'), 'livedocuments tab', itemCommunityPath('documents')),
@@ -357,6 +363,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     imagesPath: '/api/images',
     shapeLibrariesPath: null,
     walkthroughsPath: '/api/walkthroughs',
+    libraryPath: '/api/library',
     imports: [],
     importPath: null,
     share: shareOf(itemTabsPath('designs'), 'livedesign tab', itemCommunityPath('designs')),
@@ -379,6 +386,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     imagesPath: '/api/images',
     shapeLibrariesPath: null,
     walkthroughsPath: null,
+    libraryPath: null,
     imports: [],
     importPath: null,
     share: shareOf(itemTabsPath('documents'), 'livehuddle tab', itemCommunityPath('documents')),
@@ -399,6 +407,7 @@ export const APP_ITEMS: Record<AppName, AppItems> = {
     imagesPath: '/api/images',
     shapeLibrariesPath: null,
     walkthroughsPath: '/api/walkthroughs',
+    libraryPath: '/api/library',
     imports: [],
     importPath: null,
     share: shareOf(itemTabsPath('documents'), 'liveknowledge tab', itemCommunityPath('documents')),

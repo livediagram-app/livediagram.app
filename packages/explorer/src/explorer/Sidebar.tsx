@@ -59,21 +59,16 @@ import { useExtras } from './extras';
 import { useTeams } from '../teams/context';
 import { NewTeamDialog } from './lazy-dialogs';
 import { SidebarSignInNudge, teamMemberBadge } from './SidebarSignInNudge';
-import { ImageIcon, MailIcon, ShapesIcon, WalkthroughIcon } from '../ui/library-icons';
+import { MailIcon } from '../ui/library-icons';
 import { useLibraryHost } from '../library/context';
+import { SpaceLibraryRows, spacePagesOf } from './sidebar/SpaceLibraryRows';
 import { SIDEBAR_RENAME_FIELD, type SidebarRename, SidebarRow } from './SidebarRow';
 
 export { SIDEBAR_RENAME_FIELD, SidebarRow } from './SidebarRow';
 
-// The Library's pages: opening one unfolds the Library, so the current row is never hidden.
-const LIBRARY_VIEWS: ReadonlySet<ExplorerView['kind']> = new Set([
-  'recent',
-  'gallery',
-  'shape-libraries',
-  'walkthroughs',
-  'archived',
-  'trash',
-]);
+// The Library's pages: opening one unfolds the Library, so the current row is never hidden. A space's Image Gallery,
+// Shape Libraries and Walkthroughs are in its space (one-explorer.md "A space's Library pages").
+const LIBRARY_VIEWS: ReadonlySet<ExplorerView['kind']> = new Set(['recent', 'archived', 'trash']);
 
 /** The rows to open so the current view's own row shows inside its space: the Library for one of its pages, and every
  *  folder down to a folder (rowsAbove). Never a space: a space opens and folds only when the person does it
@@ -108,6 +103,8 @@ export function spaceOfView(
   if (view.kind === 'all') return MY_WORK;
   if (view.kind === 'team') return teamKey(view.id);
   if (view.kind === 'offline') return LOCAL_ROW_KEY;
+  if (view.kind === 'gallery' || view.kind === 'shape-libraries' || view.kind === 'walkthroughs')
+    return view.team ? teamKey(view.team) : MY_WORK;
   if (view.kind === 'folder') return rowsAbove(view.id, byId)[0] ?? null;
   return null;
 }
@@ -365,7 +362,7 @@ export function Sidebar() {
           onActivate={() => navigate({ kind: 'all' })}
           depth={0}
           dropTo={MY_WORK_ROOT}
-          expandable={myRoots.length > 0}
+          expandable={myRoots.length > 0 || spacePagesOf(library, null).length > 0}
           expanded={expanded.has(MY_WORK)}
           onToggleExpand={() => toggle(MY_WORK)}
           onContextMenu={myWorkMenu.onContextMenu}
@@ -381,6 +378,7 @@ export function Sidebar() {
               rename={rename}
             />
           ))}
+          <SpaceLibraryRows team={null} depth={1} />
         </SidebarRow>
         {teams.map((t) => {
           const roots = folders.childrenOf(null, t.id);
@@ -397,7 +395,7 @@ export function Sidebar() {
               onActivate={() => navigate({ kind: 'team', id: t.id })}
               depth={0}
               dropTo={{ teamId: t.id, folderId: null }}
-              expandable={roots.length > 0}
+              expandable={roots.length > 0 || spacePagesOf(library, t.id).length > 0}
               expanded={expanded.has(key)}
               onToggleExpand={() => toggle(key)}
               marker={<SpaceProBadge teamId={t.id} />}
@@ -413,6 +411,7 @@ export function Sidebar() {
                   rename={rename}
                 />
               ))}
+              <SpaceLibraryRows team={t.id} depth={1} />
             </SidebarRow>
           );
         })}
@@ -458,34 +457,6 @@ export function Sidebar() {
             onActivate={() => navigate({ kind: 'recent' })}
             depth={1}
           />
-          {/* The host's Library pages (livediagram's), where it has them. */}
-          {library.gallery ? (
-            <SidebarRow
-              icon={<ImageIcon />}
-              label={SIDEBAR_LABELS.gallery}
-              selected={view.kind === 'gallery'}
-              onActivate={() => navigate({ kind: 'gallery' })}
-              depth={1}
-            />
-          ) : null}
-          {library.shapeLibraries ? (
-            <SidebarRow
-              icon={<ShapesIcon />}
-              label={SIDEBAR_LABELS.shapeLibraries}
-              selected={view.kind === 'shape-libraries'}
-              onActivate={() => navigate({ kind: 'shape-libraries' })}
-              depth={1}
-            />
-          ) : null}
-          {library.walkthroughs ? (
-            <SidebarRow
-              icon={<WalkthroughIcon />}
-              label={SIDEBAR_LABELS.walkthroughs}
-              selected={view.kind === 'walkthroughs'}
-              onActivate={() => navigate({ kind: 'walkthroughs' })}
-              depth={1}
-            />
-          ) : null}
           {/* No menu, no rename, no drops: a place of its own, out of every list. */}
           <SidebarRow
             icon={<ArchiveIcon />}

@@ -35,9 +35,14 @@ type Destination = {
   line: string;
 };
 
-function destinationsOf(teams: readonly LibraryTeam[], copy?: SaveToLibraryCopy): Destination[] {
+// The open item's team leads (libraries.md "In the Explorer"), then Personal, then the other teams.
+function destinationsOf(
+  teams: readonly LibraryTeam[],
+  copy?: SaveToLibraryCopy,
+  spaceTeamId: string | null = null,
+): Destination[] {
   const verb = copy?.verb ?? 'place it';
-  return [
+  const all: Destination[] = [
     {
       key: 'personal',
       scope: 'personal',
@@ -56,6 +61,9 @@ function destinationsOf(teams: readonly LibraryTeam[], copy?: SaveToLibraryCopy)
           : `Everyone in the team can ${verb}. Admins tidy it.`,
     })),
   ];
+  const lead = spaceTeamId ? all.findIndex((d) => d.teamId === spaceTeamId) : -1;
+  if (lead > 0) all.unshift(...all.splice(lead, 1));
+  return all;
 }
 
 // What a save that isn't a selection's says (a saved Page Design, say): its own title and line, and no folder.
@@ -79,6 +87,8 @@ type SaveToLibraryProps = {
   teams: readonly LibraryTeam[];
   // What the Library holds now, for each destination's folder suggestions.
   items: readonly LibraryItemSummary[];
+  // The open item's team: the first choice, and picked to start with.
+  spaceTeamId?: string | null;
   onClose: () => void;
   // Resolves once saved; a throw is shown in the dialog.
   onSave: (choice: SaveToLibraryChoice) => Promise<void>;
@@ -111,19 +121,23 @@ function SaveToLibraryForm({
   suggestedTitle,
   teams,
   items,
+  spaceTeamId = null,
   onClose,
   onSave,
   titleId,
 }: SaveToLibraryProps & { titleId: string }) {
   const foldersId = useId();
   const [title, setTitle] = useState(suggestedTitle);
-  const [destination, setDestination] = useState('personal');
+  // The open item's team when it has one (its key matches once the list, asked afresh on opening, names it).
+  const [destination, setDestination] = useState(spaceTeamId ?? 'personal');
   const [folder, setFolder] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const destinations = destinationsOf(teams, copy);
-  const picked = destinations.find((d) => d.key === destination) ?? destinations[0]!;
+  const destinations = destinationsOf(teams, copy, spaceTeamId);
+  const picked =
+    destinations.find((d) => d.key === destination) ??
+    destinations.find((d) => d.key === 'personal')!;
   const suggestions = folderNames(items, picked.scope, picked.teamId);
   const trimmed = title.trim();
 

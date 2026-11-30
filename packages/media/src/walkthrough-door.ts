@@ -5,6 +5,7 @@
 //
 //   GET    /api/walkthroughs?d=              the item's walkthroughs
 //   GET    /api/walkthroughs?mine=1          the caller's own, on every item (the Explorer's library)
+//   GET    /api/walkthroughs?space=          those on a space's items (`personal` or a team id; a space's page)
 //   POST   /api/walkthroughs?d=              start one (an Editor)
 //   PUT    /api/walkthroughs/:id/media?d=    its media, streamed (the Editor who started it)
 //   GET    /api/walkthroughs/:id?d=          one, with its events
@@ -17,6 +18,8 @@
 import { WALKTHROUGH_CEILING_MS } from './tier-limits';
 import {
   parseWalkthroughStart,
+  WALKTHROUGH_ITEMS_PER_CALL_MAX,
+  WALKTHROUGHS_PER_OWNER_LIST_MAX,
   WALKTHROUGH_MAX_MS,
   WALKTHROUGH_MEDIA_MAX_BYTES,
   WALKTHROUGH_START_MAX_BYTES,
@@ -50,6 +53,9 @@ export type WalkthroughDoorInput = {
   person: boolean;
   // The caller's hold on the item, or null for none; a Response is the app's own refusal, answered as it is.
   access: (itemId: string) => Promise<WalkthroughAccess | null | Response>;
+  // A space's items (`personal`, the caller's own, or a team id), at most WALKTHROUGH_SPACE_ITEMS_MAX, as the index
+  // lists them for the caller; a Response is the app's own refusal (a team they are not in). Left out: no `?space=`.
+  spaceItems?: (space: string) => Promise<readonly SpaceItem[] | Response>;
   // The service's calls, or null when this deploy has no media key.
   calls: WalkthroughCalls | null;
   // Whether Pro is on in this deployment (`proEnabled(env.PRO_ENABLED)`). False: the door holds the legacy length
@@ -64,7 +70,11 @@ export type WalkthroughDoorInput = {
   corsHeaders: HeadersInit;
 };
 
+/** One of a space's items, as a space's Walkthroughs page names it. */
+export type SpaceItem = { id: string; name: string };
+
 const UNAVAILABLE = 'walkthroughs_unavailable';
+const SPACE = /^[A-Za-z0-9_-]{1,128}$/;
 
 export function walkthroughSummary(
   { item: _item, ready: _ready, ...walkthrough }: Walkthrough,
@@ -129,6 +139,15 @@ export async function handleWalkthroughDoor(input: WalkthroughDoorInput): Promis
       // With Pro on, the person's own tier and count (walkthroughs.md "The Explorer's Walkthroughs").
       ...(value.limits ? { limits: value.limits } : {}),
     }));
+  }
+  // A space's page (walkthroughs.md "The Explorer's Walkthroughs"): the walkthroughs on its items, each with its
+  // item's name; its recorder's to delete here.
+  const space = route === 'list' && method === 'GET' && !itemId ? spaceOf(request) : null;
+  if (space !== null && input.spaceItems) {
+    if (owner === null || !input.person || !SPACE.test(space)) return refuse('forbidden', 403);
+    const items = await input.spaceItems(space);
+    if (items instanceof Response) return items;
+    return spaceList(calls, items, owner, passOn, json);
   }
   if (!itemId) return refuse('missing_item', 400);
 
@@ -241,4 +260,34 @@ export async function handleWalkthroughDoor(input: WalkthroughDoorInput): Promis
     return passOn(await calls.rename(id!, by, body.title), 200, shaped);
   }
   return passOn(await calls.remove(id!, by));
+}
+
+const spaceOf = (request: Request): string | null => new URL(request.url).searchParams.get('space');
+
+// One service call per WALKTHROUGH_ITEMS_PER_CALL_MAX ids (at most two for a space's 1,000 items), merged newest first
+// and cut to WALKTHROUGHS_PER_OWNER_LIST_MAX.
+async function spaceList(
+  calls: WalkthroughCalls,
+  items: readonly SpaceItem[],
+  owner: string,
+  passOn: <T>(result: WalkthroughResult<T>) => Response,
+  json: (body: unknown, init?: ResponseInit) => Response,
+): Promise<Response> {
+  const names = new Map(items.map((item) => [item.id, item.name]));
+  const ids = [...names.keys()];
+  const entries: (WalkthroughLibraryEntry & { itemName: string })[] = [];
+  for (let at = 0; at < ids.length; at += WALKTHROUGH_ITEMS_PER_CALL_MAX) {
+    const listed = await calls.listOnItems(ids.slice(at, at + WALKTHROUGH_ITEMS_PER_CALL_MAX));
+    if (!listed.ok) return passOn(listed);
+    for (const { walkthrough, owner: by } of listed.value.walkthroughs) {
+      const mine = by === owner;
+      entries.push({
+        ...walkthroughSummary(walkthrough, mine, mine),
+        item: walkthrough.item,
+        itemName: names.get(walkthrough.item) ?? '',
+      });
+    }
+  }
+  entries.sort((a, b) => b.createdAt - a.createdAt);
+  return json({ walkthroughs: entries.slice(0, WALKTHROUGHS_PER_OWNER_LIST_MAX) });
 }

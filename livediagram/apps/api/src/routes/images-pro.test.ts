@@ -101,7 +101,7 @@ const teamGrant = (level: 'view' | 'participate' | 'edit' = 'edit') => ({
 });
 
 describe('with Pro off', () => {
-  it('keeps the 10 MB cap, never reads a grant for the upload and names no item owner', async () => {
+  it('keeps the 10 MB cap, names no item owner, and reads the grant once, only to find its team', async () => {
     const owner = person();
     const env = { ...db.env, PRO_ENABLED: 'false' };
     expect(
@@ -111,7 +111,8 @@ describe('with Pro off', () => {
     const over = await upload(png(16), { owner, env }, 10 * 1024 * 1024 + 1);
     expect(over.status).toBe(413);
     expect(await over.json()).toEqual({ error: 'file_too_large', limitBytes: 10 * 1024 * 1024 });
-    expect(resolveDocumentGrant).not.toHaveBeenCalled();
+    // Read once for the item's team (media.md "Team galleries"), never for a tier with Pro off.
+    expect(resolveDocumentGrant).toHaveBeenCalledTimes(1);
     const listed = await handleImages(makeTestRouteContext('GET', '/api/images', { owner, env }));
     expect(await listed.json()).not.toHaveProperty('storage');
   });

@@ -23,10 +23,15 @@ describe("the Library's hosts over an app's API", () => {
     expect(Object.keys(libraryHosts('livediagram')).sort()).toEqual([
       'gallery',
       'shapeLibraries',
+      'spaces',
       'walkthroughs',
     ]);
-    expect(Object.keys(libraryHosts('livedesign')).sort()).toEqual(['gallery', 'walkthroughs']);
-    expect(Object.keys(libraryHosts('liveplanner'))).toEqual(['walkthroughs']);
+    expect(Object.keys(libraryHosts('livedesign')).sort()).toEqual([
+      'gallery',
+      'spaces',
+      'walkthroughs',
+    ]);
+    expect(Object.keys(libraryHosts('liveplanner')).sort()).toEqual(['spaces', 'walkthroughs']);
     expect(libraryHosts('livehuddle').walkthroughs).toBeUndefined();
     expect(libraryHosts('livediagram').gallery).toBe(libraryHosts('livediagram').gallery);
   });
@@ -259,12 +264,18 @@ describe('every app’s Library, in no app', () => {
     );
     // One app with walkthroughs lends its own door; none, no page.
     const other = async () => 'other';
-    expect(everyAppLibraryHosts('liveplanner', { token: other, apps: ['liveplanner'] })).toEqual({
+    const { spaces: _one, ...planner } = everyAppLibraryHosts('liveplanner', {
+      token: other,
+      apps: ['liveplanner'],
+    });
+    expect(planner).toEqual({
       walkthroughs: appLibraryHosts('liveplanner', { token: other }).walkthroughs,
     });
-    expect(everyAppLibraryHosts('livehuddle', { token: other, apps: ['livehuddle'] })).toEqual({
-      gallery: appLibraryHosts('livehuddle', { token: other }).gallery,
+    const { spaces: _two, ...huddle } = everyAppLibraryHosts('livehuddle', {
+      token: other,
+      apps: ['livehuddle'],
     });
+    expect(huddle).toEqual({ gallery: appLibraryHosts('livehuddle', { token: other }).gallery });
   });
 
   it('lists every door’s walkthroughs newest first, each going back to its own door', async () => {

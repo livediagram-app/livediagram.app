@@ -440,6 +440,7 @@ export function ExplorerShell() {
             gallery={library.gallery}
             shapeLibraries={library.shapeLibraries}
             walkthroughs={library.walkthroughs}
+            spaces={library.spaces}
             imports={imports}
             itemMenu={itemMenu}
             heroHidden={settings.heroHidden}

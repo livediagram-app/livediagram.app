@@ -380,9 +380,10 @@ describe('the Image Gallery', () => {
     expect(await screen.findByText('Images are not enabled here.')).toBeTruthy();
   });
 
-  it('has a Library row only where the host has a gallery', async () => {
+  it('has a row in My Work only where the host has a gallery, and none in the Library', async () => {
     const onNavigate = page({ kind: 'all' }, { gallery: galleryHost([]) });
     fireEvent.click(await screen.findByRole('button', { name: 'Expand Library' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Expand My Work' }));
     const row = screen.getByRole('treeitem', { name: 'Image Gallery' });
     fireEvent.click(row.querySelector('[data-tree-activate]')!);
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'gallery' }, '/explorer/images');

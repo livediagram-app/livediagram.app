@@ -143,6 +143,23 @@ describe('starting and storing one', () => {
     expect(other.ok && other.value.walkthroughs).toEqual([]);
   });
 
+  it("lists the ready ones on a space's items, in this app only, and refuses a list that is not one", async () => {
+    const first = await ready({ item: 'doc-1' });
+    const second = await ready({ item: 'doc-2', owner: 'user_2' });
+    await ready({ item: 'doc-3' });
+    await startOne({ item: 'doc-1' }); // never uploaded: not listed
+    const listed = await client().listOnItems(['doc-1', 'doc-2']);
+    const ids = listed.ok ? listed.value.walkthroughs.map((w) => [w.walkthrough.id, w.owner]) : [];
+    expect(new Set(ids.map(([id]) => id))).toEqual(new Set([first, second]));
+    expect(ids.find(([id]) => id === second)?.[1]).toBe('user_2');
+    const other = await client('livedesign.app').listOnItems(['doc-1']);
+    expect(other.ok && other.value.walkthroughs).toEqual([]);
+    for (const items of [[], Array.from({ length: 501 }, (_, i) => `d${i}`), [''], 'doc-1']) {
+      const refused = await client().listOnItems(items as string[]);
+      expect(refused.ok ? 200 : refused.status).toBe(400);
+    }
+  });
+
   it('takes Safari MP4 too', async () => {
     const id = await ready({ mediaType: 'audio/mp4' }, MP4);
     expect((await client().read(id))?.ok).toBe(true);

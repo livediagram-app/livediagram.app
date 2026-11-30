@@ -27,7 +27,8 @@ import { HelpButton } from '../explorer/HomeHero';
 import { lucide } from '../ui/icons';
 import { WalkthroughIcon } from '../ui/library-icons';
 import { SIDEBAR_LABELS } from '../views';
-import { useLibraryHost } from './context';
+import { useSpacePage } from './space-page';
+import { TeamNotFound } from '../explorer/TeamPane';
 import { LibraryUsage } from './LibraryUsage';
 import type { WalkthroughEntry, WalkthroughsHost } from './types';
 
@@ -80,19 +81,23 @@ export function sizeOf(bytes: number): string {
 type Load =
   { state: 'loading' } | { state: 'failed' } | { state: 'ready'; entries: WalkthroughEntry[] };
 
-/** The Explorer page's Walkthroughs view: its header, then the cards. */
-export function WalkthroughsView() {
+/** The Explorer page's Walkthroughs view, a space's (one-explorer.md "A space's Library pages"): its header naming
+ *  the space, then the cards of the walkthroughs on the space's items. */
+export function WalkthroughsView({ team = null }: { team?: string | null }) {
   const { kind } = useExplorer();
-  const { walkthroughs } = useLibraryHost();
+  const page = useSpacePage(team, SIDEBAR_LABELS.walkthroughs);
+  if (!page.member) return <TeamNotFound />;
+  const { walkthroughs } = page.hosts;
   return (
-    <div data-explorer-view="walkthroughs">
+    <div data-explorer-view="walkthroughs" data-space={team ?? 'personal'}>
       <PaneHeader
         title={SIDEBAR_LABELS.walkthroughs}
+        crumbs={page.crumbs}
         showFilter={false}
         actions={walkthroughs?.helpHref ? <HelpButton href={walkthroughs.helpHref} /> : null}
       />
       {walkthroughs ? (
-        <WalkthroughsContent host={walkthroughs} />
+        <WalkthroughsContent key={team ?? 'personal'} host={walkthroughs} />
       ) : (
         <EmptyState
           icon={<WalkthroughIcon size={28} />}
@@ -455,17 +460,20 @@ function WalkthroughCard({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          title="Delete"
-          aria-label={`Delete ${entry.title}`}
-          onClick={(e) => setConfirmAt(e.currentTarget)}
-          className={`relative flex ${
-            compact ? 'touch-target size-5 rounded-md' : 'size-8 rounded-lg'
-          } shrink-0 cursor-pointer items-center justify-center text-slate-400 transition-colors duration-micro hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-300`}
-        >
-          {deleting ? <Spinner /> : <BinGlyph size={compact ? 12 : 15} />}
-        </button>
+        {/* On a space's page, another person's recording has no Delete (walkthroughs.md). */}
+        {entry.canDelete === false ? null : (
+          <button
+            type="button"
+            title="Delete"
+            aria-label={`Delete ${entry.title}`}
+            onClick={(e) => setConfirmAt(e.currentTarget)}
+            className={`relative flex ${
+              compact ? 'touch-target size-5 rounded-md' : 'size-8 rounded-lg'
+            } shrink-0 cursor-pointer items-center justify-center text-slate-400 transition-colors duration-micro hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-300`}
+          >
+            {deleting ? <Spinner /> : <BinGlyph size={compact ? 12 : 15} />}
+          </button>
+        )}
       </div>
       {confirmAt ? (
         <ConfirmPopover

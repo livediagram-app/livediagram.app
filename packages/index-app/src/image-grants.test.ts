@@ -107,6 +107,47 @@ describe('servableImageIds', () => {
   });
 });
 
+describe('a team\'s pictures (media.md "Team galleries")', () => {
+  const teamItem = { ownerId: 'user_ada', teamId: 't1' };
+
+  it("serves a team's picture in that team's items, never in another team's or a person's", async () => {
+    owners.set('t1pic', 'team:t1').set('t2pic', 'team:t2').set('odd', 'team:');
+    const g = createImageGrants(deps);
+    expect([...(await g.servableImageIds(sql(), teamItem, ['t1pic', 't2pic', 'odd'], []))]).toEqual(
+      ['t1pic'],
+    );
+    expect([...(await g.servableImageIds(sql(), ada, ['t1pic'], []))]).toEqual([]);
+    // Its own team's picture needs no grant on the push.
+    expect(await g.grantPlaced(sql(), teamItem, ['t1pic'], ['user_bob@1'], 1)).toBe(0);
+  });
+
+  it("serves and grants another team's picture while an editor since the push is its member", async () => {
+    owners.set('t2pic', 'team:t2');
+    members.set('t2', ['user_bob']);
+    const g = createImageGrants(deps);
+    // Nobody wrote: not served, and the team is not read.
+    expect([...(await g.servableImageIds(sql(), ada, ['t2pic'], []))]).toEqual([]);
+    expect(deps.teamMembers).not.toHaveBeenCalled();
+    // An outsider wrote: not served.
+    expect([...(await g.servableImageIds(sql(), ada, ['t2pic'], ['user_cy@1']))]).toEqual([]);
+    // A member wrote: served, and the push grants it.
+    expect([...(await g.servableImageIds(sql(), ada, ['t2pic'], ['user_bob@1']))]).toEqual([
+      't2pic',
+    ]);
+    expect(await g.grantPlaced(sql(), ada, ['t2pic'], ['user_bob@1'], 1)).toBe(1);
+    expect([...(await g.servableImageIds(sql(), ada, ['t2pic'], []))]).toEqual(['t2pic']);
+  });
+
+  it("grants a member's claim on their team's picture, and nobody else's", async () => {
+    owners.set('t2pic', 'team:t2').set('t3pic', 'team:t3');
+    members.set('t2', ['user_bob']);
+    const g = createImageGrants(deps);
+    expect(await g.grantOwn(sql(), ['t2pic', 't3pic'], 'user_bob', 1)).toBe(1);
+    expect(await g.grantOwn(sql(), ['t3pic'], 'user_cy', 1)).toBe(0);
+    expect(granted()).toEqual(['t2pic']);
+  });
+});
+
 describe('grants', () => {
   it("grants an editor's placed images and keeps serving them once the editor is gone", async () => {
     owners.set('bobs', 'user_bob');

@@ -115,6 +115,16 @@ JSON before compression. Previews stay inline in the list: one request, cached b
 Libraries grow past a few hundred items, serve each preview as a cached URL (`GET /api/library/:id/preview?v=<updated>`,
 `Cache-Control: private, max-age=31536000, immutable`) and lazy-load tiles in view.
 
+## The Explorer's Shape Libraries per space
+
+`packages/explorer/src/library/SpaceLibraryItems.tsx` reads the host's `GET /api/library` (the sites registry's
+`libraryPath`, set where an app has the door: livediagram, livedocuments, livedesign, liveknowledge) once per page
+open, narrows it to the page's space (`scope: 'personal'`, or `scope: 'team'` with its `teamId`), and draws the
+tiles grouped by folder (`libraryGroups`' order). Rename (`PUT /api/library/:id`) and Delete (`DELETE
+/api/library/:id`) show for My Work and for a team's admins (`teams[].role` in the same answer). In the editor,
+`LibraryProvider`'s `spaceTeamId` (the open item's team) puts that team's group first (`libraryGroups(items, teams,
+query, spaceTeamId)`) and starts Save to Library on it.
+
 ## Defaults ledger
 
 - MED4: an item's folder suggestions in the Save dialog are the destination's existing folders, sorted.

@@ -12,6 +12,7 @@ export * from './library-legacy-door';
 export * from './limits';
 export * from './owner';
 export * from './payer';
+export * from './team-gallery';
 export * from './placement-claims';
 export * from './previews';
 export * from './embed-read-only';
