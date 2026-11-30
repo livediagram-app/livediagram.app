@@ -101,18 +101,25 @@ export function useEditorCreation({
   // commit handlers). beginDrawIfEnabled short-circuits the palette
   // adds below into draw mode; the rest is consumed by the Canvas +
   // keyboard hook. See useShapeDrawing.
-  const { pendingDraw, beginDraw, commitDraw, cancelDrawShape, beginRoomWalls, commitRoomWalls } =
-    useShapeDrawing({
-      editsBlocked,
-      readSelection,
-      activeTab,
-      commit,
-      setSelectedId,
-      setMultiSelectedIds,
-      setSelection: selectionStore.setSelection,
-      setEditingId,
-      styleNewElement: styleMemory.styleNewElement,
-    });
+  const {
+    pendingDraw,
+    beginDraw,
+    commitDraw,
+    cancelDrawShape,
+    beginRoomWalls,
+    commitRoomWalls,
+    commitWallLine,
+  } = useShapeDrawing({
+    editsBlocked,
+    readSelection,
+    activeTab,
+    commit,
+    setSelectedId,
+    setMultiSelectedIds,
+    setSelection: selectionStore.setSelection,
+    setEditingId,
+    styleNewElement: styleMemory.styleNewElement,
+  });
   useEffect(() => {
     putToolDownRef.current = () => {
       cancelDrawShape();
@@ -212,6 +219,7 @@ export function useEditorCreation({
       closeImagePicker,
       commitDraw,
       commitRoomWalls,
+      commitWallLine,
       deleteMultiSelected,
       deleteSelected,
       deleteElementById,

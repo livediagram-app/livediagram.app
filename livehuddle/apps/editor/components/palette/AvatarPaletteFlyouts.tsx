@@ -11,6 +11,8 @@ import {
   AVATAR_HAIR,
   AVATAR_HAIR_COLOURS,
   AVATAR_SIZES,
+  AVATAR_SKIN_TONES,
+  DEFAULT_AVATAR_SKIN,
   type AvatarConfig,
 } from '@livehuddle/avatar/config';
 import { AVATAR_REACTIONS, type AvatarReactionKind } from '@livehuddle/avatar/reactions';
@@ -334,6 +336,36 @@ function BuildBody({ a }: { a: AvatarPaletteActions }) {
 }
 
 /**
+ * The ten skin tones, lightest first (avatar-mode.md "Skin"), as the shared colour swatches Hair Colour uses (the
+ * owner, 2026-11-30: reuse the colour picker). Pointing at one tries it on in the preview card. A config without one
+ * wears Tone 3, today's skin, so Tone 3 shows picked.
+ */
+function SkinBody({ a }: { a: AvatarPaletteActions }) {
+  const worn = a.config.skin ?? DEFAULT_AVATAR_SKIN;
+  return (
+    <section aria-label="Skin Tone">
+      <FlyoutGroupTitle>Skin Tone</FlyoutGroupTitle>
+      <ul className="flex flex-wrap gap-1.5">
+        {AVATAR_SKIN_TONES.map((t) => (
+          <li key={t.id} className="flex">
+            <ColourSwatch
+              {...previewHandlers({ kind: 'look', patch: { skin: t.id }, label: t.label })}
+              data-flyout-item=""
+              data-skin-tone={t.id}
+              label={t.label}
+              colour={t.hex}
+              picked={worn === t.id}
+              className="h-9 w-9"
+              onClick={() => a.onChange('skin', t.id)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
  * The hairstyles your character's 3D pack draws, each as its own (docs/specs/008-canvas/3d-engine.md "Palette
  * portraits"), and the one you wear as it is drawn: a style stored that the pack has no head for shows as its nearest.
  */
@@ -569,7 +601,9 @@ export function AvatarPaletteFlyout({
         ? hairChoices(actions.config).choices.length
         : category.id === 'build'
           ? AVATAR_BUILDS.length
-          : undefined;
+          : category.id === 'skin'
+            ? AVATAR_SKIN_TONES.length
+            : undefined;
   return (
     <div data-avatar-flyout={category.id} className="flex flex-col">
       <FlyoutHeader
@@ -596,6 +630,8 @@ export function AvatarPaletteFlyout({
           <HairBody a={actions} />
         ) : category.id === 'build' ? (
           <BuildBody a={actions} />
+        ) : category.id === 'skin' ? (
+          <SkinBody a={actions} />
         ) : category.id === 'status' ? (
           <StatusBody a={actions} />
         ) : category.id === 'behaviour' ? (

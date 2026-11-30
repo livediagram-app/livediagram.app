@@ -14,6 +14,7 @@ import { GATHERING_TILES } from './tile-defs/gathering-tiles';
 import { TRANSPORT_TILES } from './tile-defs/transport-tiles';
 import { MEETING_TILES } from './tile-defs/meeting-tiles';
 import { MEDIA_TILES } from './tile-defs/media-tiles';
+import { CARE_TILES } from './tile-defs/care-tiles';
 
 export { TILE_GLYPH_PX, TOOL_GROUPS } from './tile-defs/types';
 export type { PaletteTileDef, PaletteTileSection, ToolGroupId } from './tile-defs/types';
@@ -36,6 +37,7 @@ export const PALETTE_TILES: PaletteTileDef[] = [
   ...TRANSPORT_TILES,
   ...MEETING_TILES,
   ...MEDIA_TILES,
+  ...CARE_TILES,
 ];
 
 export function tilesInSection(section: PaletteTileSection): PaletteTileDef[] {

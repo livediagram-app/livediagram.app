@@ -1,23 +1,25 @@
 // A live wall screen's place in Real 3D (docs/specs/008-canvas/3d-engine.md "A live wall screen shows its page"): the
-// quad a Plan Board's frame or a Screen's panel lies on, its proportions, and the CSS transform that lays a page of its
+// quad an app board's frame or a Screen's panel lies on, its proportions, and the CSS transform that lays a page of its
 // layout size onto that quad as the camera projects it. Pure: no three.js, no DOM.
 
-/** Which face a live screen lies on: a Screen's glass, or the area under a Plan Board's header strip. */
-export type WallScreenKind = 'screen' | 'plan-board';
+/** Which face a live screen lies on: a Screen's glass, or an app board's white face. */
+export type WallScreenKind = 'screen' | 'board';
 
 /**
  * How far out from its picture place each face lies (scene units, along the face's normal into the room): proud of
  * the Screen's glint and of the Plan Board's still columns and cards (models/first.ts, models/team-utility.ts), so
  * the window drawn there is nearer the camera than the still it replaces.
  */
-export const WALL_SCREEN_LIFT: Record<WallScreenKind, number> = { screen: 0.3, 'plan-board': 0.8 };
+export const WALL_SCREEN_LIFT: Record<WallScreenKind, number> = { screen: 0.3, board: 0.8 };
 
 /**
- * The Plan Board's live area inside its picture place (models/team-utility.ts `plan-board`), as fractions of it: under
- * the header strip (its foot 15 below the face's top, 12 below the picture's, plus a unit of air), above the columns'
- * foot, a unit in from each side of a board at least 300 wide. The flat face's `PLAN_BOARD_AREA` is the same area.
+ * An app board's live area inside its picture place (models/team-utility.ts `appBoard`), in scene units as risen (the
+ * built units times RISE, 1.4): the whole white face, 2 built units in from its top and foot and a unit in from each
+ * side. The board has no header strip in 3D (QA 2026-11-30: an empty grey bar over the page), so the page no longer
+ * leaves room for one. Fixed units, not fractions, so a board built shorter or wider (app-boards.md "Sizes") keeps
+ * an even margin.
  */
-export const PLAN_BOARD_LIVE_INSET = { top: 13 / 74, bottom: 2 / 74, side: 1 / 306 } as const;
+export const PLAN_BOARD_LIVE_INSET = { top: 2 * 1.4, bottom: 2 * 1.4, side: 1 } as const;
 
 type V = [number, number, number];
 const at = (c: readonly number[], i: number): V => [c[i * 3]!, c[i * 3 + 1]!, c[i * 3 + 2]!];
@@ -53,16 +55,20 @@ export function wallScreenCorners(
   ];
   const nl = len(n);
   if (!(nl > 0)) return null;
-  if (kind === 'plan-board') {
+  if (kind === 'board') {
+    const h = len(up);
+    const w = len(across);
     const { top, bottom, side } = PLAN_BOARD_LIVE_INSET;
-    const b0 = lerp(bl, tl, bottom);
-    const b1 = lerp(br, tr, bottom);
-    const t0 = lerp(bl, tl, 1 - top);
-    const t1 = lerp(br, tr, 1 - top);
-    bl = lerp(b0, b1, side);
-    br = lerp(b0, b1, 1 - side);
-    tl = lerp(t0, t1, side);
-    tr = lerp(t0, t1, 1 - side);
+    // A place too small to hold the strip and the area under it has no live area.
+    if (!(h > top + bottom) || !(w > 2 * side)) return null;
+    const b0 = lerp(bl, tl, bottom / h);
+    const b1 = lerp(br, tr, bottom / h);
+    const t0 = lerp(bl, tl, 1 - top / h);
+    const t1 = lerp(br, tr, 1 - top / h);
+    bl = lerp(b0, b1, side / w);
+    br = lerp(b0, b1, 1 - side / w);
+    tl = lerp(t0, t1, side / w);
+    tr = lerp(t0, t1, 1 - side / w);
   }
   const k = WALL_SCREEN_LIFT[kind] / nl;
   const out: number[] = [];

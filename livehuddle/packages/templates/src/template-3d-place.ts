@@ -11,6 +11,7 @@ import {
   SHAPE_DEFAULT_SIZE,
   footprintFractions,
   modelBackFraction,
+  modelBackInset,
   mountsOnWall,
   turnPiece,
   turnsWithFacing,
@@ -18,6 +19,7 @@ import {
   type ShapeKind,
 } from '@livehuddle/document';
 import type { OfficePiece } from './template-office-parts';
+import { modelRectIn } from './template-model-box';
 
 export type WallSide = 'n' | 'e' | 's' | 'w';
 
@@ -32,19 +34,20 @@ const HANG_INSET = 4;
 const HUNG = new Set([
   'screen',
   'notice-board',
-  'whiteboard',
   'room-sign',
   'world-clock',
   'dartboard',
   'calendar-wall',
   'photo-wall',
   'plan-board',
+  'diagram-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   'hand-dryer',
 ]);
 
 const OPPOSITE: Record<WallSide, ChairFacing> = { n: 's', s: 'n', e: 'w', w: 'e' };
-
-const QUARTER: Record<ChairFacing, number> = { n: 0, e: 1, s: 2, w: 3 };
 
 /** A piece's box at a facing: its turned drawing's size, as turning it in the editor gives it. */
 export function boxAt(
@@ -63,7 +66,7 @@ export function boxAt(
 
 /**
  * Where a piece's model stands inside its box, from the box's top left (piece-frame.ts pieceFrame): the front
- * drawing's footprint, in a frame `W` across and `D` deep, turned to the facing about the box's middle.
+ * drawing's footprint, on its model's frame (@livehuddle/document's modelFrame), turned to the facing.
  */
 export function footIn(
   kind: ShapeKind,
@@ -71,36 +74,17 @@ export function footIn(
   w: number,
   h: number,
 ): { x0: number; y0: number; x1: number; y1: number } {
-  const turns = turnsWithFacing(kind);
-  const q = turns ? QUARTER[facing] : 0;
-  const across = q % 2 === 1;
-  const W = across ? h : w;
-  const D = across ? w : h;
   const fr = footprintFractions(kind, 'n');
-  let fx0 = 0;
-  let fy0 = 0;
-  let fx1 = 1;
-  let fy1 = 1;
-  if (fr.length > 0) {
-    fx0 = Math.min(...fr.map((f) => f.x0));
-    fy0 = Math.min(...fr.map((f) => f.y0));
-    fx1 = Math.max(...fr.map((f) => f.x1));
-    fy1 = Math.max(...fr.map((f) => f.y1));
-  }
-  const corners = [
-    [(fx0 - 0.5) * W, (fy0 - 0.5) * D],
-    [(fx1 - 0.5) * W, (fy1 - 0.5) * D],
-  ] as const;
-  const yaw = (q * Math.PI) / 2;
-  const c = Math.round(Math.cos(yaw));
-  const s = Math.round(Math.sin(yaw));
-  const pts = corners.map(([x, y]) => ({ x: w / 2 + x * c - y * s, y: h / 2 + x * s + y * c }));
-  return {
-    x0: Math.min(pts[0]!.x, pts[1]!.x),
-    y0: Math.min(pts[0]!.y, pts[1]!.y),
-    x1: Math.max(pts[0]!.x, pts[1]!.x),
-    y1: Math.max(pts[0]!.y, pts[1]!.y),
-  };
+  let f = { x0: 0, y0: 0, x1: 1, y1: 1 };
+  if (fr.length > 0)
+    f = {
+      x0: Math.min(...fr.map((g) => g.x0)),
+      y0: Math.min(...fr.map((g) => g.y0)),
+      x1: Math.max(...fr.map((g) => g.x1)),
+      y1: Math.max(...fr.map((g) => g.y1)),
+    };
+  const r = modelRectIn({ shape: kind, x: 0, y: 0, width: w, height: h, chairFacing: facing }, f);
+  return { x0: r.x, y0: r.y, x1: r.x + r.width, y1: r.y + r.height };
 }
 
 type Extra = Omit<Partial<OfficePiece>, 'kind' | 'x' | 'y' | 'w' | 'h' | 'facing'>;
@@ -142,7 +126,7 @@ function onWall(
 ): Placed & { facing: ChairFacing; size: { w: number; h: number } } {
   const facing: ChairFacing = inward ? side : OPPOSITE[side];
   const size = boxAt(kind, facing, variant);
-  if (mountsOnWall(kind)) {
+  if (mountsOnWall(kind, variant)) {
     const hung = HUNG.has(kind);
     const along = side === 'n' || side === 's' ? at - size.w / 2 : at - size.h / 2;
     const across = (() => {
@@ -165,12 +149,19 @@ function onWall(
   const foot = footIn(kind, facing, size.w, size.h);
   // Its model's back, where that reaches behind its footprint (3d-engine.md "A model's back is known": a Bar's back
   // bar stands behind its counter), is what goes on the face.
-  const back = modelBackFraction(kind);
-  if (back !== undefined && turnsWithFacing(kind)) {
-    if (facing === 'n') foot.y0 = Math.min(foot.y0, back.front * size.h);
-    if (facing === 's') foot.y1 = Math.max(foot.y1, size.h - back.front * size.h);
-    if (facing === 'w') foot.x0 = Math.min(foot.x0, back.side * size.w);
-    if (facing === 'e') foot.x1 = Math.max(foot.x1, size.w - back.side * size.w);
+  if (modelBackFraction(kind) !== undefined && turnsWithFacing(kind)) {
+    const back = modelBackInset({
+      shape: kind,
+      x: 0,
+      y: 0,
+      width: size.w,
+      height: size.h,
+      chairFacing: facing,
+    });
+    if (facing === 'n') foot.y0 = Math.min(foot.y0, back.top);
+    if (facing === 's') foot.y1 = Math.max(foot.y1, size.h - back.bottom);
+    if (facing === 'w') foot.x0 = Math.min(foot.x0, back.left);
+    if (facing === 'e') foot.x1 = Math.max(foot.x1, size.w - back.right);
   }
   const midX = (foot.x0 + foot.x1) / 2;
   const midY = (foot.y0 + foot.y1) / 2;

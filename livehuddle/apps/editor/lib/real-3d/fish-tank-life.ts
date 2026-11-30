@@ -43,12 +43,12 @@ export function fishTanks(elements: readonly Element[]): Tank[] {
   return out;
 }
 
-/** A key that changes only when a tank does (its id or box), for finding them again. */
+/** A key that changes only when a tank does (its id, box or facing), for finding them again. */
 export function fishTankKey(elements: readonly Element[]): string {
   let key = '';
   for (const el of elements)
     if (el.type === 'shape' && el.shape === 'fish-tank')
-      key += `${el.id}:${el.x},${el.y},${el.width},${el.height},${el.rotation ?? 0};`;
+      key += `${el.id}:${el.x},${el.y},${el.width},${el.height},${el.rotation ?? 0},${el.chairFacing ?? 'n'};`;
   return key;
 }
 

@@ -65,7 +65,7 @@ export function SearchOverview() {
         },
         {
           title: 'Help',
-          rows: [{ icon: <HelpIcon />, label: 'Kitchen and Perks' }],
+          rows: [{ icon: <HelpIcon />, label: 'Kitchen and Home' }],
         },
       ]}
     />

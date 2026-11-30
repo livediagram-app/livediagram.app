@@ -47,7 +47,7 @@ export function ToolbarLayoutOverview() {
       <Callout x={48} y={64} text="Logo" />
       <Callout x={110} y={84} text="Menu" />
       <Callout x={sx + 49} y={64} text="Edit | Walk" />
-      <Callout x={stripSlot(sx, 'perks')} y={84} text="Categories" strong />
+      <Callout x={stripSlot(sx, 'bar')} y={84} text="Categories" strong />
       <Callout x={stripSlot(sx, 'search')} y={64} text="Search" />
       <Callout x={W - 35} y={84} text="Share, Sign In" />
       <CornerCluster x={W - 8 - 162} y={160} />
@@ -58,7 +58,7 @@ export function ToolbarLayoutOverview() {
   );
 }
 
-// Seats' flyout as the editor lists it: each piece a glyph, a name and a line.
+// Office's Desks group as the editor lists it: each piece a glyph, a name and a line.
 const SEATS: readonly [string, string, string][] = [
   [
     'Chair',
@@ -73,10 +73,10 @@ const SEATS: readonly [string, string, string][] = [
   ],
   ['Meeting Table', 'A table with six seats', 'M3 12h18M7 8v8M17 8v8M10 6h4M10 18h4'],
   ['Long Table', 'A boardroom table for sixteen', 'M3 10h18v4H3zM6 7h12M6 17h12'],
-  ['Bean Bag', 'A slouchy seat for one', 'M4 16c0-5 3-9 8-9s8 4 8 9H4ZM9 13h6'],
+  ['Hot Desk', 'A desk anyone can book', 'M4 11h16M6 11v8M18 11v8M9 6h6v3H9z'],
 ];
 
-/** A category open: Seats pressed on the strip, its flyout hanging under it with the category's head, its pieces in
+/** A category open: Office pressed on the strip, its flyout hanging under it with the category's head, its pieces in
  *  two columns, and the hint at its foot. */
 export function ToolbarCategoryFlyout() {
   const fx = topRowStripX(W);
@@ -84,15 +84,15 @@ export function ToolbarCategoryFlyout() {
   const fw = STRIP_W;
   return (
     <Scene w={W} h={256}>
-      <TopRow w={W} open="seats" />
+      <TopRow w={W} open="office" />
       <Card x={fx} y={fy} w={fw} h={204} r={7}>
         <rect x={fx + 8} y={fy + 8} width={20} height={20} rx={5} className="fill-brand-100" />
-        <Icon prims={ICONS.seats} x={fx + 18} y={fy + 18} size={10} className="stroke-brand-700" />
+        <Icon prims={ICONS.office} x={fx + 18} y={fy + 18} size={10} className="stroke-brand-700" />
         <Label x={fx + 34} y={fy + 14} size={10} weight={650} tone="strong">
-          Seats
+          Office
         </Label>
         <Label x={fx + 34} y={fy + 25} size={9} tone="muted">
-          Somewhere to sit, alone or together.
+          Desks, pods and the office kit.
         </Label>
         <rect
           x={fx + fw - 22}

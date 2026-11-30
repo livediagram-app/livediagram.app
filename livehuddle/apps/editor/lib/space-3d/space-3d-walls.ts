@@ -3,12 +3,23 @@
 // doorways cut out and a Door standing in each. Built once per board change, never per frame. Pure.
 
 import { SPACE_STAGE_LIFT } from './space-3d-pieces';
-import { isGlassRoom, type Element } from '@livehuddle/document';
+import {
+  isGlassRoom,
+  isGlassWall,
+  roomWallPaintOf,
+  roomWallPaintHex,
+  roomWallpaperOf,
+  type Element,
+  type RoomWallpaper,
+  isOutlinedRoom,
+  roomOutlinePoints,
+} from '@livehuddle/document';
 import { roomWalls, type WallSegment } from '@livehuddle/avatar/office-geometry';
 import { cutByDoors, doorLine, doorSpanOnWall } from '@livehuddle/avatar/room-outline';
 import { corridorWalls } from '@livehuddle/avatar/corridor';
 import { podWalls } from '@livehuddle/avatar/pod';
 import { fenceLine } from '@livehuddle/avatar/fence';
+import { wallLineWalls } from '@livehuddle/avatar/wall-line';
 import { AVATAR_HEIGHT } from '@livehuddle/avatar/walk';
 
 /**
@@ -58,6 +69,19 @@ export type SpaceWall = {
   hinge?: 'start' | 'end';
   // A doorway in a glass wall: the panel over its frame is glass, as the wall is (3d-view.md "Doorways").
   glass?: boolean;
+  // Each solid room's paint and wallpaper on its side of this wall (office.md "Wall paint and wallpaper"), from `a` to
+  // `b` along it, on the face toward `inside` (a point in that room); none, plaster. A wall two rooms share stands
+  // once but carries each room's lining on its own side (the owner, 2026-11-30: "I set stripes but don't see any").
+  linings?: WallLining[];
+};
+
+/** One room's paint and wallpaper along a stretch of a wall, on the face toward `inside`. */
+export type WallLining = {
+  a: Point;
+  b: Point;
+  paint?: string;
+  paper?: RoomWallpaper;
+  inside: Point;
 };
 
 const HEIGHT: Record<SpaceWallKind, number> = {
@@ -95,12 +119,26 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
   // A room's name is no longer drawn on its walls: it shows on the Room Signs its Editor hangs (office.md "The name").
   // The level and upright Room and Corridor walls so far, by line, so a wall another stands on stands once.
   const lines: SharedLines = new Map();
+  // The painted and papered rooms and the walls they stand, so a Door's lintel and a Window's sill and head take the
+  // look of each room they open on (review 2026-11-30: plaster bands under every window of a painted room).
+  const looked: { look: RoomLook; walls: WallSegment[] }[] = [];
+  const lineLinings = (line: WallSegment, a: Point, b: Point): WallLining[] | undefined => {
+    const out = looked
+      .filter((r) => r.walls.some((w) => doorSpanOnWall(w, line)))
+      .map((r) => liningOf(r.look, a, b));
+    return out.length ? out : undefined;
+  };
   for (const el of shapes) {
-    const push = (segs: readonly WallSegment[], kind: SpaceWallKind, shareable = false) => {
+    const push = (
+      segs: readonly WallSegment[],
+      kind: SpaceWallKind,
+      shareable = false,
+      look: RoomLook | null = null,
+    ) => {
       segs.forEach((s, i) => {
         const wall = facingCamera(`${el.id}:${i}`, s, kind);
         if (!wall) return;
-        if (shareable) out.push(...unshared(lines, wall, el.id));
+        if (shareable) out.push(...unshared(lines, wall, el.id, look));
         else out.push(wall);
       });
     };
@@ -121,17 +159,31 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
     if (el.shape === 'room') {
       const walls = roomWalls(el);
       doorable.push(...walls);
+      const look = roomWallLook(el);
+      if (look) looked.push({ look, walls });
       if (!isGlassRoom(el)) plaster.push(...walls);
       else glassy.push(...walls);
       const glass = isGlassRoom(el);
       // A plaster wall's windows are cut out of it and stand as windows; a glass wall is all window already.
       const open = cutByDoors(sidesToCorners(walls), doorLines);
-      push(glass ? open : cutByDoors(open, windowLines), glass ? 'glass' : 'wall', true);
+      // Its paint and wallpaper on the inside of every wall it has, its own or one a neighbour stands
+      // (office.md "Wall paint and wallpaper").
+      push(glass ? open : cutByDoors(open, windowLines), glass ? 'glass' : 'wall', true, look);
     } else if (el.shape === 'corridor') {
       const walls = corridorWalls(el);
       doorable.push(...walls);
       plaster.push(...walls);
       push(cutByDoors(cutByDoors(walls, doorLines), windowLines), 'wall', true);
+    } else if (el.shape === 'wall') {
+      // A drawn Wall (room-builder.md "Wall"): a room's wall, plaster or glass, cut by its Doors (and a plaster one by
+      // its Windows), standing once where it lies on another's line.
+      const walls = wallLineWalls(el);
+      const glass = isGlassWall(el);
+      doorable.push(...walls);
+      if (glass) glassy.push(...walls);
+      else plaster.push(...walls);
+      const open = cutByDoors(walls, doorLines);
+      push(glass ? open : cutByDoors(open, windowLines), glass ? 'glass' : 'wall', true);
     } else if (el.shape === 'office-pod') {
       const start = out.length;
       // Glass, so you see who meets inside (3d-view.md "Heights").
@@ -155,15 +207,66 @@ export function spaceWalls(elements: readonly Element[]): SpaceWall[] {
     // door's own way unless facingCamera turned it round, and then the hinge and the swing both swap.
     wall.hinge = wall.a.x === line.a.x && wall.a.y === line.a.y ? 'start' : 'end';
     if (glassy.some((w) => doorSpanOnWall(w, line))) wall.glass = true;
+    const linings = lineLinings(line, wall.a, wall.b);
+    if (linings) wall.linings = linings;
     out.push(wall);
   });
   // Every Window on a plaster wall stands in it: sill, glazing and the wall over it.
   windowLines.forEach((line, i) => {
     if (!plaster.some((w) => doorSpanOnWall(w, line))) return;
     const wall = facingCamera(`window:${i}`, line, 'window');
-    if (wall) out.push({ ...wall, windowId: windows[i]!.id });
+    if (!wall) return;
+    const linings = lineLinings(line, wall.a, wall.b);
+    out.push({ ...wall, windowId: windows[i]!.id, ...(linings ? { linings } : {}) });
   });
   return out;
+}
+
+// A room's look for its walls: its paint and wallpaper, and the outline a Room Builder room is drawn round (absent for
+// a box room, whose inside is its box), from which each wall's inside side is found.
+type RoomLook = Omit<WallLining, 'a' | 'b' | 'inside'> & { centre: Point; outline?: Point[] };
+
+/** Whether `p` lies inside the polygon `poly` (even-odd). */
+function inPolygon(p: Point, poly: readonly Point[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!;
+    const b = poly[j]!;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
+      inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * The lining of a room's look along a to b: its inside a point just off the stretch's middle on the room's side. A box
+ * room's centre will do; an L-shaped outline's centre can lie outside it, in the notch, which painted the notch's
+ * walls on their outside (review 2026-11-30), so an outlined room tests a point each side.
+ */
+function liningOf(look: RoomLook, a: Point, b: Point): WallLining {
+  const { centre, outline, ...rest } = look;
+  let inside = centre;
+  if (outline) {
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const off = { x: (-(b.y - a.y) / len) * 6, y: ((b.x - a.x) / len) * 6 };
+    const pos = { x: mid.x + off.x, y: mid.y + off.y };
+    inside = inPolygon(pos, outline) ? pos : { x: mid.x - off.x, y: mid.y - off.y };
+  }
+  return { ...rest, inside, a, b };
+}
+
+/** A painted or papered room's look for its walls, or null for plaster (and for every glass room). */
+function roomWallLook(el: Shape): RoomLook | null {
+  const paint = roomWallPaintOf(el);
+  const paper = roomWallpaperOf(el);
+  if (paint === 'default' && paper === 'none') return null;
+  return {
+    ...(paint === 'default' ? {} : { paint: roomWallPaintHex(el) }),
+    ...(paper === 'none' ? {} : { paper }),
+    centre: { x: el.x + el.width / 2, y: el.y + el.height / 2 },
+    ...(isOutlinedRoom(el) ? { outline: roomOutlinePoints(el) } : {}),
+  };
 }
 
 type SharedLines = Map<string, { lo: number; hi: number; wall: SpaceWall; owner: string }[]>;
@@ -176,10 +279,17 @@ const SAME_LINE = 0.5;
  * that meet share a wall"): each such stretch stands once, its wall listing this owner in `shared`. A level or upright
  * wall only; a slanted one stands as it is. Ids stay unique: a wall split in two takes `.0`, `.1` after its own.
  */
-function unshared(lines: SharedLines, wall: SpaceWall, owner: string): SpaceWall[] {
+function unshared(
+  lines: SharedLines,
+  wall: SpaceWall,
+  owner: string,
+  look: RoomLook | null,
+): SpaceWall[] {
   const level = Math.abs(wall.a.y - wall.b.y) < SAME_LINE;
   const upright = Math.abs(wall.a.x - wall.b.x) < SAME_LINE;
-  if (!level && !upright) return [wall];
+  const lined = (w: SpaceWall): SpaceWall =>
+    look ? { ...w, linings: [...(w.linings ?? []), liningOf(look, w.a, w.b)] } : w;
+  if (!level && !upright) return [lined(wall)];
   const at = level ? wall.a.y : wall.a.x;
   const key = `${level ? 'y' : 'x'}:${Math.round(at / SAME_LINE)}`;
   const lo = level ? Math.min(wall.a.x, wall.b.x) : Math.min(wall.a.y, wall.b.y);
@@ -189,6 +299,11 @@ function unshared(lines: SharedLines, wall: SpaceWall, owner: string): SpaceWall
   for (const o of onLine) {
     if (o.owner === owner || o.hi <= lo || o.lo >= hi) continue;
     if (!o.wall.shared?.includes(owner)) (o.wall.shared ??= []).push(owner);
+    // This room's look on its side of the stretch the earlier wall stands for it.
+    if (look) {
+      const p = (t: number) => (level ? { x: t, y: o.wall.a.y } : { x: o.wall.a.x, y: t });
+      (o.wall.linings ??= []).push(liningOf(look, p(Math.max(lo, o.lo)), p(Math.min(hi, o.hi))));
+    }
     spans = spans.flatMap(([a, b]): [number, number][] =>
       o.hi <= a || o.lo >= b
         ? [[a, b]]
@@ -200,14 +315,14 @@ function unshared(lines: SharedLines, wall: SpaceWall, owner: string): SpaceWall
   }
   const kept = spans.filter(([a, b]) => b - a >= 1);
   const out = kept.map(([a, b], k): SpaceWall => {
-    if (kept.length === 1 && a === lo && b === hi) return wall;
+    if (kept.length === 1 && a === lo && b === hi) return lined(wall);
     const p = (t: number) => (level ? { x: t, y: wall.a.y } : { x: wall.a.x, y: t });
-    return {
+    return lined({
       ...wall,
       id: kept.length === 1 ? `${wall.id}.0` : `${wall.id}.${k}`,
       a: p(a),
       b: p(b),
-    };
+    });
   });
   for (const w of out) {
     const wl = level ? Math.min(w.a.x, w.b.x) : Math.min(w.a.y, w.b.y);

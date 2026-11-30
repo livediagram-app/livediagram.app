@@ -1,7 +1,7 @@
 'use client';
 
-// The element-menu sections for the office pieces that carry a setting: a piece's facing
-// (docs/specs/009-elements/furniture-facing.md) and the room's doorway (docs/specs/009-elements/office.md "Room"). The
+// The element-menu sections for the office pieces that carry a setting: a room's name, walls and floor
+// (docs/specs/009-elements/office.md "Room"); a piece's facing is the toolbar's (furniture-facing.md). The
 // Collaborate elements' sections (the estimate card's scale, the agenda's segments, the decision record) left with
 // those elements (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements").
 //
@@ -9,27 +9,25 @@
 // the data-shape sections beside charts and rails.
 
 import {
-  type ChairFacing,
   type ShapeElement,
-  elementKindLabel,
-  pieceFacing,
-  seatsACharacter,
   DEFAULT_ROOM_DOOR,
   ROOM_DOOR_LABELS,
   ROOM_DOORS,
   roomWallsOf,
+  roomWallPaintOf,
+  roomWallpaperOf,
   type RoomWalls,
+  type RoomWallLookPick,
   type RoomDoor,
   ROOM_FLOOR_COLOURS,
   roomFloorOf,
   type RoomFloor,
 } from '@livehuddle/document';
-import { screenFacings } from '@/lib/screen-facings';
-import { useSpace3DQuarter } from '@/components/canvas/space-3d/useSpace3DView';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { ColourSwatch } from '@liveworkspace/workbench/components/colour/ColourSwatch';
 import { RoomFloorTiles, RoomWallsTiles } from '@/components/palette/RoomLookTiles';
+import { RoomWallLookRows } from '@/components/palette/RoomWallLookRows';
 import { ToolsMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { FloorMenuGlyph, WallsMenuGlyph } from '@/components/palette/context-menu-icons';
 
@@ -37,58 +35,6 @@ import { FloorMenuGlyph, WallsMenuGlyph } from '@/components/palette/context-men
 // `MenuFlyoutSection` promotes a lone section into the host menu (docs/specs/008-canvas/canvas-and-palette.md),
 // where it is an ordinary collapsible row like every other one, so the scaffold's `sectionProps` is passed straight
 // through.
-
-// --- Facing (docs/specs/009-elements/furniture-facing.md "Turning a placed piece") ------------------------------
-
-// Every piece that turns has this section, titled for the piece (Sofa, Lockers), its four facings as tiles.
-export function ChairMenuSection({
-  target,
-  sectionProps,
-  onSetFacing,
-}: {
-  target: ShapeElement | undefined;
-  sectionProps: (id: string) => { open: boolean; onToggle: () => void };
-  onSetFacing: (facing: ChairFacing) => void;
-}) {
-  const facing = target ? pieceFacing(target) : 'n';
-  const quarter = useSpace3DQuarter();
-  const noun = target ? elementKindLabel(target) : 'Chair';
-  // A Podium is stood at, and its speaker faces its front, so it keeps the front's line (venue-pieces.md "Speaking from
-  // the Podium").
-  const seats = !!target && seatsACharacter(target.shape) && target.shape !== 'podium';
-  return (
-    <MenuAccordionSection title={noun} icon={<ToolsMenuGlyph />} {...sectionProps('chair')}>
-      {/* Tiles rather than a list: the arrow IS the answer here, which is the
-          same test the palette applies to its own categories (docs/specs/010-palette/palette-top-level-categories.md). */}
-      <MenuTileGrid cols={4}>
-        {/* Each tile the way the piece will face on the screen, under the camera's turn (lib/screen-facings.ts). */}
-        {screenFacings(quarter).map((t) => (
-          <MenuTile
-            key={t.way}
-            icon={
-              <span aria-hidden className="text-[15px] leading-none">
-                {t.arrow}
-              </span>
-            }
-            label={t.way}
-            active={facing === t.facing}
-            onClick={() => onSetFacing(t.facing)}
-          />
-        ))}
-      </MenuTileGrid>
-      <p className="px-2 pb-1.5 pt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
-        {seats ? (
-          <>
-            Which way somebody sitting here faces. In Walk, walk into the {noun.toLowerCase()} to
-            sit down. R turns it a quarter.
-          </>
-        ) : (
-          'Which way its front faces. Rotate Left and Rotate Right on the toolbar, or R, turn it a quarter.'
-        )}
-      </p>
-    </MenuAccordionSection>
-  );
-}
 
 // --- Room (docs/specs/009-elements/office.md "Room") -------------------------------------------------
 
@@ -135,10 +81,13 @@ export function RoomWallsMenuSection({
   target,
   sectionProps,
   onSetWalls,
+  onSetWallLook,
 }: {
   target: ShapeElement | undefined;
   sectionProps: (id: string) => { open: boolean; onToggle: () => void };
   onSetWalls: (walls: RoomWalls) => void;
+  // A solid room's paint and wallpaper (office.md "Wall paint and wallpaper"); absent, no Paint or Wallpaper rows.
+  onSetWallLook?: (pick: RoomWallLookPick) => void;
 }) {
   const walls = target ? roomWallsOf(target) : 'solid';
   return (
@@ -146,6 +95,15 @@ export function RoomWallsMenuSection({
       <div className="px-2">
         <RoomWallsTiles walls={walls} fill={target?.fillColor} onSetWalls={onSetWalls} />
       </div>
+      {/* Paint and Wallpaper only while Solid is chosen: glass draws neither. */}
+      {walls === 'solid' && onSetWallLook ? (
+        <RoomWallLookRows
+          paint={target ? roomWallPaintOf(target) : 'default'}
+          paper={target ? roomWallpaperOf(target) : 'none'}
+          fill={target?.fillColor}
+          onPick={onSetWallLook}
+        />
+      ) : null}
       <p className="px-2 pb-1.5 pt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
         Glass walls let everyone see who is inside. They still block walking, and nobody outside
         hears the room.
@@ -182,7 +140,6 @@ export function FloorColourSwatches({
         <ColourSwatch
           key={c.hex}
           label={c.name}
-          title={c.name}
           colour={c.hex}
           picked={chosen === c.hex}
           onClick={() => onPick(c.hex)}

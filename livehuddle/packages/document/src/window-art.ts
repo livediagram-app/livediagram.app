@@ -57,3 +57,43 @@ export function windowArt(width: number, height: number): WindowArt {
     fade: { from, to },
   };
 }
+
+/** A scene's two colours in the 2D pane (room-builder.md "Its View"): its sky over its land. */
+export const WINDOW_SCENE_BANDS = {
+  city: { sky: '#bfdbfe', land: '#7a8a9e' },
+  country: { sky: '#cfe8f7', land: '#6fa457' },
+  sea: { sky: '#cdeafc', land: '#2f80c0' },
+  mountains: { sky: '#dbe7f3', land: '#6b7f95' },
+} as const;
+export type WindowSceneBand = keyof typeof WINDOW_SCENE_BANDS;
+
+/** The see-through pane's wash of the stroke, clearer than an ordinary pane's. */
+export const SEE_THROUGH_OPACITY = 0.05;
+
+export type WindowPaneLook =
+  /** Auto: today's pane, the stroke's glass wash. */
+  | { kind: 'glass' }
+  /** A scene: its sky band over its land band, each a box inside the pane. */
+  | { kind: 'scene'; sky: Box & { fill: string }; land: Box & { fill: string } }
+  /** See Through: a clearer wash and a glint across it. */
+  | { kind: 'clear'; glint: string };
+
+/** How a window's pane is painted for its View (`windowView` as stored; absent or unknown is Auto). */
+export function windowPaneLook(pane: Box, windowView: unknown): WindowPaneLook {
+  if (windowView === 'see-through') {
+    const x = pane.x + pane.w * 0.18;
+    return {
+      kind: 'clear',
+      glint: `M${r2(x)} ${r2(pane.y + pane.h)}L${r2(x + pane.h)} ${r2(pane.y)}M${r2(x + 3)} ${r2(pane.y + pane.h)}L${r2(x + 3 + pane.h * 0.6)} ${r2(pane.y + pane.h * 0.4)}`,
+    };
+  }
+  if (typeof windowView !== 'string' || !(windowView in WINDOW_SCENE_BANDS))
+    return { kind: 'glass' };
+  const c = WINDOW_SCENE_BANDS[windowView as WindowSceneBand];
+  const skyH = r2(pane.h * 0.45);
+  return {
+    kind: 'scene',
+    sky: { x: pane.x, y: pane.y, w: pane.w, h: skyH, fill: c.sky },
+    land: { x: pane.x, y: r2(pane.y + skyH), w: pane.w, h: r2(pane.h - skyH), fill: c.land },
+  };
+}

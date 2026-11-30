@@ -16,7 +16,7 @@ import type { Element } from '@livehuddle/document';
 import type { OfficePiece } from './template-office-parts';
 import { campusPlan, run, type CampusRoom, type IndoorRoom } from './template-campus-parts';
 import { against, besideX, belowY, standAt } from './template-3d-place';
-import { lineAlong, lineDown, padAt, treeOf } from './template-place-parts';
+import { hangSized, lineAlong, lineDown, padAt, treeOf } from './template-place-parts';
 import { withBackSigns, withExtraDoors } from './template-new-parts';
 
 const W = 3200;
@@ -113,10 +113,10 @@ const rooms = (): (CampusRoom | IndoorRoom)[] => [
     door: { side: 'w', at: 300, sign: 1 },
     windows: [{ side: 'e', at: 400 }],
     pieces: [
-      // The offsite's goals on the Plan Board, a Whiteboard, two Easel Whiteboards, the Long Table with Table Lamps
-      // and the Timer.
+      // The offsite's goals on the Plan Board, a Small Diagram Board (docs/specs/009-elements/app-boards.md), the Long
+      // Table with Table Lamps and the Timer.
       against('plan-board', 'n', 250, WORKSHOP),
-      against('whiteboard', 'n', 640, WORKSHOP),
+      hangSized('diagram-board', 'n', 640, WORKSHOP, 'small'),
       { kind: 'meeting-table', x: 160, y: 330, variant: 'long' },
       ...[253, 440, 627].flatMap((x) => [
         standAt('chair', x, 280, 'n'),
@@ -124,8 +124,6 @@ const rooms = (): (CampusRoom | IndoorRoom)[] => [
       ]),
       { kind: 'table-lamp', x: 230, y: 360 },
       { kind: 'table-lamp', x: 620, y: 360 },
-      standAt('whiteboard-easel', 880, 260),
-      standAt('whiteboard-easel', 880, 470),
       { kind: 'timer', x: 60, y: 620 },
       against('plant', 'e', 650, WORKSHOP),
     ],

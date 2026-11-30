@@ -41,8 +41,8 @@ const species = (els: Shape[]) =>
 type Wants = Record<string, Record<string, number>>;
 const ROOMS: Record<(typeof KINDS)[number], Wants> = {
   'company-campus': {
-    Desks: { 'focus-light': 8, desk: 8, 'plan-board': 1, whiteboard: 1 },
-    'Meeting Room': { whiteboard: 1, screen: 1, 'table-lamp': 1 },
+    Desks: { 'focus-light': 8, desk: 8, 'plan-board': 1, 'diagram-board:small': 1 },
+    'Meeting Room': { 'diagram-board:small': 1, screen: 1, 'table-lamp': 1 },
     'Focus Room': { 'desk-lamp': 1 },
     Auditorium: { podium: 1, stage: 1, 'floor-lamp': 2 },
     Bar: { 'floor-lamp': 1 },
@@ -60,21 +60,27 @@ const ROOMS: Record<(typeof KINDS)[number], Wants> = {
   'conference-venue': {
     'Foyer Bar': { 'reception-desk': 1, poster: 6, 'floor-lamp': 1 },
     'Main Hall': { balloons: 2, podium: 1, 'stage-curtains': 1, 'floor-lamp': 2 },
-    'Breakout 1': { whiteboard: 1, 'whiteboard-easel': 1, 'table-lamp': 1 },
-    'Breakout 2': { whiteboard: 1, 'whiteboard-easel': 1, 'table-lamp': 1 },
-    'Breakout 3': { whiteboard: 1, 'whiteboard-easel': 1, 'table-lamp': 1 },
+    'Breakout 1': { 'diagram-board:small': 1, 'table-lamp': 1 },
+    'Breakout 2': { 'diagram-board:small': 1, 'table-lamp': 1 },
+    'Breakout 3': { 'diagram-board:small': 1, 'table-lamp': 1 },
     'Quiet Room': { 'reading-nook': 1, 'floor-lamp': 2 },
     'Green Room': { 'floor-lamp': 1, bookshelf: 1 },
   },
   'startup-hq': {
-    Studio: { 'focus-light': 6, 'standing-desk': 2, 'plan-board': 1, whiteboard: 1, poster: 2 },
+    Studio: {
+      'focus-light': 6,
+      'standing-desk': 2,
+      'plan-board': 1,
+      'diagram-board:small': 1,
+      poster: 2,
+    },
     'Town Hall': { podium: 1, balloons: 2, 'floor-lamp': 2 },
     'Kitchen Bar': { 'kitchen-counter': 1, fridge: 1, microwave: 1, 'floor-lamp': 1 },
     'Games Room': { 'foosball-table': 1, 'chess-table': 1, 'floor-lamp': 1 },
   },
   'school-quad': {
     'Classroom A': {
-      whiteboard: 1,
+      'diagram-board:small': 1,
       'desk-lamp': 1,
       'calendar-wall': 1,
       poster: 3,
@@ -84,7 +90,7 @@ const ROOMS: Record<(typeof KINDS)[number], Wants> = {
       desk: 7,
     },
     'Classroom B': {
-      whiteboard: 1,
+      'diagram-board:small': 1,
       'desk-lamp': 1,
       'calendar-wall': 1,
       poster: 3,
@@ -154,7 +160,10 @@ describe.each(KINDS)('the %s, immersive', (kind) => {
   it.each(Object.entries(ROOMS[kind]))('dresses its %s', (name, wants) => {
     const here = inRoom(els, name);
     for (const [piece, n] of Object.entries(wants))
-      expect(count(here, piece), `${name}: ${piece}`).toBeGreaterThanOrEqual(n);
+      expect(
+        count(here, ...(piece.split(':') as [string, string?])),
+        `${name}: ${piece}`,
+      ).toBeGreaterThanOrEqual(n);
   });
 
   it('lights every room someone sits in', () => {
@@ -170,7 +179,9 @@ describe.each(KINDS)('the %s, immersive', (kind) => {
 
   it('gives its grounds their pieces and lights its walks', () => {
     for (const [piece, n] of Object.entries(OUTDOORS[kind]))
-      expect(count(els, piece), piece).toBeGreaterThanOrEqual(n);
+      expect(count(els, ...(piece.split(':') as [string, string?])), piece).toBeGreaterThanOrEqual(
+        n,
+      );
   });
 
   it('mixes its tree species', () => {

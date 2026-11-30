@@ -45,6 +45,7 @@ export const DRAWN_TO_SIZE: Set<string> = new Set<string>([
   'riverside-town',
   'mountain-lodge',
   'career-fair',
+  'hospital',
 ]);
 
 /**
@@ -81,8 +82,9 @@ const GROWS = new Set([
 // What a group can stand in, the smallest first.
 const HOLDS = new Set(['room', 'corridor', 'grass', 'car-park']);
 // What belongs to a wall on its own, never grouped with the furniture beside it: a Door, a Window and what hangs on a
-// wall in the 3D view (3d-view.md "Wall pieces hang on the wall"; a Poster or a Whiteboard beside a sofa keeps to its
-// wall rather than moving with the sofa off it). The Fireplace and the Bookshelf stand against theirs (AGAINST_A_WALL).
+// wall in the 3D view (3d-view.md "Wall pieces hang on the wall"; a Poster or a Diagram Board beside a sofa keeps to
+// its wall rather than moving with the sofa off it). The Fireplace and the Bookshelf stand against theirs
+// (AGAINST_A_WALL).
 const isOnAWall = (kind: string) =>
   kind === 'door' || kind === 'window' || (mountsOnWall(kind) && !AGAINST_A_WALL.has(kind));
 const THIN = 40;

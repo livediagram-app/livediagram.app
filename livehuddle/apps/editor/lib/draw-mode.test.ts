@@ -9,6 +9,7 @@ const INTENT_SAMPLES: Record<PendingDraw['type'], PendingDraw[]> = {
   image: [{ type: 'image' }],
   'link-card': [{ type: 'link-card' }],
   'room-walls': [{ type: 'room-walls' }],
+  'wall-line': [{ type: 'wall-line' }],
   // Component kinds share one branch and one label table that is already a
   // Record<ComponentKind, string>, so the compiler covers that axis; one
   // sample is enough here.
@@ -38,7 +39,7 @@ describe('drawBannerMessage', () => {
     // 'Mode-button' / 'Water-cooler' is the capitalise-the-first-letter fallback
     // showing through; these are two-word names.
     expect(drawBannerMessage({ type: 'shape', kind: 'mode-button' }, false)).toBe(
-      'Click to drop or drag to draw Mode button',
+      'Click to drop or drag to draw Avatar button',
     );
     expect(drawBannerMessage({ type: 'shape', kind: 'water-cooler' }, false)).toBe(
       'Click to drop or drag to draw Water cooler',
@@ -50,6 +51,15 @@ describe('drawBannerMessage', () => {
       'Click to place corners, click the start to close',
     );
     expect(drawBannerMessage({ type: 'room-walls' }, true)).toBe('Tap to place corners');
+  });
+
+  it('describes the Wall tool, shortened on mobile', () => {
+    expect(drawBannerMessage({ type: 'wall-line' }, false)).toBe(
+      'Press on a wall, then click where the new wall ends',
+    );
+    expect(drawBannerMessage({ type: 'wall-line' }, true)).toBe(
+      'Tap a wall, then tap where the new wall ends',
+    );
   });
 
   it('uses the friendly component name, not the raw kind', () => {
@@ -122,6 +132,7 @@ describe('dropsOnTap', () => {
 
   it('fails for the Room Builder and nothing armed', () => {
     expect(dropsOnTap({ type: 'room-walls' })).toBe(false);
+    expect(dropsOnTap({ type: 'wall-line' })).toBe(false);
     expect(dropsOnTap(null)).toBe(false);
   });
 });

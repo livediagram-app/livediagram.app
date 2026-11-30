@@ -146,7 +146,7 @@ const rooms = (): IndoorRoom[] => [
     windows: [{ side: 'n', at: 560 }],
     pieces: [
       against('plan-board', 'n', 300, S2),
-      against('whiteboard', 'e', 250, S2),
+      hangSized('diagram-board', 'e', 250, S2, 'small'),
       ...tableWithChairs(274, 300, { lamp: true, bottom: false, ends: true }),
       against('notice-board', 'w', 540, S2, { notes: WORK_NOTES }),
       against('plant', 'n', 640, S2),

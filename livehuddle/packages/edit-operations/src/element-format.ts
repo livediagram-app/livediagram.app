@@ -128,10 +128,15 @@ export const SHAPE_KIND_FIELDS: Readonly<Record<string, readonly string[]>> = {
   ...Object.fromEntries(TURNING_SHAPES.map((kind) => [kind, ['chairFacing']])),
   // docs/specs/009-elements/office.md: which wall a room's doorway is in.
   // And its walls (office.md "Glass walls"): Solid or Glass.
-  // And its floor (office.md "Floors"): its type.
-  room: ['roomDoor', 'variant', 'floor'],
+  // And its floor (office.md "Floors"): its type. And a solid room's paint and wallpaper (office.md "Wall paint and
+  // wallpaper").
+  room: ['roomDoor', 'variant', 'floor', 'wallPaint', 'wallpaper'],
   // docs/specs/009-elements/room-builder.md "Door types": a door's type.
   door: ['variant'],
+  // room-builder.md "Its View": what a window's glass shows.
+  window: ['windowView'],
+  // room-builder.md "Wall": a drawn Wall's two ends and its wall style (Solid or Glass).
+  wall: ['wallEnds', 'variant'],
   // docs/specs/009-elements/office.md "Rug types", corridor.md: a rug's pattern and a corridor's shape.
   rug: ['variant'],
   // office.md "Long Table": a Meeting Table's type.

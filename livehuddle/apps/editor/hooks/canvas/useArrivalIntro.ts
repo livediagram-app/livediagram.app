@@ -16,6 +16,7 @@ import {
   introStart,
   introWorthPlaying,
 } from '@/lib/space-3d/arrival-intro';
+import { sceneReady } from '@/lib/real-3d/scene-ready';
 
 type Point = { x: number; y: number };
 
@@ -66,6 +67,13 @@ export function useArrivalIntro({
       let elapsed = 0;
       let from: ViewPose | null = null;
       const step = (now: number) => {
+        // On a first load it waits under the opening screen, its hold starting as the screen goes (3d-engine.md
+        // "First load").
+        if (sceneReady.state === 'waiting') {
+          last = now;
+          raf = requestAnimationFrame(step);
+          return;
+        }
         if (last !== 0) elapsed += Math.min(MAX_FRAME_MS, Math.max(0, now - last));
         last = now;
         if (elapsed >= INTRO_HOLD_MS) {

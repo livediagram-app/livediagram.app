@@ -39,28 +39,17 @@ Each picker tile is the floor drawn for real, its name beneath, and a hover card
 ## The Floor picker
 
 The owner (2026-11-28): "I want a menu where I can configure the base surface in the space, from like carpet,
-tiles, grass etc. ATM I can't change this since we removed the tab style menu, maybe bring that back, but just for
-the flooring". The [Tab Style dialog](canvas-and-theme-dialog.md) stays gone from livehuddle; the floor alone comes
-back, in a picker of its own.
+tiles, grass etc." The floor first came back in a Floor button and dialog of its own; since 2026-11-30 it is the
+**Floor** section of [Space Settings](space-settings.md) (the owner: "a single Space Settings screen rather than
+separate ones"), opened from the tab menu or the cluster's Space Settings button where the Floor button stood. The
+[Tab Style dialog](canvas-and-theme-dialog.md) stays gone from livehuddle.
 
-- **The Floor button** stands in the bottom-right cluster, where the Theme & Canvas brush stood: on a desktop just
-  left of Undo and Redo, on a phone first in the row. Its icon is a floor of tiles seen in perspective; on a wide
-  desktop it is named **Floor**. Its hover card: **Floor**, "Pick what the whole Space stands on: carpet, tiles,
-  wood, grass and more." It shows in Edit only: walking hides it with Undo and Redo
-  ([Avatar mode](../008-canvas/avatar-mode.md#no-editing-chrome-while-walking)), and an embed, zen mode or a hidden
-  chrome hides it too.
-- **The Floor dialog** is a centred modal (a sheet on a phone) with the
-  [dialog hero header](../../../../liveworkspace/docs/specs/004-index/dialog-hero-header.md) and its own art: a
-  floor of tiles laid in perspective in the bottom right, one tile in the accent settling into place, motion
-  allowing. The title mark is a floor tile. The title is **Floor**, its line "What the whole Space stands on, in Edit
-  and in Walk."
-- Its body is one grid of **picture tiles**, every floor in the table's order: three across on a phone, five on a
-  desktop, so all fifteen show at once with no paging and the dialog keeps one steady height. Each tile is the floor
-  as the 3D view draws it (below), its name beneath, and the Floors table's line as its hover card. The tab's floor
-  reads as picked (a ring in the accent and `aria-pressed`).
-- **Picking applies at once** to the whole tab's base, and the dialog stays open, so another can be tried; closing
-  (the X, Escape, a click outside) dismisses it, nothing rolled back. Picking the floor already worn does nothing
-  (no undo step, no event).
+- **The grid**: every floor in the table's order as a **picture tile**, three across on a phone, five on a desktop, so
+  all fifteen show at once with no paging. Each tile is the floor as the 3D view draws it (below), its name beneath,
+  and the Floors table's line as its hover card. The tab's floor reads as picked (a ring in the accent and
+  `aria-pressed`).
+- **Picking applies at once** to the whole tab's base, and the dialog stays open, so another can be tried. Picking the
+  floor already worn does nothing (no undo step, no event).
 - **A pick is an ordinary tab edit**: one undo step, sent to everyone in the room as the tab's background change, and
   saved with the tab. A look's floor and a template's floor are the same setting, so the picker shows whichever the
   tab wears. Strength and Size stay as the tab holds them.
@@ -70,7 +59,9 @@ back, in a picker of its own.
   colour alone. Nothing renders per frame and no WebGL context opens: the 3D view draws its floor the same way, as
   the DOM's tilted backdrop under the scene ([3D engine](../008-canvas/3d-engine.md)).
 - **Grass under a roof.** Picking Grass is also what gives a free-standing room its roof in the 3D view
-  ([3D view](../008-canvas/3d-view.md)); the picker changes nothing else about the scene.
+  ([3D view](../008-canvas/3d-view.md)), and turns the windows' view to the countryside
+  ([Sky, light and weather](../008-canvas/sky-and-weather.md#window-views)); the picker changes nothing else about
+  the scene.
 
 ## How a floor looks
 
@@ -139,11 +130,11 @@ back, in a picker of its own.
 
 The floor is a tab setting like any other:
 
-| Role        | The Floor button and dialog                         | The floor                                   |
-| ----------- | --------------------------------------------------- | ------------------------------------------- |
-| Editor      | Sees the button in Edit, picks a floor              | Changes it for everyone                     |
-| Participant | No button (the session's `can.level` is not `edit`) | Sees the floor the tab wears, in their half |
-| Viewer      | No button                                           | Sees the floor the tab wears, in their half |
+| Role        | Space Settings' Floor section                               | The floor                                   |
+| ----------- | ----------------------------------------------------------- | ------------------------------------------- |
+| Editor      | Opens Space Settings, picks a floor                         | Changes it for everyone                     |
+| Participant | No Space Settings (the session's `can.level` is not `edit`) | Sees the floor the tab wears, in their half |
+| Viewer      | No Space Settings                                           | Sees the floor the tab wears, in their half |
 
 The room drops a Participant's or Viewer's tab background change whatever sends it (`share-roles.test.ts`
 "Change tabs, the theme, anything on the board else").
@@ -151,5 +142,5 @@ The room drops a Participant's or Viewer's tab background change whatever sends 
 ## Telemetry
 
 Picking a floor fires the Canvas event it always did: `track('Canvas', 'Changed', <floor>)`, the floor's id with its
-first letter capitalised (`Carpet-tiles`, `Grass`; None is `Blank`). The type is the floor, never content. The Floor
-picker adds no event of its own: the pick is the event, charted with the canvas styles on the telemetry dashboard.
+first letter capitalised (`Carpet-tiles`, `Grass`; None is `Blank`). The type is the floor, never content. Space
+Settings adds no floor event of its own: the pick is the event, charted with the canvas styles on the telemetry dashboard.

@@ -3,10 +3,11 @@
 // Absent is a kind's first type, and a value its kind does not take draws as the first, so an unknown value never
 // breaks a drawing.
 //
-// A LEAF module: types only from './index'.
+// A LEAF module: types only from './index', and the board kinds from the leaf team-utility-kinds.ts.
 
 import { CORRIDOR_VARIANTS, corridorShape } from '@livehuddle/avatar/corridor';
 import { BED_SIZES, BED_VARIANTS } from '@livehuddle/avatar/seats';
+import { APP_BOARD_KINDS, APP_BOARD_VARIANT_SIZES, APP_BOARD_VARIANTS } from './team-utility-kinds';
 
 /** A Bed's types (bed.md "Where it lives"): the Single, the one an absent `variant` draws, and the Double. */
 export { BED_VARIANTS };
@@ -40,9 +41,10 @@ export const TREE_VARIANTS = ['oak', 'pine', 'birch', 'palm', 'cherry', 'maple',
 
 /**
  * A Screen's sizes (screen-and-room-sign.md "Sizes"), the first the one an absent `variant` draws: the Medium, the
- * Screen's own default size. The palette lists them smallest first.
+ * Screen's own default size. The palette lists them smallest first, then the free-standing TV (screen-and-room-sign.md
+ * "TV", tv-screen.ts).
  */
-export const SCREEN_VARIANTS = ['medium', 'monitor', 'small', 'large', 'cinema'] as const;
+export const SCREEN_VARIANTS = ['medium', 'monitor', 'small', 'large', 'cinema', 'tv'] as const;
 
 /**
  * A Poster's sizes (poster.md "Sizes"), the first the one an absent `variant` draws: the Medium Portrait, the Poster's
@@ -70,6 +72,8 @@ export const ROOM_WALL_VARIANTS = ['solid', 'glass'] as const;
 const STORED_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   // A Room's walls (office.md "Glass walls"): Solid or Glass. Its presets are not stored (room-preset-shapes).
   room: ROOM_WALL_VARIANTS,
+  // A drawn Wall (room-builder.md "Wall") takes its room's: Solid or Glass.
+  wall: ROOM_WALL_VARIANTS,
   // The Meeting Table and its Long Table (office.md "Long Table").
   'meeting-table': ['standard', 'long'],
   door: DOOR_VARIANTS,
@@ -79,8 +83,10 @@ const STORED_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   screen: SCREEN_VARIANTS,
   poster: POSTER_VARIANTS,
   'train-line': TRAIN_LINE_VARIANTS,
-  // The Bed (docs/specs/009-elements/bed.md): Single or Double.
+  // The Bed (docs/specs/009-elements/bed.md): Single, Double or Hospital (care-pieces.md).
   bed: BED_VARIANTS,
+  // The app boards' sizes (docs/specs/009-elements/app-boards.md "Sizes"): Medium, Small, Large and Wall.
+  ...Object.fromEntries(APP_BOARD_KINDS.map((kind) => [kind, APP_BOARD_VARIANTS])),
 };
 
 /** Whether a kind keeps its type in `variant`. */
@@ -118,7 +124,7 @@ export const PIECE_VARIANT_SIZES: Readonly<
   'meeting-table': { long: { width: 560, height: 168 } },
   'train-line': { platform: { width: 640, height: 160 } },
   // The Bed's Double (D310), as wide again as half a Single, as long.
-  bed: { double: BED_SIZES.double },
+  bed: { double: BED_SIZES.double, hospital: BED_SIZES.hospital },
   door: { double: { width: 144, height: 24 }, sliding: { width: 120, height: 24 } },
   rug: {
     round: { width: 160, height: 160 },
@@ -135,6 +141,8 @@ export const PIECE_VARIANT_SIZES: Readonly<
     small: { width: 144, height: 90 },
     large: { width: 320, height: 200 },
     cinema: { width: 640, height: 400 },
+    // The TV on its cabinet (screen-and-room-sign.md "TV"): its 16 by 9 panel 96 wide over a cabinet 120 wide.
+    tv: { width: 120, height: 80 },
   },
   // Each orientation's three sizes about 3 by 4, the Medium Portrait the Poster's own 56 by 76 (poster.md "Sizes", D243).
   poster: {
@@ -147,6 +155,8 @@ export const PIECE_VARIANT_SIZES: Readonly<
     'small-square': { width: 44, height: 44 },
     'large-square': { width: 108, height: 108 },
   },
+  // The app boards' sizes, 16 by 10, as the Medium's 320 by 200 (app-boards.md "Sizes").
+  ...Object.fromEntries(APP_BOARD_KINDS.map((kind) => [kind, APP_BOARD_VARIANT_SIZES])),
   corridor: {
     corner: { width: 360, height: 360 },
     tee: { width: 480, height: 360 },

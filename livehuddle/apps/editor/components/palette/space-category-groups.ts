@@ -12,6 +12,7 @@ export type SpaceCategoryGroup = { name: string; tiles: readonly string[] };
 const ROOMS_BUILD = [
   'tools:room',
   'tools:room-builder',
+  'tools:wall-line',
   'tools:corridor',
   'tools:wall-door',
   'tools:window',
@@ -22,51 +23,142 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
     { name: 'Build', tiles: ROOMS_BUILD },
     {
       name: 'Floor',
-      tiles: [
-        'tools:fence',
-        'tools:stage',
-        'tools:stage-curtains',
-        'tools:podium',
-        'tools:office-pod',
-        // The workday pieces' rooms within the floor (docs/specs/009-elements/workday-pieces.md).
-        'tools:phone-booth',
-        'tools:nap-pod',
-        'tools:reception-desk',
-        'tools:rug',
-        'tools:pillar',
-        'tools:column',
-      ],
+      tiles: ['tools:fence', 'tools:rug'],
     },
   ],
-  // The bar first (the most furnished: a Rooftop Bar, a Cafe), then what people play, then what they sit by.
-  'collab-recreation': [
+  // Where people sit and work first, then the rooms within the floor, the kit, and the breakout corner.
+  'collab-office': [
     {
-      name: 'Bar',
-      tiles: ['tools:bar', 'tools:bar-stool', 'tools:drinks-cabinet', 'tools:drinks-fridge'],
-    },
-    {
-      name: 'Games',
+      name: 'Desks',
       tiles: [
-        'tools:ping-pong-table',
-        'tools:pool-table',
-        'tools:foosball-table',
-        'tools:arcade-machine',
-        'tools:dartboard',
-        'tools:chess-table',
+        'tools:chair',
+        'tools:desk',
+        'tools:hot-desk',
+        'tools:standing-desk',
+        'tools:reception-desk',
+        'tools:meeting-table',
+        'tools:long-table',
       ],
     },
-    // A gym corner and the office dog (docs/specs/009-elements/workday-pieces.md "Where they live").
-    { name: 'Gym', tiles: ['tools:treadmill', 'tools:weight-bench'] },
+    // The workday pieces' rooms within the floor (docs/specs/009-elements/workday-pieces.md).
+    // The Cubicle Divider (cubicle-divider.md) is a privacy piece, so it joins the pods.
+    {
+      name: 'Pods',
+      tiles: ['tools:office-pod', 'tools:phone-booth', 'tools:nap-pod', 'tools:cubicle-divider'],
+    },
+    {
+      name: 'Equipment',
+      tiles: [
+        'tools:printer',
+        'tools:copier',
+        'tools:lockers',
+        'tools:coat-rack',
+        'tools:umbrella-stand',
+        'tools:bookshelf',
+        'tools:plant',
+        'tools:desk-lamp',
+        'tools:focus-light',
+      ],
+    },
+    // Somewhere to take a break: the Sofa (owner 2026-11-30: "The current sofa should move to office") and the drinks.
+    {
+      name: 'Breakout',
+      tiles: ['tools:sofa', 'tools:water-cooler', 'tools:coffee-machine', 'tools:vending-machine'],
+    },
+  ],
+  // The owner (2026-11-30): Home "including sub sections for Lounge, Kitchen, Bathroom".
+  'collab-home': [
     {
       name: 'Lounge',
       tiles: [
-        'tools:jukebox',
+        // The Lounge Sofa (chair.md "Lounge Sofa"): Home's comfier sofa, first.
+        'tools:lounge-sofa',
+        'tools:bean-bag',
+        'tools:reading-nook',
+        'tools:bed',
         'tools:fireplace',
-        'tools:karaoke-mic',
-        'tools:balloons',
+        'tools:floor-lamp',
+        'tools:table-lamp',
+        'tools:fish-tank',
         'tools:pet-bed',
       ],
     },
+    {
+      name: 'Kitchen',
+      tiles: [
+        'tools:kitchen-counter',
+        'tools:kitchen-sink',
+        'tools:fridge',
+        'tools:microwave',
+        'tools:kettle',
+      ],
+    },
+    {
+      name: 'Bathroom',
+      tiles: ['tools:restroom', 'tools:toilet-cubicle', 'tools:washbasin', 'tools:hand-dryer'],
+    },
+    // The owner (2026-11-30): "Combine Gym into Home as a sub category".
+    { name: 'Gym', tiles: ['tools:treadmill', 'tools:weight-bench'] },
+    // The care pieces (docs/specs/009-elements/care-pieces.md): a ward's or a care home's, after the Gym.
+    {
+      name: 'Care',
+      tiles: [
+        'tools:hospital-bed',
+        'tools:bedside-cabinet',
+        'tools:privacy-curtain',
+        'tools:drip-stand',
+        'tools:wheelchair',
+      ],
+    },
+  ],
+  // The street (owner, 2026-11-30: "split Street from Garden"): what moves along it, then where people park.
+  'collab-street': [
+    {
+      name: 'Transport',
+      tiles: [
+        'tools:road',
+        'tools:train-line',
+        'tools:train-platform',
+        'tools:bus-stop',
+        'tools:food-truck',
+      ],
+    },
+    // Where people leave what they came in (docs/specs/009-elements/venue-pieces.md).
+    { name: 'Parking', tiles: ['tools:car-park', 'tools:bike-rack'] },
+  ],
+  // The owner (2026-11-30): "sub categorise the meet menu". What a meeting shows, what hangs on its walls, its time.
+  'collab-meeting': [
+    { name: 'Present', tiles: ['tools:screen'] },
+    // One board per app (docs/specs/009-elements/app-boards.md), the drawing Whiteboards' place (owner, 2026-11-30:
+    // "a different type of board for each of our apps, not just one whiteboard (so sub category)").
+    {
+      name: 'Boards',
+      tiles: [
+        'tools:diagram-board',
+        'tools:plan-board',
+        'tools:docs-board',
+        'tools:design-board',
+        'tools:knowledge-board',
+      ],
+    },
+    {
+      name: 'Walls',
+      tiles: [
+        'tools:room-sign',
+        'tools:notice-board',
+        'tools:calendar-wall',
+        'tools:photo-wall',
+        'tools:poster',
+        'tools:suggestion-box',
+      ],
+    },
+    { name: 'Time', tiles: ['tools:world-clock', 'tools:timer', 'tools:stopwatch'] },
+  ],
+  // The owner (2026-11-30): "sub categorise the travel menu". Where people arrive, how they go, how they find the way.
+  'collab-travel': [
+    { name: 'Arrive', tiles: ['tools:avatar-pad'] },
+    { name: 'Move', tiles: ['tools:door', 'tools:elevator', 'tools:stairs'] },
+    { name: 'Find', tiles: ['tools:directory', 'tools:signpost'] },
   ],
   // Ground up: what grows, what is walked on and round, what is sat at, the water and fire, then the parking.
   'collab-garden': [
@@ -76,7 +168,7 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
     },
     {
       name: 'Paths',
-      tiles: ['tools:garden-path', 'tools:road', 'tools:bridge', 'tools:garden-fence'],
+      tiles: ['tools:garden-path', 'tools:bridge', 'tools:garden-fence'],
     },
     {
       // The outdoor lights (outdoor-lights.md), the Street Lamp first.
@@ -103,13 +195,6 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
         'tools:swimming-pool',
         'tools:campfire',
       ],
-    },
-    // Where people leave what they came in (docs/specs/009-elements/venue-pieces.md).
-    { name: 'Parking', tiles: ['tools:car-park', 'tools:bike-rack'] },
-    // Out on the street (docs/specs/009-elements/water-and-transport.md).
-    {
-      name: 'Street',
-      tiles: ['tools:train-line', 'tools:train-platform', 'tools:bus-stop', 'tools:food-truck'],
     },
   ],
 };

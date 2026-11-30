@@ -19,7 +19,7 @@ test.describe('Toolbar strip drag', () => {
     pageErrors,
   }) => {
     await openStartBlank(page);
-    await page.locator('[data-category-bar-button][aria-label="Seats"]').click();
+    await page.locator('[data-category-bar-button][aria-label="Office"]').click();
     await more(page).waitFor();
     await expect(placed(page, /^Chair$/)).toHaveCount(0);
     const tile = more(page).getByRole('button', { name: 'Add Chair', exact: true }).first();

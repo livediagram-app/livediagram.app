@@ -5,7 +5,7 @@
 // stays out of footprints (the Real 3D view's models, setModelFootprints) and never crosses a wall.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createShape, pieceFacing, type Element } from '@livehuddle/document';
+import { createShape, modelFrameSpot, type Element } from '@livehuddle/document';
 import { officeFootprints, setModelFootprints } from '@livehuddle/avatar/office-geometry';
 import {
   fenceReachFor,
@@ -31,7 +31,7 @@ const piece = (shape: string, id: string, x: number, y: number, w?: number, h?: 
     ...(h ? { height: h } : {}),
   }) as Element;
 
-beforeAll(() => setModelFootprints(pieceFacing));
+beforeAll(() => setModelFootprints(modelFrameSpot));
 afterAll(() => setModelFootprints(null));
 
 const inside = (p: Point, b: Box) =>

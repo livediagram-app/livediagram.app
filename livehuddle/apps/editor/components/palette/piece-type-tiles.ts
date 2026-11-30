@@ -9,6 +9,7 @@ import { TREE_PRESET_TILES } from './palette-tree-presets';
 import { SCREEN_PRESET_TILES } from './palette-screen-presets';
 import { POSTER_PRESET_TILES } from './palette-poster-presets';
 import { BED_PRESET_TILES } from './palette-bed-presets';
+import { APP_BOARD_SIZE_TILES } from './palette-board-presets';
 import type { PaletteTileDef } from './tile-defs/types';
 import { tileDisplayName } from './palette-tile-defs';
 
@@ -28,6 +29,8 @@ const TYPE_TILES: Readonly<Record<string, readonly PaletteTileDef[]>> = {
   screen: SCREEN_PRESET_TILES,
   poster: POSTER_PRESET_TILES,
   bed: BED_PRESET_TILES,
+  // The app boards' sizes (docs/specs/009-elements/app-boards.md "Sizes").
+  ...APP_BOARD_SIZE_TILES,
 };
 
 /** One type a piece can take: its stored name, and the caption and glyph its palette card shows. */

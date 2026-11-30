@@ -30,7 +30,7 @@ to change.
 
 ## What stays
 
-- **Spaces, avatars, rooms and calls**: Avatar mode, the Space elements (Travel, Seats, Rooms, Perks), the Selection Mode
+- **Spaces, avatars, rooms and calls**: Avatar mode, the Space elements (Rooms, Office, Home, Gym, Bar, Venues, Fun, Travel), the Selection Mode
   buttons, the four Spaces templates, proximity audio and calls.
 - **Light meeting tools**: the
   [facilitator baton](../012-collaboration/facilitator.md) it answers to, and Follow-me. The Session strip's Timer went
@@ -398,7 +398,7 @@ there are the ones to read.
   Keyboard Shortcuts dialog, and the **Bring to Front**, **Send to Back**, **Rotate 90°**, **Rotate 180°**,
   **Rotate 270°** and **Reset Rotation** commands. With no handler the chords are left to the browser.
 - **A piece still turns.** Furniture never rotated freely; it faces four ways
-  ([Turning furniture](../009-elements/furniture-facing.md)). The four facing tiles in its own menu section and the
+  ([Turning furniture](../009-elements/furniture-facing.md)). The toolbar's Rotate Left, Facing dial and Rotate Right and the
   **Rotate Left** / **Rotate Right** commands in Search turn it, and **Space** turns it while it is being placed.
   **Rotate Left** and **Rotate Right** came back to the selection toolbar as quarter turns of a piece that turns, with
   **R** and **Shift+R** (the owner, 2026-11-29: "rotating is annoying atm, I have to go into a menu and then sub
@@ -593,7 +593,7 @@ The owner (2026-11-27): "Remove the Write category from the palette in livehuddl
 just remove them". A Space is built from its pieces; words and notes are what livediagram is for.
 
 - **No Write category**, on any Space, new or old: the palette is one layout for every Space, so there is nothing to
-  keep it on. The strip opens on **Rooms**: `Rooms, Seats, Perks, Play, Garden, Meet | Travel`.
+  keep it on. The strip opens on **Rooms**: `Rooms, Office, Home, Gym, Bar, Garden, Venues | Fun, Meet, Travel`.
 - **Popular loses Sticky note and Text**: it held Room, Meeting Table, Chair, Bring Focus and Avatar Pad (Bring Focus went later, [Bring Focus](#bring-focus)).
 - **The T, 8 and N keys go too** (they added text and a note), with their rows in the keyboard reference.
 - **The Image tile goes with Write**, so the palette adds no image. A picture pasted or dropped on the canvas still
@@ -644,8 +644,8 @@ template wrote. They go too:
 
 The owner (2026-11-27): "remove bring focus element". Nothing offers it any more; livediagram keeps it.
 
-- **Not offered anywhere**: no tile in Popular or Travel, so none in Search (Travel opens on Portal and runs
-  `Portal, Avatar Pad, Directory, Signpost, Elevator, Stairs, Avatar Button`; Popular holds Room, Meeting Table, Chair
+- **Not offered anywhere**: no tile in Popular or Travel, so none in Search (Travel runs
+  `Avatar Pad | Portal, Elevator, Stairs | Directory, Signpost`; Popular holds Room, Meeting Table, Chair
   and Avatar Pad).
 - **No template places one**: the All-Hands Hall, Training Room, Classroom, Hackathon Hall, Wellness Studio and every
   campus, venue, hotel, school, expo, festival and tower hall that carried one are built without it, and their
@@ -777,8 +777,8 @@ was cut into five parts, each one PR, so each stayed reviewable; all five are do
 holds only what the engine keeps.
 
 **What the engine keeps** is what a Space is made of and what the meeting palette offers, plus the kinds earlier
-parts kept for stored content: the sticky note, text, the sticker, the Space pieces (every Travel, Seats, Rooms and
-Perks kind: the chair to the Arcade Machine, the Room, Door, Window and Stairs, the Directory and Elevator, the
+parts kept for stored content: the sticky note, text, the sticker, the Space pieces (every Travel, Rooms, Office, Home, Gym, Bar,
+Venues and Fun kind: the chair to the Arcade Machine, the Room, Door, Window and Stairs, the Directory and Elevator, the
 Screen and Room Sign, the Timer and Stopwatch), the Selection Mode button, the portal and the Avatar
 Pad, and, kept for what a Space already holds ([Icons](#icons), [Media](#media-image-and-link-card)), the icon, the
 image and the link card.
@@ -1004,8 +1004,8 @@ Open Canvas Options command in the palette, and so no Tab Style dialog ([Tab Sty
   the file loads and saves it unchanged. No data migration.
 - **Shared code stays**: `@liveworkspace/workbench`'s Tab Style dialog and `ThemeStrip` are kept for the other
   products; livehuddle just never mounts them (it passes no handler, as a read-only session does).
-- **The floor came back on its own** (owner, 2026-11-28): the **Floor** button and dialog pick the tab's floor alone
-  ([Floors](../011-theme/floors.md#the-floor-picker)); theme, finish, font and looks stay out.
+- **The floor came back on its own** (owner, 2026-11-28), then with the weather and the time of day in one
+  [Space Settings](../011-theme/space-settings.md) screen (owner, 2026-11-30); theme, finish, font and looks stay out.
 - **Kept**: a room's walls, floor and floor colour in the element menu and the
   [Quick Style](../008-canvas/space-quick-style.md) panel are a room's own settings, not the tab's style.
 - Test: `editor-commands.test.ts` pins that no command opens the theme or canvas options.

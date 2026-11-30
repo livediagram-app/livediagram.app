@@ -13,10 +13,10 @@ import {
   LEAF,
   PETAL,
   SHIRT_WHITE,
-  SKIN,
   type OutfitTones,
 } from './avatar-sprite-palette';
 import type { Clothing } from './avatar-sprite-outfit';
+import { useSkin } from './avatar-sprite-skin';
 
 // --- Torso detail -------------------------------------------------------------
 
@@ -49,6 +49,7 @@ export function OutfitFront({
   t: OutfitTones;
   inset: number;
 }) {
+  const skin = useSkin();
   const { L, R, W } = span(inset);
   switch (clothing) {
     case 'stripes':
@@ -111,10 +112,10 @@ export function OutfitFront({
       );
     case 'dress':
       // A scoop neckline; the flared skirt is OutfitLowerFront.
-      return <rect x={6} y={9} width={4} height={1} fill={SKIN} />;
+      return <rect x={6} y={9} width={4} height={1} fill={skin.base} />;
     case 'skirt':
       // A second-tone top with a small round neck, tucked into the skirt.
-      return <rect x={7} y={9} width={2} height={1} fill={SKIN} />;
+      return <rect x={7} y={9} width={2} height={1} fill={skin.base} />;
     case 'polo':
       // A spread collar with points, and a short placket with a button.
       return (
@@ -207,10 +208,11 @@ function HawaiianPrint({
   openNeck?: boolean;
   dx?: number;
 }) {
+  const skin = useSkin();
   const petal = t.lightShirt ? PETAL : SHIRT_WHITE;
   return (
     <g>
-      {openNeck ? <rect x={6} y={9} width={4} height={1} fill={SKIN} /> : null}
+      {openNeck ? <rect x={6} y={9} width={4} height={1} fill={skin.base} /> : null}
       <rect x={6 + dx} y={10} width={1} height={3} fill={petal} />
       <rect x={5 + dx} y={11} width={3} height={1} fill={petal} />
       <rect x={6 + dx} y={11} width={1} height={1} fill={BLOOM} />
@@ -234,6 +236,7 @@ export function OutfitBack({
   t: OutfitTones;
   inset: number;
 }) {
+  const skin = useSkin();
   const { L, R, W } = span(inset);
   switch (clothing) {
     case 'stripes':
@@ -281,7 +284,7 @@ export function OutfitBack({
     case 'dress':
       return (
         <g>
-          <rect x={6} y={9} width={4} height={1} fill={SKIN} />
+          <rect x={6} y={9} width={4} height={1} fill={skin.base} />
           <rect x={7} y={10} width={1} height={3} fill={t.dark} />
         </g>
       );
@@ -339,6 +342,7 @@ export function OutfitBack({
 // Profile (facing LEFT; the right-facing sprite mirrors it). The torso spans x = 5..11 with its front edge at 5;
 // the one visible arm (drawn after this) covers x = 4..5 from row 10.
 export function OutfitProfile({ clothing, t }: { clothing: Clothing; t: OutfitTones }) {
+  const skin = useSkin();
   switch (clothing) {
     case 'stripes':
       return (
@@ -382,9 +386,9 @@ export function OutfitProfile({ clothing, t }: { clothing: Clothing; t: OutfitTo
         </g>
       );
     case 'dress':
-      return <rect x={5} y={9} width={2} height={1} fill={SKIN} />;
+      return <rect x={5} y={9} width={2} height={1} fill={skin.base} />;
     case 'skirt':
-      return <rect x={5} y={9} width={1} height={1} fill={SKIN} />;
+      return <rect x={5} y={9} width={1} height={1} fill={skin.base} />;
     case 'polo':
       return (
         <g>
@@ -416,7 +420,7 @@ export function OutfitProfile({ clothing, t }: { clothing: Clothing; t: OutfitTo
     case 'hawaiian':
       return (
         <g>
-          <rect x={5} y={9} width={2} height={1} fill={SKIN} />
+          <rect x={5} y={9} width={2} height={1} fill={skin.base} />
           <rect x={8} y={10} width={1} height={3} fill={t.lightShirt ? PETAL : SHIRT_WHITE} />
           <rect x={7} y={11} width={3} height={1} fill={t.lightShirt ? PETAL : SHIRT_WHITE} />
           <rect x={8} y={11} width={1} height={1} fill={BLOOM} />

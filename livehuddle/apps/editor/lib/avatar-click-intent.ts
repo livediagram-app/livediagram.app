@@ -72,6 +72,8 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   door: W,
   // Walk: a Window is walked up to like the floor; it never swings.
   window: W,
+  // Walk: a drawn Wall (room-builder.md "Wall") is walked up to like the floor.
+  wall: W,
   // Walk: seats; arriving sits you.
   chair: W,
   desk: W,
@@ -83,6 +85,7 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   hammock: W,
   'ping-pong-table': W,
   'bean-bag': W,
+  'lounge-sofa': W,
   'reading-nook': W,
   // Walk: the office amenities (docs/specs/009-elements/office-amenities.md): scenery you stand by, and the hand dryer,
   // microwave and kettle, walked past as wall pieces (the counter under the last two is what you walk to).
@@ -130,6 +133,11 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'hot-desk': W,
   // Walk: a Bed (bed.md "Lying on it"): arriving lays you down.
   bed: W,
+  // Walk: the care pieces (docs/specs/009-elements/care-pieces.md): scenery you stand by.
+  'bedside-cabinet': W,
+  'privacy-curtain': W,
+  'drip-stand': W,
+  wheelchair: W,
   'pet-bed': W,
   'reception-desk': W,
   // The team pieces (docs/specs/009-elements/team-pieces.md): the calendar and the box open, the signpost walks to its
@@ -144,9 +152,13 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   balloons: W,
   'karaoke-mic': W,
   'garden-bed': W,
-  // The team utility pieces (team-pieces.md): a Focus Light is walked to, a Plan Board opens large.
+  // The team utility pieces (team-pieces.md): a Focus Light is walked to; an app board (app-boards.md) opens large.
   'focus-light': W,
+  'diagram-board': U,
   'plan-board': U,
+  'docs-board': U,
+  'design-board': U,
+  'knowledge-board': U,
   // The Poster (docs/specs/009-elements/poster.md) is walked to, like a picture.
   poster: W,
   // Walk: arriving gives you a drink.
@@ -163,6 +175,8 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   tree: W,
   fence: W,
   'garden-fence': W,
+  // The Cubicle Divider (cubicle-divider.md "How it walks"): walked beside, as a Fence.
+  'cubicle-divider': W,
   bar: W,
   fireplace: W,
   campfire: W,

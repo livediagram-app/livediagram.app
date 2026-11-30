@@ -2,7 +2,7 @@
 
 // An Arcade Machine's High Scores section in the Editor's element menu (docs/specs/009-elements/social-pieces.md "High Scores",
 // "Clearing"): how many scores its table holds, and Clear High Scores, asked first. Titled High Scores, not the
-// piece's name, which its facing section (CollabMenuSections' ChairMenuSection) already takes. Only an Editor's menu
+// piece's name, which the Facing dial on the toolbar (FacingToolbarButton) shows by the piece's way. Only an Editor's menu
 // renders it (the host passes `onClear` only at `can.level === 'edit'`); a Participant's and a Viewer's menus are their own.
 
 import type { ShapeElement } from '@livehuddle/document';

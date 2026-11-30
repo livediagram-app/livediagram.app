@@ -1,4 +1,5 @@
 import {
+  isTvScreen,
   type Element,
   type ShapeElement,
   turnPieceBy,
@@ -9,22 +10,29 @@ import {
 // "A turn"): a quarter turn of a piece that turns. Furniture turns by its facing; a Corridor by its rotation, about
 // its centre (docs/specs/009-elements/corridor.md "It turns"), the one way a Corner or a T-Junction faces another
 // way since free rotation left livehuddle (QA 2026-11-29); a Fence, a Garden Fence or a Garden Path, a run along its longer side, by
-// swapping its sides about its middle (fence.md "One straight run per element"), so it runs the other way.
+// swapping its sides about its middle (fence.md "One straight run per element"), so it runs the other way. A TV, the
+// Screen that stands free, turns by its facing as a Rug does (screen-and-room-sign.md "TV").
 
 /** Pieces that run along their longer side: a quarter turn swaps their width and height. */
-const RUNS: ReadonlySet<string> = new Set(['fence', 'garden-fence', 'garden-path']);
+// A Cubicle Divider (cubicle-divider.md "It turns") runs along its longer side as a Fence does.
+const RUNS: ReadonlySet<string> = new Set([
+  'fence',
+  'garden-fence',
+  'garden-path',
+  'cubicle-divider',
+]);
 
 /** Whether a piece turns a quarter at a time from the toolbar and the keys. */
 export function turnsAQuarter(el: Element): el is ShapeElement {
   return (
     el.type === 'shape' &&
-    (turnsWithFacing(el.shape) || el.shape === 'corridor' || RUNS.has(el.shape))
+    (turnsWithFacing(el.shape) || isTvScreen(el) || el.shape === 'corridor' || RUNS.has(el.shape))
   );
 }
 
 /** A piece turned `quarters` quarter turns clockwise (negative anticlockwise); any other element as it is. */
 export function quarterTurn(el: ShapeElement, quarters: number): ShapeElement {
-  if (turnsWithFacing(el.shape)) return turnPieceBy(el, quarters);
+  if (turnsWithFacing(el.shape) || isTvScreen(el)) return turnPieceBy(el, quarters);
   if (RUNS.has(el.shape)) {
     if (quarters % 2 === 0) return el;
     const cx = el.x + el.width / 2;

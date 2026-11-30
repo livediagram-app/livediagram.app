@@ -16,6 +16,8 @@ export type PaletteTileActions = {
   addShape: (kind: ShapeKind, opts?: AddShapeOptions) => void;
   // The Room Builder (docs/specs/009-elements/room-builder.md): arms the room-walls gesture.
   beginRoomWalls?: () => void;
+  // The Wall tool (room-builder.md "The Wall tool"): arms the wall-line gesture.
+  beginWallLine?: () => void;
   addImage: () => void;
   addLinkCard: () => void;
   addSticker: (stickerId: string) => void;
@@ -51,6 +53,8 @@ export function tileHandler(
         });
     case 'room-walls':
       return actions.beginRoomWalls ?? (() => {});
+    case 'wall-line':
+      return actions.beginWallLine ?? (() => {});
     case 'image':
       return actions.addImage;
     case 'link-card':
@@ -84,6 +88,8 @@ export function tileActive(
       return pendingDraw.type === 'component' && pendingDraw.kind === a.kind;
     case 'room-walls':
       return pendingDraw.type === 'room-walls';
+    case 'wall-line':
+      return pendingDraw.type === 'wall-line';
     // Sticker tiles DO arm (they ride the shape intent carrying their
     // sticker id), but the catalogue is open-ended and the picker renders
     // hundreds of tiles, so pressed-state matching per sticker buys

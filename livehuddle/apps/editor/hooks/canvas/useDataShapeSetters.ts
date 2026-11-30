@@ -1,17 +1,22 @@
 import {
-  type ChairFacing,
   type Element,
-  turnPiece,
   doorsFollowRooms,
   type ShapeElement,
   type RoomDoor,
   type RoomFloor,
   type RoomWalls,
+  type RoomWallLookPick,
+  roomWallLookPatch,
   GLASS_ROOM_VARIANT,
   retypePiece,
   retypeCorridorDoors,
   screenSourcePatch,
+  appBoardSourcePatch,
+  isAppBoardShape,
+  type AppBoardKind,
   type ScreenSource,
+  type WindowView,
+  windowViewPatch,
 } from '@livehuddle/document';
 import { track } from '@/lib/telemetry';
 import { turnGroup, turnsAQuarter } from '@/lib/quarter-turn';
@@ -60,9 +65,6 @@ export function useDataShapeSetters({
     track('Element', 'Changed', shapeTelemetryToken(first.shape));
     return true;
   };
-  const setChairFacingSelected = (facing: ChairFacing) => {
-    turnSelection((el) => turnPiece(el, facing));
-  };
   // Several pieces turn as one, about their middle, so a set keeps its shape (quarter-turn.ts `turnGroup`).
   const turnSelected = (quarters: number) => {
     const ids = currentSelectionIds();
@@ -88,6 +90,9 @@ export function useDataShapeSetters({
     setRoomDoorSelected({ floor: floor === 'boards' ? undefined : floor }, 'Room');
   const setRoomFloorColour = (hex: string) =>
     setRoomDoorSelected({ fillColor: hex, fillSwatch: undefined }, 'Room');
+  // And a solid room's paint and wallpaper (office.md "Wall paint and wallpaper"): Default and None clear their field.
+  const setRoomWallLook = (pick: RoomWallLookPick) =>
+    setRoomDoorSelected(roomWallLookPatch(pick), 'Room');
 
   // A piece's type (docs/specs/009-elements/office.md "A piece's type"): every selected piece of `kind` changed in
   // place, others left alone; a Door on a wall stays inside it, and keeps its type when the new one is wider than the
@@ -133,26 +138,15 @@ export function useDataShapeSetters({
       commit,
       matches: (kind) => kind === 'screen',
     })(screenSourcePatch(source), 'Screen');
-  // A Plan Board's plan (docs/specs/009-elements/team-pieces.md "Plan Board"): the Screen's patch on one Plan Board by
-  // id, keeping no words of the plan: its name and its board's name are stored empty, so no title is in the Space.
-  const setPlanBoardSourceOf = (id: string, source: ScreenSource) =>
+  // An app board's file (docs/specs/009-elements/app-boards.md; team-pieces.md "Plan Board"): the Screen's patch on one
+  // board by id, keeping no words of the file (appBoardSourcePatch): its name and its tab's name are stored empty, so
+  // no title is in the Space. Counted under the board's own kind (`Element · Changed · Diagram-board`).
+  const setAppBoardSourceOf = (id: string, source: ScreenSource, kind: AppBoardKind) =>
     makeShapePatcher({
       currentSelectionIds: () => new Set([id]),
       commit,
-      matches: (kind) => kind === 'plan-board',
-    })(
-      screenSourcePatch(
-        source.kind === 'file'
-          ? {
-              kind: 'file',
-              liveItem: source.liveItem,
-              liveName: '',
-              ...(source.liveTab ? { liveTab: { id: source.liveTab.id, name: '' } } : {}),
-            }
-          : { kind: 'none' },
-      ),
-      'Plan-board',
-    );
+      matches: isAppBoardShape,
+    })(appBoardSourcePatch(source), kind.charAt(0).toUpperCase() + kind.slice(1));
   // An Avatar Pad's Receptionist (docs/specs/008-canvas/receptionist.md "Asking him to leave"): the menu's switch on
   // the selected pad, and Ask to Leave on his pad by id. Here clears the flag; leaving sets it.
   const receptionistPatch = (here: boolean) => ({ receptionistLeft: here ? undefined : true });
@@ -178,20 +172,29 @@ export function useDataShapeSetters({
   const setJukeboxSourceSelected = (source: string | undefined) =>
     patchJukeboxes({ jukeboxSource: source }, 'Jukebox');
 
+  // A Window's View (docs/specs/009-elements/room-builder.md "Its View"): on every selected window, Auto clearing it.
+  const patchWindows = makeShapePatcher({
+    currentSelectionIds,
+    commit,
+    matches: (kind) => kind === 'window',
+  });
+  const setWindowViewSelected = (view: WindowView) => patchWindows(windowViewPatch(view), 'Window');
+
   return {
-    setChairFacingSelected,
     turnSelected,
     setRoomDoorSelected: setRoomDoor,
     setRoomWallsSelected: setRoomWalls,
     setRoomFloorSelected: setRoomFloor,
     setRoomFloorColourSelected: setRoomFloorColour,
+    setRoomWallLookSelected: setRoomWallLook,
     setPieceTypeSelected,
     setStageSelected,
     setScreenSourceSelected,
     setScreenSourceOf,
-    setPlanBoardSourceOf,
+    setAppBoardSourceOf,
     setPadReceptionistSelected,
     setPadReceptionistOf,
     setJukeboxSourceSelected,
+    setWindowViewSelected,
   };
 }

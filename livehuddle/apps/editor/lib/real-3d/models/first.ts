@@ -1,4 +1,5 @@
 // Real 3D's first models (docs/specs/008-canvas/3d-engine.md "Block models"), kept as the kit's worked examples.
+import { TV_VARIANT } from '@livehuddle/document';
 import { faceText } from '../text-mesh';
 import {
   chairAt,
@@ -10,9 +11,12 @@ import {
   WOOD_DARK,
   type ModelTable,
 } from './kit';
+import { buildTv } from './tv';
 
 export const FIRST_MODELS: ModelTable = {
-  screen: (m, { f }) => {
+  screen: (m, { f, variant }) => {
+    // The TV stands free on its cabinet (screen-and-room-sign.md "TV"; models/tv.ts).
+    if (variant === TV_VARIANT) return buildTv(m, f);
     // The meeting Screen (screen-and-room-sign.md "Sizes"; 3d-engine.md "The Screen scales with its size"): a 16 by 9
     // panel as wide as the Screen, its bezel and depth growing with it. Up to a wall's height it hangs on its wall on
     // a slim bracket, its middle at eye height; a big one stands against its wall on a wide stand of splayed feet.

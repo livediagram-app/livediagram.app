@@ -9,6 +9,7 @@
 import { isSelfDrawingShape } from './data-shapes';
 import { isRetiredElement, isRetiredElementType } from './retired-kinds';
 import type { TabKind } from './tab-kind';
+import type { TabWeather } from './space-settings';
 import type { EditorMode } from './editor-mode';
 
 // Per-range label formatting runs (docs/specs/008-canvas/canvas-and-palette.md). Type-only import so the
@@ -169,6 +170,11 @@ export type Tab = {
   // The 3D view's wall colour (docs/specs/008-canvas/3d-view.md "Themes"), a `#rrggbb`; unset = the plaster. Set in
   // Tab Style's Room panel or by a look; the flat plan's rooms keep the theme's colours.
   wallColor?: string;
+  // Space Settings (docs/specs/011-theme/space-settings.md): the tab's fixed weather (absent: Automatic, the shared
+  // occasional weather) and its fixed hour of the day, 0 to under 24 in quarter hours (absent: the day and night
+  // cycle, each viewer's own clock). Read through `tabWeatherOf` / `tabTimeOfDayOf` (./space-settings).
+  weather?: TabWeather;
+  timeOfDay?: number;
   // Selected preset theme name (see apps/editor/lib/themes.ts). Setting
   // a theme via the palette repaints every existing element on the tab
   // to match (sticky notes keep their amber palette). Newly added
@@ -223,8 +229,11 @@ export * from './corridor-retype-doors';
 export * from './door-art';
 export * from './back-wall-doors';
 export * from './window-art';
+export * from './window-view';
 export * from './glass-walls';
 export * from './room-floors';
+export * from './room-wall-look';
+export * from './space-settings';
 export * from './rug-art';
 export * from './room-preset-shapes';
 export * from '@liveworkspace/model-core/title-caption';
@@ -329,10 +338,13 @@ export * from './piece-material';
 export * from './furniture-facing';
 export * from './office';
 export * from './room-builder';
+export * from './wall-line';
 export * from './room-carry';
 export * from './wall-mounted';
+export * from './tv-screen';
 export * from './wall-free-spot';
 export * from './model-back';
+export * from './model-frame';
 export * from './room-sign-place';
 export * from './poster';
 export * from './room-snap';
@@ -351,10 +363,13 @@ export * from './office-kitchen';
 export * from './office-restroom';
 export * from './office-lamps';
 export * from './office-outdoor-lights';
+export * from './office-cubicle';
 export * from './office-venue';
 // The workday pieces (docs/specs/009-elements/workday-pieces.md) and the office dog's legs.
 export * from './office-workday';
 export * from './office-bed';
+export * from './office-lounge-sofa';
+export * from './office-bed-hospital';
 export * from './pet-wander';
 export * from './room-presets';
 export * from './office-wayfinding';
@@ -572,3 +587,5 @@ export * from '@liveworkspace/model-core/civil-dates';
 export { sha256, sha256Fallback } from '@liveworkspace/model-core/sha256';
 export * from './team-utility-kinds';
 export * from './office-team-utility';
+export * from './care-kinds';
+export * from './office-care';

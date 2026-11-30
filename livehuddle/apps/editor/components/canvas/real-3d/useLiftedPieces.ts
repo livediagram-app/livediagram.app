@@ -5,7 +5,7 @@
 // geometry is then rebuilt from the board as it now is).
 
 import { useEffect, useRef, type RefObject } from 'react';
-import type { Element } from '@livehuddle/document';
+import { mountsOnWall, type Element } from '@livehuddle/document';
 import { modelled, piecesMesh } from '@/lib/real-3d/scene-pieces';
 import { onLawn } from '@/lib/real-3d/scene-grass';
 import type { PieceBounds } from '@/lib/real-3d/piece-pick';
@@ -47,7 +47,9 @@ export function useLiftedPieces(
   markSelection: RefObject<() => void>,
 ): void {
   const liftedRef = useRef(new Map<string, () => void>());
-  const current = useRef<Lifted | null>(null);
+  // The free pieces (slid when only moved) and the wall pieces (built where they hang each tick), apart, so a Clock in
+  // a selection of forty desks rebuilds the Clock alone each tick, not the desks (review 2026-11-30).
+  const current = useRef<{ free: Lifted | null; hung: Lifted | null }>({ free: null, hung: null });
   // Each lifted piece's bounds as the frozen geometry had them, put back as the gesture ends, and the bounds placed
   // over them, so the end can tell whether the geometry was rebuilt (with the pieces' new bounds) in the meantime.
   const savedBounds = useRef(new Map<string, PieceBounds | undefined>());
@@ -57,49 +59,59 @@ export function useLiftedPieces(
     if (!e || !frozen) return;
     const before = new Map(frozen.map((el) => [el.id, el] as const));
     const changed = elements.filter((el) => before.get(el.id) !== el && modelled(el));
+    const held = current.current;
     if (!changed.length) {
-      current.current?.dispose();
-      current.current = null;
+      disposeHeld(held);
       return;
     }
     const st = staticRef.current;
     for (const el of changed)
       if (!liftedRef.current.has(el.id)) liftedRef.current.set(el.id, st.lift(el.id));
-    const shift = sharedShift(changed, before);
-    const key = changed.map((el) => el.id).join('|');
-    let held = current.current;
-    // Only moved, the same pieces as last tick, already built where they started: slide them.
-    if (!(shift && held?.slides && held.key === key)) {
-      held?.dispose();
-      const pieces = shift ? changed.map((el) => before.get(el.id)!) : changed;
-      held = current.current = build(e, pieces, shift ? frozen : elements, key, !!shift);
+    // A wall piece is never slid: it hangs on whichever wall face it is snapped to, and its box's move is not its
+    // model's (a Clock on a back wall moved 40px up the plan while its face stayed put, so the slid copy went behind
+    // the wall, out of sight until the drop; the owner, 2026-11-30). It is built where it is each tick instead.
+    const hangs = (el: Element) => el.type === 'shape' && mountsOnWall(el.shape, el.variant);
+    const free = changed.filter((el) => !hangs(el));
+    const hung = changed.filter(hangs);
+    const placeIt = (lifted: Lifted, shift: Shift) =>
+      place(lifted, shift, st, savedBounds.current, placedBounds.current, posters, idleRef.current);
+    if (free.length) {
+      const shift = sharedShift(free, before);
+      const key = free.map((el) => el.id).join('|');
+      // Only moved, the same pieces as last tick, already built where they started: slide them.
+      if (!(shift && held.free?.slides && held.free.key === key)) {
+        held.free?.dispose();
+        const pieces = shift ? free.map((el) => before.get(el.id)!) : free;
+        held.free = build(e, pieces, shift ? frozen : elements, key, !!shift);
+      }
+      placeIt(held.free, shift ?? { dx: 0, dy: 0 });
+    } else {
+      held.free?.dispose();
+      held.free = null;
     }
-    place(
-      held,
-      shift ?? { dx: 0, dy: 0 },
-      st,
-      savedBounds.current,
-      placedBounds.current,
-      posters,
-      idleRef.current,
-    );
+    held.hung?.dispose();
+    held.hung = hung.length
+      ? build(e, hung, elements, hung.map((el) => el.id).join('|'), false)
+      : null;
+    if (held.hung) placeIt(held.hung, { dx: 0, dy: 0 });
     markSelection.current();
   }, [engineRef, staticRef, elements, frozen, posters, idleRef, markSelection]);
   // The gesture over: the lifted pieces' own drawing goes, and what was lifted goes back.
   useEffect(() => {
     if (frozen) return;
-    const held = current.current;
-    if (held) {
-      held.dispose();
-      current.current = null;
+    const all = [current.current.free, current.current.hung].filter((l): l is Lifted => !!l);
+    disposeHeld(current.current);
+    if (all.length) {
       const st = staticRef.current;
       // The gesture's end usually rebuilds the pieces from the board in the same commit (that effect runs first).
       restoreLiftedBounds(st.boundsById, savedBounds.current, placedBounds.current);
-      posters.restore(held.built.posterPictures.keys());
       const back = new Map<string, readonly number[]>();
-      for (const id of held.built.screenFaces.keys()) {
-        const c = idlePlaces.current.get(id);
-        if (c) back.set(id, c);
+      for (const held of all) {
+        posters.restore(held.built.posterPictures.keys());
+        for (const id of held.built.screenFaces.keys()) {
+          const c = idlePlaces.current.get(id);
+          if (c) back.set(id, c);
+        }
       }
       idleRef.current?.move(back);
     }
@@ -107,16 +119,17 @@ export function useLiftedPieces(
     placedBounds.current.clear();
     for (const back of liftedRef.current.values()) back();
     liftedRef.current.clear();
-    if (held) markSelection.current();
+    if (all.length) markSelection.current();
   }, [frozen, staticRef, posters, idleRef, idlePlaces, markSelection]);
   // Unmounted mid-gesture: free what was built.
-  useEffect(
-    () => () => {
-      current.current?.dispose();
-      current.current = null;
-    },
-    [],
-  );
+  useEffect(() => () => disposeHeld(current.current), []);
+}
+
+// Frees both lifted groups.
+function disposeHeld(held: { free: Lifted | null; hung: Lifted | null }): void {
+  held.free?.dispose();
+  held.hung?.dispose();
+  held.free = held.hung = null;
 }
 
 // The changed pieces' own geometry and contact shadows, added to the scene.
@@ -127,7 +140,9 @@ function build(
   key: string,
   slides: boolean,
 ): Lifted {
-  const built = piecesMesh(pieces, pieces, board);
+  // The board for the walls too: a wall piece (a Room Sign, a Poster) hangs on the wall it is dragged along, and built
+  // against itself alone it found no wall and stood out of sight until the drop (QA 2026-11-30).
+  const built = piecesMesh(pieces, board, board);
   const root = buildGroup(built, e.mats);
   const kinds = new Map(pieces.map((el) => [el.id, el.type === 'shape' ? el.shape : ''] as const));
   const grounding = contactShadows(

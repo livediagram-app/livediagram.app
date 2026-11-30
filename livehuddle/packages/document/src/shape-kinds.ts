@@ -68,6 +68,7 @@ export const SHAPE_KINDS = new Set<string>([
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   // The office amenities (docs/specs/009-elements/office-amenities.md).
   'printer',
@@ -95,6 +96,8 @@ export const SHAPE_KINDS = new Set<string>([
   'bollard-light',
   'lantern',
   'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   'pillar',
   'column',
@@ -114,6 +117,11 @@ export const SHAPE_KINDS = new Set<string>([
   'reception-desk',
   // The Bed (docs/specs/009-elements/bed.md).
   'bed',
+  // The care pieces (care-pieces.md): CARE_KINDS, kept here as literals (this module is a LEAF).
+  'bedside-cabinet',
+  'privacy-curtain',
+  'drip-stand',
+  'wheelchair',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',
@@ -121,7 +129,11 @@ export const SHAPE_KINDS = new Set<string>([
   'photo-wall',
   // The team utility pieces (team-pieces.md): TEAM_UTILITY_KINDS, kept here as literals (this module is a LEAF).
   'focus-light',
+  'diagram-board',
   'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   // The gathering pieces (docs/specs/009-elements/gathering-pieces.md): GATHERING_KINDS, kept here as literals so
   // this LEAF module keeps no runtime imports.
   'chess-table',
@@ -136,6 +148,8 @@ export const SHAPE_KINDS = new Set<string>([
   'door',
   // Window (docs/specs/009-elements/room-builder.md "Window").
   'window',
+  // Wall (docs/specs/009-elements/room-builder.md "Wall").
+  'wall',
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md).
   'directory',
   'elevator',

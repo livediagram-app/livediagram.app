@@ -443,6 +443,16 @@ export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
     values: ['Sofa', 'Chair', 'Desk', 'Lockers', 'Meeting-table', 'Vending-machine'],
     open: 'shapeTelemetryToken of the turned piece: any furniture that turns',
   },
+  // An app board opened large (docs/specs/009-elements/app-boards.md "Telemetry"): appBoardWords(kind).openEvent.
+  'apps/editor/components/canvas/collab/AppBoardFace.tsx Canvas·Used': {
+    values: [
+      'DiagramBoardOpen',
+      'PlanBoardOpen',
+      'DocsBoardOpen',
+      'DesignBoardOpen',
+      'KnowledgeBoardOpen',
+    ],
+  },
   'apps/editor/hooks/canvas/useTextStyleSetters.ts Element·Toggled': {
     values: ['Bold', 'Italic', 'Underline', 'Strikethrough'],
   },

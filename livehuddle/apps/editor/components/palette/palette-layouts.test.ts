@@ -1,3 +1,4 @@
+import { SPACE_CATEGORY_GROUPS } from './space-category-groups';
 import { describe, expect, it } from 'vitest';
 import { PALETTE_CATEGORIES } from './palette-categories';
 import {
@@ -40,10 +41,13 @@ describe('palette layouts', () => {
     expect(ids()).toEqual([
       'popular',
       'collab-rooms',
-      'collab-seating',
-      'collab-amenities',
-      'collab-recreation',
+      'collab-office',
+      'collab-home',
+      'collab-bar',
       'collab-garden',
+      'collab-street',
+      'collab-venues',
+      'collab-fun',
       'collab-meeting',
       'collab-travel',
     ]);
@@ -73,169 +77,61 @@ describe('palette layouts', () => {
 
   // docs/specs/010-palette/palette-top-level-categories.md "The Space categories".
   it('splits the Space pieces into their categories', () => {
-    expect(tileIds('collab-travel')).toEqual([
-      'tools:door',
-      'tools:avatar-pad',
-      'tools:directory',
-      'tools:signpost',
-      'tools:elevator',
-      'tools:stairs',
-      'tools:mode-avatar',
-    ]);
-    expect(tileIds('collab-seating')).toEqual([
-      'tools:chair',
-      'tools:desk',
-      'tools:sofa',
-      'tools:bed',
-      'tools:meeting-table',
-      'tools:long-table',
-      'tools:bean-bag',
-      'tools:reading-nook',
-      'tools:hot-desk',
-      'tools:standing-desk',
-    ]);
     // Rooms opens on Build (docs/specs/010-palette/palette-top-level-categories.md "Rooms opens on Build"): Room,
-    // Room Builder, Corridor and Door, a divider, then the rest of the rooms pieces in catalogue order, each once.
+    // Room Builder, Wall, Corridor, Door and Window, a divider, then the Floor.
     expect(tileIds('collab-rooms')).toEqual([
       'tools:room',
       'tools:room-builder',
+      'tools:wall-line',
       'tools:corridor',
       'tools:wall-door',
       'tools:window',
       'tools:fence',
-      'tools:stage',
-      // The Stage's curtains and podium beside it; the pillar and column after the rug
-      // (docs/specs/009-elements/venue-pieces.md "Where they live").
-      'tools:stage-curtains',
-      'tools:podium',
-      'tools:office-pod',
-      'tools:phone-booth',
-      'tools:nap-pod',
-      'tools:reception-desk',
       'tools:rug',
-      'tools:pillar',
-      'tools:column',
-    ]);
-    const rooms = paletteCategories().find((c) => c.id === 'collab-rooms')!;
-    expect(rooms.tiles!.filter((t) => t.dividerAfter).map((t) => t.id)).toEqual(['tools:window']);
-    // Amenities in three named groups (docs/specs/009-elements/office-amenities.md "Where they live").
-    expect(tileIds('collab-amenities')).toEqual([
-      'tools:plant',
-      'tools:bookshelf',
-      'tools:floor-lamp',
-      'tools:table-lamp',
-      'tools:desk-lamp',
-      'tools:focus-light',
-      'tools:printer',
-      'tools:copier',
-      'tools:lockers',
-      'tools:coat-rack',
-      'tools:umbrella-stand',
-      'tools:fish-tank',
-      'tools:water-cooler',
-      'tools:coffee-machine',
-      'tools:vending-machine',
-      'tools:kitchen-counter',
-      'tools:kitchen-sink',
-      'tools:fridge',
-      'tools:microwave',
-      'tools:kettle',
-      'tools:restroom',
-      'tools:toilet-cubicle',
-      'tools:washbasin',
-      'tools:hand-dryer',
-    ]);
-    const amenities = paletteCategories().find((c) => c.id === 'collab-amenities')!;
-    expect(amenities.tiles!.filter((t) => t.dividerAfter).map((t) => t.id)).toEqual([
-      'tools:fish-tank',
-      'tools:kettle',
-    ]);
-    // Play holds the Bar, and it and Garden list their named groups
-    // (docs/specs/010-palette/palette-top-level-categories.md "Groups in a flyout"), a divider ending each.
-    expect(tileIds('collab-recreation')).toEqual([
-      'tools:bar',
-      'tools:bar-stool',
-      'tools:drinks-cabinet',
-      'tools:drinks-fridge',
-      'tools:ping-pong-table',
-      'tools:pool-table',
-      'tools:foosball-table',
-      'tools:arcade-machine',
-      'tools:dartboard',
-      'tools:chess-table',
-      'tools:treadmill',
-      'tools:weight-bench',
-      'tools:jukebox',
-      'tools:fireplace',
-      'tools:karaoke-mic',
-      'tools:balloons',
-      'tools:pet-bed',
     ]);
     const dividers = (id: string) =>
       paletteCategories()
         .find((c) => c.id === id)!
         .tiles!.filter((t) => t.dividerAfter)
         .map((t) => t.id);
-    expect(dividers('collab-recreation')).toEqual([
+    expect(dividers('collab-rooms')).toEqual(['tools:window']);
+    // Office and Home list their named groups in order, a divider ending each but the last.
+    for (const id of [
+      'collab-office',
+      'collab-home',
+      'collab-garden',
+      'collab-street',
+      'collab-meeting',
+      'collab-travel',
+    ]) {
+      const groups = SPACE_CATEGORY_GROUPS[id]!;
+      expect(tileIds(id), id).toEqual(groups.flatMap((g) => g.tiles));
+      expect(dividers(id), id).toEqual(groups.slice(0, -1).map((g) => g.tiles.at(-1)));
+    }
+    expect(tileIds('collab-bar')).toEqual([
+      'tools:bar',
+      'tools:bar-stool',
+      'tools:drinks-cabinet',
       'tools:drinks-fridge',
+      'tools:jukebox',
+      'tools:karaoke-mic',
+    ]);
+    // The owner (2026-11-30): "Stage, Pillar, Column should move to a new category called Venues".
+    expect(tileIds('collab-venues')).toEqual([
+      'tools:stage',
+      'tools:stage-curtains',
+      'tools:podium',
+      'tools:pillar',
+      'tools:column',
+    ]);
+    expect(tileIds('collab-fun')).toEqual([
+      'tools:ping-pong-table',
+      'tools:pool-table',
+      'tools:foosball-table',
+      'tools:arcade-machine',
+      'tools:dartboard',
       'tools:chess-table',
-      'tools:weight-bench',
-    ]);
-    expect(tileIds('collab-garden')).toEqual([
-      'tools:outdoor-plant',
-      'tools:tree',
-      'tools:garden-bed',
-      'tools:grass',
-      'tools:garden-path',
-      'tools:road',
-      'tools:bridge',
-      'tools:garden-fence',
-      'tools:street-lamp',
-      'tools:lamppost',
-      'tools:festoon-lights',
-      'tools:bollard-light',
-      'tools:lantern',
-      'tools:garden-torch',
-      'tools:bench',
-      'tools:picnic-table',
-      'tools:hammock',
-      'tools:garden-umbrella',
-      'tools:fountain',
-      'tools:pond',
-      'tools:river',
-      'tools:swimming-pool',
-      'tools:campfire',
-      'tools:car-park',
-      'tools:bike-rack',
-      'tools:train-line',
-      'tools:train-platform',
-      'tools:bus-stop',
-      'tools:food-truck',
-    ]);
-    expect(dividers('collab-garden')).toEqual([
-      'tools:grass',
-      'tools:garden-fence',
-      'tools:garden-torch',
-      'tools:garden-umbrella',
-      'tools:campfire',
-      'tools:bike-rack',
-    ]);
-    expect(paletteCategoryOffered('collab-bar')).toBe(false);
-    expect(tileIds('collab-meeting')).toEqual([
-      'tools:screen',
-      'tools:room-sign',
-      'tools:notice-board',
-      'tools:whiteboard',
-      'tools:whiteboard-easel',
-      'tools:world-clock',
-      'tools:calendar-wall',
-      'tools:plan-board',
-      'tools:suggestion-box',
-      'tools:photo-wall',
-      'tools:poster',
-      // docs/specs/009-elements/timer-and-stopwatch.md: placed in a room, not a cluster button.
-      'tools:timer',
-      'tools:stopwatch',
+      'tools:balloons',
     ]);
   });
 
@@ -250,8 +146,10 @@ describe('palette layouts', () => {
       .flatMap((c) => (c.tiles ?? []).map((t) => t.id));
     // Bring Focus stays in the catalogue (a stored one finds its name) but no category offers it
     // (not-in-livehuddle.md "Bring Focus").
-    expect(offered).not.toContain('tools:focus-button');
-    expect([...offered].sort()).toEqual(pieces.filter((id) => id !== 'tools:focus-button').sort());
+    // Nor the Avatar Button (owner, 2026-11-30: "Remove Avatar Button, not needed anymore").
+    const notOffered = ['tools:focus-button', 'tools:mode-avatar'];
+    for (const id of notOffered) expect(offered).not.toContain(id);
+    expect([...offered].sort()).toEqual(pieces.filter((id) => !notOffered.includes(id)).sort());
   });
 
   // docs/specs/010-palette/palette-top-level-categories.md "Stickers in search only".
@@ -265,12 +163,10 @@ describe('palette layouts', () => {
       expect(paletteCategoryOffered(c.id), c.id).toBe(tilesForCategory(c.id).length > 0);
   });
 
-  // docs/specs/009-elements/mode-button.md "Only Avatar": no Selection Mode category; the Avatar button is in Travel.
-  it('keeps only the Avatar Selection Mode button, in Travel', () => {
+  // docs/specs/009-elements/mode-button.md "Not offered": no Selection Mode category, and no Avatar Button tile.
+  it('offers no Selection Mode button at all', () => {
     expect(paletteCategoryOffered('collab-mode')).toBe(false);
-    expect(tileIds('collab-travel')).toContain('tools:mode-avatar');
-    const modeButtons = allTiles().filter((id) => id.startsWith('tools:mode-'));
-    expect([...new Set(modeButtons)]).toEqual(['tools:mode-avatar']);
+    expect(allTiles().filter((id) => id.startsWith('tools:mode-'))).toEqual([]);
   });
 
   // docs/specs/002-project-scope/not-in-livehuddle.md "What leaves": offered from nowhere.

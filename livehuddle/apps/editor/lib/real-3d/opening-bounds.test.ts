@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createShape, type Element } from '@livehuddle/document';
+import { createShape, createWallLine, ROOM_WALL, type Element } from '@livehuddle/document';
+import { SPACE_WALL_HEIGHT } from '@/lib/space-3d/space-3d-walls';
 import { pickPiece } from './piece-pick';
 import { openingBounds, openingsOf } from './opening-bounds';
 import { WINDOW_HEAD, WINDOW_SILL } from './scene-walls';
@@ -25,6 +26,16 @@ describe('opening bounds', () => {
     const board = [door(), window_()];
     const hit = pickPiece(openingsOf(board), { x: 130, y: 400, z: 400 }, { x: 0, y: -1, z: -1 });
     expect(hit?.id).toBe('door');
+  });
+
+  // A drawn Wall (room-builder.md "Wall") is met along its own run, at any angle, a full wall high.
+  it('boxes a drawn Wall along its run', () => {
+    const wall = createWallLine({ x: 0, y: 0 }, { x: 100, y: 100 })!;
+    const b = openingBounds(wall)!;
+    expect(b.f.yaw).toBeCloseTo(Math.PI / 4, 6);
+    expect(b.x1 - b.x0).toBeCloseTo(Math.hypot(100, 100), 6);
+    expect(b.y1 - b.y0).toBe(ROOM_WALL);
+    expect(b.z1).toBe(SPACE_WALL_HEIGHT);
   });
 
   it('is found once per board', () => {

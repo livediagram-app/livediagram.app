@@ -12,7 +12,7 @@ import { TILE_GLYPH_PX, type PaletteTileDef } from './types';
 export const GATHERING_TILES: PaletteTileDef[] = [
   {
     id: 'tools:chess-table',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'Chess or draughts for two',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -26,7 +26,7 @@ export const GATHERING_TILES: PaletteTileDef[] = [
   },
   {
     id: 'tools:karaoke-mic',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'Sing with the lyrics on a Screen',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -40,7 +40,7 @@ export const GATHERING_TILES: PaletteTileDef[] = [
   },
   {
     id: 'tools:balloons',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'Confetti when people gather',
     section: 'tools',
     toolGroup: 'behaviour',

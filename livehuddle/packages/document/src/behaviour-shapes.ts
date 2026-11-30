@@ -16,6 +16,7 @@ import { isSeatingShape } from './seating';
 import type { ShapeKind } from './index';
 import { GATHERING_KINDS } from './gathering-kinds';
 import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { CARE_KINDS } from './care-kinds';
 import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 
 // Every kind the palette's Behaviours category can place.
@@ -76,6 +77,7 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',
@@ -101,6 +103,8 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'bollard-light',
   'lantern',
   'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   'pillar',
   'column',
   'car-park',
@@ -119,6 +123,8 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'reception-desk',
   // The Bed (docs/specs/009-elements/bed.md).
   'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_KINDS,
   // The team pieces (docs/specs/009-elements/team-pieces.md). Read, posted in, pressed to walk, looked at.
   'calendar-wall',
   'suggestion-box',
@@ -134,6 +140,8 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'door',
   // The Window (docs/specs/009-elements/room-builder.md "Window"): walked past.
   'window',
+  // The Wall (docs/specs/009-elements/room-builder.md "Wall"): walked along.
+  'wall',
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md): pressed, or walked into, to go somewhere.
   'directory',
   'elevator',
@@ -163,6 +171,8 @@ export function isBehaviourShape(kind: ShapeKind): boolean {
  *   Its colours and label are reached the ordinary way, by right-clicking the
  *   element like any other, so a `…` would only open the menu that was already
  *   one click away: one more dot on the card and one more thing to explain.
+ * - The Avatar Button (docs/specs/009-elements/mode-button.md), for the same reason: with one mode it has nothing to
+ *   set, and in the 3D view the dots were drawn on its face but took no press (QA 2026-11-30).
  * - A chair (docs/specs/009-elements/chair.md) is furniture, not a card. Its one setting, which way it
  *   faces, is set from the element menu, and an ellipsis floating over the
  *   backrest read as a control on the seat.
@@ -171,6 +181,7 @@ export function isBehaviourShape(kind: ShapeKind): boolean {
 export function carriesSharedSettingsMenu(kind: ShapeKind): boolean {
   if (
     kind === 'focus-button' ||
+    kind === 'mode-button' ||
     isSeatingShape(kind) ||
     kind === 'fence' ||
     kind === 'avatar-pad' ||

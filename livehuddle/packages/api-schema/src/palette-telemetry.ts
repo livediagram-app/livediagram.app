@@ -32,6 +32,8 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Door',
     // The Window (docs/specs/009-elements/room-builder.md "Window").
     'Window',
+    // The Wall (docs/specs/009-elements/room-builder.md "Wall").
+    'Wall',
     'Fence',
     'Stage',
     'Stage-curtains',
@@ -39,6 +41,8 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Office-pod',
     'Phone-booth',
     'Nap-pod',
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md), beside the pods.
+    'Cubicle-divider',
     'Reception-desk',
     'Rug',
     'Pillar',
@@ -49,6 +53,8 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Chair',
     'Desk',
     'Sofa',
+    // The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa").
+    'Lounge-sofa',
     // The Bed (docs/specs/009-elements/bed.md "Telemetry"), after the Sofa as its tile is.
     'Bed',
     'Meeting-table',
@@ -82,6 +88,11 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Toilet-cubicle',
     'Washbasin',
     'Hand-dryer',
+    // The care pieces (docs/specs/009-elements/care-pieces.md "Telemetry"); a Hospital Bed counts as a Bed.
+    'Bedside-cabinet',
+    'Privacy-curtain',
+    'Drip-stand',
+    'Wheelchair',
   ],
   // Play: the bar, the games, the gym and the lounge.
   play: [
@@ -139,11 +150,14 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Screen',
     'Room-sign',
     'Notice-board',
-    'Whiteboard',
-    'Whiteboard-easel',
     'World-clock',
     'Calendar-wall',
+    // The app boards (docs/specs/009-elements/app-boards.md).
+    'Diagram-board',
     'Plan-board',
+    'Docs-board',
+    'Design-board',
+    'Knowledge-board',
     'Suggestion-box',
     'Photo-wall',
     'Poster',
@@ -163,6 +177,9 @@ export const PALETTE_TELEMETRY_TYPES = {
   ],
   // Retired: what came from livediagram and no category offers (above).
   retired: [
+    // The drawing Whiteboards (whiteboard.md), out of the palette since the app boards (app-boards.md).
+    'Whiteboard',
+    'Whiteboard-easel',
     'Square',
     'Circle',
     'Diamond',

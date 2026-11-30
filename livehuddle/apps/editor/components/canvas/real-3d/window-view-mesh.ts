@@ -2,7 +2,7 @@
 
 // Every window's view and glow, one mesh and one shader (docs/specs/008-canvas/sky-and-weather.md "Window views"): the
 // inside face shows the hour's sky with clouds drifting across it (the weather's own noise, scrolled), the panorama's
-// city or countryside over it (window-view-art.ts) and its lights after dark; the outside face glows warm after dark.
+// view over it (each window's own, room-builder.md "Its View": city, countryside, sea or mountains) (window-view-art.ts) and its lights after dark; the outside face glows warm after dark.
 // Each face is drawn only from its own side (the eye test the lit materials use, scene-look.ts), so by day you see
 // through a window into the room from outside. Its inputs a frame are three uniforms. A window fades with its wall as
 // the wall is cut down out of the way (sky-and-weather.md "A window goes with its wall"): one float a corner, written
@@ -10,17 +10,20 @@
 
 import * as THREE from 'three';
 import { EYE } from './scene-look';
-import { panoramaTexture, PANO_ROWS } from './window-view-art';
+import { panoramaTexture, PANO_ROW_COUNT } from './window-view-art';
 import { writePaneFades, type WindowPanes } from '@/lib/real-3d/window-views';
 import type { SkyLook } from '@/lib/real-3d/time-of-day';
 
-const row = (k: number) => (1 - (k + 1) * 0.25).toFixed(4);
+// Each view is two panorama rows (window-view-art.ts PANO_ROWS): its land at 2k, its lights at 2k + 1.
+const ROWS = PANO_ROW_COUNT.toFixed(1);
 
 const VERTEX = /* glsl */ `
 attribute float side;
 attribute vec3 inward;
 attribute float fade;
+attribute float view;
 varying float vFade;
+varying float vView;
 varying vec2 vUv;
 varying float vSide;
 varying vec3 vPos;
@@ -31,6 +34,7 @@ void main() {
   vPos = position;
   vIn = inward;
   vFade = fade;
+  vView = view;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
@@ -48,6 +52,7 @@ varying float vSide;
 varying vec3 vPos;
 varying vec3 vIn;
 varying float vFade;
+varying float vView;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -75,11 +80,14 @@ void main() {
   float cloud = smoothstep(0.5, 0.82, c) * smoothstep(0.25, 0.75, v);
   vec3 cloudTone = mix(mix(vec3(1.0), vec3(1.0, 0.86, 0.72), w), vec3(0.2, 0.24, 0.36), uNight);
   sky = mix(sky, cloudTone, cloud * 0.85);
-  float base = uView > 0.5 ? ${row(PANO_ROWS.country)} : ${row(PANO_ROWS.city)};
-  float lightsBase = uView > 0.5 ? ${row(PANO_ROWS.countryLights)} : ${row(PANO_ROWS.cityLights)};
-  vec2 at = vec2(fract(vUv.x), base + v * 0.25);
+  // The window's own View (room-builder.md "Its View"), or on Auto the Space's (countryside on Grass, else the city).
+  float k = vView < -0.5 ? (uView > 0.5 ? 1.0 : 0.0) : floor(vView + 0.5);
+  float span = 1.0 / ${ROWS};
+  float base = 1.0 - (2.0 * k + 1.0) * span;
+  float lightsBase = base - span;
+  vec2 at = vec2(fract(vUv.x), base + v * span);
   vec4 land = texture2D(uPano, at);
-  float lit = texture2D(uPano, vec2(at.x, lightsBase + v * 0.25)).r;
+  float lit = texture2D(uPano, vec2(at.x, lightsBase + v * span)).r;
   vec3 tint = mix(mix(vec3(1.0), vec3(1.0, 0.86, 0.72), w), vec3(0.16, 0.2, 0.34), uNight);
   vec3 ground = land.rgb * tint + lit * vec3(1.0, 0.8, 0.42) * smoothstep(0.3, 0.8, uNight);
   gl_FragColor = vec4(mix(sky, ground, land.a), vFade);
@@ -127,6 +135,7 @@ export class WindowViews {
     g.setAttribute('position', new THREE.BufferAttribute(p.positions, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(p.uvs, 2));
     g.setAttribute('side', new THREE.BufferAttribute(p.sides, 1));
+    g.setAttribute('view', new THREE.BufferAttribute(p.views, 1));
     // The way into the room, the same for both faces of a window: from each outside face's corner to its inside face's.
     const inward = new Float32Array(p.count * 3);
     for (let q = 0; q < p.count; q += 12) {
@@ -173,6 +182,7 @@ export class WindowViews {
       positions: new Float32Array(),
       uvs: new Float32Array(),
       sides: new Float32Array(),
+      views: new Float32Array(),
       count: 0,
       walls: [],
     });

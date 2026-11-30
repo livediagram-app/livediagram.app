@@ -89,7 +89,7 @@ Disturb change.
 - `heard` non-empty: `near` holds you and the heard rows, `space` the rest; empty: one `space` group with everyone.
   An empty group is left out.
 - Each group's peers sort by `name.localeCompare(other, undefined, { sensitivity: 'base' })`, then by id.
-- `miniPeopleKey` joins, per person, `id|name|color|gender|hair|hairColour|status`, and the heard ids:
+- `miniPeopleKey` joins, per person, `id|name|color|gender|hair|hairColour|skin|status`, and the heard ids:
   `keyedMiniPeople`'s key, so a coarse tick that only moved someone gives the same key and the same result object.
 
 ### Rows (`MiniView`, `MiniViewRow`)

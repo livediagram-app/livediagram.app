@@ -3,40 +3,64 @@ import { getSubArticles } from '@/lib/articles';
 import { helpMetadata } from '@/lib/seo';
 
 export const metadata = helpMetadata({
-  title: 'Changing the Floor',
+  title: 'Space Settings',
   description:
-    'Pick the floor a whole Space stands on, from carpet and tiles to wood, concrete and grass, with the Floor button.',
+    "Set a tab's floor, weather and night and day in one place, then copy them to every tab of the Space.",
   path: '/help/canvas/the-canvas/changing-the-floor/',
 });
 
 <ArticleLayout
   path="canvas/the-canvas/changing-the-floor"
-  title="Changing the Floor"
-  description="Give each tab of a Space the floor that suits it, indoors or out."
+  title="Space Settings"
+  description="Give each tab of a Space its own floor, weather and time of day."
   categoryTitle="Canvas"
   categorySlug="canvas"
   parentArticle={{ title: "The Canvas", slug: "the-canvas" }}
   subArticles={getSubArticles("the-canvas").filter((a) => a.slug !== "changing-the-floor")}
 >
 
-Every tab of a <Noun /> stands on a floor: the surface under the rooms, the furniture and everyone walking about. A template lays its own (the Virtual Office on carpet tiles, the City Park on grass), and you can change it whenever you like.
+Every tab of a <Noun /> has its own **Space Settings**: the floor it stands on, its weather and its time of day. A template sets a floor of its own (the Virtual Office on carpet tiles, the City Park on grass), and you can change any of them whenever you like.
 
-## Picking a Floor
+## Opening Space Settings
 
-1. In **Edit**, press the **Floor** button in the bottom-right corner, beside Undo and Redo (first in the row on a phone).
-2. Pick a floor. Each tile shows it as the 3D view draws it, and the whole tab changes at once, behind the dialog.
-3. Try another, or close the dialog with the X, Escape or a click outside it.
+- Press **...** on the open tab in the tab bar (or right-click the canvas) and choose **Space Settings**, or
+- In **Edit**, press the **Space Settings** button in the bottom-right corner, beside Undo and Redo (first in the row on a phone).
 
-There are fifteen choices: **None** (the plain canvas colour), the indoor floors **Carpet**, **Carpet Tiles**, **Wood Floor**, **Parquet**, **Tiles**, **Marble**, **Terrazzo** and **Concrete**, and the outdoor ones **Decking**, **Stone Paving**, **Cobbles**, **Grass**, **Sand** and **Mud**.
+The screen has three sections, **Floor**, **Weather** and **Night & Day**. Each change shows at once, behind the screen, so you can try another; close it with the X, Escape or a click outside.
 
-A floor has a light and a dark version, so it follows each person's own appearance. On **Grass**, a room standing on its own gets a roof in the 3D view.
+## Floor
+
+Pick what the tab stands on. Each tile shows the floor as the 3D view draws it. There are fifteen choices: **None** (the plain canvas colour), the indoor floors **Carpet**, **Carpet Tiles**, **Wood Floor**, **Parquet**, **Tiles**, **Marble**, **Terrazzo** and **Concrete**, and the outdoor ones **Decking**, **Stone Paving**, **Cobbles**, **Grass**, **Sand** and **Mud**.
+
+A floor has a light and a dark version, so it follows each person's own appearance. On **Grass**, a room standing on its own gets a roof in the 3D view, and the windows look out on the countryside.
+
+## Weather
+
+- **Automatic** (the default): the weather comes and goes on its own, the same for everyone. Mostly clear, now and then cloud shadows or rain, and snow in December.
+- **Clear**, **Cloudy**, **Rain** or **Snow**: the tab keeps that weather all the time, snow in any month.
+
+Rain and snow fall outdoors only, never inside a room. With reduced motion on there is no weather.
+
+## Night & Day
+
+With **Follow the Clock** picked (the default), the light follows each person's own clock: morning, bright day, a golden evening, dusk and night, with lamps and windows lit after dark.
+
+To hold the tab at one moment for everyone, pick **Sunrise**, **Day**, **Sunset**, **Dusk** or **Night**. Each tile shows its sky. The **Exact Time** slider under them fine-tunes the moment, and reads out the time and its look, such as **18:30, Golden Evening**.
+
+If you have **Always Daylight** on in [Settings](/help/user-interface/settings/), you see daylight whatever the tab is set to; everyone else sees the tab's setting.
+
+The weather and the light show in the [3D view](/help/selection-modes/avatar-mode/3d-view/).
+
+## Copy to All Tabs
+
+Changes apply to the open tab only. To give every tab of the <Noun /> the same floor, weather and night and day, press **Copy to All Tabs** at the foot of the screen. One [Undo](/help/canvas/undo/) puts every tab back.
 
 ## Who Can Change It
 
-The floor is the tab's, so a change shows for everyone in the <Noun /> straight away, and [Undo](/help/canvas/undo/) takes it back. Only Editors see the Floor button: a Participant or a Viewer on a shared link sees the floor but cannot change it. The button steps aside while you walk, with Undo and Redo.
+The settings are the tab's, so a change shows for everyone in the <Noun /> straight away. Only Editors see Space Settings: a Participant or a Viewer on a shared link sees the tab's floor, weather and light but cannot change them. The Space Settings button steps aside while you walk, with Undo and Redo; the tab menu's **Space Settings** still opens it.
 
 <Tip>
-  Each tab keeps its own floor, so a lobby tab can be marble while the garden tab is grass.
+  Each tab keeps its own settings, so a lobby tab can be marble on a sunny afternoon while the garden tab is grass in the snow at dusk.
 </Tip>
 
 </ArticleLayout>

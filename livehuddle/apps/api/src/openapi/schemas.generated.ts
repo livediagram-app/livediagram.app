@@ -4990,6 +4990,29 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "RoomWallPaint": {
+    "enum": [
+      "default",
+      "chalk",
+      "sage",
+      "sky",
+      "blush",
+      "ochre",
+      "slate",
+      "navy"
+    ],
+    "type": "string"
+  },
+  "RoomWallpaper": {
+    "enum": [
+      "none",
+      "stripes",
+      "damask",
+      "panel",
+      "brick"
+    ],
+    "type": "string"
+  },
   "RunHeading": {
     "enum": [
       1,
@@ -5319,6 +5342,31 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "variant": {
         "type": "string"
       },
+      "wallEnds": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "wallPaint": {
+        "$ref": "#/components/schemas/RoomWallPaint"
+      },
+      "wallpaper": {
+        "$ref": "#/components/schemas/RoomWallpaper"
+      },
       "whiteboardMarks": {
         "items": {
           "$ref": "#/components/schemas/WhiteboardMark"
@@ -5327,6 +5375,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "width": {
         "type": "number"
+      },
+      "windowView": {
+        "$ref": "#/components/schemas/StoredWindowView"
       },
       "x": {
         "type": "number"
@@ -5398,6 +5449,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "dartboard",
       "vending-machine",
       "bean-bag",
+      "lounge-sofa",
       "reading-nook",
       "printer",
       "copier",
@@ -5422,6 +5474,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "bollard-light",
       "lantern",
       "garden-torch",
+      "cubicle-divider",
       "pillar",
       "column",
       "car-park",
@@ -5438,6 +5491,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "pet-bed",
       "reception-desk",
       "bed",
+      "bedside-cabinet",
+      "privacy-curtain",
+      "drip-stand",
+      "wheelchair",
       "calendar-wall",
       "suggestion-box",
       "signpost",
@@ -5447,12 +5504,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "karaoke-mic",
       "garden-bed",
       "focus-light",
+      "diagram-board",
       "plan-board",
+      "docs-board",
+      "design-board",
+      "knowledge-board",
       "whiteboard",
       "whiteboard-easel",
       "poster",
       "door",
       "window",
+      "wall",
       "directory",
       "elevator",
       "stairs",
@@ -5963,6 +6025,16 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "StoredWindowView": {
+    "enum": [
+      "see-through",
+      "city",
+      "country",
+      "sea",
+      "mountains"
+    ],
+    "type": "string"
+  },
   "Suggestion": {
     "additionalProperties": false,
     "description": "One note in a Suggestion Box.",
@@ -6067,8 +6139,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "theme": {
         "type": "string"
       },
+      "timeOfDay": {
+        "type": "number"
+      },
       "wallColor": {
         "type": "string"
+      },
+      "weather": {
+        "$ref": "#/components/schemas/TabWeather"
       }
     },
     "required": [
@@ -6219,11 +6297,17 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "theme": {
         "type": "string"
       },
+      "timeOfDay": {
+        "type": "number"
+      },
       "updatedAt": {
         "type": "number"
       },
       "wallColor": {
         "type": "string"
+      },
+      "weather": {
+        "$ref": "#/components/schemas/TabWeather"
       }
     },
     "required": [
@@ -6277,6 +6361,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "updatedAt"
     ],
     "type": "object"
+  },
+  "TabWeather": {
+    "enum": [
+      "clear",
+      "clouds",
+      "rain",
+      "snow"
+    ],
+    "type": "string"
   },
   "Team": {
     "additionalProperties": false,

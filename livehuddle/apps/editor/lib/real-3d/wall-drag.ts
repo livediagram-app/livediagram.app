@@ -16,9 +16,14 @@ const WALL_KINDS = new Set([
   'garden-fence',
   'door',
   'window',
+  // A drawn Wall (room-builder.md "Wall").
+  'wall',
   'stage',
   'grass',
 ]);
+
+// The kinds that stand in another wall's run and cut their gap in it.
+const CUTS_A_WALL = new Set(['door', 'window']);
 
 type Boxed = { id: string; x: number; y: number; width: number; height: number; rotation?: number };
 
@@ -36,6 +41,8 @@ export function wallMoves(
   const was = new Map(before.map((el) => [el.id, el] as const));
   const out = new Map<string, Move>();
   let seen = 0;
+  let cutterMoved = false;
+  let hostMoved = false;
   for (const el of now) {
     const old = was.get(el.id);
     if (old) seen++;
@@ -52,8 +59,15 @@ export function wallMoves(
       (a.rotation ?? 0) === (b.rotation ?? 0) &&
       wallShapeKey(old!) === wallShapeKey(el);
     if (!same) return null;
-    if (a.x !== b.x || a.y !== b.y) out.set(el.id, { dx: b.x - a.x, dy: b.y - a.y });
+    if (a.x !== b.x || a.y !== b.y) {
+      out.set(el.id, { dx: b.x - a.x, dy: b.y - a.y });
+      if (el.type === 'shape' && CUTS_A_WALL.has(el.shape)) cutterMoved = true;
+      else hostMoved = true;
+    }
   }
+  // A door or a window moved on its own (not carried by its room) cuts its gap somewhere new: slid, its frame went with
+  // the drag but the gap stayed where it started until the drop (the owner, 2026-11-30). Build from now instead.
+  if (cutterMoved && !hostMoved) return null;
   // An element gone mid-gesture: build from now. (One added is a wall kind only if compared above.)
   if (seen !== before.length) {
     const ids = new Set(now.map((el) => el.id));
@@ -63,13 +77,14 @@ export function wallMoves(
   return out;
 }
 
-// What else shapes a wall besides its box: a room's door side and outline, a corridor's and a door's type, a glass
+// What else shapes a wall besides its box: a room's door side and outline, a drawn Wall's ends, a corridor's and a door's type, a glass
 // room's walls, a pod's facing and door.
 function wallShapeKey(el: Element): string {
   const s = el as unknown as Record<string, unknown>;
   return JSON.stringify([
     s.roomDoor,
     s.roomOutline,
+    s.wallEnds,
     s.variant,
     s.chairFacing,
     s.podClosed,

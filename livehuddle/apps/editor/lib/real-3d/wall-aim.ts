@@ -77,7 +77,7 @@ export function snapAimedWallPiece(
   piece: ShapeElement,
   elements: readonly Element[],
 ): ShapeElement {
-  const aimed = mountsOnWall(piece.shape) ? aimWallPiece(piece) : null;
+  const aimed = mountsOnWall(piece.shape, piece.variant) ? aimWallPiece(piece) : null;
   const placed = aimed
     ? snapToWallFace(
         { ...piece, x: aimed.at.x - piece.width / 2, y: aimed.at.y - piece.height / 2 },

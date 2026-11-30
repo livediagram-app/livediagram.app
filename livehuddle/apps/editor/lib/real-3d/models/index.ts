@@ -25,6 +25,9 @@ import { TRANSPORT_MODELS } from './transport';
 import { TEAM_UTILITY_MODELS } from './team-utility';
 import { WHITEBOARD_MODELS } from './whiteboard';
 import { BED_MODELS } from './bed';
+import { CUBICLE_MODELS } from './cubicle';
+import { LOUNGE_SOFA_MODELS } from './lounge-sofa';
+import { CARE_MODELS } from './care';
 
 export const MODELS: ModelTable = {
   ...FIRST_MODELS,
@@ -50,6 +53,9 @@ export const MODELS: ModelTable = {
   ...TEAM_UTILITY_MODELS,
   ...WHITEBOARD_MODELS,
   ...BED_MODELS,
+  ...CUBICLE_MODELS,
+  ...LOUNGE_SOFA_MODELS,
+  ...CARE_MODELS,
 };
 
 // The models in a Map, so a kind is looked up among the table's own kinds only: a kind such as 'constructor' or

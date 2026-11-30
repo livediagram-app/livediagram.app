@@ -8,7 +8,7 @@
 // bodies, and without the import cycle an earlier dialog reached from inside a body once closed.
 
 import { PopularTabIcon, MediaTabIcon, StickersTabIcon } from '@livehuddle/ui';
-import { MEET_BAND, SPACE_CATEGORIES } from './space-categories';
+import { BUILD_BAND, SPACE_CATEGORIES } from './space-categories';
 
 /**
  * The category catalogue's IDENTITY: which categories exist, in band order,
@@ -21,7 +21,7 @@ import { MEET_BAND, SPACE_CATEGORIES } from './space-categories';
  *
  * Order IS layout: the category picker renders the dropdown straight from this
  * array, grouping by `group` under the CATEGORY_BANDS headings (0 Common,
- * 1 Structure, 2 Decorate, 3 Dynamic, 6 Meet, 7 Travel).
+ * 1 Structure, 2 Decorate, 3 Dynamic, 6 the Space's places, 7 what happens in them).
  */
 export const PALETTE_CATEGORIES: {
   id: string;
@@ -61,11 +61,11 @@ export const PALETTE_CATEGORIES: {
   // categories, from their one list. Their own band, one category per group, with no parent category. Their tiles:
   // COLLABORATE_CATEGORY_GROUPS. The Selection Mode category is gone: the Avatar button is in Travel
   // (docs/specs/009-elements/mode-button.md "Only Avatar").
-  // Travel takes a band of its own, set apart on the bar (palette-top-level-categories.md "The strip's order").
+  // Fun, Meet and Travel take a second band, set apart on the bar (palette-top-level-categories.md "The strip's order").
   ...SPACE_CATEGORIES.map(({ id, label, description, icon, band }) => ({
     id,
     label,
-    group: band ?? MEET_BAND,
+    group: band ?? BUILD_BAND,
     description,
     icon,
   })),

@@ -12,18 +12,17 @@
 
 import { applyOverlay, useDragPreview } from '@/lib/drag-preview';
 import { deskScreens, type DeskScreens } from './desk-screens';
-import { createIdleScreens, type IdleScreens } from './idle-screens';
+import { useIdleScreens } from './useIdleScreens';
 import { idleScreen } from '@/lib/real-3d/idle-screen-logo';
 import { posterEntries, usePosterPictures } from './usePosterPictures';
 import { seatSurface } from '@/lib/real-3d/seat-surface';
 import { placingPiece } from '@/lib/real-3d/placing-piece';
 import { heldWallsMemo } from '@/lib/real-3d/held-up-walls';
-import { pieceFacing } from '@livehuddle/document';
+import { modelFrameSpot, type Element } from '@livehuddle/document';
 import { setModelFootprints } from '@livehuddle/avatar/office-geometry';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import * as THREE from 'three';
-import type { Element } from '@livehuddle/document';
 import { useSceneShell } from './useSceneShell';
 import { roofOver } from '@/lib/space-3d/space-3d-roofs';
 import { cutAwayIds, frontWallIds } from '@/lib/space-3d/space-3d-cutaway';
@@ -91,6 +90,8 @@ import { useLiftedPieces } from './useLiftedPieces';
 import { useWallScreens, wallScreenLayerRef } from './useWallScreens';
 import { WALL_SLOT_SHOW_ATTR } from '@/lib/real-3d/wall-screens';
 import type { Real3DProps as Props } from './real3d-props';
+import { sceneReady } from '@/lib/real-3d/scene-ready';
+import { useSceneReadyStages } from './useSceneReadyStages';
 
 export default function Real3DLayer({
   elements: board,
@@ -99,6 +100,8 @@ export default function Real3DLayer({
   paletteKey,
   pictureSource,
   grassFloor = false,
+  boardLoaded = true,
+  ...tabSky
 }: Props) {
   // A drag draws where the pieces are going as it goes (drag-preview.ts), not only once it lands (the owner,
   // 2026-11-27: "I don't see where I am dragging them to").
@@ -112,7 +115,7 @@ export default function Real3DLayer({
   const turnRef = useRef(turn);
   // While 3D draws, a turned piece blocks where its model stands (the owner walked into a bookcase on its side).
   useEffect(() => {
-    setModelFootprints(pieceFacing);
+    setModelFootprints(modelFrameSpot);
     return () => setModelFootprints(null);
   }, []);
   useEffect(() => {
@@ -154,29 +157,13 @@ export default function Real3DLayer({
   const posters = usePosterPictures(() => engineRef.current?.scene ?? null, pictureSource);
   // The live Plan Boards' and Screens' pages, laid on their faces under the canvas (useWallScreens).
   const wallScreens = useWallScreens(engineRef, frozen, elements);
-  // Idle Screens' logo, one mesh on one shared texture (idle-screens.ts).
-  const idleRef = useRef<IdleScreens | null>(null);
-  const idlePlaces = useRef<ReadonlyMap<string, readonly number[]>>(new Map());
-  useEffect(() => {
-    const e = engineRef.current;
-    if (!e) return;
-    const made = createIdleScreens();
-    e.scene.add(made.object);
-    made.set(idlePlaces.current);
-    idleRef.current = made;
-    return () => {
-      e.scene.remove(made.object);
-      made.dispose();
-      if (idleRef.current === made) idleRef.current = null;
-    };
-  }, [engineRef]);
+  const { idleRef, idlePlacesRef } = useIdleScreens(engineRef); // Idle Screens' logo (useIdleScreens.ts).
 
   // The static scene: walls (each its own, to cut down), roofs (each its own, to hide the one you stand under), pieces.
   const staticRef = useRef<SceneState>(emptySceneState());
   const screensRef = useRef<DeskScreens | null>(null);
   // The pieces hung on each wall, which go with it when it is cut down (wall-held-pieces.ts), and those hidden now
-  // with what puts each back.
-  // Found from the board the pieces were built from, so a drag's ticks never search the walls again.
+  // with what puts each back. Found from the board the pieces were built from, so drags never search the walls again.
   const heldOnWalls = useMemo(() => wallHeldPieces(walls, pieceBase), [walls, pieceBase]);
   const heldRef = useRef(heldOnWalls);
   const hiddenHeld = useRef(new Map<string, () => void>());
@@ -246,7 +233,7 @@ export default function Real3DLayer({
     const idle = new Map<string, readonly number[]>();
     for (const [id, corners] of piecesBuilt.screenFaces)
       if (idleScreen(st.byId.get(id))) idle.set(id, corners);
-    idlePlaces.current = idle;
+    idlePlacesRef.current = idle;
     idleRef.current?.set(idle);
     st.pads = padTops(elements);
     markSelection.current();
@@ -255,7 +242,7 @@ export default function Real3DLayer({
       st.boundsById = new Map();
       st.lift = () => () => {};
     };
-  }, [engineRef, pieceBase, paletteKey, posters, wallScreens]);
+  }, [engineRef, pieceBase, paletteKey, posters, wallScreens, idleRef, idlePlacesRef]);
 
   // The pieces a gesture is changing, drawn on their own over the frozen geometry they are lifted out of.
   useLiftedPieces(
@@ -265,7 +252,7 @@ export default function Real3DLayer({
     elements,
     posters,
     idleRef,
-    idlePlaces,
+    idlePlacesRef,
     markSelection,
   );
   useSceneClocks(engineRef, staticRef, elements, pieceBase, paletteKey);
@@ -278,10 +265,12 @@ export default function Real3DLayer({
   // The time of day, the weather and the windows' views (sky-and-weather.md).
   const skyRef = useSceneSky(engineRef, canvasRef, elements, walls, {
     spaceId: tabId,
+    ...tabSky,
     grassFloor,
     darkPaper: surface === 'dark',
   });
 
+  useSceneReadyStages(boardLoaded, pieceBase); // After the builds above (its file says why).
   useSceneSelection(engineRef, staticRef, markSelection, selectionStore, elementsRef);
   // A selected Room's outline and grips follow it as it moves or is resized (selection-marks.ts: a cheap key check
   // when nothing selected changed).
@@ -344,6 +333,8 @@ export default function Real3DLayer({
     let wasBusy = false;
     let lastClip = '';
     let shown = false;
+    // Characters in their stand-in last frame (pack not in): one dressed is searched for at once (scene-ready.ts).
+    let lastUndressed = 0;
     // What each frame draws: the scene, then the ink pass's screen quad.
     const passes = [
       { scene: engineRef.current!.scene, camera: engineRef.current!.camera },
@@ -388,6 +379,7 @@ export default function Real3DLayer({
       attributeFilter: ['style', 'class', 'data-figure', WALL_SLOT_SHOW_ATTR],
     });
     scene.addEventListener('childadded', stir);
+    scene.addEventListener('childadded', sceneReady.stir);
 
     // Runs after the frame's other callbacks (frame-end.ts), so the view it reads is the one this frame paints.
     const frame = () => {
@@ -438,6 +430,7 @@ export default function Real3DLayer({
       const seen = new Set<HTMLElement>();
       let self: { x: number; y: number } | null = null;
       const seatedFeet: { x: number; y: number }[] = [];
+      let undressed = 0;
       for (const el of main.querySelectorAll<HTMLElement>('[data-figure]')) {
         seen.add(el);
         const key = el.dataset.figure ?? '';
@@ -542,6 +535,7 @@ export default function Real3DLayer({
         fig.shadow.position.z = 0.4;
         if (fig.motion.speed > 1) stir();
         fig.group.visible = el.getClientRects().length > 0;
+        if (fig.group.visible && !fig.rig.dressed) undressed += 1;
         // The chip over the head clears the head the scene drew (3d-engine.md "Chips over heads"): standing only, as a
         // sitter's chip keeps its own place over the seat.
         const reach = !pose.seated && !bed && fig.group.visible ? fig.rig.headReach() : null;
@@ -561,6 +555,8 @@ export default function Real3DLayer({
           fig.chip,
         );
       }
+      if (undressed < lastUndressed) e.warmup.touch();
+      lastUndressed = undressed;
       for (const [el, fig] of figures)
         if (!seen.has(el as HTMLElement)) {
           e.scene.remove(fig.group);
@@ -716,10 +712,12 @@ export default function Real3DLayer({
         if (!shown) void e.warmup.prewarm(e.later, e.camera, e.scene);
         if (!e.warmup.mayDraw(passes, now)) {
           stir();
+          sceneReady.frame(false);
           return;
         }
         e.outline.render(e.renderer, e.scene, e.camera);
       }
+      sceneReady.frame(undressed === 0);
       if (!shown) {
         shown = true;
         canvas.setAttribute('data-real-3d-ready', '');
@@ -735,7 +733,7 @@ export default function Real3DLayer({
         grassRef.current !== null ||
         outdoorsMoving ||
         weatherMoving ||
-        idlePlaces.current.size > 0;
+        idlePlacesRef.current.size > 0;
       return performance.now() < busyUntil || doorsAwake || fx.active || (ambient && !e.software);
     };
     loop = eachFrameEnd(frame);
@@ -748,6 +746,7 @@ export default function Real3DLayer({
       loop = null;
       changes.disconnect();
       scene.removeEventListener('childadded', stir);
+      scene.removeEventListener('childadded', sceneReady.stir);
       boxRo.disconnect();
       window.removeEventListener('scroll', restale, { capture: true });
       main.removeEventListener('pointermove', stir);
@@ -777,6 +776,8 @@ export default function Real3DLayer({
     posters,
     wallScreens,
     selectionStore,
+    idleRef,
+    idlePlacesRef,
   ]);
 
   return (

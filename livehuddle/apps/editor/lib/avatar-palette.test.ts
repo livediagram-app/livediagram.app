@@ -41,6 +41,7 @@ describe('the avatar palette categories', () => {
       ['clothes', 0],
       ['hair', 0],
       ['build', 0],
+      ['skin', 0],
       ['status', 0],
       ['behaviour', 1],
       ['reactions', 1],

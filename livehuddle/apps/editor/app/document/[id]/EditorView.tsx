@@ -41,6 +41,8 @@ import { FocusInviteDialog } from '@liveworkspace/workbench/components/dialogs/F
 import { EditorTabDialogs } from '@/components/dialogs/EditorTabDialogs';
 import { CollaboratorsHost } from '@/components/dialogs/CollaboratorsHost';
 import { TabAttendanceHost } from '@/components/dialogs/TabAttendanceHost';
+import { SpaceSettingsHost } from '@/components/dialogs/space-settings/SpaceSettingsHost';
+import { canChangeSpaceSettings } from '@/lib/space-settings-access';
 import { EditorElementDialogs } from '@/components/dialogs/EditorElementDialogs';
 import { EditorContextMenuHost } from '@/components/palette/EditorContextMenuHost';
 import { EditorTours } from '@/components/tour/EditorTours';
@@ -196,6 +198,14 @@ export function EditorView() {
         }
       : undefined;
 
+  // Space Settings (docs/specs/011-theme/space-settings.md "Where it opens"): the tab menu's row, an Editor's alone.
+  const openSpaceSettings = canChangeSpaceSettings({
+    level: ctx.can.level,
+    readOnly: ctx.isReadOnly,
+  })
+    ? () => ctx.setSpaceSettingsOpen(true)
+    : undefined;
+
   const selectTab = useSelectTab();
   // Automations (docs/specs/013-workspace/automations.md): the footer's Tools row and the screen, for an Editor of the
   // whole Space; the gate for one who must sign in or sync first.
@@ -321,6 +331,7 @@ export function EditorView() {
           followerCount={followMe.followerCount}
           onOpenCollaborators={openCollaborators}
           onOpenAttendance={openAttendance}
+          onOpenSpaceSettings={openSpaceSettings}
           onMoveTabToFolder={moveTabToFolder}
           onRemoveTabFromFolder={removeTabFromFolder}
           onSetFolderColour={setFolderColour}
@@ -446,6 +457,9 @@ export function EditorView() {
                               tabId={attendanceTabId}
                               onClose={() => setAttendanceTabId(null)}
                             />
+                          </AreaErrorBoundary>
+                          <AreaErrorBoundary area="TabDialogs">
+                            <SpaceSettingsHost />
                           </AreaErrorBoundary>
                           {/* At the canvas's top edge, under the header and any Community bar. */}
                           {landscapeBarsHandle}

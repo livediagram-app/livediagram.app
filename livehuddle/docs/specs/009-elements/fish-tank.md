@@ -6,9 +6,9 @@ tank on a stand) with fish swimming, bubbles rising, plants swaying").
 A **Fish Tank** is a lit aquarium on a wooden stand: a glass tank of clear blue water with a light along its lid, sand
 and pebbles on its floor, a few water plants and a small rock, and fish swimming in it. It is an
 [Office amenity](office-amenities.md) in every way not said here: drawn upright from the room's camera, placed at a
-fixed size, aspect locked, the same from every side (Rotate turns nothing, as the Umbrella Stand), no words on it,
-no settings `…`, an Editor's to place, move, recolour and delete, and walked round by everyone in
-[Avatar mode](../008-canvas/avatar-mode.md).
+fixed size, aspect locked, no words on it, an Editor's to place, move, turn, recolour and delete, and walked round by
+everyone in [Avatar mode](../008-canvas/avatar-mode.md). Its one setting is the way it faces, turned from the toolbar (Rotate and the Facing dial), so it has no
+Settings dialog.
 
 ## Why
 
@@ -17,7 +17,7 @@ that belongs indoors, so a reception or a break room gets the same quiet life a 
 
 ## Where it lives
 
-Its tile is in **Perks** (`collab-amenities`), in the **Office** group after the Umbrella Stand. Shape kind:
+Its tile is in **Home** (`collab-home`), in the **Lounge** group after the Table Lamp. Shape kind:
 `fish-tank`. Default size 112 × 104.
 
 ## The piece
@@ -28,6 +28,13 @@ Its tile is in **Perks** (`collab-amenities`), in the **Office** group after the
   a clear aqua, lighter at the top, a lid with a strip light, sand, three pebbles, a rock and three plants. The stand's
   wood takes the piece's own colour (the walnut when unstyled), the water and the fish keep theirs.
 - **In 3D** the glass is see-through, as a Glass Room's walls are, so the fish show from every side.
+- **Turning** (the owner, 2026-11-30: "why can't I rotate the fish tank"): it turns as the furniture does
+  ([Turning furniture](furniture-facing.md)): Rotate Left and Right, **R**, the toolbar's Facing button and the facing
+  dial in its Settings. Its front is the stand's two doors and the lid's strip light; from behind, the stand's plain
+  back and the tank's dark backdrop filling the glass, a filter hung on it; on its side, narrow and long, the tank end
+  on with its fish seen head on, its doors' edge and strip light cheated toward you down the near side. A quarter turn
+  gives its box the side drawing's proportions about its centre, and what blocks walking (its stand) turns with it. In
+  3D its model turns, and its fish swim along the turned tank.
 
 ## The fish
 
@@ -57,7 +64,7 @@ Studio's Kitchen and the Onboarding Centre's Buddy Lounge.
 
 ## Share roles
 
-- **Editor**: places, moves, recolours and deletes it.
+- **Editor**: places, moves, turns, recolours and deletes it.
 - **Participant**: has no palette, so places none; walks round it and watches the fish.
 - **Viewer**: walks round it and watches the fish (it is drawn from the board, which a Viewer has).
 

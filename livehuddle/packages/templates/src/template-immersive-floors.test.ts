@@ -188,7 +188,7 @@ describe('the Hotel and Suites', () => {
       copier: 1,
       desk: 2,
       'desk-lamp': 2,
-      whiteboard: 1,
+      'diagram-board:small': 1,
     });
     expectRoom(lobby!, 'Library Lounge', { 'reading-nook': 1, 'floor-lamp': 1, 'chess-table': 1 });
     // A Floor Lamp at each end of the two waiting sofas.
@@ -236,7 +236,7 @@ describe('the Hotel and Suites', () => {
           desk: 1,
           'desk-lamp': 1,
           'world-clock': 1,
-          whiteboard: 1,
+          'diagram-board:small': 1,
         });
       else expectRoom(suites!, name, { 'reading-nook': 1, 'bean-bag': 2, 'screen:small': 1 });
     }
@@ -260,14 +260,14 @@ describe('the Co-working Tower', () => {
   it('gives the Ground Floor its Focus Lights, boards, posters, lamps, Fish Tank and kitchen', () => {
     expectTab(ground!, { 'fish-tank': 1, 'floor-lamp': 2 });
     expectRoom(ground!, 'Hot Desks', { 'focus-light': 12, 'plan-board': 1, poster: 4 });
-    expectRoom(ground!, 'Meeting Room', { whiteboard: 1 });
+    expectRoom(ground!, 'Meeting Room', { 'diagram-board:small': 1 });
     expectRoom(ground!, 'Cafe', { 'kitchen-counter': 1, kettle: 1, microwave: 1 });
   });
 
-  it('lights Level 2 and gives its meeting rooms a Whiteboard and a Clock', () => {
+  it('lights Level 2 and gives its meeting rooms a Diagram Board and a Clock', () => {
     expectRoom(two!, 'Quiet Room', { 'desk-lamp': 2, 'floor-lamp': 1 });
     for (const name of ['Meeting Room A', 'Meeting Room B'])
-      expectRoom(two!, name, { whiteboard: 1, 'world-clock': 1 });
+      expectRoom(two!, name, { 'diagram-board:small': 1, 'world-clock': 1 });
     expectRoom(two!, 'Phone Booths', { 'water-cooler': 1, poster: 2 });
   });
 
@@ -295,7 +295,7 @@ describe('the Family House', () => {
       'screen:small': 1,
       'karaoke-mic': 1,
       poster: 3,
-      'whiteboard-easel': 1,
+      'diagram-board:small': 1,
     });
     expectRoom(down!, 'Cloakroom', { washbasin: 1 });
     expectTab(down!, {
@@ -345,7 +345,7 @@ describe('the City Townhouse', () => {
       'focus-light': 3,
       'desk-lamp': 3,
       'plan-board': 1,
-      whiteboard: 1,
+      'diagram-board:small': 1,
     });
     expectRoom(up!, 'Music Room', { 'screen:small': 1, 'karaoke-mic': 1, 'floor-lamp': 1 });
     expectRoom(up!, 'Bathroom', { washbasin: 1 });
@@ -385,7 +385,7 @@ describe('the Country Cottage', () => {
 
   it('dresses the Attic Studio and adds a Bedroom under the eaves', () => {
     expectRoom(up!, 'Attic Studio', {
-      'whiteboard-easel': 1,
+      'diagram-board:small': 1,
       poster: 4,
       'desk-lamp': 1,
       'floor-lamp': 1,

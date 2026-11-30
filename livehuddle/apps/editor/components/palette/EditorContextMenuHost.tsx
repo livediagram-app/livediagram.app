@@ -38,17 +38,18 @@ export function EditorContextMenuHost() {
     removeImageFromElement,
     applyElementLink,
     toggleAspectLockSelected,
-    setChairFacingSelected,
     setRoomDoorSelected,
     setRoomWallsSelected,
     setRoomFloorSelected,
     setRoomFloorColourSelected,
+    setRoomWallLookSelected,
     setPieceTypeSelected,
     setStageSelected,
     setPadReceptionistSelected,
     setScreenSourceSelected,
-    setPlanBoardSourceOf,
+    setAppBoardSourceOf,
     setJukeboxSourceSelected,
+    setWindowViewSelected,
     applyElementDelta,
     can,
     setPortalTargetSelected,
@@ -123,7 +124,6 @@ export function EditorContextMenuHost() {
       }
       onRemoveLink={() => applyElementLink(null)}
       onToggleAspectLock={toggleAspectLockSelected}
-      onSetChairFacing={setChairFacingSelected}
       onRenameRoom={renamesRoom ? commitLabel : undefined}
       onAddRoomSign={
         renamesRoom
@@ -146,17 +146,23 @@ export function EditorContextMenuHost() {
       onSetRoomWalls={setRoomWallsSelected}
       onSetRoomFloor={setRoomFloorSelected}
       onSetRoomFloorColour={setRoomFloorColourSelected}
+      onSetRoomWallLook={setRoomWallLookSelected}
       onSetPieceType={setPieceTypeSelected}
       onSetStage={setStageSelected}
       onSetPadReceptionist={setPadReceptionistSelected}
       onSetScreenSource={setScreenSourceSelected}
-      onSetPlanBoardSource={setPlanBoardSourceOf}
+      onSetAppBoardSource={setAppBoardSourceOf}
       onSetJukeboxSource={setJukeboxSourceSelected}
+      onSetWindowView={setWindowViewSelected}
       onClearArcadeScores={can.level === 'edit' ? clearArcadeScores : undefined}
       onClearWhiteboard={can.level === 'edit' ? clearWhiteboard : undefined}
       onSetPortalTarget={setPortalTargetSelected}
       onSetPortalName={setPortalNameSelected}
-      onCreateLinkedPortal={createLinkedPortal}
+      onCreateLinkedPortal={() => {
+        // The menu closes: the new partner is selected, ready to drag where it goes (portal-element.md).
+        closeContextMenu();
+        createLinkedPortal();
+      }}
       tabs={tabs}
       activeTabId={activeTab.id}
       onResetAspectRatio={resetAspectRatioSelected}

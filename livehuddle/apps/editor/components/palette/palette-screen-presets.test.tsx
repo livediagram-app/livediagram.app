@@ -4,13 +4,13 @@ import { PALETTE_TILES } from './palette-tile-defs';
 import { SCREEN_PRESET_TILES } from './palette-screen-presets';
 import { pieceTypeChoices } from './piece-type-tiles';
 
-// docs/specs/009-elements/screen-and-room-sign.md "Sizes": Meet's Screen tile opens five sizes, smallest first, and a
-// placed Screen's Type section offers the same five.
+// docs/specs/009-elements/screen-and-room-sign.md "Sizes": Meet's Screen tile opens five sizes, smallest first, then
+// the free-standing TV ("TV"), and a placed Screen's Type section offers the same six.
 
 const tile = (id: string) => PALETTE_TILES.find((t) => t.id === id)!;
 
 describe('the screen size tiles', () => {
-  it('hang under the Screen tile, smallest first, the Medium placing a plain Screen', () => {
+  it('hang under the Screen tile, smallest first then the TV, the Medium placing a plain Screen', () => {
     expect(tile('tools:screen').variants).toBe(SCREEN_PRESET_TILES);
     expect(tile('tools:screen').variantsHint).toBeTruthy();
     expect(SCREEN_PRESET_TILES.map((t) => (t.action as { variant?: string }).variant)).toEqual([
@@ -19,6 +19,7 @@ describe('the screen size tiles', () => {
       undefined,
       'large',
       'cinema',
+      'tv',
     ]);
     for (const t of SCREEN_PRESET_TILES) {
       expect(t.action).toMatchObject({ type: 'shape', kind: 'screen' });
@@ -36,6 +37,7 @@ describe('the screen size tiles', () => {
       'Medium',
       'Large',
       'Cinema',
+      'TV',
     ]);
   });
 });

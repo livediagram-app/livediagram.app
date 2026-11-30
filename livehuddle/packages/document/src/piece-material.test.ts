@@ -17,4 +17,10 @@ describe('what a piece is made of', () => {
     expect(pieceMaterial('printer', 'transparent')).toBe(APPLIANCE_WHITE);
     expect(pieceMaterial('printer', '#abcdef')).toBe('#abcdef');
   });
+
+  it("gives a Hospital Bed a clinical blue-grey, not the home Bed's oak, until it is painted", () => {
+    expect(pieceMaterial('bed', undefined, 'hospital')).toBe('#9fb2c6');
+    expect(pieceMaterial('bed', undefined, 'double')).toBe(pieceMaterial('bed', undefined));
+    expect(pieceMaterial('bed', '#123456', 'hospital')).toBe('#123456');
+  });
 });

@@ -19,7 +19,7 @@ Derived from [Team pieces](../team-pieces.md). Implementation detail only; the s
 | Focus Light      | shape kind `focus-light`                           | `packages/document/src/team-utility-kinds.ts`, art in `office-team-utility.ts` |
 | Plan Board       | shape kind `plan-board`                            | same                                                                           |
 | A light's desk   | `focusLightDesk`, `focusLightPlaces`, `deskLights` | `apps/editor/lib/office/focus-lights.ts`                                       |
-| Plan Board face  | `PlanBoardFace`, `planBoardState`                  | `apps/editor/components/canvas/collab/PlanBoardFace.tsx`                       |
+| Plan Board face  | `AppBoardFace`, `planBoardState`                   | `apps/editor/components/canvas/collab/AppBoardFace.tsx`                        |
 
 ## Behaviour and state
 
@@ -80,11 +80,11 @@ sent | failed`, the text cleared on `sent`.
 
 ### Plan Board
 
-- `PlanBoardFace` frames the plan with `useLiveEmbedSlot` + `useLiveEmbedFrame` (the Screen's, `SCREEN_FRAME_SANDBOX`)
+- `AppBoardFace` frames the plan with `useLiveEmbedSlot` + `useLiveEmbedFrame` (the Screen's, `SCREEN_FRAME_SANDBOX`)
   at `PLAN_BOARD_LAYOUT_WIDTH` 800 over `PLAN_BOARD_AREA`, scaled by a ResizeObserver read, never per frame, with
   `frameLayout: true` (`layout=frame`) and `colourScheme: 'light'` (the white board's own look). A press
   tracks `PlanBoardOpen` and opens `ScreenFileOverlayPanel`; the overlay host sees a `plan-board` id and swaps in
-  `planBoardWords` and `setPlanBoardSourceOf`.
+  `planBoardWords` and `setAppBoardSourceOf`.
 - Real 3D (Work Tracker 1537): with a 3D scene drawing (`useWallScreenSlotted`), `LivePlan` renders a
   `WallScreenSlot` (`components/canvas/collab/WallScreenSlot.tsx`) at `PLAN_BOARD_LAYOUT_WIDTH` on the face white
   while the frame is live (the iframe inside it, `show` once `frame.ready`) or a note applies (`PlanStill`, the frosted
@@ -93,8 +93,8 @@ sent | failed`, the text cleared on `sent`.
   (`wallScreenCorners('plan-board')`, `PLAN_BOARD_LIVE_INSET`; 008-canvas blueprint 3d-engine.md).
 - Choosing reuses Show on the Screen: `openScreenPicker(id, 'file')`; `ScreenSourceDialogHost` finds a `plan-board`
   and renders `plansOnly` (no source switch, `LiveEmbedChooser apps={['liveplanner']} kindWord="plan"`).
-  `setPlanBoardSourceOf` writes `screenSourcePatch` with `liveName: ''` and `liveTab.name: ''`.
-- Menu: `PlanBoardMenuSection` (Choose / Change, Clear, Open in liveplanner), shown in ElementDataSections when the
+  `setAppBoardSourceOf` writes `screenSourcePatch` with `liveName: ''` and `liveTab.name: ''`.
+- Menu: `AppBoardMenuSection` (Choose / Change, Clear, Open in liveplanner), shown in ElementDataSections when the
   host passes `onSetPlanBoardSource`.
 
 ## Interfaces and contracts
@@ -142,7 +142,7 @@ documentId, tabId })` logs neither the caller nor the text; the drop is not rela
   never calls the GET. Dropping is `gateParticipate` (a Viewer 403). A tab-scoped link reaches its own tab only.
 - Abuse: the per-owner write rate limit (API "Rate limits") meters drops; a box holds at most 200, so a flood fills
   one box, which an Editor empties.
-- Plan Board: the element stores no plan or board name (`setPlanBoardSourceOf` blanks them), so a Space's JSON, a
+- Plan Board: the element stores no plan or board name (`setAppBoardSourceOf` blanks them), so a Space's JSON, a
   copy or an export holds an item id alone. Each viewer's ticket is minted with their own access
   (`requestLiveEmbedTicket`); `no-access` draws the Locked Plan with no frame. The frame is sandboxed and inert on the
   wall.

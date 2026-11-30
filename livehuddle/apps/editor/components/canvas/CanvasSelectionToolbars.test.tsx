@@ -110,14 +110,15 @@ describe('turning and settings on the toolbars', () => {
   const names = () =>
     screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent);
 
-  it('leads a piece that turns with Rotate Left and Rotate Right, More last', () => {
+  // The owner, 2026-11-30: facing is the toolbar's, never a settings dialog's, so a Sofa has no Settings.
+  it('leads with Rotate Left, Facing and Rotate Right, no Settings for a piece whose only setting is its facing', () => {
     renderToolbars(false, {
       elements: [sofa, plant],
       onOpenElementContextMenu: vi.fn(),
       onTurnSelected: vi.fn(),
       onOpenElementTools: vi.fn(),
     });
-    expect(names()).toEqual(['Rotate Left', 'Rotate Right', 'Duplicate', 'Delete', 'More actions']);
+    expect(names()).toEqual(['Rotate Left', 'Facing: Down', 'Rotate Right', 'Duplicate', 'Delete']);
   });
 
   it('turns the selection a quarter each way', () => {
@@ -126,6 +127,16 @@ describe('turning and settings on the toolbars', () => {
     act(() => screen.getByRole('button', { name: 'Rotate Left' }).click());
     act(() => screen.getByRole('button', { name: 'Rotate Right' }).click());
     expect(onTurnSelected.mock.calls).toEqual([[-1], [1]]);
+  });
+
+  // The owner, 2026-11-30: the facing as a dial, in the quick toolbar too.
+  it('faces the piece any way from the Facing dial, in one turn of the right size', () => {
+    const onTurnSelected = vi.fn();
+    renderToolbars(false, { elements: [sofa, plant], onTurnSelected });
+    act(() => screen.getByRole('button', { name: 'Facing: Down' }).click());
+    act(() => screen.getByRole('radio', { name: 'Face Up' }).click());
+    act(() => screen.getByRole('radio', { name: 'Face Right' }).click());
+    expect(onTurnSelected.mock.calls).toEqual([[2], [-1]]);
   });
 
   it('shows no Rotate on a piece that does not turn, nor to a Participant or a Viewer', () => {
@@ -156,9 +167,25 @@ describe('turning and settings on the toolbars', () => {
     expect(onOpenElementTools).toHaveBeenCalledWith('room');
   });
 
-  it('has no settings button where the facing is the only setting, or for a Viewer', () => {
-    renderToolbars(false, { elements: [sofa, plant], onOpenElementTools: vi.fn() });
+  // canvas-and-palette.md "One settings dialog, no element menu" (the owner, 2026-11-30: "Fish Tank has a modal with no
+  // options in it"): no Settings where the dialog would hold Lock alone.
+  it('gives no settings button to a piece with nothing to set, and turns a Fish Tank from the toolbar alone', () => {
+    renderToolbars(false, { elements: [plant, sofa], onOpenElementTools: vi.fn() });
     expect(screen.queryByRole('button', { name: /Settings$/ })).toBeNull();
+    cleanup();
+    const tank = { ...createShape('fish-tank', 100, 100), id: 'tank' };
+    renderToolbars(false, {
+      elements: [tank, plant],
+      onOpenElementTools: vi.fn(),
+      onTurnSelected: vi.fn(),
+    });
+    expect(screen.queryByRole('button', { name: 'Fish Tank Settings' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Rotate Right' })).toBeTruthy();
+  });
+
+  it('gives a piece with settings its button, but none to a Viewer', () => {
+    renderToolbars(false, { elements: [room, plant], onOpenElementTools: vi.fn() });
+    expect(screen.getByRole('button', { name: 'Room Settings' })).toBeTruthy();
     cleanup();
     renderToolbars(false, { elements: [room, plant], onOpenElementTools: vi.fn(), readOnly: true });
     expect(screen.queryByRole('button', { name: /Settings$/ })).toBeNull();

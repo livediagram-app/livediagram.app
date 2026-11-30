@@ -1,4 +1,4 @@
-import type { ChairFacing, Element } from '@livehuddle/document';
+import type { Element } from '@livehuddle/document';
 
 export type EditorContextMenuState =
   // `tools`: the element's own settings are open in their dialog, in the menu's place.
@@ -47,7 +47,6 @@ export type EditorContextMenuProps = {
   // "create the far end for me" for the common case where it doesn't exist yet.
   onSetPortalName: (name: string) => void;
   onCreateLinkedPortal: () => void;
-  onSetChairFacing: (facing: ChairFacing) => void;
   // A Room's name (docs/specs/009-elements/office.md "Room name field"): the canvas's in-place rename. Passed only
   // where the session may rename the menu's room (`roomNameEditable`); absent, no Name section.
   onRenameRoom?: (elementId: string, name: string) => void;
@@ -59,6 +58,8 @@ export type EditorContextMenuProps = {
   onSetRoomDoor: (door: import('@livehuddle/document').RoomDoor) => void;
   // And its walls (docs/specs/009-elements/office.md "Glass walls"): Solid or Glass.
   onSetRoomWalls: (walls: import('@livehuddle/document').RoomWalls) => void;
+  // And a solid room's paint and wallpaper (office.md "Wall paint and wallpaper").
+  onSetRoomWallLook?: (pick: import('@livehuddle/document').RoomWallLookPick) => void;
   // A room's floor type and floor colour (docs/specs/009-elements/office.md "Floors").
   onSetRoomFloor: (floor: import('@livehuddle/document').RoomFloor) => void;
   onSetRoomFloorColour: (hex: string) => void;
@@ -73,9 +74,15 @@ export type EditorContextMenuProps = {
   // or none.
   onSetScreenSource?: (source: import('@livehuddle/document').ScreenSource) => void;
   // A Plan Board's plan (docs/specs/009-elements/team-pieces.md "Plan Board"), by its id: Clear, from its section.
-  onSetPlanBoardSource?: (id: string, source: import('@livehuddle/document').ScreenSource) => void;
+  onSetAppBoardSource?: (
+    id: string,
+    source: import('@livehuddle/document').ScreenSource,
+    kind: import('@livehuddle/document').AppBoardKind,
+  ) => void;
   // The social pieces (docs/specs/009-elements/social-pieces.md): a Jukebox's source.
   onSetJukeboxSource?: (source: string | undefined) => void;
+  // A Window's View (docs/specs/009-elements/room-builder.md "Its View"): an Editor's.
+  onSetWindowView?: (view: import('@livehuddle/document').WindowView) => void;
   // An Arcade Machine's High Scores (social-pieces.md "Clearing"): an Editor's Clear, given only at `can.level` edit.
   onClearArcadeScores?: (elementId: string) => void;
   // A Whiteboard's Clear Board (whiteboard.md "The face"): an Editor's, given only at `can.level` edit.

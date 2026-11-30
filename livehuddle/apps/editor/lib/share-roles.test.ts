@@ -72,7 +72,8 @@ const expectPerLevel = (
 // Bring Focus stays in the catalogue but no category offers it (not-in-livehuddle.md "Bring Focus").
 const NAVIGATE_TILES = SPACE_CATEGORIES.flatMap((c) => tilesForCategory(c.id))
   .map((t) => t.id)
-  .filter((id) => id !== 'tools:focus-button');
+  // Tiles the catalogue keeps for stored pieces but no category offers (palette-layouts NOT_OFFERED).
+  .filter((id) => id !== 'tools:focus-button' && id !== 'tools:mode-avatar');
 const NAVIGATE_ELEMENTS = [
   shape('portal', { label: 'Kitchen' }),
   shape('chair'),

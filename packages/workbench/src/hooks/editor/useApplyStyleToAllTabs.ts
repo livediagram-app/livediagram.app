@@ -28,6 +28,9 @@ type Deps<T extends StyleableTab> = {
   // The editor's own restyle: its theme switch, then the style keys (withTabStyleOf).
   restyle: (tab: T, source: T) => T;
   notify: (message: string) => void;
+  // The toast's words, where the editor copies something other than the style (livehuddle's Space Settings); absent,
+  // the shared styleAllMessage.
+  message?: (outcome: StyleAllOutcome, source: string | null) => string;
   // Telemetry, once per press that styled anything.
   onApplied?: (outcome: StyleAllOutcome) => void;
 };
@@ -44,7 +47,8 @@ export function useApplyStyleToAllTabs<T extends StyleableTab>(
   const sourceNameRef = useRef<string | null>(null);
   const [landed, setLanded] = useState(0);
   const tell = useEffectEvent((outcome: StyleAllOutcome) => {
-    deps.notify(styleAllMessage(outcome, toastName(sourceNameRef.current)));
+    const source = toastName(sourceNameRef.current);
+    deps.notify(deps.message ? deps.message(outcome, source) : styleAllMessage(outcome, source));
     if (outcome.styled > 0) deps.onApplied?.(outcome);
   });
   useEffect(() => {

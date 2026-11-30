@@ -33,13 +33,21 @@ describe('wallScreenCorners', () => {
     expect(q[8]).toBe(50);
   });
 
-  it('keeps a Plan Board to the area under its header strip', () => {
-    const q = wallScreenCorners('plan-board', PLACE)!;
-    for (let i = 1; i < 12; i += 3) expect(q[i]).toBeCloseTo(10 + WALL_SCREEN_LIFT['plan-board']);
-    expect(q[2]).toBeCloseTo(50 * PLAN_BOARD_LIVE_INSET.bottom);
-    expect(q[11]).toBeCloseTo(50 * (1 - PLAN_BOARD_LIVE_INSET.top));
-    expect(q[0]).toBeCloseTo(100 * PLAN_BOARD_LIVE_INSET.side);
-    expect(q[3]).toBeCloseTo(100 * (1 - PLAN_BOARD_LIVE_INSET.side));
+  it('keeps an app board page to its whole face, an even margin in fixed units whatever its size', () => {
+    const q = wallScreenCorners('board', PLACE)!;
+    for (let i = 1; i < 12; i += 3) expect(q[i]).toBeCloseTo(10 + WALL_SCREEN_LIFT.board);
+    expect(q[2]).toBeCloseTo(PLAN_BOARD_LIVE_INSET.bottom);
+    expect(q[11]).toBeCloseTo(50 - PLAN_BOARD_LIVE_INSET.top);
+    expect(q[0]).toBeCloseTo(PLAN_BOARD_LIVE_INSET.side);
+    expect(q[3]).toBeCloseTo(100 - PLAN_BOARD_LIVE_INSET.side);
+    // A taller place keeps the same strip, so its area is the rest.
+    const tall = [0, 10, 0, 100, 10, 0, 100, 10, 120, 0, 10, 120];
+    expect(wallScreenCorners('board', tall)![11]).toBeCloseTo(120 - PLAN_BOARD_LIVE_INSET.top);
+  });
+
+  it('gives a board too small for its margins no live area', () => {
+    const tiny = [0, 10, 0, 100, 10, 0, 100, 10, 5, 0, 10, 5];
+    expect(wallScreenCorners('board', tiny)).toBeNull();
   });
 
   it('follows a turned piece: the normal turns with it', () => {

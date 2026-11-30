@@ -14,6 +14,7 @@ import { boxEdges, officeFootprints, roomWalls } from './office-geometry';
 import { cutByDoors, doorLine } from './room-outline';
 import { corridorWalls } from './corridor';
 import { podWalls } from './pod';
+import { wallLineWalls } from './wall-line';
 import { isSceneShape, type AvatarSceneElement } from './scene';
 import { riverWaterBoxes } from './water-crossing';
 
@@ -127,9 +128,13 @@ export function fenceSegments(elements: readonly AvatarSceneElement[]): FenceSeg
     // walls' ends, which the padded reach rounds.
     if (el.shape === 'fence') out.push(padded(fenceLine(el), FENCE_PAD));
     else if (el.shape === 'garden-fence') out.push(padded(fenceLine(el), PICKET_PAD));
+    // livehuddle's Cubicle Divider (its cubicle-divider.md "How it walks"): its panel's run, as a Garden Fence's.
+    else if (el.shape === 'cubicle-divider') out.push(padded(fenceLine(el), PICKET_PAD));
     else if (el.shape === 'room') padAll(out, cutByDoors(roomWalls(el), doors), WALL_PAD);
     // A Corridor (docs/specs/009-elements/corridor.md): the walls down its sides, cut by its doors.
     else if (el.shape === 'corridor') padAll(out, cutByDoors(corridorWalls(el), doors), WALL_PAD);
+    // A drawn Wall (room-builder.md "Wall"): its one run, cut by the doors in it, blocks as a room's wall does.
+    else if (el.shape === 'wall') padAll(out, cutByDoors(wallLineWalls(el), doors), WALL_PAD);
     // An Office Pod (office.md "Office Pod"): its walls, its doorway shut while both seats are held.
     else if (el.shape === 'office-pod') padAll(out, podWalls(el), POD_PAD);
     // A River (water-and-transport.md "River"): its water, less each bridge across it, blocks as a pond's does.

@@ -85,10 +85,8 @@ describe('buildPaletteSearchItems', () => {
     // The Page left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md, Work Tracker #423 part 2): no
     // search result places one, though a stored Page still draws.
     expect([...ids].filter((id) => id === 'shape:page' || id === 'tile:tools:page')).toEqual([]);
-    // The one Selection Mode button left, the Avatar one (docs/specs/009-elements/mode-button.md "Only Avatar").
-    expect([...ids].filter((id) => id.startsWith('shape:mode-button'))).toEqual([
-      'shape:mode-button:avatar',
-    ]);
+    // No Selection Mode button, the Avatar one included (docs/specs/009-elements/mode-button.md "Not offered").
+    expect([...ids].filter((id) => id.startsWith('shape:mode-button'))).toEqual([]);
   });
 
   it('names each entry from the tile, not from its id', () => {

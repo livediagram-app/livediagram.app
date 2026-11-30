@@ -6,6 +6,7 @@ import type { SeatFacing } from '@livehuddle/avatar/facing';
 import type { Element, ElementId, ShapeElement } from './index';
 import { pieceFacing, turnPiece, turnsWithFacing } from './furniture-facing';
 import { wallsOf } from './room-builder';
+import { isTvScreen } from './tv-screen';
 
 /** The kinds made for a wall. */
 const WALL_MOUNTED: ReadonlySet<string> = new Set([
@@ -20,14 +21,23 @@ const WALL_MOUNTED: ReadonlySet<string> = new Set([
   'dartboard',
   'calendar-wall',
   'photo-wall',
+  // The app boards (docs/specs/009-elements/app-boards.md "Sizes"): every one hangs on its wall.
+  'diagram-board',
   'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   'poster',
   'hand-dryer',
 ]);
 
-/** Whether a piece of this kind only stands against a wall. */
-export function mountsOnWall(kind: string): boolean {
-  return WALL_MOUNTED.has(kind);
+/**
+ * Whether a piece of this kind, and of this type, only stands against a wall. A Screen's type counts: a TV stands
+ * free on the floor (screen-and-room-sign.md "TV"), every other Screen hangs on its wall. Pass the piece's `variant`
+ * wherever a piece is at hand.
+ */
+export function mountsOnWall(kind: string, variant?: unknown): boolean {
+  return WALL_MOUNTED.has(kind) && !isTvScreen({ shape: kind, variant });
 }
 
 /** How far a mounted piece's back stands from its wall's centre line, in canvas px: the wall's half and a hair. */
@@ -102,7 +112,7 @@ export function snapToWallFace(
   // it would be hidden with the wall). Ignored when it leaves no face at all.
   faceOk?: (face: MountedFace) => boolean,
 ): ShapeElement {
-  if (!mountsOnWall(piece.shape)) return piece;
+  if (!mountsOnWall(piece.shape, piece.variant)) return piece;
   const turns = turnsWithFacing(piece.shape);
   const all = sidesOf(elements);
   const seen = toward
@@ -176,7 +186,7 @@ export function snapMovedWallPieces(
   let changed = false;
   const was = before ? new Map(before.map((el) => [el.id, el] as const)) : null;
   const out = els.map((el) => {
-    if (!ids.has(el.id) || el.type !== 'shape' || !mountsOnWall(el.shape)) return el;
+    if (!ids.has(el.id) || el.type !== 'shape' || !mountsOnWall(el.shape, el.variant)) return el;
     const aimed = aim?.(el);
     const prev = was?.get(el.id);
     const held = prev?.type === 'shape' ? prev : undefined;
@@ -208,7 +218,7 @@ export type MountedFace = { line: number; vertical: boolean; dir: 1 | -1; lo: nu
  * it flat on that face (3d-engine.md "Wall pieces sit on their wall").
  */
 export function mountedFace(piece: ShapeElement, elements: readonly Element[]): MountedFace | null {
-  if (!mountsOnWall(piece.shape)) return null;
+  if (!mountsOnWall(piece.shape, piece.variant)) return null;
   const turns = turnsWithFacing(piece.shape);
   let sides = sidesFor.get(elements);
   if (!sides) sidesFor.set(elements, (sides = sidesOf(elements)));

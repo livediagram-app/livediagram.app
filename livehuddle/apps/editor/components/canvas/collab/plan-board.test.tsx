@@ -27,7 +27,7 @@ vi.mock('@/app/document/[id]/EditorContext', () => ({
   useOptionalEditorContext: () => editor,
 }));
 
-import { PlanBoardFace, planBoardState } from './PlanBoardFace';
+import { AppBoardFace, planBoardState } from './AppBoardFace';
 import { ScreenFileOverlayHost } from './ScreenFileOverlayHost';
 
 // A name that must never show: the board stores none, and even one smuggled in is never drawn.
@@ -68,15 +68,18 @@ describe('planBoardState', () => {
 });
 
 describe('the Plan Board on the wall', () => {
-  it('says No Plan Yet and asks nothing with no plan chosen', () => {
-    render(<PlanBoardFace element={board()} />);
-    expect(screen.getByText('No Plan Yet')).toBeTruthy();
+  it('shows the liveplanner logo and asks nothing with no plan chosen', () => {
+    const { container } = render(<AppBoardFace element={board()} />);
+    expect(screen.getByRole('img', { name: 'No plan chosen' })).toBeTruthy();
+    expect(container.querySelector('[data-app-board-idle="liveplanner"]')?.textContent).toBe(
+      'liveplanner',
+    );
     expect(ticket.asked).toBe(0);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('frames the plan at the layout width, scaled to the board, inert', async () => {
-    const { container } = render(<PlanBoardFace element={board(FILE)} />);
+    const { container } = render(<AppBoardFace element={board(FILE)} />);
     await waitFor(() => expect(container.querySelector('iframe')).toBeTruthy());
     const frame = container.querySelector('iframe')!;
     expect(frame.style.width).toBe('800px');
@@ -87,7 +90,7 @@ describe('the Plan Board on the wall', () => {
 
   it('shows a Locked Plan, no frame and no word of the plan, to a viewer without access', async () => {
     ticket.answer = { ok: false, reason: 'no-access' };
-    const { container } = render(<PlanBoardFace element={board(FILE)} />);
+    const { container } = render(<AppBoardFace element={board(FILE)} />);
     expect(await screen.findByText('Locked Plan')).toBeTruthy();
     expect(container.querySelector('iframe')).toBeNull();
     expect(container.querySelector('[data-plan-board="locked"]')).toBeTruthy();
@@ -97,12 +100,12 @@ describe('the Plan Board on the wall', () => {
 
   it('says No Longer There for a deleted plan', async () => {
     ticket.answer = { ok: false, reason: 'gone' };
-    render(<PlanBoardFace element={board(FILE)} />);
+    render(<AppBoardFace element={board(FILE)} />);
     expect(await screen.findByText('No Longer There')).toBeTruthy();
   });
 
   it('opens the plan large on a press and counts it once', async () => {
-    render(<PlanBoardFace element={board(FILE)} />);
+    render(<AppBoardFace element={board(FILE)} />);
     const press = screen.getByRole('button', { name: 'Open the Plan Board' });
     fireEvent.pointerDown(press, { clientX: 0, clientY: 0, button: 0 });
     fireEvent.pointerUp(press, { clientX: 0, clientY: 0, button: 0 });
@@ -131,10 +134,10 @@ describe("the Plan Board's overlay by role", () => {
       origin: 'https://www.livehuddle.app',
     });
   });
-  const ctx = (level: string, setPlanBoardSourceOf = vi.fn(), setScreenSourceOf = vi.fn()) => ({
+  const ctx = (level: string, setAppBoardSourceOf = vi.fn(), setScreenSourceOf = vi.fn()) => ({
     can: { level },
     activeTab: { elements: [board(FILE)] },
-    setPlanBoardSourceOf,
+    setAppBoardSourceOf,
     setScreenSourceOf,
   });
   const open = async () => {
@@ -156,7 +159,11 @@ describe("the Plan Board's overlay by role", () => {
     fireEvent.click(
       await screen.findByRole('button', { name: /Show This Board|On the Plan Board/ }),
     );
-    expect(setPlan).toHaveBeenCalledWith('pb', expect.objectContaining({ kind: 'file' }));
+    expect(setPlan).toHaveBeenCalledWith(
+      'pb',
+      expect.objectContaining({ kind: 'file' }),
+      'plan-board',
+    );
     expect(setScreen).not.toHaveBeenCalled();
   });
 
@@ -169,5 +176,44 @@ describe("the Plan Board's overlay by role", () => {
       ).toBeNull();
       cleanup();
     }
+  });
+});
+
+// docs/specs/009-elements/app-boards.md: every other app's board is the same piece in its own app's words.
+describe('the other app boards', () => {
+  const diagram = (over: Partial<ShapeElement> = {}): ShapeElement => ({
+    ...createShape('diagram-board', 0, 0),
+    id: 'db',
+    ...over,
+  });
+  const CANVAS: ScreenFile = { liveItem: { app: 'livediagram', itemId: 'D1' }, liveName: SECRET };
+
+  it('shows the livediagram logo with no canvas chosen, for everyone', () => {
+    const { container } = render(<AppBoardFace element={diagram()} />);
+    expect(screen.getByRole('img', { name: 'No canvas chosen' })).toBeTruthy();
+    expect(container.querySelector('[data-app-board-idle="livediagram"]')).toBeTruthy();
+    expect(screen.getByText('Diagram Board')).toBeTruthy();
+    expect(ticket.asked).toBe(0);
+  });
+
+  it("never shows another app's file a link smuggled onto it names", () => {
+    render(<AppBoardFace element={diagram(FILE)} />);
+    expect(screen.getByRole('img', { name: 'No canvas chosen' })).toBeTruthy();
+    expect(ticket.asked).toBe(0);
+  });
+
+  it('says Locked Canvas to a viewer without access, and counts its own opening', async () => {
+    ticket.answer = { ok: false, reason: 'no-access' };
+    const { unmount } = render(<AppBoardFace element={diagram(CANVAS)} />);
+    expect(await screen.findByText('Locked Canvas')).toBeTruthy();
+    expect(document.body.innerHTML).not.toContain(SECRET);
+    unmount();
+    ticket.answer = { ok: true, ticket: 't.1', path: '/embed/workbench?d=D1', expiresAt: 1 };
+    render(<AppBoardFace element={diagram(CANVAS)} />);
+    const press = screen.getByRole('button', { name: 'Open the Diagram Board' });
+    fireEvent.pointerDown(press, { button: 0, clientX: 1, clientY: 1 });
+    fireEvent.pointerUp(press, { button: 0, clientX: 1, clientY: 1 });
+    fireEvent.click(press);
+    await waitFor(() => expect(track).toHaveBeenCalledWith('Canvas', 'Used', 'DiagramBoardOpen'));
   });
 });

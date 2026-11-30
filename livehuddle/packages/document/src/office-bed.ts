@@ -8,6 +8,7 @@
 
 import type { FurnitureArt, FurnitureDrawing, FurniturePart } from './seating';
 import { ellipse, path, rect } from './furniture-parts';
+import { hospitalBedArt } from './office-bed-hospital';
 import {
   BED_HEADBOARD_FOOT,
   bedSeatsBack,
@@ -126,9 +127,11 @@ function bedArtOf(v: BedVariant): FurnitureArt {
 export const BED_TYPE_ART: Readonly<Record<BedVariant, FurnitureArt>> = {
   single: bedArtOf('single'),
   double: bedArtOf('double'),
+  // The Hospital Bed (care-pieces.md): drawn by its own module, raised on castors with its side rails.
+  hospital: hospitalBedArt(),
 };
 
-/** The drawings a bed of `variant` draws: the Double's, else the Single's. */
+/** The drawings a bed of `variant` draws: its type's, else the Single's. */
 export function bedArt(variant: unknown): FurnitureArt {
   return BED_TYPE_ART[bedVariant(variant)];
 }

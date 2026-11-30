@@ -110,6 +110,15 @@ describe('createAvatarPacker', () => {
     expect(carries('t1', walking(1, costume))).toBe(true);
   });
 
+  // The Skin menu (avatar-mode.md "Skin"): a new tone reaches everyone at once, like any look.
+  it('carries it again when only the skin changes', () => {
+    const { carries } = setup();
+    carries();
+    expect(carries('t1', walking(1, { ...costume, skin: 'tone-7' }))).toBe(true);
+    expect(carries('t1', walking(1, { ...costume, skin: 'tone-7' }))).toBe(false);
+    expect(carries('t1', walking(1, costume))).toBe(true);
+  });
+
   // The Build menu: a new build reaches everyone at once too.
   it('carries it again when only the build changes', () => {
     const { carries } = setup();

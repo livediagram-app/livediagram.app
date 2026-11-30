@@ -5,11 +5,13 @@
 // stay in index.ts and are imported here (type-only, so no runtime cycle).
 import type { RoomDoor, StageSpeakers } from './office';
 import type { RoomFloor } from './room-floors';
+import type { RoomWallPaint, RoomWallpaper } from './room-wall-look';
 import type { ClockZone, NoticeNote } from './office-social';
 import type { PieceTimer } from './timer-pieces';
 import type { ArcadeScore } from './arcade-scores';
 import type { WhiteboardMark } from './whiteboard-marks';
 import type { PiecePlay } from './piece-play';
+import type { StoredWindowView } from './window-view';
 import type { Finish } from './finish';
 import type { TextRun } from '@liveworkspace/model-core/rich-text';
 import type { CommentThread } from './comments';
@@ -197,9 +199,16 @@ export type ShapeElement = {
   roomDoor?: RoomDoor;
   // Room (docs/specs/009-elements/office.md "Floors"): its floor type. Absent = Floorboards.
   floor?: RoomFloor;
+  // Room (docs/specs/009-elements/office.md "Wall paint and wallpaper"): a solid room's paint and wallpaper. Absent =
+  // Default (the plaster) and None; a glass room keeps them but draws neither.
+  wallPaint?: RoomWallPaint;
+  wallpaper?: RoomWallpaper;
   // A room drawn with the Room Builder (docs/specs/009-elements/room-builder.md): its walls' centre line, the corners
   // as 0..1 fractions of the box. Absent on a rectangular Room.
   roomOutline?: { x: number; y: number }[];
+  // A drawn Wall (docs/specs/009-elements/room-builder.md "Wall"): its centre line's two ends as 0..1 fractions of the
+  // box. Absent on every other kind.
+  wallEnds?: { x: number; y: number }[];
   // Stage (docs/specs/009-elements/office.md "Stage"): who may speak from it, and whether its speakers' cameras and
   // screens reach the whole tab. Absent = DEFAULT_STAGE_SPEAKERS ('edit') and off.
   stageSpeakers?: StageSpeakers;
@@ -216,6 +225,9 @@ export type ShapeElement = {
   // The old World Clock's zones (social-pieces.md "Clock"): still accepted and validated so old documents load, and
   // ignored, since the Clock shows each viewer's own local time.
   clockZones?: ClockZone[];
+  // Window (docs/specs/009-elements/room-builder.md "Its View"): what its glass shows; absent = Auto, the Space's own
+  // view (window-view.ts).
+  windowView?: StoredWindowView;
   // Jukebox (social-pieces.md "Jukebox"): the https audio address it plays; absent = no music set.
   jukeboxSource?: string;
   // Timer and Stopwatch (docs/specs/009-elements/timer-and-stopwatch.md "The state"): its live clock, changed only by

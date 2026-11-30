@@ -13,7 +13,7 @@
 
 import { ROOM_FLOOR, RUG_FILL, STAGE_FLOOR, stageParts } from './office';
 import { chairSeatFill } from './shape-geometry';
-import { corridorSvg, doorSvg, glassRoomSvg, windowSvg } from './svg-render-doors';
+import { corridorSvg, doorSvg, glassRoomSvg, wallLineSvg, windowSvg } from './svg-render-doors';
 import { isGlassRoom } from './glass-walls';
 import { NO_BACK_WALL_DOORS, type BackWallDoors } from './back-wall-doors';
 import { rugDrawnToSize, rugParts } from './rug-art';
@@ -29,6 +29,8 @@ import { POOL_FILL, swimmingPoolParts } from './office-venue';
 import { ROAD_FILL } from './road-fill';
 import { roadParts } from './office-road';
 import { festoonParts, OUTDOOR_LIGHT_TONES } from './office-outdoor-lights';
+import { cubicleDividerParts } from './office-cubicle';
+import { pieceMaterial } from './piece-material';
 import {
   bridgeParts,
   RIVER_FILL,
@@ -58,6 +60,7 @@ import {
 } from './svg-render-office-art';
 import { GATHERING_KINDS } from './gathering-kinds';
 import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { CARE_KINDS } from './care-kinds';
 import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 import { whiteboardAreaSvg } from './office-whiteboard';
 
@@ -138,6 +141,7 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',
@@ -163,6 +167,8 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'bollard-light',
   'lantern',
   'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   'pillar',
   'column',
   'car-park',
@@ -181,6 +187,8 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'reception-desk',
   // The Bed (docs/specs/009-elements/bed.md).
   'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_KINDS,
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',
@@ -194,6 +202,7 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'poster',
   'door',
   'window',
+  'wall',
   'directory',
   'elevator',
   'stairs',
@@ -311,6 +320,7 @@ export function svgBehaviourFace(
     case 'dartboard':
     case 'vending-machine':
     case 'bean-bag':
+    case 'lounge-sofa':
     case 'reading-nook':
     case 'printer':
     case 'copier':
@@ -349,12 +359,20 @@ export function svgBehaviourFace(
     case 'pet-bed':
     case 'reception-desk':
     case 'bed':
+    case 'bedside-cabinet':
+    case 'privacy-curtain':
+    case 'drip-stand':
+    case 'wheelchair':
     case 'calendar-wall':
     case 'suggestion-box':
     case 'signpost':
     case 'photo-wall':
     case 'focus-light':
+    case 'diagram-board':
     case 'plan-board':
+    case 'docs-board':
+    case 'design-board':
+    case 'knowledge-board':
     case 'chess-table':
     case 'balloons':
     case 'karaoke-mic':
@@ -426,6 +444,14 @@ export function svgBehaviourFace(
     // Festoon Lights (docs/specs/009-elements/outdoor-lights.md): its poles, string and bulbs, drawn to its size.
     case 'festoon-lights':
       return sizedSvg(el, festoonParts(el.width, el.height), OUTDOOR_LIGHT_TONES.iron, stroke);
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md): its fabric panel, drawn to its size.
+    case 'cubicle-divider':
+      return sizedSvg(
+        el,
+        cubicleDividerParts(el.width, el.height),
+        pieceMaterial('cubicle-divider', el.fillColor),
+        stroke,
+      );
     // A rug and a room are floor: their own fill, not the seats' wash (docs/specs/009-elements/office.md), resolved
     // for the paper as the canvas resolves it (deep on a dark tab).
     case 'rug':
@@ -457,6 +483,9 @@ export function svgBehaviourFace(
     // A Window (room-builder.md "Window"): its frame and pane in the wall, its light inside.
     case 'window':
       return windowSvg(el, fill ?? el.fillColor ?? ROOM_FLOOR, stroke, surface);
+    // A Wall (room-builder.md "Wall"): its plaster or glass run.
+    case 'wall':
+      return wallLineSvg(el, stroke);
     case 'stage':
       return sizedSvg(
         el,

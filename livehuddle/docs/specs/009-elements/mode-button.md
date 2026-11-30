@@ -39,9 +39,16 @@ wants one, and agents may still place one.
 
 ## Configuring it
 
-In the palette it is **Avatar Button**, in the meeting palette's **Travel** category (`tileGroup: 'travel'`), after the Avatar Pad: the pieces that take people somewhere ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)). The tile's internal id, `tools:mode-avatar`, is unchanged: palette layouts and search address tiles by id.
+In the palette it is **Avatar Button**, and every surface names it so: the selection toolbar's caption (**Avatar Button**), a screen reader's announcement ("an Avatar button") and the placing hint, never by its internal kind (QA 2026-11-30). It sits in the meeting palette's **Travel** category (`tileGroup: 'travel'`), after the Avatar Pad: the pieces that take people somewhere ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)). The tile's internal id, `tools:mode-avatar`, is unchanged: palette layouts and search address tiles by id.
 
-There is nothing to configure beyond what every shape has (label, colours, border). The element menu has no **Button** section: with one mode there is no choice to offer.
+There is nothing to configure beyond what every shape has (label, colours, border). The element menu has no **Button** section: with one mode there is no choice to offer. So its face carries no settings `…` either, as Bring Focus's doesn't: the toolbar's `…` opens the element menu (QA 2026-11-30).
+
+## Not offered
+
+The owner (2026-11-30): "Remove Avatar Button, not needed anymore". The Edit | Walk toggle and the
+[Avatar Pad](avatar-pad.md) cover what it did, so no category and no search result places one (`NOT_OFFERED` in
+`palette-layouts.ts`, beside Bring Focus). The tile stays in the catalogue so a stored button finds its name and
+glyph, and a stored one still draws and still works when pressed. What follows describes that stored button.
 
 ## Only Avatar
 

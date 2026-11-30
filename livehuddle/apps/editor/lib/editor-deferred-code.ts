@@ -14,6 +14,30 @@ export const loadAvatarSpeechLayer = () =>
 // The 3D view's walls (docs/specs/008-canvas/3d-view.md "Performance"): fetched the first time a walk wants them.
 export const loadSpace3DWalls = () =>
   import('@/components/canvas/space-3d/Space3DWalls').then((m) => m.Space3DWalls);
+// Real 3D (docs/specs/008-canvas/3d-engine.md): the WebGL scene, and the tab's floor on the GPU (3d-view.md "The tab's
+// floor is drawn, not painted").
+export const loadReal3DLayer = () => import('@/components/canvas/real-3d/Real3DLayer');
+export const loadSpaceFloorGround = () => import('@/components/canvas/space-3d/SpaceFloorGround');
+
+/**
+ * The Space's 3D code and its characters' game packs, fetched as the editor mounts, in parallel with the document's
+ * fetch (3d-engine.md "First load" "Never slower"): the code first, then both packs, so the opening screen never waits
+ * on them one after the other. Once a page; a failure is left to each one's own load, which tries again.
+ */
+let space3DStarted = false;
+export function prefetchSpace3D(): void {
+  if (space3DStarted || typeof window === 'undefined') return;
+  space3DStarted = true;
+  void loadSpaceFloorGround().catch(() => {});
+  void loadSpace3DWalls().catch(() => {});
+  void loadReal3DLayer()
+    .then(() => import('@/components/canvas/real-3d/game-figure'))
+    .then((m) => {
+      m.gamePack('men');
+      m.gamePack('women');
+    })
+    .catch(() => {});
+}
 
 export const loadExplorerPanel = () => import('@/components/panels/Explorer');
 export const loadEditorSearchPanel = () =>

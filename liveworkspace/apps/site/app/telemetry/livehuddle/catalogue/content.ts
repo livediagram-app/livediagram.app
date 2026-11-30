@@ -48,6 +48,14 @@ export const TAB_LOOKS_PICKED = chart(
   { types: ['Look', 'Mashup', 'SeasonalLook', 'AllTabs'] },
 );
 
+export const SPACE_SETTINGS_COPIED = chart(
+  'Tab',
+  'Changed',
+  'Space Settings Copied',
+  'Copy to All Tabs pressed in Space Settings: the open tab’s floor, weather and night and day put on every tab.',
+  { types: ['SpaceSettingsAllTabs'] },
+);
+
 export const TABS_ARRANGED = chart(
   'Tab',
   'Aligned',
@@ -316,6 +324,7 @@ const TAB_CHANGES = [
   TAB_TEXT_DEFAULTS,
   TAB_FINISH,
   TAB_LOOKS_PICKED,
+  SPACE_SETTINGS_COPIED,
   TABS_ARRANGED,
   TABS_REORDERED,
   TABS_LINKED,
@@ -337,6 +346,7 @@ export const TAB_ACTIONS: MetricStack = {
     TAB_TEXT_DEFAULTS,
     TAB_FINISH,
     TAB_LOOKS_PICKED,
+    SPACE_SETTINGS_COPIED,
     TABS_ARRANGED,
     TABS_REORDERED,
     TABS_LINKED,

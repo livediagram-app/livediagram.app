@@ -28,6 +28,8 @@ export const KIND_HEIGHT: Record<string, number> = {
   chair: 36,
   desk: 30,
   sofa: 30,
+  // The Lounge Sofa (chair.md "Lounge Sofa"): its plump back cushions' top, a little over the Sofa's.
+  'lounge-sofa': 34,
   'meeting-table': 28,
   plant: 52,
   bookshelf: 104,
@@ -88,6 +90,8 @@ export const KIND_HEIGHT: Record<string, number> = {
   'bollard-light': 23,
   lantern: 25,
   'garden-torch': 90,
+  // The Cubicle Divider (cubicle-divider.md): about 1.4 m, a shoulder's height, so heads show over it.
+  'cubicle-divider': 46,
   pillar: 152,
   column: 152,
   'bike-rack': 36,
@@ -103,6 +107,12 @@ export const KIND_HEIGHT: Record<string, number> = {
   'reception-desk': 32,
   // The Bed (bed.md): its headboard's top, over the mattress at a seat's height.
   bed: 34,
+  // The care pieces (care-pieces.md): a cabinet at the mattress's height, a curtain over a head, a drip stand's hooks
+  // a little higher, a wheelchair's push handles.
+  'bedside-cabinet': 30,
+  'privacy-curtain': 76,
+  'drip-stand': 92,
+  wheelchair: 36,
   directory: 104,
   elevator: 152,
   stairs: 108,
@@ -118,7 +128,12 @@ export const KIND_HEIGHT: Record<string, number> = {
   // The team utility pieces (team-pieces.md): a Focus Light on a desk, a Plan Board on a wall, its top under the
   // wall's (at 100 its frame stood over every wall).
   'focus-light': 16,
+  // Every app board (app-boards.md) at the Medium's height; a smaller board is built shorter (models/team-utility.ts).
+  'diagram-board': 80,
   'plan-board': 80,
+  'docs-board': 80,
+  'design-board': 80,
+  'knowledge-board': 80,
   // Water and transport (water-and-transport.md): a shelter's roof and sign, a food truck's roof.
   'bus-stop': 82,
   'food-truck': 48,

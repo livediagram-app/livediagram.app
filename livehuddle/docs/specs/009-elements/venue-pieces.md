@@ -96,8 +96,8 @@ one seat is stood at, as a Standing Desk's is ([Workday pieces](workday-pieces.m
   a third of what it is. Walls block it exactly as before: nobody across a wall hears you. It ends the moment you step
   away. On a stage that lets you speak, the stage already reaches the whole tab and the Podium adds nothing; standing at
   it never makes you a stage speaker you were not (who may speak is the Stage's Who Can Speak).
-- Its name for a screen reader says who is at it: "Podium, Ana speaking". Its element menu's facing line stays "Which
-  way its front faces", since its speaker always faces that way.
+- Its name for a screen reader says who is at it: "Podium, Ana speaking". Its toolbar's Facing dial turns it, its speaker always facing
+  that way.
 - **Every Space is roomy** leaves it out: it stands on a stage, not in a row of seats
   ([Templates by mode](../007-editor/templates-by-mode.md)).
 

@@ -19,7 +19,7 @@ export type WayPerson = {
 };
 
 const lookKey = (c: AvatarConfig | undefined) =>
-  c ? `${c.gender}.${c.clothing}.${c.hair}.${c.hairColour ?? ''}` : '';
+  c ? `${c.gender}.${c.clothing}.${c.hair}.${c.hairColour ?? ''}.${c.skin ?? ''}` : '';
 
 /** A by-value key for a people list: what the Directory shows, so a walk inside one room changes nothing. */
 export function peopleKey(people: readonly WayPerson[]): string {

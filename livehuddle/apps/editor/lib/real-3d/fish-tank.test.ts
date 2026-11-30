@@ -107,4 +107,12 @@ describe('the life in a Fish Tank', () => {
     expect(fishTankKey([tank('a')])).not.toBe(fishTankKey([tank('a', 5)]));
     expect(fishTankKey([])).toBe('');
   });
+
+  // fish-tank.md "Turning": a tank turned from the plan swims its fish along the turned tank, every way it faces.
+  it('turns its fish with its facing, a half turn too, whose box stays the same', () => {
+    const facing = (chairFacing: string) => ({ ...tank('a', 100, 200), chairFacing }) as never;
+    const yaws = (['n', 'e', 's', 'w'] as const).map((f) => fishTanks([facing(f)])[0]!.frame.yaw);
+    expect(yaws.map((y) => Math.round((y * 2) / Math.PI))).toEqual([0, 1, 2, 3]);
+    expect(fishTankKey([facing('s')])).not.toBe(fishTankKey([facing('n')]));
+  });
 });

@@ -7,6 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_AVATAR_CONFIG,
   AVATAR_BUILDS,
+  AVATAR_SKIN_TONES,
   AVATAR_CLOTHING,
   AVATAR_HAIR,
   AVATAR_HAIR_COLOURS,
@@ -91,7 +92,7 @@ describe('the strip', () => {
       within(look)
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Status']);
+    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Skin', 'Status']);
     expect(
       within(acts)
         .getAllByRole('button')
@@ -152,7 +153,7 @@ describe('the strip', () => {
       within(screen.getByRole('toolbar', { name: 'Your Look' }))
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Status']);
+    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Skin', 'Status']);
     expect(screen.queryByRole('group', { name: 'Screen Share' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Stop Sharing' })).toBeNull();
   });
@@ -168,7 +169,7 @@ describe('the strip', () => {
       within(screen.getByRole('toolbar', { name: 'Your Look' }))
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Status']);
+    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Skin', 'Status']);
   });
 
   it('offers Say only to someone who may speak', () => {
@@ -358,6 +359,23 @@ describe('the look flyouts', () => {
     flyout('build', { ...actions(), config: older });
     expect(screen.getByRole('button', { name: 'Regular' }).getAttribute('aria-pressed')).toBe(
       'true',
+    );
+  });
+
+  // Owner, 2026-11-30: "I should be able to choose "Skin" color as a walk category".
+  it('Skin: ten numbered tones as the shared colour swatches, Tone 3 picked for a character without one; a pick sets it', () => {
+    const { a } = flyout('skin', { ...actions(), config: DEFAULT_AVATAR_CONFIG });
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(
+      AVATAR_SKIN_TONES.map((t) => t.label),
+    );
+    expect(screen.getByRole('button', { name: 'Tone 3' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Tone 9' }));
+    expect(a.onChange).toHaveBeenCalledWith('skin', 'tone-9');
+    // The same swatch Hair Colour uses, one per tone.
+    expect(document.querySelectorAll('[data-avatar-flyout] [data-skin-tone]')).toHaveLength(
+      AVATAR_SKIN_TONES.length,
     );
   });
 

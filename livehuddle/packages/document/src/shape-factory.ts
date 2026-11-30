@@ -20,6 +20,7 @@ import type { ShapeElement, ShapeKind } from './index';
 import { GATHERING_SIZE, isGatheringShape } from './gathering-kinds';
 import { WHITEBOARD_SIZE, isWhiteboardShape } from './whiteboard-kinds';
 import { TEAM_UTILITY_SIZE, isTeamUtilityShape } from './team-utility-kinds';
+import { CARE_SIZE, isCareShape } from './care-kinds';
 
 // --- Factories -------------------------------------------------------------
 
@@ -65,6 +66,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   door: { width: 96, height: 24 },
   // A Window (docs/specs/009-elements/room-builder.md "Window", DEFAULTS.md D228): a wall's band deep.
   window: { width: 120, height: 24 },
+  // A Wall (docs/specs/009-elements/room-builder.md "Wall"): one run a wall thick; the Wall tool sets its own box.
+  wall: { width: 240, height: 10 },
   'meeting-table': { width: 232, height: 168 },
   plant: { width: 56, height: 88 },
   bookshelf: { width: 120, height: 132 },
@@ -112,6 +115,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   dartboard: { width: 80, height: 96 },
   'vending-machine': { width: 72, height: 128 },
   'bean-bag': { width: 64, height: 56 },
+  // The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): its drawing's grid, three seats wide.
+  'lounge-sofa': { width: 184, height: 88 },
   'reading-nook': { width: 160, height: 112 },
   // The office amenities (docs/specs/009-elements/office-amenities.md).
   printer: { width: 72, height: 80 },
@@ -140,6 +145,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   'bollard-light': { width: 24, height: 48 },
   lantern: { width: 32, height: 52 },
   'garden-torch': { width: 24, height: 120 },
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md): a desk's width long, its feet's depth across.
+  'cubicle-divider': { width: 120, height: 24 },
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   pillar: { width: 48, height: 152 },
   column: { width: 64, height: 168 },
@@ -159,6 +166,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   'reception-desk': { width: 200, height: 112 },
   // The Bed (docs/specs/009-elements/bed.md, D310): the Single's size.
   bed: { width: 112, height: 184 },
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_SIZE,
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall': { width: 200, height: 160 },
   'suggestion-box': { width: 64, height: 112 },
@@ -302,6 +311,8 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
   if (kind === 'window') return { ...base, label: '' };
   // A Corridor (docs/specs/009-elements/corridor.md) is any size of passage, with no words on it.
   if (kind === 'corridor') return { ...base, label: '' };
+  // A Wall (room-builder.md "Wall") has no words on it.
+  if (kind === 'wall') return { ...base, label: '' };
   // A garden path, grass and a garden fence (docs/specs/009-elements/office.md) are any size, drawn to it, with no
   // words on them.
   if (
@@ -315,7 +326,9 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
     kind === 'train-line' ||
     kind === 'swimming-pool' ||
     // Festoon Lights (docs/specs/009-elements/outdoor-lights.md) are drawn to their size, stretched between two poles.
-    kind === 'festoon-lights'
+    kind === 'festoon-lights' ||
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md) is drawn to its size along its longer side.
+    kind === 'cubicle-divider'
   ) {
     return { ...base, label: '' };
   }
@@ -356,6 +369,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'dartboard' ||
       kind === 'vending-machine' ||
       kind === 'bean-bag' ||
+      kind === 'lounge-sofa' ||
       kind === 'reading-nook' ||
       kind === 'printer' ||
       kind === 'copier' ||
@@ -395,6 +409,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'pet-bed' ||
       kind === 'reception-desk' ||
       kind === 'bed' ||
+      isCareShape(kind) ||
       kind === 'calendar-wall' ||
       kind === 'suggestion-box' ||
       kind === 'signpost' ||

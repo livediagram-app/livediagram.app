@@ -23,6 +23,9 @@ They are listed in the order of their value; the Career Fair is last and is buil
 | Riverside Town    | `riverside-town`    | Campus, also in Outdoor    | `grass`        | 1    |
 | Mountain Lodge    | `mountain-lodge`    | Outdoor, also in Venues    | `grass`        | 1    |
 | Career Fair       | `career-fair`       | Events, also in Venues     | `carpet-tiles` | 1    |
+| Hospital          | `hospital`          | Venues                     | `tiles`        | 1    |
+
+The **Hospital** came after the seven (the owner, 2026-11-30: "I want a hospital template"), built by the same rules.
 
 Popular stays as it is (Blank Space, Virtual Office, Team Pod, Coworking Space, All-Hands Hall).
 
@@ -40,8 +43,8 @@ that room themselves. Its Plan Board is the live link into the team's liveplanne
   **Standing Desks**, a Bookshelf and a **Pet Bed** for the team's dog.
 - **Stand-up Corner**, on the Team Floor by the islands: a **Round Rug** to stand on, a **Plan Board** on the wall
   showing the sprint board, a **Timer** for the fifteen minutes and a **Clock** of the team's time zones.
-- **Retro Room**: a **Whiteboard** on the back wall, two **Easel Whiteboards**, a Meeting Table, a **Suggestion Box**
-  for the things nobody says aloud and a **Floor Lamp**.
+- **Retro Room**: a **Small Diagram Board** on the back wall, a Meeting Table, a **Suggestion Box** for the things
+  nobody says aloud and a **Floor Lamp**.
 - **Planning Room** (glass, a sliding Door): a Long Table with a **Table Lamp**, a Large **Screen**, a **Calendar
   Wall** of the sprint's dates and a **Clock**.
 - **Focus Pods**: three **Office Pods** and a desk with a **Desk Lamp**, the quiet end.
@@ -50,7 +53,7 @@ that room themselves. Its Plan Board is the live link into the team's liveplanne
 - **Walls**: a **Notice Board** of three pinned notes (how stand-up works here, where the sprint board lives, retro
   on Fridays) and four **Posters** of the team's values.
 
-**Signature pieces**: the Plan Board, the Whiteboards, the Focus Lights, the Timer.
+**Signature pieces**: the Plan Board, the Diagram Board, the Focus Lights, the Timer.
 
 **Arrival**: the Team Floor, between the two desk islands, the Stand-up Corner in view.
 
@@ -68,8 +71,8 @@ one, livehuddle has nothing for the hiring moment.
   company, **Balloons** either side of the desk, a sofa on a Persian Rug with a **Floor Lamp**, a Coat Rack.
 - **1. Meet the Team**: two **Team Photo Walls**, a sofa and two chairs on a rug, a **Floor Lamp** and a **Notice
   Board** (who is who, who your buddy is).
-- **2. How We Work**: a **Plan Board**, a **Whiteboard**, a Meeting Table with a **Table Lamp** and a **Notice Board**
-  (how a week runs, where decisions are written down).
+- **2. How We Work**: a **Plan Board**, a **Small Diagram Board**, a Meeting Table with a **Table Lamp** and a **Notice
+  Board** (how a week runs, where decisions are written down).
 - **3. Your Tools**: four desks, each with a Monitor **Screen** on the wall before it and a **Desk Lamp**, and a
   **Notice Board** (the tools, how to get access).
 - **4. Ask Anything**: a **Suggestion Box**, a Meeting Table, a **Clock** and a **Notice Board** (who to ask, the
@@ -195,8 +198,8 @@ forest, working in the day, a fire at night, a cabin to sleep in.
 
 - **Lodge Hall**: a Fireplace on the back wall, two sofas on **Kilim Rugs** facing it, **Floor Lamps** at their ends,
   three Bookshelves, a **Chess Table**, a **Pet Bed** and windows on the forest.
-- **Workshop Room**: a **Plan Board** of the offsite's goals, a **Whiteboard**, two **Easel Whiteboards**, a Long
-  Table with **Table Lamps** and a **Timer**.
+- **Workshop Room**: a **Plan Board** of the offsite's goals, a **Small Diagram Board**, a Long Table with **Table
+  Lamps** and a **Timer**.
 - **Dining Room**: two **Long Tables**, the kitchen set and a Coffee Machine.
 - **Boot Room**, by the front door: Lockers, two Coat Racks and an Umbrella Stand.
 - **Cabin 1** to **Cabin 3**, each its own small room along the path: a **Double Bed** with its headboard on the back
@@ -230,13 +233,73 @@ Built last, once the six above land: it overlaps the Expo Hall and the Interview
 - **Info Desk**, by the entrance: a Reception Desk, a **Directory** and a **Notice Board** of today's employers.
 - **Booth Hall**: ten **Office Pods** as employer booths in rows, a **Poster** and **Balloons** beside each, two
   **Signposts** at the aisle junctions and a Large **Screen** on the back wall.
-- **Interview Row**: four small rooms with a Meeting Table, a **Timer** and a **Whiteboard** each, every one with a
-  Room Sign so a passer-by knocks.
+- **Interview Row**: four small rooms with a Meeting Table, a **Timer** and a **Small Diagram Board** each, every one
+  with a Room Sign so a passer-by knocks.
 - **Waiting Lounge**: two sofas on rugs, two **Floor Lamps**, a Coffee Machine, a Water Cooler and a **Clock**.
 
 **Signature pieces**: the booths, the Interview Row, the Timers.
 
 **Arrival**: the Booth Hall's first aisle, the Info Desk behind.
+
+## Hospital
+
+**Story**: a small hospital ward: in at the gate, up the garden walk to the front door, a word at the front desk, a
+wait in Reception, then through to the ward where the nurses keep the station and the patients rest.
+
+**Who needs it**: clinical teams (a ward's nurses and doctors, a clinic's staff) who meet for handover, ward rounds and
+teaching, and the medical and nursing schools that train them; also any team that wants to role-play a patient's
+journey. Its Patient Rooms hold the [care pieces](../009-elements/care-pieces.md) (a Hospital Bed with its Bedside
+Cabinet, Privacy Curtain and Drip Stand) in the place they read at once.
+
+**Why Venues**: a hospital is a building of rooms with beds to host people in, as the Hotel and Suites is, and it is
+built as a Venue's site: every room closed with one Door, a Room Sign by it, the Directory at the gate in the plan's
+bottom middle, the Avatar Pad up in the Reception. Office and Events already hold nine Spaces each, the most a
+category shows.
+
+**Rooms**
+
+- **Reception**, in the middle of the bottom row, its front door on the plan's middle: a waiting area of six chairs in
+  two rows (an aisle between) facing a **Screen** on the wall, a **Floor Lamp** and a **Fish Tank**; the front desk
+  (a Reception Desk) facing the way in; a coffee point behind it (two **Kitchen Counters** along the back wall with
+  the Coffee Machine on one; no Bar, whose shelves of bottles have no place in a hospital); a **Wheelchair** waiting by
+  the way in; a **Water Cooler**, a **Vending Machine**, plants and a second **Floor Lamp**. Its back door, on the same line as the front,
+  opens onto the Main Corridor.
+- **Main Corridor**, the ward's spine across the building, every other room opening onto it: the **Nurses' Station**
+  in its middle (a Reception Desk facing the way in, a Monitor **Screen** and a **Notice Board** of the ward's notes on
+  the wall behind it), a **Clock**, a **Water Cooler**, three **Floor Lamps**, a **Wheelchair** parked against the wall
+  and a plant at each end, every piece clear of every door.
+- **Patient Room 1** to **Patient Room 4**, along the corridor's top side, each with a window in its outside wall: a
+  **Hospital Bed** with its head on the back wall, a **Privacy Curtain** drawn along its left side, a **Drip Stand** at
+  its head between them, a **Bedside Cabinet** at its right, a visitor's chair an aisle beyond it, a **Floor Lamp** on
+  the side wall past the curtain's end, a **Washbasin**, a **Clock** and a plant.
+- **Restrooms**, at the end of the patient row: two **Toilet Cubicles**, two **Washbasins** and a **Hand Dryer**.
+- **Consultation Room**, left of the Reception: a doctor's **Desk** with a **Desk Lamp** and a Monitor **Screen** on
+  the wall behind it, two chairs drawn up to its front, an examination couch (a Single **Bed** along the side wall), a
+  **Washbasin**, a **Bookshelf**, a **Floor Lamp** and a plant; windows on two walls.
+- **Staff Room**, right of the Reception: the kitchen along the back wall (a Fridge, two Kitchen Counters with the
+  Coffee Machine and a Microwave on them, a Kitchen Sink), a **Sofa** on a rug with a **Floor Lamp**, the handover
+  table (a Meeting Table, its seats its own) with a **Table Lamp**, **Lockers** and a **Notice Board**.
+
+**Front garden**, below the building: **Grass**, the front walk from the gate to the front door, the **Directory** at
+the gate, a **Fountain** with a **Bench** either side, a **Team Garden** with a Bench, a cherry, a maple, an oak and a
+birch, and outdoor plants; lit by **Lanterns** either side of the front door and **Bollard Lights** down the walk.
+
+**Notes it pins**: the Nurses' Station's Notice Board (the ward round, visiting hours) and the Staff Room's (handover,
+take your break), two each (`template-notes.ts`).
+
+**Signature pieces**: the Patient Rooms' beds, the Nurses' Station, the waiting area facing its Screen.
+
+**Arrival**: the Reception, between the waiting area and the front desk, the Main Corridor's door and the Nurses'
+Station ahead.
+
+**Its own pieces**: the [care pieces](../009-elements/care-pieces.md) (2026-11-30), built for it: the Hospital Bed,
+the Bedside Cabinet, the Privacy Curtain, the Drip Stand and the Wheelchair.
+
+**No bar**: unlike every other site (Campus and Venues each promise a bar), the Hospital has none: its Reception has a
+coffee point instead (the owner's note, 2026-11-30: a Bar's shelves of liquor bottles are wrong for a hospital).
+
+**Not built, no piece for it yet**: an ambulance. No Elevator: the Hospital is one floor, and a lift with nowhere to
+go is a lie.
 
 ## What each new template brings with it
 
@@ -250,9 +313,9 @@ Built last, once the six above land: it overlaps the Expo Hall and the Interview
 
 ## Share roles
 
-As every template ([Virtual Office and space templates](virtual-office-template.md#share-roles)): an Editor creates
-a document or tab from it; everyone walks, sits, talks and uses its pieces by each piece's own rules. A Participant
-writes on the Whiteboards, plays the Chess Tables and sings at the Karaoke Mic; a Viewer walks the Space and reads its
+As every template ([Virtual Office and space templates](virtual-office-template.md#share-roles)): an Editor creates a
+document or tab from it; everyone walks, sits, talks and uses its pieces by each piece's own rules. A Participant opens
+the Diagram Boards large, plays the Chess Tables and sings at the Karaoke Mic; a Viewer walks the Space and reads its
 boards. No template places a Bring Focus.
 
 ## Telemetry

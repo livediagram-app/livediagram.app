@@ -23,6 +23,7 @@ import {
   isFloorShape,
   isWallPiece,
   mountedFace,
+  modelFrameSpot,
   mountsOnWall,
   onRoomWall,
   pieceFacing,
@@ -110,6 +111,7 @@ const SIGHTS = new Set([
   'rug',
   'chair',
   'sofa',
+  'lounge-sofa',
   'bench',
   'bean-bag',
   'jukebox',
@@ -122,7 +124,15 @@ const SIGHTS = new Set([
 ]);
 // The seats the facing rule reads: the ones a character sits on facing out of them. A desk, a table, a pod or a booth
 // is its own table.
-const LOOSE_SEATS = new Set(['chair', 'sofa', 'bar-stool', 'bench', 'bean-bag', 'reading-nook']);
+const LOOSE_SEATS = new Set([
+  'chair',
+  'sofa',
+  'lounge-sofa',
+  'bar-stool',
+  'bench',
+  'bean-bag',
+  'reading-nook',
+]);
 // The seats a sitter takes at their back, facing out across them.
 const DESKS = new Set(['desk', 'hot-desk', 'standing-desk']);
 // Pieces someone walks up to use, beside the seats.
@@ -131,8 +141,11 @@ const USED = new Set([
   'reception-desk',
   'bookshelf',
   'notice-board',
-  'whiteboard',
-  'whiteboard-easel',
+  'plan-board',
+  'diagram-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
   'suggestion-box',
   'directory',
   'elevator',
@@ -190,7 +203,7 @@ function bodies(els: readonly Element[]): Piece[] {
   const out: Piece[] = [];
   for (const el of shapesOf(els)) {
     if (isFloorShape(el.shape) || NO_BODY.has(el.shape)) continue;
-    if (mountsOnWall(el.shape)) {
+    if (mountsOnWall(el.shape, el.variant)) {
       const face = mountedFace(el, els);
       out.push({ el, box: face ? hungBox(el, face) : modelFloorBox(el), hung: !!face });
     } else out.push({ el, box: modelFloorBox(el), hung: false });
@@ -232,7 +245,7 @@ function wallRule(els: readonly Element[], pieces: readonly Piece[], out: FitIss
       out.push({ rule: 'wall', message: `${label(el)} stands in no wall` });
   for (const p of pieces) {
     const kind = p.el.shape;
-    if (mountsOnWall(kind)) {
+    if (mountsOnWall(kind, p.el.variant)) {
       if (!p.hung) out.push({ rule: 'wall', message: `${label(p.el)} hangs on no wall` });
       continue;
     }
@@ -433,11 +446,13 @@ function distToSegment(px: number, py: number, s: FenceSegment): number {
 
 // The cells a character's middle can stand on, a half-width clear of every wall, fence, footprint and seat.
 function walkingGrid(els: readonly Element[], pieces: readonly Piece[]): Grid {
-  setModelFootprints(pieceFacing);
+  setModelFootprints(modelFrameSpot);
   let segs: FenceSegment[];
   try {
     // A hung piece blocks where it hangs (below), not where its drawing's box stood.
-    segs = fenceSegments(els.filter((e) => !(e.type === 'shape' && mountsOnWall(e.shape))));
+    segs = fenceSegments(
+      els.filter((e) => !(e.type === 'shape' && mountsOnWall(e.shape, e.variant))),
+    );
   } finally {
     setModelFootprints(null);
   }
@@ -637,6 +652,8 @@ export const INDOOR_ONLY: ReadonlySet<string> = new Set([
   'standing-desk',
   'hot-desk',
   'sofa',
+  // The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): indoors only, like the Sofa.
+  'lounge-sofa',
   'meeting-table',
   'reception-desk',
   'bookshelf',
@@ -672,6 +689,11 @@ export const INDOOR_ONLY: ReadonlySet<string> = new Set([
   'weight-bench',
   // The Bed (docs/specs/009-elements/bed.md "Indoor only").
   'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md "Indoor only").
+  'bedside-cabinet',
+  'privacy-curtain',
+  'drip-stand',
+  'wheelchair',
 ]);
 
 // Pieces that are a small room of their own: what stands in one is indoors.

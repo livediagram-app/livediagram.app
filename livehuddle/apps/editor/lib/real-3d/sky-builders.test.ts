@@ -8,7 +8,7 @@ import { fieldCapacity, precipField } from './precip-field';
 import { nightWash } from './night-wash';
 import { flickerPhase, LAMP_LIGHT_MAX, lampLights } from './lamp-lights';
 import { festoonBulbs } from '@livehuddle/document';
-import { PANE_CORNERS, windowPanes, writePaneFades } from './window-views';
+import { PANE_CORNERS, WINDOW_VIEW_INDEX, windowPanes, writePaneFades } from './window-views';
 import { spaceWalls } from '@/lib/space-3d/space-3d-walls';
 
 const room = (id: string, x: number, y: number, w = 400, h = 300, rotation = 0) => ({
@@ -175,6 +175,40 @@ describe('the window views', () => {
     // Its wall, so it goes with that wall's cut-away.
     const wall = spaceWalls(els).find((w) => w.windowId === 'w')!;
     expect(p.walls).toEqual([wall.id]);
+  });
+
+  it('carries each window\'s View, Auto as -1, and gives See Through no quads (room-builder.md "Its View")', () => {
+    const r = room('r', 0, 0);
+    const at = (id: string, x: number, windowView?: string) => ({
+      ...createShape('window', x, 19),
+      id,
+      width: 60,
+      rotation: 0,
+      ...(windowView ? { windowView } : {}),
+    });
+    const els = [
+      r,
+      at('a', 20),
+      at('s', 100, 'sea'),
+      at('m', 180, 'mountains'),
+      at('t', 260, 'see-through'),
+    ] as Parameters<typeof spaceWalls>[0];
+    const p = windowPanes(spaceWalls(els), els);
+    expect(p.count).toBe(3 * PANE_CORNERS);
+    expect(p.views).toHaveLength(p.count);
+    const perWindow = [0, 1, 2].map((i) => p.views[i * PANE_CORNERS]);
+    expect(perWindow.sort()).toEqual(
+      [WINDOW_VIEW_INDEX.auto, WINDOW_VIEW_INDEX.sea, WINDOW_VIEW_INDEX.mountains].sort(),
+    );
+    // Every corner of a window carries its view.
+    for (let i = 0; i < 3; i++)
+      expect(new Set(p.views.subarray(i * PANE_CORNERS, (i + 1) * PANE_CORNERS)).size).toBe(1);
+    const tWall = spaceWalls(els).find((w) => w.windowId === 't')!;
+    expect(p.walls).not.toContain(tWall.id);
+    // City and Countryside pick their own rows whatever the floor.
+    const one = [r, at('c', 20, 'city')] as typeof els;
+    const city = windowPanes(spaceWalls(one), one);
+    expect(city.views[0]).toBe(WINDOW_VIEW_INDEX.city);
   });
 
   it('fades each window with its wall, writing only what changed (sky-and-weather.md)', () => {

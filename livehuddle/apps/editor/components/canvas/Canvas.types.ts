@@ -16,7 +16,7 @@ import type {
   TextRun,
 } from '@livehuddle/document';
 import type { DragMode } from '@/lib/canvas';
-import type { PendingDraw } from '@/lib/draw-mode';
+import type { PendingDraw, WallTool } from '@/lib/draw-mode';
 import type { UserPreferences } from '@/lib/user-preferences';
 import type { CanvasTool } from '@/components/palette/palette.types';
 
@@ -44,8 +44,13 @@ export type CanvasProps = {
   canResize?: (el: Element) => boolean;
   documentName: string;
   tabBackgroundPattern: BackgroundPattern;
-  // Pick the tab's floor (docs/specs/011-theme/floors.md "The Floor picker"): an Editor's alone; absent, no Floor button.
-  onSetFloor?: (floor: import('@livehuddle/document').FloorPattern | 'blank') => void;
+  // Open Space Settings (docs/specs/011-theme/space-settings.md "Where it opens"): an Editor's alone; absent, no
+  // Space Settings button. `spaceSettingsOpen` reads the button pressed while the screen is up.
+  onOpenSpaceSettings?: () => void;
+  spaceSettingsOpen?: boolean;
+  // The tab's Space Settings the 3D sky reads: a fixed weather (null: Automatic) and hour (null: the cycle).
+  tabWeather?: import('@livehuddle/document').TabWeather | null;
+  tabTimeOfDay?: number | null;
   tabBackgroundColor: string;
   tabBackgroundOpacity: number;
   // Pattern tile scale (the canvas pattern-size slider); defaults to 1.
@@ -195,8 +200,9 @@ export type CanvasProps = {
   // view-role visitors / no-R2 deployments can simply omit it; the
   // Palette's Image entry hides when missing (docs/specs/009-elements/images.md).
   onAddImage?: () => void;
-  // The Room Builder (docs/specs/009-elements/room-builder.md): arms the room-walls gesture.
-  onBeginRoomWalls?: () => void;
+  // The Room Builder (docs/specs/009-elements/room-builder.md): arms the room-walls gesture, or with `wall-line` the
+  // Wall tool's (room-builder.md "The Wall tool").
+  onBeginRoomWalls?: (tool?: WallTool) => void;
   // Draw-to-size mode. Picking a palette element
   // (docs/specs/008-canvas/canvas-and-palette.md "Placement on add") stashes the intent here; the canvas then
   // enters a drag-to-define gesture. pointer-up calls onCommitDraw with the start + end
@@ -217,6 +223,8 @@ export type CanvasProps = {
   ) => void;
   // The Room Builder's commit (docs/specs/009-elements/room-builder.md): the corners placed, closed into a room.
   onCommitRoomWalls?: (corners: { x: number; y: number }[]) => void;
+  // The Wall tool's commit (room-builder.md "The Wall tool"): one Wall from its start on a wall to its end.
+  onCommitWallLine?: (start: { x: number; y: number }, end: { x: number; y: number }) => void;
   // The user preferences (docs/specs/007-editor/user-preferences.md) the chrome reads.
   settings: UserPreferences;
   onCancelDraw: () => void;

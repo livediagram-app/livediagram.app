@@ -53,6 +53,13 @@ export const AVATAR_PALETTE_CATEGORIES = [
     description: 'How broad your character is, from Skinny to Large.',
     group: 0,
   },
+  // Owner, 2026-11-30: "I should be able to choose "Skin" color as a walk category" (avatar-mode.md "Skin").
+  {
+    id: 'skin',
+    label: 'Skin',
+    description: "Your character's skin tone, light to deep.",
+    group: 0,
+  },
   {
     id: 'status',
     label: 'Status',

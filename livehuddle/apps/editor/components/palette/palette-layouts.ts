@@ -52,7 +52,12 @@ export const SEARCH_ONLY_TILE_IDS: readonly string[] = [];
 // and a piece no group lists joins the last, so a new piece still joins by its tileGroup alone.
 // Tiles the catalogue still defines (a stored one finds its name and glyph) but no category offers: Bring Focus
 // (docs/specs/002-project-scope/not-in-livehuddle.md "Bring Focus").
-const NOT_OFFERED: ReadonlySet<string> = new Set(['tools:focus-button']);
+const NOT_OFFERED: ReadonlySet<string> = new Set([
+  'tools:focus-button',
+  // The Avatar Button (owner, 2026-11-30: "Remove Avatar Button, not needed anymore"): the Edit | Walk toggle and the
+  // Avatar Pad cover it. A stored one still works (docs/specs/009-elements/mode-button.md).
+  'tools:mode-avatar',
+]);
 
 function spaceCategoryEntry(id: string): PaletteLayoutEntry {
   const all = tilesForCategory(id).map((t) => t.id);

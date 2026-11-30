@@ -22,7 +22,7 @@ import {
   tree,
   type Box,
 } from './template-homes-parts';
-import { padAt } from './template-place-parts';
+import { hangSized, padAt } from './template-place-parts';
 
 const C_LEFT: Box = { x: 75, y: 75, w: 900, h: 725 };
 const C_RIGHT: Box = { x: besideX(C_LEFT), y: 75, w: 650, h: 725 };
@@ -182,8 +182,9 @@ const cottageUpstairs = houseFloor(
           standAt('standing-desk', 280, 400, 's'),
           standAt('desk', 600, 400, 's'),
           deskLampOn(540, 344),
-          // The Easel Whiteboard as the artist's easel, a Floor Lamp in the corner.
-          standAt('whiteboard-easel', 150, 580, 'n'),
+          // A Small Diagram Board on the left wall to sketch on (docs/specs/009-elements/app-boards.md), a Floor Lamp
+          // in the corner.
+          hangSized('diagram-board', 'w', 540, C_LEFT, 'small'),
           floorLamp(820, 600),
           against('plant', 's', 60, C_LEFT),
         ],

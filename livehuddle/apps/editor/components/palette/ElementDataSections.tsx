@@ -17,8 +17,9 @@ import {
   changesType,
   elementKindLabel,
   hasBuiltInDoorway,
+  isAppBoardShape,
   isWhiteboardShape,
-  turnsWithFacing,
+  type AppBoardKind,
 } from '@livehuddle/document';
 import { ToolsMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { MenuToolsSection } from '@liveworkspace/workbench/components/primitives/MenuToolsSection';
@@ -28,13 +29,13 @@ import { ReceptionistMenuSection } from '@/components/palette/ReceptionistMenuSe
 import { receptionistPad } from '@/lib/receptionist/receptionist-day';
 import { JukeboxMenuSection } from '@/components/palette/SocialMenuSections';
 import { ScreenMenuSection } from '@/components/palette/ScreenMenuSection';
-import { PlanBoardMenuSection } from '@/components/palette/PlanBoardMenuSection';
+import { AppBoardMenuSection } from '@/components/palette/AppBoardMenuSection';
 import { ArcadeMenuSection } from '@/components/palette/ArcadeMenuSection';
+import { WindowViewMenuSection } from '@/components/palette/WindowViewMenuSection';
 import { WhiteboardMenuSection } from '@/components/palette/WhiteboardMenuSection';
 import { PieceTypeMenuSection } from '@/components/palette/PieceTypeMenuSection';
 import {
-  // The office pieces' settings: a chair's facing and a room's doorway.
-  ChairMenuSection,
+  // The office pieces' settings: a room's name, walls and floor.
   RoomMenuSection,
   RoomFloorMenuSection,
   RoomWallsMenuSection,
@@ -42,6 +43,7 @@ import {
 import { RoomNameMenuSection } from '@/components/palette/RoomNameField';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { useContextMenuScaffold } from './useContextMenuScaffold';
+import { hasOwnSection } from './element-settings';
 
 type Scaffold = ReturnType<typeof useContextMenuScaffold>;
 
@@ -61,17 +63,11 @@ export function ElementDataSections({
   sectionProps: menuSectionProps,
   surface = 'menu',
 }: ElementDataSectionsProps) {
-  // In the element's settings dialog every section lies open: there is room, and nothing to fold away.
-  const sectionProps: typeof menuSectionProps =
-    surface === 'dialog'
-      ? () => ({ open: true, onToggle: () => {}, flush: true })
-      : menuSectionProps;
+  // One accordion in the menu and in the settings dialog alike: one section open at a time (the owner, 2026-11-30).
+  const sectionProps = menuSectionProps;
   const shapeTarget = target.type === 'shape' ? target : null;
   // Portal (docs/specs/009-elements/portal-element.md): its one setting is which portal it leads to.
   const isPortal = shapeTarget?.shape === 'portal';
-  // Every piece of furniture that turns has a facing section titled for it
-  // (docs/specs/009-elements/furniture-facing.md "Turning a placed piece").
-  const isChair = !!shapeTarget && turnsWithFacing(shapeTarget.shape);
   const retypes = !!shapeTarget && changesType(shapeTarget.shape) && !!props.onSetPieceType;
   const showTools = hasOwnSection(props, target);
   return (
@@ -118,6 +114,7 @@ export function ElementDataSections({
               target={shapeTarget}
               sectionProps={sectionProps}
               onSetWalls={props.onSetRoomWalls}
+              onSetWallLook={props.onSetRoomWallLook}
             />
           ) : null}
           {/* And its floor: its type and a floor colour (docs/specs/009-elements/office.md "Floors"). */}
@@ -127,6 +124,14 @@ export function ElementDataSections({
               sectionProps={sectionProps}
               onSetFloor={props.onSetRoomFloor}
               onSetFloorColour={props.onSetRoomFloorColour}
+            />
+          ) : null}
+          {/* A Window's View (docs/specs/009-elements/room-builder.md "Its View"). */}
+          {shapeTarget?.shape === 'window' && props.onSetWindowView ? (
+            <WindowViewMenuSection
+              target={shapeTarget}
+              sectionProps={sectionProps}
+              onSetView={props.onSetWindowView}
             />
           ) : null}
           {shapeTarget?.shape === 'stage' ? (
@@ -179,19 +184,19 @@ export function ElementDataSections({
               onCloseMenu={props.onClose}
             />
           ) : null}
-          {shapeTarget?.shape === 'plan-board' && props.onSetPlanBoardSource ? (
-            <PlanBoardMenuSection
+          {shapeTarget && isAppBoardShape(shapeTarget.shape) && props.onSetAppBoardSource ? (
+            <AppBoardMenuSection
+              kind={shapeTarget.shape}
               target={shapeTarget}
               sectionProps={sectionProps}
-              onClear={() => props.onSetPlanBoardSource!(shapeTarget.id, { kind: 'none' })}
+              onClear={() =>
+                props.onSetAppBoardSource!(
+                  shapeTarget.id,
+                  { kind: 'none' },
+                  shapeTarget.shape as AppBoardKind,
+                )
+              }
               onCloseMenu={props.onClose}
-            />
-          ) : null}
-          {isChair ? (
-            <ChairMenuSection
-              target={shapeTarget ?? undefined}
-              sectionProps={sectionProps}
-              onSetFacing={props.onSetChairFacing}
             />
           ) : null}
           {/* Portal (docs/specs/009-elements/portal-element.md) — its name, where it leads (any tab), and a
@@ -210,35 +215,5 @@ export function ElementDataSections({
         </MenuToolsSection>
       ) : null}
     </>
-  );
-}
-
-/** Whether the element has a section of its own (its row named for it): the element menu opens only when it has
- *  something to show (docs/specs/002-project-scope/not-in-livehuddle.md "Format Painter and Clear Styles"). */
-export function hasOwnSection(
-  props: EditorContextMenuProps,
-  target: EditorContextMenuProps['elements'][number],
-): boolean {
-  const shapeTarget = target.type === 'shape' ? target : null;
-  const isPortal = shapeTarget?.shape === 'portal';
-  const isChair = !!shapeTarget && turnsWithFacing(shapeTarget.shape);
-  // A Door's, Rug's, Corridor's or Meeting Table's type (docs/specs/009-elements/office.md "A piece's type").
-  const retypes = !!shapeTarget && changesType(shapeTarget.shape) && !!props.onSetPieceType;
-  // The kind-specific controls fold behind one row named for the element (canvas-and-palette.md "An element's own
-  // settings open in a dialog"), so a piece's menu doesn't grow a band of bespoke rows.
-  return (
-    isPortal ||
-    isChair ||
-    retypes ||
-    (!!shapeTarget && hasBuiltInDoorway(shapeTarget)) ||
-    // Every room's Walls, Solid or Glass (docs/specs/009-elements/office.md "Glass walls").
-    shapeTarget?.shape === 'room' ||
-    shapeTarget?.shape === 'stage' ||
-    (shapeTarget?.shape === 'avatar-pad' && !!props.onSetPadReceptionist) ||
-    (shapeTarget?.shape === 'screen' && !!props.onSetScreenSource) ||
-    (shapeTarget?.shape === 'plan-board' && !!props.onSetPlanBoardSource) ||
-    shapeTarget?.shape === 'jukebox' ||
-    (shapeTarget?.shape === 'arcade-machine' && !!props.onClearArcadeScores) ||
-    (!!shapeTarget && isWhiteboardShape(shapeTarget.shape))
   );
 }

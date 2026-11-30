@@ -82,9 +82,9 @@ describe('the Virtual Office, immersive', () => {
     );
     expect(inRoom(k, 'Focus Room')).not.toContain('jukebox');
   });
-  it('gives the Meeting Room a Whiteboard and a Clock, the Kitchen a Calendar Wall, the Focus Room its lamps', () => {
+  it('gives the Meeting Room a Diagram Board and a Clock, the Kitchen a Calendar Wall, the Focus Room its lamps', () => {
     expect(inRoom(k, 'Meeting Room')).toEqual(
-      expect.arrayContaining(['whiteboard', 'world-clock']),
+      expect.arrayContaining(['diagram-board', 'world-clock']),
     );
     expect(inRoom(k, 'Kitchen')).toEqual(expect.arrayContaining(['calendar-wall', 'fish-tank']));
     expect(inRoom(k, 'Focus Room')).toEqual(expect.arrayContaining(['desk-lamp', 'focus-light']));
@@ -118,22 +118,22 @@ describe('the Coworking Space, immersive', () => {
       'umbrella-stand',
       'calendar-wall',
       'reading-nook',
-      'whiteboard-easel',
+      'diagram-board',
     ])
       expect(count(k, kind), kind).toBeGreaterThanOrEqual(1);
     expect(count(k, 'poster')).toBe(4);
     expect(count(k, 'rug', 'kilim')).toBe(1);
     expect(count(k, 'floor-lamp')).toBe(2);
-    expect(inRoom(k, 'Meeting Room')).toContain('whiteboard-easel');
+    expect(inRoom(k, 'Meeting Room')).toContain('diagram-board');
   });
 });
 
 describe('the Team Pod, immersive', () => {
   const k = 'team-pod';
-  it('stands up at a Plan Board, sketches on a Whiteboard, and lights each desk', () => {
+  it('stands up at a Plan Board, sketches on a Diagram Board, and lights each desk', () => {
     const pod = inRoom(k, 'Team Pod');
     expect(tally(pod, 'plan-board')).toBe(1);
-    expect(tally(pod, 'whiteboard')).toBe(1);
+    expect(tally(pod, 'diagram-board')).toBe(1);
     expect(tally(pod, 'focus-light')).toBe(4);
     expect(tally(pod, 'floor-lamp')).toBe(1);
     expect(tally(pod, 'poster')).toBe(2);
@@ -187,13 +187,13 @@ describe('the Focus Library, immersive', () => {
 
 describe('the Interview Suite, immersive', () => {
   const k = 'interview-suite';
-  it('gives each interview room a Whiteboard and a Timer, and the Debrief Room room to grow', () => {
+  it('gives each interview room a Diagram Board and a Timer, and the Debrief Room room to grow', () => {
     for (const room of ['Interview 1', 'Interview 2']) {
-      expect(tally(inRoom(k, room), 'whiteboard'), room).toBe(1);
+      expect(tally(inRoom(k, room), 'diagram-board'), room).toBe(1);
       expect(tally(inRoom(k, room), 'timer'), room).toBe(1);
     }
     expect(inRoom(k, 'Interview 1')).toContain('water-cooler');
-    expect(inRoom(k, 'Debrief Room')).toContain('whiteboard');
+    expect(inRoom(k, 'Debrief Room')).toContain('diagram-board');
     const rooms = shapes(k).filter((e) => e.shape === 'room');
     const width = (label: string) => rooms.find((r) => r.label === label)!.width;
     expect(width('Debrief Room')).toBeGreaterThan(width('Interview 1') * 1.15);
@@ -211,12 +211,10 @@ describe('the Client Lounge, immersive', () => {
   const k = 'client-lounge';
   it('dresses every room for the client', () => {
     expect(inRoom(k, 'Boardroom')).toEqual(
-      expect.arrayContaining(['whiteboard', 'drinks-cabinet']),
+      expect.arrayContaining(['diagram-board', 'drinks-cabinet']),
     );
     expect(lampsIn(k, 'Boardroom')).toBe(2);
-    expect(inRoom(k, 'Pitch Room')).toEqual(
-      expect.arrayContaining(['whiteboard-easel', 'plan-board']),
-    );
+    expect(inRoom(k, 'Pitch Room')).toEqual(expect.arrayContaining(['plan-board']));
     expect(inRoom(k, 'Quiet Room')).toEqual(expect.arrayContaining(['reading-nook', 'floor-lamp']));
   });
   it('lounges on Persian Rugs by a Fish Tank and the portfolio, lit by seven Floor Lamps', () => {
@@ -230,9 +228,9 @@ describe('the Client Lounge, immersive', () => {
 
 describe('the Document Room, immersive', () => {
   const k = 'document-room';
-  it('keeps its Screen the hero, with a Whiteboard, a Clock, two Floor Lamps and a Bordered Rug', () => {
+  it('keeps its Screen the hero, with a Diagram Board, a Clock, two Floor Lamps and a Bordered Rug', () => {
     expect(count(k, 'screen')).toBe(1);
-    expect(count(k, 'whiteboard')).toBe(1);
+    expect(count(k, 'diagram-board', 'small')).toBe(1);
     expect(count(k, 'world-clock')).toBe(1);
     expect(count(k, 'floor-lamp')).toBe(2);
     expect(count(k, 'rug', 'bordered')).toBe(1);

@@ -1,12 +1,13 @@
 // Real 3D's pieces (docs/specs/008-canvas/3d-engine.md "Block models"): where a piece's model stands. A model is
 // built facing the default camera ('n': its front, where a sitter faces, toward +y) in a box `W` across and `D`
 // deep, centred on the origin; the frame turns it to the piece's facing and its turn on the plan and stands it on
-// the piece's box. Built only from the board, never from a camera, so every viewer sees it in the same place.
-// Pure: no three.js, no DOM.
+// the piece's box. On its side the frame keeps the piece's front-on size and proportions inside its box
+// (@livehuddle/document's modelFrame; 3d-engine.md "A turned piece is the same piece, turned"). Built only from the
+// board, never from a camera, so every viewer sees it in the same place. Pure: no three.js, no DOM.
 
 import { footprintFractions } from '@livehuddle/avatar/office-geometry';
 import type { SeatFacing } from '@livehuddle/avatar/facing';
-import { pieceFacing } from '@livehuddle/document';
+import { modelFrame } from '@livehuddle/document';
 
 const QUARTER: Record<SeatFacing, number> = { n: 0, e: 1, s: 2, w: 3 };
 
@@ -19,10 +20,11 @@ export type PieceBox = {
   height: number;
   rotation?: number;
   chairFacing?: SeatFacing;
+  variant?: unknown;
 };
 
 export type PieceFrame = {
-  /** The box's middle on the canvas. */
+  /** The frame's middle on the canvas: the box's, but for a turned piece whose model stands back in its box. */
   cx: number;
   cy: number;
   /** Clockwise turn on the screen, in radians, from the model's frame to the canvas. */
@@ -36,11 +38,8 @@ export type PieceFrame = {
 };
 
 export function pieceFrame(el: PieceBox): PieceFrame {
-  const facing = pieceFacing(el);
+  const { facing, W, D, ox, oy } = modelFrame(el);
   const q = QUARTER[facing];
-  const across = q % 2 === 1;
-  const W = across ? el.height : el.width;
-  const D = across ? el.width : el.height;
   const fr = footprintFractions(el.shape, 'n');
   let foot = { x0: -W / 2, y0: -D / 2, x1: W / 2, y1: D / 2 };
   if (fr.length > 0) {
@@ -57,10 +56,14 @@ export function pieceFrame(el: PieceBox): PieceFrame {
     foot = { x0: (x0 - 0.5) * W, y0: (y0 - 0.5) * D, x1: (x1 - 0.5) * W, y1: (y1 - 0.5) * D };
   }
   const turn = (((el.rotation ?? 0) % 360) + 360) % 360;
+  const yaw = ((q * 90 + turn) * Math.PI) / 180;
+  // The frame's middle, off the box's middle where its model stands back in its box (modelFrame).
+  const c = Math.cos(yaw);
+  const s = Math.sin(yaw);
   return {
-    cx: el.x + el.width / 2,
-    cy: el.y + el.height / 2,
-    yaw: ((q * 90 + turn) * Math.PI) / 180,
+    cx: el.x + el.width / 2 + (ox === 0 && oy === 0 ? 0 : ox * c - oy * s),
+    cy: el.y + el.height / 2 + (ox === 0 && oy === 0 ? 0 : ox * s + oy * c),
+    yaw,
     W,
     D,
     foot,

@@ -9,8 +9,10 @@ import {
   GLASS_WALL,
   glassRoomArt,
   ROOM_WALL,
+  SEE_THROUGH_OPACITY,
   WINDOW_LIGHT,
   windowArt,
+  windowPaneLook,
   type BackWallDoor,
   type ShapeElement,
 } from '@livehuddle/document';
@@ -45,6 +47,8 @@ export function WindowView({
   const surface = useCanvasSurface();
   const light = WINDOW_LIGHT[surface === 'dark' ? 'dark' : 'light'];
   const gradient = svgId('lh-window-light', useId());
+  // Its View (room-builder.md "Its View"): today's glass on Auto, a scene's sky and land, or clearer glass.
+  const look = windowPaneLook(art.pane, element.windowView);
   return (
     <div className={`pointer-events-none absolute inset-0 ${animClass ?? ''}`}>
       <svg
@@ -86,10 +90,27 @@ export function WindowView({
             width={art.pane.w}
             height={art.pane.h}
             fill={stroke}
-            fillOpacity={GLASS_OPACITY}
+            fillOpacity={look.kind === 'clear' ? SEE_THROUGH_OPACITY : GLASS_OPACITY}
             stroke={stroke}
             strokeWidth={FURNITURE_RAIL_STROKE}
           />
+          {look.kind === 'scene' ? (
+            <g data-window-view={element.windowView}>
+              {[look.sky, look.land].map((b) => (
+                <rect key={b.y} x={b.x} y={b.y} width={b.w} height={b.h} fill={b.fill} />
+              ))}
+            </g>
+          ) : null}
+          {look.kind === 'clear' ? (
+            <path
+              d={look.glint}
+              stroke="#ffffff"
+              strokeOpacity={0.8}
+              strokeWidth={FURNITURE_RAIL_STROKE}
+              strokeLinecap="round"
+              data-window-view="see-through"
+            />
+          ) : null}
           <path d={art.mullion} stroke={stroke} strokeWidth={FURNITURE_RAIL_STROKE} />
           <rect
             x={art.sill.x}

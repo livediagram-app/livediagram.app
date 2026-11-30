@@ -22,6 +22,7 @@ import { roomPresetCompanions } from './room-presets';
 import { outlineNameAlign, roomPresetDoorAt } from './room-preset-shapes';
 import { corridorShape, corridorWalls } from './piece-variants';
 import { hungPiecesFollowRooms } from './wall-pieces-follow';
+import { wallLineWalls } from '@livehuddle/avatar/wall-line';
 
 export { snap45, pointInPolygon, polygonArea } from '@livehuddle/avatar/room-outline';
 
@@ -88,18 +89,25 @@ export function createOutlinedRoom(corners: readonly OutlinePoint[]): ShapeEleme
   };
 }
 
-/** Whether an element has walls a Door stands on: a Room, or a Corridor (docs/specs/009-elements/corridor.md). */
+/**
+ * Whether an element has walls a Door stands on: a Room, a Corridor (docs/specs/009-elements/corridor.md) or a drawn
+ * Wall (room-builder.md "Wall").
+ */
 function isWalled(el: Element): el is ShapeElement {
-  return el.type === 'shape' && (el.shape === 'room' || el.shape === 'corridor');
+  return (
+    el.type === 'shape' && (el.shape === 'room' || el.shape === 'corridor' || el.shape === 'wall')
+  );
 }
 
-// A room's or a corridor's walls, uncut by any door, turned with the piece (office.md "A Room turns").
+// A room's or a corridor's walls, uncut by any door, turned with the piece (office.md "A Room turns"); a drawn Wall's
+// one run.
 function wallLines(el: ShapeElement) {
   if (el.shape === 'corridor') return corridorWalls(el);
+  if (el.shape === 'wall') return wallLineWalls(el);
   return roomWalls(el);
 }
 
-/** Every room's and corridor's walls, uncut, with the piece each belongs to. */
+/** Every room's, corridor's and drawn Wall's walls, uncut, with the piece each belongs to. */
 export function wallsOf(elements: readonly Element[]) {
   const out: { room: ShapeElement; a: OutlinePoint; b: OutlinePoint }[] = [];
   for (const el of elements) {
@@ -122,6 +130,8 @@ export function isWallPiece(el: Element): el is ShapeElement {
  * floor, each turned by the piece's rotation (corridor.md "It turns", office.md "A Room turns").
  */
 export function onFloorOf(piece: ShapeElement, canvasPoint: OutlinePoint): boolean {
+  // A drawn Wall (room-builder.md "Wall") has no floor.
+  if (piece.shape === 'wall') return false;
   const turn = (-(piece.rotation ?? 0) * Math.PI) / 180;
   const cx = piece.x + piece.width / 2;
   const cy = piece.y + piece.height / 2;
@@ -150,6 +160,8 @@ const INSIDE_PROBE = ROOM_WALL / 2 + 4;
  * other way.
  */
 export function facingInside(piece: ShapeElement, at: OutlinePoint, angle: number): number {
+  // A drawn Wall has no inside: a Window in it faces the way the wall's angle gives (room-builder.md "Wall").
+  if (piece.shape === 'wall') return angle;
   const r = (angle * Math.PI) / 180;
   const probe = { x: at.x - Math.sin(r) * INSIDE_PROBE, y: at.y + Math.cos(r) * INSIDE_PROBE };
   return onFloorOf(piece, probe) ? angle : (angle + 180) % 360;
@@ -369,6 +381,7 @@ function presetDoor(room: ShapeElement, variant: string | undefined): ShapeEleme
 // custom room's outline walls, a corridor's runs).
 function wholeWalls(room: ShapeElement) {
   if (room.shape === 'corridor') return corridorWalls(room);
+  if (room.shape === 'wall') return wallLineWalls(room);
   return isOutlinedRoom(room)
     ? roomWalls(room)
     : roomWalls({ ...room, roomDoor: 'none', roomOutline: undefined });

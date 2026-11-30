@@ -1,7 +1,7 @@
 import { headlineCase, isUntitledName, titleCase } from '@livehuddle/api-schema';
 import { UNTITLED_DOCUMENT_NAME, isUntitledDocumentName } from './legacy-untitled';
 
-// The catalogue (docs/specs/007-editor/templates-by-mode.md "The catalogue"): Blank Space and the forty Spaces, every
+// The catalogue (docs/specs/007-editor/templates-by-mode.md "The catalogue"): Blank Space and the forty-one Spaces, every
 // one opening on a meeting board. livehuddle is for meeting in Spaces; the retrospectives, workshops, planning and
 // strategy boards and the quizzes and games are livediagram's (docs/specs/002-project-scope/not-in-livehuddle.md).
 export type TemplateKind =
@@ -61,7 +61,9 @@ export type TemplateKind =
   | 'celebration-hall'
   | 'riverside-town'
   | 'mountain-lodge'
-  | 'career-fair';
+  | 'career-fair'
+  // A hospital ward a clinical team meets in (the owner, 2026-11-30; new-space-templates.md "Hospital").
+  | 'hospital';
 
 export type TemplateDescriptor = {
   kind: TemplateKind;
@@ -368,6 +370,13 @@ export const TEMPLATES: TemplateDescriptor[] = [
     title: 'Career Fair',
     description:
       'A careers day: employer booths in rows, an info desk, a row of interview rooms and a waiting lounge.',
+    extra: true,
+  },
+  {
+    kind: 'hospital',
+    title: 'Hospital',
+    description:
+      'A ward to meet on: a reception and waiting area, a nurses’ station, four patient rooms, a consultation room and a staff room.',
     extra: true,
   },
 ];

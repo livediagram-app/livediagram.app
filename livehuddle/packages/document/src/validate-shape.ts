@@ -9,6 +9,12 @@
 
 import { isRoomDoor, isStageSpeakers } from './office';
 import { isRoomFloor } from './room-floors';
+import {
+  isRoomWallPaint,
+  isRoomWallpaper,
+  ROOM_WALL_PAINT_IDS,
+  ROOM_WALLPAPERS,
+} from './room-wall-look';
 import { isPieceVariant, PIECE_VARIANT_MAX } from './piece-variants';
 import {
   CLOCK_LABEL_MAX,
@@ -19,6 +25,7 @@ import {
   NOTE_TEXT_MAX,
   NOTES_MAX,
 } from './office-social';
+import { isWindowView, WINDOW_VIEWS } from './window-view';
 import { isScreenUrl, SCREEN_URL_MAX } from './meeting-pieces';
 import { isImageCredit } from '@liveworkspace/model-core/image-credit';
 import { isPosterImageId, POSTER_IMAGE_ID_MAX } from './poster';
@@ -27,7 +34,12 @@ import { ARCADE_NAME_MAX, ARCADE_SCORES_MAX, isArcadeScores } from './arcade-sco
 import { isPiecePlay } from './piece-play';
 import { GATHERING_KINDS } from './gathering-kinds';
 import { BOARD_MARKS_MAX, BOARD_POINTS_MAX, isWhiteboardMarks } from './whiteboard-marks';
-import { isRoomOutline, ROOM_OUTLINE_MAX, ROOM_OUTLINE_MIN } from './room-outline-field';
+import {
+  isRoomOutline,
+  isWallEnds,
+  ROOM_OUTLINE_MAX,
+  ROOM_OUTLINE_MIN,
+} from './room-outline-field';
 import { SELECTION_MODES, isSelectionMode } from './selection-mode';
 import { isChairFacing } from './collab-shapes';
 import {
@@ -52,9 +64,21 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     rule: 'a room floor (boards, tiles, carpet, stone or concrete)',
   },
   {
+    field: 'wallPaint',
+    valid: isRoomWallPaint,
+    rule: oneOfRule(ROOM_WALL_PAINT_IDS),
+  },
+  { field: 'wallpaper', valid: isRoomWallpaper, rule: oneOfRule(ROOM_WALLPAPERS) },
+  {
     field: 'roomOutline',
     valid: isRoomOutline,
     rule: `a room outline (${ROOM_OUTLINE_MIN} to ${ROOM_OUTLINE_MAX} corners, each x and y from 0 to 1)`,
+  },
+  // A drawn Wall's two ends (docs/specs/009-elements/room-builder.md "Wall").
+  {
+    field: 'wallEnds',
+    valid: isWallEnds,
+    rule: "a wall's two ends (each x and y from 0 to 1)",
   },
   {
     field: 'stageSpeakers',
@@ -83,6 +107,12 @@ const SHAPE_FIELD_CHECKS: readonly FieldCheck[] = [
     field: 'jukeboxSource',
     valid: isJukeboxSource,
     rule: 'a built-in tune or an https audio address',
+  },
+  // A Window's View (docs/specs/009-elements/room-builder.md "Its View").
+  {
+    field: 'windowView',
+    valid: isWindowView,
+    rule: oneOfRule(WINDOW_VIEWS),
   },
   // A Timer's or Stopwatch's clock (docs/specs/009-elements/timer-and-stopwatch.md "The state").
   {

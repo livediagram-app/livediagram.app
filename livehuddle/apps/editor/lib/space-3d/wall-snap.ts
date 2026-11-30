@@ -27,7 +27,7 @@ const HALF: Partial<Record<SpaceWall['kind'], number>> = {
 type Box = { x: number; y: number; width: number; height: number };
 type Point = { x: number; y: number };
 
-/** The unturned box a wall belongs to (a Room's, a Corridor's, a Pod's), or null (a fence, a turned room). */
+/** The unturned box a wall belongs to (a Room's, a Corridor's, a Pod's), or null (a fence, a drawn Wall, a turned room). */
 function ownerBox(elements: readonly Element[], id: string): Box | null {
   const el = elements.find((e) => e.id === id);
   if (
@@ -35,7 +35,9 @@ function ownerBox(elements: readonly Element[], id: string): Box | null {
     el.type !== 'shape' ||
     el.rotation ||
     el.shape === 'fence' ||
-    el.shape === 'garden-fence'
+    el.shape === 'garden-fence' ||
+    // A drawn Wall (room-builder.md "Wall") has no inside, as a fence has none: either face.
+    el.shape === 'wall'
   )
     return null;
   return { x: el.x, y: el.y, width: el.width, height: el.height };
@@ -77,7 +79,7 @@ export function wallSnap(
   threshold = WALL_SNAP_PX,
   viewer: Point | null = null,
   opts: {
-    // The piece, for where its model's back stands in its box (document's model-back.ts): that, not the box's edge,
+    // The piece, for where its model's back stands in its box (document's model-frame.ts): that, not the box's edge,
     // goes on the face.
     piece?: { shape: string; chairFacing?: 'n' | 'e' | 's' | 'w'; width: number; height: number };
     // The box as it stands now: a face it is flush on holds it to WALL_RELEASE_PX.

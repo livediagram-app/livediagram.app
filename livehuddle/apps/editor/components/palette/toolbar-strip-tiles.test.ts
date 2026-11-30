@@ -45,7 +45,7 @@ describe('stripTilesFor', () => {
   });
 
   it("shows the tiles a mode's layout hands it, in the layout's order", () => {
-    const [a, b] = tilesForCategory('collab-amenities');
+    const [a, b] = tilesForCategory('collab-home');
     const strip = stripTilesFor('popular', { hasImage: true, tiles: [b!, a!] });
     expect(strip.tiles.map((t) => t.id)).toEqual([b!.id, a!.id]);
     expect(strip.hasMore).toBe(false);
@@ -53,24 +53,24 @@ describe('stripTilesFor', () => {
 
   // docs/specs/007-editor/toolbar-layout.md: using a tile never reorders the strip.
   it('keeps the category\u2019s own order, the first tiles on the strip and the rest behind More', () => {
-    const own = tilesForCategory('collab-amenities').map((t) => t.id);
-    const strip = stripTilesFor('collab-amenities', NONE);
+    const own = tilesForCategory('collab-home').map((t) => t.id);
+    const strip = stripTilesFor('collab-home', NONE);
     expect(strip.hasMore).toBe(true);
     expect(strip.tiles.map((t) => t.id)).toEqual(own.slice(0, strip.tiles.length));
   });
 
   // "Fixed dividers": each category's groups, between the tiles shown.
-  it('divides Perks into its groups', () => {
-    // Office fills the strip (its last tile, the Fish Tank, is behind More), so no divider ends the strip; the
-    // flyout divides Perks into its groups.
-    const perks = stripTilesFor('collab-amenities', NONE);
-    expect(perks.tiles.map((t) => t.id)).toContain('tools:umbrella-stand');
-    expect([...perks.dividersAfter]).not.toContain(perks.tiles[perks.tiles.length - 1]!.id);
+  it('divides Home into its groups', () => {
+    // The Lounge fills the strip (its last pieces are behind More), so no divider ends the strip; the flyout
+    // divides Home into its groups.
+    const home = stripTilesFor('collab-home', NONE);
+    expect(home.tiles.map((t) => t.id)).toContain('tools:bean-bag');
+    expect([...home.dividersAfter]).not.toContain(home.tiles[home.tiles.length - 1]!.id);
   });
 
   it('gives a divided category one tile less when it overflows, to make room', () => {
-    // Perks' tiles with a divider inside the strip (its Office group alone now fills the strip, so one is made).
-    const tiles = tilesForCategory('collab-amenities').map((t, i) =>
+    // Home's tiles with a divider inside the strip (its Lounge alone fills the strip, so one is made).
+    const tiles = tilesForCategory('collab-home').map((t, i) =>
       i === 3 ? { ...t, dividerAfter: true as const } : { ...t, dividerAfter: undefined },
     );
     const divided = stripTilesFor('popular', { ...NONE, tiles });
@@ -80,7 +80,7 @@ describe('stripTilesFor', () => {
 
   it('spends part-tile slack on a divider rather than a whole tile', () => {
     // Seven tiles that divide after the second: with room for 6.26 tiles, six tiles and that divider (6.2) fit.
-    const seven = tilesForCategory('collab-amenities').slice(0, 7);
+    const seven = tilesForCategory('collab-home').slice(0, 7);
     const divided = seven.map((t, i) => (i === 1 ? { ...t, dividerAfter: true as const } : t));
     const roomy = stripTilesFor('popular', { ...NONE, tiles: divided, limit: 6.26 });
     expect(roomy.tiles).toHaveLength(6);

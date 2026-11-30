@@ -304,13 +304,40 @@ export const SCREENS_OPENED = chart(
   { types: ['ScreenOpen'] },
 );
 
-// A Plan Board opened large (docs/specs/009-elements/team-pieces.md "Plan Board"): one per press, never per update.
+// An app board opened large (docs/specs/009-elements/app-boards.md "Telemetry"): one per press, never per update,
+// every app's board together.
 export const PLAN_BOARDS_OPENED = chart(
   'Canvas',
   'Used',
-  'Plan Boards Opened',
-  "A Plan Board on a Space's wall opened large to read its plan.",
-  { types: ['PlanBoardOpen'] },
+  'App Boards Opened',
+  "A Diagram, Plan, Docs, Design or Knowledge Board on a Space's wall opened large to read its file.",
+  {
+    types: [
+      'DiagramBoardOpen',
+      'PlanBoardOpen',
+      'DocsBoardOpen',
+      'DesignBoardOpen',
+      'KnowledgeBoardOpen',
+    ],
+  },
+);
+
+// New <File> pressed in an app board's dialog (app-boards.md "Choosing what it shows"): the app's New flow opened.
+export const BOARD_NEW_FILES = chart(
+  'Canvas',
+  'Used',
+  'Board New Files',
+  "New Canvas, New Plan and the rest pressed in a board's dialog, opening the app's New flow in this Space's place.",
+  { types: ['BoardNewFile'] },
+);
+
+// An idle app board pressed by an Editor (app-boards.md "The face"): its dialog opened to make or attach a file.
+export const BOARD_CHOOSES = chart(
+  'Canvas',
+  'Used',
+  'Board Chooses',
+  'An Editor pressing a board with no file, opening its dialog to make a new file or attach one they have.',
+  { types: ['BoardChoose'] },
 );
 
 // Avatar Pad arrivals (docs/specs/009-elements/avatar-pad.md "Telemetry"): an entry into Avatar mode that started on a
@@ -405,6 +432,8 @@ export const IN_THE_SPACE: MetricStack = {
     WHITEBOARD_EXPORTS,
     SCREENS_OPENED,
     PLAN_BOARDS_OPENED,
+    BOARD_NEW_FILES,
+    BOARD_CHOOSES,
   ],
 };
 
@@ -522,6 +551,12 @@ export const SHARE_OPENED = opened(
   (t) => t === 'Share' || t === 'Collaborators' || t === 'Attendance',
 );
 
+export const SPACE_SETTINGS_OPENED = opened(
+  'Space Settings Opened',
+  'Space Settings opened from the tab menu or the bottom-right button: a tab’s floor, weather and night and day.',
+  (t) => t === 'SpaceSettings',
+);
+
 export const HELP_FROM_EDITOR = opened(
   'Help from the Editor',
   'A help article opened from inside the editor.',
@@ -602,6 +637,7 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SWITCHED,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
+    SPACE_SETTINGS_OPENED,
     HELP_FROM_EDITOR,
     SHORTCUTS_OPENED,
     AUTOMATIONS_OPENED,

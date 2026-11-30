@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createShape, turnPiece, type Element, type ShapeElement } from '@livehuddle/document';
-import { keepInRooms, modelExtent, settleReleased } from './room-clamp';
+import { freeHungSpots, keepInRooms, modelExtent, settleReleased } from './room-clamp';
 import { wallSnap } from './wall-snap';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
@@ -105,5 +105,26 @@ describe('settleReleased', () => {
   it('returns the same array when nothing moves', () => {
     const els = [room, at('desk', 'desk', 200, 200)];
     expect(settleReleased(els, new Set(['desk']))).toBe(els);
+  });
+});
+
+// A drag tick (useEditorDrag): only the dragged wall pieces slide off another, and furniture is left where it is
+// (the owner, 2026-11-30: a dragged Clock hid inside a Room Sign until it was let go).
+describe('freeHungSpots', () => {
+  it('slides a dragged wall piece off another on its wall, leaving the rest alone', () => {
+    const a = at('poster', 'a', 100, 4, { width: 80, height: 28 });
+    const b = at('poster', 'b', 120, 4, { width: 80, height: 28 });
+    const desk = at('desk', 'desk', 560, 200);
+    const out = freeHungSpots([room, a, desk, b], new Set(['b', 'desk']));
+    expect(find(out, 'b').x).toBe(192);
+    expect(find(out, 'a')).toBe(a);
+    // Furniture is not its to keep in: the desk past the wall stays where the drag put it.
+    expect(find(out, 'desk')).toBe(desk);
+  });
+
+  it('returns the same array when no dragged wall piece overlaps another', () => {
+    const els = [room, at('poster', 'a', 100, 4, { width: 80, height: 28 })];
+    expect(freeHungSpots(els, new Set(['a']))).toBe(els);
+    expect(freeHungSpots(els, new Set())).toBe(els);
   });
 });

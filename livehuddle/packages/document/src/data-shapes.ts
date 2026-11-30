@@ -8,6 +8,7 @@
 import type { ShapeKind } from './index';
 import { isGatheringShape } from './gathering-kinds';
 import { isTeamUtilityShape } from './team-utility-kinds';
+import { isCareShape } from './care-kinds';
 import { isWhiteboardShape } from './whiteboard-kinds';
 
 // The "self-drawing" shape kinds: the sticker and the Space pieces. They render their own bespoke
@@ -66,6 +67,7 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'dartboard' ||
     kind === 'vending-machine' ||
     kind === 'bean-bag' ||
+    kind === 'lounge-sofa' ||
     kind === 'reading-nook' ||
     kind === 'printer' ||
     kind === 'copier' ||
@@ -91,6 +93,8 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'bollard-light' ||
     kind === 'lantern' ||
     kind === 'garden-torch' ||
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+    kind === 'cubicle-divider' ||
     kind === 'pillar' ||
     kind === 'column' ||
     kind === 'car-park' ||
@@ -108,6 +112,8 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'reception-desk' ||
     // The Bed (docs/specs/009-elements/bed.md).
     kind === 'bed' ||
+    // The care pieces (docs/specs/009-elements/care-pieces.md) have nothing to write on.
+    isCareShape(kind) ||
     // The team pieces (docs/specs/009-elements/team-pieces.md).
     kind === 'calendar-wall' ||
     kind === 'suggestion-box' ||
@@ -124,6 +130,8 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'door' ||
     // A window (room-builder.md "Window") is glass in a wall.
     kind === 'window' ||
+    // A Wall (room-builder.md "Wall") is plaster or glass, with nothing on it.
+    kind === 'wall' ||
     // The Directory (docs/specs/009-elements/directory.md) draws its own words; an Elevator keeps its name.
     kind === 'directory' ||
     // Stairs (docs/specs/009-elements/stairs.md) carry no name.

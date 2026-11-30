@@ -34,19 +34,19 @@ The unit of value is the group in the room.
 
 ## What it does
 
-- Spaces: 41 templates (Blank Space, offices such as the Virtual Office, Team
+- Spaces: 42 templates (Blank Space, offices such as the Virtual Office, Team
   Pod, Sprint Studio, Onboarding Centre, Interview Suite and Client Lounge,
   events such as the All-Hands Hall, Networking Mixer, Career Fair, Classroom
   and Hackathon Hall, the Celebration Hall, the Campus templates (Company
   Campus, Startup HQ, School Quad, Co-working Tower, Riverside Town), the
   Mountain Lodge, the Venues (Conference Venue, Hotel and
-  Suites, Music Hall, Festival Field), the Games Rooms (Arcade Lounge, Games Night Den, Sports
+  Suites, Music Hall, Festival Field, Hospital), the Games Rooms (Arcade Lounge, Games Night Den, Sports
   Bar), the Homes (Family House, City Townhouse, Country Cottage), Expo Hall,
   Beach Offsite, bars, gardens and more), many with several floors, and
   pieces to build more: rooms with real doors, walls, desks,
   chairs, sofas, meeting tables, rugs, plants, bookshelves, a water cooler, a
   coffee machine, portals between rooms and tabs, fences and Avatar Pads.
-- Avatar mode: a 3D character per person with outfits, hairstyles, hair colours and builds, a status worn on the
+- Avatar mode: a 3D character per person with outfits, hairstyles, hair colours, builds and skin tones, a status worn on the
   character (eleven, from Available and Focusing's headphones to Out to Lunch's
   sandwich and Angry's steaming ears), speech bubbles, five moves (jumping jacks,
   wave, spin, cheer, dance) and Follow to go wherever a teammate goes.

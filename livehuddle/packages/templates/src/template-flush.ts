@@ -55,7 +55,7 @@ export function gapToWall(el: ShapeElement, walls: ReturnType<typeof wallsOf>): 
 // What a move back to the wall may pass over: floors, the wall's own pieces, and what hangs on a wall.
 const PASSES = new Set(['door', 'window', 'room-sign', 'sticker', 'stairs']);
 const passes = (el: ShapeElement) =>
-  isFloorShape(el.shape) || PASSES.has(el.shape) || mountsOnWall(el.shape);
+  isFloorShape(el.shape) || PASSES.has(el.shape) || mountsOnWall(el.shape, el.variant);
 
 /**
  * Every standing wall piece moved straight back onto the face of the wall behind it, whatever stands on its worktop

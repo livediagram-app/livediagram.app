@@ -15,7 +15,17 @@ const FOUR: T[] = [
   { id: 'd', elements: [] },
 ];
 
-function setup({ canApply = true, loaded = ['a', 'b', 'c'], start = FOUR } = {}) {
+function setup({
+  canApply = true,
+  loaded = ['a', 'b', 'c'],
+  start = FOUR,
+  message,
+}: {
+  canApply?: boolean;
+  loaded?: string[];
+  start?: T[];
+  message?: (outcome: { styled: number }, source: string | null) => string;
+} = {}) {
   const notify = vi.fn();
   const onApplied = vi.fn();
   const loadAllTabs = vi.fn(async () => {});
@@ -34,6 +44,7 @@ function setup({ canApply = true, loaded = ['a', 'b', 'c'], start = FOUR } = {})
       restyle: (t, s) => ({ ...t, theme: s.theme }),
       notify,
       onApplied,
+      ...(message ? { message } : {}),
     });
     return { tabs, ...hook };
   });
@@ -59,6 +70,16 @@ describe('useApplyStyleToAllTabs', () => {
     );
     expect(onApplied).toHaveBeenCalledTimes(1);
     expect(result.current.applying).toBe(false);
+  });
+
+  it("says it in the editor's own words when it gives them", async () => {
+    const { result, notify } = setup({
+      message: ({ styled }, source) => `Copied ${source ?? 'this'} to ${styled}.`,
+    });
+    await act(async () => {
+      await result.current.applyToAllTabs();
+    });
+    expect(notify).toHaveBeenCalledWith('Copied this to 1.');
   });
 
   it('does nothing for anyone but an Editor of the whole document', async () => {

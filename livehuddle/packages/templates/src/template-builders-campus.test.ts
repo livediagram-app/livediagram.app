@@ -69,7 +69,7 @@ const doorBox = (d: Shape): Box =>
     : d;
 
 // What each site promises on its first tab: a Stage, a bar, a lawn.
-const SITES: Record<string, { stage: boolean; lawn: boolean }> = {
+const SITES: Record<string, { stage: boolean; lawn: boolean; bar?: false }> = {
   'company-campus': { stage: true, lawn: true },
   'conference-venue': { stage: true, lawn: true },
   'startup-hq': { stage: true, lawn: true },
@@ -79,9 +79,12 @@ const SITES: Record<string, { stage: boolean; lawn: boolean }> = {
   'music-hall': { stage: true, lawn: false },
   'festival-field': { stage: true, lawn: true },
   'riverside-town': { stage: true, lawn: true },
+  // A ward has no stage and no bar: its Reception has a coffee point, not a bar of bottles (new-space-templates.md
+  // "Hospital").
+  hospital: { stage: false, lawn: true, bar: false },
 };
 
-it('files five Spaces under Campus and four under Venues, and cross-lists the Beach Offsite, the Expo Hall and the Festival Field', () => {
+it('files five Spaces under Campus and five under Venues, and cross-lists the Beach Offsite, the Expo Hall and the Festival Field', () => {
   expect(CAMPUS).toEqual(Object.keys(SITES));
   expect(TEMPLATES.filter((t) => templateCategory(t.kind) === 'campus').map((t) => t.kind)).toEqual(
     ['company-campus', 'startup-hq', 'school-quad', 'coworking-tower', 'riverside-town'],
@@ -119,12 +122,12 @@ describe.each(CAMPUS)('the %s campus', (kind: TemplateKind) => {
   const all = shapes(buildTemplate(kind, 0, 0));
   const site = SITES[kind]!;
 
-  it('has three or more named rooms, its Stage, a bar and its lawn', () => {
+  it('has three or more named rooms, its Stage, a bar (but a ward) and its lawn', () => {
     const rooms = all.filter((e) => e.shape === 'room');
     expect(rooms.length).toBeGreaterThanOrEqual(3);
     expect(new Set(rooms.map((r) => r.label)).size).toBe(rooms.length);
     expect(all.filter((e) => e.shape === 'stage')).toHaveLength(site.stage ? 1 : 0);
-    expect(all.some((e) => e.shape === 'bar')).toBe(true);
+    expect(all.some((e) => e.shape === 'bar')).toBe(site.bar ?? true);
     expect(all.filter((e) => e.shape === 'grass')).toHaveLength(site.lawn ? 1 : 0);
   });
 

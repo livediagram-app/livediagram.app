@@ -20,7 +20,7 @@ portal ([Portal element](portal-element.md)) works.
 
 ## The element
 
-A **shape kind**, `chair`, in the palette's **Seats** category ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)), beside the desk, the sofa and the
+A **shape kind**, `chair`, in the palette's **Office** category (its **Desks** group) ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)), beside the desk, the sofa and the
 meeting table.
 
 - Drawn as a chair seen from above-front: a seat, a back, and a shadow, so it
@@ -30,11 +30,11 @@ meeting table.
   ([3D engine](../008-canvas/3d-engine.md) "Believable chairs").
 - **`ShapeElement.chairFacing`**: `'n' | 'e' | 's' | 'w'`, which way the seat
   points. Absent = `'n'` (back at the top, sitter facing down the canvas, toward
-  the reader). Turned with Rotate Left / Right on the selection toolbar, from the element's context menu, or with
+  the reader). Turned with Rotate Left / Right or the Facing dial on the selection toolbar, or with
   Space while placing it ([Turning furniture](furniture-facing.md)).
 - **No settings `…` on its face.** Every other Behaviours card carries the
   shared ellipsis in its corner ([Canvas and palette](../008-canvas/canvas-and-palette.md)); a chair is furniture, not a card,
-  and its one setting is set once from the element menu, so an ellipsis over
+  and its one setting (its facing) is on the toolbar, so an ellipsis over
   the backrest only reads as a control on the seat.
 - Its `label` is optional and renders under the chair: "Scribe", "Facilitator",
   "Alex": a chair that is somebody's chair.
@@ -185,7 +185,7 @@ when the count changes:
 
 ## Desk and sofa
 
-Two more pieces of furniture seat a character exactly as a chair does, beside it in **Seats**:
+Two more pieces of furniture seat a character exactly as a chair does, beside it in **Office**'s **Desks** and **Breakout** groups:
 
 - **Desk** (shape kind `desk`): a chair pulled up to a desk with a computer on it, the monitor's
   screen toward the room. Whoever sits at it **faces the computer**, so a new desk is placed with
@@ -210,9 +210,30 @@ Where they differ from the chair:
   table of parts in `@livehuddle/document` (`FURNITURE_ART`), one drawing per view, that both
   renderers paint.
 
+## Lounge Sofa
+
+A comfier sofa for a home, apart from the office's **Sofa** (the owner, 2026-11-30: "The current sofa should move to
+office, you should make a new comfier sofa for Home"). Shape kind `lounge-sofa`, caption **Lounge Sofa**, the first
+tile in **Home**'s **Lounge** group ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
+
+- **Look**: plush and homely beside the Sofa's trim two-seater. A deep, low three-seater: a tall, soft back of three
+  plump back cushions, thick rounded arms, three deep seat cushions, two scatter cushions (mustard and cream) in its
+  corners, and short tapered wooden legs. Unstyled it is a warm terracotta fabric (`#c0714f`); its fill recolours the
+  fabric, and the cushions and legs keep theirs.
+- **Seats three**: three seat points side by side, one on each cushion; a character sits on the one you clicked, or
+  walked in by keys the one nearest where it arrived, as on the Sofa ("Which seat" above). Seat 0 is the same cushion
+  in every view.
+- **Turns** like the Sofa: four facings, a new one facing the reader (`'n'`); a quarter turn gives its box the side
+  view's proportions. Aspect locked, no label.
+- **Size**: 184 x 88 px on the canvas (the Sofa's 152 x 85 seats two), its three seats 46 px apart.
+- **In 3D**: rounded soft cushions (no blocky soft goods), its seats at the Sofa's height, so a sitter sinks into
+  the middle of each cushion. Indoors only, like the Sofa.
+- Everything else is the chair's: the same walk, seated guards, ways of standing, occupancy as presence and the
+  `Sit` telemetry below.
+
 ## Telemetry
 
-Sitting down fires `track('Canvas', 'Used', 'Sit')` from `useAvatarWalk`'s `sitOn`, once per sitting, on any piece with a seat (a chair, a desk, a sofa, a bench, a bar stool): that someone sat, never where or on what ([Telemetry](../017-telemetry/telemetry.md)). Standing up is not counted.
+Sitting down fires `track('Canvas', 'Used', 'Sit')` from `useAvatarWalk`'s `sitOn`, once per sitting, on any piece with a seat (a chair, a desk, a sofa, a lounge sofa, a bench, a bar stool): that someone sat, never where or on what ([Telemetry](../017-telemetry/telemetry.md)). Standing up is not counted.
 
 ## Not in scope
 

@@ -53,27 +53,35 @@ them out, and a document's stored deck is kept untouched.
 
 The meeting palette is livehuddle's one palette, in order:
 
-| Band     | Categories                              |
-| -------- | --------------------------------------- |
-| _(none)_ | Popular                                 |
-| Meet     | Rooms, Seats, Perks, Play, Garden, Meet |
-| Travel   | Travel                                  |
-| Decorate | Stickers                                |
+| Band     | Categories                                               |
+| -------- | -------------------------------------------------------- |
+| _(none)_ | Popular                                                  |
+| Meet     | Rooms, Office, Home, Gym, Bar, Garden, Venues, Fun, Meet |
+| Travel   | Travel                                                   |
+| Decorate | Stickers                                                 |
 
 - **Popular** (the landing category), fixed: Room, Meeting Table, Chair and Avatar Pad. No openers: every category is one level deep.
 - **No Write** (owner, 2026-11-27, [The Write category](../002-project-scope/not-in-livehuddle.md#the-write-category)):
   no Text, Sticky note or Image tile in the palette.
 - **The Space categories** ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)),
   one per question somebody building a Space asks (owner, 2026-11-05: one Navigate category would only grow):
-  - **Rooms**: a **Build** group first (Room, Room Builder, Door), then **Floor** (Fence, Stage, Office Pod, Rug).
-  - **Seats**: Chair, Desk, Sofa, Meeting Table, Bean Bag and Reading Nook.
-  - **Perks**: Plant, Bookshelf, Water Cooler, Coffee Machine and Vending Machine.
-  - **Play**: **Bar** (Bar, Bar Stool, Drinks Cabinet, Drinks Fridge), **Games** (Ping-Pong Table, Pool
-    Table, Foosball Table, Arcade Machine, Dartboard), **Lounge** (Jukebox, Fireplace). There is no Bar category (owner, 2026-11-06).
+  - **Rooms**: a **Build** group first (Room, Room Builder, Corridor, Door, Window), then **Floor** (Fence, Rug).
+  - **Office**: **Desks** (Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table), **Pods**
+    (Office Pod, Phone Booth, Nap Pod, Cubicle Divider), **Equipment** (Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf,
+    Plant, Desk Lamp, Focus Light) and **Breakout** (Sofa, Water Cooler, Coffee Machine, Vending Machine).
+  - **Home**: **Lounge** (Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed),
+    **Kitchen** (Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle) and **Bathroom** (Restroom, Toilet Cubicle,
+    Washbasin, Hand Dryer), **Gym** (Treadmill, Weight Bench) and **Care** (Hospital Bed, Bedside Cabinet, Privacy
+    Curtain, Drip Stand, Wheelchair).
+  - **Bar**: Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Jukebox and Karaoke Mic.
   - **Garden**: **Plants** (Outdoor Plant, Tree, Grass), **Paths** (Garden Path, Garden Fence),
     **Furniture** (Bench, Picnic Table, Hammock, Garden Umbrella), **Features** (Fountain, Pond, Campfire).
+  - **Street**: **Transport** (Road, Train Line, Train Platform, Bus Stop, Food Truck) and **Parking** (Car Park,
+    Bike Rack).
+  - **Venues**: Stage, Stage Curtains, Podium, Pillar and Column.
+  - **Fun**: Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Chess Table and Balloons.
   - **Meet**, as [The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories) lists it.
-  - **Travel**, in a band of its own: Portal, Avatar Pad, Directory, Elevator and the Avatar Button.
+  - **Travel**: **Arrive** (Avatar Pad), **Move** (Portal, Elevator, Stairs) and **Find** (Directory, Signpost).
 - **No Selection Mode category.** The Avatar [Selection Mode button](../009-elements/mode-button.md) (once the Spaces'
   **Walk In**, which an Avatar Pad replaced) is in Travel; the Select, Hand, Eraser and Format buttons are gone, and so are Reaction Pads and the
   Laser, Spotlight and Isometric buttons (owner, 2026-11-05).
@@ -85,10 +93,10 @@ The meeting palette is livehuddle's one palette, in order:
   stored link card still draws, moves and deletes.
 - **No** Shapes, My shapes, Draw (pencil, highlighter, arrow, line), Frame, Layout, Data, Components, Ask, Tools, Record or React (owner, 2026-11-05: no frames in livehuddle). A connector or a flowchart shape is a diagram tool: livediagram's.
 - **On the strip, the category bar** ([Toolbar layout](../007-editor/toolbar-layout.md#the-category-bar)) shows
-  **Rooms, Seats, Perks, Play, Garden, Meet | Travel | Stickers**, a divider
+  **Rooms, Office, Home, Gym, Bar, Garden, Venues | Fun, Meet, Travel**, a divider
   between each band ([The strip's order](../010-palette/palette-top-level-categories.md#the-strips-order)): no
   Popular, no Session category, no Selection Mode category. Each Space category's flyout is one block of its tiles,
-  with no group headings, but Rooms, which opens on its Build group, and Play and Garden, which list their
+  with no group headings, but Rooms, Office, Home and Garden, which list their
   groups ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
 - The Toolbar strip's **Search** finds only what the palette offers: an element livehuddle no longer offers is not
   placed from anywhere ([Toolbar layout](../007-editor/toolbar-layout.md#search-every-element-type)).
@@ -103,7 +111,7 @@ vote had left before it ([Vote](../002-project-scope/not-in-livehuddle.md#the-vo
 
 ## Templates
 
-The catalogue is **Blank Space** and forty Spaces in the Campus, Events, Games Rooms, Homes, Office, Outdoor, Recreation and Venues
+The catalogue is **Blank Space** and forty-one Spaces in the Campus, Events, Games Rooms, Homes, Office, Outdoor, Recreation and Venues
 categories
 ([Virtual Office template](virtual-office-template.md), [Templates by mode](../007-editor/templates-by-mode.md)).
 Every template opens on a meeting board. The Spaces use only what stays: the office, bar and garden pieces,

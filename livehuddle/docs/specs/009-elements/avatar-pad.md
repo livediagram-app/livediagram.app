@@ -56,7 +56,7 @@ Walking is the default way to be in a Space (a Participant and a Viewer always w
 button), so every board starts with an entrance (owner, 2026-11-06: "Make sure all templates and blank tabs gain an
 Avatar Pad - probably replace the old selection mode button").
 
-- **Every Spaces template** (all forty, in every category) places **one** pad, which replaced its **Walk In**
+- **Every Spaces template** (all forty-one, in every category) places **one** pad, which replaced its **Walk In**
   [Selection Mode button](mode-button.md), **in the middle of the action** ([Where a Space's pad
   stands](#where-a-spaces-pad-stands)), on its own (`arrival` in
   `packages/templates/src/template-arrival.ts`). The how-to line that stood under it went with every text element
@@ -142,6 +142,7 @@ away when joining, for example in the middle of a key room, or the centre of a c
 | Riverside Town    | The walk into the Town Square, the Fountain ahead, the Town Hall's door in view         |
 | Mountain Lodge    | The Lodge Hall, by the chess table, the fire and its sofas in view                      |
 | Career Fair       | The Booth Hall's first aisle, the Info Desk behind                                      |
+| Hospital          | The Reception, between the waiting area and the front desk, the Nurses' Station ahead   |
 
 A campus lands you in its main hall, where the all-company moments happen; its Directory stays just inside the gate.
 

@@ -31,7 +31,7 @@ import type { FurnitureDrawing } from './seating';
 
 // docs/specs/009-elements/office.md
 describe('the office pieces', () => {
-  it('are ninety-two shape kinds, each made at its drawing’s size', () => {
+  it('are ninety-six shape kinds, each made at its drawing’s size', () => {
     expect(OFFICE_KINDS).toEqual([
       'room',
       'corridor',
@@ -55,6 +55,7 @@ describe('the office pieces', () => {
       'garden-fence',
       'door',
       'window',
+      'wall',
       'directory',
       'elevator',
       'stairs',
@@ -83,6 +84,7 @@ describe('the office pieces', () => {
       'dartboard',
       'vending-machine',
       'bean-bag',
+      'lounge-sofa',
       'reading-nook',
       // The office amenities (docs/specs/009-elements/office-amenities.md).
       'printer',
@@ -110,6 +112,8 @@ describe('the office pieces', () => {
       'bollard-light',
       'lantern',
       'garden-torch',
+      // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+      'cubicle-divider',
       // The venue pieces (docs/specs/009-elements/venue-pieces.md).
       'pillar',
       'column',
@@ -128,6 +132,10 @@ describe('the office pieces', () => {
       'pet-bed',
       'reception-desk',
       'bed',
+      'bedside-cabinet',
+      'privacy-curtain',
+      'drip-stand',
+      'wheelchair',
       'calendar-wall',
       'suggestion-box',
       'signpost',
@@ -139,7 +147,11 @@ describe('the office pieces', () => {
       'garden-bed',
       // The team utility pieces (docs/specs/009-elements/team-pieces.md "Focus Light", "Plan Board").
       'focus-light',
+      'diagram-board',
       'plan-board',
+      'docs-board',
+      'design-board',
+      'knowledge-board',
       // The Whiteboard and Easel Whiteboard (docs/specs/009-elements/whiteboard.md).
       'whiteboard',
       'whiteboard-easel',
@@ -155,12 +167,14 @@ describe('the office pieces', () => {
       'garden-fence',
       'door',
       'window',
+      'wall',
       'pond',
       'river',
       'bridge',
       'train-line',
       'swimming-pool',
       'festoon-lights',
+      'cubicle-divider',
     ];
     for (const kind of OFFICE_KINDS) {
       expect(isOfficeShape(kind)).toBe(true);

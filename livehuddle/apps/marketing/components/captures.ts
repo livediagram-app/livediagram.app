@@ -19,12 +19,6 @@ const CARD = { width: 640, height: 200 } as const;
 const SCREEN = { width: 1200, height: 750 } as const;
 
 export const CAPTURES = {
-  hero: {
-    width: 1600,
-    height: 1000,
-    copies: [800, 1200],
-    alt: 'The Team Pod in livehuddle, in 3D: four of the team round the meeting table, Sam with a coffee asking "Morning all! Stand-up?", Kit focusing at a desk, Maya on the sofa and Theo waving on his way in, with the Receptionist by the Avatar Pad.',
-  },
   space: {
     ...SCREEN,
     alt: 'Five teammates in the Team Pod, each in their own outfit, hair and build, cheering, waving, dancing, giving a thumbs up and clapping.',
@@ -68,7 +62,7 @@ export const CAPTURES = {
   river: { ...CARD, alt: 'The river, its bridges and the road through Riverside Town.' },
   'team-pieces': {
     ...CARD,
-    alt: 'The Meet flyout: the Whiteboard, the Plan Board and the Focus Light.',
+    alt: 'The Meet flyout: the boards for the walls and the Focus Light.',
   },
   social: { ...CARD, alt: 'The Play flyout: the games and the social pieces.' },
 } satisfies Record<string, Capture>;

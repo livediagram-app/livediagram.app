@@ -46,36 +46,48 @@ a drawing of its own.
 
 Every piece below takes a facing: its tile in the palette, its piece on the canvas, its seats and its footprint.
 
-| Group (palette category) | Pieces                                                                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Seats                    | Chair, Desk, Sofa, Meeting Table, Bench, Picnic Table, Hammock, Bean Bag, Reading Nook                            |
-| The pod and the bar      | Office Pod, Bar, Bar Stool, Drinks Cabinet, Drinks Fridge                                                         |
-| Office                   | Bookshelf, Printer, Copier, Lockers, Reception Desk, Hot Desk, Standing Desk, Phone Booth                         |
-| Kitchen                  | Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle           |
-| Restroom                 | Toilet Cubicle, Washbasin                                                                                         |
-| Play and rest            | Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Arcade Machine, Fireplace, Nap Pod, Treadmill, Weight Bench |
-| Venue and wayfinding     | Podium, Car Park, Bike Rack, Stairs, Suggestion Box, Rug, Road ([Road](road.md): turns as the Rug does)           |
+| Group                | Pieces                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Seats                | Chair, Desk, Sofa, Meeting Table, Bench, Picnic Table, Hammock, Bean Bag, Reading Nook                                      |
+| The pod and the bar  | Office Pod, Bar, Bar Stool, Drinks Cabinet, Drinks Fridge                                                                   |
+| Office               | Bookshelf, Printer, Copier, Lockers, Reception Desk, Hot Desk, Standing Desk, Phone Booth                                   |
+| Kitchen              | Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                     |
+| Restroom             | Toilet Cubicle, Washbasin                                                                                                   |
+| Care                 | Bed (every type, the Hospital Bed among them), Bedside Cabinet, Privacy Curtain, Wheelchair ([Care pieces](care-pieces.md)) |
+| Play and rest        | Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Arcade Machine, Fireplace, Nap Pod, Treadmill, Weight Bench           |
+| Lounge               | Fish Tank ([Fish Tank](fish-tank.md): its stand's doors and strip light are its front)                                      |
+| Venue and wayfinding | Podium, Car Park, Bike Rack, Stairs, Suggestion Box, Rug, Road ([Road](road.md): turns as the Rug does)                     |
+
+A Screen of type [TV](screen-and-room-sign.md#tv) also turns, as the Rug does (its box's sides swap about its middle),
+though no other Screen does: the rest hang on their wall.
 
 **What does not turn**, and shows no Rotate buttons:
 
 - **Pieces that read the same from every side**: Plant, Outdoor Plant, Tree, Campfire, Fountain, Garden Umbrella,
-  Pillar, Column, Umbrella Stand, Coat Rack, Pet Bed, Floor Lamp, Table Lamp, Desk Lamp.
+  Pillar, Column, Umbrella Stand, Coat Rack, Pet Bed, Floor Lamp, Table Lamp, Desk Lamp, Drip Stand.
 - **Pieces that hang on the back wall**, the one wall the camera sees face on: Notice Board, Clock, Dartboard,
   Calendar Wall, Team Photo Wall, Hand Dryer, Stage Curtains and the Elevator. On a side wall they would be seen edge
   on, their faces gone.
 - **Signs read face on**: the Directory and the Signpost.
+- **Not yet turned, though they have a front** (audited 2026-11-30): the Bus Stop and the Food Truck, which need a
+  back and a side drawing of their own first (and a bus already pulls in along whichever road a stop stands beside),
+  and the Easel Whiteboard, whose board is drawn on and would be seen edge on ([Whiteboard](whiteboard.md)). The
+  Chess Table and the Team Garden read the same from either long side.
 - **Pieces drawn to their size** keep their own controls: a Room's doorway, a Door's wall, a Fence's and Garden
   Fence's rotation, and the Stage, Grass, Garden Path, Pond and Swimming Pool, which are stretched rather than turned.
 
 ## A turn
 
 A turn is a quarter turn clockwise (**Rotate Right**: Down, Left, Up, Right, Down) or anticlockwise (**Rotate
-Left**), or a facing picked outright from the element menu. A Corridor turns a quarter from the same buttons and keys,
+Left**), or a facing picked outright from the toolbar's Facing dial. A Corridor turns a quarter from the same buttons and keys,
 by its Rotation rather than a facing ([Corridor](corridor.md), "It turns"; `quarterTurn` in
 `apps/editor/lib/quarter-turn.ts`).
 
 - **The piece keeps its centre and its scale**; its box takes the turned drawing's proportions, so a quarter turn of
   a sofa or a bank of lockers changes its width and height and a chair turns in place.
+  In Real 3D the model does not take the side drawing's proportions: it is the front's model turned, at the front's
+  size, shrunk only as far as it must to stand inside the turned box, its back on the box's back edge
+  ([3D engine](../008-canvas/3d-engine.md) "A turned piece is the same piece, turned").
 - **Its seats turn with it.** Each seat sits on the same cushion in every drawing, and its sitter faces the way that
   seat faces once turned: a bench turned to face right seats its two sitters one above the other, facing right. The
   name pill follows the seats.
@@ -93,15 +105,20 @@ by its Rotation rather than a facing ([Corridor](corridor.md), "It turns"; `quar
 - **Selection toolbar.** **Rotate Left** and **Rotate Right** on the toolbar, and **R** (Shift+R back), turn a piece
   or every piece in a selection that turns a quarter ([Canvas and palette](../008-canvas/canvas-and-palette.md)
   "Settings and turning"; free rotation stays gone, [not in livehuddle](../002-project-scope/not-in-livehuddle.md#element-looks-layers-opacity-and-rotation)).
+  Between them, for one piece, a **Facing** button shows the piece from above turned the way it faces; a press opens
+  the facing dial (below) under it, and a pick turns the piece there in one step (the owner, 2026-11-30).
 - **Several pieces at once** (QA 2026-11-29: three Pool Tables in a row, each turned where it stood, overlapped one
   another and the wall). The pieces that turn turn as one: each turns a quarter, and its middle swings the same quarter
   about the middle of theirs, so a set keeps its shape (a row of desks becomes a column, a table keeps its chairs
   round it), and turning back puts every piece exactly where it was. One piece turns where it stands; pieces that do
   not turn stay as they are (`turnGroup` in the editor's `lib/quarter-turn.ts`).
-- **Element menu.** Every piece that turns has a section titled for it (Sofa, Lockers) with four tiles, **Down**,
-  **Left**, **Up** and **Right**, the current one pressed, and a line saying what the facing means: "Which way
-  somebody sitting here faces" on a piece with seats, "Which way its front faces" on the rest.
-  The tiles are the screen's ways: with the camera turned, **Down** faces the piece down the screen, whichever way that
+- **Not in the settings dialog.** Facing is the toolbar's alone (the owner, 2026-11-30: "Dont show rotation inside
+  modals"): no piece's settings dialog has a facing section, so a piece whose only setting was its facing (a Sofa, a
+  Fish Tank) has no Settings button and no dialog.
+- **The facing dial** (the toolbar's Facing popover): the piece from above in the middle, its front a bold bar
+  pointing the way it faces, and a round button on each side (**Face Up**, **Face Left**, **Face Right**, **Face
+  Down**), the current one filled. It replaced a row of four arrow tiles (the owner, 2026-11-30: "I hate the way we show
+  the rotation"). The dial's ways are the screen's: with the camera turned, **Down** faces the piece down the screen, whichever way that
   is on the plan, and each arrow points where the piece will face (QA 2026-11-29: after a camera turn, Up turned a
   chair sideways; `screenFacings` in `apps/editor/lib/screen-facings.ts`).
 - **Command palette.** **Rotate Left** and **Rotate Right** turn the selection, beside the other selection commands.

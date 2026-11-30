@@ -28,7 +28,7 @@ import {
   type Element,
 } from '@livehuddle/document';
 import { aimWallPiece } from '@/lib/real-3d/wall-aim';
-import { settleReleased } from '@/lib/space-3d/room-clamp';
+import { freeHungSpots, settleReleased } from '@/lib/space-3d/room-clamp';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
 import { iconDropSide, pointerDelta, type DragState } from '@/lib/canvas';
@@ -271,7 +271,12 @@ export function useEditorDrag(deps: EditorDragDeps): EditorDragApi {
           const snapped = carried
             ? { has: (id: string) => drag.startBounds.has(id) && !carried.has(id) }
             : drag.startBounds;
-          const walled = snapMovedWallPieces(moved, snapped, aimWallPiece, els);
+          // Off any other piece on that wall as it goes, where it will land, never hidden inside one (wall-pieces.md
+          // "Never over another").
+          const walled = freeHungSpots(
+            snapMovedWallPieces(moved, snapped, aimWallPiece, els),
+            snapped,
+          );
           return noSnap ? walled : snapMovedDoors(walled, snapped);
         });
         // Shift-duplicate identity swap (docs/specs/008-canvas/shift-drag-duplicate.md): holding Shift turns

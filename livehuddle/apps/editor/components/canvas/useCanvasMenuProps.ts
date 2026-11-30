@@ -9,6 +9,8 @@ import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { elementMenuAnchor } from '@liveworkspace/workbench/lib/context-menu-anchor';
 import { elementSelector } from '@liveworkspace/workbench/lib/canvas-selectors';
 import type { LockHolder } from '@liveworkspace/workbench/components/canvas/LockedElementMenu';
+import { isLocked } from '@livehuddle/document';
+import { editorSettingsAbilities, hasElementSettings } from '@/components/palette/element-settings';
 
 // The locked menu EditorCanvasHost draws: the element, where it opened, and who holds it.
 export type LockedMenuState = {
@@ -29,8 +31,25 @@ export function useCanvasMenuProps(
   | 'onOpenElementTools'
   | 'onCanvasContextMenu'
 > {
-  const { facilitator, isReadOnly, lockedByOther, remoteSelectionsByElement, setContextMenu } =
-    useEditorContext();
+  const {
+    activeTab,
+    facilitator,
+    imageContext,
+    isReadOnly,
+    lockedByOther,
+    remoteSelectionsByElement,
+    setContextMenu,
+  } = useEditorContext();
+  // Whether an element's settings dialog would hold anything (element-settings.ts): one with no settings opens no
+  // dialog from any door, so an empty one never shows and never hides the toolbar. A locked element still opens, to
+  // its Unlock (element-locking.md).
+  const opensSettings = (elementId: string) => {
+    const el = activeTab.elements.find((e) => e.id === elementId);
+    if (!el) return false;
+    if (isLocked(el)) return true;
+    const can = editorSettingsAbilities(activeTab.elements, !!imageContext?.posterPicker);
+    return hasElementSettings(can, el);
+  };
   return {
     // The `…` on a Behaviours element's face (docs/specs/008-canvas/canvas-and-palette.md). Anchored from the
     // ELEMENT's rect, not the trigger's, so it lands exactly where a
@@ -39,10 +58,11 @@ export function useCanvasMenuProps(
     onOpenElementSettings: isReadOnly
       ? undefined
       : (elementId) => {
+          if (!opensSettings(elementId)) return;
           const node = document.querySelector(elementSelector(elementId));
           if (!(node instanceof HTMLElement)) return;
           const { x, y } = elementMenuAnchor(node.getBoundingClientRect());
-          setContextMenu({ mode: 'element', elementId, x, y });
+          setContextMenu({ mode: 'element', elementId, x, y, tools: true });
         },
     onElementContextMenu: (id, sx, sy) => {
       // Concurrent-selection lock (docs/specs/007-editor/editor-app.md): a peer holds this
@@ -74,10 +94,27 @@ export function useCanvasMenuProps(
       // (keeping the old x / y), so an id-only check would see 'same
       // element' for a right-click on a DIFFERENT one and strand the
       // menu at the previous element's position.
+      //
+      // An editor's right-click (a long press on a phone) opens the element's settings dialog, not a menu (the owner,
+      // 2026-11-30: "right clicking an element opens its settings screen instead of a context menu"). A Participant or
+      // a Viewer keeps the small menu of what they may do there.
+      const tools = !isReadOnly;
+      // Nothing to set (a Fish Tank): no dialog, and any open menu closes.
+      if (tools && !opensSettings(id)) {
+        setContextMenu(null);
+        return;
+      }
       setContextMenu((cur) =>
-        cur && cur.mode === 'element' && cur.elementId === id && cur.x === sx && cur.y === sy
+        cur &&
+        cur.mode === 'element' &&
+        cur.elementId === id &&
+        cur.x === sx &&
+        cur.y === sy &&
+        !!cur.tools === tools
           ? cur
-          : { mode: 'element', elementId: id, x: sx, y: sy },
+          : tools
+            ? { mode: 'element', elementId: id, x: sx, y: sy, tools }
+            : { mode: 'element', elementId: id, x: sx, y: sy },
       );
     },
     onMultiContextMenu: isReadOnly
@@ -115,6 +152,7 @@ export function useCanvasMenuProps(
     onOpenElementTools: isReadOnly
       ? undefined
       : (elementId) => {
+          if (!opensSettings(elementId)) return;
           const node = document.querySelector(elementSelector(elementId));
           const at =
             node instanceof HTMLElement

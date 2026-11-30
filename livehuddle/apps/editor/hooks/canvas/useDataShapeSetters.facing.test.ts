@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createShape, type Element, type ShapeElement } from '@livehuddle/document';
-import { track } from '@/lib/telemetry';
+
 import { useDataShapeSetters } from './useDataShapeSetters';
 
 vi.mock('@/lib/telemetry', async (importOriginal) => ({
@@ -8,8 +8,8 @@ vi.mock('@/lib/telemetry', async (importOriginal) => ({
   track: vi.fn(),
 }));
 
-// docs/specs/009-elements/furniture-facing.md: a facing picked outright, or a quarter turn, of every piece that turns
-// in the selection, in one change.
+// docs/specs/009-elements/furniture-facing.md: a quarter turn of every piece that turns in the selection, in one change
+// (a facing picked outright is the toolbar's dial, a quarter turn or two).
 function useTurnSetup(els: Element[], selected: string[]) {
   const state = { els, commits: 0 };
   const setters = useDataShapeSetters({
@@ -22,27 +22,6 @@ function useTurnSetup(els: Element[], selected: string[]) {
   });
   return { state, ...setters };
 }
-
-describe('the facing setter', () => {
-  it('turns a chair and a meeting table in one selection', () => {
-    const table = { ...createShape('meeting-table', 0, 0), id: 'table' } as Element;
-    const chair = { ...createShape('chair', 300, 0), id: 'chair' } as Element;
-    let els: Element[] = [table, chair];
-    const { setChairFacingSelected } = useDataShapeSetters({
-      currentSelectionIds: () => new Set(['table', 'chair']),
-      commit: (map) => {
-        els = map(els);
-      },
-      elements: () => els,
-    });
-    setChairFacingSelected('w');
-    expect(els.find((e) => e.id === 'table')).toHaveProperty('chairFacing', 'w');
-    expect(els.find((e) => e.id === 'chair')).toHaveProperty('chairFacing', 'w');
-    // One change, counted once, by the first piece it turned, as Element · Added names it.
-    expect(track).toHaveBeenCalledTimes(1);
-    expect(track).toHaveBeenCalledWith('Element', 'Changed', 'Meeting-table');
-  });
-});
 
 describe('a quarter turn', () => {
   it('turns the pieces as one about their middle, in one change, and back again', () => {

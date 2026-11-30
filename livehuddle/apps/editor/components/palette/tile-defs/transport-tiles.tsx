@@ -43,7 +43,7 @@ export const TRANSPORT_TILES: PaletteTileDef[] = [
   },
   {
     id: 'tools:train-line',
-    tileGroup: 'garden',
+    tileGroup: 'street',
     blurb: 'Tracks with a passing train',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -57,7 +57,7 @@ export const TRANSPORT_TILES: PaletteTileDef[] = [
   },
   {
     id: 'tools:train-platform',
-    tileGroup: 'garden',
+    tileGroup: 'street',
     blurb: 'Tracks beside a platform',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -71,7 +71,7 @@ export const TRANSPORT_TILES: PaletteTileDef[] = [
   },
   {
     id: 'tools:bus-stop',
-    tileGroup: 'garden',
+    tileGroup: 'street',
     blurb: 'A shelter where a bus calls',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -85,7 +85,7 @@ export const TRANSPORT_TILES: PaletteTileDef[] = [
   },
   {
     id: 'tools:food-truck',
-    tileGroup: 'garden',
+    tileGroup: 'street',
     blurb: 'Open for lunch',
     section: 'tools',
     toolGroup: 'behaviour',

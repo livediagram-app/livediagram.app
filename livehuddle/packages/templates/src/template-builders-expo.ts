@@ -117,8 +117,8 @@ const rooms = (): IndoorRoom[] => [
       floorLamp('e', 260, LOUNGE),
       floorLamp('e', 500, LOUNGE),
       standAt('chair', 230, 380, 'w'),
-      // A Whiteboard on the left wall to run the talk through on, a Bookshelf to browse further up it.
-      against('whiteboard', 'w', 560, LOUNGE),
+      // A Diagram Board on the left wall to run the talk through on, a Bookshelf to browse further up it.
+      hangSized('diagram-board', 'w', 560, LOUNGE, 'small'),
       against('bookshelf', 'w', 180, LOUNGE),
     ],
   },
@@ -129,8 +129,8 @@ const rooms = (): IndoorRoom[] => [
     door: { side: 's', at: 287, sign: 1 },
     pieces: [
       against('screen', 'n', 287, MEETING),
-      // A Whiteboard on the right wall below the table's end (docs/specs/009-elements/whiteboard.md).
-      against('whiteboard', 'e', 500, MEETING),
+      // A Diagram Board on the right wall below the table's end (docs/specs/009-elements/app-boards.md).
+      hangSized('diagram-board', 'e', 500, MEETING, 'small'),
       { kind: 'meeting-table', x: 171, y: 220 },
       lampOnTable(171, 220),
       against('plant', 's', 520, MEETING),

@@ -22,13 +22,13 @@ Scope, by file:
 | `packages/document/src/svg-render.ts`                       | Keeps the generic label for `chair` (bottom-aligned under the seat)      |
 | `packages/api-schema/src/room-messages.ts`                  | `AvatarPresence.seatedOn`                                                |
 | `apps/editor/components/canvas/BoxedElementView.tsx`        | Mounts `FurnitureView`; the ordinary label under it                      |
-| `apps/editor/components/palette/tile-defs/room-tiles.tsx`   | `tools:chair` in **Seats** (`tileGroup: 'seating'`)                      |
+| `apps/editor/components/palette/tile-defs/room-tiles.tsx`   | `tools:chair` in **Office** (`tileGroup: 'office'`)                      |
 | `apps/editor/components/canvas/useBoxedElementAnimation.ts` | Silhouette animations on the drawing                                     |
 | `apps/editor/components/canvas/useCanvasAvatar.tsx`         | `onWalkIntoChair` → `sitOn(seatFor)`; `chairSitters` from presence       |
 | `packages/avatar/src/hooks/useAvatarWalk.ts`                | `sitOn`, `standUp`, seated guards, arrival hook, presence packet         |
 | `apps/editor/hooks/canvas/useCanvasSurfaceGestures.ts`      | A click walks (standing you up); a seated peer is walked to, not pushed  |
 | `packages/avatar/src/components/AvatarWalker.tsx`           | Seated pose (no Stand press, #560)                                       |
-| `apps/editor/components/palette/CollabMenuSections.tsx`     | `ChairMenuSection` (facing tiles)                                        |
+| `apps/editor/components/canvas/FacingToolbarButton.tsx`     | The toolbar's Facing dial (`FacingDial`), facing's one control           |
 | `apps/editor/hooks/canvas/useDataShapeSetters.ts`           | `setChairFacingSelected` (`Element·Changed·Chair`)                       |
 
 Desk and sofa (spec "Desk and sofa") add:
@@ -40,6 +40,18 @@ Desk and sofa (spec "Desk and sofa") add:
 | `apps/editor/components/canvas/collab/FurnitureView.tsx`  | The canvas desk and sofa, sitter names                                                                                                                                                                                                                                   |
 | `apps/editor/hooks/canvas/useDataShapeSetters.ts`         | `setChairFacingSelected` for all three; quarter turns swap the box                                                                                                                                                                                                       |
 | `apps/editor/components/palette/tile-defs/room-tiles.tsx` | `tools:desk`, `tools:sofa` after `tools:chair`                                                                                                                                                                                                                           |
+
+The Lounge Sofa (spec "Lounge Sofa") is wired as a fixed seat, as the Bench is, rather than into the chair family:
+
+| File                                                      | Role                                                                                        |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `packages/avatar/src/piece-seats.ts`                      | `LOUNGE_SOFA_SEATS` (184x88, three seats 46 px apart), `_BACK`, `_SIDE` (88x184)            |
+| `packages/avatar/src/office-geometry.ts`, `seats.ts`      | `FixedSeatKind` `'lounge-sofa'`, `DEFAULT_SEATING_FACING` `'n'`, `SEAT_VIEWS`               |
+| `packages/document/src/office-lounge-sofa.ts`             | `LOUNGE_SOFA_TONES`, the three drawings, `OFFICE_LOUNGE_SOFA_ART` (joins `OFFICE_ART`)      |
+| `packages/document/src/piece-material.ts`                 | Fabric `#c0714f` unstyled                                                                   |
+| `packages/document/src/shape-factory.ts`                  | 184x88, no label, aspect locked                                                             |
+| `apps/editor/lib/real-3d/models/lounge-sofa.ts`           | The 3D model: rounded cushions (`pillow`), `LOUNGE_SOFA_MODELS`; `KIND_HEIGHT` 34           |
+| `apps/editor/components/palette/tile-defs/room-tiles.tsx` | `tools:lounge-sofa` (`tileGroup: 'home'`), first in Home's Lounge (`space-category-groups`) |
 
 ## Domain and naming
 
@@ -226,7 +238,7 @@ export function FurnitureView(props: { element: ShapeElement; stroke: string; si
   `#94a3b8`, label `#0f172a`; dark paper stroke `#64748b`, label `#ffffff`. The export follows
   this, and so does the canvas: `FurnitureView` takes `defaultStrokeColor(element, surface)`.
 - **Label:** under the chair (`textAlignY: 'bottom'`), on the canvas and in the export.
-- **Palette:** tile `tools:chair` ("Add Chair") in the **Seats** category (the Meet band).
+- **Palette:** tile `tools:chair` ("Add Chair") in the **Office** category's **Desks** group.
 - **Occupied:** no ring (chair.md "Occupied"). Names in a pill ABOVE the piece
   [QF16], its bottom edge at `seatPillBottom(element, view, sitters)`: the highest
   `feet - (AVATAR_HEIGHT x scale + AVATAR_HEAD_CHROME)` among the sitters, less `SEAT_PILL_GAP` (3 px),

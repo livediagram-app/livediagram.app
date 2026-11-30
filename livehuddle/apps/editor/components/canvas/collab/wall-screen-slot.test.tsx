@@ -22,7 +22,7 @@ vi.mock('@liveworkspace/workbench/components/providers/deferred-auth', () => ({
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.mock('@/app/document/[id]/EditorContext', () => ({ useOptionalEditorContext: () => null }));
 
-import { PlanBoardFace } from './PlanBoardFace';
+import { AppBoardFace } from './AppBoardFace';
 import { ScreenFileFace } from './ScreenFileFace';
 import { WallScreenSlot } from './WallScreenSlot';
 
@@ -110,7 +110,7 @@ describe('readSlot', () => {
 
 describe('a Plan Board on its 3D wall', () => {
   it('lays the live frame on the wall, never on the hidden flat face, shown once it is ready', async () => {
-    const { container } = render(<PlanBoardFace element={board()} />);
+    const { container } = render(<AppBoardFace element={board()} />);
     await waitFor(() => expect(slotOf('pb')?.querySelector('iframe')).toBeTruthy());
     expect(container.querySelector('iframe')).toBeNull();
     const slot = slotOf('pb')!;
@@ -122,7 +122,7 @@ describe('a Plan Board on its 3D wall', () => {
   // plan's light theme in any light, as the whiteboard is white.
   it('asks the plan to lay out by its frame, in the light theme whatever the page', async () => {
     document.documentElement.classList.add('dark');
-    render(<PlanBoardFace element={board()} />);
+    render(<AppBoardFace element={board()} />);
     await waitFor(() => expect(slotOf('pb')?.querySelector('iframe')).toBeTruthy());
     const frame = slotOf('pb')!.querySelector('iframe')!;
     const src = new URL(frame.getAttribute('src')!);
@@ -146,7 +146,7 @@ describe('a Plan Board on its 3D wall', () => {
 
   it('shows the still and Locked Plan to a viewer without access, never the plan', async () => {
     ticket.answer = { ok: false, reason: 'no-access' };
-    render(<PlanBoardFace element={board()} />);
+    render(<AppBoardFace element={board()} />);
     await waitFor(() => expect(slotOf('pb')).toBeTruthy());
     const slot = slotOf('pb')!;
     expect(readSlot(slot)?.show).toBe(true);
@@ -155,13 +155,15 @@ describe('a Plan Board on its 3D wall', () => {
     expect(slot.querySelector('iframe')).toBeNull();
   });
 
-  it('says why after a failure, and lays nothing while it asks or with no plan', async () => {
+  it('says why after a failure, and lays the app logo with no plan', async () => {
     ticket.answer = { ok: false, reason: 'gone' };
-    render(<PlanBoardFace element={board()} />);
+    render(<AppBoardFace element={board()} />);
     await waitFor(() => expect(slotOf('pb')?.textContent).toContain('No Longer There'));
     cleanup();
-    render(<PlanBoardFace element={{ ...createShape('plan-board', 0, 0), id: 'empty' }} />);
-    expect(slotOf('empty')).toBeNull();
+    render(<AppBoardFace element={{ ...createShape('plan-board', 0, 0), id: 'empty' }} />);
+    // No plan chosen: the liveplanner logo, laid on the board's face as the idle Screen's is (app-boards.md).
+    expect(slotOf('empty')?.textContent).toBe('liveplanner');
+    expect(readSlot(slotOf('empty')!)).toEqual({ id: 'empty', width: 800, show: true });
   });
 });
 

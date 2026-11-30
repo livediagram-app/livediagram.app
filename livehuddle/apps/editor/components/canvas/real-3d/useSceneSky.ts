@@ -7,12 +7,13 @@
 
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
-import type { Element } from '@livehuddle/document';
+import type { Element, TabWeather } from '@livehuddle/document';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import type { SpaceWall } from '@/lib/space-3d/space-3d-walls';
 import { PREFERENCES_CHANGED_EVENT, readUserPreferences } from '@/lib/user-preferences';
-import { DAY_HOUR, localHour, SKY_REFRESH_MS, skyLookAt } from '@/lib/real-3d/time-of-day';
-import { weatherAt, type WeatherKind } from '@/lib/real-3d/weather';
+import { SKY_REFRESH_MS, skyLookAt } from '@/lib/real-3d/time-of-day';
+import type { WeatherKind } from '@/lib/real-3d/weather';
+import { skyHour, tabWeatherAt } from '@/lib/real-3d/sky-settings';
 import { indoorBoxes, type Box } from '@/lib/real-3d/indoor-boxes';
 import { lampLights, type LampLight } from '@/lib/real-3d/lamp-lights';
 import { windowPanes } from '@/lib/real-3d/window-views';
@@ -36,8 +37,12 @@ export type SceneSky = {
 };
 
 type Opts = {
-  /** The Space's id, which picks its weather. */
+  /** The tab's id, which picks its Automatic weather. */
   spaceId: string;
+  /** The tab's Space Settings (docs/specs/011-theme/space-settings.md): a fixed weather, null or absent for Automatic. */
+  weather?: TabWeather | null | undefined;
+  /** The tab's fixed hour, null or absent for the day and night cycle. */
+  timeOfDay?: number | null | undefined;
   /** A Space on Grass looks out on the countryside. */
   grassFloor: boolean;
   darkPaper: boolean;
@@ -60,17 +65,32 @@ export function useSceneSky(
   canvasRef: RefObject<HTMLCanvasElement | null>,
   elements: readonly Element[],
   walls: readonly SpaceWall[],
-  { spaceId, grassFloor, darkPaper }: Opts,
+  { spaceId, weather: weatherSetting = null, timeOfDay = null, grassFloor, darkPaper }: Opts,
 ): RefObject<SceneSky | null> {
   const skyRef = useRef<SceneSky | null>(null);
   const parts = useRef<{ light: SkyLight; weather: WeatherLayers; views: WindowViews } | null>(
     null,
   );
   // What the next refresh reads, and a flag that brings it forward.
-  const opts = useRef({ spaceId, grassFloor, darkPaper, stale: true });
+  const opts = useRef({
+    spaceId,
+    weather: weatherSetting,
+    timeOfDay,
+    grassFloor,
+    darkPaper,
+    stale: true,
+  });
   useEffect(() => {
-    opts.current = { spaceId, grassFloor, darkPaper, stale: true };
-  }, [spaceId, grassFloor, darkPaper]);
+    // A change of setting is worked out on the next frame, not at the next 20 s refresh.
+    opts.current = {
+      spaceId,
+      weather: weatherSetting,
+      timeOfDay,
+      grassFloor,
+      darkPaper,
+      stale: true,
+    };
+  }, [spaceId, weatherSetting, timeOfDay, grassFloor, darkPaper]);
 
   useEffect(() => {
     const e = engineRef.current;
@@ -106,12 +126,21 @@ export function useSceneSky(
           o.stale = false;
           lastRefresh = now;
           reduced = prefersReducedMotion();
-          const look = skyLookAt(pinned.hour ?? (always ? DAY_HOUR : localHour(new Date())));
-          const w = reduced
-            ? weatherAt(o.spaceId, Date.now(), true)
-            : pinned.weather
-              ? { kind: pinned.weather, amount: 1 }
-              : weatherAt(o.spaceId, Date.now(), false);
+          const look = skyLookAt(
+            skyHour({
+              pinned: pinned.hour,
+              alwaysDaylight: always,
+              fixed: o.timeOfDay,
+              now: new Date(),
+            }),
+          );
+          const w = tabWeatherAt({
+            setting: o.weather,
+            pinned: pinned.weather,
+            spaceId: o.spaceId,
+            utcMs: Date.now(),
+            reduced,
+          });
           light.apply(weathered(look, w), o.darkPaper);
           weather.set(w);
           views.setLook(look, o.grassFloor);
@@ -171,13 +200,21 @@ export function useSceneSky(
     parts.current?.light.setLamps(JSON.parse(lampsJson) as LampLight[]);
   }, [lampsJson]);
 
-  // The windows' quads, with the walls (a window's turn says which side is in).
+  // The windows' quads, with the walls (a window's turn says which side is in) and each window's View.
   const windowsJson = useMemo(
     () =>
       JSON.stringify(
         elements.flatMap((el) =>
           el.type === 'shape' && el.shape === 'window'
-            ? [{ id: el.id, type: el.type, shape: el.shape, rotation: el.rotation ?? 0 }]
+            ? [
+                {
+                  id: el.id,
+                  type: el.type,
+                  shape: el.shape,
+                  rotation: el.rotation ?? 0,
+                  windowView: el.windowView,
+                },
+              ]
             : [],
         ),
       ),

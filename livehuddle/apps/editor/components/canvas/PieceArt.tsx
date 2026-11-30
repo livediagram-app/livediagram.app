@@ -1,8 +1,11 @@
 'use client';
 
 import {
+  cubicleDividerParts,
   festoonParts,
+  isTvScreen,
   OUTDOOR_LIGHT_TONES,
+  pieceMaterial,
   rugDrawnToSize,
   rugParts,
   type ShapeElement,
@@ -17,7 +20,7 @@ import {
   GrassView,
   RoadView,
 } from '@/components/canvas/collab/GardenViews';
-import { CorridorView, DoorView } from '@/components/canvas/collab/RoomBuilderViews';
+import { CorridorView, DoorView, WallLineView } from '@/components/canvas/collab/RoomBuilderViews';
 import { WindowView } from '@/components/canvas/collab/WindowView';
 import { isTransportViewShape, TransportView } from '@/components/canvas/collab/TransportViews';
 import { PondView } from '@/components/canvas/collab/PondView';
@@ -30,6 +33,7 @@ import { GatheringFace, hasGatheringFace } from '@/components/canvas/gathering/G
 import { RoomView, SizedPieceView } from '@/components/canvas/collab/RoomView';
 import { RoomSignView } from '@/components/canvas/collab/RoomSignView';
 import { ScreenView } from '@/components/canvas/collab/ScreenView';
+import { TvView } from '@/components/canvas/collab/TvView';
 import { StageView } from '@/components/canvas/collab/StageView';
 import { TimerView } from '@/components/canvas/collab/TimerView';
 import { useChairSitters, type SittersSource } from './chair-sitters-source';
@@ -51,6 +55,8 @@ export function hasPieceArt(kind: string): boolean {
     kind === 'door' ||
     // The Window (docs/specs/009-elements/room-builder.md "Window"), with its light.
     kind === 'window' ||
+    // The Wall (docs/specs/009-elements/room-builder.md "Wall"), drawn to its size.
+    kind === 'wall' ||
     kind === 'stage' ||
     kind === 'garden-path' ||
     // The Road (docs/specs/009-elements/road.md), drawn to its size.
@@ -61,6 +67,8 @@ export function hasPieceArt(kind: string): boolean {
     kind === 'garden-fence' ||
     // Festoon Lights (docs/specs/009-elements/outdoor-lights.md), drawn to its size.
     kind === 'festoon-lights' ||
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md), drawn to its size.
+    kind === 'cubicle-divider' ||
     kind === 'fence' ||
     kind === 'avatar-pad' ||
     // The Screen and the Room Sign (docs/specs/009-elements/screen-and-room-sign.md): live faces drawn from the
@@ -183,6 +191,9 @@ export function PieceArt({
     // A Window (room-builder.md "Window"): glass in its wall and the light it lets in.
     case 'window':
       return <WindowView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
+    // A Wall (room-builder.md "Wall"): its plaster or glass run.
+    case 'wall':
+      return <WallLineView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
     // A stage (office.md "Stage"): its top, front edge and plate; its name is the ordinary label on the plate.
     case 'stage':
       return (
@@ -216,6 +227,18 @@ export function PieceArt({
           animClass={animClass}
         />
       );
+    // A Cubicle Divider (cubicle-divider.md): its fabric panel along its longer side, in its fill when it has one.
+    case 'cubicle-divider':
+      return (
+        <GardenSizedView
+          parts={cubicleDividerParts(element.width, element.height)}
+          element={element}
+          stroke={stroke}
+          seat={pieceMaterial('cubicle-divider', element.fillColor)}
+          label="Cubicle Divider"
+          animClass={animClass}
+        />
+      );
     case 'pond':
       return <PondView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
     case 'swimming-pool':
@@ -231,7 +254,12 @@ export function PieceArt({
       return <FenceView element={element} stroke={stroke} animClass={animClass} />;
     // An Avatar Pad (avatar-pad.md): the teleport platform characters start on.
     case 'screen':
-      return <ScreenView element={element} animClass={animClass} />;
+      // The TV stands free on its cabinet (screen-and-room-sign.md "TV").
+      return isTvScreen(element) ? (
+        <TvView element={element} animClass={animClass} />
+      ) : (
+        <ScreenView element={element} animClass={animClass} />
+      );
     case 'room-sign':
       return <RoomSignView element={element} animClass={animClass} />;
     case 'timer':

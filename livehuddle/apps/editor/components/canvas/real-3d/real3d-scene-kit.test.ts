@@ -16,6 +16,8 @@ import {
   fadeGroup,
   standsInWall,
 } from './real3d-scene-kit';
+import { MeshBuilder } from '@/lib/real-3d/mesh-builder';
+import { wallpaperMaterial } from './wallpaper-materials';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -143,8 +145,45 @@ describe('buildGroup', () => {
   });
 
   it('makes nothing for an empty builder', () => {
-    const empty = { positions: [], glassPositions: [], lines: [] } as never;
+    const empty = { positions: [], glassPositions: [], lines: [], papers: new Map() } as never;
     expect(buildGroup(empty, mats()).group.children).toHaveLength(0);
+  });
+
+  // docs/specs/009-elements/office.md "Wall paint and wallpaper": one material per wallpaper, whatever the walls.
+  it('draws a wall’s wallpaper with the wallpaper’s one shared material', () => {
+    const wall = (y: number) => {
+      const b = new MeshBuilder();
+      b.slab({ x: 0, y }, { x: 100, y }, 8, 0, 100, 0xddd3c3);
+      b.paper(
+        'brick',
+        [
+          [0, y + 4.3, 7],
+          [100, y + 4.3, 7],
+          [100, y + 4.3, 100],
+          [0, y + 4.3, 100],
+        ],
+        [0, 0, 3, 6],
+        [0, 1, 0],
+      );
+      return buildGroup(b, mats());
+    };
+    const one = wall(0);
+    const two = wall(200);
+    const paperOf = (g: THREE.Group) =>
+      g.children.find(
+        (o): o is THREE.Mesh =>
+          o instanceof THREE.Mesh &&
+          (o.geometry as THREE.BufferGeometry).getAttribute('uv') !== undefined,
+      )!;
+    const a = paperOf(one.group);
+    const b = paperOf(two.group);
+    expect(a.geometry.getAttribute('position').count).toBe(6);
+    expect(a.material).toBe(b.material);
+    expect(a.material).toBe(wallpaperMaterial('brick'));
+    expect((a.material as THREE.MeshLambertMaterial).map).toBeInstanceOf(THREE.DataTexture);
+    expect(wallpaperMaterial('stripes')).not.toBe(a.material);
+    one.dispose();
+    two.dispose();
   });
 });
 

@@ -4,7 +4,7 @@
 // between them or duplicated per view.
 
 import { avatarBindings } from '../bindings';
-import { hairColourHex, type AvatarHairColour } from '../config';
+import { hairColourHex, skinToneHex, type AvatarHairColour, type AvatarSkin } from '../config';
 import { AVATAR_PALETTE } from '../palette';
 
 // The tones themselves live in ../palette (AVATAR_PALETTE), shared with the Avatar Pad
@@ -134,6 +134,25 @@ export function hairTones(colour: AvatarHairColour | undefined): HairTones {
     // Bounded by the catalogue: one entry per hair colour.
     tones = { base, dark: avatarBindings.shade(base, 0.32) };
     HAIR_CACHE.set(base, tones);
+  }
+  return tones;
+}
+
+// Skin's two tones for a skin token (docs/specs/008-canvas/avatar-mode.md "Skin"): the tone and its shaded side,
+// darkened 16% by the bound colour maths. None, Tone 3 or a token this build does not know keeps the palette's own
+// pair (the same object every time), so a character without the field is drawn exactly as it always was.
+export type SkinTones = { base: string; dark: string };
+export const DEFAULT_SKIN_TONES: SkinTones = { base: SKIN, dark: SKIN_DARK };
+const SKIN_CACHE = new Map<string, SkinTones>();
+
+export function skinTones(skin: AvatarSkin | undefined): SkinTones {
+  const base = skinToneHex(skin);
+  if (base === null) return DEFAULT_SKIN_TONES;
+  let tones = SKIN_CACHE.get(base);
+  if (!tones) {
+    // Bounded by the catalogue: one entry per tone.
+    tones = { base, dark: avatarBindings.shade(base, 0.16) };
+    SKIN_CACHE.set(base, tones);
   }
   return tones;
 }

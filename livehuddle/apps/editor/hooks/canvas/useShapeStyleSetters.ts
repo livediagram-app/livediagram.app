@@ -2,7 +2,7 @@ import { MAX_SIZE_PX, MIN_SIZE_PX } from '@liveworkspace/workbench/lib/element-s
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import {
   SHAPE_DEFAULT_SIZE,
-  clampScreenBox,
+  clampPieceBox,
   doorsFollowRooms,
   isRetiredElement,
   type BorderStroke,
@@ -39,8 +39,8 @@ const clampSizePx = (n: number): number =>
 
 /**
  * An element's box after a typed size: the aspect lock carries the other dimension, each is clamped to the typed-size
- * bounds, and a Screen is kept between SCREEN_MIN and SCREEN_MAX as its drag resize keeps it
- * (livehuddle/docs/specs/009-elements/screen-and-room-sign.md "Any size up to a wall").
+ * bounds, and a Screen or an app board is kept to its bounds as its drag resize keeps it
+ * (livehuddle/docs/specs/009-elements/screen-and-room-sign.md "Any size up to a wall", app-boards.md "Sizes").
  */
 export function typedSize<E extends BoxedElement>(
   el: E,
@@ -58,8 +58,7 @@ export function typedSize<E extends BoxedElement>(
     }
   }
   const box = { width: clampSizePx(width), height: clampSizePx(height) };
-  if (el.type === 'shape' && el.shape === 'screen')
-    return { ...el, ...clampScreenBox(box, locked) };
+  if (el.type === 'shape') return { ...el, ...clampPieceBox(el.shape, box, locked) };
   return { ...el, ...box };
 }
 

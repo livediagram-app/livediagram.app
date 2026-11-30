@@ -21,13 +21,32 @@ const MATERIAL: Readonly<Record<string, string>> = {
   'coat-rack': '#7c4f2c',
   // The Bed's frame and headboard (bed.md, D312): an oak.
   bed: '#b98352',
+  // The Hospital Bed's boards (care-pieces.md "The pieces"): a clinical blue-grey laminate, not the home Bed's oak.
+  'bed:hospital': '#9fb2c6',
+  // The Cubicle Divider's felt (cubicle-divider.md, CUBICLE_TONES.fabric): a soft blue-grey.
+  'cubicle-divider': '#7b8aa3',
+  // The Lounge Sofa's fabric (chair.md "Lounge Sofa"): a warm terracotta.
+  'lounge-sofa': '#c0714f',
+  // The care pieces (care-pieces.md): a pale laminate cabinet, a soft sage curtain, a charcoal wheelchair's fabric.
+  'bedside-cabinet': '#e8e1d4',
+  'privacy-curtain': '#9cc4b8',
+  wheelchair: '#3b4250',
 };
 
 /** The appliance white a machine is made of: a printer, a fridge, a water cooler. */
 export const APPLIANCE_WHITE = '#e6e9ee';
 
-/** A piece's own fill, or its kind's material when it has none (or `transparent`). */
-export function pieceMaterial(kind: string, fillColor: string | undefined): string {
+/**
+ * A piece's own fill, or its kind's material when it has none (or `transparent`): its type's own (`bed:hospital`)
+ * before its kind's.
+ */
+export function pieceMaterial(
+  kind: string,
+  fillColor: string | undefined,
+  variant?: string,
+): string {
   if (fillColor && fillColor !== 'transparent') return fillColor;
-  return MATERIAL[kind] ?? APPLIANCE_WHITE;
+  return (
+    (variant ? MATERIAL[`${kind}:${variant}`] : undefined) ?? MATERIAL[kind] ?? APPLIANCE_WHITE
+  );
 }

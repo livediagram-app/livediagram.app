@@ -14,7 +14,8 @@ and doors that go anywhere on any wall decide how people walk between rooms rath
 ## Where they live
 
 Both in the palette's **Rooms** group, beside the Room, the Corridor, the Rug and the Fence: the **Room Builder** tool
-tile and the **Door** tile, with the [Window](#window) tile after the Door. The Door tile opens its [door types](#door-types) as presets, the way the Card tile opens
+tile and the **Door** tile, with the [Wall](#wall) tool tile after the Room Builder and the [Window](#window) tile after
+the Door. The Door tile opens its [door types](#door-types) as presets, the way the Card tile opens
 its ([Card presets](card.md#card-presets)). Editors only (see [Share roles](#share-roles)).
 
 ## The Room Builder tool
@@ -207,22 +208,113 @@ A window in a wall: light comes in, people do not. Work Tracker #538.
 - **In 3D** its pane looks out: the inside face shows the Space's view outside (a city or the countryside, alive with
   drifting clouds and the hour's sky) and the outside face glows warm after dark
   ([Sky, light and weather](../008-canvas/sky-and-weather.md#window-views)).
+- **Its View**, chosen in its settings (the selection toolbar's **Window Settings**, or the row named Window in its
+  element menu): what its glass shows, as six picture tiles, each with a hover card saying what it shows. **Auto** (the default, nothing stored:
+  every window placed before this setting keeps its look) shows the Space's own view, the city or, on a Space on
+  Grass, the countryside; **City**, **Countryside**, **Sea** (a horizon over blue water and a far headland, a few
+  boats' lights after dark) and **Mountains** (snow-capped peaks over a pine-dark foothill, a cabin's lights after
+  dark) pick one view for that window whatever the Space's floor; **See Through** is clear glass: no view at all, so
+  you see the real Space through it from either side. It is stored on the element as `windowView` (`see-through`,
+  `city`, `country`, `sea` or `mountains`; absent is Auto) and is the window's alone: windows side by side keep one
+  panorama only while they show the same view. In the 2D drawing the pane carries the view's colours as two bands
+  (its sky over its land), and See Through draws the pane clearer, with a glint; in 3D the inside face shows the
+  chosen view under the hour's sky ([Sky, light and weather](../008-canvas/sky-and-weather.md#window-views)), and See
+  Through shows neither view nor glow, only the frame's transparent glass. Several selected windows change together,
+  one undo step.
 - **Calls**: a window changes nothing. A room with windows keeps its call inside exactly as before
   ([Meeting rooms and the stage](../012-collaboration/meeting-rooms-and-stage.md)).
 - **Export** draws the frame, pane and light patch as the canvas does, in the export's paper.
-- **Share roles**: an Editor places, moves and deletes windows; a Participant and a Viewer see them and walk past them.
-- Telemetry: `Element · Added · Window`.
+- **Share roles**: an Editor places, moves and deletes windows and picks their View; a Participant and a Viewer see
+  them, and the View each shows, and walk past them; they have no settings button and no element menu to change it.
+- Telemetry: `Element · Added · Window`; a View picked: `Element · Changed · Window` (the view is not a new event).
+
+## Wall
+
+One straight interior wall, drawn from a wall that is already there, to split a room (the owner, 2026-11-30: "I would
+also like to be able to draw one line of wall, like to add seperation inside a room, it has to start from one section of
+wall and usually faces inwards from there").
+
+### The Wall tool
+
+A click-to-place tool like the Room Builder, armed from the **Wall** tile in Rooms > Build, after the Room Builder
+(`PendingDraw` `{ type: 'wall-line' }`). Editors only.
+
+- **It starts on a wall.** The first press must land on an existing wall: a Room's, a custom room's, a
+  [Corridor](corridor.md)'s or another drawn Wall's (never a Fence's or an Office Pod's). It takes the nearest point on
+  that wall's centre line within **16 screen px** of the press (`WALL_START_REACH_PX`, measured as the wall is seen: in
+  the 3D view through its camera). The new wall starts there, flush with that wall. A press anywhere else does nothing
+  and the tool stays armed; the banner says where to press.
+- **It runs inwards, square by default.** From its start the wall runs toward the pointer along the nearest of the
+  eight 45-degree directions (as the Room Builder's walls) or square to the wall it starts on, so on a slanted wall it
+  still comes off at a right angle. Holding **Cmd / Ctrl** runs it freely ([Snap override](../008-canvas/snap-override.md)).
+- **Preview**: once started, a dot on the start and a rubber-band wall to the pointer at the real wall thickness,
+  exactly as the Room Builder's walls preview: on the flat plan, and in the 3D view lying on the scene's floor.
+- **It ends with a second click**, or where a drag from the start is released (a press, drag and release is one
+  wall). **Ending on another wall snaps onto it**: within 16 screen px of another wall's centre line, the end lands on
+  that line, where the wall's own direction meets it (or, run freely, at the nearest point on it), so the new wall
+  closes the gap.
+- A wall shorter than a wall's thickness (`ROOM_WALL`, 10 canvas px) is a cancel: nothing is placed and the tool stays
+  armed for another start.
+- **Escape** with a start placed clears it (staying armed); a second Escape disarms the tool.
+- **On touch**, a tap on a wall starts it and a second tap ends it.
+- Banner: "Press on a wall, then click where the new wall ends" ("Tap a wall, then tap where the new wall ends" on a
+  phone).
+- The tool commits **one** Wall element, selects it and goes back to the tool it came from: one history entry.
+
+### The Wall element
+
+- **A shape kind of its own**, `wall`, storing its two ends:
+
+  ```ts
+  wallEnds?: { x: number; y: number }[]; // exactly two: the wall's centre line, ends as fractions (0..1) of the box
+  ```
+
+  The box is the two ends' bounds grown by half a wall on every side, as a custom room's box is its outline's, so
+  moving and resizing it moves and stretches the wall. A slanted wall is **aspect locked** so it keeps its angle; a
+  level or upright one stretches freely along its run. A `wall` with no `wallEnds` runs across the middle of its box,
+  along its longer side; `wallEnds` that is not two points inside 0..1 makes the element invalid.
+
+- **Drawn like a room's wall**: `ROOM_WALL` (10 canvas px) thick along its centre line, plaster edged in its deeper
+  shade, square at its ends. **It takes its room's look**: drawn from a glass room's wall (or from a glass Wall) it is
+  glass (`variant: 'glass'`, painted as glass walls are: a faint band, a pane line and mullions), and it carries the
+  floor colour of the room it starts in (`fillColor`), which the gap of a Door in it paints with. No label.
+- **In 3D it is a real wall**: full room-wall height (`SPACE_WALL_HEIGHT`), plaster or glass, built with the other
+  walls in one pass (`spaceWalls`), so it cuts away in front of you, casts and takes shadows like them and rides a
+  drag as they do. Its flat drawing gives way to it.
+- **It blocks walking** exactly as a room's wall does ([Fence](fence.md#blocking) rules: the wall's reach, a character
+  slides along it, a slanted one included), broken where a Door stands in it.
+- **Doors and Windows go in it.** A Door or a Window dropped or moved near it snaps onto it as onto any room wall
+  ([Door](#door), [Window](#window)): a Door cuts it (in the plan, for walking and in 3D, where it stands as a doorway),
+  a Window stands in it. A Window in a Wall faces the way its wall's angle gives (a Wall has no inside). Both ride the
+  Wall when it moves, and keep their place along it when it is resized (`doorsFollowRooms`).
+- **Wall pieces hang on either face** of a level or upright Wall (a Screen, a Poster, a Room Sign, a Clock and the
+  rest, [Wall pieces](wall-pieces.md)), as on a room's wall; a slanted Wall takes none, as a slanted room wall takes
+  none. A moved Wall carries what hangs on it.
+- **It rides its room**: a Wall whose middle is on a room's floor is carried when the room moves, with what hangs on
+  it ([Office](office.md) "A Room carries what is in it"), and copied with it.
+- **Selection**: moved, nudged, resized, deleted, duplicated and copied as one element. A duplicate brings the Doors,
+  Windows and hung pieces on it, as a duplicated room does. Its settings are the shared element settings dialog's; it
+  has nothing of its own to set.
+- **Calls**: a Wall changes no call. A room split by a Wall is still one room and one call
+  ([Meeting rooms and the stage](../012-collaboration/meeting-rooms-and-stage.md)).
+- **Paint order**: a Wall paints with the floors, after its room and rugs and before the Windows and the furniture
+  ([Layers](../006-document/layers.md#stacking)).
+- **Export** draws it as the canvas does.
+- **Share roles**: an Editor arms the tool, draws, moves, resizes and deletes Walls; a Participant and a Viewer see them
+  and walk along them, and have no palette to draw one.
+- Telemetry: `Element · Added · Wall`.
 
 ## Share roles
 
-- **Editor**: arms the Room Builder, draws rooms, places, moves and deletes doors and windows; opens and closes doors.
+- **Editor**: arms the Room Builder and the Wall tool, draws rooms and Walls, places, moves and deletes doors and
+  windows; opens and closes doors.
 - **Participant**: has no palette, so places neither; always walking, it walks through open doors like everyone, and
   opens and closes any door.
 - **Viewer**: walks through open doors like everyone (walking is presence); cannot open or close one.
 
 ## Telemetry
 
-- A room drawn with the tool: `Element · Added · CustomRoom`. A door placed: `Element · Added · Door`, whatever its
+- A room drawn with the tool: `Element · Added · CustomRoom`. A Wall drawn: `Element · Added · Wall`. A door placed: `Element · Added · Door`, whatever its
   type (the type is not a new event).
 
 ## Not in scope
@@ -231,4 +323,6 @@ A window in a wall: light comes in, people do not. Work Tracker #538.
 - Window types (a bay, a skylight) and windows that open; a window you can climb through.
 - Changing a placed door's type from its element menu (place another type instead; a follow-up).
 - Editing a custom room's corners after it is drawn (redraw it; corner editing is a follow-up).
-- Walls that are not part of a closed room (the Fence draws those).
+- A free-standing wall that starts on no wall (the Fence draws a barrier anywhere); a bent Wall of several runs (draw
+  one Wall from the end of another).
+- A Wall splitting a room's call in two.

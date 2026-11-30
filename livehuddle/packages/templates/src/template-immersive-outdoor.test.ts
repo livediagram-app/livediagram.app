@@ -90,7 +90,7 @@ describe('the Garden Retreat', () => {
     const house = room(kind, 'Summer House');
     expect(house.width).toBeGreaterThanOrEqual(560);
     expect(house.height).toBeGreaterThanOrEqual(480);
-    for (const shape of ['whiteboard-easel', 'floor-lamp', 'bookshelf', 'meeting-table'])
+    for (const shape of ['diagram-board', 'floor-lamp', 'bookshelf', 'meeting-table'])
       expect(within(kind, 'Summer House', shape), shape).toBe(1);
     const green = room(kind, 'Greenhouse');
     expect(green.variant).toBe('glass');
@@ -171,7 +171,7 @@ describe('the Beach Offsite', () => {
   });
 
   it('plans in the Beach Hut and sings in the Tiki Bar', () => {
-    for (const shape of ['plan-board', 'whiteboard-easel', 'sofa'])
+    for (const shape of ['plan-board', 'sofa'])
       expect(within(kind, 'Beach Hut', shape), shape).toBe(1);
     expect(within(kind, 'Tiki Bar', 'karaoke-mic')).toBe(1);
     expect(within(kind, 'Tiki Bar', 'balloons')).toBe(2);

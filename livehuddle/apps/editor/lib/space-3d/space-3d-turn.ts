@@ -6,7 +6,7 @@
 import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 import { setArrowTurn } from '@livehuddle/avatar/arrow-turn';
 import { track } from '@/lib/telemetry';
-import { SPACE_3D_TILT_DEG, SPACE_3D_TILT_RANGE } from './space-3d-camera';
+import { SPACE_3D_TILT_DEG, SPACE_3D_TILT_RANGE } from './space-3d-tilt';
 
 /** Quarter turns made, unbounded (turning on past a full turn keeps going round); any fraction after a right-drag. */
 export const space3DTurn = createStateStore<number>(0);

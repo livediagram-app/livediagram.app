@@ -75,7 +75,7 @@ adds seven elements in one commit.
 
 ## Presentation and UX
 
-Drawings: see the spec. Perks' flyout shows the three named groups. Tile captions: Floor Lamp, Table Lamp, Desk Lamp,
+Drawings: see the spec. Office's and Home's flyouts show the named groups. Tile captions: Floor Lamp, Table Lamp, Desk Lamp,
 Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle, Restroom, Toilet Cubicle, Washbasin,
 Hand Dryer.
 
@@ -126,6 +126,6 @@ FurnitureView names each (`NOUN`: "Floor lamp", "Table lamp", "Desk lamp", "Prin
   of their own.
 - A lamp's light is drawn (a lit shade, a `dye` pool in 2D, a glass disc in 3D), never a three.js light: a light per
   lamp would cost every frame and every shadow, for every lamp in the Space.
-- Perks holds all thirteen pieces in three named groups, rather than a new Kitchen or Restroom category (a category
-  per room would double the Space bar).
+- The pieces sit in named groups of Office and Home (Kitchen and Bathroom in Home), rather than a new Kitchen or
+  Restroom category (a category per room would double the Space bar).
 - The preset reports `Room` in telemetry, as a Card preset reports `Card`.

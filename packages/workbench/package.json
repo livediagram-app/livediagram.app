@@ -178,6 +178,7 @@
     "./components/link-tabs/useLinkTabs": "./src/components/link-tabs/useLinkTabs.ts",
     "./components/live-embed/LiveEmbedView": "./src/components/live-embed/LiveEmbedView.tsx",
     "./components/live-embed/LiveEmbedPicker": "./src/components/live-embed/LiveEmbedPicker.tsx",
+    "./components/live-embed/chooser-hints": "./src/components/live-embed/chooser-hints.ts",
     "./components/live-embed/LiveEmbedChooser": "./src/components/live-embed/LiveEmbedChooser.tsx",
     "./components/live-embed/useFileSearch": "./src/components/live-embed/useFileSearch.ts",
     "./components/live-embed/choose-live-embed": "./src/components/live-embed/choose-live-embed.ts",

@@ -17,7 +17,7 @@ import {
   lucideTrash2,
 } from '@liveworkspace/icons/lucide';
 import { lucideGlyph, Tooltip } from '@liveworkspace/ui';
-import { useLongPress } from '../../hooks/ui/useLongPress';
+import { CLICK_AFTER_LIFT_MS, useLongPress } from '../../hooks/ui/useLongPress';
 import { EllipsisTriggerButton } from '../primitives/EllipsisTriggerButton';
 import { MenuActionRow, MenuGroupSeparator, PortalMenu } from '../primitives/PortalMenu';
 import { MenuToolButton, MenuToolbar } from '../primitives/MenuTiles';
@@ -123,29 +123,9 @@ export function focusRowAfterRemove(
   });
 }
 
-// After a long press opens the menu, the click the lift makes is swallowed, wherever it lands (the
-// row, or the menu now under the finger), for this long after the finger leaves the glass.
-export const LIFT_CLICK_MS = 400;
-
-// Swallows the one click a lifting finger makes once its long press has claimed the press.
-function swallowLiftClick() {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const done = () => {
-    clearTimeout(timer);
-    window.removeEventListener('click', swallow, true);
-    window.removeEventListener('pointerup', lifted, true);
-  };
-  const swallow = (e: MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    done();
-  };
-  const lifted = () => {
-    timer = setTimeout(done, LIFT_CLICK_MS);
-  };
-  window.addEventListener('click', swallow, true);
-  window.addEventListener('pointerup', lifted, true);
-}
+// After a long press opens the menu, the click the lift makes is swallowed, wherever it lands (the row, or the menu
+// now under the finger), for this long after the finger leaves the glass. useLongPress does it for every long press.
+export const LIFT_CLICK_MS = CLICK_AFTER_LIFT_MS;
 
 /** The one reveal rule for a Contents row's tools, its grip and ⋯ together (pages-mode.md "One reveal rule"):
  *  under a fine pointer (a mouse, a pen) hidden until the row's `group` is hovered or holds focus; under a coarse
@@ -173,10 +153,7 @@ export function usePageRowMenu() {
     const anchor = triggers.current.get(id);
     if (anchor) setOpen({ id, anchor });
   }, []);
-  const longPress = useLongPress(() => {
-    swallowLiftClick();
-    openAt(pressed.current);
-  });
+  const longPress = useLongPress(() => openAt(pressed.current));
   const close = useCallback(() => setOpen(null), []);
   return {
     openId: open?.id,

@@ -11,7 +11,9 @@ import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useRef, useState } from 'react';
 import {
   createOutlinedRoom,
+  createWallLine,
   isWallPiece,
+  wallLineStart,
   snapDoorToWall,
   withDoorPiece,
   type Element,
@@ -22,7 +24,7 @@ import { armedRoomSnap } from '@/lib/palette-drag-snap';
 import { placedSelection } from '@/lib/placed-selection';
 import { track } from '@/lib/telemetry';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';
-import type { PendingDraw } from '@/lib/draw-mode';
+import type { PendingDraw, WallTool } from '@/lib/draw-mode';
 import { withPlacingFacing } from '@/lib/placing-facing';
 import { buildDrawnBoxed, buildDrawnComponent, isDrawTap } from '@/lib/draw-commit';
 import { componentTelemetryType, shapeTelemetryToken } from '@/lib/element-telemetry';
@@ -118,8 +120,8 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     // frozen for the whole gesture, so writing gesture-start elements
     // wholesale would revert anything that landed mid-drag. New
     // elements default to the FRONT of z-order (see addBoxed).
-    // The Room Builder's corners land through commitRoomWalls, never here.
-    if (intent.type === 'room-walls') {
+    // The Room Builder's corners land through commitRoomWalls, and a Wall through commitWallLine, never here.
+    if (intent.type === 'room-walls' || intent.type === 'wall-line') {
       setPendingDraw(null);
       return;
     }
@@ -210,13 +212,14 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
   const cancelDrawShape = () => setPendingDraw(null);
 
   // The Room Builder (docs/specs/009-elements/room-builder.md): arms the polygon's click-to-place gesture in room
-  // mode; the corners accumulate canvas-side (useCanvasPolygonGesture).
-  const beginRoomWalls = () => {
+  // mode; the corners accumulate canvas-side (useCanvasPolygonGesture). With `wall-line` it arms the Wall tool
+  // (room-builder.md "The Wall tool"), its start and end placed canvas-side (useCanvasWallLineGesture).
+  const beginRoomWalls = (tool: WallTool = 'room-walls') => {
     if (editsBlocked) return;
     setSelectedId(null);
     setMultiSelectedIds(new Set());
     setEditingId(null);
-    setPendingDraw({ type: 'room-walls' });
+    setPendingDraw({ type: tool });
   };
 
   // The Room Builder's commit: the corners closed into a custom-shaped Room, selected, one history entry. Fewer than
@@ -232,6 +235,24 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     track('Element', 'Added', 'CustomRoom');
   };
 
+  // The Wall tool's commit (room-builder.md "The Wall tool"): one Wall from its start (on a wall) to its end, in the look
+  // of the piece it starts on, selected, one history entry; the tool goes back to the one it came from. A wall shorter
+  // than its thickness commits nothing and the tool stays armed.
+  const commitWallLine = (start: { x: number; y: number }, end: { x: number; y: number }) => {
+    if (editsBlocked) {
+      setPendingDraw(null);
+      return;
+    }
+    const from = wallLineStart(start, activeTab.elements, 1)?.from;
+    const drawn = createWallLine(start, end, from);
+    if (!drawn) return;
+    const wall = styleNewElement(drawn);
+    setPendingDraw(null);
+    commit((els) => [...els, wall]);
+    setSelectedId(wall.id);
+    track('Element', 'Added', 'Wall');
+  };
+
   return {
     pendingDraw,
     beginDraw,
@@ -239,5 +260,6 @@ export function useShapeDrawing(deps: ShapeDrawingDeps) {
     cancelDrawShape,
     beginRoomWalls,
     commitRoomWalls,
+    commitWallLine,
   };
 }

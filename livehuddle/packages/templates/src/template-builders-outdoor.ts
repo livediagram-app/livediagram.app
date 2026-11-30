@@ -24,7 +24,7 @@ import {
   type OfficeRoom,
 } from './template-office-parts';
 import { against, standAt } from './template-3d-place';
-import { pairAcross, treeOf } from './template-place-parts';
+import { hangSized, pairAcross, treeOf } from './template-place-parts';
 
 // A garden fence or path of the given size: they are drawn to their own size, never aspect locked.
 const run = (
@@ -170,8 +170,9 @@ export function buildGardenRetreat(cx: number, cy: number): Element[] {
       pieces: [
         { kind: 'meeting-table', x: 164, y: 150 },
         standAt('table-lamp', 280, 234),
-        // An Easel Whiteboard beside the table, a Bookshelf on the back wall and a Floor Lamp in the corner.
-        standAt('whiteboard-easel', 470, 230),
+        // A Small Diagram Board on the back wall right of the table (docs/specs/009-elements/app-boards.md), a
+        // Bookshelf on the back wall and a Floor Lamp in the corner.
+        hangSized('diagram-board', 'n', 430, house, 'small'),
         against('bookshelf', 'n', 100, house),
         standAt('floor-lamp', 50, HOUSE.h - 60),
         against('plant', 's', 60, house),

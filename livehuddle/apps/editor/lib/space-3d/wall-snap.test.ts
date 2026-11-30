@@ -64,12 +64,13 @@ describe('wallSnap', () => {
     const box = { x: 100, y: face - 44 + 10, width: 112, height: 88 };
     const { dy } = wallSnap(box, [room], new Set(), undefined, null, { piece: counter });
     expect(box.y + dy! + 44).toBeCloseTo(face, 6);
-    // Side on against the right wall: its back is its turned box's right, 32 px in.
+    // Side on against the right wall: its model keeps its front-on proportions with its back on its turned box's
+    // right edge (3d-engine.md "A turned piece is the same piece, turned"), so that edge goes on the face.
     const right = spaceWalls([room]).find((w) => w.a.x === w.b.x && w.a.x > 200)!;
     const side = { shape: 'kitchen-counter', chairFacing: 'e' as const, width: 64, height: 112 };
-    const box2 = { x: right.a.x - 5 - 64 + 32 - 6, y: 100, width: 64, height: 112 };
+    const box2 = { x: right.a.x - 5 - 64 - 6, y: 100, width: 64, height: 112 };
     const snap = wallSnap(box2, [room], new Set(), undefined, null, { piece: side });
-    expect(box2.x + snap.dx! + 64 - 32).toBeCloseTo(right.a.x - 5, 6);
+    expect(box2.x + snap.dx! + 64).toBeCloseTo(right.a.x - 5, 6);
   });
 
   // The owner, 2026-11-28: "it should when near a wall always be snapped onto the wall and as I move my cursor it

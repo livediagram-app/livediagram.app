@@ -15,7 +15,7 @@ import type {
   TeamRef,
 } from '@liveworkspace/explorer';
 import { placeHash } from '@liveworkspace/explorer';
-import { APP_ITEMS, siteOfApp, siteUrlHere } from '@liveworkspace/sites';
+import { APP_ITEMS, siteOfApp, siteUrlHere, type AppName } from '@liveworkspace/sites';
 import { helpArticleHref, type HelpArticleKey } from './help-articles';
 import { currentBearer } from './api/core';
 
@@ -41,6 +41,16 @@ export function newDocumentHref(placement: Placement | null): string {
   if (placement?.teamId) params.set('team', placement.teamId);
   const query = params.toString();
   return query ? `/new?${query}` : '/new';
+}
+
+// Another app's New flow on its own site, filed in `placement` (docs/specs/009-elements/app-boards.md "Choosing what it
+// shows": an app board's New <File>, in this Space's own folder or team).
+export function appNewHref(app: AppName, placement: Placement | null): string {
+  const params = new URLSearchParams();
+  if (placement?.folderId) params.set('folder', placement.folderId);
+  if (placement?.teamId) params.set('team', placement.teamId);
+  const query = params.toString();
+  return `${siteUrlHere(siteOfApp(app))}${APP_ITEMS[app].newPath}${query ? `?${query}` : ''}`;
 }
 
 // The teams an access token names (its `teams` claim): @liveworkspace/index-client/browser's.

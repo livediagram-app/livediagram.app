@@ -3,7 +3,14 @@
 // which of their materials take its shirt and hair colours. Each pack is one rig with swappable heads, bodies, legs
 // and feet; an outfit picks the nearest body and tints it, a hairstyle the nearest head. Pure: no three.js.
 
-import { avatarBuildScale, hairColourHex, type AvatarHairColour } from '@livehuddle/avatar/config';
+import {
+  AVATAR_SKIN_TONES,
+  DEFAULT_AVATAR_SKIN,
+  avatarBuildScale,
+  hairColourHex,
+  skinToneHex,
+  type AvatarHairColour,
+} from '@livehuddle/avatar/config';
 import type { CharacterLook } from './character';
 import { garmentKey, garmentOf, shade, type Garment, type GarmentKind } from './game-garments';
 
@@ -28,7 +35,37 @@ export type GameLook = {
   garment?: Garment;
   /** The body materials the shirt colour paints: where a garment's paint goes. */
   top?: string[];
+  /**
+   * The skin tone (avatar-mode.md "Skin") as a factor per channel on the packs' own `Skin` materials (SKIN_MATERIALS),
+   * on every part worn: the tone over Tone 3. Absent for none or Tone 3: the skin is worn as shipped.
+   */
+  skin?: [r: number, g: number, b: number];
 };
+
+/** The packs' skin materials a skin tone multiplies (the men's casual head has a darker second one). */
+export const SKIN_MATERIALS: ReadonlySet<string> = new Set(['Skin', 'Skin_Darker']);
+
+const channels = (hex: string): [number, number, number] => {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const TONE_3 = channels(AVATAR_SKIN_TONES.find((t) => t.id === DEFAULT_AVATAR_SKIN)!.hex);
+
+/**
+ * A skin token's factor on the packs' own skin: the tone over Tone 3, channel by channel, to three places, so each
+ * pack keeps its own lighting and its tones run light to deep in step with the sprite's. Null for none, Tone 3 or a
+ * token this build does not know.
+ */
+export function skinFactor(skin: string | undefined): [number, number, number] | null {
+  const hex = skinToneHex(skin);
+  if (hex === null) return null;
+  const c = channels(hex);
+  return [0, 1, 2].map((i) => Math.round((c[i]! / TONE_3[i]!) * 1000) / 1000) as [
+    number,
+    number,
+    number,
+  ];
+}
 
 /** The hairstyles made in code, fitted to the head (components/canvas/real-3d/game-hair.ts). */
 export type HairShape =
@@ -320,6 +357,7 @@ export function gameLook(look: CharacterLook): GameLook {
   if (outfit.body === 'body:dress')
     tints.push({ part: 'legs:dress', material: 'LimeGreen', colour: cloth });
   const iris = IRIS[look.hairColour ?? ''] ?? '#5b3a24';
+  const skin = skinFactor(look.skin);
   return {
     pack,
     parts: [head.head, outfit.body, outfit.legs, outfit.feet],
@@ -327,6 +365,7 @@ export function gameLook(look: CharacterLook): GameLook {
     face: { iris, lips: pack === 'women' ? '#c45a63' : '#b5675f' },
     build: avatarBuildScale(look.build),
     top: outfit.shirt,
+    ...(skin ? { skin } : {}),
     ...(outfit.wear ? { garment: garmentOf(outfit.wear, cloth) } : {}),
     ...(head.shape !== undefined
       ? { hairdo: { bare: head.hair, shape: head.shape, colour: hair } }
@@ -341,6 +380,8 @@ export function gameLookKey(g: GameLook): string {
   if (g.build !== 1) key.push(`build=${g.build}`);
   if (g.garment) key.push(`garment=${garmentKey(g.garment)}`);
   if (g.hairdo) key.push(`hairdo=${g.hairdo.shape ?? 'bald'}/${g.hairdo.colour}`);
+  // Only off today's skin, so every other look's key (and every image cached under it) is as it was.
+  if (g.skin) key.push(`skin=${g.skin.join(',')}`);
   return key.join('|');
 }
 

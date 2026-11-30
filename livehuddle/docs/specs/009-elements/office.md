@@ -6,7 +6,7 @@ a **Stage**; an **Office Pod** for two; a bar (a **Bar**, a **Bar Stool**, a **D
 Fridge**); and a garden (an **Outdoor Plant**, a **Tree**, a **Garden Path**, **Grass** and a **Garden Fence**).
 With the [Chair, Desk and Sofa](chair.md), the [Fence](fence.md) and [speech bubbles](../008-canvas/avatar-mode.md#speech-bubbles),
 a team can lay out reception, desks, a meeting room, a kitchen and a lounge, then sit, talk and grab a coffee together.
-The [Social pieces](social-pieces.md) add a Notice Board, a Clock, a Play corner (Jukebox, Ping-Pong Table,
+The [Social pieces](social-pieces.md) add a Notice Board, a Clock, a Fun corner (Jukebox, Ping-Pong Table,
 Pool Table, Foosball Table, Arcade Machine, Dartboard, Fireplace), a Vending Machine, a Bean Bag and a Reading Nook,
 and outdoor seating, a Fountain, a Pond and a Campfire for the garden.
 The [Office amenities](office-amenities.md) add a Printer, a Copier, Lockers, a Coat Rack and an Umbrella Stand, a
@@ -27,13 +27,12 @@ places, so an office is drawn with the same tools as a diagram.
 
 ## Where they live
 
-Shape kinds spread over three of the palette's Space categories ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)): `room`, `corridor`, `stage` and `rug` in **Rooms**
-(with the fence), `meeting-table` in **Seats** (with the chair, desk and sofa; its [Long Table](#long-table) a tile of
+Shape kinds spread over several of the palette's Space categories ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)): `room`, `corridor` and `rug` in **Rooms**
+(with the fence), `meeting-table` in **Office**'s **Desks** group (with the chair and desk; its [Long Table](#long-table) a tile of
 its own beside it), and `plant`, `bookshelf`,
-`water-cooler` and `coffee-machine` in **Perks** (the Stage's tile from Work Tracker #319 part 4), where the
-[Office amenities](office-amenities.md#where-they-live) group them under Office, Kitchen and Restroom. `office-pod`
-joins **Seats**; `bar`, `bar-stool`, `drinks-cabinet` and `drinks-fridge` are **Play**'s **Bar** group (Bar
-was a category of its own until 2026-11-06), and `outdoor-plant`, `tree`, `garden-path`, `grass` and `garden-fence` are
+`water-cooler` and `coffee-machine` in **Office** (the Stage's tile, now in **Venues**, from Work Tracker #319 part 4), where the
+[Office amenities](office-amenities.md#where-they-live) group them under Equipment and Breakout. `sofa` is in **Breakout**, `office-pod`
+in **Pods**; `stage` is in **Venues**; `bar`, `bar-stool`, `drinks-cabinet` and `drinks-fridge` are in **Bar** (a category of its own again since 2026-11-30), and `outdoor-plant`, `tree`, `garden-path`, `grass` and `garden-fence` are
 **Garden**'s **Plants** and **Paths** groups
 ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
 Every one is drawn from the room's camera like the furniture ([Chair](chair.md#facing)): upright, legs and
@@ -237,7 +236,7 @@ room but the Glass Room's walls: a placed one is moved, resized, renamed and rec
   ([Placing selects every piece](#placing-selects-every-piece)).
 - The Glass Room is the one preset that stores something: its walls are glass (`variant: 'glass'`, below), the room's
   own wall style, which stays when the room is moved or resized. Any room can be glass from its menu.
-- The [Restroom](office-amenities.md#the-restroom-preset) stays in **Perks** with the restroom pieces it brings.
+- The [Restroom](office-amenities.md#the-restroom-preset) stays in **Home**'s **Bathroom** group with the restroom pieces it brings.
 - For a passage between rooms there is the [Corridor](corridor.md), its own piece beside the Room.
 
 ### Glass walls
@@ -270,6 +269,37 @@ Work Tracker #539.
   room is **a call of its own**: nobody outside hears anyone inside, however close to the glass, and the server's
   hearing check treats it as any room. Glass is seen through, never heard through.
 - **Export** draws glass walls as the canvas does.
+
+### Wall paint and wallpaper
+
+A solid room's walls take a paint colour and a wallpaper (the owner, 2026-11-30: "Would be nice to be able to choose
+the room wall style as well beyond solid glass, for example solid might have paint colours or a few wallpaper styles").
+
+- **Stored as two optional fields on the room**: `wallPaint`, a paint's id, and `wallpaper`, a wallpaper's id. Absent
+  is today's look: the **Default** paint (the plaster every room had) and **None** for wallpaper, so an older room
+  draws exactly as before. A value the room does not know draws as absent, so an older client reading a painted room
+  sees plaster and nothing breaks. Neither field is ever stored as its default.
+- **The paints**, in order: **Default** (the plaster, `#ddd3c3`), **Chalk**, **Sage**, **Sky**, **Blush**, **Ochre**,
+  **Slate** and **Navy**.
+- **The wallpapers**: **None**, **Stripes** (soft vertical bands), **Damask** (a small repeating lozenge motif),
+  **Wood Panel** (tall planks with a fine grain) and **Brick** (offset rows with pale mortar). Each is drawn
+  as light and shade over the paint, as a floor type is over the floor's colour, so every wallpaper works in every
+  paint, on light and dark paper.
+- **Glass ignores them**: a glass room draws its panes whatever it stores, and keeps the fields, so switching back to
+  Solid brings its paint and wallpaper back.
+- **Where it is set**: the **Walls** section of the room's settings. Under the Solid and Glass tiles, while Solid is
+  chosen, a **Paint** row of the colour swatches every colour picker draws (the chosen one named beside the heading)
+  and a **Wallpaper** row of large picture tiles, one per wallpaper, each a corner of a room papered in the room's
+  paint with its name under it. With Glass chosen neither row shows. A selection of several rooms sets them all;
+  other kinds are left alone; one undoable change, `Element · Changed · Room`. Editors only, as Walls: a
+  Participant's short menu has no Walls section, and the participant content rule keeps both fields as stored.
+- **Drawn the same everywhere**: on the canvas and in export, a rectangular room's back wall face (the inner face the
+  plan shows standing up) takes the paint and the wallpaper's pattern, the tops of the walls staying plaster; a room
+  drawn with the [Room Builder](room-builder.md) has no face in the plan, so its walls' edge lines take the paint. In
+  the 3D view every wall of the room is painted on its inside face (the outside stays plaster) and papered there, the
+  pattern fixed in canvas px whatever the room's size. A stretch of wall two rooms share stands once, each room's paint
+  and wallpaper on its own side of it (the owner, 2026-11-30: "I set stripes but don't see any stripes"). In 3D a
+  wallpaper's light and shade are stronger than on the plan, so the pattern still reads lit and at a distance.
 
 ### Floors
 
@@ -319,7 +349,7 @@ A table with six chairs round it, every seat facing the table.
 The Meeting Table's `long` type (`variant: 'long'`, the stored type field doors and rugs use): a boardroom table drawn to
 its width, the Boardroom preset's table.
 
-- **Its own tile**, **Long Table**, stands beside the Meeting Table in **Seats** (and in Search), with a long table's
+- **Its own tile**, **Long Table**, stands beside the Meeting Table in **Office**'s **Desks** group (and in Search), with a long table's
   glyph (a long top with four chairs a side): it places, drags and previews as the Meeting Table's tile does, at the
   Long Table's own size, dropped at its own size like every placed piece. It is the same `meeting-table` element with
   `variant: 'long'`, so its telemetry is the Meeting Table's (`Element · Added · Meeting-table`).

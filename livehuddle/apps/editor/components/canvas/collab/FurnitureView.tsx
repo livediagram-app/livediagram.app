@@ -134,6 +134,7 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'bus-stop': 'Bus stop',
   'food-truck': 'Food truck',
   'bean-bag': 'Bean bag',
+  'lounge-sofa': 'Lounge sofa',
   'reading-nook': 'Reading nook',
   printer: 'Printer',
   copier: 'Copier',
@@ -174,6 +175,11 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'reception-desk': 'Reception desk',
   // The Bed (docs/specs/009-elements/bed.md).
   bed: 'Bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  'bedside-cabinet': 'Bedside cabinet',
+  'privacy-curtain': 'Privacy curtain',
+  'drip-stand': 'Drip stand',
+  wheelchair: 'Wheelchair',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall': 'Calendar wall',
   'suggestion-box': 'Suggestion box',
@@ -185,7 +191,12 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'karaoke-mic': 'Karaoke mic',
   'garden-bed': 'Team garden',
   'focus-light': 'Focus light',
+  // The app boards (docs/specs/009-elements/app-boards.md).
+  'diagram-board': 'Diagram board',
   'plan-board': 'Plan board',
+  'docs-board': 'Docs board',
+  'design-board': 'Design board',
+  'knowledge-board': 'Knowledge board',
   poster: 'Poster',
 };
 
@@ -283,7 +294,7 @@ function FurnitureDrawingView({
       ? (fill ?? RUG_FILL)
       : seating
         ? seatFabric(kind, element.fillColor)
-        : pieceMaterial(kind, element.fillColor);
+        : pieceMaterial(kind, element.fillColor, element.variant);
   // Seating and the fixed seats (an Office Pod, a Bar Stool: docs/specs/009-elements/office.md) take sitters.
   const sits = seatsACharacter(kind);
   // A one-seat piece seen turned (a Phone Booth, a Bar Stool) slides across so its drawn seat lands on its sitter,

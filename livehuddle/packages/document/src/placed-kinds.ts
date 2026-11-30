@@ -6,6 +6,7 @@ import { isSeatingShape } from '@livehuddle/avatar/office-geometry';
 import { isGridOfficeShape, isLongTable } from './office';
 import { isFixedSizeShape } from './selection-mode';
 import { takesTypedLabel } from './typed-label';
+import { isAppBoardShape } from './team-utility-kinds';
 
 /**
  * Pieces that are PLACED, not sized (docs/specs/010-palette/palette-drag-ghost.md "Placed pieces preview
@@ -64,7 +65,34 @@ export function isFixedSizeElement(el: {
   if (el.shape === 'screen') return false;
   // A Poster is any size of frame (docs/specs/009-elements/poster.md "The piece").
   if (el.shape === 'poster') return false;
+  // An app board resizes between its bounds (docs/specs/009-elements/app-boards.md "Sizes").
+  if (isAppBoardShape(el.shape)) return false;
   return isPlacedShape(el.shape);
+}
+
+/**
+ * The pieces whose size is picked from their Type section's sizes (docs/specs/008-canvas/element-size.md "Scope"): a
+ * Screen and its TV, a Poster, and every app board. Their resize handles stay (a hand resize within their bounds), but
+ * the menu offers no Size section, since the Type section already answers "how big is this?".
+ */
+export function isSizedByType(kind: string): boolean {
+  return kind === 'screen' || kind === 'poster' || isAppBoardShape(kind);
+}
+
+/**
+ * Whether an element's width and height are the person's to type (docs/specs/008-canvas/element-size.md "Scope"), so
+ * its settings show the Size section: a boxed element that is neither fixed in size (a placed piece, whose drawing
+ * keeps its own footprint) nor sized from its Type section. The one rule the element dialog and the right-click menu
+ * both read.
+ */
+export function hasFreeSize(el: {
+  type: string;
+  shape?: string;
+  fixedSize?: boolean;
+  variant?: unknown;
+}): boolean {
+  if (isFixedSizeElement(el)) return false;
+  return el.type !== 'shape' || el.shape == null || !isSizedByType(el.shape);
 }
 
 // Whether adding a kind drops it at its own default size, a tap and a press-and-drag alike, with no draw-to-size box

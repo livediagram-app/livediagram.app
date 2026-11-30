@@ -1,8 +1,9 @@
 import { Glyph } from '@livehuddle/ui';
 import { TILE_GLYPH_PX, type PaletteTileDef } from './tile-defs/types';
+import { HospitalBedIcon } from './palette-icons-care';
 
 // The Bed tile and its types (docs/specs/009-elements/bed.md "Where it lives"): the tile in Seats after the Sofa, and
-// its Single and Double cards, as the Tree tile opens its species (palette-tree-presets.tsx). Each card is an ordinary
+// its Single, Double and Hospital cards, as the Tree tile opens its species (palette-tree-presets.tsx). Each card is an ordinary
 // tile carrying its type as its variant (none for the Single, as an absent `variant` draws), so it places, drags and
 // previews as its tile does. The cards are not in PALETTE_TILES: Seats and Search keep the one Bed.
 
@@ -24,7 +25,7 @@ export function BedIcon({ size = 14, double = false }: { size?: number; double?:
 }
 
 const bed = (
-  variant: 'double' | undefined,
+  variant: 'double' | 'hospital' | undefined,
   caption: string,
   blurb: string,
   description: string,
@@ -32,14 +33,19 @@ const bed = (
   id: `tools:bed${variant ? `-${variant}` : ''}`,
   section: 'tools',
   toolGroup: 'behaviour',
-  tileGroup: 'seating',
+  tileGroup: 'home',
   caption,
   label: `Add ${caption}${caption === 'Bed' ? '' : ' Bed'}`,
   blurb,
   description,
   filled: true,
   action: { type: 'shape', kind: 'bed', ...(variant ? { variant } : {}) },
-  icon: <BedIcon size={TILE_GLYPH_PX} double={variant === 'double'} />,
+  icon:
+    variant === 'hospital' ? (
+      <HospitalBedIcon size={TILE_GLYPH_PX} />
+    ) : (
+      <BedIcon size={TILE_GLYPH_PX} double={variant === 'double'} />
+    ),
 });
 
 /** The Bed's types, Single first (the one its tile places). */
@@ -56,23 +62,30 @@ export const BED_PRESET_TILES: readonly PaletteTileDef[] = [
     'A bed for two',
     'A double bed with two pillows: walk on and you lie down on the nearer side, room for two. Its headboard goes against a wall.',
   ),
+  // The Hospital Bed (docs/specs/009-elements/care-pieces.md), also its own tile in Home's Care group.
+  bed(
+    'hospital',
+    'Hospital',
+    'A raised bed with rails',
+    'A hospital bed raised on castors, with side rails and a pale blue blanket: walk on and you lie down. Its head goes against a wall.',
+  ),
 ];
 
 /** The Bed tile (bed.md), in Seats after the Sofa. */
 export const BED_TILE: PaletteTileDef = {
   // The Bed (docs/specs/009-elements/bed.md): a Single or a Double, lain on by Avatars.
   id: 'tools:bed',
-  tileGroup: 'seating',
+  tileGroup: 'home',
   blurb: 'A bed to lie down on',
   section: 'tools',
   toolGroup: 'behaviour',
   label: 'Add Bed',
   caption: 'Bed',
   description:
-    'A bed for a suite, a bedroom or a cabin: walk your character onto it and it lies down, one on a Single, two on a Double.',
+    'A bed for a suite, a bedroom, a cabin or a ward: walk your character onto it and it lies down, one on a Single or a Hospital bed, two on a Double.',
   filled: true,
   action: { type: 'shape', kind: 'bed' },
   variants: BED_PRESET_TILES,
-  variantsHint: 'Pick a Single or a Double.',
+  variantsHint: 'Pick a Single, a Double or a Hospital bed.',
   icon: <BedIcon size={TILE_GLYPH_PX} />,
 };

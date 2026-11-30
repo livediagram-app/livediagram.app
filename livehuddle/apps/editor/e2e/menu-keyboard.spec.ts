@@ -6,7 +6,7 @@ import {
   expectNoPageErrors,
   startBlankDocument,
   test,
-  paletteTile,
+  seedTab,
   untilHydrated,
   pressPiece,
 } from './fixtures';
@@ -31,61 +31,62 @@ test.describe('menus by keyboard', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
   });
 
-  test('the element menu is a control menu that takes focus from the keyboard', async ({
+  test("an element's settings open from the keyboard, take focus and give it back", async ({
     page,
     pageErrors,
   }) => {
+    // An editor's right-click, long press, the toolbar's Settings and the Menu key / Shift+F10 all open the element's
+    // settings, a modal dialog named for it (canvas-and-palette.md "An element's settings open in a dialog"). A Rug
+    // has some (its type, its size); a Chair has none and opens nothing.
     await startBlankDocument(page);
     await dismissQuickTour(page);
-    await (await paletteTile(page, 'Add Chair')).click();
-    await page.locator('[data-canvas-a11y-root]').click({ position: { x: 520, y: 360 } });
-    const square = page.getByRole('img', { name: 'Chair', exact: true });
-    await expect(square).toHaveCount(1);
-    const elementMenu = page.getByRole('dialog', { name: 'Element menu' });
+    await seedTab(page, [
+      { id: 'rug', type: 'shape', shape: 'rug', x: 480, y: 300, width: 160, height: 120 },
+    ]);
+    const rug = page.locator('[data-element-id="rug"]').first();
+    await pressPiece(rug);
+    await expect(page.getByRole('status').filter({ hasText: 'Selected a Rug' })).toHaveCount(1);
+    const settings = page.getByRole('dialog', { name: 'Rug' });
 
-    // From the keyboard (the selection toolbar's More actions on the new square) focus moves in,
-    // and Escape brings it back.
-    const more = page.getByRole('button', { name: 'More actions' });
-    await expect(more).toHaveAttribute('aria-haspopup', 'dialog');
-    await more.focus();
-    await page.keyboard.press('Enter');
-    await expect(elementMenu).toBeVisible();
-    // Focus lands on the menu's first control: the chair's own section's header, as livehuddle has no quick bar
-    // above the sections (docs/specs/008-canvas/element-menu-quick-bar.md).
-    await expect(elementMenu.getByRole('button').first()).toBeFocused();
-    await shot(page, 'after-element-menu-focus');
-    // Arrows in the menu never nudge the element; Delete never deletes it. Measured once its entry
-    // animation has finished: mid-animation the box is still growing to its size.
-    await square.evaluate((el) =>
-      Promise.all(el.getAnimations({ subtree: true }).map((anim) => anim.finished)),
-    );
-    const before = await square.boundingBox();
+    // From the keyboard (Shift+F10 on the canvas, with the rug selected: the toolbar has no `…`,
+    // docs/specs/004-interface-design/canvas-accessibility.md "Keyboard traversal") focus moves in, and Escape
+    // brings it back.
+    const canvas = page.locator('[data-canvas-a11y-root]');
+    await canvas.focus();
+    await page.keyboard.press('Shift+F10');
+    await expect(settings).toBeVisible();
+    await expect
+      .poll(() => settings.evaluate((el) => el.contains(document.activeElement)))
+      .toBe(true);
+    await shot(page, 'after-element-settings-focus');
+    // Arrows in the dialog never nudge the element; Delete never deletes it.
+    const before = await rug.boundingBox();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Delete');
-    await expect(square).toHaveCount(1);
-    expect(await square.boundingBox()).toEqual(before);
+    await expect(rug).toHaveCount(1);
+    expect(await rug.boundingBox()).toEqual(before);
     await page.keyboard.press('Escape');
-    await expect(elementMenu).toHaveCount(0);
-    await expect(square).toHaveCount(1);
-    await expect(more).toBeFocused();
+    await expect(settings).toHaveCount(0);
+    await expect(rug).toHaveCount(1);
+    await expect(canvas).toBeFocused();
 
-    // By pointer it opens beside the canvas without taking focus. (The press lands on the chair's model, at the
-    // middle of its box on the floor, once the canvas has settled: its box's edge is floor beside the model in the
-    // 3D Space, docs/specs/008-canvas/3d-view.md "Editing in 3D".)
+    // By pointer the same dialog opens. (The press lands on the rug, once the canvas has settled.)
     await page.waitForTimeout(400);
-    await pressPiece(square, { button: 'right' });
-    await expect(elementMenu).toBeVisible();
-    await expect(elementMenu.getByRole('menuitem')).toHaveCount(0);
-    // The menu holds the element's own section (no Arrange, Rotation or Appearance in livehuddle:
-    // docs/specs/002-project-scope/not-in-livehuddle.md "Element looks, layers, opacity and rotation").
-    await expect(elementMenu.getByRole('button', { name: 'Chair', exact: true })).toBeVisible();
-    await expect(elementMenu.getByRole('button', { name: 'Arrange' })).toHaveCount(0);
+    await pressPiece(rug, { button: 'right' });
+    await expect(settings).toBeVisible();
+    // The element's own sections, its Type open first, then its Size (no Arrange, Rotation or Appearance in
+    // livehuddle: docs/specs/002-project-scope/not-in-livehuddle.md "Element looks, layers, opacity and rotation").
+    await expect(settings.getByRole('button', { name: 'Type', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await expect(settings.getByRole('button', { name: 'Size', exact: true })).toBeVisible();
+    await expect(settings.getByRole('button', { name: 'Arrange' })).toHaveCount(0);
     // Collapsed sections are inert: their sliders are not in the tree.
-    await expect(elementMenu.getByRole('slider')).toHaveCount(0);
-    expect(await elementMenu.evaluate((el) => el.contains(document.activeElement))).toBe(false);
+    await expect(settings.getByRole('slider')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    await expect(elementMenu).toHaveCount(0);
-    await expect(square).toHaveCount(1);
+    await expect(settings).toHaveCount(0);
+    await expect(rug).toHaveCount(1);
     expectNoPageErrors(pageErrors);
   });
 
