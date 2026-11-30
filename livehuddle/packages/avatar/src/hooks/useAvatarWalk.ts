@@ -14,7 +14,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 import { mergePose, NO_POSE, type AvatarPose } from '../pose';
 import type { DrinkKind } from '../office-geometry';
-import { modelFootprintsOn } from '../office-geometry';
+import { useModelFootprintsOn } from './useModelFootprintsOn';
 import type { AvatarSceneElement } from '../scene';
 import {
   clearOfFences,
@@ -110,7 +110,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   // change to the elements rather than per frame.
   // Only while the mode is on: a scan of the whole tab on every edit is wasted when nobody is walking.
   // Turned pieces block where their 3D models stand while the 3D view draws (office-geometry.ts setModelFootprints).
-  const model = modelFootprintsOn();
+  const model = useModelFootprintsOn();
   const fences = useMemo(
     () => (active ? fenceSegments(elements) : NO_FENCES),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `model` changes what fenceSegments reads

@@ -9,7 +9,7 @@ import type { Element } from '@livehuddle/document';
 import type { PadArrival } from '@livehuddle/avatar/pad';
 import type { AvatarPoint } from '@livehuddle/avatar/walk';
 import { buildNavGrid } from '@livehuddle/avatar/pathing';
-import { modelFootprintsOn } from '@livehuddle/avatar/office-geometry';
+import { useModelFootprintsOn } from '@livehuddle/avatar/hooks/useModelFootprintsOn';
 import { fenceReachFor, fenceSegments } from '@livehuddle/avatar/collision';
 import {
   nearestRoomSpot,
@@ -63,7 +63,7 @@ function useReceptionistWorld(
 ): ReceptionistWorld | null {
   // Turned pieces block where their 3D models stand while the 3D view draws (office-geometry.ts setModelFootprints),
   // as the walk's own fences do (useAvatarWalk), so his routes go round the models you see.
-  const model = modelFootprintsOn();
+  const model = useModelFootprintsOn();
   return useMemo(() => {
     if (!active) return null;
     const fences = fenceSegments(elements);
