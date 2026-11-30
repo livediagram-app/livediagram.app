@@ -36,7 +36,6 @@ const CLAIMED = new WeakSet<Event>();
 const CLICK_AFTER_LIFT_MS = 600;
 
 export function swallowNextClick(): void {
-  if (typeof window === 'undefined') return;
   let until = Infinity;
   const swallow = (e: MouseEvent) => {
     if (performance.now() > until) return done();
