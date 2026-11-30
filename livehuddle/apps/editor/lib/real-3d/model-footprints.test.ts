@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { officeFootprints, setModelFootprints } from '@livehuddle/avatar/office-geometry';
-import { pieceFacing } from '@livehuddle/document';
+import { modelFrameSpot } from '@livehuddle/document';
 import { frameToCanvas, pieceFrame } from './piece-frame';
 
 // 3d-engine.md "Block models": in 3D a turned piece blocks where its model stands (the owner, 2026-11-27: "I seem to
@@ -18,7 +18,7 @@ describe('model footprints', () => {
   for (const shape of ['bookshelf', 'bar', 'reception-desk'])
     for (const facing of ['n', 'e', 's', 'w'] as const)
       it(`${shape} facing ${facing} blocks where its model stands`, () => {
-        setModelFootprints(pieceFacing);
+        setModelFootprints(modelFrameSpot);
         const el = { id: 'p', shape, x: 100, y: 50, width: 52, height: 196, chairFacing: facing };
         const f = pieceFrame(el);
         const want = box([

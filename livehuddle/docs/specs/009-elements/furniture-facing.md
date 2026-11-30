@@ -85,6 +85,9 @@ by its Rotation rather than a facing ([Corridor](corridor.md), "It turns"; `quar
 
 - **The piece keeps its centre and its scale**; its box takes the turned drawing's proportions, so a quarter turn of
   a sofa or a bank of lockers changes its width and height and a chair turns in place.
+  In Real 3D the model does not take the side drawing's proportions: it is the front's model turned, at the front's
+  size, shrunk only as far as it must to stand inside the turned box, its back on the box's back edge
+  ([3D engine](../008-canvas/3d-engine.md) "A turned piece is the same piece, turned").
 - **Its seats turn with it.** Each seat sits on the same cushion in every drawing, and its sitter faces the way that
   seat faces once turned: a bench turned to face right seats its two sitters one above the other, facing right. The
   name pill follows the seats.

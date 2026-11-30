@@ -18,7 +18,7 @@ import { posterEntries, usePosterPictures } from './usePosterPictures';
 import { seatSurface } from '@/lib/real-3d/seat-surface';
 import { placingPiece } from '@/lib/real-3d/placing-piece';
 import { heldWallsMemo } from '@/lib/real-3d/held-up-walls';
-import { pieceFacing, type Element } from '@livehuddle/document';
+import { modelFrameSpot, type Element } from '@livehuddle/document';
 import { setModelFootprints } from '@livehuddle/avatar/office-geometry';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
@@ -115,7 +115,7 @@ export default function Real3DLayer({
   const turnRef = useRef(turn);
   // While 3D draws, a turned piece blocks where its model stands (the owner walked into a bookcase on its side).
   useEffect(() => {
-    setModelFootprints(pieceFacing);
+    setModelFootprints(modelFrameSpot);
     return () => setModelFootprints(null);
   }, []);
   useEffect(() => {

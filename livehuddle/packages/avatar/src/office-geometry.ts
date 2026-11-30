@@ -393,23 +393,27 @@ export const OFFICE_FOOTPRINT_BOXES: Partial<Record<string, FootprintBoxes>> = {
   },
 };
 
-let modelFacing: ((el: { shape: string; chairFacing?: SeatFacing }) => SeatFacing) | null = null;
+/**
+ * Where a piece's 3D model frame stands in its box (livehuddle's document model-frame.ts modelFrameSpot): its facing,
+ * and the box its turned frame covers, as fractions of the piece's box.
+ */
+export type ModelSpot = { facing: SeatFacing; x0: number; y0: number; x1: number; y1: number };
+
+let modelSpot: ((el: FootprintPiece) => ModelSpot) | null = null;
 /**
  * Whether a turned piece blocks where its 3D model stands (livehuddle's 3d-engine.md "Block models"): the front
- * drawing's footprint turned with the piece, rather than the 2D side or back drawing's own (the owner, 2026-11-27: "I
- * seem to be able to walk into a bookcase": on its side the drawing's footprint was a third of the model's length).
- * On while the 3D view draws, given the facing its models stand at (@livehuddle/document's pieceFacing); null turns
- * it off.
+ * drawing's footprint turned with the piece, on its model's frame, rather than the 2D side or back drawing's own (the
+ * owner, 2026-11-27: "I seem to be able to walk into a bookcase": on its side the drawing's footprint was a third of
+ * the model's length). On while the 3D view draws, given where its models stand (@livehuddle/document's
+ * modelFrameSpot); null turns it off.
  */
-export function setModelFootprints(
-  facingOf: ((el: { shape: string; chairFacing?: SeatFacing }) => SeatFacing) | null,
-): void {
-  modelFacing = facingOf;
+export function setModelFootprints(spotOf: ((el: FootprintPiece) => ModelSpot) | null): void {
+  modelSpot = spotOf;
 }
 
 /** Whether turned pieces block where their 3D models stand (see setModelFootprints). */
 export function modelFootprintsOn(): boolean {
-  return modelFacing !== null;
+  return modelSpot !== null;
 }
 
 /** A front-drawing fraction turned a quarter turn at a time to `facing`, as the 3D model is (piece-frame.ts). */
@@ -424,7 +428,7 @@ export function footprintFractions(
   shape: string,
   facing: SeatFacing = 'n',
 ): readonly GridFraction[] {
-  if (modelFacing && facing !== 'n') {
+  if (modelSpot && facing !== 'n') {
     const front = footprintFractions(shape, 'n');
     return front.map((f) => turnFraction(f, facing));
   }
@@ -461,7 +465,7 @@ export function isSceneryShape(kind: string): boolean {
   );
 }
 
-type FootprintPiece = Rect & { shape: string; chairFacing?: SeatFacing };
+type FootprintPiece = Rect & { shape: string; chairFacing?: SeatFacing; variant?: unknown };
 
 /** Every box of a piece's footprint, in canvas coordinates, at its facing: none for a piece that does not block. */
 export function officeFootprints(el: FootprintPiece): Rect[] {
@@ -476,8 +480,21 @@ export function officeFootprints(el: FootprintPiece): Rect[] {
       },
     ];
   }
-  const facing = modelFacing ? modelFacing(el) : el.chairFacing;
-  return footprintFractions(el.shape, facing).map((f) => ({
+  const spot = modelSpot ? modelSpot(el) : null;
+  if (spot) {
+    // Fractions of the model's frame, placed on the part of the box the frame covers.
+    const x = el.x + el.width * spot.x0;
+    const y = el.y + el.height * spot.y0;
+    const w = el.width * (spot.x1 - spot.x0);
+    const h = el.height * (spot.y1 - spot.y0);
+    return footprintFractions(el.shape, spot.facing).map((f) => ({
+      x: x + w * f.x0,
+      y: y + h * f.y0,
+      width: w * (f.x1 - f.x0),
+      height: h * (f.y1 - f.y0),
+    }));
+  }
+  return footprintFractions(el.shape, el.chairFacing).map((f) => ({
     x: el.x + el.width * f.x0,
     y: el.y + el.height * f.y0,
     width: el.width * (f.x1 - f.x0),

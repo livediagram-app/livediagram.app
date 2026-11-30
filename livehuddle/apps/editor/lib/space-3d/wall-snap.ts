@@ -79,7 +79,7 @@ export function wallSnap(
   threshold = WALL_SNAP_PX,
   viewer: Point | null = null,
   opts: {
-    // The piece, for where its model's back stands in its box (document's model-back.ts): that, not the box's edge,
+    // The piece, for where its model's back stands in its box (document's model-frame.ts): that, not the box's edge,
     // goes on the face.
     piece?: { shape: string; chairFacing?: 'n' | 'e' | 's' | 'w'; width: number; height: number };
     // The box as it stands now: a face it is flush on holds it to WALL_RELEASE_PX.

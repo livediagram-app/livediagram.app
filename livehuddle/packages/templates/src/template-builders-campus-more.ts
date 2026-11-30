@@ -409,14 +409,15 @@ const HQ_ROOMS: CampusRoom[] = [
     ],
     pieces: [
       // The bar and its stools with a Microwave on its end, and a kitchen beside it: a counter and a Fridge
-      // (docs/specs/009-elements/office-amenities.md "Kitchenette"); the drinks fridge on the left wall.
+      // (docs/specs/009-elements/office-amenities.md "Kitchenette"); the drinks fridge on the left wall, its model (at its
+      // front-on length, 3d-engine.md "A turned piece is the same piece, turned") clear of the stools for its walk.
       { kind: 'bar', x: 40, y: 40 },
       { kind: 'kitchen-counter', x: 290, y: 84 },
       { kind: 'kitchen-counter', x: 300, y: 460, facing: 's' },
       { kind: 'microwave', x: 326, y: 460 },
       { kind: 'fridge', x: 410, y: 36 },
       ...stools([60, 120, 180, 240], 170),
-      { kind: 'drinks-fridge', x: 12, y: 230, facing: 'w' },
+      { kind: 'drinks-fridge', x: 12, y: 270, facing: 'w' },
       { kind: 'coffee-machine', x: 420, y: 170, facing: 'e' },
       { kind: 'chair', x: 40, y: 380, facing: 'w' },
       { kind: 'chair', x: 124, y: 380, facing: 'e' },

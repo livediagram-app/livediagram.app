@@ -344,6 +344,7 @@ export * from './wall-mounted';
 export * from './tv-screen';
 export * from './wall-free-spot';
 export * from './model-back';
+export * from './model-frame';
 export * from './room-sign-place';
 export * from './poster';
 export * from './room-snap';

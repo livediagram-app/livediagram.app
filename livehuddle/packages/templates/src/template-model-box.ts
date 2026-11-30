@@ -5,6 +5,7 @@
 
 import {
   footprintFractions,
+  modelFrameSpot,
   pieceFacing,
   turnsWithFacing,
   type ShapeElement,
@@ -60,8 +61,9 @@ function turnFraction(f: Fraction, facing: SeatFacing): Fraction {
 }
 
 /**
- * Where a piece's model stands on the floor: its front drawing's footprint turned to its facing, on its box; the whole
- * box for a piece with no footprint (a seat or a table, whose model fills it).
+ * Where a piece's model stands on the floor: its front drawing's footprint turned to its facing, on the part of its box
+ * its model's frame covers (@livehuddle/document's modelFrameSpot: on its side a model keeps its front-on proportions);
+ * the whole box for a piece with no footprint (a seat or a table, whose model fills it).
  */
 export function modelFloorBox(el: ShapeElement): Box {
   const only = MODEL_ONLY[el.shape];
@@ -75,12 +77,26 @@ export function modelFloorBox(el: ShapeElement): Box {
       x1: Math.max(f.x1, g.x1),
       y1: Math.max(f.y1, g.y1),
     };
-  const t = turnFraction(f, turnsWithFacing(el.shape) ? pieceFacing(el) : 'n');
+  return modelRectIn(el, f);
+}
+
+/** A fraction of a piece's model's frame, facing front, as the box it covers on the canvas at the piece's facing. */
+export function modelRectIn(
+  el: Pick<ShapeElement, 'shape' | 'x' | 'y' | 'width' | 'height' | 'chairFacing' | 'variant'>,
+  f: Fraction,
+): Box {
+  const turns = turnsWithFacing(el.shape);
+  const spot = turns ? modelFrameSpot(el) : { facing: 'n' as const, x0: 0, y0: 0, x1: 1, y1: 1 };
+  const t = turnFraction(f, spot.facing);
+  const x = el.x + el.width * spot.x0;
+  const y = el.y + el.height * spot.y0;
+  const w = el.width * (spot.x1 - spot.x0);
+  const h = el.height * (spot.y1 - spot.y0);
   return {
-    x: el.x + el.width * t.x0,
-    y: el.y + el.height * t.y0,
-    width: el.width * (t.x1 - t.x0),
-    height: el.height * (t.y1 - t.y0),
+    x: x + w * t.x0,
+    y: y + h * t.y0,
+    width: w * (t.x1 - t.x0),
+    height: h * (t.y1 - t.y0),
   };
 }
 

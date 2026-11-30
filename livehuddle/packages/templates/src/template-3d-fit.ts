@@ -23,6 +23,7 @@ import {
   isFloorShape,
   isWallPiece,
   mountedFace,
+  modelFrameSpot,
   mountsOnWall,
   onRoomWall,
   pieceFacing,
@@ -445,7 +446,7 @@ function distToSegment(px: number, py: number, s: FenceSegment): number {
 
 // The cells a character's middle can stand on, a half-width clear of every wall, fence, footprint and seat.
 function walkingGrid(els: readonly Element[], pieces: readonly Piece[]): Grid {
-  setModelFootprints(pieceFacing);
+  setModelFootprints(modelFrameSpot);
   let segs: FenceSegment[];
   try {
     // A hung piece blocks where it hangs (below), not where its drawing's box stood.

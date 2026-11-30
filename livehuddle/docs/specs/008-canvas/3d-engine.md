@@ -19,8 +19,9 @@ come from the geometry, not from rules.
   default camera looks like its flat drawing and from any other side like the same piece. The owner (2026-11-25):
   "Why is everything so pixelated and ugly now", then chose richer lit models over the pixel grain.
 - **What blocks you.** A model stands on the footprint the walk is stopped by, so what you see is what blocks you.
-  A turned piece's model is its front's footprint turned with it, so while 3D draws the walk is stopped by that
-  same turned footprint, not the side drawing's own (the owner, 2026-11-27: "I seem to be able to walk into a
+  A turned piece's model is its front's footprint turned with it, on the model's own frame (below, "A turned piece
+  is the same piece, turned"), so while 3D draws the walk is stopped by that same turned footprint, not the side
+  drawing's own (the owner, 2026-11-27: "I seem to be able to walk into a
   bookcase": on its side the drawing's footprint was a third of the model's length).
 - **Everything you do while walking**: walking, sitting, using pieces, doors, speech, reactions, calls and their
   bubbles, the chips, the cut-away walls in front of you, rooms opening as you come near.
@@ -168,6 +169,17 @@ camera it matches its flat front drawing.
   kind's back is kept with the document (`modelBackFraction`), pinned to the models by a test, and the wall snap and
   the templates set that back, never the box's edge or the footprint, on a wall's face. Facing front or back, no
   model's back passes its box's edge.
+- **A turned piece is the same piece, turned** (the owner, 2026-11-30): on its side a piece's model keeps its
+  front-on proportions. A side drawing is foreshortened, so its box is not the front's box with its sides swapped (a
+  Fish Tank's front box is 112 by 104, its side box 72 by 116), and a model stretched to fill it came out another
+  shape. Its model is built at its front's size and proportions (`modelFrame` in the document), and shrunk only as
+  far as it needs to stand inside its box: the part of its frame it really stands on (`modelFloor`, the model's
+  extent over the floor, pinned to the models by a test) never leaves the box; a model built at one size whatever its
+  box (a Bar, a Chair, a Podium) keeps that size and is only placed. A piece with a back (anything not made
+  to be sat on) stands its model's back on its box's back edge, so a turned Fridge or Fish Tank snapped to a wall is
+  flush on it; a seat keeps its model's middle where its sitters are. Facing front or back, and a piece whose turned
+  box is its front's box turned (a Rug, a Road, a Bed), its model fills its box as before. The walk's footprint, the
+  wall snap's back and the templates all read the same frame, so what you see is what blocks you on every side.
 - <a id="wall-pieces-sit-on-their-wall"></a>**Wall pieces sit on their wall** (the owner, 2026-11-27: "room signs
   shouldn't poke out like that when I am not facing them, they should stay attached to the wall"): a piece made for a
   wall (wall-pieces.md: boards, clocks, the Screen, a Room Sign, a Poster, a Bookshelf, a Fireplace) hangs flat on the face of the

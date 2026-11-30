@@ -4,7 +4,7 @@
 // (setModelFootprints), and never crosses a wall, the same walls the player's walk is stopped by (fenceSegments).
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createShape, pieceFacing, type Element } from '@livehuddle/document';
+import { createShape, modelFrameSpot, type Element } from '@livehuddle/document';
 import { setModelFootprints, officeFootprints } from '@livehuddle/avatar/office-geometry';
 import { fenceSegments, segmentsIntersect, type FenceSegment } from '@livehuddle/avatar/collision';
 import { findWalkRoute } from '@livehuddle/avatar/pathing';
@@ -24,7 +24,7 @@ const piece = (shape: string, id: string, x: number, y: number, w?: number, h?: 
     ...(h ? { height: h } : {}),
   }) as Element;
 
-beforeAll(() => setModelFootprints(pieceFacing));
+beforeAll(() => setModelFootprints(modelFrameSpot));
 afterAll(() => setModelFootprints(null));
 
 const inside = (p: Point, b: Box) =>
