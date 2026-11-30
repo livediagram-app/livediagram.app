@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createShape, type ElementDelta, type ShapeElement } from '@livehuddle/document';
+import { createShape, idlePlay, type ElementDelta, type ShapeElement } from '@livehuddle/document';
 
 // docs/specs/009-elements/gathering-pieces.md "Chess Table", "Karaoke Mic", "Balloons", "Share roles": the Board, Sing
 // and Message modals send their acts signed with your key, and a Viewer only watches.
@@ -66,6 +66,23 @@ describe('the Board', () => {
         name: 'Ann',
       }),
     });
+  });
+
+  // QA 2026-11-30: your side read "You (seated)" until your first move, then your own name.
+  it('names your side You before and after your first move', () => {
+    const { unmount } = render(<ChessBoardDialog element={el('chess-table')} onClose={() => {}} />);
+    expect(screen.getByText(/You \(seated\)|Ann \(seated\)/)).toBeTruthy();
+    unmount();
+    // Your first move claimed White under your key.
+    const idle = idlePlay('chess-table');
+    if (idle.piece !== 'board') throw new Error('a board');
+    const played = { ...idle, game: { ...idle.game, white: { by: 'key-a', name: 'Ann' } } };
+    render(
+      <ChessBoardDialog element={{ ...el('chess-table'), piecePlay: played }} onClose={() => {}} />,
+    );
+    const sides = Array.from(document.querySelectorAll('span.truncate'), (e) => e.textContent);
+    expect(sides).toContain('White You');
+    expect(sides.join(' ')).not.toMatch(/Ann/);
   });
 
   it('offers a Viewer no moves, no Resign and no New Game', () => {

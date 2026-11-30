@@ -72,7 +72,7 @@ A small square games table, a board inlaid in its top, a stool at each end.
   tab: low pieces in cream and walnut (a pawn, a rook, a knight's head, a bishop's mitre, a queen's crown, a king's
   cross), or draughts discs, a king a stack of two. It changes as moves are made, nothing else moves on it.
 - **The Board** opens in a centred modal with its own illustrated header ([Dialog hero header](../../../../liveworkspace/docs/specs/004-index/blueprints/dialog-hero-header.md)): the
-  eight by eight board, whose turn it is, both players' names and colours, the last move outlined, a king in check
+  eight by eight board, whose turn it is, both players' names and colours (your own side reads **You**, before and after your first move), the last move outlined, a king in check
   ringed in red, and a line saying how it ended (**Checkmate. White wins.**, **Stalemate. A draw.**, **Black
   resigned. White wins.**, **Light has no moves. Dark wins.**). Its pill over the table, **Chess** (or **Draughts**)
   with the players' names, opens it for anyone, so spectators watch from anywhere on the tab; taking a seat to play
