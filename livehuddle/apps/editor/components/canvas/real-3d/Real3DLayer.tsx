@@ -12,7 +12,7 @@
 
 import { applyOverlay, useDragPreview } from '@/lib/drag-preview';
 import { deskScreens, type DeskScreens } from './desk-screens';
-import { createIdleScreens, type IdleScreens } from './idle-screens';
+import { useIdleScreens } from './useIdleScreens';
 import { idleScreen } from '@/lib/real-3d/idle-screen-logo';
 import { posterEntries, usePosterPictures } from './usePosterPictures';
 import { seatSurface } from '@/lib/real-3d/seat-surface';
@@ -92,6 +92,7 @@ import { useWallScreens, wallScreenLayerRef } from './useWallScreens';
 import { WALL_SLOT_SHOW_ATTR } from '@/lib/real-3d/wall-screens';
 import type { Real3DProps as Props } from './real3d-props';
 import { sceneReady } from '@/lib/real-3d/scene-ready';
+import { useSceneReadyStages } from './useSceneReadyStages';
 
 export default function Real3DLayer({
   elements: board,
@@ -156,22 +157,7 @@ export default function Real3DLayer({
   const posters = usePosterPictures(() => engineRef.current?.scene ?? null, pictureSource);
   // The live Plan Boards' and Screens' pages, laid on their faces under the canvas (useWallScreens).
   const wallScreens = useWallScreens(engineRef, frozen, elements);
-  // Idle Screens' logo, one mesh on one shared texture (idle-screens.ts).
-  const idleRef = useRef<IdleScreens | null>(null);
-  const idlePlaces = useRef<ReadonlyMap<string, readonly number[]>>(new Map());
-  useEffect(() => {
-    const e = engineRef.current;
-    if (!e) return;
-    const made = createIdleScreens();
-    e.scene.add(made.object);
-    made.set(idlePlaces.current);
-    idleRef.current = made;
-    return () => {
-      e.scene.remove(made.object);
-      made.dispose();
-      if (idleRef.current === made) idleRef.current = null;
-    };
-  }, [engineRef]);
+  const { idleRef, idlePlacesRef } = useIdleScreens(engineRef); // Idle Screens' logo (useIdleScreens.ts).
 
   // The static scene: walls (each its own, to cut down), roofs (each its own, to hide the one you stand under), pieces.
   const staticRef = useRef<SceneState>(emptySceneState());
@@ -248,7 +234,7 @@ export default function Real3DLayer({
     const idle = new Map<string, readonly number[]>();
     for (const [id, corners] of piecesBuilt.screenFaces)
       if (idleScreen(st.byId.get(id))) idle.set(id, corners);
-    idlePlaces.current = idle;
+    idlePlacesRef.current = idle;
     idleRef.current?.set(idle);
     st.pads = padTops(elements);
     markSelection.current();
@@ -257,7 +243,7 @@ export default function Real3DLayer({
       st.boundsById = new Map();
       st.lift = () => () => {};
     };
-  }, [engineRef, pieceBase, paletteKey, posters, wallScreens]);
+  }, [engineRef, pieceBase, paletteKey, posters, wallScreens, idleRef, idlePlacesRef]);
 
   // The pieces a gesture is changing, drawn on their own over the frozen geometry they are lifted out of.
   useLiftedPieces(
@@ -267,7 +253,7 @@ export default function Real3DLayer({
     elements,
     posters,
     idleRef,
-    idlePlaces,
+    idlePlacesRef,
     markSelection,
   );
   useSceneClocks(engineRef, staticRef, elements, pieceBase, paletteKey);
@@ -284,14 +270,7 @@ export default function Real3DLayer({
     darkPaper: surface === 'dark',
   });
 
-  // The first load's gate (lib/real-3d/scene-ready.ts, 3d-engine.md "First load"): the code is in once this mounts, and
-  // the board once the walls, roofs, pieces and grass are built from the tab's loaded content, which the effects above
-  // did in this same commit (effects run in order).
-  useEffect(() => sceneReady.stage('code'), []);
-  useEffect(() => {
-    if (boardLoaded) sceneReady.stage('board');
-  }, [boardLoaded, walls, roofs, pieceBase, lawnKey]);
-
+  useSceneReadyStages(boardLoaded, pieceBase); // After the builds above (its file says why).
   useSceneSelection(engineRef, staticRef, markSelection, selectionStore, elementsRef);
   // A selected Room's outline and grips follow it as it moves or is resized (selection-marks.ts: a cheap key check
   // when nothing selected changed).
@@ -354,8 +333,7 @@ export default function Real3DLayer({
     let wasBusy = false;
     let lastClip = '';
     let shown = false;
-    // Characters still in their modelled stand-in (their game pack not in yet), last frame: when one is dressed its new
-    // materials are searched for at once, and the first load's screen waits until none is left.
+    // Characters in their stand-in last frame (pack not in): one dressed is searched for at once (scene-ready.ts).
     let lastUndressed = 0;
     // What each frame draws: the scene, then the ink pass's screen quad.
     const passes = [
@@ -401,9 +379,7 @@ export default function Real3DLayer({
       attributeFilter: ['style', 'class', 'data-figure', WALL_SLOT_SHOW_ATTR],
     });
     scene.addEventListener('childadded', stir);
-    // Something joining the scene (a character arriving) puts the first load's quiet moment off (scene-ready.ts).
-    const joined = () => sceneReady.stir();
-    scene.addEventListener('childadded', joined);
+    scene.addEventListener('childadded', sceneReady.stir);
 
     // Runs after the frame's other callbacks (frame-end.ts), so the view it reads is the one this frame paints.
     const frame = () => {
@@ -757,7 +733,7 @@ export default function Real3DLayer({
         grassRef.current !== null ||
         outdoorsMoving ||
         weatherMoving ||
-        idlePlaces.current.size > 0;
+        idlePlacesRef.current.size > 0;
       return performance.now() < busyUntil || doorsAwake || fx.active || (ambient && !e.software);
     };
     loop = eachFrameEnd(frame);
@@ -770,7 +746,7 @@ export default function Real3DLayer({
       loop = null;
       changes.disconnect();
       scene.removeEventListener('childadded', stir);
-      scene.removeEventListener('childadded', joined);
+      scene.removeEventListener('childadded', sceneReady.stir);
       boxRo.disconnect();
       window.removeEventListener('scroll', restale, { capture: true });
       main.removeEventListener('pointermove', stir);
@@ -800,6 +776,8 @@ export default function Real3DLayer({
     posters,
     wallScreens,
     selectionStore,
+    idleRef,
+    idlePlacesRef,
   ]);
 
   return (

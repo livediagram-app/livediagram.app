@@ -620,7 +620,7 @@ is the Space as it stands, never a floor that fills in.
 - **Never slower**: the 3D code (the scene, the GPU floor, the walls layer) and both character packs are fetched as the
   editor mounts, in parallel with the document's own fetch, rather than after it. The packs follow the code, so the
   code is first in line.
-- **The fade**: a 280 ms crossfade (`CURTAIN_FADE_MS`) from the opening screen to the Space, taking no press while it
+- **The fade**: a 240 ms crossfade (`CURTAIN_FADE_MS`) from the opening screen to the Space, taking no press while it
   fades; with reduced motion it goes at once. The arrival's overview ([3D view](3d-view.md#arriving)) waits under
   the screen and starts its hold as the screen goes, so it is never half played behind it.
 - **Once a page**: only the first open of a page waits. A change of tab, travel, a password retried or a reconnect

@@ -43,7 +43,8 @@ export function FirstLoadCurtain({ loading }: { loading: boolean }) {
       className="fixed inset-0 z-[1000]"
       style={{
         opacity: fading ? 0 : 1,
-        transition: `opacity ${curtainFadeMs(false)}ms ease-out`,
+        // CURTAIN_FADE_MS, within the chrome's 250 ms motion budget.
+        transition: 'opacity 240ms ease-out',
         pointerEvents: fading ? 'none' : undefined,
       }}
     >

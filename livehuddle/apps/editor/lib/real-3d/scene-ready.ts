@@ -11,7 +11,7 @@ export const SCENE_READY_TIMEOUT_MS = 8000;
 /** The quiet moment after a settled frame: nothing new joins the scene and no frame is held for this long. */
 export const SCENE_SETTLE_MS = 200;
 /** The opening screen's crossfade to the Space. */
-export const CURTAIN_FADE_MS = 280;
+export const CURTAIN_FADE_MS = 240;
 
 /** What the 3D layer builds before its first frame counts: its code in and mounted, and the loaded board built. */
 export const SCENE_STAGES = ['code', 'board'] as const;
@@ -111,9 +111,9 @@ export class SceneReadyGate {
   }
 
   /** Something new joined the scene (a character arriving): the quiet moment starts again from its next frame. */
-  stir(): void {
+  readonly stir = (): void => {
     if (this.status === 'waiting') this.calm(false);
-  }
+  };
 
   /** Back to idle, as a fresh page (a test's reset). */
   resetForTests(): void {
