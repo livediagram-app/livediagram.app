@@ -1004,8 +1004,8 @@ Open Canvas Options command in the palette, and so no Tab Style dialog ([Tab Sty
   the file loads and saves it unchanged. No data migration.
 - **Shared code stays**: `@liveworkspace/workbench`'s Tab Style dialog and `ThemeStrip` are kept for the other
   products; livehuddle just never mounts them (it passes no handler, as a read-only session does).
-- **The floor came back on its own** (owner, 2026-11-28): the **Floor** button and dialog pick the tab's floor alone
-  ([Floors](../011-theme/floors.md#the-floor-picker)); theme, finish, font and looks stay out.
+- **The floor came back on its own** (owner, 2026-11-28), then with the weather and the time of day in one
+  [Space Settings](../011-theme/space-settings.md) screen (owner, 2026-11-30); theme, finish, font and looks stay out.
 - **Kept**: a room's walls, floor and floor colour in the element menu and the
   [Quick Style](../008-canvas/space-quick-style.md) panel are a room's own settings, not the tab's style.
 - Test: `editor-commands.test.ts` pins that no command opens the theme or canvas options.

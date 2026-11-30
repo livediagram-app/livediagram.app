@@ -71,12 +71,14 @@ Viewer; the index refuses a change to Viewer, never a change away from it.
 | See an Arcade Machine's High Scores                                                                                                                   | Yes    | Yes         | Yes    | [Social pieces](../009-elements/social-pieces.md#high-scores)                                             |
 | Clear an Arcade Machine's High Scores                                                                                                                 | Yes    | No          | No     | [Social pieces](../009-elements/social-pieces.md#high-scores)                                             |
 | Choose, change or remove a Poster's picture                                                                                                           | Yes    | No          | No     | [Poster](../009-elements/poster.md#share-roles)                                                           |
-| Pick the Space's floor (the Floor button)                                                                                                             | Yes¹   | No          | No     | [Floors](../011-theme/floors.md#share-roles)                                                              |
+| Space Settings: a tab's floor, weather and night and day, Copy to All Tabs                                                                            | Yes²   | No          | No     | [Space Settings](../011-theme/space-settings.md#share-roles)                                              |
 | Pan, zoom, export                                                                                                                                     | Yes    | Yes         | Yes    | [Share roles](../../../../livediagram/docs/specs/013-workspace/share-roles.md)                            |
 | Change tabs, the theme, anything on the board else                                                                                                    | Yes¹   | No          | No     | [Share roles](../../../../livediagram/docs/specs/013-workspace/share-roles.md)                            |
 
-¹ Not while walking: an Editor in Avatar mode has no Undo, Redo or Floor button, nor their shortcuts and commands
-([Avatar mode](../008-canvas/avatar-mode.md#no-editing-chrome-while-walking)). A Participant always walks, so never has them.
+¹ Not while walking: an Editor in Avatar mode has no Undo, Redo or Space Settings button, nor their shortcuts and
+commands ([Avatar mode](../008-canvas/avatar-mode.md#no-editing-chrome-while-walking)). A Participant always walks, so never has them.
+
+² The cluster's Space Settings button is gone while walking (¹); the tab menu's Space Settings row stays.
 
 - **Avatar first-class changes no gate.** Walking writes nothing, so every role walks: a Spaces board opening walking
   ([v1 scope](../002-project-scope/v1-scope.md) feature 1) takes anyone into it, and a Participant and a Viewer are

@@ -9,6 +9,7 @@
 import { isSelfDrawingShape } from './data-shapes';
 import { isRetiredElement, isRetiredElementType } from './retired-kinds';
 import type { TabKind } from './tab-kind';
+import type { TabWeather } from './space-settings';
 import type { EditorMode } from './editor-mode';
 
 // Per-range label formatting runs (docs/specs/008-canvas/canvas-and-palette.md). Type-only import so the
@@ -169,6 +170,11 @@ export type Tab = {
   // The 3D view's wall colour (docs/specs/008-canvas/3d-view.md "Themes"), a `#rrggbb`; unset = the plaster. Set in
   // Tab Style's Room panel or by a look; the flat plan's rooms keep the theme's colours.
   wallColor?: string;
+  // Space Settings (docs/specs/011-theme/space-settings.md): the tab's fixed weather (absent: Automatic, the shared
+  // occasional weather) and its fixed hour of the day, 0 to under 24 in quarter hours (absent: the day and night
+  // cycle, each viewer's own clock). Read through `tabWeatherOf` / `tabTimeOfDayOf` (./space-settings).
+  weather?: TabWeather;
+  timeOfDay?: number;
   // Selected preset theme name (see apps/editor/lib/themes.ts). Setting
   // a theme via the palette repaints every existing element on the tab
   // to match (sticky notes keep their amber palette). Newly added
@@ -225,6 +231,7 @@ export * from './back-wall-doors';
 export * from './window-art';
 export * from './glass-walls';
 export * from './room-floors';
+export * from './space-settings';
 export * from './rug-art';
 export * from './room-preset-shapes';
 export * from '@liveworkspace/model-core/title-caption';

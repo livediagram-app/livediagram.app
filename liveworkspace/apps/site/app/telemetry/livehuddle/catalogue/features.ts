@@ -522,6 +522,12 @@ export const SHARE_OPENED = opened(
   (t) => t === 'Share' || t === 'Collaborators' || t === 'Attendance',
 );
 
+export const SPACE_SETTINGS_OPENED = opened(
+  'Space Settings Opened',
+  'Space Settings opened from the tab menu or the bottom-right button: a tab’s floor, weather and night and day.',
+  (t) => t === 'SpaceSettings',
+);
+
 export const HELP_FROM_EDITOR = opened(
   'Help from the Editor',
   'A help article opened from inside the editor.',
@@ -602,6 +608,7 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SWITCHED,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
+    SPACE_SETTINGS_OPENED,
     HELP_FROM_EDITOR,
     SHORTCUTS_OPENED,
     AUTOMATIONS_OPENED,

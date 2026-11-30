@@ -8,10 +8,15 @@
 // `checkpointBurst` (see useBurstCheckpoint).
 
 import {
+  tabTimeOfDayOf,
+  tabWeatherOf,
+  withTabTimeOfDay,
+  withTabWeather,
   type BackgroundPattern,
   type Finish,
   type Element,
   type Tab,
+  type TabWeather,
   type TextSize,
 } from '@livehuddle/document';
 import { track, titleCaseType } from '@/lib/telemetry';
@@ -191,7 +196,34 @@ export function useTabCanvas(deps: TabCanvasDeps) {
     scheduleCanvasTelemetry('wallColor', 'WallColor');
   };
 
+  // Space Settings (docs/specs/011-theme/space-settings.md): the tab's weather and its night and day. A pick and a
+  // switch flip are one undo step each; picking what the tab already has commits nothing.
+  const setTabWeather = (weather: TabWeather | null) => {
+    if (editsBlocked || tabWeatherOf(activeTab) === weather) return;
+    commitTabs((ts) => ts.map((t) => (t.id === activeId ? withTabWeather(t, weather) : t)));
+    track('Canvas', 'Changed', 'Weather');
+  };
+
+  // The cycle on removes the fixed hour; off holds the tab at `hourNow`, the hour the editor sees, so nothing jumps.
+  const setDayNightCycle = (on: boolean, hourNow: number) => {
+    if (editsBlocked || (tabTimeOfDayOf(activeTab) === null) === on) return;
+    commitTabs((ts) =>
+      ts.map((t) => (t.id === activeId ? withTabTimeOfDay(t, on ? null : hourNow) : t)),
+    );
+    track('Canvas', 'Changed', 'DayNightCycle');
+  };
+
+  // The Time of Day slider: one undo step per drag (a checkpoint when the burst opens), ticks after.
+  const setTabTimeOfDay = (hour: number) => {
+    if (editsBlocked) return;
+    patchActiveTabDebounced('timeOfDay', (t) => withTabTimeOfDay(t, hour));
+    scheduleCanvasTelemetry('timeOfDay', 'TimeOfDay');
+  };
+
   return {
+    setTabWeather,
+    setDayNightCycle,
+    setTabTimeOfDay,
     autoAlignTab,
     setTabFont,
     setTabDefaultTextSize,

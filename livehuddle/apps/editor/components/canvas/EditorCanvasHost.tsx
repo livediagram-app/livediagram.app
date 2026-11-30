@@ -4,7 +4,14 @@ import { roleGates } from '@/lib/editor-capabilities';
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { pastePointer } from '@liveworkspace/workbench/lib/canvas-pointer';
 import { dropThenDisarm } from '@liveworkspace/workbench/lib/palette-drop';
-import { canvasSurface, DEFAULT_BACKGROUND_COLOR, spacePattern } from '@livehuddle/document';
+import {
+  canvasSurface,
+  DEFAULT_BACKGROUND_COLOR,
+  spacePattern,
+  tabTimeOfDayOf,
+  tabWeatherOf,
+} from '@livehuddle/document';
+import { canChangeSpaceSettings } from '@/lib/space-settings-access';
 import { createStockColourProjector } from '@/lib/stock-colour-projector';
 import { useState } from 'react';
 
@@ -128,7 +135,8 @@ export function EditorCanvasHost() {
     userPreferences,
     loadedTabIds,
     applyElementDelta,
-    setBackgroundPattern,
+    spaceSettingsOpen,
+    setSpaceSettingsOpen,
   } = useEditorContext();
   // Somebody else is running this session (docs/specs/012-collaboration/facilitator.md). The facilitator verbs
   // below fall away for everybody else, exactly as they do on a read-only
@@ -225,8 +233,16 @@ export function EditorCanvasHost() {
         // The floor it draws (docs/specs/011-theme/floors.md): a retired diagram pattern a peer on an older build
         // just set reads as its floor, so the canvas never starts an animated backdrop livehuddle no longer offers.
         tabBackgroundPattern={spacePattern(backdrop.backgroundPattern)}
-        // The Floor button (docs/specs/011-theme/floors.md "Share roles"): an Editor's, never a Participant's or a Viewer's.
-        onSetFloor={can.level === 'edit' && !isReadOnly ? setBackgroundPattern : undefined}
+        // The Space Settings button (docs/specs/011-theme/space-settings.md "Share roles"): an Editor's, never a
+        // Participant's or a Viewer's.
+        onOpenSpaceSettings={
+          canChangeSpaceSettings({ level: can.level, readOnly: isReadOnly })
+            ? () => setSpaceSettingsOpen(true)
+            : undefined
+        }
+        spaceSettingsOpen={spaceSettingsOpen}
+        tabWeather={tabWeatherOf(activeTab)}
+        tabTimeOfDay={tabTimeOfDayOf(activeTab)}
         tabBackgroundColor={backdrop.backgroundColor}
         tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
         tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}

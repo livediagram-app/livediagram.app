@@ -147,6 +147,9 @@ type TabBarProps = {
   // that may see it (`can.seeAttendance`) on a document with a room. A read-only session's tab menu then opens with
   // this one row.
   onOpenAttendance?: (tabId: string) => void;
+  // Open Space Settings (docs/specs/011-theme/space-settings.md "Where it opens") for the open tab: given only to an
+  // Editor's session; absent, the tab menu has no Space Settings row.
+  onOpenSpaceSettings?: () => void;
 };
 
 export function TabBar({
@@ -179,6 +182,7 @@ export function TabBar({
   followerCount,
   onOpenCollaborators,
   onOpenAttendance,
+  onOpenSpaceSettings,
   onOpenSettings,
   onOpenSearch,
   canvasMenu,
@@ -231,6 +235,8 @@ export function TabBar({
           close();
         }
       : undefined,
+    // Space Settings: the menu closes itself on the press.
+    onOpenSpaceSettings,
     // A read-only session (a Participant, a tab-scoped link) gets the Attendance row alone.
     attendanceOnly: readOnly,
     canDelete: tabs.length > 1,

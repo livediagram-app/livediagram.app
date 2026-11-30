@@ -605,6 +605,8 @@ function CanvasView(props: CanvasProps) {
           paletteKey={`${tabWallColor ?? ''}|${isDarkCanvas(tabBackgroundColor)}`}
           pictureSource={props.imageContext}
           grassFloor={tabBackgroundPattern === 'grass'}
+          weather={props.tabWeather ?? null}
+          timeOfDay={props.tabTimeOfDay ?? null}
         />
         <SignpostHover mainRef={mainRef} on={hasSignpost} />
         {/* The horizon the tilted floor fades into (docs/specs/008-canvas/3d-view.md "What it shows"). */}

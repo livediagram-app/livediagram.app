@@ -95,6 +95,41 @@ describe('the tab menu', () => {
   });
 });
 
+// Space Settings (docs/specs/011-theme/space-settings.md "Where it opens", "Share roles"): an Editor's row, in the
+// menu's own group before Attendance; a read-only menu (a Participant's) and a Viewer's never show it.
+describe('Space Settings in the tab menu', () => {
+  it('sits in an Editor’s own group, opens the screen and closes the menu', () => {
+    const onOpenSpaceSettings = vi.fn();
+    const onClose = vi.fn();
+    render(<TabMenu {...props({ onOpenSpaceSettings, onClose, onOpenAttendance: vi.fn() })} />);
+    expect(labels().slice(4, 8)).toEqual([
+      'Add to Another Space',
+      'Space Settings',
+      'Attendance',
+      'Import',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Space Settings' }));
+    expect(onOpenSpaceSettings).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('is absent without the handler (a Participant or a Viewer) and from a read-only menu', () => {
+    render(<TabMenu {...props()} />);
+    expect(screen.queryByRole('button', { name: 'Space Settings' })).toBeNull();
+    cleanup();
+    render(
+      <TabMenu
+        {...props({
+          onOpenSpaceSettings: vi.fn(),
+          onOpenAttendance: vi.fn(),
+          attendanceOnly: true,
+        })}
+      />,
+    );
+    expect(labels()).toEqual(['Attendance']);
+  });
+});
+
 describe('Attendance in the tab menu', () => {
   it('sits among an Editor’s rows, in a group of its own, and opens the dialog', () => {
     const onOpenAttendance = vi.fn();

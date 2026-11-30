@@ -32,6 +32,7 @@ export function EllipsisMenuButton({
   selfId,
   connected,
   onOpenAttendance,
+  onOpenSpaceSettings,
   attendanceOnly,
 }: {
   open: boolean;
@@ -62,6 +63,8 @@ export function EllipsisMenuButton({
   connected?: ConnectedTabMenu | undefined;
   // A tab's Attendance (docs/specs/012-collaboration/tab-attendance.md), and whether it is the menu's one row.
   onOpenAttendance?: (() => void) | undefined;
+  // Space Settings (docs/specs/011-theme/space-settings.md): an Editor's alone.
+  onOpenSpaceSettings?: (() => void) | undefined;
   attendanceOnly?: boolean;
 }) {
   // In state, so the menu anchors to the button on the render that opens it.
@@ -104,6 +107,7 @@ export function EllipsisMenuButton({
             canClearContent={canClearContent}
             connected={connected}
             onOpenAttendance={onOpenAttendance}
+            onOpenSpaceSettings={onOpenSpaceSettings}
             attendanceOnly={attendanceOnly}
           />
         </MenuErrorBoundary>

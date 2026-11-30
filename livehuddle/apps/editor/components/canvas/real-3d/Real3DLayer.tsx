@@ -18,12 +18,11 @@ import { posterEntries, usePosterPictures } from './usePosterPictures';
 import { seatSurface } from '@/lib/real-3d/seat-surface';
 import { placingPiece } from '@/lib/real-3d/placing-piece';
 import { heldWallsMemo } from '@/lib/real-3d/held-up-walls';
-import { pieceFacing } from '@livehuddle/document';
+import { pieceFacing, type Element } from '@livehuddle/document';
 import { setModelFootprints } from '@livehuddle/avatar/office-geometry';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import * as THREE from 'three';
-import type { Element } from '@livehuddle/document';
 import { useSceneShell } from './useSceneShell';
 import { roofOver } from '@/lib/space-3d/space-3d-roofs';
 import { cutAwayIds, frontWallIds } from '@/lib/space-3d/space-3d-cutaway';
@@ -99,6 +98,7 @@ export default function Real3DLayer({
   paletteKey,
   pictureSource,
   grassFloor = false,
+  ...tabSky
 }: Props) {
   // A drag draws where the pieces are going as it goes (drag-preview.ts), not only once it lands (the owner,
   // 2026-11-27: "I don't see where I am dragging them to").
@@ -278,6 +278,7 @@ export default function Real3DLayer({
   // The time of day, the weather and the windows' views (sky-and-weather.md).
   const skyRef = useSceneSky(engineRef, canvasRef, elements, walls, {
     spaceId: tabId,
+    ...tabSky,
     grassFloor,
     darkPaper: surface === 'dark',
   });

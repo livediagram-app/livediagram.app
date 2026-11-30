@@ -26,6 +26,9 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     patternColor: imported.patternColor ?? receiving.patternColor,
     backgroundPatternScale: imported.backgroundPatternScale ?? receiving.backgroundPatternScale,
     wallColor: imported.wallColor ?? receiving.wallColor,
+    // Space Settings (docs/specs/011-theme/space-settings.md): weather and time of day travel as the floor does.
+    weather: imported.weather ?? receiving.weather,
+    timeOfDay: imported.timeOfDay ?? receiving.timeOfDay,
     // Tab-level typography rides the export too (docs/specs/006-document/per-tab-storage.md): without these an
     // exported tab using a tab font came back rendering in the default face.
     font: imported.font ?? receiving.font,

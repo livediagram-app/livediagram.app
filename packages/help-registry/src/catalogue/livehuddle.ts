@@ -159,10 +159,11 @@ export const articles: Article[] = [
   // ---- Canvas ----
   {
     slug: 'changing-the-floor',
-    title: 'Changing the Floor',
-    description: 'Pick what the whole Space stands on: carpet, tiles, wood, grass and more.',
+    title: 'Space Settings',
+    description:
+      "Set a tab's floor, weather and night and day in one place, then copy them to every tab.",
     keywords:
-      'floor floors ground base surface backdrop background carpet tiles wood parquet marble terrazzo concrete decking paving cobbles grass lawn sand mud',
+      'space settings floor floors ground base surface backdrop background carpet tiles wood parquet marble terrazzo concrete decking paving cobbles grass lawn sand mud weather rain snow cloud clear sky night day cycle time of day daylight dusk evening morning copy all tabs',
     category: 'Canvas',
     categorySlug: 'canvas/the-canvas',
     parentSlug: 'the-canvas',

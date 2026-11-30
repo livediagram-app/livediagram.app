@@ -5,10 +5,14 @@ weather and window views). Part of [Real 3D](3d-engine.md); blueprint: [blueprin
 
 A Space feels like a place you are in at a time of day: the light follows your clock from morning to night, lamps and
 windows light up after dark, now and then it rains (or, in December, snows), and every window looks out on a view.
-None of it is stored or sent: it comes from each viewer's clock, the Space's id and the board.
+By default none of it is stored or sent: it comes from each viewer's clock, the tab's id and the board. An Editor can
+hold a tab at one time of day or one weather in [Space Settings](../011-theme/space-settings.md) (the owner,
+2026-11-30); each tab keeps its own.
 
 ## Time of day
 
+- **The tab's setting first.** A tab whose Night & Day Cycle is off (`timeOfDay`, an hour) shows that hour to everyone,
+  blended exactly as the clock's hour would be; the rest of this section is the cycle, the default.
 - **Your own clock.** The light follows the viewer's local time, so a team spread over the world each sees its own
   hour: someone in Tokyo walks the office at night while their colleague in London has the afternoon sun. It is the
   viewer's view only, as the camera is.
@@ -47,13 +51,16 @@ None of it is stored or sent: it comes from each viewer's clock, the Space's id 
   cost three draws.
 - **Slow by nature**: the light is worked out again at most every 20 seconds, and never wakes the frame loop.
 - **Always Daylight** (Settings > Appearance > Spaces, `alwaysDaylight`, off by default, synced with your
-  preferences): keeps every Space in the Day look whatever the hour, for anyone who prefers it. Weather still comes and
-  goes. Turning it on or off changes the light within a moment, with no reload.
+  preferences): keeps every Space in the Day look whatever the hour, a tab's fixed time of day too, for anyone who
+  prefers it. Weather still comes and goes. Turning it on or off changes the light within a moment, with no reload.
 
 ## Weather
 
+- **The tab's setting first.** A tab set to Clear, Cloudy, Rain or Snow in Space Settings (`weather`) shows that, at
+  full strength, all the time, in any month; snow there needs no December. Automatic (no `weather`, the default) is the
+  shared, occasional weather below. Reduced motion still shows none.
 - **Shared and occasional.** Time is cut into three hour spells (by the world's clock, UTC, so everyone's spell starts
-  together). Each Space's weather for a spell comes from its id and the spell alone: about 7 spells in 10 are clear, 2
+  together). Each tab's weather for a spell comes from its id and the spell alone: about 7 spells in 10 are clear, 2
   bring drifting cloud shadows and 1 brings rain. In December (UTC) rain falls as snow. Everyone in a Space sees the
   same weather at the same time, with nothing sent; two Spaces have their own.
 - **It comes and goes gently**: weather fades in over the first 10 minutes of its spell and out over the last 10,
@@ -86,8 +93,10 @@ None of it is stored or sent: it comes from each viewer's clock, the Space's id 
 
 ## Share roles
 
-It changes only each viewer's own view: every role sees the time of day, the weather and the views, and nothing about
-them is stored. Always Daylight is each person's own preference. The [Street Lamp](../009-elements/office-amenities.md#lamps) is
+Every role sees the time of day, the weather and the views. A tab's fixed time of day and weather are set by an Editor
+in [Space Settings](../011-theme/space-settings.md#share-roles), stored on the tab and seen by everyone; a Participant
+and a Viewer cannot change them. Left at their defaults they are each viewer's own view, nothing stored. Always
+Daylight is each person's own preference. The [Street Lamp](../009-elements/office-amenities.md#lamps) is
 placed, moved and deleted by an Editor as any piece, and so is each [outdoor light](../009-elements/outdoor-lights.md#share-roles);
 a Participant and a Viewer see them light up and walk round them. The rooms' light is everyone's, from their own clock.
 
@@ -111,4 +120,5 @@ a Participant and a Viewer see them light up and walk round them. The rooms' lig
 - Lightning, thunder, wind that bends trees, puddles, settled snow, seasons beyond December's snow.
 - A real light per lamp (shadows cast by lamps), lights switched by hand, room lights switched off.
 - Weather that follows the viewer's real local weather.
+- A weather or time of day for the whole Space at once: each tab keeps its own (Copy to All Tabs sets them all).
 - A per window choice of view, or a Space setting for it (the floor picks it).

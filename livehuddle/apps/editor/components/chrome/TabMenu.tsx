@@ -7,13 +7,14 @@ import { MenuActionRow } from '@liveworkspace/workbench/components/primitives/Po
 import { lucideCalendarClock } from '@liveworkspace/icons/lucide';
 import { CountBadge, LockIcon, lucideGlyph } from '@livehuddle/ui';
 import { AddTabToDocumentDialog } from '@/components/dialogs/TabOrganiseDialogs';
+import { SpaceSettingsGlyph } from '@/components/dialogs/space-settings/space-settings-glyphs';
 import { useSplitViewContext } from '@/components/split/SplitViewContext';
 
 // Attendance: a calendar with a clock, who was in the tab and when.
 const AttendanceIcon = lucideGlyph(lucideCalendarClock, 16);
 
 // The tab menu (liveworkspace/docs/specs/022-interface-design/action-parity.md "The tab menu"): the workbench's one
-// menu with this app's words, its Add to Another Space picker and its own row, Attendance (its Send
+// menu with this app's words, its Add to Another Space picker and its own rows, Space Settings and Attendance (its Send
 // Stickies to Plan went with the sticky notes: docs/specs/002-project-scope/not-in-livehuddle.md "The Write category").
 // A space's tabs have no lock, so the toolbar spreads its buttons evenly, Delete last; a connected tab's name always
 // follows its file, so its menu has no Rename.
@@ -22,6 +23,7 @@ export function TabMenu({
   otherDocuments,
   onCopyTo,
   onOpenAttendance,
+  onOpenSpaceSettings,
   attendanceOnly = false,
   unlockAll,
   ...menu
@@ -30,6 +32,8 @@ export function TabMenu({
     // A tab's Attendance (docs/specs/012-collaboration/tab-attendance.md "Where it shows"): absent for a session that
     // may not see it. `attendanceOnly` (a Participant, a tab-scoped link) makes it the menu's one row.
     onOpenAttendance?: (() => void) | undefined;
+    // Space Settings (docs/specs/011-theme/space-settings.md "Where it opens"): an Editor's alone; absent, no row.
+    onOpenSpaceSettings?: (() => void) | undefined;
     attendanceOnly?: boolean;
     // The canvas menu's Unlock All Elements (docs/specs/008-canvas/element-locking.md "Finding and unlocking it"):
     // given only to the canvas right-click, and only while something on the tab is locked.
@@ -52,9 +56,21 @@ export function TabMenu({
         }}
       />
     ) : null;
+  const settingsRow = onOpenSpaceSettings ? (
+    <MenuActionRow
+      plain
+      icon={<SpaceSettingsGlyph size={16} />}
+      label="Space Settings"
+      onClick={() => {
+        onOpenSpaceSettings();
+        menu.onClose();
+      }}
+    />
+  ) : null;
   const ownRows =
-    attendanceRow || unlockRow ? (
+    settingsRow || attendanceRow || unlockRow ? (
       <>
+        {settingsRow}
         {unlockRow}
         {attendanceRow}
       </>

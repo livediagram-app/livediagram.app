@@ -1,6 +1,6 @@
 // What the Real 3D layer takes (Real3DLayer.tsx; docs/specs/008-canvas/3d-engine.md).
 
-import type { Element } from '@livehuddle/document';
+import type { Element, TabWeather } from '@livehuddle/document';
 import type { PosterPictureSource } from './usePosterPictures';
 
 export type Real3DProps = {
@@ -15,4 +15,8 @@ export type Real3DProps = {
   pictureSource?: PosterPictureSource;
   /** The Space's own floor is Grass: a room standing on it, in no other building, has a roof (3d-view.md). */
   grassFloor?: boolean;
+  /** The tab's Space Settings (docs/specs/011-theme/space-settings.md): a fixed weather (null: Automatic) and a fixed
+   *  hour (null: the day and night cycle). */
+  weather?: TabWeather | null;
+  timeOfDay?: number | null;
 };

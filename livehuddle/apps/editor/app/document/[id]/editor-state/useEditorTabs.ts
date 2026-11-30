@@ -1,12 +1,13 @@
 'use client';
 
-import { useRef } from 'react';
-import { type Tab } from '@livehuddle/document';
+import { useRef, useState } from 'react';
+import { type Tab, withSpaceSettingsOf } from '@livehuddle/document';
 import { useDocumentActions } from '@/hooks/canvas/useDocumentActions';
 import { useBurstCheckpoint } from '@liveworkspace/workbench/hooks/canvas/useBurstCheckpoint';
 import { track } from '@/lib/telemetry';
 import { useApplyStyleToAllTabs } from '@liveworkspace/workbench/hooks/editor/useApplyStyleToAllTabs';
 import { withStyleOfTab } from '@/lib/tab-theme-apply';
+import { spaceSettingsCopyMessage } from '@/lib/space-settings';
 import { useTabActions } from '@/hooks/persistence/useTabActions';
 import { useTabFolders } from '@/hooks/persistence/useTabFolders';
 import { useTabCanvas } from '@/hooks/canvas/useTabCanvas';
@@ -235,6 +236,9 @@ export function useEditorTabs({
     setPatternColor,
     setBackgroundPatternScale,
     setWallColor,
+    setTabWeather,
+    setDayNightCycle,
+    setTabTimeOfDay,
   } = useTabCanvas({
     notify: (message) => toast.info(message),
     editsBlocked: structureBlocked,
@@ -259,6 +263,21 @@ export function useEditorTabs({
       notify: (message) => toast.info(message),
       onApplied: () => track('Tab', 'Changed', 'AllTabs'),
     });
+  // Space Settings (docs/specs/011-theme/space-settings.md): whether the screen is up (EditorView mounts it for an
+  // Editor), and Copy to All Tabs, this tab's floor, weather and night and day on every tab as one undo step.
+  const [spaceSettingsOpen, setSpaceSettingsOpen] = useState(false);
+  const { applyToAllTabs: copySpaceSettingsToAllTabs, applying: copyingSpaceSettings } =
+    useApplyStyleToAllTabs<Tab>({
+      canApply: !structureBlocked && !isStructureReadOnly,
+      activeId,
+      loadAllTabs,
+      isTabLoaded: (id) => loadedTabIdsRef.current.has(id),
+      commitTabs,
+      restyle: withSpaceSettingsOf,
+      notify: (message) => toast.info(message),
+      message: spaceSettingsCopyMessage,
+      onApplied: () => track('Tab', 'Changed', 'SpaceSettingsAllTabs'),
+    });
   return {
     checkpointBurst,
     openDocument,
@@ -271,6 +290,13 @@ export function useEditorTabs({
       applyTabLook,
       applyStyleToAllTabs,
       applyingStyleToAllTabs,
+      spaceSettingsOpen,
+      setSpaceSettingsOpen,
+      copySpaceSettingsToAllTabs,
+      copyingSpaceSettings,
+      setTabWeather,
+      setDayNightCycle,
+      setTabTimeOfDay,
       chooseTemplate,
       clearTabContent,
       deleteDocument,
