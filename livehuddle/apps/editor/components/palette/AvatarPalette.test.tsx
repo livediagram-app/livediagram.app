@@ -7,6 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_AVATAR_CONFIG,
   AVATAR_BUILDS,
+  AVATAR_SKIN_TONES,
   AVATAR_CLOTHING,
   AVATAR_HAIR,
   AVATAR_HAIR_COLOURS,
@@ -91,7 +92,7 @@ describe('the strip', () => {
       within(look)
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Status']);
+    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Skin', 'Status']);
     expect(
       within(acts)
         .getAllByRole('button')
@@ -152,7 +153,7 @@ describe('the strip', () => {
       within(screen.getByRole('toolbar', { name: 'Your Look' }))
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Status']);
+    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Skin', 'Status']);
     expect(screen.queryByRole('group', { name: 'Screen Share' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Stop Sharing' })).toBeNull();
   });
@@ -168,7 +169,7 @@ describe('the strip', () => {
       within(screen.getByRole('toolbar', { name: 'Your Look' }))
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label')),
-    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Status']);
+    ).toEqual(['Gender', 'Clothes', 'Hair', 'Build', 'Skin', 'Status']);
   });
 
   it('offers Say only to someone who may speak', () => {
@@ -359,6 +360,25 @@ describe('the look flyouts', () => {
     expect(screen.getByRole('button', { name: 'Regular' }).getAttribute('aria-pressed')).toBe(
       'true',
     );
+  });
+
+  // Owner, 2026-11-30: "I should be able to choose "Skin" color as a walk category".
+  it('Skin: ten numbered tones as head tiles, Tone 3 pressed for a character without one; a pick sets it', () => {
+    const { a } = flyout('skin', { ...actions(), config: DEFAULT_AVATAR_CONFIG });
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(
+      AVATAR_SKIN_TONES.map((t) => t.label),
+    );
+    expect(screen.getByRole('button', { name: 'Tone 3' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Tone 9' }));
+    expect(a.onChange).toHaveBeenCalledWith('skin', 'tone-9');
+    // Each tile is your character's head in that tone, its own picture.
+    const keys = [...document.querySelectorAll('[data-avatar-flyout] [data-portrait]')].map((e) =>
+      e.getAttribute('data-portrait'),
+    );
+    expect(new Set(keys).size).toBe(AVATAR_SKIN_TONES.length);
+    expect(keys.every((k) => k?.includes('#head#'))).toBe(true);
   });
 
   it('Gender (id character): Randomise and gender; no Size in livehuddle', () => {

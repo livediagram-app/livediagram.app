@@ -1,10 +1,10 @@
 // Real 3D's characters (docs/specs/008-canvas/3d-engine.md "Characters"): a character modelled in the round from its
-// look (gender, clothes, hair, hair colour, shirt colour), in the sprite's own palette and proportions: a big head
+// look (gender, clothes, hair, hair colour, skin, shirt colour), in the sprite's own palette and proportions: a big head
 // with a face, a body in its outfit, jointed arms and legs. Built as parts, each about its joint, so the scene bends
 // them to walk, sit, wave and react (character-rig.ts). Units are the sprite's pixels: x across the shoulders, y
 // toward the face (+y faces the default camera), z up from the soles. Pure: no three.js, no DOM.
 
-import { hairColourHex, type AvatarHairColour } from '@livehuddle/avatar/config';
+import { hairColourHex, skinToneHex, type AvatarHairColour } from '@livehuddle/avatar/config';
 import { MeshBuilder, mix, parseColour, type Rgb, type Vec3 } from './mesh-builder';
 
 /** The look a character is built from: the walker's config and shirt colour. */
@@ -15,6 +15,8 @@ export type CharacterLook = {
   hairColour?: string;
   /** How broad the game character is (avatar-mode.md "Build"); the modelled stand-in draws every build alike. */
   build?: string;
+  /** The skin tone token (avatar-mode.md "Skin"): absent, Tone 3 or unknown draws the skin as it always was. */
+  skin?: string;
   shirt?: string;
 };
 
@@ -84,6 +86,16 @@ export function hairColour(id: string | undefined): Rgb {
 }
 
 const darker = (c: Rgb, t: number) => mix(c, 0x000000, t);
+
+/** A look's skin: the figure's own colours for none or Tone 3, else the tone with a darker ear and a shaded mark. */
+export type SkinRgb = { base: Rgb; dark: Rgb; shade: Rgb };
+const OWN_SKIN: SkinRgb = { base: SKIN, dark: SKIN_DARK, shade: SKIN_SHADE };
+export function skinOf(look: Pick<CharacterLook, 'skin'>): SkinRgb {
+  const hex = skinToneHex(look.skin);
+  if (hex === null) return OWN_SKIN;
+  const base = parseColour(hex);
+  return { base, dark: darker(base, 0.1), shade: darker(base, 0.05) };
+}
 const lighter = (c: Rgb, t: number) => mix(c, 0xffffff, t);
 const lightness = (c: Rgb) =>
   (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255;
@@ -142,9 +154,11 @@ const ball = (
 type Sleeve = 'long' | 'short' | 'none';
 
 /** What an outfit puts on the arms, the torso, the legs and below the hips. */
-function outfit(clothing: string, shirt: Rgb) {
+function outfit(clothing: string, shirt: Rgb, skin: SkinRgb = OWN_SKIN) {
   const t = tones(shirt);
   const o = {
+    skin,
+    bareLegs: false,
     torso: t.base,
     sleeve: t.base,
     sleeves: 'long' as Sleeve,
@@ -170,12 +184,14 @@ function outfit(clothing: string, shirt: Rgb) {
       break;
     case 'dress':
       o.sleeves = 'short';
-      o.legs = SKIN;
+      o.legs = skin.base;
+      o.bareLegs = true;
       o.skirt = { colour: t.base, to: 3.6, flare: 1.3 };
       break;
     case 'skirt':
       o.sleeves = 'short';
-      o.legs = SKIN;
+      o.legs = skin.base;
+      o.bareLegs = true;
       o.skirt = { colour: t.alt, to: 5.4, flare: 0.9 };
       break;
     case 'overalls':
@@ -234,14 +250,15 @@ function head(m: MeshBuilder, look: CharacterLook, neck: number): void {
   const hairDeep = darker(hair, 0.18);
   const style = look.hair ?? 'short';
   const female = look.gender === 'female';
+  const skin = skinOf(look);
   // The neck, then the skull and the jaw beneath it.
-  m.cylinder(0, -0.1, neck - 0.6, neck + 1.2, 0.72, 0.66, SKIN_SHADE, { segments: 12 });
+  m.cylinder(0, -0.1, neck - 0.6, neck + 1.2, 0.72, 0.66, skin.shade, { segments: 12 });
   const cz = neck + 2.55;
   const R = { x: 2.0, y: 2.15, z: 2.3 };
-  ball(m, 0, 0, cz, R.x, R.y, R.z, SKIN, 20);
-  ball(m, 0, 0.3, cz - 0.95, female ? 1.5 : 1.62, 1.72, 1.35, SKIN, 16);
+  ball(m, 0, 0, cz, R.x, R.y, R.z, skin.base, 20);
+  ball(m, 0, 0.3, cz - 0.95, female ? 1.5 : 1.62, 1.72, 1.35, skin.base, 16);
   // Ears.
-  for (const s of [-1, 1]) ball(m, s * 1.95, 0.0, cz - 0.15, 0.28, 0.42, 0.58, SKIN_DARK, 8);
+  for (const s of [-1, 1]) ball(m, s * 1.95, 0.0, cz - 0.15, 0.28, 0.42, 0.58, skin.dark, 8);
   // The face: eyes (white, iris, a catchlight), brows, a nose, lips and a little colour in the cheeks.
   const ez = cz - 0.1;
   for (const s of [-1, 1]) {
@@ -269,9 +286,9 @@ function head(m: MeshBuilder, look: CharacterLook, neck: number): void {
         segments: 6,
       },
     );
-    ball(m, s * 1.25, 1.62, ez - 0.72, 0.38, 0.12, 0.22, mix(SKIN, BLUSH, 0.45), 8);
+    ball(m, s * 1.25, 1.62, ez - 0.72, 0.38, 0.12, 0.22, mix(skin.base, BLUSH, 0.45), 8);
   }
-  ball(m, 0, 2.1, ez - 0.55, 0.26, 0.3, 0.42, SKIN_SHADE, 10);
+  ball(m, 0, 2.1, ez - 0.55, 0.26, 0.3, 0.42, skin.shade, 10);
   m.tube([-0.38, 1.98, ez - 1.18], [0, 2.06, ez - 1.24], 0.08, LIP, { segments: 6 });
   m.tube([0, 2.06, ez - 1.24], [0.38, 1.98, ez - 1.18], 0.08, LIP, { segments: 6 });
   if (style === 'bald') return;
@@ -428,7 +445,7 @@ function arm(o: ReturnType<typeof outfit>, female: boolean): MeshBuilder {
   const k = female ? 0.9 : 1;
   const E = -3.15;
   const W = -BODY.arm + 0.55;
-  const top = o.sleeves === 'none' ? SKIN : o.sleeve;
+  const top = o.sleeves === 'none' ? o.skin.base : o.sleeve;
   // The shoulder's round top, then the upper arm.
   ball(m, 0, 0, -0.35, 0.7 * k, 0.7 * k, 0.62, top, 12);
   const sleeveTo = o.sleeves === 'long' ? W + 0.35 : o.sleeves === 'short' ? -1.7 : 0.2;
@@ -452,7 +469,7 @@ function arm(o: ReturnType<typeof outfit>, female: boolean): MeshBuilder {
       );
   }
   if (sleeveTo > E)
-    m.tube([0, 0.02, Math.min(sleeveTo, -0.2)], [0, 0.05, E], 0.56 * k, SKIN, {
+    m.tube([0, 0.02, Math.min(sleeveTo, -0.2)], [0, 0.05, E], 0.56 * k, o.skin.base, {
       segments: 10,
       r1: 0.5 * k,
     });
@@ -464,7 +481,7 @@ function arm(o: ReturnType<typeof outfit>, female: boolean): MeshBuilder {
     (o.sleeves === 'long' ? 0.6 : 0.5) * k,
     0.55 * k,
     0.55,
-    o.sleeves === 'long' ? o.sleeve : SKIN,
+    o.sleeves === 'long' ? o.sleeve : o.skin.base,
     10,
   );
   // The forearm, a little forward of the elbow as an arm hangs.
@@ -473,11 +490,12 @@ function arm(o: ReturnType<typeof outfit>, female: boolean): MeshBuilder {
     m.cylinder(0, 0.25, W + 0.3, W + 0.75, 0.52 * k, 0.54 * k, darker(o.sleeve, 0.14), {
       segments: 12,
     });
-  } else m.tube([0, 0.05, E], [0, 0.25, W + 0.3], 0.5 * k, SKIN, { segments: 10, r1: 0.38 * k });
+  } else
+    m.tube([0, 0.05, E], [0, 0.25, W + 0.3], 0.5 * k, o.skin.base, { segments: 10, r1: 0.38 * k });
   // The hand: a palm, closed fingers below it and a thumb forward.
-  ball(m, 0, 0.3, W - 0.2, 0.36 * k, 0.5 * k, 0.6, SKIN, 10);
-  ball(m, 0, 0.34, W - 0.75, 0.32 * k, 0.44 * k, 0.4, SKIN, 8);
-  m.tube([0, 0.62, W + 0.05], [0, 0.95, W - 0.45], 0.15, SKIN_SHADE, { segments: 6 });
+  ball(m, 0, 0.3, W - 0.2, 0.36 * k, 0.5 * k, 0.6, o.skin.base, 10);
+  ball(m, 0, 0.34, W - 0.75, 0.32 * k, 0.44 * k, 0.4, o.skin.base, 8);
+  m.tube([0, 0.62, W + 0.05], [0, 0.95, W - 0.45], 0.15, o.skin.shade, { segments: 6 });
   return m;
 }
 
@@ -496,7 +514,7 @@ function shin(o: ReturnType<typeof outfit>, female: boolean): MeshBuilder {
   const m = new MeshBuilder();
   const k = female ? 0.92 : 1;
   const L = BODY.shin - BODY.ankle;
-  const bare = o.legs === SKIN;
+  const bare = o.bareLegs;
   m.tube([0, 0.05, 0], [0, 0, -L + 0.2], 0.74 * k, o.legs, {
     segments: 14,
     r1: bare ? 0.42 : 0.6 * k,
@@ -717,7 +735,11 @@ function skirt(o: ReturnType<typeof outfit>, female: boolean): MeshBuilder | nul
 
 /** A character's parts from its look, each about its joint. */
 export function characterParts(look: CharacterLook): CharacterParts {
-  const o = outfit(look.clothing ?? 'tee', look.shirt ? parseColour(look.shirt) : 0x0ea5e9);
+  const o = outfit(
+    look.clothing ?? 'tee',
+    look.shirt ? parseColour(look.shirt) : 0x0ea5e9,
+    skinOf(look),
+  );
   const female = look.gender === 'female';
   const sk = skirt(o, female);
   const armX = female ? BODY.armX - 0.2 : BODY.armX;
@@ -737,5 +759,7 @@ export function characterParts(look: CharacterLook): CharacterParts {
 
 /** A look's key: what changes the model (never the pose). */
 export function lookKey(look: CharacterLook): string {
-  return [look.gender, look.clothing, look.hair, look.hairColour, look.shirt].join('|');
+  const key = [look.gender, look.clothing, look.hair, look.hairColour, look.shirt].join('|');
+  // Only off today's skin, so every other look's key is as it was.
+  return skinToneHex(look.skin) === null ? key : `${key}|skin=${look.skin}`;
 }

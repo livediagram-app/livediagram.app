@@ -7,7 +7,7 @@ import {
   AVATAR_HAIR,
   AVATAR_HAIR_COLOURS,
 } from '@livehuddle/avatar/config';
-import { characterParts, hairColour, lookKey, type CharacterParts } from './character';
+import { characterParts, hairColour, lookKey, skinOf, type CharacterParts } from './character';
 
 const PARTS = [
   'torso',
@@ -86,5 +86,37 @@ describe('lookKey', () => {
     };
     expect(lookKey(a)).toBe(lookKey({ ...a }));
     expect(lookKey(a)).not.toBe(lookKey({ ...a, hair: 'long' }));
+  });
+});
+
+// Skin (docs/specs/008-canvas/avatar-mode.md "Skin"): the modelled stand-in draws a character without a tone exactly
+// as before, in its own skin colours; a tone repaints only the skin.
+describe('skin', () => {
+  const colours = (look: Parameters<typeof characterParts>[0]) => {
+    const parts = characterParts(look);
+    return PARTS.map((p) => parts[p].mesh.colours.join(','));
+  };
+
+  it("keeps the figure's own skin colours for none, Tone 3 or an unknown tone", () => {
+    expect(skinOf({})).toEqual({ base: 0xf2c6a0, dark: 0xd9a47c, shade: 0xe4b38c });
+    for (const { id: clothing } of AVATAR_CLOTHING)
+      for (const { id: gender } of AVATAR_GENDERS) {
+        const look = { gender, clothing, hair: 'short', shirt: '#22c55e' };
+        const before = colours(look);
+        expect(colours({ ...look, skin: 'tone-3' }), `${gender} ${clothing}`).toEqual(before);
+        expect(colours({ ...look, skin: 'tone-0' }), `${gender} ${clothing}`).toEqual(before);
+        expect(lookKey({ ...look, skin: 'tone-3' })).toBe(lookKey(look));
+      }
+  });
+
+  it('paints the face, arms and bare legs in a tone, and keys the look by it', () => {
+    const look = { gender: 'female', clothing: 'dress', hair: 'short', shirt: '#22c55e' };
+    const toned = characterParts({ ...look, skin: 'tone-8' });
+    const plain = characterParts(look);
+    for (const p of ['torso', 'armL', 'shinL'] as const)
+      expect(toned[p].mesh.colours, p).not.toEqual(plain[p].mesh.colours);
+    // The shoes are not skin.
+    expect(toned.footL.mesh.colours).toEqual(plain.footL.mesh.colours);
+    expect(lookKey({ ...look, skin: 'tone-8' })).not.toBe(lookKey(look));
   });
 });

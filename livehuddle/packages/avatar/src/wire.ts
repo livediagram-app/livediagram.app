@@ -79,6 +79,20 @@ export type AvatarHairColour =
   | 'purple'
   | 'green';
 
+// Skin (docs/specs/008-canvas/avatar-mode.md "Skin"): ten tones, light to deep, named by number only. Tone 3 is the
+// skin every character had before the choice existed.
+export type AvatarSkin =
+  | 'tone-1'
+  | 'tone-2'
+  | 'tone-3'
+  | 'tone-4'
+  | 'tone-5'
+  | 'tone-6'
+  | 'tone-7'
+  | 'tone-8'
+  | 'tone-9'
+  | 'tone-10';
+
 export type AvatarConfig = {
   gender: AvatarGender;
   clothing: AvatarClothing;
@@ -91,6 +105,9 @@ export type AvatarConfig = {
   // Optional for the same reason: absent (or a token this build does not know) draws Regular, the character as it was
   // before the choice existed, and an older receiver drops it.
   build?: AvatarBuild;
+  // Optional for the same reason: absent (or a token this build does not know) draws today's skin, exactly as before,
+  // and an older receiver drops it.
+  skin?: AvatarSkin;
 };
 
 // One participant's Avatar-mode character (docs/specs/008-canvas/avatar-mode.md), as it travels over the
@@ -127,7 +144,7 @@ export type AvatarPresence = {
   x: number;
   y: number;
   facing: 'down' | 'up' | 'left' | 'right';
-  // The sender's costume (docs/specs/008-canvas/avatar-mode.md): gender / clothing / hair / size / hair colour / build, each a
+  // The sender's costume (docs/specs/008-canvas/avatar-mode.md): gender / clothing / hair / size / hair colour / build / skin, each a
   // preset token from a closed set. Optional: a lean packet leaves it out (AvatarPacket below) and the receiver keeps
   // the last one it saw from that peer, falling back to the default character for one it never saw. Purely
   // cosmetic, and never an identity claim.

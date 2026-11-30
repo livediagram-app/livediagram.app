@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AVATAR_CLOTHING, AVATAR_HAIR, hairColourHex } from '@livehuddle/avatar/config';
-import { gameHairStyles, gameLook, gameLookKey } from './game-look';
+import { gameHairStyles, gameLook, gameLookKey, skinFactor } from './game-look';
 
 /** The parts each pack's model file holds (scripts/build-characters.mjs PACKS). */
 const PACK_PARTS = {
@@ -174,5 +174,30 @@ describe('gameLook', () => {
     expect(gameLookKey(gameLook({ clothing: 'tee', shirt: '#111111' }))).toBe(a);
     expect(gameLookKey(gameLook({ clothing: 'tee', shirt: '#222222' }))).not.toBe(a);
     expect(gameLookKey(gameLook({ clothing: 'suit', shirt: '#111111' }))).not.toBe(a);
+  });
+});
+
+// Skin (docs/specs/008-canvas/avatar-mode.md "Skin"): no tone (or Tone 3) leaves the game look, and its key, as it was.
+describe('skin', () => {
+  it('adds nothing for none, Tone 3 or an unknown tone', () => {
+    const look = { gender: 'male', clothing: 'tee', hair: 'short', shirt: '#22c55e' };
+    for (const skin of [undefined, 'tone-3', 'umber']) {
+      expect(skinFactor(skin)).toBeNull();
+      const g = gameLook({ ...look, skin });
+      expect(g).toEqual(gameLook(look));
+      expect(gameLookKey(g)).toBe(gameLookKey(gameLook(look)));
+    }
+  });
+
+  it('carries a tone as a factor on the pack skin, and keys by it', () => {
+    const look = { gender: 'female', clothing: 'dress', hair: 'long', shirt: '#22c55e' };
+    const g = gameLook({ ...look, skin: 'tone-10' });
+    expect(g.skin).toEqual(skinFactor('tone-10'));
+    for (const c of g.skin!) expect(c).toBeLessThan(1);
+    expect(gameLookKey(g)).not.toBe(gameLookKey(gameLook(look)));
+    // The lightest tone lifts it.
+    expect(skinFactor('tone-1')!.every((c) => c > 1)).toBe(true);
+    // Only the skin: the tints are as they were.
+    expect(g.tints).toEqual(gameLook(look).tints);
   });
 });

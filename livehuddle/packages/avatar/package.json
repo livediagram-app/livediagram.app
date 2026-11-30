@@ -29,6 +29,7 @@
     "./components/avatar-sprite-outfit": "./src/components/avatar-sprite-outfit.tsx",
     "./components/avatar-sprite-palette": "./src/components/avatar-sprite-palette.ts",
     "./components/avatar-sprite-props": "./src/components/avatar-sprite-props.tsx",
+    "./components/avatar-sprite-skin": "./src/components/avatar-sprite-skin.tsx",
     "./components/avatar-sprite": "./src/components/avatar-sprite.tsx",
     "./components/avatar-status-effects": "./src/components/avatar-status-effects.tsx",
     "./components/props-equal": "./src/components/props-equal.ts",

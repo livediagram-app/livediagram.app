@@ -1,7 +1,8 @@
 // What the pixel character holds or wears over its outfit (./avatar-sprite): a held drink, headphones and the
 // waved flag.
 import type { DrinkKind } from '../office-geometry';
-import { FLAG_CLOTH, FLAG_POLE, SKIN } from './avatar-sprite-palette';
+import { FLAG_CLOTH, FLAG_POLE } from './avatar-sprite-palette';
+import { useSkin } from './avatar-sprite-skin';
 
 // --- A held drink -------------------------------------------------------------
 
@@ -27,6 +28,7 @@ export function HeldCup({
   profile: boolean;
   back: boolean;
 }) {
+  const skin = useSkin();
   const x = profile ? 2 : 13;
   const y = profile ? 12 : 11;
   return (
@@ -41,7 +43,7 @@ export function HeldCup({
       <rect x={x} y={y} width={3} height={1} fill={DRINK_TOP[kind]} />
       <rect x={x} y={y + 3} width={3} height={1} fill={CUP_EDGE} />
       {kind === 'coffee' ? <rect x={x + 3} y={y + 1} width={1} height={2} fill={CUP_EDGE} /> : null}
-      <rect x={profile ? x + 2 : x - 1} y={y + 2} width={2} height={2} fill={SKIN} />
+      <rect x={profile ? x + 2 : x - 1} y={y + 2} width={2} height={2} fill={skin.base} />
     </g>
   );
 }
@@ -77,6 +79,7 @@ export function Headphones({ profile }: { profile: boolean }) {
 // three frames. Drawn last so it sits in front of the body, and drawn UP into
 // the box's reserved headroom / side slack so nothing clips at the grid edges.
 export function Flag({ frame }: { frame: number }) {
+  const skin = useSkin();
   const cloth =
     frame === 0
       ? 'M14 -6 h4 v3 h-4 Z'
@@ -85,8 +88,8 @@ export function Flag({ frame }: { frame: number }) {
         : 'M14 -5 h5 v3 h-5 Z';
   return (
     <g>
-      <rect x={12} y={4} width={2} height={6} fill={SKIN} />
-      <rect x={12} y={2} width={2} height={2} fill={SKIN} />
+      <rect x={12} y={4} width={2} height={6} fill={skin.base} />
+      <rect x={12} y={2} width={2} height={2} fill={skin.base} />
       <rect x={13} y={-7} width={1} height={10} fill={FLAG_POLE} />
       <path d={cloth} fill={FLAG_CLOTH} />
     </g>

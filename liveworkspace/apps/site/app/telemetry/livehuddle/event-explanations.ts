@@ -1186,6 +1186,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Changed|AvatarHair': "Someone changed the Avatar-mode character's hair, in the Avatar panel.",
   'UI|Changed|AvatarHairColour':
     "Someone changed the Avatar-mode character's hair colour, in the avatar palette's Hair menu. Never which.",
+  'UI|Changed|AvatarSkin':
+    "Someone changed the Avatar-mode character's skin tone, in the avatar palette's Skin menu. Never which.",
   'UI|Changed|AvatarStatus':
     'Someone set or cleared their status in Avatar mode (Available, Focusing, In a Meeting or Away). Never which.',
   'UI|Changed|AvatarRandomised':

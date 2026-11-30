@@ -10,29 +10,22 @@ import type { AvatarConfig } from '../config';
 
 // The hair colour token (absent draws Brown, the palette's own hair).
 type HairColour = AvatarConfig['hairColour'];
-import {
-  BLUSH,
-  CATCHLIGHT,
-  SHEEN,
-  EYE,
-  hairTones,
-  LIP,
-  SKIN,
-  SKIN_DARK,
-} from './avatar-sprite-palette';
+import { BLUSH, CATCHLIGHT, SHEEN, EYE, hairTones, LIP } from './avatar-sprite-palette';
+import { useSkin } from './avatar-sprite-skin';
 
 // --- Head + hair ------------------------------------------------------------
 
 // Hair, front view. Each style is a few rects over the scalp; `bald` draws
 // nothing but the crown shading, and `mohawk` shaves the sides back to skin.
 function HairFront({ hair, colour }: { hair: AvatarConfig['hair']; colour?: HairColour }) {
+  const skin = useSkin();
   const tone = hairTones(colour);
-  if (hair === 'bald') return <rect x={4} y={1} width={8} height={1} fill={SKIN_DARK} />;
+  if (hair === 'bald') return <rect x={4} y={1} width={8} height={1} fill={skin.dark} />;
   if (hair === 'mohawk') {
     return (
       <g>
         {/* a crest up the middle, sides shaved to stubble */}
-        <rect x={4} y={1} width={8} height={1} fill={SKIN_DARK} />
+        <rect x={4} y={1} width={8} height={1} fill={skin.dark} />
         <rect x={7} y={-3} width={2} height={5} fill={tone.base} />
         <rect x={8} y={-3} width={1} height={5} fill={tone.dark} />
       </g>
@@ -166,14 +159,15 @@ export function HeadFront({
   hair: AvatarConfig['hair'];
   colour?: HairColour;
 }) {
+  const skin = useSkin();
   return (
     <g>
-      <rect x={4} y={1} width={8} height={8} fill={SKIN} />
-      <rect x={10} y={1} width={2} height={8} fill={SKIN_DARK} />
-      {gender === 'female' ? <rect x={4} y={8} width={1} height={1} fill={SKIN_DARK} /> : null}
+      <rect x={4} y={1} width={8} height={8} fill={skin.base} />
+      <rect x={10} y={1} width={2} height={8} fill={skin.dark} />
+      {gender === 'female' ? <rect x={4} y={8} width={1} height={1} fill={skin.dark} /> : null}
       {/* Ears, half a pixel each side, the far one in shade. */}
-      <rect x={3.5} y={4} width={0.5} height={2} fill={SKIN} />
-      <rect x={12} y={4} width={0.5} height={2} fill={SKIN_DARK} />
+      <rect x={3.5} y={4} width={0.5} height={2} fill={skin.base} />
+      <rect x={12} y={4} width={0.5} height={2} fill={skin.dark} />
       <HairFront hair={hair} colour={colour} />
       <FaceDetail hair={hair} colour={colour} />
     </g>
@@ -184,7 +178,8 @@ export function HeadFront({
 // a touch of blush and a mouth with a lip shade. The silhouette and the pixel grid are unchanged; these are finer
 // marks inside it, so the face reads up close without the figure leaving its pixel style.
 function FaceDetail({ hair, colour }: { hair: AvatarConfig['hair']; colour?: HairColour }) {
-  const brow = hair === 'bald' ? SKIN_DARK : hairTones(colour).dark;
+  const skin = useSkin();
+  const brow = hair === 'bald' ? skin.dark : hairTones(colour).dark;
   return (
     <g>
       <rect x={5.5} y={4} width={1.5} height={0.5} fill={brow} />
@@ -195,7 +190,7 @@ function FaceDetail({ hair, colour }: { hair: AvatarConfig['hair']; colour?: Hai
       <rect x={9} y={5} width={0.5} height={0.5} fill={CATCHLIGHT} />
       <rect x={5} y={6.5} width={1} height={0.5} fill={BLUSH} />
       <rect x={10} y={6.5} width={1} height={0.5} fill={BLUSH} />
-      <rect x={7} y={7} width={2} height={0.5} fill={SKIN_DARK} />
+      <rect x={7} y={7} width={2} height={0.5} fill={skin.dark} />
       <rect x={7.5} y={7.5} width={1} height={0.5} fill={LIP} />
     </g>
   );
@@ -204,10 +199,11 @@ function FaceDetail({ hair, colour }: { hair: AvatarConfig['hair']; colour?: Hai
 // Walking away: the back of the head, no face. Long hair, a bun, and a tail
 // read most clearly from here.
 export function HeadBack({ hair, colour }: { hair: AvatarConfig['hair']; colour?: HairColour }) {
+  const skin = useSkin();
   const tone = hairTones(colour);
   return (
     <g>
-      <rect x={4} y={1} width={8} height={8} fill={SKIN_DARK} />
+      <rect x={4} y={1} width={8} height={8} fill={skin.dark} />
       {hair === 'bald' ? null : hair === 'mohawk' ? (
         <>
           <rect x={7} y={-3} width={2} height={9} fill={tone.base} />
@@ -263,19 +259,20 @@ export function HeadBack({ hair, colour }: { hair: AvatarConfig['hair']; colour?
           {hair === 'topknot' ? <rect x={6} y={-4} width={4} height={3} fill={tone.base} /> : null}
         </>
       )}
-      <rect x={5} y={7} width={6} height={1} fill={SKIN_DARK} />
+      <rect x={5} y={7} width={6} height={1} fill={skin.dark} />
     </g>
   );
 }
 
 // Profile (drawn facing LEFT; the right-facing sprite mirrors this one).
 export function HeadProfile({ hair, colour }: { hair: AvatarConfig['hair']; colour?: HairColour }) {
+  const skin = useSkin();
   const tone = hairTones(colour);
   return (
     <g>
-      <rect x={4} y={1} width={7} height={8} fill={SKIN} />
+      <rect x={4} y={1} width={7} height={8} fill={skin.base} />
       {/* Nose pixel */}
-      <rect x={3} y={5} width={1} height={2} fill={SKIN} />
+      <rect x={3} y={5} width={1} height={2} fill={skin.base} />
       {hair === 'bald' ? null : hair === 'mohawk' ? (
         <>
           <rect x={6} y={-3} width={4} height={4} fill={tone.base} />
@@ -326,13 +323,13 @@ export function HeadProfile({ hair, colour }: { hair: AvatarConfig['hair']; colo
       )}
       <rect x={5} y={5} width={1} height={1} fill={EYE} />
       <rect x={5} y={5} width={0.5} height={0.5} fill={CATCHLIGHT} />
-      <rect x={4.5} y={4} width={1.5} height={0.5} fill={hair === 'bald' ? SKIN_DARK : tone.dark} />
+      <rect x={4.5} y={4} width={1.5} height={0.5} fill={hair === 'bald' ? skin.dark : tone.dark} />
       <rect x={6} y={6.5} width={1} height={0.5} fill={BLUSH} />
-      <rect x={4} y={7} width={2} height={0.5} fill={SKIN_DARK} />
+      <rect x={4} y={7} width={2} height={0.5} fill={skin.dark} />
       <rect x={4} y={7.5} width={1} height={0.5} fill={LIP} />
       {/* The ear, where the hair allows. */}
       {hair === 'bald' || hair === 'buzz' || hair === 'mohawk' ? (
-        <rect x={8.5} y={4} width={1} height={2} fill={SKIN_DARK} />
+        <rect x={8.5} y={4} width={1} height={2} fill={skin.dark} />
       ) : null}
     </g>
   );
