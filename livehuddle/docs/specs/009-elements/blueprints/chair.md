@@ -28,7 +28,7 @@ Scope, by file:
 | `packages/avatar/src/hooks/useAvatarWalk.ts`                | `sitOn`, `standUp`, seated guards, arrival hook, presence packet         |
 | `apps/editor/hooks/canvas/useCanvasSurfaceGestures.ts`      | A click walks (standing you up); a seated peer is walked to, not pushed  |
 | `packages/avatar/src/components/AvatarWalker.tsx`           | Seated pose (no Stand press, #560)                                       |
-| `apps/editor/components/palette/CollabMenuSections.tsx`     | `ChairMenuSection` (facing tiles)                                        |
+| `apps/editor/components/canvas/FacingToolbarButton.tsx`     | The toolbar's Facing dial (`FacingDial`), facing's one control           |
 | `apps/editor/hooks/canvas/useDataShapeSetters.ts`           | `setChairFacingSelected` (`Element·Changed·Chair`)                       |
 
 Desk and sofa (spec "Desk and sofa") add:

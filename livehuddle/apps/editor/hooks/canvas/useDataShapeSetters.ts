@@ -1,7 +1,5 @@
 import {
-  type ChairFacing,
   type Element,
-  turnPiece,
   doorsFollowRooms,
   type ShapeElement,
   type RoomDoor,
@@ -66,9 +64,6 @@ export function useDataShapeSetters({
     );
     track('Element', 'Changed', shapeTelemetryToken(first.shape));
     return true;
-  };
-  const setChairFacingSelected = (facing: ChairFacing) => {
-    turnSelection((el) => turnPiece(el, facing));
   };
   // Several pieces turn as one, about their middle, so a set keeps its shape (quarter-turn.ts `turnGroup`).
   const turnSelected = (quarters: number) => {
@@ -186,7 +181,6 @@ export function useDataShapeSetters({
   const setWindowViewSelected = (view: WindowView) => patchWindows(windowViewPatch(view), 'Window');
 
   return {
-    setChairFacingSelected,
     turnSelected,
     setRoomDoorSelected: setRoomDoor,
     setRoomWallsSelected: setRoomWalls,

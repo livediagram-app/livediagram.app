@@ -30,11 +30,11 @@ meeting table.
   ([3D engine](../008-canvas/3d-engine.md) "Believable chairs").
 - **`ShapeElement.chairFacing`**: `'n' | 'e' | 's' | 'w'`, which way the seat
   points. Absent = `'n'` (back at the top, sitter facing down the canvas, toward
-  the reader). Turned with Rotate Left / Right on the selection toolbar, from the element's context menu, or with
+  the reader). Turned with Rotate Left / Right or the Facing dial on the selection toolbar, or with
   Space while placing it ([Turning furniture](furniture-facing.md)).
 - **No settings `…` on its face.** Every other Behaviours card carries the
   shared ellipsis in its corner ([Canvas and palette](../008-canvas/canvas-and-palette.md)); a chair is furniture, not a card,
-  and its one setting is set once from the element menu, so an ellipsis over
+  and its one setting (its facing) is on the toolbar, so an ellipsis over
   the backrest only reads as a control on the seat.
 - Its `label` is optional and renders under the chair: "Scribe", "Facilitator",
   "Alex": a chair that is somebody's chair.

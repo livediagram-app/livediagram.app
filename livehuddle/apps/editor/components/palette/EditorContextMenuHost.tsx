@@ -38,7 +38,6 @@ export function EditorContextMenuHost() {
     removeImageFromElement,
     applyElementLink,
     toggleAspectLockSelected,
-    setChairFacingSelected,
     setRoomDoorSelected,
     setRoomWallsSelected,
     setRoomFloorSelected,
@@ -125,7 +124,6 @@ export function EditorContextMenuHost() {
       }
       onRemoveLink={() => applyElementLink(null)}
       onToggleAspectLock={toggleAspectLockSelected}
-      onSetChairFacing={setChairFacingSelected}
       onRenameRoom={renamesRoom ? commitLabel : undefined}
       onAddRoomSign={
         renamesRoom

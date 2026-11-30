@@ -1,4 +1,4 @@
-import type { ChairFacing, Element } from '@livehuddle/document';
+import type { Element } from '@livehuddle/document';
 
 export type EditorContextMenuState =
   // `tools`: the element's own settings are open in their dialog, in the menu's place.
@@ -47,7 +47,6 @@ export type EditorContextMenuProps = {
   // "create the far end for me" for the common case where it doesn't exist yet.
   onSetPortalName: (name: string) => void;
   onCreateLinkedPortal: () => void;
-  onSetChairFacing: (facing: ChairFacing) => void;
   // A Room's name (docs/specs/009-elements/office.md "Room name field"): the canvas's in-place rename. Passed only
   // where the session may rename the menu's room (`roomNameEditable`); absent, no Name section.
   onRenameRoom?: (elementId: string, name: string) => void;

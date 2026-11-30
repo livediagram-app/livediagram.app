@@ -116,6 +116,59 @@ describe('a painted, papered room in 3D', () => {
     }
   });
 
+  // Review 2026-11-30: an L-shaped Room Builder room's box centre lies in its notch, outside the room, so the notch's
+  // walls were painted on their outside.
+  it('lines an L-shaped room’s every wall on the side inside the room', () => {
+    const outline = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 1, y: 0.3 },
+      { x: 0.3, y: 0.3 },
+      { x: 0.3, y: 1 },
+      { x: 0, y: 1 },
+    ];
+    const l = room({ width: 400, height: 400, roomOutline: outline, wallPaint: 'navy' });
+    const poly = outline.map((p) => ({ x: p.x * 400, y: p.y * 400 }));
+    const inL = (p: { x: number; y: number }) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const a = poly[i]!;
+        const b = poly[j]!;
+        if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
+          inside = !inside;
+      }
+      return inside;
+    };
+    // The box centre is in the notch.
+    expect(inL({ x: 200, y: 200 })).toBe(false);
+    const linings = spaceWalls([l]).flatMap((w) => w.linings ?? []);
+    expect(linings.length).toBeGreaterThan(5);
+    for (const lining of linings) expect(inL(lining.inside), JSON.stringify(lining)).toBe(true);
+  });
+
+  // Review 2026-11-30: a painted room showed plaster bands under each window and over each door.
+  it('lines a window’s sill and head and a door’s lintel in the room’s look', () => {
+    const r = room({ wallPaint: 'navy', wallpaper: 'stripes' });
+    const win = createShape('window', 0, 0);
+    const door = createShape('door', 0, 0);
+    const walls = spaceWalls([
+      r,
+      { ...win, id: 'win', x: 100 - win.width / 2, y: 31 - win.height / 2 },
+      { ...door, id: 'door', x: 300 - door.width / 2, y: 31 - door.height / 2 },
+    ]);
+    for (const kind of ['window', 'doorway'] as const) {
+      const w = walls.find((s) => s.kind === kind)!;
+      expect(w, kind).toBeTruthy();
+      expect(
+        w.linings?.map((l) => [l.paint, l.paper]),
+        kind,
+      ).toEqual([['#3f5373', 'stripes']]);
+      const m = wallMesh(w, PALETTE);
+      expect(m.papers.get('stripes')?.positions.length, kind).toBeGreaterThan(0);
+      expect(coloursOf(m).has(rgbOf(0x3f5373)), kind).toBe(true);
+    }
+  });
+
   it('paints the inside face only, carrying the scene’s tint', () => {
     const wall: SpaceWall = {
       id: 'w',

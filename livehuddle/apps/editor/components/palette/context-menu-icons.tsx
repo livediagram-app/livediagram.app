@@ -33,12 +33,13 @@ export function WindowViewMenuGlyph() {
     </Glyph>
   );
 }
-// A room's Floor section (docs/specs/009-elements/office.md "Floors"): a square of boards laid in offset rows.
+// A room's Floor section (docs/specs/009-elements/office.md "Floors"): a tiled floor seen running away from you, so it
+// never reads as the Walls section's run of bricks beside it (QA 2026-11-30).
 export function FloorMenuGlyph() {
   return (
     <Glyph size={MENU_ICON_PX} units={24}>
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <path d="M3 9h18M3 15h18M10 3v6M15 9v6M8 15v6" />
+      <path d="M7 5h10l5 14H2Z" />
+      <path d="M4.5 12h15M12 5v14M9.5 5 7.5 19M14.5 5l2 14" />
     </Glyph>
   );
 }

@@ -1,8 +1,8 @@
 'use client';
 
 // The selection toolbar's Facing (docs/specs/009-elements/furniture-facing.md "A turn"): between Rotate Left and
-// Rotate Right, a button showing the piece from above turned the way it faces; a press opens the same dial the
-// settings dialog has (FacingDial), so a piece is faced any way in one press and one pick (the owner, 2026-11-30).
+// Rotate Right, a button showing the piece from above turned the way it faces; a press opens the facing dial
+// (FacingDial), facing's one home (never a settings dialog's), so a piece is faced any way in one press and one pick (the owner, 2026-11-30).
 import { useState } from 'react';
 import type { ChairFacing } from '@livehuddle/document';
 import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/AnchoredPopover';

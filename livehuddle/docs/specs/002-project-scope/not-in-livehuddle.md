@@ -398,7 +398,7 @@ there are the ones to read.
   Keyboard Shortcuts dialog, and the **Bring to Front**, **Send to Back**, **Rotate 90°**, **Rotate 180°**,
   **Rotate 270°** and **Reset Rotation** commands. With no handler the chords are left to the browser.
 - **A piece still turns.** Furniture never rotated freely; it faces four ways
-  ([Turning furniture](../009-elements/furniture-facing.md)). The four facing tiles in its own menu section and the
+  ([Turning furniture](../009-elements/furniture-facing.md)). The toolbar's Rotate Left, Facing dial and Rotate Right and the
   **Rotate Left** / **Rotate Right** commands in Search turn it, and **Space** turns it while it is being placed.
   **Rotate Left** and **Rotate Right** came back to the selection toolbar as quarter turns of a piece that turns, with
   **R** and **Shift+R** (the owner, 2026-11-29: "rotating is annoying atm, I have to go into a menu and then sub

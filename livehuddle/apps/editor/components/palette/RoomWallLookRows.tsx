@@ -117,7 +117,6 @@ export function RoomWallLookRows({
             <ColourSwatch
               key={p.id}
               label={p.name}
-              title={p.name}
               colour={p.hex}
               picked={paint === p.id}
               onClick={() => onPick({ wallPaint: p.id })}

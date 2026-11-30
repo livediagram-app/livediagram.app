@@ -79,7 +79,7 @@ though no other Screen does: the rest hang on their wall.
 ## A turn
 
 A turn is a quarter turn clockwise (**Rotate Right**: Down, Left, Up, Right, Down) or anticlockwise (**Rotate
-Left**), or a facing picked outright from the element menu. A Corridor turns a quarter from the same buttons and keys,
+Left**), or a facing picked outright from the toolbar's Facing dial. A Corridor turns a quarter from the same buttons and keys,
 by its Rotation rather than a facing ([Corridor](corridor.md), "It turns"; `quarterTurn` in
 `apps/editor/lib/quarter-turn.ts`).
 

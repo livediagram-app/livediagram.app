@@ -282,8 +282,6 @@ export class MeshBuilder {
     z0: number,
     z1: number,
     colour: Rgb,
-    // `faces`: a colour of its own for its long face on the +normal side (`pos`, the left as you go from a to b) or
-    // the other (`neg`): a room's painted inside face.
     opts: {
       top?: Rgb;
       glass?: boolean;
@@ -291,7 +289,6 @@ export class MeshBuilder {
       // No upright edge lines at its ends: a wall run split round a window or a doorway, whose joins drew as black
       // seams up the wall (QA 2026-11-30).
       ends?: false;
-      faces?: { pos?: Rgb; neg?: Rgb };
     } = {},
   ): void {
     const len = Math.hypot(b.x - a.x, b.y - a.y);
@@ -317,10 +314,7 @@ export class MeshBuilder {
       [2, 3],
       [3, 0],
     ];
-    const pos = opts.faces?.pos === undefined ? face : shade(opts.faces.pos, 1);
-    const neg = opts.faces?.neg === undefined ? face : shade(opts.faces.neg, 1);
-    for (const [i, j] of sides)
-      this.quad(v(i, z0), v(j, z0), v(j, z1), v(i, z1), i === 0 ? pos : i === 2 ? neg : face, g);
+    for (const [i, j] of sides) this.quad(v(i, z0), v(j, z0), v(j, z1), v(i, z1), face, g);
     if (opts.bare) return;
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;

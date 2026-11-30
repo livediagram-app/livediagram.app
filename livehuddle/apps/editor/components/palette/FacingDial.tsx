@@ -83,8 +83,8 @@ export function FacingDial({
             style={{ gridArea: PLACE[t.way].area }}
             className={`m-0.5 flex cursor-pointer items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
               on
-                ? 'bg-brand-600 text-white shadow-sm dark:bg-brand-500'
-                : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200'
+                ? 'bg-brand-700 text-white shadow-sm dark:bg-brand-600'
+                : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200'
             }`}
           >
             <Chevron way={t.way} />

@@ -76,7 +76,6 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
     if (z1 <= cap) return m.slab(a, b, t, z0, z1, colour, opts);
     m.slab(a, b, t, z0, cap, opts.glass ? mix(p.glass, 0x94a3b8, 0.7) : colour, {
       top: p.wallTop,
-      faces: opts.faces,
       ends: opts.ends,
     });
   };
@@ -161,6 +160,9 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
       slab(a, b, t + 6, WINDOW_SILL - 4, WINDOW_SILL, mix(p.wallTop, 0xffffff, 0.35));
       slab(a, b, 2, WINDOW_SILL, WINDOW_HEAD, p.glass, { glass: true, bare: true });
       slab(a, b, t, WINDOW_HEAD, h - COPING, p.wall, { top: p.wallTop, ends: false });
+      // Under the sill and over the head in each room's paint and wallpaper (office.md "Wall paint and wallpaper").
+      liningsOnWall(m, wall, t, SKIRTING, Math.min(WINDOW_SILL - 4, cap), p.wall);
+      liningsOnWall(m, wall, t, WINDOW_HEAD, Math.min(h - COPING, cap), p.wall);
       slab(a, b, t + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25), { ends: false });
       const frame = 0xf8fafc;
       const u = 4 / Math.max(len, 1);
@@ -182,6 +184,8 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
       if (glass) slab(a, b, WALL_THICKNESS.glass, top, h, p.glass, { glass: true, bare: true });
       else {
         slab(a, b, t, top, h - COPING, p.wall, { top: p.wallTop, ends: false });
+        // The lintel's face in each room's paint and wallpaper (office.md "Wall paint and wallpaper").
+        liningsOnWall(m, wall, t, top, Math.min(h - COPING, cap), p.wall);
         slab(a, b, t + 2, h - COPING, h, mix(p.wallTop, 0xffffff, 0.25), { ends: false });
       }
       // The frame: two jambs and a head.

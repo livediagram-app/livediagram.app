@@ -1,7 +1,7 @@
 'use client';
 
-// The element-menu sections for the office pieces that carry a setting: a piece's facing
-// (docs/specs/009-elements/furniture-facing.md) and the room's doorway (docs/specs/009-elements/office.md "Room"). The
+// The element-menu sections for the office pieces that carry a setting: a room's name, walls and floor
+// (docs/specs/009-elements/office.md "Room"); a piece's facing is the toolbar's (furniture-facing.md). The
 // Collaborate elements' sections (the estimate card's scale, the agenda's segments, the decision record) left with
 // those elements (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements").
 //
@@ -140,7 +140,6 @@ export function FloorColourSwatches({
         <ColourSwatch
           key={c.hex}
           label={c.name}
-          title={c.name}
           colour={c.hex}
           picked={chosen === c.hex}
           onClick={() => onPick(c.hex)}

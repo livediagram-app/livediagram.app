@@ -108,7 +108,8 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
       // Every self-drawing kind carries its own data (progress / rail /
       // rating / charts / code block / checklist), so none of them morph.
       !isSelfDrawingShape(target.shape);
-    // Size, then the element's own section, then the content group (Image / Link) behind a divider.
+    // The menu: Size, then the element's own section; the settings dialog leads with its own section, then Size; both
+    // end with the content group (Image / Link) behind a divider.
     // A Poster's Picture section is an Editor's (docs/specs/009-elements/poster.md).
     const showContentGroup = showsContentGroup(props, target);
     // Size only where the width and height are the person's to set (docs/specs/008-canvas/element-size.md "Scope"):

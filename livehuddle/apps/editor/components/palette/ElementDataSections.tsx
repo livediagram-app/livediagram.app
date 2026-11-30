@@ -35,7 +35,7 @@ import { WindowViewMenuSection } from '@/components/palette/WindowViewMenuSectio
 import { WhiteboardMenuSection } from '@/components/palette/WhiteboardMenuSection';
 import { PieceTypeMenuSection } from '@/components/palette/PieceTypeMenuSection';
 import {
-  // The office pieces' settings: a chair's facing and a room's doorway.
+  // The office pieces' settings: a room's name, walls and floor.
   RoomMenuSection,
   RoomFloorMenuSection,
   RoomWallsMenuSection,

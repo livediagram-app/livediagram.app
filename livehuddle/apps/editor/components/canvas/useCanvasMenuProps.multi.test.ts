@@ -9,7 +9,7 @@ import { useCanvasMenuProps } from './useCanvasMenuProps';
 const setContextMenu = vi.fn();
 let isReadOnly = false;
 const tabElements = [
-  { ...createShape('desk', 0, 0), id: 'desk' },
+  { ...createShape('room', 0, 0), id: 'room' },
   { ...createShape('plant', 200, 0), id: 'plant' },
   { ...createShape('plant', 400, 0), id: 'locked-plant', locked: true },
 ];
@@ -61,8 +61,8 @@ describe('an element right-clicked', () => {
 
   it('opens its settings for an Editor', () => {
     setContextMenu.mockClear();
-    useCanvasMenuProps(vi.fn()).onElementContextMenu!('desk', 10, 20);
-    expect(state()).toEqual({ mode: 'element', elementId: 'desk', x: 10, y: 20, tools: true });
+    useCanvasMenuProps(vi.fn()).onElementContextMenu!('room', 10, 20);
+    expect(state()).toEqual({ mode: 'element', elementId: 'room', x: 10, y: 20, tools: true });
   });
 
   // canvas-and-palette.md "One settings dialog, no element menu": it never opens empty (the owner, 2026-11-30).
@@ -85,8 +85,8 @@ describe('an element right-clicked', () => {
   it('opens the small menu for a Participant or a Viewer', () => {
     isReadOnly = true;
     setContextMenu.mockClear();
-    useCanvasMenuProps(vi.fn()).onElementContextMenu!('desk', 10, 20);
-    expect(state()).toEqual({ mode: 'element', elementId: 'desk', x: 10, y: 20 });
+    useCanvasMenuProps(vi.fn()).onElementContextMenu!('room', 10, 20);
+    expect(state()).toEqual({ mode: 'element', elementId: 'room', x: 10, y: 20 });
     isReadOnly = false;
   });
 });
