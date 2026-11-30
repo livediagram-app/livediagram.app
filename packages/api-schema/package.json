@@ -48,6 +48,7 @@
     "./title-case": "./src/title-case.ts",
     "./trash": "./src/trash.ts",
     "./untitled-names": "./src/untitled-names.ts",
+    "./viewport": "./src/viewport.ts",
     "./url-slashes": "./src/url-slashes.ts",
     "./within-reach": "./src/within-reach.ts",
     "./server-emitted-events": "./src/server-emitted-events.ts"

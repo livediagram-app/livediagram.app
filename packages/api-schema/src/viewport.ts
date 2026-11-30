@@ -1,6 +1,7 @@
-// A peer's camera (docs/specs/012-collaboration/follow-me-viewport.md): a presence op from any share level, which a
-// follower applies to its own view. Checked where the room relays it and where a screen applies it, so a malformed
-// one (a zoom of 0 or NaN, a pan that is not a number) never sends a follower's canvas to a blank view.
+// A peer's camera (each product's docs/specs/012-collaboration/follow-me-viewport.md): a presence op from any share
+// level, which a follower applies to its own view. Checked where every product's room relays it and where a screen
+// applies it, so a malformed one (a zoom of 0 or of a string, a pan that is not a number, no pan at all) never sends a
+// follower's canvas to a blank view or throws in its editor. O(1): a handful of typeof checks, no schema walk.
 
 const TAB_ID_MAX = 128;
 /** The largest canvas side a sender may report, in CSS px: far past any screen. */
