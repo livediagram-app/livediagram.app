@@ -644,8 +644,8 @@ template wrote. They go too:
 
 The owner (2026-11-27): "remove bring focus element". Nothing offers it any more; livediagram keeps it.
 
-- **Not offered anywhere**: no tile in Popular or Travel, so none in Search (Travel opens on Portal and runs
-  `Portal, Avatar Pad, Directory, Signpost, Elevator, Stairs, Avatar Button`; Popular holds Room, Meeting Table, Chair
+- **Not offered anywhere**: no tile in Popular or Travel, so none in Search (Travel runs
+  `Avatar Pad | Portal, Elevator, Stairs | Directory, Signpost`; Popular holds Room, Meeting Table, Chair
   and Avatar Pad).
 - **No template places one**: the All-Hands Hall, Training Room, Classroom, Hackathon Hall, Wellness Studio and every
   campus, venue, hotel, school, expo, festival and tower hall that carried one are built without it, and their

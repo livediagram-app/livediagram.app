@@ -71,15 +71,16 @@ The meeting palette is livehuddle's one palette, in order:
     Plant, Desk Lamp, Focus Light) and **Breakout** (Sofa, Water Cooler, Coffee Machine, Vending Machine).
   - **Home**: **Lounge** (Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed),
     **Kitchen** (Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle) and **Bathroom** (Restroom, Toilet Cubicle,
-    Washbasin, Hand Dryer).
-  - **Gym**: Treadmill and Weight Bench.
+    Washbasin, Hand Dryer) and **Gym** (Treadmill, Weight Bench).
   - **Bar**: Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Jukebox and Karaoke Mic.
   - **Garden**: **Plants** (Outdoor Plant, Tree, Grass), **Paths** (Garden Path, Garden Fence),
     **Furniture** (Bench, Picnic Table, Hammock, Garden Umbrella), **Features** (Fountain, Pond, Campfire).
+  - **Street**: **Transport** (Road, Train Line, Train Platform, Bus Stop, Food Truck) and **Parking** (Car Park,
+    Bike Rack).
   - **Venues**: Stage, Stage Curtains, Podium, Pillar and Column.
   - **Fun**: Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Chess Table and Balloons.
   - **Meet**, as [The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories) lists it.
-  - **Travel**, in a band of its own: Portal, Avatar Pad, Directory, Elevator and the Avatar Button.
+  - **Travel**: **Arrive** (Avatar Pad), **Move** (Portal, Elevator, Stairs) and **Find** (Directory, Signpost).
 - **No Selection Mode category.** The Avatar [Selection Mode button](../009-elements/mode-button.md) (once the Spaces'
   **Walk In**, which an Avatar Pad replaced) is in Travel; the Select, Hand, Eraser and Format buttons are gone, and so are Reaction Pads and the
   Laser, Spotlight and Isometric buttons (owner, 2026-11-05).
