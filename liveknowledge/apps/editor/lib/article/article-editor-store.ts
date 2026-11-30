@@ -242,7 +242,7 @@ export function useActiveArticle(): ActiveArticle | null {
 // button asks the page's panel to open on Style. Counters, so the same request twice is two.
 type Signal = { seq: number; pageId?: string };
 let linkSignal: Signal = { seq: 0 };
-let panelSignal: Signal = { seq: 0 };
+const panelSignal: Signal = { seq: 0 };
 
 let commentSignal = 0;
 

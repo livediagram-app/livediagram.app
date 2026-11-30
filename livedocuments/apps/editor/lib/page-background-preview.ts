@@ -12,7 +12,7 @@ import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 type PageBackgroundPreview = { pageId: string; patch: Partial<PageBackground> } | null;
 
-let current: PageBackgroundPreview = null;
+const current: PageBackgroundPreview = null;
 const listeners = createListeners();
 
 export function usePageBackgroundPreview(): PageBackgroundPreview {
