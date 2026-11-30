@@ -34,9 +34,14 @@ const CLAIMED = new WeakSet<Event>();
 // the lift pressed its Add Another Room Sign, closing the sheet). So once a long press fires, the click that ends that
 // press is swallowed: the first click after the finger lifts, within a moment of it.
 const CLICK_AFTER_LIFT_MS = 600;
+// A finger that never reports its lift (it left the window, or the page lost the pointer) must not leave a later tap
+// eaten minutes on: the swallow gives up this long after it is armed.
+const LIFT_WAIT_MS = 3000;
 
-export function swallowNextClick(): void {
+/** Swallows the click the finger's lift sends; returns a disarm for an owner that goes away first. */
+export function swallowNextClick(): () => void {
   let until = Infinity;
+  let afterLift: ReturnType<typeof setTimeout> | null = null;
   const swallow = (e: MouseEvent) => {
     if (performance.now() > until) return done();
     e.preventDefault();
@@ -45,9 +50,12 @@ export function swallowNextClick(): void {
   };
   const lifted = () => {
     until = performance.now() + CLICK_AFTER_LIFT_MS;
-    window.setTimeout(done, CLICK_AFTER_LIFT_MS);
+    afterLift = setTimeout(done, CLICK_AFTER_LIFT_MS);
   };
+  const giveUp = setTimeout(() => done(), LIFT_WAIT_MS);
   const done = () => {
+    clearTimeout(giveUp);
+    if (afterLift !== null) clearTimeout(afterLift);
     window.removeEventListener('click', swallow, true);
     window.removeEventListener('pointerup', lifted, true);
     window.removeEventListener('pointercancel', done, true);
@@ -55,6 +63,7 @@ export function swallowNextClick(): void {
   window.addEventListener('click', swallow, true);
   window.addEventListener('pointerup', lifted, true);
   window.addEventListener('pointercancel', done, true);
+  return done;
 }
 
 export function useLongPress(onLongPress: (clientX: number, clientY: number) => void): {
@@ -76,6 +85,8 @@ export function useLongPress(onLongPress: (clientX: number, clientY: number) => 
 
   // The armed press's own cleanup, so `cancel` can take its listeners off too.
   const armed = useRef<(() => void) | null>(null);
+  // The fired press's click swallow, taken off with the element (a test's next render, a sheet that closed).
+  const swallowing = useRef<(() => void) | null>(null);
 
   const clearTimers = () => {
     if (timers.current.fire !== null) clearTimeout(timers.current.fire);
@@ -89,6 +100,7 @@ export function useLongPress(onLongPress: (clientX: number, clientY: number) => 
   useEffect(
     () => () => {
       armed.current?.();
+      swallowing.current?.();
       clearTimers();
     },
     [],
@@ -132,7 +144,8 @@ export function useLongPress(onLongPress: (clientX: number, clientY: number) => 
       cleanup();
       // The finger cannot see the menu open under it: a short buzz says it did (lib/haptics).
       haptic('press');
-      swallowNextClick();
+      swallowing.current?.();
+      swallowing.current = swallowNextClick();
       cbRef.current(startX, startY);
     }, LONG_PRESS_MS);
   };

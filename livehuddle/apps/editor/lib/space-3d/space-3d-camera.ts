@@ -2,15 +2,15 @@
 // perspective the stage round the canvas's world layer carries, and the same projection worked backwards, so a press
 // on the tilted floor walks to the floor point under it. Pure: no React, no DOM.
 
-/** How far the camera looks back from straight down, in degrees (DEFAULTS.md D136). */
-export const SPACE_3D_TILT_DEG = 52;
-/** How far a right-drag tilts the camera: from nearly overhead to low over the floor (3d-view.md "Turning the camera"). */
-export const SPACE_3D_TILT_RANGE: readonly [number, number] = [24, 70];
-/** The perspective's distance, in screen px (DEFAULTS.md D136). */
-export const SPACE_3D_PERSPECTIVE_PX = 1100;
-/** How long the tilt (and the walls' fold) takes, in ms. */
-export const SPACE_3D_TILT_MS = 520;
-
+// The fixed numbers live in space-3d-tilt.ts, which imports nothing (this module and space-3d-turn.ts import each
+// other); re-exported for everything that reads them here.
+import {
+  SPACE_3D_PERSPECTIVE_PX,
+  SPACE_3D_TILT_DEG,
+  SPACE_3D_TILT_MS,
+  SPACE_3D_TILT_RANGE,
+} from './space-3d-tilt';
+export { SPACE_3D_PERSPECTIVE_PX, SPACE_3D_TILT_DEG, SPACE_3D_TILT_MS, SPACE_3D_TILT_RANGE };
 import { toCamera } from './space-3d-turn';
 
 type Point = { x: number; y: number };

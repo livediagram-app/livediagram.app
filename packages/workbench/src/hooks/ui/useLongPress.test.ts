@@ -135,6 +135,27 @@ describe('the lift after a long press', () => {
     button.remove();
   });
 
+  it('stops swallowing when the element goes away or the lift never comes', () => {
+    const clicked = vi.fn();
+    document.body.addEventListener('click', clicked);
+    const first = setup();
+    act(() => first.hook.result.current.onPointerDown(press(30, 40)));
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS);
+    });
+    first.hook.unmount();
+    document.body.click();
+    expect(clicked).toHaveBeenCalledOnce();
+    const second = setup();
+    act(() => second.hook.result.current.onPointerDown(press(30, 40)));
+    act(() => {
+      vi.advanceTimersByTime(LONG_PRESS_MS + 3000);
+    });
+    document.body.click();
+    expect(clicked).toHaveBeenCalledTimes(2);
+    document.body.removeEventListener('click', clicked);
+  });
+
   it('leaves clicks alone when the press was let go before it fired', () => {
     const { hook } = setup();
     const clicked = vi.fn();
