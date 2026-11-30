@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_AVATAR_CONFIG } from '../config';
 import type { AvatarPoint } from '../walk';
 import { useAvatarWalk } from './useAvatarWalk';
+import { avatarPadCore } from '../pad-art';
+import { PAD_SPOT_GAP } from '../pad';
+import { PAD_WAVE_DELAY_MS } from './useAvatarWalkEntry';
 
 // Pressing a low Walk In button (docs/specs/008-canvas/avatar-mode.md "Entering from a button", Work Tracker #484): a
 // character put down within the walk's follow margin of an edge, behind the bottom-right cluster, brings the view just
@@ -172,5 +175,87 @@ describe('useAvatarWalk walking on to a tab still loading', () => {
     const at = hook.result.current.readPos()!;
     expect(at.x).toBeGreaterThan(PAD.x);
     expect(at.x).toBeLessThan(PAD.x + PAD.width);
+  });
+
+  // QA 2026-11-30: a guest's share link opened walking before Level 2's pieces came, and stood where the view's middle
+  // was (a meeting room) instead of on the pad.
+  it('lands on the pad when the mode opened before the first pieces came', () => {
+    const hook = renderHook(
+      ({ elements }: { elements: (typeof PAD)[] }) =>
+        useAvatarWalk({
+          active: true,
+          config: DEFAULT_AVATAR_CONFIG,
+          onToggleGender: vi.fn(),
+          elements,
+          mainRef: { current: node(rect(0, 0, 1000, 800)) },
+          wrapperRef: { current: node(rect(0, 0, 1000, 800)) },
+          viewportOffset: { x: 0, y: 0 },
+          viewportZoom: 1,
+          setViewportOffset: vi.fn(),
+          resumeKey: 'tab-a',
+        }),
+      { initialProps: { elements: [] as (typeof PAD)[] } },
+    );
+    hook.rerender({ elements: [PAD] });
+    const at = hook.result.current.readPos()!;
+    expect(at.x).toBeGreaterThan(PAD.x);
+    expect(at.x).toBeLessThan(PAD.x + PAD.width);
+  });
+
+  // avatar-pad.md "Somebody on the pad already": arriving where someone stands puts you beside them.
+  it('lands beside someone already standing on the pad', () => {
+    const core = avatarPadCore(PAD);
+    const hook = renderHook(() =>
+      useAvatarWalk({
+        active: true,
+        config: DEFAULT_AVATAR_CONFIG,
+        onToggleGender: vi.fn(),
+        elements: [PAD],
+        mainRef: { current: node(rect(0, 0, 1000, 800)) },
+        wrapperRef: { current: node(rect(0, 0, 1000, 800)) },
+        viewportOffset: { x: 0, y: 0 },
+        viewportZoom: 1,
+        setViewportOffset: vi.fn(),
+        resumeKey: 'tab-a',
+        readOthers: () => [core],
+      }),
+    );
+    const at = hook.result.current.readPos()!;
+    expect(Math.hypot(at.x - core.x, at.y - core.y)).toBeGreaterThanOrEqual(PAD_SPOT_GAP);
+    expect(at.x).toBeLessThan(PAD.x + PAD.width);
+  });
+
+  // A guest's list of who is on the tab arrives a moment after the pad: someone found standing there by the time of
+  // the hello wave is stepped off beside, then waved at.
+  it('steps off beside someone it learns stands on the pad, before waving', () => {
+    vi.useFakeTimers();
+    try {
+      const core = avatarPadCore(PAD);
+      let others: AvatarPoint[] = [];
+      const hook = renderHook(() =>
+        useAvatarWalk({
+          active: true,
+          config: DEFAULT_AVATAR_CONFIG,
+          onToggleGender: vi.fn(),
+          elements: [PAD],
+          mainRef: { current: node(rect(0, 0, 1000, 800)) },
+          wrapperRef: { current: node(rect(0, 0, 1000, 800)) },
+          viewportOffset: { x: 0, y: 0 },
+          viewportZoom: 1,
+          setViewportOffset: vi.fn(),
+          resumeKey: 'tab-a',
+          readOthers: () => others,
+        }),
+      );
+      expect(hook.result.current.readPos()).toEqual(core);
+      others = [core];
+      act(() => {
+        vi.advanceTimersByTime(PAD_WAVE_DELAY_MS + 2_000);
+      });
+      const at = hook.result.current.readPos()!;
+      expect(Math.hypot(at.x - core.x, at.y - core.y)).toBeGreaterThanOrEqual(PAD_SPOT_GAP - 1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

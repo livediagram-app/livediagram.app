@@ -3,6 +3,8 @@ import {
   AVATAR_PAD_ARRIVAL_MS,
   AVATAR_PAD_MAX_ARRIVALS,
   avatarPads,
+  freePadSpot,
+  PAD_SPOT_GAP,
   nextArrivals,
   padEntry,
   padUnderFeet,
@@ -117,5 +119,29 @@ describe('nextArrivals', () => {
     expect(nextArrivals({ arrivals, seen: new Set(), present: [], pads: [a], now: 1 })).toBe(
       arrivals,
     );
+  });
+});
+
+// avatar-pad.md "Somebody on the pad already": arriving where someone stands, you land beside them on the pad.
+describe('freePadSpot', () => {
+  const p = pad('p', 100, 100);
+  const core = avatarPadCore(p);
+  const gap = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+    Math.hypot(a.x - b.x, a.y - b.y);
+
+  it('is the core while nobody stands there, or only far off', () => {
+    expect(freePadSpot(p, [])).toEqual(core);
+    expect(freePadSpot(p, [{ x: core.x + 200, y: core.y }])).toEqual(core);
+  });
+
+  it('stands shoulder to shoulder on the right of someone on the core', () => {
+    expect(freePadSpot(p, [core])).toEqual({ x: core.x + PAD_SPOT_GAP, y: core.y });
+  });
+
+  it('fills the pad as people keep arriving, never on anyone', () => {
+    const here: { x: number; y: number }[] = [];
+    for (let i = 0; i < 6; i++) here.push(freePadSpot(p, here));
+    for (const [i, a] of here.entries())
+      for (const b of here.slice(i + 1)) expect(gap(a, b)).toBeGreaterThanOrEqual(PAD_SPOT_GAP);
   });
 });

@@ -71,6 +71,40 @@ export function padEntry<E extends AvatarSceneElement>(
   return { pad, feet, recentre: !onScreen(feet) };
 }
 
+/** How far apart two characters' feet stand on a pad, in canvas px: shoulder to shoulder, as at a piece's front. */
+export const PAD_SPOT_GAP = 24;
+
+/**
+ * Where a character arriving on `pad` stands (docs/specs/009-elements/avatar-pad.md "Somebody on the pad already"): its
+ * core while nobody's feet are within PAD_SPOT_GAP of it, else the nearest spot shoulder to shoulder across the pad
+ * (right first), a row behind and in front after, that is PAD_SPOT_GAP from everyone; with none, the one with the most
+ * room. So a Space that everyone joins at once fills its pad instead of stacking everyone on one point. Pure.
+ */
+export function freePadSpot(pad: AvatarPadBox, others: readonly AvatarPoint[]): AvatarPoint {
+  const core = avatarPadCore(pad);
+  const { ry } = avatarPadFootprint(pad);
+  const near = others.filter((o) => Math.abs(o.x - core.x) <= 120 && Math.abs(o.y - core.y) <= 80);
+  const room = (p: AvatarPoint) =>
+    near.reduce((m, o) => Math.min(m, Math.hypot(o.x - p.x, o.y - p.y)), Infinity);
+  if (room(core) >= PAD_SPOT_GAP) return core;
+  let best = core;
+  let bestRoom = room(core);
+  for (const dy of [0, -Math.max(PAD_SPOT_GAP / 2, ry / 2), Math.max(PAD_SPOT_GAP / 2, ry / 2)]) {
+    for (const step of [1, 2, 3]) {
+      for (const side of [1, -1]) {
+        const at = { x: core.x + side * step * PAD_SPOT_GAP, y: core.y + dy };
+        const r = room(at);
+        if (r >= PAD_SPOT_GAP) return at;
+        if (r > bestRoom) {
+          best = at;
+          bestRoom = r;
+        }
+      }
+    }
+  }
+  return best;
+}
+
 /** The pad a character's feet stand on, or null: inside the top face's ellipse, the frontmost pad winning. */
 export function padUnderFeet<P extends AvatarPadBox>(
   pads: readonly P[],

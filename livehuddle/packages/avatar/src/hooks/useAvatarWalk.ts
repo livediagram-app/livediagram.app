@@ -65,6 +65,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   spawnPadRef,
   onPresence,
   peers,
+  readOthers,
   onWalkIntoPortal,
   onWalkIntoChair,
   onWalkIntoReactionPad,
@@ -206,6 +207,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     setViewportOffset,
   });
 
+  // A walk the entry can start (stepping off someone on the pad), filled in once walkTo exists below.
+  const walkAsideRef = useRef<(to: AvatarPoint) => void>(() => {});
   // Entry and leaving the mode (useAvatarWalkEntry.ts).
   useAvatarWalkEntry({
     active,
@@ -242,6 +245,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     setViewportOffset,
     follow,
     navGrid,
+    readOthers,
+    walkAsideRef,
   });
 
   // Click / tap anywhere on the canvas: walk there. Arrow-key steering wins
@@ -274,6 +279,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
       : (onArrive ?? null);
     wakeRef.current();
   };
+  walkAsideRef.current = (to) => walkTo(to);
 
   // Take a shove from a peer: slide a short way along their direction. It walks
   // rather than teleports, so both people see the same little stumble, and it
