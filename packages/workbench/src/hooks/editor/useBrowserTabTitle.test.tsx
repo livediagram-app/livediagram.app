@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { editorTabTitle, useBrowserTabTitle } from './useBrowserTabTitle';
+import { editorTabTitle, loadingTabTitle, useBrowserTabTitle } from './useBrowserTabTitle';
 
 afterEach(() => {
   cleanup();
@@ -90,5 +90,35 @@ describe('editorTabTitle', () => {
     expect(editorTabTitle('Plan', 'Board', 'liveplanner')).toBe('Plan | Board | liveplanner');
     expect(editorTabTitle('Plan', '  ', 'liveplanner')).toBe('Plan | liveplanner');
     expect(editorTabTitle('Plan', null, 'liveplanner')).toBe('Plan | liveplanner');
+  });
+
+  // An item still loading wore its Untitled placeholder ("Untitled canvas | livediagram") until it arrived.
+  it('reads "Loading | <app>" while the item is loading, never its Untitled placeholder', () => {
+    expect(editorTabTitle('Untitled canvas', null, 'livediagram', { loading: true })).toBe(
+      'Loading | livediagram',
+    );
+    expect(editorTabTitle('Untitled plan', 'Board', 'liveplanner', { loading: true })).toBe(
+      'Loading | liveplanner',
+    );
+    expect(loadingTabTitle('livehuddle')).toBe('Loading | livehuddle');
+  });
+
+  it('names the item once loaded, an unnamed one by its Untitled name', () => {
+    expect(editorTabTitle('Roadmap', 'Board', 'livediagram', { loading: false })).toBe(
+      'Roadmap | Board | livediagram',
+    );
+    expect(editorTabTitle('Untitled canvas', 'Page 1', 'livediagram', { loading: false })).toBe(
+      'Untitled canvas | Page 1 | livediagram',
+    );
+  });
+
+  // A status screen (Canvas Not Found) still names the tab over a loading item's title.
+  it('lets a status screen name the tab over a loading item', () => {
+    renderHook(() =>
+      useBrowserTabTitle(editorTabTitle('Untitled canvas', null, 'livediagram', { loading: true })),
+    );
+    expect(document.title).toBe('Loading | livediagram');
+    renderHook(() => useBrowserTabTitle('Canvas Not Found | livediagram', { status: true }));
+    expect(document.title).toBe('Canvas Not Found | livediagram');
   });
 });

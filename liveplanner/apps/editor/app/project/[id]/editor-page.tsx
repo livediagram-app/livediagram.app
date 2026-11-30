@@ -105,11 +105,13 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   // Tab title reflects the project and its open tab: "<name> | <tab> | liveplanner" (falls back to
   // Untitled when the project has no name yet). Updates as the user renames. Held there (useBrowserTabTitle): Next.js
   // commits the route's static "liveplanner" title after hydration and wrote it over the plan's name.
+  // "Loading | liveplanner" until the load (or a warm open) names it, never the Untitled placeholder.
   useBrowserTabTitle(
     editorTabTitle(
       state.projectName?.trim() || 'Untitled plan',
       state.activeTab?.name,
       'liveplanner',
+      { loading: state.loadingProject },
     ),
   );
   const {
