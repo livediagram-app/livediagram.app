@@ -1,14 +1,12 @@
 import { ctaHref } from '@livehuddle/api-schema';
 import { ChevronRightIcon } from '@livehuddle/ui';
-import { BrowserWindow, workAddress } from '@liveworkspace/marketing-site/components/BrowserWindow';
-import { featureHref } from '@liveworkspace/marketing-site/lib/feature-anchor';
-import { SpaceCapture } from './SpaceCapture';
+import { HeroOffice } from './hero-office/HeroOffice';
 
 // The landing page's hero (docs/specs/019-marketing/marketing-site.md "Hero"): a band in the brand mark's colours
-// (@livehuddle/ui hero-band.css, shared with the help centre) holding the promise badges, the news that Spaces are
-// real 3D, the pitch and its two calls to action, and under them the Space itself: a real capture of the Team Pod at
-// the stand-up, in a browser window rising out of the band's foot. Server-rendered and still, so the hero ships no
-// JavaScript and no animation.
+// (@livehuddle/ui hero-band.css, shared with the help centre) holding the promise badges, the pitch and its two calls
+// to action, and under them a Space with the team in it: the office drawn as the 3D view sees it, its furniture the
+// editor's own, the team walking between the desks, the coffee machine and the stand-up (./hero-office). Server-
+// rendered and moved by CSS alone, so the hero ships no JavaScript.
 const BADGE =
   'inline-flex items-center gap-2 rounded-full border border-(--hero-chip-border) bg-(--hero-chip-bg) px-3.5 py-1.5 text-sm font-medium text-(--hero-chip-text)';
 
@@ -16,15 +14,6 @@ const PRIMARY =
   'inline-flex h-12 items-center gap-1.5 rounded-xl bg-(--hero-cta) pl-5 pr-4 text-base font-semibold text-white shadow-lg shadow-emerald-900/15 transition-colors hover:bg-(--hero-cta-hover) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--hero-ring-focus)';
 const SECONDARY =
   'inline-flex h-12 items-center rounded-xl border border-(--hero-chip-border) bg-(--hero-chip-bg) px-5 text-base font-semibold text-(--hero-chip-text) transition-colors hover:border-(--hero-chip-border-hover) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--hero-ring-focus)';
-
-// The news: a pill under the calls to action, straight to the 3D card. Optically centred (optical-alignment.md):
-// its ends are two filled shapes the same distance in, the "New" chip and the arrow's disc, so the run sits on the
-// pill's middle.
-const NEWS =
-  'group inline-flex items-center gap-2 rounded-full border border-(--hero-chip-border) bg-(--hero-chip-bg) p-1 text-sm font-medium text-(--hero-chip-text) transition-colors hover:border-(--hero-chip-border-hover) focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--hero-ring-focus)';
-
-// The capture is drawn at the window's width: the page's 72rem less its gutters, or the screen's on a phone.
-const CAPTURE_SIZES = '(min-width: 1152px) 1088px, calc(100vw - 32px)';
 
 export function Hero() {
   return (
@@ -62,43 +51,12 @@ export function Hero() {
             Browse Templates
           </a>
         </div>
-        <p className="mt-6">
-          <a href={featureHref('spaces', 'See the Space in 3D')} className={NEWS}>
-            <span className="rounded-full bg-(--hero-cta) px-2 py-0.5 text-xs font-semibold text-white">
-              New
-            </span>
-            Spaces in real 3D
-            <span
-              aria-hidden
-              className="grid size-5 place-items-center rounded-full bg-(--hero-cta) text-white"
-            >
-              <ChevronRightIcon
-                size={12}
-                className="transition-transform group-hover:translate-x-px"
-              />
-            </span>
-          </a>
-        </p>
       </div>
-      {/* The Space itself, rising out of the band's foot: its lower edge is cut by the band, as a window standing
-          on the floor below the fold. */}
-      <div className="relative mx-auto mt-10 w-full max-w-6xl px-4 sm:mt-14 sm:px-8">
-        <div className="-mb-20 sm:-mb-28 lg:-mb-36">
-          <BrowserWindow address={workAddress('livehuddle.app', 'document', 'Team Pod')}>
-            <SpaceCapture
-              name="hero"
-              sizes={CAPTURE_SIZES}
-              priority
-              className="block h-auto w-full"
-            />
-          </BrowserWindow>
-        </div>
+      {/* The office, standing on the band's foot, its walls rising out of the band. A phone shows its middle, the
+          stand-up, at a size its words read at, and crops the wings. */}
+      <div className="relative mx-auto mt-8 w-full max-w-6xl overflow-hidden px-4 sm:mt-10 sm:px-6">
+        <HeroOffice className="relative left-1/2 w-[max(100%,860px)] -translate-x-1/2" />
       </div>
-      {/* The floor fades into the band's foot rather than stopping at a hard edge. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-(--hero-bg) sm:h-24"
-      />
     </section>
   );
 }

@@ -10,6 +10,8 @@ import { checkMotionBudget, formatViolations } from '@liveworkspace/style-guards
 // @liveworkspace/marketing-site's, which keeps its own budget.
 const CONTENT_STYLESHEETS = [
   'app/hero-animations.css',
+  // The hero office's walks, strides and lines, paced as content (a 24 second loop, a half-second stride).
+  'components/hero-office/hero-office.css',
   // The card illustrations' loops, one stylesheet per art group.
   ...readdirSync(fileURLToPath(new URL('app/feature-art/', import.meta.url)))
     .filter((f) => f.endsWith('.css'))

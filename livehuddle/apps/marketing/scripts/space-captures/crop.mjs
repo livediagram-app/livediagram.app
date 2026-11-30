@@ -1,7 +1,7 @@
 // node crop.mjs [name]
 // Cuts each crop in crops.mjs out of its scene's PNGs (out/) and writes it to public/captures/ (the site's to
 // liveworkspace/apps/site/public/captures/) as a light and a dark
-// WebP at quality 75 (or the crop's own quality, the hero's 65) and its smaller copies where it has them, through the browser's own encoder (canvas.toBlob), so no
+// WebP at quality 75 (or the crop's own quality) and its smaller copies where it has them, through the browser's own encoder (canvas.toBlob), so no
 // image tool is needed. Prints each file's size.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { CROPS, SITE_CROPS } from './crops.mjs';
