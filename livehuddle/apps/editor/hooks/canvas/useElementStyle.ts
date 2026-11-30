@@ -121,13 +121,14 @@ export function useElementStyle(deps: EditorElementStyleDeps) {
     checkpointBurst,
   });
 
+  // Single or multi-selection (the multi menu's Layer section offers it too): the next state reads off the first
+  // styleable member in z-order, so a partly locked selection all jumps the same way.
   const toggleAspectLockSelected = () => {
-    const { selectedId } = readSelection();
-    if (!selectedId) return;
-    const source = selectionPrimary();
+    const ids = currentSelectionIds();
+    if (ids.size === 0) return;
+    const source = activeTab.elements.find((el) => ids.has(el.id) && isStyleable(el));
     if (!source || !isStyleable(source)) return;
     const shouldLock = !(source.aspectLocked === true);
-    const ids = currentSelectionIds();
     commit((els) =>
       els.map((el) =>
         ids.has(el.id) && isStyleable(el) ? { ...el, aspectLocked: shouldLock } : el,

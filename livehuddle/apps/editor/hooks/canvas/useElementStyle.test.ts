@@ -65,6 +65,18 @@ describe('useElementStyle selection-wide setters on a multi-selection', () => {
   });
 });
 
+describe('useElementStyle toggles on a mixed multi-selection', () => {
+  it('locks the aspect ratio of every member, though nothing is single-selected', () => {
+    const a = createShape('focus-button', 0, 0);
+    const b = { ...createShape('focus-button', 200, 0), aspectLocked: true };
+    const { style, result } = harness([a, b], new Set([a.id, b.id]));
+
+    style.toggleAspectLockSelected();
+    const [ra, rb] = result() as { aspectLocked?: boolean }[];
+    expect([ra!.aspectLocked, rb!.aspectLocked]).toEqual([true, true]);
+  });
+});
+
 describe('useElementStyle Reset Aspect Ratio', () => {
   it('resets every shape of a multi-selection, one saved locked included', () => {
     const a = { ...createShape('focus-button', 0, 0), width: 300, height: 100 };
