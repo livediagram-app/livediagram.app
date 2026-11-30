@@ -75,6 +75,8 @@ export type SpaceCall = {
   id: string;
   item: { app: App; id: string; title: string; link: string };
   host: boolean;
+  // Held in the host's Calls Space (item-calls.md "Your Calls Space"): End Call is offered. An older index sends none.
+  chosen?: boolean;
   live: boolean;
   startedAt: number;
   // Who came, first come: the summary's draft names them.

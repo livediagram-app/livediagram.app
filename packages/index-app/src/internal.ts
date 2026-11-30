@@ -437,11 +437,12 @@ export async function handleInternalItems(
       : notFound();
   }
 
-  // Start a Call Here: the Space is a call about an item (item-calls.md), its room told the call's id.
+  // Start a Call Here: the Space is a call about an item (item-calls.md), its room told the call's id; `null` when the
+  // call there has ended and the Space is no call again.
   if (rest.length === 2 && rest[1] === 'call' && request.method === 'POST' && handlers.itemCall) {
     const body = await bodyOf(request);
     const callId = body?.['callId'];
-    if (typeof callId !== 'string' || !/^ic_[A-Za-z0-9]{1,40}$/.test(callId))
+    if (callId !== null && (typeof callId !== 'string' || !/^ic_[A-Za-z0-9]{1,40}$/.test(callId)))
       return badRequest('invalid call');
     await handlers.itemCall(id, callId);
     return new Response(null, { status: 204 });

@@ -494,6 +494,10 @@ export const INDEX_ERRORS = [
   'summary_refused',
   'write_up_refused',
   'cannot_invite',
+  // A call in a Calls Space that is over (the room drops its mark on it), and End Call asked of a call that isn't in
+  // one (item-calls.md "Your Calls Space").
+  'call_ended',
+  'not_calls_space',
 ] as const;
 export type IndexErrorCode = (typeof INDEX_ERRORS)[number];
 

@@ -496,6 +496,9 @@ export function createIndexClient({
     // call ends").
     keepCallSpace: (spaceId: string) =>
       call<void>(`/items/${enc(spaceId)}/call/keep`, { method: 'POST' }),
+    // End Call (item-calls.md "Your Calls Space"): the host's or a Space Editor's, in a Calls Space.
+    endSpaceCall: (spaceId: string, share?: ShareAccess | null) =>
+      call<void>(`/items/${enc(spaceId)}/call/end`, { method: 'POST', share }),
     callInvitePeople: (spaceId: string, share?: ShareAccess | null) =>
       call<{ teamId: string | null; people: ApprovalCandidate[] }>(
         `/items/${enc(spaceId)}/call/people`,
