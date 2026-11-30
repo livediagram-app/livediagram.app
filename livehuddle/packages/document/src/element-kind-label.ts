@@ -1,5 +1,6 @@
 import type { Element, ShapeKind } from './index';
 import { isRetiredElement, retiredElementName } from './retired-kinds';
+import { isTvScreen } from './tv-screen';
 
 // Human-readable name for a shape kind, e.g. 'meeting-table' -> 'Meeting Table'. Used in selection labels and any
 // surface that wants to name the kind of element a user has selected.
@@ -25,6 +26,8 @@ export function elementKindLabel(el: Element): string {
     case 'shape': {
       // A retired element goes by its placeholder's name (docs/specs/002-project-scope/not-in-livehuddle.md).
       if (isRetiredElement(el)) return retiredElementName(el);
+      // A free-standing TV is a Screen's type, named for what it is (screen-and-room-sign.md "TV").
+      if (isTvScreen(el)) return 'TV';
       return SHAPE_LABELS[el.shape] ?? titleCase(el.shape);
     }
     case 'text':

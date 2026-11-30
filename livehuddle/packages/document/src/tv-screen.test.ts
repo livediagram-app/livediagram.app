@@ -115,3 +115,12 @@ describe('the TV', () => {
     );
   });
 });
+
+describe('its name', () => {
+  it('is TV, where a wall Screen is a Screen', async () => {
+    const { createShape, elementKindLabel } = await import('./index');
+    const screen = createShape('screen', 0, 0);
+    expect(elementKindLabel(screen)).toBe('Screen');
+    expect(elementKindLabel({ ...screen, variant: 'tv' } as typeof screen)).toBe('TV');
+  });
+});
