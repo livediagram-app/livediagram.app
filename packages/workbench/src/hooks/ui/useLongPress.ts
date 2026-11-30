@@ -33,7 +33,7 @@ const CLAIMED = new WeakSet<Event>();
 // finger (a settings sheet's button, a menu row) and press it (QA 2026-11-30: a long press opened a Room's settings and
 // the lift pressed its Add Another Room Sign, closing the sheet). So once a long press fires, the click that ends that
 // press is swallowed: the first click after the finger lifts, within a moment of it.
-const CLICK_AFTER_LIFT_MS = 600;
+export const CLICK_AFTER_LIFT_MS = 400;
 // A finger that never reports its lift (it left the window, or the page lost the pointer) must not leave a later tap
 // eaten minutes on: the swallow gives up this long after it is armed.
 const LIFT_WAIT_MS = 3000;
