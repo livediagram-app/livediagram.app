@@ -22,6 +22,9 @@ delete, undo, label edit via Space) that already work on a selection.
   first) falls through to the browser default, so keyboard focus can always
   leave the canvas. Escape keeps its existing behaviour (clear selection /
   exit transient modes).
+- **The Menu key or Shift+F10 opens the selected element's menu**, beside it, as a right-click does, with focus
+  on its first control; Escape brings focus back to the canvas. The selection toolbar has no `…` to Tab to (an
+  element's settings have their own button), so this is the keyboard's way into the element menu.
 - **F6 moves between regions.** Tab is busy inside the canvas, walking its elements, so on a real document the
   chrome after it in the tab order (the palette strip, the bottom controls, the tab bar) sat behind dozens of
   presses. F6 moves focus to the next region and Shift+F6 to the previous, wrapping round, in screen order:
