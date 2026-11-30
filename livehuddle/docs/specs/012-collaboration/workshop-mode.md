@@ -67,7 +67,7 @@ The meeting palette is livehuddle's one palette, in order:
   one per question somebody building a Space asks (owner, 2026-11-05: one Navigate category would only grow):
   - **Rooms**: a **Build** group first (Room, Room Builder, Corridor, Door, Window), then **Floor** (Fence, Rug).
   - **Office**: **Desks** (Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table), **Pods**
-    (Office Pod, Phone Booth, Nap Pod), **Equipment** (Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf,
+    (Office Pod, Phone Booth, Nap Pod, Cubicle Divider), **Equipment** (Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf,
     Plant, Desk Lamp, Focus Light) and **Breakout** (Sofa, Water Cooler, Coffee Machine, Vending Machine).
   - **Home**: **Lounge** (Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed),
     **Kitchen** (Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle) and **Bathroom** (Restroom, Toilet Cubicle,

@@ -163,6 +163,8 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   tree: W,
   fence: W,
   'garden-fence': W,
+  // The Cubicle Divider (cubicle-divider.md "How it walks"): walked beside, as a Fence.
+  'cubicle-divider': W,
   bar: W,
   fireplace: W,
   campfire: W,

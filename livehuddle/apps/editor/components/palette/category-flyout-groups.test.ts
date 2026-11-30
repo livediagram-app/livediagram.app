@@ -85,7 +85,7 @@ describe('a flyout’s groups', () => {
           'tools:long-table',
         ],
       ],
-      ['Pods', ['tools:office-pod', 'tools:phone-booth', 'tools:nap-pod']],
+      ['Pods', ['tools:office-pod', 'tools:phone-booth', 'tools:nap-pod', 'tools:cubicle-divider']],
       [
         'Equipment',
         [

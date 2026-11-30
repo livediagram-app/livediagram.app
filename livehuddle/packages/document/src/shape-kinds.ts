@@ -95,6 +95,8 @@ export const SHAPE_KINDS = new Set<string>([
   'bollard-light',
   'lantern',
   'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   'pillar',
   'column',

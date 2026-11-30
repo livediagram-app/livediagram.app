@@ -101,6 +101,7 @@ const WALK = [
   'tree',
   'fence',
   'garden-fence',
+  'cubicle-divider',
   'bar',
   'fireplace',
   'campfire',

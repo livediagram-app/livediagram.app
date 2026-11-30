@@ -79,7 +79,12 @@ describe('the Space categories’ groups', () => {
   });
 
   it('drops a group with none of its pieces, so no two dividers meet', () => {
-    const pods = new Set(['tools:office-pod', 'tools:phone-booth', 'tools:nap-pod']);
+    const pods = new Set([
+      'tools:office-pod',
+      'tools:phone-booth',
+      'tools:nap-pod',
+      'tools:cubicle-divider',
+    ]);
     const own = ids('collab-office').filter((id) => !pods.has(id));
     const tiles = groupedSpaceTiles('collab-office', own, '|')!;
     expect(tiles.filter((id) => id === '|')).toHaveLength(2);

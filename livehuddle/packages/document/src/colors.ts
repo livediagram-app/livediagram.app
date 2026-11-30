@@ -470,6 +470,8 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'bollard-light',
   'lantern',
   'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   'pillar',
   'column',
   'car-park',

@@ -39,6 +39,8 @@ export const PALETTE_TELEMETRY_TYPES = {
     'Office-pod',
     'Phone-booth',
     'Nap-pod',
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md), beside the pods.
+    'Cubicle-divider',
     'Reception-desk',
     'Rug',
     'Pillar',

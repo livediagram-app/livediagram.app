@@ -14,7 +14,13 @@ import {
 // Screen that stands free, turns by its facing as a Rug does (screen-and-room-sign.md "TV").
 
 /** Pieces that run along their longer side: a quarter turn swaps their width and height. */
-const RUNS: ReadonlySet<string> = new Set(['fence', 'garden-fence', 'garden-path']);
+// A Cubicle Divider (cubicle-divider.md "It turns") runs along its longer side as a Fence does.
+const RUNS: ReadonlySet<string> = new Set([
+  'fence',
+  'garden-fence',
+  'garden-path',
+  'cubicle-divider',
+]);
 
 /** Whether a piece turns a quarter at a time from the toolbar and the keys. */
 export function turnsAQuarter(el: Element): el is ShapeElement {

@@ -56,6 +56,16 @@ export function UmbrellaStandIcon({ size = 14 }: IconSizeProps = {}) {
   );
 }
 
+// The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md): a fabric panel with a seam, on two feet.
+export function CubicleDividerIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <rect x="2.5" y="5" width="19" height="12" rx="1.5" />
+      <path d="M5 11h14M6.5 17v3M17.5 17v3M4 20.5h5M15 20.5h5" />
+    </Glyph>
+  );
+}
+
 // The Fish Tank (docs/specs/009-elements/fish-tank.md): a tank on a stand, a fish in it.
 export function FishTankIcon({ size = 14 }: IconSizeProps = {}) {
   return (

@@ -1,9 +1,11 @@
 'use client';
 
 import {
+  cubicleDividerParts,
   festoonParts,
   isTvScreen,
   OUTDOOR_LIGHT_TONES,
+  pieceMaterial,
   rugDrawnToSize,
   rugParts,
   type ShapeElement,
@@ -63,6 +65,8 @@ export function hasPieceArt(kind: string): boolean {
     kind === 'garden-fence' ||
     // Festoon Lights (docs/specs/009-elements/outdoor-lights.md), drawn to its size.
     kind === 'festoon-lights' ||
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md), drawn to its size.
+    kind === 'cubicle-divider' ||
     kind === 'fence' ||
     kind === 'avatar-pad' ||
     // The Screen and the Room Sign (docs/specs/009-elements/screen-and-room-sign.md): live faces drawn from the
@@ -215,6 +219,18 @@ export function PieceArt({
           stroke={stroke}
           seat={OUTDOOR_LIGHT_TONES.iron}
           label="Festoon Lights"
+          animClass={animClass}
+        />
+      );
+    // A Cubicle Divider (cubicle-divider.md): its fabric panel along its longer side, in its fill when it has one.
+    case 'cubicle-divider':
+      return (
+        <GardenSizedView
+          parts={cubicleDividerParts(element.width, element.height)}
+          element={element}
+          stroke={stroke}
+          seat={pieceMaterial('cubicle-divider', element.fillColor)}
+          label="Cubicle Divider"
           animClass={animClass}
         />
       );

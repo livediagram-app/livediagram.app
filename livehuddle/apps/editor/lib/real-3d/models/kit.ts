@@ -88,6 +88,8 @@ export const KIND_HEIGHT: Record<string, number> = {
   'bollard-light': 23,
   lantern: 25,
   'garden-torch': 90,
+  // The Cubicle Divider (cubicle-divider.md): about 1.4 m, a shoulder's height, so heads show over it.
+  'cubicle-divider': 46,
   pillar: 152,
   column: 152,
   'bike-rack': 36,

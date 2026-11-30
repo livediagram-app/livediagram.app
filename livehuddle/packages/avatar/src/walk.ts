@@ -415,7 +415,8 @@ export function elementUnderFeet(
     const shape = isSceneShape(el) ? el.shape : null;
     if (shape === 'frame') continue;
     // A fence is not a destination (docs/specs/009-elements/fence.md): walking along one must not ring it.
-    if (shape === 'fence') continue;
+    // Nor is livehuddle's Cubicle Divider (its cubicle-divider.md "How it walks"), which blocks as a fence does.
+    if (shape === 'fence' || shape === 'cubicle-divider') continue;
     // Nor is the office's floor and scenery (docs/specs/009-elements/office.md): a room or a rug is where you
     // stand, and a plant or a bookshelf is walked round.
     // Nor is a piece on a wall (a notice board, a clock): walked past, not to.

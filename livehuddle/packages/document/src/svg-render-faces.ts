@@ -29,6 +29,8 @@ import { POOL_FILL, swimmingPoolParts } from './office-venue';
 import { ROAD_FILL } from './road-fill';
 import { roadParts } from './office-road';
 import { festoonParts, OUTDOOR_LIGHT_TONES } from './office-outdoor-lights';
+import { cubicleDividerParts } from './office-cubicle';
+import { pieceMaterial } from './piece-material';
 import {
   bridgeParts,
   RIVER_FILL,
@@ -163,6 +165,8 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'bollard-light',
   'lantern',
   'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   'pillar',
   'column',
   'car-park',
@@ -426,6 +430,14 @@ export function svgBehaviourFace(
     // Festoon Lights (docs/specs/009-elements/outdoor-lights.md): its poles, string and bulbs, drawn to its size.
     case 'festoon-lights':
       return sizedSvg(el, festoonParts(el.width, el.height), OUTDOOR_LIGHT_TONES.iron, stroke);
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md): its fabric panel, drawn to its size.
+    case 'cubicle-divider':
+      return sizedSvg(
+        el,
+        cubicleDividerParts(el.width, el.height),
+        pieceMaterial('cubicle-divider', el.fillColor),
+        stroke,
+      );
     // A rug and a room are floor: their own fill, not the seats' wash (docs/specs/009-elements/office.md), resolved
     // for the paper as the canvas resolves it (deep on a dark tab).
     case 'rug':
