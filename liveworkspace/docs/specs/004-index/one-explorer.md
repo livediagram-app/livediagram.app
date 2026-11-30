@@ -459,12 +459,15 @@ Three groups, the same in every app's Explorer and on liveworkspace.app (`explor
 
 - **Overview**: Home, Inbox and Shared With Me.
 - **Spaces**: My Work and its folders, each team and its folders, **Offline** and its folders (while this
-  browser holds anything, [below](#offline-a-space)), and Invites while one waits. New Team is a plain plus
+  browser holds anything, [below](#offline-a-space)), and Invites while one waits. Inside My Work and inside each
+  team, after its folders, come that space's own **Image Gallery**, **Shape Libraries** and **Walkthroughs**
+  (where the host has them), [below](#a-spaces-library-pages). New Team is a plain plus
   at the far right of the **Spaces** heading (owner, 2026-11-15), an icon button named "New Team" whose tooltip
   says so to a mouse or keyboard (never on touch); it shows where New Team's row did (signed in, with a
   `teamsHost`).
-- **More**: the **Library**, an accordion folded by default, whose rows are, in order, Recent,
-  the host's Image Gallery and Shape Libraries (where it has them), **Archived** and the **Trash**; then
+- **More**: the **Library**, an accordion folded by default, whose rows are, in order, **Recent**,
+  **Archived** and the **Trash** (the Image Gallery, Shape Libraries and Walkthroughs moved into each space,
+  Work Tracker 1541); then
   the host's own rows (liveworkspace.app's Offline link, below). The Trash keeps everything it does: its drop target (an item, a folder or a
   Offline item dragged there), its waiting and over states, and the Trash view's Offline group. The
   Library row carries no count. (Its Timeline row and New count were retired in November 2026; an old
@@ -484,11 +487,40 @@ rows too, and a change written over a stale copy put back every space that copy 
 person had folded came back open on its own (owner, Work Tracker 1495). Another tab's change is heard (the `storage`
 event) and drawn at once. Where storage can't be read or written, the page goes on from its own copy. If storage is blocked or empty the spaces start folded, without an error. Inside an
 open space the folders down to the current folder open, so its row shows (that folder too, so its subfolders show),
-and the Library opens for any of its pages (Recent, the Gallery, Shape Libraries, Archived, the Trash); this only
+and the Library opens for any of its pages (Recent, Archived, the Trash); this only
 ever adds, once per change of the rows a view needs, so a folder the person folds stays folded until the view (or
 its place) changes (`rowsForView`, `useOpenCurrentRows`). Making a folder opens the rows above it, its space too, so
 the new folder is in sight: the person made it there. **Where you are stays in sight:** while the current view sits
 inside a folded space, that space's row is drawn as the current row, so the sidebar always shows where you are.
+
+#### A space's Library pages
+
+Each space keeps its own pictures, shapes and recordings, so a team can see at a glance what it shares (Work Tracker
+1541: one Library page mixed every space a person is in, so nobody could tell which pictures their team could use).
+Inside My Work and inside each team, after the space's folders, the sidebar draws three rows, each where the host
+has the page: **Image Gallery**, **Shape Libraries** and **Walkthroughs**. They are the space's own pages, not
+filters of one list:
+
+| Page            | In My Work                                                                       | In a team                                                                                     |
+| --------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Image Gallery   | The person's own pictures, from every app (as the one Gallery was)               | The team's gallery (`team:<id>`, [media.md](../006-media/media.md#team-galleries))            |
+| Shape Libraries | The Personal Library's items, then the shape libraries imported from draw.io     | The team's Library items alone ([libraries.md](../006-media/libraries.md#in-the-explorer))    |
+| Walkthroughs    | The walkthroughs of My Work's items                                              | The walkthroughs of the team's items ([walkthroughs.md](../006-media/walkthroughs.md#the-explorers-walkthroughs)) |
+
+- **Addresses.** My Work's are the ones the Library's pages always had (`/explorer/images`, `/explorer/shape-libraries`,
+  `/explorer/walkthroughs`), so every old link lands on the same pictures; a team's add `?team=<id>`. A team the
+  person is not in shows the team's not-found card, as its other pages do.
+- **The rows** sit at the depth of the space's folders, after them, in that order, and draw no count. Opening one
+  never opens or folds its space (above); while its space is folded the space's row is drawn current. A space with no
+  folders still has a chevron: its three rows are inside it.
+- **The page's heading** names the page and its space ("Image Gallery" over "Design Team", or "My Work"), and its
+  phone sections bar says the page's name.
+- **Who may do what** is the team's rule ([media.md](../006-media/media.md#team-galleries)): every member (admin or
+  member) sees, uploads and places the team's pictures; only its admins delete one, so a member's card has no
+  Delete. Shape Libraries' team items are tidied by admins alone, as in the palette. Anyone may play a walkthrough
+  listed there; deleting one stays with its recorder or an Editor of its item.
+- **Loaded when opened.** Nothing about a space's pages is read until one is open ("The sections most visits never
+  open load when shown", below): the rows cost the sidebar no request.
 
 **A drag opens the Library.** A drag of an item, a folder or an offline item resting on the folded Library row
 for half a second (`LIBRARY_HOVER_OPEN_MS`) opens it, so the Trash inside is in reach; the Library itself takes no
@@ -509,7 +541,9 @@ is its way round.
 
 **The editor's panel** has no accordion: its rail lists Home, Inbox and Shared With Me under Overview, the spaces
 (Offline last among them, by the same rule as the sidebar's), then under More the Library's order
-(the Library's pages, Archived, the Trash). Picking a view from a shared menu shows its section.
+(the Library's pages, Archived, the Trash). Its Library section keeps its tabs (Image Gallery, Shape Libraries,
+Walkthroughs) and shows My Work's; a team's are on the Explorer page, and the editor's pickers show the open item's
+space first ([media.md](../006-media/media.md#team-galleries)). Picking a view from a shared menu shows its section.
 
 #### Offline, a Space
 
@@ -816,8 +850,10 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
 - **Teams.** Made, run and answered here, as on liveworkspace.app: the accounts Worker takes the app's token for
   them ([Teams](#teams-are-run-in-the-explorer)). After a change the app is asked for a fresh token, which names
   the teams as they now are.
-- **The Library and Settings.** The Image Gallery and Shape Libraries are read from the app's own API on the same
-  origin (`imagesPath`, `shapeLibrariesPath`). The Gallery lists the person's images from every app, and its "Used
+- **The Library and Settings.** The Image Gallery, Shape Libraries and Walkthroughs are read from the app's own API on
+  the same origin (`imagesPath`, `shapeLibrariesPath`, `libraryPath`, `walkthroughsPath`), for the space the page is
+  in ([A space's Library pages](#a-spaces-library-pages)). My Work's Gallery lists the person's images from every
+  app (a team's, the team's), and its "Used
   in" badge counts every app's items that place one: another app's item is named with its app and opens there
   ([media.md](../006-media/media.md#usage)). Over its grid, a **toolbar** (owner, Work Tracker 1491: two filters made
   one picture hard to find): **Find an image**, a field that keeps the images whose name holds every word typed, in

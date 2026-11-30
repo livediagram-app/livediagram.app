@@ -302,6 +302,7 @@ app's: every route answers another app's walkthrough as missing.
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `GET /walkthroughs?item=`                            | The document's ready walkthroughs, newest first: `{ walkthroughs: [{ walkthrough, owner }] }`                                        |
 | `GET /walkthroughs?owner=`                           | A person's own ready walkthroughs in the app, newest first (at most 200), for the Explorer's library: the same shape                 |
+| `POST /walkthroughs/items`                           | `{ items }` (1 to 500 ids): the ready walkthroughs on those items, newest first (at most 200), for a space's page: the same shape |
 | `POST /walkthroughs?owner=`                          | Start one: `{ item, title, author, mediaType, mediaBytes, events }`, the events stored at once; `201 { walkthrough }`, not yet ready |
 | `PUT /walkthroughs/<id>/media?owner=`                | Its media, the raw body, exactly `mediaBytes` long and of `mediaType`; then it is ready: `{ walkthrough }`                           |
 | `GET /walkthroughs/<id>`                             | A ready one, whose it is, and its events: `{ walkthrough, owner, events }`                                                           |
@@ -381,6 +382,7 @@ A walkthrough is not swept for age: it stays until someone deletes it or its doc
 | ------------------------------------- | -------------------------------------------------------------------------------------- |
 | `GET /api/walkthroughs?d=`            | Anyone who may read the whole document: `{ walkthroughs: [{ ...walkthrough, mine }] }` |
 | `GET /api/walkthroughs?mine=1`        | A person, as themselves: their own, on every item, each with its `item`                |
+| `GET /api/walkthroughs?space=`        | A person, as themselves: the walkthroughs on a space's items (`personal` or a team id) |
 | `POST /api/walkthroughs?d=`           | An Editor of the document, as a person (no API token, no workbench session)            |
 | `PUT /api/walkthroughs/<id>/media?d=` | The same Editor, for the walkthrough they started                                      |
 | `GET /api/walkthroughs/<id>?d=`       | Anyone who may read the whole document: `{ walkthrough, mine, events }`                |
@@ -393,12 +395,26 @@ answers `503 { error: "walkthroughs_unavailable" }`, and the editor offers none.
 
 ## The Explorer's Walkthroughs
 
-Every app with walkthroughs (livediagram, livedesign, livedocuments, liveplanner) has a **Walkthroughs** page in the
-Explorer's Library (owner, 2026-11-17), beside the Image Gallery and Shape Libraries, at `/explorer/walkthroughs`, and a
-Walkthroughs tab in the editor panel's Library, where the cards are small tiles three to a row (the box with its Play and
-length, the title under it; the item and date in its tooltip), and one playing widens to the whole row so its controls
-have room (owner, 2026-11-17). It lists every walkthrough the person recorded in that app, newest
-first (`GET /api/walkthroughs?mine=1`), as cards in a grid:
+Every app with walkthroughs (livediagram, livedesign, livedocuments, liveplanner) has a **Walkthroughs** page in each
+space of the Explorer (Work Tracker 1541, [one-explorer.md](../004-index/one-explorer.md#a-spaces-library-pages)),
+beside the space's Image Gallery and Shape Libraries: My Work's at `/explorer/walkthroughs`, a team's at
+`/explorer/walkthroughs?team=<id>`. A space's page lists the walkthroughs on that space's items, whoever recorded them,
+newest first (`GET /api/walkthroughs?space=personal`, or `?space=<teamId>`), each with the item it belongs to:
+
+- **The door** asks the index for the space's items in the app, as the caller (`listItems` with the caller's
+  delegate, so a team they are not in lists nothing: the page is empty, never another team's), up to
+  `WALKTHROUGH_SPACE_ITEMS_MAX` (1,000, five pages of 200, most recently changed first), then the service once for the
+  walkthroughs on them (`POST /app/walkthroughs/items`, 500 ids a call, so at most two). A space with more items lists
+  the walkthroughs of its 1,000 most recent. Each entry carries its item's name from the same listing, so the page
+  needs no lookup of its own.
+- **Deleting** stays as the door's: its recorder, or an Editor of its item; anyone else's card has no Delete.
+- **My Work** lists the walkthroughs of the person's own items. One the person recorded on someone else's item is on
+  that item's Tools, and in its space if it is a team's.
+
+The editor panel's Library keeps a Walkthroughs tab, where the cards are small tiles three to a row (the box with its
+Play and length, the title under it; the item and date in its tooltip), and one playing widens to the whole row so its
+controls have room (owner, 2026-11-17). It lists every walkthrough the person recorded in that app, newest first
+(`GET /api/walkthroughs?mine=1`). Both show them as cards in a grid:
 
 - **The preview box** (16:9): a soft brand gradient with the recorder's initial (a camera icon for one with video), its
   length as a chip, and a large Play button. Pressing it loads the media (with the person's token, as a blob, so the

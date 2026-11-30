@@ -146,6 +146,13 @@ ready }`. The door answers `WalkthroughSummary` = `Walkthrough` without `item` a
 | `GET /api/walkthroughs/:id?d=`       | read, whole item                             | `GET /walkthroughs/:id` (item must equal `d`)   | `{ walkthrough, events }`                             |
 | `GET /api/walkthroughs/:id/media?d=` | read, whole item                             | `GET /walkthroughs/:id/media`                   | bytes, `private, max-age=86400`, `nosniff`            |
 | `DELETE /api/walkthroughs/:id?d=`    | its owner (any read), or edit                | `DELETE …?owner=` or `?item=`                   | `{ ok: true }`                                        |
+| `GET /api/walkthroughs?space=`       | a person; the index lists the space's items  | `POST /walkthroughs/items` (≤ 500 ids a call)   | `{ walkthroughs: WalkthroughLibraryEntry[] }`, each with `item` and `itemName` |
+
+A space's list (`?space=personal` or a team id): the app binds `spaceItems(space)`, the index's `listItems({ app, team,
+limit: 200 })` walked by its cursor as the caller's delegate, at most `WALKTHROUGH_SPACE_ITEMS_MAX` (1,000) items,
+most recently changed first; then one service call per 500 ids (`POST /app/walkthroughs/items { items }`, the
+`walkthroughs_item_idx` index, `item IN json_each`), merged newest first and cut to 200. `canDelete` is `mine` (an
+Editor's delete still works at the item's own door); an app with no index answers `503`.
 
 Refusals at the door: no `d` `400 missing_item`; no grant, a tab-scoped grant, a Community visit or a trashed item
 `404 not_found`; a lower level `403 forbidden`; an API token or a workbench session writing `403 forbidden`; no
