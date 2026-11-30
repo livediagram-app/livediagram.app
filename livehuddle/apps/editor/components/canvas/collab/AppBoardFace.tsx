@@ -6,7 +6,8 @@
 // file chosen the face shows the app's logo, as an idle Screen shows the liveworkspace one, flat and in Real 3D. Live by the
 // plan's own pushes, never polled; it holds one of the page's few live places (useLiveEmbedSlot) only while on screen.
 // A viewer who can't open the file sees the still frosted, a lock and Locked <File>: the board keeps no name, so
-// nothing of the file reaches them. Pressing it opens the file large in the Screen's file overlay. In Real 3D the frame, or the
+// nothing of the file reaches them. Pressing it opens the file large in the Screen's file overlay; pressing an idle one, an
+// Editor opens Show on the <Board> to make or attach its file (app-boards.md "The face"). In Real 3D the frame, or the
 // still with its lock, is laid on the board's face on its wall instead (WallScreenSlot); the flat face stays hidden.
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import {
@@ -30,7 +31,12 @@ import {
 } from '@liveworkspace/workbench/components/live-embed/useLiveEmbedFrame';
 import { useLiveEmbedSlot } from '@liveworkspace/workbench/components/live-embed/useLiveEmbedSlot';
 import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
-import { ScreenFileOverlayPanel } from '@/components/dialogs/screen-source-panel';
+import {
+  ScreenFileOverlayPanel,
+  ScreenSourcePanel,
+} from '@/components/dialogs/screen-source-panel';
+import { openScreenPicker } from '@/lib/office/screen-picker-store';
+import { usePieceEditor } from '@/lib/timer-piece-controls';
 import { track } from '@/lib/telemetry';
 import { SCREEN_FRAME_SANDBOX } from './ScreenFileFace';
 import { Overlay } from './SocialFaces';
@@ -47,6 +53,7 @@ const WALL_NOTE_SCALE = 2.2;
 const NEVER_CHANGES = () => () => {};
 const isFramed = () => window.parent !== window;
 const preloadOverlay = () => void ScreenFileOverlayPanel.preload();
+const preloadChooser = () => void ScreenSourcePanel.preload();
 const art = OFFICE_ART['plan-board'].front;
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 // Type sized to the board's width (the face's container), so a board drawn larger keeps its proportions.
@@ -75,15 +82,22 @@ export function AppBoardFace({ element }: { element: ShapeElement }) {
   const file = appBoardFile(element);
   const [reading, setReading] = useState(false);
   if (reading && !file) setReading(false);
-  // No editor context here (a face never re-renders with the editor): an Editor chooses from the element menu.
+  // No editor context here (a face never re-renders with the editor): only whether the session is an Editor's, one
+  // boolean, so an Editor's press on an idle board opens its dialog (the menu's Choose) to make or attach a file.
+  const editor = usePieceEditor();
   const open = file
     ? () => {
         track('Canvas', 'Used', words.openEvent);
         setReading(true);
       }
-    : undefined;
+    : editor
+      ? () => {
+          track('Canvas', 'Used', 'BoardChoose');
+          openScreenPicker(element.id, 'file');
+        }
+      : undefined;
   const press = usePressWithoutDrag(open);
-  const label = `Open the ${words.heading}`;
+  const label = file ? `Open the ${words.heading}` : words.pressChoose;
   return (
     <Overlay element={element}>
       <div className="absolute inset-0" style={{ containerType: 'size' }}>
@@ -102,15 +116,17 @@ export function AppBoardFace({ element }: { element: ShapeElement }) {
         {open ? (
           <HoverCard
             title={label}
-            description={`Opens the ${words.fileWord} large, read-only`}
+            description={
+              file ? `Opens the ${words.fileWord} large, read-only` : words.pressChooseLine
+            }
             className="pointer-events-auto absolute inset-0"
           >
             <button
               type="button"
               aria-label={label}
               {...press}
-              onPointerEnter={preloadOverlay}
-              onFocus={preloadOverlay}
+              onPointerEnter={file ? preloadOverlay : preloadChooser}
+              onFocus={file ? preloadOverlay : preloadChooser}
               data-piece-main=""
               className="absolute inset-0 cursor-pointer rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             />

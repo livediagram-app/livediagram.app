@@ -36,6 +36,9 @@ export function appBoardWords(kind: AppBoardKind) {
     lockedLine: `You don't have access to this ${file}.`,
     // The idle face's name for a screen reader: no file chosen.
     nothingYet: `No ${file} chosen`,
+    // An Editor's press on the idle face, and its hover line (app-boards.md "The face").
+    pressChoose: `Choose a ${File} for the ${name}`,
+    pressChooseLine: `Make a new ${file} or attach one you have`,
     // The reader's line under its title, opened with no file chosen.
     readerLine: `A ${file} from ${app}, live on the wall once an Editor chooses one.`,
     gone: 'No Longer There',
