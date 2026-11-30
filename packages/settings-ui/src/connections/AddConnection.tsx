@@ -41,7 +41,7 @@ export function AddConnection({
   const [kind, setKind] = useState<WebhookKind>('slack');
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
-  const { api } = useDocumentWebhooks();
+  const { api, app } = useDocumentWebhooks();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const urlRef = useRef<HTMLInputElement>(null);
@@ -127,7 +127,7 @@ export function AddConnection({
                   role="alert"
                   className="-mt-2 text-sm text-rose-700 dark:text-rose-300"
                 >
-                  {webhookError(error, kind)}
+                  {webhookError(error, app, kind)}
                 </p>
               ) : null}
             </ConnectPanel>
@@ -154,7 +154,7 @@ export function AddConnection({
       {/* The actions stick to the foot of the form's scroll, so Cancel and Add Connection stay in reach whatever the
           form's length or wherever an error has taken the keyboard. */}
       <div className="sticky bottom-0 z-[1] mt-5 flex flex-col gap-3 border-t border-slate-200 bg-white px-5 py-4 dark:border-slate-700/70 dark:bg-slate-900">
-        {error && !addressError ? <ErrorNote>{webhookError(error, kind)}</ErrorNote> : null}
+        {error && !addressError ? <ErrorNote>{webhookError(error, app, kind)}</ErrorNote> : null}
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
           <p
             aria-live="polite"
