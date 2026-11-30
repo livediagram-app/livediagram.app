@@ -7,7 +7,6 @@ const card = (from, rect) => ({ from, rect, width: 640 });
 const screen = (from) => ({ from, rect: SCREEN, width: 1200 });
 
 export const CROPS = {
-  hero: { from: 'hero', rect: SCREEN, width: 1600, copies: [800, 1200], quality: 0.65 },
   space: screen('looks'),
   hall: screen('hall'),
   office: screen('office'),

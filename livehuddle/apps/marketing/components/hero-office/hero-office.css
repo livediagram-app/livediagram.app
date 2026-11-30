@@ -1,0 +1,175 @@
+/* The landing hero's office (docs/specs/019-marketing/marketing-site.md "Hero"): the room's colours in light and dark,
+   and the motion the scene's keyframes (./motion.ts, written into the page) drive. Only transform and opacity move;
+   a walker's legs and arms swing by its --hh-stride, 0 standing and 1 walking, so they still when it stops. Imported
+   by HeroOffice, so only the landing page loads it. */
+
+@property --hh-stride {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.hh-stage {
+  --hh-wall: #f4ebdf;
+  --hh-wall-side: #e9dccb;
+  --hh-trim: #c49a6c;
+  --hh-floor: #f7f1e6;
+  --hh-tile: #e4d9c6;
+  --hh-sky-top: #bfe3f7;
+  --hh-sky-foot: #eef8fd;
+  --hh-frame: #ffffff;
+  --hh-sill: #e2d3bf;
+  --hh-sun: rgb(255 244 214 / 0.55);
+  --hh-lip: #d8c2a4;
+  --hh-lip-top: #ead9c1;
+  --hh-bubble: #ffffff;
+  --hh-bubble-ink: #0f172a;
+  /* The walls rise out of the band rather than starting at a hard edge. */
+  mask-image: linear-gradient(to bottom, transparent, black 16%);
+  /* Off screen, the browser need not draw it at all. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+:where(.dark, .dark *):not(:where(.light, .light *)) .hh-stage {
+  --hh-wall: #273244;
+  --hh-wall-side: #1f2938;
+  --hh-trim: #475569;
+  --hh-floor: #1e293b;
+  --hh-tile: #2b384c;
+  --hh-sky-top: #0b1730;
+  --hh-sky-foot: #1e3a5f;
+  --hh-frame: #475569;
+  --hh-sill: #334155;
+  --hh-sun: rgb(148 197 255 / 0.07);
+  --hh-lip: #172033;
+  --hh-lip-top: #334155;
+  --hh-bubble: #0f172a;
+  --hh-bubble-ink: #f1f5f9;
+  /* The rugs lie dimmer on the dark floor, as a lamp-lit room's would. */
+  --hh-rugs: 0.5;
+}
+
+.hh-wall {
+  fill: var(--hh-wall);
+}
+.hh-wall-side {
+  fill: var(--hh-wall-side);
+}
+.hh-rugs {
+  opacity: var(--hh-rugs, 1);
+}
+.hh-cap {
+  fill: none;
+  stroke: var(--hh-trim);
+  stroke-width: 8;
+}
+.hh-trim {
+  fill: var(--hh-trim);
+}
+.hh-floor {
+  fill: var(--hh-floor);
+}
+.hh-floor-shade {
+  fill: url(#hh-shade);
+}
+.hh-tiles {
+  fill: none;
+  stroke: var(--hh-tile);
+  stroke-width: 1.5;
+}
+.hh-sky {
+  fill: url(#hh-sky);
+}
+.hh-sky-top {
+  stop-color: var(--hh-sky-top);
+}
+.hh-sky-foot {
+  stop-color: var(--hh-sky-foot);
+}
+.hh-frame {
+  fill: none;
+  stroke: var(--hh-frame);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+.hh-sill {
+  fill: var(--hh-sill);
+}
+.hh-sunlight {
+  fill: var(--hh-sun);
+}
+.hh-lip {
+  fill: var(--hh-lip);
+}
+.hh-lip-top {
+  fill: var(--hh-lip-top);
+}
+.hh-bubble {
+  fill: var(--hh-bubble);
+}
+.hh-say-text {
+  fill: var(--hh-bubble-ink);
+}
+
+/* Every move runs on the one loop, at an even pace. */
+.hh-walker,
+.hh-walker .hh-turn,
+.hh-say {
+  animation-duration: var(--hh-loop);
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+/* A turn is instant. */
+.hh-walker .hh-turn {
+  animation-timing-function: step-end;
+}
+.hh-say {
+  opacity: 0;
+}
+
+/* The stride: legs and arms swing about the hip and shoulder, each pair against the other, by how far into a walk. */
+.hh-leg,
+.hh-arm {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation-duration: 0.52s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.hh-leg-l,
+.hh-arm-r {
+  animation-name: hh-swing;
+}
+.hh-leg-r,
+.hh-arm-l {
+  animation-name: hh-swing-back;
+}
+@keyframes hh-swing {
+  from {
+    transform: rotate(calc(var(--hh-stride) * 14deg));
+  }
+  to {
+    transform: rotate(calc(var(--hh-stride) * -14deg));
+  }
+}
+@keyframes hh-swing-back {
+  from {
+    transform: rotate(calc(var(--hh-stride) * -14deg));
+  }
+  to {
+    transform: rotate(calc(var(--hh-stride) * 14deg));
+  }
+}
+
+/* Reduced motion: everyone at their first stop, the stand-up's opener said, nothing moving. */
+@media (prefers-reduced-motion: reduce) {
+  .hh-stage *,
+  .hh-stage *::before {
+    animation: none !important;
+  }
+  .hh-still .hh-say {
+    opacity: 1;
+  }
+}
