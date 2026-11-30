@@ -19,6 +19,8 @@ const OWN_SETTINGS: ReadonlySet<string> = new Set([
   'plan-board',
   'jukebox',
   'arcade-machine',
+  // Its View (docs/specs/009-elements/room-builder.md "Its View").
+  'window',
 ]);
 
 export function hasPieceSettings(el: Element, elements: readonly Element[]): boolean {

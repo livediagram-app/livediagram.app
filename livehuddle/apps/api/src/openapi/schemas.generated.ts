@@ -5328,6 +5328,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "width": {
         "type": "number"
       },
+      "windowView": {
+        "$ref": "#/components/schemas/StoredWindowView"
+      },
       "x": {
         "type": "number"
       },
@@ -5962,6 +5965,16 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "height"
     ],
     "type": "object"
+  },
+  "StoredWindowView": {
+    "enum": [
+      "see-through",
+      "city",
+      "country",
+      "sea",
+      "mountains"
+    ],
+    "type": "string"
   },
   "Suggestion": {
     "additionalProperties": false,

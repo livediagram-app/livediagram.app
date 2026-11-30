@@ -49,6 +49,7 @@ export function EditorContextMenuHost() {
     setScreenSourceSelected,
     setPlanBoardSourceOf,
     setJukeboxSourceSelected,
+    setWindowViewSelected,
     applyElementDelta,
     can,
     setPortalTargetSelected,
@@ -152,6 +153,7 @@ export function EditorContextMenuHost() {
       onSetScreenSource={setScreenSourceSelected}
       onSetPlanBoardSource={setPlanBoardSourceOf}
       onSetJukeboxSource={setJukeboxSourceSelected}
+      onSetWindowView={setWindowViewSelected}
       onClearArcadeScores={can.level === 'edit' ? clearArcadeScores : undefined}
       onClearWhiteboard={can.level === 'edit' ? clearWhiteboard : undefined}
       onSetPortalTarget={setPortalTargetSelected}

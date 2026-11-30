@@ -7,8 +7,8 @@ import { hasPieceSettings } from './piece-settings';
 describe('hasPieceSettings', () => {
   const of = (kind: string, id = kind) => ({ ...createShape(kind as never, 0, 0), id }) as Element;
 
-  it('is true for a Room, a Screen and a Portal', () => {
-    for (const kind of ['room', 'screen', 'portal'])
+  it('is true for a Room, a Screen, a Portal and a Window (its View)', () => {
+    for (const kind of ['room', 'screen', 'portal', 'window'])
       expect(hasPieceSettings(of(kind), [])).toBe(true);
   });
 

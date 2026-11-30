@@ -7,7 +7,7 @@ import { roomFloorOf, roomFloorSvg } from './room-floors';
 import { doorArt, doorPoseTransform, type DoorArtPart } from './door-art';
 import { corridorPaths } from './piece-variants';
 import { GLASS_WALL, glassRoomArt } from './glass-walls';
-import { WINDOW_LIGHT, windowArt } from './window-art';
+import { SEE_THROUGH_OPACITY, WINDOW_LIGHT, windowArt, windowPaneLook } from './window-art';
 import type { CanvasSurface } from './colors';
 import { FURNITURE_PANEL_STROKE, FURNITURE_RAIL_OPACITY, FURNITURE_RAIL_STROKE } from './seating';
 import { ROOM_TONES, ROOM_WALL, WALL_EDGE } from './office';
@@ -97,6 +97,8 @@ export function windowSvg(
   const l = xmlEscape(stroke);
   const light = WINDOW_LIGHT[surface === 'dark' ? 'dark' : 'light'];
   const id = `window-light-${xmlEscape(el.id)}`;
+  // Its View (room-builder.md "Its View"): today's glass on Auto, a scene's sky and land, or clearer glass.
+  const look = windowPaneLook(art.pane, el.windowView);
   const rect = (b: { x: number; y: number; w: number; h: number }, attrs: string) =>
     `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${attrs}/>`;
   // Turned onto its wall by the caller, as every element's rotation is.
@@ -109,8 +111,14 @@ export function windowSvg(
     rect(art.frame, `fill="${f}" stroke="${l}" stroke-width="${FURNITURE_PANEL_STROKE}"`) +
     rect(
       art.pane,
-      `fill="${l}" fill-opacity="${GLASS_OPACITY}" stroke="${l}" stroke-width="${FURNITURE_RAIL_STROKE}"`,
+      `fill="${l}" fill-opacity="${look.kind === 'clear' ? SEE_THROUGH_OPACITY : GLASS_OPACITY}" stroke="${l}" stroke-width="${FURNITURE_RAIL_STROKE}"`,
     ) +
+    (look.kind === 'scene'
+      ? rect(look.sky, `fill="${look.sky.fill}"`) + rect(look.land, `fill="${look.land.fill}"`)
+      : '') +
+    (look.kind === 'clear'
+      ? `<path d="${look.glint}" stroke="#ffffff" stroke-opacity="0.8" stroke-width="${FURNITURE_RAIL_STROKE}" stroke-linecap="round"/>`
+      : '') +
     `<path d="${art.mullion}" stroke="${l}" stroke-width="${FURNITURE_RAIL_STROKE}"/>` +
     rect(art.sill, `fill="${f}" stroke="${l}" stroke-width="${FURNITURE_RAIL_STROKE}"`) +
     `</g>`

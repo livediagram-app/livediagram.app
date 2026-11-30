@@ -10,6 +10,7 @@ import type { PieceTimer } from './timer-pieces';
 import type { ArcadeScore } from './arcade-scores';
 import type { WhiteboardMark } from './whiteboard-marks';
 import type { PiecePlay } from './piece-play';
+import type { StoredWindowView } from './window-view';
 import type { Finish } from './finish';
 import type { TextRun } from '@liveworkspace/model-core/rich-text';
 import type { CommentThread } from './comments';
@@ -216,6 +217,9 @@ export type ShapeElement = {
   // The old World Clock's zones (social-pieces.md "Clock"): still accepted and validated so old documents load, and
   // ignored, since the Clock shows each viewer's own local time.
   clockZones?: ClockZone[];
+  // Window (docs/specs/009-elements/room-builder.md "Its View"): what its glass shows; absent = Auto, the Space's own
+  // view (window-view.ts).
+  windowView?: StoredWindowView;
   // Jukebox (social-pieces.md "Jukebox"): the https audio address it plays; absent = no music set.
   jukeboxSource?: string;
   // Timer and Stopwatch (docs/specs/009-elements/timer-and-stopwatch.md "The state"): its live clock, changed only by

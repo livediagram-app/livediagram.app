@@ -70,6 +70,7 @@ export function useEditorStyle({
     setPadReceptionistSelected,
     setPadReceptionistOf,
     setJukeboxSourceSelected,
+    setWindowViewSelected,
     clearAnimationsSelected,
   } = useElementStyle({
     currentSelectionIds,
@@ -140,6 +141,7 @@ export function useEditorStyle({
       setPadReceptionistSelected,
       setPadReceptionistOf,
       setJukeboxSourceSelected,
+      setWindowViewSelected,
       setPortalTargetSelected,
       setPortalNameSelected,
       createLinkedPortal,

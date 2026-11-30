@@ -23,6 +23,16 @@ export function WallsMenuGlyph() {
     </Glyph>
   );
 }
+// A Window's View section (docs/specs/009-elements/room-builder.md "Its View"): a framed pane on a hill and a sun.
+export function WindowViewMenuGlyph() {
+  return (
+    <Glyph size={MENU_ICON_PX} units={24}>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 16l5-5 4 4 3-3 6 6" />
+      <circle cx="15.5" cy="8" r="1.5" />
+    </Glyph>
+  );
+}
 // A room's Floor section (docs/specs/009-elements/office.md "Floors"): a square of boards laid in offset rows.
 export function FloorMenuGlyph() {
   return (

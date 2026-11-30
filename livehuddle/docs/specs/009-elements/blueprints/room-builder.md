@@ -169,6 +169,17 @@ Notes:
 - A glass room is any `room` with `variant: 'glass'`: `roomWalls`, `roomZones`, `roomInterior` and the api's hearing
   check read the shape, never the variant, so walking, pathing and calls are a room's. `applyShapeVariant` stores
   `glass` (it is a room variant `storesVariant` names); a room preset carrying `variant` stores it too.
+- A Window's View (room-builder.md "Its View"): `packages/document/src/window-view.ts` holds `WINDOW_VIEWS`, the
+  settings' `WINDOW_VIEW_CHOICES` (Auto first), labels and hover card hints, `windowViewOf` (absent or unknown is
+  `auto`), `windowViewPatch` (Auto writes `undefined`) and `windowScene`; `validate-shape.ts` checks `windowView`.
+  `window-art.ts` `windowPaneLook(pane, windowView)` gives the 2D pane: `glass` (Auto, unchanged), `scene` (sky and
+  land boxes in `WINDOW_SCENE_BANDS`) or `clear` (`SEE_THROUGH_OPACITY` and a glint), drawn by `WindowView` and the
+  export's `windowSvg`. The editor: `hasPieceSettings` (`OWN_SETTINGS` holds `window`), `WindowViewMenuSection` with
+  `WindowViewTiles` (picture tiles on the shared `LookTile`) in `ElementDataSections`, and
+  `useDataShapeSetters.setWindowViewSelected` (one commit, `Element · Changed · Window`). Passed to the menu by
+  `EditorContextMenuHost`, which renders only for an Editor. The 3D side is the sky-and-weather blueprint's window
+  views. Tests: `window-view.test.ts`, `useDataShapeSetters.window.test.ts`, `WindowViewMenuSection.test.tsx`,
+  `sky-builders.test.ts`, `sky-scene.test.ts`.
 
 ## Doors open on their own (2026-11-27)
 

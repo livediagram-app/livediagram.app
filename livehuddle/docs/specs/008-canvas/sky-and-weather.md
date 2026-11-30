@@ -74,12 +74,16 @@ None of it is stored or sent: it comes from each viewer's clock, the Space's id 
   its light falls into the room) shows a view outside, so from inside a room its back wall's windows look out on a
   town or the country; the outside face is glass by day and glows warm after dark.
 - **One view for the Space**, picked by its floor: a Space on Grass looks out on the **countryside** (rolling green
-  hills, trees, a farmhouse), every other Space on a **city** skyline (towers in soft blues and greys).
+  hills, trees, a farmhouse), every other Space on a **city** skyline (towers in soft blues and greys). That is a
+  window's **Auto** view; an Editor can pick another for one window in its settings
+  ([Window](../009-elements/room-builder.md#window) "Its View"): the city, the countryside, the **sea** or the
+  **mountains** whatever the floor, or **See Through**, which draws neither view nor glow there, only clear glass.
 - **Alive and in the hour**: clouds drift slowly across its sky; the sky takes the time of day's colours (blue by day,
   gold in the evening, violet at dusk, navy with stars at night); after dark about a third of the city's windows and
-  the farmhouse's windows light warm.
-- **One view for all**: each window shows the stretch of the one panorama at its place along its wall, so windows side
-  by side continue one view. Every window's view and glow is one draw.
+  the farmhouse's windows light warm, as do a few boats on the sea and a cabin in the mountains.
+- **One view for all**: each window shows the stretch of its view's panorama at its place along its wall, so windows
+  side by side showing the same view continue one view. Every window's view and glow is one draw, whatever views they
+  show (one shared texture holds every view).
 - **A window goes with its wall**: when a wall in front is cut down out of the way (3d-view.md "Walls in front of you
   are cut away"), its windows' view and glow fade with it. Left standing, the warm glow of a front wall's window hung
   in the air over the floor behind it at night and painted over the rug there (the Cafe's, 2026-11-29).
@@ -87,7 +91,7 @@ None of it is stored or sent: it comes from each viewer's clock, the Space's id 
 ## Share roles
 
 It changes only each viewer's own view: every role sees the time of day, the weather and the views, and nothing about
-them is stored. Always Daylight is each person's own preference. The [Street Lamp](../009-elements/office-amenities.md#lamps) is
+them is stored but each window's chosen View, which only an Editor changes (room-builder.md "Window"). Always Daylight is each person's own preference. The [Street Lamp](../009-elements/office-amenities.md#lamps) is
 placed, moved and deleted by an Editor as any piece, and so is each [outdoor light](../009-elements/outdoor-lights.md#share-roles);
 a Participant and a Viewer see them light up and walk round them. The rooms' light is everyone's, from their own clock.
 

@@ -1,16 +1,28 @@
 'use client';
 
 // The one panorama every Window looks out on (docs/specs/008-canvas/sky-and-weather.md "Window views"), painted from
-// code once a page on a 1024 x 1024 canvas in four rows of 256: the city's towers (alpha where they stand), their
-// windows lit after dark (red), the countryside's hills, trees and farmhouse, and its lights. Each row tiles across,
-// so a wall of windows reads one view. The sky and its clouds are the shader's (window-view-mesh.ts).
+// code once a page on a 1024 x 2048 canvas in eight rows of 256, two a view: the city's towers (alpha where they
+// stand) and their windows lit after dark (red), the countryside's hills, trees and farmhouse and its lights, the sea
+// and its boats' lights, the mountains and a cabin's lights (room-builder.md "Its View" picks one a window). Each row
+// tiles across, so a wall of windows reads one view. The sky and its clouds are the shader's (window-view-mesh.ts).
 
 import * as THREE from 'three';
 
 export const PANO_SIZE = 1024;
 export const PANO_ROW = 256;
-/** The rows, top down. */
-export const PANO_ROWS = { city: 0, cityLights: 1, country: 2, countryLights: 3 } as const;
+/** The rows, top down: each view's land row, then its lights row (window-views.ts WINDOW_VIEW_INDEX k: rows 2k, 2k+1). */
+export const PANO_ROWS = {
+  city: 0,
+  cityLights: 1,
+  country: 2,
+  countryLights: 3,
+  sea: 4,
+  seaLights: 5,
+  mountains: 6,
+  mountainsLights: 7,
+} as const;
+export const PANO_ROW_COUNT = 8;
+export const PANO_HEIGHT = PANO_ROW * PANO_ROW_COUNT;
 
 type Ctx = Pick<
   CanvasRenderingContext2D,
@@ -151,6 +163,127 @@ export function paintCountry(ctx: Ctx, lights: Ctx): void {
   lights.fillRect(fx + 40, ly0 + fy + 10, 10, 10);
 }
 
+/** The sea: a far headland on the horizon, water in two blues with glints, and three sailing boats, lit after dark. */
+export function paintSea(ctx: Ctx, lights: Ctx): void {
+  const rnd = seeded(29);
+  const y0 = PANO_ROWS.sea * PANO_ROW;
+  const ly0 = PANO_ROWS.seaLights * PANO_ROW;
+  const horizon = 150;
+  // A low headland far off, on part of the horizon only.
+  ctx.fillStyle = '#86a39a';
+  ctx.beginPath();
+  ctx.moveTo(120, y0 + horizon);
+  for (let x = 120; x <= 520; x += 8) {
+    const t = (x - 120) / 400;
+    ctx.lineTo(x, y0 + horizon - Math.sin(t * Math.PI) * (16 + 8 * Math.sin(t * 9)));
+  }
+  ctx.lineTo(520, y0 + horizon);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#4b8fc4';
+  ctx.fillRect(0, y0 + horizon, PANO_SIZE, 40);
+  ctx.fillStyle = '#2f74ad';
+  ctx.fillRect(0, y0 + horizon + 40, PANO_SIZE, PANO_ROW - horizon - 40);
+  // Glints on the water, longer nearer.
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  for (let i = 0; i < 90; i++) {
+    const y = horizon + 4 + rnd() * (PANO_ROW - horizon - 8);
+    const len = 4 + ((y - horizon) / (PANO_ROW - horizon)) * 22;
+    const x = rnd() * PANO_SIZE;
+    wrapped(x, len, (bx) => ctx.fillRect(bx, y0 + y, len, 1.5));
+  }
+  for (const [bx, by, s] of [
+    [210, horizon + 22, 1],
+    [640, horizon + 48, 1.4],
+    [880, horizon + 12, 0.8],
+  ] as const) {
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(bx, y0 + by - 26 * s);
+    ctx.lineTo(bx + 15 * s, y0 + by - 3 * s);
+    ctx.lineTo(bx, y0 + by - 3 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#7c2d12';
+    ctx.fillRect(bx - 12 * s, y0 + by - 3 * s, 30 * s, 5 * s);
+    // Set each time: the lights may be the same canvas as the view.
+    lights.fillStyle = '#ffffff';
+    lights.fillRect(bx - 1.5 * s, ly0 + by - 8 * s, 3 * s, 3 * s);
+  }
+}
+
+/** The mountains: a pale far range with snow caps, a nearer slate range, pine-dark foothills and a lit cabin. */
+export function paintMountains(ctx: Ctx, lights: Ctx): void {
+  const rnd = seeded(97);
+  const y0 = PANO_ROWS.mountains * PANO_ROW;
+  const ly0 = PANO_ROWS.mountainsLights * PANO_ROW;
+  const range = (peaks: number, base: number, rise: number, tone: string, snow: boolean) => {
+    const step = PANO_SIZE / peaks;
+    for (let i = 0; i < peaks; i++) {
+      const cx = i * step + step * (0.3 + rnd() * 0.4);
+      const h = rise * (0.7 + rnd() * 0.3);
+      const half = step * (0.7 + rnd() * 0.3);
+      wrapped(cx - half, half * 2, (bx) => {
+        const px = bx + half;
+        ctx.fillStyle = tone;
+        ctx.beginPath();
+        ctx.moveTo(px - half, y0 + base);
+        ctx.lineTo(px, y0 + base - h);
+        ctx.lineTo(px + half, y0 + base);
+        ctx.closePath();
+        ctx.fill();
+        if (!snow) return;
+        // The cap: the top quarter of the peak, its foot ragged.
+        const cap = h * 0.28;
+        const w = (half * cap) / h;
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(px, y0 + base - h);
+        ctx.lineTo(px + w, y0 + base - h + cap);
+        ctx.lineTo(px + w * 0.3, y0 + base - h + cap * 0.8);
+        ctx.lineTo(px - w * 0.2, y0 + base - h + cap);
+        ctx.lineTo(px - w, y0 + base - h + cap * 0.85);
+        ctx.closePath();
+        ctx.fill();
+      });
+    }
+  };
+  range(4, 200, 170, '#a9b8cc', true);
+  range(6, 226, 110, '#6b7f95', true);
+  ctx.fillStyle = '#3d5a48';
+  ctx.fillRect(0, y0 + 222, PANO_SIZE, PANO_ROW - 222);
+  // Pines along the foothill.
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * PANO_SIZE;
+    const h = 14 + rnd() * 16;
+    const base = 232 + rnd() * 18;
+    wrapped(x - h / 3, (h * 2) / 3, (bx) => {
+      ctx.fillStyle = rnd() < 0.5 ? '#2c4a39' : '#355a42';
+      ctx.beginPath();
+      ctx.moveTo(bx, y0 + base);
+      ctx.lineTo(bx + h / 3, y0 + base - h);
+      ctx.lineTo(bx + (h * 2) / 3, y0 + base);
+      ctx.closePath();
+      ctx.fill();
+    });
+  }
+  // A cabin, its window lit after dark.
+  const cx = 400;
+  ctx.fillStyle = '#7a4b2a';
+  ctx.fillRect(cx, y0 + 218, 30, 18);
+  ctx.fillStyle = '#3f2a1c';
+  ctx.beginPath();
+  ctx.moveTo(cx - 4, y0 + 218);
+  ctx.lineTo(cx + 15, y0 + 206);
+  ctx.lineTo(cx + 34, y0 + 218);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f1e3c6';
+  ctx.fillRect(cx + 11, y0 + 223, 8, 7);
+  lights.fillStyle = '#ffffff';
+  lights.fillRect(cx + 11, ly0 + 223, 8, 7);
+}
+
 let shared: { texture: THREE.Texture; users: number } | null = null;
 
 /** The panorama texture, made once and shared by every window mesh on the page; `release` frees it with the last. */
@@ -161,9 +294,11 @@ export function panoramaTexture(): { texture: THREE.Texture; release: () => void
     let texture: THREE.Texture;
     if (canvas && ctx) {
       canvas.width = PANO_SIZE;
-      canvas.height = PANO_SIZE;
+      canvas.height = PANO_HEIGHT;
       paintCity(ctx, ctx);
       paintCountry(ctx, ctx);
+      paintSea(ctx, ctx);
+      paintMountains(ctx, ctx);
       texture = new THREE.CanvasTexture(canvas);
       texture.wrapS = THREE.RepeatWrapping;
       texture.minFilter = THREE.LinearMipmapLinearFilter;
