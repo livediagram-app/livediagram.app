@@ -307,9 +307,11 @@ describe("the room's count in a Calls Space", () => {
       .prepare('UPDATE item_calls SET ended_at = ended_at - 600000 WHERE id = ?')
       .run(made.id);
     h.appCalls = [];
-    expect((await people(room.id, 3)).status).toBe(204);
+    // Over for good: it lets go of the Space, and the room is told there is no call (it drops its mark).
+    expect((await people(room.id, 3)).status).toBe(404);
     await settle();
     expect(row(made.id).ended_at).not.toBeNull();
+    expect(row(made.id).space_id).toBeNull();
     expect(h.appCalls).toEqual([]);
     const read = await body<{ live: unknown }>(
       await call(`/items/${doc.id}/calls`, { auth: ada.auth }),

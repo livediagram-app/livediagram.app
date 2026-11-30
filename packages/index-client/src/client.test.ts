@@ -693,3 +693,13 @@ describe('keepCallSpace', () => {
     expect(seen[0]!.url.endsWith('/items/lh_room/call/keep')).toBe(true);
   });
 });
+
+describe('endSpaceCall', () => {
+  it("posts End Call to the Space's end door", async () => {
+    const { seen, doFetch } = fakeFetch(() => new Response(null, { status: 204 }));
+    const client = createIndexClient({ getToken: () => 'tok', fetch: doFetch });
+    await client.endSpaceCall('lh_room');
+    expect(seen).toEqual([expect.objectContaining({ method: 'POST' })]);
+    expect(seen[0]!.url.endsWith('/items/lh_room/call/end')).toBe(true);
+  });
+});
