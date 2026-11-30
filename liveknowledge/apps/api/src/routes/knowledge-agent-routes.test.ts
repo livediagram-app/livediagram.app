@@ -30,8 +30,6 @@ const pagesOf = async (who: Who = 'editor') =>
 const read = async (tab: string, query = '', who: Who = 'editor') =>
   (await get<KnowledgePageReadResponse>(who, `pages/${tab}${query}`)).page;
 const verify = (tab: string) => kit.call('editor', 'POST', `/api/documents/kb/pages/${tab}/verify`);
-const grant = (scopes: string[], who: Who = 'editor') =>
-  kit.call(who, 'PUT', `/api/documents/kb/agents/${TOKEN_ID}/scopes`, { scopes });
 const write = (who: Who, tab = 'holidays') =>
   kit.call(who, 'POST', `/api/documents/kb/tabs/${tab}/pages`, {
     article: { markdown: 'Everyone takes the first week of January off.' },
@@ -304,8 +302,9 @@ describe('GET context', () => {
     const context = await get<KnowledgeAgentContextResponse>('agent-stored', 'context');
     expect(context).toMatchObject({
       name: 'Handbook',
-      role: 'participate',
-      scopes: ['read', 'suggest'],
+      // The owner's full token: an Editor's, with nothing granted.
+      role: 'edit',
+      scopes: ['read', 'suggest', 'write'],
       budget: 8000,
       pageCount: 3,
       leftOut: [],
@@ -478,7 +477,7 @@ describe('PUT pages/<tab>', () => {
   it.each<[Who, number]>([
     ['editor', 200],
     ['agent', 200],
-    ['agent-stored', 403],
+    ['agent-stored', 200],
     ['participant', 200],
     ['participant-agent', 403],
     ['viewer-agent', 403],
@@ -587,21 +586,31 @@ describe('POST pages/<tab>/move', () => {
     expect((await move(who, 'holidays', { parent: 'deploys' })).status).toBe(status);
   });
 
-  it('lets a suggest connection place a draft subtree by parent and position, under any AI Editing', async () => {
+  it('lets a Participant’s connection place a draft subtree by parent and position, under any AI Editing', async () => {
     const strict = await knowledgeKit({}, undefined, { aiEditing: 'suggest' });
-    const res = await strict.call('agent-stored', 'POST', '/api/documents/kb/pages/deploys/move', {
-      parent: 'holidays',
-    });
+    const res = await strict.call(
+      'participant-agent',
+      'POST',
+      '/api/documents/kb/pages/deploys/move',
+      {
+        parent: 'holidays',
+      },
+    );
     expect(res.status).toBe(200);
     expect((await res.json<MovePageResponse>()).page).toMatchObject({
       parent: 'holidays',
       depth: 2,
     });
     // Back to the top, in front of Holidays: a reorder alone.
-    const back = await strict.call('agent-stored', 'POST', '/api/documents/kb/pages/deploys/move', {
-      parent: null,
-      before: 'holidays',
-    });
+    const back = await strict.call(
+      'participant-agent',
+      'POST',
+      '/api/documents/kb/pages/deploys/move',
+      {
+        parent: null,
+        before: 'holidays',
+      },
+    );
     expect(back.status).toBe(200);
   });
 
@@ -609,7 +618,7 @@ describe('POST pages/<tab>/move', () => {
     ['the page itself verified', 'rollbacks', 'verified'],
     ['a verified page under it', 'deploys', 'verified'],
     ['the page itself due for review', 'rollbacks', 'review-due'],
-  ])('keeps write for %s, and says which page holds it back', async (_, tab, state) => {
+  ])('keeps %s an Editor’s to move, and says which page holds it back', async (_, tab, state) => {
     await verify('rollbacks');
     if (state === 'review-due')
       kit.db.sql
@@ -617,7 +626,7 @@ describe('POST pages/<tab>/move', () => {
           `UPDATE tabs SET data = json_set(data, '$.knowledge.verifiedAt', ?), rev = rev + 1 WHERE id = 'rollbacks'`,
         )
         .run(Date.now() - 91 * 86_400_000);
-    const res = await move('agent-stored', tab, { parent: 'holidays' });
+    const res = await move('participant-agent', tab, { parent: 'holidays' });
     expect(res.status).toBe(403);
     const body = await res.json<{ error: string; needs: string; page: unknown; message: string }>();
     expect(body).toMatchObject({
@@ -625,12 +634,16 @@ describe('POST pages/<tab>/move', () => {
       needs: 'write',
       page: { tab: 'rollbacks', title: 'Rollbacks', state },
     });
-    expect(body.message).toContain('moves only never-verified pages');
+    expect(body.message).toContain(
+      'acts for a Participant here, so it moves only never-verified pages',
+    );
+    // The words name who it acts for, never a scope or a per-agent permission (Work Tracker 1542).
+    expect(body.message).not.toMatch(/scope|Allow Writing|grant/i);
     expect(body.message).toContain(
       `"Rollbacks"${tab === 'deploys' ? ', under the page you are moving,' : ''} ${state === 'verified' ? 'is verified' : 'is due for review'}`,
     );
-    // Write still moves it.
-    expect((await move('agent', tab, { parent: 'holidays' })).status).toBe(200);
+    // An Editor's connection moves it, with nothing granted.
+    expect((await move('agent-stored', tab, { parent: 'holidays' })).status).toBe(200);
   });
 
   it('keeps a page verified before verification was turned off verified for a move', async () => {
@@ -640,56 +653,52 @@ describe('POST pages/<tab>/move', () => {
     });
     expect(off.status).toBe(200);
     expect((await pagesOf()).find((p) => p.tab === 'rollbacks')!.trust.state).toBe('off');
-    expect((await move('agent-stored', 'rollbacks', { parent: null })).status).toBe(403);
+    expect((await move('participant-agent', 'rollbacks', { parent: null })).status).toBe(403);
     // A draft still moves.
-    expect((await move('agent-stored', 'holidays', { parent: 'deploys' })).status).toBe(200);
+    expect((await move('participant-agent', 'holidays', { parent: 'deploys' })).status).toBe(200);
   });
 
   it('lets a draft move under a verified page: the verified page’s writing does not change', async () => {
     await verify('deploys');
-    expect((await move('agent-stored', 'holidays', { parent: 'deploys' })).status).toBe(200);
+    expect((await move('participant-agent', 'holidays', { parent: 'deploys' })).status).toBe(200);
   });
 });
 
-describe('scopes', () => {
-  it('holds a new connection to read and suggest: a direct write is refused in words', async () => {
-    const res = await write('agent-stored');
-    expect(res.status).toBe(403);
-    expect(await res.json()).toMatchObject({
-      error: 'scope_needed',
-      needs: 'write',
-      scopes: ['read', 'suggest'],
-    });
-    expect((await read('holidays')).markdown).toContain('December');
-  });
-
-  it('lets an Editor grant write, in person only', async () => {
-    expect((await grant(['write'], 'agent')).status).toBe(403);
-    expect((await grant(['write'], 'participant')).status).toBe(403);
-    expect((await grant(['admin'])).status).toBe(400);
-    const res = await grant(['suggest', 'write']);
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ tokenId: TOKEN_ID, scopes: ['read', 'suggest', 'write'] });
+// AI Editing alone decides what an Editor's agent changes; the person's role is the only other bound (ai-editing.md,
+// knowledgebase-for-agents.md "Share roles", Work Tracker 1542). Nothing is granted per agent.
+describe('scopes from the role alone', () => {
+  it('lets an Editor’s connection write with nothing granted, and has no grant route', async () => {
     expect((await write('agent-stored')).status).toBe(200);
     expect((await read('holidays')).markdown).toContain('January');
-    expect(
-      (await kit.call('editor', 'GET', `/api/documents/kb/agents/${TOKEN_ID}/scopes`)).status,
-    ).toBe(405);
+    const context = await get<KnowledgeAgentContextResponse>('agent-stored', 'context');
+    expect(context.scopes).toEqual(['read', 'suggest', 'write']);
+    expect(context.aiEditing).toBe('unverified');
+    const gone = await kit.call('editor', 'PUT', `/api/documents/kb/agents/${TOKEN_ID}/scopes`, {
+      scopes: ['read'],
+    });
+    expect(gone.status).toBe(404);
   });
 
-  it('never lets a Participant’s or a Viewer’s agent write, whatever is granted', async () => {
-    await grant(['suggest', 'write']);
-    expect((await write('participant-agent')).status).toBe(403);
-    expect((await write('viewer-agent')).status).toBe(403);
-    expect((await write('agent-read-only')).status).toBe(403);
+  it('never lets a Participant’s, a Viewer’s or a read-only agent write, whatever AI Editing allows', async () => {
+    const open = await knowledgeKit({}, undefined, { aiEditing: 'any' });
+    for (const who of ['participant-agent', 'viewer-agent', 'agent-read-only'] as const) {
+      const res = await open.call(who, 'POST', '/api/documents/kb/tabs/holidays/pages', {
+        article: { markdown: 'Everyone takes the first week of January off.' },
+      });
+      expect(res.status, who).toBe(403);
+      const words = JSON.stringify(await res.json());
+      expect(words, who).not.toMatch(/Allow Writing|grant/i);
+    }
     const context = await get<KnowledgeAgentContextResponse>('participant-agent', 'context');
     expect(context.scopes).toEqual(['read', 'suggest']);
+    expect((await get<KnowledgeAgentContextResponse>('viewer-agent', 'context')).scopes).toEqual([
+      'read',
+    ]);
   });
 
-  it('takes suggest away when an Editor grants read alone', async () => {
-    await grant(['read']);
+  it('says a read-only token reads alone, in words about the token, never a scope', async () => {
     const res = await kit.call(
-      'agent-stored',
+      'agent-read-only',
       'POST',
       '/api/documents/kb/pages/deploys/suggestions',
       {
@@ -698,8 +707,38 @@ describe('scopes', () => {
       },
     );
     expect(res.status).toBe(403);
-    expect(await res.json()).toMatchObject({ error: 'scope_needed', needs: 'suggest' });
+    const body = await res.json<{ error: string; needs: string; message: string }>();
+    expect(body).toMatchObject({ error: 'scope_needed', needs: 'write' });
+    expect(body.message).toContain('read-only');
+    expect(body.message).not.toMatch(/scope|Allow Writing/i);
   });
+
+  it.each<['suggest' | 'unverified' | 'any', number, number]>([
+    // Suggest Edits Only refuses every write, with the setting's own words.
+    ['suggest', 409, 409],
+    // Edit Unverified Pages rewrites a Never Verified page, never a verified one.
+    ['unverified', 200, 409],
+    // Edit Any Page rewrites a verified page too.
+    ['any', 200, 200],
+  ])(
+    'under %s an Editor’s connection writes a never-verified page %i, a verified one %i',
+    async (level, fresh, held) => {
+      const k = await knowledgeKit({}, undefined, { aiEditing: level });
+      expect(
+        (await k.call('editor', 'POST', '/api/documents/kb/pages/rollbacks/verify')).status,
+      ).toBe(200);
+      const put = (tab: string) =>
+        k.call('agent-stored', 'PUT', `/api/documents/kb/pages/${tab}`, { markdown: 'Rewritten.' });
+      const draft = await put('holidays');
+      expect(draft.status).toBe(fresh);
+      const verified = await put('rollbacks');
+      expect(verified.status).toBe(held);
+      if (level === 'suggest')
+        expect(await verified.json()).toMatchObject({ error: 'ai_editing_suggest_only' });
+      if (level === 'unverified')
+        expect(await verified.json()).toMatchObject({ error: 'page_verified' });
+    },
+  );
 
   it('refuses an agent’s write to a verified page, and takes it on one never verified', async () => {
     await verify('holidays');
@@ -747,47 +786,39 @@ describe('Connected Agents in GET knowledge', () => {
   const agentsFor = async (who: Who) =>
     (await get<KnowledgeOverviewResponse>(who, 'knowledge')).agents;
 
-  it('lists a connection with its door, its scopes as stored and when it was seen', async () => {
+  it('lists a connection with its door, its scopes from its role and when it was seen', async () => {
     await get('agent-stored', 'pages');
     const [agent, ...rest] = await agentsFor('editor');
     expect(rest).toEqual([]);
     expect(agent).toMatchObject({
       name: 'Coding Agent',
       door: 'mcp',
-      scopes: ['read', 'suggest'],
-      canHoldWrite: true,
-      tokenId: TOKEN_ID,
+      scopes: ['read', 'suggest', 'write'],
       readsThisWeek: 0,
       topPages: [],
     });
     expect(agent!.id).not.toContain(TOKEN_ID);
     expect(agent!.lastSeenAt).toBeGreaterThan(0);
-    await grant(['suggest', 'write']);
-    expect((await agentsFor('editor'))[0]!.scopes).toEqual(['read', 'suggest', 'write']);
-    await grant(['read']);
-    expect((await agentsFor('editor'))[0]!.scopes).toEqual(['read']);
+    expect(agent).not.toHaveProperty('tokenId');
+    expect(agent).not.toHaveProperty('canHoldWrite');
   });
 
-  it.each<[Who]>([['participant'], ['viewer'], ['agent-stored']])(
+  it.each<[Who]>([['editor'], ['participant'], ['viewer'], ['agent-stored']])(
     'sends %s the scopes without the token’s id',
     async (who) => {
       await get('agent-stored', 'pages');
       const [agent] = await agentsFor(who);
-      expect(agent!.scopes).toEqual(['read', 'suggest']);
+      expect(agent!.scopes).toEqual(['read', 'suggest', 'write']);
       expect(agent).not.toHaveProperty('tokenId');
       expect(JSON.stringify(agent)).not.toContain(TOKEN_ID);
     },
   );
 
-  it('says a read-only token and a Participant’s agent cannot hold write', async () => {
+  it('shows a read-only token reading and a Participant’s agent suggesting, never writing', async () => {
     await get('agent-read-only', 'pages');
-    expect((await agentsFor('editor'))[0]).toMatchObject({ scopes: ['read'], canHoldWrite: false });
+    expect((await agentsFor('editor'))[0]).toMatchObject({ scopes: ['read'] });
     await get('participant-agent', 'pages');
-    await grant(['suggest', 'write']);
-    expect((await agentsFor('editor'))[0]).toMatchObject({
-      scopes: ['read', 'suggest'],
-      canHoldWrite: false,
-    });
+    expect((await agentsFor('editor'))[0]).toMatchObject({ scopes: ['read', 'suggest'] });
   });
 
   it('joins the reads counted under the connection’s name, and keeps an agent known only by its reads', async () => {
@@ -798,7 +829,7 @@ describe('Connected Agents in GET knowledge', () => {
     );
     const agents = await agentsFor('editor');
     expect(agents.map((a) => [a.name, a.readsThisWeek, a.scopes ?? null])).toEqual([
-      ['Coding Agent', 1, ['read', 'suggest']],
+      ['Coding Agent', 1, ['read', 'suggest', 'write']],
       ['CLI', 2, null],
     ]);
     expect(agents[0]!.topPages).toEqual([{ tab: 'deploys', title: 'Deploys' }]);

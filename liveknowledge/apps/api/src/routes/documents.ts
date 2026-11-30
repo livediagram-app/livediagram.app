@@ -54,7 +54,7 @@ import {
 } from '@liveknowledge/api-schema';
 import { getDocument, readReorderEntries, reorderTabs, seedTabs } from '../db';
 import { relinkListedPages } from '../document-room/page-trash';
-import { scopeRefusalOf, withAgentGrant } from '../knowledge/agent-grants';
+import { scopeRefusalOf, withAgentAccess } from '../knowledge/agent-access';
 import { badRequest, CORS_HEADERS, forbidden, json, notFound, payloadTooLarge } from '../responses';
 import {
   placedEntries,
@@ -284,10 +284,10 @@ async function documentTabs(ctx: DocumentRouteContext, id: string): Promise<Resp
   return itemTabsResponse(itemTabsOf(rows, grant.tabScope), CORS_HEADERS);
 }
 
-// Everything about one document, inside its Durable Object (document-room/document-route.ts). An API token's grant in
-// this knowledgebase is settled first and narrows its role for every route below (knowledge/agent-grants.ts).
+// Everything about one document, inside its Durable Object (document-room/document-route.ts). An API token's kind is
+// settled first and, with its person's role, narrows what it may do in every route below (knowledge/agent-access.ts).
 export async function handleDocumentRequest(given: DocumentRouteContext): Promise<Response> {
-  const ctx = await withAgentGrant(given);
+  const ctx = withAgentAccess(given);
   return scopeRefusalOf(ctx, await documentRequest(ctx));
 }
 

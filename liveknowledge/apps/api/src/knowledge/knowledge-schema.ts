@@ -12,7 +12,9 @@
 //   - `knowledge_work`: what the alarm owes (a conflict check, an email), keyed so asking twice is one row.
 //   - `suggestions`: agents' edits waiting for an Editor (docs/specs/030-knowledgebase/insights.md "Edits
 //     suggested by agents"), at most 50, each gone after 90 days.
-//   - `agent_grants`: the scopes an Editor granted an API token in this knowledgebase.
+//   - `agent_grants`: retired (Work Tracker 1542). What an Editor once granted an API token here; nothing reads or
+//     writes it now (an agent's scopes come from its token and its person's role, knowledge/agent-access.ts). It is
+//     still made so the step's tables stay as they were; dropping it would be a step of its own.
 import { KNOWLEDGE_SCHEMA, SOURCE_SCHEMA } from '@liveknowledge/knowledge';
 
 type Exec = (query: string) => unknown;
@@ -43,7 +45,7 @@ const ROOM_TABLES = [
     kind TEXT NOT NULL, before TEXT NOT NULL DEFAULT '', after TEXT NOT NULL, created_at INTEGER NOT NULL
   )`,
   'CREATE INDEX IF NOT EXISTS suggestions_tab ON suggestions (tab)',
-  // What an Editor granted an API token here (knowledge/agent-grants.ts); no row is the default scopes.
+  // Retired: what an Editor once granted an API token here. Never read or written (see the head of this file).
   `CREATE TABLE IF NOT EXISTS agent_grants (
     token_id TEXT PRIMARY KEY, scopes TEXT NOT NULL, updated_at INTEGER NOT NULL
   )`,

@@ -28,8 +28,11 @@ vi.mock('@/lib/api/knowledge', async (actual) => ({
 }));
 const emailsApi = vi.hoisted(() => ({ apiAskConflictOwners: vi.fn(), apiRemindOwners: vi.fn() }));
 vi.mock('@/lib/api/knowledge-emails', () => emailsApi);
-const agentsApi = vi.hoisted(() => ({ apiSetAgentScopes: vi.fn() }));
-vi.mock('@/lib/api/knowledge-agents', () => agentsApi);
+const aiEditing = vi.hoisted(() => ({ openAiEditing: vi.fn() }));
+vi.mock('@/lib/knowledge-settings/ai-editing-open', async (actual) => ({
+  ...(await actual<typeof import('@/lib/knowledge-settings/ai-editing-open')>()),
+  ...aiEditing,
+}));
 const suggestionsApi = vi.hoisted(() => ({
   apiAcceptKnowledgeSuggestion: vi.fn(),
   apiDismissKnowledgeSuggestion: vi.fn(),
@@ -58,6 +61,8 @@ import { track } from '@/lib/telemetry';
 import { goToBlock } from '@/lib/knowledge/go-to-block';
 import { closeAiSettings, useAiSettingsOpen } from '@/lib/knowledge-ask/ai-settings-open';
 import { ROLES, chromeValue, renderInEditor, type Role } from '@/components/ask/test-chrome';
+import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
+import { resetKnowledgeViewTrail } from '@/lib/knowledge-ask/knowledge-view';
 import {
   resetInsightsTopic,
   showInsightsTopic,
@@ -72,11 +77,9 @@ const full = (over: Partial<KnowledgeOverviewResponse> = {}): KnowledgeOverviewR
       id: 'a1',
       name: 'Coding Agent',
       door: 'mcp',
-      scopes: ['read', 'suggest'],
-      canHoldWrite: true,
+      // An Editor's connection: what it writes is AI Editing's (Work Tracker 1542).
+      scopes: ['read', 'suggest', 'write'],
       lastSeenAt: Date.now() - 2 * 86_400_000,
-      // Only an Editor's read carries it; the others' cards are tested with it to hold the interface's own gate.
-      tokenId: 'tok_1',
       readsThisWeek: 12,
       topPages: [
         { tab: 'p1', title: 'Release Process' },
@@ -194,6 +197,7 @@ afterEach(() => {
   act(() => closeAiSettings());
   window.history.replaceState(null, '', '/document/d1');
   resetInsightsTopic();
+  knowledgeSettingsStore.setAiEditing('d1', { level: 'suggest', unverifies: false });
   vi.clearAllMocks();
   vi.useRealTimers();
 });
@@ -277,7 +281,9 @@ describe('reading it', () => {
     window.history.replaceState(null, '', '/document/d1?view=insights&topic=health');
     renderInEditor(<InsightsView />);
     expect(screen.getByRole('status', { name: 'Loading Insights' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^Insights/ }));
+    // The header names the topic, its way back before it (Work Tracker 1543).
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Page Health');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Insights' }));
     expect(window.location.search).toBe('?view=insights');
   });
 
@@ -308,23 +314,28 @@ describe('what it shows', () => {
     const cli = within(document.querySelector<HTMLElement>('[data-agent="CLI"]')!);
     expect(cli.getByText('Through the command line')).toBeTruthy();
     expect(cli.getByText('1 page read this week')).toBeTruthy();
-    // Known only by its reads: it reads, and there is nothing to grant.
+    // Known only by its reads: it reads, and nothing on a card changes an agent.
     expect(cli.getByRole('list', { name: 'What it may do' }).textContent).toBe('Reads');
-    expect(cli.queryByRole('button', { name: 'More for CLI' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^More for/ })).toBeNull();
   });
 
-  it('an agent that writes says so, from its scopes', async () => {
-    const agents = full().agents;
-    api.apiKnowledgeOverview.mockResolvedValue(
-      full({ agents: [{ ...agents[0]!, scopes: ['read', 'suggest', 'write'] }] }),
-    );
+  it('an Editor’s agent edits as far as AI Editing allows, the card following a change at once', async () => {
     await open('view', {}, 'agents');
-    const card = within(document.querySelector<HTMLElement>('[data-agent="Coding Agent"]')!);
-    expect(
-      within(card.getByRole('list', { name: 'What it may do' }))
+    const chips = () =>
+      within(document.querySelector<HTMLElement>('[data-agent="Coding Agent"]')!)
         .getAllByRole('listitem')
-        .map((li) => li.textContent),
-    ).toEqual(['Reads', 'Suggests Edits', 'Writes']);
+        .filter((li) => li.closest('[aria-label="What it may do"]'))
+        .map((li) => li.textContent);
+    expect(chips()).toEqual(['Reads', 'Suggests Edits']);
+    for (const [level, chip] of [
+      ['unverified', 'Edits Unverified Pages'],
+      ['any', 'Edits Any Page'],
+    ] as const) {
+      act(() => {
+        knowledgeSettingsStore.setAiEditing('d1', { level, unverifies: false });
+      });
+      expect(chips()).toEqual(['Reads', 'Suggests Edits', chip]);
+    }
   });
 
   it('a conflict: the question and both passages as text, each with its page trust', async () => {
@@ -428,7 +439,7 @@ describe('what it shows', () => {
 });
 
 // insights.md "Share roles": everyone sees it; every action below is a writer's (an Editor or a Participant),
-// but allowing an agent to write and AI Settings, which are an Editor's.
+// but Change on the AI Editing line and AI Settings, which are an Editor's.
 describe.each(ROLES)('as %s', (role) => {
   const editor = role === 'edit';
   const writer = role !== 'view';
@@ -456,14 +467,18 @@ describe.each(ROLES)('as %s', (role) => {
     const context = section('Always in Context');
     expect(has(context, 'Add a Page')).toBe(writer);
     expect(has(context, /Remove .* from Always in Context/)).toBe(writer);
-    // The chips are everyone's; the menu that allows writing is an Editor's.
+    // The chips and the AI Editing line are everyone's; Change, which opens AI Editing, is an Editor's. No card has
+    // a menu (Work Tracker 1542).
     const agent = within(document.querySelector<HTMLElement>('[data-agent="Coding Agent"]')!);
     expect(agent.getByRole('list', { name: 'What it may do' }).textContent).toBe(
       'ReadsSuggests Edits',
     );
-    expect(agent.queryByRole('button', { name: 'More for Coding Agent' }) !== null).toBe(editor);
-    // Everyone may see how to connect an agent and how the key stands.
-    expect(screen.getAllByRole('button', { name: 'Connect an Agent' }).length).toBeGreaterThan(0);
+    expect(agent.queryByRole('button', { name: 'More for Coding Agent' })).toBeNull();
+    expect(section('Connected Agents').getByText(/^AI Editing: Suggest Edits Only\./)).toBeTruthy();
+    expect(has(section('Connected Agents'), 'Change AI Editing')).toBe(editor);
+    // Everyone signed in may connect an agent, a Viewer's reading (mcp-connect.md "Share roles"): in the header and
+    // beside Connected Agents' heading, and see how the key stands.
+    expect(screen.getAllByRole('button', { name: 'Connect an Agent' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'AI Settings' })).toBeTruthy();
   });
 
@@ -597,82 +612,60 @@ describe('an Editor’s actions', () => {
   });
 });
 
-// knowledgebase-for-agents.md "Scopes": an Editor allows one connection to write here, and stops it.
-describe('allowing an agent to write', () => {
-  const card = () => within(document.querySelector<HTMLElement>('[data-agent="Coding Agent"]')!);
-  const chips = () => card().getByRole('list', { name: 'What it may do' }).textContent;
-  const choose = (row: string) => {
-    fireEvent.click(card().getByRole('button', { name: 'More for Coding Agent' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: row }));
-  };
-
-  it('asks first, in plain words, and does nothing on Cancel', async () => {
-    await open('edit', {}, 'agents');
-    choose('Allow Writing');
-    const dialog = within(screen.getByRole('dialog', { name: 'Allow Coding Agent to Write?' }));
-    expect(dialog.getByText(/replace a page’s writing and move pages/)).toBeTruthy();
-    expect(dialog.getByText(/How far it may write is the knowledgebase’s AI Editing/)).toBeTruthy();
-    expect(dialog.getByText(/This applies to this knowledgebase only\./)).toBeTruthy();
-    fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
-    expect(agentsApi.apiSetAgentScopes).not.toHaveBeenCalled();
-    expect(chips()).toBe('ReadsSuggests Edits');
+// insights.md "What agents may change": AI Editing is the one control (Work Tracker 1542), said under Connected
+// Agents, and an Editor's Change opens its dialog. No card allows or stops an agent.
+// insights.md "Header": no Connect an Agent where no agent can connect.
+describe('Connect an Agent where no agent can connect', () => {
+  it('is not drawn signed out', async () => {
+    await open('view', { accountUserId: null }, 'agents');
+    expect(screen.queryByRole('button', { name: 'Connect an Agent' })).toBeNull();
+    expect(section('Connected Agents').getByText('Coding Agent')).toBeTruthy();
   });
 
-  it('shows Writes at once, sends the scopes, then reads again', async () => {
-    let land: (scopes: string[]) => void = () => {};
-    agentsApi.apiSetAgentScopes.mockReturnValue(new Promise((resolve) => (land = resolve)));
-    await open('edit', {}, 'agents');
-    choose('Allow Writing');
-    fireEvent.click(screen.getByRole('button', { name: 'Allow Writing' }));
-    expect(chips()).toBe('ReadsSuggests EditsWrites');
-    expect(agentsApi.apiSetAgentScopes).toHaveBeenCalledWith(WHO, 'd1', 'tok_1', [
-      'read',
-      'suggest',
-      'write',
-    ]);
-    const agents = full().agents;
-    api.apiKnowledgeOverview.mockResolvedValue(
-      full({ agents: [{ ...agents[0]!, scopes: ['read', 'suggest', 'write'] }] }),
-    );
-    await act(async () => land(['read', 'suggest', 'write']));
-    await waitFor(() => expect(api.apiKnowledgeOverview).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(chips()).toBe('ReadsSuggests EditsWrites'));
-    // Now it can be stopped.
-    agentsApi.apiSetAgentScopes.mockResolvedValue(['read', 'suggest']);
-    choose('Stop Writing');
-    expect(screen.getByRole('dialog', { name: 'Stop Coding Agent Writing?' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Stop Writing' }));
-    expect(chips()).toBe('ReadsSuggests Edits');
-    expect(agentsApi.apiSetAgentScopes).toHaveBeenLastCalledWith(WHO, 'd1', 'tok_1', [
-      'read',
-      'suggest',
-    ]);
+  it('is not drawn for a knowledgebase kept Offline', () => {
+    offline.value = true;
+    window.history.replaceState(null, '', '/document/d1?view=insights');
+    renderInEditor(<InsightsView />);
+    expect(screen.queryByRole('button', { name: 'Connect an Agent' })).toBeNull();
   });
+});
 
-  it('puts the card back and says why in a toast when it is refused', async () => {
-    agentsApi.apiSetAgentScopes.mockRejectedValue(
-      new ApiError('set agent scopes', 403, 'forbidden'),
-    );
+describe('what agents may change', () => {
+  const line = () => document.querySelector<HTMLElement>('[data-ai-editing-line]')!;
+
+  it('names the level, follows a change of it, and opens AI Editing from Change', async () => {
     await open('edit', {}, 'agents');
-    choose('Allow Writing');
-    fireEvent.click(screen.getByRole('button', { name: 'Allow Writing' }));
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        'Only an Editor of this knowledgebase can change what an agent may do.',
-      ),
+    expect(line().textContent).toBe(
+      'AI Editing: Suggest Edits Only. It sets what every connected agent may change, within its person’s role.Change',
     );
-    expect(chips()).toBe('ReadsSuggests Edits');
-    expect(api.apiKnowledgeOverview).toHaveBeenCalledTimes(1);
+    act(() => {
+      knowledgeSettingsStore.setAiEditing('d1', { level: 'any', unverifies: false });
+    });
+    expect(line().dataset.aiEditingLine).toBe('any');
+    expect(line().textContent).toContain('AI Editing: Edit Any Page.');
+    fireEvent.click(within(line()).getByRole('button', { name: 'Change AI Editing' }));
+    expect(aiEditing.openAiEditing).toHaveBeenCalledOnce();
+    expect(document.body.textContent).not.toMatch(/Allow Writing|Stop Writing/);
   });
+});
 
-  it('says why a connection cannot be allowed to write, and draws no menu for it', async () => {
-    const agents = full().agents;
-    api.apiKnowledgeOverview.mockResolvedValue(
-      full({ agents: [{ ...agents[0]!, scopes: ['read'], canHoldWrite: false }] }),
-    );
-    await open('edit', {}, 'agents');
-    expect(card().getByText(/Its token is read-only/)).toBeTruthy();
-    expect(card().queryByRole('button', { name: 'More for Coding Agent' })).toBeNull();
+// insights.md "A topic's page" (Work Tracker 1543): the header names the topic, its way back to the dashboard before
+// it; the dashboard keeps Insights and the way out of the view.
+describe('the header on a topic’s page', () => {
+  const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
+
+  it('names the topic with a way back to Insights, from a link or a reload, and Insights on the dashboard', async () => {
+    resetKnowledgeViewTrail();
+    await open('view', {}, 'agents');
+    expect(heading()).toBe('Agents');
+    // No BackBar in the page: its cards start at the top.
+    expect(document.querySelector('[data-insights] nav')).toBeNull();
+    const back = screen.getByRole('button', { name: 'Back to Insights' });
+    fireEvent.click(back);
+    await waitFor(() => expect(window.location.search).toBe('?view=insights'));
+    expect(heading()).toBe('Insights');
+    // The dashboard's chevron is the way out of the view, to Pages when Insights was opened by its link.
+    expect(screen.getByRole('button', { name: 'Back to Pages' })).toBeTruthy();
   });
 });
 

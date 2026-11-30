@@ -22,16 +22,16 @@ Derived from [Knowledgebase for agents](../knowledgebase-for-agents.md), with
 | Where                                                                                | What                                                                                      |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | `packages/api-schema/src/knowledge.ts`                                               | The wire types of every route below                                                       |
-| `packages/api-schema/src/agent-scopes.ts`                                            | `AGENT_SCOPES`, `DEFAULT_AGENT_SCOPES`, `parseAgentScopes`, `agentScopesFor`              |
+| `packages/api-schema/src/agent-scopes.ts`                                            | `AGENT_SCOPES`, `isAgentScope`, `agentScopesFor`                                          |
 | `packages/knowledge/src/page-markdown.ts`                                            | `markdownHeadings`, `markdownSection`, `cutMarkdown`, `replacePassage` (pure)             |
 | `packages/edit-operations/src/pages/new-page.ts`                                     | `newPageFromMarkdown`: a page's tab from Markdown, for the api and the MCP                |
-| `apps/api/src/knowledge/agent-grants.ts`                                             | `agent_grants`, `withAgentGrant`, `scopeRefusalOf`                                        |
+| `apps/api/src/knowledge/agent-access.ts`                                             | `withAgentAccess`, `tokenRoomRole`, `scopeRefusalOf`                                      |
 | `apps/api/src/knowledge/agent-seen.ts`, `connected-agents.ts`                        | `agent_seen`, `noteAgentSeen`, `seenAgents`; `connectedAgents` (pure)                     |
-| `apps/editor/components/insights/AgentCard.tsx`, `useAgentWrite.ts`                  | The card's menu, Allow Writing and Stop Writing                                           |
+| `apps/editor/components/insights/AgentCard.tsx`, `AiEditingLine.tsx`                 | The card's chips under AI Editing; the level and Change                                   |
 | `apps/api/src/knowledge/suggestions.ts`                                              | The `suggestions` table's reads, the capped insert, the prune                             |
 | `apps/api/src/knowledge/page-read.ts`                                                | `pageMarkdownOf`, `pageNamed`, `pageTrustOf`, `openConflictPages`                         |
 | `apps/api/src/routes/knowledge-suggestion-routes.ts`                                 | Suggest, list, accept, dismiss                                                            |
-| `apps/api/src/routes/knowledge-agent-routes.ts`                                      | The page tree, a page, the context, create, write, move, scopes                           |
+| `apps/api/src/routes/knowledge-agent-routes.ts`                                      | The page tree, a page, the context, create, write, move                                   |
 | `packages/agent-verbs/src/mcp/knowledge-schema.ts`                                   | The nine tools' input and output shapes                                                   |
 | `packages/agent-verbs/src/mcp/server-instructions.ts`                                | `SERVER_INSTRUCTIONS`                                                                     |
 | `packages/agent-verbs/src/knowledge/`                                                | `knowledgePath`, `trustFieldsOf`, `resultTrustOf`, `trustLine`: both doors'               |
@@ -43,22 +43,27 @@ Derived from [Knowledgebase for agents](../knowledgebase-for-agents.md), with
 
 ## Scopes
 
-- `agentScopesFor({ readOnly, role, granted })`: a read-only token or a Viewer's role answers `['read']`; else the
-  granted scopes (the default when no row) with `write` kept only for the `edit` role. `read` is always held.
-- **Storage**: `agent_grants (token_id PRIMARY KEY, scopes, updated_at)`, made by the knowledge schema step
-  (`knowledge-schema.ts`). `scopes` is the names joined by a space. No row is the default.
-- **Settled once a request**: `handleDocumentRequest` calls `withAgentGrant` before any route: for a full token on
-  a document path, one keyed read of `agent_grants`; for a read-only token or a person, none. The result is
-  `ctx.agent = { readOnly, granted }`.
+- `agentScopesFor({ readOnly, role })` (pure, no grant): a read-only token or a Viewer's role answers `['read']`;
+  `participate` `['read', 'suggest']`; `edit` `['read', 'suggest', 'write']`. Nothing is granted per token (Work
+  Tracker 1542): how far `write` reaches is AI Editing's (`agent-write-gate.ts`), the one control.
+- **Retired storage**: `agent_grants (token_id PRIMARY KEY, scopes, updated_at)` is still made by the knowledge
+  schema step (`knowledge-schema.ts`, so the step list is unchanged) and is never read or written. No migration:
+  a room's SQLite keeps whatever rows it had, unread. Dropping it later is a schema step of its own.
+- **Settled once a request**: `handleDocumentRequest` calls `withAgentAccess` (`knowledge/agent-access.ts`) before any
+  route: for a token on a document path it sets `ctx.agent = { readOnly }`, with no read.
 - **Narrowing**: `grantOn` (routes/context.ts) answers `role` (the narrowed one every gate reads), `personRole`
   (the person's own) and `scopes`. `roleUnderScopes`: with `write` the person's role; with `suggest` a
-  Participant's at most; else a Viewer's. No route checks a scope of its own, but `POST pages`, which asks for
-  `personRole === 'edit'` and `suggest`.
-- **A refusal that teaches**: `scopeRefusalOf` rewrites a bare `403 { error: 'forbidden' }` to
-  `403 { error: 'scope_needed', needs, scopes, message }` when the scopes are what held the token below its
-  person's role. Any other answer passes as it is.
-- **Granting**: `PUT /api/documents/<id>/agents/<token>/scopes { scopes }`: role `edit`, no token and no workbench
-  session on the request (`403` otherwise); `400 invalid_scopes` for anything but a list of the three names.
+  Participant's at most; else a Viewer's. With scopes from the role alone, only a read-only token's `role` differs
+  from its `personRole`. No route checks a scope of its own, but `POST pages`, which asks for
+  `personRole === 'edit'` and `suggest`, and `move`, which lets a Participant's token move drafts.
+- **A refusal that teaches**: `scopeRefusalOf` rewrites a bare `403 { error: 'forbidden' }` (or the rules'
+  `read_only_token`) to `403 { error: 'scope_needed', needs: 'write' | 'suggest', scopes, message }` when the
+  scopes held the token below its person's role, which is a read-only token alone: "This connection's token is
+  read-only, so it reads the knowledgebase and changes nothing here. Connect again without Read-only access to
+  suggest or change pages." Any other answer passes as it is. The code stays `scope_needed` for the clients that
+  key on it; no message names a scope or a per-agent permission.
+- **No grant route**: `PUT /api/documents/<id>/agents/<token>/scopes` is gone (404 as any unknown path), with its
+  wire types and the OpenAPI entry.
 - **Connections seen**: `agent_seen (token_id PRIMARY KEY, name, door, read_only, person_role, last_seen)`, schema
   step 13 (`agentSeenSchemaStep`), index on `last_seen`. `handleKnowledgeRoutes` notes a token after its gate
   (`noteAgentSeen`): one upsert whose `WHERE` lets it write only when the row is new, an hour old
@@ -66,20 +71,18 @@ Derived from [Knowledgebase for agents](../knowledgebase-for-agents.md), with
   hour. `name` is the reader's (`readerOf`), `door` `mcp`, `cli` or `token` (`doorOf` over `frontDoorOf`). Written
   through `knowledgeDb`: no edit. Pruned daily with the reads (90 days, `pruneAgentSeen`).
 - **Connected Agents in `GET knowledge`**: `seenAgents` reads the rows of the last 30 days (`AGENT_SEEN_DAYS`), the
-  latest first, 50 at most (`AGENTS_LISTED`), joined to `agent_grants`; each row's `scopes` is
-  `agentScopesFor({ readOnly, role: person_role, granted })` and `canHoldWrite` is a full token of an Editor.
-  `connectedAgents` joins the reads counted under the row's name and appends any agent known only by its reads
-  (no `door`, `scopes` or `tokenId`). `id` is `stableHash('agent', token id)`. `tokenId` is in the answer only for
-  `role === 'edit'` with no token and no workbench session on the request. Two tokens counted under one name show
-  the same reads: reads are kept by name alone.
-- **The editor's control** (`AgentCard`, `useAgentWrite`, `AgentWriteDialog`): for `askRights.grantAgents` (an
-  Editor of the whole knowledgebase, not Offline) a card whose row carries `tokenId` has a More menu with one row,
-  **Allow Writing** (`scopes` without `write`, `canHoldWrite`) or **Stop Writing** (`scopes` with `write`). The row
-  opens a centred confirm dialog; on confirm the card shows the new chips at once, `PUT agents/<token>/scopes`
-  goes out with `read, suggest, write` or `read, suggest`, and the overview is read again. A refusal puts the chips
-  back and is said in a toast. A connection that cannot hold `write` has no menu and one line saying why.
-- **Tests' harness**: `makeTestRouteContext` gives a token every scope unless a test passes `agent: 'stored'`,
-  which has the room read the grant as a real request does.
+  latest first, 50 at most (`AGENTS_LISTED`); each row's `scopes` is `agentScopesFor({ readOnly, role:
+person_role })`. `connectedAgents` joins the reads counted under the row's name and appends any agent known only
+  by its reads (no `door` or `scopes`). `id` is `stableHash('agent', token id)`; the token's id is never in the
+  answer. Two tokens counted under one name show the same reads: reads are kept by name alone.
+- **The editor's card** (`AgentCard`): no menu. Its chips are `agentAbilityChips(agent, level)`
+  (`overview-words.ts`) over the live AI Editing level (`knowledgeSettingsStore.aiEditingOf`): **Reads**, then
+  **Suggests Edits** with `suggest`, then with `write` **Edits Unverified Pages** (`unverified`) or **Edits Any
+  Page** (`any`), none under `suggest`. `agentsUnderAiEditing(agents, level)` drops `write` from each row under
+  `suggest`, so the Agents tile's "may write" counts the same. Under the cards `AiEditingLine` says the level and,
+  for `askRights.manageAgents`, **Change** (`openAiEditing()`).
+- **Tests' harness**: `makeTestRouteContext` gives a token `ctx.agent = { readOnly }` (its role then gives its
+  scopes); `agent: 'stored'` leaves it to `withAgentAccess`, as a real request does.
 
 ## Suggestions
 
@@ -126,11 +129,12 @@ confined to one page names it by id and reads any other as a plain `404`.
   pair asking the same question are one). A conflict either of whose pages the caller cannot read (`outOfScope`,
   or not the scoped page of a search) is skipped whole. The tools' `conflicts_with` is `{ page, title, question,
 found_at }` (`trustFieldsOf`); the CLI's trust line adds ` on "<question>"` (`trustLine`).
-- **A move with `suggest`** (`moveRefusal`): a token below `write` whose person is an Editor or a Participant moves
-  the page when `verifiedInSubtree` finds no page in it (pre-order over `pageTreeRows`) whose stored state is not
+- **A move with `suggest`** (`moveRefusal`): a Participant's full token (`suggest` without `write`) moves the page
+  when `verifiedInSubtree` finds no page in it (pre-order over `pageTreeRows`) whose stored state is not
   `never-verified` (`trustState`, so a page verified before a Review Period of Never stays verified). Otherwise
-  `403` `scope_needed`, `needs: "write"`, `page: { tab, title, state }`. A Viewer's or read-only token gets the bare
-  `403` that `scopeRefusalOf` words. A new parent notes a Moved update for watchers with `writerActor(writerOf(...))`,
+  `403` `scope_needed`, `needs: "write"`, `page: { tab, title, state }`, message "This connection acts for a
+  Participant here, so it moves only never-verified pages. <which>. Ask an Editor of the knowledgebase to move it."
+  A Viewer's or read-only token gets the bare `403` that `scopeRefusalOf` words. A new parent notes a Moved update for watchers with `writerActor(writerOf(...))`,
   the agent's name.
 - `page_verified`: an article write by a token on a page whose state is `verified`, `409`. `page_review_due`: the
   same on a page whose state is `review-due`. `never-verified` alone is written.
@@ -186,8 +190,10 @@ found_at }` (`trustFieldsOf`); the CLI's trust line adds ` on "<question>"` (`tr
 
 ## Security and trust
 
-- A token never raises its own scopes: the grant route refuses any request bearing a token.
-- The scopes are enforced in the api, where the token's holder cannot step round them; the MCP adds none.
+- A token's scopes come from its kind and its person's role, settled by the api on every request; nothing a request
+  sends can raise them, and no route grants them.
+- The scopes and AI Editing are enforced in the api, where the token's holder cannot step round them; the MCP adds
+  none. A Viewer's or read-only token never writes at any AI Editing level (`agent-writes.test.ts`, role tests).
 - The agent's name is display only: it never gates anything, is cut to what a header carries, and the token it is
   remembered against is stored as its hash.
 - A suggestion's Markdown is read when accepted by the same reader as any article write: no markup of its own.
@@ -197,7 +203,7 @@ found_at }` (`trustFieldsOf`); the CLI's trust line adds ` on "<question>"` (`tr
 
 | What                            | Cost                                                                           |
 | ------------------------------- | ------------------------------------------------------------------------------ |
-| A token's request on a document | One keyed read of `agent_grants`; none for a read-only token or a person       |
+| A token's request on a document | No read: the scopes come from the token and the grant already held             |
 | A token's knowledge request     | One guarded upsert of `agent_seen`: a row written an hour at most              |
 | `GET pages`                     | The summaries (already read for the gate) and one read of at most 50 conflicts |
 | `GET context`                   | One tab a context page: bounded by the 8,000 token budget; one conflicts read  |
@@ -223,7 +229,7 @@ found_at }` (`trustFieldsOf`); the CLI's trust line adds ` on "<question>"` (`tr
 ## Observability
 
 `[knowledge] suggested`, `suggestion accepted`, `suggestion stale`, `suggestion dismissed`, `page created`,
-`page moved`, `scopes granted`, `scope needed`, `agent not noted`; `[pages-agent] refused` with `page_verified` or
+`page moved`, `scope needed`, `agent not noted`; `[pages-agent] refused` with `page_verified` or
 `page_review_due`; `[mcp] client name
 not remembered`, `client name not read`. Ids and counts, never a page's words. Each tool reports `Mcp·Used` as
 every tool does.
@@ -232,11 +238,12 @@ every tool does.
 
 | Rule                                                                 | Test                                                                                       |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Scopes by token kind, role and grant                                 | `packages/api-schema/src/agent-scopes.test.ts`                                             |
+| Scopes by token kind and role alone                                  | `packages/api-schema/src/agent-scopes.test.ts`                                             |
+| An Editor's agent under each AI Editing level; Viewer, read-only     | `apps/api/src/routes/agent-writes.test.ts`                                                 |
 | Suggest, accept, dismiss by role; stale; the cap; the prune          | `apps/api/src/routes/knowledge-suggestion-routes.test.ts`                                  |
 | The agent routes by role and scope; a page by title; `page_verified` | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
 | `page_review_due`; Connected Agents per role; the hourly write       | `apps/api/src/routes/knowledge-agent-routes.test.ts`                                       |
-| Allow Writing and Stop Writing per role, the confirm, the rollback   | `apps/editor/components/insights/InsightsView.test.tsx`                                    |
+| The card's chips under each level, no menu, the AI Editing line      | `apps/editor/components/insights/InsightsView.test.tsx`, `overview-words.test.ts`          |
 | Sections, cuts and passages                                          | `packages/knowledge/src/page-markdown.test.ts`                                             |
 | One request a tool, the name sent, trust fields, sizes, refusals     | `apps/mcp/src/knowledge-tools.test.ts`                                                     |
 | `review_period` said once; no tool takes a review interval           | `apps/mcp/src/knowledge-tools.test.ts`, `packages/agent-verbs/src/verbs/knowledge.test.ts` |

@@ -12,6 +12,11 @@ vi.mock('@/lib/api/knowledge', async (actual) => ({
   ...api,
 }));
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+const aiEditing = vi.hoisted(() => ({ openAiEditing: vi.fn() }));
+vi.mock('@/lib/knowledge-settings/ai-editing-open', async (actual) => ({
+  ...(await actual<typeof import('@/lib/knowledge-settings/ai-editing-open')>()),
+  ...aiEditing,
+}));
 const offline = vi.hoisted(() => ({ value: false }));
 vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({
   useIsOfflineDocument: () => offline.value,
@@ -20,6 +25,7 @@ vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({
 import { track } from '@/lib/telemetry';
 import { ROLES, chromeValue, renderInEditor, type Role } from '@/components/ask/test-chrome';
 import { CONNECT_APP_KEY } from '@/lib/knowledge-connect/connect-apps';
+import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
 import { ConnectView } from './ConnectView';
 
 const agent = (id: string, over: Partial<KnowledgeAgent> = {}): KnowledgeAgent => ({
@@ -150,13 +156,13 @@ describe('the steps', () => {
 });
 
 // mcp-connect.md "Share roles": every role connects one that reads; a Viewer's never suggests; only an Editor's
-// writes, once allowed.
+// writes, as AI Editing allows, and only an Editor opens AI Editing from here.
 describe('the access, by role', () => {
   it.each([
-    ['edit', ['Yes', 'Yes, unless Read-Only', 'Once You Allow It'], true],
+    ['edit', ['Yes', 'Yes, unless Read-Only', 'As AI Editing Allows'], true],
     ['participate', ['Yes', 'Yes, unless Read-Only', 'Only an Editor’s'], false],
     ['view', ['Yes', 'Not for a Viewer', 'Only an Editor’s'], false],
-  ] as const)('as %s', async (role, yours, opensAgents) => {
+  ] as const)('as %s', async (role, yours, opensAiEditing) => {
     await open(role);
     const access = region('Approve and Choose Access');
     const rows = [...access.querySelectorAll('[data-connect-access-row]')];
@@ -165,11 +171,12 @@ describe('the access, by role', () => {
     );
     expect(access.textContent).toContain('as far as the knowledgebase’s AI Editing allows');
     expect(access.textContent).toContain('“Handbook”');
-    const button = within(access).queryByRole('button', { name: 'Open Connected Agents' });
-    expect(!!button).toBe(opensAgents);
+    expect(access.textContent).not.toContain('Allow Writing');
+    const button = within(access).queryByRole('button', { name: 'Open AI Editing' });
+    expect(!!button).toBe(opensAiEditing);
     if (button) {
       fireEvent.click(button);
-      expect(window.location.search).toBe('?view=insights&topic=agents');
+      expect(aiEditing.openAiEditing).toHaveBeenCalledOnce();
     }
   });
 });
@@ -223,9 +230,17 @@ describe('beside the steps', () => {
     const aside = region('Already Connected');
     const rows = aside.querySelectorAll('[data-agent]');
     expect(rows).toHaveLength(5);
-    expect(
-      within(rows[0] as HTMLElement).getByRole('list', { name: 'What it may do' }).textContent,
-    ).toBe('ReadsSuggests EditsWrites');
+    const chips = () =>
+      within(rows[0] as HTMLElement).getByRole('list', { name: 'What it may do' }).textContent;
+    // Under Suggest Edits Only, the default, an Editor's connection suggests; the chips follow AI Editing at once.
+    expect(chips()).toBe('ReadsSuggests Edits');
+    act(() => {
+      knowledgeSettingsStore.setAiEditing('d1', { level: 'any', unverifies: false });
+    });
+    expect(chips()).toBe('ReadsSuggests EditsEdits Any Page');
+    act(() => {
+      knowledgeSettingsStore.setAiEditing('d1', { level: 'suggest', unverifies: false });
+    });
     expect(rows[0]!.textContent).toContain('Through the MCP server');
     fireEvent.click(within(aside).getByRole('button', { name: 'Manage in Insights' }));
     expect(window.location.search).toBe('?view=insights&topic=agents');

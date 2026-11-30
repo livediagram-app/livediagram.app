@@ -6,8 +6,8 @@
 //   - an Editor of the whole knowledgebase (the person's own role, with no tab, so a link to one page is refused, and
 //     never a workbench embed); a Participant, an Editor minus the settings, the style and automations, is not;
 //   - signed in, in person or through their API token (a guest is not);
-//   - a token, and whether it only reads: a token below the `write` scope here reads the rules and changes none
-//     (knowledge/agent-grants.ts turns the engine's `read_only_token` into `scope_needed` for it);
+//   - a token, and whether it only reads: a read-only token reads the rules and changes none (the engine's
+//     `read_only_token`); an Editor's full token holds `write` (knowledge/agent-access.ts), nothing granted;
 //   - a reader: anyone holding a grant on the knowledgebase, for a rule's summary.
 //
 // Anyone but a signed-in Editor of the whole knowledgebase is answered 403 `automations_need_editor` by the engine.
@@ -40,7 +40,7 @@ export async function handleAutomationRoutes(ctx: DocumentRouteContext): Promise
       const owner = ctx.resolveOwner();
       const access = grantOn(ctx, id);
       return itemCallerOf({
-        // The person's own role: a token's scopes decide what it may change, below.
+        // The person's own role: a read-only token only reads, below.
         editor:
           !ctx.workbench &&
           access !== null &&

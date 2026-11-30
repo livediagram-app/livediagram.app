@@ -72,9 +72,10 @@ Derived from [Connect](../mcp-connect.md). The fourth view, on the frame and the
   `track('UI', 'Copied', 'McpSetup')`. The app's `note` closes it. The editor's CSS sources
   `packages/marketing-site/src/components/ai` so their classes are generated.
 - **`AccessStep`**: the consent line, then the three rows of `accessRows(role)` (`connect-words.ts`), each an icon,
-  its name, what it means and a chip of what this person's connection gets: `editor` (`rights.grantAgents`),
-  `participant` (`rights.makePages`) or `viewer`. An Editor gets **Open Connected Agents**
-  (`showKnowledgeView('insights')`); then `reachLine(name)`.
+  its name, what it means and a chip of what this person's connection gets: `editor` (`rights.manageAgents`),
+  `participant` (`rights.makePages`) or `viewer`; an Editor's Writes chip is "As AI Editing Allows" (granted).
+  `writingLine(role)` under them; an Editor gets **Open AI Editing** (`openAiEditing()`, the dialog the
+  knowledgebase's menu opens); then `reachLine(name)`.
 - **`StatusStep`**: the status of `useConnectStatus`, then the prompt (`firstPrompt(name)`) in a `CodeSnippet`
   labelled "Prompt", whose copy is `track('UI', 'Copied', 'ConnectPrompt')`.
   - `loading`: "Checking…", a `role="status"`.
@@ -86,7 +87,7 @@ Derived from [Connect](../mcp-connect.md). The fourth view, on the frame and the
   - `failed`: a `Callout` "Could Not Check" with **Try Again**.
     The status line is a polite live region, so the flip is announced.
 - **`ConnectAside`**: Already Connected is the latest agents, at most `ASIDE_AGENTS` (5), each a row with
-  `agentDoor`'s icon and words and `agentScopeChips`; **Manage in Insights** under them; none is a
+  `agentDoor`'s icon and words and `agentAbilityChips` at the live AI Editing level (`useAiEditingLevel`); **Manage in Insights** under them; none is a
   `CompactEmptyState`. Other Ways In: a `CodeSnippet` of the three commands and **Open API Tokens**
   (`openSettingsOn('tokens')`).
 - **Insights' Connect an Agent** (the header's button and Connected Agents') is

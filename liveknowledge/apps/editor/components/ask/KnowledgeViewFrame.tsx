@@ -13,7 +13,7 @@ import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobi
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import { toolbarTopClearancePx } from '@/lib/canvas-chrome';
-import { ViewBackChevron } from './ViewBackChevron';
+import { ViewBackChevron, type ViewBack } from './ViewBackChevron';
 
 /** A zero-height mark in the editor's column: the frame starts at its top, under anything in the flow above it (an
  *  approver's banner). */
@@ -105,14 +105,17 @@ export function KnowledgeViewFrame({ label, children }: { label: string; childre
  *  room, its own buttons, then Share and the account button (the row's slot). On a desktop it is as tall as the page
  *  tree's head (the menu box's row, `toolbarTopClearancePx`) and its logo is drawn at the same scale, so switching
  *  between Pages and a view leaves the logo where it was and the header reads as the same band (Work Tracker 1467). On
- *  a phone it keeps the top row's 56 px, as Pages has. */
+ *  a phone it keeps the top row's 56 px, as Pages has. A page within the view (an Insights topic) names itself here
+ *  and hands `back`, its way back to the view's first page, in place of the way out of the view (Work Tracker 1543). */
 export function KnowledgeViewHeader({
   title,
   about,
+  back,
   children,
 }: {
   title: string;
   about: string;
+  back?: ViewBack | undefined;
   children?: ReactNode;
 }) {
   const titleId = useId();
@@ -136,7 +139,7 @@ export function KnowledgeViewHeader({
           aria-hidden
           className="mx-3 h-5 w-px shrink-0 bg-slate-200 phone:mx-2 dark:bg-slate-700"
         />
-        <ViewBackChevron />
+        <ViewBackChevron back={back} />
         {/* The name over its line, in one column with one left edge (WI-1337): set side by side, the 12px line
             and the 14px name were each centred in the row, so their baselines missed by a pixel and read crooked. */}
         <div data-view-heading="" className="flex min-w-0 flex-1 flex-col justify-center">

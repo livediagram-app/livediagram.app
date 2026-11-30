@@ -204,25 +204,13 @@ describe('an API token of an Editor', () => {
     }
   });
 
-  // liveknowledge's scopes (docs/specs/024-agents/knowledgebase-for-agents.md "Scopes"): a token an Editor has not
-  // granted `write` here reads the rules and changes none, and is told which scope to ask for.
-  it('reads but changes nothing below the write scope, and says it needs write', async () => {
+  // liveknowledge's scopes (docs/specs/024-agents/knowledgebase-for-agents.md "Share roles", Work Tracker 1542): an
+  // Editor's full token holds `write` with nothing granted, so it changes the rules.
+  it("changes the rules with an Editor's full token, nothing granted", async () => {
     const w = await started();
     const rule = await w.rule({});
-    w.grant('read suggest');
-    expect((await w.send('GET', BASE, undefined, TOKEN)).status).toBe(200);
-    expect((await w.send('GET', `${BASE}/runs`, undefined, TOKEN)).status).toBe(200);
-    for (const [method, path, body] of [
-      ['POST', BASE, RULE],
-      ['PUT', `${BASE}/${rule.id}`, RULE],
-      ['POST', `${BASE}/${rule.id}/run`, {}],
-    ] as const) {
-      const res = await w.send(method, path, body, TOKEN);
-      expect(res.status, `${method} ${path}`).toBe(403);
-      const refusal = await res.json<{ error: string; needs: string; message: string }>();
-      expect(refusal).toMatchObject({ error: 'scope_needed', needs: 'write' });
-      expect(refusal.message).toContain('rules');
-    }
+    expect((await w.send('PUT', `${BASE}/${rule.id}`, RULE, TOKEN)).status).toBe(200);
+    expect((await w.send('POST', `${BASE}/${rule.id}/run`, {}, TOKEN)).status).toBe(200);
   });
 
   it('is refused whatever it holds when its person is a Participant', async () => {

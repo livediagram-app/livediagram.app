@@ -102,9 +102,9 @@ const CALLERS: Record<
   'page-edit-link': { owner: 'guest_3', account: null, code: 'PAGEP' },
   stranger: { owner: 'user_x', account: 'user_x' },
   // An API token acting for the owner, through the MCP server.
-  // It holds every scope (test-route-context.ts), as an Editor's agent granted `write`.
+  // An Editor's full token: every scope, nothing granted (knowledge/agent-access.ts); AI Editing bounds its writes.
   agent: { owner: OWNER, account: null, token: true },
-  // The same token with what the room holds for it: `read` and `suggest` until an Editor grants more.
+  // The same token with its kind settled by the room, as a real request is: the same scopes.
   'agent-stored': { owner: OWNER, account: null, token: true, stored: true },
   'agent-read-only': { owner: OWNER, account: null, token: true, readOnly: true, stored: true },
   'participant-agent': { owner: 'user_p', account: null, code: 'PART', token: true, stored: true },

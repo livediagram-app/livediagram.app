@@ -1,6 +1,6 @@
 // The room's own doors (its `fetch`): its internal endpoints (room-internal.ts) and the WebSocket upgrade. Takes
 // what a stub's fetch takes, so the worker's relays (room-client.ts) call it the same way here as through a stub.
-import { tokenRoomRole } from '../knowledge/agent-grants';
+import { tokenRoomRole } from '../knowledge/agent-access';
 import { answerInternal, type InternalRoom } from '../room-internal';
 import { verifiedSessionOf } from '../room-session';
 import type { DocumentRoom } from './document-room';
@@ -27,12 +27,8 @@ export async function roomFetch(
   const server = pair[1];
   // Server-resolved facts (set by the api worker before forwarding the upgrade): room-session.ts.
   const v = verifiedSessionOf(request);
-  // A token's socket writes only with `write` granted here (knowledge/agent-grants.ts tokenRoomRole).
-  const role = room.roomEnv
-    ? await tokenRoomRole(room.roomEnv, v.verifiedRole, v.apiToken)
-    : v.apiToken
-      ? 'view'
-      : v.verifiedRole;
+  // A token's socket writes only when it acts for an Editor (knowledge/agent-access.ts tokenRoomRole).
+  const role = tokenRoomRole(v.verifiedRole, v.apiToken);
   // A grant signed before its link last changed (a rescope or revoke this socket's join raced) joins as nothing:
   // closed at once, access changed, so its editor reloads into what the link opens now.
   if (turnAwayStaleLinkJoin(room.linkChanges, v.shareCode, request, server))

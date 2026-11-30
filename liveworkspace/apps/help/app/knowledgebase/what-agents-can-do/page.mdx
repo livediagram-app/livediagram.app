@@ -5,25 +5,25 @@ import { AgentCardScene } from '@/editions/liveknowledge/components/illustration
 export const metadata = helpMetadata({
   title: 'What Agents Can Do',
   description:
-    'A new agent connection reads, searches and suggests edits. An Editor can allow one to write pages directly, as far as the Knowledgebase\'s AI Editing setting allows.',
+    'An agent reads, searches and suggests edits. How far an Editor\'s agent writes pages is the Knowledgebase\'s AI Editing setting, the same for every agent.',
   path: '/help/knowledgebase/what-agents-can-do/',
 });
 
-<ArticleLayout path="knowledgebase/what-agents-can-do" title="What Agents Can Do" description="A new connection reads, searches and suggests. An Editor can allow one to write, as far as AI Editing allows." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
+<ArticleLayout path="knowledgebase/what-agents-can-do" title="What Agents Can Do" description="An agent reads, searches and suggests. How far an Editor's agent writes is the Knowledgebase's AI Editing." categoryTitle="Knowledgebase" categorySlug="knowledgebase">
 
-An agent connected to a Knowledgebase can do three kinds of thing, each called a **scope**: read, suggest and write. A new connection holds the first two. Writing is something an Editor allows, for one connection, in one Knowledgebase.
+An agent connected to a Knowledgebase can do three kinds of thing, each called a **scope**: read, suggest and write. Which of them it holds comes from its token and the role of the person it acts for. Nothing is granted to one agent: how far an agent writes pages is the Knowledgebase's **AI Editing**, one setting for every agent.
 
 ## The Three Scopes
 
-| Scope     | Chip on its card   | What it lets the agent do                                                                 |
-| --------- | ------------------ | ----------------------------------------------------------------------------------------- |
-| `read`    | **Reads**          | Read the context pages, the page tree and pages; search; report a question nobody could answer |
-| `suggest` | **Suggests Edits** | Everything `read` does, plus create a page, suggest an edit to a page, and move a page nobody has verified |
-| `write`   | **Writes**         | Everything `suggest` does, plus replace a page's writing (as far as AI Editing allows) and move any page |
+| Scope     | What it lets the agent do                                                                 |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `read`    | Read the context pages, the page tree and pages; search; report a question nobody could answer |
+| `suggest` | Everything `read` does, plus create a page, suggest an edit to a page, and move a page nobody has verified |
+| `write`   | Everything `suggest` does, plus replace a page's writing (as far as AI Editing allows) and move any page |
 
-- A full API token, and a connection your AI tool made through the MCP server, hold `read` and `suggest`.
-- A read-only token holds `read` only, and can never hold more.
-- `write` is never given by a token. An Editor grants it in the Knowledgebase, and it applies there alone.
+- An **Editor's** full API token, and a connection their AI tool made through the MCP server, hold all three.
+- A **Participant's** holds `read` and `suggest`.
+- A **Viewer's**, and any read-only token, hold `read` only.
 
 ## Moving Pages
 
@@ -37,37 +37,25 @@ An agent that builds pages can also put them in order. With `suggest`, it moves 
 
 An agent acts for the person or token that connected it, and never does more than that person could:
 
-- A **Viewer's** agent only reads, whatever its scopes.
-- A **Participant's** agent can suggest edits and move pages nobody has verified, but not create pages or write.
-- An **Editor's** agent can create pages and suggest edits, and can be allowed to write.
+- A **Viewer's** agent only reads, whatever AI Editing says.
+- A **Participant's** agent can suggest edits and move pages nobody has verified, but never writes.
+- An **Editor's** agent can create pages and suggest edits, and writes pages as far as AI Editing allows.
 
-## Allow an Agent to Write
+## See What Each Agent May Do
 
-<Step n={1}>
-  Open the **Insights** tab in the footer, press the **Agents** tile, and find the agent under **Connected Agents**.
-</Step>
+Open the **Insights** tab in the footer and press the **Agents** tile. Under **Connected Agents**, a line says the Knowledgebase's AI Editing level, and each agent's card shows chips for what it may do here: **Reads**, **Suggests Edits**, and **Edits Unverified Pages** or **Edits Any Page** where AI Editing lets it write. The chips change the moment the level does.
 
-<Step n={2}>
-  Press the More button (⋯) at the right of its card and choose **Allow Writing**.
-</Step>
-
-<Step n={3}>
-  The dialog says what writing allows. Confirm with **Allow Writing**. The card shows a **Writes** chip at once.
-</Step>
-
-<Figure caption="An Editor's menu on a connected agent's card: Allow Writing.">
+<Figure caption="A connected agent's card, under the line that says what AI Editing lets every agent change.">
   <AgentCardScene />
 </Figure>
 
-To take it back, choose **Stop Writing** from the same menu and confirm. The agent goes back to reading and suggesting. Nothing it has written is undone.
-
-A card with no menu cannot be allowed to write, and says why: its token is read-only, or the person it acts for is not an Editor here.
+An Editor presses **Change** on that line to open **AI Editing**.
 
 ## AI Editing
 
-**AI Editing** is a setting of the whole Knowledgebase that says how far any agent may change pages itself. An agent may do the lower of the two: what its connection holds, and what AI Editing allows.
+**AI Editing** is a setting of the whole Knowledgebase, and the only one, that says how far agents may change pages themselves. It applies to every connected agent, and never takes an agent past its person's role.
 
-| Level                                   | What an agent that may write does                                                       |
+| Level                                   | What an Editor's agent does                                                             |
 | --------------------------------------- | --------------------------------------------------------------------------------------- |
 | **Suggest Edits Only** (the default)    | Nothing directly. Every change is a suggestion for a person to accept.                   |
 | **Edit Unverified Pages**               | Rewrites pages nobody has verified. A **Verified** or **Review Due** page takes a suggestion. |
@@ -76,14 +64,14 @@ A card with no menu cannot be allowed to write, and says why: its token is read-
 Under **Edit Any Page** one more switch shows: **Remove Verification When AI Edits**. Off (the default), a verified page an agent rewrites stays Verified, as it does when a person edits it. On, it goes back to **Not Verified**, so a person checks it and verifies it again. The owner stays.
 
 <Step n={1}>
-  Press the Knowledgebase's name at the top of the sidebar to open its menu, and choose **AI Editing**.
+  Press the Knowledgebase's name at the top of the sidebar to open its menu, and choose **AI Editing**. You can also press **Change** under **Connected Agents** in Insights.
 </Step>
 
 <Step n={2}>
   Choose a level, and under **Edit Any Page** whether to remove verification. Press **Save**.
 </Step>
 
-Only an Editor sees **AI Editing**, and no agent, token or command can change it. A connection without **Allow Writing** only suggests, whatever the level. Agents read the level from `get_knowledge_context` (the CLI's `context`), so they know whether to write or suggest. A refused write names the setting and tells the agent to use `suggest_knowledge_edit`.
+Only an Editor sees **AI Editing**, and no agent, token or command can change it. A Participant's or a Viewer's agent, or a read-only token, never writes, whatever the level. Agents read the level from `get_knowledge_context` (the CLI's `context`), so they know whether to write or suggest. A refused write names the setting and tells the agent to use `suggest_knowledge_edit`.
 
 ## What an Agent Never Does
 
@@ -94,15 +82,14 @@ Only an Editor sees **AI Editing**, and no agent, token or command can change it
 
 ## Good to Know
 
-- Allowing writing applies to one connection in one Knowledgebase. The same agent connected to another Knowledgebase still only reads and suggests there.
-- Each confirmation reads "This applies to this knowledgebase only."
+- AI Editing belongs to one Knowledgebase. The same agent connected to another Knowledgebase writes there only as far as that one's AI Editing allows.
+- Moving a Knowledgebase to **Edit Unverified Pages** or **Edit Any Page** lets every Editor's agent write at once. Keep **Suggest Edits Only** where every change should be checked first.
 
 ## Who Can Do What
 
 | Action                                | Editor | Participant | Viewer |
 | ------------------------------------- | ------ | ----------- | ------ |
 | See what each agent may do            | Yes    | Yes         | Yes    |
-| Allow an agent to write, or stop it   | Yes    | No          | No     |
 | Change AI Editing                     | Yes    | No          | No     |
 
 </ArticleLayout>
