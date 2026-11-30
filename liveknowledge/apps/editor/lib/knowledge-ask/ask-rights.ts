@@ -1,7 +1,7 @@
 // Who may do what in Ask and Insights (docs/specs/030-knowledgebase/search-and-ask.md "Share roles",
 // insights.md "Share roles"). Asking is every signed-in role's; making pages from an answer or a gap, dismissals,
 // Always in Context and the owners' emails are a writer's (an Editor or a Participant), on the whole knowledgebase;
-// the key, the model and an agent's write are an Editor's alone. Presentation only: the api is the rule.
+// the key, the model and AI Editing are an Editor's alone. Presentation only: the api is the rule.
 import type { EditorCapabilities } from '@/lib/editor-capabilities';
 
 /** Why this session cannot ask, whatever the key: the knowledgebase is kept in this browser, or nobody is signed
@@ -21,8 +21,8 @@ export type AskRights = {
   acceptSuggestions: boolean;
   /** Add a page to Always in Context, or take one out. */
   context: boolean;
-  /** Allow a connected agent to write here, or stop it. */
-  grantAgents: boolean;
+  /** See and change AI Editing from Insights and Connect: an Editor of the whole knowledgebase, not Offline. */
+  manageAgents: boolean;
   /** Ask a conflict's owners, or remind the owners: a signed-in Editor's (the api refuses a guest). */
   emailOwners: boolean;
 };
@@ -43,7 +43,7 @@ export function askRights(input: {
     resolve: writer,
     acceptSuggestions: manager,
     context: writer,
-    grantAgents: manager,
+    manageAgents: manager,
     emailOwners: writer && !!input.accountUserId,
   };
 }

@@ -27,7 +27,7 @@ import { AiEditingChoices } from './AiEditingChoices';
 import {
   AI_EDITING_SUBTITLE,
   AI_EDITING_TITLE,
-  ALLOW_WRITING_NOTE,
+  AGENTS_NOTE,
   SAVE_FAILED,
   SAVE_REFUSED,
 } from './ai-editing-words';
@@ -157,7 +157,7 @@ export function AiEditingDialog({
           <span aria-hidden className="mt-0.5 flex shrink-0">
             <InfoIcon />
           </span>
-          {ALLOW_WRITING_NOTE}
+          {AGENTS_NOTE}
         </p>
         {failure ? (
           <Callout tone="error" size="md" role="alert">

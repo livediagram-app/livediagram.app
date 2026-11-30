@@ -6,8 +6,8 @@
 // dismissing a suggestion and Always in Context are an Editor's.
 import { useState } from 'react';
 import type { KnowledgeEmailResult, KnowledgeLikelySource } from '@liveknowledge/api-schema';
-import { BackBar, Button, EmptyState } from '@liveknowledge/ui';
-import { backToInsightsDashboard, insightsTopicLabel } from '@/lib/knowledge-ask/insights-topic';
+import { Button, EmptyState } from '@liveknowledge/ui';
+import { backToInsightsDashboard, INSIGHTS_TOPICS } from '@/lib/knowledge-ask/insights-topic';
 import { useInsightsTopic } from '@/lib/knowledge-ask/useInsightsTopic';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useEditorChrome, useEditorChromeStore } from '@/app/document/[id]/EditorContext';
@@ -42,11 +42,17 @@ import { showKnowledgeView } from '@/lib/knowledge-ask/knowledge-view';
 import { useRelativeNow } from '@/lib/relative-time';
 import { track } from '@/lib/telemetry';
 import { InsightsDashboard } from './InsightsDashboard';
-import { AgentWriteDialog } from './AgentWriteDialog';
 import { DashboardLoading } from './DashboardLoading';
-import { useAgentWrite } from './useAgentWrite';
 import { useKnowledgeOverview } from './useKnowledgeOverview';
 import { useConnectLikely } from './useConnectLikely';
+
+const INSIGHTS_ABOUT =
+  'What agents know of this knowledgebase, where they learned it and what they could not find.';
+const TO_DASHBOARD = {
+  to: 'Insights',
+  description: 'Returns to the dashboard, where you left it.',
+  onBack: backToInsightsDashboard,
+};
 
 export function InsightsView() {
   const session = useAskSession();
@@ -72,14 +78,9 @@ function Insights({ session }: { session: AskSession }) {
   const overview = state.status === 'ready' ? state.overview : null;
   const { drafting, draft } = useDraftPage(session, overview?.hasAi ?? false);
   const [adding, setAdding] = useState(false);
-  const agentWrite = useAgentWrite({
-    who,
-    documentId,
-    allowed: rights.grantAgents,
-    agents: overview?.agents ?? null,
-    refresh,
-    onFailure: toast.error,
-  });
+  // A topic's page names itself in the header, its way back to the dashboard before it (insights.md "A topic's page",
+  // Work Tracker 1543); the dashboard keeps Insights and the way out of the view.
+  const heading = topic ? INSIGHTS_TOPICS.find((t) => t.topic === topic)! : null;
 
   // The Connect view: the steps for each AI app, what a connection may do and the other ways in (mcp-connect.md).
   const connect = () => {
@@ -120,8 +121,9 @@ function Insights({ session }: { session: AskSession }) {
   return (
     <>
       <KnowledgeViewHeader
-        title="Insights"
-        about="What agents know of this knowledgebase, where they learned it and what they could not find."
+        title={heading ? heading.label : 'Insights'}
+        about={heading ? heading.about : INSIGHTS_ABOUT}
+        back={heading ? TO_DASHBOARD : undefined}
       >
         {/* Icon only on a phone, as AI Settings beside it: the top row has no room for both labels and Share
             (sweep 2026-11-21: they overlapped). */}
@@ -146,18 +148,7 @@ function Insights({ session }: { session: AskSession }) {
               description="This knowledgebase is kept in this browser, where no agent can reach it and nothing is counted. Its pages and search work as they are."
             />
           ) : state.status === 'loading' ? (
-            <>
-              {/* A topic's page keeps its way back while the read is out. */}
-              {topic ? (
-                <BackBar
-                  label="Insights"
-                  current={insightsTopicLabel(topic)}
-                  onClick={backToInsightsDashboard}
-                  gap="none"
-                />
-              ) : null}
-              <DashboardLoading />
-            </>
+            <DashboardLoading />
           ) : !overview ? (
             <Callout
               tone="error"
@@ -179,8 +170,6 @@ function Insights({ session }: { session: AskSession }) {
                 overview={overview}
                 documentId={documentId}
                 rights={rights}
-                agents={agentWrite.shown}
-                agentsBusy={agentWrite.busy}
                 busy={busy}
                 drafting={drafting}
                 canEmailOwners={canEmailOwners}
@@ -197,7 +186,6 @@ function Insights({ session }: { session: AskSession }) {
                   connect,
                   openAiSettings: openAiSettingsFrom,
                   setPeriod,
-                  askWrite: agentWrite.ask,
                   dismissConflict: (id) => {
                     if (!rights.resolve) return;
                     track('UI', 'Used', 'ConflictDismissed');
@@ -256,11 +244,6 @@ function Insights({ session }: { session: AskSession }) {
           )}
         </div>
       </div>
-      <AgentWriteDialog
-        ask={agentWrite.asking}
-        onConfirm={() => void agentWrite.confirm()}
-        onCancel={agentWrite.cancel}
-      />
       {adding && rights.context ? (
         <PagePickerDialog
           title="Add a Page to Always in Context"

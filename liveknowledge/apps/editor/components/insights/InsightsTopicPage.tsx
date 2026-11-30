@@ -1,19 +1,16 @@
 'use client';
 
-// A topic's page on Insights (docs/specs/030-knowledgebase/insights.md "A topic's page"): the BackBar to the
-// dashboard, then every card of the topic whole, with all its rows and actions. Needs Attention's page leads with
+// A topic's page on Insights (docs/specs/030-knowledgebase/insights.md "A topic's page"): every card of the topic
+// whole, with all its rows and actions. The page's name and its way back to the dashboard are the header's
+// (InsightsView, Work Tracker 1543), so the cards start at the top. Needs Attention's page leads with
 // its figure tiles, which filter the card; the others lay their cards in two columns from a laptop's width.
 import { NOT_READ_DAYS } from '@liveknowledge/knowledge';
 import { forwardRef, type ReactNode } from 'react';
-import type { KnowledgeAgent, KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
-import { BackBar, prefersReducedMotion } from '@liveknowledge/ui';
+import type { KnowledgeAiEditing, KnowledgeOverviewResponse } from '@liveknowledge/api-schema';
+import { prefersReducedMotion } from '@liveknowledge/ui';
 import type { AskRights } from '@/lib/knowledge-ask/ask-rights';
 import { dashboardFigures, type AttentionFilter } from '@/lib/knowledge-ask/dashboard-figures';
-import {
-  backToInsightsDashboard,
-  insightsTopicLabel,
-  type InsightsTopic,
-} from '@/lib/knowledge-ask/insights-topic';
+import { insightsTopicLabel, type InsightsTopic } from '@/lib/knowledge-ask/insights-topic';
 import { agentSample } from '@/lib/knowledge-ask/overview-words';
 import { AgentsSection } from './AgentsSection';
 import { AttentionTiles } from './FigureTiles';
@@ -51,8 +48,8 @@ type TopicPageProps = {
   onShow: (show: AttentionFilter) => void;
   overview: KnowledgeOverviewResponse;
   rights: AskRights;
-  agents: readonly KnowledgeAgent[];
-  agentsBusy: ReadonlySet<string>;
+  // The knowledgebase's AI Editing, live; the overview's agents are already read through it.
+  level: KnowledgeAiEditing;
   busy: ReadonlySet<string>;
   drafting: string | null;
   canEmailOwners: boolean;
@@ -73,7 +70,6 @@ export const InsightsTopicPage = forwardRef<HTMLDivElement, TopicPageProps>(
         data-insights-topic={props.topic}
         className="flex flex-col gap-4 outline-none sm:gap-5"
       >
-        <BackBar label="Insights" current={label} onClick={backToInsightsDashboard} gap="none" />
         <TopicCards {...props} />
       </div>
     );
@@ -86,8 +82,7 @@ function TopicCards({
   onShow,
   overview,
   rights,
-  agents,
-  agentsBusy,
+  level,
   busy,
   drafting,
   canEmailOwners,
@@ -188,13 +183,12 @@ function TopicCards({
     <Columns
       left={
         <AgentsSection
-          agents={agents}
-          canGrant={rights.grantAgents}
-          busy={agentsBusy}
+          agents={overview.agents}
+          level={level}
+          canChangeAiEditing={rights.manageAgents}
           now={now}
           onConnect={actions.connect}
           onOpenPage={actions.openPage}
-          onAskWrite={actions.askWrite}
         />
       }
       right={

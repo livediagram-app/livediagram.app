@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { KnowledgeAgent } from '@liveknowledge/api-schema';
 import {
+  agentAbilityChips,
   agentDoor,
   agentSample,
-  agentScopeChips,
-  agentWriteChoice,
+  agentsUnderAiEditing,
   lastSeenText,
   lastEditedText,
   moreNotListedText,
@@ -48,45 +49,41 @@ describe('what Insights says', () => {
     });
   });
 
-  it('the chips are the scopes the room answers, never a guess', () => {
-    expect(agentScopeChips({ scopes: ['read'] })).toEqual(['Reads']);
-    expect(agentScopeChips({ scopes: ['read', 'suggest'] })).toEqual(['Reads', 'Suggests Edits']);
-    expect(agentScopeChips({ scopes: ['read', 'suggest', 'write'] })).toEqual([
+  // AI Editing is the one control (Work Tracker 1542): the chips read the scopes through the level.
+  it('the chips are the scopes the room answers, read through AI Editing', () => {
+    const editor: Pick<KnowledgeAgent, 'scopes'> = { scopes: ['read', 'suggest', 'write'] };
+    expect(agentAbilityChips(editor, 'suggest')).toEqual(['Reads', 'Suggests Edits']);
+    expect(agentAbilityChips(editor, 'unverified')).toEqual([
       'Reads',
       'Suggests Edits',
-      'Writes',
+      'Edits Unverified Pages',
     ]);
+    expect(agentAbilityChips(editor, 'any')).toEqual(['Reads', 'Suggests Edits', 'Edits Any Page']);
+    // A Participant's connection suggests at every level; a read-only or a Viewer's reads.
+    expect(agentAbilityChips({ scopes: ['read', 'suggest'] }, 'any')).toEqual([
+      'Reads',
+      'Suggests Edits',
+    ]);
+    expect(agentAbilityChips({ scopes: ['read'] }, 'any')).toEqual(['Reads']);
     // Known only by its reads: it reads.
-    expect(agentScopeChips({})).toEqual(['Reads']);
+    expect(agentAbilityChips({}, 'any')).toEqual(['Reads']);
   });
 
-  it('what an Editor may change about a connection’s writing', () => {
-    const base = { tokenId: 't1', canHoldWrite: true };
-    expect(agentWriteChoice({ ...base, scopes: ['read', 'suggest'] })).toEqual({
-      kind: 'allow',
-      tokenId: 't1',
-    });
-    expect(agentWriteChoice({ ...base, scopes: ['read', 'suggest', 'write'] })).toEqual({
-      kind: 'stop',
-      tokenId: 't1',
-    });
-    // No token id in the read (not an Editor), or an agent known only by its reads: nothing, and no reason.
-    expect(agentWriteChoice({ scopes: ['read', 'suggest'], canHoldWrite: true })).toEqual({
-      kind: 'none',
-      why: null,
-    });
-    expect(agentWriteChoice({ tokenId: 't1' })).toEqual({ kind: 'none', why: null });
-    const participant = agentWriteChoice({
-      ...base,
-      canHoldWrite: false,
-      scopes: ['read', 'suggest'],
-    });
-    expect(participant).toMatchObject({
-      kind: 'none',
-      why: expect.stringContaining('not an Editor'),
-    });
-    const readOnly = agentWriteChoice({ ...base, canHoldWrite: false, scopes: ['read'] });
-    expect(readOnly).toMatchObject({ kind: 'none', why: expect.stringContaining('read-only') });
+  it('takes write off every agent under Suggest Edits Only, and leaves them be otherwise', () => {
+    const agents: KnowledgeAgent[] = [
+      { id: 'a', name: 'A', scopes: ['read', 'suggest', 'write'], readsThisWeek: 0, topPages: [] },
+      { id: 'b', name: 'B', scopes: ['read', 'suggest'], readsThisWeek: 0, topPages: [] },
+      { id: 'c', name: 'C', readsThisWeek: 0, topPages: [] },
+    ];
+    expect(agentsUnderAiEditing(agents, 'unverified')).toBe(agents);
+    const held = agentsUnderAiEditing(agents, 'suggest');
+    expect(held.map((a) => a.scopes ?? null)).toEqual([
+      ['read', 'suggest'],
+      ['read', 'suggest'],
+      null,
+    ]);
+    // An agent that never wrote is the same object.
+    expect(held[1]).toBe(agents[1]);
   });
 
   it('when a connection was last seen, by the day', () => {

@@ -33,8 +33,8 @@ async function tallPicture(page: Page): Promise<Buffer> {
 }
 
 /**
- * An agent's token for `who`, allowed to write in the knowledgebase: an Editor's Allow Writing grants the scope, and
- * AI Editing at Edit Unverified Pages lets it change these never-verified pages (ai-editing.md: the lower of the two).
+ * An agent's token for `who`, an Editor, that writes in the knowledgebase: AI Editing at Edit Unverified Pages lets
+ * it change these never-verified pages, with nothing granted to the token (ai-editing.md, Work Tracker 1542).
  */
 async function writingAgent(page: Page, who: Person, id: string): Promise<Record<string, string>> {
   const level = await page.request.put(`/api/documents/${id}/knowledge-settings`, {
@@ -47,11 +47,6 @@ async function writingAgent(page: Page, who: Person, id: string): Promise<Record
   });
   expect(minted.ok()).toBe(true);
   const token = (await minted.json()) as { id: string; secret: string };
-  const granted = await page.request.put(`/api/documents/${id}/agents/${token.id}/scopes`, {
-    headers: await asPerson(page, who, id),
-    data: { scopes: ['read', 'suggest', 'write'] },
-  });
-  expect(granted.ok()).toBe(true);
   return {
     Authorization: `Bearer ${token.secret}`,
     'X-Liveknowledge-Agent': 'Coding Agent',

@@ -13,11 +13,11 @@ import {
   lucideHeartPulse,
   lucideKey,
   lucideLayers,
-  lucideLock,
   lucideMail,
   lucidePencilLine,
   lucidePlus,
   lucideScale,
+  lucideShieldCheck,
   lucideSquareCode,
   lucideWorkflow,
   lucideX,
@@ -44,7 +44,7 @@ export const SuggestionSmallIcon = lucideGlyph(lucideGitPullRequest, 14);
 export const AddIcon = lucideGlyph(lucidePlus, 14);
 export const DismissIcon = lucideGlyph(lucideX, 16);
 export const MoreIcon = lucideGlyph(lucideEllipsis, 16);
-export const AllowWritingIcon = lucideGlyph(lucidePencilLine, 14);
-export const StopWritingIcon = lucideGlyph(lucideLock, 14);
+export const WriteIcon = lucideGlyph(lucidePencilLine, 14);
+export const AiEditingSmallIcon = lucideGlyph(lucideShieldCheck, 16);
 export const MailIcon = lucideGlyph(lucideMail, 14);
 export const RemindIcon = lucideGlyph(lucideBell, 14);
