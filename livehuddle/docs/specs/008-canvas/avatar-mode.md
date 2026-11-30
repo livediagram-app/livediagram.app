@@ -147,8 +147,8 @@ preview card's 3D character, and held the Status flyout at low contrast for abou
     model more like me"): the five [builds](#build), Skinny to Large, five to a row, each tile your whole character
     in that build. Its tagline: "How broad your character is, from Skinny to Large."
   - **Skin** (owner, 2026-11-30: "I should be able to choose "Skin" color as a walk category"): the ten
-    [skin tones](#skin), lightest first, five to a row, each tile cropped to your character's head in that
-    tone, named by its number (Tone 1 to Tone 10). Its tagline: "Your character's skin tone, light to deep."
+    [skin tones](#skin), lightest first, as colour swatches like Hair Colour's, in two even rows of five, each named
+    by its number (Tone 1 to Tone 10); pointing at one tries it on in the preview card. Its tagline: "Your character's skin tone, light to deep."
   - **Status**: cards four to a row (two on a phone), **None** then the statuses in three named groups, **Availability**,
     **Activity** and **Mood**, each card its dot before its name, and its short line under them ([Status](#status)). Under
     them, **Sound** holds the **Jukebox Music** switch (your own switch for every jukebox,
@@ -963,7 +963,8 @@ an Avatar button becomes one that does (`walkEntrance` in `apps/editor/lib/walk-
   changing to that tab, or a Spaces template landing on an empty tab from the start screen), the editor enters Avatar
   mode. Once per tab per visit: leaving the mode, then coming back to the tab, does not put you back in it. A reload
   is a new visit, except for a tab you left walking: that stays left for the rest of the browser tab's session, so a
-  reload mid-edit keeps you in Edit (QA 2026-11-29: every reload while building put the editor back in Walk). A new
+  reload mid-edit keeps you in Edit (QA 2026-11-29: every reload while building put the editor back in Walk). Going
+  back to Walk on that tab takes it off again, so a reload then opens walking (QA 2026-11-30). A new
   browser tab, or blocked storage, opens walking as before.
 - **Where.** On the tab's pad when it has one ([Entering on a pad](#entering-on-a-pad)); otherwise just below its
   first Avatar button in the tab's element order, as a press of it would ([Entering from a button](#entering-from-a-button)),

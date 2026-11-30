@@ -49,6 +49,15 @@ describe('useOpenWalking', () => {
     expect(other.openWalking).toHaveBeenCalledOnce();
   });
 
+  it('opens walking after a reload once you went back to Walk on the tab', () => {
+    const first = setup({ walking: false });
+    first.rerender({ walking: true });
+    first.rerender({ walking: false });
+    first.rerender({ walking: true });
+    first.unmount();
+    expect(setup().openWalking).toHaveBeenCalledOnce();
+  });
+
   it('opens a tab with a Walk In button walking, starting below the button', () => {
     const { result, openWalking } = setup();
     expect(openWalking).toHaveBeenCalledOnce();

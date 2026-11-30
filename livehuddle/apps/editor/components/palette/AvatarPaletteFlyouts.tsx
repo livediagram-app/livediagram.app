@@ -345,7 +345,8 @@ function SkinBody({ a }: { a: AvatarPaletteActions }) {
   return (
     <section aria-label="Skin Tone">
       <FlyoutGroupTitle>Skin Tone</FlyoutGroupTitle>
-      <ul className="flex flex-wrap gap-1.5">
+      {/* Two even rows of five: wrapped freely, nine fit and the deepest tone sat alone on a row (QA 2026-11-30). */}
+      <ul className="grid w-fit grid-cols-5 gap-1.5">
         {AVATAR_SKIN_TONES.map((t) => (
           <li key={t.id} className="flex">
             <ColourSwatch
