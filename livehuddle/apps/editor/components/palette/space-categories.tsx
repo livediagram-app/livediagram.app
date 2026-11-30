@@ -88,8 +88,8 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'home',
     label: 'Home',
     description:
-      'The rooms of a home: a lounge with a Lounge Sofa, a bean bag, a reading nook, a bed, a fireplace, lamps, a fish tank and a pet bed; a kitchen; a bathroom; and a gym corner with a treadmill and a weight bench.',
-    tagline: 'A lounge, a kitchen, a bathroom and a gym.',
+      'The rooms of a home: a lounge with a Lounge Sofa, a bean bag, a reading nook, a bed, a fireplace, lamps, a fish tank and a pet bed; a kitchen; a bathroom; a gym corner with a treadmill and a weight bench; and care for a ward: a hospital bed, a bedside cabinet, a privacy curtain, a drip stand and a wheelchair.',
+    tagline: 'A lounge, a kitchen, a bathroom, a gym and care.',
     icon: lucide(lucideHouse),
   },
   {

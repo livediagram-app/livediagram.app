@@ -175,6 +175,11 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'reception-desk': 'Reception desk',
   // The Bed (docs/specs/009-elements/bed.md).
   bed: 'Bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  'bedside-cabinet': 'Bedside cabinet',
+  'privacy-curtain': 'Privacy curtain',
+  'drip-stand': 'Drip stand',
+  wheelchair: 'Wheelchair',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall': 'Calendar wall',
   'suggestion-box': 'Suggestion box',

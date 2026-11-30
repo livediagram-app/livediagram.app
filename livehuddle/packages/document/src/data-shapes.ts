@@ -8,6 +8,7 @@
 import type { ShapeKind } from './index';
 import { isGatheringShape } from './gathering-kinds';
 import { isTeamUtilityShape } from './team-utility-kinds';
+import { isCareShape } from './care-kinds';
 import { isWhiteboardShape } from './whiteboard-kinds';
 
 // The "self-drawing" shape kinds: the sticker and the Space pieces. They render their own bespoke
@@ -111,6 +112,8 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'reception-desk' ||
     // The Bed (docs/specs/009-elements/bed.md).
     kind === 'bed' ||
+    // The care pieces (docs/specs/009-elements/care-pieces.md) have nothing to write on.
+    isCareShape(kind) ||
     // The team pieces (docs/specs/009-elements/team-pieces.md).
     kind === 'calendar-wall' ||
     kind === 'suggestion-box' ||

@@ -99,6 +99,17 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
     },
     // The owner (2026-11-30): "Combine Gym into Home as a sub category".
     { name: 'Gym', tiles: ['tools:treadmill', 'tools:weight-bench'] },
+    // The care pieces (docs/specs/009-elements/care-pieces.md): a ward's or a care home's, after the Gym.
+    {
+      name: 'Care',
+      tiles: [
+        'tools:hospital-bed',
+        'tools:bedside-cabinet',
+        'tools:privacy-curtain',
+        'tools:drip-stand',
+        'tools:wheelchair',
+      ],
+    },
   ],
   // The street (owner, 2026-11-30: "split Street from Garden"): what moves along it, then where people park.
   'collab-street': [

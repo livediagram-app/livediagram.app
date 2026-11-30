@@ -275,6 +275,12 @@ const OFFICE_FOOTPRINT: Partial<Record<string, GridFraction>> = {
   signpost: { x0: 50 / 120, x1: 70 / 120, y0: 126 / 144, y1: 138 / 144 },
   // livehuddle's Easel Whiteboard (its whiteboard.md): the A-frame's feet.
   'whiteboard-easel': { x0: 6 / 128, x1: 122 / 128, y0: 140 / 156, y1: 154 / 156 },
+  // livehuddle's care pieces (its care-pieces.md "Walking"): the cabinet, the curtain's run along the floor, the drip
+  // stand's wheeled base (the pole and bag above never block) and the wheelchair's wheels and seat.
+  'bedside-cabinet': { x0: 3 / 48, x1: 45 / 48, y0: 34 / 64, y1: 62 / 64 },
+  'privacy-curtain': { x0: 0, x1: 1, y0: 112 / 128, y1: 124 / 128 },
+  'drip-stand': { x0: 6 / 40, x1: 34 / 40, y0: 122 / 136, y1: 134 / 136 },
+  wheelchair: { x0: 4 / 64, x1: 60 / 64, y0: 20 / 72, y1: 70 / 72 },
 };
 
 /**
@@ -320,6 +326,11 @@ export const OFFICE_FOOTPRINT_TURNED: Partial<
   // The workday pieces (workday-pieces.md). The reception desk on its side: its counter and the work top behind it,
   // from the foot of its far end to the foot of its near one; from behind it stands on the same ground as from the front.
   'reception-desk': { side: { x0: 4 / 112, x1: 84 / 112, y0: 44 / 200, y1: 194 / 200 } },
+  // The care pieces (care-pieces.md): on its side the cabinet's depth across, the curtain's run down the canvas and the
+  // wheelchair's length from its push handles to its footplates.
+  'bedside-cabinet': { side: { x0: 6 / 64, x1: 58 / 64, y0: 30 / 48, y1: 46 / 48 } },
+  'privacy-curtain': { side: { x0: 52 / 128, x1: 76 / 128, y0: 8 / 176, y1: 170 / 176 } },
+  wheelchair: { side: { x0: 6 / 72, x1: 66 / 72, y0: 34 / 64, y1: 62 / 64 } },
 };
 
 /** A piece's footprint as fractions of the drawing its facing shows, or undefined for a piece that does not block. */

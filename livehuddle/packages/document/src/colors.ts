@@ -30,6 +30,7 @@ import { RIVER_FILL, RIVER_FILL_DARK } from './river-fill';
 import { isSeatingShape } from './seating';
 import { GATHERING_KINDS } from './gathering-kinds';
 import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { CARE_KINDS } from './care-kinds';
 import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 
 // Per-type default padding bucket (was beside the Padding type).
@@ -495,6 +496,8 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'reception-desk',
   // The Bed (docs/specs/009-elements/bed.md).
   'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_KINDS,
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',

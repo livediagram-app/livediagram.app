@@ -125,7 +125,15 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'nap-pod': 'nap pod sleep rest quiet focus lounger cocoon recharge wellbeing heads down',
   'cubicle-divider':
     'cubicle divider partition screen separator privacy panel office open plan desk',
-  bed: 'bed single double sleep lie down rest bedroom suite hotel cabin lodge home duvet pillow',
+  bed: 'bed single double hospital bed ward patient sleep lie down rest bedroom suite hotel cabin lodge home duvet pillow',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  'bedside-cabinet':
+    'bedside cabinet locker table nightstand bedside table hospital ward patient care home drawer',
+  'privacy-curtain':
+    'privacy curtain screen cubicle curtain ward hospital patient bed clinic divider drape',
+  'drip-stand':
+    'drip stand iv pole infusion drip bag saline pump hospital ward patient nurse clinic',
+  wheelchair: 'wheelchair wheel chair hospital ward patient care accessible mobility nurse clinic',
   treadmill: 'treadmill running machine gym fitness exercise run walk break wellbeing',
   'weight-bench':
     'weight bench weights barbell dumbbells gym fitness lift exercise break wellbeing',

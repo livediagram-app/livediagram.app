@@ -60,6 +60,7 @@ import {
 } from './svg-render-office-art';
 import { GATHERING_KINDS } from './gathering-kinds';
 import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { CARE_KINDS } from './care-kinds';
 import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 import { whiteboardAreaSvg } from './office-whiteboard';
 
@@ -186,6 +187,8 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'reception-desk',
   // The Bed (docs/specs/009-elements/bed.md).
   'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_KINDS,
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',
@@ -356,6 +359,10 @@ export function svgBehaviourFace(
     case 'pet-bed':
     case 'reception-desk':
     case 'bed':
+    case 'bedside-cabinet':
+    case 'privacy-curtain':
+    case 'drip-stand':
+    case 'wheelchair':
     case 'calendar-wall':
     case 'suggestion-box':
     case 'signpost':

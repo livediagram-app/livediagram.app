@@ -31,6 +31,8 @@ import { OFFICE_VENUE_ART } from './office-venue';
 import { OFFICE_WORKDAY_ART } from './office-workday';
 import { OFFICE_BED_ART } from './office-bed';
 import { OFFICE_LOUNGE_SOFA_ART } from './office-lounge-sofa';
+import { CARE_KINDS, type CareKind } from './care-kinds';
+import { OFFICE_CARE_ART } from './office-care';
 import { WAYFINDING_ART } from './office-wayfinding';
 import { OFFICE_TEAM_ART } from './office-team';
 import { OFFICE_TRANSPORT_ART } from './office-transport';
@@ -153,6 +155,8 @@ export type OfficeKind =
   | 'reception-desk'
   // The Bed (docs/specs/009-elements/bed.md).
   | 'bed'
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  | CareKind
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   | 'calendar-wall'
   | 'suggestion-box'
@@ -264,6 +268,7 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'pet-bed',
   'reception-desk',
   'bed',
+  ...CARE_KINDS,
   'calendar-wall',
   'suggestion-box',
   'signpost',
@@ -366,6 +371,7 @@ export const OFFICE_ART: Record<GridOfficeKind, FurnitureArt> = {
   ...OFFICE_WORKDAY_ART,
   ...OFFICE_BED_ART,
   ...OFFICE_LOUNGE_SOFA_ART,
+  ...OFFICE_CARE_ART,
   ...WAYFINDING_ART,
   ...OFFICE_TEAM_ART,
   ...OFFICE_GATHERING_ART,

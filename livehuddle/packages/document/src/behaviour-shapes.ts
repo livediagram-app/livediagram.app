@@ -16,6 +16,7 @@ import { isSeatingShape } from './seating';
 import type { ShapeKind } from './index';
 import { GATHERING_KINDS } from './gathering-kinds';
 import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { CARE_KINDS } from './care-kinds';
 import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 
 // Every kind the palette's Behaviours category can place.
@@ -122,6 +123,8 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'reception-desk',
   // The Bed (docs/specs/009-elements/bed.md).
   'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_KINDS,
   // The team pieces (docs/specs/009-elements/team-pieces.md). Read, posted in, pressed to walk, looked at.
   'calendar-wall',
   'suggestion-box',

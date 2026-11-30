@@ -7,6 +7,7 @@
 import { mix, type Rgb } from '../mesh-builder';
 import { pillow, type PillowStep } from './pillow';
 import type { Builder, ModelContext, ModelTable } from './kit';
+import { hospitalBedModel } from './bed-hospital';
 
 /** The bed's own colours (D312): the duvet and the white of its sheets and pillows. */
 const DUVET = 0x8fa8c8;
@@ -51,7 +52,13 @@ function slab(
 }
 
 /** The Bed's model, for its box and its type. */
-export function bedModel(m: Builder, { f, t, variant }: ModelContext): void {
+export function bedModel(m: Builder, c: ModelContext): void {
+  // The Hospital Bed (care-pieces.md) is built by its own module: raised on castors, with its side rails.
+  if (c.variant === 'hospital') {
+    hospitalBedModel(m, c);
+    return;
+  }
+  const { f, t, variant } = c;
   const W = f.W;
   const D = f.D;
   const x0 = -W / 2;

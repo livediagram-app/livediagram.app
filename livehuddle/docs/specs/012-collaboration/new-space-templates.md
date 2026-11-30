@@ -248,7 +248,8 @@ wait in Reception, then through to the ward where the nurses keep the station an
 
 **Who needs it**: clinical teams (a ward's nurses and doctors, a clinic's staff) who meet for handover, ward rounds and
 teaching, and the medical and nursing schools that train them; also any team that wants to role-play a patient's
-journey. Its Patient Rooms hold the [Bed](../009-elements/bed.md) in the place it reads at once.
+journey. Its Patient Rooms hold the [care pieces](../009-elements/care-pieces.md) (a Hospital Bed with its Bedside
+Cabinet, Privacy Curtain and Drip Stand) in the place they read at once.
 
 **Why Venues**: a hospital is a building of rooms with beds to host people in, as the Hotel and Suites is, and it is
 built as a Venue's site: every room closed with one Door, a Room Sign by it, the Directory at the gate in the plan's
@@ -259,16 +260,18 @@ category shows.
 
 - **Reception**, in the middle of the bottom row, its front door on the plan's middle: a waiting area of six chairs in
   two rows (an aisle between) facing a **Screen** on the wall, a **Floor Lamp** and a **Fish Tank**; the front desk
-  (a Reception Desk) facing the way in; a coffee bar (a Bar, four Bar Stools, a Coffee Machine on the bar); a **Water
-  Cooler**, a **Vending Machine**, plants and a second **Floor Lamp**. Its back door, on the same line as the front,
+  (a Reception Desk) facing the way in; a coffee point behind it (two **Kitchen Counters** along the back wall with
+  the Coffee Machine on one; no Bar, whose shelves of bottles have no place in a hospital); a **Wheelchair** waiting by
+  the way in; a **Water Cooler**, a **Vending Machine**, plants and a second **Floor Lamp**. Its back door, on the same line as the front,
   opens onto the Main Corridor.
 - **Main Corridor**, the ward's spine across the building, every other room opening onto it: the **Nurses' Station**
   in its middle (a Reception Desk facing the way in, a Monitor **Screen** and a **Notice Board** of the ward's notes on
-  the wall behind it), a **Clock**, a **Water Cooler**, three **Floor Lamps** and a plant at each end, every piece clear
-  of every door.
+  the wall behind it), a **Clock**, a **Water Cooler**, three **Floor Lamps**, a **Wheelchair** parked against the wall
+  and a plant at each end, every piece clear of every door.
 - **Patient Room 1** to **Patient Room 4**, along the corridor's top side, each with a window in its outside wall: a
-  Single **Bed** with its headboard on the back wall, a **Floor Lamp** at its head for the bedside light, a visitor's
-  chair drawn up beside it, a **Washbasin**, a **Clock** and a plant.
+  **Hospital Bed** with its head on the back wall, a **Privacy Curtain** drawn along its left side, a **Drip Stand** at
+  its head between them, a **Bedside Cabinet** at its right, a visitor's chair an aisle beyond it, a **Floor Lamp** on
+  the side wall past the curtain's end, a **Washbasin**, a **Clock** and a plant.
 - **Restrooms**, at the end of the patient row: two **Toilet Cubicles**, two **Washbasins** and a **Hand Dryer**.
 - **Consultation Room**, left of the Reception: a doctor's **Desk** with a **Desk Lamp** and a Monitor **Screen** on
   the wall behind it, two chairs drawn up to its front, an examination couch (a Single **Bed** along the side wall), a
@@ -289,10 +292,14 @@ take your break), two each (`template-notes.ts`).
 **Arrival**: the Reception, between the waiting area and the front desk, the Main Corridor's door and the Nurses'
 Station ahead.
 
-**Not built, no piece for it yet**: a hospital bed (raised, with rails, on wheels), a bedside cabinet, a privacy
-curtain round a bed, a drip stand, a wheelchair and an ambulance. The Hospital uses the Single Bed, a Floor Lamp for
-the bedside light, and no curtain; when those pieces come, the Patient Rooms take them first. No Elevator: the
-Hospital is one floor, and a lift with nowhere to go is a lie.
+**Its own pieces**: the [care pieces](../009-elements/care-pieces.md) (2026-11-30), built for it: the Hospital Bed,
+the Bedside Cabinet, the Privacy Curtain, the Drip Stand and the Wheelchair.
+
+**No bar**: unlike every other site (Campus and Venues each promise a bar), the Hospital has none: its Reception has a
+coffee point instead (the owner's note, 2026-11-30: a Bar's shelves of liquor bottles are wrong for a hospital).
+
+**Not built, no piece for it yet**: an ambulance. No Elevator: the Hospital is one floor, and a lift with nowhere to
+go is a lie.
 
 ## What each new template brings with it
 

@@ -57,6 +57,8 @@ const NARROW_FOOT: Record<string, number> = {
   'garden-umbrella': 0.1,
   'coat-rack': 0.3,
   'umbrella-stand': 0.6,
+  // The Drip Stand's wheeled base (care-pieces.md) under its pole.
+  'drip-stand': 0.5,
   signpost: 0.2,
   'room-sign': 0.2,
 };

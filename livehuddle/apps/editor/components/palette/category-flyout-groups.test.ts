@@ -109,7 +109,7 @@ describe('a flyout’s groups', () => {
   });
 
   // The owner (2026-11-30): Home "including sub sections for Lounge, Kitchen, Bathroom".
-  it('splits Home into Lounge, Kitchen, Bathroom and Gym', () => {
+  it('splits Home into Lounge, Kitchen, Bathroom, Gym and Care', () => {
     const groups = flyoutGroups('collab-home', tiles('collab-home'));
     expect(groups.map((g) => [g.title, g.tiles.map((t) => t.id)])).toEqual([
       [
@@ -141,6 +141,16 @@ describe('a flyout’s groups', () => {
         ['tools:restroom', 'tools:toilet-cubicle', 'tools:washbasin', 'tools:hand-dryer'],
       ],
       ['Gym', ['tools:treadmill', 'tools:weight-bench']],
+      [
+        'Care',
+        [
+          'tools:hospital-bed',
+          'tools:bedside-cabinet',
+          'tools:privacy-curtain',
+          'tools:drip-stand',
+          'tools:wheelchair',
+        ],
+      ],
     ]);
   });
 

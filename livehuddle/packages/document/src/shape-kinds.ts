@@ -117,6 +117,11 @@ export const SHAPE_KINDS = new Set<string>([
   'reception-desk',
   // The Bed (docs/specs/009-elements/bed.md).
   'bed',
+  // The care pieces (care-pieces.md): CARE_KINDS, kept here as literals (this module is a LEAF).
+  'bedside-cabinet',
+  'privacy-curtain',
+  'drip-stand',
+  'wheelchair',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',

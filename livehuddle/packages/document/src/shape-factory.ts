@@ -20,6 +20,7 @@ import type { ShapeElement, ShapeKind } from './index';
 import { GATHERING_SIZE, isGatheringShape } from './gathering-kinds';
 import { WHITEBOARD_SIZE, isWhiteboardShape } from './whiteboard-kinds';
 import { TEAM_UTILITY_SIZE, isTeamUtilityShape } from './team-utility-kinds';
+import { CARE_SIZE, isCareShape } from './care-kinds';
 
 // --- Factories -------------------------------------------------------------
 
@@ -165,6 +166,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   'reception-desk': { width: 200, height: 112 },
   // The Bed (docs/specs/009-elements/bed.md, D310): the Single's size.
   bed: { width: 112, height: 184 },
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_SIZE,
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall': { width: 200, height: 160 },
   'suggestion-box': { width: 64, height: 112 },
@@ -406,6 +409,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'pet-bed' ||
       kind === 'reception-desk' ||
       kind === 'bed' ||
+      isCareShape(kind) ||
       kind === 'calendar-wall' ||
       kind === 'suggestion-box' ||
       kind === 'signpost' ||

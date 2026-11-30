@@ -46,15 +46,16 @@ a drawing of its own.
 
 Every piece below takes a facing: its tile in the palette, its piece on the canvas, its seats and its footprint.
 
-| Group                | Pieces                                                                                                            |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Seats                | Chair, Desk, Sofa, Meeting Table, Bench, Picnic Table, Hammock, Bean Bag, Reading Nook                            |
-| The pod and the bar  | Office Pod, Bar, Bar Stool, Drinks Cabinet, Drinks Fridge                                                         |
-| Office               | Bookshelf, Printer, Copier, Lockers, Reception Desk, Hot Desk, Standing Desk, Phone Booth                         |
-| Kitchen              | Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle           |
-| Restroom             | Toilet Cubicle, Washbasin                                                                                         |
-| Play and rest        | Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Arcade Machine, Fireplace, Nap Pod, Treadmill, Weight Bench |
-| Venue and wayfinding | Podium, Car Park, Bike Rack, Stairs, Suggestion Box, Rug, Road ([Road](road.md): turns as the Rug does)           |
+| Group                | Pieces                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Seats                | Chair, Desk, Sofa, Meeting Table, Bench, Picnic Table, Hammock, Bean Bag, Reading Nook                                      |
+| The pod and the bar  | Office Pod, Bar, Bar Stool, Drinks Cabinet, Drinks Fridge                                                                   |
+| Office               | Bookshelf, Printer, Copier, Lockers, Reception Desk, Hot Desk, Standing Desk, Phone Booth                                   |
+| Kitchen              | Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                     |
+| Restroom             | Toilet Cubicle, Washbasin                                                                                                   |
+| Care                 | Bed (every type, the Hospital Bed among them), Bedside Cabinet, Privacy Curtain, Wheelchair ([Care pieces](care-pieces.md)) |
+| Play and rest        | Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Arcade Machine, Fireplace, Nap Pod, Treadmill, Weight Bench           |
+| Venue and wayfinding | Podium, Car Park, Bike Rack, Stairs, Suggestion Box, Rug, Road ([Road](road.md): turns as the Rug does)                     |
 
 A Screen of type [TV](screen-and-room-sign.md#tv) also turns, as the Rug does (its box's sides swap about its middle),
 though no other Screen does: the rest hang on their wall.
@@ -62,7 +63,7 @@ though no other Screen does: the rest hang on their wall.
 **What does not turn**, and shows no Rotate buttons:
 
 - **Pieces that read the same from every side**: Plant, Outdoor Plant, Tree, Campfire, Fountain, Garden Umbrella,
-  Pillar, Column, Umbrella Stand, Coat Rack, Pet Bed, Floor Lamp, Table Lamp, Desk Lamp.
+  Pillar, Column, Umbrella Stand, Coat Rack, Pet Bed, Floor Lamp, Table Lamp, Desk Lamp, Drip Stand.
 - **Pieces that hang on the back wall**, the one wall the camera sees face on: Notice Board, Clock, Dartboard,
   Calendar Wall, Team Photo Wall, Hand Dryer, Stage Curtains and the Elevator. On a side wall they would be seen edge
   on, their faces gone.

@@ -32,6 +32,8 @@ export const STANDS_AGAINST_A_WALL: ReadonlySet<string> = new Set([
   'phone-booth',
   // The Bed (docs/specs/009-elements/bed.md "A wall piece"): its headboard against a wall.
   'bed',
+  // The Bedside Cabinet (docs/specs/009-elements/care-pieces.md) stands beside its bed, its back on the wall.
+  'bedside-cabinet',
 ]);
 
 // Pieces whose 3D model stands on part of its box but which keep no walk footprint (a seat's model fills its box

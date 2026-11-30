@@ -59,6 +59,12 @@ describe('the Space categories’ groups', () => {
       '|',
       'tools:treadmill',
       'tools:weight-bench',
+      '|',
+      'tools:hospital-bed',
+      'tools:bedside-cabinet',
+      'tools:privacy-curtain',
+      'tools:drip-stand',
+      'tools:wheelchair',
     ]);
   });
 

@@ -275,6 +275,9 @@ export const SIDE_IS_ELEVATION: ReadonlySet<string> = new Set([
   'reading-nook',
   'kettle',
   'washbasin',
+  // The care pieces (care-pieces.md): the cabinet's and the wheelchair's sides are drawn standing.
+  'bedside-cabinet',
+  'wheelchair',
   'podium',
   'nap-pod',
   'treadmill',
