@@ -117,6 +117,13 @@ one seat is stood at, as a Standing Desk's is ([Workday pieces](workday-pieces.m
 - **Car Park**: a strip of tarmac with a kerb along its back and three bays marked in white: a red car parked in the
   left bay, a blue one in the right, nose to the viewer (bonnet, windscreen, headlights, a number plate, wheels), and
   the middle bay empty with its wheel stop. Placed side by side, car parks make a longer row.
+- **Life size** (the owner, 2026-11-30: "Car Park is not lifesize cars like on the road, fix"): a parked car is the
+  very car that drives on a [Road](road.md), 48 canvas px across and 92 nose to tail (`CAR_WIDTH`, `CAR_LENGTH`, one
+  constant both read), so it is never a toy beside a moving car or a person. Its tail is up to the kerb and its nose
+  reaches the front of the piece, the bays painted that long. The piece keeps its 240 × 128 box and its three bays (a
+  76 px bay fits the car with room either side), so a Car Park already placed shows the bigger cars with no change to
+  its data and grows into nothing round it. In Real 3D both cars are the road's car; on the flat canvas the side-on
+  cars are that long, and the nose-on and tail-on cars, drawn as the car's front or back, keep their width.
 - **Bike Rack**: a concrete pad with two steel hoop stands, a red bike and a teal bike each locked to one, side on
   (two wheels with spokes, a frame, a saddle and handlebars).
 - **Turned** ([Turning furniture](furniture-facing.md)): from behind, the Car Park's kerb runs along its near edge and

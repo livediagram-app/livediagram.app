@@ -693,6 +693,19 @@ the pointer).
   you zoomed while seated (that zoom holds). No Screen in your room ahead of you: the view stays as it is. Your room is
   the Screen's room as the Screen itself works it out (who is inside, from presence). `seatedScreenFrame` and
   `screenAhead` (lib/office/seated-screen-frame.ts), run by `useSeatedScreenFrame`.
+- **Settling into a seat brings you a little closer** (the owner, 2026-11-30: "When sitting zoom in a bit more -
+  smoothly, then zoom back out to my previous zoom when getting up from the chair (only do it if i stay seated for 10
+  seconds or more)"). Once you have sat in a seat for 10 seconds, the view eases in by a quarter (your zoom × 1.25,
+  never past 300%) over about a second, centred on you. Standing up after that eases back out to the exact zoom you
+  had when you sat down, centred on you as the walk carries on. Getting up within the 10 seconds changes nothing. Your
+  own zoom wins: zooming by hand while seated (before the 10 seconds, or after the ease in) leaves the view to you, no
+  ease in and no snap back. Moving seat to seat keeps the zoom you had before the first. Other cameras win too, and the
+  seat zoom skips: a seat facing a Screen (that frame above), a table game's seat (its own camera, the Ping-Pong
+  Table's and the Chess Table's), and following someone ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)).
+  A seat you stand in (a Podium, a Treadmill, a Standing Desk) is no sit. It is your view only: nothing is sent, and
+  nobody else's view moves. Reduced motion makes both changes instant. The same in 2D and Real 3D (both are the one
+  view's zoom). `SEAT_ZOOM` and `seatZoomView` (lib/office/seat-zoom.ts), run by `useSeatZoom`; the 10 s wait is one
+  timer per sit, and the ease is the shared `glideViewport` (no new render per frame beyond any zoom's).
 - **Fit centres you at 180%.** Fit (clicking the zoom percentage, the zoom menu's Fit to screen, the command palette's
   Fit) goes back to 180% (`SPACE_3D_ZOOM`, less on a small screen: `walkingZoom`, [3D view](3d-view.md) "Always on")
   with the character in the middle, instead of framing the whole tab.

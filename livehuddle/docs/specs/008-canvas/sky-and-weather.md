@@ -46,7 +46,12 @@ hold a tab at one time of day or one weather in [Space Settings](../011-theme/sp
   pool of light falls on the floor, the ground or the desk under it, brightest at night. The light adds to what is
   under it (it brightens the floor rather than painting over it), strongest on the night ground outdoors and still
   clear on a lit room's floor; by day it is off. The Street Lamp is the measure for outdoor lights. A Lantern's candle
-  and a Garden Torch's flame flicker, steady under reduced motion. Each Window's outside face glows warm, so a
+  and a Garden Torch's flame flicker, steady under reduced motion. A **fire lights the dark too** (the owner,
+  2026-11-30: "Bonfire element seems to emit no light in the dark"): a Campfire glows from its flames with a warm
+  halo and a wide pool on the ground round it, wider than a Garden Torch's, so the grass, the people sitting round it
+  and the benches near it are lit within a few metres, fading with distance; a Fireplace's light falls on the floor
+  in front of its hearth. Both flicker with their flames (steady under reduced motion) and, like every lamp, are off
+  by day. Each Window's outside face glows warm, so a
   building at night shows its lit windows. Still no light is added to the scene: the glow is drawn, so a hundred lamps
   cost three draws.
 - **Slow by nature**: the light is worked out again at most every 20 seconds, and never wakes the frame loop.
