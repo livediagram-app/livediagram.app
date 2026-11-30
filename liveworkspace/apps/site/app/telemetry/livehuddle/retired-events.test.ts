@@ -64,12 +64,12 @@ describe('isRetiredEvent', () => {
     expect(isRetiredEvent('UI', 'Opened', 'SendToPlan')).toBe(false);
   });
 
-  // Work Tracker #625: tab locking left livehuddle; element locking came back (element-locking.md, 2026-11-28);
-  // the facilitator's unlock is another feature.
-  it('retires tab locking, not element locking or the facilitator baton', () => {
-    expect(isRetiredEvent('Element', 'Locked', 'Selection')).toBe(false);
-    expect(isRetiredEvent('Element', 'Unlocked', 'Single')).toBe(false);
-    expect(isRetiredEvent('Element', 'Unlocked', 'All')).toBe(false);
+  // Work Tracker #625: tab locking left livehuddle; element locking came back on 2026-11-28 and left again on
+  // 2026-11-30 (not-in-livehuddle.md "Element locking, again"); the facilitator's unlock is another feature.
+  it('retires tab and element locking, not the facilitator baton', () => {
+    expect(isRetiredEvent('Element', 'Locked', 'Selection')).toBe(true);
+    expect(isRetiredEvent('Element', 'Unlocked', 'Single')).toBe(true);
+    expect(isRetiredEvent('Element', 'Unlocked', 'All')).toBe(true);
     expect(isRetiredEvent('Tab', 'Locked', null)).toBe(true);
     expect(isRetiredEvent('Tab', 'Unlocked', null)).toBe(true);
     expect(isRetiredEvent('Facilitator', 'Changed', 'Unlocked')).toBe(false);

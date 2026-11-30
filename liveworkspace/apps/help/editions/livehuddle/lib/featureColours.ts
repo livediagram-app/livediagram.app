@@ -14,7 +14,6 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'quick-controls': '#6366f1',
   'the-canvas': '#0ea5e9',
   'layer-order': '#2563eb',
-  locking: '#94a3b8',
   'selecting-and-grouping': '#8b5cf6',
   'text-and-fonts': '#0891b2',
   themes: '#d946ef',

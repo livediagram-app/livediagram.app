@@ -279,11 +279,11 @@ describe('duplicateWithWallPieces', () => {
     expect(copies.map((c) => (c as ShapeElement).shape)).toEqual(['room', 'door']);
   });
 
-  it('brings what a move carries: the furniture on its floor and what hangs on its walls, never a locked piece', () => {
+  it('brings what a move carries: the furniture on its floor and what hangs on its walls, never the Grass', () => {
     const clock = piece('clock', 480 - ROOM_WALL / 2 - ROOM_WALL - 40, 150, 40, 40, 'world-clock');
-    const locked = { ...piece('locked', 300, 200, 40, 40, 'plant'), locked: true } as ShapeElement;
+    const lawn = piece('lawn', 300, 200, 40, 40, 'grass');
     const outside = piece('out', 700, 100, 40, 40, 'plant');
-    const els = [office, plant, clock, locked, outside];
+    const els = [office, plant, clock, lawn, outside];
     const copies = duplicateWithWallPieces(office, els) as ShapeElement[];
     expect(copies.map((c) => c.shape)).toEqual(['room', 'plant', 'world-clock']);
     const [copy, p, c] = copies;

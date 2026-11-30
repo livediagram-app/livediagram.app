@@ -51,7 +51,7 @@ describe('DoorView', () => {
 
   // not-in-livehuddle.md "Element and Tab Locking": a door saved locked draws as any door, no padlock or shading.
   it('draws a door saved locked as any open door', () => {
-    const c = draw(door('double', { locked: true }));
+    const c = draw(door('double', { locked: true } as never));
     expect(c.querySelector('[aria-label="Door"]')).not.toBeNull();
     expect(c.querySelector('[data-door-lock]')).toBeNull();
     expect(c.querySelectorAll('[opacity="0.45"]')).toHaveLength(0);

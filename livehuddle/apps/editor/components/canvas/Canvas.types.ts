@@ -363,9 +363,6 @@ export type CanvasProps = {
   // can stand down (one gesture, one answer).
   elementMenuOpen?: boolean;
   onDuplicateSelected: () => void;
-  // Lock the selection (docs/specs/008-canvas/element-locking.md "Locking"): the toolbars' Lock button. An Editor's
-  // alone; absent, no button.
-  onLockSelected?: () => void;
   // Lazy per-tab load (docs/specs/006-document/per-tab-storage.md). While the active tab's content is being
   // fetched ('loading') or after that fetch failed ('error'), Canvas
   // renders a blocking TabLoadOverlay so the user never edits a blank

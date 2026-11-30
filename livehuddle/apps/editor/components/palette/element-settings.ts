@@ -1,7 +1,7 @@
 // Whether an element has settings to show (docs/specs/008-canvas/canvas-and-palette.md "An element's settings open in
 // a dialog"): the one rule the toolbar's Settings button, a right-click and a long press all read, so the settings
-// dialog never opens empty. Lock is not a setting: it is on the toolbar too, so a dialog holding Lock alone never
-// opens (the owner, 2026-11-30: "Fish Tank has a modal with no options in it, this should never happen"). Pure.
+// dialog never opens empty (the owner, 2026-11-30: "Fish Tank has a modal with no options in it, this should never
+// happen"). Pure.
 
 import {
   changesType,
@@ -94,7 +94,7 @@ export function showsContentGroup(can: SettingsAbilities, target: Element): bool
   );
 }
 
-/** Whether an element's settings dialog has at least one section: its own, Size, or its content. Lock never counts. */
+/** Whether an element's settings dialog has at least one section: its own, Size, or its content. */
 export function hasElementSettings(can: SettingsAbilities, target: Element): boolean {
   const own = !isRetiredElement(target) && hasOwnSection(can, target);
   return own || showsSizeSection(target) || showsContentGroup(can, target);

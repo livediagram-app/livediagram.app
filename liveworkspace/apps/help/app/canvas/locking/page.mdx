@@ -39,13 +39,6 @@ Select an element and press `Cmd+Shift+L` (`Ctrl+Shift+L` on Windows and Linux).
   Select several elements first and the button locks or unlocks the whole selection at once.
 </AppNote>
 
-<AppNote app="livehuddle">
-  You can also click **Lock** on the selection's floating toolbar, or right-click and choose
-  **Lock**; select several pieces first to lock them all at once. Locking deselects them. To unlock
-  one, right-click it and choose **Unlock**. To unlock everything on the tab, right-click the empty
-  canvas and choose **Unlock All Elements**.
-</AppNote>
-
 <AppNote app="livedocuments">
   You can also open the search palette (`Cmd+K`) and run **Lock / Unlock Selection**; run either
   again to unlock it. Select several elements and the toolbar floating above them has a **Lock**
@@ -53,22 +46,13 @@ Select an element and press `Cmd+Shift+L` (`Ctrl+Shift+L` on Windows and Linux).
   whole selection at once.
 </AppNote>
 
-<NotFor app="livehuddle">
-A locked element shows a small **padlock** badge on its top-left corner, selected or not, so it's clear at a glance which parts of the canvas are protected (arrows show no badge, and the badge hides when you zoom far out).
-</NotFor>
-<ForApps app="livehuddle">
-A locked piece shows a small **padlock** on its top-left corner while your pointer is over it, so you can tell why a click went through it.
-</ForApps>
+A locked element shows a small **padlock** badge on its top-left corner, selected or not, so it's clear at a glance which parts of the canvas are protected (arrows show no badge, and the badge hides when you zoom far out). Only Editors can lock and unlock.
 
-Only Editors can lock and unlock.
-
-<AppNote app="livediagram,livedesign,livehuddle">Viewers and Participants don't get the Lock button.</AppNote>
+<AppNote app="livediagram,livedesign">Viewers and Participants don't get the Lock button.</AppNote>
 
 <AppNote app="livedocuments">For Viewers and Participants the shortcut does nothing.</AppNote>
 
 ## What Locking Protects
-
-<NotFor app="livehuddle">
 
 A locked element:
 
@@ -78,35 +62,17 @@ A locked element:
 - **Can't be deleted**: Delete and Backspace skip it, and a multi-select delete keeps the locked members while removing the rest. Deleting a shape that an arrow connects to also leaves a locked arrow in place.
 - **Can still be labelled**: double-click to edit its text. Locking protects an element's position and existence, not its content.
 
-</NotFor>
-<ForApps app="livehuddle">
-
-A locked piece is out of reach of your pointer while you build, so you can work on top of it:
-
-- **Clicks pass through it** to the canvas: a click on locked grass clears the selection, a drag draws a selection box, and a Room tile draws its room right over it.
-- **Nothing selects it**: clicking, a selection box and **Select All** all leave it out, so it can't be moved, resized, turned or deleted.
-- **What stands on it works as before**: a desk on locked grass still selects and moves.
-- **Walking is unchanged**: everyone still walks on it and uses it as before.
-
-A new Space's lawn starts locked in the templates that have one (the Garden Retreat, the City Park, the homes and the campus quad), because it's the piece a stray click between two others grabs.
-
-</ForApps>
-
 <AppNote app="livediagram,livedesign">Its toolbar's Delete is disabled.</AppNote>
 
 <AppNote app="livedocuments">**Delete** in its right-click menu is disabled.</AppNote>
 
 <AppNote app="livediagram">The [eraser](/help/selection-modes/eraser/) passes over it.</AppNote>
 
-<NotFor app="livehuddle">
-
 **Arrows** lock the same way: a locked arrow's endpoint handles can't be dragged, and it can't be moved or deleted until you unlock it. Double-clicking a locked arrow doesn't open its text.
 
 <AppNote app="livediagram,livedesign">Use **Edit Text** on its selection toolbar instead.</AppNote>
 
 <AppNote app="livedocuments">Select it and press `Space` instead.</AppNote>
-
-</NotFor>
 
 <Note>
   This per-element lock is different from the brief lock you see in a live session, where everything
@@ -116,10 +82,8 @@ A new Space's lawn starts locked in the templates that have one (the Garden Retr
 
 <Tip>
   Lock a finished background before you start arranging the busy part of a <Noun />, so the
-  foundation stays put while you work on top of it.
-  <NotFor app="livehuddle">
-    To freeze a whole tab at once, see [locking a tab](/help/tabs/locking-tabs/).
-  </NotFor>
+  foundation stays put while you work on top of it. To freeze a whole tab at once, see [locking a
+  tab](/help/tabs/locking-tabs/).
 </Tip>
 
 <AppNote app="livediagram">

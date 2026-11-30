@@ -17,12 +17,7 @@
 
 import { ElementRowsDialog } from '@liveworkspace/workbench/components/dialogs/ElementRowsDialog';
 import { elementSettingsHeroArt } from '@liveworkspace/ui/dialog-hero-art/element-settings';
-import {
-  elementKindLabel,
-  isLocked,
-  isRetiredElement,
-  isSelfDrawingShape,
-} from '@livehuddle/document';
+import { elementKindLabel, isRetiredElement, isSelfDrawingShape } from '@livehuddle/document';
 import { ContextMenu } from '@liveworkspace/workbench/components/palette/ContextMenu';
 import { SizeMenuIcon } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import {
@@ -30,8 +25,6 @@ import {
   MenuCardSurface,
   MenuGroupSeparator,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
-import { Button } from '@liveworkspace/ui';
-import { LockIcon } from '@livehuddle/ui';
 import { SizeSection } from '@liveworkspace/workbench/components/palette/SizeSection';
 
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
@@ -45,7 +38,6 @@ import {
   showsSizeSection,
 } from './element-settings';
 import { MultiSelectionContextMenu } from './MultiSelectionContextMenu';
-import { LockMenuRow, UnlockElementMenu } from './LockMenuRows';
 import { useViewportHeight } from '@liveworkspace/workbench/hooks/ui/useViewportHeight';
 
 // Cursor position + which menu to show. `element` carries the clicked
@@ -80,18 +72,6 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
   if (menu.mode === 'element') {
     const target = elements.find((el) => el.id === menu.elementId);
     if (!target) return null;
-    // A locked element's menu is its Unlock alone (docs/specs/008-canvas/element-locking.md): nothing else in the
-    // element menu may touch it while it is locked.
-    if (isLocked(target)) {
-      return props.onUnlockElement ? (
-        <UnlockElementMenu
-          position={position}
-          anchorBottom={anchorBottom}
-          onUnlock={() => props.onUnlockElement?.(target.id)}
-          onClose={onClose}
-        />
-      ) : null;
-    }
     const isIcon = target.type === 'shape' && target.shape === 'icon';
     const hasImage = target.type === 'image' && target.imageId != null;
     const hasLink = target.link != null;
@@ -116,15 +96,14 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
     // not a placed piece, which keeps its own footprint, nor a Screen, Poster or app board, whose Type sets its size.
     const showSize = showsSizeSection(target);
     const showOwn = !retired && hasOwnSection(props, target);
-    const showLock = !!props.onLockSelection;
     // A menu with nothing in it does not open (docs/specs/002-project-scope/not-in-livehuddle.md "Format Painter and
     // Clear Styles").
-    if (!showSize && !showOwn && !showContentGroup && !showLock) return null;
+    if (!showSize && !showOwn && !showContentGroup) return null;
     // Its settings, from the toolbar's Settings button, a right-click or a long press: every section the element has
-    // (its own settings, its size, its picture or link, Lock) in one dialog, a bottom sheet on a phone
+    // (its own settings, its size, its picture or link) in one dialog, a bottom sheet on a phone
     // (canvas-and-palette.md "An element's settings open in a dialog"; the owner, 2026-11-30).
-    // It never opens empty: Lock alone is no setting, as the toolbar holds it too (element-settings.ts, the owner,
-    // 2026-11-30: "Fish Tank has a modal with no options in it, this should never happen").
+    // It never opens empty (element-settings.ts, the owner, 2026-11-30: "Fish Tank has a modal with no options in it,
+    // this should never happen").
     if (menu.tools && !hasElementSettings(props, target)) return null;
     if (menu.tools) {
       return (
@@ -134,21 +113,6 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
           subtitle="Each change shows on the Space as you make it."
           backdrop="desktop-light"
           onClose={onClose}
-          // Lock is always a button left of Done (the owner, 2026-11-30), never a row among the settings.
-          footerStart={
-            showLock ? (
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  props.onLockSelection?.();
-                  onClose();
-                }}
-              >
-                <LockIcon size={14} />
-                Lock
-              </Button>
-            ) : null
-          }
         >
           <div data-context-menu="" className="-mx-2 -my-1 text-sm">
             <MenuCardSurface>
@@ -234,14 +198,6 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
           hasLink={hasLink}
           sectionProps={sectionProps}
         />
-        {showLock ? (
-          <LockMenuRow
-            onLock={() => {
-              props.onLockSelection?.();
-              onClose();
-            }}
-          />
-        ) : null}
       </ContextMenu>
     );
   }

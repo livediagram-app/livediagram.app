@@ -348,7 +348,7 @@ describe('the Suggestion Box', () => {
   it('lets an Editor drop into and read a box saved locked', async () => {
     state.ctx = editor('edit');
     api.apiListSuggestions.mockResolvedValue([]);
-    render(<SuggestionBoxPanel element={box({ locked: true })} size="popover" />);
+    render(<SuggestionBoxPanel element={box({ locked: true } as never)} size="popover" />);
     expect(screen.queryByText('This box is closed.')).toBeNull();
     expect(screen.getByLabelText('Suggestion')).toBeTruthy();
     await screen.findByText('No notes yet');

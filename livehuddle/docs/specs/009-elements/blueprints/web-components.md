@@ -76,7 +76,7 @@ shape kind.
    `tabIndex -1`), **idle** (editable), **editing** (focused; the DOM is the truth). Focus →
    editing. Blur → commit `next = collapse(text).trim().slice(maxLength)` when it differs, then
    write `next` back. Enter → blur. Escape → restore `value`, then blur. Every key is stopped from
-   reaching the canvas. `editable = isSelected && !readOnly && !isLocked` (and a setter wired).
+   reaching the canvas. `editable = isSelected && !readOnly` (and a setter wired).
 3. **Row writes.** Canvas edits one element by id (`setWebRows`); the menu edits the selection
    (`setWebRowsSelected`). Both go through `withWebRows`: each string `clampWebText` (`D4`),
    the array sliced to the kind's max, and dropped entirely when below the kind's min; a field

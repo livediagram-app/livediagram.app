@@ -98,10 +98,6 @@ export type EditorContextMenuProps = {
   // dimension alone is allowed: the omitted one is left as-is, or carried by
   // the aspect lock when that is on.
   onSetSize: (size: { width?: number; height?: number }) => void;
-  // Element locking (docs/specs/008-canvas/element-locking.md), an Editor's alone: absent, no Lock row and no Unlock.
-  // `onLockSelection` locks what the menu acts on (the selection); `onUnlockElement` unlocks the right-clicked one.
-  onLockSelection?: () => void;
-  onUnlockElement?: (elementId: string) => void;
   // The selected elements (multi-selection members), so the 'multi' menu can offer Size and the piece Type that
   // match them. Duplicate / Export / Delete are NOT here: the selection toolbar carries those.
   selectionElements: Element[];

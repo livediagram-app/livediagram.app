@@ -7,7 +7,7 @@
 // comments, links or notes (docs/specs/002-project-scope/not-in-livehuddle.md "Comments, actions, links and notes"),
 // so no element takes attachments here: the rows are Edit Text and Copy Text.
 
-import { elementKindLabel, elementSupportsText, isLocked } from '@livehuddle/document';
+import { elementKindLabel, elementSupportsText } from '@livehuddle/document';
 import { ReadOnlyElementMenu } from '@liveworkspace/workbench/components/palette/ReadOnlyElementMenu';
 import {
   copyElementText,
@@ -26,12 +26,7 @@ export function ReadOnlyElementMenuHost() {
     takePart: can.takePart,
     commentsShown: false,
     attachments: false,
-    // A locked element takes no typed words either (docs/specs/008-canvas/element-locking.md).
-    writeText:
-      can.writeText(target) &&
-      elementSupportsText(target) &&
-      !lockedByOther(target.id) &&
-      !isLocked(target),
+    writeText: can.writeText(target) && elementSupportsText(target) && !lockedByOther(target.id),
   });
   const items = readOnlyElementMenuItems(facts);
   // Nothing this role may do here: the right-click only selected it.

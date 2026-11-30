@@ -222,10 +222,11 @@ the one to read for them; livehuddle's [Session tools](../012-collaboration/sess
 
 ## Element and Tab Locking
 
-**Element locking came back** (owner, 2026-11-28): "I should be able to lock elements like grass etc so I don't
-accidentally move them". It is livehuddle's own lock, not livediagram's: a locked element is out of the pointer's
-reach and clicks pass through it to the canvas ([Element locking](../008-canvas/element-locking.md)). What follows is
-the record of the 2026-11-07 removal; where it and Element locking disagree, Element locking holds. **Tab locking
+**Element locking is gone again** (owner, 2026-11-30): "remove the ability to lock elements in livehuddle, any
+elements that were locked should be unlocked, any UI for it is removed". It had come back on 2026-11-28 ("I should be
+able to lock elements like grass etc so I don't accidentally move them") as livehuddle's own lock: a locked element
+was out of the pointer's reach and a press passed through it to the canvas. Both removals are recorded here: the
+2026-11-07 one below, and the 2026-11-30 one in [Element locking, again](#element-locking-again). **Tab locking
 stays gone.**
 
 The owner (2026-11-07, Work Tracker #625): "There is no benefit to locking elements in livehuddle, remove the UI and
@@ -237,8 +238,8 @@ menu's Lock) is the one to read for them.
 
 - **Gone from every surface**: the tab menu's **Lock Tab** / **Unlock Tab**, the padlock before a locked tab's name,
   the command palette's **Lock / Unlock Selection**, and the help article Locking a Tab. The selection toolbars'
-  **Lock**, `⌘⇧L` / `Ctrl+Shift+L` and the help article Locking Elements went too, and came back with Element
-  locking in its own shape (no padlock badge on a selected element: nothing selects a locked one).
+  **Lock**, `⌘⇧L` / `Ctrl+Shift+L` and the help article Locking Elements went too (they came back on 2026-11-28 and
+  went again on 2026-11-30, [below](#element-locking-again)).
 - **Every rule that turned on a tab lock goes with it**: no tab pauses undo, refuses adds, imports, clearing,
   deleting or a theme change, or keeps its style from Apply to All Tabs because it is locked. Server-side, the
   participant content check has no `locked` or `tab-locked` refusal, and agent changesets
@@ -249,24 +250,48 @@ menu's Lock) is the one to read for them.
   A Suggestion Box closed only by being locked, so it no longer closes: it takes notes until it is full, and the
   `box_closed` refusal is gone ([Team pieces](../009-elements/team-pieces.md#suggestion-box)). A Notice Board and a
   Calendar Wall always take notes, a portal's tour and what a Screen shows are an Editor's on any one, and an image
-  always takes a new picture. Element locking changes none of this: a lock only keeps the pointer from picking a
-  piece up.
+  always takes a new picture.
 - **Kept, because they are other things**: Lock Aspect Ratio (`aspectLocked`), the concurrent-selection lock ("Locked
   to <name>", [Editor app](../007-editor/editor-app.md)) and the facilitator freeing it, and a stored layer's `locked`
   as `tab-fields` settles it for the products that still have layers (livehuddle drops layers first,
   [Layers](../006-document/layers.md)).
-- **Its telemetry**: `Tab Locked` and `Tab Unlocked` are no longer sent. `Element Locked` and `Element Unlocked` are
-  sent again by Element locking. The `Locked` and `Unlocked` actions stay in the vocabulary (and the facilitator's
+- **Its telemetry**: `Tab Locked`, `Tab Unlocked`, `Element Locked` and `Element Unlocked` are no longer sent. The
+  `Locked` and `Unlocked` actions stay in the vocabulary (and the facilitator's
   `Unlocked` type still rides on `Facilitator Changed`).
 - **A tab saved with `locked: true`** loads, saves and behaves unlocked; nothing is dropped or refused.
   `dropRetiredLocks` (`packages/document/src/retired-locks.ts`) drops a tab's own `locked` on read. The stored-tab
   migration runs it beside the other retired cleanups, so no data migration is needed and the tab is saved without
-  it next time. An element's `locked` is kept: it is Element locking's field.
+  it next time. An element's `locked` is dropped too ([below](#element-locking-again)).
 - **Help**: Locking a Tab's old address redirects (router `legacy-help-route.ts`) to [Tabs](/help/tabs/using-tabs/).
-  Locking Elements is livehuddle's again ([Locking Elements](/help/canvas/locking/)). The marketing FAQ's "Can I stop
+  Locking Elements' old address redirects to
+  [Selecting and Grouping](/help/canvas/selecting-and-grouping/). The marketing FAQ's "Can I stop
   a finished tab being changed?" goes.
 - **Share roles**: nothing changes in who may do what. The rules that turned on a tab lock go: a locked tab no longer
   makes an Editor read-only, and a Participant swings any Door ([Share roles](../013-workspace/share-roles.md)).
+
+### Element locking, again
+
+The 2026-11-28 lock (the owner then: "I should be able to lock elements like grass etc so I don't accidentally move
+them") is gone (owner, 2026-11-30). A Space's pieces are the share roles' to protect, as they were after 2026-11-07.
+
+- **Gone from every surface**: the selection toolbar's and the multi-selection toolbar's **Lock** button, the
+  element and selection menus' **Lock** row, the Locked element menu and its **Unlock**, the canvas menu's
+  **Unlock All Elements**, the hover padlock on a locked element, `Cmd+Shift+L` / `Ctrl+Shift+L` (left to the
+  browser), and the help article Locking Elements.
+- **No pass-through**: nothing about an element sends a press, a double-click or a finger to the canvas. Every
+  element selects, moves, resizes, turns, deletes and edits as any other, a marquee and Select All pick it up, Tab
+  traversal reaches it, and a room's move carries what stands in it. Grass, which the templates had locked, is never
+  carried by a room it lies under ([Office](../009-elements/office.md) "A Room carries what is in it").
+- **A stored lock reads as unlocked**: `dropRetiredLocks` and `dropRetiredElementLocks`
+  (`packages/document/src/retired-locks.ts`) drop an element's `locked` beside the tab's own, in the stored-element
+  migration that every stored and incoming tab, a peer's element, a paste and a file run. The field is dropped when
+  a tab loads, so it is saved without it next time; no data migration is needed. It leaves every element type, the
+  OpenAPI element schemas and the document views (no `locked` flag after `alt=`); an edit operation that names it
+  is refused as `unknown_field`.
+- **Templates**: no template's Grass starts locked (`lockGrounds` is gone from `packages/templates`).
+- **Telemetry**: `Element Locked` and `Element Unlocked` are no longer sent, and the site's chart for them goes.
+- **Kept**: the concurrent-selection lock ("In use by <name>", `LockedElementMenu` in `packages/workbench`) and
+  the facilitator freeing it, Lock Aspect Ratio, and livediagram's own element and tab locks.
 
 ## Imports from other tools
 
@@ -1089,9 +1114,8 @@ comments on it; a Viewer sees it).
   panel lists neither (`palette-search.test.ts`), `9` adds nothing (`useEditorKeyboardShortcuts.test.ts`), a pasted
   or dropped picture is refused with the notice (`useClipboard.drop.test.tsx`), and the router pins the old help
   addresses.
-- Element and Tab Locking: a stored tab with `locked: true` loads and saves without it, an element keeps its lock
-  (`retired-locks.test.ts`, [Element locking](../008-canvas/element-locking.md)); the tab menu and the command palette
-  offer no Lock; the participant content check and the role tests (`share-roles.test.ts` in
+- Element and Tab Locking: a stored tab with `locked: true` loads and saves without it, and so does an element
+  (`retired-locks.test.ts`); no toolbar, menu, shortcut, the tab menu or the command palette offers Lock or Unlock; the participant content check and the role tests (`share-roles.test.ts` in
   the api and the editor) refuse nothing for a lock, a Participant swings any Door, and an edit right is still
   checked as before; agent changesets refuse nothing as `element_locked`; and the router pins the two old help
   addresses.

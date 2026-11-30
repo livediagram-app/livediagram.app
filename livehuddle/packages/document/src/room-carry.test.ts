@@ -39,10 +39,10 @@ describe('withCarriedContents', () => {
     expect(out.ids.has(r.id) && out.ids.has(desk.id)).toBe(true);
   });
 
-  it('leaves a locked piece where it is', () => {
+  it('leaves the Grass under it where it is', () => {
     const r = room(0, 0, 600, 400);
-    const locked = at('desk', 200, 150, { locked: true });
-    expect(carried([r, locked], r.id)).toEqual([]);
+    const lawn = at('grass', 200, 150);
+    expect(carried([r, lawn], r.id)).toEqual([]);
   });
 
   it('hands back the same ids when nothing moves a carrier or nothing is carried', () => {

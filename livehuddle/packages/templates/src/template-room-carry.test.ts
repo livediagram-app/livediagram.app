@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   carriesContents,
-  isLocked,
   mountedFace,
   mountsOnWall,
   withCarriedContents,
@@ -42,7 +41,7 @@ describe('every template: what a moved room carries', () => {
     const { by, carriedBy } = riders(els);
     const problems: string[] = [];
     for (const el of els) {
-      if (el.type !== 'shape' || isLocked(el)) continue;
+      if (el.type !== 'shape') continue;
       if (mountsOnWall(el.shape) && mountedFace(el, els) && !by.has(el.id))
         problems.push(`${el.shape} ${el.label ?? el.id} rides no room`);
       const owners = [...(by.get(el.id) ?? [])];

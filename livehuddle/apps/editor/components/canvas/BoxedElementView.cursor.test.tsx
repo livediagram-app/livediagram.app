@@ -51,14 +51,13 @@ describe('the move cursor', () => {
     expect(cls).toContain('cursor-default');
   });
 
-  // docs/specs/008-canvas/element-locking.md: a press on a locked element is the canvas's, so it wears the canvas's
-  // cursor and is marked for the canvas to take its press.
-  it('wears no cursor of its own when locked, and is marked locked', () => {
+  // docs/specs/002-project-scope/not-in-livehuddle.md "Element locking, again": a `locked` that slipped past the load
+  // migration changes nothing; the element drags as any other, with no lock mark and nothing passing through it.
+  it('reads a stray `locked` as unlocked', () => {
     const wrapper = wrapperFor({ readOnly: false, locked: true });
-    expect(wrapper.className).not.toMatch(/cursor-(move|default|not-allowed|text)/);
-    expect(wrapper.hasAttribute('data-element-locked')).toBe(true);
-    expect(wrapper.querySelector('[data-locked-mark]')).not.toBeNull();
-    expect(wrapperFor({ readOnly: false }).hasAttribute('data-element-locked')).toBe(false);
+    expect(wrapper.className).toContain('cursor-move');
+    expect(wrapper.hasAttribute('data-element-locked')).toBe(false);
+    expect(wrapper.querySelector('[data-locked-mark]')).toBeNull();
   });
 });
 

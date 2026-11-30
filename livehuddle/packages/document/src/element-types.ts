@@ -265,8 +265,6 @@ export type ShapeElement = {
   marker?: ShapeMarker;
   markerSize?: TextSizePreset;
   aspectLocked?: boolean;
-  // Out of reach of the pointer for editing (docs/specs/008-canvas/element-locking.md); unlocking removes it.
-  locked?: boolean;
   opacity?: number; // 0..1, defaults to 1
   // Drop shadow (docs/specs/008-canvas/element-shadows.md). Absent = no shadow; see shadow.ts.
   shadow?: ElementShadow;
@@ -371,8 +369,6 @@ export type TextElement = {
   // exotic one.
   headerFill?: string;
   aspectLocked?: boolean;
-  // Out of reach of the pointer for editing (docs/specs/008-canvas/element-locking.md); unlocking removes it.
-  locked?: boolean;
   opacity?: number; // 0..1, defaults to 1
   // Clockwise rotation in degrees about the element's centre. Absent
   // or 0 means unrotated. See docs/specs/008-canvas/canvas-and-palette.md "Rotation".
@@ -480,8 +476,6 @@ export type StickyElement = {
   // exotic one.
   headerFill?: string;
   aspectLocked?: boolean;
-  // Out of reach of the pointer for editing (docs/specs/008-canvas/element-locking.md); unlocking removes it.
-  locked?: boolean;
   opacity?: number; // 0..1, defaults to 1
   // Drop shadow (docs/specs/008-canvas/element-shadows.md). Absent = no shadow; see shadow.ts.
   shadow?: ElementShadow;
@@ -592,8 +586,6 @@ export type ImageElement = {
   borderRadius?: BorderRadius;
   padding?: Padding;
   aspectLocked?: boolean;
-  // Out of reach of the pointer for editing (docs/specs/008-canvas/element-locking.md); unlocking removes it.
-  locked?: boolean;
   opacity?: number;
   // Drop shadow (docs/specs/008-canvas/element-shadows.md). Absent = no shadow; see shadow.ts.
   shadow?: ElementShadow;
@@ -684,8 +676,6 @@ export type LinkCardElement = {
   // default); false = play once and hold.
   animationRepeat?: boolean;
   aspectLocked?: boolean;
-  // Out of reach of the pointer for editing (docs/specs/008-canvas/element-locking.md); unlocking removes it.
-  locked?: boolean;
   commentThread?: CommentThread;
   // Assigned action (docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
   // the comment thread. See element-action.ts.
@@ -754,8 +744,6 @@ export type RetiredTypeElement = {
   // default); false = play once and hold.
   animationRepeat?: boolean;
   aspectLocked?: boolean;
-  // Out of reach of the pointer for editing (docs/specs/008-canvas/element-locking.md); unlocking removes it.
-  locked?: boolean;
   commentThread?: CommentThread;
   // Assigned action (docs/specs/012-collaboration/assigned-actions.md): at most one per element, non-undoable like
   // the comment thread. See element-action.ts.

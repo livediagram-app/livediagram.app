@@ -162,13 +162,13 @@ Four walls round a floor, with a doorway; its name shows on the Room Signs an Ed
     no floor (hung on the outside of a wall, or in a back wall's band), and its Doors and Windows as before
     ([Room Builder](room-builder.md) "It rides its room");
   - **its signs**: a Room Sign on one of its walls rides its room even when it hangs outside, over a corridor's floor.
-  - **Not carried**: a **locked** element stays where it is ([Element locking](../008-canvas/element-locking.md)), and
-    a piece that only overlaps the edge (its centre outside the floor) stays put. Carried pieces keep their place on
+  - **Not carried**: a piece that only overlaps the edge (its centre outside the floor) stays put, and so does
+    **Grass**, the ground the plan stands on (a room on a lawn moves over it, never with it). Carried pieces keep their place on
     their walls: they are moved, never snapped onto another wall as a dragged wall piece is. What rides is worked out
     as the press starts, never stored (`withCarriedContents` in `@livehuddle/document`).
   - **A copy brings them too** (the owner, 2026-11-28): duplicating a Room, a Corridor or an Office Pod (Duplicate,
     Cmd-D, a Shift-drag, or Copy and Paste) copies what it carries with it, the same set a move takes (what stands
-    inside it, what hangs on its walls, its signs, its Doors and Windows; never a locked piece), each at the same place
+    inside it, what hangs on its walls, its signs, its Doors and Windows), each at the same place
     in the copy, in the same one change and one undo ([Canvas and palette](../008-canvas/canvas-and-palette.md)
     "Duplicate"). Only the room's copy is selected after a Duplicate; a paste selects the pasted rooms and whatever
     else was copied, not their contents. A Cut takes only what it deletes (the room), so the contents it leaves
