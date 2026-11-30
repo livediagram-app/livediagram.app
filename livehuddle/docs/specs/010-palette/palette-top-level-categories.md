@@ -22,18 +22,18 @@ a divider into "Around the Space" and "Office Pieces". The catalogue is growing,
 Space holds would only get longer. So the meeting palette offers them as **seven top-level categories**, each a
 question somebody building a Space asks, in the Meet band (Travel in a band of its own, [The strip's order](#the-strips-order)):
 
-| Category   | id               | Holds                                                                                                                                                                                                                         |
-| ---------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Rooms**  | `collab-rooms`   | **Build**: Room, Room Builder, Corridor, Door, Window; **Floor**: Fence, Rug                                                                                                                                                  |
+| Category   | id               | Holds                                                                                                                                                                                                                                                                                                                   |
+| ---------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Rooms**  | `collab-rooms`   | **Build**: Room, Room Builder, Corridor, Door, Window; **Floor**: Fence, Rug                                                                                                                                                                                                                                            |
 | **Office** | `collab-office`  | **Desks**: Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table; **Pods**: Office Pod, Phone Booth, Nap Pod; **Equipment**: Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp, Focus Light; **Breakout**: Sofa, Water Cooler, Coffee Machine, Vending Machine |
-| **Home**   | `collab-home`    | **Lounge**: Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed; **Kitchen**: Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle; **Bathroom**: Restroom, Toilet Cubicle, Washbasin, Hand Dryer |
-| **Gym**    | `collab-gym`     | Treadmill, Weight Bench                                                                                                                                                                                                       |
-| **Bar**    | `collab-bar`     | Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Jukebox, Karaoke Mic                                                                                                                                                           |
-| **Garden** | `collab-garden`  | **Plants**, **Paths**, **Lights**, **Furniture**, **Features**, **Parking**, **Street** ([Groups in a flyout](#groups-in-a-flyout))                                                                                          |
-| **Venues** | `collab-venues`  | Stage, Stage Curtains, Podium, Pillar, Column ([Venue pieces](../009-elements/venue-pieces.md#where-they-live))                                                                                                              |
-| **Fun**    | `collab-fun`     | Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Chess Table, Balloons                                                                                                                                 |
-| **Meet**   | `collab-meeting` | Screen, Room Sign, Notice Board, Whiteboard, Clock, Calendar Wall, Plan Board, Suggestion Box, Team Photo Wall, Poster, Timer, Stopwatch ([Team pieces](../009-elements/team-pieces.md#where-they-live))                     |
-| **Travel** | `collab-travel`  | Portal, Avatar Pad, Directory, Signpost, Elevator, Stairs, Avatar Button                                                                                                                                                      |
+| **Home**   | `collab-home`    | **Lounge**: Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed; **Kitchen**: Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle; **Bathroom**: Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                                                                    |
+| **Gym**    | `collab-gym`     | Treadmill, Weight Bench                                                                                                                                                                                                                                                                                                 |
+| **Bar**    | `collab-bar`     | Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Jukebox, Karaoke Mic                                                                                                                                                                                                                                                     |
+| **Garden** | `collab-garden`  | **Plants**, **Paths**, **Lights**, **Furniture**, **Features**, **Parking**, **Street** ([Groups in a flyout](#groups-in-a-flyout))                                                                                                                                                                                     |
+| **Venues** | `collab-venues`  | Stage, Stage Curtains, Podium, Pillar, Column ([Venue pieces](../009-elements/venue-pieces.md#where-they-live))                                                                                                                                                                                                         |
+| **Fun**    | `collab-fun`     | Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Chess Table, Balloons                                                                                                                                                                                                                           |
+| **Meet**   | `collab-meeting` | Screen, Room Sign, Notice Board, Whiteboard, Clock, Calendar Wall, Plan Board, Suggestion Box, Team Photo Wall, Poster, Timer, Stopwatch ([Team pieces](../009-elements/team-pieces.md#where-they-live))                                                                                                                |
+| **Travel** | `collab-travel`  | Portal, Avatar Pad, Directory, Signpost, Elevator, Stairs, Avatar Button                                                                                                                                                                                                                                                |
 
 The owner (2026-11-30) set these ten: "Rooms (1st), Office, Home (including sub sections for Lounge, Kitchen,
 Bathroom), Gym, Bar, Garden, Separator, Fun, Meet, Travel", then "Stage, Pillar, Column should move to a new category
@@ -75,24 +75,24 @@ The owner (2026-11-06): "Sub categorise the garden elements in the palette popov
 Categories into Recreation, then subcategorise". A flyout that mixes kinds of piece reads as a list of named groups,
 each under its heading, in this order:
 
-| Category   | Group         | Tiles                                                                                       |
-| ---------- | ------------- | ------------------------------------------------------------------------------------------- |
-| **Rooms**  | **Build**     | Room, Room Builder, Corridor, Door, Window                                                  |
-|            | **Floor**     | Fence, Rug                                                                                  |
-| **Office** | **Desks**     | Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table              |
-|            | **Pods**      | Office Pod, Phone Booth, Nap Pod                                                            |
+| Category   | Group         | Tiles                                                                                         |
+| ---------- | ------------- | --------------------------------------------------------------------------------------------- |
+| **Rooms**  | **Build**     | Room, Room Builder, Corridor, Door, Window                                                    |
+|            | **Floor**     | Fence, Rug                                                                                    |
+| **Office** | **Desks**     | Chair, Desk, Hot Desk, Standing Desk, Reception Desk, Meeting Table, Long Table               |
+|            | **Pods**      | Office Pod, Phone Booth, Nap Pod                                                              |
 |            | **Equipment** | Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp, Focus Light |
-|            | **Breakout**  | Sofa, Water Cooler, Coffee Machine, Vending Machine                                          |
-| **Home**   | **Lounge**    | Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed           |
-|            | **Kitchen**   | Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                    |
-|            | **Bathroom**  | Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                             |
-| **Garden** | **Plants**    | Outdoor Plant, Tree, Team Garden, Grass                                                     |
-|            | **Paths**     | Garden Path, Road, Bridge, Garden Fence                                                     |
-|            | **Lights**    | Street Lamp, Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch                 |
-|            | **Furniture** | Bench, Picnic Table, Hammock, Garden Umbrella                                               |
-|            | **Features**  | Fountain, Pond, River, Swimming Pool, Campfire                                              |
-|            | **Parking**   | Car Park, Bike Rack                                                                         |
-|            | **Street**    | Train Line, Train Platform, Bus Stop, Food Truck                                            |
+|            | **Breakout**  | Sofa, Water Cooler, Coffee Machine, Vending Machine                                           |
+| **Home**   | **Lounge**    | Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed            |
+|            | **Kitchen**   | Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                      |
+|            | **Bathroom**  | Restroom, Toilet Cubicle, Washbasin, Hand Dryer                                               |
+| **Garden** | **Plants**    | Outdoor Plant, Tree, Team Garden, Grass                                                       |
+|            | **Paths**     | Garden Path, Road, Bridge, Garden Fence                                                       |
+|            | **Lights**    | Street Lamp, Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch                   |
+|            | **Furniture** | Bench, Picnic Table, Hammock, Garden Umbrella                                                 |
+|            | **Features**  | Fountain, Pond, River, Swimming Pool, Campfire                                                |
+|            | **Parking**   | Car Park, Bike Rack                                                                           |
+|            | **Street**    | Train Line, Train Platform, Bus Stop, Food Truck                                              |
 
 - **Names** are Title Case and short, as the other flyouts' groups (Basics, Flowchart, Code); never two names joined by "and".
 - **Office reads by the day**: where people sit, the rooms within the floor, the kit, then the breakout corner.
@@ -303,11 +303,11 @@ author?** Pressing something that acts on your session and the canvas collecting
 both what you reach for while running a session, so they are one category ([The Done check](../012-collaboration/done-check.md)
 is filed with the estimate card, not apart from it).
 
-| Group                           | Holds                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| **Ask**                         | the three estimate scales, Quiz, Temperature, Idea box, Dot vote, Poll               |
-| **Tools**                       | Reveal, Done, Picker, Timer                                                          |
-| **Record**                      | Comment panel, Agenda, Decision record, Roll call                                    |
+| Group                                                          | Holds                                                                                |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Ask**                                                        | the three estimate scales, Quiz, Temperature, Idea box, Dot vote, Poll               |
+| **Tools**                                                      | Reveal, Done, Picker, Timer                                                          |
+| **Record**                                                     | Comment panel, Agenda, Decision record, Roll call                                    |
 | **Rooms, Office, Home, Gym, Bar, Garden, Venues, Fun, Travel** | the Space pieces, as nine categories ([The Space categories](#the-space-categories)) |
 
 **There is no Session group**: a group named after the machinery rather than the job. A poll and a dot vote ARE

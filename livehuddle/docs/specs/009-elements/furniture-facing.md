@@ -46,15 +46,15 @@ a drawing of its own.
 
 Every piece below takes a facing: its tile in the palette, its piece on the canvas, its seats and its footprint.
 
-| Group                    | Pieces                                                                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Seats                    | Chair, Desk, Sofa, Meeting Table, Bench, Picnic Table, Hammock, Bean Bag, Reading Nook                            |
-| The pod and the bar      | Office Pod, Bar, Bar Stool, Drinks Cabinet, Drinks Fridge                                                         |
-| Office                   | Bookshelf, Printer, Copier, Lockers, Reception Desk, Hot Desk, Standing Desk, Phone Booth                         |
-| Kitchen                  | Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle           |
-| Restroom                 | Toilet Cubicle, Washbasin                                                                                         |
-| Play and rest            | Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Arcade Machine, Fireplace, Nap Pod, Treadmill, Weight Bench |
-| Venue and wayfinding     | Podium, Car Park, Bike Rack, Stairs, Suggestion Box, Rug, Road ([Road](road.md): turns as the Rug does)           |
+| Group                | Pieces                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Seats                | Chair, Desk, Sofa, Meeting Table, Bench, Picnic Table, Hammock, Bean Bag, Reading Nook                            |
+| The pod and the bar  | Office Pod, Bar, Bar Stool, Drinks Cabinet, Drinks Fridge                                                         |
+| Office               | Bookshelf, Printer, Copier, Lockers, Reception Desk, Hot Desk, Standing Desk, Phone Booth                         |
+| Kitchen              | Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle           |
+| Restroom             | Toilet Cubicle, Washbasin                                                                                         |
+| Play and rest        | Ping-Pong Table, Pool Table, Foosball Table, Jukebox, Arcade Machine, Fireplace, Nap Pod, Treadmill, Weight Bench |
+| Venue and wayfinding | Podium, Car Park, Bike Rack, Stairs, Suggestion Box, Rug, Road ([Road](road.md): turns as the Rug does)           |
 
 **What does not turn**, and shows no Rotate buttons:
 

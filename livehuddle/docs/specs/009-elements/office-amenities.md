@@ -21,13 +21,13 @@ a feature of its own: it is furniture, drawn well, that makes the rest believabl
 Spread over **Office** (`collab-office`) and **Home** (`collab-home`), whose flyouts split into named groups, each ending on a divider
 ([Category flyout](../010-palette/palette-top-level-categories.md#the-space-categories)):
 
-| Category / group    | Tiles, in order                                                                                                      |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Office** Equipment | Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp                                    |
-| **Office** Breakout  | Sofa, Water Cooler, Coffee Machine, Vending Machine                                                                  |
-| **Home** Lounge      | Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank ([its own spec](fish-tank.md)), Pet Bed   |
-| **Home** Kitchen     | Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                                             |
-| **Home** Bathroom    | Restroom (the room preset), Toilet Cubicle, Washbasin, Hand Dryer                                                    |
+| Category / group     | Tiles, in order                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Office** Equipment | Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Bookshelf, Plant, Desk Lamp                                  |
+| **Office** Breakout  | Sofa, Water Cooler, Coffee Machine, Vending Machine                                                               |
+| **Home** Lounge      | Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank ([its own spec](fish-tank.md)), Pet Bed |
+| **Home** Kitchen     | Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle                                                          |
+| **Home** Bathroom    | Restroom (the room preset), Toilet Cubicle, Washbasin, Hand Dryer                                                 |
 
 The **Street Lamp**, an outdoor lamp, lives in **Garden** (`collab-garden`), first in its **Lights** group with the
 other [outdoor lights](outdoor-lights.md).

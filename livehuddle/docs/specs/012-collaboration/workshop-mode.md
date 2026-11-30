@@ -53,12 +53,12 @@ them out, and a document's stored deck is kept untouched.
 
 The meeting palette is livehuddle's one palette, in order:
 
-| Band     | Categories                              |
-| -------- | --------------------------------------- |
-| _(none)_ | Popular                                 |
+| Band     | Categories                                               |
+| -------- | -------------------------------------------------------- |
+| _(none)_ | Popular                                                  |
 | Meet     | Rooms, Office, Home, Gym, Bar, Garden, Venues, Fun, Meet |
-| Travel   | Travel                                  |
-| Decorate | Stickers                                |
+| Travel   | Travel                                                   |
+| Decorate | Stickers                                                 |
 
 - **Popular** (the landing category), fixed: Room, Meeting Table, Chair and Avatar Pad. No openers: every category is one level deep.
 - **No Write** (owner, 2026-11-27, [The Write category](../002-project-scope/not-in-livehuddle.md#the-write-category)):
