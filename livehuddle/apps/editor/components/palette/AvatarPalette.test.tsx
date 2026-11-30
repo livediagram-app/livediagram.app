@@ -363,9 +363,9 @@ describe('the look flyouts', () => {
   });
 
   // Owner, 2026-11-30: "I should be able to choose "Skin" color as a walk category".
-  it('Skin: ten numbered tones as head tiles, Tone 3 pressed for a character without one; a pick sets it', () => {
+  it('Skin: ten numbered tones as the shared colour swatches, Tone 3 picked for a character without one; a pick sets it', () => {
     const { a } = flyout('skin', { ...actions(), config: DEFAULT_AVATAR_CONFIG });
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(
       AVATAR_SKIN_TONES.map((t) => t.label),
     );
     expect(screen.getByRole('button', { name: 'Tone 3' }).getAttribute('aria-pressed')).toBe(
@@ -373,12 +373,10 @@ describe('the look flyouts', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Tone 9' }));
     expect(a.onChange).toHaveBeenCalledWith('skin', 'tone-9');
-    // Each tile is your character's head in that tone, its own picture.
-    const keys = [...document.querySelectorAll('[data-avatar-flyout] [data-portrait]')].map((e) =>
-      e.getAttribute('data-portrait'),
+    // The same swatch Hair Colour uses, one per tone.
+    expect(document.querySelectorAll('[data-avatar-flyout] [data-skin-tone]')).toHaveLength(
+      AVATAR_SKIN_TONES.length,
     );
-    expect(new Set(keys).size).toBe(AVATAR_SKIN_TONES.length);
-    expect(keys.every((k) => k?.includes('#head#'))).toBe(true);
   });
 
   it('Gender (id character): Randomise and gender; no Size in livehuddle', () => {

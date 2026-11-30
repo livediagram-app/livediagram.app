@@ -336,37 +336,32 @@ function BuildBody({ a }: { a: AvatarPaletteActions }) {
 }
 
 /**
- * The ten skin tones, lightest first (avatar-mode.md "Skin"), each tile your character's head in that tone. A config
- * without one wears Tone 3, today's skin, so Tone 3 shows pressed.
+ * The ten skin tones, lightest first (avatar-mode.md "Skin"), as the shared colour swatches Hair Colour uses (the
+ * owner, 2026-11-30: reuse the colour picker). Pointing at one tries it on in the preview card. A config without one
+ * wears Tone 3, today's skin, so Tone 3 shows picked.
  */
 function SkinBody({ a }: { a: AvatarPaletteActions }) {
   const worn = a.config.skin ?? DEFAULT_AVATAR_SKIN;
   return (
-    <TileRow columns={5}>
-      {AVATAR_SKIN_TONES.map((t) => (
-        <ChoiceTile
-          key={t.id}
-          label={t.label}
-          active={worn === t.id}
-          height="h-[100px]"
-          patch={{ skin: t.id }}
-          onPick={() => a.onChange('skin', t.id)}
-          // Cropped to the head, so the face is the picture.
-          picture={
-            <span className="flex h-[68px] w-[64px] items-start justify-center overflow-hidden">
-              <Portrait
-                config={{ ...a.config, skin: t.id }}
-                shirt={a.shirt}
-                crop="head"
-                width={64}
-                height={68}
-                fallbackScale={1.2}
-              />
-            </span>
-          }
-        />
-      ))}
-    </TileRow>
+    <section aria-label="Skin Tone">
+      <FlyoutGroupTitle>Skin Tone</FlyoutGroupTitle>
+      <ul className="flex flex-wrap gap-1.5">
+        {AVATAR_SKIN_TONES.map((t) => (
+          <li key={t.id} className="flex">
+            <ColourSwatch
+              {...previewHandlers({ kind: 'look', patch: { skin: t.id }, label: t.label })}
+              data-flyout-item=""
+              data-skin-tone={t.id}
+              label={t.label}
+              colour={t.hex}
+              picked={worn === t.id}
+              className="h-9 w-9"
+              onClick={() => a.onChange('skin', t.id)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
