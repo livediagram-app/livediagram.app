@@ -624,7 +624,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Set the knowledgebase's Review Period, its AI Editing, or both; send only the fields to change. Editor only (in person, or a token granted `write` for `reviewEvery`). `aiEditing` and `aiEditUnverifies` are an Editor's in person: a token or a workbench session is refused 403 `needs_a_person`. Every page's state, due date and the counts follow at once: they are worked out when read, so one row is written however many pages there are. `never` makes no page Review Due and sends no review email.",
+      "Set the knowledgebase's Review Period, its AI Editing, or both; send only the fields to change. Editor only (in person, or an Editor's full token for `reviewEvery`). `aiEditing` and `aiEditUnverifies` are an Editor's in person: a token or a workbench session is refused 403 `needs_a_person`. Every page's state, due date and the counts follow at once: they are worked out when read, so one row is written however many pages there are. `never` makes no page Review Due and sends no review email.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: 'KnowledgeSettingsRequest',
@@ -1072,7 +1072,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "The Insights tab: the agents connected to this knowledgebase in the last 30 days, each with how it connects, the scopes it holds here and when it was last seen (its token's id only for an Editor in person, who may change those scopes), the questions nobody could answer, the pages that disagree, the pages every agent is handed with their size against the budget, and the counts of Verified, Review Due and Never Verified pages.",
+      "The Insights tab: the agents connected to this knowledgebase in the last 30 days, each with how it connects, the scopes it holds here (from its token and its person's role) and when it was last seen, the questions nobody could answer, the pages that disagree, the pages every agent is handed with their size against the budget, and the counts of Verified, Review Due and Never Verified pages.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: 'KnowledgeOverviewResponse',
@@ -1190,7 +1190,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Replace a page's writing with Markdown, or add Markdown after it (an agent's `write_page`), as `{ markdown, mode? }`. Editor only; an agent needs the `write` scope and the knowledgebase's AI Editing above `suggest` (else 409 `ai_editing_suggest_only`), and under `unverified` is refused 409 `page_verified` on a verified page and 409 `page_review_due` on one whose review is due, where it suggests the edit instead. Answers as the article write does. In every page route `{tabId}` takes the page's id, or its title when one page alone has it.",
+      "Replace a page's writing with Markdown, or add Markdown after it (an agent's `write_page`), as `{ markdown, mode? }`. Editor only; an Editor's agent writes as far as the knowledgebase's AI Editing allows: above `suggest` (else 409 `ai_editing_suggest_only`), and under `unverified` is refused 409 `page_verified` on a verified page and 409 `page_review_due` on one whose review is due, where it suggests the edit instead. Answers as the article write does. In every page route `{tabId}` takes the page's id, or its title when one page alone has it.",
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'WritePageRequest',
@@ -1203,7 +1203,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Knowledge',
     summary:
-      "Move a page in the tree with its subpages (an agent's `move_page`), as `{ parent, before? }`: under `parent` (null for the top level), in front of its subpage `before` (last when left out). Editor only; an agent holding `suggest` (an Editor's or a Participant's) moves a page whose subtree is all Never Verified, and any other page needs the `write` scope (403 `scope_needed`, naming the page that holds it back). 409 `own_subtree`, `depth_limit` or `unknown_page`.",
+      "Move a page in the tree with its subpages (an agent's `move_page`), as `{ parent, before? }`: under `parent` (null for the top level), in front of its subpage `before` (last when left out). Editor only; a Participant's agent moves a page whose subtree is all Never Verified, and any other page is an Editor's to move (403 `scope_needed`, naming the page that holds it back). 409 `own_subtree`, `depth_limit` or `unknown_page`.",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     requestSchema: 'MovePageRequest',
@@ -1268,19 +1268,6 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     tokenUsable: true,
     responseSchema: 'KnowledgeAgentContextResponse',
     statuses: [200, 401, 403, 404, 405, 410],
-  },
-  {
-    method: 'PUT',
-    path: '/documents/{id}/agents/{tokenId}/scopes',
-    segment: 'documents',
-    tag: 'Knowledge',
-    summary:
-      "Set what one API token may do in this knowledgebase, as `{ scopes }` of `read`, `suggest` and `write`. A token nobody decided about holds `read` and `suggest`; a read-only token and a Viewer's agent hold `read` whatever is granted, and only an Editor's agent holds `write`. An Editor, signed in: never a token.",
-    auth: 'clerk',
-    tokenUsable: true,
-    requestSchema: 'AgentScopesRequest',
-    responseSchema: 'AgentScopesResponse',
-    statuses: [200, 400, 401, 403, 404, 405, 410],
   },
   {
     method: 'GET',

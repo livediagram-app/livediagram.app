@@ -235,8 +235,8 @@ describe('delete_document', () => {
   it.each([
     [409, true, 'keeps at least one page'],
     [404, true, 'list_pages lists its pages'],
-    [403, true, 'needs the write scope'],
-    [403, false, 'needs the write scope'],
+    [403, true, 'deleting is for an Editor’s connection'],
+    [403, false, 'deleting is for an Editor’s connection'],
     [410, false, 'already in the Trash'],
     [404, false, 'find_documents'],
   ])('says why a %i was refused (a page: %s)', async (status, page, words) => {

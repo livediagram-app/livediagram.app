@@ -84,8 +84,9 @@ describe('an agent write under each level', () => {
         expect(answer.message).toContain('AI Editing');
         expect(answer.message).toContain('suggest_edit');
       }
-      // A token without `write` never writes, whatever the level: its scopes come first.
-      expect((await write(kit, 'agent-stored')).status).toBe(403);
+      // A Participant's agent and a read-only token never write, whatever the level: the role comes first.
+      expect((await write(kit, 'participant-agent')).status).toBe(403);
+      expect((await write(kit, 'agent-read-only')).status).toBe(403);
       // A person's own write is never the setting's.
       expect((await write(kit, 'editor')).status).toBe(200);
     },
@@ -204,9 +205,10 @@ describe('PUT knowledge-settings, the AI fields', () => {
     ['editor', 200, undefined],
     ['participant', 403, undefined],
     ['viewer', 403, undefined],
-    // A token granted `write` acts as an Editor, and still never changes AI Editing.
+    // An Editor's full token acts as an Editor, with nothing granted, and still never changes AI Editing.
     ['agent', 403, 'needs_a_person'],
-    ['agent-stored', 403, undefined],
+    ['agent-stored', 403, 'needs_a_person'],
+    ['agent-read-only', 403, undefined],
   ])('as %s answers %i', async (who, status, error) => {
     const kit = await knowledgeKit({}, undefined, { aiEditing: 'suggest' });
     const res = await kit.call(who, 'PUT', SETTINGS, { aiEditing: 'any' });

@@ -110,7 +110,7 @@ describe('the page tools', () => {
     );
   });
 
-  it('keep a direct write for the write scope, as far as AI Editing allows', () => {
+  it('keep a direct write for an Editor’s connection, as far as AI Editing allows', () => {
     expect(tool('write_page').behaviour).toBe('destructive');
     expect(tool('write_page').description).toContain('AI Editing');
     expect(tool('write_page').description).toContain('"unverified" refuses a verified page');

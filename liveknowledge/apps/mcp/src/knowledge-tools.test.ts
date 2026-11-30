@@ -267,8 +267,8 @@ describe('get_context', () => {
     ['unverified', false, ['read', 'suggest', 'write'], 'never-verified page'],
     ['any', true, ['read', 'suggest', 'write'], 'takes its verification away'],
     ['any', false, ['read', 'suggest', 'write'], 'they stay verified'],
-    // The scope comes first: Edit Any Page lets a suggest-only connection write nothing.
-    ['any', true, ['read', 'suggest'], 'no write scope'],
+    // The role comes first: Edit Any Page lets a Participant's connection write nothing.
+    ['any', true, ['read', 'suggest'], 'acts for a Participant here'],
   ] as const)(
     'says AI Editing %s (unverifies %s) to scopes %j',
     async (level, unverifies, scopes, says) => {
@@ -649,7 +649,7 @@ describe('the writing tools', () => {
     expect(sent).toHaveLength(3);
   });
 
-  it('write_page is refused on a verified page, and without the write scope, in the api’s words', async () => {
+  it('write_page is refused on a verified page, and for a read-only token, in the api’s words', async () => {
     const verified = await connect({
       'PUT /pages/deploys': refuse(
         409,
@@ -665,13 +665,13 @@ describe('the writing tools', () => {
       'PUT /pages/deploys': refuse(
         403,
         'scope_needed',
-        'This connection holds the read and suggest scopes here. Use suggest_edit.',
+        'This connection’s token is read-only, so it reads the knowledgebase and changes nothing here.',
       ),
     });
     const second = await scoped.call('write_page', { page: 'deploys', markdown: 'x' });
     expect(second.isError).toBe(true);
     expect(second.text).toBe(
-      'This connection holds the read and suggest scopes here. Use suggest_edit.',
+      'This connection’s token is read-only, so it reads the knowledgebase and changes nothing here.',
     );
   });
 

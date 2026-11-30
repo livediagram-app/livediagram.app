@@ -175,7 +175,7 @@ describe('pages/:tab/reading', () => {
         await act(who, 'again'),
       ]) {
         expect(res.status).toBe(403);
-        // A token without the write scope is stopped before the route, by the grant.
+        // A token below its person's role (a read-only one) is stopped before the route.
         expect(['forbidden', 'scope_needed']).toContain(await errorOf(res));
       }
       expect((await read('editor')).required?.round).toBe(1);

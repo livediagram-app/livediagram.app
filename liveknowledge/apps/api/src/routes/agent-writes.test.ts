@@ -53,15 +53,10 @@ function call(
     body,
     headers,
   });
-  // The agent's token was granted `write` here (knowledge/agent-grants.ts): these are an agent's direct writes.
+  // The owner's full token: an Editor's agent holds `write` with nothing granted (knowledge/agent-access.ts), and
+  // these are its direct writes.
   return handleDocuments(
-    who === 'agent'
-      ? {
-          ...base,
-          token: { id: 'tok_1' },
-          agent: { readOnly: false, granted: ['read', 'suggest', 'write'] },
-        }
-      : base,
+    who === 'agent' ? { ...base, token: { id: 'tok_1' }, agent: { readOnly: false } } : base,
   );
 }
 

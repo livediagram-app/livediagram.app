@@ -202,7 +202,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Can an agent change a page?',
-        a: 'By default an agent’s edit arrives as a suggestion with its reason, and a person accepts or dismisses it. Accepting applies it as one undo step and does not verify the page. An Editor chooses how far agents may go with AI Editing: Suggest Edits Only, Edit Unverified Pages or Edit Any Page. A connection also needs the write scope to change a page itself, and every page an agent changes says so.',
+        a: 'By default an agent’s edit arrives as a suggestion with its reason, and a person accepts or dismisses it. Accepting applies it as one undo step and does not verify the page. An Editor chooses how far agents may go with AI Editing: Suggest Edits Only, Edit Unverified Pages or Edit Any Page. That one setting applies to every connected agent, never past its person’s role, and every page an agent changes says so.',
       },
       {
         q: 'What does an agent get with a passage?',

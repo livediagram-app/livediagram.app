@@ -96,7 +96,8 @@ it, the steps, numbered, in one column; beside them on a wide screen (one column
 Name the pages you read.`
 
 **Already Connected**: the connections seen here in the last 30 days, as Insights counts them, each its icon,
-name, how it connects and its chips (**Reads**, **Suggests Edits**, **Writes**), at most five, and **Manage in AI
+name, how it connects and its chips as Insights draws them (**Reads**, **Suggests Edits**, then **Edits Unverified
+Pages** or **Edits Any Page** as AI Editing allows), at most five, and **Manage in AI
 Knowledge**. None yet: "No Apps Connected Yet", "An app shows here once it reads a page of this knowledgebase."
 
 **Other Ways In**: the command line (`liveknowledge auth login`, `context`, `search`, to copy) and **Open API
@@ -110,12 +111,12 @@ view, as built"), measured in the blueprint.
 
 ## Share roles
 
-| Action                                    | Editor | Participant | Viewer |
-| ----------------------------------------- | ------ | ----------- | ------ |
-| Open Connect, follow the steps, copy      | yes    | yes         | yes    |
-| Connect an app that reads                 | yes    | yes         | yes    |
-| Connect an app that suggests edits        | yes    | yes         | no     |
-| Allow a connection to write (in Insights) | yes    | no          | no     |
+| Action                                 | Editor | Participant | Viewer |
+| -------------------------------------- | ------ | ----------- | ------ |
+| Open Connect, follow the steps, copy   | yes    | yes         | yes    |
+| Connect an app that reads              | yes    | yes         | yes    |
+| Connect an app that suggests edits     | yes    | yes         | no     |
+| Open AI Editing (how far agents write) | yes    | no          | no     |
 
 Signed in only: a signed-out session gets the gate above. A knowledgebase kept Offline cannot be reached by any
 app.

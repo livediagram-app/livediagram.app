@@ -16,7 +16,7 @@ and AI Settings. The dashboard was seen in a browser on 2026-11-21; a conflict's
 | Needs Attention and its rows              | `NeedsAttention.tsx`, `ConflictRow.tsx`, `QuestionRow.tsx`, `SuggestionRow.tsx`                                     |
 | a card, its cap and Show All              | `components/insights/InsightsSection.tsx`, `useShowAll.tsx`                                                         |
 | the other cards                           | `AgentsSection.tsx`, `HealthAndContext.tsx`, `MostReadCard.tsx`                                                     |
-| an agent's card, its menu and its change  | `AgentCard.tsx`, `useAgentWrite.ts`, `AgentWriteDialog.tsx`; `lib/api/knowledge-agents.ts`                          |
+| an agent's card, and the AI Editing line  | `AgentCard.tsx`, `AiEditingLine.tsx`; `components/knowledge-settings/useAiEditingLevel.ts`                          |
 | Connect an Agent                          | the Connect view ([its blueprint](mcp-connect-ui.md))                                                               |
 | the owner emails' requests and words      | `lib/api/knowledge-emails.ts`, `lib/knowledge-ask/email-words.ts`                                                   |
 | the words and the figures                 | `lib/knowledge-ask/overview-words.ts`, `lib/knowledge-ask/dashboard-figures.ts`                                     |
@@ -97,7 +97,7 @@ dark:hover:border-slate-600`, `hover:shadow-sm`. Its heading's `button` (`data-t
   column below `lg`.
 - **The header on a topic's page** (`InsightsView`): `KnowledgeViewHeader` takes `title={insightsTopicLabel(topic)}`,
   `about` the topic's line from `INSIGHTS_TOPICS`, and `back={{ to: 'Insights', onBack: backToInsightsDashboard,
-  description: 'Returns to the dashboard, where you left it.' }}`, from the first draw (loading, failed or ready),
+description: 'Returns to the dashboard, where you left it.' }}`, from the first draw (loading, failed or ready),
   so the header names the page before the read lands. `ViewBackChevron` with `back` draws the same `BackChevron` in
   the same `HoverCard` ("Back to Insights"), calling `onBack` in place of `backFromKnowledgeView`; without it, the
   view's own way back as before. The dashboard passes no `back`. The title is the header's `h1`, `truncate`, so a
@@ -174,7 +174,7 @@ outside the name), one line about it, an optional action at the right, then its 
 - **Agents.** `agentDoor(agent)`: the row's `door` when the room noted its token; else, from the name, "MCP", "CLI"
   and "API Token" (what the api counts a client under when it sends none), any other name being the client's own.
   `agentAbilityChips(agent, level)`: `Reads`; `Suggests Edits` with `suggest`; with `write`, `Edits Unverified
-  Pages` under `unverified` and `Edits Any Page` under `any` (none under `suggest`); a row without scopes shows
+Pages` under `unverified` and `Edits Any Page` under `any` (none under `suggest`); a row without scopes shows
   `Reads`. The level is `knowledgeSettingsStore.aiEditingOf(documentId).level`, read live (`useAiEditingLevel`), so
   the chips follow a change of AI Editing at once. `lastSeenText`: "Last seen today", "yesterday", "N days ago". A
   top page is a button that shows Pages at that page (`openPassage`). A card has no menu (Work Tracker 1542).

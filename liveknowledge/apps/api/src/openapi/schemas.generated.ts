@@ -124,41 +124,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "AgentScopesRequest": {
-    "additionalProperties": false,
-    "description": "`PUT .../agents/<tokenId>/scopes`: what one API token may do in this knowledgebase.",
-    "properties": {
-      "scopes": {
-        "items": {
-          "$ref": "#/components/schemas/AgentScope"
-        },
-        "type": "array"
-      }
-    },
-    "required": [
-      "scopes"
-    ],
-    "type": "object"
-  },
-  "AgentScopesResponse": {
-    "additionalProperties": false,
-    "properties": {
-      "scopes": {
-        "items": {
-          "$ref": "#/components/schemas/AgentScope"
-        },
-        "type": "array"
-      },
-      "tokenId": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "tokenId",
-      "scopes"
-    ],
-    "type": "object"
-  },
   "Anchor": {
     "enum": [
       "n",
@@ -5741,12 +5706,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
   },
   "KnowledgeAgent": {
     "additionalProperties": false,
-    "description": "One connection of Insights' Connected Agents (insights.md \"Connected agents\"). What the room knows of the token behind it (`door`, `scopes`, `lastSeenAt`, `canHoldWrite`) is absent for an agent counted only by its reads, before the room kept its token.",
+    "description": "One connection of Insights' Connected Agents (insights.md \"Connected agents\"). What the room knows of the token behind it (`door`, `scopes`, `lastSeenAt`) is absent for an agent counted only by its reads, before the room kept its token.",
     "properties": {
-      "canHoldWrite": {
-        "description": "Whether granting `write` would let it write: a full token acting for an Editor.",
-        "type": "boolean"
-      },
       "door": {
         "$ref": "#/components/schemas/KnowledgeAgentDoor"
       },
@@ -5766,15 +5727,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "type": "number"
       },
       "scopes": {
-        "description": "What the connection holds in this knowledgebase now: its token's kind, what an Editor granted it here, and the role of the person it acts for.",
+        "description": "What the connection holds in this knowledgebase now: its token's kind and the role of the person it acts for (nothing is granted per agent; AI Editing decides how far `write` reaches).",
         "items": {
           "$ref": "#/components/schemas/AgentScope"
         },
         "type": "array"
-      },
-      "tokenId": {
-        "description": "The token's id, as `PUT agents/<tokenId>/scopes` takes it. Sent only to an Editor in person, who alone may call that route; it is an id, never the token.",
-        "type": "string"
       },
       "topPages": {
         "description": "The pages it read most this week, at most three.",

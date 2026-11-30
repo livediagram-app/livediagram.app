@@ -97,7 +97,7 @@ describe('PUT documents/<id> with knowledgeStyle', () => {
     expect(row(kit)).toEqual({ s: null });
   });
 
-  it('is an Editor’s in person, or a token’s that was granted write', async () => {
+  it('is an Editor’s in person, or an Editor’s full token’s', async () => {
     const kit = await knowledgeKit();
     expect((await set(kit, { theme: 'ocean' }, 'agent')).status).toBe(200);
     expect((await styleOf(kit)).theme).toBe('ocean');

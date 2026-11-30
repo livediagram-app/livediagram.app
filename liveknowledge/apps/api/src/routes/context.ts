@@ -86,10 +86,10 @@ export type RouteContext = {
   // the X-Index-Grant the request carried, checked, or one the worker fetched for it (routes/documents.ts). It is
   // the whole of who may do what to a document; null or for another document, nothing.
   grant?: DocumentGrant | null;
-  // What an API token was granted in this knowledgebase (knowledge/agent-grants.ts), settled inside the document's
-  // room before its routes run: its scopes cap the role the token's person holds (grantOn). Unset for a person and
-  // outside a document's own routes.
-  agent?: { readOnly: boolean; granted: readonly AgentScope[] | null } | null;
+  // An API token's kind (knowledge/agent-access.ts), settled inside the document's room before its routes run: with
+  // its person's role it gives the token's scopes, which cap that role (grantOn). Nothing is granted per token.
+  // Unset for a person and outside a document's own routes.
+  agent?: { readOnly: boolean } | null;
   // The document's Community post's link as the document's room holds it (document-room/community-post.ts): a grant
   // through `code` is a content-only pass while the post is `open`, and no pass at all otherwise (grantOn). Unset
   // outside a document's own routes, and null for a document with no post.
@@ -127,8 +127,8 @@ export function grantCallerOf(ctx: RouteContext): GrantCaller {
 // "Viewing a post's document"): read-only like any view link, and a content-only pass: no realtime room and no
 // comments.
 //
-// An API token holds its person's level narrowed by its scopes (docs/specs/024-agents/knowledgebase-for-agents.md
-// "Share roles"): `role` is the narrowed one every gate reads, `personRole` the person's own, and `scopes` what the
+// An API token holds its person's level narrowed by its scopes, which come from its kind and that level alone
+// (docs/specs/024-agents/knowledgebase-for-agents.md "Share roles"): `role` is the narrowed one every gate reads, `personRole` the person's own, and `scopes` what the
 // token holds here (null for a person).
 export type DocumentAccess = {
   role: ShareRole;
@@ -167,7 +167,7 @@ export function grantOn(
   // A Community post's link opens to view, whatever the index's link says.
   const personRole = community ? 'view' : held;
   const scopes = ctx.agent
-    ? agentScopesFor({ readOnly: ctx.agent.readOnly, role: personRole, granted: ctx.agent.granted })
+    ? agentScopesFor({ readOnly: ctx.agent.readOnly, role: personRole })
     : null;
   return {
     role: scopes ? roleUnderScopes(personRole, scopes) : personRole,
@@ -219,8 +219,8 @@ export async function gateParticipate(
 
 /** Whether a grant writes a knowledgebase's pages (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "Share
  *  roles"): an Editor, or a Participant in person, who is an Editor minus the Review Period, the Knowledgebase
- *  Style and automations. A token keeps its scopes' bound (docs/specs/024-agents/knowledgebase-for-agents.md): one
- *  below `write` acts at `participate` and writes nothing, as before. */
+ *  Style and automations. A token keeps its scopes' bound (docs/specs/024-agents/knowledgebase-for-agents.md): a
+ *  Participant's token acts at `participate` and writes nothing; an Editor's writes as far as AI Editing allows. */
 export function writesPages(grant: Pick<DocumentAccess, 'role' | 'scopes'>): boolean {
   return grant.role === 'edit' || (grant.role === 'participate' && grant.scopes === null);
 }

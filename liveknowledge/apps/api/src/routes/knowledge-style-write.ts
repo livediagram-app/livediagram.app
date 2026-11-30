@@ -1,6 +1,6 @@
 // The Knowledgebase Style in the document's metadata write (docs/specs/030-knowledgebase/page-surface.md
 // "Knowledgebase Style"; docs/specs/015-api/api.md "Documents"): `PUT /api/documents/<id>` takes `knowledgeStyle`,
-// any of its fields. The route has already let only an Editor through (in person, or a token granted `write`).
+// any of its fields. The route has already let only an Editor through (in person, or an Editor's full token).
 // One row is written and no page: every page is drawn with the style when shown. Every open editor then hears it
 // in the `document-meta` op, which a session's own socket can never carry (document-room-frames.ts).
 import {

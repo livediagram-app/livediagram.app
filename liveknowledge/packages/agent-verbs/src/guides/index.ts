@@ -48,7 +48,7 @@ until then. --old is the passage as read prints it; without it the new text is a
 
 Add a page (never verified), write one directly, or move one. move takes the suggest scope for a
 page whose subtree is all never verified, to arrange the pages you added; write, and moving any
-other page, need the write scope (an Editor of the knowledgebase grants it), and write goes only as
+other page, need an Editor's connection (nothing is granted per agent), and write goes only as
 far as the knowledgebase's AI
 Editing allows (context prints it): Suggest Edits Only, the default, refuses every write; Edit
 Unverified Pages refuses a verified page and one whose review is due; Edit Any Page takes every

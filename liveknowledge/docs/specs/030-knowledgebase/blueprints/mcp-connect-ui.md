@@ -87,7 +87,7 @@ Derived from [Connect](../mcp-connect.md). The fourth view, on the frame and the
   - `failed`: a `Callout` "Could Not Check" with **Try Again**.
     The status line is a polite live region, so the flip is announced.
 - **`ConnectAside`**: Already Connected is the latest agents, at most `ASIDE_AGENTS` (5), each a row with
-  `agentDoor`'s icon and words and `agentScopeChips`; **Manage in Insights** under them; none is a
+  `agentDoor`'s icon and words and `agentAbilityChips` at the live AI Editing level (`useAiEditingLevel`); **Manage in Insights** under them; none is a
   `CompactEmptyState`. Other Ways In: a `CodeSnippet` of the three commands and **Open API Tokens**
   (`openSettingsOn('tokens')`).
 - **Insights' Connect an Agent** (the header's button and Connected Agents') is
