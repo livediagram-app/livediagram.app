@@ -86,7 +86,9 @@ export function wallMesh(wall: SpaceWall, p: WallPalette, cap = Infinity): MeshB
     case 'glass':
       slab(a, b, WALL_THICKNESS.glass + 2, 0, 3, mix(p.glass, 0x64748b, 0.6), { bare: true });
       slab(a, b, WALL_THICKNESS.glass, 3, h, p.glass, { glass: true, bare: true });
-      slab(a, b, WALL_THICKNESS.glass + 1, h - 3, h, mix(p.glass, 0x94a3b8, 0.7), { bare: true });
+      // The head rail is drawn as glass too, a darker edge: drawn solid it threw a grey bar of shadow across the room's
+      // floor, parallel to each wall (QA 2026-11-30). The kerb at its foot is short, so its shadow stays at the wall.
+      slab(a, b, WALL_THICKNESS.glass + 1, h - 3, h, mix(p.glass, 0x64748b, 0.55), { glass: true, bare: true });
       break;
     case 'fence': {
       // Posts and two rails, as the plan's fence is drawn.
