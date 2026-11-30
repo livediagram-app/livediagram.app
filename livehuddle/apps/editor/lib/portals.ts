@@ -95,6 +95,29 @@ function isPortal(el: Element | undefined): ShapeElement | null {
 // back the other way would find a same-tab partner and never look further. With
 // no tabs to search — an embed, an export, a surface handed one tab — it
 // resolves within `elements` alone and reports the caller's own tab id.
+// Whether a portal on this tab leads to one not loaded yet: its target's id is in no loaded tab, and some tab has not
+// loaded (lazy tabs, docs/specs/006-document/per-tab-storage.md). Its partner is then fetched, as a lift fetches its
+// floors, so walking into it after a reload still travels (portal-element.md "A tab not opened yet"). Linear in the
+// portals on the open tab plus the loaded tabs' portals.
+export function portalsNeedOtherTabs(
+  elements: readonly Element[],
+  tabs: readonly Tab[],
+  loadedTabIds: ReadonlySet<string>,
+): boolean {
+  if (tabs.every((t) => loadedTabIds.has(t.id))) return false;
+  const targets = portalsOnTab(elements as Element[])
+    .map((p) => p.portalTarget)
+    .filter((id): id is string => !!id);
+  if (targets.length === 0) return false;
+  const known = new Set(
+    tabs
+      .filter((t) => loadedTabIds.has(t.id))
+      .flatMap((t) => portalsOnTab(t.elements).map((p) => p.id)),
+  );
+  for (const e of elements) known.add(e.id);
+  return targets.some((id) => !known.has(id));
+}
+
 type PortalDestination = {
   portal: ShapeElement;
   tabId: string | undefined;

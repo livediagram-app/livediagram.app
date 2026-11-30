@@ -159,6 +159,10 @@ camera it matches its flat front drawing.
   hips go to the risen seat; a character on an Avatar Pad stands on its risen top.
 - **Every standing kind has a model** (2026-11-25): 65 kinds with a drawing, plus the Screen, the Room Sign and the
   Portal. A kind added later without one stands as a block of its footprint at its kind's height until it gets one.
+- **The Portal is a smooth ring** (QA 2026-11-30: its stepped rim read as a pile of bricks up close): a round rim
+  swept smoothly round an upright oval as wide as the piece (72 px at most) and 104 px high, touching the floor,
+  in the portal's colour brightening to its crown, over a dark mouth filled to the rim's inner edge, with its glow on
+  the floor at its foot.
 - **Pieces are as deep as they really are** (the owner, 2026-11-27): an Arcade Machine's cabinet stands on most of
   its box's depth (its footprint from 52/112 down), as deep as it is wide and a little more, so you can't walk into its
   back; a Phone Booth's model takes only its box's front 56 px, its back wall just behind the stool, since the

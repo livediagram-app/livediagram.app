@@ -9,6 +9,7 @@ import {
 import {
   portalExitPoint,
   portalName,
+  portalsNeedOtherTabs,
   portalsOnTab,
   resolvePortalDestination,
   resolvePortalTarget,
@@ -157,5 +158,36 @@ describe('portalExitPoint', () => {
       x: 136,
       y: 312,
     });
+  });
+});
+
+describe('portalsNeedOtherTabs (portal-element.md "A tab not opened yet")', () => {
+  const tabOf = (id: string, elements: Element[]) => ({ id, name: id, elements }) as unknown as Tab;
+  const here = [portal('a', { portalTarget: 'b' })];
+
+  it('asks for the other tabs when a portal here leads to one no loaded tab holds', () => {
+    const tabs = [tabOf('t1', here), tabOf('t2', [])];
+    expect(portalsNeedOtherTabs(here, tabs, new Set(['t1']))).toBe(true);
+  });
+
+  it('never asks once every tab has loaded, even for a link to a deleted portal', () => {
+    const tabs = [tabOf('t1', here), tabOf('t2', [])];
+    expect(portalsNeedOtherTabs(here, tabs, new Set(['t1', 't2']))).toBe(false);
+  });
+
+  it('never asks when the partner is already known, here or on a loaded tab', () => {
+    const tabs = [tabOf('t1', here), tabOf('t2', [portal('b')]), tabOf('t3', [])];
+    expect(portalsNeedOtherTabs(here, tabs, new Set(['t1', 't2']))).toBe(false);
+    const both = [portal('a', { portalTarget: 'b' }), portal('b', { portalTarget: 'a' })];
+    expect(portalsNeedOtherTabs(both, [tabOf('t1', both), tabOf('t2', [])], new Set(['t1']))).toBe(
+      false,
+    );
+  });
+
+  it('never asks for a tab with no linked portal on it', () => {
+    const alone = [portal('a')];
+    expect(
+      portalsNeedOtherTabs(alone, [tabOf('t1', alone), tabOf('t2', [])], new Set(['t1'])),
+    ).toBe(false);
   });
 });

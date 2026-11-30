@@ -427,6 +427,8 @@ export function useCanvasAvatar({
     mainRef,
     setViewportOffset,
     teleportTo: avatar.teleportTo,
+    loadedTabIds: props.portalTabsLoaded,
+    loadTabs: props.onLoadPortalTabs,
   });
   // Portals (docs/specs/009-elements/portal-element.md): the camera centres on the paired portal and the walking
   // character steps out of it — see usePortalTravel.
