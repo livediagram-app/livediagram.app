@@ -50,8 +50,8 @@ proportions 16 by 10, stored in `variant` as a Screen's size is (absent is the M
 - **Changed in place** from the element menu's **Type** section (office.md "A piece's type"), keeping what it shows,
   its back on its wall and its middle along it.
 - **Resized by hand** as a Screen is: a board keeps its resize handles and its proportions by default
-  (`aspectLocked`); an Editor drags it or types its size, from `APP_BOARD_MIN` (160 × 100) up to `APP_BOARD_MAX`
-  (1280 × 800). Resizing keeps its `variant`.
+  (`aspectLocked`); an Editor drags it, from `APP_BOARD_MIN` (160 × 100) up to `APP_BOARD_MAX`
+  (1280 × 800). Resizing keeps its `variant`. Its menu has no Size section: the Type section's sizes answer "how big" (element-size.md "Scope", the owner, 2026-11-30: "a size accordion that does nothing").
 - Every board **hangs on a wall** ([Wall pieces](wall-pieces.md)): placed against a wall it hangs there. There is no
   free-standing board (no easel): a board is a wall's.
 
