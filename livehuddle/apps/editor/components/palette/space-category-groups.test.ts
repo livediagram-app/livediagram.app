@@ -36,6 +36,7 @@ describe('the Space categories’ groups', () => {
 
   it('lays the groups out with a divider between two, none after the last', () => {
     expect(groupedSpaceTiles('collab-home', ids('collab-home'), '|')).toEqual([
+      'tools:lounge-sofa',
       'tools:bean-bag',
       'tools:reading-nook',
       'tools:bed',

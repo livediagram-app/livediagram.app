@@ -66,6 +66,7 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'dartboard' ||
     kind === 'vending-machine' ||
     kind === 'bean-bag' ||
+    kind === 'lounge-sofa' ||
     kind === 'reading-nook' ||
     kind === 'printer' ||
     kind === 'copier' ||

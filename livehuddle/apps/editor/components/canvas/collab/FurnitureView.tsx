@@ -134,6 +134,7 @@ const NOUN: Record<SeatingKind | GridOfficeKind, string> = {
   'bus-stop': 'Bus stop',
   'food-truck': 'Food truck',
   'bean-bag': 'Bean bag',
+  'lounge-sofa': 'Lounge sofa',
   'reading-nook': 'Reading nook',
   printer: 'Printer',
   copier: 'Copier',

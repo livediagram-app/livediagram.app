@@ -358,6 +358,7 @@ export * from './office-venue';
 // The workday pieces (docs/specs/009-elements/workday-pieces.md) and the office dog's legs.
 export * from './office-workday';
 export * from './office-bed';
+export * from './office-lounge-sofa';
 export * from './pet-wander';
 export * from './room-presets';
 export * from './office-wayfinding';

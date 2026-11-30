@@ -445,6 +445,7 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',

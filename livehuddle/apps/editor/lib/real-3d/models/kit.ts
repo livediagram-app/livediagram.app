@@ -28,6 +28,8 @@ export const KIND_HEIGHT: Record<string, number> = {
   chair: 36,
   desk: 30,
   sofa: 30,
+  // The Lounge Sofa (chair.md "Lounge Sofa"): its plump back cushions' top, a little over the Sofa's.
+  'lounge-sofa': 34,
   'meeting-table': 28,
   plant: 52,
   bookshelf: 104,

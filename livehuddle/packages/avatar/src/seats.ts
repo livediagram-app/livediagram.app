@@ -18,6 +18,9 @@ import {
   BENCH_SEATS_BACK,
   BENCH_SEATS_SIDE,
   HAMMOCK_SEATS,
+  LOUNGE_SOFA_SEATS,
+  LOUNGE_SOFA_SEATS_BACK,
+  LOUNGE_SOFA_SEATS_SIDE,
   HAMMOCK_SEATS_SIDE,
   HOT_DESK_SEATS,
   HOT_DESK_SEATS_FRONT,
@@ -87,6 +90,8 @@ export const DEFAULT_SEATING_FACING: Readonly<Record<SitKind, SeatFacing>> = {
   'bar-stool': 's',
   'ping-pong-table': 'n',
   bench: 'n',
+  // The Lounge Sofa (chair.md "Lounge Sofa") faces the reader, as the Sofa does.
+  'lounge-sofa': 'n',
   'picnic-table': 'n',
   hammock: 'n',
   'bean-bag': 'n',
@@ -454,6 +459,13 @@ export const SEAT_VIEWS: Readonly<Record<SitKind, SeatViews>> = {
     front: seatSpots(BENCH_SEATS),
     back: BENCH_SEATS_BACK,
     side: BENCH_SEATS_SIDE,
+  },
+  // The Lounge Sofa (chair.md "Lounge Sofa"): three cushions, seat 0 the same one in every view.
+  'lounge-sofa': {
+    facings: LOUNGE_SOFA_SEATS.seats.map((s) => s.facing),
+    front: seatSpots(LOUNGE_SOFA_SEATS),
+    back: LOUNGE_SOFA_SEATS_BACK,
+    side: LOUNGE_SOFA_SEATS_SIDE,
   },
   'picnic-table': {
     facings: PICNIC_TABLE_SEATS.seats.map((s) => s.facing),

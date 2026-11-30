@@ -83,6 +83,7 @@ describe('the office pieces', () => {
       'dartboard',
       'vending-machine',
       'bean-bag',
+      'lounge-sofa',
       'reading-nook',
       // The office amenities (docs/specs/009-elements/office-amenities.md).
       'printer',

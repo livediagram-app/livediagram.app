@@ -112,6 +112,8 @@ export const SHAPE_DEFAULT_SIZE: Record<ShapeKind, { width: number; height: numb
   dartboard: { width: 80, height: 96 },
   'vending-machine': { width: 72, height: 128 },
   'bean-bag': { width: 64, height: 56 },
+  // The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): its drawing's grid, three seats wide.
+  'lounge-sofa': { width: 184, height: 88 },
   'reading-nook': { width: 160, height: 112 },
   // The office amenities (docs/specs/009-elements/office-amenities.md).
   printer: { width: 72, height: 80 },
@@ -360,6 +362,7 @@ export function createShape(kind: ShapeKind, x: number, y: number): ShapeElement
       kind === 'dartboard' ||
       kind === 'vending-machine' ||
       kind === 'bean-bag' ||
+      kind === 'lounge-sofa' ||
       kind === 'reading-nook' ||
       kind === 'printer' ||
       kind === 'copier' ||

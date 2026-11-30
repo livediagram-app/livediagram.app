@@ -23,6 +23,8 @@ const MATERIAL: Readonly<Record<string, string>> = {
   bed: '#b98352',
   // The Cubicle Divider's felt (cubicle-divider.md, CUBICLE_TONES.fabric): a soft blue-grey.
   'cubicle-divider': '#7b8aa3',
+  // The Lounge Sofa's fabric (chair.md "Lounge Sofa"): a warm terracotta.
+  'lounge-sofa': '#c0714f',
 };
 
 /** The appliance white a machine is made of: a printer, a fridge, a water cooler. */

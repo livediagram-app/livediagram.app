@@ -43,6 +43,6 @@ describe('the shape vocabulary', () => {
   // templates are pinned the same way, and the counts that stayed accurate
   // are exactly the ones a test held.
   it('has 116 kinds (matches docs/specs/008-canvas/canvas-and-palette.md)', () => {
-    expect(unionMembers).toHaveLength(116);
+    expect(unionMembers).toHaveLength(117);
   });
 });

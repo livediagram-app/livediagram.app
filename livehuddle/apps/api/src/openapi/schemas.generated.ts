@@ -5401,6 +5401,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "dartboard",
       "vending-machine",
       "bean-bag",
+      "lounge-sofa",
       "reading-nook",
       "printer",
       "copier",
