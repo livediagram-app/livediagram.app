@@ -208,7 +208,8 @@ can carry a **build**: the step it comes in at and how it comes in.
 - **Next** (`→`, `Space`, `Enter`, `Page Down`, a click on empty space, the HUD's next button and auto-advance) plays the
   slide's next build; once every build has played, it moves to the next slide. **Back** (`←`, `Page Up`, the HUD's
   previous button) takes the last build back off; with none left to take back it goes to the previous slide, which
-  arrives **finished**, every build showing, so stepping back retraces the talk exactly. The HUD's previous button
+  arrives **finished**, every build showing, so stepping back retraces the talk exactly. On the first slide with no
+  build showing, Back does nothing. The HUD's previous button
   is there whenever there is something to go back to: an earlier slide or a build showing.
 - **A slide arrives unbuilt** from Next, the jump list, `Home`, `End`, Present and Present From Here, and finished only
   from Back. Leaving the deck forgets every slide's step.
