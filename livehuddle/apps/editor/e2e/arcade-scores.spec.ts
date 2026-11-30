@@ -174,11 +174,13 @@ test("a Participant's score lands on the owner's machine and a Viewer's table, a
   await viewerPage.screenshot({ path: test.info().outputPath('viewer.png') });
   await expect(best(guestPage)).toHaveText(line);
 
-  // The owner clears it from the element menu: Edit, a right-click on the machine, then its own settings (High Scores
-  // beside its Facing), which open laid out in a dialog (canvas-and-palette.md "An element's own settings open in a
-  // dialog").
+  // The owner clears it from its settings: Edit, a right-click on the machine, which opens its settings dialog
+  // (canvas-and-palette.md "An element's settings open in a dialog"), with its own section, High Scores, open first.
   await pressPiece(machine(ownerPage), { button: 'right' });
-  await ownerPage.locator('[data-menu-section="Arcade Machine"]').click();
+  const settings = ownerPage.getByRole('dialog', { name: 'Arcade Machine' });
+  const scores = settings.getByRole('button', { name: 'High Scores', exact: true });
+  await scores.waitFor();
+  if ((await scores.getAttribute('aria-expanded')) !== 'true') await scores.click();
   await ownerPage.getByText('1 Score on the table').waitFor();
   await ownerPage.getByRole('button', { name: 'Clear High Scores' }).click();
   const confirm = ownerPage.getByRole('alertdialog').or(ownerPage.getByRole('dialog'));
