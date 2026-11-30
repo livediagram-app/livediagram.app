@@ -276,7 +276,8 @@ export function GalleryContent({
                 unchecked={uncheckedOf(image.id)}
                 held={heldOf(image.id)}
                 kindMany={kindMany}
-                onDelete={() => setDeleting(image)}
+                // A team's gallery: its admins alone delete (media.md "Team galleries").
+                onDelete={host.canDelete?.() === false ? undefined : () => setDeleting(image)}
               />
             ))}
           </ul>
@@ -327,7 +328,8 @@ function GalleryCard({
   // A Library item holds it: used, though nothing places it.
   held: boolean;
   kindMany: { one: string; many: string };
-  onDelete: () => void;
+  // Absent where the person may not delete it.
+  onDelete?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const name = imageName(image);
@@ -361,14 +363,16 @@ function GalleryCard({
             {image.width} × {image.height} · {formatBytes(image.byteSize)}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label={`Delete ${name}`}
-          className="rounded p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-        >
-          <TrashIcon />
-        </button>
+        {onDelete ? (
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Delete ${name}`}
+            className="rounded p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            <TrashIcon />
+          </button>
+        ) : null}
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-1">
         {image.madeByAi ? <MadeByAiChip /> : null}

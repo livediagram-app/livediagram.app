@@ -1,7 +1,8 @@
 'use client';
 
-// The Library's pages on the Explorer page: the Image Gallery and Shape Libraries, each under the pane header, drawn
-// from the host's source. A host without one (an app with no gallery) says so rather than showing an empty page. Over
+// A space's Library pages on the Explorer page (one-explorer.md "A space's Library pages"): the Image Gallery and
+// Shape Libraries of My Work or of one team, each under the pane header naming its space, drawn from the host's
+// source. A team the person is not in shows the team's not-found card. A host without one (an app with no gallery) says so rather than showing an empty page. Over
 // the Gallery's grid, a toolbar: Find an image (by name) and the Show chips, All, Unused and one per app whose items
 // place an image (Work Tracker 1491), each with its count, over the same state the grid draws.
 
@@ -15,16 +16,25 @@ import { AppMark } from '../explorer/badges';
 import { FilterChip, FilterChipRow } from '../explorer/FilterChips';
 import { FindField } from '../ui/FindField';
 import { siteOf } from '../words';
-import { useLibraryHost } from './context';
+import { useSpacePage } from './space-page';
+import { SpaceLibraryItems } from './SpaceLibraryItems';
+import { TeamNotFound } from '../explorer/TeamPane';
 import { GalleryContent, useGallery } from './GalleryPane';
 import { galleryCounts, type GalleryFilter } from './gallery-filter';
 import { ShapeLibrariesPane } from './ShapeLibrariesPane';
 import { HelpButton } from '../explorer/HomeHero';
 import { ImportToolbar } from './ImportToolbar';
 
-export function GalleryView() {
+export function GalleryView({ team = null }: { team?: string | null }) {
+  const page = useSpacePage(team, SIDEBAR_LABELS.gallery);
+  if (!page.member) return <TeamNotFound />;
+  // Keyed by space: each space's page starts afresh, its own filter and its own read.
+  return <SpaceGallery key={team ?? 'personal'} page={page} />;
+}
+
+function SpaceGallery({ page }: { page: ReturnType<typeof useSpacePage> }) {
   const { kind, app } = useExplorer();
-  const { gallery } = useLibraryHost();
+  const { gallery } = page.hosts;
   const state = useGallery(gallery);
   const [filter, setFilter] = useState<GalleryFilter>('all');
   const [query, setQuery] = useState('');
@@ -42,6 +52,7 @@ export function GalleryView() {
     <div data-explorer-view="gallery">
       <PaneHeader
         title={SIDEBAR_LABELS.gallery}
+        crumbs={page.crumbs}
         showFilter={false}
         actions={gallery?.helpHref ? <HelpButton href={gallery.helpHref} /> : null}
       />
@@ -138,13 +149,35 @@ function GalleryChips({
 
 const ROOT = { folderId: null, teamId: null };
 
-export function ShapeLibrariesView() {
-  const { kind } = useExplorer();
-  const { shapeLibraries } = useLibraryHost();
+export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
+  const { kind, teams } = useExplorer();
+  const page = useSpacePage(team, SIDEBAR_LABELS.shapeLibraries);
+  if (!page.member) return <TeamNotFound />;
+  const { shapeLibraries, library } = page.hosts;
+  const space = team === null ? null : (teams.find((t) => t.id === team) ?? null);
+  const items = library ? (
+    <SpaceLibraryItems key={team ?? 'personal'} host={library} team={space} />
+  ) : null;
+  // A team's page: its Library items alone (libraries.md "In the Explorer").
+  if (team !== null)
+    return (
+      <div data-explorer-view="shape-libraries" data-space={team}>
+        <PaneHeader title={SIDEBAR_LABELS.shapeLibraries} crumbs={page.crumbs} showFilter={false} />
+        {items ?? (
+          <EmptyState
+            icon={<ShapesIcon size={28} />}
+            title="No shape libraries here"
+            description={`${kind.many} keep no shape libraries.`}
+          />
+        )}
+      </div>
+    );
+  // My Work's: its Personal Library items, then the shape libraries imported from draw.io.
   return (
-    <div data-explorer-view="shape-libraries">
+    <div data-explorer-view="shape-libraries" data-space="personal">
       <PaneHeader
         title={SIDEBAR_LABELS.shapeLibraries}
+        crumbs={page.crumbs}
         showFilter={false}
         actions={
           <>
@@ -153,12 +186,33 @@ export function ShapeLibrariesView() {
           </>
         }
       />
+      {items ? (
+        <section aria-labelledby="space-library-saved" className="mb-8">
+          <h2
+            id="space-library-saved"
+            className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
+          >
+            Saved to Your Library
+          </h2>
+          {items}
+        </section>
+      ) : null}
       {shapeLibraries ? (
-        <ShapeLibrariesPane
-          host={shapeLibraries}
-          emptyAction={<ImportToolbar placement={ROOT} what="libraries" />}
-        />
-      ) : (
+        <section aria-labelledby={items ? 'space-library-imported' : undefined}>
+          {items ? (
+            <h2
+              id="space-library-imported"
+              className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
+            >
+              Imported Shape Libraries
+            </h2>
+          ) : null}
+          <ShapeLibrariesPane
+            host={shapeLibraries}
+            emptyAction={<ImportToolbar placement={ROOT} what="libraries" />}
+          />
+        </section>
+      ) : items ? null : (
         <EmptyState
           icon={<ShapesIcon size={28} />}
           title="No shape libraries here"

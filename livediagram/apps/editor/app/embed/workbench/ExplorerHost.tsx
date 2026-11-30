@@ -157,6 +157,7 @@ export function ExplorerHost({
         gallery={library.gallery}
         shapeLibraries={library.shapeLibraries}
         walkthroughs={library.walkthroughs}
+        spaces={library.spaces}
         imports={explorerImports}
         onLensSelected={trackLens}
         header={header ? ({ search }) => header(search, chrome) : undefined}

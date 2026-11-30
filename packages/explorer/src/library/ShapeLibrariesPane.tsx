@@ -161,7 +161,8 @@ function LibraryCard({
       <div className="flex flex-wrap items-center gap-2">
         {renaming ? (
           <RenameInput
-            library={library}
+            initial={library.name}
+            label="Library name"
             max={host.nameMax ?? NAME_MAX}
             onRename={async (name) => {
               const done = await host.rename(library, name);
@@ -287,24 +288,26 @@ function ShapeTile({
 }
 
 // The name in place: Enter saves (an empty or unchanged name saves nothing), Escape or leaving the field cancels; a
-// refused name keeps the field open with its reason.
-function RenameInput({
-  library,
+// refused name keeps the field open with its reason. Shared by a space's Library items (SpaceLibraryItems).
+export function RenameInput({
   max,
   onRename,
   onDone,
+  initial,
+  label,
 }: {
-  library: ShapeLibrary;
+  initial: string;
+  label: string;
   max: number;
   onRename: (name: string) => Promise<{ ok: true } | { ok: false; error: string }>;
   onDone: () => void;
 }) {
-  const [name, setName] = useState(library.name);
+  const [name, setName] = useState(initial);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const save = async () => {
     const next = name.trim();
-    if (!next || next === library.name) return onDone();
+    if (!next || next === initial) return onDone();
     setSaving(true);
     const done = await onRename(next).catch(() => ({
       ok: false as const,
@@ -317,7 +320,7 @@ function RenameInput({
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <input
-        aria-label="Library name"
+        aria-label={label}
         autoFocus
         value={name}
         maxLength={max}
