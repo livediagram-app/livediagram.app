@@ -49,6 +49,10 @@ Pressing a linked portal does up to three things:
 
 **Dragging a portal never travels.** The press fires on a click and stays silent once the pointer has moved further than a wobble (`usePressWithoutDrag`), because a portal is an element as well as a control.
 
+## A tab not opened yet
+
+A Space loads only the tab you open; the others load as you visit them ([Per-tab storage](../006-document/per-tab-storage.md)). A portal whose partner is on a tab not loaded yet would read as unlinked, and walking into it would do nothing (QA 2026-11-30: after a reload the Ground Floor's portal to Level 2 was a dead ring). So when the open tab holds a portal whose partner no loaded tab has, the tabs not loaded yet are fetched at once, as a lift fetches its floors ([Elevator](elevator.md) "Floors not opened yet"), and the portal is live a moment later (`portalsNeedOtherTabs`, apps/editor/lib/portals.ts). Opening a portal's **Portal** settings fetches them too, so **Leads to** lists every floor's portals, not only the floors visited.
+
 ## Unlinked portals are inert and say so
 
 A portal with no target is a dead ring: dimmed, no bloom, no clicks, and its hover card reads _"Portal (not linked). Right-click the portal and open Portal to pick the one it leads to."_ A portal that silently swallows clicks is worse than one that admits it isn't wired up. The same forgiveness runs through resolution: a target that was deleted, re-pointed at a non-portal, or points at itself resolves to unlinked rather than erroring, because a diagram is edited in any order and a half-wired portal is a normal intermediate state.

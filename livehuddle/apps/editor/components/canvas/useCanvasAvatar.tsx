@@ -187,6 +187,19 @@ export function useCanvasAvatar({
       ),
     [walkElements, seatedKey],
   );
+  // The standing peers' feet as they are now: read from a timer after landing (the hello wave), so through a ref, not
+  // the presence this render had (a guest's list of who is here comes a moment after the pad does).
+  const peersNow = useRef(peers);
+  useLayoutEffect(() => {
+    peersNow.current = peers;
+  }, [peers]);
+  const readStandingPeers = useCallback(
+    () =>
+      readPeerAvatarRows(peersNow.current)
+        .filter((peer) => !peer.avatar.seatedOn)
+        .map((peer) => ({ x: peer.avatar.x, y: peer.avatar.y })),
+    [],
+  );
   const avatar = useAvatarWalk({
     active: canvasTool === 'avatar',
     // livehuddle's camera keeps the character in the middle (docs/specs/008-canvas/avatar-mode.md "The camera").
@@ -205,6 +218,9 @@ export function useCanvasAvatar({
     resumeKey: props.activeTabId,
     onPresence: props.onAvatarPresence,
     peers: props.avatarPeers,
+    // Arriving on a pad beside whoever stands on it (avatar-pad.md "Somebody on the pad already"); a seated peer is on
+    // a seat, not the pad.
+    readOthers: readStandingPeers,
     // Walking the character into a portal travels through it (docs/specs/009-elements/portal-element.md) — the same
     // action the portal's own click fires.
     onWalkIntoPortal: (element) => enterPortalRef.current(element),
@@ -411,6 +427,8 @@ export function useCanvasAvatar({
     mainRef,
     setViewportOffset,
     teleportTo: avatar.teleportTo,
+    loadedTabIds: props.portalTabsLoaded,
+    loadTabs: props.onLoadPortalTabs,
   });
   // Portals (docs/specs/009-elements/portal-element.md): the camera centres on the paired portal and the walking
   // character steps out of it — see usePortalTravel.

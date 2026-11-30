@@ -23,8 +23,11 @@ import {
   type ReceptionistWorld,
 } from './receptionist-day';
 
-/** How far beside a person he stands to talk, and beside the pad to greet. */
-const BESIDE_PERSON = 44;
+/**
+ * How far beside a person he stands to talk (a character's 40 px width and some air, so he never stands in your
+ * arm: QA 2026-11-30, at 44 px he did in 3D), and beside the pad to greet.
+ */
+const BESIDE_PERSON = 56;
 const BESIDE_PAD = 28;
 /** How far behind a reception desk's top edge he stands to answer its bell: clear of its Welcome bubble. */
 export const BEHIND_DESK = 40;

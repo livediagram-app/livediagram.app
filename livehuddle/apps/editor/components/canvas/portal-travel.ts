@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { Ref } from 'react';
 import type { Element, ShapeElement, Tab } from '@livehuddle/document';
 import {
   portalExitPoint,
   portalName,
+  portalsNeedOtherTabs,
   portalsOnTab,
   resolvePortalDestination,
   viewportOffsetCentredOn,
@@ -45,6 +46,9 @@ export type PortalTravelDeps = {
   /** Places the walking character, and names the portal to ignore on arrival. */
   // `travel`: the far portal is on another tab, whose landing the walk keeps (avatar-mode.md "Changing tab").
   teleportTo: (point: { x: number; y: number }, ignorePortalId: string, travel?: boolean) => void;
+  /** Which tabs have their content, and the fetch of the rest (lazy tabs): a portal's partner may be on one not opened. */
+  loadedTabIds?: ReadonlySet<string>;
+  loadTabs?: () => void;
 };
 
 // The board a portal face resolves against: the portals alone, on the active tab and on every tab. Its identity
@@ -91,6 +95,8 @@ export function usePortalTravel({
   mainRef,
   setViewportOffset,
   teleportTo,
+  loadedTabIds,
+  loadTabs,
 }: PortalTravelDeps) {
   const destination = (from: ShapeElement) =>
     resolvePortalDestination(from, { elements, tabs, activeTabId });
@@ -126,6 +132,20 @@ export function usePortalTravel({
   // travel calls the newest enterPortal, so a canvas render (a zoom, a pan, a drag) hands every portal the same one.
   const enterLatest = useLatest(enterPortal);
   const board = usePortalBoard(elements, tabs);
+  // A portal here whose partner is on a tab not loaded yet (a reload, a share link): that tab is fetched, so the
+  // portal is live by the time anyone walks into it (portal-element.md "A tab not opened yet"). The fetch skips loaded
+  // tabs and dedupes one in flight; read against the portal board, so it re-checks only when a portal or tab changes.
+  const loadLatest = useLatest(loadTabs);
+  const needsTabs = useMemo(
+    () =>
+      !!board.tabs &&
+      !!loadedTabIds &&
+      portalsNeedOtherTabs(board.elements, board.tabs, loadedTabIds),
+    [board, loadedTabIds],
+  );
+  useEffect(() => {
+    if (needsTabs) loadLatest.current?.();
+  }, [needsTabs, loadLatest]);
   const resolvePortal = useCallback(
     (element: ShapeElement) => {
       const to = resolvePortalDestination(element, {

@@ -73,8 +73,10 @@ host, kept in `useState`: `miniViewPeople` behind `miniPeopleKey`) and renders t
 `win.document.body` through a root of its own (below). Its unmount (leaving the document) calls
 `closeMiniView()`. Leaving Avatar mode does not unmount it.
 
-The window gets a React root of its own (`createRoot(win.document.body)`, made when the window opens and unmounted
-after the commit that drops it), never a portal: a portal's events travel the React tree, so a press in the window
+The window gets a React root of its own, made when the window opens in a `display: contents` box appended to the
+window's body, and unmounted (its box removed) after the commit that drops it. Each root has its own box, so an
+effect run again before the old root's deferred unmount never puts two roots on one container (QA 2026-11-30: Pop Out
+logged "createRoot() on a container that has already been passed to createRoot()"). Never a portal: a portal's events travel the React tree, so a press in the window
 would reach the canvas's capture handlers above the characters layer and walk your character to where the press
 landed in the window. The host renders `<MiniView>` into that root whenever the count, the groups, the tab or Do Not
 Disturb change.

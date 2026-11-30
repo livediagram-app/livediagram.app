@@ -172,7 +172,8 @@ export default function ChessBoardDialog({
       />
       <span className="truncate">
         <span className="font-semibold">{boardSideName(game.rules, side)}</span>{' '}
-        {game[side]?.name ??
+        {/* Your own side reads You, as it did while you only sat there, never your name (QA 2026-11-30). */}
+        {(game[side] && key && game[side].by === key ? 'You' : game[side]?.name) ??
           (seats[side === 'white' ? 0 : 1]?.name
             ? `${seats[side === 'white' ? 0 : 1]!.name} (seated)`
             : 'Open')}

@@ -113,7 +113,8 @@ that agree to a second agree on the Receptionist.
 - **Two ways**: press the Receptionist (his label for a screen reader is **Ask Receptionist**), or the footer's Get Started button, which
   reads **Ask Receptionist** while you walk on a tab with the Receptionist (`TOUR_OFFER_RANK.tool`, where the Avatar tour sat). Unlike
   a tour it stays on the button: the Receptionist answers as often as he is asked.
-- **He comes to you.** On your screen only, the Receptionist walks from wherever he is to stand beside you, then opens his bubble.
+- **He comes to you.** On your screen only, the Receptionist walks from wherever he is to stand beside you (56 canvas px from your feet, a
+  character's width and some air, so he never stands in your arm), then opens his bubble.
   On everyone else's screen he carries on with his day.
 - **His bubble** sits over his head, in the speech-bubble look with an amber edge (no name under it: his name tag is over his head), and
   holds replies. Each topic is a full-width row (a tick on one you have heard, a chevron on its right), in a list that
@@ -140,7 +141,9 @@ that agree to a second agree on the Receptionist.
   feet it would lie on the floor. Wherever it stands, at least 160 px of its topics show (or of an answer), scrolling
   past that: never a sliver.
 - **In the 3D view his bubble reads at its own size**, however near the camera he stands, as it does flat: it never
-  grows past a phone's sides.
+  grows past a phone's sides. It settles where it is placed however large the camera draws it: its moves sideways and
+  down are measured through the size it is drawn at, so a pass never undoes the last (QA 2026-11-30: a guest arriving as
+  the view swung into 3D sometimes lost the canvas to "Maximum update depth exceeded").
 - **He types his lines**: each line he says (the welcome, a hello, an answer, his farewell) appears a letter at a
   time, about 90 letters a second, so even the longest answer is out in under two seconds. The bubble takes the whole
   line's size from the start, so nothing moves as he types, and the replies are there at once. A screen reader hears

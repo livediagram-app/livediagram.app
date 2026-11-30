@@ -1,5 +1,6 @@
 // Real 3D's first models (docs/specs/008-canvas/3d-engine.md "Block models"), kept as the kit's worked examples.
 import { TV_VARIANT } from '@livehuddle/document';
+import { shade } from '../mesh-builder';
 import { faceText } from '../text-mesh';
 import {
   chairAt,
@@ -134,32 +135,72 @@ export const FIRST_MODELS: ModelTable = {
   },
 
   portal: (m, { f, t }) => {
-    // A standing ring of energy you walk through: a stepped oval rim in its colour, lit at the crown, a dark mouth.
+    // A standing ring of energy you walk through (3d-engine.md "The Portal is a smooth ring"): a round rim swept
+    // smoothly round an upright oval in its colour, brightening to its crown, over a dark mouth. Never stepped blocks
+    // (QA 2026-11-30: the stepped rim read as a pile of bricks at 180%).
     const w = Math.min(f.W, 72);
     const h = 104;
-    const rx = w / 2;
-    const rz = h / 2;
-    const rim = 7;
-    const steps = 13;
+    const r = 3.5; // the rim's round thickness
+    const ax = w / 2 - r; // the rim's centre line, an oval touching the floor
+    const az = h / 2 - r;
+    const cz = h / 2;
+    const around = 48;
+    const across = 8;
     const energy = t.stroke;
     const bright = mix(energy, 0xffffff, 0.45);
-    for (let i = 0; i < steps; i++) {
-      const z0 = (i / steps) * h;
-      const z1 = ((i + 1) / steps) * h;
-      const zm = (z0 + z1) / 2 - rz;
-      const half = rx * Math.sqrt(Math.max(0, 1 - (zm / rz) ** 2));
-      const inner = Math.max(0, (rx - rim) * Math.sqrt(Math.max(0, 1 - (zm / (rz - rim)) ** 2)));
-      const lit = mix(energy, bright, i / steps);
-      if (inner <= 0.5 || i === 0 || i === steps - 1) {
-        m.b(-half, -3, z0, half, 3, z1, lit, { bare: true });
-        continue;
+    const at = (a: number): { p: [number, number, number]; n: [number, number, number] } => {
+      const nx = Math.cos(a) / ax;
+      const nz = Math.sin(a) / az;
+      const k = Math.hypot(nx, nz);
+      return { p: [ax * Math.cos(a), 0, cz + az * Math.sin(a)], n: [nx / k, 0, nz / k] };
+    };
+    const ringPoint = (a: number, b: number) => {
+      const { p, n } = at(a);
+      const nb: [number, number, number] = [n[0] * Math.cos(b), Math.sin(b), n[2] * Math.cos(b)];
+      return {
+        v: [p[0] + nb[0] * r, p[1] + nb[1] * r, p[2] + nb[2] * r] as [number, number, number],
+        n: nb,
+      };
+    };
+    for (let i = 0; i < around; i++) {
+      const a0 = (i / around) * Math.PI * 2;
+      const a1 = ((i + 1) / around) * Math.PI * 2;
+      // Brighter towards the crown, as the stepped rim was.
+      const rgb = shade(mix(energy, bright, (Math.sin((a0 + a1) / 2) + 1) / 2), 1);
+      for (let j = 0; j < across; j++) {
+        const b0 = (j / across) * Math.PI * 2;
+        const b1 = ((j + 1) / across) * Math.PI * 2;
+        const p00 = ringPoint(a0, b0);
+        const p10 = ringPoint(a1, b0);
+        const p11 = ringPoint(a1, b1);
+        const p01 = ringPoint(a0, b1);
+        m.tri(p00.v, p10.v, p11.v, p00.n, p10.n, p11.n, rgb);
+        m.tri(p00.v, p11.v, p01.v, p00.n, p11.n, p01.n, rgb);
       }
-      m.b(-half, -3, z0, -inner, 3, z1, lit, { bare: true });
-      m.b(inner, -3, z0, half, 3, z1, lit, { bare: true });
-      m.b(-inner, -0.5, z0, inner, 0.5, z1, mix(0x0b1020, energy, 0.25), { bare: true });
+    }
+    // The dark mouth, filled to the rim's inner edge, seen from either side.
+    const mouth = shade(mix(0x0b1020, energy, 0.25), 1);
+    const centre: [number, number, number] = [0, 0, cz];
+    for (let i = 0; i < around; i++) {
+      const a0 = (i / around) * Math.PI * 2;
+      const a1 = ((i + 1) / around) * Math.PI * 2;
+      const e0: [number, number, number] = [
+        (ax - r * 0.5) * Math.cos(a0),
+        0,
+        cz + (az - r * 0.5) * Math.sin(a0),
+      ];
+      const e1: [number, number, number] = [
+        (ax - r * 0.5) * Math.cos(a1),
+        0,
+        cz + (az - r * 0.5) * Math.sin(a1),
+      ];
+      for (const y of [-1, 1] as const) {
+        const n: [number, number, number] = [0, y, 0];
+        m.tri(centre, e0, e1, n, n, n, mouth);
+      }
     }
     // The ring glows on the floor at its foot.
-    m.b(-rx, -8, 0, rx, 8, 0.6, mix(energy, 0x000000, 0.35), { bare: true });
+    m.b(-w / 2, -8, 0, w / 2, 8, 0.6, mix(energy, 0x000000, 0.35), { bare: true });
   },
 
   chair: (m, { f, t }) => {

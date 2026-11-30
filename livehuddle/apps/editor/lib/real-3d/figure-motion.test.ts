@@ -57,3 +57,29 @@ describe('FigureMotion', () => {
     expect(turnToward(3, -3, 1 / 60, 1)).toBeGreaterThan(3);
   });
 });
+
+describe('FigureMotion turning on arrival', () => {
+  // avatar-mode.md "Walking up to a piece": the walker turns to the piece with its arriving step, while the figure is
+  // still gliding to a stop; it turns once it stands.
+  it('turns to a facing set mid-glide once it stands', () => {
+    const m = new FigureMotion('right');
+    run(m, 184, 0, 1, 'right');
+    const at = { x: 184, y: 0 };
+    m.update(at, 1 / 60, 'up', false);
+    for (let i = 0; i < 90; i++) m.update(at, 1 / 60, 'up', false);
+    // The same way round as YAW.up (half a turn either way).
+    expect(Math.cos(m.yaw - YAW.up)).toBeCloseTo(1, 2);
+  });
+
+  it('keeps a diagonal walk diagonal when its facing flips between the two sides on the way', () => {
+    const m = new FigureMotion('right');
+    const at = { x: 0, y: 0 };
+    for (let i = 0; i < 60; i++) {
+      at.x += 184 / 60;
+      at.y += 184 / 60;
+      m.update(at, 1 / 60, i % 20 < 10 ? 'right' : 'down', false);
+    }
+    for (let i = 0; i < 90; i++) m.update(at, 1 / 60, 'down', false);
+    expect(m.yaw).toBeCloseTo(headingOf(1, 1), 1);
+  });
+});

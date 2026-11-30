@@ -106,6 +106,9 @@ export type UseAvatarWalkOptions<E extends AvatarSceneElement> = {
   // none means nobody to tell, so it rests (docs/specs/008-canvas/avatar-mode.md "Realtime"). Unset where the
   // editor does not know, which keeps the plain heartbeat.
   peers?: number;
+  // The standing peers' feet on this tab, read as the character arrives on a pad, so it stands beside whoever is on it
+  // already (docs/specs/009-elements/avatar-pad.md "Somebody on the pad already").
+  readOthers?: () => readonly AvatarPoint[];
   // Portal (docs/specs/009-elements/portal-element.md): the character walked onto a portal element. Fired once on
   // ARRIVAL, not every frame it stands there, and never for the portal it just
   // came out of.

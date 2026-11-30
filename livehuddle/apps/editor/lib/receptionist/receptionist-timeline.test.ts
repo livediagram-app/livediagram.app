@@ -139,18 +139,18 @@ describe('detours', () => {
   it('comes over to talk beside you on his side, and stays until released', () => {
     const you = { x: 600, y: 40 };
     const detour = talkDetour(world, t0, null, you);
-    expect(detour.route[detour.route.length - 1]).toEqual({ x: 556, y: 40 });
+    expect(detour.route[detour.route.length - 1]).toEqual({ x: 544, y: 40 });
     expect(detour.face).toBe('right');
     expect(detour.until).toBeNull();
     const later = t0 + 60_000;
     expect(receptionistPose(world, later, detour)).toMatchObject({
-      at: { x: 556, y: 40 },
+      at: { x: 544, y: 40 },
       activity: 'talk',
       walking: false,
     });
     const fromRight = talkDetour(world, t0, null, { x: -600, y: 40 });
     expect(fromRight.face).toBe('left');
-    expect(fromRight.route[fromRight.route.length - 1]).toEqual({ x: -556, y: 40 });
+    expect(fromRight.route[fromRight.route.length - 1]).toEqual({ x: -544, y: 40 });
 
     const released = releaseDetour(detour, later)!;
     expect(released.until).toBe(later);

@@ -39,7 +39,7 @@ import {
   pressSignpostArm,
 } from '@/lib/avatar-click-intent';
 import { signpostArmPressedAt } from '@/lib/real-3d/signpost-arms';
-import { frontWalkPoint } from '@/lib/front-walk-point';
+import { frontFacing, frontWalkPoint } from '@/lib/front-walk-point';
 import { elementAt, onPaintedText, walkPressCounts } from '@/lib/avatar-press-target';
 import { avatarMomentPress, replayMoment } from '@/lib/avatar-moment-press';
 import type { Element as CanvasElement } from '@livehuddle/document';
@@ -358,7 +358,11 @@ export function useCanvasSurfaceGestures({
           // A Reception Desk or an Arcade Machine walks you to its front, where arriving says hello (walkPointFor),
           // beside whoever already stands there (frontWalkPoint).
           const others = isFrontPiece(hit) ? standingPeerFeet() : [];
-          avatar.walkTo(frontWalkPoint(hit, point, others, elements ?? [], avatar.readFences()));
+          const to = frontWalkPoint(hit, point, others, elements ?? [], avatar.readFences());
+          // Arriving at its front turns you to it (avatar-mode.md "Walking up to a piece").
+          const face = frontFacing(hit);
+          if (face) avatar.walkTo(to, undefined, face);
+          else avatar.walkTo(to);
         };
         // A finger has no middle button or Space to pan with (docs/specs/008-canvas/avatar-mode.md "Walking"):
         // its drag pans, and only a press that never moved, a tap, walks.

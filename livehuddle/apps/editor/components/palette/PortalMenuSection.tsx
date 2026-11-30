@@ -12,6 +12,8 @@
 // hover card, and in the linked portal's label — never drawn on the canvas ring,
 // where a caption over the energy looked like a sticker on a window.
 
+import { useEffect } from 'react';
+import { useOptionalEditorContext } from '@/app/document/[id]/EditorContext';
 import type { ShapeElement, Tab } from '@livehuddle/document';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
@@ -55,6 +57,12 @@ export function PortalMenuSection({
   // Every OTHER portal in the document, this tab first — a link can cross tabs
   // (walk through here, come out on the Detail tab), so the candidate list is
   // document-wide and each off-tab option says which tab it lives on.
+  // The list is every tab's portals, so the tabs not opened yet are fetched as the menu opens (lazy tabs): without
+  // them a portal on another floor is missing, and Create Portal looks like the only choice.
+  const loadAllTabs = useOptionalEditorContext()?.loadAllTabs;
+  useEffect(() => {
+    void loadAllTabs?.();
+  }, [loadAllTabs]);
   const candidates = portalSites(tabs)
     .filter((site) => site.portal.id !== portal.id)
     .map((site) => {

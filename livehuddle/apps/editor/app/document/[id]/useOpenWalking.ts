@@ -50,8 +50,11 @@ export function useOpenWalking({
   // Leaving the mode on a tab is remembered for the browser tab's session, so a reload mid-edit keeps you editing (QA
   // 2026-11-29: every reload while building put the editor back in Walk).
   const wasWalking = useRef(walking);
+  // Walking on the tab again takes the mark off, so a reload after going back to Walk opens walking (QA 2026-11-30: a
+  // reload after Edit and back opened in Edit).
   useEffect(() => {
     if (wasWalking.current && !walking && enabled) rememberLeftWalking(tabId);
+    else if (walking && enabled) forgetLeftWalking(tabId);
     wasWalking.current = walking;
   }, [walking, enabled, tabId]);
   // A template this person landed on an empty tab (the start screen) is the tab's first content, so it is judged
@@ -78,5 +81,13 @@ function rememberLeftWalking(tabId: string): void {
     sessionStorage.setItem(LEFT_KEY + tabId, '1');
   } catch {
     // Blocked storage: the next visit opens walking, as it always did.
+  }
+}
+
+function forgetLeftWalking(tabId: string): void {
+  try {
+    sessionStorage.removeItem(LEFT_KEY + tabId);
+  } catch {
+    // Blocked storage holds no mark to take off.
   }
 }

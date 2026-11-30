@@ -1,7 +1,9 @@
 // Real 3D's character motion (docs/specs/008-canvas/3d-engine.md "Characters"): how a character really moves, read
 // from where its feet are each frame. Its smoothed velocity sets its stride, and it faces the way it moves at any
 // angle (a diagonal walk faces the diagonal), turning the short way round; standing, it keeps its way until the
-// walker's own facing changes. Pure: no three.js, canvas px throughout.
+// walker's own facing changes. A facing that changes while it is still gliding to a stop and is not the way it moves
+// (arriving at an Arcade Machine turns you to it, avatar-mode.md "Walking up to a piece") is kept for the stop.
+// Pure: no three.js, canvas px throughout.
 
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
@@ -32,6 +34,10 @@ export function turnToward(yaw: number, want: number, dt: number, brisk: number)
 /** The way a velocity heads, as a yaw (see YAW). */
 export const headingOf = (vx: number, vy: number) => Math.atan2(-vx, vy);
 
+/** How far off the way it moves a facing is before a change to it is a turn, not the walk's own (a diagonal is 45°). */
+const TURN_OFF = Math.PI / 3;
+const offBy = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
 export class FigureMotion {
   yaw: number;
   /** Speed (canvas px a second) and turn (radians a second, left positive) this frame. */
@@ -39,6 +45,8 @@ export class FigureMotion {
   turn = 0;
   private want: number;
   private facing: Facing;
+  // A facing asked for while moving that is not the way it moves: turned to once it stands.
+  private held: Facing | null = null;
   private last: { x: number; y: number } | null = null;
   private vx = 0;
   private vy = 0;
@@ -68,8 +76,14 @@ export class FigureMotion {
     }
     this.speed = seated ? 0 : Math.hypot(this.vx, this.vy);
     const moving = this.speed > STANDING * scale;
-    if (moving) this.want = headingOf(this.vx, this.vy);
-    else if (facing !== this.facing || seated) this.want = YAW[facing] ?? 0;
+    if (moving) {
+      this.want = headingOf(this.vx, this.vy);
+      if (facing !== this.facing)
+        this.held = offBy(YAW[facing] ?? 0, this.want) > TURN_OFF ? facing : null;
+    } else if (facing !== this.facing || seated || this.held === facing) {
+      this.want = YAW[facing] ?? 0;
+      this.held = null;
+    } else this.held = null;
     this.facing = facing;
     const before = this.yaw;
     this.yaw = turnToward(this.yaw, this.want, dt, Math.min(1, this.speed / (120 * scale)));

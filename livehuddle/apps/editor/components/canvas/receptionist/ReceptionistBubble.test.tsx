@@ -256,6 +256,58 @@ describe('ReceptionistBubble', () => {
     spy.mockRestore();
   });
 
+  // QA 2026-11-30: as a guest's view swung into 3D the camera's depth outgrew the fit's range, so the card stood twice its
+  // own size on screen; its lift, set in its own px and measured in screen px, flipped a pixel each pass for ever
+  // ("Maximum update depth exceeded"). Measured through the scale, it settles at once, standing where it should.
+  it('settles beside him in 3D however large the camera draws it', () => {
+    const root = document.body.appendChild(document.createElement('div'));
+    root.setAttribute('data-canvas-root', '');
+    const k = 2;
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get: () => 150,
+    });
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this === root) return { left: 0, right: 1600, top: 0, bottom: 900 } as DOMRect;
+        const x = Number(/translateX\((-?[\d.]+)px\)/.exec(this.style.transform)?.[1] ?? 0);
+        const y = Number(/translateY\((-?[\d.]+)px\)/.exec(this.style.transform)?.[1] ?? 0);
+        // Drawn at twice its size, its foot over his head (y 300): its own px are two on screen.
+        const top = 0 + y * k;
+        return {
+          left: 200 + x * k,
+          right: 200 + 150 * k + x * k,
+          top,
+          bottom: top + 300,
+          width: 150 * k,
+          height: 300,
+        } as DOMRect;
+      });
+    const card = () => (
+      <Space3DOverlayProvider value={{ on: true, node: null }}>
+        <ReceptionistBubble head={{ x: 100, y: 100 }} feet={{ x: 100, y: 180 }} zoom={1} />
+      </Space3DOverlayProvider>
+    );
+    try {
+      openReceptionist('welcome');
+      const { rerender } = render(card(), { container: root });
+      const inner = screen.getByRole('dialog', { name: 'Receptionist' })
+        .firstElementChild as HTMLElement;
+      const y = Number(/translateY\((-?[\d.]+)px\)/.exec(inner.style.transform)?.[1] ?? 0);
+      // Its middle level with his head (its foot plus the tail), on screen: the lift is in its own px.
+      expect(Math.abs(y * k + 150 - (300 + 6))).toBeLessThanOrEqual(k * 2);
+      // Measured again where it stands, it stays put.
+      const placed = inner.style.transform;
+      rerender(card());
+      expect(inner.style.transform).toBe(placed);
+    } finally {
+      spy.mockRestore();
+      if (width) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width);
+    }
+  });
+
   // receptionist.md "His bubble" (Work Tracker 1256): on a 390 x 844 phone his head stood near the top, so the card went
   // under his feet over the desk's Welcome, or in 3D was capped to a sliver. The view pans to make room over his head,
   // the card never covers a Welcome under his feet, and a capped card keeps 160 px of its topics.

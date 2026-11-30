@@ -65,6 +65,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   spawnPadRef,
   onPresence,
   peers,
+  readOthers,
   onWalkIntoPortal,
   onWalkIntoChair,
   onWalkIntoReactionPad,
@@ -172,6 +173,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   const arrivalRef = useRef<{ at: AvatarPoint; when: number } | null>(null);
   // Fires once when the current walk target is reached, then clears itself.
   const arriveRef = useRef<(() => void) | null>(null);
+  // A turn to make on arriving (walkTo's `face`), set by the arrival and drawn by the loop in that same frame.
+  const turnRef = useRef<AvatarFacing | null>(null);
   const seatedRef = useRef<string | null>(null);
   // The costume last published as a standing snapshot; null = nothing published
   // since the mode was entered. Keeps the entry publish to once per change.
@@ -204,6 +207,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     setViewportOffset,
   });
 
+  // A walk the entry can start (stepping off someone on the pad), filled in once walkTo exists below.
+  const walkAsideRef = useRef<(to: AvatarPoint) => void>(() => {});
   // Entry and leaving the mode (useAvatarWalkEntry.ts).
   useAvatarWalkEntry({
     active,
@@ -240,13 +245,17 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     setViewportOffset,
     follow,
     navGrid,
+    readOthers,
+    walkAsideRef,
   });
 
   // Click / tap anywhere on the canvas: walk there. Arrow-key steering wins
   // while keys are held (the walk target would fight it). `onArrive` fires once
   // when the character reaches the point — clicking a PEER walks over and
   // shoves them (docs/specs/008-canvas/avatar-mode.md), and the shove has to land on arrival, not on click.
-  const walkTo = (point: AvatarPoint, onArrive?: () => void) => {
+  // `face`: the way to turn on arriving, toward the piece walked up to (an Arcade Machine, the Reception Desk:
+  // avatar-mode.md "Walking up to a piece"), rather than the way the last step happened to go.
+  const walkTo = (point: AvatarPoint, onArrive?: () => void, face?: AvatarFacing) => {
     if (steerDirection(heldRef.current)) return;
     // Seated (docs/specs/009-elements/chair.md "Any movement stands you up", Work Tracker #560): a walk anywhere but the
     // piece you sit on stands you up and walks on, in the one gesture. A press on your own seat keeps you in it.
@@ -261,9 +270,16 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     legsRef.current = route.slice(1);
     destRef.current = point;
     aimRef.current = point;
-    arriveRef.current = onArrive ?? null;
+    arriveRef.current = face
+      ? () => {
+          // The loop draws it with the arriving frame, over the last step's facing.
+          turnRef.current = face;
+          onArrive?.();
+        }
+      : (onArrive ?? null);
     wakeRef.current();
   };
+  walkAsideRef.current = (to) => walkTo(to);
 
   // Take a shove from a peer: slide a short way along their direction. It walks
   // rather than teleports, so both people see the same little stumble, and it
@@ -420,6 +436,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     destRef,
     legsRef,
     arriveRef,
+    turnRef,
     stopWalk,
     fences,
     config,
