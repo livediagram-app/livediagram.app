@@ -91,6 +91,7 @@ import { useLiftedPieces } from './useLiftedPieces';
 import { useWallScreens, wallScreenLayerRef } from './useWallScreens';
 import { WALL_SLOT_SHOW_ATTR } from '@/lib/real-3d/wall-screens';
 import type { Real3DProps as Props } from './real3d-props';
+import { sceneReady } from '@/lib/real-3d/scene-ready';
 
 export default function Real3DLayer({
   elements: board,
@@ -99,6 +100,7 @@ export default function Real3DLayer({
   paletteKey,
   pictureSource,
   grassFloor = false,
+  boardLoaded = true,
 }: Props) {
   // A drag draws where the pieces are going as it goes (drag-preview.ts), not only once it lands (the owner,
   // 2026-11-27: "I don't see where I am dragging them to").
@@ -282,6 +284,14 @@ export default function Real3DLayer({
     darkPaper: surface === 'dark',
   });
 
+  // The first load's gate (lib/real-3d/scene-ready.ts, 3d-engine.md "First load"): the code is in once this mounts, and
+  // the board once the walls, roofs, pieces and grass are built from the tab's loaded content, which the effects above
+  // did in this same commit (effects run in order).
+  useEffect(() => sceneReady.stage('code'), []);
+  useEffect(() => {
+    if (boardLoaded) sceneReady.stage('board');
+  }, [boardLoaded, walls, roofs, pieceBase, lawnKey]);
+
   useSceneSelection(engineRef, staticRef, markSelection, selectionStore, elementsRef);
   // A selected Room's outline and grips follow it as it moves or is resized (selection-marks.ts: a cheap key check
   // when nothing selected changed).
@@ -344,6 +354,9 @@ export default function Real3DLayer({
     let wasBusy = false;
     let lastClip = '';
     let shown = false;
+    // Characters still in their modelled stand-in (their game pack not in yet), last frame: when one is dressed its new
+    // materials are searched for at once, and the first load's screen waits until none is left.
+    let lastUndressed = 0;
     // What each frame draws: the scene, then the ink pass's screen quad.
     const passes = [
       { scene: engineRef.current!.scene, camera: engineRef.current!.camera },
@@ -388,6 +401,9 @@ export default function Real3DLayer({
       attributeFilter: ['style', 'class', 'data-figure', WALL_SLOT_SHOW_ATTR],
     });
     scene.addEventListener('childadded', stir);
+    // Something joining the scene (a character arriving) puts the first load's quiet moment off (scene-ready.ts).
+    const joined = () => sceneReady.stir();
+    scene.addEventListener('childadded', joined);
 
     // Runs after the frame's other callbacks (frame-end.ts), so the view it reads is the one this frame paints.
     const frame = () => {
@@ -438,6 +454,7 @@ export default function Real3DLayer({
       const seen = new Set<HTMLElement>();
       let self: { x: number; y: number } | null = null;
       const seatedFeet: { x: number; y: number }[] = [];
+      let undressed = 0;
       for (const el of main.querySelectorAll<HTMLElement>('[data-figure]')) {
         seen.add(el);
         const key = el.dataset.figure ?? '';
@@ -542,6 +559,7 @@ export default function Real3DLayer({
         fig.shadow.position.z = 0.4;
         if (fig.motion.speed > 1) stir();
         fig.group.visible = el.getClientRects().length > 0;
+        if (fig.group.visible && !fig.rig.dressed) undressed += 1;
         // The chip over the head clears the head the scene drew (3d-engine.md "Chips over heads"): standing only, as a
         // sitter's chip keeps its own place over the seat.
         const reach = !pose.seated && !bed && fig.group.visible ? fig.rig.headReach() : null;
@@ -561,6 +579,8 @@ export default function Real3DLayer({
           fig.chip,
         );
       }
+      if (undressed < lastUndressed) e.warmup.touch();
+      lastUndressed = undressed;
       for (const [el, fig] of figures)
         if (!seen.has(el as HTMLElement)) {
           e.scene.remove(fig.group);
@@ -716,10 +736,12 @@ export default function Real3DLayer({
         if (!shown) void e.warmup.prewarm(e.later, e.camera, e.scene);
         if (!e.warmup.mayDraw(passes, now)) {
           stir();
+          sceneReady.frame(false);
           return;
         }
         e.outline.render(e.renderer, e.scene, e.camera);
       }
+      sceneReady.frame(undressed === 0);
       if (!shown) {
         shown = true;
         canvas.setAttribute('data-real-3d-ready', '');
@@ -748,6 +770,7 @@ export default function Real3DLayer({
       loop = null;
       changes.disconnect();
       scene.removeEventListener('childadded', stir);
+      scene.removeEventListener('childadded', joined);
       boxRo.disconnect();
       window.removeEventListener('scroll', restale, { capture: true });
       main.removeEventListener('pointermove', stir);

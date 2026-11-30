@@ -15,4 +15,9 @@ export type Real3DProps = {
   pictureSource?: PosterPictureSource;
   /** The Space's own floor is Grass: a room standing on it, in no other building, has a roof (3d-view.md). */
   grassFloor?: boolean;
+  /**
+   * The tab's content is in (not a lazy tab still fetching): only a board built from it counts for the first load's
+   * screen (3d-engine.md "First load"). Absent, it is.
+   */
+  boardLoaded?: boolean;
 };
