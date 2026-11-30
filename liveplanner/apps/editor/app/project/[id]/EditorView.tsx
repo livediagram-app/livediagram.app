@@ -419,15 +419,12 @@ export function EditorView() {
                                         >
                                           {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
                       tab of the project live beside it when one has been dragged to the right. */}
-                                          <SplitViewFrame header={header} footer={footer}>
-                                            {(headerInColumn, footerInColumn) => (
-                                              <div className="flex h-dvh flex-col">
-                                                {/* The approver's banner, a strip across the top, above the corner
-                                                card's zero-height layer so the card floats below it, never over its
-                                                buttons (approvals.md "Where it sits"). */}
-                                                <ApprovalBanner />
-                                                {headerInColumn}
-                                                {sessionCommunity && appChrome && hydrated ? (
+                                          <SplitViewFrame
+                                            // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
+                                            // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
+                                            header={
+                                              sessionCommunity && appChrome && hydrated ? (
+                                                <>
                                                   <CommunityBar
                                                     community={sessionCommunity}
                                                     own={
@@ -441,7 +438,21 @@ export function EditorView() {
                                                     onMakeCopy={() => void makeCopy()}
                                                     copying={copying}
                                                   />
-                                                ) : null}
+                                                  {header}
+                                                </>
+                                              ) : (
+                                                header
+                                              )
+                                            }
+                                            footer={footer}
+                                          >
+                                            {(headerInColumn, footerInColumn) => (
+                                              <div className="flex h-dvh flex-col">
+                                                {/* The approver's banner, a strip across the top, above the corner
+                                                card's zero-height layer so the card floats below it, never over its
+                                                buttons (approvals.md "Where it sits"). */}
+                                                <ApprovalBanner />
+                                                {headerInColumn}
                                                 <AreaErrorBoundary area="TabDialogs">
                                                   <EditorTabDialogs />
                                                 </AreaErrorBoundary>

@@ -10,7 +10,7 @@ const BackIcon = lucideGlyph(lucideArrowLeft, 14);
 const CopyIcon = lucideGlyph(lucideCopyPlus, 14);
 const EditIcon = lucideGlyph(lucidePencil, 14);
 
-// The slim bar under an editor's header when an item was opened from the Community
+// The slim bar across the top of an editor, above its header layer, when an item was opened from the Community
 // (liveworkspace/docs/specs/007-community/community.md "The community link"): who shared it, the way back to its
 // post, and Make a Copy, the one thing a visitor can do with it here. The item is read-only here for its author too;
 // they get Edit Your <Noun> (`own`), which opens their own item, in place of copying it.
