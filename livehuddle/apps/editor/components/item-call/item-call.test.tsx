@@ -16,9 +16,10 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type { SpaceCall } from '@liveworkspace/index-client';
 import type { Tab } from '@livehuddle/document';
 
-const { client, toast, track, ask } = vi.hoisted(() => ({
+const { client, toast, track, ask, confirm } = vi.hoisted(() => ({
   client: {
     spaceCall: vi.fn(),
+    endSpaceCall: vi.fn(),
     callInvitePeople: vi.fn(),
     inviteToCall: vi.fn(),
     sendCallSummary: vi.fn(),
@@ -27,9 +28,11 @@ const { client, toast, track, ask } = vi.hoisted(() => ({
   toast: { info: vi.fn(), success: vi.fn(), error: vi.fn() },
   track: vi.fn(),
   ask: vi.fn(),
+  confirm: vi.fn(),
 }));
 vi.mock('@liveworkspace/workbench/lib/index-client', () => ({ indexClient: client }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => toast }));
+vi.mock('@liveworkspace/workbench/hooks/ui/useConfirm', () => ({ useConfirm: () => confirm }));
 vi.mock('@/lib/telemetry', () => ({ track }));
 vi.mock('@/lib/api/team-people', () => ({
   apiTeamMembers: vi.fn(async () => [
@@ -42,7 +45,8 @@ vi.mock('@liveworkspace/ask/ui', () => ({
   tabPassages: () => [],
 }));
 
-import { CallItemCard, openCallItem, shortName } from './CallItemCard';
+import { emitSourceChanged } from '@liveworkspace/workbench/components/sheet-links/sheet-link-signal';
+import { CallItemCard, endCallQuestion, mayEndCall, openCallItem, shortName } from './CallItemCard';
 import { mergeInvitees } from './InviteDialog';
 import { callNotice, firstNotice, useSpaceCall } from './useSpaceCall';
 import { summaryDraft, wrapUpNotes, WRAP_UP_NOTES_MAX } from './wrap-up-notes';
@@ -167,7 +171,36 @@ describe('useSpaceCall', () => {
     await flush();
     expect(client.spaceCall).toHaveBeenCalledTimes(2);
     expect(toast.info).toHaveBeenCalledTimes(1);
-    expect(firstNotice('S1')).toBe(false);
+    expect(firstNotice('ic_1')).toBe(false);
+  });
+
+  // Work Tracker 1544: the room says the Space's call changed (ended, or another item's call took it over).
+  it("reads again when the room says this Space's call changed, and says a new call's item", async () => {
+    client.spaceCall.mockResolvedValue({ call: CALL });
+    const { result } = renderHook(() => useSpaceCall('S1', null));
+    await flush();
+    // Another item's frame, or one without calls, reads nothing.
+    act(() => emitSourceChanged({ app: 'livehuddle', itemId: 'S9', sheetIds: [], calls: true }));
+    act(() => emitSourceChanged({ app: 'livehuddle', itemId: 'S1', sheetIds: [] }));
+    await flush();
+    expect(client.spaceCall).toHaveBeenCalledTimes(1);
+    // Ended: the card goes.
+    client.spaceCall.mockResolvedValue({ call: null });
+    act(() => emitSourceChanged({ app: 'livehuddle', itemId: 'S1', sheetIds: [], calls: true }));
+    await flush();
+    expect(result.current.call).toBeNull();
+    // A call from another item: only it, with its own notice.
+    const next: SpaceCall = {
+      ...CALL,
+      id: 'ic_2',
+      item: { ...CALL.item, id: 'P1', app: 'liveplanner', title: 'Launch' },
+    };
+    client.spaceCall.mockResolvedValue({ call: next });
+    act(() => emitSourceChanged({ app: 'livehuddle', itemId: 'S1', sheetIds: [], calls: true }));
+    await flush();
+    expect(result.current.call).toEqual(next);
+    expect(toast.info).toHaveBeenLastCalledWith('This call is about Launch. It isn’t recorded.');
+    expect(toast.info).toHaveBeenCalledTimes(2);
   });
 
   it('reads nothing without a Space, and shows nothing for one that is no call or a failed read', async () => {
@@ -221,6 +254,69 @@ describe('the call card', () => {
     expect(screen.queryByRole('button', { name: /Invite/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Wrap Up/ })).toBeNull();
     expect(screen.getByText('Retro board')).toBeTruthy();
+  });
+
+  // Work Tracker 1544: End Call, in a Calls Space, for the host or an Editor of the Space.
+  it('offers End Call only in a Calls Space, to the host or an Editor with an account', () => {
+    const chosen = { ...CALL, chosen: true };
+    expect(mayEndCall(chosen, 'user_ada', false)).toBe(true);
+    expect(mayEndCall({ ...chosen, host: false }, 'user_ben', true)).toBe(true);
+    expect(mayEndCall({ ...chosen, host: false }, 'user_ben', false)).toBe(false);
+    expect(mayEndCall(chosen, null, true)).toBe(false);
+    expect(mayEndCall(CALL, 'user_ada', true)).toBe(false);
+    const host = card({ call: chosen });
+    expect(screen.getByRole('button', { name: /End Call/ })).toBeTruthy();
+    host.unmount();
+    // A Space made by Call: its call ends when everyone leaves.
+    const made = card();
+    expect(screen.queryByRole('button', { name: /End Call/ })).toBeNull();
+    made.unmount();
+    const editor = card({ call: { ...chosen, host: false }, editsSpace: true });
+    expect(screen.getByRole('button', { name: /End Call/ })).toBeTruthy();
+    editor.unmount();
+    // A Participant, a Viewer and a guest.
+    const participant = card({ call: { ...chosen, host: false } });
+    expect(screen.queryByRole('button', { name: /End Call/ })).toBeNull();
+    participant.unmount();
+    card({ call: { ...chosen, host: false }, mayInvite: false });
+    expect(screen.queryByRole('button', { name: /End Call/ })).toBeNull();
+    cleanup();
+    card({ call: chosen, accountId: null });
+    expect(screen.queryByRole('button', { name: /End Call/ })).toBeNull();
+  });
+
+  it('End Call asks first, then ends the call, says so and reads again; Cancel ends nothing', async () => {
+    const onSent = vi.fn();
+    card({ call: { ...CALL, chosen: true }, onSent, share: { code: 'c1' } });
+    confirm.mockResolvedValueOnce(false);
+    fireEvent.click(screen.getByRole('button', { name: /End Call/ }));
+    await flush();
+    expect(confirm).toHaveBeenCalledWith(endCallQuestion(CALL));
+    expect(endCallQuestion(CALL).title).toBe('End the call about Retro board?');
+    expect(client.endSpaceCall).not.toHaveBeenCalled();
+    confirm.mockResolvedValueOnce(true);
+    client.endSpaceCall.mockResolvedValueOnce(undefined);
+    fireEvent.click(screen.getByRole('button', { name: /End Call/ }));
+    await waitFor(() => expect(onSent).toHaveBeenCalledTimes(1));
+    expect(client.endSpaceCall).toHaveBeenCalledWith('S1', { code: 'c1' });
+    expect(track).toHaveBeenCalledWith('UI', 'Ended', 'ItemCall');
+    expect(toast.success).toHaveBeenCalledWith('Call ended');
+  });
+
+  it('says when End Call fails, and leaves the call', async () => {
+    const onSent = vi.fn();
+    card({ call: { ...CALL, chosen: true }, onSent });
+    confirm.mockResolvedValueOnce(true);
+    client.endSpaceCall.mockRejectedValueOnce(new Error('down'));
+    fireEvent.click(screen.getByRole('button', { name: /End Call/ }));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Couldn’t end the call. Try again.'),
+    );
+    expect(client.endSpaceCall).toHaveBeenCalledWith('S1', null);
+    expect(onSent).not.toHaveBeenCalled();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /End Call/ }).disabled).toBe(
+      false,
+    );
   });
 
   it('cuts a long name', () => {

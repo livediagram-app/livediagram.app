@@ -623,7 +623,7 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   // This Space is a call about an item (docs/specs/012-collaboration/calls-from-items.md): room-item-call.ts.
-  async markItemCall(documentId: string, callId: string): Promise<void> {
+  async markItemCall(documentId: string, callId: string | null): Promise<void> {
     await markItemCall(this, documentId, callId);
   }
 
