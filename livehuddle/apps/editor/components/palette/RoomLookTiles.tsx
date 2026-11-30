@@ -23,7 +23,7 @@ import { HoverCard } from '@livehuddle/ui';
 import { PagedCarousel } from '@liveworkspace/workbench/components/primitives/PagedCarousel';
 
 const TILE =
-  'group flex min-w-0 cursor-pointer flex-col gap-1 rounded-lg p-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500';
+  'group flex w-full min-w-0 cursor-pointer flex-col gap-1 rounded-lg p-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500';
 const FRAME =
   'relative block aspect-[4/3] w-full overflow-hidden rounded-md ring-1 ring-slate-200 transition-shadow group-hover:ring-slate-400 dark:ring-slate-700 dark:group-hover:ring-slate-500';
 const CHOSEN = 'ring-2 ring-brand-500 group-hover:ring-brand-500 dark:ring-brand-400';
