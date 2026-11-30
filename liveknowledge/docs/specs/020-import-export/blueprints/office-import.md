@@ -147,7 +147,8 @@ Follows the spec's table. Precisely:
   `emphasis`. A run in a monospace font (`w:rFonts` ascii or hAnsi, or its character style's) is `code` (D64:
   the font list in `docx-styles.ts`); a hidden run (`runHidden`: its own `w:vanish`, else its character style's, off
   when its `w:val` says so) adds no text. A paragraph is a code block when its style is a code style or every run
-  with text is monospace; consecutive code paragraphs join with `\n`.
+  with text is monospace; consecutive code paragraphs join with `\n`, and an empty paragraph in a code style between
+  two of them is a blank line of the code (one after the last code line is dropped).
 - Containers walked into: `w:hyperlink`, `w:ins`, `w:moveTo`, `w:smartTag`, `w:customXml`, `w:sdt` /
   `w:sdtContent`, `w:fldSimple`, `w:dir`, `w:bdo`, `mc:AlternateContent` (its first `mc:Choice` only). Skipped:
   `w:del`, `w:moveFrom`, `w:proofErr`, bookmarks, permissions.
@@ -221,6 +222,10 @@ Follows the spec's table. Precisely:
   picture carrying `a:videoFile` /
   `a:audioFile` / a media extension is `media`, not a picture; `r:link` `linkedImages`.
 - `p:grpSp`: its children mapped through `a:off`, `a:ext`, `a:chOff`, `a:chExt`.
+- Rotation: `a:xfrm rot` (60,000ths of a degree, clockwise) on the box a shape or picture takes (its own, else its
+  placeholder's) is the item's `rot`, in degrees `0..360`. A group's `rot` turns each member's centre about the
+  group's centre and adds to the member's own (`groupMap`). `buildDeckTab` writes it as the element's `rotation`
+  (absent at 0).
 - `p:graphicFrame`: by `a:graphicData uri`: a table `tables`, a chart `charts`, a diagram `diagrams`, an OLE
   object `embedded`. `p:cxnSp`, `p:contentPart` and text-less `p:sp` (not a placeholder) are `shapes`.
 - Any shape, picture, group, frame or connector whose `p:cNvPr` has `hidden` `1` or `true` (hidden in the

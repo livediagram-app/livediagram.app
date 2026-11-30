@@ -95,7 +95,8 @@ export async function readDesign(
   );
   const summary =
     args.tabId === undefined
-      ? design.tabs[0]
+      ? // The first tab the caller may reach: a tab-scoped grant's other tabs are listed, out of scope.
+        design.tabs.find((t) => !t.outOfScope)
       : design.tabs.find((t) => t.id === tabIdNamed(design.tabs, args.tabId!));
   // An id, or a name one tab alone has; an unknown one is named back in the refusal below.
   const tabId = summary?.id ?? args.tabId;

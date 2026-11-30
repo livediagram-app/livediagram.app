@@ -108,6 +108,21 @@ describe('readProject', () => {
     });
   });
 
+  it('reads the first tab a tab-scoped grant reaches when none is named', async () => {
+    quiet();
+    const scoped = {
+      ...LIVE_DOC,
+      tabs: [
+        { id: 't0', name: '', outOfScope: true },
+        { id: 't1', name: 'Plan' },
+      ],
+    };
+    const { env, requests } = api({ doc: scoped });
+    await readProject(env, 'tok', { projectId: 'd1' });
+    const view = requests.find((r) => r.searchParams.has('view'))!;
+    expect(view.pathname).toBe('/api/projects/d1/tabs/t1');
+  });
+
   it('attaches a PNG only on request, from the plain tab read in parallel (VW48)', async () => {
     quiet();
     const { env } = api();
