@@ -11,4 +11,11 @@ describe('the editor route’s tab title', () => {
     expect(assigning).toEqual([]);
     expect(readFileSync(`${dir}editor-page.tsx`, 'utf8')).toMatch(/useBrowserTabTitle\(/);
   });
+
+  // new-*-route.md "The tab title": "Loading | <app>" until the load names the item, never its Untitled placeholder.
+  it('reads Loading while the item loads', () => {
+    expect(readFileSync(`${__dirname}/editor-page.tsx`, 'utf8')).toMatch(
+      /\{ loading: state\.loadingDocument \}/,
+    );
+  });
 });

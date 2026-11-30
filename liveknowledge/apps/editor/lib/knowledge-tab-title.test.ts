@@ -15,6 +15,14 @@ describe('the browser tab title', () => {
     expect(knowledgeTabTitle('  ', 'Team Wiki')).toBe('Team Wiki | liveknowledge');
     expect(knowledgeTabTitle(undefined, 'Team Wiki')).toBe('Team Wiki | liveknowledge');
   });
+  it('reads Loading while the knowledgebase is loading, never its Untitled placeholder', () => {
+    expect(knowledgeTabTitle('Home', 'Untitled Knowledgebase', { loading: true })).toBe(
+      'Loading | liveknowledge',
+    );
+    expect(knowledgeTabTitle('Home', 'Team Wiki', { loading: false })).toBe(
+      'Home | Team Wiki | liveknowledge',
+    );
+  });
 });
 
 describe('the browser tab title while the Title is typed', () => {

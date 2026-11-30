@@ -105,11 +105,13 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   );
   // Tab title reflects the design and its open tab: "<name> | <tab> | livedesign" (falls back to
   // Untitled when the design has no name yet). Updates as the user renames.
+  // "Loading | livedesign" until the load (or a warm open) names it, never the Untitled placeholder.
   useBrowserTabTitle(
     editorTabTitle(
       state.designName?.trim() || 'Untitled design',
       state.activeTab?.name,
       'livedesign',
+      { loading: state.loadingDesign },
     ),
   );
   const {
