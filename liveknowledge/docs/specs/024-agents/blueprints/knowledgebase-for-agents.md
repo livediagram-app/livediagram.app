@@ -72,7 +72,7 @@ Derived from [Knowledgebase for agents](../knowledgebase-for-agents.md), with
   through `knowledgeDb`: no edit. Pruned daily with the reads (90 days, `pruneAgentSeen`).
 - **Connected Agents in `GET knowledge`**: `seenAgents` reads the rows of the last 30 days (`AGENT_SEEN_DAYS`), the
   latest first, 50 at most (`AGENTS_LISTED`); each row's `scopes` is `agentScopesFor({ readOnly, role:
-  person_role })`. `connectedAgents` joins the reads counted under the row's name and appends any agent known only
+person_role })`. `connectedAgents` joins the reads counted under the row's name and appends any agent known only
   by its reads (no `door` or `scopes`). `id` is `stableHash('agent', token id)`; the token's id is never in the
   answer. Two tokens counted under one name show the same reads: reads are kept by name alone.
 - **The editor's card** (`AgentCard`): no menu. Its chips are `agentAbilityChips(agent, level)`

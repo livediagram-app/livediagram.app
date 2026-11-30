@@ -25,17 +25,17 @@ agent writes, still name a page's id in `tab`, as in every app.
 
 ## Share roles
 
-| Role                                             | Automations                                                                                   |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| **Editor** of the whole knowledgebase, signed in | Everything: rules, Run Rule, Test Rule, the Audit Trail, Connections                          |
-| **Participant**                                  | No Automations row (a Participant is an Editor minus Settings, Style and Automations); the    |
-|                                                  | routes answer 403 `automations_need_editor`; a rule's changes read "Automation · <rule>"      |
-| **Viewer**, a link visitor                       | No Automations row; the routes answer 403; a rule's changes read "Automation · <rule>"        |
-| Editor through a link to one page                | No Automations row; the routes answer 403 `automations_need_editor`                           |
-| A guest (an Editor link, signed out)             | The row opens to **Sign In**                                                                  |
-| An agent (a full API token) of an Editor         | Lists, adds, changes, tests and runs rules; no secrets, connections or Revert to Snapshot     |
-| A read-only token of an Editor                   | Lists rules and the Audit Trail; a change answers 403 `scope_needed` naming the read-only     |
-|                                                  | token                                                                                         |
+| Role                                             | Automations                                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| **Editor** of the whole knowledgebase, signed in | Everything: rules, Run Rule, Test Rule, the Audit Trail, Connections                       |
+| **Participant**                                  | No Automations row (a Participant is an Editor minus Settings, Style and Automations); the |
+|                                                  | routes answer 403 `automations_need_editor`; a rule's changes read "Automation · <rule>"   |
+| **Viewer**, a link visitor                       | No Automations row; the routes answer 403; a rule's changes read "Automation · <rule>"     |
+| Editor through a link to one page                | No Automations row; the routes answer 403 `automations_need_editor`                        |
+| A guest (an Editor link, signed out)             | The row opens to **Sign In**                                                               |
+| An agent (a full API token) of an Editor         | Lists, adds, changes, tests and runs rules; no secrets, connections or Revert to Snapshot  |
+| A read-only token of an Editor                   | Lists rules and the Audit Trail; a change answers 403 `scope_needed` naming the read-only  |
+|                                                  | token                                                                                      |
 
 A knowledgebase kept **Offline** offers **Sync Knowledgebase** first: it has no rules until it is stored.
 
