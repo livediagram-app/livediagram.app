@@ -5,9 +5,9 @@ import { isRetiredElement, retiredElementName } from './retired-kinds';
 // surface that wants to name the kind of element a user has selected.
 const SHAPE_LABELS: Partial<Record<ShapeKind, string>> = {
   icon: 'Icon',
-  // Named for what it does, not its internal kind — titleCase would say
-  // 'Mode Button' (docs/specs/009-elements/mode-button.md).
-  'mode-button': 'Selection Mode',
+  // Its palette name, not its internal kind: titleCase would say 'Mode Button', and the one Selection Mode
+  // button left is the Avatar one (docs/specs/009-elements/mode-button.md "Only Avatar").
+  'mode-button': 'Avatar Button',
 };
 
 function titleCase(s: string): string {

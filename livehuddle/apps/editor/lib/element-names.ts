@@ -33,6 +33,8 @@ const KIND_NAMES: Readonly<Record<string, string>> = {
   'garden-bed': 'Team garden',
   'photo-wall': 'Team photo wall',
   'ping-pong-table': 'Ping-pong table',
+  // Its palette name: the one Selection Mode button left is the Avatar one (mode-button.md "Only Avatar").
+  'mode-button': 'Avatar button',
 };
 
 /** A shape kind as prose: hyphenated kinds read as words ('pie-chart' → 'Pie chart'). */

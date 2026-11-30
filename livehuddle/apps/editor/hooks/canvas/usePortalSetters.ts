@@ -10,12 +10,40 @@
 //  - create a fresh portal already linked to this one, for when the place you
 //    want to lead to doesn't exist yet.
 
-import { createShape, type ShapeElement, type Tab } from '@livehuddle/document';
+import { createShape, type Element, type ShapeElement, type Tab } from '@livehuddle/document';
 import { track } from '@/lib/telemetry';
 
 // How far to the right of its partner a freshly created portal lands, in canvas
 // px: clear of the source, close enough to still be on screen with it.
 const NEW_PORTAL_GAP = 96;
+
+/** How many steps along a new partner takes to find a spot no portal covers before it settles anyway. */
+const MAX_STEPS = 12;
+
+/**
+ * The x a new partner portal of `source`'s size lands at, from `x` on: stepped to the right past any portal already
+ * standing there, so a second Create Portal never drops one on the first one's partner (QA 2026-11-30).
+ */
+export function clearOfPortals(
+  elements: readonly Element[],
+  x: number,
+  source: { y: number; width: number; height: number },
+): number {
+  const step = source.width + NEW_PORTAL_GAP;
+  const taken = (at: number) =>
+    elements.some(
+      (el) =>
+        el.type === 'shape' &&
+        el.shape === 'portal' &&
+        el.x < at + source.width &&
+        at < el.x + el.width &&
+        el.y < source.y + source.height &&
+        source.y < el.y + el.height,
+    );
+  let at = x;
+  for (let i = 0; i < MAX_STEPS && taken(at); i++) at += step;
+  return at;
+}
 
 export function usePortalSetters({
   currentSelectionIds,
@@ -113,7 +141,12 @@ export function usePortalSetters({
     const sources = selectedPortals();
     const source = sources[sources.length - 1];
     if (!source) return;
-    const created = createShape('portal', source.x + source.width + NEW_PORTAL_GAP, source.y);
+    const elements = tabs.find((t) => t.id === activeId)?.elements ?? [];
+    const created = createShape(
+      'portal',
+      clearOfPortals(elements, source.x + source.width + NEW_PORTAL_GAP, source),
+      source.y,
+    );
     // Both ends written at once, and anything that used to point at the source
     // released — same exclusivity rule as picking an existing portal.
     commitTabs((ts) =>

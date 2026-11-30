@@ -39,9 +39,9 @@ wants one, and agents may still place one.
 
 ## Configuring it
 
-In the palette it is **Avatar Button**, in the meeting palette's **Travel** category (`tileGroup: 'travel'`), after the Avatar Pad: the pieces that take people somewhere ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)). The tile's internal id, `tools:mode-avatar`, is unchanged: palette layouts and search address tiles by id.
+In the palette it is **Avatar Button**, and every surface names it so: the selection toolbar's caption (**Avatar Button**), a screen reader's announcement ("an Avatar button") and the placing hint, never by its internal kind (QA 2026-11-30). It sits in the meeting palette's **Travel** category (`tileGroup: 'travel'`), after the Avatar Pad: the pieces that take people somewhere ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)). The tile's internal id, `tools:mode-avatar`, is unchanged: palette layouts and search address tiles by id.
 
-There is nothing to configure beyond what every shape has (label, colours, border). The element menu has no **Button** section: with one mode there is no choice to offer.
+There is nothing to configure beyond what every shape has (label, colours, border). The element menu has no **Button** section: with one mode there is no choice to offer. So its face carries no settings `…` either, as Bring Focus's doesn't: the toolbar's `…` opens the element menu (QA 2026-11-30).
 
 ## Only Avatar
 

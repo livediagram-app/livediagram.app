@@ -12,19 +12,25 @@ describe('the category bar’s categories', () => {
     const cats = bar();
     expect(cats.map((c) => c.id)).toEqual([
       'collab-rooms',
-      'collab-seating',
-      'collab-amenities',
-      'collab-recreation',
+      'collab-office',
+      'collab-home',
+      'collab-gym',
+      'collab-bar',
       'collab-garden',
+      'collab-venues',
+      'collab-fun',
       'collab-meeting',
       'collab-travel',
     ]);
     expect(cats.map((c) => c.label)).toEqual([
       'Rooms',
-      'Seats',
-      'Perks',
-      'Play',
+      'Office',
+      'Home',
+      'Gym',
+      'Bar',
       'Garden',
+      'Venues',
+      'Fun',
       'Meet',
       'Travel',
     ]);
@@ -35,13 +41,13 @@ describe('the category bar’s categories', () => {
   });
 
   // docs/specs/010-palette/palette-top-level-categories.md "The strip's order": a divider wherever the band changes,
-  // so Rooms..Meet | Travel (Stickers is search-only, and Write is gone).
-  it('keeps the bands: the Space furnishing, Travel apart', () => {
-    expect(bar().map((c) => c.group)).toEqual([6, 6, 6, 6, 6, 6, 7]);
+  // so Rooms..Venues | Fun Meet Travel (Stickers is search-only, and Write is gone).
+  it('keeps the bands: the places a Space is built from, then what happens in them', () => {
+    expect(bar().map((c) => c.group)).toEqual([6, 6, 6, 6, 6, 6, 6, 7, 7, 7]);
     const cats = bar();
     const dividedBefore = cats
       .filter((c, i) => i > 0 && cats[i - 1]!.group !== c.group)
       .map((c) => c.label);
-    expect(dividedBefore).toEqual(['Travel']);
+    expect(dividedBefore).toEqual(['Fun']);
   });
 });

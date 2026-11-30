@@ -97,7 +97,18 @@ describe('ToolbarPalette', () => {
     expect(screen.queryByRole('button', { name: 'Selection mode' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Search elements' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Palette category' })).toBeNull();
-    expect(barNames()).toEqual(['Rooms', 'Seats', 'Perks', 'Play', 'Garden', 'Meet', 'Travel']);
+    expect(barNames()).toEqual([
+      'Rooms',
+      'Office',
+      'Home',
+      'Gym',
+      'Bar',
+      'Garden',
+      'Venues',
+      'Fun',
+      'Meet',
+      'Travel',
+    ]);
     // Stickers is search-only (docs/specs/010-palette/palette-top-level-categories.md "Stickers in search only").
     expect(screen.queryByRole('button', { name: 'Stickers' })).toBeNull();
     // No tiles of their own on the strip: they are in the flyouts.
@@ -120,7 +131,7 @@ describe('ToolbarPalette', () => {
 
   it("reaches the same add-handler as the Palette from a category's flyout, and closes it", () => {
     const { h } = show();
-    fireEvent.click(within(openFlyout('Seats')).getByRole('button', { name: 'Add Chair' }));
+    fireEvent.click(within(openFlyout('Office')).getByRole('button', { name: 'Add Chair' }));
     expect(h.onAddShape).toHaveBeenCalledWith('chair', expect.anything());
     expect(flyout()).toBeNull();
   });
@@ -133,7 +144,7 @@ describe('ToolbarPalette', () => {
       '[data-toolbar-palette] [data-tour-id="palette"]',
     )!;
     for (const cls of PACKED_TOOLBAR_ITEMS.split(' ')) expect(card.classList).toContain(cls);
-    expect(card.contains(openFlyout('Seats'))).toBe(false);
+    expect(card.contains(openFlyout('Office'))).toBe(false);
   });
 
   // docs/specs/010-palette/palette-top-level-categories.md "Rooms opens on Build".
@@ -159,14 +170,14 @@ describe('ToolbarPalette', () => {
   it('switches the flyout to the category pressed next', () => {
     show();
     openFlyout('Travel');
-    fireEvent.click(screen.getByRole('button', { name: 'Seats' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Office' }));
     expect(within(flyout()!).getByRole('button', { name: 'Add Chair' })).toBeTruthy();
-    expect(flyout()!.querySelector('h3')?.textContent).toBe('Seats');
+    expect(flyout()!.querySelector('h3')?.textContent).toBe('Office');
   });
 
   it('closes the flyout on Escape', () => {
     show();
-    openFlyout('Seats');
+    openFlyout('Office');
     act(() => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
@@ -277,7 +288,7 @@ describe('ToolbarPalette', () => {
 
     it("is one strip menu at a time with a category's flyout, and closes on Escape", () => {
       show();
-      openFlyout('Seats');
+      openFlyout('Office');
       const searchButton = screen.getByRole('button', { name: 'Search elements' });
       fireEvent.pointerDown(searchButton);
       fireEvent.click(searchButton);

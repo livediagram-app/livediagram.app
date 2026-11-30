@@ -239,7 +239,7 @@ export const MEETING_TILES: PaletteTileDef[] = [
   {
     // Venue pieces (docs/specs/009-elements/venue-pieces.md).
     id: 'tools:pillar',
-    tileGroup: 'rooms',
+    tileGroup: 'venues',
     blurb: 'A square pillar',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -254,7 +254,7 @@ export const MEETING_TILES: PaletteTileDef[] = [
   {
     // Venue pieces (docs/specs/009-elements/venue-pieces.md).
     id: 'tools:column',
-    tileGroup: 'rooms',
+    tileGroup: 'venues',
     blurb: 'A classical stone column',
     section: 'tools',
     toolGroup: 'behaviour',

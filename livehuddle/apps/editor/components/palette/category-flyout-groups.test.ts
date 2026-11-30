@@ -48,8 +48,8 @@ describe('a flyout’s layout', () => {
 });
 
 describe('a flyout’s groups', () => {
-  it('shows each Space category but Rooms, Perks, Play and Garden as one block, unheaded', () => {
-    for (const id of ['collab-travel', 'collab-seating', 'collab-meeting']) {
+  it('shows each Space category but Rooms, Office, Home and Garden as one block, unheaded', () => {
+    for (const id of ['collab-gym', 'collab-bar', 'collab-fun', 'collab-meeting', 'collab-travel']) {
       const groups = flyoutGroups(id, tiles(id));
       expect(groups, id).toHaveLength(1);
       expect(groups[0]!.title, id).toBeNull();
@@ -70,31 +70,73 @@ describe('a flyout’s groups', () => {
   });
 
   // docs/specs/010-palette/palette-top-level-categories.md "Groups in a flyout".
-  it('splits Play into Bar, Games, Gym and Lounge', () => {
-    const groups = flyoutGroups('collab-recreation', tiles('collab-recreation'));
+  it('splits Office into Desks, Pods, Equipment and Breakout', () => {
+    const groups = flyoutGroups('collab-office', tiles('collab-office'));
     expect(groups.map((g) => [g.title, g.tiles.map((t) => t.id)])).toEqual([
-      ['Bar', ['tools:bar', 'tools:bar-stool', 'tools:drinks-cabinet', 'tools:drinks-fridge']],
       [
-        'Games',
+        'Desks',
         [
-          'tools:ping-pong-table',
-          'tools:pool-table',
-          'tools:foosball-table',
-          'tools:arcade-machine',
-          'tools:dartboard',
-          'tools:chess-table',
+          'tools:chair',
+          'tools:desk',
+          'tools:hot-desk',
+          'tools:standing-desk',
+          'tools:reception-desk',
+          'tools:meeting-table',
+          'tools:long-table',
         ],
       ],
-      ['Gym', ['tools:treadmill', 'tools:weight-bench']],
+      ['Pods', ['tools:office-pod', 'tools:phone-booth', 'tools:nap-pod']],
+      [
+        'Equipment',
+        [
+          'tools:printer',
+          'tools:copier',
+          'tools:lockers',
+          'tools:coat-rack',
+          'tools:umbrella-stand',
+          'tools:bookshelf',
+          'tools:plant',
+          'tools:desk-lamp',
+          'tools:focus-light',
+        ],
+      ],
+      [
+        'Breakout',
+        ['tools:sofa', 'tools:water-cooler', 'tools:coffee-machine', 'tools:vending-machine'],
+      ],
+    ]);
+  });
+
+  // The owner (2026-11-30): Home "including sub sections for Lounge, Kitchen, Bathroom".
+  it('splits Home into Lounge, Kitchen and Bathroom', () => {
+    const groups = flyoutGroups('collab-home', tiles('collab-home'));
+    expect(groups.map((g) => [g.title, g.tiles.map((t) => t.id)])).toEqual([
       [
         'Lounge',
         [
-          'tools:jukebox',
+          'tools:bean-bag',
+          'tools:reading-nook',
+          'tools:bed',
           'tools:fireplace',
-          'tools:karaoke-mic',
-          'tools:balloons',
+          'tools:floor-lamp',
+          'tools:table-lamp',
+          'tools:fish-tank',
           'tools:pet-bed',
         ],
+      ],
+      [
+        'Kitchen',
+        [
+          'tools:kitchen-counter',
+          'tools:kitchen-sink',
+          'tools:fridge',
+          'tools:microwave',
+          'tools:kettle',
+        ],
+      ],
+      [
+        'Bathroom',
+        ['tools:restroom', 'tools:toilet-cubicle', 'tools:washbasin', 'tools:hand-dryer'],
       ],
     ]);
   });
@@ -131,18 +173,6 @@ describe('a flyout’s groups', () => {
     ]);
   });
 
-  // docs/specs/009-elements/office-amenities.md "Where they live".
-  it('splits Perks into Office, Kitchen and Restroom', () => {
-    const groups = flyoutGroups('collab-amenities', tiles('collab-amenities'));
-    expect(groups.map((g) => g.title)).toEqual(['Office', 'Kitchen', 'Restroom']);
-    expect(groups.map((g) => g.tiles[0]!.id)).toEqual([
-      'tools:plant',
-      'tools:water-cooler',
-      'tools:restroom',
-    ]);
-    expect(groups.map((g) => g.tiles.length)).toEqual([12, 8, 4]);
-  });
-
   it('shows one block, unheaded, when not every group has a name', () => {
     const groups = flyoutGroups('popular', tiles('popular'));
     expect(groups).toHaveLength(1);
@@ -159,8 +189,8 @@ describe('a flyout’s groups', () => {
 
   it('never splits Popular, and has nothing to show for no tiles', () => {
     expect(flyoutGroups('popular', tiles('popular'))).toHaveLength(1);
-    expect(flyoutGroups('collab-seating', [])).toEqual([]);
+    expect(flyoutGroups('collab-meeting', [])).toEqual([]);
     // One group: no heading, whatever its first tile is called.
-    expect(flyoutGroups('collab-seating', [tile('tools:chair')])[0]!.title).toBeNull();
+    expect(flyoutGroups('collab-meeting', [tile('tools:screen')])[0]!.title).toBeNull();
   });
 });

@@ -22,50 +22,73 @@ export const SPACE_CATEGORY_GROUPS: Readonly<Record<string, readonly SpaceCatego
     { name: 'Build', tiles: ROOMS_BUILD },
     {
       name: 'Floor',
-      tiles: [
-        'tools:fence',
-        'tools:stage',
-        'tools:stage-curtains',
-        'tools:podium',
-        'tools:office-pod',
-        // The workday pieces' rooms within the floor (docs/specs/009-elements/workday-pieces.md).
-        'tools:phone-booth',
-        'tools:nap-pod',
-        'tools:reception-desk',
-        'tools:rug',
-        'tools:pillar',
-        'tools:column',
-      ],
+      tiles: ['tools:fence', 'tools:rug'],
     },
   ],
-  // The bar first (the most furnished: a Rooftop Bar, a Cafe), then what people play, then what they sit by.
-  'collab-recreation': [
+  // Where people sit and work first, then the rooms within the floor, the kit, and the breakout corner.
+  'collab-office': [
     {
-      name: 'Bar',
-      tiles: ['tools:bar', 'tools:bar-stool', 'tools:drinks-cabinet', 'tools:drinks-fridge'],
-    },
-    {
-      name: 'Games',
+      name: 'Desks',
       tiles: [
-        'tools:ping-pong-table',
-        'tools:pool-table',
-        'tools:foosball-table',
-        'tools:arcade-machine',
-        'tools:dartboard',
-        'tools:chess-table',
+        'tools:chair',
+        'tools:desk',
+        'tools:hot-desk',
+        'tools:standing-desk',
+        'tools:reception-desk',
+        'tools:meeting-table',
+        'tools:long-table',
       ],
     },
-    // A gym corner and the office dog (docs/specs/009-elements/workday-pieces.md "Where they live").
-    { name: 'Gym', tiles: ['tools:treadmill', 'tools:weight-bench'] },
+    // The workday pieces' rooms within the floor (docs/specs/009-elements/workday-pieces.md).
+    { name: 'Pods', tiles: ['tools:office-pod', 'tools:phone-booth', 'tools:nap-pod'] },
+    {
+      name: 'Equipment',
+      tiles: [
+        'tools:printer',
+        'tools:copier',
+        'tools:lockers',
+        'tools:coat-rack',
+        'tools:umbrella-stand',
+        'tools:bookshelf',
+        'tools:plant',
+        'tools:desk-lamp',
+        'tools:focus-light',
+      ],
+    },
+    // Somewhere to take a break: the Sofa (owner 2026-11-30: "The current sofa should move to office") and the drinks.
+    {
+      name: 'Breakout',
+      tiles: ['tools:sofa', 'tools:water-cooler', 'tools:coffee-machine', 'tools:vending-machine'],
+    },
+  ],
+  // The owner (2026-11-30): Home "including sub sections for Lounge, Kitchen, Bathroom".
+  'collab-home': [
     {
       name: 'Lounge',
       tiles: [
-        'tools:jukebox',
+        'tools:bean-bag',
+        'tools:reading-nook',
+        'tools:bed',
         'tools:fireplace',
-        'tools:karaoke-mic',
-        'tools:balloons',
+        'tools:floor-lamp',
+        'tools:table-lamp',
+        'tools:fish-tank',
         'tools:pet-bed',
       ],
+    },
+    {
+      name: 'Kitchen',
+      tiles: [
+        'tools:kitchen-counter',
+        'tools:kitchen-sink',
+        'tools:fridge',
+        'tools:microwave',
+        'tools:kettle',
+      ],
+    },
+    {
+      name: 'Bathroom',
+      tiles: ['tools:restroom', 'tools:toilet-cubicle', 'tools:washbasin', 'tools:hand-dryer'],
     },
   ],
   // Ground up: what grows, what is walked on and round, what is sat at, the water and fire, then the parking.

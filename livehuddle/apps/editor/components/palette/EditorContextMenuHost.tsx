@@ -156,7 +156,11 @@ export function EditorContextMenuHost() {
       onClearWhiteboard={can.level === 'edit' ? clearWhiteboard : undefined}
       onSetPortalTarget={setPortalTargetSelected}
       onSetPortalName={setPortalNameSelected}
-      onCreateLinkedPortal={createLinkedPortal}
+      onCreateLinkedPortal={() => {
+        // The menu closes: the new partner is selected, ready to drag where it goes (portal-element.md).
+        closeContextMenu();
+        createLinkedPortal();
+      }}
       tabs={tabs}
       activeTabId={activeTab.id}
       onResetAspectRatio={resetAspectRatioSelected}

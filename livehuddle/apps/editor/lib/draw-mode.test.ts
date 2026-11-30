@@ -38,7 +38,7 @@ describe('drawBannerMessage', () => {
     // 'Mode-button' / 'Water-cooler' is the capitalise-the-first-letter fallback
     // showing through; these are two-word names.
     expect(drawBannerMessage({ type: 'shape', kind: 'mode-button' }, false)).toBe(
-      'Click to drop or drag to draw Mode button',
+      'Click to drop or drag to draw Avatar button',
     );
     expect(drawBannerMessage({ type: 'shape', kind: 'water-cooler' }, false)).toBe(
       'Click to drop or drag to draw Water cooler',

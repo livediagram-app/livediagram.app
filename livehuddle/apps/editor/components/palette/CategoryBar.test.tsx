@@ -44,8 +44,8 @@ const wait = (ms: number) =>
 describe('hover intent', () => {
   it('opens a category the pointer rests on, not one it sweeps across', () => {
     show();
-    fireEvent.pointerEnter(button('Seats'), mouse);
-    fireEvent.pointerLeave(button('Seats'), mouse);
+    fireEvent.pointerEnter(button('Office'), mouse);
+    fireEvent.pointerLeave(button('Office'), mouse);
     fireEvent.pointerEnter(button('Travel'), mouse);
     wait(HOVER_OPEN_MS - 10);
     expect(flyout()).toBeNull();
@@ -55,7 +55,7 @@ describe('hover intent', () => {
 
   it('moves an open flyout to the next category at once, and ignores a touch', () => {
     show();
-    fireEvent.pointerEnter(button('Seats'), mouse);
+    fireEvent.pointerEnter(button('Office'), mouse);
     wait(HOVER_OPEN_MS);
     fireEvent.pointerEnter(button('Rooms'), mouse);
     expect(heading()).toBe('Rooms');
@@ -65,9 +65,9 @@ describe('hover intent', () => {
 
   it('closes once the pointer has left both the bar and the flyout, after a grace', () => {
     show();
-    fireEvent.pointerEnter(button('Seats'), mouse);
+    fireEvent.pointerEnter(button('Office'), mouse);
     wait(HOVER_OPEN_MS);
-    fireEvent.pointerLeave(button('Seats'), mouse);
+    fireEvent.pointerLeave(button('Office'), mouse);
     // Crossing the gap into the flyout keeps it.
     fireEvent.pointerEnter(flyout()!.firstElementChild!, mouse);
     wait(HOVER_CLOSE_MS * 2);
@@ -79,10 +79,10 @@ describe('hover intent', () => {
 
   it('keeps a category opened by a click open when the pointer leaves, until a press outside', () => {
     show();
-    fireEvent.click(button('Seats'), { detail: 1 });
-    fireEvent.pointerLeave(button('Seats'), mouse);
+    fireEvent.click(button('Office'), { detail: 1 });
+    fireEvent.pointerLeave(button('Office'), mouse);
     wait(HOVER_CLOSE_MS * 2);
-    expect(heading()).toBe('Seats');
+    expect(heading()).toBe('Office');
     // Pointing at another category still moves it there, and it stays pinned.
     fireEvent.pointerEnter(button('Travel'), mouse);
     expect(heading()).toBe('Travel');
@@ -95,40 +95,40 @@ describe('hover intent', () => {
 
   it('pins a category the hover opened once it is clicked', () => {
     show();
-    fireEvent.pointerEnter(button('Seats'), mouse);
+    fireEvent.pointerEnter(button('Office'), mouse);
     wait(HOVER_OPEN_MS);
-    fireEvent.click(button('Seats'), { detail: 1 });
-    fireEvent.pointerLeave(button('Seats'), mouse);
+    fireEvent.click(button('Office'), { detail: 1 });
+    fireEvent.pointerLeave(button('Office'), mouse);
     wait(HOVER_CLOSE_MS * 2);
-    expect(heading()).toBe('Seats');
+    expect(heading()).toBe('Office');
   });
 
   it('keeps a click on a category the hover opened from closing it', () => {
     show();
-    fireEvent.pointerEnter(button('Seats'), mouse);
+    fireEvent.pointerEnter(button('Office'), mouse);
     wait(HOVER_OPEN_MS);
-    fireEvent.click(button('Seats'), { detail: 1 });
-    expect(heading()).toBe('Seats');
+    fireEvent.click(button('Office'), { detail: 1 });
+    expect(heading()).toBe('Office');
   });
 
   it('closes the open category on a second tap', () => {
     show();
-    fireEvent.pointerDown(button('Seats'), { pointerType: 'touch' });
-    fireEvent.click(button('Seats'), { detail: 1 });
-    expect(heading()).toBe('Seats');
-    fireEvent.pointerDown(button('Seats'), { pointerType: 'touch' });
-    fireEvent.click(button('Seats'), { detail: 1 });
+    fireEvent.pointerDown(button('Office'), { pointerType: 'touch' });
+    fireEvent.click(button('Office'), { detail: 1 });
+    expect(heading()).toBe('Office');
+    fireEvent.pointerDown(button('Office'), { pointerType: 'touch' });
+    fireEvent.click(button('Office'), { detail: 1 });
     expect(flyout()).toBeNull();
     // And a third opens it again.
-    fireEvent.pointerDown(button('Seats'), { pointerType: 'touch' });
-    fireEvent.click(button('Seats'), { detail: 1 });
-    expect(heading()).toBe('Seats');
+    fireEvent.pointerDown(button('Office'), { pointerType: 'touch' });
+    fireEvent.click(button('Office'), { detail: 1 });
+    expect(heading()).toBe('Office');
   });
 
   it('moves a tap on another category there rather than closing', () => {
     show();
-    fireEvent.pointerDown(button('Seats'), { pointerType: 'touch' });
-    fireEvent.click(button('Seats'), { detail: 1 });
+    fireEvent.pointerDown(button('Office'), { pointerType: 'touch' });
+    fireEvent.click(button('Office'), { detail: 1 });
     fireEvent.pointerDown(button('Travel'), { pointerType: 'touch' });
     fireEvent.click(button('Travel'), { detail: 1 });
     expect(heading()).toBe('Travel');
@@ -136,16 +136,16 @@ describe('hover intent', () => {
 
   it('keeps a second mouse click on the open category from closing it', () => {
     show();
-    fireEvent.pointerDown(button('Seats'), mouse);
-    fireEvent.click(button('Seats'), { detail: 1 });
-    fireEvent.pointerDown(button('Seats'), mouse);
-    fireEvent.click(button('Seats'), { detail: 1 });
-    expect(heading()).toBe('Seats');
+    fireEvent.pointerDown(button('Office'), mouse);
+    fireEvent.click(button('Office'), { detail: 1 });
+    fireEvent.pointerDown(button('Office'), mouse);
+    fireEvent.click(button('Office'), { detail: 1 });
+    expect(heading()).toBe('Office');
   });
 
   it('stays open while a tile is dragged out, and closes on the drop', () => {
     show();
-    fireEvent.pointerEnter(button('Seats'), mouse);
+    fireEvent.pointerEnter(button('Office'), mouse);
     wait(HOVER_OPEN_MS);
     const body = flyout()!.firstElementChild!;
     fireEvent.dragStart(within(flyout()!).getByRole('button', { name: 'Add Chair' }), {
@@ -164,8 +164,8 @@ describe('the keyboard', () => {
     show();
     button('Rooms').focus();
     fireEvent.keyDown(button('Rooms'), { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(button('Seats'));
-    fireEvent.keyDown(button('Seats'), { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(button('Office'));
+    fireEvent.keyDown(button('Office'), { key: 'ArrowLeft' });
     fireEvent.keyDown(button('Rooms'), { key: 'ArrowLeft' });
     // Wraps round to the last: Travel, Stickers being search-only.
     expect(document.activeElement).toBe(button('Travel'));
@@ -176,11 +176,11 @@ describe('the keyboard', () => {
 
   it('moves an open flyout along with the focus, and toggles from Enter', () => {
     show();
-    fireEvent.click(button('Seats'), { detail: 0 });
-    expect(heading()).toBe('Seats');
-    fireEvent.keyDown(button('Seats'), { key: 'ArrowRight' });
-    expect(heading()).toBe('Perks');
-    fireEvent.click(button('Perks'), { detail: 0 });
+    fireEvent.click(button('Office'), { detail: 0 });
+    expect(heading()).toBe('Office');
+    fireEvent.keyDown(button('Office'), { key: 'ArrowRight' });
+    expect(heading()).toBe('Home');
+    fireEvent.click(button('Home'), { detail: 0 });
     expect(flyout()).toBeNull();
   });
 
@@ -199,13 +199,13 @@ describe('the keyboard', () => {
 
   it('hands the focus back to the category on Escape', () => {
     show();
-    fireEvent.click(button('Seats'), { detail: 0 });
+    fireEvent.click(button('Office'), { detail: 0 });
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     act(() => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
     expect(flyout()).toBeNull();
-    expect(document.activeElement).toBe(button('Seats'));
+    expect(document.activeElement).toBe(button('Office'));
   });
 });
 
@@ -223,9 +223,9 @@ describe('a category opening closes the strip’s other popovers', () => {
     fireEvent.click(button('Search elements'));
     const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Search elements' });
     fireEvent.change(field, { target: { value: 'pie' } });
-    fireEvent.pointerEnter(button('Seats'), mouse);
+    fireEvent.pointerEnter(button('Office'), mouse);
     wait(HOVER_OPEN_MS - 30);
-    fireEvent.pointerLeave(button('Seats'), mouse);
+    fireEvent.pointerLeave(button('Office'), mouse);
     wait(HOVER_OPEN_MS);
     expect(flyout()).toBeNull();
     expect(searchPopover()).not.toBeNull();
@@ -239,7 +239,7 @@ describe('a category opening closes the strip’s other popovers', () => {
     show();
     fireEvent.click(button('Search elements'));
     expect(searchPopover()).not.toBeNull();
-    fireEvent.focus(button('Seats'));
+    fireEvent.focus(button('Office'));
     expect(searchPopover()).toBeNull();
   });
 });

@@ -40,7 +40,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
     // Bar (docs/specs/009-elements/office.md). The bar pieces are Play's Bar group
     // (docs/specs/010-palette/palette-top-level-categories.md "Play holds the Bar").
     id: 'tools:bar',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'A counter to gather at',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -55,7 +55,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Bar Stool (docs/specs/009-elements/office.md).
     id: 'tools:bar-stool',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'A seat at the bar',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -70,7 +70,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Drinks Cabinet (docs/specs/009-elements/office.md).
     id: 'tools:drinks-cabinet',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'Walk up for a juice',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -85,7 +85,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Drinks Fridge (docs/specs/009-elements/office.md).
     id: 'tools:drinks-fridge',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'Walk up for a soda',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -208,7 +208,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:jukebox',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'Background music in its room',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -223,7 +223,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:ping-pong-table',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A table for two players',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -238,7 +238,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:pool-table',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A table racked for a game',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -253,7 +253,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:foosball-table',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A table football game',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -267,7 +267,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:arcade-machine',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A glowing arcade cabinet',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -282,7 +282,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:dartboard',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A board for the wall',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -296,7 +296,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:fireplace',
-    tileGroup: 'recreation',
+    tileGroup: 'home',
     blurb: 'A fire to gather round',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -311,7 +311,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:treadmill',
-    tileGroup: 'recreation',
+    tileGroup: 'gym',
     blurb: 'Walk on, shown On a Break',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -326,7 +326,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:weight-bench',
-    tileGroup: 'recreation',
+    tileGroup: 'gym',
     blurb: 'Lift, shown On a Break',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -341,7 +341,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:pet-bed',
-    tileGroup: 'recreation',
+    tileGroup: 'home',
     blurb: 'An office dog',
     section: 'tools',
     toolGroup: 'behaviour',

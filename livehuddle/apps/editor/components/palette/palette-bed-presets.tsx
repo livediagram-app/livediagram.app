@@ -32,7 +32,7 @@ const bed = (
   id: `tools:bed${variant ? `-${variant}` : ''}`,
   section: 'tools',
   toolGroup: 'behaviour',
-  tileGroup: 'seating',
+  tileGroup: 'home',
   caption,
   label: `Add ${caption}${caption === 'Bed' ? '' : ' Bed'}`,
   blurb,
@@ -62,7 +62,7 @@ export const BED_PRESET_TILES: readonly PaletteTileDef[] = [
 export const BED_TILE: PaletteTileDef = {
   // The Bed (docs/specs/009-elements/bed.md): a Single or a Double, lain on by Avatars.
   id: 'tools:bed',
-  tileGroup: 'seating',
+  tileGroup: 'home',
   blurb: 'A bed to lie down on',
   section: 'tools',
   toolGroup: 'behaviour',
