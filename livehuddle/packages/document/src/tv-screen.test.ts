@@ -121,6 +121,6 @@ describe('its name', () => {
     const { createShape, elementKindLabel } = await import('./index');
     const screen = createShape('screen', 0, 0);
     expect(elementKindLabel(screen)).toBe('Screen');
-    expect(elementKindLabel({ ...screen, variant: 'tv' } as typeof screen)).toBe('TV');
+    expect(elementKindLabel({ ...screen, variant: 'tv' })).toBe('TV');
   });
 });
