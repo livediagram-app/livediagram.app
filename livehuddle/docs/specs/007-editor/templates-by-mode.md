@@ -31,7 +31,7 @@ untitled.
 
 ## The catalogue
 
-- Forty Spaces in eight categories ([Template categories](../008-canvas/canvas-and-palette.md#template-categories),
+- Forty-one Spaces in eight categories ([Template categories](../008-canvas/canvas-and-palette.md#template-categories),
   [Virtual Office template](../012-collaboration/virtual-office-template.md), its "The catalogue plan" lists the
   element types each one uses):
   - **Office**: **Virtual Office** (`virtual-office`), **Coworking Space** (`coworking-space`), **Team Pod**
@@ -57,11 +57,11 @@ untitled.
     **Country Cottage** (`country-cottage`, two floors), Downstairs and Upstairs joined by Stairs
     ([Homes](../012-collaboration/virtual-office-template.md#homes)).
   - **Venues**: **Conference Venue** (`conference-venue`), **Hotel and Suites** (`hotel-and-suites`, three floors) and
-    **Music Hall** (`music-hall`) and **Festival Field** (`festival-field`, the open-air venue, also in Outdoor), and
-    the Expo Hall, the Mountain Lodge and the Career Fair cross-listed
+    **Music Hall** (`music-hall`), **Festival Field** (`festival-field`, the open-air venue, also in Outdoor) and
+    **Hospital** (`hospital`), and the Expo Hall, the Mountain Lodge and the Career Fair cross-listed
     ([Venues](../012-collaboration/virtual-office-template.md#venues)).
-- The seven added by the immersive pass ([New Space templates](../012-collaboration/new-space-templates.md)) are in
-  the lists above; no new category.
+- The seven added by the immersive pass and the Hospital after them
+  ([New Space templates](../012-collaboration/new-space-templates.md)) are in the lists above; no new category.
 - Start a Space shows Recommended first, then each category as a group: Campus, Events, Games Rooms, Homes, Office,
   Outdoor, Recreation and Venues
   ([Start diagramming](start-diagramming.md) "Recommended leads").
@@ -154,7 +154,7 @@ The check runs in 2 to 40 ms a tab, measured.
 - Every template opens on a meeting board (`templates.test.ts`).
 - Popular starts with Blank Space (`popular.test.ts`).
 - Every category holds a template (`template-categories.test.ts`).
-- The catalogue is the forty Spaces and the blank, forty-one templates (`templates.test.ts`'s kind list, the `TemplateKind`
+- The catalogue is the forty-one Spaces and the blank, forty-two templates (`templates.test.ts`'s kind list, the `TemplateKind`
   union and `TEMPLATES` move together).
 - Every Space is walkable (`template-builders-spaces-more.test.ts` and `template-builders-office.test.ts`): its floors
   lie first, every tab (a building's every floor) has exactly one [Avatar Pad](../009-elements/avatar-pad.md#every-space-and-blank-tab-has-one)

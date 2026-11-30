@@ -142,6 +142,7 @@ describe('Start a Space', () => {
       'festival-field',
       'mountain-lodge',
       'career-fair',
+      'hospital',
     ]);
     expect(group('recommended')[0]).toBe('blank-session');
   });

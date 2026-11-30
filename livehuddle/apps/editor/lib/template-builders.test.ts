@@ -65,6 +65,7 @@ const ALL_KINDS = [
   'riverside-town',
   'mountain-lodge',
   'career-fair',
+  'hospital',
   'blank-session',
 ] as const satisfies readonly TemplateKind[];
 

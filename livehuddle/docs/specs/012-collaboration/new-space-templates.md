@@ -23,6 +23,9 @@ They are listed in the order of their value; the Career Fair is last and is buil
 | Riverside Town    | `riverside-town`    | Campus, also in Outdoor    | `grass`        | 1    |
 | Mountain Lodge    | `mountain-lodge`    | Outdoor, also in Venues    | `grass`        | 1    |
 | Career Fair       | `career-fair`       | Events, also in Venues     | `carpet-tiles` | 1    |
+| Hospital          | `hospital`          | Venues                     | `tiles`        | 1    |
+
+The **Hospital** came after the seven (the owner, 2026-11-30: "I want a hospital template"), built by the same rules.
 
 Popular stays as it is (Blank Space, Virtual Office, Team Pod, Coworking Space, All-Hands Hall).
 
@@ -237,6 +240,59 @@ Built last, once the six above land: it overlaps the Expo Hall and the Interview
 **Signature pieces**: the booths, the Interview Row, the Timers.
 
 **Arrival**: the Booth Hall's first aisle, the Info Desk behind.
+
+## Hospital
+
+**Story**: a small hospital ward: in at the gate, up the garden walk to the front door, a word at the front desk, a
+wait in Reception, then through to the ward where the nurses keep the station and the patients rest.
+
+**Who needs it**: clinical teams (a ward's nurses and doctors, a clinic's staff) who meet for handover, ward rounds and
+teaching, and the medical and nursing schools that train them; also any team that wants to role-play a patient's
+journey. Its Patient Rooms hold the [Bed](../009-elements/bed.md) in the place it reads at once.
+
+**Why Venues**: a hospital is a building of rooms with beds to host people in, as the Hotel and Suites is, and it is
+built as a Venue's site: every room closed with one Door, a Room Sign by it, the Directory at the gate in the plan's
+bottom middle, the Avatar Pad up in the Reception. Office and Events already hold nine Spaces each, the most a
+category shows.
+
+**Rooms**
+
+- **Reception**, in the middle of the bottom row, its front door on the plan's middle: a waiting area of six chairs in
+  two rows (an aisle between) facing a **Screen** on the wall, a **Floor Lamp** and a **Fish Tank**; the front desk
+  (a Reception Desk) facing the way in; a coffee bar (a Bar, four Bar Stools, a Coffee Machine on the bar); a **Water
+  Cooler**, a **Vending Machine**, plants and a second **Floor Lamp**. Its back door, on the same line as the front,
+  opens onto the Main Corridor.
+- **Main Corridor**, the ward's spine across the building, every other room opening onto it: the **Nurses' Station**
+  in its middle (a Reception Desk facing the way in, a Monitor **Screen** and a **Notice Board** of the ward's notes on
+  the wall behind it), a **Clock**, a **Water Cooler**, three **Floor Lamps** and a plant at each end, every piece clear
+  of every door.
+- **Patient Room 1** to **Patient Room 4**, along the corridor's top side, each with a window in its outside wall: a
+  Single **Bed** with its headboard on the back wall, a **Floor Lamp** at its head for the bedside light, a visitor's
+  chair drawn up beside it, a **Washbasin**, a **Clock** and a plant.
+- **Restrooms**, at the end of the patient row: two **Toilet Cubicles**, two **Washbasins** and a **Hand Dryer**.
+- **Consultation Room**, left of the Reception: a doctor's **Desk** with a **Desk Lamp** and a Monitor **Screen** on
+  the wall behind it, two chairs drawn up to its front, an examination couch (a Single **Bed** along the side wall), a
+  **Washbasin**, a **Bookshelf**, a **Floor Lamp** and a plant; windows on two walls.
+- **Staff Room**, right of the Reception: the kitchen along the back wall (a Fridge, two Kitchen Counters with the
+  Coffee Machine and a Microwave on them, a Kitchen Sink), a **Sofa** on a rug with a **Floor Lamp**, the handover
+  table (a Meeting Table, its seats its own) with a **Table Lamp**, **Lockers** and a **Notice Board**.
+
+**Front garden**, below the building: **Grass**, the front walk from the gate to the front door, the **Directory** at
+the gate, a **Fountain** with a **Bench** either side, a **Team Garden** with a Bench, a cherry, a maple, an oak and a
+birch, and outdoor plants; lit by **Lanterns** either side of the front door and **Bollard Lights** down the walk.
+
+**Notes it pins**: the Nurses' Station's Notice Board (the ward round, visiting hours) and the Staff Room's (handover,
+take your break), two each (`template-notes.ts`).
+
+**Signature pieces**: the Patient Rooms' beds, the Nurses' Station, the waiting area facing its Screen.
+
+**Arrival**: the Reception, between the waiting area and the front desk, the Main Corridor's door and the Nurses'
+Station ahead.
+
+**Not built, no piece for it yet**: a hospital bed (raised, with rails, on wheels), a bedside cabinet, a privacy
+curtain round a bed, a drip stand, a wheelchair and an ambulance. The Hospital uses the Single Bed, a Floor Lamp for
+the bedside light, and no curtain; when those pieces come, the Patient Rooms take them first. No Elevator: the
+Hospital is one floor, and a lift with nowhere to go is a lie.
 
 ## What each new template brings with it
 

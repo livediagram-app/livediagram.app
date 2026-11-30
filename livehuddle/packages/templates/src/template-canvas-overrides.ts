@@ -50,6 +50,7 @@ const TEMPLATE_FLOORS: Partial<Record<TemplateKind, FloorPattern>> = {
   'riverside-town': 'grass',
   'mountain-lodge': 'grass',
   'career-fair': 'carpet-tiles',
+  hospital: 'tiles',
 };
 
 // Tab-level overrides a specific template ships with, applied on top of whatever theme is selected: its floor (see

@@ -651,7 +651,7 @@ marketing gallery and the agents' template catalogue, each holding two to nine S
 | Office      | `office`     | Desks, pods and meeting rooms for the workday.     | Virtual Office, Coworking Space, Team Pod, Focus Library, Interview Suite, Client Lounge, Document Room, Sprint Studio, Onboarding Centre |
 | Outdoor     | `outdoor`    | Gardens and parks to meet in under an open sky.    | Garden Retreat, City Park, Beach Offsite, Mountain Lodge (and Festival Field, Riverside Town)                                             |
 | Recreation  | `recreation` | Bars and cafes to unwind in together after work.   | Rooftop Bar, Cafe, Wellness Studio, Celebration Hall (and Sports Bar)                                                                     |
-| Venues      | `venues`     | Halls, hotels and stages to host a big day at.     | Conference Venue, Hotel and Suites, Music Hall, Festival Field (and Expo Hall, Mountain Lodge, Career Fair)                               |
+| Venues      | `venues`     | Halls, hotels and stages to host a big day at.     | Conference Venue, Hotel and Suites, Music Hall, Festival Field, Hospital (and Expo Hall, Mountain Lodge, Career Fair)                     |
 
 - Blank Space is in no category: it is the start's own first card.
 - Eight cross-listings (`TEMPLATE_ALSO_IN`): the Beach Offsite, an Outdoor Space, is also shown in Campus, as a whole

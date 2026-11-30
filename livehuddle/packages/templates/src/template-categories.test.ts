@@ -15,7 +15,7 @@ import { templateMatchesQuery } from './template-search';
 import { TEMPLATES } from './templates';
 
 // docs/specs/008-canvas/canvas-and-palette.md "Template categories", docs/specs/007-editor/templates-by-mode.md "The
-// catalogue": the forty Spaces in eight categories by the kind of place they are, the blank in none.
+// catalogue": the forty-one Spaces in eight categories by the kind of place they are, the blank in none.
 describe('template categories', () => {
   const ids = TEMPLATE_CATEGORIES.map((c) => c.id);
 
@@ -112,6 +112,7 @@ describe('template categories', () => {
       'hotel-and-suites',
       'music-hall',
       'festival-field',
+      'hospital',
     ]);
     for (const id of ids) {
       expect(inCategory(id).length, id).toBeGreaterThanOrEqual(2);

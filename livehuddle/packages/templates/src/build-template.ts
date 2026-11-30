@@ -38,6 +38,7 @@ import { buildCelebrationHall } from './template-builders-celebration';
 import { buildRiversideTown } from './template-builders-riverside-town';
 import { buildMountainLodge } from './template-builders-mountain-lodge';
 import { buildCareerFair } from './template-builders-career-fair';
+import { buildHospital } from './template-builders-hospital';
 import {
   AVATAR_PAD_DEFAULT_SIZE,
   createShape,
@@ -179,6 +180,8 @@ function buildElements(kind: TemplateKind, cx: number, cy: number): Element[] {
       return buildMountainLodge(cx, cy);
     case 'career-fair':
       return buildCareerFair(cx, cy);
+    case 'hospital':
+      return buildHospital(cx, cy);
     // The blank holds only its entrance (docs/specs/009-elements/avatar-pad.md "Every Space and blank tab has one"): an
     // Avatar Pad a little below the middle, where people arrive; the user adds the rest from the palette.
     case 'blank-session':

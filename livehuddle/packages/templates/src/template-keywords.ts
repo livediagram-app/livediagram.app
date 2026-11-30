@@ -434,6 +434,19 @@ const OWN_KEYWORDS: Readonly<Record<TemplateKind, readonly string[]>> = {
     'graduates',
     'university',
   ],
+  hospital: [
+    'hospital',
+    'ward',
+    'clinic',
+    'medical',
+    'healthcare',
+    'nurses',
+    'doctors',
+    'patients',
+    'beds',
+    'consultation',
+    'health',
+  ],
 };
 
 /** The words a template is searched by. */
