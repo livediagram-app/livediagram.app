@@ -18,11 +18,11 @@ and like being in.
 
 ## Where they live
 
-| Category  | Tiles, in palette order                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------ |
-| **Rooms** | Phone Booth, Nap Pod and Reception Desk after the Office Pod (the Floor group)                   |
-| **Seats** | Hot Desk and Standing Desk after the Reading Nook                                                |
-| **Play**  | Treadmill and Weight Bench in a **Gym** group after Games; Pet Bed after the Fireplace in Lounge |
+| Category   | Tiles, in palette order                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| **Office** | Hot Desk, Standing Desk and Reception Desk (Desks); Phone Booth and Nap Pod (Pods, after the Office Pod) |
+| **Gym**    | Treadmill and Weight Bench                                                                     |
+| **Home**   | Pet Bed, after the Fireplace in the Lounge group                                               |
 
 Shape kinds: `nap-pod`, `treadmill`, `weight-bench`, `phone-booth`, `standing-desk`, `hot-desk`, `pet-bed`,
 `reception-desk`.

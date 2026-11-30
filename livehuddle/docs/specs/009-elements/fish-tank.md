@@ -17,7 +17,7 @@ that belongs indoors, so a reception or a break room gets the same quiet life a 
 
 ## Where it lives
 
-Its tile is in **Perks** (`collab-amenities`), in the **Office** group after the Umbrella Stand. Shape kind:
+Its tile is in **Home** (`collab-home`), in the **Lounge** group after the Table Lamp. Shape kind:
 `fish-tank`. Default size 112 × 104.
 
 ## The piece

@@ -20,7 +20,7 @@ portal ([Portal element](portal-element.md)) works.
 
 ## The element
 
-A **shape kind**, `chair`, in the palette's **Seats** category ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)), beside the desk, the sofa and the
+A **shape kind**, `chair`, in the palette's **Office** category (its **Desks** group) ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)), beside the desk, the sofa and the
 meeting table.
 
 - Drawn as a chair seen from above-front: a seat, a back, and a shadow, so it
@@ -185,7 +185,7 @@ when the count changes:
 
 ## Desk and sofa
 
-Two more pieces of furniture seat a character exactly as a chair does, beside it in **Seats**:
+Two more pieces of furniture seat a character exactly as a chair does, beside it in **Office**'s **Desks** and **Breakout** groups:
 
 - **Desk** (shape kind `desk`): a chair pulled up to a desk with a computer on it, the monitor's
   screen toward the room. Whoever sits at it **faces the computer**, so a new desk is placed with

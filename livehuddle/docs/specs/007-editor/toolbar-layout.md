@@ -90,8 +90,8 @@ The numbers are `apps/editor/lib/strip-morph.ts` (pure, unit-tested); the measur
 ## The category bar
 
 > **In livehuddle** (Work Tracker #423, part 3): the bar is the meeting palette's
-> ([The meeting board](../012-collaboration/workshop-mode.md#the-palette)): **Rooms, Seats, Perks,
-> Play, Garden, Meet | Travel | Stickers** (no Write, [The Write category](../002-project-scope/not-in-livehuddle.md#the-write-category)) ([The strip's order](../010-palette/palette-top-level-categories.md#the-strips-order)).
+> ([The meeting board](../012-collaboration/workshop-mode.md#the-palette)): **Rooms, Office, Home, Gym, Bar, Garden,
+> Venues | Fun, Meet, Travel** (no Write, [The Write category](../002-project-scope/not-in-livehuddle.md#the-write-category)) ([The strip's order](../010-palette/palette-top-level-categories.md#the-strips-order)).
 > There is no Icons button ([Icons](../002-project-scope/not-in-livehuddle.md#icons)), so the two-pane browse below
 > serves Stickers alone. There is no Shapes, Draw, Layout, Ask, Session or Data button and no Session browse; the
 > bar's mechanics below (hover intent, the keyboard, the flyouts, names fit or go) are livehuddle's as written, and
@@ -361,7 +361,7 @@ every add.
 - **Media**: Image | the embeds | Avatar.
 - **Data**: the charts (Pie, Bar, Line, Legend) | the meters (Progress, Donut, Rating).
 - **Behaviour**: the Selection Mode buttons | everything else.
-- **Rooms**, **Play** and **Garden** (livehuddle's meeting palette): between their named groups
+- **Rooms**, **Office**, **Home** and **Garden** (livehuddle's meeting palette): between their named groups
   ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
 
 Popular divides where its tiles' own groups do (after the Diamond), and the Icons and Stickers

@@ -3,7 +3,7 @@
 Status: **approved** (owner, 2026-11-05). Pieces that give a Space somewhere to leave a note, see the time, and
 hang out between meetings: a **Notice Board** and a **Clock** on the wall, a **Jukebox**, a
 **Ping-Pong Table**, a **Pool Table**, a **Foosball Table**, an **Arcade Machine**, a **Dartboard** and a **Fireplace**
-in a new **Play** category, a **Vending Machine** in **Perks**, **Bean Bags** and a **Reading Nook** in **Seats**, and
+in **Fun** (the Jukebox in **Bar**, the Fireplace in **Home**), a **Vending Machine** in **Office**, **Bean Bags** and a **Reading Nook** in **Home**, and
 outdoor seating (**Bench**, **Picnic Table**, **Hammock**), a **Garden Umbrella**, a **Fountain**, a **Pond** and a
 **Campfire** in **Garden**. They are [Office](office.md) pieces in every way not said here: drawn upright from the room's camera,
 placed at a fixed size (the Pond alone is resizable), no settings `…`, an Editor's to place, move and delete, and
@@ -17,17 +17,17 @@ These pieces give a Space those small, social places, built from the same parts 
 
 ## Where they live
 
-| Category       | Pieces                                                                                     |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| **Seats**      | Bean Bag, Reading Nook (after the office's Chair, Desk, Sofa and Meeting Table)            |
-| **Perks**      | Vending Machine (after the office's Plant, Bookshelf, Water Cooler and Coffee Machine)     |
-| **Meet**       | Notice Board, Clock                                                                        |
-| **Play** (new) | Jukebox, Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Fireplace |
-| **Garden**     | Bench, Picnic Table, Hammock, Garden Umbrella, Fountain, Pond, Campfire                    |
+| Category   | Pieces                                                                          |
+| ---------- | ------------------------------------------------------------------------------- |
+| **Home**   | Bean Bag, Reading Nook, Fireplace (the Lounge group)                            |
+| **Office** | Vending Machine (the Breakout group, after the Water Cooler and Coffee Machine) |
+| **Meet**   | Notice Board, Clock                                                             |
+| **Bar**    | Jukebox                                                                         |
+| **Fun**    | Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard          |
+| **Garden** | Bench, Picnic Table, Hammock, Garden Umbrella, Fountain, Pond, Campfire         |
 
-Play (`collab-recreation`) sits after Perks and before Garden, and since 2026-11-06 holds the bar pieces too,
-in named groups: **Bar**, **Games** (Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard) and
-**Lounge** (Jukebox, Fireplace). Garden's pieces sit in **Plants**, **Paths**, **Furniture** and **Features**
+Fun (`collab-fun`) sits after Venues and before Meet (the Play category it replaced, `collab-recreation`, went on
+2026-11-30). Garden's pieces sit in **Plants**, **Paths**, **Furniture** and **Features**
 ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
 
 Shape kinds: `notice-board`, `world-clock`, `jukebox`, `ping-pong-table`, `arcade-machine`, `fireplace`, `bench`,

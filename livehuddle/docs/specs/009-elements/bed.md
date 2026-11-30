@@ -18,7 +18,7 @@ day.
 
 ## Where it lives
 
-Its tile is in **Seats**, after the Sofa, with a type picker for Single and Double, as every typed piece has
+Its tile is in **Home**, in the **Lounge** group after the Reading Nook, with a type picker for Single and Double, as every typed piece has
 ([A piece's type](office.md#a-pieces-type)). Shape kind: `bed`; its type is the stored `variant` (`single`, `double`),
 the Single the one an absent `variant` draws.
 

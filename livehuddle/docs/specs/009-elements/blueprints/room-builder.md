@@ -127,7 +127,7 @@ furniture-art` `longTableArt(width, height, facing)` (re-exported by `office.ts`
   side or comes back, whatever its type, so a Round rug stays a circle (it used to take the Oval's drawing's
   proportions).
 - The Long Table tile (`tools:long-table`, `room-tiles.tsx`, `LongTableIcon`) is `{ kind: 'meeting-table', variant:
-'long' }`, after the Meeting Table in Seats' catalogue order.
+'long' }`, after the Meeting Table in Office's catalogue order.
 - A room preset's pieces stand at their layout place from the room's top left (`roomPresetCompanions`), never scaled:
   a preset always lands at its own size (`dropsAtOwnSize`).
 - On a phone the shared `CategoryFlyoutSide` takes `minHeight: flyoutHeight` (the flyout's height, from

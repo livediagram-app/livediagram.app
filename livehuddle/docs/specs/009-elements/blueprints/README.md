@@ -6,7 +6,7 @@ Follow the references below only as needed; never upfront.
 - ./furniture-facing.md - when implementing or changing turning furniture: the facing arithmetic, the drawings per view, seats and footprints per facing, the Rotate buttons, Space while placing and the palette carry
 - ./chair.md - when implementing or changing the chair, desk or sofa, their facing, seating or the Stand press
 - ./office.md - when implementing or changing the office pieces: their drawings, a room's walls and doorway, footprints, the meeting table's seats, drinks and the held cup
-- ./office-amenities.md - when implementing or changing the office amenities: their drawings, footprints, counter-top pieces, the Perks groups and the Restroom preset
+- ./office-amenities.md - when implementing or changing the office amenities: their drawings, footprints, counter-top pieces, the Office and Home groups and the Restroom preset
 - ./team-pieces.md - when implementing or changing the team pieces: the calendar's note day and month grid, the suggestion store and its three routes, the signpost's nearest places, the photo wall's frames
 - ./gathering-pieces.md - when implementing or changing the gathering pieces: the `piecePlay` state and `piece-play` acts, the board rules modules, the balloons' burst, the karaoke lyrics and the garden's minutes
 - ./poster.md - when implementing or changing the Poster: its picture fields, who opens the picker, the 3D frame and the picture quads and their textures

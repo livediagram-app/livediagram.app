@@ -50,7 +50,7 @@ the rules in [Avatar mode](../008-canvas/avatar-mode.md#where-it-lives)):
 
 ### 2. The Space elements
 
-Every tile of the four Space categories (Travel, Seats, Rooms, Perks; [The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)): Portal
+Every tile of the Space categories (Rooms, Office, Home, Gym, Bar, Venues, Fun, Travel; [The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)): Portal
 ([Portal element](../009-elements/portal-element.md)), Chair, Desk and Sofa
 ([Chair](../009-elements/chair.md)), Fence
 ([Fence](../009-elements/fence.md)), Avatar Pad
@@ -68,8 +68,8 @@ Rooms, Homes, Office, Outdoor, Recreation and Venues), with Blank Space, are the
 Every tab is a meeting board, livehuddle's one editor mode, stored as `'workshop'`
 ([Workshop mode](../012-collaboration/workshop-mode.md)); the interface never names a mode.
 
-- **The palette** is the meeting palette: Popular; Write (Text, Sticky note); Rooms, Seats, Perks,
-  Play, Garden, Meet; Travel; Stickers ([Workshop mode](../012-collaboration/workshop-mode.md#the-palette)).
+- **The palette** is the meeting palette: Popular; Write (Text, Sticky note); Rooms, Office, Home, Gym, Bar,
+  Garden, Venues; Fun, Meet, Travel; Stickers ([Workshop mode](../012-collaboration/workshop-mode.md#the-palette)).
 - **The Timer and Stopwatch** pieces in the Meet category ([Timer and Stopwatch](../009-elements/timer-and-stopwatch.md)).
   The Session strip left: its Timer for these pieces ([Not in livehuddle](not-in-livehuddle.md#the-session-strips-timer)),
   its quick vote before it ([Not in livehuddle](not-in-livehuddle.md#the-vote)).

@@ -6,7 +6,7 @@ a **Stage**; an **Office Pod** for two; a bar (a **Bar**, a **Bar Stool**, a **D
 Fridge**); and a garden (an **Outdoor Plant**, a **Tree**, a **Garden Path**, **Grass** and a **Garden Fence**).
 With the [Chair, Desk and Sofa](chair.md), the [Fence](fence.md) and [speech bubbles](../008-canvas/avatar-mode.md#speech-bubbles),
 a team can lay out reception, desks, a meeting room, a kitchen and a lounge, then sit, talk and grab a coffee together.
-The [Social pieces](social-pieces.md) add a Notice Board, a Clock, a Play corner (Jukebox, Ping-Pong Table,
+The [Social pieces](social-pieces.md) add a Notice Board, a Clock, a Fun corner (Jukebox, Ping-Pong Table,
 Pool Table, Foosball Table, Arcade Machine, Dartboard, Fireplace), a Vending Machine, a Bean Bag and a Reading Nook,
 and outdoor seating, a Fountain, a Pond and a Campfire for the garden.
 The [Office amenities](office-amenities.md) add a Printer, a Copier, Lockers, a Coat Rack and an Umbrella Stand, a
@@ -27,13 +27,12 @@ places, so an office is drawn with the same tools as a diagram.
 
 ## Where they live
 
-Shape kinds spread over three of the palette's Space categories ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)): `room`, `corridor`, `stage` and `rug` in **Rooms**
-(with the fence), `meeting-table` in **Seats** (with the chair, desk and sofa; its [Long Table](#long-table) a tile of
+Shape kinds spread over several of the palette's Space categories ([The Space categories](../010-palette/palette-top-level-categories.md#the-space-categories)): `room`, `corridor` and `rug` in **Rooms**
+(with the fence), `meeting-table` in **Office**'s **Desks** group (with the chair and desk; its [Long Table](#long-table) a tile of
 its own beside it), and `plant`, `bookshelf`,
-`water-cooler` and `coffee-machine` in **Perks** (the Stage's tile from Work Tracker #319 part 4), where the
-[Office amenities](office-amenities.md#where-they-live) group them under Office, Kitchen and Restroom. `office-pod`
-joins **Seats**; `bar`, `bar-stool`, `drinks-cabinet` and `drinks-fridge` are **Play**'s **Bar** group (Bar
-was a category of its own until 2026-11-06), and `outdoor-plant`, `tree`, `garden-path`, `grass` and `garden-fence` are
+`water-cooler` and `coffee-machine` in **Office** (the Stage's tile, now in **Venues**, from Work Tracker #319 part 4), where the
+[Office amenities](office-amenities.md#where-they-live) group them under Equipment and Breakout. `sofa` is in **Breakout**, `office-pod`
+in **Pods**; `stage` is in **Venues**; `bar`, `bar-stool`, `drinks-cabinet` and `drinks-fridge` are in **Bar** (a category of its own again since 2026-11-30), and `outdoor-plant`, `tree`, `garden-path`, `grass` and `garden-fence` are
 **Garden**'s **Plants** and **Paths** groups
 ([Groups in a flyout](../010-palette/palette-top-level-categories.md#groups-in-a-flyout)).
 Every one is drawn from the room's camera like the furniture ([Chair](chair.md#facing)): upright, legs and
@@ -237,7 +236,7 @@ room but the Glass Room's walls: a placed one is moved, resized, renamed and rec
   ([Placing selects every piece](#placing-selects-every-piece)).
 - The Glass Room is the one preset that stores something: its walls are glass (`variant: 'glass'`, below), the room's
   own wall style, which stays when the room is moved or resized. Any room can be glass from its menu.
-- The [Restroom](office-amenities.md#the-restroom-preset) stays in **Perks** with the restroom pieces it brings.
+- The [Restroom](office-amenities.md#the-restroom-preset) stays in **Home**'s **Bathroom** group with the restroom pieces it brings.
 - For a passage between rooms there is the [Corridor](corridor.md), its own piece beside the Room.
 
 ### Glass walls
@@ -319,7 +318,7 @@ A table with six chairs round it, every seat facing the table.
 The Meeting Table's `long` type (`variant: 'long'`, the stored type field doors and rugs use): a boardroom table drawn to
 its width, the Boardroom preset's table.
 
-- **Its own tile**, **Long Table**, stands beside the Meeting Table in **Seats** (and in Search), with a long table's
+- **Its own tile**, **Long Table**, stands beside the Meeting Table in **Office**'s **Desks** group (and in Search), with a long table's
   glyph (a long top with four chairs a side): it places, drags and previews as the Meeting Table's tile does, at the
   Long Table's own size, dropped at its own size like every placed piece. It is the same `meeting-table` element with
   `variant: 'long'`, so its telemetry is the Meeting Table's (`Element · Added · Meeting-table`).

@@ -46,7 +46,7 @@ a drawing of its own.
 
 Every piece below takes a facing: its tile in the palette, its piece on the canvas, its seats and its footprint.
 
-| Group (palette category) | Pieces                                                                                                            |
+| Group                    | Pieces                                                                                                            |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | Seats                    | Chair, Desk, Sofa, Meeting Table, Bench, Picnic Table, Hammock, Bean Bag, Reading Nook                            |
 | The pod and the bar      | Office Pod, Bar, Bar Stool, Drinks Cabinet, Drinks Fridge                                                         |

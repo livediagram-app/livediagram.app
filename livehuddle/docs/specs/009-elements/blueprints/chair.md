@@ -22,7 +22,7 @@ Scope, by file:
 | `packages/document/src/svg-render.ts`                       | Keeps the generic label for `chair` (bottom-aligned under the seat)      |
 | `packages/api-schema/src/room-messages.ts`                  | `AvatarPresence.seatedOn`                                                |
 | `apps/editor/components/canvas/BoxedElementView.tsx`        | Mounts `FurnitureView`; the ordinary label under it                      |
-| `apps/editor/components/palette/tile-defs/room-tiles.tsx`   | `tools:chair` in **Seats** (`tileGroup: 'seating'`)                      |
+| `apps/editor/components/palette/tile-defs/room-tiles.tsx`   | `tools:chair` in **Office** (`tileGroup: 'office'`)                      |
 | `apps/editor/components/canvas/useBoxedElementAnimation.ts` | Silhouette animations on the drawing                                     |
 | `apps/editor/components/canvas/useCanvasAvatar.tsx`         | `onWalkIntoChair` → `sitOn(seatFor)`; `chairSitters` from presence       |
 | `packages/avatar/src/hooks/useAvatarWalk.ts`                | `sitOn`, `standUp`, seated guards, arrival hook, presence packet         |
@@ -226,7 +226,7 @@ export function FurnitureView(props: { element: ShapeElement; stroke: string; si
   `#94a3b8`, label `#0f172a`; dark paper stroke `#64748b`, label `#ffffff`. The export follows
   this, and so does the canvas: `FurnitureView` takes `defaultStrokeColor(element, surface)`.
 - **Label:** under the chair (`textAlignY: 'bottom'`), on the canvas and in the export.
-- **Palette:** tile `tools:chair` ("Add Chair") in the **Seats** category (the Meet band).
+- **Palette:** tile `tools:chair` ("Add Chair") in the **Office** category's **Desks** group.
 - **Occupied:** no ring (chair.md "Occupied"). Names in a pill ABOVE the piece
   [QF16], its bottom edge at `seatPillBottom(element, view, sitters)`: the highest
   `feet - (AVATAR_HEIGHT x scale + AVATAR_HEAD_CHROME)` among the sitters, less `SEAT_PILL_GAP` (3 px),

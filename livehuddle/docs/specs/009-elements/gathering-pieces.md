@@ -19,8 +19,8 @@ rituals that make a place a team's own. Each one here is shared: what one person
 
 | Category   | Group  | Pieces                                        |
 | ---------- | ------ | --------------------------------------------- |
-| **Play**   | Games  | Chess Table, after the Dartboard              |
-| **Play**   | Lounge | Karaoke Mic and Balloons, after the Fireplace |
+| **Fun**    |        | Chess Table, after the Dartboard; Balloons    |
+| **Bar**    |        | Karaoke Mic, after the Jukebox                |
 | **Garden** | Plants | Team Garden, after the Tree                   |
 
 Shape kinds: `chess-table`, `balloons`, `karaoke-mic`, `garden-bed`.

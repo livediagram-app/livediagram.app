@@ -30,7 +30,7 @@ to change.
 
 ## What stays
 
-- **Spaces, avatars, rooms and calls**: Avatar mode, the Space elements (Travel, Seats, Rooms, Perks), the Selection Mode
+- **Spaces, avatars, rooms and calls**: Avatar mode, the Space elements (Rooms, Office, Home, Gym, Bar, Venues, Fun, Travel), the Selection Mode
   buttons, the four Spaces templates, proximity audio and calls.
 - **Light meeting tools**: the
   [facilitator baton](../012-collaboration/facilitator.md) it answers to, and Follow-me. The Session strip's Timer went
@@ -593,7 +593,7 @@ The owner (2026-11-27): "Remove the Write category from the palette in livehuddl
 just remove them". A Space is built from its pieces; words and notes are what livediagram is for.
 
 - **No Write category**, on any Space, new or old: the palette is one layout for every Space, so there is nothing to
-  keep it on. The strip opens on **Rooms**: `Rooms, Seats, Perks, Play, Garden, Meet | Travel`.
+  keep it on. The strip opens on **Rooms**: `Rooms, Office, Home, Gym, Bar, Garden, Venues | Fun, Meet, Travel`.
 - **Popular loses Sticky note and Text**: it held Room, Meeting Table, Chair, Bring Focus and Avatar Pad (Bring Focus went later, [Bring Focus](#bring-focus)).
 - **The T, 8 and N keys go too** (they added text and a note), with their rows in the keyboard reference.
 - **The Image tile goes with Write**, so the palette adds no image. A picture pasted or dropped on the canvas still
@@ -777,8 +777,8 @@ was cut into five parts, each one PR, so each stayed reviewable; all five are do
 holds only what the engine keeps.
 
 **What the engine keeps** is what a Space is made of and what the meeting palette offers, plus the kinds earlier
-parts kept for stored content: the sticky note, text, the sticker, the Space pieces (every Travel, Seats, Rooms and
-Perks kind: the chair to the Arcade Machine, the Room, Door, Window and Stairs, the Directory and Elevator, the
+parts kept for stored content: the sticky note, text, the sticker, the Space pieces (every Travel, Rooms, Office, Home, Gym, Bar,
+Venues and Fun kind: the chair to the Arcade Machine, the Room, Door, Window and Stairs, the Directory and Elevator, the
 Screen and Room Sign, the Timer and Stopwatch), the Selection Mode button, the portal and the Avatar
 Pad, and, kept for what a Space already holds ([Icons](#icons), [Media](#media-image-and-link-card)), the icon, the
 image and the link card.
