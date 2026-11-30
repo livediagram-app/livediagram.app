@@ -61,7 +61,7 @@ export function wallMoves(
     if (!same) return null;
     if (a.x !== b.x || a.y !== b.y) {
       out.set(el.id, { dx: b.x - a.x, dy: b.y - a.y });
-      if (CUTS_A_WALL.has(b.shape)) cutterMoved = true;
+      if (el.type === 'shape' && CUTS_A_WALL.has(el.shape)) cutterMoved = true;
       else hostMoved = true;
     }
   }
