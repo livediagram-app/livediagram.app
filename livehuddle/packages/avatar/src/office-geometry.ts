@@ -409,11 +409,39 @@ let modelSpot: ((el: FootprintPiece) => ModelSpot) | null = null;
  */
 export function setModelFootprints(spotOf: ((el: FootprintPiece) => ModelSpot) | null): void {
   modelSpot = spotOf;
+  if (modelListeners.size > 0 && !modelNotifyQueued) {
+    modelNotifyQueued = true;
+    queueMicrotask(notifyModelFootprints);
+  }
 }
 
 /** Whether turned pieces block where their 3D models stand (see setModelFootprints). */
 export function modelFootprintsOn(): boolean {
   return modelSpot !== null;
+}
+
+// Who to tell when the footprints switch (the walk's and the Receptionist's worlds, built once per change, are rebuilt
+// the moment 3D starts or stops drawing, not on whatever render comes next). Told once a turn, and only when the
+// switch stuck: a template's fit turns them on and off again within one call (template-3d-fit.ts) and wakes no one.
+const modelListeners = new Set<() => void>();
+let modelNotifyQueued = false;
+let modelNotified = false;
+
+function notifyModelFootprints(): void {
+  modelNotifyQueued = false;
+  const on = modelSpot !== null;
+  if (on === modelNotified) return;
+  modelNotified = on;
+  for (const listener of [...modelListeners]) listener();
+}
+
+/** Calls `listener` whenever the footprints switch on or off; returns the unsubscribe (useSyncExternalStore's shape). */
+export function subscribeModelFootprints(listener: () => void): () => void {
+  if (modelListeners.size === 0) modelNotified = modelSpot !== null;
+  modelListeners.add(listener);
+  return () => {
+    modelListeners.delete(listener);
+  };
 }
 
 /** A front-drawing fraction turned a quarter turn at a time to `facing`, as the 3D model is (piece-frame.ts). */

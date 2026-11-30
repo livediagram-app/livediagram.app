@@ -4,6 +4,7 @@ import {
   modelFootprintsOn,
   officeFootprints,
   setModelFootprints,
+  subscribeModelFootprints,
 } from './office-geometry';
 
 // livehuddle's 3d-engine.md "Block models": while the 3D view draws, a turned piece blocks where its model stands,
@@ -66,5 +67,35 @@ describe('model footprints', () => {
         height: 78 * (f!.y1 - f!.y0),
       },
     ]);
+  });
+});
+
+describe('telling the worlds built on them', () => {
+  const turn = () => new Promise<void>((resolve) => queueMicrotask(resolve));
+
+  it('tells each listener once when the 3D view turns them on, and again when it turns them off', async () => {
+    let calls = 0;
+    const stop = subscribeModelFootprints(() => (calls += 1));
+    setModelFootprints(whole('e'));
+    setModelFootprints(whole('w'));
+    await turn();
+    expect(calls).toBe(1);
+    setModelFootprints(null);
+    await turn();
+    expect(calls).toBe(2);
+    stop();
+    setModelFootprints(whole('e'));
+    await turn();
+    expect(calls).toBe(2);
+  });
+
+  it('wakes no one for an on-and-off within one call (a template fit)', async () => {
+    let calls = 0;
+    const stop = subscribeModelFootprints(() => (calls += 1));
+    setModelFootprints(whole('e'));
+    setModelFootprints(null);
+    await turn();
+    expect(calls).toBe(0);
+    stop();
   });
 });

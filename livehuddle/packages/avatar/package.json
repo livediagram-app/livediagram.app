@@ -56,6 +56,7 @@
     "./hooks/useAvatarWalkEntry": "./src/hooks/useAvatarWalkEntry.ts",
     "./hooks/useAvatarWalkLoop": "./src/hooks/useAvatarWalkLoop.ts",
     "./hooks/useAvatarWalkPresence": "./src/hooks/useAvatarWalkPresence.ts",
+    "./hooks/useModelFootprintsOn": "./src/hooks/useModelFootprintsOn.ts",
     "./hooks/usePlacingTurnKeys": "./src/hooks/usePlacingTurnKeys.ts",
     "./hooks/useSeatYield": "./src/hooks/useSeatYield.ts",
     "./key-claims": "./src/key-claims.ts",

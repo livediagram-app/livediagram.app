@@ -22,7 +22,9 @@ come from the geometry, not from rules.
   A turned piece's model is its front's footprint turned with it, on the model's own frame (below, "A turned piece
   is the same piece, turned"), so while 3D draws the walk is stopped by that same turned footprint, not the side
   drawing's own (the owner, 2026-11-27: "I seem to be able to walk into a
-  bookcase": on its side the drawing's footprint was a third of the model's length).
+  bookcase": on its side the drawing's footprint was a third of the model's length). The switch takes hold the moment
+  the 3D view starts or stops drawing: your walk and the Receptionist's routes are worked out again then, never left
+  on the other view's footprints until something else changes.
 - **Everything you do while walking**: walking, sitting, using pieces, doors, speech, reactions, calls and their
   bubbles, the chips, the cut-away walls in front of you, rooms opening as you come near.
 
