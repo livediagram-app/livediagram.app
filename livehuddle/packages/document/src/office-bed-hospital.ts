@@ -2,7 +2,7 @@
 // mattress on a steel frame on four castors, a padded head board and a lower foot board, a steel side rail along each
 // side of the mattress, white sheets and pillow and a pale hospital blue blanket. Its seats are the Bed's
 // (@livehuddle/avatar's bed-seats.ts, the `hospital` type), so a seat and its mattress share one grid. The head and foot
-// boards have no fill of their own, so they take the piece's colour (the Bed's oak unstyled); the rest keep theirs.
+// boards have no fill of their own, so they take the piece's colour (unstyled, a clinical blue-grey: piece-material.ts `bed:hospital`); the rest keep theirs.
 // Pure: no React, no DOM.
 
 import type { FurnitureArt, FurnitureDrawing, FurniturePart } from './seating';

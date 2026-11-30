@@ -1,6 +1,6 @@
 // Real 3D's Hospital Bed (docs/specs/009-elements/care-pieces.md "The pieces"), the Bed's `hospital` type: a steel
 // frame on four castors, the mattress raised higher than a Single's, a padded head board and a lower foot board in the
-// piece's own colour (the Bed's oak unstyled), a steel side rail along each side of the mattress's upper half, white
+// piece's own colour (unstyled, a clinical blue-grey), a steel side rail along each side of the mattress's upper half, white
 // sheets and pillow and a pale blue blanket folded back at its top. Built in the Bed's frame (bed.ts): the head board at
 // the back (-y), the foot toward +y. Pure: no three.js, no DOM.
 

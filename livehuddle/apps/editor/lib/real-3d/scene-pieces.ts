@@ -216,7 +216,7 @@ export function pieceFabric(el: Extract<Element, { type: 'shape' }>): string {
   const box = el as unknown as { fillColor?: string };
   return isSeatingShape(el.shape)
     ? seatFabric(el.shape, box.fillColor)
-    : pieceMaterial(el.shape, box.fillColor);
+    : pieceMaterial(el.shape, box.fillColor, el.variant);
 }
 
 /** Every modelled piece, laid on the canvas, as one geometry. */

@@ -181,7 +181,7 @@ export function furnitureArt(el: Face, seat: string, stroke: string): string {
     ? seatFabric(el.shape, el.fillColor)
     : el.shape === 'rug'
       ? seat
-      : pieceMaterial(el.shape, el.fillColor);
+      : pieceMaterial(el.shape, el.fillColor, el.variant);
   const light = lightOf(el.id, frame.view.parts, fabric);
   const parts = frame.view.parts
     .map((p) => furniturePart(p, fabric, xmlEscape(stroke), light))

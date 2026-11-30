@@ -294,7 +294,7 @@ function FurnitureDrawingView({
       ? (fill ?? RUG_FILL)
       : seating
         ? seatFabric(kind, element.fillColor)
-        : pieceMaterial(kind, element.fillColor);
+        : pieceMaterial(kind, element.fillColor, element.variant);
   // Seating and the fixed seats (an Office Pod, a Bar Stool: docs/specs/009-elements/office.md) take sitters.
   const sits = seatsACharacter(kind);
   // A one-seat piece seen turned (a Phone Booth, a Bar Stool) slides across so its drawn seat lands on its sitter,

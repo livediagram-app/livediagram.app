@@ -55,7 +55,7 @@ changes where it should and keeps its steel, its wheels and its white.
 
 - **Hospital Bed**: a raised mattress on a steel frame on four castor wheels, a padded head board and a lower foot
   board, and a folding steel side rail along each side of the mattress. The head and foot boards take the piece's
-  colour (an oak laminate unstyled, the Bed's own), the frame, rails and castors are steel, the sheets and pillow white,
+  colour (a clinical blue-grey laminate `#9fb2c6` unstyled, not the home Bed's oak), the frame, rails and castors are steel, the sheets and pillow white,
   and the blanket a pale hospital blue (`#b9d3e0`, its own). Its mattress stands higher than a Single's, so in 3D
   whoever lies on it lies higher, on the mattress's own top.
 - **Bedside Cabinet**: a small cabinet on a plinth, a drawer at the top and a cupboard door below, a jug of water and a
