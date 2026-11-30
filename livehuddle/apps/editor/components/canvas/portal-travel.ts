@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { Ref } from 'react';
 import type { Element, ShapeElement, Tab } from '@livehuddle/document';
@@ -136,10 +136,13 @@ export function usePortalTravel({
   // portal is live by the time anyone walks into it (portal-element.md "A tab not opened yet"). The fetch skips loaded
   // tabs and dedupes one in flight; read against the portal board, so it re-checks only when a portal or tab changes.
   const loadLatest = useLatest(loadTabs);
-  const needsTabs =
-    !!board.tabs &&
-    !!loadedTabIds &&
-    portalsNeedOtherTabs(board.elements, board.tabs, loadedTabIds);
+  const needsTabs = useMemo(
+    () =>
+      !!board.tabs &&
+      !!loadedTabIds &&
+      portalsNeedOtherTabs(board.elements, board.tabs, loadedTabIds),
+    [board, loadedTabIds],
+  );
   useEffect(() => {
     if (needsTabs) loadLatest.current?.();
   }, [needsTabs, loadLatest]);
