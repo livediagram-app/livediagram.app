@@ -9,7 +9,7 @@
 // Durable Object expects per docs/specs/015-api/api.md; faster sends would just be
 // dropped on the wire.
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import type { AvatarPresence, RoomOutgoing } from '@livehuddle/api-schema';
 import { avatarSendIntervalMs } from '@livehuddle/avatar/relay';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -129,6 +129,18 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     }
     send(pos);
   };
+
+  // Put away (another browser tab, the window minimised), the page retracts our cursor once: no pointer event says
+  // the pointer left, so peers kept it parked where it last was for as long as we were gone. Our next move on the
+  // canvas brings it back.
+  const retractCursor = useEffectEvent(() => broadcastCursor(null));
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') retractCursor();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   // Avatar mode (docs/specs/008-canvas/avatar-mode.md): publish the local character so peers can see it
   // walking. Same gate + throttle as the cursor, because it IS a cursor as far
