@@ -24,6 +24,7 @@
 // with `createLabelEditor`, in its components/canvas/RichTextEditor.tsx, handing
 // in its toolbar, its telemetry and any keys of its own.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import type { KeyboardEvent } from 'react';
 import type { BoxedElement } from '@liveworkspace/element-model/element';
 import { useCanvasZoom } from '../canvas/CanvasZoomContext';
@@ -212,6 +213,8 @@ function LabelEditorView<E extends BoxedElement>({
           commitNow();
         }}
         onKeyDown={(e) => {
+          // An input method's Enter and Escape pick or drop its word (design-principles.md), never the label's.
+          if (isComposingKey(e)) return;
           // The binding's keys first (livediagram's mind node: Tab and Enter COMMIT this label and
           // grow the next node, so a whole branch is typed without leaving the
           // editor). Handled here rather than in the global shortcut handler

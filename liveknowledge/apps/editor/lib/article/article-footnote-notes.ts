@@ -3,6 +3,7 @@
 // the writing (the writing's text ends above it: article-footnote-layout.ts). The text is edited in place by anyone
 // who may write, and committed to its reference as they leave it. Drawn imperatively, as the writing is: a box is
 // reused as the layout changes, and a note being typed in is never redrawn under the caret.
+import { isComposingKey } from '@liveworkspace/ui';
 import { cleanFootnoteText, MAX_ARTICLE_FOOTNOTE_TEXT } from '@liveknowledge/document';
 
 /** One page's notes and where they sit: canvas px, the box's foot at `bottom` (the text area's foot). */
@@ -340,6 +341,7 @@ export class FootnoteNotes {
     if (!text) return;
     // The canvas's shortcuts never see a key typed into a note.
     e.stopPropagation();
+    if (isComposingKey(e)) return;
     if (this.deleteKey(e, text)) return;
     // Enter or Escape: done with the note, the writing goes on after its reference (a blur alone
     // left the focus on the page, where the next letters typed ran the canvas's shortcuts).

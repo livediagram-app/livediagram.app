@@ -1,3 +1,4 @@
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { linkPickerHeroArt } from '@liveworkspace/ui/dialog-hero-art/link-picker';
@@ -218,6 +219,7 @@ export function LinkPickerDialog({
               aria-describedby={urlError ? 'link-picker-url-error' : undefined}
               onChange={(e) => setUrlInput(e.target.value)}
               onKeyDown={(e) => {
+                if (isComposingKey(e)) return;
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   saveUrl();

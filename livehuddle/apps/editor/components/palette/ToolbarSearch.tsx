@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import type { Element } from '@livehuddle/document';
 import { CompactEmptyState, HoverCard, NoMatches, SearchIcon } from '@livehuddle/ui';
@@ -82,6 +83,7 @@ export function ToolbarSearchPanel({
   // Enter places the best match.
   const best = here[0];
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key !== 'Enter' || !best) return;
     e.preventDefault();
     tileHandler(best, actions)();

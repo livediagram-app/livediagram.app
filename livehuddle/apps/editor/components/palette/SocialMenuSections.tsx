@@ -3,6 +3,7 @@
 // The social pieces' settings in the element menu (docs/specs/009-elements/social-pieces.md): a Jukebox's source, one
 // of its built-in tunes or a link (the Clock has nothing to set). Typed locally and committed with Set or Enter, like the Screen's link. Only an
 // Editor's menu renders them (EditorContextMenuHost hands a Participant or a Viewer its own short menu).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState, type KeyboardEvent } from 'react';
 import {
   isJukeboxSource,
@@ -28,6 +29,10 @@ const SECONDARY =
 
 // The menu listens for keys; typing in a field must not trigger them. Enter runs `onEnter`.
 const fieldKeys = (onEnter: () => void) => (e: KeyboardEvent) => {
+  if (isComposingKey(e)) {
+    e.stopPropagation();
+    return;
+  }
   if (e.key === 'Enter') {
     e.preventDefault();
     onEnter();

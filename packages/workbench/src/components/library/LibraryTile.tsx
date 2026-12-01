@@ -5,7 +5,7 @@
 // admin for a team) gets a More button on the tile's corner: Rename in place, or Delete after a confirm.
 
 import { useRef, useState, type ReactNode } from 'react';
-import { useClickOutside, useEscape } from '@liveworkspace/ui';
+import { useClickOutside, useEscape, isComposingKey } from '@liveworkspace/ui';
 import type { LibraryItemSummary } from '@liveworkspace/media';
 import { previewSrc } from '../../lib/library/library-groups';
 import { LibraryDeleteIcon, LibraryMoreIcon, LibraryRenameIcon } from './library-icons';
@@ -94,6 +94,10 @@ export function LibraryTile({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) {
+              e.stopPropagation();
+              return;
+            }
             if (e.key === 'Enter') commit();
             if (e.key === 'Escape') {
               e.stopPropagation();

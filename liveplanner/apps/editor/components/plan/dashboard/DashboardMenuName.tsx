@@ -5,6 +5,7 @@
 // Someone who may edit renames the tab from the name, a button (a click, or Enter or Space on it; Enter or leaving
 // saves the trimmed name, Escape puts it back, and focus returns to the name), and the tab bar follows. It shows at
 // every width, a phone's too; nothing is drawn while the box has no slot (the strip's inline menu).
+import { isComposingKey } from '@liveworkspace/ui';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import type { Tab } from '@liveplanner/project';
@@ -85,6 +86,7 @@ function NameField({ name, onDone }: { name: string; onDone: (next: string | nul
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={(e) => {
         e.stopPropagation();
+        if (isComposingKey(e)) return;
         if (e.key === 'Enter') finish(true);
         else if (e.key === 'Escape') finish(false);
       }}

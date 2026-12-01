@@ -3,6 +3,7 @@
 // The rail of versions (docs/specs/006-document/version-history.md "In the editor"): Now first, then the versions
 // newest first under day headings, each with its time, its name or kind, and who it names. An Editor names the
 // current content at the rail's head and names, renames or unnames the selected row in place.
+import { isComposingKey } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { useState, type FormEvent } from 'react';
 import type { VersionSummary } from '@liveknowledge/api-schema';
@@ -269,6 +270,10 @@ function NameField({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) {
+            e.stopPropagation();
+            return;
+          }
           if (e.key === 'Escape') {
             e.stopPropagation();
             onCancel();

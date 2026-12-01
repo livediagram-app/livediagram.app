@@ -7,7 +7,14 @@
 // failure, says why on the row. Painted from the start panel's palette (`ink`), else the app's light or dark look.
 import { useId, useMemo, useState, type CSSProperties } from 'react';
 import type { App, IndexClient, Item, Level } from '@liveworkspace/index-client';
-import { CompactEmptyState, PANEL_INK, SwitchRow, lucideGlyph, Button } from '@liveworkspace/ui';
+import {
+  CompactEmptyState,
+  PANEL_INK,
+  SwitchRow,
+  lucideGlyph,
+  Button,
+  isComposingKey,
+} from '@liveworkspace/ui';
 import { lucideClock, lucideRefreshCw, lucideSearch, lucideX } from '@liveworkspace/icons/lucide';
 import {
   bothWaysLine,
@@ -228,7 +235,7 @@ export function ConnectPicker({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Escape' && query) {
+            if (e.key === 'Escape' && query && !isComposingKey(e)) {
               e.stopPropagation();
               setQuery('');
             }

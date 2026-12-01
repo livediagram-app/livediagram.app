@@ -5,6 +5,7 @@
 // accent bar at its left, the prompt and help as editable text, its type, the options of a choice question, the
 // answer control as respondents see it, its own settings, and a footer: where its answer goes (a badge opening Answer
 // Goes To), Move, Duplicate, Delete and Required. Everything about a question is edited in its card.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import {
   CONTENT_BLOCK_NAMES,
@@ -197,6 +198,7 @@ export function FormQuestionCard({
       ref={cardRef}
       data-form-question={q.id}
       onKeyDown={(e) => {
+        if (isComposingKey(e)) return;
         if (e.key === 'Escape') {
           e.stopPropagation();
           b.select(null);

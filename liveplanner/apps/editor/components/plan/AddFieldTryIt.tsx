@@ -6,6 +6,7 @@
 // the server, and it starts again when the kind or a setting that shapes it changes (its options, scale, currency...).
 // The kinds that need a real card (Link to Card, Calculated, Image, Comments, Votes, Time Spent) keep the still
 // preview, saying so.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useMemo, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import {
   PHONE_HINT,
@@ -170,7 +171,8 @@ function Sandbox({ def, required }: { def: CustomFieldDef; required: boolean }) 
 
   // Enter in a box tries the value, never adds the field (the Shape step is a form, and Enter submits it).
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault();
+    if (e.key === 'Enter' && e.target instanceof HTMLInputElement && !isComposingKey(e))
+      e.preventDefault();
   };
   // Before the box's own blur puts back what it refuses, read what was typed and say why.
   const onBlurCapture = (e: FocusEvent<HTMLDivElement>) => {

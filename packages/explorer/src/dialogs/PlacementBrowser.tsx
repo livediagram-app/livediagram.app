@@ -9,7 +9,7 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { FOLDER_NAME_MAX } from '@liveworkspace/index-client';
-import { BackBar, Button } from '@liveworkspace/ui';
+import { BackBar, Button, isComposingKey } from '@liveworkspace/ui';
 import { compareNames } from '../data/name-order';
 import { TEAM_CREATE_UNCONFIRMED, teamErrorMessage } from '../data/teams';
 import {
@@ -476,6 +476,10 @@ function NameField({
         maxLength={maxLength}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) {
+            e.stopPropagation();
+            return;
+          }
           if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();

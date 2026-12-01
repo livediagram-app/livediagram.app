@@ -5,7 +5,7 @@
 // one click; Rename and Delete on a tile for whoever may tidy it; and Save This Design, at the foot of Fine Tune.
 // Each reads the editor's Library (workbench LibraryProvider), which keeps saved designs out of the palette.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useClickOutside, useEscape } from '@liveworkspace/ui';
+import { useClickOutside, useEscape, isComposingKey } from '@liveworkspace/ui';
 import { Button } from '@livedocuments/ui';
 import type { PageDesign } from '@livedocuments/document';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
@@ -164,6 +164,10 @@ function SavedTile({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) {
+              e.stopPropagation();
+              return;
+            }
             if (e.key === 'Enter') commit();
             if (e.key === 'Escape') {
               e.stopPropagation();

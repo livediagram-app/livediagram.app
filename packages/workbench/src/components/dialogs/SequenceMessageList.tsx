@@ -15,7 +15,7 @@ import {
   type SequenceElementParticipant,
   type SequenceMessageKindName,
 } from '@liveworkspace/element-model/sequence-element';
-import { CompactEmptyState, lucideGlyph, Select, Tooltip } from '@liveworkspace/ui';
+import { CompactEmptyState, lucideGlyph, Select, Tooltip, isComposingKey } from '@liveworkspace/ui';
 import {
   lucideChevronDown,
   lucideChevronUp,
@@ -189,7 +189,7 @@ export function SequenceMessageList({
                   onChange={(e) => onDraft(set(i, { label: e.target.value }))}
                   onBlur={() => onCommit(messages)}
                   onKeyDown={(e) => {
-                    if (e.nativeEvent.isComposing) return;
+                    if (isComposingKey(e)) return;
                     if (e.key === 'Enter') {
                       e.preventDefault();
                       onAddAfter(i);

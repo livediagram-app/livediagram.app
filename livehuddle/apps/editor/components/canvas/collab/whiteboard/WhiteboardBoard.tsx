@@ -5,6 +5,7 @@
 // strokes in progress, and the pointer's work. The stroke being drawn is written straight into one path's `d`, and a
 // peer's ink into its own layer at most once a frame, so a pointer move never re-renders the marks.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   BOARD_H,
@@ -238,6 +239,7 @@ function LabelField({
       onChange={(e) => setText(e.target.value)}
       onKeyDown={(e) => {
         e.stopPropagation();
+        if (isComposingKey(e)) return;
         if (e.key === 'Enter') onDone(text.trim());
         if (e.key === 'Escape') onDone('');
       }}

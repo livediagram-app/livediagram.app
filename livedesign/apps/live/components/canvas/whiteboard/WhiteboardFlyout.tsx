@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Tooltip, Portal } from '@livedesign/ui';
 
@@ -138,6 +139,7 @@ export function WhiteboardFlyout({
         onKeyDown={(e) => {
           if (e.key !== 'Escape') return;
           e.stopPropagation();
+          if (isComposingKey(e)) return;
           onClose(true);
         }}
         onPointerDown={(e) => e.stopPropagation()}

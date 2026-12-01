@@ -4,6 +4,7 @@
 // Labels in the meta row: a popover (a sheet on a phone) titled Labels. A field that finds or creates a label takes
 // the focus; under it the knowledgebase's labels, those on the most pages first, each one press to put on the page or
 // take off, so only labels already in use are suggested. Each row's pencil opens the label in place (LabelEditView).
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   useEffect,
   useId,
@@ -158,6 +159,7 @@ function PickerBody({ titleId }: { titleId: string }) {
   };
   const rows = () => [...list.current!.querySelectorAll<HTMLElement>('[data-label-row]')];
   const onFieldKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       rows()[0]?.focus();

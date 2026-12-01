@@ -79,4 +79,22 @@ describe('a Dashboard’s name in the menu box', () => {
     render(<DashboardMenuName tab={tab} />);
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it.each([
+    ['isComposing', { isComposing: true }],
+    ['keyCode 229', { keyCode: 229 }],
+  ])('leaves Enter and Escape to an input method that is composing (%s)', (_, ime) => {
+    mountSlot();
+    const onRename = vi.fn();
+    render(<DashboardMenuName tab={tab} onRename={onRename} />);
+    fireEvent.click(screen.getByText('Q3 Overview'));
+    const field = screen.getByRole('textbox', { name: 'Dashboard name' });
+    fireEvent.change(field, { target: { value: '計画' } });
+    fireEvent.keyDown(field, { key: 'Enter', ...ime });
+    fireEvent.keyDown(field, { key: 'Escape', ...ime });
+    expect(onRename).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox', { name: 'Dashboard name' })).toBe(field);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onRename).toHaveBeenCalledWith('計画');
+  });
 });

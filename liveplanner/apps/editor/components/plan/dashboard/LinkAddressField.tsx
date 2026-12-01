@@ -5,6 +5,7 @@
 // field takes focus or is typed in, ArrowDown and ArrowUp move through it, Enter picks the highlighted tab (or, with
 // none highlighted, submits the form), Escape closes the list (or, closed, cancels the form). The list is drawn in a
 // portal under the field, so a short slot never clips it.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Portal, TextInput } from '@liveplanner/ui';
 import type { Tab } from '@liveplanner/project';
@@ -72,6 +73,7 @@ export function LinkAddressField({
     setActive(-1);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (!shown) {

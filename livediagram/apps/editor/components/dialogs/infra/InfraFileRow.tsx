@@ -3,6 +3,7 @@
 // update panel its state, and its actions as icon buttons with tooltips. Paste opens a labelled box inside the row;
 // Escape there closes the box, not the dialog.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState } from 'react';
 import { Button, Tooltip, lucideGlyph, Chip } from '@livediagram/ui';
 import {
@@ -163,6 +164,7 @@ export function InfraFileRow({
               if (e.key !== 'Escape') return;
               // The box's Escape, not the dialog's.
               e.stopPropagation();
+              if (isComposingKey(e)) return;
               e.preventDefault();
               closePaste();
             }}

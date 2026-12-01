@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useMemo, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useClickOutside } from '@liveworkspace/ui';
+import { useClickOutside, isComposingKey } from '@liveworkspace/ui';
 import type { HelpScope, SearchEntry } from '@liveworkspace/help-registry';
 import { articleHref, scopeHref, withQuery } from '@liveworkspace/help-registry/hrefs';
 import { useHelpClient, type HelpSearch } from '../client';
@@ -259,7 +259,7 @@ function SearchBox({ placement }: { placement: Placement }) {
             }}
             onPointerEnter={prepareSearch}
             onKeyDown={(e) => {
-              if (e.key !== 'Escape') return;
+              if (e.key !== 'Escape' || isComposingKey(e)) return;
               if (isOpen) setDismissed(true);
               else e.currentTarget.blur();
             }}

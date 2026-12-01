@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { EVENT_STORMING_NOTES } from '@livediagram/document';
 import { Tooltip } from '@livediagram/ui';
@@ -175,6 +176,7 @@ export function NoteBox({
           onBlur={commit}
           onKeyDown={(e) => {
             e.stopPropagation();
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') commit();
             if (e.key === 'Escape') setEditing(false);
           }}

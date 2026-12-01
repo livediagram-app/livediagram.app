@@ -23,7 +23,7 @@ import {
   useState,
 } from 'react';
 import { APP_KINDS, levelAtLeast } from '@liveworkspace/index-client';
-import { BackBar, Button } from '@liveworkspace/ui';
+import { BackBar, Button, isComposingKey } from '@liveworkspace/ui';
 import { HeaderIconButton } from '../../ui/HeaderIconButton';
 import type { InboxComment, InboxVerb } from '../../types';
 import {
@@ -439,6 +439,10 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) {
+                e.stopPropagation();
+                return;
+              }
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
                 void send();

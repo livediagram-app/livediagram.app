@@ -2,6 +2,7 @@
 
 // Setup Board's two steps (docs/specs/026-plan/plan-board.md "Setup Board"): the card types the board is for, then
 // its columns (existing statuses to pick, new ones to name, in order). Drawn in the board's own colours.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState } from 'react';
 import { missingBoardStatuses, suggestedStatuses, type ItemTypeDef } from '@liveplanner/items';
 import { CountBadge, PlusIcon } from '@liveplanner/ui';
@@ -199,6 +200,7 @@ export function SetupColumnsStep({
             disabled={full}
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) return;
               if (e.key === 'Enter') {
                 e.preventDefault();
                 submit();

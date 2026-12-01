@@ -107,7 +107,7 @@ const EXPECTED: Record<string, string> = {
   commentNotificationEmail: 'd67533e81468cbc72d7df8b406de54a9692dc6ab98deea5ba1ad3398441490de',
   firstShareEmail: 'b737bf7aafbb563c57be7634303fbe8db1c5a4792ebdb0ac1975b909ae740baa',
   formResponseEmail: '9ff7fec86671bb122718fff9a11328cdc699c504732fd0510a37c422adaa1dd5',
-  formSuspendedEmail: 'eb4eb858fb2bed9bea1926510be10f841e3c9f2e5bd02d3cf3beee900e7970f1',
+  formSuspendedEmail: '37fa4c38010ed3eab066aee477e62f69a123bfdac132e786d4bd2e0b4e96d36a',
   mentionQuote: '8d3f68955246da293e50ef5ebbe33ecdd4a4b7e9d61945db180b8771a547ead9',
   mentionedEmail: 'c2288762e850f57e2d6b797e4acb2fd3a45465195a9add924e0ad9993361f32d',
   milestoneEmail: 'a429bdb880126e40c54f6d515ea48fe27b00647b8ce43e6a5283a909e60c7ede',

@@ -14,7 +14,7 @@ import {
   SHARE_DOMAINS_TEXT_MAX,
   type ShareSignInRule,
 } from '@liveworkspace/index-client';
-import { Button, Switch, TextInput } from '@liveworkspace/ui';
+import { Button, Switch, TextInput, isComposingKey } from '@liveworkspace/ui';
 import { AtSignIcon, UserIcon } from '../../ui/icons';
 import { HelpLink } from './HelpLink';
 import { SETTING_DETAIL, SETTING_DETAIL_ROW, SETTING_ICON_TILE, SETTING_NOTE } from './parts';
@@ -229,6 +229,7 @@ export function SignInSection({
                   maxLength={SHARE_DOMAINS_TEXT_MAX}
                   onChange={(e) => setTyped(e.target.value)}
                   onKeyDown={(e) => {
+                    if (isComposingKey(e)) return;
                     if (e.key === 'Escape') {
                       // Escape backs out of the box, and leaves the dialog open.
                       e.stopPropagation();

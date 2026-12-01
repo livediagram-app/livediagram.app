@@ -4,6 +4,7 @@
 // picked from the address field's list), straight under the card's links. In a narrow slot the label sits over the
 // address; from 448 px wide (the card's own width, a container query) they share a row, the label a third. Label takes
 // focus as it opens; Enter adds, Escape cancels.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button, TextInput } from '@liveplanner/ui';
 import { DASHBOARD_LINK_LABEL_MAX, type DashboardLink, type Tab } from '@liveplanner/project';
@@ -47,7 +48,7 @@ export function AddLinkForm({
       className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white/80 p-2.5 dark:border-slate-700 dark:bg-slate-900/60"
       onKeyDown={(e) => {
         // Escape from the label (the address field handles its own, closing its list first).
-        if (e.key === 'Escape' && !e.defaultPrevented) {
+        if (e.key === 'Escape' && !e.defaultPrevented && !isComposingKey(e)) {
           e.preventDefault();
           e.stopPropagation();
           onCancel();

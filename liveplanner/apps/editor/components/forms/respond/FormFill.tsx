@@ -4,6 +4,7 @@
 // card (a later section's title), a progress bar past one section, the section's questions, an error summary on Next
 // or Submit, Back / Next / Submit, and then the confirmation. The form link's page and the builder's Preview both draw
 // it; only what Submit does differs.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Button, lucideGlyph } from '@liveplanner/ui';
 import { lucideClock } from '@liveworkspace/icons/lucide';
@@ -38,8 +39,7 @@ const NEXT_STOP =
 function moveOnEnter(e: KeyboardEvent<HTMLElement>) {
   const box = e.target as HTMLElement;
   if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.nativeEvent.isComposing || !(box instanceof HTMLInputElement) || !ONE_LINE.has(box.type))
-    return;
+  if (isComposingKey(e) || !(box instanceof HTMLInputElement) || !ONE_LINE.has(box.type)) return;
   const cards = [...e.currentTarget.querySelectorAll<HTMLElement>('[id^="form-q-"]')];
   const at = cards.findIndex((card) => card.contains(box));
   if (at < 0) return;

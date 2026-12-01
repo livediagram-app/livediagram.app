@@ -8,6 +8,7 @@
 // Nothing is committed from here. The popover owns the note's lifecycle and
 // receives the current value through `onChange`.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { listStyleOfText } from '@liveworkspace/workbench/components/label-editor/block-type';
 import {
   insertTextAtCaret,
@@ -103,6 +104,7 @@ export function NoteRichTextEditor({
           handleInput();
         }}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) return;
           // Cmd/Ctrl-Enter commits + closes; checked before the plain-Enter
           // newline branch below.
           if (onSubmit && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {

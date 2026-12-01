@@ -3,6 +3,7 @@
 // One comment in a thread (comment-thread-parts.tsx): its author, body and time on the rail, with Edit and
 // Delete for your own, and the field that edits it in place.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { AutomationDisc } from '@/components/automations/automation-glyphs';
 import {
   AUTOMATION_SURFACE,
@@ -236,6 +237,7 @@ function CommentEditField({
         aria-label="Edit comment"
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) return;
           if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();

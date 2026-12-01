@@ -28,6 +28,7 @@ import {
   safeInset,
   SheetHandle,
   useSheetDrag,
+  isComposingKey,
 } from '@liveworkspace/ui';
 import { lucideSearch, lucideX } from '@liveworkspace/icons/lucide';
 import { useChromeFloor } from '@liveworkspace/ui/toast';
@@ -420,6 +421,7 @@ export function createStartPanel<
                   setQuery(e.target.value);
                 }}
                 onKeyDown={(e) => {
+                  if (isComposingKey(e)) return;
                   if (e.key === 'Escape' && query) {
                     e.stopPropagation();
                     setQuery('');

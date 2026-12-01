@@ -3,6 +3,7 @@
 // What every visualisation shares (docs/specs/026-plan/plan-views.md "Visualisations"): the card it sits
 // on in the board's theme colours, a header of its name and count, its loading and empty states, and the
 // press rules for an entry that opens a card.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useSlotSettings } from '@/components/plan/dashboard/slot-menu';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { PLAN_VIEW_TITLE_MAX, STATUS_PHASES, STATUS_PHASE_LABELS } from '@liveplanner/items';
@@ -288,6 +289,7 @@ function TitleField({
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={(e) => {
         e.stopPropagation();
+        if (isComposingKey(e)) return;
         if (e.key === 'Enter') finish(true);
         else if (e.key === 'Escape') finish(false);
       }}
