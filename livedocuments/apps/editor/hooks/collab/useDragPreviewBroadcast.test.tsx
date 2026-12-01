@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinnedArrow, createShape, type Element } from '@livedocuments/document';
 import { DRAG_PREVIEW_MAX_ELEMENTS } from '@livedocuments/api-schema';
 import { clearLocalPreview, resetDragPreviewForTests, setLocalPreview } from '@/lib/drag-preview';
-import { DRAG_PREVIEW_SEND_MS, useDragPreviewBroadcast } from './useDragPreviewBroadcast';
+import {
+  DRAG_PREVIEW_HOLD_MS,
+  DRAG_PREVIEW_SEND_MS,
+  useDragPreviewBroadcast,
+} from './useDragPreviewBroadcast';
 
 // docs/specs/008-canvas/drag-preview.md "Live movement for collaborators": the dragger's preview goes to
 // the room as presence, at most every 33 ms, geometry only, then an end message.
@@ -51,6 +55,31 @@ describe('useDragPreviewBroadcast', () => {
     });
     act(() => clearLocalPreview());
     expect(ops(sent).at(-1)).toEqual({ kind: 'drag-preview', tabId: 't', end: true });
+  });
+
+  // A collaborator drops a peer's preview after PEER_PREVIEW_EXPIRY_MS (2 s) without a message, so a dragger who
+  // pauses mid-gesture saw their move snap back on everyone else's screen until they let go.
+  it('sends a preview held still again every second, until it ends', () => {
+    const sent = setup();
+    act(() => setLocalPreview('t', [{ ...a, x: 10 }, b, ab], doc));
+    expect(sent).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(DRAG_PREVIEW_HOLD_MS - 1);
+    });
+    expect(sent).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(ops(sent)).toEqual([ops(sent)[0], ops(sent)[0]]);
+    act(() => {
+      vi.advanceTimersByTime(DRAG_PREVIEW_HOLD_MS);
+    });
+    expect(sent).toHaveLength(3);
+    act(() => clearLocalPreview());
+    act(() => {
+      vi.advanceTimersByTime(DRAG_PREVIEW_HOLD_MS * 3);
+    });
+    expect(ops(sent).slice(3)).toEqual([{ kind: 'drag-preview', tabId: 't', end: true }]);
   });
 
   it("sends an arrow's geometry only", () => {

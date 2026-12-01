@@ -95,6 +95,7 @@ async function upgrade(env: Env, path: string) {
 }
 
 describe('WebSocket upgrade', () => {
+  // docs/specs/013-workspace/trash.md: a document in the Trash is answered 410 on every door, its room's among them.
   it('answers 410 document_trashed, never reaching the room, for a grant on a document in the Trash', async () => {
     const { env, seen } = roomEnv();
     const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit', trashed: true });

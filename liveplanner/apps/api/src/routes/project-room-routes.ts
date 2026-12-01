@@ -13,10 +13,10 @@ import { noteTokenRoom, noteWorkbenchRoom } from '../auth/workbench-session';
 import { linkCodeOf, indexService } from '../index-service';
 import {
   badRequest,
+  projectTrashed,
   forbidden,
   json,
   notFound,
-  projectTrashed,
   PUT_AWAY_ANSWERS,
 } from '../responses';
 import {
@@ -73,8 +73,7 @@ export async function handleProjectRoomRoutes(ctx: RouteContext): Promise<Respon
       PUT_AWAY_ANSWERS,
     );
     if (away) return away;
-    // A plan in the Trash admits nobody to its room (docs/specs/013-workspace/trash.md): its owner and team,
-    // whom the index still grants, are answered 410 and get no ticket.
+    // In the Trash (trash.md): its owner's and team's grant says so, and no ticket is minted on it.
     if (grant.trashed) return projectTrashed();
     if (await isCommunityCode(env, id, grant.shareCode)) return forbidden('community_link');
     const workbench = ctx.workbench ?? null;
@@ -135,6 +134,7 @@ export async function handleProjectRoomRoutes(ctx: RouteContext): Promise<Respon
     const opened = await openRoomTicket(indexService, env, url.searchParams.get('t'), id);
     if (!opened) return forbidden();
     const { claims, workbench, token } = opened;
+    // A ticket on an item in the Trash never reaches its room.
     if (claims.trashed) return projectTrashed();
     const role: AccessLevel = roomTicketLevel(opened);
     const person = linkCodeOf(claims.sub) ? null : claims.sub;

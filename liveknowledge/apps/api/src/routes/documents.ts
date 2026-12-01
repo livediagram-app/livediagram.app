@@ -34,6 +34,7 @@ import {
   itemTabsResponse,
   type ItemCreateRequest,
   itemAgentOf,
+  forgetPutAwayGrant,
 } from '@liveworkspace/index-app';
 import { capStoredName } from '../names';
 import {
@@ -207,6 +208,8 @@ async function forwardToDocument(ctx: RouteContext): Promise<Response> {
   }
   if (grant instanceof Response) return grant;
   const res = await documentRoom(ctx.env, documentId).route(request, identityOf({ ...ctx, grant }));
+  // A grant the room refused as put away is dropped, so the next call asks the index (Work Tracker 1323).
+  forgetPutAwayGrant(indexService, request, grantCallerOf(ctx), documentId, res);
   // Making it is a use for the caller, recorded at the index beside the create as the editor records its own open;
   // never waited on. The room's 400 for a markUsed that is not a boolean made nothing, so it records nothing.
   if (marksUse && res.status === 201) {
@@ -260,28 +263,24 @@ function createRequestOf(body: Record<string, unknown>): ItemCreateRequest | Res
 }
 
 // A document the index knows (the caller holds its grant) that nothing has started yet (a copy, or an item made in
-// the Explorer and opened before its content was written) starts on its first read, as the owner the grant names
-// (the index decides the owner). A grant from before the index named it falls back to its person, unless that person
-// came in through a share link: a visitor, signed in or not, is never recorded as the owner. Null when there is no
-// grant to start it with, or no owner to start it as.
+// the Explorer and opened before its content was written) starts on its first read, as its grant's person's.
+// Null when there is no grant to start it with, or the grant is a link visitor's.
 async function startedDocument(ctx: DocumentRouteContext, id: string): Promise<DocumentDTO | null> {
   const found = await getDocument(ctx.env, id);
   if (found) return found;
   const grant = ctx.grant;
-  if (!grant || grant.item !== id) return null;
-  const ownerId = grant.owner ?? (linkCodeOf(grant.sub) || grant.shareCode ? null : grant.sub);
-  if (!ownerId) return null;
+  if (!grant || grant.item !== id || linkCodeOf(grant.sub)) return null;
   const now = Date.now();
   await initDocument(ctx.env, id, {
     name: 'Untitled',
-    ownerId,
+    ownerId: grant.sub,
     teamId: grant.team,
     source: null,
     savedAt: now,
     createdAt: now,
   });
   console.info('[documents] started on open', { documentId: id });
-  if (ownerId === grant.sub) ctx.waitUntil?.(notifyMilestone(ctx.env, ownerId));
+  ctx.waitUntil?.(notifyMilestone(ctx.env, grant.sub));
   return getDocument(ctx.env, id);
 }
 
@@ -306,8 +305,8 @@ export async function handleDocumentRequest(given: DocumentRouteContext): Promis
 async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
   const { request, env, segments } = ctx;
   if (segments[1] !== 'documents') return notFound();
-  // A knowledgebase in the Trash answers its owner and team 410 `document_trashed`, as the index's grant says
-  // (docs/specs/013-workspace/trash.md): every read and write of it, as in every other product.
+  // A knowledgebase in the Trash answers its owner and team 410 `document_trashed`, as the index's grant says (or its
+  // room, for a grant from before the trash: Work Tracker 1323; docs/specs/013-workspace/trash.md).
   if (ctx.grant?.trashed && segments.length >= 3) return documentTrashed();
   if (segments.length === 2) {
     if (request.method === 'POST') {

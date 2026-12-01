@@ -14,6 +14,7 @@ import {
   DOCUMENT_TRASHED_ERROR,
 } from '@liveknowledge/api-schema';
 import { corsHeaders, createResponses } from '@liveworkspace/api-kit/responses';
+import type { PutAwayAnswers } from '@liveworkspace/index-app';
 
 // The headers this product's editor sends beyond every product's (`BASE_ALLOWED_HEADERS`), and the ones a page on
 // another origin may read: the server release signal (docs/specs/016-platform/new-version-prompt.md,
@@ -57,8 +58,15 @@ export function imagesUnavailable(): Response {
   return json({ error: 'images_unavailable' }, { status: 503 });
 }
 
-// A knowledgebase in the Trash (docs/specs/013-workspace/trash.md), answered only to a caller who could have opened
-// it (its owner and team, whom the index still grants): the deleted state, not a not-found.
+// A knowledgebase in the Trash (docs/specs/013-workspace/trash.md), answered only to a
+// caller who could have opened it: the deleted state, not a not-found.
 export function documentTrashed(): Response {
   return json({ error: DOCUMENT_TRASHED_ERROR }, { status: 410 });
 }
+
+// A grant from before the knowledgebase was archived or trashed, as its room refuses it (Work Tracker 1323): the
+// index's `409 archived`, and the trashed answer above.
+export const PUT_AWAY_ANSWERS: PutAwayAnswers = {
+  archived: () => conflict('archived'),
+  trashed: documentTrashed,
+};

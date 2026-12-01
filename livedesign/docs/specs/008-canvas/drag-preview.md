@@ -121,8 +121,10 @@ elements' layer instead.
 - **The dragger's preview goes to the room as presence**: ephemeral, unordered, never logged or
   replayed, like a cursor. At most one message every 33 ms (the cursor's rate), carrying the tab,
   and for each previewed element only what the gesture changes (position and size for a box; the
-  changed geometry for an arrow). A last message says the preview has ended, and whether the
-  gesture landed or was cancelled.
+  changed geometry for an arrow). A dragger who holds still repeats the latest message once a
+  second, so a held gesture never expires on a collaborator's screen (it would after 2 s without a
+  message). A last message says the preview has ended, and whether the gesture landed or was
+  cancelled.
 - **A collaborator draws a peer's preview the same way** the dragger draws their own: those elements
   from the preview, the rest of each element as the collaborator has it, nothing written. A
   cancelled gesture's preview ends on its end message; a landed one is kept until the peer's real
