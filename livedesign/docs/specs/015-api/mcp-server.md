@@ -502,6 +502,11 @@ code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/remove.t
   is kept and answered `in_use` with `usedIn: [{ id, name, app }]`. `force: true` removes it anyway; every element
   that placed it then shows a broken picture until someone picks another, and the result still names where it was
   used.
+- **Never a picture it could not check, or a Library item holds.** The usage also answers the pictures a Library item
+  holds (`library`) and those whose uses could not be checked (`unchecked`, or `unknown: true` for all of them, when
+  the media service or the index could not answer), as the Gallery reads them ("In Library", "Couldn't check").
+  Either is kept the same way, `in_use` with `reason: "library"` or `reason: "unchecked"` and an empty `usedIn`,
+  unless forced: a Library item would show a broken picture, and an unchecked one may be placed.
 - **The delete.** `DELETE /api/images/:id` as the caller, the route the Gallery's own delete uses; the service
   removes the row, then the bytes. A picture gone between the read and the delete answers `not_found`. There is no
   Trash for pictures.

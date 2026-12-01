@@ -361,8 +361,9 @@ your image gallery: list_images lists the pictures you can place`). That keeps t
   their bytes, never SVG. An MCP upload is marked Made by AI in the Image Gallery; a CLI one is not, as with a file's
   source.
 - **Removing pictures.** `delete_image` (MCP, [§4.5d](../015-api/mcp-server.md#45d-delete_image)) and `image rm
-<ids…>` (CLI) remove the caller's own pictures. A picture still placed is kept, naming the items that use it, unless
-  forced (`force: true`, `--force`), which leaves those elements showing a broken picture.
+<ids…>` (CLI) remove the caller's own pictures. A picture still placed, one a Library item holds, and one whose uses could not
+  be checked are kept, naming the items that use it, unless forced (`force: true`, `--force`), which leaves those
+  elements showing a broken picture.
 
 ## Out of scope
 
