@@ -20,7 +20,7 @@ import {
 } from '@livehuddle/document';
 import { drinkFrom, roomInterior, type DrinkKind } from '@livehuddle/avatar/office-geometry';
 import { findWalkRoute, type NavGrid } from '@livehuddle/avatar/pathing';
-import { fenceSegments, type FenceSegment } from '@livehuddle/avatar/collision';
+import { fenceSegments, seatSolidSegments, type FenceSegment } from '@livehuddle/avatar/collision';
 import { avatarScale } from '@livehuddle/avatar/config';
 import { freeSpawnPoint, spawnBody, spawnHalfWidth } from '@livehuddle/avatar/spawn-point';
 import type { AvatarFacing } from '@livehuddle/avatar/walk';
@@ -150,6 +150,17 @@ function reachable(world: Pick<ReceptionistWorld, 'area' | 'grid' | 'home'>, at:
   return route !== null && routeLength(world.home.at, route) <= RECEPTIONIST_RADIUS;
 }
 
+/**
+ * What the Receptionist walks round, as people do (docs/specs/008-canvas/receptionist.md "His day"): the walk's walls
+ * and footprints (fenceSegments) and every seat's box (seatSolidSegments, docs/specs/009-elements/chair.md "Seats are
+ * solid"). He never sits, so no seat is ever open to him.
+ */
+export function receptionistWalls(elements: readonly Element[]): FenceSegment[] {
+  const walls = fenceSegments(elements);
+  const seats = seatSolidSegments(elements);
+  return seats.length > 0 ? walls.concat(seats) : walls;
+}
+
 /** The first Avatar Pad in the tab's elements: the Receptionist's pad. */
 export function receptionistPad(
   elements: readonly Element[],
@@ -159,8 +170,8 @@ export function receptionistPad(
 }
 
 /**
- * The Receptionist's world on this tab, or null when it has no Avatar Pad or he was asked to leave it. `grid` is the walk's route grid for these walls (null
- * when nothing blocks), `fences` their segments (worked out from the elements when not given). His area is the
+ * The Receptionist's world on this tab, or null when it has no Avatar Pad or he was asked to leave it. `grid` is the route grid for these walls (null
+ * when nothing blocks), `fences` their segments (receptionistWalls, worked out from the elements when not given). His area is the
  * innermost Room whose floor holds the pad's middle, else a circle round it.
  */
 export function receptionistWorld(
@@ -212,7 +223,7 @@ export function receptionistWorld(
   // He stands beside the pad's right edge, level with its middle, facing down the canvas toward whoever arrives;
   // never in a pool's or a pond's water or under it, where a person entering would not appear either (Work Tracker 800,
   // freeSpawnPoint at his size).
-  const walls = fences ?? fenceSegments(elements);
+  const walls = fences ?? receptionistWalls(elements);
   const scale = avatarScale(RECEPTIONIST_LOOK.size);
   const body = spawnBody(scale);
   // Half his width clear beside water too: a pool just past the pad's edge has him step back from its coping.

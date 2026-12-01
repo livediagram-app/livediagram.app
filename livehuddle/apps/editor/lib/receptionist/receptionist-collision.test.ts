@@ -2,7 +2,8 @@
 // receptionist.md "The reception bell" and "His day"; the owner, 2026-11-27: "Make sure the receptionist and dog don't
 // clash with other elements"): his bell spot behind a desk is never in a piece's footprint or a wall, a desk backed
 // onto a wall or a piece has him at free floor behind its counter or beside its front, and every route of his day
-// stays out of footprints (the Real 3D view's models, setModelFootprints) and never crosses a wall.
+// stays out of footprints (the Real 3D view's models, setModelFootprints) and seats (solid to him as to people:
+// docs/specs/009-elements/chair.md "Seats are solid") and never crosses a wall.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createShape, modelFrameSpot, type Element } from '@livehuddle/document';
@@ -11,13 +12,19 @@ import {
   fenceReachFor,
   fenceSegments,
   pointSegmentDistance,
+  seatSolidSegments,
   segmentsIntersect,
   type FenceSegment,
 } from '@livehuddle/avatar/collision';
 import { buildNavGrid } from '@livehuddle/avatar/pathing';
 import { TEMPLATES } from '@livehuddle/templates';
 import { buildTemplatedTab } from '../template-builders';
-import { receptionistRoute, receptionistStop, receptionistWorld } from './receptionist-day';
+import {
+  receptionistRoute,
+  receptionistStop,
+  receptionistWalls,
+  receptionistWorld,
+} from './receptionist-day';
 import { bellDetour } from './receptionist-timeline';
 
 type Point = { x: number; y: number };
@@ -38,15 +45,17 @@ const inside = (p: Point, b: Box) =>
   p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height;
 
 function worldOf(elements: readonly Element[]) {
-  const fences = fenceSegments(elements);
+  const fences = receptionistWalls(elements);
   const grid = buildNavGrid(fences, fenceReachFor(1));
   return { world: receptionistWorld(elements, grid, fences)!, fences };
 }
 
+/** The boxes he must never stand in: every footprint, and every seat's whole box. */
 function footprintsOf(elements: readonly Element[]): Box[] {
   const out: Box[] = [];
   for (const el of elements)
     if (el.type === 'shape' && el.shape !== 'room') out.push(...officeFootprints(el));
+  for (const s of seatSolidSegments(elements)) if (s.solid) out.push(s.solid);
   return out;
 }
 
@@ -114,6 +123,37 @@ describe('answering the bell', () => {
     const desk = { ...(piece('reception-desk', 'desk', 400, 200) as object), chairFacing: 'e' };
     const end = bellSpot([room, pad, desk as Element], 'desk');
     expect(end.x).toBeGreaterThan(400 + 200 / 2);
+  });
+});
+
+describe('seats are solid to him', () => {
+  const room = piece('room', 'room', 0, 0, 1000, 700);
+  const pad = piece('avatar-pad', 'pad', 100, 300);
+  // A long sofa straight across his way from beside the pad to the far side of the room.
+  const sofa = piece('sofa', 'sofa', 300, 260, 240, 140);
+  const elements = [room, pad, sofa];
+  const box = { x: 300, y: 260, width: 240, height: 140 };
+
+  it('walks round a sofa in his way, never across it', () => {
+    const { world } = worldOf(elements);
+    const from = world.home.at;
+    const to = { x: 700, y: 330 };
+    const route = receptionistRoute(world.grid, from, to);
+    expect(route).not.toBeNull();
+    expect(clash(from, route!, [box], [])).toBeNull();
+  });
+
+  it('where the walls alone would have him straight through it', () => {
+    const walls = fenceSegments(elements);
+    const world = receptionistWorld(elements, buildNavGrid(walls, fenceReachFor(1)), walls)!;
+    const from = world.home.at;
+    const route = receptionistRoute(world.grid, from, { x: 700, y: 330 })!;
+    expect(clash(from, route, [box], [])).not.toBeNull();
+  });
+
+  it('never picks a stop inside a seat', () => {
+    const { world } = worldOf(elements);
+    for (let n = 0; n < 60; n += 1) expect(inside(receptionistStop(world, n).at, box)).toBe(false);
   });
 });
 
