@@ -88,14 +88,20 @@ type InboxNotice = {
   at: number;
 };
 
-/** A person's newest notices of the last 30 days, on items still there and out of the Trash. */
-export function noticesQuery(personId: string, now: number): { sql: string; args: unknown[] } {
+/** A person's newest notices of the last 30 days, on items still there, out of the Trash and that they still reach
+ *  (`reachable` over `i`, the Inbox's own clause, bound with `reachArgs`). */
+export function noticesQuery(
+  personId: string,
+  now: number,
+  reachable: string,
+  reachArgs: readonly unknown[],
+): { sql: string; args: unknown[] } {
   return {
     sql: `SELECT n.id, n.app, n.item_id, i.title AS item_title, n.rule, n.text, n.at
       FROM automation_notices n JOIN items i ON i.id = n.item_id
-      WHERE n.person_id = ? AND n.at >= ? AND i.trashed_at IS NULL
+      WHERE n.person_id = ? AND n.at >= ? AND i.trashed_at IS NULL AND ${reachable}
       ORDER BY n.at DESC LIMIT ${AUTOMATION_NOTICES_READ_MAX}`,
-    args: [personId, now - AUTOMATION_NOTICE_DAYS * 86_400_000],
+    args: [personId, now - AUTOMATION_NOTICE_DAYS * 86_400_000, ...reachArgs],
   };
 }
 
