@@ -87,6 +87,30 @@ describe('buildEditorSearchResults', () => {
     ]);
   });
 
+  it('finds a name by every word in any order, as Every App does, so none falls between the groups', () => {
+    const groups = buildEditorSearchResults(
+      {
+        query: 'road  MAP',
+        library: [
+          { id: 'a', name: 'Map of the road' },
+          { id: 'b', name: 'Road works' },
+        ],
+        shared: [{ id: 's', name: 'The map, by road', shareCode: 'c' }],
+        folders: [{ id: 'f', name: 'Maps / Road' }],
+        teamLibrary: [{ id: 't', name: 'Map', teamId: 't1', teamName: 'Road crew' }],
+        tabs: [{ id: 'tab', name: 'Road map', elements: [] }],
+      },
+      CONFIG,
+    );
+    expect(groups.map((g) => [g.key, g.items.map((i) => (i as { id: string }).id)])).toEqual([
+      ['files', ['a']],
+      ['shared', ['s']],
+      ['folders', ['f']],
+      ['teams', ['t']],
+      ['tabs', ['tab']],
+    ]);
+  });
+
   it("lists every app's finds on a non-empty query only", () => {
     const workspaceItems = [
       { id: 'w1', title: '', app: 'liveplanner' as const, sharedVia: null },

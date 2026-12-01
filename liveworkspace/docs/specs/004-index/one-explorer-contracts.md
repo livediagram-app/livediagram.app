@@ -247,7 +247,9 @@ as malformed. The parts of an item an app names (a tab, the cards' `~cards`, an 
 | `GET /trash` / `DELETE /trash` | person              | List, empty (`?team=`; `?app=` empties that app's items only).                         |
 
 **The lens's filters**, on `GET /items` and `GET /shared` (the Explorer's filter field and chips): `q`, words
-(at most 16), each in the title or the item's folder's name, taken literally; `apps`, the apps the items open in
+(at most 16), each in the title or the item's folder's name, taken literally, case ignored in every script that has
+one: a word matches a title written in small letters, in capitals or with a capital first letter ("école" finds
+"École" and "ÉCOLE", "москва" finds "Москва"), though accents are not folded (`titleSpellings`); `apps`, the apps the items open in
 (with `app` as well, both must hold); `source` (`ai`: made by an AI tool
 through MCP); `since`, changed at or after (epoch ms); `owner`, `me` or `others`; `intent`, the creation intent's
 last word (`plan:board:kanban` is `kanban`); `modes`, the mode the item's app last reported in its summary

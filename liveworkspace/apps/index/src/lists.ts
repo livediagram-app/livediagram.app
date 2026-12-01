@@ -16,6 +16,7 @@ import { archivedScope, personalScope, scopesOf, teamScope, type Person } from '
 import { encodeCursor, type Cursor } from './codec';
 import type { Env } from './env';
 import { decorate, ITEM_COLUMNS, LIVE_LINK, type ItemRow } from './rows';
+import { holdsWord } from './title-match';
 
 // The Explorer's filters (its lens), checked by the route. Values of one combine with or.
 export type ListFilters = {
@@ -147,13 +148,15 @@ export function filterClauses(
   const args: unknown[] = [];
   const allScopes = JSON.stringify(scopesOf(person));
   for (const word of filters.words ?? []) {
-    // `instr`, never a bound LIKE: D1 refuses a LIKE pattern over 50 bytes, and a word may be 200 characters.
-    // `lower` folds ASCII alone, as LIKE did.
+    // `instr`, never a bound LIKE: D1 refuses a LIKE pattern over 50 bytes, and a word may be 200 characters. SQLite's
+    // `lower` folds ASCII alone, so a word with other cased letters is looked for in each spelling (title-match.ts).
+    const title = holdsWord('i.title', word);
+    const folder = holdsWord('f.name', word);
     where.push(
-      `(instr(lower(i.title), lower(?)) > 0
-        OR i.folder_id IN (SELECT f.id FROM folders f WHERE f.scope ${IN_JSON} AND instr(lower(f.name), lower(?)) > 0))`,
+      `(${title.sql}
+        OR i.folder_id IN (SELECT f.id FROM folders f WHERE f.scope ${IN_JSON} AND ${folder.sql}))`,
     );
-    args.push(word, allScopes, word);
+    args.push(title.arg, allScopes, folder.arg);
   }
   if (filters.apps?.length) {
     where.push(`i.app ${IN_JSON}`);

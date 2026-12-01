@@ -311,6 +311,8 @@ triangle|circle|cross`); `GraphNode` carries an optional `link` URL:
 
 ## Limits
 
+A picked Mermaid file over 5 MB is refused before it is read ([File types](README.md#file-types)).
+
 A graph is laid out only within `GRAPH_LAYOUT_MAX_NODES` (500 nodes) and `GRAPH_LAYOUT_MAX_EDGES`
 (1 000 connections), `packages/document/src/graph-limits.ts`. The layered layout's crossing
 reduction grows faster than linearly with the connections: a random 1 000-node / 1 000-edge graph

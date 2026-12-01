@@ -39,7 +39,7 @@ Input is treated as a hierarchical outline:
   word marks nothing (`snake_case_name`, `my__private__helper` stay as written), and an asterisk with a space
   inside it marks nothing (`2 * 3 * 4` stays). Long labels are capped.
 
-**Limits.** A list nests at most `MAX_LIST_DEPTH` (24) levels; a deeper item becomes a sibling of
+**Limits.** A picked Markdown file over 5 MB is refused before it is read ([File types](README.md#file-types)). A list nests at most `MAX_LIST_DEPTH` (24) levels; a deeper item becomes a sibling of
 the deepest, so every item is kept and the layout's recursion stays shallow (12 000 ever-deeper
 lines do not overflow the stack). A table larger than a table element holds (`MAX_TABLE_ROWS`,
 `MAX_TABLE_COLS`, `MAX_TABLE_CELLS`, `packages/document`) keeps its first columns, then as many of
