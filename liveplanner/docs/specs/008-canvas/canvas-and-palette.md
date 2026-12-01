@@ -700,7 +700,7 @@ with the panel.
 | ---------------- | ------------------------------------------------------------------------------------------------------------ |
 | `⌘Z`             | Undo                                                                                                         |
 | `⌘⇧Z` / `Ctrl Y` | Redo                                                                                                         |
-| `⌘X`             | Cut                                                                                                          |
+| `⌘X`             | Cut (copies what its delete takes: never a locked element, nor one on a locked layer, which both stay put)   |
 | `⌘C`             | Copy                                                                                                         |
 | `⌘V`             | Paste (offset copy, from the OS clipboard; a pasted image is ignored)                                        |
 | `⌘D`             | Duplicate                                                                                                    |
