@@ -429,7 +429,7 @@ describe('anonymisePlan', () => {
     );
   });
 
-  // What the plan keeps of them by raw id, as each document's store drops it (docs/specs/015-api/api.md "Owner-keyed
+  // What the plan keeps of them by raw id, as the other apps' stores drop it (docs/specs/015-api/api.md "Owner-keyed
   // data"): their email claims and their place among the editors the plan has seen, the account's and a merged
   // guest's alike.
   it('drops a closed account’s email claims and its place among the plan’s known people', async () => {
