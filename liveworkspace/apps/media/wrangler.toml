@@ -33,6 +33,8 @@ globs = ["**/*.ttf", "**/*.otf"]
 #   gallery and an image's bytes alone (liveworkspace/docs/specs/003-accounts/data-export.md).
 #   ACCOUNTS_KEY_MEDIA accounts' ACCOUNTS_KEY_MEDIA: the daily run asks which teams are deleted, so their Libraries
 #   and galleries go (liveworkspace/docs/specs/006-media/libraries.md "Account and guest lifecycle").
+#   INDEX_KEY_MEDIA the index's INDEX_KEY_MEDIA: the one-off team gallery move asks which team each item placing a
+#   picture is (liveworkspace/docs/specs/006-media/media.md "Team galleries"). Unset, the move waits.
 [vars]
 # Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
 # nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put).

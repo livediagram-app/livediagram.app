@@ -12,6 +12,7 @@ import { json, notFound } from './http';
 import { sweepUnusedImages } from './retention';
 import { handleSharedWalkthrough, sweepPendingWalkthroughs } from './walkthroughs';
 import { sweepDeletedTeams } from './library/deleted-teams';
+import { moveTeamPictures } from './team-move';
 
 const SHARED_WALKTHROUGHS_PATH = '/walkthroughs/shared';
 import { handlePreviews } from './previews/routes';
@@ -83,11 +84,13 @@ const worker = {
     );
   },
 
-  // Once a day: walkthroughs whose media never arrived, deleted teams' Libraries, then the unused-image sweep.
+  // Once a day: walkthroughs whose media never arrived, deleted teams' Libraries, the one-off team gallery move, then
+  // the unused-image sweep.
   async scheduled(_event: ScheduledController, env: Env): Promise<void> {
     if (!mediaEnabled(env)) return;
     await sweepPendingWalkthroughs(env);
     await sweepDeletedTeams(env);
+    await moveTeamPictures(env);
     const cutoff = Date.now() - UNUSED_IMAGE_AGE_MS;
     const deleted = await sweepUnusedImages(env, cutoff);
     console.info(
