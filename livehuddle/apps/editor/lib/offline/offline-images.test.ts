@@ -54,6 +54,27 @@ describe('rewriteImageIds', () => {
     expect(tabImageIds(tab([imageEl('a', 'img_1'), imageEl('b', 'img_1')]))).toEqual(['img_1']);
   });
 
+  // A Poster's picture is a gallery id like an Image element's (docs/specs/009-elements/poster.md): left out, Take
+  // Offline deleted the server copy with the picture still in the gallery, where nothing used it any more and the
+  // unused-image reaper took it, and Sync left its bytes in the tab.
+  it("lists and swaps a Poster's picture as an Image element's", () => {
+    const poster = {
+      id: 'p',
+      type: 'shape',
+      shape: 'poster',
+      x: 0,
+      y: 0,
+      width: 120,
+      height: 90,
+      imageId: 'img_wall',
+    } as Tab['elements'][0];
+    const tabs = [tab([imageEl('a', 'img_1'), poster])];
+    expect(tabImageIds(tabs[0]!)).toEqual(['img_1', 'img_wall']);
+    const out = rewriteImageIds(tabs, new Map([['img_wall', PNG_DATA_URL]]));
+    const els = out[0]!.elements as { id: string; imageId?: string | null }[];
+    expect(els.find((e) => e.id === 'p')!.imageId).toBe(PNG_DATA_URL);
+  });
+
   it('returns the input array untouched for an empty mapping', () => {
     const tabs = [tab([imageEl('a', 'img_1')])];
     expect(rewriteImageIds(tabs, new Map())).toBe(tabs);

@@ -72,6 +72,14 @@ describe('useSankeySetters', () => {
     ]);
   });
 
+  it('cuts the unit and leftover name to their caps, never through an emoji', () => {
+    const { s, sankey } = setup(['s1']);
+    s.setSankeyOptionSelected({ sankeyUnit: 'kWh1234💡' });
+    expect(sankey(0).sankeyUnit).toBe('kWh1234');
+    s.setSankeyOptionSelected({ sankeyLeftoverName: 'x'.repeat(59) + '💡' });
+    expect(sankey(1).sankeyLeftoverName).toBe('x'.repeat(59));
+  });
+
   it('writes nothing with nothing selected', () => {
     const { s, commits } = setup([]);
     s.setSankeyNodeColorSelected('A', '#000000');

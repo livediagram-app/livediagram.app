@@ -330,7 +330,8 @@ share-link visitor (PR2), and the room pins it on the session attachment as `per
 - `connectRoom` handlers: `onPresence(participants: ParticipantPresence[], agents: AgentPresence[])`; a frame
   without `agents` passes `[]`.
 - `splitPresenceFrame(frame)` returns `{ participants, agents }` with every agent entry validated (shape, string
-  clamps) and invalid ones dropped.
+  clamps: the status to `AGENT_PRESENCE_STATUS_MAX` code points with `cutAgentStatus`, the unit the request rule
+  counts, and the name with `cutParticipantName`, neither cut through an emoji) and invalid ones dropped.
 - `foldAgentPresence({ participantsByTab, agents, tabIds, now })` returns a new map. Per agent entry whose `tabId`
   is a known tab, grouped by `person` with the last entry's status winning, a row
   `{ id, name: agentRowName(name), color, role, status: 'online', lastActiveAt: now, statusLine, agent: true }` is

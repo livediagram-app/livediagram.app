@@ -252,8 +252,16 @@ export function duplicateElements(
 }
 
 // The element-id fields this product's elements hold besides an arrow's ends: a mind node's parent, a portal's partner,
-// and a flowchart's first step and a step's lane (both rename with it).
-const ELEMENT_REF_FIELDS = ['mindParentId', 'portalTarget', 'flowchartId', 'flowLaneId'] as const;
+// a flowchart's first step and a step's lane (both rename with it), and an attached badge's, step's or pointer note's
+// host (docs/specs/009-elements/badge.md). Without the host, an imported or duplicated tab's badges named the
+// source's ids and fell off their hosts.
+const ELEMENT_REF_FIELDS = [
+  'mindParentId',
+  'portalTarget',
+  'flowchartId',
+  'flowLaneId',
+  'attachedTo',
+] as const;
 
 // Re-point element-to-element references after a caller renamed some element ids (old to new in `idMap`), by the
 // shared walk (`@liveworkspace/model-core/id-remap`). duplicateElements has its own richer pass (offsets, dropping
