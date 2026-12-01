@@ -26,7 +26,7 @@ import {
 import { MAX_TAB_BYTES } from '../limits';
 import { countCommunityCopy } from '../community-service';
 import { deleteAccount, mergeGuest } from '../db/account';
-import { purgeDocumentPreviews } from '../db/documents';
+import { purgeDocumentPreviews, getDocument } from '../db/documents';
 import { documentRoom } from '../document-client';
 import { closeArchivedSessions, closeTokenSessions, tellTrashed } from '../room-access-client';
 import { forgetImageRefs } from '../document-room/document-outbox';
@@ -42,6 +42,7 @@ import { documentFromTemplate } from './internal-template';
 import { indexAppClient } from '../index-service';
 import { capStoredName } from '../names';
 import type { Env } from '../types';
+import { relayDocumentRename } from '../room-client';
 
 export function handleInternalItems(
   request: Request,
@@ -126,6 +127,13 @@ export function handleInternalItems(
               documentRoom(env, id).joined(notice.personId, notice.level),
               reportServerEvent(env, 'Document', 'Joined', JOINED_TELEMETRY_TYPE[notice.level]),
             ]),
+      // Renamed at the index (one-explorer-contracts.md "An item's name", Work Tracker 1567): the Space takes the
+      // name, and the editors open on it hear it as an agent's rename, so their name and browser tab follow it.
+      renamed: async (id, title) => {
+        if ((await documentRoom(env, id).takeTitle(title)) === null) return;
+        const named = await getDocument(env, id);
+        if (named) await relayDocumentRename(env, id, named.name, named.tabs);
+      },
       copy: async (from, to, tabId, copier, title) => {
         // The source as the copier may take it: anyone but the owner takes the comments as the tab read serves
         // them; through the canvas's Community post's link, without its comments or the people on its actions.

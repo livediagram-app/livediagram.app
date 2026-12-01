@@ -41,6 +41,7 @@ export * from './notify-claims';
 export * from './notifier';
 export * from './push';
 export * from './item-db';
+export * from './item-title';
 export * from './tab-shares';
 export * from './tab-link';
 export * from './connected-tabs';

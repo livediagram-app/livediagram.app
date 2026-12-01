@@ -992,8 +992,10 @@ through the package's `useOpenItem`.
   time the panel opens or the page is looked at again, with no reload, and the picture is asked for at the item's
   current version (Work Tracker 1461, 1471). While a read is on its way the card keeps the copy it has; a read that
   fails keeps it too, and one that finds nothing (an item the index has not registered yet) draws no index card.
-- **Its name follows the newest rename.** The index holds the item's title; the editor's own title can be older (an
-  app keeps a name of its own that a rename on the Explorer page or in another app never reaches, Work Tracker 1461).
+- **Its name follows the newest rename.** The index holds the item's title, and tells the item's app each rename
+  ([contracts](one-explorer-contracts.md) "An item's name", Work Tracker 1567), so the editor's name and its browser
+  tab follow a rename on the Explorer page or of a row in the panel too. The editor's title can still be older for a
+  moment (the call is off the rename's path, and one lost twice leaves it until the next rename, Work Tracker 1461).
   So the card shows the index's title as read, and the editor's only once the editor's changes after that read: a
   collaborator's or an agent's rename that reaches the editor through its live room shows on the card at once, while
   the panel is open, with no read of the index (Work Tracker 1028). A rename from the card or a menu lays the

@@ -112,6 +112,19 @@ describe('editorTabTitle', () => {
     );
   });
 
+  // Work Tracker 1567: a copy opened under its copy's name, then renamed at the index; the rename reaches the editor as
+  // the room's meta op (each app's title door), which renames the item there, and the tab follows with no reload.
+  it('follows a cloned item’s rename straight away', () => {
+    const page = renderHook(
+      ({ name }: { name: string }) =>
+        useBrowserTabTitle(editorTabTitle(name, 'Room 1', 'livehuddle', { loading: false })),
+      { initialProps: { name: 'Team Huddle (Copy)' } },
+    );
+    expect(document.title).toBe('Team Huddle (Copy) | Room 1 | livehuddle');
+    page.rerender({ name: 'Design Review' });
+    expect(document.title).toBe('Design Review | Room 1 | livehuddle');
+  });
+
   // A status screen (Canvas Not Found) still names the tab over a loading item's title.
   it('lets a status screen name the tab over a loading item', () => {
     renderHook(() =>

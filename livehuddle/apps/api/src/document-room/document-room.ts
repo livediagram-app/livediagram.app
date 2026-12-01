@@ -51,6 +51,7 @@ import {
   readDocumentOutline,
   type DocumentCopy,
   type DocumentOutline,
+  takeDocumentTitle,
 } from './document-content';
 import { PresenceRelay, RELAYED_SAMPLE_KINDS } from '@liveworkspace/api-kit/room-presence-relay';
 import { createAvatarTrack, type AvatarRelaySession } from '../room-avatar-track';
@@ -513,6 +514,12 @@ export class DocumentRoom extends DurableObject<Env> {
   async importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
     this.bindDocument(documentId);
     await importDocumentCopy(this.requireEnv(), documentId, copy);
+  }
+
+  // The index's new name for the Space (the title door): taken when it holds another; the name written, or null.
+  async takeTitle(documentId: string, title: string): Promise<string | null> {
+    this.bindDocument(documentId);
+    return takeDocumentTitle(this.requireEnv(), documentId, title);
   }
 
   // An old livehuddle.app document's part (the migration door, document-migration.ts): one transaction, with its

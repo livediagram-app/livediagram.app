@@ -30,7 +30,7 @@ import {
   notifyFirstShare,
 } from '../email/notifications';
 import { deleteAccount } from '../db/account';
-import { purgeDocumentPreviews } from '../db/documents';
+import { purgeDocumentPreviews, getDocument } from '../db/documents';
 import { forgetImageRefs } from '../document-room/document-outbox';
 import { mediaClient, mediaOwner } from '../media';
 import { documentRoom } from '../document-client';
@@ -46,6 +46,7 @@ import { documentFromTemplate } from './internal-template';
 import { indexAppClient } from '../index-service';
 import { capStoredName } from '../names';
 import type { Env } from '../types';
+import { relayDocumentRename } from '../room-client';
 
 export function handleInternalItems(
   request: Request,
@@ -174,6 +175,13 @@ export function handleInternalItems(
       // checked first (`verifyGrant` below), then the room runs it in the step's chain.
       automationStep: (id, call) => documentRoom(env, id).automationStep(call),
       automationTarget: (id) => documentRoom(env, id).automationTarget(),
+      // Renamed at the index (one-explorer-contracts.md "An item's name", Work Tracker 1567): the document takes the
+      // name, and the editors open on it hear it as an agent's rename, so their name and browser tab follow it.
+      renamed: async (id, title) => {
+        if ((await documentRoom(env, id).takeTitle(title)) === null) return;
+        const named = await getDocument(env, id);
+        if (named) await relayDocumentRename(env, id, named.name, named.tabs);
+      },
       copy: async (from, to, tabId, copier, title) => {
         // The source as the copier may take it: anyone but the owner takes the comments as the tab read serves them
         // to them, other people's authors redacted; through the document's Community post's link, without its

@@ -157,6 +157,11 @@ export type InternalItemHandlers = {
   // item stands"): the app stops work it does on its own clock for the item while it is put away. An app without it
   // answers 200 and does nothing; one that throws answers 503, which the index logs and drops.
   standing?: (itemId: string, standing: ItemStanding) => Promise<unknown>;
+  // The item's new name after a rename at the index (one-explorer-contracts.md "An item's name", Work Tracker 1567):
+  // the app names the item's content so and tells the editors open on it, so the editor's name (and its browser tab's)
+  // is the Explorer's. An app without it answers 200 and does nothing; one that throws answers 503, which the index
+  // retries once, then logs and drops.
+  renamed?: (itemId: string, title: string) => Promise<unknown>;
   // An old livediagram.app document's part into the item's room (the migration door, docs/migration.md): one
   // Durable Object call, one transaction (migration-room.ts writeMigratedRoom). The payload is checked for shape,
   // version, app and id before it is called. Throws MigrationTabTooLarge (migration-door.ts) for a tab over the

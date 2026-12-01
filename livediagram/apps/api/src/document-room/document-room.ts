@@ -46,10 +46,9 @@ import {
   type DocumentOutline,
 } from './document-content';
 import { PresenceRelay } from '@liveworkspace/api-kit/room-presence-relay';
-import { exportDocumentFile, importDocumentFile, type DocumentFileImport } from './document-file';
+import type { DocumentFileImport } from './document-file';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
-import { exportDocumentComments } from './document-comments';
 import { importMigratedDocument } from './document-migration';
 import type { MigrationDoorAnswer, MigrationRoomPayload } from '@liveworkspace/migration';
 import {
@@ -447,26 +446,21 @@ export class DocumentRoom extends DurableObject<Env> {
 
   // The export door's `file` format (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The apps", document-file.ts): the
   // canvas's whole envelope, its last save as the version, unread when the caller holds that save.
-  async exportFile(documentId: string, query: ExportQuery): Promise<ExportResult> {
-    this.bindDocument(documentId);
-    if (!this.hasSchema()) return { status: 'not_found' };
-    return exportDocumentFile(this.requireEnv(), documentId, query.ifVersion);
+  exportFile(documentId: string, query: ExportQuery): Promise<ExportResult> {
+    return rpc.exportFile(this, documentId, query);
   }
 
   // The export door's `comments` format (liveworkspace/docs/specs/003-accounts/data-export.md "The apps' doors",
   // document-comments.ts): every thread in the canvas with its real authors, for the data export. A canvas never
   // started is not found, and asking does not start it.
-  async exportComments(documentId: string): Promise<ExportCommentsResult> {
-    this.bindDocument(documentId);
-    if (!this.hasSchema()) return { status: 'not_found' };
-    return exportDocumentComments(this.requireEnv(), documentId);
+  exportComments(documentId: string): Promise<ExportCommentsResult> {
+    return rpc.exportComments(this, documentId);
   }
 
   // A new canvas from a Drive file (routes/internal-file.ts read it): its tabs land as a copy's do, and it starts as
   // its owner's.
-  async importFile(documentId: string, file: DocumentFileImport): Promise<void> {
-    this.bindDocument(documentId);
-    await importDocumentFile(this.requireEnv(), documentId, file);
+  importFile(documentId: string, file: DocumentFileImport): Promise<void> {
+    return rpc.importFile(this, documentId, file);
   }
 
   addConnectedTab(documentId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome> {
@@ -514,6 +508,11 @@ export class DocumentRoom extends DurableObject<Env> {
   async importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
     this.bindDocument(documentId);
     await importDocumentCopy(this.requireEnv(), documentId, copy);
+  }
+
+  // The index's new name for the canvas (the title door): taken when it holds another; the name written, or null.
+  takeTitle(documentId: string, title: string): Promise<string | null> {
+    return rpc.takeTitle(this, documentId, title);
   }
 
   // An old livediagram.app document's part (the migration door, document-migration.ts): one transaction, with its
