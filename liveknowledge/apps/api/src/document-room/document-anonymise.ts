@@ -2,7 +2,8 @@
 // account"): the index tells the app which documents name them (POST /api/internal/people/:id/purge), and each document's
 // Durable Object runs this over what it stores, with @liveworkspace/index-app's anonymiseJsonText: the comments and
 // assignments in each tab's elements and articles and in its versions, the changesets they wrote and the versions
-// that name them, the email claims they sent, and the
+// that name them, the email claims they sent, the knowledgebase's own rows about its pages (threads, reactions,
+// watches, reading, authors, writers, approvals, the page Trash, the site's publisher, the emails' marks), and the
 // document's owner when it was their team document. Only rows that mention them are read and rewritten, in
 // one batch; running it again changes nothing.
 //
@@ -120,6 +121,68 @@ export async function anonymiseDocument(
            actors = (SELECT json_group_array(json(value)) FROM json_each(watch_updates.actors)
                       WHERE json_extract(value, '$.id') NOT IN (SELECT value FROM json_each(?1)))
          WHERE EXISTS (SELECT 1 FROM json_each(watch_updates.actor_ids) WHERE value IN (SELECT value FROM json_each(?1)))`,
+      )
+      .bind(idList),
+    // Who made and last changed each page (page-authors.ts) and everyone who wrote it (page-editors.ts): the stamp
+    // stays, naming the anonymised person. A published page that shows them as a writer is drawn again first, so the
+    // public site drops their name at its next read (published-snapshot.ts nameWriters). Their ids and an id they had
+    // as a guest can land on one page's row: OR REPLACE keeps one.
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO published_dirty (tab)
+           SELECT DISTINCT e.tab FROM page_editors e JOIN published_pages p ON p.tab = e.tab
+            WHERE ${isAnySql('e.by', '?1')}`,
+      )
+      .bind(idList),
+    db
+      .prepare(
+        `UPDATE OR REPLACE page_editors SET who = CASE WHEN kind = 'ai' THEN who ELSE ?1 END, by = ?1
+          WHERE ${isAnySql('by', '?2')}`,
+      )
+      .bind(ANONYMISED_PERSON, idList),
+    db
+      .prepare(
+        `UPDATE page_authors SET
+           created_by = CASE WHEN ${isAnySql('created_by', '?2')} THEN ?1 ELSE created_by END,
+           updated_by = CASE WHEN ${isAnySql('updated_by', '?2')} THEN ?1 ELSE updated_by END
+         WHERE ${isAnySql('created_by', '?2')} OR ${isAnySql('updated_by', '?2')}`,
+      )
+      .bind(ANONYMISED_PERSON, idList),
+    // A page's approval as Home's Waiting for Your Approval reads it (page-approvals.ts), which mirrors the field in
+    // the tab rewritten above.
+    db
+      .prepare(
+        `UPDATE page_approvals SET
+           requested_by = CASE WHEN ${isAnySql('requested_by', '?2')} THEN ?1 ELSE requested_by END,
+           decided_by = CASE WHEN ${isAnySql('decided_by', '?2')} THEN ?1 ELSE decided_by END
+         WHERE ${isAnySql('requested_by', '?2')} OR ${isAnySql('decided_by', '?2')}`,
+      )
+      .bind(ANONYMISED_PERSON, idList),
+    // Who put a page in the Trash, by id and by name (page-trash.ts).
+    db
+      .prepare(
+        `UPDATE page_trash SET trashed_by = ?1, trashed_by_name = ?2 WHERE ${isAnySql('trashed_by', '?3')}`,
+      )
+      .bind(ANONYMISED_PERSON, ANONYMISED_NAME, idList),
+    // Who made a page Required Reading (page-reading.ts); the chosen list was cleared of them above.
+    db
+      .prepare(`UPDATE page_required_reading SET set_by = ?1 WHERE ${isAnySql('set_by', '?2')}`)
+      .bind(ANONYMISED_PERSON, idList),
+    // Who published the site (published-snapshot.ts); never shown on it.
+    db
+      .prepare(
+        `UPDATE published_site SET published_by = ?1 WHERE ${isAnySql('published_by', '?2')}`,
+      )
+      .bind(ANONYMISED_PERSON, idList),
+    // The emails' marks kept by person (email-marks.ts): their Review Due day, their watch digest and reach checks,
+    // and each Required Reading reminder (`<page> <person>`). Nobody is left to email.
+    db
+      .prepare(
+        `DELETE FROM knowledge_email_marks
+          WHERE (kind IN ('review-owner', 'watch-digest', 'watch-reach') AND ${isAnySql('key', '?1')})
+             OR (kind = 'reading-remind'
+                 AND EXISTS (SELECT 1 FROM json_each(?1) j
+                              WHERE substr(knowledge_email_marks.key, -length(j.value) - 1) = ' ' || j.value))`,
       )
       .bind(idList),
   );
