@@ -96,6 +96,13 @@ describe('splitPresenceFrame', () => {
     info.mockRestore();
   });
 
+  // A status the api took is up to 80 code points, so emoji in it arrive whole.
+  it('keeps an emoji status whole', () => {
+    const status = 'a' + '🎨'.repeat(79);
+    const [entry] = splitPresenceFrame({ participants: [], agents: [agent({ status })] }).agents;
+    expect(entry!.status).toBe(status);
+  });
+
   it('ignores an agents field that is not a list', () => {
     expect(splitPresenceFrame({ participants: [], agents: 'x' }).agents).toEqual([]);
   });

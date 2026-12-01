@@ -5,7 +5,7 @@
 import {
   isAccessLevel,
   AGENT_PRESENCE_FOCUS_MAX,
-  AGENT_PRESENCE_STATUS_MAX,
+  cutAgentStatus,
   MAX_COLOR_LEN,
   cutParticipantName,
   type AgentPresence,
@@ -41,7 +41,7 @@ function agentEntryOf(value: unknown): AgentPresence | null {
     color: color.slice(0, MAX_COLOR_LEN),
     role,
     tabId: tabId.slice(0, AGENT_ID_MAX),
-    ...(status ? { status: status.slice(0, AGENT_PRESENCE_STATUS_MAX) } : {}),
+    ...(status ? { status: cutAgentStatus(status) } : {}),
     focus: focusIds,
     joins: joinIds,
     ...(self === true ? { self: true as const } : {}),

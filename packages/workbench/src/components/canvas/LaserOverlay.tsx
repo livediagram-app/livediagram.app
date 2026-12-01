@@ -41,16 +41,21 @@ export function LaserOverlay({ trails, zoom, frozenAt }: LaserOverlayProps) {
   const [ticked, setNow] = useState(() => performance.now());
   const now = frozenAt ?? ticked;
   const frozen = frozenAt !== undefined;
+  // The fade runs a frame loop only while a trail still shows: once every trail has faded, a last frame draws them
+  // gone and the loop stops. A trail stays in the list after its pointer stops (a peer who lasered once and stayed, or
+  // our own laser tool left on), so a loop keyed to the list alone rendered sixty times a second for nothing until
+  // they left. A new sample is a new list, which starts it again.
   useEffect(() => {
     if (trails.length === 0 || frozen) return;
     let raf = 0;
     const tick = () => {
-      setNow(performance.now());
-      raf = window.requestAnimationFrame(tick);
+      const at = performance.now();
+      setNow(at);
+      raf = anyTrailShowing(trails, at) ? window.requestAnimationFrame(tick) : 0;
     };
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
-  }, [trails.length, frozen]);
+  }, [trails, frozen]);
 
   if (trails.length === 0) return null;
 
@@ -65,6 +70,17 @@ export function LaserOverlay({ trails, zoom, frozenAt }: LaserOverlayProps) {
       ))}
     </svg>
   );
+}
+
+// Whether any trail's newest sample is still inside its fade: one look per trail, so a frame costs the same however
+// long the trails are.
+export function anyTrailShowing(trails: readonly LaserTrail[], now: number): boolean {
+  return trails.some((trail) => {
+    const head = trail.points[trail.points.length - 1];
+    return (
+      head !== undefined && now - head.t < laserLifetimeMs(trail.config ?? DEFAULT_LASER_CONFIG)
+    );
+  });
 }
 
 function Trail({ trail, zoom, now }: { trail: LaserTrail; zoom: number; now: number }) {

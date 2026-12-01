@@ -83,3 +83,28 @@ describe('useEditorBroadcast cursor', () => {
     vi.useRealTimers();
   });
 });
+
+// docs/specs/015-api/api.md `cursor`: a page put away takes its cursor off every peer's screen.
+describe('useEditorBroadcast page put away', () => {
+  it('retracts the cursor once, and a position held back never follows it', () => {
+    vi.useFakeTimers();
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const { hook, sent } = setup();
+    act(() => hook.result.current.broadcastCursor({ x: 1, y: 1 }));
+    now += 5;
+    act(() => hook.result.current.broadcastCursor({ x: 2, y: 2 }));
+    visibility.mockReturnValue('hidden');
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    now += 100;
+    act(() => {
+      vi.runAllTimers();
+    });
+    vi.useRealTimers();
+    const xs = sent.flatMap((m) => (m.kind === 'op' && m.op.kind === 'cursor' ? [m.op.x] : []));
+    expect(xs).toEqual([1, null]);
+  });
+});
