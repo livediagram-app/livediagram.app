@@ -8,7 +8,7 @@
 // - Items and folders in a team stay with the team, their owner anonymised; those in a team that closed
 //   with the account (one they ran alone, named in `teamIds`) are theirs alone and go too.
 // - Their folders, opens (Recent), use days (Most Used), Shared with me rows, placement
-//   defaults and their own `favourited` events go.
+//   defaults, Notify notices and their own `favourited` events go.
 // - Rows on other people's items that only name them (comment threads they are in, actions assigned to
 //   or by them, events they did or a team's are about, webhook deliveries of what they did) keep
 //   the row but name ANONYMISED_PERSON instead.
@@ -245,6 +245,8 @@ function personalStatements(db: Db, person: string): (() => D1PreparedStatement)
     // Their Inbox read state (inbox-reads.ts).
     byPerson('inbox_reads'),
     byPerson('inbox_read_marks'),
+    // The notices an automation's Notify step left in their Inbox (automation-step-notices.ts), on any item.
+    byPerson('automation_notices'),
     // Calls (item-calls.ts): the invites to them go; the calls they started stay in their items' Meetings, the host
     // anonymised.
     byPerson('item_call_invites'),
