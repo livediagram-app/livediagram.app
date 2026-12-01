@@ -687,7 +687,8 @@ the canvas behind it. One dialog is the exception: **the item panel takes undo a
 is the only dialog open, `⌘Z` undoes and `⌘⇧Z` / `Ctrl Y` redo the plan's changes (a field changed in the panel, a
 picture added, moved or removed), as they would with the panel closed, for whoever may undo (an Editor and a
 Participant; a Viewer has nothing to undo). Focus in a text field, a text area or a contentEditable inside the panel (its
-title, a Text field, the description) keeps the browser's own text undo; so does a menu open in the panel. A dialog
+title, a Text field, the description) keeps the browser's own text undo; so does a menu open in the panel. A field's
+checkbox, select or slider has no undo of its own, so the chords pass on from it too. A dialog
 opened over the panel (a confirmation, Search) takes the keyboard back, and every other dialog keeps standing down for
 every key. Nothing else passes through: Escape closes the panel, and Delete, the arrows and every other chord stay
 with the panel.
@@ -708,6 +709,8 @@ with the panel.
 | `⌘A`             | Select all (on the active tab)                                                                               |
 | `⌘⇧]`            | Bring to front                                                                                               |
 | `⌘⇧[`            | Send to back                                                                                                 |
+
+**Undo and redo pass a control.** With focus on a control that types no text (a checkbox, a radio, a slider, a colour well or a select, as a click in a panel leaves it), `⌘Z`, `⌘⇧Z` and `Ctrl Y` are still the editor's: those controls have no undo of their own, and the chord used to do nothing there (`handsHistoryChordsOn` in `../packages/workbench/src/lib/typing-target.ts`). A text field, a text area or a contentEditable keeps its own text undo, and every other key (Delete, the arrows, Space, letters) stays with the focused control.
 
 **View / zoom** (allowed for view-role; none of these mutate):
 

@@ -210,7 +210,9 @@ The Practice Sprint's cards live **on this screen alone**:
 
 The track opens the **practice sheet**: a dialog (most of the window on a computer, the whole screen on a phone)
 holding a real Sheet, its toolbar, formula bar and grid, filled with a small budget. It is the same Sheet as any
-other, but kept in memory: nothing in it is sent or saved, and the person's own sheet is untouched.
+other, but kept in memory: nothing in it is sent or saved, and the person's own sheet is untouched. Undo and redo
+(`⌘Z`, `⌘⇧Z`, `Ctrl Y`) take back its changes, and in a cell's editor or the formula bar undo the typing, as on any
+Sheet.
 
 | Row | A (Category) | B (Planned)   | C (Actual) | D (Left) |
 | --- | ------------ | ------------- | ---------- | -------- |

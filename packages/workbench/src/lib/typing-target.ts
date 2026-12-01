@@ -25,6 +25,25 @@ export function passesHistoryChords(target: EventTarget | null): boolean {
   );
 }
 
+// Whether the target takes typed text of its own, and so its own text undo: a text-like <input> (any type but the
+// controls below; an unknown type is text), a textarea or a contentEditable.
+const CONTROL_INPUT = /^(checkbox|radio|range|color|file|button|submit|reset|image|hidden)$/;
+
+export function isTextEntryTarget(target: EventTarget | null): boolean {
+  return (
+    (target instanceof HTMLInputElement && !CONTROL_INPUT.test(target.type)) ||
+    target instanceof HTMLTextAreaElement ||
+    (target instanceof HTMLElement && target.isContentEditable === true)
+  );
+}
+
+// Whether Cmd/Ctrl+Z and redo pass a typing target on to the editor (each product's canvas-and-palette spec, "Undo and
+// redo pass a control"): the empty start search above, or a control that types no text, such as a checkbox, a slider, a
+// colour well or a <select>. Those have no undo of their own, so after a click on one the chord used to do nothing.
+export function handsHistoryChordsOn(target: EventTarget | null): boolean {
+  return passesHistoryChords(target) || (isTypingTarget(target) && !isTextEntryTarget(target));
+}
+
 // The search chords (Cmd/Ctrl+K and Cmd/Ctrl+.) pass a start search on to the editor whatever it holds (each product's
 // start spec, "The search chords reach the editor from the start's search"): the box has no chord of its own for them,
 // and it takes focus as a new tab's start opens, where they once did nothing.

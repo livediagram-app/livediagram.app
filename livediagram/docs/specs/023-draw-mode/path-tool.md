@@ -79,6 +79,9 @@ With the Path tool in hand:
 - **Finishing an open path:** **Enter**, **Escape**, **double-click**, or picking another tool
   commits it (two nodes or more). **Escape** with fewer than two nodes cancels; a further Escape
   puts the tool down.
+- **A field or a dialog keeps its keys.** While a path is being drawn, these keys (Backspace, Delete, Enter, Escape,
+  undo and redo) act on it only from the board: typed into a text field, or pressed with a dialog open (one opened
+  from the toolbar mid-path, such as Search or Share), they are that field's or dialog's, and the path waits.
 - **Continuing a path:** with the tool in hand, the pointer over an **end node of an open path**
   shows a continue ring; a click resumes drawing from that end, appending to that same element.
   Clicking the other end node of the path being continued closes it.

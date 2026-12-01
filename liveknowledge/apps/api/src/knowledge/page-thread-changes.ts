@@ -34,6 +34,7 @@ export type ThreadRefusal =
   | 'thread_not_found'
   | 'comment_not_found'
   | 'not_your_comment'
+  | 'not_ai_comment'
   | 'thread_full';
 
 type ThreadOutcome =
@@ -129,6 +130,9 @@ export function applyThreadChange(
       const comment = thread.comments.find((c) => c.id === change.comment);
       if (!comment) return { refusal: 'comment_not_found' };
       if (comment.authorId !== author.id) return { refusal: 'not_your_comment' };
+      // An agent changes only the comments it wrote, never its person's words (agent-presence.md "Edit and delete
+      // own"), as every element thread's comment routes refuse it.
+      if (author.tokenId && comment.ai !== true) return { refusal: 'not_ai_comment' };
       if (change.op === 'delete') {
         const comments = thread.comments.filter((c) => c.id !== comment.id);
         return comments.length === 0 ? { removed: thread.id } : touched({ comments });

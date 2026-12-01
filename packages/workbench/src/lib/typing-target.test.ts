@@ -1,6 +1,42 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { isEnterActivatedTarget, isTypingTarget, passesSearchChords } from './typing-target';
+import {
+  handsHistoryChordsOn,
+  isEnterActivatedTarget,
+  isTextEntryTarget,
+  isTypingTarget,
+  passesSearchChords,
+} from './typing-target';
+
+const input = (type?: string) => {
+  const el = document.createElement('input');
+  if (type) el.setAttribute('type', type);
+  return el;
+};
+const TEXT_TYPES = [
+  undefined,
+  'text',
+  'search',
+  'email',
+  'url',
+  'tel',
+  'password',
+  'number',
+  'date',
+  'time',
+  'bogus',
+];
+const CONTROL_TYPES = [
+  'checkbox',
+  'radio',
+  'range',
+  'color',
+  'file',
+  'button',
+  'submit',
+  'reset',
+  'hidden',
+];
 
 describe('isTypingTarget', () => {
   it('counts fields, textareas, selects and contentEditable', () => {
@@ -16,6 +52,46 @@ describe('isTypingTarget', () => {
     expect(isTypingTarget(document.createElement('button'))).toBe(false);
     expect(isTypingTarget(null)).toBe(false);
     expect(isTypingTarget(document.createElement('select'), { select: false })).toBe(false);
+  });
+});
+
+describe('isTextEntryTarget', () => {
+  it('counts every text-like input, textareas and contentEditable', () => {
+    for (const type of TEXT_TYPES) expect(isTextEntryTarget(input(type))).toBe(true);
+    expect(isTextEntryTarget(document.createElement('textarea'))).toBe(true);
+    const label = document.createElement('div');
+    Object.defineProperty(label, 'isContentEditable', { value: true });
+    expect(isTextEntryTarget(label)).toBe(true);
+  });
+
+  it('leaves out controls that type no text, selects, buttons and nothing', () => {
+    for (const type of CONTROL_TYPES) expect(isTextEntryTarget(input(type))).toBe(false);
+    expect(isTextEntryTarget(document.createElement('select'))).toBe(false);
+    expect(isTextEntryTarget(document.createElement('button'))).toBe(false);
+    expect(isTextEntryTarget(null)).toBe(false);
+  });
+});
+
+describe('handsHistoryChordsOn', () => {
+  it('passes undo and redo on from a checkbox, radio, slider, colour well or select', () => {
+    for (const type of CONTROL_TYPES) expect(handsHistoryChordsOn(input(type))).toBe(true);
+    expect(handsHistoryChordsOn(document.createElement('select'))).toBe(true);
+  });
+
+  it('passes them on from an empty start search, not one holding text', () => {
+    const box = input();
+    box.setAttribute('data-editor-history', '');
+    expect(handsHistoryChordsOn(box)).toBe(true);
+    box.value = 'road';
+    expect(handsHistoryChordsOn(box)).toBe(false);
+  });
+
+  it('keeps them with any field that types text', () => {
+    for (const type of TEXT_TYPES) expect(handsHistoryChordsOn(input(type))).toBe(false);
+    expect(handsHistoryChordsOn(document.createElement('textarea'))).toBe(false);
+    const label = document.createElement('div');
+    Object.defineProperty(label, 'isContentEditable', { value: true });
+    expect(handsHistoryChordsOn(label)).toBe(false);
   });
 });
 

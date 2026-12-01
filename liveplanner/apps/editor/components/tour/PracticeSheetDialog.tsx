@@ -40,6 +40,7 @@ import { LearnMore } from './LearnMore';
 import { FINISH_STEP, planTourStepTelemetryType, sheetMissions } from './plan-tour-steps';
 import {
   keptSheetSeed,
+  practiceHistoryChord,
   practiceSheetCtx,
   PRACTICE_TITLE,
   startPracticeSheet,
@@ -95,9 +96,9 @@ export function PracticeSheetDialog({
       <div
         className="flex min-h-0 flex-1 flex-col"
         onKeyDownCapture={(e) => {
-          const key = e.key.toLowerCase();
-          if (!(e.metaKey || e.ctrlKey) || (key !== 'z' && key !== 'y')) return;
-          const redo = key === 'y' || e.shiftKey;
+          const chord = practiceHistoryChord(e);
+          if (!chord) return;
+          const redo = chord === 'redo';
           const from = redo ? undo.current.undone : undo.current.done;
           const step = from.pop();
           e.preventDefault();

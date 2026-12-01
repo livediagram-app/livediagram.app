@@ -77,6 +77,9 @@ With the Path tool in hand:
   The double-click is the tool's wherever it lands: over an element it never opens that element's text
   editor, picker or menu (the canvas takes it ahead of the element, as for the
   [Polygon tool](../008-canvas/polygon-tool.md)).
+- **A field or a dialog keeps its keys.** While a path is being drawn, these keys (Backspace, Delete, Enter, Escape,
+  undo and redo) act on it only from the board: typed into a text field, or pressed with a dialog open (one opened
+  from the toolbar mid-path, such as Search or Share), they are that field's or dialog's, and the path waits.
 - **Continuing a path:** with the tool in hand, the pointer over an **end node of an open path**
   shows a continue ring; a click resumes drawing from that end, appending to that same element.
   Clicking the other end node of the path being continued closes it.
