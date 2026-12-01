@@ -246,6 +246,42 @@ describe('connectRoom outbox (docs/specs/012-collaboration/collab-race-hardening
     ]);
   });
 
+  // realtime-conflict-resolution.md "Offline drops the socket at once": a socket whose network is gone reads as
+  // open until the keepalive finds it dead, and a change sent into it reached nobody. The offline event ends it now,
+  // so the change waits in the outbox, no attempt is spent while offline, and back online it is sent once.
+  it('ends an open socket when the browser goes offline and sends what was held once back online', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    const room = connectRoom(
+      'off1',
+      { id: 'me', name: 'Me', color: '#000' },
+      { onPresence() {}, onOp() {} },
+    );
+    const mine = () => FakeSocket.all.filter((s) => s.url.includes('off1'));
+    const first = mine()[0]!;
+    first.close = () => {
+      first.readyState = 3;
+    };
+    first.fire('open');
+    online.mockReturnValue(false);
+    window.dispatchEvent(new Event('offline'));
+    expect(first.readyState).toBe(3);
+    room.send({
+      kind: 'op',
+      op: { kind: 'vote', tabId: 't', elementId: 'e', voter: 'k', delta: 1 },
+    });
+    expect(first.sent.filter((m) => m.op?.kind === 'vote')).toEqual([]);
+    vi.advanceTimersByTime(120_000);
+    expect(mine()).toHaveLength(1);
+    online.mockReturnValue(true);
+    window.dispatchEvent(new Event('online'));
+    expect(mine()).toHaveLength(2);
+    const second = mine()[1]!;
+    second.fire('open');
+    expect(second.sent.filter((m) => m.op?.kind === 'vote')).toHaveLength(1);
+    room.close();
+    online.mockRestore();
+  });
+
   // A longer outage (a laptop asleep, wifi gone for a minute) outlasts the backoff's attempts: the
   // connector then waits for the network or the tab and starts again, rather than staying down for good.
   it('starts a fresh round of attempts once back online after using them all up', () => {

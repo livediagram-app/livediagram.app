@@ -14,6 +14,7 @@ import { ITEM_ARCHIVED_CLOSE, SNAPSHOT_REVERTED_CLOSE } from '@liveworkspace/api
 import type { OpRefusedMessage } from '@liveworkspace/api-schema/room-refusal';
 import type { TimingHandle } from '@liveworkspace/telemetry-client';
 import { debugLog } from './debug-log';
+import { getOnline } from './online-status';
 
 /** The shape every room op has: the client reads only its kind. */
 export type RoomClientOp = { kind: string };
@@ -308,6 +309,8 @@ export function connectRoomClient<
 
   // The current socket's keepalive, stopped when the caller closes the connector (a dead socket may never fire close).
   let stopSocketKeepalive = () => {};
+  // Ends the current socket as a drop now, when something other than its close event knows it is dead.
+  let dropSocket = () => {};
   const open = () => {
     const socket = new WebSocket(urlNow());
     ws = socket;
@@ -324,6 +327,19 @@ export function connectRoomClient<
       keepalive = null;
     };
     stopSocketKeepalive = stopKeepalive;
+    // A dead socket can read as open: closed here, and handled as the drop it is (its close event may come late).
+    const drop = () => {
+      stopKeepalive();
+      try {
+        socket.close();
+      } catch {
+        // Already closing.
+      }
+      onClose({ code: 1006 } as CloseEvent);
+    };
+    dropSocket = () => {
+      if (socket.readyState === WebSocket.OPEN) drop();
+    };
     const checkAlive = () => {
       if (socket.readyState !== WebSocket.OPEN) return;
       const now = Date.now();
@@ -331,13 +347,7 @@ export function connectRoomClient<
         if (lastHeard >= pingSentAt) pingSentAt = null;
         else if (now - pingSentAt >= ROOM_KEEPALIVE_TIMEOUT_MS) {
           debugLog('[room] keepalive unanswered; treating the socket as dropped');
-          stopKeepalive();
-          try {
-            socket.close();
-          } catch {
-            // Already closing.
-          }
-          onClose({ code: 1006 } as CloseEvent);
+          drop();
           return;
         }
       }
@@ -512,11 +522,12 @@ export function connectRoomClient<
     socket.addEventListener('close', onClose);
   };
   // The next attempt after the backoff's wait, or, out of attempts, parked until the network or the tab is back.
+  // Offline, an attempt can only fail: none is spent until the browser is back online.
   const backOff = () => {
-    if (attempts >= MAX_RECONNECT_ATTEMPTS) {
+    if (attempts >= MAX_RECONNECT_ATTEMPTS || !getOnline()) {
       settleTimings(false);
       parked = true;
-      debugLog('[room] reconnect attempts used up; waiting for the network or the tab');
+      debugLog('[room] waiting for the network or the tab to reconnect');
       return;
     }
     const delay = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** attempts);
@@ -560,10 +571,21 @@ export function connectRoomClient<
   };
   // A wake is never the timed retry (the listeners would otherwise hand `resume` their event).
   const onWake = () => resume();
-  if (typeof window !== 'undefined') window.addEventListener('online', onWake);
+  // The browser offline: an open socket's network is gone, though it may read as open until the keepalive finds it
+  // dead. Ended now, what the editor sends meanwhile waits in the outbox instead of going nowhere.
+  const onOffline = () => {
+    if (!closed) dropSocket();
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', onWake);
+    window.addEventListener('offline', onOffline);
+  }
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onWake);
   const stopResuming = () => {
-    if (typeof window !== 'undefined') window.removeEventListener('online', onWake);
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('online', onWake);
+      window.removeEventListener('offline', onOffline);
+    }
     if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onWake);
   };
 
