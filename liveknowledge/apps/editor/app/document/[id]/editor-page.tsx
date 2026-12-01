@@ -281,8 +281,14 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
             {/* The Library every app shares (liveworkspace/docs/specs/006-media/libraries.md). */}
             <EditorLibraryProvider ownerId={ownerId}>
               {/* A live embed's tab chip keeps its tab through the editor's history
-                  (liveworkspace/docs/specs/004-index/live-embeds.md "Choosing a tab"). */}
-              <LiveEmbedTabProvider setTab={state.isReadOnly ? undefined : state.applyLiveTab}>
+                  (liveworkspace/docs/specs/004-index/live-embeds.md "Choosing a tab"), only while the page is being
+                  edited: read mode changes nothing (docs/specs/030-knowledgebase/editing.md), so there the chip
+                  moves the reader's own frame, as anyone else's does. */}
+              <LiveEmbedTabProvider
+                setTab={
+                  state.isReadOnly || !state.pageEditing.editing ? undefined : state.applyLiveTab
+                }
+              >
                 <EditorView />
               </LiveEmbedTabProvider>
             </EditorLibraryProvider>

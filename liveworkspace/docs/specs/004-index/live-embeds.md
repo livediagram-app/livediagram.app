@@ -132,18 +132,20 @@ person's own token, so only tabs they may see are listed and nothing is read bef
 - **Readers can switch tabs**, a switch under the list, on: off makes the choice Fixed.
 - One press on a tab embeds the file at that tab (connecting first, as a row's press does). A file of one tab says
   "This file has one tab" with Whole file alone; a read that fails says "Its tabs could not be read" with Try Again,
-  and Whole file still works. One row is open at a time; its chevron closes it.
+  and Whole file still works. One row is open at a time; its chevron, or Escape inside it, closes it (the dialog stays open, and focus goes back to the chevron).
 
 **On the element: the tab chip.** Once the frame says which tab it shows, the name row gains the tab's name after the
 file's ("Launch deck / Pricing"), and before then the kept tab's name. For whoever can open the target it is a
 button, a menu of the file's tabs (read when the menu opens, as above), the shown one ticked:
 
 - **An Editor** of the host who picks a tab keeps it as the embed's `liveTab` (one undoable change), and every reader's
-  frame opens on it. **Whole file** clears it. **Readers can switch tabs** sets or clears Fixed.
+  frame opens on it. **Whole file** clears it. **Readers can switch tabs** sets or clears Fixed. On a knowledgebase page,
+  which changes only while it is being edited, that is while editing; reading it, an Editor's chip moves only their own
+  frame, as anyone else's does.
 - **Anyone else** who picks a tab moves only their own frame, for as long as the page is open; a Fixed embed gives them
   the tab's name alone, never a menu.
 - **A tab that is gone**: the frame opens the first tab, and an Editor sees the chip in amber, "Tab removed", until they
-  choose again. A reader without access sees no tab name at all.
+  choose again. A reader without access sees no tab name at all: the chip shows only once the file has opened for them.
 
 Changing the tab reloads the frame on the new tab with a fresh ticket (`tabId`), as a Screen's does.
 

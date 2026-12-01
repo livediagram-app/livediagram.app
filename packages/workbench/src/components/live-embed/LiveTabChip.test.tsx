@@ -25,9 +25,14 @@ const TABS: LiveTab[] = [
   { id: 't2', name: 'Pricing' },
   { id: 't3', name: 'Appendix' },
 ];
+let tabsReady = true;
 vi.mock('./live-embed-tabs', () => ({
   useLiveItemTabs: (_item: unknown, open: boolean) =>
-    open ? { state: 'ready', tabs: TABS, retry: () => {} } : { state: 'idle', retry: () => {} },
+    !open
+      ? { state: 'idle', retry: () => {} }
+      : tabsReady
+        ? { state: 'ready', tabs: TABS, retry: () => {} }
+        : { state: 'loading', retry: () => {} },
 }));
 
 const { LiveEmbedView } = await import('./LiveEmbedView');
@@ -41,6 +46,7 @@ const live = (tab: LiveTab | null): LiveEmbedFrame => ({
 });
 
 beforeEach(() => {
+  tabsReady = true;
   frame = live({ id: 't2', name: 'Pricing' });
   asked = [];
 });
@@ -87,7 +93,9 @@ describe('an Editor’s chip', () => {
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Whole file' }));
     expect(onKeepTab).toHaveBeenLastCalledWith(null, false);
     fireEvent.click(chip);
-    fireEvent.click(screen.getByRole('switch', { name: 'Readers can switch tabs' }));
+    const readers = screen.getByRole('menuitemcheckbox', { name: 'Readers can switch tabs' });
+    expect(readers.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(readers);
     expect(onKeepTab).toHaveBeenLastCalledWith({ id: 't2', name: 'Pricing' }, true);
   });
 
@@ -120,5 +128,115 @@ describe('anyone else', () => {
   it('says a knowledgebase’s are pages', () => {
     view({ liveItem: { app: 'liveknowledge', itemId: 'k1' }, canChoose: false });
     expect(screen.getByRole('button', { name: 'Show page: Pricing' })).toBeTruthy();
+  });
+});
+
+describe('the menu', () => {
+  it('stays an Editor’s while the frame reloads after a change', () => {
+    const onKeepTab = vi.fn();
+    const { rerender } = view({ onKeepTab });
+    frame = { state: 'loading' };
+    rerender(
+      <LiveEmbedView
+        liveItem={ITEM}
+        liveName="Launch deck"
+        livePoster={undefined}
+        liveTab={{ id: 't2', name: 'Pricing' }}
+        hostName="livediagram"
+        canChoose
+        onKeepTab={onKeepTab}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Show tab: Pricing' })).toBeTruthy();
+  });
+
+  it('never opens again by itself after a reader’s frame reloads under it', () => {
+    const { rerender } = view({ canChoose: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Show tab: Pricing' }));
+    expect(screen.getByRole('menuitemradio', { name: 'Pitch' })).toBeTruthy();
+    const props = {
+      liveItem: ITEM,
+      liveName: 'Launch deck',
+      livePoster: undefined,
+      liveTab: { id: 't2', name: 'Pricing' },
+      hostName: 'livediagram',
+      canChoose: false,
+    } as const;
+    frame = { state: 'loading' };
+    rerender(<LiveEmbedView {...props} />);
+    expect(screen.queryByRole('menuitemradio')).toBeNull();
+    frame = live({ id: 't2', name: 'Pricing' });
+    rerender(<LiveEmbedView {...props} />);
+    expect(screen.queryByRole('menuitemradio')).toBeNull();
+  });
+
+  it('moves focus to the tab shown once the tabs arrive', () => {
+    tabsReady = false;
+    const { rerender } = view({ onKeepTab: vi.fn() });
+    fireEvent.click(screen.getByRole('button', { name: 'Show tab: Pricing' }));
+    tabsReady = true;
+    rerender(
+      <LiveEmbedView
+        liveItem={ITEM}
+        liveName="Launch deck"
+        livePoster={undefined}
+        liveTab={{ id: 't2', name: 'Pricing' }}
+        hostName="livediagram"
+        canChoose
+        onKeepTab={vi.fn()}
+      />,
+    );
+    expect(document.activeElement?.textContent).toBe('Pricing');
+  });
+});
+
+describe('the menu’s keys', () => {
+  it('reach Readers can switch tabs, and Escape from it closes the menu back to the chip', () => {
+    view({ onKeepTab: vi.fn() });
+    const chip = screen.getByRole('button', { name: 'Show tab: Pricing' });
+    fireEvent.click(chip);
+    const readers = screen.getByRole('menuitemcheckbox', { name: 'Readers can switch tabs' });
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement).toBe(readers);
+    fireEvent.keyDown(readers, { key: 'Escape' });
+    expect(screen.queryByRole('menuitemcheckbox')).toBeNull();
+    expect(document.activeElement).toBe(chip);
+  });
+});
+
+describe('a kept tab deleted while the board is open', () => {
+  const props = {
+    liveItem: ITEM,
+    liveName: 'Launch deck',
+    livePoster: undefined,
+    hostName: 'livediagram',
+    canChoose: true,
+    onKeepTab: () => {},
+  } as const;
+
+  it('shows as removed once the frame moves off it and the file no longer has it', () => {
+    frame = live({ id: 't9', name: 'Gone' });
+    const { rerender } = render(<LiveEmbedView {...props} liveTab={{ id: 't9', name: 'Gone' }} />);
+    expect(screen.queryByText('Tab removed')).toBeNull();
+    frame = live({ id: 't1', name: 'Pitch' });
+    rerender(<LiveEmbedView {...props} liveTab={{ id: 't9', name: 'Gone' }} />);
+    expect(screen.getByText('Tab removed')).toBeTruthy();
+  });
+
+  it('stays the tab shown when the Editor moved the frame to a tab the file still has', () => {
+    const { rerender } = view({ onKeepTab: () => {} });
+    frame = live({ id: 't1', name: 'Pitch' });
+    rerender(<LiveEmbedView {...props} liveTab={{ id: 't2', name: 'Pricing' }} />);
+    expect(screen.queryByText('Tab removed')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show tab: Pitch' })).toBeTruthy();
+  });
+});
+
+describe('before the frame has opened', () => {
+  it('shows no tab name, so a reader without access to the file never sees it', () => {
+    frame = { state: 'loading' };
+    view({ canChoose: false });
+    expect(screen.queryByText('Pricing')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show tab: Pricing' })).toBeNull();
   });
 });

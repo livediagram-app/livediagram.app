@@ -6,7 +6,7 @@
 // may move from the tab chosen. Painted from the Connect list's ink, as the rows above it are.
 import type { ReactNode } from 'react';
 import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
-import { Button, SwitchRow, lucideGlyph } from '@liveworkspace/ui';
+import { Button, SwitchRow, isComposingKey, lucideGlyph } from '@liveworkspace/ui';
 import { lucideFile, lucideLayers, lucideRefreshCw } from '@liveworkspace/icons/lucide';
 import { Spinner } from '../palette/template-picker-icons';
 import { liveTabWords as words } from './live-embed-words';
@@ -25,6 +25,7 @@ export function LiveEmbedTabList({
   fixed,
   onFixedChange,
   onChoose,
+  onClose,
   load,
 }: {
   id: string;
@@ -39,6 +40,8 @@ export function LiveEmbedTabList({
   onFixedChange: (fixed: boolean) => void;
   // null: the whole file.
   onChoose: (tab: LiveTab | null) => void;
+  // Escape inside the list closes the row (not the dialog around it).
+  onClose: () => void;
   load?: typeof loadLiveItemTabs;
 }) {
   const tabs = useLiveItemTabs(item, true, load);
@@ -50,7 +53,13 @@ export function LiveEmbedTabList({
     <div
       id={id}
       data-live-embed-tabs={tabs.state}
-      className="mb-2 ml-[3.625rem] mr-1 mt-0.5 flex flex-col gap-0.5 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-surface)] p-1.5"
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || isComposingKey(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }}
+      className="mb-2 ml-[3.625rem] mr-2.5 mt-0.5 flex flex-col gap-0.5 rounded-xl border border-[var(--cp-border)] bg-[var(--cp-surface)] p-1.5"
     >
       <ul aria-label={words.choose(tabWord, name)} className="flex flex-col gap-0.5">
         <Option

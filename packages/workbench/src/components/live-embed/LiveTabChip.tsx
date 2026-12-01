@@ -13,7 +13,7 @@ import {
   MENU_PANEL,
   MenuTreeContext,
   Portal,
-  SwitchRow,
+  Switch,
   lucideGlyph,
   useClickOutside,
   useMenu,
@@ -70,6 +70,12 @@ export function LiveTabChip({
   const { open, close, toggle, initialFocus, trigger, onTriggerKeyDown, setTrigger } =
     useMenuButton();
   const interactive = !!onKeep || !!onMove;
+  // A chip that stops being a menu (a reader's frame reloading) closes it, so it never opens again by itself.
+  const [wasInteractive, setWasInteractive] = useState(interactive);
+  if (wasInteractive !== interactive) {
+    setWasInteractive(interactive);
+    if (!interactive) close();
+  }
   const name = shown?.name.trim() || kept?.name.trim() || '';
   const label = removed ? words.removed(tabWord) : name;
   if (!label && !interactive) return null;
@@ -168,6 +174,14 @@ function TabMenu({
     else if (tab && onMove) onMove(tab);
   };
   const checkedId = shown?.id ?? kept?.id ?? null;
+  // The menu opens before its tabs arrive, so its first focus lands on what is there (Whole file); once they do, the
+  // tab shown takes it, as a menu opens on its checked row.
+  const ready = tabs.state === 'ready';
+  useEffect(() => {
+    const node = root.current;
+    if (!ready || !node || !node.contains(document.activeElement)) return;
+    node.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]')?.focus();
+  }, [ready]);
 
   return (
     <Portal>
@@ -221,16 +235,22 @@ function TabMenu({
               <Row checked={!kept} onPress={() => pick(null)}>
                 {words.wholeFile}
               </Row>
-              <SwitchRow
-                checked={!fixed}
-                disabled={!kept}
-                onChange={(next) => {
-                  if (kept) onKeep(kept, !next);
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={!fixed}
+                aria-disabled={kept ? undefined : true}
+                tabIndex={-1}
+                onClick={() => {
+                  if (kept) onKeep(kept, !fixed);
                 }}
-                className="rounded-md px-2 py-1.5 text-[13px] font-medium text-slate-700 dark:text-slate-200"
+                className={`group flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-left text-[13px] font-medium text-slate-700 outline-none transition-colors hover:bg-slate-100 focus:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:bg-slate-800 ${
+                  kept ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+                }`}
               >
-                {words.readersSwitch(tabWord)}
-              </SwitchRow>
+                <span className="min-w-0 flex-1">{words.readersSwitch(tabWord)}</span>
+                <Switch presentational checked={!fixed} />
+              </button>
             </>
           ) : null}
         </div>

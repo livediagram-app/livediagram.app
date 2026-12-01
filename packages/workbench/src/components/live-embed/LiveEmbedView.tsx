@@ -23,6 +23,7 @@ import { useDeferredAuth } from '../providers/deferred-auth';
 import { RequestAccessButton } from '../request-access/RequestAccessButton';
 import { liveEmbedWords as words, liveNameOr, tabWordOf } from './live-embed-words';
 import { LiveTabChip } from './LiveTabChip';
+import { useLiveItemTabs } from './live-embed-tabs';
 import { settledWithoutFrame, useLiveEmbedFrame } from './useLiveEmbedFrame';
 import { useLiveEmbedSlot } from './useLiveEmbedSlot';
 
@@ -103,7 +104,20 @@ export function LiveEmbedView({
   const [opened, setOpened] = useState<{ key: string; tab: LiveTab } | null>(null);
   if (frame.state === 'live' && frame.tab && !ownTab && opened?.key !== keptKey)
     setOpened({ key: keptKey, tab: frame.tab });
-  const removed = !!liveTab && opened?.key === keptKey && opened.tab.id !== liveTab.id && !ownTab;
+  // A frame that moves off the kept tab by itself while open (someone deleted it) is checked against the file's tabs,
+  // read once each time it leaves, and only for an Editor, the one who can keep another.
+  const away =
+    frame.state === 'live' &&
+    !!liveTab &&
+    !!frame.tab &&
+    frame.tab.id !== liveTab.id &&
+    !ownTab &&
+    canChoose &&
+    !!onKeepTab;
+  const tabsNow = useLiveItemTabs(liveItem ?? null, away);
+  const gone = away && tabsNow.state === 'ready' && !tabsNow.tabs.some((t) => t.id === liveTab?.id);
+  const removed =
+    gone || (!!liveTab && opened?.key === keptKey && opened.tab.id !== liveTab.id && !ownTab);
   // An answer that needs no frame gives the place back.
   const done = settledWithoutFrame(frame);
   if (done !== settled) setSettled(done);
@@ -113,6 +127,12 @@ export function LiveEmbedView({
   const href =
     liveItem && host !== null ? liveEmbedItemHref(liveItem.app, liveItem.itemId, host) : null;
   const noAccess = frame.state === 'no-access';
+  // The tab's name shows once this file's frame has opened for this reader (so they can open it); before that a
+  // reader without access would see it, and a reload after an Editor's change keeps it.
+  const [opener, setOpener] = useState<string | null>(null);
+  const itemKey = liveItem ? `${liveItem.app}:${liveItem.itemId}` : null;
+  if (live && itemKey !== opener) setOpener(itemKey);
+  const canSeeTab = live || (opener !== null && opener === itemKey);
   // Signed in, a reader can ask for access from the card itself (request-access.md "On screen").
   const { isSignedIn } = useDeferredAuth();
 
@@ -135,15 +155,17 @@ export function LiveEmbedView({
             loading={frame.state === 'loading' || (live && !frame.ready)}
           >
             {/* The tab, for whoever can open the file: no tab name reaches anyone else. */}
-            {noAccess || frame.state === 'gone' ? null : (
+            {noAccess || frame.state === 'gone' || !canSeeTab ? null : (
               <LiveTabChip
                 item={liveItem}
                 tabWord={tabWordOf(liveItem.app)}
-                shown={live ? (frame.tab ?? ownTab ?? liveTab ?? null) : (liveTab ?? null)}
+                shown={(frame.state === 'live' ? frame.tab : null) ?? ownTab ?? liveTab ?? null}
                 kept={liveTab ?? null}
                 fixed={fixed}
                 removed={removed && canChoose && !!onKeepTab}
-                onKeep={canChoose && live ? onKeepTab : undefined}
+                // An Editor keeps a tab whatever the frame is doing (a reload after a change included), so an open
+                // menu stays theirs; only moving one's own frame waits for it.
+                onKeep={canChoose ? onKeepTab : undefined}
                 onMove={
                   live && !fixed && !(canChoose && onKeepTab)
                     ? (tab) => setOwn({ kept: keptKey, tab })
