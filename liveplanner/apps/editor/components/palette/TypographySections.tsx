@@ -5,7 +5,10 @@ import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/prim
 import { onMouseHover } from '@liveworkspace/workbench/components/primitives/hover-preview';
 import { FontGlyph } from '@liveworkspace/workbench/components/rich-text/rich-text-toolbar-icons';
 import { DotsIcon, NonePaddingIcon, PaddingIcon } from './palette-icons';
-import { TextSizeControl, type PresetPx } from './TextSizeControl';
+import {
+  TextSizeControl,
+  type PresetPx,
+} from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { PLANNER_FONTS, legendFontPx, resolveFontStack } from '@liveplanner/project';
 import type { Padding, TextSize } from '@liveplanner/project';
 

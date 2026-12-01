@@ -24,7 +24,10 @@ import {
 } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { useColourPalette } from '@/hooks/ui/useColourPalette';
 import { useCellTextContrast } from '@/hooks/ui/useTextContrast';
-import { presetPxFor, TextSizeControl } from '@/components/palette/TextSizeControl';
+import {
+  presetPxFor,
+  TextSizeControl,
+} from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { AlignIcon, CellLinkIcon } from '@liveworkspace/workbench/components/canvas/table-icons';

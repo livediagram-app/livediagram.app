@@ -64,7 +64,10 @@ import {
   MenuToggleRow,
   TextToggle,
 } from '@/components/palette/context-menu-rows';
-import { presetPxFor, TextSizeControl } from '@/components/palette/TextSizeControl';
+import {
+  presetPxFor,
+  TextSizeControl,
+} from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { TypographySections } from './TypographySections';
 import { TextStyleSection } from './TextStyleSection';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';

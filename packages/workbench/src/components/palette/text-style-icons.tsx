@@ -1,6 +1,8 @@
-// The four text style glyphs (Bold, Italic, Underline, Strikethrough): a letter in the style it sets, as every
-// editor's palette, label toolbar and Table dialog draw them. Each editor's components/palette/palette-icons.tsx
+// The text style glyphs: the four styles (Bold, Italic, Underline, Strikethrough) as a letter in the style it
+// sets, as every editor's palette, label toolbar and Table dialog draw them, and Scale (fit the text to its box),
+// the Text Size control's toggle. Each editor's components/palette/palette-icons.tsx
 // re-exports them, so its callers import them where they always have.
+import { Glyph } from '@liveworkspace/ui';
 
 export function BoldIcon() {
   return (
@@ -35,5 +37,15 @@ export function StrikethroughIcon() {
     >
       S
     </span>
+  );
+}
+
+export function ScaleIcon() {
+  return (
+    <Glyph size={14} units={16}>
+      <path d="M3 8h10" />
+      <path d="M3 8l2 -2M3 8l2 2" />
+      <path d="M13 8l-2 -2M13 8l-2 2" />
+    </Glyph>
   );
 }
