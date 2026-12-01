@@ -6,7 +6,13 @@
 // Enter inserts the one marked, a click or a tap inserts too, and Escape closes. Webhook Field… turns it to the path line.
 
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
-import { DialogCloseButton, HoverCard, lucideGlyph, useDialogDismiss } from '@liveworkspace/ui';
+import {
+  DialogCloseButton,
+  HoverCard,
+  lucideGlyph,
+  useDialogDismiss,
+  isComposingKey,
+} from '@liveworkspace/ui';
 import { lucideBraces } from '@liveworkspace/icons/lucide';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/AnchoredPopover';
@@ -84,7 +90,7 @@ export function ValueInsertList({
   const optionId = (i: number) => `${id}-o${i}`;
   const choose = (o: ValueOption) => (o.kind === 'webhook' ? onWebhook() : onPick(o.name));
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (!flat.length) return;
+    if (!flat.length || isComposingKey(e)) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const step = e.key === 'ArrowDown' ? 1 : -1;

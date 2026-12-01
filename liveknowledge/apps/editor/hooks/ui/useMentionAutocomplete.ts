@@ -6,6 +6,7 @@
 // candidates, and on a pick rewrites the query to `@handle ` and remembers
 // who was picked, so the send can keep the mentions still in the text.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useMemo, useState, type KeyboardEvent, type RefObject } from 'react';
 import { mentionsInText, type CommentMention } from '@liveknowledge/document';
 import type { MentionScope } from '@/components/canvas/collab/comment/MentionContext';
@@ -100,7 +101,7 @@ export function useMentionAutocomplete({
   // Returns true when the key was the list's (the composer must not also
   // act on it: Enter picks rather than sends while the list is open).
   const onKeyDown = (e: KeyboardEvent<Field>): boolean => {
-    if (!open || !query) return false;
+    if (!open || !query || isComposingKey(e)) return false;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();

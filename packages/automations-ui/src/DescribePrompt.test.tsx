@@ -93,4 +93,14 @@ describe('DescribePrompt voice input', () => {
       true,
     );
   });
+
+  // docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+  it('leaves Cmd and Enter to an input method that is composing a word', () => {
+    const onSubmit = vi.fn();
+    render(<Prompt onSubmit={onSubmit} />);
+    const field = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Describe the plan' });
+    fireEvent.keyDown(field, { key: 'Enter', metaKey: true, isComposing: true });
+    fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true, keyCode: 229 });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });

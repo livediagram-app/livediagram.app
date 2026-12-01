@@ -14,6 +14,7 @@ import {
   NoMatches,
   TextInput,
   lucideGlyph,
+  isComposingKey,
 } from '@liveworkspace/ui';
 import { lucideFileText, lucideSearch } from '@liveworkspace/icons/lucide';
 import { matches } from '@liveworkspace/icons';
@@ -252,7 +253,7 @@ export function ResourceLinkPanel({
         placeholder="https://example.com"
         onChange={(e) => setTyped(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key !== 'Enter') return;
+          if (e.key !== 'Enter' || isComposingKey(e)) return;
           e.preventDefault();
           save();
         }}

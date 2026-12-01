@@ -8,7 +8,7 @@
 // (page-background-custom.tsx), which preview each change and need no board warning.
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { SOLID_BRAND_DARK_CONTROL, Tooltip, lucideGlyph } from '@liveworkspace/ui';
+import { SOLID_BRAND_DARK_CONTROL, Tooltip, lucideGlyph, isComposingKey } from '@liveworkspace/ui';
 import { lucideTriangleAlert } from '@liveworkspace/icons/lucide';
 import { penColourHardToSee, readablePenColour } from '@liveworkspace/element-model/pen-colours';
 import { hexToHsv, hsvToHex, type Hsv } from '@liveworkspace/workbench/lib/hsv';
@@ -147,7 +147,7 @@ export function CustomColourEditor({
             }
           }}
           onKeyDown={(e) => {
-            if (e.key !== 'Enter') return;
+            if (e.key !== 'Enter' || isComposingKey(e)) return;
             e.preventDefault();
             const valid = normaliseHex(text);
             if (valid) onUse(valid);

@@ -43,7 +43,7 @@ import {
 } from '../../lib/sankey-flow-rows';
 import { flowLevels, flowNodeColors, flowTotals } from '../../lib/sankey-flow-levels';
 import { SankeyFlowRow, type FlowField } from './SankeyFlowRow';
-import { lucideGlyph, Switch } from '@liveworkspace/ui';
+import { lucideGlyph, Switch, isComposingKey } from '@liveworkspace/ui';
 import { lucidePlus } from '@liveworkspace/icons/lucide';
 
 const LOOSE_FIELDS: FlowField[] = ['from', 'to', 'value'];
@@ -157,7 +157,7 @@ export function SankeyFlowsTable({
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>, i: number, field: FlowField) => {
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+    if (e.key !== 'Enter' || isComposingKey(e)) return;
     e.preventDefault();
     const key = rows[i]!.key;
     const at = shown.findIndex((s) => s.key === key);

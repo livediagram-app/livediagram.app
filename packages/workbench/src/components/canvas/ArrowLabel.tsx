@@ -1,3 +1,4 @@
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   useEffect,
   useEffectEvent,
@@ -126,8 +127,9 @@ export function ArrowLabel({
           onInput={(e) => onDraft?.(e.currentTarget.value)}
           onBlur={(e) => onCommit(e.currentTarget.value.trim())}
           onKeyDown={(e) => {
-            // Enter commits; Shift+Enter is a line break. Never mid-composition.
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            if (isComposingKey(e)) return;
+            // Enter commits; Shift+Enter is a line break.
+            if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
               onCommit(e.currentTarget.value.trim());
             } else if (e.key === 'Escape') {

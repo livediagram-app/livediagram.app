@@ -5,6 +5,7 @@
 // most six results) and the entry the arrow keys have reached. Focus stays in the field; the active
 // entry is announced through aria-activedescendant (the combobox pattern).
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import {
   gridStep,
@@ -66,6 +67,7 @@ export function useShapeSearch(
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     const dir = DIRECTIONS[e.key];
     // Every arrow walks the grid (the spec's rule); Home and End still move the caret.
     if (dir) {

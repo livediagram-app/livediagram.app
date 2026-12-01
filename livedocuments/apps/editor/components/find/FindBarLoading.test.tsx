@@ -69,3 +69,15 @@ describe('the Find field while the bar loads', () => {
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, 4]);
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('FindBarLoading and an input method', () => {
+  it('leaves Escape to an input method that is composing a word', () => {
+    const find = view({ query: 'けいかく' });
+    render(<FindBarLoading find={find} />);
+    const field = screen.getByRole('textbox', { name: 'Find' });
+    fireEvent.keyDown(field, { key: 'Escape', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Escape', keyCode: 229 });
+    expect(find.close).not.toHaveBeenCalled();
+  });
+});

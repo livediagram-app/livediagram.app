@@ -65,3 +65,17 @@ describe('the Jukebox menu', () => {
     expect(set).toHaveBeenLastCalledWith(undefined);
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('the Jukebox link and an input method', () => {
+  it('leaves Enter to an input method that is composing a word', () => {
+    const set = menu('tune:chip');
+    const field = screen.getByRole('textbox');
+    fireEvent.change(field, { target: { value: 'example.com/きょく.ogg' } });
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+    expect(set).not.toHaveBeenCalled();
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(set).toHaveBeenCalledWith('https://example.com/きょく.ogg');
+  });
+});

@@ -4,7 +4,7 @@ import { ctaHref } from '@livediagram/api-schema';
 import { editorModeLabel } from '@livediagram/document';
 import { TemplatePreview } from '@livediagram/template-previews';
 import { templateCreateHref, type TemplateKind } from '@livediagram/templates';
-import { EDITOR_MODE_ICONS, Glyph, START_BLANK_HREF } from '@livediagram/ui';
+import { EDITOR_MODE_ICONS, Glyph, START_BLANK_HREF, isComposingKey } from '@livediagram/ui';
 import { useDeferredValue, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { heroSearch } from '@/lib/hero-starts';
 
@@ -47,6 +47,7 @@ export function HeroSearch() {
     // Only the box and the results: Start Blank in the bar keeps its own keys.
     const target = e.target as HTMLElement;
     if (target !== inputRef.current && !target.hasAttribute('data-hero-result')) return;
+    if (isComposingKey(e)) return;
     if (e.key === 'Escape') {
       setQuery('');
       inputRef.current?.focus();

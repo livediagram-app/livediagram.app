@@ -8,6 +8,7 @@
 // Presentation + the link field only; every command is dispatched by the
 // editor, which owns the runs and the selection.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { ListStyle, RunBoolKey, RunHeading } from '@livediagram/document';
 import { LinkMenuIcon } from '@/components/palette/context-menu-icons';
@@ -148,6 +149,7 @@ function NoteLinkField({
           // Keep Enter / Esc inside the field: the popover treats them as
           // save / cancel for the whole note otherwise.
           e.stopPropagation();
+          if (isComposingKey(e)) return;
           if (e.key === 'Enter') {
             e.preventDefault();
             apply();

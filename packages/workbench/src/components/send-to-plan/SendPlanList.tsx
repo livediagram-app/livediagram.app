@@ -12,6 +12,7 @@ import {
   PlanIcon,
   TextInput,
   lucideGlyph,
+  isComposingKey,
 } from '@liveworkspace/ui';
 import { lucideLock, lucidePlus } from '@liveworkspace/icons/lucide';
 import { SearchInput } from '../primitives/SearchInput';
@@ -194,6 +195,10 @@ export function SendPlanList({
             value={naming}
             onChange={(e) => setNaming(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) {
+                e.stopPropagation();
+                return;
+              }
               if (e.key === 'Escape') {
                 e.stopPropagation();
                 setNaming(null);

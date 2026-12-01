@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { SHARE_PASSWORD_MAX, SHARE_PASSWORD_MIN } from '@liveworkspace/index-client';
-import { Button, Switch } from '@liveworkspace/ui';
+import { Button, Switch, isComposingKey } from '@liveworkspace/ui';
 import { LockIcon } from '../../ui/icons';
 import { HelpLink } from './HelpLink';
 import { SETTING_DETAIL, SETTING_DETAIL_ROW, SETTING_ICON_TILE, SETTING_NOTE } from './parts';
@@ -189,6 +189,7 @@ export function PasswordSection({
                   maxLength={SHARE_PASSWORD_MAX}
                   onChange={(e) => setTyped(e.target.value)}
                   onKeyDown={(e) => {
+                    if (isComposingKey(e)) return;
                     if (e.key === 'Escape' && replacing) {
                       // Escape here backs out of Replace, and leaves the dialog open.
                       e.stopPropagation();

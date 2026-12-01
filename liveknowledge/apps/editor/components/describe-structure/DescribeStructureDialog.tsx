@@ -4,6 +4,7 @@
 // centred (a sheet from the foot on a phone), one field for what the page is for, the quiet line saying which AI
 // answers, Cancel and Describe. Describe asks the api for the page's structure and puts it into the page's draft at the
 // top; nothing is saved. Fetched when first opened (DescribeStructureHost.tsx).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useRef, useState } from 'react';
 import { savedFlowOf } from '@liveknowledge/document';
 import { STRUCTURE_MAX_PURPOSE_CHARS } from '@liveknowledge/knowledge';
@@ -191,6 +192,7 @@ function DialogBody({
           className="min-h-28 resize-none leading-relaxed"
           onChange={(event) => setPurpose(event.target.value)}
           onKeyDown={(event) => {
+            if (isComposingKey(event)) return;
             if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
               event.preventDefault();
               void describe();

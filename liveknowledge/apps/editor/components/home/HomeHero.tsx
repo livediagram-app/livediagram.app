@@ -3,6 +3,7 @@
 // The Knowledgebase Home's hero (docs/specs/030-knowledgebase/knowledgebase-home.md "Hero"): the question, one field
 // that searches every knowledgebase as you type and asks the one in its scope chip, up to three of the person's own
 // recent questions, and the illustration. Two columns that stack on a phone.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button, CompactEmptyState, NoMatches, Select } from '@liveknowledge/ui';
 import { SEARCH_MAX_QUERY_CHARS } from '@liveknowledge/knowledge';
@@ -146,6 +147,7 @@ export function HomeHero({
   };
   // Down from the field goes into the results; Escape closes them.
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(event)) return;
     if (event.key === 'Escape') setOpen(false);
     if (event.key === 'ArrowDown') {
       const first = box.current?.querySelector<HTMLElement>('[data-home-result]');

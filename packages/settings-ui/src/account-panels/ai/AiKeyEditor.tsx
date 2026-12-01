@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { Button, SegmentedToggle, Select } from '@liveworkspace/ui';
+import { Button, SegmentedToggle, Select, isComposingKey } from '@liveworkspace/ui';
 import { BUTTON, ErrorNote, INPUT } from '../account-ui';
 import { ConfirmAction } from '../ConfirmAction';
 import { accountErrorMessage, formatAccountDate } from '../errors';
@@ -259,7 +259,7 @@ function KeyForm({
             value={key}
             onChange={(event) => setKey(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === 'Enter') void submit();
+              if (event.key === 'Enter' && !isComposingKey(event)) void submit();
             }}
           />
           <Button

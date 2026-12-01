@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { checkAriaLabelRoles, unnamedRoleTags } from './aria-label-roles';
 import { checkClippedDescenders, clipsDescenders } from './clipped-descenders';
 import { checkCommitUpdaterFlags, updaterFlags } from './commit-updater-flags';
+import { checkComposingKeys, ignoresComposingKeys } from './composing-keys';
 import { bracketsACount, checkCountBadges } from './count-badges';
 import { checkLabelContrast, lightSmallLabels } from './label-contrast';
 import { sourceFiles } from './source-files';
@@ -132,5 +133,38 @@ describe('a handler decides before it commits', () => {
     const bad = `const f = () => {\n  let done = false;\n  commit((els) => {\n    done = true;\n    return els;\n  });\n  if (done) track('x');\n};\n`;
     const dir = tree({ 'hooks/a.ts': bad, 'hooks/b.ts': 'export const fine = 1;\n' });
     expect(checkCommitUpdaterFlags({ root: dir, dirs: ['hooks'] })).toEqual(['hooks/a.ts:3: done']);
+  });
+});
+
+describe("a key that confirms a word is the input method's", () => {
+  const field = `<input onKeyDown={(e) => {\n  if (e.key === 'Enter') commit();\n}} />\n`;
+
+  it('finds a text field that acts on Enter or Escape without asking the input method', () => {
+    expect(ignoresComposingKeys(field)).toBe(true);
+    expect(ignoresComposingKeys(field.replace("e.key === 'Enter'", "e.key !== 'Escape'"))).toBe(
+      true,
+    );
+    expect(ignoresComposingKeys(field.replace('<input', '<TextInput'))).toBe(true);
+    expect(
+      ignoresComposingKeys(field.replace('{\n', '{\n  if (isComposingKey(e)) return;\n')),
+    ).toBe(false);
+    // A button's Enter, or a field without one, is not a field's commit.
+    expect(ignoresComposingKeys(field.replace('<input', '<button'))).toBe(false);
+    expect(ignoresComposingKeys(field.replace("'Enter'", "'Tab'"))).toBe(false);
+  });
+
+  it('names each such file under the dirs it is handed, less the allowed', () => {
+    const dir = tree({
+      'components/a.tsx': field,
+      'components/b.tsx': field,
+      'components/c.tsx': '',
+    });
+    expect(checkComposingKeys({ root: dir, dirs: ['components'] })).toEqual([
+      'components/a.tsx',
+      'components/b.tsx',
+    ]);
+    expect(
+      checkComposingKeys({ root: dir, dirs: ['components'] }, new Set(['components/b.tsx'])),
+    ).toEqual(['components/a.tsx']);
   });
 });

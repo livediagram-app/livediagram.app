@@ -10,6 +10,7 @@
 // results and the End control live in the floating Poll panel everyone can
 // see, not behind a menu only the host has open.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { CloseIcon } from '@livediagram/ui';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -169,6 +170,7 @@ export function PollComposerBody({
           }
           onKeyDown={(e) => {
             e.stopPropagation();
+            if (isComposingKey(e)) return;
             // Enter asks, as in any single-line prompt; a question has no use
             // for a line break.
             if (e.key === 'Enter') {
@@ -204,6 +206,7 @@ export function PollComposerBody({
                 }}
                 onKeyDown={(e) => {
                   e.stopPropagation();
+                  if (isComposingKey(e)) return;
                   // Enter moves on to the next answer, making a new one at the
                   // end of the list, so a list can be typed without the mouse.
                   if (e.key === 'Enter') {

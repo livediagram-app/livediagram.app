@@ -12,7 +12,7 @@ import {
   SEQ_PARTICIPANT_LABEL_MAX,
   type SequenceElementParticipant,
 } from '@liveworkspace/element-model/sequence-element';
-import { lucideGlyph, SOLID_BRAND_DARK, Tooltip } from '@liveworkspace/ui';
+import { lucideGlyph, SOLID_BRAND_DARK, Tooltip, isComposingKey } from '@liveworkspace/ui';
 import {
   lucideChevronLeft,
   lucideChevronRight,
@@ -173,6 +173,10 @@ export function SequenceParticipantStrip({
             onChange={(e) => setDraft(e.target.value)}
             onBlur={saveName}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) {
+                e.stopPropagation();
+                return;
+              }
               if (e.key === 'Enter') {
                 e.preventDefault();
                 saveName();

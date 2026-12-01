@@ -4,6 +4,7 @@
 // header and a footer, each a Left, a Centre and a Right field; the four fields' buttons, which put a
 // field at the caret of the box last used; and Different First Page. Typing previews on the page; a box
 // is written as one edit when it is left or Enter is pressed.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
   ARTICLE_BAND_FIELDS,
@@ -118,6 +119,7 @@ export function ArticleBandsSection({
               onChange={(e) => setPart(band, part, e.target.value)}
               onBlur={() => commit(band)}
               onKeyDown={(e) => {
+                if (isComposingKey(e)) return;
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   commit(band);

@@ -8,7 +8,7 @@
 // card's preview).
 
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { FIELD_INVALID, useMediaQuery } from '@liveworkspace/ui';
+import { FIELD_INVALID, useMediaQuery, isComposingKey } from '@liveworkspace/ui';
 import type { AutomationKind } from '@liveworkspace/automations';
 import { useAutomationsKit } from './kit-context';
 import { usePanelOutline, useRuleContext } from './rule-context';
@@ -189,7 +189,7 @@ function Field({
             onChange(multiline ? e.target.value : e.target.value.replace(/\n/g, ' '))
           }
           onKeyDown={(e) => {
-            if (!multiline && e.key === 'Enter') e.preventDefault();
+            if (!multiline && e.key === 'Enter' && !isComposingKey(e)) e.preventDefault();
           }}
           className={`relative block w-full resize-none overflow-hidden bg-transparent text-transparent caret-slate-900 outline-none placeholder:text-slate-400 selection:bg-brand-200/70 selection:text-transparent dark:caret-white dark:selection:bg-brand-500/40 ${TEXT} ${multiline ? 'min-h-[92px]' : ''}`}
         />

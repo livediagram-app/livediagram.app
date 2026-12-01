@@ -9,7 +9,7 @@
 import { Callout } from '@liveworkspace/ui/callout';
 import { useEffect, useId, useRef, useState } from 'react';
 import { APPROVAL_NOTE_MAX, type ApprovalDecisionInput } from '@liveworkspace/index-client';
-import { Button, Chip, TextArea } from '@liveworkspace/ui';
+import { Button, Chip, TextArea, isComposingKey } from '@liveworkspace/ui';
 import { ApprovalGlyph, DOCUMENT_CHECK } from './glyphs';
 import { decidedWords, dueWords, isOverdue, personName } from './approval-words';
 import { useApprovalDoor } from './door';
@@ -180,6 +180,10 @@ export function ApprovalBanner() {
                 placeholder="What needs to change?"
                 onChange={(e) => setNote(e.target.value)}
                 onKeyDown={(e) => {
+                  if (isComposingKey(e)) {
+                    e.stopPropagation();
+                    return;
+                  }
                   if (e.key === 'Escape') {
                     e.stopPropagation();
                     setWriting(false);
