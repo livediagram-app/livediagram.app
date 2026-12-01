@@ -32,3 +32,4 @@ export * from './knowledge-sources';
 export * from './knowledge-client';
 export * from './item-agent';
 export * from './inbox-keys';
+export * from './home-dash';

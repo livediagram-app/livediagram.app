@@ -326,10 +326,6 @@ export type FolderPreview = {
   apps?: Partial<Record<App, number>>;
 };
 
-// A space's newest items (at most FOLDER_PREVIEW_ITEMS) and how many live items it holds in all, counted up to
-// FOLDER_PREVIEW_COUNT_CAP: the person's own (`teamId: null`) or a team's.
-export type SpacePreview = { teamId: string | null; itemCount: number; items: Item[] };
-
 /** A pending suggested edit on a page the reader owns (one-explorer-contracts.md "Inbox"), on a live item they reach.
  *  `tabName` is the page's name. */
 export type InboxSuggestion = InboxPlace & {
@@ -494,6 +490,8 @@ export type ItemListQuery = ItemFilters & {
   // A first page only: also up to this many (NEWEST_MAX) live items from your own space and each of your teams', in
   // `app`, the most recently made first, as `newest` (Home's New).
   newest?: number;
+  // A first page only: also Home's dashboard (home-dash.ts), Live Now over this many minutes (10 or 60), as `dash`.
+  dash?: number;
 };
 
 /** The count of every space's items beside a first page (`mine`): up to the cap asked, and whether there are more. */

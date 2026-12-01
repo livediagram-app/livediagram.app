@@ -298,7 +298,14 @@ describe('the guest merge', () => {
     expect(
       h.db.sql.prepare("SELECT opens FROM use_days WHERE person_id = 'user_u1' AND day = 5").get(),
     ).toEqual({ opens: 5 });
-    for (const table of ['opens', 'use_days', 'shared_with', 'placement_defaults']) {
+    for (const table of [
+      'opens',
+      'use_days',
+      'shared_with',
+      'placement_defaults',
+      'pins',
+      'home_layouts',
+    ]) {
       expect(
         h.db.sql.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE person_id = 'guest_g1'`).get(),
       ).toEqual({ n: 0 });

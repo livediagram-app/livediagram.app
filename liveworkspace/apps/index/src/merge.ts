@@ -1,13 +1,14 @@
 // A guest becoming an account (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Becoming an account"):
 // accounts calls this with its own key, and everything the guest had moves to the account in one batch. Each
 // app is then told (person-merges.ts), so it moves what it keeps for the guest beside their items.
-// Where the account already has the same thing (a default, an open), the
+// Where the account already has the same thing (a default, an open, a pin, a layout), the
 // account's stays. Running it again finds nothing left to move.
 //
 // `legacy: true` is the migration's returning guest of the old livediagram.app (docs/migration.md step 6), claimed
 // through accounts: its target may be a guest as well as an account, everything else the same. Without it a guest
 // target is refused, as before.
 
+import { PINS_MAX } from '@liveworkspace/index-client';
 import { isMergeCaller } from './auth';
 import { sendDriveSignals } from './drive';
 import { isId } from './codec';
@@ -90,6 +91,26 @@ export async function handleMerge(
       )
       .bind(user, guest),
     db.prepare('DELETE FROM placement_defaults WHERE person_id = ?').bind(guest),
+    // Home's pins: the account's own first, then the guest's in their order, never past PINS_MAX (and never one twice).
+    // SQLite reads the whole SELECT before the first row goes in, since it reads the table it fills.
+    db
+      .prepare(
+        `INSERT INTO pins (person_id, item_id, position, pinned_at)
+         SELECT ?1, g.item_id, (SELECT COALESCE(MAX(position), -1) FROM pins WHERE person_id = ?1) + g.n, g.pinned_at
+         FROM (SELECT item_id, pinned_at, ROW_NUMBER() OVER (ORDER BY position, pinned_at) AS n FROM pins
+           WHERE person_id = ?2 AND item_id NOT IN (SELECT item_id FROM pins WHERE person_id = ?1)) g
+         WHERE g.n <= ?3 - (SELECT COUNT(*) FROM pins WHERE person_id = ?1)`,
+      )
+      .bind(user, guest, PINS_MAX),
+    db.prepare('DELETE FROM pins WHERE person_id = ?').bind(guest),
+    // Home's layout, when the account has none of its own.
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO home_layouts (person_id, layout, updated_at)
+         SELECT ?, layout, updated_at FROM home_layouts WHERE person_id = ?`,
+      )
+      .bind(user, guest),
+    db.prepare('DELETE FROM home_layouts WHERE person_id = ?').bind(guest),
     // The Inbox follows them too.
     db.prepare('UPDATE collab_actions SET assignee_id = ? WHERE assignee_id = ?').bind(user, guest),
     db.prepare('UPDATE collab_actions SET assigner_id = ? WHERE assigner_id = ?').bind(user, guest),

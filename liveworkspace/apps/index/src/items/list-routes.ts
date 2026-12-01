@@ -17,6 +17,7 @@ import {
   NEWEST_MAX,
   LIST_LIMIT_MAX,
   ITEM_VIEWS,
+  isLiveNowWindow,
 } from '@liveworkspace/index-client';
 import { type Person, personalScope, teamScope, ownScopes } from '../auth';
 import { isId, parseLimit, decodeCursor } from '../codec';
@@ -169,6 +170,15 @@ export async function parseListSpec(
     const n = Number(newest);
     if (!Number.isInteger(n) || n < 1 || n > NEWEST_MAX) return badRequest('invalid_query');
     spec.newest = n;
+  }
+  // Home's dashboard, beside the first page (home-dash.ts): Live Now over the last 10 or 60 minutes. A person's Home,
+  // not the mirror's or the export's to ask.
+  const dash = params.get('dash');
+  if (dash !== null) {
+    if (person.drive || person.export) return badRequest('invalid_query');
+    const n = Number(dash);
+    if (!isLiveNowWindow(n)) return badRequest('invalid_dash');
+    spec.dash = n;
   }
   return spec;
 }
