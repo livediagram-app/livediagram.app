@@ -37,6 +37,16 @@ function idbRequest<T>(req: IDBRequest<T>): Promise<T> {
   });
 }
 
+// Settles when the transaction commits. A write answers only then, not when its request succeeds: a browser refuses a
+// write past its storage quota at commit (Chromium aborts the transaction with QuotaExceededError after the put's
+// success), and Take Offline deletes the server copy on that answer.
+function committed(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
+  });
+}
+
 // How long opening the store may take (docs/specs/007-editor/load-recovery.md "The load always ends").
 // Every document load asks the store first, so a browser whose IndexedDB never answers `open` used to
 // hold the load on the opening screen forever. Shared with the browser checks' probe so the
@@ -97,8 +107,9 @@ async function run<T>(
 ): Promise<T> {
   const db = await openOfflineDb();
   try {
-    const store = db.transaction(STORE, mode).objectStore(STORE);
-    return await idbRequest(op(store));
+    const tx = db.transaction(STORE, mode);
+    const [result] = await Promise.all([idbRequest(op(tx.objectStore(STORE))), committed(tx)]);
+    return result;
   } finally {
     db.close();
   }
