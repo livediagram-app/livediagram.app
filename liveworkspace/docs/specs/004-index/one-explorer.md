@@ -136,6 +136,14 @@ registers it in the index in one step, then opens it.
 An empty folder says "Add a <kind> or a subfolder", so its New is a menu of both, New <Kind> (each app's kind in no
 app) and **New Subfolder**, as the header's Create is; elsewhere the empty state's New makes the kind alone.
 
+#### The way back
+
+A page below another (a folder, Recent, Trash, a space's Library) leads its title with **Back**, the back bar's
+chevron (`BackChevron`, back-bar.md "The header chevron"), and has no breadcrumb row (owner, 2026-12-01). Back returns
+to wherever the person came from, the browser's Back, while there is somewhere behind (a page of this site, or one that
+linked here); a page opened fresh steps up to the level above instead. A top level (Home, My Work, a team's page) has
+none. The editor's side panel keeps its back bar.
+
 #### The page's width
 
 The Explorer is an app, not a reading page, so it fills the window at every width (Work Tracker 1568): no centred
@@ -642,8 +650,7 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   with "Moved “X” to Y." and an Undo; onto an account folder, My Work or a team it asks to Sync, as before. Folders
   are not moved by dragging, as in My Work.
 - **The view.** `/explorer/offline` is Offline's root, `/explorer/offline?folder=<id>` one of its folders (an
-  unknown id shows the root). The header names it (Offline, or the folder's name) with the back bar to the
-  level above (Offline > Folder > Subfolder, as My Work's), **New Folder**, and the help. The folders show
+  unknown id shows the root). The header names it (Offline, or the folder's name) after the header's Back (below), **New Folder**, and the help. The folders show
   first, as folder cards (My Work's card: up to four of its items' local pictures, or the folder glyph while it
   holds none, its name, its count of folders and items, its ⋯), sorted by name; then
   the items as rows, newest change first. The lens narrows both at that level (a folder by its name, an item as

@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { forgetPlanQueues, planQueue, subscribeHeldReview } from '@/lib/offline-queue/plan-queue';
 import type { HeldWhy } from '@/lib/offline-queue/removal-held';
+import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { HeldRemovalsBanner } from './HeldRemovalsBanner';
 
 // docs/specs/007-editor/offline-changes.md "Held for review": the Needs Review banner.
@@ -121,5 +122,43 @@ describe('HeldRemovalsBanner', () => {
     expect(cls).not.toContain('rounded-full');
     const keep = screen.getByRole('button', { name: 'Keep Cards' }).className.split(' ');
     expect(keep).toEqual(expect.arrayContaining(['flex-1', 'min-h-10', 'sm:flex-none']));
+  });
+
+  // A modal for the keyboard too: focus moves in, Tab stays in, the board's shortcuts wait, and focus comes back.
+  it('takes focus as it comes, keeps Tab inside, quiets the editor behind it and hands focus back', () => {
+    // jsdom has no layout, so every element reads offsetParent null; give each one so it counts as visible.
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetParent');
+    Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+      configurable: true,
+      get() {
+        return document.body;
+      },
+    });
+    try {
+      const board = document.createElement('button');
+      board.textContent = 'A card on the board';
+      document.body.appendChild(board);
+      board.focus();
+      render(<HeldRemovalsBanner readOnly={false} />);
+      expect(anyModalOpen()).toBe(false);
+      act(() => hold(3));
+      const dialog = screen.getByRole('dialog', { name: '3 cards were about to be removed' });
+      expect(document.activeElement).toBe(dialog);
+      expect(anyModalOpen()).toBe(true);
+      const keep = screen.getByRole('button', { name: 'Keep Cards' });
+      const show = screen.getByRole('button', { name: /Show the 3 cards/ });
+      keep.focus();
+      fireEvent.keyDown(keep, { key: 'Tab' });
+      expect(document.activeElement).toBe(show);
+      fireEvent.keyDown(show, { key: 'Tab', shiftKey: true });
+      expect(document.activeElement).toBe(keep);
+      fireEvent.click(keep);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(anyModalOpen()).toBe(false);
+      expect(document.activeElement).toBe(board);
+      board.remove();
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'offsetParent', original);
+    }
   });
 });

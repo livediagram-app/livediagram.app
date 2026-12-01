@@ -1,8 +1,9 @@
 'use client';
 
-import { useId, useMemo, useState, useSyncExternalStore } from 'react';
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { lucidePause } from '@liveworkspace/icons/lucide';
-import { Button, ChevronDownIcon, Portal, lucideGlyph } from '@liveworkspace/ui';
+import { Button, ChevronDownIcon, Portal, lucideGlyph, useFocusTrap } from '@liveworkspace/ui';
+import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
 import { useToast } from '@/hooks/ui/useToast';
 import {
   confirmHeldChanges,
@@ -46,6 +47,11 @@ function HeldCard({ held }: { held: number }) {
   const listId = useId();
   // Read again only when the count changes (a hold, a keep, a confirm): O(queue), never on the write path.
   const groups = useMemo(() => (held > 0 ? heldGroups() : []), [held]);
+  // A modal: focus moves to it and Tab stays in it, handed back as it leaves, and the editor's shortcuts go quiet
+  // behind it, so a Delete pressed while it waits never takes more cards off the board.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, true, 'container');
+  useModalGuard(true);
   return (
     <Portal>
       {/* A modal in the middle of the screen over a dim scrim, so the board never moves for it (owner, 2026-11-16); on
@@ -55,11 +61,13 @@ function HeldCard({ held }: { held: number }) {
         className="fixed inset-0 z-[var(--z-toast)] bg-slate-900/40 backdrop-blur-sm motion-safe:animate-fade-in dark:bg-slate-950/60"
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
         data-held-removals=""
-        className="fixed left-1/2 top-1/2 z-[var(--z-toast)] w-[34rem] -translate-x-1/2 -translate-y-1/2 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+        className="fixed left-1/2 top-1/2 z-[var(--z-toast)] w-[34rem] -translate-x-1/2 -translate-y-1/2 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xl outline-none dark:border-slate-700 dark:bg-slate-900"
       >
         <section
           aria-labelledby={titleId}

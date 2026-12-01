@@ -176,9 +176,9 @@ describe("a team's Image Gallery", () => {
     const gallery = galleryHost([image(1)], { canDelete: () => false });
     page({ kind: 'gallery', team: 't1' }, (team) => (team ? { gallery } : {}));
     expect(await screen.findByText('photo-1.png')).toBeTruthy();
-    expect(
-      within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByText('Design Team'),
-    ).toBeTruthy();
+    // The header leads with Back (to the team's page when nothing lies behind); no breadcrumb row.
+    expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete photo-1.png' })).toBeNull();
   });
 

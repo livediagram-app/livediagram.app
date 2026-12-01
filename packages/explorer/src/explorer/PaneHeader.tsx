@@ -1,6 +1,6 @@
 'use client';
 
-// The pane header (livediagram's PaneHeader): the title and the breadcrumb (the shared back bar) on the left; on the right the
+// The pane header (livediagram's PaneHeader): Back (the back bar's chevron, where there is a level above) and the title on the left; on the right the
 // section's own actions, the This app / All filter, the List / Card / Details toggle, Help (where the host
 // has an article for the view), and Create (New <kind> and New Folder as two tiles in one menu where both
 // apply, else the one button). A phone's one-row toolbar (`phoneRow`, a team's Library; Work Tracker 1516): the scope
@@ -10,7 +10,7 @@
 import type { App } from '@liveworkspace/index-client';
 import { possessive } from '@liveworkspace/sites';
 import { useState, type ReactNode } from 'react';
-import { AppScopeToggle, BackBar, Button } from '@liveworkspace/ui';
+import { AppScopeToggle, BackChevron, Button } from '@liveworkspace/ui';
 import { PortalMenu } from '../ui/Menu';
 import {
   CaretDownIcon,
@@ -24,6 +24,7 @@ import {
 import { siteOf } from '../words';
 import { useExplorer } from './context';
 import { HelpButton } from './HomeHero';
+import { goBack } from './go-back';
 import { ChoiceTile, NewChoices } from './NewChoices';
 import { useHostExtras } from './host';
 import { useExtras, type ViewModeTelemetry } from './extras';
@@ -56,6 +57,8 @@ export function PaneHeader({
   title?: string;
   /** What stands right after the heading (My Work's Pro badge, subscription.md "A team's page in the Explorer"). */
   titleAfter?: ReactNode;
+  /** Where the pane sits, root first. With a level above, the header leads with Back (goBack): to wherever the person
+   *  came from, or that level when nothing lies behind. */
   crumbs?: Crumb[];
   // New: the host app's kind, or `app`'s when New offers a choice (createChoices).
   onCreateItem?: (app?: App) => void;
@@ -80,6 +83,8 @@ export function PaneHeader({
   const [createButton, setCreateButton] = useState<HTMLButtonElement | null>(null);
   const phone = useIsPhone();
   const row = phoneRow && phone;
+  // The level above the open one, Back's target when nothing lies behind in the browser.
+  const up = crumbs.length >= 2 ? crumbs[crumbs.length - 2]! : null;
   // Every app's New (and New Folder) in one menu while the list mixes every app.
   const choices = onCreateItem ? createChoices : null;
   const both = Boolean(onCreateItem && onCreateFolder) || Boolean(choices);
@@ -121,7 +126,13 @@ export function PaneHeader({
         </Button>
       ) : null}
       {createOpen && both ? (
-        <PortalMenu anchor={createButton} onClose={() => setCreateOpen(false)} label="Create">
+        <PortalMenu
+          anchor={createButton}
+          onClose={() => setCreateOpen(false)}
+          label="Create"
+          // Every app's tile, two across: the wide menu keeps "New Knowledgebase" on one line.
+          wide={Boolean(choices)}
+        >
           {choices ? (
             <NewChoices
               apps={choices}
@@ -183,6 +194,15 @@ export function PaneHeader({
     <div className="mb-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-[10rem] flex-1 items-center gap-2">
+          {up ? (
+            <HoverCard
+              title="Back"
+              description="Returns to where you came from, or to the level above."
+              className="mr-0.5 shrink-0"
+            >
+              <BackChevron label="Back" onClick={() => goBack(up.onClick)} />
+            </HoverCard>
+          ) : null}
           {title !== undefined ? (
             <>
               <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
@@ -204,18 +224,6 @@ export function PaneHeader({
           {create}
         </div>
       </div>
-      {crumbs.length >= 2 ? (
-        // The shared back bar (docs/specs/004-interface-design/back-bar.md): the level above as where Back goes,
-        // the open one as its chip.
-        <nav aria-label="Breadcrumb">
-          <BackBar
-            label={crumbs[crumbs.length - 2]!.name}
-            current={crumbs[crumbs.length - 1]!.name}
-            onClick={crumbs[crumbs.length - 2]!.onClick}
-            gap="tight"
-          />
-        </nav>
-      ) : null}
     </div>
   );
 }

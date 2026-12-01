@@ -4,6 +4,7 @@ import {
   type CommentListStatus,
   type DocumentCommentThread,
 } from '@livediagram/api-schema';
+import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import {
   cleanReactions,
   commentWithReactions,
@@ -67,7 +68,7 @@ function mapThread(el: Element, fn: (thread: CommentThread) => CommentThread | u
 export function rewriteCommentAuthors(
   nextElements: Element[],
   prevElements: Element[],
-  writer: CommentWriter,
+  writer: CommentWriter & { agent?: AgentCommentStamp | null },
   roomAuthors: ReadonlyMap<string, { authorName: string; authorColor: string }> = new Map(),
 ): Element[] {
   // Index existing comments by id so the lookup per new comment is
@@ -192,6 +193,8 @@ export function rewriteCommentAuthors(
           authorColor: writer.color ?? claimedColor(fresh.authorColor),
           authorId: writer.id,
           ...withMentions,
+          // An agent's changeset stamps its new comments as a comment route does (inbox-reading.md "AI comments").
+          ...(writer.agent ?? {}),
         };
       });
       // Reactions (docs/specs/012-collaboration/comment-reactions.md) are public and an Editor's save may carry

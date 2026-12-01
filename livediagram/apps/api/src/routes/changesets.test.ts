@@ -823,3 +823,47 @@ describe('agent presence after a read (docs/specs/024-agents/agent-presence.md "
     });
   });
 });
+
+// liveworkspace/docs/specs/004-index/inbox-reading.md "AI comments": a whole-tab replace can carry a new comment, and
+// an agent's is stamped as its comment route stamps one, never stored as the person's own words.
+describe("a changeset's new comments", () => {
+  const withComment = (id: string) => ({
+    ...box('a'),
+    commentThread: {
+      comments: [{ id, text: 'Check this', createdAt: 1, authorName: 'X', authorColor: '#000000' }],
+    },
+  });
+  const commentOf = (db: SqliteD1) =>
+    (stored(db).find((e) => e.id === 'a') as { commentThread?: { comments: object[] } })
+      .commentThread!.comments[0];
+
+  it("are marked AI with the agent's name and token for an agent", async () => {
+    quiet();
+    const { db } = await setUp();
+    const body = { replace: { elements: [withComment('c1'), box('b', 'b', 200)] } };
+    const res = await submit(db, body, {
+      token: true,
+      headers: { 'X-Livediagram-Client': 'mcp', 'X-Livediagram-Agent': 'Claude' },
+    });
+    expect(res.status).toBe(200);
+    expect(commentOf(db)).toMatchObject({
+      text: 'Check this',
+      authorName: 'Webber',
+      authorId: OWNER,
+      tokenId: 'tok_1',
+      ai: true,
+      agent: 'Claude',
+    });
+  });
+
+  it("stay a person's own for a person", async () => {
+    quiet();
+    const { db } = await setUp();
+    const body = { replace: { elements: [withComment('c2'), box('b', 'b', 200)] } };
+    expect((await submit(db, body, {})).status).toBe(200);
+    const comment = commentOf(db);
+    expect(comment).toMatchObject({ authorId: OWNER });
+    expect(comment).not.toHaveProperty('ai');
+    expect(comment).not.toHaveProperty('tokenId');
+  });
+});

@@ -410,6 +410,7 @@ export function ShareDialog({
                       key={link.code}
                       link={link}
                       legacy={legacy(link)}
+                      community={link.public}
                       url={url}
                       now={now}
                       copied={copiedCode === link.code}
@@ -441,7 +442,8 @@ export function ShareDialog({
                         })
                       }
                       onRescope={
-                        multiTab
+                        // A Community post's link opens what the post shows; the post picks that, not the pass.
+                        multiTab && !link.public
                           ? (tabId) =>
                               void share.update(link.code, { tabId }).then((ok) => {
                                 if (ok) onTelemetry?.('Shared', 'Rescoped');
@@ -471,6 +473,7 @@ export function ShareDialog({
                     key={link.code}
                     link={link}
                     legacy={legacy(link)}
+                    community={link.public}
                     url={shareUrl(link, item)}
                     busy={share.busy}
                     onExtend={() =>

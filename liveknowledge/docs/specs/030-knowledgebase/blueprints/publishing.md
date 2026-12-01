@@ -228,7 +228,9 @@ img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`, wi
 nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 - **P23** Search is limited per visitor's network on `SEARCH_RATE_LIMITER` (`kb:<network>`); over it
   `429` with `Retry-After: 60`. A query is cut to `SEARCH_MAX_QUERY_CHARS` and made safe by `searchTerms` and
-  `ftsExpression`, so nothing typed is read as an FTS operator.
+  `ftsExpression`, so nothing typed is read as an FTS operator. Words without spaces (`needsTextScan`) are looked for in
+  `published_pages` (`instr` over the lowered title and text, every word needed, in page order) and the snippet is
+  `snippetAround`'s.
 - The router forwards `/kb/*` to the api as it is; no cookie or Authorization header is read by the public site.
 - **P35 A picture's fetch** (`/kb/<site>/media/<id>`): the site is resolved by the registry (P7; a moved site
   redirects to the same picture at its new address); its knowledgebase refreshes (P10) and answers `media` only when

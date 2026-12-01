@@ -26,6 +26,9 @@ to bring people into a meeting, where everyone should be able to speak and use t
   platform's per-app table (`APP_LINK_LEVELS`, `APP_DEFAULT_LINK_LEVEL`,
   [Sharing and access](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md#sharing-and-access)),
   so the other products keep all three and Editor to start.
+- **A Community post's link is not a Viewer pass.** Publishing a space to the Community makes its public link, which
+  is always `view` (outside the table above). The Share dialog shows it as a "Community Post" pass, never "Viewer" or
+  "Viewer (Legacy)", with no Revoke: unpublishing the post ends it.
 - **The api refuses a new Viewer link** rather than quietly making a Participant one: `POST
 /api/documents/:id/share {role: "view"}` answers 400 `level_not_offered`, and the index does the same for a
   link made straight on it. A script or an agent that asks for a look-only link learns that livehuddle has none,

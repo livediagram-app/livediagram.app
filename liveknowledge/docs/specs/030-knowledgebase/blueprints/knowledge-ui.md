@@ -432,7 +432,7 @@ Derived from [Search and Ask](../search-and-ask.md) "Search".
   and tinted for 1.6 s (`article-search-hit`, a steady tint with no animation: the motion budget allows none that long).
 - **Offline** (`searchLoadedPages`): the same group over the pages this editor holds, with the room's own
   passages (`pagePassages`) and words (`searchTerms`): every word must be in the title or in one passage, titles
-  first, 20 at most, the matched words marked the same way. No ranking beyond that order, and a page whose writing
+  first, 20 at most, the matched words marked the same way (`markTerms`, `snippetAround` from the package). No ranking beyond that order, and a page whose writing
   this browser has not loaded is found by its title alone.
 - Every role searches; the group and its doors are given no role.
 
