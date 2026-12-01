@@ -122,7 +122,7 @@ import { googleFontsHref } from '@liveworkspace/model-core/fonts';
 import { boundsOfPoints, type Point } from '@liveworkspace/model-core/geometry-primitives';
 import { borderedRect } from '@liveworkspace/element-model/svg-render-border';
 import { resolveStockColours } from './stock-colours';
-import { rotationOf } from './rotation';
+import { drawnBounds, rotationOf, supportsRotation } from './rotation';
 
 // Bounding box of the visible content: boxed elements via their rectangle, a stored arrow via its line and
 // placeholder card (./retired-arrow). Empty / degenerate tabs default to a page.
@@ -136,7 +136,12 @@ export function contentBounds(elements: Element[]): { x: number; y: number; w: n
       const b = retiredArrowBounds(el, index);
       points.push({ x: b.x, y: b.y }, { x: b.x + b.width, y: b.y + b.height });
     } else {
-      points.push({ x: el.x, y: el.y }, { x: el.x + el.width, y: el.y + el.height });
+      // A turned element by its drawn corners (as livediagram, export-fidelity "The picture is sized to what is
+      // drawn"): its unturned box left a rotated one cut off at the picture's edge.
+      const box = supportsRotation(el)
+        ? drawnBounds(el)
+        : { x: el.x, y: el.y, width: el.width, height: el.height };
+      points.push({ x: box.x, y: box.y }, { x: box.x + box.width, y: box.y + box.height });
     }
   }
   const b = boundsOfPoints(points);

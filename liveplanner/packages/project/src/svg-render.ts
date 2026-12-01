@@ -110,7 +110,11 @@ import { themeChartPalette } from '@liveworkspace/element-model/theme-presets';
 import { resolvedAccentEdge } from '@liveworkspace/element-model/accent-edge';
 import { isPointerNote, pointerTipOf } from '@liveworkspace/element-model/pointer-note';
 import { isPersonNode } from '@liveworkspace/element-model/person-node';
-import { rotationOf } from '@liveworkspace/element-model/rotation';
+import {
+  drawnBounds,
+  rotationOf,
+  supportsRotation,
+} from '@liveworkspace/element-model/rotation';
 import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import { svgBoxed } from './svg-render-boxed';
 
@@ -134,7 +138,12 @@ export function contentBounds(
         );
       }
     } else {
-      points.push({ x: el.x, y: el.y }, { x: el.x + el.width, y: el.y + el.height });
+      // A turned element by its drawn corners (as livediagram, export-fidelity "The picture is sized to what is
+      // drawn"): its unturned box left a rotated one cut off at the picture's edge.
+      const box = supportsRotation(el)
+        ? drawnBounds(el)
+        : { x: el.x, y: el.y, width: el.width, height: el.height };
+      points.push({ x: box.x, y: box.y }, { x: box.x + box.width, y: box.y + box.height });
       // A pointer note's tip can sit well outside its box (docs/specs/009-elements/pointer-note.md).
       if (isPointerNote(el)) {
         const t = pointerTipOf(el);
