@@ -68,6 +68,16 @@ const isControl = (ch: string) => {
 
 const refuse = (code: AgentPresenceRequestCode) => ({ ok: false as const, code });
 
+/** A status line cut to AGENT_PRESENCE_STATUS_MAX code points, the unit the request rule counts: a status the api
+ * took arrives whole, and an over-long one from a misbehaving room is never cut through an emoji. */
+export function cutAgentStatus(status: string): string {
+  if (status.length <= AGENT_PRESENCE_STATUS_MAX) return status;
+  const points = [...status];
+  return points.length <= AGENT_PRESENCE_STATUS_MAX
+    ? status
+    : points.slice(0, AGENT_PRESENCE_STATUS_MAX).join('');
+}
+
 // Every limit refuses rather than cuts (PR6); unknown fields are ignored.
 export function parseAgentPresenceRequest(
   body: unknown,
