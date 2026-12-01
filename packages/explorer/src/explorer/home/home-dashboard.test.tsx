@@ -1,0 +1,360 @@
+// Home's dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "Home"): Continue, Pinned and the movable
+// widgets from one items read; pins from a card, a menu and the full dialog; Edit Layout saved to the account or, for
+// a guest, this browser; the Inbox widget's rows; each item once.
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  IndexError,
+  type InboxAction,
+  type Item,
+  type LiveNowItem,
+} from '@liveworkspace/index-client';
+import { createFakeIndex, madeLater, makeItem } from '../../test/fakeClient';
+import { Explorer, type ExplorerProps } from '../Explorer';
+import { HOME_LAYOUT_KEY } from './useHomeLayout';
+
+const NOW = Date.now();
+const MIN = 60_000;
+
+/** Ten opened, the first the latest; every one under 1 hour ago. */
+const opened = (count = 10, over: (i: number) => Partial<Item> = () => ({})) =>
+  Array.from({ length: count }, (_, k) =>
+    makeItem(k + 1, { title: `Plan ${k + 1}`, lastOpenedAt: NOW - (k + 1) * MIN, ...over(k + 1) }),
+  );
+
+// The pane's width decides the layout; jsdom has none, so every box answers a laptop's.
+beforeEach(() => {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+    width: 1366,
+    height: 900,
+    top: 0,
+    left: 0,
+    right: 1366,
+    bottom: 900,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  } as DOMRect);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+function home(
+  index = createFakeIndex({ items: [...opened(), ...madeLater()] }),
+  over: Partial<ExplorerProps> = {},
+) {
+  const onNavigate = vi.fn();
+  render(
+    <Explorer
+      app="liveplanner"
+      client={index.client}
+      view={{ kind: 'home' }}
+      onNavigate={onNavigate}
+      itemHref={(i) => `/p/${i.id}`}
+      onCreate={vi.fn()}
+      viewerId="user_me"
+      heroHidden
+      {...over}
+    />,
+  );
+  return { index, onNavigate };
+}
+
+const section = (id: string) => document.querySelector<HTMLElement>(`[data-home-section="${id}"]`);
+const pinnedTiles = () =>
+  [...document.querySelectorAll('[data-pin-tile]')].map((t) => t.getAttribute('data-pin-tile'));
+const columns = () =>
+  Object.fromEntries(
+    [...document.querySelectorAll<HTMLElement>('[data-home-column]')].map((c) => [
+      c.dataset.homeColumn,
+      [...c.querySelectorAll<HTMLElement>(':scope > [data-widget]')].map((w) => w.dataset.widget),
+    ]),
+  );
+
+describe('Continue and each item once', () => {
+  it('continues the latest and keeps it out of every widget below', async () => {
+    const { index } = home();
+    await waitFor(() => expect(section('continue')?.textContent).toContain('Plan 1'));
+    await waitFor(() => expect(section('recent')?.querySelector('[data-item-card]')).toBeTruthy());
+    const ids = [...document.querySelectorAll('[data-home-dashboard] [data-item-card]')].map((c) =>
+      c.getAttribute('data-item-card'),
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(section('recent')!.querySelector('[data-item-card="item-1"]')).toBeNull();
+    // One items read, carrying the dashboard.
+    expect(index.count('listItems')).toBe(1);
+    expect(index.calls.find((c) => c.method === 'listItems')!.args[0]).toMatchObject({ dash: 10 });
+  });
+
+  it('leaves Continue out with nothing but pins to show', async () => {
+    home(createFakeIndex({ items: opened(1), pins: ['item-1'] }));
+    await waitFor(() => expect(pinnedTiles()).toEqual(['item-1']));
+    expect(section('continue')).toBeNull();
+  });
+
+  it('says what went wrong and reads again on Try Again', async () => {
+    const index = createFakeIndex({ items: opened() });
+    index.fail.set('listItems', new IndexError(500, 'boom'));
+    home(index);
+    const retry = await screen.findByRole('button', { name: 'Try Again' });
+    index.fail.delete('listItems');
+    fireEvent.click(retry);
+    await waitFor(() => expect(section('continue')?.textContent).toContain('Plan 1'));
+  });
+});
+
+describe('Pinned', () => {
+  it('pins from a card’s pin button and unpins from its tile', async () => {
+    const { index } = home();
+    const pin = await screen.findByRole('button', { name: 'Pin Plan 5' });
+    fireEvent.click(pin);
+    await waitFor(() => expect(pinnedTiles()).toEqual(['item-5']));
+    expect(index.pins).toEqual(['item-5']);
+    fireEvent.click(await screen.findByRole('button', { name: 'Unpin Plan 5' }));
+    await waitFor(() => expect(pinnedTiles()).toEqual([]));
+    expect(index.pins).toEqual([]);
+  });
+
+  it('pins an item the person only views, from its menu', async () => {
+    const { index } = home(
+      createFakeIndex({ items: opened(10, (i) => (i === 5 ? { access: 'view' } : {})) }),
+    );
+    const card = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-item-card="item-5"]');
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    fireEvent.contextMenu(card.querySelector('a') ?? card);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Pin to Home' }));
+    await waitFor(() => expect(index.pins).toEqual(['item-5']));
+  });
+
+  it('asks which to replace past six, and replaces only what was chosen', async () => {
+    const items = opened(12);
+    const { index } = home(createFakeIndex({ items, pins: items.slice(5, 11).map((i) => i.id) }));
+    await waitFor(() => expect(pinnedTiles()).toHaveLength(6));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin Plan 5' }));
+    const dialog = await screen.findByRole('dialog', { name: /Pinned is Full/ });
+    // Cancel keeps all six.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(index.pins).toHaveLength(6);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pin Plan 5' }));
+    const again = await screen.findByRole('dialog', { name: /Pinned is Full/ });
+    expect(within(again).getByRole('button', { name: 'Choose a Pin to Replace' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    fireEvent.click(within(again).getByRole('radio', { name: /Plan 8/ }));
+    fireEvent.click(await within(again).findByRole('button', { name: 'Replace Plan 8' }));
+    await waitFor(() => expect(index.pins).toContain('item-5'));
+    expect(index.pins).not.toContain('item-8');
+    expect(index.pins).toHaveLength(6);
+  });
+
+  it('opens the dialog when the index says Pinned is full', async () => {
+    // Another tab filled it: this page still counts five.
+    const items = opened(12);
+    const index = createFakeIndex({ items, pins: items.slice(5, 10).map((i) => i.id) });
+    home(index);
+    await waitFor(() => expect(pinnedTiles()).toHaveLength(5));
+    index.pins.push('item-12');
+    fireEvent.click(await screen.findByRole('button', { name: 'Pin Plan 5' }));
+    expect(await screen.findByRole('dialog', { name: /Pinned is Full/ })).toBeTruthy();
+    await waitFor(() => expect(pinnedTiles()).not.toContain('item-5'));
+  });
+
+  it('reorders with Move Later and saves the order on Done', async () => {
+    const items = opened(12);
+    const { index } = home(createFakeIndex({ items, pins: ['item-8', 'item-9', 'item-10'] }));
+    await waitFor(() => expect(pinnedTiles()).toEqual(['item-8', 'item-9', 'item-10']));
+    fireEvent.click(screen.getByRole('button', { name: 'Reorder' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Move Plan 8 Later' }));
+    await waitFor(() => expect(pinnedTiles()).toEqual(['item-9', 'item-8', 'item-10']));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(index.pins).toEqual(['item-9', 'item-8', 'item-10']));
+  });
+});
+
+describe('Edit Layout', () => {
+  it('moves widgets with its buttons and saves to the account on Done', async () => {
+    const { index } = home();
+    await waitFor(() =>
+      expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
+    expect(
+      (await screen.findByRole('button', { name: 'Move Inbox Up' })).hasAttribute('disabled'),
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Move Most Used Up' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move Inbox to Main' }));
+    await waitFor(() =>
+      expect(columns()).toEqual({ main: ['recent', 'inbox'], side: ['used', 'live'] }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() =>
+      expect(index.home.layout).toEqual({ main: ['recent', 'inbox'], side: ['used', 'live'] }),
+    );
+    expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeNull();
+  });
+
+  it('puts the default back with Reset, and Escape leaves the saved one as it was', async () => {
+    const { index } = home(
+      createFakeIndex({
+        items: opened(),
+        layout: { main: ['used'], side: ['recent', 'inbox', 'live'] },
+      }),
+    );
+    await waitFor(() => expect(columns().main).toEqual(['used']));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Move Most Used to Side' }));
+    await waitFor(() => expect(columns().main).toEqual([]));
+    // An empty column still takes a drop.
+    expect(document.querySelector('[data-home-column="main"]')!.textContent).toMatch(/Drop|Move/);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(columns().main).toEqual(['used']));
+    expect(index.count('saveHomeLayout')).toBe(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reset' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(index.count('resetHomeLayout')).toBe(1));
+    expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] });
+  });
+
+  it('keeps a guest’s layout in this browser', async () => {
+    const { index } = home(undefined, { signedIn: false });
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Move Recent to Side' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeTruthy());
+    expect(JSON.parse(localStorage.getItem(HOME_LAYOUT_KEY)!).side).toContain('recent');
+    expect(index.count('saveHomeLayout')).toBe(0);
+  });
+});
+
+describe('the widgets', () => {
+  const action = (patch: Partial<InboxAction> = {}): InboxAction => ({
+    app: 'liveplanner',
+    itemId: 'item-1',
+    itemTitle: 'Plan 1',
+    itemTeamId: null,
+    tabId: 'tab-1',
+    tabName: 'Roadmap',
+    elementId: 'el-1',
+    actionId: 'a1',
+    elementLabel: 'Kick-off',
+    name: 'Book the room',
+    description: '',
+    status: 'open',
+    assigneeId: 'user_me',
+    assigneeName: 'Me',
+    assignerId: 'user_sam',
+    assignerName: 'Sam Lee',
+    teamId: null,
+    card: null,
+    createdAt: 1,
+    updatedAt: NOW - 5 * MIN,
+    ...patch,
+  });
+
+  it('opens the Inbox at a row of the Inbox widget', async () => {
+    const index = createFakeIndex({ items: opened() });
+    index.inbox.actions.push(action());
+    const { onNavigate } = home(index);
+    const widget = await waitFor(() => {
+      const el = section('inbox');
+      expect(el?.textContent).toContain('Book the room');
+      return el!;
+    });
+    fireEvent.click(within(widget).getByText(/Book the room/));
+    await waitFor(() =>
+      expect(onNavigate).toHaveBeenCalledWith({ kind: 'inbox' }, expect.anything()),
+    );
+  });
+
+  it('has no Inbox widget in an app without one', async () => {
+    home(createFakeIndex({ items: opened().map((i) => ({ ...i, app: 'livehuddle' as const })) }), {
+      app: 'livehuddle',
+    });
+    await waitFor(() => expect(section('recent') ?? section('continue')).toBeTruthy());
+    expect(document.querySelector('[data-widget="inbox"]')).toBeNull();
+  });
+});
+
+describe('Live Now and Most Used', () => {
+  const live = (i: number, over: Partial<LiveNowItem> = {}): LiveNowItem => ({
+    item: makeItem(i, { title: `Plan ${i}` }),
+    editedAt: NOW - 2 * MIN,
+    editor: { id: 'user_sam', name: 'Sam Lee' },
+    call: null,
+    ...over,
+  });
+
+  it('lists who edited what, the person as You, a call by who is in it; the window reads again', async () => {
+    const index = createFakeIndex({
+      items: opened(),
+      live: [
+        live(20),
+        live(21, { editor: { id: 'user_me', name: 'Me' } }),
+        live(22, { call: { people: 2, names: ['Ada', 'Bo'], link: '/call' } }),
+      ],
+    });
+    home(index);
+    const widget = await waitFor(() => {
+      const el = section('live-now');
+      expect(el?.textContent).toContain('Plan 20');
+      return el!;
+    });
+    expect(widget.textContent).toMatch(/Sam Lee edited/);
+    expect(widget.textContent).toMatch(/You edited/);
+    expect(widget.textContent).toMatch(/in the call/);
+    fireEvent.click(within(widget).getByRole('button', { name: /^1 hour/ }));
+    await waitFor(() =>
+      expect(index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0]).toMatchObject({
+        dash: 60,
+      }),
+    );
+  });
+
+  it('marks a live pin, and says so when nothing is live', async () => {
+    const index = createFakeIndex({
+      items: opened(12),
+      pins: ['item-9'],
+      calls: { 'item-9': { people: 1, names: ['Ada'], link: '/call' } },
+    });
+    home(index);
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-pin-tile="item-9"] [data-live-mark="call"]'),
+      ).toBeTruthy(),
+    );
+    expect(section('live-now')?.textContent).toMatch(/Nothing else edited in the last 10 minutes/);
+  });
+
+  it('ranks the most used with their opens, wide in the main column', async () => {
+    const used = (i: number, opens: number) =>
+      makeItem(i, {
+        title: `Plan ${i}`,
+        lastOpenedAt: NOW - 3 * 86_400_000 - i,
+        useOpens: opens,
+        useDays: 3,
+      });
+    home(
+      createFakeIndex({
+        items: [...opened(4), used(30, 20), used(31, 9)],
+        layout: { main: ['used', 'recent'], side: ['inbox', 'live'] },
+      }),
+    );
+    const widget = await waitFor(() => {
+      const el = section('most-used');
+      expect(el?.textContent).toContain('Plan 30');
+      return el!;
+    });
+    expect(widget.textContent).toMatch(/20 opens/);
+    expect(widget.querySelector('ol')!.className).toContain('grid-cols-2');
+  });
+});

@@ -18,6 +18,7 @@ import type { App, IndexClient, Item } from '@liveworkspace/index-client';
 import { createItemOverlay, type ItemOverlay } from '../data/overlay';
 import { useFolderStore, type FolderStore } from '../data/useFolders';
 import { DragProvider } from '../drag/store';
+import { PinsProvider } from './home/pins';
 import type { ThisBrowserItem } from '../this-browser';
 import {
   useItemActions,
@@ -542,7 +543,9 @@ export function ExplorerProvider({
   );
   return (
     <Ctx.Provider value={value}>
-      <DragProvider>{children}</DragProvider>
+      <PinsProvider client={client} toast={toast}>
+        <DragProvider>{children}</DragProvider>
+      </PinsProvider>
     </Ctx.Provider>
   );
 }

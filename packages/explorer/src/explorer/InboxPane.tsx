@@ -38,7 +38,7 @@ import {
   INBOX_FILTER_LABEL,
   INBOX_FILTER_TELEMETRY,
   isInboxFilter,
-  ownLatestComment,
+  isEntryUnread,
   shownFilters,
   type InboxBucket,
   type InboxEntry,
@@ -48,8 +48,8 @@ import { useInboxAt, useListedSeen } from './inbox/useInboxArrival';
 import { PaneHeader } from './PaneHeader';
 import { HeaderIconButton } from '../ui/HeaderIconButton';
 import { CheckAllIcon } from '../ui/icons';
-import { isInboxRowUnread, type InboxReadState } from '@liveworkspace/index-client';
 import { readOf } from './inbox/inbox-keys';
+import type { InboxReadState } from '@liveworkspace/index-client';
 import { useNow } from '../time';
 
 export const INBOX_FILTER_KEY = 'liveworkspace:explorer-inbox-filter';
@@ -61,13 +61,7 @@ const INBOX_STACKED_QUERY = '(max-width: 767px)';
 /** How long a row is shown in the pane before it reads as read (inbox-reading.md): a glance on the way past isn't. */
 export const READ_AFTER_MS = 1_000;
 
-const isUnread = (e: InboxEntry, read: InboxReadState | undefined, viewerId: string | null) => {
-  // A thread whose latest comment is the reader's own (a reply sent from here or from its app) has nothing new for them.
-  if ((e.kind === 'Thread' || e.kind === 'CardThread') && ownLatestComment(e.row, viewerId))
-    return false;
-  const { key, at } = readOf(e);
-  return isInboxRowUnread(key, at, read);
-};
+const isUnread = isEntryUnread;
 
 function readFilter(viewerId: string | null): InboxFilter {
   const saved = readStored(filterKey(viewerId));
