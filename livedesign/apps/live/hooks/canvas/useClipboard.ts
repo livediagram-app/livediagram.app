@@ -38,6 +38,8 @@ import {
   type DesignComponent,
   type Element,
   type Tab,
+  isLayerLocked,
+  isLayerVisible,
 } from '@livedesign/design';
 import { registryLookup } from '@/lib/component-registry';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
@@ -73,6 +75,21 @@ function pasteHoldsCanvasContent(data: DataTransfer | null): boolean {
   return (
     parseElementsPayload(text) !== null || inAppCopyIdOf(text) !== null || looksLikeSvgText(text)
   );
+}
+
+// A copy keeps its layer only while that layer is open (docs/specs/006-design/layers.md): one copied from a layer that is
+// now hidden or locked was added where nobody could see or touch it, so it is left without one, and the commit puts
+// it on the active layer like any new element.
+function offShutLayers(copies: Element[], layers: Tab['layers']): Element[] {
+  const shut = new Set(
+    (layers ?? []).filter((l) => !isLayerVisible(l) || isLayerLocked(l)).map((l) => l.id),
+  );
+  if (shut.size === 0) return copies;
+  return copies.map((el) => {
+    if (el.layerId === undefined || !shut.has(el.layerId)) return el;
+    const { layerId: _shut, ...rest } = el;
+    return rest;
+  });
 }
 
 type ImageDescriptor = {
@@ -256,7 +273,8 @@ export function useClipboard(deps: ClipboardDeps) {
     const merged = [...activeTab.elements.filter((el) => !clipIds.has(el.id)), ...copied];
     // An uncopied end stays pinned only to what is on this tab, never to a clipboard element that did not land.
     const onTab = new Set(activeTab.elements.map((el) => el.id));
-    const { newElements } = duplicateElements(merged, clipIds, dx, dy, onTab);
+    const { newElements: copies } = duplicateElements(merged, clipIds, dx, dy, onTab);
+    const newElements = offShutLayers(copies, activeTab.layers);
     if (newElements.length === 0) return;
     commit((els) => [...els, ...newElements]);
     if (newElements.length === 1) {
