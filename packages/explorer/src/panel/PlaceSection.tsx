@@ -26,7 +26,7 @@ export function PlaceSection({
   rootLabel,
   pendingRename,
 }: {
-  section: Exclude<PanelSection, { kind: 'home' } | { kind: 'inbox' } | { kind: 'trash' }>;
+  section: Exclude<PanelSection, { kind: 'home' } | { kind: 'inbox' } | { kind: 'offline' }>;
   folderId: string | null;
   onOpenFolder: (id: string | null) => void;
   currentId: string | null;

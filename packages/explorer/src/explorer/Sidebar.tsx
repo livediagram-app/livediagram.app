@@ -1,19 +1,18 @@
 'use client';
 
 // The Explorer's sidebar (liveplanner's ExplorerSidebar): Overview (Home, Inbox, Shared With Me), Spaces (My Work
-// and its folders, each team and its folders, Offline and its folders while it holds anything), and More (the
-// Library: Recent, the host's Gallery and Shape Libraries, Archived and the Trash; then the
+// and its folders, each team and its folders, Offline and its folders while it holds anything, each space ending in
+// its own Library: its Image Gallery, Shape Libraries, Walkthroughs and Trash), and More (Recent and Archived, then the
 // host's own rows). Rows carry toned
 // tiles and the current row is a raised pill, in the host app's brand colour. The tree reads the folder store, so it
 // costs no request of its own. A space opens and folds only when the person does it; inside an open space the current
-// view's folders open, and the Library for its pages. A folded space holding the current view is drawn current.
+// view's folders open, and its Library for its pages. A folded space holding the current view is drawn current.
 //
 // It is one keyboard tree (sidebar/useTreeNavigation): one tab stop, arrows, Home and End, Left and Right to fold and
 // open, type-ahead. Folder rows and My Work carry a menu (⋯, right-click, Shift+F10) and rename in place.
 import { SpaceProBadge } from '../teams/TeamPlan';
 import {
   useId,
-  useMemo,
   useLayoutEffect,
   useRef,
   useState,
@@ -21,7 +20,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
-import { TRASH_BIN, TRASH_OVER, TRASH_WAITING, useTrashTarget, type DropPlace } from '../drag/drag';
+import type { DropPlace } from '../drag/drag';
 import {
   ClockIcon,
   FolderSolidIcon,
@@ -32,7 +31,6 @@ import {
   PlusIcon,
   ShareIcon,
   TeamIcon,
-  TrashIcon,
   ArchiveIcon,
 } from '../ui/icons';
 import { inboxBadge } from './inbox/inbox-count';
@@ -43,38 +41,34 @@ import { BrowserIcon, useHostExtras } from './host';
 import { ThisBrowserSpaceRow } from './this-browser-space/ThisBrowserSpaceRow';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import {
-  LIBRARY,
   LOCAL_ROW_KEY,
   MY_WORK,
   isSpaceKey,
+  libraryKey,
   rowsAbove,
   teamKey,
   type Expansion,
 } from './sidebar/expansion';
 import { HeaderIconButton } from '../ui/HeaderIconButton';
-import { useDragHoverOpen } from './sidebar/useDragHoverOpen';
 import { useFolderRowMenu, useMyWorkMenu } from './sidebar/rowMenus';
 import { useTreeNavigation } from './sidebar/useTreeNavigation';
 import { useExtras } from './extras';
 import { useTeams } from '../teams/context';
 import { NewTeamDialog } from './lazy-dialogs';
-import { SidebarSignInNudge, teamMemberBadge } from './SidebarSignInNudge';
+import { SidebarSignInNudge } from './SidebarSignInNudge';
 import { MailIcon } from '../ui/library-icons';
-import { useLibraryHost } from '../library/context';
-import { SpaceLibraryRows, spacePagesOf } from './sidebar/SpaceLibraryRows';
+import { librarySpaceOfView, SpaceLibrary, spaceKeyOf } from './sidebar/SpaceLibraryRows';
 import { SIDEBAR_RENAME_FIELD, type SidebarRename, SidebarRow } from './SidebarRow';
 
 export { SIDEBAR_RENAME_FIELD, SidebarRow } from './SidebarRow';
 
-// The Library's pages: opening one unfolds the Library, so the current row is never hidden. A space's Image Gallery,
-// Shape Libraries and Walkthroughs are in its space (one-explorer.md "A space's Library pages").
-const LIBRARY_VIEWS: ReadonlySet<ExplorerView['kind']> = new Set(['recent', 'archived', 'trash']);
-
-/** The rows to open so the current view's own row shows inside its space: the Library for one of its pages, and every
- *  folder down to a folder (rowsAbove). Never a space: a space opens and folds only when the person does it
- *  (one-explorer.md, Work Tracker 1420). Empty for a view with no row inside a folder. */
+/** The rows to open so the current view's own row shows inside its space: the space's Library for one of its pages
+ *  (one-explorer.md "A space's Library"), and every folder down to a folder (rowsAbove). Never a space: a space opens
+ *  and folds only when the person does it (one-explorer.md, Work Tracker 1420). Empty for a view with no row inside
+ *  a space. */
 export function rowsForView(view: ExplorerView, byId: Parameters<typeof rowsAbove>[1]): string[] {
-  if (LIBRARY_VIEWS.has(view.kind)) return [LIBRARY];
+  const library = librarySpaceOfView(view);
+  if (library) return [libraryKey(spaceKeyOf(library))];
   const folder = view.kind === 'folder' ? view.id : view.kind === 'team' ? view.folderId : null;
   return folder ? rowsAbove(folder, byId).filter((key) => !isSpaceKey(key)) : [];
 }
@@ -103,8 +97,8 @@ export function spaceOfView(
   if (view.kind === 'all') return MY_WORK;
   if (view.kind === 'team') return teamKey(view.id);
   if (view.kind === 'offline') return LOCAL_ROW_KEY;
-  if (view.kind === 'gallery' || view.kind === 'shape-libraries' || view.kind === 'walkthroughs')
-    return view.team ? teamKey(view.team) : MY_WORK;
+  const library = librarySpaceOfView(view);
+  if (library) return spaceKeyOf(library);
   if (view.kind === 'folder') return rowsAbove(view.id, byId)[0] ?? null;
   return null;
 }
@@ -113,7 +107,8 @@ const START_FOLDS: ReadonlySet<string> = new Set();
 const startFolds = () => START_FOLDS;
 
 /** The open rows, from the Explorer's expansion store: read as the sidebar first renders, so it paints open where it
- *  was left. The Library opens before paint when one of its pages is current, so the current row is never hidden.
+ *  was left. A space's Library opens before paint when one of its pages is current, so the current row is never
+ *  hidden while its space is open.
  *  `inFolded(key)`: the current view sits inside that space, and it is folded. */
 function useExpanded(view: ExplorerView) {
   const { expansion, folders } = useExplorer();
@@ -229,64 +224,12 @@ function FolderSubtree({
 }
 
 const MY_WORK_ROOT: DropPlace = { teamId: null, folderId: null };
-
-/**
- * The Trash row: it opens the Trash, and while anything drags in the Explorer it wakes as a target (dashed, "Drop to
- * Trash"), fills with the brand colour with its bin's lid tipped while the drag is over it ("Let go to trash it"),
- * and bounces once as it swallows an item. Under reduced motion only the colours and words change.
- */
-function TrashRow({ depth = 0 }: { depth?: number }) {
-  const { view, navigate } = useExplorer();
-  const trash = useTrashTarget();
-  return (
-    <SidebarRow
-      icon={
-        <span
-          data-trash-bin={trash.state}
-          className={`flex transition-transform duration-short ease-out ${TRASH_BIN[trash.state]}`}
-        >
-          <TrashIcon />
-        </span>
-      }
-      label={SIDEBAR_LABELS.trash}
-      shownLabel={
-        <>
-          <span
-            className={
-              trash.state === 'over'
-                ? 'font-semibold text-white'
-                : trash.state === 'waiting'
-                  ? 'text-brand-800 dark:text-brand-200'
-                  : ''
-            }
-          >
-            {trash.words ?? SIDEBAR_LABELS.trash}
-          </span>
-          {/* The target's words for assistive technology, as they change; the row keeps its name, Trash. */}
-          <span role="status" aria-live="polite" className="sr-only">
-            {trash.words ?? ''}
-          </span>
-        </>
-      }
-      selected={view.kind === 'trash'}
-      onActivate={() => navigate({ kind: 'trash' })}
-      depth={depth}
-      rowClassName={
-        trash.state === 'over' ? TRASH_OVER : trash.state === 'waiting' ? TRASH_WAITING : ''
-      }
-      rowHandlers={trash.handlers}
-    />
-  );
-}
+const MY_WORK_SPACE = { team: null };
 
 export function Sidebar() {
   const { view, navigate, folders, teams, inbox, hasInbox, viewerId } = useExplorer();
   const { sidebarLinks } = useHostExtras();
-  const library = useLibraryHost();
-  const { expanded, toggle, expand, inFolded } = useExpanded(view);
-  const libraryOpen = expanded.has(LIBRARY);
-  // A drag resting on the folded Library opens it, so the Trash inside is in reach.
-  const libraryDrag = useDragHoverOpen(libraryOpen ? null : () => expand(LIBRARY));
+  const { expanded, toggle, inFolded } = useExpanded(view);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const rename: SidebarRename = { renamingId, setRenamingId };
   const myWorkMenu = useMyWorkMenu({ onRename: setRenamingId });
@@ -295,10 +238,6 @@ export function Sidebar() {
   const { sharedCount, signedIn, signInHref } = useExtras();
   const { myTeams, canRun } = useTeams();
   const [newTeam, setNewTeam] = useState(false);
-  const memberCounts = useMemo(
-    () => new Map(myTeams?.teams.map((t) => [t.id, t.memberCount])),
-    [myTeams],
-  );
   const invites = myTeams?.invitations.length ?? 0;
   const is = (v: ExplorerView) => sameView(view, v);
   const myRoots = folders.childrenOf(null, null);
@@ -362,7 +301,8 @@ export function Sidebar() {
           onActivate={() => navigate({ kind: 'all' })}
           depth={0}
           dropTo={MY_WORK_ROOT}
-          expandable={myRoots.length > 0 || spacePagesOf(library, null).length > 0}
+          // Always: its Library is inside it.
+          expandable
           expanded={expanded.has(MY_WORK)}
           onToggleExpand={() => toggle(MY_WORK)}
           onContextMenu={myWorkMenu.onContextMenu}
@@ -378,7 +318,7 @@ export function Sidebar() {
               rename={rename}
             />
           ))}
-          <SpaceLibraryRows team={null} depth={1} />
+          <SpaceLibrary space={MY_WORK_SPACE} depth={1} expanded={expanded} />
         </SidebarRow>
         {teams.map((t) => {
           const roots = folders.childrenOf(null, t.id);
@@ -395,11 +335,10 @@ export function Sidebar() {
               onActivate={() => navigate({ kind: 'team', id: t.id })}
               depth={0}
               dropTo={{ teamId: t.id, folderId: null }}
-              expandable={roots.length > 0 || spacePagesOf(library, t.id).length > 0}
+              expandable
               expanded={expanded.has(key)}
               onToggleExpand={() => toggle(key)}
               marker={<SpaceProBadge teamId={t.id} />}
-              {...teamMemberBadge(memberCounts.get(t.id))}
             >
               {roots.map((f) => (
                 <FolderSubtree
@@ -411,7 +350,7 @@ export function Sidebar() {
                   rename={rename}
                 />
               ))}
-              <SpaceLibraryRows team={t.id} depth={1} />
+              <SpaceLibrary space={{ team: t.id }} depth={1} expanded={expanded} />
             </SidebarRow>
           );
         })}
@@ -439,34 +378,22 @@ export function Sidebar() {
         ) : null}
       </SidebarGroup>
       <SidebarGroup title="More">
+        {/* Recent and Archived span every space, so they stay out of any one space's Library. */}
         <SidebarRow
-          icon={<LibraryIcon />}
-          label={SIDEBAR_LABELS.library}
-          selected={false}
-          onActivate={() => toggle(LIBRARY)}
+          icon={<ClockIcon />}
+          label="Recent"
+          selected={is({ kind: 'recent' })}
+          onActivate={() => navigate({ kind: 'recent' })}
           depth={0}
-          expandable
-          expanded={libraryOpen}
-          onToggleExpand={() => toggle(LIBRARY)}
-          rowHandlers={libraryDrag}
-        >
-          <SidebarRow
-            icon={<ClockIcon />}
-            label="Recent"
-            selected={is({ kind: 'recent' })}
-            onActivate={() => navigate({ kind: 'recent' })}
-            depth={1}
-          />
-          {/* No menu, no rename, no drops: a place of its own, out of every list. */}
-          <SidebarRow
-            icon={<ArchiveIcon />}
-            label={SIDEBAR_LABELS.archived}
-            selected={view.kind === 'archived'}
-            onActivate={() => navigate({ kind: 'archived' })}
-            depth={1}
-          />
-          <TrashRow depth={1} />
-        </SidebarRow>
+        />
+        {/* No menu, no rename, no drops: a place of its own, out of every list. */}
+        <SidebarRow
+          icon={<ArchiveIcon />}
+          label={SIDEBAR_LABELS.archived}
+          selected={view.kind === 'archived'}
+          onActivate={() => navigate({ kind: 'archived' })}
+          depth={0}
+        />
         {/* The host's own rows (Offline's hand-off on liveworkspace.app): each leaves for its page. */}
         {sidebarLinks.map((link) => (
           <SidebarRow

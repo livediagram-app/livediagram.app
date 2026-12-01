@@ -9,10 +9,12 @@ import type { Folder } from '@liveworkspace/index-client';
 
 export const EXPANDED_KEY = 'liveworkspace:explorer-expanded';
 export const MY_WORK = 'my-work';
-export const LIBRARY = 'library';
 export const teamKey = (teamId: string) => `team:${teamId}`;
 // Offline's space row (one-explorer.md "Offline, a Space").
 export const LOCAL_ROW_KEY = 'this-browser';
+/** A space's Library row (one-explorer.md "A space's Library"), by its space's key. (The one global Library's
+ *  `library` key, from before Work Tracker 1551, is left alone: nothing draws it.) */
+export const libraryKey = (spaceKey: string) => `library:${spaceKey}`;
 
 // A space's own row: My Work, a team, Offline. Folders and the Library are not spaces.
 export const isSpaceKey = (key: string) =>

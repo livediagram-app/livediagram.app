@@ -69,6 +69,12 @@ export function useDragStore(): DragStore {
 
 const NO_KIND = () => null;
 
+/** The drag in progress in this Explorer itself, if any (a Trash asks whose it is). */
+export function useDragPayload(): Payload | null {
+  const store = useDragStore();
+  return useSyncExternalStore(store.subscribe, store.get, NO_KIND);
+}
+
 /** What is being dragged in this Explorer right now, if anything. */
 export function useDragging(): DragKind | null {
   const store = useDragStore();

@@ -83,6 +83,8 @@ export function BackBar({
     <button
       ref={pin}
       type="button"
+      // Read as "All Formats, PNG": the label and the chip are separate words, not one run-on name.
+      aria-label={current ? `${label}, ${current}` : undefined}
       onClick={onClick}
       onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
       disabled={disabled}

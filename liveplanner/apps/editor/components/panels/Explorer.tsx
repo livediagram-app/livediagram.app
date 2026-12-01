@@ -188,6 +188,8 @@ function ExplorerImpl({
           // History lives in the footer's Tools, for the open item (footer-tools-menu.md).
           history={false}
           walkthroughs={explorerLibrary.walkthroughs}
+          // Each space's Library pages, a team's too, as liveworkspace.app's Explorer has them.
+          spaces={explorerLibrary.spaces}
           renderAppLogo={renderAppLogo}
           app="liveplanner"
           client={indexClient}

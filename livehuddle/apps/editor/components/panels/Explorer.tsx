@@ -213,6 +213,8 @@ function ExplorerImpl({
           onOrganise={trackOrganise}
           itemMenu={itemMenu}
           gallery={library.gallery}
+          // Each space's Library pages, a team's too, as liveworkspace.app's Explorer has them.
+          spaces={library.spaces}
           imports={explorerImports}
           // Side by side in a desktop popover; a phone's sheet stacks the chips over the pane.
           layout={sheet ? 'sheet' : 'side'}

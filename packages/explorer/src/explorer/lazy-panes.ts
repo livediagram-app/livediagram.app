@@ -38,6 +38,13 @@ export const TrashPane = lazyPanel('trash', () => import('./TrashPane').then((m)
   fallback: SkeletonRows,
 });
 
+/** Offline's Trash (`/explorer/trash?space=offline`), from the Trash's chunk. */
+export const OfflineTrashPane = lazyPanel(
+  'offline-trash',
+  () => import('./TrashPane').then((m) => m.OfflineTrashPane),
+  { fallback: SkeletonRows },
+);
+
 /** Archived's band (`/explorer/archived`), above its list. */
 export const ArchivedIntro = lazyPanel('archived-intro', () =>
   import('./ShelfIntro').then((m) => m.ArchivedIntro),
@@ -64,6 +71,7 @@ const PANES = [
   WalkthroughsView,
   ThisBrowserPane,
   TrashPane,
+  OfflineTrashPane,
   ArchivedIntro,
   DetailsView,
   SectionsDrawer,

@@ -29,6 +29,7 @@ import {
   InboxPane,
   ThisBrowserPane,
   InvitesPane,
+  OfflineTrashPane,
   preloadExplorerPanesWhenIdle,
   SectionsDrawer,
   ShapeLibrariesView,
@@ -395,6 +396,9 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
       return <WalkthroughsView team={view.team ?? null} />;
     case 'offline':
       return <ThisBrowserPane folder={view.folder ?? null} />;
+    case 'trash':
+      // Offline's Trash is this browser's own; My Work's and a team's are index lists.
+      return view.offline ? <OfflineTrashPane /> : <ItemsPane view={view} />;
     default:
       return <ItemsPane view={view} />;
   }
