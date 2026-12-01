@@ -20,13 +20,12 @@ import {
   SOCIAL_TONES,
 } from '@livehuddle/document';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
-import { FireLight } from './FireLight';
 import { useJukeboxPlaying } from '@/lib/jukebox-listening';
 import { useGameOn } from '@/lib/table-games/table-game-scene';
 
 // The live parts of the social pieces (docs/specs/009-elements/social-pieces.md), drawn over a piece's art inside
 // FurnitureView's own grid: a ping-pong rally, the arcade's screen, a fire's flicker, the fountain's water, the
-// jukebox's lights, and the glow a lit piece or a fire (FireLight) throws on dark paper. Every loop is CSS on transform or opacity (app/social-motion.css), so nothing runs per frame in
+// jukebox's lights, and the glow a lit piece throws on dark paper. Every loop is CSS on transform or opacity (app/social-motion.css), so nothing runs per frame in
 // JavaScript, and every one holds still under reduced motion (the `lh-social-anim` class).
 //
 // A turned piece (docs/specs/009-elements/furniture-facing.md "Live faces") draws its live parts on the drawing its
@@ -80,30 +79,19 @@ export function SocialArt({
       if (view === 'back') return null;
       return side ? (
         onSide(
-          <>
-            <FireLight pieceId={id} kind="fireplace" side />
-            <Flicker
-              cx={FIREPLACE_FLAMES_SIDE.cx}
-              base={FIREPLACE_FLAMES_SIDE.base}
-              tall={20}
-              glowY={104}
-              narrow
-            />
-          </>,
+          <Flicker
+            cx={FIREPLACE_FLAMES_SIDE.cx}
+            base={FIREPLACE_FLAMES_SIDE.base}
+            tall={20}
+            glowY={104}
+            narrow
+          />,
         )
       ) : (
-        <>
-          <FireLight pieceId={id} kind="fireplace" />
-          <Flicker cx={FIREPLACE_FLAMES.cx} base={FIREPLACE_FLAMES.base} tall={30} glowY={104} />
-        </>
+        <Flicker cx={FIREPLACE_FLAMES.cx} base={FIREPLACE_FLAMES.base} tall={30} glowY={104} />
       );
     case 'campfire':
-      return (
-        <>
-          <FireLight pieceId={id} kind="campfire" />
-          <Flicker cx={CAMPFIRE_FLAMES.cx} base={CAMPFIRE_FLAMES.base} tall={30} glowY={58} />
-        </>
-      );
+      return <Flicker cx={CAMPFIRE_FLAMES.cx} base={CAMPFIRE_FLAMES.base} tall={30} glowY={58} />;
     case 'fountain':
       return <FountainWater />;
     case 'jukebox':

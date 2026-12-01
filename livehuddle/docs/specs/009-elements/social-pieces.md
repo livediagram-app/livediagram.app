@@ -510,14 +510,9 @@ Gathering spots with a fire that flickers.
   with flames, for the Garden.
 - **The flames flicker** (a CSS scale and opacity loop on two flame layers, out of step) and a soft glow breathes on
   the ground. Under reduced motion they hold still, lit.
-- **A fire lights the dark** (the owner, 2026-11-30: "Bonfire element seems to emit no light in the dark"): on dark
-  paper a Campfire throws a wide warm pool of light round it, about three metres across each way (150 × 124 on its
-  80 × 72 grid), and a Fireplace onto the floor in front of its hearth (out to the left when it faces left; nothing
-  from behind, its fire out of sight), fading with distance over the floor and the pieces near it, as the Vending
-  Machine's and the Reading Nook's lights do. It breathes with the flames, one CSS opacity loop that never goes dark,
-  and holds still, lit, under reduced motion. Only the first six fires shown flicker (`FIRE_LIGHT_ANIMATED_MAX`): a
-  flickering pool repaints each frame, so the rest glow steady, lit. Light paper draws none. In Real 3D it is a light like a lamp's
-  ([Sky, light and weather](../008-canvas/sky-and-weather.md) "After dark the lights come on").
+- **A fire lights the dark** (the owner, 2026-11-30: "Bonfire element seems to emit no light in the dark"): after
+  dark a Campfire and a Fireplace light like a lamp, flickering ([Sky, light and weather](../008-canvas/sky-and-weather.md)
+  "After dark the lights come on").
 - **A turned Fireplace** ([Turning furniture](furniture-facing.md)): to face left, its chimney breast's brick side is
   toward you, the mantel's end and the hearth jutting left past it, and its front a narrow strip down the left: the
   firebox's arched edge with a sliver of fire flickering in it. From behind, the breast's plain brick back under the
