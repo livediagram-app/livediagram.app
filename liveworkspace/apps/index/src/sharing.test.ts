@@ -179,6 +179,22 @@ describe('share links', () => {
     ).toBe(403);
   });
 
+  it('keeps a link confined to one tab from renaming the item', async () => {
+    const ada = await person('user_a');
+    const bob = await person('user_b');
+    const item = await makeItem(ada.auth);
+    const link = await share(ada.auth, item.id, { level: 'edit', tabId: 'tab-1' });
+    const res = await call(`/items/${item.id}`, {
+      method: 'PATCH',
+      auth: bob.auth,
+      headers: { 'X-Share-Code': link.code },
+      body: { title: 'Renamed' },
+    });
+    expect(res.status).toBe(403);
+    const read = await call(`/items/${item.id}`, { auth: ada.auth });
+    expect((await body<{ item: Item }>(read)).item.title).toBe(item.title);
+  });
+
   it('keeps a view link to viewing', async () => {
     const ada = await person('user_a');
     const item = await makeItem(ada.auth);
