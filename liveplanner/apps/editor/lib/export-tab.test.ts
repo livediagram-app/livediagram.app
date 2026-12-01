@@ -419,3 +419,30 @@ describe('renderTabToSvg arrows match the canvas', () => {
     expect(svg).toMatch(/<polygon points="[^"]*" fill="#fde68a" stroke=/);
   });
 });
+
+describe('renderTabToSvg and hidden layers', () => {
+  // The arrow is drawn to the hidden box where it is, so the picture reaches that end; resolved over the shown boxes
+  // alone it fell back to the origin and stretched the picture there (as livediagram).
+  it('sizes the picture to an arrow end pinned to a box on a hidden layer', () => {
+    const svg = renderTabToSvg(
+      tab({
+        layers: [
+          { id: 'base', name: 'Base' },
+          { id: 'secret', name: 'Hidden', visible: false },
+        ],
+        elements: [
+          shape('a', { x: 1000, y: 1000, layerId: 'base' }),
+          shape('b', { x: 1400, y: 1000, layerId: 'secret' }),
+          pinnedArrow('arr', 'a', 'b', undefined, { layerId: 'base' }),
+        ],
+      }),
+    );
+    const [x, y, w] = svg
+      .match(/viewBox="([^"]+)"/)![1]!
+      .split(' ')
+      .map(Number);
+    expect(x).toBeGreaterThan(900);
+    expect(y).toBeGreaterThan(900);
+    expect(x! + w!).toBeGreaterThanOrEqual(1400);
+  });
+});

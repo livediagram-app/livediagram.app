@@ -977,6 +977,33 @@ describe('chrome the canvas draws on a box', () => {
 // A bow can swing well outside the boxes it joins; the export used to size
 // itself to the boxes and free arrow ends only, clipping the curve and its label.
 describe('contentBounds', () => {
+  // An arrow on a shown layer pinned to a box on a hidden one is drawn to where that box is, so the picture is sized
+  // to that end too (as livediagram). Resolved over the shown elements alone, the end fell back to the canvas
+  // origin: the picture stretched to (0, 0), a wide empty margin around the content.
+  it('sizes the picture to an arrow end pinned to a box on a hidden layer', () => {
+    const svg = renderElementsToSvg(
+      tab(
+        [
+          shape('a', { x: 1000, y: 1000 }),
+          shape('b', { x: 1400, y: 1000, layerId: 'l1' }),
+          pinnedArrow('arr', 'a', 'b'),
+        ],
+        {
+          layers: [
+            { id: 'l0', name: 'Base' },
+            { id: 'l1', name: 'Hidden', visible: false },
+          ],
+        },
+      ),
+    );
+    const [x, y, w] = svg
+      .match(/viewBox="([^"]+)"/)![1]!
+      .split(' ')
+      .map(Number);
+    expect(x).toBeGreaterThan(900);
+    expect(y).toBeGreaterThan(900);
+    expect(x! + w!).toBeGreaterThanOrEqual(1400);
+  });
   it('takes a turned box by its drawn corners, so the picture does not cut it off', () => {
     // 300 x 40 at the origin, turned a quarter: drawn from y -130 to 170 about its centre (150, 20).
     const b = contentBounds([shape('a', { x: 0, y: 0, width: 300, height: 40, rotation: 90 })]);

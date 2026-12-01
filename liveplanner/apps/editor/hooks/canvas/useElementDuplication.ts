@@ -19,6 +19,7 @@ import {
 } from '@liveplanner/project';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { PASTE_OFFSET } from '@/lib/paste-placement';
+import { offShutLayers } from '@/lib/shut-layers';
 
 export function useElementDuplication(deps: {
   // Read when a duplicate runs (docs/specs/008-canvas/blueprints/selection-store.md).
@@ -47,7 +48,9 @@ export function useElementDuplication(deps: {
       activeTab.elements,
       withSheetCharts(activeTab.elements, multiSelectedIds),
     );
-    const { newElements: copies } = duplicateElements(activeTab.elements, ids, dx, dy);
+    const { newElements } = duplicateElements(activeTab.elements, ids, dx, dy);
+    // A badge, connector or chart riding along off a hidden or locked layer joins the copy's layer.
+    const copies = offShutLayers(newElements, activeTab.layers, 'with-copies');
     if (copies.length === 0) return;
     commit((els) => [...els, ...copies]);
     trackDuplicated(copies);
@@ -71,12 +74,13 @@ export function useElementDuplication(deps: {
     );
     if (withCharts.size > 1) {
       const [dx, dy] = [PASTE_OFFSET, PASTE_OFFSET];
-      const { newElements: copies, idMap } = duplicateElements(
+      const { newElements: made, idMap } = duplicateElements(
         activeTab.elements,
         withCharts,
         dx,
         dy,
       );
+      const copies = offShutLayers(made, activeTab.layers, 'with-copies');
       const copyId = idMap.get(source.id);
       if (!copyId) return;
       commit((els) => [...els, ...copies]);

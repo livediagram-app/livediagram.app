@@ -37,8 +37,6 @@ import {
   withAttached,
   type Element,
   type Tab,
-  isLayerLocked,
-  isLayerVisible,
 } from '@livediagram/document';
 import {
   clipboardWriteFor,
@@ -46,6 +44,7 @@ import {
   IN_APP_COPY_ELSEWHERE,
   stripIdentity,
 } from '@/lib/clipboard-payload';
+import { offShutLayers } from '@/lib/shut-layers';
 import { landPastedCopies, pasteTranslation } from '@/lib/paste-placement';
 import { addImageFileForDocument } from '@/lib/upload-image';
 import { DROP_NOT_A_SCENE, isExcalidrawFileCandidate } from '@/lib/excalidraw-paste';
@@ -56,21 +55,6 @@ import type { useToast } from '@/hooks/ui/useToast';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { dropImportHint } from '@/lib/drop-import-hint';
 import { useClipboardPaste, type PasteHandlers } from './useClipboardPaste';
-
-// A copy keeps its layer only while that layer is open (docs/specs/006-document/layers.md): one copied from a layer that is
-// now hidden or locked was added where nobody could see or touch it, so it is left without one, and the commit puts
-// it on the active layer like any new element.
-function offShutLayers(copies: Element[], layers: Tab['layers']): Element[] {
-  const shut = new Set(
-    (layers ?? []).filter((l) => !isLayerVisible(l) || isLayerLocked(l)).map((l) => l.id),
-  );
-  if (shut.size === 0) return copies;
-  return copies.map((el) => {
-    if (el.layerId === undefined || !shut.has(el.layerId)) return el;
-    const { layerId: _shut, ...rest } = el;
-    return rest;
-  });
-}
 
 type ImageDescriptor = {
   id: string;

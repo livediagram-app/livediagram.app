@@ -31,14 +31,7 @@
 
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useEffect, useRef, useState } from 'react';
-import {
-  duplicateElements,
-  isLayerLocked,
-  isLayerVisible,
-  withAttached,
-  type Element,
-  type Tab,
-} from '@liveknowledge/document';
+import { duplicateElements, withAttached, type Element, type Tab } from '@liveknowledge/document';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { watchPrimarySelectionPaste } from '@liveworkspace/workbench/lib/primary-selection-paste';
 import {
@@ -50,6 +43,7 @@ import {
   parseElementsPayload,
   stripIdentity,
 } from '@/lib/clipboard-payload';
+import { offShutLayers } from '@/lib/shut-layers';
 import { pasteTranslation } from '@/lib/paste-placement';
 import { addImageFileForDocument } from '@/lib/upload-image';
 import { track } from '@/lib/telemetry';
@@ -68,21 +62,6 @@ function pasteHoldsCanvasContent(data: DataTransfer | null): boolean {
   if (data.files.length > 0) return true;
   const text = data.getData('text/plain');
   return parseElementsPayload(text) !== null || inAppCopyIdOf(text) !== null;
-}
-
-// A copy keeps its layer only while that layer is open (docs/specs/006-document/layers.md): one copied from a layer that is
-// now hidden or locked was added where nobody could see or touch it, so it is left without one, and the commit puts
-// it on the active layer like any new element.
-function offShutLayers(copies: Element[], layers: Tab['layers']): Element[] {
-  const shut = new Set(
-    (layers ?? []).filter((l) => !isLayerVisible(l) || isLayerLocked(l)).map((l) => l.id),
-  );
-  if (shut.size === 0) return copies;
-  return copies.map((el) => {
-    if (el.layerId === undefined || !shut.has(el.layerId)) return el;
-    const { layerId: _shut, ...rest } = el;
-    return rest;
-  });
 }
 
 type ImageDescriptor = {
