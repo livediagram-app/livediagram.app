@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { secondary } from './session-bar-styles';
 import {
   FILL_DRAIN_MS,
   FILL_HOLD_MS,
@@ -28,6 +29,21 @@ afterEach(() => {
 });
 
 const phase = () => screen.getByRole('button').getAttribute('data-fill-phase');
+
+describe('its label in the bar', () => {
+  // A 14px label sat about 1.5px under Skip's and Flag's 13px ones in the same row (Work Tracker 1565). The bar's size
+  // in a span of its own gives it their line box, so the cap bands meet on any face.
+  it('is the bar’s 13px, in a span of its own like Skip’s', () => {
+    render(<FillActionButton label="Refined" shortcut="r" onConfirm={() => {}} />);
+    const button = screen.getByRole('button');
+    expect(secondary.split(' ')).toContain('text-[13px]');
+    expect(button.className.split(' ')).toContain('text-[13px]');
+    expect(button.className).not.toContain('text-[14px]');
+    const text = button.querySelector('[data-fill-text]')!;
+    expect(text.tagName).toBe('SPAN');
+    expect(text.textContent).toBe('Refined');
+  });
+});
 
 describe('FillActionButton', () => {
   it('fills, confirms as the fill completes, holds the tick, drains, and ignores a press while it runs', () => {

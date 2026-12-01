@@ -137,7 +137,8 @@ Under the card, for the facilitator:
 - **Skip** (a skip arrow) and **Flag** (a flag, only when the card is not flagged already) on the left, then a line
   saying where Refined takes the card ("Moves to **Ready**", or "Stays in **Review**: no open stage comes after it"), then
   the timebox's time left when on, then the **Refined** fill button on the right.
-- **Refined** is short and clear: the label and a tick. Pressed, the button **fills left to right** in the theme's
+- **Refined** is short and clear: the label and a tick. Its label is the bar's 13 px (semibold, on the accent), so it
+  sits on the same line as Skip's, Flag's, AI's and Style's. Pressed, the button **fills left to right** in the theme's
   accent (a lighter wash over the solid button), the label turns into a tick, then the fill **drains back out**: about
   700 ms in all, no confetti. Under reduced motion it swaps to the tick and back with no fill.
 - Refined then: the card moves to its target stage (to the end of that column), its history records that it was
