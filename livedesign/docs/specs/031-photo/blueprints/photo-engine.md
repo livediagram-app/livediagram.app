@@ -325,10 +325,18 @@ NOT NULL, byte_size INTEGER NOT NULL, PRIMARY KEY (tab_id, blob_id)) WITHOUT ROW
   marker before its first ref (`markBlobsHeld`, `recordBlobs`), and removes it once its last ref goes;
   `releaseBlobs` deletes the bytes when no marker is left.
 - **Retention.** The design's daily upkeep (`design-room.ts`) runs `sweepDesignPhotoBlobs`: for up to
-  `PHOTO_SWEEP_TABS` tabs with refs older than `PHOTO_SWEEP_GRACE_MS`, the refs its saved body no longer names go
-  (every ref of a tab no longer linked); a body that will not parse keeps every blob. The blobs the design no longer
-  holds are then released. A ref made again is renewed, so the grace starts over. A purged design releases every
-  blob it held (`designBlobIds`).
+  `PHOTO_SWEEP_TABS` tabs with refs older than `PHOTO_SWEEP_GRACE_MS`, the refs neither its saved body nor a kept
+  snapshot names go (a tab no longer linked keeps only what a snapshot names); a body that will not parse keeps every
+  blob. The blobs the design no longer holds are then released. A ref made again is renewed, so the grace starts
+  over. A purged design releases every blob it held (`designBlobIds`). A tab's delete leaves its refs to this sweep.
+- **Kept snapshots' blobs** (`db/photo-blob-snapshots.ts`, design schema step 22): when a run has refs past the
+  grace, it first runs `snapshotHeldPhotoBlobs(env, designId)`: `@liveworkspace/api-kit`
+  `createSnapshotImageReaders` over `snapshot_photo_blobs` (`snapshotRecordSchema`) with `candidateImageFinder` of
+  every blob id in `photo_blob_refs`, so each unscanned snapshot is read once, 8 chunks a query, and records the held
+  blob ids its text names as tokens. Their union joins each tab's live set in the DELETE. The row goes with its
+  snapshot (trigger `snapshot_photo_blobs_gone`). Cost (`snapshot-image-refs.test.ts`, node:sqlite): five 17 MB
+  snapshots of tile maps against 10,000 held ids take about 0.8 s of CPU on their first read, once per snapshot in a
+  daily alarm; a run after that reads no chunk.
 - Snapshot and restore: the tab body is the snapshot; blobs are content-addressed and immutable.
 - Migration: none for existing tabs (`photos` absent). A future engine change to tile size bumps a `v` on
   `LayerPixels` (absent is v1, 512).
