@@ -505,7 +505,7 @@ export const INDEX_ERRORS = [
   // one (item-calls.md "Your Calls Space").
   'call_ended',
   'not_calls_space',
-  // Home's dashboard (one-explorer-contracts.md "Home's dashboard"): a `dash` that is not 10 or 60, a seventh pin (409,
+  // Home's dashboard (one-explorer-contracts.md "Home's dashboard"): a `dash` that is not 1, a seventh pin (409,
   // with the pins), a pins order or a layout malformed.
   'invalid_dash',
   'pins_full',

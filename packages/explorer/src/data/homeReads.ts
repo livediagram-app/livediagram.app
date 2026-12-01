@@ -9,7 +9,7 @@
 //   - the sidebar's Shared With Me count (one page of Shared With Me).
 //
 // Asked in the same tick (the effects of one commit), the items' questions go to the index as one request
-// (`view=recent&used=…&newest=…&mine=…&any=1&dash=…`), and the two Shared reads as one page of the larger size, each asker taking
+// (`view=recent&used=…&newest=…&mine=…&any=1&dash=1`), and the two Shared reads as one page of the larger size, each asker taking
 // its own part. Asked alone, each is the one request it always was. A request is cancelled only once every asker
 // has let go of it.
 
@@ -20,7 +20,6 @@ import {
   type HomeDash,
   type IndexClient,
   type Item,
-  type LiveNowWindow,
 } from '@liveworkspace/index-client';
 import type { AppFilter } from '../words';
 
@@ -34,7 +33,7 @@ type HomeAsk = {
   mine?: number;
   any?: true;
   newest?: number;
-  dash?: LiveNowWindow;
+  dash?: boolean;
 };
 type HomeAnswer = {
   recent?: RecentAnswer;
@@ -128,8 +127,8 @@ const homeBatch = batcher<HomeAsk & { scope: { app: App; filter: AppFilter } }, 
     const any = asks.some((a) => a.any);
     const newests = asks.flatMap((a) => (a.newest ? [a.newest] : []));
     const newest = newests.length > 0 ? Math.min(Math.max(...newests), NEWEST_MAX) : undefined;
-    // One window a read: asked in the same tick, every asker wants the same one (the dashboard's choice).
-    const dash = asks.findLast((a) => a.dash !== undefined)?.dash;
+    // The dashboard rides along when any asker of the tick wants it.
+    const dash = asks.some((a) => a.dash) ? true : undefined;
     // Recent's page carries the others; without it, the smallest page of everything that opens carries them, and
     // itself says whether anything does.
     const res = await client.listItems(
@@ -204,17 +203,16 @@ export async function readNewestForHome(
 export const NO_DASH: HomeDash = { pins: [], live: [], calls: {}, layout: null };
 
 /**
- * Home's dashboard (pins, Live Now over `window` minutes, the saved layout and the live calls), folded with Home's
- * other reads asked with it, so the dashboard costs no request of its own.
+ * Home's dashboard (pins, Live Now over the past hour, the saved layout and the live calls), folded with Home's other
+ * reads asked with it, so the dashboard costs no request of its own.
  */
 export async function readDashForHome(
   c: IndexClient,
   app: App,
   filter: AppFilter,
-  window: LiveNowWindow,
   signal?: AbortSignal,
 ): Promise<HomeDash> {
-  const answer = await askHome(c, app, filter, { dash: window }, signal);
+  const answer = await askHome(c, app, filter, { dash: true }, signal);
   return answer.dash!;
 }
 

@@ -71,7 +71,7 @@ describe('Home’s requests', () => {
       mine: LIST_LIMIT_MAX,
       any: true,
       newest: 4,
-      dash: 10,
+      dash: true,
       app: 'liveplanner',
     });
     // The sidebar's count page: Home reads nothing of Shared any more.

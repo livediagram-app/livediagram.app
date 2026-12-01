@@ -1,5 +1,5 @@
-// Home's dashboard on the items read (`dash=M`, liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Home's
-// dashboard"): the person's pins, Live Now over the last M minutes and their saved layout ride in the first page's
+// Home's dashboard on the items read (`dash=1`, liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Home's
+// dashboard"): the person's pins, Live Now over the past hour and their saved layout ride in the first page's
 // batch (lists.ts listItems), and the live calls of every item in the answer are one statement after it. Each
 // statement is bounded: the pins walk `pins_person` (at most PINS_MAX), Live Now walks each scope's live index newest
 // first and stops at LIVE_NOW_MAX, the layout is one primary-key read, and the calls are two index probes an id. The

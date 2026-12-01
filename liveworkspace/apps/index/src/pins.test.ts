@@ -17,7 +17,7 @@ const pins = async (auth: string) =>
 const titles = async (auth: string) => (await pins(auth)).map((i) => i.title);
 const pin = (auth: string, id: string, replace?: string) =>
   call(`/pins/${id}`, { method: 'PUT', auth, body: replace ? { replace } : {} });
-const dashOf = async (auth: string, query = 'view=recent&dash=10') =>
+const dashOf = async (auth: string, query = 'view=recent&dash=1') =>
   (await body<{ dash: HomeDash }>(await call(`/items?${query}`, { auth }))).dash;
 
 async function linkFor(ownerAuth: string, itemId: string, visitorAuth: string) {

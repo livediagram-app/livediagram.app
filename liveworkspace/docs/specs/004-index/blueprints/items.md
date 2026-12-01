@@ -154,7 +154,7 @@ Every folder route needs a folder the person can file into (their own scope or a
 
 ### Home's dashboard
 
-`dash=M` (`10` or `60`, `isLiveNowWindow`; anything else `400 invalid_dash`; the Drive mirror and the data export
+`dash=1` (Live Now over the past hour, `LIVE_NOW_MINUTES` 60; any other value `400 invalid_dash`; the Drive mirror and the data export
 `400 invalid_query`) on any first page adds three statements to the page's batch, decorated with the page in the one
 `decorate` call, and one after it:
 
@@ -263,7 +263,7 @@ and the person's links each in order and stops at the page, so it never gathers 
 reachable items, a page went from 757 ms to under 2 ms, and `any` from 220 ms to under 0.01 ms, in the local bench).
 Decoration is one batch of four statements. Home's five reads (`used`, `mine`, `any`, `newest`, `dash`) ride on the first page;
 `newest` reads at most 4 rows a scope (1.5 ms for 50,000 items in 51 scopes among 100,000 rows: `newest.test.ts`).
-`dash` adds three bounded statements to the batch and one after it (Home's whole read with `dash=60`, 100,000 items
+`dash` adds three bounded statements to the batch and one after it (Home's whole read with `dash=1`, 100,000 items
 in 51 scopes and 30,000 events: about 20 ms CPU locally, `home-dash.test.ts`). A folder preview is two statements for up to 60 folders; a lookup is one read and one decoration for up to 200 ids.
 
 ## Testing

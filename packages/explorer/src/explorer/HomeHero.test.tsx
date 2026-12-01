@@ -145,7 +145,7 @@ describe('Home’s hero', () => {
     expect(countCalls(index)[0]!.args[0]).toMatchObject({
       view: 'recent',
       used: 12,
-      dash: 10,
+      dash: true,
       mine: LIST_LIMIT_MAX,
       app: 'liveplanner',
     });

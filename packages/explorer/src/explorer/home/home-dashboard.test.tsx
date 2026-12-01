@@ -85,7 +85,9 @@ describe('Continue and each item once', () => {
     expect(section('recent')!.querySelector('[data-item-card="item-1"]')).toBeNull();
     // One items read, carrying the dashboard.
     expect(index.count('listItems')).toBe(1);
-    expect(index.calls.find((c) => c.method === 'listItems')!.args[0]).toMatchObject({ dash: 10 });
+    expect(index.calls.find((c) => c.method === 'listItems')!.args[0]).toMatchObject({
+      dash: true,
+    });
   });
 
   it('leaves Continue out with nothing but pins to show', async () => {
@@ -294,7 +296,7 @@ describe('Live Now and Most Used', () => {
     ...over,
   });
 
-  it('lists who edited what, the person as You, a call by who is in it; the window reads again', async () => {
+  it('lists who edited what in the past hour, the person as You, a call by who is in it', async () => {
     const index = createFakeIndex({
       items: opened(),
       live: [
@@ -312,12 +314,7 @@ describe('Live Now and Most Used', () => {
     expect(widget.textContent).toMatch(/Sam Lee edited/);
     expect(widget.textContent).toMatch(/You edited/);
     expect(widget.textContent).toMatch(/in the call/);
-    fireEvent.click(within(widget).getByRole('button', { name: /^1 hour/ }));
-    await waitFor(() =>
-      expect(index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0]).toMatchObject({
-        dash: 60,
-      }),
-    );
+    expect(within(widget).getByText('Past Hour')).toBeTruthy();
   });
 
   it('marks a live pin, and says so when nothing is live', async () => {
@@ -333,7 +330,7 @@ describe('Live Now and Most Used', () => {
       ).toBeTruthy(),
     );
     expect(section('live-now')?.textContent).toMatch(
-      /Nothing else was edited in your spaces in the last 10 minutes/,
+      /Nothing else was edited in your spaces in the past hour/,
     );
   });
 
@@ -380,20 +377,9 @@ describe('empty panels', () => {
     fireEvent.click(within(await empty('pinned')).getByRole('button', { name: /^Pin .*Plan 1/ }));
     await waitFor(() => expect(index.pins).toEqual(['item-1']));
 
-    // Live Now widens its window.
-    fireEvent.click(
-      within(await empty('live')).getByRole('button', { name: 'Show the Last Hour' }),
-    );
-    await waitFor(() =>
-      expect(index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0]).toMatchObject({
-        dash: 60,
-      }),
-    );
-    await waitFor(() =>
-      expect(document.querySelector('[data-dash-empty="live"]')?.textContent).toContain(
-        'in the last hour',
-      ),
-    );
+    // Live Now says the hour was quiet, with nothing to switch.
+    expect((await empty('live')).textContent).toContain('in the past hour');
+    expect(within(await empty('live')).queryByRole('button')).toBeNull();
 
     // Recent opens the Recent view.
     fireEvent.click(within(await empty('recent')).getByRole('button', { name: 'See All Recent' }));

@@ -490,8 +490,8 @@ export type ItemListQuery = ItemFilters & {
   // A first page only: also up to this many (NEWEST_MAX) live items from your own space and each of your teams', in
   // `app`, the most recently made first, as `newest` (Home's New).
   newest?: number;
-  // A first page only: also Home's dashboard (home-dash.ts), Live Now over this many minutes (10 or 60), as `dash`.
-  dash?: number;
+  // A first page only: also Home's dashboard (home-dash.ts), Live Now over the past hour, as `dash=1`.
+  dash?: boolean;
 };
 
 /** The count of every space's items beside a first page (`mine`): up to the cap asked, and whether there are more. */

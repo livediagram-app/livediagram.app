@@ -329,7 +329,7 @@ The top row's left panel: the one thing the person was last on.
 The top row's right panel: up to six items the person chose (`PINS_MAX`), in their order, as tiles with a preview.
 
 - **A tile** is the item's preview with its name (the app's mark before it) under it; the whole tile opens the item.
-  A pinned item in a live call, or edited by someone else within Live Now's window, wears a small red **Live** mark on
+  A pinned item in a live call, or edited by someone else in the past hour, wears a small red **Live** mark on
   its preview's corner ("2 in the call" for a call), its tooltip saying who. Hovering (or focusing) a tile shows
   **Unpin** (×) on its corner; its ⋯ menu and right-click are the item's.
 - **Nothing pinned** draws Pinned's empty panel (below). **Empty places** beside a pin show as dashed tiles, "Pin from
@@ -376,8 +376,8 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
   - The heading says how many are unread ("3 new"); **Open Inbox** at its right opens the Inbox. Clicking a message
     opens the Inbox with that message chosen, scrolled into view and highlighted (the `?at=` arrival, inbox-notices.md).
   - On livehuddle, which has no Inbox, the widget is left out.
-- **Live Now.** Items in any of the person's spaces (My Work and each team) edited in the chosen window: **10 min**
-  or **1 hour**, a segmented control in the heading, the choice kept in this browser (10 minutes at first).
+- **Live Now.** Items in any of the person's spaces (My Work and each team) edited in the past hour, which
+  the heading says (**Past Hour**). There is no window to choose.
   - Each row: thumbnail, name (the app's mark before it), and who: the people in its call now ("Sam, Jo and Alex in
     the call", with **Join** opening the call), or who edited it last and when ("Alex edited 8 min ago", their face).
   - Narrow: a list. Wide: a two-column grid.
@@ -401,7 +401,7 @@ an action. Each stays compact, so the panel keeps the height its place gives it 
 | --------- | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
 | Pinned    | cards fanned out, a pin in the front one  | Keep your go-tos close      | Pin up to six from any item's ⋯ menu, or with the pin on a card in Recent.    | **Pin "<Continue's item>"** when there is one |
 | Inbox     | an open tray, a tick over it              | You're all caught up        | Mentions, replies and anything assigned to you land here.                     | none (Open Inbox is in the heading)           |
-| Live Now  | a quiet screen with a calm pulse, a clock | All quiet right now         | Nothing else was edited in your spaces in the last 10 minutes (or hour).      | **Show the Last Hour** at 10 minutes          |
+| Live Now  | a quiet screen with a calm pulse, a clock | All quiet right now         | Nothing else was edited in your spaces in the past hour.                      | none                                          |
 | Most Used | day bars growing, a star on the tallest   | Your favourites gather here | What you open most over two weeks rises to the top, with a chart of each day. | none                                          |
 | Recent    | a stack of cards and a clock              | Nothing more to show        | What you opened lately is already above. Recent lists every one.              | **See All Recent**                            |
 
@@ -427,17 +427,16 @@ least 200px is left. A failed read keeps its plain line with what to do.
 ##### Screen readers and keys
 
 Each panel is a section labelled by its heading. Pinned's tiles and Recent's cards are links named by the item;
-their pin buttons say what they do ("Pin Q1 Roadmap", "Unpin Q1 Roadmap", with `aria-pressed`). Live Now's window is
-a group of two pressed buttons. In Edit Layout and Reorder every move is a button, and each move is announced
+their pin buttons say what they do ("Pin Q1 Roadmap", "Unpin Q1 Roadmap", with `aria-pressed`). In Edit Layout and Reorder every move is a button, and each move is announced
 ("Live Now moved to the main column").
 
 ##### The read
 
-Everything Home's dashboard shows rides on Home's one items read: `dash=<minutes>` beside `used`, `newest`, `mine`
+Everything Home's dashboard shows rides on Home's one items read: `dash=1` beside `used`, `newest`, `mine`
 and `any` ([contracts](one-explorer-contracts.md#homes-dashboard)), so the dashboard adds no request on page load.
 The index answers the person's pins (each a primary-key join, at most six), Live Now (each space walks its own live
 index newest edited first and stops at twelve), the saved layout, and then, in one more statement, the live calls of
-every item in the answer. Changing Live Now's window asks again. The Inbox widget reads the Explorer's Inbox, which
+every item in the answer. The Inbox widget reads the Explorer's Inbox, which
 the sidebar's count already reads. Pins are read on their own (`GET /pins`) only where an item's menu needs them away
 from Home.
 

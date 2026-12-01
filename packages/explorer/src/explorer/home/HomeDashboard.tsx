@@ -204,7 +204,7 @@ export function HomeDashboard() {
     usedMax,
   ]);
 
-  // The red Live mark: a live call, or an edit by someone else within Live Now's window.
+  // The red Live mark: a live call, or an edit by someone else in the past hour.
   const liveOf = useMemo(() => {
     const edited = new Map(
       dash.live
@@ -338,8 +338,6 @@ export function HomeDashboard() {
         <LiveNowWidget
           live={parts.live}
           loading={dash.loading}
-          window={dash.window}
-          onWindow={dash.setWindow}
           look={look}
           showApp={showApp}
           viewerId={viewerId}

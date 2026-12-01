@@ -11,13 +11,8 @@ export const PINS_MAX = 6;
 /** The most items Live Now lists from one read. */
 export const LIVE_NOW_MAX = 12;
 
-/** Live Now's windows, in minutes: what was edited in the last ten minutes, or the last hour. */
-export const LIVE_NOW_WINDOWS = [10, 60] as const;
-export type LiveNowWindow = (typeof LIVE_NOW_WINDOWS)[number];
-export const LIVE_NOW_DEFAULT: LiveNowWindow = 10;
-
-export const isLiveNowWindow = (value: unknown): value is LiveNowWindow =>
-  value === 10 || value === 60;
+/** Live Now's window, in minutes: what was edited in the past hour. */
+export const LIVE_NOW_MINUTES = 60;
 
 /** A live call about the item, or in it (a livehuddle Space whose call is on): how many are in it now, the names of
  *  those who joined (first come), and the Participant link that lets a reader in ('' with none). */

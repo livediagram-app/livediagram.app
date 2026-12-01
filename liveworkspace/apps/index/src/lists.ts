@@ -4,6 +4,7 @@
 // (lists.test.ts "query plans").
 
 import {
+  LIVE_NOW_MINUTES,
   USE_WINDOW_DAYS,
   type App,
   type HomeDash,
@@ -66,8 +67,8 @@ export type ListSpec = ListFilters & {
   // A first page only: also up to this many of the person's own and their teams' live items, the most recently made
   // first (Home's New).
   newest?: number;
-  // A first page only: also Home's dashboard (home-dash.ts), Live Now over this many minutes (10 or 60).
-  dash?: number;
+  // A first page only: also Home's dashboard (home-dash.ts), Live Now over the past hour.
+  dash?: boolean;
 };
 
 type BuiltQuery = { sql: string; args: unknown[] };
@@ -396,7 +397,7 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   const withMine = first && (spec.mine ?? 0) > 0;
   const withAny = first && spec.any === true;
   const withNewest = first && (spec.newest ?? 0) > 0;
-  const withDash = first && (spec.dash ?? 0) > 0;
+  const withDash = first && spec.dash === true;
   // The page, and what Home asks beside it, in one round trip; the items decorated together.
   const statements = [db.prepare(sql).bind(...args)];
   if (withUsed) {
@@ -423,7 +424,7 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   if (withDash) {
     for (const q of [
       buildPinsQuery(person, now, person.app),
-      buildLiveNowQuery(person, spec.app, spec.dash!, now),
+      buildLiveNowQuery(person, spec.app, LIVE_NOW_MINUTES, now),
       buildLayoutQuery(person),
     ])
       statements.push(db.prepare(q.sql).bind(...q.args));

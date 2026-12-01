@@ -79,7 +79,7 @@ describe('Live Now', () => {
     changedAt(own.id, now - 2 * MINUTE);
     changedAt(team.id, now - MINUTE);
     changedAt(canvas.id, now - 3 * MINUTE);
-    changedAt(old.id, now - 11 * MINUTE);
+    changedAt(old.id, now - 61 * MINUTE);
     changedAt(bobs.id, now - MINUTE);
     changedAt(linked.id, now - MINUTE);
     changedAt(trashed.id, now - MINUTE);
@@ -88,7 +88,8 @@ describe('Live Now', () => {
     edited(team.id, bob.id, 'Bob', now - MINUTE);
     edited(canvas.id, ANONYMISED_PERSON, null, now - 3 * MINUTE);
 
-    const home = await list(ada.auth, 'view=recent&limit=16&dash=10');
+    const home = await list(ada.auth, 'view=recent&limit=16&dash=1');
+    // The past hour: one changed 61 minutes ago is out.
     expect(liveTitles(home.dash)).toEqual(['Team', 'Own', 'Canvas']);
     const [first, second, third] = home.dash!.live;
     expect(first).toMatchObject({
@@ -100,15 +101,8 @@ describe('Live Now', () => {
     expect(second!.editor).toBeNull();
     // A closed account's edit: no id, no name.
     expect(third!.editor).toEqual({ id: null, name: null });
-    // The hour's window reaches the older one.
-    expect(liveTitles((await list(ada.auth, 'view=recent&dash=60')).dash)).toEqual([
-      'Team',
-      'Own',
-      'Canvas',
-      'Old',
-    ]);
     // In one app.
-    expect(liveTitles((await list(ada.auth, 'view=recent&app=liveplanner&dash=10')).dash)).toEqual([
+    expect(liveTitles((await list(ada.auth, 'view=recent&app=liveplanner&dash=1')).dash)).toEqual([
       'Team',
       'Own',
     ]);
@@ -117,20 +111,20 @@ describe('Live Now', () => {
   it('stops at LIVE_NOW_MAX', async () => {
     const ada = await person('user_ln_c');
     for (let k = 0; k < LIVE_NOW_MAX + 3; k++) await makeItem(ada.auth, { title: `I${k}` });
-    const live = (await list(ada.auth, 'view=all&limit=1&dash=10')).dash!.live;
+    const live = (await list(ada.auth, 'view=all&limit=1&dash=1')).dash!.live;
     expect(live).toHaveLength(LIVE_NOW_MAX);
   });
 
-  it('answers only when asked, on a first page, and refuses another window', async () => {
+  it('answers only when asked, on a first page, and refuses any dash but 1', async () => {
     const ada = await person('user_ln_d');
     await makeItem(ada.auth, { title: 'One' });
     await makeItem(ada.auth, { title: 'Two' });
     expect((await list(ada.auth, 'view=all')).dash).toBeUndefined();
-    const first = await list(ada.auth, 'view=all&limit=1&dash=10');
+    const first = await list(ada.auth, 'view=all&limit=1&dash=1');
     expect(first.dash).toMatchObject({ layout: null, pins: [], calls: {} });
-    const next = await list(ada.auth, `view=all&limit=1&dash=10&cursor=${first.nextCursor}`);
+    const next = await list(ada.auth, `view=all&limit=1&dash=1&cursor=${first.nextCursor}`);
     expect(next.dash).toBeUndefined();
-    for (const q of ['dash=0', 'dash=30', 'dash=x', 'dash=10.5', 'dash=']) {
+    for (const q of ['dash=0', 'dash=10', 'dash=60', 'dash=true', 'dash=x', 'dash=']) {
       const res = await call(`/items?view=recent&${q}`, { auth: ada.auth });
       expect(res.status, q).toBe(400);
       expect(await body(res)).toEqual({ error: 'invalid_dash' });
@@ -152,7 +146,7 @@ describe("the answer's calls", () => {
     liveCall(quiet.id, space2.id, { people: 0, startedAt: Date.now() - 60 * MINUTE });
     await call(`/pins/${doc.id}`, { method: 'PUT', auth: ada.auth, body: {} });
 
-    const home = await list(ada.auth, 'view=all&limit=16&dash=10');
+    const home = await list(ada.auth, 'view=all&limit=16&dash=1');
     const calls = home.dash!.calls;
     expect(Object.keys(calls).sort()).toEqual([doc.id, space.id].sort());
     expect(calls[doc.id]).toMatchObject({ people: 3, names: ['Ada', 'Ben', 'Cy'] });
@@ -161,7 +155,7 @@ describe("the answer's calls", () => {
     // Live Now's rows carry their call too.
     expect(home.dash!.live.find((l) => l.item.id === doc.id)!.call).toEqual(calls[doc.id]);
     // A pin away from the page still has its call.
-    const narrow = await list(ada.auth, 'view=all&limit=1&app=livehuddle&dash=10');
+    const narrow = await list(ada.auth, 'view=all&limit=1&app=livehuddle&dash=1');
     expect(narrow.dash!.pins.map((i) => i.id)).toEqual([doc.id]);
     expect(narrow.dash!.calls[doc.id]).toBeDefined();
   });
@@ -254,7 +248,7 @@ describe('the bound', () => {
     const big = await person('user_big', { teams: teams.map((id) => ({ id })) });
     let home: Page | undefined;
     const ms = await cpuMsOfAsync(async () => {
-      home = await list(big.auth, 'view=recent&limit=16&used=8&newest=4&dash=60');
+      home = await list(big.auth, 'view=recent&limit=16&used=8&newest=4&dash=1');
     });
     expect(home!.dash!.live).toHaveLength(LIVE_NOW_MAX);
     expect(home!.dash!.live[0]!.item.id).toBe('hd-099999');

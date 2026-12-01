@@ -1,13 +1,10 @@
 'use client';
 
 // Live Now on Home's dashboard (one-explorer.md "The movable widgets"): items in the person's spaces edited in the
-// chosen window (10 min or 1 hour, kept in this browser), each with who is in its call now (Join opens the call) or
-// who edited it last and when. Narrow, a list; wide, two columns. What a section above shows is left out, so the
+// past hour, each with who is in its call now (Join opens the call) or who edited it last and when. Narrow, a list; wide, two columns. What a section above shows is left out, so the
 // line says so when nothing else is live.
 
 import { memo, type ReactNode } from 'react';
-import { SegmentedToggle } from '@liveworkspace/ui';
-import type { LiveNowWindow } from '@liveworkspace/index-client';
 import { useNow } from '../../time';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { SIDEBAR_LABELS } from '../../views';
@@ -32,16 +29,9 @@ import type { Look } from './RecentWidget';
 import { bodyHeight } from './rows';
 import type { ShownLive } from './useHomeDash';
 
-const WINDOWS = [
-  { value: '10', label: '10 min', description: 'What was edited in the last 10 minutes.' },
-  { value: '60', label: '1 hour', description: 'What was edited in the last hour.' },
-] as const;
-
 export function LiveNowWidget({
   live,
   loading,
-  window,
-  onWindow,
   look,
   showApp,
   viewerId,
@@ -51,8 +41,6 @@ export function LiveNowWidget({
 }: {
   live: readonly ShownLive[];
   loading: boolean;
-  window: LiveNowWindow;
-  onWindow: (next: LiveNowWindow) => void;
   look: Look;
   showApp: boolean;
   viewerId: string | null;
@@ -74,14 +62,7 @@ export function LiveNowWidget({
       editBar={editBar}
       minBody={steady ? bodyHeight('live', look, 28) : undefined}
       className={className}
-      aside={
-        <SegmentedToggle
-          label="Edited within"
-          value={String(window) as '10' | '60'}
-          onChange={(v) => onWindow(Number(v) as LiveNowWindow)}
-          options={WINDOWS}
-        />
-      }
+      aside={<span className={`text-[12.5px] font-semibold ${MUTED}`}>Past Hour</span>}
     >
       {loading ? (
         <div aria-hidden className={`grid gap-1 ${wide ? 'grid-cols-2' : ''}`}>
@@ -96,14 +77,8 @@ export function LiveNowWidget({
           ))}
         </div>
       ) : live.length === 0 ? (
-        <DashEmpty
-          kind="live"
-          title="All quiet right now"
-          action={
-            window === 10 ? { label: 'Show the Last Hour', onSelect: () => onWindow(60) } : null
-          }
-        >
-          {`Nothing else was edited in your spaces in the last ${window === 10 ? '10 minutes' : 'hour'}.`}
+        <DashEmpty kind="live" title="All quiet right now">
+          Nothing else was edited in your spaces in the past hour.
         </DashEmpty>
       ) : (
         <ul className={`grid gap-1 ${wide ? 'grid-cols-2' : ''}`}>
