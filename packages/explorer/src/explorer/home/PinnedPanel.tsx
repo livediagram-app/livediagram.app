@@ -27,7 +27,7 @@ import {
   type LiveInfo,
 } from './HomeItem';
 import { CloseSmallIcon, GripIcon, MoveLeftIcon, MoveRightIcon, PinIcon } from './home-icons';
-import { useFlip, usePointerDrag, type DragPoint } from './motion';
+import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
 import { usePins } from './pins';
 
 const TILE_ICON_BUTTON = `inline-flex size-7 cursor-pointer items-center justify-center rounded-lg bg-white/95 text-slate-600 shadow-sm ring-1 ring-slate-200 transition duration-micro hover:text-slate-900 disabled:cursor-default disabled:opacity-40 dark:bg-slate-900/95 dark:text-slate-300 dark:ring-slate-700 dark:hover:text-white ${FOCUS_RING}`;
@@ -80,14 +80,14 @@ export function PinnedPanel({
     );
   };
 
-  // The drop place: the tile whose centre is nearest the pointer.
+  // The drop place: the slot whose centre is nearest the pointer, the dragged tile's own slot too (by layout, its drag
+  // and any slide left out), so the order settles once the tile sits in the nearest slot.
   const over = useCallback((point: DragPoint) => {
     const tiles = [...(grid.current?.querySelectorAll<HTMLElement>('[data-pin-tile]') ?? [])];
     let best = -1;
     let bestD = Infinity;
     tiles.forEach((t, i) => {
-      if (t.dataset.dragging !== undefined) return;
-      const r = t.getBoundingClientRect();
+      const r = layoutRect(t);
       const d = Math.hypot(point.x - (r.left + r.width / 2), point.y - (r.top + r.height / 2));
       if (d < bestD) {
         bestD = d;

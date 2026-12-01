@@ -179,6 +179,43 @@ describe('Pinned', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(index.pins).toEqual(['item-9', 'item-8', 'item-10']));
   });
+
+  it('drags a pin to another slot with everything kept on screen, and saves on Done', async () => {
+    // Each tile's slot in a row of three, by its place in the grid.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const tile = this.closest('[data-pin-tile]');
+      const i = tile ? [...tile.parentElement!.children].indexOf(tile) : 0;
+      return tile ? new DOMRect(i * 160, 0, 150, 140) : new DOMRect(0, 0, 1366, 900);
+    });
+    const items = opened(12);
+    const { index } = home(createFakeIndex({ items, pins: ['item-8', 'item-9', 'item-10'] }));
+    await waitFor(() => expect(pinnedTiles()).toEqual(['item-8', 'item-9', 'item-10']));
+    const panel = section('pinned');
+    const dashboard = document.querySelector('[data-home-dashboard]');
+    fireEvent.click(screen.getByRole('button', { name: 'Reorder' }));
+    const grip = await screen.findByRole('button', { name: 'Drag Plan 8' });
+    const at = (type: string, x: number, target: EventTarget = window) =>
+      target.dispatchEvent(
+        new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: 70 }),
+      );
+    at('pointerdown', 75, grip);
+    for (const x of [120, 200, 260, 330, 395]) {
+      at('pointermove', x);
+      await new Promise((r) => requestAnimationFrame(r));
+    }
+    at('pointerup', 395);
+    await waitFor(() => expect(pinnedTiles()).toEqual(['item-9', 'item-10', 'item-8']));
+    // The same panel and dashboard, nothing reading again behind a skeleton.
+    expect(section('pinned')).toBe(panel);
+    expect(document.querySelector('[data-home-dashboard]')).toBe(dashboard);
+    expect(document.querySelector('[data-home-dashboard] [aria-busy="true"]')).toBeNull();
+    expect(index.calls.filter((c) => c.method === 'listItems')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(index.pins).toEqual(['item-9', 'item-10', 'item-8']));
+    expect(section('pinned')).toBe(panel);
+  });
 });
 
 describe('Edit Layout', () => {

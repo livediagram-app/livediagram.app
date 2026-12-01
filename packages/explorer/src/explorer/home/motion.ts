@@ -11,24 +11,52 @@ import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 
 const SLIDE_MS = 220;
 const SLIDE_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 
-/** Each `[data-flip]` piece under `root` slides from where it was to where it is whenever `deps` change. */
+/** The translate a piece wears now (a slide in flight, or a drag), from its computed transform; 0,0 with none. */
+function shift(el: Element): { x: number; y: number } {
+  const t = typeof getComputedStyle === 'function' ? getComputedStyle(el).transform : '';
+  if (!t || t === 'none') return { x: 0, y: 0 };
+  const m = /^matrix(?:3d)?\((.+)\)$/.exec(t);
+  if (!m) return { x: 0, y: 0 };
+  const v = m[1]!.split(',').map(Number);
+  return t.startsWith('matrix3d')
+    ? { x: v[12] ?? 0, y: v[13] ?? 0 }
+    : { x: v[4] ?? 0, y: v[5] ?? 0 };
+}
+
+/** Where a piece's layout puts it, without the slide or drag it wears: what a drop place is judged by, so pieces
+ *  in flight never send the order back and forth. */
+export function layoutRect(el: Element): DOMRect {
+  const r = el.getBoundingClientRect();
+  const s = shift(el);
+  return new DOMRect(r.left - s.x, r.top - s.y, r.width, r.height);
+}
+
+/**
+ * Each `[data-flip]` piece under `root` slides from where it is on screen to its new place whenever `deps` change.
+ * Places are kept as layout places (a slide in flight or a drag left out), and a slide cut short starts the next one
+ * from where it had got to, so quick changes in a row (a drag passing several places) never compound into a jump.
+ */
 export function useFlip(root: RefObject<HTMLElement | null>, deps: readonly unknown[]) {
   const last = useRef(new Map<string, { x: number; y: number }>());
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const base = el.getBoundingClientRect();
+    const base = layoutRect(el);
     const next = new Map<string, { x: number; y: number }>();
     const reduce = prefersReducedMotion();
     for (const piece of el.querySelectorAll<HTMLElement>('[data-flip]')) {
       const key = piece.dataset.flip!;
-      const r = piece.getBoundingClientRect();
+      const dragged = piece.dataset.dragging !== undefined;
+      // How far a slide still in flight holds it from its place: the next slide starts from there.
+      const flying = dragged ? { x: 0, y: 0 } : shift(piece);
+      if (!dragged) for (const a of piece.getAnimations?.() ?? []) a.cancel();
+      const r = layoutRect(piece);
       const at = { x: r.left - base.left, y: r.top - base.top };
       next.set(key, at);
       const was = last.current.get(key);
-      if (!was || reduce || piece.dataset.dragging !== undefined) continue;
-      const dx = was.x - at.x;
-      const dy = was.y - at.y;
+      if (!was || reduce || dragged) continue;
+      const dx = was.x + flying.x - at.x;
+      const dy = was.y + flying.y - at.y;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
       piece.animate?.([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
         duration: SLIDE_MS,

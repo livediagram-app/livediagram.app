@@ -44,7 +44,7 @@ import { DashPanel } from './DashPanel';
 import type { LiveInfo } from './HomeItem';
 import { LayoutIcon, ResetIcon } from './home-icons';
 import { LiveNowWidget } from './LiveNowWidget';
-import { useFlip, usePointerDrag, type DragPoint } from './motion';
+import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
 import { MostUsedWidget } from './MostUsedWidget';
 import { PinnedPanel } from './PinnedPanel';
 import { usePins } from './pins';
@@ -523,7 +523,7 @@ export function dropPlace(
   let best: HTMLElement | null = null;
   let bestD = Infinity;
   for (const c of columns) {
-    const r = c.getBoundingClientRect();
+    const r = layoutRect(c);
     const dx = point.x < r.left ? r.left - point.x : point.x > r.right ? point.x - r.right : 0;
     const dy = point.y < r.top ? r.top - point.y : point.y > r.bottom ? point.y - r.bottom : 0;
     const d = Math.hypot(dx, dy);
@@ -538,7 +538,7 @@ export function dropPlace(
   );
   let index = widgets.length;
   for (let i = 0; i < widgets.length; i += 1) {
-    const r = widgets[i]!.getBoundingClientRect();
+    const r = layoutRect(widgets[i]!);
     if (point.y < r.top + r.height / 2) {
       index = i;
       break;
