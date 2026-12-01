@@ -28,8 +28,6 @@ import type { FacilitatorState } from '../facilitator';
 import type { RoomFacilitator } from '../room-facilitator';
 import { readSessionAttachment, type SessionAttachment } from '../room-session';
 import type { CommunityAuthor } from '@livediagram/api-schema';
-import { documentHasTab } from '../db/tabs';
-import { grantOwnImages } from '../db/image-grants';
 import type { ActionNotice, MentionNotice } from '../document-client';
 import {
   ItemDb,
@@ -487,9 +485,8 @@ export class DocumentRoom extends DurableObject<Env> {
     return rpc.drawGraphTab(this, documentId, write);
   }
 
-  async hasTab(documentId: string, tabId: string): Promise<boolean> {
-    this.bindDocument(documentId);
-    return documentHasTab(this.requireEnv(), documentId, tabId);
+  hasTab(documentId: string, tabId: string): Promise<boolean> {
+    return rpc.hasTab(this, documentId, tabId);
   }
 
   servesImage(documentId: string, imageId: string, onlyTabId: string | null): Promise<boolean> {
@@ -502,9 +499,8 @@ export class DocumentRoom extends DurableObject<Env> {
 
   // A Participant's placement claim (routes/images.ts checked the caller may add to the canvas): the images of `ids`
   // that `personId` uploaded are granted here (db/image-grants.ts grantOwnImages). Answers how many.
-  async grantOwnImages(documentId: string, ids: string[], personId: string): Promise<number> {
-    this.bindDocument(documentId);
-    return grantOwnImages(this.requireEnv(), ids, personId, Date.now());
+  grantOwnImages(documentId: string, ids: string[], personId: string): Promise<number> {
+    return rpc.grantOwnImages(this, documentId, ids, personId);
   }
 
   exportCopy(

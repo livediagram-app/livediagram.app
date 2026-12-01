@@ -13,7 +13,7 @@ import type { ConnectedTabWrite, SourceChange } from '@liveworkspace/index-clien
 import { tellSourceChanged } from '@liveworkspace/index-app';
 import { documentHasTab } from '../db/tabs';
 import { documentPlacesImage, retainedImages } from '../db/image-refs';
-import { documentMayServeImage } from '../db/image-grants';
+import { documentMayServeImage, grantOwnImages as grantOwnImagesIn } from '../db/image-grants';
 import { notifyDocumentJoin } from '../email/notifications';
 import { mentionThenOwner } from '../email/mention-then-owner';
 import { actionNotices, type NoticeDocument } from '../liveworkspace/action-notices';
@@ -438,4 +438,23 @@ export function sourceChanged(room: DocumentRoom, documentId: string, change: So
     documentId,
     change,
   );
+}
+
+export async function hasTab(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+): Promise<boolean> {
+  room.bindDocument(documentId);
+  return documentHasTab(room.requireEnv(), documentId, tabId);
+}
+
+export async function grantOwnImages(
+  room: DocumentRoom,
+  documentId: string,
+  ids: string[],
+  personId: string,
+): Promise<number> {
+  room.bindDocument(documentId);
+  return grantOwnImagesIn(room.requireEnv(), ids, personId, Date.now());
 }
