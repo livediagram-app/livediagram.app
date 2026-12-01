@@ -95,6 +95,28 @@ export function optimisticThreads(
   }
 }
 
+/** The threads now with one refused change taken back, and nothing else: a teammate's thread or reply the room
+ *  brought in while it waited stays. `before` and `shown` are the threads as they stood before the change and as
+ *  drawn with it (null when nothing was drawn); a thread the room has replaced since is the room's to keep. */
+export function withoutChange(
+  now: readonly PageThread[],
+  before: readonly PageThread[],
+  shown: readonly PageThread[] | null,
+  change: PageThreadChange,
+): readonly PageThread[] {
+  if (!shown) return now;
+  // A new thread is the one drawn with no thread before it.
+  if (change.op === 'start') {
+    const drawn = shown.find((t) => !before.some((b) => b.id === t.id));
+    return drawn ? now.filter((t) => t !== drawn) : now;
+  }
+  const id = change.thread;
+  // The room sent this thread after it was drawn: its copy, without the refused change, stands.
+  if (now.find((t) => t.id === id) !== shown.find((t) => t.id === id)) return now;
+  const was = before.find((t) => t.id === id);
+  return was ? withThread(now, was) : now.filter((t) => t.id !== id);
+}
+
 export function createPageThreadsStore(
   api: PageThreadsApi = { list: apiPageThreads, change: apiChangePageThread },
 ) {
@@ -181,7 +203,10 @@ export function createPageThreadsStore(
         });
         return answer;
       } catch (err) {
-        put(key, { status: 'ready', threads: before });
+        put(key, {
+          status: 'ready',
+          threads: withoutChange(threadsAt(key), before, shown, change),
+        });
         throw err;
       }
     },
