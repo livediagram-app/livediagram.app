@@ -415,6 +415,27 @@ describe('search', () => {
     expect(titles(await list(ada.auth, 'q=%'))).toEqual(['100% done']);
   });
 
+  it('ignores case beyond ASCII, in the title and the folder’s name, never folding accents', async () => {
+    const ada = await person('user_a');
+    const f = await body<{ folder: { id: string } }>(
+      await call('/folders', { method: 'POST', auth: ada.auth, body: { name: 'Übersicht' } }),
+    );
+    await makeItem(ada.auth, { title: 'École plan' });
+    await makeItem(ada.auth, { title: 'MÜNCHEN TRIP' });
+    await makeItem(ada.auth, { title: 'Москва' });
+    await makeItem(ada.auth, { title: 'Ecole sans accent' });
+    await makeItem(ada.auth, { title: 'Filed', folderId: f.folder.id });
+    const q = async (words: string) =>
+      titles(await list(ada.auth, `q=${encodeURIComponent(words)}`));
+    expect(await q('école')).toEqual(['École plan']);
+    expect(await q('ÉCOLE PLAN')).toEqual(['École plan']);
+    expect(await q('münchen')).toEqual(['MÜNCHEN TRIP']);
+    expect(await q('ünch')).toEqual(['MÜNCHEN TRIP']);
+    expect(await q('москва')).toEqual(['Москва']);
+    expect(await q('übersicht')).toEqual(['Filed']);
+    expect(await q('ecole')).toEqual(['Ecole sans accent']);
+  });
+
   it('never finds through someone else’s folders', async () => {
     const ada = await person('user_a');
     const eve = await person('user_e');
@@ -642,6 +663,11 @@ describe('at 2,000 items', () => {
       async () =>
         (await list(ada.auth, 'view=search&q=roadmap&since=1001000&limit=200')).items.length,
     );
+    // A word outside ASCII is looked for in each of its spellings, every row read (the worst case: nothing matches).
+    const accented = await time(
+      'search "école münchen", nothing matching',
+      async () => (await list(ada.auth, 'q=%C3%A9cole%20m%C3%BCnchen&limit=200')).items.length,
+    );
     const deepest = await time('every word and filter', async () => {
       const q = 'view=search&q=item%20roadmap&owner=me&space=mine,team:team1&since=1&limit=200';
       return (await list(ada.auth, q)).items.length;
@@ -659,7 +685,7 @@ describe('at 2,000 items', () => {
     // Generous for a loaded CI machine; locally each is a few milliseconds.
     expect(firstPage).toBeLessThan(cpuBudgetMs(150));
     expect(walk).toBeLessThan(cpuBudgetMs(1500));
-    for (const ms of [recent, oneApp, search, searchView, deepest, mode, modeNone])
+    for (const ms of [recent, oneApp, search, searchView, accented, deepest, mode, modeNone])
       expect(ms).toBeLessThan(cpuBudgetMs(250));
 
     const first = await list(ada.auth, 'limit=200');

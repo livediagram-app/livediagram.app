@@ -30,6 +30,7 @@ import type { Env } from './env';
 import { badRequest, fail, json, notFound, readObject } from './http';
 import { lookupItems } from './lookup';
 import { doorsFor, SOURCE_SIGNAL_CONCURRENCY } from './sheet-sources';
+import { holdsWord } from './title-match';
 
 // The source apps as one bound parameter.
 const SOURCE_APPS = JSON.stringify(KNOWLEDGE_SOURCE_APPS);
@@ -234,15 +235,23 @@ async function likely(
   const exclude = idsOf(body.exclude, KNOWLEDGE_SOURCES_MAX) ?? [];
   if (!person || words.length === 0) return json({ items: [] });
   // `instr`, never a bound LIKE: D1 refuses a LIKE pattern over 50 bytes, and a word of 40 letters in Chinese or
-  // Japanese (a question with no spaces is one word) is 120. `lower` folds ASCII alone, as LIKE did.
-  const titleMatch = words.map(() => 'instr(lower(i.title), lower(?)) > 0').join(' OR ');
+  // Japanese (a question with no spaces is one word) is 120. SQLite's `lower` folds ASCII alone, so each word is looked
+  // for in each spelling (title-match.ts).
+  const held = words.map((word) => holdsWord('i.title', word));
+  const titleMatch = held.map((h) => h.sql).join(' OR ');
   const { results } = await env.INDEX_DB.prepare(
     `SELECT i.id, i.app, i.title FROM items i
       WHERE i.scope = ? AND i.trashed_at IS NULL AND i.app IN (SELECT value FROM json_each(?))
         AND i.id NOT IN (SELECT value FROM json_each(?)) AND (${titleMatch})
       ORDER BY i.updated_at DESC LIMIT ?`,
   )
-    .bind(kb.scope, SOURCE_APPS, JSON.stringify(exclude), ...words, LIKELY_CANDIDATES)
+    .bind(
+      kb.scope,
+      SOURCE_APPS,
+      JSON.stringify(exclude),
+      ...held.map((h) => h.arg),
+      LIKELY_CANDIDATES,
+    )
     .all<{ id: string; app: App; title: string }>();
   if (results.length === 0) return json({ items: [] });
   const reached = new Set(
