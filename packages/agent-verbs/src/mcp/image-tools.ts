@@ -36,7 +36,8 @@ export const mcpDeleteImage = mcpTool('delete_image', {
   title: 'Delete images from the gallery',
   description:
     `Remove pictures from the user’s own image gallery, by id from list_images (1 to ${IMAGE_REMOVE_MAX} a call). ` +
-    'A picture still placed on any of the user’s items is kept and answered in_use, naming the items that use it; ' +
+    'A picture still placed on any of the user’s items is kept and answered in_use, naming the items that use it ' +
+    '(one a Library item holds, or whose uses could not be checked, is kept too, with a reason); ' +
     'force true removes it anyway, and every element that places it then shows a broken picture until someone ' +
     'picks another. Answers each id’s outcome: deleted, in_use, or not_found (not in the user’s gallery: ' +
     'another person’s, or already gone). There is no Trash for pictures: a removed one is gone for good. Confirm ' +

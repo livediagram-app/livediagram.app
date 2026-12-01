@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { VerbRefusal } from '../define';
 import { fakeApi } from '../testing/product';
-import { IMAGE_REMOVE_MAX, removeFromGallery, usedInText } from './remove';
+import { IMAGE_REMOVE_MAX, keptText, removeFromGallery, usedInText } from './remove';
 
 const image = (id: string, originalName?: string) => ({
   id,
@@ -71,7 +71,38 @@ describe('removeFromGallery', () => {
     ).rejects.toThrow('api 403');
   });
 
+  // The Gallery never calls a picture unused that a Library item holds or whose uses it could not check; an agent's
+  // delete took both, leaving a Library item, or an item the usage could not name, with a broken picture.
+  it('keeps a picture a Library item holds or whose uses could not be checked, unless forced', async () => {
+    const api = (usage: Record<string, unknown>) =>
+      fakeApi({
+        '/images': {
+          images: [image('held', 'held'), image('unsure', 'unsure'), image('free', 'free')],
+        },
+        '/images/usage': usage,
+        '/images/held': () => Response.json({ ok: true }),
+        '/images/unsure': () => Response.json({ ok: true }),
+        '/images/free': () => Response.json({ ok: true }),
+      });
+    const ids = ['held', 'unsure', 'free'];
+    const listed = { usage: {}, library: ['held'], unchecked: ['unsure'] };
+    expect((await removeFromGallery(api(listed), ids, { force: false })).results).toEqual([
+      { id: 'held', outcome: 'in_use', name: 'held', usedIn: [], reason: 'library' },
+      { id: 'unsure', outcome: 'in_use', name: 'unsure', usedIn: [], reason: 'unchecked' },
+      { id: 'free', outcome: 'deleted', name: 'free' },
+    ]);
+    // Usage that could not be read at all: nothing is called unused.
+    const unknown = { usage: {}, unchecked: [], library: [], unknown: true };
+    const report = await removeFromGallery(api(unknown), ['free'], { force: false });
+    expect(report.results).toEqual([
+      { id: 'free', outcome: 'in_use', name: 'free', usedIn: [], reason: 'unchecked' },
+    ]);
+    const forced = await removeFromGallery(api(listed), ids, { force: true });
+    expect(forced.deleted).toBe(3);
+  });
+
   it('reads an empty gallery and usage as none', async () => {
+    // (an older api's usage, with no library or unchecked list, too)
     const api = fakeApi({ '/images': {}, '/images/usage': {} });
     expect(await removeFromGallery(api, ['x'], { force: false })).toEqual({
       results: [{ id: 'x', outcome: 'not_found' }],
@@ -91,6 +122,12 @@ describe('removeFromGallery', () => {
 });
 
 describe('usedInText', () => {
+  it('says why a picture was kept: where it is used, a Library item, or no check', () => {
+    expect(keptText({ usedIn: [USE] })).toBe('used in "Q3 plan" (livedocuments)');
+    expect(keptText({ usedIn: [], reason: 'library' })).toBe('a Library item holds it');
+    expect(keptText({ usedIn: [], reason: 'unchecked' })).toBe('could not check where it is used');
+  });
+
   it('names the items, with their apps, and counts the rest', () => {
     expect(usedInText([USE, { id: 'd2', name: '', app: 'livediagram' }])).toBe(
       '"Q3 plan" (livedocuments), "Untitled" (livediagram)',

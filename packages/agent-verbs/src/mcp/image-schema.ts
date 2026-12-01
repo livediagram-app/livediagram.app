@@ -95,7 +95,7 @@ export const deleteImageOutput = {
         outcome: z
           .enum(['deleted', 'in_use', 'not_found'])
           .describe(
-            'deleted: gone from the gallery. in_use: kept, because the items in usedIn place it (force removes it). not_found: not in the user’s gallery (another person’s, or already gone).',
+            'deleted: gone from the gallery. in_use: kept, because the items in usedIn place it, or for reason (force removes it). not_found: not in the user’s gallery (another person’s, or already gone).',
           ),
         name: z.string().optional().describe('The picture’s name.'),
         usedIn: z
@@ -103,6 +103,12 @@ export const deleteImageOutput = {
           .optional()
           .describe(
             'The user’s items that place it: why it was kept, or, forced, what now shows it broken.',
+          ),
+        reason: z
+          .enum(['library', 'unchecked'])
+          .optional()
+          .describe(
+            'Why it was kept when no item is named: library, a Library item holds it; unchecked, where it is used could not be checked (try again later).',
           ),
       }),
     )
