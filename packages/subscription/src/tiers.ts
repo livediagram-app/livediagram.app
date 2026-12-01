@@ -106,7 +106,8 @@ const TEAM: Limits = {
   publicRoadmaps: null,
   publicKnowledgebases: null,
   aiCreditsPerMonth: 500,
-  imageStorageBytes: 250 * GB,
+  // 50 GB a seat, pooled (owner, 2026-12-01): three seats keep 150 GB, ten 500 GB.
+  imageStorageBytes: 50 * GB,
   callMinutesPerMonth: 2500,
   knowledgebasePages: 5000,
 };
@@ -121,6 +122,7 @@ export const PER_MEMBER_LIMITS = [
   'emailToBoardPerMonth',
   'formResponsesPerMonth',
   'aiCreditsPerMonth',
+  'imageStorageBytes',
   'callMinutesPerMonth',
   'knowledgebasePages',
 ] as const satisfies readonly LimitKey[];

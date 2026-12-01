@@ -115,7 +115,7 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
 | Public Roadmaps                    | not counted        | 1       | 10     | none                   |
 | Public Knowledgebases              | not counted        | 1       | 10     | none                   |
 | AI Credits, a month                | not counted        | 50      | 1,000  | 500 a member, pooled   |
-| Image Storage                      | 1 GiB              | 500 MB  | 50 GB  | 250 GB                 |
+| Image Storage                      | 1 GiB              | 500 MB  | 50 GB  | 50 GB a member, pooled |
 | Largest Image                      | 10 MB              | 25 MB   | 25 MB  | 25 MB                  |
 | Version History and Snapshots kept | 30 days, five kept | 7 days  | none   | none                   |
 | Walkthrough Length                 | 10 minutes         | 5 min   | 30 min | 30 min                 |
@@ -134,6 +134,9 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   caps. They are abuse bounds, and their refusals carry no upgrade.
 - **Per member, pooled:** the team's limit is the per-member figure times its seats, shared by everyone. Seats are
   the team's joined members, never fewer than 3 and never more than 200, the most people a team holds.
+  **Image Storage** pools too (owner, 2026-12-01): 50 GB a seat, so three seats keep 150 GB, five 250 GB and ten
+  500 GB. A team that holds more than its pool (fewer seats, or the flat 250 GB it had before) keeps every image;
+  only new uploads wait until it is under.
 - **Bring Your Own AI** is free on every tier (owner, 2026-11-22): your own Claude or OpenAI key, set in your own
   work or a team's, runs the AI that takes one and spends no AI credits.
 - **An AI operation costs what its work does** ("What an AI operation costs" below): most cost one credit, the
