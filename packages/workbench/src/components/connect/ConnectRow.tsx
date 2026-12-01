@@ -4,7 +4,7 @@
 // tile, its name, and its app and when it was last opened. One press connects it. A row already connected says so and
 // goes to its tab; one that cannot be picked is dimmed and says why; a connect in progress spins; a failure says why
 // under the name. Painted from the list's ink (ConnectPicker's CSS variables).
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import { BrandMark } from '@liveworkspace/brand';
 import { lucideGlyph, relativeSince } from '@liveworkspace/ui';
@@ -33,6 +33,8 @@ export function ConnectRow({
   onPress,
   busyLabel = 'Connecting',
   note,
+  aside,
+  children,
 }: {
   item: Item;
   state: ConnectRowState;
@@ -44,6 +46,9 @@ export function ConnectRow({
   busyLabel?: string;
   // A word on what a press does here, in place of when it was opened (Embed File's "Embeds with no tab").
   note?: string | undefined;
+  // A second control at the row's end, beside its press (Embed File's Choose a tab), and what it opens under the row.
+  aside?: ReactNode;
+  children?: ReactNode;
 }) {
   const errorId = useId();
   const reasonId = useId();
@@ -56,45 +61,48 @@ export function ConnectRow({
       : `${appName(item.app)} · ${note ?? `Opened ${relativeSince(when, now)}`}`;
   return (
     <li className="relative">
-      <button
-        type="button"
-        data-connect-row={item.id}
-        data-connect-state={kind}
-        aria-disabled={inert || undefined}
-        aria-busy={kind === 'busy' || undefined}
-        aria-describedby={
-          [state.kind === 'blocked' ? reasonId : null, error ? errorId : null]
-            .filter(Boolean)
-            .join(' ') || undefined
-        }
-        onClick={inert ? undefined : onPress}
-        className={`group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left outline-none transition-colors duration-micro focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] motion-reduce:transition-none ${
-          inert ? 'cursor-default' : 'cursor-pointer hover:bg-[var(--cp-hover)]'
-        } ${kind === 'blocked' ? 'opacity-55' : ''} ${kind === 'waiting' ? 'opacity-70' : ''}`}
-      >
-        <span
-          aria-hidden
-          className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--cp-border)] bg-[var(--cp-surface)]"
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          data-connect-row={item.id}
+          data-connect-state={kind}
+          aria-disabled={inert || undefined}
+          aria-busy={kind === 'busy' || undefined}
+          aria-describedby={
+            [state.kind === 'blocked' ? reasonId : null, error ? errorId : null]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
+          onClick={inert ? undefined : onPress}
+          className={`group flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2.5 py-2 text-left outline-none transition-colors duration-micro focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] motion-reduce:transition-none ${
+            inert ? 'cursor-default' : 'cursor-pointer hover:bg-[var(--cp-hover)]'
+          } ${kind === 'blocked' ? 'opacity-55' : ''} ${kind === 'waiting' ? 'opacity-70' : ''}`}
         >
-          <BrandMark app={item.app} className="size-5" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[13px] font-medium text-[var(--cp-text)]">
-            {item.title}
-          </span>
           <span
-            id={state.kind === 'blocked' ? reasonId : undefined}
-            className="truncate text-[12px] text-[var(--cp-muted)]"
+            aria-hidden
+            className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--cp-border)] bg-[var(--cp-surface)]"
           >
-            {detail}
+            <BrandMark app={item.app} className="size-5" />
           </span>
-        </span>
-        <RowEnd
-          kind={kind}
-          busyLabel={busyLabel}
-          lock={state.kind === 'blocked' ? state.lock : undefined}
-        />
-      </button>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-[13px] font-medium text-[var(--cp-text)]">
+              {item.title}
+            </span>
+            <span
+              id={state.kind === 'blocked' ? reasonId : undefined}
+              className="truncate text-[12px] text-[var(--cp-muted)]"
+            >
+              {detail}
+            </span>
+          </span>
+          <RowEnd
+            kind={kind}
+            busyLabel={busyLabel}
+            lock={state.kind === 'blocked' ? state.lock : undefined}
+          />
+        </button>
+        {aside}
+      </div>
       {error ? (
         <p
           id={errorId}
@@ -104,6 +112,7 @@ export function ConnectRow({
           {error}
         </p>
       ) : null}
+      {children}
     </li>
   );
 }

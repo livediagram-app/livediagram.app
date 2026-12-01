@@ -16,6 +16,28 @@ export function liveEmbedRoleLine(level: Level, hostKind: string): string {
   return `Anyone who can open this ${hostKind} can ${LEVEL_VERBS[level]} the file you embed, through its tab. The embed itself is read-only.`;
 }
 
+// A target's word for one of its tabs (live-embeds.md "Choosing a tab"): a knowledgebase's are its pages.
+export const tabWordOf = (app: LiveEmbedApp | undefined): string =>
+  app === 'liveknowledge' ? 'page' : 'tab';
+
+const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+// The words of choosing a tab, in the picker and on the chip.
+export const liveTabWords = {
+  choose: (word: string, name: string) => `Choose a ${word} of ${name}`,
+  wholeFile: 'Whole file',
+  wholeFileLine: 'Opens where it was last left',
+  readersSwitch: (word: string) => `Readers can switch ${word}s`,
+  loading: (word: string) => `Reading its ${word}s`,
+  oneTab: (word: string) => `This file has one ${word}`,
+  failed: (word: string) => `Its ${word}s could not be read.`,
+  tryAgain: 'Try Again',
+  removed: (word: string) => `${capital(word)} removed`,
+  menu: (word: string) => `Show ${word}`,
+  shown: (word: string, name: string) => `${capital(word)}: ${name}`,
+  untitled: (word: string) => `Untitled ${word}`,
+};
+
 // The name to show: the snapshot's, else the app's word for a file.
 export const liveNameOr = (name: string | undefined, app: LiveEmbedApp | undefined): string =>
   name?.trim() || (app ? `this ${appName(app)} file` : 'this file');

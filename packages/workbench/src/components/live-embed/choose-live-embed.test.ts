@@ -3,10 +3,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { IndexError, type Item } from '@liveworkspace/index-client';
 import {
+  atTab,
   choiceOf,
   liveEmbedBlock,
   resolvePastedLink,
   withLiveEmbedChoice,
+  withLiveTab,
 } from './choose-live-embed';
 
 const item = (over: Partial<Item> = {}) =>
@@ -108,5 +110,37 @@ describe('a pasted share link', () => {
     );
     expect(await words(new IndexError(503, 'down'))).toMatch(/just now/);
     expect(await words(new Error('offline'))).toMatch(/just now/);
+  });
+});
+
+// Choosing a tab (live-embeds.md "Choosing a tab"): a choice at a tab, and an element moved to another.
+describe('a tab', () => {
+  const tab = { id: 't2', name: 'Pricing' };
+  const base = { liveItem: { app: 'liveplanner', itemId: 'p1' } as const, liveName: 'Roadmap' };
+
+  it('rides on a choice, Fixed only with a tab', () => {
+    expect(atTab(base, tab, true)).toEqual({ ...base, liveTab: tab, liveTabFixed: true });
+    expect(atTab(base, tab, false)).toEqual({ ...base, liveTab: tab });
+    expect(atTab({ ...base, liveTab: tab, liveTabFixed: true }, null, true)).toEqual(base);
+  });
+
+  it('is written with the choice, and a new whole-file choice clears the old tab', () => {
+    const el = { id: 'e1', embedProvider: 'live', liveTab: tab, liveTabFixed: true as const };
+    expect(withLiveEmbedChoice(el, base)).toEqual({ id: 'e1', embedProvider: 'live', ...base });
+    const fresh: { id: string; embedProvider?: string } = { id: 'e1' };
+    expect(withLiveEmbedChoice(fresh, atTab(base, tab, true))).toMatchObject({
+      liveTab: tab,
+      liveTabFixed: true,
+    });
+  });
+
+  it('changes alone on a live embed, and never on one that shows no file', () => {
+    const el = { id: 'e1', embedProvider: 'live', ...base, livePoster: 'p' };
+    expect(withLiveTab(el, tab, true)).toEqual({ ...el, liveTab: tab, liveTabFixed: true });
+    expect(withLiveTab({ ...el, liveTab: tab, liveTabFixed: true as const }, null, true)).toEqual(
+      el,
+    );
+    const empty = { id: 'e2', embedProvider: 'live' };
+    expect(withLiveTab(empty, tab, false)).toBe(empty);
   });
 });

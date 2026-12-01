@@ -20,10 +20,12 @@ import {
   LIVE_NAME_MAX,
   isLiveEmbedApp,
   type LiveEmbedApp,
+  type LiveTab,
 } from '@liveworkspace/element-model/live-item';
-import { Button, CompactEmptyState, lucideGlyph } from '@liveworkspace/ui';
+import { Button, CompactEmptyState, Tooltip, lucideGlyph } from '@liveworkspace/ui';
 import { chooserHints } from './chooser-hints';
 import {
+  lucideChevronDown,
   lucideClock,
   lucideLink,
   lucideRefreshCw,
@@ -37,9 +39,11 @@ import { ConnectRow, type ConnectRowState } from '../connect/ConnectRow';
 import { connectFile } from '../connect/connect-file';
 import { connectErrorWords, managesItem, titleMatches } from '../connect/connect-words';
 import { useRecentFiles } from '../connect/useRecentFiles';
-import { liveEmbedRoleLine, liveEmbedWords } from './live-embed-words';
+import { liveEmbedRoleLine, liveEmbedWords, liveTabWords, tabWordOf } from './live-embed-words';
+import { LiveEmbedTabList } from './LiveEmbedTabList';
 import { useFileSearch } from './useFileSearch';
 import {
+  atTab,
   choiceOf,
   liveEmbedBlock,
   resolvePastedLink,
@@ -50,6 +54,7 @@ const LinkGlyph = lucideGlyph(lucideLink, 15);
 const SearchGlyph = lucideGlyph(lucideSearch, 15);
 const ClockGlyph = lucideGlyph(lucideClock, 20);
 const RetryGlyph = lucideGlyph(lucideRefreshCw, 14);
+const ChevronGlyph = lucideGlyph(lucideChevronDown, 15);
 
 // How many connected files are looked up by id (a host holds at most 50 connected tabs; the first few are shown).
 export const LIVE_PICKER_CONNECTED_MAX = 8;
@@ -139,6 +144,11 @@ export function LiveEmbedChooser({
   const [failure, setFailure] = useState<{ id: string; words: string } | null>(null);
   const [level, setLevel] = useState<Level>('edit');
   const roleLineId = useId();
+  // The row opened to its tabs (live-embeds.md "Choosing a tab"): one at a time.
+  const [tabsOpenFor, setTabsOpenFor] = useState<string | null>(null);
+  // Readers stay on the tab chosen: off, they may move between tabs.
+  const [fixed, setFixed] = useState(false);
+  const tabListId = useId();
 
   const recent = useMemo(() => {
     if (files.state !== 'ready') return [];
@@ -178,7 +188,8 @@ export function LiveEmbedChooser({
     workbench.track('Tab', 'Added', 'EmbedConnected');
   };
 
-  const choose = async (item: Item) => {
+  // `tab` undefined or null: the whole file.
+  const choose = async (item: Item, tab: LiveTab | null = null) => {
     setFailure(null);
     setBusyId(item.id);
     try {
@@ -190,7 +201,8 @@ export function LiveEmbedChooser({
           return;
         }
       }
-      onChoose(poster ? await choiceOf(item, appearanceNow()) : bareChoiceOf(item));
+      const choice = poster ? await choiceOf(item, appearanceNow()) : bareChoiceOf(item);
+      onChoose(atTab(choice, tab, fixed));
       onClose();
     } catch {
       setFailure({ id: item.id, words: 'That file could not be added. Try again.' });
@@ -231,6 +243,36 @@ export function LiveEmbedChooser({
     return { kind: 'open' };
   };
 
+  // Choose a tab, at a row's end: opens the row to its file's tabs, or closes it. A row that cannot be picked has none.
+  const tabToggle = (item: Item) => {
+    const state = rowState(item);
+    if (state.kind === 'blocked' || !isLiveEmbedApp(item.app)) return null;
+    const open = tabsOpenFor === item.id;
+    const label = liveTabWords.choose(tabWordOf(item.app), item.title);
+    return (
+      <Tooltip label={label}>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={open ? tabListId : undefined}
+          aria-label={label}
+          data-live-embed-tab-toggle={item.id}
+          onClick={() => setTabsOpenFor(open ? null : item.id)}
+          className={`flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[var(--cp-muted)] outline-none transition-colors duration-micro hover:bg-[var(--cp-hover)] hover:text-[var(--cp-text)] focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] motion-reduce:transition-none ${
+            open ? 'bg-[var(--cp-hover)] text-[var(--cp-text)]' : ''
+          }`}
+        >
+          <span
+            aria-hidden
+            className={`transition-transform duration-micro motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+          >
+            <ChevronGlyph />
+          </span>
+        </button>
+      </Tooltip>
+    );
+  };
+
   const rows = (items: Item[], label: string) => (
     <ul aria-label={label} className="lvd-cascade -mx-2.5 flex flex-col">
       {items.map((item) => (
@@ -248,7 +290,21 @@ export function LiveEmbedChooser({
               : undefined
           }
           onPress={() => void choose(item)}
-        />
+          aside={tabToggle(item)}
+        >
+          {tabsOpenFor === item.id && isLiveEmbedApp(item.app) ? (
+            <LiveEmbedTabList
+              id={tabListId}
+              item={{ app: item.app, itemId: item.id }}
+              name={item.title}
+              tabWord={tabWordOf(item.app)}
+              busy={busyId !== null}
+              fixed={fixed}
+              onFixedChange={setFixed}
+              onChoose={(tab) => void choose(item, tab)}
+            />
+          ) : null}
+        </ConnectRow>
       ))}
     </ul>
   );

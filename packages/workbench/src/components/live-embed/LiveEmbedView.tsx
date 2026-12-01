@@ -17,11 +17,12 @@ import {
   lucideLock,
   lucideRefreshCw,
 } from '@liveworkspace/icons/lucide';
-import type { LiveItem } from '@liveworkspace/element-model/live-item';
+import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
 import { liveEmbedItemHref } from './live-embed-target';
 import { useDeferredAuth } from '../providers/deferred-auth';
 import { RequestAccessButton } from '../request-access/RequestAccessButton';
-import { liveEmbedWords as words, liveNameOr } from './live-embed-words';
+import { liveEmbedWords as words, liveNameOr, tabWordOf } from './live-embed-words';
+import { LiveTabChip } from './LiveTabChip';
 import { settledWithoutFrame, useLiveEmbedFrame } from './useLiveEmbedFrame';
 import { useLiveEmbedSlot } from './useLiveEmbedSlot';
 
@@ -38,6 +39,11 @@ export type LiveEmbedViewProps = {
   liveItem: LiveItem | undefined;
   liveName: string | undefined;
   livePoster: string | undefined;
+  // The tab kept on the embed and whether readers stay on it (live-embeds.md "Choosing a tab").
+  liveTab?: LiveTab | undefined;
+  liveTabFixed?: boolean | undefined;
+  // An Editor's write of the kept tab (null: the whole file); absent, the chip moves only the reader's own frame.
+  onKeepTab?: ((tab: LiveTab | null, fixed: boolean) => void) | undefined;
   // This app's name, as the frame shows its workbench's ("livedocuments").
   hostName: string;
   // An Editor of the host, who chooses the file (a double-click on the element).
@@ -63,6 +69,9 @@ export function LiveEmbedView({
   liveItem,
   liveName,
   livePoster,
+  liveTab,
+  liveTabFixed = false,
+  onKeepTab,
   hostName,
   canChoose,
   className = '',
@@ -77,7 +86,24 @@ export function LiveEmbedView({
   const nested = useSyncExternalStore(NEVER_CHANGES, isFramed, () => true);
   const host = useSyncExternalStore(NEVER_CHANGES, pageHost, () => null);
   const active = useLiveEmbedSlot(rootRef, !!liveItem && !settled && !nested);
-  const frame = useLiveEmbedFrame({ item: liveItem ?? null, active, hostName, frameRef });
+  // A reader's own move to another tab, for this page only; a new kept tab (or file) sets it aside.
+  const keptKey = `${liveItem?.itemId ?? ''}@${liveTab?.id ?? ''}`;
+  const [own, setOwn] = useState<{ kept: string; tab: LiveTab } | null>(null);
+  const ownTab = own?.kept === keptKey ? own.tab : null;
+  const fixed = !!liveTab && liveTabFixed;
+  const frame = useLiveEmbedFrame({
+    item: liveItem ?? null,
+    active,
+    hostName,
+    frameRef,
+    tabId: ownTab?.id ?? liveTab?.id ?? null,
+    tabsFixed: fixed,
+  });
+  // The tab the frame first opened on, for this kept tab: another one means the kept tab is gone.
+  const [opened, setOpened] = useState<{ key: string; tab: LiveTab } | null>(null);
+  if (frame.state === 'live' && frame.tab && !ownTab && opened?.key !== keptKey)
+    setOpened({ key: keptKey, tab: frame.tab });
+  const removed = !!liveTab && opened?.key === keptKey && opened.tab.id !== liveTab.id && !ownTab;
   // An answer that needs no frame gives the place back.
   const done = settledWithoutFrame(frame);
   if (done !== settled) setSettled(done);
@@ -107,7 +133,25 @@ export function LiveEmbedView({
             name={name}
             live={live && frame.ready}
             loading={frame.state === 'loading' || (live && !frame.ready)}
-          />
+          >
+            {/* The tab, for whoever can open the file: no tab name reaches anyone else. */}
+            {noAccess || frame.state === 'gone' ? null : (
+              <LiveTabChip
+                item={liveItem}
+                tabWord={tabWordOf(liveItem.app)}
+                shown={live ? (frame.tab ?? ownTab ?? liveTab ?? null) : (liveTab ?? null)}
+                kept={liveTab ?? null}
+                fixed={fixed}
+                removed={removed && canChoose && !!onKeepTab}
+                onKeep={canChoose && live ? onKeepTab : undefined}
+                onMove={
+                  live && !fixed && !(canChoose && onKeepTab)
+                    ? (tab) => setOwn({ kept: keptKey, tab })
+                    : undefined
+                }
+              />
+            )}
+          </NameBar>
         ) : null}
         <div data-live-embed-body="" className="relative min-h-0 w-full flex-1">
           <Snapshot
@@ -343,11 +387,14 @@ function NameBar({
   name,
   live,
   loading,
+  children,
 }: {
   app: LiveItem['app'];
   name: string;
   live: boolean;
   loading: boolean;
+  // The tab chip, after the name.
+  children?: ReactNode;
 }) {
   return (
     <div
@@ -355,9 +402,10 @@ function NameBar({
       className="pointer-events-none flex h-6 w-full shrink-0 items-center gap-1.5 border-b border-slate-200 bg-white px-2 dark:border-slate-700 dark:bg-slate-900"
     >
       <BrandMark app={app} className="size-3.5 shrink-0" />
-      <span className="truncate text-[10px] font-semibold text-slate-800 dark:text-slate-100">
+      <span className="min-w-0 truncate text-[10px] font-semibold text-slate-800 dark:text-slate-100">
         {name}
       </span>
+      {children}
       {live ? (
         <span className="flex shrink-0 items-center gap-1 text-[9px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
           <span aria-hidden className="size-1.5 rounded-full bg-emerald-500" />

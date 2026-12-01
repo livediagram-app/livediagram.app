@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+
+// A live embed's tab (live-embeds.md "Choosing a tab"): the frame opens on the kept tab (Fixed asks for no switcher);
+// the chip names the tab the frame shows; an Editor keeps a tab, the whole file or Fixed from its menu; anyone else
+// moves only their own frame, never on a Fixed embed; a kept tab that is gone shows as removed to an Editor; a reader
+// without access sees no tab name.
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { LiveTab } from '@liveworkspace/element-model/live-item';
+import type { LiveEmbedFrame } from './useLiveEmbedFrame';
+
+let frame: LiveEmbedFrame;
+let asked: { tabId?: string | null; tabsFixed?: boolean }[];
+
+vi.mock('./useLiveEmbedSlot', () => ({ useLiveEmbedSlot: () => true }));
+vi.mock('./useLiveEmbedFrame', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./useLiveEmbedFrame')>()),
+  useLiveEmbedFrame: (props: { tabId?: string | null; tabsFixed?: boolean }) => {
+    asked.push({ tabId: props.tabId ?? null, tabsFixed: props.tabsFixed ?? false });
+    return { ...frame, retry: () => {} };
+  },
+}));
+const TABS: LiveTab[] = [
+  { id: 't1', name: 'Pitch' },
+  { id: 't2', name: 'Pricing' },
+  { id: 't3', name: 'Appendix' },
+];
+vi.mock('./live-embed-tabs', () => ({
+  useLiveItemTabs: (_item: unknown, open: boolean) =>
+    open ? { state: 'ready', tabs: TABS, retry: () => {} } : { state: 'idle', retry: () => {} },
+}));
+
+const { LiveEmbedView } = await import('./LiveEmbedView');
+
+const ITEM = { app: 'livedocuments', itemId: 'd1' } as const;
+const live = (tab: LiveTab | null): LiveEmbedFrame => ({
+  state: 'live',
+  src: 'https://x/embed',
+  ready: true,
+  tab,
+});
+
+beforeEach(() => {
+  frame = live({ id: 't2', name: 'Pricing' });
+  asked = [];
+});
+afterEach(cleanup);
+
+const view = (over: Partial<Parameters<typeof LiveEmbedView>[0]> = {}) =>
+  render(
+    <LiveEmbedView
+      liveItem={ITEM}
+      liveName="Launch deck"
+      livePoster={undefined}
+      liveTab={{ id: 't2', name: 'Pricing' }}
+      hostName="livediagram"
+      canChoose
+      {...over}
+    />,
+  );
+
+describe('the frame', () => {
+  it('opens on the kept tab, and asks for no switcher only when Fixed', () => {
+    view();
+    expect(asked.at(-1)).toEqual({ tabId: 't2', tabsFixed: false });
+    cleanup();
+    view({ liveTabFixed: true });
+    expect(asked.at(-1)).toEqual({ tabId: 't2', tabsFixed: true });
+    cleanup();
+    view({ liveTab: undefined, liveTabFixed: true });
+    expect(asked.at(-1)).toEqual({ tabId: null, tabsFixed: false });
+  });
+});
+
+describe('an Editor’s chip', () => {
+  it('keeps a tab, the whole file, or Fixed', () => {
+    const onKeepTab = vi.fn();
+    view({ onKeepTab });
+    const chip = screen.getByRole('button', { name: 'Show tab: Pricing' });
+    fireEvent.click(chip);
+    expect(
+      screen.getByRole('menuitemradio', { name: 'Pricing' }).getAttribute('aria-checked'),
+    ).toBe('true');
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Appendix' }));
+    expect(onKeepTab).toHaveBeenLastCalledWith({ id: 't3', name: 'Appendix' }, false);
+    fireEvent.click(chip);
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Whole file' }));
+    expect(onKeepTab).toHaveBeenLastCalledWith(null, false);
+    fireEvent.click(chip);
+    fireEvent.click(screen.getByRole('switch', { name: 'Readers can switch tabs' }));
+    expect(onKeepTab).toHaveBeenLastCalledWith({ id: 't2', name: 'Pricing' }, true);
+  });
+
+  it('shows a kept tab the file no longer has as removed', () => {
+    frame = live({ id: 't1', name: 'Pitch' });
+    view({ liveTab: { id: 'gone', name: 'Old' }, onKeepTab: vi.fn() });
+    expect(screen.getByRole('button', { name: 'Show tab: Tab removed' })).toBeTruthy();
+  });
+});
+
+describe('anyone else', () => {
+  it('moves only their own frame', () => {
+    view({ canChoose: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Show tab: Pricing' }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Pitch' }));
+    expect(asked.at(-1)).toEqual({ tabId: 't1', tabsFixed: false });
+    expect(screen.queryByRole('menuitemradio', { name: 'Whole file' })).toBeNull();
+  });
+
+  it('sees the tab’s name alone on a Fixed embed, and no tab at all without access', () => {
+    view({ canChoose: false, liveTabFixed: true });
+    expect(screen.queryByRole('button', { name: /Show tab/ })).toBeNull();
+    expect(screen.getByText('Pricing')).toBeTruthy();
+    cleanup();
+    frame = { state: 'no-access' };
+    view({ canChoose: false });
+    expect(screen.queryByText('Pricing')).toBeNull();
+  });
+
+  it('says a knowledgebase’s are pages', () => {
+    view({ liveItem: { app: 'liveknowledge', itemId: 'k1' }, canChoose: false });
+    expect(screen.getByRole('button', { name: 'Show page: Pricing' })).toBeTruthy();
+  });
+});
