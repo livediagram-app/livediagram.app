@@ -35,6 +35,9 @@ export interface Env {
   // binding, with the key the two share (accounts' ACCOUNTS_KEY_MEDIA). Either unset, every team's Library stays.
   ACCOUNTS?: Fetcher;
   ACCOUNTS_KEY_MEDIA?: string;
+  // The one-off team gallery move (team-move.ts): the index's INDEX_KEY_MEDIA, with which it asks which team each
+  // item placing a picture is, through the INDEX binding. Unset, the move waits.
+  INDEX_KEY_MEDIA?: string;
   // Pro (liveworkspace/docs/specs/019-subscription/subscription.md): the four vars `subscriptionClientOf(env,
   // 'liveworkspace.app')` reads. PRO_ENABLED is the flag (`true`, `1` or `on`; unset is off, and nothing asks the
   // service); SUBSCRIPTION_KEY is the platform Workers' secret on the subscription service, the same value as its
