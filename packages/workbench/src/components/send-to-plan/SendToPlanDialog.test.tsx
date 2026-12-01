@@ -285,6 +285,11 @@ describe('SendToPlanDialog', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'New Plan' }));
     const name = screen.getByLabelText<HTMLInputElement>("New plan's name");
     expect(name.value).toBe('Plans from Retro');
+    // An input method composing a word keeps its Enter and Escape: the row stays, no plan made.
+    fireEvent.keyDown(name, { key: 'Escape', isComposing: true });
+    fireEvent.keyDown(name, { key: 'Enter', keyCode: 229 });
+    expect(screen.getByLabelText("New plan's name")).toBe(name);
+    expect(c.newPlanForSend).not.toHaveBeenCalled();
     fireEvent.keyDown(name, { key: 'Escape' });
     fireEvent.click(screen.getByRole('button', { name: 'New Plan' }));
     // Not a form inside the dialog's form: a nested form submits the page in a browser.

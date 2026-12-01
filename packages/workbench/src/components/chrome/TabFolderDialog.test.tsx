@@ -294,6 +294,10 @@ describe('New Folder', () => {
     open();
     fireEvent.keyDown(field(), { key: 'a' });
     fireEvent.change(field(), { target: { value: 'Draft' } });
+    // An input method composing a word keeps its Escape: the field stays open.
+    fireEvent.keyDown(field(), { key: 'Escape', isComposing: true });
+    expect((field() as HTMLInputElement).value).toBe('Draft');
+    expect(calls.onClose).not.toHaveBeenCalled();
     fireEvent.keyDown(field(), { key: 'Escape' });
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(calls.onClose).not.toHaveBeenCalled();
