@@ -95,8 +95,12 @@ export function useNudgeSelection(deps: NudgeDeps): (dx: number, dy: number) => 
     // badges and step numbers (docs/specs/009-elements/badge.md).
     const els = deps.activeTab.elements;
     // A locked container stays put, and so does what it holds.
-    const unlockedPicked = locked.size > 0 ? new Set([...picked].filter((id) => !locked.has(id))) : picked;
-    const carried = withAttached(els, withMindSubtrees(els, containerContents(els, unlockedPicked)));
+    const unlockedPicked =
+      locked.size > 0 ? new Set([...picked].filter((id) => !locked.has(id))) : picked;
+    const carried = withAttached(
+      els,
+      withMindSubtrees(els, containerContents(els, unlockedPicked)),
+    );
     const ids = locked.size > 0 ? new Set([...carried].filter((id) => !locked.has(id))) : carried;
     if (ids.size === 0) return;
     // The lane step reads the selection itself, not what it carries: a frame nudged on a board is no note.

@@ -149,11 +149,12 @@ describe('shape field checks', () => {
   });
 
   it("takes a product's own slice test", () => {
-    const strict = chartRowChecks((v) => typeof v === 'object' && v !== null && 'value' in v);
-    expect(shapeIssue({ shape: 'pie', pieSlices: [{ label: 'a' }] }, strict)?.field).toBe(
+    // The default wants a finite number value (malformed-chart-rows isChartSlice); a product may loosen it.
+    const loose = chartRowChecks((v) => typeof v === 'object' && v !== null && 'label' in v);
+    expect(shapeIssue({ shape: 'pie', pieSlices: [{ label: 'a' }] }, chartRowChecks())?.field).toBe(
       'pieSlices',
     );
-    expect(shapeIssue({ shape: 'pie', pieSlices: [{ label: 'a' }] }, chartRowChecks())).toBeNull();
+    expect(shapeIssue({ shape: 'pie', pieSlices: [{ label: 'a' }] }, loose)).toBeNull();
   });
 
   it('builds the small checks a product lists itself', () => {

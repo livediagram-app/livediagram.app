@@ -12,11 +12,7 @@ function shape(id: string, x: number, y: number): Element {
   return { id, type: 'shape', shape: 'square', x, y, width: 100, height: 100 };
 }
 
-function harness(opts: {
-  elements: Element[];
-  selected?: string;
-  multi?: string[];
-}) {
+function harness(opts: { elements: Element[]; selected?: string; multi?: string[] }) {
   let elements = opts.elements;
   const nudge = renderHook(() =>
     useNudgeSelection({
@@ -59,7 +55,7 @@ describe('nudging a locked element', () => {
     const locked = { ...shape('l', 0, 0), locked: true } as Element;
     const h = harness({
       elements: [locked, shape('s', 200, 0)],
-      multi: ['l', 's']
+      multi: ['l', 's'],
     });
     h.press(10, 0);
     expect(h.at('l').x).toBe(0);
@@ -74,7 +70,12 @@ describe('nudging a locked element', () => {
 // as when it is dragged; a locked frame carries nothing.
 describe('nudging a frame', () => {
   it('carries the elements it holds and leaves the rest', () => {
-    const frame = { ...shape('f', 0, 0), shape: 'frame', width: 400, height: 400 } as Element;
+    const frame = {
+      ...shape('f', 0, 0),
+      shape: 'frame',
+      width: 400,
+      height: 400,
+    } as unknown as Element;
     const h = harness({
       elements: [frame, shape('in', 50, 50), shape('out', 600, 0)],
       selected: 'f',
@@ -92,7 +93,7 @@ describe('nudging a frame', () => {
       width: 400,
       height: 400,
       locked: true,
-    } as Element;
+    } as unknown as Element;
     const h = harness({ elements: [frame, shape('in', 50, 50)], selected: 'f' });
     h.press(10, 0);
     expect(h.at('f').x).toBe(0);
