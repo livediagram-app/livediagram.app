@@ -3,7 +3,8 @@
 // the template's canvas overrides.
 // Pure, so the placement rule is testable without the hook.
 
-import type { Tab } from '@livedocuments/document';
+import { pagesOf, type Tab } from '@livedocuments/document';
+import { pagesAwaitTemplate } from '@/components/start/template-start-mode';
 import { newTabSeed } from '@/lib/new-tab-seed';
 
 type TemplateTabContent = {
@@ -44,15 +45,17 @@ export function insertTabsAfter(tabs: readonly Tab[], afterId: string, followers
 
 // `tabs` with the template landed on the tab `tabId` and its later tabs after it. The scaffold
 // REPLACES the tab's elements, and Quick Start only opens on an empty tab, but the builders load
-// asynchronously: a collaborator's element can arrive in between. So the check runs again here, on
-// the tabs the commit actually applies to, and a tab that is gone or no longer empty is left as is.
+// asynchronously: a collaborator's element, or a page kind they chose (and the writing on it), can arrive in
+// between. So the start's own emptiness rule runs again here, on the tabs the commit actually applies to, and a tab
+// that is gone or no longer empty is left as is.
 export function landTemplateOnTab(
   tabs: readonly Tab[],
   tabId: string,
   build: (target: Tab) => { landed: Tab; followers: Tab[] },
 ): Tab[] {
   const target = tabs.find((t) => t.id === tabId);
-  if (!target || target.elements.length > 0) return [...tabs];
+  if (!target || target.elements.length > 0 || !pagesAwaitTemplate(pagesOf(target)))
+    return [...tabs];
   const { landed, followers } = build(target);
   return insertTabsAfter(
     tabs.map((t) => (t.id === tabId ? landed : t)),
