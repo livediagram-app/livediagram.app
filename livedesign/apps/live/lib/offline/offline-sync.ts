@@ -79,8 +79,16 @@ async function upload(rec: OfflineDesignRecord, ownerId: string): Promise<Map<st
   }
   // The library travels too (docs/specs/009-elements/components.md "Offline"): without it every instance on
   // the cloud copy would draw as missing. One request per main; a design rarely holds more than a few.
-  for (const component of rec.components ?? [])
-    await cloudPutComponent(ownerId, rec.id, component, null);
+  // Nothing is half-uploaded: a main that fails to go up takes the cloud copy back, so the local one stays the only
+  // copy and a retry is a genuine create again.
+  try {
+    for (const component of rec.components ?? [])
+      await cloudPutComponent(ownerId, rec.id, component, null);
+  } catch (err) {
+    console.warn('[offline-sync] library-short, local copy kept');
+    await takeBackCloudCopy(rec.id, ownerId);
+    throw err;
+  }
   return imageIds;
 }
 

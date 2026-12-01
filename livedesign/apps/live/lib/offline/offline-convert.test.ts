@@ -134,6 +134,21 @@ describe('saveOfflineToCloud (offline -> cloud)', () => {
     expect(calls).toEqual(['apiCreateDesign', 'cloudPutComponent', 'offlineDeleteDesign']);
   });
 
+  // Nothing is half-uploaded (docs/specs/006-design/offline-mode.md): a cloud copy left without its library would draw
+  // every instance as missing and sit beside the local copy under one id.
+  it('takes the cloud copy back when a main fails to go up', async () => {
+    vi.mocked(store.offlineGetRecord).mockResolvedValueOnce({
+      id: 'd1',
+      name: 'Roadmap',
+      tabs: [],
+      components: [{ id: 'c1', name: 'Header', width: 1, height: 1, elements: [], updatedAt: 1 }],
+    } as never);
+    vi.mocked(componentsApi.cloudPutComponent).mockRejectedValueOnce(new Error('offline'));
+    await expect(saveOfflineToCloud('d1', 'owner')).rejects.toThrow('offline');
+    expect(calls).toEqual(['apiCreateDesign', 'apiDelete']);
+    expect(store.offlineDeleteIfUnchanged).not.toHaveBeenCalled();
+  });
+
   it('keeps the local copy when the cloud write fails', async () => {
     vi.mocked(apiClient.apiCreateDesign).mockRejectedValueOnce(new Error('offline'));
     await expect(saveOfflineToCloud('d1', 'owner')).rejects.toThrow();
