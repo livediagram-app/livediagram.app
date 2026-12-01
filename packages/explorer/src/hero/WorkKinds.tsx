@@ -97,10 +97,11 @@ function Tile({ tile, all, href }: { tile: WorkTile; all: boolean; href: string 
 // The set's grid: an app's four two by two in the hero's right column once the hero is 56rem wide (`@4xl`) and four across below it, a phone
 // included; All's six three over three at every width, so every tile keeps one size and spacing and a long name
 // ("Knowledgebase") has room on a phone.
-// From 100rem the hero's column widens to 44rem and each set stands in one row (Work Tracker 1568).
+// From 100rem the hero's column widens to 44rem: an app's four stand in one row, All's six stay three over three with
+// room for "Knowledgebase" whole (six in a row broke it mid-word) (Work Tracker 1568).
 const GRID = {
   app: 'grid-cols-4 gap-2 @4xl:grid-cols-2 @[100rem]:grid-cols-4',
-  all: 'grid-cols-3 gap-1 @[100rem]:grid-cols-6',
+  all: 'grid-cols-3 gap-1',
 } as const;
 // Beside the hero's words (a wide pane, the sidebar beside it) the six tiles are narrow again, so the names set small.
 // The column keeps its 21rem however wide the hero runs (the pane's whole width on a wide monitor, Work Tracker 1568),

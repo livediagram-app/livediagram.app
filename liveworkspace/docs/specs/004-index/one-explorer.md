@@ -169,8 +169,9 @@ share):
 - **Home's hero** runs the pane's width: its words on the left, the tiles under its Help and close at the right
   edge. Its backdrop's drawing is pinned beside the words (it shows once the hero is 80rem wide), and its stamps
   (livediagram's title block, livehuddle's LIVE · 5 HERE) to its bottom right corner, with the tiles. From 100rem
-  the tiles' column widens to 44rem and each set stands in one row (an app's four, All Apps' six), so the band
-  between the words and the tiles is not left empty; the tiles' names stay at their small size in every column.
+  the tiles' column widens to 44rem (an app's four stand in one row, All Apps' six stay three over three, wider), so
+  the band between the words and the tiles is not left empty; the tiles' names stay at their small size in every
+  column.
 
 A phone and a window narrower than `sm` are unchanged: the sidebar is the drawer and the pane is the screen less its
 16 px sides.
