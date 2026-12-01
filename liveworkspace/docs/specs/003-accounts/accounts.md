@@ -260,7 +260,8 @@ doesn't stop without warning (`src/token-expiry.ts`, the email in `src/email.ts`
 message, so it can't be turned off.
 
 - **The email**, "Your liveworkspace API token expires soon", names the token and the day it
-  expires, says what stops working when it lapses, and gives the three steps: make a fresh token,
+  expires, that day in the owner's own time zone (the [send window](#the-send-window)'s, London's when no zone
+  is known), so it is the day Settings shows them; says what stops working when it lapses, and gives the three steps: make a fresh token,
   update whatever uses the old one, revoke the old one. Its button, "Manage your tokens", goes to
   `<BASE_URL>/explorer?settings=tokens` (the Settings panel on API Tokens). Tokens last six months, and this is the only reminder sent for each.
 - **Sending.** The hourly cron (`17 * * * *`) picks the live tokens (not revoked, not expired) that

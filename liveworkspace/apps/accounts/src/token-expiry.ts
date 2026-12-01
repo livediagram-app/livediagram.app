@@ -9,7 +9,12 @@
 // stamped, so the next run inside the window tries again while the token is still in its week.
 import { tokenExpiringEmail } from './email.ts';
 import type { Env } from './env.ts';
-import { sendWindowOf, windowFilter, type SendWindowEnv } from './send-window.ts';
+import {
+  DEFAULT_TIME_ZONE,
+  sendWindowOf,
+  windowFilter,
+  type SendWindowEnv,
+} from './send-window.ts';
 import { isSettingsApp } from './settings.ts';
 import { reportServerEvent, type TelemetryEnv } from './telemetry.ts';
 
@@ -21,7 +26,14 @@ export const TOKEN_EXPIRY_SWEEP_LIMIT = 100;
 
 export type TokenExpiryEmail = { to: string; subject: string; text: string; html: string };
 
-type Due = { id: string; name: string; expiresAt: number; email: string; app: string | null };
+type Due = {
+  id: string;
+  name: string;
+  expiresAt: number;
+  email: string;
+  timeZone: string | null;
+  app: string | null;
+};
 
 export async function sweepExpiringTokens(
   db: D1Database,
@@ -35,7 +47,7 @@ export async function sweepExpiringTokens(
   // signed up through, which the email is counted under.
   const { results } = await db
     .prepare(
-      `SELECT t.id, t.name, t.expiresAt, u.email, l.signup_app AS app
+      `SELECT t.id, t.name, t.expiresAt, u.email, u.timeZone, l.signup_app AS app
        FROM api_token t
        JOIN "user" u ON u.id = t.userId
        LEFT JOIN email_lifecycle l ON l.user_id = t.userId
@@ -55,7 +67,12 @@ export async function sweepExpiringTokens(
   let failed = 0;
   for (const row of results) {
     try {
-      await send({ to: row.email, ...tokenExpiringEmail(env.BASE_URL, row.name, row.expiresAt) });
+      // The day it lapses in the owner's zone, the one the send window reads (London's when not known).
+      const zone = row.timeZone ?? sendWindowOf(env)?.zone ?? DEFAULT_TIME_ZONE;
+      await send({
+        to: row.email,
+        ...tokenExpiringEmail(env.BASE_URL, row.name, row.expiresAt, zone),
+      });
     } catch (error) {
       failed += 1;
       console.error('[tokens] expiry warning failed', error);
