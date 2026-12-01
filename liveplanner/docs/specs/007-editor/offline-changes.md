@@ -119,6 +119,9 @@ take too many cards off a board at once (`removal_held`, [Realtime conflict reso
     least 40 px tall, Keep Cards on the right under the thumb. It sits at the top under the menu row, so it never covers
     the bottom toolbar, and the board starts below it (next point).
   - It comes in with the dialogs' gentle rise and fade (`animate-dialog-in`); with reduced motion it only fades.
+  - It is a modal over a dim scrim, waiting for Keep or Remove (neither the scrim nor Escape closes it). Focus moves
+    to it as it comes, Tab and Shift+Tab stay inside it, and the editor's shortcuts go quiet behind it, so a Delete
+    pressed while it waits never removes more cards. Focus goes back to where it was once it leaves.
   - A board, view or Sheet filling its tab (or maximised) starts below the top-centre banners while one shows
     ([Maximised board](../026-plan/plan-board.md#maximised-board)), so they never cover its column headers.
 - Held changes are kept across a reload like any waiting change, and count toward the queue's bounds.

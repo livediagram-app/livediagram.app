@@ -904,6 +904,7 @@
     "./components/library/LibraryPaletteTab": "./src/components/library/LibraryPaletteTab.tsx",
     "./components/library/SaveToLibraryDialog": "./src/components/library/SaveToLibraryDialog.tsx",
     "./components/library/LibraryTile": "./src/components/library/LibraryTile.tsx",
+    "./components/library/LibraryItemMenu": "./src/components/library/LibraryItemMenu.tsx",
     "./components/library/library-icons": "./src/components/library/library-icons.tsx",
     "./hooks/canvas/useLibraryItemInsert": "./src/hooks/canvas/useLibraryItemInsert.ts",
     "./lib/library/library-api": "./src/lib/library/library-api.ts",

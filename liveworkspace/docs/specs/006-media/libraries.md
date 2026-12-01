@@ -100,7 +100,10 @@ design }`, the design with its tuning as livedocuments stores it. Its kinds are 
 - **Its preview carries it.** The preview livedocuments makes for it is a small SVG whose `<metadata>` holds the
   design as JSON, so the list alone draws and applies every saved design, with no request a design.
 - **Who may do what** is the table above: everyone in a team sees and saves, its admins rename and delete; My Work is
-  its owner's.
+  its owner's. Whoever may tidy a tile (in the palette, or a saved design in the Page Design picker) gets a More
+  button on its corner opening a command menu of Rename and Delete (each product's 004-interface-design/menus.md, the
+  shared `LibraryItemMenu`): focus moves to Rename, the arrows, Home and End walk it, and Escape closes the menu alone,
+  never the dialog it sits in, handing focus back to More.
 - **Agents read them.** livedocuments' api answers `GET /api/page-designs` with the saved designs a caller can see
   (their Personal and their teams', as the door reads them), for a signed-in person and for an API token alike: the
   one door onto the Library a token reaches, and only to read. Saving, renaming and deleting stay with people, through

@@ -263,4 +263,60 @@ describe('connectRoomClient', () => {
     const kinds = socket.sent.map((s) => JSON.parse(s) as { kind: string; op?: Op });
     expect(kinds.filter((m) => m.kind === 'op').map((m) => m.op?.kind)).toEqual(['change']);
   });
+
+  // realtime-conflict-resolution.md "Offline drops the socket at once": a socket whose network is gone reads as open
+  // until the keepalive finds it dead, and a change sent into it reached nobody. The browser's offline event ends it
+  // now, so the change waits in the outbox, no attempt is spent while offline, and back online it is sent once.
+  it('ends an open socket when the browser goes offline, holds changes, and sends them once back online', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    const onClose = vi.fn();
+    const room = connectRoomClient(
+      wireFor(),
+      'off1',
+      { id: 'me', name: 'Me', color: '#000' },
+      { onPresence() {}, onOp() {}, onClose },
+      { ticket: 'T' },
+    );
+    const mine = () => FakeSocket.all.filter((s) => s.url.includes('/off1?'));
+    const first = mine()[0]!;
+    first.close = () => {
+      first.readyState = 3;
+    };
+    first.fire('open');
+    online.mockReturnValue(false);
+    window.dispatchEvent(new Event('offline'));
+    expect(first.readyState).toBe(3);
+    expect(onClose).toHaveBeenCalledOnce();
+    room.send({ kind: 'op', op: { kind: 'change' } } as Op);
+    expect(first.sent.filter((s) => s.includes('"change"'))).toEqual([]);
+    vi.advanceTimersByTime(120_000);
+    expect(mine()).toHaveLength(1);
+    online.mockReturnValue(true);
+    window.dispatchEvent(new Event('online'));
+    expect(mine()).toHaveLength(2);
+    const second = mine()[1]!;
+    second.fire('open');
+    const sent = second.sent.map((s) => JSON.parse(s) as { kind: string; op?: Op });
+    expect(sent.map((m) => m.op?.kind ?? m.kind)).toEqual(['hello', 'sync', 'change']);
+    room.close();
+    online.mockRestore();
+  });
+
+  it('leaves a socket that is not open to its own close when the browser goes offline', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const room = connectRoomClient(
+      wireFor(),
+      'off2',
+      { id: 'me', name: 'Me', color: '#000' },
+      { onPresence() {}, onOp() {} },
+      { ticket: 'T' },
+    );
+    const socket = FakeSocket.all.find((s) => s.url.includes('/off2?'))!;
+    socket.readyState = 0;
+    const close = vi.spyOn(socket, 'close');
+    window.dispatchEvent(new Event('offline'));
+    expect(close).not.toHaveBeenCalled();
+    room.close();
+    online.mockRestore();
+  });
 });

@@ -201,6 +201,7 @@ export function afterCommentPosted(
         ctx.env,
         { id: doc.id, ownerId: doc.ownerId, name: doc.name },
         comment.authorName,
+        comment.ai === true,
       ),
     );
   if (doc.teamId && comment.mentions?.length && !ctx.token)

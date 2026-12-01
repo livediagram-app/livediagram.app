@@ -39,6 +39,35 @@ export function tabbables(node: HTMLElement): HTMLElement[] {
   );
 }
 
+/** Tab and Shift+Tab wrapped at the ends of `node`'s controls, so focus never leaves it for the page behind: the
+ *  trap's own key handling, for a full-window surface that takes every key itself before the trap's listener on its
+ *  container could hear it (livedesign's prototype player). Any other key is left alone. */
+export function trapTab(
+  e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'>,
+  node: HTMLElement,
+): void {
+  if (e.key !== 'Tab') return;
+  const items = tabbables(node);
+  if (items.length === 0) {
+    // Nothing to focus but the container: keep focus pinned here.
+    e.preventDefault();
+    return;
+  }
+  const first = items[0]!;
+  const last = items[items.length - 1]!;
+  const active = node.ownerDocument.activeElement;
+  if (e.shiftKey) {
+    // From the container itself, Shift+Tab would leave the modal: wrap to the last control.
+    if (active === first || active === node || !node.contains(active)) {
+      e.preventDefault();
+      last.focus({ preventScroll: true });
+    }
+  } else if (active === last || !node.contains(active)) {
+    e.preventDefault();
+    first.focus({ preventScroll: true });
+  }
+}
+
 // Whether the primary pointer is a finger (phones, tablets). Read once per open, not subscribed: an open dialog
 // never re-places its initial focus.
 const coarsePointer = () =>
@@ -104,28 +133,7 @@ export function useFocusTrap(
       });
     }
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab') return;
-      const items = focusables();
-      if (items.length === 0) {
-        // Nothing to focus but the container: keep focus pinned here.
-        e.preventDefault();
-        return;
-      }
-      const first = items[0]!;
-      const last = items[items.length - 1]!;
-      const active = document.activeElement;
-      if (e.shiftKey) {
-        // From the container itself, Shift+Tab would leave the modal: wrap to the last control.
-        if (active === first || active === node || !node.contains(active)) {
-          e.preventDefault();
-          last.focus({ preventScroll: true });
-        }
-      } else if (active === last || !node.contains(active)) {
-        e.preventDefault();
-        first.focus({ preventScroll: true });
-      }
-    };
+    const onKey = (e: KeyboardEvent) => trapTab(e, node);
 
     node.addEventListener('keydown', onKey);
     // A focused control the modal swaps out (a format card that opens its panel, a Back bar that closes it) takes

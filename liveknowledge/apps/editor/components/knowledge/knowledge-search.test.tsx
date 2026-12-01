@@ -182,6 +182,19 @@ describe('searching a knowledgebase kept Offline', () => {
     expect(searchLoadedPages(pages, 'release holidays', 90, now)).toEqual([]);
     expect(searchLoadedPages(pages, '  ', 90, now)).toEqual([]);
   });
+
+  it('marks a word inside a Chinese sentence, as the room does', () => {
+    const zh = [
+      {
+        id: 'z',
+        name: '部署流程',
+        articles: { f: { blocks: [para('p', '我们每周二在审核之后部署接口。')] } },
+      },
+    ];
+    const found = searchLoadedPages(zh, '部署', 90, now);
+    expect(found.map((r) => r.titleMarked)).toEqual([`${M('部署')}流程`, '部署流程']);
+    expect(found[1]!.snippet).toBe(`我们每周二在审核之后${M('部署')}接口。`);
+  });
 });
 
 // The dialog is gone (docs/specs/030-knowledgebase/search-and-ask.md "Search"): its results are the first group of the

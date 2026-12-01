@@ -62,3 +62,22 @@ describe("every app's write path names its agent", () => {
     expect(seen).toBeGreaterThanOrEqual(12);
   });
 });
+
+// inbox-reading.md "AI comments": an agent's changeset can carry a new comment (a whole-tab replace), so every app's
+// changeset route hands the submit the stamp a comment route puts on one.
+describe("every app's changeset marks an agent's comments", () => {
+  it('passes agentCommentStampOf to every submitChangeset route call', () => {
+    const missing: string[] = [];
+    let seen = 0;
+    for (const dir of apis) {
+      const file = join(dir, 'routes/changesets.ts');
+      const text = readFileSync(file, 'utf8');
+      for (const call of callsOf(text, 'submitChangeset')) {
+        seen++;
+        if (!call.includes('agentCommentStampOf(')) missing.push(file.slice(ROOT.length + 1));
+      }
+    }
+    expect(missing).toEqual([]);
+    expect(seen).toBeGreaterThanOrEqual(6);
+  });
+});

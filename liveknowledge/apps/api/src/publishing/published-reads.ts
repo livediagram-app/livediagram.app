@@ -5,7 +5,9 @@
 import { subscriptionClientOf } from '@liveworkspace/subscription';
 import {
   ftsExpression,
+  needsTextScan,
   searchTerms,
+  snippetAround,
   SEARCH_MAX_RESULTS,
   type SiteSearchResult,
   type SiteTreeEntry,
@@ -135,8 +137,31 @@ export async function readPublished(
     };
   }
   if (read.kind === 'search') {
-    const match = ftsExpression(searchTerms(read.query), 'all');
+    const terms = searchTerms(read.query);
+    const match = ftsExpression(terms, 'all');
     if (!match) return { status: 'ok', site: answer, results: [] };
+    // A word in a script without spaces is inside a run the index holds as one word: looked for in the text, as
+    // the knowledgebase's own search does (search.ts `needsTextScan`).
+    if (needsTextScan(terms)) {
+      const { results } = await db
+        .prepare(
+          `SELECT address, title, text FROM published_pages
+            WHERE ${terms.map(() => '(instr(lower(text), ?) > 0 OR instr(lower(title), ?) > 0)').join(' AND ')}
+            ORDER BY position
+            LIMIT ?`,
+        )
+        .bind(...terms.flatMap((t) => [t, t]), SEARCH_MAX_RESULTS)
+        .all<{ address: string; title: string; text: string }>();
+      return {
+        status: 'ok',
+        site: answer,
+        results: results.map((r) => ({
+          address: r.address,
+          title: r.title,
+          snippet: snippetAround(r.text, terms),
+        })),
+      };
+    }
     const { results } = await db
       .prepare(
         `SELECT p.address AS address, p.title AS title,
