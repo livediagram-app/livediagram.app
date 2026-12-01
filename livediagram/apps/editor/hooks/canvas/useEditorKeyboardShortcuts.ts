@@ -33,7 +33,7 @@ import {
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import {
   isTypingTarget,
-  passesHistoryChords,
+  handsHistoryChordsOn,
   passesSearchChords,
 } from '@liveworkspace/workbench/lib/typing-target';
 import { altGraphHeld, composedWithAlt } from '@liveworkspace/workbench/lib/composed-key';
@@ -291,7 +291,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         const historyChord = lower === 'z' || lower === 'y';
         if (
           inText &&
-          !(historyChord && passesHistoryChords(target)) &&
+          !(historyChord && handsHistoryChordsOn(target)) &&
           !passesSearchChords(e, target)
         )
           return;

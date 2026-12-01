@@ -26,7 +26,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const PANEL = `<div data-dialog-panel><span ${TAKES_HISTORY_ATTR}></span><button id="b"></button><div data-menu-surface><button id="mb"></button></div><textarea id="t"></textarea><div id="ce" contenteditable="true"></div></div><button id="out"></button>`;
+const PANEL = `<div data-dialog-panel><span ${TAKES_HISTORY_ATTR}></span><button id="b"></button><div data-menu-surface><button id="mb"></button></div><textarea id="t"></textarea><input id="i"><input id="cb" type="checkbox"><input id="r" type="range"><select id="s"></select><div id="ce" contenteditable="true"></div></div><button id="out"></button>`;
 const $ = (id: string) => document.getElementById(id)!;
 
 describe('modalTakesHistory', () => {
@@ -48,8 +48,13 @@ describe('modalTakesHistory', () => {
     open(PANEL);
     // jsdom has no isContentEditable; a browser sets it from the attribute.
     Object.defineProperty($('ce'), 'isContentEditable', { value: true });
-    for (const id of ['t', 'ce', 'mb'])
+    for (const id of ['t', 'i', 'ce', 'mb'])
       expect(modalTakesHistory(key($(id), 'z'), true)).toBe(false);
+  });
+
+  it('passes the chords on from a control that types no text: a checkbox, a slider, a select', () => {
+    open(PANEL);
+    for (const id of ['cb', 'r', 's']) expect(modalTakesHistory(key($(id), 'z'), true)).toBe(true);
   });
 
   it('passes nothing from outside the panel, with a dialog over it, or with no panel that takes it', () => {

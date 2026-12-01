@@ -771,6 +771,8 @@ The remaining shape kinds (hexagon, stadium, document, cloud, devices, …) have
 | `⌘⇧]`            | Bring to front                                                                                               |
 | `⌘⇧[`            | Send to back                                                                                                 |
 
+**Undo and redo pass a control.** With focus on a control that types no text (a checkbox, a radio, a slider, a colour well or a select, as a click in a panel leaves it), `⌘Z`, `⌘⇧Z` and `Ctrl Y` are still the editor's: those controls have no undo of their own, and the chord used to do nothing there (`handsHistoryChordsOn` in `../packages/workbench/src/lib/typing-target.ts`). A text field, a text area or a contentEditable keeps its own text undo, and every other key (Delete, the arrows, Space, letters) stays with the focused control.
+
 **View / zoom** (allowed for view-role, as none of these mutate):
 
 | Combo       | Action                                                                                       |
