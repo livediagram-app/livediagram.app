@@ -11,10 +11,8 @@ export const FIRE_LIGHT_ANIMATED_MAX = 6;
 
 const order: string[] = [];
 const listeners = new Set<() => void>();
-let version = 0;
 
 function changed(): void {
-  version += 1;
   for (const l of listeners) l();
 }
 
@@ -41,11 +39,13 @@ const subscribe = (l: () => void) => {
     listeners.delete(l);
   };
 };
-const snapshot = () => version;
-
-/** Joins while `key` is set, and answers whether its pool flickers. */
+/**
+ * Joins while `key` is set, and answers whether its pool flickers. The answer is the store's snapshot itself, not a
+ * value worked out beside it: the editor's React Compiler memoises a plain call on `key` alone, so a pool that joined
+ * after its first render stayed steady for good.
+ */
 export function useFireLightAnimated(key: string | null): boolean {
   useEffect(() => (key ? joinFireLight(key) : undefined), [key]);
-  useSyncExternalStore(subscribe, snapshot, snapshot);
-  return key ? fireLightAnimated(key) : false;
+  const animated = () => (key ? fireLightAnimated(key) : false);
+  return useSyncExternalStore(subscribe, animated, animated);
 }
