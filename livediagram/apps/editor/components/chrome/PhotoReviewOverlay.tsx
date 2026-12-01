@@ -13,6 +13,7 @@ import { UNREAD_TIP_SHARE, UnreadTip } from './photo/UnreadTip';
 import { ZoomControls } from './photo/ZoomControls';
 import { PillButton } from './photo/PillButton';
 import { useModalGuard } from '@liveworkspace/workbench/hooks/ui/useModalGuard';
+import { useFocusTrap } from '@liveworkspace/ui';
 import type { ModelDownload as Download } from '@/lib/reading/download-progress';
 import type { ProcessorReason, ReaderBackend } from '@/lib/reading/reader-protocol';
 import type { ReaderFallback } from '@/lib/reading/types';
@@ -118,6 +119,10 @@ export function PhotoReviewOverlay({
   // A modal: the editor's shortcut and paste listeners go quiet behind it, so Delete removes a box here and
   // never a note on the board too.
   useModalGuard(true);
+  // And for the keyboard: focus moves onto the review as it opens, Tab stays inside it rather than walking the
+  // editor hidden behind, and focus goes back to what opened it (the toolbar's photo button) as it closes.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, true, 'container');
   // The photograph is up before the detector has said anything, so everything
   // derived from a detection has to hold for "not yet". The 1×1 stand-in size
   // is never used to place a box (there are none until detection lands); it
@@ -283,7 +288,9 @@ export function PhotoReviewOverlay({
       // Which detector found the boxes (hybrid / classical), for the e2e suite
       // and the editor sweep; absent while it is still looking.
       data-detector={detection?.detector.path}
-      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/80 p-2"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/80 p-2 outline-none"
       role="dialog"
       aria-modal="true"
       aria-label="Review the notes found in your photo"

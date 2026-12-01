@@ -67,6 +67,41 @@ describe('while the detector is still looking', () => {
     expect(anyModalOpen()).toBe(false);
   });
 
+  it('takes focus as it opens, keeps Tab inside and hands focus back as it closes', () => {
+    // jsdom has no layout, so every element reads offsetParent null; give each one so it counts as visible.
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetParent');
+    Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+      configurable: true,
+      get() {
+        return document.body;
+      },
+    });
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    try {
+      opener.focus();
+      const { unmount } = render(
+        <PhotoReviewOverlay review={review()} reading={false} onConfirm={noop} onCancel={noop} />,
+      );
+      const dialog = screen.getByRole('dialog', { name: /review the notes/i });
+      expect(document.activeElement).toBe(dialog);
+      const stops = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      const last = stops.at(-1)!;
+      last.focus();
+      fireEvent.keyDown(last, { key: 'Tab' });
+      expect(document.activeElement).toBe(stops[0]);
+      unmount();
+      expect(document.activeElement).toBe(opener);
+    } finally {
+      opener.remove();
+      if (original) Object.defineProperty(HTMLElement.prototype, 'offsetParent', original);
+    }
+  });
+
   it('shows the photograph the author picked, and says what it is doing', () => {
     render(
       <PhotoReviewOverlay review={review()} reading={false} onConfirm={noop} onCancel={noop} />,
