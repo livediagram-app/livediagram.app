@@ -39,7 +39,8 @@ below are never held.
 4. **Form response** and **form suspended** (opt-out `notifyFormResponses` for
    the first): someone filled in one of the owner's forms, or a form was
    suspended after reports ([Forms](../030-forms/forms.md) "Hearing about
-   responses").
+   responses"). No switch holds back the second, so its footer gives the
+   reason alone, with no link to turn it off and no `List-Unsubscribe`.
 5. **API-token expiry**: not sent by liveplanner: API tokens belong to the
    liveworkspace account ([Public API + tokens](../015-api/public-api-and-tokens.md)),
    and liveworkspace warns the owner a week before one expires, for every app
