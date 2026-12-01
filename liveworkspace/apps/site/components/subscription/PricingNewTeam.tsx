@@ -1,8 +1,9 @@
 'use client';
 
-// New Team from the pricing page's Pro for Teams card (subscription.md "The pricing page"): the Explorer's own team
-// dialog over this origin's account API. Made, the token is read again so the subscription service sees the new
-// team, and the card picks it, ready to subscribe. Loaded only when Create a Team is pressed.
+// New Team from the pricing page's Choose a Team (subscription.md "The pricing page"): the Explorer's own team dialog
+// over this origin's account API, in Choose a Team's place. Made, the token is read again so the subscription service
+// sees the new team, and Choose a Team comes back with it chosen, ready to subscribe. Loaded only when Create a New
+// Team is pressed.
 
 import {
   createTeamsHost,

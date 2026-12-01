@@ -38,6 +38,7 @@ import { SharedList } from './SharedList';
 import { TeamNotFound, TeamPage } from './TeamPane';
 import { NotFoundCard } from './NotFoundCard';
 import { PaneHeader, type Crumb } from './PaneHeader';
+import { SpaceProBadge } from '../teams/TeamPlan';
 import { viewTitle } from './view-title';
 import { useIsPhone, useViewMode } from './useViewMode';
 import { KindChips, SortMenu } from './team/LibraryToolbar';
@@ -339,6 +340,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     <div data-explorer-view={view.kind}>
       <PaneHeader
         title={title}
+        // My Work wears the Pro badge while the person has Pro; a personal folder's title names the folder, so none.
+        titleAfter={view.kind === 'all' ? <SpaceProBadge teamId={null} size="md" /> : undefined}
         crumbs={crumbs}
         onCreateItem={createItem}
         onCreateFolder={createFolder}

@@ -1,7 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
-import { avatarFill, initials } from '@liveworkspace/account-menu/initials';
+import { TeamTile } from '@liveworkspace/account-menu/team-tile';
 import { lucideUsers } from '@liveworkspace/icons/lucide';
 import type { TeamSubscription } from '@liveworkspace/subscription';
 import { ProBadge, useSubscription, useUpgrade } from '@liveworkspace/subscription-ui';
@@ -169,18 +168,5 @@ function TeamRequests({ team }: { team: TeamSubscription }) {
         ) : null}
       </ul>
     </details>
-  );
-}
-
-// A team's initials on a tile of the colour picked from its name: square, where a person's avatar is a disc.
-function TeamTile({ name }: { name: string }) {
-  return (
-    <span
-      aria-hidden
-      style={{ '--team-tile': avatarFill(name) } as CSSProperties}
-      className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-(--team-tile) text-xs font-bold text-white"
-    >
-      {initials(name)}
-    </span>
   );
 }

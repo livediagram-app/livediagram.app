@@ -1,137 +1,91 @@
 'use client';
 
-import { lazy, Suspense, useId, useState } from 'react';
-import { seatsFor, type MeResponse, type OwnerScope } from '@liveworkspace/subscription';
+import { lazy, Suspense, useState } from 'react';
+import type { MeResponse, OwnerScope } from '@liveworkspace/subscription';
 import {
   initialTeam,
-  teamTotal,
-  upgradeAction,
   usePrices,
   useRefreshSubscription,
   useUpgrade,
 } from '@liveworkspace/subscription-ui';
-import { Button, Select, Spinner } from '@liveworkspace/ui';
+import { Button } from '@liveworkspace/ui';
 
-// The team dialog's code, fetched only when Create a Team is pressed.
+// Choose a Team's code, fetched as the pointer or focus reaches the card's button, so the modal opens at once.
+const loadChooser = () => import('./PricingTeamDialog');
+const PricingTeamDialog = lazy(loadChooser);
+// The Explorer's New Team dialog, fetched only when Create a New Team is pressed.
 const PricingNewTeam = lazy(() => import('./PricingNewTeam'));
 
 /**
- * Pro for Teams on the pricing page (subscription.md "The pricing page"): the team, what it would pay and the one
- * button for it, in the card itself. The comparison is already on the page, so nothing opens the upgrade dialog.
- * Create a Team makes one here, with the Explorer's own dialog, and picks it, ready to subscribe.
+ * Pro for Teams on the pricing page, signed in (subscription.md "The pricing page"): one button, Get Pro for Teams,
+ * that opens Choose a Team. There the person picks the team (or makes one, with the Explorer's own dialog, which
+ * comes back chosen) and goes on to its checkout, its billing, or asking its admin.
  */
 export function TeamTierAction({
   me,
   busy,
+  error,
   leave,
 }: {
   me: MeResponse | null;
   busy: OwnerScope | null;
+  error: string | null;
   leave: (owner: OwnerScope, how: 'checkout' | 'portal') => void;
 }) {
   const prices = usePrices();
   const upgrade = useUpgrade();
   const refresh = useRefreshSubscription();
-  const [creating, setCreating] = useState(false);
-  const fieldId = useId();
+  // Which modal stands: Choose a Team, or New Team in its place.
+  const [open, setOpen] = useState<'choose' | 'create' | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const teams = me?.teams ?? [];
   const team = teams.find((candidate) => candidate.teamId === picked) ?? initialTeam(teams, null);
-  const action = upgradeAction(me, false, 'team', team);
-
-  const wide = 'min-h-11 w-full';
-  const newTeam = creating ? (
-    <Suspense fallback={null}>
-      <PricingNewTeam
-        onClose={() => setCreating(false)}
-        onMade={async (made) => {
-          setPicked(made.id);
-          await refresh();
-        }}
-      />
-    </Suspense>
-  ) : null;
-  const create = (
-    <Button
-      variant={me && !team ? 'secondary' : 'none'}
-      size="md"
-      className={
-        me && !team
-          ? wide
-          : 'cursor-pointer self-center rounded-sm text-xs font-semibold text-brand-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:text-brand-300'
-      }
-      aria-haspopup="dialog"
-      disabled={busy !== null}
-      onClick={() => setCreating(true)}
-    >
-      {me && !team ? 'Create a Team' : 'Or Create a New Team'}
-    </Button>
-  );
-
-  if (me && !team) {
-    return (
-      <div className="flex flex-col gap-2">
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Pro for Teams covers a team’s library. Create one here, then subscribe it.
-        </p>
-        {create}
-        {newTeam}
-      </div>
-    );
-  }
-
-  const cost =
-    team && team.tier === 'free' && prices
-      ? `${team.name}: ${team.members} ${team.members === 1 ? 'member' : 'members'}, so ${seatsFor(team.members)} seats, ${teamTotal(prices, team.members)} a month`
-      : null;
-  const press = () => {
-    if (action.kind === 'checkout' || action.kind === 'portal') leave(action.owner, action.kind);
-    else if (action.kind === 'ask_admin') upgrade.openAskAdmin({ owner: action.owner });
-  };
-  const pressable =
-    action.kind === 'checkout' || action.kind === 'portal' || action.kind === 'ask_admin';
 
   return (
-    <div className="flex flex-col gap-2">
-      {teams.length > 1 ? (
-        <span className="flex items-center gap-2 text-[13px] text-slate-600 dark:text-slate-300">
-          <label htmlFor={fieldId} className="shrink-0">
-            Team
-          </label>
-          <Select
-            id={fieldId}
-            value={team?.teamId ?? ''}
-            onChange={(event) => setPicked(event.target.value)}
-            className="min-w-0 flex-1"
-          >
-            {teams.map((candidate) => (
-              <option key={candidate.teamId} value={candidate.teamId}>
-                {candidate.role === 'admin' ? candidate.name : `${candidate.name} (member)`}
-              </option>
-            ))}
-          </Select>
-        </span>
-      ) : null}
-      {cost ? (
-        <p data-team-cost className="text-xs text-slate-500 dark:text-slate-400">
-          {cost}
-        </p>
-      ) : action.kind === 'none' && me ? (
-        <p className="text-xs text-slate-500 dark:text-slate-400">{action.reason}</p>
-      ) : null}
+    <>
       <Button
         variant="secondary"
         size="md"
-        className={wide}
-        disabled={!pressable || busy !== null}
-        aria-haspopup={action.kind === 'ask_admin' ? 'dialog' : undefined}
-        onClick={press}
+        className="min-h-11 w-full"
+        disabled={!me || busy !== null}
+        aria-haspopup="dialog"
+        onPointerEnter={() => void loadChooser()}
+        onFocus={() => void loadChooser()}
+        onClick={() => setOpen('choose')}
       >
-        {team && busy === team.owner ? <Spinner /> : null}
-        {action.label}
+        Get Pro for Teams
       </Button>
-      {me ? create : null}
-      {newTeam}
-    </div>
+      {open === 'choose' && me ? (
+        <Suspense fallback={null}>
+          <PricingTeamDialog
+            me={me}
+            prices={prices}
+            team={team}
+            onPick={setPicked}
+            onCreate={() => setOpen('create')}
+            busy={busy}
+            error={error}
+            onLeave={leave}
+            onAskAdmin={(owner) => {
+              setOpen(null);
+              upgrade.openAskAdmin({ owner });
+            }}
+            onClose={() => setOpen(null)}
+          />
+        </Suspense>
+      ) : null}
+      {open === 'create' ? (
+        <Suspense fallback={null}>
+          <PricingNewTeam
+            // Cancelled or made, back to Choose a Team: the team made is chosen there, ready for its checkout.
+            onClose={() => setOpen('choose')}
+            onMade={async (made) => {
+              setPicked(made.id);
+              await refresh();
+            }}
+          />
+        </Suspense>
+      ) : null}
+    </>
   );
 }

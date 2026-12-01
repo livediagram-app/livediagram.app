@@ -1,7 +1,7 @@
 // The design's content state for its room (design-room.ts): the schema on first use, the write notes that arm the
 // outbox, the drains to the index and to shared tabs' holders, the daily upkeep, the Community post's checks and
 // the purge. Each takes the room it acts for.
-import { leaveRuleCount } from '@liveworkspace/automations/room';
+import { leaveRuleCount, settleRuleCount } from '@liveworkspace/automations/room';
 import {
   FLUSH_IDLE_MS,
   FLUSH_RETRY_MS,
@@ -164,6 +164,8 @@ export async function maintain(room: DesignRoom, now: number): Promise<void> {
     if (photos.refs > 0) console.info('[photo-blobs] sweep', { designId, ...photos });
     const gone = await deleteOldChangesets(env, now - CHANGESET_RETENTION_MS);
     if (gone > 0) console.info('[changeset] retention', { designId, deleted: gone });
+    // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
+    await settleRuleCount(room.tier, designId, room.automations.store);
   } catch (error) {
     console.warn('[design-room] upkeep failed', { designId, error: String(error) });
   }

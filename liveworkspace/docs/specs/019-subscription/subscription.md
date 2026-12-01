@@ -310,7 +310,11 @@ on its usual sweep.
   one count an item, which sums them over everything the owner holds. A count that grows because someone adds (a
   rule, a page, an import) is refused, in the one statement that writes it, when it would take the owner's total past
   their limit; any other (a delete, an item that moved to another owner, a count told again) is recorded whatever the
-  total. An item that moves owner takes its counts with it. Walkthrough Length is still weighed where the media is.
+  total. An item that moves owner takes its counts with it. Counts heal on their own: each item's room tells its
+  counts again, never refused, the first time someone opens it after the room wakes (only where the number differs
+  from what that room last told) and in its daily upkeep. So an item nobody has changed since Pro was switched on, or
+  a count the service missed, reads right within a day without anyone touching it, and a limit is enforced against
+  the owner's real total. Walkthrough Length is still weighed where the media is.
 
 ## Billing
 
@@ -429,7 +433,10 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   joined is counted on the next read; a subscribed team in the seats it pays for. When a subscribed team's joined
   members no longer match its seats, its line (and the Plan card on its page) adds "5 members now, seats update within
   the hour": seats follow at the hourly sweep, which leaves time to undo a wrong invite (owner, 2026-11-25). In Your Usage every
-  row's bar and figures keep their own columns, so the bars line up.
+  row's bar and figures keep their own columns, so the bars line up. Your Usage has a **Show Usage For** selector
+  when you are in a team: Personal Library first and chosen when the page opens, then each of your teams by name.
+  Choosing a team shows that team's usage against its limits, the same list as its Usage tab, for an admin and a
+  member alike; the line under the selector says whose library counts toward the figures.
 - **A team's page in the Explorer** (owner, 2026-11-22): its card carries the team's plan as a row under its header,
   so the way to upgrade is where the team is run. The row reads the team's tier: "Free Plan", or "Pro for Teams" with its badge
   and seats on a subscribed team, and on Free a quiet line, "Pro for Teams raises the team's limits.", for whoever can act.
@@ -440,8 +447,9 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   Its **Usage** tab (owner, 2026-11-25) shows the team's usage against its limits for everyone in it, the same list
   as Settings' Your Usage, with what Pro for Teams allows beside each row on Free.
   A paid space wears the solid Pro badge after its name (owner 2026-11-25), and nothing more: a subscribed team on
-  every tab of its page, on its sidebar row and on its tile in Home's Spaces; My Work on its sidebar row and its Home
-  tile while the person has Pro. So anyone in a team can see it is on Pro from the library; a Free team's header
+  every tab of its page, on its sidebar row and on its tile in Home's Spaces; My Work on its sidebar row, its Home
+  tile and beside the My Work title at the top of its page while the person has Pro. A personal folder's title wears
+  none: it names the folder, and the breadcrumb above it leads back to My Work. So anyone in a team can see it is on Pro from the library; a Free team's header
   keeps "Free Plan".
   Joining or making a team reads the subscription again with the renewed token, so the badge shows at once.
 - **The upgrade dialog:** Subscribe For Just Me or A Team, and the comparison of every limit by tier beside your
@@ -455,12 +463,16 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   each a step up from the last, every app's tile on the first): "Pricing", "Free for Everyone. Pro When You Need
   More.", the lede, and See Limits, which scrolls to the comparison. The tier cards sit in the same hero band, under the words and art, with no rule
   between them: one hero. Both Pro cards, for Individuals and for Teams, carry the solid Pro badge beside their name.
-  Signed in, Pro for Teams acts in its own card, never by opening the upgrade dialog (its table is already on the page,
-  owner 2026-11-25): the team (a picker when the person is in more than one, starting on the first they run that is
-  still on Free), what it would pay ("Garden Club: 6 members, so 6 seats, £36 a month") and the one button the upgrade
-  dialog would show for it: Get Pro for Teams straight to the checkout, Manage Billing, or Ask an Admin. Create a
-  Team is there too (the card's button with no team yet, a link under it otherwise): the Explorer's own New Team
-  dialog, and the team made is picked, ready to subscribe, without leaving the page (owner 2026-11-25). Every Limit,
+  Signed in, Pro for Teams' card holds one button, Get Pro for Teams, and nothing else of the person's teams (owner,
+  2026-12-01): it opens **Choose a Team**, a centred modal with the [dialog hero header](../004-index/dialog-hero-header.md),
+  never the upgrade dialog (the comparison is already on the page). The modal lists the person's teams as one choice
+  each, starting on the first they run that is still on Free: each row names the team, what it would pay on Free
+  ("6 members, so 6 seats, £36 a month"), "Has Pro for Teams" when subscribed, and "Only an admin can subscribe"
+  for a team they are only a member of. Its button is the one the upgrade dialog would show for the team chosen: Get
+  Pro for Teams straight to the checkout, Manage Billing for a subscribed team they run, or Ask an Admin. Create a New
+  Team, under the list (the modal's only action with no team yet), opens the Explorer's own New Team dialog in its
+  place; the team made comes back chosen in Choose a Team, ready for its checkout, without leaving the page. Signed
+  out, the card's button goes to sign in and comes back to the page, as Get Pro does. Every Limit,
   Side by Side is a section of its own below them, in a band of its own with its own heading and lede, so the
   comparison reads apart from the hero and the cards. Its lede is "What each tier includes. The limits are the same in
   every app." (own keys are not its subject, owner 2026-11-23), and signed in, the line beside it says "Comparing your
