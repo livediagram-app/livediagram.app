@@ -25,6 +25,10 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     layers: imported.layers ?? receiving.layers,
     // A Pages tab's pages: without them an imported tab's elements would sit on the receiving tab's pages.
     pages: imported.pages ?? receiving.pages,
+    // A tab from before multiple pages keeps its one page's orientation, and the background a new page takes rides
+    // too: without it the next page added to an imported tab took the receiving tab's.
+    pageOrientation: imported.pageOrientation ?? receiving.pageOrientation,
+    newPageBackground: imported.newPageBackground ?? receiving.newPageBackground,
     theme: imported.theme ?? receiving.theme,
     backgroundColor: imported.backgroundColor ?? receiving.backgroundColor,
     backgroundPattern: imported.backgroundPattern ?? receiving.backgroundPattern,
@@ -39,6 +43,8 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     // Tab Style's Element Colours choice (docs/specs/011-theme/canvas-and-theme-dialog.md "Element colours").
     keepElementColours: imported.keepElementColours ?? receiving.keepElementColours,
     tagColours: imported.tagColours ?? receiving.tagColours,
+    // The colours picked with + on the tab (Custom Colours): without them every picker lost the tab's swatches.
+    customColours: imported.customColours ?? receiving.customColours,
     // Tab-level typography rides the export too (docs/specs/006-design/per-tab-storage.md): without these an
     // exported tab using a tab font came back rendering in the default face.
     font: imported.font ?? receiving.font,
