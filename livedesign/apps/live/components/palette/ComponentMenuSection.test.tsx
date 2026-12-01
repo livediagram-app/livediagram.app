@@ -257,3 +257,29 @@ describe('In This Design', () => {
     expect(render(<DesignComponentsBand />).container.textContent).toBe('');
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('ComponentMenuSection and an input method', () => {
+  it('leaves Enter and Escape to an input method that is composing a word', () => {
+    const a = withEditor(true);
+    render(
+      <ComponentMenuSection
+        target={instance({ componentOverrides: { title: { label: 'Globex' } } })}
+        sectionProps={sectionProps}
+        onClose={vi.fn()}
+      />,
+    );
+    const name = screen.getByDisplayValue('Header');
+    fireEvent.change(name, { target: { value: 'へっだー' } });
+    fireEvent.keyDown(name, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(name, { key: 'Escape', keyCode: 229 });
+    expect(a.rename).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue('へっだー')).toBeTruthy();
+    const text = screen.getByDisplayValue('Globex');
+    fireEvent.change(text, { target: { value: 'あくめ' } });
+    fireEvent.keyDown(text, { key: 'Enter', keyCode: 229 });
+    fireEvent.keyDown(text, { key: 'Escape', isComposing: true });
+    expect(a.setOverride).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue('あくめ')).toBeTruthy();
+  });
+});
