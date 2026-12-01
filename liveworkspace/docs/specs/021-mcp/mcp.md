@@ -128,8 +128,9 @@ answers "try again". A refused token (401 from any app) makes the whole request 
 challenge, and ends the connection's sign-in, so its refresh token stops too.
 
 The core verbs map to each app's existing tools: `find_items` to `find_documents`, `find_projects` or
-`find_designs` (or `list_trash` with `where: "trash"`), across every allowed app at once, five at most, each app's
-matches marked with their refs; `read_item` to the app's read tool (`list_pages` for a knowledgebase); `create_item`
+`find_designs` (or `list_trash` with `where: "trash"`, which takes no query: the one MCP keeps the items whose name
+holds every word of `query`, case aside, at most `limit` of them), across every allowed app at once, five at most,
+each app's matches marked with their refs; `read_item` to the app's read tool (`list_pages` for a knowledgebase); `create_item`
 to its create tool, a deck, article or infographic starting from livedocuments' blank slide deck, blank article or
 blank infographic template, and a doc's `style` (a recipe from livedocuments' style guide, or `auto`) and `font` passed
 on as its look; the rest to the matching share, rename, delete and restore tools. An app that fails

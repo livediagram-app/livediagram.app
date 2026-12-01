@@ -571,6 +571,25 @@ describe('core verbs', () => {
     expect(result.structuredContent!.items).toEqual([expect.objectContaining({ ref: 'plan:P9' })]);
   });
 
+  it('find_items in the Trash keeps only the names holding every word, at most the limit', async () => {
+    // list_trash takes no query: without narrowing here, every trashed item came back whatever was asked.
+    answers['liveplanner.list_trash'] = () => ({
+      items: [
+        { id: 'P1', name: 'Q3 Budget plan' },
+        { id: 'P2', name: 'Roadmap' },
+        { id: 'P3', name: 'budget draft (plan)' },
+        { id: 'P4', name: 'Budget' },
+      ],
+    });
+    const found = await tool('find_items', { kind: 'plan', where: 'trash', query: 'PLAN  budget' });
+    expect((found.structuredContent!.items as { ref: string }[]).map((i) => i.ref)).toEqual([
+      'plan:P1',
+      'plan:P3',
+    ]);
+    const capped = await tool('find_items', { kind: 'plan', where: 'trash', limit: 1 });
+    expect(capped.structuredContent!.items).toEqual([expect.objectContaining({ ref: 'plan:P1' })]);
+  });
+
   it('create_item makes a deck from livedocuments’ blank slide deck and answers its ref', async () => {
     answers['livedocuments.create_document'] = () => ({ documentId: 'L1', url: 'https://x' });
     const result = await tool('create_item', { kind: 'deck', name: 'Q3 review' });
