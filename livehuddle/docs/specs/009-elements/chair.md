@@ -85,12 +85,22 @@ seat"). The press walks it there and seats it, fired **once on arrival** by the 
 portal uses (not every frame it stands there).
 
 - **Only the seat you pressed.** A click-walk sits you only in the piece its destination is in: clicking a chair (a
-  desk, a sofa, a meeting table) walks you there and sits you down, but a walk to somewhere else that happens to
-  cross a chair on the way walks straight through it, neither sitting you nor stopping you beside a taken one.
-  **Steering never sits you**: the arrow keys and the walk stick walk you into, across and next to a seat, and you
-  stay standing; a push from a peer never sits you either. Only a press on the piece does. (`sitsOnEntry` in
-  `@livehuddle/avatar`'s walk: a walk with no click to aim at sits nobody.)
-
+  desk, a sofa, a meeting table) walks you there and sits you down. **Steering never sits you**: the arrow keys and
+  the walk stick walk you up to a seat and you stay standing; a push from a peer never sits you either. Only a press
+  on the piece does. (`sitsOnEntry` in `@livehuddle/avatar`'s walk: a walk with no click to aim at sits nobody.)
+- **Seats are solid** (the owner, 2026-12-01: "currently I can walk through objects like sofas, NO I should walk
+  around unless I am going to sit on it intently"). Every piece that seats a character blocks walking across its box
+  as a room's wall does: a walk somewhere else routes round it, and the arrow keys, the walk stick and a push slide
+  along it. The two exceptions are the pieces you walk into, the Office Pod and the Phone Booth, whose own walls
+  already block (office.md "Office Pod", workday-pieces.md). Only the piece a click-walk is going to sit you in opens
+  for that walk: the route goes round everything else to the side of the piece nearest the seat you pressed, and then
+  steps in and sits you. When no way round reaches it (a seat in the middle of a packed row), that one walk goes
+  straight to it as walks did before, so a free seat can always be sat in. (`seatSolidSegments` in
+  `@livehuddle/avatar`'s collision, run by `useAvatarWalk` beside the walls; built once per change to the board, the
+  step test reads only the seats near it.)
+- **Standing up puts you just outside the piece**, a step off the edge of its box nearest your seat (a sofa's front,
+  a meeting table's chair side), and the move that stood you up carries on from there, so you never walk out through
+  the piece. Changing seats on the same piece (below) stays inside it.
 - The character **snaps to the chair's seat point** and switches to a seated
   pose: legs forward, body lowered, **facing the way the chair faces**
   (`n` down the canvas, `e` left, `s` up, `w` right: the same words the menu
