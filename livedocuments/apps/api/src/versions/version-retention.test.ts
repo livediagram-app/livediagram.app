@@ -126,9 +126,9 @@ describe('the retention row', () => {
     const db = setUp();
     keep(db, 3, { name: 'Launch' });
     keep(db, 2);
-    // The room as it stood one step back: no row, and the trigger with its numbers written in.
+    // The room as it stood before step 24: no row, and the trigger with its numbers written in.
     db.sql.exec('DROP TABLE version_retention');
-    db.sql.exec(`UPDATE _document_schema SET version = ${DOCUMENT_SCHEMA_VERSION - 1}`);
+    db.sql.exec('UPDATE _document_schema SET version = 23');
     migrateDocumentSchema((query) => {
       db.sql.exec(query);
       return { toArray: () => db.sql.prepare('SELECT version FROM _document_schema').all() };

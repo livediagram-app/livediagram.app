@@ -33,7 +33,7 @@ import { COMMUNITY_LISTED_QUERY } from '@liveworkspace/community/app';
 import type { CollabPush, IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
 import { MEDIA_REFS_PER_DOCUMENT_MAX } from '@liveworkspace/media';
 import { grantPlacedImages } from '../db/image-grants';
-import { documentImageIds } from '../db/image-refs';
+import { documentImageIds, keptVersionImageIds, scanVersionImages } from '../db/image-refs';
 import { documentStatsSql } from '../db/tab-stats';
 import { isEmptyCount, type ContentSummary } from '@liveworkspace/index-app';
 import { indexAppClient } from '../index-service';
@@ -203,9 +203,9 @@ export const DOCUMENT_OUTBOX = { table: 'outbox', itemColumn: 'document_id' } as
 
 // ---------- Images -------------------------------------------------------------------------------------------
 
-// The images the document places, as the media service keeps them: the whole set, replacing what it held. Every
-// document reports each change of its set as it happens (and its purge an empty one), so the app's report is
-// always whole: `complete`. Then the images whose owners may place them here right now are granted
+// The images the document places, and those its kept versions hold, as the media service keeps them: the whole set,
+// replacing what it held. Every document reports each change of its set as it happens (and its purge an empty one),
+// so the app's report is always whole: `complete`. Then the images whose owners may place them here right now are granted
 // (db/image-grants.ts): `editorKeys` are the outbox's edit keys, whoever wrote since the last push. Without the
 // service there is nobody to tell, and no image to serve: answers whether it told the service.
 async function pushImageRefs(
@@ -215,8 +215,12 @@ async function pushImageRefs(
 ): Promise<boolean> {
   const media = mediaClient(env);
   if (!media) return false;
-  const images = await documentImageIds(env, documentId);
-  await grantPlacedImages(env, documentId, images, editorKeys, Date.now());
+  const placed = await documentImageIds(env, documentId);
+  await grantPlacedImages(env, documentId, placed, editorKeys, Date.now());
+  // The pictures the kept versions hold count too, after the tabs' own, so restoring a version never meets a swept
+  // picture (docs/specs/006-document/version-history.md "Pictures a version holds"). Granted only where placed.
+  await scanVersionImages(env, documentId);
+  const images = [...new Set([...placed, ...(await keptVersionImageIds(env, documentId))])];
   if (images.length > MEDIA_REFS_PER_DOCUMENT_MAX) {
     // Past any gallery's cap: the rest stay unreported, so the sweep could take one of them.
     console.error('[media] a document places more images than one sync carries', {

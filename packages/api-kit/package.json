@@ -66,7 +66,8 @@
     "./testing/unavailable-d1": "./src/testing/unavailable-d1.ts",
     "./typed-text": "./src/typed-text.ts",
     "./unfurl": "./src/unfurl.ts",
-    "./unfurl-fetch": "./src/unfurl-fetch.ts"
+    "./unfurl-fetch": "./src/unfurl-fetch.ts",
+    "./version-image-refs": "./src/version-image-refs.ts"
   },
   "scripts": {
     "lint": "oxlint",

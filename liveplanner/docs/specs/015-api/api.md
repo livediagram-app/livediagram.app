@@ -598,11 +598,13 @@ Where a plan is filed, who it is shared with and whether it is in the Trash are 
 
 This is the one list of columns that hold an owner id (a guest id or an account userId), and what **account deletion** (`deleteAccount` in `apps/api/src/db/account.ts`, `DELETE /api/account`) does with each. There is no owner migration here: a guest's items move to the account in the index when they sign in ([Auth + guest access → Guest → account](../014-identity/auth-and-guest-access.md#guest--account)). A column holding an owner id is named `owner_id` (`author_id` on `agent_changesets`); `apps/api/src/db/account-owner-columns.test.ts` finds every such column in the schema, fails until it is listed there, and proves each against a real SQLite database.
 
-| Column                       | Account deletion                                                                                                        |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `plan.owner_id`              | In each plan's own store: the account's own plans are deleted for good through the index first, which purges each store |
-| `agent_changesets.author_id` | In each plan's own store: those on someone else's plan stay until the 30-day changeset retention ages them out          |
-| `snapshots.author_id`        | In each plan's own store: on someone else's plan the name comes off each snapshot they took (`anonymisePlan`), it stays |
+| Column                       | Account deletion                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `plan.owner_id`              | In each plan's own store: the account's own plans are deleted for good through the index first, which purges each store                          |
+| `agent_changesets.author_id` | In each plan's own store: those on someone else's plan stay until the 30-day changeset retention ages them out                                   |
+| `snapshots.author_id`        | In each plan's own store: on someone else's plan the name comes off each snapshot they took (`anonymisePlan`), it stays                          |
+| `notify_claims.sender`       | In each plan's own store: dropped from each plan the index names when the account closes (`anonymisePlan`), and past the dedupe window otherwise |
+| `known_people.person_id`     | In each plan's own store: dropped from each plan the index names when the account closes (`anonymisePlan`)                                       |
 
 **The pictures they uploaded** for Image fields are in liveworkspace's media service: account deletion asks it to delete every image the owner uploaded (`forgetOwner`) before anything else, so a failure leaves the account to delete again. **Workbench pairings and sessions** are liveworkspace's, which ends them when the account closes there. Account deletion runs on `DELETE /api/account` and whenever the index says an account closed (`POST /api/internal/people/:id/purge {items, guests}`), wherever it was closed. The same door takes their name off up to 100 listed plans of other people's (`anonymisePlan`): the account's and each guest's in `guests` (the guests merged into it, at most 32) alike, by raw id and by hashed `itemPersonId` (Work Tracker 1241).
 
