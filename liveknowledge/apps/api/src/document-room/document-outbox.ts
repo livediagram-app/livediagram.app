@@ -34,7 +34,13 @@ import type { CollabPush, IndexAppClient, ItemSummary } from '@liveworkspace/ind
 import { MEDIA_REFS_PER_DOCUMENT_MAX } from '@liveworkspace/media';
 import { grantPlacedImages } from '../db/image-grants';
 import { withNoteQuotes } from './note-row-labels';
-import { documentImageIds, keptVersionImageIds, scanVersionImages } from '../db/image-refs';
+import {
+  documentImageIds,
+  keptSnapshotImageIds,
+  keptVersionImageIds,
+  scanSnapshotImages,
+  scanVersionImages,
+} from '../db/image-refs';
 import { documentStatsSql } from '../db/tab-stats';
 import { isEmptyCount, type ContentSummary } from '@liveworkspace/index-app';
 import { indexAppClient } from '../index-service';
@@ -238,7 +244,16 @@ async function pushImageRefs(
   // The pictures the kept versions hold count too, after the tabs' own, so restoring a version never meets a swept
   // picture (docs/specs/006-document/version-history.md "Pictures a version holds"). Granted only where placed.
   await scanVersionImages(env, documentId);
-  const images = [...new Set([...placed, ...(await keptVersionImageIds(env, documentId))])];
+  // So do the pictures the kept snapshots name (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a
+  // snapshot holds").
+  await scanSnapshotImages(env, documentId);
+  const images = [
+    ...new Set([
+      ...placed,
+      ...(await keptVersionImageIds(env, documentId)),
+      ...(await keptSnapshotImageIds(env, documentId)),
+    ]),
+  ];
   if (images.length > MEDIA_REFS_PER_DOCUMENT_MAX) {
     // Past any gallery's cap: the rest stay unreported, so the sweep could take one of them.
     console.error('[media] a document places more images than one sync carries', {
