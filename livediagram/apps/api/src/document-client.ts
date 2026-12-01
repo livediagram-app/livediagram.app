@@ -69,6 +69,8 @@ export type DocumentRoomClient = {
   // Whether the document places an image (on one tab, for a tab-scoped visitor) and may serve it: the byte
   // endpoint's share check.
   servesImage(imageId: string, onlyTabId: string | null): Promise<boolean>;
+  // Of `ids`, those a kept snapshot still names: the unused offer keeps them (routes/images.ts).
+  retainedImages(ids: string[]): Promise<string[]>;
   // A Participant's placement claim: grants the images of `ids` that `personId` uploaded; answers how many.
   grantOwnImages(ids: string[], personId: string): Promise<number>;
   // A copy's two halves (document-content.ts): the source as `copier` may take it, and whether it went through the
@@ -157,6 +159,7 @@ export function documentRoom(
     drawPlanTab: (write) => room.drawPlanTab(documentId, write),
     drawGraphTab: (write) => room.drawGraphTab(documentId, write),
     servesImage: (imageId, onlyTabId) => room.servesImage(documentId, imageId, onlyTabId),
+    retainedImages: (ids) => room.retainedImages(documentId, ids),
     grantOwnImages: (ids, personId) => room.grantOwnImages(documentId, ids, personId),
     exportCopy: (onlyTabId, copier) => room.exportCopy(documentId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(documentId, copy),
@@ -201,6 +204,7 @@ type DocumentRoomRpc = {
   drawPlanTab(documentId: string, write: PlanTabWrite): Promise<PlanTabOutcome>;
   drawGraphTab(documentId: string, write: GraphTabWrite): Promise<GraphTabOutcome>;
   servesImage(documentId: string, imageId: string, onlyTabId: string | null): Promise<boolean>;
+  retainedImages(documentId: string, ids: string[]): Promise<string[]>;
   grantOwnImages(documentId: string, ids: string[], personId: string): Promise<number>;
   exportCopy(
     documentId: string,

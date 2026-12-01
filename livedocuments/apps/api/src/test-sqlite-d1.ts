@@ -220,6 +220,8 @@ function testDocumentRooms(
         await import('./db/image-refs')
       ).documentPlacesImage(env, documentId, imageId, onlyTabId)) &&
       (await import('./db/image-grants')).documentMayServeImage(env, documentId, imageId),
+    retainedImages: async (documentId: string, ids: string[]) =>
+      (await import('./db/image-refs')).retainedImages(env, documentId, ids),
     exportCopy: async (
       documentId: string,
       onlyTabId: string | null,

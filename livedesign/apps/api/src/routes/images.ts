@@ -10,6 +10,7 @@ import {
   imageTooLargeBody,
   MEDIA_ID_MAX,
   parseUnusedImageIds,
+  withoutRetained,
 } from '@liveworkspace/media';
 import {
   galleryStorageOf,
@@ -214,7 +215,19 @@ export async function handleImages(ctx: RouteContext): Promise<Response> {
     if (!ids) return badRequest('invalid_ids');
     const answered = await media.unused(await mediaOwner(owner), d, ids);
     if (!answered.ok) return serviceAnswer(answered);
-    return json({ unused: answered.value.unused });
+    // The service leaves `d`'s own reference out, and that reference counts what `d`'s kept snapshots name, which
+    // the editor, reading only the live tabs, never sees: the design itself answers those, so a restore never meets a
+    // picture deleted from storage (liveworkspace/docs/specs/006-media/media.md "Unused after a delete"). A room that
+    // can't answer means no offer.
+    const { unused } = answered.value;
+    const retained =
+      unused.length === 0
+        ? []
+        : await designRoom(env, d)
+            .retainedImages(unused)
+            .catch(() => null);
+    if (retained === null) return imagesUnavailable();
+    return json({ unused: withoutRetained(unused, retained) });
   }
 
   // POST /api/images/grants?d=<designId>: a Participant's placement claim (docs/specs/009-elements/images.md

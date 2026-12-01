@@ -30,3 +30,11 @@ export function parseUnusedImageIds(raw: string | null): string[] | null {
   if (ids.length > UNUSED_IMAGE_IDS_MAX || !ids.every(isGalleryImageId)) return null;
   return [...new Set(ids)];
 }
+
+/** The service's unused answer less the ids the asking item's own room still keeps (a kept snapshot or version names
+ *  them): the service leaves that item's own reference out, so it can't tell them apart. */
+export function withoutRetained(unused: readonly string[], retained: readonly string[]): string[] {
+  if (retained.length === 0) return [...unused];
+  const kept = new Set(retained);
+  return unused.filter((id) => !kept.has(id));
+}

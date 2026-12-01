@@ -496,6 +496,10 @@ export class DocumentRoom extends DurableObject<Env> {
     return rpc.servesImage(this, documentId, imageId, onlyTabId);
   }
 
+  retainedImages(documentId: string, ids: string[]): Promise<string[]> {
+    return rpc.retainedImagesOf(this, documentId, ids);
+  }
+
   // A Participant's placement claim (routes/images.ts checked the caller may add to the canvas): the images of `ids`
   // that `personId` uploaded are granted here (db/image-grants.ts grantOwnImages). Answers how many.
   async grantOwnImages(documentId: string, ids: string[], personId: string): Promise<number> {

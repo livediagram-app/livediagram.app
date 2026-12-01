@@ -8,6 +8,7 @@ import {
   itemAgentOf,
 } from '@liveworkspace/index-app';
 import { designServesImage } from '../db/image-grants';
+import { retainedImages } from '../db/image-refs';
 import { designHasTab } from '../db/tabs';
 import { drawDesign } from '../thumbnail';
 import type { ExportCommentsResult, ExportQuery, ExportResult } from '@liveworkspace/index-app';
@@ -260,6 +261,18 @@ export async function servesImage(
 ): Promise<boolean> {
   room.bindDesign(designId);
   return designServesImage(room.requireEnv(), designId, imageId, onlyTabId);
+}
+
+// Of `ids`, those a kept snapshot of the design still names (db/image-refs.ts retainedImages): the unused offer's
+// check of what only the room knows. An id nothing has written holds none.
+export async function retainedImagesOf(
+  room: DesignRoom,
+  designId: string,
+  ids: string[],
+): Promise<string[]> {
+  room.bindDesign(designId);
+  if (ids.length === 0 || !room.storedSchema()) return [];
+  return retainedImages(room.requireEnv(), designId, ids);
 }
 
 // The source side of a copy, for whoever copies (design-content.ts exportDesignCopy): anyone but the owner takes

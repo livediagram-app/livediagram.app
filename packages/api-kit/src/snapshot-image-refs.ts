@@ -175,3 +175,14 @@ export function createSnapshotImageReaders<E>(
     },
   };
 }
+
+/** Of `ids`, those any of `held` names (the item's kept snapshots' pictures, and an app's kept versions'), in `ids`'
+ *  order: the pictures the "Unused after a delete" offer must keep (liveworkspace/docs/specs/006-media/media.md),
+ *  since the editor that asks reads only the live tabs. */
+export function retainedImageIdsAmong(
+  ids: readonly string[],
+  ...held: readonly (readonly string[])[]
+): string[] {
+  const kept = new Set(held.flat());
+  return ids.filter((id) => kept.has(id));
+}

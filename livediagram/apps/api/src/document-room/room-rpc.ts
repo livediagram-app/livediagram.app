@@ -12,7 +12,7 @@ import {
 import type { ConnectedTabWrite, SourceChange } from '@liveworkspace/index-client';
 import { tellSourceChanged } from '@liveworkspace/index-app';
 import { documentHasTab } from '../db/tabs';
-import { documentPlacesImage } from '../db/image-refs';
+import { documentPlacesImage, retainedImages } from '../db/image-refs';
 import { documentMayServeImage } from '../db/image-grants';
 import { notifyDocumentJoin } from '../email/notifications';
 import { mentionThenOwner } from '../email/mention-then-owner';
@@ -223,6 +223,18 @@ export async function servesImage(
   const env = room.requireEnv();
   if (!(await documentPlacesImage(env, documentId, imageId, onlyTabId))) return false;
   return documentMayServeImage(env, documentId, imageId);
+}
+
+// Of `ids`, those a kept snapshot of the canvas still names (db/image-refs.ts retainedImages): the unused offer's
+// check of what only the room knows. An id nothing has written holds none.
+export async function retainedImagesOf(
+  room: DocumentRoom,
+  documentId: string,
+  ids: string[],
+): Promise<string[]> {
+  room.bindDocument(documentId);
+  if (ids.length === 0 || !room.hasSchema()) return [];
+  return retainedImages(room.requireEnv(), documentId, ids);
 }
 
 // The source side of a copy, for whoever copies (the index names them and the link they came through): anyone

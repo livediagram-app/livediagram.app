@@ -502,6 +502,10 @@ export class DocumentRoom extends DurableObject<Env> {
     return rpc.servesImage(this, documentId, imageId, onlyTabId);
   }
 
+  retainedImages(documentId: string, ids: string[]): Promise<string[]> {
+    return rpc.retainedImagesOf(this, documentId, ids);
+  }
+
   exportCopy(
     documentId: string,
     onlyTabId: string | null,

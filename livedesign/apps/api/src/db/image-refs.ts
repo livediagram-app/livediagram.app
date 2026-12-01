@@ -13,6 +13,7 @@ import { createImageRefWriters } from '@liveworkspace/api-kit/image-ref-index';
 import {
   ELEMENT_IMAGE_FINDER,
   createSnapshotImageReaders,
+  retainedImageIdsAmong,
 } from '@liveworkspace/api-kit/snapshot-image-refs';
 import type { DesignEnv } from '../types';
 
@@ -25,3 +26,15 @@ export const { scanSnapshotImages, keptSnapshotImageIds } = createSnapshotImageR
   (env: DesignEnv) => env.DESIGN_DB,
   () => ELEMENT_IMAGE_FINDER,
 );
+
+// Of `ids`, those a kept snapshot of the design still names, scanning what no push has read yet: the "Unused after a
+// delete" offer keeps them, since the editor that asks reads only the live tabs (docs/specs/009-elements/images.md
+// "Deleting an unused picture").
+export async function retainedImages(
+  env: DesignEnv,
+  designId: string,
+  ids: readonly string[],
+): Promise<string[]> {
+  await scanSnapshotImages(env, designId);
+  return retainedImageIdsAmong(ids, await keptSnapshotImageIds(env, designId));
+}

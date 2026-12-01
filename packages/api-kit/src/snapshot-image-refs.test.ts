@@ -10,9 +10,17 @@ import {
   SNAPSHOT_SCAN_CHUNKS,
   candidateImageFinder,
   createSnapshotImageReaders,
+  retainedImageIdsAmong,
   snapshotImagesSchema,
   type SnapshotImageFinder,
 } from './snapshot-image-refs';
+
+describe('retainedImageIdsAmong', () => {
+  it('answers the asked ids any kept list names, in the asked order', () => {
+    expect(retainedImageIdsAmong(['a', 'b', 'c'], ['c'], ['a', 'z'])).toEqual(['a', 'c']);
+    expect(retainedImageIdsAmong(['a'], [])).toEqual([]);
+  });
+});
 
 // The tables the scan reads, as @liveworkspace/snapshots and each product's schema make them, and the scan's own step.
 const BASE = `

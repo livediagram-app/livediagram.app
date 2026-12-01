@@ -482,6 +482,9 @@ describe("a document's content lives in its own Durable Object", () => {
     });
     expect(saved.status).toBe(200);
     expect(count(document.db, 'tab_versions')).toBe(1);
+    // The unused offer's check, asked before any push read the version: the room reads it then, and keeps img-1
+    // (docs/specs/009-elements/images.md "Deleting an unused picture").
+    expect(await document.room.retainedImages('A', ['img-1', 'img-9'])).toEqual(['img-1']);
     await document.room.drain();
     expect(reported()).toEqual(['img-1', 'img-2']);
     expect(document.db.prepare('SELECT image_ids FROM version_images').all()).toEqual([
@@ -528,6 +531,13 @@ describe("a document's content lives in its own Durable Object", () => {
       elements: [picture('p2', 'img-2')],
     });
     expect(saved.status).toBe(200);
+    // The unused offer's check, asked before any push read the snapshot: the room reads it then, and keeps img-1
+    // (docs/specs/009-elements/images.md "Deleting an unused picture"). Nothing asked, or a room never written,
+    // holds none.
+    expect(await document.room.retainedImages('A', ['img-1', 'img-9'])).toEqual(['img-1']);
+    expect(await document.room.retainedImages('A', [])).toEqual([]);
+    const empty = w.env.DOCUMENT_ROOM.get(w.env.DOCUMENT_ROOM.idFromName('Z'));
+    expect(await (empty as unknown as DocumentRoom).retainedImages('Z', ['img-1'])).toEqual([]);
     await document.room.drain();
     expect(reported()).toEqual(['img-1', 'img-2']);
     expect(document.db.prepare('SELECT image_ids FROM snapshot_images').all()).toEqual([
