@@ -1,6 +1,6 @@
 // Offline's own view (ThisBrowserPane.tsx, from its own chunk): what it draws without a host, its back bar's first
 // step, Clear Filters on a lens that leaves nothing, and an address that asks no hand-over.
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex } from '../test/fakeClient';
 import { writeThisBrowserStore, type ThisBrowserItem } from '../this-browser';
@@ -73,8 +73,7 @@ describe('Offline’s view', () => {
     });
     const onNavigate = page({ kind: 'offline', folder: 'a' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Trips' })).toBeTruthy();
-    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    fireEvent.click(within(crumbs).getByRole('button', { name: /Offline/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline' }, '/explorer/offline');
   });
 

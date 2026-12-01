@@ -420,8 +420,8 @@ describe('<Explorer>', () => {
     expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
       team: 'team_1',
     });
-    const crumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
-    fireEvent.click(crumbs.getByText('Design'));
+    // Opened fresh, nothing lies behind in the browser, so Back steps up to the team.
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 'team_1' },
       '/explorer/team?id=team_1',

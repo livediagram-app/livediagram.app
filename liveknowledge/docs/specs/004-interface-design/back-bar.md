@@ -14,8 +14,7 @@ a chevron button or a chain of crumbs. With nowhere to go back to, it stands as 
 - The palette's category browse: **Icons** then **People**.
 - Folder placement (Save to, Move): **Choose a Space** as the heading of the spaces; inside one, **Choose a Space**
   then **My Work**; inside a folder, the level above then the folder.
-- The Explorer: the side panel's folders, the full Explorer's breadcrumb (**My Work** then the folder, **Home** then
-  **Recent**), and the Inbox's pane where it stands in for the list (**Inbox**).
+- The Explorer: the side panel's folders and the Inbox's pane where it stands in for the list (**Inbox**).
 - Settings on a phone: the pushed pane opens under **Settings** then the category; a sub-category's goes back to its
   parent.
 - liveworkspace's telemetry dashboard: the Search view's event levels (**All events** then a category, then an
@@ -54,6 +53,11 @@ bar's chevron alone, `BackChevron` from the same file: the bar's well grown to a
 screen, pressed anywhere in the 44 px around it, on the bar's hover (the well takes the brand, the chevron nudges left) and a focus ring. It
 is named for where it goes ("Back to Pages") and the host gives it a hover card. The bar's rules hold: one step back,
 to the host's own target. Nothing hand-rolls another.
+
+The full Explorer's pages (a folder, Recent, Trash, a space's Library) wear it too, left of the page's title, with no
+breadcrumb row (owner, 2026-12-01). It is named **Back** and returns to wherever the person came from (the browser's
+Back), and to the level above when the page was opened fresh with nothing behind it
+([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md)).
 
 ## Not the back bar
 

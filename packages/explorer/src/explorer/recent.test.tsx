@@ -1,6 +1,6 @@
 // Recent: the 12 most recently opened, under a Home › Recent breadcrumb, and Hide from Recent / Show in Recent
 // from any item's menu (liveplanner/docs/specs/013-workspace/hide-from-recent.md).
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
@@ -53,8 +53,7 @@ describe('Recent', () => {
 
   it('leads back to Home', async () => {
     const onNavigate = page(createFakeIndex(), { kind: 'recent' });
-    const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' });
-    fireEvent.click(within(crumbs).getByRole('button', { name: /^Home/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'home' }, '/explorer/home');
   });
 
