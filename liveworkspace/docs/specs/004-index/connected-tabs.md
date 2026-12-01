@@ -306,7 +306,9 @@ behind saying the file is no longer there until their tabs are removed (or their
 rather than reading as a copy's.
 
 Undoing a removal never restores access (Work Tracker #572): a grace period before the pass goes would leave a live
-share link nobody can see. The tab comes back offering Connect Again.
+share link nobody can see. The tab comes back offering Connect Again. Reverting the host to a snapshot that held the
+tab does the same: the tab comes back connected, never as an empty tab, and offers Connect Again
+([snapshots.md "Revert"](../014-snapshots/snapshots.md#revert)).
 
 A pass can also be deleted from the target's Share dialog, where it is listed as "Connected from <host>" (the host
 app's logo and the host's title, on the pass under its link): the connected tab then offers Connect Again.
