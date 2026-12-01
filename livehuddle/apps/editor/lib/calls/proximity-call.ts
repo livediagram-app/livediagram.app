@@ -32,6 +32,7 @@ import {
 import { stageScene } from './call-staging';
 import { CallReceiver } from './call-receiver';
 import { chooseSubscriptions } from './call-subscriptions';
+import { resetCallFeedsWanted, setCallFeedsWanted } from './calls-pending-store';
 import { CallVideo } from './call-video';
 import {
   callKeys,
@@ -134,9 +135,11 @@ export class ProximityCall {
         trackSignalOf(this.sfu, this.trackToken, {
           published: this.mic.published,
           cameraAnnounced: this.video.cameraAnnounced,
-          camera: !!this.video.camera,
+          camera: this.video.cameraSent,
+          cameraStarting: this.video.cameraPublishing,
           screenAnnounced: this.video.screenAnnounced,
-          screen: !!this.video.screen,
+          screen: this.video.screenSent,
+          screenStarting: this.video.screenPublishing,
         }),
       publishing: () =>
         !this.stopped && (this.mic.published || !!this.video.camera || !!this.video.screen),
@@ -494,6 +497,8 @@ export class ProximityCall {
     this.heard = chosen.heard;
     setCallSelf({ heard: this.heard });
     this.sfu.want(chosen.wants);
+    // What is seen shows a starting bubble until its stream arrives (video-and-screen-bubbles.md "The bubble").
+    setCallFeedsWanted(chosen.seen);
     if (!this.dnd) this.place();
   }
 
@@ -537,6 +542,7 @@ export class ProximityCall {
     this.sfu?.close();
     this.sfu = null;
     this.receiver.clear();
+    resetCallFeedsWanted();
     resetCallMedia(SELF_MEDIA_ID);
     this.graph.close();
   }

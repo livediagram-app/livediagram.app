@@ -28,6 +28,7 @@ import {
   SCREEN_CONSTRAINTS,
   type CallSignal,
 } from './proximity-call';
+import { callFeedsWanted } from './calls-pending-store';
 import { closeMiniView, openMiniView } from '@/lib/mini-view/mini-view-window';
 import { fakePipWindow, installPip, removePip } from '@/test/fake-pip-window';
 import { LocalPreview } from './local-preview';
@@ -776,6 +777,92 @@ describe('ProximityCall video and screens', () => {
     await call.toggleCamera();
     expect(sent.at(-1)).toEqual({ kind: 'call-track', track: null, video: me('cam') });
     call.stop();
+  });
+
+  // Work Tracker 1558: everyone near shows a starting bubble while the publish runs.
+  it('says a camera is starting while it publishes, then its locator, or nothing once it failed', async () => {
+    const { call, sent } = makeCall();
+    await speak(call);
+    const s = sfu.instances[0]!;
+    let finish!: () => void;
+    s.publish.mockReturnValueOnce(
+      new Promise<void>((r) => {
+        finish = r;
+      }),
+    );
+    const on = call.toggleCamera();
+    await settle();
+    expect(sent.at(-1)).toEqual({
+      kind: 'call-track',
+      track: me('mic'),
+      video: null,
+      videoStarting: true,
+    });
+    finish();
+    await on;
+    expect(sent.at(-1)).toEqual({ kind: 'call-track', track: me('mic'), video: me('cam') });
+    await call.toggleCamera();
+    // A publish that fails takes the starting bubble away.
+    s.publish.mockRejectedValueOnce(new Error('refused'));
+    await call.toggleCamera();
+    expect(sent.at(-2)).toMatchObject({ video: null, videoStarting: true });
+    expect(sent.at(-1)).toEqual({ kind: 'call-track', track: me('mic'), video: null });
+    expect(callSelf().camera).toBe('on');
+    call.stop();
+  });
+
+  it('says a screen is starting while it publishes, and stopping it meanwhile says it is off', async () => {
+    const { call, sent } = makeCall({ canShare: true });
+    await speak(call);
+    const s = sfu.instances[0]!;
+    let finish!: () => void;
+    s.publish.mockReturnValueOnce(
+      new Promise<void>((r) => {
+        finish = r;
+      }),
+    );
+    const on = call.toggleScreen();
+    await settle();
+    expect(sent.at(-1)).toEqual({
+      kind: 'call-track',
+      track: me('mic'),
+      screen: null,
+      screenStarting: true,
+    });
+    await call.toggleScreen();
+    expect(sent.at(-1)).toEqual({ kind: 'call-track', track: me('mic'), screen: null });
+    const told = sent.length;
+    finish();
+    await on;
+    // The publish settling for a share already stopped says nothing more.
+    expect(sent).toHaveLength(told);
+    call.stop();
+  });
+
+  it('waits for the feeds it sees, a starting one included, and asks nothing for it', async () => {
+    const { call } = makeCall();
+    await call.start();
+    receiveCallOp('p1', {
+      kind: 'call-track',
+      tabId: 't1',
+      track: null,
+      video: null,
+      videoStarting: true,
+    });
+    call.update(scene([['p1', 50]]));
+    const s = sfu.instances[0]!;
+    expect(s.want).toHaveBeenLastCalledWith([]);
+    expect(callFeedsWanted().get('p1')).toEqual({ video: true, screen: false });
+    receiveCallOp('p1', { kind: 'call-track', tabId: 't1', track: null, video: at('p1', 'cam') });
+    expect(s.want).toHaveBeenLastCalledWith([at('p1', 'cam')]);
+    expect(callFeedsWanted().get('p1')).toEqual({ video: true, screen: false });
+    // They stop before it arrived: nothing is waited for.
+    receiveCallOp('p1', { kind: 'call-track', tabId: 't1', track: null, video: null });
+    expect(callFeedsWanted().has('p1')).toBe(false);
+    receiveCallOp('p1', { kind: 'call-track', tabId: 't1', track: null, videoStarting: true });
+    expect(callFeedsWanted().has('p1')).toBe(true);
+    call.stop();
+    expect(callFeedsWanted().size).toBe(0);
   });
 
   it('leaving while the camera opens releases it', async () => {

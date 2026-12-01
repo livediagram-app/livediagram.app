@@ -18,6 +18,7 @@ import {
   type CallMediaStreams,
 } from '@/lib/calls/calls-store';
 import type { Point } from '@/lib/calls/hearing';
+import { useCallPending, type FeedPending } from '@/lib/calls/calls-pending-store';
 import {
   BUBBLE_GAP_PX,
   BUBBLE_NUDGE_MS,
@@ -54,10 +55,16 @@ export function useCallBubbleRects(): RefObject<readonly BubbleRect[]> {
 }
 
 // Camera and screen together are one bubble: the screen, the camera a circle in its corner (video-and-screen-bubbles.md
-// "Camera and screen together are one bubble").
-const countOf = (streams: CallMediaStreams) => (streams.video || streams.screen ? 1 : 0);
-const shownMedia = (streams: CallMediaStreams): CallMedia | null =>
-  streams.screen ? 'screen' : streams.video ? 'video' : null;
+// "Camera and screen together are one bubble"). A kind on its way counts as one there, so its starting bubble is the
+// size and place the feed will take (Work Tracker 1558).
+const NO_STREAMS: CallMediaStreams = {};
+const NOT_PENDING: FeedPending = { video: false, screen: false };
+const hasVideo = (s: CallMediaStreams, p: FeedPending) => !!s.video || p.video;
+const hasScreen = (s: CallMediaStreams, p: FeedPending) => !!s.screen || p.screen;
+const countOf = (s: CallMediaStreams, p: FeedPending) =>
+  hasVideo(s, p) || hasScreen(s, p) ? 1 : 0;
+const shownMedia = (s: CallMediaStreams, p: FeedPending): CallMedia | null =>
+  hasScreen(s, p) ? 'screen' : hasVideo(s, p) ? 'video' : null;
 const bottomOf = (at: Point, scale: number) => at.y - AVATAR_HEIGHT * scale - BUBBLE_LIFT_PX;
 
 function Group({
@@ -70,6 +77,7 @@ function Group({
   glideMs,
   walking,
   streams,
+  pending = NOT_PENDING,
   name,
   color,
   onStopShare,
@@ -88,6 +96,8 @@ function Group({
   glideMs: number;
   walking: boolean;
   streams: CallMediaStreams;
+  // The kinds on their way, with no stream yet: drawn as starting bubbles.
+  pending?: FeedPending;
   // Null for your own.
   name: string | null;
   color: string;
@@ -140,16 +150,18 @@ function Group({
           className="absolute -bottom-[5px] left-1/2 size-[10px] rounded-[2px] motion-reduce:transition-none"
           style={{
             background: color,
-            transform: `translateX(calc(-50% + ${tailShift(dx, groupWidth(countOf(streams), width))}px)) rotate(45deg)`,
+            transform: `translateX(calc(-50% + ${tailShift(dx, groupWidth(countOf(streams, pending), width))}px)) rotate(45deg)`,
             transition: NUDGE_TRANSITION,
           }}
         />
         {/* Their talking equaliser, on the bubble's top-left corner while they talk. */}
         <BubbleBars id={id} color={color} />
-        {[shownMedia(streams)].map((media) => {
-          const stream = media ? streams[media] : null;
-          if (!media || !stream) return null;
-          const inset = media === 'screen' ? streams.video : null;
+        {[shownMedia(streams, pending)].map((media) => {
+          if (!media) return null;
+          const stream = streams[media] ?? null;
+          // The camera beside a screen: its stream, or null while it starts (a spinner in the circle).
+          const inset =
+            media === 'screen' && hasVideo(streams, pending) ? (streams.video ?? null) : undefined;
           return (
             <MediaBubble
               key={media}
@@ -162,7 +174,7 @@ function Group({
               // Your own camera is a mirror, as every video call shows it; others see it the right way round.
               mirrored={name === null && media === 'video'}
               inset={
-                inset
+                inset !== undefined
                   ? {
                       stream: inset,
                       mirrored: name === null,
@@ -200,32 +212,36 @@ export function CallBubbles(props: {
 }) {
   const { onStopShare } = props;
   const media = useCallMedia();
+  const pending = useCallPending(media);
   const own = media.get(SELF_MEDIA_ID);
+  const ownPending = pending.get(SELF_MEDIA_ID);
   const previews = useLocalOnly();
   const call = useCallSelf();
   // Many bubbles in one place shrink (video-and-screen-bubbles.md "A crowd shrinks"). Kept in state like the order
   // below, so the edge of a crowd is sticky.
   const heads: CrowdPoint[] = [];
-  const head = (id: string, at: Point, streams: CallMediaStreams | undefined) => {
-    const count = streams ? countOf(streams) : 0;
+  const countFor = (id: string) =>
+    countOf(media.get(id) ?? NO_STREAMS, pending.get(id) ?? NOT_PENDING);
+  const head = (id: string, at: Point) => {
+    const count = countFor(id);
     if (count > 0) heads.push({ id, x: at.x, y: at.y, count });
   };
-  for (const p of props.peers) head(p.id, p.at, media.get(p.id));
-  if (props.self) head(SELF_MEDIA_ID, props.self.at, own);
+  for (const p of props.peers) head(p.id, p.at);
+  if (props.self) head(SELF_MEDIA_ID, props.self.at);
   const [crowd, setCrowd] = useState<ReadonlySet<string>>(NO_CROWD);
   const nextCrowd = crowdedIds(heads, crowd);
   if (nextCrowd !== crowd) setCrowd(nextCrowd);
   const widthOf = (id: string) => (nextCrowd.has(id) ? BUBBLE_COMPACT_WIDTH_PX : BUBBLE_WIDTH_PX);
   const boxes: BubbleBox[] = [];
-  const box = (id: string, at: Point, scale: number, streams: CallMediaStreams | undefined) => {
-    const count = streams ? countOf(streams) : 0;
+  const box = (id: string, at: Point, scale: number) => {
+    const count = countFor(id);
     if (count === 0) return;
     const each = widthOf(id);
     const width = groupWidth(count, each);
     boxes.push({ id, x: at.x, bottom: bottomOf(at, scale), width, height: (each * 9) / 16 });
   };
-  for (const p of props.peers) box(p.id, p.at, p.scale, media.get(p.id));
-  if (props.self) box(SELF_MEDIA_ID, props.self.at, props.self.scale, own);
+  for (const p of props.peers) box(p.id, p.at, p.scale);
+  if (props.self) box(SELF_MEDIA_ID, props.self.at, props.self.scale);
   // The left-to-right order sticks between layouts, so passing people swap sides once, not back and forth. Adjusted
   // during render: the order a layout hands back is already stable, so this settles in one extra render.
   const [order, setOrder] = useState<readonly string[]>([]);
@@ -234,8 +250,9 @@ export function CallBubbles(props: {
     setOrder(layout.order);
   }
   const { rectsRef } = props;
+  const none = media.size === 0 && pending.size === 0;
   useLayoutEffect(() => {
-    if (rectsRef) rectsRef.current = media.size === 0 ? [] : layout.rects;
+    if (rectsRef) rectsRef.current = none ? [] : layout.rects;
   });
   useLayoutEffect(() => {
     if (!rectsRef) return;
@@ -243,13 +260,14 @@ export function CallBubbles(props: {
       rectsRef.current = [];
     };
   }, [rectsRef]);
-  if (media.size === 0) return null;
+  if (none) return null;
   const names = new Map(props.peers.map((p) => [p.id, p]));
   return (
     <>
       {props.peers.map((p) => {
         const streams = media.get(p.id);
-        if (!streams) return null;
+        const waits = pending.get(p.id);
+        if (!streams && !waits) return null;
         return (
           <Group
             key={p.id}
@@ -261,14 +279,15 @@ export function CallBubbles(props: {
             width={widthOf(p.id)}
             glideMs={p.glideMs}
             walking={p.walking}
-            streams={streams}
+            streams={streams ?? NO_STREAMS}
+            pending={waits}
             name={p.name}
             color={p.color}
             onStopShare={onStopShare ? () => onStopShare(p.id) : undefined}
           />
         );
       })}
-      {props.self && own ? (
+      {props.self && (own || ownPending) ? (
         <Group
           id={SELF_MEDIA_ID}
           at={props.self.at}
@@ -278,7 +297,8 @@ export function CallBubbles(props: {
           width={widthOf(SELF_MEDIA_ID)}
           glideMs={0}
           walking={false}
-          streams={own}
+          streams={own ?? NO_STREAMS}
+          pending={ownPending}
           name={null}
           color={props.self.color}
           localOnly={previews}

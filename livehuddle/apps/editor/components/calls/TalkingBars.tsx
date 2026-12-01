@@ -17,6 +17,7 @@ import {
   type CallPeer,
 } from '@/lib/calls/calls-store';
 import { SELF_MEDIA_ID, useCallMedia } from '@/lib/calls/calls-media-store';
+import { useCallPending } from '@/lib/calls/calls-pending-store';
 import { barsOpacity, distance, type Point } from '@/lib/calls/hearing';
 
 /** Above a peer's name chip (its top sits 16 px over the head), with a 6 px gap. */
@@ -154,15 +155,18 @@ export function TalkingBars(props: {
   const now = useStaleClock(peers);
   // Someone wearing a camera or screen bubble talks on the bubble (BubbleBars), which sits where these would.
   const media = useCallMedia();
+  // A starting bubble (Work Tracker 1558) sits there too.
+  const pending = useCallPending(media);
+  const wears = (id: string) => media.has(id) || pending.has(id);
 
   const talking = props.hidePeers
     ? []
     : props.peers.flatMap((p) => {
-        if (media.has(p.id)) return [];
+        if (wears(p.id)) return [];
         const level = levelNow(peers.get(p.id), now);
         return level > 0 ? [{ ...p, level }] : [];
       });
-  const selfLevel = self.muted || media.has(SELF_MEDIA_ID) ? 0 : self.level;
+  const selfLevel = self.muted || wears(SELF_MEDIA_ID) ? 0 : self.level;
   if (talking.length === 0 && !(props.self && selfLevel > 0)) return null;
 
   return (
