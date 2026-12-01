@@ -4,6 +4,8 @@
 import { readItemTypeCatalogue, type ItemTypeCatalogue } from '@liveplanner/items';
 import { rowToTabSummary, type TabRow } from '../tab-row';
 import type { PlanEnv, TabSummaryDTO } from '../types';
+import { takeItemTitle } from '@liveworkspace/index-app';
+import { capStoredName } from '../names';
 
 export {
   COPY_PLAN,
@@ -206,6 +208,26 @@ export async function renamePlan(
     .bind(name, savedAt, planId)
     .run();
   return (res.meta.changes ?? 0) > 0;
+}
+
+// The index's new name for the plan (its title door, routes/internal-items.ts; liveworkspace
+// one-explorer-contracts.md "An item's name"): written on a started plan and on a copy not opened yet alike,
+// whose first open keeps it (the start's name rule), so a copy renamed in the Explorer before anyone opens it opens
+// under its new name (Work Tracker 1567). The name written, or null when it holds that name already or holds no row.
+// Its last save stays: the index moved its own.
+export function takePlanTitle(env: PlanEnv, planId: string, title: string): Promise<string | null> {
+  const db = env.PLAN_DB;
+  return takeItemTitle(title, {
+    stored: async () =>
+      (
+        await db
+          .prepare('SELECT name FROM plan WHERE id = ?')
+          .bind(planId)
+          .first<{ name: string }>()
+      )?.name ?? null,
+    cap: (name, stored) => capStoredName(name, stored, 'project'),
+    rename: (name) => db.prepare('UPDATE plan SET name = ? WHERE id = ?').bind(name, planId).run(),
+  });
 }
 
 // docs/specs/014-identity/transactional-email.md (#1) throttle: claim the right to email the owner about a new

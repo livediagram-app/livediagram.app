@@ -45,7 +45,13 @@ import {
 } from './card-thread-store';
 import { hasPlanSchema } from './plan-schema';
 import { recordImageGrant } from './image-grants';
-import { importPlanCopy, readPlanOutline, type PlanCopy, type PlanOutline } from './plan-content';
+import {
+  importPlanCopy,
+  readPlanOutline,
+  type PlanCopy,
+  type PlanOutline,
+  takePlanTitle,
+} from './plan-content';
 import type { CommunityLink, CommunityListing, CopySource } from '../plan-client';
 import type { Copier } from '@liveworkspace/index-app';
 import { RepeatSchedule } from './card-repeats';
@@ -473,6 +479,12 @@ export class PlanRoom extends DurableObject<Env> {
   async importCopy(planId: string, copy: PlanCopy): Promise<void> {
     this.bindPlan(planId);
     await importPlanCopy(this.requireEnv(), planId, copy);
+  }
+
+  // The index's new name for the plan (the title door): taken when it holds another; the name written, or null.
+  async takeTitle(planId: string, title: string): Promise<string | null> {
+    this.bindPlan(planId);
+    return takePlanTitle(this.requireEnv(), planId, title);
   }
 
   // An old livediagram.app document's liveplanner part (the migration door, plan-migration.ts): one transaction, with

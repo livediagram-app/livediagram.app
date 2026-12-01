@@ -44,6 +44,7 @@ import {
   readDocumentOutline,
   type DocumentCopy,
   type DocumentOutline,
+  takeDocumentTitle,
 } from './document-content';
 import { PresenceRelay } from '@liveworkspace/api-kit/room-presence-relay';
 import { exportDocumentFile, importDocumentFile, type DocumentFileImport } from './document-file';
@@ -514,6 +515,12 @@ export class DocumentRoom extends DurableObject<Env> {
   async importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
     this.bindDocument(documentId);
     await importDocumentCopy(this.requireEnv(), documentId, copy);
+  }
+
+  // The index's new name for the canvas (the title door): taken when it holds another; the name written, or null.
+  async takeTitle(documentId: string, title: string): Promise<string | null> {
+    this.bindDocument(documentId);
+    return takeDocumentTitle(this.requireEnv(), documentId, title);
   }
 
   // An old livediagram.app document's part (the migration door, document-migration.ts): one transaction, with its

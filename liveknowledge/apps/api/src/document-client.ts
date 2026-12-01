@@ -76,6 +76,8 @@ type DocumentRoomClient = {
   // people's comment authors redacted), and whether it went through the document's open Community post's link.
   exportCopy(onlyTabId: string | null, copier: Copier | null): Promise<CopySource | null>;
   importCopy(copy: DocumentCopy): Promise<void>;
+  // The index's new name (the title door): the name written, or null when it held that name already.
+  takeTitle(title: string): Promise<string | null>;
   // The document is gone for good: end every session and drop everything it stored.
   purge(): Promise<void>;
   // Share links revoked elsewhere (the index): their sessions end now.
@@ -145,6 +147,7 @@ export function documentRoom(
     servesImage: (imageId, onlyTabId) => room.servesImage(documentId, imageId, onlyTabId),
     exportCopy: (onlyTabId, copier) => room.exportCopy(documentId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(documentId, copy),
+    takeTitle: (title) => room.takeTitle(documentId, title),
     purge: () => room.purge(documentId),
     revokeCodes: (codes, reason) => room.revokeCodes(documentId, codes, reason),
     community: () => room.community(documentId),
@@ -187,6 +190,7 @@ type DocumentRoomRpc = {
     copier: Copier | null,
   ): Promise<CopySource | null>;
   importCopy(documentId: string, copy: DocumentCopy): Promise<void>;
+  takeTitle(documentId: string, title: string): Promise<string | null>;
   purge(documentId: string): Promise<void>;
   revokeCodes(
     documentId: string,

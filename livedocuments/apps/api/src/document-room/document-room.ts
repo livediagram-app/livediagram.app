@@ -51,6 +51,7 @@ import {
   readDocumentOutline,
   type DocumentCopy,
   type DocumentOutline,
+  takeDocumentTitle,
 } from './document-content';
 import type { CommunityListing, CopySource } from '../document-client';
 import type { Copier } from '@liveworkspace/index-app';
@@ -466,6 +467,12 @@ export class DocumentRoom extends DurableObject<Env> {
   async importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
     this.bindDocument(documentId);
     await importDocumentCopy(this.requireEnv(), documentId, copy);
+  }
+
+  // The index's new name for the document (the title door): taken when it holds another; the name written, or null.
+  async takeTitle(documentId: string, title: string): Promise<string | null> {
+    this.bindDocument(documentId);
+    return takeDocumentTitle(this.requireEnv(), documentId, title);
   }
 
   // An old livediagram.app document's livedocuments part (the migration door, document-migration.ts): one

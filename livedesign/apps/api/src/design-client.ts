@@ -72,6 +72,8 @@ type DesignRoomClient = {
   // comments without other people's author ids), and whether it went through the design's open Community post's link.
   exportCopy(onlyTabId: string | null, copier: Copier | null): Promise<CopySource | null>;
   importCopy(copy: DesignCopy): Promise<void>;
+  // The index's new name (the title door): the name written, or null when it held that name already.
+  takeTitle(title: string): Promise<string | null>;
   // An old livediagram.app document's part, written with its own times (the migration door, docs/migration.md).
   importMigrated(payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   // The design is gone for good: end every session and drop everything it stored.
@@ -130,6 +132,7 @@ export function designRoom(env: Pick<Env, 'DESIGN_ROOM'>, designId: string): Des
     grantOwnImages: (ids, personId) => room.grantOwnImages(designId, ids, personId),
     exportCopy: (onlyTabId, copier) => room.exportCopy(designId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(designId, copy),
+    takeTitle: (title) => room.takeTitle(designId, title),
     importMigrated: (payload) => room.importMigrated(designId, payload),
     purge: () => room.purge(designId),
     revokeCodes: (codes, reason) => room.revokeCodes(designId, codes, reason),
@@ -170,6 +173,7 @@ type DesignRoomRpc = {
     copier: Copier | null,
   ): Promise<CopySource | null>;
   importCopy(designId: string, copy: DesignCopy): Promise<void>;
+  takeTitle(designId: string, title: string): Promise<string | null>;
   importMigrated(designId: string, payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   purge(designId: string): Promise<void>;
   revokeCodes(designId: string, codes: string[], reason?: 'revoked' | 'rescoped'): Promise<number>;
