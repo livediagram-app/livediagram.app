@@ -128,10 +128,11 @@ function stopBeside(el: SeatedBox, seat: Seat, from: AvatarPoint): AvatarPoint {
 export type SeatChoice = { x: number; y: number; facing: AvatarFacing; index: number };
 
 /**
- * What a character walking into a seating piece at `feet` does: sit on the free seat nearest `aim` (where a click on
- * the piece landed, so a click on either end of a bench or a pod sits you there, Work Tracker 706), or nearest where
- * it arrived when it walked in by keys (no aim), facing the way that seat says (a meeting table's) or else away from
- * the piece's back; or, with every seat taken, stop beside the piece, off the edge nearest the feet.
+ * What a character walking into a seating piece at `feet` does: sit on the seat nearest `aim` (where a click on the
+ * piece landed, so a click on either end of a bench or a pod sits you there, Work Tracker 706; the feet when there is
+ * no aim), facing the way that seat says (a meeting table's) or else away from the piece's back; or, when that seat is
+ * taken, stop beside the piece, off the edge nearest the feet. A taken seat is never swapped for another (chair.md "A
+ * taken seat can't be chosen", Work Tracker 1562): the press chose that one.
  */
 export function seatOnArrival(
   el: SeatedBox & { id: string },
@@ -141,8 +142,9 @@ export function seatOnArrival(
 ): { sit: SeatChoice } | { stopAt: AvatarPoint } {
   const seats = seatPoints(el);
   const taken = takenSeats(el, peers);
-  const index = nearestIndex(seats, aim, (i) => !taken.has(i));
+  const index = nearestIndex(seats, aim, ANY);
   if (index < 0) return { stopAt: stopBeside(el, seats[0]!, feet) };
+  if (taken.has(index)) return { stopAt: stopBeside(el, seats[index]!, feet) };
   const seat = seats[index]!;
   return {
     sit: {
@@ -152,6 +154,25 @@ export function seatOnArrival(
       index,
     },
   };
+}
+
+/**
+ * Whether a press at `point` on the piece we sit on picks another of its seats (docs/specs/009-elements/chair.md
+ * "Changing seats", Work Tracker 1562): the seat nearest the press is not the one our claim holds. A one-seat piece,
+ * or a press nearest our own seat, keeps us where we are. Whether that seat is free is the arrival's to say
+ * (seatOnArrival), as for a first sit.
+ */
+export function changesSeat(
+  el: SeatedBox,
+  point: AvatarPoint,
+  claim: SeatClaim | null,
+  feet: AvatarPoint,
+): boolean {
+  const seats = seatPoints(el);
+  if (seats.length < 2) return false;
+  const own = claimOf(seats, { ...feet, seat: claim }).index;
+  const pressed = nearestIndex(seats, point, ANY);
+  return pressed >= 0 && pressed !== own;
 }
 
 /**

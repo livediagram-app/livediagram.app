@@ -13,9 +13,9 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 import { mergePose, NO_POSE, type AvatarPose } from '../pose';
-import type { DrinkKind } from '../office-geometry';
+import { seatsACharacter, type DrinkKind } from '../office-geometry';
 import { useModelFootprintsOn } from './useModelFootprintsOn';
-import type { AvatarSceneElement } from '../scene';
+import { hasSceneBox, isSceneShape, type AvatarSceneElement } from '../scene';
 import {
   clearOfFences,
   fenceReachFor,
@@ -26,7 +26,7 @@ import {
 import { avatarScale } from '../config';
 import { AVATAR_HAND_UP_MS, type AvatarReactionKind } from '../reactions';
 import { useAvatarKeys, NO_KEYS_HELD, type AvatarHeldKeys } from './useAvatarKeys';
-import { newSeatClaim, seatCountOn, type SeatClaim } from '../seat-claims';
+import { changesSeat, newSeatClaim, seatCountOn, type SeatClaim } from '../seat-claims';
 import { avatarBindings } from '../bindings';
 import { buildNavGrid, findWalkPath, type NavGrid } from '../pathing';
 import { steerDirection } from '../walk-stick';
@@ -258,9 +258,31 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   const walkTo = (point: AvatarPoint, onArrive?: () => void, face?: AvatarFacing) => {
     if (steerDirection(heldRef.current)) return;
     // Seated (docs/specs/009-elements/chair.md "Any movement stands you up", Work Tracker #560): a walk anywhere but the
-    // piece you sit on stands you up and walks on, in the one gesture. A press on your own seat keeps you in it.
+    // piece you sit on stands you up and walks on, in the one gesture. A press on your own seat keeps you in it; a
+    // press on another seat of the same piece (a sofa's other cushion) walks you over to it, and arriving there sits
+    // you on it as a first press would, or beside the piece when it is taken ("Changing seats", Work Tracker 1562).
+    // The feet never leave the piece, so the arrival hook (which fires on a change of what is underfoot) cannot.
+    let arrive = onArrive;
     if (seatedRef.current) {
-      if (elementUnderFeet(elements, point) === seatedRef.current) return;
+      const seated = seatedRef.current;
+      if (elementUnderFeet(elements, point) === seated) {
+        const el = elements.find((e) => e.id === seated);
+        const feet = posRef.current;
+        if (
+          !el ||
+          !feet ||
+          !isSceneShape(el) ||
+          !seatsACharacter(el.shape) ||
+          !hasSceneBox(el) ||
+          !changesSeat({ ...el, shape: el.shape }, point, claimRef.current, feet)
+        )
+          return;
+        arrive = () => {
+          const at = posRef.current;
+          if (!seatedRef.current && at) onWalkIntoChair?.(el, at, point);
+          onArrive?.();
+        };
+      }
       standUp();
     }
     // Routed round the walls in the way (findWalkPath); with nothing in the way, the straight line it always was.
@@ -274,9 +296,9 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
       ? () => {
           // The loop draws it with the arriving frame, over the last step's facing.
           turnRef.current = face;
-          onArrive?.();
+          arrive?.();
         }
-      : (onArrive ?? null);
+      : (arrive ?? null);
     wakeRef.current();
   };
   walkAsideRef.current = (to) => walkTo(to);
@@ -547,7 +569,6 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     facingRef,
     destRef,
     aimRef,
-    targetRef,
     lastUnderFeetRef,
     arrivedPortalRef,
     setPos,

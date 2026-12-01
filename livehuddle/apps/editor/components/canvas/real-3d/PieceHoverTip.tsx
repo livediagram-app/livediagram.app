@@ -1,25 +1,53 @@
 'use client';
 
-// The Signpost's hover in Real 3D (docs/specs/009-elements/team-pieces.md "Pressing an arm in Real 3D"): the pointer
-// over an arm shows "Walk to Kitchen" beside it, over a signpost with no places the No Places Yet line. The scene is
-// WebGL, so the arm is found by the height the pointer meets the post at (signpost-arms.ts), and its words are the
-// flat face's own board button's (SignpostFace), so both views say the same. One pick per frame at most, and none
-// at all on a tab with no signpost.
+// What a piece says on hover in Real 3D, beside the pointer: a Signpost's arm says where it walks to
+// (docs/specs/009-elements/team-pieces.md "Pressing an arm in Real 3D"; signpost-hover.ts), and while walking a seat
+// somebody sits on says who has it (docs/specs/009-elements/chair.md "A taken seat can't be chosen", Work Tracker 1562;
+// seat-taken-hover.ts). The scene is WebGL, so the piece is found through the scene's picker. One pick per frame at
+// most, and none at all on a tab with no signpost and, walking, no seat.
 
-import { useEffect, useState, type Ref } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState, type Ref } from 'react';
+import type { Element } from '@livehuddle/document';
+import { seatsACharacter } from '@livehuddle/avatar/office-geometry';
 import { signpostHoverText } from '@/lib/real-3d/signpost-hover';
+import { seatTakenHoverText } from '@/lib/real-3d/seat-taken-hover';
+import { readPeerAvatarRows } from '@/hooks/collab/usePeerRows';
+import type { PeerRowsSource } from '@/lib/peer-motion';
 
 type Tip = { x: number; y: number; text: string };
 
-export function SignpostHover({
+export function PieceHoverTip({
   mainRef,
-  on,
+  elements,
+  walking,
+  peers,
 }: {
   mainRef: Ref<HTMLElement>;
-  /** The tab holds a signpost and Real 3D may be drawing. */
-  on: boolean;
+  elements: readonly Element[] | undefined;
+  /** In the walk: seats say they are taken. */
+  walking: boolean;
+  peers: PeerRowsSource;
 }) {
   const [tip, setTip] = useState<Tip | null>(null);
+  // What the tab holds that can say anything, once per board change.
+  const { signposts, seats } = useMemo(() => {
+    let signposts = false;
+    let seats = false;
+    for (const el of elements ?? []) {
+      if (el.type !== 'shape') continue;
+      if (el.shape === 'signpost') signposts = true;
+      else if (seatsACharacter(el.shape)) seats = true;
+      if (signposts && seats) break;
+    }
+    return { signposts, seats };
+  }, [elements]);
+  const seatTips = walking && seats;
+  const on = signposts || seatTips;
+  const textAt = useEffectEvent(
+    (x: number, y: number): string | null =>
+      (signposts ? signpostHoverText(x, y) : null) ??
+      (seatTips ? seatTakenHoverText(x, y, elements ?? [], readPeerAvatarRows(peers)) : null),
+  );
   useEffect(() => {
     const main = mainRef && 'current' in mainRef ? mainRef.current : null;
     if (!on || !main) return undefined;
@@ -30,9 +58,7 @@ export function SignpostHover({
       const e = last;
       // No hint while a button is held (a drag, a right-drag turning the camera) or for a finger.
       const text =
-        e && e.buttons === 0 && e.pointerType !== 'touch'
-          ? signpostHoverText(e.clientX, e.clientY)
-          : null;
+        e && e.buttons === 0 && e.pointerType !== 'touch' ? textAt(e.clientX, e.clientY) : null;
       setTip((prev) =>
         !text
           ? null
@@ -52,7 +78,7 @@ export function SignpostHover({
       setTip(null);
     };
     // Anything that moves the scene under a still pointer (a press that walks, a wheel, a walking key) takes the
-    // hint away until the pointer moves again, so it never names an arm no longer under it.
+    // hint away until the pointer moves again, so it never names a piece no longer under it.
     const clears = ['pointerleave', 'pointerdown', 'pointerup', 'wheel', 'keydown'] as const;
     main.addEventListener('pointermove', move, { passive: true });
     for (const type of clears) main.addEventListener(type, leave, { passive: true });
@@ -67,7 +93,7 @@ export function SignpostHover({
   return (
     <div
       role="tooltip"
-      data-signpost-hover=""
+      data-piece-hover=""
       className="pointer-events-none fixed z-50 max-w-xs rounded-md bg-slate-900 px-2 py-1 text-xs font-medium leading-snug text-white shadow-md shadow-slate-900/20 dark:border dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40"
       style={{ left: tip.x + 14, top: tip.y + 18 }}
     >
