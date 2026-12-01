@@ -57,7 +57,21 @@ const refused = (status: number, refusal: PagesRefusal): PagesResult => {
 
 // The tab fields an editor's `tab-meta` patch carries for pages: absent ones are cleared.
 // The tab's page design too: change_pages' tab_design sets it (docs/specs/011-theme/page-designs.md "Agents").
-const PAGE_FIELDS = ['pages', 'pageOrientation', 'pageDesign'] as const;
+// And a tab_style's (its theme, the backdrop and New Page Background the theme moves, its finish and font): left
+// out, an open editor kept the old look until it reloaded, though its elements took the new theme's colours.
+const PAGE_FIELDS = [
+  'pages',
+  'pageOrientation',
+  'pageDesign',
+  'theme',
+  'backgroundColor',
+  'backgroundPattern',
+  'patternColor',
+  'backgroundOpacity',
+  'newPageBackground',
+  'finish',
+  'font',
+] as const;
 
 /** The ops an editor's own edit would send for the same change, minus the elements (the changeset
  *  carries those). */
