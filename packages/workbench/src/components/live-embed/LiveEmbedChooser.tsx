@@ -22,7 +22,7 @@ import {
   type LiveEmbedApp,
   type LiveTab,
 } from '@liveworkspace/element-model/live-item';
-import { Button, CompactEmptyState, Tooltip, lucideGlyph } from '@liveworkspace/ui';
+import { Button, CompactEmptyState, Tooltip, isComposingKey, lucideGlyph } from '@liveworkspace/ui';
 import { chooserHints } from './chooser-hints';
 import {
   lucideChevronDown,
@@ -268,7 +268,7 @@ export function LiveEmbedChooser({
           onClick={() => setTabsOpenFor(open ? null : item.id)}
           onKeyDown={(e) => {
             // Escape on an open row's chevron closes the row, not the dialog.
-            if (!open || e.key !== 'Escape' || e.nativeEvent.isComposing) return;
+            if (!open || e.key !== 'Escape' || isComposingKey(e)) return;
             e.preventDefault();
             e.stopPropagation();
             setTabsOpenFor(null);

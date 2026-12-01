@@ -6,7 +6,7 @@
 // may move from the tab chosen. Painted from the Connect list's ink, as the rows above it are.
 import type { ReactNode } from 'react';
 import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
-import { Button, SwitchRow, lucideGlyph } from '@liveworkspace/ui';
+import { Button, SwitchRow, isComposingKey, lucideGlyph } from '@liveworkspace/ui';
 import { lucideFile, lucideLayers, lucideRefreshCw } from '@liveworkspace/icons/lucide';
 import { Spinner } from '../palette/template-picker-icons';
 import { liveTabWords as words } from './live-embed-words';
@@ -54,7 +54,7 @@ export function LiveEmbedTabList({
       id={id}
       data-live-embed-tabs={tabs.state}
       onKeyDown={(e) => {
-        if (e.key !== 'Escape' || e.nativeEvent.isComposing) return;
+        if (e.key !== 'Escape' || isComposingKey(e)) return;
         e.preventDefault();
         e.stopPropagation();
         onClose();
