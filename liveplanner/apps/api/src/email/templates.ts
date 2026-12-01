@@ -257,10 +257,9 @@ export function formSuspendedEmail(
       intro: `People who were sent the link to <strong>${heading}</strong> in <strong>${docName}</strong> reported it, so the link has stopped working. Its responses stay on your board. You can publish the form again, which makes a new link.`,
       ctaText: 'Open the plan',
       ctaHref: `${base}/project/${encodeURIComponent(form.projectId)}`,
-      footer: manageNotificationsFooter(
-        env,
+      // No switch turns it off, so the footer gives the reason alone: no settings link promising otherwise.
+      footer:
         'You’re receiving this because a form you published was reported by the people it was sent to.',
-      ),
     }),
   };
 }

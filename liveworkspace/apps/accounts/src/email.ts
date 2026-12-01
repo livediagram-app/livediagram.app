@@ -12,6 +12,7 @@ import {
   type EmailBrand,
 } from './email-layout.ts';
 import type { Env } from './env.ts';
+import { DEFAULT_TIME_ZONE } from './send-window.ts';
 import type { SettingsApp } from './settings.ts';
 import { reportServerEvent } from './telemetry.ts';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
@@ -276,28 +277,37 @@ export async function sendInviteResponseEmails(
   );
 }
 
-const EXPIRY_MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+// A token's expiry day as its owner reads it, in their own zone: the token lapses at an instant, and in New York one
+// that lapses at 02:00 UTC on the 8th is gone on the evening of the 7th. One formatter per zone for the isolate's life
+// (at most the runtime's known zones, about 420).
+const expiryDays = new Map<string, Intl.DateTimeFormat>();
+
+function expiryDay(expiresAt: number, timeZone: string): string {
+  let format = expiryDays.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    expiryDays.set(timeZone, format);
+  }
+  return format.format(expiresAt);
+}
 
 // To a token's owner a week before it expires (token-expiry.ts), so a script or connected AI tool
 // doesn't stop without warning. An account message, sent once per token: it can't be turned off.
-export function tokenExpiringEmail(baseUrl: string, tokenName: string, expiresAt: number) {
+// `timeZone`: the owner's (a zone parseTimeZone kept), or the send window's default when theirs isn't known.
+export function tokenExpiringEmail(
+  baseUrl: string,
+  tokenName: string,
+  expiresAt: number,
+  timeZone: string = DEFAULT_TIME_ZONE,
+) {
   const name = tokenName.trim();
   const which = (n: string) => (name ? `Your API token ${n}` : 'One of your API tokens');
-  const d = new Date(expiresAt);
-  const when = `${EXPIRY_MONTHS[d.getUTCMonth()]!} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  const when = expiryDay(expiresAt, timeZone);
   const link = `${origin(baseUrl)}/explorer?settings=tokens`;
   const subject = 'Your liveworkspace API token expires soon';
   const rest = `expires on ${when}. Once it lapses, any script or connected AI tool using it will stop being able to reach your work in the liveworkspace apps.`;
