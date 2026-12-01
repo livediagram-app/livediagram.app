@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import {
   ENTITY_KEY_LABELS,
@@ -48,6 +49,7 @@ export function EntityFieldEditor({
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>, part: 'name' | 'type') => {
     // The canvas's shortcuts (Delete, Tab to grow, arrows to nudge) are not for a row being typed in.
     e.stopPropagation();
+    if (isComposingKey(e)) return;
     if (e.key === 'Escape') {
       // Escape keeps what was typed, as on every canvas label (canvas-and-palette.md "Labels"); a blank new row
       // still adds nothing.

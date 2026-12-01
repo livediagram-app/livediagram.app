@@ -90,3 +90,16 @@ describe('LiveStatusDialog', () => {
     expect(p.onClose).toHaveBeenCalled();
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('LiveStatusDialog and an input method', () => {
+  it('leaves Enter to an input method that is composing a word', () => {
+    const p = open();
+    fireEvent.change(field(), { target: { value: 'status.example.com/api/v2/status.json' } });
+    fireEvent.keyDown(field(), { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field(), { key: 'Enter', keyCode: 229 });
+    expect(p.onSave).not.toHaveBeenCalled();
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(p.onSave).toHaveBeenCalledWith(URL_A);
+  });
+});

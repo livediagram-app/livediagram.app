@@ -4,6 +4,7 @@
 // "Comments"): the list of comments, the composer with @-mentions, and the Resolve / Reopen control. Every
 // thread surface composes them, `comfortable` (a feed: larger text, the composer beside your own avatar) or
 // `compact` (the canvas's comment popover).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type RefObject } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
 import {
@@ -217,6 +218,7 @@ export function CommentComposer({
           onBlur={() => setFocused(false)}
           onKeyDown={(e) => {
             // The @-mention list, while open, owns Enter / Tab / arrows / Esc.
+            if (isComposingKey(e)) return;
             if (mention.onKeyDown(e)) return;
             if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
               e.preventDefault();

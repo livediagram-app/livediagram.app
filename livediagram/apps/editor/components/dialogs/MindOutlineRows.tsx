@@ -5,6 +5,7 @@
 // tree; each row edits its text in place (OutlineRowEditor) with bold / italic / underline; the
 // structure keys and the toolbar act on the row being edited through the pure row model
 // (lib/outline-rows.ts), and the caret is put back where the edit leaves it.
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   useCallback,
   useEffect,
@@ -179,7 +180,7 @@ export function MindOutlineRows({
   };
 
   const onKeyDown = useCallback((id: string, e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.nativeEvent.isComposing) return;
+    if (isComposingKey(e)) return;
     const all = rowsRef.current;
     const i = all.findIndex((r) => r.id === id);
     const el = e.currentTarget;

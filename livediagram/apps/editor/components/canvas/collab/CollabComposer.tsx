@@ -5,6 +5,7 @@
 // same way; each passes its own chip (the Q&A board's Anonymous switch, the
 // Idea box's fixed Anonymous badge).
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type ReactNode } from 'react';
 import type { CommentMention } from '@livediagram/document';
 import { MentionMenu } from '@liveworkspace/workbench/components/primitives/MentionMenu';
@@ -92,6 +93,7 @@ export function CollabComposer({
             // The canvas listens for plain keys (type-to-edit, shortcuts), so
             // every keystroke in here stops at the field.
             e.stopPropagation();
+            if (isComposingKey(e)) return;
             if (mentionScope && mention.onKeyDown(e)) return;
             if (e.key === 'Enter') {
               e.preventDefault();

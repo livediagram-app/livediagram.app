@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState } from 'react';
 import { Button, DialogCloseButton, DialogHeader, TextInput } from '@livediagram/ui';
 import type { ServiceStatus } from '@livediagram/api-schema';
@@ -69,6 +70,7 @@ export function LiveStatusDialog({
           aria-describedby={messageId}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') {
               e.preventDefault();
               save();
