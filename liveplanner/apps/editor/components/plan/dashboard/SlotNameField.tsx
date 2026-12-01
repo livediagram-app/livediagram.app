@@ -4,6 +4,7 @@
 // Editor: the slot's own name in place of its generated heading, on a slot showing a chart or metric (a plan view), a
 // figure from a Sheet or a Form figure. Enter or leaving it saves the trimmed name (an empty one clears it, back to the
 // generated name); Escape puts back what was there. An unchanged name saves nothing.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState } from 'react';
 import { TextInput } from '@liveplanner/ui';
 import { BOARD_WIDGET_INFO } from '@liveplanner/plan-art';
@@ -77,6 +78,7 @@ export function SlotNameField({
           onKeyDown={(e) => {
             // Typing stays in the field: no canvas or popover shortcuts.
             e.stopPropagation();
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') e.currentTarget.blur();
             if (e.key === 'Escape') {
               e.preventDefault();

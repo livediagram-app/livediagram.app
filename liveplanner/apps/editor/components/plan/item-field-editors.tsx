@@ -3,6 +3,7 @@
 // The item panel's field editors (docs/specs/026-plan/plan-board.md "Working on a board"), one per field
 // kind: text that saves on a pause in typing, and pickers that save at once. Each calls `onSave` with
 // the field's new value, or `undefined` to clear it.
+import { isComposingKey } from '@liveworkspace/ui';
 import { DateInput, Select, TextInput, TextArea } from '@liveplanner/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -119,9 +120,9 @@ export function DebouncedText({
         ? (e: {
             key: string;
             preventDefault: () => void;
-            nativeEvent: { isComposing?: boolean };
+            nativeEvent: { isComposing?: boolean; keyCode?: number };
           }) => {
-            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            if (e.key !== 'Enter' || isComposingKey(e)) return;
             e.preventDefault();
             void flush(draft).then((ok) => ok && onEnter());
           }

@@ -8,6 +8,7 @@
 // Choice, and for Multiple Choice a footer counting the picks with Clear. Multiple Choice toggles and stays open;
 // Choice picks and closes. Escape or a press outside close it and focus goes back to the field. A Viewer sees the
 // chips alone.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { CustomFieldDef, ItemFieldValue } from '@liveplanner/items';
 import {
@@ -100,6 +101,7 @@ export function ChoiceField({
   }, [open]);
 
   const onListKey = (e: KeyboardEvent<HTMLElement>) => {
+    if (isComposingKey(e)) return;
     const last = rows.length - 1;
     const move = (to: number) => {
       e.preventDefault();

@@ -4,6 +4,7 @@
 // Shape): one row a option, each with its remove cross; Add an option under them; Enter in a row adds the next,
 // Backspace in an empty one takes it off, and pasting several lines adds one option a line. What it hands up is
 // the options cleaned (trimmed, no blanks or repeats, at most CUSTOM_CHOICE_OPTIONS_MAX).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useRef, useState } from 'react';
 import { CUSTOM_CHOICE_OPTIONS_MAX, CUSTOM_CHOICE_OPTION_MAX } from '@liveplanner/items';
 import { CloseIcon, PlusIcon } from '@liveplanner/ui';
@@ -94,6 +95,7 @@ export function ChoiceOptionsEditor({
               className="min-w-0 flex-1 bg-transparent py-1 text-[13px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-50 dark:placeholder:text-slate-400"
               onChange={(e) => set(rows.map((r, j) => (j === i ? e.target.value : r)))}
               onKeyDown={(e) => {
+                if (isComposingKey(e)) return;
                 if (e.key === 'Enter') {
                   // Enter makes the next row; it never adds the field from here.
                   e.preventDefault();

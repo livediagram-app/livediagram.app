@@ -11,6 +11,7 @@
 // (FieldChips: each opens its card) and its list toggles: a pick links a card, picking one linked unlinks it, and the
 // list stays open for more. A Blocked By field (item-types.md "Blocked By") never adds a card that already waits on
 // this one: the pick leaves the field as it was and says why, and such a card reads "Waits on this card" in the list.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { cardRefIn } from './card-ref';
 import {
@@ -172,6 +173,7 @@ export function LinkedCardField({
   );
 
   const onListKey = (e: React.KeyboardEvent) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const step = e.key === 'ArrowDown' ? 1 : -1;

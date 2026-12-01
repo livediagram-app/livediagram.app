@@ -4,6 +4,7 @@
 // over its steps, each ticked with a rounded box, its text edited in place and taken off with ×, then Add a step. A
 // long step wraps onto as many lines as it needs (never scrolling inside its row), its lines starting under its first
 // word, a long URL breaking rather than running past the row; the box and the × sit centred against the whole step.
+import { isComposingKey } from '@liveworkspace/ui';
 import { CheckIcon, CloseIcon, PlusIcon } from '@liveplanner/ui';
 import { useRef, useState } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
@@ -127,7 +128,8 @@ export function ChecklistEditor({
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               // Escape leaves the new step's field, its text kept, and goes no further (never closing the card).
-              if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+              if (isComposingKey(e)) return;
+              if (e.key === 'Escape') {
                 e.preventDefault();
                 e.stopPropagation();
                 e.currentTarget.blur();
@@ -178,7 +180,7 @@ function ChecklistStepText({
       }`}
       onChange={(e) => setDraft(e.target.value.replace(/\r?\n/g, ' '))}
       onKeyDown={(e) => {
-        if (e.nativeEvent.isComposing) return;
+        if (isComposingKey(e)) return;
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();

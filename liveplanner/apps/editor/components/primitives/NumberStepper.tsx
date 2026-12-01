@@ -5,6 +5,7 @@
 // keys step it, as a native number field's do. The settings dialog's segmented control's look: a slate track with
 // the value on white. Given a `tone` (a Sheet's toolbar), it wears those colours instead, bordered like the controls
 // beside it, so it follows the Sheet's theme in light and dark.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import { lucideGlyph } from '@liveplanner/ui';
 import { lucideMinus, lucidePlus } from '@liveworkspace/icons/lucide';
@@ -102,6 +103,7 @@ export function NumberStepper({
           onFocus={(e) => e.currentTarget.select()}
           onBlur={commit}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') commit();
             else if (e.key === 'Escape' && draft !== null) {
               // Only the draft: a second Escape reaches whatever holds the stepper.

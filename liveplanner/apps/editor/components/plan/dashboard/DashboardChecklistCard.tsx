@@ -3,6 +3,7 @@
 // A Checklist card (docs/specs/026-plan/plan-tabs.md "Cards"): a heading with how many are done, and items ticked off
 // in place. An Editor ticks, edits (Enter adds the next item, Backspace on an empty one removes it), and adds at the
 // foot; each change is one step. Anyone else sees the ticks.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState } from 'react';
 import { PlusIcon } from '@liveplanner/ui';
 import {
@@ -90,6 +91,7 @@ function ItemRow({
             if (text !== item.text) onChange({ ...item, text });
           }}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') {
               e.preventDefault();
               onEnter(text);
@@ -126,6 +128,7 @@ function FirstItemRow({ onAdd }: { onAdd: (text: string, next: boolean) => void 
           if (text.trim()) onAdd(text, false);
         }}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) return;
           if (e.key === 'Enter' && text.trim()) {
             e.preventDefault();
             onAdd(text, true);

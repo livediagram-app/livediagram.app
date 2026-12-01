@@ -3,6 +3,7 @@
 // Text edited in place in the form builder (docs/specs/030-forms/forms.md "Building a form"): the heading, a prompt,
 // help text, an option. What is typed is kept here and saved when typing pauses (one undo step a pause, not one a
 // key) and when the field is left; a change arriving from elsewhere shows when this field is not being typed in.
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   forwardRef,
   useEffect,
@@ -104,6 +105,8 @@ export const DraftText = forwardRef<
       ? (e: { target: { select: () => void } }) => e.target.select()
       : undefined,
     onKeyDown: (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      // An input method's keys are its own: no save, and no caller's Enter (a new option) or Backspace.
+      if (isComposingKey(e)) return;
       if (e.key === 'Enter' && !multiline) flush();
       onKeyDown?.(e, draft);
     },

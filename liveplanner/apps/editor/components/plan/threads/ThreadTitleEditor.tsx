@@ -4,6 +4,7 @@
 // its text selected; Enter or leaving the field keeps it, Escape leaves it as it was, and an emptied title goes back
 // to the automatic one (the api works it out again from the starter's name and first comment).
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useRef, useState } from 'react';
 import { THREAD_TITLE_MAX } from '@liveplanner/project';
 
@@ -36,6 +37,7 @@ export function ThreadTitleEditor({
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => finish(draft)}
       onKeyDown={(e) => {
+        if (isComposingKey(e)) return;
         if (e.key === 'Enter') {
           e.preventDefault();
           finish(draft);

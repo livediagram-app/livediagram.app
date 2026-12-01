@@ -3,6 +3,7 @@
 // A Duration field's box in the card panel (docs/specs/026-plan/item-types.md "Duration"): typed as "2h 30m", "90m",
 // "1.5h" or "2:30", saved on Enter or leaving the box and shown back as it reads; Escape puts it back, emptying it
 // clears the field, and text that is no duration puts the box back and says so.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import { TextInput } from '@liveplanner/ui';
 import { DURATION_HINT, durationText, parseDuration } from '@liveplanner/items';
@@ -58,6 +59,7 @@ export function DurationInput({
         aria-describedby={problem ? `${id}-problem` : undefined}
         onBlur={(e) => commit(e.currentTarget)}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) return;
           if (e.key === 'Enter') {
             e.preventDefault();
             commit(e.currentTarget);

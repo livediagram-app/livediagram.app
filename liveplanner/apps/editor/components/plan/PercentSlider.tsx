@@ -5,6 +5,7 @@
 // undo step) and never floods the plan with writes; each key press is one change; the box saves on Enter or leaving
 // it, rounded and held to 0 to 100, emptying it clears the field, Escape puts it back. Someone who may only view sees
 // the bar and the number (PercentReading).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { PERCENT_MAX, PERCENT_MIN, percentText, percentValue } from '@liveplanner/items';
 import { clampPercent } from '@liveplanner/project';
@@ -138,6 +139,7 @@ export function PercentSlider({
           aria-label={`${label}, percent`}
           className="w-full min-w-0 bg-transparent text-right tabular-nums text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') e.currentTarget.blur();
             if (e.key === 'Escape') {
               e.currentTarget.value = value === undefined ? '' : String(value);
