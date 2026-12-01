@@ -3,6 +3,7 @@
 // The formula bar (docs/specs/029-sheets/sheet.md "Formula bar"): the name box (the selection; a reference or range
 // typed there and Enter selects it) and fx with the active cell's input as typed, edited there as in the cell. A
 // spilled cell shows its formula greyed. Read-only for someone who may not edit.
+import { isComposingKey } from '@liveworkspace/ui';
 import { focusOpenEdit } from './focus-open-edit';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -114,6 +115,7 @@ export function SheetFormulaBar({
         onChange={(e) => setBox(e.target.value)}
         onKeyDown={(e) => {
           e.stopPropagation();
+          if (isComposingKey(e)) return;
           if (e.key === 'Enter') {
             // An open edit is saved first, as a press on another cell saves it; one that cannot be saved (a formula
             // missing its bracket) keeps the edit, back in it with its error, rather than stranding it open while the

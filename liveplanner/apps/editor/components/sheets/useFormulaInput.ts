@@ -5,6 +5,7 @@
 // fills the selection, Escape throws the edit away, F4 cycles a reference's $ parts, and the function list takes
 // the arrows, Tab and Enter while it is open. Typing over a cell, an arrow key ends the edit and moves (or, at a
 // place a reference can go in a formula, points at a cell).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useCallback, useState } from 'react';
 import {
   formatA1,
@@ -109,7 +110,8 @@ export function useFormulaInput(actions: SheetActions): FormulaInput {
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     e.stopPropagation();
-    if (!editing) return;
+    // An input method's Enter, Escape and arrows pick or drop its word, never commit, cancel or move the edit.
+    if (!editing || isComposingKey(e)) return;
     const el = e.currentTarget;
     const at = el.selectionStart ?? draft.length;
     if (options && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {

@@ -3,6 +3,7 @@
 // The Data Validation rule editor (docs/specs/029-sheets/data-validation.md "Making and changing rules"): Apply to
 // Range, the Criteria (a rule kind and its fields), Advanced (Reject or Warn, Help Text), and Remove Rule, Cancel and
 // Done. Done writes the rule over its range (taking the range out of every other rule), one change and one undo step.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import { Button, CloseIcon, DateInput, Select, TextInput } from '@liveplanner/ui';
 import {
@@ -394,6 +395,7 @@ export function SheetValidationEditor({
                   placeholder={`Option ${i + 1}`}
                   onChange={(e) => setOpt(o.key, { v: e.target.value })}
                   onKeyDown={(e) => {
+                    if (isComposingKey(e)) return;
                     if (e.key === 'Enter') {
                       e.preventDefault();
                       addOptAfter(o.key);
