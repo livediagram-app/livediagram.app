@@ -40,7 +40,7 @@ export function useAvatarWalkLoop({
   arriveRef,
   turnRef,
   stopWalk,
-  fences,
+  stepFences,
   config,
   status,
   camera,
@@ -69,7 +69,8 @@ export function useAvatarWalkLoop({
   // A turn the arrival asked for (walkTo's `face`), drawn over this frame's step facing, then dropped.
   turnRef: RefObject<AvatarFacing | null>;
   stopWalk: () => void;
-  fences: FenceSegment[];
+  // The walls and seats a step is tested against (useAvatarWalk: less the seat a click-walk is going to sit in).
+  stepFences: () => readonly FenceSegment[];
   config: AvatarConfig;
   status: AvatarStatus | null;
   camera: 'edge' | 'centred';
@@ -114,7 +115,7 @@ export function useAvatarWalkLoop({
         : step!.pos;
       // Fences (docs/specs/009-elements/fence.md "Blocking"): a step into one is refused, or slides
       // along it. A click-walk that can make no progress stops rather than pressing on forever.
-      const fenced = fenceStep(from, wanted, fences, fenceReachFor(avatarScale(config.size)));
+      const fenced = fenceStep(from, wanted, stepFences(), fenceReachFor(avatarScale(config.size)));
       const next = fenced.pos;
       if (
         fenced.blocked &&

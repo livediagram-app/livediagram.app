@@ -78,8 +78,8 @@ describe('useAvatarWalk sitting on arrival', () => {
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowRight' }));
     });
-    // Steered across the chair and out the far side, standing all the way.
-    expect(result.current.readPos()!.x).toBeGreaterThan(chair.x + chair.width);
+    // Steered into the chair: it is solid (chair.md "Seats are solid"), so the feet stop at it, standing.
+    expect(result.current.readPos()!.x).toBeLessThan(chair.x);
     expect(onWalkIntoChair).not.toHaveBeenCalled();
   });
 

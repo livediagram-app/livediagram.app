@@ -19,8 +19,12 @@ import { hasSceneBox, isSceneShape, type AvatarSceneElement } from '../scene';
 import {
   clearOfFences,
   fenceReachFor,
+  fenceSearchReach,
   fenceSegments,
   sameFences,
+  seatSolidBox,
+  seatSolidSegments,
+  standOffSeat,
   type FenceSegment,
 } from '../collision';
 import { avatarScale } from '../config';
@@ -28,7 +32,7 @@ import { AVATAR_HAND_UP_MS, type AvatarReactionKind } from '../reactions';
 import { useAvatarKeys, NO_KEYS_HELD, type AvatarHeldKeys } from './useAvatarKeys';
 import { changesSeat, newSeatClaim, seatCountOn, type SeatClaim } from '../seat-claims';
 import { avatarBindings } from '../bindings';
-import { buildNavGrid, findWalkPath, type NavGrid } from '../pathing';
+import { buildNavGrid, findWalkPath, NAV_CELL, type NavGrid } from '../pathing';
 import { steerDirection } from '../walk-stick';
 import { useAvatarStick } from './useAvatarStick';
 import {
@@ -47,6 +51,16 @@ import { useAvatarWalkLoop } from './useAvatarWalkLoop';
 import { useAvatarWalkPresence } from './useAvatarWalkPresence';
 
 export { FENCE_SETTLE_MS } from './avatarWalkTypes';
+
+/** How far a point lies outside a box (0 inside it). */
+function distToBox(
+  p: AvatarPoint,
+  b: { x: number; y: number; width: number; height: number },
+): number {
+  const dx = Math.max(b.x - p.x, 0, p.x - (b.x + b.width));
+  const dy = Math.max(b.y - p.y, 0, p.y - (b.y + b.height));
+  return Math.hypot(dx, dy);
+}
 
 export function useAvatarWalk<E extends AvatarSceneElement>({
   active,
@@ -116,6 +130,38 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `model` changes what fenceSegments reads
     [active, elements, model],
   );
+  // Seats are solid (docs/specs/009-elements/chair.md "Seats are solid"): their boxes, kept apart from the walls (a seat
+  // snap and the carry of a sitter measure the walls alone), and the two together, which the walk routes round and
+  // steps against. Once per change to the board, never per frame.
+  const seatSolids = useMemo(
+    () => (active ? seatSolidSegments(elements) : NO_FENCES),
+    [active, elements],
+  );
+  const walkFences = useMemo(
+    () => (seatSolids.length > 0 ? fences.concat(seatSolids) : fences),
+    [fences, seatSolids],
+  );
+  // The seat a click-walk is going to sit in, which that walk may pass into, and `through` when no way round reaches
+  // it (a seat in the middle of a packed row): that walk then steps against the walls alone, as walks did before.
+  const passRef = useRef<{ seat: string | null; through: boolean }>({ seat: null, through: false });
+  // The step list with one seat left out, kept while the board and the seat stay the same (the step test indexes a
+  // list once, by identity, so a fresh filter every frame would rebuild that index every frame).
+  const passFencesRef = useRef<{
+    base: readonly FenceSegment[];
+    seat: string;
+    list: FenceSegment[];
+  } | null>(null);
+  const stepFences = (): readonly FenceSegment[] => {
+    const pass = passRef.current;
+    if (pass.through) return fences;
+    if (!pass.seat) return walkFences;
+    const kept = passFencesRef.current;
+    if (kept && kept.base === walkFences && kept.seat === pass.seat) return kept.list;
+    const seat = pass.seat;
+    const list = walkFences.filter((f) => f.seat !== seat);
+    passFencesRef.current = { base: walkFences, seat, list };
+    return list;
+  };
   const targetRef = useRef<AvatarPoint | null>(null);
   // Finding the way (docs/specs/008-canvas/avatar-mode.md "Finding the way"): the route's legs still to walk after
   // the one `targetRef` holds, and where the walk is going in the end (the click), which sitting and arriving ask.
@@ -126,31 +172,36 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
   // aims at (docs/specs/009-elements/chair.md "Which seat", Work Tracker 706).
   const aimRef = useRef<AvatarPoint | null>(null);
   // The route grid, built when someone walks after the walls changed (never per frame, never while nobody walks).
-  const navRef = useRef<{
-    fences: readonly FenceSegment[];
-    reach: number;
-    grid: NavGrid | null;
-  } | null>(null);
-  // The route grid for the walls as they are now: the one already built, else built here (useAvatarWalk builds it
-  // ahead in idle time, below, so a click seldom pays for it).
-  const navGrid = (): NavGrid | null => {
-    if (fences.length === 0) return null;
+  // The route grids, built when someone walks after the walls changed (never per frame, never while nobody walks): the
+  // walls and seats every walk routes round, and the walls alone for the one walk that passes through to its seat.
+  type NavCache = { fences: readonly FenceSegment[]; reach: number; grid: NavGrid | null };
+  const navRef = useRef<NavCache | null>(null);
+  const wallsNavRef = useRef<NavCache | null>(null);
+  const gridFor = (
+    list: readonly FenceSegment[],
+    cache: { current: NavCache | null },
+  ): NavGrid | null => {
+    if (list.length === 0) return null;
     const reach = fenceReachFor(avatarScale(config.size));
-    const nav = navRef.current;
+    const nav = cache.current;
     // By value: an edit that moves no wall (typing on a sticky, a peer dragging a card) makes new lists of the same
     // lines, and the grid built over them still stands rather than being built again (~20 ms on a big office).
-    if (nav && nav.reach === reach && sameFences(nav.fences, fences)) {
-      nav.fences = fences;
+    if (nav && nav.reach === reach && sameFences(nav.fences, list)) {
+      nav.fences = list;
       return nav.grid;
     }
-    const grid = buildNavGrid(fences, reach);
-    navRef.current = { fences, reach, grid };
+    const grid = buildNavGrid(list, reach);
+    cache.current = { fences: list, reach, grid };
     return grid;
   };
+  // The route grid for the walls and seats as they are now: the one already built, else built here (useAvatarWalk
+  // builds it ahead in idle time, below, so a click seldom pays for it).
+  const navGrid = (): NavGrid | null => gridFor(walkFences, navRef);
   const stopWalk = () => {
     targetRef.current = null;
     legsRef.current = [];
     destRef.current = null;
+    passRef.current = { seat: null, through: false };
   };
   const heldRef = useRef<AvatarHeldKeys>({ ...NO_KEYS_HELD });
   // Wakes the animation loop after an action sets it something to do (useAvatarWalkLoop.ts); a no-op off the mode.
@@ -236,7 +287,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     viewportCentre,
     viewportZoom,
     config,
-    fences,
+    fences: walkFences,
     spawnPadRef,
     spawnAtRef,
     arrivalRef,
@@ -263,6 +314,8 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     // you on it as a first press would, or beside the piece when it is taken ("Changing seats", Work Tracker 1562).
     // The feet never leave the piece, so the arrival hook (which fires on a change of what is underfoot) cannot.
     let arrive = onArrive;
+    // Changing seats on the piece you sit on: the walk stays inside it (chair.md "Standing up puts you just outside").
+    let samePiece: string | null = null;
     if (seatedRef.current) {
       const seated = seatedRef.current;
       if (elementUnderFeet(elements, point) === seated) {
@@ -282,12 +335,29 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
           if (!seatedRef.current && at) onWalkIntoChair?.(el, at, point);
           onArrive?.();
         };
+        samePiece = seated;
       }
-      standUp();
+      standUp(samePiece === null);
     }
-    // Routed round the walls in the way (findWalkPath); with nothing in the way, the straight line it always was.
+    // Routed round the walls and seats in the way (findWalkPath); with nothing in the way, the straight line it always
+    // was. A press on a seat opens that one piece for this walk (chair.md "Seats are solid"): the route goes round the
+    // rest to its side nearest the press, then steps in; when no way round comes near it, the walk goes as walks did
+    // before the seats were solid, so a free seat can always be sat in.
     const from = posRef.current;
-    const route = from ? findWalkPath(navGrid(), from, point) : [point];
+    const under = samePiece ?? elementUnderFeet(elements, point);
+    const goal = under && seatSolidBox(seatSolids, under) ? under : null;
+    passRef.current = { seat: goal, through: false };
+    let route = from ? findWalkPath(navGrid(), from, point) : [point];
+    const end = route[route.length - 1]!;
+    if (from && goal && (end.x !== point.x || end.y !== point.y)) {
+      const box = seatSolidBox(seatSolids, goal)!;
+      const reach = fenceReachFor(avatarScale(config.size));
+      if (distToBox(end, box) <= fenceSearchReach(reach) + 2 * NAV_CELL) route = [...route, point];
+      else {
+        passRef.current = { seat: goal, through: true };
+        route = findWalkPath(gridFor(fences, wallsNavRef), from, point);
+      }
+    }
     targetRef.current = route[0]!;
     legsRef.current = route.slice(1);
     destRef.current = point;
@@ -376,11 +446,24 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     setSeatClaim(null);
   };
 
-  // Standing up frees the seat for everyone at once, not at the next heartbeat.
-  const standUp = () => {
-    if (!seatedRef.current) return;
+  // Standing up frees the seat for everyone at once, not at the next heartbeat, and puts you just outside the piece
+  // (chair.md "Standing up puts you just outside the piece"): a step off the edge of its box nearest your seat, clear
+  // of the walls, so the move that stood you up never walks out through the piece. `out` false keeps the feet where
+  // they are (changing seats on the same piece).
+  const standUp = (out = true) => {
+    const seat = seatedRef.current;
+    if (!seat) return;
     unseat();
-    if (posRef.current) publishIdle(posRef.current);
+    let at = posRef.current;
+    const box = out && at ? seatSolidBox(seatSolids, seat) : null;
+    if (at && box) {
+      const reach = fenceReachFor(avatarScale(config.size));
+      at = standOffSeat(box, at, walkFences, reach);
+      posRef.current = at;
+      setPos(at);
+      lastUnderFeetRef.current = elementUnderFeet(elements, at);
+    }
+    if (at) publishIdle(at);
   };
 
   // Stop at a point without walking there (docs/specs/009-elements/chair.md "Sitting"): beside a piece whose seats are
@@ -460,7 +543,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     arriveRef,
     turnRef,
     stopWalk,
-    fences,
+    stepFences,
     config,
     status,
     camera,
@@ -590,7 +673,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     // The live position (the loop owns it), for handlers and the editor's Fit and zoom anchor; null outside the mode.
     readPos: () => (active ? posRef.current : null),
     // The walls and footprints the walk keeps to, for a click that picks where to stand (a crowded front, front-spot.ts).
-    readFences: () => fences,
+    readFences: () => walkFences,
     standingOnId: isActive ? standingOnId : null,
     seatedOn,
     seatClaim,
@@ -599,7 +682,7 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     handUp: active && handUp,
     giveDrink,
     sitOn,
-    standUp,
+    standUp: () => standUp(),
     stepAside,
     walkTo,
     jump,
