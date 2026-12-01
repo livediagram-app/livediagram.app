@@ -117,6 +117,8 @@ const InboxGlance = memo(function InboxGlance({
       {unread ? (
         <span
           aria-hidden
+          title="Unread"
+          data-unread-dot=""
           className={`absolute left-1.5 size-2 rounded-full bg-brand-600 dark:bg-brand-400 ${wide ? 'top-[1.125rem]' : 'top-1/2 -translate-y-1/2'}`}
         />
       ) : null}

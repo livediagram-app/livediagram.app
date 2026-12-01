@@ -454,7 +454,7 @@ const LocalRecentCard = memo(function LocalRecentCard({
         reveal
         size="md"
         label={`Menu for ${title}`}
-        className={`bg-white/90 shadow-sm ring-1 ring-slate-200 pointer-fine:group-focus-within:opacity-100 dark:bg-slate-900/90 dark:ring-slate-700 ${FOCUS_RING}`}
+        className={`bg-white/90 shadow-sm ring-1 ring-slate-200 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100 dark:bg-slate-900/90 dark:ring-slate-700 ${FOCUS_RING}`}
       />
       {menu.open ? (
         <ThisBrowserItemMenu item={item} anchor={menu.triggerRef.current} onClose={menu.close} />

@@ -324,7 +324,7 @@ export function PaneCard({
         </div>
       )}
       {trailing ? (
-        <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-md bg-white/90 shadow-sm backdrop-blur transition pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100 pointer-fine:has-[[aria-expanded=true]]:opacity-100 dark:bg-slate-900/80">
+        <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-md bg-white/90 shadow-sm backdrop-blur transition [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:has-[[aria-expanded=true]]:opacity-100 dark:bg-slate-900/80">
           {trailing}
         </span>
       ) : null}

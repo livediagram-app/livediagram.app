@@ -246,9 +246,15 @@ function ExplorerInner({
                 <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
               </div>
               <main className={EXPLORER_MAIN}>
-                {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. */}
-                <aside className="hidden w-64 shrink-0 self-start sm:block" aria-label="Sections">
-                  <div className="sticky top-20 px-1 py-1">
+                {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. It stays on screen
+                    as the pane scrolls: the aside itself is sticky (a sticky child of an aside no taller than it never
+                    sticks), just under the header, no taller than the screen less the header and the bottom bar, and
+                    a long tree scrolls inside it. */}
+                <aside
+                  className="sticky top-24 hidden max-h-[calc(100dvh-9.5rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] sm:block"
+                  aria-label="Sections"
+                >
+                  <div className="px-1 py-1">
                     <Sidebar />
                   </div>
                 </aside>

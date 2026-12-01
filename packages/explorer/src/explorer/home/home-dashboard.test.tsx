@@ -1,7 +1,7 @@
 // Home's dashboard (liveworkspace/docs/specs/004-index/one-explorer.md "Home"): Continue, Pinned and the movable
 // widgets from one items read; pins from a card, a menu and the full dialog; Edit Layout saved to the account or, for
 // a guest, this browser; the Inbox widget's rows; each item once.
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   IndexError,
@@ -218,6 +218,39 @@ describe('Pinned', () => {
   });
 });
 
+describe('one column', () => {
+  it('has no Edit Layout, leaves it when the pane narrows, and reorders pins without a drag grip', async () => {
+    // The pane's width as a ResizeObserver reports it.
+    const observers: ((width: number) => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: (entries: { contentRect: { width: number } }[]) => void) {
+          observers.push((width) => cb([{ contentRect: { width } }]));
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const items = opened(12);
+    home(createFakeIndex({ items, pins: ['item-8', 'item-9'] }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    expect(await screen.findByRole('button', { name: 'Move Inbox Down' })).toBeTruthy();
+    act(() => observers.forEach((o) => o(800)));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Edit Layout|Done/ })).toBeNull(),
+    );
+    expect(screen.queryByRole('button', { name: 'Move Inbox Down' })).toBeNull();
+    expect(columns()).toEqual({ main: ['recent'], side: ['inbox', 'live', 'used'] });
+    // Pins still reorder, by their buttons.
+    fireEvent.click(screen.getByRole('button', { name: 'Reorder' }));
+    expect(await screen.findByRole('button', { name: 'Move Plan 8 Later' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Drag Plan 8' })).toBeNull();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('Edit Layout', () => {
   it('moves widgets with its buttons and saves to the account on Done', async () => {
     const { index } = home();
@@ -309,6 +342,10 @@ describe('the widgets', () => {
       expect(el?.textContent).toContain('Book the room');
       return el!;
     });
+    // A new row says so: its name begins "Unread.", and its dot's tooltip says Unread.
+    const row = widget.querySelector('[data-inbox-unread]')!;
+    expect(row.getAttribute('aria-label')).toMatch(/^Unread\. /);
+    expect(row.querySelector('[data-unread-dot]')!.getAttribute('title')).toBe('Unread');
     fireEvent.click(within(widget).getByText(/Book the room/));
     await waitFor(() =>
       expect(onNavigate).toHaveBeenCalledWith({ kind: 'inbox' }, expect.anything()),

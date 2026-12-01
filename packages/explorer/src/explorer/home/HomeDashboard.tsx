@@ -277,6 +277,12 @@ export function HomeDashboard() {
     },
   });
 
+  // One column (a phone, a narrow pane) has no Edit Layout: a pane that narrows while editing leaves it, unsaved, and
+  // the saved layout shows in its stacked order.
+  useEffect(() => {
+    if (single && layoutState.editing) layoutState.cancel();
+  }, [single, layoutState]);
+
   useEffect(() => {
     if (!layoutState.editing) return;
     const onKey = (e: KeyboardEvent) => {
@@ -438,6 +444,7 @@ export function HomeDashboard() {
                   liveOf={liveOf}
                   showApp={showApp}
                   small={phone}
+                  draggable={!single}
                   suggest={
                     parts.continueWith && 'app' in parts.continueWith.item
                       ? parts.continueWith.item
@@ -448,38 +455,40 @@ export function HomeDashboard() {
               </>
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2" data-home-layout-bar="">
-            {editing ? (
-              <>
-                <p className="mr-auto text-[13px] text-slate-600 dark:text-slate-300">
-                  Drag a widget by its grip, or use its buttons. Escape leaves without saving.
-                </p>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={layoutState.isDefault}
-                  onClick={() => {
-                    layoutState.reset();
-                    setAnnounce('Layout reset to the default.');
-                  }}
-                >
-                  <ResetIcon size={14} />
-                  Reset
+          {single ? null : (
+            <div className="flex flex-wrap items-center justify-end gap-2" data-home-layout-bar="">
+              {editing ? (
+                <>
+                  <p className="mr-auto text-[13px] text-slate-600 dark:text-slate-300">
+                    Drag a widget by its grip, or use its buttons. Escape leaves without saving.
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={layoutState.isDefault}
+                    onClick={() => {
+                      layoutState.reset();
+                      setAnnounce('Layout reset to the default.');
+                    }}
+                  >
+                    <ResetIcon size={14} />
+                    Reset
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={layoutState.cancel}>
+                    Cancel
+                  </Button>
+                  <Button size="sm" onClick={layoutState.done}>
+                    Done
+                  </Button>
+                </>
+              ) : (
+                <Button variant="ghost" size="sm" onClick={layoutState.start}>
+                  <LayoutIcon size={14} />
+                  Edit Layout
                 </Button>
-                <Button variant="ghost" size="sm" onClick={layoutState.cancel}>
-                  Cancel
-                </Button>
-                <Button size="sm" onClick={layoutState.done}>
-                  Done
-                </Button>
-              </>
-            ) : (
-              <Button variant="ghost" size="sm" onClick={layoutState.start}>
-                <LayoutIcon size={14} />
-                Edit Layout
-              </Button>
-            )}
-          </div>
+              )}
+            </div>
+          )}
           <div
             ref={grid}
             data-home-widgets=""

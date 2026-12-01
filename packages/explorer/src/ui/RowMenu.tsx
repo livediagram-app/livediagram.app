@@ -46,7 +46,7 @@ export const EllipsisTriggerButton = forwardRef<
   const revealClass = reveal
     ? expanded
       ? 'opacity-100'
-      : 'pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100'
+      : '[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-visible:opacity-100'
     : '';
   return (
     <button

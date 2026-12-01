@@ -99,7 +99,7 @@ export function HomeItemMenu({
         reveal={reveal}
         size="md"
         label={`Menu for ${handle.title}`}
-        className={`bg-white/90 shadow-sm ring-1 ring-slate-200 pointer-fine:group-focus-within:opacity-100 dark:bg-slate-900/90 dark:ring-slate-700 ${FOCUS_RING} ${className}`}
+        className={`bg-white/90 shadow-sm ring-1 ring-slate-200 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100 dark:bg-slate-900/90 dark:ring-slate-700 ${FOCUS_RING} ${className}`}
       />
       {handle.menu.open ? (
         <ItemMenu item={item} anchor={handle.menu.triggerRef.current} onClose={handle.menu.close} />
@@ -165,7 +165,7 @@ export function PinButton({ item }: { item: ShownItem }) {
         className={`inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg transition duration-micro ${
           pinned
             ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200 dark:bg-brand-500/15 dark:text-brand-200 dark:ring-brand-400/40'
-            : 'bg-white/90 text-slate-500 ring-1 ring-slate-200 hover:text-slate-800 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100 pointer-fine:focus-visible:opacity-100 dark:bg-slate-900/90 dark:text-slate-400 dark:ring-slate-700 dark:hover:text-slate-100'
+            : 'bg-white/90 text-slate-500 ring-1 ring-slate-200 hover:text-slate-800 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-visible:opacity-100 dark:bg-slate-900/90 dark:text-slate-400 dark:ring-slate-700 dark:hover:text-slate-100'
         } ${FOCUS_RING}`}
       >
         {pinned ? <PinnedIcon size={14} /> : <PinIcon size={14} />}

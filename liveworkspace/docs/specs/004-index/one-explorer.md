@@ -347,7 +347,8 @@ The top row's right panel: up to six items the person chose (`PINS_MAX`), in the
   pinning at the same moment gets `pins_full`, which opens the same dialog).
 - **Reorder.** **Reorder** at the heading's right turns on reordering: each tile shows a grip and Move Earlier / Move
   Later buttons (keyboard and touch), and tiles drag into place (a pointer drag, the others sliding aside; under
-  reduced motion they jump). **Done** saves the order; Escape puts it back.
+  reduced motion they jump). **Done** saves the order; Escape puts it back. In one column (a phone, a narrow pane)
+  there is no grip: the buttons move the tiles, as a drag on a small tile would fight the page's scroll.
 - **Loading** draws six tile placeholders. **A failed read** keeps the panel with "Couldn't load your pins." and Try
   Again.
 
@@ -410,7 +411,10 @@ least 200px is left. A failed read keeps its plain line with what to do.
 
 ##### Edit layout
 
-**Edit Layout**, at the right of the row over the widgets, turns on arranging:
+**Edit Layout**, at the right of the row over the widgets, turns on arranging. It is there only with two columns (a
+pane 60rem and wider): in one column (a phone, a narrow pane) the button is left out, a pane that narrows while
+arranging leaves it without saving, and the saved layout shows in its stacked order (main, then side). Pins are
+still pinned, unpinned and reordered there.
 
 - Each widget shows a grip and its buttons: **Move Up**, **Move Down**, and **Move to Main** or **Move to Side** (by
   keyboard and touch, each a real button with its name and tooltip). Dragging a widget by its grip moves it within
@@ -619,6 +623,10 @@ that team, Offline's an item kept in this browser. Only a Trash that takes the d
 so a drop always lands in the Trash of the space the item came from; the others stay at rest. A Trash keeps
 everything else it did: the waiting and over states, the swallow, and what a drop does (an item through its Delete
 with its Undo, a folder through Delete Folder, an offline item deleted for good after asking).
+
+**From `sm` up** the sidebar stays on screen as the page scrolls, on every Explorer page: the aside is sticky just
+under the header, no taller than the screen less the header and the bottom bar, and a tree taller than that (many
+spaces) scrolls inside it (owner, 2026-12-01).
 
 **On a phone** (below `sm`, 640 px) the sidebar folds into a drawer, and one bar is the way in (owner, 2026-11-10:
 the menu button beside the page title was "too hidden"). The **sections bar** runs the full width under the page's

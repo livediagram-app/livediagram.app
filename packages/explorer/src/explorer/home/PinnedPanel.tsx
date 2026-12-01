@@ -40,6 +40,7 @@ export function PinnedPanel({
   liveOf,
   showApp,
   small,
+  draggable = true,
   suggest = null,
   className = '',
 }: {
@@ -51,6 +52,8 @@ export function PinnedPanel({
   showApp: boolean;
   /** A phone's small tiles. */
   small: boolean;
+  /** Whether Reorder offers a drag grip; one column (a phone, a narrow pane) moves pins by Move Earlier and Later. */
+  draggable?: boolean;
   /** With nothing pinned, the item the empty panel offers to pin (Continue's). */
   suggest?: ShownItem | null;
   className?: string;
@@ -188,6 +191,7 @@ export function PinnedPanel({
                   showApp={showApp}
                   small={small}
                   reordering={reordering}
+                  draggable={draggable}
                   first={i === 0}
                   last={i === shown.length - 1}
                   onStep={(by) => step(item, by)}
@@ -220,6 +224,7 @@ function PinTile({
   showApp,
   small,
   reordering,
+  draggable,
   first,
   last,
   onStep,
@@ -230,6 +235,7 @@ function PinTile({
   showApp: boolean;
   small: boolean;
   reordering: boolean;
+  draggable: boolean;
   first: boolean;
   last: boolean;
   onStep: (by: -1 | 1) => void;
@@ -291,16 +297,20 @@ function PinTile({
       ) : null}
       {reordering ? (
         <div className="absolute inset-x-1.5 top-1.5 flex items-center justify-between">
-          <Tooltip label={`Drag ${title}`}>
-            <button
-              type="button"
-              aria-label={`Drag ${title}`}
-              onPointerDown={(e) => tile.current && onGrab(e, tile.current)}
-              className={`${TILE_ICON_BUTTON} cursor-grab touch-none active:cursor-grabbing`}
-            >
-              <GripIcon size={14} />
-            </button>
-          </Tooltip>
+          {draggable ? (
+            <Tooltip label={`Drag ${title}`}>
+              <button
+                type="button"
+                aria-label={`Drag ${title}`}
+                onPointerDown={(e) => tile.current && onGrab(e, tile.current)}
+                className={`${TILE_ICON_BUTTON} cursor-grab touch-none active:cursor-grabbing`}
+              >
+                <GripIcon size={14} />
+              </button>
+            </Tooltip>
+          ) : (
+            <span />
+          )}
           <span className="flex gap-1">
             <Tooltip label={`Move ${title} Earlier`}>
               <button
@@ -327,7 +337,7 @@ function PinTile({
           </span>
         </div>
       ) : (
-        <span className="absolute right-1.5 top-1.5 flex gap-1 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100">
+        <span className="absolute right-1.5 top-1.5 flex gap-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100">
           <HomeItemMenu handle={handle} item={item} reveal={false} className="!size-7" />
           <Tooltip label={`Unpin ${title}`}>
             <button
