@@ -121,7 +121,15 @@ describe('ShareDialog', () => {
       return found;
     });
     expect(old.textContent).toContain('Viewer (Legacy)');
-    expect(document.querySelector('[data-share-link="pub1"]')!.textContent).not.toContain('Legacy');
+    // The Community post's public link names the post, never Viewer, and has no Revoke: unpublishing ends it.
+    const pub = document.querySelector('[data-share-link="pub1"]')!;
+    expect(pub.textContent).toContain('Community Post');
+    expect(pub.textContent).not.toContain('Viewer');
+    expect(pub.querySelector('[data-share-community-pass]')).not.toBeNull();
+    expect(within(pub as HTMLElement).queryByRole('button', { name: /^Revoke/ })).toBeNull();
+    expect(
+      within(old as HTMLElement).getByRole('button', { name: 'Revoke Viewer pass link' }),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Create Pass' }));
     await waitFor(() =>
       expect(calls[0]).toEqual({

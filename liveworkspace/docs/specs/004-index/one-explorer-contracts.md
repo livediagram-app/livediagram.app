@@ -579,7 +579,9 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   offering it) keeps working, opens at its level and can be rescoped to another tab. A public link is always `view`,
   outside the table. The shared Share dialog reads the same table for the item's app: its role picker's card names the
   chosen level (the default at first) and unfolds only the other offered levels, never the chosen one again (owner,
-  2026-11-19), and a pass whose level is no longer offered reads "Viewer (Legacy)".
+  2026-11-19), and a pass whose level is no longer offered reads "Viewer (Legacy)". A public link is not a pass anyone was
+  given: its band reads "Community Post" in the Public pink with the globe (never "Viewer"), it notes that unpublishing
+  the post ends it, and it offers no Revoke and no tab choice, since either would break or reshape the live post.
   Each level's card carries a one-line blurb, the same for every app (`LEVEL_PASS` in
   `packages/explorer/src/dialogs/share/parts.tsx`) unless the app words it its own way (`APP_LEVEL_BLURBS`, keyed
   by app and level, read for the item's app): livehuddle's Participant reads "Walks, talks and uses the pieces; adds
