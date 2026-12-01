@@ -280,7 +280,8 @@ transition, direction: 'forward' | 'back', seq }` (`transition` the link's `page
   is missing.
 - **Keys.** One `keydown` listener on `window` in the capture phase while open stops every key's propagation (the
   editor's shortcuts never see it) and handles: Escape closes; ArrowLeft / ArrowRight step; Enter or Space on a focused
-  hotspot follows it. Tab keeps its default. The dialog (`role="dialog"`, `aria-modal`, `aria-label="Prototype"`)
+  hotspot follows it. Tab and Shift+Tab wrap at the dialog's ends (`trapTab` from `@liveworkspace/ui`, the shared focus
+  trap's key handling, called here because the capture listener stops the key before a trap on the dialog hears it). The dialog (`role="dialog"`, `aria-modal`, `aria-label="Prototype"`)
   takes focus on open; closing hands focus back to what had it.
 - **Close.** `closePrototype()`, then `pagesMode.focusPage(shownId)`.
 - **Copy Prototype Link.** `copyFlaggedViewLink({ withFlag: withPrototype, ... })`, Inspect's routine made shared:

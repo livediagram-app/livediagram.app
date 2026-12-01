@@ -110,7 +110,7 @@ export { useNearViewport } from './useNearViewport';
 export { useEscape } from './useEscape';
 export { usePageRestore } from './usePageRestore';
 export { isComposingKey } from './composing-key';
-export { useFocusTrap, type FocusTrapInitial } from './useFocusTrap';
+export { trapTab, useFocusTrap, type FocusTrapInitial } from './useFocusTrap';
 export {
   useSheetDrag,
   sheetRelease,
