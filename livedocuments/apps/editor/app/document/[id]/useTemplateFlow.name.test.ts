@@ -10,35 +10,49 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) =
 // A template picked on the first tab names a document still on a default name after itself; a name someone
 // gave it, or a later tab's template, never does.
 
-async function pick(kind: TemplateKind, documentName: string, onTab = 't1') {
-  let tabs: Tab[] = [
+// `gained`: the first tab had a collaborator's element by the time the commit ran (the start saw it empty).
+async function pick(kind: TemplateKind, documentName: string, onTab = 't1', gained = false) {
+  const seen: Tab[] = [
     { id: 't1', name: 'Tab 1', elements: [] },
     { id: 't2', name: 'Tab 2', elements: [] },
   ];
+  let tabs: Tab[] = gained
+    ? seen.map((t, i) =>
+        i === 0 ? { ...t, elements: [{ id: 'theirs', type: 'shape' }] as Tab['elements'] } : t,
+      )
+    : seen;
   const nameDocument = vi.fn();
-  const { result } = renderHook(() =>
-    useTemplateFlow({
-      activeId: onTab,
-      tabs,
-      selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
-      documentName,
-      nameDocument,
-      getViewportCenter: () => ({ x: 0, y: 0 }),
-      commitTabs: (update) => {
-        tabs = update(tabs);
-      },
-      confirmName: vi.fn(),
-      setSelectedId: vi.fn(),
-      setEditingId: vi.fn(),
-      setSelfParticipant: vi.fn(),
-      setIdentityPromptOpen: vi.fn(),
-      requestFit: vi.fn(),
-      putToolDown: vi.fn(),
-      markTabLoaded: vi.fn(),
-    }),
+  const { result, rerender } = renderHook(
+    ({ shown }: { shown: Tab[] }) =>
+      useTemplateFlow({
+        activeId: onTab,
+        tabs: shown,
+        selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
+        documentName,
+        nameDocument,
+        getViewportCenter: () => ({ x: 0, y: 0 }),
+        commitTabs: (update) => {
+          tabs = update(tabs);
+        },
+        confirmName: vi.fn(),
+        setSelectedId: vi.fn(),
+        setEditingId: vi.fn(),
+        setSelfParticipant: vi.fn(),
+        setIdentityPromptOpen: vi.fn(),
+        requestFit: vi.fn(),
+        putToolDown: vi.fn(),
+        markTabLoaded: vi.fn(),
+      }),
+    { initialProps: { shown: seen } },
   );
+  // The pick starts on the tabs the start saw; by the time its builders have loaded the editor holds `tabs`.
+  let picked: Promise<void> | undefined;
+  act(() => {
+    picked = result.current.chooseTemplate(kind);
+  });
+  rerender({ shown: tabs });
   await act(async () => {
-    await result.current.chooseTemplate(kind);
+    await picked;
   });
   return nameDocument;
 }
@@ -52,6 +66,10 @@ describe('chooseTemplate names the document', () => {
     expect(await pick('year-in-review', 'Untitled Slide Deck')).toHaveBeenCalledWith(
       'Untitled Year In Review',
     );
+  });
+
+  it('names nothing when the template landed nothing (the tab gained work while it loaded)', async () => {
+    expect(await pick('event-poster', 'Untitled document', 't1', true)).not.toHaveBeenCalled();
   });
 
   it('keeps a name someone gave it', async () => {

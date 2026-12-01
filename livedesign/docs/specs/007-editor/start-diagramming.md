@@ -122,6 +122,9 @@ copy.
 
 - To someone who can edit (an **Editor**), after hydration, outside zen and an embed, with no draw tool armed.
 - While the tab is empty: no elements, and its one page still has no kind.
+- A pick lands only on a tab still empty by that same rule once its template has loaded (`landTemplateOnTab`,
+  `app/design/[id]/template-tab-set.ts`): a collaborator who adds an element or chooses the page's kind meanwhile
+  keeps the tab as they left it, writing included, and the pick lands nothing: it names nothing and selects nothing.
 
 While one of the palette's popovers is open (a category's flyout, More or Search), the start **steps aside**: it
 stays mounted, so its search, its group and its scroll are kept, but is hidden, and the tiles hang over a clear

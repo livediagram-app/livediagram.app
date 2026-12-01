@@ -8,6 +8,7 @@ import {
 import { formatResultLines } from './format-results';
 import { checkoutFlow, fixedIds } from './fixtures/checkout-flow';
 import { applied, refused } from './fixtures/outcomes';
+import { buildTemplateTab } from '@livedocuments/templates';
 import { applyReplace } from './replace';
 import type { EditLog, ReplaceBody, ReplaceOptions } from './types';
 
@@ -98,6 +99,32 @@ describe('applyReplace on an existing tab', () => {
     const { tab: next, elementOps, inverse } = applied(applyReplace(tab, pair, options));
     expect(applyElementOps(tab.elements, elementOps)).toEqual(next.elements);
     expect(applyElementOps(next.elements, inverse)).toEqual(tab.elements);
+  });
+
+  // docs/specs/024-agents/edit-operations.md "replace": a template lands on a tab that exists as the editor's start
+  // lands it, its pages and writing included; before, only its elements did, so a written template left the tab blank.
+  it('lands a written template whole on the tab: its pages and its writing, the tab keeping its own theme', () => {
+    const tab = themed('ocean');
+    const { tab: next } = applied(applyReplace(tab, { template: 'article' }, options));
+    const made = buildTemplateTab('x', 'x', 'article', 'ocean');
+    expect(next).toMatchObject({
+      id: 'main',
+      name: 'Checkout flow',
+      theme: 'ocean',
+      templateChosen: true,
+    });
+    expect(next.pages).toEqual(made.pages);
+    // The template's writing, by article (its table columns take fresh ids each build).
+    expect(Object.keys(next.articles ?? {})).toEqual(Object.keys(made.articles ?? {}));
+    expect(Object.keys(next.articles ?? {}).length).toBeGreaterThan(0);
+    expect(next.pageDesign).toEqual(made.pageDesign);
+  });
+
+  it("takes a tab's old writing away with its pages when the template brings none", () => {
+    const written = applied(applyReplace(themed('ocean'), { template: 'article' }, options)).tab;
+    const { tab: next } = applied(applyReplace(written, { template: 'slide-deck' }, options));
+    expect(next.pages?.every((p) => p.kind === 'slide')).toBe(true);
+    expect(next.articles).toBeUndefined();
   });
 
   it('builds a template with the tab theme', () => {

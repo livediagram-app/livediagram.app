@@ -130,3 +130,71 @@ describe('submitChangeset', () => {
     );
   });
 });
+
+// docs/specs/024-agents/edit-operations.md "replace": a template on a tab that exists lands its pages and writing
+// with its elements, stored and sent to every open editor; before, only its elements landed and the tab was left
+// without the template's pages or article.
+describe('submitChangeset: a template replace on a tab that exists', () => {
+  // The room, keeping every op relayed to it.
+  async function recordingSetUp(elements: Element[]) {
+    const sent: string[] = [];
+    const room = {
+      idFromName: (name: string) => name,
+      get: () => ({
+        fetch: async (url: string, init?: RequestInit) => {
+          if (url.includes('/selections')) return Response.json({ selections: [] });
+          if (typeof init?.body === 'string') sent.push(init.body);
+          return new Response(null, { status: 204 });
+        },
+      }),
+    };
+    const db = sqliteD1({ DOCUMENT_ROOM: room } as unknown as Partial<Env>);
+    db.sql.exec(`INSERT INTO test_documents (id, owner_id, name, shareable, saved_at, created_at)
+                 VALUES ('D', 'user_o', 'Doc', 0, 1, 1)`);
+    await seedTabs(db.env, 'D', [{ id: 't1', name: 'T', elements }]);
+    return { db, sent };
+  }
+
+  async function replaceWith(db: SqliteD1, template: string) {
+    const parsed = parseChangesetRequest({ replace: { template } });
+    if (!parsed.ok) throw new Error('bad request');
+    return submitChangeset({
+      env: db.env,
+      document: (await getDocument(db.env, 'D'))!,
+      tabId: 't1',
+      request: parsed.value,
+      dryRun: false,
+      author: { id: 'user_o', name: 'W', color: '#000' },
+      tokenId: 'tok_1',
+      frontDoor: 'Api',
+    });
+  }
+
+  const stored = (db: SqliteD1) =>
+    JSON.parse(db.sql.prepare("SELECT data FROM tabs WHERE id = 't1'").get()!.data as string) as {
+      pages?: { kind?: string }[];
+      articles?: Record<string, unknown>;
+    };
+
+  it('stores and relays the pages and writing along with the changeset', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const { db, sent } = await recordingSetUp([box('a'), box('b')]);
+    const res = await replaceWith(db, 'article');
+    expect(res.status).toBe(200);
+    const tab = stored(db);
+    expect(tab.pages?.map((p) => p.kind)).toEqual(['article']);
+    expect(Object.keys(tab.articles ?? {})).not.toHaveLength(0);
+    expect(sent.some((body) => body.includes('"kind":"tab-meta"'))).toBe(true);
+    expect(sent.some((body) => body.includes('"kind":"article"'))).toBe(true);
+  });
+
+  it('writes them even when no element changed, recording no changeset', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const { db, sent } = await recordingSetUp([]);
+    const res = await replaceWith(db, 'article');
+    expect(res).toMatchObject({ status: 200, body: { changeset: null } });
+    expect(stored(db).pages?.map((p) => p.kind)).toEqual(['article']);
+    expect(db.sql.prepare('SELECT COUNT(*) AS n FROM agent_changesets').get()!.n).toBe(0);
+    expect(sent.some((body) => body.includes('"kind":"tab-meta"'))).toBe(true);
+  });
+});

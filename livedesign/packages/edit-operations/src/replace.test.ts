@@ -8,6 +8,7 @@ import {
 import { formatResultLines } from './format-results';
 import { checkoutFlow, fixedIds } from './fixtures/checkout-flow';
 import { applied, refused } from './fixtures/outcomes';
+import { buildTemplateTab } from '@livedesign/templates';
 import { applyReplace } from './replace';
 import type { EditLog, ReplaceBody, ReplaceOptions } from './types';
 
@@ -98,6 +99,23 @@ describe('applyReplace on an existing tab', () => {
     const { tab: next, elementOps, inverse } = applied(applyReplace(tab, pair, options));
     expect(applyElementOps(tab.elements, elementOps)).toEqual(next.elements);
     expect(applyElementOps(next.elements, inverse)).toEqual(tab.elements);
+  });
+
+  // docs/specs/024-agents/edit-operations.md "replace": a template lands on a tab that exists as the editor's start
+  // lands it; before, only its elements did, placed on pages the tab did not have.
+  it('lands a template whole on the tab: its pages and the mode it opens in, the tab keeping its own theme', () => {
+    const { tab: next } = applied(
+      applyReplace(themed('ocean'), { template: 'logo-design' }, options),
+    );
+    const made = buildTemplateTab('x', 'x', 'logo-design', 'ocean');
+    expect(next).toMatchObject({
+      id: 'main',
+      name: 'Checkout flow',
+      theme: 'ocean',
+      templateChosen: true,
+    });
+    expect(next.pages).toEqual(made.pages);
+    expect(next.opensIn).toEqual(made.opensIn);
   });
 
   it('builds a template with the tab theme', () => {
