@@ -15,30 +15,38 @@ async function pick(kind: TemplateKind, start: Tab[], live: Tab[] = start) {
   const markTabLoaded = vi.fn();
   const nameDocument = vi.fn();
   const requestFit = vi.fn();
-  const { result } = renderHook(() =>
-    useTemplateFlow({
-      activeId: 't1',
-      tabs: start,
-      selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
-      documentName: 'Untitled Space',
-      nameDocument,
-      getViewportCenter: () => ({ x: 0, y: 0 }),
-      commitTabs: (update) => {
-        commits();
-        tabs = update(tabs);
-      },
-      confirmName: vi.fn(),
-      setSelectedId: vi.fn(),
-      setEditingId: vi.fn(),
-      setSelfParticipant: vi.fn(),
-      setIdentityPromptOpen: vi.fn(),
-      requestFit,
-      putToolDown: vi.fn(),
-      markTabLoaded,
-    }),
+  const { result, rerender } = renderHook(
+    ({ shown }: { shown: Tab[] }) =>
+      useTemplateFlow({
+        activeId: 't1',
+        tabs: shown,
+        selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
+        documentName: 'Untitled Space',
+        nameDocument,
+        getViewportCenter: () => ({ x: 0, y: 0 }),
+        commitTabs: (update) => {
+          commits();
+          tabs = update(tabs);
+        },
+        confirmName: vi.fn(),
+        setSelectedId: vi.fn(),
+        setEditingId: vi.fn(),
+        setSelfParticipant: vi.fn(),
+        setIdentityPromptOpen: vi.fn(),
+        requestFit,
+        putToolDown: vi.fn(),
+        markTabLoaded,
+      }),
+    { initialProps: { shown: start } },
   );
+  // The pick starts on the tabs the start saw; by the time its builders have loaded the editor holds `tabs`.
+  let picked: Promise<void> | undefined;
+  act(() => {
+    picked = result.current.chooseTemplate(kind);
+  });
+  rerender({ shown: tabs });
   await act(async () => {
-    await result.current.chooseTemplate(kind);
+    await picked;
   });
   return { tabs, commits, markTabLoaded, nameDocument, requestFit };
 }

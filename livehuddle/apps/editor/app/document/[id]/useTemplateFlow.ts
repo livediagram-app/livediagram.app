@@ -1,12 +1,12 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { flushSync } from 'react-dom';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { EditorMode, Tab } from '@livehuddle/document';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { getTheme, recolourElementsForTheme } from '@/lib/themes';
 import type { TemplateKind } from '@livehuddle/templates';
 import { templateTabName } from '@/lib/template-tab-name';
 import type { Participant } from '@/lib/identity';
-import { landTemplateOnTab } from './template-tab-set';
+import { landTemplateOnTab, tabTakesTemplate } from './template-tab-set';
 
 type SetState<T> = Dispatch<SetStateAction<T>>;
 // The mode a chosen template's tab opens in (docs/specs/007-editor/editor-modes.md): Workshop, the one mode.
@@ -65,6 +65,8 @@ export function useTemplateFlow(opts: {
     onLanded,
     markTabLoaded,
   } = opts;
+  // The tabs as the editor holds them when a pick's builders have loaded (chooseTemplate).
+  const tabsNow = useLatest(tabs);
 
   // The visitor name prompt: Join keeps the name typed (or the one they had), Cancel the one they had.
   const confirmIdentity = (name: string) => {
@@ -112,36 +114,32 @@ export function useTemplateFlow(opts: {
     // after this one, in its theme, landed in the same commit so one undo takes the whole pick back.
     const activeTab = tabs.find((t) => t.id === activeId);
     const floors = buildTemplatedFloorTabs(kind, activeTab?.theme ?? theme.id);
+    // Decided before the commit, on the tabs as the editor holds them now (docs/specs/003-system-architecture/
+    // react-state-and-effects.md "A handler decides before it commits"): a collaborator's work that came while the
+    // builders loaded means the pick lands nothing, so it names nothing and nothing follows it. The commit re-checks
+    // the tabs it applies to all the same.
+    if (!tabTakesTemplate(tabsNow.current, activeId)) return;
     // Marked loaded before the commit: an id that never lands (the tab had gained work) is never fetched either way.
     for (const floor of floors) markTabLoaded?.(floor.id);
-    // Re-checked inside the commit (landTemplateOnTab): the tab may have gained a collaborator's
-    // element while the builders loaded, and the scaffold must never replace it.
-    // Flushed, so `didLand` says what the commit did before anything follows from it: a pick that landed nothing
-    // names nothing, frames nothing and selects nothing.
-    let didLand = false;
-    flushSync(() =>
-      commitTabs((ts) => {
-        const next = landTemplateOnTab(ts, activeId, (active) => {
-          didLand = true;
-          // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
-          // tab's name"); a blank one leaves the name as it was.
-          const name = templateTabName(kind);
-          return {
-            ...active,
-            elements,
-            templateChosen: true,
-            ...(name ? { name } : {}),
-            ...overrides,
-            ...(opensIn ? { opensIn } : {}),
-          };
-        });
-        const landed = next.some((t) => t.id === activeId && t.elements === elements);
-        if (!landed || floors.length === 0) return next;
-        const at = next.findIndex((t) => t.id === activeId);
-        return [...next.slice(0, at + 1), ...floors, ...next.slice(at + 1)];
-      }),
-    );
-    if (!didLand) return;
+    commitTabs((ts) => {
+      const next = landTemplateOnTab(ts, activeId, (active) => {
+        // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
+        // tab's name"); a blank one leaves the name as it was.
+        const name = templateTabName(kind);
+        return {
+          ...active,
+          elements,
+          templateChosen: true,
+          ...(name ? { name } : {}),
+          ...overrides,
+          ...(opensIn ? { opensIn } : {}),
+        };
+      });
+      const landed = next.some((t) => t.id === activeId && t.elements === elements);
+      if (!landed || floors.length === 0) return next;
+      const at = next.findIndex((t) => t.id === activeId);
+      return [...next.slice(0, at + 1), ...floors, ...next.slice(at + 1)];
+    });
     // The first tab's template names a document still on a default name ("Untitled Flowchart",
     // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
     if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {

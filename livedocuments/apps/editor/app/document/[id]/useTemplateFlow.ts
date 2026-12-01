@@ -1,11 +1,11 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { flushSync } from 'react-dom';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { getTheme, recolourElementsForTheme } from '@/lib/themes';
 import { withBlankPageThemed, type TemplateKind } from '@livedocuments/templates';
 import { templateTabName } from '@/lib/template-tab-name';
 import type { Participant } from '@/lib/identity';
-import { landTemplateOnTab, templateFollowerTabs } from './template-tab-set';
+import { landTemplateOnTab, tabTakesTemplate, templateFollowerTabs } from './template-tab-set';
 import {
   clearTabExamples,
   keepTabExamples,
@@ -62,6 +62,8 @@ export function useTemplateFlow(opts: {
     putToolDown,
     markTabLoaded,
   } = opts;
+  // The tabs as the editor holds them when a pick's builders have loaded (chooseTemplate).
+  const tabsNow = useLatest(tabs);
 
   // The visitor name prompt: Join keeps the name typed (or the one they had), Cancel the one they had.
   const confirmIdentity = (name: string) => {
@@ -121,36 +123,32 @@ export function useTemplateFlow(opts: {
         elements: markTemplateExamples(recolourElementsForTheme(raw, theme), exampleText),
       };
     });
-    // Re-checked inside the commit (landTemplateOnTab): the tab may have gained a collaborator's
-    // element while the builders loaded, and the scaffold must never replace it.
-    // Flushed, so `didLand` says what the commit did before anything follows from it: a pick that landed nothing
-    // names nothing and selects nothing.
-    let didLand = false;
-    flushSync(() =>
-      commitTabs((ts) =>
-        landTemplateOnTab(ts, activeId, (active) => {
-          didLand = true;
-          const landed: Tab = {
-            ...active,
-            elements,
-            templateChosen: true,
-            // Any template but a blank one names the tab after itself: its own name for the tab, else the
-            // template's title. A blank one leaves the name as it was.
-            ...(first!.name
-              ? { name: first!.name }
-              : (() => {
-                  const name = templateTabName(kind);
-                  return name ? { name } : {};
-                })()),
-            ...overrides,
-          };
-          // A blank infographic's page starts on the theme's default background, as an added page.
-          const themed = withBlankPageThemed(landed, kind, theme);
-          return { landed: themed, followers: templateFollowerTabs(themed, followers, overrides) };
-        }),
-      ),
+    // Decided before the commit, on the tabs as the editor holds them now (docs/specs/003-system-architecture/
+    // react-state-and-effects.md "A handler decides before it commits"): a collaborator's work that came while the
+    // builders loaded means the pick lands nothing, so it names nothing and nothing follows it. The commit re-checks
+    // the tabs it applies to all the same.
+    if (!tabTakesTemplate(tabsNow.current, activeId)) return;
+    commitTabs((ts) =>
+      landTemplateOnTab(ts, activeId, (active) => {
+        const landed: Tab = {
+          ...active,
+          elements,
+          templateChosen: true,
+          // Any template but a blank one names the tab after itself: its own name for the tab, else the
+          // template's title. A blank one leaves the name as it was.
+          ...(first!.name
+            ? { name: first!.name }
+            : (() => {
+                const name = templateTabName(kind);
+                return name ? { name } : {};
+              })()),
+          ...overrides,
+        };
+        // A blank infographic's page starts on the theme's default background, as an added page.
+        const themed = withBlankPageThemed(landed, kind, theme);
+        return { landed: themed, followers: templateFollowerTabs(themed, followers, overrides) };
+      }),
     );
-    if (!didLand) return;
     // The first tab's template names a document still on a default name ("Untitled Flowchart"); a
     // name someone gave it stays.
     if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {

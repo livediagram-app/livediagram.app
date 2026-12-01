@@ -43,6 +43,13 @@ export function insertTabsAfter(tabs: readonly Tab[], afterId: string, followers
   return [...tabs.slice(0, at + 1), ...followers, ...tabs.slice(at + 1)];
 }
 
+// Whether a template picked for the tab `tabId` lands on it: the tab is there and still empty. Read by the pick before
+// it commits, and by the commit again on the tabs it applies to.
+export function tabTakesTemplate(tabs: readonly Tab[], tabId: string): boolean {
+  const target = tabs.find((t) => t.id === tabId);
+  return !!target && target.elements.length === 0 && pagesAwaitTemplate(pagesOf(target));
+}
+
 // `tabs` with the template landed on the tab `tabId` and its later tabs after it. The scaffold
 // REPLACES the tab's elements, and Quick Start only opens on an empty tab, but the builders load
 // asynchronously: a collaborator's element, or a page kind they chose (and the content on it), can arrive in
@@ -53,9 +60,8 @@ export function landTemplateOnTab(
   tabId: string,
   build: (target: Tab) => { landed: Tab; followers: Tab[] },
 ): Tab[] {
-  const target = tabs.find((t) => t.id === tabId);
-  if (!target || target.elements.length > 0 || !pagesAwaitTemplate(pagesOf(target)))
-    return [...tabs];
+  if (!tabTakesTemplate(tabs, tabId)) return [...tabs];
+  const target = tabs.find((t) => t.id === tabId)!;
   const { landed, followers } = build(target);
   return insertTabsAfter(
     tabs.map((t) => (t.id === tabId ? landed : t)),

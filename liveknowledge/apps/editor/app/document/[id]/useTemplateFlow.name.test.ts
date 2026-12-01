@@ -22,29 +22,37 @@ async function pick(kind: TemplateKind, documentName: string, onTab = 't1', gain
       )
     : seen;
   const nameDocument = vi.fn();
-  const { result } = renderHook(() =>
-    useTemplateFlow({
-      activeId: onTab,
-      tabs: seen,
-      selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
-      documentName,
-      nameDocument,
-      getViewportCenter: () => ({ x: 0, y: 0 }),
-      commitTabs: (update) => {
-        tabs = update(tabs);
-      },
-      confirmName: vi.fn(),
-      setSelectedId: vi.fn(),
-      setEditingId: vi.fn(),
-      setSelfParticipant: vi.fn(),
-      setIdentityPromptOpen: vi.fn(),
-      requestFit: vi.fn(),
-      putToolDown: vi.fn(),
-      markTabLoaded: vi.fn(),
-    }),
+  const { result, rerender } = renderHook(
+    ({ shown }: { shown: Tab[] }) =>
+      useTemplateFlow({
+        activeId: onTab,
+        tabs: shown,
+        selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
+        documentName,
+        nameDocument,
+        getViewportCenter: () => ({ x: 0, y: 0 }),
+        commitTabs: (update) => {
+          tabs = update(tabs);
+        },
+        confirmName: vi.fn(),
+        setSelectedId: vi.fn(),
+        setEditingId: vi.fn(),
+        setSelfParticipant: vi.fn(),
+        setIdentityPromptOpen: vi.fn(),
+        requestFit: vi.fn(),
+        putToolDown: vi.fn(),
+        markTabLoaded: vi.fn(),
+      }),
+    { initialProps: { shown: seen } },
   );
+  // The pick starts on the tabs the start saw; by the time its builders have loaded the editor holds `tabs`.
+  let picked: Promise<void> | undefined;
+  act(() => {
+    picked = result.current.chooseTemplate(kind);
+  });
+  rerender({ shown: tabs });
   await act(async () => {
-    await result.current.chooseTemplate(kind);
+    await picked;
   });
   return nameDocument;
 }

@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { flushSync } from 'react-dom';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { Tab } from '@liveplanner/project';
 import type { ItemCreate } from '@liveplanner/items';
 import { track, titleCaseType } from '@/lib/telemetry';
@@ -9,7 +9,7 @@ import type { StarterId } from '@liveplanner/forms';
 import { templateTabName } from '@/lib/template-tab-name';
 import { markPendingStarterRules } from '@/lib/pending-starter-rules';
 import type { Participant } from '@/lib/identity';
-import { landTemplateOnTab, templateFollowerTabs } from './template-tab-set';
+import { landTemplateOnTab, tabTakesTemplate, templateFollowerTabs } from './template-tab-set';
 
 type SetState<T> = Dispatch<SetStateAction<T>>;
 
@@ -69,6 +69,8 @@ export function useTemplateFlow(opts: {
     seedCards,
     startForm,
   } = opts;
+  // The tabs as the editor holds them when a pick's builders have loaded (chooseTemplate).
+  const tabsNow = useLatest(tabs);
 
   // The visitor name prompt: Join keeps the name typed (or the one they had), Cancel the one they had.
   const confirmIdentity = (name: string) => {
@@ -136,40 +138,38 @@ export function useTemplateFlow(opts: {
         ...(def.tab ? { fields: def.tab(ids) } : {}),
       };
     });
+    // Decided before the commit, on the tabs as the editor holds them now (docs/specs/003-system-architecture/
+    // react-state-and-effects.md "A handler decides before it commits"): a collaborator's work that came while the
+    // builders loaded means the pick lands nothing, so it names nothing and nothing follows it. The commit re-checks
+    // the tabs it applies to all the same.
+    if (!tabTakesTemplate(tabsNow.current, activeId)) return;
     // A Plan template's boards bring their card types, every tab's (docs/specs/026-plan/plan-templates.md "Card
     // types a template uses"), before the tabs land.
     bringCardTypes([...elements, ...followers.flatMap((f) => f.elements)]);
     // Re-checked inside the commit (landTemplateOnTab): the tab may have gained a collaborator's
-    // element while the builders loaded, and the scaffold must never replace it. Flushed, so `didLand` says what the
-    // commit did before anything follows from it: a pick that landed nothing names nothing, makes no example cards
-    // and no starter rules.
+    // element while the builders loaded, and the scaffold must never replace it.
     const firstKind = first!.tab?.(ids).kind;
-    let didLand = false;
-    flushSync(() =>
-      commitTabs((ts) =>
-        landTemplateOnTab(ts, activeId, (active) => {
-          didLand = true;
-          const landed: Tab = {
-            ...active,
-            elements,
-            templateChosen: true,
-            // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
-            // tab's name"): its own name for the tab, else for a Board or Sheet template what fills it (the board's
-            // title), else the template's title. A blank one leaves the name as it was.
-            ...(first!.name
-              ? { name: first!.name }
-              : (() => {
-                  const name = templateTabName(kind, { ...active, elements, kind: firstKind });
-                  return name ? { name } : {};
-                })()),
-            ...overrides,
-            ...first!.tab?.(ids),
-          };
-          return { landed, followers: templateFollowerTabs(landed, followers, overrides) };
-        }),
-      ),
+    commitTabs((ts) =>
+      landTemplateOnTab(ts, activeId, (active) => {
+        const landed: Tab = {
+          ...active,
+          elements,
+          templateChosen: true,
+          // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
+          // tab's name"): its own name for the tab, else for a Board or Sheet template what fills it (the board's
+          // title), else the template's title. A blank one leaves the name as it was.
+          ...(first!.name
+            ? { name: first!.name }
+            : (() => {
+                const name = templateTabName(kind, { ...active, elements, kind: firstKind });
+                return name ? { name } : {};
+              })()),
+          ...overrides,
+          ...first!.tab?.(ids),
+        };
+        return { landed, followers: templateFollowerTabs(landed, followers, overrides) };
+      }),
     );
-    if (!didLand) return;
     nameAfterTemplate();
     for (const f of followers) markTabLoaded(f.id);
     // A template on the plan's first tab makes the plan it is: its starter rules, once the editor knows the person may

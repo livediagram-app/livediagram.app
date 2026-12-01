@@ -15,29 +15,37 @@ async function pick(kind: TemplateKind, start: Tab, live: Tab = start) {
   let tabs: Tab[] = [live];
   const nameDocument = vi.fn();
   const appendSlides = vi.fn<(slides: readonly Slide[]) => void>();
-  const { result } = renderHook(() =>
-    useTemplateFlow({
-      activeId: start.id,
-      tabs: [start],
-      selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
-      documentName: 'Untitled Document',
-      nameDocument,
-      getViewportCenter: () => ({ x: 0, y: 0 }),
-      commitTabs: (update) => {
-        tabs = update(tabs);
-      },
-      confirmName: vi.fn(),
-      setSelectedId: vi.fn(),
-      setEditingId: vi.fn(),
-      setSelfParticipant: vi.fn(),
-      setIdentityPromptOpen: vi.fn(),
-      requestFit: vi.fn(),
-      putToolDown: vi.fn(),
-      appendSlides,
-    }),
+  const { result, rerender } = renderHook(
+    ({ shown }: { shown: Tab[] }) =>
+      useTemplateFlow({
+        activeId: start.id,
+        tabs: shown,
+        selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
+        documentName: 'Untitled Document',
+        nameDocument,
+        getViewportCenter: () => ({ x: 0, y: 0 }),
+        commitTabs: (update) => {
+          tabs = update(tabs);
+        },
+        confirmName: vi.fn(),
+        setSelectedId: vi.fn(),
+        setEditingId: vi.fn(),
+        setSelfParticipant: vi.fn(),
+        setIdentityPromptOpen: vi.fn(),
+        requestFit: vi.fn(),
+        putToolDown: vi.fn(),
+        appendSlides,
+      }),
+    { initialProps: { shown: [start] } },
   );
+  // The pick starts on the tabs the start saw; by the time its builders have loaded the editor holds `tabs`.
+  let picked: Promise<void> | undefined;
+  act(() => {
+    picked = result.current.chooseTemplate(kind);
+  });
+  rerender({ shown: tabs });
   await act(async () => {
-    await result.current.chooseTemplate(kind);
+    await picked;
   });
   return { appendSlides, nameDocument, tab: tabs[0]! };
 }

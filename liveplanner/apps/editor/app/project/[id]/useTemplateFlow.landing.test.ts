@@ -24,32 +24,40 @@ async function pick(live: Tab) {
   const seedCards = vi.fn();
   const nameProject = vi.fn();
   const markTabLoaded = vi.fn();
-  const { result } = renderHook(() =>
-    useTemplateFlow({
-      activeId: empty.id,
-      tabs: [empty],
-      selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
-      projectName: 'Untitled Plan',
-      nameProject,
-      getViewportCenter: () => ({ x: 0, y: 0 }),
-      commitTabs: (update) => {
-        tabs = update(tabs);
-      },
-      confirmName: vi.fn(),
-      setSelectedId: vi.fn(),
-      setEditingId: vi.fn(),
-      setSelfParticipant: vi.fn(),
-      setIdentityPromptOpen: vi.fn(),
-      requestFit: vi.fn(),
-      returnToHand: vi.fn(),
-      markTabLoaded,
-      bringCardTypes: vi.fn(),
-      seedCards,
-      startForm: vi.fn(),
-    }),
+  const { result, rerender } = renderHook(
+    ({ shown }: { shown: Tab[] }) =>
+      useTemplateFlow({
+        activeId: empty.id,
+        tabs: shown,
+        selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
+        projectName: 'Untitled Plan',
+        nameProject,
+        getViewportCenter: () => ({ x: 0, y: 0 }),
+        commitTabs: (update) => {
+          tabs = update(tabs);
+        },
+        confirmName: vi.fn(),
+        setSelectedId: vi.fn(),
+        setEditingId: vi.fn(),
+        setSelfParticipant: vi.fn(),
+        setIdentityPromptOpen: vi.fn(),
+        requestFit: vi.fn(),
+        returnToHand: vi.fn(),
+        markTabLoaded,
+        bringCardTypes: vi.fn(),
+        seedCards,
+        startForm: vi.fn(),
+      }),
+    { initialProps: { shown: [empty] } },
   );
+  // The pick starts on the tabs the start saw; by the time its builders have loaded the editor holds `tabs`.
+  let picked: Promise<void> | undefined;
+  act(() => {
+    picked = result.current.chooseTemplate('kanban');
+  });
+  rerender({ shown: tabs });
   await act(async () => {
-    await result.current.chooseTemplate('kanban');
+    await picked;
   });
   return { tabs, seedCards, nameProject, markTabLoaded };
 }
