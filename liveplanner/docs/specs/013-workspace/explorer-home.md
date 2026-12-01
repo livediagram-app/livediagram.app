@@ -1,6 +1,6 @@
 # Explorer Home
 
-**Moved to liveworkspace's index (October 2026).** liveplanner's own Home (Most Used and Recent with its Within reach set, then What Happened, read from `/api/home`) is gone. `/explorer` and `/explorer/home` render the shared Explorer's Home view: the hero, New (the four plans made most recently in this app, newest first, mine and my teams', made by AI ones included, wearing Made by AI; hidden while there are none: [One Explorer "New, on Home"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#new-on-home)), Most Used and Recent (Most Used: up to eight items you opened in the last 14 days, the most opened first, then Recent: up to eight of your most recently opened, no item in more than one of New, Most Used and Recent, from every app, four across in two rows on a desktop and one strip of up to eight on a phone, each with a line such as "Opened 12 times" or "Opened 2 hours ago") and Shared With You Recently, read from the index.
+**Moved to liveworkspace's index (October 2026).** liveplanner's own Home (Most Used and Recent with its Within reach set, then What Happened, read from `/api/home`) is gone. `/explorer` and `/explorer/home` render the shared Explorer's Home view: the hero, then a dashboard ([One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)): **Continue** (the item you last opened or made, large) and **Pinned** (up to six pins, from Pin to Home in any item's menu) side by side, then four movable widgets, **Recent**, **Inbox**, **Live Now** and **Most Used**, arranged with **Edit Layout** and saved to your account (a guest's, to this browser). Each item shows once. Home has no timeline, no New section, no Spaces panel and no Shared With You Recently, read from the index.
 
 ## The hero
 
@@ -55,8 +55,7 @@ and Home takes the ordinary page header (the title "Home" and its Help link), so
 ## What Happened (retired)
 
 Home's What Happened section, what other people did to the items the person could open, is retired with the
-Timeline (November 2026, [History](history.md)). Home ends with Shared With You Recently; what happened to one item
-is its History.
+Timeline (November 2026, [History](history.md)): what happened to one item is its History.
 
 Telemetry, through the Explorer's `onHome` prop (the workbench frame's `app/embed/workbench/ExplorerHost.tsx`):
 `Home·Loaded·Retry` (a failed read of Home tried again) and `Home·Selected·MostUsed` / `Recent` / `SeeMore` (a card

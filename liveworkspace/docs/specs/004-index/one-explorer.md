@@ -352,10 +352,15 @@ The top row's right panel: up to six items the person chose (`PINS_MAX`), in the
 
 ##### The movable widgets
 
-Recent, Inbox, Live Now and Most Used, each a panel (`HomeSection` with `panel`) in the main or side column. Each
-has a wide look (in the main column, or one column from 40rem) and a narrow one (in the side column, or a phone).
+Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or side column. Each has a wide look
+(in the main column, or one column from 40rem) and a narrow one (in the side column, or a phone).
 
-- **Recent.** What the person opened or made lately and no section above shows, newest first, up to 24.
+- **Heights.** The two columns end level: the last widget in each column stretches to meet the other. A list widget
+  beside Recent keeps the height of its full list (`home/rows.ts`) whatever it is left with, so Recent's size never
+  depends on what the lists above it took (Recent fits to its height, and they fill after it).
+
+- **Recent.** What the person opened or made lately and no section above shows, newest first, up to 24. It takes
+  only the items it has room to show, so the widgets after it get the rest.
   - Wide: app filter chips (All, then one chip per app with items here, each the app's prism mark and its logotype,
     "live" in the app's colour, with how many) over a grid of preview cards (the card grid's columns), showing only
     the whole rows that fit the panel's height. Each card is the item's preview, its name, "Opened 2 hours ago · My
@@ -375,8 +380,9 @@ has a wide look (in the main column, or one column from 40rem) and a narrow one 
   - Each row: thumbnail, name (the app's mark before it), and who: the people in its call now ("Sam, Jo and Alex in
     the call", with **Join** opening the call), or who edited it last and when ("Alex edited 8 min ago", their face).
   - Narrow: a list. Wide: a two-column grid.
-  - At most twelve (`LIVE_NOW_MAX`). With none left after the sections above: "Nothing else edited in the last 10
-    minutes." A footer names the spaces it looks across.
+  - Narrow: up to four rows; wide: up to eight (the index answers at most twelve, `LIVE_NOW_MAX`). With none left
+    after the sections above: "Nothing else edited in the last 10 minutes." A footer names the spaces it looks
+    across.
   - Only what the person may see: their own space and the teams they are in (never an item reached only through a
     link, never another person's); the app filter applies.
 - **Most Used.** The items opened most over the last 14 days and not shown above, ranked, each with its day chart
@@ -391,8 +397,8 @@ has a wide look (in the main column, or one column from 40rem) and a narrow one 
 - Each widget shows a grip and its buttons: **Move Up**, **Move Down**, and **Move to Main** or **Move to Side** (by
   keyboard and touch, each a real button with its name and tooltip). Dragging a widget by its grip moves it within
   its column or to the other one, the others sliding aside to show where it lands (a pointer drag; under reduced
-  motion nothing slides). Only the dragged panel and the drop marker move while dragging; the widgets re-render on
-  drop, not per pointer move.
+  motion nothing slides). Only the dragged panel moves per pointer move; the widgets re-render only when the drop
+  place changes, and on drop.
 - **Done** saves; **Reset** puts the default back (main: Recent; side: Inbox, Live Now, Most Used); Escape leaves
   without saving.
 - A column may be emptied; the other then takes the full width. Continue and Pinned never move.
@@ -515,7 +521,7 @@ Three groups, the same in every app's Explorer and on liveworkspace.app (`explor
   then the host's own rows (liveworkspace.app's Offline link, below). (Its Timeline row and New count were retired
   in November 2026; an old `/explorer/timeline` address opens Home.)
 - **No member counts.** A team's row carries no count of its members (Work Tracker 1554). Home's Spaces and the
-  team's People tab still say how many are in it.
+  team's People tab still says how many are in it.
 
 **A space opens and folds only when the person does it** (owner 2026-11-24, Work Tracker 1420: spaces opened on
 their own, so the sidebar changed shape unasked and a space folded away came back open). A space's row (My Work,
@@ -1258,7 +1264,7 @@ The page's code (header, tabs, People) loads with the team's view, its Audit Log
 Explorer's first load carries neither.
 
 **What it loads.** The page asks accounts for the person's teams once as it opens (`GET /api/account/teams`, one
-request, as before): Home's member counts, the Invites row and its badge, and the team list itself, which
+request, as before): the Invites row and its badge, Live Now's footer, and the team list itself, which
 is fresher than the token's claim. A team's members and its join link are read only when its view opens (`GET
 /api/account/teams/:id/members`), and again after a change there. The editor's panel asks nothing about teams until
 its team's Members dialog opens. A change is shown at once: a team made, joined, renamed, left or deleted is laid
