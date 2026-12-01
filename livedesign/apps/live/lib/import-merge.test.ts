@@ -30,6 +30,23 @@ describe('mergeImportedTab', () => {
     expect(mergeImportedTab(tab({ finish: 'sketch' }), tab()).finish).toBe('sketch');
   });
 
+  it("carries the tab's Custom Colours, its new page background and a legacy page orientation", () => {
+    const newPageBackground: Tab['newPageBackground'] = {
+      fill: { kind: 'solid', color: '#fef3c7' },
+    };
+    const out = mergeImportedTab(
+      tab({ customColours: ['#000000'] }),
+      tab({ customColours: ['#123456'], newPageBackground, pageOrientation: 'landscape' }),
+    );
+    expect(out.customColours).toEqual(['#123456']);
+    expect(out.newPageBackground).toEqual(newPageBackground);
+    expect(out.pageOrientation).toBe('landscape');
+    // A file without them leaves the receiving tab's own.
+    expect(mergeImportedTab(tab({ customColours: ['#000000'] }), tab()).customColours).toEqual([
+      '#000000',
+    ]);
+  });
+
   // docs/specs/011-theme/canvas-and-theme-dialog.md "Element colours": the tab's choice comes with it.
   it("carries the tab's Element Colours choice", () => {
     expect(mergeImportedTab(tab(), tab({ keepElementColours: true })).keepElementColours).toBe(
