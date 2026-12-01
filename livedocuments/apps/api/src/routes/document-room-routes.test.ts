@@ -95,6 +95,15 @@ async function upgrade(env: Env, path: string) {
 }
 
 describe('WebSocket upgrade', () => {
+  // docs/specs/013-workspace/trash.md: a document in the Trash is answered 410 on every door, its room's among them.
+  it('answers 410 document_trashed, never reaching the room, for a grant on a document in the Trash', async () => {
+    const { env, seen } = roomEnv();
+    const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit', trashed: true });
+    const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
+    expect(res?.status).toBe(410);
+    expect(seen).toHaveLength(0);
+  });
+
   it("admits an owner's grant as an editor, overwriting every spoofed trust header", async () => {
     const { env, seen } = roomEnv();
     const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit', owner: 'user_o', team: 't1' });
@@ -213,6 +222,20 @@ describe('WebSocket upgrade', () => {
 });
 
 describe('POST room-ticket', () => {
+  it('answers 410 document_trashed, and no ticket, for a document its grant says is in the Trash', async () => {
+    const { env } = roomEnv();
+    const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit', trashed: true });
+    const res = await handleDocumentRoomRoutes(
+      makeTestRouteContext('POST', '/api/documents/p1/room-ticket', {
+        env,
+        headers: { [INDEX_GRANT_HEADER]: t },
+        grant: null,
+      }),
+    );
+    expect(res?.status).toBe(410);
+    expect(await res!.json()).toEqual({ error: 'document_trashed' });
+  });
+
   it('answers the grant the editor sent as the ticket', async () => {
     const { env } = roomEnv();
     const t = grantFor({ item: 'p1', sub: 'user_a', level: 'edit' });

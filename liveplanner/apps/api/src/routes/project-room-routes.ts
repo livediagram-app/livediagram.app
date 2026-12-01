@@ -11,7 +11,7 @@ import {
 import { adderKeyFor } from '../adder-key';
 import { noteTokenRoom, noteWorkbenchRoom } from '../auth/workbench-session';
 import { linkCodeOf, indexService } from '../index-service';
-import { badRequest, forbidden, json, notFound, PUT_AWAY_ANSWERS } from '../responses';
+import { badRequest, projectTrashed, forbidden, json, notFound, PUT_AWAY_ANSWERS } from '../responses';
 import {
   openRoomTicket,
   requestedRoomCap,
@@ -66,6 +66,8 @@ export async function handleProjectRoomRoutes(ctx: RouteContext): Promise<Respon
       PUT_AWAY_ANSWERS,
     );
     if (away) return away;
+    // In the Trash (trash.md): its owner's and team's grant says so, and no ticket is minted on it.
+    if (grant.trashed) return projectTrashed();
     if (await isCommunityCode(env, id, grant.shareCode)) return forbidden('community_link');
     const workbench = ctx.workbench ?? null;
     // The caller's own level, and the level the ticket admits at: view for a view-only ticket.
@@ -125,6 +127,8 @@ export async function handleProjectRoomRoutes(ctx: RouteContext): Promise<Respon
     const opened = await openRoomTicket(indexService, env, url.searchParams.get('t'), id);
     if (!opened) return forbidden();
     const { claims, workbench, token } = opened;
+    // A ticket on an item in the Trash never reaches its room.
+    if (claims.trashed) return projectTrashed();
     const role: AccessLevel = roomTicketLevel(opened);
     const person = linkCodeOf(claims.sub) ? null : claims.sub;
     // The share code a session came in by, from the grant the index signed (its `link` claim, set for a person who
