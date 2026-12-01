@@ -10,7 +10,14 @@ import {
 } from '@livedocuments/api-schema';
 import { noteTokenRoom, noteWorkbenchRoom } from '../auth/workbench-session';
 import { indexService, linkCodeOf } from '../index-service';
-import { badRequest, forbidden, json, notFound, PUT_AWAY_ANSWERS } from '../responses';
+import {
+  badRequest,
+  documentTrashed,
+  forbidden,
+  json,
+  notFound,
+  PUT_AWAY_ANSWERS,
+} from '../responses';
 import {
   openRoomTicket,
   requestedRoomCap,
@@ -68,6 +75,9 @@ export async function handleDocumentRoomRoutes(ctx: RouteContext): Promise<Respo
       PUT_AWAY_ANSWERS,
     );
     if (away) return away;
+    // A document in the Trash admits nobody to its room (docs/specs/013-workspace/trash.md): its owner and team,
+    // whom the index still grants, are answered 410 and get no ticket.
+    if (grant.trashed) return documentTrashed();
     if (await isCommunityCode(env, id, grant.shareCode)) return forbidden('community_link');
     const workbench = ctx.workbench ?? null;
     // The API token minting it (an MCP server's live view, a CLI), outside a workbench session (whose pairing closes
@@ -121,6 +131,7 @@ export async function handleDocumentRoomRoutes(ctx: RouteContext): Promise<Respo
     const opened = await openRoomTicket(indexService, env, url.searchParams.get('t'), id);
     if (!opened) return forbidden();
     const { claims, workbench, token } = opened;
+    if (claims.trashed) return documentTrashed();
     const role: AccessLevel = roomTicketLevel(opened);
     const person = linkCodeOf(claims.sub) ? null : claims.sub;
     // The share code a session came in by, from the grant the index signed (its `link` claim, set for a person who
