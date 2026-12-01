@@ -55,4 +55,24 @@ describe('InlineRenameInput', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(onCommit).toHaveBeenCalledWith('Q4 Plans');
   });
+
+  // docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+  it('leaves Enter and Escape to an input method that is composing a word', () => {
+    const onCommit = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <InlineRenameInput
+        initial="Layer"
+        ariaLabel="Rename Layer"
+        onCommit={onCommit}
+        onCancel={onCancel}
+      />,
+    );
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Rename Layer' });
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+    fireEvent.keyDown(field, { key: 'Escape', isComposing: true });
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+  });
 });
