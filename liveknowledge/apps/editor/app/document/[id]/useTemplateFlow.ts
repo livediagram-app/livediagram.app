@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { flushSync } from 'react-dom';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { getTheme, recolourElementsForTheme } from '@/lib/themes';
 import { withBlankPageThemed, type TemplateKind } from '@liveknowledge/templates';
@@ -91,12 +92,6 @@ export function useTemplateFlow(opts: {
       templateExampleText,
       untitledNameForTemplate,
     } = await import('@/lib/template-builders');
-    // The first tab's template names a document still on a default name ("Untitled Flowchart"); a
-    // name someone gave it stays.
-    if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
-      const named = untitledNameForTemplate(kind);
-      if (named !== documentName) nameDocument(named);
-    }
     const centre = getViewportCenter();
     // A template may make several tabs: the first lands here.
     const [first, ...rest] = templateTabs(kind);
@@ -128,27 +123,40 @@ export function useTemplateFlow(opts: {
     });
     // Re-checked inside the commit (landTemplateOnTab): the tab may have gained a collaborator's
     // element while the builders loaded, and the scaffold must never replace it.
-    commitTabs((ts) =>
-      landTemplateOnTab(ts, activeId, (active) => {
-        const landed: Tab = {
-          ...active,
-          elements,
-          templateChosen: true,
-          // Any template but a blank one names the tab after itself: its own name for the tab, else the
-          // template's title. A blank one leaves the name as it was.
-          ...(first!.name
-            ? { name: first!.name }
-            : (() => {
-                const name = templateTabName(kind);
-                return name ? { name } : {};
-              })()),
-          ...overrides,
-        };
-        // A blank infographic's page starts on the theme's default background, as an added page.
-        const themed = withBlankPageThemed(landed, kind, theme);
-        return { landed: themed, followers: templateFollowerTabs(themed, followers, overrides) };
-      }),
+    // Flushed, so `didLand` says what the commit did before anything follows from it: a pick that landed nothing
+    // names nothing and selects nothing.
+    let didLand = false;
+    flushSync(() =>
+      commitTabs((ts) =>
+        landTemplateOnTab(ts, activeId, (active) => {
+          didLand = true;
+          const landed: Tab = {
+            ...active,
+            elements,
+            templateChosen: true,
+            // Any template but a blank one names the tab after itself: its own name for the tab, else the
+            // template's title. A blank one leaves the name as it was.
+            ...(first!.name
+              ? { name: first!.name }
+              : (() => {
+                  const name = templateTabName(kind);
+                  return name ? { name } : {};
+                })()),
+            ...overrides,
+          };
+          // A blank infographic's page starts on the theme's default background, as an added page.
+          const themed = withBlankPageThemed(landed, kind, theme);
+          return { landed: themed, followers: templateFollowerTabs(themed, followers, overrides) };
+        }),
+      ),
     );
+    if (!didLand) return;
+    // The first tab's template names a document still on a default name ("Untitled Flowchart"); a
+    // name someone gave it stays.
+    if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
+      const named = untitledNameForTemplate(kind);
+      if (named !== documentName) nameDocument(named);
+    }
     for (const f of followers) markTabLoaded(f.id);
     // The scaffold replaced the tab's content, so frame it. Blank leaves the view where it is.
     // It also turns the tab into one with content, which opens on Select: a pen picked up for the empty tab is

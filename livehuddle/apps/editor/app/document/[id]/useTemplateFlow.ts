@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { flushSync } from 'react-dom';
 import type { EditorMode, Tab } from '@livehuddle/document';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { getTheme, recolourElementsForTheme } from '@/lib/themes';
@@ -97,12 +98,6 @@ export function useTemplateFlow(opts: {
       isDefaultDocumentName,
       untitledNameForTemplate,
     } = await import('@/lib/template-builders');
-    // The first tab's template names a document still on a default name ("Untitled Flowchart",
-    // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
-    if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
-      const named = untitledNameForTemplate(kind);
-      if (named !== documentName) nameDocument(named);
-    }
     const centre = getViewportCenter();
     const rawElements = buildTemplate(kind, centre.x, centre.y);
     // Painted in the tab's own theme: a start picks no theme, so the template lands in the colours the tab already
@@ -121,25 +116,38 @@ export function useTemplateFlow(opts: {
     for (const floor of floors) markTabLoaded?.(floor.id);
     // Re-checked inside the commit (landTemplateOnTab): the tab may have gained a collaborator's
     // element while the builders loaded, and the scaffold must never replace it.
-    commitTabs((ts) => {
-      const next = landTemplateOnTab(ts, activeId, (active) => {
-        // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
-        // tab's name"); a blank one leaves the name as it was.
-        const name = templateTabName(kind);
-        return {
-          ...active,
-          elements,
-          templateChosen: true,
-          ...(name ? { name } : {}),
-          ...overrides,
-          ...(opensIn ? { opensIn } : {}),
-        };
-      });
-      const landed = next.some((t) => t.id === activeId && t.elements === elements);
-      if (!landed || floors.length === 0) return next;
-      const at = next.findIndex((t) => t.id === activeId);
-      return [...next.slice(0, at + 1), ...floors, ...next.slice(at + 1)];
-    });
+    // Flushed, so `didLand` says what the commit did before anything follows from it: a pick that landed nothing
+    // names nothing, frames nothing and selects nothing.
+    let didLand = false;
+    flushSync(() =>
+      commitTabs((ts) => {
+        const next = landTemplateOnTab(ts, activeId, (active) => {
+          didLand = true;
+          // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
+          // tab's name"); a blank one leaves the name as it was.
+          const name = templateTabName(kind);
+          return {
+            ...active,
+            elements,
+            templateChosen: true,
+            ...(name ? { name } : {}),
+            ...overrides,
+            ...(opensIn ? { opensIn } : {}),
+          };
+        });
+        const landed = next.some((t) => t.id === activeId && t.elements === elements);
+        if (!landed || floors.length === 0) return next;
+        const at = next.findIndex((t) => t.id === activeId);
+        return [...next.slice(0, at + 1), ...floors, ...next.slice(at + 1)];
+      }),
+    );
+    if (!didLand) return;
+    // The first tab's template names a document still on a default name ("Untitled Flowchart",
+    // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
+    if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
+      const named = untitledNameForTemplate(kind);
+      if (named !== documentName) nameDocument(named);
+    }
     // The scaffold replaced the tab's content, so frame it. Blank leaves the view where it is: its one element is the
     // Avatar Pad a little below the middle (docs/specs/009-elements/avatar-pad.md "Every Space and blank tab has one"),
     // a tab still blank, so the tool in hand stays and nothing opens walking.

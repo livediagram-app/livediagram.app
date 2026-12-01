@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { flushSync } from 'react-dom';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { getTheme, recolourElementsForTheme } from '@/lib/themes';
 import type { TemplateKind } from '@livedesign/templates';
@@ -92,12 +93,6 @@ export function useTemplateFlow(opts: {
       isDefaultDesignName,
       untitledNameForTemplate,
     } = await import('@/lib/template-builders');
-    // The first tab's template names a design still on a default name ("Untitled Flowchart"); a
-    // name someone gave it stays.
-    if (tabs[0]?.id === activeId && isDefaultDesignName(designName)) {
-      const named = untitledNameForTemplate(kind);
-      if (named !== designName) nameDesign(named);
-    }
     const centre = getViewportCenter();
     // A template may make several tabs: the first lands here.
     const [first, ...rest] = templateTabs(kind);
@@ -129,25 +124,38 @@ export function useTemplateFlow(opts: {
     });
     // Re-checked inside the commit (landTemplateOnTab): the tab may have gained a collaborator's
     // element while the builders loaded, and the scaffold must never replace it.
-    commitTabs((ts) =>
-      landTemplateOnTab(ts, activeId, (active) => {
-        const landed: Tab = {
-          ...active,
-          elements,
-          templateChosen: true,
-          // Any template but a blank one names the tab after itself: its own name for the tab, else the
-          // template's title. A blank one leaves the name as it was.
-          ...(first!.name
-            ? { name: first!.name }
-            : (() => {
-                const name = templateTabName(kind);
-                return name ? { name } : {};
-              })()),
-          ...overrides,
-        };
-        return { landed, followers: templateFollowerTabs(landed, followers, overrides) };
-      }),
+    // Flushed, so `didLand` says what the commit did before anything follows from it: a pick that landed nothing
+    // names nothing and selects nothing.
+    let didLand = false;
+    flushSync(() =>
+      commitTabs((ts) =>
+        landTemplateOnTab(ts, activeId, (active) => {
+          didLand = true;
+          const landed: Tab = {
+            ...active,
+            elements,
+            templateChosen: true,
+            // Any template but a blank one names the tab after itself: its own name for the tab, else the
+            // template's title. A blank one leaves the name as it was.
+            ...(first!.name
+              ? { name: first!.name }
+              : (() => {
+                  const name = templateTabName(kind);
+                  return name ? { name } : {};
+                })()),
+            ...overrides,
+          };
+          return { landed, followers: templateFollowerTabs(landed, followers, overrides) };
+        }),
+      ),
     );
+    if (!didLand) return;
+    // The first tab's template names a design still on a default name ("Untitled Flowchart"); a
+    // name someone gave it stays.
+    if (tabs[0]?.id === activeId && isDefaultDesignName(designName)) {
+      const named = untitledNameForTemplate(kind);
+      if (named !== designName) nameDesign(named);
+    }
     for (const f of followers) markTabLoaded(f.id);
     // Photo Edit opens on its sample, set once its files are stored (usePhotoEditSample).
     if (kind === 'photo-edit') askForPhotoEditSample(activeId);

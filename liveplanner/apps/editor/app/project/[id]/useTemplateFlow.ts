@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { flushSync } from 'react-dom';
 import type { Tab } from '@liveplanner/project';
 import type { ItemCreate } from '@liveplanner/items';
 import { track, titleCaseType } from '@/lib/telemetry';
@@ -100,12 +101,14 @@ export function useTemplateFlow(opts: {
     } = await import('@/lib/template-builders');
     // The first tab's template names a project still on a default name ("Untitled Flowchart",
     // docs/specs/007-editor/templates-by-mode.md "The project's name"); a name someone gave it stays.
-    if (tabs[0]?.id === activeId && isDefaultProjectName(projectName)) {
+    const nameAfterTemplate = () => {
+      if (tabs[0]?.id !== activeId || !isDefaultProjectName(projectName)) return;
       const named = untitledNameForTemplate(kind);
       if (named !== projectName) nameProject(named);
-    }
+    };
     // A form template: the tab becomes its form, its board or sheet made as Start Planning makes them.
     if (isFormTemplateKind(kind) && startForm) {
+      nameAfterTemplate();
       startForm(formTemplateStarter(kind));
       return;
     }
@@ -137,29 +140,37 @@ export function useTemplateFlow(opts: {
     // types a template uses"), before the tabs land.
     bringCardTypes([...elements, ...followers.flatMap((f) => f.elements)]);
     // Re-checked inside the commit (landTemplateOnTab): the tab may have gained a collaborator's
-    // element while the builders loaded, and the scaffold must never replace it.
+    // element while the builders loaded, and the scaffold must never replace it. Flushed, so `didLand` says what the
+    // commit did before anything follows from it: a pick that landed nothing names nothing, makes no example cards
+    // and no starter rules.
     const firstKind = first!.tab?.(ids).kind;
-    commitTabs((ts) =>
-      landTemplateOnTab(ts, activeId, (active) => {
-        const landed: Tab = {
-          ...active,
-          elements,
-          templateChosen: true,
-          // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
-          // tab's name"): its own name for the tab, else for a Board or Sheet template what fills it (the board's
-          // title), else the template's title. A blank one leaves the name as it was.
-          ...(first!.name
-            ? { name: first!.name }
-            : (() => {
-                const name = templateTabName(kind, { ...active, elements, kind: firstKind });
-                return name ? { name } : {};
-              })()),
-          ...overrides,
-          ...first!.tab?.(ids),
-        };
-        return { landed, followers: templateFollowerTabs(landed, followers, overrides) };
-      }),
+    let didLand = false;
+    flushSync(() =>
+      commitTabs((ts) =>
+        landTemplateOnTab(ts, activeId, (active) => {
+          didLand = true;
+          const landed: Tab = {
+            ...active,
+            elements,
+            templateChosen: true,
+            // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
+            // tab's name"): its own name for the tab, else for a Board or Sheet template what fills it (the board's
+            // title), else the template's title. A blank one leaves the name as it was.
+            ...(first!.name
+              ? { name: first!.name }
+              : (() => {
+                  const name = templateTabName(kind, { ...active, elements, kind: firstKind });
+                  return name ? { name } : {};
+                })()),
+            ...overrides,
+            ...first!.tab?.(ids),
+          };
+          return { landed, followers: templateFollowerTabs(landed, followers, overrides) };
+        }),
+      ),
     );
+    if (!didLand) return;
+    nameAfterTemplate();
     for (const f of followers) markTabLoaded(f.id);
     // A template on the plan's first tab makes the plan it is: its starter rules, once the editor knows the person may
     // (docs/specs/026-plan/plan-templates.md "Starter rules"; lib/pending-starter-rules.ts).

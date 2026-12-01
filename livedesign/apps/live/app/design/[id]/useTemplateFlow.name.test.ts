@@ -10,16 +10,22 @@ vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) =
 // A template picked on the first tab names a design still on a default name after itself; a name someone
 // gave it, or a later tab's template, never does.
 
-async function pick(kind: TemplateKind, designName: string, onTab = 't1') {
-  let tabs: Tab[] = [
+// `gained`: the first tab had a collaborator's element by the time the commit ran (the start saw it empty).
+async function pick(kind: TemplateKind, designName: string, onTab = 't1', gained = false) {
+  const seen: Tab[] = [
     { id: 't1', name: 'Tab 1', elements: [] },
     { id: 't2', name: 'Tab 2', elements: [] },
   ];
+  let tabs: Tab[] = gained
+    ? seen.map((t, i) =>
+        i === 0 ? { ...t, elements: [{ id: 'theirs', type: 'shape' }] as Tab['elements'] } : t,
+      )
+    : seen;
   const nameDesign = vi.fn();
   const { result } = renderHook(() =>
     useTemplateFlow({
       activeId: onTab,
-      tabs,
+      tabs: seen,
       selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
       designName,
       nameDesign,
@@ -52,6 +58,10 @@ describe('chooseTemplate names the design', () => {
     expect(await pick('wireframe-website', 'Untitled Mobile App Wireframe')).toHaveBeenCalledWith(
       'Untitled Website Wireframe',
     );
+  });
+
+  it('names nothing when the template landed nothing (the tab gained work while it loaded)', async () => {
+    expect(await pick('logo-design', 'Untitled design', 't1', true)).not.toHaveBeenCalled();
   });
 
   it('keeps a name someone gave it', async () => {

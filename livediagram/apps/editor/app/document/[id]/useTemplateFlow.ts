@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { flushSync } from 'react-dom';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { getTheme, recolourElementsForTheme } from '@/lib/themes';
 import type { TemplateKind } from '@livediagram/templates';
@@ -107,12 +108,6 @@ export function useTemplateFlow(opts: {
       templateExampleText,
       untitledNameForTemplate,
     } = await import('@/lib/template-builders');
-    // The first tab's template names a document still on a default name ("Untitled Flowchart",
-    // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
-    if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
-      const named = untitledNameForTemplate(kind);
-      if (named !== documentName) nameDocument(named);
-    }
     const centre = getViewportCenter();
     const rawElements = buildTemplate(kind, centre.x, centre.y);
     // Painted in the tab's own theme: a start picks no theme, so the template lands in the colours the tab already
@@ -131,22 +126,35 @@ export function useTemplateFlow(opts: {
     const overrides = templateCanvasOverrides(kind);
     const opensIn = templateOpensIn(overrides);
     // Re-checked inside the commit (landTemplateOnTab): the tab may have gained a collaborator's
-    // element while the builders loaded, and the scaffold must never replace it.
-    commitTabs((ts) =>
-      landTemplateOnTab(ts, activeId, (active) => {
-        // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
-        // tab's name"); a blank one leaves the name as it was.
-        const name = templateTabName(kind);
-        return {
-          ...active,
-          elements,
-          templateChosen: true,
-          ...(name ? { name } : {}),
-          ...overrides,
-          ...(opensIn ? { opensIn } : {}),
-        };
-      }),
+    // element while the builders loaded, and the scaffold must never replace it. Flushed, so `didLand` says what the
+    // commit did before anything follows from it: a pick that landed nothing names nothing, seeds no slides and
+    // selects nothing.
+    let didLand = false;
+    flushSync(() =>
+      commitTabs((ts) =>
+        landTemplateOnTab(ts, activeId, (active) => {
+          didLand = true;
+          // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
+          // tab's name"); a blank one leaves the name as it was.
+          const name = templateTabName(kind);
+          return {
+            ...active,
+            elements,
+            templateChosen: true,
+            ...(name ? { name } : {}),
+            ...overrides,
+            ...(opensIn ? { opensIn } : {}),
+          };
+        }),
+      ),
     );
+    if (!didLand) return;
+    // The first tab's template names a document still on a default name ("Untitled Flowchart",
+    // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
+    if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
+      const named = untitledNameForTemplate(kind);
+      if (named !== documentName) nameDocument(named);
+    }
     // A presented template runs as slides in its talk order, after whatever the deck already shows
     // (docs/specs/012-collaboration/presentation-mode.md "Decks a template seeds").
     if (activeTab) {
