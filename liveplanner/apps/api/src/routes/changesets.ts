@@ -5,6 +5,8 @@
 //   GET  /api/projects/<id>/changesets/<changesetId>         one, with its result lines
 //   POST /api/projects/<id>/changesets/<changesetId>/revert  its inverse, as a new changeset
 
+import { AGENT_HEADERS } from '../changesets/front-door';
+import { agentCommentStampOf } from '@liveworkspace/index-app';
 import {
   CHANGESET_LIST_DEFAULT,
   CHANGESET_LIST_MAX,
@@ -92,6 +94,7 @@ async function handleSubmit(
     dryRun: ctx.url.searchParams.get('dryRun') === '1',
     author,
     tokenId: ctx.token?.id ?? null,
+    agentComments: agentCommentStampOf(ctx.request, ctx.token, AGENT_HEADERS),
     frontDoor: frontDoorOf(ctx.request),
     scope: grantOn(ctx, project.id)?.tabScope ?? null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),

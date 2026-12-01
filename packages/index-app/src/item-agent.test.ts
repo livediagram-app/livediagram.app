@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM_AGENT_NAME_MAX } from '@liveworkspace/index-client';
-import { itemAgentOf } from './item-agent';
+import { agentCommentStampOf, itemAgentOf } from './item-agent';
 
 // liveworkspace/docs/specs/004-index/one-explorer-contracts.md "The event log" (Work Tracker 1381).
 const HEADERS = { client: 'X-Liveplanner-Client' };
@@ -56,5 +56,17 @@ describe('itemAgentOf', () => {
       itemAgentOf(request({ 'X-Liveplanner-Client': 'cli' }), { name: ' ' }, HEADERS)?.name,
     ).toBe('CLI');
     expect(itemAgentOf(request(), { name: null }, HEADERS)?.name).toBe('API Token');
+  });
+});
+
+// liveworkspace/docs/specs/004-index/inbox-reading.md "AI comments": a changeset's new comment is stamped as a
+// comment route stamps one.
+describe('agentCommentStampOf', () => {
+  it("stamps an agent's token, the AI mark and its name, and nothing for a person", () => {
+    const token = { id: 't1', name: 'Claude' };
+    expect(agentCommentStampOf(request({ 'X-Liveplanner-Client': 'mcp' }), token, HEADERS)).toEqual(
+      { tokenId: 't1', ai: true, agent: 'Claude' },
+    );
+    expect(agentCommentStampOf(request(), null, HEADERS)).toBeNull();
   });
 });
