@@ -74,6 +74,32 @@ describe('Organise in Tab Folder in the tab menu', () => {
     expect(screen.getByRole('dialog', { name: 'Organise in Tab Folder' })).toBeTruthy();
   });
 
+  // The folder editor (Work Tracker 1566): renaming from the dialog keeps it open and never moves the tab.
+  it("renames a folder from its row's Edit button and keeps the dialog open", async () => {
+    const onRenameFolder = vi.fn();
+    const onMoveToFolder = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <TabMenu
+        {...props({
+          onClose,
+          onMoveToFolder,
+          onRenameFolder,
+          folders: [{ name: 'Drafts', count: 2, colour: null }],
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Organise in Tab Folder' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Edit Folder Drafts/ }));
+    const name = await screen.findByRole('textbox', { name: 'Folder name' });
+    fireEvent.change(name, { target: { value: 'Final' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onRenameFolder).toHaveBeenCalledWith('Drafts', 'Final', undefined);
+    expect(onMoveToFolder).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Organise in Tab Folder' })).toBeTruthy();
+  });
+
   // A keyboard user closing the picker lands back on the tab's ⋯, not on the page.
   it('gives focus back to the tab menu button when the dialog closes', async () => {
     const onClose = vi.fn();

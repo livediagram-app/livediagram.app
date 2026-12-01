@@ -106,7 +106,7 @@ export function TabFolderStates() {
 }
 
 /** Organise in Tab Folder: New Folder first, then No Folder and a full-width row per folder, each in its colour with
- *  its tab count and a colour button, the tab's own folder marked Current. */
+ *  its tab count and an Edit button, the tab's own folder marked Current. */
 export function AddToFolderMenu() {
   const W = 420;
   const H = 272;

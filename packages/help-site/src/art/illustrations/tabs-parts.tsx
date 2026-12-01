@@ -256,7 +256,8 @@ export function TabBar({ y, w }: { y: number; w: number }) {
 }
 
 /** A row in the Organise in Tab Folder list: a tile in the folder's colour, the name over its tab count, a
- *  Current pill on the tab's own folder, and the colour button at the end. `tone` null draws the No Folder row. */
+ *  Current pill on the tab's own folder, and its Edit button at the end (the folder's colour dot and "Edit", which opens
+ *  the folder editor). `tone` null draws the No Folder row. */
 export function FolderRow({
   x,
   y,
@@ -332,14 +333,14 @@ export function FolderRow({
       {current && (
         <>
           <rect
-            x={x + w - 84}
+            x={x + w - 100}
             y={y + 10}
             width={44}
             height={14}
             rx={7}
             className="fill-brand-100"
           />
-          <Label x={x + w - 62} y={y + 20} anchor="middle" size={8} weight={600} tone="accent">
+          <Label x={x + w - 78} y={y + 20} anchor="middle" size={8} weight={600} tone="accent">
             Current
           </Label>
         </>
@@ -347,15 +348,18 @@ export function FolderRow({
       {t && (
         <>
           <rect
-            x={x + w - 32}
-            y={y + 6}
-            width={24}
-            height={22}
-            rx={6}
+            x={x + w - 50}
+            y={y + 7}
+            width={44}
+            height={20}
+            rx={10}
             className="fill-white stroke-slate-200"
             strokeWidth={1}
           />
-          <circle cx={x + w - 20} cy={y + 17} r={5.5} className={t.ink} />
+          <circle cx={x + w - 39} cy={y + 17} r={4} className={t.ink} />
+          <Label x={x + w - 31} y={y + 20.5} size={9} weight={600} tone="strong">
+            Edit
+          </Label>
         </>
       )}
     </g>
