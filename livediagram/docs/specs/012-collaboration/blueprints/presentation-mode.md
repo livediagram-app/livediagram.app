@@ -131,26 +131,29 @@ the elements whose centre lies in the region and that are no bigger than it; arr
 
 ## Errors and edge cases
 
-| Case                                                        | Handling                                                              |
-| ----------------------------------------------------------- | --------------------------------------------------------------------- |
-| A press while a move animates                               | Counted from `asked`; React commits the latest target after the move  |
-| A jump (the list, Home, End) while a move animates          | Taken as given; `asked` becomes it                                    |
-| A step past the last slide                                  | Clamped to `runnable.length` (the end state)                          |
-| The deck edited under the presenter                         | `at` follows the slide by id; `asked` clears when they meet           |
-| No View Transitions in the browser                          | React applies the change; the slide cuts                              |
-| The tab hidden mid-move                                     | The browser skips the animation; the state is already committed       |
-| Fullscreen refused or failing to exit                       | Logged; the deck runs in the window                                   |
-| Leaving mid-move                                            | Unchanged: the exit restores the view in the same commit              |
-| A template slide's anchor is gone from the tab              | That slide is left out; the others seed                               |
-| A template lands on a tab with work on it                   | Nothing lands, so no slides are appended                              |
-| `add_tab` cannot read or write the deck                     | The tab stays made; the result's note says the slides were not added  |
-| An appended slide the deck already holds                    | Skipped by id, on the api and in every editor; nothing added twice    |
-| `appendSlides` with `presentation`, or not slides           | 400 `invalid appendSlides`, nothing written                           |
-| The room cannot be reached after an append                  | The deck is stored; logged; open editors get the slides on reload     |
-| A whole-deck save lands between the append's read and write | The compare-and-set misses; the append reads again and merges into it |
-| Every attempt loses that race                               | 409 `deck_busy`, nothing written; the MCP's note says not added       |
-| The room cannot replay a `deck-slides` op                   | The resync reads the stored deck back and merges it                   |
-| A viewer (read only) picks nothing                          | `appendSlides` is a no-op when read only                              |
+| Case                                                        | Handling                                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------ |
+| A press while a move animates                               | Counted from `asked`; React commits the latest target after the move     |
+| A jump (the list, Home, End) while a move animates          | Taken as given; `asked` becomes it                                       |
+| A step past the last slide                                  | Clamped to `runnable.length` (the end state)                             |
+| The deck edited under the presenter                         | `at` follows the slide by id; `asked` clears when they meet              |
+| No View Transitions in the browser                          | React applies the change; the slide cuts                                 |
+| The tab hidden mid-move                                     | The browser skips the animation; the state is already committed          |
+| Fullscreen refused or failing to exit                       | Logged; the deck runs in the window                                      |
+| Leaving mid-move                                            | Unchanged: the exit restores the view in the same commit                 |
+| A template slide's anchor is gone from the tab              | That slide is left out; the others seed                                  |
+| A template lands on a tab with work on it                   | Nothing lands, so no slides are appended                                 |
+| `add_tab` cannot read or write the deck                     | The tab stays made; the result's note says the slides were not added     |
+| An appended slide the deck already holds                    | Skipped by id, on the api and in every editor; nothing added twice       |
+| `appendSlides` with `presentation`, or not slides           | 400 `invalid appendSlides`, nothing written                              |
+| The room cannot be reached after an append                  | The deck is stored; logged; open editors get the slides on reload        |
+| A whole-deck save lands between the append's read and write | The compare-and-set misses; the append reads again and merges into it    |
+| Every attempt loses that race                               | 409 `deck_busy`, nothing written; the MCP's note says not added          |
+| The room cannot replay a `deck-slides` op                   | The resync reads the stored deck back and merges it                      |
+| A viewer (read only) picks nothing                          | `appendSlides` is a no-op when read only                                 |
+| A copy of the item (Make a Copy, Duplicate)                 | Carries the deck, slides re-pointed at the copy's tab ids (`copiedDeck`) |
+| A copy's slide on a tab it does not take, or a scoped copy  | Left out; a tab-scoped copy carries no deck                              |
+| A copy of an unreadable deck                                | Dropped; the copy starts with none                                       |
 
 ## Performance and limits
 

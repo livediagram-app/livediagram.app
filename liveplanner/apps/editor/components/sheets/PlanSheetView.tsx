@@ -37,7 +37,7 @@ import { SheetMenus } from './SheetMenus';
 import { useSheetActions } from './useSheetActions';
 import { useFormulaInput } from './useFormulaInput';
 import { useFormulaPointRef } from './useFormulaPointRef';
-import { importCsvText } from './sheet-csv';
+import { csvFileRefusal, importCsvText } from './sheet-csv';
 import { SheetFace } from './SheetFace';
 import { clearPointingTarget, setPointingTarget } from './sheet-pointing';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -284,6 +284,9 @@ function SheetParts({
   }, [writingFormula, c.sheet.id, c.sheet.tabId, latestPoint, latestCaret]);
   const onImportCsv = () => file.current?.click();
   const readFile = async (f: File) => {
+    // Past the cap, refused unread (sheet.md "CSV").
+    const refused = csvFileRefusal(f);
+    if (refused) return c.toast(refused);
     const text = await f.text();
     if (c.sheet.cells.size === 0) importCsvText(c, text, 'replace');
     else setImportText(text);

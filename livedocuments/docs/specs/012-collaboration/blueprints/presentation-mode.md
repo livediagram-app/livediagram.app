@@ -135,23 +135,26 @@ The running position (`presentingBuild`) is session state in `useSlideDeck`, nev
 
 ## Errors and edge cases
 
-| Case                                               | Handling                                                             |
-| -------------------------------------------------- | -------------------------------------------------------------------- |
-| A press while a move animates                      | Counted from `asked`; React commits the latest target after the move |
-| A jump (the list, Home, End) while a move animates | Taken as given; `asked` becomes it                                   |
-| A step past the last slide                         | Clamped to `runnable.length` (the end state)                         |
-| The deck edited under the presenter                | `at` follows the slide by id; `asked` clears when they meet          |
-| No View Transitions in the browser                 | React applies the change; the slide cuts                             |
-| The tab hidden mid-move                            | The browser skips the animation; the state is already committed      |
-| Fullscreen refused or failing to exit              | Logged; the deck runs in the window                                  |
-| A build's elements deleted mid-show                | `shown` clamped to the slide's step count                            |
-| A peer adds or removes a build on the slide shown  | Steps re-derive from the lowest order; `shown` clamped               |
-| An arrow joining an unbuilt element                | Hidden until both its ends show (`presentedBuild`)                   |
-| A build order that is not a whole number from 1    | Read as no build (`buildOf`)                                         |
-| An unknown effect                                  | Read as Appear                                                       |
-| Reduced motion                                     | `useBuildEntrance` plays nothing; elements cut in                    |
-| No `Element.animate` (an old browser, jsdom)       | Skipped; elements cut in                                             |
-| Leaving mid-move                                   | Unchanged: the exit restores the view in the same commit             |
+| Case                                                       | Handling                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------ |
+| A press while a move animates                              | Counted from `asked`; React commits the latest target after the move     |
+| A jump (the list, Home, End) while a move animates         | Taken as given; `asked` becomes it                                       |
+| A step past the last slide                                 | Clamped to `runnable.length` (the end state)                             |
+| The deck edited under the presenter                        | `at` follows the slide by id; `asked` clears when they meet              |
+| No View Transitions in the browser                         | React applies the change; the slide cuts                                 |
+| The tab hidden mid-move                                    | The browser skips the animation; the state is already committed          |
+| Fullscreen refused or failing to exit                      | Logged; the deck runs in the window                                      |
+| A build's elements deleted mid-show                        | `shown` clamped to the slide's step count                                |
+| A peer adds or removes a build on the slide shown          | Steps re-derive from the lowest order; `shown` clamped                   |
+| An arrow joining an unbuilt element                        | Hidden until both its ends show (`presentedBuild`)                       |
+| A build order that is not a whole number from 1            | Read as no build (`buildOf`)                                             |
+| An unknown effect                                          | Read as Appear                                                           |
+| Reduced motion                                             | `useBuildEntrance` plays nothing; elements cut in                        |
+| No `Element.animate` (an old browser, jsdom)               | Skipped; elements cut in                                                 |
+| Leaving mid-move                                           | Unchanged: the exit restores the view in the same commit                 |
+| A copy of the item (Make a Copy, Duplicate)                | Carries the deck, slides re-pointed at the copy's tab ids (`copiedDeck`) |
+| A copy's slide on a tab it does not take, or a scoped copy | Left out; a tab-scoped copy carries no deck                              |
+| A copy of an unreadable deck                               | Dropped; the copy starts with none                                       |
 
 ## Performance and limits
 

@@ -15,7 +15,15 @@ import { track } from '@/lib/telemetry';
 import { downloadBlob } from '@liveworkspace/workbench/lib/download-blob';
 import { SheetStore } from './sheet-store-client';
 import type { SheetController } from './sheet-controller';
-import { CSV_TRUNCATED, csvWrites, downloadSheetCsv, importCsvText } from './sheet-csv';
+import {
+  CSV_EMPTY,
+  CSV_TRUNCATED,
+  SHEET_CSV_BYTES_MAX,
+  csvFileRefusal,
+  csvWrites,
+  downloadSheetCsv,
+  importCsvText,
+} from './sheet-csv';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.mock('@liveworkspace/workbench/lib/download-blob', () => ({ downloadBlob: vi.fn() }));
@@ -189,12 +197,13 @@ describe('importCsvText', () => {
     expect([value(store, 0, 0), value(store, 3, 2)]).toEqual(['keep', 7]);
   });
 
-  it('writes nothing for an empty file, and tracks nothing', async () => {
+  it('writes nothing for an empty file, tracks nothing, and says there was nothing to import', async () => {
     const store = await makeStore();
-    const { c, kinds } = controller(store, single({ r: 0, c: 0 }));
+    const { c, kinds, toast } = controller(store, single({ r: 0, c: 0 }));
     importCsvText(c, '', 'insert');
     expect(kinds).toEqual([]);
     expect(track).not.toHaveBeenCalled();
+    expect(toast).toHaveBeenCalledWith(CSV_EMPTY);
   });
 
   it('says a cut file in a toast', async () => {
@@ -202,5 +211,15 @@ describe('importCsvText', () => {
     const { c, toast } = controller(store, single({ r: 0, c: 0 }));
     importCsvText(c, Array.from({ length: 201 }, () => 'v').join(','), 'replace');
     expect(toast).toHaveBeenCalledWith(CSV_TRUNCATED);
+  });
+});
+
+// sheet.md "CSV": a file past the cap is refused before it is read, however it came, as a dropped one always was.
+describe('csvFileRefusal', () => {
+  it('refuses a file past the cap by name, and takes one at it', () => {
+    expect(csvFileRefusal({ name: 'big.csv', size: SHEET_CSV_BYTES_MAX + 1 })).toMatch(
+      /big\.csv.* is too large for a sheet/,
+    );
+    expect(csvFileRefusal({ name: 'ok.csv', size: SHEET_CSV_BYTES_MAX })).toBeNull();
   });
 });
