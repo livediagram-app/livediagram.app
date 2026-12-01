@@ -12,13 +12,26 @@ export const BUBBLE_NUDGE_MS = 220;
 /** The tail keeps this far from a row's ends, so it never rides onto a rounded corner. */
 export const BUBBLE_TAIL_INSET_PX = 14;
 
-/** One person's bubbles as a box, in canvas px: centred on `x` (their head), its bottom edge at `bottom`. */
-export type BubbleBox = { id: string; x: number; bottom: number; width: number; height: number };
+/**
+ * One person's bubbles as a box, in canvas px: centred on `x` (their head), its bottom edge at `bottom`. `below` is
+ * where its top goes when there is no room above the head (under their feet); absent, it never flips.
+ */
+export type BubbleBox = {
+  id: string;
+  x: number;
+  bottom: number;
+  width: number;
+  height: number;
+  below?: number;
+};
 /** A laid-out row of one person's bubbles, in canvas px. */
 export type BubbleRect = { left: number; top: number; right: number; bottom: number };
 
-/** The visible canvas's span across, in canvas px: a row wider than it wraps. */
-export type BubbleView = { left: number; width: number };
+/**
+ * The visible canvas's span across, in canvas px: a row wider than it wraps. `top`: the highest a bubble's top may sit,
+ * clear of the chrome floating along the view's top edge; a bubble that would reach above it flips under its person.
+ */
+export type BubbleView = { left: number; width: number; top?: number };
 
 type BubbleLayout = {
   // How far each person's bubbles moved sideways from above their head.
@@ -27,6 +40,9 @@ type BubbleLayout = {
   dy: ReadonlyMap<string, number>;
   // Where each one ended up, for whatever must keep clear of them (speech bubbles).
   rects: BubbleRect[];
+  // Who had no room above their head (the top chrome) and shows their bubbles under their feet instead, each with
+  // whether its tail shows (pointing up at them; not on a wrapped run, which sits under another).
+  flipped: ReadonlyMap<string, boolean>;
   // The left-to-right order used, row by row: the next layout's `prevOrder`.
   order: string[];
 };
@@ -171,6 +187,8 @@ export function layoutBubbles(
   const dy = new Map<string, number>();
   const rects: BubbleRect[] = [];
   const order: string[] = [];
+  const flipped = new Map<string, boolean>();
+  const top = view?.top;
   for (const row of rowsOf(boxes)) {
     const ordered = orderOf(row, rank);
     const inView = view && view.width > 0 ? view : null;
@@ -181,19 +199,24 @@ export function layoutBubbles(
       run.forEach((box, i) => {
         const left = lefts[i]!;
         dx.set(box.id, left + box.width / 2 - box.x);
-        if (lift !== 0) dy.set(box.id, lift);
+        // No room above the head, under the top chrome: under the feet instead, a wrapped run stacking downwards.
+        const above = box.bottom - box.height + lift;
+        const flip = top !== undefined && box.below !== undefined && above < top;
+        const shift = flip ? box.below! - lift - (box.bottom - box.height) : lift;
+        if (flip) flipped.set(box.id, lift === 0);
+        if (shift !== 0) dy.set(box.id, shift);
         rects.push({
           left,
-          top: box.bottom - box.height + lift,
+          top: box.bottom - box.height + shift,
           right: left + box.width,
-          bottom: box.bottom + lift,
+          bottom: box.bottom + shift,
         });
         order.push(box.id);
       });
       lift -= Math.max(...run.map((b) => b.height)) + BUBBLE_GAP_PX;
     });
   }
-  return { dx, dy, rects, order };
+  return { dx, dy, rects, order, flipped };
 }
 
 /** A crowd: this many bubbles or more over people standing together shrink (owner, 2026-11-25). */

@@ -9,7 +9,7 @@ import {
   setCallMedia,
   setCallSelf,
 } from '@/lib/calls/calls-store';
-import { AVATAR_HEAD_CHROME } from '@livehuddle/avatar/walk';
+import { AVATAR_HEAD_CHROME, AVATAR_HEIGHT } from '@livehuddle/avatar/walk';
 import { receiveCallOp, resetCallPeers } from '@/lib/calls/calls-store';
 import {
   FEED_START_TIMEOUT_MS,
@@ -300,6 +300,31 @@ describe('CallBubbles', () => {
       expect(stops()).toEqual([]);
       expect(document.querySelector('[data-call-panel-stop]')).toBeNull();
     });
+  });
+
+  // "Bubble size and place": no room under the top chrome flips the bubble under the feet, tail up.
+  it('flips a bubble under its person when the top chrome leaves no room above the head', () => {
+    const { container } = render(
+      <CallBubbles
+        peers={[peer('p1', 'Sam', 200)]}
+        self={null}
+        view={{ left: 0, width: 2000, top: 250 }}
+      />,
+    );
+    act(() => setCallMedia('p1', 'video', stream('a')));
+    const row = container.querySelector<HTMLElement>(
+      '[data-call-bubbles="p1"] [data-call-bubbles-row]',
+    )!;
+    const tail = container.querySelector<HTMLElement>(
+      '[data-call-bubbles="p1"] [data-call-bubble-tail]',
+    )!;
+    expect(tail.getAttribute('data-call-bubble-tail')).toBe('up');
+    expect(tail.hidden).toBe(false);
+    expect(tail.className).toContain('-top-[5px]');
+    // The row's top moves from over the head to a gap under the feet (y 300).
+    const height = (BUBBLE_WIDTH_PX * 9) / 16;
+    const top = 300 - AVATAR_HEIGHT - BUBBLE_LIFT_PX - height;
+    expect(row.style.transform).toBe(`translate(0px, ${300 + BUBBLE_GAP_PX - top}px)`);
   });
 
   // "A row wider than the view wraps" (#487).

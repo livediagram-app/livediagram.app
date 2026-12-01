@@ -172,6 +172,11 @@ One bubble for both kinds, drawn in the canvas layer so it zooms and slides with
 - **Place.** Its bottom sits `BUBBLE_LIFT_PX` = the head's chrome (`AVATAR_HEAD_CHROME`, what the name chip, status chip
   and away Zz take) + 8 px over the head, 32 px above the top of the head (it was 50, above the talking equaliser)
   (owner, 2026-11-07: "bring it slightly closer to their body, atm it floats quite high far away").
+- **Clear of the top chrome.** A bubble's top keeps at least 120 screen px (`SPEECH_TOP_CLEAR`, as speech bubbles)
+  below the view's top edge, where the toolbar floats; at the 180% walking zoom someone standing by a top wall would
+  otherwise have their bubble slide under it. A bubble, starting or live, that has no room above its person's head
+  **flips under their feet** instead (8 canvas px below them), its tail on top pointing up at them; a wrapped row
+  stacks downwards from there, tailless. It flips back once they walk down far enough for it to fit above.
 - **Name.** A bubble above a head carries its person's name ("You" on your own) in a small chip in its top-right
   corner, so you know whose face or screen it is without hovering (owner, 2026-11-25). The chip gives way to the
   maximise mark on hover, and a crowd's smaller bubbles (below) leave it off.

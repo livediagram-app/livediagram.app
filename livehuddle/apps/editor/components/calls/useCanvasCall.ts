@@ -8,6 +8,7 @@
 import { useMemo } from 'react';
 import { computeViewportCanvasRect } from '@liveworkspace/workbench/lib/viewport';
 import { avatarScale, peerAvatarConfig } from '@livehuddle/avatar/config';
+import { SPEECH_TOP_CLEAR } from '@livehuddle/avatar/speech';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import type { RemoteAvatarRow } from '@/lib/presence-rows';
 import type { CanvasTool } from '@/components/palette/palette.types';
@@ -176,8 +177,16 @@ export function useCanvasCall(deps: {
     bubbles: {
       peers,
       self: self ? { at: self, scale: deps.avatarScale, color: props.selfParticipant.color } : null,
-      // The snapped area can reach half a step past each edge: the bubbles wrap inside what is surely on screen.
-      view: view ? { left: view.x + VIEW_SNAP_PX / 2, width: view.width - VIEW_SNAP_PX } : null,
+      // The snapped area can reach half a step past each edge: the bubbles wrap inside what is surely on screen. Their
+      // tops keep clear of the chrome along the top as speech bubbles do (SPEECH_TOP_CLEAR screen px), else they flip
+      // under their person (video-and-screen-bubbles.md "Bubble size and place").
+      view: view
+        ? {
+            left: view.x + VIEW_SNAP_PX / 2,
+            width: view.width - VIEW_SNAP_PX,
+            top: bubbleTop(deps.viewport) ?? view.y,
+          }
+        : null,
       // An Editor stops someone else's share (video-and-screen-bubbles.md "Share roles"); the room checks it too.
       onStopShare:
         inMode && props.canShareScreen && send
@@ -235,6 +244,18 @@ function walkersOf(
       lecterns,
     ),
   }));
+}
+
+// The highest a bubble's top may sit, in canvas px: SPEECH_TOP_CLEAR screen px below the view's exact top edge (not
+// the snapped one, up to half a step off), clear of the chrome floating there. The canvas renders on every pan anyway.
+function bubbleTop(
+  viewport: { offset: Point; zoom: number; width: number; height: number } | undefined,
+): number | null {
+  if (!viewport || viewport.width <= 0 || viewport.height <= 0 || viewport.zoom <= 0) return null;
+  return (
+    computeViewportCanvasRect(viewport, viewport.offset, viewport.zoom).y +
+    SPEECH_TOP_CLEAR / viewport.zoom
+  );
 }
 
 // Bubbles are received only while their character is on screen; the area is snapped to a coarse grid so a pan or a

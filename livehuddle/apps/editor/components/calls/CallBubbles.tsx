@@ -73,6 +73,7 @@ function Group({
   scale,
   dx,
   dy,
+  flipped,
   width,
   glideMs,
   walking,
@@ -89,8 +90,10 @@ function Group({
   scale: number;
   // Canvas px nudged sideways, clear of the bubbles beside it.
   dx: number;
-  // Canvas px lifted onto a wrapped row (negative), or 0.
+  // Canvas px lifted onto a wrapped row (negative), or moved under the feet when flipped, or 0.
   dy: number;
+  // No room above the head (the top chrome): under the feet, its tail pointing up when `true`, none on a wrapped run.
+  flipped?: boolean;
   // Each bubble's width in canvas px: smaller in a crowd, which also leaves the name off.
   width: number;
   glideMs: number;
@@ -142,12 +145,14 @@ function Group({
         }}
       >
         {/* The tail: points down at the head, so a bubble nudged aside still says whose it is. Under the bubbles.
-            Hidden on a wrapped row, whose head is under another row. */}
+            Hidden on a wrapped row, whose head is under another row; on top, pointing up, when flipped under the feet. */}
         <span
-          hidden={dy !== 0}
+          hidden={flipped === undefined ? dy !== 0 : !flipped}
           aria-hidden
-          data-call-bubble-tail
-          className="absolute -bottom-[5px] left-1/2 size-[10px] rounded-[2px] motion-reduce:transition-none"
+          data-call-bubble-tail={flipped === undefined ? 'down' : 'up'}
+          className={`absolute left-1/2 size-[10px] rounded-[2px] motion-reduce:transition-none ${
+            flipped === undefined ? '-bottom-[5px]' : '-top-[5px]'
+          }`}
           style={{
             background: color,
             transform: `translateX(calc(-50% + ${tailShift(dx, groupWidth(countOf(streams, pending), width))}px)) rotate(45deg)`,
@@ -238,7 +243,9 @@ export function CallBubbles(props: {
     if (count === 0) return;
     const each = widthOf(id);
     const width = groupWidth(count, each);
-    boxes.push({ id, x: at.x, bottom: bottomOf(at, scale), width, height: (each * 9) / 16 });
+    // Under the feet, a gap below, when the top chrome leaves no room above the head.
+    const below = at.y + BUBBLE_GAP_PX;
+    boxes.push({ id, x: at.x, bottom: bottomOf(at, scale), width, height: (each * 9) / 16, below });
   };
   for (const p of props.peers) box(p.id, p.at, p.scale);
   if (props.self) box(SELF_MEDIA_ID, props.self.at, props.self.scale);
@@ -276,6 +283,7 @@ export function CallBubbles(props: {
             scale={p.scale}
             dx={layout.dx.get(p.id) ?? 0}
             dy={layout.dy.get(p.id) ?? 0}
+            flipped={layout.flipped.get(p.id)}
             width={widthOf(p.id)}
             glideMs={p.glideMs}
             walking={p.walking}
@@ -294,6 +302,7 @@ export function CallBubbles(props: {
           scale={props.self.scale}
           dx={layout.dx.get(SELF_MEDIA_ID) ?? 0}
           dy={layout.dy.get(SELF_MEDIA_ID) ?? 0}
+          flipped={layout.flipped.get(SELF_MEDIA_ID)}
           width={widthOf(SELF_MEDIA_ID)}
           glideMs={0}
           walking={false}

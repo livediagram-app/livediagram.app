@@ -190,6 +190,12 @@ Nothing is stored. Streams live in memory for the call's life and are stopped on
   view read streams only (the spec's choice).
 - `components/calls/MediaBubble.tsx`: the one bubble (camera or screen), and `CallBubbles.tsx`, the layer that places
   them above characters (just over the head, `BUBBLE_LIFT_PX` = `AVATAR_HEAD_CHROME` + 8), each with its talking equaliser on its top-left corner (`BubbleBars` in `TalkingBars.tsx`; `TalkingBars` skips anyone wearing a bubble), one bubble when a person has both: the screen, with the camera as `MediaBubble`'s `inset` circle (`data-call-bubble-inset`, bottom left, 34% of the width, its own maximise button beside the screen's, never inside it); `countOf` counts such a group as one bubble.
+- **Top chrome** (`layoutBubbles`): `BubbleView.top` is the highest a bubble's top may sit,
+  `computeViewportCanvasRect(...).y + SPEECH_TOP_CLEAR / zoom` from the exact (unsnapped) view (`bubbleTop` in
+  `useCanvasCall.ts`). A box whose laid-out top (lift included) is above it and that carries `below` (the feet plus
+  `BUBBLE_GAP_PX`, set by `CallBubbles`) gets `dy = below - lift - (bottom - height)`: its top at `below`, a wrapped
+  run stacking down. `flipped` (id to whether its tail shows: the first run only) goes to `Group`, which draws the tail
+  `-top-[5px]` (`data-call-bubble-tail="up"`). The rects handed to speech include the flip.
 - **Close together** (`lib/calls/bubble-layout.ts`, pure): `layoutBubbles(boxes, prevOrder)` takes each person's
   bubble group as a box (`{ id, x, bottom, width, height }` in canvas px: centred on the head, bottom
   `BUBBLE_LIFT_PX` over it, `groupWidth(count)` wide, 16:9 tall) and answers each group's sideways nudge `dx`, its
@@ -236,30 +242,31 @@ restores, focus moves to Restore on open and back to the bubble on close. The Sc
 
 ## Testing
 
-| Rule                                                         | Test                                                              |
-| ------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Locators held to their slot; video and screen fields         | `../packages/api-schema/src/call-voice.test.ts`                   |
-| Track kinds for `cam` and `screen`                           | `../packages/api-schema/src/calls-mode.test.ts`                   |
-| Publish by name and role; layer route; audio-only refusals   | `apps/api/src/routes/calls.test.ts`                               |
-| Simulcast subscribe and `tracks/update` shapes               | `apps/api/src/calls/realtime-api.test.ts`                         |
-| Room drops a non-Editor's screen locator                     | `apps/api/src/room-op-gate.test.ts`                               |
-| Earshot, viewport, hidden tab, caps, maximised kept          | `apps/editor/lib/calls/bubbles.test.ts`                           |
-| Hidden tab with the mini view: 4 nearest small cameras       | `apps/editor/lib/calls/bubbles.test.ts`, `proximity-call.test.ts` |
-| Rows, nudge, swap hysteresis, layout CPU budget              | `apps/editor/lib/calls/bubble-layout.test.ts`                     |
-| Speech lift past bubbles                                     | `packages/avatar/src/speech.test.ts`                              |
-| Keys per track, layer change, publish by name                | `apps/editor/lib/calls/sfu-session.test.ts`                       |
-| Camera and share on and off, ended, audio-only stops them    | `apps/editor/lib/calls/proximity-call.test.ts`                    |
-| Strip segments per role, Video Paused                        | `apps/editor/components/calls/CallStripGroup.test.tsx`            |
-| Preview: captures, sends nothing, stops, cancels, releases   | `apps/editor/lib/calls/local-preview.test.ts`                     |
-| Join adopts a preview without a second prompt; roles; mode   | `apps/editor/lib/calls/proximity-call.test.ts`                    |
-| Buttons offered without a room; routing; mode and tab stop   | `apps/editor/lib/calls/useProximityCall.test.tsx`                 |
-| Preview role per level                                       | `apps/editor/lib/share-roles.test.ts`                             |
-| Bubble, maximise, restore, Escape, Screen Share group        | `apps/editor/components/calls/*.test.tsx`                         |
-| Starting flags parsed; a non-Editor's screenStarting dropped | `call-voice.test.ts`, `apps/api/src/room-op-gate.test.ts`         |
-| Sharer sends starting, then the locator or nothing           | `apps/editor/lib/calls/proximity-call.test.ts`                    |
-| A starting peer is heard and seen, asks nothing              | `apps/editor/lib/calls/bubbles.test.ts`, `proximity-call.test.ts` |
-| Pending: wanted minus streams, timeout, self starting        | `apps/editor/lib/calls/calls-pending-store.test.ts`               |
-| Starting bubble, spinner until first frame, inset, layout    | `apps/editor/components/calls/CallBubbles.test.tsx`               |
+| Rule                                                         | Test                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Locators held to their slot; video and screen fields         | `../packages/api-schema/src/call-voice.test.ts`                           |
+| Track kinds for `cam` and `screen`                           | `../packages/api-schema/src/calls-mode.test.ts`                           |
+| Publish by name and role; layer route; audio-only refusals   | `apps/api/src/routes/calls.test.ts`                                       |
+| Simulcast subscribe and `tracks/update` shapes               | `apps/api/src/calls/realtime-api.test.ts`                                 |
+| Room drops a non-Editor's screen locator                     | `apps/api/src/room-op-gate.test.ts`                                       |
+| Earshot, viewport, hidden tab, caps, maximised kept          | `apps/editor/lib/calls/bubbles.test.ts`                                   |
+| Hidden tab with the mini view: 4 nearest small cameras       | `apps/editor/lib/calls/bubbles.test.ts`, `proximity-call.test.ts`         |
+| Rows, nudge, swap hysteresis, layout CPU budget              | `apps/editor/lib/calls/bubble-layout.test.ts`                             |
+| Flip under the feet clear of the top chrome, tail up         | `bubble-layout.test.ts`, `CallBubbles.test.tsx`, `useCanvasCall.test.tsx` |
+| Speech lift past bubbles                                     | `packages/avatar/src/speech.test.ts`                                      |
+| Keys per track, layer change, publish by name                | `apps/editor/lib/calls/sfu-session.test.ts`                               |
+| Camera and share on and off, ended, audio-only stops them    | `apps/editor/lib/calls/proximity-call.test.ts`                            |
+| Strip segments per role, Video Paused                        | `apps/editor/components/calls/CallStripGroup.test.tsx`                    |
+| Preview: captures, sends nothing, stops, cancels, releases   | `apps/editor/lib/calls/local-preview.test.ts`                             |
+| Join adopts a preview without a second prompt; roles; mode   | `apps/editor/lib/calls/proximity-call.test.ts`                            |
+| Buttons offered without a room; routing; mode and tab stop   | `apps/editor/lib/calls/useProximityCall.test.tsx`                         |
+| Preview role per level                                       | `apps/editor/lib/share-roles.test.ts`                                     |
+| Bubble, maximise, restore, Escape, Screen Share group        | `apps/editor/components/calls/*.test.tsx`                                 |
+| Starting flags parsed; a non-Editor's screenStarting dropped | `call-voice.test.ts`, `apps/api/src/room-op-gate.test.ts`                 |
+| Sharer sends starting, then the locator or nothing           | `apps/editor/lib/calls/proximity-call.test.ts`                            |
+| A starting peer is heard and seen, asks nothing              | `apps/editor/lib/calls/bubbles.test.ts`, `proximity-call.test.ts`         |
+| Pending: wanted minus streams, timeout, self starting        | `apps/editor/lib/calls/calls-pending-store.test.ts`                       |
+| Starting bubble, spinner until first frame, inset, layout    | `apps/editor/components/calls/CallBubbles.test.tsx`                       |
 
 ## Constants and configuration
 
