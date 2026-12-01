@@ -219,7 +219,7 @@ function EditFolderButton({ folder, onEdit }: { folder: TabFolderSummary; onEdit
         className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full py-1 pr-3 pl-2 text-xs font-medium text-slate-600 ring-1 ring-slate-200 transition-colors ring-inset hover:bg-slate-100 hover:text-slate-900 hover:ring-slate-300 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-500 active:bg-slate-200 motion-reduce:transition-none dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-800 dark:hover:text-white dark:hover:ring-slate-600 dark:active:bg-slate-700"
       >
         <FolderColourDot hue={hue} size="xs" />
-        Edit
+        <span className="text-optical-line">Edit</span>
       </button>
     </Tooltip>
   );
