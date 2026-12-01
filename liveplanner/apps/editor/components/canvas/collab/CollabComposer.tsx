@@ -3,6 +3,7 @@
 // underneath with a counter once the limit is near.
 // Enter posts.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState } from 'react';
 import type { CommentMention } from '@liveplanner/project';
 import { MentionMenu } from '@liveworkspace/workbench/components/primitives/MentionMenu';
@@ -73,6 +74,7 @@ export function CollabComposer({
             // The canvas listens for plain keys (type-to-edit, shortcuts), so
             // every keystroke in here stops at the field.
             e.stopPropagation();
+            if (isComposingKey(e)) return;
             if (mentionScope && mention.onKeyDown(e)) return;
             if (e.key === 'Enter') {
               e.preventDefault();
