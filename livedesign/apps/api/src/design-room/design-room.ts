@@ -41,6 +41,7 @@ import {
   readDesignOutline,
   type DesignCopy,
   type DesignOutline,
+  takeDesignTitle,
 } from './design-content';
 import type { CommunityListing, CopySource } from '../design-client';
 import type { Copier } from '@liveworkspace/index-app';
@@ -458,6 +459,12 @@ export class DesignRoom extends DurableObject<Env> {
   async importCopy(designId: string, copy: DesignCopy): Promise<void> {
     this.bindDesign(designId);
     await importDesignCopy(this.requireEnv(), designId, copy);
+  }
+
+  // The index's new name for the design (the title door): taken when it holds another; the name written, or null.
+  async takeTitle(designId: string, title: string): Promise<string | null> {
+    this.bindDesign(designId);
+    return takeDesignTitle(this.requireEnv(), designId, title);
   }
 
   // An old livediagram.app document's livedesign part (the migration door, design-migration.ts): one transaction,

@@ -350,6 +350,8 @@ function testDocumentRooms(
         guestKeys,
         guestIds,
       ),
+    takeTitle: async (documentId: string, title: string) =>
+      (await import('./document-room/document-content')).takeDocumentTitle(env, documentId, title),
     importCopy: async (documentId: string, copy: unknown) =>
       (await import('./document-room/document-content')).importDocumentCopy(
         env,

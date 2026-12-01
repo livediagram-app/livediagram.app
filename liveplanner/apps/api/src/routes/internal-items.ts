@@ -30,7 +30,7 @@ import {
   notifyFirstShare,
 } from '../email/notifications';
 import { deleteAccount } from '../db/account';
-import { purgePlanPreviews } from '../db/projects';
+import { purgePlanPreviews, getProject } from '../db/projects';
 import { mediaClient, mediaOwner } from '../media';
 import { planRoom } from '../plan-client';
 import { closeTokenSessions, closeWorkbenchSessions } from '../room-access-client';
@@ -40,6 +40,7 @@ import { projectFromTemplate } from './internal-template';
 import { indexAppClient, indexService } from '../index-service';
 import { capStoredName } from '../names';
 import type { Env } from '../types';
+import { relayProjectRename } from '../room-client';
 
 export function handleInternalItems(
   request: Request,
@@ -164,6 +165,13 @@ export function handleInternalItems(
       workbenchClose: (id, pairingId) => closeWorkbenchSessions(env, id, pairingId),
       // A revoked API token: the sockets its room tickets opened (public-api-and-tokens.md "Revoking a token").
       tokenClose: (id, tokenId) => closeTokenSessions(env, id, tokenId),
+      // Renamed at the index (one-explorer-contracts.md "An item's name", Work Tracker 1567): the plan takes the
+      // name, and the editors open on it hear it as an agent's rename, so their name and browser tab follow it.
+      renamed: async (id, title) => {
+        if ((await planRoom(env, id).takeTitle(title)) === null) return;
+        const named = await getProject(env, id);
+        if (named) await relayProjectRename(env, id, named.name, named.tabs);
+      },
       copy: async (from, to, tabId, copier, title) => {
         // The source as the copier may take it; through the plan's Community post's link, without its comments, its
         // people or its form responses' answers (community-redact.ts).

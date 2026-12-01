@@ -385,6 +385,32 @@ index nothing while it runs).
   their next open is admitted by its grant as usual.
   A malformed body is `400`; a handler that throws is `503`, which the index logs as not delivered.
 
+**An item's name.** The index tells an item's app each time the item is renamed at the index, so the name the app
+keeps in its own content (the one its editor shows, and its browser tab) is the Explorer's (Work Tracker 1567).
+Before, a rename on the Explorer page, of a row in the editor's Explorer panel, or of a copy just made reached the
+index alone: the editor kept the old name, and a copy renamed after Make a Copy opened under its copy's name while the
+Explorer listed the new one.
+
+- After the batch of a `PATCH /items/:id` that changes the title, the index calls
+  `POST <app>/api/internal/items/:id/title` with the app's key, off its request's path (`waitUntil`): `{title}`, the
+  title as stored. A move alone, and a rename to the title it already holds, tell nothing.
+- **The app takes it.** Its room compares the name with the one it keeps (capped as the app caps every stored name,
+  `capStoredName`) and writes it when it differs, on a started item and on a copy not opened yet alike (the copy's
+  first open keeps the name it holds, so a copy renamed before anyone opens it opens under the new name). The item's
+  last save stays. When the name changed on a started item, the app's worker sends the room the item's meta op
+  (`document-meta`, `design-meta`, `project-meta`) as an agent's rename does, so every open editor, and a
+  collaborator's, shows the new name and its tab title straight away; a name it already held relays nothing. The
+  editor's own rename, which writes the room and the index itself, comes back as a name the room holds: nothing
+  more happens.
+- **Retried once, then dropped.** A call that can't be delivered is tried once more about a second later, as the
+  standing is, but only while the row still holds that title (a newer rename tells its own, so a late retry never
+  puts the app back on the older name). A call still undelivered is logged (`[index] title not delivered`) and
+  dropped; the item keeps its old name in the editor until its next rename.
+- Every app's door is `@liveworkspace/index-app` `handleInternalItems` (the `renamed` handler), and each room's write
+  is `takeItemTitle` in the same package; the body's type and parser are `@liveworkspace/index-client`
+  `item-title.ts`. An app without the handler answers `200 {ok: true}` and does nothing. A malformed or blank title
+  is `400`; a handler that throws is `503`, which the index retries once.
+
 ## Closing an account
 
 When a liveworkspace account closes, accounts tells the index (`POST /internal/purge-person`

@@ -289,6 +289,8 @@ function testPlanRooms(
         await import('./email/notifications')
       ).notifyProjectJoin(env, { id: planId, ownerId: meta.ownerId, name: meta.name }, personId);
     },
+    takeTitle: async (planId: string, title: string) =>
+      (await import('./plan-room/plan-content')).takePlanTitle(env, planId, title),
     importCopy: async (planId: string, copy: unknown) =>
       (await import('./plan-room/plan-content')).importPlanCopy(env, planId, copy as never),
     // Everything the plan stored goes, and the room hears it as it did (its `/purge`).

@@ -30,7 +30,7 @@ import {
 } from '../email/notifications';
 import { deleteAccount } from '../db/account';
 import { mergeMediaOwner } from '../media';
-import { purgeDesignPreviews } from '../db/designs';
+import { purgeDesignPreviews, getDesign } from '../db/designs';
 import { designRoom } from '../design-client';
 import {
   closeArchivedSessions,
@@ -44,6 +44,7 @@ import { designFromTemplate } from './internal-template';
 import { indexAppClient } from '../index-service';
 import { capStoredName } from '../names';
 import type { Env } from '../types';
+import { relayDesignRename } from '../room-client';
 
 export function handleInternalItems(
   request: Request,
@@ -138,6 +139,13 @@ export function handleInternalItems(
         // Archived from anywhere (one-explorer.md "Archived from elsewhere while open"): every session ends with 4010,
         // and each editor leaves for the Explorer. A move or a restore (neither flag) closes nothing.
         else if (standing.archived) await closeArchivedSessions(env, id);
+      },
+      // Renamed at the index (one-explorer-contracts.md "An item's name", Work Tracker 1567): the design takes the
+      // name, and the editors open on it hear it as an agent's rename, so their name and browser tab follow it.
+      renamed: async (id, title) => {
+        if ((await designRoom(env, id).takeTitle(title)) === null) return;
+        const named = await getDesign(env, id);
+        if (named) await relayDesignRename(env, id, named.name, named.tabs);
       },
       copy: async (from, to, tabId, copier, title) => {
         // The source as the copier may take it: anyone but the owner takes the comments as the tab read serves them;

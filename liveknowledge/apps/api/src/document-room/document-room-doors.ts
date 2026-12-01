@@ -9,6 +9,7 @@ import {
   type ExportResult,
   itemAgentOf,
   putAwayGate,
+  tellSourceChanged,
 } from '@liveworkspace/index-app';
 import { documentHasTab } from '../db/tabs';
 import { documentMayServeImage } from '../db/image-grants';
@@ -36,7 +37,7 @@ import {
   removeConnectedDocumentTab,
 } from './connected-tab';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace/index-app';
-import type { ConnectedTabWrite } from '@liveworkspace/index-client';
+import type { ConnectedTabWrite, SourceChange } from '@liveworkspace/index-client';
 import { exportDocumentComments } from './document-comments';
 import { answerDocumentRequest, isDocumentCreate, type RouteIdentity } from './document-route';
 import type { DocumentRoom } from './document-room';
@@ -410,4 +411,28 @@ export async function receiveShares(
     return messages.map(() => 'gone');
   room.bindDocument(documentId);
   return documentShares.receive(room.requireEnv(), documentId, from, messages);
+}
+
+// Whether the document holds tab `tabId`.
+export async function hasTab(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+): Promise<boolean> {
+  room.bindDocument(documentId);
+  return documentHasTab(room.requireEnv(), documentId, tabId);
+}
+
+// A Sheet a linked chart reads changed (the index's source-changed door, @liveworkspace/index-app
+// tellSourceChanged): every open session hears the ids and reads it again with its own access.
+export function sourceChangedHere(
+  room: DocumentRoom,
+  documentId: string,
+  change: SourceChange,
+): void {
+  tellSourceChanged(
+    { bind: (id) => room.bindDocument(id), broadcast: (frame) => room.broadcast(frame) },
+    documentId,
+    change,
+  );
 }

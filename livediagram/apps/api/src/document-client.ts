@@ -77,6 +77,8 @@ export type DocumentRoomClient = {
   // canvas's open Community post's link.
   exportCopy(onlyTabId: string | null, copier: Copier | null): Promise<CopySource | null>;
   importCopy(copy: DocumentCopy): Promise<void>;
+  // The index's new name (the title door): the name written, or null when it held that name already.
+  takeTitle(title: string): Promise<string | null>;
   // An old livediagram.app document's part, written with its own times (the migration door, docs/migration.md).
   importMigrated(payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   // The document is gone for good: end every session and drop everything it stored.
@@ -163,6 +165,7 @@ export function documentRoom(
     grantOwnImages: (ids, personId) => room.grantOwnImages(documentId, ids, personId),
     exportCopy: (onlyTabId, copier) => room.exportCopy(documentId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(documentId, copy),
+    takeTitle: (title) => room.takeTitle(documentId, title),
     importMigrated: (payload) => room.importMigrated(documentId, payload),
     purge: () => room.purge(documentId),
     revokeCodes: (codes, reason) => room.revokeCodes(documentId, codes, reason),
@@ -212,6 +215,7 @@ type DocumentRoomRpc = {
     copier: Copier | null,
   ): Promise<CopySource | null>;
   importCopy(documentId: string, copy: DocumentCopy): Promise<void>;
+  takeTitle(documentId: string, title: string): Promise<string | null>;
   importMigrated(documentId: string, payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   purge(documentId: string): Promise<void>;
   revokeCodes(

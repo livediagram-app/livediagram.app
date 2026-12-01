@@ -13,6 +13,9 @@
 //   POST   /api/internal/items/:id/standing {archived, trashed, at}  where the item stands at the index after an
 //                                                            archive, move out, trash or restore (standing.ts in
 //                                                            index-client); 200 and nothing done without a handler
+//   POST   /api/internal/items/:id/title {title}           the item's new name after a rename at the index
+//                                                            (item-title.ts in index-client): the app names its
+//                                                            content so; 200 and nothing done without a handler
 //   POST   /api/internal/items/:id/connected-tabs {name, connection}  the index's reverse write of a connected tab
 //                                                            (connected-tabs.ts): one tab at the end, `{ tabId }`
 //   GET    /api/internal/items/:id/sheets              a source app's sheets; POST …/sheet-range one range's read; POST
@@ -74,6 +77,7 @@ import {
   parseApprovalNotice,
   parseItemNotice,
   parseItemStanding,
+  parseItemTitle,
   TITLE_MAX,
   type CommunityStateAnswer,
   type CommunityStateAsk,
@@ -355,6 +359,19 @@ export async function handleInternalItems(
       await handlers.standing(id, standing);
     } catch (err) {
       console.warn('[internal] standing failed', { error: String(err) });
+      return json({ ok: false }, 503);
+    }
+    return json({ ok: true });
+  }
+
+  if (rest.length === 2 && rest[1] === 'title' && request.method === 'POST') {
+    const named = parseItemTitle(await bodyOf(request));
+    if (!named) return badRequest('invalid title');
+    if (!handlers.renamed) return json({ ok: true });
+    try {
+      await handlers.renamed(id, named.title);
+    } catch (err) {
+      console.warn('[internal] rename failed', { error: String(err) });
       return json({ ok: false }, 503);
     }
     return json({ ok: true });

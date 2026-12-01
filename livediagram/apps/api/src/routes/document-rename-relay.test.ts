@@ -4,6 +4,7 @@ import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocuments } from './documents';
+import { handleInternalItems } from './internal-items';
 
 // PUT /api/documents/:id renaming a document (docs/specs/024-agents/agent-changesets.md "Whole-tab saves and tab
 // renames"): an agent's rename reaches the open editors as the document-meta op an editor's own rename sends; an
@@ -43,7 +44,10 @@ function call(db: SqliteD1, method: string, path: string, body: unknown, token: 
 async function setUp(status?: number) {
   pending = [];
   const room = roomRecorder(status);
-  const db = sqliteD1({ DOCUMENT_ROOM: room.binding } as unknown as Partial<Env>);
+  const db = sqliteD1({
+    DOCUMENT_ROOM: room.binding,
+    INDEX_KEY: 'index-key',
+  } as unknown as Partial<Env>);
   await call(
     db,
     'POST',
@@ -170,5 +174,35 @@ describe('a tab order with tab folders', () => {
     expect((await call(db, 'PUT', '/api/documents/D', order, false)).status).toBe(200);
     await Promise.all(pending);
     expect(room.bodies).toEqual([]);
+  });
+
+  // Work Tracker 1567: renamed at the index (the Explorer page, a row in the panel), the editors open on it take the
+  // name as they take an agent's, so their name and browser tab follow it; the name it holds already relays nothing.
+  it('relays a rename at the index to the room, and nothing for the name it holds', async () => {
+    const { db, room } = await setUp();
+    const renameAtIndex = (title: string) =>
+      handleInternalItems(
+        new Request('https://api.test/api/internal/items/D/title', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer index-key', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title }),
+        }),
+        db.env,
+      );
+    expect((await renameAtIndex('Shop')).status).toBe(200);
+    expect(room.bodies).toEqual([]);
+    expect((await renameAtIndex('Shop Renamed')).status).toBe(200);
+    expect(room.bodies).toEqual([
+      {
+        op: {
+          kind: 'document-meta',
+          name: 'Shop Renamed',
+          tabs: [
+            { id: 't1', name: 'Main', orderIndex: 0 },
+            { id: 't2', name: 'Flow', orderIndex: 1 },
+          ],
+        },
+      },
+    ]);
   });
 });

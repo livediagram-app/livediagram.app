@@ -771,6 +771,37 @@ describe('/api/internal/items (docs/specs/015-api/api.md "Internal")', () => {
     expect(await nameOf('D')).toBe('Untitled');
   });
 
+  // Work Tracker 1567: a copy renamed in the Explorer kept its copy's name in the editor and its browser tab, which
+  // read this name, while the Explorer read the index's.
+  it('takes a rename at the index, on a copy before its first open and after it', async () => {
+    const w = world({ INDEX_KEY: 'index-key' });
+    await createDesign(w, 'A');
+    const copied = await w.send(
+      'POST',
+      '/api/internal/items/A/copy-to/C',
+      { title: 'A (copy)' },
+      auth,
+    );
+    expect(copied.status).toBe(201);
+    const rename = (title: string) =>
+      w.send('POST', '/api/internal/items/C/title', { title }, auth);
+    const nameOf = async (id: string) =>
+      (await (await w.send('GET', `/api/designs/${id}`)).json<{ design: { name: string } }>())
+        .design.name;
+    // Renamed before anyone opens it: its first open starts it with the new name.
+    expect((await rename('Renamed')).status).toBe(200);
+    expect(await nameOf('C')).toBe('Renamed');
+    // Renamed again once started: the next open (a reload) reads it, and the same name again changes nothing.
+    expect((await rename('Renamed Twice')).status).toBe(200);
+    expect(await nameOf('C')).toBe('Renamed Twice');
+    expect((await rename('Renamed Twice')).status).toBe(200);
+    expect(await nameOf('C')).toBe('Renamed Twice');
+    // An item this api never started takes nothing, and answers the index all the same.
+    expect(
+      (await w.send('POST', '/api/internal/items/Z/title', { title: 'Ghost' }, auth)).status,
+    ).toBe(200);
+  });
+
   it('purges a design: every row and every session', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const w = world({ INDEX_KEY: 'index-key' });
