@@ -189,6 +189,44 @@ describe('PrototypePlayer', () => {
     document.removeEventListener('keydown', editorKeys);
   });
 
+  it('keeps Tab inside the player, wrapping at its ends rather than reaching the editor behind it', () => {
+    // jsdom has no layout, so every element reads offsetParent null; give each one so it counts as visible.
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetParent');
+    Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+      configurable: true,
+      get() {
+        return document.body;
+      },
+    });
+    try {
+      const behind = document.createElement('button');
+      behind.textContent = 'Editor behind';
+      document.body.prepend(behind);
+      play();
+      const dialog = screen.getByRole('dialog');
+      const stops = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      const first = stops[0]!;
+      const last = stops.at(-1)!;
+      expect(first).not.toBe(last);
+      last.focus();
+      expect(fireEvent.keyDown(last, { key: 'Tab' })).toBe(false);
+      expect(document.activeElement).toBe(first);
+      expect(fireEvent.keyDown(first, { key: 'Tab', shiftKey: true })).toBe(false);
+      expect(document.activeElement).toBe(last);
+      // From the dialog itself (where focus lands on open), Shift+Tab goes to its last control too.
+      dialog.focus();
+      fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
+      expect(document.activeElement).toBe(last);
+      behind.remove();
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'offsetParent', original);
+    }
+  });
+
   it('closes on Escape or Close with the screen last shown, handing focus back', () => {
     const before = document.createElement('button');
     document.body.appendChild(before);

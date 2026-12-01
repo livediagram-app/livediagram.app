@@ -4,16 +4,13 @@
 // click (or Enter / Space) places it at the middle of the view; a drag carries it to where it is dropped. Someone who may tidy it (its owner for Personal, an
 // admin for a team) gets a More button on the tile's corner: Rename in place, or Delete after a confirm.
 
-import { useRef, useState, type ReactNode } from 'react';
-import { useClickOutside, useEscape, isComposingKey } from '@liveworkspace/ui';
+import { useState, type ReactNode } from 'react';
+import { isComposingKey } from '@liveworkspace/ui';
 import type { LibraryItemSummary } from '@liveworkspace/media';
 import { previewSrc } from '../../lib/library/library-groups';
-import { LibraryDeleteIcon, LibraryMoreIcon, LibraryRenameIcon } from './library-icons';
+import { LibraryItemMenu } from './LibraryItemMenu';
 
 export type LibraryTileDrag = { mime: string; data: string };
-
-const MENU_ROW =
-  'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-xs text-slate-700 hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800';
 
 export function LibraryTile({
   item,
@@ -37,12 +34,8 @@ export function LibraryTile({
   onRename: (title: string) => void;
   onDelete: () => void;
 }) {
-  const [menu, setMenu] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(item.title);
-  const menuRef = useRef<HTMLDivElement>(null);
-  useClickOutside(menuRef, () => setMenu(false), menu);
-  useEscape(() => setMenu(false), { enabled: menu, stopPropagation: true });
 
   const commit = () => {
     const next = draft.trim();
@@ -109,51 +102,20 @@ export function LibraryTile({
         />
       ) : null}
       {tidy && !renaming ? (
-        <div ref={menuRef} className="absolute right-0.5 top-0.5">
-          <button
-            type="button"
-            aria-label={`More for ${item.title}`}
-            aria-haspopup="menu"
-            aria-expanded={menu}
-            onClick={() => setMenu((open) => !open)}
-            className={`flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-slate-600 shadow-sm ring-1 ring-slate-200 transition hover:text-slate-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 group-hover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-slate-900/90 dark:text-slate-300 dark:ring-slate-700 dark:hover:text-white ${
-              menu ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            <LibraryMoreIcon />
-          </button>
-          {menu ? (
-            <div
-              role="menu"
-              aria-label={`${item.title} actions`}
-              className="absolute right-0 top-7 z-10 w-28 rounded-md border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900"
-            >
-              <button
-                type="button"
-                role="menuitem"
-                className={MENU_ROW}
-                onClick={() => {
-                  setMenu(false);
-                  setDraft(item.title);
-                  setRenaming(true);
-                }}
-              >
-                <LibraryRenameIcon /> Rename
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className={MENU_ROW}
-                onClick={() => {
-                  setMenu(false);
-                  onDelete();
-                }}
-              >
-                <LibraryDeleteIcon /> Delete
-              </button>
-            </div>
-          ) : null}
-        </div>
+        <LibraryItemMenu
+          title={item.title}
+          className="absolute right-0.5 top-0.5"
+          buttonClassName={(open) =>
+            `flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-white/90 text-slate-600 shadow-sm ring-1 ring-slate-200 transition hover:text-slate-900 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 group-hover:opacity-100 [@media(hover:none)]:opacity-100 dark:bg-slate-900/90 dark:text-slate-300 dark:ring-slate-700 dark:hover:text-white ${
+              open ? 'opacity-100' : 'opacity-0'
+            }`
+          }
+          onRename={() => {
+            setDraft(item.title);
+            setRenaming(true);
+          }}
+          onDelete={onDelete}
+        />
       ) : null}
     </div>
   );
