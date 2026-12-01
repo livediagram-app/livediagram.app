@@ -166,13 +166,22 @@ describe('WebSocket upgrade', () => {
     expect(h.get('X-Verified-Account')).toBe('0');
   });
 
-  it('takes the share code a signed-in link opener names on ?s=', async () => {
+  // Revoking a link closes the sockets it admitted (one-explorer-contracts.md "Grants"): a signed-in person's code is
+  // the grant's `link` claim, since their editor sends no `?s=`.
+  it("takes the share code from the grant's link claim, never ?s=", async () => {
     const { env, seen } = roomEnv();
-    const t = grantFor({ item: 'p1', sub: 'guest_g', level: 'participate' });
-    await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}&s=code1`);
+    const t = grantFor({ item: 'p1', sub: 'guest_g', level: 'participate', link: 'code1' });
+    await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
     const h = seen[0]!.headers;
     expect(h.get('X-Verified-Share-Code')).toBe('code1');
     expect(h.get('X-Verified-Role')).toBe('participate');
+  });
+
+  it('names no share code for a grant without a link, whatever ?s= says', async () => {
+    const { env, seen } = roomEnv();
+    const t = grantFor({ item: 'p1', sub: 'guest_g', level: 'participate' });
+    await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}&s=code1`);
+    expect(seen[0]!.headers.get('X-Verified-Share-Code')).toBe('');
   });
 
   // The shared ticket's level cap still holds, though livehuddle has no workbenches to seal one
@@ -297,6 +306,15 @@ describe('a Community post link', () => {
   it("never reaches the room through the post's link", async () => {
     const { env, seen } = roomEnv({ code: 'POSTLINK', open: true });
     const t = grantFor({ item: 'p1', sub: 'link:POSTLINK', level: 'view' });
+    const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
+    expect(res?.status).toBe(403);
+    expect(seen).toHaveLength(0);
+  });
+
+  it('never reaches the room for a signed-in person who opened the post link', async () => {
+    const { env, seen } = roomEnv({ code: 'POSTLINK', open: true });
+    // Signed in, the grant names the person and carries the link as its `link` claim.
+    const t = grantFor({ item: 'p1', sub: 'user_bob', level: 'view', link: 'POSTLINK' });
     const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
     expect(res?.status).toBe(403);
     expect(seen).toHaveLength(0);
