@@ -23,6 +23,7 @@ import { hasConfirmedName } from '@/lib/local-identity';
 import { setLoadStep } from '@/lib/load-progress';
 import { isProjectTrashedError } from '@/lib/project-trashed';
 import { planGrant, planPasswordLink } from '@/lib/api/plan-grants';
+import { isEditorPath } from '@/lib/editor-path';
 import { resolveProjectSession } from './editor-page-helpers';
 import type { CommunitySession } from './editor-realtime';
 import type { ShareGate } from '@liveworkspace/workbench/lib/share-restriction';
@@ -98,7 +99,9 @@ export const PLAN_ARRIVAL: ArrivalProduct<
   offlineOwnerId: OFFLINE_OWNER_ID,
   // The last seen copy a later open warm-opens from (offline-mode.md "Warm open of a cloud project").
   lastSeen: lastSeenCopies,
-  sharedAddress: (id) => `/project/${encodeURIComponent(id)}`,
+  // Only on the editor's own route: an embed's frame (/embed?s=) keeps its own address, since only /embed may be framed.
+  sharedAddress: (id) =>
+    isEditorPath(window.location.pathname) ? `/project/${encodeURIComponent(id)}` : null,
 };
 
 // The bootstrap's setters under the arrival's names (each still guarded by its run).

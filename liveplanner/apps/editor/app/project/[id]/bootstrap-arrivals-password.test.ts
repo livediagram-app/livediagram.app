@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   openOwnAddress,
+  openShareLink,
   resetGatedReopensForTests,
 } from '@liveworkspace/workbench/lib/editor-arrival';
 
@@ -134,5 +135,38 @@ describe('reopening a password-protected plan without its share code', () => {
     expect(await reached).toBe(false);
     expect(set.setNotFound).toHaveBeenCalledWith(true);
     expect(loadShared).not.toHaveBeenCalled();
+  });
+});
+
+// A share link's own address names no plan, so the editor puts the plan's address in the bar. An embed's frame
+// (/embed?s=) keeps its own: only /embed may be framed, so a frame restored at /project/<id> (Back to the host
+// page, a reload) would show the browser's "refused to connect" page.
+describe('the address a share link leaves in the bar', () => {
+  async function arrive(path: string, embed: boolean) {
+    window.history.replaceState(null, '', path);
+    loadShared.mockResolvedValue({ project: item, role: 'view', tabId: null, community: null });
+    const set = new Proxy({} as Record<string, ReturnType<typeof vi.fn>>, {
+      get: (target, name: string) => (target[name] ??= vi.fn()),
+    }) as unknown as ReturnType<typeof reopen>['set'];
+    const reached = await openShareLink(
+      PLAN_ARRIVAL,
+      { self: { id: 'visitor' }, seed: vi.fn(async () => null), set },
+      { shareCodeParam: 'CODE', id: null, embed },
+    );
+    return { reached, address: window.location.pathname + window.location.search };
+  }
+
+  it('names the plan on the share view', async () => {
+    expect(await arrive('/project/shared?s=CODE', false)).toEqual({
+      reached: true,
+      address: '/project/i1?s=CODE',
+    });
+  });
+
+  it("keeps an embed's frame on /embed", async () => {
+    expect(await arrive('/embed?s=CODE', true)).toEqual({
+      reached: true,
+      address: '/embed?s=CODE',
+    });
   });
 });
