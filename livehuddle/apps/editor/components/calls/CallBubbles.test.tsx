@@ -9,8 +9,13 @@ import {
   setCallMedia,
   setCallSelf,
 } from '@/lib/calls/calls-store';
-import { AVATAR_HEAD_CHROME } from '@livehuddle/avatar/walk';
+import { AVATAR_HEAD_CHROME, AVATAR_HEIGHT } from '@livehuddle/avatar/walk';
 import { receiveCallOp, resetCallPeers } from '@/lib/calls/calls-store';
+import {
+  FEED_START_TIMEOUT_MS,
+  resetCallFeedsWanted,
+  setCallFeedsWanted,
+} from '@/lib/calls/calls-pending-store';
 import { BUBBLE_GAP_PX } from '@/lib/calls/bubble-layout';
 import { BUBBLE_LIFT_PX, CallBubbles, useCallBubbleRects } from './CallBubbles';
 import { renderHook } from '@testing-library/react';
@@ -41,6 +46,7 @@ afterEach(() => {
     resetCallMedia();
     resetCallSelf();
     resetCallPeers();
+    resetCallFeedsWanted();
   });
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -296,6 +302,31 @@ describe('CallBubbles', () => {
     });
   });
 
+  // "Bubble size and place": no room under the top chrome flips the bubble under the feet, tail up.
+  it('flips a bubble under its person when the top chrome leaves no room above the head', () => {
+    const { container } = render(
+      <CallBubbles
+        peers={[peer('p1', 'Sam', 200)]}
+        self={null}
+        view={{ left: 0, width: 2000, top: 250 }}
+      />,
+    );
+    act(() => setCallMedia('p1', 'video', stream('a')));
+    const row = container.querySelector<HTMLElement>(
+      '[data-call-bubbles="p1"] [data-call-bubbles-row]',
+    )!;
+    const tail = container.querySelector<HTMLElement>(
+      '[data-call-bubbles="p1"] [data-call-bubble-tail]',
+    )!;
+    expect(tail.getAttribute('data-call-bubble-tail')).toBe('up');
+    expect(tail.hidden).toBe(false);
+    expect(tail.className).toContain('-top-[5px]');
+    // The row's top moves from over the head to a gap under the feet (y 300).
+    const height = (BUBBLE_WIDTH_PX * 9) / 16;
+    const top = 300 - AVATAR_HEIGHT - BUBBLE_LIFT_PX - height;
+    expect(row.style.transform).toBe(`translate(0px, ${300 + BUBBLE_GAP_PX - top}px)`);
+  });
+
   // "A row wider than the view wraps" (#487).
   it('lifts a wrapped bubble onto a row above and hides its tail', () => {
     const { container } = render(
@@ -356,5 +387,102 @@ describe('CallBubbles', () => {
   it('names a bubble for its person, or yours', () => {
     expect(mediaTitle('Sam', 'video')).toBe("Sam's Camera");
     expect(mediaTitle(null, 'screen')).toBe('Your Screen');
+  });
+});
+
+// video-and-screen-bubbles.md "The bubble": a feed that is starting shows at once (Work Tracker 1558).
+describe('CallBubbles starting feeds', () => {
+  const spinner = (el: Element) =>
+    el.querySelector('[data-call-feed-spinner]')?.getAttribute('data-call-feed-spinner');
+
+  it('shows a starting bubble above someone whose feed is on its way, then the feed in its place', () => {
+    const { container } = render(<CallBubbles peers={[peer('p1', 'Sam', 100)]} self={self} />);
+    act(() => setCallFeedsWanted({ video: ['p1'], screen: [] }));
+    const sam = container.querySelector<HTMLElement>('[data-call-bubbles="p1"]')!;
+    const starting = screen.getByRole('status');
+    expect(starting.hasAttribute('data-call-bubble-starting')).toBe(true);
+    expect(starting.textContent).toContain("Sam's Camera is starting");
+    expect(starting.textContent).toContain('Starting…');
+    expect(starting.querySelector('[data-call-bubble-name]')?.textContent).toBe('Sam');
+    // Nothing to press while it starts; the box is the feed's size.
+    expect(screen.queryByRole('button')).toBeNull();
+    const tile = sam.querySelector<HTMLElement>('[data-call-bubble-tile="video"]')!;
+    expect(tile.style.width).toBe(`${BUBBLE_WIDTH_PX}px`);
+    // The stream arrives: the same tile, now a button, the spinner on until the first frame.
+    act(() => setCallMedia('p1', 'video', stream('a')));
+    expect(screen.queryByRole('status')).toBeNull();
+    const button = screen.getByRole('button', { name: "Maximise Sam's Camera" });
+    expect(sam.querySelector('[data-call-bubble-tile="video"]')).toBe(tile);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(spinner(button)).toBe('on');
+    fireEvent.loadedData(button.querySelector('video')!);
+    expect(spinner(button)).toBe('off');
+    expect(button.hasAttribute('aria-busy')).toBe(false);
+  });
+
+  it('shows your own while the browser asks, and drops it when it is refused', () => {
+    const { container } = render(<CallBubbles peers={[]} self={self} />);
+    act(() => setCallSelf({ camera: 'starting' }));
+    expect(screen.getByRole('status').textContent).toContain('Your Camera is starting');
+    expect(
+      container.querySelector('[data-call-bubbles="self"] [data-call-bubble-name]')?.textContent,
+    ).toBe('You');
+    act(() => setCallSelf({ camera: 'blocked' }));
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('takes the bubble for a screen starting, and spins in the corner for a camera starting beside one', () => {
+    const { container } = render(<CallBubbles peers={[peer('p1', 'Sam', 100)]} self={self} />);
+    act(() => {
+      setCallMedia('p1', 'video', stream('a'));
+      setCallFeedsWanted({ video: ['p1'], screen: ['p1'] });
+    });
+    // A screen starting with the camera on: the screen's starting bubble, the camera's circle still pressable.
+    const sam = container.querySelector<HTMLElement>('[data-call-bubbles="p1"]')!;
+    expect(
+      sam.querySelector('[data-call-bubble-tile="screen"] [data-call-bubble-starting]'),
+    ).not.toBeNull();
+    expect(screen.getByRole('button', { name: "Maximise Sam's Camera" })).toBeTruthy();
+    // The screen on and the camera starting: a spinner in the corner circle, nothing to press there.
+    act(() => {
+      setCallMedia('p1', 'video', null);
+      setCallMedia('p1', 'screen', stream('b'));
+    });
+    expect(sam.querySelector('[data-call-bubble-inset-starting]')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: "Maximise Sam's Camera" })).toBeNull();
+    expect(screen.getByRole('button', { name: "Maximise Sam's Screen" })).toBeTruthy();
+    // Its stream arrives: the circle is a button, spinning until its first frame.
+    act(() => setCallMedia('p1', 'video', stream('a')));
+    const inset = screen.getByRole('button', { name: "Maximise Sam's Camera" });
+    expect(spinner(inset)).toBe('on');
+    fireEvent.loadedData(inset.querySelector('video')!);
+    expect(spinner(inset)).toBe('off');
+  });
+
+  it('drops the name and the label from a crowd’s smaller starting bubbles, keeping the spinner', () => {
+    const { container } = render(
+      <CallBubbles
+        peers={[peer('p1', 'Sam', 100), peer('p2', 'Kim', 140), peer('p3', 'Ana', 180)]}
+        self={null}
+      />,
+    );
+    act(() => setCallFeedsWanted({ video: ['p1', 'p2', 'p3'], screen: [] }));
+    const sam = container.querySelector<HTMLElement>('[data-call-bubbles="p1"]')!;
+    expect(sam.querySelector('[data-call-bubble-name]')).toBeNull();
+    expect(sam.textContent).not.toContain('Starting…');
+    expect(spinner(sam)).toBe('on');
+  });
+
+  it('stops spinning over a feed whose first frame never comes, keeping the tile', () => {
+    vi.useFakeTimers();
+    render(<CallBubbles peers={[peer('p1', 'Sam', 100)]} self={self} />);
+    act(() => setCallMedia('p1', 'video', stream('a')));
+    const button = screen.getByRole('button', { name: "Maximise Sam's Camera" });
+    expect(spinner(button)).toBe('on');
+    act(() => {
+      vi.advanceTimersByTime(FEED_START_TIMEOUT_MS);
+    });
+    expect(spinner(button)).toBe('off');
+    expect(screen.getByRole('button', { name: "Maximise Sam's Camera" })).toBe(button);
   });
 });

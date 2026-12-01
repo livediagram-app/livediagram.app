@@ -55,6 +55,12 @@ export class CallVideo {
   // Whether the op carries a camera or screen slot: once used in this call, it says when it goes off too.
   cameraAnnounced = false;
   screenAnnounced = false;
+  // Captured and publishing, with no locator yet: the op says it is starting (video-and-screen-bubbles.md "The wire",
+  // Starting). Then sent: published on the current session, so the op carries its locator.
+  cameraPublishing = false;
+  screenPublishing = false;
+  cameraSent = false;
+  screenSent = false;
 
   constructor(host: CallVideoHost) {
     this.host = host;
@@ -113,7 +119,15 @@ export class CallVideo {
     setCallMedia(SELF_MEDIA_ID, 'video', stream);
     setCallSelf({ camera: 'on' });
     this.cameraAnnounced = true;
-    if (await published(this.host.sfu(), stream, CALL_VIDEO_TRACK_NAME)) this.host.announce();
+    // Everyone near shows a starting bubble while the publish runs, then the feed, or nothing if it failed.
+    this.cameraPublishing = true;
+    this.cameraSent = false;
+    this.host.announce();
+    const sent = await published(this.host.sfu(), stream, CALL_VIDEO_TRACK_NAME);
+    if (this.camera !== stream) return;
+    this.cameraPublishing = false;
+    this.cameraSent = sent;
+    this.host.announce();
   }
 
   stopCamera(): void {
@@ -123,6 +137,8 @@ export class CallVideo {
     }
     for (const t of this.camera.getTracks()) t.stop();
     this.camera = null;
+    this.cameraPublishing = false;
+    this.cameraSent = false;
     void this.host.sfu()?.replaceTrack(CALL_VIDEO_TRACK_NAME, null);
     setCallMedia(SELF_MEDIA_ID, 'video', null);
     setCallSelf({ camera: 'off' });
@@ -180,13 +196,22 @@ export class CallVideo {
     setCallMedia(SELF_MEDIA_ID, 'screen', stream);
     setCallSelf({ screen: 'on' });
     this.screenAnnounced = true;
-    if (await published(this.host.sfu(), stream, CALL_SCREEN_TRACK_NAME)) this.host.announce();
+    this.screenPublishing = true;
+    this.screenSent = false;
+    this.host.announce();
+    const sent = await published(this.host.sfu(), stream, CALL_SCREEN_TRACK_NAME);
+    if (this.screen !== stream) return;
+    this.screenPublishing = false;
+    this.screenSent = sent;
+    this.host.announce();
   }
 
   stopScreen(): void {
     if (!this.screen) return;
     for (const t of this.screen.getTracks()) t.stop();
     this.screen = null;
+    this.screenPublishing = false;
+    this.screenSent = false;
     void this.host.sfu()?.replaceTrack(CALL_SCREEN_TRACK_NAME, null);
     setCallMedia(SELF_MEDIA_ID, 'screen', null);
     setCallSelf({ screen: 'off' });
@@ -199,6 +224,8 @@ export class CallVideo {
     if (!sfu) return;
     const camera = !!this.camera && (await published(sfu, this.camera, CALL_VIDEO_TRACK_NAME));
     const screen = !!this.screen && (await published(sfu, this.screen, CALL_SCREEN_TRACK_NAME));
+    if (camera) this.cameraSent = true;
+    if (screen) this.screenSent = true;
     if (camera || screen) this.host.announce();
   }
 
@@ -207,6 +234,8 @@ export class CallVideo {
     const streams: [MediaStream | null, MediaStream | null] = [this.camera, this.screen];
     this.camera = null;
     this.screen = null;
+    this.cameraPublishing = this.screenPublishing = false;
+    this.cameraSent = this.screenSent = false;
     return streams;
   }
 }

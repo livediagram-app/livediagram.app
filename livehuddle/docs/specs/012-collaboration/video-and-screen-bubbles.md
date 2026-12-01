@@ -148,8 +148,22 @@ One bubble for both kinds, drawn in the canvas layer so it zooms and slides with
   bubble (anyone's, your own too), on Stop Sharing or on the maximised panel **only** does that: it never also walks
   you to the spot behind it (owner, 2026-11-07: "when sharing camera or screen, anybody including me who clicks the
   bubble over my head walks to that spot, don't do that").
-- While the stream is arriving, the tile shows the person's colour softly with no spinner; a video that stalls keeps
-  its last frame.
+- **A feed that is starting shows at once** (Work Tracker 1558). A camera or a share can take many seconds to reach
+  everyone, so its bubble does not wait for it: the moment someone starts one, a bubble of the same size shows above
+  their head with a **spinner** and **Starting…** on their colour, for the sharer (from the press, while the browser
+  asks or its picker is open) and for everyone who would see it (from the moment the sharer has it and starts sending:
+  [Starting](#the-wire) on the wire). The picture replaces the spinner as soon as its first frame arrives, in the same
+  place, so nothing jumps. While it starts the bubble names whose it is (its name chip, "You" on your own) but has no
+  maximise, no Stop and no tags. Someone who already shows one kind and starts the other keeps their bubble: a screen
+  starting takes the bubble with its spinner, a camera starting shows a spinner in the corner circle.
+- **It never spins forever.** A feed that fails to start (the browser refused, the picker cancelled, the publish
+  failed) takes its bubble away at once, as does the sharer stopping or leaving, walking out of earshot or off screen.
+  One that has still shown nothing after **45 seconds** stops waiting: the starting bubble goes, and a picture that
+  arrives later shows as usual. A received feed whose first frame never comes stops its spinner after the same 45
+  seconds and keeps the tinted tile. A video that stalls later keeps its last frame.
+- Under reduced motion the spinner holds still; **Starting…** still says it is on its way.
+- The Screen piece showing a share in its room ([Screen](../009-elements/screen-and-room-sign.md)) and the mini view's
+  tiles show a feed once it arrives, never a starting one: the bubble over the sharer already says it is on its way.
 - Under reduced motion the bubble does not slide or scale; it appears in place.
 
 ### Bubble size and place
@@ -158,6 +172,11 @@ One bubble for both kinds, drawn in the canvas layer so it zooms and slides with
 - **Place.** Its bottom sits `BUBBLE_LIFT_PX` = the head's chrome (`AVATAR_HEAD_CHROME`, what the name chip, status chip
   and away Zz take) + 8 px over the head, 32 px above the top of the head (it was 50, above the talking equaliser)
   (owner, 2026-11-07: "bring it slightly closer to their body, atm it floats quite high far away").
+- **Clear of the top chrome.** A bubble's top keeps at least 120 screen px (`SPEECH_TOP_CLEAR`, as speech bubbles)
+  below the view's top edge, where the toolbar floats; at the 180% walking zoom someone standing by a top wall would
+  otherwise have their bubble slide under it. A bubble, starting or live, that has no room above its person's head
+  **flips under their feet** instead (8 canvas px below them), its tail on top pointing up at them; a wrapped row
+  stacks downwards from there, tailless. It flips back once they walk down far enough for it to fit above.
 - **Name.** A bubble above a head carries its person's name ("You" on your own) in a small chip in its top-right
   corner, so you know whose face or screen it is without hovering (owner, 2026-11-25). The chip gives way to the
   maximise mark on hover, and a crowd's smaller bubbles (below) leave it off.
@@ -267,6 +286,13 @@ The `call-track` op ([Proximity audio](proximity-audio.md#the-wire)) gains two o
 microphone's: `video` (track name `cam`) and `screen` (track name `screen`), each the same shape, the same session
 and token, or `null` when off. `track` stays the microphone's, and may be `null` while a camera or screen is on (a
 blocked microphone). The op is sent whenever any of the three changes, and to new walkers as before.
+
+**Starting** (Work Tracker 1558): two more optional flags, `videoStarting: true` and `screenStarting: true`, say a
+camera or a screen is captured and being published but has no locator yet, so everyone who would see it can show a
+[starting bubble](#the-bubble). The sharer sends the op with the flag the moment the capture is in hand, then again
+when the publish settles: with the locator once it succeeds, or with neither once it fails. Both are optional: an op
+without them reads as not starting, and an older browser that does not send them shows its feeds as before. The room
+relays them in its parsed op and, as for the locator, drops a `screenStarting` from anyone but an Editor.
 
 `call-stop-share`: `{ kind, tabId, targetId }`, an Editor's request that `targetId` stop sharing. Addressed like a
 let-speak: the room sends it to that person's connection alone, and drops it from anyone but an Editor or when it
