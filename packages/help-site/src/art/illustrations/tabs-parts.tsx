@@ -340,7 +340,7 @@ export function FolderRow({
             rx={7}
             className="fill-brand-100"
           />
-          <Label x={x + w - 78} y={y + 20} anchor="middle" size={8} weight={600} tone="accent">
+          <Label x={x + w - 78} y={y + 17} anchor="middle" size={8} weight={600} tone="accent">
             Current
           </Label>
         </>
@@ -357,7 +357,7 @@ export function FolderRow({
             strokeWidth={1}
           />
           <circle cx={x + w - 39} cy={y + 17} r={4} className={t.ink} />
-          <Label x={x + w - 31} y={y + 20.5} size={9} weight={600} tone="strong">
+          <Label x={x + w - 31} y={y + 17} size={9} weight={600} tone="strong">
             Edit
           </Label>
         </>
