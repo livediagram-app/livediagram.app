@@ -23,6 +23,7 @@ import { useDeferredAuth } from '../providers/deferred-auth';
 import { RequestAccessButton } from '../request-access/RequestAccessButton';
 import { liveEmbedWords as words, liveNameOr, tabWordOf } from './live-embed-words';
 import { LiveTabChip } from './LiveTabChip';
+import { useLiveItemTabs } from './live-embed-tabs';
 import { settledWithoutFrame, useLiveEmbedFrame } from './useLiveEmbedFrame';
 import { useLiveEmbedSlot } from './useLiveEmbedSlot';
 
@@ -103,7 +104,20 @@ export function LiveEmbedView({
   const [opened, setOpened] = useState<{ key: string; tab: LiveTab } | null>(null);
   if (frame.state === 'live' && frame.tab && !ownTab && opened?.key !== keptKey)
     setOpened({ key: keptKey, tab: frame.tab });
-  const removed = !!liveTab && opened?.key === keptKey && opened.tab.id !== liveTab.id && !ownTab;
+  // A frame that moves off the kept tab by itself while open (someone deleted it) is checked against the file's tabs,
+  // read once each time it leaves, and only for an Editor, the one who can keep another.
+  const away =
+    frame.state === 'live' &&
+    !!liveTab &&
+    !!frame.tab &&
+    frame.tab.id !== liveTab.id &&
+    !ownTab &&
+    canChoose &&
+    !!onKeepTab;
+  const tabsNow = useLiveItemTabs(liveItem ?? null, away);
+  const gone = away && tabsNow.state === 'ready' && !tabsNow.tabs.some((t) => t.id === liveTab?.id);
+  const removed =
+    gone || (!!liveTab && opened?.key === keptKey && opened.tab.id !== liveTab.id && !ownTab);
   // An answer that needs no frame gives the place back.
   const done = settledWithoutFrame(frame);
   if (done !== settled) setSettled(done);

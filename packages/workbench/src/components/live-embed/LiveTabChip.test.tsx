@@ -191,3 +191,31 @@ describe('the menu’s keys', () => {
     expect(document.activeElement).toBe(chip);
   });
 });
+
+describe('a kept tab deleted while the board is open', () => {
+  const props = {
+    liveItem: ITEM,
+    liveName: 'Launch deck',
+    livePoster: undefined,
+    hostName: 'livediagram',
+    canChoose: true,
+    onKeepTab: () => {},
+  } as const;
+
+  it('shows as removed once the frame moves off it and the file no longer has it', () => {
+    frame = live({ id: 't9', name: 'Gone' });
+    const { rerender } = render(<LiveEmbedView {...props} liveTab={{ id: 't9', name: 'Gone' }} />);
+    expect(screen.queryByText('Tab removed')).toBeNull();
+    frame = live({ id: 't1', name: 'Pitch' });
+    rerender(<LiveEmbedView {...props} liveTab={{ id: 't9', name: 'Gone' }} />);
+    expect(screen.getByText('Tab removed')).toBeTruthy();
+  });
+
+  it('stays the tab shown when the Editor moved the frame to a tab the file still has', () => {
+    const { rerender } = view({ onKeepTab: () => {} });
+    frame = live({ id: 't1', name: 'Pitch' });
+    rerender(<LiveEmbedView {...props} liveTab={{ id: 't2', name: 'Pricing' }} />);
+    expect(screen.queryByText('Tab removed')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show tab: Pitch' })).toBeTruthy();
+  });
+});
