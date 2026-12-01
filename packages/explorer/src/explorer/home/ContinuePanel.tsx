@@ -83,10 +83,7 @@ export function ContinuePanel({
       )}
       {before.length > 0 && !compact ? (
         <div className="mt-2 flex min-w-0 items-center gap-2 border-t border-slate-100 px-2 pt-2 dark:border-slate-700/70">
-          <span className={`shrink-0 text-[11.5px] font-bold uppercase tracking-wide ${MUTED}`}>
-            Before That
-          </span>
-          <ul className="grid min-w-0 flex-1 grid-cols-3 gap-2">
+          <ul aria-label="Before That" className="grid min-w-0 flex-1 grid-cols-3 gap-2">
             {before.map((a) => (
               <li key={a.item.id} className="min-w-0">
                 <BeforeRow activity={a} now={now} />

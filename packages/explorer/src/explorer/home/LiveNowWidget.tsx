@@ -12,7 +12,8 @@ import { useNow } from '../../time';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { SIDEBAR_LABELS } from '../../views';
 import { useExplorer } from '../context';
-import { DashPanel, PanelEmpty } from './DashPanel';
+import { DashEmpty } from './DashEmpty';
+import { DashPanel } from './DashPanel';
 import {
   AiMark,
   Faces,
@@ -95,9 +96,15 @@ export function LiveNowWidget({
           ))}
         </div>
       ) : live.length === 0 ? (
-        <PanelEmpty>
-          {`Nothing else edited in the last ${window === 10 ? '10 minutes' : 'hour'}. Live items above wear a red Live mark.`}
-        </PanelEmpty>
+        <DashEmpty
+          kind="live"
+          title="All quiet right now"
+          action={
+            window === 10 ? { label: 'Show the Last Hour', onSelect: () => onWindow(60) } : null
+          }
+        >
+          {`Nothing else was edited in your spaces in the last ${window === 10 ? '10 minutes' : 'hour'}.`}
+        </DashEmpty>
       ) : (
         <ul className={`grid gap-1 ${wide ? 'grid-cols-2' : ''}`}>
           {live.map((l) => (

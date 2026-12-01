@@ -12,7 +12,9 @@ import type { ShownItem } from '../../data/overlay';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { useNow } from '../../time';
 import { HomeFailed } from '../HomeSection';
+import { quoted } from '../../quoted';
 import { moveId, stepId } from './dashboard';
+import { DashEmpty } from './DashEmpty';
 import { DashPanel } from './DashPanel';
 import {
   AiMark,
@@ -38,6 +40,7 @@ export function PinnedPanel({
   liveOf,
   showApp,
   small,
+  suggest = null,
   className = '',
 }: {
   pins: readonly ShownItem[];
@@ -48,6 +51,8 @@ export function PinnedPanel({
   showApp: boolean;
   /** A phone's small tiles. */
   small: boolean;
+  /** With nothing pinned, the item the empty panel offers to pin (Continue's). */
+  suggest?: ShownItem | null;
   className?: string;
 }) {
   const store = usePins();
@@ -137,6 +142,23 @@ export function PinnedPanel({
       {failed ? (
         <div className="p-2">
           <HomeFailed message="Couldn’t load your pins." onRetry={onRetry} />
+        </div>
+      ) : !loading && pins.length === 0 ? (
+        <div className={`flex flex-1 flex-col ${small ? 'min-h-48' : 'min-h-72'}`}>
+          <DashEmpty
+            kind="pinned"
+            title="Keep your go-tos close"
+            action={
+              suggest
+                ? {
+                    label: `Pin ${quoted(suggest.title || 'Untitled')}`,
+                    onSelect: () => store.pin(suggest),
+                  }
+                : null
+            }
+          >
+            Pin up to six from any item’s ⋯ menu, or with the pin on a card in Recent.
+          </DashEmpty>
         </div>
       ) : (
         <ul

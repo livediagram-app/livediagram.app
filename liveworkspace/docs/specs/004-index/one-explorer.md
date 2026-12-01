@@ -320,7 +320,7 @@ The top row's left panel: the one thing the person was last on.
   was on is not kept anywhere per person today, so Continue opens the item as any open does (its editor's own last
   tab in that browser), and the card says nothing about a tab. Its ⋯ menu is the item's.
 - **Before that.** Up to three runner-ups under it on a pane at least 72rem wide, the next items by the same rule
-  (pinned ones skipped), each a small row with its thumbnail, name and when.
+  (pinned ones skipped), each a small row with its thumbnail, name and when, under a rule and with no label of their own (owner 2026-12-01).
 - **Nothing to continue** (nothing opened or made yet, or only pinned items): the panel is left out and Pinned takes
   the top row's width.
 
@@ -332,7 +332,8 @@ The top row's right panel: up to six items the person chose (`PINS_MAX`), in the
   A pinned item in a live call, or edited by someone else within Live Now's window, wears a small red **Live** mark on
   its preview's corner ("2 in the call" for a call), its tooltip saying who. Hovering (or focusing) a tile shows
   **Unpin** (×) on its corner; its ⋯ menu and right-click are the item's.
-- **Empty places** show as dashed tiles, "Pin from any item's menu", so the panel always shows six places (three by
+- **Nothing pinned** draws Pinned's empty panel (below). **Empty places** beside a pin show as dashed tiles, "Pin from
+  any item's menu", so the panel always shows six places (three by
   two). The heading says how many are used ("4 of 6").
 - **Pin and Unpin.** Every item's ⋯ menu has **Pin to Home** (or **Unpin from Home**), in every view, the panel's too;
   Recent's cards carry a pin button (filled when pinned). Any item the person can open can be pinned, a Viewer's and
@@ -381,7 +382,7 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
     the call", with **Join** opening the call), or who edited it last and when ("Alex edited 8 min ago", their face).
   - Narrow: a list. Wide: a two-column grid.
   - Narrow: up to four rows; wide: up to eight (the index answers at most twelve, `LIVE_NOW_MAX`). With none left
-    after the sections above: "Nothing else edited in the last 10 minutes." A footer names the spaces it looks
+    after the sections above, its empty panel (below). A footer names the spaces it looks
     across.
   - Only what the person may see: their own space and the teams they are in (never an item reached only through a
     link, never another person's); the app filter applies.
@@ -389,6 +390,23 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
   (`DayChart`, as before: 14 squares, today on the right, filled in the item's app colour against the busiest day
   across the list) and how often ("31 opens").
   - Narrow: up to five rows, the chart beside the name. Wide: up to eight rows in two columns, larger charts.
+
+##### Empty panels
+
+A panel with nothing in it is never a bare line of text: it draws a small purpose-made picture (inline SVG in the brand
+palette, its own in light and dark, `home/DashEmpty.tsx`), a short headline, one line of help and, where one helps,
+an action. Each stays compact, so the panel keeps the height its place gives it and the columns still end level.
+
+| Panel     | Picture                                   | Headline                    | Help                                                                          | Action                                        |
+| --------- | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| Pinned    | cards fanned out, a pin in the front one  | Keep your go-tos close      | Pin up to six from any item's ⋯ menu, or with the pin on a card in Recent.    | **Pin "<Continue's item>"** when there is one |
+| Inbox     | an open tray, a tick over it              | You're all caught up        | Mentions, replies and anything assigned to you land here.                     | none (Open Inbox is in the heading)           |
+| Live Now  | a quiet screen with a calm pulse, a clock | All quiet right now         | Nothing else was edited in your spaces in the last 10 minutes (or hour).      | **Show the Last Hour** at 10 minutes          |
+| Most Used | day bars growing, a star on the tallest   | Your favourites gather here | What you open most over two weeks rises to the top, with a chart of each day. | none                                          |
+| Recent    | a stack of cards and a clock              | Nothing more to show        | What you opened lately is already above. Recent lists every one.              | **See All Recent**                            |
+
+A short Recent in a tall panel fills the room under its cards the same way ("More lands here as you work"), once at
+least 200px is left. A failed read keeps its plain line with what to do.
 
 ##### Edit layout
 

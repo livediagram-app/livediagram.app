@@ -440,6 +440,11 @@ export function HomeDashboard() {
                   liveOf={liveOf}
                   showApp={showApp}
                   small={phone}
+                  suggest={
+                    parts.continueWith && 'app' in parts.continueWith.item
+                      ? parts.continueWith.item
+                      : null
+                  }
                   className={single || !topContinue ? 'col-span-12' : 'col-span-5'}
                 />
               </>

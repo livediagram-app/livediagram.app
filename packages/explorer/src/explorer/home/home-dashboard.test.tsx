@@ -332,7 +332,9 @@ describe('Live Now and Most Used', () => {
         document.querySelector('[data-pin-tile="item-9"] [data-live-mark="call"]'),
       ).toBeTruthy(),
     );
-    expect(section('live-now')?.textContent).toMatch(/Nothing else edited in the last 10 minutes/);
+    expect(section('live-now')?.textContent).toMatch(
+      /Nothing else was edited in your spaces in the last 10 minutes/,
+    );
   });
 
   it('ranks the most used with their opens, wide in the main column', async () => {
@@ -356,5 +358,45 @@ describe('Live Now and Most Used', () => {
     });
     expect(widget.textContent).toMatch(/20 opens/);
     expect(widget.querySelector('ol')!.className).toContain('grid-cols-2');
+  });
+});
+
+describe('empty panels', () => {
+  it('draws each with its art, a headline and its action', async () => {
+    // Two opened: one is Continue's, one Before That's, so Recent has nothing left.
+    const index = createFakeIndex({ items: opened(2) });
+    const { onNavigate } = home(index);
+    const empty = (kind: string) =>
+      waitFor(() => {
+        const el = document.querySelector<HTMLElement>(`[data-dash-empty="${kind}"]`);
+        expect(el).toBeTruthy();
+        return el!;
+      });
+    expect((await empty('inbox')).textContent).toContain('You’re all caught up');
+    expect((await empty('used')).textContent).toContain('Your favourites gather here');
+    expect((await empty('recent')).querySelector('svg')).toBeTruthy();
+
+    // Pinned offers Continue's item.
+    fireEvent.click(within(await empty('pinned')).getByRole('button', { name: /^Pin .*Plan 1/ }));
+    await waitFor(() => expect(index.pins).toEqual(['item-1']));
+
+    // Live Now widens its window.
+    fireEvent.click(
+      within(await empty('live')).getByRole('button', { name: 'Show the Last Hour' }),
+    );
+    await waitFor(() =>
+      expect(index.calls.filter((c) => c.method === 'listItems').at(-1)!.args[0]).toMatchObject({
+        dash: 60,
+      }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector('[data-dash-empty="live"]')?.textContent).toContain(
+        'in the last hour',
+      ),
+    );
+
+    // Recent opens the Recent view.
+    fireEvent.click(within(await empty('recent')).getByRole('button', { name: 'See All Recent' }));
+    expect(onNavigate).toHaveBeenCalledWith({ kind: 'recent' }, expect.anything());
   });
 });

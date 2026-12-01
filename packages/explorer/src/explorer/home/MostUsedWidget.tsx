@@ -9,7 +9,8 @@ import { memo, useMemo, type ReactNode } from 'react';
 import type { ShownItem } from '../../data/overlay';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { DayChart } from '../DayChart';
-import { DashPanel, PanelEmpty } from './DashPanel';
+import { DashEmpty } from './DashEmpty';
+import { DashPanel } from './DashPanel';
 import { AiMark, HomeItemMenu, HomeItemName, NameLead, useHomeItem } from './HomeItem';
 import type { Look } from './RecentWidget';
 import { bodyHeight, rowsOf } from './rows';
@@ -64,7 +65,9 @@ export function MostUsedWidget({
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <PanelEmpty>What you open most over two weeks gathers here.</PanelEmpty>
+        <DashEmpty kind="used" title="Your favourites gather here">
+          What you open most over two weeks rises to the top, with a chart of each day.
+        </DashEmpty>
       ) : (
         <>
           <ol className={`grid gap-x-3 ${wide ? 'grid-cols-2' : ''}`}>

@@ -22,7 +22,8 @@ import { useExplorer } from '../context';
 import { LocalPreview } from '../LocalPreview';
 import { ThisBrowserItemMenu, useThisBrowserItems } from '../ThisBrowser';
 import type { Activity } from './dashboard';
-import { DashPanel, PanelEmpty, PanelLink } from './DashPanel';
+import { DashEmpty } from './DashEmpty';
+import { DashPanel, PanelLink } from './DashPanel';
 import {
   AiMark,
   HomeItemMenu,
@@ -38,6 +39,9 @@ import {
 
 type Candidate = ShownItem | ThisBrowserItem;
 const isIndexItem = (item: Candidate): item is ShownItem => 'app' in item;
+
+/** The room a short Recent needs left under its cards before it fills it with a note. */
+const TAIL_MIN = 200;
 
 export const RECENT_APP_KEY = 'liveworkspace:explorer-home-recent-app';
 // A card's height and the gaps, for whole rows: the grid's rows are this tall.
@@ -109,7 +113,7 @@ export function RecentWidget({
   onPick?: (seeLink: boolean) => void;
   className?: string;
 }) {
-  const { app: hostApp } = useExplorer();
+  const { app: hostApp, navigate } = useExplorer();
   const [chosen, setChosen] = useState<App | 'all'>('all');
   useEffect(() => {
     const saved = readStored(RECENT_APP_KEY);
@@ -151,6 +155,10 @@ export function RecentWidget({
     if (measured) onFit?.(capacity);
   }, [measured, capacity, onFit]);
   const minHeight = minRows * (wide ? CARD_H + GAP : ROW_H + 4);
+  // A short list in a tall panel: the room under its last row says what gathers there, rather than stand blank.
+  const usedHeight =
+    Math.ceil(fits.length / cols) * (wide ? CARD_H + GAP : ROW_H + 4) + (wide ? 16 : 0);
+  const tail = elastic && !stretch && measured && box.height - usedHeight >= TAIL_MIN;
   const chips =
     showApp && counts.size > 1 ? (
       <AppChips
@@ -179,7 +187,13 @@ export function RecentWidget({
           ))}
         </div>
       ) : recent.length === 0 ? (
-        <PanelEmpty>Everything you opened lately is already above.</PanelEmpty>
+        <DashEmpty
+          kind="recent"
+          title="Nothing more to show"
+          action={{ label: 'See All Recent', onSelect: () => navigate({ kind: 'recent' }) }}
+        >
+          What you opened lately is already above. Recent lists every one.
+        </DashEmpty>
       ) : (
         <div
           ref={ref}
@@ -216,6 +230,13 @@ export function RecentWidget({
               </li>
             ))}
           </ul>
+          {tail ? (
+            <div className="absolute inset-x-0 bottom-0 flex" style={{ top: usedHeight }}>
+              <DashEmpty kind="recent" title="More lands here as you work">
+                Everything you open or make shows here, newest first.
+              </DashEmpty>
+            </div>
+          ) : null}
         </div>
       )}
     </DashPanel>

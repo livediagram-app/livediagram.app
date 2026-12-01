@@ -13,6 +13,7 @@ import { useExplorer } from '../context';
 import { entryFacts, Lead, leadGlyph, shortAgo } from '../inbox/InboxRows';
 import { inboxEntries, inboxSections, isEntryUnread, type InboxEntry } from '../inbox/sections';
 import { requestInboxAt } from '../inbox/useInboxArrival';
+import { DashEmpty } from './DashEmpty';
 import { DashPanel, PanelEmpty, PanelLink } from './DashPanel';
 import type { Look } from './RecentWidget';
 import { bodyHeight, rowsOf } from './rows';
@@ -65,7 +66,9 @@ export default function InboxWidget({
       ) : inbox.error && !inbox.data ? (
         <PanelEmpty>Couldn’t load your Inbox. Open it to try again.</PanelEmpty>
       ) : shown.length === 0 ? (
-        <PanelEmpty>You’re all caught up.</PanelEmpty>
+        <DashEmpty kind="inbox" title="You’re all caught up">
+          Mentions, replies and anything assigned to you land here.
+        </DashEmpty>
       ) : (
         <ul className={`grid gap-x-2 gap-y-0.5 ${wide ? 'grid-cols-2' : ''}`}>
           {shown.map((e) => (
