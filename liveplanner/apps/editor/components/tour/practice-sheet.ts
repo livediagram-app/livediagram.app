@@ -15,6 +15,7 @@ import {
   type SheetPerson,
   type SheetWrite,
 } from '@liveplanner/sheets';
+import { isTextEntryTarget } from '@liveworkspace/workbench/lib/typing-target';
 import { SheetStore } from '@/components/sheets/sheet-store-client';
 import type { ItemUndoStep } from '@/hooks/plan/item-undo-journal';
 import type { PracticeSheetCtx } from './plan-tour-steps';
@@ -158,4 +159,16 @@ export function practiceSheetCtx(
 // The practice sheet as the seed of a kept copy: its cells and layout under a new sheet's id.
 export function keptSheetSeed(sheet: Sheet): SheetJson {
   return { ...sheetToJson(sheet), rev: 0 };
+}
+
+/** Which of the practice sheet's own undo and redo a keydown asks for, if any: Cmd/Ctrl+Z undoes, with Shift or as
+ *  Ctrl+Y it redoes. A cell's editor, the formula bar or any other text field keeps its own text undo, as on any
+ *  Sheet: the dialog's chord took the last sheet change back instead, under the typing. */
+export function practiceHistoryChord(
+  e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'shiftKey' | 'target'>,
+): 'undo' | 'redo' | null {
+  const key = e.key.toLowerCase();
+  if (!(e.metaKey || e.ctrlKey) || (key !== 'z' && key !== 'y')) return null;
+  if (isTextEntryTarget(e.target)) return null;
+  return key === 'y' || e.shiftKey ? 'redo' : 'undo';
 }
