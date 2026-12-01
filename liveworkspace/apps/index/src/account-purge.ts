@@ -8,7 +8,7 @@
 // - Items and folders in a team stay with the team, their owner anonymised; those in a team that closed
 //   with the account (one they ran alone, named in `teamIds`) are theirs alone and go too.
 // - Their folders, opens (Recent), use days (Most Used), Shared with me rows, placement
-//   defaults, Notify notices and their own `favourited` events go.
+//   defaults, Home's pins and layout, Notify notices and their own `favourited` events go.
 // - Rows on other people's items that only name them (comment threads they are in, actions assigned to
 //   or by them, events they did or a team's are about, webhook deliveries of what they did) keep
 //   the row but name ANONYMISED_PERSON instead.
@@ -239,6 +239,9 @@ function personalStatements(db: Db, person: string): (() => D1PreparedStatement)
         .bind(person, CHUNK),
     byPerson('access_request_tries'),
     byPerson('placement_defaults'),
+    // Home's pins and layout (pins.ts).
+    byPerson('pins'),
+    byPerson('home_layouts'),
     byPerson('collab_form_reads'),
     // The updates on watched pages told to them (updates.ts), and their name on the updates they made.
     byPerson('item_update_people'),

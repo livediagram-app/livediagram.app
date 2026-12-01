@@ -35,6 +35,8 @@ import { thenReload } from './ThisBrowser';
 import { useLibraryHost } from '../library/context';
 import { HistoryIcon } from '../ui/library-icons';
 import { preloadMenuDialogs } from './lazy-dialogs';
+import { usePins } from './home/pins';
+import { PinIcon, UnpinIcon } from './home/home-icons';
 
 export function canManage(item: ShownItem): boolean {
   return item.access === 'edit' && !item.sharedVia;
@@ -167,6 +169,7 @@ export function ItemMenu({
           onClick={run(() => openDialog({ kind: 'history', item }))}
         />
       ) : null}
+      <PinRow item={item} run={run} />
       {/* The label says what the click does, and so the state: no badge anywhere else. */}
       <MenuActionRow
         label={item.hiddenFromRecent ? 'Show in Recent' : 'Hide from Recent'}
@@ -327,5 +330,21 @@ export function MyWorkMenu({
         onClick={run(() => openDialog({ kind: 'use-as-default', folderId: null }))}
       />
     </PortalMenu>
+  );
+}
+
+/** Pin to Home or Unpin from Home (one-explorer.md "Pinned"): any item the person can open, whatever their level. The
+ *  pins are read once where nothing has read them yet; until then the row offers Pin, and the index answers for it. */
+function PinRow({ item, run }: { item: ShownItem; run: (fn: () => void) => () => void }) {
+  const pins = usePins();
+  const { ensure } = pins;
+  useEffect(() => ensure(), [ensure]);
+  const pinned = pins.isPinned(item.id);
+  return (
+    <MenuActionRow
+      label={pinned ? 'Unpin from Home' : 'Pin to Home'}
+      icon={pinned ? <UnpinIcon /> : <PinIcon />}
+      onClick={run(() => (pinned ? pins.unpin(item) : pins.pin(item)))}
+    />
   );
 }

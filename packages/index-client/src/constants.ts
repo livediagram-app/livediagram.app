@@ -45,10 +45,6 @@ export const FOLDER_PREVIEW_IDS_MAX = 60;
 export const FOLDER_PREVIEW_ITEMS = 4;
 export const FOLDER_PREVIEW_COUNT_CAP = 1000;
 
-// Home's Spaces tiles (`GET /spaces/previews`): the person's own space and at most this many teams (a token's
-// `teams` claim holds no more), each with as many newest items and as capped a count as a folder card's.
-export const SPACE_PREVIEW_TEAMS_MAX = 50;
-
 // Many items looked up at once (`POST /items/lookup`): at most this many ids a request.
 export const ITEM_LOOKUP_IDS_MAX = 200;
 
@@ -509,6 +505,12 @@ export const INDEX_ERRORS = [
   // one (item-calls.md "Your Calls Space").
   'call_ended',
   'not_calls_space',
+  // Home's dashboard (one-explorer-contracts.md "Home's dashboard"): a `dash` that is not 1, a seventh pin (409,
+  // with the pins), a pins order or a layout malformed.
+  'invalid_dash',
+  'pins_full',
+  'invalid_order',
+  'invalid_layout',
 ] as const;
 export type IndexErrorCode = (typeof INDEX_ERRORS)[number];
 

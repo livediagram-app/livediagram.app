@@ -16,6 +16,10 @@ import {
   type TeamAuditQuery,
   type HistoryQuery,
   type ItemEvent,
+  type HomeLayout,
+  type ItemPresence,
+  type LiveNowItem,
+  PINS_MAX,
 } from '@liveworkspace/index-client';
 
 export function makeItem(i: number, over: Partial<Item> = {}): Item {
@@ -94,6 +98,9 @@ export type FakeIndex = {
   hold: Set<string>;
   release: () => void;
   count: (method: string) => number;
+  // Home's dashboard: the pinned ids in order, the saved layout, Live Now's rows and the live calls by item id.
+  pins: string[];
+  home: { layout: HomeLayout | null; live: LiveNowItem[]; calls: Record<string, ItemPresence> };
 };
 
 const abortError = () => new DOMException('The operation was aborted.', 'AbortError');
@@ -106,8 +113,14 @@ export function createFakeIndex(
     defaults?: Record<string, string>;
     audit?: (TeamAuditEvent & { team: string })[];
     auditFiles?: string[];
+    pins?: string[];
+    layout?: HomeLayout | null;
+    live?: LiveNowItem[];
+    calls?: Record<string, ItemPresence>;
   } = {},
 ): FakeIndex {
+  const pins = seed.pins ?? [];
+  const home = { layout: seed.layout ?? null, live: seed.live ?? [], calls: seed.calls ?? {} };
   const audit = seed.audit ?? [];
   const auditFiles = seed.auditFiles ?? [];
   const items = seed.items ?? [];
@@ -226,6 +239,14 @@ export function createFakeIndex(
     return item;
   };
 
+  const pinnedItems = (app?: App) =>
+    pins.flatMap((id) => {
+      const item = items.find((i) => i.id === id);
+      return item && item.trashedAt === null && !item.archivedAt && (!app || item.app === app)
+        ? [{ ...item }]
+        : [];
+    });
+
   const client = {
     listItems: (query: ItemListQuery = {}, options: { signal?: AbortSignal } = {}) =>
       answer('listItems', [query], options.signal, () => {
@@ -239,6 +260,12 @@ export function createFakeIndex(
           mine?: { count: number; more: boolean };
           any?: boolean;
           newest?: Item[];
+          dash?: {
+            pins: Item[];
+            live: LiveNowItem[];
+            calls: Record<string, ItemPresence>;
+            layout: HomeLayout | null;
+          };
         } = {
           items: slice.map(bare),
           nextCursor: next,
@@ -268,6 +295,15 @@ export function createFakeIndex(
             )
             .slice(0, query.used)
             .map((i) => ({ ...i }));
+        }
+        // Home's dashboard: the pins the reader still opens, Live Now, the calls and the saved layout.
+        if (query.dash && !query.cursor) {
+          result.dash = {
+            pins: pinnedItems(query.app),
+            live: home.live.filter((l) => !query.app || l.item.app === query.app),
+            calls: { ...home.calls },
+            layout: home.layout,
+          };
         }
         return result;
       }),
@@ -312,26 +348,35 @@ export function createFakeIndex(
         const { slice, next } = page(folders, query.limit, query.cursor);
         return { folders: slice.map((f) => ({ ...f })), nextCursor: next };
       }),
-    // Home's Spaces: My Work (the reader's own, never one reached by a link) then each team the items name, in the
-    // order first met, each its four newest live items and its count.
-    spacePreviews: (query: { app?: App } = {}, options: { signal?: AbortSignal } = {}) =>
-      answer('spacePreviews', [query], options.signal, () => {
-        const live = items.filter(
-          (i) => i.trashedAt === null && !i.archivedAt && (!query.app || i.app === query.app),
-        );
-        const teams = [...new Set(items.flatMap((i) => (i.teamId ? [i.teamId] : [])))];
-        return {
-          spaces: [null, ...teams].map((teamId) => {
-            const inside = live
-              .filter((i) => i.teamId === teamId && (teamId !== null || i.sharedVia === null))
-              .sort((a, b) => b.updatedAt - a.updatedAt);
-            return {
-              teamId,
-              itemCount: inside.length,
-              items: inside.slice(0, 4).map((i) => ({ ...i })),
-            };
-          }),
-        };
+    listPins: (options: { signal?: AbortSignal } = {}) =>
+      answer('listPins', [], options.signal, () => ({ pins: pinnedItems() })),
+    pinItem: (id: string, replace?: string) =>
+      answer('pinItem', replace === undefined ? [id] : [id, replace], undefined, () => {
+        find(id);
+        if (pins.includes(id)) return;
+        if (replace !== undefined && pins.includes(replace)) {
+          pins.splice(pins.indexOf(replace), 1, id);
+          return;
+        }
+        if (pins.length >= PINS_MAX) throw new IndexError(409, 'pins_full');
+        pins.push(id);
+      }),
+    unpinItem: (id: string) =>
+      answer('unpinItem', [id], undefined, () => {
+        const at = pins.indexOf(id);
+        if (at >= 0) pins.splice(at, 1);
+      }),
+    orderPins: (order: readonly string[]) =>
+      answer('orderPins', [order], undefined, () => {
+        pins.splice(0, pins.length, ...order.filter((id) => pins.includes(id)));
+      }),
+    saveHomeLayout: (layout: HomeLayout) =>
+      answer('saveHomeLayout', [layout], undefined, () => {
+        home.layout = { main: [...layout.main], side: [...layout.side] };
+      }),
+    resetHomeLayout: () =>
+      answer('resetHomeLayout', [], undefined, () => {
+        home.layout = null;
       }),
     folderPreviews: (
       ids: readonly string[],
@@ -576,5 +621,7 @@ export function createFakeIndex(
       for (const go of run) go();
     },
     count: (method) => calls.filter((c) => c.method === method).length,
+    pins,
+    home,
   };
 }

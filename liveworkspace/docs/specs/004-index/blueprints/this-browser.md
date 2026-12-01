@@ -20,7 +20,7 @@ Spec: [one-explorer.md "Offline, a Space"](../one-explorer.md#offline-a-space) a
 - `packages/explorer/src/explorer/ThisBrowserItemMenu.tsx`: one item's verbs (open, archive, reload after a move), the
   pill and Changed line, and `ThisBrowserItemMenu`.
 - `packages/explorer/src/explorer/this-browser-space/`: the sidebar row and its folder subtree, the folder card and
-  its menu, the folder dialogs (Home's tile is `ThisBrowserTile` in `HomeSpaces.tsx`).
+  its menu, the folder dialogs.
 - `packages/explorer/src/explorer/this-browser-space/useSyncPlaces.ts`: applies the page's sync-place notes once the item is in the
   account.
 

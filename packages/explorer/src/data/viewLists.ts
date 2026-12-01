@@ -14,7 +14,7 @@ import {
   type LensView,
 } from '../lens';
 import { relativeSince } from '../time';
-import { readNewestForHome, readRecentForHome, readSharedFirstPage } from './homeReads';
+import { readNewestForHome, readRecentForHome } from './homeReads';
 import { LIST_PAGE, type ListLoader } from './useItemList';
 
 export type SharedMeta = { level: Level; tabId: string | null; lastSeenAt: number };
@@ -293,7 +293,7 @@ export const HOME_NEW = 4;
  * Home's Most Used and Recent (one-explorer.md "Each item shows once"): one request, as `jumpBackInLoader`, asking
  * New's `newCount` more of each than it shows, so both still fill once New's items (at most `newCount`) and Most
  * Used's (at most `n`) leave them: `n + newCount` most used, and `2n + newCount` recent. The set is every most used
- * one, then every recent one not among them; HomePane's `homeSections` takes out New's and cuts each to `n`.
+ * one, then every recent one not among them; Home's dashboard (`homeDashboard`) gives each item to one part.
  */
 export function homeOpenedLoader(
   client: IndexClient,
@@ -301,9 +301,11 @@ export function homeOpenedLoader(
   filter: AppFilter,
   n = JUMP_BACK_IN_PER_GROUP,
   newCount = HOME_NEW,
+  // More recent ones still, for Home's dashboard: its parts each take theirs from the one page.
+  more = 0,
 ): ListLoader {
   const used = n + newCount;
-  const limit = 2 * n + newCount;
+  const limit = 2 * n + newCount + more;
   return async (_cursor, signal) => {
     const res = await readRecentForHome(client, app, filter, { limit, used }, signal);
     return { items: jumpBackInSet(res.mostUsed, res.items, used, limit - used), nextCursor: null };
@@ -327,23 +329,6 @@ export function newestLoader(
 export function newLine(item: Pick<Item, 'createdAt'>, now: number, place: string | null): string {
   const made = `Made ${relativeSince(item.createdAt, now)}`;
   return place ? `${made} · ${place}` : made;
-}
-
-/** What was shared with the person lately, for Home (one request, no paging). */
-export function sharedRecentlyLoader(
-  client: IndexClient,
-  app: App,
-  filter: AppFilter,
-  limit: number,
-): ListLoader {
-  return async (_cursor, signal) => {
-    // One page with the sidebar's Shared With Me count when both ask at once (homeReads.ts).
-    const res = await readSharedFirstPage(client, app, filter, limit, signal);
-    return {
-      items: res.shared.map((s) => (s.item.sharedVia ? s.item : { ...s.item, sharedVia: s.code })),
-      nextCursor: null,
-    };
-  };
 }
 
 export type { Item };

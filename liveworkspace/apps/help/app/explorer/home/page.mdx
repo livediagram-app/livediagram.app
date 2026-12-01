@@ -5,11 +5,11 @@ import { HomeOverview } from '@liveworkspace/help-site/art/illustrations/explore
 export const metadata = helpMetadata({
   title: 'Home',
   description:
-    'Where the Explorer opens: the work you use most and last, and what was shared with you recently, on one page.',
+    'Where the Explorer opens: what you were last on, your pins, and widgets you arrange, on one page.',
   path: '/help/explorer/home/',
 });
 
-<ArticleLayout path="explorer/home" title="Home" description="The work you use most and last, and what was shared with you recently, on one page." categoryTitle="Explorer" categorySlug="explorer">
+<ArticleLayout path="explorer/home" title="Home" description="What you were last on, your pins, and widgets you arrange, on one page." categoryTitle="Explorer" categorySlug="explorer">
 
 **Home** is the page the [Explorer](/explorer) opens on, and the first row of its sidebar. It answers the question you bring back with you, on one screen: **what was I working on?**
 
@@ -32,8 +32,10 @@ Home opens with a greeting across the top of the page. Under it, two pills say h
 <AppNote app="livedesign">
   Beside it on a wide screen (below it on a narrow one), **What you can make** shows four tiles,
   **Logo**, **App Wireframe**, **Web Wireframe** and **Photo**: click one to start that kind of
-  design. With **<AllLabel />** chosen, it shows one tile per app instead, with **Start a Project** to
-  begin a project across the apps.
+  design. With **
+  <AllLabel />
+  ** chosen, it shows one tile per app instead, with **Start a Project** to begin a project across
+  the apps.
 </AppNote>
 
 <AppNote app="liveknowledge">
@@ -46,11 +48,12 @@ Home opens with a greeting across the top of the page. Under it, two pills say h
   Home shows one pill (how many spaces you have across My Work and your teams) rather than two,
   since livehuddle has no Inbox. **What you can make** offers a Virtual Office, a Team Pod, a
   Coworking Space and an All-Hands Hall, each a click away from a new space laid out that way.
-  Switch the Explorer to **<AllLabel />** and **What you can make** shows a kind of work from each app,
-  with **Start a Project** beside its heading: pick a project kit and a single click makes
-  everything the project needs, such as a space, a plan, a diagram and a document, together in a new
-  folder and each linked to the others. See [This App or All
-  Apps](/help/explorer/explorer-page/#this-app-or-all-apps).
+  Switch the Explorer to **
+  <AllLabel />
+  ** and **What you can make** shows a kind of work from each app, with **Start a Project** beside
+  its heading: pick a project kit and a single click makes everything the project needs, such as a
+  space, a plan, a diagram and a document, together in a new folder and each linked to the others.
+  See [This App or All Apps](/help/explorer/explorer-page/#this-app-or-all-apps).
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -76,8 +79,8 @@ Your first visit looks different. With nothing made yet, Home welcomes you and o
 
 <AppNote app="livedesign">
   **Start Blank** offers the blanks (a logo, and phone, tablet, website and laptop wireframes), and
-  below it sit the most popular templates. If you have used livedesign before and
-  see nothing, **Sign In** brings your designs back.
+  below it sit the most popular templates. If you have used livedesign before and see nothing,
+  **Sign In** brings your designs back.
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -91,43 +94,78 @@ Your first visit looks different. With nothing made yet, Home welcomes you and o
   space. If you have used livehuddle before and see nothing, **Sign In** brings your spaces back.
 </AppNote>
 
-Below the greeting, Home has two columns once there is room: **Recent** on the left, a timeline of what you made and opened, and a rail on the right with **Most Used**, your **Spaces** and **Shared With You Recently**. On a phone or in a narrow window it is one column, **Most Used** first, then **Recent**, then the rest. With nothing in **Recent**, the other sections share the width rather than leave a gap. A section with nothing in it is left out, heading and all, so Home never lists empty sections; it comes back the moment it has something, with no need to reload. Your Spaces show once any of them holds a <Noun />, and the sidebar always lists them.
+Below the greeting, Home is a dashboard. Across the top, **Continue** on the left holds the <Noun /> you were last on, and **Pinned** on the right holds up to six you keep close. Under them sit four widgets you can arrange: **Recent**, **Inbox**, **Live Now** and **Most Used**. Once there is room they stand in two columns, a wider main column and a narrower side column, ending level at the bottom. On a tablet, a phone or in a narrow window it is one column: Continue, Pinned, then the widgets in your order.
 
-With nothing in any section (nothing made, opened or shared with you yet), Home shows one message in their place, "The <Noun plural /> you make, open or have shared with you gather here.", with **New <Noun capital />** to make your first.
+A <Noun /> is never shown twice. It appears in the top-most place that wants it, Continue first, then Pinned, then the widgets from the top of the main column down and then the side column, and the next <Noun /> takes its place further down.
 
-<AppNote app="livehuddle">
-  Your Spaces read **Workspaces** here. Something made without opening it (through the API, say)
-  shows in Recent at once, marked as made, and is counted towards Most Used once you open it.
-</AppNote>
+With nothing made, opened or pinned yet, Home shows one message in their place, "The <Noun plural /> you make, open or have shared with you gather here.", with **New <Noun capital />** to make your first.
 
-<Figure caption={<>Home: the <Noun plural /> you use most and last, then what was shared with you recently.</>}>
+<Figure
+  caption={
+    <>Home: Continue and Pinned across the top, then Recent, Inbox, Live Now and Most Used.</>
+  }
+>
   <HomeOverview />
 </Figure>
 
+## Continue
+
+**Continue** shows the <Noun /> you last opened or made, large, with its preview. It says what kind of <Noun /> it is, where it lives ("Design Team"), when you were last in it, and who is in it now: the people in its call, or who edited it last if that was someone else. Press **Continue** to open it. Its **⋯** menu is the <Noun />'s own.
+
+On a wide screen, the next three sit in a row under it, each a click away. A pinned <Noun /> is left out of Continue, since Pinned already keeps it one click away.
+
+## Pinned
+
+**Pinned** keeps up to **six** <Noun plural /> you choose, as tiles with their preview, in your order. Empty places show as dashed tiles, and the heading says how many are used ("4 of 6"). With nothing pinned yet, Pinned offers to pin what you were last on in one click.
+
+- **Pin** a <Noun /> with **Pin to Home** in its **⋯** menu, anywhere in the Explorer, or with the pin button on its card in Recent. **Unpin from Home** in the same menu, or the **×** on its tile, takes it off.
+- **Any <Noun /> you can open can be pinned**, including one you can only view. Your pins are your own: nobody else sees them, and pinning changes nothing about the <Noun />.
+- **Pinned is full.** Pinning a seventh asks which pin to replace. Choose one and press **Replace**, and the new <Noun /> takes its place; **Cancel** keeps the six you have.
+- **Reorder** at the heading's right lets you drag tiles into place, or move each one with **Move Earlier** and **Move Later** (on a phone, the buttons only). **Done** saves the order.
+- A pinned <Noun /> that someone is working in right now wears a small red **Live** mark.
+- A pin you can no longer open (you left its team, its link lapsed, or it went to the Trash) is not shown.
+
 ## Recent
 
-**Recent** is a timeline, newest first, under a heading for each day (**Today**, **Yesterday**, a weekday, then the date). Each row starts with its time and reads what happened and where: **Made · Marketing**, say, or **Opened · My Work**.
+**Recent** shows what you opened or made lately, newest first, as preview cards in the main column or as rows in the side column. Each card says when you opened or made it and where it lives ("Opened 2 hours ago · My Work"). One an AI tool made for you wears **Made by AI** after its name. Recent fills the room it has and leaves the rest for the widgets after it.
 
-- **What you made lately**: the four <Noun plural /> made most recently in My Work and your teams, opened or not, each marked with a spark. A new <Noun />, a duplicate, a single imported board or one an AI tool made for you lands here at once, and one an AI tool made wears **Made by AI** after its name. An import of several <Noun plural /> at once is the exception, so a big import never pushes your work aside; those join when you first open one.
-- **What you opened lately**: up to eight more <Noun plural /> you opened, edited or made most recently, each marked with a ring.
+With **<AllLabel />** chosen, chips over the cards filter Recent to one app; your choice is kept in this browser. **See All**, at the right of Recent's heading, opens [Recent](/help/explorer/recent/): every <Noun /> you opened lately, newest first, with the same filters as the rest of the Explorer.
 
-**See More**, at the right of Recent's heading, opens [Recent](/help/explorer/recent/): the 12 <Noun plural /> you opened most recently, newest first, with the same filters as the rest of the Explorer. **Back**, left of its title, returns to where you came from.
+<AppNote app="livediagram,liveplanner,livedocuments,livedesign,liveknowledge">
+
+## Inbox
+
+The **Inbox** widget shows your newest messages: mentions, replies, access requests and actions. Its heading says how many are new, and **Open Inbox** opens the [Inbox](/help/explorer/activity/). Click a message to open the Inbox at it.
+
+</AppNote>
+
+<AppNote app="livehuddle">livehuddle has no Inbox, so Home has no Inbox widget.</AppNote>
+
+## Live Now
+
+**Live Now** lists <Noun plural /> in My Work and your teams that someone edited in the **past hour**. Each row says who edited it and when, or who is in its call, with **Join** to go straight in. It only ever lists <Noun plural /> you can already open in your own spaces.
 
 ## Most Used
 
-**Most Used** ranks the **eight <Noun plural /> you opened most** lately, numbered from the top. Each row has a small chart of the last 14 days (each square a day, today on the right) and how many times you opened it ("12 opens").
+**Most Used** ranks the <Noun plural /> you opened most over the last 14 days. Each row has a small chart of those 14 days (each square a day, today on the right) and how many times you opened it ("12 opens").
 
-- It counts how many times you opened a <Noun /> over the last 14 days, so a <Noun /> you open a lot over a few days rises to the top. A day you only edited or made it counts as one open. A <Noun /> you have not opened in 14 days drops off, so the list stays about what you are working on now.
-- A <Noun /> is never shown twice: one you made lately stays in Recent's made rows, one in Most Used is left out of Recent's opened rows, and the next one takes its place.
-- A <Noun /> you [hid from Recent](/help/explorer/recent/#hide-from-recent) leaves Most Used and Recent too.
+- A <Noun /> you open a lot over a few days rises to the top. A day you only edited or made it counts as one open, and one you have not opened in 14 days drops off.
+- A <Noun /> you [hid from Recent](/help/explorer/recent/#hide-from-recent) leaves Most Used too.
 
-Click any row to open the <Noun />. A <Noun /> saved only in this browser wears the **Offline** pill and takes its place like any other, counted in this browser. <Noun plural capital /> in the [Trash](/help/account-and-data/trash/), and ones whose share link has lapsed or whose team you have left, never appear.
+Opening a <Noun /> is private: it counts towards your own Continue, Recent and Most Used, and nobody else ever sees that you opened it.
 
-Opening a <Noun /> is private: it counts towards your own Most Used and Recent, and nobody else ever sees that you opened it.
+## Arrange your Home
 
-## Shared With You Recently
+Press **Edit Layout**, above the widgets, to arrange them. Edit Layout is on wider screens; on a phone, or in a narrow window, your saved layout shows as one column.
 
-In the rail, below your Spaces (Workspaces in livehuddle), sit the four items most recently [shared with you](/help/explorer/shared-with-you/) through a link. **See All** opens Shared With Me.
+- Drag a widget by its grip, within its column or to the other one, and the others slide aside to show where it lands.
+- Or use its buttons: **Move Up**, **Move Down**, and **Move to Main** or **Move to Side**.
+- **Done** saves your layout, **Reset** puts the default back (Recent in the main column; Inbox, Live Now and Most Used in the side column), and **Esc** leaves without saving.
+- A column can be left empty; the other then takes the full width. Continue and Pinned always stay on top.
+
+A widget in the main column shows more (cards in two columns, larger charts); in the side column it is compact. Signed in, your layout follows you to every device and every app. As a guest it is kept in this browser.
+
+A <Noun /> saved only in this browser wears the **Offline** pill and takes its place on Home like any other. <Noun plural capital /> in the [Trash](/help/account-and-data/trash/), and ones whose share link has lapsed or whose team you have left, never appear.
 
 ## Guests and signing in
 

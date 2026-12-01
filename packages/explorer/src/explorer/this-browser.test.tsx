@@ -349,10 +349,10 @@ describe('Offline in the Explorer', () => {
     await waitFor(() =>
       expect(document.querySelectorAll('[data-this-browser-card]').length).toBeGreaterThan(0),
     );
-    // Recent's timeline, the index's and this browser's opened rows merged by last open.
-    const recent = document.querySelector('[data-home-section="recent"]')!;
-    const cards = [...recent.querySelectorAll('[data-timeline-event="opened"] [data-item-card]')];
-    expect(cards.map((c) => c.getAttribute('data-item-card'))).toEqual([
+    // Continue's and Recent's candidates, the index's and this browser's opened ones merged by last open.
+    const cards = [...document.querySelectorAll('[data-home-dashboard] [data-item-card]')];
+    const ids = cards.map((c) => c.getAttribute('data-item-card'));
+    expect(ids.filter((id) => ['local-1', 'item-1', 'local-3'].includes(id!))).toEqual([
       'local-1',
       'item-1',
       'local-3',

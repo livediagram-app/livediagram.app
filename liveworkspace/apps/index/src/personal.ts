@@ -19,14 +19,15 @@ const isForeignKeyError = (err: unknown) => String(err).includes('FOREIGN KEY');
 // one does, so it never tells a stranger an id is real; one primary-key read, and a shared-row read only for an item
 // they don't own or share a team with.
 // An archived item its owner reaches answers `archived`: hidden it would come back with a Recent row the archive
-// deleted (blueprints/archive.md).
-async function reachesItem(
+// deleted (blueprints/archive.md). `live` also refuses an item in the Trash, as a missing one (a pin, pins.ts).
+export async function reachesItem(
   env: Env,
   person: Person,
   itemId: string,
+  { live = false }: { live?: boolean } = {},
 ): Promise<boolean | 'archived'> {
   const row = await getItemRow(env, itemId);
-  if (!row) return false;
+  if (!row || (live && row.trashed_at !== null)) return false;
   if (person.app && person.app !== row.app) return false;
   if (person.drive && (row.team_id !== null || row.owner_id !== person.id)) return false;
   if (directAccess(row, person)) return isArchived(row) ? 'archived' : true;

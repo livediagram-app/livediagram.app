@@ -170,6 +170,14 @@ export async function parseListSpec(
     if (!Number.isInteger(n) || n < 1 || n > NEWEST_MAX) return badRequest('invalid_query');
     spec.newest = n;
   }
+  // Home's dashboard, beside the first page (home-dash.ts): `dash=1`, Live Now over the past hour. A person's Home, not
+  // the mirror's or the export's to ask.
+  const dash = params.get('dash');
+  if (dash !== null) {
+    if (person.drive || person.export) return badRequest('invalid_query');
+    if (dash !== '1') return badRequest('invalid_dash');
+    spec.dash = true;
+  }
   return spec;
 }
 

@@ -62,7 +62,7 @@ Dark mode follows the host's `.dark` variant. The empty-state art animates only 
 `animate-empty-ring` and `animate-empty-float`; liveplanner's theme does. Without them it stands still.
 
 Every list with nothing to show says so with that one empty state (`EmptyState` from `@liveworkspace/ui`): the views, the
-panel's panes, and Home's Most Used and Recent ("No <items> yet"), on a phone as on a desktop. No list draws an empty
+panel's panes, and Home ("No <items> yet", once for the whole view), on a phone as on a desktop. No list draws an empty
 box of its own.
 
 ## API
@@ -117,7 +117,7 @@ Views (`ExplorerView`) and their addresses under `basePath`. A list view's `q` i
 
 | View                                  | Address                         | Shows                                                                            |
 | ------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------- |
-| `{ kind: 'home' }`                    | `/explorer` or `/explorer/home` | The hero, New, Most Used, Recent, Spaces, Shared With You Recently               |
+| `{ kind: 'home' }`                    | `/explorer` or `/explorer/home` | The hero, then the dashboard: Continue, Pinned and four movable widgets          |
 | `{ kind: 'all', q? }`                 | `/explorer/all`                 | My Work: your root folders and your items that are in no folder                  |
 | `{ kind: 'recent', q? }`              | `/explorer/recent`              | By last opened                                                                   |
 | `{ kind: 'shared', q? }`              | `/explorer/shared`              | Shared With Me: items reached through a link                                     |
@@ -228,11 +228,11 @@ the search"), and the same optional props as `<Explorer>`.
 
 Its size: `EXPLORER_POPOVER_WIDTH` (`w-[56rem]`) and `EXPLORER_POPOVER_HEIGHT` (`45rem`) are the editors' popover,
 passed to each editor's movable panel so the size lives once. In it the rail is 15rem, headed by the current item's compact card, and the pane's preview cards
-(Home's Most Used and Recent, four each and each its own section, and folders) are compact: two across, three from a 24rem pane, four from 44rem (so in the 56rem popover, whose pane is about 40rem, three: each card keeps room for its name and its "Offline" chip with the time beside it)
+(Home's Recent cards and folders) are compact: two across, three from a 24rem pane, four from 44rem (so in the 56rem popover, whose pane is about 40rem, three: each card keeps room for its name and its "Offline" chip with the time beside it)
 (liveworkspace/docs/specs/004-index/one-explorer.md "The editors' panel: its size and the scrim"). Each card's picture
 is the host's `renderThumbnail`, which should load only once it scrolls into view, as every editor's does.
 
-Rename works in place wherever an item shows: list rows, cards, Details rows, Home's Most Used and Recent and the panel.
+Rename works in place wherever an item shows: list rows, cards, Details rows, Home's Recent and the panel.
 
 Lists that span places (Recent, Search, Shared With Me) carry a location chip on each row and card: its
 folder, its team for a team item in no folder, or My Work for one of yours in none; an item reached through a link
@@ -345,6 +345,21 @@ only the targets do (`drag.test.tsx` holds a 2,000-row page to two commits).
 
 Also exported: `explorerPath`, `viewFromLocation`, `kindWords`, and the types above.
 
+## Home's dashboard
+
+Under the hero, Home is `HomeDashboard` (`src/explorer/home/`): Continue and Pinned side by side, then Recent, Inbox, Live Now and Most Used in a main and a side column, arranged with Edit Layout. The rules (each item shows once, Pin to Home, the six-pin limit, the saved layout) are in [one-explorer.md](../../liveworkspace/docs/specs/004-index/one-explorer.md) "Home's dashboard".
+
+| File                                                                             | Holds                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HomeDashboard.tsx`                                                              | Home's read, the pass and the columns; Edit Layout. Every panel and the Edit Layout bar is lazy (its own chunk, fetched as the dashboard mounts, beside Home's read), keeping them out of the Explorer's first load |
+| `dashboard.ts`                                                                   | `homeDashboard`, the pure pass that gives each item to one section; run once per change of its inputs                                                                                                               |
+| `ContinuePanel.tsx`, `PinnedPanel.tsx`                                           | The two fixed panels                                                                                                                                                                                                |
+| `RecentWidget.tsx`, `InboxWidget.tsx`, `LiveNowWidget.tsx`, `MostUsedWidget.tsx` | The four movable widgets                                                                                                                                                                                            |
+| `DashPanel.tsx`, `HomeItem.tsx`, `WidgetEditBar.tsx`, `PinsFullDialog.tsx`       | The panel frame, one item's card or row, the Edit Layout buttons, "Pinned is full"                                                                                                                                  |
+| `pins.tsx`                                                                       | `PinsProvider` / `usePins`: the pins, Pin to Home and Unpin from Home in every item's menu                                                                                                                          |
+| `useHomeDash.ts`, `useHomeLayout.ts`                                             | The dashboard's read, and the layout (the account's, or this browser's for a guest)                                                                                                                                 |
+| `motion.ts`, `home-icons.tsx`                                                    | Row motion, the widgets' icons                                                                                                                                                                                      |
+
 ## What you can make, on Home's hero
 
 Home's hero pictures the kinds of work the filtered app makes (`WorkKinds`, `src/hero/WorkKinds.tsx`), from one table,
@@ -384,15 +399,15 @@ the list scrolls near. If that read fails, the list is not marked complete: a "C
 list. Try again" row shows under it (the panel says "Couldn’t load more." beside **Try Again**), and each press
 reads that page once. Scrolling never asks again on its own.
 
-| Data                  | When it loads                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Folders               | Once, paging if needed. The sidebar, breadcrumbs, folder rows and Move all read this copy.                                                                                                                                                                                                                                                                                                                                                               |
-| Default folders       | Once per page (`GET /placement-defaults`), shared by the markers, Use as Default for… and the delete warning. A dev server shows two: React StrictMode runs effects twice; a production build asks once.                                                                                                                                                                                                                                                 |
-| Inbox                 | Once per filter, and again on returning to the browser tab (at most every 30 s). The sidebar's Inbox count and the Inbox view share it.                                                                                                                                                                                                                                                                                                                  |
-| Home                  | Four requests: one items read (Recent's 16, carrying Most Used's 8 via `used`, New's 4 newest made via `newest`, the hero's count of every space via `mine` and the first-run question via `any`), one `GET /spaces/previews` for Spaces (every space's 4 newest items and count, `data/useSpacePreviews.ts`), Shared With You Recently (the sidebar's Shared With Me page, read once for both) (`data/homeReads.ts`; `homeReads.test.tsx` counts them). |
-| Folder cards and rows | One `GET /folders/previews` per batch of up to 60 cards (or list rows on screen) not yet answered, for their mosaics and counts ("1 folder · 5 plans"); again after an item changes place.                                                                                                                                                                                                                                                               |
-| Home's hero           | The count of every space the person is in (My Work and each team) while it shows, counted by the index up to 200 ("200+" past that) beside Home's items read, so no request of its own, plus the live items this browser keeps where the host can read them (they are never in the index, so none counts twice). The Inbox pill reuses the sidebar's Inbox. None when the hero is hidden.                                                                |
-| Teams                 | The page: the person's teams and invitations once as it opens (`myTeams`), with a `teamsHost` and signed in, and again when the person comes back to the tab (at most once in 30 s, `useReturnToTab`), so a team they were removed from elsewhere leaves the sidebar. A team's members and join link when its card shows, and after a change there. The panel: nothing until its Members dialog opens.                                                   |
+| Data                  | When it loads                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Folders               | Once, paging if needed. The sidebar, breadcrumbs, folder rows and Move all read this copy.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Default folders       | Once per page (`GET /placement-defaults`), shared by the markers, Use as Default for… and the delete warning. A dev server shows two: React StrictMode runs effects twice; a production build asks once.                                                                                                                                                                                                                                                                                          |
+| Inbox                 | Once per filter, and again on returning to the browser tab (at most every 30 s). The sidebar's Inbox count and the Inbox view share it.                                                                                                                                                                                                                                                                                                                                                           |
+| Home                  | One items read: Recent's page, carrying Most Used's via `used`, Continue's newest made via `newest`, Live Now and the pins and saved layout via `dash=<minutes>`, the hero's count of every space via `mine` and the first-run question via `any` (`data/homeReads.ts`; `homeReads.test.tsx` counts them). Changing Live Now's window asks again; the Inbox widget reuses the sidebar's Inbox read. Pins are read on their own (`GET /pins`) only where an item's menu needs them away from Home. |
+| Folder cards and rows | One `GET /folders/previews` per batch of up to 60 cards (or list rows on screen) not yet answered, for their mosaics and counts ("1 folder · 5 plans"); again after an item changes place.                                                                                                                                                                                                                                                                                                        |
+| Home's hero           | The count of every space the person is in (My Work and each team) while it shows, counted by the index up to 200 ("200+" past that) beside Home's items read, so no request of its own, plus the live items this browser keeps where the host can read them (they are never in the index, so none counts twice). The Inbox pill reuses the sidebar's Inbox. None when the hero is hidden.                                                                                                         |
+| Teams                 | The page: the person's teams and invitations once as it opens (`myTeams`), with a `teamsHost` and signed in, and again when the person comes back to the tab (at most once in 30 s, `useReturnToTab`), so a team they were removed from elsewhere leaves the sidebar. A team's members and join link when its card shows, and after a change there. The panel: nothing until its Members dialog opens.                                                                                            |
 
 Nothing is fetched per row, or per folder.
 
@@ -453,9 +468,9 @@ the history entry, and a newer list read cancels the older one.
 
 - The hooks' optimistic paths are tested against an in-memory fake index (`src/test/fakeClient.ts`).
 - `welcome/first-run.test.tsx` covers Home's first run: the starts, the template search, the way back, and each start's name and description shown whole (no `truncate` or `line-clamp`).
-- `HomeHero.test.tsx` covers the hero: greeting, pills, New, what the app makes, Help and close, and its count asked beside Home's items read.
+- `HomeHero.test.tsx` covers the hero: greeting, pills, what the app makes, Help and close, and its count asked beside Home's items read.
 - `hero/WorkKinds.test.tsx` covers what the hero pictures: each app's kinds, one per app under All, the same structure for every app, the template links, and the brand colours.
-- `explorer/home-spaces.test.tsx` covers Home's Spaces: the order, the links, the counts in the filter's words, the placeholders, the failed read and Try again, Create a Team, a guest's sign-in tile, Show All, the member count and livehuddle's Workspaces.
+- `explorer/home/` holds the dashboard's tests: `homeDashboard`'s each-item-once rule and its CPU-time guard, Continue and Pinned (pin, unpin, the full dialog, reorder), the widgets, Edit Layout and the saved layout.
 - `data/homeReads.test.tsx` counts Home's requests (one items read, one Shared page) and holds the folding: one request a tick, cancelled only when every asker lets go, and the old reads from an index that answers no fold.
 - `perf.test.tsx` renders 2,000 items in each layout under a time budget, and holds the Cards layout to a screenful
   of cards after all 2,000 are revealed.

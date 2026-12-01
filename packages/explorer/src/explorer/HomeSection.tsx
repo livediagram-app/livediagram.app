@@ -1,6 +1,6 @@
 'use client';
 
-// The parts every Home section shares (HomePane, HomeSpaces): the section with its heading and its See link, the
+// The parts Home's views share (HomePane, the dashboard's panels): the section with its heading and its See link, the
 // surfaces its cards are drawn on, and the failed read's notice, so a new section looks like the ones around it.
 
 import type { MouseEvent, ReactNode } from 'react';

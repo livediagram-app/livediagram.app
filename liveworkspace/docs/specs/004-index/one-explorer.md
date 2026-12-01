@@ -161,9 +161,8 @@ share):
   so a wider card shows more of its picture's letterbox, never a taller card.
 - **The Library's tiles** (Image Gallery, Shape Libraries, a space's Library items) do the same on their own steps:
   the Gallery from two to six across, shapes and items from two to eight.
-- **Home** keeps its two columns from 56rem, and from 90rem (a 1920 px window) gives the rail's panels a column
-  each: Recent's timeline (at most 40rem, its rows are short), then Most Used, then Spaces and Shared With You
-  Recently, which share the rest ([Home's layout](#homes-layout)).
+- **Home** is one column below 60rem, and from there Continue and Pinned over the main and side columns, the main
+  column 8 of 12 parts and from 120rem 9 of 12 ([Home's layout](#homes-layout)).
 - **Lists** (Details, List, Shared With Me, Invites, Inbox's list) run the pane's width up to a 1920 px window, as
   Linear's and Drive's do: their name column takes the room and the Details view shows more columns as it widens.
   From 72rem the Details view's data columns widen too (Type 8.5rem, Created 8.5rem and so on), so "Knowledgebase"
@@ -186,30 +185,31 @@ A phone and a window narrower than `sm` are unchanged: the sidebar is the drawer
 
 #### Home's layout
 
-Home is laid out as a week at a glance (owner, 2026-11-24, option B "This Week" of the Explorer Home design options):
+Home is a dashboard under its hero (owner, 2026-12-01, the approved Home redesign; it replaced the week-at-a-glance
+timeline and rail of 2026-11-24):
 
 - **The hero heads the pane, beside the sidebar**, not across the page above it: the sidebar runs from the header
   down, and the hero is the first thing in the pane, a rounded panel from `sm`. On a phone, where the sidebar is the
   drawer, it is a band flush to the screen's edges, as before. Its own layout follows its width, not the window's
   (a container query, `@4xl`, 56rem): the tiles stand in its right column once it is that wide, and under the search
   field below it.
-- **Under it, two columns once the pane is 56rem wide** (its own width again, since the sidebar takes its share):
-  on the left **Recent**, a timeline of what the person made and opened lately ("Recent, a timeline" below); on the
-  right the **rail**, 20rem (22rem from 72rem), its panels one under another: **Most Used**, **Spaces** and **Shared
-  With You Recently**. From 90rem (a 1920 px window or wider) the rail splits in two, so Home is three columns: the
-  timeline (at most 40rem), Most Used, then Spaces and Shared With You Recently, the two rail columns sharing the
-  rest (Work Tracker 1568). Narrower (a phone, a small window) it is one column, the rail's panels after the timeline.
-  A rail with nothing in it is left out and the timeline takes the width. With nothing in the timeline (no Recent,
-  heading and all) its column is not kept empty: Most Used and the rail's other panels share the width, half and
-  half (`homeLayout`'s `split`), and a lone panel (or the rail's other panels alone) takes all of it (Work Tracker
-  1523).
-- **A rail panel** is a bordered panel (`HomeSection` with `panel`): its heading smaller than a section's, its rows
-  flat (no frame of their own, the sidebar's hover wash), each at least 56 px tall so a finger finds it.
-- **Rows** are Home's own (`HomeRow`): the item's thumbnail, its name (the app's mark before it under All Apps),
-  its line, and the card's ⋯ menu, right-click, rename and drag, so a row does all a card did. In the rail's Most
-  Used and Shared With You Recently, where room is tight, an AI tool's item wears **Made by AI** as its sparkle alone
-  (the same violet disc, `MadeByAiBadge` with `iconOnly`), named "Made by AI" to a screen reader and in its tooltip
-  (owner, Work Tracker 1494); Recent's timeline and every list keep the worded badge.
+- **The top row is fixed**: **Continue** on the left and **Pinned** on the right ([Home's dashboard](#homes-dashboard)).
+  Neither moves.
+- **Under it, two columns**: a wide **main** column on the left (8 of 12 parts, 9 of 12 from a 120rem pane, a 2560 px
+  window) and a narrow **side** column on the right. The four movable widgets (**Recent**, **Inbox**, **Live Now**
+  and **Most Used**) sit in them in the person's order; at first main holds Recent and side holds Inbox, Live Now and
+  Most Used. Each widget has a **wide** and a **narrow** look and takes the look of the column it is in.
+- **Equal heights, no gaps.** Panels side by side share one height: Continue fills to Pinned's (its preview takes
+  what is left), and the main and side columns end level, the last panel of the shorter one reaching the bottom.
+  Recent is the elastic one: it shows the whole rows of cards (or rows, narrow) that fit the height the other column
+  gives it, never a cut card, and at least two rows (four in its narrow look). A column the person emptied (owner's
+  choice A) is left out and the other column takes the full width.
+- **One column** below a 60rem pane (a tablet, a phone, a narrow window): Continue, Pinned, then the main column's
+  widgets, then the side column's, in the person's order, each in the look that suits the width (wide from 40rem,
+  narrow below). On a phone Continue is compact (its preview over its words, the runner-ups left out), Pinned is a 3
+  by 2 grid of small tiles, and Recent is rows.
+- **Left off Home**: Shared With You Recently (it lives on Shared With Me) and Spaces (the sidebar lists them). New's
+  items are not a section: what was made lately counts as activity for Continue and Recent.
 
 #### What you can make, on Home's hero
 
@@ -291,143 +291,164 @@ them.
 Dialogs that are an app's main screens (Automations, Share) wear the same band as a header of their own, in the brand
 ramp and at the start header's height, mark and title: [The dialog hero header](./dialog-hero-header.md).
 
-#### New, on Home
+#### Home's dashboard
 
-Directly above Most Used, Home shows what was **made** lately: the section **New**, the four items created most
-recently, newest first (`HomeNew` in `@liveworkspace/explorer`). Most Used and Recent rank what the person opened, so
-something just made and never opened (a batch an AI tool made over MCP, which leaves Recent and Most Used alone on
-purpose) would otherwise be found again only by searching. The same in every app's Explorer and on
-liveworkspace.app; the editors' panel keeps its own Home without it, and a first run shows its starting points in its
-place, as it does for the rest.
+Under the hero, Home is one dashboard (`HomeDashboard` in `@liveworkspace/explorer`, its parts in `explorer/home/`):
+two fixed panels, then four widgets the person arranges. The same in every app's Explorer and on liveworkspace.app;
+the editors' panel keeps its own Home ("The editors' panel's Home" below), and a first run shows its starting points
+in its place, as it does for the rest.
 
-**Each item shows once.** New, Most Used and Recent never show the same item twice: an item is in the first of the
-three it qualifies for, New first, then Most Used, then Recent. Something made yesterday and opened a dozen times
-since is in New only; once newer items push it out of New, it is in Most Used. Leaving an item out never shrinks a
-section that has more to show: each fills to its size from the next items in its own order. The same holds for Offline's
-items merged in, under All Apps and on each app's Explorer, and on a phone's strips, which draw the same
-lists. Shared With You Recently is a different list (other people's items) and keeps its own.
+**Each item shows once**, in the top-most section that wants it: Continue, then Pinned, then the movable widgets in
+the person's order (the main column top to bottom, then the side column's). Pinned always keeps what is pinned, so
+Continue's runner-ups skip pinned items, and Recent, Live Now and Most Used leave out whatever a section above them
+shows, each filling to its size from the next items in its own order. The Inbox lists messages, not items, and is
+not part of it. The rule is one pure function (`homeDashboard`, `home/dashboard.ts`), run once per change of its
+inputs, never per render; a CPU-time guard keeps it linear.
 
-- **Which.** The live items in the person's own space (My Work) and in each team they are in, by when each was made
-  (`createdAt`, then id), at most four. Filtered to one app, that app's: documents in livedocuments, canvases in
-  livediagram, plans in liveplanner, designs in livedesign, Spaces in livehuddle, Knowledgebases in liveknowledge. Under All Apps, and on
-  liveworkspace.app in no app, every app's, each card wearing its app's mark as Most Used and Recent's do: the site's
-  Explorer lists every app everywhere else, so its Home would be the one place where something just made in any app
-  could not be found, and hiding the section there would leave the site's Home without it for no gain. Nothing in
-  the Trash or in Archived, and nothing reached only through a link (that lives in someone else's space; Shared
-  With You Recently has it). An item the person can no longer open (a team they left, an item moved out of reach) is
-  gone from the next read; one they trash or archive here leaves at once.
-- **A row in the timeline.** New's items are not a section of their own: they lead Recent's timeline, each at
-  the time it was made, marked with a spark ("Recent, a timeline" below), its line saying it was made and where it
-  lives ("Made · Marketing": its folder, its team's name for a team item in no folder, My Work for one of the
-  person's own).
-  An item an AI tool made carries the Explorer's **Made by AI** badge on its thumbnail's corner (`MadeByAiBadge`, as
-  rows and Details show it); Most Used and Recent's cards carry it the same way. Each opens the item.
-- **Offline.** Where the Explorer reads this browser's store, the items it keeps are merged in by the same rule
-  (made most recently first, four in all), as Recent merges the opened ones: the same Offline card.
-- **Loading** is the timeline's. **Nothing made yet**, or a failed read of New's own, leaves the timeline to
-  Recent's opened items (Recent says when Home could not load), so Home never shows two empty states.
-- **The read** rides on Home's one items read (`newest=4` beside `used`, `mine` and `any`, [contracts](one-explorer-contracts.md#items)),
-  so the section adds no request. It is one statement: each of the person's scopes walks its own index newest made
-  first and stops at four, and the four newest of those are the answer, so it costs four rows a space however much
-  each holds.
+##### Continue
 
-#### Recent, a timeline
+The top row's left panel: the one thing the person was last on.
 
-The left column (`HomeTimeline` in `@liveworkspace/explorer`) is **Recent**: what the person made lately (New's
-items, above) and opened lately, as one list of rows, newest first, under a heading per day.
+- **Which.** The item they last opened or made, whichever is later (an item made and never opened counts from when
+  it was made): from Recent's first page and New's items (`newest`), both in Home's one read, and Offline's opened
+  items where the Explorer reads them. A pinned item is never Continue's: it is one click away already.
+- **The card.** Its real preview (the host's thumbnail, `renderThumbnail`) large on the left, filling the panel's
+  height; on the right its kind and app ("Canvas · livediagram", the app's mark before it), its name, where it lives
+  ("Design Team"), when it was opened or made ("Opened 12 minutes ago"), and who is in it now: the people in its
+  live call ("Priya and Sam are here", their faces over the preview's corner), or else who edited it last when that
+  was someone else, from Live Now's read ("Edited by Priya 5 minutes ago"). **Continue** opens it. The tab the person
+  was on is not kept anywhere per person today, so Continue opens the item as any open does (its editor's own last
+  tab in that browser), and the card says nothing about a tab. Its ⋯ menu is the item's.
+- **Before that.** Up to three runner-ups under it on a pane at least 72rem wide, the next items by the same rule
+  (pinned ones skipped), each a small row with its thumbnail, name and when, under a rule and with no label of their own (owner 2026-12-01).
+- **Nothing to continue** (nothing opened or made yet, or only pinned items): the panel is left out and Pinned takes
+  the top row's width.
 
-- **Which.** New's four, by when each was made, and up to eight of the person's most recently opened items in
-  neither New nor Most Used, by when each was last opened ("Each item shows once"). A most used item past Most
-  Used's eight is here by its last open, like any other. This browser's opened items are merged in by last open,
-  those New shows left out ("Offline on Home" below).
-- **Days.** A heading per local calendar day: **Today**, **Yesterday**, the weekday within the week ("Saturday"),
-  then the date ("Mon 10 Nov", with the year once it is another year's), with how many it holds ("3 files", the
-  app's word). A thin rule runs from the heading to the column's edge.
-- **A row** is led by its local time ("09:42", 24 hours) and a mark on the line between the times and the rows: a
-  spark on the brand for something made, a ring for something opened. The row's line says what happened and where
-  ("Made · Marketing", "Opened · My Work", "Opened · Offline" for this browser's), the time saying when.
-- **See More** sits at the right of the heading and opens the Recent view.
-- **Loading** draws a day's heading over six row placeholders on the same grid. **A failed read** draws once:
-  Recent's heading over "Couldn’t load Home." with **Try again** (which asks again for Home's reads), and no Most
-  Used.
-- **Phones.** The same timeline, the times narrower (11 px), every row at least 56 px tall; nothing scrolls sideways.
-- **The read.** As before: Recent's first page carrying the Most Used items beside it (`used=12`, `limit=20`,
-  `newest=4`, [contracts](one-explorer-contracts.md#items)), folded with Home's other reads (`homeOpenedLoader`,
-  `data/homeReads.ts`). What the person hid from Recent is left out.
+##### Pinned
 
-#### Most Used, in the rail
+The top row's right panel: up to six items the person chose (`PINS_MAX`), in their order, as tiles with a preview.
 
-The rail's first panel is **Most Used**: up to eight items the person opened in the last 14 days and not in New,
-the most opened first.
+- **A tile** is the item's preview with its name (the app's mark before it) under it; the whole tile opens the item.
+  A pinned item in a live call, or edited by someone else in the past hour, wears a small red **Live** mark on
+  its preview's corner ("2 in the call" for a call), its tooltip saying who. Hovering (or focusing) a tile shows
+  **Unpin** (×) on its corner; its ⋯ menu and right-click are the item's.
+- **Nothing pinned** draws Pinned's empty panel (below). **Empty places** beside a pin show as dashed tiles, "Pin from
+  any item's menu", so the panel always shows six places (three by
+  two). The heading says how many are used ("4 of 6").
+- **Pin and Unpin.** Every item's ⋯ menu has **Pin to Home** (or **Unpin from Home**), in every view, the panel's too;
+  Recent's cards carry a pin button (filled when pinned). Any item the person can open can be pinned, a Viewer's and
+  one reached through a link included: pins are the person's own and change nothing about the item. A pin the
+  person can no longer open (a team left, a link lapsed, the item in the Trash or Archived) is not shown, and counts
+  towards the six only until a new pin needs its place (it is dropped then) or the item is gone for good.
+- **Pinned is full.** Pinning a seventh opens a centred dialog (the shared `Dialog` with its illustrated header,
+  `pinsFullHeroArt`): "Pinned is full", "You can pin up to 6 things. Choose one to unpin to make room for <name>.",
+  the six pins as a radio list (thumbnail and name), and **Replace <name>** (disabled until one is chosen) and
+  **Cancel**. Replace takes the chosen pin's place, keeping its position. The index enforces the six (a second tab
+  pinning at the same moment gets `pins_full`, which opens the same dialog).
+- **Reorder.** **Reorder** at the heading's right turns on reordering: each tile shows a grip and Move Earlier / Move
+  Later buttons (keyboard and touch), and tiles drag into place (a pointer drag, the others sliding aside; under
+  reduced motion they jump). **Done** saves the order; Escape puts it back. In one column (a phone, a narrow pane)
+  there is no grip: the buttons move the tiles, as a drag on a small tile would fight the page's scroll.
+- **Loading** draws six tile placeholders. **A failed read** keeps the panel with "Couldn't load your pins." and Try
+  Again.
 
-- **A row** is its rank (1 to 8, quiet, in tabular figures), the item's name (the app's mark before it under All
-  Apps) and, under the name, its **day chart** and how often ("31 opens"). No thumbnail: the chart is the picture.
-- **The day chart** (`DayChart`) works as GitHub's contribution chart does: 14 cells, one per UTC day of the
-  index's window, the oldest on the left and **today on the right**. A day the item was not opened stays empty
-  (slate); a day it was is filled in the item's app colour (the brand under one app, each app's own under All Apps,
-  as its mark), in four strengths measured against the busiest day across the whole list, so rows compare at a
-  glance. Its screen-reader label is one sentence ("Opened on 6 of the last 14 days, 3 times today"). Under the
-  list one line says how to read it: "Each square is a day: 14 days ago on the left, today on the right." An index
-  that sends no days (`useHistory` missing) draws the count alone.
-- **The read.** The same Most Used read, each item now carrying `useHistory` beside `useOpens` and `useDays`
-  ([contracts](one-explorer-contracts.md#items)): the opens on each day, read from the same `use_days` rows in the
-  same statement, so the chart costs no request and no new table.
-- **Loading** draws five row placeholders; **nothing most used**, or a failed read, leaves the panel out.
-- **The editors' panel** keeps its own Home ("The editors' panel's Home" below).
+##### The movable widgets
 
-#### Spaces, in the rail
+Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or side column. Each has a wide look
+(in the main column, or one column from 40rem) and a narrow one (in the side column, or a phone).
 
-Under Most Used, the rail lists the person's **Spaces**: the places that hold
-their work, the same ones the sidebar's Spaces group lists, each a row that goes straight to that space's list
-(`HomeSpaces` in `@liveworkspace/explorer`). The same in every app's Explorer and on liveworkspace.app; the editors'
-panel keeps its own Home without it, and a first run shows its starting points in its place, as it does for the rest.
+- **Heights.** The two columns end level: the last widget in each column stretches to meet the other. A list widget
+  beside Recent keeps the height of its full list (`home/rows.ts`) whatever it is left with, so Recent's size never
+  depends on what the lists above it took (Recent fits to its height, and they fill after it).
 
-- **Which, and in what order.** My Work first, then each team the person is in: the one changed most recently
-  first, then those holding nothing yet by name (`orderSpaces`). Up to eight show;
-  with more, a last row **Show All N Spaces** shows the rest in place, and **Show Fewer** folds them again.
-- **A row** is one link to the space's list (My Work's view, a team's page), flat as the rail's rows are: the
-  space's disc, its name and a quiet line, then, for a team, the faces of up to three people behind its newest
-  items (their Google pictures from the people store, initials otherwise), their names its tooltip. My Work's disc
-  is the sidebar's sky glyph; a team's is its initials on one of six tones picked from its id (`spaceTone`), so a
-  team keeps its colour on every visit. The line says how many items it holds ("12 plans", "1000+ plans" at the
-  index's cap, "No plans yet"; "files" under All Apps) and when the newest changed ("Edited 2 hours ago"). A team's
-  member count ("4 members", once there is more than the person) is read to a screen reader after the line.
-- **The filter.** Filtered to one app, the counts, the faces and the line are that app's items; under All Apps,
-  every app's.
-- **Nothing in any space.** While no space holds anything (every row would read "No plans yet") and Offline holds
-  nothing, the section is left out, heading and all, as the others are: the sidebar lists the same spaces, and
-  its Spaces heading keeps New Team. Once any space holds an item, every row shows, the empty ones too.
-- **No teams yet.** Signed in where teams can be run, a dashed **Create a Team** row follows My Work ("Work
-  together on shared plans."): it opens New Team, and goes to the team once made. A guest has My Work, then a
-  **Sign In to Use Teams** row where the host says where signing in is; a deployment without accounts shows My
-  Work alone.
-- **Loading** draws row-shaped placeholders, one per space known (at most eight). **A failed
-  read** keeps every row, since names and links need nothing from it, without its line, and says
-  "Couldn’t load what’s in your spaces." with **Try again**, as Recent does. An answer without a `spaces` list (an
-  empty or non-JSON body, as from a local stack whose router serves a page on that path) is a failed read too, never
-  a page error.
-- **Phones.** The same panel, full width, after Most Used; every row at least 56 px tall.
-- **Screen readers and keys.** The section is labelled by its heading, and its rows are a list of links, each named
-  by its space and described by its line; Tab walks them in order. The disc and the faces are hidden from
-  screen readers.
-- **On livehuddle**, whose items are themselves Spaces, the section is titled **Workspaces** (and its button **Show
-  All N Workspaces**), so "Spaces" never heads rows that each count "3 spaces". The rows, their links and their
-  order are the same as everywhere else.
-- **The read.** One `GET /spaces/previews` ([contracts](one-explorer-contracts.md#folders-and-defaults)) per
-  filter, asked with Home's other reads and again whenever they are (an epoch), and again once the index takes a
-  change of place made here (an item trashed, archived, moved or restored, `overlay.placesSettled`), keeping the rows
-  on screen until it answers, so a row's count never lags the timeline; never per space.
-- **Offline.** Where the Explorer reads this browser's store (an app's own address), Offline's row
-  follows the teams while it holds anything ([Offline, a Space](#offline-a-space)): the browser glyph on
-  the teal disc, its name, and the line "3 plans · Edited 2 hours
-  ago" from the list itself. It needs no request: it shows when the index's previews fail, and while they load it
-  waits with the other rows, so the list never jumps. It counts among the eight before Show All.
+- **Recent.** What the person opened or made lately and no section above shows, newest first, up to 24. It takes
+  only the items it has room to show, so the widgets after it get the rest.
+  - Wide: app filter chips (All, then one chip per app with items here, each the app's prism mark and its logotype,
+    "live" in the app's colour, with how many as the shared count pill, `CountBadge`: neutral, brand on the chosen
+    chip, in both looks) over a grid of preview cards (the card grid's columns), showing only
+    the whole rows that fit the panel's height. Each card is the item's preview, its name, "Opened 2 hours ago · My
+    Work", its ⋯ menu and a pin button. The chosen chip is kept in this browser.
+  - Narrow: rows (thumbnail, name, when and where, pin button), and the filter as a compact row of app marks.
+  - Under one app's filter (not All Apps) the chips are left out: every item is that app's.
+  - **See All** at the heading's right opens the Recent view.
+- **Inbox.** The person's Inbox, newest first, from the Explorer's one Inbox read (no request of its own).
+  - Narrow: the newest four, one line each: the sender's avatar with a small badge for the kind (a mention, a reply,
+    an access request, an action), the line ("Priya mentioned you in Q1 Roadmap"), an unread dot, and when.
+  - Wide: the newest eight in two columns, each with its snippet under the line.
+  - The heading says how many are unread ("3 new"); **Open Inbox** at its right opens the Inbox. Clicking a message
+    opens the Inbox with that message chosen, scrolled into view and highlighted (the `?at=` arrival, inbox-notices.md).
+  - On livehuddle, which has no Inbox, the widget is left out.
+- **Live Now.** Items in any of the person's spaces (My Work and each team) edited in the past hour, which
+  the heading says (**Past Hour**). There is no window to choose.
+  - Each row: thumbnail, name (the app's mark before it), and who: the people in its call now ("Sam, Jo and Alex in
+    the call", with **Join** opening the call), or who edited it last and when ("Alex edited 8 min ago", their face).
+  - Narrow: a list. Wide: a two-column grid.
+  - Narrow: up to four rows; wide: up to eight (the index answers at most twelve, `LIVE_NOW_MAX`). With none left
+    after the sections above, its empty panel (below).
+  - Only what the person may see: their own space and the teams they are in (never an item reached only through a
+    link, never another person's); the app filter applies.
+- **Most Used.** The items opened most over the last 14 days and not shown above, ranked, each with its day chart
+  (`DayChart`, as before: 14 squares, today on the right, filled in the item's app colour against the busiest day
+  across the list) and how often ("31 opens").
+  - Narrow: up to five rows, the chart beside the name. Wide: up to eight rows in two columns, larger charts.
 
-#### Shared With You Recently, in the rail
+##### Empty panels
 
-The rail's last panel: up to four items other people shared with the person lately, newest first, each a row
-(`HomeRow`: thumbnail, name, when it was opened or changed), **See All** at the heading's right into Shared With Me.
-Left out while nothing has been shared. One small read (`sharedRecentlyLoader`), shared with the sidebar's count.
+A panel with nothing in it is never a bare line of text: it draws a small purpose-made picture (inline SVG in the brand
+palette, its own in light and dark, `home/DashEmpty.tsx`), a short headline, one line of help and, where one helps,
+an action. Each stays compact, so the panel keeps the height its place gives it and the columns still end level.
+
+| Panel     | Picture                                   | Headline                    | Help                                                                          | Action                                        |
+| --------- | ----------------------------------------- | --------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------- |
+| Pinned    | cards fanned out, a pin in the front one  | Keep your go-tos close      | Pin up to six from any item's ⋯ menu, or with the pin on a card in Recent.    | **Pin "<Continue's item>"** when there is one |
+| Inbox     | an open tray, a tick over it              | You're all caught up        | Mentions, replies and anything assigned to you land here.                     | none (Open Inbox is in the heading)           |
+| Live Now  | a quiet screen with a calm pulse, a clock | All quiet right now         | Nothing else was edited in your spaces in the past hour.                      | none                                          |
+| Most Used | day bars growing, a star on the tallest   | Your favourites gather here | What you open most over two weeks rises to the top, with a chart of each day. | none                                          |
+| Recent    | a stack of cards and a clock              | Nothing more to show        | What you opened lately is already above. Recent lists every one.              | **See All Recent**                            |
+
+A short Recent in a tall panel fills the room under its cards the same way ("More lands here as you work"), once at
+least 200px is left. A failed read keeps its plain line with what to do.
+
+##### Edit layout
+
+**Edit Layout**, at the right of the row over the widgets, turns on arranging. It is there only with two columns (a
+pane 60rem and wider): in one column (a phone, a narrow pane) the button is left out, a pane that narrows while
+arranging leaves it without saving, and the saved layout shows in its stacked order (main, then side). Pins are
+still pinned, unpinned and reordered there.
+
+- Each widget shows a grip and its buttons: **Move Up**, **Move Down**, and **Move to Main** or **Move to Side** (by
+  keyboard and touch, each a real button with its name and tooltip). Dragging a widget by its grip moves it within
+  its column or to the other one, the others sliding aside to show where it lands (a pointer drag; under reduced
+  motion nothing slides). Only the dragged panel moves per pointer move; the widgets re-render only when the drop
+  place changes, and on drop.
+- **Done** saves; **Reset** puts the default back (main: Recent; side: Inbox, Live Now, Most Used); Escape leaves
+  without saving.
+- A column may be emptied; the other then takes the full width. Continue and Pinned never move.
+- **Saved.** Signed in, to the account (`PUT /home-layout`), so it follows the person to every device and app, read
+  back in Home's one read; as a guest, or where the Explorer reads only this browser, in this browser's
+  localStorage. A layout saved before a widget existed takes that widget into its default column.
+
+##### Screen readers and keys
+
+Each panel is a section labelled by its heading. Pinned's tiles and Recent's cards are links named by the item;
+their pin buttons say what they do ("Pin Q1 Roadmap", "Unpin Q1 Roadmap", with `aria-pressed`). In Edit Layout and Reorder every move is a button, and each move is announced
+("Live Now moved to the main column").
+
+##### The read
+
+Everything Home's dashboard shows rides on Home's one items read: `dash=1` beside `used`, `newest`, `mine`
+and `any` ([contracts](one-explorer-contracts.md#homes-dashboard)), so the dashboard adds no request on page load.
+The index answers the person's pins (each a primary-key join, at most six), Live Now (each space walks its own live
+index newest edited first and stops at twelve), the saved layout, and then, in one more statement, the live calls of
+every item in the answer. The Inbox widget reads the Explorer's Inbox, which
+the sidebar's count already reads. Pins are read on their own (`GET /pins`) only where an item's menu needs them away
+from Home.
+
+#### Offline on Home
+
+Where the Explorer reads this browser's store (an app's own address), the items it keeps are merged into Continue's
+and Recent's candidates by the same rule (opened or made most recently first), each an Offline card or row with
+Offline's own menu. They cannot be pinned (a pin is kept by the index, which does not know them).
 
 #### Home's first run
 
@@ -445,13 +466,13 @@ container), never the window's, so it is composed on a wide screen rather than s
 
 #### Nothing on Home
 
-When every section is empty (nothing made in New, nothing opened for Most Used or Recent, no space holding
-anything, nothing shared with the person recently), Home draws none of their headings and shows one calm empty
+When every section is empty (nothing to continue, no pins, nothing for Recent, Live Now or Most Used, and an
+empty Inbox), Home draws none of their headings and shows one calm empty
 state for the whole view under the hero (or the page header): the clock glyph, "No plans yet", "The plans you make,
 open or have shared with you gather here.", and **New Plan** (each app's kind; under All Apps the app picker's New),
 which makes one where the header's New does. It waits for every read: while any is out, each section shows its
 placeholders, so the empty state never flashes in before a section that has something. A failed read is not
-"nothing": Recent says "Couldn’t load Home." with **Try again**, and Spaces its own notice, as above. A first run
+"nothing": Recent says "Couldn’t load Home." with **Try again**, as above. A first run
 (the host's welcome, nothing the person can open yet) shows its starting points instead, as always, and that
 includes someone whose items are all archived or in the Trash (neither counts as something they can open), since
 the welcome already offers a first action; this empty state is for a host without a welcome. The moment
@@ -535,7 +556,7 @@ Three groups, the same in every app's Explorer and on liveworkspace.app (`explor
   then the host's own rows (liveworkspace.app's Offline link, below). (Its Timeline row and New count were retired
   in November 2026; an old `/explorer/timeline` address opens Home.)
 - **No member counts.** A team's row carries no count of its members (Work Tracker 1554). Home's Spaces and the
-  team's People tab still say how many are in it.
+  team's People tab still says how many are in it.
 
 **A space opens and folds only when the person does it** (owner 2026-11-24, Work Tracker 1420: spaces opened on
 their own, so the sidebar changed shape unasked and a space folded away came back open). A space's row (My Work,
@@ -602,6 +623,10 @@ that team, Offline's an item kept in this browser. Only a Trash that takes the d
 so a drop always lands in the Trash of the space the item came from; the others stay at rest. A Trash keeps
 everything else it did: the waiting and over states, the swallow, and what a drop does (an item through its Delete
 with its Undo, a folder through Delete Folder, an offline item deleted for good after asking).
+
+**From `sm` up** the sidebar stays on screen as the page scrolls, on every Explorer page: the aside is sticky just
+under the header, no taller than the screen less the header and the bottom bar, and a tree taller than that (many
+spaces) scrolls inside it (owner, 2026-12-01).
 
 **On a phone** (below `sm`, 640 px) the sidebar folds into a drawer, and one bar is the way in (owner, 2026-11-10:
 the menu button beside the page title was "too hidden"). The **sections bar** runs the full width under the page's
@@ -689,8 +714,8 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   A tab still running the version-1 code (opened before the deploy and never reloaded) reads a version-2 list as
   empty, and its next write stores version 1 again, so the folders and placements go (never an item: the app's next
   page load lists every record again). Known and accepted: it lasts only while such a tab stays open.
-- **On Home.** Home's Spaces lists Offline after the teams while it holds a live item or a folder (below); a
-  Trash alone is reached from the sidebar and the panel.
+- **On Home.** Offline's opened items are among Continue's and Recent's ([Offline on Home](#offline-on-home)); its
+  folders and Trash are reached from the sidebar and the panel.
 - **liveworkspace.app** can't read an app's origin storage, so it can't know whether Offline holds anything
   and never shows it as a Space (an always-shown Space would break the rule above, and one that guesses would lie).
   Nor does it show a link to it (owner, 2026-11-25: Offline is in Spaces when it holds something, and not shown at
@@ -1279,7 +1304,7 @@ The page's code (header, tabs, People) loads with the team's view, its Audit Log
 Explorer's first load carries neither.
 
 **What it loads.** The page asks accounts for the person's teams once as it opens (`GET /api/account/teams`, one
-request, as before): Home's member counts, the Invites row and its badge, and the team list itself, which
+request, as before): the Invites row and its badge, and the team list itself, which
 is fresher than the token's claim. A team's members and its join link are read only when its view opens (`GET
 /api/account/teams/:id/members`), and again after a change there. The editor's panel asks nothing about teams until
 its team's Members dialog opens. A change is shown at once: a team made, joined, renamed, left or deleted is laid
@@ -1374,6 +1399,11 @@ walks the index, asks each item's app for an export of its content, and keeps Dr
   move, share, open, comment), not content saves, which is what made D1's single write queue a worry
   in the RFC. "Last opened" writes are the most frequent; they are batched and debounced. If the
   index ever reports "overloaded", it can be split by owner.
+- **Home's panels load beside Home's read.** The dashboard (its read, the one pass and the layout) is in the
+  Explorer's first load; Continue, Pinned, each movable widget and Edit Layout's bar are chunks of their own, fetched
+  as the dashboard mounts, in parallel with Home's read, and each shows its loading look until its code is in. That
+  keeps the Explorer within its first-load budget (liveworkspace/docs/specs/010-site/blueprints/site.md "Performance
+  and limits").
 - **Explorer lists** are index queries with indexes on owner, team, folder, app and last-opened, and
   are paged. On screen a long list holds only what is in view: List and Details rows are windowed, and
   the Cards layout (the default) reveals 60 cards at a time and keeps only the rows of item cards on

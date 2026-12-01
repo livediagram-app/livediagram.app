@@ -55,7 +55,8 @@ function dragOnto(source: Element, target: Element) {
 
 function home(
   thisBrowser: Partial<ThisBrowserHost>,
-  index = createFakeIndex({ items: madeLater() }),
+  // One opened just now is Continue's, so the offline one is among Recent's.
+  index = createFakeIndex({ items: [makeItem(99, { lastOpenedAt: Date.now() }), ...madeLater()] }),
 ) {
   render(
     <Explorer
@@ -78,9 +79,9 @@ function home(
   return index;
 }
 
-// Recent's card (New above it shows the items made later, so this one is in Recent: each item shows once).
+// Recent's card (Continue above it shows the one opened just now: each item shows once).
 const card = async (id = 'local-1') => {
-  const selector = `[data-home-section="recent"] [data-item-card="${id}"]`;
+  const selector = `[data-home-dashboard] [data-item-card="${id}"]`;
   await waitFor(() => expect(document.querySelector(selector)).toBeTruthy());
   return document.querySelector(selector) as HTMLElement;
 };
@@ -103,16 +104,18 @@ describe("an offline card in Home's Recent", () => {
     home(
       {},
       createFakeIndex({
-        items: [makeItem(1, { lastOpenedAt: Date.now() - 120_000 }), ...madeLater()],
+        items: [
+          makeItem(99, { lastOpenedAt: Date.now() }),
+          makeItem(1, { lastOpenedAt: Date.now() - 120_000 }),
+          ...madeLater(),
+        ],
       }),
     );
     const mine = await card();
     const theirs = await card('item-1');
     const link = (el: HTMLElement) => el.querySelector('a[aria-label]') as HTMLElement;
-    expect(link(mine).className).toBe(link(theirs).className);
-    expect(mine.parentElement!.closest('[data-card-group]')).toBe(
-      theirs.parentElement!.closest('[data-card-group]'),
-    );
+    // In the same list as the index's cards, by last open.
+    expect(mine.closest('ul')).toBe(theirs.closest('ul'));
     expect(link(mine).getAttribute('href')).toBe('/project/local-1');
     expect(mine.querySelector('[data-this-browser]')).toBeTruthy();
     expect(mine.textContent).toContain('Opened');

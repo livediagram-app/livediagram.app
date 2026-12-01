@@ -25,7 +25,6 @@ import type {
   CreateShareLinkInput,
   Folder,
   FolderPreview,
-  SpacePreview,
   GrantResponse,
   InboxReadChange,
   InboxResponse,
@@ -87,6 +86,7 @@ import type {
   SpaceCall,
 } from './item-calls';
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
+import type { HomeDash, HomeLayout } from './home-dash';
 import type { PlanDataAsk, PlanDataListing, PlanDataRead } from './live-data';
 import type {
   Approval,
@@ -135,7 +135,7 @@ function listQuery(query: ItemListQuery | SharedListQuery): Query {
   for (const [key, value] of Object.entries(query)) {
     if (key === 'q' && typeof value === 'string') out[key] = indexSearchText(value) || undefined;
     else if (Array.isArray(value)) out[key] = value.length > 0 ? value.join(',') : undefined;
-    else if (key === 'deep' || key === 'any') out[key] = value ? 1 : undefined;
+    else if (key === 'deep' || key === 'any' || key === 'dash') out[key] = value ? 1 : undefined;
     else out[key] = value as Query[string];
   }
   return out;
@@ -242,6 +242,7 @@ export function createIndexClient({
           mine?: MineCount;
           any?: boolean;
           newest?: Item[];
+          dash?: HomeDash;
         }
       >('/items', {
         query: listQuery(query),
@@ -331,12 +332,6 @@ export function createIndexClient({
         query: { ids: ids.join(','), app: query.app },
         signal: options.signal,
       }),
-    // What Home's Spaces tiles show: the person's own space, then each team they are in, in one request.
-    spacePreviews: (query: { app?: App } = {}, options: RequestOptions = {}) =>
-      call<{ spaces: SpacePreview[] }>('/spaces/previews', {
-        query: { app: query.app },
-        signal: options.signal,
-      }),
     createFolder: (input: CreateFolderInput) =>
       call<{ folder: Folder }>('/folders', { method: 'POST', body: input }),
     updateFolder: (id: string, input: UpdateFolderInput) =>
@@ -348,6 +343,20 @@ export function createIndexClient({
       call<void>(`/recent-hidden/${enc(itemId)}`, { method: 'PUT' }),
     showInRecent: (itemId: string) =>
       call<void>(`/recent-hidden/${enc(itemId)}`, { method: 'DELETE' }),
+
+    // Home's pins (home-dash.ts): the person's own, at most PINS_MAX. Pinning a seventh answers 409 `pins_full`
+    // unless `replace` names a pin to take the place of.
+    listPins: (options: RequestOptions = {}) =>
+      call<{ pins: Item[] }>('/pins', { signal: options.signal }),
+    pinItem: (itemId: string, replace?: string) =>
+      call<void>(`/pins/${enc(itemId)}`, { method: 'PUT', body: replace ? { replace } : {} }),
+    unpinItem: (itemId: string) => call<void>(`/pins/${enc(itemId)}`, { method: 'DELETE' }),
+    orderPins: (order: readonly string[]) =>
+      call<void>('/pins', { method: 'PUT', body: { order } }),
+    // Home's layout (home-dash.ts): where each movable widget sits, kept for the person; Reset deletes it.
+    saveHomeLayout: (layout: HomeLayout) =>
+      call<void>('/home-layout', { method: 'PUT', body: layout }),
+    resetHomeLayout: () => call<void>('/home-layout', { method: 'DELETE' }),
 
     // Where New files an item
     listPlacementDefaults: () => call<{ defaults: PlacementDefault[] }>('/placement-defaults'),
