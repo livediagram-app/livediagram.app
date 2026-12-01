@@ -1,3 +1,4 @@
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import { knowledgeDb } from '../__fixtures__/db';
 import { flowOf, para } from '../__fixtures__/writing';
@@ -10,6 +11,7 @@ import {
   markTerms,
   needsTextScan,
   searchPassages,
+  snippetAround,
   type SearchRow,
 } from './search';
 import { MAX_BOUND_PARAMETERS } from './statement';
@@ -79,6 +81,17 @@ describe('search in Chinese and Japanese', () => {
     expect(db.all<SearchRow>(most).length).toBeGreaterThan(0);
   });
 
+  it('keeps the passages-only and except-page scopes', () => {
+    const { db } = seeded();
+    const found = (options: { passagesOnly?: boolean; exceptTab?: string }) =>
+      db
+        .all<SearchRow>(searchPassages('部署', { now: NOW, reviewEvery: 90, ...options })!)
+        .map(foundPassage)
+        .map((f) => [f.tab, f.isTitle]);
+    expect(found({ passagesOnly: true })).toEqual([['zh', false]]);
+    expect(found({ exceptTab: 'zh' })).toEqual([]);
+  });
+
   it('leaves a search with spaces to the index, ranked by it', () => {
     expect(needsTextScan(['deploy', 'café'])).toBe(false);
     expect(needsTextScan(['deploy', '部署'])).toBe(true);
@@ -96,6 +109,14 @@ describe('search in Chinese and Japanese', () => {
     expect(markTerms('a.b', ['.'])).toBe('a.b');
   });
 
+  it('cuts a long passage round its first match', () => {
+    const text = `${'前'.repeat(100)}部署${'后'.repeat(300)}`;
+    const snippet = snippetAround(text, ['部署']);
+    expect(snippet.startsWith(`…${'前'.repeat(40)}${MATCH_START}部署${MATCH_END}`)).toBe(true);
+    expect(snippet.endsWith('后…')).toBe(true);
+    expect(snippetAround('短い文', ['部署'])).toBe('短い文');
+  });
+
   // search-and-ask.md "Bounds": the scan reads every passage, so a large knowledgebase must still answer fast.
   it('scans a large knowledgebase within budget', () => {
     const db = knowledgeDb();
@@ -111,10 +132,11 @@ describe('search in Chinese and Japanese', () => {
         }),
       );
     }
-    const started = performance.now();
-    const rows = db.all<SearchRow>(searchPassages('没有的词', { now: NOW, reviewEvery: 90 })!);
-    const took = performance.now() - started;
+    let rows: SearchRow[] = [];
+    const took = cpuMsOf(() => {
+      rows = db.all<SearchRow>(searchPassages('没有的词', { now: NOW, reviewEvery: 90 })!);
+    });
     expect(rows).toEqual([]);
-    expect(took).toBeLessThan(250);
+    expect(took).toBeLessThan(cpuBudgetMs(250));
   });
 });
