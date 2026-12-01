@@ -546,9 +546,10 @@ built once here. It is shown here and, through each switched-on app's router, at
   On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same
   view, liveworkspace's row liveworkspace.app's ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
-  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Settings** and
+  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Settings**, **Notifications** (the bell) and
   **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), each named beside its
-  icon on a wide screen (`md` up) and an icon alone on a narrow one. Their hover cards open upward, above the bar. Settings shows for a person signed in, and
+  icon on a wide screen (`md` up) and an icon alone on a narrow one, each 4px from the next from `sm` up so the space after
+  Settings matches the rest (Work Tracker 1557). Their hover cards open upward, above the bar. Settings shows for a person signed in, and
   opens the Settings panel ([below](#settings)) in a dialog over the Explorer, without leaving the page: filtered to
   the app the person came from (All one click away), or on All from no app. On an app's address it shows for a
   guest too, named for the app ("liveplanner Settings"), and opens that app's settings as kept in this browser

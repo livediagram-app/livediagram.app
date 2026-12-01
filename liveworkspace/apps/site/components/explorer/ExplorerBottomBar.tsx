@@ -50,7 +50,7 @@ export function ExplorerBottomBar({
       data-explorer-bottom-bar=""
       // The toast stack stands on it (liveworkspace/docs/specs/016-notifications/toasts.md "Placement").
       data-toast-floor=""
-      className="sticky bottom-0 z-30 flex h-12 shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-white px-3 dark:border-slate-800 dark:bg-slate-900"
+      className="sticky bottom-0 z-30 flex h-12 shrink-0 items-center justify-end gap-2 sm:gap-0 border-t border-slate-200 bg-white px-3 dark:border-slate-800 dark:bg-slate-900"
     >
       <HoverCard title="Search" description="Find items, folders, teams, help and settings.">
         <button
@@ -104,10 +104,12 @@ export function ExplorerBottomBar({
       ) : null}
       {/* The notification list (liveworkspace/docs/specs/016-notifications/toasts.md): an icon alone, right of
           Settings; the Explorer's toasts collapse into it as they leave. */}
-      {/* The bell and the light / dark switch sit as a pair, closer than the bar's gap (the owner, 2026-11-20). */}
+      {/* The bell and the light / dark switch, a pair (the owner, 2026-11-20). From `sm` up every control stands 4px from the
+          next (its own `sm:ml-1`, the bar giving no gap), so the space after Settings is the space everywhere else
+          (Work Tracker 1557). */}
       <span className="inline-flex shrink-0 items-center">
         <ToastBell className={BTN} />
-        <SiteAppearanceToggle look="rail" labelFrom="md" />
+        <SiteAppearanceToggle look="rail" labelFrom="md" className="ml-0.5 sm:ml-1" />
       </span>
     </div>
   );
