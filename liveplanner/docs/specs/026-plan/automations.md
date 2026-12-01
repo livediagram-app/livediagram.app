@@ -1058,6 +1058,8 @@ allowing. On a phone the header keeps its desktop look (100px, the mark, the tit
   open tab: Left and Right move to the next tab and open it (wrapping), Home and End to the first and last, and the
   open tab names its panel.
 - A **Runs today** meter at the right of the tabs, beside the tab list rather than in it: "142 of 1,000" (No Match runs are not counted).
+  On a wide screen the meter, its label and the Refresh button are vertically centred in the tab bar's height, the
+  section they stand in, in every app's Automations screen.
 - A **Refresh** button right beside the meter (at its right, on a phone too, where the meter is stacked at the
   screen's foot): the refresh glyph alone, named Refresh by its tooltip and to screen readers, the quiet (ghost)
   icon button. It reads again everything the screen shows: the rules list (each rule's Last Run, This Week, next
@@ -1639,7 +1641,8 @@ answered, and what is offered follows the plan's **owner**, never the person loo
 | Anyone else (a collaborator, an Editor link) | What happened, and nothing more: no tier is named                                          |
 | An owner already on the tier above           | What happened, with no offer                                                               |
 
-- **Automation Runs**: for the owner and the owning team, the meter beside the tabs (at the foot on a phone) reads
+- **Automation Runs**: for the owner and the owning team, the meter beside the tabs (vertically centred in the tab
+  bar with Refresh; at the foot on a phone) reads
   the owner's runs this month over everything they own ("Runs This Month", a bar, "205 of 500"), with the solid Pro
   badge after it when the owner has Pro. From 80% of the month a Free owner sees, dismissable, "45 automation runs
   left this month. Pro gives you 10,000 a month." with **See Pro**. With the month used the meter is amber and

@@ -123,7 +123,7 @@ export function ScreenTabs({
   };
   return (
     <div
-      className={`flex border-b border-slate-100 dark:border-slate-800 ${phone ? 'items-stretch px-4' : 'items-end px-6'}`}
+      className={`flex border-b border-slate-100 dark:border-slate-800 items-stretch ${phone ? 'px-4' : 'px-6'}`}
     >
       <div
         ref={list}
@@ -154,9 +154,13 @@ export function ScreenTabs({
         })}
       </div>
       {phone ? null : <span className="flex-1" />}
-      {/* The meter's middle on the tab labels' line: the same 4px over and 12px under a 20px line, the taller Refresh
-          button and badge spilling evenly round it (owner, 2026-11-22). */}
-      {phone ? null : <div className="flex h-5 items-center box-content pb-3 pt-1">{meter}</div>}
+      {/* The meter and Refresh centred in the bar's height, the section they stand in at the tabs' right: the row
+          stretches, so this box is the bar's full height whatever the tabs or the meter measure. */}
+      {phone ? null : (
+        <div className="flex items-center" data-automations-meter-box="">
+          {meter}
+        </div>
+      )}
     </div>
   );
 }
