@@ -31,15 +31,14 @@ async function importBoards(page: Page, boards: 1 | 2): Promise<void> {
   await expect(page.getByTestId('import-documents')).toContainText(SINGLE_BOARD);
 }
 
-// Home's opened documents: Most Used's rows, and the opened rows of Recent's timeline (New's are its made rows).
+// Home's opened documents: Most Used's rows, and the Continue and Recent cards that say Opened (`data-activity`).
 const homeOpened = (page: Page) =>
-  page.locator('[data-home-section="most-used"] li, [data-timeline-event="opened"]');
-const homeMade = (page: Page) => page.locator('[data-timeline-event="made"]');
+  page.locator('[data-home-section="most-used"] [data-item-card], [data-activity="opened"]');
+const homeMade = (page: Page) => page.locator('[data-activity="made"]');
 
-// Home shows each item once, in the first of New, Most Used and Recent it qualifies for
-// (liveworkspace/docs/specs/004-index/one-explorer.md "Each item shows once"), so a just-imported board is in New. Four
-// newer boards, made with markUsed: false (never a use), take New's four places, so where the imported ones land shows
-// whether importing them was a use.
+// Home shows each item once (liveworkspace/docs/specs/004-index/one-explorer.md "Each item shows once"): Continue takes
+// the latest activity. Four newer boards, made with markUsed: false (never a use), are later, so Continue is one of
+// them and the imported ones are in Recent (or Most Used), whose cards say whether each was opened or made.
 async function fillNew(page: Page, owner: string): Promise<void> {
   for (let i = 1; i <= 4; i++) {
     const res = await page.request.post('/api/documents', {
@@ -77,7 +76,7 @@ test('a board imported on its own is in Home’s Most Used or Recent without bei
   await page.goto('/explorer/home');
   const tile = homeOpened(page).getByRole('link', { name: SINGLE_BOARD });
   await expect(tile).toBeVisible();
-  await expect(homeOpened(page).getByRole('link')).toHaveCount(1);
+  await expect(homeOpened(page)).toHaveCount(1);
   await page.screenshot({ path: test.info().outputPath('single-import-home-desktop.png') });
 
   // A phone: the same board in the strip, before its See More tile.
@@ -96,7 +95,7 @@ test('a two-board import marks neither used: Most Used and Recent stay away, All
   await importBoards(page, 2);
 
   await page.goto('/explorer/home');
-  // Never opened, so both are New's alone, made rows in the timeline; nothing in Most Used or opened.
+  // Never opened, so both say Made (Continue and a Recent card); nothing in Most Used or opened.
   await expect(homeMade(page)).toHaveCount(2);
   await expect(homeOpened(page)).toHaveCount(0);
   await expect(homeOpened(page).getByRole('link')).toHaveCount(0);

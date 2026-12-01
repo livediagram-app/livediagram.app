@@ -19,7 +19,7 @@ import { useThisBrowserDrag } from '../../drag/drag';
 import { useExplorer } from '../context';
 import { LocalPreview } from '../LocalPreview';
 import { useThisBrowserItems } from '../ThisBrowser';
-import type { Activity } from './dashboard';
+import { activityKind, type Activity } from './dashboard';
 import { DashPanel } from './DashPanel';
 import {
   AiMark,
@@ -77,15 +77,21 @@ export function ContinuePanel({
       className={className}
     >
       {isIndexItem(item) ? (
-        <ContinueCard item={item} live={liveOf(item.id)} compact={compact} now={now} />
+        <ContinueCard
+          item={item}
+          activity={activityKind(continueWith)}
+          live={liveOf(item.id)}
+          compact={compact}
+          now={now}
+        />
       ) : (
-        <LocalContinueCard item={item} compact={compact} />
+        <LocalContinueCard item={item} activity={activityKind(continueWith)} compact={compact} />
       )}
       {before.length > 0 && !compact ? (
         <div className="mt-2 flex min-w-0 items-center gap-2 border-t border-slate-100 px-2 pt-2 dark:border-slate-700/70">
           <ul aria-label="Before That" className="grid min-w-0 flex-1 grid-cols-3 gap-2">
             {before.map((a) => (
-              <li key={a.item.id} className="min-w-0">
+              <li key={a.item.id} className="min-w-0" data-activity={activityKind(a)}>
                 <BeforeRow activity={a} now={now} />
               </li>
             ))}
@@ -98,11 +104,13 @@ export function ContinuePanel({
 
 function ContinueCard({
   item,
+  activity,
   live,
   compact,
   now,
 }: {
   item: ShownItem;
+  activity: 'made' | 'opened';
   live: LiveInfo | null;
   compact: boolean;
   now: number | null;
@@ -121,6 +129,7 @@ function ContinueCard({
     <div
       data-item-card={item.id}
       data-continue=""
+      data-activity={activity}
       className={`group relative grid min-h-0 flex-1 gap-4 p-2 ${compact ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}
       onContextMenu={handle.menu.onContextMenu}
       {...handle.drag}
@@ -192,7 +201,15 @@ function ContinueFacts({
   return <div className={`flex flex-col gap-1 text-[13px] leading-5 ${MUTED}`}>{lines}</div>;
 }
 
-function LocalContinueCard({ item, compact }: { item: ThisBrowserItem; compact: boolean }) {
+function LocalContinueCard({
+  item,
+  activity,
+  compact,
+}: {
+  item: ThisBrowserItem;
+  activity: 'made' | 'opened';
+  compact: boolean;
+}) {
   const { app } = useExplorer();
   const { host } = useThisBrowserItems();
   const title = item.title || 'Untitled';
@@ -203,6 +220,7 @@ function LocalContinueCard({ item, compact }: { item: ThisBrowserItem; compact: 
       {...drag}
       data-item-card={item.id}
       data-continue=""
+      data-activity={activity}
       data-this-browser-card=""
       className={`relative grid min-h-0 flex-1 gap-4 p-2 ${compact ? 'grid-cols-1' : 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]'}`}
     >

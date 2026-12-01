@@ -43,6 +43,10 @@ export function activityOf<T extends Dated>(
   return [...byId.values()].sort((a, b) => b.at - a.at || (a.item.id < b.item.id ? -1 : 1));
 }
 
+/** An activity's kind as a card says it (`data-activity`): "Made" or "Opened". */
+export const activityKind = (a: { made: boolean }): 'made' | 'opened' =>
+  a.made ? 'made' : 'opened';
+
 /** The widgets in reading order: the main column's top to bottom, then the side column's. */
 export function widgetOrder(layout: HomeLayout): HomeWidgetId[] {
   return [...layout.main, ...layout.side];

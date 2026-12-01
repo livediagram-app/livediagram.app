@@ -30,7 +30,6 @@ import { EmptyPane } from '../EmptyPane';
 import { HomeFailed } from '../HomeSection';
 import { useHomeNew } from '../HomeNew';
 import { useThisBrowserItems } from '../ThisBrowser';
-import { ContinuePanel } from './ContinuePanel';
 import {
   activityOf,
   crossWidget,
@@ -43,18 +42,31 @@ import {
 import { DashPanel } from './DashPanel';
 import type { LiveInfo } from './HomeItem';
 import { LayoutIcon, ResetIcon } from './home-icons';
-import { LiveNowWidget } from './LiveNowWidget';
 import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
-import { MostUsedWidget } from './MostUsedWidget';
-import { PinnedPanel } from './PinnedPanel';
 import { usePins } from './pins';
-import { RecentWidget, type Look } from './RecentWidget';
+import type { Look } from './RecentWidget';
 import { rowsOf } from './rows';
 import { useHomeDash } from './useHomeDash';
 import { useHomeLayout } from './useHomeLayout';
-import { WidgetEditBar } from './WidgetEditBar';
 
-const InboxWidget = lazy(() => import('./InboxWidget'));
+// The panels and Edit Layout's bar stay out of the Explorer's first load (its budget,
+// liveworkspace/docs/specs/010-site/blueprints/site.md "Performance and limits"): the dashboard itself (Home's read,
+// the pass, the layout) is in it, and each panel is a chunk of its own, fetched as the dashboard mounts, beside Home's
+// read, so it is in hand by the time there is anything for it to show. While one lands, its loading look stands in.
+const loadContinue = () => import('./ContinuePanel');
+const loadPinned = () => import('./PinnedPanel');
+const loadRecent = () => import('./RecentWidget');
+const loadInbox = () => import('./InboxWidget');
+const loadLiveNow = () => import('./LiveNowWidget');
+const loadMostUsed = () => import('./MostUsedWidget');
+const loadEditBar = () => import('./WidgetEditBar');
+const ContinuePanel = lazy(() => loadContinue().then((m) => ({ default: m.ContinuePanel })));
+const PinnedPanel = lazy(() => loadPinned().then((m) => ({ default: m.PinnedPanel })));
+const RecentWidget = lazy(() => loadRecent().then((m) => ({ default: m.RecentWidget })));
+const InboxWidget = lazy(loadInbox);
+const LiveNowWidget = lazy(() => loadLiveNow().then((m) => ({ default: m.LiveNowWidget })));
+const MostUsedWidget = lazy(() => loadMostUsed().then((m) => ({ default: m.MostUsedWidget })));
+const WidgetEditBar = lazy(() => loadEditBar().then((m) => ({ default: m.WidgetEditBar })));
 
 // Pane widths, in px (rem × 16): one column below 60rem, a phone's look below 40rem, Before That from 72rem, the
 // wider main column from 120rem.
@@ -98,6 +110,15 @@ function usePaneWidth<T extends HTMLElement>() {
 export function HomeDashboard() {
   const { client, app, filter, overlay, epoch, onHome, viewerId } = useExplorer();
   const { ref, width } = usePaneWidth<HTMLDivElement>();
+  useEffect(() => {
+    void loadContinue();
+    void loadPinned();
+    void loadRecent();
+    void loadInbox();
+    void loadLiveNow();
+    void loadMostUsed();
+    void loadEditBar();
+  }, []);
   const single = width < SINGLE_BELOW;
   const phone = width < PHONE_BELOW;
   const beforeMax = width >= BEFORE_FROM ? HOME_BEFORE_MAX : 0;
@@ -298,18 +319,20 @@ export function HomeDashboard() {
     const place = placeOf(layout, id)!;
     const look = lookOf(column);
     const editBar = editing ? (
-      <WidgetEditBar
-        name={WIDGET_NAMES[id]}
-        place={place}
-        onGrab={(e) => {
-          const el = grid.current?.querySelector<HTMLElement>(`[data-flip="widget-${id}"]`);
-          if (!el) return;
-          dragging.current = id;
-          begin(e, el);
-        }}
-        onStep={(by) => move(id, stepWidget(layout, id, by))}
-        onCross={() => move(id, crossWidget(layout, id))}
-      />
+      <Suspense fallback={null}>
+        <WidgetEditBar
+          name={WIDGET_NAMES[id]}
+          place={place}
+          onGrab={(e) => {
+            const el = grid.current?.querySelector<HTMLElement>(`[data-flip="widget-${id}"]`);
+            if (!el) return;
+            dragging.current = id;
+            begin(e, el);
+          }}
+          onStep={(by) => move(id, stepWidget(layout, id, by))}
+          onCross={() => move(id, crossWidget(layout, id))}
+        />
+      </Suspense>
     ) : undefined;
     const grow = last ? 'flex-1' : '';
     // Beside an elastic Recent, a list keeps its full height, so Recent's fit never chases what the list was left.
@@ -320,50 +343,56 @@ export function HomeDashboard() {
     let body: ReactNode;
     if (id === 'recent')
       body = (
-        <RecentWidget
-          recent={parts.recent}
-          look={look}
-          elastic={two && last}
-          showApp={showApp}
-          editBar={editBar}
-          loading={loading}
-          liveOf={liveOf}
-          onFit={onRecentFit}
-          onPick={onHome ? pickFrom('Recent') : undefined}
-          className={`h-full ${ring}`}
-        />
+        <Suspense fallback={<WidgetSkeleton id="recent" title="Recent" />}>
+          <RecentWidget
+            recent={parts.recent}
+            look={look}
+            elastic={two && last}
+            showApp={showApp}
+            editBar={editBar}
+            loading={loading}
+            liveOf={liveOf}
+            onFit={onRecentFit}
+            onPick={onHome ? pickFrom('Recent') : undefined}
+            className={`h-full ${ring}`}
+          />
+        </Suspense>
       );
     else if (id === 'inbox')
       body = (
-        <Suspense fallback={<WidgetSkeleton title="Inbox" />}>
+        <Suspense fallback={<WidgetSkeleton id="inbox" title="Inbox" />}>
           <InboxWidget look={look} steady={steady} editBar={editBar} className={`h-full ${ring}`} />
         </Suspense>
       );
     else if (id === 'live')
       body = (
-        <LiveNowWidget
-          live={parts.live}
-          loading={dash.loading}
-          look={look}
-          showApp={showApp}
-          viewerId={viewerId}
-          steady={steady}
-          editBar={editBar}
-          className={`h-full ${ring}`}
-        />
+        <Suspense fallback={<WidgetSkeleton id="live-now" title="Live Now" />}>
+          <LiveNowWidget
+            live={parts.live}
+            loading={dash.loading}
+            look={look}
+            showApp={showApp}
+            viewerId={viewerId}
+            steady={steady}
+            editBar={editBar}
+            className={`h-full ${ring}`}
+          />
+        </Suspense>
       );
     else
       body = (
-        <MostUsedWidget
-          used={parts.used}
-          loading={loading}
-          look={look}
-          showApp={showApp}
-          steady={steady}
-          editBar={editBar}
-          onPick={onHome ? pickFrom('MostUsed') : undefined}
-          className={`h-full ${ring}`}
-        />
+        <Suspense fallback={<WidgetSkeleton id="most-used" title="Most Used" />}>
+          <MostUsedWidget
+            used={parts.used}
+            loading={loading}
+            look={look}
+            showApp={showApp}
+            steady={steady}
+            editBar={editBar}
+            onPick={onHome ? pickFrom('MostUsed') : undefined}
+            className={`h-full ${ring}`}
+          />
+        </Suspense>
       );
     return (
       <div
@@ -399,6 +428,18 @@ export function HomeDashboard() {
   };
 
   const topContinue = parts.continueWith && !failed;
+  const topLoading = (
+    <>
+      <div
+        className={`${single ? 'col-span-12' : 'col-span-7'} h-72 rounded-[20px] ${SKELETON}`}
+        aria-hidden
+      />
+      <div
+        className={`${single ? 'col-span-12' : 'col-span-5'} h-72 rounded-[20px] ${SKELETON}`}
+        aria-hidden
+      />
+    </>
+  );
   return (
     <div
       ref={ref}
@@ -414,18 +455,9 @@ export function HomeDashboard() {
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-12 gap-5">
             {loading ? (
-              <>
-                <div
-                  className={`${single ? 'col-span-12' : 'col-span-7'} h-72 rounded-[20px] ${SKELETON}`}
-                  aria-hidden
-                />
-                <div
-                  className={`${single ? 'col-span-12' : 'col-span-5'} h-72 rounded-[20px] ${SKELETON}`}
-                  aria-hidden
-                />
-              </>
+              topLoading
             ) : (
-              <>
+              <Suspense fallback={topLoading}>
                 {topContinue ? (
                   <ContinuePanel
                     continueWith={parts.continueWith!}
@@ -452,7 +484,7 @@ export function HomeDashboard() {
                   }
                   className={single || !topContinue ? 'col-span-12' : 'col-span-5'}
                 />
-              </>
+              </Suspense>
             )}
           </div>
           {single ? null : (
@@ -562,9 +594,9 @@ function isInboxEmpty(
   return Object.values(data).every((v) => !Array.isArray(v) || v.length === 0);
 }
 
-function WidgetSkeleton({ title }: { title: string }) {
+function WidgetSkeleton({ id, title }: { id: string; title: string }) {
   return (
-    <DashPanel id={title.toLowerCase()} title={title} busy>
+    <DashPanel id={id} title={title} busy>
       <div aria-hidden className="flex flex-col gap-2 p-2">
         <div className={`h-10 ${SKELETON}`} />
         <div className={`h-10 ${SKELETON}`} />

@@ -1399,6 +1399,11 @@ walks the index, asks each item's app for an export of its content, and keeps Dr
   move, share, open, comment), not content saves, which is what made D1's single write queue a worry
   in the RFC. "Last opened" writes are the most frequent; they are batched and debounced. If the
   index ever reports "overloaded", it can be split by owner.
+- **Home's panels load beside Home's read.** The dashboard (its read, the one pass and the layout) is in the
+  Explorer's first load; Continue, Pinned, each movable widget and Edit Layout's bar are chunks of their own, fetched
+  as the dashboard mounts, in parallel with Home's read, and each shows its loading look until its code is in. That
+  keeps the Explorer within its first-load budget (liveworkspace/docs/specs/010-site/blueprints/site.md "Performance
+  and limits").
 - **Explorer lists** are index queries with indexes on owner, team, folder, app and last-opened, and
   are paged. On screen a long list holds only what is in view: List and Details rows are windowed, and
   the Cards layout (the default) reveals 60 cards at a time and keeps only the rows of item cards on

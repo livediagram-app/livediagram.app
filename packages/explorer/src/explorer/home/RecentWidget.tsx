@@ -22,7 +22,7 @@ import { useThisBrowserDrag } from '../../drag/drag';
 import { useExplorer } from '../context';
 import { LocalPreview } from '../LocalPreview';
 import { ThisBrowserItemMenu, useThisBrowserItems } from '../ThisBrowser';
-import type { Activity } from './dashboard';
+import { activityKind, type Activity } from './dashboard';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel, PanelLink } from './DashPanel';
 import {
@@ -216,7 +216,7 @@ export function RecentWidget({
             }
           >
             {fits.map((a) => (
-              <li key={a.item.id} className="min-w-0">
+              <li key={a.item.id} className="min-w-0" data-activity={activityKind(a)}>
                 {isIndexItem(a.item) ? (
                   <RecentCard
                     item={a.item}
