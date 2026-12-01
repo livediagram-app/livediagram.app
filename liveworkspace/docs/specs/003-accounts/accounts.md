@@ -38,6 +38,12 @@ team takes effect when the person's token is next minted.
 back `{ deleted }`: those of the ids, up to 100 a call, whose team is deleted (`deletedAt` set). A live team and an
 id that is no team are left out, so the service never deletes for a team that still stands.
 
+**Who is a team's member, for the media service.** Its one-off move of pictures from before team galleries
+([../006-media/media.md](../006-media/media.md) "Team galleries") asks `POST /api/account/media/team-members {pairs}`
+(the same key) with up to 100 `{ team, person }` pairs, and gets back `{ members }`: the pairs whose person is a
+joined member of a team that is not deleted. Invited, left and removed people are left out, so a picture moves into
+a team only for its member.
+
 | Who may                                                            | Admin                                      | Member |
 | ------------------------------------------------------------------ | ------------------------------------------ | ------ |
 | See the team, its members and invitations                          | ✓                                          | ✓      |

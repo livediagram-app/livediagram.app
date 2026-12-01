@@ -83,8 +83,19 @@ member deleting answers `403 { error: "admin_only" }`. A guest has no teams.
   every member sees it. Any other upload goes to the uploader's own gallery, as before, and so does an upload a
   caller sends with `?team=` for a team they are not in (refused, 404). An explicit `?team=<id>` (the Explorer's team
   Gallery) uploads to that team's. The editor names the item on every upload (`?d=`), whether Pro is on or off.
-- **Nothing existing moves.** Pictures uploaded before team galleries stay their uploader's, in My Work, and keep
-  loading wherever they are placed: the placement rules below only add to what an item may serve.
+- **Pictures from before team galleries move once** (owner, 2026-12-01: a team document's pictures sat in its
+  uploader's My Work). The service's daily run looks at every picture a person uploaded before the move first ran, a
+  page at a time, until it has seen each once (`team_gallery_backfill` keeps its place and when it finished). A
+  picture moves to a team's gallery when every item that places it (its confirmed references) is that one team's,
+  its uploader is a joined member of the team, and no liveplanner plan places it (liveplanner keeps its pictures in
+  their uploader's gallery, below). Anything else stays its uploader's, in My Work: a picture a personal item places
+  too, or two teams' items, or a Library item, or nothing; a guest's; one whose bytes the team's gallery already holds (one copy of the
+  same bytes per gallery); and one the index or accounts gave no answer for, which the next day's run asks about
+  again. A moved picture keeps its id, so every placement keeps loading, and it counts against the team's Image
+  Storage from then on, past the team's caps if need be (they limit uploads, not this move). The run asks the index
+  which team each placing item is (`POST /api/index/internal/item-teams`, `INDEX_KEY_MEDIA`, through the `INDEX`
+  binding) and accounts which uploaders are members (`POST /api/account/media/team-members`, `ACCOUNTS_KEY_MEDIA`).
+  Without `INDEX_KEY_MEDIA` it does nothing. Pictures uploaded after it first ran follow the upload rule above alone.
 - **Placed.** A team's picture is served by an item when the item is the team's (its team owns it, as the uploader's
   own item serves theirs), and otherwise by the rules every picture follows: a placement grant, written while an
   editor of the item is a member of that team (`grantPlaced`), or a member's own claim (`grantOwn`, a Participant's
@@ -448,3 +459,6 @@ CI's deploy ships it ([docs/ci.md](../../../../docs/ci.md#deploys) at the reposi
 (`liveworkspace-media`, `liveworkspace-media-staging`) and R2 bucket of the same name, both in `wrangler.toml`.
 Each app's key is a secret set once per environment with `wrangler secret put MEDIA_KEY_<APP>`, with the same value
 as that app's api Worker's `MEDIA_KEY`; secrets survive every deploy.
+`INDEX_KEY_MEDIA` is set the same way, once per environment, with the same value as the index Worker's
+`INDEX_KEY_MEDIA`: the one-off move of pictures from before team galleries asks the index with it
+([Team galleries](#team-galleries)). Unset, the move waits.

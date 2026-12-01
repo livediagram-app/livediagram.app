@@ -208,6 +208,36 @@ Placement (`packages/index-app/src/image-grants.ts`): `servableImageIds` serves 
 members; `grantOwn` grants one to a member of `T`. Each team's members are read once per isolate per
 `teamTtlMs` (30 s), as for an item's own team.
 
+### The one-off team gallery move (the daily cron, `moveTeamPictures`, media.md "Team galleries")
+
+`src/team-move.ts`. Runs after the deleted-team sweep and before the unused-image sweep. Needs the `INDEX` and
+`ACCOUNTS` bindings, `INDEX_KEY_MEDIA` and `ACCOUNTS_KEY_MEDIA`; any unset, it logs `[media] team move skipped` and
+does nothing. Its place is one row of `team_gallery_backfill` (migration `0008_team_gallery_backfill.sql`):
+`{ id = 1, started_at, cursor, finished_at }`. `finished_at` set, the run does nothing.
+
+1. The first run writes `started_at` (now). Each run reads up to `TEAM_MOVE_PAGES` (10) pages of
+   `TEAM_MOVE_PAGE` (100) pictures: `owner` not `team:` nor `guest:`, `created_at < started_at`, `id > cursor`, in
+   `id` order, with their confirmed `refs` (`app`, `document`).
+2. A picture with no reference, or one a `liveplanner` reference places, stays. The others' items are asked in
+   chunks of 100: `POST https://index/api/index/internal/item-teams { items: [{ app, id }] }`, `Bearer
+INDEX_KEY_MEDIA`, 10 s.
+3. A picture whose items all answered with the one team `T` is a candidate. Its `(T, owner)` pairs are asked in
+   chunks of 100: `POST https://accounts/api/account/media/team-members { pairs: [{ team, person }] }`, `Bearer
+ACCOUNTS_KEY_MEDIA`, 10 s.
+4. Each candidate whose uploader is a member: `UPDATE images SET owner = 'team:T' WHERE id = ? AND owner = ? AND NOT
+EXISTS (the same sha256 under 'team:T')`, all of a page in one batch, then `cursor` moves to the page's last id.
+5. Any answer but `200` stops the run where it is (logged `[media] team move not answered`); the page is asked
+   again tomorrow. A page shorter than `TEAM_MOVE_PAGE` sets `finished_at`. A run that moved any logs `[media] team
+move` once, with counts, never ids.
+
+The index's side (`liveworkspace/apps/index/src/item-teams.ts`): `POST` only (else `404`), the bearer compared with
+`INDEX_KEY_MEDIA` (else `401`), `items` an array of at most `ITEM_TEAMS_MAX` (100) `{ app, id }` (else `400`);
+answers `{ items: [{ app, id, team }] }` for the items it holds, trashed ones too, `team` null for a person's.
+
+Accounts' side (`media-door.ts`, `handleMediaTeamMembers`): as `teams-deleted`; `pairs` at most
+`MAX_TEAM_MEMBER_PAIRS` (100) `{ team, person }`; answers `{ members: [{ team, person }] }`, the pairs with a
+`team_member` row `status = 'joined'` in a team not deleted.
+
 ### Previews (`/api/previews`, browsers)
 
 Only `GET` and `HEAD` (`405`, `Allow: GET, HEAD`). A bad path is a `404 { error: 'not_found' }` with `no-store`.
