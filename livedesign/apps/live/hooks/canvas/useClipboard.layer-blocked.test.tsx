@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Element, StickyElement, Layer } from '@livedesign/design';
+import type { DesignComponent, Element, StickyElement, Layer } from '@livedesign/design';
 import { serialiseElements } from '@/lib/clipboard-payload';
 import { blockedLayerMessage } from '@/app/design/[id]/useLayersState';
 import { useClipboard } from './useClipboard';
@@ -25,11 +25,13 @@ const copied: StickyElement = {
 function harness(createBlocked: boolean, layers?: Layer[]) {
   let elements: Element[] = [copied];
   const explainCreateBlocked = vi.fn();
+  const addMissingComponents = vi.fn();
   const { result } = renderHook(() =>
     useClipboard({
       isReadOnly: false,
       createBlocked,
       explainCreateBlocked,
+      addMissingComponents,
       embedMode: false,
       readSelection: () => ({ selectedId: 'copied', multiSelectedIds: new Set<string>() }),
       editingId: null,
@@ -45,7 +47,7 @@ function harness(createBlocked: boolean, layers?: Layer[]) {
       toast: { error: vi.fn(), info: vi.fn() } as never,
     }),
   );
-  return { result, elements: () => elements, explainCreateBlocked };
+  return { result, elements: () => elements, explainCreateBlocked, addMissingComponents };
 }
 
 function paste(text: string, files: File[] = []) {
@@ -82,6 +84,29 @@ describe('paste onto a hidden or locked active layer', () => {
     paste(serialiseElements([copied]));
     expect(h.elements()).toHaveLength(2);
     expect(h.explainCreateBlocked).not.toHaveBeenCalled();
+  });
+
+  // docs/specs/009-elements/components.md: the mains a copy carries join the library with its paste. A refused paste
+  // added them anyway, so a blocked layer still grew the library.
+  const main: DesignComponent = {
+    id: 'main-1',
+    name: 'Button',
+    width: 200,
+    height: 200,
+    updatedAt: 1,
+    elements: [{ ...copied, id: 'm1' }],
+  };
+
+  it('leaves the library alone when it refuses a paste carrying components', () => {
+    const h = harness(true);
+    paste(serialiseElements([copied], [main]));
+    expect(h.addMissingComponents).not.toHaveBeenCalled();
+  });
+
+  it('adds the carried components when the paste lands', () => {
+    const h = harness(false);
+    paste(serialiseElements([copied], [main]));
+    expect(h.addMissingComponents).toHaveBeenCalledWith([main]);
   });
 
   it('says which state paused adding', () => {

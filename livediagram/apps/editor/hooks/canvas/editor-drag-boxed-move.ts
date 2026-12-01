@@ -188,6 +188,7 @@ export function moveBoxedDrag(
         dx,
         dy,
         elements: activeTab.elements,
+        layers: activeTab.layers,
         swap: dupSwapRef.current,
         setSwap: (next) => {
           dupSwapRef.current = next;
