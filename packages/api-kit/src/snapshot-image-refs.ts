@@ -21,8 +21,9 @@ export const SNAPSHOT_SCAN_CHUNKS = 8;
  *  than an `"imageId":"<id>"` pair or an id token (ids are at most 200 characters). */
 export const SNAPSHOT_SCAN_OVERLAP = 512;
 
-/** The outbox a product's item keeps, as @liveworkspace/index-app names it (`{ table, itemColumn }`). */
-export type SnapshotImageOutbox = { table: string; itemColumn: string };
+/** The outbox a product's item keeps, as @liveworkspace/index-app names it (`{ table, itemColumn }`), and the kind of its
+ *  key for the media push (`images`, or livedesign's `media`). */
+export type SnapshotImageOutbox = { table: string; itemColumn: string; kind?: string };
 
 /** The table holding the room's item row and its id column (`document`/`id`, `plan`/`id`, `design`/`id`). */
 export type SnapshotImageItem = { table: string; key: string };
@@ -59,9 +60,10 @@ export function candidateImageFinder(candidates: Iterable<string>): SnapshotImag
  *  already holds a snapshot, so what older snapshots name is reported on the room's first wake. Idempotent. Run it
  *  after `SNAPSHOT_SCHEMA`. */
 export function snapshotImagesSchema(outbox: SnapshotImageOutbox, item: SnapshotImageItem): string {
+  const kind = outbox.kind ?? 'images';
   const key = (itemExpr: string) => `
-  DELETE FROM ${outbox.table} WHERE ${outbox.itemColumn} = ${itemExpr} AND kind = 'images' AND key = '';
-  INSERT INTO ${outbox.table} (${outbox.itemColumn}, kind, key) VALUES (${itemExpr}, 'images', '');`;
+  DELETE FROM ${outbox.table} WHERE ${outbox.itemColumn} = ${itemExpr} AND kind = '${kind}' AND key = '';
+  INSERT INTO ${outbox.table} (${outbox.itemColumn}, kind, key) VALUES (${itemExpr}, '${kind}', '');`;
   return `
 CREATE TABLE IF NOT EXISTS snapshot_images (
   snapshot_id TEXT NOT NULL PRIMARY KEY,
@@ -80,7 +82,7 @@ BEGIN${key('OLD.item_id')}
 END;
 
 INSERT OR IGNORE INTO ${outbox.table} (${outbox.itemColumn}, kind, key)
-  SELECT i.${item.key}, 'images', '' FROM ${item.table} i
+  SELECT i.${item.key}, '${kind}', '' FROM ${item.table} i
    WHERE EXISTS (SELECT 1 FROM snapshots s WHERE s.item_id = i.${item.key});
 `;
 }
