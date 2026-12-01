@@ -1,12 +1,18 @@
 // The office dog keeps to free floor it can walk to (docs/specs/009-elements/workday-pieces.md "Pet Bed and its dog";
 // the owner, 2026-11-27: "Make sure the receptionist and dog don't clash with other elements"): every spot it trots to
 // and every step of the way there stays out of every piece's footprint, as the Real 3D view's models stand
-// (setModelFootprints), and never crosses a wall, the same walls the player's walk is stopped by (fenceSegments).
+// (setModelFootprints), and every seat's whole box (seats are solid to it as to people: docs/specs/009-elements/chair.md
+// "Seats are solid"), and never crosses a wall, the same walls the player's walk is stopped by (fenceSegments).
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createShape, modelFrameSpot, type Element } from '@livehuddle/document';
 import { setModelFootprints, officeFootprints } from '@livehuddle/avatar/office-geometry';
-import { fenceSegments, segmentsIntersect, type FenceSegment } from '@livehuddle/avatar/collision';
+import {
+  fenceSegments,
+  seatSolidSegments,
+  segmentsIntersect,
+  type FenceSegment,
+} from '@livehuddle/avatar/collision';
 import { findWalkRoute } from '@livehuddle/avatar/pathing';
 import { TEMPLATES } from '@livehuddle/templates';
 import { buildTemplatedTab } from '../template-builders';
@@ -30,11 +36,12 @@ afterAll(() => setModelFootprints(null));
 const inside = (p: Point, b: Box) =>
   p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height;
 
-/** Every footprint on the board, the 3D models' (model footprints on). */
+/** Every footprint on the board, the 3D models' (model footprints on), and every seat's whole box. */
 function footprintsOf(elements: readonly Element[]): Box[] {
   const out: Box[] = [];
   for (const el of elements)
     if (el.type === 'shape' && el.shape !== 'room') out.push(...officeFootprints(el));
+  for (const s of seatSolidSegments(elements)) if (s.solid) out.push(s.solid);
   return out;
 }
 
@@ -142,6 +149,30 @@ describe('the office dog among the furniture', () => {
       // Inside the pen, never out in the room past it.
       if (spot) expect(spot.x < 300 && spot.y < 260).toBe(true);
     }
+  });
+});
+
+describe('the office dog and the seats', () => {
+  // A long sofa across the room between the bed and the floor past it.
+  const board = [
+    piece('room', 'room', 0, 0, 900, 600),
+    piece('pet-bed', 'bed', 80, 260),
+    piece('sofa', 'sofa', 300, 180, 240, 240),
+  ];
+  const bed = board[1]!;
+  const box = { x: 300, y: 180, width: 240, height: 240 };
+
+  it('trots round a sofa in its way, never across it', () => {
+    if (bed.type !== 'shape') throw new Error('bed');
+    const grid = petGrid(petAreasOf(board).get('bed')!);
+    const home = petHome(bed);
+    const route = findWalkRoute(grid, home, { x: 750, y: 300 });
+    expect(route).not.toBeNull();
+    expect(clash(home, route!, [box], [])).toBeNull();
+  });
+
+  it('never stops on a seat, nor steps onto one on its way', () => {
+    expect(walkEveryLeg(board)).toEqual([]);
   });
 });
 

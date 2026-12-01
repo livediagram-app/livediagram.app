@@ -10,9 +10,10 @@ import type { PadArrival } from '@livehuddle/avatar/pad';
 import type { AvatarPoint } from '@livehuddle/avatar/walk';
 import { buildNavGrid } from '@livehuddle/avatar/pathing';
 import { useModelFootprintsOn } from '@livehuddle/avatar/hooks/useModelFootprintsOn';
-import { fenceReachFor, fenceSegments } from '@livehuddle/avatar/collision';
+import { fenceReachFor } from '@livehuddle/avatar/collision';
 import {
   nearestRoomSpot,
+  receptionistWalls,
   receptionistWorld,
   type ReceptionistWorld,
 } from '@/lib/receptionist/receptionist-day';
@@ -62,14 +63,15 @@ function useReceptionistWorld(
   elements: readonly Element[],
 ): ReceptionistWorld | null {
   // Turned pieces block where their 3D models stand while the 3D view draws (office-geometry.ts setModelFootprints),
-  // as the walk's own fences do (useAvatarWalk), so his routes go round the models you see.
+  // as the walk's own fences do (useAvatarWalk), so his routes go round the models you see. Seats are solid to him as
+  // to people (receptionistWalls).
   const model = useModelFootprintsOn();
   return useMemo(() => {
     if (!active) return null;
-    const fences = fenceSegments(elements);
+    const fences = receptionistWalls(elements);
     const grid = buildNavGrid(fences, fenceReachFor(1));
     return receptionistWorld(elements, grid, fences);
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `model` changes what fenceSegments reads
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `model` changes what receptionistWalls reads
   }, [active, elements, model]);
 }
 

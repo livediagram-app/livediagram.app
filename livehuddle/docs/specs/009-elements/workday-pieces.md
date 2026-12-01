@@ -165,7 +165,8 @@ a wagging tail.
   never out round the room and back in, and a clear spot it cannot walk to from its bed (a corner penned in by
   furniture) is passed over like a blocked one. A piece's whole box holds its footprint at any facing, so in the
   [Real 3D](../008-canvas/3d-engine.md) view, where turned pieces block where their models stand, it still never
-  walks into a model. A dog left with no way to its spot (a piece put down over it) walks as near as it
+  walks into a model. Seats are solid to it as to people ([Chair](chair.md) "Seats are solid"): a sofa, chair or
+  table is a piece like any other, so it trots round them and never stops on one. A dog left with no way to its spot (a piece put down over it) walks as near as it
   can, then steps there. It does not step
   round people: they move, and its spot is the same on every screen.
 - **The same dog for everyone, with nothing sent.** Each walk's spot comes from the bed's id and the walk's number

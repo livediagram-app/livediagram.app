@@ -1,6 +1,6 @@
 // Sitting facing a Screen frames it (docs/specs/008-canvas/avatar-mode.md "The camera", Work Tracker 1427): which
 // Screen a seat looks at, and the view that shows it and the sitter together, clear of the palette strip above and
-// the Call dock below. Pure: no React, no DOM; useSeatedScreenFrame runs it.
+// the Call dock below. Pure: no React, no DOM; seat-camera.ts asks it, useSeatCamera runs it.
 import type { AvatarFacing, AvatarPoint } from '@livehuddle/avatar/walk';
 
 export type FrameBox = { x: number; y: number; width: number; height: number };

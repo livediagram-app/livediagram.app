@@ -209,8 +209,8 @@ const townUpstairs = houseFloor(
         [
           // The Double Bed on the back wall, a Floor Lamp either side of its head (bed.md).
           bedOn('n', 700, T_BED, 'double'),
-          floorLamp(570, 90),
-          floorLamp(830, 90),
+          floorLamp(590, 90),
+          floorLamp(810, 90),
           { kind: 'rug', x: 570, y: 260, variant: 'persian' },
           // A reading corner: a sofa on the side wall with its lamp, and a Bookshelf.
           ...sofaOnRug('w', 360, T_BED, { variant: 'kilim', w: 150, h: 240 }),

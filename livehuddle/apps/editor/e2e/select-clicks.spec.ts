@@ -52,6 +52,9 @@ async function shiftClick(page: Page, p: { x: number; y: number }): Promise<void
 
 test.describe('selection clicks', () => {
   test('follow the click rules', async ({ page, pageErrors }) => {
+    // A dozen presses with a settle between most, on the scene drawn in software: 22 to 31 s on a shared CI runner,
+    // so the usual 30 s timed out about half its runs, at whichever press was under way (main as well as PRs).
+    test.slow();
     await openStartBlank(page);
     await seedTab(page, [
       box('Alpha', 620),
@@ -64,6 +67,7 @@ test.describe('selection clicks', () => {
     const c = await point(page, 'Gamma');
 
     await page.mouse.click(a.x, a.y);
+    await settle(page);
     await shiftClick(page, b);
     await expect.poll(() => selection(page)).toMatchObject({ multi: true });
 
@@ -75,6 +79,7 @@ test.describe('selection clicks', () => {
     // A plain click on a member selects it alone.
     await settle(page);
     await page.mouse.click(a.x, a.y);
+    await settle(page);
     await shiftClick(page, b);
     await settle(page);
     await page.mouse.click(a.x, a.y);
@@ -88,6 +93,7 @@ test.describe('selection clicks', () => {
     // A press that drags a member still moves the whole selection.
     await settle(page);
     await page.mouse.click(a.x, a.y);
+    await settle(page);
     await shiftClick(page, b);
     await settle(page);
     const before = await point(page, 'Beta');

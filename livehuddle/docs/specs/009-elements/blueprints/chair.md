@@ -82,6 +82,7 @@ in `useAvatarWalk`; published on every avatar presence packet.
 
 | From     | Event                                                   | Guard                                   | To                                                                                                      |
 | -------- | ------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| standing | a step into a seat's box (seats are solid)              | the walk is not going to sit in it      | refused or slid along (`seatSolidSegments` in the step fences)                                          |
 | standing | feet arrive on a chair (frontmost, D124)                | no click aims at it (keys, stick, push) | standing, walking on (`sitsOnEntry` false)                                                              |
 | standing | feet arrive on a chair a click aims at                  | the seat nearest the click is free      | seated on it                                                                                            |
 | standing | feet arrive on a chair a click aims at                  | the seat nearest the click is taken     | standing, beside the piece                                                                              |
@@ -90,11 +91,22 @@ in `useAvatarWalk`; published on every avatar presence packet.
 | seated   | arrival on another chair                                |                                         | unchanged (D125)                                                                                        |
 | seated   | `walkTo` onto its own seat (`changesSeat` false)        |                                         | unchanged (`walkTo` returns)                                                                            |
 | seated   | `walkTo` onto another seat of the piece (`changesSeat`) |                                         | standing, walking there; arriving asks `onWalkIntoChair` (seated on it, or beside the piece when taken) |
-| seated   | any other `walkTo` (click, tap, a route)                |                                         | standing, walking there                                                                                 |
-| seated   | any arrow key (`onSteer`)                               |                                         | standing                                                                                                |
+| seated   | any other `walkTo` (click, tap, a route)                |                                         | standing just outside the piece (`standOffSeat`), walking there                                         |
+| seated   | any arrow key (`onSteer`)                               |                                         | standing just outside the piece (`standOffSeat`)                                                        |
 | seated   | leaving Avatar mode                                     |                                         | standing                                                                                                |
 | seated   | disconnect, tab change (peer's view)                    |                                         | gone with presence                                                                                      |
 
+0. **Solid seats.** `useAvatarWalk` builds `seatSolidSegments(elements)` (`@livehuddle/avatar/collision`) once per
+   change to the board: each seating piece's box as four `solid` edges carrying `seat: <piece id>`, less the Office Pod
+   and the Phone Booth (walked into) and scenery seats (the Podium, the Karaoke Mic). `walkFences` (walls and seats) is
+   what every walk routes round (`navGrid`) and steps against (`stepFences`). A `walkTo` whose point lies in a seat's
+   box sets `passRef = { seat }`, and the step fences leave that piece's edges out (one filtered list, kept while the
+   board and the seat stay the same); the route over `walkFences` ends beside the piece, and when that end lies within
+   `fenceSearchReach(reach) + 2 * NAV_CELL` of the box the click point is added as the last leg, else the walk routes
+   over the walls alone (`passRef.through`, `wallsNavRef`) as before. `stopWalk` clears the pass. `standUp(out = true)`
+   moves the feet to `standOffSeat(box, feet, walkFences, reach)`: `reach + 1` off the nearest edge of the box whose
+   spot is inside no footprint or seat and clear of every wall (the next nearest when not), so the stool under a bar
+   stands you up behind it; changing seats on the same piece passes `out = false`.
 1. **Sit.** `Canvas` passes `onWalkIntoChair(element, feet, aim)` for any `isSeatingShape` kind:
    `useAvatarWalkArrivals` asks only when the click-walk goes to the piece: `sitsOnEntry(catchArea(el), going)` with
    `going = destRef ?? aimRef` (the walk's destination while it runs, else the aim it leaves as it ends), false with
@@ -309,6 +321,8 @@ presence packet at once ("tells the room at once which seat it sat on …", "fre
 | Clicking your own seat keeps you in it         | "a walk onto the seat you sit on …", "… one-seat piece …"            | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`                     |
 | Clicking another seat of your piece moves you  | "a walk onto the other cushion …"; `changesSeat` block               | `useAvatarWalk.seats.test.tsx`, `seat-claims.test.ts`                        |
 | Steering or a passing click never sits you     | "never asks to sit feet …"; `sitsOnEntry` block                      | `useAvatarWalk.arrival.test.tsx`, `walk.elements.test.ts`                    |
+| Seats are solid; a pressed seat opens          | `useAvatarWalk solid seats` block; `seatSolidSegments` block         | `useAvatarWalk.seat-solid.test.tsx`, `collision.seat.test.ts`                |
+| Standing up puts you just outside the piece    | "walks into the sofa pressed …"; `standOffSeat` block                | `useAvatarWalk.seat-solid.test.tsx`, `collision.seat.test.ts`                |
 | A taken seat's hover names its sitter          | `seatTakenHoverText`; `PieceHoverTip`                                | `apps/editor/lib/real-3d/seat-taken-hover.test.ts`, `PieceHoverTip.test.tsx` |
 | Leaving the mode vacates the chair             | "vacates the chair, stands still and tells peers"                    | `apps/editor/hooks/canvas/useAvatarWalk.test.tsx`                            |
 | Re-entering the mode starts unseated           | "comes back unseated"                                                | `apps/editor/hooks/canvas/useAvatarWalk.test.tsx`                            |

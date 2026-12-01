@@ -68,8 +68,7 @@ import { useAssignRef, useLatest } from '@liveworkspace/workbench/hooks/ui/useLa
 import { loadAvatarSpeechLayer } from '@/lib/editor-deferred-code';
 import { bindAvatar } from '@/lib/avatar-bindings';
 import { useWalkIn } from './useWalkIn';
-import { useSeatedScreenFrame } from './useSeatedScreenFrame';
-import { useSeatZoom } from './useSeatZoom';
+import { useSeatCamera } from './useSeatCamera';
 import { useWayfinding } from './wayfinding/useWayfinding';
 
 // This editor's facts for Avatar mode (lib/avatar-bindings.ts), before any of it renders: every avatar view and
@@ -267,20 +266,9 @@ export function useCanvasAvatar({
     (seatedOn: string | null | undefined) => !!seatedOn && !standingSeats.has(seatedOn),
     [standingSeats],
   );
-  // Sitting facing a Screen frames it with you (docs/specs/008-canvas/avatar-mode.md "The camera", Work Tracker 1427).
-  useSeatedScreenFrame({
-    active: canvasTool === 'avatar',
-    seatedOn: sitsDown(avatar.seatedOn) ? avatar.seatedOn : null,
-    poseStore: avatar.poseStore,
-    elements: walkElements,
-    mainRef,
-    viewportZoom,
-    readViewportOffset,
-    setViewportOffset,
-    setViewportZoom: props.setViewportZoom,
-  });
-  // Ten seconds in a seat eases the view in a step; standing up eases it back (avatar-mode.md "The camera").
-  useSeatZoom({
+  // A second in a seat eases the view to the seat's view (a step closer, or the Screen ahead and you); standing up
+  // eases it back (docs/specs/008-canvas/avatar-mode.md "Settling into a seat brings you closer").
+  useSeatCamera({
     active: canvasTool === 'avatar',
     seatedOn: sitsDown(avatar.seatedOn) ? avatar.seatedOn : null,
     poseStore: avatar.poseStore,

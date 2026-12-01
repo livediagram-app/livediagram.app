@@ -140,8 +140,8 @@ export function useAvatarWalkArrivals<E extends AvatarSceneElement>({
     // mechanism. Skipped while already seated somewhere.
     // A desk and a sofa seat a character the same way (docs/specs/009-elements/chair.md "Desk and sofa").
     // Only the seat a click-walk is going to (docs/specs/009-elements/chair.md "Only the seat you pressed", Work
-    // Tracker 1562): one crossed on the way somewhere else is walked through, and one steered into (the keys, the
-    // stick, a push: no click, so no destination and no aim) seats nobody. The destination while the walk runs, else
+    // Tracker 1562): seats are solid, so only that walk passes into one ("Seats are solid"), and one steered up to
+    // (the keys, the stick, a push: no click, so no destination and no aim) seats nobody. The destination while the walk runs, else
     // the aim it leaves behind as it ends (the feet often reach the seat on the walk's last step).
     const going = destRef.current ?? aimRef.current;
     if (

@@ -80,7 +80,7 @@ const rooms = (): CampusRoom[] => [
       standAt('table-lamp', 500, 274),
       // A sofa on the front wall over its rug, a Floor Lamp at its end.
       ...sofaOnRug('s', 150, HUT),
-      standAt('floor-lamp', 40, HUT.h - 50),
+      standAt('floor-lamp', 40, HUT.h - 30),
       against('plant', 's', 740, HUT),
     ],
   },

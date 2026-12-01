@@ -10,12 +10,18 @@
 import { distToSegment, type Rect } from '@liveworkspace/model-core/geometry-primitives';
 import { segmentDistance as sharedSegmentDistance } from '@liveworkspace/model-core/segment-geometry';
 import { fenceLine, type FencePoint } from './fence';
-import { boxEdges, officeFootprints, roomWalls } from './office-geometry';
+import {
+  boxEdges,
+  isSceneryShape,
+  officeFootprints,
+  roomWalls,
+  seatsACharacter,
+} from './office-geometry';
 import { cutByDoors, doorLine } from './room-outline';
 import { corridorWalls } from './corridor';
 import { podWalls } from './pod';
 import { wallLineWalls } from './wall-line';
-import { isSceneShape, type AvatarSceneElement } from './scene';
+import { hasSceneBox, isSceneShape, type AvatarSceneElement } from './scene';
 import { riverWaterBoxes } from './water-crossing';
 
 // How close a character's feet may come to a fence's line, in canvas px: about the feet's own
@@ -77,6 +83,8 @@ export type FenceSegment = {
   solid?: Rect;
   water?: true;
   pad?: number;
+  // A seat's box (seatSolidSegments): the id of the piece, so the walk that is going to sit in it can pass.
+  seat?: string;
 };
 
 /** The pieces whose footprint is water: a character drawn over its lower edge reads as standing in it. */
@@ -150,6 +158,36 @@ export function fenceSegments(elements: readonly AvatarSceneElement[]): FenceSeg
     }
   }
   return out;
+}
+
+// The seating pieces you walk into, whose own walls already block (office.md "Office Pod", workday-pieces.md "Phone
+// Booth"): their inside is where you stand to sit.
+const WALK_IN_SEATS: ReadonlySet<string> = new Set(['office-pod', 'phone-booth']);
+
+/**
+ * Seats are solid (docs/specs/009-elements/chair.md "Seats are solid"): every piece that seats a character blocks
+ * walking across its box, each edge carrying the piece's id so the one walk going to sit in it can pass
+ * (useAvatarWalk's step fences leave that piece's out). Not the pieces you walk into, nor a seat that already blocks
+ * with a footprint of its own (the Podium, the Karaoke Mic: scenery). Kept apart from fenceSegments: a seat snap and
+ * the carry of a sitter measure the walls alone, and a sitter's feet are inside their seat's box.
+ */
+export function seatSolidSegments(elements: readonly AvatarSceneElement[]): FenceSegment[] {
+  const out: FenceSegment[] = [];
+  for (const el of elements) {
+    if (!isSceneShape(el) || !hasSceneBox(el)) continue;
+    const kind = el.shape;
+    if (!seatsACharacter(kind) || WALK_IN_SEATS.has(kind) || isSceneryShape(kind)) continue;
+    if (!(el.width > 0) || !(el.height > 0)) continue;
+    const box = { x: el.x, y: el.y, width: el.width, height: el.height };
+    for (const edge of boxEdges(box)) out.push({ ...edge, solid: box, seat: el.id });
+  }
+  return out;
+}
+
+/** The box of seat `id` in a list of seatSolidSegments, or null. */
+export function seatSolidBox(seats: readonly FenceSegment[], id: string): Rect | null {
+  for (const s of seats) if (s.seat === id && s.solid) return s.solid;
+  return null;
 }
 
 function padded(s: { a: FencePoint; b: FencePoint }, pad: number): FenceSegment {
@@ -448,4 +486,35 @@ export function clearOfFences(
     if (fences.some((f) => f !== fence && segmentsIntersect({ a: at, b: next }, f))) return p;
     at = next;
   }
+}
+
+/**
+ * Where a sitter stands up to (docs/specs/009-elements/chair.md "Standing up puts you just outside the piece"): a step
+ * off the seat's box `box`, `reach` and a pixel clear of it, off the nearest edge to the feet `from` whose spot is free
+ * (inside no footprint or other seat, clear of every wall), so a stool tucked under a bar stands you up behind it
+ * rather than in the counter. None free: the nearest edge's spot, nudged clear of the walls.
+ */
+export function standOffSeat(
+  box: Rect,
+  from: FencePoint,
+  fences: readonly FenceSegment[],
+  reach = FENCE_REACH,
+): FencePoint {
+  const gap = reach + 1;
+  const y = Math.min(Math.max(from.y, box.y), box.y + box.height);
+  const x = Math.min(Math.max(from.x, box.x), box.x + box.width);
+  const spots = [
+    { d: from.x - box.x, at: { x: box.x - gap, y } },
+    { d: box.x + box.width - from.x, at: { x: box.x + box.width + gap, y } },
+    { d: from.y - box.y, at: { x, y: box.y - gap } },
+    { d: box.y + box.height - from.y, at: { x, y: box.y + box.height + gap } },
+  ].sort((p, q) => p.d - q.d);
+  const free = (at: FencePoint) =>
+    fences.every(
+      (f) =>
+        !(f.solid && depthIn(at, f.solid) > 0) &&
+        pointSegmentDistance(at, f) >= fenceReachOf(f, reach),
+    );
+  for (const { at } of spots) if (free(at)) return at;
+  return clearOfFences(spots[0]!.at, fences, reach);
 }

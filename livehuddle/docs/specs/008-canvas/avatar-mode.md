@@ -695,27 +695,38 @@ the pointer).
   notches of 120 that are not a trackpad's exact -3x; when unsure it pans. Outside the mode a plain wheel pans as before.
 - **A resize keeps you centred.** The view changing size while walking (a window resized, a phone turned) keeps the
   same spot of the floor in the middle, so a centred character stays centred (`useAvatarCamera`).
-- **Sitting facing a Screen frames it** (Work Tracker 1427). Sitting down in a room with a
-  [Screen](../009-elements/screen-and-room-sign.md) ahead of the seat (in the half of the room the sitter faces) glides
-  the view to show the Screen and you together, clear of the palette strip above and the Call dock below, so a seat at
-  the back of a Document Room still sees the file. It never zooms in, and never out below 60%; when even 60% cannot hold
-  both, the Screen wins (its top at the top of the view). Standing up puts back the zoom you had, centred on you, unless
-  you zoomed while seated (that zoom holds). No Screen in your room ahead of you: the view stays as it is. Your room is
-  the Screen's room as the Screen itself works it out (who is inside, from presence). `seatedScreenFrame` and
-  `screenAhead` (lib/office/seated-screen-frame.ts), run by `useSeatedScreenFrame`.
-- **Settling into a seat brings you a little closer** (the owner, 2026-11-30: "When sitting zoom in a bit more -
-  smoothly, then zoom back out to my previous zoom when getting up from the chair (only do it if i stay seated for 10
-  seconds or more)"). Once you have sat in a seat for 10 seconds, the view eases in by a quarter (your zoom × 1.25,
-  never past 300%) over about a second, centred on you. Standing up after that eases back out to the exact zoom you
-  had when you sat down, centred on you as the walk carries on. Getting up within the 10 seconds changes nothing. Your
-  own zoom wins: zooming by hand while seated (before the 10 seconds, or after the ease in) leaves the view to you, no
-  ease in and no snap back. Moving seat to seat keeps the zoom you had before the first. Other cameras win too, and the
-  seat zoom skips: a seat facing a Screen (that frame above), a table game's seat (its own camera, the Ping-Pong
-  Table's and the Chess Table's), and following someone ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)).
-  A seat you stand in (a Podium, a Treadmill, a Standing Desk) is no sit. It is your view only: nothing is sent, and
-  nobody else's view moves. Reduced motion makes both changes instant. The same in 2D and Real 3D (both are the one
-  view's zoom). `SEAT_ZOOM` and `seatZoomView` (lib/office/seat-zoom.ts), run by `useSeatZoom`; the 10 s wait is one
-  timer per sit, and the ease is the shared `glideViewport` (no new render per frame beyond any zoom's).
+- **Settling into a seat brings you closer, and standing up eases you back** (the owner, 2026-11-30: "When sitting
+  zoom in a bit more - smoothly, then zoom back out to my previous zoom when getting up from the chair"; 2026-12-01:
+  "When I sit on a sofa it seems to suddenly zoom me in right away, and getting up causes a screen flicker ... when I
+  sit at a meeting table, it never chooses to zoom me in ... FIX IT", and "reduce the 10 seconds thing to 1 second").
+  One rule for every seat you sit in (a chair, a desk, a sofa, a Lounge Sofa, a meeting table's seats, a bench, a
+  picnic table, a bar stool, a bean bag, a reading nook, a hammock, a bed, an Office Pod, every piece that seats a
+  character), one camera that runs it, and one ease for the way in and the way out:
+  - **The settle.** Nothing moves for the first **1 second** in a seat. Getting up within it changes nothing at all.
+  - **The way in.** Then the view eases (ease-out, about 0.9 s) to the seat's view, from wherever it is: a step closer
+    (your zoom × 1.25, never past 300%) centred on you. In a room with a
+    [Screen](../009-elements/screen-and-room-sign.md) ahead of the seat (in the half of the room the sitter faces; Work
+    Tracker 1427) the seat's view holds the Screen and you together, clear of the palette strip above and the Call dock
+    below, at the closest zoom that fits both, never closer than that step and never below 60% (when even 60% cannot
+    hold both, the Screen wins, its top at the top of the view). So a meeting table's seat zooms in when the room's
+    Screen still fits, and out only as far as it must; a seat at the back of a Document Room still sees the file.
+  - **The way out.** Standing up after the way in started eases back from wherever the view is (partway in, or fully
+    in) to the zoom you had when you sat down, centred on you, over the same ease. The way out follows you as you walk
+    off (its end is wherever you are on each frame), so it never fights the walking camera, and it never snaps, never
+    frames the Screen, and never re-mounts the view. Sitting again while it runs picks the view up from there.
+  - **Your own zoom wins**: zooming by hand while seated (before the way in, or after it) leaves the view to you, no
+    way in and no way back. Moving seat to seat keeps the zoom you had before the first.
+  - **Other cameras win too**, and the seat camera skips: a table game's seat (its own camera, the Ping-Pong Table's
+    and the Chess Table's), and following someone
+    ([Follow-me viewport](../012-collaboration/follow-me-viewport.md)). A seat you stand in (a Podium, a Treadmill, a
+    Standing Desk) is no sit.
+  - It is your view only: nothing is sent, and nobody else's view moves. Reduced motion makes both changes land at
+    once, still with no flicker. The same in 2D and Real 3D (both are the one view's zoom).
+  - `SEAT_CAMERA`, `seatCameraView` and `seatCameraSkips` (lib/office/seat-camera.ts, with `seatedScreenFrame` and
+    `screenAhead` from lib/office/seated-screen-frame.ts), run by `useSeatCamera`; the 1 s settle is one timer per
+    sit. The ease is one animation frame loop while it runs (about 0.9 s), each frame reading your feet and setting
+    the view's zoom and offset: the same per-frame cost as any glide of the view, and nothing at all while seated or
+    walking otherwise.
 - **Fit centres you at 180%.** Fit (clicking the zoom percentage, the zoom menu's Fit to screen, the command palette's
   Fit) goes back to 180% (`SPACE_3D_ZOOM`, less on a small screen: `walkingZoom`, [3D view](3d-view.md) "Always on")
   with the character in the middle, instead of framing the whole tab.
