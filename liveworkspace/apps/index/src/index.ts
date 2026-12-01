@@ -47,6 +47,7 @@ import { handleItemWebhooks, handleWebhooks } from './webhooks/routes';
 import { handleKits } from './kits';
 import { handleTeamAudit } from './team-audit-read';
 import { handleItemShare, handleShareCode, handleShared } from './sharing';
+import { handleSpacePreviews } from './space-previews';
 import { handleSheetList, handleSheetRange } from './sheet-sources';
 import { handlePlanData } from './live-data';
 import { under } from '@liveworkspace/index-app/worker-http';
@@ -70,6 +71,9 @@ const DRIVE_ROUTES = new Set(['items', 'trash', 'folders']);
 // The routes that need a person: anything listing or changing a person's own things.
 const PERSON_ROUTES: Record<string, (ctx: PersonContext) => Promise<Response>> = {
   folders: handleFolders,
+  // Home's old Spaces panel: no page asks any more, but a page loaded before the dashboard shipped still does, until
+  // it reloads. Goes in a later release.
+  spaces: handleSpacePreviews,
   'recent-hidden': handleRecentHidden,
   // Home's pins and layout (pins.ts).
   pins: handlePins,
@@ -197,6 +201,7 @@ const routeLabel = createApiRouteLabel(
     'share-password',
     'share-sign-in',
     'folders',
+    'spaces',
     'pins',
     'home-layout',
     'recent-hidden',

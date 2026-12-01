@@ -571,7 +571,8 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
   (an app acting for a person: its own only), counting at most 1000 items per folder in all; an app with none is left
   out, so `{}` is a folder with no items at any depth (the folder badges, one-explorer.md "What a folder holds, at a
   glance").
-- `GET /spaces/previews` is gone (404) with Home's Spaces panel (one-explorer.md "Home's layout", 2026-12-01).
+- `GET /spaces/previews` is no longer read (Home's Spaces panel is gone, one-explorer.md "Home's layout", 2026-12-01). It
+  keeps answering for pages loaded before the dashboard shipped, and goes in a later release.
 - `PUT/DELETE /recent-hidden/:itemId`: Hide from Recent and Show in Recent: the person's own; a hidden item
   leaves their `view=recent` and Most Used, and says `hiddenFromRecent: true` everywhere else. A `PUT` for an item
   the person doesn't reach (not theirs, not their team's, no live link they opened) is 404, the same answer as a

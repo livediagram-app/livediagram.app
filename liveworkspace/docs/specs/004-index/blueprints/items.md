@@ -150,7 +150,7 @@ each once; ids missing or out of reach are left out.
 | `GET /folders/previews?ids=&app=`   | ≤ 60 ids of the person's folders; per folder its 4 newest live items, a count capped at 1000 and `apps` (every app's count, subfolders included, 1000 in all); one batch |
 
 Every folder route needs a folder the person can file into (their own scope or a joined team's), else `404`.
-`GET /spaces/previews` is gone (`404`) with Home's Spaces panel.
+`GET /spaces/previews` stays for pages loaded before the dashboard shipped (no client asks any more); it goes in a later release.
 
 ### Home's dashboard
 
