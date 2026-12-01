@@ -153,16 +153,24 @@ export default function PricingTeamDialog({
         {teams.length > 0 ? (
           <Button
             variant="ghost"
-            className="mr-auto"
+            className="mr-auto whitespace-nowrap"
+            aria-label="Create a New Team"
             aria-haspopup="dialog"
             disabled={leaving}
             onClick={onCreate}
           >
             <PlusIcon />
-            Create a New Team
+            {/* A phone's sheet keeps each label on one line: the shorter name, and its close button stands for Cancel. */}
+            <span className="sm:hidden">New Team</span>
+            <span className="hidden sm:inline">Create a New Team</span>
           </Button>
         ) : null}
-        <Button variant="ghost" disabled={leaving} onClick={onClose}>
+        <Button
+          variant="ghost"
+          className={teams.length > 0 ? 'max-sm:hidden' : undefined}
+          disabled={leaving}
+          onClick={onClose}
+        >
           Cancel
         </Button>
         {teams.length === 0 ? (
@@ -172,6 +180,7 @@ export default function PricingTeamDialog({
           </Button>
         ) : (
           <Button
+            className="whitespace-nowrap"
             disabled={!press || (leaving && busy !== team?.owner)}
             busy={!!team && busy === team.owner}
             aria-haspopup={action.kind === 'ask_admin' ? 'dialog' : undefined}
