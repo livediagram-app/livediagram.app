@@ -57,8 +57,9 @@ export function registerStyleTool(server: McpServer, env: Env): void {
       token,
       `/projects/${encodeURIComponent(args.projectId)}`,
     );
-    // A tab by its id, or by its name when one tab alone has it; every tab when none is named.
-    let tabs = project.tabs;
+    // A tab by its id, or by its name when one tab alone has it; every tab the caller reaches when none is named (a
+    // tab outside a tab-scoped grant answers 404, so it is left out, as style_document and style_design do).
+    let tabs = project.tabs.filter((t) => !t.outOfScope);
     if (args.tabId !== undefined) {
       const id = tabIdNamed(project.tabs, args.tabId) ?? args.tabId;
       tabs = project.tabs.filter((t) => t.id === id);

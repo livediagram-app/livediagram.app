@@ -250,7 +250,7 @@ offered in liveplanner"), which an ops `update` (a `set`) refuses; the values a 
 ### 4.4b `style_project`
 
 Change the **theme, finish or font** of an existing tab of any kind (Board, Sheet, Canvas, Dashboard, Form), or of
-every tab when `tabId` is left out. Input: `projectId`, `tabId?` (an id, or a name one tab alone has), and at least one
+every tab the caller reaches (never one outside a tab-scoped grant) when `tabId` is left out. Input: `projectId`, `tabId?` (an id, or a name one tab alone has), and at least one
 of `theme` (a theme id, Board themes included), `finish` (`flexible`, `professional`, `sketch`, `marker`) and `font`
 (a face liveplanner offers). An unknown id is refused before any write, naming the valid ones, as `create_project`
 refuses one. Each tab is one `style` [changeset](../024-agents/agent-changesets.md#style), so the api recolours it as
