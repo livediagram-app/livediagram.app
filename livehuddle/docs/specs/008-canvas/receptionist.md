@@ -76,7 +76,9 @@ that agree to a second agree on the Receptionist.
 
 - **Each leg** he sets off from where the last one ended, walks the way round the walls
   ([Finding the way](avatar-mode.md#finding-the-way), the same route for everyone) at a stroll, 120 px a second, then
-  does the stop's thing for the rest of the leg. A stop he cannot reach from his pad, or more than 480 px of walking
+  does the stop's thing for the rest of the leg. Seats are solid to him as to people
+  ([Chair](../009-elements/chair.md) "Seats are solid"): his routes go round every sofa, chair and table, and he never
+  stops on one. He never sits, so no seat opens for him (`receptionistWalls`). A stop he cannot reach from his pad, or more than 480 px of walking
   from it, is passed over for the generator's next one, the same on every screen.
 - **Nothing runs while he stands.** One timer wakes him at the next leg; frames are drawn only while he walks.
 

@@ -97,7 +97,12 @@ portal uses (not every frame it stands there).
   steps in and sits you. When no way round reaches it (a seat in the middle of a packed row), that one walk goes
   straight to it as walks did before, so a free seat can always be sat in. (`seatSolidSegments` in
   `@livehuddle/avatar`'s collision, run by `useAvatarWalk` beside the walls; built once per change to the board, the
-  step test reads only the seats near it.)
+  step test reads only the seats near it.) The office dog and the Receptionist walk round seats too
+  ([Workday pieces](workday-pieces.md) "Pet Bed and its dog", [Receptionist](../008-canvas/receptionist.md) "His day").
+- **No seat cuts a Space up.** On every template's every floor, every spot a character can walk to from where people
+  arrive (the Avatar Pad, or a floor's Stairs or Elevator) on the walls alone stays reachable with the seats solid, in
+  the 2D view and the 3D view alike: no seat stands across a pod's door or closes a gap between two pieces into a
+  dead end (`template-seat-reach.test.ts` in `@livehuddle/templates`).
 - **Standing up puts you just outside the piece**, a step off the edge of its box nearest your seat (a sofa's front,
   a meeting table's chair side), and the move that stood you up carries on from there, so you never walk out through
   the piece. Changing seats on the same piece (below) stays inside it.
