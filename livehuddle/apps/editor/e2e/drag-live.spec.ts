@@ -193,8 +193,10 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
   const r = (await box(ownerPage, 'm137').boundingBox())!;
   await ownerPage.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await ownerPage.mouse.down();
-  for (let i = 1; i <= 15; i++)
-    await ownerPage.mouse.move(r.x + r.width / 2 + i * 10, r.y + r.height / 2);
+  // Five steps of 30px, not fifteen of 10px: each step redraws 250 desks in software WebGL on CI (1.5s to 4s a step
+  // on a busy runner), and the same 150px travel in fewer steps keeps the test well inside its budget.
+  for (let i = 1; i <= 5; i++)
+    await ownerPage.mouse.move(r.x + r.width / 2 + i * 30, r.y + r.height / 2);
 
   await expect.poll(() => leftOf(peerPage, 'm0'), { timeout: 5_000 }).toBeGreaterThan(start + 20);
   // Both layers carry it: the dragger's and the collaborator's (each takes the move on its next frame).
