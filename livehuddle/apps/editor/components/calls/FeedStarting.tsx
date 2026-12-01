@@ -15,10 +15,13 @@ export function FeedSpinner({
   size,
   label,
   shown = true,
+  besideInset = false,
 }: {
   size: number;
   label: boolean;
   shown?: boolean;
+  // A camera circle sits in the bottom-left corner: centre in the room beside it, so it never covers "Starting…".
+  besideInset?: boolean;
 }) {
   return (
     <span
@@ -26,7 +29,7 @@ export function FeedSpinner({
       data-call-feed-spinner={shown ? 'on' : 'off'}
       className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-white transition-opacity duration-200 motion-reduce:transition-none ${
         shown ? 'opacity-100' : 'opacity-0'
-      }`}
+      } ${besideInset ? 'pl-[34%]' : ''}`}
     >
       <Spinner size={size} />
       {label ? (
@@ -68,7 +71,7 @@ export function StartingTile({
   return (
     <>
       <span role="status" data-call-bubble-starting className="absolute inset-0 block rounded-xl">
-        <FeedSpinner size={compact ? 14 : 20} label={!compact} />
+        <FeedSpinner size={compact ? 14 : 20} label={!compact} besideInset={inset != null} />
         <span className="sr-only">{`${title} is starting`}</span>
         {compact ? null : (
           <span

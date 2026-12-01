@@ -246,7 +246,12 @@ export function MediaBubble({
             mirrored={mirrored}
             onFirstFrame={onFirstFrame}
           />
-          <FeedSpinner size={compact ? 14 : 20} label={!compact} shown={awaiting} />
+          <FeedSpinner
+            size={compact ? 14 : 20}
+            label={!compact}
+            shown={awaiting}
+            besideInset={!!inset}
+          />
           {media === 'screen' && !inset ? (
             <span
               aria-hidden
