@@ -2,6 +2,7 @@
 // sidebar and the panel's rail, the team card (its members, roles, removals, Invite, Invite by Link, Edit, Leave and
 // Delete), the last-admin rule, and what loads when.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TeamDetails, TeamsHost } from '../data/teams';
 import { applyTeamChanges, teamChanges } from '../data/teamChanges';
@@ -272,6 +273,49 @@ describe('a team’s view', () => {
       { kind: 'team', id: 't1', tab: 'people' },
       '/explorer/team?id=t1&tab=people',
     );
+  });
+
+  it.each([
+    ['an admin', details()],
+    ['a Member', details({ myRole: 'member', myMemberId: 'm2' })],
+  ])('opens People from the header’s discs for %s, as the tab does', async (_, team) => {
+    // The address follows the click, as the page's host does: the view comes back with the tab it named.
+    function Routed() {
+      const [view, setView] = useState<ExplorerView>({ kind: 'team', id: 't1' });
+      return (
+        <Explorer
+          app="liveplanner"
+          client={createFakeIndex({ items: [makeItem(1, { teamId: 't1' })] }).client}
+          view={view}
+          onNavigate={(next, href) => {
+            onNavigate(next, href);
+            setView(next);
+          }}
+          itemHref={(i) => `/p/${i.id}`}
+          onCreate={vi.fn()}
+          viewerId="user_me"
+          heroHidden
+          teams={[{ id: 't1', name: 'Design' }]}
+          teamsHost={fakeHost(team)}
+        />
+      );
+    }
+    const onNavigate = vi.fn();
+    render(<Routed />);
+    expect(await screen.findByText('Item 1')).toBeTruthy();
+    const discs = screen.getByRole('button', { name: 'Show people' });
+    expect(discs.className).toContain('cursor-pointer');
+    fireEvent.click(discs);
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 't1', tab: 'people' },
+      '/explorer/team?id=t1&tab=people',
+    );
+    expect(await screen.findByRole('tab', { name: /People/, selected: true })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'What Each Role Can Do' })).toBeTruthy();
+    expect(screen.getByRole('tabpanel').id).toBe('team-panel-people');
+    // Already on People, the discs stay put rather than navigating again.
+    fireEvent.click(screen.getByRole('button', { name: 'Show people' }));
+    expect(onNavigate).toHaveBeenCalledTimes(1);
   });
 
   it('filters people by chip and by search', async () => {

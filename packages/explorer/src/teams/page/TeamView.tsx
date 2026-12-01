@@ -1,18 +1,18 @@
 'use client';
 
 // A team's page in the Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page"): the header (the
-// team's badge, name, plan, who is in it, Copy Link, Invite People and its menu), the tabs (Library, the default, People,
+// team's badge, name, plan, who is in it, the members' discs that open People, Copy Link, Invite People and its menu), the tabs (Library, the default, People,
 // Usage with Pro on, and for its admins Audit Log), and the open tab. On a phone the menu also holds Help, which leaves the
 // Library's one-row toolbar there (Work Tracker 1516). The People tab is drawn here; the Library and the Audit Log come in from
 // the caller, which owns the list and loads the log's code only when it is opened.
 
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { PictureDisc } from '@liveworkspace/ui';
+import { HoverCard, PictureDisc } from '@liveworkspace/ui';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import type { TeamDetails, TeamMember } from '../../data/teams';
 import { DEFAULT_TEAM_TAB, TEAM_TABS, type TeamTab } from '../../views';
-import { MUTED, READABLE } from '../../ui/classes';
+import { FOCUS_RING, MUTED, READABLE } from '../../ui/classes';
 import { HelpMarkIcon, LinkIcon, PencilIcon, PlusIcon, TrashIcon } from '../../ui/icons';
 import { useIsPhone } from '../../explorer/useViewMode';
 import { FindField } from '../../ui/FindField';
@@ -72,7 +72,15 @@ export function TeamView({
   };
   return (
     <div className="flex flex-col gap-5" data-team-page={details.team.id}>
-      <TeamHeader details={details} actions={actions} onInvite={invite} helpHref={helpHref} />
+      <TeamHeader
+        details={details}
+        actions={actions}
+        onInvite={invite}
+        onPeople={() => {
+          if (shown !== 'people') onTab('people');
+        }}
+        helpHref={helpHref}
+      />
       <TeamTabs
         tab={shown}
         onTab={onTab}
@@ -109,11 +117,14 @@ function TeamHeader({
   details,
   actions,
   onInvite,
+  onPeople,
   helpHref,
 }: {
   details: TeamDetails;
   actions: TeamActions;
   onInvite: () => void;
+  /** Opens the People tab: the members' discs lead there, as the tab does. */
+  onPeople: () => void;
   /** The team's help article: a row of the menu on a phone, where the Library's toolbar leaves Help out. */
   helpHref?: string;
 }) {
@@ -194,7 +205,7 @@ function TeamHeader({
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 max-sm:flex-wrap">
-        <AvatarStack people={joined} isSelf={actions.isSelf} />
+        <AvatarStack people={joined} isSelf={actions.isSelf} onOpen={onPeople} />
         {link || actions.admin ? (
           <button
             type="button"
@@ -225,39 +236,55 @@ function TeamHeader({
   );
 }
 
+/** The joined members' discs (four, then "+N"): one button that opens the People tab, for every role that sees the
+ *  page. Left out on a phone, where the header's buttons fill the width and the People tab sits right under them. */
 function AvatarStack({
   people,
   isSelf,
+  onOpen,
 }: {
   people: readonly TeamMember[];
   isSelf: (m: TeamMember) => boolean;
+  onOpen: () => void;
 }) {
   if (people.length === 0) return null;
   const shown = people.slice(0, 4);
   const more = people.length - shown.length;
   return (
-    <span className="mr-1 flex items-center max-sm:hidden" aria-hidden>
-      {shown.map((m) => {
-        const name = memberName(m, isSelf(m));
-        return (
-          <PictureDisc
-            key={m.id}
-            pictureUrl={m.picture}
-            name={name}
-            size={30}
-            style={{ backgroundColor: avatarFill(name, m.color) }}
-            className="-ml-1.5 flex shrink-0 text-[10px] font-semibold text-white ring-2 ring-white first:ml-0 dark:ring-slate-900"
-          >
-            {personInitials(name, m.email)}
-          </PictureDisc>
-        );
-      })}
-      {more > 0 ? (
-        <span className="-ml-1.5 inline-flex size-[30px] items-center justify-center rounded-full bg-slate-200 text-[11px] font-semibold text-slate-700 ring-2 ring-white dark:bg-slate-700 dark:text-slate-200 dark:ring-slate-900">
-          <span className="text-optical-line">+{more}</span>
-        </span>
-      ) : null}
-    </span>
+    <HoverCard
+      title="People"
+      description="Everyone in the team and who is invited, on the People tab."
+      className="mr-1 max-sm:hidden"
+    >
+      <button
+        type="button"
+        aria-label="Show people"
+        data-team-avatars=""
+        onClick={onOpen}
+        className={`group/discs flex cursor-pointer items-center rounded-full p-0.5 transition hover:bg-slate-100 dark:hover:bg-slate-800 ${FOCUS_RING}`}
+      >
+        {shown.map((m) => {
+          const name = memberName(m, isSelf(m));
+          return (
+            <PictureDisc
+              key={m.id}
+              pictureUrl={m.picture}
+              name={name}
+              size={30}
+              style={{ backgroundColor: avatarFill(name, m.color) }}
+              className="-ml-1.5 flex shrink-0 text-[10px] font-semibold text-white ring-2 ring-white transition-[margin] duration-150 first:ml-0 motion-safe:group-hover/discs:-ml-0.5 motion-safe:group-hover/discs:first:ml-0 dark:ring-slate-900"
+            >
+              {personInitials(name, m.email)}
+            </PictureDisc>
+          );
+        })}
+        {more > 0 ? (
+          <span className="-ml-1.5 inline-flex size-[30px] items-center justify-center rounded-full bg-slate-200 text-[11px] font-semibold text-slate-700 ring-2 ring-white transition-[margin] duration-150 motion-safe:group-hover/discs:-ml-0.5 dark:bg-slate-700 dark:text-slate-200 dark:ring-slate-900">
+            <span className="text-optical-line">+{more}</span>
+          </span>
+        ) : null}
+      </button>
+    </HoverCard>
   );
 }
 

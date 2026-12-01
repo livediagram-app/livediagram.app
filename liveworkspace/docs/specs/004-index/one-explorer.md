@@ -429,6 +429,20 @@ The rail's last panel: up to four items other people shared with the person late
 (`HomeRow`: thumbnail, name, when it was opened or changed), **See All** at the heading's right into Shared With Me.
 Left out while nothing has been shared. One small read (`sharedRecentlyLoader`), shared with the sidebar's count.
 
+#### Home's first run
+
+A first run (the host's welcome, nothing the person can open yet) shows **Start Blank**, **Popular Templates** and,
+for a guest, **Already Have Work?** under the hero (`HomeWelcome`). Its layout follows its own width (a size
+container), never the window's, so it is composed on a wide screen rather than stretched (owner, 2026-12-01):
+
+- **Below 72rem** one column, in that order: the blanks in a grid (two across, three from 36rem, so six blanks are
+  two full rows), the templates two across and four from 56rem.
+- **From 72rem** (a 1920 px window) two columns: on the left a rail (22rem, 26rem from 120rem) holding Start Blank
+  as rows (a thumbnail at the left, the name and description beside it) with Already Have Work? under it; on the
+  right Popular Templates, four across over two rows. A template's picture keeps the card's proportions (2:1) as
+  the card widens, so the drawing grows with it rather than sitting small in a wide band.
+- The sections are written in reading order at every width; only the grid places them.
+
 #### Nothing on Home
 
 When every section is empty (nothing made in New, nothing opened for Most Used or Recent, no space holding
@@ -1222,7 +1236,8 @@ are as on every view.
 
 - **Header**: the team's badge (its initials on the brand), its name, its plan ("Free Plan", or the Pro tier, with
   Pro on), and one line: the organisation · how many members · how many invited · "You're an admin". At the right,
-  the joined members' discs (four, then "+N"), **Copy Link**, **Invite People** (admins: opens People and puts the
+  the joined members' discs (four, then "+N"), one button for every role ("Show people", a hover card "People")
+  that opens People as its tab does, address included, **Copy Link**, **Invite People** (admins: opens People and puts the
   keyboard in Invite by Email) and the ⋯ menu. On a phone the buttons fill the width under the name and the discs
   are left out.
 - **Tabs**, in this order: Library (how many items and folders its root lists, once the list is loaded whole, so a
