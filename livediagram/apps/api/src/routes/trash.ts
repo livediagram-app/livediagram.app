@@ -1,7 +1,7 @@
 // The Trash (own and every joined team's), for API clients (index-adapters.ts).
 
 import { trashPurgeDueAt, type TrashedDocument } from '@livediagram/api-schema';
-import { LIST_LIMIT_MAX } from '@liveworkspace/index-client';
+import { LIST_LIMIT_MAX, emptyWholeTrash } from '@liveworkspace/index-client';
 import { INDEX_APP } from '../index-service';
 import { json, noContent, notFound } from '../responses';
 import { requireOwner, type RouteContext } from './context';
@@ -29,7 +29,11 @@ export async function handleTrash(ctx: RouteContext): Promise<Response> {
   try {
     if (isEmpty) {
       // Canvases only: the index empties livediagram's items in the scope, never another app's.
-      const { purged } = await client.emptyTrash({ app: INDEX_APP, ...(team ? { team } : {}) });
+      // The index purges a batch a call: asked again while one comes back full, so a big Trash empties too.
+      const { purged } = await emptyWholeTrash(client.emptyTrash, {
+        app: INDEX_APP,
+        ...(team ? { team } : {}),
+      });
       console.info('[trash] emptied', team !== null ? 'team' : 'personal', purged);
       return json({ purged });
     }
