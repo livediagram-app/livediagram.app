@@ -34,7 +34,8 @@ export interface ReminderEmail {
 // latest reminder it is due (1, 7 and 21 days after its clock started), one email per invitation per
 // run; a reminder it skipped is stamped 0. A reminder waits for the send window of the account at the invited
 // address, by the default zone for an address with no account (send-window.ts). A failed send is tried again in
-// the next run inside the window, three times at most.
+// the next run inside the window, three times at most for each reminder: a reminder that gave up never stops
+// the later ones.
 export async function sweepInvitations(
   db: D1Database,
   send: ((email: ReminderEmail) => Promise<void>) | null,
@@ -64,6 +65,12 @@ export async function sweepInvitations(
     const from = REMINDER_AGES_MS[stage - 1]!;
     const until = (REMINDER_AGES_MS as readonly number[])[stage] ?? INVITATION_TTL_MS;
     const column = `reminder${stage}SentAt`;
+    // The failed sends counted so far belong to an earlier reminder while the one before this stage was
+    // never sent: this stage starts its own three tries then (an earlier one giving up never stops a later one).
+    const previous = stage > 1 ? `reminder${stage - 1}SentAt` : null;
+    const skipped = Array.from({ length: stage - 1 }, (_, i) => `reminder${i + 1}SentAt`)
+      .map((c) => `${c} = COALESCE(${c}, 0)`)
+      .join(', ');
     const { results } = await db
       .prepare(
         `SELECT m.id, m.email, m.declineTokenHashes, t.name AS teamName, u.name AS inviterName,
@@ -72,7 +79,8 @@ export async function sweepInvitations(
          LEFT JOIN "user" r ON r.email = m.email
          WHERE m.status = 'invited' AND t.deletedAt IS NULL
            AND m.clockStartedAt <= ? AND m.clockStartedAt > ?
-           AND m.${column} IS NULL AND m.reminderAttempts < ?
+           AND m.${column} IS NULL
+           AND (m.reminderAttempts < ?${previous ? ` OR m.${previous} IS NULL` : ''})
            ${inWindow ? `AND ${inWindow.sql}` : ''}
          ORDER BY m.clockStartedAt, m.id LIMIT ?`,
       )
@@ -105,7 +113,13 @@ export async function sweepInvitations(
       } catch {
         failed++;
         await db
-          .prepare(`UPDATE team_member SET reminderAttempts = reminderAttempts + 1 WHERE id = ?`)
+          .prepare(
+            `UPDATE team_member SET reminderAttempts = ${
+              previous
+                ? `CASE WHEN ${previous} IS NULL THEN 1 ELSE reminderAttempts + 1 END`
+                : 'reminderAttempts + 1'
+            }${skipped ? `, ${skipped}` : ''} WHERE id = ?`,
+          )
           .bind(row.id)
           .run();
         continue;
@@ -114,9 +128,6 @@ export async function sweepInvitations(
       const hashes = [...row.declineTokenHashes.split(' ').filter(Boolean), decline.hash].slice(
         -MAX_DECLINE_HASHES,
       );
-      const skipped = Array.from({ length: stage - 1 }, (_, i) => `reminder${i + 1}SentAt`)
-        .map((c) => `${c} = COALESCE(${c}, 0)`)
-        .join(', ');
       await db
         .prepare(
           `UPDATE team_member SET ${column} = ?, reminderAttempts = 0, declineTokenHashes = ?

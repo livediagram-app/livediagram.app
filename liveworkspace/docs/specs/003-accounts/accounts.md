@@ -135,7 +135,8 @@ Worker's hourly cron (`17 * * * *`, `sweepInvitations` in `src/teams.ts`):
    carries a fresh decline token. A reminder waits for the [send window](#the-send-window) of the
    account at the invited address (London's for an address with no account), so it goes in the first
    run inside it. At most 100 per stage a run; a failed send is tried again in the next run inside the
-   window, three times at most (`reminderAttempts`).
+   window, three times at most for each reminder (`reminderAttempts`). A reminder that gave up never
+   stops a later one: the next reminder gets its own three tries.
 
 Reminders stop the moment the row is no longer `invited`. An admin [resending it](#invitations) starts it over:
 its clock starts again and its reminders run again from there.
