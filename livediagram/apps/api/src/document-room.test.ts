@@ -740,7 +740,9 @@ describe('DocumentRoom op-role enforcement', () => {
       const viewer = connect(room, 'viewer', 'view');
       editor.ws.sent.length = 0;
 
-      sendFrame(room, viewer.ws, { kind: 'op', op: { kind, tabId: 't', x: 1, y: 2 } });
+      // Well-formed for every kind: a `viewport` needs its pan and zoom (follow-me-viewport.md).
+      const op = { kind, tabId: 't', x: 1, y: 2, pan: { x: 1, y: 2 }, zoom: 1 };
+      sendFrame(room, viewer.ws, { kind: 'op', op });
 
       expect(opsReceived(editor.ws)).toHaveLength(1);
     });
@@ -836,6 +838,26 @@ describe('DocumentRoom op-role enforcement', () => {
     // half a minute of somebody scrolling, forcing the next reconnecting peer
     // into a full D1 re-hydrate.
     expect(received[0]).not.toHaveProperty('seq');
+  });
+
+  // A camera a follower would apply (docs/specs/012-collaboration/follow-me-viewport.md): one that is not a
+  // camera, sent as a frame arrives (an Infinity goes over JSON as null), reaches nobody.
+  it('drops a malformed viewport rather than relay it to a follower', () => {
+    const { room } = newRoom();
+    connect(room, 'editor', 'edit');
+    const viewer = connect(room, 'viewer', 'view');
+    const follower = connect(room, 'follower', 'view');
+    follower.ws.sent.length = 0;
+    for (const op of [
+      { kind: 'viewport', tabId: 't', zoom: 1 },
+      { kind: 'viewport', tabId: 't', pan: { x: 0, y: 0 }, zoom: null },
+      { kind: 'viewport', tabId: 't', pan: { x: 0, y: 0 }, zoom: 0 },
+      { kind: 'viewport', tabId: 't', pan: { x: 'a', y: 0 }, zoom: 1 },
+      { kind: 'viewport', tabId: 7, pan: { x: 0, y: 0 }, zoom: 1 },
+    ]) {
+      sendFrame(room, viewer.ws, { kind: 'op', op });
+    }
+    expect(opsReceived(follower.ws)).toHaveLength(0);
   });
 
   // docs/specs/008-canvas/drag-preview.md: an editor's live drag relays unordered, and a viewer's never

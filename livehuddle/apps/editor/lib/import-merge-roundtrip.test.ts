@@ -37,4 +37,18 @@ describe('export -> import round trip', () => {
     expect('layers' in merged).toBe(false);
     expect('layerId' in merged.elements[0]!).toBe(false);
   });
+
+  it('keeps the tab’s finish, backdrop speed and Custom Colours', () => {
+    const styled = {
+      ...board(),
+      finish: 'sketch',
+      backgroundAnimationSpeed: 2,
+      customColours: ['#abcdef'],
+    } as unknown as Tab;
+    const parsed = parseImportedTab(tabToJsonText(styled));
+    if (!parsed.ok) throw new Error('parse failed');
+    const merged = mergeImportedTab(plainTab(), parsed.tab);
+    for (const key of ['finish', 'backgroundAnimationSpeed', 'customColours'] as const)
+      expect(merged[key], key).toEqual(styled[key]);
+  });
 });

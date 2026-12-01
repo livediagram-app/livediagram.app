@@ -37,6 +37,7 @@ export function useCanvasMenuProps(
     isReadOnly,
     lockedByOther,
     remoteSelectionsByElement,
+    selectElement,
     setContextMenu,
   } = useEditorContext();
   // Whether an element's settings dialog would hold anything (element-settings.ts): one with no settings opens no
@@ -56,9 +57,14 @@ export function useCanvasMenuProps(
       ? undefined
       : (elementId) => {
           if (!opensSettings(elementId)) return;
+          // A peer holds it: no menu, as for a right-click (onElementContextMenu below).
+          if (lockedByOther(elementId)) return;
           const node = document.querySelector(elementSelector(elementId));
           if (!(node instanceof HTMLElement)) return;
           const { x, y } = elementMenuAnchor(node.getBoundingClientRect());
+          // The `…` stops its press, so the element may not be selected: select it, as a right-click does,
+          // or every row of the menu (each acts on the selection) changed nothing, or another element.
+          selectElement(elementId);
           setContextMenu({ mode: 'element', elementId, x, y, tools: true });
         },
     onElementContextMenu: (id, sx, sy) => {

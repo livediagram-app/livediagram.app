@@ -33,6 +33,12 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     // exported tab using a tab font came back rendering in the default face.
     font: imported.font ?? receiving.font,
     defaultTextSize: imported.defaultTextSize ?? receiving.defaultTextSize,
+    // The rest of a tab's style rides it too, so a JSON export comes back as it was (markdown-import.md "restored
+    // exactly"): its finish, its animated backdrop's speed and its Custom Colours.
+    finish: imported.finish ?? receiving.finish,
+    backgroundAnimationSpeed:
+      imported.backgroundAnimationSpeed ?? receiving.backgroundAnimationSpeed,
+    customColours: imported.customColours ?? receiving.customColours,
     templateChosen: true,
   };
 }

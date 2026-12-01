@@ -10,6 +10,7 @@ import {
 import { namesAnotherPerson } from '@liveworkspace/api-kit/collab-key';
 import { answersAsSelf } from './document-room-rules';
 import { scopedRenames, scopedSenderMayRelay } from './room-scope';
+import { parseViewport } from '@liveworkspace/api-schema/viewport';
 
 type OpGate =
   /** Never relayed, never answered. */
@@ -79,6 +80,9 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   // Nor its tab's name, which is structure too.
   if (scopedRenames(op, sender.tabScope)) return DROP;
   if (!keepsToItsTab(op)) return DROP;
+  // A camera (docs/specs/012-collaboration/follow-me-viewport.md): presence from any level, which a follower applies
+  // to its own view, so a malformed one (a zoom of 0 or a string, no pan) reaches nobody.
+  if (opKind === 'viewport' && !parseViewport(op)) return DROP;
   const presence = isPresenceOpKind(opKind);
   // The level ladder (docs/specs/013-workspace/share-roles.md): presence from anyone; a Participant's dots,
   // responses and ideas relay like an Editor's; its `el` op goes through the participant content rule and

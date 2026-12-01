@@ -24,6 +24,9 @@ describe('parseViewport', () => {
     }
     expect(parseViewport({ ...good, pan: { x: '1', y: 0 } })).toBeNull();
     expect(parseViewport({ ...good, pan: null })).toBeNull();
+    // As a peer's frame arrives after JSON: an Infinity is sent as null, and a field can be missing.
+    expect(parseViewport(JSON.parse(JSON.stringify({ ...good, zoom: Infinity })))).toBeNull();
+    expect(parseViewport({ kind: 'viewport', tabId: 't', zoom: 1 })).toBeNull();
     expect(parseViewport({ ...good, tabId: '' })).toBeNull();
     expect(parseViewport({ ...good, tabId: 'x'.repeat(129) })).toBeNull();
     expect(parseViewport({ ...good, kind: 'avatar' })).toBeNull();

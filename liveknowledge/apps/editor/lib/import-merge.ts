@@ -32,6 +32,11 @@ function mergeFields(receiving: Tab, imported: Tab): Tab {
     // exported tab using a tab font came back rendering in the default face.
     font: imported.font ?? receiving.font,
     defaultTextSize: imported.defaultTextSize ?? receiving.defaultTextSize,
+    // Its pages' arrangement and its colours ride it too, so a JSON export comes back as it was (markdown-import.md
+    // "restored exactly"). A tab's own style does not: the knowledgebase's style is the one source (./page-looks).
+    pageArrangement: imported.pageArrangement ?? receiving.pageArrangement,
+    customColours: imported.customColours ?? receiving.customColours,
+    tagColours: imported.tagColours ?? receiving.tagColours,
     templateChosen: true,
   };
 }

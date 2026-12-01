@@ -177,6 +177,9 @@ export function PresentationHost() {
     let target = Math.min(Math.max(0, next), ends);
     if (step !== undefined) {
       target = Math.max(0, from + step);
+      // Back on the first slide with no build to take off has nowhere to go: it stays as it is, never arriving
+      // finished on the slide it never left.
+      if (target === from) return from;
       if (target >= ends && config.loop) target = 0;
       else if (target > ends) {
         // Past the end state: leave, unless a move there is still on its way (a quick double press stops at it).

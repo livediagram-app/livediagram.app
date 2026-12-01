@@ -133,3 +133,39 @@ describe('a received deck-slides', () => {
     expect(() => deliver('system')).not.toThrow();
   });
 });
+
+// docs/specs/012-collaboration/follow-me-viewport.md: a peer's camera is checked before a follower applies it, so a
+// malformed one (no pan, a zoom of 0) never reaches the store the follow writes into the canvas from.
+describe('a received viewport', () => {
+  function view(op: unknown) {
+    const setRemoteViewports = vi.fn();
+    const opts = { markSeen: vi.fn(), setRemoteViewports } as unknown as RoomConnectionOptions;
+    receiveRoomOp(
+      'peer',
+      op as Parameters<typeof receiveRoomOp>[1],
+      {} as PresenceCoalescer,
+      opts,
+      new Map(),
+      new Map(),
+    );
+    return setRemoteViewports;
+  }
+
+  it('keeps a well-formed camera', () => {
+    const set = view({ kind: 'viewport', tabId: 't', pan: { x: 1, y: 2 }, zoom: 1.5 });
+    const update = set.mock.calls[0]?.[0] as (prev: Map<string, unknown>) => Map<string, unknown>;
+    expect(update(new Map()).get('peer')).toEqual({
+      tabId: 't',
+      pan: { x: 1, y: 2 },
+      zoom: 1.5,
+      size: undefined,
+    });
+  });
+
+  it('drops a camera with no pan or a zoom of 0', () => {
+    expect(view({ kind: 'viewport', tabId: 't', zoom: 1 })).not.toHaveBeenCalled();
+    expect(
+      view({ kind: 'viewport', tabId: 't', pan: { x: 0, y: 0 }, zoom: 0 }),
+    ).not.toHaveBeenCalled();
+  });
+});

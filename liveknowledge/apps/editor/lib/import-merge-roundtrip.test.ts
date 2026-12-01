@@ -36,4 +36,18 @@ describe('export -> import round trip', () => {
       if (el.layerId) expect(layerIds).toContain(el.layerId);
     }
   });
+
+  it('keeps the tab’s page arrangement and its Custom and tag colours', () => {
+    const styled = {
+      ...board(),
+      pageArrangement: 'stack',
+      customColours: ['#abcdef'],
+      tagColours: [{ tag: 'urgent', color: '#ff0000' }],
+    } as unknown as Tab;
+    const parsed = parseImportedTab(tabToJsonText(styled));
+    if (!parsed.ok) throw new Error('parse failed');
+    const merged = mergeImportedTab(plainTab(), parsed.tab);
+    for (const key of ['pageArrangement', 'customColours', 'tagColours'] as const)
+      expect(merged[key], key).toEqual(styled[key]);
+  });
 });
