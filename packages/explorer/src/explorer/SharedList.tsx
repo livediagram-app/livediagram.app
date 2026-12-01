@@ -9,7 +9,7 @@ import type { Folder, Level } from '@liveworkspace/index-client';
 import { Chip } from '@liveworkspace/ui';
 import type { ShownItem } from '../data/overlay';
 import { ConfirmDialog } from './lazy-dialogs';
-import { LIST_CARD, LIST_HEADER } from '../ui/classes';
+import { LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
 import { DismissIcon, ItemIcon } from '../ui/icons';
 import { RelativeTimeChip } from '../ui/RelativeTimeChip';
 import { useCascade } from '../ui/useCascade';
@@ -82,7 +82,7 @@ export function SharedList({
     },
   });
   return (
-    <div className={LIST_CARD}>
+    <div className={`${LIST_CARD} ${WIDE_LIST}`}>
       <div className={`${GRID} ${LIST_HEADER}`}>
         <span>Name</span>
         <span className="hidden sm:block">Owner</span>

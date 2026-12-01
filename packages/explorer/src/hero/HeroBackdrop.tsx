@@ -23,7 +23,9 @@ export function heroBackdropOf(app: App, filter: AppFilter): HeroBackdropKind {
 const LAYER = 'pointer-events-none absolute inset-0';
 // The gap pieces are drawn in the hero's own pixels where it is 1280 wide (a container query: beside the sidebar the
 // hero is narrower, so they wait for a pane that wide): the words end by
-// 792 (24 + the heading's 48rem), the tiles start at 920.
+// 792 (24 + the heading's 48rem), the tiles start at 920. The drawing is pinned to the hero's left, as its words are,
+// and a stamp (the title block, LIVE · 5 HERE) to its bottom right corner, as its tiles are: a wider hero (the pane's
+// whole width on a wide monitor, Work Tracker 1568) moves the tiles and stamps right, never the drawing.
 const XL_ART = 'absolute left-0 top-0 hidden h-[420px] w-[1280px] overflow-visible @[80rem]:block';
 
 export function HeroBackdrop({ kind }: { kind: HeroBackdropKind }) {
@@ -68,7 +70,7 @@ function Lanes() {
           </div>
         ))}
       </div>
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg className={XL_ART}>
           {/* The slot the card will drop into, then the card itself, tilted mid-drag. */}
           <rect
@@ -162,7 +164,7 @@ function Blueprint({ id }: { id: string }) {
       <svg viewBox="0 0 22 22" className={`${CROP} bottom-2 right-2`}>
         <path d="M8 22H22V8" />
       </svg>
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg className={XL_ART}>
           <path
             d="M862 96V324M854 96h16M854 324h16M858 106l4-10 4 10M858 314l4 10 4-10"
@@ -192,7 +194,7 @@ function Typesetter() {
       data-hero-backdrop="typesetter"
       className={`${LAYER} bg-[color:color-mix(in_oklab,var(--color-brand-50)_45%,white)] bg-[linear-gradient(color-mix(in_oklab,var(--color-brand-200)_55%,transparent)_1px,transparent_1px)] bg-[length:100%_8px] bg-[position:0_4px] dark:bg-slate-900 dark:bg-[linear-gradient(color-mix(in_oklab,var(--color-brand-800)_35%,transparent)_1px,transparent_1px)]`}
     >
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg className={XL_ART}>
           <text
             x="884"
@@ -224,7 +226,7 @@ function Shapes() {
           className="fill-brand-100 dark:fill-brand-900/50"
         />
       </svg>
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg
           viewBox="0 0 72 40"
           className="absolute left-[32.75rem] top-[1.375rem] hidden h-10 w-[72px] @4xl:block"
@@ -305,7 +307,7 @@ function Tree() {
     >
       <span className="absolute inset-y-0 left-3 hidden w-px bg-brand-200 sm:block dark:bg-brand-800/50" />
       <span className="absolute inset-y-0 left-[18px] hidden w-px bg-brand-200 sm:block dark:bg-brand-800/50" />
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg className={XL_ART} fill="none">
           {/* The page the others sit under. */}
           <rect
@@ -384,7 +386,7 @@ function Huddle() {
       className={`${LAYER} ${HUDDLE_PAPER} bg-[var(--huddle-paper)]`}
     >
       <span className={`absolute inset-0 ${HUDDLE_RINGS}`} />
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg className={XL_ART}>
           <circle
             cx="858"

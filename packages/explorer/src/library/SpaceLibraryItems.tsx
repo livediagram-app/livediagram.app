@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ConfirmDialog, EmptyState } from '@liveworkspace/ui';
 import { ShapesIcon } from '../ui/library-icons';
+import { TILE_GRID } from '../ui/classes';
 import { isAbort } from '../data/errors';
 import { quoted } from '../quoted';
 import { RenameInput } from './ShapeLibrariesPane';
@@ -91,11 +92,7 @@ export function SpaceLibraryItems({
 
   if (loaded.status === 'loading')
     return (
-      <div
-        role="status"
-        aria-label="Loading Library items"
-        className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6"
-      >
+      <div role="status" aria-label="Loading Library items" className={`${TILE_GRID} gap-3`}>
         {[0, 1, 2, 3].map((i) => (
           <div
             key={i}
@@ -140,7 +137,7 @@ export function SpaceLibraryItems({
               {group.folder}
             </h3>
           ) : null}
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          <ul className={`${TILE_GRID} gap-3`}>
             {group.items.map((item) => (
               <ItemTile
                 key={item.id}

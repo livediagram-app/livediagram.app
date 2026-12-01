@@ -476,12 +476,13 @@ export function InboxPane({
       );
     } else {
       body = (
-        <div className="grid h-[calc(100dvh-11rem)] min-h-[32rem] grid-cols-[22rem_minmax(0,1fr)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <div className="grid h-[calc(100dvh-11rem)] min-h-[32rem] grid-cols-[22rem_minmax(0,1fr)] overflow-hidden @[90rem]:grid-cols-[26rem_minmax(0,1fr)] rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
           <div className="flex min-h-0 flex-col border-r border-slate-200 dark:border-slate-700">
             {list}
           </div>
           <div data-inbox-pane="beside" className="min-h-0 overflow-y-auto px-8 py-6">
-            {pane}
+            {/* A readable measure however wide the pane: the message's lines stop at about 80 characters. */}
+            <div className="mx-auto w-full max-w-3xl">{pane}</div>
           </div>
         </div>
       );

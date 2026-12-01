@@ -12,7 +12,7 @@ import type { ShownItem } from '../data/overlay';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { ConfirmDialog } from './lazy-dialogs';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
-import { LIST_CARD, MUTED } from '../ui/classes';
+import { LIST_CARD, MUTED, WIDE_TRASH } from '../ui/classes';
 import { ItemIcon, MyWorkIcon, RestoreIcon, TeamIcon, TrashIcon } from '../ui/icons';
 import type { Words } from '../words';
 import { useExplorer } from './context';
@@ -228,7 +228,7 @@ export function TrashPane({
 
   if (items.length === 0) return <EmptyPane view={{ kind: 'trash' }} words={words} />;
   return (
-    <div ref={list} className="flex flex-col gap-5">
+    <div ref={list} className={`flex flex-col gap-5 ${WIDE_TRASH}`}>
       <TrashIntro words={words} stats={stats} />
       <section
         aria-labelledby={`trash-${space.key}`}

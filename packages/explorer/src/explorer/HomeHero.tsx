@@ -177,7 +177,7 @@ export function HomeHero({
       className="@container relative overflow-hidden border-b border-slate-200 sm:rounded-[28px] sm:border dark:border-slate-800"
     >
       <HeroBackdrop kind={backdrop} />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-10 gap-y-8 px-4 pb-14 pt-9 sm:px-8 @4xl:pb-20">
+      <div className="relative flex w-full flex-wrap items-center gap-x-10 gap-y-8 px-4 pb-14 pt-9 sm:px-8 @4xl:pb-20">
         <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-5">
           {/* The hero's top line: the pills on the left, level with Help and the close (the same top, centred on
               them). Holds a pill's height before the counts arrive, so nothing under it moves when they do. */}
@@ -243,7 +243,9 @@ export function HomeHero({
         {kinds ? (
           // Its own line under the field below `lg`, as wide as the field; from `lg` the right-hand column, set down
           // below the corner's Help and close (top-6, 30px tall) so the tiles never sit under them.
-          <div className="w-full max-w-2xl @4xl:mt-10 @4xl:w-auto @4xl:max-w-[21rem] @4xl:flex-[1_0_20rem]">
+          // From 100rem (a 2560 px monitor) the column widens and the tiles stand in one row, so the band between the
+          // words and the tiles is not left empty (Work Tracker 1568).
+          <div className="w-full max-w-2xl @4xl:mt-10 @4xl:w-auto @4xl:max-w-[21rem] @4xl:flex-[1_0_20rem] @[100rem]:max-w-[44rem] @[100rem]:flex-[1_0_40rem]">
             {kinds}
           </div>
         ) : null}

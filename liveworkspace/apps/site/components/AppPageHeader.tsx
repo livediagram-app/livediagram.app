@@ -30,6 +30,7 @@ export function AppPageHeader({
   hrefFor = null,
   settings = null,
   subscribed = false,
+  wide = false,
   marker,
 }: {
   // The app the page is shown for, whose logo follows the hairline; null for none.
@@ -42,6 +43,9 @@ export function AppPageHeader({
   settings?: SettingsControl | null;
   // Whether the page has SiteSubscription around this header (the Explorer): the account control then adds none.
   subscribed?: boolean;
+  // Edge to edge, for a page that fills the window (the Explorer, Work Tracker 1568): the logo stands over its sidebar.
+  // Otherwise the bar's row is the site's centred 80rem column.
+  wide?: boolean;
   // Names the header for its page's styles and tests (`data-explorer-header`, `data-community-header`).
   marker: 'explorer' | 'community';
 }) {
@@ -53,7 +57,9 @@ export function AppPageHeader({
       {...{ [`data-${marker}-header`]: '' }}
       className="sticky top-0 z-40 h-16 shrink-0 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800/70 dark:bg-slate-950/80"
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center gap-4 px-4 sm:px-6">
+      <div
+        className={`flex h-full items-center gap-4 px-4 sm:px-6 ${wide ? 'w-full' : 'mx-auto max-w-7xl'}`}
+      >
         <div className="flex min-w-0 shrink-0 items-center">
           {/* On a phone, with an app's logo beside it, only the app's shows: there is little room. */}
           <SiteSwitcher

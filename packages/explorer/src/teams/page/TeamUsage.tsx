@@ -7,6 +7,7 @@
 
 import { proOn, useSubscription } from '@liveworkspace/subscription-ui';
 import { UsageList, usageScopeLine } from '@liveworkspace/subscription-ui/usage-list';
+import { READABLE } from '../../ui/classes';
 
 /** The team as the subscription service has it (tier, seats, limits and usage), for its page's Usage tab: null with
  *  Pro off, until the service answers, or for a team it doesn't list yet. */
@@ -24,7 +25,7 @@ export function TeamUsage({ teamId }: { teamId: string }) {
     <section
       aria-label="Usage"
       data-team-usage={team.tier}
-      className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800"
+      className={`overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 ${READABLE}`}
     >
       <p className="m-0 border-b border-slate-100 px-4 py-3 text-[13px] leading-normal text-slate-600 dark:border-slate-700/70 dark:text-slate-300">
         {usageScopeLine(team)}

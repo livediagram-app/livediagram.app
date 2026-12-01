@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
 import { useFolderPreviews } from '../data/useFolderPreviews';
-import { LIST_CARD, LIST_HEADER } from '../ui/classes';
+import { LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
 import { useExplorer } from './context';
 import { FolderRow, ItemRow, ROW_HEIGHT, rowGrid, type RowOptions } from './rows';
 import { useWindowedRange } from './useWindow';
@@ -109,7 +109,7 @@ export function ListView({
   }
 
   return (
-    <div className={LIST_CARD}>
+    <div className={`${LIST_CARD} ${WIDE_LIST}`}>
       <div className={`${rowGrid(options.showOwner === true)} ${LIST_HEADER}`}>
         <span>Name</span>
         {options.showOwner ? <span className="hidden sm:block">Owner</span> : null}

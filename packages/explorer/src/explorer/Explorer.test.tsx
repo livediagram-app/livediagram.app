@@ -347,6 +347,10 @@ describe('<Explorer>', () => {
     expect(
       within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).getByText('3'),
     ).toBeTruthy();
+    // On a very wide pane the Trash stops at 64rem, so Restore and Delete Forever stay near the name (Work Tracker 1568).
+    expect(
+      document.querySelector('[data-trash-group="mine"]')!.parentElement!.className.split(' '),
+    ).toContain('@[100rem]:max-w-[64rem]');
     // Delete Forever asks first, then deletes for good.
     fireEvent.click(screen.getByRole('button', { name: 'Delete Forever: Item 3' }));
     const confirm = await screen.findByRole('dialog');
