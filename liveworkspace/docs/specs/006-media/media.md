@@ -380,8 +380,12 @@ by the rule a release keeps (above): `GET /app/unused?owner=&document=&ids=a,b`,
 One indexed read, whatever the count, and no index lookup: it never needs to name a document, only to know there is
 one. A malformed id list or a missing owner or document answers `400`. Each app's api opens it to the image's owner
 as `GET /api/images/unused?d=<document>&ids=a,b` (owner only, never a document-scope workbench session, never a
-guest's), passing the answer on; without the service it answers `503`, and an editor that gets anything but `200`
-makes no offer. The person still deletes through `DELETE /images/<id>?owner=`, so the offer never deletes anything
+guest's), passing the answer on less what the document itself still keeps: the service leaves the document's own
+reference out, and that reference counts the pictures its kept snapshots and versions name ("Retention"), which the
+editor, reading only the live tabs, never sees. So the api asks the document's own room which of the unused ids a
+kept snapshot or version names, and those are not unused (a restore would bring them back broken). A room that
+can't answer means no offer. Without the service it answers `503`, and an editor that gets anything but `200` makes
+no offer. The person still deletes through `DELETE /images/<id>?owner=`, so the offer never deletes anything
 the person did not choose to.
 
 ## Retention
