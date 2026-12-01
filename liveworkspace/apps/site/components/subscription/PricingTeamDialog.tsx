@@ -218,7 +218,7 @@ function TeamChoice({
         disabled ? 'cursor-default opacity-70' : 'cursor-pointer'
       } has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-700 ${
         chosen
-          ? 'border-brand-600 bg-brand-50/70 dark:border-brand-400 dark:bg-brand-500/10'
+          ? 'border-brand-600 bg-brand-50/70 dark:border-brand-300 dark:bg-brand-300/10'
           : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-slate-600 dark:hover:bg-slate-800/60'
       }`}
     >
@@ -230,7 +230,7 @@ function TeamChoice({
         checked={chosen}
         disabled={disabled}
         onChange={() => onPick(team.teamId)}
-        className="peer size-4 shrink-0 cursor-pointer accent-brand-700 outline-none disabled:cursor-default dark:accent-brand-400"
+        className="peer size-4 shrink-0 cursor-pointer accent-brand-700 outline-none disabled:cursor-default dark:accent-brand-300"
       />
       <TeamTile name={team.name} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
