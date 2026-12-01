@@ -766,7 +766,7 @@ describe('a profile that names and cuts the dialog', () => {
     last().onBack!();
     expect(onLevelBack).toHaveBeenCalledTimes(1);
     // The breadcrumb is the level's, back to the panel.
-    fireEvent.click(button(/^Page Design\s*Layers/));
+    fireEvent.click(button(/^Page Design, Layers/));
     expect(onLevelBack).toHaveBeenCalledTimes(2);
     fireEvent.click(button('Open Bare'));
     expect(last().subtitle).toBe(TAB_STYLE_COPY.viewLines.design);
