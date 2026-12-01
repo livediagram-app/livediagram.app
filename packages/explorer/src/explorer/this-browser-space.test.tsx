@@ -259,8 +259,7 @@ describe('the view', () => {
     rerender({ kind: 'offline', folder: 'b' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Rome' })).toBeTruthy();
     expect(screen.getByText('Local 3')).toBeTruthy();
-    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    fireEvent.click(within(crumbs).getByRole('button', { name: /Trips/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline', folder: 'a' }, expect.anything());
   });
 
