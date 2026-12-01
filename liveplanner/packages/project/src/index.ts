@@ -110,6 +110,7 @@ export {
   type TabKind,
 } from './tab-kind';
 export * from '@liveworkspace/element-model/accent-edge';
+export * from '@liveworkspace/element-model/arrow-free-ends';
 export * from '@liveworkspace/element-model/card';
 export * from '@liveworkspace/element-model/chip';
 export * from '@liveworkspace/element-model/attachment';

@@ -99,6 +99,7 @@ export { DEFAULT_TAB_KIND, stampTabKind, tabKindOf, type TabKind } from './tab-k
 // Picture crop, mask and greyscale (docs/specs/009-elements/picture-crop-and-mask.md), shared with livedocuments.
 export * from '@liveworkspace/element-model/image-frame';
 export * from '@liveworkspace/element-model/accent-edge';
+export * from '@liveworkspace/element-model/arrow-free-ends';
 export * from '@liveworkspace/element-model/card';
 export * from '@liveworkspace/element-model/chip';
 export * from '@liveworkspace/element-model/attachment';
