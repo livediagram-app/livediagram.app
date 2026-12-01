@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createLinkCard, createShape, type Element, type Tab } from '@livedocuments/document';
+import {
+  createLinkCard,
+  createShape,
+  createVideo,
+  type Element,
+  type Tab,
+} from '@livedocuments/document';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 const api = vi.hoisted(() => ({ apiUnfurl: vi.fn() }));
@@ -44,5 +50,55 @@ describe('useElementLinks unfurl', () => {
   it('sends no request for a URL linked from any other element', () => {
     links('box').applyElementLink({ kind: 'url', url: 'https://example.com' });
     expect(api.apiUnfurl).not.toHaveBeenCalled();
+  });
+});
+
+// A live embed's tab chip (liveworkspace/docs/specs/004-index/live-embeds.md "Choosing a tab"): the kept tab and Fixed
+// land on that one embed, in one history step; the whole file clears both; nothing else changes.
+describe('useElementLinks applyLiveTab', () => {
+  const live: Element = {
+    ...createVideo(0, 0, 'live'),
+    id: 'embed',
+    liveItem: { app: 'liveplanner', itemId: 'p1' },
+    liveName: 'Roadmap',
+  };
+  const other: Element = { ...createVideo(0, 0, 'live'), id: 'other' };
+
+  function keep(elements: Element[]) {
+    let out = elements;
+    const commit = vi.fn((f: (els: Element[]) => Element[]) => {
+      out = f(out);
+    });
+    const tab: Tab = { id: 't', name: 'Tab', elements };
+    const hook = renderHook(() =>
+      useElementLinks({
+        currentSelectionIds: () => new Set<string>(),
+        commit,
+        tabs: [tab],
+        setActiveId: () => {},
+        setSelectedId: () => {},
+        setEditingId: () => {},
+        setFormatSourceId: () => {},
+        openDocument: () => {},
+      }),
+    ).result.current;
+    return { hook, commit, out: () => out };
+  }
+
+  it('keeps a tab, Fixed, on the embed named, in one step', () => {
+    const { hook, commit, out } = keep([live, other, square]);
+    hook.applyLiveTab('embed', { id: 't2', name: 'Pricing' }, true);
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(out()[0]).toMatchObject({ liveTab: { id: 't2', name: 'Pricing' }, liveTabFixed: true });
+    expect(out()[1]).toBe(other);
+    expect(out()[2]).toBe(square);
+  });
+
+  it('clears the tab and Fixed for the whole file', () => {
+    const kept = { ...live, liveTab: { id: 't2', name: 'Pricing' }, liveTabFixed: true as const };
+    const { hook, out } = keep([kept]);
+    hook.applyLiveTab('embed', null, true);
+    expect(out()[0]).not.toHaveProperty('liveTab');
+    expect(out()[0]).not.toHaveProperty('liveTabFixed');
   });
 });
