@@ -182,8 +182,10 @@ The [Stage](office.md#stage) is drawn as a stage at a glance, at any zoom a temp
   the reception; on the **Rooftop**, a Swimming Pool in place of the long water garden, with its planters.
 - **Beach Offsite**: a Swimming Pool on the beach by the garden umbrellas.
 - **Festival Field**: Stage Curtains as the backdrop of the open-air Main Stage.
-- **Company Campus**: two Car Parks side by side (one row of six bays) to the right of the gate, and a Bike Rack the
-  other side of the main path.
+- **Company Campus**: two Car Parks side by side (one row of six bays) to the right of the gate, Street Lamps behind
+  their kerb, and a Bike Rack the other side of the main path. No piece stands in a Car Park's bays, or in the joint
+  between two side by side, in any template (QA 2026-12-01: a Street Lamp stood in the Campus's and the Festival
+  Field's).
 - **Startup HQ**: a Bike Rack by the gate.
 
 The template previews draw each: the curtains, podium and the stage's wood in the event previews (All-Hands Hall, Expo Hall,

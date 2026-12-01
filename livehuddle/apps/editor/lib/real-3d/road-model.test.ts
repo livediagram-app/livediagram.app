@@ -4,6 +4,7 @@ import { pieceFrame } from './piece-frame';
 import { CAR_LENGTH, CAR_WIDTH } from '@livehuddle/document';
 import { KERB_Z, roadCar } from './models/road';
 import { RISE } from './models/kit';
+import { CAR_PARK_GROUND_Z } from './models/rounded';
 
 // The Road's 3D parts (docs/specs/009-elements/road.md "The piece", "Traffic").
 describe('roadCar', () => {
@@ -111,5 +112,28 @@ describe('the car park cars', () => {
       expect(parked[1], facing).toBeCloseTo(road[1]!, 1);
       expect(parked[2]! * RISE, facing).toBeCloseTo(road[2]!, 1);
     }
+  });
+
+  it('lays its own tarmac and white bay lines on the ground, as its flat drawing is hidden under the model', () => {
+    const f = pieceFrame({ id: 'p', shape: 'car-park', x: 0, y: 0, width: 240, height: 128 });
+    const m = buildModel('car-park', { f, t: {} as never, seats: [] });
+    // Corners at the tarmac's height, and the paint's, their colours.
+    let tarmac = 0;
+    let paint = 0;
+    let tarmacX = 0;
+    for (let i = 0; i < m.positions.length; i += 3) {
+      const z = m.positions[i + 2]!;
+      const c = m.colours[i]! + m.colours[i + 1]! + m.colours[i + 2]!;
+      if (Math.abs(z - CAR_PARK_GROUND_Z) < 1e-6 && c < 1.2) {
+        tarmac++;
+        tarmacX = Math.max(tarmacX, Math.abs(m.positions[i]!));
+      }
+      if (Math.abs(z - CAR_PARK_GROUND_Z - 0.15) < 1e-6 && c > 2.7) paint++;
+    }
+    expect(tarmac).toBeGreaterThan(0);
+    // Out to the piece's sides, so car parks side by side make one strip.
+    expect(tarmacX).toBeCloseTo(120, 0);
+    // Four lines, each its top's corners at least.
+    expect(paint).toBeGreaterThanOrEqual(4 * 4);
   });
 });

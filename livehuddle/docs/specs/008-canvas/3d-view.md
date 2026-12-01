@@ -190,7 +190,8 @@ not laggy.
   behind the table, and its top is seen from above as a table's is. A sitter sits at the chair or bench they are on:
   on the far side the table hides their legs and they look over it, on the near side they sit in front of it.
 - **Cars stand in their bays** (the owner, 2026-11-18: "cars aren't 3d"): a Car Park's tarmac, lines and kerb lie
-  on the floor, and each car stands up in its bay about its wheels, nose, tail or side to the camera as the facing
+  on the floor (in Real 3D the model lays them, since its box's drawing is hidden under it: QA 2026-12-01 saw cars on
+  bare grass), and each car stands up in its bay about its wheels, nose, tail or side to the camera as the facing
   draws it, its shadow on the tarmac.
 - **About its front edge**: a piece turns up about the bottom edge of its box, the line its legs, base or pot stand
   on, and faces the camera. Being no taller than its box is deep, it never leans back past its own footprint, so a

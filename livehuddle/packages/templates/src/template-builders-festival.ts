@@ -241,7 +241,8 @@ const field = (): OfficePiece[] => [
   { kind: 'road', x: 0, y: ROAD_Y, w: W, h: 136 },
   standAt('bus-stop', MID + 220, ROAD_Y - 56),
   standAt('street-lamp', MID - 260, ROAD_Y - 20),
-  standAt('street-lamp', MID + 420, ROAD_Y - 20),
+  // Clear of the Car Park's bays above it (venue-pieces.md "In the templates").
+  standAt('street-lamp', MID + 700, ROAD_Y - 20),
 ];
 
 export function buildFestivalField(cx: number, cy: number): Element[] {
