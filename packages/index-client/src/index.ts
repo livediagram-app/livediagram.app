@@ -4,6 +4,7 @@ export * from './constants';
 export * from './types';
 export * from './share-domains';
 export * from './client';
+export * from './empty-trash';
 export * from './create-or-resume';
 export * from './grant';
 export * from './notices';

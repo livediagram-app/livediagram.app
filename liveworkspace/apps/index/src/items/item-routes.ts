@@ -23,7 +23,7 @@ import { clientIpOf } from './shared';
 import { tellStanding } from '../standing';
 import { readAutomationTarget } from '../automation-steps';
 import { keepMadeSpace } from '../item-call-sweep';
-import { afterTrashed } from './trash';
+import { afterRestored, afterTrashed } from './trash';
 
 export async function handleItem(ctx: RouteContext, id: string): Promise<Response> {
   const { request, segments } = ctx;
@@ -259,15 +259,9 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
     );
   }
   await db.batch(statements);
-  if (loaded.row.trashed_at !== null) {
-    touchItem(ctx.drive, loaded.row);
-    // Out of the Trash (back to Archived, for an archived item): its app hears where it stands now.
-    tellStanding(env, ctx.waitUntil, loaded.row.app, id, {
-      archived: isArchived(loaded.row),
-      trashed: false,
-      at: now,
-    });
-  }
+  // Out of the Trash (back to Archived, for an archived item): its mirror, its app and the knowledgebases reading it
+  // hear. One that was not in the Trash changed nothing.
+  if (loaded.row.trashed_at !== null) afterRestored(env, ctx.waitUntil, ctx.drive, loaded.row, now);
   const row = await getItemRow(env, id);
   return json({ item: await itemFor(env, caller.person, row!, loaded.access) });
 }

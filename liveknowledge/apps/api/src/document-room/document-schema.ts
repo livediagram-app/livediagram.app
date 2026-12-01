@@ -27,6 +27,7 @@ import {
   itemAutomationSchemaSteps,
 } from '@liveworkspace/automations/room';
 import { NAMED_STORE_STEP } from '../versions/named-store-schema';
+import { versionImagesSchema } from '@liveworkspace/api-kit/version-image-refs';
 import {
   VERSION_SAVE_STEP,
   VERSION_SCHEMA,
@@ -495,6 +496,14 @@ const V45 = publishedCountedStep;
 // knowledge backfill as no page, which has the room look at its set of sources.
 const V46 = sourceSchemaStep;
 
+// Step 47: the pictures each kept version holds, so the media service's sweep keeps them while the version can be
+// restored (docs/specs/006-document/version-history.md "Pictures a version holds"; blueprint VH29). Filled by the
+// push, never on the save path; its triggers take a version's row with the version and key the images push.
+const V47 = versionImagesSchema(
+  { table: 'document_tabs', item: 'document_id' },
+  { table: 'outbox', itemColumn: 'document_id' },
+);
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -534,6 +543,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V44,
   V45,
   V46,
+  V47,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

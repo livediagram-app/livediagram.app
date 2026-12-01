@@ -639,6 +639,16 @@ This is the one list of columns that hold an owner id (a guest id or an account 
 | `tab_versions.author_id`     | In each document's own store: the name comes off each version (`anonymise`), and unnamed versions age out after 30 days                                    |
 | `snapshots.author_id`        | In each document's own store: the name comes off each snapshot and named version they took (`anonymise`, Work Tracker 1310), a named version's content too |
 
+**The knowledgebase's own rows about its pages** name people by id too, and the same `anonymise` door takes each
+closed account (and each guest merged into it) off every one, in one batch with the rest: their page comments,
+reactions, watches, I've Read This marks and place on chosen lists (as their specs say); the creator and last
+editor of each page (`page_authors`) and its writers (`page_editors`, an agent they ran keeping its own row); a page's
+approval request and decision (`page_approvals`); who put a page in the page Trash, id and name (`page_trash`); who
+made a page Required Reading (`page_required_reading.set_by`); who published the site (`published_site.published_by`);
+and the emails' marks kept by person (`knowledge_email_marks`: Review Due, watch digest and reach, Required Reading
+reminders). Each names `deleted` (the name "Deleted account") in their place. A published page that listed them as a
+writer is marked to be drawn again, so the public site drops their name at its next read.
+
 **The person's images** go first, at liveworkspace's media service (`forgetOwner`, every image the account uploaded, in any app), so a failure leaves the account whole to delete again. **The person's workbench** is liveworkspace's, which ends every pairing (closing the rooms its sessions had open) when the account closes ([liveworkspace/docs/specs/011-workbench/workbench.md](../../../../liveworkspace/docs/specs/011-workbench/workbench.md) "Ending access").
 
 **Kept by the accounts Worker, not here.** API tokens are the account's and close with it. A person's settings ([User preferences](../007-editor/user-preferences.md)), name and colour (`GET`/`PUT /api/participants`), first sighting, milestone claims and email address live in the liveworkspace accounts database ([liveworkspace/docs/specs/003-accounts/accounts.md](../../../../liveworkspace/docs/specs/003-accounts/accounts.md)). Closing an account deletes them there. A guest's settings and profile stay under the guest id when they sign in.

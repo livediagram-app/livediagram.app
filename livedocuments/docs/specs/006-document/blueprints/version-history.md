@@ -71,6 +71,19 @@ VERSION_AUTO_MAX_DAYS`, and unnamed rows whose running byte total from the newes
 - **VH7 anonymise.** `anonymiseDocument` rewrites `tab_versions.data` through `anonymiseJsonText` where
   `instr(data, person)`, and sets `author_id`/`author_name` to the anonymised person.
 - **VH8 copies.** A document copy (`exportCopy`) reads `tabs` only: no versions travel.
+- **VH26 pictures a version holds.** Schema step 25 (`versionImagesSchema`, `@liveworkspace/api-kit`
+  `version-image-refs.ts`): `version_images (version_id PRIMARY KEY, tab_id, image_ids)` WITHOUT ROWID, one row per
+  scanned version of either store (`image_ids` a JSON array, `[]` for none). `version_images_gone` (AFTER DELETE ON
+  `tab_versions`) and `version_images_named_gone` (AFTER DELETE ON `tab_named_versions`) delete the version's row;
+  `outbox_version_images_gone` (AFTER DELETE ON `version_images` WHEN `image_ids <> '[]'`) keys the document's
+  `images` push. `pushImageRefs` (`document-room/document-outbox.ts`) first runs `scanVersionImages`: one
+  id-only probe for unscanned versions (none: no body read); one INSERT recording `[]` for every unscanned body
+  without `"imageId"` text (a CASE asks the scan row before `instr`); then batches of `VERSION_SCAN_BATCH` (8)
+  bodies through `imageRefIdsFromData`; then named versions, eight at a time with all their chunks in one read
+  (short chunks fall back to `imageRefIdsFromText`). Each scan row is written only while its version exists. The
+  set sent is the tabs' `documentImageIds` then `keptVersionImageIds`, deduplicated, capped at
+  `MEDIA_REFS_PER_DOCUMENT_MAX`; grants are written for the tabs' ids alone. `maintain` sets the drain due when it
+  pruned a version, so the push that frees its pictures does not wait for the next write.
 
 Schema step 11 (`document-schema.ts` `V11`, from `versions/named-store-schema.ts`), additive and idempotent: the
 platform's `SNAPSHOT_SCHEMA` (SN3, `CREATE ... IF NOT EXISTS`, the same SQL its store runs on first use), then
@@ -225,6 +238,7 @@ idle and agent captures inside SQL are logged by the restore and copy that read 
 | VH18, VH19   | `apps/editor/components/versions/*.test.tsx`                                                                      |
 | VH20-VH23    | `apps/api/src/db/named-versions.test.ts`, `apps/api/src/routes/versions.test.ts` (old store only, new only, both) |
 | VH24         | `apps/api/src/document-room/document-room-store.test.ts`                                                          |
+| VH26         | `packages/api-kit/src/version-image-refs.test.ts`, `apps/api/src/document-room/document-room-store.test.ts`       |
 | what changed | `packages/document/src/version-changes.test.ts`                                                                   |
 | storage      | `apps/api/src/versions/version-storage.test.ts` (typical and large tab bytes)                                     |
 
