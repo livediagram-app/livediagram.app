@@ -80,16 +80,16 @@ drawing of its own.
 
 ## Sitting
 
-Walking a character onto a chair seats it, fired **once on arrival** by the
-same `useAvatarWalk` mechanism the portal uses (not every frame it stands
-there).
+A character sits only when you **tap or click a seat** (Work Tracker 1562, the owner: "you only sit when you tap the
+seat"). The press walks it there and seats it, fired **once on arrival** by the same `useAvatarWalk` mechanism the
+portal uses (not every frame it stands there).
 
-- **Only the chair you are going to.** A click-walk sits you only in the piece its destination is in: clicking a
-  chair (a desk, a sofa, a meeting table) walks you there and sits you down, but a walk to somewhere else that
-  happens to cross a chair on the way walks straight through it, neither sitting you nor stopping you beside a
-  taken one. Steering with the arrow keys sits you in whatever you steer into, since steering into a chair is
-  choosing it; walking alongside one, feet outside it, never does. (`sitsOnEntry` in `@livehuddle/avatar`'s
-  walk.)
+- **Only the seat you pressed.** A click-walk sits you only in the piece its destination is in: clicking a chair (a
+  desk, a sofa, a meeting table) walks you there and sits you down, but a walk to somewhere else that happens to
+  cross a chair on the way walks straight through it, neither sitting you nor stopping you beside a taken one.
+  **Steering never sits you**: the arrow keys and the walk stick walk you into, across and next to a seat, and you
+  stay standing; a push from a peer never sits you either. Only a press on the piece does. (`sitsOnEntry` in
+  `@livehuddle/avatar`'s walk: a walk with no click to aim at sits nobody.)
 
 - The character **snaps to the chair's seat point** and switches to a seated
   pose: legs forward, body lowered, **facing the way the chair faces**
@@ -98,21 +98,25 @@ there).
   seat rather than on the backrest of a sideways chair.
 - **Any movement stands you up** (Work Tracker #560). While seated, a move is a move: an arrow key, a push of the touch walk stick, a click or tap
   on the floor, on a piece or on a peer, or a walk somebody else starts for you (a Directory's Walk There, a talker's
-  bars) stands the character up and starts that move in the same gesture, with no second press. Clicking **the piece
-  you are sitting on** keeps you in it. Keys typed into a field (a panel's search, the message composer) are the
+  bars) stands the character up and starts that move in the same gesture, with no second press. Clicking **the seat
+  you are sitting on** keeps you in it; clicking **another free seat on the same piece** moves you to it (below). Keys typed into a field (a panel's search, the message composer) are the
   field's, not movement, so typing never stands you up; nor do a pressed piece that acts in place, a reaction or a
   wave. While a game runs at the Ping-Pong Table you sit at, **W**, **S**, **Arrow Up** and **Arrow Down** are your
   paddle's and stand nobody up ([Social pieces](social-pieces.md#controls)); every other move still does.
-- **A taken seat is not sat in.** Walking into a chair somebody is already sitting in does not seat
-  you: your character **stops beside it**, just outside the piece on the side it came from, and
-  stays standing. A piece with more than one seat (a sofa, a bench, a meeting table, an Office Pod) seats you on a
-  free seat, and stops you beside it only when every seat is taken.
-- **Which seat: the one you clicked** (Work Tracker 706, #709). A click on a piece with several seats sits you on the
-  **seat nearest the click** when it is free, so a click on either end of a bench, a sofa or an Office Pod sits you
-  at that end, wherever your walk came in from. A taken seat sits you on the **free seat nearest the click**; a full
-  piece stops you beside it, off the edge nearest your feet. A walk in **by keys** (no click to aim at) keeps the
-  free seat nearest where you arrived. (Until #709 a click also sat you nearest where you arrived, which on a long
-  bench walked you round to the near end whichever end you clicked.)
+- **A taken seat can't be chosen** (Work Tracker 1562). Clicking a seat somebody is already sitting in does not seat
+  you, on that seat or any other: your character **stops beside the piece**, just outside it on the side it came
+  from, and stays standing. Hovering a taken seat with a mouse says so: a small **Taken** tip beside the pointer,
+  naming the sitter (**Taken by Sam**), found in the 3D scene as every press is (`SceneHoverTip`, `seatTakenHoverText`).
+- **Which seat: the one you clicked** (Work Tracker 706, #709, 1562). A click on a piece with several seats (a sofa,
+  a bench, a meeting table, an Office Pod) picks the **seat nearest the click**, so a click on either end of a bench,
+  a sofa or an Office Pod sits you at that end, wherever your walk came in from. In the 3D view the click's point is
+  where the press meets the piece's model, kept inside its box, so the cushion you see under the pointer is the one
+  you get. That seat free, you sit on it; taken, you stop beside the piece (above). (Until #709 a click also sat you
+  nearest where you arrived, which on a long bench walked you round to the near end whichever end you clicked; until
+  1562 a taken seat sat you on the free seat nearest the click.)
+- **Changing seats** (Work Tracker 1562). Seated, a click on another seat of the piece you sit on stands you up and
+  walks you to it, and arriving sits you there, as a first click would: a free one seats you, a taken one leaves
+  you standing beside the piece. A click on the seat you already hold keeps you in it.
 - **There is no Stand button.** Standing up is implied by moving, on a desktop and a touch screen alike, so the
   seated character carries no press of its own and a double-click means nothing more than a click.
 - A seated character can still **wave and react** ([Avatar mode](../008-canvas/avatar-mode.md)). Sitting removes
@@ -192,8 +196,8 @@ Two more pieces of furniture seat a character exactly as a chair does, beside it
   the desk at the back and the chair in front: `chairFacing` `'s'`, the sitter facing up the canvas
   with their back to the room.
 - **Sofa** (shape kind `sofa`): a two-seater, a long back, two arms and two cushions. It has **two
-  seat points**, and a character sits on the one **you clicked** (walked in by keys, the one nearest where it
-  arrived: walk in from the left, take the left cushion; "Which seat" above). A new sofa faces the reader (`'n'`).
+  seat points**, and a character sits on the one **you clicked** ("Which seat" above); seated on one, a click on the
+  other moves you over ("Changing seats" above). A new sofa faces the reader (`'n'`).
 
 Both share the chair's rules unchanged: the same `chairFacing` field and **Desk** / **Sofa**
 menu section (the Chair section, titled for the furniture it is on), arrival seating through the
@@ -220,8 +224,8 @@ tile in **Home**'s **Lounge** group ([Groups in a flyout](../010-palette/palette
   plump back cushions, thick rounded arms, three deep seat cushions, two scatter cushions (mustard and cream) in its
   corners, and short tapered wooden legs. Unstyled it is a warm terracotta fabric (`#c0714f`); its fill recolours the
   fabric, and the cushions and legs keep theirs.
-- **Seats three**: three seat points side by side, one on each cushion; a character sits on the one you clicked, or
-  walked in by keys the one nearest where it arrived, as on the Sofa ("Which seat" above). Seat 0 is the same cushion
+- **Seats three**: three seat points side by side, one on each cushion; a character sits on the one you clicked, as
+  on the Sofa ("Which seat" above). Seat 0 is the same cushion
   in every view.
 - **Turns** like the Sofa: four facings, a new one facing the reader (`'n'`); a quarter turn gives its box the side
   view's proportions. Aspect locked, no label.

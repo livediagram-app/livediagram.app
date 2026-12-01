@@ -78,3 +78,25 @@ export function walkPressCounts(
 ): boolean {
   return met === id || !hangsClear(id);
 }
+
+/**
+ * The piece a walking press is on (docs/specs/008-canvas/3d-view.md "Editing in 3D": the model the press meets
+ * wins). `model` is the piece whose model Real 3D's ray met (null when it met none, met only the floor, or Real 3D is
+ * not drawing): it is the piece pressed, even where a piece drawn above it on the board covers the same floor (Work
+ * Tracker 1559: a Large Screen on its stand, its deep box under the chairs in front of it, never opened). With no model
+ * met, the topmost box under the point that `counts` lets land (elementAt). One pass over the elements per press.
+ */
+export function walkPressTarget(
+  elements: readonly Element[],
+  point: Point,
+  model: string | null,
+  counts: (el: Element) => boolean,
+): Element | null {
+  if (model) {
+    for (let i = elements.length - 1; i >= 0; i--) {
+      const el = elements[i]!;
+      if (el.id === model) return el.type === 'arrow' ? null : el;
+    }
+  }
+  return elementAt(elements, point, counts);
+}

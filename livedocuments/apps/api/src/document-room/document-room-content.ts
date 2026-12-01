@@ -1,7 +1,7 @@
 // The document's content state for its room (document-room.ts): the schema on first use, the write notes that arm the
 // outbox, the drains to the index and to shared tabs' holders, the daily upkeep, the Community post's checks and
 // the purge. Each takes the room it acts for.
-import { leaveRuleCount } from '@liveworkspace/automations/room';
+import { leaveRuleCount, settleRuleCount } from '@liveworkspace/automations/room';
 import {
   FLUSH_IDLE_MS,
   FLUSH_RETRY_MS,
@@ -162,6 +162,8 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
       // A pruned version that held a picture keyed the images push: due now, not at the next write.
       room.flushAt ??= nextOutboxFlushAt(room.state.storage.sql, now, room.lastFlushAt);
     }
+    // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
+    await settleRuleCount(room.tier, documentId, room.automations.store);
   } catch (error) {
     console.warn('[document-room] upkeep failed', { documentId, error: String(error) });
   }

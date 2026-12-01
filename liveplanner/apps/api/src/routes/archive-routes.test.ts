@@ -82,9 +82,16 @@ describe('POST /api/projects/:id/unarchive', () => {
       (await post('/api/projects/d1/unarchive', { folderId: 'f1', teamId: 't1' }))!.status,
     ).toBe(200);
     expect(calls.map((c) => [c.method, c.path, c.body])).toEqual([
-      ['PATCH', '/items/d1', { folderId: null, teamId: null }],
-      ['PATCH', '/items/d1', { folderId: 'f1', teamId: 't1' }],
+      ['PATCH', '/items/d1?from=archived', { folderId: null, teamId: null }],
+      ['PATCH', '/items/d1?from=archived', { folderId: 'f1', teamId: 't1' }],
     ]);
+  });
+
+  it('moves nothing for one that is not archived: the index refuses it, 409', async () => {
+    answer = () => Response.json({ error: 'not_archived' }, { status: 409 });
+    const res = (await post('/api/projects/d1/unarchive'))!;
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'not_archived' });
   });
 
   it('refuses a body that names no place, without asking the index', async () => {

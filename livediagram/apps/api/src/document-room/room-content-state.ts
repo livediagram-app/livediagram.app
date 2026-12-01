@@ -7,6 +7,7 @@ import {
   nextOutboxFlushAt,
   outboxDueAt,
 } from '@liveworkspace/index-app';
+import { settleRuleCount } from '@liveworkspace/automations/room';
 import { CHANGESET_RETENTION_MS } from '@livediagram/api-schema';
 import { deleteOldChangesets } from '../db/changesets';
 import { documentRoom } from '../document-client';
@@ -190,6 +191,8 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
   try {
     const gone = await deleteOldChangesets(env, now - CHANGESET_RETENTION_MS);
     if (gone > 0) console.info('[changeset] retention', { documentId, deleted: gone });
+    // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
+    await settleRuleCount(room.tier, documentId, room.automations.store);
   } catch (error) {
     console.warn('[document-room] upkeep failed', { documentId, error: String(error) });
   }

@@ -140,6 +140,15 @@ describe('POST /api/trash/:id/restore', () => {
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: 'not_found' });
   });
+
+  it('asks only for what is in the Trash, and passes the 409 on for a live document', async () => {
+    index['POST /items/live/restore'] = () =>
+      Response.json({ error: 'not_trashed' }, { status: 409 });
+    const res = await call('POST', '/api/trash/live/restore');
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'not_trashed' });
+    expect(calls.map((c) => c.search.get('from'))).toEqual(['trash']);
+  });
 });
 
 describe('DELETE /api/trash/:id', () => {
@@ -150,6 +159,15 @@ describe('DELETE /api/trash/:id', () => {
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
     expect(calls).toHaveLength(1);
     expect(calls[0]!.search.get('permanent')).toBeTruthy();
+    expect(calls[0]!.search.get('from')).toBe('trash');
+  });
+
+  it('never purges a live document: the index refuses it, 409', async () => {
+    index['DELETE /items/live'] = () => Response.json({ error: 'not_trashed' }, { status: 409 });
+    const res = await call('DELETE', '/api/trash/live');
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'not_trashed' });
+    expect(calls[0]!.search.get('from')).toBe('trash');
   });
 
   it("passes the index's refusal on", async () => {

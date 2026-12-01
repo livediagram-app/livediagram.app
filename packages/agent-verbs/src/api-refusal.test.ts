@@ -78,6 +78,18 @@ describe('apiRefusalOf', () => {
     });
   });
 
+  it('says a move out of Archived or the Trash of a file in neither changed nothing', () => {
+    expect(apiRefusalOf(new ApiError(409, JSON.stringify({ error: 'not_archived' })))).toEqual({
+      code: 'not_archived',
+      message: 'The api refused it: that sketch is not archived, so nothing was moved.',
+    });
+    expect(apiRefusalOf(new ApiError(409, JSON.stringify({ error: 'not_trashed' })))).toEqual({
+      code: 'not_trashed',
+      message:
+        'The api refused it: that sketch is not in the Trash, so nothing was restored: it is already live.',
+    });
+  });
+
   it('is no refusal for a 5xx or anything not from the api', () => {
     expect(apiRefusalOf(new ApiError(503, ''))).toBeNull();
     expect(apiRefusalOf(new TypeError('fetch failed'))).toBeNull();

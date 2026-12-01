@@ -231,9 +231,9 @@ export function useCanvasAvatar({
     // the character on the free cushion nearest where it walked in.
     onWalkIntoChair: (element, feet, aim) => {
       if (!seatsACharacter(element.shape)) return;
-      // The seat nobody holds nearest the click (or the feet, walked in by keys), facing away from the back (a meeting
-      // table's seats each face the table, docs/specs/009-elements/office.md "Meeting Table"); every seat taken stops
-      // us beside the piece (docs/specs/009-elements/chair.md "Sitting", "Which seat").
+      // The seat nearest the click, facing away from the back (a meeting table's seats each face the table,
+      // docs/specs/009-elements/office.md "Meeting Table"); that seat taken stops us beside the piece
+      // (docs/specs/009-elements/chair.md "A taken seat can't be chosen", "Which seat").
       const arrival = seatOnArrival(
         { ...element, shape: element.shape },
         feet,

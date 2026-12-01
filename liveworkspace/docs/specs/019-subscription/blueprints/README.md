@@ -355,6 +355,13 @@ What a call came to decides the rest. The two failures are never read as one ano
   `ownAiKey`. A key the service did not send, or sent as anything else, takes this build's own figure for that
   tier and those seats (`limitsFor`), so an app deployed before the service never reads a new limit as unlimited.
 
+An item's room holds an `ItemTier` (`packages/subscription/src/item-tier.ts`) over the client. Its `settle(item,
+counts)` is how item counts heal (spec "Meters"): with Pro on and an owner, it reads the limits if they are stale,
+then tells each count with `recount` (never refused), skipping one equal to what this room last told. Every app's room
+calls it for its rules (`settleRuleCount`, `@liveworkspace/automations/room`) in its daily upkeep; liveknowledge also
+for a knowledgebase's pages, and liveknowledge and liveplanner also when a session joins, in the background. So a
+room costs at most one count call a meter for each wake someone opens it in, and one a day.
+
 How each caller copes with a refusal by the service (`refusedByService`):
 
 | Caller                                              | Does                                                                                                                                                                               |

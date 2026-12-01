@@ -109,7 +109,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Walk in',
         title: 'Walk in as yourself',
         description:
-          'Open a Space and you are standing in it as a character of your own, your name above your head in your colour. Click or tap where you want to go and you walk there, steer with the arrow keys or, on a phone or tablet, the walk stick under your thumb, and press Space to hop. The Space stays as it is while you walk, so nobody moves a piece by accident.',
+          'Open a Space and you are standing in it as a character of your own, your name above your head in your colour. Click or tap where you want to go and you walk there, steer with the arrow keys or the walk stick at the bottom right, and press Space to hop. The Space stays as it is while you walk, so nobody moves a piece by accident.',
       },
       {
         art: <Space3DArt />,

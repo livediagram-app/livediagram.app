@@ -52,8 +52,11 @@ describe('<ExplorerPanel>', () => {
       'Spaces',
       'More',
     ]);
-    for (const name of ['Home', 'Inbox', 'Shared With Me', 'My Work', 'Design', 'Trash'])
+    for (const name of ['Home', 'Inbox', 'Shared With Me', 'My Work', 'Design', 'Archived'])
       expect(nav.getByRole('button', { name })).toBeTruthy();
+    // Each space's Library and Trash are in its pane, not on the rail (Work Tracker 1551).
+    expect(nav.queryByRole('button', { name: 'Trash' })).toBeNull();
+    expect(nav.queryByRole('button', { name: 'Library' })).toBeNull();
   });
 
   it('gives New the control height, never squeezed: 36 px, 44 px on touch; a chip on a phone', () => {
@@ -368,22 +371,37 @@ describe('<ExplorerPanel>', () => {
     expect(body.previousElementSibling?.className).toContain('empty:hidden');
   });
 
-  it('remembers the section picked, per app', async () => {
+  it('remembers the section picked, per app, and opens Home for the old Library or Trash', async () => {
     const index = createFakeIndex({ items: [] });
     renderPanel(index);
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Trash' }));
-    expect(localStorage.getItem(panelSectionStorageKey('liveplanner'))).toBe('trash');
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Archived' }));
+    expect(localStorage.getItem(panelSectionStorageKey('liveplanner'))).toBe('archived');
     await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 3, name: 'Trash' })).toBeTruthy(),
+      expect(screen.getByRole('heading', { level: 3, name: 'Archived' })).toBeTruthy(),
     );
+    cleanup();
+    localStorage.setItem(panelSectionStorageKey('liveplanner'), 'trash');
+    renderPanel(index);
+    expect(screen.getByRole('heading', { level: 3, name: 'Home' })).toBeTruthy();
   });
 
-  it("deletes from its Trash in the Explorer page's words: Delete Forever, the same confirmation", async () => {
+  it("deletes from a space's Trash in the Explorer page's words: Delete Forever, the same confirmation", async () => {
     const index = createFakeIndex({
-      items: [makeItem(1, { trashedAt: Date.now(), trashReason: 'deleted' })],
+      items: [
+        makeItem(1, { trashedAt: Date.now(), trashReason: 'deleted' }),
+        makeItem(2, { trashedAt: Date.now(), trashReason: 'deleted', teamId: 't1' }),
+      ],
     });
-    renderPanel(index);
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Trash' }));
+    renderPanel(index, { teams: [{ id: 't1', name: 'Design' }] });
+    fireEvent.click(within(rail()).getByRole('button', { name: 'My Work' }));
+    // The space's Library, from its pane's header: its Trash is its one tab here, under a back bar to the space.
+    fireEvent.click(screen.getByRole('button', { name: 'Library' }));
+    expect(await screen.findByText('Item 1')).toBeTruthy();
+    // My Work's alone: the team's is in the team's.
+    expect(screen.queryByText('Item 2')).toBeNull();
+    expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
+      team: 'personal',
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Delete Forever' }));
     const confirm = screen.getByRole('dialog');
     expect(within(confirm).getByRole('heading').textContent).toBe(
@@ -482,7 +500,7 @@ describe('<ExplorerPanel>', () => {
 
   it('has no Open Page: every section stays in the panel', () => {
     renderPanel(createFakeIndex({ items: [] }), { teams: [{ id: 't1', name: 'Design' }] });
-    for (const name of ['Home', 'My Work', 'Design', 'Trash']) {
+    for (const name of ['Home', 'My Work', 'Design', 'Archived']) {
       fireEvent.click(within(rail()).getByRole('button', { name }));
       expect(screen.queryByRole('link', { name: /Open Page/ })).toBeNull();
       expect(screen.queryByText('Open Page')).toBeNull();
@@ -541,7 +559,7 @@ describe('<ExplorerPanel>', () => {
     renderPanel(createFakeIndex({ items: [] }));
     fireEvent.contextMenu(within(rail()).getByRole('button', { name: 'My Work' }));
     expect(await screen.findByRole('menu', { name: 'Actions for My Work' })).toBeTruthy();
-    fireEvent.contextMenu(within(rail()).getByRole('button', { name: 'Trash' }));
+    fireEvent.contextMenu(within(rail()).getByRole('button', { name: 'Archived' }));
     expect(screen.getAllByRole('menu')).toHaveLength(1);
   });
 });

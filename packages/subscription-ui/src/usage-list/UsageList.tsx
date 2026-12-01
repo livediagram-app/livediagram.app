@@ -13,7 +13,9 @@ import {
   parseOwnerScope,
   type LimitRow,
   type SubscriptionSummary,
+  type TeamSubscription,
 } from '@liveworkspace/subscription';
+import type { ReactNode } from 'react';
 import { rowAppLine } from '../comparison/ComparisonGrid';
 import { ProBadge } from '../ProBadge';
 import { useUpgrade } from '../provider/hooks';
@@ -26,16 +28,35 @@ const GROUPED = LIMIT_GROUPS.map((group) => ({
   rows: LIMIT_ROWS.filter((row) => row.group === group),
 })).filter(({ rows }) => rows.length > 0);
 
+/**
+ * Whose library counts toward a usage list, in a sentence: the personal library (`team` null), or a team's, shared
+ * on Free and pooled across its seats on Pro for Teams. `whose` names the team ("Garden’s"); a team's own page
+ * says "the team’s".
+ */
+export function usageScopeLine(
+  team: Pick<TeamSubscription, 'tier' | 'seats'> | null,
+  whose = 'the team’s',
+): string {
+  if (!team) return 'Items in your personal library count toward these limits.';
+  const counts = `Everything in ${whose} library counts toward these limits`;
+  if (team.tier === 'free') return `${counts}, shared by everyone in it.`;
+  return `${counts}: each member’s share, pooled across ${team.seats} ${team.seats === 1 ? 'seat' : 'seats'}.`;
+}
+
 export function UsageList({
   summary,
   sectionClassName = '',
+  before,
 }: {
   summary: SubscriptionSummary;
   /** Each group's own classes (Settings' card slot). */
   sectionClassName?: string;
+  /** What stands above the first group, a sibling of the groups (Settings' Show Usage For), so a card's slots line up. */
+  before?: ReactNode;
 }) {
   return (
     <div className="flex flex-col" data-usage-list={summary.owner}>
+      {before}
       {GROUPED.map(({ group, rows }) => (
         <section key={group} aria-label={group} className={`flex flex-col ${sectionClassName}`}>
           <h4 className="px-4 pt-3.5 pb-1 text-xs font-bold tracking-[0.02em] text-slate-900 dark:text-slate-100">

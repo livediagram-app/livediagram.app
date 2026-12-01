@@ -43,10 +43,12 @@ export async function handleTrash(ctx: RouteContext): Promise<Response> {
       return json({ trash });
     }
     if (isRestore) {
-      const { item } = await client.restoreItem(id);
+      // Only what is in the Trash: a live one is 409 `not_trashed`, so no caller hears "restored" for nothing.
+      const { item } = await client.restoreItem(id, { fromTrash: true });
       return json({ document: { id: item.id, name: item.title } });
     }
-    await client.deleteItem(id!, { permanent: true });
+    // Only what is in the Trash: a live one is 409 `not_trashed`, never purged through this door.
+    await client.deleteItem(id!, { permanent: true, fromTrash: true });
     return noContent();
   } catch (err) {
     return refusal(err);

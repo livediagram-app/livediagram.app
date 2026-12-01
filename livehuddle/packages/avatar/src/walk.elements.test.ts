@@ -70,12 +70,13 @@ describe('the walk’s camera and reach', () => {
   });
 });
 
-// docs/specs/009-elements/chair.md "Only the chair you are going to".
+// docs/specs/009-elements/chair.md "Only the seat you pressed".
 describe('sitsOnEntry', () => {
   const chair = { x: 100, y: 100, width: 40, height: 40 };
 
-  it('sits a character steered into the chair (no click-walk target)', () => {
-    expect(sitsOnEntry(chair, null)).toBe(true);
+  // Work Tracker 1562: the keys, the walk stick and a push have no click to aim at, and never sit anyone.
+  it('never sits a character steered into the chair (no click-walk target)', () => {
+    expect(sitsOnEntry(chair, null)).toBe(false);
   });
 
   it('sits a click-walk going to the chair, edge included', () => {

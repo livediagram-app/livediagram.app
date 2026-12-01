@@ -23,6 +23,7 @@ import {
   wagHz,
 } from '@/lib/real-3d/dog-pose';
 import { ownNormals, EYE } from './scene-look';
+import { SCENE_CONTROLS } from '@/lib/real-3d/scene-chrome';
 
 /** How big the model stands against the drawing it was built to (a characters' knee to hip high). */
 const DOG_SCALE = 1.35;
@@ -45,10 +46,6 @@ const TONE = {
   heart: 0xf43f5e,
   z: 0xe2e8f0,
 } as const;
-
-/** Presses on the editor's own controls are left alone (as useScenePresses). */
-const CONTROLS =
-  'button, input, textarea, select, a, [role="toolbar"], [role="menu"], [role="dialog"], [data-selection-grips] *';
 
 // The shapes every dog is made of, made once for the page's life.
 const SPHERE = new THREE.SphereGeometry(1, 20, 14);
@@ -362,7 +359,7 @@ export class OfficeDogs {
   /** Whether a press is on the canvas itself (not on a control over it). */
   private ours(e: PointerEvent): boolean {
     const t = e.target instanceof Element ? e.target : null;
-    return !!t && this.main.contains(t) && !t.closest(CONTROLS);
+    return !!t && this.main.contains(t) && !t.closest(SCENE_CONTROLS);
   }
 
   /** The dog (its drawing) a screen point is on, the nearest to the camera first; null when none. */

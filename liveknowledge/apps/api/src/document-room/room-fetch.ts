@@ -4,6 +4,7 @@ import { tokenRoomRole } from '../knowledge/agent-access';
 import { answerInternal, type InternalRoom } from '../room-internal';
 import { verifiedSessionOf } from '../room-session';
 import type { DocumentRoom } from './document-room';
+import { settleItemCounts } from './item-counts';
 import { turnAwayStaleLinkJoin } from '@liveworkspace/api-kit/room-link-changes';
 
 export async function roomFetch(
@@ -50,6 +51,8 @@ export async function roomFetch(
   if (v.documentId) {
     room.bindDocument(v.documentId);
     if (v.head) await room.takeHead(v.head);
+    // Its pages and rules told again behind the join, where they changed (item-counts.ts): counts heal on open.
+    room.state.waitUntil(settleItemCounts(room));
   }
   room.armAlarm();
   return new Response(null, { status: 101, webSocket: client });

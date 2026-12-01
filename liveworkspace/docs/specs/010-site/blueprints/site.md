@@ -318,6 +318,14 @@ Measured with each build's own export: 391,192 to 384,884 bytes (382.0 to 375.9 
 unchanged. `panes-lazy-load.test.ts` keeps all three out of a static import anywhere in the package, and
 `app/first-load-lazy.test.ts` keeps the chips' import dynamic. The budget stays at 382 KiB.
 
+**Each space's Library holds its Trash (2026-12-01, Work Tracker 1551).** The one Trash, grouped by space, became
+one Trash per space: My Work's at `/explorer/trash`, a team's at `?team=<id>`, Offline's at `?space=offline`, each a
+row of its space's Library in the sidebar (`sidebar/SpaceLibraryRows.tsx`) and a tab of the Library behind the
+space pane's Library button in the editor panel (`panel/LibraryButton.tsx`, `panel/PanelLibrary.tsx`). The index's
+`GET /trash?team=` already scoped a Trash, so nothing changed below the package. Offline's Trash is its own lazy
+chunk (`OfflineTrashPane` in `lazy-panes.ts`). Measured with the site's own export: `/explorer` 380.1 KiB gzipped
+in 24 scripts, against 380.0 KiB recorded below, inside its 382 KiB budget.
+
 **The Trash's view and Archived's band leave the first load (2026-11-27, Work Tracker 1492).** The redrawn Trash
 (`packages/explorer/src/explorer/TrashPane.tsx`: its band, group headers and days-left meters) and Archived's band
 (`ShelfIntro.tsx`) came in as static imports of every list and took `/explorer` to 382.4 KiB gzipped, over its 382 KiB

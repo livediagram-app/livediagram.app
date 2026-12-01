@@ -4,7 +4,7 @@
 // fails here, never in a person's run.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { kitPartsOf } from '@liveworkspace/index-client';
-import { parseDocumentEnvelope } from '@livediagram/document';
+import { firstDeck, parseDocumentEnvelope, parseStoredPresentation } from '@livediagram/document';
 
 // The index as the owner reaches it with this app's key: the items it is asked to make.
 const { made } = vi.hoisted(() => ({
@@ -77,6 +77,24 @@ describe('the template file', () => {
     }
   });
 
+  // A presented template arrives with its deck, as /new makes it (presentation-mode.md "Decks a template seeds"): a
+  // project kit's Roadmap opened its Present button on nothing.
+  it('carries a presented template’s slides, on its tab, and none for a template not presented', () => {
+    const parsed = parseDocumentEnvelope(templateDocumentFile('roadmap', 'Apollo Roadmap')!);
+    if (!parsed.ok) throw new Error(parsed.failure);
+    const { tabs, presentation } = parsed.envelope.document;
+    const slides = firstDeck(parseStoredPresentation(presentation ?? null)).slides;
+    expect(slides.length).toBeGreaterThan(1);
+    const ids = new Set(tabs[0]!.elements.map((el) => el.id));
+    for (const slide of slides) {
+      expect(slide.tabId).toBe(tabs[0]!.id);
+      expect(slide.elementIds.every((id) => ids.has(id))).toBe(true);
+    }
+    const plain = parseDocumentEnvelope(templateDocumentFile('affinity-map', 'Apollo')!);
+    if (!plain.ok) throw new Error(plain.failure);
+    expect(plain.envelope.document.presentation ?? null).toBeNull();
+  });
+
   it('has no file for a kind the app has no template of', () => {
     expect(templateDocumentFile('no-such-template', 'Apollo')).toBeNull();
   });
@@ -105,6 +123,29 @@ describe('POST /api/internal/items/from-template', () => {
     expect(tabsOf(await file.text()).length).toBe(
       tabsOf(templateDocumentFile(part.template, name)!).length,
     );
+  });
+
+  it('stores a presented template’s deck, its slides on the canvas’s own tab', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const { send } = arrange();
+    const res = await send('POST', 'from-template', {
+      owner: OWNER,
+      folderId: null,
+      name: 'Apollo Roadmap',
+      template: 'roadmap',
+    });
+    expect(res.status).toBe(201);
+    const { id } = await res.json<{ id: string }>();
+    const parsed = parseDocumentEnvelope(
+      await (await send('GET', `${id}/export?format=file`)).text(),
+    );
+    if (!parsed.ok) throw new Error(parsed.failure);
+    const [tab] = parsed.envelope.document.tabs;
+    const slides = firstDeck(
+      parseStoredPresentation(parsed.envelope.document.presentation ?? null),
+    ).slides;
+    expect(slides.length).toBeGreaterThan(1);
+    expect(slides.every((slide) => slide.tabId === tab!.id)).toBe(true);
   });
 
   it('answers a kind it has no template of 404, making nothing', async () => {

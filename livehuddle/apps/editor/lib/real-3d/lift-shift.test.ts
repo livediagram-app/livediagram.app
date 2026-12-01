@@ -68,21 +68,31 @@ describe('restoreLiftedBounds', () => {
     const start = at(0);
     const slid = at(40);
     const bounds = new Map([['d', slid]]);
-    restoreLiftedBounds(bounds, new Map([['d', start]]), new Map([['d', slid]]));
+    restoreLiftedBounds(bounds, bounds, new Map([['d', start]]), new Map([['d', slid]]));
     expect(bounds.get('d')).toBe(start);
   });
 
   it('keeps bounds the rebuild made from the board since', () => {
     const rebuilt = at(40);
     const bounds = new Map([['d', rebuilt]]);
-    restoreLiftedBounds(bounds, new Map([['d', at(0)]]), new Map([['d', at(40)]]));
+    restoreLiftedBounds(bounds, bounds, new Map([['d', at(0)]]), new Map([['d', at(40)]]));
     expect(bounds.get('d')).toBe(rebuilt);
+  });
+
+  // A Large Screen dragged in 3D kept its outline where it started (2026-12-01): the rebuild reused the bounds object
+  // the gesture placed, so only the new map told it apart.
+  it('keeps a rebuilt map even where it holds the very bounds the gesture placed', () => {
+    const lifted = new Map([['d', at(0)]]);
+    const slid = at(40);
+    const rebuilt = new Map([['d', slid]]);
+    restoreLiftedBounds(rebuilt, lifted, new Map([['d', at(0)]]), new Map([['d', slid]]));
+    expect(rebuilt.get('d')).toBe(slid);
   });
 
   it('skips a piece the frozen geometry had no bounds for', () => {
     const slid = at(40);
     const bounds = new Map([['d', slid]]);
-    restoreLiftedBounds(bounds, new Map([['d', undefined]]), new Map([['d', slid]]));
+    restoreLiftedBounds(bounds, bounds, new Map([['d', undefined]]), new Map([['d', slid]]));
     expect(bounds.get('d')).toBe(slid);
   });
 });

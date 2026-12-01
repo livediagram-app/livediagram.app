@@ -20,7 +20,10 @@ import {
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { ColourRow, MenuToggleRow, TextToggle } from '@/components/palette/context-menu-rows';
-import { presetPxFor, TextSizeControl } from '@/components/palette/TextSizeControl';
+import {
+  presetPxFor,
+  TextSizeControl,
+} from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { ImageCreditRow } from '@liveworkspace/workbench/components/palette/ImageCreditRow';
 import { ImageAltTextField } from '@/components/palette/ImageAltTextField';
 import { CropGlyph, ImagePictureControls } from '@/components/palette/ImagePictureControls';

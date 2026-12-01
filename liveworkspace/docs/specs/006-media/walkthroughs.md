@@ -396,7 +396,7 @@ answers `503 { error: "walkthroughs_unavailable" }`, and the editor offers none.
 ## The Explorer's Walkthroughs
 
 Every app with walkthroughs (livediagram, livedesign, livedocuments, liveplanner) has a **Walkthroughs** page in each
-space of the Explorer (Work Tracker 1541, [one-explorer.md](../004-index/one-explorer.md#a-spaces-library-pages)),
+space of the Explorer (Work Tracker 1541, [one-explorer.md](../004-index/one-explorer.md#a-spaces-library)),
 beside the space's Image Gallery and Shape Libraries: My Work's at `/explorer/walkthroughs`, a team's at
 `/explorer/walkthroughs?team=<id>`. A space's page lists the walkthroughs on that space's items, whoever recorded them,
 newest first (`GET /api/walkthroughs?space=personal`, or `?space=<teamId>`), each with the item it belongs to:

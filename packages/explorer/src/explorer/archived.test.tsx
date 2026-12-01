@@ -1,5 +1,5 @@
-// Archived (liveworkspace/docs/specs/004-index/one-explorer.md "Archived" and "The sidebar"): the Library's rows and
-// what opens them, Move to Archived, the view, the closed card and its dialog, Change Folder's Archived space, Search's
+// Archived (liveworkspace/docs/specs/004-index/one-explorer.md "Archived" and "The sidebar"): More's rows, a space's
+// Library and what opens it, Move to Archived, the view, the closed card and its dialog, Change Folder's Archived space, Search's
 // badge, and the same for an item kept only in this browser.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -87,11 +87,19 @@ afterEach(() => {
 });
 
 describe('the sidebar', () => {
-  it('holds Recent, Archived and the Trash in the Library, in that order', async () => {
+  it('holds Recent and Archived under More, and each space its own Library with its Trash', async () => {
+    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work', 'library:my-work']));
     page(createFakeIndex(), { kind: 'archived' });
-    const library = await sections().findByRole('treeitem', { name: 'Library' });
-    expect(rowNames(library)).toEqual(['Recent', 'Archived', 'Trash']);
     expect(row('Archived').getAttribute('aria-current')).toBe('page');
+    const more = row('Recent').parentElement!;
+    expect([...more.children].map((li) => li.getAttribute('data-tree-label'))).toEqual([
+      'Recent',
+      'Archived',
+    ]);
+    // My Work ends in its Library, whose last row is its Trash.
+    const library = await sections().findByRole('treeitem', { name: 'Library' });
+    expect(rowNames(row('My Work')).at(-1)).toBe('Library');
+    expect(rowNames(library)).toEqual(['Trash']);
     // Overview keeps Home, Inbox and Shared With Me.
     const overview = row('Home').parentElement!;
     expect([...overview.children].map((li) => li.getAttribute('data-tree-label'))).toEqual([
@@ -101,17 +109,33 @@ describe('the sidebar', () => {
     ]);
   });
 
-  it('opens the Library for each of its pages, and a folded one stays folded until the view changes', async () => {
+  it('opens a space’s Library for its Trash, and a folded one stays folded until the view changes', async () => {
+    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work']));
     const { rerender } = page(createFakeIndex(), { kind: 'trash' });
     const library = await sections().findByRole('treeitem', { name: 'Library' });
     expect(library.getAttribute('aria-expanded')).toBe('true');
+    expect(row('Trash').getAttribute('aria-current')).toBe('page');
     fireEvent.click(within(library).getByRole('button', { name: 'Collapse Library' }));
     expect(library.getAttribute('aria-expanded')).toBe('false');
+    // Folded, the Library stands for the Trash inside it.
+    expect(row('Library').getAttribute('aria-current')).toBe('page');
     // The same view, drawn again: no spring back.
     rerender({ kind: 'trash' });
     expect(row('Library').getAttribute('aria-expanded')).toBe('false');
-    rerender({ kind: 'archived' });
+    rerender({ kind: 'all' });
+    rerender({ kind: 'trash' });
     expect(row('Library').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('folds and opens a Library from a click on its row', async () => {
+    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work']));
+    page(createFakeIndex(), { kind: 'all' });
+    const library = await sections().findByRole('treeitem', { name: 'Library' });
+    expect(library.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(within(library).getAllByRole('button', { name: 'Library' })[0]!);
+    expect(library.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(within(library).getAllByRole('button', { name: 'Library' })[0]!);
+    expect(library.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('opens every folder down to a folder inside an open space, never the space, and only ever adds', async () => {
@@ -147,8 +171,14 @@ describe('the sidebar', () => {
     expect(rowsForView({ kind: 'team', id: 'T1' }, byId)).toEqual([]);
     expect(rowsForView({ kind: 'team', id: 'T1', folderId: 't' }, byId)).toEqual(['t']);
     expect(rowsForView({ kind: 'offline' }, byId)).toEqual([]);
-    for (const kind of ['recent', 'archived', 'trash'] as const)
-      expect(rowsForView({ kind }, byId)).toEqual(['library']);
+    // A space's Library for its pages and its Trash; Recent and Archived are in no Library.
+    expect(rowsForView({ kind: 'trash' }, byId)).toEqual(['library:my-work']);
+    expect(rowsForView({ kind: 'trash', team: 'T1' }, byId)).toEqual(['library:team:T1']);
+    expect(rowsForView({ kind: 'trash', offline: true }, byId)).toEqual(['library:this-browser']);
+    expect(rowsForView({ kind: 'gallery', team: 'T1' }, byId)).toEqual(['library:team:T1']);
+    expect(rowsForView({ kind: 'walkthroughs' }, byId)).toEqual(['library:my-work']);
+    for (const kind of ['recent', 'archived'] as const)
+      expect(rowsForView({ kind }, byId)).toEqual([]);
     expect(rowsForView({ kind: 'home' }, byId)).toEqual([]);
     expect(rowsForView({ kind: 'shared' }, byId)).toEqual([]);
   });

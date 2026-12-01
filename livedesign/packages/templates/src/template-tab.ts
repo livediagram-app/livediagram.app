@@ -7,6 +7,7 @@ import { buildTab, stampTabKind, type Tab } from '@livedesign/design';
 import { buildTemplate, templateTabs } from './build-template';
 import { TEMPLATES, templateKindOf, type TemplateKind } from './templates';
 import { templateCanvasOverrides } from './template-canvas-overrides';
+import { isBlankTemplate } from './template-modes';
 
 // The templates an agent may build: the catalogue's (templateCatalogue).
 const AGENT_TEMPLATES = TEMPLATES.filter((t) => !t.hidden);
@@ -98,4 +99,12 @@ export function buildTemplateTabs(
       ...templateCanvasOverrides(kind),
     }),
   );
+}
+
+// The name a template gives the tab it fills, from a start, /new and the index's template door alike
+// (liveworkspace/docs/specs/004-index/kits.md "The apps' door"): the template's title, whatever the tab was called
+// before. A blank template gives none, so the tab keeps its name.
+export function templateTitleTabName(kind: TemplateKind): string | null {
+  if (isBlankTemplate(kind)) return null;
+  return TEMPLATES.find((t) => t.kind === kind)?.title ?? null;
 }

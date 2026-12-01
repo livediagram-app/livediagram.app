@@ -1792,7 +1792,9 @@ adds only what holds a plan's entitlement and where each limit reads it.
   with Pro on, `owner` (`routes/automation-tier.ts` `listTier`). The month's runs used are the subscription service's
   to say, read by the browser from the owner's summary, never the plan's.
 - Rules: `create`, `duplicate` and Off to On ask `tier.count('rules', planId, held + 1, true)` (or `held` for Off to
-  On, refused while the owner's total is over) after the plan's own 50; a delete tells `tier.recount`.
+  On, refused while the owner's total is over) after the plan's own 50; a delete tells `tier.recount`. The count is
+  told again (`settleRuleCount`, ItemTier's `settle`, only where it changed) when a session joins (`plan-room-fetch.ts`,
+  in the background) and in the daily upkeep (`maintain`), so a plan counted before Pro was on heals on its own.
 - Runs: the runner spends one `automationRuns` through `tier.spend` once the conditions hold, before the first action
   (never for a resumed run); the month used drops the claim and writes the rule's `month:` line for the day; the
   wake's state keeps `monthUsed`, so the rest of the wake asks nothing.

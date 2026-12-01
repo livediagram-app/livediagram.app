@@ -41,15 +41,11 @@ export type SeatHolder = {
 /** How far outside a piece a character stops when it cannot sit there, in canvas px. */
 export const BESIDE_GAP = 12;
 
-function nearestIndex(
-  seats: readonly Seat[],
-  from: AvatarPoint,
-  among: (i: number) => boolean,
-): number {
+/** The index of the seat nearest `from` (every seating piece has at least one, so never -1 for its seats). */
+function nearestIndex(seats: readonly Seat[], from: AvatarPoint): number {
   let best = -1;
   let bestDistance = Infinity;
   seats.forEach((seat, i) => {
-    if (!among(i)) return;
     const distance = Math.hypot(seat.x - from.x, seat.y - from.y);
     if (distance < bestDistance) {
       best = i;
@@ -58,8 +54,6 @@ function nearestIndex(
   });
   return best;
 }
-
-const ANY = () => true;
 
 /**
  * A peer's claim on a piece it sits on, read against the seats the piece has now. A claim that says how many seats it
@@ -78,7 +72,7 @@ export function claimOf(seats: readonly Seat[], holder: SeatHolder): SeatClaim {
     }
     if (claim.index < seats.length) return claim;
   }
-  return { index: nearestIndex(seats, holder, ANY), at: 0, tie: 0 };
+  return { index: nearestIndex(seats, holder), at: 0, tie: 0 };
 }
 
 /** The seat indices of `el` the peers sitting on it hold (never a seat it has lost). */
@@ -128,10 +122,11 @@ function stopBeside(el: SeatedBox, seat: Seat, from: AvatarPoint): AvatarPoint {
 export type SeatChoice = { x: number; y: number; facing: AvatarFacing; index: number };
 
 /**
- * What a character walking into a seating piece at `feet` does: sit on the free seat nearest `aim` (where a click on
- * the piece landed, so a click on either end of a bench or a pod sits you there, Work Tracker 706), or nearest where
- * it arrived when it walked in by keys (no aim), facing the way that seat says (a meeting table's) or else away from
- * the piece's back; or, with every seat taken, stop beside the piece, off the edge nearest the feet.
+ * What a character walking into a seating piece at `feet` does: sit on the seat nearest `aim` (where a click on the
+ * piece landed, so a click on either end of a bench or a pod sits you there, Work Tracker 706; the feet when there is
+ * no aim), facing the way that seat says (a meeting table's) or else away from the piece's back; or, when that seat is
+ * taken, stop beside the piece, off the edge nearest the feet. A taken seat is never swapped for another (chair.md "A
+ * taken seat can't be chosen", Work Tracker 1562): the press chose that one.
  */
 export function seatOnArrival(
   el: SeatedBox & { id: string },
@@ -141,9 +136,9 @@ export function seatOnArrival(
 ): { sit: SeatChoice } | { stopAt: AvatarPoint } {
   const seats = seatPoints(el);
   const taken = takenSeats(el, peers);
-  const index = nearestIndex(seats, aim, (i) => !taken.has(i));
-  if (index < 0) return { stopAt: stopBeside(el, seats[0]!, feet) };
+  const index = nearestIndex(seats, aim);
   const seat = seats[index]!;
+  if (taken.has(index)) return { stopAt: stopBeside(el, seat, feet) };
   return {
     sit: {
       x: seat.x,
@@ -152,6 +147,25 @@ export function seatOnArrival(
       index,
     },
   };
+}
+
+/**
+ * Whether a press at `point` on the piece we sit on picks another of its seats (docs/specs/009-elements/chair.md
+ * "Changing seats", Work Tracker 1562): the seat nearest the press is not the one our claim holds. A one-seat piece,
+ * or a press nearest our own seat, keeps us where we are. Whether that seat is free is the arrival's to say
+ * (seatOnArrival), as for a first sit.
+ */
+export function changesSeat(
+  el: SeatedBox,
+  point: AvatarPoint,
+  claim: SeatClaim | null,
+  feet: AvatarPoint,
+): boolean {
+  const seats = seatPoints(el);
+  if (seats.length < 2) return false;
+  const own = claimOf(seats, { ...feet, seat: claim }).index;
+  const pressed = nearestIndex(seats, point);
+  return pressed >= 0 && pressed !== own;
 }
 
 /**

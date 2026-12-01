@@ -152,7 +152,7 @@ describe('SettingsView on a phone', () => {
     fireEvent.click(within(links).getByRole('button', { name: /^Map/ }));
     expect(screen.getByRole('heading', { name: 'Map' })).toBeTruthy();
     // A sub-category's back bar goes back to its parent.
-    expect(screen.getByRole('button', { name: 'PanelsMap' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Panels, Map' })).toBeTruthy();
   });
 });
 

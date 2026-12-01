@@ -53,7 +53,7 @@ import {
 import { MenuTile } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { MenuFlyoutSection } from '@liveworkspace/workbench/components/primitives/MenuFlyoutSection';
 import { TypographySections } from './TypographySections';
-import { presetPxFor } from './TextSizeControl';
+import { presetPxFor } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 
 import { IconSizeTiles, IconWeightTiles } from '@/components/palette/context-menu-tiles';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';

@@ -85,14 +85,16 @@ const card = async (id = 'local-1') => {
   return document.querySelector(selector) as HTMLElement;
 };
 const sidebar = () => within(screen.getByRole('navigation', { name: 'Sections' }));
-const rowOf = (name: string) =>
-  sidebar().getByRole('treeitem', { name }).firstElementChild as HTMLElement;
 const findRow = async (name: string) =>
   (await sidebar().findByRole('treeitem', { name })).firstElementChild as HTMLElement;
 
-// The Trash is a Library row: open, as a person who keeps it open has it.
+// An offline item's Trash is Offline's, a row of its Library: open, as a person who keeps it open has it. My Work's
+// is open too, and stays at rest for an offline drag.
 beforeEach(() =>
-  localStorage.setItem('liveworkspace:explorer-expanded', JSON.stringify(['my-work', 'library'])),
+  localStorage.setItem(
+    'liveworkspace:explorer-expanded',
+    JSON.stringify(['my-work', 'library:my-work', 'this-browser', 'library:this-browser']),
+  ),
 );
 afterEach(() => localStorage.clear());
 
@@ -167,7 +169,18 @@ describe('dragging an offline card', () => {
   it('asks before deleting it for good when dropped on the Trash', async () => {
     const remove = vi.fn();
     const index = home({ remove });
-    const dt = dragOnto(await card(), rowOf('Trash'));
+    const trashes = sidebar().getAllByRole('treeitem', { name: 'Trash' });
+    expect(trashes).toHaveLength(2);
+    const [mine, offline] = trashes.map((t) => t.firstElementChild as HTMLElement);
+    const bin = (row: HTMLElement) =>
+      row.querySelector('[data-trash-bin]')?.getAttribute('data-trash-bin');
+    // Mid-drag only Offline's Trash wakes: an offline item never lands in My Work's.
+    const source = await card();
+    fireEvent.dragStart(source, { dataTransfer: transfer() });
+    expect(bin(offline!)).toBe('waiting');
+    expect(bin(mine!)).toBe('rest');
+    fireEvent.dragEnd(source);
+    const dt = dragOnto(source, offline!);
     expect(dt.types).toEqual([THIS_BROWSER_DRAG_MIME]);
     const dialog = await screen.findByRole('dialog', {
       name: 'Delete this plan from this browser?',
@@ -180,7 +193,11 @@ describe('dragging an offline card', () => {
 
   it('says to open it when the Trash can’t delete it here', async () => {
     home({});
-    dragOnto(await card(), rowOf('Trash'));
+    dragOnto(
+      await card(),
+      sidebar().getAllByRole('treeitem', { name: 'Trash' }).at(-1)!
+        .firstElementChild as HTMLElement,
+    );
     expect(
       await screen.findByText(
         '“\u2068Local 1\u2069” is kept only in this browser. Open it to delete it.',

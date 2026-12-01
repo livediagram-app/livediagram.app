@@ -10,7 +10,7 @@ import { standingPiecePointAt } from '@/lib/space-3d/space-3d-pieces';
 import {
   real3DDrawing,
   real3DHangsClear,
-  real3DPieceAt,
+  real3DPieceHitAt,
   real3DPointAt,
 } from '@/lib/real-3d/real-3d-pick';
 import { standingPiecesOnScreen } from '@/lib/space-3d/standing-pieces-on-screen';
@@ -40,7 +40,7 @@ import {
 } from '@/lib/avatar-click-intent';
 import { signpostArmPressedAt } from '@/lib/real-3d/signpost-arms';
 import { frontFacing, frontWalkPoint } from '@/lib/front-walk-point';
-import { elementAt, onPaintedText, walkPressCounts } from '@/lib/avatar-press-target';
+import { onPaintedText, walkPressCounts, walkPressTarget } from '@/lib/avatar-press-target';
 import { avatarMomentPress, replayMoment } from '@/lib/avatar-moment-press';
 import type { Element as CanvasElement } from '@livehuddle/document';
 
@@ -289,15 +289,19 @@ export function useCanvasSurfaceGestures({
         const { clientX, clientY } = e;
         // Seated, the walk stands you up first (docs/specs/009-elements/chair.md "Any movement stands you up").
         const walk = () => {
-          // The piece under the click, from its footprint (the layer is pointer-inert). In Real 3D a piece hung on its
-          // wall counts only where the press meets its model: the floor under it is floor (walkPressCounts).
-          const met = real3DDrawing() ? real3DPieceAt(clientX, clientY) : null;
+          // The piece under the click. In Real 3D the model the press meets is the piece pressed, whatever is drawn
+          // above it on the board (walkPressTarget, Work Tracker 1559); meeting none, the topmost footprint (the layer
+          // is pointer-inert), where a piece hung on its wall counts only where the press meets its model: the floor
+          // under it is floor (walkPressCounts). The same point and piece decide which seat a tap takes.
+          const met = real3DDrawing() ? real3DPieceHitAt(clientX, clientY) : null;
+          const metId = met?.id ?? null;
           const hit = elements
-            ? elementAt(
+            ? walkPressTarget(
                 elements,
                 point,
+                met && met.z !== null ? met.id : null,
                 (el) =>
-                  walkPressCounts(el.id, met, real3DHangsClear) &&
+                  walkPressCounts(el.id, metId, real3DHangsClear) &&
                   (el.type !== 'text' || onPaintedText(el.id, clientX, clientY)),
               )
             : null;

@@ -55,7 +55,8 @@ export async function handleDocumentIndexRoutes(ctx: RouteContext): Promise<Resp
         return noContent();
       }
       const permanent = ['1', 'true'].includes(url.searchParams.get('permanent') ?? '');
-      await client.deleteItem(id, { permanent });
+      // To the Trash, an API client hears 410 for one already there (its purge clock is not restarted).
+      await client.deleteItem(id, { permanent, fromLive: !permanent });
       return noContent();
     }
     const body = await readOptionalBody(request);

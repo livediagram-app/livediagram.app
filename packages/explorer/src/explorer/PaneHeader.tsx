@@ -38,6 +38,7 @@ export type Crumb = { name: string; onClick?: () => void };
 
 export function PaneHeader({
   title,
+  titleAfter,
   crumbs = [],
   onCreateItem,
   onCreateFolder,
@@ -53,6 +54,8 @@ export function PaneHeader({
 }: {
   /** The pane's heading; left out where the page has its own (a team's Library tab), `leading` taking its place. */
   title?: string;
+  /** What stands right after the heading (My Work's Pro badge, subscription.md "A team's page in the Explorer"). */
+  titleAfter?: ReactNode;
   crumbs?: Crumb[];
   // New: the host app's kind, or `app`'s when New offers a choice (createChoices).
   onCreateItem?: (app?: App) => void;
@@ -181,9 +184,12 @@ export function PaneHeader({
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-[10rem] flex-1 items-center gap-2">
           {title !== undefined ? (
-            <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-              {title}
-            </h1>
+            <>
+              <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                {title}
+              </h1>
+              {titleAfter}
+            </>
           ) : (
             leading
           )}

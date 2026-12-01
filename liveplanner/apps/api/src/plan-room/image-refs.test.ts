@@ -10,6 +10,7 @@ import { recordImageGrant, planServesImage } from './image-grants';
 import { PLACED_IMAGES_SQL, forgetImageRefs, placedImageIds, pushImageRefs } from './image-refs';
 import { migratePlanSchema } from './plan-schema';
 import { planNamespace } from './test-plan-namespace';
+import { takeSnapshot } from '@liveworkspace/snapshots/server';
 
 // Which pictures a plan's cards hold, told to the media service (docs/specs/026-plan/items.md "Images in use"): the
 // triggers queue an `images` key on a card write that could change the set, the drain sends it only when it changed,
@@ -148,6 +149,42 @@ describe('the pictures a plan reports', () => {
     expect(imagesSent(-1)).toEqual(['one', 'two']);
     // A card deleted for good no longer places them: the sweep may take them.
     p.sql.prepare('DELETE FROM items WHERE id = ?').run('a');
+    await p.flush();
+    expect(imagesSent(-1)).toEqual([]);
+  });
+
+  // The owner, 2026-12-01: the sweep took pictures only a kept snapshot named, so a revert to it lost them.
+  it('keep a picture a kept snapshot names, and let it go once that snapshot is pushed out', async () => {
+    const p = plan();
+    p.grant('granted');
+    p.card('a', { attachments: [pic('one')], photo: 'granted', note: 'loose' });
+    await p.flush();
+    expect(imagesSent(-1)).toEqual(['granted', 'one']);
+    const take = (name: string, cards: unknown) =>
+      takeSnapshot(p.env.PLAN_DB, {
+        itemId: PLAN,
+        text: JSON.stringify({ cards }),
+        name,
+        kind: 'manual',
+        author: null,
+      });
+    // The snapshot names both pictures, a loose word and an id the plan never held.
+    await take('Before', [
+      { id: 'a', fields: { attachments: [pic('one')], photo: 'granted', note: 'loose' } },
+      { id: 'b', fields: { photo: 'never-held' } },
+    ]);
+
+    // Both leave the card: only the snapshot names them now, and the report keeps them.
+    p.edit('a', { note: 'loose' });
+    await p.flush();
+    expect(imagesSent(-1)).toEqual(['granted', 'one']);
+    expect(p.sql.prepare('SELECT image_ids FROM snapshot_images').all()).toEqual([
+      { image_ids: '["granted","one"]' },
+    ]);
+
+    // Five newer snapshots push it out: the report is queued and lets them go.
+    for (let i = 0; i < 5; i += 1) await take(`After ${i}`, [{ id: 'a', fields: {} }]);
+    expect(p.queued()).toBe(true);
     await p.flush();
     expect(imagesSent(-1)).toEqual([]);
   });
