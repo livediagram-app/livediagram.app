@@ -157,6 +157,40 @@ describe('pages/:tab/threads', () => {
     expect(own.comments[0]).not.toHaveProperty('agent');
   });
 
+  // agent-presence.md "Edit and delete own": an assistant never rewrites or removes a person's words, even its own
+  // person's; it changes only the comments it wrote.
+  it("refuses an agent editing or deleting its person's own words, and takes its own", async () => {
+    const kit = await knowledgeKit();
+    const thread = await threadOf(await change(kit, 'editor', { op: 'start', text: 'By hand' }));
+    const byHand = thread.comments[0]!.id;
+    for (const body of [
+      { op: 'edit', thread: thread.id, comment: byHand, text: 'Rewritten' },
+      { op: 'delete', thread: thread.id, comment: byHand },
+    ]) {
+      const res = await change(kit, 'agent-stored', body);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ error: 'not_ai_comment' });
+    }
+    expect((await list(kit))[0]!.comments[0]).toMatchObject({ text: 'By hand' });
+    const replied = await threadOf(
+      await change(kit, 'agent-stored', { op: 'reply', thread: thread.id, text: 'From AI' }),
+    );
+    const ai = replied.comments[1]!.id;
+    const edited = await change(kit, 'agent-stored', {
+      op: 'edit',
+      thread: thread.id,
+      comment: ai,
+      text: 'From AI, fixed',
+    });
+    expect((await threadOf(edited)).comments[1]).toMatchObject({
+      text: 'From AI, fixed',
+      ai: true,
+    });
+    expect(
+      (await change(kit, 'agent-stored', { op: 'delete', thread: thread.id, comment: ai })).status,
+    ).toBe(200);
+  });
+
   it('refuses what is not a change, empty or long words, and unknown threads', async () => {
     const kit = await knowledgeKit();
     expect((await change(kit, 'editor', { op: 'start' })).status).toBe(400);
