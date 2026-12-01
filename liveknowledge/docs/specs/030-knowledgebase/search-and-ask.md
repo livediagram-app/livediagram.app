@@ -26,6 +26,10 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
 - The index lives in the knowledgebase's Durable Object: an FTS5 table over each page's title and its writing split into
   **passages** (a heading and the blocks under it, at most 1,200 characters). The room rewrites a page's rows when
   its writing is saved, in the same transaction as the link table.
+- **Scripts without spaces** (Chinese, Japanese, Korean, Thai, Lao, Khmer, Burmese): the index reads a run of
+  them as one word, so a word typed in one of these scripts is looked for inside each title and passage instead, every
+  word needed as before. Those results keep the order (titles, then verified pages) but have no ranking beyond it, and
+  the words are marked wherever they appear. Ask and the conflict check still look in the index alone.
 - Search needs no model and no key. It works for every role, signed in or through a share link, and Offline knowledgebases
   search in the browser over the same passages.
 - **Bounds:** a query is at most 200 characters, returns at most 20 passages, and is rate-limited per caller. Indexing
