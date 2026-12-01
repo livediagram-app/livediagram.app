@@ -48,7 +48,7 @@ is hidden never silently refuses every create.
   (`lockedLayerElementIds`).
 - **Every new element lands on the active layer**, whatever made it (`stampNewElementLayers`, applied once at the
   commit boundary). A copy keeps its source layer when that is on the tab, unless a paste finds it hidden or locked:
-  then it lands on the active layer, so a paste never adds what you cannot see or touch. While the active layer is
+  then it lands on the active layer, so a paste never adds what you cannot see or touch. A Duplicate (Cmd+D, the menu, quick add, Shift-drag) never adds to one either: a connector, badge or arrow carried with the selection from a hidden or locked layer joins the layer the rest of the copy is on. While the active layer is
   hidden or locked, creating is blocked, as on a locked tab, and a toast says why (`explainCreateBlocked`,
   `blockedLayerMessage`).
 - **Smart naming:** a layer still named "Layer N" adopts a label committed on one of its elements

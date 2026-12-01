@@ -176,3 +176,64 @@ describe('duplicateSelected on one flowchart step', () => {
     expect(copy).toMatchObject({ x: 24, y: 144 });
   });
 });
+
+// docs/specs/006-document/layers.md: a Duplicate never adds to a hidden or locked layer. A connector or badge riding along with the
+// selection from such a layer was copied onto it, where the copy could not be seen, or moved, or deleted.
+describe('a duplicate with riders on a hidden or locked layer', () => {
+  const layers = [
+    { id: 'open', name: 'Layer 1' },
+    { id: 'shut', name: 'Layer 2', locked: true },
+    { id: 'hidden', name: 'Layer 3', visible: false },
+  ];
+  const connector = (id: string, layerId: string) =>
+    ({
+      id,
+      type: 'arrow',
+      layerId,
+      from: { kind: 'pinned', elementId: 'x', anchor: 'e' },
+      to: { kind: 'pinned', elementId: 'y', anchor: 'w' },
+    }) as Element;
+
+  function run(elements: Element[], selectedId: string | null, multi: string[]): Element[] {
+    let committed: Element[] = elements;
+    const { result } = renderHook(() =>
+      useElementDuplication({
+        readSelection: () => ({ selectedId, multiSelectedIds: new Set(multi) }),
+        activeTab: { id: 't', name: 'T', elements, layers },
+        commit: (m) => {
+          committed = m(committed);
+        },
+        setSelectedId: vi.fn(),
+        setMultiSelectedIds: vi.fn(),
+      }),
+    );
+    if (multi.length > 0) result.current.duplicateMultiSelected();
+    else result.current.duplicateSelected();
+    return committed.slice(elements.length);
+  }
+
+  it('puts connectors copied off a locked or hidden layer on the copied boxes layer', () => {
+    const copies = run(
+      [
+        shape('x', { layerId: 'open' }),
+        shape('y', { layerId: 'open' }),
+        connector('a', 'shut'),
+        connector('b', 'hidden'),
+      ],
+      null,
+      ['x', 'y'],
+    );
+    expect(copies).toHaveLength(4);
+    expect(copies.map((c) => c.layerId)).toEqual(['open', 'open', 'open', 'open']);
+  });
+
+  it("puts a badge copied off a locked layer on its host copy's layer", () => {
+    const badge = {
+      ...shape('b', { shape: 'badge', width: 24, height: 24, label: '1', layerId: 'shut' }),
+      attachedTo: 'h',
+      attachAt: 'top-left',
+    } as Element;
+    const copies = run([shape('h', { layerId: 'open' }), badge], 'h', []);
+    expect(copies.map((c) => c.layerId)).toEqual(['open', 'open']);
+  });
+});

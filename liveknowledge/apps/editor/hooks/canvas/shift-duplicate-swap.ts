@@ -18,7 +18,13 @@
 // drag setState all still belong to the caller and are passed in, so the
 // React-shaped parts stay where React can see them.
 
-import { duplicateElements, type ArrowElement, type Element } from '@liveknowledge/document';
+import {
+  duplicateElements,
+  type ArrowElement,
+  type Element,
+  type Tab,
+} from '@liveknowledge/document';
+import { offShutLayers } from '@/lib/shut-layers';
 import { translateBoxedSelection } from './boxed-drag-resolve';
 import type { DragState } from '@/lib/canvas';
 
@@ -40,6 +46,8 @@ export type ShiftDuplicateSwapArgs = {
   dx: number;
   dy: number;
   elements: Element[];
+  // The tab's layers: a clone off a hidden or locked layer joins the clone set's layer.
+  layers?: Tab['layers'];
   // The live swap record, or null when no swap is in effect. Read and
   // written here; it's a ref in the caller so mid-drag Shift toggles don't
   // churn the pointer-listener effect.
@@ -65,6 +73,7 @@ export function applyShiftDuplicateSwap(args: ShiftDuplicateSwapArgs): boolean {
     dx,
     dy,
     elements,
+    layers,
     swap,
     setSwap,
     setGhostIds,
@@ -109,8 +118,9 @@ export function applyShiftDuplicateSwap(args: ShiftDuplicateSwapArgs): boolean {
       });
     }
     if (newElements.length === 0) return false;
+    const clones = offShutLayers([...newElements, ...boundaryArrows], layers, 'with-copies');
 
-    const cloneIds = new Set([...newElements, ...boundaryArrows].map((el) => el.id));
+    const cloneIds = new Set(clones.map((el) => el.id));
     setSwap({
       cloneIds,
       orig: drag,
@@ -136,7 +146,7 @@ export function applyShiftDuplicateSwap(args: ShiftDuplicateSwapArgs): boolean {
     tick((els) => {
       if (els.some((el) => cloneIds.has(el.id))) return els;
       const parked = els.map((el) => (restoreIds.has(el.id) ? (snapById.get(el.id) ?? el) : el));
-      return [...parked, ...newElements, ...boundaryArrows];
+      return [...parked, ...clones];
     });
     // Re-key the live drag to the clone ids (same start bounds,
     // so the dx/dy math continues seamlessly) and move the
