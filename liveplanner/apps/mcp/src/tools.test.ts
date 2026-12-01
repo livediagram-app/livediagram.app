@@ -682,6 +682,18 @@ describe('the Trash tools', () => {
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toContain('list_trash');
   });
+
+  it('restore_project says nothing was restored for a plan that is live, not in the Trash', async () => {
+    const { tool } = trashHarness(() => Response.json({ error: 'not_trashed' }, { status: 409 }));
+    const result = (await tool('restore_project').handler({ projectId: 'x' }, AUTHED)) as {
+      isError: boolean;
+      content: { text: string }[];
+    };
+    expect(result.isError).toBe(true);
+    expect(result.content[0]!.text).toBe(
+      'That plan is not in the Trash, so nothing was restored: it is already live.',
+    );
+  });
 });
 
 describe('delete_project on a project already in the Trash', () => {

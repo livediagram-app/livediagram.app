@@ -10,7 +10,16 @@ import { touchItem } from '../drive';
 import type { RouteContext } from '../context';
 import { readTitle, getFolderRow } from '../folders';
 import { mintGrant } from '../grants';
-import { notFound, json, readObject, badRequest, forbidden, noContent, fail } from '../http';
+import {
+  notFound,
+  json,
+  readObject,
+  badRequest,
+  forbidden,
+  noContent,
+  fail,
+  conflict,
+} from '../http';
 import { purgeRows, drainTombstonesSoon } from '../purge';
 import { type ItemRow, type Access, getItemRow } from '../rows';
 import { eventStatements } from '../events';
@@ -63,10 +72,14 @@ async function getItem(ctx: RouteContext, id: string): Promise<Response> {
 }
 
 async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
-  const { request, env, caller } = ctx;
+  const { request, env, caller, url } = ctx;
   const loaded = await loadItem(env, id, caller, 'edit');
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
+  // An app's unarchive door (`?from=archived`) moves only what is in Archived: a live item named there would
+  // otherwise be moved to the top of My Work (out of its team and folder) under the word "unarchived".
+  if (url.searchParams.get('from') === 'archived' && !isArchived(row))
+    return conflict('not_archived');
   const body = await readObject(request);
   if (!body) return badRequest();
 
@@ -193,6 +206,9 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
   const loaded = await loadItem(env, id, caller, 'edit', { manage: true });
   if (loaded instanceof Response) return loaded;
   const { row } = loaded;
+  // An app's Trash door (`?from=trash`) purges only what is in the Trash: a live item named there is refused, not
+  // purged behind the caller's back ("The Trash's doors").
+  if (fromTrash(url) && row.trashed_at === null) return conflict('not_trashed');
   const offline = url.searchParams.get('reason') === 'offline';
   // A joined teammate taking a team item offline (livediagram/docs/specs/006-document/offline-mode.md "Take
   // Offline"): their copy is in their browser, and from the team's side it is a deletion, so the team's copy goes
@@ -210,6 +226,10 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
     console.info('[index] purged', { app: row.app });
     return noContent();
   }
+  // An app's delete door for API clients (`?from=live`) says when the item was already in the Trash, so an agent
+  // never hears a fresh 30 days for one whose purge clock started long ago. Nothing changes.
+  if (url.searchParams.get('from') === 'live' && row.trashed_at !== null)
+    return fail(410, 'trashed');
   const reason = url.searchParams.get('reason') === 'empty' ? 'empty' : 'deleted';
   const db = env.INDEX_DB;
   const now = Date.now();
@@ -238,9 +258,12 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
 }
 
 async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
-  const { env, caller } = ctx;
+  const { env, caller, url } = ctx;
   const loaded = await loadItem(env, id, caller, 'edit', { manage: true });
   if (loaded instanceof Response) return loaded;
+  // A restore is idempotent for the Explorer and the editors (a second click, the Drive mirror), but an app's Trash
+  // door (`?from=trash`) answers what happened: an item that was not in the Trash restored nothing.
+  if (fromTrash(url) && loaded.row.trashed_at === null) return conflict('not_trashed');
   const db = env.INDEX_DB;
   const now = Date.now();
   const statements = [
@@ -264,6 +287,11 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
   if (loaded.row.trashed_at !== null) afterRestored(env, ctx.waitUntil, ctx.drive, loaded.row, now);
   const row = await getItemRow(env, id);
   return json({ item: await itemFor(env, caller.person, row!, loaded.access) });
+}
+
+// `?from=trash`: the call came through an app's Trash door, which acts only on what is in the Trash.
+function fromTrash(url: URL): boolean {
+  return url.searchParams.get('from') === 'trash';
 }
 
 // POST /items/:id/copy: the index makes the row, then asks the app to copy the content. A copy the app

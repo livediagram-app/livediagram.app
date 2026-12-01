@@ -138,7 +138,7 @@ describe('the index doors on one design', () => {
     expect(
       (await handleDesignIndexRoutes(ctx('DELETE', '/api/designs/P?permanent=1')))!.status,
     ).toBe(204);
-    expect(calls.map((c) => c.search)).toEqual(['', '?permanent=true']);
+    expect(calls.map((c) => c.search)).toEqual(['?from=live', '?permanent=true']);
   });
 
   it('mints a share link with its level, expiry and tab', async () => {
@@ -220,7 +220,23 @@ describe('the Trash, folders, teams and links', () => {
     const res = await handleTrash(ctx('DELETE', '/api/trash/T'));
     expect(res.status).toBe(204);
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
-    expect(calls.map((c) => c.search)).toEqual(['?permanent=true']);
+    expect(calls.map((c) => c.search)).toEqual(['?permanent=true&from=trash']);
+  });
+
+  it('asks the index to act only on what is in the Trash, and passes its 409 on for a live one', async () => {
+    const notTrashed = () => Response.json({ error: 'not_trashed' }, { status: 409 });
+    routes['POST /items/L/restore'] = notTrashed;
+    routes['DELETE /items/L'] = notTrashed;
+    const restored = await handleTrash(ctx('POST', '/api/trash/L/restore'));
+    expect(restored.status).toBe(409);
+    expect(await restored.json()).toEqual({ error: 'not_trashed' });
+    const purged = await handleTrash(ctx('DELETE', '/api/trash/L'));
+    expect(purged.status).toBe(409);
+    expect(await purged.json()).toEqual({ error: 'not_trashed' });
+    expect(calls.map((c) => `${c.method} ${c.search}`)).toEqual([
+      'POST ?from=trash',
+      'DELETE ?permanent=true&from=trash',
+    ]);
   });
 
   it("lists the caller's folders, and its teams from its token", async () => {

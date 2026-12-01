@@ -41,6 +41,7 @@ write both in one statement.
 | archived      | `POST /items/:id/archive`                   | archived | nothing written; `{item}`                                    |
 | archived      | `PATCH {title}`                             | archived | renamed; `renamed` event; stays in `a:<owner>`               |
 | archived      | `PATCH {folderId?, teamId?}` (either named) | live     | `archived_at` null, scope `p:<owner>` or `t:<team>`; `moved` |
+| live          | `PATCH ?from=archived` (an unarchive door)  | live     | `409 not_archived`; nothing moves                            |
 | archived      | `DELETE /items/:id`                         | trashed  | keeps `archived_at` and `a:<owner>`; `trashed` event         |
 | trashed + arc | `POST /items/:id/restore`                   | archived | back in Archived                                             |
 | trashed       | `POST /items/:id/archive`                   | trashed  | `409 trashed`                                                |
@@ -126,7 +127,8 @@ event. Naming neither keeps `a:<owner>` whatever the title. A move out tells the
 
 - `Item.archivedAt: number | null` (optional on the type, always sent by the index); `ITEM_VIEWS` gains `archived`;
   `INDEX_ERRORS` gains `archived`, `not_owner`, `trashed`.
-- `IndexClient.archiveItem(id) → {item}`; `updateItem` is the move out.
+- `IndexClient.archiveItem(id) → {item}`; `updateItem` is the move out, and `updateItem(id, to, {fromArchived: true})`
+  the apps' unarchive door's (`INDEX_ERRORS` `not_archived`).
 - The editors: `grants.refusal(id) === 'archived'` turns the not-found card into the archived card
   (`NotFound archived`), whose Change Folder goes to `/explorer/archived?move=<id>`.
 - `@liveworkspace/index-app` `requestGrant`'s refusal `archived` reaches each app's API as `409 archived`, and its

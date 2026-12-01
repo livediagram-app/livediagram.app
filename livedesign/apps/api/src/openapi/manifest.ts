@@ -498,7 +498,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       properties: { folderId: { type: ['string', 'null'] }, teamId: { type: ['string', 'null'] } },
     },
     responseSchema: wrap('design', 'DesignSummary'),
-    statuses: [200, 400, 401, 403, 404],
+    statuses: [200, 400, 401, 403, 404, 409],
   },
   {
     method: 'GET',
@@ -1498,7 +1498,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: wrap('design', 'Design'),
-    statuses: [200, 400, 401, 404],
+    statuses: [200, 400, 401, 404, 409],
   },
   {
     method: 'DELETE',
@@ -1508,7 +1508,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary: 'Delete a design in the Trash for good.',
     auth: 'guest-or-account',
     tokenUsable: true,
-    statuses: [204, 400, 401, 404],
+    statuses: [204, 400, 401, 404, 409],
   },
 
   // ---- Account ----
