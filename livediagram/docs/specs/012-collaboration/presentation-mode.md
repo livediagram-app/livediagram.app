@@ -88,8 +88,9 @@ hand with the template (`template-slides-data.ts` in `@livediagram/templates`), 
   reordered, hidden or deleted like any other. A part whose label is no longer on the tab is left out, never seeded
   empty.
 - **Where it happens.** A document made from a presented template (`/new?template=`, the new-document wizard, the
-  workspace frame's New document, the MCP's `create_document`) is created with the deck (`newDocumentPresentation`,
-  the create's `presentation`). A presented template picked on an empty tab of a document that already exists, in the
+  workspace frame's New document, the MCP's `create_document`, and the index's template door that makes a project
+  kit's part, [kits](../../../../liveworkspace/docs/specs/004-index/kits.md) "The apps' door") is created with the deck
+  (`newDocumentPresentation`, the create's `presentation`, the door's file's `presentation`). A presented template picked on an empty tab of a document that already exists, in the
   editor or through the MCP's `add_tab`, **appends** its slides after the deck's own, so slides someone already made
   keep their places. The editor appends through the deck's own save (`appendSlides`); `add_tab` asks the api to append them
   (`PUT /documents/:id` with `appendSlides`), which adds them after the stored deck's own and tells the room, so
