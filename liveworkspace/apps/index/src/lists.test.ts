@@ -6,7 +6,9 @@ import type { SQLInputValue } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import type { Person } from './auth';
 import { decodeCursor } from './codec';
-import { inboxQueries } from './inbox';
+import { inboxQueries, wholeItemReach } from './inbox';
+import { noticesQuery } from './automation-step-notices';
+import { invitesQuery } from './item-call-reads';
 import { buildAnyQuery, buildListQuery, type ListSpec } from './lists';
 import { body, call, h, makeItem, person, useHarness } from './test-support';
 
@@ -548,7 +550,19 @@ describe('query plans', () => {
   it('the Inbox walks indexes', () => {
     for (const app of [null, 'liveplanner' as const]) {
       const q = inboxQueries('user_a', ['p:user_a', 't:team1'], app, 100);
-      for (const query of [q.threads, q.actions, q.forms, q.accessRequests, q.suggestions]) {
+      // A notice's and a call invite's reach (inbox.ts handleInbox) walks the same indexes.
+      const reach = wholeItemReach('user_a', ['p:user_a', 't:team1'], 1);
+      const notices = noticesQuery('user_a', 1, reach.clause, reach.args);
+      const invites = invitesQuery('user_a', 1, reach.clause, reach.args);
+      for (const query of [
+        q.threads,
+        q.actions,
+        q.forms,
+        q.accessRequests,
+        q.suggestions,
+        notices,
+        invites,
+      ]) {
         const lines = plan(query.sql, query.args);
         expect(
           lines.filter((l) =>

@@ -198,15 +198,21 @@ export async function tellItemCalls(
   if (!res.ok) console.warn('[index] call change not told', { app: item.app, error: res.error });
 }
 
-/** The reader's call invites from the last ITEM_CALL_INVITE_DAYS, newest first, on items not in the Trash. */
-export function invitesQuery(personId: string, now: number): { sql: string; args: unknown[] } {
+/** The reader's call invites from the last ITEM_CALL_INVITE_DAYS, newest first, on items not in the Trash that they
+ *  still reach (`reachable` over `i`, the Inbox's own clause, bound with `reachArgs`). */
+export function invitesQuery(
+  personId: string,
+  now: number,
+  reachable: string,
+  reachArgs: readonly unknown[],
+): { sql: string; args: unknown[] } {
   return {
     sql: `SELECT v.id, i.app, i.id AS item_id, i.title AS item_title, i.team_id AS item_team_id, v.by_name, v.at,
         c.people, c.started_at, c.ended_at
       FROM item_call_invites v JOIN item_calls c ON c.id = v.call_id JOIN items i ON i.id = c.item_id
-      WHERE v.person_id = ? AND v.at >= ? AND i.trashed_at IS NULL
+      WHERE v.person_id = ? AND v.at >= ? AND i.trashed_at IS NULL AND ${reachable}
       ORDER BY v.at DESC LIMIT ${ITEM_CALL_INVITES_READ_MAX}`,
-    args: [personId, now - ITEM_CALL_INVITE_DAYS * 86_400_000],
+    args: [personId, now - ITEM_CALL_INVITE_DAYS * 86_400_000, ...reachArgs],
   };
 }
 

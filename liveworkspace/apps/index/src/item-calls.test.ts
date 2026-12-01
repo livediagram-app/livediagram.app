@@ -353,6 +353,9 @@ describe('invites', () => {
       live: true,
     });
     expect((await body<InboxResponse>(await call('/inbox', { auth: ada.auth }))).calls).toEqual([]);
+    // Once Ben no longer reaches the item (his link went), the invite names nothing of it.
+    h.db.sql.prepare('DELETE FROM shared_with WHERE person_id = ?').run('user_ben');
+    expect((await body<InboxResponse>(await call('/inbox', { auth: ben.auth }))).calls).toEqual([]);
   });
 
   it("come from a Participant or Editor of the call's Space, never a Viewer of it (Work Tracker 1458)", async () => {

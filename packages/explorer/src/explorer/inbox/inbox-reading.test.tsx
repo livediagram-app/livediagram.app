@@ -235,6 +235,20 @@ describe('the count', () => {
     expect(inboxCount({ ...data, read: { before: NOW, at: {} } }, 'user_me')).toBe(0);
   });
 
+  it('never counts a thread whose latest comment is the reader’s own, as the list reads it', () => {
+    // Mentioned, then they replied from the app: the list shows it read, so the badge does not count it.
+    const replied = thread({ latestAuthorId: 'user_me' });
+    const byAssistant = thread({
+      elementId: 'el-3',
+      latestAuthorId: 'user_me',
+      latestAgent: 'Claude',
+    });
+    expect(inboxCount({ threads: [replied], actions: [], forms: [] }, 'user_me')).toBe(0);
+    expect(inboxCount({ threads: [replied, byAssistant], actions: [], forms: [] }, 'user_me')).toBe(
+      1,
+    );
+  });
+
   it('counts an agent’s ask, and not a thread an agent only remarked in', () => {
     const asks = thread({ mentionsYou: false, asks: true, latestAgent: 'Claude' });
     const remark = thread({ elementId: 'el-3', mentionsYou: false, latestAgent: 'Claude' });

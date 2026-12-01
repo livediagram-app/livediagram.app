@@ -85,7 +85,9 @@ on coming back to the tab).
 - Each change shows at once (the page holds it until the next read agrees) and is sent to the index in the
   background; a failed send keeps the change on this page and is tried again with the next change.
 - **The count** ([inbox-notices.md "The count"](inbox-notices.md#the-count)) is the rows that wait on the reader and
-  are unread: Mark All Read clears the badge, and new work raises it again.
+  are unread: Mark All Read clears the badge, and new work raises it again. A thread whose latest comment is the
+  reader's own reads as read, so it is never counted: a mention they answered in the app leaves the badge as it
+  leaves the list's dot (`ownLatestComment`).
 - A guest's read state is the page's alone (the index keeps none for a guest).
 - An index from before read state answers none: every row reads unread, and the count is as it was.
 

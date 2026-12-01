@@ -141,6 +141,28 @@ describe('each kind', () => {
     expect(noticeHeadline(mention!)).toBe('Quinn mentioned you');
   });
 
+  // Their own assistant, writing with their token, asks them: the Inbox counts it, so it is news.
+  it('tells the reader of their own assistant’s ask, never of its remark', () => {
+    const rows = noticeRows(
+      inbox({
+        threads: [
+          thread({
+            latestAuthorId: ME,
+            latestAuthorName: 'Me',
+            latestAgent: 'Claude',
+            asks: true,
+            mentionsYou: true,
+            mentionedBy: { id: ME, name: 'Me' },
+          }),
+          thread({ elementId: 'e2', latestAuthorId: ME, latestAgent: 'Claude' }),
+        ],
+      }),
+      ME,
+      'livediagram',
+    );
+    expect(rows.map(noticeHeadline)).toEqual(['Claude asked for your response']);
+  });
+
   it('a mention says who mentioned the reader, with the first line', () => {
     const [row] = noticeRows(
       inbox({

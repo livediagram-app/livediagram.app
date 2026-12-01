@@ -70,6 +70,13 @@ export function inboxSections(data: InboxData | null, viewerId: string | null): 
   };
 }
 
+/** The reader wrote the thread's latest comment themselves (not their assistant with their token): it has nothing new
+ *  for them, so it reads as read in the list and is never counted (inbox-reading.md "Read and unread"). */
+export const ownLatestComment = (
+  t: Pick<InboxThread, 'latestAuthorId' | 'latestAgent'>,
+  viewerId: string | null,
+): boolean => Boolean(viewerId && t.latestAuthorId === viewerId && !t.latestAgent);
+
 /** A thread asks something of the person: they are mentioned, or it is on their item and they have not written in
  *  it themselves (an agent's question with their token included). The row's semibold and the badge agree on it. */
 export const threadNeedsYou = (reason: InboxReason | null): boolean =>
@@ -89,6 +96,7 @@ export function inboxCount(data: InboxData | null, viewerId: string | null): num
   for (const r of s.requests) if (unread(requestKey(r), r.askedAt)) n++;
   for (const r of s.suggestions) if (unread(suggestionKey(r), r.createdAt)) n++;
   for (const t of s.threads) {
+    if (ownLatestComment(t, viewerId)) continue;
     if (threadNeedsYou(threadReason(t, viewerId)) && unread(threadKey(t), t.latestAt)) n++;
   }
   return n;

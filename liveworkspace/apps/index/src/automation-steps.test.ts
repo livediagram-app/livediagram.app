@@ -250,6 +250,26 @@ describe('Notify', () => {
     ]);
   });
 
+  it('leaves a notice out of the Inbox of someone who no longer reaches the item', async () => {
+    const { ada, ben, plan } = await world();
+    const made = await call(`/items/${plan.id}/share`, {
+      method: 'POST',
+      auth: ada.auth,
+      body: { level: 'view' },
+    });
+    const { link } = await body<{ link: { code: string } }>(made);
+    expect((await call(`/share/${link.code}`, { auth: ben.auth })).status).toBe(200);
+    expect(await answered(plan.id, pushOf(notice([{ person: 'user_ben' }])))).toMatchObject({
+      ok: true,
+    });
+    const read = async () =>
+      (await body<{ notices: unknown[] }>(await call('/inbox', { auth: ben.auth }))).notices;
+    expect(await read()).toHaveLength(1);
+    // His link went: the rule's words and the item's name are no longer his to read.
+    h.db.sql.prepare('DELETE FROM shared_with WHERE person_id = ?').run('user_ben');
+    expect(await read()).toEqual([]);
+  });
+
   it('says so when nobody can open it, or there is nobody to tell', async () => {
     const { plan } = await world();
     expect(await answered(plan.id, pushOf(notice([{ person: 'user_ben' }])))).toMatchObject({

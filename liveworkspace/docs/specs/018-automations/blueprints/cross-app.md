@@ -102,7 +102,7 @@ migrations/0029_automation_steps.sql
 - The grant is `mintGrant` for the author at the access's level and tab; the call is `callAppJson` with
   `X-Index-Grant`, `APP_CALL_TIMEOUT_MS`.
 - Notices: each person named must reach the source item (`loadItem` at view), at most 10 a step; their rows show in
-  `GET /inbox` as `notices` (newest 50, 30 days), each `{ id, app, itemId, itemTitle, rule, text, at }`. A closed
+  `GET /inbox` as `notices` (newest 50, 30 days, on items the person still reaches), each `{ id, app, itemId, itemTitle, rule, text, at }`. A closed
   account's rows go with the rest of what the index keeps for them (account-purge.ts, one-explorer-contracts.md
   "Closing an account").
 
