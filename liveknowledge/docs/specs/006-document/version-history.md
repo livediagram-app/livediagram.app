@@ -124,6 +124,29 @@ storage. They are bounded by count, age and bytes, per tab:
   version of a 2 MB tab adds about 3 ms to the write that keeps it (3.7 ms against 1.1 ms for the same write without
   a pause), and nothing to a save that is not the first after a pause.
 
+### Pictures a version holds
+
+A version keeps a tab's elements, not the pictures' bytes: those are in the gallery, and the media service sweeps a
+picture once no document places it and it is older than 30 days
+([media.md](../../../../liveworkspace/docs/specs/006-media/media.md) "Retention"). So a document counts the pictures
+its versions hold as pictures it places, and restoring or copying a version it still keeps never brings back a
+missing picture (the owner, 2026-12-01).
+
+- **As long as the version is kept.** A picture stays while the tab or any version still kept, in either store,
+  places it. How long that is follows the bounds: an automatic version 30 days, a named one until its name is removed and the bounds reach it.
+- **Then free.** Once the last version that held it goes (pruned by the bounds, its tab deleted, the document
+  purged) and the tab no longer places it, the document's next push leaves it out, and the sweep takes it when it is
+  old enough. A version that goes holding no picture pushes nothing.
+- **Read once, off the save path.** The idle trigger still copies a body without reading it. The push reads each
+  version's body once, the first time it runs after the version was kept, and records the pictures it places beside
+  it (`version_images`); a body with no picture is recorded without leaving SQLite. A version's body never changes
+  which pictures it places, so the record stands until the version goes, and goes with it.
+- **What it costs.** Measured on node:sqlite (`@liveworkspace/api-kit` `version-image-refs.test.ts`): 500 versions
+  of a 25 KB tab, a picture on each, take about 60 ms of CPU to read the first time; a push after that reads no body
+  (under 1 ms), and one after a new version reads that one alone (under 1 ms).
+- **Placement grants are the tab's.** Only the pictures the tab places earn a grant on the push
+  ([Placement grants](../009-elements/images.md#placement-grants)); a version's pictures are kept, not granted.
+
 ## Opening a version
 
 A version opens **read-only**. Nobody edits a version; they restore it, copy it, or name it.

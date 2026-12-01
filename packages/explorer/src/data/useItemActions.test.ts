@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { IndexError } from '@liveworkspace/index-client';
+import { EMPTY_TRASH_MAX, IndexError, type IndexClient } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { createItemOverlay } from './overlay';
 import { createItemActions } from './useItemActions';
@@ -210,5 +210,26 @@ describe('item actions: what the toasts say', () => {
     );
     await actions.purge(item);
     expect(toast.show).toHaveBeenLastCalledWith('“\u2068Item 1\u2069” deleted for good.');
+  });
+});
+
+describe('Empty Trash', () => {
+  it('empties a Trash bigger than one batch of the index, and counts every item it deleted', async () => {
+    // The index purges EMPTY_TRASH_MAX a call: 2,300 items take three calls.
+    const answers = [EMPTY_TRASH_MAX, EMPTY_TRASH_MAX, 300];
+    const emptyTrash = vi.fn(async () => ({ purged: answers.shift() ?? 0 }));
+    const toast = { show: vi.fn(), error: vi.fn() };
+    const reloadLists = vi.fn();
+    const actions = createItemActions({
+      client: { emptyTrash } as unknown as IndexClient,
+      overlay: createItemOverlay(),
+      toast,
+      reloadLists,
+    });
+    await expect(actions.emptyTrash({ teamId: 'team_1', app: 'livediagram' })).resolves.toBe(true);
+    expect(emptyTrash).toHaveBeenCalledTimes(3);
+    expect(emptyTrash).toHaveBeenLastCalledWith({ team: 'team_1', app: 'livediagram' });
+    expect(toast.show).toHaveBeenCalledWith('Deleted 2300 items for good.');
+    expect(reloadLists).toHaveBeenCalledTimes(1);
   });
 });

@@ -10,5 +10,6 @@ export const clientIpOf = (request: Request, env: Env): string | null =>
   request.headers.get('CF-Connecting-IP');
 
 export const DEFAULT_TITLE = 'Untitled';
-// Emptying the Trash purges at most this many per call; the Explorer calls again while some remain.
-export const EMPTY_TRASH_MAX = 1000;
+// Emptying the Trash purges at most this many per call; the Explorer calls again while some remain
+// (`emptyWholeTrash`, @liveworkspace/index-client), so the bound is the contract's.
+export { EMPTY_TRASH_MAX } from '@liveworkspace/index-client';

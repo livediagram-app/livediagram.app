@@ -6,7 +6,12 @@
 // action is a stable function, so memoised rows keep their props.
 
 import { useMemo } from 'react';
-import type { App, IndexClient, Item } from '@liveworkspace/index-client';
+import {
+  emptyWholeTrash,
+  type App,
+  type IndexClient,
+  type Item,
+} from '@liveworkspace/index-client';
 import type { ItemOverlay, ItemPatch } from './overlay';
 import { failureText } from './errors';
 import type { ToastApi } from '../ui/Toasts';
@@ -239,7 +244,8 @@ export function createItemActions({
         const query: { team?: string; app?: App } = {};
         if (teamId) query.team = teamId;
         if (app) query.app = app;
-        const { purged } = await client.emptyTrash(query);
+        // The index purges a batch a call: asked again while one comes back full, so a big Trash empties too.
+        const { purged } = await emptyWholeTrash(client.emptyTrash, query);
         onOrganise?.('Trash·Cleared', teamId ? 'Team' : 'Personal', app ?? undefined);
         reloadLists();
         toast.show(purged === 1 ? 'Deleted 1 item for good.' : `Deleted ${purged} items for good.`);

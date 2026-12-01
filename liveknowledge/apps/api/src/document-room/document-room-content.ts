@@ -168,7 +168,11 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
     if (gone > 0) console.info('[changeset] retention', { documentId, deleted: gone });
     // Automatic versions past their age on tabs nobody has edited since (docs/specs/006-document/version-history.md).
     const pruned = await deleteOldVersions(env, now - VERSION_AUTO_MAX_AGE_MS);
-    if (pruned > 0) console.info('[versions] pruned', { documentId, deleted: pruned });
+    if (pruned > 0) {
+      console.info('[versions] pruned', { documentId, deleted: pruned });
+      // A pruned version that held a picture keyed the images push: due now, not at the next write.
+      room.flushAt ??= nextOutboxFlushAt(room.state.storage.sql, now, room.lastFlushAt);
+    }
     // Reads past the owner's AI Knowledge History (90 days with Pro off), counters past their window, questions
     // past the cap (blueprint "Wiring"; tiers.md).
     const head = roomHeadOf({

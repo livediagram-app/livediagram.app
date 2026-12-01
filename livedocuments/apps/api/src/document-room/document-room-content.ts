@@ -157,7 +157,11 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
     await settleVersionRetention(env);
     const maxAgeMs = await versionMaxAgeMs(env);
     const pruned = maxAgeMs === null ? 0 : await deleteOldVersions(env, now - maxAgeMs);
-    if (pruned > 0) console.info('[versions] pruned', { documentId, deleted: pruned });
+    if (pruned > 0) {
+      console.info('[versions] pruned', { documentId, deleted: pruned });
+      // A pruned version that held a picture keyed the images push: due now, not at the next write.
+      room.flushAt ??= nextOutboxFlushAt(room.state.storage.sql, now, room.lastFlushAt);
+    }
     // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
     await settleRuleCount(room.tier, documentId, room.automations.store);
   } catch (error) {
