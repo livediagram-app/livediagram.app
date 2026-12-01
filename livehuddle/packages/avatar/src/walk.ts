@@ -445,15 +445,16 @@ export function elementUnderFeet(
 }
 
 /**
- * Whether stepping onto a seat piece sits the character down (docs/specs/009-elements/chair.md "Only the
- * chair you are going to"): always when steered there (no click-walk target), and on a click-walk only when the walk's
- * destination is inside that piece, so a walk that crosses a chair on its way somewhere else goes straight through.
+ * Whether stepping onto a seat piece sits the character down (docs/specs/009-elements/chair.md "Only the seat you
+ * pressed", Work Tracker 1562): only on a click-walk whose destination (`target`, where the click landed) is inside
+ * that piece, so a walk that crosses a chair on its way somewhere else goes straight through, and steering (the arrow
+ * keys, the walk stick, a push: no click to aim at) never sits anyone.
  */
 export function sitsOnEntry(
   seat: { x: number; y: number; width: number; height: number },
   target: AvatarPoint | null,
 ): boolean {
-  if (!target) return true;
+  if (!target) return false;
   return (
     target.x >= seat.x &&
     target.x <= seat.x + seat.width &&

@@ -41,7 +41,7 @@ The kind `plan-board` keeps its name; every list that held it holds the four oth
   `ScreenSourceDialogHost` (in `EditorElementDialogs`, deferred) draws the board's dialog and writes the choice through
   `setAppBoardSourceOf`, the menu's own path. The press is the face's `data-piece-main` button (`words.pressChoose`, hover
   `words.pressChooseLine`): flat it takes a real click (`usePressWithoutDrag`, so a drag still moves it); walking, flat or
-  in Real 3D, `useCanvasSurfaceGestures` finds the board (`real3DPieceAt` through its model in 3D) and
+  in Real 3D, `useCanvasSurfaceGestures` finds the board (`real3DPieceHitAt` through its model in 3D, `walkPressTarget`) and
   `pressPieceMain` clicks it. A Participant's or a Viewer's idle face has no `data-piece-main`, so `avatarPressOutcome`
   answers `read` and `ElementReader` opens with `readerLine`, as before.
 - `ScreenSourceDialogHost` treats any board as a board: `board` kind, `apps: [app]`, `kindWord: fileWord`, the hero

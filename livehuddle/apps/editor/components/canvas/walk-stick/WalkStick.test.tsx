@@ -3,7 +3,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listenToStick, type StickEvent } from '@livehuddle/avatar/walk-stick';
-import { STICK_SPRING, WalkStick } from './WalkStick';
+import { STICK_SPRING, WALK_STICK_HINT, WalkStick } from './WalkStick';
 
 const motion = vi.hoisted(() => ({ reduced: false }));
 vi.mock('@/lib/reduced-motion', () => ({ useReducedMotion: () => motion.reduced }));
@@ -165,24 +165,31 @@ describe('WalkStick', () => {
     expect(heard).toEqual([]);
   });
 
-  it('stands over the bottom row where it reaches under it, and watches the row', () => {
-    const row = document.createElement('div');
-    row.innerHTML =
-      '<div data-call-dock=""><div></div></div><div data-cluster-buttons=""><button></button></div>';
-    const card = row.querySelector('[data-call-dock] > div')!;
-    card.getBoundingClientRect = () =>
-      ({ left: -5, right: 195, top: -60, bottom: -16, width: 200, height: 44 }) as DOMRect;
-    const view = render(
-      <div>
-        <WalkStick rowRef={{ current: row }} />
-      </div>,
-    );
-    const pad = view.container.querySelector<HTMLElement>('[data-walk-stick]')!;
-    // jsdom lays nothing out: the stick and its canvas measure at 0, and the card stands 60 px above the canvas's
-    // bottom, reaching under the stick, so the stick's outer edge (its run rim) stands 12 px over it.
-    expect(pad.style.bottom).toBe('max(76px, env(safe-area-inset-bottom, 0px))');
-    expect(observed).toContain(row);
-    expect(observed).toContain(card);
-    view.unmount();
+  // Work Tracker 1560: on every device, a mouse drag steers it as a thumb does, and a mouse sees what it is.
+  it('steers by a mouse drag as by a thumb', () => {
+    const { pad } = setup();
+    act(() => {
+      fireEvent.pointerDown(pad, {
+        pointerId: 1,
+        pointerType: 'mouse',
+        clientX: 64,
+        clientY: 64,
+        button: 0,
+      });
+      fireEvent.pointerMove(pad, { pointerId: 1, pointerType: 'mouse', clientX: 64, clientY: 24 });
+    });
+    expect(heard.at(-1)).toEqual({ kind: 'move', push: { x: 0, y: -1 } });
+    expect(pad.className).toContain('cursor-grab');
+    expect(pad.className).toContain('data-[held]:cursor-grabbing');
+  });
+
+  it('stands in the row it is put in, its hover card saying how it steers', () => {
+    const { pad } = setup();
+    // No offsets of its own: the cluster's row places it (CanvasChrome).
+    expect(pad.style.left).toBe('');
+    expect(pad.style.bottom).toBe('');
+    expect(pad.className).not.toContain('absolute');
+    const hint = document.getElementById(pad.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toBe(WALK_STICK_HINT.description);
   });
 });

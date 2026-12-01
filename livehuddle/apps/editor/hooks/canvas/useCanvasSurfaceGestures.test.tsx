@@ -4,6 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { LONG_PRESS_MS } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { momentPlaying, resetPieceMoments } from '@/lib/piece-moments';
+import { setReal3DPicker } from '@/lib/real-3d/real-3d-pick';
 import { useCanvasSurfaceGestures } from './useCanvasSurfaceGestures';
 
 // Only the context-menu routing is under test; every other dependency is an
@@ -444,6 +445,62 @@ describe('Avatar mode presses', () => {
       box.remove();
     },
   );
+
+  // Work Tracker 1559: a Large Screen stands on its stand in Real 3D, so its deep box is under the chair drawn above it
+  // in front of it; a press the scene's ray meets the Screen's model with is the Screen's, not the chair's.
+  describe('in Real 3D, a Large Screen behind a chair', () => {
+    afterEach(() => setReal3DPicker(null));
+    const screen = {
+      id: 'screen',
+      type: 'shape',
+      shape: 'screen',
+      variant: 'large',
+      x: 0,
+      y: 160,
+      width: 320,
+      height: 200,
+    };
+    const chair = {
+      id: 'chair',
+      type: 'shape',
+      shape: 'chair',
+      x: 90,
+      y: 200,
+      width: 64,
+      height: 72,
+    };
+    const mount = () => {
+      const box = document.createElement('div');
+      box.setAttribute('data-element-id', 'screen');
+      const main = document.createElement('button');
+      main.setAttribute('data-piece-main', '');
+      const onMain = vi.fn();
+      main.addEventListener('click', onMain);
+      box.appendChild(main);
+      document.body.appendChild(box);
+      return { onMain, done: () => box.remove() };
+    };
+
+    it('opens the Screen when the press meets its model, rather than walking to the chair', () => {
+      setReal3DPicker(() => ({ id: 'screen', point: { x: 120, y: 240 }, z: 70 }));
+      const { onMain, done } = mount();
+      const { press, walkTo } = avatarSetup([], { elements: [screen, chair] });
+      press('mouse');
+      expect(onMain).toHaveBeenCalledTimes(1);
+      expect(walkTo).not.toHaveBeenCalled();
+      done();
+    });
+
+    it('walks to the chair when the press meets no model, only the floor its box covers', () => {
+      setReal3DPicker(() => ({ id: 'room', point: { x: 120, y: 240 } }));
+      const { onMain, done } = mount();
+      const { press, walkTo } = avatarSetup([], { elements: [screen, chair] });
+      press('mouse');
+      expect(onMain).not.toHaveBeenCalled();
+      expect(walkTo).toHaveBeenCalledWith({ x: 120, y: 240 });
+      done();
+    });
+  });
 
   it('opens a piece with no main action right now (an idle Screen) in the reader, never walking', () => {
     const onReadElement = vi.fn();

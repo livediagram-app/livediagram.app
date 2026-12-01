@@ -37,9 +37,8 @@ import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { useCallback, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { DockAnchor, DockPanel } from '@/hooks/canvas/useDockPopovers';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
-import { useMediaQuery } from '@liveworkspace/ui';
 import { WalkStick } from './walk-stick/WalkStick';
-import { walkStickShown } from './walk-stick/walk-stick-place';
+import { walkStickCorner } from './walk-stick/walk-stick-place';
 import { useRenameCurrentRequest } from '@liveworkspace/workbench/hooks/editor/useRenameCurrentRequest';
 import { useCanvasChromePanels } from './useCanvasChromePanels';
 import { SpaceSettingsButton, spaceSettingsButtonShown } from './SpaceSettingsButton';
@@ -275,12 +274,11 @@ export function CanvasChrome(props: CanvasChromeProps) {
       />
     ) : null;
 
-  // The touch walk stick (docs/specs/008-canvas/avatar-mode.md "Walking"): on a coarse pointer (a phone or a tablet,
-  // whatever its width) while the avatar palette shows, so never in an embed, over Start a Space or while editing.
-  const coarse = useMediaQuery('(pointer: coarse)');
-  const walkStick = walkStickShown({ coarse, avatarStripShown: callDockShown }) ? (
-    <WalkStick rowRef={clusterRef} />
-  ) : null;
+  // The walk stick (docs/specs/008-canvas/avatar-mode.md "Walking"): on every device while the avatar palette shows,
+  // so never in an embed, over Start a Space or while editing (Work Tracker 1560). One of the cluster's buttons: just
+  // left of a desktop's view dial, or a phone's corner, where Turn and Fit step aside while walking (Work Tracker 1561).
+  const corner = walkStickCorner({ phone: isMobile, walking, avatarStripShown: callDockShown });
+  const walkStick = corner.stick ? <WalkStick /> : null;
 
   const undoRedo =
     !chromeAway && !readOnly && !walking ? (
@@ -388,8 +386,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
         <EditWalkStrip>{editWalk}</EditWalkStrip>
       ) : null}
 
-      {walkStick}
-
       {/* Bottom-right cluster. Order, left to right: the Undo / Redo
           strip, then the Zoom controls. The buttons open their panels as popovers
           above them (docs/specs/007-editor/editor-app.md). */}
@@ -426,22 +422,28 @@ export function CanvasChrome(props: CanvasChromeProps) {
               navigator and zoom control, not below it"). */}
           {isMobile ? spaceSettingsButton : null}
           {isMobile ? undoRedo : null}
-          {/* A phone's Turn Left and Turn Right (docs/specs/008-canvas/3d-view.md "Turning the camera"). */}
-          {isMobile ? <Space3DTurnButtons /> : null}
+          {/* A phone's Turn Left and Turn Right (docs/specs/008-canvas/3d-view.md "Turning the camera") and its Fit,
+              while editing; walking, the walk stick takes the corner in their place. */}
+          {corner.phoneTurnAndFit ? <Space3DTurnButtons /> : null}
           {/* On a desktop the zoom is the view dial, standing over the row's right end (3d-view.md "The view
-              dial"); a phone keeps the row's zoom. */}
+              dial"), the walk stick just left of it while walking; a phone keeps the row's zoom. */}
           {isMobile ? (
-            <ViewZoomControls
-              onZoomIn={handleZoomIn}
-              onZoomOut={handleZoomOut}
-              onSetZoom={handleSetZoom}
-              onFitToScreen={onFitToScreen}
-              pinchOnly
-            />
+            corner.phoneTurnAndFit ? (
+              <ViewZoomControls
+                onZoomIn={handleZoomIn}
+                onZoomOut={handleZoomOut}
+                onSetZoom={handleSetZoom}
+                onFitToScreen={onFitToScreen}
+                pinchOnly
+              />
+            ) : (
+              walkStick
+            )
           ) : (
             <div className="flex items-end gap-2">
               {spaceSettingsButton}
               {undoRedo}
+              {walkStick}
               <ViewDialReader
                 onZoomIn={handleZoomIn}
                 onZoomOut={handleZoomOut}

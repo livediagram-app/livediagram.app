@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import type { Element } from '@livehuddle/document';
-import { elementAt, onPaintedText, walkPressCounts } from './avatar-press-target';
+import { elementAt, onPaintedText, walkPressCounts, walkPressTarget } from './avatar-press-target';
 
 const el = (id: string, over: Record<string, unknown> = {}) =>
   ({
@@ -91,5 +91,29 @@ describe('walkPressCounts', () => {
   it('counts a hung piece where the press meets its model, and any standing piece', () => {
     expect(walkPressCounts('board', 'board', hung)).toBe(true);
     expect(walkPressCounts('desk', null, hung)).toBe(true);
+  });
+});
+
+// Work Tracker 1559 (docs/specs/008-canvas/3d-view.md "Editing in 3D": the model the press meets wins): a Large Screen
+// on its stand, its 320 x 200 box reaching over the floor in front of it, with a chair and a rug drawn above it there.
+describe('walkPressTarget', () => {
+  const screen = el('screen', { shape: 'screen', variant: 'large', width: 320, height: 200 });
+  const chair = el('chair', { shape: 'chair', x: 100, y: 120, width: 64, height: 72 });
+  const rug = el('rug', { shape: 'rug', x: 0, y: 100, width: 320, height: 160 });
+  const board = [screen, rug, chair];
+  const all = () => true;
+
+  it('gives the press to the model it met, whatever is drawn above it', () => {
+    expect(walkPressTarget(board, { x: 130, y: 150 }, 'screen', all)?.id).toBe('screen');
+  });
+
+  it('falls back to the topmost box when it met no model', () => {
+    expect(walkPressTarget(board, { x: 130, y: 150 }, null, all)?.id).toBe('chair');
+    expect(walkPressTarget(board, { x: 250, y: 150 }, null, all)?.id).toBe('rug');
+  });
+
+  it('falls back too when the model met is not on the board, and never hits an arrow', () => {
+    expect(walkPressTarget(board, { x: 130, y: 150 }, 'gone', all)?.id).toBe('chair');
+    expect(walkPressTarget([el('a', { type: 'arrow' })], { x: 0, y: 0 }, 'a', all)).toBeNull();
   });
 });

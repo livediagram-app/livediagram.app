@@ -103,7 +103,14 @@ A flat wall screen: a dark panel in a thin bezel, a small status light on its lo
   - a video opens a large player over the canvas (at most 1280 px wide, 16:9, never more than 90% of the window),
     with the video's name and a **Close** button in a bar above it; Escape or the backdrop closes it. The player
     mounts only then, on the provider's embed origin (youtube-nocookie.com for YouTube).
-  - The idle face is not pressable.
+  - The idle face is not pressable. In Edit a click on an idle Screen selects it and nothing opens: its source is
+    chosen from its Screen section ([Choosing what it shows](#choosing-what-it-shows)). Walking, a press on it opens
+    it in the reader, as a press on any piece with nothing to press right now does
+    ([Avatar mode](../008-canvas/avatar-mode.md) "Clicking a piece").
+  - **Every size presses the same** (Work Tracker 1559): in the 3D view a Large or Cinema Screen stands on the floor
+    on its stand, its box reaching far into the room, and a press on its model opens it even where a chair, a rug or
+    a desk drawn above it covers that floor; in Edit a click on its model opens it as well as selecting it
+    ([3D view](../008-canvas/3d-view.md#editing-in-3d)).
 - **The same for everyone in the room.** The source is the element's own fields, so a new choice reaches everyone
   with the Space open at once, as any edit does, and each of them sees it with their own access. A video still plays
   for whoever opens it, from the start, on their own screen; play and pause synced across the room is a follow-up
