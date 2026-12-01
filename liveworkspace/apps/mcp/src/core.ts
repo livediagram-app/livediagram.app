@@ -360,6 +360,23 @@ function errorText(result: ToolResult): string {
   return result.content.find((c) => c.type === 'text')?.text ?? 'failed';
 }
 
+// An app's Trash narrowed as find_items narrows a library: list_trash takes no query or limit, so the words (each in
+// the name, case aside) and a limit asked for are applied here, or the whole Trash came back whatever was asked.
+function inTrash(
+  items: Record<string, unknown>[],
+  query: unknown,
+  limit: number | undefined,
+): Record<string, unknown>[] {
+  const words = typeof query === 'string' ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const found = words.length
+    ? items.filter((item) => {
+        const name = typeof item.name === 'string' ? item.name.toLowerCase() : '';
+        return words.every((word) => name.includes(word));
+      })
+    : items;
+  return limit ? found.slice(0, limit) : found;
+}
+
 async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promise<ToolResult> {
   const kind = typeof args.kind === 'string' ? args.kind : null;
   const only = kind ? allowedSpec(ctx, appOfKind(kind)) : null;
@@ -381,7 +398,8 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
                 ...(limit ? { limit } : {}),
               });
         if (result.isError) return { spec, error: errorText(result) };
-        return { spec, items: withRefs(spec, result) };
+        const found = withRefs(spec, result);
+        return { spec, items: where === 'trash' ? inTrash(found, args.query, limit) : found };
       } catch (err) {
         if (err instanceof TokenRefused) throw err;
         return { spec, error: err instanceof Error ? err.message : 'failed' };

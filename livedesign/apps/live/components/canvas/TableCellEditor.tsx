@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   isTabularClipboard,
   parseClipboardTableText,
@@ -88,6 +89,9 @@ export function TableCellEditor({
         setEditing(null);
       }}
       onKeyDown={(e) => {
+        // A key an input method is composing with (Enter picks the word, Escape drops it) is the input method's, never
+        // the cell's: Enter there committed the raw reading and moved down (design-principles.md).
+        if (isComposingKey(e)) return;
         if (e.key === 'Escape') {
           // Escape keeps what was typed, as on every canvas label (canvas-and-palette.md "Labels").
           e.preventDefault();

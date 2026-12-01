@@ -98,6 +98,37 @@ describe('the page threads store', () => {
     expect(store.entryOf('kb', 'p1').threads[0]!.comments).toHaveLength(1);
   });
 
+  // A refusal takes back only its own change: what the room brought in while it waited stays.
+  it('keeps a teammate’s thread and reply that arrived while a refused change waited', async () => {
+    const refusals: ((err: Error) => void)[] = [];
+    const change = vi.fn(() => new Promise<never>((_, refuse) => refusals.push(refuse)));
+    const store = createPageThreadsStore({
+      list: async () => [thread('t1', 10), thread('t2', 20)],
+      change,
+    });
+    await store.load(WHO, 'kb', 'p1');
+    const reply = store.change(
+      WHO,
+      'kb',
+      'p1',
+      { op: 'reply', thread: 't1', text: 'Mine' },
+      AUTHOR,
+      30,
+    );
+    const start = store.change(WHO, 'kb', 'p1', { op: 'start', text: 'New' }, AUTHOR, 31);
+    const resolve = store.change(WHO, 'kb', 'p1', { op: 'resolve', thread: 't2' }, AUTHOR, 32);
+    // While they wait, a teammate starts a thread, and replies on t2 (the room's copy, without the resolve).
+    store.receive('kb', { kind: 'page-thread', tabId: 'p1', thread: thread('t3', 40) });
+    const theirs = thread('t2', 20, { comments: [comment('t2-c1', 20), comment('t2-c2', 41)] });
+    store.receive('kb', { kind: 'page-thread', tabId: 'p1', thread: theirs });
+    for (const refuse of refusals) refuse(new ApiError('change', 403, 'forbidden'));
+    await Promise.allSettled([reply, start, resolve]);
+    const threads = store.entryOf('kb', 'p1').threads;
+    expect(threads.map((t) => t.id)).toEqual(['t1', 't2', 't3']);
+    expect(threads[0]!.comments).toHaveLength(1);
+    expect(threads[1]).toBe(theirs);
+  });
+
   it('drops a thread whose last comment the api removed', async () => {
     const store = createPageThreadsStore({
       list: async () => [thread('t1', 10)],

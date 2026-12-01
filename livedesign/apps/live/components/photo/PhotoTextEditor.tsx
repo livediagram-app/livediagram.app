@@ -5,6 +5,7 @@
 // caret and the selection over it. Escape, Ctrl/Cmd+Enter or a press outside ends the edit (one edit
 // for the whole typing); an empty text layer is removed as it ends.
 import { useEffect, useRef, useState } from 'react';
+import { isComposingKey } from '@liveworkspace/ui';
 import { resolveFontStack } from '@livedesign/design';
 import type { PhotoTextEdit } from '@/hooks/editor/usePhotoEditor';
 import type { PhotoSession } from '@/lib/photo-editor/session';
@@ -75,6 +76,8 @@ export function PhotoTextEditor({
       }}
       onKeyDown={(e) => {
         e.stopPropagation();
+        // An input method's Escape drops its word, and its Enter picks one (design-principles.md): never the end.
+        if (isComposingKey(e)) return;
         if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) {
           e.preventDefault();
           end();

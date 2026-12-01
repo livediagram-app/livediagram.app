@@ -4,6 +4,7 @@
 // (on the title, or on the header's empty space) turns it into a text field, its text selected, for someone who
 // may edit. Enter or leaving it saves the trimmed name (an empty one changes nothing); Escape puts it back.
 import { useEffect, useRef, useState } from 'react';
+import { isComposingKey } from '@liveworkspace/ui';
 import type { PlanPalette } from './plan-palette';
 import { IN_BOX_TITLE_CLASS } from './menu-name-slot';
 import { PLAN_HEADING_STYLE } from '@/lib/plan-font';
@@ -108,6 +109,8 @@ function BoardTitleField({
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={(e) => {
         e.stopPropagation();
+        // An input method's Enter and Escape pick or drop its word (design-principles.md), never the title's.
+        if (isComposingKey(e)) return;
         if (e.key === 'Enter') finish(true);
         else if (e.key === 'Escape') finish(false);
       }}

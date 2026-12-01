@@ -253,7 +253,9 @@ last word (`plan:board:kanban` is `kanban`); `modes`, the mode the item's app la
 (`summary.mode`, livediagram's `diagram`, `draw` or `workshop`; an item that never pushed a summary has none and
 matches no mode), each value matching `INTENT_WORD`; and `space`, `mine`, `shared` (reached through a link) or
 `team:<id>` of a joined team (403 otherwise). A filter's values are a comma list of at most 8, combined with or;
-filters combine with and. Anything else is 400 `invalid_query`.
+filters combine with and. Anything else is 400 `invalid_query`. What a person types is never refused for its
+length: `@liveworkspace/index-client` asks for its first 16 distinct words in at most 200 characters
+(`indexSearchText`), so a pasted sentence or long title narrows by its first words (the rest only narrowed further).
 
 **A create that resumes.** An editor makes a new item in two steps under ids it minted: `POST /items` here, then
 the content in its own api with the grant that answered. When the second step fails, the editor's Retry sends the
