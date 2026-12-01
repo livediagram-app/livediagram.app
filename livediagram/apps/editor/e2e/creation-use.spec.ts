@@ -32,6 +32,7 @@ async function importBoards(page: Page, boards: 1 | 2): Promise<void> {
 }
 
 // Home's opened documents: Most Used's rows, and the Continue and Recent cards that say Opened (`data-activity`).
+// Names match exactly: Continue's button is a second link, "Continue <name>".
 const homeOpened = (page: Page) =>
   page.locator('[data-home-section="most-used"] [data-item-card], [data-activity="opened"]');
 const homeMade = (page: Page) => page.locator('[data-activity="made"]');
@@ -74,7 +75,7 @@ test('a board imported on its own is in Home’s Most Used or Recent without bei
   await fillNew(page, owner);
 
   await page.goto('/explorer/home');
-  const tile = homeOpened(page).getByRole('link', { name: SINGLE_BOARD });
+  const tile = homeOpened(page).getByRole('link', { name: SINGLE_BOARD, exact: true });
   await expect(tile).toBeVisible();
   await expect(homeOpened(page)).toHaveCount(1);
   await page.screenshot({ path: test.info().outputPath('single-import-home-desktop.png') });
@@ -112,7 +113,11 @@ test('a two-board import marks neither used: Most Used and Recent stay away, All
   await expect(page).toHaveURL(/\/document\//);
   await expect(page.getByText(SINGLE_BOARD).first()).toBeVisible();
   await page.goto('/explorer/home');
-  await expect(homeOpened(page).getByRole('link', { name: SINGLE_BOARD })).toBeVisible();
-  await expect(homeOpened(page).getByRole('link', { name: UNTITLED_BOARD })).toHaveCount(0);
+  await expect(
+    homeOpened(page).getByRole('link', { name: SINGLE_BOARD, exact: true }),
+  ).toBeVisible();
+  await expect(
+    homeOpened(page).getByRole('link', { name: UNTITLED_BOARD, exact: true }),
+  ).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });

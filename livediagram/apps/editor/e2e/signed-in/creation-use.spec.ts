@@ -68,6 +68,7 @@ async function fillNew(page: Page, headers: Record<string, string>): Promise<voi
 }
 
 // Home's opened documents: Most Used's rows, and the Continue and Recent cards that say Opened (`data-activity`).
+// Names match exactly: Continue's button is a second link, "Continue <name>".
 const homeOpened = (page: Page) =>
   page.locator('[data-home-section="most-used"] [data-item-card], [data-activity="opened"]');
 const homeMade = (page: Page) => page.locator('[data-activity="made"]');
@@ -82,10 +83,14 @@ test('an API client’s document is in Home’s Most Used or Recent unless it sa
   await fillNew(page, headers);
 
   await page.goto('/explorer/home');
-  await expect(homeOpened(page).getByRole('link', { name: 'Made by a script' })).toBeVisible({
+  await expect(
+    homeOpened(page).getByRole('link', { name: 'Made by a script', exact: true }),
+  ).toBeVisible({
     timeout: 30_000,
   });
-  await expect(homeOpened(page).getByRole('link', { name: 'One of a batch' })).toHaveCount(0);
+  await expect(
+    homeOpened(page).getByRole('link', { name: 'One of a batch', exact: true }),
+  ).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });
 
@@ -106,7 +111,9 @@ test('signed in, a single imported board is in Home’s Most Used or Recent; a t
   await fillNew(page, headers);
   await page.goto('/explorer/home');
   await expect(homeOpened(page)).toHaveCount(1);
-  await expect(homeOpened(page).getByRole('link', { name: 'Sprint board' })).toBeVisible();
+  await expect(
+    homeOpened(page).getByRole('link', { name: 'Sprint board', exact: true }),
+  ).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('signed-in-import-home.png') });
   expectNoPageErrors(pageErrors);
 });
