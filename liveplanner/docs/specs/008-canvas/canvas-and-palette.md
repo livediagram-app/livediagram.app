@@ -806,6 +806,14 @@ The popover is portal-rendered (it escapes the canvas transform), anchored to th
 
 Comment mutations bypass the [undo/redo history](#undo--redo) (so typing a comment then Ctrl+Z doesn't unexpectedly wipe it). They update the present tab list directly via the history hook's `tick` setter. Deleting the last comment removes the `commentThread` field entirely so the element type stays slim.
 
+A session that may comment but not edit (a Participant) has no autosave, so its comment changes go through the comment
+endpoints. A change the server refuses goes back on screen (`useEditorComments`): a refused resolve or reopen puts the
+thread back, a refused comment is taken off again with `[comments] comment not saved`, and a refused delete puts the
+comment back in its place (ahead of the one that followed it, the thread as resolved as it was) with
+`[comments] comment delete not saved`, so nothing reads as posted, or as gone, that nobody else sees that way. Each
+change names the tab active when it was made, so an answer that lands after a tab switch reaches the comment's own
+tab. A comment's mentions count once it is kept: at once for an Editor, once the server took it for a Participant.
+
 ### On Sheet cells
 
 A Sheet element also carries a thread per cell (`cellComments`, [Cell comments](../029-sheets/sheet.md#cell-comments)): the same comment values, popover, who-may rules, author redaction, deltas (naming the cell) and undo rules, opened from the cell rather than the element.
