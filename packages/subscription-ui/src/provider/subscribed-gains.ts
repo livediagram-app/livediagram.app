@@ -28,7 +28,7 @@ export function subscribedGains(tier: PaidTier): readonly Gain[] {
     },
     {
       key: 'room',
-      lead: `${amount(tier, 'aiCreditsPerMonth')} AI credits ${perMember ? 'a member' : 'a month'}, ${amount(tier, 'imageStorageBytes')} of images`,
+      lead: `${amount(tier, 'aiCreditsPerMonth')} AI credits ${perMember ? 'a member' : 'a month'}, ${amount(tier, 'imageStorageBytes')} of images${perMember ? ' a member' : ''}`,
       rest: ', and every version and snapshot kept.',
     },
   ];

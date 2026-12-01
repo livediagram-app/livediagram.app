@@ -3,6 +3,7 @@
 // reader's locale.
 import {
   formatAmount,
+  isPerMemberLimit,
   limitRow,
   TIER_LIMITS,
   TIER_NAMES,
@@ -113,7 +114,10 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
   };
   const before = (key: LimitKey): string => {
     const value = TIER_LIMITS[had][key];
-    return typeof value === 'number' ? formatAmount(limitRow(key), value) : '';
+    if (typeof value !== 'number') return '';
+    // A team's pooled figure is for one member: its seats multiplied it.
+    const amount = formatAmount(limitRow(key), value);
+    return had === 'team' && isPerMemberLimit(key) ? `${amount} a member` : amount;
   };
   const stored = summary.usage.imageStorageBytes?.used ?? 0;
   const room = summary.limits.imageStorageBytes;
