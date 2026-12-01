@@ -25,6 +25,7 @@
 import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { useEffect, useRef, type RefObject } from 'react';
 import {
+  containerContents,
   isBoxed,
   rebindArrowAnchorsAfterMove,
   withAttached,
@@ -81,9 +82,12 @@ export function useNudgeSelection(deps: NudgeDeps): (dx: number, dy: number) => 
     const locked = new Set(
       deps.activeTab.elements.filter((el) => el.locked === true).map((el) => el.id),
     );
-    // A host carries its badges and step numbers (docs/specs/009-elements/badge.md).
-    const carried = withAttached(deps.activeTab.elements, picked);
-    const ids = locked.size > 0 ? new Set([...carried].filter((id) => !locked.has(id))) : carried;
+    const unlocked = (set: ReadonlySet<string>) =>
+      locked.size === 0 ? set : new Set([...set].filter((id) => !locked.has(id)));
+    // What a drag-move carries, a nudge carries too (useBoxedDragHandlers): a frame what it holds
+    // (`containerContents`), and a host its badges and step numbers (docs/specs/009-elements/badge.md).
+    const els = deps.activeTab.elements;
+    const ids = unlocked(withAttached(els, containerContents(els, unlocked(picked))));
     if (ids.size === 0) return;
     // Open a coalescing burst on the first press: checkpoint so undo
     // returns to the pre-nudge state, then only tick until idle.
