@@ -1,5 +1,5 @@
 // Search-result computation for the global SearchPanel (docs/specs/008-canvas/canvas-and-palette.md "Search
-// panel"). Pure function so the matcher (case-insensitive substring), the cap rules (8 per section, 12 elements
+// panel"). Pure function so the matcher (every word, case ignored), the cap rules (8 per section, 12 elements
 // total), the section ordering (the editor's own files, shared, folders, teams, every app, tabs, the editor's own
 // tab groups, elements, actions, palette, settings, help), and the label extraction (blank labels skipped, a table
 // found by its cells where the editor asks) can be reasoned about without rendering React or mocking a DOM.
@@ -30,8 +30,9 @@ import type {
 } from './types';
 
 // Every word typed is found somewhere in the fields, case ignored: "export png" finds Export… (named Export, its
-// keywords saying png), as a start's template search does (docs/specs/008-canvas/canvas-and-palette.md "Search
-// panel"). One word reads as `matches` on any field.
+// keywords saying png), as a start's template search does, and "road map" finds "Map of the road", as the index's
+// Every App group does (docs/specs/008-canvas/canvas-and-palette.md "Search panel"). One word reads as `matches` on
+// any field.
 function matchesEveryWord(q: string, ...fields: string[]): boolean {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length <= 1) return fields.some((f) => matches(q.trim(), f));
@@ -121,7 +122,7 @@ export function buildEditorSearchResults<
   const groups: (EditorSearchGroup<GK, Item> | X)[] = [];
 
   const libraryMatches = library
-    .filter((d) => matches(q, d.name || untitled))
+    .filter((d) => matchesEveryWord(q, d.name || untitled))
     .slice(0, LIBRARY_LIMIT);
   if (libraryMatches.length > 0) {
     groups.push({
@@ -137,7 +138,7 @@ export function buildEditorSearchResults<
   }
 
   const sharedMatches = (shared ?? [])
-    .filter((s) => matches(q, s.name || untitled))
+    .filter((s) => matchesEveryWord(q, s.name || untitled))
     .slice(0, SHARED_LIMIT);
   if (sharedMatches.length > 0) {
     groups.push({
@@ -154,7 +155,7 @@ export function buildEditorSearchResults<
 
   // "My Work": the personal folder tree only (team folders live under Teams below, so this group's label honestly
   // means "yours").
-  const folderMatches = folders.filter((f) => matches(q, f.name)).slice(0, FOLDER_LIMIT);
+  const folderMatches = folders.filter((f) => matchesEveryWord(q, f.name)).slice(0, FOLDER_LIMIT);
   if (folderMatches.length > 0) {
     groups.push({
       key: 'folders',
@@ -169,12 +170,12 @@ export function buildEditorSearchResults<
 
   // "Teams": the teams themselves, then their folders and files: everything team-scoped in one place, each list
   // capped separately so one kind can't crowd out the others.
-  const teamMatches = (teams ?? []).filter((t) => matches(q, t.name)).slice(0, TEAM_LIMIT);
+  const teamMatches = (teams ?? []).filter((t) => matchesEveryWord(q, t.name)).slice(0, TEAM_LIMIT);
   const teamFolderMatches = (teamFolders ?? [])
-    .filter((f) => matches(q, f.path) || matches(q, f.teamName))
+    .filter((f) => matchesEveryWord(q, f.path, f.teamName))
     .slice(0, FOLDER_LIMIT);
   const teamLibraryMatches = (teamLibrary ?? [])
-    .filter((d) => matches(q, d.name || untitled) || matches(q, d.teamName))
+    .filter((d) => matchesEveryWord(q, d.name || untitled, d.teamName))
     .slice(0, LIBRARY_LIMIT);
   if (teamMatches.length + teamFolderMatches.length + teamLibraryMatches.length > 0) {
     groups.push({
@@ -215,7 +216,7 @@ export function buildEditorSearchResults<
   }
 
   if (tabs && tabs.length > 0) {
-    const tabMatches = tabs.filter((t) => matches(q, t.name)).slice(0, TAB_LIMIT);
+    const tabMatches = tabs.filter((t) => matchesEveryWord(q, t.name)).slice(0, TAB_LIMIT);
     if (tabMatches.length > 0) {
       groups.push({
         key: 'tabs',
