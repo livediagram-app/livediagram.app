@@ -25,9 +25,14 @@ const TABS: LiveTab[] = [
   { id: 't2', name: 'Pricing' },
   { id: 't3', name: 'Appendix' },
 ];
+let tabsReady = true;
 vi.mock('./live-embed-tabs', () => ({
   useLiveItemTabs: (_item: unknown, open: boolean) =>
-    open ? { state: 'ready', tabs: TABS, retry: () => {} } : { state: 'idle', retry: () => {} },
+    !open
+      ? { state: 'idle', retry: () => {} }
+      : tabsReady
+        ? { state: 'ready', tabs: TABS, retry: () => {} }
+        : { state: 'loading', retry: () => {} },
 }));
 
 const { LiveEmbedView } = await import('./LiveEmbedView');
@@ -41,6 +46,7 @@ const live = (tab: LiveTab | null): LiveEmbedFrame => ({
 });
 
 beforeEach(() => {
+  tabsReady = true;
   frame = live({ id: 't2', name: 'Pricing' });
   asked = [];
 });
@@ -120,5 +126,52 @@ describe('anyone else', () => {
   it('says a knowledgebase’s are pages', () => {
     view({ liveItem: { app: 'liveknowledge', itemId: 'k1' }, canChoose: false });
     expect(screen.getByRole('button', { name: 'Show page: Pricing' })).toBeTruthy();
+  });
+});
+
+describe('the menu', () => {
+  it('stays an Editor’s while the frame reloads after a change', () => {
+    frame = { state: 'loading' };
+    view({ onKeepTab: vi.fn() });
+    expect(screen.getByRole('button', { name: 'Show tab: Pricing' })).toBeTruthy();
+  });
+
+  it('never opens again by itself after a reader’s frame reloads under it', () => {
+    const { rerender } = view({ canChoose: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Show tab: Pricing' }));
+    expect(screen.getByRole('menuitemradio', { name: 'Pitch' })).toBeTruthy();
+    const props = {
+      liveItem: ITEM,
+      liveName: 'Launch deck',
+      livePoster: undefined,
+      liveTab: { id: 't2', name: 'Pricing' },
+      hostName: 'livediagram',
+      canChoose: false,
+    } as const;
+    frame = { state: 'loading' };
+    rerender(<LiveEmbedView {...props} />);
+    expect(screen.queryByRole('menuitemradio')).toBeNull();
+    frame = live({ id: 't2', name: 'Pricing' });
+    rerender(<LiveEmbedView {...props} />);
+    expect(screen.queryByRole('menuitemradio')).toBeNull();
+  });
+
+  it('moves focus to the tab shown once the tabs arrive', () => {
+    tabsReady = false;
+    const { rerender } = view({ onKeepTab: vi.fn() });
+    fireEvent.click(screen.getByRole('button', { name: 'Show tab: Pricing' }));
+    tabsReady = true;
+    rerender(
+      <LiveEmbedView
+        liveItem={ITEM}
+        liveName="Launch deck"
+        livePoster={undefined}
+        liveTab={{ id: 't2', name: 'Pricing' }}
+        hostName="livediagram"
+        canChoose
+        onKeepTab={vi.fn()}
+      />,
+    );
+    expect(document.activeElement?.textContent).toBe('Pricing');
   });
 });

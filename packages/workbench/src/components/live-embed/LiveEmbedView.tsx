@@ -143,7 +143,9 @@ export function LiveEmbedView({
                 kept={liveTab ?? null}
                 fixed={fixed}
                 removed={removed && canChoose && !!onKeepTab}
-                onKeep={canChoose && live ? onKeepTab : undefined}
+                // An Editor keeps a tab whatever the frame is doing (a reload after a change included), so an open
+                // menu stays theirs; only moving one's own frame waits for it.
+                onKeep={canChoose ? onKeepTab : undefined}
                 onMove={
                   live && !fixed && !(canChoose && onKeepTab)
                     ? (tab) => setOwn({ kept: keptKey, tab })

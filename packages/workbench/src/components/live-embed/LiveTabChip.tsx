@@ -70,6 +70,12 @@ export function LiveTabChip({
   const { open, close, toggle, initialFocus, trigger, onTriggerKeyDown, setTrigger } =
     useMenuButton();
   const interactive = !!onKeep || !!onMove;
+  // A chip that stops being a menu (a reader's frame reloading) closes it, so it never opens again by itself.
+  const [wasInteractive, setWasInteractive] = useState(interactive);
+  if (wasInteractive !== interactive) {
+    setWasInteractive(interactive);
+    if (!interactive) close();
+  }
   const name = shown?.name.trim() || kept?.name.trim() || '';
   const label = removed ? words.removed(tabWord) : name;
   if (!label && !interactive) return null;
@@ -168,6 +174,14 @@ function TabMenu({
     else if (tab && onMove) onMove(tab);
   };
   const checkedId = shown?.id ?? kept?.id ?? null;
+  // The menu opens before its tabs arrive, so its first focus lands on what is there (Whole file); once they do, the
+  // tab shown takes it, as a menu opens on its checked row.
+  const ready = tabs.state === 'ready';
+  useEffect(() => {
+    const node = root.current;
+    if (!ready || !node || !node.contains(document.activeElement)) return;
+    node.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]')?.focus();
+  }, [ready]);
 
   return (
     <Portal>
