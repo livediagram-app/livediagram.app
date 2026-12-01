@@ -977,6 +977,14 @@ describe('chrome the canvas draws on a box', () => {
 // A bow can swing well outside the boxes it joins; the export used to size
 // itself to the boxes and free arrow ends only, clipping the curve and its label.
 describe('contentBounds', () => {
+  it('takes a turned box by its drawn corners, so the picture does not cut it off', () => {
+    // 300 x 40 at the origin, turned a quarter: drawn from y -130 to 170 about its centre (150, 20).
+    const b = contentBounds([shape('a', { x: 0, y: 0, width: 300, height: 40, rotation: 90 })]);
+    expect(b.y).toBeCloseTo(-130);
+    expect(b.h).toBeCloseTo(300);
+    expect(b.w).toBeCloseTo(40);
+  });
+
   it('includes the drawn route of a bowed arrow', () => {
     const els = [
       shape('a', { y: 200 }),

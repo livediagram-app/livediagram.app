@@ -271,6 +271,8 @@ export function useEditorPersistence(
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
+    setProjectName,
+    lastSavedNameRef,
   });
   // Agent changesets relayed through the room (docs/specs/024-agents/agent-changesets.md "In the
   // editor"): applied, outlined, toasted. See useChangesetFeed.

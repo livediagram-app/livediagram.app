@@ -515,6 +515,14 @@ describe('chrome the canvas draws on a box', () => {
 // A stored arrow (docs/specs/002-project-scope/blueprints/element-engine.md D21) draws a line and a 160 by 96 card
 // on its middle; the export sizes itself to both.
 describe('contentBounds', () => {
+  it('takes a turned box by its drawn corners, so the picture does not cut it off', () => {
+    // 300 x 40 at the origin, turned a quarter: drawn from y -130 to 170 about its centre (150, 20).
+    const b = contentBounds([shape('a', { x: 0, y: 0, width: 300, height: 40, rotation: 90 })]);
+    expect(b.y).toBeCloseTo(-130);
+    expect(b.h).toBeCloseTo(300);
+    expect(b.w).toBeCloseTo(40);
+  });
+
   it('includes a stored arrow’s line and its placeholder card', () => {
     const els = [
       shape('a', { x: 0, y: 0, width: 10, height: 10 }),

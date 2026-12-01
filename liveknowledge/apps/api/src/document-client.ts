@@ -27,6 +27,8 @@ import type {
   ShareAnswer,
   ShareMessage,
   SharedTabCopy,
+  PutAwayRefusal,
+  StandingGrant,
 } from '@liveworkspace/index-app';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
@@ -105,6 +107,8 @@ type DocumentRoomClient = {
   // Where the document stands at the index (@liveworkspace/automations/room standing.ts): put away, its rules run
   // nothing.
   takeStanding(standing: ItemStanding): Promise<void>;
+  // Whether the room refuses a grant as put away (Work Tracker 1323): the room-ticket door asks.
+  standingRefusal(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   // A Sheet a linked chart reads changed (the index's source-changed door): the room tells every open session.
   sourceChanged(change: SourceChange): Promise<void>;
   // A source this knowledgebase reads changed or went (knowledge/source-work.ts takeSourceChange).
@@ -154,6 +158,7 @@ export function documentRoom(
     knowledgeSend: (call, grant) => room.knowledgeSend(documentId, call, grant),
     emailOptOut: (token) => room.emailOptOut(documentId, token),
     takeStanding: (standing) => room.takeStanding(documentId, standing),
+    standingRefusal: (grant) => room.takeGrantStanding(grant),
     sourceChanged: (change) => room.sourceChanged(documentId, change),
     knowledgeSourceChanged: (change) => room.knowledgeSourceChanged(documentId, change),
     anonymise: (personId, guestIds = []) => room.anonymise(documentId, personId, guestIds),
@@ -207,6 +212,7 @@ type DocumentRoomRpc = {
   ): Promise<KnowledgeSendDoorAnswer>;
   emailOptOut(documentId: string, token: string): Promise<boolean>;
   takeStanding(documentId: string, standing: ItemStanding): Promise<void>;
+  takeGrantStanding(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   sourceChanged(documentId: string, change: SourceChange): Promise<void>;
   knowledgeSourceChanged(documentId: string, change: KnowledgeSourceChange): Promise<void>;
   anonymise(documentId: string, personId: string, guestIds: readonly string[]): Promise<number>;

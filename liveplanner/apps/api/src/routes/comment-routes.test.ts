@@ -262,6 +262,27 @@ describe('delete-own', () => {
     expect((await threadOf('a'))!.comments.map((c) => c.id)).toEqual(['c2']);
     expect((await call({ method: 'DELETE', path: '/tabs/t1/comments/c1' })).status).toBe(404);
   });
+
+  it("lets an API token delete only an agent's comment, never its person's own words", async () => {
+    seed([
+      shape('a', {
+        commentThread: {
+          resolved: false,
+          comments: [
+            comment('byhand', { authorId: 'owner' }),
+            comment('agent', { authorId: 'owner', ai: true }),
+          ],
+        },
+      }),
+    ]);
+    const del = (id: string) =>
+      call({ method: 'DELETE', path: `/tabs/t1/comments/${id}`, token: 'tok_1' });
+    const refused = await del('byhand');
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ error: 'not_ai_comment' });
+    expect((await del('agent')).status).toBe(204);
+    expect((await threadOf('a'))!.comments.map((c) => c.id)).toEqual(['byhand']);
+  });
 });
 
 // docs/specs/013-workspace/history.md: a tab deleted whole takes every comment's words with it,

@@ -393,3 +393,23 @@ describe('R turns the selection', () => {
     expect(onTurnSelection).not.toHaveBeenCalled();
   });
 });
+
+describe('Alt with a plain key (docs/specs/008-canvas/canvas-and-palette.md "Navigate & select")', () => {
+  it('runs no plain-key shortcut and types nothing, but a character Alt composes still types', () => {
+    const { bag, spies } = deps({ selectedId: null });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('w', { code: 'KeyW', altKey: true }).defaultPrevented).toBe(false);
+    expect(press('v', { code: 'KeyV', altKey: true }).defaultPrevented).toBe(false);
+    expect(spies.setCanvasTool).not.toHaveBeenCalled();
+    cleanup();
+
+    const onTypeIntoSelected = vi.fn(() => true);
+    const typed = deps({ onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(typed.bag));
+    press('r', { code: 'KeyR', altKey: true });
+    expect(onTypeIntoSelected).not.toHaveBeenCalled();
+    // A Mac's Option+3 composes £.
+    press('£', { code: 'Digit3', altKey: true });
+    expect(onTypeIntoSelected).toHaveBeenCalledWith('a', '£');
+  });
+});

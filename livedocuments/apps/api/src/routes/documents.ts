@@ -231,24 +231,28 @@ function createRequestOf(body: Record<string, unknown>): ItemCreateRequest | Res
 }
 
 // A document the index knows (the caller holds its grant) that nothing has started yet (a copy, or an item made in
-// the Explorer and opened before its content was written) starts on its first read, as its grant's person's.
-// Null when there is no grant to start it with, or the grant is a link visitor's.
+// the Explorer and opened before its content was written) starts on its first read, as the owner the grant names
+// (the index decides the owner). A grant from before the index named it falls back to its person, unless that person
+// came in through a share link: a visitor, signed in or not, is never recorded as the owner. Null when there is no
+// grant to start it with, or no owner to start it as.
 async function startedDocument(ctx: DocumentRouteContext, id: string): Promise<DocumentDTO | null> {
   const found = await getDocument(ctx.env, id);
   if (found) return found;
   const grant = ctx.grant;
-  if (!grant || grant.item !== id || linkCodeOf(grant.sub)) return null;
+  if (!grant || grant.item !== id) return null;
+  const ownerId = grant.owner ?? (linkCodeOf(grant.sub) || grant.shareCode ? null : grant.sub);
+  if (!ownerId) return null;
   const now = Date.now();
   await initDocument(ctx.env, id, {
     name: 'Untitled',
-    ownerId: grant.sub,
+    ownerId,
     teamId: grant.team,
     source: null,
     savedAt: now,
     createdAt: now,
   });
   console.info('[documents] started on open', { documentId: id });
-  ctx.waitUntil?.(notifyMilestone(ctx.env, grant.sub));
+  if (ownerId === grant.sub) ctx.waitUntil?.(notifyMilestone(ctx.env, ownerId));
   return getDocument(ctx.env, id);
 }
 

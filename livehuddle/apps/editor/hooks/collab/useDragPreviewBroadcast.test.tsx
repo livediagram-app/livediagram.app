@@ -69,6 +69,31 @@ describe('useDragPreviewBroadcast', () => {
     expect(ops(sent).at(-1)).toEqual({ kind: 'drag-preview', tabId: 't', end: true });
   });
 
+  // A collaborator drops a peer's preview after PEER_PREVIEW_EXPIRY_MS (2 s) without a message, so a dragger who
+  // pauses mid-gesture saw their move snap back on everyone else's screen until they let go.
+  it('sends a preview held still again every second, until it ends', () => {
+    const sent = setup();
+    act(() => setLocalPreview('t', [{ ...a, x: 10 }, b, ab], doc));
+    expect(sent).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(DRAG_PREVIEW_RIDE_IDS_MS - 1);
+    });
+    expect(sent).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(ops(sent)).toEqual([ops(sent)[0], ops(sent)[0]]);
+    act(() => {
+      vi.advanceTimersByTime(DRAG_PREVIEW_RIDE_IDS_MS);
+    });
+    expect(sent).toHaveLength(3);
+    act(() => clearLocalPreview());
+    act(() => {
+      vi.advanceTimersByTime(DRAG_PREVIEW_RIDE_IDS_MS * 3);
+    });
+    expect(ops(sent).slice(3)).toEqual([{ kind: 'drag-preview', tabId: 't', end: true }]);
+  });
+
   it('sends nothing for a large gesture that does not only move, nor in a document nobody shares', () => {
     const many = Array.from({ length: DRAG_PREVIEW_MAX_ELEMENTS + 1 }, (_, i) => ({
       ...createSticky(i, 0),
@@ -144,6 +169,21 @@ describe('a very large move', () => {
       vi.advanceTimersByTime(DRAG_PREVIEW_SEND_MS);
     });
     act(() => setLocalPreview('t', moved(1, 1), board));
+    expect(rideOf(ops(sent).at(-1)).ids).toHaveLength(N);
+  });
+
+  it('names the ids when it sends a ride held still again', () => {
+    const sent = setup();
+    act(() => setLocalPreview('t', moved(5, 3), board));
+    act(() => {
+      vi.advanceTimersByTime(DRAG_PREVIEW_SEND_MS);
+    });
+    act(() => setLocalPreview('t', moved(6, 3), board));
+    expect(rideOf(ops(sent).at(-1)).ids).toBeUndefined();
+    act(() => {
+      vi.advanceTimersByTime(DRAG_PREVIEW_RIDE_IDS_MS);
+    });
+    expect(rideOf(ops(sent).at(-1))).toMatchObject({ dx: 6, dy: 3 });
     expect(rideOf(ops(sent).at(-1)).ids).toHaveLength(N);
   });
 

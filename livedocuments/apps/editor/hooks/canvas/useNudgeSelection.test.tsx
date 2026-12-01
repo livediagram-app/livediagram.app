@@ -12,11 +12,7 @@ function shape(id: string, x: number, y: number): Element {
   return { id, type: 'shape', shape: 'square', x, y, width: 100, height: 100 };
 }
 
-function harness(opts: {
-  elements: Element[];
-  selected?: string;
-  multi?: string[];
-}) {
+function harness(opts: { elements: Element[]; selected?: string; multi?: string[] }) {
   let elements = opts.elements;
   const nudge = renderHook(() =>
     useNudgeSelection({
@@ -59,7 +55,7 @@ describe('nudging a locked element', () => {
     const locked = { ...shape('l', 0, 0), locked: true } as Element;
     const h = harness({
       elements: [locked, shape('s', 200, 0)],
-      multi: ['l', 's']
+      multi: ['l', 's'],
     });
     h.press(10, 0);
     expect(h.at('l').x).toBe(0);
@@ -67,5 +63,40 @@ describe('nudging a locked element', () => {
     const alone = harness({ elements: [locked], selected: 'l' });
     alone.press(10, 0);
     expect(alone.at('l').x).toBe(0);
+  });
+});
+
+// docs/specs/008-canvas/canvas-and-palette.md "Keyboard nudging": a frame carries what it holds when it is nudged,
+// as when it is dragged; a locked frame carries nothing.
+describe('nudging a frame', () => {
+  it('carries the elements it holds and leaves the rest', () => {
+    const frame = {
+      ...shape('f', 0, 0),
+      shape: 'frame',
+      width: 400,
+      height: 400,
+    } as unknown as Element;
+    const h = harness({
+      elements: [frame, shape('in', 50, 50), shape('out', 600, 0)],
+      selected: 'f',
+    });
+    h.press(10, 0);
+    expect(h.at('f').x).toBe(10);
+    expect(h.at('in').x).toBe(60);
+    expect(h.at('out').x).toBe(600);
+  });
+
+  it('moves nothing it holds while the frame is locked', () => {
+    const frame = {
+      ...shape('f', 0, 0),
+      shape: 'frame',
+      width: 400,
+      height: 400,
+      locked: true,
+    } as unknown as Element;
+    const h = harness({ elements: [frame, shape('in', 50, 50)], selected: 'f' });
+    h.press(10, 0);
+    expect(h.at('f').x).toBe(0);
+    expect(h.at('in').x).toBe(50);
   });
 });

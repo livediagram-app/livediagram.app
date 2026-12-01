@@ -119,6 +119,8 @@ export function useEditorRoom({
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
+    setDocumentName,
+    lastSavedNameRef,
   });
   // Agent changesets relayed through the room (docs/specs/024-agents/agent-changesets.md "In the
   // editor"): applied, outlined, toasted. See useChangesetFeed.

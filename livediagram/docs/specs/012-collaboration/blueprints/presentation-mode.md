@@ -19,9 +19,12 @@ Transitions) and "Full screen" (refusals logged). The rest of presentation mode 
 
 ### A move
 
-1. `PresentationOverlay` calls `onGo(next)` (keys, clicks, the HUD's buttons, auto-advance, the jump list).
-2. `PresentationHost` resolves the target: for a step (`|next - at| === 1`) it is
-   `clamp(asked ?? at, + step, 0 … runnable.length)`; a jump keeps `next`. It writes `asked`.
+1. `PresentationOverlay` calls `onGo(next, step?)` (keys, clicks, the HUD's buttons, auto-advance, the jump list); a
+   step (Next, Back, a click, auto-advance) names its direction, `1` or `-1`, and a jump (Home, End, the list) none.
+2. `PresentationHost` resolves the target: for a step it is `max(0, (asked ?? at) + step)`, wrapping to `0` at the end
+   with Loop on, and past the end state it leaves the deck (`exitPresentation`, answering `null`) unless a move there
+   is still on its way, when it stops at the end state; a jump keeps `clamp(next, 0 … runnable.length)`. It writes
+   `asked` and answers the target.
 3. `type = slideTransitionType(config.transition, asked ?? at, target)`. With no type it calls
    `setPresentingAt(target)` and stops.
 4. Otherwise `startTypedTransition(type, () => setPresentingAt(target))` (`../packages/workbench/src/lib/view-transition.ts`), which
@@ -173,18 +176,19 @@ Reduced motion (either source) cuts. The slide announcer, focus and the HUD's co
 
 ## Testing
 
-| Rule                                    | Test                                                                                     |
-| --------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Types per transition and direction      | `slide-transition.test.ts`: `slideTransitionType`                                        |
-| A move runs in a typed transition       | `PresentationHost.test.tsx`: `addTransitionType` called with the move's type             |
-| Reduced motion and None start none      | `PresentationHost.test.tsx`                                                              |
-| Quick steps all land                    | `PresentationHost.test.tsx`: three steps before a commit land three slides on            |
-| The entrance waits, then reveals typed  | `PresentationHost.test.tsx` with `whenScreenSettles` driven                              |
-| Refusals are logged                     | `PresentationOverlay.test.tsx`                                                           |
-| It moves, lands and stays fast          | `e2e/presentation-mode.spec.ts`; `e2e/perf/slide-transition.perf.ts` (Chromium, Firefox) |
-| Every presented template finds its deck | `packages/templates/src/template-slides.test.ts`                                         |
-| Create seeds, add_tab appends           | `apps/mcp/src/template-deck.test.ts`; `create-in-place.test.ts`                          |
-| A pick in the editor appends            | `useTemplateFlow.deck.test.ts`; `useSlideDeck.append.test.ts`                            |
+| Rule                                    | Test                                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Types per transition and direction      | `slide-transition.test.ts`: `slideTransitionType`                                                                                                                                    |
+| A move runs in a typed transition       | `PresentationHost.test.tsx`: `addTransitionType` called with the move's type                                                                                                         |
+| Reduced motion and None start none      | `PresentationHost.test.tsx`                                                                                                                                                          |
+| Quick steps all land                    | `PresentationHost.test.tsx`: three steps before a commit land three slides on                                                                                                        |
+| Quick steps at the ends                 | `PresentationHost.test.tsx`: the overlay names a step's direction (`onGo(next, ±1)`); the host wraps (Loop), stops or leaves from `asked`, and takes Home, End and the list as given |
+| The entrance waits, then reveals typed  | `PresentationHost.test.tsx` with `whenScreenSettles` driven                                                                                                                          |
+| Refusals are logged                     | `PresentationOverlay.test.tsx`                                                                                                                                                       |
+| It moves, lands and stays fast          | `e2e/presentation-mode.spec.ts`; `e2e/perf/slide-transition.perf.ts` (Chromium, Firefox)                                                                                             |
+| Every presented template finds its deck | `packages/templates/src/template-slides.test.ts`                                                                                                                                     |
+| Create seeds, add_tab appends           | `apps/mcp/src/template-deck.test.ts`; `create-in-place.test.ts`                                                                                                                      |
+| A pick in the editor appends            | `useTemplateFlow.deck.test.ts`; `useSlideDeck.append.test.ts`                                                                                                                        |
 
 ## Constants and configuration
 

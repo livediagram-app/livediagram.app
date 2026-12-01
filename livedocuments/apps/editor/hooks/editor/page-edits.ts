@@ -14,6 +14,7 @@ import {
   pageHasOrientation,
   pageKindOf,
   pageSizesFor,
+  pagesOf,
   pageUnits,
   tabPageKind,
   withPageKindChosen,
@@ -372,7 +373,13 @@ export function pageEdits({
     // no elements, so Start Making Pages opens again, brought back if it was closed
     // (docs/specs/007-editor/start-diagramming.md "Start Making Pages"). Undo puts it all back.
     if (units.length <= 1) {
-      commitTab((t) => ({ ...t, elements: [], pages: [], articles: {} }));
+      // Read again at commit time: a peer may have added a page, locked this one or deleted it since this render.
+      commitTab((t) => {
+        const now = pagesOf(t);
+        if (!now.some((p) => p.id === pageId) || pageLockRefuses(now, pageId)) return null;
+        if (pageUnits(now).length > 1) return edited(t, pageRemoved(t, pageId));
+        return { ...t, elements: [], pages: [], articles: {} };
+      });
       restoreEmptyCard(startClosedKey(tabId));
       debugLog('[page] last page removed', { tabId, pageId });
       return;
