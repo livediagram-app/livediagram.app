@@ -26,9 +26,13 @@ Transitions), "Full screen" (refusals logged) and "Builds" (a slide's builds, st
 
 ### A move
 
-1. `PresentationOverlay` calls `onGo(next)` (keys, clicks, the HUD's buttons, auto-advance, the jump list).
-2. `PresentationHost` resolves the target: for a step (`|next - at| === 1`) it is
-   `clamp(asked ?? at, + step, 0 … runnable.length)`; a jump keeps `next`. It writes `asked`.
+1. `PresentationOverlay` calls `onGo(next, step?)` (keys, clicks, the HUD's buttons, auto-advance, the jump list),
+   naming `step` (`1` or `-1`) for a move of one slide either way and leaving it out for a jump.
+2. `PresentationHost` resolves the target from `from = asked ?? at`: for a step, a build still to show or take off on
+   the slide at `from` takes it first (`stepBuild`) and the slide stays; otherwise the target is `from + step`, where
+   a step back on the first slide stays put, a step past the last wraps to `0` under Loop, and one past the end state
+   exits (or stops at it while a move is still on its way). A jump keeps `next`, clamped to `0 … runnable.length`.
+   It writes `asked`.
 3. `type = slideTransitionType(config.transition, asked ?? at, target)`. With no type it calls
    `setPresentingAt(target)` and stops.
 4. Otherwise `startTypedTransition(type, () => setPresentingAt(target))` (`../packages/workbench/src/lib/view-transition.ts`), which
