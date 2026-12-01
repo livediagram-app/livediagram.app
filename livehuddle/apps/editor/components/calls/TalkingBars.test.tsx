@@ -10,6 +10,7 @@ import {
   setCallSelf,
   VOICE_STALE_MS,
 } from '@/lib/calls/calls-store';
+import { resetCallFeedsWanted, setCallFeedsWanted } from '@/lib/calls/calls-pending-store';
 import { barHeight, BubbleBars, TalkingBars, type TalkingBarsPeer } from './TalkingBars';
 
 const stream = { id: 's' } as unknown as MediaStream;
@@ -39,6 +40,7 @@ afterEach(() => {
     resetCallPeers();
     resetCallSelf();
     resetCallMedia();
+    resetCallFeedsWanted();
   });
   vi.useRealTimers();
 });
@@ -109,6 +111,19 @@ describe('TalkingBars', () => {
     // Nobody left talking without a bubble: nothing at all.
     act(() => setCallMedia('p2', 'video', stream));
     expect(container.innerHTML).toBe('');
+  });
+
+  // A starting bubble (Work Tracker 1558) sits where the bars would, so it takes them as a bubble does.
+  it('skips a talker, and you, while a starting bubble shows', () => {
+    const { container } = render(
+      <TalkingBars peers={[sam]} self={{ at: { x: 0, y: 0 }, scale: 1, color: '#00f' }} />,
+    );
+    talk('p1', 3);
+    act(() => setCallSelf({ muted: false, level: 2, camera: 'starting' }));
+    expect(container.querySelector('[data-talking-bars="self"]')).toBeNull();
+    expect(container.querySelector('[data-talking-bars="p1"]')).toBeTruthy();
+    act(() => setCallFeedsWanted({ video: [], screen: ['p1'] }));
+    expect(container.querySelector('[data-talking-bars="p1"]')).toBeNull();
   });
 
   it('shows the bars on a bubble while its person talks, yours while unmuted, and drops a stale level', () => {

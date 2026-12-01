@@ -16,6 +16,8 @@ Derived from [Video and screen share bubbles](../video-and-screen-bubbles.md). B
 | can preview  | `CallSelf.canPreviewCamera`, `CallSelf.canPreviewScreen`             | Avatar mode, `can.takePart`, and the browser can capture that kind     |
 | maximised    | `CallMaximised` `{ id, media }` or null                              | The one bubble this viewer has opened large (`id` `self` for your own) |
 | seen         | `pickSeen(…)`                                                        | The bubbles received: earshot, on screen, nearest, capped              |
+| starting     | `CallTrackOp.videoStarting` / `screenStarting`, `CallPeer` likewise  | Captured and publishing, no locator yet (Work Tracker 1558)            |
+| pending feed | `FeedPending` `{ video, screen }`, `useCallPending()`                | A bubble shown with a spinner: wanted or starting, no stream yet       |
 
 ## Behaviour and state
 
@@ -75,6 +77,23 @@ the mode forbids. On teardown it clears only the own media it held and keeps the
 (`resetCallMedia(SELF_MEDIA_ID)`), so a preview it never took survives. `localOnly(self, media)` tells the bubble,
 the Call dock and its Screen Share group a stream is a preview (the call's state off, the preview's on).
 
+**Starting feeds** (Work Tracker 1558). The sharer: `CallVideo.sendCamera` / `sendScreen` set
+`cameraPublishing` / `screenPublishing` and announce before awaiting the publish, so the op carries `video: null,
+videoStarting: true` (`trackSignalOf`, `lib/calls/call-beacon.ts`, from the slots `cameraStarting`, `camera` and
+their screen pair: `camera` is now "on and published", `cameraSent`, not merely on). When the publish settles, for
+the stream still on, publishing clears, `cameraSent` takes the result, and it announces again: the locator, or
+`video: null` with no flag after a failure. `republish()` sets `cameraSent` / `screenSent` on success; `stopCamera` /
+`stopScreen` clear both flags. Peers: `receiveCallOp` keeps `videoStarting` / `screenStarting` on the `CallPeer`;
+`chooseSubscriptions` counts a starting peer as a candidate to hear, `pickSeen` picks a starting peer as it would a
+locator (so a starting feed takes its place in the caps), and `chooseSubscriptions` answers `seen` beside `wants`
+(asking nothing for a starting one, which has no locator). `ProximityCall.hear()` hands `seen` to
+`setCallFeedsWanted` (`lib/calls/calls-pending-store.ts`), which keys each `<id>|<media>`, starts a
+`FEED_START_TIMEOUT_MS` timer for a key new to it, clears the timer of a key that left, and marks a key whose timer
+fires expired until it leaves; it notifies only when the set of shown keys changes, so the walk's every `hear()` costs
+a compare. Teardown calls `resetCallFeedsWanted()`. Your own: `selfStarting(self)` reads `camera` or `previewCamera`
+`starting` (and the screen pair) from `callSelf()`. `useCallPending(media)` joins both into the pending map:
+`pendingFeeds(wanted, media, self)`, pure, keeps a kind only while its id has no stream of that kind.
+
 **State** (`lib/calls/calls-store.ts`): `CallPeer` gains `video` and `screen` locators. A separate media store (`calls-media-store.ts`) holds
 the streams the bubbles draw (`callMedia()`: presence id → `{ video?, screen? }`, `self` for your own), and the
 maximised bubble (`setCallMaximised`). Maximising a bubble that is not received any more clears it.
@@ -83,6 +102,8 @@ maximised bubble (`setCallMaximised`). Maximising a bubble that is not received 
 
 - `CallTrackOp` gains `video?: CallTrackLocator | null` and `screen?: CallTrackLocator | null`, parsed by
   `parseCallTrack` with each locator's `trackName` held to its slot (`parseCallTrackLocator(v, name)`).
+- `CallTrackOp` gains `videoStarting?: true` and `screenStarting?: true`: `parseCallTrack` keeps `true`, drops
+  `false` and refuses the op for anything else. `CallSignal`'s `call-track` carries them too.
 - `CallTracksRequest.publish` gains `trackName?: CallTrackName`. A subscribe locator may carry `layer?: CallLayer`.
 - `PUT /api/documents/:id/calls/layer`: `CallLayerRequest = { sessionId, sessionToken, tracks: { mid, sessionId,
 trackName, layer }[] }`, at most `MAX_SUBSCRIBE_BATCH`, `trackName` `cam` only. Answers `CallTracksResponse`.
@@ -102,6 +123,12 @@ Nothing is stored. Streams live in memory for the call's life and are stopped on
   stop (never an error).
 - A locator refused by Realtime (the publisher left): never asked again until a new locator.
 - A `tracks/update` refused (`update_track_error`): the bubble stays on whatever layer it had.
+- A starting feed that never arrives: its key expires after `FEED_START_TIMEOUT_MS` and the starting bubble goes; a
+  stream arriving later shows as usual. A publish that fails sends `video: null` (or `screen: null`) without the flag,
+  so peers drop it at once. A received stream with no first frame: `MediaBubble` stops its spinner after the same
+  timeout and keeps the tint.
+- An op from an older browser carries no flags: its feeds show from the locator on, the spinner covering only the
+  subscription and the first frame.
 
 ## Security and trust
 
@@ -115,7 +142,10 @@ Nothing is stored. Streams live in memory for the call's life and are stopped on
   bar (focus then goes to the panel, never to Stop). Counted `StopOthersShare`.
 
 - A screen publish is checked against the grant's level at the time (`edit`), and the session must be a speaker's.
-- The room drops a `call-track` op carrying a `screen` locator from anyone but an Editor (`room-op-gate.ts`).
+- The room drops a `call-track` op carrying a `screen` locator or `screenStarting` from anyone but an Editor
+  (`room-op-gate.ts`), and relays the flags only in its parsed op.
+- A forged or stuck `videoStarting` costs a viewer one spinner bubble for at most `FEED_START_TIMEOUT_MS`: it asks
+  the SFU for nothing.
 - Track tokens are per publishing session, as before: a locator from another Space is refused before Realtime.
 
 ## Performance and limits
@@ -146,8 +176,26 @@ Nothing is stored. Streams live in memory for the call's life and are stopped on
   view keeps its left end in view. `dy` comes back beside `dx`, and the rects handed to the speech layer include
   the lift.
 
+- **Starting** (Work Tracker 1558): `MediaBubble` takes `stream: MediaStream | null`. Null is a starting bubble
+  (`StartingTile` in `components/calls/FeedStarting.tsx`, beside `FeedSpinner` and `useAwaitingFrame`): the same tile
+  and ring, `data-call-bubble-starting`, a `role="status"` holding `FeedSpinner` (the shared `Spinner` from
+  `@liveworkspace/ui`, 20 px, 14 px compact, white, centred, still under reduced motion) over **Starting…** (10 px,
+  white 85%, left off when compact) and a screen-reader line "Sam's Camera is starting"; the name chip stays, no
+  maximise button, no hover scale, no Stop, no tags. With a stream, the same spinner sits over the tint until
+  `MediaVideo`'s `onFirstFrame` (its `loadeddata`), then fades with the video's 200 ms fade in; a stream without a
+  frame after `FEED_START_TIMEOUT_MS` drops the spinner. An `inset` with `stream: null` is a plain circle with a 12 px
+  spinner, not a button. `CallBubbles` reads `useCallPending(media)` and counts, lays out and draws a group for a
+  pending kind as for a stream (`countOf`, `shownMedia`), so the box is the size the feed will be; the layer shows
+  while either map has anything. `TalkingBars` treats a pending id as wearing a bubble. `ScreenView` and the mini
+  view read streams only (the spec's choice).
 - `components/calls/MediaBubble.tsx`: the one bubble (camera or screen), and `CallBubbles.tsx`, the layer that places
   them above characters (just over the head, `BUBBLE_LIFT_PX` = `AVATAR_HEAD_CHROME` + 8), each with its talking equaliser on its top-left corner (`BubbleBars` in `TalkingBars.tsx`; `TalkingBars` skips anyone wearing a bubble), one bubble when a person has both: the screen, with the camera as `MediaBubble`'s `inset` circle (`data-call-bubble-inset`, bottom left, 34% of the width, its own maximise button beside the screen's, never inside it); `countOf` counts such a group as one bubble.
+- **Top chrome** (`layoutBubbles`): `BubbleView.top` is the highest a bubble's top may sit,
+  `computeViewportCanvasRect(...).y + SPEECH_TOP_CLEAR / zoom` from the exact (unsnapped) view (`bubbleTop` in
+  `useCanvasCall.ts`). A box whose laid-out top (lift included) is above it and that carries `below` (the feet plus
+  `BUBBLE_GAP_PX`, set by `CallBubbles`) gets `dy = below - lift - (bottom - height)`: its top at `below`, a wrapped
+  run stacking down. `flipped` (id to whether its tail shows: the first run only) goes to `Group`, which draws the tail
+  `-top-[5px]` (`data-call-bubble-tail="up"`). The rects handed to speech include the flip.
 - **Close together** (`lib/calls/bubble-layout.ts`, pure): `layoutBubbles(boxes, prevOrder)` takes each person's
   bubble group as a box (`{ id, x, bottom, width, height }` in canvas px: centred on the head, bottom
   `BUBBLE_LIFT_PX` over it, `groupWidth(count)` wide, 16:9 tall) and answers each group's sideways nudge `dx`, its
@@ -194,25 +242,31 @@ restores, focus moves to Restore on open and back to the bubble on close. The Sc
 
 ## Testing
 
-| Rule                                                       | Test                                                              |
-| ---------------------------------------------------------- | ----------------------------------------------------------------- |
-| Locators held to their slot; video and screen fields       | `../packages/api-schema/src/call-voice.test.ts`                   |
-| Track kinds for `cam` and `screen`                         | `../packages/api-schema/src/calls-mode.test.ts`                   |
-| Publish by name and role; layer route; audio-only refusals | `apps/api/src/routes/calls.test.ts`                               |
-| Simulcast subscribe and `tracks/update` shapes             | `apps/api/src/calls/realtime-api.test.ts`                         |
-| Room drops a non-Editor's screen locator                   | `apps/api/src/room-op-gate.test.ts`                               |
-| Earshot, viewport, hidden tab, caps, maximised kept        | `apps/editor/lib/calls/bubbles.test.ts`                           |
-| Hidden tab with the mini view: 4 nearest small cameras     | `apps/editor/lib/calls/bubbles.test.ts`, `proximity-call.test.ts` |
-| Rows, nudge, swap hysteresis, layout CPU budget            | `apps/editor/lib/calls/bubble-layout.test.ts`                     |
-| Speech lift past bubbles                                   | `packages/avatar/src/speech.test.ts`                              |
-| Keys per track, layer change, publish by name              | `apps/editor/lib/calls/sfu-session.test.ts`                       |
-| Camera and share on and off, ended, audio-only stops them  | `apps/editor/lib/calls/proximity-call.test.ts`                    |
-| Strip segments per role, Video Paused                      | `apps/editor/components/calls/CallStripGroup.test.tsx`            |
-| Preview: captures, sends nothing, stops, cancels, releases | `apps/editor/lib/calls/local-preview.test.ts`                     |
-| Join adopts a preview without a second prompt; roles; mode | `apps/editor/lib/calls/proximity-call.test.ts`                    |
-| Buttons offered without a room; routing; mode and tab stop | `apps/editor/lib/calls/useProximityCall.test.tsx`                 |
-| Preview role per level                                     | `apps/editor/lib/share-roles.test.ts`                             |
-| Bubble, maximise, restore, Escape, Screen Share group      | `apps/editor/components/calls/*.test.tsx`                         |
+| Rule                                                         | Test                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Locators held to their slot; video and screen fields         | `../packages/api-schema/src/call-voice.test.ts`                           |
+| Track kinds for `cam` and `screen`                           | `../packages/api-schema/src/calls-mode.test.ts`                           |
+| Publish by name and role; layer route; audio-only refusals   | `apps/api/src/routes/calls.test.ts`                                       |
+| Simulcast subscribe and `tracks/update` shapes               | `apps/api/src/calls/realtime-api.test.ts`                                 |
+| Room drops a non-Editor's screen locator                     | `apps/api/src/room-op-gate.test.ts`                                       |
+| Earshot, viewport, hidden tab, caps, maximised kept          | `apps/editor/lib/calls/bubbles.test.ts`                                   |
+| Hidden tab with the mini view: 4 nearest small cameras       | `apps/editor/lib/calls/bubbles.test.ts`, `proximity-call.test.ts`         |
+| Rows, nudge, swap hysteresis, layout CPU budget              | `apps/editor/lib/calls/bubble-layout.test.ts`                             |
+| Flip under the feet clear of the top chrome, tail up         | `bubble-layout.test.ts`, `CallBubbles.test.tsx`, `useCanvasCall.test.tsx` |
+| Speech lift past bubbles                                     | `packages/avatar/src/speech.test.ts`                                      |
+| Keys per track, layer change, publish by name                | `apps/editor/lib/calls/sfu-session.test.ts`                               |
+| Camera and share on and off, ended, audio-only stops them    | `apps/editor/lib/calls/proximity-call.test.ts`                            |
+| Strip segments per role, Video Paused                        | `apps/editor/components/calls/CallStripGroup.test.tsx`                    |
+| Preview: captures, sends nothing, stops, cancels, releases   | `apps/editor/lib/calls/local-preview.test.ts`                             |
+| Join adopts a preview without a second prompt; roles; mode   | `apps/editor/lib/calls/proximity-call.test.ts`                            |
+| Buttons offered without a room; routing; mode and tab stop   | `apps/editor/lib/calls/useProximityCall.test.tsx`                         |
+| Preview role per level                                       | `apps/editor/lib/share-roles.test.ts`                                     |
+| Bubble, maximise, restore, Escape, Screen Share group        | `apps/editor/components/calls/*.test.tsx`                                 |
+| Starting flags parsed; a non-Editor's screenStarting dropped | `call-voice.test.ts`, `apps/api/src/room-op-gate.test.ts`                 |
+| Sharer sends starting, then the locator or nothing           | `apps/editor/lib/calls/proximity-call.test.ts`                            |
+| A starting peer is heard and seen, asks nothing              | `apps/editor/lib/calls/bubbles.test.ts`, `proximity-call.test.ts`         |
+| Pending: wanted minus streams, timeout, self starting        | `apps/editor/lib/calls/calls-pending-store.test.ts`                       |
+| Starting bubble, spinner until first frame, inset, layout    | `apps/editor/components/calls/CallBubbles.test.tsx`                       |
 
 ## Constants and configuration
 
@@ -227,6 +281,7 @@ restores, focus moves to Restore on open and back to the bubble on close. The Sc
 | `BUBBLE_SWAP_PX`        | 24                                  | Crossing needed before two bubbles swap    |
 | `BUBBLE_NUDGE_MS`       | 220                                 | A swap slides, quick enough to follow      |
 | `BUBBLE_TAIL_INSET_PX`  | 14                                  | The tail stays off the rounded corners     |
+| `FEED_START_TIMEOUT_MS` | 45000                               | Past the ~30 s a slow feed takes (WI 1558) |
 | `CAMERA_CONSTRAINTS`    | 1280×720, 24 fps ideal              | The large layer's source                   |
 | `CAMERA_ENCODINGS`      | `f` 1.5 Mbps; `h` scale 2, 300 kbps | The card's cost figures                    |
 | `SCREEN_CONSTRAINTS`    | ≤1920×1080, 5 to 15 fps             | The card's cap                             |

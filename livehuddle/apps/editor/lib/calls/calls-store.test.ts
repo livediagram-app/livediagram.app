@@ -111,7 +111,16 @@ describe('calls store peers', () => {
     expect(levelNow(peer, peer!.levelAt + VOICE_STALE_MS + 1)).toBe(0);
     expect(levelNow(undefined)).toBe(0);
     expect(
-      levelNow({ tabId: 't1', level: 0, levelAt: 0, track: null, video: null, screen: null }),
+      levelNow({
+        tabId: 't1',
+        level: 0,
+        levelAt: 0,
+        track: null,
+        video: null,
+        screen: null,
+        videoStarting: false,
+        screenStarting: false,
+      }),
     ).toBe(0);
   });
 
@@ -213,6 +222,25 @@ describe('calls store bubbles', () => {
     expect(callPeers().get('p1')).toMatchObject({ track: null, video: cam, screen });
     receiveCallOp('p1', { kind: 'call-track', tabId: 't1', track: locator });
     expect(callPeers().get('p1')).toMatchObject({ track: locator, video: null, screen: null });
+  });
+
+  it('keeps a peer’s starting flags until an op without them (Work Tracker 1558)', () => {
+    receiveCallOp('p1', {
+      kind: 'call-track',
+      tabId: 't1',
+      track: null,
+      video: null,
+      screen: null,
+      videoStarting: true,
+      screenStarting: true,
+    });
+    expect(callPeers().get('p1')).toMatchObject({ videoStarting: true, screenStarting: true });
+    receiveCallOp('p1', { kind: 'call-track', tabId: 't1', track: null, video: cam });
+    expect(callPeers().get('p1')).toMatchObject({
+      video: cam,
+      videoStarting: false,
+      screenStarting: false,
+    });
   });
 
   it('holds each bubble’s streams, and forgets a person with none left', () => {

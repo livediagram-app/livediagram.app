@@ -66,6 +66,8 @@ export type CallSignal =
       track: CallTrackLocator | null;
       video?: CallTrackLocator | null;
       screen?: CallTrackLocator | null;
+      videoStarting?: true;
+      screenStarting?: true;
     }
   | HandSignal
   | { kind: 'avatar-let-speak'; targetId: string; on: boolean }

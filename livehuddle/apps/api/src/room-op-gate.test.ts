@@ -142,6 +142,16 @@ describe('gateClientOp', () => {
       relayed({ ...screen, screen: null }),
     );
     expect(gateClientOp({ ...camera, video: at('screen') }, as('edit'))).toEqual(DROP);
+    // A starting screen is sharing one too (Work Tracker 1558); a starting camera is taking part.
+    const starting = { kind: 'call-track', tabId: 't', track: null, screen: null };
+    expect(gateClientOp({ ...starting, screenStarting: true }, as('edit'))).toEqual(
+      relayed({ ...starting, screenStarting: true }),
+    );
+    expect(gateClientOp({ ...starting, screenStarting: true }, as('participate'))).toEqual(DROP);
+    expect(gateClientOp({ ...starting, videoStarting: true }, as('participate'))).toEqual(
+      relayed({ ...starting, videoStarting: true }),
+    );
+    expect(gateClientOp({ ...starting, videoStarting: true }, as('view'))).toEqual(DROP);
   });
 
   it("routes a participant's element op through the content rule", () => {

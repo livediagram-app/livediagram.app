@@ -3,7 +3,8 @@
 // The one bubble a camera and a shared screen share (docs/specs/012-collaboration/video-and-screen-bubbles.md "The
 // bubble"): a rounded 16:9 tile ringed in its person's colour, the stream inside, and a press that maximises it. The
 // bubble layer places it above a character; the maximised panel draws the same stream large. A local preview's bubble
-// carries an Only You tag (the same spec's "Local preview").
+// carries an Only You tag (the same spec's "Local preview"). A feed on its way shows the same tile with a spinner
+// (Work Tracker 1558): with no stream yet, or with one whose first frame has not arrived.
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   lucideEyeOff,
@@ -14,6 +15,7 @@ import {
 } from '@liveworkspace/icons/lucide';
 import { HoverCard, lucideGlyph } from '@livehuddle/ui';
 import type { CallMedia } from '@/lib/calls/calls-store';
+import { FeedSpinner, StartingTile, useAwaitingFrame } from './FeedStarting';
 
 const MaximiseIcon = lucideGlyph(lucideMaximize2, 12);
 const ScreenIcon = lucideGlyph(lucideScreenShare, 10);
@@ -79,11 +81,14 @@ export function MediaVideo({
   fit,
   mirrored,
   className = '',
+  onFirstFrame,
 }: {
   stream: MediaStream;
   fit: 'cover' | 'contain';
   mirrored?: boolean;
   className?: string;
+  // Told when the first frame of `stream` shows (the bubble's spinner gives way).
+  onFirstFrame?: (stream: MediaStream) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState<MediaStream | null>(null);
@@ -104,7 +109,10 @@ export function MediaVideo({
       playsInline
       autoPlay
       aria-hidden
-      onLoadedData={() => setReady(stream)}
+      onLoadedData={() => {
+        setReady(stream);
+        onFirstFrame?.(stream);
+      }}
       className={`block size-full transition-opacity duration-200 motion-reduce:transition-none ${
         fit === 'cover' ? 'object-cover' : 'object-contain'
       } ${mirrored ? '-scale-x-100' : ''} ${ready === stream ? 'opacity-100' : 'opacity-0'} ${className}`}
@@ -126,7 +134,8 @@ export function MediaBubble({
   onMaximise,
   onStopShare,
 }: {
-  stream: MediaStream;
+  // Null while the feed is starting: the spinner tile, nothing to press.
+  stream: MediaStream | null;
   media: CallMedia;
   // Null for your own bubble.
   name: string | null;
@@ -136,8 +145,9 @@ export function MediaBubble({
   width?: number;
   // A crowd's smaller bubble: no name chip (the hover card still names it).
   compact?: boolean;
-  // A screen bubble's camera, as a circle in its bottom-left corner, with its own maximise press.
-  inset?: { stream: MediaStream; mirrored: boolean; onMaximise: () => void };
+  // A screen bubble's camera, as a circle in its bottom-left corner, with its own maximise press; a spinner while its
+  // stream is null (starting).
+  inset?: { stream: MediaStream | null; mirrored: boolean; onMaximise: () => void };
   // Your own local preview: nobody else sees it (the Only You tag).
   localOnly?: boolean;
   // Your own, in a call with nobody within earshot: the Nobody Near tag.
@@ -148,13 +158,66 @@ export function MediaBubble({
 }) {
   const title = mediaTitle(name, media);
   const label = `Maximise ${title}`;
-  const stop = media === 'screen' && name !== null ? onStopShare : undefined;
+  const [awaiting, onFirstFrame] = useAwaitingFrame(stream);
+  const [insetAwaiting, onInsetFirstFrame] = useAwaitingFrame(inset?.stream ?? null);
+  const stop = stream && media === 'screen' && name !== null ? onStopShare : undefined;
   const style: CSSProperties = {
     width,
     // The person's colour rings the tile and tints it until the first frame arrives.
     boxShadow: `0 0 0 2px ${color}, 0 8px 18px -8px rgb(15 23 42 / 0.55)`,
     background: `color-mix(in srgb, ${color} 22%, rgb(15 23 42))`,
   };
+  const insetRing: CSSProperties = {
+    boxShadow: `0 0 0 2px ${color}, 0 4px 10px -4px rgb(15 23 42 / 0.6)`,
+    background: `color-mix(in srgb, ${color} 22%, rgb(15 23 42))`,
+  };
+  const insetTitle = `Maximise ${mediaTitle(name, 'video')}`;
+  const insetNode = !inset ? null : !inset.stream ? (
+    // A camera starting beside a screen: a still circle with a small spinner, nothing to press.
+    <span
+      aria-hidden
+      data-call-bubble-inset-starting
+      className="absolute bottom-1.5 left-1.5 block aspect-square overflow-hidden rounded-full"
+      style={{ width: '34%', ...insetRing }}
+    >
+      <FeedSpinner size={12} label={false} />
+    </span>
+  ) : (
+    <HoverCard
+      title={insetTitle}
+      className="absolute bottom-1.5 left-1.5 aspect-square"
+      style={{ width: '34%' }}
+    >
+      <button
+        type="button"
+        aria-label={insetTitle}
+        data-call-bubble-inset
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={inset.onMaximise}
+        className="relative block size-full cursor-pointer overflow-hidden rounded-full transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none motion-reduce:hover:scale-100"
+        style={insetRing}
+      >
+        <MediaVideo
+          stream={inset.stream}
+          fit="cover"
+          mirrored={inset.mirrored}
+          onFirstFrame={onInsetFirstFrame}
+        />
+        <FeedSpinner size={12} label={false} shown={insetAwaiting} />
+      </button>
+    </HoverCard>
+  );
+  if (!stream) {
+    return (
+      <div
+        data-call-bubble-tile={media}
+        style={style}
+        className="pointer-events-auto relative aspect-video overflow-hidden rounded-xl transition-[width] duration-150 ease-out motion-reduce:transition-none"
+      >
+        <StartingTile title={title} name={name} compact={compact} inset={insetNode} />
+      </div>
+    );
+  }
   // The tile and its own controls: Stop Sharing sits beside the maximise press, never inside it (a button holds no
   // button), and the tile grows under either.
   return (
@@ -171,6 +234,7 @@ export function MediaBubble({
         <button
           type="button"
           aria-label={localOnly ? `${label}, Only You` : label}
+          aria-busy={awaiting || undefined}
           data-call-bubble={media}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={onMaximise}
@@ -180,6 +244,13 @@ export function MediaBubble({
             stream={stream}
             fit={media === 'video' ? 'cover' : 'contain'}
             mirrored={mirrored}
+            onFirstFrame={onFirstFrame}
+          />
+          <FeedSpinner
+            size={compact ? 14 : 20}
+            label={!compact}
+            shown={awaiting}
+            besideInset={!!inset}
           />
           {media === 'screen' && !inset ? (
             <span
@@ -209,28 +280,7 @@ export function MediaBubble({
           </span>
         </button>
       </HoverCard>
-      {inset ? (
-        <HoverCard
-          title={`Maximise ${mediaTitle(name, 'video')}`}
-          className="absolute bottom-1.5 left-1.5 aspect-square"
-          style={{ width: '34%' }}
-        >
-          <button
-            type="button"
-            aria-label={`Maximise ${mediaTitle(name, 'video')}`}
-            data-call-bubble-inset
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={inset.onMaximise}
-            className="block size-full cursor-pointer overflow-hidden rounded-full transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none motion-reduce:hover:scale-100"
-            style={{
-              boxShadow: `0 0 0 2px ${color}, 0 4px 10px -4px rgb(15 23 42 / 0.6)`,
-              background: `color-mix(in srgb, ${color} 22%, rgb(15 23 42))`,
-            }}
-          >
-            <MediaVideo stream={inset.stream} fit="cover" mirrored={inset.mirrored} />
-          </button>
-        </HoverCard>
-      ) : null}
+      {insetNode}
       {stop ? (
         <HoverCard
           title={`Stop ${title}`}

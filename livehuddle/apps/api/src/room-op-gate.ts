@@ -163,7 +163,7 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
     const track = level === 'view' ? null : parseCallTrack(op);
     if (!track) return DROP;
     // Sharing a screen is an Editor's (docs/specs/012-collaboration/video-and-screen-bubbles.md "Share roles").
-    if (track.screen && level !== 'edit') return DROP;
+    if ((track.screen || track.screenStarting) && level !== 'edit') return DROP;
     parsed = track;
   }
   // Bring Focus moves everyone's view (docs/specs/012-collaboration/bring-focus.md): running the session, so an

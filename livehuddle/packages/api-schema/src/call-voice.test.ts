@@ -98,6 +98,21 @@ describe('proximity audio wire (proximity-audio.md "The wire")', () => {
     ).toBeNull();
   });
 
+  it('keeps the starting flags (video-and-screen-bubbles.md "The wire", Starting)', () => {
+    const base = { kind: 'call-track', tabId: 't', track: null, video: null, screen: null };
+    expect(parseCallTrack({ ...base, videoStarting: true, screenStarting: true })).toEqual({
+      ...base,
+      videoStarting: true,
+      screenStarting: true,
+    });
+    // False reads as left out; an older op without them is not starting.
+    expect(parseCallTrack({ ...base, videoStarting: false })).toEqual(base);
+    expect(parseCallTrack(base)).toEqual(base);
+    // Anything else refuses the op.
+    expect(parseCallTrack({ ...base, videoStarting: 'yes' })).toBeNull();
+    expect(parseCallTrack({ ...base, screenStarting: 1 })).toBeNull();
+  });
+
   it('knows the track names and the two layers', () => {
     expect(['mic', 'cam', 'screen', 'camera', 1].map(isCallTrackName)).toEqual([
       true,

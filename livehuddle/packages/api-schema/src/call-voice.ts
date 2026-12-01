@@ -38,7 +38,9 @@ export type CallTrackLocator = { sessionId: string; trackName: string; token: st
 export type AvatarVoiceOp = { kind: 'avatar-voice'; tabId: string; level: VoiceLevel };
 /**
  * Where a speaker's media is: `track` the microphone, `video` the camera and `screen` a shared screen, each null while
- * off. `video` and `screen` are absent from an op that predates them, which reads as off.
+ * off. `video` and `screen` are absent from an op that predates them, which reads as off. `videoStarting` and
+ * `screenStarting` say a camera or a screen is captured and publishing, with no locator yet
+ * (docs/specs/012-collaboration/video-and-screen-bubbles.md "The wire", Starting); absent reads as not starting.
  */
 export type CallTrackOp = {
   kind: 'call-track';
@@ -46,6 +48,8 @@ export type CallTrackOp = {
   track: CallTrackLocator | null;
   video?: CallTrackLocator | null;
   screen?: CallTrackLocator | null;
+  videoStarting?: true;
+  screenStarting?: true;
 };
 
 /**
@@ -107,6 +111,8 @@ export function parseCallTrack(op: unknown): CallTrackOp | null {
     track?: unknown;
     video?: unknown;
     screen?: unknown;
+    videoStarting?: unknown;
+    screenStarting?: unknown;
   } | null;
   if (!o || o.kind !== 'call-track' || !isTabId(o.tabId)) return null;
   const track = slotOf(o.track, CALL_TRACK_NAME);
@@ -121,6 +127,12 @@ export function parseCallTrack(op: unknown): CallTrackOp | null {
     const screen = slotOf(o.screen, CALL_SCREEN_TRACK_NAME);
     if (screen === undefined) return null;
     parsed.screen = screen;
+  }
+  // A starting flag is `true` or left out; `false` reads as left out, anything else is malformed.
+  for (const flag of ['videoStarting', 'screenStarting'] as const) {
+    const v = o[flag];
+    if (v === true) parsed[flag] = true;
+    else if (v !== undefined && v !== false) return null;
   }
   return parsed;
 }

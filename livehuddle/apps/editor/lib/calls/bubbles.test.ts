@@ -53,6 +53,31 @@ describe('pickSeen', () => {
     expect(seen).toEqual({ video: ['p0'], screen: ['p1'] });
   });
 
+  // Work Tracker 1558: a starting feed has no locator yet, but shows a starting bubble in its place in the caps.
+  it('picks a starting camera or screen as it would a locator, nearest first', () => {
+    const seen = pickSeen(
+      crowd({
+        heard: new Set(['p0', 'p1', 'p2']),
+        peers: new Map([
+          ['p0', { video: null, screen: null, videoStarting: true }],
+          ['p1', { video: null, screen: null, screenStarting: true }],
+          ['p2', { video: null, screen: null, videoStarting: false, screenStarting: false }],
+        ]),
+      }),
+    );
+    expect(seen).toEqual({ video: ['p0'], screen: ['p1'] });
+    // The mini view's tiles take a starting camera too.
+    const mini = pickSeen(
+      crowd({
+        visible: false,
+        miniView: true,
+        heard: new Set(['p0']),
+        peers: new Map([['p0', { video: null, videoStarting: true }]]),
+      }),
+    );
+    expect(mini.video).toEqual(['p0']);
+  });
+
   it('nothing while the page is hidden or before you walk', () => {
     expect(pickSeen(crowd({ visible: false }))).toEqual({ video: [], screen: [] });
     expect(pickSeen(crowd({ self: null }))).toEqual({ video: [], screen: [] });
