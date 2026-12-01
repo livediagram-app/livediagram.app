@@ -13,7 +13,7 @@ import { connectTestClient } from './mcp-test-client';
 
 type Sent = { tabId: string; body: Record<string, unknown> };
 
-async function connect(refuse?: string) {
+async function connect(refuse?: string, more: Record<string, unknown>[] = []) {
   const sent: Sent[] = [];
   let rev = 4;
   const client = await connectTestClient(async (request) => {
@@ -26,6 +26,7 @@ async function connect(refuse?: string) {
           tabs: [
             { id: 'b1', name: 'Board', orderIndex: 0 },
             { id: 'f1', name: 'Signup', orderIndex: 1 },
+            ...more,
           ],
         },
       });
@@ -76,6 +77,19 @@ describe('style_project', () => {
         'Restyled tab "Signup": theme forest, finish sketch.',
       ],
     });
+  });
+
+  it('restyles every tab the caller reaches, never one outside a tab-scoped grant', async () => {
+    // The api blanks a tab outside the grant's scope and answers 404 for it, so it is left out.
+    const { client, sent } = await connect(undefined, [
+      { id: 'x1', name: '', orderIndex: 2, updatedAt: 0, outOfScope: true },
+    ]);
+    const r = await client.callTool({
+      name: 'style_project',
+      arguments: { projectId: 'd1', theme: 'ocean' },
+    });
+    expect(r.isError).toBeFalsy();
+    expect(sent.map((s) => s.tabId)).toEqual(['b1', 'f1']);
   });
 
   it('restyles one tab, named by id or by name', async () => {

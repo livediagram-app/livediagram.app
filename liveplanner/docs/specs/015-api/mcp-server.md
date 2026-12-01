@@ -171,7 +171,7 @@ tab holds them beside its own, never silently dropped. They are checked like any
 anything is written; if the api then refuses them the answer says the project was made and why. Every template's
 first tab is a Board, Sheet or plain tab, never a Dashboard (a Dashboard is built whole from its rows and could not
 hold them), and a test keeps it so. A `dashboard` makes the whole tab, so one given with a `template` or `elements`
-is refused, naming the tab, before anything is written. `add_tab` does the same. The MCP:
+is refused, naming the tab, before anything is written. `add_tab` does the same. A `theme` (the project's or a tab's) must be one of the theme ids the description lists; an unknown one is refused by the input check rather than taken silently as the Default scheme. The MCP:
 
 1. **Validates** each tab's `elements` with `isValidTab` (reject `400`-style with
    a clear message naming the offending tab).
@@ -250,7 +250,7 @@ offered in liveplanner"), which an ops `update` (a `set`) refuses; the values a 
 ### 4.4b `style_project`
 
 Change the **theme, finish or font** of an existing tab of any kind (Board, Sheet, Canvas, Dashboard, Form), or of
-every tab when `tabId` is left out. Input: `projectId`, `tabId?` (an id, or a name one tab alone has), and at least one
+every tab the caller reaches (never one outside a tab-scoped grant) when `tabId` is left out. Input: `projectId`, `tabId?` (an id, or a name one tab alone has), and at least one
 of `theme` (a theme id, Board themes included), `finish` (`flexible`, `professional`, `sketch`, `marker`) and `font`
 (a face liveplanner offers). An unknown id is refused before any write, naming the valid ones, as `create_project`
 refuses one. Each tab is one `style` [changeset](../024-agents/agent-changesets.md#style), so the api recolours it as

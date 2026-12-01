@@ -267,12 +267,7 @@ function withServerRules(tab: Tab, stored: StoredTab | null, author: Author): Ta
   const elements = rewriteCommentAuthors(
     withoutNewElementComments(migrated.elements, previous),
     previous,
-    {
-      id: author.id,
-      name: author.name,
-      color: author.color,
-      createdAt: 0,
-    },
+    { id: author.id, name: author.name, color: author.color },
   );
   const name = stored ? stored.tab.name : capStoredName(migrated.name, null, 'tab');
   return { ...migrated, name, elements };
