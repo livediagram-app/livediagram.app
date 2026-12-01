@@ -17,7 +17,7 @@ import {
   type Element,
   type ShapeElement,
 } from '@livehuddle/document';
-import { Button, TextInput } from '@liveworkspace/ui';
+import { Button, isComposingKey, TextInput } from '@liveworkspace/ui';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { TextGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { useFollowingDraft } from '@liveworkspace/workbench/hooks/ui/useFollowingDraft';
@@ -65,6 +65,12 @@ export function RoomNameField({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
+          // An input method's Enter and Escape pick or drop its word (design-principles.md), never commit or undo
+          // the name.
+          if (isComposingKey(e)) {
+            e.stopPropagation();
+            return;
+          }
           if (e.key === 'Enter') {
             e.preventDefault();
             commit();

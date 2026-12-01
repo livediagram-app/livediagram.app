@@ -61,6 +61,17 @@ describe('RoomNameField', () => {
     expect(onRename).not.toHaveBeenCalled();
   });
 
+  // docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+  it('leaves Enter and Escape to an input method that is composing a word', () => {
+    const { onRename } = showField(room());
+    fireEvent.change(field(), { target: { value: 'すたじお' } });
+    fireEvent.keyDown(field(), { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field(), { key: 'Enter', keyCode: 229 });
+    fireEvent.keyDown(field(), { key: 'Escape', isComposing: true });
+    expect(onRename).not.toHaveBeenCalled();
+    expect(field().value).toBe('すたじお');
+  });
+
   it('clears the name when emptied', () => {
     const { onRename } = showField(room());
     fireEvent.change(field(), { target: { value: '' } });

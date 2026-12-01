@@ -55,6 +55,19 @@ describe('renaming a board', () => {
     expect(screen.queryByRole('textbox', { name: 'Board title' })).toBeNull();
   });
 
+  // docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+  it('leaves Enter and Escape to an input method that is composing a word', () => {
+    const { onSetup } = header(true);
+    fireEvent.doubleClick(screen.getByText(setup.title));
+    const field = screen.getByRole('textbox', { name: 'Board title' });
+    fireEvent.change(field, { target: { value: 'けいかく' } });
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Escape', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+    expect(onSetup).not.toHaveBeenCalled();
+    expect(screen.getByRole('textbox', { name: 'Board title' })).toBe(field);
+  });
+
   it('cancels on Escape, and ignores an empty name', () => {
     const { onSetup } = header(true);
     fireEvent.doubleClick(screen.getByText(setup.title));
