@@ -42,3 +42,39 @@ describe('LabelEditor Escape', () => {
     expect(onCancel).not.toHaveBeenCalled();
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('LabelEditor and an input method', () => {
+  it('leaves Enter and Escape to an input method that is composing a word', () => {
+    const onCommit = vi.fn();
+    const onCancel = vi.fn();
+    const { container } = render(
+      <RichTextEditor
+        element={createShape('square', 0, 0)}
+        initialLabel=""
+        placeholder="Label"
+        textSize="md"
+        alignX="center"
+        alignY="middle"
+        padding="normal"
+        multiline
+        cursorAtEnd
+        onCommit={onCommit}
+        onCancel={onCancel}
+      />,
+    );
+    const editor = container.querySelector<HTMLElement>('[contenteditable]')!;
+    act(() => {
+      editor.textContent = 'かいし';
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    fireEvent.keyDown(editor, { key: 'Escape', isComposing: true });
+    fireEvent.keyDown(editor, { key: 'Escape', keyCode: 229 });
+    fireEvent.keyDown(editor, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(editor, { key: 'Enter', keyCode: 229 });
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+    // No line break typed into the label either.
+    expect(editor.textContent).toBe('かいし');
+  });
+});

@@ -13,6 +13,7 @@ import {
   TextInput,
   TrashIcon,
   formatRelativeTime,
+  isComposingKey,
 } from '@liveworkspace/ui';
 import { EllipsisTriggerButton } from '@liveworkspace/workbench/components/primitives/EllipsisTriggerButton';
 import {
@@ -186,6 +187,7 @@ function RenameField({
         onChange={(e) => setValue(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) return;
           if (e.key === 'Enter') {
             e.preventDefault();
             commit();

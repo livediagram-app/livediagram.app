@@ -5,6 +5,7 @@
 // in one step. Renaming onto a name already in the diagram merges the two nodes, which is what typing an
 // existing name means.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import {
   sankeyGraph,
@@ -57,6 +58,10 @@ export function SankeyNodeStrip({
                   onChange={(e) => setDraft(e.target.value)}
                   onBlur={() => finish(true)}
                   onKeyDown={(e) => {
+                    if (isComposingKey(e)) {
+                      e.stopPropagation();
+                      return;
+                    }
                     if (e.key === 'Enter') {
                       e.preventDefault();
                       finish(true);

@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { MAX_SIZE_PX, MIN_SIZE_PX } from '../../lib/element-size-bounds';
 import { MenuActionButton } from '../primitives/PortalMenu';
 import { MenuToggleRow } from './MenuToggleRow';
@@ -69,6 +70,7 @@ function SizeField({
           onKeyDown={(e) => {
             // The menu listens for keys; a number box must keep its own.
             e.stopPropagation();
+            if (isComposingKey(e)) return;
             // Enter only leaves the box: the blur commits, once.
             if (e.key === 'Enter') {
               e.preventDefault();

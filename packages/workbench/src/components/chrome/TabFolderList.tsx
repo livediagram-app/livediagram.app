@@ -10,7 +10,7 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 import { lucideFolderX, lucidePlus } from '@liveworkspace/icons/lucide';
 import type { TabFolderColour } from '@liveworkspace/api-schema/tab-folder-colour';
 import type { TabFolderSummary } from '@liveworkspace/element-model/tab-folders';
-import { Button, Chip, TextInput, lucideGlyph } from '@liveworkspace/ui';
+import { Button, Chip, TextInput, lucideGlyph, isComposingKey } from '@liveworkspace/ui';
 import { FolderColourButton } from './FolderColourButton';
 import { FolderStackGlyph } from './FolderStackGlyph';
 import { chosenFolderHue, folderStyle, resolveFolderHue } from './folder-colour';
@@ -171,6 +171,7 @@ function NewFolderRow({
               if (e.key !== 'Escape') return;
               e.preventDefault();
               e.stopPropagation();
+              if (isComposingKey(e)) return;
               open(false);
             }}
             maxLength={120}
