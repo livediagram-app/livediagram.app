@@ -4,7 +4,7 @@
 // is a size or orientation to choose, then its actions. No Background tab: a page's Background is its title bar's
 // button. An unnamed card or article page goes by its article's title (pages-mode.md "Page names").
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { layOutPages, type Page } from '@livedocuments/document';
 import type { PageEdits } from '@/hooks/editor/usePagesMode';
@@ -84,5 +84,19 @@ describe('the page panel', () => {
     const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Page name' });
     expect(field.placeholder).toBe('Untitled page');
     expect(field.className).toContain('placeholder:text-slate-400');
+  });
+});
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('the page name and an input method', () => {
+  it('stays in the field on the Enter that picks a composed word, and leaves on a plain one', () => {
+    renderPanel(slide);
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Page name' });
+    field.focus();
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+    expect(document.activeElement).toBe(field);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(document.activeElement).not.toBe(field);
   });
 });
