@@ -19,6 +19,7 @@ import {
   isFormTemplateKind,
   templateKindOf,
   templateTabName,
+  templateTitleTabName,
 } from '@liveplanner/templates';
 import {
   planTemplateSeedItems,
@@ -55,6 +56,9 @@ export const templateProjectFile: TemplateFile = (template, name, options) => {
     kind,
     () => crypto.randomUUID(),
   );
+  // Its first tab named as /new names it: the template's own name for it, else its board's title or its own.
+  if (tabs[0]!.name === 'Tab 1')
+    tabs[0] = { ...tabs[0]!, name: templateTitleTabName(kind, tabs[0]!) ?? 'Tab 1' };
   // Bare (Send to Plan's New Plan, kits.md "The apps' door"): the first tab alone, and no example cards below.
   if (options?.bare) tabs = tabs.slice(0, 1);
   const itemTypes = catalogueWithBoardTypes(

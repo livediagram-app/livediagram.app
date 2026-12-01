@@ -14,6 +14,10 @@ import {
   createImageRefReaders,
   createImageRefWriters,
 } from '@liveworkspace/api-kit/image-ref-index';
+import {
+  ELEMENT_IMAGE_FINDER,
+  createSnapshotImageReaders,
+} from '@liveworkspace/api-kit/snapshot-image-refs';
 import type { DocumentEnv } from '../types';
 
 const db = (env: DocumentEnv) => env.DOCUMENT_DB;
@@ -22,3 +26,10 @@ export const { imageRefReplaceStatements, imageRefAddStatements } = createImageR
 
 export const { itemImageIds: documentImageIds, itemPlacesImage: documentPlacesImage } =
   createImageRefReaders(db, { table: 'document_tabs', item: 'document_id' });
+
+// The pictures the Space's kept snapshots name (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a
+// snapshot holds"): the push scans the snapshots it has not read yet, then reports these beside the tabs' own.
+export const { scanSnapshotImages, keptSnapshotImageIds } = createSnapshotImageReaders(
+  db,
+  () => ELEMENT_IMAGE_FINDER,
+);

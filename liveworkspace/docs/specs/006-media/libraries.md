@@ -190,7 +190,7 @@ then shows My shapes as before).
 
 ## In the Explorer
 
-Each space's **Shape Libraries** page in the Explorer ([one-explorer.md](../004-index/one-explorer.md#a-spaces-library-pages))
+Each space's **Shape Libraries** page in the Explorer ([one-explorer.md](../004-index/one-explorer.md#a-spaces-library))
 lists that space's Library, read through the host app's door (`GET /api/library`, the sites registry's `libraryPath`):
 
 - **A team's page** lists the team's items alone (`scope: 'team'`, its `teamId`), and **My Work's** the Personal ones,

@@ -104,6 +104,25 @@ describe('addresses', () => {
     expect(teamOfView({ kind: 'team', id: 't2' })).toBe('t2');
     expect(teamOfView({ kind: 'all' })).toBeNull();
   });
+
+  it("gives each space's Trash its own address, My Work's the one Trash's old one", () => {
+    const views: ExplorerView[] = [
+      { kind: 'trash' },
+      { kind: 'trash', team: 't 1' },
+      { kind: 'trash', offline: true },
+    ];
+    expect(views.map((v) => explorerPath(v))).toEqual([
+      '/explorer/trash',
+      '/explorer/trash?team=t%201',
+      '/explorer/trash?space=offline',
+    ]);
+    for (const v of views) {
+      const [path, search = ''] = explorerPath(v).split('?');
+      expect(viewFromLocation(path!, search)).toEqual(v);
+    }
+    expect(teamOfView({ kind: 'trash', team: 't 1' })).toBe('t 1');
+    expect(teamOfView({ kind: 'trash' })).toBeNull();
+  });
 });
 
 describe('spaceHostsOf', () => {
@@ -123,6 +142,14 @@ describe('the sidebar', () => {
     }));
     fireEvent.click(await screen.findByRole('button', { name: 'Expand Design Team' }));
     const team = screen.getByRole('treeitem', { name: 'Design Team' });
+    // Its pages are in its Library, after its folders, its Trash last.
+    fireEvent.click(within(team).getByRole('button', { name: 'Expand Library' }));
+    const library = within(team).getByRole('treeitem', { name: 'Library' });
+    expect(
+      [...library.querySelectorAll(':scope > ul > li')].map((li) =>
+        li.getAttribute('data-tree-label'),
+      ),
+    ).toEqual(['Image Gallery', 'Shape Libraries', 'Trash']);
     const row = within(team).getByRole('treeitem', { name: 'Image Gallery' });
     fireEvent.click(row.querySelector('[data-tree-activate]')!);
     expect(onNavigate).toHaveBeenCalledWith(
@@ -131,6 +158,16 @@ describe('the sidebar', () => {
     );
     expect(within(team).getByRole('treeitem', { name: 'Shape Libraries' })).toBeTruthy();
     expect(within(team).queryByRole('treeitem', { name: 'Walkthroughs' })).toBeNull();
+    // The team's Trash is the team's own.
+    fireEvent.click(
+      within(library)
+        .getByRole('treeitem', { name: 'Trash' })
+        .querySelector('[data-tree-activate]')!,
+    );
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'trash', team: 't1' },
+      '/explorer/trash?team=t1',
+    );
   });
 });
 

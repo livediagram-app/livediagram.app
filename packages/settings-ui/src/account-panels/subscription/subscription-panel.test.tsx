@@ -644,3 +644,74 @@ describe('Settings › Subscription, your usage', () => {
     expect(within(hooks).queryByRole('button')).toBeNull();
   });
 });
+
+describe('Settings › Subscription, Show Usage For (Work Tracker 1553)', () => {
+  const runs = (usage: HTMLElement) =>
+    within(usage.querySelector('[data-usage-row="automationRunsPerMonth"]') as HTMLElement)
+      .getByRole('meter')
+      .getAttribute('aria-valuetext');
+
+  it('opens on the personal library and switches to each team’s usage, and back', async () => {
+    const { tier, usage } = await panel({
+      me: meResponse({
+        teams: [
+          team(NORTH, 'North', 'member', 'free', {
+            usage: { automationRuns: { used: 12 } },
+          }),
+          team(GARDEN, 'Garden', 'admin', 'team', {
+            seats: 1,
+            usage: { automationRuns: { used: 900 } },
+          }),
+        ],
+      }),
+    });
+    await ready(tier);
+    const select = within(usage).getByLabelText('Show Usage For') as HTMLSelectElement;
+    expect([...select.options].map((option) => option.textContent)).toEqual([
+      'Personal Library',
+      'North',
+      'Garden',
+    ]);
+    expect(select.value).toBe('');
+    expect(usage.querySelector('[data-usage-list]')?.getAttribute('data-usage-list')).toBe(ME);
+    expect(usage.textContent).toContain(
+      'Items in your personal library count toward these limits.',
+    );
+    expect(runs(usage)).toBe('205 of 500 this month');
+
+    // A team the person is only a member of: its usage all the same.
+    fireEvent.change(select, { target: { value: 'team_north' } });
+    await waitFor(() =>
+      expect(usage.querySelector('[data-usage-list]')?.getAttribute('data-usage-list')).toBe(NORTH),
+    );
+    expect(usage.querySelector('[data-usage-for]')?.getAttribute('data-usage-for')).toBe(
+      'team_north',
+    );
+    expect(usage.textContent).toContain(
+      'Everything in North’s library counts toward these limits, shared by everyone in it.',
+    );
+    expect(runs(usage)).toBe('12 of 500 this month');
+    // On Free, what Pro for Teams allows beside each row.
+    expect(usage.textContent).toContain('on Pro for Teams');
+
+    fireEvent.change(select, { target: { value: 'team_garden' } });
+    await waitFor(() =>
+      expect(usage.textContent).toContain(
+        'Everything in Garden’s library counts toward these limits: each member’s share, pooled across 1 seat.',
+      ),
+    );
+    expect(runs(usage)).toMatch(/^900 of /);
+
+    fireEvent.change(select, { target: { value: '' } });
+    await waitFor(() =>
+      expect(usage.querySelector('[data-usage-list]')?.getAttribute('data-usage-list')).toBe(ME),
+    );
+  });
+
+  it('shows no selector to someone in no team', async () => {
+    const { tier, usage } = await panel();
+    await ready(tier);
+    expect(within(usage).queryByLabelText('Show Usage For')).toBeNull();
+    expect(usage.querySelector('[data-usage-for]')).toBeNull();
+  });
+});

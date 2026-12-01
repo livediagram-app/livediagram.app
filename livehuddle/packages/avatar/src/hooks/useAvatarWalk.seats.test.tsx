@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { DEFAULT_AVATAR_CONFIG } from '../config';
 import type { SeatClaim, SeatHolder } from '../seat-claims';
 import { LONG_TABLE_VARIANT, seatPoints } from '../seats';
@@ -30,11 +30,13 @@ const [left, right] = seatPoints({ ...sofa, shape: 'sofa' }).map(({ x, y }) => (
 
 function setup(
   initial: readonly ({ id: string; type: string } & Record<string, unknown>)[] = [rug, sofa],
+  extra: { onWalkIntoChair?: Mock } = {},
 ) {
   const onPresence = vi.fn();
   const hook = renderHook(
     ({ elements }) =>
       useAvatarWalk({
+        ...extra,
         active: true,
         config: DEFAULT_AVATAR_CONFIG,
         onToggleGender: vi.fn(),
@@ -274,17 +276,54 @@ describe('useAvatarWalk seats', () => {
     expect(result.current.readPos()!.x).toBeGreaterThan(50);
   });
 
-  it('a walk onto the piece you sit on keeps you in it', () => {
+  it('a walk onto the seat you sit on keeps you in it', () => {
     const { result, onPresence } = setup();
     act(() => result.current.sitOn('sofa', left!, 'down'));
     onPresence.mockClear();
-    act(() => result.current.walkTo({ x: 300, y: 240 }));
+    act(() => result.current.walkTo({ x: left!.x + 4, y: left!.y }));
     act(() => {
       vi.advanceTimersByTime(500);
     });
     expect(result.current.seatedOn).toBe('sofa');
     expect(result.current.readPos()).toEqual(left);
     expect(onPresence).not.toHaveBeenCalledWith(expect.objectContaining({ seatedOn: null }));
+  });
+
+  // chair.md "Changing seats" (Work Tracker 1562): the feet never leave the sofa, so the walk's own arrival asks.
+  it('a walk onto the other cushion of the sofa you sit on walks you over and asks to sit there', () => {
+    const onWalkIntoChair = vi.fn();
+    const { result } = setup([rug, sofa], { onWalkIntoChair });
+    act(() => result.current.sitOn('sofa', left!, 'down', 0));
+    act(() => result.current.walkTo(right!));
+    // Stood up at once, the seat freed for the room.
+    expect(result.current.seatedOn).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+    expect(result.current.readPos()).toEqual(right);
+    expect(onWalkIntoChair).toHaveBeenCalledTimes(1);
+    expect(onWalkIntoChair).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'sofa' }),
+      expect.objectContaining({ y: right!.y }),
+      right,
+    );
+  });
+
+  it('a walk onto a one-seat piece you sit on keeps you in it, wherever on it', () => {
+    const chair = {
+      id: 'chair',
+      type: 'shape',
+      shape: 'chair',
+      x: 100,
+      y: 100,
+      width: 64,
+      height: 72,
+    };
+    const { result } = setup([rug, chair]);
+    const [seat] = seatPoints({ ...chair, shape: 'chair' });
+    act(() => result.current.sitOn('chair', seat!, 'down'));
+    act(() => result.current.walkTo({ x: 104, y: 104 }));
+    expect(result.current.seatedOn).toBe('chair');
   });
 
   it('an arrow key stands up and walks off in the same press', () => {

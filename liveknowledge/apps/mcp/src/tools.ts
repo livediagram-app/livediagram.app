@@ -224,6 +224,12 @@ export function registerTools(server: McpServer, env: Env): void {
         url: deepLink(env, liveDoc?.id ?? args.documentId),
       });
     } catch (err) {
+      // Live, not in the Trash: nothing was restored, and the model hears so rather than "restored".
+      if (err instanceof ApiError && err.status === 409) {
+        return errorResult(
+          'That knowledgebase is not in the Trash, so nothing was restored: it is already live.',
+        );
+      }
       // Not in the Trash, or not the user's to restore: model-correctable.
       if (err instanceof ApiError && err.status === 404) {
         return errorResult(

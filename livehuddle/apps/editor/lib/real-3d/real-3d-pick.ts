@@ -43,6 +43,15 @@ export function real3DPointAt(clientX: number, clientY: number): { x: number; y:
   return picker ? (picker(clientX, clientY)?.point ?? null) : null;
 }
 
+/**
+ * Everything a press on Real 3D's scene meets in one pick: the piece (its id, or null over bare floor), the canvas
+ * point it stands for, and `z`, how high it meets the piece's model (absent when it met no model, only a floor piece
+ * or the floor); null when Real 3D is not drawing or the press is above the horizon.
+ */
+export function real3DPickAt(clientX: number, clientY: number): ReturnType<Picker> {
+  return picker ? picker(clientX, clientY) : null;
+}
+
 /** The piece a press lands on in Real 3D's scene, by id, or null when it is over none. */
 export function real3DPieceAt(clientX: number, clientY: number): string | null {
   return picker ? (picker(clientX, clientY)?.id ?? null) : null;

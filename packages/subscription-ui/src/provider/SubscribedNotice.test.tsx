@@ -76,7 +76,7 @@ describe('SubscribedNotice', () => {
     expect(said).toContain('The team’s new limits are live in every app.');
     expect(said).toContain('5,000 automation runs a month for each member across the team’s items');
     expect(said).toContain('250 automation rules for each member, up from 25.');
-    expect(said).toContain('500 AI credits a member, 250 GB of images');
+    expect(said).toContain('500 AI credits a member, 50 GB of images a member');
   });
 
   it('waits while the pointer rests on it or the keyboard is inside it, then runs out what was left', () => {

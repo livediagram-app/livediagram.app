@@ -553,7 +553,7 @@ and every team Trash they have joined.
 - **`restore_document`**: `{ documentId }`. Restores it to its folder, or
   the root of its space when that folder is gone, and returns `{ restored, id, name, url }`.
   A 404 (not in the Trash, or not the user's) becomes a model-correctable error
-  pointing at `list_trash`.
+  pointing at `list_trash`, and a 409 (`not_trashed`: it is live) one saying nothing was restored.
 
 ### 4.9b `archive_document` and `unarchive_document`
 
@@ -569,7 +569,8 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   `restore_document`), and one already archived answers as it is. Each refusal is a model-correctable error.
 - **`unarchive_document`**: `{ documentId, folderId?, teamId? }`. Write. Moves it out: to the top of the personal
   library by default, or into the folder named (a team's folder with that `teamId`), or the top of the team named.
-  Returns `{ unarchived, id, name, library, url }`, `library` as `find_documents` names it.
+  Returns `{ unarchived, id, name, library, url }`, `library` as `find_documents` names it. A document that is not archived is refused 409
+  `not_archived` and stays where it is.
 - **`find_documents` with `archived: true`** lists only the user's archived documents (`GET /api/documents?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived document is never listed.
 - While archived, every tool that opens or changes the document (`read_document`, `update_document` and the rest) is

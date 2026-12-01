@@ -1,10 +1,10 @@
-// The Trash's days and groups (TrashPane.tsx, the editor panel's TrashSection.tsx): plain helpers, kept apart from
+// The Trash's days and its space (TrashPane.tsx, the editor panel's TrashSection.tsx): plain helpers, kept apart from
 // the Trash's view, which loads from its own chunk (lazy-panes.ts).
 
 import type { ShownItem } from '../data/overlay';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
 import type { Words } from '../words';
-import { compareNames } from '../data/name-order';
+import { SIDEBAR_LABELS } from '../views';
 import type { ShelfStat } from './ShelfIntro';
 
 export const TRASH_DAYS = 30;
@@ -12,36 +12,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // The last week: a row's meter turns amber, and the band counts it as leaving soon.
 export const SOON_DAYS = 7;
 
-type TrashGroup = { key: string; title: string; teamId: string | null; rows: ShownItem[] };
-
-export function trashGroups(
-  items: readonly ShownItem[],
+/** Whose Trash a space's is, for its card's header: My Work's (`team` null) or a team's by name. */
+export function trashSpace(
+  team: string | null,
   teamName: (id: string | null) => string | null,
-  words: Words,
-): TrashGroup[] {
-  const mine: ShownItem[] = [];
-  const teams = new Map<string, ShownItem[]>();
-  // Pushed in place: a copy of the team's list per item made a big team Trash quadratic, on every render.
-  for (const item of items) {
-    if (!item.teamId) mine.push(item);
-    else {
-      const rows = teams.get(item.teamId);
-      if (rows) rows.push(item);
-      else teams.set(item.teamId, [item]);
-    }
-  }
-  const groups: TrashGroup[] = [];
-  if (mine.length > 0)
-    groups.push({ key: 'mine', title: `Your ${words.lowerMany}`, teamId: null, rows: mine });
-  const teamGroups = [...teams].map(([teamId, rows]) => ({
-    key: `team:${teamId}`,
-    title: teamName(teamId) ?? 'A team',
-    teamId,
-    rows,
-  }));
-  // By name as every list of names is (name-order.ts), so "Team 2" comes before "Team 10".
-  teamGroups.sort((a, b) => compareNames(a.title, b.title));
-  return [...groups, ...teamGroups];
+): { key: string; title: string } {
+  if (team === null) return { key: 'mine', title: SIDEBAR_LABELS.myWork };
+  return { key: `team:${team}`, title: teamName(team) ?? 'Team' };
 }
 
 /** "Deleted 3 Oct", or why an empty item was tidied away. */

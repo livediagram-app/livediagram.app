@@ -69,7 +69,7 @@ describe('the tiers', () => {
       publicRoadmaps: null,
       publicKnowledgebases: null,
       aiCreditsPerMonth: 500,
-      imageStorageBytes: 250 * GB,
+      imageStorageBytes: 50 * GB,
       imageMaxBytes: 25 * MB,
       historyDays: null,
       walkthroughMaxMs: 30 * MINUTE,
@@ -88,12 +88,14 @@ describe('the tiers', () => {
       'emailToBoardPerMonth',
       'formResponsesPerMonth',
       'aiCreditsPerMonth',
+      'imageStorageBytes',
       'callMinutesPerMonth',
       'knowledgebasePages',
     ]);
     expect(isPerMemberLimit('aiCreditsPerMonth')).toBe(true);
     expect(isPerMemberLimit('automationRules')).toBe(true);
-    expect(isPerMemberLimit('imageStorageBytes')).toBe(false);
+    expect(isPerMemberLimit('imageStorageBytes')).toBe(true);
+    expect(isPerMemberLimit('imageMaxBytes')).toBe(false);
   });
 
   it("count a team's seats as its members, never fewer than three", () => {
@@ -118,6 +120,7 @@ describe('the tiers', () => {
     });
     const ten = limitsFor('team', 10);
     expect(ten).toMatchObject({
+      imageStorageBytes: 500 * GB,
       automationRunsPerMonth: 50_000,
       automationRules: 2500,
       emailToBoardPerMonth: 50_000,
@@ -133,9 +136,20 @@ describe('the tiers', () => {
       emailToBoardPerMonth: 5000,
       formResponsesPerMonth: 5000,
       aiCreditsPerMonth: 500,
+      imageStorageBytes: 50 * GB,
       callMinutesPerMonth: 2500,
       knowledgebasePages: 5000,
     }).toEqual(TIER_LIMITS.team);
+  });
+
+  it("pool a team's Image Storage at 50 GB a seat, with no floor above the three-seat minimum (owner, 2026-12-01)", () => {
+    expect(limitsFor('team', 3).imageStorageBytes).toBe(150 * GB);
+    expect(limitsFor('team', 5).imageStorageBytes).toBe(250 * GB);
+    expect(limitsFor('team', 10).imageStorageBytes).toBe(500 * GB);
+    // Fewer joined members still pool the minimum three seats.
+    expect(limitsFor('team', 1).imageStorageBytes).toBe(150 * GB);
+    // Largest Image is one upload's size: it never grows with seats.
+    expect(limitsFor('team', 10).imageMaxBytes).toBe(TIER_LIMITS.team.imageMaxBytes);
   });
 
   it('say when a limit is reached, unlimited never running out', () => {

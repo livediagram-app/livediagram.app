@@ -14,6 +14,20 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
+// My Work's Trash is a row of its Library (Work Tracker 1551): each space folds open on the way to it.
+async function showMyWorkTrash(page: Page): Promise<void> {
+  const mine = sidebar(page).getByRole('treeitem', { name: 'My Work', exact: true });
+  if ((await mine.getAttribute('aria-expanded')) !== 'true') {
+    await mine.getByRole('button', { name: 'Expand My Work', exact: true }).click();
+  }
+  const library = mine.getByRole('treeitem', { name: 'Library', exact: true });
+  if ((await library.getAttribute('aria-expanded')) !== 'true') {
+    await library.getByRole('button', { name: 'Expand Library', exact: true }).click();
+  }
+  await library.getByRole('button', { name: 'Trash', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Trash' })).toBeVisible();
+}
+
 // Recent has no sidebar entry (Home's Most Used and Recent and the panel link to it): opened by address.
 async function openView(page: Page, slug: 'recent', name: string): Promise<void> {
   await page.goto(`/explorer/${slug}`);
@@ -131,7 +145,7 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a plan',
   await rowAction(page, 'Roadmap', 'Delete Plan');
   await expect(row(page, 'Roadmap')).toBeHidden();
   await expect(toast(page, 'Moved “\u2068Roadmap\u2069” to the Trash.')).toBeVisible();
-  await showView(page, 'Trash');
+  await showMyWorkTrash(page);
   await expect(page.locator('main').getByText('Roadmap', { exact: true })).toBeVisible();
   // A Trash row has its own Restore button, no row menu.
   await page.locator('main').getByRole('button', { name: 'Restore Roadmap', exact: true }).click();

@@ -114,9 +114,10 @@ export type UseAvatarWalkOptions<E extends AvatarSceneElement> = {
   // came out of.
   onWalkIntoPortal?: (element: SceneShapeOf<E>) => void;
   // Chair (docs/specs/009-elements/chair.md): the character walked onto a chair, a desk or a sofa.
-  // Fired once on ARRIVAL, like the portal above, with where the feet were when they got there (a
-  // sofa seats you on the cushion nearest that point).
-  // `aim`: where the click that walked here landed on the piece (none for a walk in by keys): its nearest free seat.
+  // Fired once on ARRIVAL, like the portal above, and only for a click-walk going to it (chair.md "Only the seat you
+  // pressed"), with where the feet were when they got there.
+  // `aim`: where the click that walked here landed on the piece: its nearest seat, sat on when free (chair.md "Which
+  // seat"; a taken one stops you beside it).
   onWalkIntoChair?: (element: SceneShapeOf<E>, feet: AvatarPoint, aim?: AvatarPoint) => void;
   // Reaction pad (livediagram/docs/specs/009-elements/reaction-pad.md): the character walked onto a pad. Same arrival
   // hook as the portal and the chair, so a pad costs no third mechanism.

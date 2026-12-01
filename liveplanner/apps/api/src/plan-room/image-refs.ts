@@ -9,6 +9,10 @@
 // busy board costs one read a minute at most and a send only when its pictures change.
 
 import { MEDIA_REFS_SYNC_MAX } from '@liveworkspace/media';
+import {
+  candidateImageFinder,
+  createSnapshotImageReaders,
+} from '@liveworkspace/api-kit/snapshot-image-refs';
 import { mediaClient } from '../media';
 import type { PlanEnv } from '../types';
 
@@ -125,6 +129,25 @@ export async function placedImageIds(env: PlanEnv, planId: string): Promise<stri
   return rows.results.map((r) => r.id);
 }
 
+// The pictures the plan's kept snapshots name (docs/specs/013-workspace/snapshots.md "Pictures it holds";
+// liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a snapshot holds", blueprint SN43). A plan file names
+// a picture as a bare id (an Attachments entry's, an Image field's value, a Form picture's), so only the ids the plan
+// could hold count: those it holds a grant for, and those it last reported. Read once per snapshot, by the push.
+export const { scanSnapshotImages, keptSnapshotImageIds } = createSnapshotImageReaders(
+  (env: PlanEnv) => env.PLAN_DB,
+  async (env, planId) => {
+    const rows = await env.PLAN_DB.prepare(
+      `SELECT image_id AS id FROM card_image_grants WHERE plan_id = ?1
+       UNION
+       SELECT j.value FROM media_refs m, json_each(m.images) j
+        WHERE m.plan_id = ?1 AND substr(m.images, 1, 1) = '[' AND j.type = 'text'`,
+    )
+      .bind(planId)
+      .all<{ id: string }>();
+    return candidateImageFinder(rows.results.map((r) => r.id));
+  },
+);
+
 async function lastSent(env: PlanEnv, planId: string): Promise<string | null> {
   const row = await env.PLAN_DB.prepare('SELECT images FROM media_refs WHERE plan_id = ?')
     .bind(planId)
@@ -138,7 +161,11 @@ async function lastSent(env: PlanEnv, planId: string): Promise<string | null> {
 export async function pushImageRefs(env: PlanEnv, planId: string): Promise<boolean> {
   const media = mediaClient(env);
   if (!media) return false;
-  const images = await placedImageIds(env, planId);
+  const placed = await placedImageIds(env, planId);
+  // The pictures the kept snapshots name count too, after the cards' own, so a revert never meets a swept picture.
+  // Scanned before the set is stored, so a picture the last report named is still a candidate.
+  await scanSnapshotImages(env, planId);
+  const images = [...new Set([...placed, ...(await keptSnapshotImageIds(env, planId))])].sort();
   const set = JSON.stringify(images);
   const before = await lastSent(env, planId);
   // Never sent and nothing to say: a plan that never held a picture tells the service nothing.

@@ -459,19 +459,19 @@ Three groups, the same in every app's Explorer and on liveworkspace.app (`explor
 
 - **Overview**: Home, Inbox and Shared With Me.
 - **Spaces**: My Work and its folders, each team and its folders, **Offline** and its folders (while this
-  browser holds anything, [below](#offline-a-space)), and Invites while one waits. Inside My Work and inside each
-  team, after its folders, come that space's own **Image Gallery**, **Shape Libraries** and **Walkthroughs**
-  (where the host has them), [below](#a-spaces-library-pages). New Team is a plain plus
+  browser holds anything, [below](#offline-a-space)), and Invites while one waits. Inside My Work, inside each
+  team and inside Offline, after its folders, comes that space's own **Library**, a parent row folded by default
+  holding the space's **Image Gallery**, **Shape Libraries** and **Walkthroughs** (where the host has them) and its
+  own **Trash** (Work Tracker 1551), [below](#a-spaces-library). New Team is a plain plus
   at the far right of the **Spaces** heading (owner, 2026-11-15), an icon button named "New Team" whose tooltip
   says so to a mouse or keyboard (never on touch); it shows where New Team's row did (signed in, with a
   `teamsHost`).
-- **More**: the **Library**, an accordion folded by default, whose rows are, in order, **Recent**,
-  **Archived** and the **Trash** (the Image Gallery, Shape Libraries and Walkthroughs moved into each space,
-  Work Tracker 1541); then
-  the host's own rows (liveworkspace.app's Offline link, below). The Trash keeps everything it does: its drop target (an item, a folder or a
-  Offline item dragged there), its waiting and over states, and the Trash view's Offline group. The
-  Library row carries no count. (Its Timeline row and New count were retired in November 2026; an old
-  `/explorer/timeline` address opens Home.)
+- **More**: **Recent** and **Archived**, each a row of its own (they span every space, so they stay out of any
+  one space's Library; the old global Library accordion that held them and the Trash is gone, Work Tracker 1551),
+  then the host's own rows (liveworkspace.app's Offline link, below). (Its Timeline row and New count were retired
+  in November 2026; an old `/explorer/timeline` address opens Home.)
+- **No member counts.** A team's row carries no count of its members (Work Tracker 1554). Home's Spaces and the
+  team's People tab still say how many are in it.
 
 **A space opens and folds only when the person does it** (owner 2026-11-24, Work Tracker 1420: spaces opened on
 their own, so the sidebar changed shape unasked and a space folded away came back open). A space's row (My Work,
@@ -487,34 +487,42 @@ rows too, and a change written over a stale copy put back every space that copy 
 person had folded came back open on its own (owner, Work Tracker 1495). Another tab's change is heard (the `storage`
 event) and drawn at once. Where storage can't be read or written, the page goes on from its own copy. If storage is blocked or empty the spaces start folded, without an error. Inside an
 open space the folders down to the current folder open, so its row shows (that folder too, so its subfolders show),
-and the Library opens for any of its pages (Recent, Archived, the Trash); this only
+and that space's Library opens for any of its pages (its Image Gallery, Shape Libraries, Walkthroughs or Trash); this only
 ever adds, once per change of the rows a view needs, so a folder the person folds stays folded until the view (or
 its place) changes (`rowsForView`, `useOpenCurrentRows`). Making a folder opens the rows above it, its space too, so
 the new folder is in sight: the person made it there. **Where you are stays in sight:** while the current view sits
 inside a folded space, that space's row is drawn as the current row, so the sidebar always shows where you are.
 
-#### A space's Library pages
+#### A space's Library
 
-Each space keeps its own pictures, shapes and recordings, so a team can see at a glance what it shares (Work Tracker
-1541: one Library page mixed every space a person is in, so nobody could tell which pictures their team could use).
-Inside My Work and inside each team, after the space's folders, the sidebar draws three rows, each where the host
-has the page: **Image Gallery**, **Shape Libraries** and **Walkthroughs**. They are the space's own pages, not
-filters of one list:
+Each space keeps its own pictures, shapes, recordings and deleted items, so a team can see at a glance what it
+shares (Work Tracker 1541: one Library page mixed every space a person is in, so nobody could tell which pictures
+their team could use) and what it threw away (Work Tracker 1551: one Trash mixed every space). Inside My Work, inside
+each team and inside Offline, after the space's folders, the sidebar draws one **Library** row (the Library glyph,
+no count, folded until the person opens it; a click on it folds or opens it, as its chevron does). Inside it, in
+order, each where the host has the page: **Image Gallery**, **Shape Libraries**, **Walkthroughs**, then always the
+space's **Trash**. Offline's Library holds its Trash alone (it keeps no pictures of its own). Each Library's state
+is kept with the rest (`library:<space key>` in `liveworkspace:explorer-expanded`). They are the space's own pages,
+not filters of one list:
 
 | Page            | In My Work                                                                   | In a team                                                                                                         |
 | --------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Image Gallery   | The person's own pictures, from every app (as the one Gallery was)           | The team's gallery (`team:<id>`, [media.md](../006-media/media.md#team-galleries))                                |
 | Shape Libraries | The Personal Library's items, then the shape libraries imported from draw.io | The team's Library items alone ([libraries.md](../006-media/libraries.md#in-the-explorer))                        |
 | Walkthroughs    | The walkthroughs of My Work's items                                          | The walkthroughs of the team's items ([walkthroughs.md](../006-media/walkthroughs.md#the-explorers-walkthroughs)) |
+| Trash           | The person's own deleted items, their archived ones' too                     | The team's deleted items ([below](#the-trash))                                                                    |
 
 - **Addresses.** My Work's are the ones the Library's pages always had (`/explorer/images`, `/explorer/shape-libraries`,
-  `/explorer/walkthroughs`), so every old link lands on the same pictures; a team's add `?team=<id>`. A team the
-  person is not in shows the team's not-found card, as its other pages do.
-- **The rows** sit at the depth of the space's folders, after them, in that order, and draw no count. Opening one
-  never opens or folds its space (above); while its space is folded the space's row is drawn current. A space with no
-  folders still has a chevron: its three rows are inside it.
-- **The page's heading** names the page and its space ("Image Gallery" over "Design Team", or "My Work"), and its
-  phone sections bar says the page's name.
+  `/explorer/walkthroughs`), so every old link lands on the same pictures; a team's add `?team=<id>`. My Work's Trash
+  is `/explorer/trash`, the one Trash's old address, so an old link lands on My Work's Trash; a team's is
+  `/explorer/trash?team=<id>` and Offline's `/explorer/trash?space=offline`. A team the person is not in shows the
+  team's not-found card, as its other pages do.
+- **The rows.** The Library row sits at the depth of the space's folders, after them, and its pages one level in.
+  Opening a page opens its Library (once per change of view, as a folder's rows open) but never opens or folds its
+  space (above); while its space is folded the space's row is drawn current. Every space has a chevron, since its
+  Library is always inside it.
+- **The page's heading** names the page and its space ("Image Gallery" over "Design Team", or "My Work"; "Trash"
+  over "Offline"), and its phone sections bar says the page's name.
 - **Who may do what** is the team's rule ([media.md](../006-media/media.md#team-galleries)): every member (admin or
   member) sees, uploads and places the team's pictures; only its admins delete one, so a member's card has no
   Delete. Shape Libraries' team items are tidied by admins alone, as in the palette. Anyone may play a walkthrough
@@ -522,9 +530,14 @@ filters of one list:
 - **Loaded when opened.** Nothing about a space's pages is read until one is open ("The sections most visits never
   open load when shown", below): the rows cost the sidebar no request.
 
-**A drag opens the Library.** A drag of an item, a folder or an offline item resting on the folded Library row
+**A drag opens the Library.** A drag of an item, a folder or an offline item resting on a space's folded Library row
 for half a second (`LIBRARY_HOVER_OPEN_MS`) opens it, so the Trash inside is in reach; the Library itself takes no
-drop. A folded folder or space opens the same way after `DRAG_HOVER_OPEN_MS`, as it did.
+drop. A folded folder or space opens the same way after `DRAG_HOVER_OPEN_MS`, as it did. **Each Trash takes only its
+own space's things**: My Work's an item of the person's own (no team) or one of their folders, a team's an item of
+that team, Offline's an item kept in this browser. Only a Trash that takes the drag wakes (dashed, "Drop to Trash"),
+so a drop always lands in the Trash of the space the item came from; the others stay at rest. A Trash keeps
+everything else it did: the waiting and over states, the swallow, and what a drop does (an item through its Delete
+with its Undo, a folder through Delete Folder, an offline item deleted for good after asking).
 
 **On a phone** (below `sm`, 640 px) the sidebar folds into a drawer, and one bar is the way in (owner, 2026-11-10:
 the menu button beside the page title was "too hidden"). The **sections bar** runs the full width under the page's
@@ -540,10 +553,15 @@ or any change of view (Back included), and gives focus back to the bar. The edit
 is its way round.
 
 **The editor's panel** has no accordion: its rail lists Home, Inbox and Shared With Me under Overview, the spaces
-(Offline last among them, by the same rule as the sidebar's), then under More the Library's order
-(the Library's pages, Archived, the Trash). Its Library section keeps its tabs (Image Gallery, Shape Libraries,
-Walkthroughs) and shows My Work's; a team's are on the Explorer page, and the editor's pickers show the open item's
-space first ([media.md](../006-media/media.md#team-galleries)). Picking a view from a shared menu shows its section.
+(Offline last among them, by the same rule as the sidebar's), then under More **Archived** (Recent is Home's
+there). Each space's pane carries a **Library** button in its header, beside New Folder: it shows that space's
+Library in the pane, under a back bar to the space, with its pages as tabs (Image Gallery, Shape Libraries and
+Walkthroughs where the host has them for that space, then the Trash; Offline's is its Trash alone). While an item of
+the space shown (or, in Offline, an offline item) drags, the button is that space's Trash target, waking and taking
+the drop as the sidebar's Trash does. The editor's pickers show the open item's space first
+([media.md](../006-media/media.md#team-galleries)). Picking a view from a shared menu shows its section (a space's
+Library page opens that space's Library on its tab). A section remembered from before (the old Library or Trash
+entries) opens Home.
 
 #### Offline, a Space
 
@@ -564,7 +582,8 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   browser glyph (`BrowserIcon`) on the teal tile, its count of live items as its badge ("3 kept Offline" to a
   screen reader). It folds and opens like My Work: its children are its folders, nested as My Work's are.
 - **Only while it holds something.** It shows while this browser keeps at least one live item (out of the app's
-  Trash and out of Archived) or at least one local folder, and goes when the last goes. It is read from this
+  Trash and out of Archived), at least one local folder, or at least one item in its Trash (so nothing in its Trash
+  is out of reach), and goes when the last goes. It is read from this
   browser's storage once and heard as it changes (no request, no polling, `useThisBrowserSpace`). When it empties
   under a person on its view, the view stays, saying "Nothing is kept Offline." with **Go to My Work**,
   and the row stays while that view is open, so the highlight never vanishes, as Invites' does.
@@ -607,7 +626,8 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
   A tab still running the version-1 code (opened before the deploy and never reloaded) reads a version-2 list as
   empty, and its next write stores version 1 again, so the folders and placements go (never an item: the app's next
   page load lists every record again). Known and accepted: it lasts only while such a tab stays open.
-- **On Home.** Home's Spaces lists Offline after the teams, by the same rule (below).
+- **On Home.** Home's Spaces lists Offline after the teams while it holds a live item or a folder (below); a
+  Trash alone is reached from the sidebar and the panel.
 - **liveworkspace.app** can't read an app's origin storage, so it can't know whether Offline holds anything
   and never shows it as a Space (an always-shown Space would break the rule above, and one that guesses would lie).
   Nor does it show a link to it (owner, 2026-11-25: Offline is in Spaces when it holds something, and not shown at
@@ -625,9 +645,14 @@ app's Explorer and on liveworkspace.app (owner, Work Tracker 1492: it looked bas
   line "Deleted items wait here for 30 days, then they are removed for good. Restoring one puts it back where it
   was.", and on the right how many it holds ("12+" while more pages wait) and, in amber, how many leave within the
   week. Empty, the Trash shows only its empty state.
-- **Groups**, one card each, as before: yours, then each team's by name, then Offline's. Each header has the space's
-  disc (My Work's sky, a team's indigo, Offline's teal), its name, how many (once the list is loaded whole) and, for
-  yours and a team's, **Empty Trash** (quiet, rose on hover) at its right.
+- **One space's Trash** (Work Tracker 1551): each space has its own, in its Library ([above](#a-spaces-library)),
+  listing only what was deleted from that space (`GET /trash?team=<id>`, or `team=personal` for My Work's, which holds
+  the person's archived items' too; no new data: a trashed item keeps its team and folder). Its one card's header
+  has the space's disc (My Work's sky, a team's indigo, Offline's teal), its name, how many (once the list is loaded
+  whole) and, for My Work's and a team's, **Empty Trash** (quiet, rose on hover) at its right, emptying that space's
+  alone. Offline's Trash lists what the app's own Trash holds in this browser; each opens in its app, which restores
+  or deletes it. Deleting an item anywhere puts it in its own space's Trash, and restoring it puts it back where it
+  was, as before.
 - **Rows**: the item's picture (dimmed until the row is pointed at; the item glyph without one), the app's mark under
   All, the name, "Deleted 3 Oct" (or why an empty one was tidied away) and **a meter of the days it has left**, a
   short bar with its words ("24 days left", "Removed at the next clean-up"), slate while it has time and amber in its
@@ -698,7 +723,7 @@ liveworkspace.app.
   list (`liveworkspace:this-browser:<app>`) takes `archivedAt` (`setThisBrowserArchived`) and nothing is
   uploaded: from its Offline row (an archive-box button beside Sync and Delete) or its card's menu on
   Home (**Move to Archived**), on the page and in the panel. Every write of the list keeps the marks it held, since the app republishes its records without them.
-  It leaves Offline's view, Home's Recent and the Trash's Offline group, and shows in Archived with the
+  It leaves Offline's view, Home's Recent and Offline's Trash, and shows in Archived with the
   **Offline** pill and its local picture (`LocalPreview`). The Explorer's open shows the archived dialog, and the
   app's editor reads the mark (`isThisBrowserArchived`) and shows its archived card instead of opening it. Change
   Folder from Archived offers **Offline** (the mark cleared) and, signed in, the account's places, through Sync
@@ -787,8 +812,8 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
 - **Offline.** The app keeps a small list of its offline items (id, title and dates, never content) in
   localStorage under `liveworkspace:this-browser:<app>` (`@liveworkspace/explorer/this-browser`), written by its
   offline store as it writes. The Explorer reads it: Offline's Space in the sidebar with the count and its
-  folders ([Offline, a Space](#offline-a-space)), `/explorer/offline`, its tile on Home, an offline
-  group in the Trash, and the opened ones in Home's Recent. Each opens in the app's editor.
+  folders ([Offline, a Space](#offline-a-space)), `/explorer/offline`, its tile on Home, Offline's own
+  Trash in its Library, and the opened ones in Home's Recent. Each opens in the app's editor.
   liveworkspace.app can't read another origin's list, so its Offline row (and `/explorer/offline` there) goes
   to the app's own `/explorer/offline` (the registry's `offlinePath`). That view is the only Offline page: the
   apps' old `/offline` pages only redirect to it, their query kept. Each of its rows has **Sync** (signed in) and
@@ -840,10 +865,9 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
   and in the panel. The **Offline** badge, in teal (no app's accent and no status colour, with its icon and words), says where it lives; the tint says whose it is. It has the same ⋯ menu and right-click as any card, with Offline's own verbs: **Open**, **Sync**
   (signed in, as Offline's rows offer it: in place in the panel, handed over to the editor on the page) and,
   where the host has `remove`, **Delete**, asked first and in place (the card leaves Recent where it was). It drags as
-  the others do, and each target means what it can for an item the account doesn't hold. On the **Trash** it is
-  deleted for good after a confirmation, since nothing else holds it; a host without `remove` (none today, kept for
-  a host that can't reach the app's editor) makes the drop say so and offer Open, as the Trash's Offline group
-  does. On a **folder**, My Work
+  the others do, and each target means what it can for an item the account doesn't hold. On **Offline's Trash** it
+  is deleted for good after a confirmation, since nothing else holds it; a host without `remove` (none today, kept for
+  a host that can't reach the app's editor) makes the drop say so and offer Open, as Offline's Trash does. On a **folder**, My Work
   or a team it has to be synced to the account first, so the drop asks to Sync: in place, it then moves there; on
   the page Sync hands over to the editor, and the dialog says it can be moved once it's in the account. Signed out,
   the drop says to sign in and sync it first.
@@ -852,7 +876,7 @@ suites run on any port (an agent's own block, a CI runner's) and never read as a
   the teams as they now are.
 - **The Library and Settings.** The Image Gallery, Shape Libraries and Walkthroughs are read from the app's own API on
   the same origin (`imagesPath`, `shapeLibrariesPath`, `libraryPath`, `walkthroughsPath`), for the space the page is
-  in ([A space's Library pages](#a-spaces-library-pages)). My Work's Gallery lists the person's images from every
+  in ([A space's Library](#a-spaces-library)). My Work's Gallery lists the person's images from every
   app (a team's, the team's), and its "Used
   in" badge counts every app's items that place one: another app's item is named with its app and opens there
   ([media.md](../006-media/media.md#usage)). Over its grid, a **toolbar** (owner, Work Tracker 1491: two filters made
@@ -1029,7 +1053,7 @@ editor, resolves it).
 - **Where it lands** (`viewOfItem` in `packages/explorer/src/item-view.ts`), first match wins:
   - kept only in this browser (in Offline's list, read on the app's address): **Offline** at its local
     folder (`{ kind: 'offline', folder }`), or its root;
-  - in the Trash: the **Trash**; in the person's Archived: **Archived**;
+  - in the Trash: the **Trash** of its space (a team's the person is in, else My Work's); in the person's Archived: **Archived**;
   - in a team the person is in: that **team's library** at its folder (`{ kind: 'team', id, folderId }`), or the
     team's root;
   - the person's own: its **My Work folder** (`{ kind: 'folder', id }`), or **My Work** when it is in none;
@@ -1189,7 +1213,7 @@ The page's code (header, tabs, People) loads with the team's view, its Audit Log
 Explorer's first load carries neither.
 
 **What it loads.** The page asks accounts for the person's teams once as it opens (`GET /api/account/teams`, one
-request, as before): the sidebar's member counts, the Invites row and its badge, and the team list itself, which
+request, as before): Home's member counts, the Invites row and its badge, and the team list itself, which
 is fresher than the token's claim. A team's members and its join link are read only when its view opens (`GET
 /api/account/teams/:id/members`), and again after a change there. The editor's panel asks nothing about teams until
 its team's Members dialog opens. A change is shown at once: a team made, joined, renamed, left or deleted is laid

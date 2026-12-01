@@ -208,7 +208,9 @@ describe('ImageLimitNotice: storage full', () => {
   it('a team’s admin is offered what Pro for Teams stores', async () => {
     render(page(<ImageLimitNotice refusal={{ ...FULL, owner: GARDEN }} />, 'upgrade', GARDEN));
     await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toContain('or get 250 GB with Pro for Teams.'),
+      expect(screen.getByRole('status').textContent).toContain(
+        'or get 50 GB a member with Pro for Teams.',
+      ),
     );
     expect(screen.getByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
   });

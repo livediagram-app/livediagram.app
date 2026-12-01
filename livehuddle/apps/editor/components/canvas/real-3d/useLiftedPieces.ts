@@ -54,6 +54,8 @@ export function useLiftedPieces(
   // over them, so the end can tell whether the geometry was rebuilt (with the pieces' new bounds) in the meantime.
   const savedBounds = useRef(new Map<string, PieceBounds | undefined>());
   const placedBounds = useRef(new Map<string, PieceBounds>());
+  // The bounds map the gesture placed them in: a rebuild makes a new one (restoreLiftedBounds).
+  const placedIn = useRef<Map<string, PieceBounds> | null>(null);
   useEffect(() => {
     const e = engineRef.current;
     if (!e || !frozen) return;
@@ -73,6 +75,7 @@ export function useLiftedPieces(
     const hangs = (el: Element) => el.type === 'shape' && mountsOnWall(el.shape, el.variant);
     const free = changed.filter((el) => !hangs(el));
     const hung = changed.filter(hangs);
+    placedIn.current = st.boundsById;
     const placeIt = (lifted: Lifted, shift: Shift) =>
       place(lifted, shift, st, savedBounds.current, placedBounds.current, posters, idleRef.current);
     if (free.length) {
@@ -104,7 +107,12 @@ export function useLiftedPieces(
     if (all.length) {
       const st = staticRef.current;
       // The gesture's end usually rebuilds the pieces from the board in the same commit (that effect runs first).
-      restoreLiftedBounds(st.boundsById, savedBounds.current, placedBounds.current);
+      restoreLiftedBounds(
+        st.boundsById,
+        placedIn.current,
+        savedBounds.current,
+        placedBounds.current,
+      );
       const back = new Map<string, readonly number[]>();
       for (const held of all) {
         posters.restore(held.built.posterPictures.keys());
@@ -117,6 +125,7 @@ export function useLiftedPieces(
     }
     savedBounds.current.clear();
     placedBounds.current.clear();
+    placedIn.current = null;
     for (const back of liftedRef.current.values()) back();
     liftedRef.current.clear();
     if (all.length) markSelection.current();

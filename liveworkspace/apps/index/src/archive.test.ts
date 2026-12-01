@@ -399,6 +399,34 @@ describe('a team’s item', () => {
 });
 
 describe('moving out', () => {
+  it('refuses an unarchive door’s move of an item that is not archived, moving nothing', async () => {
+    const ada = await person('user_a');
+    const folder = await body<{ folder: { id: string } }>(
+      await call('/folders', { method: 'POST', auth: ada.auth, body: { name: 'Kept' } }),
+    );
+    const item = await makeItem(ada.auth, { folderId: folder.folder.id });
+    const res = await call(`/items/${item.id}?from=archived`, {
+      method: 'PATCH',
+      auth: ada.auth,
+      body: { folderId: null, teamId: null },
+    });
+    expect(res.status).toBe(409);
+    expect(await body(res)).toEqual({ error: 'not_archived' });
+    const row = h.db.sql.prepare('SELECT folder_id FROM items WHERE id = ?').get(item.id) as {
+      folder_id: string | null;
+    };
+    expect(row.folder_id).toBe(folder.folder.id);
+    // Archived, the same door moves it out.
+    await archive(ada.auth, item.id);
+    const out = await call(`/items/${item.id}?from=archived`, {
+      method: 'PATCH',
+      auth: ada.auth,
+      body: { folderId: null, teamId: null },
+    });
+    expect(out.status).toBe(200);
+    expect((await body<{ item: Item }>(out)).item.archivedAt).toBeNull();
+  });
+
   it('opens again, in My Work or a folder, and starts fresh', async () => {
     const ada = await person('user_a');
     const item = await makeItem(ada.auth);

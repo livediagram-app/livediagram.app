@@ -14,7 +14,12 @@ import {
 } from '../../this-browser';
 import { useExplorer } from '../context';
 import { LOCAL_ROW_KEY } from '../sidebar/expansion';
-import { useThisBrowserFolders, useThisBrowserItems, thenReload } from '../ThisBrowser';
+import {
+  useThisBrowserFolders,
+  useThisBrowserItems,
+  useThisBrowserTrashed,
+  thenReload,
+} from '../ThisBrowser';
 
 /** The placement browser's id for Offline, drawn as a space beside the teams. No team's id looks like it. */
 export const LOCAL_SPACE_ID = 'this-browser';
@@ -30,21 +35,25 @@ export const LOCAL_FOLDER_COPY = {
     `Its folders and items move up to ${parent}. Nothing in it is deleted.`,
 } as const;
 
-/** Offline's live items and folders, and whether the Space shows: while it holds a live item or a folder. */
+/** Offline's live items and folders, whether it holds a live item or a folder (Home's tile), and how many wait in
+ *  its Trash: the sidebar's Space shows while it holds either, so nothing in its Trash is out of reach. */
 export function useThisBrowserSpace(): {
   live: ThisBrowserItem[];
   folders: readonly ThisBrowserFolder[];
   holds: boolean;
+  trashed: number;
   readable: boolean;
 } {
   const { app } = useExplorer();
   const { host, live } = useThisBrowserItems();
   const folders = useThisBrowserFolders(host ? app : null);
+  const trashed = useThisBrowserTrashed();
   return {
     live,
     folders,
     readable: Boolean(host),
     holds: Boolean(host) && (live.length > 0 || folders.length > 0),
+    trashed,
   };
 }
 

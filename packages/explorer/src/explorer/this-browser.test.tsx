@@ -287,12 +287,33 @@ describe('Offline in the Explorer', () => {
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
-  it('groups the trashed ones in the Trash', async () => {
-    page({ kind: 'trash' }, host([local(1), local(2, { trashedAt: Date.now() })]));
+  it('lists the trashed ones in Offline’s own Trash, and none in My Work’s', async () => {
+    const kept = host([local(1), local(2, { trashedAt: Date.now() })]);
+    page({ kind: 'trash', offline: true }, kept);
     const group = await screen.findByRole('region', { name: 'Offline' });
     const links = within(group).getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/project/local-2']);
     expect(group.textContent).toContain('30 days left');
+    cleanup();
+    page({ kind: 'trash' }, kept);
+    expect(await screen.findByText('Nothing in the Trash right now')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Offline' })).toBeNull();
+  });
+
+  it('keeps Offline in the sidebar while only its Trash holds something, its Trash in its Library', async () => {
+    localStorage.setItem(
+      'liveworkspace:explorer-expanded',
+      JSON.stringify(['this-browser', 'library:this-browser']),
+    );
+    page({ kind: 'home' }, host([local(2, { trashedAt: Date.now() })]));
+    const nav = within(screen.getByRole('navigation', { name: 'Sections' }));
+    const offline = await nav.findByRole('treeitem', { name: /^Offline/ });
+    const library = within(offline).getByRole('treeitem', { name: 'Library' });
+    expect(
+      [...library.querySelectorAll(':scope > ul > li')].map((li) =>
+        li.getAttribute('data-tree-label'),
+      ),
+    ).toEqual(['Trash']);
   });
 
   it('is no first run while something is kept in this browser', async () => {

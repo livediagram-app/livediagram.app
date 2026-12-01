@@ -66,13 +66,17 @@ export function shiftBounds(b: PieceBounds, s: Shift): PieceBounds {
  * Puts the lifted pieces' frozen bounds back as a gesture ends, but only where the frozen geometry still stands: an
  * entry that is no longer the one the gesture placed was rebuilt from the board (with the pieces' new places) when the
  * gesture ended, and putting the saved one back would leave the selection box and the press targets where the pieces
- * started.
+ * started. A rebuild makes a new bounds map, so `boundsById` not being `placedIn` (the map the gesture placed them in)
+ * means it was rebuilt, even where the rebuild handed back the very bounds the gesture placed (the pieces' build
+ * reuses an unchanged element's bounds: a dragged Large Screen's outline went back to where it started, 2026-12-01).
  */
 export function restoreLiftedBounds(
   boundsById: Map<string, PieceBounds>,
+  placedIn: ReadonlyMap<string, PieceBounds> | null,
   saved: ReadonlyMap<string, PieceBounds | undefined>,
   placed: ReadonlyMap<string, PieceBounds>,
 ): void {
+  if (boundsById !== placedIn) return;
   for (const [id, b] of saved)
     if (b && boundsById.get(id) === placed.get(id)) boundsById.set(id, b);
 }

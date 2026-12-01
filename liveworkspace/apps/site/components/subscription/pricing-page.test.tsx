@@ -25,6 +25,7 @@ import BillingRoute from '@/app/subscription/billing/page';
 import { Footer } from '../Footer';
 import { Header } from '../Header';
 import { PricingComparison } from './PricingComparison';
+import { teamChoiceLine } from './PricingTeamDialog';
 import { PricingTiers, standingSentence } from './PricingTiers';
 
 // The pricing page (liveworkspace/docs/specs/019-subscription/subscription.md "The pricing page", "The flag").
@@ -33,10 +34,20 @@ vi.mock('@/components/AccountControl', () => ({ AccountControl: () => null }));
 // New Team's dialog, standing in for the Explorer's: Create makes the team the test names.
 const madeTeam = vi.hoisted(() => ({ id: 'team_new', name: 'New Crew' }));
 vi.mock('./PricingNewTeam', () => ({
-  default: ({ onMade }: { onMade: (team: { id: string; name: string }) => Promise<void> }) => (
+  // As the real one: made, it tells the page, then closes.
+  default: ({
+    onMade,
+    onClose,
+  }: {
+    onMade: (team: { id: string; name: string }) => Promise<void>;
+    onClose: () => void;
+  }) => (
     <div role="dialog" aria-label="New Team">
-      <button type="button" onClick={() => void onMade(madeTeam)}>
+      <button type="button" onClick={() => void onMade(madeTeam).then(onClose)}>
         Create Team
+      </button>
+      <button type="button" onClick={onClose}>
+        Cancel New Team
       </button>
     </div>
   ),
@@ -223,7 +234,15 @@ describe('the pricing page, signed in', () => {
     });
   });
 
-  it('Pro for Teams starts its checkout from the card, with the team and its cost, and no dialog', async () => {
+  // Choose a Team, once open (a cheap selector to wait on; its role asserted after).
+  const chooser = async () => {
+    await waitFor(() => expect(document.querySelector('[data-team-choices]')).not.toBeNull());
+    return screen.getByRole('dialog', { name: 'Choose a Team' });
+  };
+  const choice = (teamId: string) =>
+    document.querySelector(`[data-team-choice="${teamId}"]`) as HTMLElement;
+
+  it('Pro for Teams’ card holds one button, which opens Choose a Team and starts the chosen team’s checkout', async () => {
     const { calls, navigate, card } = pricing(
       {
         me: meResponse({
@@ -234,18 +253,33 @@ describe('the pricing page, signed in', () => {
     );
     const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
     await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
-    expect(card('team').querySelector('[data-team-cost]')?.textContent).toBe(
-      `Garden Club: 1 member, so ${TEAM_SEATS_MIN} seats, ${gbp(PRICES.GBP.team * TEAM_SEATS_MIN)} a month`,
-    );
+    // Nothing of the person's teams in the card itself (Work Tracker 1555).
+    expect(within(card('team')).queryByLabelText('Team')).toBeNull();
+    expect(within(card('team')).queryByRole('combobox')).toBeNull();
+    expect(within(card('team')).queryByRole('button', { name: /Create a/ })).toBeNull();
+    expect(within(card('team')).getAllByRole('button')).toHaveLength(1);
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
+    // Its code is fetched as the pointer or focus reaches the button, so the modal opens at once.
+    fireEvent.pointerEnter(button);
+    fireEvent.focus(button);
+
     fireEvent.click(button);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    const dialog = await chooser();
+    expect(within(dialog).getByRole('heading', { name: 'Choose a Team' })).toBeTruthy();
+    const garden = within(choice('team_garden')).getByRole<HTMLInputElement>('radio');
+    expect(garden.checked).toBe(true);
+    expect(choice('team_garden').textContent).toContain(
+      `1 member, so ${TEAM_SEATS_MIN} seats, ${gbp(PRICES.GBP.team * TEAM_SEATS_MIN)} a month`,
+    );
+    expect(navigate).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Get Pro for Teams' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.find((call) => call.path === '/checkout')!.body).toMatchObject({
       owner: 't:team_garden',
     });
   });
 
-  it('Pro for Teams picks among several teams, manages a subscribed one, and asks an admin as a member', async () => {
+  it('Choose a Team picks among several teams, manages a subscribed one, and asks an admin as a member', async () => {
     const { calls, navigate, card } = pricing(
       {
         me: meResponse({
@@ -257,30 +291,106 @@ describe('the pricing page, signed in', () => {
       },
       'in',
     );
-    const picker = await waitFor(() => within(card('team')).getByLabelText('Team'));
+    const open = async () => {
+      const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
+      await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
+      fireEvent.click(button);
+      return chooser();
+    };
+    let dialog = await open();
     // No team of theirs is Free and theirs to run: it starts on the one they run.
-    expect((picker as HTMLSelectElement).value).toBe('team_choir');
-    expect(card('team').querySelector('[data-team-cost]')).toBeNull();
-    fireEvent.change(picker, { target: { value: 'team_garden' } });
-    fireEvent.click(within(card('team')).getByRole('button', { name: 'Ask an Admin' }));
-    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
-    fireEvent.change(picker, { target: { value: 'team_choir' } });
-    fireEvent.click(within(card('team')).getByRole('button', { name: 'Manage Billing' }));
+    expect(within(choice('team_choir')).getByRole<HTMLInputElement>('radio').checked).toBe(true);
+    expect(choice('team_choir').textContent).toContain('Has Pro for Teams');
+    expect(
+      within(choice('team_choir')).getByRole('img', { name: 'Choir Has Pro for Teams' }),
+    ).toBeTruthy();
+    expect(choice('team_garden').textContent).toContain('Only an admin can subscribe');
+    fireEvent.click(within(choice('team_garden')).getByRole('radio'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ask an Admin' }));
+    // Choose a Team gives way to Ask an Admin.
+    await waitFor(() => expect(document.querySelector('[data-team-choices]')).toBeNull());
+    expect(await screen.findByRole('dialog', { name: 'Ask an Admin About Pro' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    dialog = await open();
+    // It opens on the team last chosen.
+    expect(within(choice('team_garden')).getByRole<HTMLInputElement>('radio').checked).toBe(true);
+    fireEvent.click(within(choice('team_choir')).getByRole('radio'));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Manage Billing' }));
     await waitFor(() => expect(navigate).toHaveBeenCalled());
     expect(calls.find((call) => call.path === '/portal')!.body).toMatchObject({
       owner: 't:team_choir',
     });
   });
 
-  it('Pro for Teams with no team yet creates one in place, then offers its checkout', async () => {
-    const service: Service = { me: meResponse() };
-    const { card } = pricing(service, 'in');
-    const create = await waitFor(() =>
-      within(card('team')).getByRole('button', { name: 'Create a Team' }),
+  it('a team’s line before the prices are known names its members alone', () => {
+    expect(teamChoiceLine(team('t:team_garden', 'Garden Club', 'admin'), null)).toBe('6 members');
+    expect(
+      teamChoiceLine(team('t:team_garden', 'Garden Club', 'member', 'free', { members: 1 }), null),
+    ).toBe('1 member. Only an admin can subscribe');
+  });
+
+  it('Choose a Team says why nothing can be pressed for a subscribed team’s member, and Cancel closes it', async () => {
+    const { card } = pricing(
+      { me: meResponse({ teams: [team('t:team_choir', 'Choir', 'member', 'team')] }) },
+      'in',
     );
-    expect(within(card('team')).queryByRole('button', { name: 'Get Pro for Teams' })).toBeNull();
-    fireEvent.click(create);
-    // The team made: the service now lists it, and the card picks it.
+    const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
+    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(button);
+    const dialog = await chooser();
+    const go = within(dialog)
+      .getAllByRole('button', { name: 'Get Pro for Teams' })
+      .find((b) => dialog.contains(b))!;
+    expect(go.hasAttribute('disabled')).toBe(true);
+    expect(dialog.querySelector('[data-team-action]')?.textContent).toBe(
+      'Choir already has Pro for Teams.',
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(document.querySelector('[data-team-choices]')).toBeNull());
+  });
+
+  it('Choose a Team shows a checkout that would not open, in the modal', async () => {
+    const { card } = pricing(
+      {
+        me: meResponse({ teams: [team('t:team_garden', 'Garden Club', 'admin')] }),
+        refuse: { status: 500, error: 'checkout_failed' },
+      },
+      'in',
+    );
+    const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
+    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(button);
+    const dialog = await chooser();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Get Pro for Teams' }));
+    await waitFor(() => expect(dialog.querySelector('[role="alert"]')).not.toBeNull());
+    // Free to try again, or to pick another.
+    expect(
+      within(dialog).getByRole('button', { name: 'Get Pro for Teams' }).hasAttribute('disabled'),
+    ).toBe(false);
+  });
+
+  it('Choose a Team with no team yet makes one with New Team, then comes back with it chosen for its checkout', async () => {
+    const service: Service = { me: meResponse() };
+    const { calls, navigate, card } = pricing(service, 'in');
+    const button = within(card('team')).getByRole('button', { name: 'Get Pro for Teams' });
+    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(document.querySelector('[data-team-choices="none"]')).not.toBeNull(),
+    );
+    let dialog = screen.getByRole('dialog', { name: 'Choose a Team' });
+    expect(within(dialog).getByText('No Teams Yet')).toBeTruthy();
+    // Cancelled, New Team gives Choose a Team back.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create a Team' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel New Team' }));
+    await waitFor(() =>
+      expect(document.querySelector('[data-team-choices="none"]')).not.toBeNull(),
+    );
+    dialog = screen.getByRole('dialog', { name: 'Choose a Team' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create a Team' }));
+    // The team made: the service now lists it, and Choose a Team comes back with it chosen.
     service.me = meResponse({
       teams: [
         team('t:team_other', 'Other', 'admin', 'free', { members: 2 }),
@@ -288,13 +398,15 @@ describe('the pricing page, signed in', () => {
       ],
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Create Team' }));
-    await waitFor(() =>
-      expect(card('team').querySelector('[data-team-cost]')?.textContent).toBe(
-        `New Crew: 1 member, so ${TEAM_SEATS_MIN} seats, ${gbp(PRICES.GBP.team * TEAM_SEATS_MIN)} a month`,
-      ),
-    );
-    expect(within(card('team')).getByRole('button', { name: 'Get Pro for Teams' })).toBeTruthy();
-    expect(within(card('team')).getByRole('button', { name: 'Or Create a New Team' })).toBeTruthy();
+    await waitFor(() => expect(choice('team_new')).not.toBeNull());
+    expect(within(choice('team_new')).getByRole<HTMLInputElement>('radio').checked).toBe(true);
+    dialog = screen.getByRole('dialog', { name: 'Choose a Team' });
+    expect(within(dialog).getByRole('button', { name: 'Create a New Team' })).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Get Pro for Teams' }));
+    await waitFor(() => expect(navigate).toHaveBeenCalled());
+    expect(calls.find((call) => call.path === '/checkout')!.body).toMatchObject({
+      owner: 't:team_new',
+    });
   });
 
   it('a subscriber: Pro is their tier, and its button manages billing', async () => {

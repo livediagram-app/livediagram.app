@@ -35,6 +35,10 @@ knowledgebase still holds at most 500 pages (`MAX_KNOWLEDGEBASE_PAGES`), a fixed
   the add is refused as `unavailable` (503), to be tried again.
 - **On a delete** (a page to the Trash) the new count is told in the background, never refused.
   A knowledgebase removed for good (its purge) takes all its pages, and its rules, off its owner's counts.
+- **Counts heal** (liveworkspace/docs/specs/019-subscription/subscription.md "Meters"): the knowledgebase tells its
+  page and rule counts again, never refused, when someone first opens it after its room wakes (only where a number
+  changed) and in its daily upkeep. A knowledgebase nobody has changed since Pro was switched on, whose pages were
+  never told, reads right in Settings, Subscription within a day, and the owner's limit counts it.
 - **The room's relay** of a tree op checks the fixed bound only (it cannot wait on the service): the save that stores
   the page meets the owner's limit.
 - **The editor asks first.** Every page add in the editor (New Page, Add Subpage, Duplicate, a structure picked on the

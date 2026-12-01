@@ -33,6 +33,7 @@ import { indexAppClient } from '../index-service';
 import { accountsClient } from '../accounts/client';
 import { grantPlacedImages } from '../db/image-grants';
 import { designImageIds, mediaClient, pushDesignMediaRefs } from '../media';
+import { keptSnapshotImageIds, scanSnapshotImages } from '../db/image-refs';
 import type { DesignEnv } from '../types';
 
 type TabRow = {
@@ -228,10 +229,15 @@ export async function drainOutbox(
     // no image to serve, and nobody to tell.
     try {
       if (mediaClient(env)) {
-        const images = await designImageIds(env, designId);
+        const placed = await designImageIds(env, designId);
         // Every editor key still owed, those waiting out a failure too: they wrote since the last push.
         const editorKeys = live.filter((r) => r.kind === 'edit').map((r) => r.key);
-        await grantPlacedImages(env, designId, images, editorKeys, Date.now());
+        await grantPlacedImages(env, designId, placed, editorKeys, Date.now());
+        // The pictures the kept snapshots name count too, after the tabs' own, so a revert never meets a swept
+        // picture (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a snapshot holds"). Granted only
+        // where placed.
+        await scanSnapshotImages(env, designId);
+        const images = [...new Set([...placed, ...(await keptSnapshotImageIds(env, designId))])];
         await pushDesignMediaRefs(env, designId, images);
       }
       done.push(...media.map((r) => r.id));

@@ -78,8 +78,8 @@ const lastUpdate = (index: ReturnType<typeof createFakeIndex>) =>
 describe('drag and drop on the Explorer page', () => {
   beforeEach(() => {
     localStorage.setItem('liveworkspace:explorer-view-mode', 'list');
-    // The Trash is a Library row: open, as a person who keeps it open has it.
-    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work', 'library']));
+    // My Work's Trash is a row of its Library: open, as a person who keeps it open has it.
+    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work', 'library:my-work']));
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -242,6 +242,48 @@ describe('drag and drop on the Explorer page', () => {
     await waitFor(() => expect(index.count('restoreItem')).toBe(1));
   });
 
+  it('wakes only the Trash of the dragged item’s own space, and trashes a team’s item into the team’s', async () => {
+    localStorage.setItem(
+      EXPANDED_KEY,
+      JSON.stringify(['my-work', 'library:my-work', 'team:t1', 'library:team:t1']),
+    );
+    const index = createFakeIndex({
+      items: [makeItem(1), makeItem(2, { teamId: 't1', ownerId: 'user_other' })],
+    });
+    render(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'search', q: 'Item' }}
+        onNavigate={vi.fn()}
+        itemHref={(i) => `/p/${i.id}`}
+        onCreate={vi.fn()}
+        teams={[{ id: 't1', name: 'Design' }]}
+        viewerId="user_me"
+        heroHidden
+      />,
+    );
+    const [mine, theirs] = sections()
+      .getAllByRole('treeitem', { name: 'Trash' })
+      .map((t) => t.firstElementChild as HTMLElement);
+    const bin = (row: HTMLElement) =>
+      row.querySelector('[data-trash-bin]')!.getAttribute('data-trash-bin');
+    const teamRow = await itemRow('item-2');
+    const dt = transfer();
+    fireEvent.dragStart(teamRow, { dataTransfer: dt });
+    expect(bin(theirs!)).toBe('waiting');
+    expect(bin(mine!)).toBe('rest');
+    // My Work's Trash takes none of the team's: a drop there does nothing.
+    fireEvent.dragEnter(mine!, { dataTransfer: dt });
+    fireEvent.dragOver(mine!, { dataTransfer: dt });
+    fireEvent.drop(mine!, { dataTransfer: dt });
+    expect(index.count('deleteItem')).toBe(0);
+    fireEvent.dragEnd(teamRow, { dataTransfer: dt });
+    dragOnto(teamRow, theirs!);
+    await waitFor(() => expect(index.count('deleteItem')).toBe(1));
+    expect(index.calls.find((c) => c.method === 'deleteItem')?.args[0]).toBe('item-2');
+  });
+
   it("asks before deleting a folder dropped on the Trash, and takes nothing from a drag that isn't the Explorer's", async () => {
     const index = createFakeIndex({ folders: [folder('f1')] });
     renderPage(index);
@@ -309,7 +351,14 @@ describe('drag and drop in the panel', () => {
       .getAllByText('Item 2')
       .map((el) => el.closest('li'))
       .find(Boolean)!;
-    dragOnto(row, rail.getByRole('button', { name: 'Trash' }));
+    // My Work's Trash is its pane's Library button while one of its items drags.
+    const library = screen.getByRole('button', { name: 'Library' });
+    const dt = transfer();
+    fireEvent.dragStart(row, { dataTransfer: dt });
+    expect(library.getAttribute('data-trash-bin')).toBe('waiting');
+    expect(within(library).getByRole('status').textContent).toBe('Drop to Trash');
+    fireEvent.dragEnd(row, { dataTransfer: dt });
+    dragOnto(row, library);
     await waitFor(() => expect(onTrashCurrent).toHaveBeenCalled());
     expect(index.count('deleteItem')).toBe(0);
   });

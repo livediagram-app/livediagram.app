@@ -124,7 +124,7 @@ describe('the schema', () => {
     ])
       expect(names).toContain(name);
     const [version] = await c.rows<{ version: number }>('SELECT version FROM _document_schema');
-    expect(version!.version).toBe(19);
+    expect(version!.version).toBe(20);
   });
 });
 

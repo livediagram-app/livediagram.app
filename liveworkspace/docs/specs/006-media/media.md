@@ -211,7 +211,7 @@ a tier instead, and the service works both out itself, from entitlements it read
 | Limit         | Free   | Pro   | Pro for Teams | In place of                                                 |
 | ------------- | ------ | ----- | ------------- | ----------------------------------------------------------- |
 | Largest Image | 25 MB  | 25 MB | 25 MB         | The 10 MB cap (a PDF follows the same limit)                |
-| Image Storage | 500 MB | 50 GB | 250 GB        | `IMAGE_MAX_BYTES_PER_OWNER`; `IMAGE_MAX_PER_OWNER` is unset |
+| Image Storage | 500 MB | 50 GB | 50 GB a seat  | `IMAGE_MAX_BYTES_PER_OWNER`; `IMAGE_MAX_PER_OWNER` is unset |
 
 **Who pays.** A picture lives in its uploader's gallery, so storage is counted against the uploader, as it always
 was, and the two limits follow two rules:
@@ -236,7 +236,8 @@ was, and the two limits follow two rules:
   app's api, which works out the same limit the same way (`imageAllowance` in `@liveworkspace/media`). An app's api
   with Pro on does not buffer an upload before that check, and then reads no more than the limit.
 - The count cap no longer applies; bytes do. Pictures already over a new limit stay: nothing is deleted because a
-  tier changed, and the gallery takes no more until it is under.
+  tier or a team's seats changed, and the gallery takes no more until it is under. A team's gallery keeps 50 GB for
+  each of its seats (owner, 2026-12-01), from the seats its entitlement answers.
 - **What Subscription shows.** The service reports nothing. The subscription service asks it, when a person reads
   their usage: `POST /app/usage/owners` with `{ owners }` (up to 60 owner scopes), `X-Media-App: subscription` and
   the key the two share (this service's `SUBSCRIPTION_KEY`), answered `{ usage: { <scope>: { imageStorageBytes,
@@ -399,6 +400,9 @@ document in any app**. It keeps bytes whenever in doubt:
   set, the pictures its kept versions hold as well as those its tabs place, so a version that can still be restored
   keeps its pictures, and they go only once no version kept holds them (each app's
   `docs/specs/006-document/version-history.md` "Pictures a version holds").
+- **Snapshots are references.** Every app reports, in an item's set, the pictures its kept snapshots name as well
+  ([snapshots.md](../014-snapshots/snapshots.md) "Pictures a snapshot holds"), so a revert to a snapshot still kept
+  never meets a swept picture, and the pictures go only once no snapshot kept names them.
 - **Unconfirmed references.** An image an unconfirmed reference names is never swept, however old the reference.
   Each run logs how many old images it kept only for one (`[media] sweep kept <n> images awaiting a document's own
 report`).

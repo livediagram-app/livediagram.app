@@ -10,7 +10,8 @@
     "./placeholder": "./src/placeholder.tsx",
     "./signed-out-notice": "./src/signed-out-notice.tsx",
     "./site-account": "./src/site-account.tsx",
-    "./menu-parts": "./src/menu-parts.ts"
+    "./menu-parts": "./src/menu-parts.ts",
+    "./team-tile": "./src/team-tile.tsx"
   },
   "scripts": {
     "lint": "oxlint",

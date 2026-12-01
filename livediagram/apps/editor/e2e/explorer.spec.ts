@@ -17,17 +17,8 @@ const CANVAS = '[data-canvas-a11y-root]';
 
 const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Sections' });
 
-// Recent is the Library's page, folded under it until it is opened.
-const LIBRARY_PAGES = new Set(['Recent']);
-
+// Recent is a row of More, always in view (Work Tracker 1551: each space's Library holds its own pages).
 async function showView(page: Page, name: string): Promise<void> {
-  if (LIBRARY_PAGES.has(name)) {
-    const library = sidebar(page).getByRole('treeitem', { name: 'Library', exact: true });
-    await expect(library).toBeVisible();
-    if ((await library.getAttribute('aria-expanded')) !== 'true') {
-      await sidebar(page).getByRole('button', { name: 'Expand Library', exact: true }).click();
-    }
-  }
   await sidebar(page).getByRole('button', { name, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }

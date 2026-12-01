@@ -26,7 +26,6 @@ export function useAvatarWalkArrivals<E extends AvatarSceneElement>({
   facingRef,
   destRef,
   aimRef,
-  targetRef,
   lastUnderFeetRef,
   arrivedPortalRef,
   setPos,
@@ -51,7 +50,6 @@ export function useAvatarWalkArrivals<E extends AvatarSceneElement>({
   facingRef: RefObject<AvatarFacing>;
   destRef: RefObject<AvatarPoint | null>;
   aimRef: RefObject<AvatarPoint | null>;
-  targetRef: RefObject<AvatarPoint | null>;
   lastUnderFeetRef: RefObject<string | null>;
   arrivedPortalRef: RefObject<string | null>;
   setPos: (at: AvatarPoint) => void;
@@ -141,8 +139,11 @@ export function useAvatarWalkArrivals<E extends AvatarSceneElement>({
     // Chair (docs/specs/009-elements/chair.md): the same arrival hook, so sitting down costs no second
     // mechanism. Skipped while already seated somewhere.
     // A desk and a sofa seat a character the same way (docs/specs/009-elements/chair.md "Desk and sofa").
-    // Only the chair a click-walk is going to (docs/specs/009-elements/chair.md "Only the chair you are going to"):
-    // one crossed on the way somewhere else is walked through.
+    // Only the seat a click-walk is going to (docs/specs/009-elements/chair.md "Only the seat you pressed", Work
+    // Tracker 1562): one crossed on the way somewhere else is walked through, and one steered into (the keys, the
+    // stick, a push: no click, so no destination and no aim) seats nobody. The destination while the walk runs, else
+    // the aim it leaves behind as it ends (the feet often reach the seat on the walk's last step).
+    const going = destRef.current ?? aimRef.current;
     if (
       el &&
       isSceneShape(el) &&
@@ -151,14 +152,11 @@ export function useAvatarWalkArrivals<E extends AvatarSceneElement>({
       posRef.current &&
       hasSceneBox(el) &&
       // A Podium's walk ends on its speaker spot, which can lie just outside its box (lectern.ts catchArea).
-      sitsOnEntry(catchArea(el), destRef.current ?? targetRef.current)
+      sitsOnEntry(catchArea(el), going)
     ) {
-      // The seat taken is the one nearest where the click that walked here landed (the walk's aim, inside the piece),
-      // or, walked in by keys (no aim), the one nearest where the feet arrived (chair.md "Which seat").
-      const aim = aimRef.current;
+      // The seat taken is the one nearest where the click that walked here landed (chair.md "Which seat").
       aimRef.current = null;
-      const box = catchArea(el);
-      onWalkIntoChair?.(el, posRef.current, aim && sitsOnEntry(box, aim) ? aim : undefined);
+      onWalkIntoChair?.(el, posRef.current, going ?? undefined);
     }
     // Reaction pad (livediagram/docs/specs/009-elements/reaction-pad.md). Fires on ARRIVAL like the others, so standing
     // on a pad throws one burst rather than one per frame; stepping off and

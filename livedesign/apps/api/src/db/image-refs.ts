@@ -10,7 +10,18 @@
 // The SQL is @liveworkspace/api-kit's image-ref-index.ts; this binds the design's database.
 
 import { createImageRefWriters } from '@liveworkspace/api-kit/image-ref-index';
+import {
+  ELEMENT_IMAGE_FINDER,
+  createSnapshotImageReaders,
+} from '@liveworkspace/api-kit/snapshot-image-refs';
 import type { DesignEnv } from '../types';
 
 export const { imageRefReplaceStatements, imageRefAddStatements, imageRefPruneTabStatement } =
   createImageRefWriters((env: DesignEnv) => env.DESIGN_DB);
+
+// The pictures the design's kept snapshots name (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a
+// snapshot holds"): the push scans the snapshots it has not read yet, then reports these beside the tabs' own.
+export const { scanSnapshotImages, keptSnapshotImageIds } = createSnapshotImageReaders(
+  (env: DesignEnv) => env.DESIGN_DB,
+  () => ELEMENT_IMAGE_FINDER,
+);

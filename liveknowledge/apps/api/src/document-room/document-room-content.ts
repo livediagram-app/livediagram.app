@@ -34,6 +34,7 @@ import type { DocumentRoom } from './document-room';
 import { closeSockets } from './document-room-sockets';
 import { pruneKnowledge } from '../knowledge/room-knowledge';
 import { dropStaleDrafts } from './draft-upkeep';
+import { settleItemCounts } from './item-counts';
 import { leaveSiteGauge, syncSiteGauge } from '../publishing/published-gauge';
 import { knowledgeWorkDueAt } from '../knowledge/knowledge-work';
 
@@ -189,6 +190,8 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
     dropStaleDrafts(room.state.storage.sql, now);
     // With Pro on, the published site as its owner's count should hold it (publishing/published-gauge.ts).
     await syncSiteGauge(env, room.tier, documentId);
+    // With Pro on, its pages and rules as its owner's counts should hold them (item-counts.ts).
+    await settleItemCounts(room);
   } catch (error) {
     console.warn('[document-room] upkeep failed', { documentId, error: String(error) });
   }

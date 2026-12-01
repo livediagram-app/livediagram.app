@@ -331,10 +331,10 @@ A table with six chairs round it, every seat facing the table.
 
 - Drawn upright from the room's camera: two chairs beyond the table (their sitters face you), two in front (their
   backs to you), one at each end in profile, and the table top between them with its front edge toward you.
-- **Six seats.** A character walking into it sits on the seat **nearest the click** (by keys, nearest where it
-  arrived; [Chair](chair.md) "Which seat"), facing the table: the
+- **Six seats.** A click on it sits you on the seat **nearest the click** ([Chair](chair.md) "Which seat"), facing
+  the table: the
   far chairs face down, the near chairs up, the left end right, the right end left. A seat takes one sitter, as
-  any chair does: a taken seat is skipped for the nearest free one, and a full table stops you beside it
+  any chair does: a click on a taken seat stops you beside the table
   ([Chair](chair.md) "Sitting").
 - Who is sitting is presence, as for every seat: the table rings each taken chair in its sitter's colour
   (which seat rides their presence, `seat.index`) and names the sitters in a pill above it ([Chair](chair.md)
@@ -512,10 +512,9 @@ A booth for two, with a sliding glass door that **closes by itself when both sea
 - **Drawn from the room's camera** like a small room: a back wall with a window in its face, side walls, a front
   wall with a doorway in its middle, and inside two padded benches facing each other across a little table. The
   door is a glass panel that sits slid behind the right of the front wall while the pod is open.
-- **Two seats**, one on each bench, the left sitter facing right and the right sitter facing left. Walking in
-  through the doorway sits you on the seat you clicked when it is free, or the free seat nearest the click (by keys,
-  the free seat nearest where you came in), by the [Chair](chair.md) rules ("Which seat"): one sitter a seat, a
-  taken seat skipped, a full pod stops you beside it. Who sits is presence, never stored, and the
+- **Two seats**, one on each bench, the left sitter facing right and the right sitter facing left. A click on a
+  bench sits you on the seat you clicked when it is free, by the [Chair](chair.md) rules ("Which seat"): one sitter a
+  seat, and a click on a taken seat stops you beside the pod. Who sits is presence, never stored, and the
   pod rings each taken bench seat and names its sitters in a pill above it like the meeting table.
 - **The door closes when two people sit in it**, and opens the moment either stands up or leaves. Every machine
   works it out from the same presence (both seats held), so everyone sees the same door. It **slides** shut or open

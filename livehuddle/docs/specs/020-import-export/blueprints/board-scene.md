@@ -38,7 +38,7 @@ Scope, by file:
 | `../livediagram/apps/editor/components/dialogs/BoardSceneReportList.tsx`  | The report's rows, shared by the notice and the Import dialog                                     |
 | `packages/document/src/element-types.ts`, `arrow-types.ts`, `validate.ts` | `penTextColour` on text, shape, sticky and arrow; `penColour` on path                             |
 | `../packages/element-model/src/pen-colours.ts`                            | `hexOklch` for the colour rules                                                                   |
-| `packages/document/src/stock-colours.ts`                                  | `resolveStockColours` draws `penTextColour`                                                       |
+| `../packages/element-model/src/stock-colours.ts`                          | `resolveStockColours` draws `penTextColour`                                                       |
 | `packages/document/src/snap-colours.ts`                                   | `snappableCustomColours` reads text, path and arrow colours too                                   |
 
 ## Domain and naming
