@@ -23,6 +23,7 @@
     "./mcp/rule-tools": "./src/mcp/rule-tools.ts",
     "./mcp/tab-folder-tools": "./src/mcp/tab-folder-tools.ts",
     "./mcp/thread-run": "./src/mcp/thread-run.ts",
+    "./mcp/theme-id": "./src/mcp/theme-id.ts",
     "./mcp/thread-tools": "./src/mcp/thread-tools.ts",
     "./mcp/tool": "./src/mcp/tool.ts",
     "./mcp/view-tool": "./src/mcp/view-tool.ts",
