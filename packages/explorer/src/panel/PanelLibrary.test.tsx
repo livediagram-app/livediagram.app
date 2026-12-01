@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex } from '../test/fakeClient';
 import type { GalleryHost, ShapeLibrariesHost } from '../library/types';
 import { ExplorerPanel, type ExplorerPanelProps } from './ExplorerPanel';
+import { TAB_STRIP } from './PanelLibrary';
 
 const gallery: GalleryHost = {
   list: vi.fn(async () => [
@@ -76,6 +77,14 @@ describe('a space’s Library in the panel', () => {
         .getByRole('tab', { name: /Image Gallery/ })
         .getAttribute('aria-selected'),
     ).toBe('true');
+    // On a phone or a narrow panel the strip wraps, never scrolls sideways with a tab cut at its edge.
+    expect(tabs.className).toBe(TAB_STRIP);
+    expect(TAB_STRIP.split(' ')).toContain('flex-wrap');
+    expect(TAB_STRIP).not.toMatch(/overflow-x/);
+    for (const t of within(tabs).getAllByRole('tab')) {
+      expect(t.className.split(' ')).toContain('flex-auto');
+      expect(t.className.split(' ')).toContain('whitespace-nowrap');
+    }
     expect(await screen.findByText('photo.png')).toBeTruthy();
     fireEvent.click(within(tabs).getByRole('tab', { name: /Shape Libraries/ }));
     expect(await screen.findByText('Network')).toBeTruthy();
