@@ -464,7 +464,7 @@ On the working state, in order:
 - `elements`: `normaliseElements`, shape kinds coerced, `applyLayout(body.layout, elements)`, then `buildTab`'s
   facing bends (`withFacingBends`, [Layout cleanup](../../008-canvas/layout-cleanup.md) "Angled lines bend twice").
 - `template`: `buildTemplateTab(...).elements`; on a new tab the whole `buildTemplateTab` result.
-- Existing tab: every tab field kept, `elements` replaced. A locked tab is `element_locked`. New tab (`tab === null`): `buildTab` / `buildTemplateTab` with `options.tabId`, `options.name` and the theme, as `add_tab` does.
+- Existing tab: every tab field kept, `elements` replaced; a `template` also sets the fields it lands with (`templateOntoTab`: `templateChosen` and its canvas overrides, the tab's `articles` dropped when the template brings pages and no writing). The api relays what changed beyond the elements with `pagesRoomOps(stored, next, TEMPLATE_TAB_FIELDS)` (`apps/api/src/changesets/tab-fields.ts`), and a replace that changes no element is written by `writeTabAtRev` with no changeset recorded. A locked tab is `element_locked`. New tab (`tab === null`): `buildTab` / `buildTemplateTab` with `options.tabId`, `options.name` and the theme, as `add_tab` does.
 - Validation, `elementOps` and `inverse` as for operations; the results are one line per added and removed element
   and no `»` lines; `targets` is empty; `createdIds` lists every element of the new tab not in the old one.
 

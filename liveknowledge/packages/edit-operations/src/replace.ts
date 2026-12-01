@@ -1,8 +1,8 @@
 // `applyReplace` (docs/specs/024-agents/blueprints/edit-operations.md "Replace"): the other changeset
 // body, a whole tab from a template or raw elements, built exactly as the MCP's
 // `update_document` replace and `add_tab` build it, and answered with the same outcome as operations.
-// An existing tab keeps every tab field and swaps its elements (no theme repaint, EO41); a new tab is
-// built whole.
+// An existing tab keeps every tab field and swaps its elements (no theme repaint, EO41), and a template also brings
+// the fields it lands with, its pages and writing among them (templateOntoTab); a new tab is built whole.
 
 import type { EditRejection } from '@liveknowledge/api-schema';
 import {
@@ -24,6 +24,7 @@ import {
   buildTemplateTab,
   closestTemplatesHint,
   resolveTemplate,
+  templateOntoTab,
   validTemplateKinds,
 } from '@liveknowledge/templates';
 import { tabRejection } from './finalise';
@@ -34,8 +35,9 @@ import type { ApplyOutcome, EditLog, ReplaceBody, ReplaceOptions } from './types
 type Source = 'template' | 'elements';
 const SOURCES: readonly Source[] = ['template', 'elements'];
 
-// What one source builds: the new elements, and for a tab that does not exist yet, the whole tab.
-type Built = { elements: Element[]; tab: (tabId: string, name: string) => Tab } | EditRejection;
+// What one source builds: the existing tab it lands on, as it leaves it, and for a tab that does not exist yet, the
+// whole tab.
+type Built = { onto: (tab: Tab) => Tab; tab: (tabId: string, name: string) => Tab } | EditRejection;
 
 const invalidBody = (detail: string, hint?: string): EditRejection => ({
   code: 'invalid_value',
@@ -66,7 +68,10 @@ function fromElements(
     el.type === 'shape' ? { ...el, shape: coerceShapeKind(el.shape) } : el,
   );
   return {
-    elements: buildTab('elements', 'elements', coerced, layout, themeId).elements,
+    onto: (tab) => ({
+      ...tab,
+      elements: buildTab('elements', 'elements', coerced, layout, themeId).elements,
+    }),
     // A new tab is a knowledgebase page (docs/specs/030-knowledgebase/knowledgebases-and-pages.md "The continuous
     // page"): the elements sit on its one page of writing, never on a free canvas of an unchosen kind.
     tab: (tabId, name) => ({
@@ -96,8 +101,10 @@ function build(
           `template=${JSON.stringify(template)}: not a template`,
           `${typeof template === 'string' ? closestTemplatesHint(template) : ''}templates: ${validTemplateKinds()}`,
         );
-      const tabOf = (tabId: string, name: string) => buildTemplateTab(tabId, name, kind, themeId);
-      return { elements: tabOf('template', 'template').elements, tab: tabOf };
+      return {
+        onto: (tab) => templateOntoTab(tab, kind, themeId),
+        tab: (tabId, name) => buildTemplateTab(tabId, name, kind, themeId),
+      };
     }
     case 'elements': {
       const { elements, layout } = body as { elements: unknown; layout?: 'auto' | 'preserve' };
@@ -124,7 +131,7 @@ function nextTab(
     const made = built.tab(options.tabId, options.name);
     return options.finish ? { ...made, finish: options.finish } : made;
   }
-  return { ...tab, elements: built.elements };
+  return built.onto(tab);
 }
 
 export function applyReplace(

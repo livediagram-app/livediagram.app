@@ -68,6 +68,22 @@ export function buildTemplateTab(
   );
 }
 
+// A template on a tab that already exists (a changeset's `replace`, docs/specs/024-agents/edit-operations.md): the
+// tab keeps its id, name, theme and every field the template leaves alone, and takes the template's elements and the
+// fields it lands with (templateChosen and its canvas overrides: its pages, writing and look), as the editor's start lands
+// it. A template's pages take the tab's old writing with them when it brings none of its own.
+export function templateOntoTab(tab: Tab, kind: TemplateKind, themeId?: string): Tab {
+  const made = buildTemplateTab(tab.id, tab.name, kind, themeId);
+  const fields: Record<string, unknown> = { templateChosen: true };
+  for (const key of Object.keys(templateCanvasOverrides(kind))) {
+    fields[key] = made[key as keyof Tab];
+  }
+  const next: Tab = { ...tab, ...fields, elements: made.elements };
+  if ('pages' in fields && !('articles' in fields))
+    delete (next as { articles?: unknown }).articles;
+  return next;
+}
+
 // Every tab a template makes: the first takes `first`'s id and name, the rest a fresh id each and the template's
 // names. A template of one tab makes exactly buildTemplateTab's.
 // The name a template's first tab takes where an agent or the api makes it: the name given, unless it is one of the

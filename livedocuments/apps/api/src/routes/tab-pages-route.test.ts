@@ -5,7 +5,7 @@ import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocuments } from './documents';
-import { pagesRoomOps } from '../changesets/pages';
+import { pagesRoomOps } from '../changesets/tab-fields';
 import { layoutCatalogueFor } from '@livedocuments/templates';
 
 // POST /api/documents/:id/tabs/:tabId/pages (docs/specs/024-agents/pages-for-agents.md
