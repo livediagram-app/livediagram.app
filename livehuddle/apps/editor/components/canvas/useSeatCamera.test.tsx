@@ -47,6 +47,7 @@ const screenEl = {
   width: 800,
   height: 500,
 } as Element;
+const SCREEN_BOX = { x: -400, y: -660, width: 800, height: 500 };
 const pose = (pos: { x: number; y: number } | null, facing: AvatarPose['facing'] = 'down') =>
   ({ pos, facing, walking: false, stepFrame: 0, lift: 0, wave: null, pose: null }) as AvatarPose;
 
@@ -57,8 +58,13 @@ let zooms: number[];
 function setup({
   elements = [at('chair', 'chair'), at('sofa', 'sofa'), at('ping-pong-table', 'pong')],
   following = false,
-  facing = 'down' as AvatarPose['facing'],
-  pos = { x: 100, y: 200 } as { x: number; y: number } | null,
+  facing = 'down',
+  pos = { x: 100, y: 200 },
+}: {
+  elements?: Element[];
+  following?: boolean;
+  facing?: AvatarPose['facing'];
+  pos?: { x: number; y: number } | null;
 } = {}) {
   const poseStore = createStateStore<AvatarPose>(pose(pos, facing));
   const setViewportZoom = vi.fn((z: number | ((p: number) => number)) => {
@@ -381,7 +387,7 @@ describe('useSeatCamera', () => {
     rerender('table');
     vi.advanceTimersByTime(SEAT_CAMERA.settleMs);
     runFrames(0);
-    const framed = seatCameraView({ x: -300, y: 200 }, screenEl, VIEW, 1.6)!;
+    const framed = seatCameraView({ x: -300, y: 200 }, SCREEN_BOX, VIEW, 1.6)!;
     expect(zoom).toBeCloseTo(framed.zoom);
     expect(offset.x).toBeCloseTo(framed.offset.x);
     rerender(null);
