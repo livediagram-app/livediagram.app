@@ -45,7 +45,28 @@ export async function anonymiseDocument(
     )
     .bind(documentId, needles)
     .all<{ id: string; data: string; rev: number }>();
+  // The page threads at each page's foot (docs/specs/030-knowledgebase/page-comments.md), stored beside the tabs and
+  // not in them: their comments, and who started each thread. Every row is this knowledgebase's.
+  const pageThreads = await db
+    .prepare(
+      `SELECT tab, id, comments, created_by FROM page_threads
+        WHERE ${mentionsAnySql('comments', '?1')} OR ${isAnySql('created_by', '?2')}`,
+    )
+    .bind(needles, idList)
+    .all<{ tab: string; id: string; comments: string; created_by: string }>();
   const writes: D1PreparedStatement[] = [];
+  for (const thread of pageThreads.results ?? []) {
+    const named = anonymiseJsonText(thread.comments, ids);
+    const reacted = anonymiseReactionsText(named.value, persons);
+    const startedBy = ids.includes(thread.created_by) ? ANONYMISED_PERSON : thread.created_by;
+    if (named.changed || reacted.changed || startedBy !== thread.created_by) {
+      writes.push(
+        db
+          .prepare('UPDATE page_threads SET comments = ?, created_by = ? WHERE tab = ? AND id = ?')
+          .bind(reacted.value, startedBy, thread.tab, thread.id),
+      );
+    }
+  }
   for (const tab of tabs.results ?? []) {
     // Their ids where the tab names them, then the reactions they left on its comments.
     const named = anonymiseJsonText(tab.data, ids);

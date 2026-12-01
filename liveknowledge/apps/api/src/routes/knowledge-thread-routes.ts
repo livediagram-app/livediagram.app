@@ -42,6 +42,10 @@ const REFUSALS: Record<ThreadRefusal | 'invalid_change', { status: number; messa
     status: 403,
     message: 'Only the person (or agent) who wrote a comment edits or deletes it.',
   },
+  not_ai_comment: {
+    status: 403,
+    message: 'An agent edits and deletes only the comments it wrote (marked ai).',
+  },
   thread_full: { status: 409, message: 'This page or thread holds as many comments as it can.' },
 };
 
