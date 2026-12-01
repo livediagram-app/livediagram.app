@@ -47,8 +47,10 @@ is hidden never silently refuses every create.
 - **Locked** layers' elements render but behave as locked elements: not selectable, not editable, clicks pass through
   (`lockedLayerElementIds`).
 - **Every new element lands on the active layer**, whatever made it (`stampNewElementLayers`, applied once at the
-  commit boundary). While the active layer is hidden or locked, creating is blocked, as on a locked tab, and a toast
-  says why (`explainCreateBlocked`, `blockedLayerMessage`).
+  commit boundary). A copy keeps its source layer when that is on the tab, unless a paste finds it hidden or locked:
+  then it lands on the active layer, so a paste never adds what you cannot see or touch. While the active layer is
+  hidden or locked, creating is blocked, as on a locked tab, and a toast says why (`explainCreateBlocked`,
+  `blockedLayerMessage`).
 - **Smart naming:** a layer still named "Layer N" adopts a label committed on one of its elements
   (`adoptLayerNameFromLabel`, on commit, never mid-typing).
 - **Exactly one layer is active** per tab, session-scoped and never synced (`useLayersState`,
