@@ -9,6 +9,7 @@ export * from './create-or-resume';
 export * from './grant';
 export * from './notices';
 export * from './standing';
+export * from './item-title';
 export * from './beside';
 export * from './card-ref';
 export * from './connections';

@@ -30,6 +30,7 @@ import { recordOpen } from './opens';
 import { insertItem, itemFor, optionalId } from './create';
 import { clientIpOf } from './shared';
 import { tellStanding } from '../standing';
+import { tellTitle } from '../item-title';
 import { readAutomationTarget } from '../automation-steps';
 import { keepMadeSpace } from '../item-call-sweep';
 import { afterRestored, afterTrashed } from './trash';
@@ -181,6 +182,8 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
       at: now,
     });
   }
+  // Renamed: its app names its own content so, and the editors open on it hear it (item-title.ts).
+  if (title !== row.title) tellTitle(env, ctx.waitUntil, row.app, id, title);
   // Renamed or moved: its owner's mirror before and after (into or out of a team, one side is personal).
   if (events.length > 0) {
     touchItem(ctx.drive, row);
