@@ -7,8 +7,6 @@
 import { memo, type ReactNode } from 'react';
 import { useNow } from '../../time';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
-import { SIDEBAR_LABELS } from '../../views';
-import { useExplorer } from '../context';
 import { DashEmpty } from './DashEmpty';
 import { DashPanel } from './DashPanel';
 import {
@@ -49,9 +47,7 @@ export function LiveNowWidget({
   steady?: boolean;
   className?: string;
 }) {
-  const { teams } = useExplorer();
   const wide = look === 'wide';
-  const spaces = [SIDEBAR_LABELS.myWork, ...teams.map((t) => t.name)];
   return (
     <DashPanel
       id="live-now"
@@ -60,7 +56,7 @@ export function LiveNowWidget({
       count={loading || live.length === 0 ? null : String(live.length)}
       busy={loading}
       editBar={editBar}
-      minBody={steady ? bodyHeight('live', look, 28) : undefined}
+      minBody={steady ? bodyHeight('live', look) : undefined}
       className={className}
       aside={<span className={`text-[12.5px] font-semibold ${MUTED}`}>Past Hour</span>}
     >
@@ -89,17 +85,8 @@ export function LiveNowWidget({
           ))}
         </ul>
       )}
-      <p className={`mt-auto truncate px-2 pb-1 pt-2 text-[11.5px] leading-4 ${MUTED}`}>
-        {`Across ${joinSpaces(spaces)}`}
-      </p>
     </DashPanel>
   );
-}
-
-function joinSpaces(names: readonly string[]): string {
-  if (names.length <= 1) return names[0] ?? '';
-  if (names.length > 4) return `${names.slice(0, 3).join(', ')} and ${names.length - 3} more`;
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 const LiveRow = memo(function LiveRow({

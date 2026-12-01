@@ -383,8 +383,7 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
     the call", with **Join** opening the call), or who edited it last and when ("Alex edited 8 min ago", their face).
   - Narrow: a list. Wide: a two-column grid.
   - Narrow: up to four rows; wide: up to eight (the index answers at most twelve, `LIVE_NOW_MAX`). With none left
-    after the sections above, its empty panel (below). A footer names the spaces it looks
-    across.
+    after the sections above, its empty panel (below).
   - Only what the person may see: their own space and the teams they are in (never an item reached only through a
     link, never another person's); the app filter applies.
 - **Most Used.** The items opened most over the last 14 days and not shown above, ranked, each with its day chart
@@ -1297,7 +1296,7 @@ The page's code (header, tabs, People) loads with the team's view, its Audit Log
 Explorer's first load carries neither.
 
 **What it loads.** The page asks accounts for the person's teams once as it opens (`GET /api/account/teams`, one
-request, as before): the Invites row and its badge, Live Now's footer, and the team list itself, which
+request, as before): the Invites row and its badge, and the team list itself, which
 is fresher than the token's claim. A team's members and its join link are read only when its view opens (`GET
 /api/account/teams/:id/members`), and again after a change there. The editor's panel asks nothing about teams until
 its team's Members dialog opens. A change is shown at once: a team made, joined, renamed, left or deleted is laid
