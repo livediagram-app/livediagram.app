@@ -146,6 +146,32 @@ describe('a document read', () => {
   });
 });
 
+describe('a document in the Trash', () => {
+  it('answers its owner and team 410 document_trashed, read or write, and stores nothing', async () => {
+    const db = await seeded();
+    const grant: DocumentGrant = {
+      item: 'P',
+      level: 'edit',
+      tab: null,
+      sub: 'owner',
+      team: null,
+      owner: 'owner',
+      exp: Math.floor(Date.now() / 1000) + 600,
+      shareCode: null,
+      token: 'g',
+      trashed: true,
+    };
+    const got = await call(db, 'GET', '/api/documents/P', { grant });
+    expect(got.status).toBe(410);
+    expect(await got.json()).toEqual({ error: 'document_trashed' });
+    const put = await call(db, 'PUT', '/api/documents/P', { grant, body: { name: 'Renamed' } });
+    expect(put.status).toBe(410);
+    expect(db.sql.prepare("SELECT name FROM document WHERE id = 'P'").get()).toEqual({
+      name: 'Roadmap',
+    });
+  });
+});
+
 describe('a create', () => {
   it("refuses an id that is another person's started document", async () => {
     const db = await seeded();

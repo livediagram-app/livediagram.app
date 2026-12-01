@@ -11,6 +11,7 @@ import {
   COMMUNITY_KEY_HEADER,
   DOCUMENT_CONVERSION_HEADER,
   DOCUMENT_FORMAT_HEADER,
+  DOCUMENT_TRASHED_ERROR,
 } from '@liveknowledge/api-schema';
 import { corsHeaders, createResponses } from '@liveworkspace/api-kit/responses';
 
@@ -54,4 +55,10 @@ export const {
 
 export function imagesUnavailable(): Response {
   return json({ error: 'images_unavailable' }, { status: 503 });
+}
+
+// A knowledgebase in the Trash (docs/specs/013-workspace/trash.md), answered only to a caller who could have opened
+// it (its owner and team, whom the index still grants): the deleted state, not a not-found.
+export function documentTrashed(): Response {
+  return json({ error: DOCUMENT_TRASHED_ERROR }, { status: 410 });
 }

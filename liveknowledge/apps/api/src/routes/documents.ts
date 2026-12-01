@@ -55,7 +55,15 @@ import {
 import { getDocument, readReorderEntries, reorderTabs, seedTabs } from '../db';
 import { relinkListedPages } from '../document-room/page-trash';
 import { scopeRefusalOf, withAgentAccess } from '../knowledge/agent-access';
-import { badRequest, CORS_HEADERS, forbidden, json, notFound, payloadTooLarge } from '../responses';
+import {
+  badRequest,
+  CORS_HEADERS,
+  documentTrashed,
+  forbidden,
+  json,
+  notFound,
+  payloadTooLarge,
+} from '../responses';
 import {
   placedEntries,
   readStoredPages,
@@ -298,6 +306,9 @@ export async function handleDocumentRequest(given: DocumentRouteContext): Promis
 async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
   const { request, env, segments } = ctx;
   if (segments[1] !== 'documents') return notFound();
+  // A knowledgebase in the Trash answers its owner and team 410 `document_trashed`, as the index's grant says
+  // (docs/specs/013-workspace/trash.md): every read and write of it, as in every other product.
+  if (ctx.grant?.trashed && segments.length >= 3) return documentTrashed();
   if (segments.length === 2) {
     if (request.method === 'POST') {
       const read = await readBody(ctx);
