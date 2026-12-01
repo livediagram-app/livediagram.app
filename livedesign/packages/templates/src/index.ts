@@ -33,7 +33,6 @@ export * from './layout-catalogue';
 export { buildPageLayout, buildPageLayoutOver } from './page-layout-build';
 export { carryPageContent, warmLayoutPlaceholders } from './page-layout-carry';
 export * from './template-tab';
-export { templateTitleTabName } from './template-title-name';
 export { templateCatalogue } from './template-catalogue';
 export {
   automationTabTemplateNames,
