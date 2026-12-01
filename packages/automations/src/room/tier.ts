@@ -110,6 +110,24 @@ export async function leaveRuleCount(
   tier.recount('rules', itemId, 0);
 }
 
+/**
+ * The item's rule count told again, so a count the service missed heals (019 "Meters": "Counts heal"): on a session's
+ * join and in the room's daily upkeep. Skipped where the room last told the same number; nothing with Pro off, before
+ * the schema stands, or for a guest's item and one that is nobody's. Never throws.
+ */
+export async function settleRuleCount(
+  tier: Pick<ItemTier, 'on' | 'settle'> | null | undefined,
+  itemId: string | null,
+  store: { count(): number },
+): Promise<void> {
+  if (!tier?.on || itemId === null) return;
+  try {
+    await tier.settle(itemId, { rules: store.count() });
+  } catch (error) {
+    console.warn('[automations] rules.settle.failed', { error: String(error) });
+  }
+}
+
 /** The item's rule count after one was removed, in the background. */
 export function recountRules(
   tier: Pick<ItemTier, 'recount'> | null | undefined,

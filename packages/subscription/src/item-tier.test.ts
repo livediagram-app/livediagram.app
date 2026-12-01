@@ -253,6 +253,49 @@ describe('with Pro on', () => {
     expect([...fake.items]).toEqual([['p:user_bo:rules:B', 6]]);
   });
 
+  it('settles the item’s counts once, again only where one changed, and for the owner it has now', async () => {
+    const tier = tierOf(true);
+    // Never told before (an item from before Pro was on): read the limits, then tell every count, never refused.
+    await tier.settle('A', { pages: 12, rules: 3 });
+    await Promise.all(deferred);
+    expect([...fake.items]).toEqual([
+      ['p:user_ada:pages:A', 12],
+      ['p:user_ada:rules:A', 3],
+    ]);
+    expect(fake.to('entitlement')).toHaveLength(1);
+    // The same numbers again: nothing to tell.
+    await tier.settle('A', { pages: 12, rules: 3 });
+    expect(fake.to('item-count')).toHaveLength(2);
+    // One changed (a page added on the Worker), one told by the room since: only the one that differs goes.
+    tier.recount('rules', 'A', 2);
+    await tier.settle('A', { pages: 13, rules: 2 });
+    await Promise.all(deferred);
+    expect(fake.to('item-count')).toHaveLength(4);
+    expect(fake.items.get('p:user_ada:pages:A')).toBe(13);
+    // A count that is not a number is left alone; a zero is told, and drops the row.
+    await tier.settle('A', { pages: Number.NaN, rules: 0 });
+    await Promise.all(deferred);
+    expect(fake.items.has('p:user_ada:rules:A')).toBe(false);
+    // The item moved to a team: its counts go to the team, though the numbers are the same.
+    head = { ownerId: 'user_ada', teamId: 'team_1', name: 'Launch' };
+    await tier.settle('A', { pages: 13 });
+    await Promise.all(deferred);
+    expect(fake.items.get('t:team_1:pages:A')).toBe(13);
+    expect(fake.items.has('p:user_ada:pages:A')).toBe(false);
+  });
+
+  it('settles nothing for a guest’s item, one that is nobody’s, or with Pro off', async () => {
+    const off = tierOf(false);
+    await off.settle('A', { pages: 3 });
+    expect(fake.calls).toEqual([]);
+    const tier = tierOf(true);
+    head = { ownerId: 'guest_abc', teamId: null, name: 'Launch' };
+    await tier.settle('A', { pages: 3 });
+    head = null;
+    await tier.settle('A', { pages: 3 });
+    expect(fake.calls).toEqual([]);
+  });
+
   it('moves the counts it told when the item changes owner', async () => {
     const tier = tierOf(true);
     await tier.count('rules', 'A', 4, true);

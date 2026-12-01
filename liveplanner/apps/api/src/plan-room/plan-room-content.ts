@@ -1,7 +1,7 @@
 // The plan's content state for its room (plan-room.ts): the schema on first use, the write notes that arm the
 // outbox, the drains to the index and to shared tabs' holders, the daily upkeep, the Community post's checks and
 // the purge. Each takes the room it acts for.
-import { leaveRuleCount } from '@liveworkspace/automations/room';
+import { leaveRuleCount, settleRuleCount } from '@liveworkspace/automations/room';
 import { leaveGithub } from './github/github-room';
 import { markPurged, refuseIfPurged } from './plan-room-purged';
 import {
@@ -216,6 +216,8 @@ export async function maintain(room: PlanRoom, now: number): Promise<void> {
     if (held > 0) console.info('[items] import.swept', { planId, cards: held });
     // With Pro on, the plan's roadmaps as its owner's count should hold them (roadmap/roadmap-gauge.ts).
     await syncPlanRoadmaps(env, planId);
+    // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
+    await settleRuleCount(room.tier, planId, room.automations.store);
   } catch (error) {
     console.warn('[plan-room] upkeep failed', { planId, error: String(error) });
   }
