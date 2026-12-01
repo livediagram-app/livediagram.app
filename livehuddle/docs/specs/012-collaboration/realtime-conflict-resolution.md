@@ -119,6 +119,13 @@ against the schema.
   online or the tab to be shown again and starts a fresh round then, so an
   outage longer than the attempts (a laptop asleep, wifi gone a while) does not
   end live collaboration for the rest of the session.
+- **Offline drops the socket at once.** When the browser says it is offline (the `offline` event), an open
+  room socket is ended as a drop there and then, without waiting for the keepalive. A socket whose network is gone
+  still reads as open for up to half a minute (the keepalive's 20 seconds idle and 10 seconds unanswered), and every
+  change made in that window was sent into it and reached nobody: not the room, its ledger or any peer. Ended at
+  once, those changes go to the outbox instead and are sent once on the reconnect. While the browser stays offline
+  the client spends no reconnect attempts (each would only fail): it waits, and the `online` event starts a fresh
+  round.
 - **A ticket mint that gets no answer opens no socket.** Each reconnect mints a fresh room ticket first. When
   that mint never reaches the api (no response after its own retries, or a 5xx or 429 each time), the client
   spends one reconnect attempt and waits out the backoff, without opening a socket. A socket with no ticket
