@@ -495,7 +495,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       properties: { folderId: { type: ['string', 'null'] }, teamId: { type: ['string', 'null'] } },
     },
     responseSchema: wrap('document', 'DocumentSummary'),
-    statuses: [200, 400, 401, 403, 404],
+    statuses: [200, 400, 401, 403, 404, 409],
   },
   {
     method: 'GET',

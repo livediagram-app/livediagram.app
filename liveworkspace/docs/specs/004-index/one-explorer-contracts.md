@@ -272,10 +272,14 @@ restoring what is already back, answers `{item}` unchanged. Each app's REST Tras
 `DELETE /api/trash/:id`) and the MCP and CLI verbs over them speak for the Trash alone, so they ask with
 `from=trash`: the index then answers `409 not_trashed` for an item that is not in the Trash, restoring and purging
 nothing, rather than a restore that changed nothing or a purge of a live item (`@liveworkspace/index-client`
-`restoreItem` and `deleteItem`, `fromTrash`).
+`restoreItem` and `deleteItem`, `fromTrash`). The other way, each app's delete door for API clients
+(`DELETE /api/<collection>/:id`, the MCP's `delete_<noun>`) asks with `from=live`: an item already in the Trash is
+`410 trashed` and keeps its purge date, rather than a 204 an agent reads as a fresh 30 days.
 
 - [x] TD1: a restore or a permanent delete asked `from=trash` of a live item answers `409 not_trashed` and changes
       nothing; without it a restore of a live item still answers `{item}`.
+- [x] TD2: a delete asked `from=live` of an item already in the Trash answers `410 trashed` and leaves `trashedAt`
+      as it was; without it the delete still answers `204`.
 
 **Purging.** A permanent delete, the daily sweep of items in the Trash for 30 days, or closing an account
 (below) removes the index rows and asks the app to drop the content (`DELETE <app>/api/internal/items/:id`,

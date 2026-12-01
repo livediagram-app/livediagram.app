@@ -138,7 +138,7 @@ describe('the index doors on one document', () => {
     expect(
       (await handleDocumentIndexRoutes(ctx('DELETE', '/api/documents/P?permanent=1')))!.status,
     ).toBe(204);
-    expect(calls.map((c) => c.search)).toEqual(['', '?permanent=true']);
+    expect(calls.map((c) => c.search)).toEqual(['?from=live', '?permanent=true']);
   });
 
   it('mints a share link with its level, expiry and tab', async () => {

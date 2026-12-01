@@ -226,6 +226,10 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
     console.info('[index] purged', { app: row.app });
     return noContent();
   }
+  // An app's delete door for API clients (`?from=live`) says when the item was already in the Trash, so an agent
+  // never hears a fresh 30 days for one whose purge clock started long ago. Nothing changes.
+  if (url.searchParams.get('from') === 'live' && row.trashed_at !== null)
+    return fail(410, 'trashed');
   const reason = url.searchParams.get('reason') === 'empty' ? 'empty' : 'deleted';
   const db = env.INDEX_DB;
   const now = Date.now();

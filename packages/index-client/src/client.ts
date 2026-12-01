@@ -271,12 +271,14 @@ export function createIndexClient({
     // To the Trash, or with `permanent` gone for good.
     // `reason: 'offline'` (with `permanent`): taken offline into one browser.
     // `fromTrash` (an app's Trash door): an item not in the Trash is refused, 409 `not_trashed`.
+    // `fromLive` (an app's delete door, to the Trash): an item already there is refused, 410 `trashed`.
     deleteItem: (
       id: string,
       options: {
         permanent?: boolean;
         reason?: 'deleted' | 'empty' | 'offline';
         fromTrash?: boolean;
+        fromLive?: boolean;
       } = {},
     ) =>
       call<void>(`/items/${enc(id)}`, {
@@ -284,7 +286,7 @@ export function createIndexClient({
         query: {
           permanent: options.permanent ? 'true' : undefined,
           reason: options.reason,
-          from: options.fromTrash ? 'trash' : undefined,
+          from: options.fromTrash ? 'trash' : options.fromLive ? 'live' : undefined,
         },
       }),
     // Idempotent by default; `fromTrash` (an app's Trash door) refuses an item not in the Trash, 409 `not_trashed`.

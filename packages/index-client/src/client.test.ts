@@ -101,6 +101,7 @@ describe('createIndexClient', () => {
     await client.emptyTrash({ team: 'team-1' });
     await client.recordOpen('i1');
     await client.deleteItem('i1', { permanent: true, fromTrash: true });
+    await client.deleteItem('i1', { fromLive: true });
     await client.restoreItem('i1', { fromTrash: true });
     await client.restoreItem('i1');
     await client.updateItem('i1', { folderId: null }, { fromArchived: true });
@@ -115,6 +116,7 @@ describe('createIndexClient', () => {
       'DELETE http://localhost:8793/api/index/trash?team=team-1',
       'POST http://localhost:8793/api/index/items/i1/open',
       'DELETE http://localhost:8793/api/index/items/i1?permanent=true&from=trash',
+      'DELETE http://localhost:8793/api/index/items/i1?from=live',
       'POST http://localhost:8793/api/index/items/i1/restore?from=trash',
       'POST http://localhost:8793/api/index/items/i1/restore',
       'PATCH http://localhost:8793/api/index/items/i1?from=archived',

@@ -343,6 +343,22 @@ describe('the Trash', () => {
     ).toBe(204);
   });
 
+  it('answers a delete door’s 410 for an item already in the Trash, keeping its purge clock', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    const del = () => call(`/items/${item.id}?from=live`, { method: 'DELETE', auth: ada.auth });
+    expect((await del()).status).toBe(204);
+    const first = h.db.sql.prepare('SELECT trashed_at FROM items').get() as { trashed_at: number };
+    const again = await del();
+    expect(again.status).toBe(410);
+    expect(await again.json()).toEqual({ error: 'trashed' });
+    expect(h.db.sql.prepare('SELECT trashed_at FROM items').get()).toEqual(first);
+    // Without it, the Explorer's delete of one already there still answers 204.
+    expect((await call(`/items/${item.id}`, { method: 'DELETE', auth: ada.auth })).status).toBe(
+      204,
+    );
+  });
+
   it('keeps the reason an app gives for an empty item', async () => {
     const ada = await person('user_a');
     const item = await makeItem(ada.auth);
