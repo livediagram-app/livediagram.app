@@ -41,15 +41,11 @@ export type SeatHolder = {
 /** How far outside a piece a character stops when it cannot sit there, in canvas px. */
 export const BESIDE_GAP = 12;
 
-function nearestIndex(
-  seats: readonly Seat[],
-  from: AvatarPoint,
-  among: (i: number) => boolean,
-): number {
+/** The index of the seat nearest `from` (every seating piece has at least one, so never -1 for its seats). */
+function nearestIndex(seats: readonly Seat[], from: AvatarPoint): number {
   let best = -1;
   let bestDistance = Infinity;
   seats.forEach((seat, i) => {
-    if (!among(i)) return;
     const distance = Math.hypot(seat.x - from.x, seat.y - from.y);
     if (distance < bestDistance) {
       best = i;
@@ -58,8 +54,6 @@ function nearestIndex(
   });
   return best;
 }
-
-const ANY = () => true;
 
 /**
  * A peer's claim on a piece it sits on, read against the seats the piece has now. A claim that says how many seats it
@@ -78,7 +72,7 @@ export function claimOf(seats: readonly Seat[], holder: SeatHolder): SeatClaim {
     }
     if (claim.index < seats.length) return claim;
   }
-  return { index: nearestIndex(seats, holder, ANY), at: 0, tie: 0 };
+  return { index: nearestIndex(seats, holder), at: 0, tie: 0 };
 }
 
 /** The seat indices of `el` the peers sitting on it hold (never a seat it has lost). */
@@ -142,10 +136,9 @@ export function seatOnArrival(
 ): { sit: SeatChoice } | { stopAt: AvatarPoint } {
   const seats = seatPoints(el);
   const taken = takenSeats(el, peers);
-  const index = nearestIndex(seats, aim, ANY);
-  if (index < 0) return { stopAt: stopBeside(el, seats[0]!, feet) };
-  if (taken.has(index)) return { stopAt: stopBeside(el, seats[index]!, feet) };
+  const index = nearestIndex(seats, aim);
   const seat = seats[index]!;
+  if (taken.has(index)) return { stopAt: stopBeside(el, seat, feet) };
   return {
     sit: {
       x: seat.x,
@@ -171,7 +164,7 @@ export function changesSeat(
   const seats = seatPoints(el);
   if (seats.length < 2) return false;
   const own = claimOf(seats, { ...feet, seat: claim }).index;
-  const pressed = nearestIndex(seats, point, ANY);
+  const pressed = nearestIndex(seats, point);
   return pressed >= 0 && pressed !== own;
 }
 
