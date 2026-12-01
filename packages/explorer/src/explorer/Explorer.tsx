@@ -8,7 +8,7 @@
 // heading the pane beside the sidebar.
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EXPLORER_MAIN } from '../ui/classes';
+import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
 import { useItemCount } from '../data/useItemCount';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
@@ -253,7 +253,7 @@ function ExplorerInner({
                   </div>
                 </aside>
                 {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
-                <section className="min-w-0 flex-1">
+                <section className={EXPLORER_PANE}>
                   {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
                       phone, flush to the screen's edges, and a rounded panel from `sm`. */}
                   {hero.mounted ? (

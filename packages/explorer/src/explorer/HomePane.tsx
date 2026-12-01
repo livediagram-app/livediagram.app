@@ -126,12 +126,13 @@ export function HomePane({ hero }: { hero: boolean }) {
   const showMostUsed = loading || (!failed && mostUsed.length > 0);
   const showShared = shared.items.length > 0;
   const showTimeline = timelineLoading || failed || timeline;
+  const rest = !spaces.empty || showShared;
   const layout = homeLayout({
     timeline: showTimeline,
     mostUsed: showMostUsed,
-    rest: !spaces.empty || showShared,
+    rest,
   });
-  const cells = LAYOUT_CELLS[layout];
+  const cells = homeCells(layout, { mostUsed: showMostUsed, rest });
 
   return (
     <div data-explorer-view="home">
@@ -209,11 +210,8 @@ export function HomePane({ hero }: { hero: boolean }) {
                   </HomeSection>
                 </div>
               ) : null}
-              {!spaces.empty || showShared ? (
-                <div
-                  className={`flex min-w-0 flex-col gap-6 ${showMostUsed ? cells.rest : cells.restAlone}`}
-                  data-home-rail=""
-                >
+              {rest ? (
+                <div className={`flex min-w-0 flex-col gap-6 ${cells.rest}`} data-home-rail="">
                   <HomeSpaces state={spaces} />
                   {showShared ? (
                     <HomeSection
@@ -261,7 +259,9 @@ export function homeLayout(shown: {
 }
 
 const LAYOUT_GRID: Record<HomeLayout, string> = {
-  rail: '@4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:grid-rows-[auto_1fr] @6xl:grid-cols-[minmax(0,1fr)_22rem]',
+  // From 90rem (a 1920 px window) the rail splits into two columns of its own: Most Used, then Spaces and Shared With
+  // You Recently, beside a timeline twice their width (Work Tracker 1568).
+  rail: '@4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:grid-rows-[auto_1fr] @6xl:grid-cols-[minmax(0,1fr)_22rem] @[90rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] @[90rem]:grid-rows-[auto]',
   split: '@4xl:grid-cols-2',
   single: '',
 };
@@ -270,22 +270,39 @@ const LAYOUT_GRID: Record<HomeLayout, string> = {
 // beside Most Used, `restAlone` with no Most Used).
 const LAYOUT_CELLS: Record<
   HomeLayout,
-  { mostUsed: string; timeline: string; rest: string; restAlone: string }
+  { mostUsed: string; mostUsedAlone: string; timeline: string; rest: string; restAlone: string }
 > = {
   rail: {
     mostUsed: '@4xl:col-start-2 @4xl:row-start-1',
-    timeline: '@4xl:col-start-1 @4xl:row-span-2 @4xl:row-start-1',
-    rest: '@4xl:col-start-2 @4xl:row-start-2',
-    restAlone: '@4xl:col-start-2 @4xl:row-start-1',
+    // With nothing else in the rail, Most Used takes both of its wide columns.
+    mostUsedAlone: '@4xl:col-start-2 @4xl:row-start-1 @[90rem]:col-span-2',
+    timeline: '@4xl:col-start-1 @4xl:row-span-2 @4xl:row-start-1 @[90rem]:row-span-1',
+    rest: '@4xl:col-start-2 @4xl:row-start-2 @[90rem]:col-start-3 @[90rem]:row-start-1',
+    restAlone: '@4xl:col-start-2 @4xl:row-start-1 @[90rem]:col-span-2',
   },
   split: {
     mostUsed: '@4xl:col-start-1 @4xl:row-start-1',
+    mostUsedAlone: '@4xl:col-start-1 @4xl:row-start-1',
     timeline: '',
     rest: '@4xl:col-start-2 @4xl:row-start-1',
     restAlone: '',
   },
-  single: { mostUsed: '', timeline: '', rest: '', restAlone: '' },
+  single: { mostUsed: '', mostUsedAlone: '', timeline: '', rest: '', restAlone: '' },
 };
+
+/** Where each shown section sits in the layout's wide grid: Most Used beside the rail's other panels or alone, and
+ *  those panels under (or beside) Most Used or without it. */
+export function homeCells(
+  layout: HomeLayout,
+  shown: { mostUsed: boolean; rest: boolean },
+): { mostUsed: string; timeline: string; rest: string } {
+  const cells = LAYOUT_CELLS[layout];
+  return {
+    mostUsed: shown.rest ? cells.mostUsed : cells.mostUsedAlone,
+    timeline: cells.timeline,
+    rest: shown.mostUsed ? cells.rest : cells.restAlone,
+  };
+}
 
 /** A rail panel's rows as they load: the row's shape, with or without its thumbnail. */
 function RowsSkeleton({ rows, thumb }: { rows: number; thumb: boolean }) {

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ThisBrowserItem } from '../this-browser';
 import { Explorer } from './Explorer';
-import { homeLayout } from './HomePane';
+import { homeCells, homeLayout } from './HomePane';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -212,5 +212,31 @@ describe('Home after a trash', () => {
     await waitFor(() => expect(mine()?.textContent).toContain('1 plan'));
     expect(mine()?.textContent).not.toContain('2 plans');
     expect(index.count('spacePreviews')).toBe(asked + 1);
+  });
+});
+
+// Work Tracker 1568: from 90rem the rail splits into two columns of its own, so Home is three across.
+describe('homeCells', () => {
+  const wide = (cell: string) => cell.split(' ').filter((c) => c.startsWith('@[90rem]:'));
+  it('puts Most Used and the rail’s other panels in a column each beside the timeline', () => {
+    const cells = homeCells('rail', { mostUsed: true, rest: true });
+    // Most Used keeps the second column it has from 56rem.
+    expect(cells.mostUsed.split(' ')).toContain('@4xl:col-start-2');
+    expect(wide(cells.mostUsed)).toEqual([]);
+    expect(wide(cells.rest)).toEqual(['@[90rem]:col-start-3', '@[90rem]:row-start-1']);
+    expect(wide(cells.timeline)).toEqual(['@[90rem]:row-span-1']);
+  });
+  it('gives a lone Most Used, or lone rail panels, both wide columns', () => {
+    expect(wide(homeCells('rail', { mostUsed: true, rest: false }).mostUsed)).toEqual([
+      '@[90rem]:col-span-2',
+    ]);
+    expect(wide(homeCells('rail', { mostUsed: false, rest: true }).rest)).toEqual([
+      '@[90rem]:col-span-2',
+    ]);
+  });
+  it('leaves the split and single layouts as they were', () => {
+    for (const layout of ['split', 'single'] as const)
+      for (const cell of Object.values(homeCells(layout, { mostUsed: true, rest: false })))
+        expect(wide(cell)).toEqual([]);
   });
 });

@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ConfirmDialog, EmptyState, isComposingKey } from '@liveworkspace/ui';
 import { ShapesIcon } from '../ui/library-icons';
+import { TILE_GRID } from '../ui/classes';
 import { isAbort } from '../data/errors';
 import { PlainShapeTile } from './ShapePreview';
 import type { LibraryShape, ShapeLibrariesHost, ShapeLibrary } from './types';
@@ -226,7 +227,7 @@ function LibraryCard({
       {open ? (
         <ul
           aria-label={`Shapes in ${library.name}`}
-          className={`mt-3 grid gap-2 ${compact ? 'grid-cols-4 @[38rem]:grid-cols-6' : 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-6'}`}
+          className={`mt-3 grid gap-2 ${compact ? 'grid-cols-4 @[38rem]:grid-cols-6' : TILE_GRID}`}
         >
           {library.items.map((shape, i) => (
             <li

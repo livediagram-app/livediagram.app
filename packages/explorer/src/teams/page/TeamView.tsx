@@ -12,7 +12,7 @@ import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import type { TeamDetails, TeamMember } from '../../data/teams';
 import { DEFAULT_TEAM_TAB, TEAM_TABS, type TeamTab } from '../../views';
-import { MUTED } from '../../ui/classes';
+import { MUTED, READABLE } from '../../ui/classes';
 import { HelpMarkIcon, LinkIcon, PencilIcon, PlusIcon, TrashIcon } from '../../ui/icons';
 import { useIsPhone } from '../../explorer/useViewMode';
 import { FindField } from '../../ui/FindField';
@@ -374,7 +374,7 @@ function PeopleTab({
   );
   const nothing = joined.length === 0 && waiting.length === 0;
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className={`grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem] ${READABLE}`}>
       <div className="flex min-w-0 flex-col gap-4">
         {actions.admin ? (
           <InviteComposer ref={composer} teamId={details.team.id} onInvited={reload} />

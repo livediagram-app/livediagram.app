@@ -12,6 +12,7 @@ import { Button, Chip, ConfirmDialog, EmptyState, HoverCard } from '@liveworkspa
 import { MadeByAiChip } from '../explorer/badges';
 import { FILE_WORDS } from '../words';
 import { SearchIcon, TrashIcon } from '../ui/icons';
+import { PICTURE_GRID } from '../ui/classes';
 import { ImageIcon, UploadIcon } from '../ui/library-icons';
 import { isAbort } from '../data/errors';
 import { useBlobUrl } from './blobs';
@@ -133,9 +134,7 @@ export function GalleryContent({
   const { loaded, reload, drop } = gallery;
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<GalleryImage | null>(null);
-  const grid = compact
-    ? 'grid grid-cols-3 gap-2.5 @[38rem]:grid-cols-5'
-    : 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4';
+  const grid = compact ? 'grid grid-cols-3 gap-2.5 @[38rem]:grid-cols-5' : PICTURE_GRID;
   const usageOf = (id: string) => (loaded.status === 'ready' ? (loaded.usage.uses[id] ?? []) : []);
   const uncheckedOf = (id: string) => loaded.status === 'ready' && isUnchecked(loaded.usage, id);
   const heldOf = (id: string) => loaded.status === 'ready' && isLibraryHeld(loaded.usage, id);

@@ -36,6 +36,8 @@ export function ExplorerHeader({
       settings={settings}
       // ExplorerShell has SiteSubscription around the whole page.
       subscribed
+      // The Explorer fills the window, so its header does too.
+      wide
       marker="explorer"
     />
   );

@@ -177,7 +177,7 @@ export function HomeHero({
       className="@container relative overflow-hidden border-b border-slate-200 sm:rounded-[28px] sm:border dark:border-slate-800"
     >
       <HeroBackdrop kind={backdrop} />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-10 gap-y-8 px-4 pb-14 pt-9 sm:px-8 @4xl:pb-20">
+      <div className="relative flex w-full flex-wrap items-center gap-x-10 gap-y-8 px-4 pb-14 pt-9 sm:px-8 @4xl:pb-20">
         <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-5">
           {/* The hero's top line: the pills on the left, level with Help and the close (the same top, centred on
               them). Holds a pill's height before the counts arrive, so nothing under it moves when they do. */}

@@ -89,7 +89,7 @@ export function ThisBrowserPane({ folder }: { folder: string | null }) {
         onCreateFolder={host ? () => create(here, setRenamingId) : undefined}
       />
       {open ? null : (
-        <p className={`mb-5 text-sm ${MUTED}`}>
+        <p className={`mb-5 max-w-prose text-sm ${MUTED}`}>
           {words.many} kept only in this browser. They aren’t in your account and don’t sync to
           other devices.
         </p>
