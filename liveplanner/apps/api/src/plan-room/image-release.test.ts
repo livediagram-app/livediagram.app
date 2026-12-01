@@ -247,7 +247,8 @@ describe('a release', () => {
       )
       .run('{"attachments":[{"id":"in-changeset"}]}');
     // A snapshot whose body cuts the id across two chunks.
-    p.sql.exec(`CREATE TABLE snapshot_chunks (snapshot_id TEXT, seq INTEGER, data TEXT)`);
+    p.sql.exec(`INSERT INTO snapshots (id, item_id, kind, bytes, chunks, created_at)
+      VALUES ('s', '${PLAN}', 'manual', 1, 2, 1)`);
     p.sql
       .prepare('INSERT INTO snapshot_chunks (snapshot_id, seq, data) VALUES (?, ?, ?)')
       .run('s', 0, '{"cards":[{"attachments":[{"id":"in-snap');

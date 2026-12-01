@@ -70,7 +70,7 @@ describe('an Editor of the whole Space, signed in', () => {
     expect(tested.status).toBe(200);
     expect(JSON.stringify(await tested.json())).toContain('Would take a snapshot');
     // A test changes nothing: the snapshots table is not even made.
-    expect(w.rows("SELECT name FROM sqlite_master WHERE name = 'snapshots'")).toEqual([]);
+    expect(w.rows('SELECT id FROM snapshots')).toEqual([]);
 
     const ran = await w.send('POST', `${BASE}/${rule.id}/run`, {});
     expect(ran.status).toBe(200);
