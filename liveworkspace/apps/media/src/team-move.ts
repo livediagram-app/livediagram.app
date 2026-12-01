@@ -5,6 +5,7 @@
 // `team_gallery_backfill`, and stops for good once it has seen each.
 
 import { isMediaApp, teamMediaOwner, type MediaApp } from '@liveworkspace/media';
+import { INDEX_ID_MAX } from '@liveworkspace/index-client';
 import { indexAppOf, type Env } from './env';
 
 // Pictures a page; each page is one batch of moves.
@@ -89,9 +90,16 @@ async function pageOf(env: Env, state: State, cursor: string): Promise<Picture[]
 
 // The pictures worth asking about: placed somewhere, and only by apps' items other than liveplanner's (it keeps
 // its pictures in their uploader's gallery; a Library item's reference is no app's item).
+// The index holds an item only under an id of this shape, and refuses a whole call naming any other (its codec.ts
+// `isId`); the service takes any short string as a document, so a reference of another shape is no team's item.
+const INDEX_ITEM_ID = new RegExp(`^[A-Za-z0-9_-]{1,${INDEX_ID_MAX}}$`);
+
 const askable = (picture: Picture): boolean =>
   picture.refs.length > 0 &&
-  picture.refs.every((ref) => isMediaApp(ref.app) && ref.app !== 'liveplanner.app');
+  picture.refs.every(
+    (ref) =>
+      isMediaApp(ref.app) && ref.app !== 'liveplanner.app' && INDEX_ITEM_ID.test(ref.document),
+  );
 
 const itemKey = (app: string, id: string) => `${app}\n${id}`;
 

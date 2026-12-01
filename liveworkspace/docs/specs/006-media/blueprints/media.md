@@ -218,7 +218,8 @@ does nothing. Its place is one row of `team_gallery_backfill` (migration `0008_t
 1. The first run writes `started_at` (now). Each run reads up to `TEAM_MOVE_PAGES` (10) pages of
    `TEAM_MOVE_PAGE` (100) pictures: `owner` not `team:` nor `guest:`, `created_at < started_at`, `id > cursor`, in
    `id` order, with their confirmed `refs` (`app`, `document`).
-2. A picture with no reference, or one a `liveplanner` reference places, stays. The others' items are asked in
+2. A picture with no reference, or one a `liveplanner` reference, a Library reference or a document id the index
+   could never hold (not `[A-Za-z0-9_-]{1,128}`, which would refuse the whole call) places, stays. The others' items are asked in
    chunks of 100: `POST https://index/api/index/internal/item-teams { items: [{ app, id }] }`, `Bearer
 INDEX_KEY_MEDIA`, 10 s.
 3. A picture whose items all answered with the one team `T` is a candidate. Its `(T, owner)` pairs are asked in

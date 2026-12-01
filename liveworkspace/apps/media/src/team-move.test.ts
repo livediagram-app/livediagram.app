@@ -28,6 +28,10 @@ const index = {
       items: { app: string; id: string }[];
     };
     expect(asked.length).toBeLessThanOrEqual(100);
+    // As the index does: one id it could never hold refuses the whole call.
+    if (asked.some((i) => !/^[A-Za-z0-9_-]{1,128}$/.test(i.id))) {
+      return Response.json({ error: 'invalid_body' }, { status: 400 });
+    }
     return Response.json({
       items: asked
         .filter((i) => items.has(`${i.app}/${i.id}`))
@@ -108,6 +112,8 @@ describe('the one-off team gallery move', () => {
     const inPlan = picture('user_a', [['liveplanner.app', 'plan_t1']]);
     const inLibrary = picture('user_a', [['library', 'lib_1']]);
     const unknownItem = picture('user_a', [['livediagram.app', 'doc_gone']]);
+    // A document id the index could never hold: not asked about (one would refuse the whole call), so it stays.
+    const oddId = picture('user_a', [['livediagram.app', 'doc:odd']]);
     const guest = picture('guest:abc', [['livediagram.app', 'doc_t1']]);
     // The team already holds the same bytes: the person's copy stays.
     picture('team:team_1', [], 'same');
@@ -123,6 +129,7 @@ describe('the one-off team gallery move', () => {
       inPlan,
       inLibrary,
       unknownItem,
+      oddId,
       dupe,
     ]) {
       expect(ownerOf(id)).toBe('user_a');
