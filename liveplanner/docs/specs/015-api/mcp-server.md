@@ -171,7 +171,7 @@ tab holds them beside its own, never silently dropped. They are checked like any
 anything is written; if the api then refuses them the answer says the project was made and why. Every template's
 first tab is a Board, Sheet or plain tab, never a Dashboard (a Dashboard is built whole from its rows and could not
 hold them), and a test keeps it so. A `dashboard` makes the whole tab, so one given with a `template` or `elements`
-is refused, naming the tab, before anything is written. `add_tab` does the same. The MCP:
+is refused, naming the tab, before anything is written. `add_tab` does the same. A `theme` (the project's or a tab's) must be one of the theme ids the description lists; an unknown one is refused by the input check rather than taken silently as the Default scheme. The MCP:
 
 1. **Validates** each tab's `elements` with `isValidTab` (reject `400`-style with
    a clear message naming the offending tab).

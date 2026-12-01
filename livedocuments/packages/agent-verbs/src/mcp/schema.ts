@@ -6,6 +6,7 @@
 // It states facts about the tools, never rules for the caller (§4.15). isValidTab in the document package stays
 // the runtime guard: this string is guidance, not a second validator.
 import { z } from 'zod';
+import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
 import { findArchived } from './archive-tools';
 import {
@@ -18,6 +19,7 @@ import {
   FINISHES,
   FONTS,
   STYLE_RECIPES,
+  THEMES,
   type Finish,
   NAME_MAX_LENGTH,
   truncateName,
@@ -58,8 +60,9 @@ const templateField = z
       'update_document mode "ops". Elements given with a template are added to its first page, in canvas coordinates as update_document would add them (read the page rectangles with change_pages or read_document view "pages").',
   );
 
-const themeField = z
-  .string()
+const themeId = themeIdSchema(THEMES);
+
+const themeField = themeId
   .optional()
   .describe(
     'Preset theme id that paints the pages and their elements. One of: ' +
@@ -209,8 +212,7 @@ export const createDocumentTab = z.object({
   ).optional(),
   elements: elementArray.optional(),
   template: templateField,
-  theme: z
-    .string()
+  theme: themeId
     .optional()
     .describe('This tab’s theme, one of the theme ids above; the document’s theme when left out.'),
 });

@@ -10,6 +10,7 @@ import {
   styleFieldsBrief,
 } from '@liveworkspace/agent-verbs/mcp/element-brief';
 import { z } from 'zod';
+import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
 import { findArchived } from './archive-tools';
 import {
@@ -376,8 +377,9 @@ const templateField = z
       'update_document would add them (an arrow may pin to a template element); a graph or Mermaid is refused beside one.',
   );
 
-const themeField = z
-  .string()
+const themeId = themeIdSchema(THEMES);
+
+const themeField = themeId
   .optional()
   .describe(
     'Preset theme id that paints the whole diagram + canvas. One of: ' +
@@ -725,8 +727,7 @@ export const createDocumentTab = z.object({
   mermaid: mermaidField,
   elements: elementArray.optional(),
   template: templateField,
-  theme: z
-    .string()
+  theme: themeId
     .optional()
     .describe('This tab’s theme, one of the theme ids above; the document’s theme when left out.'),
 });

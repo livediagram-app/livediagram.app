@@ -31,6 +31,19 @@ describe('tool input shapes', () => {
     expect(() => s.parse({ limit: 100 })).toThrow();
   });
 
+  it('create/add_tab: takes a known theme id and refuses an unknown one', () => {
+    const c = z.object(createDocumentShape);
+    expect(c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'brand' }).theme).toBe('brand');
+    expect(() => c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'Ocean' })).toThrow(
+      /Unknown theme/,
+    );
+    expect(() => c.parse({ name: 'x', tabs: [{ elements: [], theme: 'nope' }] })).toThrow();
+    expect(() =>
+      z.object(addTabShape).parse({ documentId: 'd', name: 'a', theme: 'nope' }),
+    ).toThrow();
+    expect(createDocumentTab.parse({ theme: 'brand' }).theme).toBe('brand');
+  });
+
   it('create: accepts a tabs[] array or a single tab alias', () => {
     const s = z.object(createDocumentShape);
     expect(() => s.parse({ name: 'x', tabs: [] })).toThrow(); // min 1 when tabs is given

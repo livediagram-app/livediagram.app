@@ -6,6 +6,7 @@
 // connector-listing flag (docs/specs/015-api/mcp-server.md §4.15). isValidTab in the project package stays the runtime
 // guard.
 import { z } from 'zod';
+import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
 import { findArchived } from './archive-tools';
 import { FLOW_RANGES, METRIC_KINDS, PLAN_VISUALISATIONS } from '@liveplanner/items';
@@ -246,8 +247,9 @@ const templateField = z
       'update_project would add them. A dashboard is given alone, never with a template or elements.',
   );
 
-const themeField = z
-  .string()
+const themeId = themeIdSchema(THEMES);
+
+const themeField = themeId
   .optional()
   .describe('Preset theme id that paints the tab. One of: ' + `${themeIds}. Defaults to "brand".`);
 
@@ -346,8 +348,7 @@ export const createProjectTab = z.object({
   elements: elementArray.optional(),
   template: templateField,
   dashboard: dashboardField,
-  theme: z
-    .string()
+  theme: themeId
     .optional()
     .describe('This tab’s theme, one of the theme ids above; the plan’s theme when left out.'),
 });
