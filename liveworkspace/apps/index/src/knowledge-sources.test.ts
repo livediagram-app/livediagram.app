@@ -380,6 +380,25 @@ describe('trash', () => {
       { app: 'livediagram', itemId: 'diagram', gone: true },
     ]);
   });
+
+  it('tells them it is back when it is restored, so they read it again, and says nothing for a live item', async () => {
+    arrange();
+    const ada = await person(ADA);
+    await call('/items/diagram', { method: 'DELETE', auth: ada.auth });
+    await settle();
+    h.appCalls = [];
+    expect(
+      (await call('/items/diagram/restore', { method: 'POST', auth: ada.auth })).status,
+    ).toBeLessThan(300);
+    await settle();
+    const told = h.appCalls.filter((c) => c.url.endsWith('/kb/knowledge-source-changed'));
+    expect(told.map((c) => c.body)).toEqual([{ app: 'livediagram', itemId: 'diagram' }]);
+    // Restoring it again, now that it is live, is no news.
+    h.appCalls = [];
+    await call('/items/diagram/restore', { method: 'POST', auth: ada.auth });
+    await settle();
+    expect(h.appCalls.filter((c) => c.url.endsWith('/knowledge-source-changed'))).toEqual([]);
+  });
 });
 
 describe('at a 500-item team', () => {
