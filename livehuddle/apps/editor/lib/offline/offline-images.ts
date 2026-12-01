@@ -19,7 +19,7 @@
 // element's current reference rather than aborting the whole conversion (a
 // kept R2 id still renders while online; a kept data URI renders anywhere).
 
-import type { Tab } from '@livehuddle/document';
+import { posterPicture, type Tab } from '@livehuddle/document';
 import { apiFetchImageDataUrl } from '../api/images';
 import { uploadImageFile } from '../upload-image';
 
@@ -27,10 +27,20 @@ export function isDataImageId(imageId: string | null | undefined): boolean {
   return typeof imageId === 'string' && imageId.startsWith('data:');
 }
 
-// Every picture a tab names: its image elements'.
+// The picture an element places: an Image element's, and a Poster's (docs/specs/009-elements/poster.md), which the
+// server's reference index counts alike, so the unused-image reaper would take a Poster's left behind.
+function elementPicture(el: Tab['elements'][number]): string | null {
+  if (el.type === 'image') return el.imageId || null;
+  return posterPicture(el);
+}
+
+// Every picture a tab names: its image elements' and its posters'.
 export function tabImageIds(tab: Pick<Tab, 'elements'>): string[] {
   const ids = new Set<string>();
-  for (const el of tab.elements) if (el.type === 'image' && el.imageId) ids.add(el.imageId);
+  for (const el of tab.elements) {
+    const id = elementPicture(el);
+    if (id) ids.add(id);
+  }
   return [...ids];
 }
 
@@ -41,16 +51,17 @@ function collectImageIds(tabs: Tab[], match: (id: string) => boolean): string[] 
   return [...ids];
 }
 
-// Swap every matching imageId through the map (ids absent from the map are
+// Swap every matching picture through the map (ids absent from the map are
 // left untouched). Pure; exported for tests.
 export function rewriteImageIds(tabs: Tab[], mapping: Map<string, string>): Tab[] {
   if (mapping.size === 0) return tabs;
   return tabs.map((tab) => ({
     ...tab,
     elements: tab.elements.map((el) => {
-      if (el.type !== 'image' || !el.imageId) return el;
-      const next = mapping.get(el.imageId);
-      return next && next !== el.imageId ? { ...el, imageId: next } : el;
+      const id = elementPicture(el);
+      if (!id) return el;
+      const next = mapping.get(id);
+      return next && next !== id ? { ...el, imageId: next } : el;
     }),
   }));
 }

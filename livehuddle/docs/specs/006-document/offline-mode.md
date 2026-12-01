@@ -110,7 +110,8 @@ _require the server_, which are hidden or gated (not broken) for an offline docu
 to R2 and is referenced by URL. In an offline document it can't, so an image is
 stored **inline as a `data:` URI** inside the document. Rendering is unchanged
 (`<img>` reads a data URI fine). This costs local storage, which is the accepted
-trade for staying fully offline. (Conversion re-homes images; see below.)
+trade for staying fully offline. (Conversion re-homes images; see below.) A [Poster](../009-elements/poster.md)'s
+picture is one of them: it is embedded on Take Offline and re-homed on Sync exactly as an Image element's is.
 
 Autosave still runs for an offline document ([Per-tab storage](per-tab-storage.md)): it writes to IndexedDB
 instead of the API, and the "Saved" indicator means _saved on this device_.
