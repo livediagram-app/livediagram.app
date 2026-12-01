@@ -39,6 +39,8 @@ import {
   withAttached,
   type Element,
   type Tab,
+  isLayerLocked,
+  isLayerVisible,
 } from '@liveplanner/project';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { watchPrimarySelectionPaste } from '@liveworkspace/workbench/lib/primary-selection-paste';
@@ -69,6 +71,21 @@ function pasteHoldsCanvasContent(data: DataTransfer | null): boolean {
   return parseElementsPayload(text) !== null || inAppCopyIdOf(text) !== null;
 }
 
+// A copy keeps its layer only while that layer is open (docs/specs/006-project/layers.md): one copied from a layer that is
+// now hidden or locked was added where nobody could see or touch it, so it is left without one, and the commit puts
+// it on the active layer like any new element.
+function offShutLayers(copies: Element[], layers: Tab['layers']): Element[] {
+  const shut = new Set(
+    (layers ?? []).filter((l) => !isLayerVisible(l) || isLayerLocked(l)).map((l) => l.id),
+  );
+  if (shut.size === 0) return copies;
+  return copies.map((el) => {
+    if (el.layerId === undefined || !shut.has(el.layerId)) return el;
+    const { layerId: _shut, ...rest } = el;
+    return rest;
+  });
+}
+
 type ClipboardDeps = {
   isReadOnly: boolean;
   // True while new elements can't land: edits are blocked, or the active layer
@@ -86,6 +103,8 @@ type ClipboardDeps = {
   // typing puts them on the canvas, not in the note.
   setEditingId: (id: string | null) => void;
   activeTab: Tab;
+  // Elements on a locked layer (docs/specs/006-project/layers.md): a delete leaves them, so a Cut copies none.
+  layerLockedIds?: ReadonlySet<string>;
   commit: (mapElements: (els: Element[]) => Element[]) => void;
   setSelectedId: (id: string | null) => void;
   setMultiSelectedIds: (ids: Set<string>) => void;
@@ -104,6 +123,7 @@ export function useClipboard(deps: ClipboardDeps) {
     editingId,
     setEditingId,
     activeTab,
+    layerLockedIds,
     commit,
     setSelectedId,
     setMultiSelectedIds,
@@ -134,6 +154,15 @@ export function useClipboard(deps: ClipboardDeps) {
   // A Cut copies what its delete takes: a mind node's branch with it (docs/specs/009-elements/mind-node.md
   // "Deleting"), so the paste puts the whole branch back. A plain Copy takes only what is selected. `opts` may be a
   // click event: only a literal `cut: true` counts.
+  // What a Cut's delete takes (useElementSelectionActions): the selection and its mind branches, less a locked
+  // element or one on a locked layer, which stay where they are. Copied, a paste doubled what stayed.
+  const isProtected = (el: Element) => el.locked === true || !!layerLockedIds?.has(el.id);
+  const cutIds = (idSet: ReadonlySet<string>): Set<string> => {
+    const taken = new Set(withMindBranches(activeTab.elements, idSet, isProtected));
+    for (const el of activeTab.elements)
+      if (taken.has(el.id) && isProtected(el)) taken.delete(el.id);
+    return taken;
+  };
   const copySelection = (opts?: { cut?: boolean }) => {
     if (isReadOnly) return;
     const { selectedId, multiSelectedIds } = readSelection();
@@ -144,17 +173,13 @@ export function useClipboard(deps: ClipboardDeps) {
           ? new Set([selectedId])
           : null;
     if (!idSet || idSet.size === 0) return;
+    if (opts?.cut === true && cutIds(idSet).size === 0) return;
     // A Sheet carries the charts it draws (docs/specs/029-sheets/sheet.md "Charts"): they are never selectable on
     // the canvas, so the copy takes them here, and the paste relinks them to the Sheet's copy.
     // A host's badges and step numbers copy with it (docs/specs/009-elements/badge.md).
     const withCharts = withAttached(
       activeTab.elements,
-      withSheetCharts(
-        activeTab.elements,
-        opts?.cut === true
-          ? withMindBranches(activeTab.elements, idSet, (el) => el.locked === true)
-          : idSet,
-      ),
+      withSheetCharts(activeTab.elements, opts?.cut === true ? cutIds(idSet) : idSet),
     );
     const snapshot = activeTab.elements
       .filter((el) => withCharts.has(el.id))
@@ -214,7 +239,10 @@ export function useClipboard(deps: ClipboardDeps) {
     // reproduce what was copied, not the element as it has since
     // been edited (that's what the copy-time deep clone is for).
     const merged = [...activeTab.elements.filter((el) => !clipIds.has(el.id)), ...copied];
-    const { newElements } = duplicateElements(merged, clipIds, dx, dy);
+    // An uncopied end stays pinned only to what is on this tab, never to a clipboard element that did not land.
+    const onTab = new Set(activeTab.elements.map((el) => el.id));
+    const { newElements: copies } = duplicateElements(merged, clipIds, dx, dy, onTab);
+    const newElements = offShutLayers(copies, activeTab.layers);
     if (newElements.length === 0) return;
     commit((els) => [...els, ...newElements]);
     // The charts a pasted Sheet draws are its, not the canvas's to select.

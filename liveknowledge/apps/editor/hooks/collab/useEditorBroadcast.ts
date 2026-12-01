@@ -10,7 +10,7 @@
 // Durable Object expects per docs/specs/015-api/api.md; faster sends would just be
 // dropped on the wire.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { RoomOutgoing } from '@liveknowledge/api-schema';
 import type { CanvasTool } from '@/components/palette/palette.types';
 import { trimLaserBuffer, type LaserPoint } from '@liveworkspace/workbench/lib/laser-buffer';
@@ -137,6 +137,18 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     }
     send(pos);
   };
+
+  // Put away (another browser tab, the window minimised), the page retracts our cursor once: no pointer event says
+  // the pointer left, so peers kept it parked where it last was for as long as we were gone. Our next move on the
+  // canvas brings it back.
+  const retractCursor = useEffectEvent(() => broadcastCursor(null));
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') retractCursor();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   const broadcastLaser = (x: number, y: number, look?: LaserConfig) => {
     const now = performance.now();

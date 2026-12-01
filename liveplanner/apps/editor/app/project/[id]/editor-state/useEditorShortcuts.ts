@@ -92,6 +92,7 @@ export function useEditorShortcuts(
     editingId,
     setEditingId,
     activeTab,
+    layerLockedIds: layersState.layerLockedIds,
     commit,
     setSelectedId,
     setMultiSelectedIds,

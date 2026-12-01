@@ -101,7 +101,9 @@ The change feed: two keyset reads in one batch, `rev > ? OR (rev = ? AND id > ?)
    address index, `r.timeZone` else the default zone; [email.md](email.md) "The send window"). No zone inside, no
    reminder query. `null` for `send` (email off) only expires.
    Each gets a fresh decline token; sent, the stage is stamped, earlier skipped stages stamped `0`, attempts reset,
-   the new hash kept (last 4); failed, `reminderAttempts + 1`.
+   the new hash kept (last 4); failed, `reminderAttempts + 1` and earlier skipped stages stamped `0`. A stage after
+   the first also takes a row whose previous stage column is still empty whatever its attempts (those failures were
+   the earlier reminder's), and its first failure sets `reminderAttempts = 1`, so each reminder gets three tries.
 3. Logged `[teams] invitation sweep { expired, reminded, failed }`.
 
 Between runs, an invitation past its 28 days is already closed: `listMyInvitations` and `answerInvitation` add
