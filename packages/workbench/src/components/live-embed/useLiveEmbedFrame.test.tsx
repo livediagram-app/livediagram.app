@@ -225,6 +225,30 @@ describe("a live embed frame's tab", () => {
     await waitFor(() => expect(request).toHaveBeenCalledWith(ITEM, undefined, 'tab-3'));
   });
 
+  it('asks a frame kept on its tab for no switcher, and asks afresh when that changes', async () => {
+    const frameRef = { current: frame };
+    const request = vi.fn(async () => OK);
+    const { result, rerender } = renderHook(
+      ({ tabsFixed }: { tabsFixed: boolean }) =>
+        useLiveEmbedFrame({
+          item: ITEM,
+          active: true,
+          hostName: 'livedocuments',
+          frameRef,
+          tabId: 'tab-2',
+          tabsFixed,
+          request,
+        }),
+      { initialProps: { tabsFixed: true } },
+    );
+    await waitFor(() => expect(result.current.state).toBe('live'));
+    expect(result.current).toMatchObject({
+      src: `${TARGET}/embed/workbench?d=p1&live=1&tabs=fixed#ticket=t.1`,
+    });
+    rerender({ tabsFixed: false });
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+  });
+
   it('hears the tab the frame shows on ready and on every change, and nothing malformed', async () => {
     const { result } = setup({}, async () => OK);
     await waitFor(() => expect(result.current.state).toBe('live'));

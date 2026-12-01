@@ -134,6 +134,7 @@ export function useEditorInput({
     openLinkPicker,
     applyElementLink,
     applyLiveEmbed,
+    applyLiveTab,
     followLink,
   } = useElementLinks({
     currentSelectionIds,
@@ -410,6 +411,7 @@ export function useEditorInput({
     openLinkPicker,
     applyElementLink,
     applyLiveEmbed,
+    applyLiveTab,
     followLink,
     beginEdit,
     commitLabel,

@@ -60,6 +60,7 @@ export function useLiveEmbedFrame({
   hostName,
   frameRef,
   tabId = null,
+  tabsFixed = false,
   frameLayout = false,
   colourScheme,
   request = requestLiveEmbedTicket,
@@ -68,6 +69,8 @@ export function useLiveEmbedFrame({
   active: boolean;
   // The tab the frame opens on (a Screen's `liveTab`); none opens the file as it was last left.
   tabId?: string | null;
+  // The frame keeps its readers on that tab: it draws no tab switcher (live-embeds.md "A fixed tab").
+  tabsFixed?: boolean;
   // This app's name, as the frame shows its workbench's.
   hostName: string;
   // A face of the host's own, laid out at a set width and scaled onto it: the frame lays out by its width alone
@@ -78,7 +81,9 @@ export function useLiveEmbedFrame({
   frameRef: RefObject<HTMLIFrameElement | null>;
   request?: typeof requestLiveEmbedTicket;
 }): LiveEmbedFrame & { retry: () => void } {
-  const key = item ? `${item.app}:${item.itemId}${tabId ? `@${tabId}` : ''}` : '';
+  const key = item
+    ? `${item.app}:${item.itemId}${tabId ? `@${tabId}` : ''}${tabsFixed ? '!' : ''}`
+    : '';
   const [attempt, setAttempt] = useState(0);
   const [held, setHeld] = useState<{ key: string; outcome: Outcome } | null>(null);
   const [ready, setReady] = useState<string | null>(null);
@@ -119,7 +124,7 @@ export function useLiveEmbedFrame({
         outcome: {
           state: 'live',
           // The frame flag: the target's page shows the item only (live-embeds.md "The frame").
-          src: `${origin}${liveEmbedFramePath(ticket.path, { frameLayout })}#ticket=${ticket.ticket}`,
+          src: `${origin}${liveEmbedFramePath(ticket.path, { frameLayout, tabsFixed })}#ticket=${ticket.ticket}`,
         },
       });
       workbench.track('Canvas', 'Used', 'LiveEmbed');
@@ -127,7 +132,7 @@ export function useLiveEmbedFrame({
     return () => {
       live = false;
     };
-  }, [item, key, attempt, active, outcome, frameLayout]);
+  }, [item, key, attempt, active, outcome, frameLayout, tabsFixed]);
 
   // The frame's messages, from its own window at the item app's origin only.
   useEffect(() => {

@@ -136,6 +136,7 @@ export function useEditorInteraction({
     openLinkPicker,
     applyElementLink,
     applyLiveEmbed,
+    applyLiveTab,
     followLink,
   } = useElementLinks({
     currentSelectionIds,
@@ -405,6 +406,7 @@ export function useEditorInteraction({
       openLinkPicker,
       applyElementLink,
       applyLiveEmbed,
+      applyLiveTab,
       voteReview,
       voteResults,
       jumpToVoteResult,
