@@ -363,7 +363,8 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
 - **Recent.** What the person opened or made lately and no section above shows, newest first, up to 24. It takes
   only the items it has room to show, so the widgets after it get the rest.
   - Wide: app filter chips (All, then one chip per app with items here, each the app's prism mark and its logotype,
-    "live" in the app's colour, with how many) over a grid of preview cards (the card grid's columns), showing only
+    "live" in the app's colour, with how many as the shared count pill, `CountBadge`: neutral, brand on the chosen
+    chip, in both looks) over a grid of preview cards (the card grid's columns), showing only
     the whole rows that fit the panel's height. Each card is the item's preview, its name, "Opened 2 hours ago · My
     Work", its ⋯ menu and a pin button. The chosen chip is kept in this browser.
   - Narrow: rows (thumbnail, name, when and where, pin button), and the filter as a compact row of app marks.

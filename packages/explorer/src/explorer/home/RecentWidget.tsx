@@ -8,11 +8,12 @@
 
 import { memo, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { BRAND_APPS, BrandMark } from '@liveworkspace/brand';
+import { CountBadge } from '@liveworkspace/ui';
 import type { App } from '@liveworkspace/index-client';
 import type { ShownItem } from '../../data/overlay';
 import type { ThisBrowserItem } from '../../this-browser';
 import { relativeSince, useNow } from '../../time';
-import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
+import { FOCUS_RING, SKELETON } from '../../ui/classes';
 import { useRowMenu, EllipsisTriggerButton } from '../../ui/RowMenu';
 import { readStored, writeStored } from '../../ui/storage';
 import { SIDEBAR_LABELS } from '../../views';
@@ -273,7 +274,7 @@ function AppChips({
         className={chip(value === 'all')}
       >
         All
-        <Count n={total} />
+        <Count n={total} on={value === 'all'} />
       </button>
       {apps.map((app) => {
         const name = siteOf(app).name;
@@ -290,7 +291,7 @@ function AppChips({
           >
             <BrandMark app={app} className="size-4" />
             {compact ? null : <Logotype app={app} />}
-            <Count n={n} />
+            <Count n={n} on={value === app} />
           </button>
         );
       })}
@@ -319,8 +320,9 @@ export function Logotype({ app }: { app: App }) {
   );
 }
 
-function Count({ n }: { n: number }) {
-  return <span className={`tabular-nums text-[11.5px] font-semibold ${MUTED}`}>{n}</span>;
+/** A chip's count: the shared count pill, neutral, or brand on the chosen chip. */
+function Count({ n, on }: { n: number; on: boolean }) {
+  return <CountBadge count={n} size="md" tone={on ? 'brand' : 'neutral'} />;
 }
 
 function placeLine(
