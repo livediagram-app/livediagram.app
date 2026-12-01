@@ -77,7 +77,9 @@ export function LaserOverlay({ trails, zoom, frozenAt }: LaserOverlayProps) {
 export function anyTrailShowing(trails: readonly LaserTrail[], now: number): boolean {
   return trails.some((trail) => {
     const head = trail.points[trail.points.length - 1];
-    return head !== undefined && now - head.t < laserLifetimeMs(trail.config ?? DEFAULT_LASER_CONFIG);
+    return (
+      head !== undefined && now - head.t < laserLifetimeMs(trail.config ?? DEFAULT_LASER_CONFIG)
+    );
   });
 }
 
