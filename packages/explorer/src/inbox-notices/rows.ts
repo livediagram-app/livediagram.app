@@ -1,7 +1,7 @@
 // Which Inbox rows notify, and what each says (inbox-notices.md "What notifies"): a mention, a comment on the
 // reader's item or a reply in a thread they are in, an action or card handed to them, an access request on an item
 // they manage, their own request granted, and a change to a page they watch. Never their own move: a thread whose
-// latest comment is theirs, work they assigned, a self-assignment. Every row comes from the reader's own Inbox read, which lists only items they
+// latest comment is theirs (their assistant's ask aside, which asks them), work they assigned, a self-assignment. Every row comes from the reader's own Inbox read, which lists only items they
 // reach, so a notice says nothing the Inbox row does not.
 
 import {
@@ -110,11 +110,15 @@ function threadRow(
   here: App,
   viewerName: string | null,
 ): NoticeRow | null {
-  if (t.resolved || !t.latestAuthorId || t.latestAuthorId === viewerId) return null;
+  if (t.resolved || !t.latestAuthorId) return null;
+  // The reader's own comment is never news, nor their assistant's remark with their token; but an assistant's ask is
+  // for them whoever's token wrote it (inbox-reading.md "AI comments"), as the Inbox counts it.
+  const ownAsk = t.latestAuthorId === viewerId && Boolean(t.latestAgent && t.asks);
+  if (t.latestAuthorId === viewerId && !ownAsk) return null;
   let kind: NoticeKind;
   let verb: string;
   let who = t.latestAuthorName || SOMEONE;
-  if (t.mentionsYou) {
+  if (t.mentionsYou && !ownAsk) {
     kind = 'mention';
     verb = 'mentioned you';
     // Who mentioned the reader, unless that was the reader (a mention of themselves).
@@ -134,7 +138,7 @@ function threadRow(
     return null;
   }
   // An assistant's comment is named by the assistant, never as the person whose token it wrote with.
-  if (t.latestAgent && !t.mentionsYou) who = t.latestAgent;
+  if (t.latestAgent && (!t.mentionsYou || ownAsk)) who = t.latestAgent;
   const key = threadKey(t);
   // Where in the item, as the Inbox row says it: the card, else the tab and the element, so rows on one canvas
   // differ. A part that only repeats the item's name ("Launch plan › Launch plan") is left out.
