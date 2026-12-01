@@ -11,7 +11,14 @@ import {
 import { adderKeyFor } from '../adder-key';
 import { noteTokenRoom, noteWorkbenchRoom } from '../auth/workbench-session';
 import { linkCodeOf, indexService } from '../index-service';
-import { badRequest, projectTrashed, forbidden, json, notFound, PUT_AWAY_ANSWERS } from '../responses';
+import {
+  badRequest,
+  projectTrashed,
+  forbidden,
+  json,
+  notFound,
+  PUT_AWAY_ANSWERS,
+} from '../responses';
 import {
   openRoomTicket,
   requestedRoomCap,

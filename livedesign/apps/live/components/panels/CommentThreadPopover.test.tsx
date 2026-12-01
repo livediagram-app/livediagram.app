@@ -154,4 +154,3 @@ describe('commentPopoverBox', () => {
     expect(commentPopoverBox({ left: 1000, right: 1100, top: 50 }, 0, viewport).left).toBe(700);
   });
 });
-

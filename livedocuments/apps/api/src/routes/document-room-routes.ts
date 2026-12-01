@@ -10,7 +10,14 @@ import {
 } from '@livedocuments/api-schema';
 import { noteTokenRoom, noteWorkbenchRoom } from '../auth/workbench-session';
 import { indexService, linkCodeOf } from '../index-service';
-import { badRequest, documentTrashed, forbidden, json, notFound, PUT_AWAY_ANSWERS } from '../responses';
+import {
+  badRequest,
+  documentTrashed,
+  forbidden,
+  json,
+  notFound,
+  PUT_AWAY_ANSWERS,
+} from '../responses';
 import {
   openRoomTicket,
   requestedRoomCap,
