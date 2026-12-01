@@ -35,4 +35,15 @@ describe('EmbedChrome', () => {
     fireEvent.click(screen.getByRole('menuitemradio', { name: /Overview/ }));
     expect(onSelectTab).toHaveBeenCalledWith('t1');
   });
+
+  // A live embed kept on one tab (liveworkspace/docs/specs/004-index/live-embeds.md "A fixed tab"): no switcher.
+  it("draws no tab switcher in a live embed's frame kept on one tab", () => {
+    window.history.replaceState(null, '', '/embed/workbench?d=x&live=1&tabs=fixed');
+    try {
+      render(<EmbedChrome tabs={TWO} activeId="t2" onSelectTab={() => {}} shareCode={null} />);
+      expect(screen.queryByRole('button')).toBeNull();
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
 });

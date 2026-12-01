@@ -1,5 +1,6 @@
 'use client';
 
+import { LiveEmbedTabProvider } from '@liveworkspace/workbench/components/live-embed/live-embed-tab-context';
 import dynamic from 'next/dynamic';
 import { useEffect, useState, type ReactNode } from 'react';
 import { setSessionSharePassword } from '@/lib/api-client';
@@ -283,7 +284,11 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
             {/* The Library every app shares, with those shape libraries in Personal
                 (liveworkspace/docs/specs/006-media/libraries.md). */}
             <EditorLibraryProvider ownerId={ownerId}>
-              <EditorView />
+              {/* A live embed's tab chip keeps its tab through the editor's history
+                  (liveworkspace/docs/specs/004-index/live-embeds.md "Choosing a tab"). */}
+              <LiveEmbedTabProvider setTab={state.isReadOnly ? undefined : state.applyLiveTab}>
+                <EditorView />
+              </LiveEmbedTabProvider>
             </EditorLibraryProvider>
           </ShapeLibraryProvider>
         </CommentReactionsProvider>

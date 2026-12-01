@@ -249,6 +249,7 @@ export function editorView({
     openLinkPicker: inputSlice.openLinkPicker,
     applyElementLink: inputSlice.applyElementLink,
     applyLiveEmbed: inputSlice.applyLiveEmbed,
+    applyLiveTab: inputSlice.applyLiveTab,
     cellLinkPickerOpenFor: elementsSlice.cellLinkPickerOpenFor,
     setCellLinkPickerOpenFor: elementsSlice.setCellLinkPickerOpenFor,
     openCellLinkPicker: elementsSlice.openCellLinkPicker,

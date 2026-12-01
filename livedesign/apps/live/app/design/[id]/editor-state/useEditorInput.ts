@@ -140,6 +140,7 @@ export function useEditorInput({
     openLinkPicker,
     applyElementLink,
     applyLiveEmbed,
+    applyLiveTab,
     linkElementToScreen,
     followLink,
   } = useElementLinks({
@@ -460,6 +461,7 @@ export function useEditorInput({
     openLinkPicker,
     applyElementLink,
     applyLiveEmbed,
+    applyLiveTab,
     linkElementToScreen,
     followLink,
     beginEdit,
