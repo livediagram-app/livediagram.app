@@ -17,7 +17,9 @@ export type ExplorerView =
   | ({ kind: 'recent' } & Lensed)
   // Shared with me: items reached through a link.
   | ({ kind: 'shared' } & Lensed)
-  | { kind: 'trash' }
+  // A space's Trash, in its Library (one-explorer.md "A space's Library"): My Work's with neither, a team's with
+  // `team`, Offline's with `offline`.
+  | { kind: 'trash'; team?: string; offline?: true }
   // The person's Archived: documents put away, out of every other list and closed until moved out.
   | { kind: 'archived' }
   // Open actions and unresolved threads, across every app.
@@ -121,6 +123,10 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
     case 'shape-libraries':
     case 'walkthroughs':
       return `${b}/${view.kind}${view.team ? `?team=${enc(view.team)}` : ''}`;
+    // My Work's Trash keeps the one Trash's old address, so an old link lands on it.
+    case 'trash':
+      if (view.offline) return `${b}/trash?space=offline`;
+      return `${b}/trash${view.team ? `?team=${enc(view.team)}` : ''}`;
     case 'offline':
       return view.folder
         ? `${b}/offline?folder=${enc(view.folder)}${lens('&')}`
@@ -149,7 +155,11 @@ export function viewFromLocation(
     case 'recent':
     case 'shared':
       return lensed({ kind: section });
-    case 'trash':
+    case 'trash': {
+      if (params.get('space') === 'offline') return { kind: 'trash', offline: true };
+      const team = params.get('team');
+      return team ? { kind: 'trash', team } : { kind: 'trash' };
+    }
     case 'archived':
     case 'inbox':
     case 'home':
@@ -199,9 +209,23 @@ function spaced(
 /** The team whose space a view is in (a team's view, or a team's Library page); null for My Work's and the rest. */
 export function teamOfView(view: ExplorerView): string | null {
   if (view.kind === 'team') return view.id;
-  if (view.kind === 'gallery' || view.kind === 'shape-libraries' || view.kind === 'walkthroughs')
-    return view.team ?? null;
+  if (isSpaceLibraryView(view)) return view.team ?? null;
   return null;
+}
+
+/** A space's Library page: its Image Gallery, Shape Libraries, Walkthroughs or Trash. */
+export type SpaceLibraryView = Extract<
+  ExplorerView,
+  { kind: 'gallery' | 'shape-libraries' | 'walkthroughs' | 'trash' }
+>;
+
+export function isSpaceLibraryView(view: ExplorerView): view is SpaceLibraryView {
+  return (
+    view.kind === 'gallery' ||
+    view.kind === 'shape-libraries' ||
+    view.kind === 'walkthroughs' ||
+    view.kind === 'trash'
+  );
 }
 
 /** Whether two views show the same place, whatever their lens (the sidebar's highlight). */

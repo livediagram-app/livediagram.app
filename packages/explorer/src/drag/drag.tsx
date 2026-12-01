@@ -32,7 +32,7 @@ import { canManage } from '../explorer/menus';
 import { openThisBrowserItem } from '../explorer/ThisBrowser';
 import { moveThisBrowserItem, readThisBrowserStore, type ThisBrowserItem } from '../this-browser';
 import { SIDEBAR_LABELS } from '../views';
-import { useDragging, useDragStore } from './store';
+import { useDragPayload, useDragStore, type Payload } from './store';
 import { quoted } from '../quoted';
 
 export const ITEM_DRAG_MIME = 'application/x-liveworkspace-item';
@@ -311,22 +311,35 @@ export function useDropTarget(
 
 type TrashTargetState = 'rest' | 'waiting' | 'over' | 'gulp';
 
+/** Whose Trash a target is (one-explorer.md "A space's Library"): My Work's (`team` null), a team's, or Offline's. */
+export type TrashSpace = { team: string | null } | { offline: true };
+
+/** Whether a space's Trash takes this drag: an item or folder of that space, or, Offline's, an item kept in this
+ *  browser. So a drop always lands in the Trash of the space it came from. */
+export function trashTakes(space: TrashSpace, payload: Payload | null): boolean {
+  if (!payload) return false;
+  if ('offline' in space) return payload.kind === 'local';
+  if (payload.kind === 'item') return (payload.item.teamId ?? null) === space.team;
+  if (payload.kind === 'folder') return (payload.folder.teamId ?? null) === space.team;
+  return false;
+}
+
 /**
- * The Trash as a target: waiting (dashed, "Drop to Trash") while anything drags anywhere in this Explorer, open
- * ("Let go to trash it") while the drag is over it, and one short bounce as it swallows an item. Never red: the Trash
- * is undoable.
+ * A space's Trash as a target: waiting (dashed, "Drop to Trash") while something of its space drags anywhere in this
+ * Explorer, open ("Let go to trash it") while the drag is over it, and one short bounce as it swallows an item. Never
+ * red: the Trash is undoable. A drag from another space leaves it at rest.
  */
-export function useTrashTarget(): {
+export function useTrashTarget(space: TrashSpace): {
   state: TrashTargetState;
   words: string | null;
   handlers: DropHandlers;
 } {
   const store = useDragStore();
   const { actions, openDialog } = useExplorer();
-  const dragging = useDragging();
+  const dragging = trashTakes(space, useDragPayload());
   const local = useThisBrowserDrop();
   const accepts = (e: DragEvent) =>
-    store.get() !== null &&
+    trashTakes(space, store.get()) &&
     (hasType(e, ITEM_DRAG_MIME) ||
       hasType(e, FOLDER_DRAG_MIME) ||
       hasType(e, THIS_BROWSER_DRAG_MIME));

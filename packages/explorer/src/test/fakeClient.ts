@@ -272,12 +272,16 @@ export function createFakeIndex(
         return result;
       }),
     listTrash: (
-      query: { app?: App; limit?: number; cursor?: string } = {},
+      query: { app?: App; team?: string; limit?: number; cursor?: string } = {},
       options: { signal?: AbortSignal } = {},
     ) =>
       answer('listTrash', [query], options.signal, () => {
+        // `team`: one space's Trash, `personal` for the person's own (the index's GET /trash?team=).
+        const inSpace = (i: Item) =>
+          query.team === undefined ||
+          (query.team === 'personal' ? !i.teamId : i.teamId === query.team);
         const all = items.filter(
-          (i) => i.trashedAt !== null && (!query.app || i.app === query.app),
+          (i) => i.trashedAt !== null && (!query.app || i.app === query.app) && inSpace(i),
         );
         const { slice, next } = page(all, query.limit, query.cursor);
         return { items: slice.map((i) => ({ ...i })), nextCursor: next };

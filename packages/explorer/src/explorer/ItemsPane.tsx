@@ -123,7 +123,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
 
   // A team the person is not in (gone, left, never joined): its not-found card stands alone, with no filters, layout
   // toggle or Create, since nothing can be made or found there.
-  const teamGone = view.kind === 'team' && !ctx.teams.some((t) => t.id === view.id);
+  const viewTeam = view.kind === 'team' ? view.id : view.kind === 'trash' ? view.team : undefined;
+  const teamGone = viewTeam !== undefined && !ctx.teams.some((t) => t.id === viewTeam);
   const createFolder =
     place && FOLDER_VIEWS.has(view.kind) && !teamGone
       ? () => {
@@ -225,6 +226,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     <SkeletonRows />
   ) : archivedView && state.items.length === 0 && !empty ? null : view.kind === 'trash' ? (
     <TrashPane
+      team={view.team ?? null}
       items={state.items}
       hasMore={state.hasMore && !state.moreFailed}
       loadingMore={state.loadingMore}
@@ -488,6 +490,20 @@ function heading(
         }),
       };
     }
+    case 'trash':
+      // A space's Trash, under its space as the space's other Library pages are ("My Work" over "Trash").
+      return {
+        title,
+        crumbs: [
+          view.team
+            ? {
+                name: teamName(view.team) ?? 'Team',
+                onClick: () => navigate({ kind: 'team', id: view.team! }),
+              }
+            : { name: SIDEBAR_LABELS.myWork, onClick: () => navigate({ kind: 'all' }) },
+          { name: SIDEBAR_LABELS.trash },
+        ],
+      };
     case 'recent':
       // Reached from Home (Recent's See More), and leads back to it.
       return {

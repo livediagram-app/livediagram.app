@@ -634,13 +634,13 @@ describe('a team’s view', () => {
     try {
       now.mockReturnValue(2_000_000);
       page({ kind: 'all' }, host);
-      await screen.findByRole('treeitem', { name: 'Design (2 members)' });
+      await screen.findByRole('treeitem', { name: 'Design' });
       act(() => teamChanges.gone('t1'));
       await waitFor(() => expect(screen.queryByRole('treeitem', { name: /^Design/ })).toBeNull());
       // Back at the tab, accounts lists the team again.
       now.mockReturnValue(2_031_000);
       fireEvent.focus(window);
-      expect(await screen.findByRole('treeitem', { name: 'Design (2 members)' })).toBeTruthy();
+      expect(await screen.findByRole('treeitem', { name: 'Design' })).toBeTruthy();
     } finally {
       now.mockRestore();
     }
@@ -660,7 +660,7 @@ describe('a team’s view', () => {
     try {
       now.mockReturnValue(1_000_000);
       page({ kind: 'all' }, host);
-      await screen.findByRole('treeitem', { name: 'Design (2 members)' });
+      await screen.findByRole('treeitem', { name: 'Design' });
       // Within 30 s of the last read: not asked again.
       now.mockReturnValue(1_010_000);
       fireEvent.focus(window);
@@ -824,9 +824,20 @@ describe('New Team', () => {
   it('reads the teams list once as the page opens, and a team only when its view opens', async () => {
     const host = fakeHost();
     page({ kind: 'all' }, host);
-    await screen.findByRole('treeitem', { name: 'Design (2 members)' });
+    await screen.findByRole('treeitem', { name: 'Design' });
     expect(host.myTeams).toHaveBeenCalledTimes(1);
     expect(host.team).not.toHaveBeenCalled();
+  });
+
+  it('draws no member count on a team’s row (Work Tracker 1554)', async () => {
+    const host = fakeHost();
+    page({ kind: 'all' }, host);
+    await waitFor(() => expect(host.myTeams).toHaveBeenCalledTimes(1));
+    // Read whole: the team has two members, and its row still says only its name.
+    await act(async () => {});
+    const design = screen.getByRole('treeitem', { name: 'Design' });
+    expect(design.getAttribute('aria-label')).toBe('Design');
+    expect(within(design).queryByText('2')).toBeNull();
   });
 });
 

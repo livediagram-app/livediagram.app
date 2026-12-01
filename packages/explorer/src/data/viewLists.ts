@@ -156,16 +156,24 @@ export function viewList(
         belongs: (i) => live(i) && ofApp(i),
         enabled: true,
       };
-    case 'trash':
+    case 'trash': {
+      // Offline's Trash is this browser's, which the index never sees.
+      if (view.offline) return null;
+      // One space's Trash: My Work's (`personal`, which keeps the person's archived items' too) or a team's.
+      const team = view.team ?? null;
       return {
-        key: key('trash'),
+        key: key('trash', team ?? 'personal'),
         load: async (cursor, signal) => {
-          const res = await client.listTrash(page(cursor), { signal });
+          const res = await client.listTrash(
+            { ...page(cursor), team: team ?? 'personal' },
+            { signal },
+          );
           return { items: res.items, nextCursor: res.nextCursor };
         },
-        belongs: (i) => i.trashedAt !== null && ofApp(i),
+        belongs: (i) => i.trashedAt !== null && ofApp(i) && (i.teamId ?? null) === team,
         enabled: true,
       };
+    }
     case 'archived':
       // The person's Archived, newest change first.
       return {

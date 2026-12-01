@@ -373,8 +373,8 @@ describe('the keyboard tree', () => {
     key(home, 'ArrowDown');
     expect(document.activeElement).toBe(rows[1]);
     key(document.activeElement!, 'End');
-    // The Library, folded: its rows (the Trash last) are inside.
-    expect(document.activeElement).toBe(row('Library'));
+    // More's last row: Archived (each space's Trash is inside its Library).
+    expect(document.activeElement).toBe(row('Archived'));
     key(document.activeElement!, 'Home');
     expect(document.activeElement).toBe(home);
 
@@ -395,8 +395,8 @@ describe('the keyboard tree', () => {
   });
 
   it('jumps to the next row starting with a typed letter, wrapping', async () => {
-    // On a Library page, so the Library is open.
-    page(createFakeIndex(), { kind: 'recent' });
+    // On My Work's Trash, so its Library is open (My Work is, from beforeEach).
+    page(createFakeIndex(), { kind: 'trash' });
     const home = await findRow('Home');
     act(() => home.focus());
     key(home, 't');

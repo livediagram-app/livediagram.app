@@ -3,8 +3,9 @@
 // The editor's floating Explorer panel, drawn as liveplanner's was before it moved onto the index
 // (components/panels/Explorer.tsx with its explorer-panel/ and explorer-tree/ parts): the open item's card with the
 // host's notice under it, then a rail of sections beside a pane (a row of chips over the pane when stacked). The
-// pane names its section in full, offers New Folder (an icon) in a space, and shows Home's Most Used and Recent, the Inbox, a
-// space's folders and items, Offline or the Trash. Only where the data comes from changed: it
+// pane names its section in full, offers New Folder and the space's Library (icons) in a space, and shows Home's Most
+// Used and Recent, the Inbox, a space's folders and items or its Library (its pages and its Trash), or Offline. Only
+// where the data comes from changed: it
 // shares the full Explorer's data layer, so a rename or a move shows here at once and every list is one request a
 // page, read only while its section is shown.
 
@@ -19,10 +20,11 @@ import type { ExplorerAccounts } from '../data/accounts';
 import {
   useThisBrowserFolders,
   useThisBrowserItems,
+  useThisBrowserTrashed,
   type ThisBrowserHost,
 } from '../explorer/ThisBrowser';
 import { ToastProvider } from '../ui/Toasts';
-import { LibraryHostProvider, useLibraryHost } from '../library/context';
+import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
 import { useLatest } from '../ui/useLatest';
 import { useReturnCount } from '../data/useReturnToTab';
@@ -164,6 +166,7 @@ export function ExplorerPanel({
   imports,
   itemMenu,
   history,
+  spaces,
   teamsHost,
   thisBrowser = null,
   accounts = null,
@@ -183,6 +186,7 @@ export function ExplorerPanel({
           imports={imports}
           itemMenu={itemMenu}
           history={history}
+          spaces={spaces}
         >
           <TeamsProvider
             host={teamsHost}
@@ -244,12 +248,11 @@ function PanelInner({
   // Back on the page while the panel shows: the pane's lists read again, quietly, as the Current card does, so a rename
   // made in another tab shows on its row with no reopening (one-explorer.md, Work Tracker 1461).
   const returns = useReturnCount(open);
-  const { gallery, shapeLibraries, walkthroughs } = useLibraryHost();
-  const library = Boolean(gallery || shapeLibraries || walkthroughs);
   const { host: localHost, live: thisBrowserLive } = useThisBrowserItems();
   const offlineCount = thisBrowserLive.length;
-  // The rail shows Offline while it holds a live item or a local folder, as the sidebar does.
+  // The rail shows Offline while it holds a live item, a local folder or something in its Trash, as the sidebar does.
   const localFolders = useThisBrowserFolders(localHost ? app : null).length;
+  const localTrashed = useThisBrowserTrashed();
   // The open item when it is kept only in this browser (the editor says so, or the index has none for it): its card
   // comes from Offline, or from the editor's title while the list has not heard of it yet.
   const localCurrent = useLocalCurrent(
@@ -280,14 +283,11 @@ function PanelInner({
   const groups = useMemo(
     () =>
       panelSectionGroups(teams, {
-        library,
-        thisBrowser: offlineCount > 0 || localFolders > 0,
+        thisBrowser: offlineCount > 0 || localFolders > 0 || localTrashed > 0,
         inbox: appHasInbox(app),
       }),
-    [teams, library, offlineCount, localFolders, app],
+    [teams, offlineCount, localFolders, localTrashed, app],
   );
-  // The Library's tab, held here so a menu's Shape Libraries opens on it.
-  const [libraryTab, setLibraryTab] = useState<LibraryTab>('gallery');
   const [section, pickSection] = usePanelSection(app, groups, { homeOnOpen: sheet, open });
   // The folder open in the pane, for the section it was opened in: another section starts at its root.
   const [openFolder, setOpenFolder] = useState<{ section: string; id: string | null }>({
@@ -295,14 +295,19 @@ function PanelInner({
     id: null,
   });
   const folderId = openFolder.section === sectionKey(section) ? openFolder.id : null;
+  // The space's Library open in the pane, on its tab, for the section it was opened in (one-explorer.md "The editor's
+  // panel"): another section starts at its place.
+  const [openLibrary, setOpenLibrary] = useState<{ section: string; tab: LibraryTab } | null>(null);
+  const library = openLibrary?.section === sectionKey(section) ? openLibrary.tab : null;
   const [filter, setFilter] = useState<AppFilter>(initialFilter);
 
   // The pane's view, which the shared menus read and navigate (a folder's Open).
-  const view = paneView(section, folderId);
+  const view = paneView(section, folderId, library);
   const pick = useCallback(
     (next: PanelSection) => {
       pickSection(next);
       setOpenFolder({ section: sectionKey(next), id: null });
+      setOpenLibrary(null);
     },
     [pickSection],
   );
@@ -315,7 +320,9 @@ function PanelInner({
       }
       pickSection(at.section);
       setOpenFolder({ section: sectionKey(at.section), id: at.folderId });
-      if (at.libraryTab) setLibraryTab(at.libraryTab);
+      setOpenLibrary(
+        at.libraryTab ? { section: sectionKey(at.section), tab: at.libraryTab } : null,
+      );
     },
     [pickSection, onOpenExplorer],
   );
@@ -406,11 +413,16 @@ function PanelInner({
             <Pane
               section={section}
               folderId={folderId}
-              onOpenFolder={(id) => setOpenFolder({ section: sectionKey(section), id })}
+              onOpenFolder={(id) => {
+                setOpenFolder({ section: sectionKey(section), id });
+                setOpenLibrary(null);
+              }}
               currentId={current?.id ?? currentId}
               onOpenExplorer={onOpenExplorer}
-              libraryTab={libraryTab}
-              setLibraryTab={setLibraryTab}
+              library={library}
+              onLibrary={(tab) =>
+                setOpenLibrary(tab ? { section: sectionKey(section), tab } : null)
+              }
             />
           </div>
         </div>

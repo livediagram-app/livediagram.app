@@ -16,4 +16,18 @@ describe('the panel’s remembered section', () => {
     expect(groups.flatMap((g) => g.sections.map((s) => s.kind))).not.toContain('favourites');
     expect(resolveSection(sectionFromKey('favourites'), groups)).toEqual({ kind: 'mine' });
   });
+
+  // Each space has its own Library and Trash (Work Tracker 1551): a panel left on the old ones opens Home.
+  it('opens Home for a remembered Library or Trash, and lists More as Archived alone', () => {
+    const groups = panelSectionGroups([{ id: 't1', name: 'Design' }], { thisBrowser: true });
+    expect(sectionFromKey('library')).toBeNull();
+    expect(sectionFromKey('trash')).toBeNull();
+    expect(resolveSection(sectionFromKey('trash'), groups)).toEqual({ kind: 'home' });
+    expect(groups.find((g) => g.id === 'more')?.sections).toEqual([{ kind: 'archived' }]);
+    expect(groups.find((g) => g.id === 'spaces')?.sections).toEqual([
+      { kind: 'mine' },
+      { kind: 'team', id: 't1' },
+      { kind: 'offline' },
+    ]);
+  });
 });
