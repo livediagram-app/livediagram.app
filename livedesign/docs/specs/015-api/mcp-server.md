@@ -678,7 +678,7 @@ and every team Trash they have joined.
 - **`restore_design`**: `{ designId }`. Restores it to its folder, or
   the root of its space when that folder is gone, and returns `{ restored, id, name, url }`.
   A 404 (not in the Trash, or not the user's) becomes a model-correctable error
-  pointing at `list_trash`.
+  pointing at `list_trash`, and a 409 (`not_trashed`: it is live) one saying nothing was restored.
 
 ### 4.9b `archive_design` and `unarchive_design`
 

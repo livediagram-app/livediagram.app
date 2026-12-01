@@ -265,16 +265,29 @@ export function createIndexClient({
       call<{ item: Item }>(`/items/${enc(id)}`, { method: 'PATCH', body: input }),
     // To the Trash, or with `permanent` gone for good.
     // `reason: 'offline'` (with `permanent`): taken offline into one browser.
+    // `fromTrash` (an app's Trash door): an item not in the Trash is refused, 409 `not_trashed`.
     deleteItem: (
       id: string,
-      options: { permanent?: boolean; reason?: 'deleted' | 'empty' | 'offline' } = {},
+      options: {
+        permanent?: boolean;
+        reason?: 'deleted' | 'empty' | 'offline';
+        fromTrash?: boolean;
+      } = {},
     ) =>
       call<void>(`/items/${enc(id)}`, {
         method: 'DELETE',
-        query: { permanent: options.permanent ? 'true' : undefined, reason: options.reason },
+        query: {
+          permanent: options.permanent ? 'true' : undefined,
+          reason: options.reason,
+          from: options.fromTrash ? 'trash' : undefined,
+        },
       }),
-    restoreItem: (id: string) =>
-      call<{ item: Item }>(`/items/${enc(id)}/restore`, { method: 'POST' }),
+    // Idempotent by default; `fromTrash` (an app's Trash door) refuses an item not in the Trash, 409 `not_trashed`.
+    restoreItem: (id: string, options: { fromTrash?: boolean } = {}) =>
+      call<{ item: Item }>(`/items/${enc(id)}/restore`, {
+        method: 'POST',
+        query: { from: options.fromTrash ? 'trash' : undefined },
+      }),
     // To its owner's Archived; `updateItem` naming a folder or a team moves it out.
     archiveItem: (id: string) =>
       call<{ item: Item }>(`/items/${enc(id)}/archive`, { method: 'POST' }),

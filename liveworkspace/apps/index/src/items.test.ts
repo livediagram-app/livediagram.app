@@ -311,6 +311,38 @@ describe('the Trash', () => {
     expect(restored.item).toMatchObject({ trashedAt: null, trashReason: null });
   });
 
+  it('refuses a Trash door’s restore or purge of a live item, and stays idempotent without one', async () => {
+    const ada = await person('user_a');
+    const item = await makeItem(ada.auth);
+    const restore = (q = '') =>
+      call(`/items/${item.id}/restore${q}`, { method: 'POST', auth: ada.auth });
+    const refused = await restore('?from=trash');
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toEqual({ error: 'not_trashed' });
+    // The Explorer's and the editors' restore of a live item still answers it, unchanged.
+    expect((await restore()).status).toBe(200);
+    const purge = await call(`/items/${item.id}?permanent=true&from=trash`, {
+      method: 'DELETE',
+      auth: ada.auth,
+    });
+    expect(purge.status).toBe(409);
+    expect(await purge.json()).toEqual({ error: 'not_trashed' });
+    expect(h.db.sql.prepare('SELECT COUNT(*) AS n FROM items').get()).toEqual({ n: 1 });
+    expect(h.appCalls).toHaveLength(0);
+    // In the Trash, both doors act.
+    await call(`/items/${item.id}`, { method: 'DELETE', auth: ada.auth });
+    expect((await restore('?from=trash')).status).toBe(200);
+    await call(`/items/${item.id}`, { method: 'DELETE', auth: ada.auth });
+    expect(
+      (
+        await call(`/items/${item.id}?permanent=true&from=trash`, {
+          method: 'DELETE',
+          auth: ada.auth,
+        })
+      ).status,
+    ).toBe(204);
+  });
+
   it('keeps the reason an app gives for an empty item', async () => {
     const ada = await person('user_a');
     const item = await makeItem(ada.auth);

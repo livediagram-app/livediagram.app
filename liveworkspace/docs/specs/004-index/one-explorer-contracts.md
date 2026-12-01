@@ -227,8 +227,8 @@ as malformed. The parts of an item an app names (a tab, the cards' `~cards`, an 
 | `PATCH /items/:id`             | editor              | `{title?, folderId?, teamId?}` → `{item}`. Moving into or out of a                     |
 |                                |                     | team needs joined membership. A link confined to one tab renames nothing (`403`):      |
 |                                |                     | the item's name is its structure, as in every app.                                     |
-| `DELETE /items/:id`            | owner / team        | To the Trash; `?permanent=true` purges (below).                                        |
-| `POST /items/:id/restore`      | owner / team        | `{item}`                                                                               |
+| `DELETE /items/:id`            | owner / team        | To the Trash; `?permanent=true` purges (below). `&from=trash`: only from the Trash.    |
+| `POST /items/:id/restore`      | owner / team        | `{item}`; also for a live item, unless `?from=trash` ("The Trash's doors").            |
 | `POST /items/:id/copy`         | anyone who can view | `{title?}` → 201 `{item}`. The index makes the row, then asks the                      |
 |                                |                     | app to copy the content (`POST <app>/api/internal/items/:from/copy-to/:to`),           |
 |                                |                     | naming the row's title, which the copy opens with.                                     |
@@ -266,6 +266,16 @@ item through `createOrResumeItem` (`@liveworkspace/index-client`): on that one a
 title the create asked for, so the content's create carries on. Any other refusal, a grant below `edit` or no grant
 at all, throws the index's error as before. The index itself changes nothing: an id taken by someone else still
 never gives its taker a way in.
+
+**The Trash's doors.** The Explorer's and the editors' restore is idempotent: a second click, or the Drive mirror
+restoring what is already back, answers `{item}` unchanged. Each app's REST Trash doors (`POST /api/trash/:id/restore`,
+`DELETE /api/trash/:id`) and the MCP and CLI verbs over them speak for the Trash alone, so they ask with
+`from=trash`: the index then answers `409 not_trashed` for an item that is not in the Trash, restoring and purging
+nothing, rather than a restore that changed nothing or a purge of a live item (`@liveworkspace/index-client`
+`restoreItem` and `deleteItem`, `fromTrash`).
+
+- [x] TD1: a restore or a permanent delete asked `from=trash` of a live item answers `409 not_trashed` and changes
+      nothing; without it a restore of a live item still answers `{item}`.
 
 **Purging.** A permanent delete, the daily sweep of items in the Trash for 30 days, or closing an account
 (below) removes the index rows and asks the app to drop the content (`DELETE <app>/api/internal/items/:id`,

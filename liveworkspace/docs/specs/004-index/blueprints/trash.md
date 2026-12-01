@@ -40,6 +40,7 @@ Scope, by file:
 | live      | daily empty clean-up                                 | trashed | reason `empty`, `empty_swept_for = updated_at`; no event      |
 | trashed   | `POST /items/:id/restore`                            | live    | both cleared; `restored` event; `{ item }`                    |
 | any       | `DELETE ?permanent=true`                             | purged  | tombstone; the app told at once; `204`                        |
+| live      | `restore` or `DELETE ?permanent=true`, `&from=trash` | live    | `409 not_trashed`; nothing changes (an app's Trash door)      |
 | team item | a teammate's `DELETE ?reason=offline&permanent=true` | trashed | the team's copy to its Trash (not purged); no event           |
 | own item  | `DELETE ?reason=offline&permanent=true`              | purged  | no event (the item and its History go)                        |
 | trashed   | 30 days in the Trash                                 | purged  | daily sweep                                                   |

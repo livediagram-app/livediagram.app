@@ -2370,7 +2370,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     auth: 'guest-or-clerk',
     tokenUsable: true,
     responseSchema: wrap('project', 'Project'),
-    statuses: [200, 400, 401, 404],
+    statuses: [200, 400, 401, 404, 409],
   },
   {
     method: 'DELETE',
@@ -2380,7 +2380,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary: 'Delete a plan in the Trash for good.',
     auth: 'guest-or-clerk',
     tokenUsable: true,
-    statuses: [204, 400, 401, 404],
+    statuses: [204, 400, 401, 404, 409],
   },
 
   // ---- Account ----

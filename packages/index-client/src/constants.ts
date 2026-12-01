@@ -464,6 +464,9 @@ export const INDEX_ERRORS = [
   'archived',
   'not_owner',
   'trashed',
+  // The Trash's doors (one-explorer-contracts.md "The Trash's doors"): a restore or a purge asked with
+  // `from=trash` of an item that is not in the Trash.
+  'not_trashed',
   'copy_failed',
   'grants_unavailable',
   // Too many a minute: the migration's handoff, and share-password guesses (429 with Retry-After). Then the
