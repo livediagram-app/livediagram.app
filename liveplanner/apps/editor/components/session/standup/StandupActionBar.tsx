@@ -10,7 +10,10 @@ import { lucideFlag } from '@liveworkspace/icons/lucide';
 import { Select } from '@liveworkspace/ui';
 import { Tooltip, lucideGlyph } from '@liveplanner/ui';
 import { FLAG_COLOUR } from '@liveplanner/project';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { FillActionButton } from '../FillActionButton';
+import { SessionBarTools } from '../SessionBarTools';
+import { useClaimSessionBarTools } from '../session-bar-tools';
 import {
   BAR_SHELL,
   PHONE_HIDDEN,
@@ -69,12 +72,17 @@ export function StandupActionBar({
   onDone: () => void;
   onUndoDone: () => void;
 }) {
+  // AI and Style leave the cluster for the bar while it is on screen (session-tabs.md "The action bar"); a phone puts
+  // them on the person line.
+  useClaimSessionBarTools();
+  const phone = useIsMobileViewport();
   if (!runs) {
     return (
-      <div className={BAR_SHELL} role="status">
-        <span className="text-[13px] text-slate-600 dark:text-slate-300">
+      <div className={BAR_SHELL}>
+        <span role="status" className="min-w-0 text-[13px] text-slate-600 dark:text-slate-300">
           {holderName ? `${holderName} is running this session` : 'Nobody is running this session'}
         </span>
+        <SessionBarTools />
       </div>
     );
   }
@@ -112,12 +120,15 @@ export function StandupActionBar({
       </Select>
       {/* The person line has a row of its own above the controls, so it reads in full (a long Blocked reason wraps
           to a second line) and the controls keep one row. */}
-      <span
-        className="order-first line-clamp-2 min-w-0 basis-full text-[13px] text-slate-500 max-sm:text-[12px] dark:text-slate-400"
-        data-standup-line=""
-      >
-        {doneBy ? `${name} done by ${doneBy}` : line}
-      </span>
+      <div className="order-first flex min-w-0 basis-full items-center gap-2">
+        <span
+          className="line-clamp-2 min-w-0 flex-1 text-[13px] text-slate-500 max-sm:text-[12px] dark:text-slate-400"
+          data-standup-line=""
+        >
+          {doneBy ? `${name} done by ${doneBy}` : line}
+        </span>
+        {phone ? <SessionBarTools placement="line" /> : null}
+      </div>
       <span aria-hidden className="flex-1" />
       {timebox ? (
         <span
@@ -141,6 +152,7 @@ export function StandupActionBar({
           onConfirm={onDone}
         />
       )}
+      {phone ? null : <SessionBarTools />}
     </div>
   );
 }
