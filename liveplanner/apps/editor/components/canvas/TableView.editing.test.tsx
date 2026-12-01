@@ -4,19 +4,18 @@ import { describe, expect, it, vi } from 'vitest';
 import type { TableElement } from '@liveplanner/project';
 import { TableView } from './TableView';
 
-const table = (): TableElement =>
-  ({
-    id: 't',
-    type: 'table',
-    x: 0,
-    y: 0,
-    width: 200,
-    height: 80,
-    cells: [
-      ['a', 'b'],
-      ['c', 'd'],
-    ],
-  }) as TableElement;
+const table = (): TableElement => ({
+  id: 't',
+  type: 'table',
+  x: 0,
+  y: 0,
+  width: 200,
+  height: 80,
+  cells: [
+    ['a', 'b'],
+    ['c', 'd'],
+  ],
+});
 
 // docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's": Enter and
 // Escape pressed while an input method composes pick or drop the word, and the cell stays open.
