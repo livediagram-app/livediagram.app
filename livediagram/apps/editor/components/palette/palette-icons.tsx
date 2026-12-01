@@ -32,6 +32,7 @@ export {
   ItalicIcon,
   StrikethroughIcon,
   UnderlineIcon,
+  ScaleIcon,
 } from '@liveworkspace/workbench/components/palette/text-style-icons';
 
 export function PanIcon({ size = 14 }: IconSizeProps = {}) {
@@ -172,16 +173,6 @@ export function PaddingIcon({ size }: { size: 'sm' | 'md' | 'lg' }) {
     <Glyph size={14} units={16} strokeLinecap="butt">
       <rect x="2" y="2" width="12" height="12" rx="1.5" strokeDasharray="1.5 1.5" />
       <rect x={2 + inset} y={2 + inset} width={12 - 2 * inset} height={12 - 2 * inset} rx="1" />
-    </Glyph>
-  );
-}
-
-export function ScaleIcon() {
-  return (
-    <Glyph size={14} units={16}>
-      <path d="M3 8h10" />
-      <path d="M3 8l2 -2M3 8l2 2" />
-      <path d="M13 8l-2 -2M13 8l-2 2" />
     </Glyph>
   );
 }

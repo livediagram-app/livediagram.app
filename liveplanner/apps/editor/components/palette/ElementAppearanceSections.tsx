@@ -56,7 +56,7 @@ import { MenuTile } from '@liveworkspace/workbench/components/primitives/MenuTil
 import { MenuFlyoutSection } from '@liveworkspace/workbench/components/primitives/MenuFlyoutSection';
 import { MenuToggleRow } from '@/components/palette/context-menu-input-rows';
 import { TypographySections } from './TypographySections';
-import { presetPxFor } from './TextSizeControl';
+import { presetPxFor } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 
 import { IconSizeTiles, IconWeightTiles } from '@/components/palette/context-menu-tiles';
 import { isTechIconId } from '@liveworkspace/workbench/lib/tech-icons';

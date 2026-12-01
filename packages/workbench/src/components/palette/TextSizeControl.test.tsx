@@ -1,23 +1,22 @@
 // @vitest-environment jsdom
 
-// The one Text Size control (docs/specs/004-interface-design/fonts.md "Text size"): a 6 to 48 px
+// The one Text Size control (each product's fonts spec, "Text size"): a 6 to 48 px
 // slider that previews as it moves and commits once when let go, and a Scale icon toggle.
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { arrowLabelFontSize } from '@liveworkspace/model-core/arrow-label';
+import type { TextSize } from '@liveworkspace/model-core/basics';
+import { LABEL_FONT_PX, NOTE_FONT_PX } from '@liveworkspace/model-core/label-font';
+import { CELL_FONT_PX } from '@liveworkspace/model-core/table-cell-font';
 import {
-  arrowLabelFontSize,
-  CELL_FONT_PX,
-  LABEL_FONT_PX,
-  NOTE_FONT_PX,
-  type TextSize,
-} from '@livediagram/document';
-import {
+  clampToRange,
   presetPxFor,
   TEXT_SIZE_TICKS,
   TextSizeControl,
   textSizeReadout,
   textSizeThumbPx,
+  textSizeTicks,
 } from './TextSizeControl';
 
 afterEach(() => cleanup());
@@ -123,5 +122,41 @@ describe('TextSizeControl', () => {
   it('reads Mixed for a selection whose sizes differ', () => {
     renderControl(null);
     expect(screen.getByText('Mixed')).toBeTruthy();
+  });
+});
+
+// livedocuments' fonts spec, "In livedocuments": its text and shapes run 24 to 72.
+describe("a product's own range", () => {
+  const doc = { min: 24, max: 72 };
+
+  it('breaks a range at its ends and every 12 px between', () => {
+    expect(textSizeTicks({ min: 6, max: 48 })).toEqual(TEXT_SIZE_TICKS);
+    expect(textSizeTicks(doc)).toEqual([24, 36, 48, 60, 72]);
+  });
+
+  it('runs 24 to 72 with its own breakpoints', () => {
+    render(<TextSizeControl current={30} onSet={vi.fn()} range={doc} />);
+    const slider = screen.getByRole('slider', { name: 'Text Size' });
+    expect(slider.getAttribute('min')).toBe('24');
+    expect(slider.getAttribute('max')).toBe('72');
+    for (const t of textSizeTicks(doc)) expect(screen.getByText(String(t))).toBeTruthy();
+  });
+
+  it('clamps only the thumb: a smaller stored size still reads its own px', () => {
+    expect(textSizeThumbPx(14, labelPx, doc)).toBe(24);
+    expect(textSizeThumbPx('sm', labelPx, doc)).toBe(24);
+    expect(textSizeThumbPx(90, labelPx, doc)).toBe(72);
+    expect(textSizeReadout(14, labelPx)).toBe('14px');
+  });
+
+  it('commits a whole px in its range', () => {
+    const onSet = vi.fn();
+    render(<TextSizeControl current={30} onSet={onSet} range={doc} />);
+    const slider = screen.getByRole('slider', { name: 'Text Size' });
+    fireEvent.change(slider, { target: { value: '64' } });
+    fireEvent.pointerUp(slider);
+    expect(onSet).toHaveBeenCalledWith(64);
+    expect(clampToRange(80, doc)).toBe(72);
+    expect(clampToRange(Number.NaN, doc)).toBe(24);
   });
 });

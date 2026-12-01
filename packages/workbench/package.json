@@ -212,6 +212,7 @@
     "./components/dialogs/ElementResourcesDialog": "./src/components/dialogs/ElementResourcesDialog.tsx",
     "./components/dialogs/TableSettings": "./src/components/dialogs/TableSettings.tsx",
     "./components/palette/text-style-icons": "./src/components/palette/text-style-icons.tsx",
+    "./components/palette/TextSizeControl": "./src/components/palette/TextSizeControl.tsx",
     "./components/dialogs/settings-layout": "./src/components/dialogs/settings-layout.tsx",
     "./components/dialogs/FormatCard": "./src/components/dialogs/FormatCard.tsx",
     "./components/dialogs/brand-logos": "./src/components/dialogs/brand-logos.tsx",

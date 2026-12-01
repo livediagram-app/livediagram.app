@@ -3,7 +3,10 @@ import { type StandardTone } from '@livehuddle/document';
 import { useCanvasSurface } from '@/components/canvas/CanvasSurfaceContext';
 import { ColourPopover } from '@/components/colour/ColourPopover';
 import { noColour } from '@liveworkspace/workbench/components/colour/colour-options';
-import { standardGroup, themeOptions } from '@/components/colour/colour-options';
+import {
+  standardGroup,
+  themeOptions,
+} from '@liveworkspace/workbench/components/colour/colour-options';
 import { useDocumentColours } from '@/hooks/ui/useDocumentColours';
 
 // Shared by every editor; re-exported for the rows that import it from here.
