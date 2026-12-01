@@ -1,24 +1,25 @@
 # Walk stick
 
-Derived from [Avatar mode](../avatar-mode.md) "Walking" (the walk stick, Work Tracker 1536), with
+Derived from [Avatar mode](../avatar-mode.md) "Walking" (the walk stick, Work Tracker 1536; on every device, Work
+Tracker 1560; a phone's corner, Work Tracker 1561), with
 [3D view](../3d-view.md) "Turning the camera" and [Chair](../../009-elements/chair.md) "Any movement stands you up".
 
 ## Files
 
-| File                                                            | Role                                                                                        |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `packages/avatar/src/walk-stick.ts`                             | Pure: `stickPush`, `stickPace`, `steerDirection`, `steerPace`, the constants, the channel   |
-| `packages/avatar/src/arrow-turn.ts`                             | The camera's turn as set (exact); `planDir` rounds it, `planVector` turns a screen vector   |
-| `packages/avatar/src/hooks/useAvatarStick.ts`                   | The walk's listener on the channel: writes `heldRef.current.stick`, stands you up, rests    |
-| `packages/avatar/src/hooks/useAvatarKeys.ts`                    | `AvatarHeldKeys.stick`; a key change keeps the stick's push                                 |
-| `packages/avatar/src/hooks/useAvatarWalkLoop.ts`                | Steers by `steerDirection`, at `steerPace`                                                  |
-| `apps/editor/components/canvas/walk-stick/WalkStick.tsx`        | The pad and the knob: its own pointer, the knob moved by a ref, the run rim, the spring     |
-| `apps/editor/components/canvas/walk-stick/walk-stick-place.ts`  | `stickBottom`, `walkStickShown`: where it stands and whether it shows (pure)                |
-| `apps/editor/components/canvas/walk-stick/useWalkStickPlace.ts` | Measures the bottom row (ResizeObserver) and writes the stick's `bottom`                    |
-| `apps/editor/components/canvas/CanvasChrome.tsx`                | Mounts the stick on a coarse pointer while walking, chrome up, no start open                |
-| `apps/editor/hooks/canvas/useCanvasPinchZoom.ts`                | Counts only the touches not on the stick (`[data-walk-stick]`)                              |
-| `apps/editor/hooks/canvas/useCanvasPanAndMarquee.ts`            | A pan follows only the pointer that started it (`PanState.pointerId`)                       |
-| `apps/editor/hooks/canvas/useCanvasSurfaceGestures.ts`          | Starts a pan with its pointer's id; the stick is `[data-floating-panel]`, so it walks never |
+| File                                                           | Role                                                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `packages/avatar/src/walk-stick.ts`                            | Pure: `stickPush`, `stickPace`, `steerDirection`, `steerPace`, the constants, the channel               |
+| `packages/avatar/src/arrow-turn.ts`                            | The camera's turn as set (exact); `planDir` rounds it, `planVector` turns a screen vector               |
+| `packages/avatar/src/hooks/useAvatarStick.ts`                  | The walk's listener on the channel: writes `heldRef.current.stick`, stands you up, rests                |
+| `packages/avatar/src/hooks/useAvatarKeys.ts`                   | `AvatarHeldKeys.stick`; a key change keeps the stick's push                                             |
+| `packages/avatar/src/hooks/useAvatarWalkLoop.ts`               | Steers by `steerDirection`, at `steerPace`                                                              |
+| `apps/editor/components/canvas/walk-stick/WalkStick.tsx`       | The pad and the knob: its own pointer, the knob moved by a ref, the run rim, the spring, its hover card |
+| `apps/editor/components/canvas/walk-stick/walk-stick-place.ts` | `walkStickCorner`: whether it shows, where in the row, and whether a phone's Turn and Fit show (pure)   |
+| `apps/editor/components/canvas/CanvasChrome.tsx`               | Mounts the stick in the bottom-right cluster's row while the avatar palette shows                       |
+| `apps/editor/components/calls/useCallDockFit.ts`               | Counts the stick as one of the row's buttons (its `[data-cluster-buttons]` span), unchanged             |
+| `apps/editor/hooks/canvas/useCanvasPinchZoom.ts`               | Counts only the touches not on the stick (`[data-walk-stick]`)                                          |
+| `apps/editor/hooks/canvas/useCanvasPanAndMarquee.ts`           | A pan follows only the pointer that started it (`PanState.pointerId`)                                   |
+| `apps/editor/hooks/canvas/useCanvasSurfaceGestures.ts`         | Starts a pan with its pointer's id; the stick is `[data-floating-panel]`, so it walks never             |
 
 ## Domain and naming
 
@@ -66,8 +67,10 @@ Derived from [Avatar mode](../avatar-mode.md) "Walking" (the walk stick, Work Tr
 - Channel: `listenToStick(fn)` (answers its stop), `pressStick()`, `moveStick(push)`, `releaseStick()`. No listener: the calls
   do nothing.
 - `planVector(v, quarters = turn)`: `v` turned `-quarters` quarter turns (clockwise on screen is positive).
-- `stickBottom({ row, stick, base })`: the stick's bottom offset in px, given the row's items' rects relative to the
-  canvas bottom-left and the stick's width.
+- `walkStickCorner({ phone, walking, avatarStripShown })`: `{ stick, phoneTurnAndFit }`. `stick` is `null` without
+  the avatar palette, else `'corner'` on a phone (the row's only button while walking) or `'beside-dial'` (the inner
+  row's item just before `ViewDialReader`); `phoneTurnAndFit` is `phone && !walking`, so a phone's
+  `Space3DTurnButtons` and `ViewZoomControls pinchOnly` (its Fit) show only while editing.
 
 ## Errors and edge cases
 
@@ -90,8 +93,8 @@ Derived from [Avatar mode](../avatar-mode.md) "Walking" (the walk stick, Work Tr
   wake while the loop runs. No React state and no render per move; the stick renders on mount and when its
   placement changes.
 - Per frame: `steerDirection` and `steerPace` add one `hypot` to the loop's step.
-- Listeners: the pad's own React handlers; the channel's single listener lives as long as the mode. The placement's
-  ResizeObserver is disconnected with the stick.
+- Listeners: the pad's own React handlers; the channel's single listener lives as long as the mode. Placement is the
+  row's flex layout: nothing is measured, so no observer runs.
 - The pinch's touch filter walks `e.touches` (at most a few) per touch event.
 
 ## Presentation and UX
@@ -102,21 +105,27 @@ Derived from [Avatar mode](../avatar-mode.md) "Walking" (the walk stick, Work Tr
 - The rim lights `ring-brand-400` while the push runs (`data-running`).
 - Travel: 40 px (`STICK_TRAVEL_PX`), so the knob's edge passes the pad's by 4 px at the rim, as a real stick's does.
 - The spring back: `transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1)`; none under reduced motion (`useReducedMotion`).
-- Placement: `left: max(16px, safe-area-inset-left)`; `bottom` from `stickBottom` (16 px, or 12 px over the bottom
-  row's items that reach under the stick, kept from its outer edge: the run rim and the knob at the rim reach
-  `STICK_OUTSET_PX` past the pad), with `safe-area-inset-bottom` honoured.
+- Placement: an item of the bottom-right cluster's row (`relative shrink-0`), on its bottom line with the row's
+  gutters, UI scale and landscape-notch inset. A desktop or tablet: the inner `flex items-end gap-2` row, after
+  Space Settings and Undo / Redo (both hidden while walking), just before the 128 px view dial. A phone: the row's
+  last item, in the corner, where Turn Left, Turn Right and Fit stood (they return on leaving the walk). With the
+  Call dock in the row the stick is in the buttons' column, so `useCallDockFit` counts its 128 px and lifts the dock
+  a line when the two do not fit.
+- Pointer: `cursor-grab`, `cursor-grabbing` while held (`data-[held]`). Hover card (`HoverCard`): **Walk Stick**,
+  "Drag to walk that way, further to run. The arrow keys steer too." (`WALK_STICK_HINT`).
 
 ## Accessibility
 
 - `aria-hidden` and out of the tab order: a pointer-only twin of the arrow keys, which stay the accessible way to
-  steer. No hover tooltip (touch only).
+  steer. Its hover card describes it to a mouse (`aria-describedby` to the card's hidden copy).
 - Reduced motion: no spring, the knob returns at once.
 - Contrast: the knob's brand ring and the chevrons sit on the white or slate-900 pad (non-text, 3:1 at least).
 
 ## Web Experience
 
-- Mounted only on a coarse pointer while walking: a desktop loads the component's code with the chrome but renders
-  nothing, so no layout shift and no work. Its first render reserves its own box; nothing reflows around it.
+- Mounted only while walking with the avatar palette up. It enters the row with the walk, as the avatar palette and the
+  Call dock do (the strip morph), so the shift is the mode's own, never a later jump; its 128 px box is fixed from its
+  first render.
 
 ## Observability
 
@@ -132,23 +141,21 @@ Derived from [Avatar mode](../avatar-mode.md) "Walking" (the walk stick, Work Tr
 | The stick steers over the arrows; pace from push             | `packages/avatar/src/walk-stick.test.ts` (`steerDirection`, `steerPace`) |
 | First push stands you up, sit rests the press, release stops | `packages/avatar/src/hooks/useAvatarStick.test.tsx`                      |
 | Pad drag moves the knob, tells the walk; release recentres   | `apps/editor/components/canvas/walk-stick/WalkStick.test.tsx`            |
-| Shown on a coarse pointer while walking only                 | `apps/editor/components/canvas/walk-stick/walk-stick-place.test.ts`      |
-| Bottom offset clear of the row                               | `apps/editor/components/canvas/walk-stick/walk-stick-place.test.ts`      |
+| Shown on every device while walking only; a phone's corner   | `apps/editor/components/canvas/walk-stick/walk-stick-place.test.ts`      |
+| Mouse drag steers; placed by the row; hover card             | `apps/editor/components/canvas/walk-stick/WalkStick.test.tsx`            |
 | A pinch ignores the stick's finger                           | `apps/editor/hooks/canvas/useCanvasPinchZoom.test.tsx`                   |
 | A pan follows only its own pointer                           | `apps/editor/hooks/canvas/useCanvasPanAndMarquee.test.tsx`               |
 
 ## Constants and configuration
 
-| Constant           | Value | Provenance                                                          | Safe range |
-| ------------------ | ----- | ------------------------------------------------------------------- | ---------- |
-| `STICK_SIZE_PX`    | 128   | A thumb's reach on a phone; Apple's 44 pt target three times over   | 112 to 144 |
-| `STICK_KNOB_PX`    | 56    | Bigger than a thumb's pad, so it is seen under it                   | 48 to 64   |
-| `STICK_TRAVEL_PX`  | 40    | The knob reaches just past the rim                                  | 32 to 48   |
-| `STICK_DEAD_ZONE`  | 0.15  | A resting thumb's wobble never walks                                | 0.1 to 0.2 |
-| `STICK_SLOWEST`    | 0.4   | A creep past the dead zone, slower than a walk                      | 0.3 to 0.6 |
-| `STICK_WALK_TO`    | 0.75  | Three quarters out is the size's own walk; the rest of the way runs | 0.6 to 0.9 |
-| `STICK_ROW_GAP_PX` | 12    | The gap over the bottom row, as between the row's lines             | 8 to 16    |
-| `STICK_OUTSET_PX`  | 4     | The run rim's `ring-4`, and the knob at the rim passing the pad     | 4          |
+| Constant          | Value | Provenance                                                          | Safe range |
+| ----------------- | ----- | ------------------------------------------------------------------- | ---------- |
+| `STICK_SIZE_PX`   | 128   | A thumb's reach on a phone; Apple's 44 pt target three times over   | 112 to 144 |
+| `STICK_KNOB_PX`   | 56    | Bigger than a thumb's pad, so it is seen under it                   | 48 to 64   |
+| `STICK_TRAVEL_PX` | 40    | The knob reaches just past the rim                                  | 32 to 48   |
+| `STICK_DEAD_ZONE` | 0.15  | A resting thumb's wobble never walks                                | 0.1 to 0.2 |
+| `STICK_SLOWEST`   | 0.4   | A creep past the dead zone, slower than a walk                      | 0.3 to 0.6 |
+| `STICK_WALK_TO`   | 0.75  | Three quarters out is the size's own walk; the rest of the way runs | 0.6 to 0.9 |
 
 ## Defaults ledger
 

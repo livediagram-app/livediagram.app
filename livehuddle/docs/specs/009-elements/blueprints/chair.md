@@ -80,26 +80,30 @@ Banned synonyms: "seat" for the element (the seat is a part of it), "occupancy" 
 Per character: **standing** or **seated on `<chairId>`**. Held in `seatedRef` / `seatedOn` state
 in `useAvatarWalk`; published on every avatar presence packet.
 
-| From     | Event                                    | Guard            | To                                                    |
-| -------- | ---------------------------------------- | ---------------- | ----------------------------------------------------- |
-| standing | feet arrive on a chair (frontmost, D124) | a seat is free   | seated on the free nearest the click (keys: the feet) |
-| standing | feet arrive on a chair (frontmost, D124) | every seat taken | standing, beside the piece                            |
-| seated   | a peer's earlier claim on the same seat  | `claimBeats`     | standing, beside the seat                             |
-| seated   | a peer's push                            |                  | unchanged (`shove` refuses)                           |
-| seated   | arrival on another chair                 |                  | unchanged (D125)                                      |
-| seated   | `walkTo` onto the piece it sits on       |                  | unchanged (`walkTo` returns)                          |
-| seated   | any other `walkTo` (click, tap, a route) |                  | standing, walking there                               |
-| seated   | any arrow key (`onSteer`)                |                  | standing                                              |
-| seated   | leaving Avatar mode                      |                  | standing                                              |
-| seated   | disconnect, tab change (peer's view)     |                  | gone with presence                                    |
+| From     | Event                                                   | Guard                                   | To                                                                                                      |
+| -------- | ------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| standing | feet arrive on a chair (frontmost, D124)                | no click aims at it (keys, stick, push) | standing, walking on (`sitsOnEntry` false)                                                              |
+| standing | feet arrive on a chair a click aims at                  | the seat nearest the click is free      | seated on it                                                                                            |
+| standing | feet arrive on a chair a click aims at                  | the seat nearest the click is taken     | standing, beside the piece                                                                              |
+| seated   | a peer's earlier claim on the same seat                 | `claimBeats`                            | standing, beside the seat                                                                               |
+| seated   | a peer's push                                           |                                         | unchanged (`shove` refuses)                                                                             |
+| seated   | arrival on another chair                                |                                         | unchanged (D125)                                                                                        |
+| seated   | `walkTo` onto its own seat (`changesSeat` false)        |                                         | unchanged (`walkTo` returns)                                                                            |
+| seated   | `walkTo` onto another seat of the piece (`changesSeat`) |                                         | standing, walking there; arriving asks `onWalkIntoChair` (seated on it, or beside the piece when taken) |
+| seated   | any other `walkTo` (click, tap, a route)                |                                         | standing, walking there                                                                                 |
+| seated   | any arrow key (`onSteer`)                               |                                         | standing                                                                                                |
+| seated   | leaving Avatar mode                                     |                                         | standing                                                                                                |
+| seated   | disconnect, tab change (peer's view)                    |                                         | gone with presence                                                                                      |
 
 1. **Sit.** `Canvas` passes `onWalkIntoChair(element, feet, aim)` for any `isSeatingShape` kind:
-   `seatOnArrival(element, feet, peers, aim)` (`@livehuddle/avatar/seat-claims`) picks the seat nearest `aim` (the
-   click-walk's destination, `destRef ?? targetRef`, which `sitsOnEntry` already holds inside the piece; absent for a
-   walk in by keys, when it is the feet) that no peer's
-   presence holds (`takenSeats`: a peer's `seat.index`, or for a packet without `seat` the seat nearest its feet),
+   `useAvatarWalkArrivals` asks only when the click-walk goes to the piece: `sitsOnEntry(catchArea(el), going)` with
+   `going = destRef ?? aimRef` (the walk's destination while it runs, else the aim it leaves as it ends), false with
+   no click (the keys, the walk stick, a push, a jump: Work Tracker 1562). `seatOnArrival(element, feet, peers, aim)`
+   (`@livehuddle/avatar/seat-claims`) picks the seat nearest `aim` (that click, inside the piece) and sits there only
+   when no peer's
+   presence holds it (`takenSeats`: a peer's `seat.index`, or for a packet without `seat` the seat nearest its feet),
    with its facing, the seat's own (a meeting table's) or `CHAIR_SITTER_FACING[seatingFacing(element)]`, then
-   `sitOn(id, seat, seat.facing, seat.index)`. With every seat taken it answers `{ stopAt }`, a point `BESIDE_GAP`
+   `sitOn(id, seat, seat.facing, seat.index)`. With that seat taken (never another seat instead) it answers `{ stopAt }`, a point `BESIDE_GAP`
    outside the piece's box nearest the feet (`besideBox`), and the canvas calls `stepAside(stopAt)`. A chair has one seat; a sofa two; a desk one (each view's `seats`). `sitOn` drops the walk target, arrival callback and held keys,
    snaps the feet, sets the facing, marks seated with a fresh claim (`at: Date.now()`, `tie: Math.random()`),
    records the chair as under the feet so standing still does not re-seat, and publishes at once.
@@ -112,8 +116,11 @@ in `useAvatarWalk`; published on every avatar presence packet.
    `s` `(0.5, 0.38)`, `e` `(0.38, 0.5)`, `w` `(0.62, 0.5)` (D123).
 3. **Stand.** `standUp()` clears the seat and publishes at once; the character stays where the chair put it. Any
    movement calls it (#560): `onSteer` (an arrow key the field typing guard let through, `isTypingTarget`) and
-   `walkTo(point)` unless `elementUnderFeet(elements, point)` is the seated piece, so a click, a tap and a route
-   started for you stand you up and walk on in one gesture. Nothing else stands you up but `stepAside`, the yield
+   `walkTo(point)` unless `elementUnderFeet(elements, point)` is the seated piece and `changesSeat(piece, point,
+claim, feet)` is false (the press is nearest the seat we hold), so a click, a tap and a route started for you
+   stand you up and walk on in one gesture. A press on another seat of the piece (`changesSeat`) stands you up and
+   walks to it with an arrival of its own that calls `onWalkIntoChair(piece, feet, point)` (the feet never leave the
+   piece, so the underfoot arrival cannot fire), unless something seated you on the way. Nothing else stands you up but `stepAside`, the yield
    and leaving the mode.
    `stepAside(point)` stands up too and moves the feet to `point` without walking.
    - **Yield.** `useSeatYield` runs `yieldFrom(elements, seatedOn, ownClaim, peers)` (`seatToYield` on the piece we sit on) whenever presence changes while seated: a
@@ -278,42 +285,45 @@ presence packet at once ("tells the room at once which seat it sat on …", "fre
 
 ## Testing
 
-| Rule                                           | Test                                                                 | File                                                                   |
-| ---------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| A seat that remains keeps its sitter           | "remapSeat keeps each row's places and the ends …"                   | `packages/avatar/src/seat-claims.test.ts`                              |
-| A gone seat holds nothing                      | "a claim on a seat the table lost holds nothing …"                   | `packages/avatar/src/seat-claims.test.ts`                              |
-| A retype stands up only the lost seat's sitter | "a retype to a Meeting Table keeps the end sitter …"                 | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`               |
-| Four facings only                              | "accepts only the four facings"                                      | `packages/document/src/collab-shapes.test.ts`                          |
-| Seat on the seat at every facing               | "seats a chair sitter on the seat, never …"                          | `packages/document/src/seating.test.ts`                                |
-| A drawing per facing, never rotated            | "shows a drawing per facing, never a rotation …"                     | `packages/document/src/seating.test.ts`                                |
-| Every view stands on its shadow                | "keeps every piece standing …"                                       | `packages/document/src/seating.test.ts`                                |
-| Side view fits the swapped box                 | "gives a side view the footprint of a quarter turn"                  | `packages/document/src/seating.test.ts`                                |
-| Sitter faces the way the menu says             | "turns the sitter the way the seat points"                           | `packages/document/src/collab-shapes.test.ts`                          |
-| No shared `…`                                  | "is on every Behaviours card except the chair …"                     | `packages/document/src/collab-shapes.test.ts`                          |
-| Export draws the table chair, washed seat      | "the export draws the table chair …"                                 | `livediagram/packages/document/src/shape-geometry.test.ts`             |
-| Export draws its facing, mirrors right         | "draws the export for its facing, never rotated …"                   | `livediagram/packages/document/src/shape-geometry.test.ts`             |
-| Canvas draws the same table, upright           | "FurnitureView draws the table chair, upright …"                     | `livediagram/apps/editor/components/canvas/shape-svg-overlay.test.tsx` |
-| Export draws a body                            | "draws more than a box and a label"                                  | `packages/document/src/export-consistency.test.ts`                     |
-| Frontmost element under the feet               | `elementUnderFeet` block                                             | `apps/editor/lib/avatar-walk.test.ts`                                  |
-| Sit once on arrival                            | "asks to sit once when the feet arrive …", "asks again only after …" | `packages/avatar/src/hooks/useAvatarWalk.arrival.test.tsx`             |
-| A click, tap or arrow stands up and walks      | "a walk while seated stands up …", "an arrow key …"                  | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`               |
-| A seated tap reaches the walk (gesture)        | "stands you up and walks you to the tapped spot"                     | `apps/editor/hooks/canvas/useCanvasSurfaceGestures.seated.test.tsx`    |
-| Typing in a field never stands you up          | "keys typed into a field …"                                          | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`               |
-| Clicking your own seat keeps you in it         | "a walk onto the piece you sit on …"                                 | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`               |
-| Leaving the mode vacates the chair             | "vacates the chair, stands still and tells peers"                    | `apps/editor/hooks/canvas/useAvatarWalk.test.tsx`                      |
-| Re-entering the mode starts unseated           | "comes back unseated"                                                | `apps/editor/hooks/canvas/useAvatarWalk.test.tsx`                      |
-| Created with no stored colour; stamp is unset  | "are created with no stored colour", "treat the …"                   | `packages/document/src/behaviour-skin.test.ts`                         |
-| Occupancy from presence only (I1, I2)          | "lists our own character and every seated peer …"                    | `packages/avatar/src/chair-sitters.test.ts`                            |
-| The exact seat ringed; pill clears the head    | "rings each sofa cushion …", "lifts the name pill clear …"           | `apps/editor/components/canvas/collab/FurnitureView.test.tsx`          |
-| No name pill while a game shows its players    | "hides the name pill while the table shows a game …"                 | `apps/editor/components/canvas/collab/FurnitureView.test.tsx`          |
-| Label survives export                          | "prints a chair label under the seat"                                | `packages/document/src/svg-render-fidelity.test.ts`                    |
-| Unknown facing rejected                        | "rejects an off-vocabulary chair facing"                             | `packages/document/src/collab-shapes.test.ts`                          |
-| Desk faces the computer; sofa the reader       | "a new desk faces its sitter at the computer …"                      | `packages/document/src/seating.test.ts`                                |
-| Sofa has two seats; nearest seat taken         | `seatPoints`, `nearestSeat` blocks                                   | `packages/avatar/src/seats.test.ts`                                    |
-| Taken seat skipped; full piece stops beside    | `seatOnArrival` block                                                | `packages/avatar/src/seat-claims.test.ts`                              |
-| Tiebreak: earlier, then lower tie; old client  | `claimBeats`, `seatToYield` blocks                                   | `packages/avatar/src/seat-claims.test.ts`                              |
-| Seated ignores a push; sit and stand publish   | "a seated character …"                                               | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`               |
-| Quarter turn swaps a desk or sofa box          | "swaps a desk or sofa box about its centre …"                        | `packages/document/src/seating.test.ts`                                |
+| Rule                                           | Test                                                                 | File                                                                         |
+| ---------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| A seat that remains keeps its sitter           | "remapSeat keeps each row's places and the ends …"                   | `packages/avatar/src/seat-claims.test.ts`                                    |
+| A gone seat holds nothing                      | "a claim on a seat the table lost holds nothing …"                   | `packages/avatar/src/seat-claims.test.ts`                                    |
+| A retype stands up only the lost seat's sitter | "a retype to a Meeting Table keeps the end sitter …"                 | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`                     |
+| Four facings only                              | "accepts only the four facings"                                      | `packages/document/src/collab-shapes.test.ts`                                |
+| Seat on the seat at every facing               | "seats a chair sitter on the seat, never …"                          | `packages/document/src/seating.test.ts`                                      |
+| A drawing per facing, never rotated            | "shows a drawing per facing, never a rotation …"                     | `packages/document/src/seating.test.ts`                                      |
+| Every view stands on its shadow                | "keeps every piece standing …"                                       | `packages/document/src/seating.test.ts`                                      |
+| Side view fits the swapped box                 | "gives a side view the footprint of a quarter turn"                  | `packages/document/src/seating.test.ts`                                      |
+| Sitter faces the way the menu says             | "turns the sitter the way the seat points"                           | `packages/document/src/collab-shapes.test.ts`                                |
+| No shared `…`                                  | "is on every Behaviours card except the chair …"                     | `packages/document/src/collab-shapes.test.ts`                                |
+| Export draws the table chair, washed seat      | "the export draws the table chair …"                                 | `livediagram/packages/document/src/shape-geometry.test.ts`                   |
+| Export draws its facing, mirrors right         | "draws the export for its facing, never rotated …"                   | `livediagram/packages/document/src/shape-geometry.test.ts`                   |
+| Canvas draws the same table, upright           | "FurnitureView draws the table chair, upright …"                     | `livediagram/apps/editor/components/canvas/shape-svg-overlay.test.tsx`       |
+| Export draws a body                            | "draws more than a box and a label"                                  | `packages/document/src/export-consistency.test.ts`                           |
+| Frontmost element under the feet               | `elementUnderFeet` block                                             | `apps/editor/lib/avatar-walk.test.ts`                                        |
+| Sit once on arrival                            | "asks to sit once when the feet arrive …", "asks again only after …" | `packages/avatar/src/hooks/useAvatarWalk.arrival.test.tsx`                   |
+| A click, tap or arrow stands up and walks      | "a walk while seated stands up …", "an arrow key …"                  | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`                     |
+| A seated tap reaches the walk (gesture)        | "stands you up and walks you to the tapped spot"                     | `apps/editor/hooks/canvas/useCanvasSurfaceGestures.seated.test.tsx`          |
+| Typing in a field never stands you up          | "keys typed into a field …"                                          | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`                     |
+| Clicking your own seat keeps you in it         | "a walk onto the seat you sit on …", "… one-seat piece …"            | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`                     |
+| Clicking another seat of your piece moves you  | "a walk onto the other cushion …"; `changesSeat` block               | `useAvatarWalk.seats.test.tsx`, `seat-claims.test.ts`                        |
+| Steering or a passing click never sits you     | "never asks to sit feet …"; `sitsOnEntry` block                      | `useAvatarWalk.arrival.test.tsx`, `walk.elements.test.ts`                    |
+| A taken seat's hover names its sitter          | `seatTakenHoverText`; `PieceHoverTip`                                | `apps/editor/lib/real-3d/seat-taken-hover.test.ts`, `PieceHoverTip.test.tsx` |
+| Leaving the mode vacates the chair             | "vacates the chair, stands still and tells peers"                    | `apps/editor/hooks/canvas/useAvatarWalk.test.tsx`                            |
+| Re-entering the mode starts unseated           | "comes back unseated"                                                | `apps/editor/hooks/canvas/useAvatarWalk.test.tsx`                            |
+| Created with no stored colour; stamp is unset  | "are created with no stored colour", "treat the …"                   | `packages/document/src/behaviour-skin.test.ts`                               |
+| Occupancy from presence only (I1, I2)          | "lists our own character and every seated peer …"                    | `packages/avatar/src/chair-sitters.test.ts`                                  |
+| The exact seat ringed; pill clears the head    | "rings each sofa cushion …", "lifts the name pill clear …"           | `apps/editor/components/canvas/collab/FurnitureView.test.tsx`                |
+| No name pill while a game shows its players    | "hides the name pill while the table shows a game …"                 | `apps/editor/components/canvas/collab/FurnitureView.test.tsx`                |
+| Label survives export                          | "prints a chair label under the seat"                                | `packages/document/src/svg-render-fidelity.test.ts`                          |
+| Unknown facing rejected                        | "rejects an off-vocabulary chair facing"                             | `packages/document/src/collab-shapes.test.ts`                                |
+| Desk faces the computer; sofa the reader       | "a new desk faces its sitter at the computer …"                      | `packages/document/src/seating.test.ts`                                      |
+| Sofa has two seats; nearest seat taken         | `seatPoints`, `nearestSeat` blocks                                   | `packages/avatar/src/seats.test.ts`                                          |
+| Taken seat refused, never swapped; full stops  | `seatOnArrival` block                                                | `packages/avatar/src/seat-claims.test.ts`                                    |
+| Tiebreak: earlier, then lower tie; old client  | `claimBeats`, `seatToYield` blocks                                   | `packages/avatar/src/seat-claims.test.ts`                                    |
+| Seated ignores a push; sit and stand publish   | "a seated character …"                                               | `packages/avatar/src/hooks/useAvatarWalk.seats.test.tsx`                     |
+| Quarter turn swaps a desk or sofa box          | "swaps a desk or sofa box about its centre …"                        | `packages/document/src/seating.test.ts`                                      |
 
 ## Constants and configuration
 

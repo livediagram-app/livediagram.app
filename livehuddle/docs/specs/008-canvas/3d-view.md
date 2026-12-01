@@ -328,7 +328,8 @@ The owner, 2026-11-18: "quarter turns is fine". You can walk round to see the ot
 
 - **Always on** (the owner, 2026-11-27), with no setting: the old Rotate in 3D View preference is gone.
 - **Turn Left and Turn Right** are the left and right of the view dial (below) on a desktop and two buttons in the
-  bottom-right cluster on a phone, and `[` and `]` in Edit or Walk do the same, with the action keys' guards. Each turns the camera a quarter turn about
+  bottom-right cluster on a phone while editing (walking, a phone's cluster gives their place to the
+  [walk stick](avatar-mode.md#walking), Work Tracker 1561), and `[` and `]` in Edit or Walk do the same, with the action keys' guards. Each turns the camera a quarter turn about
   your character, over the tilt's 520 ms ease; turning on past a full turn keeps going round, never back.
 - **Right-drag turns it freely** with a mouse (the owner, 2026-11-27: "on desktop with a mouse when I right click and
   pan I want it to free rotate"), in Edit or Walk: dragging right turns the floor the way your hand moves at the
@@ -475,7 +476,17 @@ The owner (2026-11-26): "Can you make the edit mode 3d as well? So it looks the 
   very camera that drew it, before any guess from the stood-up drawings; a doorway's drawing, hidden in the scene,
   no longer claims presses on the desks beside it. A piece hung on a wall (a Whiteboard, a Screen, a Room Sign) is
   pressed only on its model: the floor under it, which its footprint covers, walks there (QA 2026-11-28: a press
-  under a Whiteboard opened it rather than walking up to it).
+  under a Whiteboard opened it rather than walking up to it). **The model the press meets wins** (Work Tracker 1559):
+  a piece whose box reaches under another's (a Large or Cinema Screen standing on its wide stand, its 200 or 400 px
+  deep box over the chairs, rugs and desks in front of it) is the piece pressed wherever the press meets its model,
+  even where a piece drawn above it on the board covers the same floor; only a press that meets no model falls back to
+  the topmost box under its floor point (`walkPressTarget` in `apps/editor/lib/avatar-press-target.ts`).
+- **A click in Edit does what a click on the piece's face does** (Work Tracker 1559): the press selects the piece (its
+  box marked in the selection colour), and a click that did not drag also presses the piece's own control
+  (`data-piece-main`), as a click on its flat face always did. A Screen showing a share, a file or a video opens it
+  large; an [idle Screen](../009-elements/screen-and-room-sign.md#the-idle-face) has nothing to open, so a click
+  selects it and nothing more, and its Screen section in the menu is where its source is chosen. A drag moves the piece
+  and presses nothing (`useScenePresses`).
 - **A piece being added shows as its 3D model** (the owner, 2026-11-27: "when I am adding to the space it is in 2d so
   i can never place it right, the objects should only ever be in 3d and look the same as when I drop them"): an armed
   or dragged palette piece stands where it would land, its model and its contact shadow exactly as it will stand once

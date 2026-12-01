@@ -19,7 +19,7 @@ Narrating the canvas on a call today means waving a cursor around, or reaching f
 - **A Participant and a Viewer are always in it** ([Always walking](../013-workspace/share-roles.md#always-walking), owner 2026-11-06): their canvas opens walking on every tab, they have no Edit | Walk toggle, and none of the ways out below works for them.
 - **The ways out**, an Editor's alone: the toggle's **Edit**, `E` (or `V`), Escape, Search's Edit, or pressing an Avatar button again. Nothing else on the strip leaves the mode: while walking it is the [avatar palette](#the-avatar-palette), whose only way back is the toggle at its start.
 - A button hands Avatar out in **every** editor mode, and leaving Workshop while walking does not end the walk.
-- Available on **every viewport**: tap-to-walk works fine on touch, and a touch screen gets the [walk stick](#walking) in place of the arrow keys.
+- Available on **every viewport**: tap-to-walk works fine on touch, and every screen gets the [walk stick](#walking), a touch screen's way to steer and a mouse's beside the arrow keys.
 - Available to **view-role** visitors: it is a pure view aid and mutates nothing.
 - **Entering the mode clears the current selection** (an element left selected would keep its handles and reappear on exit).
 - The mode's name is **Avatar**, deliberately the same word the user asked for. It is NOT the palette's **Avatar element tile** (a circular photo, [Canvas and palette](canvas-and-palette.md) Components); the two never appear on the same surface, and telemetry keeps them apart via a distinct type token (below).
@@ -452,10 +452,11 @@ for as long as the mode is on, for every role, and come back the moment it ends:
 
 - **Click / tap anywhere** on the canvas: the avatar walks there, standing up first when it is seated ([Chair](../009-elements/chair.md) "Any movement stands you up") at a constant walking pace, in a straight line or round the walls in the way ([Finding the way](#finding-the-way)), facing its direction of travel. A click mid-walk retargets immediately. It arrives and stops; there is no easing, deliberately: a constant-speed walk reads as a character, an eased glide reads as a camera. The pace is a brisk person's: **170 canvas px/s** at Regular (`AVATAR_SPEED`), Small a little slower and Tall a little faster, with the square root of the size (`avatarWalkSpeed`), as people's walking speed goes with their leg length, so every size steps about 2.9 to 3.9 times a second, still a walk (the run takes over past 4). 100 px/s, then 140 (both 2026-11-28) felt slow (the owner: "walking is a bit slow", "bit faster"). Until 2026-11-28 it was 260 at every size, 2.4 of a Regular character's own heights a second, a run's pace: no walk could keep its feet on the ground at it, and in 3D the legs skated (the owner, 2026-11-28: "make the character walking animation more realistic, pacing doesn't feel right").
 - **Arrow keys**: while held, the avatar walks that way, mirroring the direction pressed. Two held keys compose a diagonal (normalised, so diagonal walking isn't faster), walked smoothly: the facing stays on one of the two keys' ways for the whole diagonal rather than flicking between them, and the key's repeats while held never restart the step (the owner, 2026-11-18: "the walk feels not fluid, fix that, make it walk diagonally"). Any arrow press cancels a click-walk in progress; releasing every arrow stops the avatar where it stands.
-- **The walk stick (touch)**: on a touch screen an on-screen thumbstick stands at the bottom left while walking, a
-  round pad with a knob, like a game controller's (Work Tracker 1536). It shows wherever the main pointer is coarse
-  (`(pointer: coarse)`, so a tablet gets it as well as a phone, whatever its width), never with a mouse and keyboard,
-  and not in an embed, over Start a Space ([Not over a start](#not-over-a-start)) or while editing.
+- **The walk stick**: an on-screen thumbstick stands in the bottom-right cluster while walking, a round pad with a
+  knob, like a game controller's (Work Tracker 1536). It shows on **every device** (Work Tracker 1560, the owner:
+  "Show it on all devices"): a phone, a tablet, and a desktop with a mouse and keyboard, where a mouse drag steers it
+  as a thumb does and the arrow keys still steer alongside it. Never in an embed, over Start a Space
+  ([Not over a start](#not-over-a-start)) or while editing: it shows with the avatar palette.
   - **Steering**: drag the knob and the character walks that way, by the screen, as the arrow keys steer: up is away
     from the camera, at whatever angle the 3D camera is turned, a free turn's exact angle included
     ([3D view](3d-view.md) "Turning the camera"). The knob follows the thumb inside the pad's ring and stops at its rim.
@@ -470,12 +471,21 @@ for as long as the mode is on, for every role, and come back the moment it ends:
     captured, `touch-action: none`), so neither the canvas nor a pinch counts its finger: a tap elsewhere still walks
     there, a finger's drag on the canvas still pans, and two fingers still pinch, all with your thumb on the stick.
   - **Seated**, a push stands you up and walks on ([Chair](../009-elements/chair.md) "Any movement stands you up"). A
-    push that steers you into a seat sits you down, as an arrow does, and the stick then rests until you lift your
-    thumb and push again, so a sit is never undone by the same thumb still pressing. A click-walk under way, a shove
-    or a reaction gives way to the stick as to an arrow.
-  - **Where**: 16 px from the left edge (or clear of a landscape notch) and from the bottom, unless the bottom row
-    (the Call dock and the bottom-right buttons) reaches under it, as on a phone: then it stands 12 px above that row, measured from its outer edge (the run rim included).
-  - It is a touch control, so it is not in the keyboard order (`aria-hidden`); the arrow keys are its keyboard twin.
+    push never sits you, as an arrow never does (Work Tracker 1562: you sit only by pressing a seat); steered into or
+    across a seat you stay standing. Should a sit happen while the stick is held (a press on a seat with the other
+    hand), the stick rests until you lift your thumb and push again, so a sit is never undone by the same thumb still
+    pressing. A click-walk under way, a shove or a reaction gives way to the stick as to an arrow.
+  - **Where**: in the bottom-right cluster's row, on its bottom line, so it never stands over the Call dock or a
+    button. On a desktop (and a tablet, wider than a phone) it is the row's first item while walking, **just left of
+    the view dial**, its zoom and its turn arrows, the two the same 128 px round (Work Tracker 1560). On a phone (the
+    phone layout, the same narrow-viewport switch as the rest of the canvas chrome) **Turn Left, Turn Right and Fit
+    step aside while walking** and the stick stands **in the bottom-right corner** in their place (Work Tracker 1561):
+    a thumb steers from the corner, pinch still zooms, and they come back on leaving the walk. With the Call dock in
+    the row the stick counts as one of the buttons, so the dock moves left of it, or up a line, as for any button.
+  - **Its hover**: with a mouse, a tooltip names it (**Walk Stick**, "Drag to walk that way, further to run. The arrow
+    keys steer too."), and the pointer is a grab hand, a grabbing one while held.
+  - It is a pointer control, so it is not in the keyboard order (`aria-hidden`); the arrow keys are its keyboard
+    twin.
 - **No collision with ordinary elements**: they are scenery, so the avatar walks over anything except a [Fence](../009-elements/fence.md), a [Room](../009-elements/office.md#room)'s walls (it enters by the doorway) and the footprint of a plant or bookshelf ([Office](../009-elements/office.md)), none of which it can cross (it stops, or slides along them). Walking onto a water cooler or coffee machine gives it a drink, carried in its presence as `holding`. The element it is standing on gets a soft brand-tinted "you are here" ring, which is what makes the mode useful for narration: the audience can see what the character has arrived at.
 - **Running**: hold Shift while walking, by the arrows or to a click, and the character runs at 1.6 times its walk
   (`AVATAR_RUN_FACTOR`), back to a walk the moment Shift lets go. Walking has no selection, so Shift never shows the
