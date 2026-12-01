@@ -137,6 +137,7 @@ describe('a tab', () => {
   it('changes alone on a live embed, and never on one that shows no file', () => {
     const el = { id: 'e1', embedProvider: 'live', ...base, livePoster: 'p' };
     expect(withLiveTab(el, tab, true)).toEqual({ ...el, liveTab: tab, liveTabFixed: true });
+    expect(withLiveTab(el, tab, false)).toEqual({ ...el, liveTab: tab });
     expect(withLiveTab({ ...el, liveTab: tab, liveTabFixed: true as const }, null, true)).toEqual(
       el,
     );

@@ -393,6 +393,7 @@ describe('Choose a tab', () => {
   const TABS = [
     { id: 't1', name: 'Board' },
     { id: 't2', name: 'Timeline' },
+    { id: 't3', name: '  ' },
   ];
 
   it('opens a row to its tabs, one row at a time, and embeds the file at the tab pressed', async () => {
@@ -403,6 +404,8 @@ describe('Choose a tab', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    // A tab with no name still has one to choose it by.
+    expect(await screen.findByRole('button', { name: 'Untitled tab' })).toBeTruthy();
     fireEvent.click(await screen.findByRole('button', { name: 'Timeline' }));
     await waitFor(() =>
       expect(onChoose).toHaveBeenCalledWith({

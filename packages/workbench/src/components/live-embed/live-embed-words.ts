@@ -34,7 +34,6 @@ export const liveTabWords = {
   tryAgain: 'Try Again',
   removed: (word: string) => `${capital(word)} removed`,
   menu: (word: string) => `Show ${word}`,
-  shown: (word: string, name: string) => `${capital(word)}: ${name}`,
   untitled: (word: string) => `Untitled ${word}`,
 };
 
