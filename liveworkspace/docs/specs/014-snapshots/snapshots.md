@@ -96,7 +96,8 @@ sweep keeps any picture something still retained can restore, freed once that th
   snapshot that goes naming no picture reports nothing.
 - **Read once, off the take.** A take still writes the file without reading it. The item's next report of its
   pictures reads each new snapshot once, a few chunks at a time, and records the ids it names beside it
-  (`snapshot_images`); a snapshot that names no picture is recorded without leaving SQLite. A snapshot's pictures
+  (`snapshot_images`). Five snapshots of a 13 MB document take about 50 ms to read that once, and a report after that
+  reads none. A snapshot's pictures
   never change (a closed account's name coming off rewrites people, not pictures), so the record stands until the
   snapshot goes, and goes with it.
 - **Counted, never granted.** A snapshot's pictures keep their bytes; they earn the item no right to serve them. A

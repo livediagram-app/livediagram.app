@@ -353,15 +353,17 @@ per isolate); a list or take on a tier with an age limit adds one two-statement 
   (a take's prune, a delete, an age drop); `outbox_snapshot_images_gone` (AFTER DELETE ON `snapshot_images` WHEN
   `image_ids <> '[]'`) keys the item's `images` push in its outbox. The step's last statement keys that push once for
   an item already holding a snapshot, so a room's first wake after it reports what older snapshots name.
-- **SN42 the scan.** `scanSnapshotImages(env, itemId)` runs at the top of each app's images push: one probe for the
-  item's snapshots with no row (none: nothing more is read); the app's finder (`finder(env, itemId)`, null when
-  nothing can be a picture: every unscanned snapshot is recorded `[]`); with the finder's `needle`
-  (`ELEMENT_IMAGE_FINDER`: `"imageId"`), one INSERT records `[]` for every unscanned snapshot no chunk of which holds
-  the needle, a chunk boundary included, without leaving SQLite; each one left is read `SNAPSHOT_SCAN_CHUNKS` (8)
-  chunks per query, at most 8 x 1.8 MB in memory, each chunk searched with the previous one's last
-  `SNAPSHOT_SCAN_OVERLAP` (512) characters before it, so an id cut by a chunk boundary is found. A row is written
-  only while its snapshot exists. `keptSnapshotImageIds(env, itemId)` answers the recorded ids, distinct and sorted.
-  Each app's push sends its own set, then these, deduplicated, under its cap; grants are its own set's alone.
+- **SN42 the scan.** `scanSnapshotImages(env, itemId)` runs at the top of each app's images push: one id-only read
+  of the item's snapshots with no row (none: nothing more is read); then the app's finder (`finderOf(env, itemId)`;
+  null when nothing in the item can be a picture, and every unscanned snapshot is recorded `[]` unread); then each
+  unscanned snapshot, `SNAPSHOT_SCAN_CHUNKS` (8) chunks per query, at most 8 x 1.8 MB in memory, each chunk searched
+  with the previous one's last `SNAPSHOT_SCAN_OVERLAP` (512) characters before it, so an id a chunk boundary cuts is
+  found. `ELEMENT_IMAGE_FINDER` skips a chunk without `"imageId"` text and reads every id under that key
+  (`imageRefIdsFromText`). A row is written only while its snapshot exists. `keptSnapshotImageIds(env, itemId)`
+  answers the recorded ids, distinct and sorted. Each app's push sends its own set, then these, deduplicated, under
+  its cap; grants are its own set's alone. Measured on node:sqlite (`snapshot-image-refs.test.ts`): five snapshots of
+  a 13 MB document (22 chunks each) take about 50 ms of CPU to read the first time, naming pictures or not; a push
+  after that reads no chunk (about 0.1 ms).
 - **SN43 liveplanner's finder.** The ids the plan holds a grant for (`card_image_grants`) or last reported
   (`media_refs`); each token of id characters (`[A-Za-z0-9_-]+`) in the file that is one of them counts. No candidate,
   no read.
