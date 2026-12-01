@@ -243,6 +243,14 @@ export function LiveEmbedChooser({
     return { kind: 'open' };
   };
 
+  // Closes an open row and hands focus back to its chevron, so the keyboard stays where it was.
+  const closeTabs = (itemId: string) => {
+    setTabsOpenFor(null);
+    document
+      .querySelector<HTMLElement>(`[data-live-embed-tab-toggle="${CSS.escape(itemId)}"]`)
+      ?.focus();
+  };
+
   // Choose a tab, at a row's end: opens the row to its file's tabs, or closes it. A row that cannot be picked has none.
   const tabToggle = (item: Item) => {
     const state = rowState(item);
@@ -258,6 +266,13 @@ export function LiveEmbedChooser({
           aria-label={label}
           data-live-embed-tab-toggle={item.id}
           onClick={() => setTabsOpenFor(open ? null : item.id)}
+          onKeyDown={(e) => {
+            // Escape on an open row's chevron closes the row, not the dialog.
+            if (!open || e.key !== 'Escape' || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            e.stopPropagation();
+            setTabsOpenFor(null);
+          }}
           className={`flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[var(--cp-muted)] outline-none transition-colors duration-micro hover:bg-[var(--cp-hover)] hover:text-[var(--cp-text)] focus-visible:ring-2 focus-visible:ring-[var(--cp-accent)] motion-reduce:transition-none ${
             open ? 'bg-[var(--cp-hover)] text-[var(--cp-text)]' : ''
           }`}
@@ -302,6 +317,7 @@ export function LiveEmbedChooser({
               fixed={fixed}
               onFixedChange={setFixed}
               onChoose={(tab) => void choose(item, tab)}
+              onClose={() => closeTabs(item.id)}
             />
           ) : null}
         </ConnectRow>

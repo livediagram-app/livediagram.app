@@ -455,4 +455,22 @@ describe('Choose a tab', () => {
     expect(await screen.findByText('Its pages could not be read.')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Try Again/ })).toBeTruthy();
   });
+
+  it('closes an open row on Escape, focus back on its chevron, and leaves the dialog open', async () => {
+    tabsAnswer(TABS);
+    const { onClose } = open();
+    await screen.findByText('Roadmap');
+    const toggle = screen.getByRole('button', { name: 'Choose a tab of Roadmap' });
+    fireEvent.click(toggle);
+    const board = await screen.findByRole('button', { name: 'Board' });
+    fireEvent.keyDown(board, { key: 'Escape' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(toggle);
+    await screen.findByRole('button', { name: 'Board' });
+    fireEvent.keyDown(toggle, { key: 'Escape' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });
