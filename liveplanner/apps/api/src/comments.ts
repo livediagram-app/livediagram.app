@@ -1,6 +1,12 @@
-import type { CommentListStatus, ProjectCommentThread } from '@liveplanner/api-schema';
+import {
+  MAX_COLOR_LEN,
+  cutParticipantName,
+  type CommentListStatus,
+  type ProjectCommentThread,
+} from '@liveplanner/api-schema';
 import {
   cleanReactions,
+  isSafeColourValue,
   commentWithReactions,
   elementThreads,
   mapElementThreads,
@@ -15,7 +21,15 @@ import {
   type Tab,
 } from '@liveplanner/project';
 import { buildViewModel, commentHosts } from '@liveplanner/project-views';
-import type { ParticipantDTO } from './types';
+
+// Who is saving: their profile, or only their id when no profile could be read (a guest who never set a name; a
+// deployment with no accounts Worker keeps none). Either way the author lock below holds, so nobody else's comment can be
+// relabelled; their own new comments keep the name and colour they were posted under, clamped and checked.
+type CommentWriter = { id: string; name: string | null; color: string | null };
+
+// The comment author fallbacks, as the comment routes use them.
+const UNKNOWN_AUTHOR_NAME = 'Anonymous';
+const UNKNOWN_AUTHOR_COLOR = '#94a3b8';
 
 // Rewrite newly-added comments so the author fields come from the
 // server-trusted participant record, not whatever the client posted.
@@ -39,7 +53,7 @@ import type { ParticipantDTO } from './types';
 export function rewriteCommentAuthors(
   nextElements: Element[],
   prevElements: Element[],
-  writer: ParticipantDTO,
+  writer: CommentWriter,
   roomAuthors: ReadonlyMap<string, { authorName: string; authorColor: string }> = new Map(),
 ): Element[] {
   // Index existing comments by id so the lookup per new comment is
@@ -158,11 +172,12 @@ export function rewriteCommentAuthors(
           };
         }
         // New comment: server-authoritative author (name, colour, and the
-        // stable id that later authorises delete-own).
+        // stable id that later authorises delete-own). A writer with no profile
+        // keeps the name and colour its own client put on it, clamped and checked.
         return {
           ...fresh,
-          authorName: writer.name,
-          authorColor: writer.color,
+          authorName: writer.name ?? claimedName(fresh.authorName),
+          authorColor: writer.color ?? claimedColor(fresh.authorColor),
           authorId: writer.id,
           ...withMentions,
         };
@@ -368,4 +383,17 @@ export function threadsOfTab(
       ];
     });
   });
+}
+
+// The name a writer without a profile posted their comment under, clamped as presence clamps it.
+function claimedName(name: unknown): string {
+  const trimmed = typeof name === 'string' ? cutParticipantName(name.trim()) : '';
+  return trimmed || UNKNOWN_AUTHOR_NAME;
+}
+
+// Their colour, only when it is a safe one: it is painted into every peer's page.
+function claimedColor(color: unknown): string {
+  return typeof color === 'string' && color.length <= MAX_COLOR_LEN && isSafeColourValue(color)
+    ? color
+    : UNKNOWN_AUTHOR_COLOR;
 }
