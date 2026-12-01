@@ -56,6 +56,28 @@ export function candidateImageFinder(candidates: Iterable<string>): SnapshotImag
   };
 }
 
+/** The table that records the pictures each snapshot names for the media service. */
+export const SNAPSHOT_IMAGES_TABLE = 'snapshot_images';
+
+/** A record table of what each snapshot of the item's own names, and the trigger that takes a row with its snapshot:
+ *  `snapshot_images` for gallery pictures, or another store's (livedesign's `snapshot_photo_blobs`). Idempotent. Run
+ *  it after `SNAPSHOT_SCHEMA`. `table` is the code's own constant, never input. */
+export function snapshotRecordSchema(table: string): string {
+  return `
+CREATE TABLE IF NOT EXISTS ${table} (
+  snapshot_id TEXT NOT NULL PRIMARY KEY,
+  item_id     TEXT NOT NULL,
+  image_ids   TEXT NOT NULL
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS ${table}_by_item ON ${table} (item_id);
+
+CREATE TRIGGER IF NOT EXISTS ${table}_gone AFTER DELETE ON snapshots
+BEGIN
+  DELETE FROM ${table} WHERE snapshot_id = OLD.id;
+END;
+`;
+}
+
 /** Schema step: the table, the triggers that keep it in step with the snapshots, and one push keyed for an item that
  *  already holds a snapshot, so what older snapshots name is reported on the room's first wake. Idempotent. Run it
  *  after `SNAPSHOT_SCHEMA`. */
@@ -64,18 +86,7 @@ export function snapshotImagesSchema(outbox: SnapshotImageOutbox, item: Snapshot
   const key = (itemExpr: string) => `
   DELETE FROM ${outbox.table} WHERE ${outbox.itemColumn} = ${itemExpr} AND kind = '${kind}' AND key = '';
   INSERT INTO ${outbox.table} (${outbox.itemColumn}, kind, key) VALUES (${itemExpr}, '${kind}', '');`;
-  return `
-CREATE TABLE IF NOT EXISTS snapshot_images (
-  snapshot_id TEXT NOT NULL PRIMARY KEY,
-  item_id     TEXT NOT NULL,
-  image_ids   TEXT NOT NULL
-) WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS snapshot_images_by_item ON snapshot_images (item_id);
-
-CREATE TRIGGER IF NOT EXISTS snapshot_images_gone AFTER DELETE ON snapshots
-BEGIN
-  DELETE FROM snapshot_images WHERE snapshot_id = OLD.id;
-END;
+  return `${snapshotRecordSchema(SNAPSHOT_IMAGES_TABLE)}
 CREATE TRIGGER IF NOT EXISTS outbox_snapshot_images_gone AFTER DELETE ON snapshot_images
   WHEN OLD.image_ids <> '[]'
 BEGIN${key('OLD.item_id')}
@@ -96,19 +107,21 @@ export function createSnapshotImageReaders<E>(
     env: E,
     itemId: string,
   ) => Promise<SnapshotImageFinder | null> | SnapshotImageFinder | null,
+  /** The record table (`snapshotRecordSchema`); the gallery pictures' by default. */
+  table: string = SNAPSHOT_IMAGES_TABLE,
 ) {
   // A scan row only while its snapshot still stands: one deleted between the read and the write leaves none.
   const record = (env: E, snapshotId: string, itemId: string, ids: string) =>
     db(env)
       .prepare(
-        `INSERT OR IGNORE INTO snapshot_images (snapshot_id, item_id, image_ids)
+        `INSERT OR IGNORE INTO ${table} (snapshot_id, item_id, image_ids)
            SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM snapshots WHERE id = ?1)`,
       )
       .bind(snapshotId, itemId, ids);
 
   const UNSCANNED = `FROM snapshots s
      WHERE s.item_id = ?1
-       AND NOT EXISTS (SELECT 1 FROM snapshot_images k WHERE k.snapshot_id = s.id)`;
+       AND NOT EXISTS (SELECT 1 FROM ${table} k WHERE k.snapshot_id = s.id)`;
 
   // Every picture one snapshot names, its chunks read a few at a time with the previous chunk's end before each.
   async function namedBy(
@@ -165,7 +178,7 @@ export function createSnapshotImageReaders<E>(
       const { results } = await db(env)
         .prepare(
           `SELECT DISTINCT j.value AS image_id
-             FROM snapshot_images k, json_each(k.image_ids) j
+             FROM ${table} k, json_each(k.image_ids) j
             WHERE k.item_id = ?1 AND k.image_ids <> '[]'
             ORDER BY j.value`,
         )
