@@ -1,6 +1,7 @@
 // The Pinned is Full dialog's hero art (liveworkspace/docs/specs/004-index/one-explorer.md "Pinned"): Home's six pins as
-// a row of tiles rising from the bottom right edge, every place taken, the one chosen to make room lifted out of its
-// place in the accent, a ring spreading from it twice, and the new pin waiting beside the row. The title mark is a pin.
+// a row of tiles rising from the bottom right edge, the one chosen to make room lifted a little out of its place in the
+// accent, a ring spreading from it twice, and the new pin waiting low beside the row. All of it stays low, clear of the
+// title's words and the close button. The title mark is a pin.
 // The Explorer's dialog, in every app, so it lives here (@liveworkspace/ui/dialog-hero-art/pins-full).
 import { HERO_MOTION, HERO_PLACE, HERO_SVG, heroTexture, type HeroArt } from '../hero-art';
 
@@ -72,10 +73,10 @@ const PIECES = (
         </g>
       ),
     )}
-    {/* The pin lifted out to make room, above its place. */}
+    {/* The pin lifted a little out of its place to make room. */}
     <rect
       x={tileX(1) + 3}
-      y="-9"
+      y="-3"
       width="15"
       height="11"
       rx="2.5"
@@ -85,15 +86,15 @@ const PIECES = (
     />
     <circle
       cx={tileX(1) + 10.5}
-      cy="-3.5"
-      r="8"
+      cy="2.5"
+      r="7"
       fill="none"
       stroke="var(--hero-accent)"
       strokeOpacity="0.5"
       className={HERO_MOTION.ring}
     />
-    {/* The new pin, waiting to take the place. */}
-    <g transform="translate(4 10)" stroke="var(--hero-accent)" strokeWidth="1.4" fill="none">
+    {/* The new pin, waiting low beside the row. */}
+    <g transform="translate(8 15)" stroke="var(--hero-accent)" strokeWidth="1.4" fill="none">
       <path d="M8.6 1.2l3.6 3.6-2 .7-2.3 2.3.3 2.6-1.1 1.1-4.5-4.5 1.1-1.1 2.6.3 2.3-2.3z" />
       <path d="M4.8 8.6L2.3 11.1" strokeLinecap="round" />
     </g>
