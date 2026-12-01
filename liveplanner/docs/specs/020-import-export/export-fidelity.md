@@ -138,6 +138,11 @@ made bold) carries on that word: no space is put in and no line breaks there.
 
 The one small known gap is the Callout body's indent, a few pixels off the canvas's.
 
+- **A part the browser will not draw.** A PNG or PDF draws each part (the
+  paper, a pattern, a boxed element, a run of arrows) through an SVG picture; one
+  the browser refuses is left out (a boxed element falls back to its plain box),
+  and the export still finishes, never a download that silently fails.
+
 ## File names
 
 A downloaded export is named `<plan> - <tab>` (and `- selection`), a sheet's CSV after its title and a form's
