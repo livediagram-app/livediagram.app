@@ -63,6 +63,8 @@ export type TabMenuProps = {
   onMoveToFolder?: TabFolderListProps['onMoveToFolder'];
   onRemoveFromFolder?: () => void;
   onSetFolderColour?: TabFolderListProps['onSetFolderColour'];
+  // The folder editor on a folder's row (rename, and colour with it); absent, the row keeps its colour button alone.
+  onRenameFolder?: TabFolderListProps['onRenameFolder'];
   // Add to Another <Noun>: the app's label and its picker, drawn in place of the menu.
   copyTo?: { label: string; disabled: boolean; picker: (close: () => void) => ReactNode };
   // A connected tab gets its own short menu; `renameConnected` false where its name always follows its file.
@@ -129,6 +131,7 @@ export function TabMenu({
   onMoveToFolder,
   onRemoveFromFolder,
   onSetFolderColour,
+  onRenameFolder,
   copyTo,
   connected,
   renameConnected = true,
@@ -212,6 +215,7 @@ export function TabMenu({
         onMoveToFolder={onMoveToFolder}
         onRemoveFromFolder={onRemoveFromFolder ?? noop}
         onSetFolderColour={onSetFolderColour ?? noop}
+        onRenameFolder={onRenameFolder}
         onClose={closePicker}
       />
     );

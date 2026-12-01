@@ -67,8 +67,8 @@ describe('TabPill out of scope', () => {
 });
 
 // docs/specs/007-editor/editor-modes.md "The tab pill shows no mode icon": the name alone, whatever the mode.
-// Share roles (tab-folders.md "Membership UX"): the tab menu, the only way into Organise in Tab Folder and its
-// colour buttons, is an Editor's. A Viewer or a Participant (readOnly) gets no menu, by button or right-click.
+// Share roles (tab-folders.md "Membership UX"): the tab menu, the only way into Organise in Tab Folder, its
+// folder editor (rename and colour, Work Tracker 1566), is an Editor's. A Viewer or a Participant (readOnly) gets no menu, by button or right-click.
 describe('Organise in Tab Folder (share roles)', () => {
   it('offers no tab menu to a Viewer or a Participant', () => {
     const c = ctx({ readOnly: true, isOutOfScope: () => false });

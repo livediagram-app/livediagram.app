@@ -22,6 +22,7 @@ export function EllipsisMenuButton({
   onMoveToFolder,
   onRemoveFromFolder,
   onSetFolderColour,
+  onRenameFolder,
   onRename,
   onDuplicate,
   onClearContent,
@@ -52,6 +53,7 @@ export function EllipsisMenuButton({
   onMoveToFolder: TabFolderListProps['onMoveToFolder'];
   onRemoveFromFolder: () => void;
   onSetFolderColour: TabFolderListProps['onSetFolderColour'];
+  onRenameFolder: TabFolderListProps['onRenameFolder'];
   onRename: () => void;
   onDuplicate: () => void;
   onClearContent: () => void;
@@ -102,6 +104,7 @@ export function EllipsisMenuButton({
             onMoveToFolder={onMoveToFolder}
             onRemoveFromFolder={onRemoveFromFolder}
             onSetFolderColour={onSetFolderColour}
+            onRenameFolder={onRenameFolder}
             onDelete={onDelete}
             canDelete={canDelete}
             canClearContent={canClearContent}

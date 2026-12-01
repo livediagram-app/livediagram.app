@@ -67,13 +67,18 @@ export function useTabFolders(deps: TabFoldersDeps) {
 
   // Rename a folder by rewriting the name on every member of its run.
   // No-op for an empty new name or when nothing actually changes.
-  const renameFolder = (oldName: string, rawNewName: string) => {
+  // `colour` (the Organise dialog's folder editor) sets the renamed folder's colour in the same commit, one undo step;
+  // left out, the colour stays.
+  const renameFolder = (oldName: string, rawNewName: string, colour?: string | null) => {
     const newName = rawNewName.trim();
     if (!newName || newName === oldName) return;
     const members = tabs.filter((t) => tabFolderName(t) === oldName);
     if (members.length === 0) return;
     // The colour stays (a merge into another folder takes that folder's, withFolderRenamed).
-    commitTabs((ts) => withFolderRenamed(ts, oldName, newName));
+    commitTabs((ts) => {
+      const renamed = withFolderRenamed(ts, oldName, newName);
+      return colour === undefined ? renamed : withFolderColour(renamed, newName, colour);
+    });
     // The folder is the subject here, not a tab: this used to emit
     // `Tab·Renamed`, which the dashboard counts as tabs renamed.
     track('Folder', 'Renamed', 'Tab');
