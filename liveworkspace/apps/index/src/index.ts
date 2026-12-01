@@ -36,6 +36,7 @@ import { drainPersonMerges } from './person-merges';
 import { handlePlacementDefaults, handleRecentHidden } from './personal';
 import { handleHomeLayout, handlePins } from './pins';
 import { sweep } from './purge';
+import { handleItemTeams } from './item-teams';
 import { handleWorkbenchClose } from './workbench-close';
 import { handleAccountEvents } from './event-push';
 import { sweepEvents } from './events';
@@ -294,6 +295,10 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Accounts telling the apps an AI tool's last token was revoked (assistant-notices.ts).
   if (segments[0] === 'internal' && segments[1] === 'assistant-revoked' && segments.length === 2) {
     return handleAssistantRevoked(request, env, waitUntil);
+  }
+  // The media service's one-off move of pictures from before team galleries (item-teams.ts).
+  if (segments[0] === 'internal' && segments[1] === 'item-teams' && segments.length === 2) {
+    return handleItemTeams(request, env);
   }
   // Accounts' workbench service closing the rooms a pairing's sessions joined.
   if (segments[0] === 'internal' && segments[1] === 'workbench-close' && segments.length === 2) {

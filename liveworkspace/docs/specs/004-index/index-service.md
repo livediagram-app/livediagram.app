@@ -98,6 +98,11 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
   primary key picks the flagged ones. A failed call is logged (`index: drive-signal failed`) and dropped. Without
   the binding nothing is read or sent.
 
+- **The media service** ([media.md](../006-media/media.md#team-galleries)), with `INDEX_KEY_MEDIA`, on `POST
+/internal/item-teams { items: [{ app, id }] }` alone (at most 100): `{ items: [{ app, id, team }] }` for the items
+  the index holds, in the Trash or not, `team` null for a person's own. Its one-off move of pictures from before team
+  galleries asks it; nothing else is read or written.
+
 - **The data export's service** ([data-export.md](../003-accounts/data-export.md#the-index)), with `INDEX_KEY_EXPORT`,
   acting for an account with `X-Index-App: export` and `X-Index-Person`, on `GET /items` alone (anything else answers
   `404`). Its lists are every app's (an `app` filter it sends still applies) and narrowed to one scope: the person's
@@ -148,6 +153,7 @@ apps/index/src/webhooks/      connections (once webhooks): the routes, the outbo
 | `MERGE_KEY`                   | secret: accounts' `INDEX_MERGE_KEY`                                                                                                                                     |
 | `INDEX_KEY_DRIVE`             | secret: the Drive mirror's `INDEX_KEY_DRIVE`, with which it acts for a person and sets their flag                                                                       |
 | `INDEX_KEY_EXPORT`            | secret: the data export service's `INDEX_KEY_EXPORT`, with which it lists a person's or a team's items                                                                  |
+| `INDEX_KEY_MEDIA`             | secret: the media service's `INDEX_KEY_MEDIA`, with which it asks which team each item placing a picture is (`POST /internal/item-teams`)                               |
 | `DRIVE_KEY_INDEX`             | secret: the Drive mirror's `DRIVE_KEY_INDEX`, carried by the change signal                                                                                              |
 | `DRIVE`                       | service binding to `liveworkspace-drive` (`-staging`); without it the index sends no change signal                                                                      |
 | `ACCOUNTS_URL`                | var: the accounts origin; tokens are checked as `${ACCOUNTS_URL}/api/auth`, grants issued as `${ACCOUNTS_URL}/api/index`                                                |

@@ -3,7 +3,7 @@ import { handleAccountApi } from '../account-api.ts';
 import type { Auth } from '../auth.ts';
 import type { Env } from '../env.ts';
 import { addUser, testD1 } from '../test-d1.ts';
-import { MAX_DELETED_TEAM_IDS } from './media-door.ts';
+import { MAX_DELETED_TEAM_IDS, MAX_TEAM_MEMBER_PAIRS } from './media-door.ts';
 
 // The media service's door (liveworkspace/docs/specs/006-media/libraries.md "Account and guest lifecycle"): it hears
 // only of teams that are really deleted, whoever asked for what.
@@ -65,10 +65,13 @@ async function teamWithBea(name: string): Promise<{ id: string; beaMember: strin
   return { id, beaMember: bea.id };
 }
 
-function ask(body: unknown, init: { key?: string; method?: string } = {}) {
+function ask(
+  body: unknown,
+  init: { key?: string; method?: string; door?: 'teams-deleted' | 'team-members' } = {},
+) {
   const method = init.method ?? 'POST';
   return handleAccountApi(
-    new Request(`${BASE}/api/account/media/teams-deleted`, {
+    new Request(`${BASE}/api/account/media/${init.door ?? 'teams-deleted'}`, {
       method,
       headers: { authorization: `Bearer ${init.key ?? KEY}`, 'content-type': 'application/json' },
       body: method === 'POST' ? JSON.stringify(body) : undefined,
@@ -127,5 +130,52 @@ describe('the media door: which teams are deleted', () => {
     // No key set: the door isn't there.
     env = { ...env, ACCOUNTS_KEY_MEDIA: undefined };
     expect((await ask({ ids: [] })).status).toBe(404);
+  });
+});
+
+describe('the media door: who is a team member', () => {
+  const members = async (pairs: unknown) =>
+    ((await (await ask({ pairs }, { door: 'team-members' })).json()) as { members: unknown[] })
+      .members;
+
+  it('names a joined member of a standing team, never one who left, was removed, or whose team is gone', async () => {
+    const joined = await teamWithBea('Joined');
+    const left = await teamWithBea('Left');
+    await as(BEA, 'DELETE', `/teams/${left.id}/members/${left.beaMember}`);
+    const deleted = await teamWithBea('Deleted');
+    await as(ADA, 'DELETE', `/teams/${deleted.id}`);
+    const { body: invitedTeam } = await as(ADA, 'POST', '/teams', { name: 'Invited' });
+    const invited = (invitedTeam as { id: string }).id;
+    await as(ADA, 'POST', `/teams/${invited}/members`, { email: BEA.email });
+
+    const answer = await members([
+      { team: joined.id, person: BEA.id },
+      { team: joined.id, person: ADA.id },
+      { team: left.id, person: BEA.id },
+      { team: deleted.id, person: BEA.id },
+      { team: invited, person: BEA.id },
+      { team: joined.id, person: 'user_nobody' },
+      { team: joined.id },
+      'nope',
+    ]);
+    expect(answer).toHaveLength(2);
+    expect(answer).toEqual(
+      expect.arrayContaining([
+        { team: joined.id, person: BEA.id },
+        { team: joined.id, person: ADA.id },
+      ]),
+    );
+    expect(await members([])).toEqual([]);
+  });
+
+  it("refuses all but a POST with the media service's key, and too many pairs", async () => {
+    expect((await ask({ pairs: [] }, { key: 'nope', door: 'team-members' })).status).toBe(401);
+    expect((await ask(undefined, { method: 'GET', door: 'team-members' })).status).toBe(404);
+    expect((await ask({ pairs: 'x' }, { door: 'team-members' })).status).toBe(400);
+    const many = Array.from({ length: MAX_TEAM_MEMBER_PAIRS + 1 }, (_, i) => ({
+      team: `team_${i}`,
+      person: BEA.id,
+    }));
+    expect((await ask({ pairs: many }, { door: 'team-members' })).status).toBe(400);
   });
 });

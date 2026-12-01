@@ -226,6 +226,14 @@ export async function isExportCaller(request: Request, env: Env): Promise<boolea
   return timingSafeEqual(token, expected);
 }
 
+// Whether a request carries the media service's key (INDEX_KEY_MEDIA).
+export async function isMediaCaller(request: Request, env: Env): Promise<boolean> {
+  const expected = env.INDEX_KEY_MEDIA?.trim();
+  const token = bearerOf(request);
+  if (!expected || !token) return false;
+  return timingSafeEqual(token, expected);
+}
+
 export async function isMergeCaller(request: Request, env: Env): Promise<boolean> {
   const expected = env.MERGE_KEY?.trim();
   const token = bearerOf(request);
