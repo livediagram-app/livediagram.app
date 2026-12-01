@@ -135,8 +135,8 @@ const familyDownstairs = houseFloor(FAMILY_W, FAMILY_H, () => ({
         // A sofa against the front wall facing the fire across a bordered rug, a Floor Lamp at each end, a chair beside
         // the rug turned in.
         ...sofaOnRug('s', 540, F_LEFT, { w: 240, h: 180, variant: 'bordered' }),
-        floorLamp(430, 700),
-        floorLamp(650, 700),
+        floorLamp(430, 720),
+        floorLamp(650, 720),
         standAt('chair', 380, 440, 'w'),
         // The Chess Table under the window, the Fish Tank by the door (fish-tank.md).
         standAt('chess-table', 200, 290),

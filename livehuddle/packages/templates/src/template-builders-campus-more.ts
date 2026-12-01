@@ -200,13 +200,15 @@ const CV_ROOMS: CampusRoom[] = [
       { side: 'e', at: 160 },
     ],
     pieces: [
-      { kind: 'office-pod', x: 40, y: 150 },
-      { kind: 'office-pod', x: 224, y: 150 },
+      // The two pods well back from the front, an aisle of open floor before their doors past the nook (seats are
+      // solid: docs/specs/009-elements/chair.md "Seats are solid").
+      { kind: 'office-pod', x: 40, y: 90 },
+      { kind: 'office-pod', x: 224, y: 90 },
       // A Reading Nook between two Floor Lamps along the front (docs/specs/009-elements/office-amenities.md).
       { kind: 'floor-lamp', x: 30, y: 300 },
-      { kind: 'reading-nook', x: 100, y: 294, facing: 's' },
+      { kind: 'reading-nook', x: 100, y: 298, facing: 's' },
       { kind: 'floor-lamp', x: 280, y: 300 },
-      { kind: 'plant', x: 380, y: 44 },
+      { kind: 'plant', x: 360, y: 320 },
     ],
   },
 ];
