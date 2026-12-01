@@ -5622,6 +5622,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "LiveTab": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name"
+    ],
+    "type": "object"
+  },
   "MapPin": {
     "additionalProperties": false,
     "properties": {
@@ -10257,6 +10273,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "livePoster": {
         "type": "string"
+      },
+      "liveTab": {
+        "$ref": "#/components/schemas/LiveTab"
+      },
+      "liveTabFixed": {
+        "const": true,
+        "type": "boolean"
       },
       "locked": {
         "type": "boolean"

@@ -41,7 +41,7 @@ import type {
 import type { IconSize } from '@liveworkspace/model-core/icon-size';
 import type { IconWeight } from '@liveworkspace/model-core/icon-weight';
 import type { EmbedProvider } from './youtube';
-import type { LiveItem } from '@liveworkspace/element-model/live-item';
+import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
 import type { HeroCaption, StatItem } from './web-components';
 import type { ImageCredit } from '@liveworkspace/model-core/image-credit';
 import type {
@@ -1178,6 +1178,9 @@ export type VideoElement = {
   liveItem?: LiveItem;
   liveName?: string;
   livePoster?: string;
+  // The target's tab the frame opens on, and whether readers stay on it (live-embeds.md "Choosing a tab").
+  liveTab?: LiveTab;
+  liveTabFixed?: true;
   // NOTE there is no `videoId` field, deliberately. The YouTube URL lives in
   // `link` (a url-kind ElementLink) and the id is parsed from it on demand by
   // `youtubeVideoId` (youtube.ts). A link card caches its preview in `meta`

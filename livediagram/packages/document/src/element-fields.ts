@@ -369,6 +369,8 @@ export const ELEMENT_FIELD_NAMES = {
     'liveItem',
     'liveName',
     'livePoster',
+    'liveTab',
+    'liveTabFixed',
     'fillColor',
     'strokeColor',
     'textColor',
