@@ -86,12 +86,12 @@ describe('the store', () => {
 
 describe('the cluster’s wiring', () => {
   it('offers AI and Style on a Session tab and leaves them out of the cluster once a bar claims them', () => {
+    type Props = { on: boolean; onStyle?: (() => void) | undefined };
+    const initialProps: Props = { on: true, onStyle };
     const { result, rerender, unmount } = renderHook(
-      (props: { on: boolean; onStyle?: (() => void) | undefined }) =>
+      (props: Props) =>
         useSessionBarToolsWiring({ on: props.on, aiOpen: false, onAi, onStyle: props.onStyle }),
-      {
-        initialProps: { on: true, onStyle } as { on: boolean; onStyle?: (() => void) | undefined },
-      },
+      { initialProps },
     );
     const tools = renderHook(() => store.useSessionBarTools());
     expect(tools.result.current).toEqual({ ai: true, aiOpen: false, style: true });
