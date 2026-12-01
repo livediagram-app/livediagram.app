@@ -77,6 +77,18 @@ describe('the template file', () => {
     }
   });
 
+  // Its first tab is named as /new names it (kits.md "The apps' door"), never the blank tab's "Tab 1".
+  it('names its first tab after the template, as /new does', () => {
+    expect(tabsOf(templateDesignFile('wireframe-website', 'Apollo')!)[0]!.name).toBe(
+      'Website Wireframe',
+    );
+    for (const part of PARTS) {
+      expect(tabsOf(templateDesignFile(part.template, 'Apollo')!)[0]!.name, part.template).not.toBe(
+        'Tab 1',
+      );
+    }
+  });
+
   it('has no file for a kind the app has no template of', () => {
     expect(templateDesignFile('no-such-template', 'Apollo')).toBeNull();
   });

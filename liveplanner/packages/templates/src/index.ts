@@ -23,6 +23,7 @@ export {
 } from './plan-template-kinds';
 export { isSpreadsheetPlanTemplate, planTemplateTabCount } from './plan-template-catalogue';
 export * from './template-tab';
+export { templateTitleTabName } from './template-title-name';
 export * from './dashboard-builder';
 export { templateCatalogue } from './template-catalogue';
 // The engine-free check; materialiseTemplateSheets (which carries the sheets engine) is the

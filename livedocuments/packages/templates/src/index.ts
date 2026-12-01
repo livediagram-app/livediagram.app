@@ -20,6 +20,7 @@ export { SOFT_BOX_OPACITY, SOFT_BOX_PRESET } from './layout-soft-boxes';
 export { headlineTextScale } from './page-layout-kit';
 export { carryPageContent, warmLayoutPlaceholders } from './page-layout-carry';
 export * from './template-tab';
+export { templateTitleTabName } from './template-title-name';
 export { templateCatalogue } from './template-catalogue';
 export {
   automationTabTemplateNames,
