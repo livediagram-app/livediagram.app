@@ -92,6 +92,29 @@ describe('Home’s first run', () => {
     expect(index.count('listItems')).toBe(1);
   });
 
+  it('lays its sections out by its own width: reading order kept, Popular Templates beside the blanks when wide', async () => {
+    renderHome(createFakeIndex());
+    await screen.findByRole('heading', { name: 'Start Blank' });
+    const root = document.querySelector('[data-home-welcome]')!;
+    // A size container, so the columns follow the pane (the sidebar takes its share), never the window.
+    expect(root.className).toContain('@container');
+    const layout = root.querySelector('[data-welcome-layout]')!;
+    expect(layout.className).toContain('@6xl:grid-cols-[22rem_minmax(0,1fr)]');
+    const sections = [...layout.querySelectorAll(':scope > [data-home-section]')];
+    expect(sections.map((s) => s.getAttribute('data-home-section'))).toEqual([
+      'start-blank',
+      'popular-templates',
+      'have-work',
+    ]);
+    expect(sections[1]!.className).toContain('@6xl:col-start-2');
+    expect(sections[2]!.className).toContain('@6xl:col-start-1');
+    // In the wide rail a blank is a row; a template's picture keeps its card's proportions.
+    const blank = document.querySelector('[data-welcome-start="blank-plan"]')!;
+    expect(blank.className).toContain('@6xl:flex-row');
+    const template = document.querySelector('[data-welcome-start="kanban"] > span')!;
+    expect(template.className).toContain('@6xl:aspect-[2/1]');
+  });
+
   it('greets without a gap for the name while the app’s welcome loads', async () => {
     const index = createFakeIndex();
     renderHome(index, { welcome: { manifest: null, signedIn: false } });
