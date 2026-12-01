@@ -21,7 +21,7 @@ import {
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
 import { MEDIA_REFS_PER_DOCUMENT_MAX } from '@liveworkspace/media';
 import { grantPlacedImages } from '../db/image-grants';
-import { documentImageIds } from '../db/image-refs';
+import { documentImageIds, keptSnapshotImageIds, scanSnapshotImages } from '../db/image-refs';
 import { documentStatsSql, readDocumentStats } from '../db/tab-stats';
 import { isEmptyCount, type ContentSummary } from '@liveworkspace/index-app';
 import { indexAppClient } from '../index-service';
@@ -134,8 +134,12 @@ async function pushImageRefs(
 ): Promise<boolean> {
   const media = mediaClient(env);
   if (!media) return false;
-  const images = await documentImageIds(env, documentId);
-  await grantPlacedImages(env, documentId, images, editorKeys, Date.now());
+  const placed = await documentImageIds(env, documentId);
+  await grantPlacedImages(env, documentId, placed, editorKeys, Date.now());
+  // The pictures the kept snapshots name count too, after the tabs' own, so a revert never meets a swept picture
+  // (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a snapshot holds"). Granted only where placed.
+  await scanSnapshotImages(env, documentId);
+  const images = [...new Set([...placed, ...(await keptSnapshotImageIds(env, documentId))])];
   if (images.length > MEDIA_REFS_PER_DOCUMENT_MAX) {
     // Past any gallery's cap: the rest stay unreported, so the sweep could take one of them.
     console.error('[media] a document places more images than one sync carries', {
