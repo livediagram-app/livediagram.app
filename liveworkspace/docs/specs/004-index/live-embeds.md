@@ -27,7 +27,10 @@ app serves is its [workbench embed](../011-workbench/workbench.md), opened at th
   Nothing in it is secret, and it opens nothing by itself.
 - The **tab** a host may keep beside it: `liveTab = {id, name}`, the target's tab (or page) the frame opens on, absent
   for the first. A tab that is gone opens the first. livehuddle's Screen sets it from the frame itself ("The frame"
-  below, "Which tab"); the other hosts set none.
+  below, "Which tab"); the Embed element (livediagram, livedocuments, livedesign, liveknowledge) sets it in Embed File
+  and from its tab chip ([Choosing a tab](#choosing-a-tab)). liveplanner's Dashboard card sets none yet.
+- **Fixed** is a flag beside the tab, `liveTabFixed: true`, kept only with a `liveTab`: the frame hides its own tab
+  switcher, so every reader stays on that tab. Absent, readers may move between tabs in the frame.
 - The **snapshot** is what the host keeps beside the link, so the element draws without the target: `liveName` (the
   target's name when it was last seen) and `livePoster` (its picture then, a small raster image).
 - An **embed ticket** is a [workbench ticket](../011-workbench/workbench.md#live-embed-tickets) minted for one reader,
@@ -114,6 +117,36 @@ Picking a file writes the link and a fresh snapshot (the target's name and its p
 The embed never uses the tab's pass, and the two then live apart: removing the embed leaves the tab, and removing the
 tab (which deletes the pass) leaves the embed, shown to each reader with their own access.
 
+## Choosing a tab
+
+A file of several tabs (a knowledgebase: pages) can be shown at one of them, chosen when it is embedded and changed
+any time after. The Embed element's hosts (livediagram, livedocuments, livedesign, liveknowledge) offer it; the
+tab's words follow the target ("tab", a knowledgebase's "page").
+
+**In Embed File.** Each row has a **Choose a tab** button at its end, a chevron, beside the press that embeds the whole
+file. It opens the row in place to the file's tabs, read once when opened from the target app's
+`GET /api/<items>/:id/tabs` ([one-explorer-contracts.md](one-explorer-contracts.md) "An item's tabs") with the
+person's own token, so only tabs they may see are listed and nothing is read before they ask:
+
+- **Whole file** first ("Opens where it was last left"), then each tab by name, in the file's order.
+- **Readers can switch tabs**, a switch under the list, on: off makes the choice Fixed.
+- One press on a tab embeds the file at that tab (connecting first, as a row's press does). A file of one tab says
+  "This file has one tab" with Whole file alone; a read that fails says "Its tabs could not be read" with Try Again,
+  and Whole file still works. One row is open at a time; Escape or the chevron closes it.
+
+**On the element: the tab chip.** Once the frame says which tab it shows, the name row gains the tab's name after the
+file's ("Launch deck / Pricing"), and before then the kept tab's name. For whoever can open the target it is a
+button, a menu of the file's tabs (read when the menu opens, as above), the shown one ticked:
+
+- **An Editor** of the host who picks a tab keeps it as the embed's `liveTab` (one undoable change), and every reader's
+  frame opens on it. **Whole file** clears it. **Readers can switch tabs** sets or clears Fixed.
+- **Anyone else** who picks a tab moves only their own frame, for as long as the page is open; a Fixed embed gives them
+  the tab's name alone, never a menu.
+- **A tab that is gone**: the frame opens the first tab, and an Editor sees the chip in amber, "Tab removed", until they
+  choose again. A reader without access sees no tab name at all.
+
+Changing the tab reloads the frame on the new tab with a fresh ticket (`tabId`), as a Screen's does.
+
 ## What a reader sees
 
 | The reader                                          | Shown                                                                                                             |
@@ -190,6 +223,10 @@ and origin, as every message) and may offer to keep it as the embed's `liveTab`.
 page only from a frame minted with the reader's own access, so no tab name reaches anyone who could not open the file.
 A ticket asked with `tabId` opens the frame on that tab.
 
+**A fixed tab.** A host showing a Fixed embed adds `tabs=fixed` (`LIVE_EMBED_TABS_PARAM`) to the path, and the
+target's page draws no tab switcher, so its readers stay on the tab the ticket opened. Like `live=1` it is
+presentation only.
+
 **Laid out by its frame.** A host that shows the frame as a face of its own, laid out at a set width and scaled onto
 it (livehuddle's Plan Board and Screen, on a wall or a stand), adds `layout=frame` (`LIVE_EMBED_LAYOUT_PARAM`) to the
 path. The page then picks its layout by its frame's width alone: below 640 px it is a phone, and otherwise it is not,
@@ -243,7 +280,7 @@ are kept; anything else (an SVG, any other URL) is refused by validation, so a p
 - **No new standing access.** An embed session is a view-level workbench session that lives 30 minutes; it is never
   listed as a pairing, and ending the person's account ends it.
 - **Validation keeps the link and the snapshot narrow.** `liveItem` is exactly `{app, itemId}`, `app` one of
-  `LIVE_EMBED_APPS`; `liveTab` exactly `{id, name}`, the id an id's shape and the name at most 200 characters;
+  `LIVE_EMBED_APPS`; `liveTab` exactly `{id, name}`, the id an id's shape and the name at most 200 characters, `liveTabFixed` only `true`;
   `liveName` is at most 200 characters; `livePoster` is a raster data URL under the cap.
 
 ## Telemetry

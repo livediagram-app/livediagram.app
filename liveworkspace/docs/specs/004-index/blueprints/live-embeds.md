@@ -31,6 +31,14 @@ liveName?, livePoster? }` (`@liveplanner/project` `dashboard-layout.ts`), read b
   - `liveItem`: an object of exactly `app` (one of `LIVE_EMBED_APPS`) and `itemId` (`^[A-Za-z0-9_-]{1,64}$`).
   - `liveName`: a string of at most `LIVE_NAME_MAX` (200).
   - `livePoster`: `data:image/(webp|jpeg|png);base64,<base64>`, non-empty, at most `LIVE_POSTER_MAX_CHARS`.
+- Choosing a tab (live-embeds.md "Choosing a tab"): the Embed element in the same four hosts also stores `liveTab`
+  (`{id, name}`, `LIVE_TAB_CHECK`) and `liveTabFixed` (`true` only, `LIVE_TAB_FIXED_CHECK`), checked together as
+  `LIVE_EMBED_TAB_CHECKS`. `withLiveEmbedChoice` writes the chosen tab and Fixed, or clears both; `withLiveTab(el, tab,
+fixed)` changes them alone. History-committed through each host's `useElementLinks.applyLiveTab(elementId, tab,
+fixed)`, handed to the face by `LiveEmbedTabProvider` (`@liveworkspace/workbench` live-embed `live-embed-tab-context`)
+  around each editor, so no canvas layer threads it.
+- A file's tabs are read by `loadLiveItemTabs(item)` (`live-embed-tabs.ts`): `GET <target origin><tabsPath>` from the
+  sites registry (`APP_ITEMS[app].share.tabsPath`), with the reader's own bearer, never cached.
 - `EMBED_PROVIDERS` (model-core) gains `live`, labelled "Live Embed".
 - Choosing writes `withLiveEmbedChoice(el, choice)`: `embedProvider: 'live'`, the new `liveItem` and `liveName`, the
   new `livePoster` or none, and no `link`. History-committed through each host's `useElementLinks.applyLiveEmbed`.
@@ -187,6 +195,8 @@ frame's environment (`'self'` and any loopback port locally); every other path's
 - Poster: one preview fetch and one canvas draw per choice, at most 480 px on the longer side, at most 60,000
   characters stored per element.
 - The picker is loaded on demand (`next/dynamic`); the face is in the canvas bundle.
+- Tabs: one `GET …/tabs` when a picker row or the tab chip's menu opens, none on load and none per frame. Changing the
+  tab mints one ticket and reloads that one frame.
 
 ## Observability
 
