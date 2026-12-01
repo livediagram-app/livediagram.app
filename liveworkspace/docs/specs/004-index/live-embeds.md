@@ -143,7 +143,7 @@ button, a menu of the file's tabs (read when the menu opens, as above), the show
 - **Anyone else** who picks a tab moves only their own frame, for as long as the page is open; a Fixed embed gives them
   the tab's name alone, never a menu.
 - **A tab that is gone**: the frame opens the first tab, and an Editor sees the chip in amber, "Tab removed", until they
-  choose again. A reader without access sees no tab name at all.
+  choose again. A reader without access sees no tab name at all: the chip shows only once the file has opened for them.
 
 Changing the tab reloads the frame on the new tab with a fresh ticket (`tabId`), as a Screen's does.
 

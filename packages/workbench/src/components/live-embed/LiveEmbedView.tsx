@@ -127,6 +127,12 @@ export function LiveEmbedView({
   const href =
     liveItem && host !== null ? liveEmbedItemHref(liveItem.app, liveItem.itemId, host) : null;
   const noAccess = frame.state === 'no-access';
+  // The tab's name shows once this file's frame has opened for this reader (so they can open it); before that a
+  // reader without access would see it, and a reload after an Editor's change keeps it.
+  const [opener, setOpener] = useState<string | null>(null);
+  const itemKey = liveItem ? `${liveItem.app}:${liveItem.itemId}` : null;
+  if (live && itemKey !== opener) setOpener(itemKey);
+  const canSeeTab = live || (opener !== null && opener === itemKey);
   // Signed in, a reader can ask for access from the card itself (request-access.md "On screen").
   const { isSignedIn } = useDeferredAuth();
 
@@ -149,11 +155,11 @@ export function LiveEmbedView({
             loading={frame.state === 'loading' || (live && !frame.ready)}
           >
             {/* The tab, for whoever can open the file: no tab name reaches anyone else. */}
-            {noAccess || frame.state === 'gone' ? null : (
+            {noAccess || frame.state === 'gone' || !canSeeTab ? null : (
               <LiveTabChip
                 item={liveItem}
                 tabWord={tabWordOf(liveItem.app)}
-                shown={live ? (frame.tab ?? ownTab ?? liveTab ?? null) : (liveTab ?? null)}
+                shown={(frame.state === 'live' ? frame.tab : null) ?? ownTab ?? liveTab ?? null}
                 kept={liveTab ?? null}
                 fixed={fixed}
                 removed={removed && canChoose && !!onKeepTab}

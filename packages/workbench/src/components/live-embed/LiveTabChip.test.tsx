@@ -133,8 +133,20 @@ describe('anyone else', () => {
 
 describe('the menu', () => {
   it('stays an Editor’s while the frame reloads after a change', () => {
+    const onKeepTab = vi.fn();
+    const { rerender } = view({ onKeepTab });
     frame = { state: 'loading' };
-    view({ onKeepTab: vi.fn() });
+    rerender(
+      <LiveEmbedView
+        liveItem={ITEM}
+        liveName="Launch deck"
+        livePoster={undefined}
+        liveTab={{ id: 't2', name: 'Pricing' }}
+        hostName="livediagram"
+        canChoose
+        onKeepTab={onKeepTab}
+      />,
+    );
     expect(screen.getByRole('button', { name: 'Show tab: Pricing' })).toBeTruthy();
   });
 
@@ -217,5 +229,14 @@ describe('a kept tab deleted while the board is open', () => {
     rerender(<LiveEmbedView {...props} liveTab={{ id: 't2', name: 'Pricing' }} />);
     expect(screen.queryByText('Tab removed')).toBeNull();
     expect(screen.getByRole('button', { name: 'Show tab: Pitch' })).toBeTruthy();
+  });
+});
+
+describe('before the frame has opened', () => {
+  it('shows no tab name, so a reader without access to the file never sees it', () => {
+    frame = { state: 'loading' };
+    view({ canChoose: false });
+    expect(screen.queryByText('Pricing')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show tab: Pricing' })).toBeNull();
   });
 });
