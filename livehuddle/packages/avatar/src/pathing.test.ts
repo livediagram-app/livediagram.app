@@ -263,4 +263,20 @@ describe('findWalkPath on a big board', () => {
     // measured 14.4 ms, so the budget allows for instrumentation; a search gone exponential still blows past it.
     expect(Math.max(query, unreachable) / runs).toBeLessThan(cpuBudgetMs(10));
   });
+
+  it('finds where the feet start from the walls beside them, not every wall on the board', () => {
+    // Feet a little inside a room's back wall (within its reach, as clearOfFences leaves them), sent to the next room:
+    // the start search tries the cells round the feet, each checked for a wall between. Scanning every one of the
+    // board's 2,100 fence lines for each cell measured 2.1 ms a query on a laptop; the grid's buckets, 0.27 ms.
+    const runs = 200;
+    const ms = cpuMsOf(() => {
+      for (let i = 0; i < runs; i++)
+        findWalkRoute(
+          grid,
+          { x: 4 * 640 + 100 + i / 10, y: 4 * 480 + 31 + REACH + 0.5 },
+          { x: 5 * 640 + 240, y: 4 * 480 + 160 },
+        );
+    });
+    expect(ms / runs).toBeLessThan(cpuBudgetMs(1));
+  });
 });

@@ -70,9 +70,17 @@ function clash(
   for (const p of route) {
     const len = Math.hypot(p.x - at.x, p.y - at.y);
     const steps = Math.max(1, Math.ceil(len / 4));
-    for (let i = 1; i <= steps; i += 1) {
+    // Only the boxes the leg's own box meets can hold a point of it.
+    const near = footprints.filter(
+      (b) =>
+        b.x < Math.max(at.x, p.x) &&
+        b.x + b.width > Math.min(at.x, p.x) &&
+        b.y < Math.max(at.y, p.y) &&
+        b.y + b.height > Math.min(at.y, p.y),
+    );
+    for (let i = 1; i <= steps && near.length > 0; i += 1) {
       const q = { x: at.x + ((p.x - at.x) * i) / steps, y: at.y + ((p.y - at.y) * i) / steps };
-      if (footprints.some((b) => inside(q, b))) return `in a footprint at ${q.x},${q.y}`;
+      if (near.some((b) => inside(q, b))) return `in a footprint at ${q.x},${q.y}`;
     }
     for (const w of walls)
       if (!w.solid && segmentsIntersect({ a: at, b: p }, w))
@@ -170,11 +178,15 @@ describe('every template with a Reception Desk', () => {
       // Built here, not while the file is collected: the 3D footprints (beforeAll) must be on for his world, as they
       // are for the check, or a turned piece's model blocks the check but not his route grid.
       const footprints = footprintsOf(built);
+      // A pad's id moves nothing, so one set of walls and one route grid serve every draw, as the app builds them once
+      // per board change (useReceptionist).
+      const fences = receptionistWalls(built);
+      const grid = buildNavGrid(fences, fenceReachFor(1));
       for (const padId of PAD_IDS) {
         const elements = built.map((el) =>
           el.type === 'shape' && el.shape === 'avatar-pad' ? { ...el, id: padId } : el,
         );
-        const { world, fences } = worldOf(elements);
+        const world = receptionistWorld(elements, grid, fences)!;
         if (padId === PAD_IDS[0])
           for (const desk of desks) {
             if (desk.type !== 'shape') continue;

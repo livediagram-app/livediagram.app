@@ -298,6 +298,32 @@ function legClear(grid: NavGrid, a: FencePoint, b: FencePoint): boolean {
   return true;
 }
 
+/**
+ * Whether the leg a-b crosses any fence, from the grid's buckets: a fence that crosses it passes through a point of
+ * the leg, so it is filed under a bucket the leg's box overlaps. Exact, like scanning every fence, but it reads only
+ * the few beside the leg (a board's seats and walls run to hundreds: docs/specs/009-elements/chair.md "Seats are solid").
+ */
+function legCrosses(grid: NavGrid, a: FencePoint, b: FencePoint): boolean {
+  const { fences, bucketCols, bucketRows, bucketStart, bucketFences, fenceSeen } = grid;
+  const stamp = ++grid.fenceStamp;
+  const leg = { a, b };
+  const c0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - grid.ox) / NAV_BUCKET));
+  const c1 = Math.min(bucketCols - 1, Math.floor((Math.max(a.x, b.x) - grid.ox) / NAV_BUCKET));
+  const r0 = Math.max(0, Math.floor((Math.min(a.y, b.y) - grid.oy) / NAV_BUCKET));
+  const r1 = Math.min(bucketRows - 1, Math.floor((Math.max(a.y, b.y) - grid.oy) / NAV_BUCKET));
+  for (let r = r0; r <= r1; r++)
+    for (let c = c0; c <= c1; c++) {
+      const bucket = r * bucketCols + c;
+      for (let k = bucketStart[bucket]!; k < bucketStart[bucket + 1]!; k++) {
+        const index = bucketFences[k]!;
+        if (fenceSeen[index] === stamp) continue;
+        fenceSeen[index] = stamp;
+        if (segmentsIntersect(leg, fences[index]!)) return true;
+      }
+    }
+  return false;
+}
+
 const centre = (grid: NavGrid, i: number): FencePoint => {
   const c = i % grid.cols;
   return {
@@ -430,15 +456,7 @@ function walkPath(
   const start = clampIn(grid, from);
   const goalPoint = clampIn(grid, to);
   // The start: the nearest open cell the feet can walk to without crossing a wall (they may stand within its reach).
-  const startCell = nearestCell(
-    grid,
-    start,
-    (i) => {
-      const q = centre(grid, i);
-      return !grid.fences.some((fence) => segmentsIntersect({ a: start, b: q }, fence));
-    },
-    4,
-  );
+  const startCell = nearestCell(grid, start, (i) => !legCrosses(grid, start, centre(grid, i)), 4);
   if (startCell === -1) return strict ? null : [to];
   const region = grid.region[startCell]!;
   const toCell = cellAt(grid, goalPoint);
