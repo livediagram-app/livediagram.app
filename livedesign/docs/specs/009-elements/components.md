@@ -183,7 +183,8 @@ Detaching never changes the main.
   later body carries them). After that each design's library is its own.
 - **A copy of a design** copies its library (a one-tab copy, the mains that tab uses), and so does the design's Drive
   file (`components` beside its tabs). **An offline design** keeps its library in the browser with its tabs.
-- **Clipboard**: copied instances carry their mains; a paste into a design without one adds it to that library.
+- **Clipboard**: copied instances carry their mains; a paste into a design without one adds it to that library. Only a paste
+  that lands adds them: one refused (a locked tab, a hidden or locked active layer) leaves the library as it was.
 
 ## Exports, thumbnails and agents
 

@@ -255,7 +255,9 @@ export function useClipboard(deps: ClipboardDeps) {
   // `source` is what the OS clipboard carried, when it carried ours. Absent
   // for a paste that found nothing on the system clipboard, which falls back
   // to the in-app buffer.
-  const pasteFromClipboard = (source?: Element[]) => {
+  // `components` are the mains an OS clipboard carried with `source` (docs/specs/009-elements/components.md): they join
+  // the library only once the paste lands, so a refused paste (a blocked tab or layer) leaves the library as it was.
+  const pasteFromClipboard = (source?: Element[], components?: readonly DesignComponent[]) => {
     if (isReadOnly) return;
     const copied = source && source.length > 0 ? source : clipboard;
     if (!copied || copied.length === 0) return;
@@ -276,6 +278,7 @@ export function useClipboard(deps: ClipboardDeps) {
     const { newElements: copies } = duplicateElements(merged, clipIds, dx, dy, onTab);
     const newElements = offShutLayers(copies, activeTab.layers);
     if (newElements.length === 0) return;
+    if (components && components.length > 0) addMissingRef.current?.(components);
     commit((els) => [...els, ...newElements]);
     if (newElements.length === 1) {
       setSelectedId(newElements[0]!.id);
@@ -489,8 +492,7 @@ export function useClipboard(deps: ClipboardDeps) {
       const fromOs = parseElementsPayload(text);
       if (fromOs) {
         e.preventDefault();
-        addMissingRef.current?.(parseComponentsPayload(text));
-        pasteRef.current.pasteFromClipboard(fromOs);
+        pasteRef.current.pasteFromClipboard(fromOs, parseComponentsPayload(text));
         return;
       }
       const inAppCopy = inAppCopyIdOf(text);
@@ -517,7 +519,7 @@ export function useClipboard(deps: ClipboardDeps) {
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
-  }, [isReadOnly, editingId, pasteRef, addMissingRef, importSvgRef]);
+  }, [isReadOnly, editingId, pasteRef, importSvgRef]);
 
   // Copied ELEMENTS pasted while a label on the canvas is open for typing. The
   // clipboard carries them as JSON text, and every label editor pastes plain
@@ -540,14 +542,12 @@ export function useClipboard(deps: ClipboardDeps) {
       e.preventDefault();
       e.stopPropagation();
       setEditingId(null);
-      if (elements) {
-        addMissingRef.current?.(parseComponentsPayload(text));
-        pasteRef.current.pasteFromClipboard(elements);
-      } else if (inAppCopy !== null) pasteRef.current.pasteInAppCopy(inAppCopy);
+      if (elements) pasteRef.current.pasteFromClipboard(elements, parseComponentsPayload(text));
+      else if (inAppCopy !== null) pasteRef.current.pasteInAppCopy(inAppCopy);
     };
     document.addEventListener('paste', onPasteIntoLabel, true);
     return () => document.removeEventListener('paste', onPasteIntoLabel, true);
-  }, [isReadOnly, editingId, setEditingId, pasteRef, addMissingRef]);
+  }, [isReadOnly, editingId, setEditingId, pasteRef]);
 
   // `hasClipboard` backs the canvas menu's Paste row (docs/specs/008-canvas/canvas-and-palette.md): the row is
   // always THERE — a menu that changes shape with invisible state is a menu
