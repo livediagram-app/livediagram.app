@@ -14,6 +14,7 @@ import {
 import { track } from '@/lib/telemetry';
 import { sanitizeFilename } from '@liveworkspace/model-core/file-name';
 import { downloadBlob } from '@liveworkspace/workbench/lib/download-blob';
+import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import type { SheetController } from './sheet-controller';
 
 // The file Download CSV saves: made safe for a spreadsheet to open (no field runs as a formula, sheet.md "CSV").
@@ -24,6 +25,18 @@ export function downloadSheetCsv(wb: Workbook, sheet: Sheet): void {
 }
 
 export const CSV_TRUNCATED = 'Imported the first 10,000 rows and 200 columns';
+export const CSV_EMPTY = 'That file has nothing to import.';
+
+// Big enough for any CSV a sheet can hold (10,000 rows by 200 columns of short values). A larger file is refused before
+// it is read, however it came (picked, dropped on the Import dialog or on the canvas): read whole, it held the tab.
+export const SHEET_CSV_BYTES_MAX = 8 * 1024 * 1024;
+
+// What a file past the cap is told, or null for one a sheet may read.
+export function csvFileRefusal(file: Pick<File, 'name' | 'size'>): string | null {
+  return file.size > SHEET_CSV_BYTES_MAX
+    ? `${toastName(file.name) ?? 'That file'} is too large for a sheet`
+    : null;
+}
 
 // A CSV file's text as the writes that put it in a sheet from `at`, each value read as typed (null for no rows).
 export function csvWrites(
@@ -53,7 +66,7 @@ export function importCsvText(c: SheetController, text: string, mode: 'replace' 
   const g = c.selectionNow().ranges[c.selectionNow().ranges.length - 1]!;
   const at = mode === 'replace' ? { r: 0, c: 0 } : { r: g.r1, c: g.c1 };
   const made = csvWrites(c.workbook, c.sheet.id, at, text);
-  if (!made) return;
+  if (!made) return c.toast(CSV_EMPTY);
   const all: GridRange = {
     r1: 0,
     c1: 0,
