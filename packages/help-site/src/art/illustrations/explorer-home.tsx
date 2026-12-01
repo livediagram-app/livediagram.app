@@ -1,194 +1,226 @@
-// Explorer Home illustration (each product's liveworkspace/docs/specs/017-help/help-centre.md): Recent's timeline, and the
-// rail with Most Used and Shared With You Recently. Drawn from the real labels in the shared Explorer's HomePane. Composed from the shared
-// primitives, so the house style holds. A product names its own recent items.
+// Explorer Home illustration (each product's liveworkspace/docs/specs/017-help/help-centre.md): the dashboard, with
+// Continue and Pinned across the top, Recent in the main column and Inbox, Live Now and Most Used in the side column.
+// Drawn from the real labels in the shared Explorer's HomeDashboard. Composed from the shared primitives, so the house
+// style holds. A product names its own items.
 
 import { appSamples } from '../app-samples';
 import { Label, Scene } from '../primitives';
 
 // --- Local parts -------------------------------------------------------------
 
-/** The white Explorer pane every scene here sits in. */
-function Pane({ x = 16, y = 12, w = 388, h }: { x?: number; y?: number; w?: number; h: number }) {
+/** One dashboard panel: a white card with its heading. */
+function Panel({
+  x,
+  y,
+  w,
+  h,
+  title,
+  aside,
+  dot = false,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  title: string;
+  aside?: string;
+  /** Live Now's red dot before the title. */
+  dot?: boolean;
+}) {
   return (
-    <rect
-      x={x}
-      y={y}
-      width={w}
-      height={h}
-      rx={10}
-      className="fill-white stroke-slate-200"
-      strokeWidth={0.75}
-    />
+    <g>
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={8}
+        className="fill-white stroke-slate-200"
+        strokeWidth={0.75}
+      />
+      {dot ? <circle cx={x + 11} cy={y + 11} r={2.5} className="fill-red-500" /> : null}
+      <Label x={x + (dot ? 17 : 8)} y={y + 14} size={9} weight={700} tone="strong">
+        {title}
+      </Label>
+      {aside ? (
+        <Label x={x + w - 8} y={y + 14} size={7.5} weight={600} tone="accent" anchor="end">
+          {aside}
+        </Label>
+      ) : null}
+    </g>
   );
 }
 
-/** Home (HomePane): Recent as a timeline on the left, newest first under a heading per day, each row led by its time
- *  and a mark (a spark for one made, a ring for one opened); the rail on the right with Most Used (ranked rows, each
- *  with its 14-day day chart and its opens) and Shared With You Recently. */
+/** An item's preview: a soft frame with two lines inside, the item's drawing standing in. */
+function Preview({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+  return (
+    <g>
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={4}
+        className="fill-slate-50 stroke-slate-200"
+        strokeWidth={0.75}
+      />
+      <rect
+        x={x + w * 0.2}
+        y={y + h * 0.35}
+        width={w * 0.6}
+        height={2}
+        rx={1}
+        className="fill-slate-200"
+      />
+      <rect
+        x={x + w * 0.2}
+        y={y + h * 0.55}
+        width={w * 0.4}
+        height={2}
+        rx={1}
+        className="fill-slate-200"
+      />
+    </g>
+  );
+}
+
+/** Plain names that fit any app, after its own samples run out. */
+const EXTRA = [
+  'Kick-off',
+  'Budget',
+  'Hiring',
+  'Q3 Goals',
+  'Weekly Sync',
+  'Vendors',
+  'Offsite',
+  'Pricing',
+];
+
+/** Home's dashboard (HomeDashboard): Continue (the item last opened or made, its preview large, Continue under its
+ *  name) and Pinned (six places, three by two, one still empty and dashed) across the top; under them Recent's cards
+ *  in the main column, and the side column's Inbox, Live Now (a red dot, who edited) and Most Used (ranked rows,
+ *  each with its 14-day chart). */
 export function HomeOverview({ recent }: { recent?: readonly string[] }) {
   const { work } = appSamples();
-  const names = recent ?? work.slice(4, 8);
-  const rows: { day?: string; time: string; name: string; made: boolean; line: string }[] = [
-    {
-      day: 'Today',
-      time: '09:42',
-      name: names[0] ?? 'Roadmap',
-      made: true,
-      line: 'Made · My Work',
-    },
-    { time: '08:15', name: names[1] ?? 'Launch', made: false, line: 'Opened · Marketing' },
-    {
-      day: 'Yesterday',
-      time: '16:30',
-      name: names[2] ?? 'Pricing',
-      made: false,
-      line: 'Opened · My Work',
-    },
-    { time: '11:05', name: names[3] ?? 'Handover', made: false, line: 'Opened · Product' },
-  ];
-  const used = work.slice(0, 4);
+  // Each item shows once on Home, so every place draws its own: the app's sample names, then plain ones, no repeats.
+  const pool = [...new Set([...(recent ?? []), ...work.slice(4), ...work.slice(0, 4), ...EXTRA])];
+  const current = pool[0] ?? 'Roadmap';
+  const cards = pool.slice(1, 7);
+  const pins = pool.slice(7, 12);
+  const liveName = pool[12] ?? 'Launch';
+  const used = pool.slice(13, 16);
+  const short = (name: string, max: number) =>
+    name.length > max ? `${name.slice(0, max - 1)}…` : name;
   // Each Most Used row's 14 days, 0 to 3 opens a day: a fixed pattern, so the drawing never changes between builds.
   const days = [
     [0, 1, 2, 0, 3, 2, 1, 3, 2, 3, 1, 2, 3, 3],
     [1, 0, 0, 2, 1, 0, 2, 1, 0, 1, 2, 0, 1, 2],
     [0, 0, 1, 0, 0, 1, 0, 2, 1, 0, 0, 1, 1, 0],
-    [0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1],
   ];
-  const opens = [31, 14, 8, 5];
-  const left = 32;
-  const rail = 248;
-  let y = 54;
+  const main = { x: 16, w: 252 };
+  const side = { x: 276, w: 128 };
   return (
     <Scene w={420} h={298} bg="plain">
-      <Pane h={274} />
-      {/* Recent, the timeline. */}
-      <Label x={left} y={34} size={12} weight={700} tone="strong">
-        Recent
+      {/* Continue. */}
+      <Panel x={main.x} y={12} w={main.w} h={104} title="Continue" />
+      <Preview x={main.x + 8} y={35} w={112} h={73} />
+      <Label x={main.x + 130} y={50} size={7.5} tone="muted">
+        Opened 8 min ago
       </Label>
-      <Label x={228} y={34} size={10} weight={600} tone="accent" anchor="end">
-        See More
+      <Label x={main.x + 130} y={64} size={11} weight={700} tone="strong">
+        {current}
       </Label>
-      <line
-        x1={left + 37}
-        y1={62}
-        x2={left + 37}
-        y2={262}
-        className="stroke-slate-200"
-        strokeWidth={1}
-      />
-      {rows.map((row) => {
-        const parts = [];
-        if (row.day) {
-          // A day after the first gets room above its heading, off the row before it.
-          if (y > 54) y += 10;
-          parts.push(
-            <Label key={`${row.time}-day`} x={left} y={y} size={10} weight={700} tone="muted">
-              {row.day}
-            </Label>,
-          );
-          y += 16;
-        }
-        const cy = y + 10;
-        parts.push(
-          <g key={row.time}>
-            <Label x={left} y={cy + 3} size={9} tone="muted">
-              {row.time}
+      <Label x={main.x + 130} y={77} size={8} tone="muted">
+        Design Team
+      </Label>
+      <rect x={main.x + 130} y={86} width={52} height={16} rx={5} className="fill-brand-600" />
+      <Label x={main.x + 156} y={97} size={8} weight={700} tone="onAccent" anchor="middle">
+        Continue
+      </Label>
+      {/* Pinned: five used, one dashed place. */}
+      <Panel x={side.x} y={12} w={side.w} h={104} title="Pinned" aside="5 of 6" />
+      {Array.from({ length: 6 }, (_, i) => {
+        const px = side.x + 8 + (i % 3) * 38;
+        const py = 35 + Math.floor(i / 3) * 39;
+        const name = pins[i];
+        return name ? (
+          <g key={i}>
+            <Preview x={px} y={py} w={36} h={24} />
+            <Label x={px + 1} y={py + 32} size={6} weight={600} tone="body">
+              {short(name, 9)}
             </Label>
-            {row.made ? (
-              <path
-                d={`M${left + 37} ${cy - 5} L${left + 38.6} ${cy - 1.6} L${left + 42} ${cy} L${left + 38.6} ${cy + 1.6} L${left + 37} ${cy + 5} L${left + 35.4} ${cy + 1.6} L${left + 32} ${cy} L${left + 35.4} ${cy - 1.6} Z`}
-                className="fill-brand-600"
-              />
-            ) : (
-              <circle
-                cx={left + 37}
-                cy={cy}
-                r={3.5}
-                className="fill-white stroke-slate-400"
-                strokeWidth={1.25}
-              />
-            )}
-            <rect
-              x={left + 48}
-              y={y}
-              width={28}
-              height={20}
-              rx={3}
-              className="fill-slate-100 stroke-slate-200"
-              strokeWidth={0.75}
-            />
-            <Label x={left + 82} y={cy - 1} size={10} weight={600} tone="body">
-              {row.name}
-            </Label>
-            <Label x={left + 82} y={cy + 10} size={8.5} tone="muted">
-              {row.line}
-            </Label>
-          </g>,
+          </g>
+        ) : (
+          <rect
+            key={i}
+            x={px}
+            y={py}
+            width={36}
+            height={31}
+            rx={4}
+            className="fill-none stroke-slate-300"
+            strokeWidth={0.75}
+            strokeDasharray="2 2"
+          />
         );
-        y += 30;
-        return parts;
       })}
-      {/* The rail: Most Used, then Shared With You Recently. */}
-      <rect
-        x={rail - 8}
-        y={22}
-        width={156}
-        height={240}
-        rx={8}
-        className="fill-slate-50 stroke-slate-200"
-        strokeWidth={0.75}
-      />
-      <Label x={rail} y={40} size={11} weight={700} tone="strong">
-        Most Used
+      {/* The main column: Recent's cards. */}
+      <Panel x={main.x} y={124} w={main.w} h={162} title="Recent" aside="See All" />
+      {cards.map((name, i) => {
+        const cx = main.x + 8 + (i % 3) * 80;
+        const cy = 151 + Math.floor(i / 3) * 67;
+        return (
+          <g key={`${name}-${i}`}>
+            <Preview x={cx} y={cy} w={76} h={38} />
+            <Label x={cx + 2} y={cy + 48} size={7.5} weight={600} tone="body">
+              {short(name, 16)}
+            </Label>
+            <Label x={cx + 2} y={cy + 57} size={6.5} tone="muted">
+              {['Opened 1 hour ago', 'Opened 3 hours ago', 'Made yesterday'][i % 3]}
+            </Label>
+          </g>
+        );
+      })}
+      {/* The side column: Inbox, Live Now, Most Used. */}
+      <Panel x={side.x} y={124} w={side.w} h={42} title="Inbox" aside="2 new" />
+      <circle cx={side.x + 13} cy={152} r={4.5} className="fill-brand-200" />
+      <Label x={side.x + 22} y={155} size={7} tone="body">
+        Priya mentioned you
       </Label>
+      <Panel x={side.x} y={172} w={side.w} h={48} title="Live Now" dot />
+      <Label x={side.x + 8} y={200} size={7.5} weight={600} tone="body">
+        {short(liveName, 20)}
+      </Label>
+      <Label x={side.x + 8} y={210} size={6.5} tone="muted">
+        Sam edited 2 min ago
+      </Label>
+      <Panel x={side.x} y={226} w={side.w} h={60} title="Most Used" />
       {used.map((name, i) => {
-        const ry = 52 + i * 30;
+        const ry = 252 + i * 12;
         return (
           <g key={name}>
-            <Label x={rail} y={ry + 10} size={9} weight={700} tone="muted">
+            <Label x={side.x + 8} y={ry + 3} size={6.5} weight={700} tone="muted">
               {i + 1}
             </Label>
-            <Label x={rail + 12} y={ry + 9} size={10} weight={600} tone="body">
-              {name}
+            <Label x={side.x + 16} y={ry + 3} size={6.5} weight={600} tone="body">
+              {short(name, 10)}
             </Label>
             {(days[i] ?? []).map((n, d) => (
               <rect
                 key={d}
-                x={rail + 12 + d * 5.5}
-                y={ry + 15}
-                width={4.5}
-                height={4.5}
-                rx={1}
+                x={side.x + 64 + d * 4}
+                y={ry - 1}
+                width={3}
+                height={3}
+                rx={0.75}
                 className={
                   ['fill-slate-200', 'fill-brand-200', 'fill-brand-400', 'fill-brand-600'][n]
                 }
               />
             ))}
-            <Label x={rail + 142} y={ry + 20} size={8.5} tone="muted" anchor="end">
-              {`${opens[i]} opens`}
-            </Label>
           </g>
         );
       })}
-      <Label x={rail} y={186} size={11} weight={700} tone="strong">
-        Shared With You Recently
-      </Label>
-      {['Pricing', 'Workshop'].map((name, i) => (
-        <g key={name}>
-          <rect
-            x={rail}
-            y={198 + i * 28}
-            width={24}
-            height={18}
-            rx={3}
-            className="fill-white stroke-slate-200"
-            strokeWidth={0.75}
-          />
-          <Label x={rail + 30} y={211 + i * 28} size={10} weight={600} tone="body">
-            {name}
-          </Label>
-        </g>
-      ))}
     </Scene>
   );
 }
