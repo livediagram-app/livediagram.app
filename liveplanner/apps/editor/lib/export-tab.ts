@@ -175,7 +175,7 @@ export async function renderTabToCanvas(
   const labels = arrowLabelPass(tab.elements, {
     fontFamilyOf: (a) => arrowLabelFontStack(a, tab.font, tab.finish),
   });
-  const bounds = contentBounds(els, labels);
+  const bounds = contentBounds(els, labels, tab.elements);
   const pad = EXPORT_PADDING;
   const draw = bounds;
   // 2x for crisp output, lowered so no side passes the largest canvas every browser draws.
@@ -369,7 +369,7 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
     layerOpacity < 1
       ? `<g opacity="${r2(layerOpacity)}">${inner.join('\n')}</g>`
       : inner.join('\n');
-  const bounds = contentBounds(els, labels);
+  const bounds = contentBounds(els, labels, tab.elements);
   const pad = EXPORT_PADDING;
   const draw = bounds;
   const vbX = draw.x - pad;

@@ -64,7 +64,7 @@ Templates whose scaffold stays put while their content moves ship with **pre-ass
 
 ## Exports and snapshots
 
-- **Image / PDF / SVG export** ([Canvas and palette](../008-canvas/canvas-and-palette.md)'s export dialog) skips hidden layers: render loops _and_ content bounds. There is no option to include them (what you see is what you export).
+- **Image / PDF / SVG export** ([Canvas and palette](../008-canvas/canvas-and-palette.md)'s export dialog) skips hidden layers: render loops _and_ content bounds. A visible arrow pinned to an element on a hidden layer is measured where it is drawn (its route found among the whole tab), so the picture never stretches toward the canvas origin. There is no option to include them (what you see is what you export).
 - **Exports stack like the canvas.** Every export (SVG, PNG / PDF, snapshots, thumbnails, the MCP preview) paints each band in the same order the canvas does: stacks first, then everything else in array order, **arrows interleaved with boxes**. So an arrow sent behind a box on the canvas stays behind it in an export.
 - **Markdown export** skips hidden layers, as every other export does: its elements and its connections, an arrow pinned to a hidden element included.
 - Server-rendered SVG snapshots ([Document previews](document-snapshots.md) thumbnails / [Live image share link](../013-workspace/live-image-share.md) live image) skip hidden layers too, via the shared renderer.

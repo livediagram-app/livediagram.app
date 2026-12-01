@@ -69,7 +69,10 @@ is hidden never silently refuses every create.
 ## Exports and snapshots
 
 - Image, PDF and SVG exports skip hidden layers, in the render loop and the content bounds, unless the export's
-  Hidden layers row includes them.
+  Hidden layers row includes them. An arrow on a shown layer pinned to an element on a hidden one is still drawn to
+  where that element is, and the bounds reach that end (never the canvas origin).
+- The **Markdown export** skips hidden layers too: their elements, their Plan boards and cards, and every arrow pinned
+  to a hidden element.
 - Every export (SVG, PNG and PDF, snapshots, thumbnails, the MCP preview) paints the bands in the canvas's order.
 - Server-rendered snapshots ([Project SVG snapshots](project-snapshots.md),
   [Live image share link](../013-workspace/live-image-share.md)) skip hidden layers too, through the shared renderer.
