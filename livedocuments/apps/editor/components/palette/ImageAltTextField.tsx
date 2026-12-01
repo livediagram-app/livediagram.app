@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { cleanImageAlt, IMAGE_ALT_MAX } from '@livedocuments/document';
 import { TextArea } from '@livedocuments/ui';
@@ -89,6 +90,7 @@ export function ImageAltTextField({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'Enter') {
       // One line: Enter writes, Shift+Enter never breaks the line.
       e.preventDefault();

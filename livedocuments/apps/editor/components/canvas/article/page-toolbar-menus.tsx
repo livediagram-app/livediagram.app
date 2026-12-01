@@ -4,6 +4,7 @@
 // toolbar"): Style, Align, Insert, the frame the colours open in, the link field, and the toolbar's
 // divider and button. Each menu opens under its button, keeps the writing's caret (buttons never take
 // focus; the link field does and hands it back), and closes on a choice, Escape or an outside press.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDownIcon, Tooltip, useClickOutside, useEscape, Portal } from '@livedocuments/ui';
 import { keyLabel } from '@liveworkspace/workbench/lib/key-label';
@@ -135,6 +136,7 @@ export function LinkField({
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) return;
           if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();

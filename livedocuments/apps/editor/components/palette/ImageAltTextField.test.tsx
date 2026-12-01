@@ -131,3 +131,18 @@ describe('ImageAltTextField', () => {
     expect(screen.getByText('Not described yet')).toBeTruthy();
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('ImageAltTextField and an input method', () => {
+  it('leaves Enter and Escape to an input method that is composing a word', () => {
+    const onCommit = vi.fn();
+    render(<ImageAltTextField value="photo.jpg" onCommit={onCommit} />);
+    fireEvent.change(field(), { target: { value: 'あかいじてんしゃ' } });
+    fireEvent.keyDown(field(), { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field(), { key: 'Enter', keyCode: 229 });
+    fireEvent.keyDown(field(), { key: 'Escape', isComposing: true });
+    fireEvent.keyDown(field(), { key: 'Escape', keyCode: 229 });
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(field().value).toBe('あかいじてんしゃ');
+  });
+});

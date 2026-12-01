@@ -4,6 +4,7 @@
 // blueprint "Presentation and UX"): the bar's card with only its Find field, which takes the keyboard at once. Keys
 // typed straight after Cmd/Ctrl+F are then the query, as they will be in the bar; without it they reached the canvas,
 // where the first letter replaced a selected element's label (type-to-edit) and Delete deleted it.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useLayoutEffect, useRef } from 'react';
 import { FIND_QUERY_MAX } from '@/lib/find/find-text';
 import type { FindView } from '@/hooks/editor/useFindReplace';
@@ -56,6 +57,7 @@ export function FindBarLoading({ find }: { find: FindView }) {
           if (e.key !== 'Escape') return;
           e.preventDefault();
           e.stopPropagation();
+          if (isComposingKey(e)) return;
           closing = true;
           find.close();
         }}

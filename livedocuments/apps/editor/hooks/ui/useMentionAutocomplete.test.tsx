@@ -83,6 +83,20 @@ describe('mentions in the composer', () => {
     ]);
   });
 
+  // docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+  it('leaves Enter and Escape to an input method that is composing a word, list open or not', () => {
+    const { field, type, onSubmit } = setup();
+    type('@pri');
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Escape', keyCode: 229 });
+    expect(field.value).toBe('@pri');
+    expect(screen.getByRole('option', { name: /Priya Kaur/ })).toBeTruthy();
+    type('ぷりや');
+    fireEvent.keyDown(field, { key: 'Enter', metaKey: true, isComposing: true });
+    fireEvent.keyDown(field, { key: 'Enter', metaKey: true, keyCode: 229 });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('keeps the arrow-key highlight through the key release that follows it', () => {
     // The real browser order: keydown moves the highlight, keyup re-reads the
     // caret. The keyup used to reset the highlight to the first row.
