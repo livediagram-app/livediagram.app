@@ -110,6 +110,12 @@ describe('VotePanel dots left', () => {
     expect(screen.getByText('Everyone here has voted')).toBeTruthy();
   });
 
+  // docs/specs/012-collaboration/session-tools.md "Who runs a vote": only the host ends it, no facilitator besides.
+  it('tells a non-host that only the person who started the vote can end it', () => {
+    panel(false, true);
+    expect(screen.getByText('Only the person who started this vote can end it.')).toBeTruthy();
+  });
+
   it('still counts people who have not started first', () => {
     panel(false, true, casting, 3);
     expect(screen.getByText('2 people haven’t voted yet')).toBeTruthy();

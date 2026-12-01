@@ -96,6 +96,17 @@ describe('splitPresenceFrame', () => {
     info.mockRestore();
   });
 
+  // A status the api took is up to 80 code points, so emoji in it arrive whole; a long name is cut, never through one.
+  it('keeps an emoji status whole and cuts a name without splitting an emoji', () => {
+    const status = 'a' + '🎨'.repeat(79);
+    const [entry] = splitPresenceFrame({
+      participants: [],
+      agents: [agent({ status, name: 'x'.repeat(119) + '😀' })],
+    }).agents;
+    expect(entry!.status).toBe(status);
+    expect(entry!.name).toBe('x'.repeat(119));
+  });
+
   it('ignores an agents field that is not a list', () => {
     expect(splitPresenceFrame({ participants: [], agents: 'x' }).agents).toEqual([]);
   });

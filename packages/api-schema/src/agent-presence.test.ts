@@ -5,6 +5,7 @@ import {
   AGENT_PRESENCE_MIN_TTL_MS,
   AGENT_PRESENCE_STATUS_MAX,
   AGENT_PRESENCE_TTL_MS,
+  cutAgentStatus,
   parseAgentPresenceRequest,
 } from './agent-presence';
 
@@ -59,5 +60,20 @@ describe('parseAgentPresenceRequest', () => {
     expect(ok({ ttl: AGENT_PRESENCE_MIN_TTL_MS })).toMatchObject({ ok: true });
     for (const body of [null, [], 'x'])
       expect(ok(body)).toEqual({ ok: false, code: 'invalid_body' });
+  });
+});
+
+describe('cutAgentStatus', () => {
+  it('keeps a status the api took whole, emoji and all', () => {
+    const status = 'Reviewing ' + '🎨'.repeat(AGENT_PRESENCE_STATUS_MAX - 10);
+    expect(ok({ status })).toMatchObject({ ok: true });
+    expect(cutAgentStatus(status)).toBe(status);
+  });
+
+  it('cuts a longer one to the cap in code points, never through an emoji', () => {
+    expect(cutAgentStatus('x'.repeat(200))).toBe('x'.repeat(AGENT_PRESENCE_STATUS_MAX));
+    const cut = cutAgentStatus('a' + '😀'.repeat(AGENT_PRESENCE_STATUS_MAX));
+    expect([...cut]).toHaveLength(AGENT_PRESENCE_STATUS_MAX);
+    expect(cut.endsWith('😀')).toBe(true);
   });
 });
