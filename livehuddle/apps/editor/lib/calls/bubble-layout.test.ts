@@ -158,6 +158,45 @@ describe('layoutBubbles in a narrow view', () => {
   });
 });
 
+// "Bubble size and place": clear of the top chrome (Work Tracker 1558 follow-up).
+describe('layoutBubbles under the top chrome', () => {
+  const view = { left: 0, width: 2000, top: 100 };
+  const under = (id: string, x: number, bottom: number): BubbleBox => ({
+    ...box(id, x, bottom),
+    below: bottom + 120,
+  });
+
+  it('flips a bubble with no room above the head under its person, its tail up', () => {
+    const { rects, dy, flipped } = layoutBubbles(
+      [under('a', 0, 150), under('b', 600, 400)],
+      [],
+      view,
+    );
+    // a's top would be 82.5, above the line at 100: its top goes to `below` (270).
+    expect(rects[0]!.top).toBe(270);
+    expect(dy.get('a')).toBe(270 - (150 - H));
+    expect(flipped.get('a')).toBe(true);
+    // b has room: where it was.
+    expect(rects[1]!.bottom).toBe(400);
+    expect(dy.has('b')).toBe(false);
+    expect(flipped.has('b')).toBe(false);
+  });
+
+  it('keeps a bubble whose top just meets the line, never flips without a top or a below', () => {
+    expect(layoutBubbles([under('a', 0, 100 + H)], [], view).flipped.size).toBe(0);
+    expect(layoutBubbles([under('a', 0, 150)], [], { left: 0, width: 2000 }).flipped.size).toBe(0);
+    expect(layoutBubbles([box('a', 0, 150)], [], view).flipped.size).toBe(0);
+  });
+
+  it('stacks a wrapped row downwards when flipped, without a tail', () => {
+    const narrow = { left: 0, width: 200, top: 100 };
+    const { rects, flipped } = layoutBubbles([under('a', 0, 150), under('b', 20, 150)], [], narrow);
+    expectApart(rects);
+    expect(Math.min(...rects.map((r) => r.top))).toBe(270);
+    expect([...flipped.values()].sort()).toEqual([false, true]);
+  });
+});
+
 // "Near the edge, a row stays inside the view" (#503).
 describe('layoutBubbles near the edge of the view', () => {
   const view = { left: 0, width: 800 };

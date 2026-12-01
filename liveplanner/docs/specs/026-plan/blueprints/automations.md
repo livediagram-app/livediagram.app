@@ -1354,6 +1354,9 @@ Derived from the spec's "The rule builder on a phone", the screen's phone bullet
 dialog's `!useMediaQuery('(min-width: 640px)')`, as before; nothing below changes a desktop.
 
 - `ScreenTabs`: on a phone the bar is `h-12 items-stretch`, each tab `flex items-center` (44 px of it a target).
+  On a wide screen the bar is `items-stretch` too, the tab list `items-end` within it, and the meter's box
+  (`data-automations-meter-box`) a bare `flex items-center` stretched to the bar's height, so the meter, its label
+  and Refresh sit in the bar's vertical middle (Work Tracker 1563).
 - `RuleFilters.tsx` (out of `RulesList`): the desktop row, the search at `SearchInput`'s `size="row"` (32 px, 13 px
   text, level with the `h-8` selects); its trigger options are `kinds`, which `RulesList` takes from
   `filterTriggerKinds(githubEnabled, used)` (trigger-groups.ts: GitHub's kinds only where the deployment has the App,

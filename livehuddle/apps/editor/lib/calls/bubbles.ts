@@ -25,7 +25,16 @@ export type SeenInput = {
   heard: ReadonlySet<string>;
   // Every other walker's feet on this tab.
   walkers: ReadonlyMap<string, Point>;
-  peers: ReadonlyMap<string, { video?: CallTrackLocator | null; screen?: CallTrackLocator | null }>;
+  // A starting feed (no locator yet) is picked as a locator would be, so its starting bubble takes its place in the caps.
+  peers: ReadonlyMap<
+    string,
+    {
+      video?: CallTrackLocator | null;
+      screen?: CallTrackLocator | null;
+      videoStarting?: boolean;
+      screenStarting?: boolean;
+    }
+  >;
   // Null while the canvas has not been measured: nothing counts as off screen.
   view: ViewRect | null;
   // The page is visible (`document.visibilityState`).
@@ -42,6 +51,11 @@ export type SeenInput = {
 type Seen = { video: readonly string[]; screen: readonly string[]; small?: boolean };
 
 const NONE: Seen = { video: [], screen: [] };
+
+type SeenPeer = SeenInput['peers'] extends ReadonlyMap<string, infer P> ? P : never;
+// A feed to receive, or one starting that will be.
+const offers = (peer: SeenPeer | undefined, media: 'video' | 'screen'): boolean =>
+  !!peer && (!!peer[media] || (media === 'video' ? !!peer.videoStarting : !!peer.screenStarting));
 
 export function onView(at: Point, view: ViewRect | null): boolean {
   if (!view) return true;
@@ -67,7 +81,7 @@ function miniViewSeen(input: SeenInput, self: Point): Seen {
   const near: { id: string; d: number }[] = [];
   for (const id of input.heard) {
     const at = input.walkers.get(id);
-    if (at && input.peers.get(id)?.video) near.push({ id, d: distance(self, at) });
+    if (at && offers(input.peers.get(id), 'video')) near.push({ id, d: distance(self, at) });
   }
   near.sort(byDistance);
   return { video: near.slice(0, MAX_MINI_VIEW_VIDEOS).map((n) => n.id), screen: [], small: true };
@@ -84,7 +98,7 @@ export function pickSeen(input: SeenInput): Seen {
     let kept: string | null = null;
     for (const id of heard) {
       const at = walkers.get(id);
-      if (!at || !peers.get(id)?.[media]) continue;
+      if (!at || !offers(peers.get(id), media)) continue;
       if (maximised?.id === id && maximised.media === media) {
         kept = id;
         continue;

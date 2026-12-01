@@ -11,7 +11,11 @@ import { isFlagged, type Item, type SessionKindId, type SessionOutcome } from '@
 import { SESSION_KINDS, type SessionDecision } from '@liveplanner/project';
 import { lucideUndo2 } from '@liveworkspace/icons/lucide';
 import { Tooltip, lucideGlyph } from '@liveplanner/ui';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { FillActionButton } from './FillActionButton';
+import { SessionBarTools } from './SessionBarTools';
+import { BAR_SHELL, PHONE_HIDDEN, compact, secondary } from './session-bar-styles';
+import { useClaimSessionBarTools } from './session-bar-tools';
 import { OUTCOME_LOOKS } from './session-kinds';
 import type { SessionTimebox } from './useSessionTimebox';
 
@@ -26,17 +30,12 @@ const UndoIcon = lucideGlyph(lucideUndo2, 14);
 // Undo Last's chip: the latest decision named ("Closed BUG-33"), and what pressing it does.
 export type SessionUndoLast = { label: string; onUndo: () => void };
 
-export const BAR_SHELL =
-  'flex min-h-16 flex-wrap items-center gap-2 border-t max-sm:gap-x-2 max-sm:gap-y-1.5 max-sm:py-2.5 border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6 xl:pr-[20rem] dark:border-slate-800 dark:bg-slate-900/95';
-export const secondary =
-  'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
-// On a phone the other outcomes are square icon buttons (their names read to a screen reader), so they and the fill
-// button share one row and the card keeps the screen.
-export const compact = `${secondary} shrink-0 max-sm:w-10 max-sm:justify-center max-sm:px-0`;
-export const PHONE_HIDDEN = 'max-sm:sr-only';
+export { BAR_SHELL, PHONE_HIDDEN, compact, secondary } from './session-bar-styles';
 
 // Undo Last (docs/specs/026-plan/session-tabs.md "Undo"): the latest decision named ("Closed BUG-33") with Undo, in the
-// action bar and on Session Complete; a round icon button on a phone.
+// action bar and on Session Complete; a round icon button on a phone. Its spans are text-optical-line, not
+// text-optical-centre: the label truncates, and a box trimmed to its cap band would clip its ascenders and
+// descenders, where the line's padding keeps them inside it.
 export function UndoLastChip({ last }: { last: SessionUndoLast }) {
   return (
     <Tooltip label={`Undo ${last.label} (U)`}>
@@ -49,9 +48,9 @@ export function UndoLastChip({ last }: { last: SessionUndoLast }) {
         className="inline-flex h-8 max-w-[14rem] shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-slate-100 pl-2.5 pr-3 text-[12px] text-slate-700 transition-colors hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 max-sm:size-10 max-sm:justify-center max-sm:p-0 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
       >
         <UndoIcon aria-hidden className="shrink-0" />
-        <span className={`truncate text-optical-centre ${PHONE_HIDDEN}`}>{last.label}</span>
+        <span className={`min-w-0 truncate text-optical-line ${PHONE_HIDDEN}`}>{last.label}</span>
         <span
-          className={`shrink-0 font-semibold text-brand-700 text-optical-centre dark:text-brand-300 ${PHONE_HIDDEN}`}
+          className={`shrink-0 font-semibold text-brand-700 text-optical-line dark:text-brand-300 ${PHONE_HIDDEN}`}
         >
           Undo
         </span>
@@ -103,6 +102,10 @@ export function SessionActionBar({
   onUndo: () => void;
 }) {
   const shell = BAR_SHELL;
+  // AI and Style leave the cluster for the bar while it is on screen ("The action bar"); a phone puts them on the
+  // "Moves to" line.
+  useClaimSessionBarTools();
+  const phone = useIsMobileViewport();
   if (decision) {
     const look = OUTCOME_LOOKS[decision.outcome];
     return (
@@ -128,15 +131,17 @@ export function SessionActionBar({
             Undo Outcome
           </button>
         ) : null}
+        <SessionBarTools />
       </div>
     );
   }
   if (!runs) {
     return (
-      <div className={shell} role="status">
-        <span className="text-[13px] text-slate-600 dark:text-slate-300">
+      <div className={shell}>
+        <span role="status" className="min-w-0 text-[13px] text-slate-600 dark:text-slate-300">
           {holderName ? `${holderName} is running this session` : 'Nobody is running this session'}
         </span>
+        <SessionBarTools />
       </div>
     );
   }
@@ -169,24 +174,29 @@ export function SessionActionBar({
         );
       })}
       {extra}
-      <span className="min-w-0 flex-1 truncate px-2 text-[13px] text-slate-500 max-sm:basis-full max-sm:order-first max-sm:px-0 max-sm:text-[12px] dark:text-slate-400">
-        {targetName ? (
-          <>
-            {closes ? `${completes.label} moves to` : 'Moves to'}{' '}
-            <strong className="font-semibold text-slate-800 dark:text-slate-100">
-              {targetName}
-            </strong>
-          </>
-        ) : (
-          <>
-            Stays in{' '}
-            <strong className="font-semibold text-slate-800 dark:text-slate-100">
-              {statusName}
-            </strong>
-            {kind.stays ? null : ': no open stage comes after it'}
-          </>
-        )}
-      </span>
+      {/* The "Moves to" line: between the outcomes and the fill button, or a row of its own above them on a phone,
+          ending there in the tab's tools. */}
+      <div className="flex min-w-0 flex-1 items-center gap-2 max-sm:order-first max-sm:basis-full">
+        <span className="min-w-0 flex-1 truncate px-2 text-[13px] text-slate-500 max-sm:px-0 max-sm:text-[12px] dark:text-slate-400">
+          {targetName ? (
+            <>
+              {closes ? `${completes.label} moves to` : 'Moves to'}{' '}
+              <strong className="font-semibold text-slate-800 dark:text-slate-100">
+                {targetName}
+              </strong>
+            </>
+          ) : (
+            <>
+              Stays in{' '}
+              <strong className="font-semibold text-slate-800 dark:text-slate-100">
+                {statusName}
+              </strong>
+              {kind.stays ? null : ': no open stage comes after it'}
+            </>
+          )}
+        </span>
+        {phone ? <SessionBarTools placement="line" /> : null}
+      </div>
       {timebox ? (
         <span
           className={`tabular-nums text-[13px] font-medium ${timebox.up ? 'text-amber-600 dark:text-amber-400' : 'text-slate-600 dark:text-slate-300'}`}
@@ -215,6 +225,7 @@ export function SessionActionBar({
         shortcut={completes.key}
         onConfirm={() => onDecide(kind.completes)}
       />
+      {phone ? null : <SessionBarTools />}
     </div>
   );
 }

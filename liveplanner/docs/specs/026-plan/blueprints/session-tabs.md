@@ -181,6 +181,18 @@ Link chips), `FeedbackStrip` (the text box, Add Feedback, the count), `FollowUpD
 composes them for `SessionPage` (the demo and feedback strips, Follow-up and its dialog, the N key, a row's presenter
 `PersonDisc` aside, a decided card's follow-up count and the Session Complete summary).
 `SessionActionBar` takes `extra` (Sprint Review's Follow-up button) and a kind that stays reads "Stays in".
+The tab's tools in the bar: `session-bar-tools.ts` is a module store (`createListeners`, read through
+`useSyncExternalStore`): `CanvasChrome` publishes on a Session tab, outside Zen, whether AI and Style are offered and
+whether AI's panel is open (`publishSessionBarTools`, notifying only on a change; the press handlers are kept beside
+it without a notify), and every action bar claims the tools while mounted (`useClaimSessionBarTools`, a count).
+While claimed, the cluster leaves out `PlanAiButton` and `LayersThemeStrip`'s Style (and never folds AI into the
+Plan strip's menu); on any Session tab it leaves out `UndoRedoClusterStrip`. `SessionBarTools` draws the two
+buttons (`compact` like Skip, `data-dock-button` on its group so a second AI press closes the panel through the
+toggle, `data-tour-id` `plan-ai` and `canvas-theme` so the style popover finds its brush) after a hairline at the
+bar's right end, or, on a phone (`useIsMobileViewport`), as 40 by 32 px icon buttons at the end of the "Moves to"
+line (`SessionBarTools placement="line"`). `BAR_CLEAR` (`xl:pr-[13rem]`) keeps the bar and the strips above it clear
+of the cluster's Zoom at `xl`. `UndoLastChip`'s spans use `text-optical-line` (padding, not a trim, so `truncate`
+keeps the label's ascenders and descenders).
 Stand-up's live in `standup/`: `StandupPage` (drawn by `SessionPage` for a Stand-up, in the shared `SessionFrame` and
 `SessionHeader`), `useStandupRun.ts` (the grouped queue, the room's person, Done, Blocked, Stage and Undo Last),
 `StandupSidebar` (a `listbox` of person `group`s, each headed by a fold button, its cards `SessionRow`s),

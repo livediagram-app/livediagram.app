@@ -6,16 +6,24 @@ import { CALL_SCREEN_TRACK_NAME, CALL_VIDEO_TRACK_NAME } from '@livehuddle/api-s
 import { CALLS_CHECK_MS, LOCATOR_RESEND_MS, type CallSignal } from './call-config';
 import type { SfuSession } from './sfu-session';
 
-/** Which of this browser's tracks the locator names: published or announced once, and on now. */
+/**
+ * Which of this browser's tracks the locator names: published or announced once, and on now. `camera` and `screen`
+ * are on and published; `cameraStarting` and `screenStarting` captured and still publishing (Work Tracker 1558).
+ */
 type TrackSlots = {
   published: boolean;
   cameraAnnounced: boolean;
   camera: boolean;
+  cameraStarting?: boolean;
   screenAnnounced: boolean;
   screen: boolean;
+  screenStarting?: boolean;
 };
 
-/** Where this browser's media is: the microphone's locator once published, the camera's and the screen's while on. */
+/**
+ * Where this browser's media is: the microphone's locator once published, the camera's and the screen's while on and
+ * published, and a starting flag while one publishes (video-and-screen-bubbles.md "The wire", Starting).
+ */
 export function trackSignalOf(
   sfu: SfuSession | null,
   token: string | null,
@@ -32,6 +40,8 @@ export function trackSignalOf(
     ...(slots.screenAnnounced
       ? { screen: slots.screen ? sfu.locator(token, CALL_SCREEN_TRACK_NAME) : null }
       : {}),
+    ...(slots.cameraStarting && !slots.camera ? { videoStarting: true as const } : {}),
+    ...(slots.screenStarting && !slots.screen ? { screenStarting: true as const } : {}),
   };
 }
 
