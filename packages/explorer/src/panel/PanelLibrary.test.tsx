@@ -82,7 +82,7 @@ describe('a space’s Library in the panel', () => {
     fireEvent.click(within(tabs).getByRole('tab', { name: /Trash/ }));
     expect(await screen.findByText('Nothing in the Trash right now')).toBeTruthy();
     // Back to the space's own place, and its New Folder.
-    fireEvent.click(screen.getByRole('button', { name: /^My Work\s*Library$/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'My Work, Library' }));
     expect(await screen.findByRole('button', { name: 'New Folder' })).toBeTruthy();
     expect(screen.queryByRole('tablist')).toBeNull();
   });
