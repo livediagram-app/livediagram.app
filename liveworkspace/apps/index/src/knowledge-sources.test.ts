@@ -279,6 +279,18 @@ describe('knowledge-likely', () => {
         },
       ],
     });
+    // A question's word in small letters finds a title with a capital outside ASCII.
+    addItem('fr', ADA, { title: 'Écoles du réseau' });
+    expect(
+      await body(
+        await post('kb', 'knowledge-likely', {
+          personId: ADA,
+          teams: [],
+          words: ['écoles'],
+          exclude: [],
+        }),
+      ),
+    ).toEqual({ items: [{ itemId: 'fr', app: 'livediagram', title: 'Écoles du réseau' }] });
     expect(
       await body(
         await post('kb', 'knowledge-likely', {

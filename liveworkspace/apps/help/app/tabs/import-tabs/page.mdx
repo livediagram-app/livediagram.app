@@ -82,6 +82,8 @@ Pick a format, then **paste or write** the content into the box and press **Impo
   - **BPMN** reads a `.bpmn` file from a process modeler (Camunda, bpmn.io, Signavio or any BPMN 2.0 tool) and draws every event, task, gateway, pool and flow where the modeler drew it. See Importing a BPMN file below.
   - **Infrastructure** draws an architecture diagram from Cloudflare `wrangler.toml`, Docker Compose (`docker-compose.yml`, `compose.yaml`), Terraform (`.tf`) and Kubernetes manifest files, several at once, and updates it from new versions later. See Drawing your infrastructure below.
 
+  Each format takes a file up to a size: 50 MB for JSON, draw.io and Visio, 64 MB for Excalidraw, 5 MB for Markdown, Mermaid and BPMN, and 1 MB for an infrastructure file. A larger file is turned away before it is read, with a message giving the limit.
+
 Each format card opens the same panel: **paste or write** the content into the box and press **Import**, or press **Import File** to pick one from disk. Either way the tab updates once it parses. **All Formats** at the top of the panel takes you back to the cards.
 
 </AppNote>

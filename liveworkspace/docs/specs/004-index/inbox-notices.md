@@ -37,7 +37,9 @@ the reader hears it once (at most one notice a page an hour). A row whose kinds 
 **A page you watch is due for review**.
 
 Each notice also names the item (and the tab, for a thread). Form responses, work the reader handed out and threads
-whose latest comment is their own never notify: the reader's own actions are never news. A row older than 24 hours
+whose latest comment is their own never notify: the reader's own actions are never news. Their assistant's ask, written
+with their token, is the one exception: it asks them, the Inbox counts it, and it notifies as **Claude asked for your
+response**. A row older than 24 hours
 never notifies (a browser opened after a week away shows the Inbox's count, not a week of notices), and neither does
 anything already in the Inbox when this browser first watches for this person.
 

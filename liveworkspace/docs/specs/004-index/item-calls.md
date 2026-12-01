@@ -202,7 +202,7 @@ to a call about Launch Plan", whose reading pane reads the call as it stands and
 ("The call has ended" after); an open editor shows it as an Inbox notice
 ([Inbox notices](./inbox-notices.md)). An invite is listed under the Inbox's **Calls** filter for a day, marked Live
 while the call is, and never counted in the Inbox's badge. Only accounts who reach the item can be invited; anyone
-else is refused before any row is written.
+else is refused before any row is written, and an invite leaves the Inbox of anyone who stops reaching the item.
 
 **Who may invite** is whoever may speak in the call: an account at Participant or above on the call's Space, who
 reaches the item (owner, Work Tracker 1458). A Viewer of the Space watches and invites no one: livehuddle shows them

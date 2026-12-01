@@ -146,10 +146,10 @@ every joined team, searched and capped there, newest saved first, beside `GET /a
 Before, it read every library whole (`GET /api/teams/:id/library` for each team, at most 1,000 documents each)
 and matched here: the index's search finds what that missed past the 1,000th. The teams' names are best-effort:
 a teams failure names a team's document by its team id, never an error. Input: optional `query`, each word found
-in the name or the folder's name (ASCII case-insensitive; a document whose name holds the query as typed still
-matches, and so now does one holding its words apart or in its folder's name), `limit`. A query with a
-non-ASCII character, which the index would fold differently, or one the index refuses (over 200 characters or
-16 words), is matched as before: the whole sweep, the name containing the query in any case. Returns a compact list:
+in the name or the folder's name (case ignored as the index ignores it, accents kept; a document whose name holds the query as typed still
+matches, and so now does one holding its words apart or in its folder's name), `limit`. A query the
+index refuses (over 200 characters or 16 words) is matched over the whole sweep instead, the name holding
+every word in any case. Returns a compact list:
 `{ id, name, updatedAt, library, url }` where `library` is `personal` or the
 team's name and `url` is the `liveknowledge.app` deep link to open it. **No image
 here**, kept lightweight so the model can scan many results cheaply, then

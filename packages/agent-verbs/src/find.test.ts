@@ -236,26 +236,34 @@ describe('searchFiles', () => {
     ]);
   });
 
-  it('matches a query the index would fold differently, or refuses, over the sweep', async () => {
-    const sweep = {
+  it('asks the index for a word outside ASCII, which ignores its case too', async () => {
+    const client = api({
+      [`/sketches?team=all&limit=5&q=${encodeURIComponent('über')}`]: {
+        sketches: [summary({ id: 'a', name: 'Über plan' })],
+      },
+      '/teams': TEAMS,
+    });
+    expect((await searchFiles(client, 'über', 5)).map((f) => f.id)).toEqual(['a']);
+    expect(client.calls).not.toContain('/teams/t1/library');
+  });
+
+  it('matches a query the index refuses over the sweep, every word in the name in any order and case', async () => {
+    const long = 'Plan ÜBER '.repeat(10).trim();
+    const refused = api({
       '/sketches': {
-        sketches: [summary({ id: 'a', name: 'Über plan' }), summary({ id: 'b', name: 'Plan' })],
+        sketches: [
+          summary({ id: 'a', name: 'Über plan' }),
+          summary({ id: 'b', name: 'Plan', savedAt: 2 }),
+        ],
       },
       '/teams': TEAMS,
       '/teams/t1/library': {
         folders: [],
-        sketches: [summary({ id: 'c', name: 'über', savedAt: 4 })],
+        sketches: [summary({ id: 'c', name: 'plan über', savedAt: 4 })],
       },
-    };
-    const accented = api(sweep);
-    expect((await searchFiles(accented, 'ÜBER', 5)).map((f) => f.id)).toEqual(['c', 'a']);
-    expect(accented.calls).not.toContain(expect.stringContaining('team=all'));
-    const long = 'plan '.repeat(20).trim();
-    const refused = api({
-      ...sweep,
-      [`/sketches?team=all&limit=5&q=${long.replace(/ /g, '+')}`]: 400,
+      [`/sketches?team=all&limit=5&q=${long.replace(/ /g, '+').replace(/Ü/g, '%C3%9C')}`]: 400,
     });
-    expect(await searchFiles(refused, long, 5)).toEqual([]);
+    expect((await searchFiles(refused, long, 5)).map((f) => f.id)).toEqual(['c', 'a']);
     expect(refused.calls).toContain('/teams/t1/library');
   });
 

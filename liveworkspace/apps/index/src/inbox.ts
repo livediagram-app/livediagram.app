@@ -39,19 +39,33 @@ import { handleInboxRead, inboxReadOf, keepsReadState, readStateStatements } fro
 // scoped to one tab reaches that tab's threads and actions alone, as it opens that tab alone, and the cards on that
 // tab's boards (pushed under COLLAB_CARDS_TAB, each naming its board's tab). `row` is the thread's or action's alias;
 // `cards` false for a table without cards (suggested edits, updates), which reaches by tab alone: an update's tab is
-// always a page.
+// always a page. `row` null for a row about the whole item (a Notify step's notice, a call invite), which any live
+// link to the item reaches. Bound with `reachArgs`.
 const reachable = (
-  row: string,
+  row: string | null,
   cards = true,
 ) => `((i.owner_id = ? AND i.team_id IS NULL) OR i.scope IN (SELECT value FROM json_each(?)) OR EXISTS (
   SELECT 1 FROM shared_with sw JOIN share_links sl ON sl.code = sw.share_code AND sl.item_id = sw.item_id
-  WHERE sw.person_id = ? AND sw.item_id = i.id AND (sl.tab_id IS NULL OR sl.tab_id = ${row}.tab_id${
-    cards
-      ? `
+  WHERE sw.person_id = ? AND sw.item_id = i.id${
+    row === null
+      ? ''
+      : ` AND (sl.tab_id IS NULL OR sl.tab_id = ${row}.tab_id${
+          cards
+            ? `
     OR (${row}.tab_id = '${COLLAB_CARDS_TAB}' AND json_extract(${row}.card, '$.board.tabId') = sl.tab_id)`
-      : ''
-  })
+            : ''
+        })`
+  }
     AND ${LIVE_LINK('sl')}))`;
+
+/** The reach of a row about the whole item (a Notify step's notice, a call invite) for this person: the clause over
+ *  `i` and its arguments. */
+export function wholeItemReach(personId: string, scopes: string[], now: number) {
+  return {
+    clause: reachable(null),
+    args: [personId, JSON.stringify(scopes), personId, now] as const,
+  };
+}
 
 type ThreadRow = {
   app: App;
@@ -316,8 +330,11 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
   const q = inboxQueries(person.id, scopesOf(person), app, limit);
   const db = env.INDEX_DB;
   const now = Date.now();
-  const notices = noticesQuery(person.id, now);
-  const invites = invitesQuery(person.id, now);
+  // Limited to items the person still reaches, as every other row is: a notice or an invite to someone since taken
+  // off the team, or whose link went, names nothing of the item.
+  const reach = wholeItemReach(person.id, scopesOf(person), now);
+  const notices = noticesQuery(person.id, now, reach.clause, reach.args);
+  const invites = invitesQuery(person.id, now, reach.clause, reach.args);
   const reads = keepsReadState(person) ? readStateStatements(db, person.id) : [];
   const [
     threadRes,

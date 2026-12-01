@@ -489,6 +489,7 @@ export function PageTree({
               tabStop={row.id === tabStop}
               menuOpen={menu?.id === row.id}
               canEdit={canEdit}
+              canMend={connected.canConnect}
               touch={touch}
               ui={ui}
               store={connected.store}
@@ -526,6 +527,7 @@ export function PageTree({
           app={menuRow.app}
           state={connected.store.stateOf(menuRow.connectionId)}
           canEdit={canEdit}
+          canMend={connected.canConnect}
           onVerb={onConnectedVerb}
           onClose={() => setMenu(null)}
         />

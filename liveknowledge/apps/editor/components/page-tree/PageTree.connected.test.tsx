@@ -181,6 +181,20 @@ describe('a connected row', () => {
     openMenu(map());
     expect(menuItems()).toContain('Connect Again');
   });
+
+  it('leaves Connect Again to an Editor: a Participant moves and removes rows, and is told to ask', () => {
+    // A Participant writes pages but makes no connection (the index refuses one below `edit`).
+    mount({
+      canConnect: false,
+      states: { ...READY, [MAP.id]: { kind: 'broken', reason: 'link_removed' } },
+    });
+    openMenu(map());
+    expect(menuItems()).not.toContain('Connect Again');
+    expect(menuItems()).toContain('Remove from Sidebar');
+    expect(
+      within(screen.getByRole('menu')).getByText(/Ask an editor to connect it again/),
+    ).toBeTruthy();
+  });
 });
 
 describe('its menu, a role at a time', () => {

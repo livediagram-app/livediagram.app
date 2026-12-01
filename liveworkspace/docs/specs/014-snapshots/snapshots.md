@@ -158,6 +158,10 @@ Revert replaces the item's content in place with the snapshot's. Its steps, in o
 3. **Replace the content.** The tabs become the snapshot's, in its order and folders, with their own ids, so share
    links to a tab, connected tabs and comment threads keep pointing at the same tab. Every written tab's revision
    moves forward. A tab made since the snapshot is removed as a tab delete removes it; a tab removed since comes back.
+   A connected tab removed since comes back connected, holding the connection it held, which its removal ended, so it
+   offers Connect Again as an undone removal does ([connected-tabs.md "Removing"](../004-index/connected-tabs.md#removing));
+   a connected tab still there keeps the connection it holds now, so a Connect Again made since is never undone and
+   its link never left without a tab.
    The app's door replaces whatever else its file carries (see each app's spec).
 4. **Advance the item's generation** (below) and **end every live session**: the room closes every socket with the
    `snapshot-reverted` close code (4009) and forgets its collaboration ledger, so nothing a client held before the

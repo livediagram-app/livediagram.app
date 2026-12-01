@@ -120,6 +120,11 @@ threads, threadsKept, actions, actionsKept }` (with `suggestions, suggestionsKep
    `INBOX_UPDATES_MS` (14 days), joined to `item_updates` and `items`; item live and not in the Trash, in the app asked,
    reachable by `reachable('u', false)` (the card clause left out: an update has no `card` column); newest first, at
    most `limit`. A row's corrupt `kinds` or `actors` JSON reads as none (`inboxUpdateOf`), never failing the read.
+8. **Notices** (`noticesQuery`, `automation-step-notices.ts`) and **call invites** (`invitesQuery`,
+   `item-call-reads.ts`): the person's rows, item not in the Trash and still reachable by `reachable(null)`, the
+   threads' reach for a row about the whole item (any live link to the item, whatever its tab). A notice or an
+   invite written while the person reached the item is left out once they no longer do (taken off the team, their
+   link deleted or expired), so the item's name and a rule's words reach nobody who has lost it.
 
 Threads whose `ai_state` is `quiet` are left out of the read (`AND t.ai_state <> 'quiet'`): only AIs wrote in them and
 nothing was asked ([inbox-reading.md "AI comments"](../inbox-reading.md#ai-comments)). A row answers `latestAgent`

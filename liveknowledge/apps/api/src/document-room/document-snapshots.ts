@@ -40,6 +40,7 @@ export function documentSnapshotDoor(
       const tabs = read.content.copy.tabs.map((t) => ({
         tab: { ...(JSON.parse(t.data) as Omit<Tab, 'id' | 'name'>), id: t.id, name: t.name },
         folder: t.folder,
+        connection: t.connection,
       }));
       // Nothing a revert rewrites is an edit, a page added or a page removed to the knowledgebase's rules, whoever
       // reverts (docs/specs/013-workspace/automations.md; liveworkspace 018-automations "Revert to Snapshot"). Its

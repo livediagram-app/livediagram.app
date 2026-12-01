@@ -26,6 +26,7 @@ export {
   inboxCount,
   inboxSections,
   inboxTotal,
+  ownLatestComment,
   threadNeedsYou,
   threadReason,
   type InboxReason,
