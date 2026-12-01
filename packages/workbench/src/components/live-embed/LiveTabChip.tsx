@@ -80,7 +80,7 @@ export function LiveTabChip({
 
   // Between the file's name and the tab's.
   const slash = (
-    <span aria-hidden className="shrink-0 text-[10px] text-slate-300 dark:text-slate-600">
+    <span aria-hidden className="shrink-0 text-[10px] text-slate-500">
       /
     </span>
   );
