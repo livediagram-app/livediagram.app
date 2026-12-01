@@ -429,6 +429,29 @@ describe('anonymisePlan', () => {
     );
   });
 
+  // What the plan keeps of them by raw id, as the other apps' stores drop it (docs/specs/015-api/api.md "Owner-keyed
+  // data"): their email claims and their place among the editors the plan has seen, the account's and a merged
+  // guest's alike.
+  it('drops a closed account’s email claims and its place among the plan’s known people', async () => {
+    const db = sqliteD1();
+    db.sql.exec(`INSERT INTO test_plans (id, owner_id, name, shareable, saved_at, created_at)
+                 VALUES ('P', 'user_kept', 'Plan', 0, 1, 1)`);
+    db.sql.exec(`
+      INSERT INTO notify_claims (key, sender, at) VALUES ('a', 'user_gone', 1), ('b', 'guest_gone', 1),
+                                                         ('c', 'user_kept', 1);
+      INSERT INTO known_people (person_id, seen_at) VALUES ('user_gone', 1), ('guest_gone', 1), ('user_kept', 1);
+    `);
+
+    await anonymisePlan(db.env, 'P', 'user_gone', ['guest_gone']);
+
+    expect(db.sql.prepare('SELECT sender FROM notify_claims').all()).toEqual([
+      { sender: 'user_kept' },
+    ]);
+    expect(db.sql.prepare('SELECT person_id FROM known_people').all()).toEqual([
+      { person_id: 'user_kept' },
+    ]);
+  });
+
   it('leaves a run it cannot read, or one with no line of theirs, as it is', () => {
     for (const text of ['{not json h1', '{"id": "h1"}', '{"steps": [null, {"text": "h1"}]}'])
       expect(anonymiseRun(text, ['h1'])).toEqual({ value: text, changed: false });

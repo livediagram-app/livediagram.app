@@ -379,7 +379,8 @@ holds for that person:
   Shared with me rows and comment and action rows.
 - **Deleted**: their folders, opens (Recent), use
   days (Most Used), Shared with me rows, placement defaults, their calendar feeds ([Calendar feeds](#calendar-feeds)),
-  the suggested edits waiting on them by name on other people's items ([Inbox](#inbox)),
+  the suggested edits waiting on them by name on other people's items ([Inbox](#inbox)), the notices an
+  automation's Notify step left in their Inbox, on anyone's items,
   their own old `favourited` events (what is left of Favourites, removed,
   [one-explorer.md "Favourites removed"](one-explorer.md#favourites-removed)), and the guests merged into them
   (`person_aliases`, [Becoming an account](#guests)), so no grant names those keys again (a copy stays only for
