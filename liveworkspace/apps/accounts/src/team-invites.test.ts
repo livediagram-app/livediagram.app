@@ -289,6 +289,26 @@ describe('reminders and expiry', () => {
     expect(tries).toBe(3);
   });
 
+  it('still sends the later reminders after an earlier one gave up, each with its own three tries', async () => {
+    const id = await team();
+    await invite(id, BEA.email!);
+    const stages: number[] = [];
+    const failing = async (e: ReminderEmail) => {
+      stages.push(e.stage);
+      throw new Error('down');
+    };
+    for (let day = 1; day <= 5; day++) await sweepAnyHour(db, failing, T0 + day * DAY);
+    // Two failed tries at stage 2, then email comes back: stage 2 still sends, and so does stage 3.
+    await sweepAnyHour(db, failing, T0 + 7 * DAY);
+    await sweepAnyHour(db, failing, T0 + 8 * DAY);
+    expect(stages).toEqual([1, 1, 1, 2, 2]);
+    const sent: ReminderEmail[] = [];
+    const send = async (e: ReminderEmail) => void sent.push(e);
+    await sweepAnyHour(db, send, T0 + 9 * DAY);
+    await sweepAnyHour(db, send, T0 + 21 * DAY);
+    expect(sent.map((e) => e.stage)).toEqual([2, 3]);
+  });
+
   it("waits for the send window of the invited address's account, or London's for an address with none", async () => {
     const id = await team();
     sql.prepare('UPDATE "user" SET timeZone = ? WHERE id = ?').run('America/Los_Angeles', BEA.id);
