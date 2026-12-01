@@ -11,6 +11,7 @@ import type { Element } from '@livehuddle/document';
 import { seatsACharacter } from '@livehuddle/avatar/office-geometry';
 import { signpostHoverText } from '@/lib/real-3d/signpost-hover';
 import { seatTakenHoverText } from '@/lib/real-3d/seat-taken-hover';
+import { overSceneChrome } from '@/lib/real-3d/scene-chrome';
 import { readPeerAvatarRows } from '@/hooks/collab/usePeerRows';
 import type { PeerRowsSource } from '@/lib/peer-motion';
 
@@ -56,9 +57,12 @@ export function PieceHoverTip({
     const run = () => {
       frame = 0;
       const e = last;
-      // No hint while a button is held (a drag, a right-drag turning the camera) or for a finger.
+      // No hint while a button is held (a drag, a right-drag turning the camera), for a finger, or over the
+      // editor's chrome (the Call dock, the corner cluster, a menu): the piece a pick finds there is hidden under it.
       const text =
-        e && e.buttons === 0 && e.pointerType !== 'touch' ? textAt(e.clientX, e.clientY) : null;
+        e && e.buttons === 0 && e.pointerType !== 'touch' && !overSceneChrome(e.target)
+          ? textAt(e.clientX, e.clientY)
+          : null;
       setTip((prev) =>
         !text
           ? null

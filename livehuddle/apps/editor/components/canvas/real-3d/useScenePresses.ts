@@ -10,11 +10,9 @@
 import { useEffect, type Ref } from 'react';
 import { isDragTravel } from '@liveworkspace/workbench/lib/press-gestures';
 import { real3DPieceAt } from '@/lib/real-3d/real-3d-pick';
+import { SCENE_CONTROLS } from '@/lib/real-3d/scene-chrome';
 
 const HANDED = new WeakSet<Event>();
-/** Presses on the editor's own controls (handles, toolbars, buttons, inputs) are left alone. */
-const CONTROLS =
-  'button, input, textarea, select, a, [role="toolbar"], [role="menu"], [data-selection-grips] *';
 /** A piece's own control, the one a click on its face presses (lib/avatar-click-intent's PIECE_MAIN_ATTR). */
 const PIECE_MAIN = '[data-piece-main]';
 
@@ -27,7 +25,7 @@ export function useScenePresses(on: boolean, mainRef: Ref<HTMLElement>): void {
     const pieceFor = (e: Event): { id: string; host: Element } | null => {
       if (HANDED.has(e) || !(e instanceof MouseEvent)) return null;
       const target = e.target instanceof Element ? e.target : null;
-      if (!target || target.closest(CONTROLS)) return null;
+      if (!target || target.closest(SCENE_CONTROLS)) return null;
       const id = real3DPieceAt(e.clientX, e.clientY);
       if (!id) return null;
       if (target.closest('[data-element-id]')?.getAttribute('data-element-id') === id) return null;

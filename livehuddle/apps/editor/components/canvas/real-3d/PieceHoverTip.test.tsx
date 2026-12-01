@@ -34,15 +34,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const hover = (init: Partial<{ buttons: number; pointerType: string }> = {}) =>
+const hover = (
+  init: Partial<{ buttons: number; pointerType: string }> = {},
+  on: HTMLElement = main,
+) =>
   act(() => {
     const e = new MouseEvent('pointermove', {
       clientX: 40,
       clientY: 50,
       buttons: init.buttons ?? 0,
+      bubbles: true,
     });
     Object.defineProperty(e, 'pointerType', { value: init.pointerType ?? 'mouse' });
-    main.dispatchEvent(e);
+    on.dispatchEvent(e);
     vi.advanceTimersByTime(20);
   });
 
@@ -78,6 +82,35 @@ describe('PieceHoverTip', () => {
     hover({ pointerType: 'touch' });
     expect(tip()).toBeNull();
     hover({ buttons: 1 });
+    expect(tip()).toBeNull();
+  });
+
+  // The seat under the Call dock or the corner cluster is hidden by it: the pointer is on the chrome, not the seat.
+  it('says nothing over the Call dock or other chrome standing over the scene', () => {
+    const dock = document.createElement('div');
+    dock.setAttribute('data-call-dock', '');
+    const inDock = document.createElement('span');
+    dock.append(inDock);
+    const cluster = document.createElement('div');
+    cluster.setAttribute('data-cluster-buttons', '');
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    main.append(dock, cluster, menu);
+    render(
+      <PieceHoverTip
+        mainRef={{ current: main }}
+        elements={board}
+        walking
+        peers={{} as PeerRowsSource}
+      />,
+    );
+    for (const over of [inDock, cluster, menu]) {
+      hover({}, over);
+      expect(tip()).toBeNull();
+    }
+    hover();
+    expect(tip()?.textContent).toBe('Taken by Sam');
+    hover({}, inDock);
     expect(tip()).toBeNull();
   });
 
