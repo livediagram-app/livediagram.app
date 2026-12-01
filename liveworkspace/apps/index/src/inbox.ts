@@ -58,6 +58,15 @@ const reachable = (
   }
     AND ${LIVE_LINK('sl')}))`;
 
+/** The reach of a row about the whole item (a Notify step's notice, a call invite) for this person: the clause over
+ *  `i` and its arguments. */
+export function wholeItemReach(personId: string, scopes: string[], now: number) {
+  return {
+    clause: reachable(null),
+    args: [personId, JSON.stringify(scopes), personId, now] as const,
+  };
+}
+
 type ThreadRow = {
   app: App;
   item_id: string;
@@ -323,9 +332,9 @@ export async function handleInbox(ctx: PersonContext): Promise<Response> {
   const now = Date.now();
   // Limited to items the person still reaches, as every other row is: a notice or an invite to someone since taken
   // off the team, or whose link went, names nothing of the item.
-  const reachArgs = [person.id, JSON.stringify(scopesOf(person)), person.id, now];
-  const notices = noticesQuery(person.id, now, reachable(null), reachArgs);
-  const invites = invitesQuery(person.id, now, reachable(null), reachArgs);
+  const reach = wholeItemReach(person.id, scopesOf(person), now);
+  const notices = noticesQuery(person.id, now, reach.clause, reach.args);
+  const invites = invitesQuery(person.id, now, reach.clause, reach.args);
   const reads = keepsReadState(person) ? readStateStatements(db, person.id) : [];
   const [
     threadRes,
