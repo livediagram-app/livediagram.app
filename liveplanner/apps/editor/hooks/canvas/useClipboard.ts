@@ -214,7 +214,9 @@ export function useClipboard(deps: ClipboardDeps) {
     // reproduce what was copied, not the element as it has since
     // been edited (that's what the copy-time deep clone is for).
     const merged = [...activeTab.elements.filter((el) => !clipIds.has(el.id)), ...copied];
-    const { newElements } = duplicateElements(merged, clipIds, dx, dy);
+    // An uncopied end stays pinned only to what is on this tab, never to a clipboard element that did not land.
+    const onTab = new Set(activeTab.elements.map((el) => el.id));
+    const { newElements } = duplicateElements(merged, clipIds, dx, dy, onTab);
     if (newElements.length === 0) return;
     commit((els) => [...els, ...newElements]);
     // The charts a pasted Sheet draws are its, not the canvas's to select.
