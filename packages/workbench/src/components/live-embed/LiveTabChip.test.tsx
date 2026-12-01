@@ -93,7 +93,9 @@ describe('an Editor’s chip', () => {
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Whole file' }));
     expect(onKeepTab).toHaveBeenLastCalledWith(null, false);
     fireEvent.click(chip);
-    fireEvent.click(screen.getByRole('switch', { name: 'Readers can switch tabs' }));
+    const readers = screen.getByRole('menuitemcheckbox', { name: 'Readers can switch tabs' });
+    expect(readers.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(readers);
     expect(onKeepTab).toHaveBeenLastCalledWith({ id: 't2', name: 'Pricing' }, true);
   });
 
@@ -173,5 +175,19 @@ describe('the menu', () => {
       />,
     );
     expect(document.activeElement?.textContent).toBe('Pricing');
+  });
+});
+
+describe('the menu’s keys', () => {
+  it('reach Readers can switch tabs, and Escape from it closes the menu back to the chip', () => {
+    view({ onKeepTab: vi.fn() });
+    const chip = screen.getByRole('button', { name: 'Show tab: Pricing' });
+    fireEvent.click(chip);
+    const readers = screen.getByRole('menuitemcheckbox', { name: 'Readers can switch tabs' });
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement).toBe(readers);
+    fireEvent.keyDown(readers, { key: 'Escape' });
+    expect(screen.queryByRole('menuitemcheckbox')).toBeNull();
+    expect(document.activeElement).toBe(chip);
   });
 });

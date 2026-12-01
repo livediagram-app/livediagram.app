@@ -13,7 +13,7 @@ import {
   MENU_PANEL,
   MenuTreeContext,
   Portal,
-  SwitchRow,
+  Switch,
   lucideGlyph,
   useClickOutside,
   useMenu,
@@ -235,16 +235,22 @@ function TabMenu({
               <Row checked={!kept} onPress={() => pick(null)}>
                 {words.wholeFile}
               </Row>
-              <SwitchRow
-                checked={!fixed}
-                disabled={!kept}
-                onChange={(next) => {
-                  if (kept) onKeep(kept, !next);
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={!fixed}
+                aria-disabled={kept ? undefined : true}
+                tabIndex={-1}
+                onClick={() => {
+                  if (kept) onKeep(kept, !fixed);
                 }}
-                className="rounded-md px-2 py-1.5 text-[13px] font-medium text-slate-700 dark:text-slate-200"
+                className={`group flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-left text-[13px] font-medium text-slate-700 outline-none transition-colors hover:bg-slate-100 focus:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:bg-slate-800 ${
+                  kept ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+                }`}
               >
-                {words.readersSwitch(tabWord)}
-              </SwitchRow>
+                <span className="min-w-0 flex-1">{words.readersSwitch(tabWord)}</span>
+                <Switch presentational checked={!fixed} />
+              </button>
             </>
           ) : null}
         </div>
