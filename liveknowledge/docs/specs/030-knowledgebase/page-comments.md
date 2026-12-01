@@ -193,7 +193,9 @@ waited stays, and a thread the room has sent since is kept as the room sent it.
 
 ## Data export
 
-A person's comments on pages are in their data export with the rest of their comments.
+A person's comments on pages are in their data export with the rest of their comments. When their account closes,
+their page comments read Deleted account and keep no id of theirs, as their comments on the writing do
+(`document-room/document-anonymise.ts`).
 
 ## Share roles
 

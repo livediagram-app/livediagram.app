@@ -216,4 +216,28 @@ describe('pages/:tab/threads', () => {
     kit.db.sql.exec("DELETE FROM tabs WHERE id = 'deploys'");
     expect(kit.db.sql.prepare('SELECT COUNT(*) AS n FROM page_threads').get()).toEqual({ n: 0 });
   });
+
+  // A closed account's name leaves what they wrote (one-explorer-contracts.md "Closing an account"), page threads too,
+  // as a plan's card threads do: their comments read Deleted account and carry no id of theirs.
+  it("takes a closed account's name and id off its page comments, and leaves everyone else's", async () => {
+    const kit = await knowledgeKit();
+    const thread = await threadOf(
+      await change(kit, 'participant', { op: 'start', text: 'From Priya' }),
+    );
+    await change(kit, 'editor', { op: 'reply', thread: thread.id, text: 'From the owner' });
+    const { anonymiseDocument } = await import('../document-room/document-anonymise');
+    await anonymiseDocument(kit.db.env, 'kb', 'user_p');
+    const [after] = await list(kit);
+    expect(after!.comments.map((c) => [c.text, (c as { authorName?: string }).authorName])).toEqual(
+      [
+        ['From Priya', 'Deleted account'],
+        ['From the owner', expect.not.stringMatching(/^Deleted account$/)],
+      ],
+    );
+    const row = kit.db.sql
+      .prepare('SELECT created_by, comments FROM page_threads WHERE id = ?')
+      .get(thread.id) as { created_by: string; comments: string };
+    expect(row.created_by).not.toBe('user_p');
+    expect(row.comments).not.toContain('user_p');
+  });
 });

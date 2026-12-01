@@ -37,7 +37,9 @@ shape, the agents' module and the editor's foot and meta row, so they are built 
   comment (matched by account id; an agent's token changes only a comment marked `ai`, else 403 `not_ai_comment`). Each change relays one `page-thread` op (the whole thread
   or its removal) through the room's `/mutation`, which sequences it as a system op; clients cannot send one
   (`SYSTEM_OP_KINDS`). Authors are named on the wire by collab key, never account id.
-- Comments on pages join the person's data export (`document-comments.ts`).
+- Comments on pages join the person's data export (`document-comments.ts`). A closed account's purge
+  (`document-anonymise.ts`) rewrites the `page_threads` rows that name them: each comment's id and name by
+  `anonymiseJsonText`, their reactions by `anonymiseReactionsText`, and `created_by` to the anonymised person.
 
 ## Agents
 
