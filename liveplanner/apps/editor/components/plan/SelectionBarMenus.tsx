@@ -3,6 +3,7 @@
 // The selection bar's pickers (docs/specs/026-plan/plan-board.md "Several cards at once"): Move To, Assign, Priority,
 // Labels and Set Field, each a small panel of option rows drawn over the page (AnchoredPopover), so it reads at its own
 // size whatever the canvas zoom. Picking writes once for every selected card and closes the panel.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import {
   PRIORITIES,
@@ -142,6 +143,7 @@ export function LabelsMenu({
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             e.stopPropagation();
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter' && text.trim())
               onAdd(shown[0] && !exact ? text.trim() : (shown[0] ?? text.trim()));
           }}

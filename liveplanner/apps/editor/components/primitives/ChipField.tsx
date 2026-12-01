@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   forwardRef,
   useEffect,
@@ -163,6 +164,7 @@ export const ChipField = forwardRef<ChipFieldHandle, ChipFieldProps>(function Ch
           disabled={disabled}
           onChange={(e) => onDraftChange(e.target.value)}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             onKeyDown?.(e);
             if (e.defaultPrevented) return;
             if (e.key === 'Enter') {

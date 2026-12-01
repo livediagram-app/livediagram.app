@@ -16,7 +16,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { lucideArrowRight, lucideLink, lucideX } from '@liveworkspace/icons/lucide';
-import { Button, DialogFooter, TextInput } from '@liveworkspace/ui';
+import { Button, DialogFooter, TextInput, isComposingKey } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { Tooltip, lucideGlyph } from '@liveplanner/ui';
@@ -119,7 +119,7 @@ export function CloseDialog({
             aria-describedby={`${id}-count`}
             onChange={(e) => setReason(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+              if (e.key === 'Enter' && !isComposingKey(e)) {
                 e.preventDefault();
                 confirm();
               }

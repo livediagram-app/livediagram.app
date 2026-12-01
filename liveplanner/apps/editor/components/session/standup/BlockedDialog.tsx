@@ -6,7 +6,7 @@
 // cancels. The facilitator's alone, as the action bar is.
 import { useEffect, useId, useRef, useState } from 'react';
 import { SESSION_REASON_MAX, itemTitle, type Item } from '@liveplanner/items';
-import { Button, DialogFooter, TextInput } from '@liveworkspace/ui';
+import { Button, DialogFooter, TextInput, isComposingKey } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { ChoicePills } from '@/components/primitives/ChoicePills';
@@ -73,7 +73,7 @@ export function BlockedDialog({
           aria-describedby={`${id}-count`}
           onChange={(e) => setReason(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+            if (e.key === 'Enter' && !isComposingKey(e)) {
               e.preventDefault();
               confirm();
             }

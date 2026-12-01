@@ -3,6 +3,7 @@
 // Find and Replace (docs/specs/029-sheets/sheet.md "Find"): a small bar on the sheet's top right; matches counted and
 // stepped through with Enter and Shift+Enter, in values (and, asked, in inputs), Match Case and Match Entire Cell;
 // Replace and Replace All in inputs only. Escape closes it.
+import { isComposingKey } from '@liveworkspace/ui';
 import { ArrowDownIcon, ArrowUpIcon, Button, CloseIcon } from '@liveplanner/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { findMatches, replaceAll, type FindOptions } from '@liveplanner/sheets';
@@ -79,6 +80,7 @@ export function SheetFindBar() {
       onPointerDown={stop}
       onKeyDown={(e) => {
         e.stopPropagation();
+        if (isComposingKey(e)) return;
         if (e.key === 'Escape') close();
       }}
     >
@@ -95,6 +97,7 @@ export function SheetFindBar() {
             setAt(null);
           }}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') step(e.shiftKey ? -1 : 1);
           }}
         />

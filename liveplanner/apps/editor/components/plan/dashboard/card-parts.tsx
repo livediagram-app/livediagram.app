@@ -2,6 +2,7 @@
 
 // What the written cards share (docs/specs/026-plan/plan-tabs.md "Cards"): the heading an Editor types into in place
 // (a plain heading to anyone else), landing as one step when left, and the card's padding, clear of the slot's menu.
+import { isComposingKey } from '@liveworkspace/ui';
 import { DASHBOARD_CARD_TITLE_MAX } from '@liveplanner/project';
 import { useSlotDraft } from './useSlotDraft';
 import { PLAN_HEADING_STYLE } from '@/lib/plan-font';
@@ -35,6 +36,7 @@ export function CardHeading({
             if (draft !== value) onSave(draft);
           }}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') e.currentTarget.blur();
           }}
           placeholder="Heading"

@@ -15,7 +15,7 @@ import {
   type ItemTypeDef,
 } from '@liveplanner/items';
 import { lucideArrowRight } from '@liveworkspace/icons/lucide';
-import { Button, DialogFooter, Select, TextInput } from '@liveworkspace/ui';
+import { Button, DialogFooter, Select, TextInput, isComposingKey } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { lucideGlyph } from '@liveplanner/ui';
@@ -85,7 +85,7 @@ export function FollowUpDialog({
             placeholder="What needs doing next?"
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+              if (e.key === 'Enter' && !isComposingKey(e)) {
                 e.preventDefault();
                 create();
               }

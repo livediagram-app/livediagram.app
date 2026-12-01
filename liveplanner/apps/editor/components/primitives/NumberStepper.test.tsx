@@ -87,4 +87,18 @@ describe('the number stepper', () => {
       'rgb(10, 11, 12)',
     );
   });
+
+  it.each([
+    ['isComposing', { isComposing: true }],
+    ['keyCode 229', { keyCode: 229 }],
+  ])('leaves Enter and Escape to an input method that is composing (%s)', (_, ime) => {
+    const { onCommit, field } = show();
+    fireEvent.change(field, { target: { value: '7' } });
+    fireEvent.keyDown(field, { key: 'Enter', ...ime });
+    fireEvent.keyDown(field, { key: 'Escape', ...ime });
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(field.value).toBe('7');
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(onCommit).toHaveBeenCalledWith(7);
+  });
 });

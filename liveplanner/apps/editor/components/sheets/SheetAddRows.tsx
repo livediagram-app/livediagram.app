@@ -2,6 +2,7 @@
 
 // Below the last row (docs/specs/029-sheets/sheet.md "The grid"): **Add 100 Rows**, with a field to change the
 // number, growing the grid up to its limit. Only for someone who may edit, and gone at the limit.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import { SHEET_ROWS_MAX } from '@liveplanner/sheets';
 import { useSheetController } from './sheet-controller';
@@ -52,6 +53,7 @@ export function SheetAddRows({ top, onAdd }: { top: number; onAdd: (count: numbe
         onChange={(e) => setCount(e.target.value.replace(/[^0-9]/g, '').slice(0, 5))}
         onKeyDown={(e) => {
           e.stopPropagation();
+          if (isComposingKey(e)) return;
           if (e.key === 'Enter') add();
         }}
       />

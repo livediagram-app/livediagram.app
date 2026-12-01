@@ -3,6 +3,7 @@
 // The grid's menus (docs/specs/029-sheets/sheet.md "Cell menu", "Rows and columns", "Filter", "Sort"): the cell menu
 // and a header's menu at the pointer, a filter column's values and condition, and Custom Sort. Rows in the shared
 // context menu; every row that changes something only for someone who may edit.
+import { isComposingKey } from '@liveworkspace/ui';
 import { Button, PlusIcon, Select } from '@liveplanner/ui';
 import { useMemo, useState } from 'react';
 import {
@@ -209,6 +210,7 @@ function ResizeRow({
         value={px}
         onChange={(e) => setPx(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) return;
           if (e.key === 'Enter') done();
         }}
       />

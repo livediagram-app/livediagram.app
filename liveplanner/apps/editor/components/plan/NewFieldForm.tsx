@@ -6,6 +6,7 @@
 // Shape (AddFieldShape: the kind's built-in fields the type lacks as Ready to use, then the field's name, settings,
 // preview and "Add {Name}"), beside the same rail. It keeps the step and the search (across the steps), and answers Escape for the modal it sits in (AddFieldDialog): Shape goes back to Pick, Pick clears a typed
 // search, and then the modal closes. The categories a search leaves are worked out once per search, never per render.
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   useEffect,
   useMemo,
@@ -172,7 +173,7 @@ export function NewFieldForm({
         onChange: onQuery,
         autoFocus: autoFocusSearch,
         onKeyDown: (e) => {
-          if (field) return;
+          if (field || isComposingKey(e)) return;
           if (e.key === 'ArrowDown') focusFirstKind(list.current, e);
           else if (e.key === 'Enter') {
             e.preventDefault();

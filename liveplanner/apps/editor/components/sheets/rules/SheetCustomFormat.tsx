@@ -2,6 +2,7 @@
 
 // The Custom Number Format popover (docs/specs/029-sheets/sheet.md "Formatting"): a Format Code field, a live Preview
 // of the active cell's value in it, the codes people use most, then Cancel and Apply (one change, one undo step).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState } from 'react';
 import { Button, TextInput } from '@liveplanner/ui';
 import {
@@ -88,6 +89,7 @@ export function SheetCustomFormat({
             hintId={readsId}
             onChange={(e) => setCode(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) return;
               if (e.key === 'Enter') apply();
             }}
           />

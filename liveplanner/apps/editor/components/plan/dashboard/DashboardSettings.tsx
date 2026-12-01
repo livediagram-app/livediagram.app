@@ -5,6 +5,7 @@
 // Dashboard Setup (its name, Add Row, Clear Dashboard), Background (plain or tinted, as two swatches) and Layouts
 // (start over from one, drawn small), built from the same parts as a Sheet's Sheet Settings; each change one undo
 // step; starting over and clearing act at once, with Undo in a toast (undo-not-confirm.md).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -324,6 +325,7 @@ function NameField({ name, onRename }: { name: string; onRename: (name: string) 
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={(e) => {
         e.stopPropagation();
+        if (isComposingKey(e)) return;
         if (e.key === 'Enter') save();
         else if (e.key === 'Escape') setDraft(name);
       }}

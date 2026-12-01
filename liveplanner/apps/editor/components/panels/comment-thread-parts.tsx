@@ -4,6 +4,7 @@
 // "Comments", "On Plan cards"): the list of comments, the composer with @-mentions, and the Resolve / Reopen
 // control. The canvas's comment popover and a Plan card's item panel both compose them; the panel draws them
 // `comfortable` (a feed: larger text, the composer beside your own avatar), the popover `compact`.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState, type RefObject } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
 import { Button, CheckIcon, Chip, IDENTITY_FILL, PictureDisc, identityVars } from '@liveplanner/ui';
@@ -254,6 +255,7 @@ export function CommentComposer({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             // The @-mention list, while open, owns Enter / Tab / arrows / Esc.
             if (mention.onKeyDown(e)) return;
             if (onCancel && e.key === 'Escape') {

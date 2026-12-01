@@ -176,4 +176,18 @@ describe('the cell editor', () => {
     fireEvent.select(editor());
     expect(outer).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['isComposing', { isComposing: true }],
+    ['keyCode 229', { keyCode: 229 }],
+  ])('leaves Enter and Escape to an input method that is composing (%s)', (_, ime) => {
+    show(h);
+    act(() => actions.startEdit('type', 'にほん'));
+    fireEvent.keyDown(editor(), { key: 'Enter', ...ime });
+    fireEvent.keyDown(editor(), { key: 'Escape', ...ime });
+    expect(h.ctl().editing).not.toBeNull();
+    expect(editor().value).toBe('にほん');
+    fireEvent.keyDown(editor(), { key: 'Enter' });
+    expect(h.value('B2')).toBe('にほん');
+  });
 });

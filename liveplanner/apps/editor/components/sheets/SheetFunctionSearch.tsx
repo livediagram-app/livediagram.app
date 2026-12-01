@@ -3,6 +3,7 @@
 // The toolbar's Search (docs/specs/029-sheets/sheet.md "Toolbar"): a field over every function the engine knows,
 // matched by name, then by what it does. Picking one hands its family and name back: the toolbar switches to
 // Functions, opens that family's menu and highlights the function there for a moment (SheetFunctionMenu).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useMemo, useState } from 'react';
 import { NoMatches, TextInput } from '@liveplanner/ui';
 import { FUNCTION_DOCS, FUNCTION_FAMILIES, type FunctionFamily } from '@liveplanner/sheets';
@@ -92,6 +93,7 @@ export function SheetFunctionSearch({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             // The Enter is spent here: unhandled, it would press the function the menu then focuses.
             if (e.key === 'Enter' && matches[0]) {
               e.preventDefault();
