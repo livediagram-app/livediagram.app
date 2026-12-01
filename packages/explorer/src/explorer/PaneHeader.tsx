@@ -121,7 +121,13 @@ export function PaneHeader({
         </Button>
       ) : null}
       {createOpen && both ? (
-        <PortalMenu anchor={createButton} onClose={() => setCreateOpen(false)} label="Create">
+        <PortalMenu
+          anchor={createButton}
+          onClose={() => setCreateOpen(false)}
+          label="Create"
+          // Every app's tile, two across: the wide menu keeps "New Knowledgebase" on one line.
+          wide={Boolean(choices)}
+        >
           {choices ? (
             <NewChoices
               apps={choices}
