@@ -225,7 +225,8 @@ as malformed. The parts of an item an app names (a tab, the cards' `~cards`, an 
 |                                |                     | the person without a share password, in the order asked; the rest left out.            |
 |                                |                     | One request for a page of names (the apps' Image Gallery usage).                       |
 | `PATCH /items/:id`             | editor              | `{title?, folderId?, teamId?}` → `{item}`. Moving into or out of a                     |
-|                                |                     | team needs joined membership.                                                          |
+|                                |                     | team needs joined membership. A link confined to one tab renames nothing (`403`):      |
+|                                |                     | the item's name is its structure, as in every app.                                     |
 | `DELETE /items/:id`            | owner / team        | To the Trash; `?permanent=true` purges (below).                                        |
 | `POST /items/:id/restore`      | owner / team        | `{item}`                                                                               |
 | `POST /items/:id/copy`         | anyone who can view | `{title?}` → 201 `{item}`. The index makes the row, then asks the                      |

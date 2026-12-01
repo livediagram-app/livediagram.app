@@ -76,6 +76,9 @@ async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
     if (!read) return badRequest('invalid_title');
     title = read;
   }
+  // A link confined to one tab reaches that tab alone: the item's name is its structure, as every app's rename
+  // door holds (tab-scoped share links), so it renames nothing.
+  if (title !== row.title && access.tabId !== null) return forbidden();
   const moving = body.folderId !== undefined || body.teamId !== undefined;
   // Filing and team moves belong to the item's owner and team; a link editor may only rename.
   const person = caller.person;
