@@ -2,7 +2,6 @@
  * it again. The dark halves of the colour pairs drawn from files this page's sheet doesn't scan, whose light half it
  * emits: named here, the sheet emits each after its light half, so a dark hover stays dark whatever loads after it
  * (liveworkspace/docs/specs/010-site/site.md "Stylesheets"). */
-@source inline("dark:accent-brand-400");
 @source inline("dark:bg-amber-400/15");
 @source inline("dark:bg-amber-500/20");
 @source inline("dark:bg-brand-400/10");
