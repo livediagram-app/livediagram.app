@@ -14,7 +14,6 @@ import { knowledgeSendDoor, type SendAnswer, type SendCall } from './knowledge-s
 import { roomFetch } from './room-fetch';
 import { roomTier } from '@liveworkspace/automations/room';
 import type { ItemTier } from '@liveworkspace/subscription';
-import { tellSourceChanged } from '@liveworkspace/index-app';
 import { DurableObject } from 'cloudflare:workers';
 import { ROOM_PING, ROOM_PONG, type AccessLevel } from '@liveknowledge/api-schema';
 import { RoomParticipantWrites } from '../room-participant';
@@ -28,7 +27,6 @@ import { ROOM_ELEMENT_RULES } from '../room-element-rules';
 import { createRoomElementGate } from '@liveworkspace/api-kit/room-element-ops';
 import type { InternalRoom } from '../room-internal';
 import { readSessionAttachment, type SessionAttachment } from '../room-session';
-import { documentHasTab } from '../db/tabs';
 import {
   documentShares,
   type ShareAnswer,
@@ -73,6 +71,8 @@ import {
   addConnectedTab,
   removeConnectedTab,
   servesImage,
+  hasTab,
+  sourceChangedHere,
   exportCopy,
   revokeCodes,
   joined,
@@ -491,9 +491,8 @@ export class DocumentRoom extends DurableObject<Env> {
     return removeConnectedTab(this, documentId, connectionId);
   }
 
-  async hasTab(documentId: string, tabId: string): Promise<boolean> {
-    this.bindDocument(documentId);
-    return documentHasTab(this.requireEnv(), documentId, tabId);
+  hasTab(documentId: string, tabId: string): Promise<boolean> {
+    return hasTab(this, documentId, tabId);
   }
 
   servesImage(documentId: string, imageId: string, onlyTabId: string | null): Promise<boolean> {
@@ -530,11 +529,7 @@ export class DocumentRoom extends DurableObject<Env> {
   // A Sheet a linked chart reads changed (the index's source-changed door, @liveworkspace/index-app
   // tellSourceChanged): every open session hears the ids and reads it again with its own access.
   async sourceChanged(documentId: string, change: SourceChange): Promise<void> {
-    tellSourceChanged(
-      { bind: (id) => this.bindDocument(id), broadcast: (frame) => this.broadcast(frame) },
-      documentId,
-      change,
-    );
+    sourceChangedHere(this, documentId, change);
   }
 
   async knowledgeSourceChanged(documentId: string, change: KnowledgeSourceChange): Promise<void> {

@@ -44,7 +44,6 @@ import {
   type ThreadWriteResult,
 } from './card-thread-store';
 import { hasPlanSchema } from './plan-schema';
-import { recordImageGrant } from './image-grants';
 import {
   importPlanCopy,
   readPlanOutline,
@@ -112,6 +111,7 @@ import type { SentCards } from './sent-cards';
 import type { PlanViews } from './plan-views';
 import { planDiagramHere } from './plan-diagram-door';
 import {
+  grantImageHere,
   listSheets,
   planData,
   planDataList,
@@ -119,6 +119,7 @@ import {
   roomSheetWatches,
   roomSentCards,
   roomPlanViews,
+  takeHeadHere,
   type SheetRangeAsk,
 } from './plan-room-doors';
 import type {
@@ -453,9 +454,7 @@ export class PlanRoom extends DurableObject<Env> {
   // plan becomes one it may serve, and whether it serves one now (a grant and a card holding it). Neither is a
   // content write, so nothing is pushed to the index; a purge drops the grants with the rest (deleteAll).
   async grantImage(planId: string, imageId: string): Promise<void> {
-    this.bindPlan(planId);
-    ensureSchema(this);
-    recordImageGrant(this.state.storage.sql, planId, imageId, Date.now());
+    grantImageHere(this, planId, imageId);
   }
 
   servesImage(planId: string, imageId: string, tabScope: string | null = null): Promise<boolean> {
@@ -531,13 +530,8 @@ export class PlanRoom extends DurableObject<Env> {
 
   // Take the owner and team a grant names as the plan's own copy. A failure is logged, never the caller's: the
   // next grant tries again.
-  async takeHead(grant: { owner?: string | null; team: string | null }): Promise<void> {
-    if (!this.roomEnv) return;
-    try {
-      await this.head.sync(grant);
-    } catch (err) {
-      console.warn('[room] owner and team not taken from the grant', { error: String(err) });
-    }
+  takeHead(grant: { owner?: string | null; team: string | null }): Promise<void> {
+    return takeHeadHere(this, grant);
   }
 
   // ---------- RPC: a tab shared with other plans (tab-shares.ts) --------------------------------------------
