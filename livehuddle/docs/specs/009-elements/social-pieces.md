@@ -510,6 +510,9 @@ Gathering spots with a fire that flickers.
   with flames, for the Garden.
 - **The flames flicker** (a CSS scale and opacity loop on two flame layers, out of step) and a soft glow breathes on
   the ground. Under reduced motion they hold still, lit.
+- **A fire lights the dark** (the owner, 2026-11-30: "Bonfire element seems to emit no light in the dark"): after
+  dark a Campfire and a Fireplace light like a lamp, flickering ([Sky, light and weather](../008-canvas/sky-and-weather.md)
+  "After dark the lights come on").
 - **A turned Fireplace** ([Turning furniture](furniture-facing.md)): to face left, its chimney breast's brick side is
   toward you, the mantel's end and the hearth jutting left past it, and its front a narrow strip down the left: the
   firebox's arched edge with a sliver of fire flickering in it. From behind, the breast's plain brick back under the

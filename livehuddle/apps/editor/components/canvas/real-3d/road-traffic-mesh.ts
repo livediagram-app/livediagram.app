@@ -8,7 +8,8 @@
 
 import * as THREE from 'three';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
-import { CAR_LENGTH, roadCar } from '@/lib/real-3d/models/road';
+import { CAR_LENGTH } from '@livehuddle/document';
+import { roadCar } from '@/lib/real-3d/models/road';
 import {
   CAR_SPEED,
   CAR_STRIDE,

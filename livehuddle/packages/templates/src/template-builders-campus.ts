@@ -360,15 +360,15 @@ const GARDEN: OfficePiece[] = [
   // Bollards on down the main path to the gate.
   ...[1640, 1860].map((y) => ({ kind: 'bollard-light' as const, x: MID - PATH / 2 - 44, y })),
   ...[1640, 1740].map((y) => ({ kind: 'bollard-light' as const, x: MID + PATH / 2 + 20, y })),
-  // By the gate: two Bike Racks and the two Car Parks to its right, a Street Lamp at each end of the Car Parks and
-  // between them (docs/specs/009-elements/venue-pieces.md "In the templates").
+  // By the gate: two Bike Racks and the two Car Parks to its right, Street Lamps behind their kerb, clear of every bay
+  // and of the joint between the two (docs/specs/009-elements/venue-pieces.md "In the templates").
   { kind: 'bike-rack', x: 1420, y: 1560 },
   { kind: 'bike-rack', x: 1420, y: 1660 },
   { kind: 'car-park', x: 1640, y: 1780 },
   { kind: 'car-park', x: 1940, y: 1780 },
-  { kind: 'street-lamp', x: 1590, y: 1680 },
-  { kind: 'street-lamp', x: 1888, y: 1720 },
-  { kind: 'street-lamp', x: 2200, y: 1720 },
+  { kind: 'street-lamp', x: 1594, y: 1572 },
+  { kind: 'street-lamp', x: 1888, y: 1572 },
+  { kind: 'street-lamp', x: 2178, y: 1572 },
   { kind: 'street-lamp', x: 2470, y: 1720 },
   { kind: 'tree', x: 1700, y: 1560, w: 96, variant: 'maple' },
   { kind: 'outdoor-plant', x: 2000, y: 1600 },

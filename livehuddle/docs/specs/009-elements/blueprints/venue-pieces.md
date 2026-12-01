@@ -24,15 +24,15 @@ Derived from [Venue pieces](../venue-pieces.md).
 
 ## Domain and naming
 
-| Term           | Identifier       | Meaning                                                      |
-| -------------- | ---------------- | ------------------------------------------------------------ |
-| Pillar         | `pillar`         | 48 × 152, body in the theme                                  |
-| Column         | `column`         | 64 × 168, stone                                              |
-| Car Park       | `car-park`       | 240 × 128, three bays 76 apart (`BAY_LINES` 4, 80, 156, 232) |
-| Bike Rack      | `bike-rack`      | 136 × 80, two hoops                                          |
-| Swimming Pool  | `swimming-pool`  | Sized, default 320 × 200, deck `poolDeck(w, h)`              |
-| Stage Curtains | `stage-curtains` | 360 × 120, scenery blocking at its two hems                  |
-| Podium         | `podium`         | 56 × 88                                                      |
+| Term           | Identifier       | Meaning                                                                         |
+| -------------- | ---------------- | ------------------------------------------------------------------------------- |
+| Pillar         | `pillar`         | 48 × 152, body in the theme                                                     |
+| Column         | `column`         | 64 × 168, stone                                                                 |
+| Car Park       | `car-park`       | 240 × 128, three bays 76 apart (`BAY_LINES` 4, 80, 156, 232), painted y 34..124 |
+| Bike Rack      | `bike-rack`      | 136 × 80, two hoops                                                             |
+| Swimming Pool  | `swimming-pool`  | Sized, default 320 × 200, deck `poolDeck(w, h)`                                 |
+| Stage Curtains | `stage-curtains` | 360 × 120, scenery blocking at its two hems                                     |
+| Podium         | `podium`         | 56 × 88                                                                         |
 
 ## Behaviour and state
 
@@ -47,9 +47,9 @@ Derived from [Venue pieces](../venue-pieces.md).
   box of a single-box piece, and for a several-box piece their bounding box (what a caller that wants one place reads).
   `fenceSegments` outlines each box of `officeFootprints(el)` as its own `solid`, so the walk's step test and the
   route grid (pathing.ts, which fills each `solid`) block each box and leave the floor between open.
-  - Car park front: kerb `x 0..1, y 18..31 / 128`; red car `x 0..76 / 240, y 36..120 / 128`; blue car
-    `x 164..240 / 240, y 36..120 / 128`. Back: kerb `x 0..1, y 104..122 / 128`; cars `x 0..76` and `164..240 / 240,
-y 28..104 / 128`. Side (128 × 240, `'e'`; `'w'` mirrored): kerb `x 106..126 / 128, y 0..1`; cars
+  - Car park front: kerb `x 0..1, y 18..31 / 128`; red car `x 0..76 / 240, y 33..125 / 128`; blue car
+    `x 164..240 / 240, y 33..125 / 128` (each car `CAR_LENGTH` = 92 long from the kerb). Back: kerb
+    `x 0..1, y 104..122 / 128`; cars `x 0..76` and `164..240 / 240, y 12..104 / 128`. Side (128 × 240, `'e'`; `'w'` mirrored): kerb `x 106..126 / 128, y 0..1`; cars
     `x 4..96 / 128, y 0..78 / 240` and `y 162..240 / 240`. The middle bay (front `x 76..164`) is open from the side
     away from its kerb.
   - Stage curtains, every facing (one drawing): the hems `x 0..60 / 360` and `x 300..360 / 360`, `y 98..118 / 120`.
@@ -125,7 +125,12 @@ in `PALETTE_TELEMETRY_TYPES`.
 ## Testing
 
 - `office-venue.test.ts` (document): grid pieces at their size, wordless, locked, parts in the grid, the mirrored
-  drapes; the pool's water at the deck, its lanes, ladder and CPU budget.
+  drapes; the car park's side-on cars `CAR_LENGTH` long inside the tarmac; the pool's water at the deck, its lanes,
+  ladder and CPU budget.
+- `road-model.test.ts` (editor): the car park's 3D cars are the road's car (width, length and height equal) at every
+  facing, and its model lays its own tarmac (`CAR_PARK_GROUND_Z`) and four bay lines.
+- `template-venue.test.ts` (templates): no piece but the ground in any template overlaps a Car Park's box or the
+  joint (under 100 px) between two side by side.
 - `office.test.ts`: the stage's boards, nosing, skirt, footlights clear of the plate, the plank cap.
 - `venue-pieces.test.ts` (avatar): footprints, the pool's inset and a walk stopping at its rim, nobody seated but the
   Podium's speaker.
@@ -153,12 +158,15 @@ in `PALETTE_TELEMETRY_TYPES`.
 - Hotel Lobby: columns at x 700, 860, 1276, 1436, y 1010. Rooftop: the pool `(700, 120)` 600 × 200 replaces the pond.
 - Beach Offsite: pool `(1400, 900)` 440 × 200; planters move to `(1300, 1080)` and `(1880, 960)`.
 - Festival Field: curtains `(STAGE.x, STAGE.y - 70)` at `STAGE.w`, the open-air stage's backdrop.
-- Company Campus: car parks `(1430, 1200)` and `(1670, 1200)`; bike rack `(MID - PATH / 2 - 148, 1250)`; the tree by
+- Company Campus: car parks `(1640, 1780)` and `(1940, 1780)`, Street Lamps behind them at `(1594, 1572)`,
+  `(1888, 1572)`, `(2178, 1572)`; the Festival Field's road-side lamp at `MID + 700`, clear of its Car Park; bike rack `(MID - PATH / 2 - 148, 1250)`; the tree by
   the pond moves to `(1010, 1090)`; the bottom-right tree and planter make room for the car parks.
 
 ## Constants and configuration
 
-`POOL_DECK = 14`; `STAGE_PLANK = 24`, `STAGE_PLANKS_MAX = 8`, `STAGE_JOINT = 104`, `STAGE_JOINT_OFFSETS`,
+`CAR_WIDTH = 48`, `CAR_LENGTH = 92` (`@livehuddle/document` office-venue.ts: the one car the Road's traffic and the
+Car Park both build, Real 3D's `car()` at that size; the side drawing's `carSide` is stretched from its 82 px body to
+`CAR_LENGTH`; MODEL_FLOOR `car-park` `y 0.141..0.981`); `POOL_DECK = 14`; `STAGE_PLANK = 24`, `STAGE_PLANKS_MAX = 8`, `STAGE_JOINT = 104`, `STAGE_JOINT_OFFSETS`,
 `STAGE_NOSING = 5`, `STAGE_LAMP = 40`; the pool's `FLOAT_EVERY = 12`, `LANE_FROM = 200`.
 
 ## Defaults ledger

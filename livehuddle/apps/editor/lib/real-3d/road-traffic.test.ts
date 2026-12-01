@@ -11,7 +11,7 @@ import {
   trafficKey,
   trafficRoads,
 } from './road-traffic';
-import { CAR_LENGTH } from './models/road';
+import { CAR_LENGTH } from '@livehuddle/document';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 // The Road's traffic (docs/specs/009-elements/road.md "Traffic").

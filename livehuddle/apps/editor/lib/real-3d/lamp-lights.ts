@@ -1,7 +1,7 @@
 // Where each lamp's light is (docs/specs/008-canvas/sky-and-weather.md "After dark the lights come on"): the halo
 // round its shade, lantern, globe, bulb or flame and the pool it throws on the floor, the ground or the desk, on the
 // canvas, at the heights its model stands them (models/lamps.ts, models/street-lamp.ts, models/outdoor-lights.ts),
-// and whether it flickers (a candle, a flame). The glow is drawn (sky-light.ts), never a light in the scene.
+// and whether it flickers (a candle, a flame). A Campfire and a Fireplace light the dark the same way, flickering. The glow is drawn (sky-light.ts), never a light in the scene.
 // Pure: no three.js, no DOM.
 
 import { festoonBulbs, festoonSag, FESTOON_POLE_INSET } from '@livehuddle/document';
@@ -45,6 +45,11 @@ type Spot = {
 type PieceBoxFoot = { y0: number; y1: number };
 
 const footMiddle = (f: PieceBoxFoot) => ({ x: 0, y: (f.y0 + f.y1) / 2 });
+
+/** The heart of a Campfire's and a Fireplace's flames, as built (models/rounded.ts campfire, models/outdoor.ts
+ *  fireplace), before the rise. */
+export const CAMPFIRE_LIGHT_Z = 14;
+export const FIREPLACE_LIGHT_Z = 15;
 
 /** Each lamp kind's light, by its model's own numbers. */
 const LAMP_SPOTS: Readonly<Record<string, Spot>> = {
@@ -103,6 +108,28 @@ const LAMP_SPOTS: Readonly<Record<string, Spot>> = {
     halo: 30,
     poolZ: 0.6,
     pool: 130,
+    flicker: true,
+  },
+  // A fire lights the dark round it as a lamp does (the owner, 2026-11-30: "Bonfire element seems to emit no light in
+  // the dark"): a warm flickering halo round its flames and a wide pool on the ground, the Campfire's as wide as a
+  // Garden Torch's and more, the Fireplace's thrown forward onto the floor in front of its hearth.
+  campfire: {
+    at: footMiddle,
+    z: CAMPFIRE_LIGHT_Z * RISE,
+    halo: 40,
+    poolZ: 0.6,
+    pool: 170,
+    flicker: true,
+  },
+  fireplace: {
+    // The fire sits at the firebox's mouth (models/outdoor.ts fireplace, `y1 - 6`); its light falls on the floor in
+    // front of the hearth.
+    at: (f) => ({ x: 0, y: f.y1 - 6 }),
+    poolAt: { dx: 0, dy: 40 },
+    z: FIREPLACE_LIGHT_Z * RISE,
+    halo: 28,
+    poolZ: 0.6,
+    pool: 110,
     flicker: true,
   },
 };

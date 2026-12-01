@@ -52,7 +52,8 @@ Its tile is first in the palette's **Street** category, in **Transport** (owner 
   spot together; a road's traffic carries on as it was if you look away and back.
 - **Colours** are picked per car from a small palette that suits the art: cherry red, cornflower blue, sage green,
   sunflower yellow, pearl white, slate grey and teal. The car itself is the [Car Park](venue-pieces.md#car-park-bike-rack)'s low-poly
-  car (body, glass cabin, wheels, lamps), longer, in the car's colour.
+  car (body, glass cabin, wheels, lamps), in the car's colour: one life-size car, the same size on the road and in a
+  bay (`CAR_WIDTH` × `CAR_LENGTH`, 48 × 92).
 - **Scenery only.** Cars never stop for anyone, never collide with characters or each other and never block a walk:
   you walk through a car as you would through its shadow. Nothing about a car is stored or sent.
 - **Out of doors only.** A road is made for outside. A road whose middle lies inside a Room or a Corridor still

@@ -6,7 +6,14 @@ import { createShape } from '@livehuddle/document';
 import { indoorAt, indoorBoxes, type Box } from './indoor-boxes';
 import { fieldCapacity, precipField } from './precip-field';
 import { nightWash } from './night-wash';
-import { flickerPhase, LAMP_LIGHT_MAX, lampLights } from './lamp-lights';
+import {
+  CAMPFIRE_LIGHT_Z,
+  FIREPLACE_LIGHT_Z,
+  flickerPhase,
+  LAMP_LIGHT_MAX,
+  lampLights,
+} from './lamp-lights';
+import { RISE } from './models/kit';
 import { festoonBulbs } from '@livehuddle/document';
 import { PANE_CORNERS, WINDOW_VIEW_INDEX, windowPanes, writePaneFades } from './window-views';
 import { spaceWalls } from '@/lib/space-3d/space-3d-walls';
@@ -156,6 +163,32 @@ describe('the lamps’ light', () => {
     }));
     expect(lampLights(many)).toHaveLength(LAMP_LIGHT_MAX);
     expect(cpuLeastMsOf(() => lampLights(els))).toBeLessThan(cpuBudgetMs(6));
+  });
+
+  it('lights a fire as a lamp: a Campfire and a Fireplace glow at their flames and flicker', () => {
+    const campfire = { ...createShape('campfire', 0, 0), id: 'c' };
+    const fireplace = { ...createShape('fireplace', 400, 0), id: 'f' };
+    const [camp, hearth] = lampLights([campfire, fireplace]);
+    // The Campfire's light is at its middle, lit at its flames' heart, its pool wider than a Garden Torch's.
+    expect(camp!.x).toBeCloseTo(campfire.x + campfire.width / 2, 0);
+    expect(camp!.z).toBeCloseTo(CAMPFIRE_LIGHT_Z * RISE);
+    const torch = lampLights([{ ...createShape('garden-torch', 0, 0), id: 't' }])[0]!;
+    expect(camp!.pool).toBeGreaterThan(torch.pool);
+    expect(camp!.flicker).toBeGreaterThan(0);
+    // The Fireplace throws its pool forward, onto the floor in front of its hearth.
+    expect(hearth!.z).toBeCloseTo(FIREPLACE_LIGHT_Z * RISE);
+    expect(hearth!.py).toBeGreaterThan(hearth!.y);
+    expect(hearth!.flicker).toBeGreaterThan(0);
+    expect(camp!.flicker).not.toBe(hearth!.flicker);
+  });
+
+  it('builds 500 fires within its budget, one light each', () => {
+    const fires = Array.from({ length: 500 }, (_, i) => ({
+      ...createShape(i % 2 ? 'campfire' : 'fireplace', (i % 25) * 160, Math.floor(i / 25) * 160),
+      id: `fire${i}`,
+    }));
+    expect(lampLights(fires)).toHaveLength(500);
+    expect(cpuLeastMsOf(() => lampLights(fires))).toBeLessThan(cpuBudgetMs(6));
   });
 });
 

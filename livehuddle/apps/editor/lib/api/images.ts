@@ -1,6 +1,7 @@
 // Image gallery calls (docs/specs/009-elements/images.md): list, upload, delete, usage index, and
 // the authenticated blob-URL fetch for rendering.
 import { unusedImageIdsParam, type MediaUnusedResponse } from '@liveworkspace/media';
+import type { PickerGalleryList } from '@liveworkspace/workbench/hooks/ui/useImageGallery';
 import type { ImageSummary } from '@livehuddle/api-schema';
 import { imageUploadQuery } from '@liveworkspace/subscription-ui/images';
 import { dedupeInFlight } from '@liveworkspace/workbench/lib/dedupe';
@@ -32,6 +33,19 @@ async function _apiListImages(ownerId: string): Promise<ImageSummary[] | null> {
   return expectOk<{ images: ImageSummary[] }>(res, 'list images').then((b) => b.images);
 }
 export const apiListImages = dedupeInFlight(_apiListImages, (ownerId) => ownerId);
+
+// A picker's list for one Space (`?d=`): the caller's own pictures and, on a team's Space, the team's
+// (liveworkspace/docs/specs/006-media/media.md "Team galleries", "In the editors"). Null when images are off here.
+export async function apiListPickerImages(
+  ownerId: string,
+  itemId: string,
+): Promise<PickerGalleryList | null> {
+  const res = await apiFetch(`${API_BASE}/images?d=${encodeURIComponent(itemId)}`, {
+    headers: await apiHeaders(ownerId),
+  });
+  if (res.status === 503) return null;
+  return expectOk<PickerGalleryList>(res, 'list images');
+}
 
 // Upload bytes + index in the gallery. `sha256` and dimensions are
 // computed client-side (the picker reads the file into an

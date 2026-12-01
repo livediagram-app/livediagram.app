@@ -65,7 +65,7 @@ const MODEL_FLOOR: Readonly<Record<string, Fraction>> = {
   'weight-bench': { x0: 0.051, y0: 0.068, x1: 0.926, y1: 0.932 },
   'fish-tank': { x0: 0.054, y0: 0.596, x1: 0.946, y1: 0.954 },
   podium: { x0: 0.054, y0: 0.568, x1: 0.946, y1: 1 },
-  'car-park': { x0: 0, y0: 0.253, x1: 1, y1: 0.877 },
+  'car-park': { x0: 0, y0: 0.141, x1: 1, y1: 0.981 },
   'bike-rack': { x0: 0.037, y0: 0.662, x1: 0.963, y1: 0.938 },
   'suggestion-box': { x0: 0.031, y0: 0.813, x1: 0.969, y1: 1.027 },
 };
