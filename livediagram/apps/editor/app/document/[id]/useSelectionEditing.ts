@@ -193,7 +193,7 @@ export function useSelectionEditing(opts: {
     // first key (never the lone seed character, which every peer would see).
     const seed = seeded.current;
     seeded.current = null;
-    if (seed && seed.wrote.id === elementId) {
+    if (seed?.stepped && seed.wrote.id === elementId) {
       const now = activeTab.elements.find((e) => e.id === elementId);
       if (now && JSON.stringify(now) === JSON.stringify(seed.wrote)) opts.discardLastStep();
     }
@@ -311,6 +311,10 @@ export function useSelectionEditing(opts: {
     wrote: Element;
     label: string | undefined;
     richText: TextRun[] | undefined;
+    // Whether the seed changed the element and so pushed a step. A key matching a one-character label with no
+    // formatting writes what is already there, which the history keeps as no step; discarding "its" step then
+    // took back the person's previous edit instead.
+    stepped: boolean;
   } | null>(null);
 
   const cancelEdit = () => {
@@ -328,7 +332,8 @@ export function useSelectionEditing(opts: {
       setSelectedId(null);
       return;
     }
-    if (!seed) return;
+    // A seed that wrote what was already there pushed no step and changed nothing: nothing to take back.
+    if (!seed?.stepped) return;
     const el = activeTab.elements.find((e) => e.id === seed.wrote.id);
     const seedLabel = (seed.wrote as { label?: string }).label;
     if (!el || (el as { label?: string }).label !== seedLabel) return;
@@ -378,6 +383,7 @@ export function useSelectionEditing(opts: {
       wrote: seed(el),
       label: (el as { label?: string }).label,
       richText: (el as { richText?: TextRun[] }).richText,
+      stepped: (el as { label?: string }).label !== char || 'richText' in el,
     };
     setSelectedId(elementId);
     // Seeded with the first char → caret at end, NOT select-all, so the
