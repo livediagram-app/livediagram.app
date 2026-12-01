@@ -324,7 +324,10 @@ closed to opening and editing until it is moved out ([blueprints/archive.md](blu
   owner's preview (`006-media/previews.md`) still draws.
 - `PATCH /items/:id` with only `title` renames it in place. Naming `folderId` or `teamId` moves it out: `archivedAt`
   is cleared and it lands in My Work (its root or a folder) or in a team the owner has joined, its scope following.
-  It starts fresh there: no Recent, no links.
+  It starts fresh there: no Recent, no links. An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the
+  MCP's `unarchive_<noun>` and the CLI's `unarchive`) asks with `?from=archived`: an item that is not archived is
+  `409 not_archived` and nothing moves, so a live item is never taken out of its team and folder under the word
+  "unarchived".
 - `DELETE /items/:id` sends it to the Trash as any item, keeping `archivedAt`; the Trash lists and empties the
   person's archive scope with their own, and a restore puts it back in Archived. The empty clean-up passes archived
   items by. A collab push for one is accepted and dropped (`204`), so its Inbox stays empty; a summary push is kept,

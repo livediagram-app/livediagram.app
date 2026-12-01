@@ -569,7 +569,8 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   `restore_document`), and one already archived answers as it is. Each refusal is a model-correctable error.
 - **`unarchive_document`**: `{ documentId, folderId?, teamId? }`. Write. Moves it out: to the top of the personal
   library by default, or into the folder named (a team's folder with that `teamId`), or the top of the team named.
-  Returns `{ unarchived, id, name, library, url }`, `library` as `find_documents` names it.
+  Returns `{ unarchived, id, name, library, url }`, `library` as `find_documents` names it. A document that is not archived is refused 409
+  `not_archived` and stays where it is.
 - **`find_documents` with `archived: true`** lists only the user's archived documents (`GET /api/documents?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived document is never listed.
 - While archived, every tool that opens or changes the document (`read_document`, `update_document` and the rest) is

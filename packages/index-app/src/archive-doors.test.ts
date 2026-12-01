@@ -47,13 +47,21 @@ describe('throughArchiveDoor', () => {
     expect(archiveItem).toHaveBeenCalledWith('d1');
   });
 
-  it('moves out with the PATCH that names where it goes, My Work by default', async () => {
+  it('moves out with the PATCH that names where it goes, My Work by default, only from Archived', async () => {
     const updateItem = vi.fn(async () => ({ item }));
     const client = { updateItem } as unknown as IndexClient;
     expect(await throughArchiveDoor(client, 'unarchive', 'd1', {})).toBe(item);
-    expect(updateItem).toHaveBeenCalledWith('d1', { folderId: null, teamId: null });
+    expect(updateItem).toHaveBeenCalledWith(
+      'd1',
+      { folderId: null, teamId: null },
+      { fromArchived: true },
+    );
     await throughArchiveDoor(client, 'unarchive', 'd1', { teamId: 't1' });
-    expect(updateItem).toHaveBeenLastCalledWith('d1', { folderId: null, teamId: 't1' });
+    expect(updateItem).toHaveBeenLastCalledWith(
+      'd1',
+      { folderId: null, teamId: 't1' },
+      { fromArchived: true },
+    );
   });
 
   it('answers a body that is no destination without calling the index', async () => {

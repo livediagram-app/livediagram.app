@@ -467,6 +467,9 @@ export const INDEX_ERRORS = [
   // The Trash's doors (one-explorer-contracts.md "The Trash's doors"): a restore or a purge asked with
   // `from=trash` of an item that is not in the Trash.
   'not_trashed',
+  // An app's unarchive door (one-explorer-contracts.md "Archived"): a move asked with `from=archived` of an item
+  // that is not archived.
+  'not_archived',
   'copy_failed',
   'grants_unavailable',
   // Too many a minute: the migration's handoff, and share-password guesses (429 with Retry-After). Then the

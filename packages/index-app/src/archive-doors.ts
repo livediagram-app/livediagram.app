@@ -3,7 +3,8 @@
 // (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"). The index decides: only the owner archives
 // (403 `not_owner` for a teammate), a trashed item is refused (409 `trashed`), and archiving one already archived
 // answers it as it is. Moving out is the index's PATCH naming where it goes: `{folderId, teamId}`, each optional, both
-// null (the top of My Work) when the body names neither.
+// null (the top of My Work) when the body names neither. It is asked `fromArchived`, so an item that is not archived
+// is refused (409 `not_archived`) rather than moved out of its team and folder under the word "unarchived".
 
 import type { IndexClient, Item } from '@liveworkspace/index-client';
 
@@ -40,5 +41,5 @@ export async function throughArchiveDoor(
   if (door === 'archive') return (await client.archiveItem(id)).item;
   const to = unarchiveToOf(body);
   if (!to) return { error: 'invalid_body' };
-  return (await client.updateItem(id, to)).item;
+  return (await client.updateItem(id, to, { fromArchived: true })).item;
 }

@@ -72,10 +72,14 @@ async function getItem(ctx: RouteContext, id: string): Promise<Response> {
 }
 
 async function updateItem(ctx: RouteContext, id: string): Promise<Response> {
-  const { request, env, caller } = ctx;
+  const { request, env, caller, url } = ctx;
   const loaded = await loadItem(env, id, caller, 'edit');
   if (loaded instanceof Response) return loaded;
   const { row, access } = loaded;
+  // An app's unarchive door (`?from=archived`) moves only what is in Archived: a live item named there would
+  // otherwise be moved to the top of My Work (out of its team and folder) under the word "unarchived".
+  if (url.searchParams.get('from') === 'archived' && !isArchived(row))
+    return conflict('not_archived');
   const body = await readObject(request);
   if (!body) return badRequest();
 

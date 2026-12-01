@@ -261,8 +261,13 @@ export function createIndexClient({
       call<AutomationTargetDescription>(`/items/${enc(id)}/automation-target`, {
         signal: options.signal,
       }),
-    updateItem: (id: string, input: UpdateItemInput) =>
-      call<{ item: Item }>(`/items/${enc(id)}`, { method: 'PATCH', body: input }),
+    // `fromArchived` (an app's unarchive door): an item that is not archived is refused, 409 `not_archived`.
+    updateItem: (id: string, input: UpdateItemInput, options: { fromArchived?: boolean } = {}) =>
+      call<{ item: Item }>(`/items/${enc(id)}`, {
+        method: 'PATCH',
+        body: input,
+        query: { from: options.fromArchived ? 'archived' : undefined },
+      }),
     // To the Trash, or with `permanent` gone for good.
     // `reason: 'offline'` (with `permanent`): taken offline into one browser.
     // `fromTrash` (an app's Trash door): an item not in the Trash is refused, 409 `not_trashed`.
