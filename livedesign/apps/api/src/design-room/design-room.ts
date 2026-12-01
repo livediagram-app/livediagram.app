@@ -74,6 +74,7 @@ import {
   addConnectedTab,
   removeConnectedTab,
   servesImage,
+  retainedImagesOf,
   exportCopy,
   revokeCodes,
   joined,
@@ -429,6 +430,10 @@ export class DesignRoom extends DurableObject<Env> {
 
   servesImage(designId: string, imageId: string, onlyTabId: string | null): Promise<boolean> {
     return servesImage(this, designId, imageId, onlyTabId);
+  }
+
+  retainedImages(designId: string, ids: string[]): Promise<string[]> {
+    return retainedImagesOf(this, designId, ids);
   }
 
   // A Participant's placement claim (routes/images.ts checked the caller may add to the design): the images of `ids`

@@ -66,6 +66,8 @@ type DesignRoomClient = {
   // Whether the design places image `imageId` (on `onlyTabId`, for a tab-scoped reader) and may serve it
   // (db/image-grants.ts designServesImage). The caller has checked the reader's grant on this design.
   servesImage(imageId: string, onlyTabId: string | null): Promise<boolean>;
+  // Of `ids`, those a kept snapshot still names: the unused offer keeps them (routes/images.ts).
+  retainedImages(ids: string[]): Promise<string[]>;
   // A Participant's placement claim: grants the images of `ids` that `personId` uploaded; answers how many.
   grantOwnImages(ids: string[], personId: string): Promise<number>;
   // A copy's two halves (design-content.ts): the source as `copier` may take it (anyone but the owner takes the
@@ -129,6 +131,7 @@ export function designRoom(env: Pick<Env, 'DESIGN_ROOM'>, designId: string): Des
     removeConnectedTab: (connectionId) => room.removeConnectedTab(designId, connectionId),
     heldBlobs: (tabId, ids) => room.heldBlobs(designId, tabId, ids),
     servesImage: (imageId, onlyTabId) => room.servesImage(designId, imageId, onlyTabId),
+    retainedImages: (ids) => room.retainedImages(designId, ids),
     grantOwnImages: (ids, personId) => room.grantOwnImages(designId, ids, personId),
     exportCopy: (onlyTabId, copier) => room.exportCopy(designId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(designId, copy),
@@ -166,6 +169,7 @@ type DesignRoomRpc = {
   removeConnectedTab(designId: string, connectionId: string): Promise<DisconnectedTabOutcome>;
   heldBlobs(designId: string, tabId: string, ids: string[]): Promise<PhotoBlobMeta[]>;
   servesImage(designId: string, imageId: string, onlyTabId: string | null): Promise<boolean>;
+  retainedImages(designId: string, ids: string[]): Promise<string[]>;
   grantOwnImages(designId: string, ids: string[], personId: string): Promise<number>;
   exportCopy(
     designId: string,

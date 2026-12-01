@@ -413,7 +413,7 @@ item pushes"); the images it places to the media service (`pushDesignMediaRefs`)
 liveworkspace accounts Worker for its onboarding emails. A key whose push fails stays and is tried again after a wait that starts at a minute and doubles, at most an hour; one the index refuses for good (400, 403, 413, 422), or one that failed 12 times, is parked until the next write to the same thing ([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md#when-a-push-fails)), so the Explorer and the Inbox lag a write by up to about a minute while they answer.
 
 **Upkeep.** Each object runs its own daily upkeep from its alarm (`maintain`, every `MAINTENANCE_EVERY_MS`): photo
-blob refs past their grace go, with their markers and any blob no design holds any more
+blob refs past their grace that no tab and no kept snapshot names go, with their markers and any blob no design holds any more
 (`sweepDesignPhotoBlobs`), and changesets past their 30-day retention go.
 
 **Purge.** When the index deletes a design for good, its object ends every session, deletes all of its storage

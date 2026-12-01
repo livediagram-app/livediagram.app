@@ -9,6 +9,7 @@
 // when no marker is left (releaseBlobs).
 import { photoBlobIdsOf, PHOTO_SWEEP_GRACE_MS } from '@livedesign/photo-engine';
 import type { DesignEnv, Env } from '../types';
+import { snapshotHeldPhotoBlobs } from './photo-blob-snapshots';
 
 export const photoBlobKey = (id: string): string => `photo/${id}`;
 const photoBlobMarkerKey = (blobId: string, designId: string): string =>
@@ -182,8 +183,9 @@ export async function releaseBlobs(
 }
 
 // The design's part of the photo sweep (docs/specs/031-photo/photo-store.md "Retention"), in its daily upkeep:
-// each tab's refs older than a day that its saved body no longer names go (every ref of a tab that is gone),
-// then the blobs the design no longer holds at all are released. Bounded per run; resumes the next day.
+// each tab's refs older than a day that neither its saved body nor a kept snapshot names go (a tab that is gone
+// keeps only what a snapshot names), then the blobs the design no longer holds at all are released. Bounded per run;
+// resumes the next day.
 const PHOTO_SWEEP_TABS = 200;
 
 type PhotoSweepResult = { refs: number; blobs: number };
@@ -201,6 +203,10 @@ export async function sweepDesignPhotoBlobs(
     .all<{ tab_id: string }>();
   const dropped = new Set<string>();
   let refs = 0;
+  if (tabs.results.length === 0) return { refs, blobs: 0 };
+  // What a kept snapshot names stays, in every tab, a gone one too: a revert puts its tabs back under their own
+  // ids and reads their pixels through these refs (photo-blob-snapshots.ts). Read before any ref is dropped.
+  const kept = await snapshotHeldPhotoBlobs(env, designId);
   for (const { tab_id: tabId } of tabs.results) {
     const row = await db
       .prepare('SELECT t.data FROM tabs t JOIN design_tabs dt ON dt.tab_id = t.id WHERE t.id = ?')
@@ -223,7 +229,7 @@ export async function sweepDesignPhotoBlobs(
         `DELETE FROM photo_blob_refs WHERE tab_id = ? AND created_at < ?
            AND blob_id NOT IN (SELECT value FROM json_each(?)) RETURNING blob_id`,
       )
-      .bind(tabId, cutoff, JSON.stringify([...live]))
+      .bind(tabId, cutoff, JSON.stringify([...live, ...kept]))
       .all<{ blob_id: string }>();
     refs += gone.results.length;
     for (const r of gone.results) dropped.add(r.blob_id);

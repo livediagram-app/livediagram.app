@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Tab } from '@livedocuments/document';
+import { pagesOf, type Tab } from '@livedocuments/document';
 import { insertTabsAfter, landTemplateOnTab, templateFollowerTabs } from './template-tab-set';
 
 // Quick Start lands the first template tab on its tab and adds the others straight after it, with its
@@ -74,6 +74,22 @@ describe('landTemplateOnTab', () => {
     const theirs = tab('a', { elements: [{ id: 'theirs' }] as Tab['elements'] });
     const out = landTemplateOnTab([theirs, tab('b')], 'a', build);
     expect(out).toEqual([theirs, tab('b')]);
+  });
+
+  it('leaves the tabs unchanged when a page kind was chosen meanwhile, though no element came', () => {
+    // A collaborator chose the page's kind (and wrote on it) while the builders loaded: the start's own
+    // emptiness rule says the tab is taken (docs/specs/007-editor/start-diagramming.md "When it shows").
+    const chosen = tab('a', {
+      pages: pagesOf(undefined).map((p) => ({ ...p, kind: 'article' as const })),
+    });
+    const out = landTemplateOnTab([chosen, tab('b')], 'a', build);
+    expect(out).toEqual([chosen, tab('b')]);
+  });
+
+  it('still lands on a tab whose one page has no kind yet', () => {
+    const unchosen = tab('a', { pages: pagesOf(undefined) });
+    const out = landTemplateOnTab([unchosen], 'a', build);
+    expect(out[0]!.elements.map((e) => e.id)).toEqual(['scaffold']);
   });
 
   it('leaves the tabs unchanged when the tab is gone', () => {

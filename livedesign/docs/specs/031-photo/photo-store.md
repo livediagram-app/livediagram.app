@@ -126,9 +126,19 @@ ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', t
 - Daily, in each design's own upkeep (its Durable Object's alarm, `sweepDesignPhotoBlobs` in
   `apps/api/src/db/photo-blobs.ts`): for each tab holding blob refs older than **one day**, the blobs its saved body
   names now are read from it (`photoBlobIdsOf`: every tile, source and preview of `Tab.photos`), and the tab's other
-  refs older than a day are removed; a ref whose tab is gone is removed. The blobs the design no longer holds at all
+  refs older than a day are removed, but for those a kept snapshot names (below); a ref whose tab is gone is removed
+  on the same terms. The blobs the design no longer holds at all
   are released: its markers go, and a blob no design marks any more is deleted from R2 (`releaseBlobs`). A purged
   design releases all of its blobs.
+- **Snapshots keep their blobs.** A kept [snapshot](../013-workspace/snapshots.md) is the design's file, which names
+  its photos' blobs but holds no refs, and a revert puts its tabs back under their own ids. So the sweep keeps every
+  ref, in any tab of the design (a tab deleted since included), to a blob a kept snapshot names, and a revert finds
+  its pixels. Before it drops a ref, a run reads each snapshot no run has read yet, once, and records the blob ids
+  it names that the design holds a ref to (`snapshot_photo_blobs`, `db/photo-blob-snapshots.ts`, the scan
+  `@liveworkspace/api-kit` `snapshot-image-refs.ts` runs for gallery pictures); the record goes with its snapshot,
+  and the blobs only it kept go on the next run past the grace. A run with no ref past the grace reads nothing.
+- **Deleting a tab leaves its refs** for the sweep: a blob is read only through a tab the design still has, so they
+  serve nothing meanwhile, and the sweep releases the ones no kept snapshot names.
 - Bounded: at most 200 tabs a run, resuming the next day; logs `[photo-blobs] sweep` with the counts, and
   `[photo-blobs] release failed` where R2 refuses (bytes kept, never a ref without bytes).
 - The day's grace keeps a blob a session's undo or a save in flight still needs. A session open for longer than a

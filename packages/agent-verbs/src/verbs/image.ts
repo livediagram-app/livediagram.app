@@ -11,7 +11,7 @@ import {
   sizeText,
   type GalleryUpload,
 } from '../images/gallery';
-import { IMAGE_REMOVE_MAX, removeFromGallery, usedInText } from '../images/remove';
+import { IMAGE_REMOVE_MAX, keptText, removeFromGallery, usedInText } from '../images/remove';
 import { addImage, type UploadWords } from '../images/upload';
 import { columns, moreLine } from '../listing';
 import type { AgentProduct } from '../product';
@@ -130,7 +130,7 @@ export function createImageVerbs({ cli }: Pick<AgentProduct, 'cli'>) {
   const imageRm = defineVerb({
     id: 'image.rm',
     summary: 'Remove pictures from the gallery',
-    description: `Removes up to ${IMAGE_REMOVE_MAX} of the account's own pictures from its image gallery, by id. A picture still placed on an item is kept and named with where it is used, unless --force, which removes it anyway and leaves those elements showing a broken picture. There is no Trash for pictures.`,
+    description: `Removes up to ${IMAGE_REMOVE_MAX} of the account's own pictures from its image gallery, by id. A picture still placed on an item is kept and named with where it is used (as is one a Library item holds, or one whose uses could not be checked), unless --force, which removes it anyway and leaves those elements showing a broken picture. There is no Trash for pictures.`,
     behaviour: 'destructive',
     input: z.object({
       ids: z.array(z.string()).min(1).max(IMAGE_REMOVE_MAX).describe('Image ids, from image ls'),
@@ -145,6 +145,7 @@ export function createImageVerbs({ cli }: Pick<AgentProduct, 'cli'>) {
           usedIn: z
             .array(z.object({ id: z.string(), name: z.string(), app: z.string() }))
             .optional(),
+          reason: z.enum(['library', 'unchecked']).optional(),
         }),
       ),
       deleted: z.number(),
@@ -157,7 +158,7 @@ export function createImageVerbs({ cli }: Pick<AgentProduct, 'cli'>) {
         r.outcome === 'deleted'
           ? `deleted ${r.id}${r.usedIn ? ` (it was used in ${usedInText(r.usedIn)})` : ''}`
           : r.outcome === 'in_use'
-            ? `kept ${r.id}: used in ${usedInText(r.usedIn!)}; --force removes it`
+            ? `kept ${r.id}: ${keptText(r)}; --force removes it`
             : `not found ${r.id}: not in your gallery`,
       ),
     quiet: ({ results }) => results.filter((r) => r.outcome === 'deleted').map((r) => r.id),

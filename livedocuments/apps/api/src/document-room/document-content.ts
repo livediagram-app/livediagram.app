@@ -18,6 +18,7 @@ import { copyDataWithoutPeople, ownIdIs } from '@liveworkspace/api-kit/hidden-pe
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { servableImageIds } from '../db/image-grants';
 import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
+import { copiedDeck } from '@liveworkspace/api-kit/copied-deck';
 import { rowToTabSummary, type TabRow } from '../tab-row';
 import {
   storedTabConnection,
@@ -329,8 +330,8 @@ export async function patchDocumentPresentation(
 // ---------- Copies --------------------------------------------------------------------------------------------
 
 // A document's content as one Durable Object hands it to another for a copy (docs/specs/015-api/api.md "Copies"):
-// tabs under fresh ids (their links re-pointed). The slide deck stays behind, as it always has: a copy starts
-// without one. Sent as one RPC message, so a document past the 32 MiB a message may carry cannot be copied this
+// tabs under fresh ids (their links re-pointed), and the slide deck with its slides at those ids.
+// Sent as one RPC message, so a document past the 32 MiB a message may carry cannot be copied this
 // way (the follow-up is to stream it in pages).
 export type DocumentCopy = {
   // The copy's name, the index's title for it (internal-items.ts); absent from an index that does not send one,
@@ -352,6 +353,9 @@ export type DocumentCopy = {
   // The images its bodies place that the source may serve (db/image-grants.ts): the copy is granted each, so an
   // image a teammate placed in the source still shows in a copy its new owner makes.
   images: string[];
+  // The slide deck, its slides at the copy's tab ids (@liveworkspace/api-kit/copied-deck); absent from a copy of one
+  // tab, which a tab-scoped visitor makes and who never saw the deck, and from an older object's.
+  presentation?: string | null;
   // The source's Automations rules (docs/specs/013-workspace/automations.md), for a copy its own people make and a
   // file's import: they land turned off, their tabs at the copy's ids. Absent from a copy made through a share link
   // or a Community post, whose maker never saw the rules.
@@ -436,6 +440,10 @@ export async function exportDocumentCopy(
   if (placed.length > 0) copy.images = [...(await servableImageIds(env, documentId, placed))];
   const rules = withRules && !redactForCommunity ? copiedRulesOf(env, tabIdMap) : null;
   if (rules) copy.automations = rules;
+  if (onlyTabId === null) {
+    const deck = copiedDeck((await readDocumentHead(env, documentId)).presentation, tabIdMap);
+    if (deck) copy.presentation = deck;
+  }
   return copy;
 }
 
@@ -497,12 +505,13 @@ export async function importDocumentCopy(
       .prepare(
         // created_at stays 0: the copy's first open with a grant starts it, as its new owner (initDocument).
         // Its name is the index's title for it, which that start keeps (initDocument).
-        `INSERT INTO document (id, saved_at, created_at, name) VALUES (?1, ?2, 0, ?3)
+        `INSERT INTO document (id, saved_at, created_at, name, presentation) VALUES (?1, ?2, 0, ?3, ?4)
          ON CONFLICT (id) DO UPDATE SET saved_at = excluded.saved_at,
+           presentation = COALESCE(document.presentation, excluded.presentation),
            name = CASE WHEN document.created_at = 0 AND excluded.name <> '' THEN excluded.name
                        ELSE document.name END`,
       )
-      .bind(documentId, now, copy.name ?? ''),
+      .bind(documentId, now, copy.name ?? '', copy.presentation ?? null),
   ];
   for (const tab of copy.tabs) {
     const images = imageRefIdsFromData(tab.data);

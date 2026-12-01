@@ -9,6 +9,7 @@ import {
 import { formatResultLines } from './format-results';
 import { checkoutFlow, fixedIds } from './fixtures/checkout-flow';
 import { applied, refused } from './fixtures/outcomes';
+import { buildTemplateTab } from '@liveknowledge/templates';
 import { applyReplace } from './replace';
 import type { EditLog, ReplaceBody, ReplaceOptions } from './types';
 
@@ -99,6 +100,25 @@ describe('applyReplace on an existing tab', () => {
     const { tab: next, elementOps, inverse } = applied(applyReplace(tab, pair, options));
     expect(applyElementOps(tab.elements, elementOps)).toEqual(next.elements);
     expect(applyElementOps(next.elements, inverse)).toEqual(tab.elements);
+  });
+
+  // docs/specs/024-agents/edit-operations.md "replace": a template lands on a tab that exists as the editor's start
+  // lands it, its pages and writing included; before, only its elements did, so a written template left the page blank.
+  it('lands a written template whole on the tab: its pages and its writing, the tab keeping its own theme', () => {
+    const { tab: next } = applied(
+      applyReplace(themed('ocean'), { template: 'meeting-notes' }, options),
+    );
+    const made = buildTemplateTab('x', 'x', 'meeting-notes', 'ocean');
+    expect(next).toMatchObject({
+      id: 'main',
+      name: 'Checkout flow',
+      theme: 'ocean',
+      templateChosen: true,
+    });
+    expect(next.pages).toEqual(made.pages);
+    // The template's writing, by article (its table columns take fresh ids each build).
+    expect(Object.keys(next.articles ?? {})).toEqual(Object.keys(made.articles ?? {}));
+    expect(Object.keys(next.articles ?? {}).length).toBeGreaterThan(0);
   });
 
   it('builds a template with the tab theme', () => {

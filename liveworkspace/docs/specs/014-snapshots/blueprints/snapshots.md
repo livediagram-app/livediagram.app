@@ -367,3 +367,12 @@ per isolate); a list or take on a tier with an age limit adds one two-statement 
 - **SN43 liveplanner's finder.** The ids the plan holds a grant for (`card_image_grants`) or last reported
   (`media_refs`); each token of id characters (`[A-Za-z0-9_-]+`) in the file that is one of them counts. No candidate,
   no read.
+- **SN44 the unused offer.** `GET /api/images/unused?d=` (media.md "Unused after a delete") in livediagram,
+  livedocuments, livedesign and livehuddle asks the item's room, only when the service answered some id unused,
+  `retainedImages(ids)`: the room scans its unscanned snapshots (SN42) and answers which of `ids` a kept snapshot, or
+  in livedocuments a kept version, names (`retainedImageIdsAmong` in `snapshot-image-refs.ts`); an item with no schema
+  answers none. The route drops those (`withoutRetained`, `@liveworkspace/media` `unused.ts`).
+- **SN45 another store's record.** `snapshotRecordSchema(table)` makes a record table of the same shape and its
+  `<table>_gone` trigger, with no outbox key; `createSnapshotImageReaders(db, finderOf, table)` scans into it.
+  `snapshotImagesSchema` is `snapshotRecordSchema('snapshot_images')` plus its outbox trigger and first-wake key.
+  livedesign keeps its photo blobs in `snapshot_photo_blobs` this way (its `031-photo/photo-store.md` "Retention").

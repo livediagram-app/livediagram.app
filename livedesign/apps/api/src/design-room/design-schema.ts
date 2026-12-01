@@ -23,7 +23,11 @@ import {
   automationSchemaStep,
   itemAutomationSchemaSteps,
 } from '@liveworkspace/automations/room';
-import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
+import {
+  snapshotImagesSchema,
+  snapshotRecordSchema,
+} from '@liveworkspace/api-kit/snapshot-image-refs';
+import { SNAPSHOT_PHOTO_BLOBS_TABLE } from '../db/photo-blob-snapshots';
 import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
@@ -358,6 +362,11 @@ const V21 =
     { table: 'design', key: 'id' },
   );
 
+// Step 22: the photo blobs each kept snapshot names (docs/specs/031-photo/photo-store.md "Retention"), so the daily
+// photo sweep keeps a blob a revert can bring back. Filled by that sweep, never on a take; a row goes with its
+// snapshot.
+const V22 = snapshotRecordSchema(SNAPSHOT_PHOTO_BLOBS_TABLE);
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -372,6 +381,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V19,
   V20,
   V21,
+  V22,
 ];
 
 export const DESIGN_SCHEMA_VERSION = STEPS.length;

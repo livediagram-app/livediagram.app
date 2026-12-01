@@ -69,8 +69,8 @@ export const {
 // (docs/specs/012-collaboration/assigned-actions.md). The image reference index (docs/specs/009-elements/images.md,
 // "Reference index") and the mains its instances use (docs/specs/009-elements/components.md) are replaced with every
 // write: a reference a batch missed is an image the retention sweep reaps. A delete takes the tab's stats and
-// changesets by the foreign keys, and its image, component and photo references below (no foreign key cascades
-// them; the outbox triggers tell the media service the design no longer shows its images,
+// changesets by the foreign keys, and its image and component references below (no foreign key cascades
+// them; its photo blob refs wait for the daily sweep; the outbox triggers tell the media service the design no longer shows its images,
 // design-room/design-outbox.ts); its body goes even while another design still links it. A seed's `savedAt`:
 // docs/specs/015-api/api.md "Design dates".
 export const {
@@ -103,7 +103,9 @@ export const {
     afterLeft: (env, _designId, tabId) => [
       imageRefPruneTabStatement(env, tabId),
       componentRefPruneTabStatement(env, tabId),
-      env.DESIGN_DB.prepare('DELETE FROM photo_blob_refs WHERE tab_id = ?').bind(tabId),
+      // Its photo blob refs stay for the daily sweep (db/photo-blobs.ts): a revert to a kept snapshot puts the tab
+      // back under its own id and reads its pixels through them, and the sweep releases the rest. A gone tab's
+      // refs serve nothing meanwhile: a blob read needs the tab in the design.
     ],
     bodyEvenIfLinked: true,
   },

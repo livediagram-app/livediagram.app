@@ -10,9 +10,18 @@ import {
   SNAPSHOT_SCAN_CHUNKS,
   candidateImageFinder,
   createSnapshotImageReaders,
+  retainedImageIdsAmong,
+  snapshotRecordSchema,
   snapshotImagesSchema,
   type SnapshotImageFinder,
 } from './snapshot-image-refs';
+
+describe('retainedImageIdsAmong', () => {
+  it('answers the asked ids any kept list names, in the asked order', () => {
+    expect(retainedImageIdsAmong(['a', 'b', 'c'], ['c'], ['a', 'z'])).toEqual(['a', 'c']);
+    expect(retainedImageIdsAmong(['a'], [])).toEqual([]);
+  });
+});
 
 // The tables the scan reads, as @liveworkspace/snapshots and each product's schema make them, and the scan's own step.
 const BASE = `
@@ -222,5 +231,44 @@ describe('pictures kept snapshots name', () => {
     expect(first).toBeLessThan(cpuBudgetMs(2000));
     expect(later).toBeLessThan(cpuBudgetMs(20));
     expect(none).toBeLessThan(cpuBudgetMs(1000));
+  });
+
+  // Another store's record (livedesign's photo blobs): its own table, the same scan, gone with its snapshot, and no
+  // outbox key, since nothing reports it. Measured on node:sqlite (2026-12-01): five 17 MB snapshots of photo tile
+  // maps, 10,000 held blob ids as candidates, every token checked; about 0.8 s of CPU for the first read of all five,
+  // once per snapshot, in a daily upkeep.
+  it('records another store in its own table, read once against its candidates', async () => {
+    raw.exec(snapshotRecordSchema('snapshot_photo_blobs'));
+    const photo = createSnapshotImageReaders(
+      (e: Env) => e.DB,
+      (e) => e.finder,
+      'snapshot_photo_blobs',
+    );
+    const blobId = (n: number) => `${String(n).padStart(6, '0')}${'b'.repeat(16)}`;
+    const held = Array.from({ length: 10_000 }, (_, n) => blobId(n));
+    env.finder = candidateImageFinder(held);
+    // A tile map entry per place, escaped as a tab body inside the file is.
+    const tiles = Array.from(
+      { length: 400_000 },
+      (_, n) => `\\"${n % 400}.${n}\\":\\"${blobId(n % 20_000)}\\"`,
+    );
+    const big = `{"tabs":[{"data":"{\\"photos\\":{${tiles.join(',')}}}"}]}`;
+    for (let i = 0; i < 5; i++) snapshot(`s_${i}`, cut(big, 600_000), 'doc', i);
+    let ids: string[] = [];
+    const first = await cpuMsOfAsync(async () => {
+      await photo.scanSnapshotImages(env, 'doc');
+      ids = await photo.keptSnapshotImageIds(env, 'doc');
+    });
+    expect(ids).toHaveLength(10_000);
+    expect(rows()).toEqual([]);
+    expect(outboxImages()).toEqual([]);
+    raw.exec("DELETE FROM snapshots WHERE id = 's_0'");
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM snapshot_photo_blobs').get()!.n).toBe(4);
+    expect(outboxImages()).toEqual([]);
+    console.info('[snapshot-image-refs] photo record measured', {
+      megabytes: Math.round(big.length / 1e6),
+      firstMs: Math.round(first),
+    });
+    expect(first).toBeLessThan(cpuBudgetMs(6000));
   });
 });

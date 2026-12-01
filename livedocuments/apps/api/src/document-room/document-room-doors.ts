@@ -12,7 +12,7 @@ import {
 } from '@liveworkspace/index-app';
 import { documentHasTab } from '../db/tabs';
 import { documentMayServeImage } from '../db/image-grants';
-import { documentPlacesImage } from '../db/image-refs';
+import { documentPlacesImage, retainedImages } from '../db/image-refs';
 import { drawDocument } from '../thumbnail';
 import { documentShares, type ShareAnswer, type ShareMessage } from './tab-shares';
 import { hasDocumentSchema } from './document-schema';
@@ -269,6 +269,19 @@ export async function servesImage(
   const env = room.requireEnv();
   if (!(await documentPlacesImage(env, documentId, imageId, onlyTabId))) return false;
   return documentMayServeImage(env, documentId, imageId);
+}
+
+// Of `ids`, those a kept version or snapshot of the document still names (db/image-refs.ts retainedImages): the
+// unused offer's check of what only the room knows. An id nothing has written holds none.
+export async function retainedImagesOf(
+  room: DocumentRoom,
+  documentId: string,
+  ids: string[],
+): Promise<string[]> {
+  room.bindDocument(documentId);
+  if (ids.length === 0 || !room.storedSchema()) return [];
+  // The scan is bookkeeping, as the push's is: it goes through the drain's env, which notes no write.
+  return retainedImages(room.drainEnv ?? room.requireEnv(), documentId, ids);
 }
 
 // The source side of a copy, for whoever copies (document-content.ts exportDocumentCopyFor): anyone but the owner

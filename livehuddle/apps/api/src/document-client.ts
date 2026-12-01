@@ -57,6 +57,8 @@ type DocumentRoomClient = {
   // Whether the document places an image (on one tab, for a tab-scoped visitor) and may serve it: the byte
   // endpoint's share check.
   servesImage(imageId: string, onlyTabId: string | null): Promise<boolean>;
+  // Of `ids`, those a kept snapshot still names: the unused offer keeps them (routes/images.ts).
+  retainedImages(ids: string[]): Promise<string[]>;
   // A copy's two halves (document-content.ts): the source as `copier` may take it, and whether it went through the
   // canvas's open Community post's link.
   exportCopy(onlyTabId: string | null, copier: Copier | null): Promise<CopySource | null>;
@@ -142,6 +144,7 @@ export function documentRoom(
     addConnectedTab: (write) => room.addConnectedTab(documentId, write),
     removeConnectedTab: (connectionId) => room.removeConnectedTab(documentId, connectionId),
     servesImage: (imageId, onlyTabId) => room.servesImage(documentId, imageId, onlyTabId),
+    retainedImages: (ids) => room.retainedImages(documentId, ids),
     exportCopy: (onlyTabId, copier) => room.exportCopy(documentId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(documentId, copy),
     takeTitle: (title) => room.takeTitle(documentId, title),
@@ -185,6 +188,7 @@ type DocumentRoomRpc = {
   addConnectedTab(documentId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;
   removeConnectedTab(documentId: string, connectionId: string): Promise<DisconnectedTabOutcome>;
   servesImage(documentId: string, imageId: string, onlyTabId: string | null): Promise<boolean>;
+  retainedImages(documentId: string, ids: string[]): Promise<string[]>;
   exportCopy(
     documentId: string,
     onlyTabId: string | null,

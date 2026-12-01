@@ -84,6 +84,7 @@ import {
   addConnectedTab,
   removeConnectedTab,
   servesImage,
+  retainedImagesOf,
   exportCopy,
   revokeCodes,
   joined,
@@ -454,6 +455,10 @@ export class DocumentRoom extends DurableObject<Env> {
 
   servesImage(documentId: string, imageId: string, onlyTabId: string | null): Promise<boolean> {
     return servesImage(this, documentId, imageId, onlyTabId);
+  }
+
+  retainedImages(documentId: string, ids: string[]): Promise<string[]> {
+    return retainedImagesOf(this, documentId, ids);
   }
 
   exportCopy(

@@ -196,6 +196,8 @@ function testDesignRooms(
       (await import('./db/photo-blobs')).heldBlobs(env, tabId, ids),
     servesImage: async (designId: string, imageId: string, onlyTabId: string | null) =>
       (await import('./db/image-grants')).designServesImage(env, designId, imageId, onlyTabId),
+    retainedImages: async (designId: string, ids: string[]) =>
+      (await import('./db/image-refs')).retainedImages(env, designId, ids),
     grantOwnImages: async (_designId: string, ids: string[], personId: string) =>
       (await import('./db/image-grants')).grantOwnImages(env, ids, personId, Date.now()),
     // The Drive file's two halves (design-room.ts exportFile and importFile).

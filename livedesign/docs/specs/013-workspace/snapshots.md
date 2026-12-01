@@ -15,6 +15,11 @@ The design as its own export file, the `livedesign.design` envelope (`exportDesi
 
 A snapshot names the pictures its file places by their gallery ids, and the design counts them as pictures it places while the snapshot is kept, so a revert never meets one the media service swept ([Snapshots](../../../../liveworkspace/docs/specs/014-snapshots/snapshots.md) "Pictures a snapshot holds"; [Images](../009-elements/images.md) "Retention"). They go from its report once the last snapshot naming them goes.
 
+Its photos' pixels are blobs of the photo store, named by blob id the same way, and kept the same way: the daily
+photo sweep keeps the design's refs to every blob a kept snapshot names, in a tab still there or one deleted since, so
+a revert puts each tab back under its own id with its pixels readable ([Photo store](../031-photo/photo-store.md)
+"Retention"). They go once no kept snapshot and no tab names them.
+
 ## What a revert puts back
 
 - **Every tab**, with its id, order and folder, written as a save writes it (its revision moves forward); a tab made

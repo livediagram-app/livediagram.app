@@ -976,6 +976,10 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
   has cut a quoted field apart, so it is never the separator), else comma-separated; on a sheet with filled cells it asks
   first: **Replace Sheet**, **Insert at Selection** or **Cancel**. Values are read as if typed; the grid grows to fit,
   up to its limit (past it: "Imported the first 10,000 rows").
+- **Refused before it is read**: a file past 8 MB, picked, dropped on the Import dialog or dropped on the canvas, is
+  refused unread ("<name> is too large for a sheet"), as a board's Import CSV refuses one past its 5 MB; it was read
+  whole into the page first, which held a large file's tab. A file with no rows says so ("That file has nothing to
+  import.") rather than closing with nothing done.
 - Dropping a `.csv` on the canvas in Plan mode places a new sheet with it (above).
 - **Download CSV** saves `<title>.csv`: every row and column up to the last filled cell, each cell's value as shown
   (formatted), comma-separated with quotes as RFC 4180 (a field holding a semicolon or a tab quoted too, so it reads back

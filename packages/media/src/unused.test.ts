@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { parseUnusedImageIds, UNUSED_IMAGE_IDS_MAX, unusedImageIdsParam } from './unused';
+import {
+  parseUnusedImageIds,
+  UNUSED_IMAGE_IDS_MAX,
+  unusedImageIdsParam,
+  withoutRetained,
+} from './unused';
+
+describe('withoutRetained', () => {
+  it("drops what the item's own room still keeps, in the service's order", () => {
+    expect(withoutRetained(['a', 'b', 'c'], ['c', 'a', 'z'])).toEqual(['b']);
+    expect(withoutRetained(['a', 'b'], [])).toEqual(['a', 'b']);
+  });
+});
 
 const many = (n: number) => Array.from({ length: n }, (_, i) => `img-${i}`);
 

@@ -13,8 +13,8 @@ import {
 import type { ConnectedTabWrite, SourceChange } from '@liveworkspace/index-client';
 import { tellSourceChanged } from '@liveworkspace/index-app';
 import { documentHasTab } from '../db/tabs';
-import { documentPlacesImage } from '../db/image-refs';
-import { documentMayServeImage } from '../db/image-grants';
+import { documentPlacesImage, retainedImages } from '../db/image-refs';
+import { documentMayServeImage, grantOwnImages as grantOwnImagesIn } from '../db/image-grants';
 import { notifyDocumentJoin } from '../email/notifications';
 import { mentionThenOwner } from '../email/mention-then-owner';
 import { actionNotices, type NoticeDocument } from '../liveworkspace/action-notices';
@@ -229,6 +229,18 @@ export async function servesImage(
   return documentMayServeImage(env, documentId, imageId);
 }
 
+// Of `ids`, those a kept snapshot of the canvas still names (db/image-refs.ts retainedImages): the unused offer's
+// check of what only the room knows. An id nothing has written holds none.
+export async function retainedImagesOf(
+  room: DocumentRoom,
+  documentId: string,
+  ids: string[],
+): Promise<string[]> {
+  room.bindDocument(documentId);
+  if (ids.length === 0 || !room.hasSchema()) return [];
+  return retainedImages(room.requireEnv(), documentId, ids);
+}
+
 // The source side of a copy, for whoever copies (the index names them and the link they came through): anyone
 // but the owner takes the comments as the tab read serves them to them; a copy through the canvas's open
 // Community post's link takes it without its comments or the people on its actions (docs/specs/025-community/
@@ -430,6 +442,25 @@ export function sourceChanged(room: DocumentRoom, documentId: string, change: So
     documentId,
     change,
   );
+}
+
+export async function hasTab(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+): Promise<boolean> {
+  room.bindDocument(documentId);
+  return documentHasTab(room.requireEnv(), documentId, tabId);
+}
+
+export async function grantOwnImages(
+  room: DocumentRoom,
+  documentId: string,
+  ids: string[],
+  personId: string,
+): Promise<number> {
+  room.bindDocument(documentId);
+  return grantOwnImagesIn(room.requireEnv(), ids, personId, Date.now());
 }
 
 // The export door's `file` format (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The apps", document-file.ts): the

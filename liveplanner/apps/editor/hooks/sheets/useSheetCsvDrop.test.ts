@@ -2,12 +2,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { takePlacedSheet } from '@/lib/sheet-seeds';
-import {
-  SHEET_CSV_DROP_BYTES_MAX,
-  csvFileTitle,
-  isSheetCsvFile,
-  useSheetCsvDrop,
-} from './useSheetCsvDrop';
+import { SHEET_CSV_BYTES_MAX } from '@/components/sheets/sheet-csv';
+import { csvFileTitle, isSheetCsvFile, useSheetCsvDrop } from './useSheetCsvDrop';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -60,7 +56,7 @@ describe('dropping a CSV file on the canvas', () => {
   it('refuses a file too large for a sheet, and places nothing while blocked', async () => {
     const big = setup();
     const file = new File(['a'], 'big.csv');
-    Object.defineProperty(file, 'size', { value: SHEET_CSV_DROP_BYTES_MAX + 1 });
+    Object.defineProperty(file, 'size', { value: SHEET_CSV_BYTES_MAX + 1 });
     big.drop(file, { x: 0, y: 0 });
     expect(big.toast).toHaveBeenCalledWith('“big.csv” is too large for a sheet');
     const blocked = setup({ blocked: true });
