@@ -27,6 +27,8 @@ import {
   type PathDraft,
 } from '@liveworkspace/workbench/lib/path-draw';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 
 type Point = { x: number; y: number };
 
@@ -395,6 +397,9 @@ export function usePathDrawGesture({
     if (e.key === 'Shift') setShift(down);
     if (e.key === 'Control' || e.key === 'Meta') setEditPointer(down);
     if (!down || !draftRef.current) return;
+    // A field or a dialog opened from the toolbar mid-path keeps its keys, as in the path's edit mode: Backspace
+    // there took a node off the path instead of a character, and Escape finished the path but left the dialog open.
+    if (isTypingTarget(e.target) || anyModalOpen()) return;
     const claim = () => {
       e.preventDefault();
       e.stopImmediatePropagation();

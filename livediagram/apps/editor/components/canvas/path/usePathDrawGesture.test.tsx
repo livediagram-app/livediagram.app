@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { createPath, type Element } from '@livediagram/document';
+import { modalClosed, modalOpened } from '@liveworkspace/workbench/lib/modal-guard';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { usePathDrawGesture, type PathCommit } from './usePathDrawGesture';
 
@@ -258,6 +259,31 @@ describe('usePathDrawGesture', () => {
     expect(s.hook.result.current.draft).toBeNull();
     // With no path in progress the key is the editor's again.
     expect(s.key('Backspace').defaultPrevented).toBe(false);
+  });
+
+  it('leaves Backspace, Escape and undo to a field or a dialog opened mid-path', () => {
+    const s = setup();
+    s.click(0, 0);
+    s.click(50, 0);
+    const field = document.createElement('input');
+    document.body.append(field);
+    for (const k of ['Backspace', 'Delete', 'Escape', 'Enter']) {
+      const e = new KeyboardEvent('keydown', { key: k, cancelable: true, bubbles: true });
+      act(() => {
+        field.dispatchEvent(e);
+      });
+      expect(e.defaultPrevented).toBe(false);
+    }
+    field.remove();
+    modalOpened();
+    try {
+      expect(s.key('Escape').defaultPrevented).toBe(false);
+      expect(s.chord('z').defaultPrevented).toBe(false);
+    } finally {
+      modalClosed();
+    }
+    expect(s.hook.result.current.draft!.anchors).toHaveLength(2);
+    expect(s.commits).toHaveLength(0);
   });
 
   it('cancels a single node on Escape and leaves a further Escape to the editor', () => {
