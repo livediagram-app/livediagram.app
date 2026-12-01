@@ -260,8 +260,9 @@ export function homeLayout(shown: {
 
 const LAYOUT_GRID: Record<HomeLayout, string> = {
   // From 90rem (a 1920 px window) the rail splits into two columns of its own: Most Used, then Spaces and Shared With
-  // You Recently, beside a timeline twice their width (Work Tracker 1568).
-  rail: '@4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:grid-rows-[auto_1fr] @6xl:grid-cols-[minmax(0,1fr)_22rem] @[90rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] @[90rem]:grid-rows-[auto]',
+  // You Recently, beside the timeline. The timeline's rows are short, so it stops at 40rem and the rail's columns take
+  // the rest (Work Tracker 1568).
+  rail: '@4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:grid-rows-[auto_1fr] @6xl:grid-cols-[minmax(0,1fr)_22rem] @[90rem]:grid-cols-[minmax(0,40rem)_minmax(0,1fr)_minmax(0,1fr)] @[90rem]:grid-rows-[auto]',
   split: '@4xl:grid-cols-2',
   single: '',
 };

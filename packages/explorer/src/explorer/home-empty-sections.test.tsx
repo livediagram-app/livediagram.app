@@ -217,6 +217,22 @@ describe('Home after a trash', () => {
 
 // Work Tracker 1568: from 90rem the rail splits into two columns of its own, so Home is three across.
 describe('homeCells', () => {
+  it('stops the timeline at 40rem in the three-column grid, the rail’s columns taking the rest', async () => {
+    const used = makeItem(1, {
+      ownerId: 'user_other',
+      sharedVia: 'code1',
+      access: 'view',
+      lastOpenedAt: 5_000_000,
+      useDays: 3,
+      useOpens: 5,
+    });
+    renderHome(createFakeIndex({ items: [used, makeItem(2)] }));
+    await waitFor(() => expect(section('most-used')).not.toBeNull());
+    const grid = document.querySelector('[data-home-layout="rail"] > div')!;
+    expect(grid.className).toContain(
+      '@[90rem]:grid-cols-[minmax(0,40rem)_minmax(0,1fr)_minmax(0,1fr)]',
+    );
+  });
   const wide = (cell: string) => cell.split(' ').filter((c) => c.startsWith('@[90rem]:'));
   it('puts Most Used and the rail’s other panels in a column each beside the timeline', () => {
     const cells = homeCells('rail', { mostUsed: true, rest: true });

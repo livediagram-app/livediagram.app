@@ -243,7 +243,9 @@ export function HomeHero({
         {kinds ? (
           // Its own line under the field below `lg`, as wide as the field; from `lg` the right-hand column, set down
           // below the corner's Help and close (top-6, 30px tall) so the tiles never sit under them.
-          <div className="w-full max-w-2xl @4xl:mt-10 @4xl:w-auto @4xl:max-w-[21rem] @4xl:flex-[1_0_20rem]">
+          // From 100rem (a 2560 px monitor) the column widens and the tiles stand in one row, so the band between the
+          // words and the tiles is not left empty (Work Tracker 1568).
+          <div className="w-full max-w-2xl @4xl:mt-10 @4xl:w-auto @4xl:max-w-[21rem] @4xl:flex-[1_0_20rem] @[100rem]:max-w-[44rem] @[100rem]:flex-[1_0_40rem]">
             {kinds}
           </div>
         ) : null}

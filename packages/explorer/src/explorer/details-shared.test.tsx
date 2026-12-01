@@ -168,6 +168,19 @@ describe('the Details table', () => {
     expect(await axeViolations()).toEqual([]);
   });
 
+  // Work Tracker 1568: on a wide monitor the data columns widen so their words show whole, and the table stops at
+  // 88rem once the pane passes 100rem, so a row's columns stay near its name.
+  it('widens its data columns from 72rem and stops at 88rem in a very wide pane', async () => {
+    page(createFakeIndex({ items: [makeItem(1)] }), { kind: 'all' });
+    await screen.findByText('Item 1');
+    const table = screen.getByRole('table', { name: 'Folders and plans' });
+    expect(table.className.split(' ')).toContain('@[100rem]:max-w-[88rem]');
+    const header = within(table).getAllByRole('row')[0]!;
+    expect(header.className).toContain(
+      '@6xl:grid-cols-[minmax(0,1fr)_8.5rem_7rem_8rem_7rem_8.5rem_8rem_2rem]',
+    );
+  });
+
   it('opens a row’s menu in a landmark of its own, so axe stays clean with it open', async () => {
     const index = createFakeIndex({ items: [makeItem(1)], folders: [folder('f1', 'Specs')] });
     page(index, { kind: 'all' });

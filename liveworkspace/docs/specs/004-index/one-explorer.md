@@ -154,15 +154,23 @@ share):
 - **The Library's tiles** (Image Gallery, Shape Libraries, a space's Library items) do the same on their own steps:
   the Gallery from two to six across, shapes and items from two to eight.
 - **Home** keeps its two columns from 56rem, and from 90rem (a 1920 px window) gives the rail's panels a column
-  each: Recent's timeline, then Most Used, then Spaces and Shared With You Recently ([Home's layout](#homes-layout)).
-- **Lists** (Details, Trash, Invites, Inbox's list) run the pane's width, as Linear's and Drive's do: their name
-  column takes the room and the Details view shows more columns as it widens.
+  each: Recent's timeline (at most 40rem, its rows are short), then Most Used, then Spaces and Shared With You
+  Recently, which share the rest ([Home's layout](#homes-layout)).
+- **Lists** (Details, List, Shared With Me, Invites, Inbox's list) run the pane's width up to a 1920 px window, as
+  Linear's and Drive's do: their name column takes the room and the Details view shows more columns as it widens.
+  From 72rem the Details view's data columns widen too (Type 8.5rem, Created 8.5rem and so on), so "Knowledgebase"
+  or a full date shows whole while the name still has the most room. Past a 100rem pane (a 2560 px monitor) a list
+  stops at 88rem (`WIDE_LIST`), so a row's columns stay near its name; the **Trash**, a name and two actions a row,
+  stops at 64rem (`WIDE_TRASH`) so Restore and Delete Forever stay beside what they act on.
 - **What is read or filled in keeps a readable measure** inside the wider pane (`READABLE`, 72rem, left-aligned
   under the pane's header): a team's People (the invite field, the list and its side cards) and Usage, and the
   Inbox's open message (48rem, centred in its reading pane). Lines of prose (Offline's note) stop at about 70
   characters.
 - **Home's hero** runs the pane's width: its words on the left, the tiles under its Help and close at the right
-  edge. Its backdrop's drawing is pinned beside the words (it shows once the hero is 80rem wide).
+  edge. Its backdrop's drawing is pinned beside the words (it shows once the hero is 80rem wide), and its stamps
+  (livediagram's title block, livehuddle's LIVE · 5 HERE) to its bottom right corner, with the tiles. From 100rem
+  the tiles' column widens to 44rem and each set stands in one row (an app's four, All Apps' six), so the band
+  between the words and the tiles is not left empty; the tiles' names stay at their small size in every column.
 
 A phone and a window narrower than `sm` are unchanged: the sidebar is the drawer and the pane is the screen less its
 16 px sides.
@@ -180,8 +188,8 @@ Home is laid out as a week at a glance (owner, 2026-11-24, option B "This Week" 
   on the left **Recent**, a timeline of what the person made and opened lately ("Recent, a timeline" below); on the
   right the **rail**, 20rem (22rem from 72rem), its panels one under another: **Most Used**, **Spaces** and **Shared
   With You Recently**. From 90rem (a 1920 px window or wider) the rail splits in two, so Home is three columns: the
-  timeline, Most Used, then Spaces and Shared With You Recently, each column taking a share of the width (Work
-  Tracker 1568). Narrower (a phone, a small window) it is one column, the rail's panels after the timeline.
+  timeline (at most 40rem), Most Used, then Spaces and Shared With You Recently, the two rail columns sharing the
+  rest (Work Tracker 1568). Narrower (a phone, a small window) it is one column, the rail's panels after the timeline.
   A rail with nothing in it is left out and the timeline takes the width. With nothing in the timeline (no Recent,
   heading and all) its column is not kept empty: Most Used and the rail's other panels share the width, half and
   half (`homeLayout`'s `split`), and a lone panel (or the rail's other panels alone) takes all of it (Work Tracker

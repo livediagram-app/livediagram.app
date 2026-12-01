@@ -26,6 +26,13 @@ export const PICTURE_GRID =
  *  left-aligned under the pane's header (one-explorer.md "The page's width"). */
 export const READABLE = 'w-full max-w-[72rem]';
 
+/** A list of rows (Details, List, Shared With Me) runs the pane's width up to a 1920 px window; past that (a pane
+ *  100rem wide, a 2560 px monitor) it stops at 88rem, so a row's columns and actions stay near its name. */
+export const WIDE_LIST = '@[100rem]:max-w-[88rem]';
+
+/** The Trash: a name and its two actions a row, so it stops sooner (64rem) once the pane passes 100rem. */
+export const WIDE_TRASH = '@[100rem]:max-w-[64rem]';
+
 export const CARD_SHELL =
   'group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:border-brand-300 hover:shadow dark:border-slate-700 dark:bg-slate-800 dark:hover:border-brand-500/50';
 
