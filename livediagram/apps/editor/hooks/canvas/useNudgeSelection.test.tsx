@@ -136,4 +136,18 @@ describe('nudging a container', () => {
     expect(h.at('in').x).toBe(60);
     expect(h.at('out').x).toBe(600);
   });
+
+  it('moves nothing a locked container holds', () => {
+    const frame = {
+      ...shape('f', 0, 0),
+      shape: 'frame',
+      width: 400,
+      height: 400,
+      locked: true,
+    } as Element;
+    const h = harness({ elements: [frame, shape('in', 50, 50)], selected: 'f', laneBoard: false });
+    h.press(10, 0);
+    expect(h.at('f').x).toBe(0);
+    expect(h.at('in').x).toBe(50);
+  });
 });

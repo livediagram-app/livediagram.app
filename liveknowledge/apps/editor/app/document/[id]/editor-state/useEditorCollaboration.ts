@@ -147,6 +147,8 @@ export function useEditorCollaboration({
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
+    setDocumentName,
+    lastSavedNameRef,
   });
   // The toast's Show, set with the viewport (useEditorViewport): declared here, before the feed that calls it.
   const revealChangesetRef = useRef<((tabId: string, ids: readonly string[]) => void) | null>(null);

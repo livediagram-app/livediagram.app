@@ -34,7 +34,7 @@ import {
   passesHistoryChords,
   passesSearchChords,
 } from '@liveworkspace/workbench/lib/typing-target';
-import { altGraphHeld } from '@liveworkspace/workbench/lib/composed-key';
+import { altGraphHeld, composedWithAlt } from '@liveworkspace/workbench/lib/composed-key';
 
 // Re-exported so existing importers (the unit test) keep resolving.
 export { EDIT_KEYS, VIEW_TOOL_KEYS, type ShortcutAction } from './editor-shortcut-keys';
@@ -250,6 +250,11 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         live.onNudgeSelection(dx, dy);
         return;
       }
+
+      // Alt is never a plain key's (docs/specs/008-canvas/canvas-and-palette.md "Navigate & select"): Alt+R on
+      // Windows or Linux ran a plain-key shortcut, or overwrote a selected label with "r". A character Alt composes
+      // (£, €) still types into the label below.
+      if (e.altKey && !composedWithAlt(e)) return;
 
       // --- Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md Labels) ---
       // A printable key on a single selected, label-bearing element

@@ -23,4 +23,9 @@ describe('selectAllIds', () => {
     expect(selectAllIds(tab, new Set(), null).size).toBe(3);
     expect(selectAllIds(tab, new Set(), 'gone').size).toBe(3);
   });
+
+  it('leaves out what another participant holds, as a marquee does', () => {
+    expect([...selectAllIds(tab, new Set(), 'p2', (id) => id === 'b')]).toEqual(['c']);
+    expect([...selectAllIds(tab, new Set(), null, (id) => id === 'a')].sort()).toEqual(['b', 'c']);
+  });
 });
