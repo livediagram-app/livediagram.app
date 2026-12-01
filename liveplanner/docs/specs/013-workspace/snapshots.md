@@ -11,6 +11,10 @@ API. This spec says only what is liveplanner's own. (Not the previews in `006-*`
 
 The plan as its own export file, the `.liveplanner` envelope (`exportProjectFile`, plan-room/project-file.ts): every tab with its folder, and what else that file carries.
 
+## Pictures it holds
+
+A snapshot names the pictures its cards and Form tabs hold, and the plan counts the ones it holds a grant for or last reported as pictures it holds while the snapshot is kept, so a revert never meets one the media service swept ([Snapshots](../../../../liveworkspace/docs/specs/014-snapshots/snapshots.md) "Pictures a snapshot holds"; [Images in use](../026-plan/items.md#images-in-use)). They go from the plan's report once the last snapshot naming them goes.
+
 ## What a revert puts back
 
 - **Every tab**, with its id, order and folder, written as a save writes it (its revision moves forward); a tab made

@@ -243,6 +243,10 @@ The sweep can never take a picture a plan still holds, whether or not that plan 
   every plan. The service then sweeps only pictures claimed for a plan that has since reported them gone (once
   every other app has reported complete); a picture with no claim, uploaded before claims began or for an offline
   plan (an Image field there, which uploads with no `p`), is never swept.
+- **Snapshots count.** The set holds, after the cards' own, each picture a kept snapshot names that the plan holds a
+  grant for or last reported ([Snapshots](../../../../liveworkspace/docs/specs/014-snapshots/snapshots.md) "Pictures a
+  snapshot holds"), so a revert never meets a swept picture. A snapshot that goes naming one queues the plan's
+  `images` report, so the sweep can have it once nothing else holds it.
 - **Past the cap.** A plan holding more pictures than one report carries (500) sends nothing and logs it, so no
   reference is dropped; it reports again once back under.
 - **A copy is vouched for by its source** (Work Tracker 1190). A copy (a duplicate, a tab copied into a new plan, a
