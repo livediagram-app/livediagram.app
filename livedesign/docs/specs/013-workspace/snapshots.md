@@ -11,6 +11,10 @@ API. This spec says only what is livedesign's own. (Not the previews in `006-*`,
 
 The design as its own export file, the `livedesign.design` envelope (`exportDesignFile`, design-room/design-file.ts): every tab with its folder, and what else that file carries.
 
+## Pictures it holds
+
+A snapshot names the pictures its file places by their gallery ids, and the design counts them as pictures it places while the snapshot is kept, so a revert never meets one the media service swept ([Snapshots](../../../../liveworkspace/docs/specs/014-snapshots/snapshots.md) "Pictures a snapshot holds"; [Images](../009-elements/images.md) "Retention"). They go from its report once the last snapshot naming them goes.
+
 ## What a revert puts back
 
 - **Every tab**, with its id, order and folder, written as a save writes it (its revision moves forward); a tab made

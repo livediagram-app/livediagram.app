@@ -81,6 +81,35 @@ In the item's own Durable Object SQLite, beside its content, never in R2 or D1. 
 A snapshot larger than **32 MiB** is refused before anything is written ("too large to snapshot"), so the five and
 the five a rule may keep stay well under the object's storage. Deleting the item deletes its snapshots with it, as its object goes.
 
+### Pictures a snapshot holds
+
+A snapshot keeps the item's file, which names its pictures by their gallery ids, not their bytes: those are in the
+media service, which sweeps a picture once no document places it and it is older than 30 days
+([media.md](../006-media/media.md) "Retention"). So an item counts the pictures its kept snapshots hold as pictures it
+places, and a revert to any snapshot it still keeps never brings back a missing picture (the owner, 2026-12-01: the
+sweep keeps any picture something still retained can restore, freed once that thing is pruned).
+
+- **As long as the snapshot is kept.** A picture stays while the item or any of its own snapshots (the latest five,
+  those a rule keeps, and with Pro on whatever the tier keeps) names it.
+- **Then free.** Once the last snapshot naming it goes (pushed out by a sixth, deleted, dropped for its age) and the
+  item no longer places it, the item's next report leaves it out, and the sweep takes it when it is old enough. A
+  snapshot that goes naming no picture reports nothing.
+- **Read once, off the take.** A take still writes the file without reading it. The item's next report of its
+  pictures reads each new snapshot once, a few chunks at a time, and records the ids it names beside it
+  (`snapshot_images`); a snapshot that names no picture is recorded without leaving SQLite. A snapshot's pictures
+  never change (a closed account's name coming off rewrites people, not pictures), so the record stands until the
+  snapshot goes, and goes with it.
+- **Counted, never granted.** A snapshot's pictures keep their bytes; they earn the item no right to serve them. A
+  revert puts them back on the item's tabs, and the item's own placement rules apply from there.
+- **Every app.** livediagram, liveplanner, livedocuments, livedesign, livehuddle and liveknowledge each report their
+  snapshots' pictures beside their own, through `@liveworkspace/api-kit` `snapshot-image-refs.ts` (blueprint SN41). An
+  element app counts the ids its file names under `imageId`; liveplanner counts the ids its file names that it holds
+  a grant for or last reported (its `docs/specs/026-plan/items.md` "Images in use").
+- **Already kept.** A room that held snapshots before this shipped reports once on its next wake, so a picture only an
+  older snapshot named is counted again before the sweep reaches it.
+- livedocuments' and liveknowledge's named versions (below) are counted as versions (their
+  `006-document/version-history.md` "Pictures a version holds"), not here.
+
 ### Save points of one part of an item
 
 The same two tables also hold an app's save points of **one part** of an item, kept apart from the item's own

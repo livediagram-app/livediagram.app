@@ -341,3 +341,27 @@ knownItemOwnerScope(grant))`, the grant being the request's when it is this item
 
 Cost: with Pro off, nothing. With Pro on, a list, take or revert adds one entitlement read (cached 60 s per owner
 per isolate); a list or take on a tier with an age limit adds one two-statement batch.
+
+## Pictures a snapshot holds
+
+- **SN41 the record.** Spec "Pictures a snapshot holds". `@liveworkspace/api-kit` `snapshot-image-refs.ts`
+  (`snapshotImagesSchema`, `createSnapshotImageReaders`), beside `version-image-refs.ts`, which counts the named
+  versions. Each app's schema step runs `SNAPSHOT_SCHEMA` (SN31) and then `snapshotImagesSchema(outbox, item)`:
+  `snapshot_images (snapshot_id PRIMARY KEY, item_id, image_ids)` WITHOUT ROWID, one row per scanned snapshot of the
+  item's own (`item_id` the item's id; a scoped save point is never scanned here), `image_ids` a JSON array (`[]` for
+  none). `snapshot_images_gone` (AFTER DELETE ON `snapshots`) deletes the snapshot's row, whichever path deleted it
+  (a take's prune, a delete, an age drop); `outbox_snapshot_images_gone` (AFTER DELETE ON `snapshot_images` WHEN
+  `image_ids <> '[]'`) keys the item's `images` push in its outbox. The step's last statement keys that push once for
+  an item already holding a snapshot, so a room's first wake after it reports what older snapshots name.
+- **SN42 the scan.** `scanSnapshotImages(env, itemId)` runs at the top of each app's images push: one probe for the
+  item's snapshots with no row (none: nothing more is read); the app's finder (`finder(env, itemId)`, null when
+  nothing can be a picture: every unscanned snapshot is recorded `[]`); with the finder's `needle`
+  (`ELEMENT_IMAGE_FINDER`: `"imageId"`), one INSERT records `[]` for every unscanned snapshot no chunk of which holds
+  the needle, a chunk boundary included, without leaving SQLite; each one left is read `SNAPSHOT_SCAN_CHUNKS` (8)
+  chunks per query, at most 8 x 1.8 MB in memory, each chunk searched with the previous one's last
+  `SNAPSHOT_SCAN_OVERLAP` (512) characters before it, so an id cut by a chunk boundary is found. A row is written
+  only while its snapshot exists. `keptSnapshotImageIds(env, itemId)` answers the recorded ids, distinct and sorted.
+  Each app's push sends its own set, then these, deduplicated, under its cap; grants are its own set's alone.
+- **SN43 liveplanner's finder.** The ids the plan holds a grant for (`card_image_grants`) or last reported
+  (`media_refs`); each token of id characters (`[A-Za-z0-9_-]+`) in the file that is one of them counts. No candidate,
+  no read.
