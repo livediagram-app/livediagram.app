@@ -54,6 +54,7 @@ export function designSnapshotDoor(env: DesignEnv, designId: string): SnapshotDo
             },
             folder: t.folder,
             folderColor: t.folderColor ?? null,
+            connection: t.connection,
           })),
         );
       });

@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ShapeElement } from '@livediagram/document';
 import { SNAPSHOT_GENERATION_HEADER } from '@liveworkspace/snapshots';
-import { getTab, upsertTab } from '../db/tabs';
+import { deleteTabRow, getTab, upsertTab } from '../db/tabs';
 import type { ItemGrant } from '../index-service';
 import { makeTestRouteContext } from '../routes/test-route-context';
 import { sqliteD1, testDocument } from '../test-sqlite-d1';
@@ -118,6 +118,22 @@ describe('canvas snapshots', () => {
     await send('POST', `/snapshots/${list.snapshots[0]!.id}/revert`);
     expect((await getTab(env, 'A', 't3'))?.name).toBe('New');
     expect(await getTab(env, 'A', 't2')).toBeNull();
+  });
+
+  it('brings a connected tab removed since back connected, never as an empty tab', async () => {
+    const { db, env, send } = await arrange();
+    const connection = { id: 'cn_abcdefghijklmnop', app: 'liveplanner', itemId: 'P' };
+    await upsertTab(env, 'A', { id: 't3', name: 'Plan', elements: [] }, 2);
+    db.sql
+      .prepare("UPDATE tabs SET connection = ? WHERE id = 't3'")
+      .run(JSON.stringify(connection));
+    const taken = await send('POST', '/snapshots', { body: { name: 'Connected' } });
+    const { snapshot } = await taken.json<{ snapshot: { id: string } }>();
+    await deleteTabRow(env, 'A', 't3');
+
+    expect((await send('POST', `/snapshots/${snapshot.id}/revert`)).status).toBe(200);
+    // Its connection ended with its removal, so it offers Connect Again (connected-tabs.md "Removing").
+    expect((await getTab(env, 'A', 't3'))?.connection).toEqual(connection);
   });
 
   it('keeps the latest five: a sixth drops the oldest', async () => {

@@ -37,12 +37,14 @@ export function useConnectedRows(): {
   const tabs = useEditorChrome((s) => s.tabs, sameTabsForBar);
   const offline = useIsOfflineDocument(documentId);
   // Connecting needs an account, a knowledgebase on the server and a session that may change the whole tree (never a
-  // link confined to one page, an embed or a workbench). Editors and Participants (`editPages`).
+  // link confined to one page, an embed or a workbench). An Editor's alone: the index makes a connection only on a
+  // grant at `edit` (connected-tabs.md "Who may connect"), so a Participant, who moves and removes rows, never
+  // connects one.
   const canConnect = useEditorChrome(
     (s) =>
       !!s.accountUserId &&
       !!s.documentId &&
-      s.can.editPages &&
+      s.can.level === 'edit' &&
       !s.isStructureReadOnly &&
       !s.embedMode &&
       !s.workbench,
@@ -93,11 +95,11 @@ export function useConnectedRows(): {
 
   const sayWhy = useCallback(
     (state: ConnectedRowState, app: App) => {
-      if (state.kind === 'broken') toast.error(cantOpenWords(state.reason, app, canEdit));
+      if (state.kind === 'broken') toast.error(cantOpenWords(state.reason, app, canConnect));
       else
         toast.error('The file could not be reached just now. Check your connection and try again.');
     },
-    [toast, canEdit],
+    [toast, canConnect],
   );
 
   const connected = useMemo<PageTreeConnected | undefined>(() => {

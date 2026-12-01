@@ -19,13 +19,13 @@ export function useEmbedConnectHost(): EmbedConnectHost | undefined {
   const chrome = useEditorChromeStore();
   const documentId = useEditorChrome((s) => s.documentId);
   const offline = useIsOfflineDocument(documentId);
-  // As the page tree's Connect File: an account, a knowledgebase on the server and a session that may change the whole
-  // tree (never a link confined to one page, an embed or a workbench).
+  // As the page tree's Connect File: an account, a knowledgebase on the server and an Editor's session that may change
+  // the whole tree (never a Participant's, a link confined to one page, an embed or a workbench).
   const canConnect = useEditorChrome(
     (s) =>
       !!s.accountUserId &&
       !!s.documentId &&
-      s.can.editPages &&
+      s.can.level === 'edit' &&
       !s.isStructureReadOnly &&
       !s.embedMode &&
       !s.workbench,

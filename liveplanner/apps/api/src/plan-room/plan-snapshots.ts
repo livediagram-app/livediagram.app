@@ -126,6 +126,7 @@ export function planSnapshotDoor(env: PlanEnv, planId: string): SnapshotDoor {
           },
           folder: t.folder,
           folderColor: t.folderColor ?? null,
+          connection: t.connection,
         })),
         now,
       );

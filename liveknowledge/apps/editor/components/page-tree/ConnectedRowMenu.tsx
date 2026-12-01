@@ -72,6 +72,7 @@ export function ConnectedRowMenu({
   app,
   state,
   canEdit,
+  canMend = false,
   onVerb,
   onClose,
 }: {
@@ -83,6 +84,8 @@ export function ConnectedRowMenu({
   app: App;
   state: ConnectedRowState;
   canEdit: boolean;
+  // May connect it again: an Editor's session that may connect files (a Participant moves and removes rows only).
+  canMend?: boolean;
   onVerb: (verb: ConnectedMenuVerb, id: string) => void;
   onClose: () => void;
 }) {
@@ -130,7 +133,7 @@ export function ConnectedRowMenu({
           data-cant-open-why=""
           className="max-w-64 px-3 pb-2 text-xs leading-4 text-amber-800 dark:text-amber-200"
         >
-          {cantOpenWords(state.reason, app, canEdit)}
+          {cantOpenWords(state.reason, app, canMend)}
         </p>
       ) : (
         <p className="px-3 pb-1 text-xs leading-4 text-slate-500 dark:text-slate-400">
@@ -141,7 +144,7 @@ export function ConnectedRowMenu({
       {broken ? null : item('copy-link', 'Copy Link', <LinkIcon />)}
       {canEdit ? (
         <>
-          {state.kind === 'broken' && canConnectAgain(state.reason)
+          {canMend && state.kind === 'broken' && canConnectAgain(state.reason)
             ? item('connect-again', 'Connect Again', <ConnectAgainIcon />)
             : null}
           {item('up', 'Move Up', <MoveUpIcon />)}
