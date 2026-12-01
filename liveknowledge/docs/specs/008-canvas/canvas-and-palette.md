@@ -864,6 +864,14 @@ The popover is portal-rendered (it escapes the canvas transform), anchored to th
 
 Comment mutations bypass the [undo/redo history](#undo--redo) (so typing a comment then Ctrl+Z doesn't unexpectedly wipe it). They update the present tab list directly via the history hook's `tick` setter. Deleting the last comment removes the `commentThread` field entirely so the element type stays slim.
 
+A session that may comment but not edit (a Participant) has no autosave, so its comment changes go through the comment
+endpoints. A change the server refuses goes back on screen (`useEditorComments`): a refused resolve or reopen puts the
+thread back, a refused comment is taken off again with `[comments] comment not saved`, and a refused delete puts the
+comment back in its place (ahead of the one that followed it, the thread as resolved as it was) with
+`[comments] comment delete not saved`, so nothing reads as posted, or as gone, that nobody else sees that way. Each
+change names the tab active when it was made, so an answer that lands after a tab switch reaches the comment's own
+tab. A comment's mentions count once it is kept: at once for an Editor, once the server took it for a Participant.
+
 ## Motion and animations
 
 The editor uses subtle, purposeful motion to feel fluid and modern. Chrome motion (menus, panels, dialogs, the entrances below) follows [Motion](../004-interface-design/motion.md): it settles within 250ms, and hovers within 150ms. Canvas motion is content and lives in `apps/editor/app/canvas-motion.css`. The keyframes are exposed as Tailwind utility classes via `@theme`:

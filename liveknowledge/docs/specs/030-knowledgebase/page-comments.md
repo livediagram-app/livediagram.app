@@ -174,7 +174,8 @@ Threads are read once when a page first opens in a session (`GET .../pages/<tab>
 ops keep them current (a system op, replayed from the room's log after a short drop like any other), and opening the
 knowledgebase again reads them afresh. A first read that fails (a page a template made a moment ago, not yet stored)
 tries once more two seconds later before the foot says the comments could not be loaded. A change made here shows at once and is put back, with a
-toast, if the api refuses it.
+toast, if the api refuses it. Only that change goes back: a teammate's thread or reply the room brought in while it
+waited stays, and a thread the room has sent since is kept as the room sent it.
 
 ## Agents
 
