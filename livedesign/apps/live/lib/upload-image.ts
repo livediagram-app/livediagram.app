@@ -10,6 +10,7 @@ import {
   type AcceptedImageType,
 } from '@livedesign/api-schema';
 import { blobToDataUrl } from '@liveworkspace/workbench/lib/blob-data-url';
+import { withSniffedImageType } from '@liveworkspace/workbench/lib/image-file-type';
 import {
   imageLimitRefusalOf,
   imageLimitSentence,
@@ -83,14 +84,20 @@ function validateImageFile(file: File): void {
   }
 }
 
+// A file whose declared type is missing or generic (a Finder copy pastes as `application/octet-stream`) is labelled
+// by its first bytes (@liveworkspace/workbench image-file-type.ts), so a real picture is not refused for its label.
+const withSniffedType = (file: File) =>
+  withSniffedImageType(file, imageUploadCeiling(MAX_IMAGE_BYTES));
+
 // Runs the full upload flow for one file picked by the user (via
 // drop, paste, or file input). Returns the uploaded image + the
 // dedupe flag the picker uses to flash "already in your gallery".
 export async function uploadImageFile(
   ownerId: string,
-  file: File,
+  picked: File,
   itemId: string | null = null,
 ): Promise<UploadResult> {
+  const file = await withSniffedType(picked);
   validateImageFile(file);
   const bytes = await file.arrayBuffer();
   // SHA-256 dedupe key. The server re-verifies this against the
@@ -129,7 +136,8 @@ export async function uploadImageFile(
 // treat a data-URI imageId as the bytes themselves, the same shape Take
 // Offline produces). The returned "summary" mirrors the upload result so
 // callers stay agnostic: `id` IS the data URI.
-async function embedImageFile(file: File): Promise<UploadResult> {
+async function embedImageFile(picked: File): Promise<UploadResult> {
+  const file = await withSniffedType(picked);
   validateImageFile(file);
   const dims = await readImageDimensions(file);
   if (!dims) {
