@@ -395,6 +395,10 @@ document in any app**. It keeps bytes whenever in doubt:
 - **Tripwire.** When over half of the old images, and more than 20, look unplaced, the run deletes at
   most one page of 1000, oldest first, and logs `[media] sweep tripwire` as an error. A gap in the
   references looks exactly like that.
+- **Versions are references.** An app with version history (livedocuments, liveknowledge) reports, in a document's
+  set, the pictures its kept versions hold as well as those its tabs place, so a version that can still be restored
+  keeps its pictures, and they go only once no version kept holds them (each app's
+  `docs/specs/006-document/version-history.md` "Pictures a version holds").
 - **Unconfirmed references.** An image an unconfirmed reference names is never swept, however old the reference.
   Each run logs how many old images it kept only for one (`[media] sweep kept <n> images awaiting a document's own
 report`).
