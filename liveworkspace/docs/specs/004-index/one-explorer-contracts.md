@@ -227,8 +227,8 @@ as malformed. The parts of an item an app names (a tab, the cards' `~cards`, an 
 | `PATCH /items/:id`             | editor              | `{title?, folderId?, teamId?}` → `{item}`. Moving into or out of a                     |
 |                                |                     | team needs joined membership. A link confined to one tab renames nothing (`403`):      |
 |                                |                     | the item's name is its structure, as in every app.                                     |
-| `DELETE /items/:id`            | owner / team        | To the Trash; `?permanent=true` purges (below).                                        |
-| `POST /items/:id/restore`      | owner / team        | `{item}`                                                                               |
+| `DELETE /items/:id`            | owner / team        | To the Trash; `?permanent=true` purges (below). `&from=trash`: only from the Trash.    |
+| `POST /items/:id/restore`      | owner / team        | `{item}`; also for a live item, unless `?from=trash` ("The Trash's doors").            |
 | `POST /items/:id/copy`         | anyone who can view | `{title?}` → 201 `{item}`. The index makes the row, then asks the                      |
 |                                |                     | app to copy the content (`POST <app>/api/internal/items/:from/copy-to/:to`),           |
 |                                |                     | naming the row's title, which the copy opens with.                                     |
@@ -266,6 +266,20 @@ item through `createOrResumeItem` (`@liveworkspace/index-client`): on that one a
 title the create asked for, so the content's create carries on. Any other refusal, a grant below `edit` or no grant
 at all, throws the index's error as before. The index itself changes nothing: an id taken by someone else still
 never gives its taker a way in.
+
+**The Trash's doors.** The Explorer's and the editors' restore is idempotent: a second click, or the Drive mirror
+restoring what is already back, answers `{item}` unchanged. Each app's REST Trash doors (`POST /api/trash/:id/restore`,
+`DELETE /api/trash/:id`) and the MCP and CLI verbs over them speak for the Trash alone, so they ask with
+`from=trash`: the index then answers `409 not_trashed` for an item that is not in the Trash, restoring and purging
+nothing, rather than a restore that changed nothing or a purge of a live item (`@liveworkspace/index-client`
+`restoreItem` and `deleteItem`, `fromTrash`). The other way, each app's delete door for API clients
+(`DELETE /api/<collection>/:id`, the MCP's `delete_<noun>`) asks with `from=live`: an item already in the Trash is
+`410 trashed` and keeps its purge date, rather than a 204 an agent reads as a fresh 30 days.
+
+- [x] TD1: a restore or a permanent delete asked `from=trash` of a live item answers `409 not_trashed` and changes
+      nothing; without it a restore of a live item still answers `{item}`.
+- [x] TD2: a delete asked `from=live` of an item already in the Trash answers `410 trashed` and leaves `trashedAt`
+      as it was; without it the delete still answers `204`.
 
 **Purging.** A permanent delete, the daily sweep of items in the Trash for 30 days, or closing an account
 (below) removes the index rows and asks the app to drop the content (`DELETE <app>/api/internal/items/:id`,
@@ -314,7 +328,10 @@ closed to opening and editing until it is moved out ([blueprints/archive.md](blu
   owner's preview (`006-media/previews.md`) still draws.
 - `PATCH /items/:id` with only `title` renames it in place. Naming `folderId` or `teamId` moves it out: `archivedAt`
   is cleared and it lands in My Work (its root or a folder) or in a team the owner has joined, its scope following.
-  It starts fresh there: no Recent, no links.
+  It starts fresh there: no Recent, no links. An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the
+  MCP's `unarchive_<noun>` and the CLI's `unarchive`) asks with `?from=archived`: an item that is not archived is
+  `409 not_archived` and nothing moves, so a live item is never taken out of its team and folder under the word
+  "unarchived".
 - `DELETE /items/:id` sends it to the Trash as any item, keeping `archivedAt`; the Trash lists and empties the
   person's archive scope with their own, and a restore puts it back in Archived. The empty clean-up passes archived
   items by. A collab push for one is accepted and dropped (`204`), so its Inbox stays empty; a summary push is kept,

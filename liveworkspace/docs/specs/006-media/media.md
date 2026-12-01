@@ -399,6 +399,9 @@ document in any app**. It keeps bytes whenever in doubt:
   set, the pictures its kept versions hold as well as those its tabs place, so a version that can still be restored
   keeps its pictures, and they go only once no version kept holds them (each app's
   `docs/specs/006-document/version-history.md` "Pictures a version holds").
+- **Snapshots are references.** Every app reports, in an item's set, the pictures its kept snapshots name as well
+  ([snapshots.md](../014-snapshots/snapshots.md) "Pictures a snapshot holds"), so a revert to a snapshot still kept
+  never meets a swept picture, and the pictures go only once no snapshot kept names them.
 - **Unconfirmed references.** An image an unconfirmed reference names is never swept, however old the reference.
   Each run logs how many old images it kept only for one (`[media] sweep kept <n> images awaiting a document's own
 report`).

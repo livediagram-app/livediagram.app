@@ -301,6 +301,13 @@ describe('the other knowledgebase tools', () => {
     });
     const none = await missing.call('restore_document', { documentId: 'd1' });
     expect(none.text).toContain('That knowledgebase is not in the Trash');
+    const live = await connect({
+      'POST /trash/d2/restore': () => new Response('{"error":"not_trashed"}', { status: 409 }),
+    });
+    const already = await live.call('restore_document', { documentId: 'd2' });
+    expect(already.text).toBe(
+      'That knowledgebase is not in the Trash, so nothing was restored: it is already live.',
+    );
   });
 
   it('list_templates answers the catalogue', async () => {

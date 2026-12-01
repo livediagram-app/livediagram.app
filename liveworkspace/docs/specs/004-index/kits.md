@@ -101,7 +101,9 @@ Leaving the page keeps what was made, in its folder, as any items are kept.
 Each app (livediagram, liveplanner, livedocuments, livedesign, livehuddle) answers
 `POST /api/internal/items/from-template` on its index key: `{ owner, folderId, name, template }` makes a new item for
 `owner` (an account) in `folderId`, from `template` as its own `/new?template=` would start it, and answers its id.
-It is the Drive import's path with the file built from the template: the index makes the item as the owner's (source
+As /new does, its first tab is named by the template (the template's own name for it, else its title, a board
+template's board title in liveplanner), never a blank tab's "Tab 1", and a presented livediagram template brings its
+slides. It is the Drive import's path with the file built from the template: the index makes the item as the owner's (source
 `template`), the item's object writes it, and a write that fails takes the index's item away again. An unknown
 template is a 404 (`unknown_template`), so a catalogue that drifted fails loudly. The index alone calls it.
 

@@ -12,8 +12,9 @@ export interface ApiRefusal {
 
 // Archived's refusals (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Archived"), by the index's code:
 // an archived file opens and changes for nobody until it is moved out (the MCP's unarchive_<noun>, the CLI's
-// unarchive, or the Explorer's Change Folder); a teammate edits a team's file but only its maker puts it away; and a
-// file in the Trash comes back first. A product with its own refusal table (liveplanner's) spreads these into it.
+// unarchive, or the Explorer's Change Folder); a teammate edits a team's file but only its maker puts it away; a
+// file in the Trash comes back first; and a move out of Archived, or out of the Trash, of a file that is in neither
+// changes nothing and says so. A product with its own refusal table (liveplanner's) spreads these into it.
 export function archiveRefusalWords(
   product: Pick<AgentProduct, 'noun' | 'word'>,
 ): Readonly<Record<string, string>> {
@@ -23,6 +24,8 @@ export function archiveRefusalWords(
     archived: `this ${word} is archived, so it can't be opened or changed. Move it out of Archived with unarchive_${noun} (or Change Folder in the Explorer) first.`,
     not_owner: `only the ${word}'s owner can archive it.`,
     trashed: `that ${word} is in the Trash: restore it with restore_${noun} first.`,
+    not_archived: `that ${word} is not archived, so nothing was moved.`,
+    not_trashed: `that ${word} is not in the Trash, so nothing was restored: it is already live.`,
   };
 }
 
