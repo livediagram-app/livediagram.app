@@ -1,3 +1,4 @@
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import {
   Button,
@@ -215,6 +216,7 @@ export function LinkPickerDialog({
               aria-describedby={urlError ? 'link-picker-url-error' : undefined}
               onChange={(e) => setUrlInput(e.target.value)}
               onKeyDown={(e) => {
+                if (isComposingKey(e)) return;
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   saveUrl();

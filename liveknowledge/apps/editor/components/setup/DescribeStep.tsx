@@ -4,6 +4,7 @@
 // knowledgebase is for, in the person's own words: three chips that fill it, between the question and the field (owner, 2026-11-22: examples
 // above the textbox, as every Describe with AI screen has them), the example under it with the microphone and the count
 // (voice input, liveworkspace/docs/specs/022-interface-design/voice-input.md).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useRef } from 'react';
 import { TextArea } from '@liveknowledge/ui';
 import { VoiceInputButton, VoiceInputNote, useVoiceInput } from '@liveworkspace/ui/voice-input';
@@ -76,6 +77,7 @@ export function DescribeStep({
         className="min-h-36 flex-1 resize-none leading-relaxed"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
+          if (isComposingKey(event)) return;
           if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
             event.preventDefault();
             onSubmit();

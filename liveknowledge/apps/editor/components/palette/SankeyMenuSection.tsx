@@ -5,6 +5,7 @@
 // Edit Flows, and each node's colour. Bands, Layout, Labels and Leftovers: one choice each. Text: the unit and the
 // text size. Every pick commits at once, one undo step each, through the Sankey setters.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useMemo, type ComponentProps } from 'react';
 import { Button } from '@liveknowledge/ui';
 import {
@@ -321,6 +322,7 @@ function TextOptionRow({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
           }}
         />

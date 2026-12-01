@@ -4,6 +4,7 @@
 // "Where it shows"): one body for the meta row's popover and Page Health's Approval panel, so the two never differ.
 // The state with its glyph, who asked and when, who decided and when, a rejection's note in a quote, then the
 // actions: Approve and Reject (a note field first), Withdraw, Request Approval or Request Again.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState, type ReactNode } from 'react';
 import {
   APPROVAL_NOTE_MAX,
@@ -157,6 +158,7 @@ export function ApprovalPanel({
             invalid={tooLong}
             onChange={(e) => setNote(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) return;
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !tooLong) {
                 e.preventDefault();
                 void act('reject', note.trim() || undefined);
