@@ -136,6 +136,37 @@ registers it in the index in one step, then opens it.
 An empty folder says "Add a <kind> or a subfolder", so its New is a menu of both, New <Kind> (each app's kind in no
 app) and **New Subfolder**, as the header's Create is; elsewhere the empty state's New makes the kind alone.
 
+#### The page's width
+
+The Explorer is an app, not a reading page, so it fills the window at every width (Work Tracker 1568): no centred
+column, no cap. The header runs edge to edge with the page under it, the sidebar (16rem) is pinned to the window's
+left edge under the header's logo, and the pane takes everything to its right. Before, the whole page sat in a
+centred 80rem (1280 px) column, so a 2560 px monitor showed it in half the screen with the sidebar floating mid-page.
+One rule in one place (`ui/classes.ts`'s `EXPLORER_MAIN`, which the skeleton shares so nothing jumps).
+
+The pane is a size container, and what is in it follows the pane's width, not the window's (the sidebar takes its
+share):
+
+- **Cards** (a folder's Cards, Offline's folders, the skeleton) add columns as the pane widens (`CARD_GRID`): two
+  below 40rem (a phone, a small window), three from 40rem, four from 64rem, five from 84rem and six from 104rem. So a
+  1280 px window shows three, 1440 px four, 1680 and 1920 px five, and 2560 px six. A card's picture keeps its height,
+  so a wider card shows more of its picture's letterbox, never a taller card.
+- **The Library's tiles** (Image Gallery, Shape Libraries, a space's Library items) do the same on their own steps:
+  the Gallery from two to six across, shapes and items from two to eight.
+- **Home** keeps its two columns from 56rem, and from 90rem (a 1920 px window) gives the rail's panels a column
+  each: Recent's timeline, then Most Used, then Spaces and Shared With You Recently ([Home's layout](#homes-layout)).
+- **Lists** (Details, Trash, Invites, Inbox's list) run the pane's width, as Linear's and Drive's do: their name
+  column takes the room and the Details view shows more columns as it widens.
+- **What is read or filled in keeps a readable measure** inside the wider pane (`READABLE`, 72rem, left-aligned
+  under the pane's header): a team's People (the invite field, the list and its side cards) and Usage, and the
+  Inbox's open message (48rem, centred in its reading pane). Lines of prose (Offline's note) stop at about 70
+  characters.
+- **Home's hero** runs the pane's width: its words on the left, the tiles under its Help and close at the right
+  edge. Its backdrop's drawing is pinned beside the words (it shows once the hero is 80rem wide).
+
+A phone and a window narrower than `sm` are unchanged: the sidebar is the drawer and the pane is the screen less its
+16 px sides.
+
 #### Home's layout
 
 Home is laid out as a week at a glance (owner, 2026-11-24, option B "This Week" of the Explorer Home design options):
@@ -148,7 +179,9 @@ Home is laid out as a week at a glance (owner, 2026-11-24, option B "This Week" 
 - **Under it, two columns once the pane is 56rem wide** (its own width again, since the sidebar takes its share):
   on the left **Recent**, a timeline of what the person made and opened lately ("Recent, a timeline" below); on the
   right the **rail**, 20rem (22rem from 72rem), its panels one under another: **Most Used**, **Spaces** and **Shared
-  With You Recently**. Narrower (a phone, a small window) it is one column, the rail's panels after the timeline.
+  With You Recently**. From 90rem (a 1920 px window or wider) the rail splits in two, so Home is three columns: the
+  timeline, Most Used, then Spaces and Shared With You Recently, each column taking a share of the width (Work
+  Tracker 1568). Narrower (a phone, a small window) it is one column, the rail's panels after the timeline.
   A rail with nothing in it is left out and the timeline takes the width. With nothing in the timeline (no Recent,
   heading and all) its column is not kept empty: Most Used and the rail's other panels share the width, half and
   half (`homeLayout`'s `split`), and a lone panel (or the rail's other panels alone) takes all of it (Work Tracker
@@ -446,7 +479,7 @@ one per folder), as `apps`: each app's live items in the folder and every folder
 
 #### Cards on a phone
 
-The Cards layout puts **two cards a row on a phone** (Work Tracker 1519), three from `lg`, as it did two from `sm`:
+The Cards layout puts **two cards a row on a phone** (Work Tracker 1519), and more as the pane widens ([The page's width](#the-pages-width)):
 one a row left most of a 390 px screen to empty picture and showed two folders a screen. Each card's picture is
 144 px tall below `sm` (192 px from it) and the gap 12 px (16 px from `sm`). Compared on a 390 and a 320 px phone with
 real folders: two across keeps the mosaic's tiles, the app badges and the names legible (a name cut to "Architect…"
