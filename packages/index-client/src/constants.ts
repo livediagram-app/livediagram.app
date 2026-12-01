@@ -145,6 +145,11 @@ export const INTENT_WORD = /^[a-z0-9-]{1,32}$/;
 export const ITEM_OWNERS = ['me', 'others'] as const;
 export type ItemOwner = (typeof ITEM_OWNERS)[number];
 
+// Emptying a Trash (`DELETE /trash`) purges at most this many items a call; a caller asks again while a call purged
+// this many (`emptyWholeTrash`), so a Trash of any size empties at one press.
+export const EMPTY_TRASH_MAX = 1000;
+// How many calls `emptyWholeTrash` makes at most: a bound on one press, far past any Trash a person keeps.
+export const EMPTY_TRASH_ROUNDS_MAX = 50;
 // Items stay in the Trash this long before the daily sweep purges them.
 export const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 // An item with nothing in it (its summary's `hasContent` is false, or it never pushed one) and unchanged this long

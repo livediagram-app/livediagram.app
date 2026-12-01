@@ -303,6 +303,24 @@ describe('POST /internal/purge-person', () => {
     ]);
   });
 
+  it("drops the Notify notices in the person's Inbox, on others' items too, and leaves everyone else's", async () => {
+    addItem('bea-plan', BEA);
+    const notice = (id: string, person: string) =>
+      run(
+        `INSERT INTO automation_notices (id, person_id, app, item_id, rule, text, at)
+         VALUES (?, ?, 'liveplanner', 'bea-plan', 'Rule', 'Card moved', 1)`,
+        id,
+        person,
+      );
+    notice('n1', ADA);
+    notice('n2', BEA);
+    expect((await purge({ personId: ADA, teamIds: [] })).status).toBe(200);
+    await settle();
+    expect(rows('SELECT id, person_id FROM automation_notices')).toEqual([
+      { id: 'n2', person_id: BEA },
+    ]);
+  });
+
   it('deletes the events only they see, and takes their name off what others still see', async () => {
     addItem('ada-own', ADA);
     addItem('ada-in-team', ADA, { team: 'T' });

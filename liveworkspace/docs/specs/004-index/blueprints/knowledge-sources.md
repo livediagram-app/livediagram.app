@@ -51,7 +51,7 @@ All `POST /app/items/:kb/<route>` with liveknowledge's app key; `:kb` must be a 
 ## Keeping in step
 
 - A summary push whose `updatedAt` moves, for an item of a source app, runs `signalKnowledgeSources` in `waitUntil`;
-  trash runs it with `gone: true`.
+  trash runs it with `gone: true`, and a restore of a trashed item without it (`afterRestored`, `items/trash.ts`).
 - `knowledgeWatchers`: liveknowledge hosts of a confirmed connection to the item, plus team knowledgebases of the
   item's scope whose summary `knowledgeFolder` is the item's folder or an ancestor (up to 8 levels), at most
   `KNOWLEDGE_WATCHERS_MAX` (20). Each is told by `POST /api/internal/items/:kb/knowledge-source-changed`

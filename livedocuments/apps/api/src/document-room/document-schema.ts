@@ -28,6 +28,7 @@ import {
 import { NAMED_STORE_STEP } from '../versions/named-store-schema';
 import { VERSION_RETENTION_SCHEMA } from '../versions/version-retention-schema';
 import { VERSION_SCHEMA } from '../versions/version-schema';
+import { versionImagesSchema } from '@liveworkspace/api-kit/version-image-refs';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -359,6 +360,14 @@ const V23 = automationSchemaStep('wake');
 // Automations steps, which shipped first.
 const V24 = VERSION_RETENTION_SCHEMA;
 
+// Step 25: the pictures each kept version holds, so the media service's sweep keeps them while the version can be
+// restored (docs/specs/006-document/version-history.md "Pictures a version holds"; blueprint VH26). Filled by the
+// push, never on the save path; its triggers take a version's row with the version and key the images push.
+const V25 = versionImagesSchema(
+  { table: 'document_tabs', item: 'document_id' },
+  { table: 'outbox', itemColumn: 'document_id' },
+);
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -376,6 +385,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V22,
   V23,
   V24,
+  V25,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

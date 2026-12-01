@@ -49,7 +49,8 @@ its `a:<owner>` scope in the Trash, so a restore puts it back in Archived; the T
 person's `a:` scope with their own, and `sweepEmpty` passes archived items by ([archive.md](archive.md)).
 
 A `DELETE` that moves a live item to the Trash, and a restore of a trashed one, tell its app where it stands after
-the batch (`POST <app>/api/internal/items/:id/standing {archived, trashed, at}`, `waitUntil`, `standing.ts`), so the
+the batch (`POST <app>/api/internal/items/:id/standing {archived, trashed, at}`, `waitUntil`, `standing.ts`; `afterTrashed`
+and `afterRestored` in `items/trash.ts`, which also signal the knowledgebases reading it), so the
 app's own clock stops in the Trash and starts again on restore (a call that fails is retried once, about a second later). One already in the Trash is not told again, and the
 daily empty clean-up tells nobody ([one-explorer-contracts.md](../one-explorer-contracts.md) "Where an item
 stands").
@@ -61,9 +62,11 @@ room refuses it as trashed on the next call, as it refuses an archived item's (W
 ### The Trash routes
 
 - `GET /trash`: the `trash` view ([items.md](items.md)).
-- `DELETE /trash?app=&team=`: purges up to 1,000 trashed items of the scope (the team's when `team` is joined, else the
-  person's), newest first; `app` narrows, and a delegate must name its own (`403 wrong_app`); the first 25 drained at
-  once; `{ purged }`; the Explorer calls again while some remain.
+- `DELETE /trash?app=&team=`: purges up to 1,000 (`EMPTY_TRASH_MAX`, `@liveworkspace/index-client`) trashed items of
+  the scope (the team's when `team` is joined, else the person's), newest first; `app` narrows, and a delegate must
+  name its own (`403 wrong_app`); the first 25 drained at once; `{ purged }`. A caller empties a whole Trash with
+  `emptyWholeTrash` (`@liveworkspace/index-client`), which calls again while a call purged 1,000, at most 50 calls:
+  the Explorer's Empty Trash and livediagram's and livehuddle's `DELETE /api/trash` do.
 
 ### Purging (`purgeRows`)
 

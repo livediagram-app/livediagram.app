@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { trashPurgeDueAt } from '@livehuddle/api-schema';
+import { EMPTY_TRASH_MAX } from '@liveworkspace/index-client';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
 import { handleTrash } from './trash';
@@ -168,6 +169,14 @@ describe('DELETE /api/trash', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]!.search.get('app')).toBe('livehuddle');
     expect(calls[0]!.search.get('team')).toBeNull();
+  });
+
+  it('asks the index again while a call comes back with a whole batch, so a big Trash empties at once', async () => {
+    const answers = [EMPTY_TRASH_MAX, 40];
+    index['DELETE /trash'] = () => Response.json({ purged: answers.shift() ?? 0 });
+    const res = await call('DELETE', '/api/trash');
+    expect(await res.json()).toEqual({ purged: EMPTY_TRASH_MAX + 40 });
+    expect(calls).toHaveLength(2);
   });
 
   it("empties a joined team's Trash", async () => {
