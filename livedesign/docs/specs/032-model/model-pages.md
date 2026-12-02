@@ -166,17 +166,14 @@ to add, and Export stays in its card. For someone who may edit it:
   or dragged onto the plate to add it where it is dropped. Each lands on the plate, or on top of the highest solid
   already under its footprint, solid, in the next colour of the model palette, and selected. Adding one closes the
   flyout, so the part and its handles show (on a phone the flyout covers the plate).
-  - **Basic** (a grid): **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**, **Wedge**, **Torus**, **Tube**,
-    **Rounded** (a box with 3 mm corners), **Triangle**, **Hexagon**, **Dome** (a half sphere) and **Base Plate** (60 x
-    60 x 2 mm).
+  - **Basic** (a grid, under subheadings): Solids: **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**,
+    **Wedge**, **Torus**, **Tube**, **Rounded** (a box with 3 mm corners), **Triangle**, **Hexagon**, **Dome** (a half
+    sphere) and **Base Plate** (60 x 60 x 2 mm); Flat Shapes, each an extrusion 5 mm high: **Disc**, **Diamond**,
+    **Pentagon**, **Octagon**, **Star**, **Heart** and **Gear** (with its bore open).
   - **Text**: **Text**, **Number**, **Initials** and **Name Tag** (a rounded plate with words on it, grouped).
-  - **Symbols** (a grid, under subheadings), each an extrusion 5 mm high:
-    - Shapes: **Circle**, **Triangle**, **Diamond**, **Pentagon**, **Hexagon**, **Octagon**, **Star**, **Heart**.
-    - Signs: **Arrow**, **Arrow Up**, **Both Ways**, **Chevron**, **Plus**, **Minus**, **Cross**, **Check**,
-      **Exclamation**.
-    - Nature: **Sun**, **Moon**, **Cloud**, **Bolt**, **Drop**, **Leaf**, **Flower**, **Paw**.
-    - Things: **House**, **Crown**, **Shield**, **Note**, **Gear** (with its bore open) and **Icon…** (a centred modal
-      to search the icon library and pick one).
+  - **Icons**: livediagram's Icons category, the same groups (Tech, People, Arrows, Nature & Weather...) and search
+    over the one line-art icon library (no stickers: a colour emoji has no outline to stand up). A pick adds the icon
+    traced to its outline, 40 mm across and 5 mm high, named for it, and closes the flyout.
   - **Holes**, each a hole placed on the plate (move it into a solid and group them), under subheadings:
     - Shapes: **Round**, **Square**, **Slot**, **Hexagon**, **Triangle** and **Cone** (12 narrowing to 4 mm).
     - Screws and Nuts: **Screw Hole** (M3, 3.4 mm through, countersunk at the top), **M4 Screw Hole**,
@@ -216,8 +213,8 @@ to add, and Export stays in its card. For someone who may edit it:
   - The strip shows every category, by name while there is room and as glyphs alone where there is not; only when even
     the glyphs do not fit do the categories past the second fold behind **More**.
 - **Search** (S), at the strip's end, finds 3D parts alone: every tile above by its name, its description and its
-  category, as cards; before anything is typed it lists them all, by category. A tile from it adds its part as the
-  flyout's do, and closes it. The board's element types, which a model never takes, are not offered.
+  category, as cards, then under **Icons** the first 15 icons it matches (a pick adds it as Icons does); before
+  anything is typed it lists the tiles, by category. A tile from it adds its part as the flyout's do, and closes it. The board's element types, which a model never takes, are not offered.
 - **No Library**: the Library's button (images and saved elements for the board) is not on the strip of a model tab.
 
 **Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print
@@ -515,7 +512,7 @@ model track existed is still offered it.
 ## Telemetry
 
 `Tab · Changed ·` `ModelPageAdded`, `PageKindModel` (the first page's choice), `ModelPasted`; `Element · Used ·`
-`Model<Shape>` once a shape is added (`ModelBox`, `ModelText`, `ModelIcon`...) and `Model<Label>` for a Symbols, Holes or Fixings tile (`ModelKeyhole`), the edits `ModelTurn`, `ModelSize`, `ModelDrop`, `ModelDuplicate`, `ModelDelete`, `ModelOptimise`, `ModelGroup`, `ModelUngroup`,
+`Model<Shape>` once a shape is added (`ModelBox`, `ModelText`, `ModelIcon`...) and `Model<Label>` for a flat shape, Holes or Fixings tile (`ModelKeyhole`), the edits `ModelTurn`, `ModelSize`, `ModelDrop`, `ModelDuplicate`, `ModelDelete`, `ModelOptimise`, `ModelGroup`, `ModelUngroup`,
 `ModelHole`, `ModelMirror`, `ModelAlign`, `ModelImport`, `ModelPlate`, `ModelSurface`, `ModelColour`; `Document · Exported · Model3mf`, `ModelStl`. Never a size, a name or text.
 
 ## Non-goals

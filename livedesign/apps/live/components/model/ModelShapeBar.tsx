@@ -21,11 +21,12 @@ import {
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { Divider } from '@/components/palette/strip-rail-items';
 import { MODEL_CATEGORIES, type ModelCategory, type ModelTile } from './model-catalogue';
+import { ModelIconsBrowser } from './ModelIconsBrowser';
 
 /** The drag's data type: a tile's id, dropped on the plate. */
 export const MODEL_TILE_TYPE = 'application/x-livedesign-model-tile';
 
-const GRID = new Set(['model-basic', 'model-symbols']);
+const GRID = new Set(['model-basic']);
 
 export const MODEL_KIT: FlyoutKit<ModelTile, ModelEditorView, null> = {
   displayName: (t) => t.label,
@@ -95,8 +96,15 @@ export function ModelShapeBar({
         MODEL_KIT.press(t, v, d);
         close.current(false);
       },
+      // Icons browses the icon library; a pick adds it and closes the tray, as a tile does.
+      catalogue: (content, id) =>
+        id === 'model-icons' ? (
+          <ModelIconsBrowser view={view} done={() => close.current(false)} />
+        ) : (
+          content
+        ),
     }),
-    [close],
+    [close, view],
   );
   return (
     <span ref={own} className="contents">

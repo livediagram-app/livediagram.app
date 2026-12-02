@@ -22,8 +22,8 @@ export type ModelUi = {
   panelShut: boolean;
   // A tools menu a key opened (M: Mirror, L: Align), or the plate's button on the plate, raised each time.
   menu: { name: 'mirror' | 'align' | 'plate'; n: number } | null;
-  // A model dialog open: the 3D Print export, or the icon to make 3D.
-  dialog: 'export' | 'icon' | null;
+  // A model dialog open: the 3D Print export.
+  dialog: 'export' | null;
   // Raised for each ask to type a text part's words (Edit Text, a double-click): the Part panel's Text field takes
   // the focus.
   editText: number;
@@ -88,7 +88,7 @@ export const modelUi = {
   openMenu(name: 'mirror' | 'align' | 'plate'): void {
     set({ menu: { name, n: (state.menu?.n ?? 0) + 1 } });
   },
-  openDialog: (dialog: 'export' | 'icon' | null) => set({ dialog }),
+  openDialog: (dialog: 'export' | null) => set({ dialog }),
   /** Opens the Part panel on the selected text's words, ready to type. */
   editText: () => set({ panelShut: false, editText: state.editText + 1 }),
   /** Shows plate `n` of `pageId`: the selection, on the plate left, clears. */
