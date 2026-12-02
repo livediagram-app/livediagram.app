@@ -735,15 +735,24 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   in the graph.
 - **Systems sit in tiers.** A system diagram (three or more services and gateways, with two or more data stores,
   queues or outside systems, by shape and label: a `cylinder` or a store word such as "DB" or "cache" is a store; a
-  queue, topic, stream or Kafka a queue; a `cloud`, or a member of a group named for third parties, an outside system;
+  `parallelogram`, or a queue, topic, stream or Kafka, a queue; a `cloud`, or a member of a group named for third parties, an outside system;
   an `actor`, or an app or client nothing enters, a client; a gateway, load balancer or proxy a gateway) is also laid
   out in tiers, down the page: clients at the top, then gateways, then the services side by side (a second row past
   eight; six or more on a graph of up to 32 nodes are also tried in two even rows, their stores after both when the
-  services share a group, the arrangement search's tries shared between the two ways), each service's own data stores directly beneath it (a row of stores ordered by where their owners stand),
-  and the shared queues and outside systems below, each near the services it serves (those rows, and a row of
-  grouped stores, may share one row or swap order, whichever scores best). The outside systems may instead stand in
-  a column to the right of the rows, each level with the nodes it links to, which suits a wide services row better
-  than another row at the foot. A group's members share one row inside their frame; a group inside a group (up to
+  services share a group, and, ungrouped, in two rows by who calls them: the services the rows above call first,
+  then the services that only hear from them, the arrangement search's tries shared between the ways), each
+  service's own data stores directly beneath it (a row of stores ordered by where their owners stand, packed again
+  under them once they stand), and the shared queues and outside systems below, each near the services it serves
+  (those rows, and a row of grouped stores, may share one row or swap order, whichever scores best). Three or more
+  queues keep a band of their own; between two rows of ungrouped services the band may stand between them, each
+  queue ordered by the services it joins, so the publishers above and readers below reach it without passing the
+  other row's stores (one or two queues may instead stand in the services row). The outside systems may instead
+  stand in a column to the right of the rows, each level with the nodes it links to, which suits a wide services row
+  better than another row at the foot; an outside system with one ungrouped user, or a store only a gateway or client
+  uses, may also stand in its user's row, just after it. A group's members share one row inside their frame; a
+  top-level group whose members play different parts (a VPC's load balancer, its services and their databases) may
+  instead stand in its row as one block, its members inside it in rows of their own by part, nested groups framed
+  inside, each store under its owner. A group inside a group (up to
   three deep) draws its frame inside its parent's, round its own members, the parent's frame round them and the
   rest, its members kept together in the row and its frame drawn over its parent's. A queue moved into the
   services row never lands between two members of one group, but past the group, outside its frame. Two framed rows stand 56 px
@@ -752,9 +761,11 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   crossing, each line through a group that holds neither end, and each line through a node at neither end), and the
   best two (four on a graph of up to 32 nodes), the best of the other kind (outside systems at the foot, or beside) always among them, are drawn in
   full when, counted straight, they cross at most four more lines than the flow, and then only the best flow by
-  its straight score is drawn beside them (drawing is most of the cost). Each is counted as drawn: a tiers layout
-  whose drawn lines cross no more than the flow's has its score (fit, less 10% for each drawn crossing) raised a
-  quarter, and the best score is kept. On a graph of over 32 nodes each drawn candidate's router gets half
+  its straight score is drawn beside them (drawing is most of the cost). Each is counted as drawn and scored by its
+  opening zoom with its heading and key, weighed for legibility: below 60% a zoom counts as its square over 0.6, so
+  a drawing that opens small loses ground fast, then less 10% for each drawn crossing (two crossings at 37% score
+  0.18, six at 55% score 0.27: the legible drawing wins). A tiers layout whose drawn lines cross no more than the
+  flow's has its score raised a quarter, and the best score is kept. On a graph of over 32 nodes each drawn candidate's router gets half
   `ROUTER_BUDGET`, as several are drawn. Not for a flowchart, a C4 level, a graph over 150 nodes or one with a line to a group.
 - `style` (`flow`): `flow` is the layered layout, `tree` the tidy tree (an org
   chart, a hierarchy; a parent below the root whose two or more children are all leaves stacks them in a column
