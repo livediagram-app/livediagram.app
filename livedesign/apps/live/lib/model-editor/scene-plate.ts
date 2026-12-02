@@ -29,6 +29,8 @@ function plateLabel(
   plateWidth: number,
   ink: string,
   anisotropy: number,
+  // The room it has along the front edge, mm: the letters shrink to fit it.
+  room: number,
 ): Mesh<PlaneGeometry> | null {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
@@ -46,7 +48,7 @@ function plateLabel(
   // Sharp at a glancing angle, so the letters never shimmer as the camera moves.
   tex.anisotropy = anisotropy;
   const height = (plateWidth / 36) * 1.4;
-  const width = Math.min((height * c.width) / c.height, plateWidth - 8);
+  const width = Math.min((height * c.width) / c.height, room);
   const mesh = new Mesh(
     new PlaneGeometry(width, (width * c.height) / c.width),
     new MeshBasicMaterial({
@@ -246,15 +248,17 @@ export function drawPlate(s: PlateStage): PlateButton {
   );
   front.position.set(0, -d - 3, 0);
   s.plate.add(front);
+  // A square before the words holds the plate's button (ModelPlateButton), the label's height across.
+  const slot = (p.width / 36) * 1.4;
   const label = plateLabel(
     // The grid's scale too, so how big a part is can be read off the squares.
     `${p.label} · ${surface.label} · ${p.width} x ${p.depth} mm · 1 square = 1 cm`,
     p.width,
     new Color(surface.colour).lerp(new Color(toward), 0.45).getStyle(),
     s.renderer.capabilities.getMaxAnisotropy(),
+    // From after the button's square to 4 mm short of the plate's right edge.
+    p.width - 8 - slot - 2,
   );
-  // A square before the words holds the plate's button (ModelPlateButton), the label's height across.
-  const slot = (p.width / 36) * 1.4;
   s.slot.set(-w + 4 + slot / 2, -d + 4 + slot / 2, 0);
   // The button in the square: printed on the plate as the name is, so it lies with it whatever the camera does.
   let made: PlateButton = { button: null, looks: null };

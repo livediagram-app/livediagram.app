@@ -29,9 +29,9 @@ export function ModelTools({
   const probe = useRef<HTMLDivElement>(null);
   // A phone's strip never folds: its categories keep their names and swipe sideways, as the palette's own do.
   const phone = useIsMobileViewport();
-  const fold = useStripFold(probe, !inspect && !phone);
   // The strip shows glyphs alone while it has no room for names (the palette's useBarLabels marks it).
   const [glyphsAlone, setGlyphsAlone] = useState(false);
+  const fold = useStripFold(probe, !inspect && !phone, !glyphsAlone);
   useLayoutEffect(() => {
     // The mark sits on the span the palette wraps the tools in, set and cleared as the strip's room changes.
     const holder = probe.current?.parentElement;

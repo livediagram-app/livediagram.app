@@ -31,7 +31,12 @@ export function nextFold(
   return level;
 }
 
-export function useStripFold(ref: RefObject<HTMLElement | null>, enabled: boolean): number {
+export function useStripFold(
+  ref: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  // The categories still show their names (the tools have not re-rendered since the strip asked for glyphs alone).
+  named = false,
+): number {
   const [level, setLevel] = useState(0);
   // The strip's width at each level, glyphs alone, screen px.
   const took = useRef<(number | undefined)[]>([]);
@@ -45,6 +50,9 @@ export function useStripFold(ref: RefObject<HTMLElement | null>, enabled: boolea
         if (level !== 0) setLevel(0);
         return;
       }
+      // Asked for glyphs alone, but the names are still drawn: measured now, the strip would fold for a width it is
+      // about to lose and keep that width as the level's, never unfolding. The effect runs again once they go.
+      if (named) return;
       const width = card.getBoundingClientRect().width;
       took.current[level] = width;
       const view = editorViewportOf(card);
@@ -53,21 +61,28 @@ export function useStripFold(ref: RefObject<HTMLElement | null>, enabled: boolea
       const next = nextFold(level, width, took.current, room);
       if (next !== level) setLevel(next);
     };
+    // Each later measure waits for the next frame, so it reads the strip as drawn.
+    let frame = 0;
+    const later = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
     measure();
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(later);
     observer.observe(card);
-    const mo = new MutationObserver(measure);
+    const mo = new MutationObserver(later);
     mo.observe(card, { attributes: true, subtree: true, attributeFilter: ['data-strip-glyphs'] });
-    window.addEventListener(CORNER_CARD_EVENT, measure);
-    window.addEventListener(STRIP_NAMED_EVENT, measure);
-    window.addEventListener('resize', measure);
+    window.addEventListener(CORNER_CARD_EVENT, later);
+    window.addEventListener(STRIP_NAMED_EVENT, later);
+    window.addEventListener('resize', later);
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       mo.disconnect();
-      window.removeEventListener(CORNER_CARD_EVENT, measure);
-      window.removeEventListener(STRIP_NAMED_EVENT, measure);
-      window.removeEventListener('resize', measure);
+      window.removeEventListener(CORNER_CARD_EVENT, later);
+      window.removeEventListener(STRIP_NAMED_EVENT, later);
+      window.removeEventListener('resize', later);
     };
-  }, [ref, enabled, level]);
+  }, [ref, enabled, level, named]);
   return level;
 }
