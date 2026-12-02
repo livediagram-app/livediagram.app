@@ -23,6 +23,17 @@ export const SECTION_TEMPLATE_KINDS: Readonly<Record<string, readonly TemplateKi
     'wireframe-app-onboarding',
   ],
   photos: ['photo-edit'],
+  models: [
+    'blank-model',
+    'model-keyring',
+    'model-door-sign',
+    'model-phone-stand',
+    'model-wall-hook',
+    'model-cable-tidy',
+    'model-pen-pot',
+    'model-coaster',
+    'model-plant-label',
+  ],
   collaboration: [
     'wireframe-website',
     'wireframe-mobile-app',

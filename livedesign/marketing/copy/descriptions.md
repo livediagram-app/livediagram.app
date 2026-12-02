@@ -7,7 +7,7 @@ the short ones, words for the long ones).
 
 Built from [`facts.md`](facts.md) and the site pitch (`SITE_PITCH`, "a real-time
 editor for logos and wireframes"). No em dashes. livedesign makes logos,
-wireframes and photos: never describe it as a diagram, whiteboard or slide tool.
+wireframes, photos and 3D models: never describe it as a diagram, whiteboard or slide tool.
 
 ---
 
@@ -15,13 +15,13 @@ wireframes and photos: never describe it as a diagram, whiteboard or slide tool.
 
 For HTML `<meta name="description">` and search snippets.
 
-> A real-time editor for logos, wireframes and photos that works without signing
-> in. Live cursors, comments, share links. Free and open source. [141]
+> A real-time editor for logos, wireframes, photos and 3D models that works
+> without signing in. Live cursors, comments, share links. Free and open source. [152]
 
 Alternate:
 
-> Design logos, wireframes and photos with your team, live. No sign-in wall, no
-> trial. Free and open source. [113]
+> Design logos, wireframes, photos and 3D models with your team, live. No sign-in
+> wall, no trial. Free and open source. [117]
 
 ---
 
@@ -29,9 +29,9 @@ Alternate:
 
 For social posts and short "about" fields.
 
-> livedesign is a multiplayer page editor in the browser: logos, wireframes and
-> photos. Open a link and design with your team, with live cursors and comments,
-> then export your pages. No sign-in wall. MIT-licensed and free. [220]
+> livedesign is a multiplayer page editor in the browser: logos, wireframes,
+> photos and 3D models. Open a link and design with your team, with live cursors
+> and comments, then export your pages. No sign-in wall. MIT-licensed and free. [231]
 
 ---
 
@@ -39,10 +39,10 @@ For social posts and short "about" fields.
 
 For directory cards and "short pitch" fields.
 
-> livedesign is a real-time editor for logos, wireframes and photos that works
-> without signing in. Open a link and design with your team: live cursors,
-> comments, templates for each kind of page, and undo that never touches anyone
-> else's work. MIT-licensed and free to start. [43 words]
+> livedesign is a real-time editor for logos, wireframes, photos and 3D models
+> that works without signing in. Open a link and design with your team: live
+> cursors, comments, templates for each kind of page, and undo that never touches
+> anyone else's work. MIT-licensed and free to start. [47 words]
 
 ---
 
@@ -50,16 +50,17 @@ For directory cards and "short pitch" fields.
 
 For Product Hunt, app store short descriptions, README intros.
 
-> livedesign is a collaborative page editor in the browser for logos, wireframes
-> and photos. The editor never sits behind a sign-in wall, so getting started is
+> livedesign is a collaborative page editor in the browser for logos, wireframes,
+> photos and 3D models. The editor never sits behind a sign-in wall, so getting started is
 > as simple as opening a link. Teams work on the same pages in real time: live
 > cursors, selection awareness, comments with mentions, and Follow.
 >
 > Draw a logo on an artboard and export its Logo Kit, lay out the screens of an
-> app as wireframes, or touch up a photo in layers with adjustments and filters.
+> app as wireframes, touch up a photo in layers with adjustments and filters, or
+> build a part to 3D print and export it for your slicer.
 > Start from a template and export your pages as PDF, PNG or SVG.
 >
-> It is MIT-licensed and free to use, with every feature on the free plan. [107 words]
+> It is MIT-licensed and free to use, with every feature on the free plan. [122 words]
 
 ---
 
@@ -68,7 +69,7 @@ For Product Hunt, app store short descriptions, README intros.
 For longer listing bodies and "about this project" sections.
 
 > livedesign is a collaborative page editor that runs entirely in the browser,
-> made for three kinds of page: logos, wireframes and photos. Its defining
+> made for four kinds of page: logos, wireframes, photos and 3D models. Its defining
 > choice: the editor always works without signing in. A visitor can open a link
 > and make a real design before being asked to create anything.
 >
@@ -81,7 +82,9 @@ For longer listing bodies and "about this project" sections.
 > mirroring and shape combining, and exports a Logo Kit. A wireframe page is a
 > screen sized to its device, with ready-made layouts and web components that
 > lay themselves out. A photo page is a layered pixel editor with adjustments
-> and filters, exported as PNG, JPEG, WebP or PSD. On any page go text, shapes,
+> and filters, exported as PNG, JPEG, WebP or PSD. A 3D model page puts parts,
+> holes and fixings on a real printer's build plate, estimates the print, and
+> exports a 3MF or STL. On any page go text, shapes,
 > images, charts, tables, icons and embeds.
 >
 > When it is time to show the work, point with a laser or a spotlight, or hide
@@ -90,7 +93,7 @@ For longer listing bodies and "about this project" sections.
 > and nested folders.
 >
 > livedesign is MIT-licensed, free to use, with every
-> feature on the free plan. [233 words]
+> feature on the free plan. [258 words]
 
 ---
 
@@ -102,7 +105,7 @@ detailed GitHub / Product Hunt write-up.
 > ### livedesign: design together, no sign-in required
 >
 > livedesign is a collaborative page editor that lives in the browser, for
-> logos, wireframes and photos. It is built around one stubborn principle: the
+> logos, wireframes, photos and 3D models. It is built around one stubborn principle: the
 > editor always works without signing in. A visitor can open a link and make a
 > real design before being asked to create an account, because the easiest way
 > to get a team designing together is to remove every step between them and the

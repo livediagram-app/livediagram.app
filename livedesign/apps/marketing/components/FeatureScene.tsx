@@ -22,11 +22,13 @@ import { heroSceneData, type HeroSceneKey } from './hero-scene-data';
 const BOARD_LOADERS: Record<HeroSceneKey, () => Promise<ComponentType>> = {
   logo: () => import('./hero-logo-board').then((m) => m.LogoBoard),
   photo: () => import('./hero-photo-board').then((m) => m.PhotoBoard),
+  model: () => import('./hero-model-board').then((m) => m.ModelBoard),
   together: () => import('./hero-together-board').then((m) => m.TogetherBoard),
 };
 const BOARDS: Record<HeroSceneKey, ComponentType> = {
   logo: dynamic(BOARD_LOADERS.logo, { ssr: false }),
   photo: dynamic(BOARD_LOADERS.photo, { ssr: false }),
+  model: dynamic(BOARD_LOADERS.model, { ssr: false }),
   together: dynamic(BOARD_LOADERS.together, { ssr: false }),
 };
 
@@ -101,6 +103,7 @@ export function FeatureScene({ scene: key }: { scene: HeroSceneKey }) {
         tabs={scene.tabs}
         shared={scene.shared}
         viewBox={scene.landscapeViewBox}
+        bar={scene.bar}
         playing={playing}
         veil={veil}
         design={drawn ? <Board /> : null}

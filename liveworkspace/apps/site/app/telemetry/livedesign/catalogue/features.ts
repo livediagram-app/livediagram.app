@@ -850,6 +850,13 @@ export const MODEL_AI_OPENED = opened(
   (t) => t === 'ModelAi',
 );
 
+// On a phone, the Part panel opened from a model page's Appearance (docs/specs/032-model/model-pages.md "The 3D tools").
+export const MODEL_PART_SHEET_OPENED = opened(
+  'Model Part Sheet Opened',
+  'The Part panel opened on a phone from a 3D model page’s Appearance.',
+  (t) => t === 'ModelPartSheet',
+);
+
 export const MODEL_AI_TURNS = chart(
   'UI',
   'Used',
@@ -971,6 +978,7 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_ANSWERS_COPIED,
     ASK_AI_SWITCHED,
     MODEL_AI_OPENED,
+    MODEL_PART_SHEET_OPENED,
     MODEL_AI_TURNS,
     MODEL_AI_ASKS,
     MODEL_AI_UNDONE,

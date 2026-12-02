@@ -18,7 +18,7 @@ import {
 import type { ComponentType } from 'react';
 
 // A category on the bar: its glyph (the editor's own, @livedesign/ui) and its one-word name.
-type BarCategory = { key: string; label: string; Icon: ComponentType };
+export type BarCategory = { key: string; label: string; Icon: ComponentType };
 
 // The bar's categories, band by band (a hairline between bands). Logo joins only on a logo page,
 // so it is not here.

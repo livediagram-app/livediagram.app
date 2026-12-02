@@ -8,14 +8,14 @@ editor for logos and wireframes").
 
 ## One line
 
-A real-time editor for logos, wireframes and photos that works without signing
-in. Open a link, design together, show it.
+A real-time editor for logos, wireframes, photos and 3D models that works
+without signing in. Open a link, design together, show it.
 
 ## What it is
 
 A multiplayer page editor in the browser. A design holds tabs, and every tab is
-a run of pages of one kind: a logo artboard, a wireframe of a screen, or a photo
-edited in layers. The editor never sits behind a sign-in wall, so the friction
+a run of pages of one kind: a logo artboard, a wireframe of a screen, a photo
+edited in layers, or a 3D model to print. The editor never sits behind a sign-in wall, so the friction
 to start is "open the link, start designing."
 
 ## Who it's for
@@ -28,6 +28,7 @@ Teams who design and show their work together:
   walking through them.
 - Anyone touching up a photo, a banner or a social image in layers, without a
   desktop image editor.
+- Makers designing a part, a sign or a box to 3D print, ready for their slicer.
 
 The unit of value is the team, not the individual.
 
@@ -41,9 +42,11 @@ The unit of value is the team, not the individual.
   layouts and web components that lay themselves out.
 - Photo pages: a layered pixel editor with adjustments and filters, exported as
   PNG, JPEG, WebP or PSD.
+- 3D model pages: parts, holes and fixings on a real printer's build plate,
+  a print estimate per colour, exported as 3MF or STL.
 - On any page: text, shapes, images, charts, tables, icons, stickers and
   embeds.
-- Templates for logos, wireframes and photos; themes that restyle a whole tab.
+- Templates for logos, wireframes, photos and 3D models; themes that restyle a whole tab.
 - Show the work: a laser pointer, a spotlight and Zen mode.
 - Export pages as PDF, PNG or SVG; export a tab as JSON and import it back.
 - Tabs, tab folders and layers; nested folders in the Explorer.

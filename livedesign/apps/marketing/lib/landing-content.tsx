@@ -23,6 +23,12 @@ import {
   LogoPageArt,
   MakeSizesArt,
   McpArt,
+  ModelAskAiArt,
+  ModelEstimateArt,
+  ModelExportArt,
+  ModelHolesArt,
+  ModelImportArt,
+  ModelPartsArt,
   PagesArt,
   PagesBackgroundsArt,
   PagesExportArt,
@@ -77,7 +83,7 @@ export type LandingSection = {
 
 /**
  * The feature categories, in the order the landing page tells them: the kinds of page a design is made
- * of (logos and wireframes, then photos), then working on them together. `page.tsx`
+ * of (logos and wireframes, then photos, then 3D models), then working on them together. `page.tsx`
  * renders one beat per entry and alternates its background by index; `/features/<id>` renders each
  * one's cards.
  */
@@ -259,6 +265,73 @@ export const LANDING_SECTIONS: LandingSection[] = [
         title: 'Every social size from one photo',
         description:
           'Make Sizes turns the photo you are on into a page for each format you tick, from an Instagram Story to a YouTube Thumbnail, every layer kept and the picture filling the frame. Export All Sizes downloads them in one .zip.',
+      },
+    ],
+  },
+  {
+    id: 'models',
+    label: '3D models',
+    scene: 'model',
+    cta: 'Explore 3D models',
+    title: 'Model it, then print it',
+    description:
+      'A 3D model page puts your printer’s build plate beside your other pages: build from shapes, text, symbols, fixings and ready-made objects, cut holes for screws and magnets, type exact sizes in millimetres, see how long it prints and what each colour costs, then export a 3MF for your slicer.',
+    metaDescription:
+      'Design things to 3D print on your printer’s build plate: shapes, text, holes and fixings, a print estimate per colour, then a 3MF or STL for your slicer.',
+    highlights: [
+      'Build a model from parts',
+      'Cut holes for screws and magnets',
+      'Know the print before you print',
+      'Export for your slicer',
+    ],
+    items: [
+      {
+        art: <ModelPartsArt />,
+        href: '/help/pages/model-pages/',
+        group: 'Build',
+        title: 'Build a model from parts',
+        description:
+          'Start on the build plate of your printer, a Bambu Lab A1, P1, P2S, X1, A1 mini or H2D or a Prusa MK4, and add parts from the palette: basic shapes, words and name tags, symbols, loops, hooks, hinges and standoffs, and objects from a lidded box to a plant pot. Move, Turn and Size handles snap to your step, and the Part panel takes exact millimetres.',
+      },
+      {
+        art: <ModelHolesArt />,
+        href: '/help/pages/model-pages/',
+        group: 'Build',
+        title: 'Cut holes for screws and magnets',
+        description:
+          'Turn any part into a hole, or pick one ready-made: countersunk screw holes, a nut trap, a heat-set insert, magnet pockets, a keyhole or a cable channel. Group it with the solids it goes through and it cuts them. Mirror, Align, Drop to Plate and Lock are on the same bar.',
+      },
+      {
+        art: <ModelAskAiArt />,
+        href: '/help/pages/model-pages/',
+        group: 'Build',
+        title: 'Ask AI to change the model',
+        description:
+          'Signed in as an Editor, tell Ask AI to add a hook to the back, make it 20% bigger or put your initials on the front, and it makes the change. Changes lists every part it added, changed or removed, and one Undo takes it all back.',
+      },
+      {
+        art: <ModelImportArt />,
+        href: '/help/pages/model-pages/',
+        group: 'Build',
+        title: 'Import models and drawings',
+        description:
+          'Drop in an STL, 3MF or OBJ and it comes in at its own size, ready to move, colour, group or cut like any part. An SVG, PNG, JPEG or WebP drawing is raised 5 mm into a part from its shape.',
+      },
+      {
+        art: <ModelEstimateArt />,
+        href: '/help/pages/model-pages/',
+        group: 'Print',
+        title: 'Know the print before you print',
+        description:
+          'The stopwatch reads about how long the model prints as you build it. Open it for the filament and cost of each colour, set the material and infill, and let Optimise Model lay parts flat, set them on the plate and merge colours too close to tell apart.',
+      },
+      {
+        art: <ModelExportArt />,
+        href: '/help/pages/model-pages/',
+        group: 'Print',
+        title: 'Export for your slicer',
+        description:
+          'Export a 3MF that keeps each group as its own object in its colours, so Bambu Studio, OrcaSlicer or PrusaSlicer match each colour to a filament, or an STL that opens anywhere. Every part is a closed solid, so the slicer takes it without repairs.',
       },
     ],
   },

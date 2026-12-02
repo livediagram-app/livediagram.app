@@ -261,6 +261,7 @@ const MODEL_EDITS = [
     'Drop',
     'Delete',
     'Duplicate',
+    'Lock',
     'Import',
     'Icon',
     'Outline',

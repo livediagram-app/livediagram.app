@@ -30,7 +30,7 @@ marketing/
 - **No em dashes.** Use commas, colons, or parentheses.
 - **The hook is "no sign-in wall"**: open a link, design together, show it.
   Lead with it.
-- **Say what it makes**: logos, wireframes and photos. The site pitch,
+- **Say what it makes**: logos, wireframes, photos and 3D models. The site pitch,
   `SITE_PITCH` in `packages/ui/src/site.ts`, reads "a real-time editor for logos
   and wireframes". It is not a diagram, whiteboard or slide tool; never describe
   it as one.

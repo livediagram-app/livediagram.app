@@ -34,6 +34,13 @@ export const CATEGORY_ICONS: Record<string, Icon> = {
       <path d="M1.5 11.5l4-4 3.5 3.5 2-2 3.5 3.5" />
     </>,
   ),
+  // 3D models: a block seen from above and to the side, as the 3D tools draw a box.
+  models: glyph(
+    <>
+      <path d="M8 1.75 13.75 5v6L8 14.25 2.25 11V5Z" />
+      <path d="M2.25 5 8 8.25 13.75 5M8 8.25v6" />
+    </>,
+  ),
   // Collaboration: two people.
   collaboration: glyph(
     <>

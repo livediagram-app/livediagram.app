@@ -61,7 +61,7 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
   },
   'livedesign.app': {
     summary:
-      'Logos, wireframes and photo editing on artboards, designed together, clicked through and exported when they are ready.',
+      'Logos, wireframes, photo editing and 3D models to print, designed together, clicked through and exported when they are ready.',
     highlights: [
       'Logos and brand marks',
       'Wireframes you can click through',
