@@ -5457,6 +5457,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "plate": {
         "$ref": "#/components/schemas/PlateId"
       },
+      "plates": {
+        "type": "number"
+      },
       "surface": {
         "$ref": "#/components/schemas/SurfaceId"
       }
@@ -7167,6 +7170,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "outline": {
         "$ref": "#/components/schemas/Outline"
+      },
+      "plate": {
+        "type": "number"
       },
       "radius": {
         "type": "number"
