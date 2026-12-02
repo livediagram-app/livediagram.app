@@ -20,6 +20,7 @@ import { sweepEdgelessNodes } from './auto-layout-clusters';
 import { GROUP_NEST_MAX, layoutNestedGraph } from './auto-layout-cluster-nesting';
 import { headingsWhole } from './label-fit';
 import { openLabelGaps } from './graph-label-gaps';
+import { captionedNodes, settleCaptions, withCaptionsBelow } from './graph-captions';
 import { groupNestingError } from './graph-group-nesting';
 import { withOrthogonalBends } from '@liveworkspace/element-model/arrow-orthogonal';
 import { withoutNotches } from './graph-notches';
@@ -264,7 +265,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
   const style: GraphStyle = g.groups?.length && asked !== 'lanes' ? 'flow' : asked;
   const look: GraphLook = { textSize: g.nodes.length <= LOOK_MD_MAX_NODES ? 'md' : 'sm' };
   const graph = {
-    nodes: g.nodes,
+    // A circle too small for its name is named under itself, on the layouts that route their lines (graph-captions.ts).
+    nodes: style === 'cycle' || style === 'mindmap' ? g.nodes : captionedNodes(g.nodes, look),
     edges: g.edges,
     clusters: g.groups as GraphCluster[] | undefined,
   };
@@ -315,7 +317,7 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
   // Tones, line style and the angled routing: what every layout goes through once placed.
   const finish = (placed: Element[], folds: FoldReturn[], dir: LayoutDirection): Element[] => {
     // A label between two level boxes gets the gap it needs (graph-label-gaps.ts).
-    let laid = withTones(openLabelGaps(placed), g.nodes, g.edges);
+    let laid = withTones(openLabelGaps(withCaptionsBelow(placed)), g.nodes, g.edges);
     // A tree shows belonging, not flow: its lines carry no heads, as the org-chart template's do, unless an edge asks.
     if (style === 'tree') {
       const asked = new Set(g.edges.filter((e) => e.ends).map((e) => `${e.from}->${e.to}`));
@@ -364,7 +366,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
         partParallelRuns(loopSelfEdges(withoutNotches(applyRoutes(laid, routes)))),
       );
     }
-    return laid;
+    // A circle's name a line runs through goes over the circle (graph-captions.ts).
+    return settleCaptions(laid);
   };
   // The lines that turn from one fold of a wrapped flow into the next (graph-wrap.ts).
   let returns: FoldReturn[] = [];

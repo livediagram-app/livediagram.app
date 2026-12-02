@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actorFigureRect } from './actor-figure';
+import { actorFigureRect, actorNameRoom } from './actor-figure';
 
 // The rect an actor's 90 × 130 figure is fitted into (docs/specs/008-canvas/canvas-and-palette.md
 // "User"): unchanged while the name fits the figure's own band, shrunk and lifted when it does not.
@@ -21,7 +21,7 @@ describe('actorFigureRect', () => {
 
   it('keeps the figure clear of a name that needs more room than its band', () => {
     // 14 px at 1.25 line height and 6 px padding both sides: 29.5 px for one line.
-    const box = { width: 120, height: 100, label: 'Returning visitor', textSize: 'sm' as const };
+    const box = { width: 160, height: 100, label: 'Returning visitor', textSize: 'sm' as const };
     const r = actorFigureRect(box);
     const k = r.height / 130;
     // The legs (112 of the 130) end where the name's room begins.
@@ -32,5 +32,14 @@ describe('actorFigureRect', () => {
   it('gives a name on two lines two lines of room', () => {
     const r = actorFigureRect({ width: 120, height: 140, label: 'Guest\nuser', textSize: 'sm' });
     expect(r.y + (112 * r.height) / 130).toBeCloseTo(140 - (2 * 17.5 + 12), 6);
+  });
+
+  // Run 17: a name that wraps in its box (no line break written) gets the room of every line it wraps to.
+  it('counts the lines a long name wraps to in its box', () => {
+    const label = 'Customer, Courier & Restaurant Apps';
+    const r = actorFigureRect({ width: 240, height: 130, label, textSize: 'sm' });
+    expect(r.y + (112 * r.height) / 130).toBeCloseTo(130 - (2 * 17.5 + 12), 6);
+    // Without a width (a caption measured on its own) only written lines count.
+    expect(actorNameRoom({ label, textSize: 'sm' })).toBeCloseTo(17.5 + 12, 6);
   });
 });
