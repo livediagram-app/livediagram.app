@@ -64,7 +64,9 @@ describe('screen fit and tiers cost', () => {
 
   // A system of up to 32 nodes is drawn more ways (each group folded, four tiers options, every crossing line tried
   // round): before the router priced each step once and kept its heap flat, and a tangle drew only its best tiers,
-  // these took 537, 432 and 652 ms; then 141, 112 and 348 ms (2026-12-02, wall time on a loaded machine).
+  // these took 537, 432 and 652 ms; then 141, 112 and 348 ms (2026-12-02, wall time on a loaded machine). The 20-node
+  // one crept back to 394-413 ms of CPU under load; with the router's inner step allocating nothing and a tiers
+  // option that could not win left undrawn: 156, 111 and 327 ms.
   it.each([
     [30, 45, 2],
     [32, 60, 3],

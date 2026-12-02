@@ -736,9 +736,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   takes those members' order. A side step a fold has parted from its decision, its line now
   running through the boxes between, goes round them as a loop does.
   Lanes wrap the same
-  way, when that fits at least 10% larger: the time axis folds into bands one under another, each band carrying the lanes again
+  way, when that fits at least 10% larger (judged once each band's empty lanes are left out): the time axis folds into bands one under another, each band carrying the lanes again
   that have a step in it (an empty lane left out, the lanes below moving up; their copies' ids `<group>-2`,
-  `<group>-3`, …, numbered by band), the return running down the gap between bands. A flowchart
+  `<group>-3`, …, numbered by band), the return running down the gap between bands and turning before a band's
+  first step at least 16 px clear of the lanes' title strip (the steps move along to give it room). A flowchart
   keeps reading down the page and wraps a tall column into columns side by side. Folding is deterministic and linear
   in the graph.
 - **Systems sit in tiers.** A system diagram (three or more services and gateways, with two or more data stores,
@@ -757,7 +758,8 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   other row's stores (one or two queues may instead stand in the services row). The outside systems may instead
   stand in a column to the right of the rows, each level with the nodes it links to, which suits a wide services row
   better than another row at the foot; an outside system with one ungrouped user, or a store only a gateway or client
-  uses, may also stand in its user's row, just after it. A group's members share one row inside their frame; a
+  uses, may also stand in its user's row, just after it. No arrangement whose group frames overlap is kept (a group
+  split over two rows, another group's row under its first) unless every one does. A group's members share one row inside their frame; a
   top-level group whose members play different parts (a VPC's load balancer, its services and their databases) may
   instead stand in its row as one block, its members inside it in rows of their own by part, nested groups framed
   inside, each store under its owner. A group inside a group (up to
@@ -770,7 +772,9 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   best two (four on a graph of up to 32 nodes), the best of the other kind (outside systems at the foot, or beside) always among them, are drawn in
   full when, counted straight, they cross at most four more lines than the flow (only the best of them when even it
   crosses more than 16 lines straight: a tangle's options differ by little), and then only the best flow by
-  its straight score is drawn beside them (drawing is most of the cost). Each is counted as drawn and scored by its
+  its straight score is drawn beside them (drawing is most of the cost). The tiers options are drawn most promising
+  first, and one that could not beat the best drawn so far even with no crossing (drawing moves no box, so its zoom
+  is known before) is not drawn: the choice is the same. Each is counted as drawn and scored by its
   opening zoom with its heading and key, weighed for legibility: below 60% a zoom counts as its square over 0.6, so
   a drawing that opens small loses ground fast, then less 10% for each drawn crossing (two crossings at 37% score
   0.18, six at 55% score 0.27: the legible drawing wins). A tiers layout whose drawn lines cross no more than the

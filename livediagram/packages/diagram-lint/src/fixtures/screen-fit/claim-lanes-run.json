@@ -1,0 +1,164 @@
+{
+  "graph": {
+    "style": "lanes",
+    "direction": "right",
+    "title": "Insurance Claim Handling",
+    "subtitle": "Customer, Claims Handler and Assessor lanes with a fraud-check gateway and a 14-day response SLA timer",
+    "nodes": [
+      {
+        "id": "start",
+        "label": "Incident occurs",
+        "shape": "stadium",
+        "group": "cust"
+      },
+      {
+        "id": "submit",
+        "label": "Submit claim",
+        "group": "cust"
+      },
+      {
+        "id": "info",
+        "label": "Provide extra information",
+        "group": "cust"
+      },
+      {
+        "id": "end_paid",
+        "label": "Decision received",
+        "shape": "stadium",
+        "group": "cust"
+      },
+      {
+        "id": "register",
+        "label": "Register claim",
+        "group": "hand"
+      },
+      {
+        "id": "fraud",
+        "label": "Fraud check passed?",
+        "shape": "diamond",
+        "group": "hand"
+      },
+      {
+        "id": "siu",
+        "label": "Refer to fraud investigation, reject claim",
+        "group": "hand",
+        "tone": "muted"
+      },
+      {
+        "id": "request",
+        "label": "Request assessment",
+        "group": "hand"
+      },
+      {
+        "id": "timer",
+        "label": "Timer: 14-day SLA",
+        "shape": "circle",
+        "group": "hand",
+        "tone": "soft"
+      },
+      {
+        "id": "decide",
+        "label": "Review report and decide",
+        "group": "hand"
+      },
+      {
+        "id": "notify",
+        "label": "Notify customer and pay out",
+        "group": "hand"
+      },
+      {
+        "id": "dmg",
+        "label": "Assess damage",
+        "group": "asr"
+      },
+      {
+        "id": "report",
+        "label": "Submit assessment report",
+        "group": "asr"
+      }
+    ],
+    "groups": [
+      {
+        "id": "cust",
+        "label": "Customer",
+        "members": ["start", "submit", "info", "end_paid"]
+      },
+      {
+        "id": "hand",
+        "label": "Claims Handler",
+        "members": ["register", "fraud", "siu", "request", "timer", "decide", "notify"]
+      },
+      {
+        "id": "asr",
+        "label": "Assessor",
+        "members": ["dmg", "report"]
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "submit"
+      },
+      {
+        "from": "submit",
+        "to": "register"
+      },
+      {
+        "from": "register",
+        "to": "fraud"
+      },
+      {
+        "from": "fraud",
+        "to": "siu",
+        "label": "No, suspected fraud",
+        "line": "dashed"
+      },
+      {
+        "from": "fraud",
+        "to": "request",
+        "label": "Yes"
+      },
+      {
+        "from": "request",
+        "to": "dmg"
+      },
+      {
+        "from": "request",
+        "to": "timer"
+      },
+      {
+        "from": "dmg",
+        "to": "report"
+      },
+      {
+        "from": "report",
+        "to": "decide"
+      },
+      {
+        "from": "timer",
+        "to": "info",
+        "label": "No response in 14 days: chase",
+        "line": "dashed"
+      },
+      {
+        "from": "info",
+        "to": "decide",
+        "line": "dashed"
+      },
+      {
+        "from": "decide",
+        "to": "notify"
+      },
+      {
+        "from": "notify",
+        "to": "end_paid"
+      },
+      {
+        "from": "siu",
+        "to": "end_paid",
+        "line": "dashed",
+        "label": "Rejection notice"
+      }
+    ]
+  }
+}

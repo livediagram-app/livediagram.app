@@ -30,6 +30,9 @@ export const ROUTER_BUDGET = 600_000;
 // What the router may still spend for one layout, shared by every route of it.
 export type RouterBudget = { left: number };
 
+// The steps by heading index (n, e, s, w), as STEP gives them.
+const DI = [0, 1, 0, -1] as const;
+const DJ = [-1, 0, 1, 0] as const;
 const STEP: Readonly<Record<Side, Pt>> = {
   n: { x: 0, y: -1 },
   e: { x: 1, y: 0 },
@@ -135,28 +138,25 @@ export function routeOrthogonal(
     for (let j = iy0; j < y1; j++) for (let i = x0; i < x1; i++) stepX[i * ny + j] = 1;
     for (let i = ix0; i < x1; i++) for (let j = y0; j < y1; j++) stepY[i * ny + j] = 1;
   }
-  const free = (i: number, j: number) => pointIn[i * ny + j] === 0;
-  const crosses = (i: number, j: number, ni: number, nj: number) =>
-    ni !== i ? stepX[Math.min(i, ni) * ny + j] === 1 : stepY[i * ny + Math.min(j, nj)] === 1;
   const taken = runIndex(runs);
-  const across = crossIndex(runs);
+  const crossings = crossIndex(runs);
   // What sharing and crossing earlier runs adds to each unit step, the same either way along it: worked out once per
   // step (a search reaches a crossing by up to four headings), -1 until then.
   const priceX = new Float64Array(nx * ny).fill(-1); // (i, j) → (i + 1, j)
   const priceY = new Float64Array(nx * ny).fill(-1); // (i, j) → (i, j + 1)
   const priceOf = (i: number, j: number, ni: number, nj: number) => {
-    const [prices, at] =
-      ni !== i ? [priceX, Math.min(i, ni) * ny + j] : [priceY, i * ny + Math.min(j, nj)];
-    let price = prices[at]!;
-    if (price < 0) {
-      const a = { x: xs[i]!, y: ys[j]! };
-      const b = { x: xs[ni]!, y: ys[nj]! };
-      price =
-        (sharesRun(a, b, taken) ? ROUTER_SHARE_COST : 0) +
-        crossCount(a, b, across) * ROUTER_CROSS_COST;
-      prices[at] = price;
-    }
-    return price;
+    const across = ni !== i;
+    const at = across ? Math.min(i, ni) * ny + j : i * ny + Math.min(j, nj);
+    const price = across ? priceX[at]! : priceY[at]!;
+    if (price >= 0) return price;
+    const a = { x: xs[i]!, y: ys[j]! };
+    const b = { x: xs[ni]!, y: ys[nj]! };
+    const worked =
+      (sharesRun(a, b, taken) ? ROUTER_SHARE_COST : 0) +
+      crossCount(a, b, crossings) * ROUTER_CROSS_COST;
+    if (across) priceX[at] = worked;
+    else priceY[at] = worked;
+    return worked;
   };
   const dirs: Side[] = ['n', 'e', 's', 'w'];
   const key = (i: number, j: number, d: number) => (i * ys.length + j) * 4 + d;
@@ -219,7 +219,10 @@ export function routeOrthogonal(
     hc[c] = lc;
     hk[c] = lk;
   };
-  const estimate = (i: number, j: number) => Math.abs(xs[i]! - goal.x) + Math.abs(ys[j]! - goal.y);
+  // Each line's distance to the goal's, so the estimate is two lookups.
+  const toGoalX = Float64Array.from(xs, (x) => Math.abs(x - goal.x));
+  const toGoalY = Float64Array.from(ys, (y) => Math.abs(y - goal.y));
+  const estimate = (i: number, j: number) => toGoalX[i]! + toGoalY[j]!;
   const [si, sj] = [xi.get(start.x)!, yi.get(start.y)!];
   const [gi, gj] = [xi.get(goal.x)!, yi.get(goal.y)!];
   const startDir = dirs.indexOf(fromSide);
@@ -250,13 +253,13 @@ export function routeOrthogonal(
     }
     for (let nd = 0; nd < 4; nd++) {
       if (nd === (d + 2) % 4) continue; // never turn straight back
-      const step = STEP[dirs[nd]!];
-      const ni = i + step.x;
-      const nj = j + step.y;
-      if (ni < 0 || nj < 0 || ni >= xs.length || nj >= ys.length) continue;
-      if (!(ni === gi && nj === gj) && !free(ni, nj)) continue;
-      if (crosses(i, j, ni, nj)) continue;
-      const len = Math.abs(xs[ni]! - xs[i]!) + Math.abs(ys[nj]! - ys[j]!);
+      const ni = i + DI[nd]!;
+      const nj = j + DJ[nd]!;
+      if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue;
+      if (!(ni === gi && nj === gj) && pointIn[ni * ny + nj] !== 0) continue;
+      if (ni !== i ? stepX[Math.min(i, ni) * ny + j] === 1 : stepY[i * ny + Math.min(j, nj)] === 1)
+        continue;
+      const len = ni !== i ? Math.abs(xs[ni]! - xs[i]!) : Math.abs(ys[nj]! - ys[j]!);
       const next = cost + len + (nd === d ? 0 : ROUTER_BEND_COST) + priceOf(i, j, ni, nj);
       const nk = key(ni, nj, nd);
       if (next >= best[nk]!) continue;

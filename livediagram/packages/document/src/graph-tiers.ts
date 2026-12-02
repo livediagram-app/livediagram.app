@@ -17,7 +17,7 @@ import { ARRANGE_MAX_TRIES, arrangements, keepBest } from './graph-tiers-arrange
 import { besideUsers, orderTiers, ROW_MAX, type Row } from './graph-tiers-order';
 import { blockPlacer } from './graph-tiers-blocks';
 import { placer } from './graph-tiers-place';
-import type { Element } from './index';
+import { isBoxed, type BoxedElement, type Element } from './index';
 
 // Past this many nodes the tiers are not tried (the flow layout is cheaper and a system that large has no one shape).
 export const TIERS_MAX_NODES = 80;
@@ -165,5 +165,30 @@ export function tierOptions(
   const kept = places.flatMap((pl) =>
     orders.flatMap((o) => arrangements(o, pl, rowKey, groupOf, neighbours, tries)),
   );
-  return keepBest(kept, keep).map((k) => k.els);
+  // Never a drawing whose group frames overlap (a group split over two rows, another group's row under its first):
+  // unless every one does.
+  const apart = kept.filter((k) => !framesOverlap(k.els));
+  return keepBest(apart.length ? apart : kept, keep).map((k) => k.els);
+}
+
+/** Whether two frames overlap with neither inside the other. */
+export function framesOverlap(els: readonly Element[]): boolean {
+  const frames = els.filter(
+    (el): el is BoxedElement => isBoxed(el) && el.type === 'shape' && el.shape === 'frame',
+  );
+  const inside = (a: BoxedElement, b: BoxedElement) =>
+    a.x >= b.x && a.y >= b.y && a.x + a.width <= b.x + b.width && a.y + a.height <= b.y + b.height;
+  return frames.some((a, i) =>
+    frames
+      .slice(i + 1)
+      .some(
+        (b) =>
+          a.x < b.x + b.width &&
+          b.x < a.x + a.width &&
+          a.y < b.y + b.height &&
+          b.y < a.y + a.height &&
+          !inside(a, b) &&
+          !inside(b, a),
+      ),
+  );
 }

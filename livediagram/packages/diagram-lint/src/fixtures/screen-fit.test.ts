@@ -65,10 +65,13 @@ describe('screen fit', () => {
       [
         'aws-run',
         'cicd-pipeline',
+        'claim-lanes-run',
         'food-delivery-flat',
         'food-delivery-run',
         'food-delivery',
+        'game-backend-run',
         'grouped-pipeline',
+        'home-network-run',
         'login-run',
         'make-tea',
         'matching-run',
@@ -80,6 +83,7 @@ describe('screen fit', () => {
         'order-states',
         'ride-sharing-run',
         'ride-sharing',
+        'ride-states-run',
         'swimlane-run',
       ].map((f) => `${f}.json`),
     );
@@ -140,6 +144,44 @@ describe('screen fit', () => {
     expect(outside).toEqual([...outside].sort((a, b) => a - b));
   });
 
+  // Test set B, run b07 (2026-12-02): one band 2679 wide at 49%, the Assessor lane empty for two thirds of it. Its
+  // bands, empty lanes left out, are now judged by the fit they really reach: two bands at 58%, the returns turning
+  // clear of the lanes' titles.
+  it('folds a claim process into bands with no empty lane, the returns clear of the titles', () => {
+    const { zoom, crossings } = measure('claim-lanes-run');
+    expect(zoom).toBeGreaterThanOrEqual(0.55);
+    expect(crossings).toBeLessThanOrEqual(1);
+    const els = laid('claim-lanes-run');
+    const lanes = els.filter((e) => e.type === 'shape' && e.shape === 'lane');
+    const top = Math.min(...lanes.map((l) => l.y));
+    const steps = els.filter((e) => !lanes.includes(e) && e.y >= top);
+    expect(lanes.length).toBeGreaterThan(3);
+    for (const lane of lanes)
+      expect(
+        steps.some((s) => s.y + s.height / 2 > lane.y && s.y + s.height / 2 < bottom(lane)),
+      ).toBe(true);
+    // Every step clear of the title strip by a return's turn (24) and its clearance (16).
+    const strip = Math.max(
+      ...lanes.map((l) => l.x + ((l as { headerSize?: number }).headerSize ?? 0)),
+    );
+    for (const s of steps) expect(s.x).toBeGreaterThanOrEqual(strip + 40);
+  });
+
+  // Run b05: the services row split in two, the guest zone's frame overlapped the home network's (and the tidy step
+  // then fell back to straight lines with their labels piled on the group's edge). Tiers whose frames overlap are now
+  // never kept: no overlap, no crossings.
+  it('never lets two group frames overlap in tiers', () => {
+    const els = laid('home-network-run');
+    const [main, guest] = [box(els, 'main'), box(els, 'gz')];
+    const apart =
+      main.x + main.width <= guest.x ||
+      guest.x + guest.width <= main.x ||
+      main.y + main.height <= guest.y ||
+      guest.y + guest.height <= main.y;
+    expect(apart).toBe(true);
+    expect(measure('home-network-run').crossings).toBe(0);
+  });
+
   it('lays a small system out in tiers with no crossing lines', () => {
     const { zoom, crossings } = measure('online-shop');
     expect(crossings).toBe(0);
@@ -193,6 +235,9 @@ describe('screen fit', () => {
     // A nested VPC as a block, its public subnet over its private one: 57% to 72%. A flat food delivery (no groups,
     // shapes alone) in tiers, its topics a band between two rows of services: 1 crossing at 47% to 2 at 61%.
     ['aws-run', 1, 0.7],
+    // Test set B (2026-12-02), as they stand: b12's game backend (across, as asked) and b16's ride states.
+    ['game-backend-run', 3, 0.6],
+    ['ride-states-run', 4, 0.5],
     ['food-delivery-flat', 6, 0.55],
   ] as const)(
     'draws the real run %s with at most %i crossings, opening at %d or more',
