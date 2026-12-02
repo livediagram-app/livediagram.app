@@ -7,7 +7,7 @@ import { useDeferredValue, useMemo } from 'react';
 import { HoverCard } from '@liveworkspace/ui';
 import { CLUSTER_CONTROL_REST } from '@liveworkspace/workbench/components/canvas/cluster-strip';
 import { MODEL_PALETTE } from '@livedesign/model-engine';
-import { estimatePrint } from '@livedesign/model-engine/export';
+import { estimatePrint, optimiseModel } from '@livedesign/model-engine/export';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import {
   ESTIMATE_CURRENCIES,
@@ -197,8 +197,55 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
             An estimate for a 0.4 mm nozzle at 0.2 mm layers in PLA, without supports. Your slicer
             gives the final figure.
           </p>
+          {/* Kept in sight at the foot of the panel however far it scrolls: for those who may edit. */}
+          {view.canEdit && estimate ? (
+            <div className="sticky -bottom-1.5 -mx-1.5 -mb-1.5 border-t border-slate-100 bg-white p-2 dark:border-slate-800 dark:bg-slate-900">
+              <button
+                type="button"
+                data-model-optimise=""
+                onClick={() => optimise(view, prefs, money.format.bind(money))}
+                className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 text-sm font-medium text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+              >
+                {ModelGlyphs.optimise()}
+                Optimise Model
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
     </ToolMenu>
   );
+}
+
+/** Optimise Model: one edit (one Undo) that lays free-standing parts flatter, sets floating ones on the plate and
+ *  merges near-identical colours, then says what it saved. */
+function optimise(
+  view: ModelEditorView,
+  prefs: { infill: number; pricePerKg: number },
+  money: (n: number) => string,
+): void {
+  const model = view.model;
+  const builder = view.builder;
+  if (!model || !builder || !view.canEdit) return;
+  const out = optimiseModel(builder.build(model), model, prefs);
+  if (!out) {
+    view.toast(
+      'Already optimised: every part is flat, on the plate and in its own colour.',
+      'done',
+    );
+    return;
+  }
+  view.edit(() => out.model, 'ModelOptimise');
+  const after = estimatePrint(builder.build(out.model), out.model, prefs);
+  const did = [
+    out.turned ? `laid ${out.turned} ${out.turned === 1 ? 'part' : 'parts'} flatter` : '',
+    out.dropped ? `set ${out.dropped} on the plate` : '',
+    out.merged
+      ? `merged ${out.merged} near-identical ${out.merged === 1 ? 'colour' : 'colours'}`
+      : '',
+  ].filter(Boolean);
+  const saved = after
+    ? ` ${formatDuration(out.before.minutes)} to ${formatDuration(after.minutes)}, ${money(out.before.cost)} to ${money(after.cost)}.`
+    : '';
+  view.toast(`Optimised: ${did.join(', ')}.${saved} Undo puts it back.`, 'done');
 }

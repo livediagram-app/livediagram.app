@@ -167,3 +167,4 @@ ${body}
   ];
 }
 export * from './estimate';
+export * from './optimise';

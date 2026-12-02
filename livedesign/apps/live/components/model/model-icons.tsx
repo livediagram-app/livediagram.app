@@ -184,6 +184,13 @@ export const ModelGlyphs = {
       <path d="M6 7h4M14 7h4" />
     </Svg>
   ),
+  // Sparkles: Optimise Model.
+  optimise: () => (
+    <Svg>
+      <path d="M12 3.5 13.6 8.4 18.5 10 13.6 11.6 12 16.5 10.4 11.6 5.5 10 10.4 8.4Z" />
+      <path d="M18 15.5v4M16 17.5h4" />
+    </Svg>
+  ),
   // A stopwatch: the print estimate.
   estimate: () => (
     <Svg>

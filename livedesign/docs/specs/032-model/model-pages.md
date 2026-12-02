@@ -249,6 +249,21 @@ It is for everyone who can see the model, Viewers too: reading it changes nothin
 - A line saying it is an estimate for a 0.4 mm nozzle at 0.2 mm layers in PLA without supports, and that the slicer
   gives the final figure.
 
+**Optimise Model**, a button kept in sight at the panel's foot (for Editors and Participants who may edit the model;
+Viewers do not see it), makes the model quicker and cheaper to print without changing what it is, as one edit that one
+Undo takes back (`optimiseModel`, then `view.edit`):
+
+- **Lay flat**: a free-standing unit (a group or a part alone, touching no other unit) is turned by a quarter or half
+  turn onto the side that prints lowest, when that is a tenth lower at least and leaves no more of it hanging over air
+  (faces steeper than 45° below level, off the plate). A unit that touches another is part of an assembly and keeps its
+  turn and place.
+- **Onto the plate**: a free-standing unit floating above the plate or sunk below it is set on it.
+- **Fewer colours**: colours the eye barely tells apart (RGB distance under 28) become the one with the most filament.
+
+A toast (a success, not a warning) says what it did and what it saved ("6 h 58 min to 2 h 06 min, $1.79 to $0.55. Undo
+puts it back."), or that the model is already optimised. Infill and price are the person's settings, not the model's,
+so Optimise leaves them.
+
 The engine's `estimatePrint` reads the built meshes, with no slicing: each colour's volume (signed tetrahedra) and
 surface, a 0.84 mm shell over the surface plus the infill inside, PLA at 1.24 g/cm³, an average 3.2 mm³ a second
 through the nozzle, a second a layer, three minutes to start, and per colour change 70 s and 0.25 g purged (a layer

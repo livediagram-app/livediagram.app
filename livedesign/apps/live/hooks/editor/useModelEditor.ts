@@ -53,7 +53,8 @@ export type ModelEditorView = {
   // Each page's last picture (its preview while it is out of focus), by page id.
   previews: Record<string, string>;
   setPreview: (pageId: string, url: string) => void;
-  toast: (message: string) => void;
+  // A warning by default; `done` for an action that went well (Optimise Model).
+  toast: (message: string, kind?: 'done') => void;
   // The design's blob store, where imported meshes go (null with no identity to store them under).
   blobs: PhotoBlobScope | null;
   // Raised as each imported mesh's triangles reach the builder: the live view builds again.
@@ -80,7 +81,8 @@ export function useModelEditor<V extends PagesModeView>({
   visibleRect: () => Rect | null;
   viewport: ViewportStore;
   canEdit: boolean;
-  toast: (message: string) => void;
+  // A warning by default; `done` for an action that went well (Optimise Model).
+  toast: (message: string, kind?: 'done') => void;
   scope: PhotoBlobScope | null;
 }) {
   const tabId = activeTab.id;
@@ -206,7 +208,7 @@ export function useModelEditor<V extends PagesModeView>({
 
   // A stable toast, however the editor hands it in.
   const toastRef = useLatest(toast);
-  const say = useCallback((m: string) => toastRef.current(m), [toastRef]);
+  const say = useCallback((m: string, kind?: 'done') => toastRef.current(m, kind), [toastRef]);
 
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const setPreview = useCallback(

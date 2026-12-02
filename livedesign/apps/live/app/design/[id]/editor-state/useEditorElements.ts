@@ -246,7 +246,7 @@ export function useEditorElements({
     visibleRect: getViewportCanvasRect,
     viewport,
     canEdit: participant.can.modelEdit && !isReadOnly,
-    toast: (m: string) => toast.warning(m),
+    toast: (m: string, kind?: 'done') => (kind === 'done' ? toast.success(m) : toast.warning(m)),
   });
   const {
     pendingDraw,

@@ -62,6 +62,24 @@ describe('the print estimate', () => {
     expect(container.innerHTML).toBe('');
   });
 
+  it('Optimise Model lays a tall part flat in one edit and says what it saved; Viewers have no button', () => {
+    const tall = { ...part('a', '#3b82f6'), size: [10, 10, 60] as [number, number, number] };
+    const { view, box } = modelView([tall]);
+    const toast = vi.fn();
+    render(<ModelEstimate model={{ ...view, builder, toast }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Print estimate/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Optimise Model' }));
+    expect(box.model.parts[0]!.turn).toBeTruthy();
+    expect(toast).toHaveBeenCalledWith(
+      expect.stringMatching(/^Optimised: laid 1 part flatter\./),
+      'done',
+    );
+    cleanup();
+    render(<ModelEstimate model={{ ...modelView([tall], false).view, builder }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Print estimate/ }));
+    expect(screen.queryByRole('button', { name: 'Optimise Model' })).toBeNull();
+  });
+
   it('writes durations in minutes, then hours and minutes', () => {
     expect([0.2, 14.6, 60, 69.4, 605].map(formatDuration)).toEqual([
       '1 min',
