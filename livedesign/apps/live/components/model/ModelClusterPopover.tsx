@@ -17,6 +17,7 @@ export function ModelClusterPopover({
   width = 320,
   footer,
   onClose,
+  scrolls = true,
   children,
 }: {
   // The button it hangs from: its own press toggles the popover.
@@ -27,6 +28,8 @@ export function ModelClusterPopover({
   width?: number;
   footer?: ReactNode;
   onClose: (restoreFocus: boolean) => void;
+  // False where the content scrolls itself (Ask AI's thread, which follows its newest answer): one scrollbar, not two.
+  scrolls?: boolean;
   children: ReactNode;
 }) {
   const titleId = useId();
@@ -51,7 +54,11 @@ export function ModelClusterPopover({
             underHandle={sheet}
             className="gap-2.5 px-3!"
           />
-          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-3">{children}</div>
+          <div
+            className={`min-h-0 flex-1 overflow-x-hidden p-3 ${scrolls ? 'overflow-y-auto' : 'flex flex-col overflow-y-hidden'}`}
+          >
+            {children}
+          </div>
           {footer ? (
             <div className="shrink-0 border-t border-slate-100 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
               {footer}
