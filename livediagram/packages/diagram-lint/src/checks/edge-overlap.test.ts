@@ -125,3 +125,24 @@ describe('edge-overlap cost', () => {
     expect(cpuLeastMsOf(() => edgeOverlap(input))).toBeLessThan(cpuBudgetMs(40));
   });
 });
+
+// Past the lines the report prints, no style is tried: the fix moves the second line's box, and a line with both ends
+// free has no box, so the line itself moves.
+describe('edge-overlap: free lines past the report', () => {
+  it('moves the second line when it has no box to move', () => {
+    const free = (id: string, x1: number, x2: number, y: number) =>
+      ({
+        id,
+        type: 'arrow',
+        from: { kind: 'free', x: x1, y },
+        to: { kind: 'free', x: x2, y },
+      }) as Element;
+    const els = Array.from({ length: 11 }, (_, i) => [
+      free(`a${i}`, 0, 400, i * 100),
+      free(`b${i}`, 100, 300, i * 100),
+    ]).flat();
+    const found = of(lint(tabOf(...els)), 'edge-overlap');
+    expect(found).toHaveLength(11);
+    expect(found[10]!.fix).toBe('move b10 by=0,32');
+  });
+});

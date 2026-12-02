@@ -52,4 +52,28 @@ describe('edge-overlap: lines side by side', () => {
     for (const g of [er.graph, JSON.parse(doc('saas-run20.json')) as GraphInput])
       expect(lintGraph(g).report.findings.filter((f) => f.code === 'edge-overlap')).toEqual([]);
   });
+
+  // A restyle that takes the second line off the first is offered only when it also leaves its side: here its straight
+  // route runs far from it, so the style is the fix.
+  it('offers a style that parts a side-by-side pair', () => {
+    const pair = [
+      box('a', 0, 0),
+      box('b', 0, 600),
+      box('c', 300, 0),
+      box('d', 300, 600),
+      arrow('p', 'a', 'b', ['s', 'n'], { arrowStyle: 'angled' }),
+      arrow('q', 'c', 'd', ['w', 'w'], {
+        arrowStyle: 'angled',
+        curvePoints: [
+          { dx: -230, dy: 0 },
+          { dx: -230, dy: 600 },
+        ],
+      }),
+    ];
+    const [f] = of(lint(tabOf(...pair)), 'edge-overlap');
+    expect(f).toMatchObject({
+      message: expect.stringMatching(/side by side/),
+      fix: 'set c->d line=curved',
+    });
+  });
 });
