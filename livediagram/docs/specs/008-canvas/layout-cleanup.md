@@ -135,7 +135,10 @@ sideways head (`arrow-orthogonal.ts`). An arrow with one end on a side across
 the flow and the other along it (a group's edge leaving its frame's side, a
 decision's exit from its top or bottom in a swimlane) bends once instead: out of
 that side first, then along the flow into the other end, so it meets each end
-square. The bends are ordinary curve points, so the author can drag them like any
+square. An arrow with both ends across the flow (a queue's top to a worker's
+bottom in a flow running right) bends twice the other way: out of its end, to
+half way, across, into the other end. Bent along the flow, both bends were
+squared onto its ends and it drew as a diagonal (run 13's "consume"). The bends are ordinary curve points, so the author can drag them like any
 other.
 
 Elements an agent places itself (the MCP's raw `elements`, any layout) get the

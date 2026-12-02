@@ -555,8 +555,9 @@ and a note added with no text size wears its neighbours'. The lint's `label-over
 card title or description still cut.
 
 **Labels stay off boxes.** An edge label set on a line running straight across the gap between two boxes side by
-side needs that gap as wide as its plate: a narrower one opens to fit, everything to its right moving on by what it
-lacks and a frame or boundary spanning it growing by as much, so no other gap changes (`openLabelGaps`,
+side needs that gap as wide as its plate, and one down between two stacked boxes needs it as deep as the plate
+(run 13's "sync replication" sat squeezed between the two RDS boxes): a narrower one opens to fit, everything past it
+moving on by what it lacks and a frame or boundary spanning it growing by as much, so no other gap changes (`openLabelGaps`,
 graph-label-gaps.ts). Run 18's "Makes API calls to · JSON/HTTPS" sat across Mobile App's description.
 
 **An entity holds its rows.** An entity (a table, a UML class) an agent places is as tall as its rows: written taller,
