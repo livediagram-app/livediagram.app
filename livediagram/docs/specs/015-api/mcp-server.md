@@ -889,6 +889,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
 false` leaves it out, an object renames a kind (`{"external": "Third party"}`). Edge labels say what flows and
   how ("Places orders · HTTPS"). Tones and roles do not apply. `c4Kind`, `tech` and `description` are read only by
   this style; a node naming a `c4Kind` the style does not know is refused (`graphBodyIssue`, the schema).
+  Round 7's framed overviews (run 19, b17, b18, run 13, run 15) are held as they open (45%, 37%, 45%, 50%, 56%):
+  run 19's best-fitting tiers (two rows of four services, 54%) cross 10 lines as drawn against 4, most of them inside
+  the services frame between its rows, so the choice keeps the 45% drawing; lines sharing ports on a frame's edges
+  would not reach crossings inside a frame, and were not built.
 - **Self-edges**: an edge from a node to itself never loses the node. The flow style (and lanes and tree) draws it as
   a loop round the node: with angled lines, out of the node's side at its upper quarter, up past its top and back
   down into the top's quarter on that side, round the corner with fewer boxes beside it, far enough out that its

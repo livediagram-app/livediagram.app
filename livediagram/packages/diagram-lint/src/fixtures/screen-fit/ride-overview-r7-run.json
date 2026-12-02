@@ -1,0 +1,134 @@
+{
+  "graph": {
+    "title": "Ride-Sharing Platform: System Architecture",
+    "subtitle": "Clients call one gateway; domain services own their data and publish events to Kafka for streaming and analytics.",
+    "direction": "down",
+    "style": "flow",
+    "key": true,
+    "groups": [
+      {
+        "id": "g_clients",
+        "label": "Clients",
+        "members": ["rider_app", "driver_app", "admin_web"]
+      },
+      { "id": "g_edge", "label": "Edge", "members": ["gateway", "auth"] },
+      {
+        "id": "g_svc",
+        "label": "Core Services",
+        "members": [
+          "trip",
+          "matching",
+          "pricing",
+          "ml",
+          "payments",
+          "ratings",
+          "notifications",
+          "maps"
+        ]
+      },
+      {
+        "id": "g_data",
+        "label": "Data Stores",
+        "members": ["trips_db", "redis", "payments_db", "ratings_db"]
+      },
+      {
+        "id": "g_stream",
+        "label": "Streaming & Analytics",
+        "members": ["kafka", "stream", "warehouse", "bi"]
+      },
+      { "id": "g_ext", "label": "Third Parties", "members": ["stripe", "gmaps", "twilio"] }
+    ],
+    "nodes": [
+      { "id": "rider_app", "label": "Rider Mobile App", "shape": "phone" },
+      { "id": "driver_app", "label": "Driver Mobile App", "shape": "phone" },
+      { "id": "admin_web", "label": "Web Admin", "shape": "browser" },
+      {
+        "id": "gateway",
+        "label": "API Gateway",
+        "note": "Routing, rate limiting, TLS, WebSocket for live location"
+      },
+      {
+        "id": "auth",
+        "label": "Auth Service",
+        "note": "OAuth2/JWT, driver KYC status, RBAC for admin"
+      },
+      {
+        "id": "trip",
+        "label": "Trip Service",
+        "note": "Trip state machine: requested, matched, arriving, in-ride, completed"
+      },
+      { "id": "matching", "label": "Matching Service", "note": "See the Matching Service tab" },
+      {
+        "id": "pricing",
+        "label": "Pricing Service",
+        "note": "Fare estimates and surge multipliers"
+      },
+      {
+        "id": "ml",
+        "label": "Surge ML Model",
+        "tone": "strong",
+        "note": "Predicts demand/supply imbalance per geo cell"
+      },
+      { "id": "payments", "label": "Payments Service" },
+      { "id": "ratings", "label": "Ratings Service" },
+      { "id": "notifications", "label": "Notification Service" },
+      {
+        "id": "maps",
+        "label": "Maps Service",
+        "note": "Routing, ETA, geocoding wrapper with caching"
+      },
+      { "id": "trips_db", "label": "Trips DB (PostgreSQL)", "shape": "cylinder" },
+      {
+        "id": "redis",
+        "label": "Redis Geo Cache",
+        "shape": "cylinder",
+        "note": "Live driver locations and surge cell values"
+      },
+      { "id": "payments_db", "label": "Payments DB", "shape": "cylinder" },
+      { "id": "ratings_db", "label": "Ratings DB", "shape": "cylinder" },
+      {
+        "id": "kafka",
+        "label": "Kafka Event Bus",
+        "note": "Trip events, driver location pings, payment events"
+      },
+      {
+        "id": "stream",
+        "label": "Stream Processor (Flink)",
+        "note": "Real-time demand/supply aggregates and ML features"
+      },
+      { "id": "warehouse", "label": "Analytics Warehouse", "shape": "cylinder" },
+      { "id": "bi", "label": "BI & ML Training" },
+      { "id": "stripe", "label": "Stripe", "shape": "cloud" },
+      { "id": "gmaps", "label": "Google Maps", "shape": "cloud" },
+      { "id": "twilio", "label": "Twilio", "shape": "cloud" }
+    ],
+    "edges": [
+      { "from": "rider_app", "to": "gateway" },
+      { "from": "driver_app", "to": "gateway" },
+      { "from": "admin_web", "to": "gateway" },
+      { "from": "gateway", "to": "auth", "label": "verify token" },
+      { "from": "gateway", "to": "trip" },
+      { "from": "gateway", "to": "pricing", "label": "fare estimate" },
+      { "from": "gateway", "to": "ratings" },
+      { "from": "trip", "to": "matching", "label": "find driver" },
+      { "from": "trip", "to": "payments", "label": "charge" },
+      { "from": "trip", "to": "notifications" },
+      { "from": "trip", "to": "trips_db" },
+      { "from": "matching", "to": "redis", "label": "nearby drivers" },
+      { "from": "matching", "to": "maps", "label": "ETA" },
+      { "from": "pricing", "to": "ml", "label": "surge" },
+      { "from": "pricing", "to": "redis" },
+      { "from": "payments", "to": "payments_db" },
+      { "from": "payments", "to": "stripe" },
+      { "from": "ratings", "to": "ratings_db" },
+      { "from": "maps", "to": "gmaps" },
+      { "from": "notifications", "to": "twilio", "label": "SMS / voice" },
+      { "from": "trip", "to": "kafka", "label": "events", "line": "dashed" },
+      { "from": "kafka", "to": "stream" },
+      { "from": "stream", "to": "redis", "label": "surge features", "line": "dashed" },
+      { "from": "stream", "to": "warehouse" },
+      { "from": "warehouse", "to": "bi" },
+      { "from": "bi", "to": "ml", "label": "retrained model", "line": "dashed" }
+    ]
+  }
+}

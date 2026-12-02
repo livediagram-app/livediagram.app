@@ -1,0 +1,222 @@
+{
+  "graph": {
+    "style": "c4",
+    "title": "E-commerce Marketplace \u2013 Container diagram",
+    "subtitle": "C4 level 2: the containers inside the Marketplace system, the people who use them and the external systems they call.",
+    "nodes": [
+      {
+        "id": "buyer",
+        "label": "Buyer",
+        "c4Kind": "person",
+        "description": "Browses, searches and buys products."
+      },
+      {
+        "id": "seller",
+        "label": "Seller",
+        "c4Kind": "person",
+        "description": "Lists products, fulfils orders and receives payouts."
+      },
+      {
+        "id": "admin",
+        "label": "Admin",
+        "c4Kind": "person",
+        "description": "Marketplace staff who moderate sellers, listings and disputes."
+      },
+      {
+        "id": "web",
+        "label": "Storefront Web App",
+        "c4Kind": "container",
+        "tech": "React, Next.js",
+        "description": "Buyer-facing site for search, checkout and order tracking."
+      },
+      {
+        "id": "seller_portal",
+        "label": "Seller Portal",
+        "c4Kind": "container",
+        "tech": "React SPA",
+        "description": "Sellers manage listings, orders and payouts."
+      },
+      {
+        "id": "backoffice",
+        "label": "Admin Back Office",
+        "c4Kind": "container",
+        "tech": "React SPA",
+        "description": "Moderation, disputes, fees and reporting."
+      },
+      {
+        "id": "gateway",
+        "label": "API Gateway",
+        "c4Kind": "container",
+        "tech": "Kong / GraphQL",
+        "description": "Single entry point: auth, routing and rate limiting."
+      },
+      {
+        "id": "search",
+        "label": "Search Service",
+        "c4Kind": "container",
+        "tech": "Java, Spring Boot",
+        "description": "Query API and indexing of listings."
+      },
+      {
+        "id": "es",
+        "label": "Search Index",
+        "c4Kind": "database",
+        "tech": "Elasticsearch",
+        "description": "Full-text index of product listings."
+      },
+      {
+        "id": "catalogue",
+        "label": "Catalogue Service",
+        "c4Kind": "container",
+        "tech": "Java, Spring Boot",
+        "description": "Products, listings, pricing and stock."
+      },
+      {
+        "id": "catdb",
+        "label": "Catalogue DB",
+        "c4Kind": "database",
+        "tech": "PostgreSQL",
+        "description": "Stores products, variants and inventory."
+      },
+      {
+        "id": "orders",
+        "label": "Order Service",
+        "c4Kind": "container",
+        "tech": "Java, Spring Boot",
+        "description": "Carts, checkout and order lifecycle."
+      },
+      {
+        "id": "ordersdb",
+        "label": "Orders DB",
+        "c4Kind": "database",
+        "tech": "PostgreSQL",
+        "description": "Stores carts and orders."
+      },
+      {
+        "id": "payments",
+        "label": "Payment Service",
+        "c4Kind": "container",
+        "tech": "Java, Spring Boot",
+        "description": "Charges buyers and records transactions."
+      },
+      {
+        "id": "paydb",
+        "label": "Payments DB",
+        "c4Kind": "database",
+        "tech": "PostgreSQL",
+        "description": "Ledger of charges, refunds and fees."
+      },
+      {
+        "id": "payouts",
+        "label": "Payout Service",
+        "c4Kind": "container",
+        "tech": "Java, Spring Boot",
+        "description": "Settles seller earnings less commission."
+      },
+      {
+        "id": "notif",
+        "label": "Notification Service",
+        "c4Kind": "container",
+        "tech": "Node.js",
+        "description": "Sends emails, SMS and push messages."
+      },
+      {
+        "id": "bus",
+        "label": "Event Bus",
+        "c4Kind": "container",
+        "tech": "Apache Kafka",
+        "description": "Asynchronous domain events between services."
+      },
+      {
+        "id": "psp",
+        "label": "Payment Provider",
+        "c4Kind": "external",
+        "description": "Card processing and marketplace payouts (e.g. Stripe Connect)."
+      },
+      {
+        "id": "msg",
+        "label": "Email / SMS Provider",
+        "c4Kind": "external",
+        "description": "Delivers emails and text messages (e.g. SES, Twilio)."
+      }
+    ],
+    "groups": [
+      {
+        "id": "sys",
+        "label": "Marketplace [Software System]",
+        "members": [
+          "web",
+          "seller_portal",
+          "backoffice",
+          "gateway",
+          "search",
+          "es",
+          "catalogue",
+          "catdb",
+          "orders",
+          "ordersdb",
+          "payments",
+          "paydb",
+          "payouts",
+          "notif",
+          "bus"
+        ]
+      }
+    ],
+    "edges": [
+      { "from": "buyer", "to": "web", "label": "Browses and buys \u00b7 HTTPS" },
+      {
+        "from": "seller",
+        "to": "seller_portal",
+        "label": "Manages listings and payouts \u00b7 HTTPS"
+      },
+      { "from": "admin", "to": "backoffice", "label": "Moderates and reports \u00b7 HTTPS" },
+      { "from": "web", "to": "gateway", "label": "API calls \u00b7 JSON/HTTPS" },
+      { "from": "seller_portal", "to": "gateway", "label": "API calls \u00b7 JSON/HTTPS" },
+      { "from": "backoffice", "to": "gateway", "label": "API calls \u00b7 JSON/HTTPS" },
+      { "from": "gateway", "to": "search", "label": "Search queries \u00b7 REST" },
+      { "from": "gateway", "to": "catalogue", "label": "Manages products \u00b7 REST" },
+      { "from": "gateway", "to": "orders", "label": "Places orders \u00b7 REST" },
+      { "from": "gateway", "to": "payouts", "label": "Views payouts \u00b7 REST" },
+      { "from": "search", "to": "es", "label": "Queries and indexes \u00b7 HTTPS" },
+      { "from": "catalogue", "to": "catdb", "label": "Reads/writes \u00b7 JDBC" },
+      { "from": "orders", "to": "ordersdb", "label": "Reads/writes \u00b7 JDBC" },
+      { "from": "orders", "to": "payments", "label": "Requests payment \u00b7 gRPC" },
+      { "from": "payments", "to": "paydb", "label": "Reads/writes \u00b7 JDBC" },
+      { "from": "payments", "to": "psp", "label": "Charges cards \u00b7 HTTPS" },
+      { "from": "payouts", "to": "psp", "label": "Sends seller transfers \u00b7 HTTPS" },
+      {
+        "from": "catalogue",
+        "to": "bus",
+        "label": "Publishes ProductChanged \u00b7 Kafka",
+        "line": "dashed"
+      },
+      {
+        "from": "bus",
+        "to": "search",
+        "label": "Consumes product events \u00b7 Kafka",
+        "line": "dashed"
+      },
+      {
+        "from": "orders",
+        "to": "bus",
+        "label": "Publishes OrderPlaced/Shipped \u00b7 Kafka",
+        "line": "dashed"
+      },
+      {
+        "from": "payments",
+        "to": "bus",
+        "label": "Publishes PaymentCaptured \u00b7 Kafka",
+        "line": "dashed"
+      },
+      {
+        "from": "bus",
+        "to": "payouts",
+        "label": "Consumes payment events \u00b7 Kafka",
+        "line": "dashed"
+      },
+      { "from": "bus", "to": "notif", "label": "Consumes events \u00b7 Kafka", "line": "dashed" },
+      { "from": "notif", "to": "msg", "label": "Sends messages \u00b7 HTTPS" }
+    ]
+  }
+}
