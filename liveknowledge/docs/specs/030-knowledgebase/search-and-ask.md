@@ -44,10 +44,9 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
   label that finds nothing is not recorded as a question nobody could answer: the rest of the knowledgebase was not
   searched.
 
-- **From Explorer Home.** The **Ask Knowledge** widget reads `GET /api/documents/<id>/search` from any app's
-  Explorer with the person's token for that app's API: the search accepts a token addressed to any app's API in
-  the same environment (auth-client's `isExplorerRead`), as the tabs read does. What it finds is unchanged: the route
-  still checks the person may read the knowledgebase.
+- **From Explorer Home.** The **Ask Knowledge** widget reads `GET /api/documents/<id>/search` and `…/pages` from any
+  app's Explorer, as the person, by the token the Inbox's cross-app verbs use (the workspace token traded for
+  liveknowledge's). Nothing about the routes changes: they still check the person may read the knowledgebase.
 
 ## Ask
 

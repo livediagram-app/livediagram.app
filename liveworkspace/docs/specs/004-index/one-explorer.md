@@ -414,10 +414,11 @@ set to show, whatever the sections above already hold, and takes nothing from th
   team or My Work, and **Open** opens the folder. A person may add several, each its own folder (at most four).
   - Its items, last changed first, from one items read of the folder (`GET /items?folder=`), its subfolders as a
     quiet line under them ("3 folders inside"). The app filter applies.
-  - Wide: preview cards in a grid, the rows that fit its height (as Recent). Narrow: rows (thumbnail, name, when
-    it changed), up to five.
+  - Wide: preview cards in a grid (thumbnail, name, when it changed), up to eight. Narrow: rows (thumbnail, name,
+    when it changed), up to five.
   - Empty: an open folder, **This folder is empty**, "New items saved here show up on Home." with **Open Folder**.
-  - A folder deleted or out of reach: **This folder is gone**, with **Change Folder** and **Remove**.
+  - A folder deleted or out of reach: **This folder is gone**, with **Change Folder** and **Remove**. Outside Edit
+    Layout, Change Folder and Remove save the layout at once.
 - **Ask Knowledge.** A search over one knowledgebase the person can open, chosen when it is added (the person's
   knowledgebases, most recently opened first) and changed with **Change Knowledgebase**. The heading is the
   knowledgebase's name; **Open** opens it.
@@ -428,10 +429,10 @@ set to show, whatever the sections above already hold, and takes nothing from th
   - **Ask** (Enter on the field) opens the knowledgebase's Ask with the question asked (`?view=ask&ask=`), in this tab.
   - Before typing: up to five of the knowledgebase's pages, verified first, as starting points. Wide shows results in
     two columns; narrow, one, up to five.
-  - Read by the person's own token from liveknowledge's API: the search accepts the Explorer's token addressed to
-    any app's API, as the Share dialog's tab read does (auth-client's `isExplorerRead`). A knowledgebase gone or out
-    of reach says so, with **Change Knowledgebase** and **Remove**.
-  - Offered signed in, where the person can open at least one knowledgebase.
+  - Read from liveknowledge's API as the person, through the same caller the Inbox's verbs use (`InboxActions.api`,
+    [Inbox reading](inbox-reading.md) "Acting in place, in every app, for every app's threads": on another app's address, the workspace token traded for
+    liveknowledge's). A knowledgebase gone or out of reach says so, with **Change Knowledgebase** and **Remove**.
+  - Offered signed in, wherever the page reaches liveknowledge's API that way (so not on livehuddle).
 
 **Add Widget** sits in the bar over the widgets while editing, beside Reset. It opens a centred dialog with its own
 header art: a card per widget (its picture, name, one line of what it shows, and **Add**). A widget already added is
