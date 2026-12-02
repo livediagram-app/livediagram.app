@@ -591,6 +591,14 @@ one room spread 14 px apart in their order (a trunk's runs together), and only w
 lines than it did (`channelsOffFrames`, graph-frame-channels.ts). The Ethernet line and a dashed backhaul ran 4 and 18
 px above the main network's frame (run b05).
 
+**A line keeps off a box's side.** In a graph, a routed line's inner run (not its first or last) within 20 px of the
+side of a box it runs alongside traces the box's outline: it moves out into the room beyond, to the middle of the
+space between that side and whatever lies past it (a box, or another line running the same way), at most 40 px from
+the side, its two neighbouring runs stretching to meet it. A run moves only where its line then crosses no more lines
+and passes behind no more boxes, and its neighbours keep their direction (`runsOffBoxes`, graph-runs-off-boxes.ts).
+Routed round the leaderboard at the router's 18 px, the EU servers' "stats" line traced its foot and side, and the
+EU servers' line into the event stream ran 2 px from the stream's side (run b12).
+
 **An entity holds its rows.** An entity (a table, a UML class) an agent places is as tall as its rows: written taller,
 it comes down to them; shorter, it grows to them, what is below making room (label-fit.ts). Eight rows in a 320 tall
 class drew it half empty (run b06).
