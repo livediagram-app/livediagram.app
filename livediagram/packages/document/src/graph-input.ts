@@ -125,6 +125,8 @@ const TIERS_SMALL_MAX_NODES = 32;
 // The fewest ranks of a group's chain one fold inside its frame holds.
 const GROUP_WRAP_MIN_RANKS = 2;
 const TIERS_SLACK = 4;
+// Past this many straight crossings in its best tiers, a system is a tangle: only those tiers are drawn.
+const TANGLED_CROSSINGS = 16;
 
 // The words that start a clause after a noun phrase: "Orders service WHICH
 // creates orders", "Message queue FOR async events". The part before the first
@@ -446,10 +448,14 @@ export function layoutGraph(
       tiers?: boolean;
     }[] = [];
     for (const dir of dirs) {
-      candidates.push({ ...shapedFlow(dir), dir });
-      // A small grouped flow is also drawn with each group's own long chain folded inside its frame.
-      if (g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES)
-        candidates.push({ ...wrapToScreen(flowLayout(dir, true), dir), dir });
+      const plain = shapedFlow(dir);
+      candidates.push({ ...plain, dir });
+      // A small grouped flow is also drawn with each group's own long chain folded inside its frame, unless no
+      // group folds (the same drawing, not worth routing twice).
+      if (g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
+        const folded = wrapToScreen(flowLayout(dir, true), dir);
+        if (!samePlaces(folded.elements, plain.elements)) candidates.push({ ...folded, dir });
+      }
     }
     // Tiers run down the page unless the caller turned the flow across.
     if (!footHeadings && !isFlowchart(g.nodes)) {
@@ -459,9 +465,12 @@ export function layoutGraph(
       // Drawn only when, counted straight between the boxes, its lines cross no more than the flow's: routing a
       // tangled candidate costs more than the rest of the choice, and it could not win.
       const straight = Math.min(...candidates.map((c) => straightCrossings(c.elements)));
-      for (const tiers of options)
-        if (straightCrossings(tiers) <= straight + TIERS_SLACK)
-          candidates.push({ elements: tiers, returns: [], dir: flowDir, tiers: true });
+      const sifted = options.filter((tiers) => straightCrossings(tiers) <= straight + TIERS_SLACK);
+      // A tangle (even its best tiers crossing more than TANGLED_CROSSINGS lines straight) has only its best tiers
+      // drawn: its options differ by little, and each drawn costs most of the choice.
+      const tangled = Math.min(...sifted.map(straightCrossings)) > TANGLED_CROSSINGS;
+      for (const tiers of tangled ? sifted.slice(0, 1) : sifted)
+        candidates.push({ elements: tiers, returns: [], dir: flowDir, tiers: true });
     }
     // Each finished, so the choice sees the lines as they are drawn: the one that opens largest with its heading and
     // key, as legible as it reads at that zoom and less what its crossing lines cost (drawnScore), is kept. Tiers draw a system as architects do, so they are
@@ -786,4 +795,23 @@ export function resolveGraphInput(args: { graph?: GraphInput; mermaid?: string }
             ? `Could not read the Mermaid: ${MERMAID_AGENT_UNSUPPORTED_ERROR}${instead(args.mermaid)}`
             : `Could not read the Mermaid: ${parsed.error}`,
       };
+}
+
+/** Whether two layouts put every box in the same place. */
+export function samePlaces(a: readonly Element[], b: readonly Element[]): boolean {
+  const at = new Map(a.filter(isBoxed).map((x) => [x.id, x] as const));
+  const bs = b.filter(isBoxed);
+  return (
+    bs.length === at.size &&
+    bs.every((y) => {
+      const x = at.get(y.id);
+      return (
+        x !== undefined &&
+        x.x === y.x &&
+        x.y === y.y &&
+        x.width === y.width &&
+        x.height === y.height
+      );
+    })
+  );
 }

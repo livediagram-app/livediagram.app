@@ -726,7 +726,7 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   Up to three lines may cross a break between groups at no cost (each joins two frames facing across the gap), and
   where no gap lies near a break's even share (a few long groups) the nearest gap is taken. On a graph of up to 32
   nodes the flow is also drawn with each group's own long chain folded inside its frame (folds of two ranks or more),
-  and the choice below keeps whichever draws better. A side step a fold has parted from its decision, its line now
+  and the choice below keeps whichever draws better (not drawn when no group folds: it is the same drawing). A side step a fold has parted from its decision, its line now
   running through the boxes between, goes round them as a loop does.
   Lanes wrap the same
   way, when that fits at least 10% larger: the time axis folds into bands one under another, each band carrying the lanes again
@@ -760,7 +760,8 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   (the load balancer before the gateway it feeds). The arrangements are scored straight (fit, less 10% for each
   crossing, each line through a group that holds neither end, and each line through a node at neither end), and the
   best two (four on a graph of up to 32 nodes), the best of the other kind (outside systems at the foot, or beside) always among them, are drawn in
-  full when, counted straight, they cross at most four more lines than the flow, and then only the best flow by
+  full when, counted straight, they cross at most four more lines than the flow (only the best of them when even it
+  crosses more than 16 lines straight: a tangle's options differ by little), and then only the best flow by
   its straight score is drawn beside them (drawing is most of the cost). Each is counted as drawn and scored by its
   opening zoom with its heading and key, weighed for legibility: below 60% a zoom counts as its square over 0.6, so
   a drawing that opens small loses ground fast, then less 10% for each drawn crossing (two crossings at 37% score

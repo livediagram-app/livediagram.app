@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { drawnScore } from './graph-crossings';
+import { samePlaces } from './graph-input';
 import { tierOptions } from './graph-tiers';
 import { arrangements, keepBest } from './graph-tiers-arrange';
 import { blockPlacer } from './graph-tiers-blocks';
@@ -271,5 +272,23 @@ describe('placer', () => {
       ['d2', 's2'],
     ])
       expect(midX(box(els, d!))).toBeCloseTo(midX(box(els, s!)));
+  });
+});
+
+describe('samePlaces', () => {
+  const sq = (id: string, x: number): Element => ({
+    id,
+    type: 'shape',
+    shape: 'square',
+    x,
+    y: 0,
+    width: 10,
+    height: 10,
+  });
+  it('tells two layouts with every box in the same place from two that differ', () => {
+    expect(samePlaces([sq('a', 0), sq('b', 20)], [sq('b', 20), sq('a', 0)])).toBe(true);
+    expect(samePlaces([sq('a', 0), sq('b', 20)], [sq('a', 0), sq('b', 30)])).toBe(false);
+    expect(samePlaces([sq('a', 0)], [sq('a', 0), sq('b', 20)])).toBe(false);
+    expect(samePlaces([sq('a', 0), sq('b', 0)], [sq('a', 0), sq('c', 0)])).toBe(false);
   });
 });

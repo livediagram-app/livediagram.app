@@ -140,41 +140,84 @@ export function routeOrthogonal(
     ni !== i ? stepX[Math.min(i, ni) * ny + j] === 1 : stepY[i * ny + Math.min(j, nj)] === 1;
   const taken = runIndex(runs);
   const across = crossIndex(runs);
+  // What sharing and crossing earlier runs adds to each unit step, the same either way along it: worked out once per
+  // step (a search reaches a crossing by up to four headings), -1 until then.
+  const priceX = new Float64Array(nx * ny).fill(-1); // (i, j) → (i + 1, j)
+  const priceY = new Float64Array(nx * ny).fill(-1); // (i, j) → (i, j + 1)
+  const priceOf = (i: number, j: number, ni: number, nj: number) => {
+    const [prices, at] =
+      ni !== i ? [priceX, Math.min(i, ni) * ny + j] : [priceY, i * ny + Math.min(j, nj)];
+    let price = prices[at]!;
+    if (price < 0) {
+      const a = { x: xs[i]!, y: ys[j]! };
+      const b = { x: xs[ni]!, y: ys[nj]! };
+      price =
+        (sharesRun(a, b, taken) ? ROUTER_SHARE_COST : 0) +
+        crossCount(a, b, across) * ROUTER_CROSS_COST;
+      prices[at] = price;
+    }
+    return price;
+  };
   const dirs: Side[] = ['n', 'e', 's', 'w'];
   const key = (i: number, j: number, d: number) => (i * ys.length + j) * 4 + d;
   // The cheapest cost found to each (crossing, heading), and where it came from (-1: nowhere yet).
   const best = new Float64Array(nx * ny * 4).fill(Infinity);
   const came = new Int32Array(nx * ny * 4).fill(-1);
-  // A binary heap of [cost + estimate, cost, i, j, heading].
-  const heap: [number, number, number, number, number][] = [];
-  const push = (e: [number, number, number, number, number]) => {
-    heap.push(e);
-    let c = heap.length - 1;
+  // A binary heap of (cost + estimate, cost, state key), kept in three parallel arrays so a step allocates nothing.
+  // Each entry moves along a hole rather than being swapped: the same order as swapping.
+  const hf: number[] = [];
+  const hc: number[] = [];
+  const hk: number[] = [];
+  const push = (f: number, c0: number, k0: number) => {
+    let c = hf.length;
+    hf.push(f);
+    hc.push(c0);
+    hk.push(k0);
     while (c > 0) {
       const p = (c - 1) >> 1;
-      if (heap[p]![0] <= heap[c]![0]) break;
-      [heap[p], heap[c]] = [heap[c]!, heap[p]!];
+      if (hf[p]! <= f) break;
+      hf[c] = hf[p]!;
+      hc[c] = hc[p]!;
+      hk[c] = hk[p]!;
       c = p;
     }
+    hf[c] = f;
+    hc[c] = c0;
+    hk[c] = k0;
   };
+  // Pops the top into `topF`, `topC` and `topK`.
+  let topF = 0;
+  let topC = 0;
+  let topK = 0;
   const pop = () => {
-    const top = heap[0]!;
-    const last = heap.pop()!;
-    if (heap.length) {
-      heap[0] = last;
-      let c = 0;
-      for (;;) {
-        const l = 2 * c + 1;
-        const r = l + 1;
-        let s = c;
-        if (l < heap.length && heap[l]![0] < heap[s]![0]) s = l;
-        if (r < heap.length && heap[r]![0] < heap[s]![0]) s = r;
-        if (s === c) break;
-        [heap[s], heap[c]] = [heap[c]!, heap[s]!];
-        c = s;
+    topF = hf[0]!;
+    topC = hc[0]!;
+    topK = hk[0]!;
+    const lf = hf.pop()!;
+    const lc = hc.pop()!;
+    const lk = hk.pop()!;
+    const n = hf.length;
+    if (n === 0) return;
+    let c = 0;
+    for (;;) {
+      const l = 2 * c + 1;
+      const r = l + 1;
+      let s = c;
+      let least = lf;
+      if (l < n && hf[l]! < least) {
+        s = l;
+        least = hf[l]!;
       }
+      if (r < n && hf[r]! < least) s = r;
+      if (s === c) break;
+      hf[c] = hf[s]!;
+      hc[c] = hc[s]!;
+      hk[c] = hk[s]!;
+      c = s;
     }
-    return top;
+    hf[c] = lf;
+    hc[c] = lc;
+    hk[c] = lk;
   };
   const estimate = (i: number, j: number) => Math.abs(xs[i]! - goal.x) + Math.abs(ys[j]! - goal.y);
   const [si, sj] = [xi.get(start.x)!, yi.get(start.y)!];
@@ -184,15 +227,20 @@ export function routeOrthogonal(
     toSide === 'n' ? 's' : toSide === 's' ? 'n' : toSide === 'e' ? 'w' : 'e',
   );
   best[key(si, sj, startDir)] = 0;
-  push([estimate(si, sj), 0, si, sj, startDir]);
+  push(estimate(si, sj), 0, key(si, sj, startDir));
   let found = -1;
   let foundCost = Infinity;
-  while (heap.length) {
+  while (hf.length) {
     if (budget.left-- <= 0) return null;
-    const [f, cost, i, j, d] = pop();
+    pop();
+    const f = topF;
+    const cost = topC;
+    const k = topK;
+    const d = k & 3;
+    const i = Math.floor((k >> 2) / ny);
+    const j = (k >> 2) % ny;
     // Every route left costs at least f (the estimate never overstates): none can beat the one found, or the ceiling.
     if (f >= Math.min(foundCost, ceiling)) break;
-    const k = key(i, j, d);
     if (cost > best[k]!) continue;
     if (i === gi && j === gj) {
       const total = cost + (d === goalDir ? 0 : ROUTER_BEND_COST);
@@ -206,22 +254,15 @@ export function routeOrthogonal(
       const ni = i + step.x;
       const nj = j + step.y;
       if (ni < 0 || nj < 0 || ni >= xs.length || nj >= ys.length) continue;
-      const a = { x: xs[i]!, y: ys[j]! };
-      const b = { x: xs[ni]!, y: ys[nj]! };
       if (!(ni === gi && nj === gj) && !free(ni, nj)) continue;
       if (crosses(i, j, ni, nj)) continue;
-      const len = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
-      const next =
-        cost +
-        len +
-        (nd === d ? 0 : ROUTER_BEND_COST) +
-        (sharesRun(a, b, taken) ? ROUTER_SHARE_COST : 0) +
-        crossCount(a, b, across) * ROUTER_CROSS_COST;
+      const len = Math.abs(xs[ni]! - xs[i]!) + Math.abs(ys[nj]! - ys[j]!);
+      const next = cost + len + (nd === d ? 0 : ROUTER_BEND_COST) + priceOf(i, j, ni, nj);
       const nk = key(ni, nj, nd);
       if (next >= best[nk]!) continue;
       best[nk] = next;
       came[nk] = k;
-      push([next + estimate(ni, nj), next, ni, nj, nd]);
+      push(next + estimate(ni, nj), next, nk);
     }
   }
   if (found < 0) return null;
