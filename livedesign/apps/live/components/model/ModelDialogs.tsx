@@ -6,6 +6,7 @@
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button, Dialog, DialogFooter, Tooltip } from '@livedesign/ui';
 import { Glyph } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
 import { iconPrimsMarkup, paletteRank, type IconDef } from '@liveworkspace/icons';
 import {
   ensureIconCatalogs,
@@ -243,18 +244,18 @@ function ExportDialog({
           Plate: {plate.label} ({plate.width} x {plate.depth} mm). Sizes are in millimetres.
         </p>
         {off !== null ? (
-          <div className="flex items-center gap-3 rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
-            <span className="flex-1">
-              {off > 0
-                ? `The model floats ${Math.round(off * 10) / 10} mm above the plate.`
-                : `The model sinks ${Math.round(-off * 10) / 10} mm below the plate.`}
-            </span>
-            {view.canEdit && pageId === view.focusId ? (
-              <Button size="sm" variant="secondary" onClick={dropAll}>
-                Drop to Plate
-              </Button>
-            ) : null}
-          </div>
+          <Callout
+            tone="warning"
+            action={
+              view.canEdit && pageId === view.focusId
+                ? { label: 'Drop to Plate', onSelect: dropAll }
+                : undefined
+            }
+          >
+            {off > 0
+              ? `The model floats ${Math.round(off * 10) / 10} mm above the plate.`
+              : `The model sinks ${Math.round(-off * 10) / 10} mm below the plate.`}
+          </Callout>
         ) : null}
       </div>
       <DialogFooter>
