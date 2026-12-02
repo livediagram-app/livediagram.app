@@ -213,8 +213,9 @@ sets each):
   the model palette's 12 filament colours (**Filament**: White, Black, Grey, Red, Orange, Yellow, Green, Cyan, Blue,
   Purple, Pink, Brown), then the design's custom colours ending in +. Someone who may not edit reads the colour's name
   (a swatch beside it) with no picker.
-- **Size**: width (X), depth (Y) and height (Z) in mm, with a toggle beside the heading: **Free** (the default: each
-  side typed alone) or **Locked** (one side typed scales the others with it).
+- **Size**: width (X), depth (Y) and height (Z) in mm, and under them a full-width switch row, **Keep Aspect Ratio**
+  ("Change one side and the others follow"; the shared SettingsToggleRow): off by default, each side typed alone; on,
+  one side typed scales the others with it.
 - **Position**: X, Y and Z in mm, the part's centre from the plate's centre (Z its bottom from the plate).
 - **Turn**: X, Y and Z in degrees.
 - **Shape** settings, by shape: a box's **Corner Radius**; a cylinder, cone or pyramid's **Sides** (3 to 64; a

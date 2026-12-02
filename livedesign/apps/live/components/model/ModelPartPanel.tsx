@@ -4,10 +4,10 @@
 // change them by number. Name, Solid or Hole, Colour, Size, Position, Turn and the shape's own settings; a field the
 // parts differ in shows blank and a value typed sets each. Size and Position are the selection's, as one: typing
 // a width stretches the whole selection, typing X moves it. A Participant or a Viewer reads it.
+import { SettingsToggleRow } from '@liveworkspace/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ColourPicker } from '@/components/colour/ColourPicker';
 import { useDesignColours } from '@/hooks/ui/useDesignColours';
-import { Tooltip } from '@livedesign/ui';
 import {
   MODEL_PALETTE,
   PART_NAME_MAX,
@@ -395,28 +395,7 @@ export function ModelPartPanel({
           </Section>
         )}
         {size ? (
-          <Section
-            title="Size (mm)"
-            aside={
-              <Tooltip
-                label={
-                  lock
-                    ? 'Proportions kept: click to size each side freely'
-                    : 'Click to keep proportions'
-                }
-              >
-                <button
-                  type="button"
-                  aria-pressed={lock}
-                  aria-label="Keep proportions"
-                  onClick={() => setLock((l) => !l)}
-                  className={`cursor-pointer rounded px-1.5 py-0.5 text-xs ${lock ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200' : 'text-slate-500'}`}
-                >
-                  {lock ? 'Locked' : 'Free'}
-                </button>
-              </Tooltip>
-            }
-          >
+          <Section title="Size (mm)">
             <div className="grid grid-cols-3 gap-2">
               {([0, 1, 2] as const).map((a) => (
                 <NumberField
@@ -429,6 +408,16 @@ export function ModelPartPanel({
                   onSet={(v) => setSize(a, v)}
                 />
               ))}
+            </div>
+            {/* A full row, as a phone's settings switch is: on, a side typed in sizes the others with it. */}
+            <div className="-mx-2 mt-1.5">
+              <SettingsToggleRow
+                label="Keep Aspect Ratio"
+                hint="Change one side and the others follow"
+                checked={lock}
+                disabled={!may}
+                onToggle={() => setLock((l) => !l)}
+              />
             </div>
           </Section>
         ) : null}

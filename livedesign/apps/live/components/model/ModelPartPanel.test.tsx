@@ -72,7 +72,7 @@ describe('ModelPartPanel', () => {
     const v = modelView([box]);
     modelUi.select('p1', ['a']);
     render(<ModelPartPanel model={v.view} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Keep proportions' }));
+    fireEvent.click(screen.getByRole('switch', { name: /Keep Aspect Ratio/ }));
     type('Height', '10');
     expect(v.box.model.parts[0]!.size).toEqual([40, 20, 10]);
   });

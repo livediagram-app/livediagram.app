@@ -2,7 +2,7 @@
 
 // How far the 3D tools fold (docs/specs/032-model/model-pages.md "The 3D tools"), as the category bar folds its
 // categories (useBarFold): 0 shows every tool; once the strip shows glyphs alone (useBarLabels) and is still wider than
-// the room beside the menu box, 1 folds Move, Turn, Size and Snap into one Handles menu, 2 shows the first two part
+// the room beside the menu box, 1 shows Snap without its name, 2 shows the first two part
 // categories and puts the rest behind More, and that is all (the views went beside the zoom, ModelViewStrip). Measured from the strip's real width before paint; the width each level took is
 // kept, so a level comes back only once there is room for it again, never flickering.
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
