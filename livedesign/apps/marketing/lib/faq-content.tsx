@@ -207,14 +207,14 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             Yes. A 3D model page puts your printer’s build plate on the page, a Bambu Lab or a Prusa
-            MK4, and you build from shapes, text, symbols, fixings and ready-made objects, with
-            holes for screws, nuts and magnets. It estimates the print time and each colour’s
-            filament and cost, and exports a 3MF in its colours for your slicer, or an STL. See{' '}
+            MK4, and you build from shapes, text, icons, fixings and ready-made objects, with holes
+            for screws, nuts and magnets. It estimates the print time and each colour’s filament and
+            cost, and exports a 3MF in its colours for your slicer, or an STL. See{' '}
             <a href="/help/pages/model-pages/">3D model pages</a>.
           </>
         ),
         aText:
-          'Yes. A 3D model page puts your printer’s build plate on the page, a Bambu Lab or a Prusa MK4, and you build from shapes, text, symbols, fixings and ready-made objects, with holes for screws, nuts and magnets. It estimates the print time and each colour’s filament and cost, and exports a 3MF in its colours for your slicer, or an STL. See 3D model pages.',
+          'Yes. A 3D model page puts your printer’s build plate on the page, a Bambu Lab or a Prusa MK4, and you build from shapes, text, icons, fixings and ready-made objects, with holes for screws, nuts and magnets. It estimates the print time and each colour’s filament and cost, and exports a 3MF in its colours for your slicer, or an STL. See 3D model pages.',
       },
       {
         q: 'Can I organise a big design?',

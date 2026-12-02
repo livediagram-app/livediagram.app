@@ -24,7 +24,7 @@ import {
 /** Parts: the 3D tools' categories, Objects open on its parts, and a lidded box landing on the plate. */
 export function ModelPartsArt() {
   const kit = isoKit(76, 56, 0.42);
-  const categories = ['Basic', 'Text', 'Symbols', 'Holes', 'Fixings', 'Objects'];
+  const categories = ['Basic', 'Text', 'Icons', 'Holes', 'Fixings', 'Storage'];
   const objects = ['Open Box', 'Lidded Box', 'Divided Tray', 'Parts Bin', 'Plant Pot', 'Soap Dish'];
   return (
     <Frame canvas>
