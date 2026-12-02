@@ -72,8 +72,8 @@ first tab is read.
 - `POST /api/documents/:id/changesets/:changesetId/revert`: the changeset's inverse, applied as a new changeset by the
   caller, relayed live to everyone with the tab open. An element changed since (by a person or another agent) is left
   as it is and listed in `kept` with the reason; the rest are reverted. Reverting twice writes nothing.
-- **Answer:** `{ documentId, tabId, reverted, kept[] of { id, reason }, changesetId, rev, url, lint }`. `changesetId`
-  and `rev` are the new changeset's, `null` when nothing was left to revert. `lint` is the summary line every write
+- **Answer:** `{ documentId, tabId, reverted, kept[] of { id, reason }, changesetId, rev, url, lint }`. `tabId`,
+  `changesetId` and `rev` are the new changeset's, `null` when nothing was left to revert. `lint` is the summary line every write
   answers with ([Diagram lint](diagram-lint.md)).
 - **Roles.** Only an Editor may revert, the route's own rule ("anyone with edit access to the tab"):
 
@@ -126,19 +126,22 @@ first tab is read.
 
 ## Cost
 
-Measured on a 60-node, 59-edge diagram (`apps/mcp/src/export-import.perf.test.ts`, CPU time on the test runner, best
-of two):
+Measured 2026-12-02 on a 60-node, 59-edge diagram (`apps/mcp/src/export-import.perf.test.ts`, CPU time in Node, best
+of three):
 
-| Step                                                   | Measured  | Budget in the test |
-| ------------------------------------------------------ | --------- | ------------------ |
-| Export as SVG (the renderer)                           | see below | 150 ms             |
-| Export as Mermaid                                      | see below | 50 ms              |
-| Import 60-node Mermaid (parse + layout)                | see below | 400 ms             |
-| Import 60-node Excalidraw (envelope + scene + landing) | see below | 150 ms             |
+| Step                                                  | Measured | Budget in the test |
+| ----------------------------------------------------- | -------- | ------------------ |
+| Export as SVG (the shared renderer)                   | 3.1 ms   | 60 ms              |
+| Export as Mermaid                                     | 0.1 ms   | 20 ms              |
+| Import Mermaid (parse and layout)                     | 7.4 ms   | 100 ms             |
+| Import Excalidraw (envelope, scene, landing)          | 2.9 ms   | 60 ms              |
+| PNG raster (resvg wasm, a 121-element tab, 1424x1668) | 77 ms    | none (see below)   |
 
-The PNG step is resvg in WebAssembly, which the Node test environment does not load; it is the same render the inline
-preview of every write already pays, so `export_document` with `png` costs one preview. Numbers are in the
-[blueprint](blueprints/mcp-export-history-import.md#measured).
+The PNG step is resvg in WebAssembly, which the Node unit tests do not load, so it has no budget test; it was timed
+once through `@liveworkspace/render-png` in Node (92 KB out). It is the same render the inline preview of every write
+already pays, so `export_document` with `png` costs one preview. Nothing here adds a request beyond reading the tab;
+an import adds the one create. The tool list grows by about 7.8 KB (130,405 bytes with the four tools), and its budget
+moves from 125,000 to 132,000 ([MCP server](../015-api/mcp-server.md#418-what-the-tool-list-and-an-answer-cost)).
 
 ## Not in scope
 

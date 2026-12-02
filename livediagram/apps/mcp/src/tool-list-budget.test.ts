@@ -2,6 +2,8 @@
 // session, measured as the Worker sends it (compacted, output schemas shallow). Its budget holds the cut made by
 // Work Tracker 1325 (159,893 characters before, 117,419 after); a change that grows the list past it says so
 // here, with the new number and why, rather than in silence.
+// 2026-12-02: 125,000 to 132,000 for export_document, list_changes, revert_change and import_document
+// (docs/specs/024-agents/mcp-export-history-import.md), about 7.8 KB together; the list measured 130,405 with them.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
@@ -12,7 +14,7 @@ vi.mock('./image-result', () => ({
 import { compactToolList } from '@liveworkspace/mcp-kit/tool-list-compact';
 import { connectTestClient } from './mcp-test-client';
 
-export const TOOL_LIST_BUDGET_BYTES = 125_000;
+export const TOOL_LIST_BUDGET_BYTES = 132_000;
 const SCHEMA_RESOURCE = 'livediagram://schema/elements';
 
 type Listed = {

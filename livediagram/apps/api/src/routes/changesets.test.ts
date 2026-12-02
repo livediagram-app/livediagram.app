@@ -569,6 +569,34 @@ describe('reverting', () => {
     expect(stored(db, 't2')).toEqual([]);
   });
 
+  // docs/specs/024-agents/mcp-export-history-import.md "revert_change" (Roles): every role with a link reads the history,
+  // only an Editor reverts; the MCP's list_changes and revert_change take these answers as they are.
+  it('lets an Editor, a Participant and a Viewer list, and only the Editor revert', async () => {
+    quiet();
+    const { db } = await setUp();
+    const cs = await (
+      await submit(db, { operations: [{ op: 'rm', target: 'b' }] })
+    ).json<{ changeset: { id: string } }>();
+    const levels = { EDITCODE: 'edit', PARTCODE: 'participate', VIEWCODE: 'view' } as const;
+    for (const [code, level] of Object.entries(levels)) testShareLink(db, 'D', code, level);
+    const as = (code: string, method: string, path: string) =>
+      call(db, method, path, undefined, { owner: `g_${code}`, headers: { 'X-Share-Code': code } });
+    for (const code of Object.keys(levels)) {
+      const list = await as(code, 'GET', '/api/documents/D/changesets');
+      expect(list.status, code).toBe(200);
+      expect((await list.json<{ changesets: { id: string }[] }>()).changesets[0]!.id, code).toBe(
+        cs.changeset.id,
+      );
+    }
+    const revert = (code: string) =>
+      as(code, 'POST', `/api/documents/D/changesets/${cs.changeset.id}/revert`);
+    expect((await revert('PARTCODE')).status).toBe(403);
+    expect((await revert('VIEWCODE')).status).toBe(403);
+    expect(stored(db).map((e) => e.id)).toEqual(['a']);
+    expect((await revert('EDITCODE')).status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['a', 'b']);
+  });
+
   it('refuses a viewer, and answers 404 for a changeset swept or of another document', async () => {
     quiet();
     const { db } = await setUp();

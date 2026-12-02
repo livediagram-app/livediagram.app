@@ -12,6 +12,8 @@ Implements [Export, history and import for agents](../mcp-export-history-import.
 | `apps/mcp/src/history-tools.ts`                         | `registerHistoryTools`: `list_changes` and `revert_change`, and the revert refusal words                                                                   |
 | `apps/mcp/src/import-tool.ts`                           | `registerImportTool`: sniff the format, build the tab, create the document                                                                                 |
 | `apps/mcp/src/import-tab.ts`                            | `sniffImportFormat`, `importedTab`: text to a tab, pure (no api), so the perf test and unit tests reach it                                                 |
+| `apps/mcp/src/image-result.ts`                          | `tabPicture`: the tab's SVG and PNG from one render, shared by the preview and the PNG export                                                              |
+| `../packages/render-png/src/stated-size.ts`             | `statedSize`: an SVG's root size, read without loading the wasm (`@liveworkspace/render-png/stated-size`)                                                  |
 | `packages/board-scene/`                                 | `@livediagram/board-scene`: the board scene landing and the Excalidraw reader, moved out of `apps/editor/lib` so the editor and the MCP share one importer |
 
 ## The board scene package
@@ -34,31 +36,37 @@ What stays in the editor: reading a dropped or pasted file (`excalidraw-read.ts`
 
 ## `export_document`
 
-1. `loadTab(env, token, documentId, tabId)`: the tab as stored, its name resolved the shared way.
-2. Empty tab: refuse.
+1. `loadTab(env, token, documentId, tabId)`: the tab as stored, its name resolved the shared way; a document with no
+   tab to default to, or an empty tab, is `EMPTY_EXPORT`.
+2. `mermaid`: `mermaidFromTab(tab)`.
 3. `svg`: `tabSvg(tab, { env, token })` (`image-result.ts`), the preview's own path, images within the preview budget;
-   `leftOut` becomes a note. Over `EXPORT_SVG_MAX_BYTES`: refuse. Width and height are read from the root `<svg>`'s
-   `width` and `height`.
-4. `png`: `tabPreview(tab, auth)`, the inline preview's blocks, after the structured answer.
-5. `mermaid`: `mermaidFromTab(tab)`.
+   `leftOut` becomes a note (`previewLeftOutNote`). Over `EXPORT_SVG_MAX_BYTES`: `svgTooLarge`. Width and height are
+   `statedSize(svg)`.
+4. `png`: `tabPicture(tab, auth)`, one SVG render rasterised once (`svgToPngBase64` with the tab's preview fonts). The
+   image block follows the structured answer; `bytes` is the decoded base64 length; width and height are the SVG's
+   stated size shrunk to `PREVIEW_MAX_SIDE_PX` as the renderer shrinks it.
 
 ## `list_changes` and `revert_change`
 
 - `list_changes` reads the document (for tab names), then the changesets route; `tabId` is resolved with the shared
   `refuseUnknownTab` so a wrong one names the tabs.
-- `revert_change` posts the revert. A refusal is mapped before the shared `apiRefusalOf`: `403` without the read-only
-  token's code is `REVERT_NEEDS_EDITOR`; `404` is `NO_SUCH_CHANGE`. The read-only token's code keeps its shared words.
+- `revert_change` posts the revert, one request; the answer's tab is the written changeset's (`null` when nothing
+  was written). A refusal is mapped before the shared `apiRefusalOf` (`revertRefusal`): `403` without the read-only
+  token's code is `REVERT_NEEDS_EDITOR`; `404` is `NO_SUCH_CHANGE`. The read-only token's code keeps its shared words,
+  and a 5xx goes the shared error path.
 
 ## `import_document`
 
 - `sniffImportFormat(text)`: `excalidraw` when `looksLikeExcalidraw(text)`; `drawio` on `<mxfile` or `<mxGraphModel`
   (after leading space or an XML declaration); `plantuml` on `@startuml`; else `mermaid`.
-- `importedTab(text, format, tabId)`:
+- `importedTab(text, format, tabId, mintId?)` (the tab named `IMPORT_DEFAULT_NAME`; the tool names it):
   - `mermaid`: `graphInputOf({ mermaid })`, then `buildGraphTab`; notes from the graph input.
   - `excalidraw`: `sceneFromExcalidrawText`, then `landBoardScene(scene, { profile: 'whiteboard', placement: { kind:
 'origin' }, mintId })`; the tab is `{ id, name, opensIn, backgroundPattern, elements, templateChosen: true }`, as
-    the editor's `importBoardsAsDocuments` builds it. Image requests are counted into a note; skipped rules from the
-    report become notes.
+    the editor's `importBoardsAsDocuments` builds it. Image requests are counted into a note; the report's skipped and degraded rules become
+    `Left out (n): ...` and `Changed (n): ...` notes.
+- The name: the call's, else the text's title (Mermaid front matter, the scene's title), else `IMPORT_DEFAULT_NAME`,
+  through `truncateName`.
 - Then `POST /documents` with `source: 'mcp'` and `creationIntentOf(tab, null)`, and `imageResult` for the preview.
 
 ## Constants
@@ -72,15 +80,20 @@ What stays in the editor: reading a dropped or pasted file (`excalidraw-read.ts`
 
 ## Tests
 
-| What                                                                                                     | Where                                                        |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| The verbs' schemas: formats, limits, defaults                                                            | `packages/agent-verbs/src/mcp/export-history-import.test.ts` |
-| Export: each format, an empty tab, an SVG past the cap, a tab by name                                    | `apps/mcp/src/export-tool.test.ts`                           |
-| History: list, tab filter, empty; revert as Editor, Participant, Viewer, read-only token; 404            | `apps/mcp/src/history-tools.test.ts`                         |
-| The revert route by role: an Editor link reverts, a Participant and a Viewer are refused, all three list | `apps/api/src/routes/changesets.test.ts`                     |
-| Import: sniffing, Mermaid, Excalidraw, draw.io and PlantUML refusals, a bad envelope, images noted       | `apps/mcp/src/import-tool.test.ts`                           |
-| CPU budgets on a 60-node diagram                                                                         | `apps/mcp/src/export-import.perf.test.ts`                    |
+| What                                                                                                     | Where                                                                 |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| The verbs' schemas: formats, limits, defaults                                                            | `packages/agent-verbs/src/mcp/export-history-import.test.ts`          |
+| Each tool's answer against its output schema                                                             | `apps/mcp/src/output-schema.test.ts`                                  |
+| Registration, annotations, telemetry, the tool list's byte budget                                        | `apps/mcp/src/tools.test.ts`, `apps/mcp/src/tool-list-budget.test.ts` |
+| Export: each format, an empty tab, an SVG past the cap, a tab by name                                    | `apps/mcp/src/export-tool.test.ts`                                    |
+| History: list, tab filter, empty; revert as Editor, Participant, Viewer, read-only token; 404            | `apps/mcp/src/history-tools.test.ts`                                  |
+| The revert route by role: an Editor link reverts, a Participant and a Viewer are refused, all three list | `apps/api/src/routes/changesets.test.ts`                              |
+| Import: sniffing, Mermaid, Excalidraw, draw.io and PlantUML refusals, a bad envelope, images noted       | `apps/mcp/src/import-tool.test.ts`                                    |
+| CPU budgets on a 60-node diagram                                                                         | `apps/mcp/src/export-import.perf.test.ts`                             |
 
 ## Measured
 
-Filled at fold-back from `export-import.perf.test.ts`.
+2026-12-02, Node, CPU time, best of three, on the perf test's 60-node, 59-edge diagrams: SVG export 3.1 ms, Mermaid
+export 0.1 ms, Mermaid import 7.4 ms, Excalidraw import 2.9 ms (budgets 60, 20, 100 and 60 ms). PNG raster of a
+121-element tab (1424x1668, 92 KB) 77 ms wall in Node's resvg wasm, timed once outside the suite. The tool list:
+130,405 bytes compacted (budget 132,000).
