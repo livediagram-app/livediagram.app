@@ -421,6 +421,28 @@ holding k colours changes k - 1 times, once more when it cannot start in the las
 cut. A 20 mm cube reads about 4 g and a quarter of an hour. Measured: 5 ms for
 69,000 triangles; the build it reads is the one the view already made (cached).
 
+## Watch It Built
+
+livediagram's Watch It Built ([watch-it-built.md](../../../../livediagram/docs/specs/007-editor/watch-it-built.md)),
+on a model page: short replays in which a cursor named **Example**, drawn as a collaborator's, does the key things with
+the real 3D chrome while a person watches.
+
+- **Where.** On a model page an Editor can change (not locked, read-only or embedded), the footer's Get Started button
+  offers **Watch It Built** until every topic is taken; the record is the synced 3D Model one, so **Settings › Tours ›
+  3D Model Tour** offers it again. A press opens **Get Started** with the topics, each with its length and a Done tick
+  once taken (kept in the browser).
+- **The topics.** **The Basics** (Add a Box, Size it in the Part panel, Colour it, a Round Hole grouped to cut through
+  it, Look from the Top and back Home); **Make a Keyring** (a Key Fob from Badges, where its words are typed, Export);
+  **Icons in 3D** (Icons searched for a rocket, picked, then Import for a logo on a see-through background); **Plates**
+  (a Box on Plate 1, Add Plate and a Cylinder on it, back to Plate 1, Export's Every Plate).
+- **The replay** runs on a copy of the model, starting from an empty plate: Example glides to each control and presses
+  it (a ring as it lands), and the model page shows the copy. Nothing is committed, synced, saved or put in history;
+  ending it puts the design's model, the plate in view and the selection back as they were. A shield holds the page
+  while it plays.
+- **The player**, low over the view above the dock: Example's line for the chapter, Pause and Play, the chapters (a
+  press replays from that chapter's start), **Your Turn** (ends it and comes back to Get Started) and, once done,
+  **More Topics**. Escape ends it. Under reduced motion the cursor jumps and the waits are short.
+
 ## Plates
 
 A model prints on one plate or several (at most 9), so a model too big or too many-coloured for one print splits into

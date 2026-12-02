@@ -5,6 +5,7 @@ import { layOutPages, pagesOf, type Tab } from '@livedesign/design';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import type { Model } from '@livedesign/model-engine';
 import { modelUi } from '@/lib/model-editor/model-ui';
+import { modelReplay } from '@/lib/model-editor/model-replay';
 import { useModelEditor } from './useModelEditor';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -106,6 +107,18 @@ describe('useModelEditor', () => {
       ['b', 2],
     ]);
     act(() => modelUi.reset());
+  });
+
+  it("keeps a replay's edits on its own copy: nothing committed, and the model back when it ends", () => {
+    const { hook, queued } = setup();
+    act(() => modelReplay.start('mp', { parts: [] }));
+    hook.result.current.model.edit((m) => ({ ...m, parts: [...m.parts, box('r')] }));
+    expect(queued).toHaveLength(0);
+    expect(modelReplay.get()!.model.parts.map((p) => p.id)).toEqual(['r']);
+    hook.rerender();
+    expect(hook.result.current.model.model!.parts.map((p) => p.id)).toEqual(['r']);
+    act(() => modelReplay.end());
+    expect(hook.result.current.model.model!.parts).toEqual([]);
   });
 
   it('shows a live run at once and keeps it one step to undo, until it settles', () => {

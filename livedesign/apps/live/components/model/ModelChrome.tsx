@@ -12,6 +12,7 @@ import { selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
 import { ModelDialogs } from './ModelDialogs';
 import { ModelPartPanel } from './ModelPartPanel';
 import { ModelPartPhone } from './ModelPartPhone';
+import { ModelWatchHost } from './watch/ModelWatchHost';
 
 export function ModelChrome({
   model,
@@ -34,6 +35,7 @@ export function ModelChrome({
       <>
         <ModelDialogs model={model} pages={pages} designName={designName} />
         <ModelPartPhone model={model} chosen={chosen} />
+        <ModelWatchHost view={model} />
       </>
     );
   return (
@@ -41,6 +43,7 @@ export function ModelChrome({
       <ModelDialogs model={model} pages={pages} designName={designName} />
       {/* The Part panel is the Quick Style sidebar, docked down the canvas's left (QuickStyleSidebarSlot). */}
       {slot ? createPortal(<ModelPartPanel model={model} docked />, slot) : null}
+      <ModelWatchHost view={model} />
     </>
   );
 }

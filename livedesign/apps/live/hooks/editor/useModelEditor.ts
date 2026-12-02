@@ -29,6 +29,7 @@ import type { ModelRuntime } from '@/lib/model-editor/runtime';
 import { pageFocusOf } from '@/lib/photo-editor/photo-focus';
 import { fetchBlob, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 import { modelUi } from '@/lib/model-editor/model-ui';
+import { modelReplay } from '@/lib/model-editor/model-replay';
 import { track } from '@/lib/telemetry';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
@@ -155,7 +156,12 @@ export function useModelEditor<V extends PagesModeView>({
     () => null,
   );
 
-  const models = useMemo(() => modelsOf(activeTab), [activeTab]);
+  // A Watch It Built replay shows its own copy of its page's model (lib/model-editor/model-replay.ts).
+  const replay = useSyncExternalStore(modelReplay.subscribe, modelReplay.get, () => null);
+  const models = useMemo(() => {
+    const own = modelsOf(activeTab);
+    return replay ? { ...own, [replay.pageId]: replay.model } : own;
+  }, [activeTab, replay]);
   // One empty model for a page with none yet, so the view below stays the same object between renders.
   const whole = useMemo(() => (focusId ? (models[focusId] ?? EMPTY) : null), [focusId, models]);
   // The plate in view, each person's own; one past the last (a plate removed by a peer) shows the last.
@@ -209,6 +215,11 @@ export function useModelEditor<V extends PagesModeView>({
       const after = made ? keepLocked(before, made) : null;
       if (!after || after === before) return;
       currentRef.current = { ...currentRef.current, [pageId]: after };
+      // A replay's edits stay on its copy: nothing committed, synced or kept in history.
+      if (modelReplay.get()?.pageId === pageId) {
+        modelReplay.set(after);
+        return;
+      }
       const map = (tabs: Tab[]) =>
         tabs.map((t) => (t.id === tabId ? withModel(t, pageId, after) : t));
       if (live === 'follow') {
