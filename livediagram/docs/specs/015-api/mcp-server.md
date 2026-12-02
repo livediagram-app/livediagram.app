@@ -571,6 +571,35 @@ side needs that gap as wide as its plate, and one down between two stacked boxes
 moving on by what it lacks and a frame or boundary spanning it growing by as much, so no other gap changes (`openLabelGaps`,
 graph-label-gaps.ts). Run 18's "Makes API calls to · JSON/HTTPS" sat across Mobile App's description.
 
+**A label keeps off other lines.** An edge label another line runs across (struck through, not on a track it shares
+as a bus) slides along its own line to the first spot, of 0.25, 0.75, 0.33, 0.67, 0.5, 0.15 and 0.85 along it, whose
+plate meets no other line, no other label and no box it is not wholly inside, and keeps it as its `labelOffset`
+(`labelsOffLines`, labels-off-lines.ts); one with no clear spot stays. A graph's labels are checked last, the look's
+own placements included; a `create_document` tab's own `elements`, a `replace` and an `update_document` check the
+arrows they add or write, and a `labelOffset` the agent gave is never moved. Two straight associations crossing struck
+each other's names (run b06), and "results" sat on "stats" by the leaderboard (run b12).
+
+**A line keeps out from behind boxes.** An angled line an agent pins to two boxes, with no bends of its own, whose
+route passes behind a box it does not join (not a frame holding an end) takes, of the four sides on each end, those
+whose route passes behind the fewest boxes, the shortest of them, when that is fewer than it had (`anchorsClearOfBoxes`,
+anchors-clear.ts). Pinned below S3 into dbt's right side, a line ran down through Snowflake (run b14). It applies on
+the same creates and changes as the label pass above, to the arrows they add or write.
+
+**A line keeps off a frame's edge.** In a graph, an elbow's cross run within 20 px of a frame's edge it spans reads as
+the frame's border: it moves into the middle of the room between that edge and its own nearer end, runs moved into
+one room spread 14 px apart in their order (a trunk's runs together), and only where the line then crosses no more
+lines than it did (`channelsOffFrames`, graph-frame-channels.ts). The Ethernet line and a dashed backhaul ran 4 and 18
+px above the main network's frame (run b05).
+
+**A line keeps off a box's side.** In a graph, a routed line's inner run (not its first or last) within 20 px of the
+side of a box it runs alongside traces the box's outline: it moves out into the room beyond, to the middle of the
+space between that side and the next box past it, at most 40 px from the side and never within 28 px of another line
+running the same way (which would read as riding along it), its two neighbouring runs stretching to meet it. A run
+moves only where its line then crosses no more lines and stays inside the drawing, and its neighbours keep their
+direction; the room ending at the next box, it passes behind none (`runsOffBoxes`, graph-runs-off-boxes.ts). Routed
+round the leaderboard at the router's 18 px, the EU servers' "stats" line traced its foot and side, and the EU
+servers' line into the event stream ran 2 px from the stream's side (run b12).
+
 **An entity holds its rows.** An entity (a table, a UML class) an agent places is as tall as its rows: written taller,
 it comes down to them; shorter, it grows to them, what is below making room (label-fit.ts). Eight rows in a 320 tall
 class drew it half empty (run b06).
@@ -889,6 +918,20 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
 false` leaves it out, an object renames a kind (`{"external": "Third party"}`). Edge labels say what flows and
   how ("Places orders · HTTPS"). Tones and roles do not apply. `c4Kind`, `tech` and `description` are read only by
   this style; a node naming a `c4Kind` the style does not know is refused (`graphBodyIssue`, the schema).
+  **A one-group services row splits by its callers, and narrow tiers stand side by side.** Where every service of a
+  wide row sits in one group (run 19's Core Services), the row is also tried split into the services the tiers above
+  call, then the rest, which hear from them: that option is drawn beside the best of the others, never in place of
+  one, and only where it opens larger than all of them. Every tiers option down the page is also tried with two
+  neighbouring tiers that are each one group's frame set side by side, the lower right of the upper, where together
+  they fit the drawing's width and it then opens larger; the tiers below move up (graph-tiers-pack.ts). Of the options
+  that pack, the one scoring best counted straight is drawn, one only (each drawn is a routing: with the split above,
+  at most two drawings more than before). Such a drawing may cross at most one line more than the option it came from.
+  Run 19's overview: Core Services split into the three services the gateway calls over the five they call, Clients
+  beside Edge, 4 crossings at 45% to 5 at 52%. Measured on every other screen-fit fixture: no change. CPU, best of
+  seven warm passes against main in one process: run 19's overview 227 to 286 ms, the round 5 overview 251 to 335 ms
+  (both extra drawings made, neither wins), every other fixture and the worst-case shapes within noise.
+  Lines sharing portson a frame's edges were tried on paper and not built: most of run 19's crossings lay inside its
+  services frame, where no port reaches.
 - **Self-edges**: an edge from a node to itself never loses the node. The flow style (and lanes and tree) draws it as
   a loop round the node: with angled lines, out of the node's side at its upper quarter, up past its top and back
   down into the top's quarter on that side, round the corner with fewer boxes beside it, far enough out that its

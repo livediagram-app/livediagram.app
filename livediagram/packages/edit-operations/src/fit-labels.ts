@@ -3,9 +3,16 @@
 // longest word and its wrapped lines, and what stood past it moves on to keep its gap, a band or frame behind it
 // growing with it. A raw `add` keeps the size it names, so a note added at its neighbours' size with a longer text
 // was cut at its foot ("support chat" lost below a Touchpoints note). A created circle crossing another is made
-// see-through (document see-through-overlaps.ts).
+// see-through (document see-through-overlaps.ts). Then each line it added or wrote keeps out from behind boxes and its
+// label off other lines (docs/specs/015-api/mcp-server.md §4.7).
 
-import { seeThroughOverlaps, widenToLabels, type ElementId } from '@livediagram/document';
+import {
+  anchorsClearOfBoxes,
+  labelsOffLines,
+  seeThroughOverlaps,
+  widenToLabels,
+  type ElementId,
+} from '@livediagram/document';
 import { currentElements, replaceElement, touch, type EditState } from './state';
 
 // The fields whose change can leave a box's text past its room: its text, and its size (runs b07 and b09 put every
@@ -40,11 +47,19 @@ function fitted(state: EditState): Set<ElementId> {
 
 export function fitLabels(state: EditState): void {
   const fit = fitted(state);
-  if (fit.size === 0) return;
+  // The arrows this changeset added or wrote: an angled one behind a box takes the sides that keep it clear, and a label
+  // another line strikes slides along its line to a clear spot.
+  const lines = new Set<ElementId>([...state.created, ...state.touched.keys()]);
+  // Every element fitted is one added or written, so nothing touched is nothing to do.
+  if (lines.size === 0) return;
   const elements = currentElements(state);
   const kept = new Set(elements.filter((el) => !fit.has(el.id)).map((el) => el.id));
   // A created circle crossing another is drawn see-through, as a Venn's sets are (run b02).
-  const out = seeThroughOverlaps(widenToLabels(elements, kept), new Set(state.created));
+  const widened = fit.size === 0 ? elements : widenToLabels(elements, kept);
+  const out = labelsOffLines(
+    anchorsClearOfBoxes(seeThroughOverlaps(widened, new Set(state.created)), lines),
+    { only: lines },
+  );
   for (const [i, el] of out.entries()) {
     const was = elements[i]!;
     if (el === was) continue;

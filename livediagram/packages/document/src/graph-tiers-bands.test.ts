@@ -4,7 +4,7 @@ import { samePlaces } from './graph-input';
 import { tierOptions } from './graph-tiers';
 import { arrangements, keepBest } from './graph-tiers-arrange';
 import { blockPlacer } from './graph-tiers-blocks';
-import { besideUsers, splitWideRows, type Row } from './graph-tiers-order';
+import { besideUsers, oneGroup, splitWideRows, type Row } from './graph-tiers-order';
 import { placer } from './graph-tiers-place';
 import { tierRoles } from './graph-tiers-roles';
 import { graphToElements } from './graph-authoring';
@@ -86,11 +86,42 @@ describe('splitWideRows by callers', () => {
     ]);
   });
 
-  it('splits evenly where the services are grouped', () => {
+  it('splits a row all in one group by its callers too, its stores after it', () => {
+    // Run 19's Core Services: the services the gateway calls over the ones they call.
     const rows: Row[] = [{ ids: [...svc] }, { ids: ['d1', 'd4'] }];
     const grouped = new Map(svc.map((s) => [s, 'g'] as const));
     splitWideRows(rows, rowKey, owners, 3, grouped, new Set(['s1']));
+    expect(rows.map((r) => r.ids)).toEqual([['s1'], ['s0', 's2', 's3', 's4', 's5'], ['d1', 'd4']]);
+  });
+
+  it('splits evenly where the services sit in more than one group', () => {
+    const rows: Row[] = [{ ids: [...svc] }, { ids: ['d1', 'd4'] }];
+    const grouped = new Map(svc.map((s, i) => [s, i < 3 ? 'a' : 'b'] as const));
+    splitWideRows(rows, rowKey, owners, 3, grouped, new Set(['s1']));
     expect(rows.map((r) => r.ids)).toEqual([svc.slice(0, 3), svc.slice(3), ['d1', 'd4']]);
+  });
+
+  it('knows a row all in one top-level group', () => {
+    expect(
+      oneGroup(
+        ['a', 'b'],
+        new Map([
+          ['a', 'g'],
+          ['b', 'g/inner'],
+        ]),
+      ),
+    ).toBe(true);
+    expect(
+      oneGroup(
+        ['a', 'b'],
+        new Map([
+          ['a', 'g'],
+          ['b', 'h'],
+        ]),
+      ),
+    ).toBe(false);
+    expect(oneGroup(['a', 'b'], new Map([['a', 'g']]))).toBe(false);
+    expect(oneGroup([], new Map())).toBe(false);
   });
 
   it('gives a group sharing a row with a split group a row of its own, after the rest', () => {

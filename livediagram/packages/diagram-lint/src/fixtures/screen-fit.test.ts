@@ -70,11 +70,14 @@ describe('screen fit', () => {
         .sort(),
     ).toEqual(
       [
+        'aws-r7-run',
         'aws-run',
         'aws-vpc-run',
+        'c4-containers-r7-run',
         'c4-containers-run',
         'cicd-pipeline',
         'claim-lanes-run',
+        'cluster-r7-run',
         'decision-tree-run',
         'food-delivery-flat',
         'food-delivery-run',
@@ -90,12 +93,14 @@ describe('screen fit', () => {
         'matching-service',
         'matching-tab-run',
         'onboarding-lanes',
+        'onboarding-r7-run',
         'onboarding-run',
         'online-shop',
         'order-states',
         'ride-down-run',
         'ride-lifecycle-run',
         'ride-overview-r5-run',
+        'ride-overview-r7-run',
         'ride-overview-run',
         'ride-sharing-run',
         'ride-sharing',
@@ -286,6 +291,15 @@ describe('screen fit', () => {
     // fold of it crosses six lines or more (Cancelled takes lines from six states, so each break cuts them; the best,
     // after Payment failed, 6 at 52%), and Cancelled placed outside the folds by its inputs crossed 10 at 60%.
     ['ride-lifecycle-run', 1, 0.34],
+    // Round 7 (2026-12-03), the framed overviews. Run 19's system overview, 4 crossings at 45%: its Core Services split
+    // by their callers (the three the gateway calls over the five they call) and Clients beside Edge
+    // (graph-tiers-pack.ts), 5 at 52%. Held as they open: b17's containers 6 at 37%, b18's cluster 2 at 45%, run 13's
+    // AWS 1 at 50%, run 15's lanes 2 at 56%.
+    ['ride-overview-r7-run', 5, 0.5],
+    ['c4-containers-r7-run', 6, 0.36],
+    ['cluster-r7-run', 2, 0.44],
+    ['aws-r7-run', 1, 0.49],
+    ['onboarding-r7-run', 2, 0.55],
     ['login-loop-run', 0, 0.49],
     ['aws-vpc-run', 1, 0.58],
   ] as const)(

@@ -21,6 +21,9 @@ import { GROUP_NEST_MAX, layoutNestedGraph } from './auto-layout-cluster-nesting
 import { headingsWhole } from './label-fit';
 import { openLabelGaps } from './graph-label-gaps';
 import { captionedNodes, settleCaptions, withCaptionsBelow } from './graph-captions';
+import { labelsOffLines } from './labels-off-lines';
+import { channelsOffFrames } from './graph-frame-channels';
+import { runsOffBoxes } from './graph-runs-off-boxes';
 import { groupNestingError } from './graph-group-nesting';
 import { withOrthogonalBends } from '@liveworkspace/element-model/arrow-orthogonal';
 import { withoutNotches } from './graph-notches';
@@ -84,6 +87,7 @@ import { turnedLayout } from './graph-turn';
 import { unloopedFlow } from './graph-back-edges';
 import { FOLD_MIN_GAIN } from './graph-fold-guard';
 import { chooseDrawn, type Candidate } from './graph-choice';
+import { tiersSideBySide } from './graph-tiers-pack';
 import { endStatesOf, onOuterRow } from './graph-sink';
 import { isBoxed, type BoxedElement, type Element } from './index';
 
@@ -363,12 +367,18 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       if ((style === 'flow' || style === 'lanes') && g.nodes.length <= TIERS_SMALL_MAX_NODES)
         laid = uncrossLines(laid, routes);
       // Straightened first, so each label is placed on the line as it is drawn.
+      // Each run lying along a frame's edge moved off it, once every route is drawn (graph-frame-channels.ts); then
+      // each routed line's inner runs off the box sides they trace (graph-runs-off-boxes.ts).
       laid = placeElbowLabels(
-        partParallelRuns(loopSelfEdges(withoutNotches(applyRoutes(laid, routes)))),
+        runsOffBoxes(
+          partParallelRuns(
+            channelsOffFrames(loopSelfEdges(withoutNotches(applyRoutes(laid, routes))), axis),
+          ),
+        ),
       );
     }
     // A circle's name a line runs through goes over the circle (graph-captions.ts).
-    return settleCaptions(laid);
+    return labelsOffLines(settleCaptions(laid), { movePlaced: true });
   };
   // The lines that turn from one fold of a wrapped flow into the next (graph-wrap.ts).
   let returns: FoldReturn[] = [];
@@ -438,6 +448,29 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       const tangled = Math.min(...sifted.map(straightCrossings)) > TANGLED_CROSSINGS;
       for (const tiers of tangled ? sifted.slice(0, 1) : sifted)
         candidates.push({ elements: headingsWhole(tiers), returns: [], dir: flowDir, tiers: true });
+      // The tiers option that scores best counted straight (layoutScore) with two narrow neighbouring tiers side by
+      // side, where one does (graph-tiers-pack.ts); judged against the option it was packed from. One only: each drawn
+      // costs a routing.
+      if (flowDir === 'TB') {
+        const packings = candidates
+          .filter((c) => c.tiers)
+          .flatMap((source) => {
+            const packed = tiersSideBySide(source.elements);
+            return packed ? [{ packed, source, fit: layoutScore(packed) }] : [];
+          });
+        const best = packings.reduce<(typeof packings)[number] | null>(
+          (a, b) => (a && a.fit >= b.fit ? a : b),
+          null,
+        );
+        if (best)
+          candidates.push({
+            elements: best.packed,
+            returns: [],
+            dir: flowDir,
+            tiers: true,
+            packedFrom: best.source,
+          });
+      }
     }
     // Each drawn and the best kept (graph-choice.ts).
     const chosen = chooseDrawn(
