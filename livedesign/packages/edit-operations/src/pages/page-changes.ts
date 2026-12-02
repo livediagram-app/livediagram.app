@@ -414,7 +414,8 @@ export function applyPageChanges(
             // An imported model's triangles are the page's own: a part keeps one the page already holds, and an
             // agent can never name new ones (docs/specs/032-model/model-pages.md "Agents").
             const held = meshIdsOf(model);
-            const stray = change.parts.find((p) => p.shape === 'mesh' && !held.has(p.mesh ?? ''));
+            // A mesh part always names its mesh (model-parts.ts).
+            const stray = change.parts.find((p) => p.shape === 'mesh' && !held.has(p.mesh!));
             if (stray)
               stop(
                 'invalid_value',

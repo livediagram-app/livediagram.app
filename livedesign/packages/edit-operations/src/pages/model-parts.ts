@@ -5,12 +5,10 @@
 import {
   MODEL_MAX_PARTS,
   PART_SHAPES,
-  PLATES,
   newPartId,
   outlineFromPaths,
   parsePart,
   type Part,
-  type PlateId,
 } from '@livedesign/model-engine';
 import { isRecord } from '@livedesign/design';
 
@@ -105,6 +103,3 @@ export function readModelParts(v: unknown, bad: Bad): Part[] {
     return part ?? no('it could not be read.');
   });
 }
-
-export const isPlate = (v: unknown): v is PlateId =>
-  typeof v === 'string' && Object.hasOwn(PLATES, v);

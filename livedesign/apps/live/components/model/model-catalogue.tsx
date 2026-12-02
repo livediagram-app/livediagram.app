@@ -76,7 +76,8 @@ const piece = (
 const symbol = (s: MakeShape, label: string, description: string, icon: ReactNode): ModelTile =>
   tile(`symbol-${s}`, label, description, icon, (view, at) => {
     const made = makeShapeOutline(s);
-    if (made) act.addOutline(view, made, `Model${label}`, { name: label }, 40, 5, at);
+    if (made)
+      act.addOutline(view, made, `Model${label.replace(/\W/g, '')}`, { name: label }, 40, 5, at);
   });
 
 const words = (id: string, label: string, text: string, description: string, icon: ReactNode) =>

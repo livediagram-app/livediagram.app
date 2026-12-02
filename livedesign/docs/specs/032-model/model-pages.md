@@ -386,7 +386,7 @@ model track existed is still offered it.
 ## Telemetry
 
 `Tab · Changed ·` `ModelPageAdded`, `PageKindModel` (the first page's choice), `ModelPasted`; `Element · Used ·`
-`Model<Shape>` once a shape is added (`ModelBox`, `ModelText`, `ModelIcon`...), `ModelGroup`, `ModelUngroup`,
+`Model<Shape>` once a shape is added (`ModelBox`, `ModelText`, `ModelIcon`...) and `Model<Label>` for a Symbols, Holes or Fixings tile (`ModelKeyhole`), the edits `ModelTurn`, `ModelSize`, `ModelDrop`, `ModelDuplicate`, `ModelDelete`, `ModelOptimise`, `ModelGroup`, `ModelUngroup`,
 `ModelHole`, `ModelMirror`, `ModelAlign`, `ModelImport`, `ModelPlate`, `ModelSurface`, `ModelColour`; `Document · Exported · Model3mf`, `ModelStl`. Never a size, a name or text.
 
 ## Non-goals

@@ -192,6 +192,10 @@ describe('an agent’s model pages', () => {
       '"path" is a drawing',
     );
     expect(refused([{ shape: 'text', size: [1, 1, 1], text: ' ' }])).toContain('text takes "text"');
+    expect(refused([{ shape: 'box', size: [1, 1, 1], mesh: 'M' }])).toContain(
+      '"mesh" is an imported model',
+    );
+    expect(refused([{ shape: 'mesh', size: [1, 1, 1], mesh: '?' }])).toContain('could not be read');
     expect(refused(undefined)).toContain('"model" sets "parts"');
     expect(refused([], { plate: 'x' })).toContain('"plate" is one of');
     expect(refused([], { size: 'x' })).toContain('model takes no "size"');

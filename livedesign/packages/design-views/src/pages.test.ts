@@ -237,4 +237,56 @@ describe('a model page (docs/specs/032-model/model-pages.md "Agents")', () => {
     ]);
     expect(out.text).not.toMatch(/layouts model/);
   });
+
+  it('names every setting a part carries', () => {
+    const tab = {
+      id: 'tab-model',
+      name: 'Print',
+      opensIn: 'pages',
+      pages: [newModelPage('page-m'), newModelPage('page-n')],
+      elements: [],
+      models: {
+        'page-m': {
+          plate: 'a1mini',
+          parts: [
+            {
+              id: 'tip',
+              shape: 'cone',
+              size: [20, 20, 30],
+              at: [0, 0, 0],
+              colour: '#22c55e',
+              sides: 6,
+              top: 0.5,
+            },
+            {
+              id: 'ring',
+              shape: 'torus',
+              size: [40, 40, 6],
+              at: [40, 0, 0],
+              colour: '#22c55e',
+              thickness: 3,
+            },
+          ],
+        },
+        'page-n': {
+          parts: [
+            {
+              id: 'pot',
+              shape: 'tube',
+              size: [60, 60, 90],
+              at: [0, 0, 0],
+              colour: '#22c55e',
+              wall: 2,
+            },
+          ],
+        },
+      },
+    } as unknown as Tab;
+    const out = pagesOf(tab);
+    expect(out.text).toMatch(/model on 180x180 mm plate \(a1mini\), 2 parts/);
+    expect(out.text).toContain('· sides 6 · top 0.5');
+    expect(out.text).toContain('· thickness 3');
+    expect(out.text).toMatch(/plate \(bambu\), 1 part ·/);
+    expect(out.text).toContain('· wall 2');
+  });
 });

@@ -129,7 +129,7 @@ export function pagesView(model: ViewModel, options: PagesOptions = {}): ViewRes
       photo
         ? `photo ${photo.width}x${photo.height} px, ${photo.layers.length} layer${photo.layers.length === 1 ? '' : 's'}`
         : p.kind === 'model'
-          ? `model on ${p.plateSize ? `${p.plateSize.width}x${p.plateSize.depth} mm plate` : 'plate'}${p.plate ? ` (${p.plate})` : ''}, ${p.parts?.length ?? 0} part${p.parts?.length === 1 ? '' : 's'}`
+          ? `model on ${p.plateSize!.width}x${p.plateSize!.depth} mm plate (${p.plate}), ${p.parts!.length} part${p.parts!.length === 1 ? '' : 's'}`
           : `${p.kind ?? 'blank'} ${sizeName(p.size, p.orientation)}`,
       `at ${x},${y} ${width}x${height}`,
       ...(p.background ? [`background ${p.background}`] : []),
@@ -150,7 +150,7 @@ export function pagesView(model: ViewModel, options: PagesOptions = {}): ViewRes
         });
     // A model's parts (docs/specs/032-model/model-pages.md "Agents"), in the model's order: what the "model" change
     // sets, in mm, Z up, `at` the part's bottom centre.
-    for (const part of p.kind === 'model' ? (p.parts ?? []) : [])
+    for (const part of p.kind === 'model' ? p.parts! : [])
       lines.push({ text: `  ${modelPartLine(part)}`, noun: MODEL_PART });
     // What is on it, one outline line each: the refs and text a layout's sample is replaced by.
     for (const node of nodes) {
