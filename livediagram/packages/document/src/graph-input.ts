@@ -54,6 +54,7 @@ import {
   elementsFit,
   routeFoldReturns,
   samePlaces,
+  WRAP_DRAWN_CROSS_COST,
   wrapToScreen,
   type FoldReturn,
 } from './graph-wrap';
@@ -79,6 +80,7 @@ import { layoutSequence } from './sequence-layout';
 import { graphTooLargeError } from './graph-limits';
 import { turnedLayout } from './graph-turn';
 import { unloopedFlow } from './graph-back-edges';
+import { FOLD_MIN_GAIN, foldWins, type DrawnFold } from './graph-fold-guard';
 import { endStatesOf, onOuterRow } from './graph-sink';
 import { isBoxed, type BoxedElement, type Element } from './index';
 
@@ -392,20 +394,26 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       tiers?: boolean;
       // An end state moved to the outer row (graph-sink.ts): kept only where it crosses fewer lines.
       sink?: boolean;
+      // A fold judged by where its lines cross as drawn (graph-fold-guard.ts).
+      fold?: DrawnFold;
     }[] = [];
     for (const dir of dirs) {
       const placed = placedFlow(dir);
       const plain = wrapToScreen(placed, dir);
       candidates.push({ ...plain, dir });
-      // A small flow without groups is also ordered without its lines back (graph-back-edges.ts), where it has any.
+      // A small flow without groups is also folded where its lines crossing a fold kept it whole, judged as drawn if it
+      // opens large enough (graph-fold-guard.ts); and ordered without its lines back (graph-back-edges.ts).
       if (!g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
+        const folded = wrapToScreen(placed, dir, { crossCost: WRAP_DRAWN_CROSS_COST });
+        const plainFit = elementsFit(withHeaderAndKey(plain.elements, header));
+        if (elementsFit(withHeaderAndKey(folded.elements, header)) >= plainFit * FOLD_MIN_GAIN)
+          candidates.push({ ...folded, dir, fold: { plainFit, spans: folded.spans } });
         const unlooped = unloopedFlow(placed, g.edges, dir, (forward) =>
           straightenSpine(flowLayout(dir, false, forward), g.nodes, forward, flat, dir),
         );
-        if (unlooped) {
-          const moved = wrapToScreen(unlooped, dir);
-          if (!samePlaces(moved.elements, plain.elements)) candidates.push({ ...moved, dir });
-        }
+        const moved = unlooped && wrapToScreen(unlooped, dir);
+        if (moved && !samePlaces(moved.elements, plain.elements))
+          candidates.push({ ...moved, dir });
       }
       // A small grouped flow is also drawn with each group's own long chain folded inside its frame, unless no
       // group folds (the same drawing, not worth routing twice).
@@ -443,13 +451,16 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
     // Only the flows whose straight-line score (layoutScore) comes near the best flow's are drawn: routing is most of
     // the cost, and one far behind before routing does not catch up. The tiers, already sifted above, always are.
     const pre = candidates.map((c) => layoutScore(c.elements));
-    const top = Math.max(...pre.filter((_, i) => !candidates[i]!.tiers && !candidates[i]!.sink));
+    const bars = pre.filter(
+      (_, i) => !(['tiers', 'sink', 'fold'] as const).some((k) => candidates[i]![k]),
+    );
+    const top = Math.max(...bars); // (a drawn fold may lose by where its lines cross: it sets no bar)
     // With tiers to compare, only the best flow is drawn beside them: drawing is most of the cost.
     const hasTiers = candidates.some((c) => c.tiers);
     const draw = (c: (typeof candidates)[number]) => {
       const els = finish(c.elements, c.returns, c.dir);
       const crossings = candidates.length > 1 ? drawnCrossings(els) : 0;
-      return { els, crossings, dir: c.dir, tiers: c.tiers, sink: c.sink };
+      return { els, crossings, dir: c.dir, tiers: c.tiers, sink: c.sink, fold: c.fold };
     };
     const kept = candidates.filter(
       (c, i) => c.tiers || pre[i]! >= top * (hasTiers ? 1 : DRAW_NEAR),
@@ -468,9 +479,10 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
     const beats = (s: number, at: number) => s > bestScore || (s === bestScore && at < bestAt);
     const judge = (d: ReturnType<typeof draw>, at: number) => {
       if (d.sink && d.crossings >= fewestAsPlaced) return;
+      const fit = elementsFit(withHeaderAndKey(d.els, header));
+      if (d.fold && !foldWins(d.els, fit, d.fold, d.dir)) return;
       const s =
-        drawnScore(elementsFit(withHeaderAndKey(d.els, header)), d.crossings) *
-        (d.tiers && d.crossings <= fewest ? TIERS_PREFERENCE : 1);
+        drawnScore(fit, d.crossings) * (d.tiers && d.crossings <= fewest ? TIERS_PREFERENCE : 1);
       if (beats(s, at)) [best, bestScore, bestAt, flowDir] = [d.els, s, at, d.dir];
     };
     flows.forEach((d, i) => judge(d, i));

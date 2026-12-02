@@ -249,7 +249,7 @@ describe('screen fit', () => {
     ['ride-states-run', 3, 0.5],
     ['food-delivery-flat', 6, 0.55],
     // Round 5 (2026-12-02). b16's ride states drawn down as one column of 15 at 42%: every gap it could fold at is
-    // crossed by four lines or more, and folded it crossed 5, so it stays one column. Run 02's login flow, its
+    // crossed by four lines or more; folded (67%) it crossed 5, three inside a fold, not in the gap, so it stays one column (graph-fold-guard.ts). Run 02's login flow, its
     // "Attempts reached 5?" pulled across the rank and looping over the top: a side step now travels with the node
     // that sends it out (element-model auto-layout.ts), 0 at 50%. Run 13's AWS VPC held at 1 crossing and 59%.
     ['ride-down-run', 0, 0.42],
