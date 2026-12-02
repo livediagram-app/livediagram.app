@@ -311,9 +311,6 @@ unchanged. One rule for all of them, so a Fit is never undone by the snap after 
 changes no frame. The landing frame (`frameLanding`) runs before that chrome has loaded, so `settleLanding` re-reads
 `measure()` every `LANDING_CHECK_MS` (100) for `LANDING_SETTLE_MS` (5000) and frames the page again at once when the
 inset, sides or lane change; the first `pointerdown`, `wheel` or `keydown` stops it, and a glide under way is left be.
-A frame made meanwhile without one (Contents docking frames the page in view through `focusPage` as it mounts) carries
-it on: `frame` calls the landing's `follow(page)`, which takes that page and re-reads its baseline, so the strip and
-the lane loading after it still move the page clear.
 
 Toolbar: the sidebar carries `data-toolbar-obstacle` (noted through `useToolbarObstacle`, so a toolbar placed before it
 mounts places again) and `data-toolbar-left-bound`: `useEdgeAwarePlacement` moves its area's left edge past every

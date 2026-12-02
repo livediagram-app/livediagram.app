@@ -275,7 +275,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore 3D models',
     title: 'Model it, then print it',
     description:
-      'A 3D model page puts your printer’s build plate beside your other pages: build from shapes, text, symbols, fixings and ready-made objects, cut holes for screws and magnets, type exact sizes in millimetres, see how long it prints and what each colour costs, then export a 3MF for your slicer.',
+      'A 3D model page puts your printer’s build plate beside your other pages: build from shapes, text, icons, fixings and ready-made objects, cut holes for screws and magnets, type exact sizes in millimetres, see how long it prints and what each colour costs, then export a 3MF for your slicer.',
     metaDescription:
       'Design things to 3D print on your printer’s build plate: shapes, text, holes and fixings, a print estimate per colour, then a 3MF or STL for your slicer.',
     highlights: [

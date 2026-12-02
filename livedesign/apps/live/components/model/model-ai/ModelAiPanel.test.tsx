@@ -192,6 +192,14 @@ describe('the panel', () => {
     expect(document.querySelectorAll('[data-model-ai-suggestion]')).toHaveLength(3);
   });
 
+  it('scrolls its thread alone, not the popover round it too (one scrollbar)', () => {
+    open('edit');
+    const thread = document.querySelector<HTMLElement>('[data-model-ai-panel]')!;
+    expect(thread.className).toContain('overflow-y-auto');
+    expect(thread.parentElement!.className).toContain('overflow-y-hidden');
+    expect(thread.parentElement!.className).not.toContain('overflow-y-auto');
+  });
+
   it('tells a Participant and a Viewer only an Editor changes the model, with one suggestion', () => {
     for (const level of ['participate', 'view']) {
       open(level);

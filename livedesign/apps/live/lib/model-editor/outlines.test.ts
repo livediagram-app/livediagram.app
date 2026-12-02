@@ -60,11 +60,10 @@ describe('outlineOfAlpha', () => {
 });
 
 describe('makeShapeOutline', () => {
-  it('outlines every Symbols shape', () => {
+  it('outlines every flat shape', () => {
     for (const shape of Object.keys(MAKE_SHAPES) as (keyof typeof MAKE_SHAPES)[]) {
       const made = makeShapeOutline(shape)!;
       expect(made.outline.contours.length).toBeGreaterThan(0);
-      // Tall ones (Exclamation, Note) are narrow, none a sliver.
       expect(made.aspect).toBeGreaterThan(0.2);
     }
   });

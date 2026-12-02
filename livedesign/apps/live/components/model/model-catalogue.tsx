@@ -1,7 +1,7 @@
 'use client';
 
 // The 3D palette's categories (docs/specs/032-model/model-pages.md "The 3D tools"): what a model is built from, in the
-// bands livediagram's palette shows its own (Basic, Text, Symbols, Holes, Fixings, Objects), each tile a part or a few parts
+// bands livediagram's palette shows its own (Basic, Text, Icons, Holes, Fixings, Objects), each tile a part or a few parts
 // grouped, sized for a print. A tile adds at the middle of the view, or where it is dropped on the plate.
 import type { ReactNode } from 'react';
 import type {
@@ -11,11 +11,17 @@ import type {
 import { SHAPE_NAMES, type PartShape } from '@livedesign/model-engine';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import * as act from '@/lib/model-editor/model-actions';
-import { modelUi } from '@/lib/model-editor/model-ui';
 import { MAKE_SHAPES, makeShapeOutline, type MakeShape } from '@/lib/model-editor/outlines';
 import { DEFAULT_TEXT_FONT, textPartOutline } from '@/lib/model-editor/text-outline';
 import { ModelGlyphs, SHAPE_GLYPHS } from './model-icons';
 import { OBJECTS } from './model-catalogue-objects';
+import { PEGBOARD } from './model-catalogue-pegboard';
+import { BADGES } from './model-catalogue-badges';
+import { DESK, PLAY } from './model-catalogue-play';
+
+// One of the ready-made sections, its own category now, so no subheading inside it.
+const objects = (section: string): ModelTile[] =>
+  OBJECTS.filter((t) => t.section === section).map(({ section: _, ...t }) => t);
 import { glyph, HOLE, piece, tile, under } from './model-catalogue-tiles';
 
 type At = [number, number] | undefined;
@@ -158,53 +164,15 @@ const TEXT: ModelTile[] = [
 
 const sym = (s: MakeShape, label: string, description: string) =>
   symbol(s, label, description, outlineGlyph(s));
-const SYMBOLS: ModelTile[] = [
-  ...under('Shapes', [
-    sym('circle', 'Circle', 'A disc'),
-    sym('triangle', 'Triangle', 'Three sides'),
-    sym('diamond', 'Diamond', 'A square on its point'),
-    sym('pentagon', 'Pentagon', 'Five sides'),
-    sym('hexagon', 'Hexagon', 'Six sides'),
-    sym('octagon', 'Octagon', 'Eight sides'),
-    symbol('star', 'Star', 'Five points', ModelGlyphs.star()),
-    symbol('heart', 'Heart', 'A rounded heart', ModelGlyphs.heart()),
-  ]),
-  ...under('Signs', [
-    symbol('arrow', 'Arrow', 'Points to the right', ModelGlyphs.arrow()),
-    sym('arrow-up', 'Arrow Up', 'Points up'),
-    sym('double-arrow', 'Both Ways', 'Points left and right'),
-    sym('chevron', 'Chevron', 'An arrowhead'),
-    symbol('plus', 'Plus', 'A cross', glyph(<path d="M12 4v16M4 12h16" />)),
-    sym('minus', 'Minus', 'A bar'),
-    sym('cross', 'Cross', 'An X'),
-    symbol('check', 'Check', 'A tick', glyph(<path d="m4 12 5 5L20 6" />)),
-    sym('exclamation', 'Exclamation', 'An exclamation mark'),
-  ]),
-  ...under('Nature', [
-    sym('sun', 'Sun', 'A disc with rays'),
-    symbol('moon', 'Moon', 'A crescent', glyph(<path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3Z" />)),
-    sym('cloud', 'Cloud', 'A puffy cloud'),
-    symbol('bolt', 'Bolt', 'A lightning bolt', glyph(<path d="M13 2 4 14h7l-1 8 9-12h-7Z" />)),
-    sym('drop', 'Drop', 'A raindrop'),
-    sym('leaf', 'Leaf', 'A single leaf'),
-    sym('flower', 'Flower', 'Five petals'),
-    sym('paw', 'Paw', 'A paw print'),
-  ]),
-  ...under('Things', [
-    sym('house', 'House', 'A house with a door'),
-    sym('crown', 'Crown', 'Three points'),
-    sym('shield', 'Shield', 'A badge shape'),
-    sym('note', 'Note', 'A music note'),
-    sym('gear', 'Gear', 'A cog with a hole'),
-    tile(
-      'icon',
-      'Icon…',
-      'Any icon from the library, in 3D',
-      ModelGlyphs.icon(),
-      () => modelUi.openDialog('icon'),
-      false,
-    ),
-  ]),
+// Flat shapes, each an extrusion 5 mm high; every other symbol is in Icons (ModelIconsBrowser).
+const FLAT: ModelTile[] = [
+  sym('circle', 'Disc', 'A flat circle'),
+  sym('diamond', 'Diamond', 'A square on its point'),
+  sym('pentagon', 'Pentagon', 'Five sides'),
+  sym('octagon', 'Octagon', 'Eight sides'),
+  symbol('star', 'Star', 'Five points', ModelGlyphs.star()),
+  symbol('heart', 'Heart', 'A rounded heart', ModelGlyphs.heart()),
+  sym('gear', 'Gear', 'A cog with a hole'),
 ];
 
 const holeGlyph = (d: ReactNode) => glyph(<g strokeDasharray="2.5 2">{d}</g>);
@@ -538,7 +506,7 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
     label: 'Basic',
     description: 'The shapes most models start from',
     icon: SHAPE_GLYPHS.box!(),
-    tiles: BASIC,
+    tiles: [...under('Solids', BASIC), ...under('Flat Shapes', FLAT)],
     content: null,
     group: 0,
   },
@@ -552,12 +520,14 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
     group: 0,
   },
   {
-    id: 'model-symbols',
-    label: 'Symbols',
-    description: 'Shapes, signs, nature and things, stood up 5 mm',
-    icon: ModelGlyphs.star(),
-    tiles: SYMBOLS,
+    id: 'model-icons',
+    label: 'Icons',
+    description: 'Every icon in the library, stood up 5 mm',
+    icon: ModelGlyphs.icon(),
+    // A catalogue: its browse (ModelIconsBrowser) is drawn by the strip, which holds the model.
+    tiles: null,
     content: null,
+    width: 360,
     group: 0,
   },
   {
@@ -583,16 +553,59 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
     content: null,
     group: 0,
   },
-  {
-    id: 'model-objects',
-    label: 'Objects',
-    description: 'Boxes, trays, bins and more, ready to print or to start from',
-    icon: glyph(<path d="M4 9 12 5l8 4v8l-8 4-8-4ZM4 9l8 4 8-4M12 13v8M8 7l8 4" />),
-    tiles: OBJECTS,
+  // After a spacer (a band of its own), the ready-made things, a category each.
+  ...(
+    [
+      [
+        'Storage',
+        'Boxes, trays, bins and holders, ready to print',
+        'M4 9 12 5l8 4v8l-8 4-8-4ZM4 9l8 4 8-4M12 13v8',
+        objects('Storage'),
+      ],
+      [
+        'Desk',
+        'Pen cups, a phone stand and cable tidies',
+        'M3 10h18M5 10v9M19 10v9M8 10V6h4v4',
+        DESK,
+      ],
+      [
+        'Home',
+        'Pots, rings, holders and labels for round the house',
+        'M4 11 12 4l8 7M6 9.5V20h12V9.5',
+        objects('Home'),
+      ],
+      [
+        'Making',
+        'Enclosures, knobs, spacers and grommets for projects',
+        'M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4Z',
+        objects('Making'),
+      ],
+      [
+        'Pegboard',
+        'Panels, and hooks, shelves and bins that peg into them',
+        'M4 4h16v16H4ZM9 9h0M15 9h0M9 15h0M15 15h0',
+        PEGBOARD,
+      ],
+      [
+        'Badges',
+        'Key fobs, pin badges, coasters and tags, with words to change',
+        'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6Z',
+        BADGES,
+      ],
+      ['Play', 'Dice, a spinning top and game pieces', 'M4 4h16v16H4ZM9 9h0M12 12h0M15 15h0', PLAY],
+    ] as const
+  ).map(([label, description, d, tiles]) => ({
+    id: `model-${label.toLowerCase()}`,
+    label,
+    description,
+    icon: glyph(<path d={d} />),
+    tiles: [...tiles],
     content: null,
-    group: 0,
-  },
+    group: 1,
+  })),
 ];
 
 /** Every tile by id, for a drop on the plate. */
-export const MODEL_TILES = new Map(MODEL_CATEGORIES.flatMap((c) => c.tiles!).map((t) => [t.id, t]));
+export const MODEL_TILES = new Map(
+  MODEL_CATEGORIES.flatMap((c) => c.tiles ?? []).map((t) => [t.id, t]),
+);

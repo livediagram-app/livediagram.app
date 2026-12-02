@@ -2,7 +2,7 @@
 
 // The 3D tools (docs/specs/032-model/model-pages.md "The 3D tools"): in the palette strip while a model page is in
 // focus, a phone's too (its categories named and swiping sideways, as the palette's own). The part categories (Basic,
-// Text, Symbols, Holes, Fixings) open flyouts as livediagram's palette does (ModelShapeBar). Snap is beside View (ModelSnapButton). Import and Export stand in a card of their own left of Share
+// Text, Icons, Holes, Fixings) open flyouts as livediagram's palette does (ModelShapeBar). Snap is beside View (ModelSnapButton). Import and Export stand in a card of their own left of Share
 // (ModelFileCard, the corner row's `data-corner-beside`). What acts on the selected parts, Move, Turn and Size among them,
 // is in the bar over them (ModelSelectionToolbar), the camera views beside the zoom (ModelViewStrip) and the plate on
 // the plate (ModelPlateButton). A Participant or a Viewer (`inspect`) has Export alone.
@@ -29,9 +29,9 @@ export function ModelTools({
   const probe = useRef<HTMLDivElement>(null);
   // A phone's strip never folds: its categories keep their names and swipe sideways, as the palette's own do.
   const phone = useIsMobileViewport();
-  const fold = useStripFold(probe, !inspect && !phone);
   // The strip shows glyphs alone while it has no room for names (the palette's useBarLabels marks it).
   const [glyphsAlone, setGlyphsAlone] = useState(false);
+  const fold = useStripFold(probe, !inspect && !phone, !glyphsAlone);
   useLayoutEffect(() => {
     // The mark sits on the span the palette wraps the tools in, set and cleared as the strip's room changes.
     const holder = probe.current?.parentElement;

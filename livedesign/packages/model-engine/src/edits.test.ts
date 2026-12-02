@@ -1,3 +1,4 @@
+import type { Vec3 } from './model';
 import { describe, expect, it } from 'vitest';
 import { MODEL_MAX_PARTS, plateOf, surfaceOf, type Model, type Part } from './model';
 import { applyModelOps, diffModel, parseModelOps } from './ops';
@@ -7,6 +8,8 @@ import {
   addPart,
   alignParts,
   dropToPlate,
+  besideOffset,
+  clearSpot,
   duplicateParts,
   groupParts,
   mirrorParts,
@@ -139,6 +142,56 @@ describe('edits', () => {
     expect(copies[0]!.group).not.toBe('g');
     expect(copies[0]!.at).toEqual([50, 0, 0]);
     expect(duplicateParts(three, [])).toEqual({ model: three, ids: [] });
+  });
+
+  it('never sizes the selection past the plate, kept in proportion when it is', () => {
+    const m = {
+      parts: [
+        {
+          id: 'a',
+          shape: 'box' as const,
+          at: [0, 0, 0] as Vec3,
+          size: [100, 50, 10] as Vec3,
+          colour: '#fff',
+        },
+      ],
+    };
+    expect(scaleParts(m, ['a'], [4, 1, 1], [0, 0, 0]).parts[0]!.size).toEqual([256, 50, 10]);
+    const both = scaleParts(m, ['a'], [4, 4, 4], [0, 0, 0]).parts[0]!.size;
+    expect(both[0]).toBeCloseTo(256);
+    expect(both[2]).toBeCloseTo(25.6);
+    // Smaller is free.
+    expect(scaleParts(m, ['a'], [0.5, 1, 1], [0, 0, 0]).parts[0]!.size[0]).toBe(50);
+  });
+
+  it('slides new parts clear of the rest of the model, and leaves them where nothing is', () => {
+    const box = (id: string, at: [number, number, number]) => ({
+      id,
+      shape: 'box' as const,
+      at,
+      size: [20, 10, 5] as [number, number, number],
+      colour: '#fff',
+    });
+    expect(clearSpot({ parts: [box('a', [0, 0, 0]), box('b', [5, 0, 0])] }, ['b'])).toEqual([
+      20, 0, 0,
+    ]);
+    expect(clearSpot({ parts: [box('a', [0, 0, 0]), box('b', [60, 0, 0])] }, ['b'])).toEqual([
+      0, 0, 0,
+    ]);
+    expect(clearSpot({ parts: [box('b', [0, 0, 0])] }, ['b'])).toEqual([0, 0, 0]);
+  });
+
+  it('puts a copy just beside the selection, on the plate where there is room', () => {
+    const one = (at: [number, number, number], size: [number, number, number] = [20, 10, 5]) => ({
+      parts: [{ id: 'a', shape: 'box' as const, at, size, colour: '#fff' }],
+    });
+    // Room to the right.
+    expect(besideOffset(one([0, 0, 0]), ['a'])).toEqual([25, 0, 0]);
+    // At the right edge: to the left.
+    expect(besideOffset(one([115, 0, 0]), ['a'])).toEqual([-25, 0, 0]);
+    // As wide as the plate: behind.
+    expect(besideOffset(one([0, 0, 0], [250, 10, 5]), ['a'])).toEqual([0, 15, 0]);
+    expect(besideOffset(one([0, 0, 0]), [])).toEqual([10, 0, 0]);
     const full: Model = {
       parts: Array.from({ length: MODEL_MAX_PARTS }, (_, i) => box({ id: `p${i}` })),
     };

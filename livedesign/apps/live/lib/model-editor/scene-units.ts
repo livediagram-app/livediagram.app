@@ -1,11 +1,18 @@
-// A built unit as three.js geometry for the model viewport (scene.ts): its triangles sorted by part, and the stripes a
-// hole wears.
+// A built unit as three.js geometry for the model viewport (scene.ts): its triangles sorted by part, the materials a
+// solid and a hole wear, and a hole's edges.
 import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  Color,
+  DoubleSide,
+  EdgesGeometry,
+  LineBasicMaterial,
+  LineSegments,
+  MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
+  type Material,
 } from 'three';
 import type { BuiltUnit } from '@livedesign/model-engine/build';
 
@@ -72,4 +79,61 @@ export function unitGeometry(u: BuiltUnit): { geometry: BufferGeometry; order: s
   g.computeBoundingSphere();
   g.computeBoundingBox();
   return { geometry: g, order };
+}
+
+/** One material a colour, and one for every hole, shared by the units that wear them. */
+export class PartMaterials {
+  private readonly made = new Map<string, Material>();
+
+  solid(colour: string): Material {
+    let m = this.made.get(colour);
+    if (!m) {
+      m = new MeshStandardMaterial({ color: new Color(colour), roughness: 0.55, metalness: 0.02 });
+      this.made.set(colour, m);
+    }
+    return m;
+  }
+
+  hole(): Material {
+    let m = this.made.get('hole');
+    if (!m) {
+      // Dark glass with deep stripes: it reads as empty space, a cut, never a pale solid. Near opaque, and pulled
+      // toward the camera where its faces meet a solid's (a hole flush with a box's top), so the solid's colour
+      // never flickers through it.
+      m = new MeshStandardMaterial({
+        map: stripeTexture(),
+        transparent: true,
+        opacity: 0.82,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+        depthWrite: false,
+        side: DoubleSide,
+        roughness: 1,
+        metalness: 0,
+      });
+      this.made.set('hole', m);
+    }
+    return m;
+  }
+
+  dispose(): void {
+    for (const m of this.made.values()) m.dispose();
+    this.made.clear();
+  }
+}
+
+// One material for every hole's edges.
+let holeEdgeMaterial: LineBasicMaterial | null = null;
+/** A hole's crisp edges (creases of 30° or more), drawn over its stripes. */
+export function holeEdges(geometry: BufferGeometry): LineSegments {
+  holeEdgeMaterial ??= new LineBasicMaterial({
+    color: '#1e293b',
+    transparent: true,
+    opacity: 0.85,
+  });
+  const lines = new LineSegments(new EdgesGeometry(geometry, 30), holeEdgeMaterial);
+  lines.userData.holeEdges = true;
+  lines.raycast = () => {};
+  return lines;
 }

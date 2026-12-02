@@ -39,7 +39,7 @@ describe('ModelTools', () => {
     const { view } = modelView(parts);
     modelUi.select('p1', ['a']);
     inPalette(<ModelTools model={view} />);
-    for (const name of ['Basic', 'Text', 'Symbols', 'Holes', 'Fixings'])
+    for (const name of ['Basic', 'Text', 'Icons', 'Holes', 'Fixings'])
       expect(screen.getByRole('button', { name })).toBeTruthy();
     // Import and Export in their own card left of Share, not in the strip; Move, Turn and Size on the selection bar.
     const files = screen.getByRole('toolbar', { name: 'Model Files' });

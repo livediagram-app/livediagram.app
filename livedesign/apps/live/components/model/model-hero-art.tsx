@@ -1,7 +1,6 @@
 // The model dialogs' hero art (liveworkspace/docs/specs/004-index/dialog-hero-header.md), drawn in the hero header's
 // tokens. 3D Print: the grid of a build plate fading toward the title, and in the bottom right a part on its plate
-// with a nozzle above it laying the next layer, motion allowing. An Icon made 3D: a flat icon tile, a dashed
-// arrow, and the same shape standing up as a solid, floating. The cluster popovers (ModelClusterPopover): the print
+// with a nozzle above it laying the next layer, motion allowing. The cluster popovers (ModelClusterPopover): the print
 // estimate, a stopwatch mark and a spool feeding a layered print, bobbing twice; View, a cube mark and a camera
 // sighting the cube; Snap, a magnet mark and a block landing on a ruler's tick; Ask AI, the sparkle mark and a part on
 // its plate with a sparkle over it, bobbing.
@@ -69,86 +68,6 @@ export const modelPrintHeroArt: HeroArt = {
   ),
   texture: heroTexture('grid'),
   pieces: PRINT_PIECES,
-};
-
-const ICON_PIECES = (
-  <svg
-    {...HERO_SVG}
-    width="96"
-    height="32"
-    viewBox="0 0 96 32"
-    className={HERO_PLACE.bottomRight}
-    data-model-icon-art=""
-  >
-    {/* A flat icon. */}
-    <rect
-      x="6"
-      y="8"
-      width="20"
-      height="20"
-      rx="4"
-      fill="var(--hero-plate)"
-      stroke="var(--hero-line)"
-    />
-    <path
-      d="m11 22 4-5 3 3 4-6"
-      fill="none"
-      stroke="var(--hero-mark)"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    {/* Made 3D. */}
-    <g
-      fill="none"
-      stroke="var(--hero-mark)"
-      strokeWidth="1.25"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M34 18h10" strokeDasharray="2.5 2.5" />
-      <path d="M42.5 15l3.5 3-3.5 3" />
-    </g>
-    <g className={HERO_MOTION.float} strokeLinejoin="round">
-      <path
-        d="M58 25V12l14-5 14 5v13l-14 5Z"
-        fill="var(--hero-plate)"
-        stroke="var(--hero-accent)"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M58 12 72 17l14-5M72 17v13"
-        fill="none"
-        stroke="var(--hero-accent)"
-        strokeWidth="1.5"
-      />
-      <path
-        d="m63 22 4-4 3 2 4-5"
-        fill="none"
-        stroke="var(--hero-mark)"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-      />
-    </g>
-  </svg>
-);
-
-export const modelIconHeroArt: HeroArt = {
-  name: 'model-icon',
-  glyph: (
-    <g
-      fill="none"
-      stroke="var(--hero-accent)"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="3" y="3" width="14" height="14" rx="3" fill="var(--hero-wash)" />
-      <path d="m6.5 13 2.5-3 2 2 2.5-3.5" />
-    </g>
-  ),
-  texture: heroTexture('dots'),
-  pieces: ICON_PIECES,
 };
 
 const STROKE = {
@@ -351,6 +270,34 @@ export const modelPartsHeroArt: HeroArt = {
       <path d="M58 11l8 4 8-4M66 15v9" fill="none" stroke="var(--hero-paper)" strokeWidth="1.25" />
       <ellipse cx="85" cy="12" rx="5" ry="2" fill="var(--hero-wash)" stroke="var(--hero-line)" />
       <path d="M80 12v10a5 2 0 0 0 10 0V12" fill="var(--hero-wash)" stroke="var(--hero-line)" />
+    </svg>
+  ),
+};
+
+// Plates: a stack of build plates mark, and three plates side by side, a part on two of them, the middle one lit.
+export const modelPlatesHeroArt: HeroArt = {
+  name: 'model-plates',
+  glyph: (
+    <g {...STROKE}>
+      <path d="M3 13 10 16l7-3M3 9.5 10 12.5l7-3M10 4 3 7l7 3 7-3Z" />
+    </g>
+  ),
+  texture: heroTexture('grid', { fade: true }),
+  pieces: (
+    <svg
+      {...HERO_SVG}
+      width="96"
+      height="30"
+      viewBox="0 0 96 30"
+      className={HERO_PLACE.bottomRight}
+    >
+      <rect x="4" y="18" width="26" height="8" rx="1.5" fill="none" stroke="var(--hero-line)" />
+      <rect x="35" y="18" width="26" height="8" rx="1.5" fill="var(--hero-mark)" opacity="0.35" />
+      <rect x="66" y="18" width="26" height="8" rx="1.5" fill="none" stroke="var(--hero-line)" />
+      <rect x="11" y="10" width="10" height="8" rx="1" fill="none" stroke="var(--hero-line)" />
+      <g className={HERO_MOTION.float}>
+        <rect x="42" y="7" width="12" height="11" rx="1.5" fill="var(--hero-mark)" />
+      </g>
     </svg>
   ),
 };

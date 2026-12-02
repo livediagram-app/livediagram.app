@@ -5,21 +5,15 @@
 import {
   AmbientLight,
   CanvasTexture,
-  Color,
   DirectionalLight,
-  DoubleSide,
-  EdgesGeometry,
-  type BufferGeometry,
   Euler,
   Group,
   HemisphereLight,
-  LineBasicMaterial,
   LineSegments,
   MOUSE,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   Object3D,
   PCFSoftShadowMap,
   PerspectiveCamera,
@@ -42,14 +36,16 @@ import { BRAND, drawPlate, plateKeyOf } from './scene-plate';
 import {
   boundsOnScreen,
   CameraRig,
+  growBox,
+  spanOnScreen,
   toScreen,
   viewAim,
   type CameraPose,
   type ScreenBox,
 } from './scene-camera';
-import { styleGizmo } from './scene-gizmo';
+import { followGrip, handleAt, styleGizmo } from './scene-gizmo';
 import { SelectionMarks } from './scene-glow';
-import { stripeTexture, unitGeometry } from './scene-units';
+import { holeEdges, PartMaterials, unitGeometry } from './scene-units';
 
 /** What the viewport asks of the editor. */
 export type SceneHost = {
@@ -85,6 +81,9 @@ type UnitView = {
   ids: string[];
 };
 
+// How long a finished gesture's units are held for its rebuild before going back (an edit that changed nothing).
+const HOLD_MS = 600;
+
 export class ModelScene {
   readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
@@ -109,7 +108,10 @@ export class ModelScene {
   private mode: GizmoMode = 'move';
   private readonly host: SceneHost;
   private readonly input: HTMLElement;
-  private gizmoStart: { matrix: Matrix4; position: Vector3 } | null = null;
+  private gizmoStart: { matrix: Matrix4; position: Vector3; size: Vector3; bottom: number } | null =
+    null;
+  // Shift held at the pointer's last move: a size drag keeps proportions.
+  private shiftHeld = false;
   private gizmoDragging = false;
   private drag: {
     pointerId: number;
@@ -133,7 +135,7 @@ export class ModelScene {
   private plateButton: Mesh<PlaneGeometry, MeshBasicMaterial> | null = null;
   private plateButtonLooks: [CanvasTexture, CanvasTexture] | null = null;
   private plateButtonHover = false;
-  private readonly materials = new Map<string, Material>();
+  private readonly materials = new PartMaterials();
   // The selection's glow and outline on each unit it takes.
   private readonly marks = new SelectionMarks(
     BRAND,
@@ -198,9 +200,12 @@ export class ModelScene {
     });
     this.gizmo.addEventListener('mouseDown', () => {
       this.pivot.updateMatrix();
+      const b = this.selectedBounds();
       this.gizmoStart = {
         matrix: this.pivot.matrix.clone(),
         position: this.pivot.position.clone(),
+        size: b ? b.max.clone().sub(b.min) : new Vector3(1, 1, 1),
+        bottom: b ? b.min.z : 0,
       };
     });
     this.gizmo.addEventListener('objectChange', () => this.followGizmo());
@@ -227,11 +232,19 @@ export class ModelScene {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    // The first view fits the screen it lands on (a phone's tall one), until someone moves it.
+    if (this.rig.untouched) this.view('home', false);
     this.render();
   }
 
   /** The model as built, its selection outlined and the gizmo on it. */
   setModel(model: Model, builder: ModelBuilder): void {
+    // A finished gesture's units were held where it left them for this rebuild: it draws them there now.
+    if (this.holding) {
+      clearTimeout(this.holding);
+      this.holding = 0;
+      this.resetUnits();
+    }
     this.model = model;
     const built = builder.build(model);
     this.built = built;
@@ -269,6 +282,25 @@ export class ModelScene {
     }
     this.drawPlate();
     this.setSelection(this.selection);
+    // A gesture under way carries on over the rebuilt units (their meshes are new).
+    if (this.gizmoStart) this.followGizmo();
+    else if (this.drag?.moved)
+      for (const v of this.selectedViews()) v.mesh.position.copy(this.drag.delta);
+  }
+
+  // A finished gesture's edit is drawn by its rebuild a render later: until it arrives the units and the handles stay
+  // where the gesture left them, rather than snapping back for a frame and jumping on. An edit that makes no change
+  // (refused, or locked) brings no rebuild: after a moment they go back.
+  private holding: ReturnType<typeof setTimeout> | 0 = 0;
+  private holdUntilRebuild(): void {
+    if (this.holding) clearTimeout(this.holding);
+    this.holding = setTimeout(() => {
+      this.holding = 0;
+      if (this.disposed) return;
+      this.resetUnits();
+      this.placeGizmo();
+      this.render();
+    }, HOLD_MS);
   }
 
   private idsOf(unit: BuiltUnit): string[] {
@@ -278,36 +310,8 @@ export class ModelScene {
   }
 
   private materialFor(unit: BuiltUnit, partId: string): Material {
-    if (unit.hole) {
-      const key = 'hole';
-      let m = this.materials.get(key);
-      if (!m) {
-        // Dark glass with deep stripes: it reads as empty space, a cut, never a pale solid. Near opaque, and pulled
-        // toward the camera where its faces meet a solid's (a hole flush with a box's top), so the solid's colour
-        // never flickers through it.
-        m = new MeshStandardMaterial({
-          map: stripeTexture(),
-          transparent: true,
-          opacity: 0.82,
-          polygonOffset: true,
-          polygonOffsetFactor: -2,
-          polygonOffsetUnits: -2,
-          depthWrite: false,
-          side: DoubleSide,
-          roughness: 1,
-          metalness: 0,
-        });
-        this.materials.set(key, m);
-      }
-      return m;
-    }
-    const colour = this.model.parts.find((p) => p.id === partId)?.colour ?? '#9ca3af';
-    let m = this.materials.get(colour);
-    if (!m) {
-      m = new MeshStandardMaterial({ color: new Color(colour), roughness: 0.55, metalness: 0.02 });
-      this.materials.set(colour, m);
-    }
-    return m;
+    if (unit.hole) return this.materials.hole();
+    return this.materials.solid(this.model.parts.find((p) => p.id === partId)?.colour ?? '#9ca3af');
   }
 
   private dropUnit(view: UnitView): void {
@@ -362,6 +366,9 @@ export class ModelScene {
   }
 
   private placeGizmo(): void {
+    // Mid-gesture the handles stay in the hand: re-placing them would snap the pivot back under the pointer (a peer's
+    // change or a rebuild arriving while a part is dragged by its handles).
+    if (this.gizmoStart) return;
     const b = this.selectedBounds();
     // A locked part has no handles: nothing moves it (docs/specs/032-model/model-pages.md "Locking").
     if (!b || !this.host.canEdit() || this.lockedIn([...this.selection])) {
@@ -391,6 +398,8 @@ export class ModelScene {
   // The gesture so far drawn on the selected units, without a rebuild.
   private followGizmo(): void {
     if (!this.gizmoStart) return;
+    const opts = { snap: this.host.snap(), shift: this.shiftHeld, plate: plateOf(this.model) };
+    followGrip(this.gizmo, this.pivot, this.mode, this.gizmoStart, opts);
     this.pivot.updateMatrix();
     const d = this.pivot.matrix.clone().multiply(this.gizmoStart.matrix.clone().invert());
     for (const v of this.selectedViews()) {
@@ -429,8 +438,7 @@ export class ModelScene {
         this.host.sized([Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)], pivot);
     }
     // The edit's rebuild draws the result; until then the units stay where the gesture left them.
-    this.resetUnits();
-    this.placeGizmo();
+    this.holdUntilRebuild();
     this.render();
   }
 
@@ -477,8 +485,10 @@ export class ModelScene {
 
   private readonly onDown = (e: PointerEvent): void => {
     if (e.button !== 0) return;
-    // The gizmo's handle under the pointer is the gizmo's.
-    if (this.gizmo.axis !== null && this.gizmo.object) return;
+    // The gizmo's handle under the pointer is the gizmo's (looked up now: scene-gizmo.ts handleAt), but for Shift with
+    // the Move or Turn handles: that picks the part under them (Shift on a size handle keeps proportions).
+    const shiftPick = e.shiftKey && this.mode !== 'size';
+    if (!shiftPick && handleAt(this.gizmo, this.ndc(e), e.button)) return;
     // The plate's button: a click opens its menu, and the press never turns the camera.
     if (this.overPlateButton(e)) {
       this.press = { x: e.clientX, y: e.clientY, ids: null, add: false, plate: true };
@@ -502,8 +512,10 @@ export class ModelScene {
     if (!h) return;
     if (!add && !selected) this.host.pick(h.view.ids, false);
     if (add || !this.host.canEdit() || this.lockedIn(h.view.ids)) {
-      // Shift picks on release; nobody's drag turns the camera, and a locked part does not move.
+      // Shift picks on release (the handles never take the press); nobody's drag turns the camera, and a locked part
+      // does not move.
       this.controls.enabled = false;
+      if (add) e.stopImmediatePropagation();
       return;
     }
     this.controls.enabled = false;
@@ -521,6 +533,7 @@ export class ModelScene {
   };
 
   private readonly onMove = (e: PointerEvent): void => {
+    this.shiftHeld = e.shiftKey;
     const d = this.drag;
     if (!d && e.buttons === 0) this.hoverPlateButton(this.overPlateButton(e));
     if (!d || e.pointerId !== d.pointerId) return;
@@ -548,10 +561,15 @@ export class ModelScene {
     this.controls.enabled = true;
     if (d && e.pointerId === d.pointerId) {
       this.drag = null;
-      if (d.moved && d.delta.lengthSq() > 0) this.host.moved([d.delta.x, d.delta.y, 0]);
-      else if (!d.moved) this.clickThrough(press);
-      this.resetUnits();
-      this.placeGizmo();
+      if (d.moved && d.delta.lengthSq() > 0) {
+        // Held where it was dropped until the move's rebuild draws it there.
+        this.host.moved([d.delta.x, d.delta.y, 0]);
+        this.holdUntilRebuild();
+      } else {
+        if (!d.moved) this.clickThrough(press);
+        this.resetUnits();
+        this.placeGizmo();
+      }
       this.render();
       return;
     }
@@ -620,7 +638,8 @@ export class ModelScene {
   /** Moves the camera to a view (Fit: around the selection, else the whole model). */
   view(name: CameraView, draw = true): void {
     const bounds = name === 'fit' ? (this.selectedBounds() ?? this.allBounds()) : null;
-    const { to, target, dist } = viewAim(name, plateOf(this.model), bounds, this.camera.fov);
+    const { fov, aspect } = this.camera;
+    const { to, target, dist } = viewAim(name, plateOf(this.model), bounds, fov, aspect);
     this.rig.go(to, target, dist, draw);
   }
 
@@ -659,14 +678,13 @@ export class ModelScene {
   plateSpot(): { x: number; y: number; size: number } | null {
     const el = this.renderer.domElement;
     const slot = (plateOf(this.model).width / 36) * 1.4;
-    const a = toScreen(this.plateSlot, this.camera, el.clientWidth, el.clientHeight);
-    const b = toScreen(
-      this.plateSlot.clone().add(new Vector3(slot, 0, 0)),
+    return spanOnScreen(
+      this.plateSlot,
+      new Vector3(slot, 0, 0),
       this.camera,
       el.clientWidth,
       el.clientHeight,
     );
-    return a && b ? { x: a[0], y: a[1], size: Math.hypot(b[0] - a[0], b[1] - a[1]) } : null;
   }
 
   selectionBox(): ScreenBox | null {
@@ -683,14 +701,7 @@ export class ModelScene {
       box && this.gizmo.object
         ? toScreen(this.pivot.position, this.camera, el.clientWidth, h)
         : null;
-    if (box && p) {
-      const r = 0.15 * this.gizmo.size * h;
-      box.left = Math.min(box.left, p[0] - r);
-      box.right = Math.max(box.right, p[0] + r);
-      box.top = Math.min(box.top, p[1] - r);
-      box.bottom = Math.max(box.bottom, p[1] + r);
-    }
-    return box;
+    return box && p ? growBox(box, p, 0.15 * this.gizmo.size * h) : box;
   }
 
   /** The view as a picture now (the page's preview when it leaves focus). */
@@ -718,15 +729,19 @@ export class ModelScene {
       : null;
   }
 
-  /** The view as a picture without the selection's outline or the gizmo (the page's preview). */
+  /** The view as a picture without the selection's outline, glow or handles (the page's preview). They are hidden
+   *  for the one frame, never detached: a gesture under way carries on, and the selection does not flare again. */
   stillNow(): string {
-    const sel = this.selection;
-    const attached = this.gizmo.object;
-    this.setSelection([]);
-    this.gizmo.detach();
+    const hidden = [
+      this.gizmo.getHelper(),
+      ...[...this.units.values()].flatMap((v) => [v.glow, v.outline]),
+    ]
+      .filter((m) => !!m)
+      .map((m) => [m, m.visible] as const);
+    for (const [m] of hidden) m.visible = false;
     const url = this.snapshot();
-    this.setSelection(sel);
-    if (attached) this.placeGizmo();
+    for (const [m, shown] of hidden) m.visible = shown;
+    this.render();
     return url;
   }
 
@@ -753,6 +768,7 @@ export class ModelScene {
     this.disposed = true;
     if (this.frame) cancelAnimationFrame(this.frame);
     this.marks.dispose();
+    if (this.holding) clearTimeout(this.holding);
     this.rig.stop();
     this.input.removeEventListener('mousedown', this.onMiddle);
     this.input.removeEventListener('dblclick', this.onDouble);
@@ -765,24 +781,7 @@ export class ModelScene {
     this.controls.dispose();
     this.plateButtonLooks?.forEach((t) => t.dispose());
     for (const v of [...this.units.values()]) this.dropUnit(v);
-    for (const m of this.materials.values()) m.dispose();
+    this.materials.dispose();
     this.renderer.dispose();
   }
-}
-
-/** Where the camera stands and what it looks at. */
-
-// One material for every hole's edges.
-let holeEdgeMaterial: LineBasicMaterial | null = null;
-/** A hole's crisp edges (creases of 30° or more), drawn over its stripes. */
-function holeEdges(geometry: BufferGeometry): LineSegments {
-  holeEdgeMaterial ??= new LineBasicMaterial({
-    color: '#1e293b',
-    transparent: true,
-    opacity: 0.85,
-  });
-  const lines = new LineSegments(new EdgesGeometry(geometry, 30), holeEdgeMaterial);
-  lines.userData.holeEdges = true;
-  lines.raycast = () => {};
-  return lines;
 }

@@ -91,7 +91,8 @@ A model tab is its one model, as a 3D app opens one file:
 The view shows the model in 3D: the plate as its build sheet (the surface's own colour, a textured sheet speckled, a
 line every 10 mm and a stronger one every 50 mm, its edge outlined, its front edge marked), its name, surface and size
 printed flat in its front-left corner as a slicer labels its plate ("Bambu Lab A1, P1, P2S, X1 · Textured PEI Plate ·
-256 x 256 mm"), the parts lit softly from above with a shadow on the plate, and a small axis compass in the corner (X
+256 x 256 mm · 1 square = 1 cm", the grid's fine lines 1 cm apart and its bold ones 5 cm, so how big a part is
+reads off the squares), the parts lit softly from above with a shadow on the plate, and a small axis compass in the corner (X
 red, Y green, Z blue). The label never flickers as the camera moves: it is drawn over the plate and its shadow.
 
 ### The build plate
@@ -123,10 +124,20 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
 | Press empty space without dragging          | Clears the selection.                                                                              |
 
 - **The gizmo** sits on the selection in one of three modes, chosen in the 3D tools or by key: **Move** (W: arrows
-  on X, Y and Z, the Z arrow lifting the part off the plate), **Turn** (E: a ring on each axis, by 15° while snap is
-  on, by 1° while it is off) and **Size** (R: a handle on each axis; Shift keeps proportions). Each drag is one edit
-  (one undo step).
-- **Views**: **Home** (from the front right, above, fitting the plate), **Top**, **Front**, **Right** and **Frame
+  on X, Y and Z, the Z arrow lifting the part off the plate, its bottom (not its middle) landing on the snap, so a part of
+  any height lines up with the grid, and within 2 mm of the plate landing on it; a tile for each pair of axes; the ball in the middle
+  slides the part over the plate as dragging the part does, never lifting or sinking it), **Turn** (E: a ring on each
+  axis and nothing else, so a turn is always about one axis, by 15° while snap is on, by 1° while it is off) and
+  **Size** (R: a handle on each axis; Shift keeps proportions; the selection grows no wider or deeper than the
+  plate, which the Part panel's sizes and the agents' keep to as well, as it would not print). Each drag is one edit (one undo step).
+- **The gizmo stays on the part** through a drag whatever else happens meanwhile (a peer's change, the page's preview
+  being taken). Which handle a press takes is decided at the press, so a touch or a press after the view moved grabs
+  the handle under it, not the one last hovered; each handle is grabbed where it is drawn (the middle ball and cube no
+  wider than they look, so an arrow's root takes its arrow). Shift with a press on a part under the Move or Turn
+  handles adds that part to the selection rather than grabbing a handle. Released, the part and its handles stay where they were let go until
+  the edit's rebuild draws them there, never springing back for a frame.
+- **Views**: **Home** (from the front right, above, fitting the plate on any screen, a phone's tall one too; the
+  first view is fitted again as the viewport takes its size, until someone moves it), **Top**, **Front**, **Right** and **Frame
   Selection** (F), in the **View** menu beside the zoom cluster (in the place the theme button takes on other tabs).
   The four views are tiles two by two, each a small cube with the side that view faces lit in the brand colour (all
   three for Home) and an arrow where the camera looks from, its name and a line under it; Frame Selection is a wide
@@ -139,6 +150,7 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   setting of the view rather than something to add, so it is not in the palette; an Editor's alone (a Participant or
   a Viewer moves nothing).
 - **Double-click** a text part (or its group) to type its words ("The Part panel").
+- **Escape** closes an open palette tray first; with none open, it clears the selection.
 - The camera, the selection, the gizmo mode and the snap are each person's own and never synced. Each model page keeps
   where its camera was while the design is open: leaving a page and coming back (or a dialog over it) finds the view
   as it was; a page opened for the first time starts at Home.
@@ -152,18 +164,16 @@ to add, and Export stays in its card. For someone who may edit it:
 - **The part categories**, on the shared category bar, as livediagram's palette: hovering a category opens its
   flyout under it (a click too, and the arrow keys), and a tile is clicked to add its part in the middle of the view,
   or dragged onto the plate to add it where it is dropped. Each lands on the plate, or on top of the highest solid
-  already under its footprint, solid, in the next colour of the model palette, and selected.
-  - **Basic** (a grid): **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**, **Wedge**, **Torus**, **Tube**,
-    **Rounded** (a box with 3 mm corners), **Triangle**, **Hexagon**, **Dome** (a half sphere) and **Base Plate** (60 x
-    60 x 2 mm).
+  already under its footprint, solid, in the next colour of the model palette, and selected. Adding one closes the
+  flyout, so the part and its handles show (on a phone the flyout covers the plate).
+  - **Basic** (a grid, under subheadings): Solids: **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**,
+    **Wedge**, **Torus**, **Tube**, **Rounded** (a box with 3 mm corners), **Triangle**, **Hexagon**, **Dome** (a half
+    sphere) and **Base Plate** (60 x 60 x 2 mm); Flat Shapes, each an extrusion 5 mm high: **Disc**, **Diamond**,
+    **Pentagon**, **Octagon**, **Star**, **Heart** and **Gear** (with its bore open).
   - **Text**: **Text**, **Number**, **Initials** and **Name Tag** (a rounded plate with words on it, grouped).
-  - **Symbols** (a grid, under subheadings), each an extrusion 5 mm high:
-    - Shapes: **Circle**, **Triangle**, **Diamond**, **Pentagon**, **Hexagon**, **Octagon**, **Star**, **Heart**.
-    - Signs: **Arrow**, **Arrow Up**, **Both Ways**, **Chevron**, **Plus**, **Minus**, **Cross**, **Check**,
-      **Exclamation**.
-    - Nature: **Sun**, **Moon**, **Cloud**, **Bolt**, **Drop**, **Leaf**, **Flower**, **Paw**.
-    - Things: **House**, **Crown**, **Shield**, **Note**, **Gear** (with its bore open) and **Icon…** (a centred modal
-      to search the icon library and pick one).
+  - **Icons**: livediagram's Icons category, the same groups (Tech, People, Arrows, Nature & Weather...) and search
+    over the one line-art icon library (no stickers: a colour emoji has no outline to stand up). A pick adds the icon
+    traced to its outline, 40 mm across and 5 mm high, named for it, and closes the flyout.
   - **Holes**, each a hole placed on the plate (move it into a solid and group them), under subheadings:
     - Shapes: **Round**, **Square**, **Slot**, **Hexagon**, **Triangle** and **Cone** (12 narrowing to 4 mm).
     - Screws and Nuts: **Screw Hole** (M3, 3.4 mm through, countersunk at the top), **M4 Screw Hole**,
@@ -175,14 +185,37 @@ to add, and Export stays in its card. For someone who may edit it:
     - Hanging: **Keyring Loop**, **Hanging Loop**, **Wall Hook** and **Hanger Tab** (a tab with a 5 mm hole).
     - Joining: **Peg** (5 mm), **Socket** (takes the peg) and **Hinge Knuckle** (a lying tube for a 3 mm pin).
     - Mounting: **Standoff** (8 mm), **Tall Standoff** (15 mm), **Screw Tab** (M3), **L Bracket** and **Foot**.
-  - **Objects**, ready-made things to print as they are or start from, each one group in one colour (its holes
-    striped), boxes hollow by their **Wall** (2 mm):
-    - Storage: **Open Box** (60 x 40 x 30 mm), **Lidded Box** (the box, and beside it a lid whose lip drops in with
-      0.2 mm to spare), **Divided Tray** (80 x 60 mm, four compartments), **Parts Bin** (a low front to reach in) and
-      **Drawer** (80 x 100 mm, a pull on its front).
-    - Making: **Project Box** (an enclosure with four posts for M2.5 screws and a cable slot), **Pegboard Panel**
-      (100 mm square, 5 mm holes 20 mm apart) and **Cable Grommet** (30 mm, with a flange).
-    - Home: **Plant Pot** (70 mm, a drain hole) and **Soap Dish** (100 x 70 mm, slots to drain).
+  - After a spacer, the ready-made things to print as they are or start from, a category each, each one group in one
+    colour (its holes striped; words on it in white, a text part to double-click and retype), boxes hollow by their
+    **Wall** (2 mm):
+    - **Storage**: **Open Box** (60 x 40 x 30 mm), **Lidded Box** (the box, and beside it a lid whose lip drops in with
+      0.2 mm to spare), **Divided Tray** (80 x 60 mm, four compartments), **Parts Bin** (a low front to reach in),
+      **Drawer** (80 x 100 mm, a pull on its front), **Small Box** (40 mm), **Battery Holder** (twelve AA standing) and
+      **SD Card Holder** (six slots).
+    - **Desk**: **Pen Cup** (70 mm, 90 tall), **Hex Pen Cup**, **Phone Stand** (a ramp and a lip), **Card Holder** and
+      **Cable Organiser** (four channels).
+    - **Home**: **Plant Pot** (70 mm, a drain hole), **Soap Dish** (100 x 70 mm, slots to drain), **Door Stop** (a 120
+      mm wedge), **Napkin Ring**, **Tea Light Holder** (for a 40 mm tea light) and **Plant Label** (a stake, its name on
+      top).
+    - **Making**: **Project Box** (an enclosure with four posts for M2.5 screws and a cable slot), **Cable Grommet** (30
+      mm, with a flange), **Knob** (30 mm, a 6 mm bore), **Spacer** (10 mm, for M3) and **Washer** (for M6).
+    - **Pegboard**: **Pegboard Panel** (100 mm square) and **Large Pegboard** (160 mm), 5 mm holes 20 mm apart; and
+      what pegs into them, each with 4.6 mm pegs 6 mm long on the 20 mm grid, the top ones with a lip that hooks behind
+      the panel: **Peg Hook** (40 mm), **Long Hook** (80 mm), **Double Hook**, **Tool Ring** (20 mm), **Shelf** (80 x 50
+      mm, a lip), **Screwdriver Rack** (five 9 mm holes), **Pegboard Bin** (60 x 40 mm), **Peg Mount** (a 40 mm plate
+      with four pegs to build on) and **Wall Spacer** (10 mm off the wall, M4). The hooks lie on their side and the
+      shelves and bins stand on their base with their back to the board, as each prints best.
+    - **Badges**: **Key Fob** (50 x 28 mm, a ring hole), **Pin Badge** (38 mm, a rim), **Name Badge** (75 x 30 mm),
+      **Round Coaster** and **Square Coaster** (95 mm, a rim), **Dog Tag**, **Luggage Tag** (a strap slot), **Bookmark**
+      (150 x 40 mm, 1.6 thick) and **Medal** (60 mm, a ribbon loop). A badge has a slot under it for a glued pin back.
+    - **Play**: **Dice** (16 mm, its pips dimpled in), **Spinning Top** (printed point up), **Pawn**, **Noughts and
+      Crosses** (a 90 mm board, an X and an O) and **Token** (30 mm).
+  - The strip shows every category, by name while there is room and as glyphs alone where there is not; only when even
+    the glyphs do not fit do the categories past the second fold behind **More**.
+- **Search** (S), at the strip's end, finds 3D parts alone: every tile above by its name, its description and its
+  category, as cards, then under **Icons** the first 15 icons it matches (a pick adds it as Icons does); before
+  anything is typed it lists the tiles, by category. A tile from it adds its part as the flyout's do, and closes it. The board's element types, which a model never takes, are not offered.
+- **No Library**: the Library's button (images and saved elements for the board) is not on the strip of a model tab.
 
 **Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print
 export, "Exports" below) stand in a card of their own in the top-right corner's row, left of Share and the account
@@ -212,19 +245,22 @@ the camera, and gone while a part is dragged or turned, and for anyone who may n
 
 Left to right: **Duplicate** and **Group** or **Ungroup** (glyphs alone), a divider, the **Handles** dropdown (the handles on
 the selection: one button showing the handles in use, its glyph and name, with a caret; it opens a menu of **Move** (W),
-**Turn** (E) and **Size** (R), the one in use ticked; W, E and R still switch at once), a divider, the tools named in a short word beside their glyphs, a
-divider, **Delete** (a glyph alone).
+**Turn** (E) and **Size** (R), the one in use ticked; W, E and R still switch at once), a divider, **Drop** named beside
+its glyph, the **⋯** menu, a divider, **Lock** and **Delete** (glyphs alone).
 
-- **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right).
+- **Duplicate** (Cmd/Ctrl+D; the copy just beside the original, 5 mm clear of it: to the right where the plate has
+  room, else the left, behind or in front).
 - **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
 - **Solid** and **Hole** are not on the bar: they are in the Part panel (the Quick Style sidebar)'s Kind; H still
   toggles.
-- **Mirror** (M, then the axis), **Align** (L): a 3x3 grid, as text alignment's, the plate seen from above (back at
+- **The ⋯ menu** (More Tools): **Mirror** and **Align**, each a full-width row with its glyph, a line and its key.
+  A row opens its choices in the same menu, under a row back to the list; M and L open the menu straight at theirs.
+  **Mirror** (M, then the axis): X, Y or Z. **Align** (L): a 3x3 grid, as text alignment's, the plate seen from above (back at
   the top, front at the foot, left to right): a cell lines the selection up on X and Y at once (Back Left, Centre, Front
   Right...), its dot showing where; under it, for two or more, **Bottom**, **Middle** and **Top** on Z (Bottom meets the lowest bottom among them, which
   may be in the air; Drop is onto the plate). Against the selection's bounds; one part or group alone lines up with the
   plate instead, with no Z row; the menu's first line says which.
-  **Drop** (Drop to Plate, D), then **Delete** (Delete, Backspace).
+- **Drop** (Drop to Plate, D), and **Delete** (Delete, Backspace).
 
 Arrow keys nudge the selection by the snap (1 mm while it is off), Shift by ten times; Cmd/Ctrl+Up and Down lift and
 lower it. Cmd/Ctrl+A selects every part; Escape clears the selection. Each key is the model page's while it is in
@@ -251,7 +287,9 @@ lands on the plate. Each file:
   it cannot be printed or cut. Repair it in your slicer (Bambu Studio and PrusaSlicer both offer Fix Model), then import
   it again."). It comes in at its own size in millimetres (a 3MF's stated unit honoured; a model under 2 mm across read
   as metres, as an OBJ from an app working in metres would be; one past 1000 mm scaled down to fit), named after its
-  file. A 3MF with several objects on its plate brings each as its own part, where the file put them, grouped. An
+  file. A 3MF with several objects on its plate brings each as its own part, where the file put them, grouped. From
+  the picker it lands where the camera looks, or, where that would put it on or in what is already there, just
+  beside the rest of the model (5 mm clear, as a slicer places a second object); dropped on the view, where it lands. An
   imported model is a part like any other: moved, turned, sized, coloured, made a hole, grouped and cut, exported, and
   drawn in the sketch as a block of its bounds.
 - **A drawing** (SVG, PNG, JPEG, WebP) becomes an extrusion 5 mm high, its longer side 40 mm, as a pasted drawing:
@@ -297,7 +335,9 @@ scrolling inside it; closed with its ×, or by clearing the selection. On a phon
 sets each):
 
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
-  characters, set on Enter or leaving the field. Enter and a double-click on the part focus the field
+  characters, the model following as they are typed (a moment after each pause), the whole run one step to undo,
+  closed on Enter or leaving the field; the letters drawn in once the font is in are part of that step, never one of
+  their own. Enter and a double-click on the part focus the field
   with its words selected.
 - **Name** (at most 60 characters; absent shows the shape's name).
 - **Solid / Hole**.
@@ -381,10 +421,55 @@ holding k colours changes k - 1 times, once more when it cannot start in the las
 cut. A 20 mm cube reads about 4 g and a quarter of an hour. Measured: 5 ms for
 69,000 triangles; the build it reads is the one the view already made (cached).
 
+## Watch It Built
+
+livediagram's Watch It Built ([watch-it-built.md](../../../../livediagram/docs/specs/007-editor/watch-it-built.md)),
+on a model page: short replays in which a cursor named **Example**, drawn as a collaborator's, does the key things with
+the real 3D chrome while a person watches.
+
+- **Where.** On a model page an Editor can change (not locked, read-only or embedded), the footer's Get Started button
+  offers **Watch It Built** until every topic is taken; the record is the synced 3D Model one, so **Settings › Tours ›
+  3D Model Tour** offers it again. A press opens **Get Started** with the topics, each with its length and a Done tick
+  once taken (kept in the browser).
+- **The topics.** **The Basics** (Add a Box, Size it in the Part panel, Colour it, a Round Hole grouped to cut through
+  it, Look from the Top and back Home); **Make a Keyring** (a Key Fob from Badges, where its words are typed, Export);
+  **Icons in 3D** (Icons searched for a rocket, picked, then Import for a logo on a see-through background); **Plates**
+  (a Box on Plate 1, Add Plate and a Cylinder on it, back to Plate 1, Export's Every Plate).
+- **The replay** runs on a copy of the model, starting from an empty plate: Example glides to each control and presses
+  it (a ring as it lands), and the model page shows the copy. Nothing is committed, synced, saved or put in history;
+  ending it puts the design's model, the plate in view and the selection back as they were. A shield holds the page
+  while it plays.
+- **The player**, low over the view above the dock: Example's line for the chapter, Pause and Play, the chapters (a
+  press replays from that chapter's start), **Your Turn** (ends it and comes back to Get Started) and, once done,
+  **More Topics**. Escape ends it. Under reduced motion the cursor jumps and the waits are short.
+
+## Plates
+
+A model prints on one plate or several (at most 9), so a model too big or too many-coloured for one print splits into
+prints of its own. Each part is on one plate (`plate`, 2 up; absent is the first), the model counting its plates
+(`plates`; absent is one, and never fewer than the last plate a part is on).
+
+- **One plate in view.** The view shows the plate in view and its parts alone, each person's own choice (never
+  synced; a plate removed by someone else shows the last one). Every tool acts on that plate as if it were the whole
+  model: adding a part puts it there, it lands on what is on that plate, Select All, Align, Duplicate's spot, the
+  Parts list, the print estimate and Ask AI all see that plate's parts and no other's. Undo and Redo take back
+  whatever plate an edit was on.
+- **The Plates button**, first in the bottom-right cluster (before Parts), names the plate in view (`2/3` with
+  several, `Plate` with one) and opens the plates above it: each plate a full-width row with its parts counted,
+  the one in view ticked, a press showing it. For an Editor, **Add Plate** (an empty plate after the last, shown at
+  once), **Move Selected Parts** (a row for each other plate: the selection, whole groups, moves there standing as it
+  stood, and that plate shows) and **Remove Plate n** (the plate in view, only once it is empty: "Move or delete its
+  parts first"; the plates after it move up one). A Viewer or Participant sees the button only when there are several
+  plates, to look at each.
+- **Exports** offer the plate in view, every plate (a file each), or the selected parts ("Exports" below).
+- Agents see every plate's parts, each with its plate; an agent's edit keeps a part's plate.
+
 ## Exports
 
 - **3D Print** (the Export dialog's card, while the tab has a model page; and the Export button in the 3D tools):
-  which model page, then **Format**: **3MF** (the default: one object per group or lone solid, in millimetres, its
+  which model page, then what of it (**Export**, shown when there is a choice): **The Model** (one plate) or **This
+  Plate** and **Every Plate** (several: a file for each plate with parts, named `… - Plate 2.3mf`), and **Selected
+  Parts** while parts are selected (their groups whole, `… - Selection`); then **Format**: **3MF** (the default: one object per group or lone solid, in millimetres, its
   colours as one colour group, so Bambu Studio opens its colour import and matches each colour to a filament; the
   colours named in the file's description) or **STL** (binary, the
   whole model as one mesh, no colour). Holes alone are left out. The file is named
@@ -449,7 +534,7 @@ model track existed is still offered it.
 ## Telemetry
 
 `Tab · Changed ·` `ModelPageAdded`, `PageKindModel` (the first page's choice), `ModelPasted`; `Element · Used ·`
-`Model<Shape>` once a shape is added (`ModelBox`, `ModelText`, `ModelIcon`...) and `Model<Label>` for a Symbols, Holes or Fixings tile (`ModelKeyhole`), the edits `ModelTurn`, `ModelSize`, `ModelDrop`, `ModelDuplicate`, `ModelDelete`, `ModelOptimise`, `ModelGroup`, `ModelUngroup`,
+`Model<Shape>` once a shape is added (`ModelBox`, `ModelText`, `ModelIcon`...) and `Model<Label>` for a flat shape, Holes or Fixings tile (`ModelKeyhole`), the edits `ModelTurn`, `ModelSize`, `ModelDrop`, `ModelDuplicate`, `ModelDelete`, `ModelOptimise`, `ModelGroup`, `ModelUngroup`,
 `ModelHole`, `ModelMirror`, `ModelAlign`, `ModelImport`, `ModelPlate`, `ModelSurface`, `ModelColour`; `Document · Exported · Model3mf`, `ModelStl`. Never a size, a name or text.
 
 ## Non-goals

@@ -208,14 +208,15 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
   const swipe = phoneRow;
   // The Library's button (libraries.md). On a phone it ends the category row and swipes with it, rather than taking
   // room beside Search for good.
-  const libraryButton = libraryTab ? (
-    <ToolbarLibraryButton
-      open={library.open}
-      onToggle={toggleLibrary}
-      icon={libraryTab.icon}
-      description={libraryTab.description}
-    />
-  ) : null;
+  const libraryButton =
+    libraryTab && props.photoTools?.library !== false ? (
+      <ToolbarLibraryButton
+        open={library.open}
+        onToggle={toggleLibrary}
+        icon={libraryTab.icon}
+        description={libraryTab.description}
+      />
+    ) : null;
   const libraryInBar = swipe && categoryBar && !photoInPlace;
   const tileLimit = swipe ? Infinity : stripLimit;
   const categoryTiles = category?.tiles;
@@ -540,7 +541,11 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                     <>
                       {libraryInBar ? null : libraryButton}
                       <div ref={searchButtonRef} className="flex">
-                        <ToolbarSearchButton open={search.open} onToggle={toggleSearch} />
+                        <ToolbarSearchButton
+                          open={search.open}
+                          onToggle={toggleSearch}
+                          label={photoInPlace ? props.photoTools?.searchLabel : undefined}
+                        />
                       </div>
                     </>
                   )}
@@ -588,15 +593,19 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                 right={search.right}
                 isMobile={isMobile}
                 scale={scale}
-                label="Search Elements"
+                label={(photoInPlace && props.photoTools?.searchLabel) || 'Search Elements'}
                 dataAttr="data-toolbar-search"
               >
-                <ToolbarSearchPanel
-                  mode={editorMode}
-                  actions={tileActions}
-                  pendingDraw={pendingDraw}
-                  tabElements={props.tabElements ?? []}
-                />
+                {photoInPlace && props.photoTools?.search ? (
+                  props.photoTools.search(() => search.setOpen(false))
+                ) : (
+                  <ToolbarSearchPanel
+                    mode={editorMode}
+                    actions={tileActions}
+                    pendingDraw={pendingDraw}
+                    tabElements={props.tabElements ?? []}
+                  />
+                )}
               </StripPopover>
             ) : null}
             {library.open && libraryTab ? (

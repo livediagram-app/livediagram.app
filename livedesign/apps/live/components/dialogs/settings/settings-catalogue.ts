@@ -941,7 +941,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         label: '3D Model Tour',
         event: { category: 'UI', on: 'ModelTourSeenOff', off: 'ModelTourSeenOn' },
         keywords: 'tour walkthrough onboarding tutorial pages 3d model print shapes holes replay',
-        description: 'On a 3D model page: shapes, the view, holes and the handles.',
+        description: 'On a 3D model page, Watch It Built: the basics, a keyring, icons and plates.',
         helpArticle: 'pagesTour',
       }),
       // Element tours (docs/specs/007-editor/element-tours.md "Settings"): their own closed section, one switch for

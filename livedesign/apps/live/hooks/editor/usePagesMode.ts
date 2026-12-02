@@ -170,16 +170,11 @@ export function usePagesMode(deps: {
       },
     });
   };
-  // A landing still following the chrome as it loads (settleLanding). A press, wheel or key ends it (every frame a person
-  // asks for starts with one); a frame made without one meanwhile (Contents docking frames the page in view) carries
-  // it on, onto that page, so the strip and the lane loading after it still move the page clear.
-  const landing = useRef<{
-    stop: () => void;
-    follow: (page: LaidOutPage | undefined) => void;
-  } | null>(null);
-  useEffect(() => () => landing.current?.stop(), []);
+  // A landing still following the chrome as it loads (settleLanding); any frame asked for ends it.
+  const landing = useRef<(() => void) | null>(null);
+  useEffect(() => () => landing.current?.(), []);
   const frame = (page?: LaidOutPage, glides = false) => {
-    landing.current?.follow(page);
+    landing.current?.();
     const m = measure();
     if (!m) return;
     const { zoom, offset } = frameFor(m, page);
@@ -265,14 +260,13 @@ export function usePagesMode(deps: {
     frame(page);
     last.arm();
     // The chrome a frame keeps clear (the Toolbar strip, Contents, the Quick Style lane) loads after the landing frame,
-    // so the page is framed again as each arrives, until a hand or key moves the view or the chrome has had its time.
-    landing.current?.stop();
+    // so the page is framed again as each arrives, until a hand or key moves the view, another frame is asked for or
+    // the chrome has had its time.
     landing.current = settleLanding(page);
   };
   // Watches what the frame measures for LANDING_SETTLE_MS, every LANDING_CHECK_MS, framing the page again when it
   // changes; stops at the first press, wheel or key (the view is the person's now) and gives way to a frame's glide.
-  const settleLanding = (landed: LaidOutPage | undefined) => {
-    let page = landed;
+  const settleLanding = (page: LaidOutPage | undefined) => {
     const keyOf = (m: ReturnType<typeof measure>) =>
       m
         ? [m.width, m.height, m.inset, m.sides.left, m.sides.right, m.sides.bottom, m.lane].join(
@@ -303,16 +297,10 @@ export function usePagesMode(deps: {
     function stop() {
       clearInterval(timer);
       for (const e of events) window.removeEventListener(e, stop, true);
-      if (landing.current === handle) landing.current = null;
+      if (landing.current === stop) landing.current = null;
     }
-    // A frame made meanwhile: follow its page, from what it measured.
-    const follow = (next: LaidOutPage | undefined) => {
-      page = next;
-      seen = keyOf(measure());
-    };
-    const handle = { stop, follow };
     for (const e of events) window.addEventListener(e, stop, true);
-    return handle;
+    return stop;
   };
   // Centred on the page after the tab's own first fit (a frame later), so the page wins.
   const centre = useEffectEvent(frameLanding);

@@ -28,23 +28,35 @@ afterEach(() => modelUi.reset());
 
 // docs/specs/032-model/model-pages.md "The 3D tools".
 describe('the 3D palette', () => {
-  it('has six categories, each tile with a name and a line, and unique ids', () => {
+  it('has twelve categories, the ready-made things in a band of their own, each tile named, ids unique', () => {
     expect(MODEL_CATEGORIES.map((c) => c.label)).toEqual([
       'Basic',
       'Text',
-      'Symbols',
+      'Icons',
       'Holes',
       'Fixings',
-      'Objects',
+      'Storage',
+      'Desk',
+      'Home',
+      'Making',
+      'Pegboard',
+      'Badges',
+      'Play',
     ]);
-    const all = MODEL_CATEGORIES.flatMap((c) => c.tiles!);
+    expect(MODEL_CATEGORIES.map((c) => c.group)).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1]);
+    for (const c of MODEL_CATEGORIES.slice(5)) {
+      expect(c.tiles!.length, c.label).toBeGreaterThan(0);
+      expect(c.tiles!.every((t) => !t.section)).toBe(true);
+    }
+    // Icons is a catalogue: its browse holds the icon library (ModelIconsBrowser).
+    expect(MODEL_CATEGORIES.find((c) => c.label === 'Icons')!.tiles).toBeNull();
+    const all = MODEL_CATEGORIES.flatMap((c) => c.tiles ?? []);
     expect(new Set(all.map((t) => t.id)).size).toBe(all.length);
     for (const t of all) expect(t.label && t.description).toBeTruthy();
   });
 
   it('adds every tile, a piece of several as one group, selected', async () => {
     for (const t of MODEL_TILES.values()) {
-      if (t.id === 'icon') continue;
       const { view, box } = modelView([]);
       await t.add(view);
       const made = box.model.parts;
@@ -67,11 +79,5 @@ describe('the 3D palette', () => {
     await MODEL_TILES.get('shape-box')!.add(view, [30, 0]);
     // A solid lands on top of the box under it.
     expect(box.model.parts.at(-1)!.at[2]).toBe(10);
-  });
-
-  it('opens the icon picker from Icon…', () => {
-    const { view } = modelView([]);
-    void MODEL_TILES.get('icon')!.add(view);
-    expect(modelUi.get().dialog).toBe('icon');
   });
 });

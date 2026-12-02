@@ -6,6 +6,7 @@ import { Select } from '@liveworkspace/ui';
 // parts differ in shows blank and a value typed sets each. Size and Position are the selection's, as one: typing
 // a width stretches the whole selection, typing X moves it. A Participant or a Viewer reads it.
 import { CloseIcon, isComposingKey, Spinner } from '@liveworkspace/ui';
+import { ModelTextField } from './model-text-field';
 import { Callout } from '@liveworkspace/ui/callout';
 import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
 import { AspectLock, AXES, NumberField } from './part-fields';
@@ -98,6 +99,7 @@ export function ModelPartPanel({
   const [busy, setBusy] = useState(false);
   // Edit Text or a double-click on a text part: its words take the focus, all of them selected to type over.
   const textField = useRef<HTMLInputElement>(null);
+  const textAsked = useRef(0);
   useEffect(() => {
     if (!ui.editText) return;
     const el = textField.current;
@@ -168,25 +170,27 @@ export function ModelPartPanel({
     turn[axis] = v;
     patch({ turn }, 'ModelTurn', live);
   };
+  // Typed live (ModelTextField): each pause draws the words so far, one run to undo. A slower answer for older words
+  // than the last asked for is dropped.
   const setText = async (text: string) => {
     const one = words;
     if (!one) return;
-    setBusy(true);
-    try {
-      const made = await textPartOutline(text, one.font);
-      if (!made) return view.toast('The text could not be drawn. Try again in a moment.');
-      // The letters keep their height on the plate (depth) and take the width the words need.
-      const depth = one.size[1];
-      view.edit((m) =>
+    const asked = ++textAsked.current;
+    const made = await textPartOutline(text, one.font);
+    if (asked !== textAsked.current) return;
+    if (!made) return view.toast('The text could not be drawn. Try again in a moment.');
+    // The letters keep their height on the plate (depth) and take the width the words need.
+    const depth = one.size[1];
+    view.edit(
+      (m) =>
         patchParts(m, [one.id], {
           text,
           outline: made.outline,
           size: [Math.min(1000, depth * made.aspect), depth, one.size[2]],
         }),
-      );
-    } finally {
-      setBusy(false);
-    }
+      undefined,
+      true,
+    );
   };
   const setFont = async (font: string) => {
     const one = words;
@@ -276,24 +280,14 @@ export function ModelPartPanel({
         {/* The words first: what a text part is for (docs/specs/032-model/model-pages.md "The Part panel"). */}
         {words ? (
           <Section title="Text">
-            <input
-              type="text"
-              aria-label="Text"
-              maxLength={PART_TEXT_MAX}
+            <ModelTextField
+              key={words.id}
+              text={words.text ?? ''}
+              max={PART_TEXT_MAX}
               disabled={!may || busy}
-              defaultValue={words.text ?? ''}
-              key={`${words.id}:${words.text ?? ''}`}
-              ref={textField}
-              onKeyDown={(e) => {
-                if (isComposingKey(e)) return;
-                if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                e.stopPropagation();
-              }}
-              onBlur={(e) => {
-                const text = e.target.value.trim();
-                if (text && text !== words.text) void setText(text);
-              }}
-              className="h-8 rounded-md border border-slate-200 bg-white px-2 text-sm outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              inputRef={textField}
+              onType={setText}
+              onDone={settle}
             />
             <label className="flex flex-col gap-0.5">
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -345,7 +339,7 @@ export function ModelPartPanel({
             <SegmentedRadio
               label="Solid or Hole"
               options={KINDS}
-              value={hole === undefined ? 'mixed' : hole ? 'hole' : 'solid'}
+              value={hole === null ? 'mixed' : hole ? 'hole' : 'solid'}
               onChange={(k) => k !== 'mixed' && toggleHole(view, k === 'hole')}
             />
           </fieldset>

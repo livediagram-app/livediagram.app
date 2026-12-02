@@ -11,12 +11,14 @@ import {
   ShapeGeometry,
   SphereGeometry,
   TorusGeometry,
+  Vector3,
   type BufferGeometry,
   type Material,
   type Object3D,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import type { GizmoMode } from './model-ui';
 
 // Tailwind's red-500, green-600, blue-500 and amber-400.
 export const GIZMO_COLOURS = {
@@ -96,11 +98,27 @@ function piece(
 type GizmoInternals = {
   _gizmo: {
     gizmo: Record<'translate' | 'rotate' | 'scale', Object3D>;
+    picker: Record<'translate' | 'rotate' | 'scale', Object3D>;
     materialLib: Record<string, MeshBasicMaterial>;
   };
 };
 
-/** Rebuilds what the handles draw; their pickers, and so how they are grabbed, stay three's own. */
+/** The handle under a press (canvas coordinates, -1 to 1), if any. Looked up at the press, not trusted from the last
+ *  hover: a touch never hovers, and the view or the part may have moved since the pointer last did. */
+export function handleAt(
+  controls: TransformControls,
+  at: { x: number; y: number },
+  button: number,
+): string | null {
+  if (!controls.object) return null;
+  // three reads only x, y and button, as its own _getPointer gives them.
+  if (!controls.dragging)
+    controls.pointerHover({ x: at.x, y: at.y, button } as unknown as PointerEvent);
+  return controls.axis;
+}
+
+/** Rebuilds what the handles draw. Their pickers, how they are grabbed, stay three's own, but for the middle ball and
+ *  cube (drawn small, grabbed small) and the free turns (gone). */
 export function styleGizmo(controls: TransformControls): void {
   controls.setColors(GIZMO_COLOURS.x, GIZMO_COLOURS.y, GIZMO_COLOURS.z, GIZMO_COLOURS.active);
   const inner = (controls as unknown as GizmoInternals)._gizmo;
@@ -119,12 +137,6 @@ export function styleGizmo(controls: TransformControls): void {
   const centre = base.clone();
   centre.color.set('#ffffff');
   centre.opacity = 0.55;
-  const faint = base.clone();
-  faint.color.set('#94a3b8');
-  faint.opacity = 0.35;
-  const outer = base.clone();
-  outer.color.set('#ffffff');
-  outer.opacity = 0.3;
 
   const planes = (): Mesh[] => [
     piece(tile(), soft.Z, 'XY', [0.17, 0.17, 0]),
@@ -149,12 +161,27 @@ export function styleGizmo(controls: TransformControls): void {
     ...planes(),
   ];
   const rotate = [
-    piece(ring(0.5, 1), faint, 'XYZE', undefined, [0, Math.PI / 2, 0]),
     piece(ring(0.5, 0.5), solid.X, 'X'),
     piece(ring(0.5, 0.5), solid.Y, 'Y', undefined, [0, 0, -Math.PI / 2]),
     piece(ring(0.5, 0.5), solid.Z, 'Z', undefined, [0, Math.PI / 2, 0]),
-    piece(ring(0.75, 1), outer, 'E', undefined, [0, Math.PI / 2, 0]),
   ];
+  // Turning is about one axis at a time, in the snap's steps: the free trackball and the screen ring turned a part on
+  // all three axes at once, hard to aim and to put back (docs/specs/032-model/model-pages.md "Moving, turning and
+  // sizing"). Their pickers go too, so the middle of the rings grabs nothing.
+  for (const name of ['XYZE', 'E'])
+    for (const p of inner.picker.rotate.children.filter((c) => c.name === name))
+      inner.picker.rotate.remove(p);
+  // The middle ball and cube are grabbed where they are drawn: three's own pickers for them reach four times as far,
+  // over the arrows' roots, so a press on an arrow near the middle moved the part freely instead.
+  for (const [mode, geometry] of [
+    ['translate', new SphereGeometry(0.075, 16, 8)],
+    ['scale', new RoundedBoxGeometry(0.13, 0.13, 0.13, 1, 0.02)],
+  ] as const)
+    for (const p of inner.picker[mode].children.filter((c) => c.name === 'XYZ')) {
+      const m = p as Mesh;
+      m.geometry.dispose();
+      m.geometry = geometry;
+    }
   replace(inner.gizmo.translate, translate);
   replace(inner.gizmo.scale, scale);
   replace(inner.gizmo.rotate, rotate);
@@ -166,4 +193,106 @@ function replace(group: Object3D, pieces: Mesh[]): void {
     (old as Mesh).geometry?.dispose();
   }
   for (const p of pieces) group.add(p);
+}
+
+// The least a size drag leaves on an axis, mm.
+// How near the plate, mm, a part lifted or lowered by its handles is drawn down onto it.
+export const PLATE_PULL = 2;
+
+/** Where a move by the handles puts the pivot's height. The middle ball slides over the plate and never lifts (the free
+ *  move follows the screen, which leans into the plate); a handle that moves up and down snaps the parts' *bottom* to
+ *  the snap, not their middle, so it lines up with the plate and the grid whatever their height, and within
+ *  PLATE_PULL of the plate it lands on it. */
+export function heldZ(
+  grip: { axis: string | null; from: Vector3; to: Vector3 },
+  start: { z: number; bottom: number },
+  now: number,
+  snap: number,
+): number {
+  if (grip.axis === 'XYZ') return start.z;
+  if (!grip.axis?.includes('Z')) return now;
+  const raw = start.bottom + (grip.to.z - grip.from.z);
+  const bottom = Math.abs(raw) <= PLATE_PULL ? 0 : snap > 0 ? Math.round(raw / snap) * snap : raw;
+  return start.z + (bottom - start.bottom);
+}
+
+/** Draws a handle drag so far on the pivot: a move's height (heldZ) and a size's scale (sizeScale); a turn is three's. */
+export function followGrip(
+  controls: TransformControls,
+  pivot: Object3D,
+  mode: GizmoMode,
+  start: { position: Vector3; bottom: number; size: Vector3 },
+  o: { snap: number; shift: boolean; plate: { width: number; depth: number } },
+): void {
+  // three keeps the grab's start and end (from the pivot, world space) on the controls, untyped.
+  const g = controls as unknown as { axis: string | null; pointStart: Vector3; pointEnd: Vector3 };
+  const grip = { axis: g.axis, from: g.pointStart, to: g.pointEnd };
+  if (mode === 'move')
+    pivot.position.z = heldZ(
+      grip,
+      { z: start.position.z, bottom: start.bottom },
+      pivot.position.z,
+      o.snap,
+    );
+  if (mode === 'size') pivot.scale.copy(sizeScale(grip, start.size, o.snap, o.shift, o.plate));
+}
+
+const MIN_SIZE = 0.2;
+
+/** A size drag's scale, in millimetres: the handle's face follows the pointer (both sides grow on X and Y, which size
+ *  from the middle; the top alone on Z, which sizes from the plate), rounded to the snap. three's own scale divides by
+ *  how far from the middle the handle was taken, so a grab near the middle sized wildly. The middle cube sizes every
+ *  way at once, by the drag along the selection's diagonal; Shift keeps proportions on an axis handle too. */
+export function sizeScale(
+  grip: { axis: string | null; from: Vector3; to: Vector3 },
+  size: Vector3,
+  snap: number,
+  shift: boolean,
+  // The plate's width and depth, mm: the selection grows no wider or deeper (plateFit's rule, drawn as it is dragged).
+  plate: { width: number; depth: number } = { width: Infinity, depth: Infinity },
+): Vector3 {
+  const axis = grip.axis ?? '';
+  const k = sizeFree(grip, size, snap, shift);
+  const sides = [plate.width, plate.depth];
+  const most = [size.x, size.y].map((now, i) =>
+    k.getComponent(i) > 1 && now * k.getComponent(i) > sides[i]!
+      ? Math.max(1, sides[i]! / now)
+      : k.getComponent(i),
+  );
+  if (axis === 'XYZ' || (shift && axis.length === 1)) {
+    const all = Math.min(most[0]!, most[1]!, k.x);
+    return k.set(all, all, all);
+  }
+  return k.set(most[0]!, most[1]!, k.z);
+}
+
+function sizeFree(
+  grip: { axis: string | null; from: Vector3; to: Vector3 },
+  size: Vector3,
+  snap: number,
+  shift: boolean,
+): Vector3 {
+  const axis = grip.axis ?? '';
+  const d = grip.to.clone().sub(grip.from);
+  const to = (from: number, by: number) => {
+    const mm = Math.max(MIN_SIZE, from + by);
+    return (snap > 0 ? Math.max(snap, Math.round(mm / snap) * snap) : mm) / from;
+  };
+  if (axis === 'XYZ') {
+    // Grown by the drag along the diagonal, the longest side landing on the snap.
+    const grow = (size.length() + 2 * d.dot(size.clone().normalize())) / size.length();
+    const long = Math.max(size.x, size.y, size.z);
+    const k = to(long, long * grow - long);
+    return new Vector3(k, k, k);
+  }
+  const k = new Vector3(
+    axis.includes('X') ? to(size.x, 2 * d.x) : 1,
+    axis.includes('Y') ? to(size.y, 2 * d.y) : 1,
+    axis.includes('Z') ? to(size.z, d.z) : 1,
+  );
+  if (shift && axis.length === 1) {
+    const one = axis === 'X' ? k.x : axis === 'Y' ? k.y : k.z;
+    k.set(one, one, one);
+  }
+  return k;
 }

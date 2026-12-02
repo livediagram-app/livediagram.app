@@ -87,6 +87,12 @@ export function modelKeyAction(
 // Open menus, popovers and modal dialogs take the keys while they are up.
 const KEY_TAKERS = '[role="menu"], [data-anchored-popover], [role="dialog"][aria-modal="true"]';
 
+/** Whether Escape is an open palette tray's to close (it closes first; a second Escape clears the selection). The
+ *  tray takes no other key: Delete or W still reach the parts while a hover has a tray open. */
+export function escapeTakenElsewhere(): boolean {
+  return !!document.querySelector('[data-category-flyout]');
+}
+
 /** Whether keys now are someone else's: a field has the caret, or a menu, popover or dialog is open. */
 export function keysTakenElsewhere(): boolean {
   const el = document.activeElement as HTMLElement | null;

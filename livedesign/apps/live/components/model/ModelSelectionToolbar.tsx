@@ -1,26 +1,20 @@
 'use client';
 
 // The bar over the selected parts (docs/specs/032-model/model-pages.md "The selection bar"), as the canvas's
-// selection toolbar floats over a selected element: Solid or Hole, Group or Ungroup, Duplicate, Mirror, Align, Drop to
+// selection toolbar floats over a selected element: Solid or Hole, Group or Ungroup, Duplicate, Drop to
 // Plate and Delete. Above the selection's box on screen, or under it when there is no room above; gone while a part
 // is dragged or turned, and for someone who may not edit.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { withGroups } from '@livedesign/model-engine';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { modelUi, selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
 import * as act from '@/lib/model-editor/model-actions';
 import type { ScreenBox } from '@/lib/model-editor/scene';
 import { Tooltip } from '@livedesign/ui';
-import { ModelAlignGrid } from './ModelAlignGrid';
+import { ModelMoreMenu, type MorePane } from './ModelMoreMenu';
 import { ModelGlyphs } from './model-icons';
 import { Item, ToolButton, ToolMenu } from './model-tool-parts';
 
-const AXES = ['X', 'Y', 'Z'] as const;
-const MIRROR_WORDS: Record<0 | 1 | 2, string> = {
-  0: 'Left to Right',
-  1: 'Front to Back',
-  2: 'Top to Bottom',
-};
 // Its gap from the selection, and from the stage's edges.
 const GAP = 14;
 const EDGE = 8;
@@ -57,6 +51,14 @@ export function ModelSelectionToolbar({
   selectionBox: () => ScreenBox | null;
 }) {
   const ui = useModelUi();
+  // The ⋯ menu's first pane: a key's (M, L) when one opened it, else the list; read once as it opens.
+  const [morePane, setMorePane] = useState<MorePane>('list');
+  const [heardMenu, setHeardMenu] = useState(ui.menu?.n ?? 0);
+  if ((ui.menu?.n ?? 0) !== heardMenu) {
+    setHeardMenu(ui.menu?.n ?? 0);
+    if (ui.menu?.name === 'mirror' || ui.menu?.name === 'align') setMorePane(ui.menu.name);
+  }
+  const listNext = useCallback(() => setMorePane('list'), []);
   // The handles in use, shown on the Handles dropdown.
   const current = HANDLES.find(([mode]) => mode === ui.mode) ?? HANDLES[0];
   const sel = selectionOn(ui, view.focusId);
@@ -197,41 +199,26 @@ export function ModelSelectionToolbar({
             }
           </ToolMenu>
           <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
-          <ToolMenu
-            label="Mirror"
-            wide="Mirror"
-            shortcut="M"
-            glyph={ModelGlyphs.mirror()}
-            width={230}
-            openSignal={ui.menu?.name === 'mirror' ? ui.menu.n : 0}
-          >
-            {(close) =>
-              ([0, 1, 2] as const).map((axis) => (
-                <Item
-                  key={axis}
-                  name={`${AXES[axis]}: ${MIRROR_WORDS[axis]}`}
-                  shortcut={AXES[axis]}
-                  onPick={() => {
-                    act.mirror(view, axis);
-                    close();
-                  }}
-                />
-              ))
-            }
-          </ToolMenu>
-          <ToolMenu
-            label="Align"
-            wide="Align"
-            shortcut="L"
-            glyph={ModelGlyphs.align()}
-            width={200}
-            openSignal={ui.menu?.name === 'align' ? ui.menu.n : 0}
-          >
-            {(close) => <ModelAlignGrid model={view} alone={units < 2} onDone={close} />}
-          </ToolMenu>
           <ToolButton label="Drop to Plate" wide="Drop" shortcut="D" onClick={() => act.drop(view)}>
             {ModelGlyphs.drop()}
           </ToolButton>
+          {/* Mirror and Align, a full-width row each in the ⋯ menu; M and L open it at theirs. */}
+          <ToolMenu
+            label="More Tools"
+            glyph={ModelGlyphs.more()}
+            width={260}
+            openSignal={ui.menu?.name === 'mirror' || ui.menu?.name === 'align' ? ui.menu.n : 0}
+          >
+            {(close) => (
+              <ModelMoreMenu
+                model={view}
+                alone={units < 2}
+                start={morePane}
+                onStarted={listNext}
+                close={close}
+              />
+            )}
+          </ToolMenu>
         </>
       )}
       <span className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" aria-hidden />

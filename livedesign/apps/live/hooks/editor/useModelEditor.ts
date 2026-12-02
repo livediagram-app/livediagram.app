@@ -13,7 +13,15 @@ import {
   type LaidOutPage,
   type Tab,
 } from '@livedesign/design';
-import { decodeMesh, meshIdsOf, type Model, keepLocked } from '@livedesign/model-engine';
+import {
+  decodeMesh,
+  meshIdsOf,
+  type Model,
+  keepLocked,
+  onPlate,
+  platesOf,
+  withPlate,
+} from '@livedesign/model-engine';
 import type { ModelBuilder } from '@livedesign/model-engine/build';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
@@ -21,6 +29,7 @@ import type { ModelRuntime } from '@/lib/model-editor/runtime';
 import { pageFocusOf } from '@/lib/photo-editor/photo-focus';
 import { fetchBlob, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 import { modelUi } from '@/lib/model-editor/model-ui';
+import { modelReplay } from '@/lib/model-editor/model-replay';
 import { track } from '@/lib/telemetry';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
@@ -35,7 +44,11 @@ export type ModelEditorView = {
   tabId: string;
   // The model page in focus, and its model.
   focusId: string | null;
+  // The model as the plate in view holds it (docs/specs/032-model/model-pages.md "Plates"): what every tool reads and
+  // edits. `whole` is every plate's; `plate` the one in view, 1 up.
   model: Model | null;
+  whole: Model | null;
+  plate: number;
   models: Record<string, Model>;
   // An Editor on an unlocked page.
   canEdit: boolean;
@@ -50,7 +63,11 @@ export type ModelEditorView = {
   /** One edit of the model in focus, one undo step; null or the same model changes nothing. `event` is the
    *  telemetry name (`Element · Used ·`). */
   // `live`: one of a run (a scrub, a wheel) shown at once; the run is one step to undo, closed by `settle`.
-  edit: (change: (model: Model) => Model | null, event?: string, live?: boolean) => void;
+  // `'follow'`: what an edit already made fills in later (a text part's letters, drawn once its font is in): folded into
+  // the step before it, never a step of its own, so Undo never seems to do nothing.
+  edit: (change: (model: Model) => Model | null, event?: string, live?: boolean | 'follow') => void;
+  // One edit of every plate at once (adding, removing or moving between plates), one undo step.
+  editWhole: (change: (model: Model) => Model | null, event?: string) => void;
   // Closes a live run: the next edit is a step of its own.
   settle: () => void;
   // Each page's last picture (its preview while it is out of focus), by page id.
@@ -139,9 +156,22 @@ export function useModelEditor<V extends PagesModeView>({
     () => null,
   );
 
-  const models = useMemo(() => modelsOf(activeTab), [activeTab]);
+  // A Watch It Built replay shows its own copy of its page's model (lib/model-editor/model-replay.ts).
+  const replay = useSyncExternalStore(modelReplay.subscribe, modelReplay.get, () => null);
+  const models = useMemo(() => {
+    const own = modelsOf(activeTab);
+    return replay ? { ...own, [replay.pageId]: replay.model } : own;
+  }, [activeTab, replay]);
   // One empty model for a page with none yet, so the view below stays the same object between renders.
-  const model = useMemo(() => (focusId ? (models[focusId] ?? EMPTY) : null), [focusId, models]);
+  const whole = useMemo(() => (focusId ? (models[focusId] ?? EMPTY) : null), [focusId, models]);
+  // The plate in view, each person's own; one past the last (a plate removed by a peer) shows the last.
+  const asked = useSyncExternalStore(
+    modelUi.subscribe,
+    () => (focusId ? (modelUi.get().plateInView[focusId] ?? 1) : 1),
+    () => 1,
+  );
+  const plate = whole ? Math.min(asked, platesOf(whole)) : 1;
+  const model = useMemo(() => (whole ? onPlate(whole, plate) : null), [whole, plate]);
   const locked = !!pages?.find((p) => p.id === focusId)?.locked;
   const mayEdit = canEdit && !locked;
 
@@ -163,18 +193,39 @@ export function useModelEditor<V extends PagesModeView>({
   // (the new part's id, to select it) as soon as edit returns.
   // A live run under way (a scrub, a wheel): its start is marked once, and each step ticks the present.
   const liveRun = useRef(false);
-  const edit = useCallback(
-    (change: (model: Model) => Model | null, event?: string, live = false) => {
+  // The plate asked for, held against the newest model when an edit runs (a plate just added is there at once).
+  const askedRef = useLatest(asked);
+  const run = useCallback(
+    (
+      change: (model: Model) => Model | null,
+      event: string | undefined,
+      live: boolean | 'follow',
+      scoped: boolean,
+    ) => {
       if (!focusId || !mayEdit) return;
       const pageId = focusId;
       const before = currentRef.current[pageId] ?? EMPTY;
+      // The change sees the plate in view alone, and what it makes folds back into the whole model.
+      const n = Math.min(askedRef.current, platesOf(before));
+      const seen = scoped ? onPlate(before, n) : before;
+      const changed = change(seen);
+      const made =
+        changed && changed !== seen ? (scoped ? withPlate(before, n, changed) : changed) : null;
       // A locked part stays as it was, whatever the change (docs/specs/032-model/model-pages.md "Locking").
-      const made = change(before);
       const after = made ? keepLocked(before, made) : null;
       if (!after || after === before) return;
       currentRef.current = { ...currentRef.current, [pageId]: after };
+      // A replay's edits stay on its copy: nothing committed, synced or kept in history.
+      if (modelReplay.get()?.pageId === pageId) {
+        modelReplay.set(after);
+        return;
+      }
       const map = (tabs: Tab[]) =>
         tabs.map((t) => (t.id === tabId ? withModel(t, pageId, after) : t));
+      if (live === 'follow') {
+        tickTabs(map);
+        return;
+      }
       if (live) {
         if (!liveRun.current) {
           markCheckpoint();
@@ -188,7 +239,16 @@ export function useModelEditor<V extends PagesModeView>({
       commitTabs(map);
       if (event) track('Element', 'Used', event);
     },
-    [focusId, mayEdit, commitTabs, tickTabs, markCheckpoint, tabId, currentRef],
+    [focusId, mayEdit, commitTabs, tickTabs, markCheckpoint, tabId, currentRef, askedRef],
+  );
+  const edit = useCallback(
+    (change: (model: Model) => Model | null, event?: string, live: boolean | 'follow' = false) =>
+      run(change, event, live, true),
+    [run],
+  );
+  const editWhole = useCallback(
+    (change: (model: Model) => Model | null, event?: string) => run(change, event, false, false),
+    [run],
   );
   const settle = useCallback(() => {
     liveRun.current = false;
@@ -280,6 +340,8 @@ export function useModelEditor<V extends PagesModeView>({
       tabId,
       focusId,
       model,
+      whole,
+      plate,
       models,
       canEdit: mayEdit,
       locked,
@@ -288,6 +350,7 @@ export function useModelEditor<V extends PagesModeView>({
       failed,
       press: setPressed,
       edit,
+      editWhole,
       settle,
       previews,
       setPreview,
@@ -301,6 +364,8 @@ export function useModelEditor<V extends PagesModeView>({
       tabId,
       focusId,
       model,
+      whole,
+      plate,
       models,
       mayEdit,
       locked,
@@ -308,6 +373,7 @@ export function useModelEditor<V extends PagesModeView>({
       builder,
       failed,
       edit,
+      editWhole,
       settle,
       previews,
       setPreview,

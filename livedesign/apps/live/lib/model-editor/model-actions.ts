@@ -5,6 +5,8 @@ import {
   addPart,
   alignParts,
   dropToPlate,
+  besideOffset,
+  clearSpot,
   duplicateParts,
   groupParts,
   mirrorParts,
@@ -80,7 +82,18 @@ export function addPieces(
   view: ModelEditorView,
   pieces: readonly Piece[],
   event: string,
-  { at, land = true, name }: { at?: [number, number]; land?: boolean; name?: string } = {},
+  {
+    at,
+    land = true,
+    name,
+    clear = false,
+  }: {
+    at?: [number, number];
+    land?: boolean;
+    name?: string;
+    // Placed clear of what is already on the plate, beside it, rather than on top of it (an imported model).
+    clear?: boolean;
+  } = {},
 ): void {
   if (!view.focusId || !view.canEdit) return;
   if ((view.model?.parts.length ?? 0) + pieces.length > MODEL_MAX_PARTS)
@@ -103,6 +116,10 @@ export function addPieces(
     if (ids.length > 1) next = groupParts(next, ids);
     if (name && ids.length === 1)
       next = { ...next, parts: next.parts.map((p) => (p.id === ids[0] ? { ...p, name } : p)) };
+    if (clear) {
+      const by = clearSpot(next, ids, boundsFor(view, next));
+      if (by.some((v) => v !== 0)) next = moveParts(next, ids, by);
+    }
     if (land) {
       const solids = next.parts.filter((p) => ids.includes(p.id) && !p.hole);
       const box = unionBox(solids.map((p) => partBounds(p)));
@@ -199,7 +216,8 @@ export function duplicate(view: ModelEditorView): void {
   let copies: string[] = [];
   let full = false;
   view.edit((m) => {
-    const out = duplicateParts(m, ids);
+    // Just beside the original, clear of it, rather than over it.
+    const out = duplicateParts(m, ids, besideOffset(m, ids));
     if (!out) {
       full = true;
       return null;

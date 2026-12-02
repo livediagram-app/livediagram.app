@@ -75,6 +75,7 @@ function Frame({
       width={400}
       footer={footer}
       onClose={onClose}
+      scrolls={false}
     >
       {children}
     </ModelClusterPopover>
@@ -192,7 +193,7 @@ function ModelAiSession({
           const el = event.currentTarget;
           following.current = el.scrollHeight - el.scrollTop - el.clientHeight <= FOLLOW_WITHIN_PX;
         }}
-        className="-m-3 flex max-h-[min(30rem,calc(100dvh-22rem))] min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-3"
+        className="-m-3 flex max-h-[min(30rem,calc(100dvh-22rem))] min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-3"
       >
         {editor ? null : (
           <Callout tone="info" size="sm" title="Only an Editor Can Change the Model">

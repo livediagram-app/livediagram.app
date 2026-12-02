@@ -5,6 +5,7 @@
 // (model-catalogue): resting on a category opens its flyout, a click pins it, a tile adds its part at the middle of
 // the view, and a tile dragged out lands where it is dropped on the plate (ModelCanvasOverlay's drop).
 import { useLayoutEffect, useMemo, useRef, useState, type DragEvent, type RefObject } from 'react';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { createPortal } from 'react-dom';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import {
@@ -20,11 +21,12 @@ import {
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { Divider } from '@/components/palette/strip-rail-items';
 import { MODEL_CATEGORIES, type ModelCategory, type ModelTile } from './model-catalogue';
+import { ModelIconsBrowser } from './ModelIconsBrowser';
 
 /** The drag's data type: a tile's id, dropped on the plate. */
 export const MODEL_TILE_TYPE = 'application/x-livedesign-model-tile';
 
-const GRID = new Set(['model-basic', 'model-symbols']);
+const GRID = new Set(['model-basic']);
 
 export const MODEL_KIT: FlyoutKit<ModelTile, ModelEditorView, null> = {
   displayName: (t) => t.label,
@@ -84,6 +86,26 @@ export function ModelShapeBar({
   const bar = useCategoryBar<ModelCategory>(paletteRoot, {
     widthOf: (c) => flyoutCategoryWidthPx(MODEL_KIT, c),
   });
+  // Using a tile closes the tray, as the bar's contract has it (CategoryBar.tsx): the part and its handles show, not
+  // hidden under it (a phone's tray covers the plate). A tray opened by hovering would close as the pointer left.
+  const close = useLatest(bar.close);
+  const kit = useMemo<typeof MODEL_KIT>(
+    () => ({
+      ...MODEL_KIT,
+      press: (t, v, d) => {
+        MODEL_KIT.press(t, v, d);
+        close.current(false);
+      },
+      // Icons browses the icon library; a pick adds it and closes the tray, as a tile does.
+      catalogue: (content, id) =>
+        id === 'model-icons' ? (
+          <ModelIconsBrowser view={view} done={() => close.current(false)} />
+        ) : (
+          content
+        ),
+    }),
+    [close, view],
+  );
   return (
     <span ref={own} className="contents">
       <CategoryBarButtons
@@ -100,7 +122,7 @@ export function ModelShapeBar({
             <CategoryBarFlyout
               bar={bar}
               categories={MODEL_CATEGORIES}
-              kit={MODEL_KIT}
+              kit={kit}
               actions={view}
               pendingDraw={null}
               isMobile={phone}

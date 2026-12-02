@@ -255,6 +255,60 @@ export function removeParts(model: Model, ids: Iterable<string>): Model {
   return { ...model, parts: model.parts.filter((p) => !sel.has(p.id)) };
 }
 
+// The gap between a copy and what it was copied from, mm.
+const COPY_GAP = 5;
+
+/** Where a copy of the selection goes: just beside it, clear of it, on the plate where there is room (to the right,
+ *  then the left, behind, in front), else to the right. */
+export function besideOffset(
+  model: Model,
+  ids: Iterable<string>,
+  boundsOf: BoundsOf = boxBounds,
+): Vec3 {
+  const b = selectionBounds(model, ids, boundsOf);
+  if (!b) return [10, 0, 0];
+  const p = plateOf(model);
+  const w = roundMm(b.max[0] - b.min[0] + COPY_GAP);
+  const d = roundMm(b.max[1] - b.min[1] + COPY_GAP);
+  if (b.max[0] + w <= p.width / 2) return [w, 0, 0];
+  if (b.min[0] - w >= -p.width / 2) return [-w, 0, 0];
+  if (b.max[1] + d <= p.depth / 2) return [0, d, 0];
+  if (b.min[1] - d >= -p.depth / 2) return [0, -d, 0];
+  return [w, 0, 0];
+}
+
+/** How far to slide new parts (`ids`) so they stand clear of the rest of the model, as a slicer places a second object:
+ *  nothing when they overlap nothing on the plate; else just beside everything else (to the right where the plate has
+ *  room, then the left, behind, in front), else to the right. */
+export function clearSpot(
+  model: Model,
+  ids: Iterable<string>,
+  boundsOf: BoundsOf = boxBounds,
+): Vec3 {
+  const own = withGroups(model, ids);
+  const b = selectionBounds(model, own, boundsOf);
+  const rest = unionBox(model.parts.filter((p) => !own.has(p.id)).map(boundsOf));
+  if (!b || !rest) return [0, 0, 0];
+  const apart =
+    b.max[0] <= rest.min[0] ||
+    b.min[0] >= rest.max[0] ||
+    b.max[1] <= rest.min[1] ||
+    b.min[1] >= rest.max[1];
+  if (apart) return [0, 0, 0];
+  const p = plateOf(model);
+  const w = b.max[0] - b.min[0];
+  const d = b.max[1] - b.min[1];
+  const right = roundMm(rest.max[0] + COPY_GAP - b.min[0]);
+  const left = roundMm(rest.min[0] - COPY_GAP - b.max[0]);
+  const back = roundMm(rest.max[1] + COPY_GAP - b.min[1]);
+  const front = roundMm(rest.min[1] - COPY_GAP - b.max[1]);
+  if (rest.max[0] + COPY_GAP + w <= p.width / 2) return [right, 0, 0];
+  if (rest.min[0] - COPY_GAP - w >= -p.width / 2) return [left, 0, 0];
+  if (rest.max[1] + COPY_GAP + d <= p.depth / 2) return [0, back, 0];
+  if (rest.min[1] - COPY_GAP - d >= -p.depth / 2) return [0, front, 0];
+  return [right, 0, 0];
+}
+
 /** A copy of the selection `offset` away, its groups copied as new groups, after the last part copied. Null when
  *  the copies would pass the part cap. */
 export function duplicateParts(
@@ -435,12 +489,38 @@ export function dropToPlate(
   return next;
 }
 
+/** A size factor held so the selection grows no wider or deeper than the plate (it would not print there): an axis
+ *  that would pass the plate's side reaches it at most, all three together while they keep proportion. Shrinking, and
+ *  a selection already past the plate, are free. */
+export function plateFit(
+  model: Model,
+  ids: Iterable<string>,
+  factor: Vec3,
+  boundsOf: BoundsOf = boxBounds,
+): Vec3 {
+  const b = selectionBounds(model, ids, boundsOf);
+  if (!b) return factor;
+  const p = plateOf(model);
+  const most = [p.width, p.depth].map((side, i) => {
+    const now = b.max[i]! - b.min[i]!;
+    const f = factor[i]!;
+    return f > 1 && now * f > side + 1e-6 ? Math.max(1, side / now) : f;
+  });
+  if (factor[0] === factor[1] && factor[1] === factor[2]) {
+    const k = Math.min(most[0]!, most[1]!, factor[0]);
+    return [k, k, k];
+  }
+  return [most[0]!, most[1]!, factor[2]];
+}
+
 /** The selection sized by `factor` on each world axis about `pivot` (the gizmo's Size, a group's size in the Part
  *  panel). Exact for parts turned by quarter turns; a part turned otherwise takes the nearest size along its own
  *  axes. */
-export function scaleParts(model: Model, ids: Iterable<string>, factor: Vec3, pivot: Vec3): Model {
+export function scaleParts(model: Model, ids: Iterable<string>, given: Vec3, pivot: Vec3): Model {
+  const list = [...ids];
+  const factor = plateFit(model, list, given);
   if (factor.every((f) => f === 1)) return model;
-  return mapSelected(model, ids, (p) => {
+  return mapSelected(model, list, (p) => {
     const r = turnMatrix(p.turn);
     // Each local axis's stretch: the length of the world factor along that axis.
     const size = p.size.map((s, i) => {
