@@ -448,11 +448,15 @@ On the working state, in order:
    coercions as `value_coerced`.
 2. Coerce every touched shape's `shape` with `coerceShapeKind`.
    Then fit to label (`fitLabels`, `widenToLabels`): every element the changeset added, or whose `label`, `text`,
-   `textSize`, `iconId` or `shape` it wrote, widens to its longest word and heading and grows down to its wrapped lines
+   `textSize`, `iconId`, `shape` or `entityFields` it wrote, widens to its longest word and heading and grows down to its wrapped lines
    (`linesShortfall`, the lint's `label-overflow` measure with a write's spare), whatever size it was given. What stood
    past it, level with it, moves on to keep the gap it had; a box holding it (a band or frame behind a row) grows to
    keep its margin. Each box answers to the furthest that pushes it, so a row of notes grown alike moves what is below
-   once. Elements only moved aside print as `make room` (EO58).
+   once. An entity comes to the height of its rows; a task with an intermediate event on its edge keeps the event's
+   height clear of its name, fitted whenever the event is, and the event is seated on the task's foot
+   ([BPMN](../../009-elements/bpmn.md) "Events on a task's edge"). An added circle crossing another takes opacity 0.45
+   (`seeThroughOverlaps`, [MCP server](../../015-api/mcp-server.md) §4.7). Elements only moved aside print as
+   `make room` (EO58).
 3. `landWorkshopArrivals(tab, elements, 'ops')`: on an event-storming tab, workshop notes added or moved land on
    lanes; a landed note joins `state.moved` with annotation `landed on a lane`.
 4. `rebindArrowAnchorsAfterMove(elements, geometryChanged)` for every boxed element whose box changed.

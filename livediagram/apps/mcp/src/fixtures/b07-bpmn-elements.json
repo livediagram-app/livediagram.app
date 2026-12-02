@@ -1,0 +1,331 @@
+[
+  {
+    "id": "title",
+    "type": "text",
+    "x": 40,
+    "y": 30,
+    "width": 900,
+    "height": 40,
+    "label": "Insurance claim handling (BPMN)",
+    "textAlignX": "left",
+    "textSize": "lg",
+    "textBold": true
+  },
+  {
+    "id": "l1",
+    "type": "shape",
+    "shape": "lane",
+    "x": 40,
+    "y": 100,
+    "width": 1300,
+    "height": 180,
+    "label": "Customer"
+  },
+  {
+    "id": "l2",
+    "type": "shape",
+    "shape": "lane",
+    "x": 40,
+    "y": 280,
+    "width": 1300,
+    "height": 280,
+    "label": "Claims handler"
+  },
+  {
+    "id": "l3",
+    "type": "shape",
+    "shape": "lane",
+    "x": 40,
+    "y": 560,
+    "width": 1300,
+    "height": 180,
+    "label": "Assessor"
+  },
+  {
+    "id": "start",
+    "type": "shape",
+    "shape": "circle",
+    "bpmn": "start",
+    "x": 150,
+    "y": 170,
+    "width": 40,
+    "height": 40
+  },
+  {
+    "id": "tstart",
+    "type": "text",
+    "x": 120,
+    "y": 212,
+    "width": 100,
+    "height": 24,
+    "label": "Loss occurs",
+    "textSize": "sm"
+  },
+  {
+    "id": "submit",
+    "type": "shape",
+    "shape": "square",
+    "bpmn": "task-user",
+    "x": 240,
+    "y": 150,
+    "width": 130,
+    "height": 80,
+    "label": "Submit claim"
+  },
+  {
+    "id": "register",
+    "type": "shape",
+    "shape": "square",
+    "bpmn": "task-user",
+    "x": 240,
+    "y": 350,
+    "width": 130,
+    "height": 80,
+    "label": "Register & validate claim"
+  },
+  {
+    "id": "fraud",
+    "type": "shape",
+    "shape": "diamond",
+    "bpmn": "gateway-exclusive",
+    "x": 430,
+    "y": 350,
+    "width": 90,
+    "height": 90
+  },
+  {
+    "id": "tfraud",
+    "type": "text",
+    "x": 410,
+    "y": 442,
+    "width": 130,
+    "height": 24,
+    "label": "Fraud suspected?",
+    "textSize": "sm"
+  },
+  {
+    "id": "siu",
+    "type": "shape",
+    "shape": "square",
+    "bpmn": "task",
+    "x": 590,
+    "y": 310,
+    "width": 130,
+    "height": 70,
+    "label": "Refer to fraud investigation"
+  },
+  {
+    "id": "rej",
+    "type": "shape",
+    "shape": "circle",
+    "bpmn": "end",
+    "x": 780,
+    "y": 330,
+    "width": 40,
+    "height": 40
+  },
+  {
+    "id": "trej",
+    "type": "text",
+    "x": 740,
+    "y": 372,
+    "width": 120,
+    "height": 24,
+    "label": "Claim rejected",
+    "textSize": "sm"
+  },
+  {
+    "id": "req",
+    "type": "shape",
+    "shape": "square",
+    "bpmn": "task-send",
+    "x": 590,
+    "y": 430,
+    "width": 130,
+    "height": 70,
+    "label": "Request damage assessment"
+  },
+  {
+    "id": "timer",
+    "type": "shape",
+    "shape": "circle",
+    "bpmn": "intermediate-timer",
+    "x": 700,
+    "y": 480,
+    "width": 40,
+    "height": 40
+  },
+  {
+    "id": "ttimer",
+    "type": "text",
+    "x": 680,
+    "y": 522,
+    "width": 130,
+    "height": 24,
+    "label": "14-day response SLA",
+    "textSize": "sm"
+  },
+  {
+    "id": "esc",
+    "type": "shape",
+    "shape": "square",
+    "bpmn": "task",
+    "x": 800,
+    "y": 430,
+    "width": 130,
+    "height": 70,
+    "label": "Escalate overdue assessment"
+  },
+  {
+    "id": "inspect",
+    "type": "shape",
+    "shape": "square",
+    "bpmn": "task-user",
+    "x": 590,
+    "y": 615,
+    "width": 130,
+    "height": 70,
+    "label": "Inspect damage"
+  },
+  {
+    "id": "report",
+    "type": "shape",
+    "shape": "square",
+    "bpmn": "task-user",
+    "x": 860,
+    "y": 615,
+    "width": 130,
+    "height": 70,
+    "label": "Submit assessment report"
+  },
+  {
+    "id": "decide",
+    "type": "shape",
+    "shape": "square",
+    "bpmn": "task-service",
+    "x": 1080,
+    "y": 350,
+    "width": 130,
+    "height": 80,
+    "label": "Approve & pay claim"
+  },
+  {
+    "id": "settle",
+    "type": "shape",
+    "shape": "square",
+    "bpmn": "task-receive",
+    "x": 1080,
+    "y": 150,
+    "width": 130,
+    "height": 80,
+    "label": "Receive settlement"
+  },
+  {
+    "id": "end",
+    "type": "shape",
+    "shape": "circle",
+    "bpmn": "end",
+    "x": 1260,
+    "y": 170,
+    "width": 40,
+    "height": 40
+  },
+  {
+    "id": "tend",
+    "type": "text",
+    "x": 1230,
+    "y": 212,
+    "width": 100,
+    "height": 24,
+    "label": "Claim closed",
+    "textSize": "sm"
+  },
+  {
+    "id": "a1",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "start", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "submit", "anchor": "w" }
+  },
+  {
+    "id": "a2",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "submit", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "register", "anchor": "n" }
+  },
+  {
+    "id": "a3",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "register", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "fraud", "anchor": "w" }
+  },
+  {
+    "id": "a4",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "fraud", "anchor": "n" },
+    "to": { "kind": "pinned", "elementId": "siu", "anchor": "w" },
+    "label": "Yes",
+    "arrowStyle": "angled"
+  },
+  {
+    "id": "a5",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "siu", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "rej", "anchor": "w" }
+  },
+  {
+    "id": "a6",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "fraud", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "req", "anchor": "w" },
+    "label": "No",
+    "arrowStyle": "angled"
+  },
+  {
+    "id": "a7",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "req", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "inspect", "anchor": "n" }
+  },
+  {
+    "id": "a8",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "timer", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "esc", "anchor": "s" },
+    "label": "14 days",
+    "arrowStyle": "angled",
+    "strokeStyle": "dashed"
+  },
+  {
+    "id": "a9",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "esc", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "inspect", "anchor": "e" },
+    "arrowStyle": "angled",
+    "strokeStyle": "dashed"
+  },
+  {
+    "id": "a10",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "inspect", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "report", "anchor": "w" }
+  },
+  {
+    "id": "a11",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "report", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "decide", "anchor": "s" },
+    "arrowStyle": "angled"
+  },
+  {
+    "id": "a12",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "decide", "anchor": "n" },
+    "to": { "kind": "pinned", "elementId": "settle", "anchor": "s" }
+  },
+  {
+    "id": "a13",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "settle", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "end", "anchor": "w" }
+  }
+]

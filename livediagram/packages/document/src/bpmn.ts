@@ -100,6 +100,32 @@ export function bpmnSymbolOf(el: { shape?: string; bpmn?: unknown }): BpmnSymbol
   return isBpmnSymbol(symbol) && bpmnKindOf(symbol) === el.shape ? symbol : undefined;
 }
 
+// A gateway's kind as people name it: its marker's word or its logic's (docs/specs/009-elements/bpmn.md "Values
+// written another way").
+const GATEWAY_WORDS: Readonly<Record<string, BpmnSymbol>> = {
+  exclusive: 'gateway-exclusive',
+  xor: 'gateway-exclusive',
+  parallel: 'gateway-parallel',
+  and: 'gateway-parallel',
+  inclusive: 'gateway-inclusive',
+  or: 'gateway-inclusive',
+  eventbased: 'gateway-event',
+  complex: 'gateway-complex',
+};
+
+/** The symbol a gateway written another way means ("exclusive", "XOR", "parallel-gateway", "event-based"), or
+ *  undefined. A plain "event" is a gateway's only beside the word "gateway". */
+export function bpmnSymbolMeant(value: string): BpmnSymbol | undefined {
+  const words = value
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean);
+  const gateway = words.includes('gateway');
+  const rest = words.filter((w) => w !== 'gateway').join('');
+  if (gateway && rest === 'event') return 'gateway-event';
+  return Object.hasOwn(GATEWAY_WORDS, rest) ? GATEWAY_WORDS[rest] : undefined;
+}
+
 /** What each symbol is called: the menu's tiles, the report's lines. */
 export const BPMN_SYMBOL_LABELS: Readonly<Record<BpmnSymbol, string>> = {
   start: 'Start',

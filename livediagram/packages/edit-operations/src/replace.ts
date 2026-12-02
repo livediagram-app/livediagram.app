@@ -22,6 +22,7 @@ import {
   resolveGraphInput,
   retiredCreateRefusal,
   tabFontOf,
+  seeThroughOverlaps,
   widenToLabels,
   withNewButtonModes,
   type Element,
@@ -101,9 +102,10 @@ function fromElements(
   // is fitted as a new one is (run 13's "Public subnets" boundary, sent 260 wide where its carried `md` heading needed
   // more, drew as "Public subnets (2").
   const byId = new Map(valid.map((el) => [el.id, el]));
-  const fitted = widenToLabels(
-    valid,
-    new Set([...kept].filter((id) => leftAsItWas(byId, before, id))),
+  // A new circle crossing another is drawn see-through, as a Venn's sets are (run b02).
+  const fitted = seeThroughOverlaps(
+    widenToLabels(valid, new Set([...kept].filter((id) => leftAsItWas(byId, before, id)))),
+    new Set(valid.filter((el) => !kept.has(el.id)).map((el) => el.id)),
   );
   const coerced = fitted.map((el) =>
     el.type === 'shape' ? { ...el, shape: coerceShapeKind(el.shape) } : el,

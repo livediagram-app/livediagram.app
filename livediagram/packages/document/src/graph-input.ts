@@ -19,6 +19,7 @@ import {
 import { sweepEdgelessNodes } from './auto-layout-clusters';
 import { GROUP_NEST_MAX, layoutNestedGraph } from './auto-layout-cluster-nesting';
 import { headingsWhole } from './label-fit';
+import { openLabelGaps } from './graph-label-gaps';
 import { groupNestingError } from './graph-group-nesting';
 import { withOrthogonalBends } from '@liveworkspace/element-model/arrow-orthogonal';
 import { withoutNotches } from './graph-notches';
@@ -313,7 +314,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       : straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir);
   // Tones, line style and the angled routing: what every layout goes through once placed.
   const finish = (placed: Element[], folds: FoldReturn[], dir: LayoutDirection): Element[] => {
-    let laid = withTones(placed, g.nodes, g.edges);
+    // A label between two level boxes gets the gap it needs (graph-label-gaps.ts).
+    let laid = withTones(openLabelGaps(placed), g.nodes, g.edges);
     // A tree shows belonging, not flow: its lines carry no heads, as the org-chart template's do, unless an edge asks.
     if (style === 'tree') {
       const asked = new Set(g.edges.filter((e) => e.ends).map((e) => `${e.from}->${e.to}`));

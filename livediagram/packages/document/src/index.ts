@@ -334,7 +334,7 @@ export {
   SEQUENCE_MAX_PARTICIPANTS,
   type SequenceDiagram,
 } from './mermaid-sequence';
-export { ELEMENT_FIELD_VALUES, fieldValueIssue } from './element-field-values';
+export { ELEMENT_FIELD_VALUES, fieldValueIssue, fieldValueMeant } from './element-field-values';
 export { buildMindTemplate, MIND_HUES, type MindHue, type MindSpec } from './mind-template';
 export {
   inlineIconGap,
@@ -524,4 +524,5 @@ export {
   widenToLabels,
   wordShortfall,
 } from './label-fit';
+export { OVERLAP_OPACITY, seeThroughOverlaps } from './see-through-overlaps';
 export { loopSelfEdges } from './graph-self-loops';

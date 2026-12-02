@@ -10,6 +10,7 @@ import {
 import kanban from './fixtures/set-b/b03-kanban.json';
 import er from './fixtures/set-b/b20-er.json';
 import venn from './fixtures/set-b/b02-venn.json';
+import { OVERLAP_OPACITY } from '@livediagram/document';
 import { applied } from './fixtures/outcomes';
 import { fixedIds } from './fixtures/checkout-flow';
 import { applyReplace } from './replace';
@@ -81,6 +82,16 @@ describe('b20: a self-relation rewired between two of its own anchors', () => {
     const half = midway(route);
     expect(half.y).toBeLessThan(task.y);
     expect(Math.min(...route.map((p) => p.y))).toBeLessThan(task.y);
+  });
+});
+
+describe('b02: a Venn of three circles', () => {
+  it('draws the crossing circles see-through', () => {
+    const created = applied(
+      applyReplace(null, { elements: venn.elements, layout: 'preserve' } as never, options),
+    ).tab;
+    for (const id of ['c1', 'c2', 'c3'])
+      expect((byId(created, id) as { opacity?: number }).opacity, id).toBe(OVERLAP_OPACITY);
   });
 });
 

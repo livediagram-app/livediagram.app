@@ -14,10 +14,12 @@ import {
   fontSizeFor,
   wrapLabel,
 } from '@liveworkspace/element-model/svg-render-primitives';
+import { fittedEntityHeight } from '@liveworkspace/element-model/entity-fields';
 import { PADDING_PX } from '@liveworkspace/model-core/basics';
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
 import { drawsStandardLabel, labelRoom } from './svg-render-describe';
 import { fitC4CardBody } from './c4-look';
+import { boundaryEventsOf, boundaryReserve, seatOnEdge } from './bpmn-boundary';
 import type { BoxedElement, Element } from './index';
 
 // The estimate (0.55 em a character) runs a little narrow of a real face's capitals and bold: a word is given this
@@ -141,18 +143,29 @@ export function linesShortfall(el: BoxedElement, spare = WORD_SPARE): number {
   return need > room.height ? Math.ceil(need - room.height) : 0;
 }
 
-// The height a box needs: an inset kind's room grows slower than its height, so grow until it fits.
-function heightened(el: BoxedElement): number {
+// The height a box needs: an inset kind's room grows slower than its height, so grow until it fits. `reserve` is kept
+// clear of the label besides (a task's boundary event, bpmn-boundary.ts): its centred lines fit in what is left.
+function heightened(el: BoxedElement, reserve = 0): number {
   let height = el.height;
   for (let i = 0; i < 8; i++) {
-    const by = linesShortfall({ ...el, height });
+    const by = linesShortfall({ ...el, height: height - reserve });
     if (by === 0) break;
     height += by;
   }
+  // An entity holds its rows: grown to them here, and never left taller (rowsHeight).
+  const rows = rowsHeight(el);
+  if (rows !== null) height = Math.max(height, rows);
   // A card's body wraps under its title and meta line, in the room cardLayout leaves it: grown as a C4 card's is, so a
   // recipe card's "25 min · 4.6 ★" is not cut at its foot (run b08).
   if (el.type === 'shape' && el.shape === 'card') height = fitC4CardBody({ ...el, height }).height;
   return height;
+}
+
+// The height an entity's rows take, when it has rows; null otherwise. A UML class written 320 tall for eight rows
+// drew half of it empty (run b06).
+function rowsHeight(el: BoxedElement): number | null {
+  if (el.type !== 'shape' || el.shape !== 'entity' || !el.entityFields?.length) return null;
+  return fittedEntityHeight(el.entityFields.length, el);
 }
 
 const overlapsX = (a: BoxedElement, b: BoxedElement) => a.x < b.x + b.width && b.x < a.x + a.width;
@@ -240,11 +253,20 @@ export function widenToLabels(
   const original = new Map(boxes.map((b) => [b.id, b] as const));
   const now = new Map(original);
   const byArea = (a: Box, b: Box) => b.width * b.height - a.width * a.height;
+  // A task with an event on its edge keeps the event's height clear of its label, fitted whenever the event is.
+  const edge = boundaryEventsOf(boxes);
+  const reserve = boundaryReserve(boxes, edge);
+  const freed = new Set([...edge].filter(([e]) => !kept.has(e)).map(([, t]) => t));
   // Outermost first: a container widened for its heading is wider before what it holds is measured.
-  const fitted = boxes.filter((b) => !kept.has(b.id)).sort(byArea);
+  const fitted = boxes.filter((b) => !kept.has(b.id) || freed.has(b.id)).sort(byArea);
   // Containers before what they hold when they start level.
   let across: Box[] | undefined;
   let down: Box[] | undefined;
+  // An entity taller than its rows comes down to them first; nothing past it moves up.
+  for (const b of fitted) {
+    const rows = rowsHeight(b);
+    if (rows !== null && rows < b.height) now.set(b.id, { ...b, height: rows });
+  }
   // Growing down can take room from a word (a taller box's icon is larger), so settle twice.
   for (let pass = 0; pass < 2; pass++) {
     let grew = false;
@@ -264,7 +286,7 @@ export function widenToLabels(
       );
     let taller = false;
     for (const b of fitted) {
-      const height = heightened(now.get(b.id)!);
+      const height = heightened(now.get(b.id)!, reserve.get(b.id));
       if (height > now.get(b.id)!.height) {
         now.set(b.id, { ...now.get(b.id)!, height });
         taller = true;
@@ -274,6 +296,9 @@ export function widenToLabels(
       relax(now, original, (down ??= [...boxes].sort((a, b) => a.y - b.y || byArea(a, b))), DOWN);
     if (!grew && !taller) break;
   }
+  // Each event back on its task's foot, wherever the task now ends.
+  for (const [e, t] of edge)
+    if (!kept.has(e) || !kept.has(t)) now.set(e, seatOnEdge(now.get(e)!, now.get(t)!));
   return elements.map((e) => {
     const b = now.get(e.id);
     return b && b !== original.get(e.id) ? b : e;

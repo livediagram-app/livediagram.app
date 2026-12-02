@@ -19,6 +19,37 @@ const angled = (from: string, to: string): ArrowElement => ({
 });
 
 describe('orthogonal bends', () => {
+  // Run 13: a queue's top to a worker's bottom in a flow running right ("consume") bent along the flow, both bends
+  // squared onto its ends, and drew as a diagonal.
+  it('bends across the flow when both ends sit across it', () => {
+    const up: ArrowElement = {
+      ...createPinnedArrow('q', 'n', 'w', 's'),
+      id: 'up',
+      arrowStyle: 'angled',
+    };
+    const els = [box('w', 0, 0), box('q', 60, 300), up];
+    // q's top is (110, 300), w's bottom is (50, 60): up to y = 180, across, up.
+    expect(
+      curveAnchorPoints({ x: 110, y: 300 }, { x: 50, y: 60 }, orthogonalBends(up, els, 'LR')!),
+    ).toEqual([
+      { x: 110, y: 180 },
+      { x: 50, y: 180 },
+    ]);
+    const side: ArrowElement = {
+      ...createPinnedArrow('a', 'e', 'b', 'w'),
+      id: 'side',
+      arrowStyle: 'angled',
+    };
+    const row = [box('a', 0, 0), box('b', 300, 100), side];
+    // a's right is (100, 30), b's left is (300, 130), in a flow running down: across to x = 200, down, across.
+    expect(
+      curveAnchorPoints({ x: 100, y: 30 }, { x: 300, y: 130 }, orthogonalBends(side, row, 'TB')!),
+    ).toEqual([
+      { x: 200, y: 30 },
+      { x: 200, y: 130 },
+    ]);
+  });
+
   it('bends at half height, straight above each end', () => {
     const els = [box('p', 0, 0), box('c', 300, 200), angled('p', 'c')];
     const bends = orthogonalBends(els[2] as ArrowElement, els, 'TB')!;

@@ -36,6 +36,24 @@ describe('elementsIssue', () => {
     );
   });
 
+  // Run b07's gateway, as the model sent it.
+  it('names the gateway a bpmn value written another way means', () => {
+    const fraud = {
+      id: 'fraud',
+      type: 'shape',
+      shape: 'diamond',
+      bpmn: 'exclusive',
+      x: 430,
+      y: 350,
+      width: 90,
+      height: 90,
+      label: 'Fraud?',
+    };
+    expect(elementsIssue([fraud])).toMatch(
+      /^element "fraud": bpmn "exclusive" is not one of .*; it is written "gateway-exclusive"\.$/,
+    );
+  });
+
   it('refuses an icon id that names no icon, pointing at icons like it or the search', () => {
     expect(elementsIssue([box({ iconId: 'database-' })])).toMatch(
       /^element "b1": iconId "database-" is not an icon; icons like it: database/,

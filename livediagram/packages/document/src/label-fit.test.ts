@@ -200,3 +200,30 @@ describe('label fit', () => {
     expect(wordShortfall(icon).by).toBeGreaterThan(0);
   });
 });
+
+// docs/specs/015-api/mcp-server.md §4.7 "An entity holds its rows" (run b06).
+describe('widenToLabels with an entity', () => {
+  const entity = (id: string, height: number, n: number) =>
+    ({
+      id,
+      type: 'shape',
+      shape: 'entity',
+      x: 0,
+      y: 0,
+      width: 280,
+      height,
+      label: id,
+      entityFields: Array.from({ length: n }, (_, i) => ({ name: `f${i}`, type: 'int' })),
+    }) as BoxedElement & Element;
+
+  it('brings a tall one down to its rows, grows a short one, and leaves one without rows', () => {
+    const rows = at(widenToLabels([entity('e', 1000, 3)]), 'e').height;
+    expect(rows).toBeLessThan(1000);
+    expect(at(widenToLabels([entity('e', 10, 3)]), 'e').height).toBe(rows);
+    const bare = entity('b', 300, 0);
+    expect(widenToLabels([bare])).toEqual([bare]);
+    expect(widenToLabels([entity('k', 1000, 3)], new Set(['k']))[0]).toMatchObject({
+      height: 1000,
+    });
+  });
+});
