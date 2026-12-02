@@ -190,6 +190,37 @@ describe('wrapLanes', () => {
     expect(elementsFit(elements)).toBeGreaterThan(elementsFit(laid));
   });
 
+  it('leaves out of a band each lane with no step in it, the lanes below moving up', () => {
+    // Customer's steps all early, Support's all late: folded into three bands, the first holds Customer only, the
+    // last Support only.
+    const g: GraphInput = {
+      ...lanes(16),
+      groups: [
+        { id: 'a', label: 'Customer', members: Array.from({ length: 8 }, (_, i) => `s${i}`) },
+        { id: 'b', label: 'Support', members: Array.from({ length: 8 }, (_, i) => `s${i + 8}`) },
+      ],
+    };
+    const laid = layoutLanes(
+      { nodes: g.nodes, edges: g.edges, clusters: g.groups as never },
+      { look: { textSize: 'md' }, makeEdgeId: ids },
+    );
+    const { elements } = wrapLanes(laid);
+    const lanesOut = boxes(elements).filter((b) => b.type === 'shape' && b.shape === 'lane');
+    const steps = boxes(elements).filter((b) => !lanesOut.includes(b));
+    expect(lanesOut.map((l) => l.id)).toEqual(['a', 'a-2', 'b', 'b-3']);
+    for (const lane of lanesOut)
+      expect(
+        steps.some(
+          (st) => st.y + st.height / 2 > lane.y && st.y + st.height / 2 < lane.y + lane.height,
+        ),
+      ).toBe(true);
+    // Every step still sits in a lane.
+    for (const st of steps)
+      expect(
+        lanesOut.some((l) => st.y + st.height / 2 > l.y && st.y + st.height / 2 < l.y + l.height),
+      ).toBe(true);
+  });
+
   it('leaves a short run of lanes in one band', () => {
     const g = lanes(4);
     const laid = layoutLanes(

@@ -1,0 +1,174 @@
+{
+  "graph": {
+    "title": "Matching Service: Zoom-in",
+    "subtitle": "From a ride request to an accepted driver offer.",
+    "direction": "right",
+    "style": "flow",
+    "lines": "angled",
+    "key": false,
+    "groups": [
+      {
+        "id": "gm",
+        "label": "Matching Service",
+        "members": ["req", "cand", "filter", "score", "dispatch", "offer", "timeout", "assign"]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "trip",
+        "label": "Trip Service",
+        "tone": "muted"
+      },
+      {
+        "id": "req",
+        "label": "Match Request Handler (idempotent)"
+      },
+      {
+        "id": "cand",
+        "label": "Candidate Search (geo radius query)"
+      },
+      {
+        "id": "filter",
+        "label": "Eligibility Filter (status, vehicle type, rating)"
+      },
+      {
+        "id": "score",
+        "label": "Scoring / Ranking (ETA, distance, acceptance rate)",
+        "tone": "strong"
+      },
+      {
+        "id": "dispatch",
+        "label": "Dispatcher (batched optimisation)"
+      },
+      {
+        "id": "offer",
+        "label": "Send Offer to Driver"
+      },
+      {
+        "id": "timeout",
+        "label": "Accepted in time?",
+        "shape": "diamond"
+      },
+      {
+        "id": "assign",
+        "label": "Assign Driver & Lock",
+        "tone": "soft"
+      },
+      {
+        "id": "geo",
+        "label": "Geo Index (live driver locations)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "redis",
+        "label": "Redis (driver state, locks)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "maps",
+        "label": "Maps & ETA Service",
+        "tone": "muted"
+      },
+      {
+        "id": "notif",
+        "label": "Notification Service",
+        "tone": "muted"
+      },
+      {
+        "id": "pricing",
+        "label": "Pricing Service",
+        "tone": "muted"
+      },
+      {
+        "id": "kafka",
+        "label": "Kafka (match events)",
+        "tone": "muted"
+      }
+    ],
+    "edges": [
+      {
+        "from": "trip",
+        "to": "req",
+        "label": "ride request"
+      },
+      {
+        "from": "req",
+        "to": "pricing",
+        "label": "fare / surge",
+        "line": "dashed"
+      },
+      {
+        "from": "req",
+        "to": "cand"
+      },
+      {
+        "from": "cand",
+        "to": "geo",
+        "label": "query"
+      },
+      {
+        "from": "cand",
+        "to": "filter"
+      },
+      {
+        "from": "filter",
+        "to": "redis",
+        "label": "driver state",
+        "line": "dashed"
+      },
+      {
+        "from": "filter",
+        "to": "score"
+      },
+      {
+        "from": "score",
+        "to": "maps",
+        "label": "ETAs",
+        "line": "dashed"
+      },
+      {
+        "from": "score",
+        "to": "dispatch"
+      },
+      {
+        "from": "dispatch",
+        "to": "offer"
+      },
+      {
+        "from": "offer",
+        "to": "notif",
+        "label": "push"
+      },
+      {
+        "from": "offer",
+        "to": "timeout"
+      },
+      {
+        "from": "timeout",
+        "to": "assign",
+        "label": "yes"
+      },
+      {
+        "from": "timeout",
+        "to": "dispatch",
+        "label": "no / decline: next driver",
+        "line": "dashed"
+      },
+      {
+        "from": "assign",
+        "to": "redis",
+        "label": "lock driver"
+      },
+      {
+        "from": "assign",
+        "to": "trip",
+        "label": "matched"
+      },
+      {
+        "from": "assign",
+        "to": "kafka",
+        "label": "match event"
+      }
+    ]
+  }
+}

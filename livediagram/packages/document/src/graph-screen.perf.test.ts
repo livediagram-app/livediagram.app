@@ -12,10 +12,10 @@ import { layoutGraph, type GraphInput } from './graph-input';
 // system took 349 ms and the ungrouped 213 ms; with the router cut short at the best route so far (its ceiling) and
 // only the best flow drawn beside the tiers: 165 ms and 115 ms, the 150-node system 34 ms, the chain 7 ms.
 
-function system(nodes: number, edges: number, groups: number): GraphInput {
+function system(nodes: number, edges: number, groups: number, queue = 'hexagon'): GraphInput {
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const shapes = ['cylinder', 'cloud', 'hexagon', undefined, undefined];
+  const shapes = ['cylinder', 'cloud', queue, undefined, undefined];
   const graph: GraphInput = {
     title: 'Worst case system',
     nodes: Array.from({ length: nodes }, (_, i) => ({
@@ -61,6 +61,21 @@ describe('screen fit and tiers cost', () => {
     expect(fastest(system(60, 100, 12))).toBeLessThan(cpuBudgetMs(400));
     expect(fastest(system(60, 100, 0))).toBeLessThan(cpuBudgetMs(400));
   }, 60_000);
+
+  // A system of up to 32 nodes is drawn more ways (each group folded, four tiers options, every crossing line tried
+  // round): before the router priced each step once and kept its heap flat, and a tangle drew only its best tiers,
+  // these took 537, 432 and 652 ms; then 141, 112 and 348 ms (2026-12-02, wall time on a loaded machine).
+  it.each([
+    [30, 45, 2],
+    [32, 60, 3],
+    [20, 24, 2],
+  ] as const)(
+    'lays out a %i-node, %i-edge system in %i groups, its topics in a band, in under 400 ms of CPU',
+    (n, e, g) => {
+      expect(fastest(system(n, e, g, 'parallelogram'))).toBeLessThan(cpuBudgetMs(400));
+    },
+    60_000,
+  );
 
   it('lays out a 150-node, 250-edge system all three ways in under a second of CPU', () => {
     expect(fastest(system(150, 250, 0))).toBeLessThan(cpuBudgetMs(1000));

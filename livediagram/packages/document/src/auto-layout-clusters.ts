@@ -176,6 +176,8 @@ export function layoutClusteredGraph(
 
   // 1. Lay out each cluster's members among themselves (intra edges only).
   const memberEls = new Map<string, BoxedElement[]>();
+  // Each member of a group wrapMembers placed again: its rank (centre along the flow) before that fold.
+  const foldRank = new Map<string, number>();
   for (const c of clusters) {
     const memberSet = new Set(c.members);
     const induced: DiagramGraph = {
@@ -195,15 +197,20 @@ export function layoutClusteredGraph(
       new Set(induced.edges.flatMap((e) => [e.from, e.to])),
       direction ?? 'TB',
     );
-    memberEls.set(
-      c.id,
-      opts.wrapMembers
-        ? opts.wrapMembers(
-            laid,
-            raw.filter((el) => el.type === 'arrow'),
-          )
-        : laid,
-    );
+    const placed = opts.wrapMembers
+      ? opts.wrapMembers(
+          laid,
+          raw.filter((el) => el.type === 'arrow'),
+        )
+      : laid;
+    // A folded group remembers each member's rank before the fold (see 3b).
+    if (moved(laid, placed))
+      for (const m of laid)
+        foldRank.set(
+          m.id,
+          Math.round(direction === 'TB' || !direction ? m.y + m.height / 2 : m.x + m.width / 2),
+        );
+    memberEls.set(c.id, placed);
   }
 
   // 2. Contract: one frame element per cluster, sized to its members' block,
@@ -332,7 +339,7 @@ export function layoutClusteredGraph(
 
   // 3b. Within each group, order members that share a rank by where their
   // outside neighbours ended up, so edges into the group don't cross it.
-  orderMembersByNeighbours(clusters, placedNodes, placedFrames, graph, direction ?? 'TB');
+  orderMembersByNeighbours(clusters, placedNodes, placedFrames, graph, direction ?? 'TB', foldRank);
   // 3c. A row of members with no lines among them sits by the outside nodes they link to. Twice: a row seated by
   // another that then moved (services by their stores, before the stores were seated by them) sat a notch off it.
   for (let pass = 0; pass < SEAT_PASSES; pass++)
@@ -422,6 +429,7 @@ function orderMembersByNeighbours(
   frames: BoxedElement[],
   graph: DiagramGraph,
   direction: LayoutDirection,
+  foldRank: ReadonlyMap<string, number>,
 ): void {
   const index = new Map(nodes.map((n, i) => [n.id, i]));
   const byId = new Map([...nodes, ...frames].map((el) => [el.id, el]));
@@ -433,10 +441,12 @@ function orderMembersByNeighbours(
   const crossLen = (el: BoxedElement) => (direction === 'TB' ? el.width : el.height);
   for (const c of clusters) {
     const inside = new Set(c.members);
-    const ranks = new Map<number, BoxedElement[]>();
+    // In a folded group, a rank's column also runs down every row of the fold: only members that shared a rank before
+    // it (a side step with its step) trade places, or the chain zig-zagged from row to row.
+    const ranks = new Map<string, BoxedElement[]>();
     for (const id of c.members) {
       const el = nodes[index.get(id)!]!;
-      const k = mainOf(el);
+      const k = `${mainOf(el)}|${foldRank.get(id) ?? ''}`;
       (ranks.get(k) ?? ranks.set(k, []).get(k)!).push(el);
     }
     for (const rank of ranks.values()) {
@@ -475,4 +485,13 @@ function orderMembersByNeighbours(
       });
     }
   }
+}
+
+// Whether a group's members were placed again: any box moved from where its own layout put it.
+function moved(before: readonly BoxedElement[], after: readonly BoxedElement[]): boolean {
+  const at = new Map(before.map((b) => [b.id, b]));
+  return after.some((b) => {
+    const was = at.get(b.id);
+    return !was || was.x !== b.x || was.y !== b.y;
+  });
 }
