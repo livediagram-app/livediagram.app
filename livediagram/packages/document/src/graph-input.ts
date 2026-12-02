@@ -44,6 +44,7 @@ import {
 } from './graph-look';
 import { placeElbowLabels } from './graph-look-labels';
 import { loopSelfEdges } from './graph-self-loops';
+import { partParallelRuns } from './graph-parallel-runs';
 import { tierOptions } from './graph-tiers';
 import { CROSSING_COST, drawnCrossings, layoutScore, straightCrossings } from './graph-crossings';
 import { elementsFit, routeFoldReturns, wrapToScreen, type FoldReturn } from './graph-wrap';
@@ -385,7 +386,9 @@ export function layoutGraph(
       if (style === 'flow' || style === 'lanes') laid = routeLoops(laid, axis, routed, routes);
       laid = routeFoldReturns(laid, folds, routes);
       // Straightened first, so each label is placed on the line as it is drawn.
-      laid = placeElbowLabels(loopSelfEdges(withoutNotches(applyRoutes(laid, routes))));
+      laid = placeElbowLabels(
+        partParallelRuns(loopSelfEdges(withoutNotches(applyRoutes(laid, routes)))),
+      );
     }
     return laid;
   };

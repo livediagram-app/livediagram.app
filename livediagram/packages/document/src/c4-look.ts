@@ -8,6 +8,12 @@
 // ink under every theme (themeLockFill, themeLockText), so its text always reads on its own colour: each ink is at
 // least 4.5:1 on its fill (C4's container blue and grey are a shade deeper than Structurizr's for that). Pure.
 
+import { cardLayout, cardSlotsOf } from '@liveworkspace/element-model/card';
+import { labelFontPx } from '@liveworkspace/model-core/label-font';
+import {
+  estimatedLabelMeasure,
+  wrapLabel,
+} from '@liveworkspace/element-model/svg-render-primitives';
 import { createShape } from './shape-factory';
 import type { Element } from './index';
 
@@ -92,6 +98,36 @@ export function c4CardHeight(body: string, width: number = C4_CARD_W): number {
   const perLine = Math.round((C4_BODY_CHARS_PER_LINE * width) / C4_CARD_W);
   const lines = Math.min(C4_BODY_MAX_LINES, Math.ceil(text.length / perLine));
   return C4_CARD_BARE_H + lines * C4_BODY_LINE_H;
+}
+
+// The canvas's face runs a little wider than the estimate; a body line the estimate just fits may wrap as drawn.
+const BODY_SPARE = 1.12;
+// The canvas sets a card's body at the page's 1.5 line height (the export's 1.2 is tighter): three lines of 14 px
+// need 63 px, and a 54 px body cut the third.
+const BODY_LINE_EM = 1.5;
+
+/** A C4 card grown down until its description's wrapped lines fit the body the card lays out for it: the character
+ *  estimate (c4CardHeight) ran a line short for a long description ("JSON/HTTPS API" cut off at the card's foot). */
+export function fitC4CardBody<S extends Shape>(
+  card: S,
+  // The lint reads at the estimate itself and at the least line height that cut run 18's card; a write keeps both
+  // spares.
+  spare = BODY_SPARE,
+  lineEm = BODY_LINE_EM,
+): S {
+  const body = typeof card.label === 'string' ? card.label.trim() : '';
+  if (card.shape !== 'card' || !body) return card;
+  const px = labelFontPx(card.textSize);
+  const measure = estimatedLabelMeasure(px);
+  let height = card.height;
+  for (let i = 0; i < 12; i++) {
+    const l = cardLayout(card.width, height, cardSlotsOf(card));
+    const lines = wrapLabel(body, l.body.width, (t) => measure(t) * spare).length;
+    const need = lines * px * lineEm;
+    if (need <= l.body.height + 0.5) break;
+    height += Math.ceil(need - l.body.height);
+  }
+  return height === card.height ? card : { ...card, height };
 }
 
 /** The fields that dress a card as a C4 element: its glyph in a badge, its name as the title, its type or technology
@@ -252,11 +288,11 @@ export function c4NodeElement(id: string, name: string, spec: C4NodeSpec): Shape
   }
   const { tags: _tags, ...card } = createShape('card', 0, 0);
   const width = c4CardWidth(name);
-  return {
+  return fitC4CardBody({
     ...card,
     id,
     width,
     height: c4CardHeight(spec.body, width),
     ...c4CardFields(spec.kind, name, spec.meta, spec.body, spec.icon),
-  };
+  });
 }

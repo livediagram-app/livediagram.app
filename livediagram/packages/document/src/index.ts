@@ -516,3 +516,4 @@ export { cutSlug, slugText, uniqueSlug } from '@liveworkspace/model-core/slug';
 export * from '@liveworkspace/model-core/civil-dates';
 // SHA-256 in every runtime, secure context or not.
 export { sha256, sha256Fallback } from '@liveworkspace/model-core/sha256';
+export { frameHeadingWidth, headingShortfall, widenToLabels, wordShortfall } from './label-fit';

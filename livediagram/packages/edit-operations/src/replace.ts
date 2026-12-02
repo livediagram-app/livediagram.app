@@ -21,6 +21,7 @@ import {
   resolveGraphInput,
   retiredCreateRefusal,
   tabFontOf,
+  widenToLabels,
   withNewButtonModes,
   type Element,
   type GraphInput,
@@ -86,12 +87,15 @@ function fromElements(
   // A new Selection Mode button with no mode hands out the new default, never the retired Avatar one an absent
   // mode once meant (docs/specs/009-elements/mode-button.md).
   const valid = withNewButtonModes(normalised as Element[], kept);
-  const coerced = valid.map((el) =>
+  // A box narrower than its longest word or its heading is widened, the room made beside it, so no word breaks and no
+  // heading wraps out of its tab (docs/specs/015-api/mcp-server.md §4.7 "Labels are kept whole").
+  const fitted = widenToLabels(valid, kept);
+  const coerced = fitted.map((el) =>
     el.type === 'shape' ? { ...el, shape: coerceShapeKind(el.shape) } : el,
   );
   return {
     elements: buildTab('elements', 'elements', coerced, layout, themeId).elements,
-    tab: (tabId, name) => buildTab(tabId, name, valid, layout, themeId),
+    tab: (tabId, name) => buildTab(tabId, name, fitted, layout, themeId),
   };
 }
 

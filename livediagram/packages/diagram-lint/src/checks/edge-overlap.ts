@@ -22,11 +22,21 @@ import type { Check, RawFinding } from './types';
 // Two segments this close to parallel (the sine of about 3 degrees) run side by side.
 const PARALLEL_SINE = 0.05;
 
-type Run = { length: number; at: Point; along: Point };
+type Run = { length: number; at: Point; along: Point; beside?: boolean };
+
+// Side by side: further apart than on top, no further than a fan spreads its ends, for this long.
+const SIDE_BY_SIDE_BAND = [LINT_EDGE_OVERLAP_GAP_PX + 0.5, 16] as const;
+const SIDE_BY_SIDE_MIN_PX = 60;
 
 // The longest stretch two routes run on top of each other, with where it starts and its direction; null when none
 // reaches the minimum.
-export function sharedRun(p: readonly Point[], q: readonly Point[]): Run | null {
+// `band`: how far apart the two may lie, the least and the most; on top of each other by default.
+export function sharedRun(
+  p: readonly Point[],
+  q: readonly Point[],
+  band: readonly [number, number] = [0, LINT_EDGE_OVERLAP_GAP_PX],
+  minLength = LINT_EDGE_OVERLAP_MIN_PX,
+): Run | null {
   let best: Run | null = null;
   for (let i = 1; i < p.length; i++) {
     const a0 = p[i - 1]!;
@@ -34,7 +44,7 @@ export function sharedRun(p: readonly Point[], q: readonly Point[]): Run | null 
     const ax = a1.x - a0.x;
     const ay = a1.y - a0.y;
     const len = Math.hypot(ax, ay);
-    if (len < LINT_EDGE_OVERLAP_MIN_PX) continue;
+    if (len < minLength) continue;
     const ux = ax / len;
     const uy = ay / len;
     for (let j = 1; j < q.length; j++) {
@@ -43,18 +53,18 @@ export function sharedRun(p: readonly Point[], q: readonly Point[]): Run | null 
       const bx = b1.x - b0.x;
       const by = b1.y - b0.y;
       const blen = Math.hypot(bx, by);
-      if (blen < LINT_EDGE_OVERLAP_MIN_PX) continue;
+      if (blen < minLength) continue;
       if (Math.abs(ux * by - uy * bx) / blen > PARALLEL_SINE) continue;
       const off0 = ux * (b0.y - a0.y) - uy * (b0.x - a0.x);
       const off1 = ux * (b1.y - a0.y) - uy * (b1.x - a0.x);
-      if (Math.abs(off0) > LINT_EDGE_OVERLAP_GAP_PX || Math.abs(off1) > LINT_EDGE_OVERLAP_GAP_PX)
-        continue;
+      if (Math.abs(off0) > band[1] || Math.abs(off1) > band[1]) continue;
+      if (Math.abs(off0) < band[0] || Math.abs(off1) < band[0]) continue;
       const t0 = ux * (b0.x - a0.x) + uy * (b0.y - a0.y);
       const t1 = ux * (b1.x - a0.x) + uy * (b1.y - a0.y);
       const from = Math.max(0, Math.min(t0, t1));
       const to = Math.min(len, Math.max(t0, t1));
       const length = to - from;
-      if (length >= LINT_EDGE_OVERLAP_MIN_PX && (!best || length > best.length))
+      if (length >= minLength && (!best || length > best.length))
         best = {
           length,
           at: { x: a0.x + ux * from, y: a0.y + uy * from },
@@ -75,13 +85,24 @@ const sameEnd = (a: Endpoint, b: Endpoint) =>
 const forkOrMerge = (p: ArrowElement, q: ArrowElement) =>
   sameEnd(p.from, q.from) || sameEnd(p.to, q.to);
 
+// Side by side counts between two angled lines, neither dotted (a note's tether), that do not leave one element
+// together: a tree's comb of reports down one side is drawn so on purpose.
+const besideCounted = (p: ArrowElement, q: ArrowElement) =>
+  p.arrowStyle === 'angled' &&
+  q.arrowStyle === 'angled' &&
+  p.strokeStyle !== 'dotted' &&
+  q.strokeStyle !== 'dotted' &&
+  !(p.from.kind === 'pinned' && q.from.kind === 'pinned' && p.from.elementId === q.from.elementId);
+
 const counted = (d: DrawableArrow) => d.arrow.routeBehind !== false && !isRule(d);
 
+// Within side-by-side reach of each other's bounds.
+const REACH = 16;
 const near = (a: DrawableArrow, b: DrawableArrow) =>
-  a.bounds.x <= b.bounds.x + b.bounds.width + LINT_EDGE_OVERLAP_GAP_PX &&
-  b.bounds.x <= a.bounds.x + a.bounds.width + LINT_EDGE_OVERLAP_GAP_PX &&
-  a.bounds.y <= b.bounds.y + b.bounds.height + LINT_EDGE_OVERLAP_GAP_PX &&
-  b.bounds.y <= a.bounds.y + a.bounds.height + LINT_EDGE_OVERLAP_GAP_PX;
+  a.bounds.x <= b.bounds.x + b.bounds.width + REACH &&
+  b.bounds.x <= a.bounds.x + a.bounds.width + REACH &&
+  a.bounds.y <= b.bounds.y + b.bounds.height + REACH &&
+  b.bounds.y <= a.bounds.y + a.bounds.height + REACH;
 
 /** Every pair of drawable arrows that run on top of each other; null above LINT_MAX_ARROWS. */
 export function edgeOverlapPairs(
@@ -93,9 +114,15 @@ export function edgeOverlapPairs(
   for (let i = 0; i < arrows.length; i++) {
     for (let j = i + 1; j < arrows.length; j++) {
       const [p, q] = [arrows[i]!, arrows[j]!];
-      if (!near(p, q) || forkOrMerge(p.arrow, q.arrow)) continue;
-      const run = sharedRun(p.polyline, q.polyline);
+      if (!near(p, q)) continue;
+      // On top of each other, unless they fork or merge; else side by side, a fan's ends included: two lines a fan's
+      // breadth apart down a long run read as one doubled line ("writes" and "receives" into one table's top).
+      const run = forkOrMerge(p.arrow, q.arrow) ? null : sharedRun(p.polyline, q.polyline);
       if (run) pairs.push({ p, q, run });
+      else if (besideCounted(p.arrow, q.arrow)) {
+        const beside = sharedRun(p.polyline, q.polyline, SIDE_BY_SIDE_BAND, SIDE_BY_SIDE_MIN_PX);
+        if (beside) pairs.push({ p, q, run: { ...beside, beside: true } });
+      }
     }
   }
   return pairs;
@@ -113,7 +140,10 @@ function fixFor(
   for (const d of tryStyles ? [q, p] : []) {
     const other = d === q ? p : q;
     for (const { style, route } of restyledRoutes(ctx, d.arrow))
-      if (!sharedRun(route, other.polyline))
+      if (
+        !sharedRun(route, other.polyline) &&
+        !(run.beside && sharedRun(route, other.polyline, SIDE_BY_SIDE_BAND, SIDE_BY_SIDE_MIN_PX))
+      )
         return fixes.edgeOverlap(ctx.source, { arrow: arrowSelector(ctx, d.arrow), style }, null);
   }
   const end = q.to ?? q.from;
@@ -134,7 +164,7 @@ export const edgeOverlap: Check = (ctx) => {
   return pairs.map(({ p, q, run }, i): RawFinding => ({
     code: 'edge-overlap',
     refs: [refOf(ctx, p.arrow.id), refOf(ctx, q.arrow.id)],
-    message: `${arrowName(ctx, p.arrow)} and ${arrowName(ctx, q.arrow)} run on top of each other for ${Math.round(run.length)} px`,
+    message: `${arrowName(ctx, p.arrow)} and ${arrowName(ctx, q.arrow)} run ${run.beside ? 'side by side' : 'on top of each other'} for ${Math.round(run.length)} px`,
     fix: fixFor(ctx, p, q, run, i < LINT_MAX_LINES_PER_CODE),
     at: run.at,
   }));

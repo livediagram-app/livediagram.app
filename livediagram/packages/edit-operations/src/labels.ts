@@ -4,7 +4,13 @@
 // shape whose label no longer fits grows around its centre, never shrinking, and a text sized to its one line of
 // words widens to hold its new ones on one line (EO22a).
 
-import { capLabel, growTextToLabel, labelBoxSize, type Element } from '@livediagram/document';
+import {
+  capLabel,
+  growTextToLabel,
+  labelBoxSize,
+  wordShortfall,
+  type Element,
+} from '@livediagram/document';
 
 type LabelWrite = { label: string; note?: string; capped: boolean };
 
@@ -38,7 +44,12 @@ export function fitToLabel(before: Element, el: Element): { el: Element; fit: Fi
   const now = labelBoxSize(el.label, el.shape);
   const grown = (size: number, old: number, needed: number) =>
     Math.max(size, size + needed - Math.max(old, size));
-  const width = grown(el.width, was.width, now.width);
+  // Never narrower than its longest word: a category pill took "Dependencies" at its old width and broke it as
+  // "Dependencie" / "s" (label-fit.ts).
+  const width = Math.max(
+    grown(el.width, was.width, now.width),
+    el.width + (el.label !== before.label ? wordShortfall(el).by : 0),
+  );
   const height = grown(el.height, was.height, now.height);
   if (width === el.width && height === el.height) return { el, fit: {} };
   const fit: Fit = {

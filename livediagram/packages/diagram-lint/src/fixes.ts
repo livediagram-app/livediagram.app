@@ -76,9 +76,15 @@ export const fixes = {
       smaller ? `set ${a} text=sm` : `set ${a} label="<text>" note="<text>"`,
       'shorten the label; detail goes in note',
     ),
+  // A word or a heading wider than its box: the box widened to hold it.
+  labelWordCut: (s: LintSource, a: string, width: number) =>
+    pick(s, `set ${a} width=${width}`, 'lay the graph out again; boxes size to their longest word'),
   // A card's title or subtitle cut short: the card widened to hold it.
   cardTextCut: (s: LintSource, a: string, width: number) =>
     pick(s, `set ${a} width=${width}`, 'shorten the title, or widen the card'),
+  // A card's body cut at its foot: the card grown to hold it.
+  cardBodyCut: (s: LintSource, a: string, height: number) =>
+    pick(s, `set ${a} height=${height}`, 'shorten the description, or lay the graph out again'),
   // Two texts over each other moved apart.
   textOverlap: (a: string, b: string) => `move ${b} below:${a}`,
   nodeIsolated: (s: LintSource, a: string) =>

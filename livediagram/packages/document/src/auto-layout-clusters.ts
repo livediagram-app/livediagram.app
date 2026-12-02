@@ -27,6 +27,7 @@ import { bowReciprocalEdges } from '@liveworkspace/element-model/arrow-reciproca
 import { faceGroupEdges, headingLead, seatByMembers } from './auto-layout-cluster-seats';
 import { lineUpStackedFrames } from './auto-layout-cluster-stack';
 import { isRowHub, seatMembersByNeighbours } from './auto-layout-cluster-members';
+import { frameHeadingWidth } from './label-fit';
 import { isBoxed, type ArrowElement, type BoxedElement, type Element } from './index';
 
 // Space between a frame's border and its members: the top band is deeper so
@@ -234,8 +235,12 @@ export function layoutClusteredGraph(
       shape: 'frame' as const,
       x: 0,
       y: 0,
-      // The lead both sides: the members stay centred in the frame, which the contracted layout lines up on.
-      width: b.width + 2 * (FRAME_PAD + lead.get(c.id)!),
+      // The lead both sides: the members stay centred in the frame, which the contracted layout lines up on. Never
+      // narrower than its heading, which wrapped out of its band over a narrow group (label-fit.ts).
+      width: Math.max(
+        b.width + 2 * (FRAME_PAD + lead.get(c.id)!),
+        frameHeadingWidth(c.label ?? c.id, look?.textSize ?? 'sm') + lead.get(c.id)!,
+      ),
       height: b.height + FRAME_TOP + FRAME_PAD,
       label: c.label ?? c.id,
       // A header in the band FRAME_TOP reserves: top-left, bold, at the nodes'

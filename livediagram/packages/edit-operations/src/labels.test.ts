@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GRAPH_LABEL_MAX, labelBoxSize, textWordsWidth, type Element } from '@livediagram/document';
+import {
+  GRAPH_LABEL_MAX,
+  labelBoxSize,
+  textWordsWidth,
+  wordShortfall,
+  type BoxedElement,
+  type Element,
+} from '@livediagram/document';
 import { applyLabel, fitToLabel } from './labels';
 
 const square = {
@@ -77,7 +84,17 @@ describe('fitToLabel (EO22)', () => {
     const narrow = { ...square, width: 60, label: 'Login' } as Element;
     const dw = need(longer).width - need('Login').width;
     expect(fitToLabel(narrow, { ...narrow, label: longer }).fit.widened).toEqual([60, 60 + dw]);
-    expect(fitToLabel(narrow, { ...narrow, label: 'Logout' }).fit).toEqual({});
+    const roomy = { ...square, width: 110, label: 'Login' } as Element;
+    expect(fitToLabel(roomy, { ...roomy, label: 'Logout' }).fit).toEqual({});
+  });
+
+  it('widens a box narrower than its new longest word, so the word never breaks', () => {
+    const narrow = { ...square, width: 60, label: 'Login' } as Element;
+    const { el, fit } = fitToLabel(narrow, { ...narrow, label: 'Logout' });
+    expect(fit.widened![1]).toBeGreaterThan(60);
+    expect(wordShortfall(el as BoxedElement).by).toBe(0);
+    // The same label again leaves the box as it is.
+    expect(fitToLabel(narrow, narrow).fit).toEqual({});
   });
 
   it('grows taller for a label that wraps onto more lines', () => {
