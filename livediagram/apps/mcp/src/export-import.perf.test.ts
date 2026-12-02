@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { cpuBudgetMs, cpuMsOf, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { mermaidFromTab, renderElementsToSvg, type Tab } from '@livediagram/document';
 import { excalidrawBuilder, excalidrawText } from '@livediagram/board-scene/excalidraw/fixtures';
-import { importedTab } from './import-tab';
+import { drawioFile } from '@livediagram/drawio-import/build-test-file';
+import { importedTabs } from './import-tab';
 
 // docs/specs/024-agents/mcp-export-history-import.md "Cost": export and import of a 60-node, 59-edge diagram stay
 // inside a CPU budget. The PNG step is resvg in WebAssembly, which plain node does not load; it is the same render
@@ -42,19 +43,27 @@ function excalidrawScene(): string {
 }
 
 const best = (run: () => void) => Math.min(...[0, 1].map(() => cpuMsOf(run)));
+const bestAsync = async (run: () => Promise<unknown>) =>
+  Math.min(await cpuMsOfAsync(run), await cpuMsOfAsync(run), await cpuMsOfAsync(run));
+const arrowsOf = (tab: Tab | undefined) => tab?.elements.filter((e) => e.type === 'arrow') ?? [];
 
-describe(`export and import of a ${NODES}-node diagram`, () => {
-  const imported = importedTab(MERMAID, 'mermaid', 't');
+describe(`export and import of a ${NODES}-node diagram`, async () => {
+  const imported = await importedTabs(MERMAID, 'mermaid', 't');
   if (!imported.ok) throw new Error(imported.error);
-  const tab: Tab = imported.tab;
+  const tab: Tab = imported.tabs[0]!;
   const scene = excalidrawScene();
+  const drawio = { plain: drawioFile(NODES, false), compressed: drawioFile(NODES, true) };
 
-  it('reads the diagram whole', () => {
-    expect(tab.elements.filter((e) => e.type === 'arrow')).toHaveLength(NODES - 1);
-    const sketch = importedTab(scene, 'excalidraw', 't');
-    expect(sketch.ok && sketch.tab.elements.filter((e) => e.type === 'arrow')).toHaveLength(
-      NODES - 1,
-    );
+  it('reads the diagram whole', async () => {
+    expect(arrowsOf(tab)).toHaveLength(NODES - 1);
+    for (const [text, format] of [
+      [scene, 'excalidraw'],
+      [drawio.plain, 'drawio'],
+      [drawio.compressed, 'drawio'],
+    ] as const) {
+      const read = await importedTabs(text, format, 't');
+      expect(read.ok && arrowsOf(read.tabs[0])).toHaveLength(NODES - 1);
+    }
   });
 
   it(`exports SVG inside ${cpuBudgetMs(60)} ms of CPU`, () => {
@@ -65,11 +74,23 @@ describe(`export and import of a ${NODES}-node diagram`, () => {
     expect(best(() => void mermaidFromTab(tab))).toBeLessThan(cpuBudgetMs(20));
   });
 
-  it(`imports Mermaid inside ${cpuBudgetMs(100)} ms of CPU`, () => {
-    expect(best(() => void importedTab(MERMAID, 'mermaid', 't'))).toBeLessThan(cpuBudgetMs(100));
+  it(`imports Mermaid inside ${cpuBudgetMs(100)} ms of CPU`, async () => {
+    expect(await bestAsync(() => importedTabs(MERMAID, 'mermaid', 't'))).toBeLessThan(
+      cpuBudgetMs(100),
+    );
   });
 
-  it(`imports Excalidraw inside ${cpuBudgetMs(60)} ms of CPU`, () => {
-    expect(best(() => void importedTab(scene, 'excalidraw', 't'))).toBeLessThan(cpuBudgetMs(60));
+  it(`imports Excalidraw inside ${cpuBudgetMs(60)} ms of CPU`, async () => {
+    expect(await bestAsync(() => importedTabs(scene, 'excalidraw', 't'))).toBeLessThan(
+      cpuBudgetMs(60),
+    );
+  });
+
+  it(`imports draw.io, plain or compressed, inside ${cpuBudgetMs(100)} ms of CPU`, async () => {
+    for (const text of [drawio.plain, drawio.compressed]) {
+      expect(await bestAsync(() => importedTabs(text, 'drawio', 't'))).toBeLessThan(
+        cpuBudgetMs(100),
+      );
+    }
   });
 });

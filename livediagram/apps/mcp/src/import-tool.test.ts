@@ -5,6 +5,10 @@ import {
   excalidrawFile,
   excalidrawText,
 } from '@livediagram/board-scene/excalidraw/fixtures';
+import { drawioFile } from '@livediagram/drawio-import/build-test-file';
+import { readFileSync } from 'node:fs';
+import { deflateRawSync } from 'node:zlib';
+import { join } from 'node:path';
 
 // import_document (docs/specs/024-agents/mcp-export-history-import.md "import_document"), through a real MCP client:
 // the format read from the text, the editor's own importers, and the new document as create_document makes one.
@@ -16,7 +20,17 @@ vi.mock('./image-result', () => ({
 }));
 
 import { connectTestClient } from './mcp-test-client';
-import { DRAWIO_NOT_YET, PLANTUML_NOT_YET, importedTab, sniffImportFormat } from './import-tab';
+import {
+  DRAWIO_TOO_LARGE,
+  IMPORT_DRAWIO_MAX_INFLATED_BYTES,
+  PLANTUML_NOT_YET,
+  importedTabs,
+  sniffImportFormat,
+} from './import-tab';
+
+// The draw.io importer's own corpus: real files as draw.io saves them.
+const drawioFixture = (name: string) =>
+  readFileSync(join(__dirname, '../../../packages/drawio-import/src/__fixtures__', name), 'utf8');
 
 type Created = { id: string; name: string; tabs: Tab[]; source: string; intent: { mode: string } };
 
@@ -46,6 +60,8 @@ describe('sniffImportFormat', () => {
       'drawio',
     );
     expect(sniffImportFormat('<mxGraphModel><root/></mxGraphModel>')).toBe('drawio');
+    expect(sniffImportFormat('<svg content="&lt;mxfile&gt;"/>')).toBe('drawio');
+    expect(sniffImportFormat('{"version":"24.0.0","pages":[]}')).toBe('drawio');
     expect(sniffImportFormat('@startuml\nA -> B\n@enduml')).toBe('plantuml');
     expect(sniffImportFormat('flowchart LR\n  A --> B')).toBe('mermaid');
     expect(sniffImportFormat('<svg/>')).toBe('mermaid');
@@ -116,15 +132,95 @@ describe('import_document', () => {
     expect(notes.some((n) => n.startsWith('Changed (1):'))).toBe(true);
   });
 
-  it('refuses draw.io and PlantUML with what to give instead, named or sniffed', async () => {
-    for (const [args, words] of [
-      [{ text: '<mxfile/>' }, DRAWIO_NOT_YET],
-      [{ text: 'anything', format: 'drawio' }, DRAWIO_NOT_YET],
-      [{ text: '@startuml\nA -> B\n@enduml' }, PLANTUML_NOT_YET],
+  it('makes a document of a draw.io file, one tab per page, plain and compressed pages alike', async () => {
+    for (const name of [
+      'multi-page.drawio',
+      'multi-page.compressed.drawio',
+      'multi-page.mixed.drawio',
+    ]) {
+      const { result, created } = await call({ text: drawioFixture(name) });
+      expect(result.isError).toBeFalsy();
+      const out = result.structuredContent!;
+      expect(out).toMatchObject({ format: 'drawio', tabCount: 3, elementCount: 17 });
+      const doc = created[0]!;
+      expect(doc.tabs.map((t) => [t.name, t.elements.length])).toEqual([
+        ['Overview', 9],
+        ['Detail', 8],
+        ['Scratch', 0],
+      ]);
+      expect(doc.tabs[0]!.id).toBe(out.tabId);
+      expect(new Set(doc.tabs.map((t) => t.id)).size).toBe(3);
+      expect(doc.tabs.every((t) => t.templateChosen)).toBe(true);
+      expect(doc.intent.mode).toBe('diagram');
+      expect(out.notes).toEqual(
+        expect.arrayContaining([
+          'Each of the file’s 3 pages became a tab, in the file’s order.',
+          expect.stringMatching(/^Changed \(2\): Shapes came in as the nearest livediagram shape/),
+          expect.stringMatching(/^Left out \(\d+\): Hidden items were left out/),
+        ]),
+      );
+    }
+  });
+
+  it('names a one-page draw.io document by the file, and its tab too', async () => {
+    const { result, created } = await call({ text: drawioFile(12, true) });
+    expect(result.structuredContent).toMatchObject({
+      name: 'Pipeline',
+      tabCount: 1,
+      format: 'drawio',
+    });
+    expect(created[0]!.tabs[0]!.name).toBe('Pipeline');
+    const labels = JSON.stringify(created[0]!.tabs[0]!.elements);
+    expect(labels).toContain('Step 0');
+    expect(labels).toContain('Check 9');
+  });
+
+  it('notes a draw.io file’s pictures as empty frames', async () => {
+    const out = (await call({ text: drawioFixture('cloud-architecture.drawio') })).result
+      .structuredContent!;
+    expect(out.format).toBe('drawio');
+    expect(out.notes).toContain(
+      '1 picture lands as an empty picture frame: upload the picture with upload_image, then set the frame’s imageId with update_document.',
+    );
+  });
+
+  it('says what is wrong with a draw.io file it cannot read, in the importer’s words', async () => {
+    for (const [text, words] of [
+      [
+        '<mxfile><diagram name="Broken">not base64 at all</diagram></mxfile>',
+        "Page 'Broken' couldn't be decoded.",
+      ],
+      ['<mxfile></mxfile>', 'This draw.io file has no pages.'],
+      ['<mxfile><diagram>', "This isn't a draw.io file"],
+      ['<!DOCTYPE mxfile [<!ENTITY a "aaaa">]><mxfile>&a;</mxfile>', "This isn't a draw.io file"],
+      [`<mxfile>${'<a>'.repeat(300)}`, 'nests it deeper, than a draw.io diagram does'],
     ] as const) {
+      const { result, created } = await call({ text, format: 'drawio' });
+      expect(result.isError).toBe(true);
+      expect(result.content[0]!.text).toContain('Could not read the draw.io file: ');
+      expect(result.content[0]!.text).toContain(words);
+      expect(created).toEqual([]);
+    }
+  });
+
+  it('refuses a compressed draw.io page that inflates past the Worker’s budget', async () => {
+    // A page of spaces one byte past the budget: deflate packs it into a few kilobytes of base64.
+    const spaces = new Uint8Array(IMPORT_DRAWIO_MAX_INFLATED_BYTES + 1).fill(0x20);
+    const packed = deflateRawSync(spaces).toString('base64');
+    const bomb = drawioFile(1, false).replace(/<mxGraphModel[\s\S]*<\/mxGraphModel>/, packed);
+    expect(bomb.length).toBeLessThan(100_000);
+    const { result } = await call({ text: bomb });
+    expect(result.content[0]!.text).toBe(DRAWIO_TOO_LARGE);
+  });
+
+  it('refuses PlantUML with what to give instead, named or sniffed', async () => {
+    for (const args of [
+      { text: '@startuml\nA -> B\n@enduml' },
+      { text: 'anything', format: 'plantuml' },
+    ]) {
       const { result, created } = await call(args);
       expect(result.isError).toBe(true);
-      expect(result.content[0]!.text).toBe(words);
+      expect(result.content[0]!.text).toBe(PLANTUML_NOT_YET);
       expect(created).toEqual([]);
     }
   });
@@ -142,12 +238,12 @@ describe('import_document', () => {
     expect([...bad.created, ...mermaid.created, ...blank.created]).toEqual([]);
   });
 
-  it('refuses a drawing past what a tab holds, in the landing’s words', () => {
+  it('refuses a drawing past what a tab holds, in the landing’s words', async () => {
     const b = excalidrawBuilder();
     const many = Array.from({ length: MAX_ELEMENTS_PER_TAB + 1 }, (_, i) =>
       b.rectangle({ x: i, y: 0 }),
     );
-    const read = importedTab(excalidrawText(many), 'excalidraw', 't');
+    const read = await importedTabs(excalidrawText(many), 'excalidraw', 't');
     expect(read).toEqual({ ok: false, error: expect.stringContaining('elements a tab can hold') });
   });
 });

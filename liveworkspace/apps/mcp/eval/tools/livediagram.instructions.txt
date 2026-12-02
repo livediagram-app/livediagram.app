@@ -1,4 +1,4 @@
-Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livediagram documents, export a tab (SVG, PNG, Mermaid), list and revert the changes agents made, and import Mermaid or Excalidraw. An archived document is its owner's alone: it can't be read or changed until unarchive_document moves it out, and find_documents lists archived documents only with archived true.
+Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livediagram documents, export a tab (SVG, PNG, Mermaid), list and revert the changes agents made, and import Mermaid, Excalidraw or draw.io. An archived document is its owner's alone: it can't be read or changed until unarchive_document moves it out, and find_documents lists archived documents only with archived true.
 The calling model produces the diagram elements AND decides their layout; this
 server validates, persists, and renders them, and only auto-arranges the graph
 when you ask it to (or leave nodes unplaced). Each tool's element argument carries the element format in

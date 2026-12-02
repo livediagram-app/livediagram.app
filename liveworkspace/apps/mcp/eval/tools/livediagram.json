@@ -1328,7 +1328,7 @@
   {
     "name": "import_document",
     "title": "Import a diagram",
-    "description": "Make a new document from a diagram drawn in another tool: Mermaid text, or an Excalidraw file’s JSON, read by the same importers as the editor’s Import (an Excalidraw drawing keeps its colours and opens in Draw mode). Returns the link and a PNG of the result. draw.io XML and PlantUML are not read yet.",
+    "description": "Make a new document from a diagram drawn in another tool: Mermaid text, an Excalidraw file’s JSON or a draw.io file’s XML, read by the same importers as the editor’s Import (an Excalidraw drawing keeps its colours and opens in Draw mode; each draw.io page becomes a tab). Returns the link and a PNG of the first tab. PlantUML is not read yet.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1336,10 +1336,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 2000000,
-          "description": "The diagram as text: Mermaid (flowchart, sequenceDiagram, stateDiagram, erDiagram) or an Excalidraw file’s JSON (.excalidraw), up to 2,000,000 characters."
+          "description": "The diagram as text: Mermaid (flowchart, sequenceDiagram, stateDiagram, erDiagram), an Excalidraw file’s JSON (.excalidraw), or a draw.io file’s XML (.drawio or .xml, plain or compressed pages, or a .drawio.svg), up to 2,000,000 characters."
         },
         "format": {
-          "description": "mermaid or excalidraw; read from the text when left out. drawio and plantuml are not read yet: the answer says what to give instead.",
+          "description": "mermaid, excalidraw or drawio; read from the text when left out. plantuml is not read yet: the answer says what to give instead.",
           "type": "string",
           "enum": ["mermaid", "excalidraw", "drawio", "plantuml"]
         },

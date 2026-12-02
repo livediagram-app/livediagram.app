@@ -6,7 +6,9 @@ import {
   EXPORT_SVG_MAX_BYTES,
   IMPORT_TEXT_MAX_CHARS,
   exportDocumentShape,
+  importDocumentOutput,
   importDocumentShape,
+  IMPORT_READ_FORMATS,
   listChangesShape,
   mcpExportDocument,
   mcpImportDocument,
@@ -66,8 +68,26 @@ describe('import_document', () => {
     expect(named.name!.length).toBeLessThanOrEqual(60);
   });
 
-  it('is a write that says which formats are not read yet', () => {
+  it('is a write that names what it reads and what it does not read yet', () => {
     expect(mcpImportDocument.behaviour).toBe('write');
-    expect(mcpImportDocument.description).toContain('draw.io XML and PlantUML are not read yet');
+    expect(mcpImportDocument.description).toContain('draw.io file’s XML');
+    expect(mcpImportDocument.description).toContain('PlantUML is not read yet');
+  });
+
+  it('answers with the format it read, never one it refuses', () => {
+    const answer = z.object(importDocumentOutput);
+    const base = {
+      id: 'd',
+      documentId: 'd',
+      tabId: 't',
+      tabCount: 3,
+      name: 'n',
+      elementCount: 9,
+      folder: 'My Work',
+      url: 'u',
+    };
+    for (const format of IMPORT_READ_FORMATS)
+      expect(answer.safeParse({ ...base, format }).success).toBe(true);
+    expect(answer.safeParse({ ...base, format: 'plantuml' }).success).toBe(false);
   });
 });

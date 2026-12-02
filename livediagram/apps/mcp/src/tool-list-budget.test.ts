@@ -3,7 +3,8 @@
 // Work Tracker 1325 (159,893 characters before, 117,419 after); a change that grows the list past it says so
 // here, with the new number and why, rather than in silence.
 // 2026-12-02: 125,000 to 132,000 for export_document, list_changes, revert_change and import_document
-// (docs/specs/024-agents/mcp-export-history-import.md), about 7.8 KB together; the list measured 130,405 with them.
+// (docs/specs/024-agents/mcp-export-history-import.md), about 7.8 KB together; the list measured 130,405 with them,
+// 130,670 once import_document read draw.io too.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('./image-result', () => ({
   imageResult: (value: Record<string, unknown>) => ({
