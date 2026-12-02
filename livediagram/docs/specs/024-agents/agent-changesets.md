@@ -44,7 +44,8 @@ persistence boundary"). That write never reached the room, so:
 - **A new document** is not a changeset: nothing else can hold it yet. `POST /api/documents` creates it, compiling
   graph, Mermaid or template tabs with the same engine.
 - **A style restyles an existing tab** (`style: { theme?, finish?, font? }`, at least one): the theme applied as the
-  Tab Style dialog applies it, the finish and font set on the tab with the elements' own cleared
+  Tab Style dialog applies it, the finish and font set on the tab with the elements' own cleared (font `"default"`
+  clears the tab's own as well)
   ([Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#agents)). The recoloured elements are its element ops,
   and the tab's changed style fields reach the open editors as a `tab-meta` op after the changeset op. A style on a
   tab id the document lacks is `404`; an unknown id is `422 invalid_value`, naming the valid ones. A style that

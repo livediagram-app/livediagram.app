@@ -244,13 +244,14 @@ for the fields they take. A field it does not know and cannot place is left to t
 runs before the schema's (`input-mistakes.ts`, wrapped round the SDK's input check in `server.ts`).
 
 **Crossings fixed, or the next call named.** A tab drawn from a `graph` or Mermaid flow whose lint reports
-`edge-crossings` is laid out again in the other directions and line styles the call left unset (`untangleGraph`,
+`edge-crossings` is drawn again in the line styles the call left unset (`untangleGraph`; the layout already picks the
+direction by drawn crossings,
 [Diagram lint](../024-agents/diagram-lint.md#where-it-runs)); the server keeps a variant only when it clearly lowers
 the tangle (crossings, arrows behind boxes and doubled lines, down by a fifth and at least two, no new errors), else
 the agent's own.
-`tidy: true` (on `create_document`, `add_tab` and `update_document`'s `replace`) tries every direction and line style,
+`tidy: true` (on `create_document`, `add_tab` and `update_document`'s `replace`) tries both directions and every line style,
 even ones the call set, and on raw `elements` tries the server's own layout, keeping whichever crosses least. The
-answer's `notes` say what changed (`Tab "Flow": untangled, laid out right with curved lines: 25 crossings to 9.`),
+answer's `notes` say what changed (`Tab "Flow": untangled, drawn with curved lines: 25 crossings to 9.`; a tidy that turned it says `laid out right`),
 and a crossing or doubled-line warning still standing names the exact call to make next: the lint's own fix as
 `update_document` edits (`Tab "Flow": 9 crossings left. Next: update_document {"documentId":…,"tabId":…,"mode":"edits","edits":"set a line=curved"}.`),
 or `tidy: true` when variants are left untried. A fix the lint gives in words is passed on as advice.
@@ -1092,7 +1093,8 @@ triggers, conditions, steps and values.
 together; a part named beside it wins. Changes an existing tab's look as the
 [Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#agents) does: `theme` applies a theme exactly as picking it
 there does (in the light half, as agents paint), `finish` sets the tab's [finish](../008-canvas/finish.md) and `font`
-its [typeface](../004-interface-design/fonts.md), each clearing the elements' own. Without `tabId` every tab of the
+its [typeface](../004-interface-design/fonts.md), each clearing the elements' own; `font: "default"` clears the
+tab's own typeface too, so it is lettered in the editor's default (or its finish's lettering) again. Without `tabId` every tab of the
 document is restyled. At least one of the four is required, and an unknown theme, finish or font is refused naming
 the valid ones, before anything is written. Each tab is one `style` [changeset](../024-agents/agent-changesets.md),
 so it is versioned, relayed to anyone with the tab open and undone like any other agent change. Answers

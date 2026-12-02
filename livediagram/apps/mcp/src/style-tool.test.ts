@@ -136,6 +136,13 @@ describe('style_document', () => {
   });
 
   // docs/specs/011-theme/style-guide.md "Agents": a whole look in one choice, the parts named beside it winning.
+  it('clears the tab’s own font with "default"', async () => {
+    const { call, writes } = harness();
+    const answer = await call({ documentId: 'd1', tabId: 't1', font: 'default' });
+    expect(writes()[0]!.body).toEqual({ style: { font: 'default' } });
+    expect(json(answer).lines).toEqual(['Restyled tab "Flow": font default.']);
+  });
+
   it('sets a named look’s theme, finish and font, a part given beside it winning', async () => {
     const { call, writes } = harness();
     await call({ documentId: 'd1', tabId: 't1', style: 'architecture', theme: 'ocean' });

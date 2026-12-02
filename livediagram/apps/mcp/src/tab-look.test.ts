@@ -5,6 +5,14 @@ import { lookIssue, resolveTabLook, styleIssue } from './tab-look';
 // docs/specs/011-theme/style-guide.md "The look an agent leaves out": explicit choices always win.
 const picked = (id: string) => () => ({ look: diagramLookById(id)!, reasons: ['because'] });
 
+describe('a "default" font', () => {
+  it('sets no font on a new tab, the rest of the look as named', () => {
+    const look = resolveTabLook({ style: 'architecture', font: 'default' }, null);
+    expect(look).not.toHaveProperty('font');
+    expect(look.theme).toBe('steel');
+  });
+});
+
 describe('resolveTabLook', () => {
   it('fills what the call leaves out from the picked look and says so', () => {
     const look = resolveTabLook({}, picked('architecture'));

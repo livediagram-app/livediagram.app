@@ -8,6 +8,7 @@ import {
   diagramLookById,
   FONTS,
   isFinish,
+  tabFontOf,
   tabStyleIssue,
   type DiagramLook,
   type Finish,
@@ -65,7 +66,8 @@ export function resolveTabLook(asked: LookAsked, pick: (() => PickedLook) | null
     (asked.finish !== undefined || finish !== DEFAULT_FINISH)
       ? { finish }
       : {}),
-    ...(font !== undefined ? { font } : {}),
+    // "default" names the editor's own typeface: a new tab simply sets none.
+    ...(font !== undefined && tabFontOf(font) ? { font } : {}),
     ...(picked
       ? {
           line: lookLine(
