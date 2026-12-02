@@ -317,8 +317,10 @@ keeps its icon (`iconId`, `iconPosition`, `iconSize`, `iconWeight`), text style 
 `textUnderline`, `textAlignX`, `textAlignY`, `font`, `fontWeight`, `letterSpacing`, `textCase`), `colorPreset`, border
 (`strokeStyle`, `strokeWidth`, `borderRadius`), `finish`, card look (`cardMedia`, `cardHeader`, `accentEdge`,
 `chipLook`, `boundaryStyle`) and, on an arrow, its line and heads (`arrowStyle`, `arrowEnds`, `arrowheadShape`,
-`arrowheadStartShape`). A `graph` node without an `icon` takes the matching old element's icon. What the call sets
-always wins, and colours are the theme's as before.
+`arrowheadStartShape`). An arrow matches by id only, since arrows often share a label, and a label two old elements
+share matches neither. A `graph` node without an `icon` takes the icon of the old element with its id, else its label.
+What the call sets always wins, and colours are the theme's as before. The answer's `notes` say how many elements kept
+something (`carry-style.ts`).
 
 Neither mode changes the tab's theme, finish or font: `style_document` does
 ([§4.9f](#49f-restyle-a-tab-style_document)), and the tool's description says so.

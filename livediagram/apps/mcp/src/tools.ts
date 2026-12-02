@@ -56,6 +56,7 @@ import {
   type Extra,
 } from './tool-helpers';
 import { lintLineOf, lintReportsOf, lintTextOf } from './lint-summary';
+import { carriedNote, carryGraphIcons, carryStyle } from './carry-style';
 import {
   builtLint,
   nextCallNotes,
@@ -599,17 +600,24 @@ export function registerTools(server: McpServer, env: Env): void {
           // The new elements are the whole tab, so an arrow end may name only them.
           const ended = given ? resolveArrowEnds(given, idsOf(given)) : null;
           if (ended && 'error' in ended) return errorResult(ended.error);
-          tangle = untangleStep(
-            input.graph,
-            !input.graph && ended ? ended.elements : null,
-            args,
-            tab.name,
-          );
-          graphNotes = [...(graphNotes ?? []), ...tangle.notes];
+          // A rebuild keeps the styling a person gave the old elements (mcp-server.md §4.4).
+          const kept = input.graph
+            ? carryGraphIcons(input.graph, tab.elements)
+            : ended
+              ? carryStyle(ended.elements, tab.elements)
+              : null;
+          const graph = kept && 'graph' in kept ? kept.graph : input.graph;
+          const elements = kept && 'elements' in kept ? kept.elements : ended?.elements;
+          tangle = untangleStep(graph, !graph && elements ? elements : null, args, tab.name);
+          graphNotes = [
+            ...(graphNotes ?? []),
+            ...(kept?.carried ? [carriedNote(kept.carried)] : []),
+            ...tangle.notes,
+          ];
           body = {
             replace: replaceBodyFrom({
               ...(tangle.graph ? { graph: tangle.graph } : {}),
-              ...(!input.graph && ended ? { elements: ended.elements } : {}),
+              ...(!graph && elements ? { elements } : {}),
               ...(!input.graph && tangle.layout ? { layout: tangle.layout } : {}),
             }),
           };

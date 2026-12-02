@@ -139,8 +139,9 @@ export const mcpUpdateDocument = mcpTool('update_document', {
     'takes "edits": edit operations as text (insert between, wrap in a frame, connect, layout a selection, ' +
     'place beside another element), the form each lint finding\u2019s fix is written in. On an event-storming tab, ' +
     'event-storming notes you add or move land on the board’s horizontal lanes (240px apart, ' +
-    'lane 0 centred at y=100). To improve or tidy a tab, "ops" or "edits" keep the rest as it is; "replace" ' +
-    'rebuilds it. The theme, finish and font are changed with style_document. Returns an inline PNG.',
+    'lane 0 centred at y=100). To fix or improve a tab, prefer "edits" or "ops": they keep the rest as it is. ' +
+    '"replace" rebuilds it, keeping its theme, finish and font and each matched element’s icon and text style. ' +
+    'Restyle with style_document. Returns an inline PNG.',
   inputSchema: updateDocumentShape,
   outputSchema: updateDocumentOutput,
 });
