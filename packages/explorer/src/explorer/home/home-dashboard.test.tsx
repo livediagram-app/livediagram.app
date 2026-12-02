@@ -654,6 +654,8 @@ describe('widgets you add', () => {
       '/documents/item-30/search?q=deploy',
     ]);
     expect(widget.querySelector('mark')?.textContent).toBe('Deploys');
+    // Its pages read once, however often Home renders.
+    expect(api.mock.calls.filter(([p]) => String(p).endsWith('/pages'))).toHaveLength(1);
     fireEvent.submit(field.closest('form')!);
     expect(assign).toHaveBeenCalledWith('/k/item-30?view=ask&ask=deploy');
     vi.unstubAllGlobals();

@@ -59,8 +59,13 @@ export default function AskKnowledgeWidget({
   className?: string;
 }) {
   const { client, inboxHost, itemHref, Link } = useExplorer();
-  const api = inboxHost?.actions?.api?.('liveknowledge') ?? null;
-  const host = useMemo(() => (api ? knowledgeHost(api) : null), [api]);
+  // A host's `api(app)` may make a new caller on each call: asked once per actions object, so the reads below run
+  // once per knowledgebase, not once per render.
+  const actions = inboxHost?.actions;
+  const host = useMemo(() => {
+    const api = actions?.api?.('liveknowledge') ?? null;
+    return api ? knowledgeHost(api) : null;
+  }, [actions]);
   const wide = look === 'wide';
   const max = rowsOf('knowledge', look);
   const fieldId = useId();
