@@ -48,11 +48,15 @@ this model". Escape or a press outside closes it. Under the header:
     font, shape settings),
   - "Set the plate to Bambu Lab A1 mini", "Set the surface to Cool Plate".
 
-  At most 12 lines; past that the last reads "and 7 more changes". A change that could not be made is the last line,
-  with a warning mark and why, in the reader's own words without the parts meant for an agent ("Part 3: "colour" is a
-  hex colour such as #3b82f6.", "Only an Editor can change the model.", "This page is locked, so nothing was
-  changed."). **The words never claim a change that was not made**: when the change could not be made, the AI's words
-  give way to "Nothing was changed.". An answer whose change leaves the model as it was shows no Changes box.
+  The parts it added and changed come in the order the answer lists them, then those it removed, then the plate and
+  the surface. At most 12 lines; past that the last reads "and 7 more changes". What could not be made is the last
+  line, with a warning mark and why, in fixed words: "Only an Editor can change the model.", "This page is locked,
+  so nothing was changed.", "The model changed before the answer came back, so nothing was changed. Ask again.", or
+  "1 drawing couldn't be kept, so it was left out.". **The words never claim a change that was not made**: when
+  nothing could be made, the AI's words give way to "Nothing was changed."; when only part was, to "Only part of
+  that was made: the changes below are what was.". An answer whose change leaves the model as it was shows no
+  Changes box. A reply the reader refuses never reaches the turn: the AI is asked once more with the reader's
+  words, and a second reply that does not read is said as a failure (below).
   Under it, who answered and, on the newest turn while its change stands, **Undo**: it presses the editor's Undo once
   (the turn is one undo step), and the box then reads **Undone** with its lines struck through. Undo is offered only
   on the newest turn: an older turn's change comes back through the editor's own Undo (Cmd/Ctrl+Z takes the newest
@@ -180,6 +184,6 @@ sent and answered, the asks and how long they took; never the instruction, the m
 - `packages/edit-operations/src/model-ai/`: the ask (the instructions, the schema) and the reply's reader.
 - `apps/api/src/routes/model-ai.ts`: `POST /api/model-ai`.
 - `apps/live/components/model/model-ai/`: the button, the panel, the turn's run and how a change is made.
-- Shared with Plan AI (`@liveworkspace/ask/ai-turns`): the thread store, the turn, the try list and the signed-out
-  state.
+- Shared with Plan AI (`@liveworkspace/ask/ai-turns`, `@liveworkspace/ask/ai-turn-views`): the thread store, the
+  change lines' words, the api's refusal (`AiRefusal`), the turn, the try list and the signed-out state.
 - Blueprint: [blueprints/model-ai.md](blueprints/model-ai.md).

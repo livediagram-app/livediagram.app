@@ -841,6 +841,39 @@ export const ASK_AI_SWITCHED = chart(
   { types: ['AskAiBuiltIn', 'AskAiKey'] },
 );
 
+// Model AI on a model tab (docs/specs/032-model/model-ai.md "Telemetry"): the panel opened, a turn sent, each ask
+// of the AI, and a turn's change undone. A change made counts with the 3D Model Edits. Never an instruction, a reply
+// or which AI.
+export const MODEL_AI_OPENED = opened(
+  'Model AI Opened',
+  'The Ask AI panel opened from a 3D model tab’s bottom-right corner.',
+  (t) => t === 'ModelAi',
+);
+
+export const MODEL_AI_TURNS = chart(
+  'UI',
+  'Used',
+  'Model AI Turns',
+  'A question or instruction sent to Ask AI on a 3D model tab.',
+  { types: ['ModelAi'] },
+);
+
+export const MODEL_AI_ASKS = chart(
+  'UI',
+  'Ran',
+  'Model AI Asks',
+  'The AI asked for a turn on a 3D model tab: once, or twice when its first answer could not be read.',
+  { types: ['ModelAi'] },
+);
+
+export const MODEL_AI_UNDONE = chart(
+  'UI',
+  'Undone',
+  'Model AI Changes Undone',
+  'A change Ask AI made to a 3D model taken back with the Undo under its turn.',
+  { types: ['ModelAi'], rising: 'neutral' },
+);
+
 export const SETTINGS_CATEGORIES_VISITED = opened(
   'Settings Categories Visited',
   'A category picked inside the open Settings dialog: Appearance, Editor, Account and the rest.',
@@ -937,6 +970,10 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SOURCES_OPENED,
     ASK_AI_ANSWERS_COPIED,
     ASK_AI_SWITCHED,
+    MODEL_AI_OPENED,
+    MODEL_AI_TURNS,
+    MODEL_AI_ASKS,
+    MODEL_AI_UNDONE,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,

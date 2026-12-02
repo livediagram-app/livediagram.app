@@ -266,6 +266,8 @@ const MODEL_EDITS = [
     'Outline',
     'Text',
     'NameTag',
+    // Model AI's change (docs/specs/032-model/model-ai.md "Telemetry").
+    'Ai',
   ].map((a) => `Model${a}`),
 ];
 

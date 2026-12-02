@@ -40,7 +40,8 @@ Built-in AI's own cap (`BUILT_IN_MAX_TOKENS`, 2,000) holds over `MODEL_AI_MAX_TO
 - `ModelAiModel`: `{ plate: PlateId, surface?: SurfaceId, parts: ModelAiPart[] }`; `modelAiModel(model)` from a
   `Model` (the surface only when stored).
 - `ModelAiRequest`: `{ designId, instruction, model, turns?, teamId?, ai?: 'built-in' }`.
-- `ModelAiChange`: `{ parts: Part[], plate?, surface? }`: parts as read (a kept drawing without its `outline`).
+- `ModelAiChange`: `{ parts?: Part[], plate?, surface? }`: what the reply set, parts as read (a kept drawing
+  without its `outline`).
 - `ModelAiResponse`: `{ reply, change: ModelAiChange | null, dropped: boolean, provider, role }`: `dropped` when the
   AI answered a change the role may not make.
 - `ModelAiError` / `MODEL_AI_ERRORS`: `model_ai_needs_account`, `model_ai_invalid`, `model_ai_too_big`,
@@ -66,11 +67,11 @@ plates, surfaces, canChange, turns?, instruction, previous? })`, `previous` the 
   2. `reply` cleaned (control characters out, links the instruction lacked out, cut to `MODEL_AI_REPLY_MAX`).
   3. `model` absent or null: no change; words empty too refuses.
   4. A role other than `edit`: the change is dropped (`dropped: true`), unread.
-  5. Otherwise `model` must be an object of `parts`, `plate` and `surface` only; each read by `parsePagesRequest`'s
-     own `model` change reader (`readModelChange`, shared with `change_pages`): unknown fields, shapes, sizes, ids and
-     the 300-part cap as an agent's. A drawing kept by id with no `path` (the sent model held that id as a drawing) is
-     read with a stand-in path and answered without its outline, for the editor to keep its own.
-  6. Then `modelChangeRefusal` (shared with `applyPageChanges`) against the sent model: a `mesh` it does not hold, a
+  5. Otherwise `model` must be an object of `parts`, `plate` and `surface` only, setting at least one; read by
+     `readModelFields` (pages/model-parts.ts, shared with `parsePagesRequest`'s `model` op): unknown fields, shapes,
+     sizes, ids and the 300-part cap as an agent's. A drawing kept by id with no `path` (the sent model held that id
+     as a drawing) is read with a stand-in path and answered without its outline, for the editor to keep its own.
+  6. Then `applyModelChange` (shared with `applyPageChanges`) against the sent model: a `mesh` it does not hold, a
      surface the plate does not take. Any refusal refuses the reply with its words.
 
 ## The api (`apps/api/src/routes/model-ai.ts`)
@@ -99,6 +100,8 @@ slow model is given up as Plan AI's is. The route logs `[model-ai] asked` with `
 - `createAiThreads()`: a module store of threads by key (a tab), `subscribe`, `thread`, `start`, `update`, `clear`,
   `reset`, each thread at most `AI_THREAD_MAX` (30) turns, oldest first out.
 - `AiTurnView`, `AiChangeLine`, `AI_NONE_MADE`, `AI_SOME_MADE`, `replyShown(reply, lines)`.
+- `AiRefusal` and `aiRefusalOf(res, codes)`: a refusal the api names, with its words and a failed key (Model AI's
+  client; Plan AI keeps its `DraftRefusal`, which also carries a tier limit).
 - `AiTurn` (one turn: the bubble, the answer, the Changes box, who answered, Undo, the failure Callout), `AiTryList`
   (the empty state's suggestions), `AiSignedOut`; each takes a `marker` (`plan-ai`, `model-ai`) for its `data-*`
   hooks, so Plan AI's stay as they were.
@@ -117,7 +120,7 @@ slow model is given up as Plan AI's is. The route logs `[model-ai] asked` with `
   view while the thread is followed (the foot within 80 px).
 - `model-ai-thread.ts`: `createAiThreads()` for model tabs, by tab id.
 - `model-ai-client.ts`: `askModelAi(ownerId, body, signal)`: `POST /api/model-ai`, a refusal the api names thrown as
-  `ModelAiRefusal` (its words, and whose key failed).
+  the shared `AiRefusal` (`aiRefusalOf`: its words, and whose key failed).
 - `model-ai-apply.ts`: `madeModel(current, change)`: the change on the model as it is now: each part kept by id keeps
   its drawing (`outline`, when the answer has none and the shape is the same) and its `flip`, and a text part whose
   words, face and mirror are unchanged keeps its letters; a drawing with no outline to keep is left out (a line says
@@ -160,7 +163,7 @@ does not hold, so an AI can never reach another design's blobs.
   no words, null change, a role's drop, bad shape, unknown field, too many parts, a mesh invented, a kept drawing, a
   new drawing, a surface the plate lacks, a bad plate).
 - `packages/ask/src/server/ai-draft.test.ts`: the ask's timeout.
-- `packages/ask/src/ui/ai-thread-store.test.ts`, `ai-turn-lines.test.ts`: the store and the words.
+- `packages/ask/src/ui/ai-thread-store.test.ts`, `ai-refusal.test.ts`: the store and the refusal reader.
 - `apps/api/src/routes/model-ai.test.ts`: guest and nobody, method, body bounds, access, each role, the second ask,
   a reply that never reads, built-in's day, Pro's credit, a model failure.
 - `apps/live/components/model/model-ai/*.test.ts(x)`: `madeModel`, the run per role (an Editor's change made as one

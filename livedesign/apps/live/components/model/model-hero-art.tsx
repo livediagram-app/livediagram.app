@@ -3,7 +3,8 @@
 // with a nozzle above it laying the next layer, motion allowing. An Icon made 3D: a flat icon tile, a dashed
 // arrow, and the same shape standing up as a solid, floating. The cluster popovers (ModelClusterPopover): the print
 // estimate, a stopwatch mark and a spool feeding a layered print, bobbing twice; View, a cube mark and a camera
-// sighting the cube; Snap, a magnet mark and a block landing on a ruler's tick.
+// sighting the cube; Snap, a magnet mark and a block landing on a ruler's tick; Ask AI, the sparkle mark and a part on
+// its plate with a sparkle over it, bobbing.
 import {
   HERO_MOTION,
   HERO_PLACE,
@@ -265,6 +266,45 @@ export const modelSnapHeroArt: HeroArt = {
         <rect x="46" y="6" width="24" height="13" rx="2" fill="var(--hero-mark)" />
       </g>
       <path d="M40 12.5h-12" fill="none" stroke="var(--hero-line)" strokeDasharray="2 2.5" />
+    </svg>
+  ),
+};
+
+export const modelAiHeroArt: HeroArt = {
+  name: 'model-ai',
+  // A sparkle with a small one beside it, in the accent: every app's AI mark.
+  glyph: (
+    <g fill="var(--hero-accent)">
+      <path d="M9 2.5c.4 2.9 1.6 4.1 4.5 4.5-2.9.4-4.1 1.6-4.5 4.5-.4-2.9-1.6-4.1-4.5-4.5 2.9-.4 4.1-1.6 4.5-4.5z" />
+      <path d="M14.5 11c.25 1.6.9 2.25 2.5 2.5-1.6.25-2.25.9-2.5 2.5-.25-1.6-.9-2.25-2.5-2.5 1.6-.25 2.25-.9 2.5-2.5z" />
+    </g>
+  ),
+  texture: heroTexture('grid', { fade: true }),
+  pieces: (
+    <svg
+      {...HERO_SVG}
+      width="96"
+      height="34"
+      viewBox="0 0 96 34"
+      className={`${HERO_PLACE.bottomRight} overflow-visible`}
+    >
+      {/* The plate, seen from above and to one side. */}
+      <path
+        d="M14 27 48 19l34 8-34 6Z"
+        fill="var(--hero-wash)"
+        stroke="var(--hero-line)"
+        strokeLinejoin="round"
+      />
+      {/* A part standing on it. */}
+      <path d="M38 24v-9l10-3 10 3v9l-10 3Z" fill="var(--hero-mark)" />
+      <path d="M38 15l10 3 10-3M48 18v9" fill="none" stroke="var(--hero-plate)" strokeWidth="1" />
+      {/* The sparkle over its corner, bobbing. */}
+      <g className={HERO_MOTION.float}>
+        <path
+          d="M68 3c.4 2.9 1.6 4.1 4.5 4.5-2.9.4-4.1 1.6-4.5 4.5-.4-2.9-1.6-4.1-4.5-4.5 2.9-.4 4.1-1.6 4.5-4.5z"
+          fill="var(--hero-accent)"
+        />
+      </g>
     </svg>
   ),
 };

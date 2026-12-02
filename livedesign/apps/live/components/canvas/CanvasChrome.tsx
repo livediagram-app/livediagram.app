@@ -21,6 +21,7 @@ const IdentityPrompt = dynamic(
 // The name tray a guest visitor sees instead of the card (liveworkspace/docs/specs/011-workbench/first-edit.md), loaded
 // only when it shows.
 const ModelViewStrip = dynamic(loadModelViewStrip, { ssr: false });
+const ModelAiButton = dynamic(loadModelAiButton, { ssr: false });
 const NameTray = dynamic(
   () => import('@liveworkspace/workbench/components/chrome/NameTray').then((m) => m.NameTray),
   { ssr: false },
@@ -63,7 +64,12 @@ import { useSnapHaptic } from '@liveworkspace/workbench/hooks/canvas/useSnapHapt
 import { CollaborateClusterButton } from '@liveworkspace/workbench/components/canvas/CollaborateClusterButton';
 import { kindCounts } from '@liveworkspace/workbench/components/panels/collaborate/collaborate-model';
 import { panelEnabled } from '@/lib/user-preferences';
-import { loadModelChrome, loadModelViewStrip, loadPhotoChrome } from '@/lib/editor-deferred-code';
+import {
+  loadModelAiButton,
+  loadModelChrome,
+  loadModelViewStrip,
+  loadPhotoChrome,
+} from '@/lib/editor-deferred-code';
 import { usePhotoStripTools } from './usePhotoStripTools';
 import { useModelStripTools } from './useModelStripTools';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
@@ -505,6 +511,11 @@ export function CanvasChrome(props: CanvasChromeProps) {
             canUndo={canUndo}
             canRedo={canRedo}
           />
+        ) : null}
+        {/* Model AI (docs/specs/032-model/model-ai.md "The button"): right after Undo and Redo on a model tab, for
+                everyone who sees the cluster; its Undo presses the editor's. */}
+        {!zenMode && modelTab ? (
+          <ModelAiButton model={props.pagesMode?.model} onUndo={onUndo} />
         ) : null}
         {/* The page navigator (docs/specs/007-editor/pages-mode.md "Getting around the pages"): right of Undo /
                 Redo, for every role, while the tab has two pages or more and Contents is minimised (the docked

@@ -22,6 +22,12 @@ export const loadModelStage = () =>
   import('@/components/model/ModelStage').then((m) => m.ModelStage);
 export const loadModelViewStrip = () =>
   import('@/components/model/ModelViewStrip').then((m) => m.ModelViewStrip);
+// Model AI (docs/specs/032-model/model-ai.md): its button loads with the model tab's other cluster buttons, its panel
+// on the first press.
+export const loadModelAiButton = () =>
+  import('@/components/model/model-ai/ModelAiButton').then((m) => m.ModelAiButton);
+export const loadModelAiPanel = () =>
+  import('@/components/model/model-ai/ModelAiPanel').then((m) => m.ModelAiPanel);
 export const loadModelTools = () =>
   import('@/components/model/ModelTools').then((m) => m.ModelTools);
 export const loadModelChrome = () =>

@@ -19,7 +19,8 @@ const stepName = (s: number) => (s ? `${s} mm` : 'Off');
 export function ModelSnapButton() {
   const ui = useModelUi();
   // A phone's cluster stays one row under the tools row: the magnet alone there.
-  const named = useDockNames() && !useIsMobileViewport();
+  const phone = useIsMobileViewport();
+  const named = useDockNames() && !phone;
   const [open, setOpen] = useState(false);
   const [button, setButton] = useState<HTMLButtonElement | null>(null);
   const close = (focus: boolean) => {
