@@ -466,20 +466,25 @@ A graph holds at most 500 nodes and 1 000 edges (`GRAPH_LAYOUT_MAX_NODES` / `_ED
 `mermaid` answers the parser's "too large to lay out" error, so the worker never spends its CPU on
 a layout no one could read.
 
-**A label is a heading; detail goes in the note.** A node's `label` is the text
-in the box and is capped at **40 characters** (`GRAPH_LABEL_MAX`). The cap is a
-plain fact in the tool's description, not an instruction (§4.15), and the server
-enforces it rather than rejecting the call. A label that fits keeps the line breaks written into it
-("App tasks\nECS Fargate" is two lines, measured line by line), other runs of space made one. A longer label becomes a heading:
-bracketed asides go first ("Web client (React SPA served from the CDN)" becomes
-"Web client"); then the noun phrase before its first clause word when there is
-one ("Orders service which creates orders" becomes "Orders service", "Message
-queue for async events" becomes "Message queue"); otherwise the text cut at a
-word boundary with an ellipsis. Either way the **full text moves into the node's `note`**
-(prepended to any note the model gave), which the editor shows as the element's
-note. A model now has somewhere to put the explanation, so the box keeps the
-heading; this is what stops a verbose model filling a diagram with sentences.
-Edge labels are capped the same way (overflow is dropped, an arrow has no note).
+**Labels are kept whole.** A node's `label` is the text in the box, and it is never cut short: a long label wraps
+onto more lines and its box grows to hold every word (taller, and past three lines wider too, up to 1.6 times the
+look's wrap width), and the layout keeps that grown size. A label that fits keeps the line breaks written into it
+("App tasks\nECS Fargate" is two lines, measured line by line), other runs of space made one. An edge label wraps on
+its line the same way, and the gap it crosses (between ranks, or between a decision and its side step) is made as
+deep as its lines need. Detail still belongs in the `note`, which the editor shows on the element, and the schema
+says so. Only a label past **200 characters** (`GRAPH_LABEL_MAX`), more a paragraph than a label, is shortened:
+bracketed asides go first ("Web client (React SPA served from the CDN)" becomes "Web client"); then the noun
+phrase before its first clause word when there is one; otherwise the text cut at a word boundary with an ellipsis.
+A node's **full text then moves into its `note`** (prepended to any note given), and the reply's `notes` say which
+labels were shortened and what each now reads ("What a graph leaves out"). An edge label past the cap is shortened
+the same way, an arrow having no note. The lint's `label-overflow` finding catches any box whose label would still
+render cut. In the template look the boxes of one kind share the size the largest of them needs, but a label over
+40 characters keeps its box's own size (at least its siblings'), so one sentence does not inflate every step.
+
+**An actor's name sits under its figure.** A node shaped `actor` writes its name in the band under the stick
+figure's feet (`textAlignY: bottom`, as the palette's actor), and a line leaving it downward starts below the name,
+not at the feet through it ([Canvas](../008-canvas/canvas-and-palette.md) "User"). Centred, "Users" was written
+across the figure's arms; the lint's `label-collision` names an actor whose name is not at the bottom.
 
 **Boxes fit their labels.** Each node is sized from its label (estimated text
 width and line count, within a sane range) and **keeps that size** through the
@@ -632,7 +637,7 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   a lane, one under another, its label in the lane's header strip (a heading, a size up from the steps, the strip as
   wide as the longest title needs up to the swimlane template's, the columns 48 px apart); the flow runs left to right across the lanes and
   a node outside every group gets an unnamed lane), `sequence` a sequence diagram (the nodes the participants, a
-  node shaped `actor` a stick figure; the edges the messages in order, a dashed edge a reply; Mermaid says more; a message's label and a participant's name stay whole, never cut to the 40-character heading cap, since a message is a sentence and a lifeline's head is not a box), `storm` an event-storming board ([Event storming](../021-event-storming/event-storming.md#agents)), `cycle` a ring (the nodes in order clockwise from the top, each
+  node shaped `actor` a stick figure; the edges the messages in order, a dashed edge a reply; Mermaid says more; a message's label and a participant's name stay whole, never shortened even past the 200-character cap, since a message is a sentence and a lifeline's head is not a box), `storm` an event-storming board ([Event storming](../021-event-storming/event-storming.md#agents)), `cycle` a ring (the nodes in order clockwise from the top, each
   edge a curved arrow following the ring's arc, leaving and entering its stops along the ring's tangent so every arc bows
   out alike; an edge between stops that are not ring neighbours, as a star's spokes are, goes round the outside of the
   stops between them the shorter way, each hop further a lane further out, never along the ring behind them; a node with no edge at all at the ring's centre, sized on its own so a longer centre label never grows
@@ -643,8 +648,7 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   its `c4Kind`: `person` (a deep-blue card with the person glyph), `system` (the software system in focus, mid blue),
   `container` (the container blue), `component` (light blue, dark ink), `database` (a cylinder in the container blue)
   or `external` (an external system, grey). Unset, a node shaped `actor` is a person, one shaped `cylinder` a
-  database, a node in a group a container and any other a software system. A card's name is the `label` (the 40
-  character heading), its meta line the `tech` (the technology: "Go", "PostgreSQL") or else its kind's name
+  database, a node in a group a container and any other a software system. A card's name is the `label`, its meta line the `tech` (the technology: "Go", "PostgreSQL") or else its kind's name
   ("Person", "Software system", "Container", "Component", "External system"), and its body the `description` (what
   it does, up to 120 characters; a longer one is cut at a word with its whole text kept in the note); a database
   draws its name over its technology. Cards are 280 wide, wider for a long name (up to 420, so a name is never cut), as tall as their description needs (up to four lines),
@@ -656,7 +660,10 @@ false` leaves it out, an object renames a kind (`{"external": "Third party"}`). 
   how ("Places orders · HTTPS"). Tones and roles do not apply. `c4Kind`, `tech` and `description` are read only by
   this style; a node naming a `c4Kind` the style does not know is refused (`graphBodyIssue`, the schema).
 - **Self-edges**: an edge from a node to itself never loses the node. The flow style (and lanes and tree) draws it as
-  a loop round the node; the mindmap and cycle styles have no place for one (a branch cannot enter its own node, and
+  a loop round the node: with angled lines, out of the node's side at its upper quarter, up past its top and back
+  down into the top's quarter on that side, round the corner with fewer boxes beside it, far enough out that its
+  label sits on the loop's top run clear of the node (an ER table's `parent_of` was written over its own columns;
+  `graph-self-loops.ts`); the mindmap and cycle styles have no place for one (a branch cannot enter its own node, and
   a ring's arcs run between stops), so there the node shows and the self-edge is dropped, as if never given: a cycle
   node whose only edge is a self-edge sits at the centre with the other nodes no edge joins.
 - `groups`: named clusters drawn as frames around their members and laid out as
@@ -665,8 +672,18 @@ false` leaves it out, an object renames a kind (`{"external": "Third party"}`). 
   group itself (`group`), the shape a model reaches for first; it joins that
   group's members, and a group id nothing declares is created with the id as its
   label. `members` is then optional. Nodes and groups share one set of ids: an id naming both is refused, naming
-  it, since each becomes an element of that id, and so is a node id or a group id given twice. Groups do not nest: a group listed as another's member is refused,
-  naming both, rather than dropped; and a `lanes` graph refuses a node in no group, which would otherwise land in an
+  it, since each becomes an element of that id, and so is a node id or a group id given twice.
+  **Groups nest**, up to three deep (`GROUP_NEST_MAX`): a group lists another group's id among its `members`, or
+  names its parent itself with `group`, as a node does (a VPC holding two availability zones, each holding a public
+  and a private subnet). A nested group is laid out first, on its own, and placed in its parent as one block the
+  size of its frame, so its frame sits wholly inside the parent's, `FRAME_PAD` in from its sides and below the
+  parent's heading band, its own heading visible (`auto-layout-cluster-nesting.ts`). Every edge is then drawn over
+  the final places, whatever level its ends are at; a group's frame is stored as a `frame` shape, the parent's
+  ahead of the child's so it paints behind, and the editor's containment (the smallest frame holding an element's
+  centre) makes the child a member of its parent, so moving the parent carries the child and everything in it.
+  Refused, each naming the ids: a group inside itself (`a` in `b` in `a`), a group listed in two groups, nesting
+  deeper than three, a node listed in two groups neither of which holds the other (a node listed in a group and
+  also in that group's parent belongs to the inner one), and nesting on a `lanes` graph. A `lanes` graph refuses a node in no group, which would otherwise land in an
   unlabelled lane of its own, and a node in two lanes, which each lane would draw (`graphShapeError`). The api's `replace` with a `graph` refuses the same, so every
   caller of graph input is held to it (`graphBodyIssue`).
 - `lines` (`angled` for flow, lanes and tree, `curved` for mindmap and cycle): the
@@ -721,9 +738,10 @@ dropped without a word and never a reason to refuse the whole diagram:
 
 - **An edge naming no node or group** is left out, and the note names it (`a → ghost`), up to five and a count of
   the rest.
-- **A node label over the cap** becomes its heading, with the full text in the node's note; **an edge label over
-  the cap** is cut. The note says which and what each now reads. A sequence message and an event-storming note stay
-  whole.
+- **A node label over 200 characters** (`GRAPH_LABEL_MAX`) is shortened, with the full text in the node's note;
+  **an edge label over it** is shortened. The note says which and what each now reads. A shorter label is never
+  cut. A sequence message and an event-storming note stay whole. A C4 card's `description` over 120 characters is
+  shortened on the card with its whole text in the note, and the note says which nodes.
 - **An icon that names none** is left off its node, and the note names the node, what was asked and the icons like
   it, with the edit that sets one (`set <node> iconId=<id>`). An icon is decoration: a guessed id ("envelope" for
   `mail`) used to refuse the whole diagram, a second call of the same graph for one glyph. `iconId` on a raw
