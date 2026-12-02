@@ -1178,6 +1178,40 @@ editor, resolves it).
 - **Everywhere else** (Home, the Explorer itself, a page with no item, an item's trashed card) the doors stay plain
   `/explorer` and open as they always did.
 
+#### Open Containing Folder
+
+Work Tracker 1569. An item shows up away from its own folder in many places (Home's Continue, Pinned, Recent, Live
+Now and Most Used, Search results, Recent, Shared With Me, Archived, the Inbox and every app's Explorer panel), and
+nothing there said where it lives. **Open Containing Folder** goes there: it opens the item's space and folder, scrolls
+to the item and marks it, the way an editor's door marks the open item ("Opening from an open item" above).
+
+- **Where it is offered.** In an item's ⋯ and right-click menus, directly under **Open**, with the open folder glyph
+  (`FolderOpenIcon`), in every view and in every app's Explorer panel (its Current card's menu too); in Offline's
+  menu for an item kept in this browser (Home's cards, the panel's rows); and in the Inbox's reading pane, as an icon
+  button in its "Where it is" line beside Mark Read, once the pane's own read of the item is in (no read is made for
+  it). It replaces **Open Team**, which opened a team item's folder without marking the item: Open Containing Folder
+  does that for every space.
+- **Where it opens** (`containingPlace` in `packages/explorer/src/explorer/containing-folder.tsx`, the same rule as
+  `viewOfItem`): a team item the person is in the team of opens that team's library at its folder, or the team's
+  root when it is in none; the person's own opens its My Work folder, or My Work; one kept in this browser opens
+  Offline at its local folder, or Offline's root; an archived one opens Archived. The Explorer page opens the place's
+  own address (Back returns to where the person was); the panel opens the place in its own pane, never the site.
+- **Then the item.** The place opens with the item marked as the editor's door marks it: its row or card is brought
+  into the list's window (further pages loaded if need be, at most ten), scrolled to the middle, and wears the
+  selected ring with `aria-current`. The ring is brief: it goes after six seconds (`CONTAINING_RING_MS`), or as soon
+  as the person leaves the place.
+- **Where it is hidden.** Where it would do nothing or show what the person can't reach:
+  - inside the place already (the open folder lists the item; a lens typed there still counts as the folder);
+  - an item reached only through a link whose space the person isn't in (someone else's My Work, or a team they
+    are not in): its folder isn't theirs to see, so the menu never names or opens it. Being shared an item never
+    reveals the sharer's folders;
+  - an item in the Trash (its menu is the Trash's: Restore and Delete Forever);
+  - a host with no place to open (a list drawn outside the Explorer and its panel).
+- **Roles.** It is about where an item is, not what the person may do to it, so an Editor, a Participant and a
+  Viewer of an item in their own space or a team they are in all have it alike.
+- **Cost.** Nothing is read for it: the place comes from the fields the row already holds (`teamId`, `folderId`,
+  `ownerId`, `archivedAt`), worked out only while that item's menu is open.
+
 #### Teams are run in the Explorer
 
 A team is the account's, the same in every app ([accounts.md](../003-accounts/accounts.md#teams)), and the Explorer is the one
