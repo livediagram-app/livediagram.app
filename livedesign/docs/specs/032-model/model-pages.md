@@ -262,7 +262,9 @@ lands on the plate. Each file:
   it cannot be printed or cut. Repair it in your slicer (Bambu Studio and PrusaSlicer both offer Fix Model), then import
   it again."). It comes in at its own size in millimetres (a 3MF's stated unit honoured; a model under 2 mm across read
   as metres, as an OBJ from an app working in metres would be; one past 1000 mm scaled down to fit), named after its
-  file. A 3MF with several objects on its plate brings each as its own part, where the file put them, grouped. An
+  file. A 3MF with several objects on its plate brings each as its own part, where the file put them, grouped. From
+  the picker it lands where the camera looks, or, where that would put it on or in what is already there, just
+  beside the rest of the model (5 mm clear, as a slicer places a second object); dropped on the view, where it lands. An
   imported model is a part like any other: moved, turned, sized, coloured, made a hole, grouped and cut, exported, and
   drawn in the sketch as a block of its bounds.
 - **A drawing** (SVG, PNG, JPEG, WebP) becomes an extrusion 5 mm high, its longer side 40 mm, as a pasted drawing:

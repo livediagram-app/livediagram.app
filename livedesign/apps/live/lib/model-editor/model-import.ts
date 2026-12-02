@@ -109,7 +109,8 @@ async function importMesh(view: ModelEditorView, file: File, at?: [number, numbe
     unique.map((s) => ({ id: s.id, type: MESH_BLOB_TYPE, bytes: s.bytes })),
   );
   view.meshLoaded();
-  addPieces(view, pieces, 'ModelImport', { at, name: baseName(file.name) });
+  // Dropped on a spot, it lands there; from the picker, beside what is already on the plate.
+  addPieces(view, pieces, 'ModelImport', { at, name: baseName(file.name), clear: !at });
 }
 
 // A model with no stated unit (an OBJ, most often, from an app that works in metres) comes in tiny: one whose longest

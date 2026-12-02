@@ -277,6 +277,38 @@ export function besideOffset(
   return [w, 0, 0];
 }
 
+/** How far to slide new parts (`ids`) so they stand clear of the rest of the model, as a slicer places a second object:
+ *  nothing when they overlap nothing on the plate; else just beside everything else (to the right where the plate has
+ *  room, then the left, behind, in front), else to the right. */
+export function clearSpot(
+  model: Model,
+  ids: Iterable<string>,
+  boundsOf: BoundsOf = boxBounds,
+): Vec3 {
+  const own = withGroups(model, ids);
+  const b = selectionBounds(model, own, boundsOf);
+  const rest = unionBox(model.parts.filter((p) => !own.has(p.id)).map(boundsOf));
+  if (!b || !rest) return [0, 0, 0];
+  const apart =
+    b.max[0] <= rest.min[0] ||
+    b.min[0] >= rest.max[0] ||
+    b.max[1] <= rest.min[1] ||
+    b.min[1] >= rest.max[1];
+  if (apart) return [0, 0, 0];
+  const p = plateOf(model);
+  const w = b.max[0] - b.min[0];
+  const d = b.max[1] - b.min[1];
+  const right = roundMm(rest.max[0] + COPY_GAP - b.min[0]);
+  const left = roundMm(rest.min[0] - COPY_GAP - b.max[0]);
+  const back = roundMm(rest.max[1] + COPY_GAP - b.min[1]);
+  const front = roundMm(rest.min[1] - COPY_GAP - b.max[1]);
+  if (rest.max[0] + COPY_GAP + w <= p.width / 2) return [right, 0, 0];
+  if (rest.min[0] - COPY_GAP - w >= -p.width / 2) return [left, 0, 0];
+  if (rest.max[1] + COPY_GAP + d <= p.depth / 2) return [0, back, 0];
+  if (rest.min[1] - COPY_GAP - d >= -p.depth / 2) return [0, front, 0];
+  return [right, 0, 0];
+}
+
 /** A copy of the selection `offset` away, its groups copied as new groups, after the last part copied. Null when
  *  the copies would pass the part cap. */
 export function duplicateParts(

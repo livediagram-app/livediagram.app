@@ -8,6 +8,7 @@ import {
   alignParts,
   dropToPlate,
   besideOffset,
+  clearSpot,
   duplicateParts,
   groupParts,
   mirrorParts,
@@ -140,6 +141,23 @@ describe('edits', () => {
     expect(copies[0]!.group).not.toBe('g');
     expect(copies[0]!.at).toEqual([50, 0, 0]);
     expect(duplicateParts(three, [])).toEqual({ model: three, ids: [] });
+  });
+
+  it('slides new parts clear of the rest of the model, and leaves them where nothing is', () => {
+    const box = (id: string, at: [number, number, number]) => ({
+      id,
+      shape: 'box' as const,
+      at,
+      size: [20, 10, 5] as [number, number, number],
+      colour: '#fff',
+    });
+    expect(clearSpot({ parts: [box('a', [0, 0, 0]), box('b', [5, 0, 0])] }, ['b'])).toEqual([
+      20, 0, 0,
+    ]);
+    expect(clearSpot({ parts: [box('a', [0, 0, 0]), box('b', [60, 0, 0])] }, ['b'])).toEqual([
+      0, 0, 0,
+    ]);
+    expect(clearSpot({ parts: [box('b', [0, 0, 0])] }, ['b'])).toEqual([0, 0, 0]);
   });
 
   it('puts a copy just beside the selection, on the plate where there is room', () => {
