@@ -27,8 +27,7 @@ import {
   type Finish,
 } from '@livedesign/design';
 import { PHOTO_MAX_AREA, PHOTO_PIXEL_CAP } from '@livedesign/photo-engine';
-import { PLATES, SURFACES } from '@livedesign/model-engine';
-import { readModelParts } from './model-parts';
+import { readModelFields } from './model-parts';
 
 const PAGE_KINDS = ['logo', 'wireframe', 'photo', 'model'] as const;
 const WIREFRAME_KEYS = ['device', 'frameLook', 'systemBars'];
@@ -279,24 +278,7 @@ function pageChange(v: unknown, i: number): PageChange {
       onlyKeys(v, [...COMMON, 'page', 'parts', 'plate', 'surface'], 'model', i);
       if (v.parts === undefined && v.plate === undefined && v.surface === undefined)
         bad('"model" sets "parts" (the whole list), "plate", "surface", or more than one.', i);
-      return {
-        op,
-        page: pageRef(v.page, i),
-        ...(v.parts === undefined ? {} : { parts: readModelParts(v.parts, (m) => bad(m, i)) }),
-        ...(v.plate === undefined
-          ? {}
-          : { plate: oneOf(Object.keys(PLATES) as (keyof typeof PLATES)[], v.plate, 'plate', i) }),
-        ...(v.surface === undefined
-          ? {}
-          : {
-              surface: oneOf(
-                Object.keys(SURFACES) as (keyof typeof SURFACES)[],
-                v.surface,
-                'surface',
-                i,
-              ),
-            }),
-      };
+      return { op, page: pageRef(v.page, i), ...readModelFields(v, (m) => bad(m, i)) };
     }
   }
 }

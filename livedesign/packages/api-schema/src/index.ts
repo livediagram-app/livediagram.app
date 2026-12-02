@@ -348,3 +348,6 @@ export { upgradeLegacyPreferences } from './legacy-preferences';
 
 // Automations on the wire (./automations.ts): a design's rules, their runs and the Incoming Webhook door.
 export * from './automations';
+
+// Model AI on the wire (./model-ai.ts): the request, the answer, the bounds and words, and the Changes box's lines.
+export * from './model-ai';

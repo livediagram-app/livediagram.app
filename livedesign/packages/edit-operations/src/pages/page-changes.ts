@@ -52,14 +52,8 @@ import {
   plural,
 } from '@livedesign/design';
 import { buildPageLayout, layoutCatalogueFor } from '@livedesign/templates';
-import {
-  SURFACES,
-  plateOf,
-  setPlate,
-  setSurface,
-  surfaceOf,
-  meshIdsOf,
-} from '@livedesign/model-engine';
+import { SURFACES, plateOf, surfaceOf, type Model } from '@livedesign/model-engine';
+import { applyModelChange } from './model-parts';
 import { enterPages, type PagesIds } from './enter';
 import { layoutTextOf } from './layout-text';
 import { pageLabel, pageSummaries, resolvePage, sizeLabel } from './summary';
@@ -409,33 +403,9 @@ export function applyPageChanges(
               `Page ${placeOf(page.id)} is a ${kindWord(pageKindOf(page))} page: "model" sets a model page's parts. Add one with {"op": "add", "kind": "model"} in a tab of its own.`,
             );
           if (page.locked) stop('page_locked', messageFor('locked', current, page));
-          let model = modelOfPage(current, page.id);
-          if (change.parts) {
-            // An imported model's triangles are the page's own: a part keeps one the page already holds, and an
-            // agent can never name new ones (docs/specs/032-model/model-pages.md "Agents").
-            const held = meshIdsOf(model);
-            // A mesh part always names its mesh (model-parts.ts).
-            const stray = change.parts.find((p) => p.shape === 'mesh' && !held.has(p.mesh!));
-            if (stray)
-              stop(
-                'invalid_value',
-                `Part "${stray.id}" names a model this page does not hold: keep an imported part's "mesh" as you read it. Imports come from the editor.`,
-              );
-            model = { ...model, parts: change.parts };
-          }
-          if (change.plate) model = setPlate(model, change.plate);
-          if (change.surface) {
-            if (!(plateOf(model).surfaces as readonly string[]).includes(change.surface))
-              stop(
-                'invalid_value',
-                `The ${plateOf(model).label} plate has no ${SURFACES[change.surface].label}: it takes ${plateOf(
-                  model,
-                )
-                  .surfaces.map((s) => SURFACES[s].label)
-                  .join(', ')}.`,
-              );
-            model = setSurface(model, change.surface);
-          }
+          const made = applyModelChange(modelOfPage(current, page.id), change);
+          if ('refused' in made) stop('invalid_value', made.refused);
+          const model = (made as { model: Model }).model;
           current = withModel(current, page.id, model);
           const said = [
             ...(change.parts ? [plural(change.parts.length, 'part')] : []),
