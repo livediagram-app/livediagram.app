@@ -15,11 +15,20 @@ describe('keepShortTokens', () => {
   });
 
   // Run on every label as it renders: 2,000 labels measured 0.95 ms (median of 5). A budget far above that.
-  it('holds 2,000 labels, and one very long one, well within a frame', () => {
+  it('holds 2,000 labels well within a frame', () => {
     const labels = Array.from({ length: 2_000 }, (_, i) => `Assign severity (SEV1-4) step ${i}`);
-    labels.push('a-b '.repeat(50_000));
     const start = performance.now();
     for (const l of labels) keepShortTokens(l);
     expect(performance.now() - start).toBeLessThan(100);
+  });
+
+  // A label past 2,000 characters is returned as it is: a 200,000-character one took 14 ms to join.
+  it('returns a very long label untouched, at once', () => {
+    const long = 'a-b '.repeat(50_000);
+    const start = performance.now();
+    expect(keepShortTokens(long)).toBe(long);
+    expect(performance.now() - start).toBeLessThan(1);
+    const edge = 'a-b '.repeat(500);
+    expect(keepShortTokens(edge)).toContain('\u2060');
   });
 });

@@ -5,12 +5,14 @@
 // display-only: the stored label is unchanged.
 
 const SHORT_TOKEN = 12;
+// Past this length a label is a paragraph, not a short-token wrap problem: returned as it is, so a huge label costs nothing.
+const MAX_TEXT = 2_000;
 const WORD_JOINER = '⁠';
 const HYPHENS = /[-‐–]/g;
 
-/** The text with each short hyphenated token held on one line. Linear in the text. */
+/** The text with each short hyphenated token held on one line. Linear in the text, at most MAX_TEXT long. */
 export function keepShortTokens(text: string): string {
-  if (!/[-‐–]/.test(text)) return text;
+  if (text.length > MAX_TEXT || !/[-‐–]/.test(text)) return text;
   return text.replace(/\S+/g, (token) =>
     token.length <= SHORT_TOKEN ? token.replace(HYPHENS, (h) => h + WORD_JOINER) : token,
   );
