@@ -12,6 +12,16 @@ import { isBoxed, type BoxedElement, type Element } from './index';
 export const CROSSINGS_MAX_ARROWS = 400;
 // What each crossing pair of lines, or line through a group it does not join, costs a layout's fit to the screen.
 export const CROSSING_COST = 0.9;
+// The opening zoom below which a drawing's text grows hard to read: under it a drawing's fit counts the less the
+// smaller it opens (its square over LEGIBLE_FIT), so a few more crossings in a drawing that opens legibly beat a tidy
+// one too small to read. Two crossings at 37% score 0.18; six at 55% score 0.27.
+export const LEGIBLE_FIT = 0.6;
+
+/** A finished drawing's score: its opening fit (with heading and key), weighed for legibility, less its crossings. */
+export function drawnScore(fit: number, crossings: number): number {
+  const legible = fit >= LEGIBLE_FIT ? fit : (fit * fit) / LEGIBLE_FIT;
+  return legible * CROSSING_COST ** crossings;
+}
 
 type Seg = { ax: number; ay: number; bx: number; by: number; from: string; to: string };
 

@@ -48,7 +48,7 @@ import { ROUTER_BUDGET } from './orthogonal-router';
 import { loopSelfEdges } from './graph-self-loops';
 import { partParallelRuns } from './graph-parallel-runs';
 import { tierOptions } from './graph-tiers';
-import { CROSSING_COST, drawnCrossings, layoutScore, straightCrossings } from './graph-crossings';
+import { drawnCrossings, drawnScore, layoutScore, straightCrossings } from './graph-crossings';
 import { elementsFit, routeFoldReturns, wrapToScreen, type FoldReturn } from './graph-wrap';
 import { withHeaderAndKey, type GraphKey } from './graph-header';
 import { layoutLanes } from './graph-lanes';
@@ -303,6 +303,12 @@ export function layoutGraph(
       capLabel,
     );
   const g = wholeLabels ? { ...input, groups: withNodeGroups(input) } : conciseGraph(input);
+  // The heading and key the drawing opens with: a layout is judged with them, as the editor opens it.
+  const header = {
+    ...(g.title ? { title: g.title } : {}),
+    ...(g.subtitle ? { subtitle: g.subtitle } : {}),
+    ...(g.key ? { key: g.key, flowchart: isFlowchart(g.nodes) } : {}),
+  };
   const direction =
     g.direction === 'right'
       ? ('LR' as const)
@@ -457,8 +463,8 @@ export function layoutGraph(
         if (straightCrossings(tiers) <= straight + TIERS_SLACK)
           candidates.push({ elements: tiers, returns: [], dir: flowDir, tiers: true });
     }
-    // Each finished, so the choice sees the lines as they are drawn: the one that fits the screen largest, less what
-    // its crossing lines cost (graph-crossings.ts), is kept. Tiers draw a system as architects do, so they are
+    // Each finished, so the choice sees the lines as they are drawn: the one that opens largest with its heading and
+    // key, as legible as it reads at that zoom and less what its crossing lines cost (drawnScore), is kept. Tiers draw a system as architects do, so they are
     // preferred (TIERS_PREFERENCE) wherever their lines cross no more than the flow's.
     // Only the flows whose straight-line score (layoutScore) comes near the best flow's are drawn: routing is most of
     // the cost, and one far behind before routing does not catch up. The tiers, already sifted above, always are.
@@ -478,8 +484,7 @@ export function layoutGraph(
     let bestScore = -1;
     for (const d of drawn) {
       const s =
-        elementsFit(d.els) *
-        CROSSING_COST ** d.crossings *
+        drawnScore(elementsFit(withHeaderAndKey(d.els, header)), d.crossings) *
         (d.tiers && d.crossings <= fewest ? TIERS_PREFERENCE : 1);
       if (s > bestScore) [best, bestScore, flowDir] = [d.els, s, d.dir];
     }
@@ -500,9 +505,7 @@ export function layoutGraph(
   // A flow's starts sit exactly on their anchors where nothing else fans there (graph-branches.ts).
   const turned = turnBack(laid, g.edges);
   return withHeaderAndKey(style === 'flow' ? withExactStarts(turned) : turned, {
-    ...(g.title ? { title: g.title } : {}),
-    ...(g.subtitle ? { subtitle: g.subtitle } : {}),
-    ...(g.key ? { key: g.key, flowchart: isFlowchart(g.nodes) } : {}),
+    ...header,
     ...(makeEdgeId ? { makeId: makeEdgeId } : {}),
   });
 }
