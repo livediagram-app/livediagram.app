@@ -620,6 +620,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   only to a line with an end outside every group: a line between members of two groups is the system's own traffic
   and may cross a third group's border on its way (looping round the frames tangled ride-sharing's lines round the
   outside). Every frame's heading stays a wall to every line.
+  Once every pass has drawn its lines, on a graph of up to 32 nodes, a plain elbow that still crosses other lines
+  (the most crossed first, at most 12, on a sixth of `ROUTER_BUDGET`) is searched for again by the router, every
+  frame holding neither end a wall, and takes the new way only when it crosses fewer lines and runs no further along
+  other lines than before; the lines another pass routed on purpose (a loop, a rejoin, a bus, a fold's return) stay.
 - **Groups keep their lines clear.** A node outside a group that a member links to sits by that member, not by the
   middle of the group (a database under the service that owns it), its rank kept in order and its gaps kept. An edge
   to or from the group itself leaves the frame facing the other end: from the side level with it when it lies under
@@ -672,8 +676,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   aligned, as every template has, each as wide as its words (a wrapping caption at the header's width; canvas "Text
   sized to its words"). The drawing they clear is its boxes and every line as drawn: a cycle's arcs round
   the outside of its top stop rose past the boxes and ran through the heading, so the heading sits above the
-  highest line and the key right of the furthest. `key` adds a key beside it, a frame titled "Key" so it moves, in the editor or by
-  an edit, as one: one miniature per shape kind the graph uses, with
+  highest line and the key right of the furthest. `key` adds a key, a frame titled "Key" so it moves, in the editor or by
+  an edit, as one. It takes the first spot against an edge of the drawing that no box or line comes within 32 px of
+  (the top right, then down the right edge, along the foot, up the left and along the top, in 20 px steps), so it
+  adds nothing to the drawing's size; with no such spot it stands beside the drawing, level with its top. It holds one miniature per shape kind the graph uses, with
   what that shape means, in the tone the diagram gives that kind most, its muted exceptions aside unless every one is muted;
   those exceptions then get a row of their own, "Exception or optional" (`{"muted": "Error path"}` renames it), so a
   dashed step never goes unexplained. `true` names them by default: in a flowchart by ISO 5807
@@ -687,17 +693,21 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
 - `direction` (auto): `down` (ranks top to bottom) or `right` (left to right), for `flow` and `tree` alike. Auto is
   `down` for a flowchart (it reads down the page, as the template does) and for a graph of more than 150 nodes; any
   other flow is laid out both ways (and a system diagram in tiers too, below), each drawn in full, and keeps the one
-  that fits a 1440 by 900 screen largest, less 10% for each pair of its lines that cross: a long, flat chain no
+  that fits a 1440 by 900 screen largest (the editor's opening fit: 1320 by 780 inside its padding, kept clear of the
+  Map at the bottom left, so 1092 by 780 beside it or 1320 by 560 above it, whichever gives the larger zoom), less 10% for each pair of its lines that cross: a long, flat chain no
   longer wins by aspect alone, nor a turn across the page that tangles the lines. A tree's auto is
   `down`, the org chart; `right` puts its roots at the left and each generation in a column to the right of the one
   before, every parent centred beside its own children, its angled lines bending across rather than down, and no
   leaves stacked (across the page a family is already a column). The other styles have a shape of their own (a
   ring, lanes left to right, a radial map, a board, lifelines) and take no direction.
-- **Long flows wrap to the screen.** A flow without groups whose main path runs long (a chain or pipeline of many
+- **Long flows wrap to the screen.** A flow whose main path runs long (a chain or pipeline of many
   steps) folds into rows (across) or columns (down) that read in order, when folding fits the screen at least 15%
   larger: up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
   the first costing the fold 15%. The step that ends one fold turns into the next by a clear return: out of its far
-  side, along the gap between the folds and into the next fold's first step, never through a box. Lanes wrap the same
+  side, along the gap between the folds and into the next fold's first step, never through a box. A flow with groups
+  folds only between groups, each group whole (its frame and members one piece): a chain of groups, each feeding the
+  next, stacks its frames into rows or columns, and a return may cross the frames of its own two ends but no other.
+  Lanes wrap the same
   way, when that fits at least 10% larger: the time axis folds into bands one under another, each band carrying the lanes again
   (their copies' ids `<group>-2`, `<group>-3`, …), the return running down the gap between bands. A flowchart
   keeps reading down the page and wraps a tall column into columns side by side. Folding is deterministic and linear
@@ -707,21 +717,23 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   queue, topic, stream or Kafka a queue; a `cloud`, or a member of a group named for third parties, an outside system;
   an `actor`, or an app or client nothing enters, a client; a gateway, load balancer or proxy a gateway) is also laid
   out in tiers, down the page: clients at the top, then gateways, then the services side by side (a second row past
-  eight), each service's own data stores directly beneath it (a row of stores ordered by where their owners stand),
+  eight; six or more on a graph of up to 32 nodes are also tried in two even rows, their stores after both when the
+  services share a group, the arrangement search's tries shared between the two ways), each service's own data stores directly beneath it (a row of stores ordered by where their owners stand),
   and the shared queues and outside systems below, each near the services it serves (those rows, and a row of
   grouped stores, may share one row or swap order, whichever scores best). The outside systems may instead stand in
   a column to the right of the rows, each level with the nodes it links to, which suits a wide services row better
   than another row at the foot. A group's members share one row inside their frame; a group inside a group (up to
   three deep) draws its frame inside its parent's, round its own members, the parent's frame round them and the
   rest, its members kept together in the row and its frame drawn over its parent's. Two framed rows stand 56 px
-  apart between their frames (their borders already part them), other rows 90. A line within a row runs forward
+  apart between their frames (rows in the same group count only the frames they do not share) (their borders already part them), other rows 90. A line within a row runs forward
   (the load balancer before the gateway it feeds). The arrangements are scored straight (fit, less 10% for each
   crossing, each line through a group that holds neither end, and each line through a node at neither end), and the
-  best two, the best of the other kind (outside systems at the foot, or beside) always among them, are drawn in
+  best two (four on a graph of up to 32 nodes), the best of the other kind (outside systems at the foot, or beside) always among them, are drawn in
   full when, counted straight, they cross at most four more lines than the flow, and then only the best flow by
   its straight score is drawn beside them (drawing is most of the cost). Each is counted as drawn: a tiers layout
   whose drawn lines cross no more than the flow's has its score (fit, less 10% for each drawn crossing) raised a
-  quarter, and the best score is kept. Not for a flowchart, a C4 level, a graph over 150 nodes or one with a line to a group.
+  quarter, and the best score is kept. On a graph of over 32 nodes each drawn candidate's router gets half
+  `ROUTER_BUDGET`, as several are drawn. Not for a flowchart, a C4 level, a graph over 150 nodes or one with a line to a group.
 - `style` (`flow`): `flow` is the layered layout, `tree` the tidy tree (an org
   chart, a hierarchy; a parent below the root whose two or more children are all leaves stacks them in a column
   under it, indented, joined by a bus down its lower-left quarter, the compact org chart; its lines carry no
