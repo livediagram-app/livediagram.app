@@ -3,6 +3,7 @@
 // the file put them; the others come back as one. Nothing here trusts the file: counts are checked against its
 // length, indices against its vertices, and the triangles capped.
 import { MESH_MAX_TRIANGLES, type RawMesh } from './mesh';
+import { attrs } from './xml-attrs';
 
 export type MeshFormat = 'stl' | 'obj' | '3mf';
 
@@ -181,13 +182,6 @@ function chain(a: Mat, b: Mat): Mat {
       );
   return out;
 }
-
-const attrs = (tag: string): Record<string, string> => {
-  const out: Record<string, string> = {};
-  const re = /([\w:]+)\s*=\s*"([^"]*)"/g;
-  for (let m = re.exec(tag); m; m = re.exec(tag)) out[m[1]!.replace(/^.*:/, '')] = m[2]!;
-  return out;
-};
 
 type ObjectDef =
   | { kind: 'mesh'; positions: number[]; triangles: number[]; name?: string }
