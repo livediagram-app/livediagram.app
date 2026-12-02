@@ -23,7 +23,7 @@ export const useLiveCanvas = (): HTMLCanvasElement | null =>
   useSyncExternalStore(liveCanvas.subscribe, liveCanvas.get, () => null);
 
 /** Whether the page is dark now (the `dark` class on the document), followed as it changes. */
-export function useDocumentDark(): boolean {
+export function useDarkMode(): boolean {
   return useSyncExternalStore(
     (fn) => {
       const o = new MutationObserver(fn);

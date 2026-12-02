@@ -24,7 +24,7 @@ import {
 } from '@livedesign/model-engine';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
-import { liveViewport, useDocumentDark, useLiveCanvas } from '@/lib/model-editor/live-canvas';
+import { liveViewport, useDarkMode, useLiveCanvas } from '@/lib/model-editor/live-canvas';
 import { modelUi, selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
 import { keysTakenElsewhere, modelKeyAction } from '@/lib/model-editor/model-keys';
 import * as act from '@/lib/model-editor/model-actions';
@@ -82,7 +82,7 @@ export function ModelCanvasOverlay({
   const [drawnListeners] = useState(() => new Set<() => void>());
   const [scene, setScene] = useState<ModelScene | null>(null);
   const ui = useModelUi();
-  const dark = useDocumentDark();
+  const dark = useDarkMode();
   const latest = useLatest(view);
   const { runtime, builder, model, focusId } = view;
 

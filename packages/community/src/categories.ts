@@ -436,6 +436,7 @@ export type CommunityCategory =
   | 'pitches'
   | 'planning'
   | 'plans'
+  | 'printing'
   | 'processes'
   | 'product'
   | 'recreation'
