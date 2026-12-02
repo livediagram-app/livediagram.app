@@ -3,7 +3,8 @@
 // The 3D tools (docs/specs/032-model/model-pages.md "The 3D tools"): in the palette strip while a model page is in
 // focus (`placement="strip"`), or a phone's row (`placement="row"`, ModelChrome places it). The part categories (Basic,
 // Text, Symbols, Holes, Fixings) open flyouts as livediagram's palette does (ModelShapeBar; one Add menu in a phone's
-// row); Move, Turn and Size pick the gizmo; Snap and Export follow. What acts on the selected parts
+// row), then Snap. Import and Export stand in a card of their own left of Share (ModelFileCard, the corner row's
+// `data-corner-beside`; in a phone's row, after Snap). What acts on the selected parts, Move, Turn and Size among them,
 // is in the bar over them (ModelSelectionToolbar), the camera views beside the zoom (ModelViewStrip) and the plate on
 // the plate (ModelPlateButton). A Participant or a Viewer (`inspect`) has Export alone.
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
@@ -17,14 +18,9 @@ import { ModelGlyphs, SHAPE_GLYPHS } from './model-icons';
 import { ModelShapeBar } from './ModelShapeBar';
 import { importModelFiles, MODEL_IMPORT_ACCEPT } from '@/lib/model-editor/model-import';
 import { MODEL_CATEGORIES } from './model-catalogue';
+import { ModelFileCard } from './ModelFileCard';
 
 type Placement = 'strip' | 'row';
-
-const GIZMO_MODES = [
-  ['move', 'Move', 'W'],
-  ['turn', 'Turn', 'E'],
-  ['size', 'Size', 'R'],
-] as const;
 
 export function ModelTools({
   model: view,
@@ -118,7 +114,9 @@ export function ModelTools({
       }
     >
       {inspect ? (
-        exportButton
+        placement === 'row' ? (
+          exportButton
+        ) : null
       ) : (
         <>
           {placement === 'strip' ? (
@@ -148,57 +146,30 @@ export function ModelTools({
             </ToolMenu>
           )}
           <Divider />
-          {fold >= 1 ? (
-            <ToolMenu label="Handles" glyph={ModelGlyphs[ui.mode]()} width={220} up={up}>
-              {(close) => (
-                <>
-                  <Heading>Handles</Heading>
-                  {GIZMO_MODES.map(([mode, name, key]) => (
-                    <Item
-                      key={mode}
-                      glyph={ModelGlyphs[mode]()}
-                      name={name}
-                      shortcut={key}
-                      checked={ui.mode === mode}
-                      onPick={() => (modelUi.setMode(mode), close())}
-                    />
-                  ))}
-                  <Heading>Snap</Heading>
-                  {snapItems(close)}
-                </>
-              )}
-            </ToolMenu>
-          ) : (
+          <ToolMenu
+            label="Snap"
+            glyph={ModelGlyphs.snap()}
+            wide={fold >= 1 ? undefined : wide(ui.snap ? `${ui.snap} mm` : 'Off')}
+            width={200}
+            up={up}
+          >
+            {snapItems}
+          </ToolMenu>
+          {placement === 'row' ? (
             <>
-              <div role="radiogroup" aria-label="Gizmo" className="flex items-center gap-0.5">
-                {GIZMO_MODES.map(([mode, name, key]) => (
-                  <ToolButton
-                    key={mode}
-                    label={name}
-                    shortcut={key}
-                    on={ui.mode === mode}
-                    onClick={() => modelUi.setMode(mode)}
-                  >
-                    {ModelGlyphs[mode]()}
-                  </ToolButton>
-                ))}
-              </div>
-              <ToolMenu
-                label="Snap"
-                glyph={ModelGlyphs.snap()}
-                wide={wide(ui.snap ? `${ui.snap} mm` : 'Off')}
-                width={200}
-                up={up}
-              >
-                {snapItems}
-              </ToolMenu>
+              <Divider />
+              {importButton}
+              {exportButton}
             </>
-          )}
-          <Divider />
-          {importButton}
-          {exportButton}
+          ) : null}
         </>
       )}
+      {placement === 'strip' ? (
+        <ModelFileCard>
+          {inspect ? null : importButton}
+          {exportButton}
+        </ModelFileCard>
+      ) : null}
     </div>
   );
 }

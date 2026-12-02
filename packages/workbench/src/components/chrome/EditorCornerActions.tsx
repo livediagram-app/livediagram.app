@@ -192,83 +192,91 @@ function CornerCard({
     <div className="relative z-[var(--z-modal)] h-0">
       {/* An item opened from a knowledgebase's answer says so (AskCitationBar): drawn over the canvas, by portal. */}
       <AskCitationBar />
+      {/* The corner's row: an app's own card first (`data-corner-beside`, filled by portal: livedesign's Import and
+          Export on a model tab), then this card. The row is what the palette strip keeps clear of. */}
       <div
         ref={cardRef}
-        data-corner-actions=""
-        data-compact={compact ? '' : undefined}
-        data-floating-panel=""
-        // Fades with the panel-opacity preference as the palette strip does, so the two read as one row of chrome.
-        data-panel-translucent=""
-        data-region="header"
+        data-corner-row=""
         style={
           scale === 1
             ? undefined
             : { ...uiScaleStyle(scale), top: toSurfacePx(12, scale), right: toSurfacePx(12, scale) }
         }
-        className="pointer-events-auto absolute right-3 top-3 flex h-[46px] items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40"
+        className="pointer-events-none absolute right-3 top-3 flex items-center gap-2"
       >
-        {/* Where the item's approval stands, first: the badge draws only inside an approvals door with an approval
+        <div data-corner-beside="" className="pointer-events-auto flex empty:hidden" />
+        <div
+          data-corner-actions=""
+          data-compact={compact ? '' : undefined}
+          data-floating-panel=""
+          // Fades with the panel-opacity preference as the palette strip does, so the two read as one row of chrome.
+          data-panel-translucent=""
+          data-region="header"
+          className="pointer-events-auto flex h-[46px] items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-md shadow-slate-900/5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40"
+        >
+          {/* Where the item's approval stands, first: the badge draws only inside an approvals door with an approval
             to show, so nothing here for anyone else. */}
-        {approval ?? null}
-        {call ?? null}
-        {leadAction ?? null}
-        {onMakeCopy ? (
-          <HoverCard title="Make a Copy" description={copyDescription}>
-            <button
-              type="button"
-              onClick={onMakeCopy}
-              disabled={copying}
-              className={`${CORNER_BTN} ${CORNER_TONE}`}
+          {approval ?? null}
+          {call ?? null}
+          {leadAction ?? null}
+          {onMakeCopy ? (
+            <HoverCard title="Make a Copy" description={copyDescription}>
+              <button
+                type="button"
+                onClick={onMakeCopy}
+                disabled={copying}
+                className={`${CORNER_BTN} ${CORNER_TONE}`}
+              >
+                <Glyph size={14} units={16}>
+                  <rect x="5" y="5" width="8" height="8.5" rx="1.5" />
+                  <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H10" />
+                </Glyph>
+                <span className="phone:sr-only [[data-compact]_&]:sr-only">
+                  {copying ? 'Copying' : 'Copy'}
+                </span>
+              </button>
+            </HoverCard>
+          ) : null}
+          {present ? (
+            <HoverCard
+              title="Present"
+              description={`Present the slide deck: ${present.slideCount} ${present.slideCount === 1 ? 'slide' : 'slides'}.`}
             >
-              <Glyph size={14} units={16}>
-                <rect x="5" y="5" width="8" height="8.5" rx="1.5" />
-                <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H10" />
-              </Glyph>
-              <span className="phone:sr-only [[data-compact]_&]:sr-only">
-                {copying ? 'Copying' : 'Copy'}
-              </span>
-            </button>
-          </HoverCard>
-        ) : null}
-        {present ? (
-          <HoverCard
-            title="Present"
-            description={`Present the slide deck: ${present.slideCount} ${present.slideCount === 1 ? 'slide' : 'slides'}.`}
-          >
-            <button
-              type="button"
-              onClick={present.onPresent}
-              disabled={present.starting}
-              data-presentation-start="header"
-              className={`${CORNER_BTN} ${CORNER_TONE}`}
+              <button
+                type="button"
+                onClick={present.onPresent}
+                disabled={present.starting}
+                data-presentation-start="header"
+                className={`${CORNER_BTN} ${CORNER_TONE}`}
+              >
+                <Glyph size={14} units={16}>
+                  <path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z" />
+                </Glyph>
+                <span className="phone:sr-only [[data-compact]_&]:sr-only">
+                  {present.starting ? 'Starting' : 'Present'}
+                </span>
+              </button>
+            </HoverCard>
+          ) : null}
+          {shareAction ?? null}
+          {!shareAction && showShare ? (
+            <ShareVisibilityButton
+              state={shareStateOf(shareable, visibility)}
+              states={shareStatesOf(shareable, visibility)}
+              onOpenShare={onOpenShare}
+              actions={{
+                shared: onOpenShare,
+                ...(onTakeOffline ? { offline: onTakeOffline } : {}),
+                ...visibilityActions,
+              }}
+              className={`${CORNER_BTN} hover:bg-slate-100 dark:hover:bg-slate-800`}
             >
-              <Glyph size={14} units={16}>
-                <path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z" />
-              </Glyph>
-              <span className="phone:sr-only [[data-compact]_&]:sr-only">
-                {present.starting ? 'Starting' : 'Present'}
-              </span>
-            </button>
-          </HoverCard>
-        ) : null}
-        {shareAction ?? null}
-        {!shareAction && showShare ? (
-          <ShareVisibilityButton
-            state={shareStateOf(shareable, visibility)}
-            states={shareStatesOf(shareable, visibility)}
-            onOpenShare={onOpenShare}
-            actions={{
-              shared: onOpenShare,
-              ...(onTakeOffline ? { offline: onTakeOffline } : {}),
-              ...visibilityActions,
-            }}
-            className={`${CORNER_BTN} hover:bg-slate-100 dark:hover:bg-slate-800`}
-          >
-            <HeaderShareIcon />
-            <span className="phone:sr-only [[data-compact]_&]:sr-only">Share</span>
-          </ShareVisibilityButton>
-        ) : null}
-        <AuthControls onOpenAccount={onOpenAccount} />
+              <HeaderShareIcon />
+              <span className="phone:sr-only [[data-compact]_&]:sr-only">Share</span>
+            </ShareVisibilityButton>
+          ) : null}
+          <AuthControls onOpenAccount={onOpenAccount} />
+        </div>
       </div>
     </div>
   );

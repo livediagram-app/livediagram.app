@@ -130,14 +130,17 @@ categories (as the photo tools do):
     Pocket** (6.2 x 3.2 mm) and **Nut Trap** (an M3 nut's hexagon). Each a hole, placed on the plate: move it into a
     solid and group them.
   - **Fixings**: **Keyring Loop**, **Hanging Loop**, **Standoff**, **Peg** and **Wall Hook**.
-- **Move**, **Turn**, **Size**: the gizmo's mode. **Snap**: its step.
-- **Import**: a model or a drawing from the person's files ("Importing a file" below), just before Export.
-- **Export**: the 3D Print export ("Exports" below).
+- **Snap**: the handles' step. The handles themselves (Move, Turn, Size) are on the selection bar.
 
-When the strip has no room for every tool even as glyphs, it folds a level at a time: Move, Turn, Size and Snap into
-one **Handles** menu; then the categories past the second into **More**. On a phone the tools are a row along the
-bottom of the screen: one **Add** menu holding every category under its heading, the handles, Import, Export, and a
-**Part** button at its end that opens the Part panel as a bottom sheet.
+**Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print
+export, "Exports" below) stand in a card of their own in the top-right corner's row, left of Share and the account
+(`ModelFileCard`, portalled into EditorCornerActions' `data-corner-beside`; the palette strip keeps clear of the whole
+row). A Participant or a Viewer has Export alone there.
+
+When the strip has no room for every tool even as glyphs, Snap loses its name first, then the categories past the
+second fold into **More**. On a phone the tools are a row along the bottom of the screen: one **Add** menu holding
+every category under its heading, Snap, Import, Export, and a **Part** button at its end that opens the Part panel as a
+bottom sheet.
 
 ### The selection bar
 
@@ -145,7 +148,8 @@ What acts on the selected parts floats over them, as the canvas's selection tool
 (`ModelSelectionToolbar`), above the selection and its handles (under them when there is no room above), following
 the camera, and gone while a part is dragged or turned, and for anyone who may not edit:
 
-Left to right: **Duplicate** (a glyph alone), a divider, the tools named in a short word beside their glyphs, a
+Left to right: **Duplicate** (a glyph alone), a divider, **Move**, **Turn** and **Size** (the handles on the
+selection, W, E, R), a divider, the tools named in a short word beside their glyphs, a
 divider, **Delete** (a glyph alone).
 
 - **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right).

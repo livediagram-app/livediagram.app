@@ -162,7 +162,7 @@ function Field({ x, y, value }: { x: number; y: number; value: string }) {
 }
 
 export function ModelPagesScene() {
-  const tools = ['Basic', 'Holes', 'Move', 'Snap', 'Import', 'Export'];
+  const tools = ['Basic', 'Text', 'Holes', 'Fixings', 'Snap'];
   // Each button as wide as its label at the art's 11px, plus its padding.
   const widths = tools.map((t) => Math.round(t.length * 6.8 + 16));
   let x = 20;

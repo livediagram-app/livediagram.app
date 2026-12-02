@@ -37,8 +37,14 @@ const same = (a: ScreenBox | null, b: ScreenBox | null) =>
     Math.abs(a.right - b.right) < 0.5 &&
     Math.abs(a.bottom - b.bottom) < 0.5);
 
-// The stage width (px) the bar needs to name its tools: its widest, Text and Ungroup shown, is about 560.
-const NAMED_ROOM = 620;
+const HANDLES = [
+  ['move', 'Move', 'W'],
+  ['turn', 'Turn', 'E'],
+  ['size', 'Size', 'R'],
+] as const;
+
+// The stage width (px) the bar needs to name its tools: its widest, Text and Ungroup shown, is about 790.
+const NAMED_ROOM = 860;
 
 export function ModelSelectionToolbar({
   model: view,
@@ -109,6 +115,22 @@ export function ModelSelectionToolbar({
       <ToolButton label="Duplicate" shortcut="⌘D" onClick={() => act.duplicate(view)}>
         {ModelGlyphs.duplicate()}
       </ToolButton>
+      <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
+      {/* The handles on the selection: Move, Turn or Size (W, E, R). */}
+      <div role="radiogroup" aria-label="Handles" className="flex items-center gap-0.5">
+        {HANDLES.map(([mode, name, key]) => (
+          <ToolButton
+            key={mode}
+            label={name}
+            wide={name}
+            shortcut={key}
+            on={ui.mode === mode}
+            onClick={() => modelUi.setMode(mode)}
+          >
+            {ModelGlyphs[mode]()}
+          </ToolButton>
+        ))}
+      </div>
       <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
       {/* A text part (alone or in its group, a Name Tag's): its words, first, as that is what one changes most. */}
       {hasWords ? (

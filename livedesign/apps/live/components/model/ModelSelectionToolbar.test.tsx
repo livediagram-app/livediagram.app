@@ -53,7 +53,7 @@ describe('ModelSelectionToolbar', () => {
     expect(box.model.parts).toHaveLength(0);
   });
 
-  it('puts Duplicate first and Delete last as glyphs, names the rest, and drops the names on a narrow stage', () => {
+  it('puts Duplicate first and Delete last as glyphs, then the handles, names the rest, and drops the names on a narrow stage', () => {
     const { view } = modelView([cube('a', 0)]);
     modelUi.select('p1', ['a']);
     bar(view);
@@ -61,7 +61,7 @@ describe('ModelSelectionToolbar', () => {
     const buttons = [...bar1.querySelectorAll('button')];
     expect(buttons[0]!.getAttribute('aria-label')).toMatch(/^Duplicate/);
     expect(buttons.at(-1)!.getAttribute('aria-label')).toMatch(/^Delete/);
-    expect(bar1.textContent).toBe('HoleGroupMirrorAlignDrop');
+    expect(bar1.textContent).toBe('MoveTurnSizeHoleGroupMirrorAlignDrop');
     expect(bar1.hasAttribute('data-strip-glyphs')).toBe(false);
     cleanup();
     const parent = vi
@@ -74,6 +74,16 @@ describe('ModelSelectionToolbar', () => {
     ).toBe(true);
     parent.mockRestore();
     width.mockRestore();
+  });
+
+  it('picks the handles from the bar: Move, Turn or Size', () => {
+    const { view } = modelView([cube('a', 0)]);
+    modelUi.select('p1', ['a']);
+    bar(view);
+    fireEvent.click(screen.getByRole('button', { name: /^Turn/ }));
+    expect(modelUi.get().mode).toBe('turn');
+    fireEvent.click(screen.getByRole('button', { name: /^Size/ }));
+    expect(modelUi.get().mode).toBe('size');
   });
 
   it('offers Group only for two or more parts, and Ungroup for a group', () => {
