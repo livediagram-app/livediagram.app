@@ -86,7 +86,9 @@ const change = z.object({
   tabId: z.string().describe('The tab it changed.'),
   tab: z.string().describe('The tab’s name.'),
   rev: z.number().describe('The tab revision it produced.'),
-  author: z.string().describe('The person it is credited to (an agent writes as its person).'),
+  author: z
+    .string()
+    .describe('Who it is credited to: a person, or an agent and its person ("Claude for Ana").'),
   agent: z.boolean().describe('Whether a token (an agent or a script) wrote it.'),
   yours: z.boolean().describe('Whether it was written through one of your own tokens.'),
   summary: z.string().nullable().describe('What the writer said it does.'),

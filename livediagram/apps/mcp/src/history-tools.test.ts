@@ -96,6 +96,14 @@ describe('list_changes', () => {
     expect(asked).toContain('GET /api/documents/d1/changesets?limit=20');
   });
 
+  it('credits an agent’s change as the api does, "Claude for Ana", over the bare author name', () => {
+    const names = new Map([['t1', 'Flow']]);
+    expect(
+      changeOf({ ...SUMMARY, agentName: 'Claude', credit: 'Claude for Ana' }, names).author,
+    ).toBe('Claude for Ana');
+    expect(changeOf(SUMMARY, names).author).toBe('Ana');
+  });
+
   it('reads one tab’s by its name, at the limit given', async () => {
     const { fetch, asked } = api();
     await call('list_changes', { documentId: 'd1', tabId: 'detail', limit: 5 }, fetch);

@@ -38,7 +38,7 @@ export function changeOf(c: ChangesetSummary, tabNames: ReadonlyMap<string, stri
     tabId: c.tabId,
     tab: tabNames.get(c.tabId) ?? c.tabId,
     rev: c.rev,
-    author: c.author.name,
+    author: c.credit ?? c.author.name,
     agent: c.agent,
     // The api names the token only to the change's own author (CS26).
     yours: c.tokenId !== undefined,

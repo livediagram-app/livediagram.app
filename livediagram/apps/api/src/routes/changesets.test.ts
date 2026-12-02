@@ -512,6 +512,78 @@ describe('the history and one changeset', () => {
   });
 });
 
+describe('who a list credits (CS49)', () => {
+  type Listed = { author: { name: string }; agent: boolean; agentName?: string; credit?: string };
+  // A document whose owner has no profile, only an account (or not even a name there), touched only by an agent.
+  async function agentOnly(
+    owner: string,
+    accountName: string | null,
+    headers: Record<string, string>,
+  ) {
+    const { db } = await setUp();
+    accountsServiceFor(db.env).accounts.set(owner, { name: accountName ?? '', email: null });
+    const made = await call(
+      db,
+      'POST',
+      '/api/documents',
+      { id: 'E', name: 'Agent board', tabs: [{ id: 'e1', name: 'Board', elements: [box('a')] }] },
+      { owner },
+    );
+    expect(made.status).toBe(201);
+    const who = { owner, token: true, headers };
+    const res = await call(
+      db,
+      'POST',
+      '/api/documents/E/tabs/e1/changesets',
+      { operations: [{ op: 'set', target: 'a', fields: { label: 'z' } }] },
+      who,
+    );
+    expect(res.status).toBe(200);
+    const list = await call(db, 'GET', '/api/documents/E/changesets', undefined, who);
+    return { db, listed: (await list.json<{ changesets: Listed[] }>()).changesets };
+  }
+
+  it("credits an MCP-only document's change to the agent for the account's own name", async () => {
+    quiet();
+    const { listed } = await agentOnly('user_ana', 'Ana', {
+      'X-Livediagram-Client': 'mcp',
+      'X-Livediagram-Agent': 'Claude',
+    });
+    expect(listed[0]).toMatchObject({
+      author: { name: 'Ana' },
+      agent: true,
+      agentName: 'Claude',
+      credit: 'Claude for Ana',
+    });
+  });
+
+  it('credits the agent alone when the person has no name anywhere, never "Someone"', async () => {
+    quiet();
+    const { listed } = await agentOnly('user_noname', null, { 'X-Livediagram-Client': 'mcp' });
+    expect(listed[0]!.author.name).toBe('Someone');
+    expect(listed[0]!.credit).toBeTruthy();
+    expect(listed[0]!.credit).not.toBe('Someone');
+    expect(listed[0]!.credit).toBe(listed[0]!.agentName);
+  });
+
+  it("credits a person's change, and an agent's from before the name was kept, to the person", async () => {
+    quiet();
+    const { db } = await setUp();
+    await submit(db, { operations: [{ op: 'rm', target: 'b' }] }, {});
+    await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'z' } }] });
+    db.sql
+      .prepare('UPDATE agent_changesets SET agent_name = NULL WHERE token_id IS NOT NULL')
+      .run();
+    const listed = (
+      await (await call(db, 'GET', '/api/documents/D/changesets')).json<{ changesets: Listed[] }>()
+    ).changesets;
+    expect(listed.map((c) => [c.agent, c.credit, c.agentName])).toEqual([
+      [true, 'Webber', undefined],
+      [false, 'Webber', undefined],
+    ]);
+  });
+});
+
 describe('reverting', () => {
   it('applies the inverse as a new changeset by the reverter, and a second revert changes nothing', async () => {
     quiet();
