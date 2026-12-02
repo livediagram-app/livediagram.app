@@ -141,6 +141,15 @@ export const PAGES_TOURS_STARTED = chart(
   { types: ['PagesTour'] },
 );
 
+// 3D Watch It Built (livedesign docs/specs/032-model/model-pages.md "Watch It Built"): a topic picked on a model page.
+export const MODEL_WATCH_STARTED = chart(
+  'UI',
+  'Started',
+  '3D Watch It Built Started',
+  'A Watch It Built topic started on a 3D model page.',
+  { types: ['ModelWatchTopic'] },
+);
+
 export const PAGES_TOUR_STEPS_VIEWED = chart(
   'UI',
   'View',
@@ -307,7 +316,7 @@ export const ONBOARDING_TOURS: MetricStack = {
   title: 'Onboarding Tours',
   blurb:
     'Every guided tour started, one line per tour. How far people get through each one is in Pages & Help.',
-  members: [PAGES_TOURS_STARTED, ELEMENT_TOURS_STARTED, SHOW_ME_TOURS_STARTED],
+  members: [PAGES_TOURS_STARTED, ELEMENT_TOURS_STARTED, SHOW_ME_TOURS_STARTED, MODEL_WATCH_STARTED],
   seeAlso: { tab: 'tours', label: 'See Each Tour on the Tours & Prompts Tab' },
 };
 

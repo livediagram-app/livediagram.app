@@ -6,7 +6,9 @@
 // the model back as it was. A shield holds the page while it plays; Escape ends it too.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { identityVars } from '@livedesign/ui';
+import { identityVars, lucideGlyph } from '@livedesign/ui';
+import { isComposingKey } from '@liveworkspace/ui';
+import { lucidePause, lucidePlay, lucideRotateCcw } from '@liveworkspace/icons/lucide';
 import { RemoteCursor } from '@liveworkspace/workbench/components/canvas/RemoteCursor';
 import { TourShield } from '@liveworkspace/workbench/components/tour/TourShield';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -20,6 +22,9 @@ import type { ModelTopic, Replay } from './topics';
 // Example's colour: a collaborator's rose, so the cursor reads as a person in the room.
 const EXAMPLE = '#e11d48';
 const GLIDE_MS = 550;
+const PlayIcon = lucideGlyph(lucidePlay, 14);
+const PauseIcon = lucideGlyph(lucidePause, 14);
+const ReplayIcon = lucideGlyph(lucideRotateCcw, 14);
 
 class Stopped extends Error {}
 
@@ -47,12 +52,11 @@ export function ModelWatchPlayer({
   const at = useRef({ x: 0, y: 0 });
   // The copy as each chapter started, so a chapter replays from where it began.
   const starts = useRef<Model[]>([]);
-  const reduced =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   const replay = useCallback(
     (token: number): Replay => {
+      // Under reduced motion Example jumps and the waits are short; read as the replay starts.
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       const live = () => {
         if (token !== runId.current) throw new Stopped();
       };
@@ -120,7 +124,7 @@ export function ModelWatchPlayer({
         },
       };
     },
-    [pausedRef, reduced, viewRef],
+    [pausedRef, viewRef],
   );
 
   const play = useCallback(
@@ -171,7 +175,7 @@ export function ModelWatchPlayer({
   const end = useLatest(onEnded);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || isComposingKey(e)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       end.current('skipped');
@@ -218,9 +222,9 @@ export function ModelWatchPlayer({
               type="button"
               aria-label={finished ? 'Replay' : paused ? 'Play' : 'Pause'}
               onClick={() => (finished ? void play(0) : setPaused((p) => !p))}
-              className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-brand-700 text-xs font-semibold text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+              className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-brand-700 text-white hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
             >
-              {finished ? '↺' : paused ? '▶' : 'II'}
+              {finished ? <ReplayIcon /> : paused ? <PlayIcon /> : <PauseIcon />}
             </button>
             <ol className="flex items-end gap-1.5">
               {topic.chapters.map((c, i) => (

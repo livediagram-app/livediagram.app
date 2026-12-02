@@ -112,11 +112,7 @@ export function ModelExportDialog({
     ...(plates > 1
       ? ([
           ['plate', `This Plate`, `Plate ${inFocus ? view.plate : 1}: what is on it now.`],
-          [
-            'every',
-            'Every Plate',
-            `A file for each plate with parts on it (${platePartCounts(m).filter(Boolean).length}).`,
-          ],
+          ['every', 'Every Plate', 'A file for each plate with parts on it.'],
         ] as [Scope, string, string][])
       : ([['model', 'The Model', 'Every part on the plate.']] as [Scope, string, string][])),
     ...(selection.length

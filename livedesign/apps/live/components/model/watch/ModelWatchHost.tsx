@@ -90,7 +90,7 @@ export function ModelWatchHost({ view }: { view: ModelEditorView }) {
       : null,
   );
   const pick = (id: string) => {
-    track('UI', 'Started', 'Tour');
+    track('UI', 'Started', 'ModelWatchTopic');
     const now = new Set([...taken, id]);
     if (!taken.has(id)) writeLocalStorageValue(MODEL_WATCH_KEY, JSON.stringify([...now]));
     // The last topic taken: the synced record, so the button leaves on every device.
