@@ -133,11 +133,12 @@ export function SearchField({
           className={`h-full min-w-0 flex-1 cursor-text bg-transparent ${look.input} text-slate-900 placeholder:text-slate-500 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-400`}
         />
         {size === 'bar' ? (
+          // The key cap centres its words' cap band, not their line box, so "Ctrl K" sits mid-cap (optical-alignment.md).
           <kbd
             aria-hidden
-            className="mr-1 hidden shrink-0 rounded border border-slate-200 px-1.5 py-0.5 font-sans text-[11px] font-medium leading-none text-slate-500 lg:inline-block pointer-coarse:hidden dark:border-slate-600 dark:text-slate-400"
+            className="mr-1 hidden h-[18px] shrink-0 items-center rounded border border-slate-200 px-1.5 font-sans text-[11px] font-medium text-slate-500 lg:inline-flex pointer-coarse:hidden dark:border-slate-600 dark:text-slate-400"
           >
-            {shortcutLabel()}
+            <span className="text-optical-centre">{shortcutLabel()}</span>
           </kbd>
         ) : null}
         {trailing}
