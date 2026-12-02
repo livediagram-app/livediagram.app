@@ -100,6 +100,8 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       }
     }
     const warnings = [...base.warnings, ...compiled.warnings.map((w) => w.code)];
+    // What a replace drew other than as asked, said back (agent-changesets.md "A replace says what it drew").
+    const notes = compiled.notes?.length ? { notes: compiled.notes } : {};
     const lines = formatResultLines(compiled.results);
     if (args.dryRun) {
       changesetLog('info', '[changeset] dry-run', { ...where, targets: compiled.targets.length });
@@ -115,6 +117,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         results: compiled.results,
         text: [...lines, footer].join('\n'),
         warnings,
+        ...notes,
         lint,
       });
     }
@@ -153,6 +156,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         results: compiled.results,
         text: [...lines, 'nothing changed'].join('\n'),
         warnings,
+        ...notes,
         lint: null,
       });
     }
@@ -181,6 +185,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       results: compiled.results,
       text: outcome.text,
       warnings,
+      ...notes,
       lint,
     });
   }

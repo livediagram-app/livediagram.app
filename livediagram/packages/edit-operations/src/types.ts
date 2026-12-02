@@ -157,6 +157,8 @@ export type ApplySuccess = {
   warnings: EditWarning[];
   targets: ElementId[];
   createdIds: ElementId[];
+  // What a replace drew other than as asked (a graph's direction turned, graph-turn.ts): the answer's `notes`.
+  notes?: string[];
 };
 
 export type ApplyRejection = { errors: EditRejection[] };

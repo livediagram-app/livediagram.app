@@ -14,6 +14,7 @@ import {
   chipLabelIssue,
   elementValidationIssue,
   getBuiltInTheme,
+  graphTurnNote,
   invertElementOps,
   isValidTab,
   landWorkshopArrivals,
@@ -44,7 +45,10 @@ type Source = 'graph' | 'mermaid' | 'template' | 'elements';
 const SOURCES: readonly Source[] = ['graph', 'mermaid', 'template', 'elements'];
 
 // What one source builds: the new elements, and for a tab that does not exist yet, the whole tab.
-type Built = { elements: Element[]; tab: (tabId: string, name: string) => Tab } | EditRejection;
+// `notes`: what the drawing did other than as asked (a direction turned), said back on the answer.
+type Built =
+  | { elements: Element[]; tab: (tabId: string, name: string) => Tab; notes?: string[] }
+  | EditRejection;
 
 const invalidBody = (detail: string, hint?: string): EditRejection => ({
   code: 'invalid_value',
@@ -57,7 +61,10 @@ const invalidBody = (detail: string, hint?: string): EditRejection => ({
 // unresolved, so a replace drew every toned node plain.
 function fromGraph(graph: GraphInput, themeId: string | undefined): Built {
   const tab = (tabId: string, name: string) => buildGraphTab(tabId, name, graph, themeId);
-  return { elements: tab('graph', 'graph').elements, tab };
+  const { elements } = tab('graph', 'graph');
+  // Drawn the other way because that crosses clearly fewer lines (graph-turn.ts): known once laid out, never again.
+  const turned = graphTurnNote(graph);
+  return { elements, tab, ...(turned ? { notes: [turned] } : {}) };
 }
 
 function fromElements(
@@ -248,5 +255,6 @@ export function applyReplace(
     warnings: [],
     targets: [],
     createdIds,
+    ...(built.notes ? { notes: built.notes } : {}),
   };
 }

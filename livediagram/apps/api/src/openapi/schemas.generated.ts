@@ -1729,6 +1729,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           }
         ]
       },
+      "notes": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
       "results": {
         "items": {
           "$ref": "#/components/schemas/ResultLine"

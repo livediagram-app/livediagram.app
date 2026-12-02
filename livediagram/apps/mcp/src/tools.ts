@@ -55,6 +55,7 @@ import {
   tidiedNote,
   untangled,
   untangledNote,
+  changesetNotes,
   untangleStep,
   type UntangleStep,
 } from './untangle-step';
@@ -523,6 +524,7 @@ export function registerTools(server: McpServer, env: Env): void {
       const notes = [
         ...(input.notes ?? []),
         ...tangle.notes,
+        ...changesetNotes(args.name, answer),
         ...(linkedNote ? [linkedNote] : []),
         ...(deck ? [deck] : []),
         ...(args.template
@@ -642,6 +644,8 @@ export function registerTools(server: McpServer, env: Env): void {
       const lint =
         answer.lint ??
         (answer.changeset ? null : (await lintReportsOf(env, token, args.documentId, [tabId]))[0]!);
+      const said = changesetNotes(next.name, answer);
+      if (said.length) graphNotes = [...(graphNotes ?? []), ...said];
       const nextCalls = nextCallNotes(lint, {
         documentId: args.documentId,
         tabId,

@@ -117,11 +117,37 @@ describe('a direction turned is said back', () => {
     );
   });
 
-  it('a replace with tidy says it too, the untangle having drawn it; without, nothing is drawn here', () => {
+  it('a replace is drawn by the api, whose answer’s notes are relayed; the MCP draws nothing to say it', async () => {
     expect(untangleStep(turning(), null, {}, 'Flow').notes).toEqual([]);
-    const tidied = untangleStep(turning(), null, { tidy: true }, 'Flow');
-    expect(tidied.notes).toHaveLength(1);
-    expect(tidied.notes[0]).toMatch(TURNED);
+    const said = 'drawn right, not down as asked: down crossed 6 lines, right crosses 1.';
+    const added = await toolsHarness(undefined, null, [said]).call('add_tab', {
+      documentId: 'd',
+      name: 'Flow',
+      graph: turning(),
+    });
+    expect(added.structuredContent.notes).toContain(`Tab "Flow": ${said}`);
+    const replaced = await toolsHarness(undefined, null, [said]).call('update_document', {
+      documentId: 'd',
+      tabId: 't0',
+      mode: 'replace',
+      graph: turning(),
+    });
+    expect(replaced.structuredContent.notes).toContain(`Tab "Main": ${said}`);
+  });
+
+  it('reads an older api’s answer, with no notes, as saying nothing more', async () => {
+    const replaced = await toolsHarness().call('update_document', {
+      documentId: 'd',
+      tabId: 't0',
+      mode: 'replace',
+      graph: turning(),
+    });
+    expect(replaced.isError).toBeFalsy();
+    expect(
+      ((replaced.structuredContent.notes as string[] | undefined) ?? []).filter((n) =>
+        TURNED.test(n),
+      ),
+    ).toEqual([]);
   });
 });
 

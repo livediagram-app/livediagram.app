@@ -15,6 +15,8 @@ export type Answer = {
 export function toolsHarness(
   firstTab: Record<string, unknown> = { id: 't0', name: 'Main', rev: 1, elements: [] },
   lint: LintReport | null = null,
+  // The answer's notes (a replace drawn other than as asked); absent, an answer as older apis gave.
+  notes?: string[],
 ) {
   const posted: { tabs: Tab[] }[] = [];
   const changesets: { replace?: Record<string, unknown> }[] = [];
@@ -45,6 +47,7 @@ export function toolsHarness(
             results: [],
             text: '',
             warnings: [],
+            ...(notes ? { notes } : {}),
             lint,
           });
         }

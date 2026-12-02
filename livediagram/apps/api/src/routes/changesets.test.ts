@@ -192,6 +192,48 @@ describe('submitting a changeset', () => {
     expect(relay.op.tab).toMatchObject({ name: 'Detail' });
   });
 
+  // A replace drawn other than as asked says so (docs/specs/024-agents/agent-changesets.md "A replace says what it
+  // drew"): seven services that cross at least three times as many lines drawn down as across (graph-turn.ts).
+  it('answers the notes of a graph drawn the other way, on a dry run and a write', async () => {
+    quiet();
+    const { db } = await setUp();
+    const turning = {
+      direction: 'down',
+      nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+      edges: '0>1 1>2 2>3 2>4 4>5 2>6 6>5 1>6 3>5 4>3 3>2 1>2 6>2'.split(' ').map((pair) => {
+        const [from, to] = pair.split('>');
+        return { from: `n${from}`, to: `n${to}` };
+      }),
+    };
+    const note = /^drawn right, not down as asked: down crossed \d+ lines, right crosses \d+\.$/;
+    const send = async (query = '') =>
+      await (
+        await call(
+          db,
+          'POST',
+          `/api/documents/D/tabs/t2/changesets${query}`,
+          { replace: { graph: turning, name: 'Turn' } },
+          { token: true },
+        )
+      ).json<{ notes?: string[]; changeset: unknown }>();
+    const dry = await send('?dryRun=1');
+    expect(dry.notes).toEqual([expect.stringMatching(note)]);
+    const written = await send();
+    expect(written.changeset).not.toBeNull();
+    expect(written.notes).toEqual([expect.stringMatching(note)]);
+    // A graph drawn as asked answers no notes at all, as an older answer had none.
+    const plain = await (
+      await call(
+        db,
+        'POST',
+        '/api/documents/D/tabs/t3/changesets',
+        { replace: { graph: { nodes: [{ id: 'x', label: 'X' }], edges: [] }, name: 'Calm' } },
+        { token: true },
+      )
+    ).json<Record<string, unknown>>();
+    expect(plain).not.toHaveProperty('notes');
+  });
+
   // A tab-scoped grant never makes a tab (docs/specs/013-workspace/tab-scoped-share-links.md): its tab deleted
   // reads as missing, so a `replace` cannot bring it back.
   it("never recreates a tab-scoped grant's deleted tab", async () => {

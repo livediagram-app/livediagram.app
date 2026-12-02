@@ -725,7 +725,9 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   theirs) whose drawing crosses 3 or more lines is also drawn the other way; when
   that crosses at least 3 fewer, and at most a third as many, it is drawn that way instead, and the reply says so in a
   note (`Tab "Backend": drawn down, not right as asked: right crossed 3 lines, down crosses 0.`), as `graph lint`
-  heads its report with it. A larger graph keeps its direction: the second layout is a whole one, inside the layout's
+  heads its report with it. A `create_document` tab is drawn by the MCP, which says it; an `update_document` or
+  `add_tab` replace is drawn by the api, whose changeset answer carries the sentence in `notes` for the MCP to relay
+  ([Agent changesets](../024-agents/agent-changesets.md)), so the MCP never lays the graph out a second time. A larger graph keeps its direction: the second layout is a whole one, inside the layout's
   CPU budget only while the graph is small. The lint judges the flow the drawing runs in; the untangle and
   `--compare` judge each direction as asked.
 - **A many-input end state sits on the outer row.** In a small `flow` without groups (32 nodes or fewer), a state

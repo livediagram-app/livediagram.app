@@ -3,13 +3,7 @@
 // less, and raw elements try the server's own layout. Unasked, nothing is redrawn (the layout already picks its
 // direction by drawn crossings): whatever still crosses or doubles up names the exact call to make next.
 import type { LintReport } from '@livediagram/api-schema';
-import {
-  buildTab,
-  graphTurnNote,
-  normaliseElements,
-  type Element,
-  type GraphInput,
-} from '@livediagram/document';
+import { buildTab, normaliseElements, type Element, type GraphInput } from '@livediagram/document';
 import {
   canUntangle,
   lintTab,
@@ -85,11 +79,10 @@ export function untangleStep(
 ): UntangleStep {
   if (graph) {
     const better = untangled(graph, args.tidy, () => null);
-    if (better)
-      return { graph: better.input, tidied: true, notes: [untangledNote(tabName, better)] };
-    // The untangle's own lint drew the graph here, so a turned direction is known and said (graph-turn.ts).
-    const turn = graphTurnNote(graph);
-    return { graph, tidied: args.tidy === true, notes: turn ? [`Tab "${tabName}": ${turn}`] : [] };
+    // A direction the api turns is said by its answer (changesetNotes), not here.
+    return better
+      ? { graph: better.input, tidied: true, notes: [untangledNote(tabName, better)] }
+      : { graph, tidied: args.tidy === true, notes: [] };
   }
   if (elements && args.tidy) {
     let tidied: ReturnType<typeof tidiedLayout>;
@@ -144,4 +137,9 @@ export function nextCallNotes(
     notes.push(`Tab "${where.tabName}": ${count} ${LEFT_FOR[code]} left. Next: ${call}${tidy}.`);
   }
   return notes;
+}
+
+/** What a changeset's answer says a replace drew other than as asked (a direction turned), each named by its tab. */
+export function changesetNotes(tabName: string, answer: { notes?: string[] }): string[] {
+  return (answer.notes ?? []).map((note) => `Tab "${tabName}": ${note}`);
 }

@@ -312,3 +312,32 @@ describe('applyReplace refusals', () => {
     ]);
   });
 });
+
+// A replace drawn other than as asked says so (docs/specs/024-agents/agent-changesets.md "A replace says what it
+// drew"): seven services that cross at least three times as many lines drawn down as across (graph-turn.ts).
+describe('applyReplace: a graph drawn the other way', () => {
+  const pairs = '0>1 1>2 2>3 2>4 4>5 2>6 6>5 1>6 3>5 4>3 3>2 1>2 6>2'.split(' ');
+  const turning = {
+    direction: 'down' as const,
+    nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+    edges: pairs.map((pair) => {
+      const [from, to] = pair.split('>');
+      return { from: `n${from}`, to: `n${to}` };
+    }),
+  };
+  const note = /^drawn right, not down as asked: down crossed \d+ lines, right crosses \d+\.$/;
+
+  it('notes it for a graph and for the same graph as Mermaid', () => {
+    expect(applied(applyReplace(null, { graph: turning }, options)).notes).toEqual([
+      expect.stringMatching(note),
+    ]);
+    const mermaid = `graph TD\n${pairs.map((p) => p.replace(/(\d)>(\d)/, '  n$1[Service $1] --> n$2[Service $2]')).join('\n')}`;
+    expect(applied(applyReplace(checkoutFlow(), { mermaid }, options)).notes).toEqual([
+      expect.stringMatching(note),
+    ]);
+  });
+
+  it('notes nothing for a graph drawn as asked', () => {
+    expect(applied(applyReplace(null, { graph }, options))).not.toHaveProperty('notes');
+  });
+});
