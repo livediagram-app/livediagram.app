@@ -15,6 +15,8 @@ export type Side = 'n' | 'e' | 's' | 'w';
 const ROUTER_MARGIN = 18;
 const ROUTER_BEND_COST = 80;
 export const ROUTER_SHARE_COST = 400;
+// What a route pays for each earlier line it crosses: a detour of a few hundred px reads better than a tangle.
+export const ROUTER_CROSS_COST = 600;
 // How near an earlier run a step counts as sharing it: a line a few px beside another, or on its line a few px short
 // of its end (a "no" running up to the very point a "yes" turns into the step it passes), reads as riding it as surely
 // as one on it does.
@@ -86,7 +88,8 @@ function firstAbove(xs: readonly number[], v: number): number {
 }
 
 // The corners of the route from `from` (leaving by `fromSide`) to `to` (entering by `toSide`), or null when none
-// exists within the grid cap. The route leaves and enters square to the sides; the corners exclude both ends.
+// exists within the grid cap, or none costs less than `ceiling` (a caller holding a cheaper route already). The route
+// leaves and enters square to the sides; the corners exclude both ends.
 export function routeOrthogonal(
   from: Pt,
   fromSide: Side,
@@ -95,6 +98,7 @@ export function routeOrthogonal(
   boxes: readonly Rect[],
   runs: readonly Run[] = [],
   budget: RouterBudget = { left: Infinity },
+  ceiling = Infinity,
 ): { corners: Pt[]; cost: number } | null {
   if (budget.left <= 0) return null;
   const m = ROUTER_MARGIN;
@@ -135,6 +139,7 @@ export function routeOrthogonal(
   const crosses = (i: number, j: number, ni: number, nj: number) =>
     ni !== i ? stepX[Math.min(i, ni) * ny + j] === 1 : stepY[i * ny + Math.min(j, nj)] === 1;
   const taken = runIndex(runs);
+  const across = crossIndex(runs);
   const dirs: Side[] = ['n', 'e', 's', 'w'];
   const key = (i: number, j: number, d: number) => (i * ys.length + j) * 4 + d;
   // The cheapest cost found to each (crossing, heading), and where it came from (-1: nowhere yet).
@@ -184,7 +189,9 @@ export function routeOrthogonal(
   let foundCost = Infinity;
   while (heap.length) {
     if (budget.left-- <= 0) return null;
-    const [, cost, i, j, d] = pop();
+    const [f, cost, i, j, d] = pop();
+    // Every route left costs at least f (the estimate never overstates): none can beat the one found, or the ceiling.
+    if (f >= Math.min(foundCost, ceiling)) break;
     const k = key(i, j, d);
     if (cost > best[k]!) continue;
     if (i === gi && j === gj) {
@@ -208,7 +215,8 @@ export function routeOrthogonal(
         cost +
         len +
         (nd === d ? 0 : ROUTER_BEND_COST) +
-        (sharesRun(a, b, taken) ? ROUTER_SHARE_COST : 0);
+        (sharesRun(a, b, taken) ? ROUTER_SHARE_COST : 0) +
+        crossCount(a, b, across) * ROUTER_CROSS_COST;
       const nk = key(ni, nj, nd);
       if (next >= best[nk]!) continue;
       best[nk] = next;
@@ -231,6 +239,39 @@ export function routeOrthogonal(
     return !((a.x === p.x && p.x === c.x) || (a.y === p.y && p.y === c.y));
   });
   return { corners, cost: foundCost };
+}
+
+// Earlier runs by axis, each list sorted by position, for counting the runs a step crosses.
+type CrossIndex = { horizontal: Run[]; vertical: Run[] };
+function crossIndex(runs: readonly Run[]): CrossIndex {
+  const by = (h: boolean) => runs.filter((r) => r.horizontal === h).sort((p, q) => p.at - q.at);
+  return { horizontal: by(true), vertical: by(false) };
+}
+
+// How many earlier runs the step a to b crosses outright: a run across its line, strictly between the step's ends,
+// whose own span holds the step's line strictly inside (touching at an end is a join, not a crossing).
+function crossCount(a: Pt, b: Pt, index: CrossIndex): number {
+  const horizontal = a.y === b.y;
+  const list = horizontal ? index.vertical : index.horizontal;
+  if (list.length === 0) return 0;
+  const [lo, hi] = horizontal
+    ? [Math.min(a.x, b.x), Math.max(a.x, b.x)]
+    : [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+  const line = horizontal ? a.y : a.x;
+  // The first run past lo, by binary search; then every run up to hi.
+  let l = 0;
+  let r = list.length;
+  while (l < r) {
+    const m = (l + r) >> 1;
+    if (list[m]!.at <= lo) l = m + 1;
+    else r = m;
+  }
+  let n = 0;
+  for (let i = l; i < list.length && list[i]!.at < hi; i++) {
+    const run = list[i]!;
+    if (run.lo < line && line < run.hi) n++;
+  }
+  return n;
 }
 
 // The runs of a routed path, for the next route to avoid sharing.

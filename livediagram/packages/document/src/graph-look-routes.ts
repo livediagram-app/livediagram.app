@@ -105,6 +105,9 @@ export function anchorsInUse(elements: readonly Element[]): Map<string, Anchor[]
 // top rather than squeezing in beside the other two).
 const ROUTER_SIDE_LOAD_COST = 150;
 
+// Room under a ceiling for a route costing exactly the best so far (costs are sums of whole px and fixed prices).
+const TIE_ROOM = 1e-6;
+
 // The cheapest clean route between two boxes over every pair of sides, or null. Each end takes its side's middle,
 // or a quarter of that side when another arrow already ends at the middle, so two arrows never meet in one point.
 export function bestRoute(
@@ -123,6 +126,31 @@ export function bestRoute(
   };
   const load = (b: BoxedElement, side: Side) =>
     (used.get(b.id) ?? []).filter((a) => anchorPrimarySide(a) === side).length;
+  type Try = { fromSide: Side; toSide: Side; fromAnchor: Anchor; toAnchor: Anchor; loaded: number };
+  const tries: (Try & { from: RoutePt; to: RoutePt; least: number; order: number })[] = [];
+  for (const fromSide of SIDES)
+    for (const toSide of SIDES)
+      for (const fromAnchor of freeOn(src, fromSide))
+        for (const toAnchor of freeOn(dst, toSide)) {
+          const from = anchorPosition(src, fromAnchor);
+          const to = anchorPosition(dst, toAnchor);
+          const loaded = (load(src, fromSide) + load(dst, toSide)) * ROUTER_SIDE_LOAD_COST;
+          const least = Math.abs(to.x - from.x) + Math.abs(to.y - from.y) + loaded;
+          tries.push({
+            fromSide,
+            toSide,
+            fromAnchor,
+            toAnchor,
+            loaded,
+            from,
+            to,
+            least,
+            order: tries.length,
+          });
+        }
+  // The likeliest pairs first, so the rest are searched under a low ceiling and cut short. Of two routes costing the
+  // same, the pair first in side order wins, as if every pair were searched in that order.
+  tries.sort((p, q) => p.least - q.least || p.order - q.order);
   let best: {
     fromAnchor: Anchor;
     toAnchor: Anchor;
@@ -130,20 +158,27 @@ export function bestRoute(
     to: RoutePt;
     corners: RoutePt[];
     cost: number;
+    order: number;
   } | null = null;
-  for (const fromSide of SIDES)
-    for (const toSide of SIDES)
-      for (const fromAnchor of freeOn(src, fromSide))
-        for (const toAnchor of freeOn(dst, toSide)) {
-          const from = anchorPosition(src, fromAnchor);
-          const to = anchorPosition(dst, toAnchor);
-          const route = routeOrthogonal(from, fromSide, to, toSide, solid, taken, budget);
-          if (!route) continue;
-          const cost =
-            route.cost + (load(src, fromSide) + load(dst, toSide)) * ROUTER_SIDE_LOAD_COST;
-          if (!best || cost < best.cost)
-            best = { fromAnchor, toAnchor, from, to, corners: route.corners, cost };
-        }
+  for (const t of tries) {
+    // Searched only for a route cheaper than the best so far (or as cheap, first in side order).
+    const ceiling = best ? best.cost - t.loaded + (t.order < best.order ? TIE_ROOM : 0) : Infinity;
+    if (ceiling <= 0) continue;
+    const route = routeOrthogonal(
+      t.from,
+      t.fromSide,
+      t.to,
+      t.toSide,
+      solid,
+      taken,
+      budget,
+      ceiling,
+    );
+    if (!route) continue;
+    const cost = route.cost + t.loaded;
+    if (!best || cost < best.cost || (cost === best.cost && t.order < best.order))
+      best = { ...t, corners: route.corners, cost };
+  }
   return best;
 }
 

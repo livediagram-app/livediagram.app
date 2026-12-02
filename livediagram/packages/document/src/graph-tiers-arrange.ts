@@ -15,14 +15,18 @@ const SWAP_PASSES = 3;
 // quadratic in the lines, so this bounds the whole search.
 export const ARRANGE_MAX_TRIES = 120;
 
-/** The best arrangement of `rows`, placed. `rowKey` names each node's row; `groupOf` its group. */
+/**
+ * The `keep` best arrangements of `rows`, placed, best first: counted straight, so the caller draws them to choose.
+ * `rowKey` names each node's row; `groupOf` its group.
+ */
 export function arrangeTiers(
   rows: readonly Row[],
   place: (rows: readonly Row[]) => Element[],
   rowKey: ReadonlyMap<string, string>,
   groupOf: ReadonlyMap<string, string>,
   neighbours: ReadonlyMap<string, readonly string[]>,
-): Element[] {
+  keep = 1,
+): Element[][] {
   // A row may move when it is shared infrastructure or outside systems, or stores all framed in groups (a row of
   // ungrouped stores stays beneath its owners).
   const movable = (r: Row) => {
@@ -38,11 +42,14 @@ export function arrangeTiers(
   let bestEls = place(best);
   let bestScore = layoutScore(bestEls);
   let tries = 0;
+  const kept: Kept[] = [{ els: bestEls, score: bestScore, side: false }];
   const consider = (cand: Row[]) => {
     if (tries++ >= ARRANGE_MAX_TRIES) return;
     const els = place(cand);
     const s = layoutScore(els);
     if (s > bestScore) [best, bestEls, bestScore] = [cand, els, s];
+    if (!kept.some((k) => k.score === s))
+      kept.push({ els, score: s, side: cand.some((r) => r.side) });
   };
   if (tail.length > 1 && tail.length <= TAIL_MAX)
     for (const order of permutations(tail))
@@ -51,26 +58,49 @@ export function arrangeTiers(
   // A queue between two services may stand in their row, between them, its lines short and level.
   const inline = inlineQueues(best, rowKey, groupOf, neighbours);
   if (inline) consider(inline);
+  // The outside systems may stand in a column to one side instead of a row at the foot.
+  const sided: Row[] = best.map((r) =>
+    rowKey.get(r.ids[0]!)?.startsWith('external') ? { ids: [...r.ids], side: true } : r,
+  );
+  if (sided.some((r) => r.side)) consider(sided);
 
   // Neighbours swap: two of one group, or two in none, so a group stays whole.
-  for (let pass = 0; pass < SWAP_PASSES; pass++) {
+  for (let pass = 0; pass < SWAP_PASSES && tries < ARRANGE_MAX_TRIES; pass++) {
     let moved = false;
     for (let ri = 0; ri < best.length; ri++) {
       for (let i = 0; i + 1 < best[ri]!.ids.length; i++) {
         const ids = best[ri]!.ids;
         const [p, q] = [ids[i]!, ids[i + 1]!];
         if (groupOf.get(p) !== groupOf.get(q)) continue;
-        const swapped = best.map((r, j) =>
-          j === ri ? { ids: ids.map((id, k) => (k === i ? q : k === i + 1 ? p : id)) } : r,
-        );
         const before = bestScore;
-        consider(swapped);
+        consider(
+          best.map((r, j) =>
+            j === ri ? { ...r, ids: ids.map((id, k) => (k === i ? q : k === i + 1 ? p : id)) } : r,
+          ),
+        );
         if (bestScore > before) moved = true;
       }
     }
-    if (!moved || tries >= ARRANGE_MAX_TRIES) break;
+    if (!moved) break;
   }
-  return bestEls;
+  return keepBest(kept, keep).map((k) => k.els);
+}
+
+type Kept = { els: Element[]; score: number; side: boolean };
+
+// The `keep` best, best first, the best of the other kind (outside systems at the foot, or beside) always among them
+// when `keep` allows: counted straight the two kinds score far apart, and only drawn does one win.
+export function keepBest<T extends { score: number; side: boolean }>(
+  kept: readonly T[],
+  keep: number,
+): T[] {
+  const sorted = [...kept].sort((p, q) => q.score - p.score);
+  const top = sorted[0];
+  if (!top || keep <= 0) return [];
+  const other = sorted.find((k) => k.side !== top.side);
+  const picked = keep > 1 && other ? [top, other] : [top];
+  for (const k of sorted) if (picked.length < keep && !picked.includes(k)) picked.push(k);
+  return picked.sort((p, q) => q.score - p.score);
 }
 
 // The rows with each queue in no group moved into the services row, just after the middle of the services it joins;

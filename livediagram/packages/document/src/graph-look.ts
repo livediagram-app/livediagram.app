@@ -49,6 +49,8 @@ export { spreadChannels, stackBuses, stackedParents } from './graph-look-channel
 // How far outside the boxes a loop runs, and the space between two loops' tracks.
 const LOOP_CLEARANCE = 40;
 const LOOP_TRACK_GAP = 22;
+// The most routed loops given a second pass (each another search).
+const REROUTE_MAX_LOOPS = 40;
 
 // Edges back to an earlier rank, routed round the outside. Down the page (TB) a loop leaves its source's side and
 // enters its target's same side, running outside every box between the two: right of them, or left when a box
@@ -74,8 +76,12 @@ export function routeLoops(
       b.y >= f.y &&
       b.x + b.width <= f.x + f.width &&
       b.y + b.height <= f.y + f.height);
+  // A line between members of two groups is the system's own traffic between them: it may cross another group's
+  // border on its way, so no frame walls it in (only every heading does, below).
+  const grouped = (b: BoxedElement) => frames.some((f) => f.id !== b.id && holds(f, b));
+  const betweenGroups = (src: BoxedElement, dst: BoxedElement) => grouped(src) && grouped(dst);
   const wallsFor = (src: BoxedElement, dst: BoxedElement) =>
-    frames.filter((f) => !holds(f, src) && !holds(f, dst));
+    betweenGroups(src, dst) ? [] : frames.filter((f) => !holds(f, src) && !holds(f, dst));
   const frameGrid = rectGrid(frames, 0);
   // Every frame's heading is a wall to every route, its own members' included: a line run along a nested group's top
   // struck through its name ("Private subnet").
@@ -106,6 +112,7 @@ export function routeLoops(
     const [src, dst] = [boxes.get(f)!, boxes.get(t)!];
     return (
       frames.length > 0 &&
+      !betweenGroups(src, dst) &&
       crossesABox(el, elements, frameGrid, (b) => holds(b, src) || holds(b, dst))
     );
   });
@@ -141,6 +148,9 @@ export function routeLoops(
     .flatMap((a) => runsOf(arrowRoutePoints(a, drawn).map(round)));
   // Every route of this layout draws on one budget: spent, the rest take their outside tracks.
   const budget: RouterBudget = { left: ROUTER_BUDGET };
+  const base = taken.slice();
+  // Each routed loop's runs, for the second pass below.
+  const loopRuns = new Map<string, Run[]>();
   let next = elements;
   for (const loop of ordered) {
     const src = boxes.get(pinnedId(loop.from)!)!;
@@ -170,7 +180,9 @@ export function routeLoops(
       };
       next = next.map((el) => (el.id === loop.id ? routed : el));
       routes.set(loop.id, { kind: 'path', corners: found.corners });
-      taken.push(...runsOf([found.from, ...found.corners, found.to]));
+      const runs = runsOf([found.from, ...found.corners, found.to]);
+      loopRuns.set(loop.id, runs);
+      taken.push(...runs);
       continue;
     }
     const single = backward(current) ? singleBend(current, src, dst, obstacles, axis, next) : null;
@@ -208,5 +220,44 @@ export function routeLoops(
     tracks.push({ lo, hi, at, dir });
     routes.set(loop.id, { kind: 'track', axis, at });
   }
+  // A second pass: each routed loop again, now that every other is drawn, so a loop routed early (before the lines
+  // it would cross existed) takes the way round them the router prices cheaper. Bounded by the same budget.
+  if (loopRuns.size > 1 && loopRuns.size <= REROUTE_MAX_LOOPS)
+    for (const loop of ordered) {
+      if (!loopRuns.has(loop.id) || budget.left <= 0) continue;
+      const src = boxes.get(pinnedId(loop.from)!)!;
+      const dst = boxes.get(pinnedId(loop.to)!)!;
+      const others = [...loopRuns].filter(([id]) => id !== loop.id).flatMap(([, r]) => r);
+      // Only a loop that now crosses another line searches again.
+      if (!runsCross(loopRuns.get(loop.id)!, [...base, ...others])) continue;
+      const found = bestRoute(
+        src,
+        dst,
+        [...solid, ...wallsFor(src, dst), ...headings],
+        [...base, ...others],
+        anchorsInUse(next.filter((el) => el.id !== loop.id)),
+        budget,
+      );
+      if (!found) continue;
+      const current = next.find((el) => el.id === loop.id) as ArrowElement;
+      const routed: ArrowElement = {
+        ...current,
+        from: { kind: 'pinned', elementId: src.id, anchor: found.fromAnchor },
+        to: { kind: 'pinned', elementId: dst.id, anchor: found.toAnchor },
+      };
+      next = next.map((el) => (el.id === loop.id ? routed : el));
+      routes.set(loop.id, { kind: 'path', corners: found.corners });
+      loopRuns.set(loop.id, runsOf([found.from, ...found.corners, found.to]));
+    }
   return next;
+}
+
+// Whether any of `a`'s runs crosses any of `b`'s outright (strictly inside both: a join or a touch is not a crossing).
+function runsCross(a: readonly Run[], b: readonly Run[]): boolean {
+  return a.some((p) =>
+    b.some(
+      (q) =>
+        p.horizontal !== q.horizontal && q.lo < p.at && p.at < q.hi && p.lo < q.at && q.at < p.hi,
+    ),
+  );
 }

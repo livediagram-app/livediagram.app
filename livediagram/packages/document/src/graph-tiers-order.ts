@@ -5,7 +5,8 @@
 import type { GraphEdge } from './graph-authoring';
 import type { TierRole } from './graph-tiers-roles';
 
-export type Row = { ids: string[] };
+// A row of nodes; a side row stands as a column beside the others (outside systems to one side).
+export type Row = { ids: string[]; side?: boolean };
 
 // Ordering sweeps (down then up counts as one), and the most services one row holds before a second row opens.
 const SWEEPS = 3;
@@ -48,21 +49,41 @@ export function orderTiers(rows: Row[], ctx: TierContext): void {
       const own = owners.get(id);
       if (roles.get(id) === 'store' && own?.length === 1) key.set(id, index.get(own[0]!)!);
     }
-    const groupKey = new Map<string, number>();
+    // A group's members together at their mean place, a top-level group's nested groups inside its block.
+    const top = (id: string) => groupOf.get(id)?.split('/')[0];
+    const meanOver = (inGroup: (m: string) => boolean) => {
+      const ms = row.ids.filter(inGroup);
+      return ms.reduce((s, m) => s + key.get(m)!, 0) / ms.length;
+    };
+    const topKey = new Map<string, number>();
+    const pathKey = new Map<string, number>();
     for (const id of row.ids) {
-      const g = groupOf.get(id);
-      if (g === undefined || groupKey.has(g)) continue;
-      const ms = row.ids.filter((m) => groupOf.get(m) === g);
-      groupKey.set(g, ms.reduce((s, m) => s + key.get(m)!, 0) / ms.length);
+      const [t, g] = [top(id), groupOf.get(id)];
+      if (t !== undefined && !topKey.has(t))
+        topKey.set(
+          t,
+          meanOver((m) => top(m) === t),
+        );
+      if (g !== undefined && !pathKey.has(g))
+        pathKey.set(
+          g,
+          meanOver((m) => groupOf.get(m) === g),
+        );
     }
     const at = new Map(row.ids.map((id, i) => [id, i]));
     const k = (id: string) => {
+      const t = top(id);
+      return t === undefined ? key.get(id)! : topKey.get(t)!;
+    };
+    const kp = (id: string) => {
       const g = groupOf.get(id);
-      return g === undefined ? key.get(id)! : groupKey.get(g)!;
+      return g === undefined ? key.get(id)! : pathKey.get(g)!;
     };
     row.ids.sort(
       (p, q) =>
         k(p) - k(q) ||
+        (top(p) ?? '').localeCompare(top(q) ?? '') ||
+        kp(p) - kp(q) ||
         (groupOf.get(p) ?? '').localeCompare(groupOf.get(q) ?? '') ||
         key.get(p)! - key.get(q)! ||
         at.get(p)! - at.get(q)!,

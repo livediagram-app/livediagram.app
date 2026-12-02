@@ -44,7 +44,7 @@ import {
 } from './graph-look';
 import { placeElbowLabels } from './graph-look-labels';
 import { loopSelfEdges } from './graph-self-loops';
-import { layoutTiers } from './graph-tiers';
+import { tierOptions } from './graph-tiers';
 import { CROSSING_COST, drawnCrossings, layoutScore, straightCrossings } from './graph-crossings';
 import { elementsFit, routeFoldReturns, wrapToScreen, type FoldReturn } from './graph-wrap';
 import { withHeaderAndKey, type GraphKey } from './graph-header';
@@ -114,6 +114,9 @@ const AUTO_DIRECTION_MAX_NODES = 150;
 const TIERS_PREFERENCE = 1.25;
 // How near the best straight-line score a candidate layout must come to be drawn and compared.
 const DRAW_NEAR = 0.75;
+// How many tier arrangements are drawn to compare, and how many more straight crossings than the flow's they may have.
+const TIERS_DRAWN = 2;
+const TIERS_SLACK = 4;
 
 // The words that start a clause after a noun phrase: "Orders service WHICH
 // creates orders", "Message queue FOR async events". The part before the first
@@ -414,12 +417,14 @@ export function layoutGraph(
     for (const dir of dirs) candidates.push({ ...shapedFlow(dir), dir });
     // Tiers run down the page unless the caller turned the flow across.
     if (!footHeadings && !isFlowchart(g.nodes)) {
-      const tiers = layoutTiers(graph, { axis: flowDir, look, ...withIds() });
+      // The best few arrangements by the straight count, each drawn below: routing alone shows which crosses least.
+      const options = tierOptions(graph, { axis: flowDir, look, ...withIds() }, TIERS_DRAWN) ?? [];
       // Drawn only when, counted straight between the boxes, its lines cross no more than the flow's: routing a
       // tangled candidate costs more than the rest of the choice, and it could not win.
       const straight = Math.min(...candidates.map((c) => straightCrossings(c.elements)));
-      if (tiers && straightCrossings(tiers) <= straight)
-        candidates.push({ elements: tiers, returns: [], dir: flowDir, tiers: true });
+      for (const tiers of options)
+        if (straightCrossings(tiers) <= straight + TIERS_SLACK)
+          candidates.push({ elements: tiers, returns: [], dir: flowDir, tiers: true });
     }
     // Each finished, so the choice sees the lines as they are drawn: the one that fits the screen largest, less what
     // its crossing lines cost (graph-crossings.ts), is kept. Tiers draw a system as architects do, so they are
@@ -428,8 +433,10 @@ export function layoutGraph(
     // the cost, and one far behind before routing does not catch up. The tiers, already sifted above, always are.
     const pre = candidates.map((c) => layoutScore(c.elements));
     const top = Math.max(...pre.filter((_, i) => !candidates[i]!.tiers));
+    // With tiers to compare, only the best flow is drawn beside them: drawing is most of the cost.
+    const hasTiers = candidates.some((c) => c.tiers);
     const drawn = candidates
-      .filter((c, i) => c.tiers || pre[i]! >= top * DRAW_NEAR)
+      .filter((c, i) => c.tiers || pre[i]! >= top * (hasTiers ? 1 : DRAW_NEAR))
       .map((c) => {
         const els = finish(c.elements, c.returns, c.dir);
         const crossings = candidates.length > 1 ? drawnCrossings(els) : 0;

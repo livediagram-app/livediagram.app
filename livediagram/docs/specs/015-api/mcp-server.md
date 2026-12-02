@@ -605,7 +605,16 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   (8 px) beside it, or on its line stopping that short of its end, as sharing it: a "No" running up to the very point
   a "Yes" turns into a step read as going into that step. It also prices each line already ending on a side the
   route leaves or enters (`ROUTER_SIDE_LOAD_COST`, about two bends' worth), so a third line into one side of a shared
-  end takes a free side instead of squeezing in beside the other two.
+  end takes a free side instead of squeezing in beside the other two. Each line already drawn that a route crosses
+  outright costs `ROUTER_CROSS_COST` (600, a detour of a few hundred px), so a route goes round a line rather than
+  across it where a way round exists; touching a line at its end is no crossing. Once every loop is routed, each one
+  that crosses another line is searched again against all the rest (up to 40 loops, on the same budget): a loop
+  routed early, before the line it would cross existed, takes the way round. The search over a pair of sides stops
+  once nothing left can beat the best route found over the pairs before it (the pairs tried nearest first, a tie
+  going to the first in side order), which keeps the result and spends far less of the budget. A frame is a wall
+  only to a line with an end outside every group: a line between members of two groups is the system's own traffic
+  and may cross a third group's border on its way (looping round the frames tangled ride-sharing's lines round the
+  outside). Every frame's heading stays a wall to every line.
 - **Groups keep their lines clear.** A node outside a group that a member links to sits by that member, not by the
   middle of the group (a database under the service that owns it), its rank kept in order and its gaps kept. An edge
   to or from the group itself leaves the frame facing the other end: from the side level with it when it lies under
@@ -693,13 +702,21 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   queue, topic, stream or Kafka a queue; a `cloud`, or a member of a group named for third parties, an outside system;
   an `actor`, or an app or client nothing enters, a client; a gateway, load balancer or proxy a gateway) is also laid
   out in tiers, down the page: clients at the top, then gateways, then the services side by side (a second row past
-  eight), each service's own data stores directly beneath it, and the shared queues and outside systems below,
-  each near the services it serves (those rows, and a row of grouped stores, may share one row or swap order,
-  whichever crosses fewest lines). A group's members share one row inside their frame, and a line within a row runs
-  forward (the load balancer before the gateway it feeds). The tiers are kept whenever their lines cross no more
-  than the best flow's and their score (fit, less the crossings' cost) is at least four fifths of its; otherwise the
-  flow stands. Not for a
-  flowchart, a C4 level, a graph over 150 nodes or one with a line to a group.
+  eight), each service's own data stores directly beneath it (a row of stores ordered by where their owners stand),
+  and the shared queues and outside systems below, each near the services it serves (those rows, and a row of
+  grouped stores, may share one row or swap order, whichever scores best). The outside systems may instead stand in
+  a column to the right of the rows, each level with the nodes it links to, which suits a wide services row better
+  than another row at the foot. A group's members share one row inside their frame; a group inside a group (up to
+  three deep) draws its frame inside its parent's, round its own members, the parent's frame round them and the
+  rest, its members kept together in the row and its frame drawn over its parent's. Two framed rows stand 56 px
+  apart between their frames (their borders already part them), other rows 90. A line within a row runs forward
+  (the load balancer before the gateway it feeds). The arrangements are scored straight (fit, less 10% for each
+  crossing, each line through a group that holds neither end, and each line through a node at neither end), and the
+  best two, the best of the other kind (outside systems at the foot, or beside) always among them, are drawn in
+  full when, counted straight, they cross at most four more lines than the flow, and then only the best flow by
+  its straight score is drawn beside them (drawing is most of the cost). Each is counted as drawn: a tiers layout
+  whose drawn lines cross no more than the flow's has its score (fit, less 10% for each drawn crossing) raised a
+  quarter, and the best score is kept. Not for a flowchart, a C4 level, a graph over 150 nodes or one with a line to a group.
 - `style` (`flow`): `flow` is the layered layout, `tree` the tidy tree (an org
   chart, a hierarchy; a parent below the root whose two or more children are all leaves stacks them in a column
   under it, indented, joined by a bus down its lower-left quarter, the compact org chart; its lines carry no
