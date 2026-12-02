@@ -21,4 +21,26 @@ describe('sideChromeInsets', () => {
     panel.remove();
     expect(sideChromeInsets(main)).toEqual({ left: 0, right: 0 });
   });
+
+  // docs/specs/008-canvas/quick-style-panel.md "It never moves the canvas": fit and framing leave the sidebar clear.
+  it('keeps the Quick Style sidebar clear down the whole canvas, however short, beside Contents', () => {
+    const main = document.createElement('main');
+    main.getBoundingClientRect = () => ({ ...canvas, width: 1200, height: 800 }) as DOMRect;
+    const contents = document.createElement('aside');
+    contents.setAttribute('data-contents-sidebar', '');
+    contents.getBoundingClientRect = () => rect(0, 236);
+    const quick = document.createElement('aside');
+    quick.setAttribute('data-quick-style-sidebar', '');
+    // Two short rows: far less than a fifth of the canvas, still counted.
+    quick.getBoundingClientRect = () =>
+      ({ left: 252, right: 518, top: 130, bottom: 230, width: 266, height: 100 }) as DOMRect;
+    document.body.append(contents, quick);
+    expect(sideChromeInsets(main)).toEqual({ left: 518, right: 0 });
+    contents.remove();
+    expect(sideChromeInsets(main)).toEqual({ left: 518, right: 0 });
+    // The rest snap leaves it out.
+    expect(sideChromeInsets(main, false)).toEqual({ left: 0, right: 0 });
+    quick.remove();
+    expect(sideChromeInsets(main)).toEqual({ left: 0, right: 0 });
+  });
 });

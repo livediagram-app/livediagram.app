@@ -1,13 +1,13 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, expectNoPageErrors, openBlankPage, pagePoint, test } from './fixtures';
-import { quickBar, quickPopover, quickRow, type QuickRowTitle } from './quick-style-bar';
+import { quickBar, quickRow, type QuickRowTitle } from './quick-style-bar';
 
 // A swatch row never wraps and is never clipped (docs/specs/008-canvas/quick-style-panel.md "Where
-// it sits"): the popover counts the targets, their gaps, the padding and the border exactly. Checked
+// it sits"): the sidebar counts the targets, their gaps, the padding and the border exactly. Checked
 // for a shape's colour rows (the theme's seven, Ink and More colours).
 
-// Every swatch row in a popover: one line (every target on the same top), and nothing wider than the
-// row's box, which itself sits inside the popover's dialog.
+// Every swatch row in the sidebar: one line (every target on the same top), and nothing wider than the
+// row's box, which itself sits inside the sidebar.
 async function rowsFit(dialog: Locator) {
   return dialog.evaluate((root) => {
     const inner = root.getBoundingClientRect();
@@ -40,7 +40,7 @@ function expectFit(rows: Awaited<ReturnType<typeof rowsFit>>) {
 
 async function fitOf(page: Page, title: QuickRowTitle) {
   await quickRow(page, title);
-  return rowsFit(quickPopover(page, title));
+  return rowsFit(quickBar(page));
 }
 
 test.describe('swatch rows', () => {

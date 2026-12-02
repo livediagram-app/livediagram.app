@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
-// The Quick Style bar's slots and room (docs/specs/008-canvas/quick-style-panel.md "Where it sits").
+// The Quick Style bar's places (docs/specs/008-canvas/quick-style-panel.md "Where it sits"): a phone's per page, a
+// desktop's sidebar place, and a phone's Appearance rows.
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   clearQuickStyleBarSlot,
-  setQuickStyleBarRoom,
+  clearQuickStyleSidebarSlot,
   setQuickStyleBarSlot,
   setQuickStylePhoneRows,
-  useQuickStyleBarRoom,
+  setQuickStyleSidebarSlot,
   useQuickStyleBarSlot,
   useQuickStylePhoneRows,
+  useQuickStyleSidebarSlot,
 } from './quick-style-bar-slots';
 import { QuickStyleBarSlot } from '@/components/canvas/QuickStyleBarSlot';
 
@@ -21,24 +23,16 @@ function Probe({ pageId, seen }: { pageId: string | null; seen: unknown[] }) {
 }
 
 describe('quick-style-bar-slots', () => {
-  it("registers a page's slot from its row, with whether its title bar is named, and drops it as it goes", () => {
+  it("registers a page's slot from its row, and drops it as it goes", () => {
     const seen: unknown[] = [];
     const { rerender, unmount } = render(
       <>
-        <QuickStyleBarSlot pageId="p" named />
+        <QuickStyleBarSlot pageId="p" />
         <Probe pageId="p" seen={seen} />
       </>,
     );
-    const slot = seen.at(-1) as { el: HTMLElement; named: boolean };
+    const slot = seen.at(-1) as { el: HTMLElement };
     expect(slot.el.dataset.quickStyleBarSlot).toBe('');
-    expect(slot.named).toBe(true);
-    rerender(
-      <>
-        <QuickStyleBarSlot pageId="p" named={false} />
-        <Probe pageId="p" seen={seen} />
-      </>,
-    );
-    expect((seen.at(-1) as { named: boolean }).named).toBe(false);
     rerender(<Probe pageId="p" seen={seen} />);
     expect(seen.at(-1)).toBeNull();
     unmount();
@@ -56,9 +50,9 @@ describe('quick-style-bar-slots', () => {
     const b = document.createElement('div');
     render(<Probe pageId="q" seen={seen} />);
     act(() => {
-      setQuickStyleBarSlot('q', { el: a, named: true });
-      setQuickStyleBarSlot('q', { el: a, named: true });
-      setQuickStyleBarSlot('q', { el: b, named: true });
+      setQuickStyleBarSlot('q', { el: a });
+      setQuickStyleBarSlot('q', { el: a });
+      setQuickStyleBarSlot('q', { el: b });
       clearQuickStyleBarSlot('q', a);
     });
     expect((seen.at(-1) as { el: HTMLElement }).el).toBe(b);
@@ -66,26 +60,28 @@ describe('quick-style-bar-slots', () => {
     expect(seen.at(-1)).toBeNull();
   });
 
-  it('keeps the room beside one page, rounded, and gives it back only for that page', () => {
-    const rooms: ReturnType<typeof useQuickStyleBarRoom>[] = [];
-    function Room() {
-      rooms.push(useQuickStyleBarRoom());
+  it("keeps the desktop sidebar's place, never dropped by an older place's cleanup", () => {
+    const seen: (HTMLElement | null)[] = [];
+    function Sidebar() {
+      seen.push(useQuickStyleSidebarSlot());
       return null;
     }
-    render(<Room />);
-    const roomOf = () => rooms.at(-1);
-    expect(roomOf()).toBeNull();
-    act(() => setQuickStyleBarRoom('r', 120.4));
-    expect(roomOf()).toEqual({ pageId: 'r', px: 120, namedPx: 120 });
-    const same = roomOf();
-    act(() => setQuickStyleBarRoom('r', 120.2));
-    expect(roomOf()).toBe(same);
-    // The bar moving on: the old page's give-back never clears the new page's room.
-    act(() => setQuickStyleBarRoom('s', 80));
-    act(() => setQuickStyleBarRoom('r', 0));
-    expect(roomOf()).toEqual({ pageId: 's', px: 80, namedPx: 80 });
-    act(() => setQuickStyleBarRoom('s', -5));
-    expect(roomOf()).toBeNull();
+    render(<Sidebar />);
+    expect(seen.at(-1)).toBeNull();
+    const a = document.createElement('div');
+    const b = document.createElement('div');
+    act(() => setQuickStyleSidebarSlot(a));
+    expect(seen.at(-1)).toBe(a);
+    const count = seen.length;
+    act(() => setQuickStyleSidebarSlot(a));
+    expect(seen.length).toBe(count);
+    act(() => {
+      setQuickStyleSidebarSlot(b);
+      clearQuickStyleSidebarSlot(a);
+    });
+    expect(seen.at(-1)).toBe(b);
+    act(() => clearQuickStyleSidebarSlot(b));
+    expect(seen.at(-1)).toBeNull();
   });
 
   it("keeps a phone's rows for one page, and takes them back only for that page", () => {

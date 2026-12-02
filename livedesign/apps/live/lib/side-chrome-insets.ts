@@ -1,6 +1,7 @@
-// How far Pages mode's Contents panel reaches in over the canvas from its left or right edge
-// (docs/specs/007-editor/pages-mode.md "Contents"), wherever it is docked or dragged: a page
-// framed on screen, and Zoom to Fit, centre in what shows beside it rather than under it.
+// How far the panels docked down the canvas's sides reach in over it (docs/specs/007-editor/pages-mode.md "Contents"):
+// Pages mode's Contents, wherever it is docked or dragged, and the Quick Style sidebar while it shows
+// (docs/specs/008-canvas/quick-style-panel.md "It never moves the canvas"). A page framed on screen, and Zoom to Fit,
+// centre in what shows beside them rather than under them.
 import {
   CONTENTS_SIDEBAR_SELECTOR,
   NO_SIDE_INSETS,
@@ -9,16 +10,24 @@ import {
   type SideInsets,
 } from '@liveworkspace/workbench/lib/contents-sidebar';
 
-/** The screen px the Contents panel covers at the canvas's left or right; none when it is absent,
- *  outside the canvas, or too short to be in the way (a fifth of the canvas's height). */
-export function sideChromeInsets(canvas: HTMLElement): SideInsets {
+// The Quick Style sidebar (QuickStyleSidebar).
+export const QUICK_STYLE_SIDEBAR_SELECTOR = '[data-quick-style-sidebar]';
+
+/** The screen px the side panels cover at the canvas's left or right; none when absent, outside the canvas, or too
+ *  short to be in the way (a fifth of the canvas's height). The Quick Style sidebar counts down the canvas's whole
+ *  height, however few its rows, but only for a frame someone asks for (`quickStyle`): the view's rest snap leaves it
+ *  out, or the press that selects a shape would glide the page out from under the pointer as the sidebar appears. */
+export function sideChromeInsets(canvas: HTMLElement, quickStyle = true): SideInsets {
   const c = canvas.getBoundingClientRect();
-  const panels = [CONTENTS_SIDEBAR_SELECTOR]
-    .map((sel) => document.querySelector<HTMLElement>(sel))
-    .filter((el): el is HTMLElement => el !== null);
-  if (!panels.length) return NO_SIDE_INSETS;
-  return panels.reduce<SideInsets>((acc, el) => {
-    const next = sideInsetsOf(c, restingRect(el));
+  const boxes = [];
+  const contents = document.querySelector<HTMLElement>(CONTENTS_SIDEBAR_SELECTOR);
+  if (contents) boxes.push(restingRect(contents));
+  const sidebar = quickStyle
+    ? document.querySelector<HTMLElement>(QUICK_STYLE_SIDEBAR_SELECTOR)
+    : null;
+  if (sidebar) boxes.push({ ...restingRect(sidebar), top: c.top, bottom: c.bottom });
+  return boxes.reduce<SideInsets>((acc, box) => {
+    const next = sideInsetsOf(c, box);
     return { left: Math.max(acc.left, next.left), right: Math.max(acc.right, next.right) };
   }, NO_SIDE_INSETS);
 }

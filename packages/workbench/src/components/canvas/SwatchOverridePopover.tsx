@@ -51,8 +51,8 @@ export function SwatchOverridePopover({
     if (!node) return;
     const box = node.getBoundingClientRect();
     const a = anchor.getBoundingClientRect();
-    // Beside the Quick Style bar's popover the swatch sits in.
-    const panel = anchor.closest('[data-anchored-popover]');
+    // Beside the row's popover, or the panel that holds the row inline (a Quick Style sidebar's `data-swatch-host`).
+    const panel = anchor.closest('[data-anchored-popover], [data-swatch-host]');
     const side = panel?.getBoundingClientRect() ?? a;
     const right = side.right + GAP;
     node.style.left = `${

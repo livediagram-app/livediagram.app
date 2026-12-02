@@ -9,7 +9,7 @@ import {
   pagePoint,
   paletteTile,
 } from './fixtures';
-import { quickBar, quickChoose, quickPopover, quickRow } from './quick-style-bar';
+import { quickBar, quickChoose, quickRow } from './quick-style-bar';
 
 // The Quick Style bar and style memory, end to end (docs/specs/008-canvas/quick-style-panel.md). Unit
 // tests prove the rules; only the editor proves a choice lands, is remembered
@@ -57,10 +57,13 @@ async function saved(page: Page, ok: (els: El[]) => boolean): Promise<El[]> {
 // Points are fractions of the page's width and height (pagePoint).
 type At = readonly [number, number];
 
-// A popover stays open after a pick, and Escape closes it first (the top layer); the next Escape clears the
-// selection, so a letter picks a tool rather than typing into the selected shape.
+// Escape clears the selection, so a letter picks a tool rather than typing into the selected shape. Focus left on a
+// sidebar choice goes back to the page first, so the canvas hears the keys.
 async function clearSelection(page: Page) {
-  if (await page.locator('[data-quick-style-popover]').count()) await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && at.closest('[data-quick-style-sidebar]')) at.blur();
+  });
   await page.keyboard.press('Escape');
 }
 
@@ -166,44 +169,66 @@ test.describe('quick style bar', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  // Left of its page's title bar (docs/specs/008-canvas/quick-style-panel.md "Where it sits").
-  test("sits left of the page's title bar, in its row", async ({ page, pageErrors }) => {
-    await openBoard(page);
-    await drawShape(page, 'o', [0.4, 0.45]);
-    const bar = quickBar(page);
-    await expect(bar).toBeVisible();
-    await expect(bar.getByText('Quick style', { exact: true })).toHaveCount(0);
-    await expect(bar.getByRole('button', { name: 'Clear Styles' })).toHaveCount(0);
-    await expect(async () => {
-      const q = (await bar.boundingBox())!;
-      const t = (await page.locator('[data-page-title-bar]').first().boundingBox())!;
-      expect(q.x + q.width).toBeLessThanOrEqual(t.x + 1);
-      expect(Math.abs(q.y + q.height / 2 - (t.y + t.height / 2))).toBeLessThan(2);
-    }).toPass();
-    expectNoPageErrors(pageErrors);
-  });
-
-  test('a popover stays open after a pick; another button, Escape or an outside press closes it', async ({
+  // Docked on the canvas's left, an overlay (docs/specs/008-canvas/quick-style-panel.md "Where it sits").
+  test("sits down the canvas's left, comes and goes with the selection, and never moves the canvas", async ({
     page,
     pageErrors,
   }) => {
     await openBoard(page);
-    await drawShape(page, 'o', [0.4, 0.45]);
+    const sheet = page.locator('[data-page-id]').first();
+    const before = (await sheet.boundingBox())!;
+    await drawShape(page, 'o', [0.5, 0.45]);
+    const bar = quickBar(page);
+    await expect(bar).toBeVisible();
+    await expect(bar.getByRole('button', { name: 'Clear Styles' })).toHaveCount(0);
+    // Every row inline, its choices already there: nothing to open but each colour row's More colours.
+    await expect(bar.locator('[aria-haspopup]')).toHaveCount(
+      await bar.getByRole('button', { name: /^More colours, / }).count(),
+    );
+    await expect(
+      (await quickRow(page, 'Stroke')).getByRole('button', { name: 'Green' }),
+    ).toBeVisible();
+    await expect(async () => {
+      const q = (await bar.boundingBox())!;
+      const canvas = (await page.locator(CANVAS).boundingBox())!;
+      // Left of the canvas's middle, below the Toolbar strip, clear of a docked Contents.
+      expect(q.x + q.width).toBeLessThan(canvas.x + canvas.width / 2);
+      expect(q.y).toBeGreaterThan(canvas.y + 40);
+      const contents = await page.locator('[data-contents-sidebar]').boundingBox();
+      if (contents) expect(q.x).toBeGreaterThanOrEqual(contents.x + contents.width);
+    }).toPass();
+    // The page under the pointer stayed where it was.
+    const after = (await sheet.boundingBox())!;
+    expect(after.x).toBeCloseTo(before.x, 0);
+    expect(after.y).toBeCloseTo(before.y, 0);
+    // Nothing styleable selected: it goes.
+    await clearSelection(page);
+    await expect(bar).toHaveCount(0);
+    expectNoPageErrors(pageErrors);
+  });
+
+  test('a pick applies and every row stays in view for the next', async ({ page, pageErrors }) => {
+    await openBoard(page);
+    await drawShape(page, 'o', [0.5, 0.45]);
     await quickChoose(page, 'Stroke', 'Green');
-    await expect(quickPopover(page, 'Stroke')).toBeVisible();
-    await quickRow(page, 'Fill');
-    await expect(quickPopover(page, 'Fill')).toBeVisible();
-    await expect(quickPopover(page, 'Stroke')).toHaveCount(0);
-    await page.keyboard.press('Escape');
-    await expect(quickPopover(page, 'Fill')).toHaveCount(0);
-    await quickRow(page, 'Stroke width');
-    await page.mouse.click(5, 5);
-    await expect(quickPopover(page, 'Stroke width')).toHaveCount(0);
+    await quickChoose(page, 'Fill', 'Violet');
+    await quickChoose(page, 'Stroke width', 'Thick');
+    await expect(
+      (await quickRow(page, 'Stroke')).getByRole('button', { name: 'Green' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      (await quickRow(page, 'Stroke width')).getByRole('radio', { name: 'Thick' }),
+    ).toHaveAttribute('aria-checked', 'true');
+    const [circle] = shapesOf(
+      await saved(page, (e) => shapesOf(e, 'circle')[0]?.strokeWidth !== undefined),
+      'circle',
+    );
+    expect(circle).toMatchObject({ strokeSwatch: 4, fillSwatch: 6 });
     expectNoPageErrors(pageErrors);
   });
 
   // docs/specs/023-draw-mode/drawing-tools.md "The Quick Style bar": a marker in hand, nothing selected.
-  test('a marker in hand shows its buttons on the page, and its width changes the marker', async ({
+  test('a marker in hand shows its two rows, and its width changes the marker', async ({
     page,
     pageErrors,
   }) => {
@@ -212,10 +237,10 @@ test.describe('quick style bar', () => {
     await (await paletteTile(page, 'Marker 2', 'Draw')).click();
     const bar = quickBar(page);
     await expect(bar).toBeVisible();
-    await expect(bar.getByRole('button')).toHaveCount(2);
-    await expect(bar.getByRole('button', { name: 'Marker', exact: true })).toBeVisible();
+    await expect(bar.locator('[data-quick-style-row]')).toHaveCount(2);
+    await quickRow(page, 'Marker colour');
     const widths = await quickRow(page, 'Marker width');
-    await expect(quickPopover(page, 'Marker width').getByText('In hand: Marker 2')).toBeVisible();
+    await expect(bar.getByText('In hand: Marker 2').first()).toBeVisible();
     await widths.getByRole('radio', { name: 'Bold' }).click();
     await expect(widths.getByRole('radio', { name: 'Bold' })).toHaveAttribute(
       'aria-checked',
@@ -276,7 +301,7 @@ test.describe('quick style bar', () => {
     pageErrors,
   }) => {
     await openBoard(page);
-    // Right of the bar, so the selection's own strip above the circle leaves the bar's buttons clear.
+    // Right of the sidebar, clear of it.
     await drawShape(page, 'o', [0.8, 0.25]);
     await quickChoose(page, 'Fill', 'Violet');
     await quickChoose(page, 'Stroke width', 'Thick');
@@ -298,7 +323,7 @@ test.describe('quick style bar', () => {
     expectNoPageErrors(pageErrors);
   });
 
-  test('a popover keys like a radio group and the bar stands down for the context menu', async ({
+  test('a row keys like a radio group and the sidebar stands down for the context menu', async ({
     page,
     pageErrors,
   }) => {
