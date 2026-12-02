@@ -458,7 +458,9 @@ On the working state, in order:
    (`seeThroughOverlaps`, [MCP server](../../015-api/mcp-server.md) §4.7). Elements only moved aside print as
    `make room` (EO58). A size write counts too: runs b07 and b09 moved every box with an `update` naming the
    size each was first written at (150 × 44, 140 × 70), narrower than create had grown it to, and "Recommendations",
-   "Management" and "assessment" broke mid-word.
+   "Management" and "assessment" broke mid-word. What each box holds and what stands before it level with it are found
+   once, by spans (`spanIndex`), not by scanning every pair each round: 500 boxes resized on a 2,000-box tab fit in
+   about 100 ms, where the pairwise scan took over 500.
 3. `landWorkshopArrivals(tab, elements, 'ops')`: on an event-storming tab, workshop notes added or moved land on
    lanes; a landed note joins `state.moved` with annotation `landed on a lane`.
 4. `rebindArrowAnchorsAfterMove(elements, geometryChanged)` for every boxed element whose box changed.
