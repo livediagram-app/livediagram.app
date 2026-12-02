@@ -9,6 +9,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -33,6 +34,7 @@ import { matchAll, queryWords } from './match';
 import { useItemSearch } from './useItemSearch';
 import { quoted } from '../quoted';
 import { archivedAskHref } from '../explorer/useArchivedAsk';
+import { releaseSearchHold, takeSearchSeed } from './handoff';
 
 /** A host's own result: a help article or a settings section. */
 export type SearchEntry = {
@@ -46,6 +48,9 @@ export type SearchEntry = {
   newTab?: boolean;
 };
 
+/** A host's step for the words typed, listed under More after every other group (All Results, Filter This List). */
+export type SearchMore = { id: string; label: string; href: string };
+
 export type SearchPanelProps = {
   client: IndexClient;
   /** Only this app's items; every app's when null. */
@@ -54,6 +59,8 @@ export type SearchPanelProps = {
   /** The person's teams, found by name. */
   teams?: readonly TeamRef[];
   entries?: readonly SearchEntry[];
+  /** The host's steps for the trimmed words (never called with none), listed under More. */
+  moreFor?: (q: string) => readonly SearchMore[];
   /** Where the Explorer lives, for a folder's or team's address. */
   basePath?: string;
   /** An item's app logo; the item glyph without it. */
@@ -93,12 +100,26 @@ export function SearchPanel({
   itemHref,
   teams = [],
   entries = [],
+  moreFor,
   basePath = DEFAULT_BASE_PATH,
   renderAppLogo,
   onOpen,
   onClose,
 }: SearchPanelProps) {
-  const [query, setQuery] = useState('');
+  // What was typed into the search box (or the tap's stand-in) while the panel loaded carries over (handoff.ts).
+  const [query, setQuery] = useState(takeSearchSeed);
+  const field = useRef<HTMLInputElement>(null);
+  // The field takes the focus as the panel mounts, on every device, the caret after any words carried over. A layout
+  // effect: it runs before the dialog's focus trap, which keeps a focus already inside it (on a touch screen it would
+  // otherwise focus the frame, and iOS would drop its keyboard). Then the hold the tap took is let go.
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (el) {
+      el.focus({ preventScroll: true });
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+    releaseSearchHold();
+  }, []);
   const q = query.trim();
   const words = useMemo(() => queryWords(q), [q]);
   const found = useItemSearch(client, app, q);
@@ -177,9 +198,31 @@ export function SearchPanel({
           ...(e.newTab ? { newTab: true } : {}),
         })),
       })),
+      {
+        key: 'more',
+        label: 'More',
+        results: (moreFor?.(q) ?? []).map((m) => ({
+          key: `more:${m.id}`,
+          label: m.label,
+          icon: <SearchIcon />,
+          href: m.href,
+        })),
+      },
     ];
     return out.filter((g) => g.results.length > 0);
-  }, [words, found, q, folders, teams, teamName, entries, itemHref, renderAppLogo, basePath]);
+  }, [
+    words,
+    found,
+    q,
+    folders,
+    teams,
+    teamName,
+    entries,
+    moreFor,
+    itemHref,
+    renderAppLogo,
+    basePath,
+  ]);
 
   const flat = useMemo(() => groups.flatMap((g) => g.results), [groups]);
   const [active, setActive] = useState(0);
@@ -232,6 +275,7 @@ export function SearchPanel({
           <SearchIcon />
         </span>
         <input
+          ref={field}
           type="text"
           role="combobox"
           aria-label="Search"

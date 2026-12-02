@@ -431,6 +431,20 @@ function spacesOf(make: (team: string | null) => SpaceLibraryHosts) {
   };
 }
 
+/**
+ * The app whose API reads the person's images in `app`'s Explorer (one-explorer.md "A space's tabs", Work Tracker
+ * 1572): `app` itself where it keeps an `imagesPath`, else the first app that does. Images are the platform's (the
+ * media service keeps them for every app), so every app's Explorer shows the Gallery in every space; liveplanner,
+ * whose API keeps none, reads them through another app's. Null only if no app keeps images.
+ */
+export function galleryAppOf(app: AppName): AppName | null {
+  if (APP_ITEMS[app].imagesPath) return app;
+  return APP_NAMES.find((other) => APP_ITEMS[other].imagesPath !== null) ?? null;
+}
+
+/** Where a space's images are read: the gallery app, its path and its API's origin. */
+type GallerySource = { app: AppName; path: string; origin: string };
+
 /** One app's pages for a space: its gallery (My Work's is the person's own), its walkthroughs on the space's items,
  *  and its Library items. */
 function appSpaceHosts(
@@ -439,13 +453,14 @@ function appSpaceHosts(
   origin: string,
   team: string | null,
   own: { gallery?: GalleryHost; shapeLibraries?: ShapeLibrariesHost },
+  images: GallerySource | null,
 ): SpaceLibraryHosts {
-  const { imagesPath, walkthroughsPath, libraryPath } = APP_ITEMS[app];
+  const { walkthroughsPath, libraryPath } = APP_ITEMS[app];
   const gallery =
     team === null
       ? own.gallery
-      : imagesPath
-        ? galleryHost(app, imagesPath, token, origin, team)
+      : images
+        ? galleryHost(images.app, images.path, token, images.origin, team)
         : undefined;
   return {
     ...(gallery ? { gallery } : {}),
@@ -460,19 +475,33 @@ function appSpaceHosts(
 // One set per app, origin and token reader for the page's life, so the Explorer's reads key on stable objects.
 const cache = new WeakMap<Token, Map<string, AppLibraryHosts>>();
 
-/** The app's Library hosts: a page only where it keeps one. `origin` is the app's API (its site by default). */
+/** The app's Library hosts: a page only where it keeps one, the Gallery in every app (galleryAppOf). `origin` is the
+ *  app's API (its site by default); `originOf` is where another app's API answers, for an app whose images another
+ *  app's API reads (its site by default). */
 export function appLibraryHosts(
   app: AppName,
-  { token, origin = siteOfApp(app).url }: { token: Token; origin?: string },
+  {
+    token,
+    origin = siteOfApp(app).url,
+    originOf = (other) => siteOfApp(other).url,
+  }: { token: Token; origin?: string; originOf?: (app: AppName) => string },
 ): AppLibraryHosts {
   let byApp = cache.get(token);
   if (!byApp) cache.set(token, (byApp = new Map()));
   const key = `${app} ${origin}`;
   let hosts = byApp.get(key);
   if (!hosts) {
-    const { imagesPath, shapeLibrariesPath, walkthroughsPath } = APP_ITEMS[app];
+    const { shapeLibrariesPath, walkthroughsPath } = APP_ITEMS[app];
+    const galleryApp = galleryAppOf(app);
+    const images: GallerySource | null = galleryApp
+      ? {
+          app: galleryApp,
+          path: APP_ITEMS[galleryApp].imagesPath!,
+          origin: galleryApp === app ? origin : originOf(galleryApp),
+        }
+      : null;
     const own = {
-      ...(imagesPath ? { gallery: galleryHost(app, imagesPath, token, origin) } : {}),
+      ...(images ? { gallery: galleryHost(images.app, images.path, token, images.origin) } : {}),
       ...(shapeLibrariesPath
         ? { shapeLibraries: shapeLibrariesHost(shapeLibrariesPath, token, origin) }
         : {}),
@@ -482,7 +511,7 @@ export function appLibraryHosts(
       ...(walkthroughsPath
         ? { walkthroughs: walkthroughsHost(walkthroughsPath, token, origin) }
         : {}),
-      spaces: spacesOf((team) => appSpaceHosts(app, token, origin, team, own)),
+      spaces: spacesOf((team) => appSpaceHosts(app, token, origin, team, own, images)),
     };
     byApp.set(key, hosts);
   }
@@ -574,7 +603,7 @@ export function everyAppLibraryHosts(
   let hosts = byPrefer.get(prefer);
   if (hosts) return hosts;
   const order = [prefer, ...apps.filter((app) => app !== prefer)];
-  const each = order.map((app) => appLibraryHosts(app, { token, origin: originOf(app) }));
+  const each = order.map((app) => appLibraryHosts(app, { token, origin: originOf(app), originOf }));
   const gallery = each.find((h) => h.gallery)?.gallery;
   const shapeLibraries = each.find((h) => h.shapeLibraries)?.shapeLibraries;
   const doors = each.flatMap((h) => (h.walkthroughs ? [h.walkthroughs] : []));

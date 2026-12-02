@@ -299,7 +299,7 @@ export function OfflineTrashPane() {
   return (
     <div data-explorer-view="trash" data-space="offline">
       {/* Offline's Trash tab: the space's page around it names Offline (one-explorer.md "A space's tabs"). */}
-      <PaneHeader showFilter={false} />
+      <PaneHeader />
       {trashed.length === 0 ? (
         <EmptyPane view={{ kind: 'trash' }} words={words} />
       ) : (

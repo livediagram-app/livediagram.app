@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { makeItem } from '../test/fakeClient';
 import { kindWords } from '../words';
 import {
-  acceptSuggestion,
   chooseChipValue,
   compileLens,
   editedCutoff,
@@ -11,13 +10,8 @@ import {
   itemSubject,
   lensChips,
   lensFilters,
-  lensPills,
   parseLens,
-  selectedFacets,
   serialiseLens,
-  settleField,
-  splitField,
-  suggestTokens,
   type LensContext,
 } from './index';
 
@@ -105,7 +99,6 @@ describe('parsing', () => {
   it('offers no Opens in chip on a list held to one app, yet still reads a typed one', () => {
     const one: LensContext = { ...aggregate, oneApp: 'plan' };
     expect(lensChips(parseLens('', one), one).map((c) => c.dimension)).not.toContain('opens-in');
-    expect(suggestTokens('ope', 3, { ...one, subjects: null, now: 0 })).toEqual([]);
     expect(parseLens('opens-in:plan', one).lens.filters['opens-in']).toEqual(['plan']);
   });
 
@@ -136,7 +129,7 @@ describe('parsing', () => {
     expect(lensChips(parseLens('', withModes), withModes).map((c) => c.dimension)).toContain(
       'mode',
     );
-    expect(lensPills(parsed, withModes, words).map((p) => p.label)).toContain(
+    expect(lensChips(parsed, withModes).find((c) => c.dimension === 'mode')!.name).toBe(
       'Mode: Draw, Workshop',
     );
     // The old Explorer's `opens-in:draw` lands on the same list; a real app kind stays Opens in.
@@ -168,14 +161,7 @@ describe('parsing', () => {
   });
 });
 
-describe('the field and the chips', () => {
-  it('moves a finished token into the pills and keeps the caret in the words', () => {
-    const settled = settleField('road made-by:ai ', 16, aggregate);
-    expect(settled.input).toBe('made-by:ai road ');
-    const parts = splitField(settled.input, aggregate, settled.caret);
-    expect(parts).toMatchObject({ tokens: 'made-by:ai', draft: 'road ' });
-  });
-
+describe('the chips', () => {
   it('toggles a chip value in place, and Any clears it', () => {
     let q = chooseChipValue('road', 'edited', '7d', aggregate);
     expect(q).toBe('edited:7d road');
@@ -184,35 +170,12 @@ describe('the field and the chips', () => {
     expect(chooseChipValue(q, 'edited', null, aggregate)).toBe('road');
   });
 
-  it('names pills and chips for a screen reader', () => {
+  it('names chips for a screen reader', () => {
     const parsed = parseLens('space:team:T1 template:kanban', aggregate);
-    expect(lensPills(parsed, aggregate, words).map((p) => p.name)).toEqual([
-      'Filter Space: Acme',
-      'Filter Template: Kanban',
-    ]);
     const chips = lensChips(parsed, aggregate);
     expect(chips.find((c) => c.dimension === 'template')!.name).toBe('Template: Kanban');
     expect(chips.find((c) => c.dimension === 'people')!.name).toBe('People, any');
     expect(lensChips(parsed, scoped).some((c) => c.dimension === 'space')).toBe(false);
-  });
-});
-
-describe('suggestions', () => {
-  it('offers dimensions, then values, and marks what would match nothing in a whole list', () => {
-    const context = { ...aggregate, subjects: null, now: 0 };
-    expect(suggestTokens('ed', 2, context).map((s) => s.label)).toEqual(['Edited']);
-    const values = suggestTokens('edited:l', 8, context).map((s) => s.label);
-    expect(values).toEqual(['Last 7 days', 'Last 30 days', 'Last 12 months']);
-    const mine = itemSubject(makeItem(1, { teamId: null }), 'user_me');
-    const marked = suggestTokens('space:', 6, { ...context, subjects: [mine] });
-    expect(marked.filter((s) => s.matchesNothing).map((s) => s.value)).toEqual([
-      'shared',
-      'team:T1',
-    ]);
-    // A list with more pages to come marks nothing.
-    expect(suggestTokens('space:', 6, context).some((s) => s.matchesNothing)).toBe(false);
-    const first = suggestTokens('edited:l', 8, context)[0]!;
-    expect(acceptSuggestion('edited:l', first)).toEqual({ input: 'edited:7d ', caret: 10 });
   });
 });
 
@@ -243,14 +206,5 @@ describe('the index’s filters', () => {
     const made = makeItem(1, { source: 'ai', intent: 'plan:board:kanban', title: 'Other' });
     expect(match(itemSubject(made, 'user_me'))).toBe(true);
     expect(match(itemSubject({ ...made, source: null }, 'user_me'))).toBe(false);
-  });
-});
-
-describe('telemetry', () => {
-  it('counts a facet that gained a value, never one that lost it', () => {
-    const before = parseLens('edited:7d', aggregate).lens;
-    const after = parseLens('edited:7d,today made-by:ai road', aggregate).lens;
-    expect(selectedFacets(before, after)).toEqual(['Text', 'MadeBy', 'Edited']);
-    expect(selectedFacets(after, before)).toEqual([]);
   });
 });

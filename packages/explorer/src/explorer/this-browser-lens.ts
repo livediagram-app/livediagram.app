@@ -3,7 +3,7 @@
 // runs over a row the reader just changed. Pure: the pane hands in the list and the parsed lens.
 
 import type { App } from '@liveworkspace/index-client';
-import { compileLens, isLensSet, thisBrowserSubject, type Lens, type LensSubject } from '../lens';
+import { compileLens, isLensSet, thisBrowserSubject, type Lens } from '../lens';
 import type { ThisBrowserFolder, ThisBrowserItem } from '../this-browser';
 
 /** The local folders the lens matches by name: every word in the name, ignoring case. A lens of filters alone (a kind,
@@ -33,14 +33,6 @@ export function itemsByFolder(
     else byFolder.set(item.folderId, [item]);
   }
   return byFolder;
-}
-
-/** Every item as the lens reads it, for the field's "No matches" marks (the list is always whole). */
-export function thisBrowserSubjects(
-  items: readonly ThisBrowserItem[],
-  app: App,
-): readonly LensSubject[] {
-  return items.map((item) => thisBrowserSubject(item, app));
 }
 
 /** The items the lens matches, in their order; all of them when it is unset. One compile, one pass. */

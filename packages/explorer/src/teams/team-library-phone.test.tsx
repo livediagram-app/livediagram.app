@@ -1,6 +1,6 @@
 // A team's Library toolbar on a phone (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page", Work
-// Tracker 1516): one row of the scope chip, Sort as an icon and New, Help moved to the team's ⋯ menu; a wider screen
-// keeps the toolbar it had.
+// Tracker 1516): one row of Sort as an icon and New, Help moved to the team's ⋯ menu; a wider screen keeps the toolbar
+// it had. The scope is the header's toggle (Work Tracker 1571), its chip below `lg`.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TeamDetails, TeamsHost } from '../data/teams';
@@ -66,28 +66,31 @@ describe('a team’s Library toolbar', () => {
     teamChanges.reset();
   });
 
-  it('is one row on a phone: the scope chip, Sort and New, with no Help in it', async () => {
+  it('is one row on a phone: Sort and New, with no Help and no scope switch in it', async () => {
     phone(true);
     await library();
     const row = document.querySelector<HTMLElement>('[data-phone-toolbar]')!;
     expect(row.className).toContain('flex-nowrap');
     const controls = within(row).getAllByRole('button');
     expect(controls.map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual([
-      'Show: liveplanner',
       'Sort: Last Changed',
       'New',
     ]);
     expect(within(row).queryByRole('link', { name: /Help/ })).toBeNull();
-    expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
+    // The scope is the header's, never the pane's.
+    const scope = document.querySelector('[data-header-scope]');
+    expect(scope?.closest('header')).toBeTruthy();
+    expect(row.contains(scope)).toBe(false);
     // New keeps its menu.
     fireEvent.click(within(row).getByRole('button', { name: 'New' }));
     expect(await screen.findByRole('menu', { name: 'Create' })).toBeTruthy();
   });
 
-  it('switches between this app and All Apps from the scope chip’s sheet', async () => {
+  it('switches between this app and All Apps from the header’s scope chip', async () => {
     phone(true);
     await library({ renderAppLogo: (app) => <i data-logo={app} /> });
-    const chip = screen.getByRole('button', { name: 'Show: liveplanner' });
+    const scope = document.querySelector<HTMLElement>('[data-header-scope]')!;
+    const chip = within(scope).getByRole('button', { name: 'Show: liveplanner' });
     expect(chip.querySelector('[data-logo="liveplanner"]')).not.toBeNull();
     fireEvent.focus(chip);
     fireEvent.pointerDown(chip);
@@ -106,7 +109,7 @@ describe('a team’s Library toolbar', () => {
     phone(true);
     await library({ showAppFilter: false });
     const row = document.querySelector<HTMLElement>('[data-phone-toolbar]')!;
-    expect(within(row).queryByRole('button', { name: /^Show:/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Show:/ })).toBeNull();
     expect(within(row).getByRole('button', { name: 'Sort: Last Changed' })).toBeTruthy();
   });
 
@@ -123,11 +126,12 @@ describe('a team’s Library toolbar', () => {
     );
   });
 
-  it('keeps the wider toolbar on a larger screen: the switch, Help in the row, none in the menu', async () => {
+  it('keeps the wider toolbar on a larger screen: Help in the row, none in the menu, the switch in the header', async () => {
     phone(false);
     await library();
     expect(document.querySelector('[data-phone-toolbar]')).toBeNull();
-    expect(screen.getByRole('group', { name: 'Show' })).toBeTruthy();
+    const toggle = screen.getByRole('group', { name: 'Which apps' });
+    expect(toggle.closest('[data-header-scope]')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Help/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Web options' }));
     const menu = await screen.findByRole('menu');

@@ -484,7 +484,7 @@ export function InboxPane({
       {compact || paneStands ? null : (
         <PaneHeader
           title="Inbox"
-          showFilter={false}
+
           actions={
             <span className="flex min-w-0 shrink-0 items-center gap-1">
               {inboxHost?.headerActions?.map((a) => (

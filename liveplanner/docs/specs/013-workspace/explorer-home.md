@@ -23,8 +23,8 @@ Top to bottom, left column:
 - **The lead**: "Jump back into what you use most, or start something new."
 - **The search field**: the Explorer's search drawn large (60 px high, a 2 px accent edge and a soft glow), with
   **New Plan** as a solid button inside its right end. On Home it is the only search field: the header's is not
-  drawn, so the page never shows two. Typing in it opens Search results, and the header's field there takes the
-  focus with the caret after what was typed, so the typing carries on uninterrupted.
+  drawn, so the page never shows two. It is a launcher: a click, a tap, Enter or typing opens the
+  Search panel with what was typed in its field, the caret after it (Work Tracker 1574).
 
 Beside the field (from `lg` up) or under it, the hero shows **what a plan can hold**: a **Board**, a **Sheet**, a
 **Dashboard** and a **Form**, each a small picture in liveplanner's violet with its name, laid out as every app's are

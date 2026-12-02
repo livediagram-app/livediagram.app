@@ -57,7 +57,7 @@ function SpaceGallery({
     <div data-explorer-view="gallery">
       <PaneHeader
         leading={<AssetSwitch kind="gallery" team={team} />}
-        showFilter={false}
+
         actions={gallery?.helpHref ? <HelpButton href={gallery.helpHref} /> : null}
       />
       {gallery && images > 0 ? (
@@ -166,10 +166,7 @@ export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
   if (team !== null)
     return (
       <div data-explorer-view="shape-libraries" data-space={team}>
-        <PaneHeader
-          leading={<AssetSwitch kind="shape-libraries" team={team} />}
-          showFilter={false}
-        />
+        <PaneHeader leading={<AssetSwitch kind="shape-libraries" team={team} />} />
         {items ?? (
           <EmptyState
             icon={<ShapesIcon size={28} />}
@@ -184,7 +181,7 @@ export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
     <div data-explorer-view="shape-libraries" data-space="personal">
       <PaneHeader
         leading={<AssetSwitch kind="shape-libraries" team={team} />}
-        showFilter={false}
+
         actions={
           <>
             {shapeLibraries ? <ImportToolbar placement={ROOT} what="libraries" /> : null}

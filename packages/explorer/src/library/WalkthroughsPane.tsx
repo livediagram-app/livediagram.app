@@ -93,7 +93,7 @@ export function WalkthroughsView({ team = null }: { team?: string | null }) {
     <div data-explorer-view="walkthroughs" data-space={team ?? 'personal'}>
       <PaneHeader
         leading={<AssetSwitch kind="walkthroughs" team={team} />}
-        showFilter={false}
+
         actions={walkthroughs?.helpHref ? <HelpButton href={walkthroughs.helpHref} /> : null}
       />
       {walkthroughs ? (

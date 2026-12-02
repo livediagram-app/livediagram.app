@@ -531,16 +531,23 @@ built once here. It is shown here and, through each switched-on app's router, at
   Explorer. The index's reads are bounded too (15 s, `INDEX_READ_TIMEOUT_MS`): a stalled one fails, and its section
   shows Try again rather than its placeholders.
 - **Which app.** The app the person came from: `?from=`, then the referrer. The page wears that app's colours (its
-  brand ramp, light and dark) and opens filtered to its items, with **All Apps** one click away. The switch reads the
+  brand ramp, light and dark) and opens filtered to its items, with **All Apps** one click away. The switch is the
+  header's **scope toggle**, beside the account control, and nowhere else on the page (Work Tracker 1571): it reads the
   app's own name ("livediagram") and **All Apps**, each with its logo: the app's prism in its accent, and
-  liveworkspace's own for All Apps (the apps' Explorer panels do the same). Someone who came straight here (the
+  liveworkspace's own for All Apps (the apps' Explorer panels do the same). From `lg` it is the two-segment switch
+  (`AppScopeToggle`), one click either way; below `lg`, where the header has no room for both names, it is one chip
+  (the current scope's logo, its name and a chevron; the name truncates before anything wraps) that opens a sheet of
+  the two, the current one ticked. Switching re-scopes the page in place, every view at once (Home, My Work, Shared
+  With Me, Recent, a team's page, a space's Assets and Trash), and the choice holds as the person moves between the
+  Explorer's pages, and through a reload, for that app in that tab (`sessionStorage`). Someone who came straight here (the
   account menu's **Explorer**, a bookmark, a page of this site) is in no app: they see every app's items, Home and
   Recent included, in liveworkspace's own colours. The last app used here (kept in this browser) only picks what
-  **New** makes and whose welcome and hero Home shows; it no longer filters the lists.
+  **New** makes and whose welcome and hero Home shows; it no longer filters the lists. In no app there is no scope
+  toggle at all: liveworkspace.app shows every app already.
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
-  logo shows (the liveworkspace logo shows when no app is). The search field sits in the middle (on Home the hero holds it), the account control on
-  the right. Someone who came straight here sees no app logo. On a phone the Explorer's sections bar sits right
+  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 400px wide it is its search glyph alone in a square, and under 360px it leaves the header to the bottom bar's Search), the scope toggle
+  ([Which app](#the-explorer-explorer)) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo. On a phone the Explorer's sections bar sits right
   under it, full width, and the two stay stuck to the top together as the page scrolls; the bar names the view on
   screen and opens the sidebar full screen ([one-explorer.md "The sidebar"](../004-index/one-explorer.md#the-sidebar), On a phone).
   On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same
@@ -558,13 +565,24 @@ built once here. It is shown here and, through each switched-on app's router, at
   sees no Settings: a guest's settings live in each app's own storage on the app's address, which this origin
   can't read, and the platform keeps no device settings of its own beyond Appearance, already on the bar. Its code,
   and the app's catalogue, are fetched when the button is pointed at. The toasts stand above the bar.
-- **Search.** The bar's Search and Cmd/Ctrl+K or Cmd/Ctrl+. open the Search panel (`@liveworkspace/explorer/search-panel`, loaded
-  only when first opened): one field over the person's items (the index's `search` view, the words in the title or
+- **Search.** The bar's Search, Cmd/Ctrl+K or Cmd/Ctrl+., the header's search box and Home's hero search box all
+  open the one Search panel (`@liveworkspace/explorer/search-panel`, loaded only when first opened; Work Tracker
+  1574). The two boxes are launchers drawn as they always were ("Search your work"): a click or tap opens the panel,
+  and so do Enter or typing once Tab has reached one (Tab alone only focuses it). They search nothing inline. The
+  panel's field takes the focus as it opens, on every device, with whatever was typed into the box carried over and the
+  caret after it. On an iPhone or iPad the on-screen keyboard rises with the panel: Safari raises it only for a field
+  focused inside the tap itself, so the tap focuses a field at once (the box itself, or for the bar's Search a hidden
+  stand-in field) and the panel's field takes the focus from it when it mounts, the keyboard staying up
+  (`holdSearchFocus` in `@liveworkspace/explorer`). Closing the panel on a touch screen leaves no field focused, so
+  the keyboard goes with it. The panel: one field over the person's items (the index's `search` view, the words in the title or
   folder name, every app's or only the app's as the filter is set), their folders and teams, the Explorer's help
   articles in the app's help centre and, signed in, the sections of their account's settings. Items are asked for
   once the typing pauses (200 ms), the request before cancelled; folders are read once per opening. Each group shows
-  at most 8. Picking an item opens it in its app, a folder or team opens it here, help opens in a new tab. The
-  header's field stays the filter for the list on screen.
+  at most 8. Picking an item opens it in its app, a folder or team opens it here, help opens in a new tab. Under
+  them, **More**: **All Results for “<words>”** (the Search results page, every match, its filter chips beside it)
+  and, on a list that takes a filter (My Work, a folder, a team, Recent, Shared With Me, Offline, Search results),
+  **Filter This List by “<words>”**, which narrows the list on screen as the header's field used to; filter tokens
+  (`made-by:ai edited:7d`) typed there are read the same way. So nothing the inline search did is lost.
 - **Links.** Each item opens in its own app, at the address the sites registry (`APP_ITEMS`) gives: its base
   URL, item path and share path. **New** goes to the app's new-item route, with the folder or team it was made
   from. Help links go to the app's help centre.

@@ -1,8 +1,9 @@
 'use client';
 
-// The This app / All Apps switch as one chip, for a phone's one-row toolbar (liveworkspace/docs/specs/004-index/
-// one-explorer.md "A team's page", Work Tracker 1516): the current scope's logo, its name and a chevron. A tap opens a
-// sheet of the two scopes, the current one ticked. Below 320px its name truncates before the row would wrap.
+// The header's scope toggle as one chip, below `lg` (HeaderScope.tsx; liveworkspace/docs/specs/010-site/site.md "The
+// Explorer", Which app; first drawn for a phone's toolbar, Work Tracker 1516): the current scope's logo, its name and a
+// chevron. A tap opens a sheet of the two scopes, the current one ticked. Its name truncates before the header would
+// wrap, and on the narrowest phones (below 400px) only the logo shows.
 
 import { useState } from 'react';
 import type { AppScope } from '@liveworkspace/ui';
@@ -16,9 +17,8 @@ import { TOOLBAR_CONTROL } from '../ui/classes';
 
 export function ScopeChip() {
   const { app, filter, setFilter, renderAppLogo } = useExplorer();
-  const { allLabel, showAppFilter } = useHostExtras();
+  const { allLabel } = useHostExtras();
   const [open, setOpen] = useState(false);
-  if (!showAppFilter) return null;
   const choices: [Choice<AppScope>, Choice<AppScope>] = [
     { value: 'app', label: siteOf(app).name, logo: renderAppLogo?.(app) },
     { value: 'all', label: allLabel, logo: renderAppLogo?.('all') },
@@ -35,14 +35,16 @@ export function ScopeChip() {
         onPointerDown={() => void preloadChoiceSheet()}
         onFocus={() => void preloadChoiceSheet()}
         onClick={() => setOpen(true)}
-        className={`${TOOLBAR_CONTROL} min-w-0 gap-1.5 px-2.5 text-sm font-medium`}
+        className={`${TOOLBAR_CONTROL} min-w-0 max-w-[11rem] gap-1.5 px-2.5 text-sm font-medium`}
       >
         {current.logo ? (
           <span aria-hidden className="inline-flex shrink-0 [&_svg]:size-4">
             {current.logo}
           </span>
         ) : null}
-        <span className="min-w-0 truncate">{current.label}</span>
+        <span className={`min-w-0 truncate ${current.logo ? 'max-[399px]:sr-only' : ''}`}>
+          {current.label}
+        </span>
         <span aria-hidden className="inline-flex shrink-0 text-slate-400">
           <CaretDownIcon />
         </span>

@@ -86,7 +86,7 @@ export function InvitesPane() {
           onMade={(team) => navigate({ kind: 'team', id: team.id })}
         />
       ) : null}
-      <PaneHeader title={SIDEBAR_LABELS.invites} showFilter={false} />
+      <PaneHeader title={SIDEBAR_LABELS.invites} />
       {!canRun && !signedIn && signInHref ? (
         <SignedOutInvites signInHref={signInHref} signUpHref={signUpHref} />
       ) : !canRun ? (
