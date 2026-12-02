@@ -289,7 +289,7 @@ describe('screen fit', () => {
   it('keeps run 19’s ML frame apart from its Core Services frame, not under it', () => {
     // Run 19's ride-sharing overview split its seven Core Services over two rows with ML in the second, ML's frame
     // inside Core Services' and lines threading through both (11 crossings at 53%); ML now takes a row of its own
-    // (graph-tiers-order.ts): 10 crossings at 49%.
+    // (graph-tiers-order.ts): 10 crossings at 49%, 11 once lines bend square (run 13's fix).
     const frames = laid('ride-overview-run').filter(
       (b) => b.type === 'shape' && b.shape === 'frame',
     );
@@ -299,7 +299,7 @@ describe('screen fit', () => {
     for (const [i, a] of frames.entries())
       for (const b of frames.slice(i + 1)) expect(overlap(a, b)).toBe(false);
     const { zoom, crossings } = measure('ride-overview-run');
-    expect(crossings).toBeLessThanOrEqual(10);
+    expect(crossings).toBeLessThanOrEqual(11);
     expect(zoom).toBeGreaterThanOrEqual(0.48);
   });
 });

@@ -61,7 +61,7 @@ describe('graphLint', () => {
     const turning = JSON.stringify({
       direction: 'down',
       nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
-      edges: '0>1 1>2 4>6 3>5 6>5 5>1 3>1 0>3 1>3 4>2 2>1 5>0 3>2'.split(' ').map((pair) => {
+      edges: '0>1 1>2 4>0 0>6 0>2 0>6 6>3 2>6 2>4 1>2 0>5 3>6 2>1'.split(' ').map((pair) => {
         const [from, to] = pair.split('>');
         return { from: `n${from}`, to: `n${to}` };
       }),
