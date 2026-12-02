@@ -720,6 +720,11 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   side, along the gap between the folds and into the next fold's first step, never through a box. A flow with groups
   folds only between groups, each group whole (its frame and members one piece): a chain of groups, each feeding the
   next, stacks its frames into rows or columns, and a return may cross the frames of its own two ends but no other.
+  Up to three lines may cross a break between groups at no cost (each joins two frames facing across the gap), and
+  where no gap lies near a break's even share (a few long groups) the nearest gap is taken. On a graph of up to 32
+  nodes the flow is also drawn with each group's own long chain folded inside its frame (folds of two ranks or more),
+  and the choice below keeps whichever draws better. A side step a fold has parted from its decision, its line now
+  running through the boxes between, goes round them as a loop does.
   Lanes wrap the same
   way, when that fits at least 10% larger: the time axis folds into bands one under another, each band carrying the lanes again
   (their copies' ids `<group>-2`, `<group>-3`, …), the return running down the gap between bands. A flowchart
@@ -737,7 +742,8 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   a column to the right of the rows, each level with the nodes it links to, which suits a wide services row better
   than another row at the foot. A group's members share one row inside their frame; a group inside a group (up to
   three deep) draws its frame inside its parent's, round its own members, the parent's frame round them and the
-  rest, its members kept together in the row and its frame drawn over its parent's. Two framed rows stand 56 px
+  rest, its members kept together in the row and its frame drawn over its parent's. A queue moved into the
+  services row never lands between two members of one group, but past the group, outside its frame. Two framed rows stand 56 px
   apart between their frames (rows in the same group count only the frames they do not share) (their borders already part them), other rows 90. A line within a row runs forward
   (the load balancer before the gateway it feeds). The arrangements are scored straight (fit, less 10% for each
   crossing, each line through a group that holds neither end, and each line through a node at neither end), and the
