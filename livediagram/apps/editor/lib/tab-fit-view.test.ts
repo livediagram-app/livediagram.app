@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { Element as CanvasElement } from '@livediagram/document';
 import { drawnBox, tabFitView } from './tab-fit-view';
 import { computeFitToScreen } from '@liveworkspace/workbench/lib/viewport';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 // The view Fit to Screen and a double-tap's fit back out both land on (docs/specs/008-canvas/canvas-and-palette.md
 // "Double-tap to zoom").
@@ -77,5 +78,28 @@ describe('drawnBox', () => {
       width: 300,
       height: 150,
     });
+  });
+
+  // Every fit lays the tab's labels out once. 2,000 boxes and 1,500 labelled lines measured 9 ms (median of 5,
+  // warm) on a laptop, 12 ms cold, against a frame's 16 ms.
+  it('frames a large tab within a frame', () => {
+    const cols = 45;
+    const els: CanvasElement[] = Array.from({ length: 2000 }, (_, i) =>
+      shape(`b${i}`, (i % cols) * 220, Math.floor(i / cols) * 160),
+    );
+    for (let i = 0; i < 1500; i++)
+      els.push({
+        id: `l${i}`,
+        type: 'arrow',
+        label: `calls ${i}`,
+        arrowStyle: i % 2 ? 'angled' : 'straight',
+        from: { kind: 'pinned', elementId: `b${i}`, anchor: 'e' },
+        to: { kind: 'pinned', elementId: `b${(i * 7 + 1) % 2000}`, anchor: 'w' },
+      });
+    for (let w = 0; w < 3; w++) drawnBox(els);
+    const runs = Array.from({ length: 5 }, () => cpuMsOf(() => drawnBox(els))).sort(
+      (a, b) => a - b,
+    );
+    expect(runs[2]).toBeLessThan(cpuBudgetMs(16));
   });
 });
