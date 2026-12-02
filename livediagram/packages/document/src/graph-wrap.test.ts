@@ -30,9 +30,13 @@ const extent = (els: readonly Element[]) => {
 };
 
 describe('screenFit', () => {
-  it('is the zoom the tighter side allows', () => {
-    expect(screenFit({ width: 2800, height: 100 })).toBeCloseTo(0.5);
-    expect(screenFit({ width: 100, height: 1432 })).toBeCloseTo(0.5);
+  it('is the zoom the tighter side allows, kept clear of the Map beside or below', () => {
+    // Above the Map: the whole width, its height less the Map's.
+    expect(screenFit({ width: 2640, height: 100 })).toBeCloseTo(0.5);
+    expect(screenFit({ width: 1320, height: 560 })).toBeCloseTo(1);
+    // Beside the Map: the whole height, its width less the Map's.
+    expect(screenFit({ width: 100, height: 1560 })).toBeCloseTo(0.5);
+    expect(screenFit({ width: 1092, height: 780 })).toBeCloseTo(1);
     expect(elementsFit([])).toBe(0);
   });
 });
@@ -66,15 +70,57 @@ describe('wrapToScreen', () => {
     expect(width).toBeGreaterThan(height * 0.8);
   });
 
-  it('leaves a short chain, and a layout with frames, as they are', () => {
+  it('leaves a short chain, and a drawing of lanes, as they are', () => {
     const short = laidChain(4, 'LR');
     expect(wrapToScreen(short, 'LR').elements).toBe(short);
+    const laned = laidChain(16, 'LR').concat({
+      id: 'lane',
+      type: 'shape',
+      shape: 'lane',
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 100,
+    } as Element);
+    expect(wrapToScreen(laned, 'LR').elements).toBe(laned);
+    expect(wrapToScreen([], 'LR').elements).toEqual([]);
+  });
+
+  it('folds a chain of groups between groups, each group whole, and returns clear of other groups', () => {
+    const members = (g: number) => Array.from({ length: 4 }, (_, i) => `s${g * 4 + i}`);
     const grouped = layoutClusteredGraph(
-      { ...chain(16), clusters: [{ id: 'g', members: ['s0', 's1'] }] },
+      { ...chain(16), clusters: [0, 1, 2, 3].map((g) => ({ id: `g${g}`, members: members(g) })) },
       { direction: 'LR', look: { textSize: 'md' }, makeEdgeId: ids },
     );
-    expect(wrapToScreen(grouped, 'LR').returns).toEqual([]);
-    expect(wrapToScreen([], 'LR').elements).toEqual([]);
+    const { elements, returns, spans } = wrapToScreen(grouped, 'LR');
+    expect(spans.length).toBeGreaterThan(1);
+    expect(elementsFit(elements)).toBeGreaterThan(elementsFit(grouped) * 1.3);
+    // Each group's members stay inside its frame: a fold never cuts a group.
+    const byId = new Map(boxes(elements).map((b) => [b.id, b] as const));
+    for (const g of [0, 1, 2, 3]) {
+      const f = byId.get(`g${g}`)!;
+      for (const m of members(g)) {
+        const b = byId.get(m)!;
+        expect(b.x).toBeGreaterThanOrEqual(f.x);
+        expect(b.y).toBeGreaterThanOrEqual(f.y);
+        expect(b.x + b.width).toBeLessThanOrEqual(f.x + f.width);
+        expect(b.y + b.height).toBeLessThanOrEqual(f.y + f.height);
+      }
+    }
+    // Each return runs from one group into the next, clear of every box it does not join, frames of its ends aside.
+    expect(returns).toHaveLength(spans.length - 1);
+    const routes: Routes = new Map();
+    const routed = routeFoldReturns(elements, returns, routes);
+    for (const r of returns) {
+      const arrow = routed.find((el) => el.id === r.id) as ArrowElement;
+      const pts = arrowRoutePoints(arrow, routed);
+      const ends = [arrow.from, arrow.to].map((e) => (e.kind === 'pinned' ? e.elementId : ''));
+      const own = (id: string) =>
+        ends.includes(id) || ends.some((e) => id === `g${Math.floor(Number(e.slice(1)) / 4)}`);
+      for (const b of boxes(routed).filter((b) => !own(b.id) && b.id.startsWith('s')))
+        for (let i = 1; i < pts.length; i++)
+          expect(segmentHitsBox(pts[i - 1]!, pts[i]!, b)).toBe(false);
+    }
   });
 
   it('is deterministic', () => {
