@@ -29,7 +29,11 @@ import {
   resolveStockColours,
 } from '@livedocuments/document';
 import { getTheme, themeChartPalette } from '@/lib/themes';
-import { useEditorChrome, useEditorContext } from '@/app/document/[id]/EditorContext';
+import {
+  useEditorChrome,
+  useEditorChromeStore,
+  useEditorContext,
+} from '@/app/document/[id]/EditorContext';
 import { useCloseVanishedDialogs } from '@/components/dialogs/useCloseVanishedDialogs';
 
 const LiveEmbedPicker = dynamic(
@@ -95,7 +99,28 @@ export function EditorElementDialogs() {
       !!s.mapDialogOpenForId ||
       !!s.imagePickerOpenFor,
   );
-  return open ? <OpenEditorElementDialogs /> : null;
+  return (
+    <>
+      <EmbedFileOnPlaceWatch />
+      {open ? <OpenEditorElementDialogs /> : null}
+    </>
+  );
+}
+
+// Placing an Embed File opens it at once (live-embeds.md "Making one"). Mounted whether or not a dialog is open, so it
+// sees the embed appear; it reads the open tab's elements and whether the editor may choose from the chrome store,
+// so a typing commit that leaves both alone renders nothing here.
+function EmbedFileOnPlaceWatch() {
+  const store = useEditorChromeStore();
+  const elements = useEditorChrome((s) => s.activeTab.elements);
+  const enabled = useEditorChrome((s) => !s.isReadOnly && !!s.documentId);
+  return (
+    <EmbedFileOnPlace
+      elements={elements}
+      enabled={enabled}
+      open={(id) => store.get().setLinkPickerOpenForId(id)}
+    />
+  );
 }
 
 function OpenEditorElementDialogs() {
@@ -240,12 +265,6 @@ function OpenEditorElementDialogs() {
           onClose={() => setLinkPickerOpenForId(null)}
         />
       ) : null}
-      {/* Placing an Embed File opens it at once (live-embeds.md "Making one"). */}
-      <EmbedFileOnPlace
-        elements={activeTab.elements}
-        enabled={!isReadOnly && !!documentId}
-        open={setLinkPickerOpenForId}
-      />
       {linkPickerOpenForId !== null && !isReadOnly && !liveEmbedTarget ? (
         <LinkPickerDialog
           title={linkTarget?.type === 'video' ? 'Link embed' : 'Link element'}

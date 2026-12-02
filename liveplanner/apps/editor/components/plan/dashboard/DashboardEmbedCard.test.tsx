@@ -33,8 +33,18 @@ vi.mock('next/dynamic', () => ({
     ),
 }));
 vi.mock('@liveworkspace/workbench/components/live-embed/LiveEmbedView', () => ({
-  LiveEmbedView: (p: { liveName?: string; canChoose: boolean; controlsAt?: string }) => (
-    <div data-testid="face" data-can-choose={String(p.canChoose)} data-controls={p.controlsAt}>
+  LiveEmbedView: (p: {
+    liveName?: string;
+    canChoose: boolean;
+    controlsAt?: string;
+    chooseBy?: string;
+  }) => (
+    <div
+      data-testid="face"
+      data-can-choose={String(p.canChoose)}
+      data-controls={p.controlsAt}
+      data-choose-by={p.chooseBy}
+    >
       {p.liveName ?? 'empty'}
     </div>
   ),
@@ -93,6 +103,8 @@ describe('Embed File on a Dashboard', () => {
 
   it('commits the chosen file to the slot and counts it', () => {
     const setSlotContent = show('Editor');
+    // The slot's own button does the choosing, so the empty face names no gesture beside it.
+    expect(screen.getByTestId('face').getAttribute('data-choose-by')).toBe('button');
     fireEvent.click(screen.getByRole('button', { name: 'Choose a File' }));
     fireEvent.click(screen.getByRole('button', { name: 'Pick' }));
     expect(setSlotContent).toHaveBeenCalledWith('s1', {

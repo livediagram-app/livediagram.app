@@ -89,6 +89,15 @@ export const listTemplatesOutput = {
     .describe('Every template in the library.'),
 };
 
+// The look the server picked when the call left it out (docs/specs/011-theme/style-guide.md), and why.
+const look = z
+  .string()
+  .optional()
+  .describe(
+    'The look (theme, finish, font) the server picked from the diagram when the call named none, why, and how ' +
+      'to change it.',
+  );
+
 export const createDocumentOutput = {
   id: documentId,
   documentId: documentId.describe(
@@ -115,9 +124,11 @@ export const createDocumentOutput = {
     .array(z.string())
     .optional()
     .describe(
-      'What a graph or Mermaid tab could not keep of what it asked (a nested subgraph folded), and the slides a ' +
-        'presented template added to the deck, each naming its tab.',
+      'What a graph or Mermaid tab could not keep of what it asked (a nested subgraph folded), the slides a ' +
+        'presented template added to the deck, and crossings the server untangled or the call that fixes them, ' +
+        'each naming its tab.',
     ),
+  look,
 };
 
 // What a changeset answered (docs/specs/024-agents/agent-changesets.md): its id (null when it
@@ -144,6 +155,7 @@ export const addTabOutput = {
   folder: addedTabFolder,
   url,
   ...changesetAnswer,
+  look,
 };
 
 export const updateDocumentOutput = {

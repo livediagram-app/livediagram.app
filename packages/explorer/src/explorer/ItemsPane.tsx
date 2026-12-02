@@ -35,10 +35,10 @@ import { ThisBrowserArchivedGroup, useThisBrowserArchived } from './ArchivedThis
 import { useArchivedAsk } from './useArchivedAsk';
 import { ListView } from './ListView';
 import { SharedList } from './SharedList';
-import { TeamNotFound, TeamPage } from './TeamPane';
+import { TeamNotFound } from './TeamPane';
+import { SpacePage } from './space-tabs/SpacePage';
 import { NotFoundCard } from './NotFoundCard';
 import { PaneHeader, type Crumb } from './PaneHeader';
-import { SpaceProBadge } from '../teams/TeamPlan';
 import { viewTitle } from './view-title';
 import { useIsPhone, useViewMode } from './useViewMode';
 import { KindChips, SortMenu } from './team/LibraryToolbar';
@@ -175,7 +175,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     () => (teamRoot && librarySort === 'name' ? sortLibrary(state.items, 'name') : state.items),
     [teamRoot, librarySort, state.items],
   );
-  const whole = teamRoot && !lensOn && !state.loading && !state.error && !state.hasMore;
+  // A space's root (a team's, My Work's) counts for its Files tab.
+  const spaceRoot = teamRoot || view.kind === 'all';
+  const whole = spaceRoot && !lensOn && !state.loading && !state.error && !state.hasMore;
   const counted = useRef<{
     key: string;
     kinds: ReturnType<typeof kindCounts>;
@@ -280,7 +282,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       );
     return (
       <div data-explorer-view={view.kind}>
-        <TeamPage teamId={view.id} tab={view.tab} libraryCount={libraryTabCount}>
+        <SpacePage space={{ team: view.id }} tab={view.tab ?? 'files'} filesCount={libraryTabCount}>
           <PaneHeader
             leading={
               <KindChips
@@ -331,18 +333,24 @@ export function ItemsPane({ view }: { view: ItemsView }) {
           {state.moreFailed && !state.error ? (
             <MoreFailed onRetry={state.retryMore} loading={state.loadingMore} />
           ) : null}
-        </TeamPage>
+        </SpacePage>
       </div>
     );
   }
 
-  return (
-    <div data-explorer-view={view.kind}>
+  // My Work's root and a space's Trash are tabs of the space's page (one-explorer.md "A space's tabs"): the page's
+  // header names the space, so the pane's own title and back bar step aside. Offline's Trash is drawn elsewhere.
+  const spaceTab =
+    view.kind === 'all'
+      ? ({ space: { team: null }, tab: 'files' } as const)
+      : view.kind === 'trash' && !view.offline && !teamGone
+        ? ({ space: { team: view.team ?? null }, tab: 'trash' } as const)
+        : null;
+  const pane = (
+    <>
       <PaneHeader
-        title={title}
-        // My Work wears the Pro badge while the person has Pro; a personal folder's title names the folder, so none.
-        titleAfter={view.kind === 'all' ? <SpaceProBadge teamId={null} size="md" /> : undefined}
-        crumbs={crumbs}
+        title={spaceTab ? undefined : title}
+        crumbs={spaceTab ? [] : crumbs}
         onCreateItem={createItem}
         onCreateFolder={createFolder}
         folderLabel={folderLabel}
@@ -377,6 +385,21 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       {state.moreFailed && !state.error ? (
         <MoreFailed onRetry={state.retryMore} loading={state.loadingMore} />
       ) : null}
+    </>
+  );
+  return (
+    <div data-explorer-view={view.kind}>
+      {spaceTab ? (
+        <SpacePage
+          space={spaceTab.space}
+          tab={spaceTab.tab}
+          filesCount={view.kind === 'all' ? libraryTabCount : undefined}
+        >
+          {pane}
+        </SpacePage>
+      ) : (
+        pane
+      )}
     </div>
   );
 }

@@ -60,7 +60,11 @@ describe('an editor address opened with no access', () => {
     const participate = await share(ada.auth, item.id, { level: 'participate' });
     expect((await grant(item.id, eve.auth)).body.link).toBe(participate.code);
     const view = await share(ada.auth, item.id, { level: 'view' });
-    await share(ada.auth, item.id, { level: 'view' });
+    const later = await share(ada.auth, item.id, { level: 'view' });
+    // Made in the same millisecond, the two would tie on age and fall to their random codes.
+    h.db.sql
+      .prepare('UPDATE share_links SET created_at = created_at + 1000 WHERE code = ?')
+      .run(later.code);
     expect((await grant(item.id, eve.auth)).body.link).toBe(view.code);
     const tab = await share(ada.auth, item.id, { level: 'view', tabId: 'tab-1' });
     expect((await grant(item.id, eve.auth)).body.link).toBe(tab.code);

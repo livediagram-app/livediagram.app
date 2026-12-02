@@ -76,6 +76,40 @@ export function lineParseError(
   };
 }
 
+// Names a model reaches for from CSS or SVG that a field here covers under its own name, with what it does: spelling
+// distance alone sent run b02's "fillOpacity" to nothing, and the model tried again before it found "opacity".
+const FIELD_SYNONYMS: Readonly<Record<string, { field: string; why: string }>> = {
+  fillOpacity: {
+    field: 'opacity',
+    why: '0 to 1, the whole element see-through (fill, border and text)',
+  },
+  strokeOpacity: {
+    field: 'opacity',
+    why: '0 to 1, the whole element see-through (fill, border and text)',
+  },
+  alpha: { field: 'opacity', why: '0 to 1, the whole element see-through (fill, border and text)' },
+  transparency: {
+    field: 'opacity',
+    why: '0 to 1, the whole element see-through (fill, border and text)',
+  },
+  translucency: {
+    field: 'opacity',
+    why: '0 to 1, the whole element see-through (fill, border and text)',
+  },
+  backgroundColor: { field: 'fillColor', why: 'the fill' },
+  background: { field: 'fillColor', why: 'the fill' },
+  borderColor: { field: 'strokeColor', why: 'the border' },
+  color: { field: 'textColor', why: 'the text colour' },
+  fontSize: { field: 'textSize', why: 'sm, md, lg or a px number' },
+};
+
+function synonymHint(key: string, fields: readonly string[]): { hint: string } | null {
+  const synonym = Object.hasOwn(FIELD_SYNONYMS, key) ? FIELD_SYNONYMS[key]! : null;
+  return synonym && fields.includes(synonym.field)
+    ? { hint: `use ${synonym.field} (${synonym.why})` }
+    : null;
+}
+
 export function unknownField(
   operation: number,
   kind: string,
@@ -91,7 +125,7 @@ export function unknownField(
     code: 'unknown_field',
     operation,
     details: [`${kind} has no field "${key}"`, `fields: ${listed}`],
-    ...didYouMean(key, [...aliases, ...stored]),
+    ...(synonymHint(key, fields) ?? didYouMean(key, [...aliases, ...stored])),
   };
 }
 

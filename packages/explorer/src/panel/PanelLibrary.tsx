@@ -1,6 +1,6 @@
 'use client';
 
-// A space's Library in the editor panel's pane (one-explorer.md "A space's Library", "The editor's panel"): the
+// A space's Library in the editor panel's pane (one-explorer.md "A space's tabs", "The editor's panel"): the
 // space's pages as tabs over one view, each where the host keeps it for that space, then its Trash. Offline's
 // Library is its Trash alone, so it has no tabs.
 

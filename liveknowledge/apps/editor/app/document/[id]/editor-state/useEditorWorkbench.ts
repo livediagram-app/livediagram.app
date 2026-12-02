@@ -25,7 +25,7 @@ export function useEditorWorkbench({
 }) {
   // Unmemoised by the React Compiler, as the one hook it was cut from was (see ../useEditorState.ts).
   'use no memo';
-  const { workbench, tabs } = documentSlice;
+  const { workbench, tabs, documentNotFound, loadError } = documentSlice;
   const { activeId, selectionStore } = selectionSlice;
   const { selfParticipant, sessionRole, documentName, documentId, hydrated, documentTrashed } =
     sessionSlice;
@@ -35,6 +35,7 @@ export function useEditorWorkbench({
   useWorkbenchMessages({
     workbench,
     hydrated,
+    failed: documentNotFound || loadError,
     documentId,
     documentName,
     tabs,

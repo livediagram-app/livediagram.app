@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dashboardEmbedOf, readDashboardEmbed } from './dashboard-embed';
+import { dashboardEmbedAtTab, dashboardEmbedOf, readDashboardEmbed } from './dashboard-embed';
 import { readDashboard } from './dashboard';
 
 // docs/specs/013-workspace/embeds.md "Embed File on a Dashboard": the slot keeps the file's link, name and snapshot,
@@ -27,6 +27,33 @@ describe('an Embed File on a Dashboard', () => {
         livePoster: 'javascript:alert(1)',
       }),
     ).toEqual({ type: 'embed' });
+  });
+
+  it('keeps a chosen tab and Fixed, never Fixed without a tab or a tab that fails its guard', () => {
+    const TAB = { id: 'tab-2', name: 'Pricing' };
+    expect(
+      readDashboardEmbed({ type: 'embed', liveItem: ITEM, liveTab: TAB, liveTabFixed: true }),
+    ).toEqual({ type: 'embed', liveItem: ITEM, liveTab: TAB, liveTabFixed: true });
+    expect(readDashboardEmbed({ type: 'embed', liveTabFixed: true })).toEqual({ type: 'embed' });
+    expect(readDashboardEmbed({ type: 'embed', liveTab: { id: 7 } })).toEqual({ type: 'embed' });
+    expect(
+      dashboardEmbedOf({ liveItem: ITEM, liveName: 'Flow', liveTab: TAB, liveTabFixed: true }),
+    ).toEqual({
+      type: 'embed',
+      liveItem: ITEM,
+      liveName: 'Flow',
+      liveTab: TAB,
+      liveTabFixed: true,
+    });
+  });
+
+  it('moves to another tab from the chip, the whole file clearing the tab and Fixed', () => {
+    const TAB = { id: 'tab-2', name: 'Pricing' };
+    const embed = { type: 'embed' as const, liveItem: ITEM, liveName: 'Flow', livePoster: POSTER };
+    const at = dashboardEmbedAtTab(embed, TAB, true);
+    expect(at).toEqual({ ...embed, liveTab: TAB, liveTabFixed: true });
+    expect(dashboardEmbedAtTab(at, TAB, false)).toEqual({ ...embed, liveTab: TAB });
+    expect(dashboardEmbedAtTab(at, null, true)).toEqual(embed);
   });
 
   it('is not read for another kind of content', () => {

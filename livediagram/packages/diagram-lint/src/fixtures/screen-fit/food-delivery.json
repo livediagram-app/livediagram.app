@@ -1,0 +1,247 @@
+{
+  "graph": {
+    "title": "Food delivery platform",
+    "nodes": [
+      {
+        "id": "app",
+        "label": "Customer app",
+        "shape": "actor"
+      },
+      {
+        "id": "courier",
+        "label": "Courier app",
+        "shape": "actor"
+      },
+      {
+        "id": "gw",
+        "label": "API gateway",
+        "shape": "hexagon"
+      },
+      {
+        "id": "user",
+        "label": "User service"
+      },
+      {
+        "id": "userdb",
+        "label": "User DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "rest",
+        "label": "Restaurant service"
+      },
+      {
+        "id": "restdb",
+        "label": "Restaurant DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "menu",
+        "label": "Menu service"
+      },
+      {
+        "id": "menudb",
+        "label": "Menu DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "order",
+        "label": "Order service"
+      },
+      {
+        "id": "orderdb",
+        "label": "Order DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "pay",
+        "label": "Payment service"
+      },
+      {
+        "id": "paydb",
+        "label": "Payment DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "disp",
+        "label": "Dispatch service"
+      },
+      {
+        "id": "dispdb",
+        "label": "Dispatch DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "cloc",
+        "label": "Courier location service"
+      },
+      {
+        "id": "clocdb",
+        "label": "Courier location DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "notif",
+        "label": "Notification service"
+      },
+      {
+        "id": "notifdb",
+        "label": "Notification DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "korders",
+        "label": "orders topic",
+        "shape": "hexagon"
+      },
+      {
+        "id": "kdisp",
+        "label": "dispatch topic",
+        "shape": "hexagon"
+      },
+      {
+        "id": "kloc",
+        "label": "location topic",
+        "shape": "hexagon"
+      },
+      {
+        "id": "stripe",
+        "label": "Stripe",
+        "shape": "cloud"
+      },
+      {
+        "id": "twilio",
+        "label": "Twilio",
+        "shape": "cloud"
+      }
+    ],
+    "edges": [
+      {
+        "from": "app",
+        "to": "gw",
+        "label": "HTTPS"
+      },
+      {
+        "from": "courier",
+        "to": "gw",
+        "label": "HTTPS"
+      },
+      {
+        "from": "user",
+        "to": "userdb"
+      },
+      {
+        "from": "rest",
+        "to": "restdb"
+      },
+      {
+        "from": "menu",
+        "to": "menudb"
+      },
+      {
+        "from": "order",
+        "to": "orderdb"
+      },
+      {
+        "from": "pay",
+        "to": "paydb"
+      },
+      {
+        "from": "disp",
+        "to": "dispdb"
+      },
+      {
+        "from": "cloc",
+        "to": "clocdb"
+      },
+      {
+        "from": "notif",
+        "to": "notifdb"
+      },
+      {
+        "from": "gw",
+        "to": "user"
+      },
+      {
+        "from": "gw",
+        "to": "rest"
+      },
+      {
+        "from": "gw",
+        "to": "menu"
+      },
+      {
+        "from": "gw",
+        "to": "order"
+      },
+      {
+        "from": "gw",
+        "to": "pay"
+      },
+      {
+        "from": "gw",
+        "to": "cloc"
+      },
+      {
+        "from": "order",
+        "to": "korders",
+        "label": "publish"
+      },
+      {
+        "from": "korders",
+        "to": "pay",
+        "label": "consume"
+      },
+      {
+        "from": "korders",
+        "to": "disp",
+        "label": "consume"
+      },
+      {
+        "from": "korders",
+        "to": "notif",
+        "label": "consume"
+      },
+      {
+        "from": "disp",
+        "to": "kdisp",
+        "label": "publish"
+      },
+      {
+        "from": "kdisp",
+        "to": "notif",
+        "label": "consume"
+      },
+      {
+        "from": "cloc",
+        "to": "kloc",
+        "label": "publish"
+      },
+      {
+        "from": "kloc",
+        "to": "disp",
+        "label": "consume"
+      },
+      {
+        "from": "pay",
+        "to": "stripe",
+        "label": "charge"
+      },
+      {
+        "from": "notif",
+        "to": "twilio",
+        "label": "SMS"
+      },
+      {
+        "from": "order",
+        "to": "menu",
+        "label": "validate"
+      },
+      {
+        "from": "order",
+        "to": "rest",
+        "label": "check open"
+      }
+    ]
+  }
+}

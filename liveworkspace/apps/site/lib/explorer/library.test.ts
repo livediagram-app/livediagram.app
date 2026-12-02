@@ -12,7 +12,7 @@ describe('the Library on liveworkspace.app', () => {
       'spaces',
       'walkthroughs',
     ]);
-    // Each space's pages hang off `spaces` (one-explorer.md "A space's Library pages").
+    // Each space's pages hang off `spaces` (one-explorer.md "A space's tabs").
     const pages = ['gallery', 'spaces', 'walkthroughs'];
     expect(Object.keys(libraryHosts('livedesign')).sort()).toEqual(pages);
     expect(Object.keys(libraryHosts('livedocuments')).sort()).toEqual(pages);

@@ -154,7 +154,7 @@ export function readId(s: string): { id: string; rest: string } | null {
   return m ? { id: m[1]!, rest: s.slice(m[0].length) } : null;
 }
 
-// Nested subgraphs and composite states fold into their top-level one (`foldedInto`: each folded id by the cluster it
+// Subgraphs and composite states nested past GROUP_NEST_MAX fold into their innermost drawn one (`foldedInto`: each folded id by the cluster it
 // folded into). An edge naming a folded id would mint a stray box for it, so the box goes and the id is answered with
 // the frame it folded into. A node written out under the id stays a node; so does the box when the outer cluster
 // holds nothing else (it draws no frame, and the edge needs a target). Call before framedClusters.

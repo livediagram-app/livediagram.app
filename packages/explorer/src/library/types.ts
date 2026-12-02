@@ -196,14 +196,14 @@ export type SpaceLibraryHosts = {
 
 /** Everything above, as the Explorer and the panel take it. */
 export type LibraryHostProps = {
-  /** Each space's Library pages (one-explorer.md "A space's Library pages"), by team id (null: My Work's). Without it,
+  /** Each space's Assets kinds (one-explorer.md "A space's tabs"), by team id (null: My Work's). Without it,
    *  My Work's are the hosts below and teams have none. Building one reads nothing. */
   spaces?: (team: string | null) => SpaceLibraryHosts;
-  /** The Image Gallery: a Library row and its view, `/explorer/images`. */
+  /** Images: a kind on a space's Assets tab, `/explorer/images`. */
   gallery?: GalleryHost;
-  /** Shape Libraries: a Library row and its view, `/explorer/shape-libraries`. */
+  /** Shapes: a kind on a space's Assets tab, `/explorer/shape-libraries`. */
   shapeLibraries?: ShapeLibrariesHost;
-  /** Walkthroughs: a Library row and its view, `/explorer/walkthroughs`. */
+  /** Walkthroughs: a kind on a space's Assets tab, `/explorer/walkthroughs`. */
   walkthroughs?: WalkthroughsHost;
   /** Import from: a toolbar wherever New files an item, and on Shape Libraries for the sources that bring libraries. */
   imports?: ImportHost;

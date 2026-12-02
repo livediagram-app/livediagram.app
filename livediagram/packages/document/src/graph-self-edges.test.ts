@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { layoutGraph } from './graph-input';
 import { isBoxed, type Element } from './index';
+import { loopSelfEdges } from './graph-self-loops';
 
 // docs/specs/015-api/mcp-server.md §4.7 "Self-edges": a mind map and a ring have no place for an edge from a node to
 // itself. The node shows; the self-edge is dropped, as if never given. The flow style draws it as a loop.
@@ -61,5 +62,17 @@ describe('self-edges', () => {
     const hub = els.find((b) => b.id === 'hub')!;
     expect(Math.abs(hub.x + hub.width / 2)).toBeLessThan(1);
     expect(Math.abs(hub.y + hub.height / 2)).toBeLessThan(1);
+  });
+});
+
+describe('loopSelfEdges', () => {
+  it('leaves a line whose box is not on the tab as it was', () => {
+    const stray = {
+      id: 'a',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'gone', anchor: 'e' },
+      to: { kind: 'pinned', elementId: 'gone', anchor: 'n' },
+    } as Element;
+    expect(loopSelfEdges([stray])).toEqual([stray]);
   });
 });

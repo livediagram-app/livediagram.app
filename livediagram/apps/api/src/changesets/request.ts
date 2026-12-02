@@ -33,6 +33,7 @@ export type ChangesetBody =
       replace: ReplaceBody;
       theme?: string;
       finish?: Finish;
+      font?: string;
       name?: string;
       // The tab's sources record as sent; the engine checks it (diagram-sources.md "Writing the record").
       sources?: unknown;
@@ -172,6 +173,8 @@ function parseReplace(raw: unknown): ChangesetBody | { refusal: Refusal } {
     return bad('"replace.theme" must be a string');
   if (raw.finish !== undefined && !isFinish(raw.finish))
     return bad('"replace.finish" is "flexible", "professional", "sketch" or "marker"');
+  if (raw.font !== undefined && tabStyleIssue({ font: raw.font }))
+    return bad(`"replace.font" is one of ${tabStyleIssue({ font: raw.font })!.valid.join(', ')}`);
   if (raw.name !== undefined && typeof raw.name !== 'string')
     return bad('"replace.name" must be a string');
   const layout = raw.layout === 'auto' || raw.layout === 'preserve' ? raw.layout : undefined;
@@ -183,6 +186,7 @@ function parseReplace(raw: unknown): ChangesetBody | { refusal: Refusal } {
     replace,
     ...(typeof raw.theme === 'string' ? { theme: raw.theme } : {}),
     ...(isFinish(raw.finish) ? { finish: raw.finish } : {}),
+    ...(typeof raw.font === 'string' ? { font: raw.font } : {}),
     ...(typeof raw.name === 'string' ? { name: raw.name } : {}),
     ...(raw.sources !== undefined ? { sources: raw.sources } : {}),
   };

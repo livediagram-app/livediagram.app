@@ -63,7 +63,12 @@ describe('names for who did what', () => {
     );
     fireEvent.click((await screen.findAllByRole('button', { name: 'Menu for Item 1' }))[0]!);
     fireEvent.click(await screen.findByRole('menuitem', { name: 'History' }));
-    const dialog = await screen.findByRole('dialog', { name: 'History of Item 1' });
+    const dialog = await screen.findByRole(
+      'dialog',
+      { name: 'History of Item 1' },
+      // History's code loads on first open (lazy), beside the space page's head on a cold, loaded CI runner.
+      { timeout: 5000 },
+    );
     await waitFor(() => {
       const text = dialog.textContent ?? '';
       expect(text).toContain('Sam Lee');

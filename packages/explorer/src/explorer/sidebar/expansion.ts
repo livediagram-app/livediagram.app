@@ -12,11 +12,10 @@ export const MY_WORK = 'my-work';
 export const teamKey = (teamId: string) => `team:${teamId}`;
 // Offline's space row (one-explorer.md "Offline, a Space").
 export const LOCAL_ROW_KEY = 'this-browser';
-/** A space's Library row (one-explorer.md "A space's Library"), by its space's key. (The one global Library's
- *  `library` key, from before Work Tracker 1551, is left alone: nothing draws it.) */
-export const libraryKey = (spaceKey: string) => `library:${spaceKey}`;
+// (The `library:<space>` keys of the Library rows that stood in each space until December 2026, and the one global
+// Library's `library` key before them, are left alone in storage: nothing draws them.)
 
-// A space's own row: My Work, a team, Offline. Folders and the Library are not spaces.
+// A space's own row: My Work, a team, Offline. Folders are not spaces.
 export const isSpaceKey = (key: string) =>
   key === MY_WORK || key === LOCAL_ROW_KEY || key.startsWith('team:');
 

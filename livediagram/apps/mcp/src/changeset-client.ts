@@ -170,6 +170,7 @@ export function replaceBodyFrom(args: {
   layout?: 'auto' | 'preserve';
   theme?: string;
   finish?: Finish;
+  font?: string;
   name?: string;
 }): ChangesetReplaceBody {
   const source = args.graph
@@ -184,6 +185,7 @@ export function replaceBodyFrom(args: {
     ...(args.layout ? { layout: args.layout } : {}),
     ...(args.theme ? { theme: args.theme } : {}),
     ...(args.finish ? { finish: args.finish } : {}),
+    ...(args.font ? { font: args.font } : {}),
     ...(args.name ? { name: args.name } : {}),
   };
 }

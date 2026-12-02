@@ -117,7 +117,8 @@ Inputs: the document (`getDocument`), the tab id, the parsed `ChangesetRequest`,
    `applyReplace(stored ?? null, replace, { tabId, name, themeId, selected, log })`. Style (an existing tab only):
    `applyTabStyle(stored, style, { log })`, the theme through `tabWithTheme(tab, id, 'light')`, then `withTabFinish`
    and `withTabFont`. All return
-   `{ tab, results, elementOps, inverse, warnings, targets, createdIds } | { errors }`. The engine resolves
+   `{ tab, results, elementOps, inverse, warnings, targets, createdIds, notes? } | { errors }` (`notes`: a replace's
+   graph drawn other than as asked, from `graphTurnNote`; the answer carries them as `notes`). The engine resolves
    selectors, normalises and coerces values, lands workshop notes on lanes, lays out what it touched and ends with
    `isValidTab`. `selected` is the union of `elementIds` of the selections marked `mine`, or `null` when the room
    did not answer.
@@ -331,6 +332,7 @@ type ChangesetResponse = {
   results: ResultLine[]; // the engine's result lines, structured
   text: string; // formatResultLines + formatResultFooter: the same for a dry run and a write
   warnings: string[]; // 'no_base', engine warnings
+  notes?: string[]; // a replace drawn other than as asked (a direction turned); absent when none. Additive
   lint: null; // the lint's report once it lands (LN25); null until then, the footer reading "lint unavailable"
 };
 type ChangesetConflict = {

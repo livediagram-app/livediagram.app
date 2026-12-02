@@ -39,11 +39,13 @@ persistence boundary"). That write never reached the room, so:
 
 - **Atomic.** Every operation lands or none does. A rejected changeset writes nothing and says why.
 - **One tab, one changeset.** A new tab is a changeset that creates it (`replace` on a tab id the document lacks).
-  A `replace`'s name names the tab it creates; on an existing tab it is ignored.
+  A `replace`'s name, theme, finish and font (a typeface id) dress the tab it creates; on an existing tab they are
+  ignored, the tab keeping its own. An unknown font is `400`.
 - **A new document** is not a changeset: nothing else can hold it yet. `POST /api/documents` creates it, compiling
   graph, Mermaid or template tabs with the same engine.
 - **A style restyles an existing tab** (`style: { theme?, finish?, font? }`, at least one): the theme applied as the
-  Tab Style dialog applies it, the finish and font set on the tab with the elements' own cleared
+  Tab Style dialog applies it, the finish and font set on the tab with the elements' own cleared (font `"default"`
+  clears the tab's own as well)
   ([Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#agents)). The recoloured elements are its element ops,
   and the tab's changed style fields reach the open editors as a `tab-meta` op after the changeset op. A style on a
   tab id the document lacks is `404`; an unknown id is `422 invalid_value`, naming the valid ones. A style that
@@ -52,6 +54,12 @@ persistence boundary"). That write never reached the room, so:
   graph tab): the tab's sources record, written in the same revision, and heard by the editors that have the tab
   open. A replace without it leaves the tab with no record; edit operations leave the record alone
   ([Diagram sources](../027-repositories/diagram-sources.md) "Writing the record").
+- **A replace says what it drew other than as asked** (`notes` on the answer, absent when there is nothing to say):
+  a graph or Mermaid drawn in the other direction because that crosses clearly fewer lines
+  ([MCP server](../015-api/mcp-server.md) §4.7 "A direction given can turn when the other is clearly cleaner"),
+  as one sentence (`drawn down, not right as asked: right crossed 3 lines, down crosses 0.`). The field is additive:
+  a client that does not know it ignores it. The MCP relays each note in its reply, after the tab's name; the CLI
+  prints each as a `Note:` line before the result lines.
 - **A fingerprint** covers the element without its live multi-writer fields (`LIVE_ELEMENT_FIELDS`: comments,
   answers, ideas, ticks and the like), which people change through deltas that never conflict with an agent's
   edit.

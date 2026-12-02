@@ -1,5 +1,5 @@
-// A space's Library pages (liveworkspace/docs/specs/004-index/one-explorer.md "A space's Library pages"): their rows
-// inside My Work and each team, their addresses, the hosts over each app's API with `?team=` and `?space=`, the team's
+// A space's Assets and Trash (liveworkspace/docs/specs/004-index/one-explorer.md "A space's tabs"): the tabs of My Work's
+// and each team's page, the Assets switch, their addresses, the hosts over each app's API with `?team=` and `?space=`, the team's
 // gallery by role, and a space's Library items.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -134,39 +134,77 @@ describe('spaceHostsOf', () => {
   });
 });
 
-describe('the sidebar', () => {
-  it('draws each space’s pages inside it, and opens the team’s', async () => {
-    const onNavigate = page({ kind: 'all' }, (team) => ({
+describe('a space’s tabs', () => {
+  it('gives My Work Files, Assets and Trash, Assets opening its first kind', async () => {
+    const onNavigate = page({ kind: 'all' }, () => ({ gallery: galleryHost([]) }));
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['files', 'assets', 'trash']);
+    expect(screen.getByRole('heading', { level: 1, name: 'My Work' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Assets' }));
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'gallery' }, '/explorer/images');
+    fireEvent.click(screen.getByRole('tab', { name: 'Trash' }));
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'trash' }, '/explorer/trash');
+    // No Library or Trash rows in the sidebar: they are the space's tabs.
+    const nav = within(screen.getByRole('navigation', { name: 'Sections' }));
+    expect(nav.queryByRole('treeitem', { name: 'Library' })).toBeNull();
+    expect(nav.queryByRole('treeitem', { name: 'Image Gallery' })).toBeNull();
+  });
+
+  it('leaves Assets out where the host keeps none of its kinds', async () => {
+    page({ kind: 'all' }, () => ({}));
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual(['files', 'trash']);
+  });
+
+  it('switches a team’s Assets between its kinds, and opens on the one last picked', async () => {
+    const spaces = (team: string | null) => ({
       gallery: galleryHost([]),
       ...(team ? { library: libraryHost({ items: [], canTidy: false }) } : {}),
-    }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Expand Design Team' }));
-    const team = screen.getByRole('treeitem', { name: 'Design Team' });
-    // Its pages are in its Library, after its folders, its Trash last.
-    fireEvent.click(within(team).getByRole('button', { name: 'Expand Library' }));
-    const library = within(team).getByRole('treeitem', { name: 'Library' });
-    expect(
-      [...library.querySelectorAll(':scope > ul > li')].map((li) =>
-        li.getAttribute('data-tree-label'),
-      ),
-    ).toEqual(['Image Gallery', 'Shape Libraries', 'Trash']);
-    const row = within(team).getByRole('treeitem', { name: 'Image Gallery' });
-    fireEvent.click(row.querySelector('[data-tree-activate]')!);
-    expect(onNavigate).toHaveBeenCalledWith(
-      { kind: 'gallery', team: 't1' },
-      '/explorer/images?team=t1',
-    );
-    expect(within(team).getByRole('treeitem', { name: 'Shape Libraries' })).toBeTruthy();
-    expect(within(team).queryByRole('treeitem', { name: 'Walkthroughs' })).toBeNull();
-    // The team's Trash is the team's own.
-    fireEvent.click(
-      within(library)
-        .getByRole('treeitem', { name: 'Trash' })
-        .querySelector('[data-tree-activate]')!,
-    );
+    });
+    const onNavigate = page({ kind: 'gallery', team: 't1' }, spaces);
+    expect(await screen.findByRole('tab', { name: 'Assets', selected: true })).toBeTruthy();
+    const kinds = screen.getAllByRole('radio');
+    expect(kinds.map((k) => k.textContent)).toEqual(['Images', 'Shapes']);
+    expect(kinds[0]!.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('radio', { name: 'Shapes' }));
     expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'shape-libraries', team: 't1' },
+      '/explorer/shape-libraries?team=t1',
+    );
+    // The arrow keys move between the kinds, as a radio group's do.
+    fireEvent.keyDown(screen.getByRole('radio', { name: 'Images' }), { key: 'ArrowRight' });
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'shape-libraries', team: 't1' },
+      '/explorer/shape-libraries?team=t1',
+    );
+    cleanup();
+    // Back on the team's Files, Assets returns to Shapes, the kind last picked.
+    const again = page({ kind: 'team', id: 't1' }, spaces);
+    fireEvent.click(await screen.findByRole('tab', { name: 'Assets' }));
+    expect(again).toHaveBeenLastCalledWith(
+      { kind: 'shape-libraries', team: 't1' },
+      '/explorer/shape-libraries?team=t1',
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Trash' }));
+    expect(again).toHaveBeenLastCalledWith(
       { kind: 'trash', team: 't1' },
       '/explorer/trash?team=t1',
+    );
+  });
+
+  it('keeps the space’s row lit on its Assets tab', async () => {
+    const walkthroughs: WalkthroughsHost = {
+      list: vi.fn(async () => []),
+      media: vi.fn(async () => new Blob()),
+      remove: vi.fn(async () => {}),
+    };
+    page({ kind: 'walkthroughs', team: 't1' }, () => ({ walkthroughs }));
+    const nav = within(screen.getByRole('navigation', { name: 'Sections' }));
+    await waitFor(() =>
+      expect(nav.getByRole('treeitem', { name: 'Design Team' }).getAttribute('aria-current')).toBe(
+        'page',
+      ),
     );
   });
 });
@@ -176,8 +214,9 @@ describe("a team's Image Gallery", () => {
     const gallery = galleryHost([image(1)], { canDelete: () => false });
     page({ kind: 'gallery', team: 't1' }, (team) => (team ? { gallery } : {}));
     expect(await screen.findByText('photo-1.png')).toBeTruthy();
-    // The header leads with Back (to the team's page when nothing lies behind); no breadcrumb row.
-    expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
+    // The team's page names the space over its tabs: no Back, no breadcrumb row.
+    expect(screen.getByRole('heading', { level: 1, name: 'Design Team' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete photo-1.png' })).toBeNull();
   });

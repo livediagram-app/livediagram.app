@@ -151,6 +151,7 @@ export function createInboxActions({ api, openAction }: InboxActionsOptions): In
   };
 
   return {
+    api: (app) => api?.(app) ?? null,
     offers: (t) => {
       if (t.local) return NONE;
       switch (t.kind) {

@@ -1,0 +1,153 @@
+{
+  "graph": {
+    "title": "Home Network",
+    "subtitle": "Fibre to router, mesh nodes in three rooms, and a separate guest Wi-Fi",
+    "direction": "down",
+    "style": "flow",
+    "nodes": [
+      {
+        "id": "isp",
+        "label": "Internet (ISP)",
+        "shape": "cloud"
+      },
+      {
+        "id": "modem",
+        "label": "Fibre modem (ONT)",
+        "icon": "router"
+      },
+      {
+        "id": "router",
+        "label": "Router / firewall",
+        "icon": "router",
+        "tone": "strong"
+      },
+      {
+        "id": "mesh1",
+        "label": "Mesh node \u2013 Living room",
+        "icon": "wifi"
+      },
+      {
+        "id": "mesh2",
+        "label": "Mesh node \u2013 Bedroom",
+        "icon": "wifi"
+      },
+      {
+        "id": "mesh3",
+        "label": "Mesh node \u2013 Home office",
+        "icon": "wifi"
+      },
+      {
+        "id": "nas",
+        "label": "NAS",
+        "shape": "cylinder"
+      },
+      {
+        "id": "tv",
+        "label": "Smart TV",
+        "icon": "tv"
+      },
+      {
+        "id": "lap1",
+        "label": "Laptop 1",
+        "icon": "emoji-laptop"
+      },
+      {
+        "id": "lap2",
+        "label": "Laptop 2",
+        "icon": "emoji-laptop"
+      },
+      {
+        "id": "phones",
+        "label": "Phones",
+        "icon": "smartphone"
+      },
+      {
+        "id": "guest",
+        "label": "Guest Wi-Fi (isolated VLAN)",
+        "shape": "hexagon",
+        "tone": "muted"
+      },
+      {
+        "id": "gdev",
+        "label": "Guest devices",
+        "icon": "smartphone",
+        "tone": "muted"
+      }
+    ],
+    "edges": [
+      {
+        "from": "isp",
+        "to": "modem",
+        "label": "Fibre"
+      },
+      {
+        "from": "modem",
+        "to": "router",
+        "label": "Ethernet"
+      },
+      {
+        "from": "router",
+        "to": "mesh1",
+        "label": "Wired backhaul"
+      },
+      {
+        "from": "router",
+        "to": "mesh2",
+        "label": "Wireless backhaul"
+      },
+      {
+        "from": "router",
+        "to": "mesh3",
+        "label": "Wired backhaul"
+      },
+      {
+        "from": "router",
+        "to": "guest",
+        "label": "No LAN access",
+        "line": "dashed"
+      },
+      {
+        "from": "guest",
+        "to": "gdev",
+        "line": "dashed"
+      },
+      {
+        "from": "mesh3",
+        "to": "nas",
+        "label": "Ethernet"
+      },
+      {
+        "from": "mesh3",
+        "to": "lap1",
+        "label": "Wi-Fi"
+      },
+      {
+        "from": "mesh1",
+        "to": "tv",
+        "label": "Wi-Fi"
+      },
+      {
+        "from": "mesh1",
+        "to": "lap2",
+        "label": "Wi-Fi"
+      },
+      {
+        "from": "mesh2",
+        "to": "phones",
+        "label": "Wi-Fi"
+      }
+    ],
+    "groups": [
+      {
+        "id": "main",
+        "label": "Private home network",
+        "members": ["mesh1", "mesh2", "mesh3", "nas", "tv", "lap1", "lap2", "phones"]
+      },
+      {
+        "id": "gz",
+        "label": "Guest zone (separate)",
+        "members": ["guest", "gdev"]
+      }
+    ]
+  }
+}

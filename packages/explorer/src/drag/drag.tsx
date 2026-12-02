@@ -311,7 +311,7 @@ export function useDropTarget(
 
 type TrashTargetState = 'rest' | 'waiting' | 'over' | 'gulp';
 
-/** Whose Trash a target is (one-explorer.md "A space's Library"): My Work's (`team` null), a team's, or Offline's. */
+/** Whose Trash a target is (one-explorer.md "A space's tabs"): My Work's (`team` null), a team's, or Offline's. */
 export type TrashSpace = { team: string | null } | { offline: true };
 
 /** Whether a space's Trash takes this drag: an item or folder of that space, or, Offline's, an item kept in this

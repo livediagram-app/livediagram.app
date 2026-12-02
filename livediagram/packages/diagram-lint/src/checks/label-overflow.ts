@@ -6,6 +6,7 @@ import {
   cardLayout,
   cardSlotsOf,
   drawsStandardLabel,
+  fitC4CardBody,
   lineChars,
   type ShapeElement,
   estimatedLabelMeasure,
@@ -18,6 +19,7 @@ import {
 } from '@livediagram/document';
 import { refOf } from '../context';
 import { fixes } from '../fixes';
+import { labelWordCut } from './label-word-cut';
 import type { Check } from './types';
 
 // A card's title and subtitle the render would cut: each with the card width that holds it.
@@ -59,12 +61,32 @@ export function labelParagraphs(
   return out.map((p) => (p.px === 0 ? { ...p, px } : p));
 }
 
-export const labelOverflow: Check = (ctx) =>
+// One finding a box: a label short of lines says so; else one whose word or heading the render still breaks.
+export const labelOverflow: Check = (ctx) => {
+  const lines = lineOverflow(ctx);
+  const named = new Set(lines.map((f) => f.refs[0]));
+  return [...lines, ...labelWordCut(ctx).filter((f) => !named.has(f.refs[0]))];
+};
+
+const lineOverflow: Check = (ctx) =>
   ctx.boxes.flatMap((box) => {
     if (box.type === 'shape' && box.shape === 'card') {
       const cuts = cardCuts(box);
-      if (cuts.length === 0) return [];
       const ref = refOf(ctx, box.id);
+      if (cuts.length === 0) {
+        // Its description wrapped past the body the card lays out, the last line cut at the card's foot.
+        const grown = fitC4CardBody(box, 1, 1.35);
+        if (grown === box) return [];
+        return [
+          {
+            code: 'label-overflow' as const,
+            refs: [ref],
+            message: `${ref} body cut short`,
+            fix: fixes.cardBodyCut(ctx.source, ref, Math.ceil(grown.height)),
+            at: { x: box.x, y: box.y },
+          },
+        ];
+      }
       const width = Math.max(...cuts.map((c) => c.width));
       return [
         {

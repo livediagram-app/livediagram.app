@@ -60,6 +60,7 @@ export function editorView({
   return {
     surface: documentSlice.surface,
     addCustomColour: collaborationSlice.addCustomColour,
+    refreshLivePoster: collaborationSlice.refreshLivePoster,
     setTagColour: collaborationSlice.setTagColour,
     workbenchMode: documentSlice.workbenchMode,
     appChrome: documentSlice.appChrome,

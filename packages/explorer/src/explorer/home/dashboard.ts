@@ -173,6 +173,35 @@ export function crossWidget(layout: HomeLayout, widget: HomeWidgetId): HomeLayou
   return moveWidget(layout, widget, column, layout[column].length);
 }
 
+/** The layout with an added widget at the top of a column (the side column unless `toMain`); one already in it stays
+ *  where it is. */
+export function addWidget(layout: HomeLayout, widget: HomeWidgetId, toMain: boolean): HomeLayout {
+  if (placeOf(layout, widget)) return layout;
+  return toMain
+    ? { main: [widget, ...layout.main], side: [...layout.side] }
+    : { main: [...layout.main], side: [widget, ...layout.side] };
+}
+
+/** The layout without `widget`. */
+export function removeWidget(layout: HomeLayout, widget: HomeWidgetId): HomeLayout {
+  return {
+    main: layout.main.filter((w) => w !== widget),
+    side: layout.side.filter((w) => w !== widget),
+  };
+}
+
+/** The layout with `from` swapped for `to` in its place (a widget's Change Folder); where `to` is already in it, `from`
+ *  just leaves. */
+export function replaceWidget(
+  layout: HomeLayout,
+  from: HomeWidgetId,
+  to: HomeWidgetId,
+): HomeLayout {
+  if (placeOf(layout, to)) return removeWidget(layout, from);
+  const swap = (list: HomeWidgetId[]) => list.map((w) => (w === from ? to : w));
+  return { main: swap(layout.main), side: swap(layout.side) };
+}
+
 export const sameLayout = (a: HomeLayout, b: HomeLayout) =>
   a.main.join() === b.main.join() && a.side.join() === b.side.join();
 

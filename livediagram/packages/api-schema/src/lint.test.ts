@@ -8,6 +8,7 @@ describe('lint wire types', () => {
     expect(by('warning')).toEqual([
       'arrow-behind-box',
       'edge-crossings',
+      'edge-overlap',
       'label-collision',
       'label-overflow',
       'node-isolated',

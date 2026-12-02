@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { labelBoxSize, textWordsWidth, type Element } from '@livediagram/document';
+import {
+  GRAPH_LABEL_MAX,
+  labelBoxSize,
+  textWordsWidth,
+  wordShortfall,
+  type BoxedElement,
+  type Element,
+} from '@livediagram/document';
 import { applyLabel, fitToLabel } from './labels';
 
 const square = {
@@ -20,35 +27,40 @@ const arrow = {
 } as Element;
 const sticky = { id: 'k', type: 'sticky', x: 0, y: 0, width: 100, height: 100 } as Element;
 
-describe("applyLabel (EO18): the MCP spec's three examples", () => {
+// A label is kept whole up to GRAPH_LABEL_MAX; past it, shortened as graph input shortens one.
+const tail = (s: string) => `${s} ${'and so on, '.repeat(18).trim()}`;
+
+describe("applyLabel (EO18): the MCP spec's three examples, past the cap", () => {
+  it('keeps a label under the cap whole, however long', () => {
+    const mid = 'Orders service which creates orders and tracks them';
+    expect(applyLabel(square, mid, undefined)).toEqual({ label: mid, capped: false });
+  });
+
   it('drops a bracketed aside into the note', () => {
-    expect(applyLabel(square, 'Web client (React SPA served from the CDN)', undefined)).toEqual({
+    const text = `Web client (${tail('React SPA served from the CDN')})`;
+    expect(text.length).toBeGreaterThan(GRAPH_LABEL_MAX);
+    expect(applyLabel(square, text, undefined)).toEqual({
       label: 'Web client',
-      note: 'Web client (React SPA served from the CDN)',
+      note: text,
       capped: true,
     });
   });
 
   it('keeps the noun phrase before a clause word, ahead of the note it had', () => {
-    expect(
-      applyLabel(
-        square,
-        'Orders service which creates orders  and   tracks them',
-        'Owned by the orders team.',
-      ),
-    ).toEqual({
+    const text = tail('Orders service which creates orders  and   tracks them');
+    expect(applyLabel(square, text, 'Owned by the orders team.')).toEqual({
       label: 'Orders service',
-      note: 'Orders service which creates orders and tracks them\n\nOwned by the orders team.',
+      note: `${text.replace(/\s+/g, ' ')}\n\nOwned by the orders team.`,
       capped: true,
     });
-    expect(
-      applyLabel(square, 'Message queue for async events between our services', undefined).label,
-    ).toBe('Message queue');
+    expect(applyLabel(square, tail('Message queue for async events'), undefined).label).toBe(
+      'Message queue',
+    );
   });
 
-  it("keeps a short label, cuts an arrow's, and keeps any other element's whole", () => {
+  it("keeps a short label, cuts an arrow's past the cap, and keeps any other element's whole", () => {
     expect(applyLabel(square, 'Sign in', 'n')).toEqual({ label: 'Sign in', capped: false });
-    const long = 'Payment card validation and settlement reconciliation pipeline stage';
+    const long = tail('Payment card validation and settlement reconciliation pipeline stage');
     expect(applyLabel(arrow, long, undefined)).toMatchObject({ capped: true });
     expect(applyLabel(arrow, long, undefined)).not.toHaveProperty('note');
     expect(applyLabel(sticky, long, undefined)).toEqual({ label: long, capped: false });
@@ -72,7 +84,17 @@ describe('fitToLabel (EO22)', () => {
     const narrow = { ...square, width: 60, label: 'Login' } as Element;
     const dw = need(longer).width - need('Login').width;
     expect(fitToLabel(narrow, { ...narrow, label: longer }).fit.widened).toEqual([60, 60 + dw]);
-    expect(fitToLabel(narrow, { ...narrow, label: 'Logout' }).fit).toEqual({});
+    const roomy = { ...square, width: 110, label: 'Login' } as Element;
+    expect(fitToLabel(roomy, { ...roomy, label: 'Logout' }).fit).toEqual({});
+  });
+
+  it('widens a box narrower than its new longest word, so the word never breaks', () => {
+    const narrow = { ...square, width: 60, label: 'Login' } as Element;
+    const { el, fit } = fitToLabel(narrow, { ...narrow, label: 'Logout' });
+    expect(fit.widened![1]).toBeGreaterThan(60);
+    expect(wordShortfall(el as BoxedElement).by).toBe(0);
+    // The same label again leaves the box as it is.
+    expect(fitToLabel(narrow, narrow).fit).toEqual({});
   });
 
   it('grows taller for a label that wraps onto more lines', () => {

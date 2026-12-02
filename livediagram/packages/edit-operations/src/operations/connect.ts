@@ -8,6 +8,7 @@ import {
   anchorPrimarySide,
   bestAnchorTowards,
   createPinnedArrow,
+  loopSelfEdges,
   recolourElementForTheme,
   endpointPosition,
   orthogonalBends,
@@ -60,6 +61,18 @@ export function withoutRoute(arrow: ArrowElement): ArrowElement {
 // the tab as it now stands.
 export function rerouted(arrow: ArrowElement, elements: readonly Element[]): ArrowElement {
   const bare = withoutRoute(arrow);
+  // A line from a box back to itself loops round its corner with the most room, out past its side and top, its label
+  // on the loop's top run clear of the box, as a graph draws one: drawn between two of its own anchors it bowed over
+  // the box's header, "parent_of" written on TASK's id row (run b20).
+  if (
+    bare.from.kind === 'pinned' &&
+    bare.to.kind === 'pinned' &&
+    bare.from.elementId === bare.to.elementId
+  ) {
+    const all = elements.map((el) => (el.id === bare.id ? bare : el));
+    // The arrow is among them, so it comes back, looped or (its box gone) as it was.
+    return loopSelfEdges(all).find((el) => el.id === bare.id) as ArrowElement;
+  }
   if (bare.arrowStyle !== 'angled' || bare.from.kind !== 'pinned') return bare;
   const side = anchorPrimarySide(bare.from.anchor);
   const all = elements.map((el) => (el.id === bare.id ? bare : el));

@@ -21,7 +21,7 @@ backdrop, a heavy display heading, pills with a coloured dot, the glowing search
 - **The dashboard** under it, beside the sidebar, at every width ([One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)): **Continue**
   (the design last opened or made) and **Pinned** (up to six pinned designs) side by side, then four movable widgets,
   **Recent**, **Inbox**, **Live Now** and **Most Used**, in a main and a side column the person arranges with **Edit
-  Layout**, saved to their account (a guest's, to this browser). It scrolls with the page.
+  Layout** (where **Add Widget** also adds **My Cards**, a **Folder** or **Ask Knowledge**, none shown until added), saved to their account (a guest's, to this browser). It scrolls with the page.
 - **Display headings** set the panels apart. Each opens with its heading row: the title (about 24 px, extra bold,
   tight tracking) and its quiet link at the right end (Recent's **See All**). No rule runs under the row. Generous
   space (about 40 px) separates one panel from the next.

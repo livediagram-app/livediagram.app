@@ -252,20 +252,23 @@ const HOSTS = (
 function Page({ value, children }: { value: EditorContextValue; children?: ReactNode }) {
   const chrome = usePublishEditorChrome(value);
   return (
-    <EditorContext.Provider value={value}>
-      <EditorChromeContext.Provider value={chrome}>
-        <EditorViewHeader
-          isOffline={false}
-          headerCommunity={false}
-          isMobileViewport={false}
-          landscapeShown
-        />
-        <EditorViewFooter isOffline={false} landscapeShown onSelectTab={() => {}} />
-        {HOSTS}
-        <DocumentReader />
-        {children}
-      </EditorChromeContext.Provider>
-    </EditorContext.Provider>
+    // The editor mounts its dialogs inside the selection store (EditorView), and Embed File's on-place watch reads it.
+    <SelectionStoreProvider store={selection}>
+      <EditorContext.Provider value={value}>
+        <EditorChromeContext.Provider value={chrome}>
+          <EditorViewHeader
+            isOffline={false}
+            headerCommunity={false}
+            isMobileViewport={false}
+            landscapeShown
+          />
+          <EditorViewFooter isOffline={false} landscapeShown onSelectTab={() => {}} />
+          {HOSTS}
+          <DocumentReader />
+          {children}
+        </EditorChromeContext.Provider>
+      </EditorContext.Provider>
+    </SelectionStoreProvider>
   );
 }
 

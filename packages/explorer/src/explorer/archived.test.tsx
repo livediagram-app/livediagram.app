@@ -87,19 +87,20 @@ afterEach(() => {
 });
 
 describe('the sidebar', () => {
-  it('holds Recent and Archived under More, and each space its own Library with its Trash', async () => {
-    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work', 'library:my-work']));
-    page(createFakeIndex(), { kind: 'archived' });
+  it('holds Recent and Archived under More, and each space its folders alone', async () => {
+    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work']));
+    page(createFakeIndex({ folders: [folder('a', 'Alpha')] }), { kind: 'archived' });
     expect(row('Archived').getAttribute('aria-current')).toBe('page');
     const more = row('Recent').parentElement!;
     expect([...more.children].map((li) => li.getAttribute('data-tree-label'))).toEqual([
       'Recent',
       'Archived',
     ]);
-    // My Work ends in its Library, whose last row is its Trash.
-    const library = await sections().findByRole('treeitem', { name: 'Library' });
-    expect(rowNames(row('My Work')).at(-1)).toBe('Library');
-    expect(rowNames(library)).toEqual(['Trash']);
+    // My Work holds its folders: its images, shapes, walkthroughs and Trash are tabs of its page.
+    await sections().findByRole('treeitem', { name: 'Alpha' });
+    expect(rowNames(row('My Work'))).toEqual(['Alpha']);
+    expect(sections().queryByRole('treeitem', { name: 'Library' })).toBeNull();
+    expect(sections().queryByRole('treeitem', { name: 'Trash' })).toBeNull();
     // Overview keeps Home, Inbox and Shared With Me.
     const overview = row('Home').parentElement!;
     expect([...overview.children].map((li) => li.getAttribute('data-tree-label'))).toEqual([
@@ -109,33 +110,24 @@ describe('the sidebar', () => {
     ]);
   });
 
-  it('opens a space’s Library for its Trash, and a folded one stays folded until the view changes', async () => {
-    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work']));
-    const { rerender } = page(createFakeIndex(), { kind: 'trash' });
-    const library = await sections().findByRole('treeitem', { name: 'Library' });
-    expect(library.getAttribute('aria-expanded')).toBe('true');
-    expect(row('Trash').getAttribute('aria-current')).toBe('page');
-    fireEvent.click(within(library).getByRole('button', { name: 'Collapse Library' }));
-    expect(library.getAttribute('aria-expanded')).toBe('false');
-    // Folded, the Library stands for the Trash inside it.
-    expect(row('Library').getAttribute('aria-current')).toBe('page');
-    // The same view, drawn again: no spring back.
+  it('keeps the space’s row lit on its Trash tab, folded or open, and opens nothing for it', async () => {
+    localStorage.setItem(EXPANDED_KEY, JSON.stringify([]));
+    const { rerender } = page(createFakeIndex({ folders: [folder('a', 'Alpha')] }), {
+      kind: 'trash',
+    });
+    await waitFor(() => expect(row('My Work').getAttribute('aria-current')).toBe('page'));
+    expect(row('My Work').getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(within(row('My Work')).getByRole('button', { name: 'Expand My Work' }));
     rerender({ kind: 'trash' });
-    expect(row('Library').getAttribute('aria-expanded')).toBe('false');
-    rerender({ kind: 'all' });
-    rerender({ kind: 'trash' });
-    expect(row('Library').getAttribute('aria-expanded')).toBe('true');
+    expect(row('My Work').getAttribute('aria-current')).toBe('page');
+    rerender({ kind: 'shape-libraries' });
+    expect(row('My Work').getAttribute('aria-current')).toBe('page');
   });
 
-  it('folds and opens a Library from a click on its row', async () => {
-    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work']));
+  it('gives a space a chevron only while it has folders', async () => {
     page(createFakeIndex(), { kind: 'all' });
-    const library = await sections().findByRole('treeitem', { name: 'Library' });
-    expect(library.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(within(library).getAllByRole('button', { name: 'Library' })[0]!);
-    expect(library.getAttribute('aria-expanded')).toBe('true');
-    fireEvent.click(within(library).getAllByRole('button', { name: 'Library' })[0]!);
-    expect(library.getAttribute('aria-expanded')).toBe('false');
+    await waitFor(() => expect(row('My Work').getAttribute('aria-current')).toBe('page'));
+    expect(row('My Work').getAttribute('aria-expanded')).toBeNull();
   });
 
   it('opens every folder down to a folder inside an open space, never the space, and only ever adds', async () => {
@@ -165,18 +157,18 @@ describe('the sidebar', () => {
       ['b', { id: 'b', parentId: 'a', teamId: null }],
       ['t', { id: 't', parentId: null, teamId: 'T1' }],
     ]);
-    // Never a space (Work Tracker 1420): only the folders inside one, and the Library.
+    // Never a space (Work Tracker 1420): only the folders inside one.
     expect(rowsForView({ kind: 'all' }, byId)).toEqual([]);
     expect(rowsForView({ kind: 'folder', id: 'b' }, byId)).toEqual(['a', 'b']);
     expect(rowsForView({ kind: 'team', id: 'T1' }, byId)).toEqual([]);
     expect(rowsForView({ kind: 'team', id: 'T1', folderId: 't' }, byId)).toEqual(['t']);
     expect(rowsForView({ kind: 'offline' }, byId)).toEqual([]);
-    // A space's Library for its pages and its Trash; Recent and Archived are in no Library.
-    expect(rowsForView({ kind: 'trash' }, byId)).toEqual(['library:my-work']);
-    expect(rowsForView({ kind: 'trash', team: 'T1' }, byId)).toEqual(['library:team:T1']);
-    expect(rowsForView({ kind: 'trash', offline: true }, byId)).toEqual(['library:this-browser']);
-    expect(rowsForView({ kind: 'gallery', team: 'T1' }, byId)).toEqual(['library:team:T1']);
-    expect(rowsForView({ kind: 'walkthroughs' }, byId)).toEqual(['library:my-work']);
+    // A space's tabs are its own row's: nothing inside it opens for them.
+    expect(rowsForView({ kind: 'trash' }, byId)).toEqual([]);
+    expect(rowsForView({ kind: 'trash', team: 'T1' }, byId)).toEqual([]);
+    expect(rowsForView({ kind: 'trash', offline: true }, byId)).toEqual([]);
+    expect(rowsForView({ kind: 'gallery', team: 'T1' }, byId)).toEqual([]);
+    expect(rowsForView({ kind: 'walkthroughs' }, byId)).toEqual([]);
     for (const kind of ['recent', 'archived'] as const)
       expect(rowsForView({ kind }, byId)).toEqual([]);
     expect(rowsForView({ kind: 'home' }, byId)).toEqual([]);

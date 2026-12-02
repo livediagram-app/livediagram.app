@@ -10,8 +10,9 @@ import { gzipSync } from 'node:zlib';
 export const FIRST_LOAD_BUDGETS: Readonly<Record<string, number>> = {
   // The front door: 208.7 KiB measured (2026-11-12, Work Item 341).
   'index.html': 212,
-  // The Explorer, where most people land once signed in: 371.1 KiB measured (2026-11-12, Work Item 341).
-  'explorer.html': 382,
+  // The Explorer, where most people land once signed in: 371.1 KiB measured (2026-11-12, Work Item 341); 382.3 KiB
+  // with Home's Add Widget (2026-12-02, site.md "Add Widget raises /explorer to 384 KiB").
+  'explorer.html': 384,
 };
 
 type FirstLoad = { page: string; scripts: number; gzipBytes: number };
