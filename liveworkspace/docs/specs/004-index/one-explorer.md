@@ -392,6 +392,54 @@ Recent, Inbox, Live Now and Most Used, each a panel (`DashPanel`) in the main or
   across the list) and how often ("31 opens").
   - Narrow: up to five rows, the chart beside the name. Wide: up to eight rows in two columns, larger charts.
 
+##### Widgets you add
+
+Three more widgets wait in **Add Widget**, offered only while the layout is edited: Home never shows them until the
+person adds one. Each takes the same panel, the wide and narrow looks and the column heights as the four above, moves
+the same way, and has **Remove** beside its moves. They stand apart from "Each item shows once": each shows what it is
+set to show, whatever the sections above already hold, and takes nothing from them.
+
+- **My Cards.** The open cards assigned to the person in every plan (liveplanner's cards; an action on another app's
+  element is the Inbox's), from the Explorer's one Inbox read: no request of its own. A card in its board's done
+  column is left out. Soonest due first (past due leads, in red, with "Due" in its words so it never rests on colour),
+  then the undated by when they last changed. Each row: the card type's glyph, its number ("WI-100"), its title, its
+  column as a coloured dot and name, its due day, and its plan ("Work Tracker · Board"). A row opens the card on its
+  board in liveplanner. The heading counts them, with how many are past due ("12 · 3 overdue").
+  - Narrow: up to five rows. Wide: up to eight in two columns.
+  - Empty: a board with a ticked card, **Nothing assigned to you**, "Cards assigned to you in any plan land here,
+    soonest due first."
+  - Offered wherever the Explorer reads the Inbox, so not on livehuddle; signed in only.
+- **Folder.** One folder's items, chosen when it is added (the folder picker, every folder of My Work and the
+  person's teams) and changed with **Change Folder** at its heading. The heading is the folder's name with its
+  team or My Work, and **Open** opens the folder. A person may add several, each its own folder (at most four).
+  - Its items, last changed first, from one items read of the folder (`GET /items?folder=`), its subfolders as a
+    quiet line under them ("3 folders inside"). The app filter applies.
+  - Wide: preview cards in a grid (thumbnail, name, when it changed), up to eight. Narrow: rows (thumbnail, name,
+    when it changed), up to five.
+  - Empty: an open folder, **This folder is empty**, "New items saved here show up on Home." with **Open Folder**.
+  - A folder deleted or out of reach: **This folder is gone**, with **Change Folder** and **Remove**. Outside Edit
+    Layout, Change Folder and Remove save the layout at once.
+- **Ask Knowledge.** A search over one knowledgebase the person can open, chosen when it is added (the person's
+  knowledgebases, most recently opened first) and changed with **Change Knowledgebase**. The heading is the
+  knowledgebase's name; **Open** opens it.
+  - A field ("Search Engineering Handbook or ask a question"). Typing searches its pages as the knowledgebase's own
+    search does (`GET /api/documents/<id>/search`, page titles first, then passages, verified pages preferred), a
+    quarter second after the last key, the earlier request cancelled. Each result: the page's title with the words
+    marked, its trust (**Verified** with a tick, or **Needs Review**), and its passage. A result opens the page.
+  - **Ask** (Enter on the field) opens the knowledgebase's Ask with the question asked (`?view=ask&ask=`), in this tab.
+  - Before typing: up to five of the knowledgebase's pages, verified first, as starting points. Wide shows results in
+    two columns; narrow, one, up to five.
+  - Read from liveknowledge's API as the person, through the same caller the Inbox's verbs use (`InboxActions.api`,
+    [Inbox reading](inbox-reading.md) "Acting in place, in every app, for every app's threads": on another app's address, the workspace token traded for
+    liveknowledge's). A knowledgebase gone or out of reach says so, with **Change Knowledgebase** and **Remove**.
+  - Offered signed in, wherever the page reaches liveknowledge's API that way (so not on livehuddle).
+
+**Add Widget** sits in the bar over the widgets while editing, beside Reset. It opens a centred dialog with its own
+header art: a card per widget (its picture, name, one line of what it shows, and **Add**). A widget already added is
+marked **Added** (Folder and Ask Knowledge stay addable for another folder or knowledgebase). Adding one that needs a
+choice goes straight to its picker; the widget then lands at the top of the side column (the main column when the
+side column is hidden), slides in, and is announced. Done saves it with the rest; Cancel and Escape drop it.
+
 ##### Empty panels
 
 A panel with nothing in it is never a bare line of text: it draws a small purpose-made picture (inline SVG in the brand
@@ -421,12 +469,13 @@ still pinned, unpinned and reordered there.
   its column or to the other one, the others sliding aside to show where it lands (a pointer drag; under reduced
   motion nothing slides). Only the dragged panel moves per pointer move; the widgets re-render only when the drop
   place changes, and on drop.
-- **Done** saves; **Reset** puts the default back (main: Recent; side: Inbox, Live Now, Most Used); Escape leaves
-  without saving.
+- **Done** saves; **Reset** puts the default back (main: Recent; side: Inbox, Live Now, Most Used; every added
+  widget removed); Escape leaves without saving.
 - A column may be emptied; the other then takes the full width. Continue and Pinned never move.
 - **Saved.** Signed in, to the account (`PUT /home-layout`), so it follows the person to every device and app, read
   back in Home's one read; as a guest, or where the Explorer reads only this browser, in this browser's
-  localStorage. A layout saved before a widget existed takes that widget into its default column.
+  localStorage. A layout saved before one of the four movable widgets existed takes it into its default column; an
+  added widget is only ever where the person put it.
 
 ##### Screen readers and keys
 
