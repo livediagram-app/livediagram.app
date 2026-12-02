@@ -8,68 +8,50 @@ import { shopArchitecture } from './fixtures/shop-architecture';
 // Untangling a graph (docs/specs/024-agents/diagram-lint.md "Where it runs").
 const quiet = { log: () => {} };
 
-// An AWS-like system whose default layout crosses well past the limit.
-function aws(): GraphInput {
-  const n = (id: string, extra: Record<string, unknown> = {}) => ({ id, label: id, ...extra });
+// 24 grouped services wired across their groups: angled lines (a flow's own) run behind boxes and cross well past
+// the limit in either direction; straight ones do not. The layout picks its own direction by drawn crossings, so a
+// line style is what an untangle still has to offer.
+function tangled(): GraphInput {
   return {
-    nodes: [
-      n('users'),
-      n('cdn'),
-      n('alb'),
-      n('app1', { group: 'vpc' }),
-      n('app2', { group: 'vpc' }),
-      n('worker', { group: 'vpc' }),
-      n('rds', { shape: 'cylinder', group: 'data' }),
-      n('redis', { shape: 'cylinder', group: 'data' }),
-      n('s3', { shape: 'cylinder' }),
-      n('sqs'),
-    ],
-    edges: [
-      ['users', 'cdn'],
-      ['cdn', 'alb'],
-      ['alb', 'app1'],
-      ['alb', 'app2'],
-      ['app1', 'rds'],
-      ['app2', 'rds'],
-      ['app1', 'redis'],
-      ['app2', 'redis'],
-      ['app1', 'sqs'],
-      ['sqs', 'worker'],
-      ['worker', 'rds'],
-      ['worker', 's3'],
-      ['app2', 's3'],
-    ].map(([from, to]) => ({ from: from!, to: to! })),
-    groups: [
-      { id: 'vpc', label: 'VPC' },
-      { id: 'data', label: 'Data' },
-    ],
+    nodes: Array.from({ length: 24 }, (_, i) => ({
+      id: `n${i}`,
+      label: `Step ${i}`,
+      group: `g${i % 6}`,
+    })),
+    edges: Array.from({ length: 40 }, (_, i) => ({
+      from: `n${i % 24}`,
+      to: `n${(i * 17 + 3) % 24}`,
+    })).filter((e) => e.from !== e.to),
+    groups: Array.from({ length: 6 }, (_, i) => ({ id: `g${i}`, label: `Group ${i}` })),
   };
 }
 
 describe('untangleGraph', () => {
-  it('keeps a variant that clearly crosses less, setting only what the source left unset', () => {
-    const before = lintGraph(aws(), quiet).report;
+  it('keeps a line style that clearly tangles less, leaving the direction to the layout', () => {
+    const before = lintGraph(tangled(), quiet).report;
     expect(before.findings.some((f) => f.code === 'edge-crossings')).toBe(true);
-    const untangled = untangleGraph(aws(), quiet)!;
+    const untangled = untangleGraph(tangled(), quiet)!;
     expect(untangled).not.toBeNull();
     expect(untangled.before.tangle).toBe(tangleOf(before));
     expect(untangled.after.tangle).toBeLessThanOrEqual(untangled.before.tangle * 0.8);
     expect(untangled.before.tangle - untangled.after.tangle).toBeGreaterThanOrEqual(2);
-    expect(untangled.input).toMatchObject({
-      direction: untangled.direction,
-      lines: untangled.lines,
-    });
+    expect(untangled.direction).toBeUndefined();
+    expect(untangled.input.direction).toBeUndefined();
+    expect(untangled.input.lines).toBe(untangled.lines);
+    expect(untangled.lines).not.toBe('angled');
     expect(tangleOf(lintGraph(untangled.input, quiet).report)).toBe(untangled.after.tangle);
   });
 
-  it('leaves a direction and line style the source set, unless asked to tidy', () => {
-    const set = { ...aws(), direction: 'down' as const, lines: 'angled' as const };
-    const kept = untangleGraph(set, quiet);
-    if (kept) expect(kept.input).toMatchObject({ direction: 'down', lines: 'angled' });
-    expect(untangleGraph({ ...set, lines: 'angled' }, quiet)?.direction ?? 'down').toBe('down');
-    const tidied = untangleGraph(set, { ...quiet, all: true });
+  it('keeps a direction and line style the source set, unless asked to tidy', () => {
+    const down = untangleGraph({ ...tangled(), direction: 'down' }, quiet)!;
+    expect(down.input.direction).toBe('down');
+    expect(down.direction).toBeUndefined();
+    // Lines set and no tidy: nothing to vary, and nothing laid out.
+    const set = { ...tangled(), direction: 'down' as const, lines: 'angled' as const };
+    expect(untangleGraph(set, quiet)).toBeNull();
+    const tidied = untangleGraph(set, { ...quiet, all: true })!;
     expect(tidied).not.toBeNull();
-    expect([tidied!.direction, tidied!.lines]).not.toEqual(['down', 'angled']);
+    expect([tidied.input.direction, tidied.lines]).not.toEqual(['down', 'angled']);
   });
 
   it('does nothing within the crossing limit, or for a layout that sets its own shape', () => {
@@ -83,7 +65,7 @@ describe('untangleGraph', () => {
     expect(untangleGraph(calm, quiet)).toBeNull();
     expect(untangleGraph(calm, { ...quiet, all: true })).toBeNull();
     for (const style of ['mindmap', 'cycle', 'lanes', 'c4', 'storm'] as const)
-      expect(untangleGraph({ ...aws(), style }, { ...quiet, all: true })).toBeNull();
+      expect(untangleGraph({ ...tangled(), style }, { ...quiet, all: true })).toBeNull();
   });
 
   it('takes the source’s own lint when given, and lays out nothing more for a calm one', () => {
@@ -96,15 +78,15 @@ describe('untangleGraph', () => {
     };
     const base = lintGraph(calm, quiet).report;
     expect(untangleGraph(calm, { ...quiet, base })).toBeNull();
-    const tangled = lintGraph(aws(), quiet).report;
-    expect(untangleGraph(aws(), { ...quiet, base: tangled })?.before.tangle).toBe(
-      tangleOf(tangled),
+    const report = lintGraph(tangled(), quiet).report;
+    expect(untangleGraph(tangled(), { ...quiet, base: report })?.before.tangle).toBe(
+      tangleOf(report),
     );
   });
 
   it('logs one line with its counts', () => {
     const lines: string[] = [];
-    untangleGraph(aws(), { log: (event) => lines.push(event) });
+    untangleGraph(tangled(), { log: (event) => lines.push(event) });
     expect(lines).toEqual(['[lint] untangle']);
   });
 

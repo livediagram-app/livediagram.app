@@ -11,44 +11,23 @@ import { nextCallNotes, untangleStep } from './untangle-step';
 
 // Crossings fixed, or the next call named (docs/specs/015-api/mcp-server.md §4.3).
 
-// An AWS-like system whose default layout crosses well past the limit.
-const n = (id: string, extra: Record<string, unknown> = {}) => ({ id, label: id, ...extra });
-const aws = (): GraphInput => ({
-  nodes: [
-    n('users'),
-    n('cdn'),
-    n('alb'),
-    n('app1', { group: 'vpc' }),
-    n('app2', { group: 'vpc' }),
-    n('worker', { group: 'vpc' }),
-    n('rds', { shape: 'cylinder', group: 'data' }),
-    n('redis', { shape: 'cylinder', group: 'data' }),
-    n('s3', { shape: 'cylinder' }),
-    n('sqs'),
-  ],
-  edges: [
-    ['users', 'cdn'],
-    ['cdn', 'alb'],
-    ['alb', 'app1'],
-    ['alb', 'app2'],
-    ['app1', 'rds'],
-    ['app2', 'rds'],
-    ['app1', 'redis'],
-    ['app2', 'redis'],
-    ['app1', 'sqs'],
-    ['sqs', 'worker'],
-    ['worker', 'rds'],
-    ['worker', 's3'],
-    ['app2', 's3'],
-  ].map(([from, to]) => ({ from: from!, to: to! })),
-  groups: [
-    { id: 'vpc', label: 'VPC' },
-    { id: 'data', label: 'Data' },
-  ],
+// 24 grouped services wired across their groups: angled lines (a flow's own) cross and run behind boxes well past
+// the limit, straight ones do not.
+const tangled = (): GraphInput => ({
+  nodes: Array.from({ length: 24 }, (_, i) => ({
+    id: `n${i}`,
+    label: `Step ${i}`,
+    group: `g${i % 6}`,
+  })),
+  edges: Array.from({ length: 40 }, (_, i) => ({
+    from: `n${i % 24}`,
+    to: `n${(i * 17 + 3) % 24}`,
+  })).filter((e) => e.from !== e.to),
+  groups: Array.from({ length: 6 }, (_, i) => ({ id: `g${i}`, label: `Group ${i}` })),
 });
 
 const UNTANGLED =
-  /^Tab "Stack": untangled, laid out (down|right) with (angled|straight|curved) lines: \d+ crossings to \d+\.$/;
+  /^Tab "Stack": untangled, (drawn|laid out (down|right)) with (angled|straight|curved) lines: \d+ (crossings|crossed, hidden or doubled lines) to \d+\.$/;
 
 const crossingReport = (fix: string): LintReport =>
   ({
@@ -71,7 +50,7 @@ describe('create_document untangles', () => {
     const { call, posted } = toolsHarness();
     const answer = await call('create_document', {
       name: 'Shop',
-      tabs: [{ name: 'Stack', graph: aws() }],
+      tabs: [{ name: 'Stack', graph: tangled() }],
     });
     expect(answer.isError).toBeFalsy();
     const notes = answer.structuredContent.notes as string[];
@@ -84,7 +63,16 @@ describe('create_document untangles', () => {
     const answer = await call('create_document', {
       name: 'Two',
       tabs: [
-        { name: 'Stack', graph: { nodes: [n('a'), n('b')], edges: [{ from: 'a', to: 'b' }] } },
+        {
+          name: 'Stack',
+          graph: {
+            nodes: [
+              { id: 'a', label: 'a' },
+              { id: 'b', label: 'b' },
+            ],
+            edges: [{ from: 'a', to: 'b' }],
+          },
+        },
       ],
     });
     expect(answer.structuredContent.notes).toBeUndefined();
@@ -92,12 +80,12 @@ describe('create_document untangles', () => {
 });
 
 describe('add_tab and update_document untangle the graph they send', () => {
-  it('add_tab sends the untangled direction and lines', async () => {
+  it('add_tab sends the untangled line style, leaving the direction to the layout', async () => {
     const { call, changesets } = toolsHarness();
-    const answer = await call('add_tab', { documentId: 'd', name: 'Stack', graph: aws() });
+    const answer = await call('add_tab', { documentId: 'd', name: 'Stack', graph: tangled() });
     const sent = changesets[0]!.replace!.graph as GraphInput;
-    expect(sent.direction).toMatch(/^(down|right)$/);
-    expect(sent.lines).toMatch(/^(angled|straight|curved)$/);
+    expect(sent.direction).toBeUndefined();
+    expect(sent.lines).toMatch(/^(straight|curved)$/);
     expect((answer.structuredContent.notes as string[]).some((note) => UNTANGLED.test(note))).toBe(
       true,
     );
@@ -105,7 +93,7 @@ describe('add_tab and update_document untangle the graph they send', () => {
 
   it('a replace keeps a direction and lines the call set, unless it asks to tidy', async () => {
     const { call, changesets } = toolsHarness({ id: 't0', name: 'Stack', rev: 1, elements: [] });
-    const set = { ...aws(), direction: 'down', lines: 'angled' };
+    const set = { ...tangled(), direction: 'down', lines: 'angled' };
     await call('update_document', { documentId: 'd', mode: 'replace', graph: set });
     expect(changesets[0]!.replace!.graph).toMatchObject({ direction: 'down', lines: 'angled' });
     const tidied = await call('update_document', {

@@ -69,9 +69,10 @@ I group-split-edges  core: 12 of 13 arrows cross its border  fix: group by owner
 - The api serves a stored tab's lint as a view, `GET /api/documents/:id/tabs/:tabId?view=lint`
   ([Document views](document-views.md)); the CLI's `tab lint` reads it.
 - The CLI lints a graph or Mermaid file locally, before anything is written (`graph lint`).
-- **Untangling a graph.** `untangleGraph` lays a graph source out again in the directions and line styles the caller
-  left unset (all of them when asked to tidy), lints each, and returns the variant that crosses least, only when it
-  clearly beats the source as given (crossings plus behind down by `LINT_UNTANGLE_MIN_SHARE` and at least
+- **Untangling a graph.** `untangleGraph` draws a graph source again in the line styles the caller left unset (every
+  line style and both directions when asked to tidy; the layout already picks its direction by drawn crossings, so
+  without a tidy the direction stays as given), lints each, and returns the variant that tangles least, only when it
+  clearly beats the source as given (crossings, behind and doubled down by `LINT_UNTANGLE_MIN_SHARE` and at least
   `LINT_UNTANGLE_MIN_DROP`, no new errors). It runs only when the source's own layout breaks the crossing limit, and
   only on flow and tree layouts (a mind map, cycle, sequence, storm, lanes or C4 layout sets its own shape). The MCP
   runs it on every graph or Mermaid tab it writes ([MCP server](../015-api/mcp-server.md#43-create_document)), and a

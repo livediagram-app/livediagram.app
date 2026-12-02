@@ -1,6 +1,6 @@
 // Crossings fixed, or the next call named (docs/specs/015-api/mcp-server.md §4.3 "Crossings fixed, or the next call
-// named"): a graph tab whose lint breaks the crossing limit is laid out again in the directions and line styles the
-// call left unset (every one with `tidy`), kept when it clearly crosses less; `tidy` on raw elements tries the
+// named"): a graph tab whose lint breaks the crossing limit is drawn again in the line styles the call left unset
+// (every line style and direction with `tidy`), kept when it clearly crosses less; `tidy` on raw elements tries the
 // server's own layout. Whatever still crosses or doubles up names the exact call to make next.
 import type { LintReport } from '@livediagram/api-schema';
 import { buildTab, normaliseElements, type Element, type GraphInput } from '@livediagram/document';
@@ -31,13 +31,16 @@ export function untangled(
 /** The lint of a tab the MCP built itself, for `untangled`'s base. */
 export const builtLint = (tab: { elements: Element[] }) => lintTab(tab, { log: quiet });
 
-/** `Tab "Flow": untangled, laid out right with curved lines: 25 crossings to 9.` */
+/** `Tab "Flow": untangled, drawn with curved lines: 25 crossings to 9.`; a tidy that turned it says its direction. */
 export function untangledNote(tabName: string, u: Untangled): string {
   const counts =
     u.after.crossings < u.before.crossings
       ? `${u.before.crossings} crossings to ${u.after.crossings}`
       : `${u.before.tangle} crossed, hidden or doubled lines to ${u.after.tangle}`;
-  return `Tab "${tabName}": untangled, laid out ${u.direction} with ${u.lines} lines: ${counts}.`;
+  const how = u.direction
+    ? `laid out ${u.direction} with ${u.lines} lines`
+    : `drawn with ${u.lines} lines`;
+  return `Tab "${tabName}": untangled, ${how}: ${counts}.`;
 }
 
 /**
