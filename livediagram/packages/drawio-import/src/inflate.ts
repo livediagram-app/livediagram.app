@@ -2,7 +2,17 @@
 // inflated under the import's byte budget (lib/inflate.ts).
 import { inflateBytes, type ByteBudget } from './inflate-bytes';
 
-export const latin1 = (bytes: Uint8Array): string => new TextDecoder('latin1').decode(bytes);
+// Bytes as ISO-8859-1, one char per byte, as draw.io reads a PNG chunk (String.fromCharCode). Not
+// TextDecoder('latin1'): the Encoding Standard makes that windows-1252, which turns 0x80 to 0x9F into other
+// characters. Chunked, so a large page never spreads past the engine's argument limit.
+const LATIN1_CHUNK = 0x8000;
+export function latin1(bytes: Uint8Array): string {
+  let out = '';
+  for (let at = 0; at < bytes.length; at += LATIN1_CHUNK) {
+    out += String.fromCharCode(...bytes.subarray(at, at + LATIN1_CHUNK));
+  }
+  return out;
+}
 
 export function base64Bytes(text: string): Uint8Array {
   const binary = atob(text.replace(/\s+/g, ''));

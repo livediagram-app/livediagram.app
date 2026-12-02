@@ -1,7 +1,7 @@
 import { deflateRawSync, deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { ByteBudget, BudgetExceeded, inflateBytes } from './inflate-bytes';
-import { decompressDiagram } from './inflate';
+import { decompressDiagram, latin1 } from './inflate';
 
 const compress = (xml: string) =>
   deflateRawSync(Buffer.from(encodeURIComponent(xml), 'latin1')).toString('base64');
@@ -62,5 +62,16 @@ describe('inflateBytes', () => {
     await expect(
       inflateBytes(deflateSync(Buffer.from('hello')), 'deflate', budget),
     ).rejects.toBeInstanceOf(BudgetExceeded);
+  });
+});
+
+describe('latin1', () => {
+  it('reads each byte as the char of that code, 0x80 to 0x9F included', () => {
+    expect(latin1(new Uint8Array([0x41, 0xe9, 0x80, 0x9f, 0xff]))).toBe('Aé\u0080\u009fÿ');
+  });
+
+  it('reads a page longer than one chunk whole', () => {
+    const bytes = new Uint8Array(100_001).fill(0x61);
+    expect(latin1(bytes)).toBe('a'.repeat(100_001));
   });
 });

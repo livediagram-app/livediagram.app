@@ -127,7 +127,7 @@ Never throws: any exception inside is caught and refused as `unreadable`, logged
 ### 3. Inflate
 
 - `decompressDiagram(text, budget)`: remove whitespace, `atob` → bytes, `inflateBytes(bytes,
-'deflate-raw', budget)`, decode as Latin-1 (the payload is URI-encoded ASCII), then
+'deflate-raw', budget)`, decode as Latin-1, one char per byte with `String.fromCharCode` in 32 KiB chunks, never `TextDecoder('latin1')`, which is windows-1252 (the payload is URI-encoded ASCII), then
   `decodeURIComponent`; if that throws, the Latin-1 text itself (an unencoded payload, D14). Finally
   remove C0 control characters other than tab, LF, CR (draw.io's `zapGremlins`).
 - `inflateBytes(bytes, format, budget)`: pipe a one-chunk `ReadableStream` through
