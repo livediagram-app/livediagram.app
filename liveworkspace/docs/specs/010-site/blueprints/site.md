@@ -318,6 +318,15 @@ Measured with each build's own export: 391,192 to 384,884 bytes (382.0 to 375.9 
 unchanged. `panes-lazy-load.test.ts` keeps all three out of a static import anywhere in the package, and
 `app/first-load-lazy.test.ts` keeps the chips' import dynamic. The budget stays at 382 KiB.
 
+**A space's tabs replace its Library rows (2026-12-02).** Every space's page carries Files, Assets and Trash tabs
+(`packages/explorer/src/explorer/space-tabs/`), and the sidebar's Library rows (`sidebar/SpaceLibraryRows.tsx`,
+`useDragHoverOpen.ts`) are gone. The page's head and tab bar, with the Trash tab's drop target, are their own chunk
+(`space-tabs/lazy.ts`, fetched once idle with the other panes): a block of their height stands in while they land, so
+the open tab never moves; the team view's copy rides its own lazy chunk. Measured with the site's own export:
+`/explorer` 381.7 KiB gzipped in 23 scripts (main 380.8 KiB in CI the same day), inside its 382 KiB budget. Drawn up
+front, the tab bar took it to 382.6 KiB. `panes-lazy-load.test.ts` keeps the head, the bar and their hooks out of every
+first-load module.
+
 **Each space's Library holds its Trash (2026-12-01, Work Tracker 1551).** The one Trash, grouped by space, became
 one Trash per space: My Work's at `/explorer/trash`, a team's at `?team=<id>`, Offline's at `?space=offline`, each a
 row of its space's Library in the sidebar (`sidebar/SpaceLibraryRows.tsx`) and a tab of the Library behind the

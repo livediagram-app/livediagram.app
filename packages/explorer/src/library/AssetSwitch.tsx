@@ -7,7 +7,7 @@
 
 import { useRef, type ReactNode } from 'react';
 import { useExplorer } from '../explorer/context';
-import { useAssetKinds } from '../explorer/space-tabs/SpaceTabs';
+import { useAssetKinds } from '../explorer/space-tabs/hooks';
 import {
   ASSET_LABELS,
   assetViewOf,

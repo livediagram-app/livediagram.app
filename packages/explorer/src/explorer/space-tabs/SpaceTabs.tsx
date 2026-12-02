@@ -4,9 +4,10 @@
 // page, Files, Assets and Trash, and a team's People, Usage and Audit Log after them. The arrow keys move between them
 // (the WAI-ARIA tabs pattern, activating as they move). The Trash tab is also the space's Trash target: while something
 // of the space drags it wakes (dashed, "Drop to Trash"), fills while the drag is over it and takes the drop, as the
-// sidebar's Trash row did before the tabs.
+// sidebar's Trash row did before the tabs. Its own chunk (lazy-panes.ts SpaceTabs): a placeholder of its height stands
+// in while it lands, so the open tab's content never moves.
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   TRASH_BIN,
   TRASH_OVER,
@@ -14,48 +15,14 @@ import {
   useTrashTarget,
   type TrashSpace,
 } from '../../drag/drag';
-import { useLibraryHost } from '../../library/context';
-import { useExplorer } from '../context';
 import { TrashIcon } from '../../ui/icons';
-import {
-  assetKindsOf,
-  assetsViewOf,
-  filesViewOf,
-  SPACE_TAB_LABELS,
-  teamOfSpace,
-  trashViewOf,
-  type AssetKind,
-  type SpaceTab,
-} from './space';
+import { SPACE_TAB_LABELS, type SpaceTab } from './space';
 
 const TAB =
-  '-mb-px inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500';
+  '-mb-px inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3 text-sm max-sm:gap-1.5 max-sm:px-2 font-semibold transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500';
 const TAB_ON = 'border-brand-600 text-slate-900 dark:border-brand-400 dark:text-white';
 const TAB_OFF =
   'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100';
-
-/** The Assets kinds a space offers (none: no Assets tab). */
-export function useAssetKinds(space: TrashSpace): AssetKind[] {
-  const host = useLibraryHost();
-  const key = 'offline' in space ? 'offline' : (space.team ?? '');
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for `space`, a fresh object each render.
-  return useMemo(() => assetKindsOf(host, space), [host, key]);
-}
-
-/** Goes to one of a space's own tabs (Files, Assets, Trash); false for a tab it doesn't own (a team's others). */
-export function useSpaceTabNav(space: TrashSpace): (tab: SpaceTab) => boolean {
-  const { navigate } = useExplorer();
-  const kinds = useAssetKinds(space);
-  return (tab) => {
-    if (tab === 'files') navigate(filesViewOf(space));
-    else if (tab === 'trash') navigate(trashViewOf(space));
-    else if (tab === 'assets') {
-      const to = assetsViewOf(kinds, teamOfSpace(space));
-      if (to) navigate(to);
-    } else return false;
-    return true;
-  };
-}
 
 export function SpaceTabs({
   space,
@@ -74,7 +41,29 @@ export function SpaceTabs({
   onTab: (tab: SpaceTab) => void;
 }) {
   const refs = useRef<Partial<Record<SpaceTab, HTMLButtonElement | null>>>({});
+  const list = useRef<HTMLDivElement>(null);
   const trash = useTrashTarget(space);
+  // A narrow screen scrolls the bar: the open tab is kept in view, and the far edge fades while tabs lie past it.
+  const [more, setMore] = useState(false);
+  const measure = () => {
+    const el = list.current;
+    if (el) setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  };
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [tabs.length]);
+  useEffect(() => {
+    const el = list.current;
+    const on = refs.current[current];
+    if (!el || !on || el.scrollWidth <= el.clientWidth) return;
+    el.scrollLeft = Math.max(0, on.offsetLeft + on.offsetWidth - el.clientWidth + 24);
+  }, [current]);
   const step = (from: SpaceTab, by: number) => {
     const next = tabs[(tabs.indexOf(from) + by + tabs.length) % tabs.length]!;
     onTab(next);
@@ -85,7 +74,10 @@ export function SpaceTabs({
       role="tablist"
       aria-label={label}
       data-space-tabs=""
-      className="-mx-1 flex gap-1 overflow-x-auto border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700"
+      data-more={more ? '' : undefined}
+      ref={list}
+      onScroll={measure}
+      className="relative -mx-1 flex gap-1 overflow-x-auto max-sm:gap-0 data-[more]:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] border-b border-slate-200 px-1 pt-1 [scrollbar-width:none] dark:border-slate-700"
     >
       {tabs.map((t) => {
         const on = t === current;
@@ -132,7 +124,8 @@ export function SpaceTabs({
             {t === 'trash' ? (
               <span
                 aria-hidden
-                className={`flex transition-transform duration-short ease-out [&_svg]:size-4 ${TRASH_BIN[trash.state]}`}
+                // On a phone the icon shows only while the tab is a drop target, so every tab fits the width.
+                className={`flex transition-transform duration-short ease-out [&_svg]:size-4 ${target ? '' : 'max-sm:hidden'} ${TRASH_BIN[trash.state]}`}
               >
                 <TrashIcon />
               </span>

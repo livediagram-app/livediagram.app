@@ -8,6 +8,7 @@
 // which owns the lists and loads the log's code only when it is opened.
 
 import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useAssetKinds, useSpaceTabNav } from '../../explorer/space-tabs/hooks';
 import { SpaceTabs } from '../../explorer/space-tabs/SpaceTabs';
 import type { SpaceTab } from '../../explorer/space-tabs/space';
 import { HoverCard, PictureDisc } from '@liveworkspace/ui';
@@ -47,7 +48,6 @@ export function TeamView({
   onTab,
   onGone,
   filesCount,
-  assets,
   content,
   audit,
 }: {
@@ -56,24 +56,30 @@ export function TeamView({
   viewerId?: string | null;
   helpHref?: string;
   tab: SpaceTab;
-  onTab: (tab: SpaceTab) => void;
+  /** Goes to a team tab of the caller's (Files, People, Usage, Audit Log); false for Assets and Trash, which the
+   *  view goes to itself. */
+  onTab: (tab: SpaceTab) => boolean;
   onGone: () => void;
   filesCount: number | null;
-  /** Whether the team has an Assets tab: the host keeps one of its kinds. */
-  assets: boolean;
   /** The open tab when it is the caller's: Files, Assets or Trash. */
   content: ReactNode;
   audit: ReactNode;
 }) {
   const actions = useTeamActions({ details, reload, viewerId, onGone });
+  const space = { team: details.team.id };
+  const assets = useAssetKinds(space).length > 0;
+  const goSpaceTab = useSpaceTabNav(space);
   const composer = useRef<InviteComposerHandle>(null);
   // A Member who follows an Audit Log link lands on Files, as with no tab named: the log is the admins' alone.
   // Usage only while the service has the team (Pro on, answered): a link to it lands on Files until then.
   const usage = useTeamSubscription(details.team.id) !== null;
   const shown: SpaceTab =
     (tab === 'audit' && !actions.admin) || (tab === 'usage' && !usage) ? DEFAULT_TEAM_TAB : tab;
+  const go = (next: SpaceTab) => {
+    if (next !== shown && !onTab(next)) goSpaceTab(next);
+  };
   const invite = () => {
-    if (shown !== 'people') onTab('people');
+    go('people');
     // After the tab has drawn the field.
     requestAnimationFrame(() => composer.current?.focus());
   };
@@ -84,12 +90,12 @@ export function TeamView({
         actions={actions}
         onInvite={invite}
         onPeople={() => {
-          if (shown !== 'people') onTab('people');
+          go('people');
         }}
         helpHref={helpHref}
       />
       <SpaceTabs
-        space={{ team: details.team.id }}
+        space={space}
         label={details.team.name}
         tabs={[
           'files',
@@ -101,7 +107,7 @@ export function TeamView({
         ]}
         current={shown}
         counts={{ files: filesCount, people: details.members.length }}
-        onTab={onTab}
+        onTab={go}
       />
       <div role="tabpanel" aria-labelledby={`space-tab-${shown}`} id={`space-panel-${shown}`}>
         {shown === 'people' ? (

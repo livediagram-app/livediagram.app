@@ -12,7 +12,6 @@ import { SpaceShell } from './space-tabs/SpaceShell';
 import { useTeams } from '../teams/context';
 import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS, viewLens, withLens } from '../views';
 import type { SpaceTab } from './space-tabs/space';
-import { useAssetKinds, useSpaceTabNav } from './space-tabs/SpaceTabs';
 import { useExplorer } from './context';
 import { NotFoundCard } from './NotFoundCard';
 import { SECTIONS_BAR_ATTR } from './PhoneSections';
@@ -51,8 +50,6 @@ export function TeamPage({
 }) {
   const { teams, viewerId, helpHref, navigate, view } = useExplorer();
   const space = { team: teamId };
-  const assets = useAssetKinds(space).length > 0;
-  const goSpaceTab = useSpaceTabNav(space);
   const member = teams.some((t) => t.id === teamId);
   const [load, reload] = useTeamDetails(teamId);
   const { retryMyTeams } = useTeams();
@@ -82,15 +79,15 @@ export function TeamPage({
   if (load.state === 'loading') return <TeamPageSkeleton />;
   const { details } = load;
   const teamHelp = helpHref?.({ kind: 'team', id: teamId });
-  // The tab is in the address (Files, the default, rides none; Assets and Trash are views of their own); the Files
-  // lens stays with Files alone.
-  const onTab = (next: SpaceTab) => {
-    if (next === tab) return;
+  // The tab is in the address (Files, the default, rides none; Assets and Trash are views of their own, which the
+  // team view goes to); the Files lens stays with Files alone.
+  const onTab = (next: SpaceTab): boolean => {
     if (next === DEFAULT_TEAM_TAB && view.kind === 'team')
       navigate(withLens({ kind: 'team', id: teamId }, viewLens(view)));
     else if (next === 'people' || next === 'usage' || next === 'audit')
       navigate({ kind: 'team', id: teamId, tab: next });
-    else goSpaceTab(next);
+    else return false;
+    return true;
   };
   return (
     <Suspense fallback={<TeamPageSkeleton />}>
@@ -102,7 +99,6 @@ export function TeamPage({
         tab={tab}
         onTab={onTab}
         filesCount={filesCount}
-        assets={assets}
         content={children}
         onGone={() => {
           navigate({ kind: 'all' });
