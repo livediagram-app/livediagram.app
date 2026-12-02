@@ -1,6 +1,6 @@
 # Live app
 
-The Pages editor: where people design logos and wireframes and edit photos on pages, and export them.
+The Pages editor: where people design logos and wireframes, edit photos and model things to 3D print on pages, and export them.
 
 - **Workspace:** `apps/live` (`@livedesign/live`).
 - **Public URL:** `https://www.livedesign.app`: the app serves at **clean routes** (`/design/...`, `/explorer/...`, `/new`, ...); the [router app](../016-platform/router-app.md) selects it by route. There's no `/live` URL prefix.

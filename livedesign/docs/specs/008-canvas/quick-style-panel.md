@@ -47,12 +47,14 @@ whenever something is selected.
 
 ## Where it sits
 
-On a desktop the bar is **a sidebar docked on the canvas's left**: a panel card, named Quick Style,
-just inside the canvas below the Toolbar strip, beside Contents when Contents is docked down the left
-(16 px from it, as the left corner panels keep) and 12 px from the canvas's edge when it is not. It is
-as wide as a colour row (its targets, inside 12 px of padding a side) and as tall as its rows, never
-taller than the canvas leaves it above the bottom controls and any panel docked in the bottom-left
-corner; past that its rows scroll inside it.
+On a desktop the bar is **a sidebar docked on the canvas's left**, as Contents docks: named Quick Style, opaque,
+flush against Contents when Contents is docked down the left (else against the canvas's left edge), from just below
+the Toolbar strip down to the canvas's foot, its top-right corner rounded and its right edge bordered as Contents'.
+It is as wide as a colour row (its targets, inside 12 px of padding a side); its rows scroll inside it. A panel docked
+in the bottom-left corner sits to its right while its lane is kept (below), never under it.
+
+On a model page the **Part panel is this sidebar** ([Model pages](../032-model/model-pages.md) "The Part panel"): the
+selected parts' settings take the sidebar's place, look and width, and nothing floats on the right.
 
 - **Every row in view, inline.** One section per row that applies, in the order below, each headed by
   its full name ("Stroke", "Fill", "Text colour", "Stroke width", ...) over its choices: the colour

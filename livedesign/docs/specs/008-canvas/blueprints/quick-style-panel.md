@@ -290,16 +290,14 @@ ids (`pen.subject` / `highlighter.subject` of kind `strokes`); empty for a tool 
 (`pagesMode.pages`) and the current page id.
 
 Desktop: `CanvasChrome` draws `QuickStyleSidebarSlot` (not on a phone, not in zen) after the Contents sidebar and
-before the dock layer, so a corner panel paints over it: `absolute`, `pointer-events-none`, `z-[var(--z-panel)]`,
-`flex flex-col items-start`; `left = quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth)`
-(`contentsSidebarClearancePx` beside a docked Contents, else `QUICK_STYLE_SIDEBAR_EDGE` 12), `top =
-toolbarTopClearancePx(toolbarScale) + QUICK_STYLE_SIDEBAR_TOP_DROP` (10: level with a framed page's title bar),
-`width = QUICK_STYLE_SIDEBAR_WIDTH · panelScale`, `bottom = quickStyleSidebarBottom(el, QUICK_STYLE_SIDEBAR_WIDTH · panelScale)`:
-`quickStyleSidebarFoot` over `[data-dock-corner="bottom-left"], [data-zoom-cluster]` in the chrome, each one under the
-sidebar's column giving `canvas.bottom - foot.top + 12`, else 12. Measured in a layout effect and again on a
-`ResizeObserver` of those feet, a window resize, and a change of the bottom-left stack (`bottomLeftKey`) or `left`. It
-registers its element with `setQuickStyleSidebarSlot` (cleared only by its own element); the bar reads it with
-`useQuickStyleSidebarSlot()` and portals `QuickStyleSidebar` into it. No place, no sidebar.
+before the dock layer: `absolute`, `pointer-events-none`, `z-[var(--z-panel)]`, `flex flex-col`; `left =
+quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth)` (Contents' own width · panelScale, flush against it,
+else 0), `top = toolbarTopClearancePx(toolbarScale)` (as Contents' top), `bottom = 0`, `width =
+QUICK_STYLE_SIDEBAR_WIDTH · panelScale`. The bottom-left corner stack's `left` adds that width while the lane is kept
+(`quickStyleLaneLeft`), so a corner panel sits beside it. It registers its element with `setQuickStyleSidebarSlot`
+(cleared only by its own element); the bar reads it with `useQuickStyleSidebarSlot()` and portals `QuickStyleSidebar`
+into it, filling it (`h-full`, Contents' frame: `rounded-tr-2xl border-r border-t`, opaque). On a model page in focus
+`ModelChrome` portals the Part panel (`ModelPartPanel docked`) into the same slot. No place, no sidebar.
 
 Lane: `QuickStyleHost` publishes `setQuickStyleLane(!off && !deps.editsBlocked)` in a layout effect (false on
 unmount); `off` is Settings off, zen, split view or an embed, kept apart from `hidden` (an element menu open), which
@@ -509,8 +507,6 @@ QuickTextAlign | QuickIconAlign | QuickClearStyles`; `UI·Opened·QuickStyle<but
 | Lightness clamp, light / dark    | 0.36 to 0.52 / 0.6 to 0.74 | D38                                             | 0.25 to 0.8 |
 | `FILL_WASH` light / dark         | 0.2 / 0.3                  | D38                                             | 0.1 to 0.4  |
 | `QUICK_STYLE_SIDEBAR_WIDTH`      | 266                        | Ten 24 px targets, padding and border           | 266 and up  |
-| `QUICK_STYLE_SIDEBAR_EDGE`       | 12                         | The corner panels' resting inset                | 8 to 16     |
-| `QUICK_STYLE_SIDEBAR_TOP_DROP`   | 10                         | Level with a framed page's title bar            | 0 to 20     |
 | `QUICK_STYLE_LANE_GAP`           | 12                         | The corner panels' inset, kept past the lane    | 8 to 16     |
 | `SWATCH_OVERRIDE_MAX_THEMES`     | 8                          | D45                                             | 1 to 20     |
 | `SWATCH_OVERRIDE_MAX_BYTES`      | 800                        | D45: 4 KB blob, recent exclusions up to ~2.4 KB | 300 to 1200 |

@@ -37,13 +37,13 @@ Every press in the 3D view is the model's:
 
 - **Drag empty space** (or **middle-drag**) to slide the view. **Right-drag** or **Shift-drag** (one finger on a touch screen) turns around the model, two fingers slide it, and **scroll** or **pinch** zooms toward the pointer.
 - The **−** and **+** in the bottom-right corner move the camera out and in, and **Fit** takes you Home.
-- **View**, beside the zoom buttons, takes you **Home**, to **Top**, **Front** or **Right**, or to **Fit Selection** (F).
+- **View**, beside the zoom buttons, takes you **Home**, to **Top**, **Front** or **Right**, or to **Frame Selection** (F).
 - **Snap**, the magnet left of **View**, sets the step parts move, size and turn by: **Off**, 0.1, 0.5, 1 (the default), 2, 5 or 10 mm.
 - The camera is yours alone: someone else turning theirs never moves yours.
 
 ## Shapes and Holes
 
-The palette along the top holds the 3D tools (on a phone, a row at the bottom of the screen): the part categories. **Import** and **Export** have a bar of their own at the top right, beside Share. Select a part and a bar floats over it with what acts on the selection, starting with the handles.
+The palette along the top holds the 3D tools: the part categories (on a phone, swipe it sideways for more). **Import** and **Export** have a bar of their own at the top right, beside Share. Select a part and a bar floats over it with what acts on the selection, starting with the handles.
 
 - Hover a category to see its parts, then click one to add it in the middle of the view, or drag it onto the plate to put it just there. A new part lands on top of whatever is already there, so it never ends up buried inside another part.
   - **Basic**: a **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**, **Wedge**, **Torus**, **Tube**, a **Rounded** box, a **Triangle**, a **Hexagon**, a **Dome** and a thin **Base Plate**.
@@ -51,13 +51,16 @@ The palette along the top holds the 3D tools (on a phone, a row at the bottom of
   - **Symbols**, in four groups: **Shapes** (circle, triangle, star, heart and more), **Signs** (arrows, plus, minus, cross, check), **Nature** (sun, moon, cloud, leaf, flower, paw) and **Things** (house, crown, shield, note, gear), or any **Icon** from the icon library. Each is raised 5 mm high.
   - **Holes**, in three groups: **Shapes** (round, square, slot, hexagon, triangle, cone), **Screws and Nuts** (M3 and M4 countersunk screw holes, a counterbore, a pilot hole, a heat-set insert hole and a nut trap) and **Pockets** (two magnet sizes, a keyhole to hang it on a screw, a cable channel). Move one into a solid and group them to cut it.
   - **Fixings**, in three groups: **Hanging** (keyring loop, hanging loop, wall hook, hanger tab), **Joining** (a peg, a socket it fits and a hinge knuckle) and **Mounting** (standoffs, a screw tab, an L bracket and a foot).
+  - **Objects**, ready to print or to start from, in three groups: **Storage** (an open box, a lidded box, a divided tray, a parts bin, a drawer), **Making** (a project box with screw posts, a pegboard panel, a cable grommet) and **Home** (a plant pot, a soap dish). Boxes are hollow with 2 mm walls that stay 2 mm as you resize them.
 - You can also copy shapes, drawings or text from another page and paste them on a model page to raise them 5 mm.
 - To change a text part's words, type them in the **Part** panel, or press Enter or double-click the text to jump there.
-- **Hole** (H), on the bar over the selection, turns it into a hole: it shows see-through and striped. A hole cuts only once it is grouped with the solids it goes through.
+- **Hole** (H), or **Kind** in the **Part** panel, turns it into a hole: it shows dark and striped. A hole cuts only once it is grouped with the solids it goes through.
 - **Group** (Cmd/Ctrl+G) on the bar joins the selected parts into one: solids join, holes cut. Select a group and the bar has **Ungroup** (Cmd/Ctrl+Shift+G) instead, to part them again just as they were placed.
-- **Duplicate** (Cmd/Ctrl+D), **Mirror** (M, then X, Y or Z), **Align** (L), **Drop to Plate** (D) and **Delete** are on the bar too. Align lines several parts up with each other, or one part with the plate (its edges or its middle).
+- **Duplicate** (Cmd/Ctrl+D), **Mirror** (M, then X, Y or Z), **Align** (L), **Drop to Plate** (D), **Lock** (Cmd/Ctrl+Shift+L) and **Delete** are on the bar too. Align is a 3x3 grid, the plate seen from above: pick a corner, an edge or the centre to line several parts up with each other, or one part with the plate. With several, Bottom, Middle and Top line them up in height.
+- **Lock** stops a part moving or changing until you **Unlock** it: it has no handles, and the Part panel shows it greyed.
+- **Parts**, in the bottom-right corner, lists every part and group: press one to select it, even when it hides behind others.
 
-Click a part to select it, Shift-click to add another, and drag it to slide it over the plate. The handles on the selection **Move** (W), **Turn** (E) or **Size** (R) it: pick which on the bar over it; **Snap** sets the step they move by. Arrow keys nudge by the snap, Shift by ten times as much, and Cmd/Ctrl+Up or Down lifts or lowers it.
+Click a part to select it, Shift-click to add another, and drag it to slide it over the plate. The handles on the selection **Move** (W), **Turn** (E) or **Size** (R) it: pick which from the dropdown on the bar over it; **Snap** sets the step they move by. Arrow keys nudge by the snap, Shift by ten times as much, and Cmd/Ctrl+Up or Down lifts or lowers it.
 
 ## Importing a File
 
@@ -69,28 +72,28 @@ Press **Import** in the tools, or drop files from your computer onto the view (t
 
 ## The Part Panel
 
-Select a part and the **Part** panel opens at the right (on a phone, press **Part** for it). Type exact numbers here:
+Select a part and the **Part** panel opens as the **Quick Style** sidebar down the left (on a phone, open **Appearance** on the page and press **Part**). Type exact numbers here, or scroll the wheel over a field (or drag its letter) to change it as you watch:
 
 - **Text** and **Font**, first, for a text part (a Name Tag's words too).
 - **Kind**: Solid or Hole. **Colour**: the colour picker you use everywhere else, its first row the twelve filament colours, then your custom colours.
-- **Size (mm)**: width, depth and height. Turn on **Keep Aspect Ratio** under them and the other sides follow as you type one.
+- **Size (mm)**: width, depth and height. With **Keep Aspect Ratio** on (the default) the other sides follow as you type one; turn it off to set each side alone.
 - **Position (mm)**: the part's centre from the middle of the plate, and its bottom from the plate's top. **Turn (°)**: around each axis.
-- The shape's own settings: a box's corner radius, how many sides a cylinder or cone has, a cone's top, or a tube's wall.
+- The shape's own settings: a box's corner radius and **Wall** (set it above 0 to hollow the box, open at the top), how many sides a cylinder or cone has, a cone's top, or a tube's wall. A wall stays the same thickness as you resize.
 
 Fields take sums too: type `20+5` or `40/2` and press Enter.
 
 ## Printing It
 
-The stopwatch button beside **View**, bottom right, shows about how long the model prints and how much filament it
-takes, and updates as you build. Press it to see each colour's filament and cost, and the colour changes. Pick the
+The stopwatch button beside **View**, bottom right, shows about how long the model prints (like **1h 9m**), and updates
+as you build. Press it to see the filament it takes, each colour's filament and cost, and the colour changes. Pick the
 **Material** (PLA Basic to start): its price is Bambu Lab's list price a kilogram, not a sale price, and you can
 change it to what you pay. Set your **Infill %** there too: these stay in this browser. It is an estimate; your slicer gives the
 final figure.
 
 **Optimise Model**, at the foot of that panel, makes the model quicker and cheaper to print: it lays each free-standing
-part on its lowest side (as long as no more of it overhangs), sets floating parts on the plate, cuts raised text and
-symbols down to 1.2 mm, evens raised parts that are nearly the same height, and merges colours too close to tell
-apart. Parts that touch each other stay as they are. It says what it saved, and **Undo** puts it all back.
+part on its side when that is much lower (as long as no more of it overhangs), sets floating parts on the plate, and
+merges colours too close to tell apart. It never changes a part's shape or size. Parts that touch each other, and a
+part with a hole in it, keep their way up. It says what it saved, and **Undo** puts it all back.
 
 Press **Export** in the 3D tools, or **3D Print** in the Export dialog.
 

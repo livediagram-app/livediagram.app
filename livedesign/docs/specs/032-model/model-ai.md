@@ -76,7 +76,7 @@ back, keeps it. Leaving the design forgets it.
 
 Each turn sends the model page's model as the editor holds it, and the instruction. The model is its plate, its
 surface, and its parts, each in the shape `change_pages`' `model` op takes ([Model pages](model-pages.md) "Agents"):
-`id`, `shape`, `size`, `at`, `turn`, `hole`, `colour`, `group`, `name`, `text`, `font`, the shape's settings
+`id`, `shape`, `size`, `at`, `turn`, `hole`, `locked`, `colour`, `group`, `name`, `text`, `font`, the shape's settings
 (`radius`, `sides`, `top`, `wall`, `thickness`), and an imported model's `mesh`. A drawing (an icon, a symbol, a pasted
 or imported drawing: shape `outline`) is sent without its drawing.
 
@@ -142,7 +142,9 @@ is Ask's, and the choice is the same one: picking built-in AI in either picks it
 Each in fixed words:
 
 - not signed in: "Sign in to use AI.";
-- no design, or no access: "You can't use AI on this design.";
+- a trashed design: "You can't use AI on this design."; a design kept in this browser only (Sync Design to Server off)
+  has no grant in the index: it is the caller's own, and the AI reads only the model the request sends, so it answers as
+  for an Editor;
 - an empty or too long instruction: "Say what you'd like to ask or change." / "That's more than 1,000 characters.";
 - a model past the bound: "This model is too big for AI to work on at once.";
 - built-in AI's day used: Ask's "You have used today's 30 built-in questions. Try again tomorrow, or use your own AI
