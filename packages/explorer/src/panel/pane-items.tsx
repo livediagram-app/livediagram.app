@@ -228,7 +228,14 @@ export const ItemRow = memo(function ItemRow({
       meta={`Updated ${relativeSince(item.updatedAt, now || Date.now())}`}
       current={current}
       onActivate={editing ? undefined : () => openItem(item)}
-      rowProps={{ onContextMenu: menu.onContextMenu, ...drag }}
+      // `data-item-row`: Open Containing Folder finds and marks it (../explorer/containing-folder.tsx).
+      rowProps={
+        {
+          'data-item-row': item.id,
+          onContextMenu: menu.onContextMenu,
+          ...drag,
+        } as React.HTMLAttributes<HTMLLIElement>
+      }
       trailing={editing ? null : menu.trailing}
     />
   );

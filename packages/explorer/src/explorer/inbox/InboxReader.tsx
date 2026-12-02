@@ -29,6 +29,7 @@ import type { InboxComment, InboxVerb } from '../../types';
 import {
   CheckIcon,
   EyeIcon,
+  FolderOpenIcon,
   MarkUnreadIcon,
   OpenIcon,
   ReplyIcon,
@@ -49,6 +50,7 @@ import { AccessRequestFailure, AccessRequestVerbs, useAccessAnswer } from './Acc
 import { KBD, PRIMARY, SECONDARY } from './pane-buttons';
 import { suggestionOffered } from './suggestion-answer';
 import { openInPlace } from './open-in-place';
+import { containingPlace, useOpenContainingFolder } from '../containing-folder';
 
 // A suggested edit's Accept, Dismiss and failure line load only when one is opened, off the Explorer's first load.
 const SuggestionActions = lazy(() =>
@@ -95,7 +97,8 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
   { entry, onBack, onGone, announce, unread = false, onToggleRead, onActed },
   ref,
 ) {
-  const { client, Link, itemHref, inboxHost, renderThumbnail, viewerId, teamName } = useExplorer();
+  const { client, Link, itemHref, inboxHost, renderThumbnail, viewerId, teamName, teams } =
+    useExplorer();
   const actions = inboxHost?.actions;
   const f = entryFacts(entry, viewerId);
   const site = siteOf(entry.row.app);
@@ -116,6 +119,11 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
         (r) => r.item,
         () => null,
       ),
+  );
+  // Open Containing Folder, once that read is in (no read of its own): hidden for one reached only through a link.
+  const openFolder = useOpenContainingFolder(
+    entry.row.itemId,
+    item ? containingPlace(item, { id: viewerId, teamIds: teams.map((t) => t.id) }) : null,
   );
   const access = item?.access ?? null;
   const viewOnly = isThread && access !== null && !levelAtLeast(access, 'participate');
@@ -291,15 +299,26 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
           </span>
         ))}
         {f.local ? <ThisBrowserPill /> : null}
-        {onToggleRead ? (
-          <span className="ml-auto flex shrink-0 pl-2">
-            <HeaderIconButton
-              label={unread ? 'Mark Read' : 'Mark Unread'}
-              onClick={() => onToggleRead(entry)}
-              dataId={unread ? 'inbox-mark-read' : 'inbox-mark-unread'}
-            >
-              {unread ? <CheckIcon size={15} /> : <MarkUnreadIcon size={15} />}
-            </HeaderIconButton>
+        {onToggleRead || openFolder ? (
+          <span className="ml-auto flex shrink-0 gap-0.5 pl-2">
+            {openFolder ? (
+              <HeaderIconButton
+                label="Open Containing Folder"
+                onClick={openFolder}
+                dataId="inbox-open-folder"
+              >
+                <FolderOpenIcon size={15} />
+              </HeaderIconButton>
+            ) : null}
+            {onToggleRead ? (
+              <HeaderIconButton
+                label={unread ? 'Mark Read' : 'Mark Unread'}
+                onClick={() => onToggleRead(entry)}
+                dataId={unread ? 'inbox-mark-read' : 'inbox-mark-unread'}
+              >
+                {unread ? <CheckIcon size={15} /> : <MarkUnreadIcon size={15} />}
+              </HeaderIconButton>
+            ) : null}
           </span>
         ) : null}
       </nav>
