@@ -1,15 +1,17 @@
 'use client';
 
 // A team's page, at its root (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page"): its header and
-// tabs (teams/page/TeamView.tsx), the Library tab it opens on (the team's list, drawn by the caller), the People tab
-// where the team is run, and for an admin the Audit Log tab (audit/AuditLog.tsx). A team the person is not in (gone, left,
+// tabs (teams/page/TeamView.tsx), the Files tab it opens on, its Assets and Trash (each drawn by the caller), the
+// People tab where the team is run, and for an admin the Audit Log tab (audit/AuditLog.tsx). A team the person is not in (gone, left,
 // never joined) is a not-found card instead.
 
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { LIST_CARD, SKELETON } from '../ui/classes';
-import { useTeamDetails } from '../teams/team-details';
+import { initialsOf, useTeamDetails } from '../teams/team-details';
+import { SpaceShell } from './space-tabs/SpaceShell';
 import { useTeams } from '../teams/context';
-import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS, viewLens, withLens, type TeamTab } from '../views';
+import { DEFAULT_TEAM_TAB, SIDEBAR_LABELS, viewLens, withLens } from '../views';
+import type { SpaceTab } from './space-tabs/space';
 import { useExplorer } from './context';
 import { NotFoundCard } from './NotFoundCard';
 import { SECTIONS_BAR_ATTR } from './PhoneSections';
@@ -36,17 +38,18 @@ export { teamHeadline } from '../teams/team-details';
 export function TeamPage({
   teamId,
   tab = DEFAULT_TEAM_TAB,
-  libraryCount = null,
+  filesCount = null,
   children,
 }: {
   teamId: string;
-  tab?: TeamTab;
-  /** How many items the Library holds, for its tab, when the list is loaded whole. */
-  libraryCount?: number | null;
-  /** The Library tab: the team's list with its toolbar. */
+  tab?: SpaceTab;
+  /** How many items and folders the Files tab lists, for its tab, when the list is loaded whole. */
+  filesCount?: number | null;
+  /** The open tab when it is the caller's: Files (the team's list with its toolbar), Assets or Trash. */
   children: ReactNode;
 }) {
   const { teams, viewerId, helpHref, navigate, view } = useExplorer();
+  const space = { team: teamId };
   const member = teams.some((t) => t.id === teamId);
   const [load, reload] = useTeamDetails(teamId);
   const { retryMyTeams } = useTeams();
@@ -57,18 +60,35 @@ export function TeamPage({
     if (removed) retryMyTeams();
   }, [removed, retryMyTeams]);
   if (!member || load.state === 'gone') return <TeamNotFound />;
-  // Accounts couldn't be asked: the library alone, as before the page had tabs.
-  if (load.state === 'unknown') return <>{children}</>;
+  // Accounts couldn't be asked: the team's name over its own Files, Assets and Trash, with no People to run.
+  if (load.state === 'unknown') {
+    const name = teams.find((t) => t.id === teamId)?.name ?? 'Team';
+    return (
+      <SpaceShell
+        space={space}
+        tab={tab === 'people' || tab === 'usage' || tab === 'audit' ? DEFAULT_TEAM_TAB : tab}
+        filesCount={filesCount}
+        title={name}
+        icon={initialsOf(name)}
+        tone="brand"
+      >
+        {children}
+      </SpaceShell>
+    );
+  }
   if (load.state === 'loading') return <TeamPageSkeleton />;
   const { details } = load;
   const teamHelp = helpHref?.({ kind: 'team', id: teamId });
-  // The tab is in the address (the Library, the default, rides none); the Library's lens stays with the Library alone.
-  const onTab = (next: TeamTab) =>
-    navigate(
-      next === DEFAULT_TEAM_TAB
-        ? withLens({ kind: 'team', id: teamId }, viewLens(view))
-        : { kind: 'team', id: teamId, tab: next },
-    );
+  // The tab is in the address (Files, the default, rides none; Assets and Trash are views of their own, which the
+  // team view goes to); the Files lens stays with Files alone.
+  const onTab = (next: SpaceTab): boolean => {
+    if (next === DEFAULT_TEAM_TAB && view.kind === 'team')
+      navigate(withLens({ kind: 'team', id: teamId }, viewLens(view)));
+    else if (next === 'people' || next === 'usage' || next === 'audit')
+      navigate({ kind: 'team', id: teamId, tab: next });
+    else return false;
+    return true;
+  };
   return (
     <Suspense fallback={<TeamPageSkeleton />}>
       <TeamView
@@ -78,8 +98,8 @@ export function TeamPage({
         helpHref={teamHelp}
         tab={tab}
         onTab={onTab}
-        libraryCount={libraryCount}
-        library={children}
+        filesCount={filesCount}
+        content={children}
         onGone={() => {
           navigate({ kind: 'all' });
           landOnMyWork();

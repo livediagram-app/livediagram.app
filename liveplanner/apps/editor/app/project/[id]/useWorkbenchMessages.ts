@@ -23,6 +23,8 @@ import { selectionIds, type SelectionStore } from '@liveworkspace/workbench/lib/
 export function useWorkbenchMessages(opts: {
   workbench: WorkbenchProjectSession | null;
   hydrated: boolean;
+  // The load failed (not found, or an error): the frame says nothing, so its host shows no tab of it.
+  failed: boolean;
   projectId: string | null;
   projectName: string;
   tabs: readonly Tab[];
@@ -40,7 +42,8 @@ export function useWorkbenchMessages(opts: {
   const { workbench, hydrated, projectId, activeId, selection } = opts;
   const port = workbench?.port ?? null;
   // Where messages go, once the project is in.
-  const target = port !== null && hydrated && projectId !== null ? { port, projectId } : null;
+  const target =
+    port !== null && hydrated && !opts.failed && projectId !== null ? { port, projectId } : null;
   type Target = NonNullable<typeof target>;
   const targetKey = target ? `${target.projectId}` : null;
 

@@ -40,7 +40,14 @@ import {
 /** `/explorer/offline`: Offline's Space (one-explorer.md "Offline, a Space"), at its root or one of its
  *  folders (`?folder=`): the back bar to the level above, New Folder, the folders here as cards by name, then the live
  *  items here as rows, newest change first, both narrowed by the lens. `folder` is the address's `?folder=`. */
-export function ThisBrowserPane({ folder }: { folder: string | null }) {
+export function ThisBrowserPane({
+  folder,
+  inSpacePage = false,
+}: {
+  folder: string | null;
+  /** Its root, drawn inside Offline's page, which names the space over its tabs. */
+  inSpacePage?: boolean;
+}) {
   const { words, view, app, navigate, lensSubjects, setRenamingId } = useExplorer();
   const { host, live } = useThisBrowserItems();
   const folders = useThisBrowserFolders(host ? app : null);
@@ -83,8 +90,9 @@ export function ThisBrowserPane({ folder }: { folder: string | null }) {
   return (
     <div data-explorer-view="offline">
       <PaneHeader
-        title={open?.name ?? BROWSER_STORAGE_COPY.label}
-        crumbs={crumbs}
+        // At its root the space's page names Offline over its tabs (one-explorer.md "A space's tabs").
+        title={open?.name ?? (inSpacePage ? undefined : BROWSER_STORAGE_COPY.label)}
+        crumbs={inSpacePage ? [] : crumbs}
         showFilter={false}
         onCreateFolder={host ? () => create(here, setRenamingId) : undefined}
       />

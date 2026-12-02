@@ -20,7 +20,6 @@ import { EmptyPane } from './EmptyPane';
 import { LocalRow, localTrashed } from './ThisBrowser';
 import { BrowserIcon, useHostExtras } from './host';
 import { BROWSER_STORAGE_COPY } from '../this-browser';
-import { SIDEBAR_LABELS } from '../views';
 import { PaneHeader } from './PaneHeader';
 import { quoted } from '../quoted';
 import { AppMark } from './badges';
@@ -197,7 +196,7 @@ const TrashRow = memo(function TrashRow({
   );
 });
 
-/** One space's Trash (one-explorer.md "A space's Library"): My Work's (`team` null) or a team's, as one card under the
+/** One space's Trash (one-explorer.md "A space's tabs"): My Work's (`team` null) or a team's, as one card under the
  *  space's header with its Empty Trash. */
 export function TrashPane({
   team,
@@ -293,20 +292,14 @@ export function TrashPane({
 /** Offline's Trash (`/explorer/trash?space=offline`): what the app's own Trash holds in this browser. Each opens in
  *  its app, whose own Trash restores or deletes it. */
 export function OfflineTrashPane() {
-  const { words, navigate } = useExplorer();
+  const { words } = useExplorer();
   const { thisBrowser } = useHostExtras();
   const [now] = useState(() => Date.now());
   const trashed = useMemo(() => thisBrowser?.items.filter(localTrashed) ?? [], [thisBrowser]);
   return (
     <div data-explorer-view="trash" data-space="offline">
-      <PaneHeader
-        title={SIDEBAR_LABELS.trash}
-        crumbs={[
-          { name: SIDEBAR_LABELS.thisBrowser, onClick: () => navigate({ kind: 'offline' }) },
-          { name: SIDEBAR_LABELS.trash },
-        ]}
-        showFilter={false}
-      />
+      {/* Offline's Trash tab: the space's page around it names Offline (one-explorer.md "A space's tabs"). */}
+      <PaneHeader showFilter={false} />
       {trashed.length === 0 ? (
         <EmptyPane view={{ kind: 'trash' }} words={words} />
       ) : (

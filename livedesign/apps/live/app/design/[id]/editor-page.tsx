@@ -281,7 +281,10 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
           <EditorLibraryProvider ownerId={ownerId}>
             {/* A live embed's tab chip keeps its tab through the editor's history
                 (liveworkspace/docs/specs/004-index/live-embeds.md "Choosing a tab"). */}
-            <LiveEmbedTabProvider setTab={state.isReadOnly ? undefined : state.applyLiveTab}>
+            <LiveEmbedTabProvider
+              setTab={state.isReadOnly ? undefined : state.applyLiveTab}
+              setPoster={state.isReadOnly ? undefined : state.refreshLivePoster}
+            >
               <EditorView />
             </LiveEmbedTabProvider>
           </EditorLibraryProvider>

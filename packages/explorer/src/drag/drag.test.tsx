@@ -8,7 +8,6 @@ import { Explorer } from '../explorer/Explorer';
 import { ExplorerPanel } from '../panel/ExplorerPanel';
 import { DRAG_HOVER_OPEN_MS, FOLDER_DRAG_MIME, ITEM_DRAG_MIME } from './drag';
 import { EXPANDED_KEY } from '../explorer/sidebar/expansion';
-import { LIBRARY_HOVER_OPEN_MS } from '../explorer/sidebar/useDragHoverOpen';
 
 // A DataTransfer as a browser hands one to every event of a drag.
 function transfer() {
@@ -62,6 +61,8 @@ function renderPage(
 }
 
 const sections = () => within(screen.getByRole('navigation', { name: 'Sections' }));
+// The space's Trash tab, its drop target.
+const trashTab = () => screen.getByRole('tab', { name: 'Trash' });
 const rowOf = (name: string) =>
   sections().getByRole('treeitem', { name }).firstElementChild as HTMLElement;
 const findRow = async (name: string) =>
@@ -78,58 +79,20 @@ const lastUpdate = (index: ReturnType<typeof createFakeIndex>) =>
 describe('drag and drop on the Explorer page', () => {
   beforeEach(() => {
     localStorage.setItem('liveworkspace:explorer-view-mode', 'list');
-    // My Work's Trash is a row of its Library: open, as a person who keeps it open has it.
-    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work', 'library:my-work']));
+    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work']));
   });
   afterEach(() => {
     vi.useRealTimers();
     localStorage.clear();
   });
 
-  it('opens the folded Library under a resting drag, so the Trash inside is in reach', async () => {
-    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work']));
+  it('keeps no Library or Trash row in the sidebar: the Trash is a tab of the space', async () => {
     const index = createFakeIndex({ items: [makeItem(1)] });
     renderPage(index);
-    const row = await itemRow('item-1');
+    await itemRow('item-1');
+    expect(sections().queryByRole('treeitem', { name: 'Library' })).toBeNull();
     expect(sections().queryByRole('treeitem', { name: 'Trash' })).toBeNull();
-    vi.useFakeTimers();
-    const dt = transfer();
-    fireEvent.dragStart(row, { dataTransfer: dt });
-    const library = rowOf('Library');
-    fireEvent.dragEnter(library, { dataTransfer: dt });
-    fireEvent.dragOver(library, { dataTransfer: dt });
-    // A drag passing over leaves it folded; it takes no drop of its own.
-    act(() => vi.advanceTimersByTime(LIBRARY_HOVER_OPEN_MS - 50));
-    expect(sections().queryByRole('treeitem', { name: 'Trash' })).toBeNull();
-    act(() => vi.advanceTimersByTime(60));
-    expect(sections().getByRole('treeitem', { name: 'Trash' })).toBeTruthy();
-    expect(library.getAttribute('data-drop-over')).toBeNull();
-    fireEvent.dragEnd(row, { dataTransfer: dt });
-  });
-
-  it('leaves the Library folded for a drag that leaves it, or one from elsewhere', async () => {
-    localStorage.setItem(EXPANDED_KEY, JSON.stringify(['my-work']));
-    const index = createFakeIndex({ items: [makeItem(1)] });
-    renderPage(index);
-    const row = await itemRow('item-1');
-    vi.useFakeTimers();
-    const library = rowOf('Library');
-    // Not the Explorer's: no drag in the store.
-    fireEvent.dragEnter(library, { dataTransfer: transfer() });
-    act(() => vi.advanceTimersByTime(LIBRARY_HOVER_OPEN_MS * 2));
-    fireEvent.dragLeave(library, { dataTransfer: transfer() });
-    expect(sections().queryByRole('treeitem', { name: 'Trash' })).toBeNull();
-    const dt = transfer();
-    fireEvent.dragStart(row, { dataTransfer: dt });
-    fireEvent.dragEnter(library, { dataTransfer: dt });
-    fireEvent.dragLeave(library, { dataTransfer: dt });
-    act(() => vi.advanceTimersByTime(LIBRARY_HOVER_OPEN_MS * 2));
-    expect(sections().queryByRole('treeitem', { name: 'Trash' })).toBeNull();
-    fireEvent.dragEnter(library, { dataTransfer: dt });
-    fireEvent.drop(library, { dataTransfer: dt });
-    act(() => vi.advanceTimersByTime(LIBRARY_HOVER_OPEN_MS * 2));
-    expect(sections().queryByRole('treeitem', { name: 'Trash' })).toBeNull();
-    fireEvent.dragEnd(row, { dataTransfer: dt });
+    expect(screen.getByRole('tab', { name: 'Trash' })).toBeTruthy();
   });
 
   it('moves a dragged row into a sidebar folder, says where, and undoes', async () => {
@@ -221,18 +184,21 @@ describe('drag and drop on the Explorer page', () => {
     expect((await findRow('tf')).getAttribute('draggable')).toBeNull();
   });
 
-  it('wakes the Trash for the whole drag, and trashes what is dropped on it with an Undo', async () => {
+  it('wakes the Trash tab for the whole drag, and trashes what is dropped on it with an Undo', async () => {
     const index = createFakeIndex({ items: [makeItem(1)] });
     renderPage(index);
     const row = await itemRow('item-1');
-    const trash = rowOf('Trash');
+    const trash = trashTab();
     const dt = transfer();
     fireEvent.dragStart(row, { dataTransfer: dt });
     expect(within(trash).getByRole('status').textContent).toBe('Drop to Trash');
+    expect(trash.getAttribute('data-trash-bin')).toBe('waiting');
+    // Its name stays Trash while it shows what it takes.
+    expect(trash.getAttribute('aria-label')).toBe('Trash');
     fireEvent.dragEnter(trash, { dataTransfer: dt });
     fireEvent.dragOver(trash, { dataTransfer: dt });
     expect(within(trash).getByRole('status').textContent).toBe('Let go to trash it');
-    expect(trash.querySelector('[data-trash-bin]')!.getAttribute('data-trash-bin')).toBe('over');
+    expect(trash.getAttribute('data-trash-bin')).toBe('over');
     fireEvent.drop(trash, { dataTransfer: dt });
     fireEvent.dragEnd(row, { dataTransfer: dt });
     await waitFor(() => expect(index.count('deleteItem')).toBe(1));
@@ -242,19 +208,16 @@ describe('drag and drop on the Explorer page', () => {
     await waitFor(() => expect(index.count('restoreItem')).toBe(1));
   });
 
-  it('wakes only the Trash of the dragged item’s own space, and trashes a team’s item into the team’s', async () => {
-    localStorage.setItem(
-      EXPANDED_KEY,
-      JSON.stringify(['my-work', 'library:my-work', 'team:t1', 'library:team:t1']),
-    );
+  it('wakes a team’s Trash tab for the team’s item alone, and trashes it into the team’s', async () => {
     const index = createFakeIndex({
-      items: [makeItem(1), makeItem(2, { teamId: 't1', ownerId: 'user_other' })],
+      items: [makeItem(2, { teamId: 't1', ownerId: 'user_other' })],
+      folders: [folder('f1')],
     });
     render(
       <Explorer
         app="liveplanner"
         client={index.client}
-        view={{ kind: 'search', q: 'Item' }}
+        view={{ kind: 'team', id: 't1' }}
         onNavigate={vi.fn()}
         itemHref={(i) => `/p/${i.id}`}
         onCreate={vi.fn()}
@@ -263,23 +226,26 @@ describe('drag and drop on the Explorer page', () => {
         heroHidden
       />,
     );
-    const [mine, theirs] = sections()
-      .getAllByRole('treeitem', { name: 'Trash' })
-      .map((t) => t.firstElementChild as HTMLElement);
-    const bin = (row: HTMLElement) =>
-      row.querySelector('[data-trash-bin]')!.getAttribute('data-trash-bin');
-    const teamRow = await itemRow('item-2');
+    // A team's Files are cards.
+    await waitFor(() => expect(document.querySelector('[data-item-card="item-2"]')).toBeTruthy());
+    const teamRow = document.querySelector('[data-item-card="item-2"]')!;
+    const trash = trashTab();
+    // My Work's folder is not the team's: the team's Trash stays at rest and takes nothing.
+    const mine = await findRow('Specs');
+    const other = transfer();
+    fireEvent.dragStart(mine, { dataTransfer: other });
+    expect(trash.getAttribute('data-trash-bin')).toBe('rest');
+    fireEvent.dragEnter(trash, { dataTransfer: other });
+    fireEvent.dragOver(trash, { dataTransfer: other });
+    fireEvent.drop(trash, { dataTransfer: other });
+    fireEvent.dragEnd(mine, { dataTransfer: other });
+    expect(index.count('deleteItem')).toBe(0);
+    expect(screen.queryByRole('dialog')).toBeNull();
     const dt = transfer();
     fireEvent.dragStart(teamRow, { dataTransfer: dt });
-    expect(bin(theirs!)).toBe('waiting');
-    expect(bin(mine!)).toBe('rest');
-    // My Work's Trash takes none of the team's: a drop there does nothing.
-    fireEvent.dragEnter(mine!, { dataTransfer: dt });
-    fireEvent.dragOver(mine!, { dataTransfer: dt });
-    fireEvent.drop(mine!, { dataTransfer: dt });
-    expect(index.count('deleteItem')).toBe(0);
+    expect(trash.getAttribute('data-trash-bin')).toBe('waiting');
     fireEvent.dragEnd(teamRow, { dataTransfer: dt });
-    dragOnto(teamRow, theirs!);
+    dragOnto(teamRow, trash);
     await waitFor(() => expect(index.count('deleteItem')).toBe(1));
     expect(index.calls.find((c) => c.method === 'deleteItem')?.args[0]).toBe('item-2');
   });
@@ -287,7 +253,7 @@ describe('drag and drop on the Explorer page', () => {
   it("asks before deleting a folder dropped on the Trash, and takes nothing from a drag that isn't the Explorer's", async () => {
     const index = createFakeIndex({ folders: [folder('f1')] });
     renderPage(index);
-    const dt = dragOnto(await findRow('Specs'), rowOf('Trash'));
+    const dt = dragOnto(await findRow('Specs'), trashTab());
     expect(dt.types).toContain(FOLDER_DRAG_MIME);
     expect(await screen.findByRole('dialog', { name: /Delete “\u2068Specs\u2069”/ })).toBeTruthy();
   });

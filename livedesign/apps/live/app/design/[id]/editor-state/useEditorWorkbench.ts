@@ -23,7 +23,7 @@ export function useEditorWorkbench({
   persistenceSlice: EditorPersistence;
   collaborationSlice: EditorCollaboration;
 }) {
-  const { workbench, tabs } = designSlice;
+  const { workbench, tabs, designNotFound, loadError } = designSlice;
   const { activeId, selectionStore } = selectionSlice;
   const { selfParticipant, sessionRole, designName, designId, hydrated, designTrashed } =
     sessionSlice;
@@ -33,6 +33,7 @@ export function useEditorWorkbench({
   useWorkbenchMessages({
     workbench,
     hydrated,
+    failed: designNotFound || loadError,
     designId,
     designName,
     tabs,

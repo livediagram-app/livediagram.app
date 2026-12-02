@@ -44,7 +44,6 @@ import {
   LOCAL_ROW_KEY,
   MY_WORK,
   isSpaceKey,
-  libraryKey,
   rowsAbove,
   teamKey,
   type Expansion,
@@ -57,18 +56,15 @@ import { useTeams } from '../teams/context';
 import { NewTeamDialog } from './lazy-dialogs';
 import { SidebarSignInNudge } from './SidebarSignInNudge';
 import { MailIcon } from '../ui/library-icons';
-import { librarySpaceOfView, SpaceLibrary, spaceKeyOf } from './sidebar/SpaceLibraryRows';
+import { spaceKeyOf, spaceTabOfView } from './space-tabs/space';
 import { SIDEBAR_RENAME_FIELD, type SidebarRename, SidebarRow } from './SidebarRow';
 
 export { SIDEBAR_RENAME_FIELD, SidebarRow } from './SidebarRow';
 
-/** The rows to open so the current view's own row shows inside its space: the space's Library for one of its pages
- *  (one-explorer.md "A space's Library"), and every folder down to a folder (rowsAbove). Never a space: a space opens
- *  and folds only when the person does it (one-explorer.md, Work Tracker 1420). Empty for a view with no row inside
- *  a space. */
+/** The rows to open so the current view's own row shows inside its space: every folder down to a folder (rowsAbove).
+ *  Never a space: a space opens and folds only when the person does it (one-explorer.md, Work Tracker 1420). Empty for
+ *  a view with no row inside a space (a space's tabs are its own row's, one-explorer.md "A space's tabs"). */
 export function rowsForView(view: ExplorerView, byId: Parameters<typeof rowsAbove>[1]): string[] {
-  const library = librarySpaceOfView(view);
-  if (library) return [libraryKey(spaceKeyOf(library))];
   const folder = view.kind === 'folder' ? view.id : view.kind === 'team' ? view.folderId : null;
   return folder ? rowsAbove(folder, byId).filter((key) => !isSpaceKey(key)) : [];
 }
@@ -94,11 +90,10 @@ export function spaceOfView(
   view: ExplorerView,
   byId: Parameters<typeof rowsAbove>[1],
 ): string | null {
-  if (view.kind === 'all') return MY_WORK;
   if (view.kind === 'team') return teamKey(view.id);
   if (view.kind === 'offline') return LOCAL_ROW_KEY;
-  const library = librarySpaceOfView(view);
-  if (library) return spaceKeyOf(library);
+  const tab = spaceTabOfView(view);
+  if (tab) return spaceKeyOf(tab.space);
   if (view.kind === 'folder') return rowsAbove(view.id, byId)[0] ?? null;
   return null;
 }
@@ -107,8 +102,7 @@ const START_FOLDS: ReadonlySet<string> = new Set();
 const startFolds = () => START_FOLDS;
 
 /** The open rows, from the Explorer's expansion store: read as the sidebar first renders, so it paints open where it
- *  was left. A space's Library opens before paint when one of its pages is current, so the current row is never
- *  hidden while its space is open.
+ *  was left.
  *  `inFolded(key)`: the current view sits inside that space, and it is folded. */
 function useExpanded(view: ExplorerView) {
   const { expansion, folders } = useExplorer();
@@ -224,12 +218,14 @@ function FolderSubtree({
 }
 
 const MY_WORK_ROOT: DropPlace = { teamId: null, folderId: null };
-const MY_WORK_SPACE = { team: null };
 
 export function Sidebar() {
   const { view, navigate, folders, teams, inbox, hasInbox, viewerId } = useExplorer();
   const { sidebarLinks } = useHostExtras();
   const { expanded, toggle, inFolded } = useExpanded(view);
+  // The space whose page (on any of its tabs) is open: its row is lit.
+  const tabOf = spaceTabOfView(view);
+  const tabKey = tabOf ? spaceKeyOf(tabOf.space) : null;
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const rename: SidebarRename = { renamingId, setRenamingId };
   const myWorkMenu = useMyWorkMenu({ onRename: setRenamingId });
@@ -297,12 +293,12 @@ export function Sidebar() {
           tone="sky"
           label={SIDEBAR_LABELS.myWork}
           marker={<SpaceProBadge teamId={null} />}
-          selected={view.kind === 'all' || inFolded(MY_WORK)}
+          // Lit on every one of its tabs (Files, Assets, Trash), and while folded over a folder inside it.
+          selected={tabKey === MY_WORK || inFolded(MY_WORK)}
           onActivate={() => navigate({ kind: 'all' })}
           depth={0}
           dropTo={MY_WORK_ROOT}
-          // Always: its Library is inside it.
-          expandable
+          expandable={myRoots.length > 0}
           expanded={expanded.has(MY_WORK)}
           onToggleExpand={() => toggle(MY_WORK)}
           onContextMenu={myWorkMenu.onContextMenu}
@@ -318,7 +314,6 @@ export function Sidebar() {
               rename={rename}
             />
           ))}
-          <SpaceLibrary space={MY_WORK_SPACE} depth={1} expanded={expanded} />
         </SidebarRow>
         {teams.map((t) => {
           const roots = folders.childrenOf(null, t.id);
@@ -329,13 +324,11 @@ export function Sidebar() {
               icon={<TeamIcon />}
               tone="indigo"
               label={t.name}
-              selected={
-                (view.kind === 'team' && view.id === t.id && !view.folderId) || inFolded(key)
-              }
+              selected={tabKey === key || inFolded(key)}
               onActivate={() => navigate({ kind: 'team', id: t.id })}
               depth={0}
               dropTo={{ teamId: t.id, folderId: null }}
-              expandable
+              expandable={roots.length > 0}
               expanded={expanded.has(key)}
               onToggleExpand={() => toggle(key)}
               marker={<SpaceProBadge teamId={t.id} />}
@@ -350,7 +343,6 @@ export function Sidebar() {
                   rename={rename}
                 />
               ))}
-              <SpaceLibrary space={{ team: t.id }} depth={1} expanded={expanded} />
             </SidebarRow>
           );
         })}
@@ -378,7 +370,7 @@ export function Sidebar() {
         ) : null}
       </SidebarGroup>
       <SidebarGroup title="More">
-        {/* Recent and Archived span every space, so they stay out of any one space's Library. */}
+        {/* Recent and Archived span every space, so they stay out of any one space. */}
         <SidebarRow
           icon={<ClockIcon />}
           label="Recent"

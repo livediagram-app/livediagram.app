@@ -2,13 +2,20 @@
 
 // A movable widget's bar while Home's layout is edited (one-explorer.md "Edit layout"): a grip to drag it by, its
 // name, and its moves as real buttons (Move Up, Move Down, Move to Main or Move to Side), each named and with a
-// tooltip, so keys and touch move it as a pointer does.
+// tooltip, so keys and touch move it as a pointer does. An added widget has Remove beside its moves.
 
 import { Tooltip } from '@liveworkspace/ui';
 import type { HomeLayout } from '@liveworkspace/index-client';
 import { FOCUS_RING } from '../../ui/classes';
 import type { WidgetPlace } from './dashboard';
-import { GripIcon, MoveDownIcon, MoveUpIcon, ToMainIcon, ToSideIcon } from './home-icons';
+import {
+  GripIcon,
+  MoveDownIcon,
+  MoveUpIcon,
+  RemoveIcon,
+  ToMainIcon,
+  ToSideIcon,
+} from './home-icons';
 
 const MOVE_BUTTON = `inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition duration-micro hover:bg-white hover:text-slate-900 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white ${FOCUS_RING}`;
 
@@ -18,12 +25,15 @@ export function WidgetEditBar({
   onGrab,
   onStep,
   onCross,
+  onRemove,
 }: {
   name: string;
   place: WidgetPlace;
   onGrab: (e: React.PointerEvent) => void;
   onStep: (by: -1 | 1) => void;
   onCross: () => void;
+  /** An added widget's Remove (one-explorer.md "Widgets you add"); the four movable widgets have none. */
+  onRemove?: () => void;
 }) {
   const to: keyof HomeLayout = place.column === 'main' ? 'side' : 'main';
   const crossLabel = `Move ${name} to ${to === 'main' ? 'Main' : 'Side'}`;
@@ -72,6 +82,18 @@ export function WidgetEditBar({
           {to === 'main' ? <ToMainIcon size={15} /> : <ToSideIcon size={15} />}
         </button>
       </Tooltip>
+      {onRemove ? (
+        <Tooltip label={`Remove ${name}`}>
+          <button
+            type="button"
+            aria-label={`Remove ${name}`}
+            onClick={onRemove}
+            className={`${MOVE_BUTTON} hover:!bg-red-50 hover:!text-red-700 dark:hover:!bg-red-500/15 dark:hover:!text-red-300`}
+          >
+            <RemoveIcon size={15} />
+          </button>
+        </Tooltip>
+      ) : null}
     </div>
   );
 }

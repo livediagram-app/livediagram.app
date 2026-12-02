@@ -417,7 +417,7 @@ export type AppLibraryHosts = {
   gallery?: GalleryHost;
   shapeLibraries?: ShapeLibrariesHost;
   walkthroughs?: WalkthroughsHost;
-  /** Each space's Library pages (one-explorer.md "A space's Library pages"), built on first ask and kept. */
+  /** Each space's Library pages (one-explorer.md "A space's tabs"), built on first ask and kept. */
   spaces?: (team: string | null) => SpaceLibraryHosts;
 };
 

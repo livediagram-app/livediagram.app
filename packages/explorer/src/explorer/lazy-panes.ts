@@ -3,6 +3,7 @@
 import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 import { SkeletonRows } from './EmptyPane';
 import { FilteredEmpty, LensBar } from './lazy-lens';
+import { SpaceHead } from './space-tabs/lazy';
 import { preloadTeamCard } from './TeamPane';
 import { whenIdle } from './when-idle';
 
@@ -75,6 +76,7 @@ const PANES = [
   ArchivedIntro,
   DetailsView,
   SectionsDrawer,
+  SpaceHead,
   LensBar,
   FilteredEmpty,
 ];

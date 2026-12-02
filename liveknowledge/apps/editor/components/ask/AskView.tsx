@@ -20,6 +20,7 @@ import {
 import { chatIdOf, type RecentQuestion } from '@/lib/knowledge-ask/recent-questions';
 import { track } from '@/lib/telemetry';
 import { ConfirmDialog } from '@liveworkspace/workbench/components/dialogs/ConfirmDialog';
+import { takeAskParam } from '@/lib/knowledge-ask/ask-param';
 import { takeArrival } from '@/lib/knowledge-home/arrival-handoff';
 import { useRelativeNow } from '@/lib/relative-time';
 import { AiSettingsButton } from './AiSettingsButton';
@@ -87,12 +88,13 @@ function AskReady({ session }: { session: AskSession }) {
   const { nameOf } = useKnowledgePeople();
   const now = useRelativeNow();
   const [recentOpen, setRecentOpen] = useState(false);
-  // A question typed on the Knowledgebase Home (knowledgebase-home.md "Hero"): asked here as a new question, once.
+  // A question typed on the Knowledgebase Home (knowledgebase-home.md "Hero"), or carried in the address by Explorer
+  // Home's Ask Knowledge (search-and-ask.md "The views"): asked here as a new question, once.
   useEffect(() => {
-    const arrival = takeArrival('ask', documentId);
-    if (!arrival) return;
+    const question = takeAskParam() ?? takeArrival('ask', documentId)?.question;
+    if (!question) return;
     conversation.reset();
-    conversation.ask(arrival.question);
+    conversation.ask(question);
   }, [conversation, documentId]);
 
   const focusField = () =>

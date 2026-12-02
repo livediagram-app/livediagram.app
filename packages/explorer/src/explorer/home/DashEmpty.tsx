@@ -7,36 +7,47 @@
 import type { ReactNode } from 'react';
 import { Button } from '@liveworkspace/ui';
 
-export type DashEmptyKind = 'pinned' | 'inbox' | 'live' | 'used' | 'recent';
+export type DashEmptyKind =
+  'pinned' | 'inbox' | 'live' | 'used' | 'recent' | 'cards' | 'folder' | 'knowledge' | 'gone';
 
 export function DashEmpty({
   kind,
   title,
   children,
   action,
+  second,
 }: {
   kind: DashEmptyKind;
   title: string;
   /** The one line of help. */
   children: ReactNode;
   action?: { label: string; onSelect: () => void } | null;
+  /** A second action beside the first, quieter (a gone widget's Remove). */
+  second?: { label: string; onSelect: () => void } | null;
 }) {
   return (
     <div
       data-dash-empty={kind}
       className="flex flex-1 flex-col items-center justify-center gap-2 px-4 py-4 text-center"
     >
-      <span aria-hidden className="block h-[72px] w-32 shrink-0">
-        {ART[kind]}
-      </span>
+      <DashArt kind={kind} />
       <p className="text-[14px] font-bold leading-5 text-[#17153a] dark:text-slate-100">{title}</p>
       <p className="max-w-[34ch] text-[12.5px] leading-[18px] text-slate-500 dark:text-slate-400">
         {children}
       </p>
-      {action ? (
-        <Button variant="secondary" size="sm" onClick={action.onSelect}>
-          {action.label}
-        </Button>
+      {action || second ? (
+        <span className="flex flex-wrap items-center justify-center gap-2">
+          {action ? (
+            <Button variant="secondary" size="sm" onClick={action.onSelect}>
+              {action.label}
+            </Button>
+          ) : null}
+          {second ? (
+            <Button variant="ghost" size="sm" onClick={second.onSelect}>
+              {second.label}
+            </Button>
+          ) : null}
+        </span>
       ) : null}
     </div>
   );
@@ -50,6 +61,21 @@ const LINE = 'fill-slate-200 dark:fill-slate-600';
 const SOFT = 'fill-brand-100 dark:fill-brand-400/25';
 const BRAND = 'fill-brand-500 dark:fill-brand-400';
 const GLOW = 'fill-brand-50 dark:fill-brand-400/10';
+
+/** A panel's empty picture alone (Add Widget's cards wear their widget's). */
+export function DashArt({
+  kind,
+  className = 'block h-[72px] w-32',
+}: {
+  kind: DashEmptyKind;
+  className?: string;
+}) {
+  return (
+    <span aria-hidden className={`shrink-0 ${className}`}>
+      {ART[kind]}
+    </span>
+  );
+}
 
 function Svg({ children }: { children: ReactNode }) {
   return (
@@ -198,6 +224,115 @@ const ART: Record<DashEmptyKind, ReactNode> = {
         strokeWidth="1.6"
         strokeLinecap="round"
       />
+    </Svg>
+  ),
+  // My Cards: a small board, its front card ticked.
+  cards: (
+    <Svg>
+      <rect x="22" y="14" width="22" height="38" rx="4" className={CARD} strokeWidth="1.2" />
+      <rect x="47" y="14" width="22" height="38" rx="4" className={CARD} strokeWidth="1.2" />
+      <rect x="72" y="14" width="22" height="38" rx="4" className={CARD} strokeWidth="1.2" />
+      <rect x="25.5" y="19" width="15" height="7" rx="2" className={LINE} />
+      <rect x="25.5" y="29" width="15" height="7" rx="2" className={LINE} />
+      <rect x="75.5" y="19" width="15" height="7" rx="2" className={LINE} />
+      <rect
+        x="44"
+        y="22"
+        width="28"
+        height="16"
+        rx="3.5"
+        className="fill-white stroke-brand-500 dark:fill-slate-800 dark:stroke-brand-400"
+        strokeWidth="1.6"
+      />
+      <rect x="48" y="27" width="12" height="2.6" rx="1.3" className={SOFT} />
+      <rect x="48" y="32" width="8" height="2.6" rx="1.3" className={LINE} />
+      <circle cx="70" cy="22" r="7" className={BRAND} />
+      <path
+        d="M67 22 L69.2 24.2 L73.2 19.8"
+        className="stroke-white"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  ),
+  // Folder: an open folder, a sheet rising out of it.
+  folder: (
+    <Svg>
+      <rect
+        x="44"
+        y="10"
+        width="26"
+        height="30"
+        rx="3.5"
+        transform="rotate(8 57 25)"
+        className={CARD}
+        strokeWidth="1.2"
+      />
+      <rect
+        x="48"
+        y="16"
+        width="14"
+        height="7"
+        rx="2"
+        transform="rotate(8 55 19.5)"
+        className={SOFT}
+      />
+      <path
+        d="M26 22 A4 4 0 0 1 30 18 H44 L49 23 H82 A4 4 0 0 1 86 27 V50 A4 4 0 0 1 82 54 H30 A4 4 0 0 1 26 50 Z"
+        className="fill-brand-100 stroke-brand-300 dark:fill-brand-400/20 dark:stroke-brand-400/50"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M24 32 A4 4 0 0 1 28 28 H84 A4 4 0 0 1 88 32 L85 50 A4 4 0 0 1 81 54 H31 A4 4 0 0 1 27 50 Z"
+        className={BRAND}
+      />
+      <rect x="49" y="38" width="14" height="3" rx="1.5" className="fill-white/70" />
+    </Svg>
+  ),
+  // Ask Knowledge: an open book, a spark of an answer over it.
+  knowledge: (
+    <Svg>
+      <path
+        d="M56 22 C48 17 36 17 26 20 V52 C36 49 48 49 56 54 Z"
+        className={CARD}
+        strokeWidth="1.2"
+      />
+      <path
+        d="M56 22 C64 17 76 17 86 20 V52 C76 49 64 49 56 54 Z"
+        className={CARD}
+        strokeWidth="1.2"
+      />
+      <rect x="32" y="28" width="17" height="2.6" rx="1.3" className={LINE} />
+      <rect x="32" y="34" width="13" height="2.6" rx="1.3" className={LINE} />
+      <rect x="63" y="28" width="17" height="2.6" rx="1.3" className={SOFT} />
+      <rect x="63" y="34" width="12" height="2.6" rx="1.3" className={LINE} />
+      <path d="M78 4 L80 10 L86 12 L80 14 L78 20 L76 14 L70 12 L76 10 Z" className={BRAND} />
+      <circle cx="88" cy="22" r="1.8" className={SOFT} />
+    </Svg>
+  ),
+  // Gone: a dashed outline where a card was, a soft question over it.
+  gone: (
+    <Svg>
+      <rect
+        x="34"
+        y="14"
+        width="44"
+        height="38"
+        rx="6"
+        className="fill-none stroke-slate-300 dark:stroke-slate-600"
+        strokeWidth="1.4"
+        strokeDasharray="4 3"
+      />
+      <circle cx="56" cy="33" r="9" className={SOFT} />
+      <path
+        d="M53.2 30.6 A2.9 2.9 0 1 1 57.4 33.2 C56.5 33.7 56 34.3 56 35.2"
+        className="stroke-brand-600 dark:stroke-brand-300"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="56" cy="38.2" r="1" className="fill-brand-600 dark:fill-brand-300" />
     </Svg>
   ),
 };

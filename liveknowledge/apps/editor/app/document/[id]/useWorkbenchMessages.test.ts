@@ -53,6 +53,7 @@ function fakeSession() {
 type Props = {
   workbench: WorkbenchDocumentSession | null;
   hydrated: boolean;
+  failed?: boolean;
   activeId: string;
   documentName: string;
 };
@@ -67,6 +68,7 @@ function mount(initial: Partial<Props> & { workbench: WorkbenchDocumentSession |
       useWorkbenchMessages({
         workbench: p.workbench,
         hydrated: p.hydrated,
+        failed: p.failed ?? false,
         documentId: 'doc-1',
         documentName: p.documentName,
         tabs: TABS,
@@ -111,6 +113,14 @@ describe('useWorkbenchMessages', () => {
     act(() => selection.setSelectedId('el-play'));
     settle();
     expect(appearance.setAppearanceOverride).not.toHaveBeenCalled();
+  });
+
+  it('says nothing when the load failed, so the host shows no tab of it', () => {
+    const { session, sent } = fakeSession();
+    const { selection } = mount({ workbench: session, hydrated: true, failed: true });
+    act(() => selection.setSelectedId('el-play'));
+    settle();
+    expect(sent).toEqual([]);
   });
 
   it('sends ready once, after hydration, with the document, tab and role', () => {

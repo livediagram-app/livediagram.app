@@ -16,7 +16,6 @@ import { useExplorer } from '../context';
 import { BrowserIcon } from '../host';
 import { SIDEBAR_RENAME_FIELD, SidebarRow } from '../Sidebar';
 import { LocalFolderMenu, ThisBrowserSpaceMenu } from './LocalFolderMenu';
-import { SpaceLibrary } from '../sidebar/SpaceLibraryRows';
 import { LOCAL_ROW_KEY, localKey, useRenameLocalFolder, useThisBrowserSpace } from './space';
 
 type Rename = { renamingId: string | null; setRenamingId: (id: string | null) => void };
@@ -34,7 +33,7 @@ export function ThisBrowserSpaceRow({
   const { live, folders, holds, trashed, readable } = useThisBrowserSpace();
   const menu = useRowMenu();
   const onView = view.kind === 'offline';
-  // Its Trash, in its Library: a place inside it, as a folder is.
+  // Its Trash, its page's Trash tab (one-explorer.md "A space's tabs").
   const onTrash = view.kind === 'trash' && view.offline === true;
   const open = onView ? (view.folder ?? null) : null;
   // The current local folder's rows are open: each folder down to it (itself too). Offline's own row, a space, opens
@@ -54,14 +53,13 @@ export function ThisBrowserSpaceRow({
       tone="teal"
       label={SIDEBAR_LABELS.thisBrowser}
       // Folded, it stands for the local folder open inside it, so the sidebar shows where you are.
-      selected={(onView && (open === null || !spaceOpen)) || (onTrash && !spaceOpen)}
+      selected={(onView && (open === null || !spaceOpen)) || onTrash}
       onActivate={() => navigate({ kind: 'offline' })}
       depth={0}
       dropTo={{ local: null }}
       badge={live.length || undefined}
       badgeLabel={`${live.length} kept Offline`}
-      // Always: its Library is inside it.
-      expandable
+      expandable={roots.length > 0}
       expanded={spaceOpen}
       onToggleExpand={() => toggle(LOCAL_ROW_KEY)}
       onContextMenu={menu.onContextMenu}
@@ -96,12 +94,9 @@ export function ThisBrowserSpaceRow({
           open={open}
         />
       ))}
-      <SpaceLibrary space={OFFLINE_SPACE} depth={1} expanded={expanded} />
     </SidebarRow>
   );
 }
-
-const OFFLINE_SPACE = { offline: true } as const;
 
 function LocalFolderRow({
   folder,

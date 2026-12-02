@@ -23,6 +23,8 @@ import { selectionIds, type SelectionStore } from '@liveworkspace/workbench/lib/
 export function useWorkbenchMessages(opts: {
   workbench: WorkbenchDesignSession | null;
   hydrated: boolean;
+  // The load failed (not found, or an error): the frame says nothing, so its host shows no tab of it.
+  failed: boolean;
   designId: string | null;
   designName: string;
   tabs: readonly Tab[];
@@ -40,7 +42,8 @@ export function useWorkbenchMessages(opts: {
   const { workbench, hydrated, designId, activeId, selection } = opts;
   const port = workbench?.port ?? null;
   // Where messages go, once the design is in.
-  const target = port !== null && hydrated && designId !== null ? { port, designId } : null;
+  const target =
+    port !== null && hydrated && !opts.failed && designId !== null ? { port, designId } : null;
   type Target = NonNullable<typeof target>;
   const targetKey = target ? `${target.designId}` : null;
 

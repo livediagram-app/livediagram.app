@@ -189,6 +189,31 @@ describe("Home's layout", () => {
     expect((await dashOf(ada.auth)).layout).toBeNull();
     expect(HOME_LAYOUT_DEFAULT.side).toContain('live');
   });
+
+  it('keeps the widgets a person added, within their limits', async () => {
+    const ada = await person('user_pl');
+    const put = (b: unknown) => call('/home-layout', { method: 'PUT', auth: ada.auth, body: b });
+    const core = ['inbox', 'live', 'used'];
+    const layout = {
+      main: ['recent', 'folder:f1'],
+      side: ['cards', 'knowledge:kb_1', ...core],
+    };
+    expect((await put(layout)).status).toBe(204);
+    expect((await dashOf(ada.auth)).layout).toEqual(layout);
+    const folders = (n: number) => Array.from({ length: n }, (_, i) => `folder:f${i}`);
+    for (const bad of [
+      { main: ['recent', 'cards', 'cards'], side: core },
+      { main: ['recent', ...folders(5)], side: core },
+      { main: ['recent', 'folder:'], side: core },
+      { main: ['recent', 'folder:a/b'], side: core },
+      { main: ['recent', `folder:${'x'.repeat(60)}`], side: core },
+      { main: ['recent', 'note:x'], side: core },
+    ]) {
+      const res = await put(bad);
+      expect(res.status, JSON.stringify(bad)).toBe(400);
+    }
+    expect((await put({ main: ['recent', ...folders(4)], side: core })).status).toBe(204);
+  });
 });
 
 describe('a guest signing up', () => {
