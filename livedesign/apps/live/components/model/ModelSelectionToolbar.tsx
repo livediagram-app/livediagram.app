@@ -11,6 +11,7 @@ import { modelUi, selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
 import * as act from '@/lib/model-editor/model-actions';
 import type { ScreenBox } from '@/lib/model-editor/scene';
 import { Tooltip } from '@livedesign/ui';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { ModelAlignGrid } from './ModelAlignGrid';
 import { ModelGlyphs } from './model-icons';
 import { Item, ToolButton, ToolMenu } from './model-tool-parts';
@@ -51,6 +52,7 @@ export function ModelSelectionToolbar({
   selectionBox: () => ScreenBox | null;
 }) {
   const ui = useModelUi();
+  const phone = useIsMobileViewport();
   // The handles in use, shown on the Handles dropdown.
   const current = HANDLES.find(([mode]) => mode === ui.mode) ?? HANDLES[0];
   const sel = selectionOn(ui, view.focusId);
@@ -113,6 +115,15 @@ export function ModelSelectionToolbar({
     >
       {/* Duplicate and Group (or Ungroup) first and Delete last, glyphs alone as everyone knows them; between them,
           each tool named in a short word beside its glyph. */}
+      {/* A phone has no Part panel beside the model: Part opens it in a sheet. */}
+      {phone ? (
+        <>
+          <ToolButton label="Part" onClick={() => modelUi.openPartSheet()}>
+            {ModelGlyphs.part()}
+          </ToolButton>
+          <span className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" aria-hidden />
+        </>
+      ) : null}
       <ToolButton label="Duplicate" shortcut="⌘D" onClick={() => act.duplicate(view)}>
         {ModelGlyphs.duplicate()}
       </ToolButton>

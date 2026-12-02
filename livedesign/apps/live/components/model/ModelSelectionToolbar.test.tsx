@@ -6,6 +6,10 @@ import { ModelSelectionToolbar } from './ModelSelectionToolbar';
 import { modelView } from './model-view-test-utils';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+const phone = vi.hoisted(() => ({ on: false }));
+vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
+  useIsMobileViewport: () => phone.on,
+}));
 
 const cube = (id: string, x: number) => ({
   id,
@@ -25,6 +29,7 @@ const bar = (view: Parameters<typeof ModelSelectionToolbar>[0]['model'], box = B
 afterEach(() => {
   cleanup();
   modelUi.reset();
+  phone.on = false;
 });
 
 // docs/specs/032-model/model-pages.md "The selection bar".
@@ -39,6 +44,18 @@ describe('ModelSelectionToolbar', () => {
       <ModelSelectionToolbar model={view} onDrawn={() => () => {}} selectionBox={() => null} />,
     );
     expect(screen.queryByRole('toolbar', { name: 'Selected parts' })).toBeNull();
+  });
+
+  it('starts with Part on a phone, opening the Part sheet; a desktop has the panel and no Part', () => {
+    const { view } = modelView([cube('a', 0)]);
+    modelUi.select('p1', ['a']);
+    bar(view);
+    expect(screen.queryByRole('button', { name: 'Part' })).toBeNull();
+    cleanup();
+    phone.on = true;
+    bar(view);
+    fireEvent.click(screen.getByRole('button', { name: 'Part' }));
+    expect(modelUi.get().partSheet).toBe(1);
   });
 
   it('acts on the selected parts: a group, a delete; Solid and Hole live in Quick Style, not the bar', () => {

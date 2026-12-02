@@ -231,6 +231,9 @@ When the strip has no room for every tool even as glyphs, the categories past th
 the strip is the same as everywhere else: the 3D categories in place of the board's, named, swiping sideways as the
 palette's own do (never folded), each opening its flyout. The Part panel opens from the model page's **Appearance**, as
 Quick Style does on a phone: one row, **Part**, while a part is selected, opening the panel in a sheet of its own.
+While the model fills a phone's screen, that title bar sits behind it, so the selection toolbar starts with **Part**
+(a sliders glyph) there, opening the same sheet; a double-click on a text part's words opens it too, its Text field
+ready to type.
 
 ### Selecting parts
 
@@ -324,8 +327,8 @@ with **Parts**: a layers glyph and the word (the glyph alone where the cluster d
 cluster narrow; its label says the count. It
 opens a popover under an illustrated header ("Parts", "Press one to select it") listing every part in the model's order,
 each group once as one row where its first part stands. A row shows the part's shape glyph (two squares for a group)
-with a dot of its colour (stripes for a hole), its name, and under it its shape ("Box", "Cylinder hole") or
-"Group of n". With no parts it says "No parts yet. Add one from the palette."
+with a dot of its colour (stripes for a hole), its name, and under it its shape ("Box", "Cylinder hole"), its size
+("20 x 20 x 20 mm") where its name already says its shape, or "Group of n". With no parts it says "No parts yet. Add one from the palette."
 
 - A press on a row selects that part or group, as a press on it in the view does; Shift or Cmd/Ctrl adds it or takes it
   away. The rows in the selection are marked in the brand tint. The popover stays open, so a part hidden among others

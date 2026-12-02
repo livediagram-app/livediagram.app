@@ -110,8 +110,17 @@ export function shapeSolid(k: Kernel, p: Part, mesh?: MeshData): M {
         // A wall: open at the top, its sides and floor `wall` mm thick (an Open Box, a Tray).
         if (p.wall) {
           const wall = Math.min(p.wall, Math.min(w, d) / 2 - 0.05, h - 0.05);
+          // Rounded below and up the corners, cut flat on top: rounding the rim would eat its height.
           const outer = keep(
-            r > 0 ? shapeSolid(k, { ...p, wall: undefined }) : Manifold.cube([w, d, h], true),
+            r > 0
+              ? keep(
+                  shapeSolid(k, { ...p, wall: undefined, size: [w, d, h + r] }).translate([
+                    0,
+                    0,
+                    r / 2,
+                  ]),
+                ).intersect(keep(Manifold.cube([w, d, h], true)))
+              : Manifold.cube([w, d, h], true),
           );
           // The inside follows the outside's corners, rounded `wall` less, so the wall is even all round; it runs
           // past the top, so the top stays open.

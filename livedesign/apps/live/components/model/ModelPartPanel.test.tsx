@@ -94,6 +94,9 @@ describe('ModelPartPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Move Up' }));
     expect(finishes()!.map((f) => f.kind)).toEqual(['knurled', 'ribbed']);
     again();
+    // Done hands the keyboard back to the row it opened from.
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(document.activeElement?.textContent).toMatch(/^Knurled/);
     fireEvent.click(screen.getByRole('button', { name: 'Remove Knurled' }));
     expect(finishes()!.map((f) => f.kind)).toEqual(['ribbed']);
   });

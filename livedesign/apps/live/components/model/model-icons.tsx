@@ -18,6 +18,7 @@ import {
   lucideMove,
   lucideRotateCw,
   lucideScaling,
+  lucideSlidersHorizontal,
   lucideSparkles,
   lucideTimer,
   lucideTrash2,
@@ -109,6 +110,7 @@ const RotateCwGlyph = lucideGlyph(lucideRotateCw, 20);
 const ScalingGlyph = lucideGlyph(lucideScaling, 20);
 const SparklesGlyph = lucideGlyph(lucideSparkles, 20);
 const TimerGlyph = lucideGlyph(lucideTimer, 20);
+const SlidersGlyph = lucideGlyph(lucideSlidersHorizontal, 20);
 const Trash2Glyph = lucideGlyph(lucideTrash2, 20);
 
 export const ModelGlyphs = {
@@ -178,6 +180,8 @@ export const ModelGlyphs = {
   // A file going up into the model: Import.
   import: () => <FileUpGlyph />,
   export: () => <DownloadGlyph />,
+  // Sliders: the Part sheet, on a phone.
+  part: () => <SlidersGlyph />,
   cube: (size = 40) => (
     <Svg size={size}>
       <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z" />

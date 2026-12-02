@@ -144,6 +144,9 @@ describe('finishes', () => {
     const plain = measure(part({ radius: 6, wall: 2 }));
     const ribbed = measure(part({ radius: 6, wall: 2, ...on('ribbed') }));
     expect(plain.ok && ribbed.ok).toBe(true);
+    // Its rim is flat, at the full height.
+    expect(plain.size[2]).toBeCloseTo(20, 2);
+    expect(ribbed.size[2]).toBeCloseTo(20, 2);
     expect(ribbed.volume).toBeLessThan(
       measure(part({ radius: 6, wall: 2, ...on('ribbed', { depth: 0.1 }) })).volume,
     );

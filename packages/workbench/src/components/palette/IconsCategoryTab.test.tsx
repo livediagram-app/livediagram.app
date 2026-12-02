@@ -61,14 +61,23 @@ const { IconsCategoryTab } = createIconsCategoryTab({
       ))}
     </ul>
   ),
-  iconBrowseGroups: () => [{ id: 'ui', label: 'UI', icon: null, items: [icon('gear')] }],
+  iconBrowseGroups: () => [
+    { id: 'ui', label: 'UI', icon: null, items: [icon('gear')] },
+    { id: 'animated', label: 'Animated', icon: null, items: [icon('spinner')] },
+  ],
   stickerBrowseGroups: () => [
     { id: 'reactions', label: 'Reactions', icon: null, items: [sticker('thumbs')] },
   ],
 });
 
 function show(
-  over: { query?: string; stickers?: boolean; icons?: IconDef[]; found?: StickerDef[] } = {},
+  over: {
+    query?: string;
+    stickers?: boolean;
+    icons?: IconDef[];
+    found?: StickerDef[];
+    leaveOut?: string[];
+  } = {},
 ) {
   const setQuery = vi.fn();
   const view = render(
@@ -80,6 +89,7 @@ function show(
       iconResults={over.icons ?? []}
       stickerResults={over.found ?? []}
       stickers={over.stickers ?? true}
+      leaveOut={over.leaveOut}
     />,
   );
   const root = () => view.container.firstElementChild as HTMLElement;
@@ -143,6 +153,14 @@ describe('the Icons category', () => {
     expect(screen.queryByRole('region')).toBeNull();
     expect(screen.getByText('heart')).toBeTruthy();
     expect(screen.queryByText('x')).toBeNull();
+  });
+});
+
+describe('the Icons category, leaving groups out', () => {
+  it('leaves out the groups a palette has no use for', () => {
+    show({ stickers: false, leaveOut: ['ui'] });
+    expect(screen.queryByText('gear')).toBeNull();
+    expect(screen.getByText('spinner')).toBeTruthy();
   });
 });
 

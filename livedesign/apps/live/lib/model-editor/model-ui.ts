@@ -29,6 +29,8 @@ export type ModelUi = {
   editText: number;
   // Review's flyover is under way (its pill shows, with Stop).
   reviewing: boolean;
+  // Raised for each ask to open the Part sheet on a phone (the selection toolbar's Part).
+  partSheet: number;
 };
 
 let state: ModelUi = {
@@ -42,6 +44,7 @@ let state: ModelUi = {
   dialog: null,
   editText: 0,
   reviewing: false,
+  partSheet: 0,
 };
 const listeners = new Set<() => void>();
 
@@ -92,6 +95,8 @@ export const modelUi = {
   openDialog: (dialog: 'export' | 'image' | null) => set({ dialog }),
   /** Opens the Part panel on the selected text's words, ready to type. */
   editText: () => set({ panelShut: false, editText: state.editText + 1 }),
+  /** Opens the Part panel's sheet, on a phone. */
+  openPartSheet: () => set({ panelShut: false, partSheet: state.partSheet + 1 }),
   /** For tests. */
   reset(): void {
     state = {
@@ -105,6 +110,7 @@ export const modelUi = {
       dialog: null,
       editText: 0,
       reviewing: false,
+      partSheet: 0,
     };
     for (const fn of listeners) fn();
   },

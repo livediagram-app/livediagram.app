@@ -49,6 +49,7 @@ export function ModelFinishList({
   const mixed = parts.some((p) => !same(finishesOf(p), list));
   const ids = parts.map((p) => p.id);
   const rows = useRef<(HTMLElement | null)[]>([]);
+  const list_ = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
@@ -64,12 +65,23 @@ export function ModelFinishList({
   };
   const remove = (i: number) => {
     setOpen(null);
-    motion.leave(i, () =>
+    motion.leave(i, () => {
       write(
         list.filter((_, j) => j !== i),
         'ModelFinishRemove',
-      ),
-    );
+      );
+      // The keyboard carries on from the row that took its place, or Add Finish once none is left.
+      requestAnimationFrame(() => {
+        const box = list_.current;
+        const at = document.activeElement;
+        if (!box || (at && at !== document.body && !box.contains(at))) return;
+        const rowsLeft = box.querySelectorAll<HTMLElement>('button[aria-haspopup]');
+        (
+          rowsLeft[Math.min(i, rowsLeft.length - 1)] ??
+          box.querySelector<HTMLElement>('[data-finish-add]')
+        )?.focus();
+      });
+    });
   };
   const move = (from: number, to: number) => {
     if (to < 0 || to >= list.length || from === to) return;
@@ -109,7 +121,7 @@ export function ModelFinishList({
   }, [open, list.length]);
   const panel = anchor?.closest<HTMLElement>('[data-model-part-panel]') ?? null;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div ref={list_} className="flex flex-col gap-1.5">
       {mixed ? (
         <p className="text-xs text-slate-500 dark:text-slate-400">
           The parts differ: a change sets this list on all of them.
@@ -210,6 +222,7 @@ export function ModelFinishList({
         >
           <button
             type="button"
+            data-finish-add
             onClick={add}
             disabled={list.length >= FINISHES_MAX}
             className="flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 text-xs font-semibold text-slate-600 transition-colors hover:border-brand-400 hover:bg-brand-50/60 hover:text-brand-700 disabled:cursor-default disabled:opacity-50 disabled:hover:border-slate-300 disabled:hover:bg-transparent disabled:hover:text-slate-600 dark:border-slate-600 dark:text-slate-300 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/10 dark:hover:text-brand-200"
@@ -233,7 +246,13 @@ export function ModelFinishList({
           onSettle={() => view.settle()}
           onMove={(by) => move(open, open + by)}
           onRemove={() => remove(open)}
-          onClose={() => setOpen(null)}
+          onClose={() => {
+            // Back to the row that opened it, so the keyboard carries on from there.
+            anchor
+              .querySelector<HTMLElement>('button[aria-haspopup]')
+              ?.focus({ preventScroll: true });
+            setOpen(null);
+          }}
         />
       ) : null}
     </div>
