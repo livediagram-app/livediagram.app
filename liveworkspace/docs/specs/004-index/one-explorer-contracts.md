@@ -448,8 +448,10 @@ shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
 - **`DELETE /pins/:itemId`** → 204, pinned or not.
 - **`PUT /pins`** `{order: [ids]}` → 204: the pins in that order (ids not pinned are ignored, pins not named keep
   their place after the named ones). At most `PINS_MAX` ids, else 400 `invalid_order`.
-- **`PUT /home-layout`** `{main, side}` → 204: every widget exactly once across the two (`isHomeLayout`), else 400
-  `invalid_layout`. **`DELETE /home-layout`** → 204: back to the default.
+- **`PUT /home-layout`** `{main, side}` → 204: each of the four movable widgets exactly once across the two, and the
+  widgets the person added (`cards`, `folder:<folderId>`, `knowledge:<itemId>`; at most one My Cards, four folders and
+  four knowledgebases, none twice), each id at most 64 characters (`isHomeLayout`), else 400 `invalid_layout`. An
+  added widget's folder or knowledgebase is checked when it is read, not when the layout is saved. **`DELETE /home-layout`** → 204: back to the default.
 - **Stored** in `pins (person_id, item_id, position, pinned_at)`, primary key `(person_id, item_id)`, the item's row
   cascading, read by `pins_person (person_id, position)`, and a trigger refusing a seventh row for one person
   (`pins_full`) whatever writes it; and `home_layouts (person_id, layout, updated_at)`. Migration
