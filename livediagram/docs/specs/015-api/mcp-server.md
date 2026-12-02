@@ -787,7 +787,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   does; it is not drawn at all when the flow as placed crosses nothing.
 - **Long flows wrap to the screen.** A flow whose main path runs long (a chain or pipeline of many
   steps) folds into rows (across) or columns (down) that read in order, when folding fits the screen at least 8%
-  larger (run 12's decision chain of six diamonds, one column at 43%, two at 49%): up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
+  larger (run 12's decision chain of six diamonds, one column at 43%, two at 49%; a flow across folds into rows the
+  same way, but b16's ride lifecycle, one row at 35% with 1 crossing, stays whole: Cancelled takes lines from six
+  states, so every break cuts them and the best fold crosses 6 at 52%; placing such a sink outside the folds, by its
+  inputs, crossed 10 or more, so it is not done): up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
   the first costing the fold 15%. The step that ends one fold turns into the next by a clear return: out of its far
   side, along the gap between the folds and into the next fold's first step, never through a box. A flow with groups
   folds only between groups, each group whole (its frame and members one piece): a chain of groups, each feeding the
