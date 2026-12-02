@@ -57,6 +57,7 @@ export function lintTab(
       crossings: crossings?.pairs ?? null,
       behind: count('arrow-behind-box'),
       overlaps: count('box-overlap'),
+      edgeOverlaps: count('edge-overlap'),
       extent: lintExtent(ctx),
       arrows: ctx.drawable.length,
       boxes: ctx.boxes.length,

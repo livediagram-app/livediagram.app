@@ -58,6 +58,15 @@ const DRAWINGS: Element[][] = [
   ],
   [box('a', 0, 0), box('b', 600, 0), box('c', 1200, 0)],
   [box('a', 0, 0, { fillColor: '#123456', strokeColor: '#654321' })],
+  // Two lines down the same edge (edge-overlap).
+  [
+    box('a', 0, 0),
+    box('b', 400, 200),
+    box('c', 0, 400),
+    box('d', 400, 0),
+    arrow('p', 'a', 'b', ['e', 'w'], { arrowStyle: 'angled' }),
+    arrow('q', 'c', 'd', ['e', 'w'], { arrowStyle: 'angled' }),
+  ],
 ];
 
 // Two texts printed over each other (text-overflow).

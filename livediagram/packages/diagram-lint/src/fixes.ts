@@ -37,6 +37,19 @@ export const fixes = {
         : 'layout type:shape',
       'graph lint --compare direction,groups,lines',
     ),
+  // A line style that parts the two lines, else a move across the shared run of the box at one's end.
+  edgeOverlap: (
+    s: LintSource,
+    restyle: { arrow: string; style: string } | null,
+    move: { box: string; by: { dx: number; dy: number } } | null,
+  ) =>
+    pick(
+      s,
+      restyle
+        ? `set ${restyle.arrow} line=${restyle.style}`
+        : `move ${move!.box} by=${move!.by.dx},${move!.by.dy}`,
+      'lines: curved, or another direction',
+    ),
   labelCollision: (s: LintSource, arrow: string, fits: number) =>
     pick(
       s,

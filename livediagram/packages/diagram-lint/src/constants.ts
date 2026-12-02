@@ -12,5 +12,9 @@ export const LINT_CONTAIN_TOLERANCE_PX = 2;
 // "Most" of a frame's arrows: more than half of at least three (LN12).
 export const LINT_GROUP_SPLIT_SHARE = 0.5;
 export const LINT_GROUP_SPLIT_MIN_ARROWS = 3;
+// Lines this close and parallel read as one doubled line (edge-overlap); a shorter shared stretch reads as lines
+// meeting.
+export const LINT_EDGE_OVERLAP_GAP_PX = 4;
+export const LINT_EDGE_OVERLAP_MIN_PX = 20;
 // One or two boxes have a shape, not a layout (LN16).
 export const LINT_ASPECT_MIN_BOXES = 3;
