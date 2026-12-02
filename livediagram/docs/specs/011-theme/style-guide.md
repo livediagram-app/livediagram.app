@@ -67,7 +67,7 @@ professional, Inter): the C4 style and technology icons. Change it with style_do
 - `create_document` and `add_tab` take `style` (a look id, or `"auto"`) and `font` (a typeface id) beside `theme` and
   `finish`; `style_document` takes `style` too, setting the three together, a part named beside it winning.
 - The one liveworkspace MCP's `create_item` passes a diagram's `style` and `font` on to `create_document`, and
-  `style_item` a diagram's `style` to `style_document` (liveworkspace `docs/specs/021-mcp/mcp.md`).
+  `style_item` a diagram's `style` to `style_document` (`liveworkspace/docs/specs/021-mcp/mcp.md`).
 - The tone and note types and the picking by words are shared with livedocuments
   (`@liveworkspace/element-model/style-notes`); each product writes its own notes, since a theme suits a deck and a
   diagram for different reasons.
