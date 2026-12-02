@@ -274,7 +274,7 @@ function optimise(
   const out = optimiseModel(builder.build(model), model, prefs);
   if (!out) {
     view.toast(
-      'Already optimised: every part is flat, on the plate and in its own colour.',
+      'Already optimised: nothing to lay flat, set on the plate, slim, even or merge.',
       'done',
     );
     return;
@@ -284,6 +284,10 @@ function optimise(
   const did = [
     out.turned ? `laid ${out.turned} ${out.turned === 1 ? 'part' : 'parts'} flatter` : '',
     out.dropped ? `set ${out.dropped} on the plate` : '',
+    out.slimmed
+      ? `slimmed ${out.slimmed} raised ${out.slimmed === 1 ? 'detail' : 'details'} to 1.2 mm`
+      : '',
+    out.evened ? `evened ${out.evened} ${out.evened === 1 ? 'height' : 'heights'}` : '',
     out.merged
       ? `merged ${out.merged} near-identical ${out.merged === 1 ? 'colour' : 'colours'}`
       : '',

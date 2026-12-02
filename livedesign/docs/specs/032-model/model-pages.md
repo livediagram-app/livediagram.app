@@ -266,10 +266,15 @@ Undo takes back (`optimiseModel`, then `view.edit`):
   (faces steeper than 45° below level, off the plate). A unit that touches another is part of an assembly and keeps its
   turn and place.
 - **Onto the plate**: a free-standing unit floating above the plate or sunk below it is set on it.
+- **Slim raised details**: text and symbols (outlines) standing more than 1.2 mm proud of the solid under them (the
+  highest solid under their middle, wider than them, whose top they rise out of) are cut down to 1.2 mm above it.
+- **Even heights**: raised parts on one base whose tops are within 0.5 mm of each other are brought to the lowest, so
+  fewer layers hold more than one colour. Both change only upright parts (turned about Z alone) that the steps above
+  did not move.
 - **Fewer colours**: colours the eye barely tells apart (RGB distance under 28) become the one with the most filament.
 
 A toast (a success, not a warning) says what it did and what it saved ("6 h 58 min to 2 h 06 min, $1.79 to $0.55. Undo
-puts it back."), or that the model is already optimised. Infill and price are the person's settings, not the model's,
+puts it back."), or that there is nothing to change. Infill and price are the person's settings, not the model's,
 so Optimise leaves them.
 
 The engine's `estimatePrint` reads the built meshes, with no slicing: each colour's volume (signed tetrahedra) and

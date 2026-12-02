@@ -57,6 +57,45 @@ describe('Optimise Model', () => {
     expect(optimiseModel(builder.build(m), m)).toBeNull();
   });
 
+  it('slims raised text to 1.2 mm over its base, and evens raised parts within half a millimetre', () => {
+    const m: Model = {
+      parts: [
+        box({ id: 'plaque', size: [80, 30, 4] }),
+        box({
+          id: 'words',
+          shape: 'outline',
+          size: [30, 10, 4],
+          at: [-15, 0, 3],
+          colour: '#3b82f6',
+          outline: {
+            contours: [
+              [
+                [0, 0],
+                [1, 0],
+                [1, 1],
+                [0, 1],
+              ],
+            ],
+            fill: 'nonzero',
+          },
+        }),
+        box({ id: 'rim', size: [10, 10, 2.3], at: [25, 0, 3], colour: '#3b82f6' }),
+        box({ id: 'knob', size: [10, 10, 2.1], at: [25, 12, 3.5], colour: '#e5484d' }),
+      ],
+    };
+    const out = optimiseModel(builder.build(m), m)!;
+    expect(out.slimmed).toBe(1);
+    const built = builder.build(out.model).bounds;
+    // The words' top 1.2 mm over the plaque's (4 mm).
+    expect(built.words!.max[2]).toBeCloseTo(5.2, 1);
+    // The rim (top 5.3) and knob (top 5.6) are within 0.5 mm: both at the rim's.
+    expect(built.knob!.max[2]).toBeCloseTo(built.rim!.max[2], 1);
+    expect(out.evened).toBeGreaterThanOrEqual(1);
+    const before = out.before;
+    const after = estimatePrint(builder.build(out.model), out.model)!;
+    expect(after.grams).toBeLessThan(before.grams);
+  });
+
   it('merges colours the eye barely tells apart, keeping the one used most', () => {
     const m: Model = {
       parts: [
