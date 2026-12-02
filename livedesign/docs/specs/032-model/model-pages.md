@@ -153,8 +153,6 @@ selection, W, E, R), a divider, the tools named in a short word beside their gly
 divider, **Delete** (a glyph alone).
 
 - **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right).
-- **Text** (Edit Text, Enter), when the selection holds one text part (alone, or in its group, as a Name Tag's): opens
-  the Part panel with its words selected to type over.
 - **Hole**, or **Solid** for holes: beside a block-with-a-hole glyph, its tooltip saying what
   it does ("cuts its shape out of the solids you group it with"); H toggles. The Part panel's Kind says the same under
   its Solid and Hole.
@@ -205,7 +203,7 @@ its ×, or by clearing the selection). For one part, or several (a field they di
 sets each):
 
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
-  characters, set on Enter or leaving the field. **Edit Text**, Enter and a double-click on the part focus the field
+  characters, set on Enter or leaving the field. Enter and a double-click on the part focus the field
   with its words selected.
 - **Name** (at most 60 characters; absent shows the shape's name).
 - **Solid / Hole**.

@@ -43,8 +43,8 @@ const HANDLES = [
   ['size', 'Size', 'R'],
 ] as const;
 
-// The stage width (px) the bar needs to name its tools: its widest, Text and Ungroup shown, is about 790.
-const NAMED_ROOM = 860;
+// The stage width (px) the bar needs to name its tools: its widest, Ungroup shown, is about 740.
+const NAMED_ROOM = 800;
 
 export function ModelSelectionToolbar({
   model: view,
@@ -98,7 +98,6 @@ export function ModelSelectionToolbar({
   const chosen = parts.filter((p) => set.has(p.id));
   const allHoles = chosen.length > 0 && chosen.every((p) => p.hole);
   const grouped = chosen.some((p) => p.group);
-  const hasWords = chosen.filter((p) => p.shape === 'text').length === 1;
   return (
     <div
       ref={bar}
@@ -132,17 +131,6 @@ export function ModelSelectionToolbar({
         ))}
       </div>
       <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
-      {/* A text part (alone or in its group, a Name Tag's): its words, first, as that is what one changes most. */}
-      {hasWords ? (
-        <ToolButton
-          label="Edit Text"
-          wide="Text"
-          shortcut="Enter"
-          onClick={() => modelUi.editText()}
-        >
-          {ModelGlyphs.text()}
-        </ToolButton>
-      ) : null}
       {/* Named in words, not a glyph alone: a hole is the idea newcomers miss, so its tooltip says what it does. */}
       <ToolButton
         label={
