@@ -69,13 +69,6 @@ const xml = (s: string) =>
     (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!,
   );
 
-// A whole triangle in extruder `n` (1-based), as Bambu Studio and PrusaSlicer write a painted triangle: the state in
-// the low nibble's top two bits for 1 and 2, else 3 (0xC) and the state less three in the next nibble.
-export function paintCode(n: number): string {
-  if (n < 3) return (n << 2).toString(16).toUpperCase();
-  return `${(n - 3).toString(16).toUpperCase()}C`;
-}
-
 const colourName = (hex: string) =>
   MODEL_PALETTE.find((c) => c.hex === hex.toLowerCase())?.name ?? hex.toUpperCase();
 
@@ -84,9 +77,10 @@ const num = (v: number) => {
   return Object.is(r, -0) ? '0' : String(r);
 };
 
-/** The 3MF package's files: one object per printed unit, named after its parts, with each triangle's colour as a
- *  base material (and, where the model has more than one colour, as the slicers' painted extruder, the colours
- *  numbered in the order they first appear). Null when nothing prints. */
+/** The 3MF package's files: one object per printed unit, named after its parts, each triangle's colour an entry of
+ *  one materials-extension colour group (`m:colorgroup`), the colours in the order they first appear. Bambu Studio
+ *  reads that group as the file's colours and offers its own import (Simplify Colors, then Filament Matching), which
+ *  it does not for base materials or painted extruders. Null when nothing prints. */
 export function export3mf(
   built: BuiltModel,
   model: Model,
@@ -133,28 +127,24 @@ export function export3mf(
       // A triangle welded to a sliver has no area to print.
       if (a === b || b === c3 || a === c3) continue;
       const c = triColour[t / 3]!;
-      tris.push(`<triangle v1="${a}" v2="${b}" v3="${c3}" p1="${c}" PAINT${c}/>`);
+      tris.push(`<triangle v1="${a}" v2="${b}" v3="${c3}" p1="${c}"/>`);
     }
     objects.push(
       `<object id="${n + 2}" type="model" name="${xml(name)}" pid="1" pindex="${triColour[0] ?? 0}"><mesh><vertices>${verts.join('')}</vertices><triangles>${tris.join('')}</triangles></mesh></object>`,
     );
   });
-  const paint = colours.length > 1;
-  const body = objects
-    .join('\n')
-    .replace(/ PAINT(\d+)\//g, (_, c: string) =>
-      paint ? ` paint_color="${paintCode(Number(c) + 1)}"/` : '/',
-    );
-  const materials = colours
-    .map((hex) => `<base name="${xml(colourName(hex))}" displaycolor="${hex.toUpperCase()}FF"/>`)
-    .join('');
+  const body = objects.join('\n');
+  // A colour group holds colours alone: their names go in the description, for whoever opens the file.
+  const group = colours.map((hex) => `<m:color color="${hex.toUpperCase()}FF"/>`).join('');
+  const names = colours.map((hex) => colourName(hex)).join(', ');
   const items = units.map((_, n) => `<item objectid="${n + 2}"/>`).join('');
   const model3d = `<?xml version="1.0" encoding="UTF-8"?>
-<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">
 <metadata name="Title">${xml(title)}</metadata>
 <metadata name="Application">livedesign</metadata>
+<metadata name="Description">${xml(`Colours: ${names}`)}</metadata>
 <resources>
-<basematerials id="1">${materials}</basematerials>
+<m:colorgroup id="1">${group}</m:colorgroup>
 ${body}
 </resources>
 <build>${items}</build>

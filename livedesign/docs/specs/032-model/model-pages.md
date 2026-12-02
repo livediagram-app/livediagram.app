@@ -234,8 +234,9 @@ Participant or Viewer sees the panel's values read-only.
 ## Exports
 
 - **3D Print** (the Export dialog's card, while the tab has a model page; and the Export button in the 3D tools):
-  which model page, then **Format**: **3MF** (the default: one object per group or lone solid, each colour its own
-  part with its colour named, in millimetres, for Bambu Studio, OrcaSlicer and PrusaSlicer) or **STL** (binary, the
+  which model page, then **Format**: **3MF** (the default: one object per group or lone solid, in millimetres, its
+  colours as one colour group, so Bambu Studio opens its colour import and matches each colour to a filament; the
+  colours named in the file's description) or **STL** (binary, the
   whole model as one mesh, no colour). Holes alone are left out. The file is named
   `<design name> - <page name or Page n>.3mf` / `.stl`. A 3MF's mesh shares each corner between the triangles that
   meet there (vertices welded by their written coordinates, slivers dropped), so slicers read every object as one

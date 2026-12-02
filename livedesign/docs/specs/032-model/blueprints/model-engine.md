@@ -10,7 +10,7 @@ How [Model pages](../model-pages.md) are built.
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | `.`        | `model.ts` (types, limits, palette, plates), `parse.ts` (defensive reads: `parsePart`, `parseModel`, `modelsOf`), `geometry.ts` (one turn convention), `edits.ts` (every 3D tool's edit, pure), `ops.ts` (`ModelOp`, `diffModel`, `applyModelOps`, `parseModelOps`, frames), `outline.ts` (SVG path data to unit-square outlines), `mesh.ts` (an imported model's stored format: `encodeMesh`, `decodeMesh`, `weld`, `fitMesh`, `modelBlobIdsOf`), `import.ts` (`readMeshFile`: STL, OBJ, 3MF) | `@livedesign/design`, the api, the room, the editor |
 | `./build`  | `loadKernel` (manifold-3d's WASM, once), `shapeSolid`, `ModelBuilder` (caches each part's solid by shape and each unit's mesh by its parts, so an edit rebuilds only what changed; `dispose` frees the WASM objects)                                                                                                                                                                                                                                                                           | the editor's 3D code only (deferred)                |
-| `./export` | `exportStl`, `export3mf` (the package's three files, zipped by the caller), `printedFloor`, `paintCode`                                                                                                                                                                                                                                                                                                                                                                                        | the editor's 3D code only (deferred)                |
+| `./export` | `exportStl`, `export3mf` (the package's three files, zipped by the caller), `printedFloor`                                                                                                                                                                                                                                                                                                                                                                                                     | the editor's 3D code only (deferred)                |
 
 ### Conventions
 
@@ -52,6 +52,7 @@ How [Model pages](../model-pages.md) are built.
 ### Exports
 
 - STL: binary, every printed unit (not a lone hole) as one mesh.
-- 3MF: one `<object>` per printed unit, each triangle's colour a `basematerials` entry (`p1`) and, when the model has
-  more than one colour, Bambu Studio's and PrusaSlicer's painted extruder (`paint_color`, `paintCode`), the colours
-  numbered by first appearance.
+- 3MF: one `<object>` per printed unit, each triangle's colour (`p1`) an entry of one materials-extension colour group
+  (`m:colorgroup`), the colours numbered by first appearance and named in the model's Description. Checked in Bambu
+  Studio 2.9: a colour group opens its colour import (Simplify Colors, then Filament Matching) with every colour;
+  base materials and painted extruders (`paint_color`) came in as one default filament.

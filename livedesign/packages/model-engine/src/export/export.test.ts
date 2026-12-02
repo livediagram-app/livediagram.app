@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadKernel, ModelBuilder } from '../build';
 import type { Model, Part } from '../model';
-import { export3mf, exportStl, paintCode, printedFloor, printedUnits } from './index';
+import { export3mf, exportStl, printedFloor, printedUnits } from './index';
 
 let builder: ModelBuilder;
 beforeAll(async () => {
@@ -39,7 +39,7 @@ describe('exports', () => {
     ).toBeCloseTo(1);
   });
 
-  it('writes a 3MF with one object per unit and the colours painted when there are several', () => {
+  it('writes a 3MF with one object per unit and its colours as one colour group, as Bambu Studio imports them', () => {
     const model: Model = {
       parts: [
         box({ id: 'a', group: 'g', name: 'Body & lid' }),
@@ -59,13 +59,16 @@ describe('exports', () => {
     expect(xml).toContain('<metadata name="Title">Desk &lt;Tidy&gt;</metadata>');
     expect(xml.match(/<object /g)).toHaveLength(2);
     expect(xml).toContain('name="Group 1"');
-    expect(xml).toContain('<base name="Blue" displaycolor="#3B82F6FF"/>');
-    expect(xml).toContain('<base name="Red" displaycolor="#E5484DFF"/>');
-    expect(xml).toContain('<base name="#123456"');
-    expect(xml).toContain('paint_color="4"');
-    expect(xml).toContain('paint_color="8"');
-    expect(xml).toContain('paint_color="0C"');
-    expect(xml).not.toContain('PAINT');
+    expect(xml).toContain(
+      'xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02"',
+    );
+    expect(xml).toContain(
+      '<m:colorgroup id="1"><m:color color="#3B82F6FF"/><m:color color="#E5484DFF"/><m:color color="#123456FF"/></m:colorgroup>',
+    );
+    expect(xml).toContain('Colours: Blue, Red, #123456');
+    expect(xml).toMatch(/p1="2"/);
+    expect(xml).not.toContain('paint_color');
+    expect(xml).not.toContain('basematerials');
   });
 
   it('writes each object watertight: one vertex a point, every edge shared by two triangles', () => {
@@ -98,16 +101,12 @@ describe('exports', () => {
     expect([...edges.values()].every((n) => n === 2)).toBe(true);
   });
 
-  it('paints nothing for one colour, and has nothing to export without a solid', () => {
+  it('names one colour, and has nothing to export without a solid', () => {
     const model: Model = { parts: [box({ name: 'Cube' })] };
     const xml = new TextDecoder().decode(export3mf(builder.build(model), model, 'x')![2]!.data);
-    expect(xml).not.toContain('paint_color');
+    expect(xml.match(/<m:color /g)).toHaveLength(1);
     expect(xml).toContain('name="Cube"');
     const holes: Model = { parts: [box({ hole: true })] };
     expect(export3mf(builder.build(holes), holes, 'x')).toBeNull();
-  });
-
-  it('codes painted extruders as the slicers read them', () => {
-    expect([1, 2, 3, 4, 5, 16].map(paintCode)).toEqual(['4', '8', '0C', '1C', '2C', 'DC']);
   });
 });

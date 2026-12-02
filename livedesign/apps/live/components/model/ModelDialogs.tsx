@@ -207,7 +207,11 @@ function ExportDialog({
           </legend>
           {(
             [
-              ['3mf', '3MF', 'Every group its own object, in its colours. Best for Bambu Studio.'],
+              [
+                '3mf',
+                '3MF',
+                'Every group its own object, in its colours: Bambu Studio matches each to a filament.',
+              ],
               ['stl', 'STL', 'One mesh, no colour. Opens anywhere.'],
             ] as const
           ).map(([id, label, line]) => (
