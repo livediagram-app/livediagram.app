@@ -48,7 +48,7 @@ import { offShutLayers } from '@/lib/shut-layers';
 import { landPastedCopies, pasteTranslation } from '@/lib/paste-placement';
 import { addImageFileForDocument } from '@/lib/upload-image';
 import { DROP_NOT_A_SCENE, isExcalidrawFileCandidate } from '@/lib/excalidraw-paste';
-import type { BoardScene } from '@/lib/board-scene/scene';
+import type { BoardScene } from '@livediagram/board-scene/scene';
 import { track } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import type { useToast } from '@/hooks/ui/useToast';
@@ -311,7 +311,8 @@ export function useClipboard(deps: ClipboardDeps) {
   const pasteExcalidrawText = async (text: string) => {
     if (!insertBoardScene) return;
     if (refuseCreate()) return;
-    const { sceneFromExcalidrawText } = await import('@/lib/excalidraw-read');
+    const { sceneFromExcalidrawText } =
+      await import('@livediagram/board-scene/excalidraw/read-text');
     const read = sceneFromExcalidrawText(text);
     if (!read.ok) {
       toast.error(read.error);

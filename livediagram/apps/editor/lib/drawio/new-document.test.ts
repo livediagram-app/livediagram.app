@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { importDrawio } from './import';
+import { importDrawio } from '@livediagram/drawio-import/import';
 import { drawioDocumentSource } from './new-document';
-import { fixtureBytes } from './test-support';
+import { fixtureBytes } from '@livediagram/drawio-import/test-support';
 
 // docs/specs/020-import-export/drawio-import.md "Import as new documents": a draw.io file's pages
 // become the diagram tabs of its own new document.

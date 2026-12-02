@@ -266,6 +266,11 @@ export type ChangesetSummary = {
   rev: number;
   author: ChangesetAuthor;
   agent: boolean;
+  // The agent's name on an agent's changeset written since it was kept (CS49).
+  agentName?: string;
+  // Who a list credits: "Claude for Ana", "Claude" when the person has no name, else the person's name (CS49).
+  // Optional for an api that predates it.
+  credit?: string;
   // Only to the changeset's author (CS26).
   tokenId?: string;
   summary: string | null;

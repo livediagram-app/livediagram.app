@@ -3,11 +3,11 @@
 // way in: the same result `importDrawio` returns, so the hook and the Explorer apply it the same way. Each page is
 // built as draw.io's cell tree and converted by draw.io's own converter. Never throws.
 
-import { convertPage } from '@/lib/drawio/convert-page';
-import type { ImportedPage } from '@/lib/drawio/import';
-import type { DrawioMeta } from '@/lib/drawio/envelope';
-import { DRAWIO_MAX_PAGES, DRAWIO_REPORT_NAMES_MAX } from '@/lib/drawio/limits';
-import { ReportTally, type DrawioReport } from '@/lib/drawio/notes';
+import { convertPage } from '@livediagram/drawio-import/convert-page';
+import type { ImportedPage } from '@livediagram/drawio-import/import';
+import type { DrawioMeta } from '@livediagram/drawio-import/envelope';
+import { DRAWIO_MAX_PAGES, DRAWIO_REPORT_NAMES_MAX } from '@livediagram/drawio-import/limits';
+import { ReportTally, type DrawioReport } from '@livediagram/drawio-import/notes';
 import type { ImportImageRequest } from '@/lib/import-images';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { VISIO_DEFAULT_PAGE_HEIGHT_IN, VISIO_MAX_FILE_BYTES } from './limits';

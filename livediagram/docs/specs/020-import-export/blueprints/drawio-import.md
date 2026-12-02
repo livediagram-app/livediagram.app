@@ -4,60 +4,62 @@ Derived from [draw.io import](../drawio-import.md). The spec decides; this file 
 precision. Defaults applied where the spec is silent are ledgered in [DEFAULTS.md](DEFAULTS.md) and
 cited as `Dn`.
 
-Scope, by file (all under `apps/editor/` unless stated):
+Scope, by file (all under `apps/editor/` unless they start `packages/`, which is `livediagram/packages/`):
 
-| File                                                               | Role                                                                                                                             |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `lib/drawio/limits.ts`                                             | Named constants of this blueprint                                                                                                |
-| `lib/inflate.ts`, `lib/drawio/inflate.ts`                          | `inflateBytes`, `ByteBudget` (shared with the Zip reader): DecompressionStream with a byte budget; `decompressDiagram`           |
-| `lib/drawio/png.ts`                                                | `extractPngDiagram`: the embedded XML from a `.drawio.png`                                                                       |
-| `lib/drawio/refusals.ts`                                           | `DrawioRefused`, `refusalMessage`: the named refusals and their copy                                                             |
-| `lib/drawio/envelope.ts`                                           | `readDrawioSource`, `sniffDrawio`: content sniffing; `mxfile` / `mxGraphModel` / SVG / PNG to page sources and the file's `meta` |
-| `lib/drawio/style.ts`                                              | `parseStyle`, `DrawioStyle`: style string plus the built-in named styles                                                         |
-| `lib/drawio/colour.ts`                                             | `readColour`: `#hex` / `none` / `default` / `light-dark()`                                                                       |
-| `lib/drawio/cells.ts`                                              | `readGraph`: the cell tree, layers, absolute geometry                                                                            |
-| `lib/drawio/label.ts`                                              | `readLabel`: plain and HTML labels to text and `TextRun[]`                                                                       |
-| `lib/drawio/stencils.ts`                                           | Pure data: stencil and library-image names to icon ids                                                                           |
-| `lib/drawio/shapes.ts`                                             | `classifyVertex`: the shape mapping table                                                                                        |
-| `lib/drawio/vertex-props.ts`                                       | `boxedProps`, `textProps`: the property maps shared by every vertex                                                              |
-| `lib/drawio/text-size.ts`                                          | `elementTextSize`, `runTextSize`, `htmlFontSizePx`: every font size the importer sets                                            |
-| `lib/drawio/text-box.ts`                                           | `isAutoSized`, `autoTextRect`: a text cell draw.io sizes to itself, sized to its text                                            |
-| `lib/drawio/nearest.ts`                                            | `nearest`: the nearest preset to a px value                                                                                      |
-| `lib/drawio/vertices.ts`                                           | `buildVertex`, `captionBox`: shapes, text, notes, lines, images, icons, frames, labelled boxes                                   |
-| `lib/drawio/containers.ts`                                         | `buildLane`, `buildEntity`, `buildTable`                                                                                         |
-| `lib/drawio/edges.ts`                                              | `buildArrow`: ends, route shape, heads, stroke, caption                                                                          |
-| `lib/drawio/edge-pass.ts`                                          | `createEdgeBuilder`: a page's edges routed, ends resolved, riding shapes, ends on arrows placed                                  |
-| `lib/drawio/arrow-route.ts`                                        | `nearestAnchor`, `exitSide`, `simplifyRoute`, `snapRouteEnds`, `routeShape`, `curveThrough`                                      |
-| `lib/drawio/route/`                                                | draw.io's view geometry, ported: `page.ts` `createPageRouter`, `view.ts` `routeEdge`, routers, perimeters, `label.ts`            |
-| `scripts/drawio-route-goldens.mts`                                 | Golden routes from draw.io's CLI for the fixtures (`__fixtures__/routes/*.json`)                                                 |
-| `lib/drawio/convert-page.ts`                                       | `convertPage`: one page's graph to elements, layers, background                                                                  |
-| `lib/drawio/import.ts`                                             | `importDrawio`: the entry point                                                                                                  |
-| `lib/drawio/json-export.ts`                                        | `readJsonExport`, `jsonLabelText`, `jsonPageElements`: draw.io's JSON export, its `data` file or its graph laid out              |
-| `lib/drawio/library.ts`                                            | `importDrawioLibrary`: an `<mxlibrary>` decoded into items (read, then left out until shape libraries exist)                     |
-| `lib/drawio/files.ts`                                              | `readDrawioFiles`, `drawioFileTitle`, `drawioFileDates`, `drawioLibraryTitle`: picked files by content, named and dated          |
-| `lib/drawio/notes.ts`                                              | `DrawioReport`, `ImportNoteKind`, `ImportNote`, `ReportTally`: what changed, tallied by kind                                     |
-| `lib/drawio/report.ts`                                             | `DRAWIO_RULES`, `drawioSceneReport`, `drawioOutcome`: the notes as the one shared import report                                  |
-| `lib/drawio/new-document.ts`                                       | `drawioDocumentSource`: a file's pages as the ready tabs of its own document                                                     |
-| `lib/board-scene-import.ts`                                        | `importDocuments`: the foundation's new-document target, taking ready tabs (each source prepared, oversized tabs named)          |
-| `lib/drawio/images.ts`                                             | `attachDrawioImages`: every page's image requests through one pipeline pass                                                      |
-| `lib/import-tab.ts`                                                | `pickTabFile` also returns the picked `File`; the shared `ImportOutcome` (`images`, `scene`, `failures`, `documents`)            |
-| `hooks/persistence/useTabImport.ts`                                | The `drawio` format: multi-page apply, one undo step, telemetry, log                                                             |
-| `hooks/persistence/drawio-apply.ts`                                | `applyDrawioPages`: pure `Tab[]` transform the hook commits                                                                      |
-| `hooks/persistence/useDrawioFileImport.ts`                         | The Explorer flow: read, list, import the ticked diagrams and libraries, report                                                  |
-| `hooks/persistence/useDrawioImportLauncher.tsx`                    | `useDrawioImportLauncher`: the dialog, loaded on first open                                                                      |
-| `components/dialogs/DrawioImportDialog.tsx`                        | The Explorer dialog: title, subtitle, help link                                                                                  |
-| `components/dialogs/DrawioImportPanel.tsx`                         | Pick (files, folder, drop), list, progress, report; `filesOfPick`                                                                |
-| `../packages/workbench/src/components/dialogs/ImportChecklist.tsx` | The list step every many-file import shares                                                                                      |
-| `components/dialogs/ImportDropZone.tsx`                            | The drop area every file import's pick step shares                                                                               |
-| `lib/import-selection.ts`                                          | `toggled`, `toggledAll`: what a list has ticked                                                                                  |
-| `app/import/import-sources.tsx`                                    | The `drawio` source in the Explorer's Import from group                                                                          |
-| `scripts/drawio-verify.mts`                                        | Real files through the importer, aggregates only (never content)                                                                 |
-| `scripts/drawio-compare.mts`                                       | Real files beside draw.io's own render, page by page, written outside the repo                                                   |
-| `components/dialogs/ImportTabDialog.tsx`                           | The draw.io card; routes a reported outcome to the summary                                                                       |
-| `components/dialogs/TextImportPanel.tsx`                           | `onDone(outcome)`                                                                                                                |
-| `lib/drawio/__fixtures__/`                                         | The corpus and its generator                                                                                                     |
-| `lib/drawio/test-support.ts`                                       | DOM test helpers: a model from XML, a vertex, fixture bytes                                                                      |
-| `e2e/drawio-import.spec.ts`                                        | The corpus through the real dialog on the production build, persistence and undo                                                 |
+| File                                                                                          | Role                                                                                                                                        |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/drawio-import/src/limits.ts`                                                        | Named constants of this blueprint                                                                                                           |
+| `packages/drawio-import/src/inflate-bytes.ts`, `packages/drawio-import/src/inflate.ts`        | `inflateBytes`, `ByteBudget` (shared with the Zip reader): DecompressionStream with a byte budget; `decompressDiagram`                      |
+| `packages/drawio-import/src/png.ts`                                                           | `extractPngDiagram`: the embedded XML from a `.drawio.png`                                                                                  |
+| `packages/drawio-import/src/refusals.ts`                                                      | `DrawioRefused`, `refusalMessage`: the named refusals and their copy                                                                        |
+| `packages/drawio-import/src/envelope.ts`                                                      | `readDrawioSource`, `sniffDrawio`: content sniffing; `mxfile` / `mxGraphModel` / SVG / PNG to page sources and the file's `meta`            |
+| `packages/drawio-import/src/style.ts`                                                         | `parseStyle`, `DrawioStyle`: style string plus the built-in named styles                                                                    |
+| `packages/drawio-import/src/colour.ts`                                                        | `readColour`: `#hex` / `none` / `default` / `light-dark()`                                                                                  |
+| `packages/drawio-import/src/xml.ts`                                                           | `parseXml`, `XmlElement`, `XmlError`: the importer's own XML reader (no DOM), with its bounds                                               |
+| `packages/drawio-import/src/cells.ts`                                                         | `readGraph`: the cell tree, layers, absolute geometry                                                                                       |
+| `packages/drawio-import/src/label.ts`, `packages/drawio-import/src/html-fragment.ts`          | `readLabel`: plain and HTML labels to text and `TextRun[]`; `parseHtmlFragment`, the DOM-free HTML reader it walks                          |
+| `packages/drawio-import/src/stencils.ts`                                                      | Pure data: stencil and library-image names to icon ids                                                                                      |
+| `packages/drawio-import/src/shapes.ts`                                                        | `classifyVertex`: the shape mapping table                                                                                                   |
+| `packages/drawio-import/src/vertex-props.ts`                                                  | `boxedProps`, `textProps`: the property maps shared by every vertex                                                                         |
+| `packages/drawio-import/src/text-size.ts`                                                     | `elementTextSize`, `runTextSize`, `htmlFontSizePx`: every font size the importer sets                                                       |
+| `packages/drawio-import/src/text-box.ts`                                                      | `isAutoSized`, `autoTextRect`: a text cell draw.io sizes to itself, sized to its text                                                       |
+| `packages/drawio-import/src/nearest.ts`                                                       | `nearest`: the nearest preset to a px value                                                                                                 |
+| `packages/drawio-import/src/vertices.ts`                                                      | `buildVertex`, `captionBox`: shapes, text, notes, lines, images, icons, frames, labelled boxes                                              |
+| `packages/drawio-import/src/containers.ts`                                                    | `buildLane`, `buildEntity`, `buildTable`                                                                                                    |
+| `packages/drawio-import/src/edges.ts`                                                         | `buildArrow`: ends, route shape, heads, stroke, caption                                                                                     |
+| `packages/drawio-import/src/edge-pass.ts`                                                     | `createEdgeBuilder`: a page's edges routed, ends resolved, riding shapes, ends on arrows placed                                             |
+| `packages/drawio-import/src/arrow-route.ts`                                                   | `nearestAnchor`, `exitSide`, `simplifyRoute`, `snapRouteEnds`, `routeShape`, `curveThrough`                                                 |
+| `packages/drawio-import/src/route/`                                                           | draw.io's view geometry, ported: `page.ts` `createPageRouter`, `view.ts` `routeEdge`, routers, perimeters, `label.ts`                       |
+| `scripts/drawio-route-goldens.mts`                                                            | Golden routes from draw.io's CLI for the fixtures (`__fixtures__/routes/*.json`)                                                            |
+| `packages/drawio-import/src/convert-page.ts`                                                  | `convertPage`: one page's graph to elements, layers, background                                                                             |
+| `packages/drawio-import/src/trace.ts`                                                         | `bindDrawioTrace`, `debugLog`: the importer's trace lines, bound to the editor's logger at startup (`lib/workbench-bindings.ts`)            |
+| `packages/drawio-import/src/import.ts`                                                        | `importDrawio`: the entry point                                                                                                             |
+| `packages/drawio-import/src/json-export.ts`                                                   | `readJsonExport`, `jsonLabelText`, `jsonPageElements`: draw.io's JSON export, its `data` file or its graph laid out                         |
+| `lib/drawio/library.ts`                                                                       | `importDrawioLibrary`: an `<mxlibrary>` decoded into items (read, then left out until shape libraries exist)                                |
+| `lib/drawio/files.ts`                                                                         | `readDrawioFiles`, `drawioFileTitle`, `drawioFileDates`, `drawioLibraryTitle`: picked files by content, named and dated                     |
+| `packages/drawio-import/src/notes.ts`                                                         | `DrawioReport`, `ImportNoteKind`, `ImportNote`, `ReportTally`: what changed, tallied by kind                                                |
+| `packages/drawio-import/src/report.ts`, `lib/drawio/outcome.ts`                               | `DRAWIO_RULES`, `drawioSceneReport` (the package); `drawioOutcome` (the editor's dialog outcome): the notes as the one shared import report |
+| `lib/drawio/new-document.ts`                                                                  | `drawioDocumentSource`: a file's pages as the ready tabs of its own document                                                                |
+| `lib/board-scene-import.ts`                                                                   | `importDocuments`: the foundation's new-document target, taking ready tabs (each source prepared, oversized tabs named)                     |
+| `packages/drawio-import/src/images.ts`                                                        | `attachDrawioImages`: every page's image requests through one pipeline pass                                                                 |
+| `lib/import-tab.ts`                                                                           | `pickTabFile` also returns the picked `File`; the shared `ImportOutcome` (`images`, `scene`, `failures`, `documents`)                       |
+| `hooks/persistence/useTabImport.ts`                                                           | The `drawio` format: multi-page apply, one undo step, telemetry, log                                                                        |
+| `hooks/persistence/drawio-apply.ts`                                                           | `applyDrawioPages`: pure `Tab[]` transform the hook commits                                                                                 |
+| `hooks/persistence/useDrawioFileImport.ts`                                                    | The Explorer flow: read, list, import the ticked diagrams and libraries, report                                                             |
+| `hooks/persistence/useDrawioImportLauncher.tsx`                                               | `useDrawioImportLauncher`: the dialog, loaded on first open                                                                                 |
+| `components/dialogs/DrawioImportDialog.tsx`                                                   | The Explorer dialog: title, subtitle, help link                                                                                             |
+| `components/dialogs/DrawioImportPanel.tsx`                                                    | Pick (files, folder, drop), list, progress, report; `filesOfPick`                                                                           |
+| `../packages/workbench/src/components/dialogs/ImportChecklist.tsx`                            | The list step every many-file import shares                                                                                                 |
+| `components/dialogs/ImportDropZone.tsx`                                                       | The drop area every file import's pick step shares                                                                                          |
+| `lib/import-selection.ts`                                                                     | `toggled`, `toggledAll`: what a list has ticked                                                                                             |
+| `app/import/import-sources.tsx`                                                               | The `drawio` source in the Explorer's Import from group                                                                                     |
+| `scripts/drawio-verify.mts`                                                                   | Real files through the importer, aggregates only (never content)                                                                            |
+| `scripts/drawio-compare.mts`                                                                  | Real files beside draw.io's own render, page by page, written outside the repo                                                              |
+| `components/dialogs/ImportTabDialog.tsx`                                                      | The draw.io card; routes a reported outcome to the summary                                                                                  |
+| `components/dialogs/TextImportPanel.tsx`                                                      | `onDone(outcome)`                                                                                                                           |
+| `packages/drawio-import/src/__fixtures__/`                                                    | The corpus and its generator                                                                                                                |
+| `packages/drawio-import/src/test-support.ts`, `packages/drawio-import/src/build-test-file.ts` | Test helpers: a model from XML, a vertex, fixture bytes; a generated N-node file, plain or compressed                                       |
+| `e2e/drawio-import.spec.ts`                                                                   | The corpus through the real dialog on the production build, persistence and undo                                                            |
 
 ## Domain and naming
 
@@ -85,7 +87,8 @@ for an edge, "warning" for a note, "stencil" for a named style (`ellipse` is a n
 
 ### 1. Entry
 
-`importDrawio(input, { tabIdForPage }) => Promise<DrawioImportResult>`:
+`importDrawio(input, { tabIdForPage, maxInflatedBytes? }) => Promise<DrawioImportResult>` (`maxInflatedBytes` defaults
+to `DRAWIO_MAX_INFLATED_BYTES`; a refusal carries its `reason` beside its `error`):
 
 1. `bytes` longer than `DRAWIO_MAX_FILE_BYTES` (or `text` longer, in UTF-16 units) → refuse
    `too-large`.
@@ -105,8 +108,10 @@ Never throws: any exception inside is caught and refused as `unreadable`, logged
    refuse `png-without-diagram`; else continue with that text.
 2. Other `bytes` → `new TextDecoder('utf-8').decode(bytes)`; continue as text.
 3. Text: strip a leading BOM and whitespace. Not starting with `<` → refuse `not-xml`.
-4. `new DOMParser().parseFromString(text, 'application/xml')`; a `parsererror` element anywhere →
-   refuse `not-xml`.
+4. `parseXml(text)` (`xml.ts`, the package's own reader; no DOM, so a Worker reads a file as the editor does). Malformed
+   XML, a DOCTYPE with an internal subset (where entities are declared) or a named entity XML does not predefine →
+   refuse `not-xml`; nesting past `XML_MAX_DEPTH` or more than `XML_MAX_ELEMENTS` elements in one parse → refuse
+   `too-complex` (inside a compressed page as well as outside).
 5. By root local name:
    - `mxfile`: every child `diagram` element, in order. None → refuse `no-pages`.
    - `mxGraphModel`: one page `{ id: 'page-1', name: '', model: root }`.
@@ -122,7 +127,7 @@ Never throws: any exception inside is caught and refused as `unreadable`, logged
 ### 3. Inflate
 
 - `decompressDiagram(text, budget)`: remove whitespace, `atob` → bytes, `inflateBytes(bytes,
-'deflate-raw', budget)`, decode as Latin-1 (the payload is URI-encoded ASCII), then
+'deflate-raw', budget)`, decode as Latin-1, one char per byte with `String.fromCharCode` in 32 KiB chunks, never `TextDecoder('latin1')`, which is windows-1252 (the payload is URI-encoded ASCII), then
   `decodeURIComponent`; if that throws, the Latin-1 text itself (an unencoded payload, D14). Finally
   remove C0 control characters other than tab, LF, CR (draw.io's `zapGremlins`).
 - `inflateBytes(bytes, format, budget)`: pipe a one-chunk `ReadableStream` through
@@ -200,7 +205,14 @@ lower-cased; `rgb(...)` / `rgba(...)` → `{ kind: 'hex' }` of its RGB; anything
 ### 8. Label (`readLabel(value, html, sizeOf?)`)
 
 - Not `html`: `{ plain: value }` (newlines kept, `\r\n` normalised to `\n`).
-- `html`: parse with `DOMParser('text/html')`; walk `body` depth-first carrying a format:
+- `html`: parse with `parseHtmlFragment` (`html-fragment.ts`): a forgiving HTML reader with no DOM that builds the
+  tree a browser's parser builds for what the walk reads (void elements, an ignored `/>`, implied ends of `p`, `li`,
+  `dt`/`dd`, `td`/`th`, `tr`, headings; table parts dropped outside a table; raw text in `script`, `style`, `title`,
+  `textarea` and kin; HTML's legacy references, the longest prefix without `;`, and numeric references mapped as
+  HTML maps them; inline `style` read for the six properties below, hex colours serialised as a browser serialises
+  them). Nesting past `HTML_MAX_DEPTH` flattens into the deepest kept element, its text kept. `label-parity.test.ts`
+  holds the result to the browser's inert `DOMParser('text/html')` over every label in the corpus. Walk `body`
+  depth-first carrying a format:
   - `b`, `strong`, `font-weight` ≥ 600 or `bold` → bold; `i`, `em`, `font-style: italic` → italic;
     `u`, `text-decoration` containing `underline` → underline; `s`, `strike`, `del`,
     `line-through` → strikethrough; `font color`, CSS `color` → `readColour`, hex only → color;
@@ -330,16 +342,16 @@ label equal to it → that id; contains `mono`, `courier`, `consol` → `roboto-
 ### 12. Edges (`route/`, `arrow-route.ts`, `edge-pass.ts`, `buildArrow`)
 
 The route is draw.io's own, computed by a TypeScript port of draw.io's view geometry
-(`lib/drawio/route/`, from jgraph/drawio v31.7.0 `mxgraph/src/view`, `mxgraph/src/util`,
+(`packages/drawio-import/src/route/`, from jgraph/drawio v31.7.0 `mxgraph/src/view`, `mxgraph/src/util`,
 its grapheditor Graph.js and Shapes.js, Apache-2.0). Everything in draw.io units, at view scale 1,
 before the page scale. Every ported file opens with the attribution and change notice, and every
 ported function names its source.
 
-1. **Styles as draw.io reads them** (`lib/drawio/route/state.ts`): `styleValue` is `mxStylesheet.getCellStyle`'s
+1. **Styles as draw.io reads them** (`packages/drawio-import/src/route/state.ts`): `styleValue` is `mxStylesheet.getCellStyle`'s
    reading (`none` removes the key, numeric text is a number), `truthy` JavaScript's truthiness of
    it. `style.ts` carries the stylesheet's `perimeter` defaults: `rectanglePerimeter` for every
    vertex, `ellipsePerimeter` / `rhombusPerimeter` / `trianglePerimeter` for the named styles.
-2. **Terminal states** (`lib/drawio/route/page.ts`, `createPageRouter(graph)`): each end's terminal is the cell
+2. **Terminal states** (`packages/drawio-import/src/route/page.ts`, `createPageRouter(graph)`): each end's terminal is the cell
    `mxGraphView.getVisibleTerminal` gives (the highest collapsed ancestor, else the cell), with a
    state only when it and every ancestor below the root are visible. A vertex's state is its
    `absoluteRect`, its style and its relative geometry's `x` (`relativeX`, EntityRelation reads it);
@@ -348,21 +360,21 @@ ported function names its source.
    `sourcePoint` / `targetPoint`, else its cell's centre, else the origin (`[drawio-route] end has no
 terminal state`). `DrawioGraph.gridSize` (the model's `gridSize`, else
    `DRAWIO_DEFAULT_GRID_SIZE`) is the loop router's segment.
-3. **View** (`lib/drawio/route/view.ts`, `routeEdge`): `getFixedTerminalPoint` (Graph.js's `centerPerimeter`,
+3. **View** (`packages/drawio-import/src/route/view.ts`, `routeEdge`): `getFixedTerminalPoint` (Graph.js's `centerPerimeter`,
    then `Graph.getLegacyConnectionPoint` for an `exit*` / `entry*` constraint: perimeter bounds,
    `direction` quarter turns, flips, perimeter projection, `rotation`), `updatePoints` (the router,
    with `getTerminalPort`, or the waypoints plus the edge's origin), `getEdgeStyle` with
    `isLoopStyleEnabled`, then `updateFloatingTerminalPoints` (target first; `getNextPoint`,
    `getPerimeterPoint` with the orthogonal projection when `isOrthogonal`, `perimeterSpacing` and
    its source / target twins, the terminal's rotation).
-4. **Routers** (`lib/drawio/route/edge-styles.ts`, `lib/drawio/route/segment-connector.ts`, `lib/drawio/route/orth-connector.ts`):
+4. **Routers** (`packages/drawio-import/src/route/edge-styles.ts`, `packages/drawio-import/src/route/segment-connector.ts`, `packages/drawio-import/src/route/orth-connector.ts`):
    `orthogonalEdgeStyle` → `OrthConnector` (with `getJettySize`, falling back to
    `SegmentConnector` for waypoints or fixed ends closer than both jetties), `elbowEdgeStyle` →
    `ElbowConnector` (`SideToSide` / `TopToBottom` by `elbow`), `sideToSideEdgeStyle`,
    `topToBottomEdgeStyle`, `entityRelationEdgeStyle` → `EntityRelation`, `segmentEdgeStyle` →
    `SegmentConnector`, `isometricEdgeStyle` → `ElbowConnector`, `loopEdgeStyle` / a self-loop →
    `Loop`. Any other name routes through its waypoints (`[drawio-route] edge style not ported`).
-5. **Perimeters** (`lib/drawio/route/perimeters.ts`): rectangle, ellipse, rhombus, triangle (mxPerimeter),
+5. **Perimeters** (`packages/drawio-import/src/route/perimeters.ts`): rectangle, ellipse, rhombus, triangle (mxPerimeter),
    parallelogram, trapezoid, step, `hexagonPerimeter2`, callout, centre (Shapes.js), by the
    `perimeter` style; another name routes as a rectangle (`[drawio-route] perimeter not ported`).
 6. The result per edge (`EdgeRoute`): `points` (`mxCellState.absolutePoints`, both ends), `drawn`
@@ -411,7 +423,7 @@ strokeWidth)` (`@livediagram/document`, the canvas marker's own size) is nearest
     `text` named style (in order), plain text. Joined with `\n`; more than one non-empty part →
     `label-moved` += 1. Font props as step 10.10 on the arrow scale, from the first part with text;
     `textColor` its `fontColor`, else the one colour every run of it shares (`soleRunColour`).
-    Position (`lib/drawio/route/label.ts`): the edge's own label at `edgeLabelPoint` (port of
+    Position (`packages/drawio-import/src/route/label.ts`): the edge's own label at `edgeLabelPoint` (port of
     `mxGraphView.updateEdgeLabelOffset`: `getPoint` along `state` at geometry `x`, `y`, `offset`;
     the ends' midpoint plus `offset` for an absolute geometry), else the first label child with
     text at `childLabelPoint` (its box's corner at `getPoint` for a relative geometry, at the edge's
@@ -541,7 +553,7 @@ Pure `Tab[] => Tab[]`; the input returned as it is when the active tab is missin
 
 ### 17. Images through the pipeline
 
-`attachDrawioImages(pages, requests, attach)` (`lib/drawio/images.ts`): no requests → the pages as
+`attachDrawioImages(pages, requests, attach)` (`packages/drawio-import/src/images.ts`): no requests → the pages as
 they are and `images: undefined` (the pipeline is not loaded). Otherwise ONE `attach` call over every
 page's elements concatenated in page order with all the requests, then each page takes back its own
 slice. The hook binds `attach` to `attachImportImages(elements, requests, session, onProgress)` with
@@ -549,7 +561,7 @@ slice. The hook binds `attach` to `attachImportImages(elements, requests, sessio
 shares one session, one concurrency limit, one Offline Mode budget and one progress count, and a
 picture repeated across pages is stored once. This runs before the one `commitTabs`.
 
-### 18. The shared report (`lib/drawio/report.ts`)
+### 18. The shared report (`packages/drawio-import/src/report.ts`)
 
 - `DRAWIO_RULES`: one rule sentence per `ImportNoteKind` (the spec's report table, word for word);
   `hidden-skipped`, `collapsed-skipped` and `content-truncated` are skipped rules, the rest changed.
@@ -581,7 +593,7 @@ pageIdToTab })`): nodes (`type: 'node'`) to a graph (`id` minted, `label` from `
   `DRAWIO_JSON_LOOSE_EDGE_PX` out at the node's middle height, label kept, `connection-loosened`
   += 1; neither end → left out, `connection-loosened` += 1. `auto-layout` counted once per page
   with any node.
-- `jsonLabelText(html)` = `readLabel(html, true).plain` (step 8): the inert `DOMParser('text/html')`
+- `jsonLabelText(html)` = `readLabel(html, true).plain` (step 8): the `parseHtmlFragment`
   walk every label takes, so entities decode exactly once, `&lt;script&gt;` stays the literal text
   `<script>`, a `script` or `style` element's content is skipped, and malformed HTML reads as a
   browser would. Never a regex over tags.
@@ -648,7 +660,7 @@ pageIdToTab })`): nodes (`type: 'node'`) to a graph (`id` minted, `label` from `
 ## Interfaces and contracts
 
 ```ts
-// lib/drawio/notes.ts
+// packages/drawio-import/src/notes.ts
 export type ImportNoteKind =
   | 'shape-unmatched'
   | 'shape-approximated'
@@ -681,7 +693,7 @@ export class ReportTally {
   notes(): ImportNote[];
 }
 
-// lib/drawio/report.ts
+// packages/drawio-import/src/report.ts
 export const DRAWIO_RULES: Readonly<Record<ImportNoteKind, string>>;
 export function drawioSceneReport(
   report: DrawioReport,
@@ -693,7 +705,7 @@ export function drawioOutcome(
   images?: ImportImageReport,
 ): ImportOutcome;
 
-// lib/drawio/images.ts
+// packages/drawio-import/src/images.ts
 export type AttachImages = (
   elements: Element[],
   requests: ImportImageRequest[],
@@ -704,7 +716,7 @@ export function attachDrawioImages<P extends { elements: Element[] }>(
   attach: AttachImages,
 ): Promise<{ pages: P[]; images: ImportImageReport | undefined }>;
 
-// lib/drawio/import.ts
+// packages/drawio-import/src/import.ts
 export type DrawioInput = { kind: 'text'; text: string } | { kind: 'bytes'; bytes: Uint8Array };
 export type ImportedPage = {
   tabId: string;
@@ -727,7 +739,7 @@ export function importDrawio(
   options: { tabIdForPage: (index: number) => string },
 ): Promise<DrawioImportResult>;
 
-// lib/drawio/envelope.ts
+// packages/drawio-import/src/envelope.ts
 export type DrawioMeta = { name?: string; modified?: string };
 export function readDrawioSource(
   input: DrawioInput,
@@ -735,7 +747,7 @@ export function readDrawioSource(
 ): Promise<{ pages: DrawioPageSource[]; meta: DrawioMeta }>;
 export function sniffDrawio(input: DrawioInput): 'diagram' | 'library' | null;
 
-// lib/drawio/json-export.ts
+// packages/drawio-import/src/json-export.ts
 export function readJsonExport(
   text: string,
 ): { kind: 'xml'; text: string } | { kind: 'graph'; pages: JsonExportPage[] };
@@ -827,6 +839,7 @@ Refusals (the `error` string, final copy):
 | Reason                | Copy                                                                                                                                             |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `too-large`           | "This file is too large to import (the limit is 50 MB)."                                                                                         |
+| `too-complex`         | "This file holds more, or nests it deeper, than a draw.io diagram does, so it can't be imported." (the XML reader's bounds)                      |
 | `not-xml`             | "This isn't a draw.io file: it isn't a .drawio, a .drawio.png, a .drawio.svg or a draw.io JSON export." (also JSON that is not a draw.io export) |
 | `not-drawio`          | "This XML isn't a draw.io diagram (expected an mxfile or mxGraphModel)."                                                                         |
 | `no-pages`            | "This draw.io file has no pages."                                                                                                                |
@@ -867,9 +880,10 @@ Refusals (the `error` string, final copy):
 
 ## Security and trust
 
-- The file is untrusted. XML parses with `DOMParser('application/xml')`, which loads no external
-  entities and runs nothing; HTML labels parse with `DOMParser('text/html')`, an inert document:
-  scripts do not run, images and styles do not load. Only text and a closed set of attributes are
+- The file is untrusted. XML parses with the package's own `parseXml`, which never reads a DTD: a DOCTYPE with an
+  internal subset is refused, so no entity is declared, expanded or fetched (an expansion bomb or an external entity
+  is refused before anything is read), and nesting and element count are bounded. HTML labels parse with
+  `parseHtmlFragment`, which builds a plain tree and nothing else: no DOM, so nothing can run or load. Only text and a closed set of attributes are
   read; no markup reaches the canvas. HTML is never converted to text by regex (tags stripped, then
   entities decoded, would turn `&lt;script&gt;` into markup).
 - No regular expression over file content can backtrack super-linearly: envelopes, comments and
@@ -885,10 +899,12 @@ Refusals (the `error` string, final copy):
 
 ## Performance and limits
 
-- Work is linear in cells: one DOM walk, one pass per page, a map lookup per edge end, 16 anchors
+- Work is linear in cells: one tree walk, one pass per page, a map lookup per edge end, 16 anchors
   per pinned end. A 2 000-cell page converts in well under 200 ms on a mid laptop (measured on the
   generated `stress` fixture in the unit suite at under 1 s on CI hardware, as a smoke bound).
-- HTML labels parse per label (`DOMParser` per call, ~20 µs); plain labels skip the parser.
+- HTML labels parse per label (`parseHtmlFragment`, one linear pass); plain labels skip the parser. XML parses in one
+  linear pass too (`parseXml`, `indexOf` scans, no backtracking pattern over the content); hostile inputs (200,000
+  levels of nesting, 200,000 references in one attribute, unclosed raw text) are unit tested against CPU budgets.
 - Routing is per edge and constant but for its waypoints: a router walks a fixed pattern, the segment
   router one step per waypoint, and an edge ending on an edge is routed once (memoised; a cycle stops).
   A curve with two or more corners is sampled `DRAWIO_CURVE_SAMPLES_PER_PIECE` per corner and grows
@@ -896,8 +912,9 @@ Refusals (the `error` string, final copy):
   O(k · samples · points), k the points kept (single digits on real curves). Measured on a private
   corpus of 20 real files (549 arrows): 1.0 s for all imports together in the jsdom test runner, the
   slowest file 0.22 s.
-- The importer is one lazy chunk (`import('@/lib/drawio/import')`), not in the editor's first load.
-- Worst case memory: 50 MB input + 100 MB inflated text + its DOM, transient, released after import.
+- The importer is one lazy chunk (`import('@/packages/drawio-import/src/import')`), not in the editor's first load.
+- Worst case memory: 50 MB input + 100 MB inflated text + its element tree, transient, released after import. The
+  MCP passes `maxInflatedBytes` of 16 MB, a Worker having far less memory than a tab.
 
 ## Presentation and UX
 
@@ -954,47 +971,52 @@ Refusals (the `error` string, final copy):
 
 ## Testing
 
-Unit tests (Vitest), files beside their modules; the DOM ones carry `// @vitest-environment jsdom`.
+Unit tests (Vitest), files beside their modules, in Node (the importer needs no DOM); `label-parity.test.ts` alone
+carries `// @vitest-environment jsdom`, to compare with the browser's own HTML parser.
 
-| Rule (spec)                                                                                                                  | Test                                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Inputs table                                                                                                                 | `envelope.test.ts`: each input form from the fixtures, each refusal                                                                |
-| Compressed decode + zip-bomb guard                                                                                           | `inflate.test.ts`                                                                                                                  |
-| PNG chunks (tEXt, zTXt zlib + raw, iTXt, none)                                                                               | `png.test.ts`                                                                                                                      |
-| Style parsing and named styles                                                                                               | `style.test.ts`                                                                                                                    |
-| Colours                                                                                                                      | `colour.test.ts`                                                                                                                   |
-| Cell tree, geometry, layers, UserObject, placeholders                                                                        | `cells.test.ts`                                                                                                                    |
-| Labels, plain and HTML                                                                                                       | `label.test.ts`                                                                                                                    |
-| Shape table, stencils, unmatched                                                                                             | `shapes.test.ts`                                                                                                                   |
-| Vertex properties                                                                                                            | `vertex-props.test.ts`                                                                                                             |
-| Lanes (upright titles, square corners), entities, tables                                                                     | `containers.test.ts`                                                                                                               |
-| Edges                                                                                                                        | `edges.test.ts`                                                                                                                    |
-| Images, groups, hidden, collapsed, truncation, auto-sized text, report                                                       | `convert-page.test.ts`                                                                                                             |
-| Pages to tabs, page links, refusals, size limit                                                                              | `fixtures.test.ts` (via `importDrawio`)                                                                                            |
-| Every fixture valid + expected report                                                                                        | `fixtures.test.ts`                                                                                                                 |
-| Apply to tabs: names, folder, look, layers                                                                                   | `drawio-apply.test.ts`                                                                                                             |
-| Page images through one pipeline pass, split back per page                                                                   | `images.test.ts`                                                                                                                   |
-| One commit, new tabs marked loaded, telemetry, refusal and lock, embedded images stored (pipeline faked at its browser seam) | `useTabImport.drawio.test.ts`                                                                                                      |
-| Report tally                                                                                                                 | `notes.test.ts`                                                                                                                    |
-| The shared report: landed counts, rules in order, stencil names, outcome                                                     | `report.test.ts`                                                                                                                   |
-| Sniffing: every form, Drive saves without an extension, libraries, other files                                               | `envelope.test.ts`                                                                                                                 |
-| JSON export: the `data` path, the laid-out graph, labels, links, auto-layout rule                                            | `json-export.test.ts`                                                                                                              |
-| Libraries: items, image items, unreadable items, refusals, the tab dialog refusal                                            | `library.test.ts`                                                                                                                  |
-| Pages as the tabs of a new document, images in one pass                                                                      | `new-document.test.ts`                                                                                                             |
-| New documents from ready tabs: oversized tabs named, empty documents failed, per-source failures, offline                    | `board-scene-import.test.ts`                                                                                                       |
-| Files to documents: names, dates, kinds, failures, pick order                                                                | `files.test.ts`                                                                                                                    |
-| The Explorer flow and panel                                                                                                  | `useDrawioFileImport.test.ts`, `DrawioImportPanel.test.tsx`                                                                        |
-| Dialog routing (close vs summary)                                                                                            | `ImportTabDialog.test.tsx`                                                                                                         |
-| Page scale: ratios, clamp, no labels                                                                                         | `scale.test.ts`                                                                                                                    |
-| Paper colours: ink, paper, kept hex, run colours, arrows                                                                     | `colour.test.ts`                                                                                                                   |
-| Opacity over paper, overlap keeps opacity                                                                                    | `vertex-props.test.ts`                                                                                                             |
-| Provenance attributes, blank lines, clipped labels, dot rule                                                                 | `cells.test.ts`, `label.test.ts`, `vertex-props.test.ts`                                                                           |
-| Upright lanes, square lane corners                                                                                           | `containers.test.ts`                                                                                                               |
-| Ported routes against draw.io's own (OrthConnector, Elbow, EntityRelation, Segment, Loop, perimeters, constraints)           | `lib/drawio/route/page.test.ts` against `__fixtures__/routes/*.json`: draw.io's CLI SVG paths (`scripts/drawio-route-goldens.mts`) |
-| Snapped ends, shared ends exact, no route behind, on-arrow ends, free ends, heads, label position and width                  | `edges.test.ts`                                                                                                                    |
-| Anchor by exit side, simplify, snap, step, route shape, sampled curves within the tolerance                                  | `arrow-route.test.ts`                                                                                                              |
-| The renderer draws imported angled routes as stored; a slanted line's end legs squared (accepted loss)                       | `route-render.test.ts`                                                                                                             |
-| Captions below actors, icons, images; marks; endState; curlyBracket                                                          | `shapes.test.ts`, `convert-page.test.ts`                                                                                           |
+| Rule (spec)                                                                                                                  | Test                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inputs table                                                                                                                 | `envelope.test.ts`: each input form from the fixtures, each refusal                                                                                |
+| Compressed decode + zip-bomb guard                                                                                           | `inflate.test.ts`                                                                                                                                  |
+| PNG chunks (tEXt, zTXt zlib + raw, iTXt, none)                                                                               | `png.test.ts`                                                                                                                                      |
+| Style parsing and named styles                                                                                               | `style.test.ts`                                                                                                                                    |
+| Colours                                                                                                                      | `colour.test.ts`                                                                                                                                   |
+| Cell tree, geometry, layers, UserObject, placeholders                                                                        | `cells.test.ts`                                                                                                                                    |
+| Labels, plain and HTML                                                                                                       | `label.test.ts`                                                                                                                                    |
+| The XML reader: what draw.io writes, malformed XML, declared entities, depth and size bounds, hostile input in linear time   | `xml.test.ts`                                                                                                                                      |
+| The HTML label reader: the browser's tree for what the walk reads, references, styles, depth, hostile input                  | `html-fragment.test.ts`                                                                                                                            |
+| HTML labels read as the browser reads them, over the corpus                                                                  | `label-parity.test.ts` (jsdom)                                                                                                                     |
+| Plain, compressed and mixed pages to the same document                                                                       | `fixtures.test.ts` (`multi-page.mixed.drawio`)                                                                                                     |
+| Shape table, stencils, unmatched                                                                                             | `shapes.test.ts`                                                                                                                                   |
+| Vertex properties                                                                                                            | `vertex-props.test.ts`                                                                                                                             |
+| Lanes (upright titles, square corners), entities, tables                                                                     | `containers.test.ts`                                                                                                                               |
+| Edges                                                                                                                        | `edges.test.ts`                                                                                                                                    |
+| Images, groups, hidden, collapsed, truncation, auto-sized text, report                                                       | `convert-page.test.ts`                                                                                                                             |
+| Pages to tabs, page links, refusals, size limit                                                                              | `fixtures.test.ts` (via `importDrawio`)                                                                                                            |
+| Every fixture valid + expected report                                                                                        | `fixtures.test.ts`                                                                                                                                 |
+| Apply to tabs: names, folder, look, layers                                                                                   | `drawio-apply.test.ts`                                                                                                                             |
+| Page images through one pipeline pass, split back per page                                                                   | `images.test.ts`                                                                                                                                   |
+| One commit, new tabs marked loaded, telemetry, refusal and lock, embedded images stored (pipeline faked at its browser seam) | `useTabImport.drawio.test.ts`                                                                                                                      |
+| Report tally                                                                                                                 | `notes.test.ts`                                                                                                                                    |
+| The shared report: landed counts, rules in order, stencil names; the dialog outcome                                          | `report.test.ts`, `outcome.test.ts`                                                                                                                |
+| Sniffing: every form, Drive saves without an extension, libraries, other files                                               | `envelope.test.ts`                                                                                                                                 |
+| JSON export: the `data` path, the laid-out graph, labels, links, auto-layout rule                                            | `json-export.test.ts`                                                                                                                              |
+| Libraries: items, image items, unreadable items, refusals, the tab dialog refusal                                            | `library.test.ts`                                                                                                                                  |
+| Pages as the tabs of a new document, images in one pass                                                                      | `new-document.test.ts`                                                                                                                             |
+| New documents from ready tabs: oversized tabs named, empty documents failed, per-source failures, offline                    | `board-scene-import.test.ts`                                                                                                                       |
+| Files to documents: names, dates, kinds, failures, pick order                                                                | `files.test.ts`                                                                                                                                    |
+| The Explorer flow and panel                                                                                                  | `useDrawioFileImport.test.ts`, `DrawioImportPanel.test.tsx`                                                                                        |
+| Dialog routing (close vs summary)                                                                                            | `ImportTabDialog.test.tsx`                                                                                                                         |
+| Page scale: ratios, clamp, no labels                                                                                         | `scale.test.ts`                                                                                                                                    |
+| Paper colours: ink, paper, kept hex, run colours, arrows                                                                     | `colour.test.ts`                                                                                                                                   |
+| Opacity over paper, overlap keeps opacity                                                                                    | `vertex-props.test.ts`                                                                                                                             |
+| Provenance attributes, blank lines, clipped labels, dot rule                                                                 | `cells.test.ts`, `label.test.ts`, `vertex-props.test.ts`                                                                                           |
+| Upright lanes, square lane corners                                                                                           | `containers.test.ts`                                                                                                                               |
+| Ported routes against draw.io's own (OrthConnector, Elbow, EntityRelation, Segment, Loop, perimeters, constraints)           | `packages/drawio-import/src/route/page.test.ts` against `__fixtures__/routes/*.json`: draw.io's CLI SVG paths (`scripts/drawio-route-goldens.mts`) |
+| Snapped ends, shared ends exact, no route behind, on-arrow ends, free ends, heads, label position and width                  | `edges.test.ts`                                                                                                                                    |
+| Anchor by exit side, simplify, snap, step, route shape, sampled curves within the tolerance                                  | `arrow-route.test.ts`                                                                                                                              |
+| The renderer draws imported angled routes as stored; a slanted line's end legs squared (accepted loss)                       | `route-render.test.ts`                                                                                                                             |
+| Captions below actors, icons, images; marks; endState; curlyBracket                                                          | `shapes.test.ts`, `convert-page.test.ts`                                                                                                           |
 
 End to end: `e2e/drawio-import.spec.ts` on the production build (`scripts/e2e-stack.mjs`) picks each fixture form through the Import dialog, checks the summary, the tabs and what the api stored, and that one undo removes the new tabs. Its Explorer case picks a synthesised Drive save (no extension, three compressed pages), a JSON export and a text file through Import from draw.io, checks the list, the report and the stored tabs of the new document. `DRAWIO_SHOTS=<dir>` also saves screenshots.
 
@@ -1005,7 +1027,7 @@ End to end: `e2e/drawio-import.spec.ts` on the production build (`scripts/e2e-st
 | `DRAWIO_MAX_FILE_BYTES`                         | 50 MiB                                                                                                                                                      | Spec; 10 to 200 MiB                                                                                                                           |
 | `DRAWIO_MAX_INFLATED_BYTES`                     | 100 MiB                                                                                                                                                     | Spec; at least the file limit                                                                                                                 |
 | `DRAWIO_MAX_PAGES`                              | 100                                                                                                                                                         | Spec; 1 to 500                                                                                                                                |
-| `IMPORT_COORD_MAX`                              | 1e7 px either side of zero, `apps/editor/lib/import-coords.ts`; a geometry number past it reads as 0                                                        | Shared with the board scene landing; 1e6 to 1e12. A finite 1e308 plus a parent offset overflowed to Infinity                                  |
+| `IMPORT_COORD_MAX`                              | 1e7 px either side of zero, `packages/board-scene/src/import-coords.ts`; a geometry number past it reads as 0                                               | Shared with the board scene landing; 1e6 to 1e12. A finite 1e308 plus a parent offset overflowed to Infinity                                  |
 | `MAX_ELEMENTS_PER_TAB`                          | 10 000                                                                                                                                                      | `@livediagram/document` validate.ts                                                                                                           |
 | `DRAWIO_DEFAULT_ARC_SIZE`                       | 10 (%)                                                                                                                                                      | draw.io's `mxConstants.RECTANGLE_ROUNDING_FACTOR`                                                                                             |
 | `DRAWIO_SHADOW`                                 | `{2, 3, 3, 0.25}`                                                                                                                                           | draw.io's shadow offset (2, 3) and opacity, D22                                                                                               |
@@ -1026,7 +1048,7 @@ End to end: `e2e/drawio-import.spec.ts` on the production build (`scripts/e2e-st
 | `DRAWIO_TAB_FILE_ACCEPT`                        | `.drawio,.xml,.json,.svg,.png` and their MIME types                                                                                                         | The spec (the Import dialog card); the Explorer picker sets no filter, Drive saves have no extension                                          |
 | `DRAWIO_MARKERS`                                | the table in step 12.4                                                                                                                                      | draw.io's marker names                                                                                                                        |
 | `DRAWIO_PROVENANCE_ATTRIBUTES`                  | `lucidchartObjectId`, `visioObjectId`, `gliffyId`                                                                                                           | Ids other tools write when converting into draw.io (seen: Lucidchart); extend as met                                                          |
-| `INK_MAX_LIGHTNESS`, `INK_MAX_CHROMA`           | 0.35, 0.04 (OKLCH)                                                                                                                                          | `lib/board-scene/colour.ts`, the board scene ink rule (shared, not copied)                                                                    |
+| `INK_MAX_LIGHTNESS`, `INK_MAX_CHROMA`           | 0.35, 0.04 (OKLCH)                                                                                                                                          | `packages/board-scene/src/colour.ts`, the board scene ink rule (shared, not copied)                                                           |
 | `PAPER_MIN_LIGHTNESS`, `PAPER_MAX_CHROMA`       | 0.93, 0.02 (OKLCH)                                                                                                                                          | D39: `#eeeeee` (L 0.95) and `#f5f5f5` are paper, `#e0e0e0` (L 0.91) a grey; 0.9 to 0.97, 0.01 to 0.04                                         |
 | `DRAWIO_DOT_MAX_STROKES`                        | 2                                                                                                                                                           | D38: a dash at most twice the stroke width reads as a dot; 1 to 3                                                                             |
 | `DRAWIO_MAX_PAGE_SCALE`                         | 1.6                                                                                                                                                         | D40: the largest scale a page of tiny draw.io text gets; 1.3 to 2                                                                             |
@@ -1048,21 +1070,21 @@ End to end: `e2e/drawio-import.spec.ts` on the production build (`scripts/e2e-st
 
 ## Assets and external resources
 
-- Fixtures in `apps/editor/lib/drawio/__fixtures__/`, authored for this repo (MIT, like the codebase):
+- Fixtures in `packages/drawio-import/src/__fixtures__/`, authored for this repo (MIT, like the codebase):
   hand-written uncompressed sources using draw.io's own library style strings, plus the forms a
   generator derives from them (compressed `.drawio`, `.drawio.svg`, `.drawio.png` with `tEXt` and
   `zTXt`, a `stress` page). `generate.ts` rebuilds them deterministically
-  (`node lib/drawio/__fixtures__/generate.ts`); `README.md` there records provenance and licence.
+  (`node packages/drawio-import/src/__fixtures__/generate.ts`); `README.md` there records provenance and licence.
 - No vendor artwork is copied: stencil names are identifiers, and icons render from livediagram's
   own catalogues.
-- `lib/drawio/route/` ports draw.io's view geometry (jgraph/drawio v31.7.0, `mxGraphView`,
+- `packages/drawio-import/src/route/` ports draw.io's view geometry (jgraph/drawio v31.7.0, `mxGraphView`,
   `mxEdgeStyle`, `mxPerimeter`, `mxUtils`, `mxShape.getWaypoints`, parts of Graph.js and
   Shapes.js; Apache-2.0). Each file opens with draw.io's copyright and a change notice, and each
   ported function names its source; the licences package lists it as an embedded work
-  (`drawio-mxgraph`, triggered by each ported file under `apps/editor/lib/drawio/route/`) with
+  (`drawio-mxgraph`, triggered by each ported file under `packages/drawio-import/src/route/`) with
   draw.io's `LICENSE` committed as `../packages/licences/texts/drawio-31.7.0-LICENSE.txt`, and
   `THIRD_PARTY_NOTICES.md` names it.
-- `lib/drawio/__fixtures__/routes.drawio` (hand-written, MIT) holds the route cases (trunks,
+- `packages/drawio-import/src/__fixtures__/routes.drawio` (hand-written, MIT) holds the route cases (trunks,
   floating ends, waypoints and routers, curves, edges on edges); `__fixtures__/routes/*.json` are
   draw.io's own paths for every fixture edge, regenerated with
   `pnpm --filter @livediagram/editor exec tsx scripts/drawio-route-goldens.mts --drawio <bin>` (draw.io

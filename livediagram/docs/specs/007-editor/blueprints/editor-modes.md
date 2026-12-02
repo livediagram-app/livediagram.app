@@ -377,7 +377,7 @@ Migration on read, in every entry point (`migrateStoredTab` / `migrateIncomingTa
 | New tab opens in its maker's mode, on its start | `lib/new-tab-seed.test.ts`, `hooks/persistence/useTabActions.addTab.test.tsx`, e2e `editor-modes.spec.ts` "a new tab opens in the mode it was made from" |
 | Entering / leaving Draw | `hooks/canvas/useWhiteboard.test.tsx`, `useWhiteboard.board-tools.test.tsx` |
 | Hugging on `sizing` in both modes | `lib/text-hug.test.ts`, `boxed-drag-resolve.resize.test.ts`, `useEditorDrag.shift-resize.test.tsx`, `useTextStyleSetters.test.ts` |
-| Template, MCP, imports open in Draw | `apps/editor/lib/templates.test.ts`, `packages/templates/src/template-tab.test.ts`, `lib/board-scene/land.test.ts`, `lib/import-merge.test.ts` |
+| Template, MCP, imports open in Draw | `apps/editor/lib/templates.test.ts`, `packages/templates/src/template-tab.test.ts`, `packages/board-scene/src/land.test.ts`, `lib/import-merge.test.ts` |
 | Telemetry rename and history | Telemetry app suites |
 | Shift+D | `hooks/editor/editor-mode-shortcut.test.ts`, e2e "Shift+D moves an empty tab to the next mode" |
 

@@ -14,8 +14,8 @@ import {
   type Element,
   type Tab,
 } from '@livediagram/document';
-import type { BoardScene } from '@/lib/board-scene/scene';
-import type { DrawioInput } from '@/lib/drawio/import';
+import type { BoardScene } from '@livediagram/board-scene/scene';
+import type { DrawioInput } from '@livediagram/drawio-import/import';
 import type { VisioImportResult } from '@/lib/visio/import';
 import { VISIO_MAX_FILE_BYTES } from '@/lib/visio/limits';
 import {
@@ -157,7 +157,7 @@ export function useTabImport({
   ): Promise<ImportOutcome> => {
     const [{ extractExcalidrawScene }, { sceneFromExcalidrawText }] = await Promise.all([
       import('@/lib/excalidraw-embedded'),
-      import('@/lib/excalidraw-read'),
+      import('@livediagram/board-scene/excalidraw/read-text'),
     ]);
     const extracted = await extractExcalidrawScene(input);
     if (!extracted.ok) return { status: 'error', error: extracted.error };
@@ -187,8 +187,8 @@ export function useTabImport({
   ): Promise<ImportOutcome> => {
     const [{ applyDrawioPages }, { attachDrawioImages }, { drawioOutcome }] = await Promise.all([
       import('./drawio-apply'),
-      import('@/lib/drawio/images'),
-      import('@/lib/drawio/report'),
+      import('@livediagram/drawio-import/images'),
+      import('@/lib/drawio/outcome'),
     ]);
     const result = await read((index) => (index === 0 ? activeId : crypto.randomUUID()));
     if (!result.ok) return { status: 'error', error: result.error };
@@ -225,7 +225,7 @@ export function useTabImport({
   const importDrawioInput = (input: DrawioInput, onProgress?: ImportProgressListener) =>
     importPages(
       async (tabIdForPage) =>
-        (await import('@/lib/drawio/import')).importDrawio(input, { tabIdForPage }),
+        (await import('@livediagram/drawio-import/import')).importDrawio(input, { tabIdForPage }),
       'Drawio',
       onProgress,
     );

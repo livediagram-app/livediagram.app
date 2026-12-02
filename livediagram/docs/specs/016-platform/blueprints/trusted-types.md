@@ -33,7 +33,7 @@ Derived from [Trusted Types](../trusted-types.md).
 | Every React element given markup                                                   | `{...htmlProps(sanitizedHtml(markup, profile))}` for a document's drawing; `{...htmlProps(markup)}` with escape-hatch markup in a layout and the builder-markup files alone (fixed SVG pictures are JSX instead) |
 | Every DOM element given markup                                                     | `setHtml(el, markup)` (`face-finish-ink.ts`, the Marker and Sketch face ink); an iframe's document `setSrcdoc(frame, markup)`                                                                                    |
 | `.github/scripts/raw-html-guard.mjs` (repository root)                             | Fails CI and the pre-push hook on a raw HTML sink anywhere outside `html.ts`                                                                                                                                     |
-| `apps/editor/lib/drawio/{envelope,label,library}.ts`                               | `parseInert` in place of `new DOMParser().parseFromString`                                                                                                                                                       |
+| `packages/drawio-import/src/{xml,html-fragment}.ts`                                | No DOM parse at all: the draw.io importer reads its XML and HTML labels with its own pure readers, so it has no sink                                                                                             |
 
 ## Behaviour and state
 

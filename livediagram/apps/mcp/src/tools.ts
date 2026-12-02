@@ -88,6 +88,9 @@ import { registerShareRenameTools } from './share-rename-tools';
 import { registerThreadTools } from './thread-tools';
 import { registerRuleTools } from './rule-tools';
 import { registerViewTool, VIEW_TOOL_META } from './view-tab';
+import { registerExportTool } from './export-tool';
+import { registerHistoryTools } from './history-tools';
+import { registerImportTool } from './import-tool';
 import { pickLook } from './look-picker';
 import { lookIssue, resolveTabLook, type TabLook } from './tab-look';
 import {
@@ -762,6 +765,11 @@ export function registerTools(server: McpServer, env: Env): void {
       throw err;
     }
   });
+
+  // Export, history and import (docs/specs/024-agents/mcp-export-history-import.md).
+  registerExportTool(server, env);
+  registerHistoryTools(server, env);
+  registerImportTool(server, env);
 
   // Comment threads (docs/specs/015-api/mcp-server.md "Comment threads"): list_threads and change_threads.
   registerThreadTools(server, env);

@@ -7,6 +7,7 @@
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { unstable_dev } from 'wrangler';
+import { DOCUMENT_SCHEMA_VERSION } from '../../src/document-room/document-schema';
 import {
   askWorker,
   itemDriver,
@@ -124,7 +125,7 @@ describe('the schema', () => {
     ])
       expect(names).toContain(name);
     const [version] = await c.rows<{ version: number }>('SELECT version FROM _document_schema');
-    expect(version!.version).toBe(20);
+    expect(version!.version).toBe(DOCUMENT_SCHEMA_VERSION);
   });
 });
 

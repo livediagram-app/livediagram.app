@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { debugLog as drawioTrace } from '@livediagram/drawio-import/trace';
 import { resetWorkbenchForTests, workbench } from '@liveworkspace/workbench/bindings';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
 import { bindWorkbench } from './workbench-bindings';
@@ -33,6 +34,14 @@ describe('workbench bindings', () => {
     expect(FORMAT_CONFIG_KEY).toBe('livediagram:v2:format-config');
     expect(SPOTLIGHT_CONFIG_KEY).toBe('livediagram:v2:spotlight-config');
     expect(E2E_SESSION_KEY).toBe('livediagram:e2e:session');
+  });
+
+  it("sends the draw.io importer's trace lines through the editor's logger", () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    bindWorkbench();
+    drawioTrace('[drawio-import] page', { index: 0 });
+    expect(info).toHaveBeenCalledWith('[drawio-import] page', { index: 0 });
+    info.mockRestore();
   });
 
   it('hands the workbench these facts', () => {

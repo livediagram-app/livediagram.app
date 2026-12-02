@@ -26,7 +26,10 @@ vi.mock('@/lib/import-images/browser', () => ({
 }));
 
 const fixture = (name: string) =>
-  readFileSync(join(__dirname, '../../lib/drawio/__fixtures__', name), 'utf8');
+  readFileSync(
+    join(__dirname, '../../../../packages/drawio-import/src/__fixtures__', name),
+    'utf8',
+  );
 
 function setup(tabs: Tab[]) {
   let current = tabs;

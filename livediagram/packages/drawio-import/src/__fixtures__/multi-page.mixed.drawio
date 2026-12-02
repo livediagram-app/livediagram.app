@@ -1,0 +1,64 @@
+<mxfile host="livediagram-fixtures" agent="hand-written" version="24.7.17" type="device" pages="3">
+  <diagram id="mp-overview" name="Overview">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="#FAFAF5" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="notes-layer" value="Annotations" style="locked=1;" parent="0" visible="0" />
+        <UserObject label="%owner%'s board" owner="Platform team" tooltip="Start here" link="data:page/id,mp-detail" placeholders="1" id="entry">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;shadow=1;" vertex="1" parent="1">
+            <mxGeometry x="40" y="40" width="160" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Docs" link="https://example.com/docs" id="docs">
+          <mxCell style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;" vertex="1" parent="1">
+            <mxGeometry x="260" y="40" width="120" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Run" link="javascript:alert(1)" id="run">
+          <mxCell style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+            <mxGeometry x="440" y="40" width="80" height="60" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="grp" value="" style="group" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="40" y="160" width="300" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-a" value="Grouped A" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="grp">
+          <mxGeometry width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="grp-b" value="Grouped B" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="grp">
+          <mxGeometry x="180" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="secret" value="Hidden draft" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1" visible="0">
+          <mxGeometry x="400" y="160" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="folded" value="Folded box" style="swimlane;whiteSpace=wrap;html=1;" vertex="1" collapsed="1" parent="1">
+          <mxGeometry x="40" y="300" width="160" height="23" as="geometry">
+            <mxRectangle x="40" y="300" width="200" height="200" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="folded-child" value="Inside the fold" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="folded">
+          <mxGeometry x="40" y="60" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="link-edge" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="entry" target="grp-b">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="to-group" style="html=1;" edge="1" parent="1" source="docs" target="grp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="annotation" value="Remember to review the fold." style="text;html=1;whiteSpace=wrap;" vertex="1" parent="notes-layer">
+          <mxGeometry x="260" y="300" width="200" height="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="mp-detail" name="Detail">1VhNc5swEP01umZkEVP36I84aSdpO/WhZwELaCIQFUuM++s7Asnmw66bdMZOZ3yAp93Vsk9vWUy8ZVbfa16kTyoCSRiNauKtCGMTRilhzCC7Fpk5INEiskYHYCN+gQWdWSUiKHuGqJREUfTBUOU5hNjDuNZq2zeLlezvWvAERsAm5HKM/hARpvYp2IcD/gAiSd3OE/9ju5JxZ2yfpEx5pLYdyLsjdE7Mdf/nLbVSeHLZGWX1EqQptquj3Yew9et994+pIcd/D6dFmLbuL1xWtpSE+RKJt0jNVWKuvoMEXoLZWPLcrRO2Ppg4sJJDRIohEjhgAcg70YKDIRU5YfSJ7zrL40BjZA/czzueYhjYrcUqx+ZQSqWbh/d/Vqo19ILZ9HZKu1Ab43OVQyd2G6KfxdFkCVuPixOJFwdtADqZccJoqiHuZZUiGjnNDddsDTXPCgk3ocoIW1tmBslieoQ1fiS1TiJWBrhz2tKqyiMwR4YSb7FNBcKm4KFZ3WpeNIllkniriUlciiQn3kpCbIK9gEYRcjm3MCpjXxY8FHny2NisZvtNjTXUJ4/65E9yHB71e1AZoN4RRm3EWyuVXf92e+gXeyzt9grfgtz2qGQf+W+FR9jaau/VEkUtjih0wBBqwfPE3J2jJxZSLvfH3YtnIYShYQS1eobOij3+l2HGO0+Nf4SZ2TWJCaWqohE1n3IEnQOOKAIpRVEahsqUFwZsA5xl7CLK8M/Wf8LeGwElcn1eGq4BPfIA5DdVChTKNKJAIarsZIfqEOD4yurEzE43AS9FeNPsPtZTHLPjeor8wJ/6F+LTZ2/S01UbXcilVBWOGH0AHpWE0aoYcbtXknU9q6UCtMgAQR+cvh2gq7S6yez/0BoUI2Y2aIZyRicniWnc+mU3ULfmZ99XNbjPjUt1wyl9I0VX1U+hVTimqAq0qlCYkfUER8YPyvI8FQEPn5NmFvxaoTQhW1wr5LapTqbEWygz3KGpnX+p+WGgqT0R75qwQCQjvhYGozyPCKOB+QYeTXpQ40AhKkcrEDZz99bBra95JqQpzlJVWoAmjH6B7YXIYQM5efTI4H3sdXR7AXYamxPf8da/84+Jd/cb</diagram>
+  <diagram id="mp-empty" name="Scratch">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

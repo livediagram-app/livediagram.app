@@ -112,6 +112,8 @@ restore_document as the way back from a delete
 ([§4.8](#48-share_document), [§4.9](#49-rename_document-and-delete_document), [§4.9a](#49a-list_trash-and-restore_document)),
 and archive_document and unarchive_document put a document away in its owner's Archived and back
 ([§4.9b](#49b-archive_document-and-unarchive_document)).
+export_document takes a tab out as SVG, PNG or Mermaid, list_changes and revert_change show and undo an agent's
+changesets, and import_document makes a document from Mermaid, Excalidraw or draw.io ([§4.9g](#49g-export-history-and-import)).
 Every one of them declares its behaviour as **annotations**
 ([§4.14](#414-tool-annotations-behaviour-hints)), describes itself in facts
 rather than instructions ([§4.15](#415-descriptions-state-facts-not-instructions)),
@@ -1199,6 +1201,17 @@ so it is versioned, relayed to anyone with the tab open and undone like any othe
 sketch.`). `create_document` and `add_tab` set a new tab's theme and finish; `update_document` never changes them, and
 its description points here.
 
+### 4.9g Export, history and import
+
+`export_document` `{ documentId, tabId?, format }` (read) answers one tab as SVG text, a PNG image or Mermaid text,
+from the same renderer and serialiser as the preview and the editor's Export. `list_changes` `{ documentId, tabId?,
+limit? }` (read) lists the document's recent [changesets](../024-agents/agent-changesets.md), and `revert_change`
+`{ documentId, changesetId }` (destructive) undoes one as a new changeset, keeping each element changed since; only an
+Editor may revert. `import_document` `{ text, format?, name? }` (write) makes a new document from Mermaid, Excalidraw
+or draw.io text through the editor's own importers (a draw.io file's pages become its tabs); PlantUML is refused with
+what to do instead. The whole contract,
+limits and role table are in [Export, history and import for agents](../024-agents/mcp-export-history-import.md).
+
 ### 4.10 Prompts (discoverability)
 
 Registered MCP **prompts**: pre-canned templates a client surfaces as slash
@@ -1279,11 +1292,11 @@ which is how the gap was found.
 Three behaviours cover the fifteen tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
-| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                      |
-| --------------- | -------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **read**        | `true`         | (not applicable)  | `find_documents`, `read_document`, `list_templates`, `search_icons`, `list_trash`                                                          |
-| **write**       | `false`        | `false`           | `create_document`, `add_tab`, `change_tabs`, `rename_document`, `style_document`, `restore_document`, `unarchive_document`, `upload_image` |
-| **destructive** | `false`        | `true`            | `update_document`, `delete_document`, `archive_document`, `delete_image`, `share_document`                                                 |
+| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                                         |
+| --------------- | -------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **read**        | `true`         | (not applicable)  | `find_documents`, `read_document`, `list_templates`, `search_icons`, `list_trash`, `export_document`, `list_changes`                                          |
+| **write**       | `false`        | `false`           | `create_document`, `add_tab`, `change_tabs`, `rename_document`, `style_document`, `restore_document`, `unarchive_document`, `upload_image`, `import_document` |
+| **destructive** | `false`        | `true`            | `update_document`, `delete_document`, `archive_document`, `delete_image`, `share_document`, `revert_change`                                                   |
 
 Two tools state one hint more than their behaviour's preset, through the verb (`idempotent`, `openWorld` on
 `mcpTool`) and `@liveworkspace/mcp-kit`'s `toolAnnotations`: `delete_image` is `idempotentHint: true` (removing
@@ -1387,6 +1400,10 @@ says why by its status (no such tab, view only, the last tab).
 | `restore_document`   | `restored`, `id`, `name` (null when the api omits it), `url`                                                                                                                                               |
 | `archive_document`   | `archived`, `id`, `name`                                                                                                                                                                                   |
 | `unarchive_document` | `unarchived`, `id`, `name`, `library`, `url`                                                                                                                                                               |
+| `export_document`    | `documentId`, `tabId`, `name`, `format`, `mimeType`, `bytes`, `text` (SVG or Mermaid), `width`, `height`, `url`, `notes`                                                                                   |
+| `list_changes`       | `documentId`, `changes[]` of `{ id, tabId, tab, rev, author, agent, yours, summary, counts, revertOf, createdAt }`, `url`                                                                                  |
+| `revert_change`      | `documentId`, `tabId`, `reverted`, `kept[]` of `{ id, reason }`, `changesetId`, `rev` (null when nothing was left to revert), `url`, `lint`                                                                |
+| `import_document`    | `id` and `documentId` (the same), `tabId`, `tabCount`, `name`, `format`, `elementCount`, `folder`, `url`, `notes`                                                                                          |
 
 **The schema and the result can't drift.** Each tool is a verb in the shared catalogue
 (`packages/agent-verbs/src/verbs/mcp-tools.ts`, [CLI](cli.md#one-catalogue-for-the-cli-and-the-mcp)) holding its
@@ -1475,9 +1492,9 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (125,000); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (132,000; 125,000 until export, history and import added four tools); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 159,893 before
-  the element format moved and output schemas went shallow (2026-11-21), 117,419 after.
+  the element format moved and output schemas went shallow (2026-11-21), 117,419 after. 130,405 with the four tools of [§4.9g](#49g-export-history-and-import) (2026-12-02), 130,670 once import_document read draw.io, 130,869 with #2425 merged.
 - **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document` and the tools that load a tab the same
   way), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
   (`../packages/mcp-kit/src/tab-named.ts`). A caller that made the tabs knows them by name, and an unknown id was

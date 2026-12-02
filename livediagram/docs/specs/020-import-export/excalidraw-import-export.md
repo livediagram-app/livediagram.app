@@ -22,14 +22,15 @@ degradation table below; nothing degrades silently outside that table.
 
 ## Where it lives
 
-- `apps/editor/lib/excalidraw-envelope.ts`: `readExcalidrawEnvelope(text)`, the
+- `packages/board-scene/src/excalidraw/envelope.ts`: `readExcalidrawEnvelope(text)`, the
   envelope reader (detection, size cap, `JSON.parse`, the named rejections) and
   `looksLikeExcalidraw(text)`, the cheap prefix test a paste runs first.
-- `apps/editor/lib/excalidraw-scene.ts`: `excalidrawToBoardScene(envelope)`, the
+- `packages/board-scene/src/excalidraw/scene.ts`: `excalidrawToBoardScene(envelope)`, the
   pure mapping from Excalidraw elements to a `BoardScene`. Helpers for colours,
-  text and linear geometry sit beside it (`excalidraw-scene-*.ts`).
-- `apps/editor/lib/excalidraw-read.ts`: `sceneFromExcalidrawText(text)` (envelope,
-  then scene, or the rejection's message) and `readExcalidrawFile(file)` (a
+  text and linear geometry sit beside it (`scene-*.ts`).
+- `packages/board-scene/src/excalidraw/read-text.ts`: `sceneFromExcalidrawText(text)` (envelope,
+  then scene, or the rejection's message), shared with the MCP's `import_document`.
+- `apps/editor/lib/excalidraw-read.ts`: `readExcalidrawFile(file)` (a
   dropped or pasted file: its scene, `not-excalidraw`, or an error). Never
   throws. Lazy-loaded by its callers, so the parser stays out of the editor's
   first bundle.

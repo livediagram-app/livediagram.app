@@ -2,7 +2,7 @@
 // "Importing in the dialog"): read a pick, list its boards (one imports straight away), turn the
 // chosen ones into scenes and open each as a new whiteboard tab through the board scene's commit.
 import { useRef, useState } from 'react';
-import type { BoardScene } from '@/lib/board-scene/scene';
+import type { BoardScene } from '@livediagram/board-scene/scene';
 import type { BoardImportProgress } from '@/hooks/persistence/useBoardSceneImport';
 import { importingStepOf, type BoardImportingStep } from '@/lib/board-scene-import';
 import type { ImportOutcome } from '@/lib/import-tab';

@@ -38,6 +38,14 @@ persistence boundary"). That write never reached the room, so:
 | `inverse`    | The element ops that undo it, computed from the before-images                                                     |
 
 - **Atomic.** Every operation lands or none does. A rejected changeset writes nothing and says why.
+- **Who it credits.** The author is the request's person (the token's owner for an agent), named as everyone sees
+  them: their profile name, which liveworkspace's profile read falls back to the account's own name for, so a
+  document only ever touched through an agent still names its person. An agent's changeset also keeps the agent's
+  name, as the [Inbox reading](../../../../liveworkspace/docs/specs/004-index/inbox-reading.md#ai-comments) names it
+  (`itemAgentOf`: the MCP's client name, else the token's name, else its door), and a list of changes credits it as
+  "Claude for Ana", or "Claude" alone when the person has no name at all. An agent's change never reads "Someone";
+  a person's change with no name anywhere still does. Changesets written before the agent's name was kept read as
+  their person, as before.
 - **One tab, one changeset.** A new tab is a changeset that creates it (`replace` on a tab id the document lacks).
   A `replace`'s name, theme, finish and font (a typeface id) dress the tab it creates; on an existing tab they are
   ignored, the tab keeping its own. An unknown font is `400`.
@@ -177,8 +185,9 @@ field, and nothing is applied. A relaxed tab is never refused for residue.
 - Anyone with edit access to the tab may revert.
 - Reverting a changeset that created a tab empties the tab and keeps it. Reverting one twice keeps every element
   (each changed since) and writes nothing.
-- The history is `GET /api/documents/:id/changesets`, one changeset's `GET`, and the CLI's `changeset ls` and
-  `changeset show`; the editor has no history surface.
+- The history is `GET /api/documents/:id/changesets`, one changeset's `GET`, the CLI's `changeset ls` and
+  `changeset show`, and the MCP's `list_changes`; the MCP reverts with `revert_change`
+  ([Export, history and import for agents](mcp-export-history-import.md)). The editor has no history surface.
 
 ## In the editor
 

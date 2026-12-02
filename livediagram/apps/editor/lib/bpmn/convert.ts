@@ -25,8 +25,8 @@ import {
   routeShape,
   simplifyRoute,
   snapRouteEnds,
-} from '@/lib/drawio/arrow-route';
-import { LABEL_LINE_HEIGHT, labelTextWidth } from '@/lib/drawio/text-size';
+} from '@livediagram/drawio-import/arrow-route';
+import { LABEL_LINE_HEIGHT, labelTextWidth } from '@livediagram/drawio-import/text-size';
 import {
   BPMN_LANE_GUTTER_PX,
   BPMN_MAX_DRAWN,

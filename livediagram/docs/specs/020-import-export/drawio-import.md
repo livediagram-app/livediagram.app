@@ -19,17 +19,22 @@ Two promises shape the design:
 
 ## Where it lives
 
-- `apps/editor/lib/drawio/`: the importer, a folder of small modules (decode, style, cells, shapes,
-  labels, edges, convert), entry point `importDrawio(input, options)`. Sibling of the
-  Excalidraw importer (`excalidraw-read.ts`); lazy-loaded by `useTabImport` so none of it lands in the editor's first
-  load. It never throws on bad input: it returns `{ ok: false, error }` with a human-readable message.
-- `apps/editor/lib/drawio/report.ts`: draw.io's notes turned into the one import report every
+- `packages/drawio-import/src/` (`@livediagram/drawio-import`): the importer, a folder of small modules (decode,
+  XML, style, cells, shapes, labels, edges, convert), entry point `importDrawio(input, options)`. Pure: it runs in
+  the editor and in a Worker (the [MCP's `import_document`](../024-agents/mcp-export-history-import.md#import_document)
+  reads draw.io text through it). The editor lazy-loads it from `useTabImport`, so none of it lands in the editor's
+  first load. It never throws on bad input: it returns `{ ok: false, error }` with a human-readable message.
+- XML is read by the package's own small XML reader (`xml.ts`) and HTML labels by its own HTML fragment reader
+  (`html-fragment.ts`), never the browser's `DOMParser`, so the editor and a Worker read a file the same way, under the
+  same bounds ("Security and trust" in the blueprint). A test holds the HTML reader to the browser's inert
+  `DOMParser('text/html')`: the same text and formats over every label in the test corpus.
+- Compressed pages inflate with `DecompressionStream` (`inflate-bytes.ts`), which browsers and Workers both have.
+- `packages/drawio-import/src/report.ts`: draw.io's notes turned into the one import report every
   importer shares ([Board scene](board-scene.md) "The report"): what landed, counted by kind, and
-  each change as a rule with its count.
-- In the same folder: `json-export.ts` (the JSON export, below), `library.ts` (shape libraries,
-  below) and `files.ts` (many files to documents, "Import as new canvass" below).
-- Nothing lives in `packages/`: only the editor imports draw.io files, and the importer leans on the
-  browser's `DOMParser` and `DecompressionStream`, which the Workers runtime lacks.
+  each change as a rule with its count; the MCP's notes use the same rules.
+- In the editor's `lib/drawio/`: `library.ts` (shape libraries, below), `files.ts` (many files to documents,
+  "Import as new canvass" below), `new-document.ts`, which need the browser's image pipeline, and `outcome.ts`, the
+  Import dialog's outcome.
 
 The importer is **pure with respect to the editor**: bytes or text in, pages of elements plus a report
 and the embedded images' requests for the [import image pipeline](import-image-pipeline.md) out.
@@ -524,7 +529,7 @@ draw.io reports through the **one import report every importer shares** ([Board 
 (shapes, arrows, text boxes, sticky notes, images, frames, lines), then every change on the way in as
 a rule with its count, changes first and things left out after, then how the images came across (the
 [import image pipeline](import-image-pipeline.md)'s report). The importer tallies closed note kinds
-(`ImportNoteKind`) and `lib/drawio/report.ts` gives each its rule, in this order:
+(`ImportNoteKind`) and `packages/drawio-import/src/report.ts` gives each its rule, in this order:
 
 | Kind                      | Rule (the report shows "count · rule")                                          | Shown as |
 | ------------------------- | ------------------------------------------------------------------------------- | -------- |

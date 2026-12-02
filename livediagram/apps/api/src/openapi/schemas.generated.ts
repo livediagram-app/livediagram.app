@@ -1782,6 +1782,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "agent": {
         "type": "boolean"
       },
+      "agentName": {
+        "type": "string"
+      },
       "author": {
         "$ref": "#/components/schemas/ChangesetAuthor"
       },
@@ -1790,6 +1793,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "createdAt": {
         "type": "number"
+      },
+      "credit": {
+        "type": "string"
       },
       "id": {
         "type": "string"

@@ -48,7 +48,7 @@ See the quick style blueprint's "Corners row".
 ## Excalidraw
 
 - Import: `roundness` set (any type) → scene `rounded: true` → `borderRadius: ROUNDED_CORNER_PRESET`
-  (`'lg'`, `apps/editor/lib/board-scene/land-boxes.ts`) on both landing profiles (`land-boxes.ts`,
+  (`'lg'`, `packages/board-scene/src/land-boxes.ts`) on both landing profiles (`land-boxes.ts`,
   `land-diagram.ts`).
 - Export: unchanged rule, `borderRadius !== 'none'` → `roundness: { type: 3 }`.
 

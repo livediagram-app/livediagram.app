@@ -53,6 +53,8 @@ type SubmitArgs = {
   // What an agent's new comments are stamped with (inbox-reading.md "AI comments"); null for a person.
   agentComments?: AgentCommentStamp | null;
   tokenName?: string | null;
+  // The agent's name for the record (CS49); null for a person.
+  agentName?: string | null;
   frontDoor: FrontDoor;
   // False for a tab-scoped grant, which writes its own tab and never makes one
   // (docs/specs/013-workspace/tab-scoped-share-links.md): its tab gone, a `replace` reads as missing.
@@ -134,6 +136,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       author: args.author,
       tokenId: args.tokenId,
       tokenName: args.tokenName ?? null,
+      agentName: args.agentName ?? null,
       summary: request.summary,
       baseRev: request.base?.rev ?? null,
       rebasedOver: base.rebasedOver,

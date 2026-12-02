@@ -17,7 +17,10 @@ import {
 // tabs, the summary, and what the api stored. DRAWIO_SHOTS=<dir> also saves
 // screenshots of each step (for reviews); CI leaves it unset.
 
-const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../lib/drawio/__fixtures__');
+const FIXTURES = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../../packages/drawio-import/src/__fixtures__',
+);
 const SHOTS = process.env.DRAWIO_SHOTS;
 
 test.use({ colorScheme: 'dark' });

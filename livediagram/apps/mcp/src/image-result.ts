@@ -78,9 +78,19 @@ export async function tabPreview(
   tab: Tab,
   auth?: { env: Env; token: string },
 ): Promise<(TextBlock | ImageBlock)[]> {
+  const { png, leftOut } = await tabPicture(tab, auth);
+  return previewBlocks({ type: 'image', data: png, mimeType: 'image/png' }, leftOut);
+}
+
+// The tab's SVG and its PNG (base64) from one render: the preview's picture, and export_document's png
+// (docs/specs/024-agents/mcp-export-history-import.md "export_document").
+export async function tabPicture(
+  tab: Tab,
+  auth?: { env: Env; token: string },
+): Promise<{ svg: string; png: string; leftOut: number }> {
   const { svg, leftOut } = await tabSvg(tab, auth);
   const png = await svgToPngBase64(svg, await previewFonts(tabFontIds(tab)));
-  return previewBlocks({ type: 'image', data: png, mimeType: 'image/png' }, leftOut);
+  return { svg, png, leftOut };
 }
 
 // The tab's SVG, its images, icons and emoji resolved as the editor draws them: the PNG's source, and what the

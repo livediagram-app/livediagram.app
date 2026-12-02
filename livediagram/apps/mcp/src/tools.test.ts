@@ -9,6 +9,11 @@ import type { Env } from '@liveworkspace/mcp-kit/env';
 vi.mock('./image-result', () => ({
   imageResult: () => ({ content: [{ type: 'text', text: 'stub image' }] }),
   tabSvg: async () => ({ svg: '<svg viewBox="0 0 10 10"></svg>', leftOut: 0 }),
+  tabPicture: async () => ({
+    svg: '<svg width="10" height="10"></svg>',
+    png: 'iVBORw0=',
+    leftOut: 0,
+  }),
 }));
 
 import { registerTools } from './tools';
@@ -97,6 +102,9 @@ function okResponse(request: Request): Response {
     return json({ link: { code: 'abc', role: 'view', expiresAt: null } });
   }
   // Tab writes are changesets and the tab name route (docs/specs/024-agents/agent-changesets.md).
+  // The history and its revert (docs/specs/024-agents/mcp-export-history-import.md).
+  if (path.endsWith('/changesets') && request.method === 'GET') return json({ changesets: [] });
+  if (path.endsWith('/revert')) return json({ changeset: null, reverted: 0, kept: [], lint: null });
   if (path.endsWith('/changesets')) {
     return json({
       dryRun: false,
@@ -177,12 +185,15 @@ const ARGS = {
 };
 // view_edit's rename of the tab's one box: its own `edits`, which update_document reads as text edits.
 // style_document needs one of theme, finish and font to write anything.
-const argsOf = (tool: string) =>
-  tool === 'view_edit'
-    ? { ...ARGS, edits: [{ elementId: 'e_1', label: 'Renamed' }] }
-    : tool === 'style_document'
-      ? { ...ARGS, finish: 'sketch' }
-      : ARGS;
+// export_document a format, revert_change a change, import_document its text.
+const OWN_ARGS: Record<string, Record<string, unknown>> = {
+  view_edit: { edits: [{ elementId: 'e_1', label: 'Renamed' }] },
+  style_document: { finish: 'sketch' },
+  export_document: { format: 'mermaid' },
+  revert_change: { changesetId: 'cs_0000000001' },
+  import_document: { text: 'flowchart LR\n  A --> B', name: undefined },
+};
+const argsOf = (tool: string) => ({ ...ARGS, ...OWN_ARGS[tool] });
 
 const AUTHED = { authInfo: { token: 'tok_test' } };
 
@@ -196,7 +207,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 afterEach(() => vi.unstubAllGlobals());
 
 describe('registerTools', () => {
-  it('registers the twenty-six documented tools, each with a description', () => {
+  it('registers the thirty documented tools, each with a description', () => {
     const { registered } = harness();
     const current = registered.filter((r) => !isDeprecated(r));
     expect(current.map((r) => r.name).sort()).toEqual([
@@ -208,7 +219,10 @@ describe('registerTools', () => {
       'create_document',
       'delete_document',
       'delete_image',
+      'export_document',
       'find_documents',
+      'import_document',
+      'list_changes',
       'list_images',
       'list_rules',
       'list_templates',
@@ -217,6 +231,7 @@ describe('registerTools', () => {
       'read_document',
       'rename_document',
       'restore_document',
+      'revert_change',
       'search_icons',
       'share_document',
       'style_document',
@@ -349,6 +364,12 @@ describe('tool annotations', () => {
     delete_image: 'destructive',
     update_document: 'destructive',
     delete_document: 'destructive',
+    // docs/specs/024-agents/mcp-export-history-import.md: export and the history read; a revert writes over the
+    // tab; an import makes a new document and changes nothing that was there.
+    export_document: 'read',
+    list_changes: 'read',
+    revert_change: 'destructive',
+    import_document: 'write',
   };
 
   it('gives every tool one of the three documented presets', () => {
@@ -400,7 +421,9 @@ describe('tool annotations', () => {
       .map((r) => r.name)
       .sort();
     expect(readOnly).toEqual([
+      'export_document',
       'find_documents',
+      'list_changes',
       'list_images',
       'list_rules',
       'list_templates',
@@ -433,6 +456,7 @@ describe('tool annotations', () => {
       'change_threads',
       'delete_document',
       'delete_image',
+      'revert_change',
       'share_document',
       'update_document',
     ]);

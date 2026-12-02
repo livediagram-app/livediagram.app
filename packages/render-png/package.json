@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./worker": "./src/worker.ts",
+    "./stated-size": "./src/stated-size.ts",
     "./fonts/Inter-Regular.ttf": "./fonts/Inter-Regular.ttf",
     "./fonts/Inter-Bold.otf": "./fonts/Inter-Bold.otf"
   },

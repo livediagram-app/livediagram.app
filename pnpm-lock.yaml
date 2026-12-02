@@ -1404,12 +1404,18 @@ importers:
       '@livediagram/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
+      '@livediagram/board-scene':
+        specifier: workspace:*
+        version: link:../../packages/board-scene
       '@livediagram/document':
         specifier: workspace:*
         version: link:../../packages/document
       '@livediagram/document-views':
         specifier: workspace:*
         version: link:../../packages/document-views
+      '@livediagram/drawio-import':
+        specifier: workspace:*
+        version: link:../../packages/drawio-import
       '@livediagram/help-registry':
         specifier: workspace:*
         version: link:../../packages/help-registry
@@ -1712,12 +1718,18 @@ importers:
       '@livediagram/api-schema':
         specifier: workspace:*
         version: link:../../packages/api-schema
+      '@livediagram/board-scene':
+        specifier: workspace:*
+        version: link:../../packages/board-scene
       '@livediagram/diagram-lint':
         specifier: workspace:*
         version: link:../../packages/diagram-lint
       '@livediagram/document':
         specifier: workspace:*
         version: link:../../packages/document
+      '@livediagram/drawio-import':
+        specifier: workspace:*
+        version: link:../../packages/drawio-import
       '@livediagram/templates':
         specifier: workspace:*
         version: link:../../packages/templates
@@ -1900,6 +1912,40 @@ importers:
         specifier: ^5.0.1
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.10)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
+  livediagram/packages/board-scene:
+    dependencies:
+      '@livediagram/api-schema':
+        specifier: workspace:*
+        version: link:../api-schema
+      '@livediagram/document':
+        specifier: workspace:*
+        version: link:../document
+      '@liveworkspace/workbench':
+        specifier: workspace:*
+        version: link:../../../packages/workbench
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.10
+        version: 26.6.10
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.94.0
+        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.10)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
   livediagram/packages/diagram-lint:
     dependencies:
       '@livediagram/api-schema':
@@ -2007,6 +2053,46 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
+      oxlint:
+        specifier: ^1.94.0
+        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.0.1
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.10)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
+  livediagram/packages/drawio-import:
+    dependencies:
+      '@livediagram/board-scene':
+        specifier: workspace:*
+        version: link:../board-scene
+      '@livediagram/document':
+        specifier: workspace:*
+        version: link:../document
+      '@liveworkspace/workbench':
+        specifier: workspace:*
+        version: link:../../../packages/workbench
+    devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../../../packages/oxlint-config
+      '@liveworkspace/trusted-types':
+        specifier: workspace:*
+        version: link:../../../packages/trusted-types
+      '@liveworkspace/vitest-config':
+        specifier: workspace:*
+        version: link:../../../packages/vitest-config
+      '@types/node':
+        specifier: ^26.6.10
+        version: 26.6.10
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
+      jsdom:
+        specifier: ^31.0.1
+        version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
         specifier: ^1.94.0
         version: 1.94.0(oxlint-tsgolint@7.0.2009)
