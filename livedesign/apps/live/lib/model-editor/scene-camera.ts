@@ -74,9 +74,42 @@ export class CameraRig {
     });
   }
 
+  // A flyover's end, called once whether it ran its course or was stopped (ran: it ran its course).
+  private flown: ((ran: boolean) => void) | null = null;
+
   stop(): void {
     cancelAnimationFrame(this.glide);
     this.glide = 0;
+    const flown = this.flown;
+    this.flown = null;
+    flown?.(false);
+  }
+
+  /** Flies the camera along `path` (where it is at each moment, 0 to 1) for `ms`; `done` when it ends or stops. */
+  fly(
+    path: (t: number) => { position: Vector3; target: Vector3 },
+    ms: number,
+    done: (ran: boolean) => void,
+  ): void {
+    this.stop();
+    this.untouched = false;
+    this.flown = done;
+    const start = performance.now();
+    const step = () => {
+      const t = Math.min(1, (performance.now() - start) / ms);
+      const p = path(t);
+      this.place(p.position, p.target, p.position.distanceTo(p.target));
+      this.draw();
+      if (t < 1) {
+        this.glide = requestAnimationFrame(step);
+        return;
+      }
+      this.glide = 0;
+      const flown = this.flown;
+      this.flown = null;
+      flown?.(true);
+    };
+    this.glide = requestAnimationFrame(step);
   }
 
   /** To a place: gliding there round the target when asked from the View menu (or F), else at once. */

@@ -5,6 +5,7 @@ export * from './model';
 export * from './parse';
 export * from './geometry';
 export * from './edits';
+export * from './holes';
 export * from './ops';
 export * from './outline';
 export * from './sketch';

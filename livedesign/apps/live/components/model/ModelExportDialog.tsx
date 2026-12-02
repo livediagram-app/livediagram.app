@@ -7,7 +7,14 @@ import { Select } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { downloadBlob } from '@liveworkspace/ui/download-blob';
 import { Button, Dialog, DialogFooter } from '@livedesign/ui';
-import { dropToPlate, plateOf, withGroups, type Model } from '@livedesign/model-engine';
+import {
+  dropToPlate,
+  groupLooseHoles,
+  looseHoles,
+  plateOf,
+  withGroups,
+  type Model,
+} from '@livedesign/model-engine';
 import type { LaidOutPage } from '@livedesign/design';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
@@ -106,6 +113,10 @@ export function ModelExportDialog({
   const [asked, setScope] = useState<Scope | null>(null);
   const scope = scopes.some(([id]) => id === asked) ? asked! : scopes[0]![0];
   const targets = useMemo(() => exportTargets(m, scope, selection), [m, scope, selection]);
+  // Holes sitting in a solid they are not grouped with: shown as holes, printed as nothing.
+  const loose = useMemo(() => looseHoles(m, boundsFor(view, m)).length, [m, view]);
+  const groupLoose = () =>
+    view.edit((model) => groupLooseHoles(model, boundsFor(view, model)), 'ModelGroupLooseHoles');
   const check = useMemo(
     () => (view.builder && targets[0] ? exportCheck(targets[0].model, view.builder) : null),
     [targets, view.builder],
@@ -208,6 +219,19 @@ export function ModelExportDialog({
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Plate: {printer.label} ({printer.width} x {printer.depth} mm). Sizes are in millimetres.
         </p>
+        {loose ? (
+          <Callout
+            tone="warning"
+            title={loose === 1 ? 'A hole will not cut' : `${loose} holes will not cut`}
+            action={
+              view.canEdit && inFocus ? { label: 'Group and Cut', onSelect: groupLoose } : undefined
+            }
+          >
+            {loose === 1
+              ? 'It sits in a part it is not grouped with, so the print leaves it out. Group it with that part to cut it.'
+              : 'They sit in parts they are not grouped with, so the print leaves them out. Group each with its part to cut it.'}
+          </Callout>
+        ) : null}
         {off !== null ? (
           <Callout
             tone="warning"

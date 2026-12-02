@@ -101,6 +101,39 @@ export function ModelViewPicker({ onDone }: { onDone: () => void }) {
       <button
         type="button"
         role="menuitem"
+        aria-label="Review"
+        onClick={() => pick('review')}
+        className="group flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 text-left outline-none transition-colors hover:border-brand-300 hover:bg-brand-50/60 focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/10"
+      >
+        <span className="shrink-0 text-slate-500 transition-colors group-hover:text-brand-700 dark:text-slate-400 dark:group-hover:text-brand-300">
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="size-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.75}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 8.5 17 11v5l-5 2.5L7 16v-5z" />
+            <path d="M12 13.5V18.5M12 13.5 17 11M12 13.5 7 11" />
+            <path d="M20.5 9.5A9 4 0 0 0 3.5 9.5" />
+            <path d="m18.6 7.2 1.9 2.3 1.6-2.5" />
+          </svg>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold leading-5 text-slate-800 dark:text-slate-100">
+            Review
+          </span>
+          <span className="block truncate text-[11px] text-slate-500 dark:text-slate-400">
+            Fly round it, then back
+          </span>
+        </span>
+      </button>
+      <button
+        type="button"
+        role="menuitem"
         aria-label="Frame Selection"
         aria-keyshortcuts="F"
         onClick={() => pick('fit')}

@@ -141,7 +141,12 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   Selection** (F), in the **View** menu beside the zoom cluster (in the place the theme button takes on other tabs).
   The four views are tiles two by two, each a small cube with the side that view faces lit in the brand colour (all
   three for Home) and an arrow where the camera looks from, its name and a line under it; Frame Selection is a wide
-  row under them, one line, with its F key.
+  row under them, one line, with its F key. Above it, **Review** ("Fly round it, then back"): a 12 second flyover
+  for a quick check from every side. The camera swings in to frame the whole model, circles it once from the side
+  you look from (low round the sides, rising to look down over the top halfway, low again), then swings back to the
+  view it set off from. A **Reviewing** pill at the top of the viewport has **Stop** (or Esc, which leaves the
+  selection be), swinging back at once; dragging the view stops it where it is. Under reduced motion it holds at six
+  sides in turn rather than moving between them.
 - **Snap**: the step moves, sizes and turns round to, a magnet button left of **View** in that cluster (`1 mm`, or
   `Off`; a glyph alone when the dock shows no names). Not on a phone, whose cluster has no room: the step stays as
   set. Pressing it opens the steps above it as tiles two by two, Off across the top (a part gliding free, "Move
@@ -331,7 +336,13 @@ with a dot of its colour (stripes for a hole), its name, and under it its shape 
 While parts are selected on a model page in focus, the **Part panel** shows. On a desktop it **is the Quick Style
 sidebar** ([Quick Style bar](../008-canvas/quick-style-panel.md) "Where it sits"): docked down the canvas's left as
 Contents docks, flush beside a docked Contents, from below the Toolbar strip to the canvas's foot, its sections
-scrolling inside it; closed with its ×, or by clearing the selection. On a phone it is the Part sheet. For one part, or several (a field they differ in shows blank, and a value typed
+scrolling inside it; closed with its ×, or by clearing the selection. It is 328 px wide, so a row of filament swatches fits whole. Its
+heading is the part's **Name**, typed in place (a text part's is its words; several parts show their count). Below it
+the Solid or Hole switch, then its sections in order: Text, Colour, Size, Placement (Position and Turn), Finish, and
+the shape's own settings. Every section but Text folds: its heading a button with a chevron, folding and opening
+with a short slide (none under reduced motion), and folded it shows a summary (the colour's swatch, the size, the
+position, the finish's name). What is folded is kept in this browser for every part; the shape's settings start
+folded, the rest open. On a phone it is the Part sheet. For one part, or several (a field they differ in shows blank, and a value typed
 sets each):
 
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
@@ -365,7 +376,16 @@ sets each):
   Several parts take one finish together; a finish a part cannot take leaves it smooth. Under the tiles, **Groove**
   (how deep its grooves cut, 0.1 to 5 mm, never past a quarter of the part's narrower side) and **Spacing** (how far
   apart they are, 1 to 40 mm; `finishDepth`, `finishSpacing`), each showing the finish's own until set; picking
-  another finish keeps them.
+  another finish keeps them. Above them, **Sides**, **Top** or **Both** (`finishWhere`; absent is Sides): where the
+  finish goes. On the top it cuts grooves down from it, the groove deep and the spacing apart: lines across for
+  Ribbed (half the spacing wide), Fluted (wider) and Twisted (on a slant), wavy lines for Wavy, rings following the
+  outline in for Ridged, and a diamond grid for Knurled, each running out to the edge. Under Top alone the walls stay
+  plain.
+  For Ribbed, Fluted and Wavy, **Upright**, **Level** or **Slanted** (`finishDirection`; absent is Upright): which way
+  the grooves run. Level runs them round the part (a stack of insets, or on a round part one mesh); Slanted leans
+  them 30 degrees up a round part's walls, and is offered only when every such part is a cylinder or tube or has its
+  finish on the top alone. On a top, Upright runs the lines front to back, Level side to side and Slanted at 45
+  degrees. Ridged always runs level; Knurled and Twisted keep their own.
 
 The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth
 of a millimetre. A number field takes arithmetic (`20+5`, `40/2`) and rounds to 0.01 mm; Enter sets it and keeps the
@@ -465,6 +485,10 @@ the real 3D chrome while a person watches.
   `<design name> - <page name or Page n>.3mf` / `.stl`. A 3MF's mesh shares each corner between the triangles that
   meet there (vertices welded by their written coordinates, slivers dropped), so slicers read every object as one
   closed solid.
+- **A hole that will not cut**: a hole sits in a solid but is grouped with no solid (alone, or with holes only), so it
+  shows as a hole and prints as nothing. The dialog says so ("A hole will not cut", or how many) with **Group and
+  Cut** for an Editor on the page in view: each such hole joins the group of the solids its box overlaps, one undo
+  step, and the export then cuts it.
 - An empty model (no solids) cannot be exported: the button says "Add a solid shape to export".
 - **Pictures of the page** (the page thumbnails, PNG, JPEG, PDF, side-by-side previews) draw the model's latest
   rendered still: the page in focus as its view is left, and every other model page whose model changed, rendered off

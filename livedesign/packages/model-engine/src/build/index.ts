@@ -13,7 +13,7 @@ import {
   type Model,
   type Part,
 } from '../model';
-import { finishedPrism } from './finish';
+import { finishedPrism, topGrooves } from './finish';
 import type { MeshData } from '../mesh';
 
 export type Kernel = ManifoldToplevel;
@@ -71,6 +71,8 @@ function shapeKey(p: Part): string {
     p.finish,
     p.finishDepth,
     p.finishSpacing,
+    p.finishWhere,
+    p.finishDirection,
   ]);
 }
 
@@ -191,6 +193,9 @@ export function shapeSolid(k: Kernel, p: Part, mesh?: MeshData): M {
 function finishedSolid(k: Kernel, p: Part, finish: FinishId): M {
   const [w, d, h] = p.size;
   const size = finishSettings(p);
+  // Where it goes (finishWhere): the walls, the top, or both; the walls stay plain under a top's alone.
+  const where = p.finishWhere ?? 'sides';
+  const side: FinishId = where === 'top' ? 'smooth' : finish;
   const { Manifold, CrossSection } = k;
   const owned: (M | CS)[] = [];
   const keep = <T extends M | CS>(x: T): T => {
@@ -198,38 +203,44 @@ function finishedSolid(k: Kernel, p: Part, finish: FinishId): M {
     return x;
   };
   try {
+    // The part's outline from above, and its solid with the walls finished.
+    let cs: CS;
+    let body: M;
     switch (p.shape) {
       case 'box': {
         const r = Math.min(p.radius ?? 0, w / 2 - 0.05, d / 2 - 0.05);
         const square = keep(
           CrossSection.square([w - 2 * Math.max(0, r), d - 2 * Math.max(0, r)], true),
         );
-        const cs = r > 0 ? keep(square.offset(r, 'Round', 2, 32)) : square;
-        const outer = finishedPrism(k, cs, h, finish, false, size);
-        if (!p.wall) return outer;
-        keep(outer);
-        const wall = Math.min(p.wall, Math.min(w, d) / 2 - 0.05, h - 0.05);
-        const inner = keep(
-          Manifold.cube([w - 2 * wall, d - 2 * wall, h], true).translate([0, 0, wall]),
-        );
-        return outer.subtract(inner);
+        cs = r > 0 ? keep(square.offset(r, 'Round', 2, 32)) : square;
+        body = keep(finishedPrism(k, cs, h, side, false, size));
+        if (p.wall) {
+          const wall = Math.min(p.wall, Math.min(w, d) / 2 - 0.05, h - 0.05);
+          const inner = keep(
+            Manifold.cube([w - 2 * wall, d - 2 * wall, h], true).translate([0, 0, wall]),
+          );
+          body = keep(body.subtract(inner));
+        }
+        break;
       }
       case 'cylinder': {
-        const cs = keep(new CrossSection(fittedPolygon(p.sides ?? SMOOTH_SIDES)).scale([w, d]));
-        return finishedPrism(k, cs, h, finish, true, size);
+        cs = keep(new CrossSection(fittedPolygon(p.sides ?? SMOOTH_SIDES)).scale([w, d]));
+        body = keep(finishedPrism(k, cs, h, side, true, size));
+        break;
       }
       case 'tube': {
         const wall = Math.min(p.wall ?? 2, Math.min(w, d) / 2 - 0.05);
-        const cs = keep(new CrossSection(fittedPolygon(SMOOTH_SIDES)).scale([w, d]));
-        const outer = keep(finishedPrism(k, cs, h, finish, true, size));
+        cs = keep(new CrossSection(fittedPolygon(SMOOTH_SIDES)).scale([w, d]));
+        const outer = keep(finishedPrism(k, cs, h, side, true, size));
         const hole = keep(
           new CrossSection(fittedPolygon(SMOOTH_SIDES)).scale([w - 2 * wall, d - 2 * wall]),
         );
-        return outer.subtract(keep(Manifold.extrude(hole, h + 1, 0, 0, [1, 1], true)));
+        body = keep(outer.subtract(keep(Manifold.extrude(hole, h + 1, 0, 0, [1, 1], true))));
+        break;
       }
       default: {
         const contours = p.outline?.contours ?? [];
-        const flat = keep(
+        cs = keep(
           new CrossSection(
             contours.map((ring) =>
               ring.map(([x, y]) => [(x - 0.5) * w, (y - 0.5) * d] as [number, number]),
@@ -237,9 +248,16 @@ function finishedSolid(k: Kernel, p: Part, finish: FinishId): M {
             p.outline?.fill === 'evenodd' ? 'EvenOdd' : 'NonZero',
           ),
         );
-        return finishedPrism(k, flat, h, finish, false, size);
+        body = keep(finishedPrism(k, cs, h, side, false, size));
       }
     }
+    if (where === 'sides') return body.translate([0, 0, 0]);
+    // The top's grooves, cut down from it.
+    const grooves = keep(topGrooves(k, cs, finish, size));
+    if (grooves.isEmpty()) return body.translate([0, 0, 0]);
+    const depth = Math.min(size.depth, h / 2);
+    const cut = keep(Manifold.extrude(grooves, depth + 0.5, 0, 0, [1, 1], false));
+    return body.subtract(keep(cut.translate([0, 0, h / 2 - depth])));
   } finally {
     for (const o of owned) o.delete();
   }

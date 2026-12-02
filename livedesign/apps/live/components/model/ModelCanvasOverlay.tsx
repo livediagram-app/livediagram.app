@@ -39,6 +39,7 @@ import { parseElementsPayload } from '@/lib/clipboard-payload';
 import { renderTabToSvg } from '@/lib/export-tab';
 import { track } from '@/lib/telemetry';
 import type { CameraPose, ModelScene } from '@/lib/model-editor/scene';
+import { ModelReviewPill } from './ModelReviewPill';
 
 // Each page's camera while this tab is open, so a viewport made again (focus back on the page) is where it was left.
 const poses = new Map<string, CameraPose>();
@@ -409,6 +410,7 @@ export function ModelCanvasOverlay({
         </>
       ) : null}
       <ModelEmptyTray shown={empty && view.canEdit && !!builder} />
+      {ui.reviewing && scene ? <ModelReviewPill onStop={scene.stopReview} /> : null}
       {!builder && !view.failed ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <span className="text-brand-700 dark:text-brand-300">

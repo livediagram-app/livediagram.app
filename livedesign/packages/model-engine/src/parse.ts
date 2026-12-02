@@ -155,6 +155,9 @@ export function parsePart(v: unknown): Part | undefined {
       part.finish = finish;
       if (finite(v.finishDepth))
         part.finishDepth = roundMm(clamp(v.finishDepth, FINISH_DEPTH_MIN, FINISH_DEPTH_MAX));
+      if (v.finishWhere === 'top' || v.finishWhere === 'both') part.finishWhere = v.finishWhere;
+      if (v.finishDirection === 'level' || v.finishDirection === 'slant')
+        part.finishDirection = v.finishDirection;
       if (finite(v.finishSpacing))
         part.finishSpacing = roundMm(
           clamp(v.finishSpacing, FINISH_SPACING_MIN, FINISH_SPACING_MAX),

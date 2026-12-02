@@ -71,6 +71,10 @@ export type Part = {
   // How deep its grooves go and how far apart they are, mm; absent is the finish's own (finishSettings).
   finishDepth?: number;
   finishSpacing?: number;
+  // Where its finish goes: its walls (absent), its top, or both.
+  finishWhere?: 'top' | 'both';
+  // Which way its grooves run: upright (absent), level, or slanted (a round part's walls, or a top).
+  finishDirection?: 'level' | 'slant';
 };
 
 /** The build surfaces, by the names their makers sell them under (docs/specs/032-model/model-pages.md "The build
@@ -203,6 +207,21 @@ export const FINISHES = {
     spacing: 2.5,
   },
   twisted: { label: 'Twisted', line: 'Ribs that spiral up', round: true, depth: 0.9, spacing: 4 },
+  waffle: { label: 'Waffle', line: 'A grid of square studs', round: false, depth: 0.8, spacing: 4 },
+  stepped: {
+    label: 'Stepped',
+    line: 'Level steps, like a terrace',
+    round: false,
+    depth: 1,
+    spacing: 3,
+  },
+  dimpled: {
+    label: 'Dimpled',
+    line: 'Round dimples, like a golf ball',
+    round: true,
+    depth: 0.8,
+    spacing: 4,
+  },
 } as const;
 export type FinishId = keyof typeof FINISHES;
 
@@ -228,8 +247,8 @@ export const FINISH_SPACING_MAX = 40;
 /** Part `p`'s finish depth and spacing, mm: its own, else its finish's; a depth never past a quarter of its narrower
  *  side, so the walls stay whole. */
 export function finishSettings(
-  p: Pick<Part, 'finish' | 'finishDepth' | 'finishSpacing' | 'size'>,
-): { depth: number; spacing: number } {
+  p: Pick<Part, 'finish' | 'finishDepth' | 'finishSpacing' | 'finishDirection' | 'size'>,
+): { depth: number; spacing: number; direction?: 'level' | 'slant' } {
   const f = FINISHES[p.finish ?? 'smooth'];
   const depth = Math.min(
     Math.max(FINISH_DEPTH_MIN, Math.min(FINISH_DEPTH_MAX, p.finishDepth ?? f.depth)),
@@ -239,5 +258,5 @@ export function finishSettings(
     FINISH_SPACING_MIN,
     Math.min(FINISH_SPACING_MAX, p.finishSpacing ?? f.spacing),
   );
-  return { depth, spacing };
+  return { depth, spacing, ...(p.finishDirection ? { direction: p.finishDirection } : {}) };
 }

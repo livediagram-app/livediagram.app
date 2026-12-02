@@ -500,6 +500,16 @@ const FIXINGS: ModelTile[] = [
   ]),
 ];
 
+// Home, in rooms: the desk's things, then the table's, the garden's and the rest.
+const homeTiles = objects('Home');
+const homeOf = (...ids: string[]) => ids.map((id) => homeTiles.find((t) => t.id === id)!);
+const HOME: ModelTile[] = [
+  ...under('Desk', DESK),
+  ...under('Table', homeOf('napkin-ring', 'tea-light')),
+  ...under('Garden', homeOf('plant-pot', 'plant-label')),
+  ...under('Around the House', homeOf('door-stop', 'soap-dish')),
+];
+
 export const MODEL_CATEGORIES: ModelCategory[] = [
   {
     id: 'model-basic',
@@ -562,16 +572,10 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
         objects('Storage'),
       ],
       [
-        'Desk',
-        'Pen cups, a phone stand and cable tidies',
-        'M3 10h18M5 10v9M19 10v9M8 10V6h4v4',
-        DESK,
-      ],
-      [
         'Home',
-        'Pots, rings, holders and labels for round the house',
+        'For the desk, the table, the garden and round the house',
         'M4 11 12 4l8 7M6 9.5V20h12V9.5',
-        objects('Home'),
+        HOME,
       ],
       [
         'Making',

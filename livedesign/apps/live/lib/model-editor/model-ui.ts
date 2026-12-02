@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from 'react';
 
 export type GizmoMode = 'move' | 'turn' | 'size';
-export type CameraView = 'home' | 'top' | 'front' | 'right' | 'fit';
+export type CameraView = 'home' | 'top' | 'front' | 'right' | 'fit' | 'review';
 
 // The snap steps, mm; 0 is Off.
 export const SNAP_STEPS = [0, 0.1, 0.5, 1, 2, 5, 10] as const;
@@ -27,6 +27,8 @@ export type ModelUi = {
   // Raised for each ask to type a text part's words (Edit Text, a double-click): the Part panel's Text field takes
   // the focus.
   editText: number;
+  // Review's flyover is under way (its pill shows, with Stop).
+  reviewing: boolean;
 };
 
 let state: ModelUi = {
@@ -39,6 +41,7 @@ let state: ModelUi = {
   menu: null,
   dialog: null,
   editText: 0,
+  reviewing: false,
 };
 const listeners = new Set<() => void>();
 
@@ -82,6 +85,7 @@ export const modelUi = {
     set({ view: { name, n: (state.view?.n ?? 0) + 1 } });
   },
   shutPanel: () => set({ panelShut: true }),
+  setReviewing: (reviewing: boolean) => state.reviewing !== reviewing && set({ reviewing }),
   openMenu(name: 'align' | 'plate'): void {
     set({ menu: { name, n: (state.menu?.n ?? 0) + 1 } });
   },
@@ -100,6 +104,7 @@ export const modelUi = {
       menu: null,
       dialog: null,
       editText: 0,
+      reviewing: false,
     };
     for (const fn of listeners) fn();
   },

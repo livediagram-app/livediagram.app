@@ -27,6 +27,14 @@ function Swatch({ finish }: { finish: FinishId }) {
       Array.from({ length: 6 }, (_, i) => `M${4 + i * 5.33} 4V24`).join('') +
         Array.from({ length: 6 }, (_, i) => `M${4 + i * 5.33} 14a2.67 6 0 0 0 5.33 0`).join(''),
     );
+  if (finish === 'waffle')
+    for (let x = 4; x < 36; x += 6)
+      for (let y = 4; y < 24; y += 6) lines.push(`M${x + 1.5} ${y + 1.5}h3v3h-3z`);
+  if (finish === 'stepped') for (let y = 6; y < 26; y += 5) lines.push(`M4 ${y}H36M4 ${y}l4 4`);
+  if (finish === 'dimpled')
+    for (let y = 7, r = 0; y < 26; y += 5, r++)
+      for (let x = r % 2 ? 9 : 6; x < 38; x += 6)
+        lines.push(`M${x - 1.6} ${y}a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0`);
   if (finish === 'wavy') for (let y = 8; y < 24; y += 6) lines.push(`M4 ${y}q4-4 8 0t8 0t8 0t8 0`);
   return (
     <svg aria-hidden viewBox="0 0 40 28" className="h-7 w-10">
