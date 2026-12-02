@@ -44,7 +44,7 @@ export type PageEdits = BackgroundCopyEdits & {
   duplicatePage?: (pageId: string) => void;
   // Whether a page's copy fits under the page limit.
   canDuplicate: (pageId: string) => boolean;
-  // Deletes a page, or its whole design; the last one empties the tab, which opens Start Making Pages again.
+  // Deletes a page, or its whole design; the last one empties the tab, which opens Start Designing again.
   removePage?: (pageId: string) => void;
   // A Fit to Content page split into one page per cluster of its content, nothing scaled
   // (docs/specs/007-editor/pages-mode.md "Split Into Pages").

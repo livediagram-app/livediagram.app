@@ -32,7 +32,10 @@ async function openAs(
       // its overlay would take the presses.
       localStorage.setItem(
         'livedesign:user-preferences:v1',
-        JSON.stringify({ pagesTourSeen: true, pagesTourKinds: ['wireframe', 'logo', 'photo'] }),
+        JSON.stringify({
+          pagesTourSeen: true,
+          pagesTourKinds: ['wireframe', 'logo', 'photo', 'model'],
+        }),
       );
     },
     { o: owner },

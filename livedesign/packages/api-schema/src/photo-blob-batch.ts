@@ -3,8 +3,10 @@
 // blobs' bytes back to back in that order. Shared by the editor (which frames) and the api (which
 // reads, bounding every length by the body before trusting it).
 import { isBlobId, PHOTO_BATCH_BLOBS, PHOTO_BLOB_MAX_BYTES } from '@livedesign/photo-engine';
+import { isMeshBytes, MESH_BLOB_TYPE } from '@livedesign/model-engine';
 
-export const PHOTO_BLOB_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+// A photo's pictures, and a model page's imported meshes (docs/specs/032-model/model-pages.md "Importing a file").
+export const PHOTO_BLOB_TYPES = ['image/png', 'image/jpeg', 'image/webp', MESH_BLOB_TYPE] as const;
 export type PhotoBlobType = (typeof PHOTO_BLOB_TYPES)[number];
 
 export type PhotoBlobEntry = { id: string; type: PhotoBlobType; bytes: Uint8Array };
@@ -72,6 +74,7 @@ export function sniffsAs(bytes: Uint8Array, type: PhotoBlobType): boolean {
   if (type === 'image/png')
     return b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
   if (type === 'image/jpeg') return b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  if (type === MESH_BLOB_TYPE) return isMeshBytes(b);
   return (
     b.length > 12 &&
     b[0] === 0x52 && // RIFF

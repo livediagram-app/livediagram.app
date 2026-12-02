@@ -13,7 +13,7 @@ export function rowAnchorOf(pages: readonly Pick<Page, 'rowAt'>[]): RowAt {
  *  are skipped. */
 export function pageMargin(page: Pick<Page, 'orientation' | 'size' | 'fit'>): number {
   const { width, height } = pageDimensions(page);
-  if (page.size === 'photo') return 0;
+  if (page.size === 'photo' || page.size === 'model') return 0;
   const fraction = page.size === 'logo' ? LOGO_SAFE_FRACTION : PAGE_MARGIN_FRACTION;
   return Math.round(Math.min(width, height) * fraction);
 }

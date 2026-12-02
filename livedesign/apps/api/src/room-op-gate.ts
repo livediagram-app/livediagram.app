@@ -17,8 +17,8 @@ type OpGate =
 const DROP: OpGate = { kind: 'drop' };
 
 // The tab fields a `tab-meta` patch never carries (the editor's tabMetaPatch skips them): the tab's id, its elements
-// and its photos travel on their own ops, and a receiver spreads the patch over its tab.
-const TAB_META_FIXED = ['id', 'elements', 'photos'] as const;
+// its photos and its models travel on their own ops, and a receiver spreads the patch over its tab.
+const TAB_META_FIXED = ['id', 'elements', 'photos', 'models'] as const;
 
 // Whether a tab-content op keeps to the tab it names. A receiver merges a `tab` op's payload over its own tab and
 // spreads a `tab-meta` patch over it, so a payload naming another id would renumber the tab on every peer: their

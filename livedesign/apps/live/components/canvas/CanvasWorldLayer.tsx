@@ -1,6 +1,6 @@
 import dynamic from 'next/dynamic';
 import type { RefObject } from 'react';
-import { imageBackingInsetAttribute } from '@livedesign/design';
+import { imageBackingInsetAttribute, tabPageKind, type Page } from '@livedesign/design';
 import { drawIntentCursor, isWhiteboardPenIntent } from '@/lib/draw-mode';
 import { WhiteboardPenPreview } from '@/components/canvas/whiteboard/WhiteboardPenPreview';
 import {
@@ -24,6 +24,8 @@ import {
   CanvasPages,
   loadPhotoCanvasOverlays,
   loadPhotoPagesLayer,
+  loadModelPagesLayer,
+  loadModelCanvasOverlay,
 } from '@/lib/editor-deferred-code';
 import type { useCanvasDrawTools } from './useCanvasDrawTools';
 
@@ -31,6 +33,10 @@ import type { useCanvasDrawTools } from './useCanvasDrawTools';
 // (lib/editor-deferred-code.ts fetches it as the editor mounts; the pages, also before a warm paint).
 const PhotoPagesLayer = dynamic(loadPhotoPagesLayer, { ssr: false });
 const PhotoCanvasOverlays = dynamic(loadPhotoCanvasOverlays, { ssr: false });
+const ModelPagesLayer = dynamic(loadModelPagesLayer, { ssr: false });
+// A model tab's one model fills the editor (ModelStage, in Canvas) instead of sitting on its sheet here.
+const isModelTab = (pages: readonly Pick<Page, 'kind'>[]) => tabPageKind(pages) === 'model';
+const ModelCanvasOverlay = dynamic(loadModelCanvasOverlay, { ssr: false });
 
 type DrawTools = ReturnType<typeof useCanvasDrawTools>;
 type SurfaceGestures = ReturnType<typeof useCanvasSurfaceGestures>;
@@ -174,6 +180,10 @@ export function CanvasWorldLayer({
           viewKey={viewportOffset}
         />
       ) : null}
+      {/* Model pages' 3D views on their sheets: the page in focus live, the rest their pictures (ModelPagesLayer). */}
+      {props.pagesMode?.model?.hasModelPage && !isModelTab(props.pagesMode.pages) ? (
+        <ModelPagesLayer pages={props.pagesMode.pages} model={props.pagesMode.model} />
+      ) : null}
       <CanvasArrivalProvider
         tabId={props.activeTabId ?? ''}
         loaded={props.activeTabLoaded ?? true}
@@ -254,6 +264,15 @@ export function CanvasWorldLayer({
           <PhotoCanvasOverlays
             pages={props.pagesMode.pages}
             photo={props.pagesMode.photo}
+            zoom={viewportZoom}
+            spaceHeld={spaceHeld}
+          />
+        ) : null}
+        {/* A model page's viewport: its presses, keys and pastes (ModelCanvasOverlay). */}
+        {props.pagesMode?.model?.hasModelPage && !isModelTab(props.pagesMode.pages) ? (
+          <ModelCanvasOverlay
+            pages={props.pagesMode.pages}
+            model={props.pagesMode.model}
             zoom={viewportZoom}
             spaceHeld={spaceHeld}
           />

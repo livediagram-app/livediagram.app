@@ -40,6 +40,8 @@ import {
   withPhoto,
   blankPhoto,
   photoOfPage,
+  modelOfPage,
+  withModel,
   tabWithTheme,
   type Page,
   type PageBackground,
@@ -50,6 +52,14 @@ import {
   plural,
 } from '@livedesign/design';
 import { buildPageLayout, layoutCatalogueFor } from '@livedesign/templates';
+import {
+  SURFACES,
+  plateOf,
+  setPlate,
+  setSurface,
+  surfaceOf,
+  meshIdsOf,
+} from '@livedesign/model-engine';
 import { enterPages, type PagesIds } from './enter';
 import { layoutTextOf } from './layout-text';
 import { pageLabel, pageSummaries, resolvePage, sizeLabel } from './summary';
@@ -68,6 +78,7 @@ const CODE: Record<PageEditRefusal, PagesRefusal['code']> = {
   background_not_offered: 'background_not_offered',
   page_limit: 'page_limit',
   photo_limit: 'photo_limit',
+  model_limit: 'model_limit',
   last_page: 'last_page',
   not_a_wireframe: 'not_a_wireframe',
   kind_not_offered: 'kind_not_offered',
@@ -123,9 +134,13 @@ function messageFor(why: PageEditRefusal, tab: Tab, page: Pick<Page, 'kind'>): s
     no_orientation: `${aKind} page has no orientation: it is always the shape its size is.`,
     size_not_offered: `${aKind} page takes the sizes ${pageSizesFor(kind).join(', ')}.`,
     pattern_not_offered: 'A logo page takes no pattern; give it a color or gradient.',
-    background_not_offered: 'A photo page has no background: its photo is its background.',
+    background_not_offered:
+      kind === 'model'
+        ? 'A model page has no background: its 3D view is its sheet.'
+        : 'A photo page has no background: its photo is its background.',
     page_limit: 'A tab holds at most 100 pages: delete one first.',
     photo_limit: 'A tab holds at most 10 photo pages: delete one first.',
+    model_limit: 'A tab holds one 3D model: add another tab for another model.',
     last_page: "That is the tab's only page: add another before deleting it.",
     not_a_wireframe: `${aKind} page has no device: device, frameLook and systemBars are a wireframe page's.`,
     kind_not_offered: kindNotOffered(tab, kindWord(kind)),
@@ -197,10 +212,12 @@ export function applyPageChanges(
             'layout_unknown',
             kind === 'photo'
               ? 'A photo page takes no layout: its picture is edited in the editor.'
-              : offered.length
-                ? `No ${kindWord(kind)} layout "${layout}".${named.closest.length ? ` Closest: ${named.closest.join(', ')}.` : ''} ` +
-                  `A ${kindWord(kind)} page takes the layouts ${offered.map((l) => l.id).join(', ')}.`
-                : 'A blank page takes no layouts: add a logo or wireframe page for one.',
+              : kind === 'model'
+                ? 'A model page takes no layout: set its parts with the "model" change.'
+                : offered.length
+                  ? `No ${kindWord(kind)} layout "${layout}".${named.closest.length ? ` Closest: ${named.closest.join(', ')}.` : ''} ` +
+                    `A ${kindWord(kind)} page takes the layouts ${offered.map((l) => l.id).join(', ')}.`
+                  : 'A blank page takes no layouts: add a logo or wireframe page for one.',
           );
         const laid = layOutPages(pages()).find((p) => p.id === page.id)!;
         const replaced = onPage(page.id);
@@ -382,6 +399,50 @@ export function applyPageChanges(
             said.push(`font ${change.font}`);
           }
           lines.push(`Restyled the tab: ${said.join(', ')}.`);
+          return;
+        }
+        case 'model': {
+          const page = pageOf(change);
+          if (page.kind !== 'model')
+            stop(
+              'not_a_model',
+              `Page ${placeOf(page.id)} is a ${kindWord(pageKindOf(page))} page: "model" sets a model page's parts. Add one with {"op": "add", "kind": "model"} in a tab of its own.`,
+            );
+          if (page.locked) stop('page_locked', messageFor('locked', current, page));
+          let model = modelOfPage(current, page.id);
+          if (change.parts) {
+            // An imported model's triangles are the page's own: a part keeps one the page already holds, and an
+            // agent can never name new ones (docs/specs/032-model/model-pages.md "Agents").
+            const held = meshIdsOf(model);
+            // A mesh part always names its mesh (model-parts.ts).
+            const stray = change.parts.find((p) => p.shape === 'mesh' && !held.has(p.mesh!));
+            if (stray)
+              stop(
+                'invalid_value',
+                `Part "${stray.id}" names a model this page does not hold: keep an imported part's "mesh" as you read it. Imports come from the editor.`,
+              );
+            model = { ...model, parts: change.parts };
+          }
+          if (change.plate) model = setPlate(model, change.plate);
+          if (change.surface) {
+            if (!(plateOf(model).surfaces as readonly string[]).includes(change.surface))
+              stop(
+                'invalid_value',
+                `The ${plateOf(model).label} plate has no ${SURFACES[change.surface].label}: it takes ${plateOf(
+                  model,
+                )
+                  .surfaces.map((s) => SURFACES[s].label)
+                  .join(', ')}.`,
+              );
+            model = setSurface(model, change.surface);
+          }
+          current = withModel(current, page.id, model);
+          const said = [
+            ...(change.parts ? [plural(change.parts.length, 'part')] : []),
+            ...(change.plate ? [`plate ${plateOf(model).label}`] : []),
+            ...(change.surface ? [`surface ${SURFACES[surfaceOf(model)].label}`] : []),
+          ];
+          lines.push(`Set page ${placeOf(page.id)}'s model: ${said.join(', ')}.`);
           return;
         }
         case 'delete': {

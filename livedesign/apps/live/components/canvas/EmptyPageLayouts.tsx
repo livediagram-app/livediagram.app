@@ -30,6 +30,7 @@ const KIND_NOUN = {
   logo: 'logo',
   wireframe: 'screen',
   photo: 'photo',
+  model: 'model',
 } as const;
 
 /** Hides the card and hands the keyboard focus to the canvas it sat on (docs/specs/007-editor/pages-mode.md "An empty

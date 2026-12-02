@@ -27,6 +27,7 @@ import {
 import { ExportPagePicker } from './ExportPagePicker';
 import { ensureIconCatalogs } from '@liveworkspace/workbench/lib/icon-registry';
 import { track } from '@/lib/telemetry';
+import { modelUi } from '@/lib/model-editor/model-ui';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 
 // A photo page's formats (PNG, JPEG, WebP, PSD) and their encoders load only once Photo is picked.
@@ -45,6 +46,8 @@ const EXPORT_LABEL: Record<Format, string> = {
   'logo-kit': 'LogoKit',
   // The Photo card's own telemetry names each file it writes (PhotoExportPanel).
   photo: 'Photo',
+  // The 3D Print card opens the model's own dialog, which counts its file (Model3mf, ModelStl).
+  model: 'Model',
 };
 
 // A text format taken (downloaded or copied) counts as the design's export.
@@ -102,7 +105,7 @@ const NO_DESIGN_TABS: readonly Tab[] = [];
 // The format keys ('file' is the livedesign .json): 'logo-kit' is a logo page's kit
 // (docs/specs/007-editor/logo-pages.md "Export"), while the tab has one; 'photo' a photo page's
 // files (docs/specs/031-photo/photo-pages.md "Exports and other views"), while the tab has one.
-export type Format = 'pdf' | 'png' | 'svg' | 'file' | 'logo-kit' | 'photo';
+export type Format = 'pdf' | 'png' | 'svg' | 'file' | 'logo-kit' | 'photo' | 'model';
 
 // The two text formats each open a view/edit/copy panel; the three image
 // formats each open an options-and-download panel (docs/specs/010-palette/style-presets.md / 73).
@@ -147,6 +150,11 @@ const CARDS: { kind: Format; title: string; description: string }[] = [
     kind: 'photo',
     title: 'Photo',
     description: 'A photo page as PNG, JPEG, WebP or PSD, or each layer as a file.',
+  },
+  {
+    kind: 'model',
+    title: '3D Print',
+    description: 'A 3D model page as a 3MF for Bambu Studio and other slicers, or an STL.',
   },
 ];
 
@@ -201,17 +209,20 @@ export function ExportTabDialog({
   const hasLogoPage = !!pages?.some((p) => p.kind === 'logo');
   // The Photo card shows while the tab has a photo page (docs/specs/031-photo/photo-pages.md).
   const hasPhotoPage = !!pages?.some((p) => p.kind === 'photo');
+  // The 3D Print card while it has a model page (docs/specs/032-model/model-pages.md "Exports").
+  const hasModelPage = !!pages?.some((p) => p.kind === 'model');
   const cards = pages
     ? [
         ...PAGES_FORMATS,
         ...(hasLogoPage ? (['logo-kit'] as const) : []),
         ...(hasPhotoPage ? (['photo'] as const) : []),
+        ...(hasModelPage ? (['model'] as const) : []),
       ].map((kind) => {
         const card = CARDS.find((c) => c.kind === kind)!;
         return { ...card, description: PAGES_CARD_COPY[kind] ?? card.description };
       })
     : // A selection has no pages, so no logo or photo page: never the Logo Kit nor the Photo card.
-      CARDS.filter((c) => c.kind !== 'logo-kit' && c.kind !== 'photo');
+      CARDS.filter((c) => c.kind !== 'logo-kit' && c.kind !== 'photo' && c.kind !== 'model');
 
   const isSelection = scope === 'selection';
   const baseName = tabExportBaseName(designName, tab.name, isSelection);
@@ -395,6 +406,12 @@ export function ExportTabDialog({
       ) : null,
     cards,
     onPick: (kind) => {
+      // 3D Print is the model page's own Export for 3D Printing dialog, in this one's place.
+      if (kind === 'model') {
+        onClose();
+        modelUi.openDialog('export');
+        return;
+      }
       setError(null);
       setActive(kind);
     },

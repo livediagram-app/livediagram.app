@@ -14,12 +14,14 @@ import {
   type PageCap,
 } from '@liveworkspace/model-core/tab-page-steps';
 import { PHOTO_MAX_PAGES } from '@livedesign/photo-engine';
+import { MODEL_MAX_PAGES } from '@livedesign/model-engine';
 import { pagesOf, type Page } from './page';
 import { MAX_PAGES } from './page-sizes';
 import type { Tab } from './index';
 
-/** `photos`: the pages whose picture the save changed, set or removed (each picture from the saved tab). */
-export type TabSaveChanges = { pages?: IdListStep[]; photos?: string[] };
+/** `photos`: the pages whose picture the save changed, set or removed (each picture from the saved tab); `models` the
+ *  same for model pages' models (docs/specs/032-model/model-pages.md "Collaboration"). */
+export type TabSaveChanges = { pages?: IdListStep[]; photos?: string[]; models?: string[] };
 
 const readPages = (tab: { pages?: unknown } | undefined) => pagesOf(tab);
 
@@ -27,7 +29,10 @@ const readPages = (tab: { pages?: unknown } | undefined) => pagesOf(tab);
 const PAGE_CAPS: readonly PageCap<Page>[] = [
   { max: MAX_PAGES },
   { max: PHOTO_MAX_PAGES, counts: (p) => p.kind === 'photo' },
+  { max: MODEL_MAX_PAGES, counts: (p) => p.kind === 'model' },
 ];
+
+type ByPage = 'photos' | 'models';
 
 const MAX_PAGE_ID = 200;
 
@@ -51,21 +56,27 @@ export function withPeerPageSteps(local: Tab, steps: unknown, sent: unknown): Pa
 export function tabSaveChanges(before: Tab, after: Tab, previous?: Tab): TabSaveChanges {
   return {
     pages: pageStepsOf(before, after, previous),
-    photos: photoChanges(before, after, previous),
+    photos: byPageChanges(before, after, previous, 'photos'),
+    models: byPageChanges(before, after, previous, 'models'),
   };
 }
 
-function rawPhotos(tab: Tab): Record<string, unknown> {
-  const a = (tab as { photos?: unknown }).photos;
+function rawByPage(tab: Tab, field: ByPage): Record<string, unknown> {
+  const a = (tab as Record<string, unknown>)[field];
   return a && typeof a === 'object' && !Array.isArray(a) ? (a as Record<string, unknown>) : {};
 }
 
-// The pages whose picture differs from the baseline's, or that a save in flight held and this one lacks.
-function photoChanges(before: Tab, after: Tab, previous: Tab | undefined): string[] {
-  const extra = previous && previous.photos !== after.photos ? rawPhotos(previous) : {};
-  if (before.photos === after.photos && Object.keys(extra).length === 0) return [];
-  const was = rawPhotos(before);
-  const now = rawPhotos(after);
+// The pages whose picture (or model) differs from the baseline's, or that a save in flight held and this one lacks.
+function byPageChanges(
+  before: Tab,
+  after: Tab,
+  previous: Tab | undefined,
+  field: ByPage,
+): string[] {
+  const extra = previous && previous[field] !== after[field] ? rawByPage(previous, field) : {};
+  if (before[field] === after[field] && Object.keys(extra).length === 0) return [];
+  const was = rawByPage(before, field);
+  const now = rawByPage(after, field);
   const ids = new Set([...Object.keys(was), ...Object.keys(extra), ...Object.keys(now)]);
   return [...ids].filter((id) =>
     id in now ? was[id] !== now[id] && !sameJsonValue(was[id], now[id]) : true,
@@ -84,7 +95,8 @@ export function parseTabSaveChanges(v: Record<string, unknown> | null): TabSaveC
   const pages = parsePageSteps(v.pages);
   if (pages) out.pages = pages;
   if (isPhotoIds(v.photos)) out.photos = v.photos;
-  return out.pages || out.photos ? out : null;
+  if (isPhotoIds(v.models)) out.models = v.models;
+  return out.pages || out.photos || out.models ? out : null;
 }
 
 /** The tab a save stores: `saved` as sent, with its pages merged over `stored` by the save's page steps and held to
@@ -95,22 +107,26 @@ export function mergeSaveOverStored(stored: Tab, saved: Tab, changes: TabSaveCha
   const pages = savedPagesOver(stored, saved, changes.pages, readPages, PAGE_CAPS);
   if (pages === undefined) delete out.pages;
   else out.pages = pages as Tab['pages'];
-  const photos = mergedPhotos(stored, saved, changes.photos, out);
+  const photos = mergedByPage(stored, saved, changes.photos, out, 'photos');
   if (photos) out.photos = photos as Tab['photos'];
   else delete out.photos;
+  const models = mergedByPage(stored, saved, changes.models, out, 'models');
+  if (models) out.models = models as Tab['models'];
+  else delete out.models;
   return out;
 }
 
-// The pictures stored: the stored ones, with the save's changed ones over them (each one the saved tab lacks
-// removed). Without named changes (a header that named none), every saved picture over the stored ones.
-function mergedPhotos(
+// The pictures (or models) stored: the stored ones, with the save's changed ones over them (each one the saved tab
+// lacks removed). Without named changes (a header that named none), every saved one over the stored ones.
+function mergedByPage(
   stored: Tab,
   saved: Tab,
   changed: readonly string[] | undefined,
   merged: Tab,
+  field: ByPage,
 ): Record<string, unknown> | undefined {
-  const fromSave = rawPhotos(saved);
-  const out: Record<string, unknown> = { ...rawPhotos(stored) };
+  const fromSave = rawByPage(saved, field);
+  const out: Record<string, unknown> = { ...rawByPage(stored, field) };
   for (const id of changed ?? Object.keys(fromSave)) {
     if (id in fromSave) out[id] = fromSave[id];
     else delete out[id];

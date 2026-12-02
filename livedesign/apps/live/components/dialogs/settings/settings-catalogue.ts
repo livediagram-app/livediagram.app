@@ -910,8 +910,9 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         {
           label: 'Pages Tours',
           event: { category: 'UI', on: 'PagesTourSeenOff', off: 'PagesTourSeenOn' },
-          keywords: 'tour walkthrough onboarding tutorial pages wireframe logo photo all replay',
-          description: 'Every Pages tour at once: wireframes, logos and photos.',
+          keywords:
+            'tour walkthrough onboarding tutorial pages wireframe logo photo 3d model all replay',
+          description: 'Every Pages tour at once: wireframes, logos, photos and 3D models.',
           helpArticle: 'pagesTour',
         },
       ),
@@ -934,6 +935,13 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         event: { category: 'UI', on: 'PhotoTourSeenOff', off: 'PhotoTourSeenOn' },
         keywords: 'tour walkthrough onboarding tutorial pages photo picture layers filters replay',
         description: 'On a photo page: the tools, layers, adjustments and filters.',
+        helpArticle: 'pagesTour',
+      }),
+      pagesTourTrackSwitch('model', {
+        label: '3D Model Tour',
+        event: { category: 'UI', on: 'ModelTourSeenOff', off: 'ModelTourSeenOn' },
+        keywords: 'tour walkthrough onboarding tutorial pages 3d model print shapes holes replay',
+        description: 'On a 3D model page: shapes, the view, holes and the handles.',
         helpArticle: 'pagesTour',
       }),
       // Element tours (docs/specs/007-editor/element-tours.md "Settings"): their own closed section, one switch for

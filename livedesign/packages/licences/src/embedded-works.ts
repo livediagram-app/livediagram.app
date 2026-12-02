@@ -40,6 +40,29 @@ export const EMBEDDED_WORKS: readonly EmbeddedWork[] = [
     trigger: { assets: /(^|[-/])webp_(enc|dec)(_simd)?\.[\w.-]*wasm$/ },
     texts: [{ label: 'LICENSE', package: '@jsquash/webp', path: 'codec/LICENSE.codec.md' }],
   },
+  // The 3D model engine's solid modelling (packages/model-engine): manifold, compiled to WebAssembly by manifold-3d
+  // 3.5.5 with the Clipper2 polygon library inside it (the package ships manifold's licence; Clipper2's text is its
+  // 1.5.2 tag's, the same Boost licence in every release).
+  {
+    id: 'manifold',
+    name: 'Manifold',
+    version: '3.5.5',
+    licence: 'Apache-2.0',
+    carrier: 'manifold-3d (WebAssembly)',
+    homepage: 'https://github.com/elalish/manifold',
+    trigger: { assets: /(^|[-/])manifold\.[\w.-]*wasm$/ },
+    texts: [{ label: 'LICENSE', package: 'manifold-3d', path: 'LICENSE' }],
+  },
+  {
+    id: 'clipper2',
+    name: 'Clipper2',
+    version: '1.5.2',
+    licence: 'BSL-1.0',
+    carrier: 'manifold-3d (WebAssembly)',
+    homepage: 'https://github.com/AngusJohnson/Clipper2',
+    trigger: { assets: /(^|[-/])manifold\.[\w.-]*wasm$/ },
+    texts: text('clipper2-1.5.2-LICENSE.txt'),
+  },
   // The typeface the MCP server and the CLI render PNG previews with (packages/render-png/fonts).
   {
     id: 'inter',

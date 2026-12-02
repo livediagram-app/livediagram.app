@@ -114,8 +114,8 @@ describe('Page edits', () => {
     expect(first.onGoTo).toHaveBeenLastCalledWith('page-2');
   });
 
-  // docs/specs/007-editor/start-diagramming.md "Start Making Pages": the last page can go too.
-  it('deletes the last page with everything on the tab, and brings Start Making Pages back', async () => {
+  // docs/specs/007-editor/start-diagramming.md "Start Designing": the last page can go too.
+  it('deletes the last page with everything on the tab, and brings Start Designing back', async () => {
     const { dismissEmptyCard, emptyCardDismissed } =
       await import('@liveworkspace/workbench/components/canvas/empty-card-dismissed');
     dismissEmptyCard('t:pages');
@@ -132,7 +132,7 @@ describe('Page edits', () => {
     expect(emptyCardDismissed('t:pages')).toBe(false);
   });
 
-  // start-diagramming.md "Start Making Pages": the tab is read again as the last page's delete lands.
+  // start-diagramming.md "Start Designing": the tab is read again as the last page's delete lands.
   it("deleting the last page keeps a peer's page, lock or delete that landed since", () => {
     const one = (): Tab =>
       ({

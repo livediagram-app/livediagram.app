@@ -10,6 +10,7 @@ import {
   layOutPages,
   MAX_PAGES,
   newLogoPage,
+  newModelPage,
   newPhotoPage,
   newWireframePage,
   PAGE_NAME_MAX,
@@ -32,6 +33,8 @@ import {
 } from './page-content';
 import { pagesInkFor, type InkMemory, type PageInk } from './page-ink';
 import { blankPhoto, photoOfPage, roomForPhotoPage, withPhoto, type Photo } from './photo-pages';
+import { modelOfPage, roomForModelPage, withModel } from './model-pages';
+import { emptyModel } from '@livedesign/model-engine';
 import { newPageBackgroundOf } from './tab-new-page-background';
 import { sameFill, withBackgroundPatch } from './page-paint';
 import {
@@ -51,6 +54,7 @@ export type PageEditRefusal =
   | 'background_not_offered'
   | 'page_limit'
   | 'photo_limit'
+  | 'model_limit'
   | 'last_page'
   | 'not_a_wireframe'
   | 'kind_not_offered';
@@ -183,7 +187,7 @@ export function pageBackgroundStored<T extends PagesTab>(
   if (target.kind === 'logo' && 'pattern' in patch) return refused('pattern_not_offered');
   // A photo page is never painted (docs/specs/031-photo/photo-pages.md "Background"): its photo is its background, and
   // a stored one is dropped on reading, so writing one would say it was set and re-ink the elements for nothing.
-  if (target.kind === 'photo') return refused('background_not_offered');
+  if (target.kind === 'photo' || target.kind === 'model') return refused('background_not_offered');
   const was = target.background;
   const background = withBackgroundPatch(target, patch);
   if (sameFill(was?.fill, background?.fill) && was?.pattern === background?.pattern) {
@@ -258,6 +262,11 @@ function pageAppended<T extends PagesTab>(
     const photo = blankPhoto(photoSize?.width, photoSize?.height);
     const page = newPhotoPage(id, photo.width, photo.height);
     return { tab: withPhoto(withPages(tab, [...pages, page]), id, photo) };
+  }
+  if (kind === 'model') {
+    // A model page is its viewport: never painted, its plate empty (docs/specs/032-model/model-pages.md).
+    if (!roomForModelPage(tab)) return refused('model_limit');
+    return { tab: withModel(withPages(tab, [...pages, newModelPage(id)]), id, emptyModel()) };
   }
   // The new page starts on the tab's new-page background when it has one, else wears the background of the page
   // before it, whatever either kind; a logo page takes its fill alone, since it takes no pattern.
@@ -430,6 +439,22 @@ export function pageDuplicated<T extends PagesTab>(
     if (!roomForPhotoPage(tab)) return refused('photo_limit');
     // The copy's picture is the same photo: its blobs are the tab's already.
     return { tab: withPhoto(withDuplicatedPage(tab, pageId, id), id, photoOfPage(tab, pageId)) };
+  }
+  if (target.kind === 'model') {
+    if (!roomForModelPage(tab)) return refused('model_limit');
+    // The copy's model is the same parts, under new ids so the copy and the page never share one.
+    const source = modelOfPage(tab, pageId);
+    const groups = new Map<string, string>();
+    const fresh = (old: string) => `${old.slice(0, 40)}-${id.slice(-8)}`;
+    const parts = source.parts.map((p) => {
+      const copy = { ...p, id: fresh(p.id) };
+      if (p.group) {
+        if (!groups.has(p.group)) groups.set(p.group, fresh(p.group));
+        copy.group = groups.get(p.group)!;
+      }
+      return copy;
+    });
+    return { tab: withModel(withDuplicatedPage(tab, pageId, id), id, { ...source, parts }) };
   }
   return { tab: withDuplicatedPage(tab, pageId, id) };
 }

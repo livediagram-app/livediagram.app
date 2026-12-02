@@ -18,7 +18,7 @@ import {
 // /new asks nothing (docs/specs/007-editor/new-design-route.md): it makes the design, lands on the editor under the
 // design's own URL, and the empty tab shows its start (docs/specs/007-editor/start-diagramming.md) with template
 // cards in it, proving the client-rendered start mounted, not just the shell.
-const start = (page: Page) => page.getByRole('region', { name: /^Start Making Pages$/ });
+const start = (page: Page) => page.getByRole('region', { name: /^Start Designing$/ });
 
 test('/new makes a design and opens on its start', async ({ page, pageErrors }) => {
   await page.goto('/new');

@@ -14,6 +14,7 @@ import type { PageImageFill } from './page-image';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import { pageScreenRect, wireframeFrameSvg } from './wireframe-page';
 import type { WireframeFrameTheme } from './wireframe-device-svg';
+import { modelSketchSvg, type Model } from '@livedesign/model-engine';
 
 // The pattern's pitch on a page, in px (the page panel's dots, grid and lines).
 export const PAGE_PATTERN_PITCH = 24;
@@ -176,6 +177,7 @@ export function pageExportFrame(
     transparentPaper = false,
     imageHref,
     photoHref,
+    model,
     overFill,
     frameTheme,
   }: {
@@ -194,6 +196,9 @@ export function pageExportFrame(
     // (docs/specs/031-photo/photo-pages.md "Exports and other views"); absent draws its
     // transparency checkerboard and a picture glyph.
     photoHref?: (pageId: string) => string | undefined;
+    // A model page's parts (docs/specs/032-model/model-pages.md "Exports and other views"): with no picture of its
+    // 3D view (`photoHref`), the page draws their sketch on its sheet.
+    model?: (pageId: string) => Model | undefined;
     // Markup laid over the fill and under its pattern: a page's animated background as it stands when the
     // page is drawn (docs/specs/007-editor/pages-mode.md "Animated backgrounds"). The SVG's is an opaque
     // picture of the gradient with the motion painted in, so it takes the fill's place; laid over the pattern it
@@ -221,6 +226,16 @@ export function pageExportFrame(
   if (page.kind === 'photo') {
     const href = photoHref?.(page.id);
     parts.push(href ? photoImageSvg(r, href) : photoPlaceholderSvg(r, id, paper));
+  } else if (page.kind === 'model') {
+    // A model page is its 3D view's picture (docs/specs/032-model/model-pages.md "Exports and other views"); before one
+    // is drawn, its sheet.
+    const href = photoHref?.(page.id);
+    const parts3d = href ? undefined : model?.(page.id);
+    parts.push(
+      href
+        ? photoImageSvg(r, href)
+        : rect(xmlEscape(paper)) + (parts3d?.parts.length ? modelSketchSvg(parts3d, r) : ''),
+    );
   } else if (fill?.kind === 'gradient') {
     const l = pageGradientLine(fill, r);
     parts.push(

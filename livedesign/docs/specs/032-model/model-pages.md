@@ -1,0 +1,396 @@
+# Model pages
+
+A **model page** is one of the kinds of page ([Pages](../007-editor/pages-mode.md) "Page kinds"): a 3D model built
+on a build plate from ready-made shapes, each one solid or a hole, grouped to join and cut them, sized in
+millimetres and exported for a 3D printer's slicer. It is a beginner's modeller, direct and forgiving: no sketches,
+constraints or history. Everything [Pages](../007-editor/pages-mode.md) says of a page applies to a model page except
+where this spec says otherwise.
+
+## Domain language
+
+| Term               | Means                                                                                                                         | Never called            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| **model**          | A model page's content: its parts and its plate (`Tab.models[pageId]`).                                                       | scene, mesh, object     |
+| **part**           | One shape in a model: its shape, size, place, turn, colour, and whether it is solid or a hole.                                | object, body, primitive |
+| **solid**          | A part that adds material.                                                                                                    | positive                |
+| **hole**           | A part that takes material away from the solids it is grouped with. Shown see-through and striped; never printed on its own.  | negative, cutter        |
+| **group**          | Parts joined into one: its solids united, its holes cut out of them. Parts share a group by its id (`Part.group`).            | union, merge            |
+| **plate**          | The printer's build plate the model sits on: its size in mm, drawn as a grid. Z is up; the plate's top is z = 0.              | workplane, bed          |
+| **viewport**       | The 3D view of a model page on its sheet: each person's own camera.                                                           | stage, scene            |
+| **snap**           | The step moves and sizes round to: Off, 0.1, 0.5, 1 (the default), 2, 5 or 10 mm. Each person's own.                          | grid size               |
+| **imported model** | A part made from a mesh file (STL, 3MF, OBJ) someone imported: its triangles kept in the design's blob store (`Part.mesh`).   | upload, asset           |
+| **extrusion**      | A part made from a flat outline (text, an icon, a 2D shape, a pasted drawing) given a height.                                 | prism                   |
+| **3MF**            | The 3D Manufacturing Format: a zip of the model's meshes and colours, which Bambu Studio and other slicers open as a project. |                         |
+
+## A model page
+
+- **Kind**: `kind: 'model'`, fixed when it is made, as every kind is.
+- **Size**: the sheet is always the `model` size, **1600 x 1000** canvas px, landscape. It offers no other size and no
+  orientation. The page label reads `<name or Page n> · <plate> · 3D Model`, the plate as `256 x 256 mm`.
+- **Background**: no page background, pattern or picture: the viewport is the sheet. Its own backdrop follows the
+  canvas theme (light: slate-50 to slate-100; dark: slate-900 to slate-950). A stored background on a model page is
+  dropped.
+- **No margin, no layouts, no Tidy, no Start From a Layout card.** Laying loose content out into pages never makes a
+  model page.
+- **Elements on top**: elements may sit over a model page as over any page (a sticky note for a comment), drawn over
+  the viewport. They are never part of the model.
+- **Locking** works as on any page: a locked model page takes no 3D tool and no part change; its viewport still
+  turns.
+- **Limits**: **one** model page a tab ("One model a tab" below), **300** parts a model.
+
+## Making a model page
+
+- The first page's choice offers a **3D Model** card ("A model to 3D print, built from shapes and holes."), which
+  makes the tab a model tab ([Pages](../007-editor/pages-mode.md) "One kind a tab").
+- **Start Designing** (an empty tab's start, [Start](../007-editor/start-diagramming.md)) offers the **3D Model**
+  template (`blank-model`): one model page on the default plate, already chosen. It is on Recommended, under Blank
+  Pages, under the **3D Model** page type, and found by search ("3d", "print", "bambu", "stl").
+- A new model page is an empty plate, 256 x 256 mm. While it is empty, the standard tray under the palette (the pill
+  at the top on a phone) reads "Pick a shape from the palette to start", for someone who may edit.
+
+## Templates
+
+The **3D Printing** category of the template catalogue ([Template
+categories](../008-canvas/canvas-and-palette.md#template-categories)) holds everyday things to print, each a tab of one
+model page already built from the 3D palette's parts (`packages/templates/src/model-templates.ts`), grouped where holes
+cut, its raised words 1.2 mm proud (as Optimise Model leaves them):
+
+| Template     | What it is                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| Name Keyring | "Name" raised on a rounded tag, a 5 mm hole for the ring.                                    |
+| Door Sign    | "Meeting Room" raised in white on a black plate, two countersunk M3 screw holes.             |
+| Coaster      | A 95 mm disc with a raised rim and "Cheers" in the middle.                                   |
+| Phone Stand  | A base, a ramp to lean the phone on, a lip with a gap for the cable.                         |
+| Cable Tidy   | A block with three 6 mm grooves, a screw tab at each end.                                    |
+| Wall Hook    | A coat hook laid on its side (the strong way to print it), two screw holes through its back. |
+| Pen Pot      | A six-sided pot, 72 mm across and 95 mm tall, its walls and floor 2.4 mm.                    |
+| Plant Label  | "Basil" raised on a tag with a rounded stake.                                                |
+
+Text parts are stored with their words alone; the editor draws their letters' outlines as the page opens (as it does
+for an agent's text), so the templates stay plain data. Each has its own preview tile (a build plate with the thing on
+it, in its colours) and search words ("keyring", "phone stand", "coaster", "3d", "print").
+
+## One model a tab
+
+A model tab is its one model, as a 3D app opens one file:
+
+- The 3D view **fills the editor** (`ModelStage`), under the floating chrome (the menu box, the strip, the corner
+  card, the zoom cluster, the tab bar), not as a sheet on the board. The board under it is never reached: no canvas
+  pan or zoom, no page chrome (its label, lock and settings), no **+** after the page.
+- **Nothing adds a second page**: no **+**, no **Add Page** in Contents, no **Duplicate** on the page, and the agents'
+  add-page is refused (`model_limit`: "A tab holds one 3D model: add another tab for another model."). Another model
+  is another tab. A tab stored with several model pages (before this) still opens on its first, the others reached
+  from Contents.
+- **Contents** (sidebar and button), the **Style** brush and the strip's **Selection Mode** menu are not on a model
+  tab: there is one page, no board to theme, and the pointer is the view's.
+- The **zoom cluster** reads **−**, **Fit** and **+**: − and + move the camera away from and toward what it looks
+  at, Fit goes Home.
+
+## The viewport
+
+The view shows the model in 3D: the plate as its build sheet (the surface's own colour, a textured sheet speckled, a
+line every 10 mm and a stronger one every 50 mm, its edge outlined, its front edge marked), its name, surface and size
+printed flat in its front-left corner as a slicer labels its plate ("Bambu Lab A1, P1, P2S, X1 · Textured PEI Plate ·
+256 x 256 mm"), the parts lit softly from above with a shadow on the plate, and a small axis compass in the corner (X
+red, Y green, Z blue). The label never flickers as the camera moves: it is drawn over the plate and its shadow.
+
+### The build plate
+
+- **The plate button** is printed on the plate before its name, the same height as the label, and moves with it: a
+  rounded square with a plate glyph, lit when the pointer is over it (a pointer cursor), and a press opens the **Build
+  Plate** menu over it. Keyboard: Tab reaches it as a button. It is there only for someone who may edit.
+- **Printer**: Bambu Lab A1 mini (180 x 180 mm), Bambu Lab A1, P1, P2S, X1 (256 x 256 mm), Bambu Lab H2D (350 x 320
+  mm), Prusa MK4 (250 x 210 mm).
+- **Surface**, by the names their makers sell them under, each printer its own: the Bambu printers take **Textured PEI
+  Plate** (the default), **Smooth PEI Plate**, **Cool Plate**, **Cool Plate SuperTack** and **Engineering Plate**; the
+  Prusa MK4 takes **Satin Sheet**, **Smooth PEI Sheet** and **Textured PEI Sheet**. Changing the printer keeps the
+  surface when the new printer has it, else takes its first. The surface is stored only when it is not the
+  printer's default (`Model.surface`), synced with the plate (the `plate` op carries it), and drawn in the sketch.
+
+A model page is **in focus** for a person when it is the page they are on, as for a photo page
+([Photo pages](../031-photo/photo-pages.md) "Working on a photo page"). Only the page in focus is live (its own WebGL
+view, at the screen's resolution); every other model page draws its last rendered picture, or its sketch while it
+has none ("Exports" below). While a page is in focus, presses on its sheet are the viewport's, never the canvas's:
+
+| Gesture                                     | Does                                                                                               |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Press a part                                | Selects it (and its group). Shift adds or removes it.                                              |
+| Drag a part                                 | Slides the selection over the plate (X and Y), by the snap. It never sinks below where it started. |
+| Drag empty space, middle-drag               | Pans the camera.                                                                                   |
+| Right-drag, Shift-drag on empty, one finger | Turns the camera around the model (orbit).                                                         |
+| Two fingers                                 | Pans and zooms the camera.                                                                         |
+| Scroll, pinch                               | Zooms the camera toward the pointer.                                                               |
+| Press empty space without dragging          | Clears the selection.                                                                              |
+
+- **The gizmo** sits on the selection in one of three modes, chosen in the 3D tools or by key: **Move** (W: arrows
+  on X, Y and Z, the Z arrow lifting the part off the plate), **Turn** (E: a ring on each axis, by 15° while snap is
+  on, by 1° while it is off) and **Size** (R: a handle on each axis; Shift keeps proportions). Each drag is one edit
+  (one undo step).
+- **Views**: **Home** (from the front right, above, fitting the plate), **Top**, **Front**, **Right** and **Fit
+  Selection** (F), in the **View** menu beside the zoom cluster (in the place the theme button takes on other tabs).
+- **Double-click** a text part (or its group) to type its words ("The Part panel").
+- The camera, the selection, the gizmo mode and the snap are each person's own and never synced. Each model page keeps
+  where its camera was while the design is open: leaving a page and coming back (or a dialog over it) finds the view
+  as it was; a page opened for the first time starts at Home.
+
+## The 3D tools
+
+While a model page is in focus for someone who may edit it, the **palette strip** holds the 3D tools in place of its
+categories (as the photo tools do):
+
+- **The part categories**, on the shared category bar, as livediagram's palette: hovering a category opens its
+  flyout under it (a click too, and the arrow keys), and a tile is clicked to add its part in the middle of the view,
+  or dragged onto the plate to add it where it is dropped. Each lands on the plate, or on top of the highest solid
+  already under its footprint, solid, in the next colour of the model palette, and selected.
+  - **Basic** (a grid): **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**, **Wedge**, **Torus**, **Tube**,
+    **Rounded** (a box with 3 mm corners), **Triangle**, **Hexagon**, **Dome** (a half sphere) and **Base Plate** (60 x
+    60 x 2 mm).
+  - **Text**: **Text**, **Number**, **Initials** and **Name Tag** (a rounded plate with words on it, grouped).
+  - **Symbols** (a grid, under subheadings), each an extrusion 5 mm high:
+    - Shapes: **Circle**, **Triangle**, **Diamond**, **Pentagon**, **Hexagon**, **Octagon**, **Star**, **Heart**.
+    - Signs: **Arrow**, **Arrow Up**, **Both Ways**, **Chevron**, **Plus**, **Minus**, **Cross**, **Check**,
+      **Exclamation**.
+    - Nature: **Sun**, **Moon**, **Cloud**, **Bolt**, **Drop**, **Leaf**, **Flower**, **Paw**.
+    - Things: **House**, **Crown**, **Shield**, **Note**, **Gear** (with its bore open) and **Icon…** (a centred modal
+      to search the icon library and pick one).
+  - **Holes**, each a hole placed on the plate (move it into a solid and group them), under subheadings:
+    - Shapes: **Round**, **Square**, **Slot**, **Hexagon**, **Triangle** and **Cone** (12 narrowing to 4 mm).
+    - Screws and Nuts: **Screw Hole** (M3, 3.4 mm through, countersunk at the top), **M4 Screw Hole**,
+      **Counterbore** (M3, a 6.5 mm head sunk 3.2 mm), **Pilot Hole** (2.6 mm, for an M3 screw to cut its thread),
+      **Insert Hole** (an M3 heat-set insert, 4.2 x 5.7 mm) and **Nut Trap** (an M3 nut's hexagon).
+    - Pockets: **Magnet Pocket** (6.2 x 3.2 mm), **Big Magnet Pocket** (10.3 x 3.2 mm), **Keyhole** (hangs on a screw
+      head) and **Cable Channel** (a 6 mm groove 60 mm long).
+  - **Fixings**, under subheadings:
+    - Hanging: **Keyring Loop**, **Hanging Loop**, **Wall Hook** and **Hanger Tab** (a tab with a 5 mm hole).
+    - Joining: **Peg** (5 mm), **Socket** (takes the peg) and **Hinge Knuckle** (a lying tube for a 3 mm pin).
+    - Mounting: **Standoff** (8 mm), **Tall Standoff** (15 mm), **Screw Tab** (M3), **L Bracket** and **Foot**.
+- **Snap**: the handles' step. The handles themselves (Move, Turn, Size) are on the selection bar.
+
+**Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print
+export, "Exports" below) stand in a card of their own in the top-right corner's row, left of Share and the account
+(`ModelFileCard`, portalled into EditorCornerActions' `data-corner-beside`; the palette strip keeps clear of the whole
+row). A Participant or a Viewer has Export alone there.
+
+When the strip has no room for every tool even as glyphs, Snap loses its name first, then the categories past the
+second fold into **More**. On a phone the palette strip keeps only its search (none of the board's categories), and the tools are a row along the
+bottom of the screen: one **Add** menu holding
+every category under its heading, Snap, Import, Export, and a **Part** button at its end that opens the Part panel as a
+bottom sheet.
+
+### The selection bar
+
+What acts on the selected parts floats over them, as the canvas's selection toolbar floats over a selected element
+(`ModelSelectionToolbar`), above the selection and its handles (under them when there is no room above), following
+the camera, and gone while a part is dragged or turned, and for anyone who may not edit:
+
+Left to right: **Duplicate** and **Group** or **Ungroup** (glyphs alone), a divider, **Move**, **Turn** and **Size** (the handles on the
+selection, W, E, R), a divider, the tools named in a short word beside their glyphs, a
+divider, **Delete** (a glyph alone).
+
+- **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right).
+- **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
+- **Hole**, or **Solid** for holes: beside a block-with-a-hole glyph, its tooltip saying what
+  it does ("cuts its shape out of the solids you group it with"); H toggles. The Part panel's Kind says the same under
+  its Solid and Hole.
+- **Mirror** (M, then the axis), **Align** (L: left,
+  centre, right on X; front, centre, back on Y; bottom, middle, top on Z, against the selection's bounds; one part or group alone lines up with the plate instead,
+  its edges and middle on X and Y and only Bottom on Z, and the menu's first line says which),
+  **Drop** (Drop to Plate, D), then **Delete** (Delete, Backspace).
+
+Arrow keys nudge the selection by the snap (1 mm while it is off), Shift by ten times; Cmd/Ctrl+Up and Down lift and
+lower it. Cmd/Ctrl+A selects every part; Escape clears the selection. Each key is the model page's while it is in
+focus and nothing is being typed.
+
+### Importing a file
+
+**Import** in the 3D tools opens the file picker (several files at once); a file dropped on the view imports where it
+lands on the plate. Each file:
+
+- **A model** (STL, binary or text; 3MF; OBJ) becomes an **imported model** part: its triangles read, corners shared
+  where they meet, and checked to close round a solid (a model that does not is refused: "… is not a closed solid, so
+  it cannot be printed or cut. Repair it in your slicer (Bambu Studio and PrusaSlicer both offer Fix Model), then import
+  it again."). It comes in at its own size in millimetres (a 3MF's stated unit honoured; a model under 2 mm across read
+  as metres, as an OBJ from an app working in metres would be; one past 1000 mm scaled down to fit), named after its
+  file. A 3MF with several objects on its plate brings each as its own part, where the file put them, grouped. An
+  imported model is a part like any other: moved, turned, sized, coloured, made a hole, grouped and cut, exported, and
+  drawn in the sketch as a block of its bounds.
+- **A drawing** (SVG, PNG, JPEG, WebP) becomes an extrusion 5 mm high, its longer side 40 mm, as a pasted drawing:
+  traced where it is opaque, or, with no see-through part, where it is dark on light. An SVG is drawn as a picture, so
+  nothing in it runs.
+- **Limits**: a model at most 300,000 triangles (a larger one is refused with "Simplify it in your slicer or modelling
+  app"), a model file at most 100 MB, a drawing at most 20 MB. A file of another kind is refused, naming what Import
+  takes.
+- **Storage**: the triangles, fitted to their unit box, go to the design's blob store ([Photo
+  store](../031-photo/photo-store.md)) as one blob of type `model/x-livedesign-mesh` (magic `LDMESH1\n`, then counts,
+  vertices and triangles), its id the hash of its bytes, under the tab's cap; the part names it (`Part.mesh`). It is
+  stored before the part is added, so every peer can read it at once; each editor reads each mesh its models name once,
+  and builds the part when it arrives. The daily sweep keeps every mesh a model part names (`modelBlobIdsOf`), a copy of
+  the tab carries them, and a kept snapshot keeps them as it keeps photos. Importing needs an identity to store under:
+  without one, "Sign in to import a model."
+
+**Pasting a drawing**: elements copied anywhere in livedesign (shapes, paths, drawings, icons, text) and pasted while
+a model page is in focus become one extrusion each, 5 mm high, their outline from the element's drawing, scaled so
+the longer side is 40 mm, placed in the middle of the view.
+
+## The Part panel
+
+While parts are selected on a model page in focus, the **Part panel** floats at the canvas's right edge (closed with
+its ×, or by clearing the selection). For one part, or several (a field they differ in shows blank, and a value typed
+sets each):
+
+- **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
+  characters, set on Enter or leaving the field. Enter and a double-click on the part focus the field
+  with its words selected.
+- **Name** (at most 60 characters; absent shows the shape's name).
+- **Solid / Hole**.
+- **Colour**: the app's colour picker ([Colour picker](../004-interface-design/colour-picker.md)), its first group
+  the model palette's 12 filament colours (**Filament**: White, Black, Grey, Red, Orange, Yellow, Green, Cyan, Blue,
+  Purple, Pink, Brown), then the design's custom colours ending in +. Someone who may not edit reads the colour's name
+  (a swatch beside it) with no picker.
+- **Size**: width (X), depth (Y) and height (Z) in mm, and under them a full-width switch row, **Keep Aspect Ratio**
+  ("Change one side and the others follow"; the shared SettingsToggleRow): off by default, each side typed alone; on,
+  one side typed scales the others with it.
+- **Position**: X, Y and Z in mm, the part's centre from the plate's centre (Z its bottom from the plate).
+- **Turn**: X, Y and Z in degrees.
+- **Shape** settings, by shape: a box's **Corner Radius**; a cylinder, cone or pyramid's **Sides** (3 to 64; a
+  cylinder and cone default to smooth, 64); a cone's **Top** (the top's share of the base, 0 to 100%); a tube's
+  **Wall** (mm); a torus's **Thickness** (mm).
+
+The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth
+of a millimetre. A number field takes arithmetic (`20+5`, `40/2`) and rounds to 0.01 mm; Enter sets it and keeps the
+caret, Escape puts the value back, and anything else is refused (the field turns red and nothing changes). A
+Participant or Viewer sees the panel's values read-only.
+
+## Parts, holes and groups
+
+- **Sizes**: each side from 0.1 to 1000 mm; positions within ±2000 mm.
+- **Solid and hole**: a hole shows see-through and striped. An ungrouped hole cuts nothing and is never exported.
+- **Group**: the selected parts become one group: its solids united, its holes cut from them. Grouping parts already in
+  groups joins them into one group (groups never nest). A group selects, moves, turns, sizes and mirrors as one. A
+  group's parts keep their own colours: the united solid takes each part's colour where its surface comes from, and the walls a hole leaves take the colour of the solid they cut (the smallest whose bounds hold them), so a cut prints in that solid's filament.
+- **Ungroup**: each part of the selected groups stands alone again, as it was placed.
+- **Watertight**: every group and solid is built by a manifold kernel, so what is exported is always a closed solid a
+  slicer takes without repair.
+- **Above the plate**: nothing forces parts onto the plate, but Export warns when the model's lowest point is not on
+  it ("The model floats 3.2 mm above the plate" / "sinks 1 mm below"), with **Drop to Plate**.
+
+## The print estimate
+
+Beside **View** in the bottom-right cluster, a stopwatch button reads about how long the model prints and the filament
+it takes (`1 h 09 min · 14 g`; on a phone the time alone, so the cluster stays one row under the tools row), worked out again a beat after each change (`useDeferredValue`, never in a drag's way).
+It is for everyone who can see the model, Viewers too: reading it changes nothing. Pressing it opens a panel above it:
+
+- The time, the total filament and its cost.
+- **Filament**: each colour's grams and cost, most first, named as the colour picker names it; and, with more than one
+  colour, the colour changes and the filament they purge.
+- **Material**: Bambu Lab's own filaments (PLA Basic first, the default; PLA Matte, PLA Silk+, PETG Basic, ABS, ASA,
+  TPU for AMS, PLA-CF, PC, PAHT-CF, Support for PLA), each with its density from Bambu Studio's profiles (so the grams
+  follow the material) and its list price a kilogram on Bambu Lab's UK store: the MSRP, never a sale or bulk price,
+  a half-kilogram spool doubled (`PRINT_MATERIALS`, read on 2 December 2026; read again when they move). A line under
+  it says where the price comes from, or that the price is the person's own.
+- **Infill %** (15 by default), **Price per kg** and the currency (the browser's region's, or picked). In pounds,
+  picking a material sets its list price; in another currency the list price is shown in pounds and the price is the
+  person's own (20 until set). Each person's own, kept in this browser (`livedesign:model-estimate`), not in the
+  design.
+- A line saying it is an estimate for a 0.4 mm nozzle at 0.2 mm layers in PLA without supports, and that the slicer
+  gives the final figure.
+
+**Optimise Model**, a button kept in sight at the panel's foot (for Editors and Participants who may edit the model;
+Viewers do not see it), makes the model quicker and cheaper to print without changing what it is, as one edit that one
+Undo takes back (`optimiseModel`, then `view.edit`):
+
+- **Lay flat**: a free-standing unit (a group or a part alone, with no other unit over, under or touching it: text floating over a
+  plaque is part of it) is turned by a quarter or half
+  turn onto the side that prints lowest, when that is a tenth lower at least and leaves no more of it hanging over air
+  (faces steeper than 45° below level, off the plate). A unit that touches another is part of an assembly and keeps its
+  turn and place.
+- **Onto the plate**: a free-standing unit floating above the plate or sunk below it is set on it.
+- **Slim raised details**: text and symbols (outlines) standing more than 1.2 mm proud of the solid under them (the
+  highest solid under their middle, wider than them, whose top they rise out of) are cut down to 1.2 mm above it.
+- **Even heights**: raised parts on one base whose tops are within 0.5 mm of each other are brought to the lowest, so
+  fewer layers hold more than one colour. Both change only upright parts (turned about Z alone) that the steps above
+  did not move.
+- **Fewer colours**: colours the eye barely tells apart (RGB distance under 28) become the one with the most filament.
+
+A toast (a success, not a warning) says what it did and what it saved ("6 h 58 min to 2 h 06 min, $1.79 to $0.55. Undo
+puts it back."), or that there is nothing to change. Infill and price are the person's settings, not the model's,
+so Optimise leaves them.
+
+The engine's `estimatePrint` reads the built meshes, with no slicing: each colour's volume (signed tetrahedra) and
+surface, a 0.84 mm shell over the surface plus the infill inside, the material's density, an average 3.2 mm³ a second
+through the nozzle, a second a layer, three minutes to start, and per colour change 70 s and 0.25 g purged (a layer
+holding k colours changes k - 1 times, once more when it cannot start in the last layer's colour). Holes are already
+cut. A 20 mm cube reads about 4 g and a quarter of an hour. Measured: 5 ms for
+69,000 triangles; the build it reads is the one the view already made (cached).
+
+## Exports
+
+- **3D Print** (the Export dialog's card, while the tab has a model page; and the Export button in the 3D tools):
+  which model page, then **Format**: **3MF** (the default: one object per group or lone solid, in millimetres, its
+  colours as one colour group, so Bambu Studio opens its colour import and matches each colour to a filament; the
+  colours named in the file's description) or **STL** (binary, the
+  whole model as one mesh, no colour). Holes alone are left out. The file is named
+  `<design name> - <page name or Page n>.3mf` / `.stl`. A 3MF's mesh shares each corner between the triangles that
+  meet there (vertices welded by their written coordinates, slivers dropped), so slicers read every object as one
+  closed solid.
+- An empty model (no solids) cannot be exported: the button says "Add a solid shape to export".
+- **Pictures of the page** (the page thumbnails, PNG, JPEG, PDF, side-by-side previews) draw the model's latest
+  rendered still: the page in focus as its view is left, and every other model page whose model changed, rendered off
+  screen one page at a time (640 px across) once the editor is quiet.
+- **The sketch**: where there is no still (a page not yet rendered, and every view made without a browser: the
+  Explorer thumbnail, a share link's preview, Community cards, an agent's preview) the sheet draws an isometric sketch
+  of the model from the Home side: the plate, then its solids back to front (blocks for boxes and wedges, upright
+  cylinders for round shapes, a ball for a sphere, an outline lifted to its height for text, icons and drawings),
+  framed to the parts with the plate clipped to the page; holes are left out. A model page with parts counts as
+  something to show for a Community card.
+
+## Share roles
+
+| Role            | On a model page                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Editor**      | Everything: every 3D tool, part change, paste, group, export, making and deleting model pages.                               |
+| **Participant** | Turns the camera, selects parts to read their sizes (Part panel read-only), exports where the design allows. No part change. |
+| **Viewer**      | Turns the camera, selects to read, exports where the design allows. No part change.                                          |
+
+The room refuses a `model` op from a Participant or a Viewer, as the api refuses a save that changes a model from one.
+
+## Collaboration
+
+- A model's parts sync to everyone part by part (a `model` room op: the parts set, the part ids removed, the order,
+  the plate). Two people changing different parts both keep their changes; two changing the same part, the later
+  edit wins.
+- A drag is sent when it ends; others see the part move then.
+- A save carries the model pages it changed (`X-Save-Changes` `models`), merged over the stored tab model by model, as
+  photos are.
+
+## Agents
+
+- `read_design`'s pages view names a model page's kind, plate and parts: a line `model on 256 x 256 mm plate (Bambu
+Lab A1, P1, P2S, X1), 3 parts`, then one line a part: `part <id> · <shape> · "<name>" · text "<text>" · <W>x<D>x<H> mm ·
+at <x>,<y>,<z> · turn <x>,<y>,<z> · <colour> | hole · group <id>` (absent fields left out).
+- An agent may add a model page (`change_pages` `{ "op": "add", "kind": "model" }`), rename one, delete one, and set
+  its parts: `change_pages` `{ "op": "model", "page": "<id>", "parts": [...], "plate": "a1" }`, the whole part list,
+  each part read as the editor reads one (unknown fields dropped, sizes clamped), and the plate's surface
+  (`"surface": "cool"`; one the printer does not take is refused, naming those it does). `read_design` names the
+  surface beside the plate. An imported model reads as shape `mesh` with its `mesh` id: an agent keeps one by sending
+  it back unchanged, and a `mesh` the page does not already hold is refused (`invalid_value`): imports come from the
+  editor. Every other agent write keeps the tab's models as they are.
+
+## The tour
+
+The Pages tour has a **model** track ([Pages tour](../007-editor/pages-tour.md)): offered the first time a model page
+is in focus, five steps (the shapes, the view, holes and groups, the handles, the end). Settings' **Tours** has its
+**3D Model Tour** switch, and **Every Pages tour at once** covers it. Someone who answered the Pages tour before the
+model track existed is still offered it.
+
+## Telemetry
+
+`Tab · Changed ·` `ModelPageAdded`, `PageKindModel` (the first page's choice), `ModelPasted`; `Element · Used ·`
+`Model<Shape>` once a shape is added (`ModelBox`, `ModelText`, `ModelIcon`...) and `Model<Label>` for a Symbols, Holes or Fixings tile (`ModelKeyhole`), the edits `ModelTurn`, `ModelSize`, `ModelDrop`, `ModelDuplicate`, `ModelDelete`, `ModelOptimise`, `ModelGroup`, `ModelUngroup`,
+`ModelHole`, `ModelMirror`, `ModelAlign`, `ModelImport`, `ModelPlate`, `ModelSurface`, `ModelColour`; `Document · Exported · Model3mf`, `ModelStl`. Never a size, a name or text.
+
+## Non-goals
+
+Fillets and chamfers on chosen edges, sketches and constraints, a history of features, sending to a printer (export
+and open the file in the slicer), print checks beyond the plate warning (overhangs, thin walls), repairing an imported model that is not a closed solid,
+STEP and other CAD formats, seeing others' selections.

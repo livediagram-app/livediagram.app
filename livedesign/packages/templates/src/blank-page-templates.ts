@@ -21,6 +21,8 @@ export const BLANK_PAGE_TEMPLATE_KINDS = {
   'blank-wireframe-watch': 'wireframe',
   // An unstarted photo page: its Start a Photo card asks for a picture or a blank (docs/specs/031-photo/photo-pages.md).
   'photo-edit': 'photo',
+  // An empty model page on the default build plate (docs/specs/032-model/model-pages.md).
+  'blank-model': 'model',
 } as const satisfies Partial<Record<TemplateKind, PageKind>>;
 
 // Each blank wireframe's device (docs/specs/007-editor/wireframe-pages.md "Templates").

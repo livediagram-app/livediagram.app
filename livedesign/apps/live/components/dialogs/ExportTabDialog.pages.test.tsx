@@ -8,6 +8,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createShape, createText, pagesOf, layOutPages, type Tab } from '@livedesign/design';
 import { ExportTabDialog } from './ExportTabDialog';
+import { modelUi } from '@/lib/model-editor/model-ui';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 vi.mock('@liveworkspace/workbench/lib/icon-registry', async (orig) => ({
@@ -124,5 +125,31 @@ describe('LogoKitPanel', () => {
       'Page 1 · 1024 x 1024 · Logo',
       'Mark · 1024 x 1024 · Logo',
     ]);
+  });
+
+  // docs/specs/032-model/model-pages.md "Exports": 3D Print opens the model's own dialog in this one's place.
+  it('offers 3D Print only on a tab of model pages, and hands over to the model export', () => {
+    open();
+    expect(screen.queryByRole('button', { name: /3D Print/ })).toBeNull();
+    cleanup();
+    const modelTab = {
+      id: 'm',
+      name: 'Print',
+      elements: [],
+      pages: [{ id: 'mp', orientation: 'landscape', kind: 'model', size: 'model' }],
+    } as unknown as Tab;
+    const onClose = vi.fn();
+    render(
+      <ExportTabDialog
+        tab={modelTab}
+        designName="Doc"
+        onClose={onClose}
+        pages={layOutPages(pagesOf(modelTab))}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /3D Print/ }));
+    expect(onClose).toHaveBeenCalled();
+    expect(modelUi.get().dialog).toBe('export');
+    modelUi.reset();
   });
 });

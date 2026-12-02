@@ -30,6 +30,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   prototypes: '#0891b2',
   'photo-pages': '#c026d3',
   'make-sizes': '#db2777',
+  'model-pages': '#ea580c',
   articles: '#0d9488',
   'exporting-pages': '#9333ea',
   'using-tabs': '#3b82f6',

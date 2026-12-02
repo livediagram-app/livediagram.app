@@ -46,7 +46,7 @@ describe('the Pages template start', () => {
   });
 });
 
-describe('Start Making Pages', () => {
+describe('Start Designing', () => {
   it('groups after Recommended and Blank Pages by the catalogue categories, in their order', () => {
     expect(TEMPLATE_STARTS.pages.groups.map((g) => g.name)).toEqual([
       'Recommended',
@@ -68,7 +68,7 @@ describe('Start Making Pages', () => {
 // docs/specs/007-editor/start-diagramming.md "Page type"
 describe('the start by page type', () => {
   const listed = TEMPLATES.filter((t) => !t.hidden && t.kind !== 'blank').map((t) => t.kind);
-  const TYPES = ['logo', 'wireframe', 'photo'] as const;
+  const TYPES = ['logo', 'wireframe', 'photo', 'model'] as const;
 
   it('is the whole start under All Pages', () => {
     expect(templateStartFor('pages', 'all')).toBe(TEMPLATE_STARTS.pages);

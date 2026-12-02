@@ -19,6 +19,7 @@
   "dependencies": {
     "@livedesign/api-schema": "workspace:*",
     "@livedesign/design": "workspace:*",
+    "@livedesign/model-engine": "workspace:^",
     "@livedesign/photo-engine": "workspace:*",
     "@livedesign/templates": "workspace:*",
     "@liveworkspace/edit-operations": "workspace:*",

@@ -12,6 +12,20 @@ import { lazyPanel } from '@liveworkspace/ui/lazy-panel';
 const loadCanvasPages = () => import('@/components/canvas/CanvasPages').then((m) => m.CanvasPages);
 // A photo page's surfaces (docs/specs/031-photo/photo-pages.md): its pictures on the sheets, its tools on the
 // canvas, its chrome and its panel, fetched once a tab has a photo page.
+// A model page's surfaces (docs/specs/032-model/model-pages.md): its sheets, its viewport, its tools and its chrome,
+// fetched once a tab has a model page (three.js itself comes later still, with the runtime).
+export const loadModelPagesLayer = () =>
+  import('@/components/model/ModelPagesLayer').then((m) => m.ModelPagesLayer);
+export const loadModelCanvasOverlay = () =>
+  import('@/components/model/ModelCanvasOverlay').then((m) => m.ModelCanvasOverlay);
+export const loadModelStage = () =>
+  import('@/components/model/ModelStage').then((m) => m.ModelStage);
+export const loadModelViewStrip = () =>
+  import('@/components/model/ModelViewStrip').then((m) => m.ModelViewStrip);
+export const loadModelTools = () =>
+  import('@/components/model/ModelTools').then((m) => m.ModelTools);
+export const loadModelChrome = () =>
+  import('@/components/model/ModelChrome').then((m) => m.ModelChrome);
 export const loadPhotoPagesLayer = () =>
   import('@/components/photo/PhotoPagesLayer').then((m) => m.PhotoPagesLayer);
 export const loadPhotoCanvasOverlays = () =>

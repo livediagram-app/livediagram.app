@@ -245,6 +245,12 @@ export const COMMUNITY_APP_CATEGORIES = {
   ],
   'livedesign.app': [
     {
+      id: 'printing',
+      label: '3D Printing',
+      blurb: 'Keyrings, signs, stands and hooks to print.',
+      type: 'Printing',
+    },
+    {
       id: 'branding',
       label: 'Branding',
       blurb: 'Logos, wordmarks, emblems and app icons.',
@@ -430,6 +436,7 @@ export type CommunityCategory =
   | 'pitches'
   | 'planning'
   | 'plans'
+  | 'printing'
   | 'processes'
   | 'product'
   | 'recreation'
