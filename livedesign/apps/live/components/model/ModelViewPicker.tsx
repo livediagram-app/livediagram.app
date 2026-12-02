@@ -106,10 +106,10 @@ export function ModelViewPicker({ onDone }: { onDone: () => void }) {
         onClick={() => pick('fit')}
         className="group flex h-11 cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3 text-left outline-none transition-colors hover:border-brand-300 hover:bg-brand-50/60 focus-visible:ring-2 focus-visible:ring-brand-500 dark:border-slate-700 dark:hover:border-brand-400/60 dark:hover:bg-brand-500/10"
       >
-        <span className="shrink-0 text-slate-500 transition-colors group-hover:text-brand-600 dark:text-slate-400 dark:group-hover:text-brand-300 [&_svg]:size-5">
+        <span className="shrink-0 text-slate-500 transition-colors group-hover:text-brand-700 dark:text-slate-400 dark:group-hover:text-brand-300 [&_svg]:size-5">
           <FitViewIcon />
         </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold leading-none text-slate-800 dark:text-slate-100">
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold leading-5 text-slate-800 dark:text-slate-100">
           Frame Selection
         </span>
         <kbd className="shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-sans text-[11px] font-semibold text-slate-500 shadow-[0_1px_0_rgb(0_0_0/0.04)] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300">

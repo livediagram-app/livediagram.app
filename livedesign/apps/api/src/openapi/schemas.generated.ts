@@ -7155,6 +7155,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "id": {
         "type": "string"
       },
+      "locked": {
+        "const": true,
+        "type": "boolean"
+      },
       "mesh": {
         "type": "string"
       },

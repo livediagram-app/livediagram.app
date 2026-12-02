@@ -239,7 +239,7 @@ export function ModelPartPanel({
           {title}
         </h2>
         {busy ? (
-          <span className="text-brand-500">
+          <span className="text-brand-700 dark:text-brand-300">
             <Spinner size={16} />
           </span>
         ) : null}

@@ -109,7 +109,7 @@ function IconDialog({ model: view, onClose }: { model: ModelEditorView; onClose:
                   className="flex aspect-square cursor-pointer items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:cursor-wait dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   {making === icon.id ? (
-                    <span className="text-brand-500">
+                    <span className="text-brand-700 dark:text-brand-300">
                       <Spinner size={18} />
                     </span>
                   ) : (

@@ -411,7 +411,7 @@ export function ModelCanvasOverlay({
       <ModelEmptyTray shown={empty && view.canEdit && !!builder} />
       {!builder && !view.failed ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="text-brand-500">
+          <span className="text-brand-700 dark:text-brand-300">
             <Spinner size={36} />
           </span>
         </div>

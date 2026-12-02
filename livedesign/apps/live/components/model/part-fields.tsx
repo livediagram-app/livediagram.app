@@ -210,7 +210,7 @@ export function NumberField({
         }`}
       />
       {unit ? (
-        <span className="shrink-0 select-none pl-1 pr-2.5 text-xs text-slate-400 dark:text-slate-500">
+        <span className="shrink-0 select-none pl-1 pr-2.5 text-xs text-slate-500 dark:text-slate-400">
           {unit}
         </span>
       ) : (
@@ -240,8 +240,7 @@ export function AspectLock({
     >
       <button
         type="button"
-        role="switch"
-        aria-checked={on}
+        aria-pressed={on}
         aria-label="Keep Aspect Ratio"
         disabled={disabled}
         onClick={onToggle}

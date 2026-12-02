@@ -39,8 +39,16 @@ import { plateOf, type Model, type Vec3 } from '@livedesign/model-engine';
 import type { BuiltModel, BuiltUnit, ModelBuilder } from '@livedesign/model-engine/build';
 import type { CameraView, GizmoMode } from './model-ui';
 import { BRAND, drawPlate, plateKeyOf } from './scene-plate';
+import {
+  boundsOnScreen,
+  CameraRig,
+  toScreen,
+  viewAim,
+  type CameraPose,
+  type ScreenBox,
+} from './scene-camera';
 import { styleGizmo } from './scene-gizmo';
-import { GLOW_MS, glowAt, glowMesh, reducedMotion } from './scene-glow';
+import { SelectionMarks } from './scene-glow';
 import { stripeTexture, unitGeometry } from './scene-units';
 
 /** What the viewport asks of the editor. */
@@ -62,7 +70,7 @@ export type SceneHost = {
 };
 
 /** A box on the canvas, CSS px from its top left. */
-export type ScreenBox = { left: number; top: number; right: number; bottom: number };
+export type { CameraPose, ScreenBox } from './scene-camera';
 
 export type SceneLook = { dark: boolean };
 
@@ -76,9 +84,6 @@ type UnitView = {
   // Every part id the unit holds.
   ids: string[];
 };
-
-// The View menu's glide, ms.
-const CAMERA_GLIDE_MS = 520;
 
 export class ModelScene {
   readonly renderer: WebGLRenderer;
@@ -129,7 +134,12 @@ export class ModelScene {
   private plateButtonLooks: [CanvasTexture, CanvasTexture] | null = null;
   private plateButtonHover = false;
   private readonly materials = new Map<string, Material>();
-  private readonly outlineMaterial = new LineBasicMaterial({ color: BRAND });
+  // The selection's glow and outline on each unit it takes.
+  private readonly marks = new SelectionMarks(
+    BRAND,
+    () => this.units.values(),
+    () => this.render(),
+  );
   private dark = false;
 
   constructor(canvas: HTMLCanvasElement, input: HTMLElement, host: SceneHost) {
@@ -169,11 +179,12 @@ export class ModelScene {
     input.addEventListener('mousedown', this.onMiddle);
     input.addEventListener('dblclick', this.onDouble);
     this.controls.addEventListener('change', () => this.render());
-    // Taking hold of the view stops a glide where it is.
-    this.controls.addEventListener('start', () => {
-      cancelAnimationFrame(this.glide);
-      this.glide = 0;
-    });
+    this.rig = new CameraRig(
+      this.camera,
+      this.controls,
+      () => this.draw(),
+      () => this.render(),
+    );
 
     this.gizmo = new TransformControls(this.camera, input);
     this.gizmo.setSize(0.9);
@@ -304,83 +315,20 @@ export class ModelScene {
     view.mesh.geometry.dispose();
     for (const child of view.mesh.children)
       if (child.userData.holeEdges) (child as LineSegments).geometry.dispose();
-    if (view.outline) {
-      view.mesh.remove(view.outline);
-      view.outline.geometry.dispose();
-    }
-    this.dropGlow(view);
+    this.marks.drop(view);
     this.units.delete(view.unit.key);
   }
 
   setSelection(ids: Iterable<string>): void {
     const before = this.selection;
     this.selection = new Set(ids);
-    const now = performance.now();
-    const still = reducedMotion();
-    // Each part's flare starts once, when it joins the selection: a part selected again within the flare (an add from
-    // the palette selects as it lands), or rebuilt mid-flare, carries on the same shimmer, never a second.
-    for (const id of this.selection)
-      if (!before.has(id) && !(now - (this.flaredAt.get(id) ?? -Infinity) < GLOW_MS))
-        this.flaredAt.set(id, still ? -Infinity : now);
-    for (const [id, at] of this.flaredAt) if (now - at >= GLOW_MS) this.flaredAt.delete(id);
-    for (const view of this.units.values()) {
-      const on = view.ids.some((id) => this.selection.has(id));
-      if (on) {
-        const from = Math.max(...view.ids.map((id) => this.flaredAt.get(id) ?? -Infinity));
-        view.glowFrom = Number.isFinite(from) ? from : -GLOW_MS;
-        if (!view.glow) {
-          view.glow = glowMesh(view.mesh.geometry, BRAND, glowAt(now - view.glowFrom));
-          view.mesh.add(view.glow);
-        }
-      } else this.dropGlow(view);
-      if (on && !view.outline) {
-        view.outline = new LineSegments(
-          new EdgesGeometry(view.mesh.geometry, 30),
-          this.outlineMaterial,
-        );
-        view.mesh.add(view.outline);
-      } else if (!on && view.outline) {
-        view.mesh.remove(view.outline);
-        view.outline.geometry.dispose();
-        view.outline = null;
-      }
-    }
+    this.marks.mark(before, this.selection);
     this.placeGizmo();
     this.render();
-    this.settleGlows();
   }
 
-  private dropGlow(view: UnitView): void {
-    if (!view.glow) return;
-    view.mesh.remove(view.glow);
-    (view.glow.material as Material).dispose();
-    view.glow = null;
-  }
-
-  // When each part's flare began (setSelection), kept through rebuilds; gone once settled.
-  private readonly flaredAt = new Map<string, number>();
-  // The camera's glide to a view under way (glideTo).
-  private glide = 0;
-  // Eases each flaring glow to its rest tint, a frame at a time, and stops once all have settled.
-  private glowFrame = 0;
-  private settleGlows(): void {
-    if (this.glowFrame || this.disposed) return;
-    const step = () => {
-      this.glowFrame = 0;
-      if (this.disposed) return;
-      const now = performance.now();
-      let flaring = false;
-      for (const view of this.units.values()) {
-        if (!view.glow) continue;
-        const t = now - view.glowFrom;
-        (view.glow.material as MeshBasicMaterial).opacity = glowAt(t);
-        if (t < GLOW_MS) flaring = true;
-      }
-      this.render();
-      if (flaring) this.glowFrame = requestAnimationFrame(step);
-    };
-    this.glowFrame = requestAnimationFrame(step);
-  }
+  // The camera's moves: the View menu's glide, the zoom buttons', the kept pose.
+  private readonly rig: CameraRig;
 
   setMode(mode: GizmoMode): void {
     this.mode = mode;
@@ -671,67 +619,9 @@ export class ModelScene {
 
   /** Moves the camera to a view (Fit: around the selection, else the whole model). */
   view(name: CameraView, draw = true): void {
-    const p = plateOf(this.model);
-    let target = new Vector3(0, 0, 0);
-    let radius = Math.hypot(p.width, p.depth) / 2;
-    if (name === 'fit') {
-      const b = this.selectedBounds() ?? this.allBounds();
-      if (b) {
-        target = b.min.clone().add(b.max).multiplyScalar(0.5);
-        radius = Math.max(5, b.max.clone().sub(b.min).length() / 2);
-      }
-    }
-    // Fit leaves room round what it frames; the plate views frame the plate edge to edge.
-    const dist =
-      (radius / Math.sin(((this.camera.fov / 2) * Math.PI) / 180)) * (name === 'fit' ? 1.5 : 1.05);
-    const dir =
-      name === 'top'
-        ? new Vector3(0, -0.0001, 1)
-        : name === 'front'
-          ? new Vector3(0, -1, 0.12)
-          : name === 'right'
-            ? new Vector3(1, 0, 0.12)
-            : new Vector3(0.75, -1.1, 0.95);
-    const to = target.clone().add(dir.normalize().multiplyScalar(dist));
-    cancelAnimationFrame(this.glide);
-    this.glide = 0;
-    // Asked for from the View menu (or F): the camera glides there round the target, not a jump cut.
-    if (draw && !reducedMotion()) return this.glideTo(to, target, dist);
-    this.placeCamera(to, target, dist);
-    if (draw) this.render();
-  }
-
-  private placeCamera(position: Vector3, target: Vector3, dist: number): void {
-    this.camera.position.copy(position);
-    this.controls.target.copy(target);
-    this.camera.near = Math.max(0.5, dist / 500);
-    this.camera.far = dist * 20;
-    this.camera.updateProjectionMatrix();
-    this.controls.update();
-  }
-
-  /** Eases the camera to `to`, looking at `target`: the target slides, and the camera swings round it (its direction
-   *  turned, its distance eased), so it arcs rather than cutting through the model. A drag on the view stops it. */
-  private glideTo(to: Vector3, target: Vector3, dist: number): void {
-    const fromTarget = this.controls.target.clone();
-    const fromOffset = this.camera.position.clone().sub(fromTarget);
-    const fromDist = fromOffset.length();
-    const fromDir = fromOffset.normalize();
-    const toDir = to.clone().sub(target).normalize();
-    const start = performance.now();
-    const step = () => {
-      const t = Math.min(1, (performance.now() - start) / CAMERA_GLIDE_MS);
-      const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-      const aim = fromTarget.clone().lerp(target, e);
-      const along = fromDir.clone().lerp(toDir, e);
-      // Straight opposite directions pass through nothing: lean the halfway point up so it still turns.
-      if (along.lengthSq() < 1e-6) along.set(0, 0, 1);
-      const d = fromDist + (dist - fromDist) * e;
-      this.placeCamera(aim.clone().add(along.normalize().multiplyScalar(d)), aim, d);
-      this.draw();
-      this.glide = t < 1 ? requestAnimationFrame(step) : 0;
-    };
-    this.glide = requestAnimationFrame(step);
+    const bounds = name === 'fit' ? (this.selectedBounds() ?? this.allBounds()) : null;
+    const { to, target, dist } = viewAim(name, plateOf(this.model), bounds, this.camera.fov);
+    this.rig.go(to, target, dist, draw);
   }
 
   private allBounds(): { min: Vector3; max: Vector3 } | null {
@@ -768,20 +658,15 @@ export class ModelScene {
    *  when it is behind the camera. */
   plateSpot(): { x: number; y: number; size: number } | null {
     const el = this.renderer.domElement;
-    const w = el.clientWidth;
-    const h = el.clientHeight;
     const slot = (plateOf(this.model).width / 36) * 1.4;
-    const a = this.plateSlot.clone().project(this.camera);
-    const b = this.plateSlot
-      .clone()
-      .add(new Vector3(slot, 0, 0))
-      .project(this.camera);
-    if (a.z > 1 || b.z > 1) return null;
-    const ax = ((a.x + 1) / 2) * w;
-    const ay = ((1 - a.y) / 2) * h;
-    const bx = ((b.x + 1) / 2) * w;
-    const by = ((1 - b.y) / 2) * h;
-    return { x: ax, y: ay, size: Math.hypot(bx - ax, by - ay) };
+    const a = toScreen(this.plateSlot, this.camera, el.clientWidth, el.clientHeight);
+    const b = toScreen(
+      this.plateSlot.clone().add(new Vector3(slot, 0, 0)),
+      this.camera,
+      el.clientWidth,
+      el.clientHeight,
+    );
+    return a && b ? { x: a[0], y: a[1], size: Math.hypot(b[0] - a[0], b[1] - a[1]) } : null;
   }
 
   selectionBox(): ScreenBox | null {
@@ -789,34 +674,21 @@ export class ModelScene {
     const b = this.selectedBounds();
     if (!b) return null;
     const el = this.renderer.domElement;
-    const w = el.clientWidth;
     const h = el.clientHeight;
-    const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
-    const v = new Vector3();
-    for (const x of [b.min.x, b.max.x])
-      for (const y of [b.min.y, b.max.y])
-        for (const z of [b.min.z, b.max.z]) {
-          v.set(x, y, z).project(this.camera);
-          // Behind the camera: no box to stand by.
-          if (v.z > 1) return null;
-          const sx = ((v.x + 1) / 2) * w;
-          const sy = ((1 - v.y) / 2) * h;
-          box.left = Math.min(box.left, sx);
-          box.right = Math.max(box.right, sx);
-          box.top = Math.min(box.top, sy);
-          box.bottom = Math.max(box.bottom, sy);
-        }
+    // Behind the camera: no box to stand by.
+    const box = boundsOnScreen(b, this.camera, el.clientWidth, h);
     // The handles round the pivot reach past the parts: TransformControls draws them a fixed share of the view high
     // (its arrows about 0.15 of the height at size 1), so the bar stands clear of them too.
-    if (this.gizmo.object) {
-      v.copy(this.pivot.position).project(this.camera);
-      const px = ((v.x + 1) / 2) * w;
-      const py = ((1 - v.y) / 2) * h;
+    const p =
+      box && this.gizmo.object
+        ? toScreen(this.pivot.position, this.camera, el.clientWidth, h)
+        : null;
+    if (box && p) {
       const r = 0.15 * this.gizmo.size * h;
-      box.left = Math.min(box.left, px - r);
-      box.right = Math.max(box.right, px + r);
-      box.top = Math.min(box.top, py - r);
-      box.bottom = Math.max(box.bottom, py + r);
+      box.left = Math.min(box.left, p[0] - r);
+      box.right = Math.max(box.right, p[0] + r);
+      box.top = Math.min(box.top, p[1] - r);
+      box.bottom = Math.max(box.bottom, p[1] + r);
     }
     return box;
   }
@@ -860,30 +732,16 @@ export class ModelScene {
 
   /** Moves the camera toward what it looks at (factor under 1) or away (over 1): the zoom buttons'. */
   dolly(factor: number): void {
-    const offset = this.camera.position.clone().sub(this.controls.target).multiplyScalar(factor);
-    const dist = Math.min(Math.max(offset.length(), 5), 5000);
-    this.camera.position.copy(this.controls.target.clone().add(offset.setLength(dist)));
-    this.camera.near = Math.max(0.5, dist / 500);
-    this.camera.far = dist * 20;
-    this.camera.updateProjectionMatrix();
-    this.controls.update();
-    this.render();
+    this.rig.dolly(factor);
   }
 
   /** Where the camera is and what it looks at, to put back when this page's viewport is made again. */
   pose(): CameraPose {
-    return { position: this.camera.position.toArray(), target: this.controls.target.toArray() };
+    return this.rig.pose();
   }
 
   setPose(pose: CameraPose): void {
-    this.camera.position.fromArray(pose.position);
-    this.controls.target.fromArray(pose.target);
-    const dist = this.camera.position.distanceTo(this.controls.target);
-    this.camera.near = Math.max(0.5, dist / 500);
-    this.camera.far = dist * 20;
-    this.camera.updateProjectionMatrix();
-    this.controls.update();
-    this.render();
+    this.rig.setPose(pose);
   }
 
   /** The built model the viewport shows (Export's). */
@@ -894,8 +752,8 @@ export class ModelScene {
   dispose(): void {
     this.disposed = true;
     if (this.frame) cancelAnimationFrame(this.frame);
-    if (this.glowFrame) cancelAnimationFrame(this.glowFrame);
-    cancelAnimationFrame(this.glide);
+    this.marks.dispose();
+    this.rig.stop();
     this.input.removeEventListener('mousedown', this.onMiddle);
     this.input.removeEventListener('dblclick', this.onDouble);
     this.input.removeEventListener('pointerdown', this.onDown, true);
@@ -913,7 +771,6 @@ export class ModelScene {
 }
 
 /** Where the camera stands and what it looks at. */
-export type CameraPose = { position: [number, number, number]; target: [number, number, number] };
 
 // One material for every hole's edges.
 let holeEdgeMaterial: LineBasicMaterial | null = null;

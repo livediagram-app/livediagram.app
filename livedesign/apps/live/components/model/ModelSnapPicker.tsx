@@ -74,7 +74,7 @@ export function ModelSnapPicker({ value, onDone }: { value: number; onDone: () =
             } ${
               on
                 ? 'border-brand-500 bg-brand-50 text-brand-700 shadow-sm shadow-brand-900/5 dark:border-brand-400 dark:bg-brand-500/15 dark:text-brand-200'
-                : 'border-slate-200 bg-slate-50/60 text-slate-400 hover:border-brand-300 hover:bg-white hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-500 dark:hover:border-brand-400/60 dark:hover:bg-slate-800 dark:hover:text-brand-300'
+                : 'border-slate-200 bg-slate-50/60 text-slate-500 hover:border-brand-300 hover:bg-white hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400 dark:hover:border-brand-400/60 dark:hover:bg-slate-800 dark:hover:text-brand-300'
             }`}
           >
             <Ruler step={s} />
@@ -91,7 +91,7 @@ export function ModelSnapPicker({ value, onDone }: { value: number; onDone: () =
               </span>
             </span>
             {on ? (
-              <span className="absolute right-2 top-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-600 text-white dark:bg-brand-400 dark:text-slate-900 [&_svg]:size-2.5">
+              <span className="absolute right-2 top-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-700 text-white dark:bg-brand-600 [&_svg]:size-2.5">
                 <CheckIcon />
               </span>
             ) : null}

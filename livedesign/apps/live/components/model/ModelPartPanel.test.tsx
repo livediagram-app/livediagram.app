@@ -73,10 +73,10 @@ describe('ModelPartPanel', () => {
     const v = modelView([box]);
     modelUi.select('p1', ['a']);
     render(<ModelPartPanel model={v.view} />);
-    const lock = screen.getByRole('switch', { name: /Keep Aspect Ratio/ });
-    expect(lock.getAttribute('aria-checked')).toBe('true');
+    const lock = screen.getByRole('button', { name: /Keep Aspect Ratio/ });
+    expect(lock.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(lock);
-    expect(lock.getAttribute('aria-checked')).toBe('false');
+    expect(lock.getAttribute('aria-pressed')).toBe('false');
     type('Height', '10');
     expect(v.box.model.parts[0]!.size).toEqual([20, 10, 10]);
   });
