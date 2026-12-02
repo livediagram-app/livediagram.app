@@ -64,7 +64,8 @@ describe('makeShapeOutline', () => {
     for (const shape of Object.keys(MAKE_SHAPES) as (keyof typeof MAKE_SHAPES)[]) {
       const made = makeShapeOutline(shape)!;
       expect(made.outline.contours.length).toBeGreaterThan(0);
-      expect(made.aspect).toBeGreaterThan(0.5);
+      // Tall ones (Exclamation, Note) are narrow, none a sliver.
+      expect(made.aspect).toBeGreaterThan(0.2);
     }
   });
 });
