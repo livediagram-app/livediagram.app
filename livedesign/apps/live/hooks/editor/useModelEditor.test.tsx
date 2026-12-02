@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { layOutPages, pagesOf, type Tab } from '@livedesign/design';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import type { Model } from '@livedesign/model-engine';
+import { modelUi } from '@/lib/model-editor/model-ui';
 import { useModelEditor } from './useModelEditor';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
@@ -26,7 +27,7 @@ const box = (id: string) => ({
   colour: '#3b82f6',
 });
 
-function setup() {
+function setup(activeTab: Tab = tab) {
   // A commit that runs later, as React may run a state update.
   const queued: ((tabs: Tab[]) => Tab[])[] = [];
   const commitTabs = vi.fn((map: (tabs: Tab[]) => Tab[]) => void queued.push(map));
@@ -38,7 +39,7 @@ function setup() {
     useModelEditor({
       pagesModeView: null,
       pages,
-      activeTab: tab,
+      activeTab,
       commitTabs,
       tickTabs,
       markCheckpoint,
@@ -86,6 +87,25 @@ describe('useModelEditor', () => {
     expect(queued).toHaveLength(2);
     const after = queued.reduce((tabs, map) => map(tabs), [tab]);
     expect(after[0]!.models?.mp?.parts.map((p) => p.id)).toEqual(['a', 'b']);
+  });
+
+  it('hands an edit the plate in view alone, and folds what it makes back beside the other plates', () => {
+    const two = { ...tab, models: { mp: { parts: [box('a')], plates: 2 } } } as unknown as Tab;
+    const { hook, queued } = setup(two);
+    act(() => modelUi.showPlate('mp', 2));
+    expect(hook.result.current.model.model!.parts).toEqual([]);
+    let seen: Model | null = null;
+    hook.result.current.model.edit((m) => {
+      seen = m;
+      return { ...m, parts: [...m.parts, box('b')] };
+    });
+    expect(seen!.parts).toEqual([]);
+    const after = queued.reduce((tabs, map) => map(tabs), [two]);
+    expect(after[0]!.models?.mp?.parts.map((p) => [p.id, p.plate ?? 1])).toEqual([
+      ['a', 1],
+      ['b', 2],
+    ]);
+    act(() => modelUi.reset());
   });
 
   it('shows a live run at once and keeps it one step to undo, until it settles', () => {

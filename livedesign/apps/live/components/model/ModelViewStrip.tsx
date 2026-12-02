@@ -13,6 +13,7 @@ import { modelViewHeroArt } from './model-hero-art';
 import { ModelGlyphs } from './model-icons';
 import { ModelEstimate } from './ModelEstimate';
 import { ModelPartsButton } from './ModelParts';
+import { ModelPlatesButton } from './ModelPlatesButton';
 import { ModelSnapButton } from './ModelSnapButton';
 import { ModelViewPicker } from './ModelViewPicker';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
@@ -28,7 +29,9 @@ export function ModelViewStrip({ model }: { model?: ModelEditorView | null }) {
   };
   return (
     <ClusterStrip>
-      {/* Parts, first (by Ask AI): every part and group to select from. */}
+      {/* Plates, first: the plate in view, and the others. */}
+      {model?.hasModelPage ? <ModelPlatesButton model={model} /> : null}
+      {/* Parts (by Ask AI): every part and group to select from. */}
       {model?.hasModelPage ? <ModelPartsButton model={model} /> : null}
       {/* The print estimate, for everyone who can see the model: reading it changes nothing. */}
       {model?.hasModelPage ? <ModelEstimate model={model} /> : null}
