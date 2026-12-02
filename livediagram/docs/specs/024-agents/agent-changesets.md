@@ -39,7 +39,8 @@ persistence boundary"). That write never reached the room, so:
 
 - **Atomic.** Every operation lands or none does. A rejected changeset writes nothing and says why.
 - **One tab, one changeset.** A new tab is a changeset that creates it (`replace` on a tab id the document lacks).
-  A `replace`'s name names the tab it creates; on an existing tab it is ignored.
+  A `replace`'s name, theme, finish and font (a typeface id) dress the tab it creates; on an existing tab they are
+  ignored, the tab keeping its own. An unknown font is `400`.
 - **A new document** is not a changeset: nothing else can hold it yet. `POST /api/documents` creates it, compiling
   graph, Mermaid or template tabs with the same engine.
 - **A style restyles an existing tab** (`style: { theme?, finish?, font? }`, at least one): the theme applied as the

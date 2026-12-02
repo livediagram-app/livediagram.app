@@ -1,7 +1,8 @@
 # Style guide
 
 When to use each part of a tab's style, so an agent dresses a document for its content and tone as a person does in
-Tab Style (owner, 2026-11-25). Code: `packages/document/src/style-guide.ts`.
+Tab Style (owner, 2026-11-25). Code: `packages/document/src/style-guide.ts`, its tone and note types and its picking
+by words shared with livediagram's style guide (`@liveworkspace/element-model/style-notes`).
 
 ## What it holds
 
