@@ -54,11 +54,14 @@ export function pointAlong(pts: readonly Pt[], t: number): Pt {
 function axisAt(pts: readonly Pt[], c: Pt): 'level' | 'upright' | null {
   for (let k = 1; k < pts.length; k++) {
     const [a, b] = [pts[k - 1]!, pts[k]!];
-    if (Math.abs(a.y - b.y) < 1 && Math.abs(c.y - a.y) < 1) {
-      if (c.x >= Math.min(a.x, b.x) - 1 && c.x <= Math.max(a.x, b.x) + 1) return 'level';
-    } else if (Math.abs(a.x - b.x) < 1 && Math.abs(c.x - a.x) < 1) {
-      if (c.y >= Math.min(a.y, b.y) - 1 && c.y <= Math.max(a.y, b.y) + 1) return 'upright';
-    }
+    const holds =
+      c.x >= Math.min(a.x, b.x) - 1 &&
+      c.x <= Math.max(a.x, b.x) + 1 &&
+      c.y >= Math.min(a.y, b.y) - 1 &&
+      c.y <= Math.max(a.y, b.y) + 1;
+    if (!holds) continue;
+    if (Math.abs(a.y - b.y) < 1) return 'level';
+    if (Math.abs(a.x - b.x) < 1) return 'upright';
   }
   return null;
 }
@@ -89,12 +92,7 @@ export function labelsOffLines(
   if (asked.length === 0) return elements;
   const pass = arrowLabelPass(elements, { measureFor: estimatedLabelMeasure });
   const routes = new Map(arrows.map((a) => [a.id, arrowRoutePoints(a, elements)] as const));
-  const routeGrid = buildElementGrid(
-    arrows.flatMap((a) => {
-      const pts = routes.get(a.id)!;
-      return pts.length > 1 ? [cell(a.id, boundsOf(pts))] : [];
-    }),
-  );
+  const routeGrid = buildElementGrid(arrows.map((a) => cell(a.id, boundsOf(routes.get(a.id)!))));
   const plates = new Map<string, Rect>();
   for (const [id, l] of pass.layouts)
     plates.set(id, {
@@ -137,9 +135,9 @@ export function labelsOffLines(
 
   const moved = new Map<string, ArrowElement>();
   for (const a of asked) {
-    const plate = plates.get(a.id);
+    // Every non-blank label has a plate (arrowLabelPass lays out each one).
+    const plate = plates.get(a.id)!;
     const route = routes.get(a.id)!;
-    if (!plate || route.length < 2) continue;
     const centre = { x: plate.x + plate.width / 2, y: plate.y + plate.height / 2 };
     if (!struck(a.id, plate, centre)) continue;
     for (const t of LABEL_CLEAR_SPOTS) {

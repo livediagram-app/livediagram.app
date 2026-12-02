@@ -95,7 +95,6 @@ export function channelsOffFrames(elements: Element[], axis: 'TB' | 'LR'): Eleme
     );
     const slots = slotOf.at(-1)! + 1;
     ordered.forEach((r, i) => {
-      if (moved.has(r.el.id)) return;
       const at = centre + (slotOf[i]! - (slots - 1) / 2) * CHANNEL_GAP;
       const points =
         axis === 'TB'

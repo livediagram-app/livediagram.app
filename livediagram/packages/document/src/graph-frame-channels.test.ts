@@ -64,6 +64,16 @@ describe('channelsOffFrames', () => {
     expect(runAt(channelsOffFrames(onTheEdge(185), 'TB'), 'l')).toBeCloseTo((177 + 250) / 2, 0);
   });
 
+  it('moves a run on the edge whose ends are both inside the frame inward', () => {
+    const base = [box('a', 0, 230), frame('f', -50, 177, 600, 300), box('b', 300, 330)];
+    // Both boxes inside the frame, the run on its top: into the room inside, between the edge and A's foot.
+    const els = [...base, elbow('l', 'a', 'b', 177, base)];
+    expect(runAt(channelsOffFrames(els, 'TB'), 'l')).toBeGreaterThan(177);
+    // The run just outside the top with both ends inside: no end on its side, so it stays.
+    const outside = [...base, elbow('l', 'a', 'b', 170, base)];
+    expect(channelsOffFrames(outside, 'TB')).toBe(outside);
+  });
+
   it('leaves a tab with no frame, a run clear of every edge and a room too shallow as they were', () => {
     const noFrame = onTheEdge().filter((el) => el.id !== 'f');
     expect(channelsOffFrames(noFrame, 'TB')).toBe(noFrame);
