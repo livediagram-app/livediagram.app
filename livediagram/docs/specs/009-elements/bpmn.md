@@ -97,6 +97,22 @@ and **Association**.
 Workshop's Shapes keeps its own tiles, and Draw mode's shape catalogue leaves the BPMN group out: a session or a
 whiteboard does not stop to draw BPMN.
 
+## Events on a task's edge
+
+An intermediate event whose circle overlaps a task or sub-process, smaller than it, is that task's boundary event (a
+timer on a task's deadline, an error it can raise). When an agent places one (`create_document`, a `replace`, a
+changeset) it sits on the task's **bottom edge**, its centre on the line, across where it was put and inside the
+corners, and the task is tall enough that its name, centred, stays clear of the event's height. A task grown for its
+name otherwise carried the badge from its foot up over the name ("Request dan... assessment", run b07). The pairing is
+geometry alone: nothing new is stored (`bpmn-boundary.ts`).
+
+## Values written another way
+
+A gateway's `bpmn` written by its marker's or its logic's word ("exclusive" or "xor", "parallel" or "and",
+"inclusive" or "or", "event-based", "complex", with or without "gateway") is refused with the value it means named:
+`bpmn "exclusive" is not one of …; it is written "gateway-exclusive"`, so the next write lands it. The stored values
+stay the one list.
+
 ## Changing the symbol
 
 Right-click a BPMN element, then **Tools**, then **BPMN**: a tile per symbol of its family (every event for an event,
@@ -138,6 +154,6 @@ Placing a tile reports `Element·Added` with the kind's type, as every variant t
 ## Not in v1
 
 The rest of BPMN 2.0 (signal, escalation, compensation, conditional and link events; boundary events attached to a
-task; loop and multi-instance markers; expanded sub-processes; choreographies and conversations) is outside the common
+task as a stored link, beyond sitting on its edge; loop and multi-instance markers; expanded sub-processes; choreographies and conversations) is outside the common
 subset. An import draws each as the nearest symbol of its family and says so in its report, or as a labelled box when
 it has no family. Exporting `.bpmn` could come later.

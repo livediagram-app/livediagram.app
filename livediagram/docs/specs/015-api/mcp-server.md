@@ -554,6 +554,21 @@ label or text size grows it down to its wrapped lines too, its band or frame and
 and a note added with no text size wears its neighbours'. The lint's `label-overflow` names any word, heading or
 card title or description still cut.
 
+**Labels stay off boxes.** An edge label set on a line running straight across the gap between two boxes side by
+side needs that gap as wide as its plate: a narrower one opens to fit, everything to its right moving on by what it
+lacks and a frame or boundary spanning it growing by as much, so no other gap changes (`openLabelGaps`,
+graph-label-gaps.ts). Run 18's "Makes API calls to · JSON/HTTPS" sat across Mobile App's description.
+
+**An entity holds its rows.** An entity (a table, a UML class) an agent places is as tall as its rows: written taller,
+it comes down to them; shorter, it grows to them, what is below making room (label-fit.ts). Eight rows in a 320 tall
+class drew it half empty (run b06).
+
+**Overlapping circles are see-through.** Two circles that cross, each partly over the other, are a Venn's sets: a new
+one an agent places with no `opacity` of its own takes the Venn template's **0.45**, so every overlap shows; one
+inside another, or only grazing it, keeps its fill (`seeThroughOverlaps`, see-through-overlaps.ts). Opaque fills hid
+all but the top circle's overlaps (run b02). Applies to `create_document` elements, a `replace` and a changeset's
+added elements; a circle the tab had keeps its look.
+
 **An actor's name sits under its figure.** A node shaped `actor` writes its name in the band under the stick
 figure's feet (`textAlignY: bottom`, as the palette's actor), and a line leaving it downward starts below the name,
 not at the feet through it ([Canvas](../008-canvas/canvas-and-palette.md) "User"). Centred, "Users" was written
