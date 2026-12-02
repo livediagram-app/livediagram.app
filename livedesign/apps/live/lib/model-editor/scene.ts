@@ -43,7 +43,7 @@ import {
   type CameraPose,
   type ScreenBox,
 } from './scene-camera';
-import { handleAt, heldZ, sizeScale, styleGizmo } from './scene-gizmo';
+import { followGrip, handleAt, styleGizmo } from './scene-gizmo';
 import { SelectionMarks } from './scene-glow';
 import { holeEdges, PartMaterials, unitGeometry } from './scene-units';
 
@@ -398,21 +398,8 @@ export class ModelScene {
   // The gesture so far drawn on the selected units, without a rebuild.
   private followGizmo(): void {
     if (!this.gizmoStart) return;
-    // three keeps the grab's start and end (from the pivot, world space) on the controls, untyped.
-    const g = this.gizmo as unknown as {
-      axis: string | null;
-      pointStart: Vector3;
-      pointEnd: Vector3;
-    };
-    const grip = { axis: g.axis, from: g.pointStart, to: g.pointEnd };
-    const start = { z: this.gizmoStart.position.z, bottom: this.gizmoStart.bottom };
-    if (this.mode === 'move')
-      this.pivot.position.z = heldZ(grip, start, this.pivot.position.z, this.host.snap());
-    if (this.mode === 'size') {
-      this.pivot.scale.copy(
-        sizeScale(grip, this.gizmoStart.size, this.host.snap(), this.shiftHeld),
-      );
-    }
+    const opts = { snap: this.host.snap(), shift: this.shiftHeld, plate: plateOf(this.model) };
+    followGrip(this.gizmo, this.pivot, this.mode, this.gizmoStart, opts);
     this.pivot.updateMatrix();
     const d = this.pivot.matrix.clone().multiply(this.gizmoStart.matrix.clone().invert());
     for (const v of this.selectedViews()) {

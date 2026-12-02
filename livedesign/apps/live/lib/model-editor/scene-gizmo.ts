@@ -18,6 +18,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import type { GizmoMode } from './model-ui';
 
 // Tailwind's red-500, green-600, blue-500 and amber-400.
 export const GIZMO_COLOURS = {
@@ -215,6 +216,27 @@ export function heldZ(
   return start.z + (bottom - start.bottom);
 }
 
+/** Draws a handle drag so far on the pivot: a move's height (heldZ) and a size's scale (sizeScale); a turn is three's. */
+export function followGrip(
+  controls: TransformControls,
+  pivot: Object3D,
+  mode: GizmoMode,
+  start: { position: Vector3; bottom: number; size: Vector3 },
+  o: { snap: number; shift: boolean; plate: { width: number; depth: number } },
+): void {
+  // three keeps the grab's start and end (from the pivot, world space) on the controls, untyped.
+  const g = controls as unknown as { axis: string | null; pointStart: Vector3; pointEnd: Vector3 };
+  const grip = { axis: g.axis, from: g.pointStart, to: g.pointEnd };
+  if (mode === 'move')
+    pivot.position.z = heldZ(
+      grip,
+      { z: start.position.z, bottom: start.bottom },
+      pivot.position.z,
+      o.snap,
+    );
+  if (mode === 'size') pivot.scale.copy(sizeScale(grip, start.size, o.snap, o.shift, o.plate));
+}
+
 const MIN_SIZE = 0.2;
 
 /** A size drag's scale, in millimetres: the handle's face follows the pointer (both sides grow on X and Y, which size
@@ -222,6 +244,29 @@ const MIN_SIZE = 0.2;
  *  how far from the middle the handle was taken, so a grab near the middle sized wildly. The middle cube sizes every
  *  way at once, by the drag along the selection's diagonal; Shift keeps proportions on an axis handle too. */
 export function sizeScale(
+  grip: { axis: string | null; from: Vector3; to: Vector3 },
+  size: Vector3,
+  snap: number,
+  shift: boolean,
+  // The plate's width and depth, mm: the selection grows no wider or deeper (plateFit's rule, drawn as it is dragged).
+  plate: { width: number; depth: number } = { width: Infinity, depth: Infinity },
+): Vector3 {
+  const axis = grip.axis ?? '';
+  const k = sizeFree(grip, size, snap, shift);
+  const sides = [plate.width, plate.depth];
+  const most = [size.x, size.y].map((now, i) =>
+    k.getComponent(i) > 1 && now * k.getComponent(i) > sides[i]!
+      ? Math.max(1, sides[i]! / now)
+      : k.getComponent(i),
+  );
+  if (axis === 'XYZ' || (shift && axis.length === 1)) {
+    const all = Math.min(most[0]!, most[1]!, k.x);
+    return k.set(all, all, all);
+  }
+  return k.set(most[0]!, most[1]!, k.z);
+}
+
+function sizeFree(
   grip: { axis: string | null; from: Vector3; to: Vector3 },
   size: Vector3,
   snap: number,

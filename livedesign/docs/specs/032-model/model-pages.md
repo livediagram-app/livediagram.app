@@ -127,7 +127,8 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   any height lines up with the grid, and within 2 mm of the plate landing on it; a tile for each pair of axes; the ball in the middle
   slides the part over the plate as dragging the part does, never lifting or sinking it), **Turn** (E: a ring on each
   axis and nothing else, so a turn is always about one axis, by 15° while snap is on, by 1° while it is off) and
-  **Size** (R: a handle on each axis; Shift keeps proportions). Each drag is one edit (one undo step).
+  **Size** (R: a handle on each axis; Shift keeps proportions; the selection grows no wider or deeper than the
+  plate, which the Part panel's sizes and the agents' keep to as well, as it would not print). Each drag is one edit (one undo step).
 - **The gizmo stays on the part** through a drag whatever else happens meanwhile (a peer's change, the page's preview
   being taken). Which handle a press takes is decided at the press, so a touch or a press after the view moved grabs
   the handle under it, not the one last hovered; each handle is grabbed where it is drawn (the middle ball and cube no

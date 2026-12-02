@@ -42,6 +42,16 @@ describe('views', () => {
   });
 });
 
+describe('size handles near the plate', () => {
+  it('stop at the plate, all sides together while kept in proportion', () => {
+    const k = sizeScale(grip('X', [500, 0, 0]), size, 1, false, { width: 256, depth: 256 });
+    expect(20 * k.x).toBeCloseTo(256);
+    const all = sizeScale(grip('XYZ', [500, 500, 500]), size, 1, false, { width: 256, depth: 256 });
+    expect(20 * all.x).toBeCloseTo(256);
+    expect(all.y).toBe(all.x);
+  });
+});
+
 describe('move handles', () => {
   const up = (axis: string, dz: number) => ({
     axis,

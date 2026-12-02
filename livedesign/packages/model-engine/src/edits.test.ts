@@ -1,3 +1,4 @@
+import type { Vec3 } from './model';
 import { describe, expect, it } from 'vitest';
 import { MODEL_MAX_PARTS, plateOf, surfaceOf, type Model, type Part } from './model';
 import { applyModelOps, diffModel, parseModelOps } from './ops';
@@ -141,6 +142,26 @@ describe('edits', () => {
     expect(copies[0]!.group).not.toBe('g');
     expect(copies[0]!.at).toEqual([50, 0, 0]);
     expect(duplicateParts(three, [])).toEqual({ model: three, ids: [] });
+  });
+
+  it('never sizes the selection past the plate, kept in proportion when it is', () => {
+    const m = {
+      parts: [
+        {
+          id: 'a',
+          shape: 'box' as const,
+          at: [0, 0, 0] as Vec3,
+          size: [100, 50, 10] as Vec3,
+          colour: '#fff',
+        },
+      ],
+    };
+    expect(scaleParts(m, ['a'], [4, 1, 1], [0, 0, 0]).parts[0]!.size).toEqual([256, 50, 10]);
+    const both = scaleParts(m, ['a'], [4, 4, 4], [0, 0, 0]).parts[0]!.size;
+    expect(both[0]).toBeCloseTo(256);
+    expect(both[2]).toBeCloseTo(25.6);
+    // Smaller is free.
+    expect(scaleParts(m, ['a'], [0.5, 1, 1], [0, 0, 0]).parts[0]!.size[0]).toBe(50);
   });
 
   it('slides new parts clear of the rest of the model, and leaves them where nothing is', () => {

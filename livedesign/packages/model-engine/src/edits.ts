@@ -489,12 +489,38 @@ export function dropToPlate(
   return next;
 }
 
+/** A size factor held so the selection grows no wider or deeper than the plate (it would not print there): an axis
+ *  that would pass the plate's side reaches it at most, all three together while they keep proportion. Shrinking, and
+ *  a selection already past the plate, are free. */
+export function plateFit(
+  model: Model,
+  ids: Iterable<string>,
+  factor: Vec3,
+  boundsOf: BoundsOf = boxBounds,
+): Vec3 {
+  const b = selectionBounds(model, ids, boundsOf);
+  if (!b) return factor;
+  const p = plateOf(model);
+  const most = [p.width, p.depth].map((side, i) => {
+    const now = b.max[i]! - b.min[i]!;
+    const f = factor[i]!;
+    return f > 1 && now * f > side + 1e-6 ? Math.max(1, side / now) : f;
+  });
+  if (factor[0] === factor[1] && factor[1] === factor[2]) {
+    const k = Math.min(most[0]!, most[1]!, factor[0]);
+    return [k, k, k];
+  }
+  return [most[0]!, most[1]!, factor[2]];
+}
+
 /** The selection sized by `factor` on each world axis about `pivot` (the gizmo's Size, a group's size in the Part
  *  panel). Exact for parts turned by quarter turns; a part turned otherwise takes the nearest size along its own
  *  axes. */
-export function scaleParts(model: Model, ids: Iterable<string>, factor: Vec3, pivot: Vec3): Model {
+export function scaleParts(model: Model, ids: Iterable<string>, given: Vec3, pivot: Vec3): Model {
+  const list = [...ids];
+  const factor = plateFit(model, list, given);
   if (factor.every((f) => f === 1)) return model;
-  return mapSelected(model, ids, (p) => {
+  return mapSelected(model, list, (p) => {
     const r = turnMatrix(p.turn);
     // Each local axis's stretch: the length of the world factor along that axis.
     const size = p.size.map((s, i) => {
