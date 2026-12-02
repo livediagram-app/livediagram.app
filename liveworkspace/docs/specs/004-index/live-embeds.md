@@ -223,7 +223,9 @@ selects and pans over it. The frame is sandboxed without top navigation, so it c
 `{tabId, tabName}` once, then `<app>:tab` on every change. A host keeps the latest (only from the frame's own window
 and origin, as every message) and may offer to keep it as the embed's `liveTab`. The tab's id and name reach the host
 page only from a frame minted with the reader's own access, so no tab name reaches anyone who could not open the file.
-A ticket asked with `tabId` opens the frame on that tab.
+A ticket asked with `tabId` opens the frame on that tab. A frame whose file did not load (not found, or an error) says
+nothing: the tab it holds then is a placeholder, not one of the file's, so the host shows no tab name and offers none
+to keep, and the frame shows its own Not Found or error page.
 
 **A fixed tab.** A host showing a Fixed embed adds `tabs=fixed` (`LIVE_EMBED_TABS_PARAM`) to the path, and the
 target's page draws no tab switcher, so its readers stay on the tab the ticket opened. Like `live=1` it is
