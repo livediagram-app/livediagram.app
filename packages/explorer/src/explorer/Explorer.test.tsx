@@ -406,7 +406,7 @@ describe('<Explorer>', () => {
     ]);
   });
 
-  it('names its space over a team’s Trash, and is the not-found card for a team the person is not in', async () => {
+  it('draws a team’s Trash as its page’s Trash tab, and is the not-found card for a team the person is not in', async () => {
     const index = createFakeIndex({
       items: [makeItem(2, { trashedAt: Date.now(), trashReason: 'deleted', teamId: 'team_1' })],
     });
@@ -420,8 +420,11 @@ describe('<Explorer>', () => {
     expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
       team: 'team_1',
     });
-    // Opened fresh, nothing lies behind in the browser, so Back steps up to the team.
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    // The team's page, on its Trash tab: no Back, the tabs lead to the rest of the team.
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    const trash = await screen.findByRole('tab', { name: 'Trash' });
+    expect(trash.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 'team_1' },
       '/explorer/team?id=team_1',

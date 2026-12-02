@@ -132,26 +132,29 @@ describe('a team’s view', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => teamChanges.reset());
 
-  it('opens on its Library, the first tab, when no tab is named', async () => {
+  it('opens on Files, the first tab, when no tab is named', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost());
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Design' })).toBeTruthy();
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('data-team-tab'))).toEqual([
-      'library',
+    // No Assets: this host keeps no gallery, shapes or walkthroughs.
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'files',
+      'trash',
       'people',
       'audit',
     ]);
     expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('tabpanel').id).toBe('team-panel-library');
+    expect(screen.getByRole('tabpanel').id).toBe('space-panel-files');
     expect(screen.queryByRole('heading', { name: 'Waiting to Join' })).toBeNull();
   });
 
-  it('shows the Library first and People second to a Member, with no Audit Log', async () => {
+  it('shows Files first and People after the Trash to a Member, with no Audit Log', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost(details({ myRole: 'member', myMemberId: 'm2' })));
     expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-team-tab'))).toEqual([
-      'library',
+    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'files',
+      'trash',
       'people',
     ]);
   });
@@ -167,10 +170,10 @@ describe('a team’s view', () => {
     expect(screen.queryByText('Item 1')).toBeNull();
   });
 
-  it('shows the library on its Library tab, with the toolbar in place of a title', async () => {
+  it('shows the list on its Files tab, with the toolbar in place of a title', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost());
     expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /Library/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
       'Design',
     ]);
@@ -180,28 +183,31 @@ describe('a team’s view', () => {
   it('moves between tabs through the address, and with the arrow keys', async () => {
     const onNavigate = page({ kind: 'team', id: 't1', tab: 'people' }, fakeHost());
     await card();
-    fireEvent.click(screen.getByRole('tab', { name: /Library/ }));
-    // The Library is the default: its address names no tab.
+    fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
+    // Files is the default: its address names no tab.
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
     fireEvent.keyDown(screen.getByRole('tab', { name: /People/ }), { key: 'ArrowRight' });
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
     );
-    fireEvent.keyDown(screen.getByRole('tab', { name: /Library/ }), { key: 'ArrowLeft' });
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Files/ }), { key: 'ArrowLeft' });
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
     );
-    fireEvent.keyDown(screen.getByRole('tab', { name: /Library/ }), { key: 'ArrowRight' });
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Files/ }), { key: 'ArrowRight' });
+    // The Trash is the team's Trash view, at its own address.
     expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 't1', tab: 'people' },
-      '/explorer/team?id=t1&tab=people',
+      { kind: 'trash', team: 't1' },
+      '/explorer/trash?team=t1',
     );
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Trash/ }), { key: 'ArrowLeft' });
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
   });
 
   // Work Tracker 1504: a library of folders alone read 0 on its tab.
-  it('counts the folders at the Library root on its tab, beside the items', async () => {
+  it('counts the folders at the Files root on its tab, beside the items', async () => {
     const teamFolder = (id: string) => ({
       id,
       name: `Folder ${id}`,
@@ -216,7 +222,7 @@ describe('a team’s view', () => {
     });
     expect(await screen.findByText('Folder fa')).toBeTruthy();
     await waitFor(() =>
-      expect(screen.getByRole('tab', { name: /Library/ }).textContent).toBe('Library2'),
+      expect(screen.getByRole('tab', { name: /Files/ }).textContent).toBe('Files2'),
     );
   });
 
@@ -239,33 +245,33 @@ describe('a team’s view', () => {
     });
     expect(await screen.findByText('Item 2')).toBeTruthy();
     await waitFor(() =>
-      expect(screen.getByRole('tab', { name: /Library/ }).textContent).toBe('Library3'),
+      expect(screen.getByRole('tab', { name: /Files/ }).textContent).toBe('Files3'),
     );
   });
 
-  it('keeps the lens when going back to the Library', async () => {
+  it('keeps the lens when going back to Files', async () => {
     const onNavigate = page(
       { kind: 'team', id: 't1', tab: 'people', q: 'opens-in:plan' },
       fakeHost(),
     );
     await card();
-    fireEvent.click(screen.getByRole('tab', { name: /Library/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', q: 'opens-in:plan' },
       '/explorer/team?id=t1&q=opens-in%3Aplan',
     );
   });
 
-  it('lands a Member who follows an Audit Log link on the Library', async () => {
+  it('lands a Member who follows an Audit Log link on Files', async () => {
     page(
       { kind: 'team', id: 't1', tab: 'audit' },
       fakeHost(details({ myRole: 'member', myMemberId: 'm2' })),
     );
     expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /Library/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
   });
 
-  it('takes Invite People from the Library to People', async () => {
+  it('takes Invite People from Files to People', async () => {
     const onNavigate = page({ kind: 'team', id: 't1' }, fakeHost());
     await card();
     fireEvent.click(screen.getByRole('button', { name: 'Invite People' }));
@@ -312,7 +318,7 @@ describe('a team’s view', () => {
     );
     expect(await screen.findByRole('tab', { name: /People/, selected: true })).toBeTruthy();
     expect(await screen.findByRole('heading', { name: 'What Each Role Can Do' })).toBeTruthy();
-    expect(screen.getByRole('tabpanel').id).toBe('team-panel-people');
+    expect(screen.getByRole('tabpanel').id).toBe('space-panel-people');
     // Already on People, the discs stay put rather than navigating again.
     fireEvent.click(screen.getByRole('button', { name: 'Show people' }));
     expect(onNavigate).toHaveBeenCalledTimes(1);

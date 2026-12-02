@@ -193,7 +193,11 @@ export function PaneHeader({
   return (
     <div className="mb-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex min-w-[10rem] flex-1 items-center gap-2">
+        {/* A `leading` control in place of the heading (the Assets switch) takes the whole line on a phone, the actions
+            wrapping under it: beside Help it was squeezed until its labels ran into each other. */}
+        <div
+          className={`flex min-w-[10rem] flex-1 items-center gap-2 ${title === undefined && leading ? 'max-sm:basis-full' : ''}`}
+        >
           {up ? (
             <HoverCard
               title="Back"

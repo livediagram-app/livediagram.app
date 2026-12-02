@@ -17,8 +17,8 @@ export type ExplorerView =
   | ({ kind: 'recent' } & Lensed)
   // Shared with me: items reached through a link.
   | ({ kind: 'shared' } & Lensed)
-  // A space's Trash, in its Library (one-explorer.md "A space's Library"): My Work's with neither, a team's with
-  // `team`, Offline's with `offline`.
+  // A space's Trash, its Trash tab (one-explorer.md "A space's tabs"): My Work's with neither, a team's with `team`,
+  // Offline's with `offline`.
   | { kind: 'trash'; team?: string; offline?: true }
   // The person's Archived: documents put away, out of every other list and closed until moved out.
   | { kind: 'archived' }
@@ -27,13 +27,13 @@ export type ExplorerView =
   // Search results: every item the person can open, narrowed by the lens (words and filters).
   | { kind: 'search'; q: string }
   | ({ kind: 'folder'; id: string } & Lensed)
-  // A team's view: at its root a tab (its Library, the default, People or, for admins, its Audit Log), or one of its
-  // folders.
+  // A team's view: at its root a tab (its Files, the default, People, Usage or, for admins, its Audit Log), or one of
+  // its folders. Its Assets and Trash tabs are the team's Assets kinds and Trash below.
   | ({ kind: 'team'; id: string; folderId?: string; tab?: TeamTab } & Lensed)
   // The team invitations waiting for the person, each answered where teams are run.
   | { kind: 'invites' }
-  // A space's Library pages (one-explorer.md "A space's Library pages"): My Work's without `team`, a team's with it.
-  // Its images, from the host's media source (only where the host has one).
+  // A space's Assets tab, one kind at a time (one-explorer.md "A space's tabs"): My Work's without `team`, a team's
+  // with it. Its images, from the host's media source (only where the host has one).
   | { kind: 'gallery'; team?: string }
   // Its shape libraries and Library items (only where the host has them).
   | { kind: 'shape-libraries'; team?: string }
@@ -45,11 +45,12 @@ export type ExplorerView =
 
 /** How a view takes the lens: `scoped` (its breadcrumb is the place), `aggregate` (it lists every place), or
  *  null for a view that lists no items of its own (typing there opens Search results). */
-/** A team's view's tabs at its root, in the order they are drawn; the Library is the default and rides no `tab` in the
- *  address (one-explorer.md "A team's page"). */
-export const TEAM_TABS = ['library', 'people', 'usage', 'audit'] as const;
+/** The tabs a team's view itself shows at its root, in the order they are drawn; Files is the default and rides no
+ *  `tab` in the address (one-explorer.md "A team's page"). Its Assets and Trash tabs are views of their own. An older
+ *  link's `tab=library` is Files, by being no tab named here. */
+export const TEAM_TABS = ['files', 'people', 'usage', 'audit'] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
-export const DEFAULT_TEAM_TAB: TeamTab = 'library';
+export const DEFAULT_TEAM_TAB: TeamTab = 'files';
 
 function teamTabOf(raw: string | null | undefined): TeamTab {
   return TEAM_TABS.includes(raw as TeamTab) ? (raw as TeamTab) : DEFAULT_TEAM_TAB;
@@ -198,7 +199,7 @@ export function viewFromLocation(
   }
 }
 
-/** A space's Library page: My Work's, or a team's with `team`. */
+/** A space's Assets kind: My Work's, or a team's with `team`. */
 function spaced(
   kind: 'gallery' | 'shape-libraries' | 'walkthroughs',
   team: string | null,
@@ -206,14 +207,15 @@ function spaced(
   return team ? { kind, team } : { kind };
 }
 
-/** The team whose space a view is in (a team's view, or a team's Library page); null for My Work's and the rest. */
+/** The team whose space a view is in (a team's view, or a team's Assets kind or Trash); null for My Work's and the
+ *  rest. */
 export function teamOfView(view: ExplorerView): string | null {
   if (view.kind === 'team') return view.id;
   if (isSpaceLibraryView(view)) return view.team ?? null;
   return null;
 }
 
-/** A space's Library page: its Image Gallery, Shape Libraries, Walkthroughs or Trash. */
+/** A space's Assets kind or its Trash: a tab of the space's page that is a view of its own. */
 export type SpaceLibraryView = Extract<
   ExplorerView,
   { kind: 'gallery' | 'shape-libraries' | 'walkthroughs' | 'trash' }

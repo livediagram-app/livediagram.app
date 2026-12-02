@@ -28,7 +28,12 @@ const openMenu = async () =>
 async function openHistory() {
   await openMenu();
   fireEvent.click(await screen.findByRole('menuitem', { name: 'History' }));
-  return screen.findByRole('dialog', { name: 'History of Item 1' });
+  return screen.findByRole(
+    'dialog',
+    { name: 'History of Item 1' },
+    // History's code loads on first open (lazy), beside the space page's head on a cold, loaded CI runner.
+    { timeout: 5000 },
+  );
 }
 
 const entries = (dialog: HTMLElement) =>

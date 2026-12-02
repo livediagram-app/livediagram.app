@@ -380,20 +380,12 @@ describe('the Image Gallery', () => {
     expect(await screen.findByText('Images are not enabled here.')).toBeTruthy();
   });
 
-  it('has a row in My Work’s Library only where the host has a gallery', async () => {
-    const onNavigate = page({ kind: 'all' }, { gallery: galleryHost([]) });
-    fireEvent.click(await screen.findByRole('button', { name: 'Expand My Work' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Expand Library' }));
-    const library = screen.getByRole('treeitem', { name: 'Library' });
-    expect(
-      [...library.querySelectorAll(':scope > ul > li')].map((li) =>
-        li.getAttribute('data-tree-label'),
-      ),
-    ).toEqual(['Image Gallery', 'Trash']);
-    const row = screen.getByRole('treeitem', { name: 'Image Gallery' });
-    fireEvent.click(row.querySelector('[data-tree-activate]')!);
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'gallery' }, '/explorer/images');
-    expect(screen.queryByRole('treeitem', { name: 'Shape Libraries' })).toBeNull();
+  it('offers Images in My Work’s Assets only where the host has a gallery', async () => {
+    const onNavigate = page({ kind: 'gallery' }, { gallery: galleryHost([]) });
+    expect(await screen.findByRole('tab', { name: 'Assets', selected: true })).toBeTruthy();
+    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Images']);
+    fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
   });
 });
 

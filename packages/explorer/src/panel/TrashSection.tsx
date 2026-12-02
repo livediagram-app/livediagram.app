@@ -1,6 +1,6 @@
 'use client';
 
-// The editor panel's Trash: one space's (one-explorer.md "A space's Library"), the last tab of that space's Library in
+// The editor panel's Trash: one space's (one-explorer.md "A space's tabs"), the last tab of that space's Library in
 // the pane. My Work's and a team's are the index's lists; Offline's is what the app's own Trash holds in this browser.
 
 import { useMemo, useState } from 'react';
