@@ -71,6 +71,8 @@ import {
 } from './mermaid-sequence';
 import { layoutSequence } from './sequence-layout';
 import { graphTooLargeError } from './graph-limits';
+import { turnedLayout } from './graph-turn';
+import { endStatesOf, onOuterRow } from './graph-sink';
 import { isBoxed, type BoxedElement, type Element } from './index';
 
 // Labels are capped in graph-label-cap.ts; both kept exported from here for every importer.
@@ -190,8 +192,33 @@ const DEFAULT_LINES: Record<GraphStyle, ArrowStyle> = {
 export function layoutGraph(
   input: GraphInput,
   // `footHeadings` lays each group's heading band at its foot (the c4 style's boundaries, graph-c4.ts).
-  options: { makeEdgeId?: () => string; wholeLabels?: boolean; footHeadings?: boolean } = {},
+  // `keepDirection` draws the direction asked even when the other crosses clearly fewer lines (graph-turn.ts): a
+  // comparison of directions must see each as asked.
+  options: LayoutGraphOptions & { keepDirection?: boolean } = {},
 ): Element[] {
+  const { keepDirection, ...rest } = options;
+  // Each drawing names its arrows alike: the ids the first drew, replayed for the turned one.
+  const named: string[] = [];
+  const replay = (): LayoutGraphOptions => {
+    if (!rest.makeEdgeId) return rest;
+    const next = rest.makeEdgeId;
+    let i = 0;
+    return { ...rest, makeEdgeId: () => (named[i++] ??= next()) };
+  };
+  const laid = layoutGraphAs(input, replay());
+  // A C4 level keeps its direction (its boundaries' headings sit at their foot), as does a person's own paste.
+  const keep = keepDirection || rest.footHeadings || rest.wholeLabels;
+  const turn = keep ? null : (g: GraphInput) => layoutGraphAs(g, replay());
+  return turnedLayout(input, laid, turn);
+}
+
+type LayoutGraphOptions = {
+  makeEdgeId?: () => string;
+  wholeLabels?: boolean;
+  footHeadings?: boolean;
+};
+
+function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[] {
   const { makeEdgeId, wholeLabels, footHeadings } = options;
   // A sequence diagram: lifelines and messages in order (sequence-layout.ts), from Mermaid or the graph itself.
   if (input.style === 'sequence') {
@@ -349,11 +376,14 @@ export function layoutGraph(
       direction || isFlowchart(g.nodes) || g.nodes.length > AUTO_DIRECTION_MAX_NODES
         ? [flowDir]
         : ['TB', 'LR'];
+    const ends = !g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES ? endStatesOf(g) : [];
     const candidates: {
       elements: Element[];
       returns: FoldReturn[];
       dir: LayoutDirection;
       tiers?: boolean;
+      // An end state moved to the outer row (graph-sink.ts): kept only where it crosses fewer lines.
+      sink?: boolean;
     }[] = [];
     for (const dir of dirs) {
       const plain = shapedFlow(dir);
@@ -364,6 +394,14 @@ export function layoutGraph(
         const folded = wrapToScreen(flowLayout(dir, true), dir);
         if (!samePlaces(folded.elements, plain.elements)) candidates.push({ ...folded, dir });
       }
+    }
+    // A small state machine's many-input end states on the outer row too, the way the flow fits best (graph-sink.ts).
+    if (ends.length) {
+      const dir = candidates.reduce((a, b) =>
+        layoutScore(b.elements) > layoutScore(a.elements) ? b : a,
+      ).dir;
+      const spine = straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir);
+      candidates.push({ ...wrapToScreen(onOuterRow(spine, ends, dir), dir), dir, sink: true });
     }
     // Tiers run down the page unless the caller turned the flow across.
     if (!footHeadings && !isFlowchart(g.nodes)) {
@@ -386,19 +424,23 @@ export function layoutGraph(
     // Only the flows whose straight-line score (layoutScore) comes near the best flow's are drawn: routing is most of
     // the cost, and one far behind before routing does not catch up. The tiers, already sifted above, always are.
     const pre = candidates.map((c) => layoutScore(c.elements));
-    const top = Math.max(...pre.filter((_, i) => !candidates[i]!.tiers));
+    const top = Math.max(...pre.filter((_, i) => !candidates[i]!.tiers && !candidates[i]!.sink));
     // With tiers to compare, only the best flow is drawn beside them: drawing is most of the cost.
     const hasTiers = candidates.some((c) => c.tiers);
     const draw = (c: (typeof candidates)[number]) => {
       const els = finish(c.elements, c.returns, c.dir);
       const crossings = candidates.length > 1 ? drawnCrossings(els) : 0;
-      return { els, crossings, dir: c.dir, tiers: c.tiers };
+      return { els, crossings, dir: c.dir, tiers: c.tiers, sink: c.sink };
     };
     const kept = candidates.filter(
       (c, i) => c.tiers || pre[i]! >= top * (hasTiers ? 1 : DRAW_NEAR),
     );
     // The flows first (the tiers are judged against their crossings), then each tiers option in turn.
-    const flows = kept.filter((c) => !c.tiers).map(draw);
+    // An end state on the outer row is drawn only when the flows as placed cross at all: it can win only by crossing
+    // fewer (it comes last among the flows, as among the candidates).
+    const flows = kept.filter((c) => !c.tiers && !c.sink).map(draw);
+    const fewestAsPlaced = Math.min(...flows.map((d) => d.crossings));
+    if (fewestAsPlaced > 0) flows.push(...kept.filter((c) => c.sink).map(draw));
     const fewest = Math.min(...flows.map((d) => d.crossings));
     let best: Element[] | null = null;
     let bestScore = -1;
@@ -406,6 +448,7 @@ export function layoutGraph(
     let bestAt = -1;
     const beats = (s: number, at: number) => s > bestScore || (s === bestScore && at < bestAt);
     const judge = (d: ReturnType<typeof draw>, at: number) => {
+      if (d.sink && d.crossings >= fewestAsPlaced) return;
       const s =
         drawnScore(elementsFit(withHeaderAndKey(d.els, header)), d.crossings) *
         (d.tiers && d.crossings <= fewest ? TIERS_PREFERENCE : 1);

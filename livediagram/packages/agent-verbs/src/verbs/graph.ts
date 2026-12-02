@@ -3,7 +3,7 @@
 // prints one line of measures each. Nothing reaches the api.
 
 import { z } from 'zod';
-import { graphFromMermaid, type GraphInput } from '@livediagram/document';
+import { graphFromMermaid, graphTurnNote, type GraphInput } from '@livediagram/document';
 import {
   compareGraphLayouts,
   type LintLogger,
@@ -47,7 +47,10 @@ export function graphLint(
   const graph = graphOfSource(text, named);
   if (compare === undefined) {
     const { report } = lintGraph(graph, { log: lintLog });
-    return { text: formatLintReport(report), errors: report.counts.error };
+    // A direction turned because the other crosses clearly fewer lines (graph-turn.ts) heads the lint.
+    const turn = graphTurnNote(graph);
+    const text = formatLintReport(report);
+    return { text: turn ? `Note: ${turn}\n${text}` : text, errors: report.counts.error };
   }
   const dims = parseCompareDimensions(compare);
   if ('error' in dims) throw refuse(dims.error, 'livediagram graph lint --help');

@@ -4,6 +4,7 @@
 import type { LintCode, LintReport, LintSeverity } from '@livediagram/api-schema';
 import {
   conciseGraph,
+  graphTurnedTo,
   layoutGraph,
   type Element,
   type GraphInput,
@@ -96,14 +97,21 @@ export function graphEdgeIds(input: GraphInput): () => string {
 }
 
 // A graph or Mermaid source, laid out as `create_document` lays it out, then linted.
+// `keepDirection` lints the direction asked even where create_document would turn it (graph-turn.ts): a comparison
+// of directions judges each as asked. The flow judged is the one drawn.
 export function lintGraph(
   input: GraphInput,
-  options: { log?: LintLogger } = {},
+  options: { log?: LintLogger; keepDirection?: boolean } = {},
 ): { report: LintReport; elements: Element[] } {
-  const elements = layoutGraph(input, { makeEdgeId: graphEdgeIds(conciseGraph(input)) });
+  const { keepDirection, ...lintOptions } = options;
+  const elements = layoutGraph(input, {
+    makeEdgeId: graphEdgeIds(conciseGraph(input)),
+    ...(keepDirection ? { keepDirection } : {}),
+  });
+  const flow = (keepDirection ? undefined : graphTurnedTo(input)) ?? input.direction;
   const report = lintTab(
     { elements },
-    { source: 'graph', ...(input.direction ? { flow: input.direction } : {}), ...options },
+    { source: 'graph', ...(flow ? { flow } : {}), ...lintOptions },
   );
   return { report, elements };
 }

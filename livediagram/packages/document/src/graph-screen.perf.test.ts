@@ -79,6 +79,13 @@ describe('screen fit and tiers cost', () => {
     60_000,
   );
 
+  // A direction the caller gave is drawn the other way too while the graph is small (graph-turn.ts TURN_MAX_NODES):
+  // two whole layouts. Measured 2026-12-02 under load: the 12-node system asked across in 344 ms against 166 ms
+  // drawn only as asked; at 16 nodes the two would take 435 ms, so the limit is 12.
+  it('lays out a 12-node system asked across, and drawn down too, in under 400 ms of CPU', () => {
+    expect(fastest({ ...system(12, 16, 2), direction: 'right' })).toBeLessThan(cpuBudgetMs(400));
+  }, 60_000);
+
   it('lays out a 150-node, 250-edge system all three ways in under a second of CPU', () => {
     expect(fastest(system(150, 250, 0))).toBeLessThan(cpuBudgetMs(1000));
   }, 60_000);

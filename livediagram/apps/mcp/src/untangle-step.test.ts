@@ -93,6 +93,38 @@ describe('create_document untangles on tidy', () => {
   });
 });
 
+// Seven services that cross at least three times as many lines drawn down as across (graph-turn.ts).
+const turning = (): GraphInput => ({
+  direction: 'down',
+  nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+  edges: '0>1 1>2 2>3 2>4 4>5 2>6 6>5 1>6 3>5 4>3 3>2 1>2 6>2'.split(' ').map((pair) => {
+    const [from, to] = pair.split('>');
+    return { from: `n${from}`, to: `n${to}` };
+  }),
+});
+const TURNED =
+  /^Tab "(Stack|Flow)": drawn right, not down as asked: down crossed \d+ lines, right crosses \d+\.$/;
+
+describe('a direction turned is said back', () => {
+  it('create_document says a graph was drawn the other way', async () => {
+    const { call } = toolsHarness();
+    const answer = await call('create_document', {
+      name: 'Turn',
+      tabs: [{ name: 'Stack', graph: turning() }],
+    });
+    expect((answer.structuredContent.notes as string[]).filter((n) => TURNED.test(n))).toHaveLength(
+      1,
+    );
+  });
+
+  it('a replace with tidy says it too, the untangle having drawn it; without, nothing is drawn here', () => {
+    expect(untangleStep(turning(), null, {}, 'Flow').notes).toEqual([]);
+    const tidied = untangleStep(turning(), null, { tidy: true }, 'Flow');
+    expect(tidied.notes).toHaveLength(1);
+    expect(tidied.notes[0]).toMatch(TURNED);
+  });
+});
+
 describe('add_tab and update_document untangle the graph they send on tidy', () => {
   it('add_tab sends the graph as given, and the untangled one with tidy', async () => {
     const { call, changesets } = toolsHarness();
