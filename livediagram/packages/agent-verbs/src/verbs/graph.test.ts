@@ -56,6 +56,23 @@ describe('graphLint', () => {
     expect(graphLintVerb.text!(out)).toEqual([out.text]);
   });
 
+  it('heads the lint with a note when the graph is drawn the other way than asked', () => {
+    // Seven services that cross at least three times as many lines drawn down as across (graph-turn.ts).
+    const turning = JSON.stringify({
+      direction: 'down',
+      nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+      edges: '0>1 1>2 2>3 2>4 4>5 2>6 6>5 1>6 3>5 4>3 3>2 1>2 6>2'.split(' ').map((pair) => {
+        const [from, to] = pair.split('>');
+        return { from: `n${from}`, to: `n${to}` };
+      }),
+    });
+    const [note, summary] = graphLint(turning, 't.json', undefined, () => {}).text.split('\n');
+    expect(note).toMatch(
+      /^Note: drawn right, not down as asked: down crossed \d+ lines, right crosses \d+\.$/,
+    );
+    expect(summary).toMatch(/^\d+ crossings · /);
+  });
+
   it('compares layout variants, and refuses a dimension it does not know', () => {
     const out = graphLint(arch, 'a.json', 'direction', () => {});
     expect(out.text.split('\n')[0]).toMatch(/^variant/);

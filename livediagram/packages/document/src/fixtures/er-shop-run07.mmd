@@ -1,0 +1,71 @@
+erDiagram
+  USERS ||--o{ ADDRESSES : has
+  USERS ||--o{ ORDERS : places
+  USERS ||--o{ REVIEWS : writes
+  ADDRESSES ||--o{ ORDERS : ships_to
+  CATEGORIES ||--o{ PRODUCTS : contains
+  CATEGORIES |o--o{ CATEGORIES : parent_of
+  PRODUCTS ||--o{ ORDER_ITEMS : sold_as
+  PRODUCTS ||--o{ REVIEWS : receives
+  ORDERS ||--|{ ORDER_ITEMS : contains
+  ORDERS ||--o{ PAYMENTS : paid_by
+  USERS {
+    int id PK
+    string email UK
+    string password_hash
+    string name
+    datetime created_at
+  }
+  ADDRESSES {
+    int id PK
+    int user_id FK
+    string street
+    string city
+    string postal_code
+    string country
+    boolean is_default
+  }
+  CATEGORIES {
+    int id PK
+    int parent_id FK
+    string name
+  }
+  PRODUCTS {
+    int id PK
+    int category_id FK
+    string sku UK
+    string name
+    decimal price
+    int stock
+  }
+  ORDERS {
+    int id PK
+    int user_id FK
+    int shipping_address_id FK
+    string status
+    decimal total
+    datetime placed_at
+  }
+  ORDER_ITEMS {
+    int id PK
+    int order_id FK
+    int product_id FK
+    int quantity
+    decimal unit_price
+  }
+  PAYMENTS {
+    int id PK
+    int order_id FK
+    string method
+    decimal amount
+    string status
+    datetime paid_at
+  }
+  REVIEWS {
+    int id PK
+    int user_id FK
+    int product_id FK
+    int rating
+    string comment
+    datetime created_at
+  }

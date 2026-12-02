@@ -54,8 +54,10 @@ describe('a Mermaid import', () => {
     expect(byId(els, 'B').x).toBeLessThan(kitchen.x);
   });
 
-  it('keeps a long label whole, where an agent gets a heading', () => {
-    const long = 'Validate the order against the stock levels held by the warehouse service';
+  it('keeps a long label whole, where an agent gets it shortened only past the cap', () => {
+    const long = 'Validate the order against the stock levels held by the warehouse service. '
+      .repeat(3)
+      .trim();
     const text = `flowchart TD\n  A[${long}] --> B[Ship]`;
     const label = (els: Element[]) => byId(els, 'A').label ?? '';
     expect(label(imported(text))).toBe(long);

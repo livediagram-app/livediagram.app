@@ -226,7 +226,7 @@
   {
     "name": "create_document",
     "title": "Create a document",
-    "description": "Create a new document: a diagram (flowchart, architecture, org chart, mind map, sequence, ER), a whiteboard or a workshop. Each tab takes a \"graph\" (nodes and edges, laid out in the template look: sizes, elbows, side exits, loops round the outside, title and key), \"mermaid\", raw \"elements\" (the format in brief on the \"tabs\" argument below) or a \"template\". Pass one tab, or several to build a multi-tab document in one call (an overview plus detail tabs). A tab may pass \"template\" (a kind from list_templates) instead of elements to start from a hand-tuned scaffold. The server validates, lays out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), files it at the root of the user's My Work (or in their default folder for what that document is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab.",
+    "description": "Create a new document: a diagram (flowchart, architecture, org chart, mind map, sequence, ER), a whiteboard or a workshop. Each tab takes a \"graph\" (nodes and edges, laid out in the template look: sizes, elbows, side exits, loops round the outside, title and key), \"mermaid\", raw \"elements\" (the format in brief on the \"tabs\" argument below) or a \"template\". Pass one tab, or several to build a multi-tab document in one call (an overview plus detail tabs). A tab may pass \"template\" (a kind from list_templates) instead of elements to start from a hand-tuned scaffold. The server validates, lays out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), files it at the root of the user's My Work (or in their default folder for what that document is made as, when they have set one), and returns the link, the folder, and an inline PNG of the first tab. Left out, its look (\"style\") is picked to fit the diagram.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -259,7 +259,7 @@
                       "properties": {
                         "id": { "type": "string", "description": "Unique id the edges reference." },
                         "label": {
-                          "description": "The heading in the box, at most 40 characters. A longer label is shortened at a word boundary and its full text is kept in the node's note. The box is sized to fit the label.",
+                          "description": "The box's text, kept whole (it wraps; over 200 characters it is shortened into the note). Put detail in \"note\".",
                           "type": "string"
                         },
                         "shape": {
@@ -335,7 +335,7 @@
                         "from": { "type": "string", "description": "Source node or group id." },
                         "to": { "type": "string", "description": "Target node or group id." },
                         "label": {
-                          "description": "Optional text on the arrow, at most 40 characters (a sequence message stays whole).",
+                          "description": "Optional text on the arrow, kept whole and wrapped on its line; over 200 characters it is shortened (a sequence message stays whole).",
                           "type": "string"
                         },
                         "line": {
@@ -354,7 +354,7 @@
                     "description": "Directed connections between ids, at most 1000. An edge to an unknown id is dropped."
                   },
                   "groups": {
-                    "description": "Named clusters (e.g. \"Frontend\", \"Backend\"): each is drawn as a frame around its members and laid out as one block.",
+                    "description": "Named clusters (e.g. \"Frontend\", \"Backend\"): each is drawn as a frame around its members and laid out as one block. Groups nest up to 3 deep (a VPC holding availability zones holding subnets): list a group among another's members, or set its \"group\". A node sits in one group, its innermost.",
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -368,9 +368,13 @@
                           "type": "string"
                         },
                         "members": {
-                          "description": "The node ids inside this group (or set \"group\" on each node).",
+                          "description": "The node ids inside this group (or set \"group\" on each node), and the ids of groups nested in it.",
                           "type": "array",
                           "items": { "type": "string" }
+                        },
+                        "group": {
+                          "description": "Id of the group this group sits in; the same as listing it in that group's members.",
+                          "type": "string"
                         }
                       },
                       "required": ["id"]
@@ -382,7 +386,7 @@
                     "enum": ["down", "right"]
                   },
                   "style": {
-                    "description": "Layout: \"flow\" (layered, the default; the layout for processes and systems: a decision’s side exit sits level beside it and a loop back runs round the outside), \"tree\" (a tidy hierarchy, the layout for org charts), \"mindmap\" (radial around the first node), \"lanes\" (a swimlane diagram: each group a lane, the flow left to right across them) or \"cycle\" (a ring in node order, clockwise from the top; a node with no edge sits at its centre) or \"storm\" (an event-storming board: each node a workshop note of its esKind, one column per domain event in the order the edges imply, each kind on its own lane, no arrows; a new tab becomes an event-storming board) or \"sequence\" (a sequence diagram: the nodes the participants, a node shaped actor a stick figure; the edges the messages in order, a dashed edge a reply; Mermaid sequenceDiagram text says more: activations, notes, alt/loop fragments) or \"c4\" (a level of the C4 model: System Context, Container or Component, laid out as flow, top down; each node a C4 card by its c4Kind with its tech and description, each group a C4 boundary (a system opened into containers, or a container into components), a key of the kinds used; an edge label reads as what flows and how, \"Places orders · HTTPS\"). With groups the layout is flow unless it is lanes or c4.",
+                    "description": "Layout: \"flow\" (layered, the default: processes, systems), \"tree\" (a hierarchy, org charts), \"mindmap\" (radial), \"lanes\" (each group a swimlane), \"cycle\" (a ring in node order), \"storm\" (an event-storming board of esKind notes), \"sequence\" (participants and messages in order) or \"c4\" (a C4 level: c4Kind cards, groups as boundaries, edge labels \"what · how\"). With groups the layout is flow unless lanes or c4. Each is described in livediagram://schema/elements.",
                     "type": "string",
                     "enum": ["flow", "tree", "mindmap", "lanes", "cycle", "storm", "sequence", "c4"]
                   },
@@ -402,7 +406,7 @@
                     "maxLength": 300
                   },
                   "key": {
-                    "description": "A key beside the diagram: one miniature per shape kind it uses with what that shape means. true names them by default (a flowchart’s Start or end, Step, Decision...; else Component, Data store, Hub or bus, External system...); an object names them yourself by shape ({\"hexagon\": \"Event bus\", \"cylinder\": \"Database\"}), the rest by default. Style \"c4\" draws its key unless key is false, one row per C4 kind used, renamed by kind ({\"external\": \"Third party\"}).",
+                    "description": "A key beside the diagram, one row per shape kind used: true names them by default; an object names them by shape ({\"cylinder\": \"Database\"}). Style \"c4\" draws one unless false, renamed by kind ({\"external\": \"Third party\"}).",
                     "anyOf": [
                       { "type": "boolean" },
                       {
@@ -448,13 +452,25 @@
           "enum": ["auto", "preserve"]
         },
         "theme": {
-          "description": "Preset theme id that paints the whole diagram + canvas. One of: brand, slate, forest, sunset, lavender, mono, ocean, sky, midnight, cream, rose, sand, olive, indigo, pine, steel, mocha, plum, abyss, espresso, teal, rainbow, pastel, tropical, uml, sparkle, spring, pumpkin, yuletide, frost, evergreen. Omit per-element colours and let the theme own them. Defaults to \"brand\".",
+          "description": "Preset theme id that paints the whole diagram + canvas. One of: brand, slate, forest, sunset, lavender, mono, ocean, sky, midnight, cream, rose, sand, olive, indigo, pine, steel, mocha, plum, abyss, espresso, teal, rainbow, pastel, tropical, uml, sparkle, spring, pumpkin, yuletide, frost, evergreen. Omit per-element colours and let the theme own them. Left out, the server picks one.",
           "type": "string"
         },
         "finish": {
-          "description": "How the tab is drawn (docs/specs/008-canvas/finish.md): \"flexible\" (the default), \"professional\" (crisp corners, thin lines, no shadows), \"sketch\" (hand-drawn pencil lines, hatched fills, a handwriting font) or \"marker\" (bold felt-tip lines, coloured-in fills, marker lettering). An element can carry its own \"finish\" too.",
+          "description": "How the tab is drawn: professional (crisp: system, data, business), flexible (soft corners), sketch (pencil by hand: drafts) or marker (felt-tip: workshops, brainstorms). Left out, the server picks one.",
           "type": "string",
           "enum": ["flexible", "professional", "sketch", "marker"]
+        },
+        "font": {
+          "description": "Typeface: inter, poppins, nunito, oswald, space-grotesk, lora, abril-fatface, roboto-slab, roboto-mono, caveat, permanent-marker. Left out, the server picks one.",
+          "type": "string"
+        },
+        "style": {
+          "description": "A whole look (theme, finish, font) by kind of diagram: architecture, uml, data-model, business, process, product, teaching, mind-map, workshop, draft, playful, nature, everyday, or \"auto\". Parts named beside it win; left out, the server picks one.",
+          "type": "string"
+        },
+        "tidy": {
+          "description": "Untangle crossing arrows: every layout direction and line style is tried (raw elements: the server’s layout) and the one crossing least kept.",
+          "type": "boolean"
         },
         "markUsed": {
           "description": "Whether this document joins the user's Most Used and Recent on Home (their most used and recent documents) at once. Default true. Pass false when making many documents in one go, so a batch never pushes the user's own work out of reach.",
@@ -512,7 +528,7 @@
                 "properties": {
                   "id": { "type": "string", "description": "Unique id the edges reference." },
                   "label": {
-                    "description": "The heading in the box, at most 40 characters. A longer label is shortened at a word boundary and its full text is kept in the node's note. The box is sized to fit the label.",
+                    "description": "The box's text, kept whole (it wraps; over 200 characters it is shortened into the note). Put detail in \"note\".",
                     "type": "string"
                   },
                   "shape": {
@@ -581,7 +597,7 @@
                   "from": { "type": "string", "description": "Source node or group id." },
                   "to": { "type": "string", "description": "Target node or group id." },
                   "label": {
-                    "description": "Optional text on the arrow, at most 40 characters (a sequence message stays whole).",
+                    "description": "Optional text on the arrow, kept whole and wrapped on its line; over 200 characters it is shortened (a sequence message stays whole).",
                     "type": "string"
                   },
                   "line": {
@@ -600,7 +616,7 @@
               "description": "Directed connections between ids, at most 1000. An edge to an unknown id is dropped."
             },
             "groups": {
-              "description": "Named clusters (e.g. \"Frontend\", \"Backend\"): each is drawn as a frame around its members and laid out as one block.",
+              "description": "Named clusters (e.g. \"Frontend\", \"Backend\"): each is drawn as a frame around its members and laid out as one block. Groups nest up to 3 deep (a VPC holding availability zones holding subnets): list a group among another's members, or set its \"group\". A node sits in one group, its innermost.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -614,9 +630,13 @@
                     "type": "string"
                   },
                   "members": {
-                    "description": "The node ids inside this group (or set \"group\" on each node).",
+                    "description": "The node ids inside this group (or set \"group\" on each node), and the ids of groups nested in it.",
                     "type": "array",
                     "items": { "type": "string" }
+                  },
+                  "group": {
+                    "description": "Id of the group this group sits in; the same as listing it in that group's members.",
+                    "type": "string"
                   }
                 },
                 "required": ["id"]
@@ -628,7 +648,7 @@
               "enum": ["down", "right"]
             },
             "style": {
-              "description": "Layout: \"flow\" (layered, the default; the layout for processes and systems: a decision’s side exit sits level beside it and a loop back runs round the outside), \"tree\" (a tidy hierarchy, the layout for org charts), \"mindmap\" (radial around the first node), \"lanes\" (a swimlane diagram: each group a lane, the flow left to right across them) or \"cycle\" (a ring in node order, clockwise from the top; a node with no edge sits at its centre) or \"storm\" (an event-storming board: each node a workshop note of its esKind, one column per domain event in the order the edges imply, each kind on its own lane, no arrows; a new tab becomes an event-storming board) or \"sequence\" (a sequence diagram: the nodes the participants, a node shaped actor a stick figure; the edges the messages in order, a dashed edge a reply; Mermaid sequenceDiagram text says more: activations, notes, alt/loop fragments) or \"c4\" (a level of the C4 model: System Context, Container or Component, laid out as flow, top down; each node a C4 card by its c4Kind with its tech and description, each group a C4 boundary (a system opened into containers, or a container into components), a key of the kinds used; an edge label reads as what flows and how, \"Places orders · HTTPS\"). With groups the layout is flow unless it is lanes or c4.",
+              "description": "Layout: \"flow\" (layered, the default: processes, systems), \"tree\" (a hierarchy, org charts), \"mindmap\" (radial), \"lanes\" (each group a swimlane), \"cycle\" (a ring in node order), \"storm\" (an event-storming board of esKind notes), \"sequence\" (participants and messages in order) or \"c4\" (a C4 level: c4Kind cards, groups as boundaries, edge labels \"what · how\"). With groups the layout is flow unless lanes or c4. Each is described in livediagram://schema/elements.",
               "type": "string",
               "enum": ["flow", "tree", "mindmap", "lanes", "cycle", "storm", "sequence", "c4"]
             },
@@ -648,7 +668,7 @@
               "maxLength": 300
             },
             "key": {
-              "description": "A key beside the diagram: one miniature per shape kind it uses with what that shape means. true names them by default (a flowchart’s Start or end, Step, Decision...; else Component, Data store, Hub or bus, External system...); an object names them yourself by shape ({\"hexagon\": \"Event bus\", \"cylinder\": \"Database\"}), the rest by default. Style \"c4\" draws its key unless key is false, one row per C4 kind used, renamed by kind ({\"external\": \"Third party\"}).",
+              "description": "A key beside the diagram, one row per shape kind used: true names them by default; an object names them by shape ({\"cylinder\": \"Database\"}). Style \"c4\" draws one unless false, renamed by kind ({\"external\": \"Third party\"}).",
               "anyOf": [
                 { "type": "boolean" },
                 {
@@ -684,13 +704,25 @@
           "enum": ["auto", "preserve"]
         },
         "theme": {
-          "description": "Preset theme id that paints the whole diagram + canvas. One of: brand, slate, forest, sunset, lavender, mono, ocean, sky, midnight, cream, rose, sand, olive, indigo, pine, steel, mocha, plum, abyss, espresso, teal, rainbow, pastel, tropical, uml, sparkle, spring, pumpkin, yuletide, frost, evergreen. Omit per-element colours and let the theme own them. Defaults to \"brand\".",
+          "description": "Preset theme id that paints the whole diagram + canvas. One of: brand, slate, forest, sunset, lavender, mono, ocean, sky, midnight, cream, rose, sand, olive, indigo, pine, steel, mocha, plum, abyss, espresso, teal, rainbow, pastel, tropical, uml, sparkle, spring, pumpkin, yuletide, frost, evergreen. Omit per-element colours and let the theme own them. Left out, the server picks one.",
           "type": "string"
         },
         "finish": {
-          "description": "How the tab is drawn (docs/specs/008-canvas/finish.md): \"flexible\" (the default), \"professional\" (crisp corners, thin lines, no shadows), \"sketch\" (hand-drawn pencil lines, hatched fills, a handwriting font) or \"marker\" (bold felt-tip lines, coloured-in fills, marker lettering). An element can carry its own \"finish\" too.",
+          "description": "How the tab is drawn: professional (crisp: system, data, business), flexible (soft corners), sketch (pencil by hand: drafts) or marker (felt-tip: workshops, brainstorms). Left out, the server picks one.",
           "type": "string",
           "enum": ["flexible", "professional", "sketch", "marker"]
+        },
+        "font": {
+          "description": "Typeface: inter, poppins, nunito, oswald, space-grotesk, lora, abril-fatface, roboto-slab, roboto-mono, caveat, permanent-marker. Left out, the server picks one.",
+          "type": "string"
+        },
+        "style": {
+          "description": "A whole look (theme, finish, font) by kind of diagram: architecture, uml, data-model, business, process, product, teaching, mind-map, workshop, draft, playful, nature, everyday, or \"auto\". Parts named beside it win; left out, the server picks one.",
+          "type": "string"
+        },
+        "tidy": {
+          "description": "Untangle crossing arrows: every layout direction and line style is tried (raw elements: the server’s layout) and the one crossing least kept.",
+          "type": "boolean"
         }
       },
       "required": ["documentId", "name"],
@@ -701,7 +733,7 @@
   {
     "name": "update_document",
     "title": "Update a document",
-    "description": "Edit an existing tab. mode \"replace\" swaps the whole tab’s elements (validated + auto-laid-out) and paints every element in the tab’s theme, its own colours replaced (a sticky keeps its own); mode \"ops\" keeps the colours it is given, and applies an ordered list of add/update/remove against existing elements (by id, or the ref read_document prints) and PRESERVES positions (no auto-layout), or takes \"edits\": edit operations as text (insert between, wrap in a frame, connect, layout a selection, place beside another element), the form each lint finding’s fix is written in. On an event-storming tab, event-storming notes you add or move land on the board’s horizontal lanes (240px apart, lane 0 centred at y=100). The theme, finish and font are changed with style_document. Returns an inline PNG.",
+    "description": "Edit an existing tab. mode \"replace\" swaps the whole tab’s elements (validated + auto-laid-out) and paints every element in the tab’s theme, its own colours replaced (a sticky keeps its own); mode \"ops\" keeps the colours it is given, and applies an ordered list of add/update/remove against existing elements (by id, or the ref read_document prints) and PRESERVES positions (no auto-layout), or takes \"edits\": edit operations as text (insert between, wrap in a frame, connect, layout a selection, place beside another element), the form each lint finding’s fix is written in. On an event-storming tab, event-storming notes you add or move land on the board’s horizontal lanes (240px apart, lane 0 centred at y=100). To fix or improve a tab, prefer \"edits\" or \"ops\": they keep the rest as it is. \"replace\" rebuilds it, keeping its theme, finish and font and each matched element’s icon and text style. Restyle with style_document. Returns an inline PNG.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -734,7 +766,7 @@
                 "properties": {
                   "id": { "type": "string", "description": "Unique id the edges reference." },
                   "label": {
-                    "description": "The heading in the box, at most 40 characters. A longer label is shortened at a word boundary and its full text is kept in the node's note. The box is sized to fit the label.",
+                    "description": "The box's text, kept whole (it wraps; over 200 characters it is shortened into the note). Put detail in \"note\".",
                     "type": "string"
                   },
                   "shape": {
@@ -803,7 +835,7 @@
                   "from": { "type": "string", "description": "Source node or group id." },
                   "to": { "type": "string", "description": "Target node or group id." },
                   "label": {
-                    "description": "Optional text on the arrow, at most 40 characters (a sequence message stays whole).",
+                    "description": "Optional text on the arrow, kept whole and wrapped on its line; over 200 characters it is shortened (a sequence message stays whole).",
                     "type": "string"
                   },
                   "line": {
@@ -822,7 +854,7 @@
               "description": "Directed connections between ids, at most 1000. An edge to an unknown id is dropped."
             },
             "groups": {
-              "description": "Named clusters (e.g. \"Frontend\", \"Backend\"): each is drawn as a frame around its members and laid out as one block.",
+              "description": "Named clusters (e.g. \"Frontend\", \"Backend\"): each is drawn as a frame around its members and laid out as one block. Groups nest up to 3 deep (a VPC holding availability zones holding subnets): list a group among another's members, or set its \"group\". A node sits in one group, its innermost.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -836,9 +868,13 @@
                     "type": "string"
                   },
                   "members": {
-                    "description": "The node ids inside this group (or set \"group\" on each node).",
+                    "description": "The node ids inside this group (or set \"group\" on each node), and the ids of groups nested in it.",
                     "type": "array",
                     "items": { "type": "string" }
+                  },
+                  "group": {
+                    "description": "Id of the group this group sits in; the same as listing it in that group's members.",
+                    "type": "string"
                   }
                 },
                 "required": ["id"]
@@ -850,7 +886,7 @@
               "enum": ["down", "right"]
             },
             "style": {
-              "description": "Layout: \"flow\" (layered, the default; the layout for processes and systems: a decision’s side exit sits level beside it and a loop back runs round the outside), \"tree\" (a tidy hierarchy, the layout for org charts), \"mindmap\" (radial around the first node), \"lanes\" (a swimlane diagram: each group a lane, the flow left to right across them) or \"cycle\" (a ring in node order, clockwise from the top; a node with no edge sits at its centre) or \"storm\" (an event-storming board: each node a workshop note of its esKind, one column per domain event in the order the edges imply, each kind on its own lane, no arrows; a new tab becomes an event-storming board) or \"sequence\" (a sequence diagram: the nodes the participants, a node shaped actor a stick figure; the edges the messages in order, a dashed edge a reply; Mermaid sequenceDiagram text says more: activations, notes, alt/loop fragments) or \"c4\" (a level of the C4 model: System Context, Container or Component, laid out as flow, top down; each node a C4 card by its c4Kind with its tech and description, each group a C4 boundary (a system opened into containers, or a container into components), a key of the kinds used; an edge label reads as what flows and how, \"Places orders · HTTPS\"). With groups the layout is flow unless it is lanes or c4.",
+              "description": "Layout: \"flow\" (layered, the default: processes, systems), \"tree\" (a hierarchy, org charts), \"mindmap\" (radial), \"lanes\" (each group a swimlane), \"cycle\" (a ring in node order), \"storm\" (an event-storming board of esKind notes), \"sequence\" (participants and messages in order) or \"c4\" (a C4 level: c4Kind cards, groups as boundaries, edge labels \"what · how\"). With groups the layout is flow unless lanes or c4. Each is described in livediagram://schema/elements.",
               "type": "string",
               "enum": ["flow", "tree", "mindmap", "lanes", "cycle", "storm", "sequence", "c4"]
             },
@@ -870,7 +906,7 @@
               "maxLength": 300
             },
             "key": {
-              "description": "A key beside the diagram: one miniature per shape kind it uses with what that shape means. true names them by default (a flowchart’s Start or end, Step, Decision...; else Component, Data store, Hub or bus, External system...); an object names them yourself by shape ({\"hexagon\": \"Event bus\", \"cylinder\": \"Database\"}), the rest by default. Style \"c4\" draws its key unless key is false, one row per C4 kind used, renamed by kind ({\"external\": \"Third party\"}).",
+              "description": "A key beside the diagram, one row per shape kind used: true names them by default; an object names them by shape ({\"cylinder\": \"Database\"}). Style \"c4\" draws one unless false, renamed by kind ({\"external\": \"Third party\"}).",
               "anyOf": [
                 { "type": "boolean" },
                 {
@@ -888,7 +924,7 @@
           "type": "string"
         },
         "elements": {
-          "description": "Replace mode: the full new element list. An array of element objects. Each element: { \"id\": a unique string, \"type\", \"x\", \"y\", \"width\", \"height\", and optional \"label\" }. type \"shape\" is a NODE (a labelled box) and also needs \"shape\", one of square, circle, diamond, cylinder, parallelogram, hexagon, document, page, mind-node, lane, entity, banner, callout, card, badge, step, pointer-note, diagram-key, stack, sequence, boundary, layer-stack, pyramid, cycle, hub, onion, chevrons, stat-row, process, site-header, mode-button, session-button, reveal, picker, reaction-pad, comment-pin, action-card, done-check, estimate, temperature, idea-box, qa-board, agenda, decision, roll-call, quiz, stadium, actor, final-state, cloud, triangle, trapezoid, star, speech-bubble, frame, browser, monitor, laptop, phone, tablet, foldable, smartwatch, progress-bar, progress-ring, timeline-rail, rating, pie-chart, bar-chart, line-chart, code-block, checklist, legend, sankey, focus-button, icon, sticker. The default box is \"square\" (there is NO \"rectangle\"); use \"diamond\" for a decision, \"cylinder\" for a datastore, \"stadium\" for start/end. type \"text\" is BARE text with no box; use it only for a title, caption, or legend, never for a node; it is centred in its box, so a left-aligned heading or caption sets \"textAlignX\": \"left\". type \"freehand\" is a HAND-DRAWN stroke: give \"points\" as canvas coordinates, [[x, y], ...] in drawing order (the box is taken from them), with \"closed\" true to close and fill the shape, and \"penColour\" (ink, grey, blue, red, orange, yellow, green, teal, violet, pink). A hand-drawn board starts from the \"whiteboard\" template, a tab in Draw mode: underline a heading, ring a word or draw a doodle with a few strokes, a point every 10 to 20 px along a curve; an arrow between boxes stays a pinned \"arrow\", which a \"sketch\" finish draws by hand and which stays attached. Any box may carry \"rotation\" in degrees, a small tilt (-4 to 4) reading as placed by hand. type \"arrow\" needs \"from\" and \"to\" endpoints, each either { \"kind\": \"pinned\", \"elementId\", \"anchor\" } (anchors: n, nne, ne, ene, e, ese, se, sse, s, ssw, sw, wsw, w, wnw, nw, nnw; preferred, so arrows track their shapes) or { \"kind\": \"free\", \"x\", \"y\" }; an arrow may carry a \"label\". The theme owns fill, stroke, and text colour on every element except a sticky. Any element may carry \"finish\" (\"flexible\", \"professional\", \"sketch\" or \"marker\") to be drawn differently from its tab. Style fields: \"textSize\" (sm, md, lg, scale), \"textAlignX\" (left, center, right), \"textAlignY\" (top, middle, bottom), \"iconPosition\" (left, right, above, below), \"arrowStyle\" (straight, angled, curved), \"arrowEnds\" (to, from, both, none), \"arrowheadShape\", \"arrowheadStartShape\", \"strokeStyle\" (solid, dashed, dotted, long-dash, dash-dot, dash-dot-dot), \"borderRadius\" (none, sm, md, lg, full), \"accentEdge\" (left, top, bottom), \"cardMedia\" (badge, tile, initial), \"chipLook\" (solid, ink, outline, tinted, quiet), \"attachAt\", \"boundaryStyle\" (tab, inset, c4), \"bpmn\", \"pyramidVariant\" (pyramid, inverted, funnel), \"stackDirection\" (row, column, grid), \"stackAlign\" (start, center, end), \"mindLook\" (person), \"sequenceAnim\" (play), \"iconWeight\" (thin, regular, bold), \"font\"; \"textBold\", \"textItalic\" (true/false), \"colorPreset\" (a look from the theme), \"iconId\" (an id from search_icons). Kinds that carry content, by their main fields: type \"sticky\" (\"label\" its text; it keeps its own \"fillColor\" and \"textColor\"); type \"image\" (\"imageId\" from list_images, \"objectFit\" contain or cover, \"alt\"); \"esKind\" on a sticky makes it an event-storming note; type \"table\" (\"cells\" rows of strings, \"headerRow\", \"headerColumn\", \"zebra\"); shape \"code-block\" (\"code\", \"codeLanguage\", \"codeTheme\"); shape \"entity\" (\"label\" its title, \"entityFields\" [{ \"name\", \"type\"?, \"key\"? }]); shape \"lane\" (a swimlane, \"label\" its title); \"bpmn\" on a circle, square or diamond (a BPMN event, task or gateway); shape \"bar-chart\" and \"pie-chart\" (each its data in \"pieSlices\" [{ \"label\", \"value\" }]) and \"line-chart\" (\"lineCategories\", \"lineSeries\" [{ \"name\", \"values\" }]), with \"chartVariant\", \"chartValues\", \"chartLegend\", \"chartAxis\"; shape \"sankey\" (\"sankeyFlows\" [{ \"from\", \"to\", \"value\" }] by node name); shape \"card\" (\"pageTitle\", \"pageSubtitle\", \"label\" the body, \"tags\"); shape \"badge\" / \"step\" (\"label\", with \"attachedTo\" and \"attachAt\" to sit on a node); shape \"layer-stack\", \"pyramid\", \"cycle\", \"hub\", \"onion\", \"chevrons\" or \"timeline-rail\" (\"conceptRows\" [{ \"label\", \"note\"? }], drawn as one element); shape \"pointer-note\" (\"pointerTip\" or \"attachedTo\"); shape \"stack\" (lines up the elements inside it); shape \"boundary\" (a titled container, \"boundaryStyle\"); shape \"diagram-key\" (\"keyMeanings\"); shape \"sequence\" (\"sequenceParticipants\", \"sequenceMessages\"); \"session-button\" (\"session\"), \"agenda\" (\"agendaItems\"), \"checklist\" (\"checklistItems\"), a stat row (\"stats\"), \"sticker\" (\"stickerId\"). Every option of these kinds, and the values of the style fields named without them, are in the schema resource livediagram://schema/elements. A field a kind does not have, or a value off its list, is refused naming what it takes.",
+          "description": "Replace mode: the full new element list; one matching an old one by id or label keeps its icon and text style. An array of element objects. Each element: { \"id\": a unique string, \"type\", \"x\", \"y\", \"width\", \"height\", and optional \"label\" }. type \"shape\" is a NODE (a labelled box) and also needs \"shape\", one of square, circle, diamond, cylinder, parallelogram, hexagon, document, page, mind-node, lane, entity, banner, callout, card, badge, step, pointer-note, diagram-key, stack, sequence, boundary, layer-stack, pyramid, cycle, hub, onion, chevrons, stat-row, process, site-header, mode-button, session-button, reveal, picker, reaction-pad, comment-pin, action-card, done-check, estimate, temperature, idea-box, qa-board, agenda, decision, roll-call, quiz, stadium, actor, final-state, cloud, triangle, trapezoid, star, speech-bubble, frame, browser, monitor, laptop, phone, tablet, foldable, smartwatch, progress-bar, progress-ring, timeline-rail, rating, pie-chart, bar-chart, line-chart, code-block, checklist, legend, sankey, focus-button, icon, sticker. The default box is \"square\" (there is NO \"rectangle\"); use \"diamond\" for a decision, \"cylinder\" for a datastore, \"stadium\" for start/end. type \"text\" is BARE text with no box; use it only for a title, caption, or legend, never for a node; it is centred in its box, so a left-aligned heading or caption sets \"textAlignX\": \"left\". type \"freehand\" is a HAND-DRAWN stroke: give \"points\" as canvas coordinates, [[x, y], ...] in drawing order (the box is taken from them), with \"closed\" true to close and fill the shape, and \"penColour\" (ink, grey, blue, red, orange, yellow, green, teal, violet, pink). A hand-drawn board starts from the \"whiteboard\" template, a tab in Draw mode: underline a heading, ring a word or draw a doodle with a few strokes, a point every 10 to 20 px along a curve; an arrow between boxes stays a pinned \"arrow\", which a \"sketch\" finish draws by hand and which stays attached. Any box may carry \"rotation\" in degrees, a small tilt (-4 to 4) reading as placed by hand. type \"arrow\" needs \"from\" and \"to\" endpoints, each either { \"kind\": \"pinned\", \"elementId\", \"anchor\" } (anchors: n, nne, ne, ene, e, ese, se, sse, s, ssw, sw, wsw, w, wnw, nw, nnw; preferred, so arrows track their shapes) or { \"kind\": \"free\", \"x\", \"y\" }; an arrow may carry a \"label\". The theme owns fill, stroke, and text colour on every element except a sticky. Any element may carry \"finish\" (\"flexible\", \"professional\", \"sketch\" or \"marker\") to be drawn differently from its tab. Style fields: \"textSize\" (sm, md, lg, scale), \"textAlignX\" (left, center, right), \"textAlignY\" (top, middle, bottom), \"iconPosition\" (left, right, above, below), \"arrowStyle\" (straight, angled, curved), \"arrowEnds\" (to, from, both, none), \"arrowheadShape\", \"arrowheadStartShape\", \"strokeStyle\" (solid, dashed, dotted, long-dash, dash-dot, dash-dot-dot), \"borderRadius\" (none, sm, md, lg, full), \"accentEdge\" (left, top, bottom), \"cardMedia\" (badge, tile, initial), \"chipLook\" (solid, ink, outline, tinted, quiet), \"attachAt\", \"boundaryStyle\" (tab, inset, c4), \"bpmn\", \"pyramidVariant\" (pyramid, inverted, funnel), \"stackDirection\" (row, column, grid), \"stackAlign\" (start, center, end), \"mindLook\" (person), \"sequenceAnim\" (play), \"iconWeight\" (thin, regular, bold), \"font\"; \"textBold\", \"textItalic\" (true/false), \"colorPreset\" (a look from the theme), \"iconId\" (an id from search_icons). Kinds that carry content, by their main fields: type \"sticky\" (\"label\" its text; it keeps its own \"fillColor\" and \"textColor\"); type \"image\" (\"imageId\" from list_images, \"objectFit\" contain or cover, \"alt\"); \"esKind\" on a sticky makes it an event-storming note; type \"table\" (\"cells\" rows of strings, \"headerRow\", \"headerColumn\", \"zebra\"); shape \"code-block\" (\"code\", \"codeLanguage\", \"codeTheme\"); shape \"entity\" (\"label\" its title, \"entityFields\" [{ \"name\", \"type\"?, \"key\"? }]); shape \"lane\" (a swimlane, \"label\" its title); \"bpmn\" on a circle, square or diamond (a BPMN event, task or gateway); shape \"bar-chart\" and \"pie-chart\" (each its data in \"pieSlices\" [{ \"label\", \"value\" }]) and \"line-chart\" (\"lineCategories\", \"lineSeries\" [{ \"name\", \"values\" }]), with \"chartVariant\", \"chartValues\", \"chartLegend\", \"chartAxis\"; shape \"sankey\" (\"sankeyFlows\" [{ \"from\", \"to\", \"value\" }] by node name); shape \"card\" (\"pageTitle\", \"pageSubtitle\", \"label\" the body, \"tags\"); shape \"badge\" / \"step\" (\"label\", with \"attachedTo\" and \"attachAt\" to sit on a node); shape \"layer-stack\", \"pyramid\", \"cycle\", \"hub\", \"onion\", \"chevrons\" or \"timeline-rail\" (\"conceptRows\" [{ \"label\", \"note\"? }], drawn as one element); shape \"pointer-note\" (\"pointerTip\" or \"attachedTo\"); shape \"stack\" (lines up the elements inside it); shape \"boundary\" (a titled container, \"boundaryStyle\"); shape \"diagram-key\" (\"keyMeanings\"); shape \"sequence\" (\"sequenceParticipants\", \"sequenceMessages\"); \"session-button\" (\"session\"), \"agenda\" (\"agendaItems\"), \"checklist\" (\"checklistItems\"), a stat row (\"stats\"), \"sticker\" (\"stickerId\"). Every option of these kinds, and the values of the style fields named without them, are in the schema resource livediagram://schema/elements. A field a kind does not have, or a value off its list, is refused naming what it takes.",
           "type": "array",
           "items": {
             "type": "object",
@@ -900,6 +936,10 @@
           "description": "How to position elements. \"preserve\" keeps the exact x/y you give — use it for a deliberate shape (a cycle as a ring, a tree, a grid). \"auto\" arranges a clean directed graph for you. Omit to auto-detect: a real arrangement is kept; nodes left piled at one point get laid out. Supporting text is always kept in place either way.",
           "type": "string",
           "enum": ["auto", "preserve"]
+        },
+        "tidy": {
+          "description": "Untangle crossing arrows: every layout direction and line style is tried (raw elements: the server’s layout) and the one crossing least kept.",
+          "type": "boolean"
         },
         "ops": {
           "description": "ops mode: ordered add / update / remove against existing elements, by id or ref.",
@@ -952,7 +992,7 @@
   {
     "name": "style_document",
     "title": "Restyle a tab",
-    "description": "Change a tab’s theme, finish or font, or every tab’s without tabId, as the editor’s Tab Style does: a theme recolours what is on the old theme’s colours and keeps colours set by hand. Each tab is one changeset, shown live and undoable.",
+    "description": "Change a tab’s theme, finish or font (or all three with \"style\", a whole look by kind of diagram), or every tab’s without tabId, as the editor’s Tab Style does: a theme recolours what is on the old theme’s colours and keeps colours set by hand. Each tab is one changeset, shown live and undoable.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -969,12 +1009,16 @@
           "type": "string"
         },
         "finish": {
-          "description": "How the tab is drawn (docs/specs/008-canvas/finish.md): \"flexible\" (the default), \"professional\" (crisp corners, thin lines, no shadows), \"sketch\" (hand-drawn pencil lines, hatched fills, a handwriting font) or \"marker\" (bold felt-tip lines, coloured-in fills, marker lettering). An element can carry its own \"finish\" too.",
+          "description": "How the tab is drawn: professional (crisp: system, data, business), flexible (soft corners), sketch (pencil by hand: drafts) or marker (felt-tip: workshops, brainstorms). Left out, the server picks one.",
           "type": "string",
           "enum": ["flexible", "professional", "sketch", "marker"]
         },
         "font": {
-          "description": "The tab's typeface, one of: inter, poppins, nunito, oswald, space-grotesk, lora, abril-fatface, roboto-slab, roboto-mono, caveat, permanent-marker.",
+          "description": "The tab's typeface, one of: inter, poppins, nunito, oswald, space-grotesk, lora, abril-fatface, roboto-slab, roboto-mono, caveat, permanent-marker, or \"default\" to clear it.",
+          "type": "string"
+        },
+        "style": {
+          "description": "A whole look (theme, finish, font) by kind of diagram: architecture, uml, data-model, business, process, product, teaching, mind-map, workshop, draft, playful, nature, everyday, or \"auto\". Parts named beside it win; left out, the server picks one.",
           "type": "string"
         }
       },

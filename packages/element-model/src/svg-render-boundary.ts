@@ -3,6 +3,7 @@
 
 import { BOUNDARY_TINT, boundaryLayout, boundaryStyleOf } from './boundary';
 import { colorWash } from '@liveworkspace/model-core/color-wash';
+import { labelFontPx } from '@liveworkspace/model-core/label-font';
 import { labelOn } from './readable-colour';
 import type { BoxedElement } from './element';
 import { borderOf } from './svg-render-border';
@@ -24,11 +25,17 @@ export function svgBoundary(
 ): string {
   const style = boundaryStyleOf(el);
   const art = style !== 'c4' && el.iconId ? o.resolveIconArt?.(el.iconId) : undefined;
+  // The title at the label's own size and weight, as the canvas face sets it (BoundaryFace: labelFontPx(textSize),
+  // bold unless set regular); a fixed bold 14 px drew an `md` heading small in a tab sized for it on the canvas.
+  const titlePx = labelFontPx(el.textSize);
+  const bold = el.textBold !== false;
   const l = boundaryLayout(el.width, el.height, {
     style,
     icon: !!art,
     titleChars: o.label.length,
     meta: !!el.pageSubtitle,
+    // No DOM to measure in: boundaryLayout's own generous reckoning (0.66 em a character), at the title's size.
+    titleWidth: o.label.length * titlePx * 0.66 + 4,
   });
   let out = '';
   if (!el.fillColor) {
@@ -40,9 +47,9 @@ export function svgBoundary(
     out += `<rect x="${r2(el.x + l.tab.x)}" y="${r2(el.y + l.tab.y)}" width="${r2(l.tab.width)}" height="${r2(l.tab.height)}" rx="6" fill="${xmlEscape(o.stroke)}"/>`;
   if (art && l.icon) out += glyph(el, art, l.icon, l.tab ? onTab : o.stroke);
   const titleColour = l.tab ? onTab : style === 'inset' ? o.stroke : o.labelColor;
-  out += webLine(el, o.label, l.title, l.titlePx, titleColour, {
+  out += webLine(el, o.label, l.title, titlePx, titleColour, {
     align: 'start',
-    bold: true,
+    bold,
     fontFamily: o.fontFamily,
   });
   if (l.meta && el.pageSubtitle) {

@@ -1,5 +1,6 @@
 // `label-collision` (warning): an arrow's label plate overlaps a box, the arrow's own ends included (LN8), another
-// arrow's label, or another arrow's line crossing it (a label struck through, which a reader cannot read).
+// arrow's label, or another arrow's line crossing it (a label struck through, which a reader cannot read); or an actor's
+// name written over its own figure (actor-name.ts).
 
 import {
   buildElementGrid,
@@ -15,6 +16,7 @@ import { boxBounds, isBackdrop, isLintBox } from '../boxes';
 import { LINT_LABEL_RUN_PAD, LINT_OVERLAP_TOLERANCE_PX } from '../constants';
 import { padded, refOf } from '../context';
 import { fixes } from '../fixes';
+import { actorNameOnFigure } from './actor-name';
 import type { Check } from './types';
 
 // Overlap deeper than the tolerance on both axes.
@@ -105,7 +107,9 @@ const cellOf = (id: string, r: Rect): BoxedElement => ({
   height: r.height,
 });
 
-export const labelCollision: Check = (ctx) => {
+export const labelCollision: Check = (ctx) => [...arrowLabels(ctx), ...actorNameOnFigure(ctx)];
+
+const arrowLabels: Check = (ctx) => {
   // A box a label can land on: never a backdrop (a panel wholly holding a group, as every quadrant and band of a
   // matrix does), which a label sits on by design, as an arrow crosses it (arrow-behind-box).
   const blocks = (el: Element): el is BoxedElement =>

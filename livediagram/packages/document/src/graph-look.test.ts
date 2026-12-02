@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { layoutGraph, type GraphInput } from './graph-input';
 import { labelBoxSize } from './graph-authoring';
+import { drawnCrossings } from './graph-crossings';
 import { routeLoops, segmentHitsBox, sideStepEdges, withTones, type Routes } from './graph-look';
+import { applyRoutes } from './graph-look-routes';
+import { edgeKey } from '@liveworkspace/element-model/auto-layout';
 import type { ArrowElement, BoxedElement, Element } from './index';
 
 // The graph look (docs/specs/015-api/mcp-server.md §4.7 "The graph look").
@@ -179,7 +182,7 @@ describe('the spine and loops', () => {
 });
 
 describe('tones', () => {
-  it('makes a flowchart start strong, its end and decisions soft, a node tone overriding', () => {
+  it('makes a flowchart start and end one strong look, decisions soft, a node tone overriding', () => {
     const els = withTones(
       lay(checkout),
       checkout.nodes.map((nd) => (nd.id === 'err' ? { ...nd, tone: 'muted' as const } : nd)),
@@ -187,7 +190,7 @@ describe('tones', () => {
     );
     const preset = (id: string) => (box(els, id) as { colorPreset?: string }).colorPreset;
     expect(preset('cart')).toBe('bold');
-    expect(preset('done')).toBe('soft');
+    expect(preset('done')).toBe('bold');
     expect(preset('signed')).toBe('soft');
     expect(preset('err')).toBe('outline');
     expect(preset('pay')).toBeUndefined();
@@ -899,6 +902,97 @@ describe('frames as walls', () => {
   });
 });
 
+describe('frames are not walls between groups', () => {
+  const box = (id: string, x: number, y: number, extra: object = {}): Element => ({
+    id,
+    type: 'shape',
+    shape: 'square',
+    x,
+    y,
+    width: 200,
+    height: 60,
+    ...extra,
+  });
+  const line = (id: string, from: string, to: string): Element => ({
+    id,
+    type: 'arrow',
+    from: { kind: 'pinned', elementId: from, anchor: 's' },
+    to: { kind: 'pinned', elementId: to, anchor: 'n' },
+    arrowStyle: 'angled',
+  });
+
+  it('leaves a line between members of two groups straight through a third group it passes', () => {
+    // a (group A) over b (group B), group G between them, its one member clear of the line.
+    const els = [
+      box('A', -20, -20, { shape: 'frame', width: 240, height: 100 }),
+      box('a', 0, 0),
+      box('G', -60, 150, { shape: 'frame', width: 420, height: 160 }),
+      box('m', 140, 200),
+      box('B', -20, 400, { shape: 'frame', width: 240, height: 100 }),
+      box('b', 0, 420),
+      line('x', 'a', 'b'),
+    ];
+    const routes: Routes = new Map();
+    routeLoops(els, 'TB', new Set(), routes);
+    // Not a loop at all: it keeps its straight line down through G's border.
+    expect(routes.has('x')).toBe(false);
+  });
+
+  it('still routes round a group a line from an ungrouped node would cross', () => {
+    const els = [
+      box('a', 0, 0),
+      box('G', -60, 150, { shape: 'frame', width: 420, height: 160 }),
+      box('m', 140, 200),
+      box('B', -20, 400, { shape: 'frame', width: 240, height: 100 }),
+      box('b', 0, 420),
+      line('x', 'a', 'b'),
+    ];
+    const routes: Routes = new Map();
+    routeLoops(els, 'TB', new Set(), routes);
+    expect(routes.has('x')).toBe(true);
+  });
+});
+
+describe('routing loops twice', () => {
+  it('routes a loop again once every other is drawn, round a line it was routed across', () => {
+    // L2 (shorter) is routed first, before L0 exists, and takes the way L0 then has to cross; routed again, it goes
+    // round. Found by a search over small random layouts.
+    const b = (id: string, x: number, y: number): Element => ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x,
+      y,
+      width: 200,
+      height: 60,
+    });
+    const a = (id: string, from: string, to: string, fa: string, ta: string): Element =>
+      ({
+        id,
+        type: 'arrow',
+        from: { kind: 'pinned', elementId: from, anchor: fa },
+        to: { kind: 'pinned', elementId: to, anchor: ta },
+        arrowStyle: 'angled',
+      }) as Element;
+    const els = [
+      b('n0', 0, 0),
+      b('n1', 600, 80),
+      b('n2', 600, 150),
+      b('n3', 300, 230),
+      b('n4', 300, 300),
+      a('f0', 'n0', 'n1', 's', 'n'),
+      a('f1', 'n1', 'n2', 's', 'n'),
+      a('f2', 'n2', 'n3', 's', 'n'),
+      a('f3', 'n3', 'n4', 's', 'n'),
+      a('L0', 'n0', 'n4', 'e', 'e'),
+      a('L2', 'n4', 'n1', 'e', 'e'),
+    ];
+    const routes: Routes = new Map();
+    const next = routeLoops(els, 'TB', new Set(), routes);
+    expect(drawnCrossings(applyRoutes(next, routes))).toBe(0);
+  });
+});
+
 describe('routing against lines already routed', () => {
   it('prices sharing against a routed line where it is drawn, not the elbow it still carries', () => {
     const box = (id: string, y: number): Element => ({
@@ -928,5 +1022,40 @@ describe('routing against lines already routed', () => {
     const loop = routes.get('L');
     expect(loop?.kind).toBe('path');
     if (loop?.kind === 'path') for (const c of loop.corners) expect(c.x).not.toBe(218);
+  });
+});
+
+describe('side steps a fold parted', () => {
+  const sq = (id: string, x: number, y: number): Element => ({
+    id,
+    type: 'shape',
+    shape: 'square',
+    x,
+    y,
+    width: 200,
+    height: 60,
+  });
+  // A side step drawn straight down through a box now standing between it and its decision.
+  const els = (): Element[] => [
+    sq('d', 0, 0),
+    sq('m', 0, 200),
+    sq('s', 0, 400),
+    {
+      id: 'x',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'd', anchor: 's' },
+      to: { kind: 'pinned', elementId: 's', anchor: 'n' },
+      arrowStyle: 'angled',
+    },
+  ];
+
+  it('goes round the box it now crosses when it is level only while clear, and is left alone otherwise', () => {
+    const flat = new Set([edgeKey('d', 's')]);
+    const left: Routes = new Map();
+    routeLoops(els(), 'TB', flat, left);
+    expect(left.has('x')).toBe(false);
+    const routed: Routes = new Map();
+    routeLoops(els(), 'TB', flat, routed, undefined, flat);
+    expect(routed.has('x')).toBe(true);
   });
 });

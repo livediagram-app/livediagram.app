@@ -1,0 +1,156 @@
+{
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "x": 130,
+      "y": 10,
+      "width": 600,
+      "height": 40,
+      "label": "Cats, Dogs & Rabbits as Pets",
+      "textSize": "lg",
+      "textBold": true
+    },
+    {
+      "id": "c1",
+      "type": "shape",
+      "shape": "circle",
+      "x": 100,
+      "y": 70,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "c2",
+      "type": "shape",
+      "shape": "circle",
+      "x": 360,
+      "y": 70,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "c3",
+      "type": "shape",
+      "shape": "circle",
+      "x": 230,
+      "y": 290,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "id": "h1",
+      "type": "text",
+      "x": 110,
+      "y": 110,
+      "width": 150,
+      "height": 30,
+      "label": "CATS",
+      "textBold": true
+    },
+    {
+      "id": "h2",
+      "type": "text",
+      "x": 600,
+      "y": 110,
+      "width": 150,
+      "height": 30,
+      "label": "DOGS",
+      "textBold": true
+    },
+    {
+      "id": "h3",
+      "type": "text",
+      "x": 355,
+      "y": 625,
+      "width": 150,
+      "height": 30,
+      "label": "RABBITS",
+      "textBold": true
+    },
+    {
+      "id": "t1",
+      "type": "text",
+      "x": 115,
+      "y": 180,
+      "width": 150,
+      "height": 100,
+      "label": "Independent\nUse a litter box\nSelf-grooming"
+    },
+    {
+      "id": "t2",
+      "type": "text",
+      "x": 595,
+      "y": 180,
+      "width": 150,
+      "height": 100,
+      "label": "Loyal & trainable\nNeed daily walks\nLove fetch"
+    },
+    {
+      "id": "t3",
+      "type": "text",
+      "x": 355,
+      "y": 540,
+      "width": 150,
+      "height": 90,
+      "label": "Quiet\nEat hay & greens\nNeed chew toys"
+    },
+    {
+      "id": "t12",
+      "type": "text",
+      "x": 375,
+      "y": 120,
+      "width": 110,
+      "height": 90,
+      "label": "Purr / bark\nvocal\nBig vet bills",
+      "textSize": "sm"
+    },
+    {
+      "id": "t13",
+      "type": "text",
+      "x": 235,
+      "y": 370,
+      "width": 110,
+      "height": 90,
+      "label": "Litter\ntrainable\nCrepuscular",
+      "textSize": "sm"
+    },
+    {
+      "id": "t23",
+      "type": "text",
+      "x": 515,
+      "y": 370,
+      "width": 110,
+      "height": 90,
+      "label": "Social\nherd/pack\nanimals",
+      "textSize": "sm"
+    },
+    {
+      "id": "t123",
+      "type": "text",
+      "x": 375,
+      "y": 290,
+      "width": 110,
+      "height": 80,
+      "label": "Affectionate\nCute\nNeed vet care",
+      "textSize": "sm"
+    }
+  ],
+  "ops": [
+    {
+      "op": "update",
+      "elementId": "c1",
+      "element": { "fillColor": "#ff6b6b", "fillOpacity": 0.3, "opacity": 0.35 }
+    },
+    {
+      "op": "update",
+      "elementId": "c2",
+      "element": { "fillColor": "#4dabf7", "fillOpacity": 0.3, "opacity": 0.35 }
+    },
+    {
+      "op": "update",
+      "elementId": "c3",
+      "element": { "fillColor": "#51cf66", "fillOpacity": 0.3, "opacity": 0.35 }
+    }
+  ]
+}

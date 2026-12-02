@@ -19,6 +19,8 @@ export type LintReportOf<C extends string> = {
     crossings: number | null;
     behind: number;
     overlaps: number;
+    // Arrows drawn on top of each other (a product that checks for them).
+    edgeOverlaps?: number;
     extent: { width: number; height: number } | null;
     arrows: number;
     boxes: number;

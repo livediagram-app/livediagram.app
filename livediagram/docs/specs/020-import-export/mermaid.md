@@ -101,10 +101,11 @@ only the sweep direction differs).
   A subgraph opened again by the same id carries on the first one (one frame, the members of both). A node written
   out with a subgraph's id (`a[Real node]` beside `subgraph a`) keeps the id, so edges naming it reach the node, and
   the frame takes a fresh one (`a_subgraph`): neither is lost under the other's element id.
-  Nested subgraphs fold into their top-level ancestor (frames import one
-  level deep); through the MCP the reply says so (`notes`: "2 nested subgraphs folded into their outer group:
-  groups draw one level deep"), and the editor's import report does too, rather than dropping the nesting silently. An edge naming a folded subgraph's id
-  points at the frame it folded into, rather than a stray box of the id (a node written out under that id stays a
+  Nested subgraphs import as nested frames, up to three deep (`GROUP_NEST_MAX`): each frame inside its parent's, as
+  graph input's nested groups ([MCP server](../015-api/mcp-server.md) §4.7 `groups`). A subgraph deeper than that
+  folds into its third-level ancestor; through the MCP the reply says so (`notes`: "1 subgraph nested deeper than
+  3 folded into its outer group"), and the editor's import report does too, rather than dropping the nesting
+  silently. An edge naming a folded subgraph's id points at the frame it folded into, rather than a stray box of the id (a node written out under that id stays a
   node, as does the box when the outer subgraph holds nothing else). On export, each frame becomes a `subgraph` block containing
   the boxed nodes whose centre sits inside it (a node inside several frames
   belongs to the smallest).
@@ -151,8 +152,8 @@ LR` line sets the layout direction (TB default).
   round the dot, one element), as UML draws them (one of each per diagram, matching Mermaid's semantics).
 - **Transitions**: `A --> B` with an optional `: label`.
 - **Composite states**: `state Name { … }` becomes a cluster → frame, same
-  as a flowchart subgraph; nested composites fold into their top-level
-  ancestor. Transitions may reference a composite's id (pins to the frame); one naming a folded composite points at
+  as a flowchart subgraph; nested composites nest as frames up to three deep, deeper ones fold into their
+  third-level ancestor. Transitions may reference a composite's id (pins to the frame); one naming a folded composite points at
   the frame it folded into, rather than a stray box of the id (a state written out under that id stays a state, and
   so does the box when the outer composite holds nothing else, since no frame is drawn). Flowcharts share the rule
   (`foldedEdgeEnds` in `mermaid-shared.ts`).
@@ -230,7 +231,8 @@ a `sequenceDiagram` and draws it the way the sequence diagram template does.
   as wide as the longest name needs up to 480 px (a longer name wraps in its box, so two heads never overprint), the
   pitch wide enough for the longest message label in one gap (up to 520 px), as a message keeps its label in its
   first gap; messages a row each, edge to edge of the activation bars, labels above their line, wrapped to the gap
-  and lifted by however many lines they take so no plate cuts its own line; a self-call loops out of the bar and back
+  and lifted by however many lines they take so no plate cuts its own line, the row moved down by each line past
+  the first so a wrapped label never climbs onto the note or message above it; a self-call loops out of the bar and back
   into its nested one; a note is a sticky over or beside its participants, as tall as its text needs (one line, 48
   px) with the text centred; a fragment is a frame across the lifelines its messages and notes involve (every
   lifeline when they involve none), wide enough to hold its notes whole and every fragment nested in it a step

@@ -1,0 +1,291 @@
+{
+  "graph": {
+    "title": "Ride-sharing platform",
+    "groups": [
+      {
+        "id": "clients",
+        "label": "Clients"
+      },
+      {
+        "id": "edge",
+        "label": "Edge"
+      },
+      {
+        "id": "core",
+        "label": "Core services"
+      },
+      {
+        "id": "data",
+        "label": "Data stores"
+      },
+      {
+        "id": "stream",
+        "label": "Streaming"
+      },
+      {
+        "id": "ext",
+        "label": "Third parties"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "rider",
+        "label": "Rider app",
+        "group": "clients",
+        "shape": "actor"
+      },
+      {
+        "id": "driver",
+        "label": "Driver app",
+        "group": "clients",
+        "shape": "actor"
+      },
+      {
+        "id": "admin",
+        "label": "Ops console",
+        "group": "clients"
+      },
+      {
+        "id": "lb",
+        "label": "Load balancer",
+        "group": "edge"
+      },
+      {
+        "id": "gw",
+        "label": "API gateway",
+        "group": "edge",
+        "shape": "hexagon"
+      },
+      {
+        "id": "auth",
+        "label": "Auth",
+        "group": "edge"
+      },
+      {
+        "id": "trip",
+        "label": "Trip service",
+        "group": "core"
+      },
+      {
+        "id": "match",
+        "label": "Matching service",
+        "group": "core"
+      },
+      {
+        "id": "price",
+        "label": "Pricing service",
+        "group": "core"
+      },
+      {
+        "id": "loc",
+        "label": "Location service",
+        "group": "core"
+      },
+      {
+        "id": "pay",
+        "label": "Payment service",
+        "group": "core"
+      },
+      {
+        "id": "notif",
+        "label": "Notification service",
+        "group": "core"
+      },
+      {
+        "id": "rate",
+        "label": "Rating service",
+        "group": "core"
+      },
+      {
+        "id": "tripdb",
+        "label": "Trips DB",
+        "group": "data",
+        "shape": "cylinder"
+      },
+      {
+        "id": "geo",
+        "label": "Geo index (Redis)",
+        "group": "data",
+        "shape": "cylinder"
+      },
+      {
+        "id": "paydb",
+        "label": "Payments DB",
+        "group": "data",
+        "shape": "cylinder"
+      },
+      {
+        "id": "userdb",
+        "label": "Users DB",
+        "group": "data",
+        "shape": "cylinder"
+      },
+      {
+        "id": "ratedb",
+        "label": "Ratings DB",
+        "group": "data",
+        "shape": "cylinder"
+      },
+      {
+        "id": "kafka",
+        "label": "Kafka",
+        "group": "stream",
+        "shape": "hexagon"
+      },
+      {
+        "id": "flink",
+        "label": "Surge pricing jobs",
+        "group": "stream"
+      },
+      {
+        "id": "stripe",
+        "label": "Stripe",
+        "group": "ext",
+        "shape": "cloud"
+      },
+      {
+        "id": "maps",
+        "label": "Maps API",
+        "group": "ext",
+        "shape": "cloud"
+      },
+      {
+        "id": "sms",
+        "label": "SMS provider",
+        "group": "ext",
+        "shape": "cloud"
+      },
+      {
+        "id": "apns",
+        "label": "Push (APNs/FCM)",
+        "group": "ext",
+        "shape": "cloud"
+      },
+      {
+        "id": "fraud",
+        "label": "Fraud scoring",
+        "group": "ext",
+        "shape": "cloud"
+      }
+    ],
+    "edges": [
+      {
+        "from": "rider",
+        "to": "lb"
+      },
+      {
+        "from": "driver",
+        "to": "lb"
+      },
+      {
+        "from": "admin",
+        "to": "lb"
+      },
+      {
+        "from": "lb",
+        "to": "gw"
+      },
+      {
+        "from": "gw",
+        "to": "auth",
+        "label": "verify token"
+      },
+      {
+        "from": "auth",
+        "to": "userdb"
+      },
+      {
+        "from": "gw",
+        "to": "trip"
+      },
+      {
+        "from": "gw",
+        "to": "loc"
+      },
+      {
+        "from": "gw",
+        "to": "rate"
+      },
+      {
+        "from": "gw",
+        "to": "price"
+      },
+      {
+        "from": "trip",
+        "to": "match",
+        "label": "find driver"
+      },
+      {
+        "from": "trip",
+        "to": "tripdb"
+      },
+      {
+        "from": "trip",
+        "to": "pay",
+        "label": "charge"
+      },
+      {
+        "from": "match",
+        "to": "geo",
+        "label": "nearby"
+      },
+      {
+        "from": "loc",
+        "to": "geo",
+        "label": "update"
+      },
+      {
+        "from": "loc",
+        "to": "kafka",
+        "label": "location events"
+      },
+      {
+        "from": "trip",
+        "to": "kafka",
+        "label": "trip events"
+      },
+      {
+        "from": "kafka",
+        "to": "flink"
+      },
+      {
+        "from": "flink",
+        "to": "price",
+        "label": "surge"
+      },
+      {
+        "from": "price",
+        "to": "maps",
+        "label": "ETA"
+      },
+      {
+        "from": "pay",
+        "to": "paydb"
+      },
+      {
+        "from": "pay",
+        "to": "stripe"
+      },
+      {
+        "from": "pay",
+        "to": "fraud"
+      },
+      {
+        "from": "kafka",
+        "to": "notif"
+      },
+      {
+        "from": "notif",
+        "to": "sms"
+      },
+      {
+        "from": "notif",
+        "to": "apns"
+      },
+      {
+        "from": "rate",
+        "to": "ratedb"
+      }
+    ]
+  }
+}

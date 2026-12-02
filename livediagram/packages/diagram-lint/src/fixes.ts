@@ -37,6 +37,19 @@ export const fixes = {
         : 'layout type:shape',
       'graph lint --compare direction,groups,lines',
     ),
+  // A line style that parts the two lines, else a move across the shared run of the box at one's end.
+  edgeOverlap: (
+    s: LintSource,
+    restyle: { arrow: string; style: string } | null,
+    move: { box: string; by: { dx: number; dy: number } } | null,
+  ) =>
+    pick(
+      s,
+      restyle
+        ? `set ${restyle.arrow} line=${restyle.style}`
+        : `move ${move!.box} by=${move!.by.dx},${move!.by.dy}`,
+      'lines: curved, or another direction',
+    ),
   labelCollision: (s: LintSource, arrow: string, fits: number) =>
     pick(
       s,
@@ -50,15 +63,28 @@ export const fixes = {
       `set ${arrow} labelOffset={"t":${t},"offset":0}`,
       'shorten the edge label, or move one of the boxes',
     ),
+  // An actor's name moved under its figure, into the band the figure leaves for it.
+  actorName: (s: LintSource, a: string) =>
+    pick(
+      s,
+      `set ${a} textAlignY=bottom`,
+      "lay the graph out again: an actor's name goes under its figure",
+    ),
   labelOverflow: (s: LintSource, a: string, smaller: boolean) =>
     pick(
       s,
       smaller ? `set ${a} text=sm` : `set ${a} label="<text>" note="<text>"`,
       'shorten the label; detail goes in note',
     ),
+  // A word or a heading wider than its box: the box widened to hold it.
+  labelWordCut: (s: LintSource, a: string, width: number) =>
+    pick(s, `set ${a} width=${width}`, 'lay the graph out again; boxes size to their longest word'),
   // A card's title or subtitle cut short: the card widened to hold it.
   cardTextCut: (s: LintSource, a: string, width: number) =>
     pick(s, `set ${a} width=${width}`, 'shorten the title, or widen the card'),
+  // A card's body cut at its foot: the card grown to hold it.
+  cardBodyCut: (s: LintSource, a: string, height: number) =>
+    pick(s, `set ${a} height=${height}`, 'shorten the description, or lay the graph out again'),
   // Two texts over each other moved apart.
   textOverlap: (a: string, b: string) => `move ${b} below:${a}`,
   nodeIsolated: (s: LintSource, a: string) =>

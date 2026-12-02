@@ -36,7 +36,7 @@ export function landedOf(elements: readonly Element[]) {
 
 export const MERMAID_REPORT_SUBTITLE = "Here's how your Mermaid came across.";
 
-// A Mermaid import's report: the nested subgraphs that folded into their outer frame, and the lines it could not read
+// A Mermaid import's report: the subgraphs nested past three deep that folded into their outer frame, and the lines it could not read
 // (quoted by the parser's own `unreadMermaidLines`, the line the MCP's notes carry).
 export function mermaidImportOutcome(
   elements: readonly Element[],
@@ -51,7 +51,7 @@ export function mermaidImportOutcome(
       folded > 0
         ? [
             {
-              rule: 'Nested subgraphs folded into their outer group: groups draw one level deep',
+              rule: 'Subgraphs nested deeper than three folded into their outer group',
               count: folded,
             },
           ]

@@ -406,7 +406,7 @@ describe('tool output schemas', () => {
     });
   }
 
-  it('add_tab declares no field it never sends: only the tab folder and the graph notes are conditional', async () => {
+  it('add_tab declares no field it never sends: only the tab folder, the graph notes and the picked look are conditional', async () => {
     const client = await connectTestClient(api);
     await client.listTools();
     const result = await client.callTool({
@@ -418,7 +418,7 @@ describe('tool output schemas', () => {
     const declared = Object.keys(
       outputs.MCP_TOOL_VERBS.find((v) => v.mcp.tool === 'add_tab')!.mcpShapes.output,
     );
-    expect(declared.filter((k) => !sent.includes(k))).toEqual(['folder', 'notes']);
+    expect(declared.filter((k) => !sent.includes(k))).toEqual(['folder', 'notes', 'look']);
   });
 
   it('sends no structuredContent on an error result', async () => {

@@ -19,3 +19,10 @@ element argument. For a standard artefact that is not a node/edge graph (swot, r
 gantt, retrospective, ...) list_templates has hand-tuned scaffolds: pass its kind as
 "template" on create_document / add_tab, then fill in real labels with
 update_document. search_icons finds icon ids for "iconId" and a graph node's "icon".
+The look (theme, finish, font) is chosen to fit the content: "style" names a whole look by kind of diagram
+(architecture, uml, data-model, business, process, product, teaching, mind-map, workshop, draft, playful, nature); left out, the server picks one from the diagram
+(system, data and business diagrams Professional, workshops and brainstorms Marker or Sketch) and says which; anything
+named wins, and style_document changes it later. livediagram://guide/styles says when to use each theme, finish, font
+and look. A crossing warning on a write names the call that fixes it; "tidy" untangles a graph. Improving or tidying
+an existing tab is a targeted update_document edit ("ops" or "edits"), which keeps every element's icon and styling; a
+"replace" rebuilds the whole tab.

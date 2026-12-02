@@ -1,0 +1,132 @@
+{
+  "graph": {
+    "title": "Driver matching service",
+    "direction": "right",
+    "nodes": [
+      {
+        "id": "req",
+        "label": "Ride requested",
+        "shape": "stadium"
+      },
+      {
+        "id": "geo",
+        "label": "Geocode pickup"
+      },
+      {
+        "id": "near",
+        "label": "Find nearby drivers"
+      },
+      {
+        "id": "filter",
+        "label": "Filter by vehicle type"
+      },
+      {
+        "id": "rank",
+        "label": "Rank by ETA and rating"
+      },
+      {
+        "id": "offer",
+        "label": "Offer to best driver"
+      },
+      {
+        "id": "accept",
+        "label": "Driver accepts?",
+        "shape": "diamond"
+      },
+      {
+        "id": "lock",
+        "label": "Lock driver"
+      },
+      {
+        "id": "notify",
+        "label": "Notify rider"
+      },
+      {
+        "id": "track",
+        "label": "Start live tracking"
+      },
+      {
+        "id": "done",
+        "label": "Match confirmed",
+        "shape": "stadium"
+      },
+      {
+        "id": "next",
+        "label": "Offer to next driver"
+      },
+      {
+        "id": "none",
+        "label": "Drivers left?",
+        "shape": "diamond"
+      },
+      {
+        "id": "fail",
+        "label": "No driver found",
+        "shape": "stadium",
+        "tone": "muted"
+      }
+    ],
+    "edges": [
+      {
+        "from": "req",
+        "to": "geo"
+      },
+      {
+        "from": "geo",
+        "to": "near"
+      },
+      {
+        "from": "near",
+        "to": "filter"
+      },
+      {
+        "from": "filter",
+        "to": "rank"
+      },
+      {
+        "from": "rank",
+        "to": "offer"
+      },
+      {
+        "from": "offer",
+        "to": "accept"
+      },
+      {
+        "from": "accept",
+        "to": "lock",
+        "label": "yes"
+      },
+      {
+        "from": "lock",
+        "to": "notify"
+      },
+      {
+        "from": "notify",
+        "to": "track"
+      },
+      {
+        "from": "track",
+        "to": "done"
+      },
+      {
+        "from": "accept",
+        "to": "none",
+        "label": "no"
+      },
+      {
+        "from": "none",
+        "to": "next",
+        "label": "yes"
+      },
+      {
+        "from": "next",
+        "to": "accept"
+      },
+      {
+        "from": "none",
+        "to": "fail",
+        "label": "no"
+      }
+    ]
+  }
+}

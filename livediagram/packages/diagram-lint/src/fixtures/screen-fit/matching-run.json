@@ -1,0 +1,159 @@
+{
+  "graph": {
+    "title": "Matching Service: Zoom-In",
+    "subtitle": "From a ride request to a driver assignment, with timeouts and re-dispatch",
+    "direction": "right",
+    "style": "flow",
+    "key": true,
+    "groups": [
+      {
+        "id": "g_in",
+        "label": "Inputs",
+        "members": ["req", "loc", "state"]
+      },
+      {
+        "id": "g_core",
+        "label": "Matching Service",
+        "members": ["cand", "filter", "score", "rank", "dispatch", "timeout"]
+      },
+      {
+        "id": "g_out",
+        "label": "Outputs",
+        "members": ["assign", "tripsvc", "evt"]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "req",
+        "label": "Ride request (from Trip Service)"
+      },
+      {
+        "id": "loc",
+        "label": "Driver location stream",
+        "shape": "parallelogram"
+      },
+      {
+        "id": "state",
+        "label": "Driver availability (Redis)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "cand",
+        "label": "Candidate Search",
+        "note": "Geohash / H3 cell lookup, expanding ring radius"
+      },
+      {
+        "id": "filter",
+        "label": "Eligibility Filter",
+        "note": "Online, vehicle type, rating, no active trip"
+      },
+      {
+        "id": "score",
+        "label": "Scoring",
+        "note": "ETA via Maps Service, distance, acceptance rate, driver idle time"
+      },
+      {
+        "id": "rank",
+        "label": "Ranking & Batching",
+        "note": "Batch window of a few seconds, global assignment to reduce wait"
+      },
+      {
+        "id": "dispatch",
+        "label": "Offer Dispatcher",
+        "note": "Push offer to driver via Notifications"
+      },
+      {
+        "id": "accept",
+        "label": "Driver accepts?",
+        "shape": "diamond"
+      },
+      {
+        "id": "timeout",
+        "label": "Timeout / decline: next candidate"
+      },
+      {
+        "id": "assign",
+        "label": "Lock driver and assign",
+        "note": "Atomic lock in Redis"
+      },
+      {
+        "id": "tripsvc",
+        "label": "Trip Service: driver assigned"
+      },
+      {
+        "id": "evt",
+        "label": "Kafka: match events",
+        "shape": "cylinder"
+      },
+      {
+        "id": "nomatch",
+        "label": "No driver: expand radius or notify rider",
+        "tone": "muted"
+      }
+    ],
+    "edges": [
+      {
+        "from": "req",
+        "to": "cand"
+      },
+      {
+        "from": "loc",
+        "to": "state"
+      },
+      {
+        "from": "state",
+        "to": "cand",
+        "label": "available drivers"
+      },
+      {
+        "from": "cand",
+        "to": "filter"
+      },
+      {
+        "from": "filter",
+        "to": "score"
+      },
+      {
+        "from": "score",
+        "to": "rank"
+      },
+      {
+        "from": "rank",
+        "to": "dispatch"
+      },
+      {
+        "from": "dispatch",
+        "to": "accept"
+      },
+      {
+        "from": "accept",
+        "to": "assign",
+        "label": "yes"
+      },
+      {
+        "from": "accept",
+        "to": "timeout",
+        "label": "no"
+      },
+      {
+        "from": "timeout",
+        "to": "dispatch",
+        "line": "dashed"
+      },
+      {
+        "from": "timeout",
+        "to": "nomatch",
+        "label": "exhausted",
+        "line": "dashed"
+      },
+      {
+        "from": "assign",
+        "to": "tripsvc"
+      },
+      {
+        "from": "assign",
+        "to": "evt"
+      }
+    ]
+  }
+}

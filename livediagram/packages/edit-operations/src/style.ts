@@ -6,6 +6,7 @@
 import {
   diffToElementOps,
   invertElementOps,
+  tabFontOf,
   tabWithTheme,
   withTabFinish,
   withTabFont,
@@ -28,7 +29,8 @@ export function applyTabStyle(
   }
   let next = style.theme !== undefined ? tabWithTheme(tab, style.theme, 'light') : tab;
   if (style.finish !== undefined) next = withTabFinish(next, style.finish);
-  if (style.font !== undefined) next = withTabFont(next, style.font);
+  // "default" clears the tab's own typeface.
+  if (style.font !== undefined) next = withTabFont(next, tabFontOf(style.font));
   const elementOps = diffToElementOps(tab.elements, next.elements);
   log('[edit-ops] style', { fields: Object.keys(style).join(','), elements: elementOps.length });
   // One line for the tab: each field asked for, from what it was. Recoloured elements are counted, not listed: a theme

@@ -1,0 +1,39 @@
+{
+  "title": "SaaS App: Scaled Architecture",
+  "subtitle": "Web, API and data tiers with CDN, cache, async jobs and object storage",
+  "direction": "right",
+  "style": "flow",
+  "groups": [
+    { "id": "g_edge", "label": "Edge + Web tier", "members": ["cdn", "web"] },
+    { "id": "g_app", "label": "API tier", "members": ["api", "queue", "workers"] },
+    { "id": "g_data", "label": "Data tier", "members": ["redis", "db", "s3"] }
+  ],
+  "nodes": [
+    { "id": "user", "label": "Users", "shape": "actor" },
+    {
+      "id": "cdn",
+      "label": "CDN",
+      "note": "Static assets and uploads, with object storage as origin",
+      "icon": "cloud"
+    },
+    { "id": "web", "label": "Web Front End", "note": "SPA" },
+    { "id": "api", "label": "API Server", "note": "Business logic, auth" },
+    { "id": "queue", "label": "Job Queue", "shape": "parallelogram" },
+    { "id": "workers", "label": "Background Workers" },
+    { "id": "redis", "label": "Redis Cache", "shape": "cylinder" },
+    { "id": "db", "label": "PostgreSQL", "shape": "cylinder" },
+    { "id": "s3", "label": "Object Storage", "shape": "cylinder", "note": "User uploads" }
+  ],
+  "edges": [
+    { "from": "user", "to": "cdn", "label": "HTTPS" },
+    { "from": "cdn", "to": "web", "label": "static" },
+    { "from": "web", "to": "api", "label": "REST" },
+    { "from": "api", "to": "queue", "label": "enqueue" },
+    { "from": "queue", "to": "workers", "label": "consume" },
+    { "from": "api", "to": "redis", "label": "cache" },
+    { "from": "api", "to": "db", "label": "SQL" },
+    { "from": "api", "to": "s3", "label": "uploads" },
+    { "from": "workers", "to": "db" },
+    { "from": "workers", "to": "s3" }
+  ]
+}
