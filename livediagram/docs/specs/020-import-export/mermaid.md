@@ -104,7 +104,7 @@ only the sweep direction differs).
   Nested subgraphs import as nested frames, up to three deep (`GROUP_NEST_MAX`): each frame inside its parent's, as
   graph input's nested groups ([MCP server](../015-api/mcp-server.md) §4.7 `groups`). A subgraph deeper than that
   folds into its third-level ancestor; through the MCP the reply says so (`notes`: "1 subgraph nested deeper than
-  three folded into its outer group"), and the editor's import report does too, rather than dropping the nesting
+  3 folded into its outer group"), and the editor's import report does too, rather than dropping the nesting
   silently. An edge naming a folded subgraph's id points at the frame it folded into, rather than a stray box of the id (a node written out under that id stays a
   node, as does the box when the outer subgraph holds nothing else). On export, each frame becomes a `subgraph` block containing
   the boxed nodes whose centre sits inside it (a node inside several frames
@@ -152,8 +152,8 @@ LR` line sets the layout direction (TB default).
   round the dot, one element), as UML draws them (one of each per diagram, matching Mermaid's semantics).
 - **Transitions**: `A --> B` with an optional `: label`.
 - **Composite states**: `state Name { … }` becomes a cluster → frame, same
-  as a flowchart subgraph; nested composites fold into their top-level
-  ancestor. Transitions may reference a composite's id (pins to the frame); one naming a folded composite points at
+  as a flowchart subgraph; nested composites nest as frames up to three deep, deeper ones fold into their
+  third-level ancestor. Transitions may reference a composite's id (pins to the frame); one naming a folded composite points at
   the frame it folded into, rather than a stray box of the id (a state written out under that id stays a state, and
   so does the box when the outer composite holds nothing else, since no frame is drawn). Flowcharts share the rule
   (`foldedEdgeEnds` in `mermaid-shared.ts`).

@@ -479,7 +479,7 @@ A node's **full text then moves into its `note`** (prepended to any note given),
 labels were shortened and what each now reads ("What a graph leaves out"). An edge label past the cap is shortened
 the same way, an arrow having no note. The lint's `label-overflow` finding catches any box whose label would still
 render cut. In the template look the boxes of one kind share the size the largest of them needs, but a label over
-40 characters keeps its box's own size (at least its siblings'), so one sentence does not inflate every step.
+60 characters keeps its box's own size (at least its siblings'), so one sentence does not inflate every step.
 
 **An actor's name sits under its figure.** A node shaped `actor` writes its name in the band under the stick
 figure's feet (`textAlignY: bottom`, as the palette's actor), and a line leaving it downward starts below the name,
