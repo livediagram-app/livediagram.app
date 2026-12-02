@@ -3,11 +3,7 @@
 // never narrower than its heading, so the heading never wraps out of its tab. Shared by the replace path (raw
 // elements an agent placed), graph sizing and the lint that reports what is still short.
 
-import {
-  BOUNDARY_TITLE_PX,
-  boundaryLayout,
-  boundaryStyleOf,
-} from '@liveworkspace/element-model/boundary';
+import { boundaryLayout, boundaryStyleOf } from '@liveworkspace/element-model/boundary';
 import {
   inlineIconGap,
   inlineIconMetrics,
@@ -19,6 +15,7 @@ import {
   wrapLabel,
 } from '@liveworkspace/element-model/svg-render-primitives';
 import { PADDING_PX } from '@liveworkspace/model-core/basics';
+import { labelFontPx } from '@liveworkspace/model-core/label-font';
 import { drawsStandardLabel, labelRoom } from './svg-render-describe';
 import type { BoxedElement, Element } from './index';
 
@@ -27,6 +24,8 @@ import type { BoxedElement, Element } from './index';
 const WORD_SPARE = 1.12;
 // Heading words drawn bold in a tab: what boundaryLayout reckons a title's characters at.
 const TAB_MARGIN = 28;
+// A bold title runs this much wider than the estimate's regular face.
+const BOLD_SPARE = 1.08;
 
 const labelOf = (el: Element): string => {
   const label: unknown = Reflect.get(el, 'label');
@@ -101,9 +100,14 @@ export function headingShortfall(el: BoxedElement, spare = WORD_SPARE): number {
     icon,
     titleChars: title.length,
     meta: false,
-    // The title bold at the tab's size, by the estimate (boundaryLayout's own reckoning, 0.66 em a character, is a
-    // tab's generous width, not where the words break).
-    titleWidth: estimatedLabelMeasure(BOUNDARY_TITLE_PX)(title) * spare,
+    // The title at the label's own size, as the canvas measures it (BoundaryFace: labelFontPx(textSize), bold unless
+    // set regular), by the estimate with a bold's spare (boundaryLayout's own reckoning, 0.66 em a character, is a
+    // tab's generous width, not where the words break). Measured at a fixed 14 px, run 13's `md` "Public subnets
+    // (2 AZs)" read as fitting its 260 px boundary and drew as "Public subnets (2".
+    titleWidth:
+      estimatedLabelMeasure(labelFontPx(el.textSize))(title) *
+      spare *
+      (Reflect.get(el, 'textBold') === false ? 1 : BOLD_SPARE),
   });
   const need = wide.tab!.width + TAB_MARGIN;
   return need > el.width ? Math.ceil(need - el.width) : 0;
@@ -270,4 +274,15 @@ export function widenToLabels(
     const b = now.get(e.id);
     return b && b !== original.get(e.id) ? b : e;
   });
+}
+
+/** Every frame and boundary widened to its heading, what stands beside it making room; nothing else resized. Tiers frame
+ *  a group round its members alone: run 13's "Public subnets (AZ A + AZ B)" framed one load balancer, its heading cut. */
+export function headingsWhole(elements: readonly Element[]): Element[] {
+  const kept = new Set(
+    elements
+      .filter((e) => !(e.type === 'shape' && (e.shape === 'frame' || e.shape === 'boundary')))
+      .map((e) => e.id),
+  );
+  return kept.size === elements.length ? [...elements] : widenToLabels(elements, kept);
 }

@@ -18,6 +18,7 @@ import {
 } from '@liveworkspace/element-model/auto-layout';
 import { sweepEdgelessNodes } from './auto-layout-clusters';
 import { GROUP_NEST_MAX, layoutNestedGraph } from './auto-layout-cluster-nesting';
+import { headingsWhole } from './label-fit';
 import { groupNestingError } from './graph-group-nesting';
 import { withOrthogonalBends } from '@liveworkspace/element-model/arrow-orthogonal';
 import { withoutNotches } from './graph-notches';
@@ -461,7 +462,12 @@ export function layoutGraph(
       const straight = Math.min(...candidates.map((c) => straightCrossings(c.elements)));
       for (const tiers of options)
         if (straightCrossings(tiers) <= straight + TIERS_SLACK)
-          candidates.push({ elements: tiers, returns: [], dir: flowDir, tiers: true });
+          candidates.push({
+            elements: headingsWhole(tiers),
+            returns: [],
+            dir: flowDir,
+            tiers: true,
+          });
     }
     // Each finished, so the choice sees the lines as they are drawn: the one that opens largest with its heading and
     // key, as legible as it reads at that zoom and less what its crossing lines cost (drawnScore), is kept. Tiers draw a system as architects do, so they are

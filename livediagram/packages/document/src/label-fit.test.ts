@@ -3,6 +3,7 @@ import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import {
   frameHeadingWidth,
   headingShortfall,
+  headingsWhole,
   linesShortfall,
   widenToLabels,
   wordShortfall,
@@ -82,6 +83,50 @@ describe('label fit', () => {
     const ms = cpuMsOf(() => (out = widenToLabels(els)));
     expect(out.every((e) => linesShortfall(e as BoxedElement, 1) === 0)).toBe(true);
     expect(ms).toBeLessThan(cpuBudgetMs(400));
+  });
+
+  // Run 13: the canvas sets a boundary's title at its own text size; read at a fixed 14 px, an `md` heading cut to
+  // "Public subnets (2" read as fitting.
+  const pub = (textSize: 'sm' | 'md') =>
+    ({
+      id: 'pub',
+      type: 'shape',
+      shape: 'boundary',
+      x: 0,
+      y: 0,
+      width: 260,
+      height: 400,
+      textSize,
+      label: 'Public subnets (2 AZs)',
+    }) as BoxedElement;
+  it('measures a boundary heading at its own text size', () => {
+    expect(headingShortfall(pub('sm'), 1)).toBe(0);
+    expect(headingShortfall(pub('md'), 1)).toBeGreaterThan(0);
+    expect(headingShortfall({ ...pub('md'), textBold: false } as BoxedElement, 1)).toBeLessThan(
+      headingShortfall(pub('md'), 1),
+    );
+  });
+
+  it('widens only the headings, moving what is beside them', () => {
+    const frame = {
+      id: 'f',
+      type: 'shape',
+      shape: 'frame',
+      x: 0,
+      y: 0,
+      width: 120,
+      height: 100,
+      textSize: 'md',
+      label: 'Public subnets (AZ A + AZ B)',
+    } as Element;
+    const narrow = sq('n', 10, 'Infrastructure', 60);
+    const right = sq('r', 160, 'R');
+    const out = headingsWhole([frame, narrow, right]);
+    expect(headingShortfall(at(out, 'f'))).toBe(0);
+    expect(at(out, 'n').width).toBe(60);
+    expect(at(out, 'r').x).toBeGreaterThan(160);
+    const plain = [narrow, right];
+    expect(headingsWhole(plain)).toEqual(plain);
   });
 
   it('widens 60 narrow boxes within budget', () => {

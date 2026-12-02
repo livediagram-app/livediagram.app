@@ -64,8 +64,9 @@ function fromElements(
   raw: unknown,
   layout: 'auto' | 'preserve' | undefined,
   themeId: string | undefined,
-  kept: ReadonlySet<string>,
+  before: ReadonlyMap<string, Element>,
 ): Built {
+  const kept = new Set(before.keys());
   if (!Array.isArray(raw)) return invalidBody('elements: expected an array of elements');
   // Elements the tab already holds keep their own look; only new ones take a raw element's defaults.
   const normalised = normaliseElements(raw, { kept }) as unknown[];
@@ -89,7 +90,14 @@ function fromElements(
   const valid = withNewButtonModes(normalised as Element[], kept);
   // A box narrower than its longest word or its heading is widened, the room made beside it, so no word breaks and no
   // heading wraps out of its tab (docs/specs/015-api/mcp-server.md §4.7 "Labels are kept whole").
-  const fitted = widenToLabels(valid, kept);
+  // An element the tab held is left at its size only as it was left: one this replace resized, relabelled or restyled
+  // is fitted as a new one is (run 13's "Public subnets" boundary, sent 260 wide where its carried `md` heading needed
+  // more, drew as "Public subnets (2").
+  const byId = new Map(valid.map((el) => [el.id, el]));
+  const fitted = widenToLabels(
+    valid,
+    new Set([...kept].filter((id) => leftAsItWas(byId, before, id))),
+  );
   const coerced = fitted.map((el) =>
     el.type === 'shape' ? { ...el, shape: coerceShapeKind(el.shape) } : el,
   );
@@ -99,12 +107,32 @@ function fromElements(
   };
 }
 
+const SIZING = [
+  'width',
+  'height',
+  'label',
+  'textSize',
+  'textBold',
+  'iconId',
+  'shape',
+  'padding',
+] as const;
+function leftAsItWas(
+  elements: ReadonlyMap<string, Element>,
+  before: ReadonlyMap<string, Element>,
+  id: string,
+): boolean {
+  const now = elements.get(id) as Record<string, unknown> | undefined;
+  const was = before.get(id) as Record<string, unknown> | undefined;
+  return !!now && !!was && SIZING.every((k) => now[k] === was[k]);
+}
+
 function build(
   body: ReplaceBody,
   source: Source,
   themeId: string | undefined,
-  // The ids the tab already holds.
-  kept: ReadonlySet<string> = new Set(),
+  // The elements the tab already holds, by id.
+  before: ReadonlyMap<string, Element> = new Map(),
 ): Built {
   switch (source) {
     case 'graph': {
@@ -135,7 +163,7 @@ function build(
     }
     case 'elements': {
       const { elements, layout } = body as { elements: unknown; layout?: 'auto' | 'preserve' };
-      return fromElements(elements, layout, themeId, kept);
+      return fromElements(elements, layout, themeId, before);
     }
   }
 }
@@ -183,7 +211,7 @@ export function applyReplace(
   if (typeof source !== 'string') return refuse(source);
   const themeId = options.themeId ?? options.theme?.id ?? tab?.theme;
   if (themeId !== undefined && !isBuiltInTheme(themeId)) log('[edit-ops] theme-fallback', {});
-  const built = build(body, source, themeId, new Set(tab?.elements.map((el) => el.id) ?? []));
+  const built = build(body, source, themeId, new Map(tab?.elements.map((el) => [el.id, el]) ?? []));
   if ('code' in built) return refuse(built);
   const drawn = nextTab(tab, built, options);
   // The record is the replace's alone: one it brings, or none (diagram-sources.md "Writing the record").
