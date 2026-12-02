@@ -11,19 +11,21 @@ import { nextCallNotes, untangleStep } from './untangle-step';
 
 // Crossings fixed, or the next call named (docs/specs/015-api/mcp-server.md §4.3).
 
-// 24 grouped services wired across their groups: angled lines (a flow's own) cross and run behind boxes well past
-// the limit, straight ones do not.
+// 20 grouped steps wired across their groups, drawn down the page with curved lines as a caller set them: a tidy
+// finds a direction and line style that tangle about half as much.
 const tangled = (): GraphInput => ({
-  nodes: Array.from({ length: 24 }, (_, i) => ({
+  nodes: Array.from({ length: 20 }, (_, i) => ({
     id: `n${i}`,
     label: `Step ${i}`,
-    group: `g${i % 6}`,
+    group: `g${i % 5}`,
   })),
-  edges: Array.from({ length: 40 }, (_, i) => ({
-    from: `n${i % 24}`,
-    to: `n${(i * 17 + 3) % 24}`,
+  edges: Array.from({ length: 30 }, (_, i) => ({
+    from: `n${i % 20}`,
+    to: `n${(i * 9 + 3) % 20}`,
   })).filter((e) => e.from !== e.to),
-  groups: Array.from({ length: 6 }, (_, i) => ({ id: `g${i}`, label: `Group ${i}` })),
+  groups: Array.from({ length: 5 }, (_, i) => ({ id: `g${i}`, label: `Group ${i}` })),
+  direction: 'down',
+  lines: 'curved',
 });
 
 const UNTANGLED =
@@ -45,12 +47,24 @@ const crossingReport = (fix: string): LintReport =>
     counts: { error: 0, warning: 2, info: 0 },
   }) as unknown as LintReport;
 
-describe('create_document untangles', () => {
-  it('lays a tangled graph out again and says how far the crossings fell', async () => {
+describe('create_document untangles on tidy', () => {
+  it('draws the graph as the call gave it unless asked to tidy', async () => {
+    const plain = toolsHarness();
+    const asGiven = await plain.call('create_document', {
+      name: 'Shop',
+      tabs: [{ name: 'Stack', graph: tangled() }],
+    });
+    expect(asGiven.isError).toBeFalsy();
+    expect(
+      ((asGiven.structuredContent.notes as string[] | undefined) ?? []).some((n) =>
+        UNTANGLED.test(n),
+      ),
+    ).toBe(false);
     const { call, posted } = toolsHarness();
     const answer = await call('create_document', {
       name: 'Shop',
       tabs: [{ name: 'Stack', graph: tangled() }],
+      tidy: true,
     });
     expect(answer.isError).toBeFalsy();
     const notes = answer.structuredContent.notes as string[];
@@ -79,13 +93,19 @@ describe('create_document untangles', () => {
   });
 });
 
-describe('add_tab and update_document untangle the graph they send', () => {
-  it('add_tab sends the untangled line style, leaving the direction to the layout', async () => {
+describe('add_tab and update_document untangle the graph they send on tidy', () => {
+  it('add_tab sends the graph as given, and the untangled one with tidy', async () => {
     const { call, changesets } = toolsHarness();
-    const answer = await call('add_tab', { documentId: 'd', name: 'Stack', graph: tangled() });
-    const sent = changesets[0]!.replace!.graph as GraphInput;
-    expect(sent.direction).toBeUndefined();
-    expect(sent.lines).toMatch(/^(straight|curved)$/);
+    await call('add_tab', { documentId: 'd', name: 'Stack', graph: tangled() });
+    expect(changesets[0]!.replace!.graph).toMatchObject({ direction: 'down', lines: 'curved' });
+    const answer = await call('add_tab', {
+      documentId: 'd',
+      name: 'Stack',
+      graph: tangled(),
+      tidy: true,
+    });
+    const sent = changesets[1]!.replace!.graph as GraphInput;
+    expect([sent.direction, sent.lines]).not.toEqual(['down', 'curved']);
     expect((answer.structuredContent.notes as string[]).some((note) => UNTANGLED.test(note))).toBe(
       true,
     );
@@ -93,9 +113,9 @@ describe('add_tab and update_document untangle the graph they send', () => {
 
   it('a replace keeps a direction and lines the call set, unless it asks to tidy', async () => {
     const { call, changesets } = toolsHarness({ id: 't0', name: 'Stack', rev: 1, elements: [] });
-    const set = { ...tangled(), direction: 'down', lines: 'angled' };
+    const set = tangled();
     await call('update_document', { documentId: 'd', mode: 'replace', graph: set });
-    expect(changesets[0]!.replace!.graph).toMatchObject({ direction: 'down', lines: 'angled' });
+    expect(changesets[0]!.replace!.graph).toMatchObject({ direction: 'down', lines: 'curved' });
     const tidied = await call('update_document', {
       documentId: 'd',
       mode: 'replace',
@@ -103,7 +123,7 @@ describe('add_tab and update_document untangle the graph they send', () => {
       tidy: true,
     });
     const sent = changesets[1]!.replace!.graph as GraphInput;
-    expect([sent.direction, sent.lines]).not.toEqual(['down', 'angled']);
+    expect([sent.direction, sent.lines]).not.toEqual(['down', 'curved']);
     expect((tidied.structuredContent.notes as string[]).some((note) => UNTANGLED.test(note))).toBe(
       true,
     );

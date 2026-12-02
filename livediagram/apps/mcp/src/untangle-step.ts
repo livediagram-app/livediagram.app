@@ -1,7 +1,7 @@
 // Crossings fixed, or the next call named (docs/specs/015-api/mcp-server.md §4.3 "Crossings fixed, or the next call
-// named"): a graph tab whose lint breaks the crossing limit is drawn again in the line styles the call left unset
-// (every line style and direction with `tidy`), kept when it clearly crosses less; `tidy` on raw elements tries the
-// server's own layout. Whatever still crosses or doubles up names the exact call to make next.
+// named"): with `tidy`, a graph tab is drawn again in every line style and direction, kept when it clearly crosses
+// less, and raw elements try the server's own layout. Unasked, nothing is redrawn (the layout already picks its
+// direction by drawn crossings): whatever still crosses or doubles up names the exact call to make next.
 import type { LintReport } from '@livediagram/api-schema';
 import { buildTab, normaliseElements, type Element, type GraphInput } from '@livediagram/document';
 import {
@@ -23,9 +23,9 @@ export function untangled(
   tidy: boolean | undefined,
   base: () => LintReport | null,
 ): Untangled | null {
-  if (!canUntangle(graph)) return null;
+  if (tidy !== true || !canUntangle(graph)) return null;
   const report = base();
-  return untangleGraph(graph, { all: tidy === true, ...(report ? { base: report } : {}) });
+  return untangleGraph(graph, report ? { base: report } : {});
 }
 
 /** The lint of a tab the MCP built itself, for `untangled`'s base. */

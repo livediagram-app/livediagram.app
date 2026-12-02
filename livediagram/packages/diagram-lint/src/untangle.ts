@@ -1,7 +1,8 @@
-// Untangling a graph (docs/specs/024-agents/diagram-lint.md "Where it runs"): a graph source whose own layout breaks
-// the crossing limit is drawn again in the line styles the caller left unset, each linted, and the variant that
-// tangles least is returned when it clearly beats the source as given. The layout already picks its direction by drawn
-// crossings, so only a tidy (`all`) tries the other direction too, and the line styles the caller set.
+// Untangling a graph (docs/specs/024-agents/diagram-lint.md "Where it runs"), for a call that asks to tidy: a graph
+// source with any tangle is drawn again in both directions and every line style, even where the source sets them,
+// each linted, and the variant that tangles least is returned when it clearly beats the source as given. Never run
+// unasked: the layout already picks its direction by drawn crossings and its router prices each crossing, so on a
+// source that sets neither the variants measured no better, only a layout and lint dearer.
 // Flow and tree layouts only: a mind map, cycle, sequence, storm, lanes or C4 layout sets its own shape.
 
 import type { LintReport } from '@livediagram/api-schema';
@@ -36,42 +37,32 @@ export const canUntangle = (input: GraphInput) =>
   (input.style === undefined || input.style === 'flow' || input.style === 'tree');
 
 /**
- * The variant to draw instead, or null: the source is not a flow or tree, is within the crossing limit (unless `all`,
- * when any tangle at all is worth a try), or no variant clearly beats it. Without `all` only a line style the source
- * left unset varies; `all` varies the line style and the direction, even where the source sets them. A calm source given its `base` costs nothing more; a
- * tangled one costs a layout and lint a variant: two (straight and curved lines, the cheap ones) without a tidy, five
- * with one.
+ * The variant to draw instead, or null: the source is not a flow or tree, has no tangle at all, or no variant clearly
+ * beats it. A calm source given its `base` costs nothing more; a tangled one costs a layout and lint a variant, five.
  */
 export function untangleGraph(
   input: GraphInput,
   // The source's own lint when the caller has it (the tab it built, a changeset's answer): saves a layout.
-  options: { all?: boolean; log?: LintLogger; base?: LintReport } = {},
+  options: { log?: LintLogger; base?: LintReport } = {},
 ): Untangled | null {
-  // Nothing to vary: the source sets its line style and the call is no tidy.
-  if (!canUntangle(input) || (!options.all && input.lines)) return null;
+  if (!canUntangle(input)) return null;
   // Each variant's own lint run stays quiet; the untangle logs once, with its counts.
   const quiet = () => {};
   const log = options.log ?? consoleLintLogger;
   const started = performance.now();
   const base = options.base ?? lintGraph(input, { log: quiet }).report;
   const baseTangle = tangleOf(base);
-  const over = base.findings.some((f) => f.code === 'edge-crossings');
-  if (!over && !(options.all && baseTangle > 0)) return null;
-  // Without a tidy the direction stays the source's (unset: the layout's own pick).
-  const directions: readonly ('down' | 'right' | undefined)[] = options.all
-    ? DIRECTIONS
-    : [input.direction];
-  const lines = options.all || !input.lines ? LINES : [input.lines];
+  if (baseTangle === 0) return null;
   const own = input.lines ?? DEFAULT_LINES;
   let best: {
     report: LintReport;
     tangle: number;
-    direction: 'down' | 'right' | undefined;
+    direction: 'down' | 'right';
     lines: ArrowStyle;
   } | null = null;
   let variants = 0;
-  for (const direction of directions)
-    for (const style of lines) {
+  for (const direction of DIRECTIONS)
+    for (const style of LINES) {
       if (direction === input.direction && style === own) continue;
       variants++;
       const report = lintGraph(
@@ -102,10 +93,10 @@ export function untangleGraph(
   return {
     input: {
       ...input,
-      ...(best.direction ? { direction: best.direction } : {}),
+      direction: best.direction,
       lines: best.lines,
     },
-    ...(best.direction && best.direction !== input.direction ? { direction: best.direction } : {}),
+    ...(best.direction !== input.direction ? { direction: best.direction } : {}),
     lines: best.lines,
     before: { crossings: base.measures.crossings ?? 0, tangle: baseTangle },
     after: { crossings: best.report.measures.crossings ?? 0, tangle: best.tangle },

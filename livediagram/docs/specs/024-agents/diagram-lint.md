@@ -69,14 +69,15 @@ I group-split-edges  core: 12 of 13 arrows cross its border  fix: group by owner
 - The api serves a stored tab's lint as a view, `GET /api/documents/:id/tabs/:tabId?view=lint`
   ([Document views](document-views.md)); the CLI's `tab lint` reads it.
 - The CLI lints a graph or Mermaid file locally, before anything is written (`graph lint`).
-- **Untangling a graph.** `untangleGraph` draws a graph source again in the line styles the caller left unset (every
-  line style and both directions when asked to tidy; the layout already picks its direction by drawn crossings, so
-  without a tidy the direction stays as given), lints each, and returns the variant that tangles least, only when it
-  clearly beats the source as given (crossings, behind and doubled down by `LINT_UNTANGLE_MIN_SHARE` and at least
-  `LINT_UNTANGLE_MIN_DROP`, no new errors). It runs only when the source's own layout breaks the crossing limit, and
-  only on flow and tree layouts (a mind map, cycle, sequence, storm, lanes or C4 layout sets its own shape). The MCP
-  runs it on every graph or Mermaid tab it writes ([MCP server](../015-api/mcp-server.md#43-create_document)), and a
-  crossing warning still standing on a write names the next call: the finding's fix as `update_document` edits.
+- **Untangling a graph.** `untangleGraph` draws a graph source again in both directions and every line style, even
+  ones the source set, lints each, and returns the variant that tangles least, only when it clearly beats the source
+  as given (crossings, behind and doubled down by `LINT_UNTANGLE_MIN_SHARE` and at least `LINT_UNTANGLE_MIN_DROP`, no
+  new errors). It runs only on a flow or tree layout with some tangle (a mind map, cycle, sequence, storm, lanes or C4
+  layout sets its own shape), and only when a call asks to tidy: the layout already picks its direction by drawn
+  crossings and its router prices each crossing, so for a source that sets neither, the variants measured no better
+  and cost a layout and lint each. The MCP runs it on `tidy: true`
+  ([MCP server](../015-api/mcp-server.md#43-create_document)), and a crossing warning still standing on any write
+  names the next call: the finding's fix as `update_document` edits, or a tidy.
 - The MCP appends the summary line to the result of every tool that writes a tab's elements: `create_document`,
   `add_tab` and `update_document`. An `update_document` whose edit changed nothing records no changeset and so has
   no changeset lint: it reads the tab's lint view instead, so the answer still lists what is wrong with the tab.
