@@ -460,3 +460,202 @@ describe('empty panels', () => {
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'recent' }, expect.anything());
   });
 });
+
+describe('widgets you add', () => {
+  const card = (n: number, due: string | null, patch: Partial<InboxAction> = {}): InboxAction =>
+    ({
+      app: 'liveplanner',
+      itemId: 'item-1',
+      itemTitle: 'Work Tracker',
+      itemTeamId: null,
+      tabId: 'tab-1',
+      tabName: 'Board',
+      elementId: `card-${n}`,
+      actionId: `card-${n}`,
+      elementLabel: '',
+      name: `Card ${n}`,
+      description: '',
+      status: 'open',
+      assigneeId: 'user_me',
+      assigneeName: 'Me',
+      assignerId: null,
+      assignerName: null,
+      teamId: null,
+      card: {
+        key: n,
+        ref: `WI-${n}`,
+        type: 'task',
+        typeLabel: 'Task',
+        title: `Card ${n}`,
+        board: { tabId: 'tab-1', elementId: 'board-1', title: 'Board', tabName: 'Board' },
+        column: { name: 'Doing', color: '#3b82f6', done: false },
+        due,
+      },
+      createdAt: 1,
+      updatedAt: NOW - n * MIN,
+      ...patch,
+    }) as InboxAction;
+
+  it('adds My Cards from Add Widget at the top of the side column, soonest due first, and saves it', async () => {
+    const index = createFakeIndex({ items: opened() });
+    index.inbox.actions.push(
+      card(1, null),
+      card(2, '2020-01-02'),
+      card(3, '2999-01-01'),
+      card(4, '2020-01-01', { assigneeId: 'user_sam' }),
+      card(5, '2020-01-01', {
+        card: { ...card(5, '2020-01-01').card!, column: { name: 'Done', done: true } },
+      }),
+    );
+    home(index);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
+    // Ask Knowledge is offered only where the page reaches liveknowledge.
+    expect(dialog.querySelector('[data-add-widget="knowledge"]')).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add My Cards' }));
+    await waitFor(() => expect(columns().side?.[0]).toBe('cards'));
+    const widget = await waitFor(() => {
+      const el = section('my-cards');
+      expect(el?.querySelectorAll('[data-my-card]').length).toBe(3);
+      return el!;
+    });
+    // Mine and open only, the past due first, the undated last; the heading counts the overdue.
+    expect(
+      [...widget.querySelectorAll('[data-my-card]')].map((r) => r.getAttribute('data-my-card')),
+    ).toEqual(['card-2', 'card-3', 'card-1']);
+    expect(widget.textContent).toContain('3 · 1 overdue');
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(index.home.layout?.side[0]).toBe('cards'));
+
+    // Added once, Add Widget marks it Added.
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Layout' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
+    const again = await screen.findByRole('dialog', { name: 'Add Widget' });
+    expect(again.querySelector('[data-add-widget="cards"] [data-added]')).toBeTruthy();
+  });
+
+  it('adds a Folder through its picker, shows its items, and removes it', async () => {
+    const folder = {
+      id: 'f1',
+      name: 'Launch',
+      parentId: null,
+      teamId: null,
+      ownerId: 'user_me',
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    const items = [
+      ...opened(),
+      makeItem(20, { title: 'Brief', folderId: 'f1', updatedAt: NOW - 2 * MIN }),
+      makeItem(21, { title: 'Budget', folderId: 'f1', updatedAt: NOW - MIN }),
+    ];
+    const index = createFakeIndex({ items, folders: [folder] });
+    home(index);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit Layout' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Widget' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add Widget' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Add Folder' }));
+    const picker = await screen.findByRole('dialog', { name: 'Add a Folder' });
+    fireEvent.click(await within(picker).findByText('Launch'));
+    fireEvent.click(within(picker).getByRole('button', { name: 'Use This Folder' }));
+    await waitFor(() => expect(columns().side?.[0]).toBe('folder:f1'));
+    const widget = await waitFor(() => {
+      const el = section('folder-f1');
+      expect(el?.querySelectorAll('[data-item-card]').length).toBe(2);
+      return el!;
+    });
+    // Last changed first.
+    expect(
+      [...widget.querySelectorAll('[data-item-card]')].map((c) => c.getAttribute('data-item-card')),
+    ).toEqual(['item-21', 'item-20']);
+    expect(widget.textContent).toContain('Launch');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Launch' }));
+    await waitFor(() => expect(columns().side).not.toContain('folder:f1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(index.count('saveHomeLayout') + index.count('resetHomeLayout')).toBeLessThanOrEqual(1);
+  });
+
+  it('says a folder that is gone is gone, and removes it at once outside Edit Layout', async () => {
+    const index = createFakeIndex({
+      items: opened(),
+      layout: { main: ['recent'], side: ['folder:gone1', 'inbox', 'live', 'used'] },
+    });
+    home(index);
+    const widget = await waitFor(() => {
+      const el = section('folder-gone1');
+      expect(el?.textContent).toContain('This folder is gone');
+      return el!;
+    });
+    fireEvent.click(within(widget).getByRole('button', { name: 'Remove' }));
+    // Back to the default, so the saved layout is cleared.
+    await waitFor(() => expect(index.count('resetHomeLayout')).toBe(1));
+    expect(columns().side).toEqual(['inbox', 'live', 'used']);
+  });
+
+  it('keeps My Cards out for a guest, wherever the layout put it', async () => {
+    const index = createFakeIndex({ items: opened() });
+    localStorage.setItem(
+      HOME_LAYOUT_KEY,
+      JSON.stringify({ main: ['recent'], side: ['cards', 'inbox', 'live', 'used'] }),
+    );
+    home(index, { signedIn: false, viewerId: null });
+    await waitFor(() => expect(columns().side).toEqual(['inbox', 'live', 'used']));
+  });
+
+  it('searches a knowledgebase as the person types, and asks it on Enter', async () => {
+    const kb = makeItem(30, { app: 'liveknowledge', title: 'Handbook' });
+    const index = createFakeIndex({
+      items: [...opened(), kb],
+      layout: { main: ['recent'], side: ['knowledge:item-30', 'inbox', 'live', 'used'] },
+    });
+    const api = vi.fn(async (path: string) =>
+      path.includes('/search')
+        ? Response.json({
+            results: [
+              {
+                id: 'p9',
+                tab: 'p9',
+                isTitle: true,
+                title: 'Deploys',
+                titleMarked: '\u0002Deploys\u0003',
+                snippet: '',
+                trust: 'verified',
+              },
+            ],
+          })
+        : Response.json({
+            pages: [{ tab: 'p1', title: 'Welcome', trust: { state: 'verified', stale: false } }],
+          }),
+    );
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    home(index, {
+      client: { ...index.client, getItem: async () => ({ item: kb }) },
+      inbox: {
+        actions: { offers: () => [], api: (app) => (app === 'liveknowledge' ? api : null) },
+      },
+      itemHref: (i, at) => `/k/${i.id}${at?.tabId ? `#t=${at.tabId}` : ''}`,
+    });
+    const widget = await waitFor(() => {
+      const el = section('knowledge-item-30');
+      expect(el?.querySelector('[data-knowledge-page="p1"]')).toBeTruthy();
+      return el!;
+    });
+    expect(widget.textContent).toContain('Handbook');
+    const field = within(widget).getByRole('searchbox', {
+      name: 'Search Handbook or ask a question',
+    });
+    fireEvent.change(field, { target: { value: 'dep' } });
+    fireEvent.change(field, { target: { value: 'deploy' } });
+    await waitFor(() => expect(widget.querySelector('[data-knowledge-hit="p9"]')).toBeTruthy());
+    // One search, for the last words typed.
+    expect(api.mock.calls.filter(([p]) => String(p).includes('/search')).map(([p]) => p)).toEqual([
+      '/documents/item-30/search?q=deploy',
+    ]);
+    expect(widget.querySelector('mark')?.textContent).toBe('Deploys');
+    fireEvent.submit(field.closest('form')!);
+    expect(assign).toHaveBeenCalledWith('/k/item-30?view=ask&ask=deploy');
+    vi.unstubAllGlobals();
+  });
+});
