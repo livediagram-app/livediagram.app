@@ -3,7 +3,7 @@
 // A text part's words in the Part panel (docs/specs/032-model/model-pages.md "The Part panel"): the model follows as
 // they are typed, a moment after each pause, and the whole run is one step to undo, closed on Enter or leaving the
 // field. While it has the caret, what is typed stays; out of it, it shows the words as they are (an undo, a peer).
-import { useEffect, useRef, type Ref } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { isComposingKey } from '@liveworkspace/ui';
 
 // How long after the last key the model follows, ms.
@@ -20,20 +20,20 @@ export function ModelTextField({
   text: string;
   max: number;
   disabled: boolean;
-  inputRef: Ref<HTMLInputElement>;
+  // The field (the panel focuses it for Edit Text and a double-click).
+  inputRef: RefObject<HTMLInputElement | null>;
   // The words so far, drawn live; resolves once they are on the model.
   onType: (text: string) => Promise<void>;
   // The run is over: one step to undo.
   onDone: () => void;
 }) {
-  const field = useRef<HTMLInputElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sent = useRef(text);
   useEffect(() => {
     sent.current = text;
-    const el = field.current;
+    const el = inputRef.current;
     if (el && document.activeElement !== el && el.value !== text) el.value = text;
-  }, [text]);
+  }, [text, inputRef]);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
   const send = (value: string) => {
@@ -50,11 +50,7 @@ export function ModelTextField({
       maxLength={max}
       disabled={disabled}
       defaultValue={text}
-      ref={(el) => {
-        field.current = el;
-        if (typeof inputRef === 'function') inputRef(el);
-        else if (inputRef) inputRef.current = el;
-      }}
+      ref={inputRef}
       onChange={(e) => {
         const value = e.target.value;
         if (timer.current) clearTimeout(timer.current);

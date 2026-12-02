@@ -5,6 +5,7 @@
 // (model-catalogue): resting on a category opens its flyout, a click pins it, a tile adds its part at the middle of
 // the view, and a tile dragged out lands where it is dropped on the plate (ModelCanvasOverlay's drop).
 import { useLayoutEffect, useMemo, useRef, useState, type DragEvent, type RefObject } from 'react';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { createPortal } from 'react-dom';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import {
@@ -86,13 +87,13 @@ export function ModelShapeBar({
   });
   // Using a tile closes the tray, as the bar's contract has it (CategoryBar.tsx): the part and its handles show, not
   // hidden under it (a phone's tray covers the plate). A tray opened by hovering would close as the pointer left.
-  const close = bar.close;
+  const close = useLatest(bar.close);
   const kit = useMemo<typeof MODEL_KIT>(
     () => ({
       ...MODEL_KIT,
       press: (t, v, d) => {
         MODEL_KIT.press(t, v, d);
-        close(false);
+        close.current(false);
       },
     }),
     [close],

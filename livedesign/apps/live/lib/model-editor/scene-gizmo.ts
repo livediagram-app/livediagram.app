@@ -202,7 +202,10 @@ export function sizeScale(
     return (snap > 0 ? Math.max(snap, Math.round(mm / snap) * snap) : mm) / from;
   };
   if (axis === 'XYZ') {
-    const k = to(size.length(), 2 * d.dot(size.clone().normalize()));
+    // Grown by the drag along the diagonal, the longest side landing on the snap.
+    const grow = (size.length() + 2 * d.dot(size.clone().normalize())) / size.length();
+    const long = Math.max(size.x, size.y, size.z);
+    const k = to(long, long * grow - long);
     return new Vector3(k, k, k);
   }
   const k = new Vector3(
