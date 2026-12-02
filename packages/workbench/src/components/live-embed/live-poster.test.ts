@@ -15,7 +15,7 @@ import {
 } from './live-poster';
 
 const ORIGIN = 'https://www.livediagram.app';
-let fetched: { url: string; auth: string | null }[];
+let fetched: { url: string; auth: string | null; cache?: RequestCache | undefined }[];
 let image: { width: number; height: number; fails?: boolean };
 let encoded: string[];
 let drawn: number[][];
@@ -48,7 +48,11 @@ beforeEach(() => {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: URL, init: RequestInit) => {
-      fetched.push({ url: String(url), auth: new Headers(init.headers).get('Authorization') });
+      fetched.push({
+        url: String(url),
+        auth: new Headers(init.headers).get('Authorization'),
+        cache: init.cache,
+      });
       return new Response('<svg/>', { status: 200 });
     }),
   );
@@ -96,10 +100,14 @@ describe('the poster encoding', () => {
 });
 
 describe('capturing a poster', () => {
-  it("draws the item's preview with the reader's token, in their appearance", async () => {
+  it("draws the item's preview with the reader's token, in their appearance, never from the browser's copy", async () => {
     expect(await captureLivePoster('p 1', 'dark', ORIGIN)).toBe('data:image/webp;base64,AAAA');
     expect(fetched).toEqual([
-      { url: `${ORIGIN}/api/previews/items/p%201?appearance=dark`, auth: 'Bearer at-ada' },
+      {
+        url: `${ORIGIN}/api/previews/items/p%201?appearance=dark`,
+        auth: 'Bearer at-ada',
+        cache: 'no-cache',
+      },
     ]);
     expect(drawn).toEqual([[0, 0, 480, 270]]);
   });

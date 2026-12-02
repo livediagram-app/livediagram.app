@@ -63,8 +63,11 @@ export async function captureLivePoster(
   if (!bearer) return null;
   let blob: Blob;
   try {
+    // Revalidated, never the browser's copy: the preview answers `private, max-age=86400` under one address, so a
+    // cached read would hand back the file as it was up to a day ago (choosing again and "Kept fresh" both want now).
     const res = await fetch(new URL(previewPath(itemId, appearance), origin), {
       headers: { Authorization: `Bearer ${bearer}` },
+      cache: 'no-cache',
     });
     if (!res.ok) return null;
     blob = await res.blob();
