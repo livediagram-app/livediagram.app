@@ -91,8 +91,9 @@ export function parseOutline(v: unknown): Outline | undefined {
   return { contours, fill: v.fill === 'evenodd' ? 'evenodd' : 'nonzero' };
 }
 
-/** A stored part, or undefined when it has no valid id, shape, size or place (or is an extrusion with no outline).
- *  Settings its shape does not take are dropped. */
+/** A stored part, or undefined when it has no valid id, shape, size or place (or is a drawing with no outline).
+ *  Settings its shape does not take are dropped. A text part may wait for its outline (an agent's: the editor draws
+ *  its words the first time it opens; `needsOutline`). */
 export function parsePart(v: unknown): Part | undefined {
   if (!isRecord(v) || !isPartId(v.id) || !isShape(v.shape)) return undefined;
   const size = vec3(v.size, PART_SIZE_MIN, PART_SIZE_MAX);
@@ -100,7 +101,7 @@ export function parsePart(v: unknown): Part | undefined {
   if (!size || !at) return undefined;
   const shape = v.shape;
   const outline = shape === 'text' || shape === 'outline' ? parseOutline(v.outline) : undefined;
-  if ((shape === 'text' || shape === 'outline') && !outline) return undefined;
+  if (shape === 'outline' && !outline) return undefined;
   const turnRaw = vec3(v.turn, -1e6, 1e6);
   const turn = turnRaw ? (turnRaw.map(normalDegrees) as Vec3) : undefined;
   const part: Part = {
@@ -134,6 +135,10 @@ export function parsePart(v: unknown): Part | undefined {
   if (outline) part.outline = outline;
   return part;
 }
+
+/** Whether a part is text still waiting for its outline (nothing is built for it until it has one). */
+export const needsOutline = (p: Pick<Part, 'shape' | 'outline'>): boolean =>
+  p.shape === 'text' && !p.outline;
 
 /** A stored model: its readable parts (the first of a repeated id kept, at most the cap) and its plate. */
 export function parseModel(v: unknown): Model {

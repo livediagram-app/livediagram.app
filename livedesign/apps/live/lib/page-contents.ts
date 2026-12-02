@@ -25,6 +25,7 @@ const KIND_NAME = {
   logo: 'Logo',
   wireframe: 'Wireframe',
   photo: 'Photo',
+  model: '3D Model',
 } as const;
 
 export function contentsRows(pages: readonly LaidOutPage[]): ContentsRow[] {

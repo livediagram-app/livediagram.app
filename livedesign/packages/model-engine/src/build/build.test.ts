@@ -76,6 +76,11 @@ describe('ModelBuilder', () => {
     expect(built.bounds.body!.max[2]).toBeCloseTo(20);
   });
 
+  it('builds nothing for text still waiting for its outline', () => {
+    const built = builder.build({ parts: [part({ id: 't', shape: 'text', text: 'Hi' })] });
+    expect(built.units).toEqual([]);
+  });
+
   it('keeps a lone hole see-through and reuses an unchanged unit', () => {
     const model: Model = {
       parts: [part({ id: 'h', hole: true }), part({ id: 's', at: [40, 0, 0] })],

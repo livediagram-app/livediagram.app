@@ -102,6 +102,9 @@ importers:
       '@livedesign/edit-operations':
         specifier: workspace:*
         version: link:../../packages/edit-operations
+      '@livedesign/model-engine':
+        specifier: workspace:^
+        version: link:../../packages/model-engine
       '@livedesign/page-lint':
         specifier: workspace:*
         version: link:../../packages/page-lint
@@ -278,6 +281,9 @@ importers:
       '@livedesign/help-registry':
         specifier: workspace:*
         version: link:../../packages/help-registry
+      '@livedesign/model-engine':
+        specifier: workspace:^
+        version: link:../../packages/model-engine
       '@livedesign/photo-engine':
         specifier: workspace:*
         version: link:../../packages/photo-engine
@@ -687,6 +693,9 @@ importers:
       '@livedesign/edit-operations':
         specifier: workspace:*
         version: link:../edit-operations
+      '@livedesign/model-engine':
+        specifier: workspace:^
+        version: link:../model-engine
       '@livedesign/page-lint':
         specifier: workspace:*
         version: link:../page-lint
@@ -727,6 +736,9 @@ importers:
       '@livedesign/design':
         specifier: workspace:*
         version: link:../design
+      '@livedesign/model-engine':
+        specifier: workspace:^
+        version: link:../model-engine
       '@livedesign/photo-engine':
         specifier: workspace:*
         version: link:../photo-engine
@@ -770,6 +782,9 @@ importers:
 
   livedesign/packages/design:
     dependencies:
+      '@livedesign/model-engine':
+        specifier: workspace:^
+        version: link:../model-engine
       '@livedesign/photo-engine':
         specifier: workspace:*
         version: link:../photo-engine
@@ -819,6 +834,9 @@ importers:
       '@livedesign/design':
         specifier: workspace:*
         version: link:../design
+      '@livedesign/model-engine':
+        specifier: workspace:^
+        version: link:../model-engine
       '@livedesign/photo-engine':
         specifier: workspace:*
         version: link:../photo-engine
@@ -856,6 +874,9 @@ importers:
       '@livedesign/design':
         specifier: workspace:*
         version: link:../design
+      '@livedesign/model-engine':
+        specifier: workspace:^
+        version: link:../model-engine
       '@livedesign/photo-engine':
         specifier: workspace:*
         version: link:../photo-engine

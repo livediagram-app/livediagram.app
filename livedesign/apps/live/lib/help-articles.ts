@@ -96,6 +96,7 @@ export const HELP_ARTICLES = {
   // The Inspect panel's header (docs/specs/007-editor/wireframe-pages.md "Inspect").
   inspect: 'pages/wireframe-pages/inspect',
   photoPages: 'pages/photo-pages',
+  modelPages: 'pages/model-pages',
   // Each page kind's Show Me links its own article (docs/specs/007-editor/pages-tour.md).
   keyboardShortcuts: 'tips-and-tricks/keyboard-shortcuts',
   guestVsAccount: 'getting-started/guest-vs-account',
@@ -333,6 +334,10 @@ export const HELP_LINK_COPY: Record<HelpArticleKey, { title: string; description
   photoPages: {
     title: 'Learn about photo pages',
     description: 'Layers, brushes, selections, adjustments, filters and photo export.',
+  },
+  modelPages: {
+    title: 'Learn about 3D model pages',
+    description: 'Shapes, holes, groups, sizes in mm and exporting for your 3D printer.',
   },
 
   livePresence: {

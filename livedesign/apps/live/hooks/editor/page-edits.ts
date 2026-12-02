@@ -69,11 +69,13 @@ const KIND_CHOSEN_EVENT: Record<PageKind, string> = {
   logo: 'PageKindLogo',
   wireframe: 'PageKindWireframe',
   photo: 'PageKindPhoto',
+  model: 'PageKindModel',
 };
 const KIND_ADDED_EVENT: Record<PageKind, string> = {
   logo: 'LogoPageAdded',
   wireframe: 'WireframePageAdded',
   photo: 'PhotoPageAdded',
+  model: 'ModelPageAdded',
 };
 
 // Telemetry for a wireframe page's device and frame look (docs/specs/007-editor/wireframe-pages.md).

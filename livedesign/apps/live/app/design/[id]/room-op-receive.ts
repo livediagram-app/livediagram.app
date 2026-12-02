@@ -58,6 +58,7 @@ export function receiveRoomOp(
     op.kind === 'el-delta' ||
     op.kind === 'tab-meta' ||
     op.kind === 'photo' ||
+    op.kind === 'model' ||
     op.kind === 'design-meta'
   ) {
     // A design change from a peer: a whole tab, one element (docs/specs/012-collaboration/realtime-conflict-resolution.md),

@@ -22,6 +22,7 @@ type WireframeFields = {
 
 import type { LayoutText, LayoutTextSlot } from '@liveworkspace/edit-operations/layout-slots';
 import type { PageText } from '@liveworkspace/edit-operations/laid-out-texts';
+import type { Part, PlateId } from '@livedesign/model-engine';
 
 export {
   LAYOUT_SLOT_ITEMS_MAX,
@@ -90,6 +91,9 @@ export type PageChange =
   | { op: 'move'; page: PageRef; to: number }
   | { op: 'duplicate'; page: PageRef }
   | { op: 'delete'; page: PageRef }
+  // A model page's parts, the whole list, and its plate (docs/specs/032-model/model-pages.md "Agents"), each part read
+  // as the editor reads one.
+  | { op: 'model'; page: PageRef; parts?: Part[]; plate?: PlateId }
   // Every other page of the page's kind takes its background, as the Background tab's Apply to All.
   | { op: 'apply_background_to_all'; page: PageRef }
   // The tab's style, as the Tab Style dialog sets it (docs/specs/024-agents/pages-for-agents.md "tab_style"): at
@@ -106,9 +110,28 @@ export const PAGE_CHANGE_OPS: readonly PageChangeOp[] = [
   'delete',
   'apply_background_to_all',
   'tab_style',
+  'model',
 ];
 
 export type PagesRequest = { pages: PageChange[] };
+
+/** A model page's part as an agent reads it. */
+export type ModelPartSummary = Pick<Part, 'id' | 'shape' | 'size' | 'at' | 'colour'> &
+  Partial<
+    Pick<
+      Part,
+      | 'turn'
+      | 'hole'
+      | 'group'
+      | 'name'
+      | 'text'
+      | 'radius'
+      | 'sides'
+      | 'top'
+      | 'wall'
+      | 'thickness'
+    >
+  >;
 
 export type PageRect = { x: number; y: number; width: number; height: number };
 
@@ -132,6 +155,10 @@ export type PageSummary = {
   texts?: PageText[];
   // A wireframe page's device, frame look and system bars, and its screen's safe area on the canvas
   // (where its content goes); absent on any other page.
+  // A model page's plate (its id and size, mm) and parts (docs/specs/032-model/model-pages.md "Agents").
+  plate?: PlateId;
+  plateSize?: { label: string; width: number; depth: number };
+  parts?: ModelPartSummary[];
   device?: WireframeDeviceId;
   frameLook?: WireframeFrameLook;
   systemBars?: boolean;
@@ -160,6 +187,8 @@ const PAGES_REFUSAL_CODES = [
   'page_locked',
   'page_limit',
   'photo_limit',
+  'model_limit',
+  'not_a_model',
   'last_page',
   'kind_not_offered',
 ] as const;

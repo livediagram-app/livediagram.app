@@ -226,10 +226,11 @@ export const mcpChangePages = mcpTool('change_pages', {
   behaviour: 'destructive',
   title: 'Change pages',
   description:
-    'Build a logo or a wireframe: change the pages of a tab, in ' +
+    'Build a logo, a wireframe or a 3D model to print: change the pages of a tab, in ' +
     'order, as one edit. Each change is an object with its "op" (never a bare string): add {kind, layout, ...} a ' +
     'logo or wireframe page, set {page, name, size, orientation, background, locked}, layout ' +
-    '{page, layout}, move {page, to}, duplicate {page}, delete {page}, apply_background_to_all {page} (every ' +
+    '{page, layout}, move {page, to}, duplicate {page}, delete {page}, model {page, parts, plate} (a model ' +
+    "page's whole part list: shapes and holes in mm, grouped to join and cut), apply_background_to_all {page} (every " +
     "other page of its kind, every logo page say, takes that page's background). The answer gives every page with its rectangle in canvas " +
     'coordinates, the ' +
     "same as an element's x and y in update_design (the layout view prints positions from the content's " +

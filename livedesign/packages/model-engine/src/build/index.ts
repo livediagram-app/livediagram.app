@@ -230,6 +230,8 @@ export class ModelBuilder {
     const groups = new Map<string, Part[]>();
     const order: { key: string; group: boolean }[] = [];
     for (const p of model.parts) {
+      // Text waiting for its outline builds nothing yet.
+      if (p.shape === 'text' && !p.outline) continue;
       const key = p.group ?? p.id;
       if (!groups.has(key)) {
         groups.set(key, []);

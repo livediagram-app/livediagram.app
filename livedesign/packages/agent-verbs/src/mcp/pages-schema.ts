@@ -21,6 +21,7 @@ import {
   type WireframeFrameLook,
 } from '@livedesign/design';
 import { layoutCatalogueFor } from '@livedesign/templates';
+import { MODEL_MAX_PARTS, PART_SHAPES, PLATES, type PlateId } from '@livedesign/model-engine';
 
 const layoutIds = (kind: PageKind) =>
   layoutCatalogueFor(kind)
@@ -128,6 +129,66 @@ const text = z
   .describe(
     "Words for the layout's sample text, by slot; a slot left out keeps its sample. The page's texts in the answer name each slot.",
   );
+// A model page's part (docs/specs/032-model/model-pages.md "Agents"): mm, Z up, the plate's centre the origin.
+const mm3 = z.tuple([z.number(), z.number(), z.number()]);
+const plate = z.enum(Object.keys(PLATES) as [PlateId, ...PlateId[]]).describe(
+  `The printer's build plate: ${Object.entries(PLATES)
+    .map(([id, p]) => `${id} (${p.label}, ${p.width} x ${p.depth} mm)`)
+    .join(', ')}.`,
+);
+const part = z
+  .object({
+    id: z
+      .string()
+      .max(64)
+      .optional()
+      .describe('Its id, kept to change it later; absent makes one.'),
+    shape: z
+      .enum(PART_SHAPES)
+      .describe(
+        'box, cylinder, sphere, cone, pyramid, wedge (a ramp down to +X), torus, tube, text (3D words) or outline (a drawing from SVG path data).',
+      ),
+    size: mm3.describe(
+      'Width (X), depth (Y) and height (Z) in mm, before it is turned: 0.1 to 1000 each.',
+    ),
+    at: mm3
+      .optional()
+      .describe(
+        "Its centre on X and Y and its bottom on Z, in mm from the plate's centre (default [0, 0, 0]: on the plate).",
+      ),
+    turn: mm3
+      .optional()
+      .describe('Degrees about X, then Y, then Z (fixed axes), about its centre.'),
+    hole: z
+      .boolean()
+      .optional()
+      .describe('A hole cuts the solids of its group; alone it cuts nothing and never prints.'),
+    colour: z.string().optional().describe('Its filament colour, #rrggbb.'),
+    group: z
+      .string()
+      .max(64)
+      .optional()
+      .describe(
+        'Parts sharing a group id are joined: their solids united, their holes cut out of them.',
+      ),
+    name: z.string().max(60).optional(),
+    radius: z.number().optional().describe("A box's corner radius, mm."),
+    sides: z.number().int().optional().describe('A cylinder, cone or pyramid’s sides, 3 to 64.'),
+    top: z.number().optional().describe("A cone's top as a share of its base, 0 to 1."),
+    wall: z.number().optional().describe("A tube's wall, mm."),
+    thickness: z.number().optional().describe("A torus's ring thickness, mm."),
+    text: z
+      .string()
+      .max(100)
+      .optional()
+      .describe("Text's words (its letters are drawn when the editor next opens)."),
+    path: z
+      .string()
+      .max(50000)
+      .optional()
+      .describe("An outline's SVG path data, filled and stretched to its size."),
+  })
+  .strict();
 const name = z
   .string()
   .max(PAGE_NAME_MAX)
@@ -139,9 +200,9 @@ const pageChange = z
       .object({
         op: z.literal('add').describe('Add a page.'),
         kind: z
-          .enum(['logo', 'wireframe', 'photo'])
+          .enum(['logo', 'wireframe', 'photo', 'model'])
           .describe(
-            "What the page is for (wireframe: a screen framed as a device; photo: an empty picture, edited in the editor): the tab's own kind (its first page's), as every page of a tab is one kind.",
+            "What the page is for (wireframe: a screen framed as a device; photo: an empty picture, edited in the editor; model: a 3D model to print, set with the model change): the tab's own kind (its first page's), as every page of a tab is one kind.",
           ),
         size: size.optional(),
         orientation: orientation.optional(),
@@ -215,6 +276,22 @@ const pageChange = z
     z
       .object({ op: z.literal('delete').describe('Delete a page.'), page: pageRef })
       .describe('Delete a page and what is on it. Never the last.'),
+    z
+      .object({
+        op: z.literal('model').describe("Set a model page's parts."),
+        page: pageRef,
+        parts: z
+          .array(part)
+          .max(MODEL_MAX_PARTS)
+          .optional()
+          .describe(
+            'Every part of the model, in order (the whole list: parts left out are removed).',
+          ),
+        plate: plate.optional(),
+      })
+      .describe(
+        "A model page's parts and plate: a 3D model to print, in mm. Read the page's parts first to change some of them.",
+      ),
   ])
   .describe('One page change.');
 
@@ -238,7 +315,9 @@ const pageOut = z
     kind: z
       .string()
       .nullable()
-      .describe('logo, wireframe or photo; null for a blank page whose kind is not chosen yet.'),
+      .describe(
+        'logo, wireframe, photo or model; null for a blank page whose kind is not chosen yet.',
+      ),
     size: z.string().describe('Its size id.'),
     orientation: z.string().nullable().describe('portrait, landscape, or null for none.'),
     rect: canvasRect.describe(
@@ -267,6 +346,15 @@ const pageOut = z
     device: z.string().optional().describe('A wireframe page’s device.'),
     frameLook: z.string().optional().describe('A wireframe page’s frame look.'),
     systemBars: z.boolean().optional().describe('Whether a wireframe page shows its system bars.'),
+    plate: z.string().optional().describe("A model page's plate id."),
+    plateSize: z
+      .object({ label: z.string(), width: z.number(), depth: z.number() })
+      .optional()
+      .describe("A model page's plate, mm."),
+    parts: z
+      .array(part.extend({ id: z.string() }))
+      .optional()
+      .describe("A model page's parts."),
     screen: canvasRect
       .optional()
       .describe(

@@ -43,6 +43,7 @@ const EYEBROW: Record<PageKind, string> = {
   logo: 'Logo tour',
   wireframe: 'Wireframe tour',
   photo: 'Photo tour',
+  model: '3D Model tour',
 };
 
 // Orchestrates the Pages tour (docs/specs/007-editor/pages-tour.md). Mounted once in EditorView beside TourHost.

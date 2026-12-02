@@ -102,8 +102,8 @@ export const PAGE_NAME_MAX = 60;
 
 // What a page is for, fixed once chosen (docs/specs/007-editor/pages-mode.md "Page kinds"): a
 // logo's artboard, a wireframe's device (docs/specs/007-editor/wireframe-pages.md), or a photo to
-// edit (docs/specs/031-photo/photo-pages.md).
-export type PageKind = 'logo' | 'wireframe' | 'photo';
+// edit (docs/specs/031-photo/photo-pages.md), or a 3D model to print (docs/specs/032-model/model-pages.md).
+export type PageKind = 'logo' | 'wireframe' | 'photo' | 'model';
 
 export type Page = {
   id: string;
@@ -194,7 +194,9 @@ function parsePageFields(v: unknown): Page | undefined {
         ? { kind: 'wireframe' as const }
         : p.kind === 'photo'
           ? { kind: 'photo' as const }
-          : {};
+          : p.kind === 'model'
+            ? { kind: 'model' as const }
+            : {};
   // A logo page is the artboard, never patterned nor pictured (docs/specs/007-editor/logo-pages.md).
   if (kindFields.kind === 'logo') {
     const fill = background?.fill?.kind === 'image' ? undefined : background?.fill;
@@ -242,6 +244,8 @@ function parsePageFields(v: unknown): Page | undefined {
       ...lock,
     };
   }
+  // A model page is its viewport, never painted (docs/specs/032-model/model-pages.md "A model page").
+  if (kindFields.kind === 'model') return newModelPage(p.id, name, lock);
   // A page not chosen yet is its sheet (A4), or Fit to Content with its sides.
   const fit = p.size === 'fit' ? parsePageSides(p.fit) : undefined;
   const ownSize =
@@ -250,6 +254,7 @@ function parsePageFields(v: unknown): Page | undefined {
     !PAGE_SIZES[p.size].logoOnly &&
     !PAGE_SIZES[p.size].deviceOnly &&
     !PAGE_SIZES[p.size].photoOnly &&
+    !PAGE_SIZES[p.size].modelOnly &&
     (p.size !== 'fit' || fit !== undefined);
   return {
     id: p.id,
@@ -263,10 +268,13 @@ function parsePageFields(v: unknown): Page | undefined {
   };
 }
 
-/** The page's kind: a logo, a wireframe or a photo page, or null for one whose kind is not chosen
- *  yet. */
+/** The page's kind: a logo, a wireframe, a photo or a model page, or null for one whose kind is not
+ *  chosen yet. */
 export function pageKindOf(page: Pick<Page, 'kind'>): PageKind | null {
-  return page.kind === 'logo' || page.kind === 'wireframe' || page.kind === 'photo'
+  return page.kind === 'logo' ||
+    page.kind === 'wireframe' ||
+    page.kind === 'photo' ||
+    page.kind === 'model'
     ? page.kind
     : null;
 }
@@ -334,6 +342,23 @@ export function newWireframePage(
   };
 }
 
+/** A new model page (docs/specs/032-model/model-pages.md "A model page"): its landscape viewport, never
+ *  painted. */
+export function newModelPage(
+  id: string,
+  name?: string,
+  lock: Pick<Page, 'locked' | 'startedBlank'> = {},
+): Page {
+  return {
+    id,
+    orientation: 'landscape',
+    size: 'model',
+    ...(name ? { name } : {}),
+    kind: 'model',
+    ...lock,
+  };
+}
+
 /** A new logo page (docs/specs/007-editor/logo-pages.md "A logo page"): the 1024 artboard on
  *  plain paper. */
 export function newLogoPage(id: string): Page {
@@ -376,6 +401,8 @@ export function pageLabel(
   count: number,
   // A photo page's picture size, which its label names in place of a paper size.
   photoSize?: { width: number; height: number },
+  // A model page's plate, which its label names in place of a size (docs/specs/032-model/model-pages.md).
+  modelPlate?: { width: number; depth: number },
 ): string {
   const parts: string[] = [];
   if (page.name) parts.push(page.name);
@@ -383,7 +410,9 @@ export function pageLabel(
   const sizeLabel =
     page.kind === 'photo' && photoSize
       ? `${photoSize.width} x ${photoSize.height}`
-      : pageSizeLabel(page);
+      : page.kind === 'model' && modelPlate
+        ? `${modelPlate.width} x ${modelPlate.depth} mm`
+        : pageSizeLabel(page);
   parts.push(sizeLabel);
   const size = page.size ?? 'a4';
   // The sheet says which way it faces; the artboard is square.
@@ -404,6 +433,7 @@ const PAGE_KIND_LABEL: Record<PageKind, string> = {
   logo: 'Logo',
   wireframe: 'Wireframe',
   photo: 'Photo',
+  model: '3D Model',
 };
 
 /** The page's own margin, in canvas px: what layouts keep clear and snapping offers. */
@@ -483,22 +513,30 @@ export function withPages<T extends Pick<Tab, 'elements'>>(
       });
   const { pageOrientation: _legacy, ...rest } = tab;
   void _legacy;
-  return { ...withPhotosKept(rest as T, next), elements, pages: [...next] };
+  return {
+    ...withPageKeyedKept(withPageKeyedKept(rest as T, next, 'photos'), next, 'models'),
+    elements,
+    pages: [...next],
+  };
 }
 
-/** The tab without the photos of pages it no longer has (docs/specs/031-photo/photo-store.md "What
- *  is stored where"). Same tab back when every photo's page is still there. */
-function withPhotosKept<T extends object>(tab: T, pages: readonly Page[]): T {
-  const photos = (tab as { photos?: unknown }).photos;
-  if (!photos || typeof photos !== 'object') return tab;
+/** The tab without the photos or models of pages it no longer has (docs/specs/031-photo/photo-store.md "What is
+ *  stored where", docs/specs/032-model/model-pages.md). Same tab back when every one's page is still there. */
+function withPageKeyedKept<T extends object>(
+  tab: T,
+  pages: readonly Page[],
+  field: 'photos' | 'models',
+): T {
+  const byPage = (tab as Record<string, unknown>)[field];
+  if (!byPage || typeof byPage !== 'object') return tab;
   const ids = new Set(pages.map((p) => p.id));
-  const keys = Object.keys(photos);
+  const keys = Object.keys(byPage);
   if (keys.every((k) => ids.has(k))) return tab;
   const kept = Object.fromEntries(
-    Object.entries(photos as Record<string, unknown>).filter(([k]) => ids.has(k)),
+    Object.entries(byPage as Record<string, unknown>).filter(([k]) => ids.has(k)),
   );
-  const out = { ...tab } as T & { photos?: unknown };
-  if (Object.keys(kept).length > 0) out.photos = kept;
-  else delete out.photos;
-  return out;
+  const out = { ...tab } as Record<string, unknown>;
+  if (Object.keys(kept).length > 0) out[field] = kept;
+  else delete out[field];
+  return out as T;
 }

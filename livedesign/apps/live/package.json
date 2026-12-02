@@ -28,6 +28,7 @@
     "@livedesign/design": "workspace:*",
     "@livedesign/design-views": "workspace:*",
     "@livedesign/help-registry": "workspace:*",
+    "@livedesign/model-engine": "workspace:^",
     "@livedesign/photo-engine": "workspace:*",
     "@livedesign/telemetry-client": "workspace:*",
     "@livedesign/template-previews": "workspace:*",

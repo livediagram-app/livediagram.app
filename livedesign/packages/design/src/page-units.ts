@@ -4,6 +4,7 @@
 import {
   pagesOf,
   newLogoPage,
+  newModelPage,
   newPhotoPage,
   newWireframePage,
   withPages,
@@ -13,6 +14,8 @@ import {
 import type { Tab } from './index';
 import type { WireframeDeviceId } from './wireframe-device';
 import { blankPhoto, withPhoto } from './photo-pages';
+import { withModel } from './model-pages';
+import { emptyModel } from '@livedesign/model-engine';
 import { newPageBackgroundOf } from './tab-new-page-background';
 
 type PagesTab = Pick<Tab, 'elements'> & {
@@ -64,7 +67,7 @@ export function offersPageKindChoice(
 }
 
 /** The tab with its first page's kind chosen: a logo page (the 1024 artboard), a wireframe page
- *  (the device) or a photo page (a blank photo). Null when the page no longer offers the choice. */
+ *  (the device), a photo page (a blank photo) or a model page (an empty plate). Null when the page no longer offers the choice. */
 export function withPageKindChosen<T extends PagesTab>(
   tab: T,
   pageId: string,
@@ -83,6 +86,10 @@ export function withPageKindChosen<T extends PagesTab>(
     // A photo page keeps the page's name; it is never painted, its picture blank until started.
     const photoPage = { ...newPhotoPage(page.id), ...(name ? { name } : {}) };
     return withPhoto(withPages(tab, [photoPage]), page.id, blankPhoto());
+  }
+  if (kind === 'model') {
+    // A model page keeps the page's name; it is never painted, its plate empty.
+    return withModel(withPages(tab, [newModelPage(page.id, name)]), page.id, emptyModel());
   }
   if (kind === 'logo') {
     // The artboard keeps the page's name and fill; a logo page takes no pattern.

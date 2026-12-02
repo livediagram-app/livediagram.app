@@ -2,7 +2,7 @@
 // docs/specs/024-agents/edit-operations.md "replace"): what an open editor is sent for them, and the write when no
 // element changed, so no changeset records it. Shared by an agent's Pages edit and a template `replace` on a tab that
 // exists.
-import { tabPhotoOps, type RoomOp } from '@livedesign/api-schema';
+import { tabModelOps, tabPhotoOps, type RoomOp } from '@livedesign/api-schema';
 import { pageStepsOf, type Tab } from '@livedesign/design';
 import { isTabRevStale, upsertTabAtRev } from '../db';
 import { TabTooLargeError } from '../limits';
@@ -30,7 +30,7 @@ const PAGE_FIELDS = [
 /** The ops an editor's own edit would send for the same change, minus the elements (the changeset
  *  carries those): the pages patch, then the photo of each photo page added, duplicated or deleted
  *  (an open editor drops `photos` from a `tab-meta`, so without its photo ops it held the page blank,
- *  and its next save wrote the photo away). */
+ *  and its next save wrote the photo away), and the model of each model page likewise. */
 export function pagesRoomOps(
   before: Tab,
   after: Tab,
@@ -55,7 +55,7 @@ export function pagesRoomOps(
       ...(clear.length ? { clear: clear } : {}),
       ...(pageSteps.length ? { pageSteps } : {}),
     });
-  ops.push(...tabPhotoOps(before, after));
+  ops.push(...tabPhotoOps(before, after), ...tabModelOps(before, after));
   return ops;
 }
 

@@ -13,6 +13,7 @@ import {
   isHex,
   isPlateId,
   modelsOf,
+  needsOutline,
   normalDegrees,
   parseModel,
   parseOutline,
@@ -53,6 +54,13 @@ describe('parsePart', () => {
     expect(parsePart({ ...box(), size: [1, 2] })).toBeUndefined();
     expect(parsePart({ ...box(), at: [0, 0, Number.NaN] })).toBeUndefined();
     expect(parsePart({ ...box(), shape: 'outline' })).toBeUndefined();
+    // Text may wait for its outline.
+    expect(parsePart({ ...box(), shape: 'text', text: 'Hi' })).toMatchObject({
+      shape: 'text',
+      text: 'Hi',
+    });
+    expect(needsOutline(parsePart({ ...box(), shape: 'text', text: 'Hi' })!)).toBe(true);
+    expect(needsOutline(box())).toBe(false);
   });
 
   it('clamps sizes, places and settings into range', () => {

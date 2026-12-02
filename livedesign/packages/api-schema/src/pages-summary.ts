@@ -15,9 +15,34 @@ import {
   type Tab,
 } from '@livedesign/design';
 import { textsLeftOutLine, withLaidOutTexts } from '@liveworkspace/edit-operations/laid-out-texts';
-import type { LaidOutTexts, PageSummary } from './pages';
+import type { LaidOutTexts, ModelPartSummary, PageSummary } from './pages';
+import { modelsOf, plateOf, type Part } from '@livedesign/model-engine';
 
-export type PagesTab = Pick<Tab, 'elements' | 'pages'> & { pageOrientation?: unknown };
+export type PagesTab = Pick<Tab, 'elements' | 'pages'> & {
+  pageOrientation?: unknown;
+  models?: unknown;
+};
+
+/** A model page's part as an agent reads it (docs/specs/032-model/model-pages.md "Agents"). */
+export function partSummary(p: Part): ModelPartSummary {
+  return {
+    id: p.id,
+    shape: p.shape,
+    size: p.size,
+    at: p.at,
+    ...(p.turn ? { turn: p.turn } : {}),
+    colour: p.colour,
+    ...(p.hole ? { hole: true } : {}),
+    ...(p.group ? { group: p.group } : {}),
+    ...(p.name ? { name: p.name } : {}),
+    ...(p.text ? { text: p.text } : {}),
+    ...(p.radius ? { radius: p.radius } : {}),
+    ...(p.sides ? { sides: p.sides } : {}),
+    ...(p.top ? { top: p.top } : {}),
+    ...(p.wall ? { wall: p.wall } : {}),
+    ...(p.thickness ? { thickness: p.thickness } : {}),
+  };
+}
 
 // A picture's overlay in words: "light 60%", or "no overlay".
 const overlayWords = (o: { kind: string; strength: number } | undefined) =>
@@ -49,6 +74,7 @@ const roundRect = (r: { x: number; y: number; width: number; height: number }) =
 /** Every page as the answers list it; each one `laidOut` names (a change laid it out) with its texts. */
 export function pageSummaries(tab: PagesTab, laidOut?: LaidOutTexts): PageSummary[] {
   const laid = layOutPages(pagesOf(tab));
+  const models = laid.some((p) => p.kind === 'model') ? modelsOf(tab) : {};
   const pages = laid.map((p, i) => ({
     place: i + 1,
     id: p.id,
@@ -72,6 +98,16 @@ export function pageSummaries(tab: PagesTab, laidOut?: LaidOutTexts): PageSummar
           systemBars: pageShowsSystemBars(p),
           screen: roundRect(pageContentBox(p)),
         }
+      : {}),
+    ...(p.kind === 'model'
+      ? (() => {
+          const m = models[p.id] ?? { parts: [] };
+          return {
+            plate: m.plate ?? 'bambu',
+            plateSize: plateOf(m),
+            parts: m.parts.map(partSummary),
+          };
+        })()
       : {}),
   }));
   // The refs are worked out only when a page was laid out: most answers list no texts.
