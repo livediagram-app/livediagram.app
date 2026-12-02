@@ -92,18 +92,26 @@ describe('applyReplace on an existing tab', () => {
   });
 
   it("keeps a graph's tones: the presets resolve with the tab's theme, as on a new tab", () => {
+    // A step given the strong tone against a plain one (a terminal would take the strong tone of its own: the start
+    // and end of a flow share one look).
     const toned = {
       nodes: [
-        { id: 'go', label: 'Go', shape: 'stadium', tone: 'strong' as const },
+        { id: 'go', label: 'Go', shape: 'stadium' },
+        { id: 'check', label: 'Check', tone: 'strong' as const },
+        { id: 'pack', label: 'Pack' },
         { id: 'end', label: 'Stop', shape: 'stadium' },
       ],
-      edges: [{ from: 'go', to: 'end' }],
+      edges: [
+        { from: 'go', to: 'check' },
+        { from: 'check', to: 'pack' },
+        { from: 'pack', to: 'end' },
+      ],
     };
     const { tab: next } = applied(applyReplace(themed('ocean'), { graph: toned }, options));
-    const go = next.elements.find((el) => el.id === 'go') as { fillColor?: string };
-    const end = next.elements.find((el) => el.id === 'end') as { fillColor?: string };
-    expect(go.fillColor).toBeDefined();
-    expect(go.fillColor).not.toBe(end.fillColor);
+    const fill = (id: string) =>
+      (next.elements.find((el) => el.id === id) as { fillColor?: string }).fillColor;
+    expect(fill('check')).toBeDefined();
+    expect(fill('check')).not.toBe(fill('pack'));
   });
 
   it('round trips through its element ops and their inverse', () => {

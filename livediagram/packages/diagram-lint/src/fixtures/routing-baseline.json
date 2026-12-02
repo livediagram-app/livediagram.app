@@ -20,14 +20,14 @@
     "extent": "934×1020"
   },
   "graph-flow-13-bus": {
-    "shared": 3814,
+    "shared": 1304,
     "crossed": 0,
-    "strikes": 1,
+    "strikes": 0,
     "kinks": 0,
-    "crossings": 3,
+    "crossings": 2,
     "behind": 0,
     "collisions": 0,
-    "extent": "1876×1084"
+    "extent": "2134×950"
   },
   "graph-flow-13": {
     "shared": 1440,
@@ -57,7 +57,7 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "1218×2326"
+    "extent": "1231×2326"
   },
   "graph-flow-9": {
     "shared": 0,
@@ -74,7 +74,7 @@
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 2,
+    "crossings": 0,
     "behind": 0,
     "collisions": 0,
     "extent": "3044×1140"
@@ -84,7 +84,7 @@
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 5,
+    "crossings": 3,
     "behind": 0,
     "collisions": 0,
     "extent": "2587×974"
@@ -104,7 +104,7 @@
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 2,
+    "crossings": 0,
     "behind": 0,
     "collisions": 0,
     "extent": "3027×974"
