@@ -22,6 +22,7 @@ import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { Divider } from '@/components/palette/strip-rail-items';
 import { MODEL_CATEGORIES, type ModelCategory, type ModelTile } from './model-catalogue';
 import { ModelIconsBrowser } from './ModelIconsBrowser';
+import { BrowseLayoutContext } from '@/components/palette/PaletteCategoryBrowser';
 
 /** The drag's data type: a tile's id, dropped on the plate. */
 export const MODEL_TILE_TYPE = 'application/x-livedesign-model-tile';
@@ -99,7 +100,10 @@ export function ModelShapeBar({
       // Icons browses the icon library; a pick adds it and closes the tray, as a tile does.
       catalogue: (content, id) =>
         id === 'model-icons' ? (
-          <ModelIconsBrowser view={view} done={() => close.current(false)} />
+          // Two panes edge to edge, the groups' rail beside a gallery of icons, as the board's Icons.
+          <BrowseLayoutContext.Provider value="rail">
+            <ModelIconsBrowser view={view} done={() => close.current(false)} />
+          </BrowseLayoutContext.Provider>
         ) : (
           content
         ),

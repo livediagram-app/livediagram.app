@@ -9,7 +9,7 @@ export const QUICK_STYLE_SIDEBAR_PADDING = 12;
 export const QUICK_STYLE_SIDEBAR_WIDTH =
   QUICK_ROW_TARGETS * QUICK_TARGET_PX + 2 * QUICK_STYLE_SIDEBAR_PADDING + 2;
 // On a model page in focus, where the Part panel is the sidebar: room for its colour picker (276 px) inside its padding.
-export const MODEL_PART_SIDEBAR_WIDTH = 300;
+export const MODEL_PART_SIDEBAR_WIDTH = 328;
 
 /** The sidebar's design width: the Part panel's on a model page in focus, else a colour row's. */
 export function quickStyleSidebarWidth(modelFocused: boolean): number {

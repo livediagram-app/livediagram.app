@@ -1,10 +1,9 @@
 // The steps of Show Me on a 3D model page (docs/specs/032-model/model-pages.md "Working on a model page"), and the
-// Pages tour's 3D Model track: the 3D tools, the viewport, the handles, plates and Export. Each step rings a real control
+// Pages tour's 3D Model track: the 3D tools, the viewport, the handles and Export. Each step rings a real control
 // of the page it was started on, which stays usable.
 import type { PageTourApi, PageTourStep } from './page-tour-api';
 
 const tool = (label: string) => () => `[aria-label="3D Tools"] button[aria-label^="${label}"]`;
-const dock = (label: string) => () => `button[aria-label^="${label}"]`;
 
 const SHAPES: PageTourStep = {
   id: 'shapes',
@@ -34,13 +33,6 @@ const GIZMO: PageTourStep = {
   selector: (api: PageTourApi) => `[data-model-page="${api.pageId}"]`,
 };
 
-const PLATES: PageTourStep = {
-  id: 'plates',
-  title: 'Plates',
-  body: 'Too big for one print? Add plates and move parts between them; Export makes a file for each.',
-  selector: dock('Plate'),
-};
-
 const OUTRO: PageTourStep = {
   id: 'outro',
   card: 'outro',
@@ -49,5 +41,5 @@ const OUTRO: PageTourStep = {
 };
 
 export function modelTourSteps(): PageTourStep[] {
-  return [SHAPES, VIEWPORT, HOLES, GIZMO, PLATES, OUTRO];
+  return [SHAPES, VIEWPORT, HOLES, GIZMO, OUTRO];
 }

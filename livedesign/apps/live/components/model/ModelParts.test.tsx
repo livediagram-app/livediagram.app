@@ -31,7 +31,7 @@ describe('partsRows', () => {
     expect(rows.map((r) => [r.key, r.name, r.line, r.ids])).toEqual([
       ['a', 'Base', 'Box', ['a']],
       ['g', 'Group', 'Group of 2', ['b', 'c']],
-      ['d', 'Cylinder', 'Cylinder hole', ['d']],
+      ['d', 'Cylinder', '10 x 10 x 10 mm hole', ['d']],
     ]);
     expect(rows[2]!.hole).toBe(true);
     expect(rows[2]!.colour).toBeNull();

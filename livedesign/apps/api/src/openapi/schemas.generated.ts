@@ -3858,6 +3858,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "FinishPlace": {
+    "description": "Where a finish goes: the part's walls, or its top.",
+    "enum": [
+      "sides",
+      "top"
+    ],
+    "type": "string"
+  },
   "Folder": {
     "additionalProperties": false,
     "properties": {
@@ -5456,9 +5464,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "plate": {
         "$ref": "#/components/schemas/PlateId"
-      },
-      "plates": {
-        "type": "number"
       },
       "surface": {
         "$ref": "#/components/schemas/SurfaceId"
@@ -7141,6 +7146,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "colour": {
         "type": "string"
       },
+      "finishes": {
+        "items": {
+          "$ref": "#/components/schemas/PartFinish"
+        },
+        "type": "array"
+      },
       "flip": {
         "const": true,
         "type": "boolean"
@@ -7170,9 +7181,6 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "outline": {
         "$ref": "#/components/schemas/Outline"
-      },
-      "plate": {
-        "type": "number"
       },
       "radius": {
         "type": "number"
@@ -7208,6 +7216,47 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "size",
       "at",
       "colour"
+    ],
+    "type": "object"
+  },
+  "PartFinish": {
+    "additionalProperties": false,
+    "description": "One finish on a part: a texture, where it goes, how deep its grooves are and how far apart (mm; absent is the texture's own, finishSettings), and which way they run (upright when absent; level; slanted).",
+    "properties": {
+      "depth": {
+        "type": "number"
+      },
+      "direction": {
+        "enum": [
+          "level",
+          "slant"
+        ],
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "ribbed",
+          "fluted",
+          "wavy",
+          "ridged",
+          "knurled",
+          "twisted",
+          "waffle",
+          "stepped",
+          "dimpled"
+        ],
+        "type": "string"
+      },
+      "on": {
+        "$ref": "#/components/schemas/FinishPlace"
+      },
+      "spacing": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "kind",
+      "on"
     ],
     "type": "object"
   },

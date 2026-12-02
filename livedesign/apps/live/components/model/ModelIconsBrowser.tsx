@@ -35,6 +35,9 @@ export async function addIconPart(view: ModelEditorView, id: string): Promise<bo
   return true;
 }
 
+// A print cannot move: the Animated group is left out.
+const NO_MOTION = ['animated'] as const;
+
 export function ModelIconsBrowser({ view, done }: { view: ModelEditorView; done: () => void }) {
   const loaded = useIconCatalogs();
   const [query, setQuery] = useState('');
@@ -51,6 +54,7 @@ export function ModelIconsBrowser({ view, done }: { view: ModelEditorView; done:
       iconResults={results}
       stickerResults={[]}
       stickers={false}
+      leaveOut={NO_MOTION}
       loading={!loaded}
     />
   );

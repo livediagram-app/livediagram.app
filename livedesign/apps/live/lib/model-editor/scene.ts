@@ -32,6 +32,7 @@ import { TransformControls } from 'three/examples/jsm/controls/TransformControls
 import { plateOf, type Model, type Vec3 } from '@livedesign/model-engine';
 import type { BuiltModel, BuiltUnit, ModelBuilder } from '@livedesign/model-engine/build';
 import type { CameraView, GizmoMode } from './model-ui';
+import { Reviewer } from './scene-review';
 import { BRAND, drawPlate, plateKeyOf } from './scene-plate';
 import {
   boundsOnScreen,
@@ -187,6 +188,9 @@ export class ModelScene {
       () => this.draw(),
       () => this.render(),
     );
+    this.reviewer = new Reviewer(this.rig, this.camera, this.controls, () =>
+      viewAim('fit', plateOf(this.model), this.allBounds(), this.camera.fov, this.camera.aspect),
+    );
 
     this.gizmo = new TransformControls(this.camera, input);
     this.gizmo.setSize(0.9);
@@ -333,6 +337,7 @@ export class ModelScene {
 
   // The camera's moves: the View menu's glide, the zoom buttons', the kept pose.
   private readonly rig: CameraRig;
+  private readonly reviewer: Reviewer;
 
   setMode(mode: GizmoMode): void {
     this.mode = mode;
@@ -637,11 +642,15 @@ export class ModelScene {
 
   /** Moves the camera to a view (Fit: around the selection, else the whole model). */
   view(name: CameraView, draw = true): void {
+    if (name === 'review') return this.reviewer.start();
     const bounds = name === 'fit' ? (this.selectedBounds() ?? this.allBounds()) : null;
     const { fov, aspect } = this.camera;
     const { to, target, dist } = viewAim(name, plateOf(this.model), bounds, fov, aspect);
     this.rig.go(to, target, dist, draw);
   }
+
+  // Review: a flyover round the whole model; Stop swings back to where it set off.
+  stopReview = (): void => this.reviewer.stop();
 
   private allBounds(): { min: Vector3; max: Vector3 } | null {
     const views = [...this.units.values()];

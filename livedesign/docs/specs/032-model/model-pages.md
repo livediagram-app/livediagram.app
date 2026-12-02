@@ -141,7 +141,12 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   Selection** (F), in the **View** menu beside the zoom cluster (in the place the theme button takes on other tabs).
   The four views are tiles two by two, each a small cube with the side that view faces lit in the brand colour (all
   three for Home) and an arrow where the camera looks from, its name and a line under it; Frame Selection is a wide
-  row under them, one line, with its F key.
+  row under them, one line, with its F key. Above it, **Review** ("Fly round it, then back"): a 12 second flyover
+  for a quick check from every side. The camera swings in to frame the whole model, circles it once from the side
+  you look from (low round the sides, rising to look down over the top halfway, low again), then swings back to the
+  view it set off from. A **Reviewing** pill at the top of the viewport has **Stop** (or Esc, which leaves the
+  selection be), swinging back at once; dragging the view stops it where it is. Under reduced motion it holds at six
+  sides in turn rather than moving between them.
 - **Snap**: the step moves, sizes and turns round to, a magnet button left of **View** in that cluster (`1 mm`, or
   `Off`; a glyph alone when the dock shows no names). Not on a phone, whose cluster has no room: the step stays as
   set. Pressing it opens the steps above it as tiles two by two, Off across the top (a part gliding free, "Move
@@ -169,7 +174,7 @@ to add, and Export stays in its card. For someone who may edit it:
   - **Basic** (a grid, under subheadings): Solids: **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**,
     **Wedge**, **Torus**, **Tube**, **Rounded** (a box with 3 mm corners), **Triangle**, **Hexagon**, **Dome** (a half
     sphere) and **Base Plate** (60 x 60 x 2 mm); Flat Shapes, each an extrusion 5 mm high: **Disc**, **Diamond**,
-    **Pentagon**, **Octagon**, **Star**, **Heart** and **Gear** (with its bore open).
+    **Pentagon** and **Octagon**. No tile repeats an icon: a star, a heart or a gear is added from Icons. Images: **Image**, the image picker ("Importing a file").
   - **Text**: **Text**, **Number**, **Initials** and **Name Tag** (a rounded plate with words on it, grouped).
   - **Icons**: livediagram's Icons category, the same groups (Tech, People, Arrows, Nature & Weather...) and search
     over the one line-art icon library (no stickers: a colour emoji has no outline to stand up). A pick adds the icon
@@ -217,7 +222,7 @@ to add, and Export stays in its card. For someone who may edit it:
   anything is typed it lists the tiles, by category. A tile from it adds its part as the flyout's do, and closes it. The board's element types, which a model never takes, are not offered.
 - **No Library**: the Library's button (images and saved elements for the board) is not on the strip of a model tab.
 
-**Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print
+**Import** (a model from the person's files, "Importing a file" below) and **Export** (the 3D Print
 export, "Exports" below) stand in a card of their own in the top-right corner's row, left of Share and the account
 (`ModelFileCard`, portalled into EditorCornerActions' `data-corner-beside`; the palette strip keeps clear of the whole
 row). A Participant or a Viewer has Export alone there.
@@ -226,6 +231,9 @@ When the strip has no room for every tool even as glyphs, the categories past th
 the strip is the same as everywhere else: the 3D categories in place of the board's, named, swiping sideways as the
 palette's own do (never folded), each opening its flyout. The Part panel opens from the model page's **Appearance**, as
 Quick Style does on a phone: one row, **Part**, while a part is selected, opening the panel in a sheet of its own.
+While the model fills a phone's screen, that title bar sits behind it, so the selection toolbar starts with **Part**
+(a sliders glyph) there, opening the same sheet; a double-click on a text part's words opens it too, its Text field
+ready to type.
 
 ### Selecting parts
 
@@ -279,8 +287,10 @@ a nudge, a delete), so no path changes it; only its own `locked` may change, and
 
 ### Importing a file
 
-**Import** in the 3D tools opens the file picker (several files at once); a file dropped on the view imports where it
-lands on the plate. Each file:
+**Import** in the 3D tools opens the file picker for models (STL, 3MF, OBJ; several at once); a file dropped on the
+view, a model or a drawing, imports where it lands on the plate. A picture is added from **Image** in Basic (its
+Images band): the image picker every app has (Gallery, Upload, Search), the picture chosen traced as a drawing is,
+below. Each file:
 
 - **A model** (STL, binary or text; 3MF; OBJ) becomes an **imported model** part: its triangles read, corners shared
   where they meet, and checked to close round a solid (a model that does not is refused: "… is not a closed solid, so
@@ -292,7 +302,7 @@ lands on the plate. Each file:
   beside the rest of the model (5 mm clear, as a slicer places a second object); dropped on the view, where it lands. An
   imported model is a part like any other: moved, turned, sized, coloured, made a hole, grouped and cut, exported, and
   drawn in the sketch as a block of its bounds.
-- **A drawing** (SVG, PNG, JPEG, WebP) becomes an extrusion 5 mm high, its longer side 40 mm, as a pasted drawing:
+- **A drawing** (SVG, PNG, JPEG, WebP, dropped or from Image) becomes an extrusion 5 mm high, its longer side 40 mm, as a pasted drawing:
   traced where it is opaque, or, with no see-through part, where it is dark on light. An SVG is drawn as a picture, so
   nothing in it runs.
 - **Limits**: a model at most 300,000 triangles (a larger one is refused with "Simplify it in your slicer or modelling
@@ -317,8 +327,8 @@ with **Parts**: a layers glyph and the word (the glyph alone where the cluster d
 cluster narrow; its label says the count. It
 opens a popover under an illustrated header ("Parts", "Press one to select it") listing every part in the model's order,
 each group once as one row where its first part stands. A row shows the part's shape glyph (two squares for a group)
-with a dot of its colour (stripes for a hole), its name, and under it its shape ("Box", "Cylinder hole") or
-"Group of n". With no parts it says "No parts yet. Add one from the palette."
+with a dot of its colour (stripes for a hole), its name, and under it its shape ("Box", "Cylinder hole"), its size
+("20 x 20 x 20 mm") where its name already says its shape, or "Group of n". With no parts it says "No parts yet. Add one from the palette."
 
 - A press on a row selects that part or group, as a press on it in the view does; Shift or Cmd/Ctrl adds it or takes it
   away. The rows in the selection are marked in the brand tint. The popover stays open, so a part hidden among others
@@ -331,7 +341,13 @@ with a dot of its colour (stripes for a hole), its name, and under it its shape 
 While parts are selected on a model page in focus, the **Part panel** shows. On a desktop it **is the Quick Style
 sidebar** ([Quick Style bar](../008-canvas/quick-style-panel.md) "Where it sits"): docked down the canvas's left as
 Contents docks, flush beside a docked Contents, from below the Toolbar strip to the canvas's foot, its sections
-scrolling inside it; closed with its ×, or by clearing the selection. On a phone it is the Part sheet. For one part, or several (a field they differ in shows blank, and a value typed
+scrolling inside it; closed with its ×, or by clearing the selection. It is 328 px wide, so a row of filament swatches fits whole. Its
+heading is the part's **Name**, typed in place (a text part's is its words; several parts show their count). Below it
+the Solid or Hole switch, then its sections in order: Text, Colour, Size, Placement (Position and Turn), Finish, and
+the shape's own settings. Every section but Text folds: its heading a button with a chevron, folding and opening
+with a short slide (none under reduced motion), and folded it shows a summary (the colour's swatch, the size, the
+position, the finishes). What is folded is kept in this browser for every part; the shape's settings start
+folded, Finish folded each time the panel shows, the rest open. On a phone it is the Part sheet. For one part, or several (a field they differ in shows blank, and a value typed
 sets each):
 
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
@@ -339,7 +355,8 @@ sets each):
   closed on Enter or leaving the field; the letters drawn in once the font is in are part of that step, never one of
   their own. Enter and a double-click on the part focus the field
   with its words selected.
-- **Name** (at most 60 characters; absent shows the shape's name).
+- **Name** (at most 60 characters; absent shows the shape's name). A text part has none: its words are its name, in
+  the Parts list and everywhere a part is named.
 - **Solid / Hole**.
 - **Colour**: the app's colour picker ([Colour picker](../004-interface-design/colour-picker.md)), its first group
   the model palette's 12 filament colours (**Filament**: White, Black, Grey, Red, Orange, Yellow, Green, Cyan, Blue,
@@ -350,10 +367,48 @@ sets each):
   off, each side typed alone.
 - **Position**: X, Y and Z in mm, the part's centre from the plate's centre (Z its bottom from the plate).
 - **Turn**: X, Y and Z in degrees.
-- **Shape** settings, by shape: a box's **Corner Radius** and **Wall** under **Hollow** (mm; 0 is solid, more hollows it open at the top, its
-  sides and floor that thick); a cylinder, cone or pyramid's **Sides** (3 to 64; a
+- **Shape** settings, by shape: a box's **Corner Radius** and **Hollow Wall** side by side (mm; 0 is solid, more hollows it open at the top,
+  its sides and floor that thick, its inside's corners rounded the wall less than the outside's so the wall is even
+  all round); a cylinder, cone or pyramid's **Sides** (3 to 64; a
   cylinder and cone default to smooth, 64); a cone's **Top** (the top's share of the base, 0 to 100%); a tube's
   **Wall** (mm). A wall keeps its thickness as the part is sized (2 mm stays 2 mm); a torus's **Thickness** (mm).
+- **Finish** (`finishes`, in order, at most 4; absent is smooth all over): textures cut into a part, so it prints as
+  it shows. Offered for a box, a cylinder, a tube, text and a drawing (the shapes that stand straight up). The
+  section starts folded every time the panel shows, its summary each finish by name ("Ribbed, Waffle on Top", or
+  Smooth). Open, a row for each finish: its swatch, its name, a line ("Sides · 0.8 mm, 3 mm apart · Level"), a grip
+  to drag it up or down the list, and Remove (a bin, shown on hover, always on a touch screen). With none, "Smooth
+  all over. Add a texture to its sides or its top." Under the rows, **Add Finish** (dashed, full width; "Up to 4
+  finishes" when full) adds one (on the sides, or the top when the sides have one already) and opens it. A row
+  opens its finish in a popover beside the panel, pointing at it (the shared AnchoredPopover, beside the panel,
+  focus on the panel, Escape or a press outside closing it):
+  - its swatch, name and "Finish 2 of 3", and Done (×);
+  - **Texture**, a tile for each that goes there, each drawing its texture: **Ribbed** (upright ribs 3 mm apart,
+    grooves 0.8 mm deep); **Fluted** (round flutes 5 mm wide, 1 mm deep); **Wavy** (a soft wave 8 mm long, 1 mm
+    deep); **Ridged** (level grooves 2 mm apart, 0.6 mm deep, for grip); **Waffle** (a grid of square studs, 4 mm);
+    **Stepped** (level terraces 3 mm tall, 1 mm deep); and, on a cylinder or tube's walls alone (any top takes them),
+    **Knurled** (diamonds, like a tool's grip), **Twisted** (ribs that spiral up) and **Dimpled** (round dimples
+    like a golf ball);
+  - **Sides** or **Top** (`on`): where it goes;
+  - for Ribbed, Fluted and Wavy, **Upright**, **Level** or **Slanted** (`direction`; absent is Upright): which way
+    the grooves run. Level runs them round the part (a stack of insets, or on a round part one mesh); Slanted leans
+    them 30 degrees up a round part's walls, and is offered only for a top or when every part is a cylinder or tube.
+    On a top, Upright runs the lines front to back, Level side to side and Slanted at 45 degrees. Ridged and
+    Stepped always run level; the others keep their own;
+  - **Groove** (how deep it cuts, 0.1 to 5 mm, never past a quarter of the part's narrower side) and **Spacing**
+    (how far apart, 1 to 40 mm; `depth`, `spacing`), each showing the texture's own until set;
+  - **Move Up**, **Move Down** and **Remove**.
+    A finish cuts inward only, so the part stays the size it says; its top and bottom stay flat to print on, but for a
+    top finish's grooves. On the sides the outline is cut in; several side finishes cut together, so Ribbed upright and
+    Ribbed level make a grid. On the top, grooves are cut down from it, the groove deep and the spacing apart: lines
+    for Ribbed (half the spacing wide), Fluted (wider), Wavy (wavy) and Twisted (on a slant), a grid for Waffle and a
+    diamond grid for Knurled, rings following the outline in for Ridged and Stepped, and dots for Dimpled (at most
+    about 900, spaced wider past that), each running out to the edge. The order is the list's own: the finishes cut
+    together, so it changes how the list reads, not the solid. A box's corner radius rounds its upright edges alone
+    under a finish, and a hollow box or tube keeps its inside smooth. Several parts selected share one list, the
+    first's, with "The parts differ: a change sets this list on all of them." when they do not match; each part takes
+    the finishes it can, and a finish a part cannot take leaves it out. A big part's Waffle spaces its studs wider (at
+    most about 1,200) a round part's Waffle or Dimpled grid is held to 40,000 points, and a side finish stacked with another keeps
+    at most 60 grooves along its run, spaced wider past that, so it builds in a moment.
 
 The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth
 of a millimetre. A number field takes arithmetic (`20+5`, `40/2`) and rounds to 0.01 mm; Enter sets it and keeps the
@@ -433,42 +488,19 @@ the real 3D chrome while a person watches.
   once taken (kept in the browser).
 - **The topics.** **The Basics** (Add a Box, Size it in the Part panel, Colour it, a Round Hole grouped to cut through
   it, Look from the Top and back Home); **Make a Keyring** (a Key Fob from Badges, where its words are typed, Export);
-  **Icons in 3D** (Icons searched for a rocket, picked, then Import for a logo on a see-through background); **Plates**
-  (a Box on Plate 1, Add Plate and a Cylinder on it, back to Plate 1, Export's Every Plate).
+  **Icons in 3D** (Icons searched for a rocket, picked, then Import for a logo on a see-through background).
 - **The replay** runs on a copy of the model, starting from an empty plate: Example glides to each control and presses
   it (a ring as it lands), and the model page shows the copy. Nothing is committed, synced, saved or put in history;
-  ending it puts the design's model, the plate in view and the selection back as they were. A shield holds the page
+  ending it puts the design's model and the selection back as they were. A shield holds the page
   while it plays.
 - **The player**, low over the view above the dock: Example's line for the chapter, Pause and Play, the chapters (a
   press replays from that chapter's start), **Your Turn** (ends it and comes back to Get Started) and, once done,
   **More Topics**. Escape ends it. Under reduced motion the cursor jumps and the waits are short.
 
-## Plates
-
-A model prints on one plate or several (at most 9), so a model too big or too many-coloured for one print splits into
-prints of its own. Each part is on one plate (`plate`, 2 up; absent is the first), the model counting its plates
-(`plates`; absent is one, and never fewer than the last plate a part is on).
-
-- **One plate in view.** The view shows the plate in view and its parts alone, each person's own choice (never
-  synced; a plate removed by someone else shows the last one). Every tool acts on that plate as if it were the whole
-  model: adding a part puts it there, it lands on what is on that plate, Select All, Align, Duplicate's spot, the
-  Parts list, the print estimate and Ask AI all see that plate's parts and no other's. Undo and Redo take back
-  whatever plate an edit was on.
-- **The Plates button**, first in the bottom-right cluster (before Parts), names the plate in view (`2/3` with
-  several, `Plate` with one) and opens the plates above it: each plate a full-width row with its parts counted,
-  the one in view ticked, a press showing it. For an Editor, **Add Plate** (an empty plate after the last, shown at
-  once), **Move Selected Parts** (a row for each other plate: the selection, whole groups, moves there standing as it
-  stood, and that plate shows) and **Remove Plate n** (the plate in view, only once it is empty: "Move or delete its
-  parts first"; the plates after it move up one). A Viewer or Participant sees the button only when there are several
-  plates, to look at each.
-- **Exports** offer the plate in view, every plate (a file each), or the selected parts ("Exports" below).
-- Agents see every plate's parts, each with its plate; an agent's edit keeps a part's plate.
-
 ## Exports
 
 - **3D Print** (the Export dialog's card, while the tab has a model page; and the Export button in the 3D tools):
-  which model page, then what of it (**Export**, shown when there is a choice): **The Model** (one plate) or **This
-  Plate** and **Every Plate** (several: a file for each plate with parts, named `… - Plate 2.3mf`), and **Selected
+  which model page, then what of it (**Export**, shown when there is a choice): **The Model**, and **Selected
   Parts** while parts are selected (their groups whole, `… - Selection`); then **Format**: **3MF** (the default: one object per group or lone solid, in millimetres, its
   colours as one colour group, so Bambu Studio opens its colour import and matches each colour to a filament; the
   colours named in the file's description) or **STL** (binary, the
@@ -476,6 +508,10 @@ prints of its own. Each part is on one plate (`plate`, 2 up; absent is the first
   `<design name> - <page name or Page n>.3mf` / `.stl`. A 3MF's mesh shares each corner between the triangles that
   meet there (vertices welded by their written coordinates, slivers dropped), so slicers read every object as one
   closed solid.
+- **A hole that will not cut**: a hole sits in a solid but is grouped with no solid (alone, or with holes only), so it
+  shows as a hole and prints as nothing. The dialog says so ("A hole will not cut", or how many) with **Group and
+  Cut** for an Editor on the page in view: each such hole joins the group of the solids its box overlaps, one undo
+  step, and the export then cuts it.
 - An empty model (no solids) cannot be exported: the button says "Add a solid shape to export".
 - **Pictures of the page** (the page thumbnails, PNG, JPEG, PDF, side-by-side previews) draw the model's latest
   rendered still: the page in focus as its view is left, and every other model page whose model changed, rendered off

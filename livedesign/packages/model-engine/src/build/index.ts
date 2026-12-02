@@ -5,7 +5,15 @@
 import Module from 'manifold-3d';
 import type { CrossSection as CS, Manifold as M, ManifoldToplevel } from 'manifold-3d';
 import { partMatrix, type Box3 } from '../geometry';
-import { SMOOTH_SIDES, type Model, type Part } from '../model';
+import {
+  SMOOTH_SIDES,
+  finishSettings,
+  finishesOf,
+  type PartFinish,
+  type Model,
+  type Part,
+} from '../model';
+import { finishedPrism, topGrooves } from './finish';
 import type { MeshData } from '../mesh';
 
 export type Kernel = ManifoldToplevel;
@@ -60,6 +68,7 @@ function shapeKey(p: Part): string {
     p.thickness,
     p.outline,
     p.mesh,
+    p.finishes,
   ]);
 }
 
@@ -93,17 +102,36 @@ export function shapeSolid(k: Kernel, p: Part, mesh?: MeshData): M {
     return x;
   };
   try {
+    const finishes = finishesOf(p);
+    if (finishes.length) return finishedSolid(k, p, finishes);
     switch (p.shape) {
       case 'box': {
         const r = p.radius ?? 0;
         // A wall: open at the top, its sides and floor `wall` mm thick (an Open Box, a Tray).
         if (p.wall) {
           const wall = Math.min(p.wall, Math.min(w, d) / 2 - 0.05, h - 0.05);
+          // Rounded below and up the corners, cut flat on top: rounding the rim would eat its height.
           const outer = keep(
-            r > 0 ? shapeSolid(k, { ...p, wall: undefined }) : Manifold.cube([w, d, h], true),
+            r > 0
+              ? keep(
+                  shapeSolid(k, { ...p, wall: undefined, size: [w, d, h + r] }).translate([
+                    0,
+                    0,
+                    r / 2,
+                  ]),
+                ).intersect(keep(Manifold.cube([w, d, h], true)))
+              : Manifold.cube([w, d, h], true),
           );
+          // The inside follows the outside's corners, rounded `wall` less, so the wall is even all round; it runs
+          // past the top, so the top stays open.
+          const ri = Math.max(0, r - wall);
           const inner = keep(
-            Manifold.cube([w - 2 * wall, d - 2 * wall, h], true).translate([0, 0, wall]),
+            shapeSolid(k, {
+              ...p,
+              wall: undefined,
+              radius: ri,
+              size: [w - 2 * wall, d - 2 * wall, 2 * (h - wall)],
+            }).translate([0, 0, wall - h / 2 + (h - wall)]),
           );
           return outer.subtract(inner);
         }
@@ -169,6 +197,107 @@ export function shapeSolid(k: Kernel, p: Part, mesh?: MeshData): M {
       default:
         return Manifold.cube([w, d, h], true);
     }
+  } finally {
+    for (const o of owned) o.delete();
+  }
+}
+
+/** A part with a finish (finish.ts), about its centre: its cross-section's walls textured, a hollow's inside plain. */
+// The most grooves a side finish stacked with another keeps along its run (finishedSolid).
+const STACK_GROOVES = 60;
+
+function finishedSolid(k: Kernel, p: Part, finishes: readonly PartFinish[]): M {
+  const [w, d, h] = p.size;
+  const { Manifold, CrossSection } = k;
+  const owned: (M | CS)[] = [];
+  const keep = <T extends M | CS>(x: T): T => {
+    owned.push(x);
+    return x;
+  };
+  const sides = finishes.filter((f) => f.on === 'sides');
+  const tops = finishes.filter((f) => f.on === 'top');
+  // The walls: the outline stood up `h`, each side finish cut in; several cut together (each keeps what all keep).
+  const walls = (cs: CS, round: boolean): M => {
+    if (!sides.length) return finishedPrism(k, cs, h, 'smooth', round, { depth: 0, spacing: 1 });
+    // Stacked, each is cut whole and then met with the others: on a big part each keeps to at most STACK_GROOVES
+    // grooves round it and up it, spaced wider past that, so the meeting stays quick.
+    const each = sides.map((f) => {
+      const size = finishSettings(p, f);
+      if (sides.length > 1) {
+        const run = f.direction === 'level' ? h : 2 * (w + d);
+        size.spacing = Math.max(size.spacing, run / STACK_GROOVES);
+      }
+      return finishedPrism(k, cs, h, f.kind, round, size);
+    });
+    if (each.length === 1) return each[0]!;
+    for (const m of each) keep(m);
+    return Manifold.intersection(each);
+  };
+  try {
+    // The part's outline from above, and its solid with the walls finished.
+    let cs: CS;
+    let body: M;
+    switch (p.shape) {
+      case 'box': {
+        const r = Math.min(p.radius ?? 0, w / 2 - 0.05, d / 2 - 0.05);
+        const square = keep(
+          CrossSection.square([w - 2 * Math.max(0, r), d - 2 * Math.max(0, r)], true),
+        );
+        cs = r > 0 ? keep(square.offset(r, 'Round', 2, 32)) : square;
+        body = keep(walls(cs, false));
+        if (p.wall) {
+          const wall = Math.min(p.wall, Math.min(w, d) / 2 - 0.05, h - 0.05);
+          // Its upright corners rounded `wall` less than the outside's, so the wall is even all round.
+          const ri = Math.max(0, r - wall);
+          const plan = keep(
+            CrossSection.square([w - 2 * wall - 2 * ri, d - 2 * wall - 2 * ri], true),
+          );
+          const inside = ri > 0 ? keep(plan.offset(ri, 'Round', 2, 32)) : plan;
+          const inner = keep(
+            Manifold.extrude(inside, h, 0, 0, [1, 1], true).translate([0, 0, wall]),
+          );
+          body = keep(body.subtract(inner));
+        }
+        break;
+      }
+      case 'cylinder': {
+        cs = keep(new CrossSection(fittedPolygon(p.sides ?? SMOOTH_SIDES)).scale([w, d]));
+        body = keep(walls(cs, true));
+        break;
+      }
+      case 'tube': {
+        const wall = Math.min(p.wall ?? 2, Math.min(w, d) / 2 - 0.05);
+        cs = keep(new CrossSection(fittedPolygon(SMOOTH_SIDES)).scale([w, d]));
+        const outer = keep(walls(cs, true));
+        const hole = keep(
+          new CrossSection(fittedPolygon(SMOOTH_SIDES)).scale([w - 2 * wall, d - 2 * wall]),
+        );
+        body = keep(outer.subtract(keep(Manifold.extrude(hole, h + 1, 0, 0, [1, 1], true))));
+        break;
+      }
+      default: {
+        const contours = p.outline?.contours ?? [];
+        cs = keep(
+          new CrossSection(
+            contours.map((ring) =>
+              ring.map(([x, y]) => [(x - 0.5) * w, (y - 0.5) * d] as [number, number]),
+            ),
+            p.outline?.fill === 'evenodd' ? 'EvenOdd' : 'NonZero',
+          ),
+        );
+        body = keep(walls(cs, false));
+      }
+    }
+    // Each top finish's grooves, cut down from the top.
+    for (const f of tops) {
+      const size = finishSettings(p, f);
+      const grooves = keep(topGrooves(k, cs, f.kind, size));
+      if (grooves.isEmpty()) continue;
+      const depth = Math.min(size.depth, h / 2);
+      const cut = keep(Manifold.extrude(grooves, depth + 0.5, 0, 0, [1, 1], false));
+      body = keep(body.subtract(keep(cut.translate([0, 0, h / 2 - depth]))));
+    }
+    return body.translate([0, 0, 0]);
   } finally {
     for (const o of owned) o.delete();
   }

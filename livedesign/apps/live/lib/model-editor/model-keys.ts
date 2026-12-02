@@ -7,8 +7,6 @@ export type ModelKeyAction =
   | { do: 'ungroup' }
   | { do: 'lock' }
   | { do: 'duplicate' }
-  | { do: 'mirror-menu' }
-  | { do: 'mirror'; axis: 0 | 1 | 2 }
   | { do: 'align-menu' }
   | { do: 'drop' }
   // Enter: type the selected text part's words (the Part panel's Text field).
@@ -27,12 +25,11 @@ export type KeyLike = {
   altKey: boolean;
 };
 
-/** What `e` does, or null for a key the model page leaves alone. `mirroring`: M was just pressed, so X, Y or Z
- *  mirrors. `step` is the snap (Off nudges 1 mm). `canEdit`: a Participant's and a Viewer's keys only select and
+/** What `e` does, or null for a key the model page leaves alone. `step` is the snap (Off nudges 1 mm). `canEdit`: a Participant's and a Viewer's keys only select and
  *  look. */
 export function modelKeyAction(
   e: KeyLike,
-  { mirroring, step, canEdit }: { mirroring: boolean; step: number; canEdit: boolean },
+  { step, canEdit }: { step: number; canEdit: boolean },
 ): ModelKeyAction | null {
   const mod = e.metaKey || e.ctrlKey;
   const k = e.key.toLowerCase();
@@ -41,8 +38,6 @@ export function modelKeyAction(
   if (!mod && k === 'escape') return { do: 'clear' };
   if (!mod && k === 'f') return { do: 'fit' };
   if (!canEdit) return null;
-  if (mirroring && !mod && (k === 'x' || k === 'y' || k === 'z'))
-    return { do: 'mirror', axis: k === 'x' ? 0 : k === 'y' ? 1 : 2 };
   if (mod && k === 'g') return e.shiftKey ? { do: 'ungroup' } : { do: 'group' };
   if (mod && e.shiftKey && k === 'l') return { do: 'lock' };
   if (mod && k === 'd') return { do: 'duplicate' };
@@ -59,8 +54,6 @@ export function modelKeyAction(
       return { do: 'mode', mode: 'size' };
     case 'h':
       return { do: 'hole' };
-    case 'm':
-      return { do: 'mirror-menu' };
     case 'l':
       return { do: 'align-menu' };
     case 'd':

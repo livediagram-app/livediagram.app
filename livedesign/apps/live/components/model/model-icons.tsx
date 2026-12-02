@@ -18,6 +18,7 @@ import {
   lucideMove,
   lucideRotateCw,
   lucideScaling,
+  lucideSlidersHorizontal,
   lucideSparkles,
   lucideTimer,
   lucideTrash2,
@@ -109,22 +110,13 @@ const RotateCwGlyph = lucideGlyph(lucideRotateCw, 20);
 const ScalingGlyph = lucideGlyph(lucideScaling, 20);
 const SparklesGlyph = lucideGlyph(lucideSparkles, 20);
 const TimerGlyph = lucideGlyph(lucideTimer, 20);
+const SlidersGlyph = lucideGlyph(lucideSlidersHorizontal, 20);
 const Trash2Glyph = lucideGlyph(lucideTrash2, 20);
 
 export const ModelGlyphs = {
   text: () => (
     <Svg>
       <path d="M5 6V4h14v2M12 4v16M9 20h6" />
-    </Svg>
-  ),
-  star: () => (
-    <Svg>
-      <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" />
-    </Svg>
-  ),
-  heart: () => (
-    <Svg>
-      <path d="M12 20s-8-4.7-8-10.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.8C20 15.3 12 20 12 20Z" />
     </Svg>
   ),
   hexagon: () => (
@@ -167,11 +159,6 @@ export const ModelGlyphs = {
   mirror: () => <FlipHorizontal2Glyph />,
   align: () => <AlignCenterVerticalGlyph />,
   drop: () => <ArrowDownToLineGlyph />,
-  plates: () => (
-    <Svg>
-      <path d="M2.5 15 6 9h6l-3.5 6ZM12 15l3.5-6h6L18 15ZM5.5 9V7.5M17.5 9V6.5" />
-    </Svg>
-  ),
   more: () => <EllipsisGlyph />,
   lock: () => <LockGlyph />,
   unlock: () => <LockOpenGlyph />,
@@ -193,6 +180,8 @@ export const ModelGlyphs = {
   // A file going up into the model: Import.
   import: () => <FileUpGlyph />,
   export: () => <DownloadGlyph />,
+  // Sliders: the Part sheet, on a phone.
+  part: () => <SlidersGlyph />,
   cube: (size = 40) => (
     <Svg size={size}>
       <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z" />

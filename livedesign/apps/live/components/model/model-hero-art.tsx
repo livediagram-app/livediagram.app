@@ -273,31 +273,3 @@ export const modelPartsHeroArt: HeroArt = {
     </svg>
   ),
 };
-
-// Plates: a stack of build plates mark, and three plates side by side, a part on two of them, the middle one lit.
-export const modelPlatesHeroArt: HeroArt = {
-  name: 'model-plates',
-  glyph: (
-    <g {...STROKE}>
-      <path d="M3 13 10 16l7-3M3 9.5 10 12.5l7-3M10 4 3 7l7 3 7-3Z" />
-    </g>
-  ),
-  texture: heroTexture('grid', { fade: true }),
-  pieces: (
-    <svg
-      {...HERO_SVG}
-      width="96"
-      height="30"
-      viewBox="0 0 96 30"
-      className={HERO_PLACE.bottomRight}
-    >
-      <rect x="4" y="18" width="26" height="8" rx="1.5" fill="none" stroke="var(--hero-line)" />
-      <rect x="35" y="18" width="26" height="8" rx="1.5" fill="var(--hero-mark)" opacity="0.35" />
-      <rect x="66" y="18" width="26" height="8" rx="1.5" fill="none" stroke="var(--hero-line)" />
-      <rect x="11" y="10" width="10" height="8" rx="1" fill="none" stroke="var(--hero-line)" />
-      <g className={HERO_MOTION.float}>
-        <rect x="42" y="7" width="12" height="11" rx="1.5" fill="var(--hero-mark)" />
-      </g>
-    </svg>
-  ),
-};

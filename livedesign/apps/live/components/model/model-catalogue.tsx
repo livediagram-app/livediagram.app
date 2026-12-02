@@ -3,6 +3,7 @@
 // The 3D palette's categories (docs/specs/032-model/model-pages.md "The 3D tools"): what a model is built from, in the
 // bands livediagram's palette shows its own (Basic, Text, Icons, Holes, Fixings, Objects), each tile a part or a few parts
 // grouped, sized for a print. A tile adds at the middle of the view, or where it is dropped on the plate.
+import { modelUi } from '@/lib/model-editor/model-ui';
 import type { ReactNode } from 'react';
 import type {
   FlyoutCategory,
@@ -164,16 +165,29 @@ const TEXT: ModelTile[] = [
 
 const sym = (s: MakeShape, label: string, description: string) =>
   symbol(s, label, description, outlineGlyph(s));
-// Flat shapes, each an extrusion 5 mm high; every other symbol is in Icons (ModelIconsBrowser).
+// Flat shapes, each an extrusion 5 mm high, that Icons has not; a star, a heart, a gear and every other symbol are in
+// Icons (ModelIconsBrowser).
 const FLAT: ModelTile[] = [
   sym('circle', 'Disc', 'A flat circle'),
   sym('diamond', 'Diamond', 'A square on its point'),
   sym('pentagon', 'Pentagon', 'Five sides'),
   sym('octagon', 'Octagon', 'Eight sides'),
-  symbol('star', 'Star', 'Five points', ModelGlyphs.star()),
-  symbol('heart', 'Heart', 'A rounded heart', ModelGlyphs.heart()),
-  sym('gear', 'Gear', 'A cog with a hole'),
 ];
+
+// A picture from the person's gallery, an upload or a search, traced into its shape (ModelImageDialog).
+const IMAGE: ModelTile = tile(
+  'image',
+  'Image',
+  'From your gallery, an upload or a search',
+  glyph(
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="9" cy="10" r="1.75" />
+      <path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4" />
+    </>,
+  ),
+  () => modelUi.openDialog('image'),
+);
 
 const holeGlyph = (d: ReactNode) => glyph(<g strokeDasharray="2.5 2">{d}</g>);
 const HOLES: ModelTile[] = [
@@ -500,13 +514,23 @@ const FIXINGS: ModelTile[] = [
   ]),
 ];
 
+// Home, in rooms: the desk's things, then the table's, the garden's and the rest.
+const homeTiles = objects('Home');
+const homeOf = (...ids: string[]) => ids.map((id) => homeTiles.find((t) => t.id === id)!);
+const HOME: ModelTile[] = [
+  ...under('Desk', DESK),
+  ...under('Table', homeOf('napkin-ring', 'tea-light')),
+  ...under('Garden', homeOf('plant-pot', 'plant-label')),
+  ...under('Around the House', homeOf('door-stop', 'soap-dish')),
+];
+
 export const MODEL_CATEGORIES: ModelCategory[] = [
   {
     id: 'model-basic',
     label: 'Basic',
     description: 'The shapes most models start from',
     icon: SHAPE_GLYPHS.box!(),
-    tiles: [...under('Solids', BASIC), ...under('Flat Shapes', FLAT)],
+    tiles: [...under('Solids', BASIC), ...under('Flat Shapes', FLAT), ...under('Images', [IMAGE])],
     content: null,
     group: 0,
   },
@@ -527,7 +551,6 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
     // A catalogue: its browse (ModelIconsBrowser) is drawn by the strip, which holds the model.
     tiles: null,
     content: null,
-    width: 360,
     group: 0,
   },
   {
@@ -563,16 +586,10 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
         objects('Storage'),
       ],
       [
-        'Desk',
-        'Pen cups, a phone stand and cable tidies',
-        'M3 10h18M5 10v9M19 10v9M8 10V6h4v4',
-        DESK,
-      ],
-      [
         'Home',
-        'Pots, rings, holders and labels for round the house',
+        'For the desk, the table, the garden and round the house',
         'M4 11 12 4l8 7M6 9.5V20h12V9.5',
-        objects('Home'),
+        HOME,
       ],
       [
         'Making',

@@ -4,12 +4,11 @@ import { takenTopics } from './ModelWatchHost';
 
 // docs/specs/032-model/model-pages.md "Watch It Built".
 describe('3D Watch It Built', () => {
-  it('has four topics, each named, timed and in named chapters', () => {
+  it('has three topics, each named, timed and in named chapters', () => {
     expect(MODEL_TOPICS.map((t) => t.title)).toEqual([
       'The Basics',
       'Make a Keyring',
       'Icons in 3D',
-      'Plates',
     ]);
     for (const t of MODEL_TOPICS) {
       expect(t.seconds).toBeGreaterThan(0);

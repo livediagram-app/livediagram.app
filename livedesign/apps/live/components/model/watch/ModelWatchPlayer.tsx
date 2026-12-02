@@ -151,15 +151,12 @@ export function ModelWatchPlayer({
 
   useEffect(() => {
     const pageId = viewRef.current.focusId;
-    const whole = viewRef.current.whole;
-    if (!pageId || !whole) return;
-    // Put back afterwards: the plate in view and the selection the person had.
-    const plate = viewRef.current.plate;
+    const model = viewRef.current.model;
+    if (!pageId || !model) return;
+    // Put back afterwards: the selection the person had.
     const selected = modelUi.get().selection;
-    const { plates: _plates, ...rest } = whole;
-    modelReplay.start(pageId, { ...rest, parts: [] });
+    modelReplay.start(pageId, { ...model, parts: [] });
     modelUi.select(pageId, []);
-    modelUi.showPlate(pageId, 1);
     const box = document.querySelector(`[data-model-page="${pageId}"]`);
     at.current = box ? middleOf(box) : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     void play(0);
@@ -167,7 +164,6 @@ export function ModelWatchPlayer({
       runId.current += 1;
       modelUi.openDialog(null);
       modelReplay.end();
-      modelUi.showPlate(pageId, plate);
       modelUi.select(pageId, selected);
     };
   }, [play, viewRef]);

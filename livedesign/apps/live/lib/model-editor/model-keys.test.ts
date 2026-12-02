@@ -10,7 +10,7 @@ const key = (k: string, mods: Partial<KeyLike> = {}): KeyLike => ({
   altKey: false,
   ...mods,
 });
-const edit = { mirroring: false, step: 1, canEdit: true };
+const edit = { step: 1, canEdit: true };
 
 describe('modelKeyAction', () => {
   it('maps the tools to their keys', () => {
@@ -25,20 +25,12 @@ describe('modelKeyAction', () => {
     expect(modelKeyAction(key('d', { metaKey: true }), edit)).toEqual({ do: 'duplicate' });
     expect(modelKeyAction(key('d'), edit)).toEqual({ do: 'drop' });
     expect(modelKeyAction(key('l'), edit)).toEqual({ do: 'align-menu' });
-    expect(modelKeyAction(key('m'), edit)).toEqual({ do: 'mirror-menu' });
+    expect(modelKeyAction(key('m'), edit)).toBeNull();
     expect(modelKeyAction(key('Backspace'), edit)).toEqual({ do: 'delete' });
     expect(modelKeyAction(key('Delete'), edit)).toEqual({ do: 'delete' });
     expect(modelKeyAction(key('a', { metaKey: true }), edit)).toEqual({ do: 'select-all' });
     expect(modelKeyAction(key('Escape'), edit)).toEqual({ do: 'clear' });
     expect(modelKeyAction(key('f'), edit)).toEqual({ do: 'fit' });
-  });
-
-  it('mirrors on X, Y or Z only just after M', () => {
-    expect(modelKeyAction(key('y'), { ...edit, mirroring: true })).toEqual({
-      do: 'mirror',
-      axis: 1,
-    });
-    expect(modelKeyAction(key('y'), edit)).toBeNull();
   });
 
   it('nudges by the snap, ten times with Shift, 1 mm with snap off, up and down with the modifier', () => {

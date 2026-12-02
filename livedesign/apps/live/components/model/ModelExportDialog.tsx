@@ -1,7 +1,7 @@
 'use client';
 
-// The 3D Print export (docs/specs/032-model/model-pages.md "Exports"): which model, what of it (the whole model, the
-// plate in view, every plate as a file each, or the selected parts), then 3MF or STL.
+// The 3D Print export (docs/specs/032-model/model-pages.md "Exports"): which model, what of it (the whole model or the
+// selected parts), then 3MF or STL.
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { Select } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -9,10 +9,9 @@ import { downloadBlob } from '@liveworkspace/ui/download-blob';
 import { Button, Dialog, DialogFooter } from '@livedesign/ui';
 import {
   dropToPlate,
-  onPlate,
+  groupLooseHoles,
+  looseHoles,
   plateOf,
-  platePartCounts,
-  platesOf,
   withGroups,
   type Model,
 } from '@livedesign/model-engine';
@@ -26,7 +25,7 @@ import { PhotoDialogHero } from '@/components/photo/PhotoDialogHero';
 import { modelPrintHeroArt } from './model-hero-art';
 
 const EMPTY: Model = { parts: [] };
-type Scope = 'model' | 'plate' | 'every' | 'selection';
+type Scope = 'model' | 'selection';
 
 const pageLabel = (pages: readonly LaidOutPage[], id: string) => {
   const i = pages.findIndex((p) => p.id === id);
@@ -37,14 +36,8 @@ const pageLabel = (pages: readonly LaidOutPage[], id: string) => {
 export function exportTargets(
   m: Model,
   scope: Scope,
-  plate: number,
   selection: readonly string[],
 ): { model: Model; suffix: string }[] {
-  if (scope === 'plate') return [{ model: onPlate(m, plate), suffix: ` - Plate ${plate}` }];
-  if (scope === 'every')
-    return platePartCounts(m).flatMap((n, i) =>
-      n ? [{ model: onPlate(m, i + 1), suffix: ` - Plate ${i + 1}` }] : [],
-    );
   if (scope === 'selection') {
     const own = withGroups(m, selection);
     return [
@@ -105,16 +98,10 @@ export function ModelExportDialog({
   const [busy, setBusy] = useState(false);
   const m: Model = view.models[pageId] ?? EMPTY;
   const inFocus = pageId === view.focusId;
-  const plates = platesOf(m);
   const picked = selectionOn(ui, pageId);
   const selection = useMemo(() => (inFocus ? picked : []), [inFocus, picked]);
   const scopes: [Scope, string, string][] = [
-    ...(plates > 1
-      ? ([
-          ['plate', `This Plate`, `Plate ${inFocus ? view.plate : 1}: what is on it now.`],
-          ['every', 'Every Plate', 'A file for each plate with parts on it.'],
-        ] as [Scope, string, string][])
-      : ([['model', 'The Model', 'Every part on the plate.']] as [Scope, string, string][])),
+    ['model', 'The Model', 'Every part on the plate.'],
     ...(selection.length
       ? ([['selection', 'Selected Parts', 'Only what is selected, its groups whole.']] as [
           Scope,
@@ -125,10 +112,11 @@ export function ModelExportDialog({
   ];
   const [asked, setScope] = useState<Scope | null>(null);
   const scope = scopes.some(([id]) => id === asked) ? asked! : scopes[0]![0];
-  const targets = useMemo(
-    () => exportTargets(m, scope, inFocus ? view.plate : 1, selection),
-    [m, scope, inFocus, view.plate, selection],
-  );
+  const targets = useMemo(() => exportTargets(m, scope, selection), [m, scope, selection]);
+  // Holes sitting in a solid they are not grouped with: shown as holes, printed as nothing.
+  const loose = useMemo(() => looseHoles(m, boundsFor(view, m)).length, [m, view]);
+  const groupLoose = () =>
+    view.edit((model) => groupLooseHoles(model, boundsFor(view, model)), 'ModelGroupLooseHoles');
   const check = useMemo(
     () => (view.builder && targets[0] ? exportCheck(targets[0].model, view.builder) : null),
     [targets, view.builder],
@@ -231,6 +219,19 @@ export function ModelExportDialog({
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Plate: {printer.label} ({printer.width} x {printer.depth} mm). Sizes are in millimetres.
         </p>
+        {loose ? (
+          <Callout
+            tone="warning"
+            title={loose === 1 ? 'A hole will not cut' : `${loose} holes will not cut`}
+            action={
+              view.canEdit && inFocus ? { label: 'Group and Cut', onSelect: groupLoose } : undefined
+            }
+          >
+            {loose === 1
+              ? 'It sits in a part it is not grouped with, so the print leaves it out. Group it with that part to cut it.'
+              : 'They sit in parts they are not grouped with, so the print leaves them out. Group each with its part to cut it.'}
+          </Callout>
+        ) : null}
         {off !== null ? (
           <Callout
             tone="warning"

@@ -3,8 +3,12 @@
 // the builder a part it cannot build.
 import { isMeshId } from './mesh';
 import {
+  FINISHES,
+  FINISH_DEPTH_MAX,
+  FINISH_DEPTH_MIN,
+  FINISH_SPACING_MAX,
+  FINISH_SPACING_MIN,
   MODEL_MAX_PARTS,
-  MODEL_MAX_PLATES,
   OUTLINE_CONTOURS_MAX,
   OUTLINE_POINTS_MAX,
   PART_AT_MAX,
@@ -18,6 +22,9 @@ import {
   PART_TEXT_MAX,
   PLATES,
   SURFACES,
+  takesFinishOn,
+  FINISHES_MAX,
+  type PartFinish,
   type Model,
   type Outline,
   type Part,
@@ -143,9 +150,28 @@ export function parsePart(v: unknown): Part | undefined {
   }
   if (outline) part.outline = outline;
   if (shape === 'mesh') part.mesh = v.mesh as string;
-  if (finite(v.plate) && v.plate >= 2 && v.plate <= MODEL_MAX_PLATES)
-    part.plate = Math.round(v.plate);
+  if (Array.isArray(v.finishes)) {
+    const finishes = v.finishes.flatMap((f) => finishOf(part, f)).slice(0, FINISHES_MAX);
+    if (finishes.length) part.finishes = finishes;
+  }
   return part;
+}
+
+/** One finish as stored, or none when it is not one part `part` takes. */
+function finishOf(part: Part, v: unknown): PartFinish[] {
+  if (!v || typeof v !== 'object') return [];
+  const f = v as Record<string, unknown>;
+  if (typeof f.kind !== 'string' || f.kind === 'smooth' || !Object.hasOwn(FINISHES, f.kind))
+    return [];
+  const kind = f.kind as PartFinish['kind'];
+  const on = f.on === 'top' ? 'top' : 'sides';
+  if (!takesFinishOn(part, kind, on)) return [];
+  const out: PartFinish = { kind, on };
+  if (finite(f.depth)) out.depth = roundMm(clamp(f.depth, FINISH_DEPTH_MIN, FINISH_DEPTH_MAX));
+  if (finite(f.spacing))
+    out.spacing = roundMm(clamp(f.spacing, FINISH_SPACING_MIN, FINISH_SPACING_MAX));
+  if (f.direction === 'level' || f.direction === 'slant') out.direction = f.direction;
+  return [out];
 }
 
 /** Whether a part is text still waiting for its outline (nothing is built for it until it has one). */
@@ -166,15 +192,7 @@ export function parseModel(v: unknown): Model {
   }
   const plate = isRecord(v) && isPlateId(v.plate) && v.plate !== 'bambu' ? v.plate : undefined;
   const surface = isRecord(v) && isSurfaceId(v.surface) ? v.surface : undefined;
-  // Plates: as many as asked, and never fewer than the last one a part is on; a part's past the cap goes to the first.
-  const asked = isRecord(v) && finite(v.plates) ? Math.round(v.plates) : 1;
-  const plates = Math.min(MODEL_MAX_PLATES, Math.max(asked, ...parts.map((p) => p.plate ?? 1)));
-  return {
-    parts,
-    ...(plate ? { plate } : {}),
-    ...(surface ? { surface } : {}),
-    ...(plates > 1 ? { plates } : {}),
-  };
+  return { parts, ...(plate ? { plate } : {}), ...(surface ? { surface } : {}) };
 }
 
 /** A tab's models by page id, each read defensively; a tab without any answers {}. */

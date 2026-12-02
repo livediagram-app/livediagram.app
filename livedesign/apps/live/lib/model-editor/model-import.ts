@@ -21,9 +21,8 @@ import { uploadBlobs } from '@/lib/photo-editor/blob-client';
 import { addOutline, addPieces, type Piece } from './model-actions';
 import { outlineOfAlpha, type MadeOutline } from './outlines';
 
-/** What the Import picker offers. */
-export const MODEL_IMPORT_ACCEPT =
-  '.stl,.3mf,.obj,.svg,.png,.jpg,.jpeg,.webp,model/stl,image/svg+xml,image/png,image/jpeg,image/webp';
+/** What the Import picker offers: models. A picture comes in from Basic's Image (the image picker), or dropped. */
+export const MODEL_IMPORT_ACCEPT = '.stl,.3mf,.obj,model/stl';
 
 // The largest file read: a mesh of the most triangles allowed is well under it.
 const FILE_MAX = 100 * 1024 * 1024;
@@ -138,13 +137,24 @@ function unionOf(meshes: readonly RawMesh[]): { min: Vec3; max: Vec3 } {
 }
 
 async function importPicture(view: ModelEditorView, file: File, at?: [number, number]) {
-  if (file.size > PICTURE_MAX) throw new MeshImportError(`${file.name} is larger than 20 MB.`);
-  const made = await outlineOfPicture(file);
+  await addPicture(view, file, baseName(file.name), 'ModelImport', at);
+}
+
+/** A picture's shape added as a part 40 mm across and 5 mm tall; throws (MeshImportError) when it has none. */
+export async function addPicture(
+  view: ModelEditorView,
+  picture: Blob,
+  name: string,
+  event: string,
+  at?: [number, number],
+): Promise<void> {
+  if (picture.size > PICTURE_MAX) throw new MeshImportError(`${name} is larger than 20 MB.`);
+  const made = await outlineOfPicture(picture);
   if (!made)
     throw new MeshImportError(
-      `${file.name} has no shape to make 3D: it needs a see-through background, or dark shapes on a light one.`,
+      `${name} has no shape to make 3D: it needs a see-through background, or dark shapes on a light one.`,
     );
-  addOutline(view, made, 'ModelImport', { name: baseName(file.name) }, 40, 5, at);
+  addOutline(view, made, event, { name }, 40, 5, at);
 }
 
 /** A picture's shape: where it is opaque, or (a picture with no see-through part) where it is dark. Drawn through an

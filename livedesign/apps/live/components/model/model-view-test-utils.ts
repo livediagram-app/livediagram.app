@@ -19,10 +19,6 @@ export function modelView(parts: Model['parts'], canEdit = true) {
     get model() {
       return box.model;
     },
-    get whole() {
-      return box.model;
-    },
-    plate: 1,
     get models() {
       return { p1: box.model };
     },
@@ -33,7 +29,6 @@ export function modelView(parts: Model['parts'], canEdit = true) {
     failed: false,
     press: vi.fn(),
     edit,
-    editWhole: (change: (m: Model) => Model | null, event?: string) => edit(change, event),
     settle: vi.fn(),
     previews: {},
     setPreview: vi.fn(),

@@ -26,9 +26,9 @@ describe('the tracks', () => {
     expect(device.body).toMatch(/device/);
   });
 
-  it('3D Model: shapes, the viewport, holes, the handles, plates, then Export', () => {
+  it('3D Model: shapes, the viewport, holes, the handles, then Export', () => {
     const steps = pageTourSteps('model');
-    expect(ids(steps)).toEqual(['shapes', 'viewport', 'holes', 'gizmo', 'plates', 'outro']);
+    expect(ids(steps)).toEqual(['shapes', 'viewport', 'holes', 'gizmo', 'outro']);
     expect(steps.find((s) => s.id === 'viewport')!.selector!(api)).toBe('[data-model-page="p1"]');
     expect(steps.find((s) => s.id === 'holes')!.selector!(api)).toBe(
       '[aria-label="3D Tools"] button[aria-label^="Holes"]',

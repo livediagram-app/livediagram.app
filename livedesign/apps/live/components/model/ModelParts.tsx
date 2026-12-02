@@ -27,6 +27,15 @@ export type PartsRow = {
   hole: boolean;
 };
 
+const mm = (n: number) => Math.round(n * 10) / 10;
+
+/** A row's second line: its shape, or its size where its name already says the shape ("Box" over "Box"). */
+function rowLine(p: Part): string {
+  const shape = p.hole ? `${SHAPE_NAMES[p.shape]} hole` : SHAPE_NAMES[p.shape];
+  if (partName(p) !== SHAPE_NAMES[p.shape]) return shape;
+  return `${p.size.map(mm).join(' x ')} mm${p.hole ? ' hole' : ''}`;
+}
+
 /** The panel's rows, in the model's order: each ungrouped part, and each group once, where its first part stands. */
 export function partsRows(parts: readonly Part[]): PartsRow[] {
   const rows: PartsRow[] = [];
@@ -37,7 +46,7 @@ export function partsRows(parts: readonly Part[]): PartsRow[] {
         key: p.id,
         ids: [p.id],
         name: partName(p),
-        line: p.hole ? `${SHAPE_NAMES[p.shape]} hole` : SHAPE_NAMES[p.shape],
+        line: rowLine(p),
         shape: p.shape,
         colour: p.hole ? null : p.colour,
         hole: !!p.hole,

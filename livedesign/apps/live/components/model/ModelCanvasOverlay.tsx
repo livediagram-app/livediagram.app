@@ -39,6 +39,7 @@ import { parseElementsPayload } from '@/lib/clipboard-payload';
 import { renderTabToSvg } from '@/lib/export-tab';
 import { track } from '@/lib/telemetry';
 import type { CameraPose, ModelScene } from '@/lib/model-editor/scene';
+import { ModelReviewPill } from './ModelReviewPill';
 
 // Each page's camera while this tab is open, so a viewport made again (focus back on the page) is where it was left.
 const poses = new Map<string, CameraPose>();
@@ -244,14 +245,12 @@ export function ModelCanvasOverlay({
   }, [waiting, latest]);
 
   // The page's keys, while it is in focus and nothing is being typed.
-  const mirroring = useRef(0);
   useEffect(() => {
     if (!focusId) return;
     const key = (e: KeyboardEvent) => {
       if (keysTakenElsewhere()) return;
       const v = latest.current;
       const a = modelKeyAction(e, {
-        mirroring: Date.now() - mirroring.current < 2000,
         step: modelUi.get().snap,
         canEdit: v.canEdit,
       });
@@ -276,12 +275,6 @@ export function ModelCanvasOverlay({
           return act.toggleLock(v);
         case 'duplicate':
           return act.duplicate(v);
-        case 'mirror-menu':
-          mirroring.current = Date.now();
-          return modelUi.openMenu('mirror');
-        case 'mirror':
-          mirroring.current = 0;
-          return act.mirror(v, a.axis);
         case 'align-menu':
           return modelUi.openMenu('align');
         case 'drop':
@@ -417,6 +410,7 @@ export function ModelCanvasOverlay({
         </>
       ) : null}
       <ModelEmptyTray shown={empty && view.canEdit && !!builder} />
+      {ui.reviewing && scene ? <ModelReviewPill onStop={scene.stopReview} /> : null}
       {!builder && !view.failed ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <span className="text-brand-700 dark:text-brand-300">

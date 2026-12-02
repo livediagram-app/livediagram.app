@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from 'react';
 
 export type GizmoMode = 'move' | 'turn' | 'size';
-export type CameraView = 'home' | 'top' | 'front' | 'right' | 'fit';
+export type CameraView = 'home' | 'top' | 'front' | 'right' | 'fit' | 'review';
 
 // The snap steps, mm; 0 is Off.
 export const SNAP_STEPS = [0, 0.1, 0.5, 1, 2, 5, 10] as const;
@@ -20,15 +20,17 @@ export type ModelUi = {
   view: { name: CameraView; n: number } | null;
   // Shut with its × until the selection changes.
   panelShut: boolean;
-  // A tools menu a key opened (M: Mirror, L: Align), or the plate's button on the plate, raised each time.
-  menu: { name: 'mirror' | 'align' | 'plate'; n: number } | null;
-  // A model dialog open: the 3D Print export.
-  dialog: 'export' | null;
+  // A tools menu a key opened (L: Align), raised each time.
+  menu: { name: 'align' | 'plate'; n: number } | null;
+  // A model dialog open: the 3D Print export, or the image picker (Basic's Image).
+  dialog: 'export' | 'image' | null;
   // Raised for each ask to type a text part's words (Edit Text, a double-click): the Part panel's Text field takes
   // the focus.
   editText: number;
-  // The plate in view on each model page, 1 up (docs/specs/032-model/model-pages.md "Plates"); absent is the first.
-  plateInView: Readonly<Record<string, number>>;
+  // Review's flyover is under way (its pill shows, with Stop).
+  reviewing: boolean;
+  // Raised for each ask to open the Part sheet on a phone (the selection toolbar's Part).
+  partSheet: number;
 };
 
 let state: ModelUi = {
@@ -41,7 +43,8 @@ let state: ModelUi = {
   menu: null,
   dialog: null,
   editText: 0,
-  plateInView: {},
+  reviewing: false,
+  partSheet: 0,
 };
 const listeners = new Set<() => void>();
 
@@ -85,20 +88,15 @@ export const modelUi = {
     set({ view: { name, n: (state.view?.n ?? 0) + 1 } });
   },
   shutPanel: () => set({ panelShut: true }),
-  openMenu(name: 'mirror' | 'align' | 'plate'): void {
+  setReviewing: (reviewing: boolean) => state.reviewing !== reviewing && set({ reviewing }),
+  openMenu(name: 'align' | 'plate'): void {
     set({ menu: { name, n: (state.menu?.n ?? 0) + 1 } });
   },
-  openDialog: (dialog: 'export' | null) => set({ dialog }),
+  openDialog: (dialog: 'export' | 'image' | null) => set({ dialog }),
   /** Opens the Part panel on the selected text's words, ready to type. */
   editText: () => set({ panelShut: false, editText: state.editText + 1 }),
-  /** Shows plate `n` of `pageId`: the selection, on the plate left, clears. */
-  showPlate(pageId: string, n: number): void {
-    if ((state.plateInView[pageId] ?? 1) === n) return;
-    set({
-      plateInView: { ...state.plateInView, [pageId]: n },
-      ...(state.pageId === pageId ? { selection: [] } : {}),
-    });
-  },
+  /** Opens the Part panel's sheet, on a phone. */
+  openPartSheet: () => set({ panelShut: false, partSheet: state.partSheet + 1 }),
   /** For tests. */
   reset(): void {
     state = {
@@ -111,7 +109,8 @@ export const modelUi = {
       menu: null,
       dialog: null,
       editText: 0,
-      plateInView: {},
+      reviewing: false,
+      partSheet: 0,
     };
     for (const fn of listeners) fn();
   },
