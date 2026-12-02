@@ -14,18 +14,14 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-// My Work's Trash is a row of its Library (Work Tracker 1551): each space folds open on the way to it.
+// My Work's Trash is a tab of My Work's page (one-explorer.md "A space's tabs").
 async function showMyWorkTrash(page: Page): Promise<void> {
-  const mine = sidebar(page).getByRole('treeitem', { name: 'My Work', exact: true });
-  if ((await mine.getAttribute('aria-expanded')) !== 'true') {
-    await mine.getByRole('button', { name: 'Expand My Work', exact: true }).click();
-  }
-  const library = mine.getByRole('treeitem', { name: 'Library', exact: true });
-  if ((await library.getAttribute('aria-expanded')) !== 'true') {
-    await library.getByRole('button', { name: 'Expand Library', exact: true }).click();
-  }
-  await library.getByRole('button', { name: 'Trash', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Trash' })).toBeVisible();
+  await showView(page, 'My Work');
+  await page.getByRole('tab', { name: 'Trash', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Trash', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
 }
 
 // Recent has no sidebar entry (Home's Most Used and Recent and the panel link to it): opened by address.

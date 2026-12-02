@@ -300,20 +300,35 @@ describe('Offline in the Explorer', () => {
     expect(screen.queryByRole('region', { name: 'Offline' })).toBeNull();
   });
 
-  it('keeps Offline in the sidebar while only its Trash holds something, its Trash in its Library', async () => {
-    localStorage.setItem(
-      'liveworkspace:explorer-expanded',
-      JSON.stringify(['this-browser', 'library:this-browser']),
+  it('keeps Offline in the sidebar while only its Trash holds something, its Trash a tab of its page', async () => {
+    const onNavigate = vi.fn();
+    render(
+      <Explorer
+        app="liveplanner"
+        client={createFakeIndex().client}
+        view={{ kind: 'offline' }}
+        onNavigate={onNavigate}
+        itemHref={(item) => `/project/${item.id}`}
+        onCreate={() => {}}
+        viewerId="user_me"
+        heroHidden
+        thisBrowser={host([local(2, { trashedAt: Date.now() })])}
+      />,
     );
-    page({ kind: 'home' }, host([local(2, { trashedAt: Date.now() })]));
     const nav = within(screen.getByRole('navigation', { name: 'Sections' }));
     const offline = await nav.findByRole('treeitem', { name: /^Offline/ });
-    const library = within(offline).getByRole('treeitem', { name: 'Library' });
-    expect(
-      [...library.querySelectorAll(':scope > ul > li')].map((li) =>
-        li.getAttribute('data-tree-label'),
-      ),
-    ).toEqual(['Trash']);
+    expect(within(offline).queryByRole('treeitem', { name: 'Trash' })).toBeNull();
+    // Offline keeps no pictures of its own: Files and Trash alone.
+    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'files',
+      'trash',
+    ]);
+    expect(screen.getByRole('heading', { level: 1, name: 'Offline' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Trash' }));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'trash', offline: true },
+      '/explorer/trash?space=offline',
+    );
   });
 
   it('is no first run while something is kept in this browser', async () => {
