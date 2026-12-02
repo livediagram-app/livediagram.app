@@ -8,4 +8,5 @@ export * from './tab-folder-tools';
 export * from './thread-tools';
 export * from './rule-tools';
 export * from './view-tool';
+export * from './export-history-import';
 export * from '../verbs/mcp-tools';

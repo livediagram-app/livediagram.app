@@ -327,7 +327,7 @@ tabs in a create_document call.
 // resources (docs/specs/015-api/mcp-server.md §4.5). Phrased as facts about the server (what it does
 // with what you send, and where the format is written down), not as rules for
 // the calling model (docs/specs/015-api/mcp-server.md §4.15).
-export const SERVER_INSTRUCTIONS = `Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livediagram documents. An archived document is its owner's alone: it can't be read or changed until unarchive_document moves it out, and find_documents lists archived documents only with archived true.
+export const SERVER_INSTRUCTIONS = `Tools to find, view, create, add tabs to, edit, share, rename, archive and unarchive, delete (to the Trash) and restore the user's livediagram documents, export a tab (SVG, PNG, Mermaid), list and revert the changes agents made, and import Mermaid or Excalidraw. An archived document is its owner's alone: it can't be read or changed until unarchive_document moves it out, and find_documents lists archived documents only with archived true.
 The calling model produces the diagram elements AND decides their layout; this
 server validates, persists, and renders them, and only auto-arranges the graph
 when you ask it to (or leave nodes unplaced). Each tool's element argument carries the element format in
@@ -711,7 +711,7 @@ export const readDocumentShape = {
 // A document or tab name (docs/specs/006-document/name-length.md). Shortened with
 // the same truncateName the api worker applies, so the name a tool reports back
 // is the one stored; the cap is stated for the model in the description.
-const nameField = (what: string, schema: z.ZodString = z.string()) =>
+export const nameField = (what: string, schema: z.ZodString = z.string()) =>
   schema
     .describe(
       `${what} Keep it short: at most ${NAME_MAX_LENGTH} characters. A longer name is ` +

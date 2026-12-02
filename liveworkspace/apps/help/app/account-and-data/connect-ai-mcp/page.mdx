@@ -207,6 +207,12 @@ The connection gives your AI tool ten core tools that work on any item: `find_it
 
 Beyond plain boxes and arrows, the AI can fill in **sticky notes** (in the sticky colours), **tables**, **code blocks**, **entities** (a titled record with field rows, for data models), **swimlanes**, **bar, line, and pie charts**, and **Sankey diagrams** (from a list of flows: what moves from where to where, and how much). Your AI tool may also surface a few ready-made **prompts** ("Diagram this", "Flowchart from steps" and "Show my canvas") as quick actions, so you don't have to know the tool names.
 
+The AI can also take a diagram out, look back at what it changed, and bring diagrams in:
+
+- **Export a tab** (`export_document`): one tab as an SVG file, a PNG picture or Mermaid text, drawn the same way as the editor's Export, for a README, a pull request or another tool.
+- **List recent changes** (`list_changes`) and **Revert a change** (`revert_change`): see the changes AI tools and scripts made to a diagram, and undo one. Anything someone changed since is kept. Only an Editor of the diagram can revert; a Participant or a Viewer can list the changes but not undo them.
+- **Import a diagram** (`import_document`): make a new diagram from Mermaid text or an Excalidraw file, read the same way as the editor's Import. draw.io files and PlantUML aren't read by the AI tools yet: import a draw.io file in the editor instead.
+
 </AppNote>
 
 <AppNote app="livedocuments,livedesign">

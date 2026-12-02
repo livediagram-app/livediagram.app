@@ -10,6 +10,12 @@ import { mcpChangeRules, mcpListRules } from '../mcp/rule-tools';
 import { mcpViewEdit, mcpViewLive, mcpViewTab } from '../mcp/view-tool';
 import { mcpArchiveDocument, mcpUnarchiveDocument } from '../mcp/archive-tools';
 import { mcpChangeTabs } from '../mcp/tab-folder-tools';
+import {
+  mcpExportDocument,
+  mcpImportDocument,
+  mcpListChanges,
+  mcpRevertChange,
+} from '../mcp/export-history-import';
 import { listImagesOutput, listImagesShape } from '@liveworkspace/agent-verbs/mcp/image-schema';
 import { mcpDeleteImage, mcpUploadImage } from '@liveworkspace/agent-verbs/mcp/image-tools';
 import {
@@ -244,6 +250,10 @@ export const MCP_TOOL_VERBS: readonly McpToolVerb[] = [
   mcpArchiveDocument,
   mcpUnarchiveDocument,
   mcpRestoreDocument,
+  mcpExportDocument,
+  mcpListChanges,
+  mcpRevertChange,
+  mcpImportDocument,
   mcpListThreads,
   mcpChangeThreads,
   mcpListRules,

@@ -75,6 +75,14 @@ export const MCP_TOOL_METRICS: readonly Metric[] = [
   mcpTool('RestoreDocument', 'Restore Document', 'Bringing a document back from the Trash.'),
   mcpTool('ArchiveDocument', 'Archive Document', 'Putting a document away in Archived.'),
   mcpTool('UnarchiveDocument', 'Unarchive Document', 'Moving a document out of Archived.'),
+  mcpTool('ExportDocument', 'Export Document', 'Taking a tab out as SVG, PNG or Mermaid.'),
+  mcpTool('ListChanges', 'List Changes', 'Listing the changes agents made to a document.'),
+  mcpTool('RevertChange', 'Revert Change', 'Undoing one change an agent made, as a new change.'),
+  mcpTool(
+    'ImportDocument',
+    'Import Document',
+    'Making a document from Mermaid text or an Excalidraw file.',
+  ),
   mcpTool('ListThreads', 'List Threads', 'Reading the comment threads on a document’s elements.'),
   mcpTool(
     'ChangeThreads',
