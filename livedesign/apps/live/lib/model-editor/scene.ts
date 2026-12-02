@@ -497,8 +497,10 @@ export class ModelScene {
 
   private readonly onDown = (e: PointerEvent): void => {
     if (e.button !== 0) return;
-    // The gizmo's handle under the pointer is the gizmo's (looked up now: scene-gizmo.ts handleAt).
-    if (handleAt(this.gizmo, this.ndc(e), e.button)) return;
+    // The gizmo's handle under the pointer is the gizmo's (looked up now: scene-gizmo.ts handleAt), but for Shift with
+    // the Move or Turn handles: that picks the part under them (Shift on a size handle keeps proportions).
+    const shiftPick = e.shiftKey && this.mode !== 'size';
+    if (!shiftPick && handleAt(this.gizmo, this.ndc(e), e.button)) return;
     // The plate's button: a click opens its menu, and the press never turns the camera.
     if (this.overPlateButton(e)) {
       this.press = { x: e.clientX, y: e.clientY, ids: null, add: false, plate: true };
@@ -522,8 +524,10 @@ export class ModelScene {
     if (!h) return;
     if (!add && !selected) this.host.pick(h.view.ids, false);
     if (add || !this.host.canEdit() || this.lockedIn(h.view.ids)) {
-      // Shift picks on release; nobody's drag turns the camera, and a locked part does not move.
+      // Shift picks on release (the handles never take the press); nobody's drag turns the camera, and a locked part
+      // does not move.
       this.controls.enabled = false;
+      if (add) e.stopImmediatePropagation();
       return;
     }
     this.controls.enabled = false;

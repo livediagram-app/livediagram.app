@@ -129,7 +129,9 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   **Size** (R: a handle on each axis; Shift keeps proportions). Each drag is one edit (one undo step).
 - **The gizmo stays on the part** through a drag whatever else happens meanwhile (a peer's change, the page's preview
   being taken). Which handle a press takes is decided at the press, so a touch or a press after the view moved grabs
-  the handle under it, not the one last hovered. Released, the part and its handles stay where they were let go until
+  the handle under it, not the one last hovered; each handle is grabbed where it is drawn (the middle ball and cube no
+  wider than they look, so an arrow's root takes its arrow). Shift with a press on a part under the Move or Turn
+  handles adds that part to the selection rather than grabbing a handle. Released, the part and its handles stay where they were let go until
   the edit's rebuild draws them there, never springing back for a frame.
 - **Views**: **Home** (from the front right, above, fitting the plate on any screen, a phone's tall one too; the
   first view is fitted again as the viewport takes its size, until someone moves it), **Top**, **Front**, **Right** and **Frame

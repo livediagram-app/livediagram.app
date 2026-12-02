@@ -116,7 +116,8 @@ export function handleAt(
   return controls.axis;
 }
 
-/** Rebuilds what the handles draw; their pickers, and so how they are grabbed, stay three's own. */
+/** Rebuilds what the handles draw. Their pickers, how they are grabbed, stay three's own, but for the middle ball and
+ *  cube (drawn small, grabbed small) and the free turns (gone). */
 export function styleGizmo(controls: TransformControls): void {
   controls.setColors(GIZMO_COLOURS.x, GIZMO_COLOURS.y, GIZMO_COLOURS.z, GIZMO_COLOURS.active);
   const inner = (controls as unknown as GizmoInternals)._gizmo;
@@ -169,6 +170,17 @@ export function styleGizmo(controls: TransformControls): void {
   for (const name of ['XYZE', 'E'])
     for (const p of inner.picker.rotate.children.filter((c) => c.name === name))
       inner.picker.rotate.remove(p);
+  // The middle ball and cube are grabbed where they are drawn: three's own pickers for them reach four times as far,
+  // over the arrows' roots, so a press on an arrow near the middle moved the part freely instead.
+  for (const [mode, geometry] of [
+    ['translate', new SphereGeometry(0.075, 16, 8)],
+    ['scale', new RoundedBoxGeometry(0.13, 0.13, 0.13, 1, 0.02)],
+  ] as const)
+    for (const p of inner.picker[mode].children.filter((c) => c.name === 'XYZ')) {
+      const m = p as Mesh;
+      m.geometry.dispose();
+      m.geometry = geometry;
+    }
   replace(inner.gizmo.translate, translate);
   replace(inner.gizmo.scale, scale);
   replace(inner.gizmo.rotate, rotate);
