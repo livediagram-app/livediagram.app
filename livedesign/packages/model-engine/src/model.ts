@@ -66,6 +66,11 @@ export type Part = {
   flip?: true; // text: mirrored, so its outline is made reflected when its text or font changes
   outline?: Outline; // text, outline
   mesh?: string; // mesh: its stored triangles' blob id (mesh.ts)
+  // A texture cut into its walls (FINISHES): a box, cylinder, tube, text or drawing's; absent is Smooth.
+  finish?: FinishId;
+  // How deep its grooves go and how far apart they are, mm; absent is the finish's own (finishSettings).
+  finishDepth?: number;
+  finishSpacing?: number;
 };
 
 /** The build surfaces, by the names their makers sell them under (docs/specs/032-model/model-pages.md "The build
@@ -159,7 +164,9 @@ export const SHAPE_NAMES: Record<PartShape, string> = {
   mesh: 'Model',
 };
 
-export const partName = (p: Pick<Part, 'name' | 'shape'>): string => p.name || SHAPE_NAMES[p.shape];
+/** A part's name: a text part's is its words, anything else its own name or its shape's. */
+export const partName = (p: Pick<Part, 'name' | 'shape'> & { text?: string }): string =>
+  (p.shape === 'text' && p.text?.trim()) || p.name || SHAPE_NAMES[p.shape];
 
 /** The default sides of a round shape: smooth. */
 export const SMOOTH_SIDES = 64;
@@ -173,3 +180,64 @@ export function surfaceOf(model: Pick<Model, 'plate' | 'surface'>): SurfaceId {
 }
 
 export const emptyModel = (): Model => ({ parts: [] });
+
+/** The finishes (docs/specs/032-model/model-pages.md "The Part panel"): a texture cut into a part's walls, inward only,
+ *  its top and bottom left flat. Round ones twist, so only a cylinder or tube takes them. */
+export const FINISHES = {
+  smooth: { label: 'Smooth', line: 'Plain walls', round: false, depth: 0, spacing: 0 },
+  ribbed: { label: 'Ribbed', line: 'Upright ribs', round: false, depth: 0.8, spacing: 3 },
+  fluted: {
+    label: 'Fluted',
+    line: 'Round flutes, like a column',
+    round: false,
+    depth: 1,
+    spacing: 5,
+  },
+  wavy: { label: 'Wavy', line: 'A soft wave all round', round: false, depth: 1, spacing: 8 },
+  ridged: { label: 'Ridged', line: 'Level grooves for grip', round: false, depth: 0.6, spacing: 2 },
+  knurled: {
+    label: 'Knurled',
+    line: 'Diamonds, like a tool grip',
+    round: true,
+    depth: 0.7,
+    spacing: 2.5,
+  },
+  twisted: { label: 'Twisted', line: 'Ribs that spiral up', round: true, depth: 0.9, spacing: 4 },
+} as const;
+export type FinishId = keyof typeof FINISHES;
+
+/** Whether part `p` can take finish `f`: the shapes that stand straight up, a round finish a round one alone. */
+export function takesFinish(p: Pick<Part, 'shape'>, f: FinishId): boolean {
+  if (f === 'smooth') return true;
+  if (FINISHES[f].round) return p.shape === 'cylinder' || p.shape === 'tube';
+  return (
+    p.shape === 'box' ||
+    p.shape === 'cylinder' ||
+    p.shape === 'tube' ||
+    p.shape === 'text' ||
+    p.shape === 'outline'
+  );
+}
+
+/** A finish's depth and spacing limits, mm. */
+export const FINISH_DEPTH_MIN = 0.1;
+export const FINISH_DEPTH_MAX = 5;
+export const FINISH_SPACING_MIN = 1;
+export const FINISH_SPACING_MAX = 40;
+
+/** Part `p`'s finish depth and spacing, mm: its own, else its finish's; a depth never past a quarter of its narrower
+ *  side, so the walls stay whole. */
+export function finishSettings(
+  p: Pick<Part, 'finish' | 'finishDepth' | 'finishSpacing' | 'size'>,
+): { depth: number; spacing: number } {
+  const f = FINISHES[p.finish ?? 'smooth'];
+  const depth = Math.min(
+    Math.max(FINISH_DEPTH_MIN, Math.min(FINISH_DEPTH_MAX, p.finishDepth ?? f.depth)),
+    Math.min(p.size[0], p.size[1]) / 4,
+  );
+  const spacing = Math.max(
+    FINISH_SPACING_MIN,
+    Math.min(FINISH_SPACING_MAX, p.finishSpacing ?? f.spacing),
+  );
+  return { depth, spacing };
+}

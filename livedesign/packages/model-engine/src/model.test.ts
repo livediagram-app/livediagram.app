@@ -181,6 +181,7 @@ describe('parseModel and modelsOf', () => {
     expect(plateOf({ plate: 'a1mini' }).width).toBe(180);
     expect(partName(box())).toBe('Box');
     expect(partName(box({ name: 'Lid' }))).toBe('Lid');
+    expect(partName(box({ shape: 'text', text: 'Hi', name: 'Words' }))).toBe('Hi');
     expect(emptyModel()).toEqual({ parts: [] });
     expect(normalDegrees(-180)).toBe(180);
     expect(normalDegrees(540)).toBe(180);

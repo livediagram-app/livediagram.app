@@ -7,6 +7,7 @@ import { Select } from '@liveworkspace/ui';
 // a width stretches the whole selection, typing X moves it. A Participant or a Viewer reads it.
 import { CloseIcon, isComposingKey, Spinner } from '@liveworkspace/ui';
 import { ModelTextField } from './model-text-field';
+import { finishesFor, ModelFinishPicker } from './ModelFinishPicker';
 import { Callout } from '@liveworkspace/ui/callout';
 import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
 import { AspectLock, AXES, NumberField } from './part-fields';
@@ -27,6 +28,12 @@ import {
   moveParts,
   partName,
   patchParts,
+  takesFinish,
+  finishSettings,
+  FINISH_DEPTH_MAX,
+  FINISH_DEPTH_MIN,
+  FINISH_SPACING_MAX,
+  FINISH_SPACING_MIN,
   scaleParts,
   selectionBounds,
   withGroups,
@@ -130,6 +137,20 @@ export function ModelPartPanel({
   // `live`: one step of a scrub or a wheel, shown at once and undone with its run (settled by `view.settle`).
   const patch = (fields: Partial<Part>, event?: string, live = false) =>
     view.edit((m) => patchParts(m, sel, fields), event, live);
+  // The parts with a finish on: Depth and Spacing set theirs alone.
+  const finished = parts.filter((p) => p.finish && p.finish !== 'smooth');
+  const finishOn = finished.length ? finished : null;
+  const patchFinish = (fields: Partial<Part>, live = false) =>
+    view.edit(
+      (m) =>
+        patchParts(
+          m,
+          finished.map((p) => p.id),
+          fields,
+        ),
+      live ? undefined : 'ModelFinishSize',
+      live,
+    );
   // Size and Position read the selection's box off the model each edit runs on, so a fast run never works from a stale
   // one.
   const boxOf = (m: Model) => selectionBounds(m, sel, boundsFor(view, m));
@@ -310,7 +331,8 @@ export function ModelPartPanel({
             </label>
           </Section>
         ) : null}
-        {one ? (
+        {/* A text part is named by its words: no Name of its own. */}
+        {one && one.shape !== 'text' ? (
           <Section title="Name">
             <input
               type="text"
@@ -378,6 +400,53 @@ export function ModelPartPanel({
                 {colour ? (MODEL_PALETTE.find((c) => c.hex === colour)?.name ?? colour) : 'Mixed'}
               </p>
             )}
+          </Section>
+        )}
+        {hole || !finishesFor(parts).length ? null : (
+          <Section title="Finish">
+            <ModelFinishPicker
+              parts={parts}
+              disabled={!may}
+              onPick={(finish) =>
+                view.edit(
+                  (m) =>
+                    patchParts(
+                      m,
+                      parts.filter((p) => takesFinish(p, finish)).map((p) => p.id),
+                      { finish: finish === 'smooth' ? undefined : finish },
+                    ),
+                  'ModelFinish',
+                )
+              }
+            />
+            {finishOn ? (
+              <div className="grid grid-cols-2 gap-1.5">
+                <NumberField
+                  label="Groove"
+                  unit="mm"
+                  value={shared(finishOn, (p) => finishSettings(p).depth)}
+                  min={FINISH_DEPTH_MIN}
+                  max={FINISH_DEPTH_MAX}
+                  step={0.1}
+                  disabled={!may}
+                  onSet={(v) => patchFinish({ finishDepth: v })}
+                  onLive={(v) => patchFinish({ finishDepth: v }, true)}
+                  onSettle={settle}
+                />
+                <NumberField
+                  label="Spacing"
+                  unit="mm"
+                  value={shared(finishOn, (p) => finishSettings(p).spacing)}
+                  min={FINISH_SPACING_MIN}
+                  max={FINISH_SPACING_MAX}
+                  step={0.5}
+                  disabled={!may}
+                  onSet={(v) => patchFinish({ finishSpacing: v })}
+                  onLive={(v) => patchFinish({ finishSpacing: v }, true)}
+                  onSettle={settle}
+                />
+              </div>
+            ) : null}
           </Section>
         )}
         {size ? (

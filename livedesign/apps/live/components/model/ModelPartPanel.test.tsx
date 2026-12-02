@@ -56,6 +56,34 @@ describe('ModelPartPanel', () => {
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Width' }).value).toBe('20');
   });
 
+  it('picks a finish, then its depth and spacing, for the parts that take it', () => {
+    const v = modelView([box, { ...box, id: 'b', shape: 'sphere' as const }]);
+    modelUi.select('p1', ['a', 'b']);
+    render(<ModelPartPanel model={v.view} />);
+    expect(screen.queryByRole('radio', { name: 'Knurled' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Smooth' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('textbox', { name: 'Groove' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'Ribbed' }));
+    expect(v.box.model.parts.map((p) => p.finish)).toEqual(['ribbed', undefined]);
+    cleanup();
+    render(<ModelPartPanel model={v.view} />);
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Groove' }).value).toBe('0.8');
+    type('Groove', '1.5');
+    type('Spacing', '6');
+    expect(v.box.model.parts[0]).toMatchObject({ finishDepth: 1.5, finishSpacing: 6 });
+    cleanup();
+    render(<ModelPartPanel model={v.view} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Smooth' }));
+    expect(v.box.model.parts[0]!.finish).toBeUndefined();
+  });
+
+  it('names a text part by its words, with no Name field', () => {
+    const v = modelView([{ ...box, shape: 'text' as const, text: 'Hello' }]);
+    modelUi.select('p1', ['a']);
+    render(<ModelPartPanel model={v.view} />);
+    expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull();
+  });
+
   it('sets size, position and turn by number, arithmetic allowed', () => {
     const v = modelView([box]);
     modelUi.select('p1', ['a']);

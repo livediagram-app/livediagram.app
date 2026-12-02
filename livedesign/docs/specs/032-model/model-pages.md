@@ -339,7 +339,8 @@ sets each):
   closed on Enter or leaving the field; the letters drawn in once the font is in are part of that step, never one of
   their own. Enter and a double-click on the part focus the field
   with its words selected.
-- **Name** (at most 60 characters; absent shows the shape's name).
+- **Name** (at most 60 characters; absent shows the shape's name). A text part has none: its words are its name, in
+  the Parts list and everywhere a part is named.
 - **Solid / Hole**.
 - **Colour**: the app's colour picker ([Colour picker](../004-interface-design/colour-picker.md)), its first group
   the model palette's 12 filament colours (**Filament**: White, Black, Grey, Red, Orange, Yellow, Green, Cyan, Blue,
@@ -354,6 +355,17 @@ sets each):
   sides and floor that thick); a cylinder, cone or pyramid's **Sides** (3 to 64; a
   cylinder and cone default to smooth, 64); a cone's **Top** (the top's share of the base, 0 to 100%); a tube's
   **Wall** (mm). A wall keeps its thickness as the part is sized (2 mm stays 2 mm); a torus's **Thickness** (mm).
+- **Finish** (`finish`; absent is Smooth): a texture cut into a part's walls, so it prints as it shows. Offered for a
+  box, a cylinder, a tube, text and a drawing (the shapes that stand straight up), as tiles that each draw their
+  texture: **Smooth**; **Ribbed** (upright ribs 3 mm apart, grooves 0.8 mm deep); **Fluted** (round flutes 5 mm wide,
+  1 mm deep); **Wavy** (a soft wave 8 mm long, 1 mm deep); **Ridged** (level grooves 2 mm apart, 0.6 mm deep, for grip);
+  and, on a cylinder or tube alone, **Knurled** (diamonds, like a tool's grip) and **Twisted** (ribs that spiral up).
+  A finish cuts inward only, so the part stays the size it says; its top and bottom stay flat, to print on. A box's
+  corner radius rounds its upright edges alone under a finish, and a hollow box or tube keeps its inside smooth.
+  Several parts take one finish together; a finish a part cannot take leaves it smooth. Under the tiles, **Groove**
+  (how deep its grooves cut, 0.1 to 5 mm, never past a quarter of the part's narrower side) and **Spacing** (how far
+  apart they are, 1 to 40 mm; `finishDepth`, `finishSpacing`), each showing the finish's own until set; picking
+  another finish keeps them.
 
 The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth
 of a millimetre. A number field takes arithmetic (`20+5`, `40/2`) and rounds to 0.01 mm; Enter sets it and keeps the

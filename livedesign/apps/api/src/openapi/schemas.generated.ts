@@ -3858,6 +3858,18 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "FinishId": {
+    "enum": [
+      "smooth",
+      "ribbed",
+      "fluted",
+      "wavy",
+      "ridged",
+      "knurled",
+      "twisted"
+    ],
+    "type": "string"
+  },
   "Folder": {
     "additionalProperties": false,
     "properties": {
@@ -7137,6 +7149,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "colour": {
         "type": "string"
+      },
+      "finish": {
+        "$ref": "#/components/schemas/FinishId"
+      },
+      "finishDepth": {
+        "type": "number"
+      },
+      "finishSpacing": {
+        "type": "number"
       },
       "flip": {
         "const": true,

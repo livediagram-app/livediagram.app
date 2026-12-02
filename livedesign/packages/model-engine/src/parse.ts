@@ -3,6 +3,11 @@
 // the builder a part it cannot build.
 import { isMeshId } from './mesh';
 import {
+  FINISHES,
+  FINISH_DEPTH_MAX,
+  FINISH_DEPTH_MIN,
+  FINISH_SPACING_MAX,
+  FINISH_SPACING_MIN,
   MODEL_MAX_PARTS,
   OUTLINE_CONTOURS_MAX,
   OUTLINE_POINTS_MAX,
@@ -17,6 +22,8 @@ import {
   PART_TEXT_MAX,
   PLATES,
   SURFACES,
+  takesFinish,
+  type FinishId,
   type Model,
   type Outline,
   type Part,
@@ -142,6 +149,18 @@ export function parsePart(v: unknown): Part | undefined {
   }
   if (outline) part.outline = outline;
   if (shape === 'mesh') part.mesh = v.mesh as string;
+  if (typeof v.finish === 'string' && Object.hasOwn(FINISHES, v.finish)) {
+    const finish = v.finish as FinishId;
+    if (finish !== 'smooth' && takesFinish(part, finish)) {
+      part.finish = finish;
+      if (finite(v.finishDepth))
+        part.finishDepth = roundMm(clamp(v.finishDepth, FINISH_DEPTH_MIN, FINISH_DEPTH_MAX));
+      if (finite(v.finishSpacing))
+        part.finishSpacing = roundMm(
+          clamp(v.finishSpacing, FINISH_SPACING_MIN, FINISH_SPACING_MAX),
+        );
+    }
+  }
   return part;
 }
 
