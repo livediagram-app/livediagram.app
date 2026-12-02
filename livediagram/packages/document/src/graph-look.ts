@@ -27,6 +27,7 @@ import {
 } from './graph-look-routes';
 import { isBoxed, type ArrowElement, type BoxedElement, type Element } from './index';
 import { frameHeadingRect } from './auto-layout-cluster-seats';
+import { runsCross } from './graph-look-uncross';
 
 export {
   isFlowchart,
@@ -61,6 +62,8 @@ export function routeLoops(
   axis: 'TB' | 'LR',
   flat: ReadonlySet<string>,
   routes: Routes,
+  // The router's steps for this layout (ROUTER_BUDGET by default).
+  steps: number = ROUTER_BUDGET,
 ): Element[] {
   const boxes = new Map(elements.filter(isBoxed).map((b) => [b.id, b] as const));
   const solid = [...boxes.values()].filter((b) => !isBackdrop(b));
@@ -147,7 +150,7 @@ export function routeLoops(
     .filter((el): el is ArrowElement => el.type === 'arrow' && !routing.has(el.id))
     .flatMap((a) => runsOf(arrowRoutePoints(a, drawn).map(round)));
   // Every route of this layout draws on one budget: spent, the rest take their outside tracks.
-  const budget: RouterBudget = { left: ROUTER_BUDGET };
+  const budget: RouterBudget = { left: steps };
   const base = taken.slice();
   // Each routed loop's runs, for the second pass below.
   const loopRuns = new Map<string, Run[]>();
@@ -250,14 +253,4 @@ export function routeLoops(
       loopRuns.set(loop.id, runsOf([found.from, ...found.corners, found.to]));
     }
   return next;
-}
-
-// Whether any of `a`'s runs crosses any of `b`'s outright (strictly inside both: a join or a touch is not a crossing).
-function runsCross(a: readonly Run[], b: readonly Run[]): boolean {
-  return a.some((p) =>
-    b.some(
-      (q) =>
-        p.horizontal !== q.horizontal && q.lo < p.at && p.at < q.hi && p.lo < q.at && q.at < p.hi,
-    ),
-  );
 }

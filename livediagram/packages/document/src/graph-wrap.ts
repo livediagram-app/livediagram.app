@@ -10,9 +10,13 @@ import { unionRects } from '@liveworkspace/model-core/geometry-primitives';
 import { segmentHitsBox, type Routes } from './graph-look-routes';
 import { isBoxed, type Anchor, type BoxedElement, type Element } from './index';
 
-// The screen a drawing is fitted to: a 1440 by 900 window less the editor's bars and margins, near 16:10.
-export const SCREEN_W = 1400;
-export const SCREEN_H = 716;
+// The screen a drawing is fitted to, as the editor opens a tab: a 1440 by 900 canvas less its 60 px margins, 1320 by
+// 780, with the Map's panel at the bottom left kept clear. The fit takes whichever way round it is larger: beside
+// the Map (1092 wide, the full height) or above it (the full width, 560 high).
+export const SCREEN_W = 1320;
+export const SCREEN_H = 780;
+const SCREEN_BESIDE_MAP_W = 1092;
+const SCREEN_ABOVE_MAP_H = 560;
 // The room between two folds: a return line runs here, with space for its label.
 export const WRAP_GAP = 120;
 // The most folds a flow takes, and the fewest ranks a fold holds (a fold of one rank reads as a stray box).
@@ -25,7 +29,11 @@ const WRAP_CROSS_COST = 0.85;
 
 /** How large `b` fits the screen: the zoom at which it just fits, 1 at a screen's size. */
 export function screenFit(b: { width: number; height: number }): number {
-  return Math.min(SCREEN_W / Math.max(1, b.width), SCREEN_H / Math.max(1, b.height));
+  const [w, h] = [Math.max(1, b.width), Math.max(1, b.height)];
+  return Math.max(
+    Math.min(SCREEN_BESIDE_MAP_W / w, SCREEN_H / h),
+    Math.min(SCREEN_W / w, SCREEN_ABOVE_MAP_H / h),
+  );
 }
 
 /** The screen fit of a drawing's boxes; 0 when there are none. */
@@ -35,6 +43,10 @@ export function elementsFit(elements: readonly Element[]): number {
 }
 
 type Band = { lo: number; hi: number; boxes: BoxedElement[] };
+
+const isFrame = (b: BoxedElement) => b.type === 'shape' && b.shape === 'frame';
+const holds = (f: BoxedElement, b: BoxedElement) =>
+  b.x >= f.x && b.y >= f.y && b.x + b.width <= f.x + f.width && b.y + b.height <= f.y + f.height;
 
 // The ranks along `axis`: boxes whose spans along the flow overlap share one (a side step level with its decision).
 function bandsOf(boxes: readonly BoxedElement[], axis: 'TB' | 'LR'): Band[] {
@@ -59,6 +71,7 @@ function breaksFor(
   bands: readonly Band[],
   k: number,
   crossing: readonly number[],
+  minRanks: number,
 ): number[] | null {
   const start = bands[0]!.lo;
   const total = bands.at(-1)!.hi - start;
@@ -70,7 +83,7 @@ function breaksFor(
     let best = -1;
     let bestKey: [number, number] = [Infinity, Infinity];
     // Gap g sits between band g - 1 and band g.
-    for (let g = prev + WRAP_MIN_RANKS; g <= bands.length - WRAP_MIN_RANKS * (k - j); g++) {
+    for (let g = prev + minRanks; g <= bands.length - minRanks * (k - j); g++) {
       const at = (bands[g - 1]!.hi + bands[g]!.lo) / 2;
       const off = Math.abs(at - target);
       if (off > slack && best !== -1) continue;
@@ -222,7 +235,10 @@ function foldReturn(
       corners: [page(back, gap), page(back, dc + dcl / 2)],
     },
   ];
-  const others = boxes.filter((o) => o.id !== src.id && o.id !== dst.id);
+  // A group holding either end is passed out of or into, not round.
+  const others = boxes.filter(
+    (o) => o.id !== src.id && o.id !== dst.id && !(isFrame(o) && (holds(o, src) || holds(o, dst))),
+  );
   for (const out of outs)
     for (const into of ins) {
       const points = [out.start, ...out.corners, ...into.corners, into.end];
@@ -237,8 +253,8 @@ function foldReturn(
 }
 
 /**
- * The flow folded to fit the screen, or the elements unchanged when no fold fits it clearly better. Folds only a
- * drawing of plain boxes (no frame or lane: a group's block cannot be cut). A line from one fold into the next whose
+ * The flow folded to fit the screen, or the elements unchanged when no fold fits it clearly better. A group folds
+ * whole (its frame and members one band); a drawing of lanes is folded by its own caller (graph-lanes-wrap.ts). A line from one fold into the next whose
  * legs run clear becomes a return (routeFoldReturns); every other line whose ends land in different folds is
  * re-anchored on the sides that face, and the loop routing takes it round.
  */
@@ -256,13 +272,14 @@ export function wrapToScreen(
   } = options;
   const unchanged: Wrapped = { elements, returns: [], spans: [] };
   const boxes = elements.filter(isBoxed);
-  if (
-    boxes.length === 0 ||
-    boxes.some((b) => b.type === 'shape' && (b.shape === 'frame' || b.shape === 'lane'))
-  )
+  if (boxes.length === 0 || boxes.some((b) => b.type === 'shape' && b.shape === 'lane'))
     return unchanged;
+  // A group's frame spans its members along the flow, so it and they make one band: a fold breaks only between
+  // groups, never through one, and a chain of groups (each feeding the next) folds a group at a time.
+  const framed = boxes.some(isFrame);
+  const minRanks = framed ? 1 : WRAP_MIN_RANKS;
   const bands = bandsOf(boxes, axis);
-  if (bands.length < WRAP_MIN_RANKS * 2) return unchanged;
+  if (bands.length < minRanks * 2) return unchanged;
   const bandOf = new Map<string, number>();
   bands.forEach((b, i) => b.boxes.forEach((x) => bandOf.set(x.id, i)));
   // How many arrows cross each rank gap: a difference array over each arrow's span of bands.
@@ -285,9 +302,9 @@ export function wrapToScreen(
     );
   const whole = folded(bands, [], axis, held, foldGap);
   const baseFit = fitOf(whole.extent);
-  const maxFolds = Math.min(WRAP_MAX_FOLDS, Math.floor(bands.length / WRAP_MIN_RANKS));
+  const maxFolds = Math.min(WRAP_MAX_FOLDS, Math.floor(bands.length / minRanks));
   for (let k = 2; k <= maxFolds; k++) {
-    const breaks = breaksFor(bands, k, crossing);
+    const breaks = breaksFor(bands, k, crossing, minRanks);
     if (!breaks) continue;
     const fold = folded(bands, breaks, axis, held, foldGap);
     // Each line past the one return that crosses a break runs a long way round: the fold pays for it.

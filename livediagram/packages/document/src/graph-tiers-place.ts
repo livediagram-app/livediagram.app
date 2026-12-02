@@ -146,9 +146,13 @@ export function placer(
     const mainAt = new Map<string, number>();
     rows.forEach((r, i) => {
       // Between two framed rows the frames' own borders already part them: the gap between frames is narrower.
+      // Two rows of one group (a wide services group in two rows) share its frame: no border runs between them.
       if (i > 0) {
-        const gap = framed(rows[i - 1]!) && framed(r) ? FRAMED_ROW_GAP : LAYER_GAP;
-        along += gap + framed(rows[i - 1]!) * leadOut + framed(r) * leadIn;
+        const prev = rows[i - 1]!;
+        const common = sharedDepth([...prev.ids, ...r.ids].map(pathOf));
+        const [out, into] = [framed(prev) - common, framed(r) - common];
+        const gap = out && into ? FRAMED_ROW_GAP : LAYER_GAP;
+        along += gap + out * leadOut + into * leadIn;
       }
       const depth = Math.max(...r.ids.map((id) => mainLen(boxes.get(id)!)));
       for (const id of r.ids) mainAt.set(id, along + (depth - mainLen(boxes.get(id)!)) / 2);
@@ -262,4 +266,12 @@ function rowWidth(
     (s, id, i) => s + crossLen(boxes.get(id)!) + (i ? gap(r.ids[i - 1]!, id) : 0),
     0,
   );
+}
+
+// How many groups, outermost first, every one of `paths` shares.
+export function sharedDepth(paths: readonly (readonly string[])[]): number {
+  const first = paths[0] ?? [];
+  let n = 0;
+  while (n < first.length && paths.every((p) => p[n] === first[n])) n++;
+  return n;
 }

@@ -20,7 +20,7 @@ export const ROUTER_CROSS_COST = 600;
 // How near an earlier run a step counts as sharing it: a line a few px beside another, or on its line a few px short
 // of its end (a "no" running up to the very point a "yes" turns into the step it passes), reads as riding it as surely
 // as one on it does.
-const ROUTER_SHARE_NEAR = 8;
+export const ROUTER_SHARE_NEAR = 8;
 const ROUTER_MAX_GRID = 40_000;
 // The most work the router does for one layout, every route together, in grid crossings laid out plus search steps
 // taken: past it a route gives up (null) and the caller keeps its own (an outside track), so a dense graph never

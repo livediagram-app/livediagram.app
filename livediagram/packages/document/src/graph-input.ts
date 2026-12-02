@@ -43,6 +43,8 @@ import {
   type Routes,
 } from './graph-look';
 import { placeElbowLabels } from './graph-look-labels';
+import { uncrossLines } from './graph-look-uncross';
+import { ROUTER_BUDGET } from './orthogonal-router';
 import { loopSelfEdges } from './graph-self-loops';
 import { partParallelRuns } from './graph-parallel-runs';
 import { tierOptions } from './graph-tiers';
@@ -115,8 +117,11 @@ const AUTO_DIRECTION_MAX_NODES = 150;
 const TIERS_PREFERENCE = 1.25;
 // How near the best straight-line score a candidate layout must come to be drawn and compared.
 const DRAW_NEAR = 0.75;
-// How many tier arrangements are drawn to compare, and how many more straight crossings than the flow's they may have.
+// How many tier arrangements are drawn to compare (more for a small system: arrangements counting alike straight
+// draw with far more or fewer crossings), and how many more straight crossings than the flow's they may have.
 const TIERS_DRAWN = 2;
+const TIERS_DRAWN_SMALL = 4;
+const TIERS_SMALL_MAX_NODES = 32;
 const TIERS_SLACK = 4;
 
 // The words that start a clause after a noun phrase: "Orders service WHICH
@@ -341,10 +346,10 @@ export function layoutGraph(
     });
   let flowDir: LayoutDirection = direction ?? 'TB';
   // A flow without groups runs its main path down one line, side steps beside it, then folds to fit the screen
-  // (graph-wrap.ts).
+  // (graph-wrap.ts); with groups, it folds between them, each group whole.
   const shapedFlow = (dir: LayoutDirection): { elements: Element[]; returns: FoldReturn[] } =>
     g.groups?.length
-      ? { elements: flowLayout(dir), returns: [] }
+      ? wrapToScreen(flowLayout(dir), dir)
       : wrapToScreen(straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir), dir);
   // Tones, line style and the angled routing: what every layout goes through once placed.
   const finish = (placed: Element[], folds: FoldReturn[], dir: LayoutDirection): Element[] => {
@@ -383,8 +388,15 @@ export function layoutGraph(
       if (stacked.size) laid = stackBuses(laid, stacked, routes);
       // A fold's returns run along their gaps, not round the outside as the loops do.
       const routed = folds.length ? new Set([...flat, ...folds.map((r) => r.key)]) : flat;
-      if (style === 'flow' || style === 'lanes') laid = routeLoops(laid, axis, routed, routes);
+      // A large drawing is drawn several ways to choose from: each way's router gets half the steps.
+      const steps = g.nodes.length > TIERS_SMALL_MAX_NODES ? ROUTER_BUDGET / 2 : ROUTER_BUDGET;
+      if (style === 'flow' || style === 'lanes')
+        laid = routeLoops(laid, axis, routed, routes, steps);
       laid = routeFoldReturns(laid, folds, routes);
+      // Then each plain elbow still crossing other lines takes a way round, where one crosses fewer.
+      // A small drawing only: past TIERS_SMALL_MAX_NODES the routing already spends the most of its budget.
+      if ((style === 'flow' || style === 'lanes') && g.nodes.length <= TIERS_SMALL_MAX_NODES)
+        laid = uncrossLines(laid, routes);
       // Straightened first, so each label is placed on the line as it is drawn.
       laid = placeElbowLabels(
         partParallelRuns(loopSelfEdges(withoutNotches(applyRoutes(laid, routes)))),
@@ -421,7 +433,8 @@ export function layoutGraph(
     // Tiers run down the page unless the caller turned the flow across.
     if (!footHeadings && !isFlowchart(g.nodes)) {
       // The best few arrangements by the straight count, each drawn below: routing alone shows which crosses least.
-      const options = tierOptions(graph, { axis: flowDir, look, ...withIds() }, TIERS_DRAWN) ?? [];
+      const drawnTiers = g.nodes.length <= TIERS_SMALL_MAX_NODES ? TIERS_DRAWN_SMALL : TIERS_DRAWN;
+      const options = tierOptions(graph, { axis: flowDir, look, ...withIds() }, drawnTiers) ?? [];
       // Drawn only when, counted straight between the boxes, its lines cross no more than the flow's: routing a
       // tangled candidate costs more than the rest of the choice, and it could not win.
       const straight = Math.min(...candidates.map((c) => straightCrossings(c.elements)));
