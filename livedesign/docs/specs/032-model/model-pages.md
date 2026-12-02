@@ -144,6 +144,7 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   setting of the view rather than something to add, so it is not in the palette; an Editor's alone (a Participant or
   a Viewer moves nothing).
 - **Double-click** a text part (or its group) to type its words ("The Part panel").
+- **Escape** closes an open palette tray first; with none open, it clears the selection.
 - The camera, the selection, the gizmo mode and the snap are each person's own and never synced. Each model page keeps
   where its camera was while the design is open: leaving a page and coming back (or a dialog over it) finds the view
   as it was; a page opened for the first time starts at Home.
@@ -302,7 +303,9 @@ scrolling inside it; closed with its ×, or by clearing the selection. On a phon
 sets each):
 
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
-  characters, set on Enter or leaving the field. Enter and a double-click on the part focus the field
+  characters, the model following as they are typed (a moment after each pause), the whole run one step to undo,
+  closed on Enter or leaving the field; the letters drawn in once the font is in are part of that step, never one of
+  their own. Enter and a double-click on the part focus the field
   with its words selected.
 - **Name** (at most 60 characters; absent shows the shape's name).
 - **Solid / Hole**.

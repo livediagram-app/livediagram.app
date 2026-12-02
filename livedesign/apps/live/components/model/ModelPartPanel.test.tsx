@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { modelUi } from '@/lib/model-editor/model-ui';
 import { ModelPartPanel } from './ModelPartPanel';
@@ -92,6 +92,40 @@ describe('ModelPartPanel', () => {
     expect(v.box.model.parts[0]!.size[0]).toBe(20);
     fireEvent.click(screen.getByRole('radio', { name: 'Hole' }));
     expect(v.box.model.parts[0]!.hole).toBe(true);
+  });
+
+  it('shows neither Solid nor Hole chosen for a mix of both', () => {
+    const v = modelView([box, { ...box, id: 'b', hole: true }]);
+    modelUi.select('p1', ['a', 'b']);
+    render(<ModelPartPanel model={v.view} />);
+    for (const name of ['Solid', 'Hole'])
+      expect(screen.getByRole('radio', { name }).getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByText('Some are solid, some are holes.')).toBeTruthy();
+  });
+
+  it("draws a text part's words as they are typed, one run to undo, closed on leaving the field", async () => {
+    vi.useFakeTimers();
+    try {
+      const v = modelView([{ ...box, shape: 'text' as const, text: 'Hi' }]);
+      modelUi.select('p1', ['a']);
+      render(<ModelPartPanel model={v.view} />);
+      const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Text' });
+      fireEvent.change(field, { target: { value: 'Sam' } });
+      expect(v.box.model.parts[0]!.text).toBe('Hi');
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300);
+      });
+      expect(v.box.model.parts[0]!.text).toBe('Sam');
+      expect(v.edit).toHaveBeenLastCalledWith(expect.any(Function), undefined, true);
+      expect(v.view.settle).not.toHaveBeenCalled();
+      await act(async () => {
+        fireEvent.blur(field);
+        await vi.runAllTimersAsync();
+      });
+      expect(v.view.settle).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('is read-only for a Participant and a Viewer', () => {

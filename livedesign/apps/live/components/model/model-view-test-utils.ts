@@ -5,11 +5,13 @@ import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 
 export function modelView(parts: Model['parts'], canEdit = true) {
   const box = { model: { parts } as Model };
-  const edit = vi.fn((change: (m: Model) => Model | null, _event?: string, _live?: boolean) => {
-    if (!canEdit) return;
-    const next = change(box.model);
-    if (next) box.model = next;
-  });
+  const edit = vi.fn(
+    (change: (m: Model) => Model | null, _event?: string, _live?: boolean | 'follow') => {
+      if (!canEdit) return;
+      const next = change(box.model);
+      if (next) box.model = next;
+    },
+  );
   const view = {
     hasModelPage: true,
     tabId: 't1',

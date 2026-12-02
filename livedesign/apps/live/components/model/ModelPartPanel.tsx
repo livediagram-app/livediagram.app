@@ -339,7 +339,7 @@ export function ModelPartPanel({
             <SegmentedRadio
               label="Solid or Hole"
               options={KINDS}
-              value={hole === undefined ? 'mixed' : hole ? 'hole' : 'solid'}
+              value={hole === null ? 'mixed' : hole ? 'hole' : 'solid'}
               onChange={(k) => k !== 'mixed' && toggleHole(view, k === 'hole')}
             />
           </fieldset>
