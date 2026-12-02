@@ -45,6 +45,8 @@ const HANDLES = [
 
 // The stage width (px) the bar needs to name its tools: its widest, Ungroup shown, is about 740.
 const NAMED_ROOM = 800;
+// Under this (a phone), the glyphs are 32 px apart rather than 36, so its ten tools and three dividers fit.
+const TIGHT_ROOM = 440;
 
 export function ModelSelectionToolbar({
   model: view,
@@ -73,6 +75,8 @@ export function ModelSelectionToolbar({
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
   // A stage too narrow for the bar's words (a phone, a narrow window) shows its glyphs alone, as the palette does.
   const [glyphsAlone, setGlyphsAlone] = useState(false);
+  // A phone's stage: the glyphs closer together, so the whole bar fits across it.
+  const [tight, setTight] = useState(false);
   const shown = view.canEdit && sel.length > 0 && !!box;
 
   useLayoutEffect(() => {
@@ -83,6 +87,7 @@ export function ModelSelectionToolbar({
     const roomW = stage?.clientWidth || Infinity;
     const roomH = stage?.clientHeight || Infinity;
     setGlyphsAlone(roomW < NAMED_ROOM);
+    setTight(roomW < TIGHT_ROOM);
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const left = Math.max(EDGE, Math.min((box.left + box.right) / 2 - w / 2, roomW - w - EDGE));
@@ -90,7 +95,8 @@ export function ModelSelectionToolbar({
     const above = box.top - GAP - h;
     const top = above >= 72 ? above : Math.min(box.bottom + GAP, roomH - h - EDGE);
     setAt((a) => (a && a.left === left && a.top === top ? a : { left, top }));
-  }, [shown, box]);
+    // Placed again once the names or the spacing change its width.
+  }, [shown, box, glyphsAlone, tight]);
 
   if (!shown) return null;
   const parts = view.model?.parts ?? [];
@@ -108,7 +114,7 @@ export function ModelSelectionToolbar({
       data-strip-glyphs={glyphsAlone ? '' : undefined}
       aria-label="Selected parts"
       onPointerDown={(e) => e.stopPropagation()}
-      className="pointer-events-auto absolute z-10 flex animate-fade-in items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-1 shadow-lg shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40"
+      className={`pointer-events-auto absolute z-10 flex animate-fade-in items-center rounded-lg border ${tight ? 'gap-0 [&_button]:!w-8 [&>span]:!mx-0' : 'gap-0.5'} border-slate-200 bg-white p-1 shadow-lg shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40`}
       style={at ? { left: at.left, top: at.top } : { left: 0, top: 0, visibility: 'hidden' }}
     >
       {/* Duplicate and Group (or Ungroup) first and Delete last, glyphs alone as everyone knows them; between them,
