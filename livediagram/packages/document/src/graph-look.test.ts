@@ -179,7 +179,7 @@ describe('the spine and loops', () => {
 });
 
 describe('tones', () => {
-  it('makes a flowchart start strong, its end and decisions soft, a node tone overriding', () => {
+  it('makes a flowchart start and end one strong look, decisions soft, a node tone overriding', () => {
     const els = withTones(
       lay(checkout),
       checkout.nodes.map((nd) => (nd.id === 'err' ? { ...nd, tone: 'muted' as const } : nd)),
@@ -187,7 +187,7 @@ describe('tones', () => {
     );
     const preset = (id: string) => (box(els, id) as { colorPreset?: string }).colorPreset;
     expect(preset('cart')).toBe('bold');
-    expect(preset('done')).toBe('soft');
+    expect(preset('done')).toBe('bold');
     expect(preset('signed')).toBe('soft');
     expect(preset('err')).toBe('outline');
     expect(preset('pay')).toBeUndefined();
