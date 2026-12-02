@@ -15,7 +15,7 @@ result plus an honest report. The [Microsoft Whiteboard](whiteboard-import.md),
   surface is added.
 - Each importer is its own module in `apps/editor/lib/` (beside
   `excalidraw-scene.ts`) that parses its source into a board scene; the one
-  landing (`apps/editor/lib/board-scene/`) and the shared image stage
+  landing (`packages/board-scene/src/`) and the shared image stage
   (`apps/editor/lib/import-images/`) do the rest. Lazy-loaded by `useTabImport`
   like the other importers. Nothing here is needed by the MCP package, so it
   stays in `apps/editor`.

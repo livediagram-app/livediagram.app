@@ -1,7 +1,7 @@
 // The Excalidraw parser's notes (docs/specs/020-import-export/excalidraw-import-export.md "What degrades"):
 // each rule is its final user-facing sentence; the report shows "count · rule".
 
-import type { SceneNote } from './board-scene/scene';
+import type { SceneNote } from '../scene';
 
 export const EXCALIDRAW_NOTE = {
   groups: 'Groups were dropped',

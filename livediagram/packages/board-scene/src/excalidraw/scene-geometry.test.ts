@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  absolutePoints,
-  closeIfLoop,
-  EXCALIDRAW_CLOSE_EPSILON_PX,
-} from './excalidraw-scene-geometry';
-import { excalidrawBuilder } from './excalidraw-fixtures';
+import { absolutePoints, closeIfLoop, EXCALIDRAW_CLOSE_EPSILON_PX } from './scene-geometry';
+import { excalidrawBuilder } from './fixtures';
 
 const b = excalidrawBuilder();
 

@@ -9,21 +9,21 @@ Scope, by file:
 
 | File                                                                      | Role                                                                                              |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `apps/editor/lib/board-scene/scene.ts`                                    | The contract: scene types only                                                                    |
-| `apps/editor/lib/board-scene/colour.ts`                                   | `createColourResolver`, fields per role, `resolveFill`, `resolveStickyFill`, the colour constants |
-| `apps/editor/lib/board-scene/context.ts`                                  | `LandContext`: the memoised resolver and the landing's own rules (`LANDING_RULES`)                |
-| `apps/editor/lib/board-scene/common.ts`                                   | rotation, lock, safe link, opacity; `limitPoints`, `turnPoints`, `endsMeet`                       |
-| `apps/editor/lib/board-scene/test-scenes.ts`                              | Typed scene builders for tests (synthesised content)                                              |
-| `apps/editor/lib/board-scene/width.ts`                                    | `markerWidthPx`, `borderStrokeOf`, `arrowWidthPx`                                                 |
-| `apps/editor/lib/board-scene/text.ts`                                     | `textBoxFields`, `labelFields`, the font table                                                    |
-| `apps/editor/lib/board-scene/land-marks.ts`                               | ink, polyline (whiteboard profile)                                                                |
-| `apps/editor/lib/board-scene/land-boxes.ts`                               | shape, text, sticky, image, frame (whiteboard profile)                                            |
-| `apps/editor/lib/board-scene/land-connectors.ts`                          | connector and headed polyline to an arrow (both profiles)                                         |
-| `apps/editor/lib/board-scene/land-diagram.ts`                             | the diagram profile's per-kind mapping                                                            |
-| `apps/editor/lib/board-scene/placement.ts`                                | `sceneBounds`, `placementOffset`                                                                  |
-| `apps/editor/lib/board-scene/report.ts`                                   | `BoardSceneReport`, `mergeNotes`, the copy per landed kind                                        |
-| `apps/editor/lib/board-scene/land.ts`                                     | `landBoardScene`: validation, limits, ordering, ids, tab patch, logging                           |
-| `apps/editor/lib/board-scene/attach.ts`                                   | `sceneImageSource`: a `SceneAsset` as an `ImportImageSource`                                      |
+| `packages/board-scene/src/scene.ts`                                       | The contract: scene types only                                                                    |
+| `packages/board-scene/src/colour.ts`                                      | `createColourResolver`, fields per role, `resolveFill`, `resolveStickyFill`, the colour constants |
+| `packages/board-scene/src/context.ts`                                     | `LandContext`: the memoised resolver and the landing's own rules (`LANDING_RULES`)                |
+| `packages/board-scene/src/common.ts`                                      | rotation, lock, safe link, opacity; `limitPoints`, `turnPoints`, `endsMeet`                       |
+| `packages/board-scene/src/test-scenes.ts`                                 | Typed scene builders for tests (synthesised content)                                              |
+| `packages/board-scene/src/width.ts`                                       | `markerWidthPx`, `borderStrokeOf`, `arrowWidthPx`                                                 |
+| `packages/board-scene/src/text.ts`                                        | `textBoxFields`, `labelFields`, the font table                                                    |
+| `packages/board-scene/src/land-marks.ts`                                  | ink, polyline (whiteboard profile)                                                                |
+| `packages/board-scene/src/land-boxes.ts`                                  | shape, text, sticky, image, frame (whiteboard profile)                                            |
+| `packages/board-scene/src/land-connectors.ts`                             | connector and headed polyline to an arrow (both profiles)                                         |
+| `packages/board-scene/src/land-diagram.ts`                                | the diagram profile's per-kind mapping                                                            |
+| `packages/board-scene/src/placement.ts`                                   | `sceneBounds`, `placementOffset`                                                                  |
+| `packages/board-scene/src/report.ts`                                      | `BoardSceneReport`, `mergeNotes`, the copy per landed kind                                        |
+| `packages/board-scene/src/land.ts`                                        | `landBoardScene`: validation, limits, ordering, ids, tab patch, logging                           |
+| `packages/board-scene/src/attach.ts`                                      | `sceneImageSource`: a `SceneAsset` as an `ImportImageSource`                                      |
 | `apps/editor/hooks/canvas/useBoardSceneInsert.ts`                         | Paste / drop: land at a point, images, one commit, select, notice state                           |
 | `apps/editor/lib/board-scene-import.ts`                                   | `importBoardsAsDocuments`, `finishLanding`: the new-document target, editor-free                  |
 | `apps/editor/hooks/persistence/useBoardSceneImport.ts`                    | Import commit paths: replace-tab, new-document                                                    |
@@ -287,7 +287,7 @@ hold." }` (the number is `MAX_ELEMENTS_PER_TAB`), logged `[board-scene] rejected
 2. Drop unusable items into the skipped rule "Elements without a size were skipped": a non-finite
    coordinate anywhere, a point item with no points (a connector or polyline with fewer than two),
    a boxed item with width or height `<= 0`. Then drop the rest that fail `withinImportReach`
-   (`apps/editor/lib/import-coords.ts`: every point, or x, y, width and height, within
+   (`packages/board-scene/src/import-coords.ts`: every point, or x, y, width and height, within
    `IMPORT_COORD_MAX` of zero) into the skipped rule "Elements too far off the board were skipped".
 3. Placement offset; land per profile; merge notes (parser notes then landing notes, by rule and
    kind); count `landed` per scene kind of the items that produced an element.
@@ -336,7 +336,7 @@ Returns `{ insertScene(scene, at?), notice, dismissNotice }`; composed in `useEd
 - `importBoardsAsDocuments(scenes, { ownerId, offline, folderId?, onProgress?, onDocumentsCreated?,
 createDocument?, createImageSession?, hugText? })` (`apps/editor/lib/board-scene-import.ts`, no editor
   state, so the Explorer page calls it directly): per scene, `boardDocumentDates(scene, now)` and
-  `boardDocumentName(scene, createdAt)` (`lib/board-scene/board-document.ts`), the landing
+  `boardDocumentName(scene, createdAt)` (`packages/board-scene/src/board-document.ts`), the landing
   (`whiteboard` / `origin`), `finishLanding` (images through a session made with `{ ownerId,
 documentId: null, offline }`, progress per board: `BoardImportProgress` `{ board, boards, done,
 total }`; the text hug), then `createDocument({ id, name, tabs: [tab], folderId?, createdAt?,
@@ -482,12 +482,12 @@ progress is an inline info card with no close. Never steals focus; it enters as 
 | text hug of landed boxes                                                         | `apps/editor/lib/board-scene-hug.test.ts`                                                                                                      |
 | quick style on a mixed whiteboard selection, dark mode                           | `apps/editor/e2e/quick-style-mixed.spec.ts`                                                                                                    |
 | insert: one commit, selection, images, notice, point                             | `apps/editor/hooks/canvas/useBoardSceneInsert.test.ts` (fakes)                                                                                 |
-| board document name and dates                                                    | `apps/editor/lib/board-scene/board-document.test.ts`                                                                                           |
+| board document name and dates                                                    | `packages/board-scene/src/board-document.test.ts`                                                                                              |
 | document dates rule; the worker's create with dates (real schema)                | `packages/api-schema/src/document-dates.test.ts`, `apps/api/src/routes/document-create-dates.test.ts`, `apps/api/src/routes/documents.test.ts` |
 | result view lists new documents and failures                                     | `apps/editor/components/dialogs/ImportImageReport.test.tsx`                                                                                    |
 | landed ink within the codec's guarantee, points and pressures                    | `land-marks.test.ts` "landed ink precision"                                                                                                    |
-| compact output: boxes, arrow ends and bends, a stroke left as packed             | `apps/editor/lib/board-scene/compact.test.ts`                                                                                                  |
-| a large synthetic board lands packed, under 8 bytes a point                      | `apps/editor/lib/board-scene/land.test.ts` "a large board"                                                                                     |
+| compact output: boxes, arrow ends and bends, a stroke left as packed             | `packages/board-scene/src/compact.test.ts`                                                                                                     |
+| a large synthetic board lands packed, under 8 bytes a point                      | `packages/board-scene/src/land.test.ts` "a large board"                                                                                        |
 | a 413 on create is "This board is too big for one canvas", logged, the rest land | `apps/editor/lib/board-scene-import.test.ts`                                                                                                   |
 | new documents outside the editor: folder, offline, own maker                     | `apps/editor/lib/board-scene-import.test.ts`                                                                                                   |
 | import: replace-tab, new documents (cloud and offline), failures                 | `apps/editor/hooks/persistence/useBoardSceneImport.test.ts` (fakes)                                                                            |

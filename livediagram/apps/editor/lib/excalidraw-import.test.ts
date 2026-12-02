@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { landBoardScene, type BoardSceneProfile } from './board-scene/land';
-import { sceneFromExcalidrawText } from './excalidraw-read';
+import { landBoardScene, type BoardSceneProfile } from '@livediagram/board-scene/land';
+import { sceneFromExcalidrawText } from '@livediagram/board-scene/excalidraw/read-text';
 import { tabToExcalidrawText } from './excalidraw-export';
-import { excalidrawBuilder, excalidrawText } from './excalidraw-fixtures';
+import { excalidrawBuilder, excalidrawText } from '@livediagram/board-scene/excalidraw/fixtures';
 import {
   isValidElement,
   type ArrowElement,

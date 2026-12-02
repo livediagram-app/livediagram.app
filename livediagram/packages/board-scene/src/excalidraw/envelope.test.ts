@@ -3,8 +3,8 @@ import {
   EXCALIDRAW_MAX_SCENE_CHARS,
   looksLikeExcalidraw,
   readExcalidrawEnvelope,
-} from './excalidraw-envelope';
-import { excalidrawBuilder, excalidrawFile, excalidrawText } from './excalidraw-fixtures';
+} from './envelope';
+import { excalidrawBuilder, excalidrawFile, excalidrawText } from './fixtures';
 
 describe('looksLikeExcalidraw', () => {
   it('recognises a clipboard copy, an API copy and an indented saved file', () => {

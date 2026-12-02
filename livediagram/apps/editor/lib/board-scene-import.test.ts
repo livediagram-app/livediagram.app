@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SceneItem } from '@/lib/board-scene/scene';
-import { boardScene, inkStroke } from '@/lib/board-scene/test-scenes';
+import type { SceneItem } from '@livediagram/board-scene/scene';
+import { boardScene, inkStroke } from '@livediagram/board-scene/test-scenes';
 import type { Tab } from '@livediagram/document';
 import {
   BOARD_TOO_BIG,

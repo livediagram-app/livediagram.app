@@ -14,7 +14,7 @@ import {
   type Element,
   type Tab,
 } from '@livediagram/document';
-import type { BoardScene } from '@/lib/board-scene/scene';
+import type { BoardScene } from '@livediagram/board-scene/scene';
 import type { DrawioInput } from '@/lib/drawio/import';
 import type { VisioImportResult } from '@/lib/visio/import';
 import { VISIO_MAX_FILE_BYTES } from '@/lib/visio/limits';
@@ -157,7 +157,7 @@ export function useTabImport({
   ): Promise<ImportOutcome> => {
     const [{ extractExcalidrawScene }, { sceneFromExcalidrawText }] = await Promise.all([
       import('@/lib/excalidraw-embedded'),
-      import('@/lib/excalidraw-read'),
+      import('@livediagram/board-scene/excalidraw/read-text'),
     ]);
     const extracted = await extractExcalidrawScene(input);
     if (!extracted.ok) return { status: 'error', error: extracted.error };

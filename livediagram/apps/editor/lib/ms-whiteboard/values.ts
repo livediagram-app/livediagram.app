@@ -1,7 +1,7 @@
 // Payload readers for the Microsoft Whiteboard format (docs/specs/020-import-export/
 // whiteboard-import.md "Values"). Every reader takes untrusted bytes and returns null for anything
 // it cannot read; none throws.
-import type { SceneColour } from '@/lib/board-scene/scene';
+import type { SceneColour } from '@livediagram/board-scene/scene';
 
 const byteHex = (b: number) => b.toString(16).padStart(2, '0');
 

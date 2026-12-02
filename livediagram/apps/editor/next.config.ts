@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
     '@liveworkspace/walkthrough',
     '@liveworkspace/workbench',
     '@livediagram/document',
+    '@livediagram/board-scene',
     '@livediagram/api-schema',
   ],
 };

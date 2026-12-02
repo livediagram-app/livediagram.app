@@ -3,7 +3,7 @@
 // text; a file arrives as `.excalidraw` JSON or as a PNG / SVG export that may embed the scene.
 // Recognising it lives here, small and synchronous; reading it is excalidraw-read.ts.
 
-import { looksLikeExcalidraw } from './excalidraw-envelope';
+import { looksLikeExcalidraw } from '@livediagram/board-scene/excalidraw/envelope';
 
 /** Excalidraw `MIME_TYPES.excalidrawClipboard`: its copy's own clipboard type. */
 export const EXCALIDRAW_CLIPBOARD_MIME = 'application/vnd.excalidraw.clipboard+json';

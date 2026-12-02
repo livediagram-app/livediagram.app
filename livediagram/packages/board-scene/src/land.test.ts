@@ -6,7 +6,7 @@ import {
   type Element,
 } from '@livediagram/document';
 import { LANDING_RULES } from './context';
-import { IMPORT_COORD_MAX } from '@/lib/import-coords';
+import { IMPORT_COORD_MAX } from './import-coords';
 import { landBoardScene, type LandOptions } from './land';
 import type { SceneItem } from './scene';
 import { boardScene, countingIds, inkStroke, sceneText, syntheticInkBoard } from './test-scenes';

@@ -8,7 +8,7 @@ import {
   type ExcalidrawEnvelope,
   type ExcalidrawEnvelopeType,
   type ExcalidrawFiles,
-} from './excalidraw-types';
+} from './types';
 import { isRecord } from '@livediagram/document';
 
 /** Excalidraw caps one image at 4 MiB; this admits about a dozen as data URLs. */

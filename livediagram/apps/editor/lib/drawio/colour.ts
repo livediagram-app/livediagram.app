@@ -2,7 +2,7 @@
 // step 6). `default` and absence are deliberately UNSET, not white or black:
 // the element then takes the tab's theme like anything drawn in livediagram.
 
-import { INK_MAX_CHROMA, INK_MAX_LIGHTNESS, sceneOklch } from '@/lib/board-scene/colour';
+import { INK_MAX_CHROMA, INK_MAX_LIGHTNESS, sceneOklch } from '@livediagram/board-scene/colour';
 
 export type DrawioColour = { kind: 'unset' } | { kind: 'none' } | { kind: 'hex'; value: string };
 

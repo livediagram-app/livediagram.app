@@ -8,7 +8,7 @@ import type {
   ExcalidrawEnvelopeType,
   ExcalidrawFiles,
   ExcalidrawPoint,
-} from './excalidraw-types';
+} from './types';
 
 type Over = Partial<ExcalidrawElement>;
 

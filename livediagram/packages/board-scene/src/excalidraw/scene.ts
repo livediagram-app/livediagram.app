@@ -10,11 +10,11 @@ import type {
   SceneItem,
   SceneShape,
   SceneText,
-} from './board-scene/scene';
-import { absolutePoints, closeIfLoop } from './excalidraw-scene-geometry';
-import { EXCALIDRAW_NOTE, SceneNotes, skippedTypeRule } from './excalidraw-scene-notes';
-import { fillOf, headOf, readColour, sceneTextOf, strokeOf } from './excalidraw-scene-style';
-import type { ExcalidrawElement, ExcalidrawEnvelope } from './excalidraw-types';
+} from '../scene';
+import { absolutePoints, closeIfLoop } from './scene-geometry';
+import { EXCALIDRAW_NOTE, SceneNotes, skippedTypeRule } from './scene-notes';
+import { fillOf, headOf, readColour, sceneTextOf, strokeOf } from './scene-style';
+import type { ExcalidrawElement, ExcalidrawEnvelope } from './types';
 
 /** Excalidraw's `DEFAULT_STROKE_STREAMLINE`. */
 const EXCALIDRAW_DEFAULT_STREAMLINE = 0.5;

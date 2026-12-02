@@ -8,9 +8,9 @@ import {
   readColour,
   sceneTextOf,
   strokeOf,
-} from './excalidraw-scene-style';
-import { EXCALIDRAW_NOTE, SceneNotes } from './excalidraw-scene-notes';
-import { excalidrawBuilder } from './excalidraw-fixtures';
+} from './scene-style';
+import { EXCALIDRAW_NOTE, SceneNotes } from './scene-notes';
+import { excalidrawBuilder } from './fixtures';
 
 describe('readColour', () => {
   it.each([

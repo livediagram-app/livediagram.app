@@ -2,8 +2,8 @@
 // element's position, its `angle` baked in about its centre (as Excalidraw draws it), and loop
 // closure by where the ends lie.
 
-import type { ScenePoint } from './board-scene/scene';
-import type { ExcalidrawElement } from './excalidraw-types';
+import type { ScenePoint } from '../scene';
+import type { ExcalidrawElement } from './types';
 
 /** Ends this close are one point: our exporter repeats the first point exactly; 1 px is float noise. */
 export const EXCALIDRAW_CLOSE_EPSILON_PX = 1;

@@ -1,6 +1,6 @@
 // The card's two steps (docs/specs/020-import-export/whiteboard-import.md "Importing in the
 // dialog"): list the boards a pick holds, then turn the chosen ones into board scenes.
-import type { BoardScene } from '@/lib/board-scene/scene';
+import type { BoardScene } from '@livediagram/board-scene/scene';
 import {
   findBoards,
   readBoardFiles,
@@ -11,7 +11,7 @@ import {
 import { readBoard, type WbBoard } from './elements';
 import { replayBoard, type ReplayedBoard } from './replay';
 import { boardDates, boardTitle, type BoardDates } from './board-identity';
-import { boardDocumentName } from '@/lib/board-scene/board-document';
+import { boardDocumentName } from '@livediagram/board-scene/board-document';
 import { boardToScene, type BoardImage } from './to-scene';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 

@@ -5,7 +5,7 @@
 // turns yellow and a yellow one never turns white.
 
 import { STICKY_PRESETS } from '@livediagram/document';
-import { sceneOklch } from '@/lib/board-scene/colour';
+import { sceneOklch } from '@livediagram/board-scene/colour';
 
 /** Chroma (OKLCH) from which a note reads as tinted rather than grey (D45); 0.015 to 0.03. */
 const STICKY_TINT_MIN_CHROMA = 0.02;

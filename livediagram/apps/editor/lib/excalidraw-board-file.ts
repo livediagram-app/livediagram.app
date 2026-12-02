@@ -2,7 +2,7 @@
 // "Import as new documents"): each picked file is read into a board scene named and dated after
 // the file, ready for the shared new-document target (importBoardsAsDocuments).
 
-import type { BoardScene } from './board-scene/scene';
+import type { BoardScene } from '@livediagram/board-scene/scene';
 import type { ExcalidrawContainer } from './excalidraw-embedded';
 import { isExcalidrawFileCandidate } from './excalidraw-paste';
 import { readExcalidrawFile, type ExcalidrawFileRead } from './excalidraw-read';

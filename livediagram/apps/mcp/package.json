@@ -16,6 +16,7 @@
   "dependencies": {
     "@livediagram/agent-verbs": "workspace:*",
     "@livediagram/api-schema": "workspace:*",
+    "@livediagram/board-scene": "workspace:*",
     "@livediagram/diagram-lint": "workspace:*",
     "@livediagram/document": "workspace:*",
     "@livediagram/templates": "workspace:*",

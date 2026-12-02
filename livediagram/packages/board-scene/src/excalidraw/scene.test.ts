@@ -1,20 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { SceneConnector, SceneImage, SceneItem, SceneShape } from './board-scene/scene';
-import { readExcalidrawEnvelope } from './excalidraw-envelope';
-import {
-  excalidrawBuilder,
-  excalidrawFile,
-  excalidrawText,
-  PIXEL_PNG_DATA_URL,
-} from './excalidraw-fixtures';
-import { EXCALIDRAW_NOTE, skippedTypeRule } from './excalidraw-scene-notes';
-import { excalidrawToBoardScene } from './excalidraw-scene';
-import { EXCALIDRAW_FREEDRAW_WIDTH_FACTOR } from './excalidraw-scene-style';
-import type {
-  ExcalidrawElement,
-  ExcalidrawEnvelopeType,
-  ExcalidrawFiles,
-} from './excalidraw-types';
+import type { SceneConnector, SceneImage, SceneItem, SceneShape } from '../scene';
+import { readExcalidrawEnvelope } from './envelope';
+import { excalidrawBuilder, excalidrawFile, excalidrawText, PIXEL_PNG_DATA_URL } from './fixtures';
+import { EXCALIDRAW_NOTE, skippedTypeRule } from './scene-notes';
+import { excalidrawToBoardScene } from './scene';
+import { EXCALIDRAW_FREEDRAW_WIDTH_FACTOR } from './scene-style';
+import type { ExcalidrawElement, ExcalidrawEnvelopeType, ExcalidrawFiles } from './types';
 
 const sceneOf = (
   elements: ExcalidrawElement[],

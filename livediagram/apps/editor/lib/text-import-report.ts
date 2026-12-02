@@ -4,7 +4,7 @@
 // closes the dialog.
 
 import type { Element } from '@livediagram/document';
-import type { ReportRule } from '@/lib/board-scene/report';
+import type { ReportRule } from '@livediagram/board-scene/report';
 import type { ImportOutcome } from '@/lib/import-tab';
 
 export function textImportOutcome(

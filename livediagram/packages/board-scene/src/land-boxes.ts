@@ -7,7 +7,7 @@ import {
   type StickyElement,
   type TextElement,
 } from '@livediagram/document';
-import type { ImportImageRequest } from '@/lib/import-images';
+import type { ImportImageRequest } from '@liveworkspace/workbench/lib/import-images/types';
 import { colourAlpha, lineColourFields, resolveFill, resolveStickyFill } from './colour';
 import { commonFields } from './common';
 import type { LandContext } from './context';
