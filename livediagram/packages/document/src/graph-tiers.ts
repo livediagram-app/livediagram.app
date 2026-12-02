@@ -18,6 +18,8 @@ import { besideUsers, oneGroup, orderTiers, ROW_MAX, type Row } from './graph-ti
 import { blockPlacer } from './graph-tiers-blocks';
 import { placer } from './graph-tiers-place';
 import { isBoxed, type BoxedElement, type Element } from './index';
+import { screenFit } from './graph-wrap';
+import { unionRects } from '@liveworkspace/model-core/geometry-primitives';
 
 // Past this many nodes the tiers are not tried (the flow layout is cheaper and a system that large has no one shape).
 export const TIERS_MAX_NODES = 80;
@@ -176,18 +178,18 @@ export function tierOptions(
   const apart = kept.filter((k) => !framesOverlap(k.els));
   const pool = apart.length ? apart : kept;
   // A services row all in one group split by who calls it (graph-tiers-order.ts) is one more option, drawn beside
-  // the best of the rest rather than in place of one of them.
-  const servicesRow = rows.find((r) => rowKey.get(r.ids[0]!) === 'service')?.ids ?? [];
+  // the best of the rest rather than in place of one of them, and only where it opens larger than all of them.
+  const servicesRow = rows.filter((r) => rowKey.get(r.ids[0]!) === 'service').flatMap((r) => r.ids);
   const byCallers = oneGroup(servicesRow, groupOf);
   const fresh = (k: { byEntries: boolean }) => byCallers && k.byEntries;
   const picked = keepBest(
     pool.filter((k) => !fresh(k)),
     keep,
   );
-  if (keep > 1) {
-    const best = pool.filter(fresh).sort((p, q) => q.score - p.score)[0];
-    if (best) picked.push(best);
-  }
+  const best = keep > 1 ? pool.filter(fresh).sort((p, q) => q.score - p.score)[0] : undefined;
+  // Offered for its fit: only where it opens larger than every option kept, each drawn costing a routing.
+  const fits = (k: { els: Element[] }) => screenFit(unionRects(k.els.filter(isBoxed))!);
+  if (best && picked.every((k) => fits(best) > fits(k))) picked.push(best);
   return picked.map((k) => k.els);
 }
 

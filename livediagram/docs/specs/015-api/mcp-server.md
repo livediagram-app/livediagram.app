@@ -891,13 +891,17 @@ false` leaves it out, an object renames a kind (`{"external": "Third party"}`). 
   this style; a node naming a `c4Kind` the style does not know is refused (`graphBodyIssue`, the schema).
   **A one-group services row splits by its callers, and narrow tiers stand side by side.** Where every service of a
   wide row sits in one group (run 19's Core Services), the row is also tried split into the services the tiers above
-  call, then the rest, which hear from them: that option is drawn beside the best of the others, never in place of one.
-  Every tiers option down the page is also tried with two neighbouring tiers that are each one group's frame set side
-  by side, the lower right of the upper, where together they fit the drawing's width and it then opens larger; the
-  tiers below move up (graph-tiers-pack.ts). Such a drawing may cross at most one line more than the option it came
-  from. Run 19's overview: Core Services split into the three services the gateway calls over the five they call,
-  Clients beside Edge, 4 crossings at 45% to 5 at 52%. Measured on every other screen-fit fixture: no change.
-  Lines sharing ports on a frame's edges were tried on paper and not built: most of run 19's crossings lay inside its
+  call, then the rest, which hear from them: that option is drawn beside the best of the others, never in place of
+  one, and only where it opens larger than all of them. Every tiers option down the page is also tried with two
+  neighbouring tiers that are each one group's frame set side by side, the lower right of the upper, where together
+  they fit the drawing's width and it then opens larger; the tiers below move up (graph-tiers-pack.ts). Of the options
+  that pack, the one scoring best counted straight is drawn, one only (each drawn is a routing: with the split above,
+  at most two drawings more than before). Such a drawing may cross at most one line more than the option it came from.
+  Run 19's overview: Core Services split into the three services the gateway calls over the five they call, Clients
+  beside Edge, 4 crossings at 45% to 5 at 52%. Measured on every other screen-fit fixture: no change. CPU, best of
+  seven warm passes against main in one process: run 19's overview 227 to 286 ms, the round 5 overview 251 to 335 ms
+  (both extra drawings made, neither wins), every other fixture and the worst-case shapes within noise.
+  Lines sharing portson a frame's edges were tried on paper and not built: most of run 19's crossings lay inside its
   services frame, where no port reaches.
 - **Self-edges**: an edge from a node to itself never loses the node. The flow style (and lanes and tree) draws it as
   a loop round the node: with angled lines, out of the node's side at its upper quarter, up past its top and back

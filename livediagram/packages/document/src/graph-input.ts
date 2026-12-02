@@ -439,21 +439,29 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       const tangled = Math.min(...sifted.map(straightCrossings)) > TANGLED_CROSSINGS;
       for (const tiers of tangled ? sifted.slice(0, 1) : sifted)
         candidates.push({ elements: headingsWhole(tiers), returns: [], dir: flowDir, tiers: true });
-      // The best tiers with two narrow neighbouring tiers side by side, where that opens them larger.
-      // Each tiers option with two narrow neighbouring tiers side by side, where that opens it larger
-      // (graph-tiers-pack.ts); judged against the option it was packed from.
-      if (flowDir === 'TB')
-        for (const source of candidates.filter((c) => c.tiers)) {
-          const packed = tiersSideBySide(source.elements);
-          if (packed)
-            candidates.push({
-              elements: packed,
-              returns: [],
-              dir: flowDir,
-              tiers: true,
-              packedFrom: source,
-            });
-        }
+      // The tiers option that scores best counted straight (layoutScore) with two narrow neighbouring tiers side by
+      // side, where one does (graph-tiers-pack.ts); judged against the option it was packed from. One only: each drawn
+      // costs a routing.
+      if (flowDir === 'TB') {
+        const packings = candidates
+          .filter((c) => c.tiers)
+          .flatMap((source) => {
+            const packed = tiersSideBySide(source.elements);
+            return packed ? [{ packed, source, fit: layoutScore(packed) }] : [];
+          });
+        const best = packings.reduce<(typeof packings)[number] | null>(
+          (a, b) => (a && a.fit >= b.fit ? a : b),
+          null,
+        );
+        if (best)
+          candidates.push({
+            elements: best.packed,
+            returns: [],
+            dir: flowDir,
+            tiers: true,
+            packedFrom: best.source,
+          });
+      }
     }
     // Each drawn and the best kept (graph-choice.ts).
     const chosen = chooseDrawn(
