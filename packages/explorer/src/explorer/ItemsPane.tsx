@@ -12,7 +12,7 @@ import { folderPath, type FolderStore } from '../data/useFolders';
 import { useItemList } from '../data/useItemList';
 import { useOtherApps } from '../data/useOtherApps';
 import { makeListLens, viewList, type ListLens, type SharedMeta } from '../data/viewLists';
-import { isLensSet, itemSubject, parseLens, type ParsedLens } from '../lens';
+import { isLensSet, parseLens, type ParsedLens } from '../lens';
 import {
   explorerPath,
   lensViewOf,
@@ -85,15 +85,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     epoch,
     enabled: Boolean(list?.enabled),
   });
-
-  // The rows the lens reads, for the field's "No matches" marks: only a list loaded whole can say.
-  const { lensSubjects } = ctx;
-  useEffect(() => {
-    lensSubjects.current = state.hasMore
-      ? null
-      : state.items.map((item) => itemSubject(item, viewerId));
-  }, [lensSubjects, state.items, state.hasMore, viewerId]);
-  useEffect(() => () => void (lensSubjects.current = null), [lensSubjects]);
 
   // The folder rows: a scope's folders under the open folder (or its root). They step aside while a lens is
   // set: the list is then the whole scope, flat.
@@ -301,7 +292,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
             viewMode={teamMode}
             onSetViewMode={setMode}
             viewModes={TEAM_VIEW_MODES}
-            showFilter
             phoneRow
             actions={
               teamMode === 'card' ? (
@@ -356,7 +346,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
         folderLabel={folderLabel}
         viewMode={layouts && !teamGone ? mode : undefined}
         onSetViewMode={layouts && !teamGone ? setMode : undefined}
-        showFilter={!teamGone}
       />
       {lensKind !== null && !teamGone ? (
         <LensBar parsed={parsed} showIssues={!(empty && lensOn)} />

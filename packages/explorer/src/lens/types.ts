@@ -116,24 +116,3 @@ export type LensSubject = {
   madeByAi: boolean | null;
   template: string | null;
 };
-
-/** What suggestions need beyond parsing: the rows loaded, to mark a value that matches nothing (only when the
- *  list is whole: `subjects` null while more pages remain, so nothing is marked on a guess). */
-export type SuggestContext = LensContext & {
-  subjects: readonly LensSubject[] | null;
-  now: number;
-};
-
-/** One autocomplete option and the stretch of the input it replaces. */
-export type LensSuggestion = {
-  id: string;
-  kind: 'dimension' | 'value';
-  dimension: LensDimension;
-  value: string | null;
-  insert: string;
-  range: { start: number; end: number };
-  label: string;
-  dimensionLabel: string;
-  name: string;
-  matchesNothing: boolean;
-};

@@ -2,7 +2,7 @@
 // its values as a comma list, and chips writing in place).
 
 import { LENS_DIMENSIONS, LENS_VALUE_SEPARATOR, type LensDimension } from './dimensions';
-import { normaliseInput, orderValues, parseLens } from './parse';
+import { orderValues, parseLens } from './parse';
 import type { Lens, LensContext } from './types';
 
 /** The canonical string: one token per set dimension in dimension order, then the text words. */
@@ -41,9 +41,4 @@ export function setDimensionValues(
     );
   }
   return words.filter((word) => word !== null).join(' ');
-}
-
-/** Removes one term's span from the string, collapsing the whitespace it leaves. */
-export function removeTerm(input: string, term: { start: number; end: number }): string {
-  return normaliseInput(`${input.slice(0, term.start)} ${input.slice(term.end)}`);
 }

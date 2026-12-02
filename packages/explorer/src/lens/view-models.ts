@@ -5,7 +5,7 @@ import type { Words } from '../words';
 import { DIMENSION_LABELS, LENS_MAX_INPUT_LENGTH, type LensDimension } from './dimensions';
 import { valueLabel, valueOptions } from './labels';
 import { availableDimensions } from './suggest';
-import type { LensContext, LensIssue, ParsedLens, TokenState } from './types';
+import type { LensContext, LensIssue, ParsedLens } from './types';
 import { quoted } from '../quoted';
 
 const ANY = 'Any';
@@ -22,19 +22,6 @@ export type LensChip = {
   valueLabels: readonly string[];
   name: string;
   options: LensChipOption[];
-};
-
-/** One token in the field, applied or muted, with its accessible names. */
-export type LensPill = {
-  start: number;
-  end: number;
-  dimension: LensDimension;
-  values: readonly string[];
-  state: TokenState;
-  label: string;
-  name: string;
-  removeName: string;
-  note: string | null;
 };
 
 function valueLabels(
@@ -80,29 +67,6 @@ function lensChip(dimension: LensDimension, parsed: ParsedLens, context: LensCon
 /** The chips of the current view, each lit by every value its dimension's applied tokens hold. */
 export function lensChips(parsed: ParsedLens, context: LensContext): LensChip[] {
   return availableDimensions(context).map((dimension) => lensChip(dimension, parsed, context));
-}
-
-/** The pills of the field: every token, in the string's order. Text and the word being typed are none. */
-export function lensPills(parsed: ParsedLens, context: LensContext, words: Words): LensPill[] {
-  return parsed.terms.flatMap((term) => {
-    if (term.kind !== 'token') return [];
-    const label = tokenLabel(term.dimension, term.values, context);
-    const issue = parsed.issues.find((candidate) => candidate.start === term.start);
-    const note = issue ? issueMessage(issue, words) : null;
-    return [
-      {
-        start: term.start,
-        end: term.end,
-        dimension: term.dimension,
-        values: term.values,
-        state: term.state,
-        label,
-        name: note ? `Filter ${label}, not applied: ${note}` : `Filter ${label}`,
-        removeName: `Remove filter ${label}`,
-        note,
-      },
-    ];
-  });
 }
 
 function withArticle(noun: string): string {
