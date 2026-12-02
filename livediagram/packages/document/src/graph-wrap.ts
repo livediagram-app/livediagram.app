@@ -28,6 +28,8 @@ const WRAP_FRAMED_FREE_LINES = 3;
 const WRAP_GAIN = 1.15;
 // What each line crossing a break beyond its one return costs a fold's fit.
 const WRAP_CROSS_COST = 0.85;
+// The cost per line crossing a fold for a fold that is drawn, its lines then counted as they cross (graph-input.ts).
+export const WRAP_DRAWN_CROSS_COST = 0.95;
 
 /** How large `b` fits the screen: the zoom at which it just fits, 1 at a screen's size. */
 export function screenFit(b: { width: number; height: number }): number {
@@ -386,4 +388,23 @@ export function routeFoldReturns(
       exactEnd: true,
     };
   });
+}
+
+/** Whether two layouts put every box in the same place. */
+export function samePlaces(a: readonly Element[], b: readonly Element[]): boolean {
+  const at = new Map(a.filter(isBoxed).map((x) => [x.id, x] as const));
+  const bs = b.filter(isBoxed);
+  return (
+    bs.length === at.size &&
+    bs.every((y) => {
+      const x = at.get(y.id);
+      return (
+        x !== undefined &&
+        x.x === y.x &&
+        x.y === y.y &&
+        x.width === y.width &&
+        x.height === y.height
+      );
+    })
+  );
 }

@@ -50,7 +50,14 @@ import { loopSelfEdges } from './graph-self-loops';
 import { partParallelRuns } from './graph-parallel-runs';
 import { tierOptions } from './graph-tiers';
 import { drawnCrossings, drawnScore, layoutScore, straightCrossings } from './graph-crossings';
-import { elementsFit, routeFoldReturns, wrapToScreen, type FoldReturn } from './graph-wrap';
+import {
+  elementsFit,
+  routeFoldReturns,
+  samePlaces,
+  WRAP_DRAWN_CROSS_COST,
+  wrapToScreen,
+  type FoldReturn,
+} from './graph-wrap';
 import { withHeaderAndKey, type GraphKey } from './graph-header';
 import { layoutLanes } from './graph-lanes';
 import { wrapLanes } from './graph-lanes-wrap';
@@ -72,11 +79,13 @@ import {
 import { layoutSequence } from './sequence-layout';
 import { graphTooLargeError } from './graph-limits';
 import { turnedLayout } from './graph-turn';
+import { unloopedFlow } from './graph-back-edges';
 import { endStatesOf, onOuterRow } from './graph-sink';
 import { isBoxed, type BoxedElement, type Element } from './index';
 
 // Labels are capped in graph-label-cap.ts; both kept exported from here for every importer.
 export { capLabel, GRAPH_LABEL_MAX } from './graph-label-cap';
+export { samePlaces } from './graph-wrap';
 import { capLabel, GRAPH_LABEL_MAX } from './graph-label-cap';
 
 // A node may name its group itself (`group`), as well as or instead of being
@@ -281,8 +290,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
     const ids = replayIds();
     return ids ? { makeEdgeId: ids } : {};
   };
-  const flowLayout = (dir: LayoutDirection, wrapGroups = false) =>
-    layoutNestedGraph(graph, {
+  const flowLayout = (dir: LayoutDirection, wrapGroups = false, edges = graph.edges) =>
+    layoutNestedGraph(edges === graph.edges ? graph : { ...graph, edges }, {
       direction: dir,
       look,
       flatEdges: flat,
@@ -300,10 +309,10 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
   let flowDir: LayoutDirection = direction ?? 'TB';
   // A flow without groups runs its main path down one line, side steps beside it, then folds to fit the screen
   // (graph-wrap.ts); with groups, it folds between them, each group whole.
-  const shapedFlow = (dir: LayoutDirection): { elements: Element[]; returns: FoldReturn[] } =>
+  const placedFlow = (dir: LayoutDirection): Element[] =>
     g.groups?.length
-      ? wrapToScreen(flowLayout(dir), dir)
-      : wrapToScreen(straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir), dir);
+      ? flowLayout(dir)
+      : straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir);
   // Tones, line style and the angled routing: what every layout goes through once placed.
   const finish = (placed: Element[], folds: FoldReturn[], dir: LayoutDirection): Element[] => {
     let laid = withTones(placed, g.nodes, g.edges);
@@ -386,8 +395,23 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       sink?: boolean;
     }[] = [];
     for (const dir of dirs) {
-      const plain = shapedFlow(dir);
+      const placed = placedFlow(dir);
+      const plain = wrapToScreen(placed, dir);
       candidates.push({ ...plain, dir });
+      // A small flow without groups is also drawn folded where its count of lines crossing a fold kept it whole: they
+      // often run beside each other, so only drawing them shows their cost (graph-wrap.ts WRAP_DRAWN_CROSS_COST).
+      if (!g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
+        const folded = wrapToScreen(placed, dir, { crossCost: WRAP_DRAWN_CROSS_COST });
+        if (!samePlaces(folded.elements, plain.elements)) candidates.push({ ...folded, dir });
+        // Ordered without its lines back too (graph-back-edges.ts), where it has any.
+        const unlooped = unloopedFlow(placed, g.edges, dir, (forward) =>
+          straightenSpine(flowLayout(dir, false, forward), g.nodes, forward, flat, dir),
+        );
+        if (unlooped) {
+          const moved = wrapToScreen(unlooped, dir);
+          if (!samePlaces(moved.elements, plain.elements)) candidates.push({ ...moved, dir });
+        }
+      }
       // A small grouped flow is also drawn with each group's own long chain folded inside its frame, unless no
       // group folds (the same drawing, not worth routing twice).
       if (g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
@@ -400,8 +424,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       const dir = candidates.reduce((a, b) =>
         layoutScore(b.elements) > layoutScore(a.elements) ? b : a,
       ).dir;
-      const spine = straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir);
-      candidates.push({ ...wrapToScreen(onOuterRow(spine, ends, dir), dir), dir, sink: true });
+      const outer = onOuterRow(placedFlow(dir), ends, dir);
+      candidates.push({ ...wrapToScreen(outer, dir), dir, sink: true });
     }
     // Tiers run down the page unless the caller turned the flow across.
     if (!footHeadings && !isFlowchart(g.nodes)) {
@@ -766,23 +790,4 @@ export function resolveGraphInput(args: { graph?: GraphInput; mermaid?: string }
             ? `Could not read the Mermaid: ${MERMAID_AGENT_UNSUPPORTED_ERROR}${instead(args.mermaid)}`
             : `Could not read the Mermaid: ${parsed.error}`,
       };
-}
-
-/** Whether two layouts put every box in the same place. */
-export function samePlaces(a: readonly Element[], b: readonly Element[]): boolean {
-  const at = new Map(a.filter(isBoxed).map((x) => [x.id, x] as const));
-  const bs = b.filter(isBoxed);
-  return (
-    bs.length === at.size &&
-    bs.every((y) => {
-      const x = at.get(y.id);
-      return (
-        x !== undefined &&
-        x.x === y.x &&
-        x.y === y.y &&
-        x.width === y.width &&
-        x.height === y.height
-      );
-    })
-  );
 }

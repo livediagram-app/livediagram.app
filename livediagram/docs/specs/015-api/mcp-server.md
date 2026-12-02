@@ -619,7 +619,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   the spine (the one labelled yes / ok / true / pass, else the one leading furthest) and lays each other exit whose
   target nothing else enters on the decision's own rank, beside it, as the template's "No → Show card error" does.
   An exit back to a step the flow reaches before the decision (a retry to the start, entered by nothing else) is a
-  loop, never a side step: laid level, it was drawn straight over the line into the decision.
+  loop, never a side step: laid level, it was drawn straight over the line into the decision. While the
+  crossings are reduced, a side step travels with the decision that sends it out (and its own side steps with it),
+  ordered by the lines of all of them: reduced apart, a step a side step leads to was ordered against where the side
+  step had been, and its line crossed the rank to reach it (run 02's "Attempts reached 5?" looping over the top).
 - **Loops go round the outside.** An edge back to an earlier rank (a retry, a loop) leaves its source by the side
   away from the spine, runs outside every box between, and enters its target from that side: an elbow that never
   crosses the spine. Several loops take separate tracks. On a drawing of up to 120 boxes a loop or a detour is first
@@ -720,6 +723,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   before, every parent centred beside its own children, its angled lines bending across rather than down, and no
   leaves stacked (across the page a family is already a column). The other styles have a shape of their own (a
   ring, lanes left to right, a radial map, a board, lifelines) and take no direction.
+- **A small flow is also ordered without its lines back.** A flow without groups of up to 32 nodes whose lines
+  include some back to an earlier step is also placed from its forward lines alone, its boxes moved to those places
+  with every line kept, and drawn: a loop no longer drags a step out of line with the one it follows (the
+  matching-service fixture, 87% to 92%). The choice above keeps whichever draws better.
 - **A direction given can turn when the other is clearly cleaner.** A `flow` of up to 12 nodes that names its
   `direction` (not a flowchart, not a C4 level, and never the editor's Mermaid import, where what a person pasted is
   theirs) whose drawing crosses 3 or more lines is also drawn the other way; when
@@ -750,7 +757,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   group reads in its own order, left to right then the next row: only members that shared a rank before the fold (a
   side step with its step) are re-sorted by their outside links, and a rank of outside nodes each sitting by a member
   takes those members' order. A side step a fold has parted from its decision, its line now
-  running through the boxes between, goes round them as a loop does.
+  running through the boxes between, goes round them as a loop does. A small flow without groups (up to 32 nodes)
+  is also drawn folded with each line crossing a break costing only 5%, and the choice below keeps whichever draws
+  better: lines crossing a fold often run beside each other, so only drawing them shows their cost (b16's ride
+  states, one column of 15 down at 42%, now three columns at 67%).
   Lanes wrap the same
   way, when that fits at least 10% larger (judged once each band's empty lanes are left out): the time axis folds into bands one under another, each band carrying the lanes again
   that have a step in it (an empty lane left out, the lanes below moving up; their copies' ids `<group>-2`,
@@ -764,7 +774,8 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   an `actor`, or an app or client nothing enters, a client; a gateway, load balancer or proxy a gateway) is also laid
   out in tiers, down the page: clients at the top, then gateways, then the services side by side (a second row past
   eight; six or more on a graph of up to 32 nodes are also tried in two even rows, their stores after both when the
-  services share a group, and, ungrouped, in two rows by who calls them: the services the rows above call first,
+  services share a group, any other group sharing a row with a group split over both taking a row of its own after
+  them, so its frame never stands inside the split group's, and, ungrouped, in two rows by who calls them: the services the rows above call first,
   then the services that only hear from them, the arrangement search's tries shared between the ways), each
   service's own data stores directly beneath it (a row of stores ordered by where their owners stand, packed again
   under them once they stand), and the shared queues and outside systems below, each near the services it serves

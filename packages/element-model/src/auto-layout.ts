@@ -209,21 +209,39 @@ function positionComponent(
     return dir === 'TB' ? c.x : c.y;
   };
   for (const L of layers) byLayer.get(L)!.sort((a, b) => crossOf(a) - crossOf(b));
+  // A side step sits just after the node that sends it out, on the same rank, so the crossings are reduced with it
+  // travelling with that node, its lines that node's: reduced apart and moved after, a step that a side step feeds
+  // was ordered against where the side step had been, and its line crossed the rank to reach it.
+  const sideOf = new Map<ElementId, ElementId>();
+  const rootOf = (id: ElementId): ElementId => {
+    let r = id;
+    while (sideOf.has(r)) r = sideOf.get(r)!;
+    return r;
+  };
+  // One node sends each side step out (the first that does), and never one of its own side steps: no ring.
+  if (flat?.size)
+    for (const e of edges)
+      if (
+        flat.has(edgeKey(e.from, e.to)) &&
+        layer.get(e.from) === layer.get(e.to) &&
+        !sideOf.has(e.to) &&
+        rootOf(e.from) !== e.to
+      )
+        sideOf.set(e.to, e.from);
+  // Each node then its side steps, each just after the node that sends it out (the latest sent nearest, as before).
+  const sides = new Map<ElementId, ElementId[]>();
+  for (const e of edges) if (sideOf.get(e.to) === e.from) pushTo(sides, e.from, e.to);
+  const withSides = (id: ElementId): ElementId[] => [
+    id,
+    ...(sides.get(id) ?? []).toReversed().flatMap(withSides),
+  ];
   const refined = reduceCrossings(
-    layers.map((L) => byLayer.get(L)!),
+    layers.map((L) => byLayer.get(L)!.filter((id) => !sideOf.has(id))),
     edges,
     layer,
+    sideOf.size ? withSides : undefined,
   );
   layers.forEach((L, i) => byLayer.set(L, refined[i]!));
-  // A side step sits just after the node that sends it out, on the same rank.
-  if (flat?.size) {
-    for (const e of edges) {
-      if (!flat.has(edgeKey(e.from, e.to)) || layer.get(e.from) !== layer.get(e.to)) continue;
-      const rank = byLayer.get(layer.get(e.from)!)!;
-      rank.splice(rank.indexOf(e.to), 1);
-      rank.splice(rank.indexOf(e.from) + 1, 0, e.to);
-    }
-  }
 
   const mainSize = (id: ElementId) =>
     lanes.has(id) ? 0 : dir === 'TB' ? size.get(id)!.h : size.get(id)!.w;

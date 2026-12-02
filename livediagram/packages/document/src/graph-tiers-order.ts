@@ -146,6 +146,28 @@ export function flowOrder(
 // stay together in its frame: their rows stand one after another and the stores row follows them all. Given `entries`
 // (the services the rows above call), ungrouped services split instead into those called from above, then the rest,
 // which hear of the work from them. Split in place.
+// A grouped row split evenly may split a group over two rows; another group sharing one of those rows then stands
+// inside the split group's frame (run 19's ML under the Core Services frame). Such members take a row of their own,
+// after the rest.
+function apartFromSplitGroups(
+  chunks: string[][],
+  groupOf: ReadonlyMap<string, string>,
+): string[][] {
+  const top = (id: string) => groupOf.get(id)?.split('/')[0];
+  const rowsOf = new Map<string | undefined, Set<number>>();
+  chunks.forEach((c, i) =>
+    c.forEach((id) => (rowsOf.get(top(id)) ?? rowsOf.set(top(id), new Set()).get(top(id))!).add(i)),
+  );
+  const split = (g: string | undefined) => g !== undefined && rowsOf.get(g)!.size > 1;
+  const moved: string[] = [];
+  const kept = chunks.map((c) => {
+    if (!c.some((id) => split(top(id)))) return c;
+    moved.push(...c.filter((id) => !split(top(id))));
+    return c.filter((id) => split(top(id)));
+  });
+  return moved.length ? [...kept, moved] : chunks;
+}
+
 export function splitWideRows(
   rows: Row[],
   rowKey: ReadonlyMap<string, string>,
@@ -160,8 +182,13 @@ export function splitWideRows(
   const parts = Math.ceil(services.length / rowMax);
   const size = Math.ceil(services.length / parts);
   const called = entries ? services.filter((id) => entries.has(id)) : [];
-  const chunks =
-    entries && !services.some((id) => groupOf.has(id))
+  const grouped = services.some((id) => groupOf.has(id));
+  const chunks = grouped
+    ? apartFromSplitGroups(
+        Array.from({ length: parts }, (_, i) => services.slice(i * size, (i + 1) * size)),
+        groupOf,
+      )
+    : entries
       ? [called, services.filter((id) => !entries.has(id))].filter((c) => c.length > 0)
       : Array.from({ length: parts }, (_, i) => services.slice(i * size, (i + 1) * size));
   const next = rows[at + 1];
@@ -172,7 +199,6 @@ export function splitWideRows(
       const c = chunkOf.get(owners.get(id)?.[0] ?? '');
       return c === undefined ? i === chunks.length - 1 : c === i;
     });
-  const grouped = services.some((id) => groupOf.has(id));
   const replaced: Row[] = grouped
     ? [...chunks.map((ids) => ({ ids })), ...(storeRow ? [{ ids: storeRow.ids }] : [])]
     : chunks.flatMap((chunk, i) => {
