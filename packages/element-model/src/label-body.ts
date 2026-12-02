@@ -15,6 +15,10 @@ export const CYLINDER_BASE_BOTTOM = (85 + 12) / 100;
 export const PARALLELOGRAM_SIDE = 0.1;
 export const TRAPEZOID_SIDE = 0.12;
 
+// A diamond (50,0 100,50 50,100 0,50) holds a centred band a fifth in from each side and from the top and bottom: a
+// label wrapped to that width keeps inside the sloped sides where its lines run, and short labels stay one line.
+export const DIAMOND_INSET = 0.2;
+
 /** How far in from the box's top and bottom the label's band starts, and from each side, in px. */
 export type LabelBodyInset = { top: number; bottom: number; side: number };
 
@@ -26,6 +30,12 @@ export function labelBodyInset(el: BoxedElement): LabelBodyInset {
   if (el.shape === 'parallelogram')
     return { top: 0, bottom: 0, side: el.width * PARALLELOGRAM_SIDE };
   if (el.shape === 'trapezoid') return { top: 0, bottom: 0, side: el.width * TRAPEZOID_SIDE };
+  if (el.shape === 'diamond')
+    return {
+      top: el.height * DIAMOND_INSET,
+      bottom: el.height * DIAMOND_INSET,
+      side: el.width * DIAMOND_INSET,
+    };
   if (el.shape !== 'cylinder') return WHOLE_BOX;
   return {
     top: el.height * CYLINDER_LID_BOTTOM,

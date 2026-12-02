@@ -26,13 +26,15 @@ export function lintVerdict(report: LintReport): string {
 }
 
 export function lintSummaryLine(report: LintReport): string {
-  const { crossings, behind, overlaps, extent, arrows } = report.measures;
+  const { crossings, behind, overlaps, edgeOverlaps, extent, arrows } = report.measures;
   const crossed =
     crossings === null
       ? `crossings skipped (${arrows} arrows)`
       : plural(crossings, 'crossing', 'crossings');
   const size = extent ? `${extent.width}×${extent.height}` : 'empty';
-  return `${crossed} · ${behind} behind · ${plural(overlaps, 'overlap', 'overlaps')} · ${size} → ${lintVerdict(report)}`;
+  // Doubled lines are named only when there are some, so a clean line reads as it always has.
+  const doubled = edgeOverlaps ? ` · ${edgeOverlaps} doubled` : '';
+  return `${crossed} · ${behind} behind · ${plural(overlaps, 'overlap', 'overlaps')}${doubled} · ${size} → ${lintVerdict(report)}`;
 }
 
 // What a changeset result's footer carries: `lint clean`, `lint 2 warnings, 1 info`, or `lint unavailable`.

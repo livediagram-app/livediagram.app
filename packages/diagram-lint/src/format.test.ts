@@ -127,6 +127,13 @@ describe('summary line and verdict', () => {
     );
   });
 
+  it('names doubled lines only when there are some', () => {
+    expect(lintSummaryLine(report({}, { edgeOverlaps: 2 }))).toBe(
+      '0 crossings · 0 behind · 0 overlaps · 2 doubled · 100×50 → clean',
+    );
+    expect(lintSummaryLine(report({}, { edgeOverlaps: 0 }))).not.toContain('doubled');
+  });
+
   it('says how many arrows a skipped crossing check had', () => {
     expect(
       lintSummaryLine(report({ skipped: { crossings: true } }, { crossings: null, arrows: 412 })),

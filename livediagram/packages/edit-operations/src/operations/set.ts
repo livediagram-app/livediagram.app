@@ -20,6 +20,8 @@ import {
 } from '../state';
 import type { SetOperation } from '../types';
 import { ROUTE_KEYS, rerouted } from './connect';
+import { ALIAS_FIELDS } from '../fields';
+import { withShapeDefaults } from '../shape-defaults';
 
 // The fields that are an arrow's route, which new ends drop.
 const ROUTE_KEY_SET: ReadonlySet<string> = new Set(ROUTE_KEYS);
@@ -51,9 +53,11 @@ function setOne(
   if (lock) return refuseLocked(state, 'set', operation, el, lock);
   const written = writeFieldsOnto(el, fields, state.theme, refsOf(state).refOf(el.id), operation);
   if ('code' in written) return written;
+  const named = new Set(written.written.flatMap((k) => [k, ...(ALIAS_FIELDS[k] ?? [])]));
+  const reshaped = withShapeDefaults(el, written.next, named);
   const fitted = Object.keys(fields).some((key) => FIT_KEYS.has(key))
-    ? fitToLabel(el, written.next)
-    : { el: written.next, fit: {} };
+    ? fitToLabel(el, reshaped)
+    : { el: reshaped, fit: {} };
   // An arrow given new ends drops the route it had between the old ones (EO31), as connect and rewire do: kept, its
   // bends were drawn from the new anchor through boxes and along their edges. A route the same set writes stays.
   const reEnded =

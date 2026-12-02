@@ -1,0 +1,197 @@
+{
+  "graph": {
+    "style": "lanes",
+    "direction": "right",
+    "title": "Employee Onboarding: Offer Accepted to End of Week 1",
+    "subtitle": "Responsibilities across HR, IT, Hiring Manager and New Hire",
+    "nodes": [
+      {
+        "id": "start",
+        "label": "Offer accepted",
+        "shape": "stadium",
+        "group": "hr"
+      },
+      {
+        "id": "hr1",
+        "label": "Send contract & paperwork",
+        "group": "hr"
+      },
+      {
+        "id": "hr2",
+        "label": "Background check & payroll setup",
+        "group": "hr"
+      },
+      {
+        "id": "hr3",
+        "label": "Run orientation",
+        "group": "hr"
+      },
+      {
+        "id": "hr4",
+        "label": "Week 1 HR check-in",
+        "group": "hr"
+      },
+      {
+        "id": "it1",
+        "label": "Order laptop & create accounts",
+        "group": "it"
+      },
+      {
+        "id": "it2",
+        "label": "Configure device & access",
+        "group": "it"
+      },
+      {
+        "id": "it3",
+        "label": "Hand over equipment, IT setup session",
+        "group": "it"
+      },
+      {
+        "id": "m1",
+        "label": "Plan 30-60-90 goals & buddy",
+        "group": "mgr"
+      },
+      {
+        "id": "m2",
+        "label": "Welcome & team introductions",
+        "group": "mgr"
+      },
+      {
+        "id": "m3",
+        "label": "Assign first tasks",
+        "group": "mgr"
+      },
+      {
+        "id": "m4",
+        "label": "End of week 1 review",
+        "group": "mgr"
+      },
+      {
+        "id": "n1",
+        "label": "Sign contract & submit documents",
+        "group": "nh"
+      },
+      {
+        "id": "n2",
+        "label": "Complete pre-boarding forms",
+        "group": "nh"
+      },
+      {
+        "id": "n3",
+        "label": "Day 1: attend orientation",
+        "group": "nh"
+      },
+      {
+        "id": "n4",
+        "label": "Complete training & start tasks",
+        "group": "nh"
+      },
+      {
+        "id": "end",
+        "label": "First week complete",
+        "shape": "stadium",
+        "group": "nh"
+      }
+    ],
+    "groups": [
+      {
+        "id": "hr",
+        "label": "HR",
+        "members": ["start", "hr1", "hr2", "hr3", "hr4"]
+      },
+      {
+        "id": "it",
+        "label": "IT",
+        "members": ["it1", "it2", "it3"]
+      },
+      {
+        "id": "mgr",
+        "label": "Hiring Manager",
+        "members": ["m1", "m2", "m3", "m4"]
+      },
+      {
+        "id": "nh",
+        "label": "New Hire",
+        "members": ["n1", "n2", "n3", "n4", "end"]
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "hr1"
+      },
+      {
+        "from": "hr1",
+        "to": "n1"
+      },
+      {
+        "from": "n1",
+        "to": "hr2"
+      },
+      {
+        "from": "hr1",
+        "to": "it1"
+      },
+      {
+        "from": "start",
+        "to": "m1"
+      },
+      {
+        "from": "hr2",
+        "to": "n2"
+      },
+      {
+        "from": "it1",
+        "to": "it2"
+      },
+      {
+        "from": "m1",
+        "to": "it1"
+      },
+      {
+        "from": "n2",
+        "to": "hr3"
+      },
+      {
+        "from": "it2",
+        "to": "it3"
+      },
+      {
+        "from": "hr3",
+        "to": "n3"
+      },
+      {
+        "from": "it3",
+        "to": "n3"
+      },
+      {
+        "from": "n3",
+        "to": "m2"
+      },
+      {
+        "from": "m2",
+        "to": "m3"
+      },
+      {
+        "from": "m3",
+        "to": "n4"
+      },
+      {
+        "from": "n3",
+        "to": "hr4"
+      },
+      {
+        "from": "n4",
+        "to": "m4"
+      },
+      {
+        "from": "hr4",
+        "to": "m4"
+      },
+      {
+        "from": "m4",
+        "to": "end"
+      }
+    ]
+  }
+}

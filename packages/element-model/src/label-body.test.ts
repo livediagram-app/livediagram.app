@@ -17,6 +17,12 @@ import { shapeGeometry } from './shape-geometry';
 const cylinder = { ...createShape('cylinder', 0, 0), width: 100, height: 200 } as BoxedElement;
 
 describe('labelBodyInset', () => {
+  it('keeps a diamond label a fifth in from every side, inside its sloped outline', () => {
+    const diamond = { ...createShape('diamond', 0, 0), width: 200, height: 120 } as BoxedElement;
+    expect(labelBodyInset(diamond)).toEqual({ top: 24, bottom: 24, side: 40 });
+    expect(labelMaxWidth(diamond, 8)).toBe(200 - 16 - 80);
+  });
+
   it('starts a cylinder label under its lid and ends it above its base', () => {
     const inset = labelBodyInset(cylinder);
     expect(inset.top).toBeCloseTo(54, 9);
@@ -31,7 +37,7 @@ describe('labelBodyInset', () => {
   });
 
   it('leaves every other kind its whole box', () => {
-    for (const kind of ['square', 'circle', 'diamond', 'document'] as const) {
+    for (const kind of ['square', 'circle', 'document'] as const) {
       expect(labelBodyInset(createShape(kind, 0, 0) as BoxedElement)).toEqual({
         top: 0,
         bottom: 0,

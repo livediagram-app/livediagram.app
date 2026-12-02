@@ -72,16 +72,17 @@ describe('importing Mermaid into a tab', () => {
 
   it('lands what it read and reports the lines it skipped and the subgraphs it folded', async () => {
     const { api, landed } = setup();
-    const text = 'flowchart TD\nsubgraph S\nsubgraph T\nA --> B\nend\nend\nB --> C[unclosed\n((( x';
+    const text =
+      'flowchart TD\nsubgraph S\nsubgraph T\nsubgraph U\nsubgraph V\nA --> B\nend\nend\nend\nend\nB --> C[unclosed\n((( x';
     const outcome = await api.importTextIntoActiveTab('mermaid', text);
     expect(outcome).toEqual({
       status: 'done',
       subtitle: MERMAID_REPORT_SUBTITLE,
       scene: {
-        landed: { shape: 3, connector: 2, frame: 1 },
+        landed: { shape: 3, connector: 2, frame: 3 },
         degraded: [
           {
-            rule: 'Nested subgraphs folded into their outer group: groups draw one level deep',
+            rule: 'Subgraphs nested deeper than three folded into their outer group',
             count: 1,
           },
         ],

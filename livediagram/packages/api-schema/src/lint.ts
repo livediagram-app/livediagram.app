@@ -7,6 +7,8 @@ export const LINT_CODES = [
   'arrow-dangling',
   'arrow-behind-box',
   'edge-crossings',
+  // Two arrows drawn on top of each other.
+  'edge-overlap',
   'label-collision',
   'label-overflow',
   'node-isolated',
@@ -30,6 +32,7 @@ export const LINT_SEVERITY: Readonly<Record<LintCode, LintSeverity>> = {
   'arrow-dangling': 'error',
   'arrow-behind-box': 'warning',
   'edge-crossings': 'warning',
+  'edge-overlap': 'warning',
   'label-collision': 'warning',
   'label-overflow': 'warning',
   'node-isolated': 'warning',
@@ -59,6 +62,8 @@ export type LintMeasures = {
   behind: number;
   // `box-overlap` findings.
   overlaps: number;
+  // `edge-overlap` findings: pairs of arrows drawn on top of each other. Absent from a report made before it.
+  edgeOverlaps?: number;
   // The drawing's rounded extent; null when nothing is visible.
   extent: { width: number; height: number } | null;
   // Drawable arrows and boxes checked.

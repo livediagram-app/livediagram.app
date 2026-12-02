@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GRAPH_LABEL_MAX } from '@livediagram/document';
 import {
   LIVE_ELEMENT_FIELDS,
   getBuiltInTheme,
@@ -173,32 +174,27 @@ describe('writeFieldsOnto', () => {
     expect(write(stickyEl, { textColor: '#000' }).warnings).toEqual([]);
   });
 
-  it('caps a long shape label into the note it ends with, and warns', () => {
-    const out = write(square, {
-      label: 'Orders service which creates and tracks every order',
-      note: 'Given',
-    });
-    expect(nextOf(out)).toMatchObject({
-      label: 'Orders service',
-      note: 'Orders service which creates and tracks every order\n\nGiven',
-    });
+  it('caps a shape label past GRAPH_LABEL_MAX into the note it ends with, and warns', () => {
+    // A long label under the cap is kept whole: no note, no warning.
+    const mid = 'Orders service which creates and tracks every order';
+    expect(write(square, { label: mid }).capped).toBe(false);
+    expect(nextOf(write(square, { label: mid }))).toMatchObject({ label: mid });
+    const long = `${mid}, ${'from the basket to the warehouse and back again, '.repeat(4).trim()}`;
+    expect(long.length).toBeGreaterThan(GRAPH_LABEL_MAX);
+    const out = write(square, { label: long, note: 'Given' });
+    expect(nextOf(out)).toMatchObject({ label: 'Orders service', note: `${long}\n\nGiven` });
     expect(out.capped).toBe(true);
     expect(out.warnings[0]!.message).toBe(
       'n3 label kept as "Orders service"; the full text is in its note',
     );
-    const onArrow = write(arrow, { label: 'Orders service which creates and tracks every order' });
+    const onArrow = write(arrow, { label: long });
     expect(onArrow.warnings[0]!.message).toBe(
       'a1 label kept as "Orders service"; the rest was cut',
     );
-    expect(
-      write(square, { label: 'Message queue for asynchronous events now' }).next,
-    ).toMatchObject({
-      note: 'Message queue for asynchronous events now\n\nOld',
-    });
+    const queue = `Message queue for asynchronous events now ${'and later on '.repeat(14).trim()}`;
+    expect(write(square, { label: queue }).next).toMatchObject({ note: `${queue}\n\nOld` });
     const bare = { ...square, note: undefined } as Element;
-    expect(
-      write(bare, { label: 'Message queue for asynchronous events now', note: null }).next,
-    ).toMatchObject({ note: 'Message queue for asynchronous events now' });
+    expect(write(bare, { label: queue, note: null }).next).toMatchObject({ note: queue });
   });
 
   it('refuses identity, live and prototype fields, and keys the type lacks', () => {

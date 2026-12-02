@@ -639,12 +639,18 @@ describe('core verbs', () => {
     );
   });
 
-  it('create_item passes a doc’s style and font on, and no other kind’s', async () => {
+  it('create_item passes a doc’s and a diagram’s style and font on, and no other kind’s', async () => {
     await tool('create_item', {
       kind: 'article',
       name: 'Board report',
       style: 'formal-report',
       font: 'lora',
+    });
+    await tool('create_item', {
+      kind: 'diagram',
+      name: 'Platform',
+      style: 'architecture',
+      font: 'inter',
     });
     await tool('create_item', {
       kind: 'plan',
@@ -659,13 +665,14 @@ describe('core verbs', () => {
         style: 'formal-report',
         font: 'lora',
       },
+      { name: 'Platform', tabs: [{ elements: [] }], style: 'architecture', font: 'inter' },
       { name: 'Redesign', tabs: [{ template: 'kanban' }] },
     ]);
   });
 
   it.each([
     [{ ref: 'diagram:D1' }, /at least one of theme, font, finish and style/],
-    [{ ref: 'plan:P1', style: 'keynote' }, /a doc’s/],
+    [{ ref: 'plan:P1', style: 'keynote' }, /a doc’s or a diagram’s/],
     [{ ref: 'knowledgebase:K1', finish: 'sketch' }, /no finish/],
     [{ ref: 'knowledgebase:K1', theme: 'forest', tab: 'T1' }, /one look/],
   ] as const)('style_item refuses %j without calling the app', async (args, refusal) => {
@@ -726,6 +733,13 @@ describe('core verbs', () => {
       'livediagram',
       'style_document',
       { documentId: 'D1', tabId: 'T1', theme: 'forest' },
+    ],
+    [
+      'style_item',
+      { ref: 'diagram:D1', style: 'architecture' },
+      'livediagram',
+      'style_document',
+      { documentId: 'D1', style: 'architecture' },
     ],
     [
       'style_item',

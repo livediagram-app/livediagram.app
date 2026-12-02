@@ -2,11 +2,10 @@
 // thing written as Mermaid, turned into laid-out elements. Three things happen
 // here that the shared graph code doesn't do on its own:
 //
-//  - Labels are capped (GRAPH_LABEL_MAX). A label is the heading in the box;
-//    a longer one is cut at a word boundary with an ellipsis and its full text
-//    moves into the node's note, so a verbose model's detail lands somewhere
-//    useful instead of filling the box. The editor's own Mermaid import never
-//    does this: what a person typed is theirs.
+//  - Labels are kept whole: a long one wraps and its box grows to hold it (graph-authoring.ts), and a long edge
+//    label wraps on its line. Only past GRAPH_LABEL_MAX characters is a label shortened, its full text moved into
+//    the node's note and the shortening said in the reply's notes. The editor's own Mermaid import never
+//    shortens: what a person typed is theirs.
 //  - The layout is chosen: flow (with or without groups, through the
 //    clustered layout), tree or mindmap, in the requested direction.
 //  - The arrows get their routing (lines), defaulting per style.
@@ -17,7 +16,10 @@ import {
   type LayoutDirection,
   type LayoutStyle,
 } from '@liveworkspace/element-model/auto-layout';
-import { layoutClusteredGraph, sweepEdgelessNodes } from './auto-layout-clusters';
+import { sweepEdgelessNodes } from './auto-layout-clusters';
+import { GROUP_NEST_MAX, layoutNestedGraph } from './auto-layout-cluster-nesting';
+import { headingsWhole } from './label-fit';
+import { groupNestingError } from './graph-group-nesting';
 import { withOrthogonalBends } from '@liveworkspace/element-model/arrow-orthogonal';
 import { withoutNotches } from './graph-notches';
 import type { ArrowStyle } from '@liveworkspace/element-model/arrow-style';
@@ -42,15 +44,21 @@ import {
   type Routes,
 } from './graph-look';
 import { placeElbowLabels } from './graph-look-labels';
-import { unionRects } from '@liveworkspace/model-core/geometry-primitives';
-import { isBoxed } from './index';
+import { uncrossLines } from './graph-look-uncross';
+import { ROUTER_BUDGET } from './orthogonal-router';
+import { loopSelfEdges } from './graph-self-loops';
+import { partParallelRuns } from './graph-parallel-runs';
+import { tierOptions } from './graph-tiers';
+import { drawnCrossings, drawnScore, layoutScore, straightCrossings } from './graph-crossings';
+import { elementsFit, routeFoldReturns, wrapToScreen, type FoldReturn } from './graph-wrap';
 import { withHeaderAndKey, type GraphKey } from './graph-header';
 import { layoutLanes } from './graph-lanes';
+import { wrapLanes } from './graph-lanes-wrap';
 import { branchExits, withExactEnds, withExactStarts } from './graph-branches';
 import { layoutCycle } from './graph-cycle';
 import { layoutMindmapGraph } from './graph-mindmap';
 import { layoutStormGraph } from './graph-storm';
-import { layoutC4Graph } from './graph-c4';
+import { C4_DESCRIPTION_MAX, layoutC4Graph } from './graph-c4';
 import { MERMAID_UNSUPPORTED_ERROR, parseMermaid, unreadMermaidLines } from './mermaid';
 import { turnBack } from './er-hub-first';
 import {
@@ -63,9 +71,13 @@ import {
 } from './mermaid-sequence';
 import { layoutSequence } from './sequence-layout';
 import { graphTooLargeError } from './graph-limits';
-import type { Element } from './index';
+import { turnedLayout } from './graph-turn';
+import { endStatesOf, onOuterRow } from './graph-sink';
+import { isBoxed, type BoxedElement, type Element } from './index';
 
-export const GRAPH_LABEL_MAX = 40;
+// Labels are capped in graph-label-cap.ts; both kept exported from here for every importer.
+export { capLabel, GRAPH_LABEL_MAX } from './graph-label-cap';
+import { capLabel, GRAPH_LABEL_MAX } from './graph-label-cap';
 
 // A node may name its group itself (`group`), as well as or instead of being
 // listed in the group's `members`: the natural shape for a model to write.
@@ -88,7 +100,9 @@ export type GraphInput = {
   key?: GraphKey;
   nodes: GraphInputNode[];
   edges: GraphEdge[];
-  groups?: (Omit<GraphCluster, 'members'> & { members?: string[] })[];
+  // A group may list other groups among its members, or name its own parent with `group`, as a node does: groups nest
+  // up to GROUP_NEST_MAX deep (auto-layout-cluster-nesting.ts).
+  groups?: (Omit<GraphCluster, 'members'> & { members?: string[]; group?: string })[];
   direction?: 'down' | 'right';
   style?: GraphStyle;
   lines?: ArrowStyle;
@@ -99,107 +113,27 @@ export type GraphInput = {
 // Up to this many nodes a graph's text is `md`, the template's size; past it `sm`, so a large system still fits.
 export { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
 import { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
-// Auto direction lays a graph out both ways up to this size (two layouts' cost) and keeps the one whose aspect is
-// nearer LANDSCAPE; past it, down.
+// Auto direction lays a graph out both ways up to this size (two layouts' cost) and keeps the one that, folded,
+// fits the screen larger (graph-wrap.ts); past it, down.
 const AUTO_DIRECTION_MAX_NODES = 150;
-const LANDSCAPE = 1.5;
+// How much a tiered system diagram is preferred over a flow whose lines cross as often or more.
+const TIERS_PREFERENCE = 1.25;
+// How near the best straight-line score a candidate layout must come to be drawn and compared.
+const DRAW_NEAR = 0.75;
+// How many tier arrangements are drawn to compare (more for a small system: arrangements counting alike straight
+// draw with far more or fewer crossings), and how many more straight crossings than the flow's they may have.
+const TIERS_DRAWN = 2;
+const TIERS_DRAWN_SMALL = 4;
+const TIERS_SMALL_MAX_NODES = 32;
+// The fewest ranks of a group's chain one fold inside its frame holds.
+const GROUP_WRAP_MIN_RANKS = 2;
+const TIERS_SLACK = 4;
+// Past this many straight crossings in its best tiers, a system is a tangle: only those tiers are drawn.
+const TANGLED_CROSSINGS = 16;
 
-// The words that start a clause after a noun phrase: "Orders service WHICH
-// creates orders", "Message queue FOR async events". The part before the first
-// one is the heading a person would have written.
-const CLAUSE_START =
-  /\s(?:which|that|who|whom|whose|where|when|for|to|with|by|holding|sending|serving|served|handling|storing|running|using|used|responsible)\s/i;
-
-// Whether `s` is at most `max` characters (code points, as names count them in truncateName: an
-// emoji is one, never two). Stops counting past `max`, so a long label costs no more than a short one.
-function fitsIn(s: string, max: number): boolean {
-  if (s.length <= max) return true;
-  let n = 0;
-  for (const _ of s) if (++n > max) return false;
-  return true;
-}
-
-// The first `k` characters of `s`, never ending on half a surrogate pair.
-function firstChars(s: string, k: number): string {
-  let out = '';
-  let n = 0;
-  for (const ch of s) {
-    if (n++ >= k) break;
-    out += ch;
-  }
-  return out;
-}
-
-// A label within `max` characters. When it runs over, bracketed asides go
-// first ("Web client (React SPA served from the CDN)" is "Web client"); then
-// the heading is the noun phrase before the first clause word, if there is one
-// of at least two words; otherwise the text is cut at a word boundary and
-// marked with an ellipsis. Returns the text unchanged when it already fits.
-//
-// The text is untrusted (any API token's changeset reaches it), so every pass is a linear scan:
-// the regular expressions these replace backtracked quadratically over a long run of spaces,
-// brackets or punctuation.
-export function capLabel(text: string, max = GRAPH_LABEL_MAX): { label: string; cut: boolean } {
-  // A label that fits keeps the line breaks it was written with ("App tasks\nECS Fargate"), runs of other space
-  // made one; one that is cut is read as one line.
-  const lines = text
-    .replace(/[^\S\n]+/g, ' ')
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join('\n');
-  if (fitsIn(lines, max)) return { label: lines, cut: false };
-  const whole = text.replace(/\s+/g, ' ').trim();
-  const clean = withoutAsides(whole).trim() || whole;
-  if (fitsIn(clean, max)) return { label: clean, cut: true };
-  const clause = CLAUSE_START.exec(clean);
-  if (clause) {
-    const head = trimTrailingPunctuation(clean.slice(0, clause.index));
-    if (fitsIn(head, max) && head.includes(' ')) return { label: head, cut: true };
-  }
-  // Cut by characters, so a surrogate pair is never split into a lone half.
-  const room = firstChars(clean, max - 1);
-  const space = room.lastIndexOf(' ');
-  const head = space > max * 0.5 ? room.slice(0, space) : room;
-  return { label: `${trimTrailingPunctuation(head)}…`, cut: true };
-}
-
-const OPENERS = new Set(['(', '[']);
-const CLOSERS = new Set([')', ']']);
-const TRAILING = new Set([',', ';', ':', '.', '-']);
-const isSpace = (ch: string) => /\s/.test(ch);
-
-// Every bracketed aside with the whitespace before it: an opener up to the first closer after it,
-// of either kind, as `\s*[([][^)\]]*[)\]]` matched. An opener with no closer after it stays.
-function withoutAsides(text: string): string {
-  const nextCloser = new Array<number>(text.length + 1).fill(-1);
-  for (let i = text.length - 1; i >= 0; i -= 1) {
-    nextCloser[i] = CLOSERS.has(text[i + 1] ?? '') ? i + 1 : nextCloser[i + 1]!;
-  }
-  // Characters kept so far; popping the whitespace before an aside costs only what it removes.
-  const out: string[] = [];
-  for (let i = 0; i < text.length; i += 1) {
-    const close = OPENERS.has(text[i]!) ? nextCloser[i]! : -1;
-    if (close === -1) {
-      out.push(text[i]!);
-      continue;
-    }
-    while (out.length > 0 && isSpace(out[out.length - 1]!)) out.pop();
-    i = close;
-  }
-  return out.join('');
-}
-
-// The text without trailing whitespace and `, ; : . -`, as `[\s,;:.-]+$` removed them.
-function trimTrailingPunctuation(text: string): string {
-  let end = text.length;
-  while (end > 0 && (TRAILING.has(text[end - 1]!) || isSpace(text[end - 1]!))) end -= 1;
-  return text.slice(0, end);
-}
-
-// The graph with every label within the cap: an over-long node label keeps its
+// The graph with every label within the cap: a node label over it keeps its
 // heading and hands its full text to the note (ahead of any note given); an
-// over-long edge label is simply cut, an arrow having no note.
+// edge label over it is shortened, an arrow having no note. Both are said in the notes (graphInputNotes).
 export function conciseGraph(input: GraphInput): GraphInput {
   return {
     ...input,
@@ -217,14 +151,14 @@ export function conciseGraph(input: GraphInput): GraphInput {
   };
 }
 
-// The groups with every node's own `group` folded into its members. A group id
-// no group declares is created, labelled with the id.
+// The groups with every node's own `group`, and every group's own `group` (its parent), folded into members. A group
+// id no group declares is created, labelled with the id.
 function withNodeGroups(input: GraphInput): GraphCluster[] | undefined {
-  const tagged = input.nodes.filter((n) => n.group);
+  const tagged = [...input.nodes, ...(input.groups ?? [])].filter((n) => n.group);
   if (!input.groups && tagged.length === 0) return undefined;
   // A member listed twice is one member: a lane draws a copy of each member it lists, so a repeat was drawn twice
   // under one id.
-  const groups = (input.groups ?? []).map((g) => ({
+  const groups = (input.groups ?? []).map(({ group: _parent, ...g }) => ({
     ...g,
     members: [...new Set(g.members ?? [])],
   }));
@@ -258,8 +192,33 @@ const DEFAULT_LINES: Record<GraphStyle, ArrowStyle> = {
 export function layoutGraph(
   input: GraphInput,
   // `footHeadings` lays each group's heading band at its foot (the c4 style's boundaries, graph-c4.ts).
-  options: { makeEdgeId?: () => string; wholeLabels?: boolean; footHeadings?: boolean } = {},
+  // `keepDirection` draws the direction asked even when the other crosses clearly fewer lines (graph-turn.ts): a
+  // comparison of directions must see each as asked.
+  options: LayoutGraphOptions & { keepDirection?: boolean } = {},
 ): Element[] {
+  const { keepDirection, ...rest } = options;
+  // Each drawing names its arrows alike: the ids the first drew, replayed for the turned one.
+  const named: string[] = [];
+  const replay = (): LayoutGraphOptions => {
+    if (!rest.makeEdgeId) return rest;
+    const next = rest.makeEdgeId;
+    let i = 0;
+    return { ...rest, makeEdgeId: () => (named[i++] ??= next()) };
+  };
+  const laid = layoutGraphAs(input, replay());
+  // A C4 level keeps its direction (its boundaries' headings sit at their foot), as does a person's own paste.
+  const keep = keepDirection || rest.footHeadings || rest.wholeLabels;
+  const turn = keep ? null : (g: GraphInput) => layoutGraphAs(g, replay());
+  return turnedLayout(input, laid, turn);
+}
+
+type LayoutGraphOptions = {
+  makeEdgeId?: () => string;
+  wholeLabels?: boolean;
+  footHeadings?: boolean;
+};
+
+function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[] {
   const { makeEdgeId, wholeLabels, footHeadings } = options;
   // A sequence diagram: lifelines and messages in order (sequence-layout.ts), from Mermaid or the graph itself.
   if (input.style === 'sequence') {
@@ -281,6 +240,12 @@ export function layoutGraph(
       capLabel,
     );
   const g = wholeLabels ? { ...input, groups: withNodeGroups(input) } : conciseGraph(input);
+  // The heading and key the drawing opens with: a layout is judged with them, as the editor opens it.
+  const header = {
+    ...(g.title ? { title: g.title } : {}),
+    ...(g.subtitle ? { subtitle: g.subtitle } : {}),
+    ...(g.key ? { key: g.key, flowchart: isFlowchart(g.nodes) } : {}),
+  };
   const direction =
     g.direction === 'right'
       ? ('LR' as const)
@@ -300,34 +265,211 @@ export function layoutGraph(
   // family is already a column, so none stack.
   const stacked =
     style === 'tree' && direction !== 'LR' ? stackedParents(g.nodes, g.edges) : new Set<string>();
-  const flowLayout = (dir: LayoutDirection) =>
-    layoutClusteredGraph(graph, {
+  // Every candidate layout names its arrows from one sequence: whichever is kept, its ids are the ones a single
+  // layout would have given (e1, e2, … for the lint), not the ones left after the candidates before it.
+  const named: string[] = [];
+  const replayIds = makeEdgeId
+    ? () => {
+        let i = 0;
+        return () => {
+          named[i] ??= makeEdgeId();
+          return named[i++]!;
+        };
+      }
+    : () => undefined;
+  const withIds = () => {
+    const ids = replayIds();
+    return ids ? { makeEdgeId: ids } : {};
+  };
+  const flowLayout = (dir: LayoutDirection, wrapGroups = false) =>
+    layoutNestedGraph(graph, {
       direction: dir,
       look,
       flatEdges: flat,
-      ...(makeEdgeId ? { makeEdgeId } : {}),
+      ...withIds(),
       ...(footHeadings ? { footHeadings } : {}),
+      ...(wrapGroups
+        ? {
+            wrapMembers: (members: BoxedElement[], lines: Element[]) =>
+              wrapToScreen([...members, ...lines], dir, {
+                minRanks: GROUP_WRAP_MIN_RANKS,
+              }).elements.filter(isBoxed),
+          }
+        : {}),
     });
   let flowDir: LayoutDirection = direction ?? 'TB';
+  // A flow without groups runs its main path down one line, side steps beside it, then folds to fit the screen
+  // (graph-wrap.ts); with groups, it folds between them, each group whole.
+  const shapedFlow = (dir: LayoutDirection): { elements: Element[]; returns: FoldReturn[] } =>
+    g.groups?.length
+      ? wrapToScreen(flowLayout(dir), dir)
+      : wrapToScreen(straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir), dir);
+  // Tones, line style and the angled routing: what every layout goes through once placed.
+  const finish = (placed: Element[], folds: FoldReturn[], dir: LayoutDirection): Element[] => {
+    let laid = withTones(placed, g.nodes, g.edges);
+    // A tree shows belonging, not flow: its lines carry no heads, as the org-chart template's do, unless an edge asks.
+    if (style === 'tree') {
+      const asked = new Set(g.edges.filter((e) => e.ends).map((e) => `${e.from}->${e.to}`));
+      laid = laid.map((el) =>
+        el.type === 'arrow' &&
+        el.from.kind === 'pinned' &&
+        el.to.kind === 'pinned' &&
+        !asked.has(`${el.from.elementId}->${el.to.elementId}`)
+          ? { ...el, arrowEnds: 'none' as const }
+          : el,
+      );
+    }
+    const lines = g.lines ?? DEFAULT_LINES[style];
+    // A mind map and a cycle draw their own connectors.
+    if (lines !== 'straight' && style !== 'cycle' && style !== 'mindmap')
+      laid = laid.map((el) => (el.type === 'arrow' ? { ...el, arrowStyle: lines } : el));
+    // Angled lines bend twice (down, across, down), the org-chart shape, along the flow; edges back to an earlier
+    // rank then go round the outside instead.
+    const axis = style === 'lanes' ? 'LR' : dir;
+    if (lines === 'angled') {
+      // Across lanes, a step's exits leave by different sides: a decision's, or any step's that branches.
+      if (style === 'lanes') laid = branchExits(laid, { axis });
+      // Trunks and buses (graph-branches.ts); then, down a flow, a step's exits that keep their own start
+      // leave by different sides.
+      laid = withExactEnds(laid);
+      if (style === 'flow') laid = branchExits(laid, { axis, eligible: (a) => !a.exactStart });
+      laid = spreadChannels(withOrthogonalBends(laid, axis), axis);
+      // Anchors first, every pass; then each routed arrow's bends from its final, fanned ends.
+      const routes: Routes = new Map();
+      if (style === 'flow' && !g.groups?.length && isFlowchart(g.nodes))
+        laid = sideRejoins(laid, axis, routes);
+      if (stacked.size) laid = stackBuses(laid, stacked, routes);
+      // A fold's returns run along their gaps, not round the outside as the loops do.
+      const routed = folds.length ? new Set([...flat, ...folds.map((r) => r.key)]) : flat;
+      // A large drawing is drawn several ways to choose from: each way's router gets half the steps.
+      const steps = g.nodes.length > TIERS_SMALL_MAX_NODES ? ROUTER_BUDGET / 2 : ROUTER_BUDGET;
+      if (style === 'flow' || style === 'lanes')
+        laid = routeLoops(laid, axis, routed, routes, steps, folds.length ? flat : undefined);
+      laid = routeFoldReturns(laid, folds, routes);
+      // Then each plain elbow still crossing other lines takes a way round, where one crosses fewer.
+      // A small drawing only: past TIERS_SMALL_MAX_NODES the routing already spends the most of its budget.
+      if ((style === 'flow' || style === 'lanes') && g.nodes.length <= TIERS_SMALL_MAX_NODES)
+        laid = uncrossLines(laid, routes);
+      // Straightened first, so each label is placed on the line as it is drawn.
+      laid = placeElbowLabels(
+        partParallelRuns(loopSelfEdges(withoutNotches(applyRoutes(laid, routes)))),
+      );
+    }
+    return laid;
+  };
+  // The lines that turn from one fold of a wrapped flow into the next (graph-wrap.ts).
+  let returns: FoldReturn[] = [];
   let laid: Element[];
+  // Whether the flow's candidates were already finished, to choose between them as they are drawn.
+  let finished = false;
   if (style === 'mindmap') laid = layoutMindmapGraph(graph, { look, makeEdgeId });
-  else if (style === 'lanes') laid = layoutLanes(graph, { look, makeEdgeId });
+  else if (style === 'lanes')
+    // Lanes run across the page, folded into bands when that fits the screen clearly better (graph-lanes-wrap.ts).
+    ({ elements: laid, returns } = wrapLanes(layoutLanes(graph, { look, makeEdgeId })));
   else if (style === 'cycle') laid = layoutCycle(graph, { look, makeEdgeId });
   else if (style === 'flow') {
     // Auto direction: a flowchart reads down the page, as the template does; anything else takes whichever
-    // direction lands nearer a landscape page (docs/specs/015-api/mcp-server.md §4.7 "Layout choices").
-    if (direction || isFlowchart(g.nodes) || g.nodes.length > AUTO_DIRECTION_MAX_NODES)
-      laid = flowLayout(flowDir);
-    else {
-      const down = flowLayout('TB');
-      const across = flowLayout('LR');
-      const off = (els: Element[]) => {
-        const b = unionRects(els.filter(isBoxed));
-        return b ? Math.abs(Math.log(b.width / Math.max(1, b.height) / LANDSCAPE)) : 0;
-      };
-      if (off(across) < off(down)) [laid, flowDir] = [across, 'LR'];
-      else laid = down;
+    // direction, folded, fits a landscape screen larger (docs/specs/015-api/mcp-server.md §4.7 "Layout choices").
+    // A system diagram may sit in tiers instead (graph-tiers.ts); a flowchart and a C4 level never do. Of the
+    // candidates, the one that fits the screen largest, less what its crossing lines cost, is kept.
+    const dirs: LayoutDirection[] =
+      direction || isFlowchart(g.nodes) || g.nodes.length > AUTO_DIRECTION_MAX_NODES
+        ? [flowDir]
+        : ['TB', 'LR'];
+    const ends = !g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES ? endStatesOf(g) : [];
+    const candidates: {
+      elements: Element[];
+      returns: FoldReturn[];
+      dir: LayoutDirection;
+      tiers?: boolean;
+      // An end state moved to the outer row (graph-sink.ts): kept only where it crosses fewer lines.
+      sink?: boolean;
+    }[] = [];
+    for (const dir of dirs) {
+      const plain = shapedFlow(dir);
+      candidates.push({ ...plain, dir });
+      // A small grouped flow is also drawn with each group's own long chain folded inside its frame, unless no
+      // group folds (the same drawing, not worth routing twice).
+      if (g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
+        const folded = wrapToScreen(flowLayout(dir, true), dir);
+        if (!samePlaces(folded.elements, plain.elements)) candidates.push({ ...folded, dir });
+      }
     }
+    // A small state machine's many-input end states on the outer row too, the way the flow fits best (graph-sink.ts).
+    if (ends.length) {
+      const dir = candidates.reduce((a, b) =>
+        layoutScore(b.elements) > layoutScore(a.elements) ? b : a,
+      ).dir;
+      const spine = straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir);
+      candidates.push({ ...wrapToScreen(onOuterRow(spine, ends, dir), dir), dir, sink: true });
+    }
+    // Tiers run down the page unless the caller turned the flow across.
+    if (!footHeadings && !isFlowchart(g.nodes)) {
+      // The best few arrangements by the straight count, each drawn below: routing alone shows which crosses least.
+      const drawnTiers = g.nodes.length <= TIERS_SMALL_MAX_NODES ? TIERS_DRAWN_SMALL : TIERS_DRAWN;
+      const options = tierOptions(graph, { axis: flowDir, look, ...withIds() }, drawnTiers) ?? [];
+      // Drawn only when, counted straight between the boxes, its lines cross no more than the flow's: routing a
+      // tangled candidate costs more than the rest of the choice, and it could not win.
+      const straight = Math.min(...candidates.map((c) => straightCrossings(c.elements)));
+      const sifted = options.filter((tiers) => straightCrossings(tiers) <= straight + TIERS_SLACK);
+      // A tangle (even its best tiers crossing more than TANGLED_CROSSINGS lines straight) has only its best tiers
+      // drawn: its options differ by little, and each drawn costs most of the choice.
+      const tangled = Math.min(...sifted.map(straightCrossings)) > TANGLED_CROSSINGS;
+      for (const tiers of tangled ? sifted.slice(0, 1) : sifted)
+        candidates.push({ elements: headingsWhole(tiers), returns: [], dir: flowDir, tiers: true });
+    }
+    // Each finished, so the choice sees the lines as they are drawn: the one that opens largest with its heading and
+    // key, as legible as it reads at that zoom and less what its crossing lines cost (drawnScore), is kept. Tiers draw a system as architects do, so they are
+    // preferred (TIERS_PREFERENCE) wherever their lines cross no more than the flow's.
+    // Only the flows whose straight-line score (layoutScore) comes near the best flow's are drawn: routing is most of
+    // the cost, and one far behind before routing does not catch up. The tiers, already sifted above, always are.
+    const pre = candidates.map((c) => layoutScore(c.elements));
+    const top = Math.max(...pre.filter((_, i) => !candidates[i]!.tiers && !candidates[i]!.sink));
+    // With tiers to compare, only the best flow is drawn beside them: drawing is most of the cost.
+    const hasTiers = candidates.some((c) => c.tiers);
+    const draw = (c: (typeof candidates)[number]) => {
+      const els = finish(c.elements, c.returns, c.dir);
+      const crossings = candidates.length > 1 ? drawnCrossings(els) : 0;
+      return { els, crossings, dir: c.dir, tiers: c.tiers, sink: c.sink };
+    };
+    const kept = candidates.filter(
+      (c, i) => c.tiers || pre[i]! >= top * (hasTiers ? 1 : DRAW_NEAR),
+    );
+    // The flows first (the tiers are judged against their crossings), then each tiers option in turn.
+    // An end state on the outer row is drawn only when the flows as placed cross at all: it can win only by crossing
+    // fewer (it comes last among the flows, as among the candidates).
+    const flows = kept.filter((c) => !c.tiers && !c.sink).map(draw);
+    const fewestAsPlaced = Math.min(...flows.map((d) => d.crossings));
+    if (fewestAsPlaced > 0) flows.push(...kept.filter((c) => c.sink).map(draw));
+    const fewest = Math.min(...flows.map((d) => d.crossings));
+    let best: Element[] | null = null;
+    let bestScore = -1;
+    // Among equal scores the earlier candidate wins, as in drawing order.
+    let bestAt = -1;
+    const beats = (s: number, at: number) => s > bestScore || (s === bestScore && at < bestAt);
+    const judge = (d: ReturnType<typeof draw>, at: number) => {
+      if (d.sink && d.crossings >= fewestAsPlaced) return;
+      const s =
+        drawnScore(elementsFit(withHeaderAndKey(d.els, header)), d.crossings) *
+        (d.tiers && d.crossings <= fewest ? TIERS_PREFERENCE : 1);
+      if (beats(s, at)) [best, bestScore, bestAt, flowDir] = [d.els, s, at, d.dir];
+    };
+    flows.forEach((d, i) => judge(d, i));
+    // Each tiers option by the best it could score (with no crossing: drawing moves no box, so its fit is known
+    // before), most promising first; one that could not beat the best drawn so far is not drawn, routing being most
+    // of the cost.
+    const options = kept
+      .map((c, at) => ({ c, at }))
+      .filter(({ c }) => c.tiers)
+      .map((o) => ({
+        ...o,
+        ceiling:
+          drawnScore(elementsFit(withHeaderAndKey(o.c.elements, header)), 0) * TIERS_PREFERENCE,
+      }))
+      .sort((p, q) => q.ceiling - p.ceiling || p.at - q.at);
+    for (const { c, at, ceiling } of options) if (beats(ceiling, at)) judge(draw(c), at);
+    laid = best!;
+    finished = true;
   } else
     laid = sweepEdgelessNodes(
       autoLayoutElements(graphToElements(graph, makeEdgeId, look), {
@@ -339,52 +481,11 @@ export function layoutGraph(
         fixedSizeIds: new Set(graph.nodes.map((n) => n.id)),
       }),
     );
-  // A flow without groups runs its main path down one line, side steps beside it.
-  if (style === 'flow' && !g.groups?.length)
-    laid = straightenSpine(laid, g.nodes, g.edges, flat, flowDir);
-  laid = withTones(laid, g.nodes, g.edges);
-  // A tree shows belonging, not flow: its lines carry no heads, as the org-chart template's do, unless an edge asks.
-  if (style === 'tree') {
-    const asked = new Set(g.edges.filter((e) => e.ends).map((e) => `${e.from}->${e.to}`));
-    laid = laid.map((el) =>
-      el.type === 'arrow' &&
-      el.from.kind === 'pinned' &&
-      el.to.kind === 'pinned' &&
-      !asked.has(`${el.from.elementId}->${el.to.elementId}`)
-        ? { ...el, arrowEnds: 'none' as const }
-        : el,
-    );
-  }
-  const lines = g.lines ?? DEFAULT_LINES[style];
-  // A mind map and a cycle draw their own connectors.
-  if (lines !== 'straight' && style !== 'cycle' && style !== 'mindmap')
-    laid = laid.map((el) => (el.type === 'arrow' ? { ...el, arrowStyle: lines } : el));
-  // Angled lines bend twice (down, across, down), the org-chart shape, along the flow; edges back to an earlier
-  // rank then go round the outside instead.
-  const axis = style === 'lanes' ? 'LR' : flowDir;
-  if (lines === 'angled') {
-    // Across lanes, a step's exits leave by different sides: a decision's, or any step's that branches.
-    if (style === 'lanes') laid = branchExits(laid, { axis: 'LR' });
-    // Trunks and buses (graph-branches.ts); then, down a flow, a step's exits that keep their own start
-    // leave by different sides.
-    laid = withExactEnds(laid);
-    if (style === 'flow') laid = branchExits(laid, { axis, eligible: (a) => !a.exactStart });
-    laid = spreadChannels(withOrthogonalBends(laid, axis), axis);
-    // Anchors first, every pass; then each routed arrow's bends from its final, fanned ends.
-    const routes: Routes = new Map();
-    if (style === 'flow' && !g.groups?.length && isFlowchart(g.nodes))
-      laid = sideRejoins(laid, axis, routes);
-    if (stacked.size) laid = stackBuses(laid, stacked, routes);
-    if (style === 'flow' || style === 'lanes') laid = routeLoops(laid, axis, flat, routes);
-    // Straightened first, so each label is placed on the line as it is drawn.
-    laid = placeElbowLabels(withoutNotches(applyRoutes(laid, routes)));
-  }
+  if (!finished) laid = finish(laid, returns, flowDir);
   // A flow's starts sit exactly on their anchors where nothing else fans there (graph-branches.ts).
   const turned = turnBack(laid, g.edges);
   return withHeaderAndKey(style === 'flow' ? withExactStarts(turned) : turned, {
-    ...(g.title ? { title: g.title } : {}),
-    ...(g.subtitle ? { subtitle: g.subtitle } : {}),
-    ...(g.key ? { key: g.key, flowchart: isFlowchart(g.nodes) } : {}),
+    ...header,
     ...(makeEdgeId ? { makeId: makeEdgeId } : {}),
   });
 }
@@ -416,7 +517,7 @@ export function graphFromMermaid(
   const notes = [
     ...(parsed.folded
       ? [
-          `${parsed.folded} nested subgraph${parsed.folded === 1 ? '' : 's'} folded into their outer group: groups draw one level deep`,
+          `${parsed.folded} subgraph${parsed.folded === 1 ? '' : 's'} nested deeper than ${GROUP_NEST_MAX} folded into ${parsed.folded === 1 ? 'its' : 'their'} outer group`,
         ]
       : []),
     ...(parsed.unread ? [unreadMermaidLines(parsed.unread)] : []),
@@ -465,9 +566,9 @@ function sequenceFromGraph(input: GraphInput): SequenceDiagram {
 // A tool's graph-shaped input, from whichever of `graph` / `mermaid` it gave:
 // the graph, nothing (the call used elements or a template), or an error that
 // names what Mermaid supports.
-// What a graph asks that it cannot be drawn as, said rather than dropped: an id naming both a node and a group, a group listed as another's member (groups
-// do not nest, and the member was silently left out), and a node in no lane on a lanes graph (it went to an
-// unlabelled lane of its own).
+// What a graph asks that it cannot be drawn as, said rather than dropped: an id naming both a node and a group, groups
+// that nest in a loop, too deep or on a lanes graph, a node in two groups, and a node in no lane on a lanes graph (it
+// went to an unlabelled lane of its own).
 // The first id given twice in `ids`, or undefined.
 function repeatedId(ids: readonly string[]): string | undefined {
   const seen = new Set<string>();
@@ -500,16 +601,16 @@ export function graphShapeError(graph: GraphInput): string | undefined {
   const groupIds = new Set((graph.groups ?? []).map((g) => g.id));
   // Each node and each group becomes an element of its id, so one id cannot name both.
   const nodeIds = new Set(graph.nodes.map((n) => n.id));
-  const shared = [...groupIds, ...graph.nodes.flatMap((n) => (n.group ? [n.group] : []))].find(
-    (id) => nodeIds.has(id),
-  );
+  const shared = [
+    ...groupIds,
+    ...[...graph.nodes, ...(graph.groups ?? [])].flatMap((n) => (n.group ? [n.group] : [])),
+  ].find((id) => nodeIds.has(id));
   if (shared !== undefined)
     return `id "${shared}" names both a node and a group: nodes and groups share one set of ids; give each its own`;
-  for (const g of graph.groups ?? []) {
-    const nested = (g.members ?? []).find((m) => groupIds.has(m));
-    if (nested)
-      return `group "${g.id}" lists group "${nested}" as a member: groups do not nest; list nodes, one group each`;
-  }
+  const nesting = groupNestingError(withNodeGroups(graph) ?? [], {
+    lanes: graph.style === 'lanes',
+  });
+  if (nesting) return nesting;
   if (graph.style !== 'lanes') return undefined;
   // A lane draws its own copy of each node it lists, so a node in two lanes would be drawn twice under one id.
   const laneOf = new Map<string, string>();
@@ -541,8 +642,8 @@ const named = (names: readonly string[]) =>
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 // What the drawing of a graph leaves out of what was asked, said rather than dropped (mcp-server.md §4.7 "What a
-// graph leaves out"): an edge naming no node or group is not drawn, a long node label becomes a heading with its
-// full text in the node's note, and a long edge label is cut. A caller told nothing took the diagram for complete.
+// graph leaves out"): an edge naming no node or group is not drawn, a node label over GRAPH_LABEL_MAX is shortened with its
+// full text in the node's note, and a long edge label is shortened. A caller told nothing took the diagram for complete.
 export function graphInputNotes(graph: GraphInput): string[] {
   const notes: string[] = [];
   const ids = new Set([
@@ -561,15 +662,31 @@ export function graphInputNotes(graph: GraphInput): string[] {
   const headed = graph.nodes.filter((n) => n.label && capLabel(n.label).cut);
   if (headed.length)
     notes.push(
-      `${count(headed.length, 'node label')} shortened to a heading of up to ${GRAPH_LABEL_MAX} characters, the ` +
-        `full text kept in the node's note: ${named(headed.map((n) => `${n.id} reads "${capLabel(n.label!).label}"`))}`,
+      `${count(headed.length, 'node label')} over ${GRAPH_LABEL_MAX} characters shortened, the full text kept in ` +
+        `the node's note: ${named(headed.map((n) => `${n.id} reads "${capLabel(n.label!).label}"`))}`,
     );
   const cut = graph.edges.filter((e) => e.label && capLabel(e.label).cut && !loose.includes(e));
   if (cut.length)
     notes.push(
-      `${count(cut.length, 'edge label')} cut to fit an arrow (up to ${GRAPH_LABEL_MAX} characters): ` +
+      `${count(cut.length, 'edge label')} over ${GRAPH_LABEL_MAX} characters shortened: ` +
         named(cut.map((e) => `${e.from} → ${e.to} reads "${capLabel(e.label!).label}"`)),
     );
+  // A C4 card's description is drawn up to C4_DESCRIPTION_MAX; the rest is in the note, said rather than lost.
+  if (graph.style === 'c4') {
+    const long = graph.nodes.filter(
+      (n) =>
+        typeof n.description === 'string' &&
+        // A database draws no body: its whole description is its note, nothing shortened.
+        n.c4Kind !== 'database' &&
+        !(n.c4Kind === undefined && n.shape === 'cylinder') &&
+        capLabel(n.description, C4_DESCRIPTION_MAX).cut,
+    );
+    if (long.length)
+      notes.push(
+        `${count(long.length, 'description')} over ${C4_DESCRIPTION_MAX} characters shortened on the card, the ` +
+          `full text kept in the node's note: ${named(long.map((n) => n.id))}`,
+      );
+  }
   return notes;
 }
 
@@ -649,4 +766,23 @@ export function resolveGraphInput(args: { graph?: GraphInput; mermaid?: string }
             ? `Could not read the Mermaid: ${MERMAID_AGENT_UNSUPPORTED_ERROR}${instead(args.mermaid)}`
             : `Could not read the Mermaid: ${parsed.error}`,
       };
+}
+
+/** Whether two layouts put every box in the same place. */
+export function samePlaces(a: readonly Element[], b: readonly Element[]): boolean {
+  const at = new Map(a.filter(isBoxed).map((x) => [x.id, x] as const));
+  const bs = b.filter(isBoxed);
+  return (
+    bs.length === at.size &&
+    bs.every((y) => {
+      const x = at.get(y.id);
+      return (
+        x !== undefined &&
+        x.x === y.x &&
+        x.y === y.y &&
+        x.width === y.width &&
+        x.height === y.height
+      );
+    })
+  );
 }

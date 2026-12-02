@@ -1,0 +1,236 @@
+[
+  {
+    "id": "title",
+    "type": "text",
+    "x": 20,
+    "y": 10,
+    "width": 700,
+    "height": 40,
+    "label": "AWS Web App Architecture",
+    "textAlignX": "left",
+    "textSize": "lg",
+    "textBold": true
+  },
+  {
+    "id": "vpc",
+    "type": "shape",
+    "shape": "boundary",
+    "x": 380,
+    "y": 110,
+    "width": 900,
+    "height": 560,
+    "label": "VPC (2 Availability Zones: a + b)"
+  },
+  {
+    "id": "pub",
+    "type": "shape",
+    "shape": "boundary",
+    "x": 410,
+    "y": 170,
+    "width": 220,
+    "height": 470,
+    "label": "Public subnets (AZ a, b)"
+  },
+  {
+    "id": "app",
+    "type": "shape",
+    "shape": "boundary",
+    "x": 680,
+    "y": 170,
+    "width": 240,
+    "height": 470,
+    "label": "Private app subnets (AZ a, b)"
+  },
+  {
+    "id": "data",
+    "type": "shape",
+    "shape": "boundary",
+    "x": 970,
+    "y": 170,
+    "width": 280,
+    "height": 470,
+    "label": "Private data subnets (AZ a, b)"
+  },
+  {
+    "id": "users",
+    "type": "shape",
+    "shape": "actor",
+    "x": 20,
+    "y": 330,
+    "width": 90,
+    "height": 100,
+    "label": "Users"
+  },
+  {
+    "id": "cf",
+    "type": "shape",
+    "shape": "square",
+    "x": 160,
+    "y": 340,
+    "width": 160,
+    "height": 80,
+    "label": "CloudFront",
+    "iconId": "aws-cloudfront"
+  },
+  {
+    "id": "s3",
+    "type": "shape",
+    "shape": "cylinder",
+    "x": 150,
+    "y": 150,
+    "width": 180,
+    "height": 90,
+    "label": "S3 static assets",
+    "iconId": "aws-s3"
+  },
+  {
+    "id": "alb",
+    "type": "shape",
+    "shape": "square",
+    "x": 430,
+    "y": 370,
+    "width": 180,
+    "height": 90,
+    "label": "Application Load Balancer",
+    "iconId": "aws-elb"
+  },
+  {
+    "id": "fg",
+    "type": "shape",
+    "shape": "square",
+    "x": 700,
+    "y": 230,
+    "width": 200,
+    "height": 90,
+    "label": "ECS Fargate service (tasks in AZ a + b)",
+    "iconId": "aws-fargate"
+  },
+  {
+    "id": "sqs",
+    "type": "shape",
+    "shape": "square",
+    "x": 700,
+    "y": 380,
+    "width": 200,
+    "height": 80,
+    "label": "SQS job queue",
+    "iconId": "aws-sqs"
+  },
+  {
+    "id": "lam",
+    "type": "shape",
+    "shape": "square",
+    "x": 700,
+    "y": 520,
+    "width": 200,
+    "height": 80,
+    "label": "Lambda worker",
+    "iconId": "aws-lambda"
+  },
+  {
+    "id": "redis",
+    "type": "shape",
+    "shape": "cylinder",
+    "x": 1000,
+    "y": 220,
+    "width": 220,
+    "height": 90,
+    "label": "ElastiCache Redis",
+    "iconId": "aws-elasticache"
+  },
+  {
+    "id": "rdsp",
+    "type": "shape",
+    "shape": "cylinder",
+    "x": 1000,
+    "y": 360,
+    "width": 220,
+    "height": 90,
+    "label": "RDS Postgres primary (AZ a)",
+    "iconId": "aws-rds"
+  },
+  {
+    "id": "rdss",
+    "type": "shape",
+    "shape": "cylinder",
+    "x": 1000,
+    "y": 520,
+    "width": 220,
+    "height": 90,
+    "label": "RDS Postgres standby (AZ b)",
+    "iconId": "aws-rds",
+    "strokeStyle": "dashed"
+  },
+  {
+    "id": "a1",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "users", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "cf", "anchor": "w" },
+    "label": "HTTPS",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a2",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "cf", "anchor": "n" },
+    "to": { "kind": "pinned", "elementId": "s3", "anchor": "s" },
+    "label": "static files",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a3",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "cf", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "alb", "anchor": "w" },
+    "label": "/api/*",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a4",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "alb", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "fg", "anchor": "w" },
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a5",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "fg", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "redis", "anchor": "w" },
+    "label": "cache",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a6",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "fg", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "rdsp", "anchor": "w" },
+    "label": "SQL",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a7",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "rdsp", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "rdss", "anchor": "n" },
+    "label": "sync replication",
+    "arrowStyle": "straight",
+    "strokeStyle": "dashed"
+  },
+  {
+    "id": "a8",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "fg", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "sqs", "anchor": "n" },
+    "label": "push jobs",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a9",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "sqs", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "lam", "anchor": "n" },
+    "label": "consume",
+    "arrowStyle": "straight"
+  }
+]

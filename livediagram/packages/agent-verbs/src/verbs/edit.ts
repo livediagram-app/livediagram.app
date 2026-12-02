@@ -8,7 +8,7 @@ import { argvToOperationLine } from '@liveworkspace/agent-verbs/argv-line';
 import { readPlainTab } from '../copies';
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
 import { classifySource } from '../source-kind';
-import { submitChangeset, writeFlags } from '../write';
+import { answerText, submitChangeset, writeFlags } from '../write';
 import { tabOf } from './shared';
 
 const docArg = z.string().describe('A name, id prefix or livediagram URL');
@@ -25,7 +25,8 @@ const writeOutput = z.object({
 });
 
 const outputOf = (response: ChangesetResponse) => ({
-  text: response.text,
+  // A replace drawn other than as asked (a direction turned) says so first.
+  text: answerText(response),
   dryRun: response.dryRun,
   changeset: response.changeset && { id: response.changeset.id, rev: response.changeset.rev },
 });

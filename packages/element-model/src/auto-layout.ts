@@ -253,23 +253,40 @@ function positionComponent(
     mainCursor += lm + (gapAfter.get(L) ?? LAYER_GAP);
   }
 
+  // A labelled side step keeps the room its label needs between the node it leaves and the one it reaches, as a rank
+  // gap does: at the sibling gap a "Correct" beside its decision sat on the diamond's tip.
+  const sideGap = new Map<string, number>();
+  if (flat?.size)
+    for (const e of realEdges) {
+      if (!flat.has(edgeKey(e.from, e.to)) || realLayer.get(e.from) !== realLayer.get(e.to))
+        continue;
+      const room = labelRoom(labelOf(e));
+      if (!room.w) continue;
+      const need = dir === 'TB' ? room.w : room.h * 2 + LABEL_GAP_PAD;
+      for (const key of [`${e.from}|${e.to}`, `${e.to}|${e.from}`])
+        sideGap.set(key, Math.max(sideGap.get(key) ?? SIBLING_GAP, need));
+    }
+  const gapBetween = (a: ElementId, b: ElementId) => sideGap.get(`${a}|${b}`) ?? SIBLING_GAP;
   // Start packed and centred against the widest rank, then let each node
   // settle by its neighbours.
   const layerCrossTotal = new Map<number, number>();
   for (const L of layers) {
     const rank = byLayer.get(L)!;
-    const total =
-      rank.reduce((sum, id) => sum + crossSize(id), 0) + SIBLING_GAP * (rank.length - 1);
+    const total = rank.reduce(
+      (sum, id, i) => sum + crossSize(id) + (i > 0 ? gapBetween(rank[i - 1]!, id) : 0),
+      0,
+    );
     layerCrossTotal.set(L, total);
   }
   const widest = Math.max(0, ...layerCrossTotal.values());
   const start = new Map<ElementId, number>();
   for (const L of layers) {
+    const rank = byLayer.get(L)!;
     let c = (widest - layerCrossTotal.get(L)!) / 2;
-    for (const id of byLayer.get(L)!) {
+    rank.forEach((id, i) => {
       start.set(id, c + crossSize(id) / 2);
-      c += crossSize(id) + SIBLING_GAP;
-    }
+      if (i + 1 < rank.length) c += crossSize(id) + gapBetween(id, rank[i + 1]!);
+    });
   }
   const centre = placeCrossAxis(
     layers.map((L) => byLayer.get(L)!),
@@ -278,6 +295,7 @@ function positionComponent(
     SIBLING_GAP,
     lanes,
     start,
+    sideGap.size ? { gapBetween } : {},
   );
   let minCross = Infinity;
   let maxCross = -Infinity;
