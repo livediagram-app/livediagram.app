@@ -13,6 +13,7 @@ import { pageOfRun, type ArticleBlock, type Tab } from '@liveknowledge/document'
 import {
   createEditorChromeStore,
   EditorChromeContext,
+  type EditorChromeStore,
   type EditorContextValue,
 } from '@/app/document/[id]/EditorContext';
 import { blocksToDoc, docToBlocks } from '@/lib/article/article-convert';
@@ -46,6 +47,7 @@ const TABS: Tab[] = [
 ];
 
 let view: EditorView | null = null;
+let latestStore: EditorChromeStore | null = null;
 
 // jsdom lays nothing out: the picker asks where the `[[` is, as the slash menu asks where its `/` is.
 const box = { left: 10, right: 20, top: 30, bottom: 44, width: 10, height: 14, x: 10, y: 30 };
@@ -93,8 +95,9 @@ function mount(level: AccessLevel, blocks: ArticleBlock[] = [para('p', [])]) {
   const value = new Proxy(fields, {
     get: (target, key: string) => (key in target ? target[key] : vi.fn()),
   }) as unknown as EditorContextValue;
+  latestStore = createEditorChromeStore(value);
   render(
-    <EditorChromeContext.Provider value={createEditorChromeStore(value)}>
+    <EditorChromeContext.Provider value={latestStore}>
       <Writing canInsert={can.writeArticle} blocks={blocks} />
     </EditorChromeContext.Provider>,
   );
@@ -200,17 +203,83 @@ describe('following a link', () => {
     vi.useFakeTimers();
     mount('view', linked);
     const [live, gone] = [...document.querySelectorAll('a.article-page-link')];
-    fireEvent.mouseOver(live!);
+    fireEvent.pointerOver(live!, { pointerType: 'mouse' });
     expect(screen.queryByRole('tooltip')).toBeNull();
     act(() => void vi.advanceTimersByTime(PAGE_LINK_CARD_DWELL_MS));
     const card = screen.getByRole('tooltip');
     expect(card.textContent).toContain('Rollbacks');
     expect(card.textContent).toContain('Undo a release.');
     expect(screen.getByRole('img', { name: 'Verified' })).toBeTruthy();
-    fireEvent.mouseOut(live!);
+    fireEvent.pointerOut(live!, { pointerType: 'mouse' });
     expect(screen.queryByRole('tooltip')).toBeNull();
-    fireEvent.mouseOver(gone!);
+    fireEvent.pointerOver(gone!, { pointerType: 'mouse' });
     act(() => void vi.advanceTimersByTime(PAGE_LINK_CARD_DWELL_MS));
     expect(screen.getByRole('tooltip').textContent).toBe('Deleted Page');
+  });
+
+  // Work Tracker 1573: on an iPad a tap's pointerover started the dwell, the tap opened the page, and the card came up
+  // over a link that was gone, with nothing left to close it.
+  it('never shows the card for a finger, whose tap just opens the page', () => {
+    vi.useFakeTimers();
+    const editor = mount('view', linked);
+    const live = document.querySelector('a.article-page-link')!;
+    fireEvent.pointerOver(live, { pointerType: 'touch' });
+    // iPad Safari's compatibility mouseover, which started the dwell before.
+    fireEvent.mouseOver(live);
+    act(() => void vi.advanceTimersByTime(PAGE_LINK_CARD_DWELL_MS * 2));
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    fireEvent.click(live);
+    expect(editor.setActiveId).toHaveBeenCalledWith('b');
+  });
+
+  it('a mouse that came just after a touch is the tap’s echo, not a hover', () => {
+    vi.useFakeTimers();
+    mount('view', linked);
+    const live = document.querySelector('a.article-page-link')!;
+    fireEvent.pointerUp(live, { pointerType: 'touch' });
+    fireEvent.pointerOver(live, { pointerType: 'mouse' });
+    act(() => void vi.advanceTimersByTime(PAGE_LINK_CARD_DWELL_MS));
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  const shown = () => {
+    const live = document.querySelector('a.article-page-link')!;
+    // Past the touch echo window an earlier test may have opened.
+    act(() => void vi.advanceTimersByTime(10_000));
+    fireEvent.pointerOver(live, { pointerType: 'mouse' });
+    act(() => void vi.advanceTimersByTime(PAGE_LINK_CARD_DWELL_MS));
+    expect(screen.getByRole('tooltip')).toBeTruthy();
+    return live;
+  };
+
+  it('closes on any press, so a press that opens the page leaves no card behind', () => {
+    vi.useFakeTimers();
+    mount('view', linked);
+    const live = shown();
+    fireEvent.pointerDown(live, { pointerType: 'mouse' });
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('closes on a scroll anywhere', () => {
+    vi.useFakeTimers();
+    mount('view', linked);
+    shown();
+    fireEvent.scroll(window);
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('closes when the page changes, and a dwell that ends after its link went shows nothing', () => {
+    vi.useFakeTimers();
+    mount('view', linked);
+    const store = latestStore!;
+    shown();
+    act(() => store.set({ ...store.get(), activeId: 'b' }));
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    // The pointer rests on a link, which goes before the dwell ends.
+    const live = document.querySelector('a.article-page-link')!;
+    fireEvent.pointerOver(live, { pointerType: 'mouse' });
+    act(() => view!.dispatch(view!.state.tr.delete(0, view!.state.doc.content.size)));
+    act(() => void vi.advanceTimersByTime(PAGE_LINK_CARD_DWELL_MS));
+    expect(screen.queryByRole('tooltip')).toBeNull();
   });
 });
