@@ -13,8 +13,8 @@ import {
   tierRoles,
   type TierRole,
 } from './graph-tiers-roles';
-import { arrangeTiers } from './graph-tiers-arrange';
-import { orderTiers, type Row } from './graph-tiers-order';
+import { ARRANGE_MAX_TRIES, arrangements, keepBest } from './graph-tiers-arrange';
+import { orderTiers, ROW_MAX, type Row } from './graph-tiers-order';
 import { placer } from './graph-tiers-place';
 import type { Element } from './index';
 
@@ -22,6 +22,9 @@ import type { Element } from './index';
 export const TIERS_MAX_NODES = 80;
 // Joins the groups of a node's path.
 export const PATH_SEP = '/';
+// The fewest services that are also tried in two rows, and the largest graph that tries them (past it, one way only).
+const SPLIT_MIN = 6;
+const SPLIT_MAX_NODES = 32;
 
 /**
  * The graph in tiers, or null when it is not a system diagram the tiers suit (too few services and pieces of
@@ -110,8 +113,19 @@ export function tierOptions(
     .map((k) => ({ ids: graph.nodes.map((n) => n.id).filter((id) => rowKey.get(id) === k) }))
     .filter((r) => r.ids.length > 0);
 
-  // 2. Order within rows (graph-tiers-order.ts).
-  orderTiers(rows, { edges, groupOf, roles, owners, rowKey });
+  // 2. Order within rows (graph-tiers-order.ts): the services in one row up to ROW_MAX, and in two as well where there
+  // are SPLIT_MIN or more (two rows of four fit a screen far better than one row of eight).
+  const ctx = { edges, groupOf, roles, owners, rowKey };
+  const services = rows.find((r) => rowKey.get(r.ids[0]!) === 'service')?.ids.length ?? 0;
+  const split = services >= SPLIT_MIN && graph.nodes.length <= SPLIT_MAX_NODES;
+  const rowMaxes = [ROW_MAX, ...(split ? [Math.ceil(services / 2)] : [])].filter(
+    (m, i, all) => all.indexOf(m) === i,
+  );
+  const orders = rowMaxes.map((rowMax) => {
+    const copy = rows.map((r) => ({ ids: [...r.ids] }));
+    orderTiers(copy, ctx, rowMax);
+    return copy;
+  });
   const neighbours = new Map<string, string[]>(graph.nodes.map((n) => [n.id, []]));
   for (const e of edges) {
     if (e.from === e.to) continue;
@@ -122,5 +136,8 @@ export function tierOptions(
   // 3. Place (graph-tiers-place.ts), choosing how the rows below the services stand (graph-tiers-arrange.ts).
   const laid = graphToElements({ nodes: graph.nodes, edges }, makeEdgeId, look);
   const place = placer(laid, { axis, look, groupOf, roles, owners, neighbours, clusters });
-  return arrangeTiers(rows, place, rowKey, groupOf, neighbours, keep);
+  // The tries shared between the orders, so trying the services in two rows costs no more.
+  const tries = Math.floor(ARRANGE_MAX_TRIES / orders.length);
+  const kept = orders.flatMap((o) => arrangements(o, place, rowKey, groupOf, neighbours, tries));
+  return keepBest(kept, keep).map((k) => k.els);
 }

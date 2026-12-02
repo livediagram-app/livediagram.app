@@ -27,6 +27,18 @@ export function arrangeTiers(
   neighbours: ReadonlyMap<string, readonly string[]>,
   keep = 1,
 ): Element[][] {
+  return keepBest(arrangements(rows, place, rowKey, groupOf, neighbours), keep).map((k) => k.els);
+}
+
+/** Every distinct arrangement tried, placed and scored straight (layoutScore), as `arrangeTiers` chooses among them. */
+export function arrangements(
+  rows: readonly Row[],
+  place: (rows: readonly Row[]) => Element[],
+  rowKey: ReadonlyMap<string, string>,
+  groupOf: ReadonlyMap<string, string>,
+  neighbours: ReadonlyMap<string, readonly string[]>,
+  maxTries = ARRANGE_MAX_TRIES,
+): Kept[] {
   // A row may move when it is shared infrastructure or outside systems, or stores all framed in groups (a row of
   // ungrouped stores stays beneath its owners).
   const movable = (r: Row) => {
@@ -44,7 +56,7 @@ export function arrangeTiers(
   let tries = 0;
   const kept: Kept[] = [{ els: bestEls, score: bestScore, side: false }];
   const consider = (cand: Row[]) => {
-    if (tries++ >= ARRANGE_MAX_TRIES) return;
+    if (tries++ >= maxTries) return;
     const els = place(cand);
     const s = layoutScore(els);
     if (s > bestScore) [best, bestEls, bestScore] = [cand, els, s];
@@ -65,7 +77,7 @@ export function arrangeTiers(
   if (sided.some((r) => r.side)) consider(sided);
 
   // Neighbours swap: two of one group, or two in none, so a group stays whole.
-  for (let pass = 0; pass < SWAP_PASSES && tries < ARRANGE_MAX_TRIES; pass++) {
+  for (let pass = 0; pass < SWAP_PASSES && tries < maxTries; pass++) {
     let moved = false;
     for (let ri = 0; ri < best.length; ri++) {
       for (let i = 0; i + 1 < best[ri]!.ids.length; i++) {
@@ -83,10 +95,10 @@ export function arrangeTiers(
     }
     if (!moved) break;
   }
-  return keepBest(kept, keep).map((k) => k.els);
+  return kept;
 }
 
-type Kept = { els: Element[]; score: number; side: boolean };
+export type Kept = { els: Element[]; score: number; side: boolean };
 
 // The `keep` best, best first, the best of the other kind (outside systems at the foot, or beside) always among them
 // when `keep` allows: counted straight the two kinds score far apart, and only drawn does one win.

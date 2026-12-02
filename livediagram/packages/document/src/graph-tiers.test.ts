@@ -10,6 +10,7 @@ import { layoutGraph, type GraphInput } from './graph-input';
 import { layoutTiers, TIERS_MAX_NODES } from './graph-tiers';
 import { inlineQueues } from './graph-tiers-arrange';
 import { flowOrder, ROW_MAX, splitWideRows, type Row } from './graph-tiers-order';
+import { sharedDepth } from './graph-tiers-place';
 import { isSystemDiagram, storeOwners, tierRoles } from './graph-tiers-roles';
 import { isBoxed, type BoxedElement, type Element } from './index';
 
@@ -217,6 +218,36 @@ describe('row order', () => {
       ]),
     );
     expect(rows.map((r) => r.ids)).toEqual([svc.slice(0, 5), ['d0'], svc.slice(5), ['d9']]);
+  });
+
+  it("keeps a group's split services rows together, their stores after them all", () => {
+    const svc = Array.from({ length: 8 }, (_, i) => `s${i}`);
+    const rowKey = new Map<string, string>([
+      ...svc.map((s) => [s, 'service'] as const),
+      ['d0', 'service:store'],
+      ['d7', 'service:store'],
+    ]);
+    const rows: Row[] = [{ ids: [...svc] }, { ids: ['d0', 'd7'] }];
+    const owners = new Map([
+      ['d0', ['s0']],
+      ['d7', ['s7']],
+    ]);
+    splitWideRows(rows, rowKey, owners, 4, new Map(svc.map((s) => [s, 'g'] as const)));
+    expect(rows.map((r) => r.ids)).toEqual([svc.slice(0, 4), svc.slice(4), ['d0', 'd7']]);
+  });
+});
+
+describe('sharedDepth', () => {
+  it('counts the groups every path shares from the outside in', () => {
+    expect(sharedDepth([['a', 'b'], ['a', 'c'], ['a']])).toBe(1);
+    expect(
+      sharedDepth([
+        ['a', 'b'],
+        ['a', 'b'],
+      ]),
+    ).toBe(2);
+    expect(sharedDepth([['a'], ['b']])).toBe(0);
+    expect(sharedDepth([])).toBe(0);
   });
 });
 

@@ -20,8 +20,8 @@ export type TierContext = {
   rowKey: ReadonlyMap<string, string>;
 };
 
-/** Orders `rows` in place, and splits a services row past ROW_MAX into several. */
-export function orderTiers(rows: Row[], ctx: TierContext): void {
+/** Orders `rows` in place, and splits a services row past `rowMax` (ROW_MAX) into several. */
+export function orderTiers(rows: Row[], ctx: TierContext, rowMax = ROW_MAX): void {
   const { edges, groupOf, roles, owners } = ctx;
   const neighbours = new Map<string, string[]>();
   for (const r of rows) for (const id of r.ids) neighbours.set(id, []);
@@ -98,7 +98,7 @@ export function orderTiers(rows: Row[], ctx: TierContext): void {
   for (let s = 0; s < SWEEPS; s++) sweep();
   // A services row past ROW_MAX opens a second (with its own stores beneath) once ordered, then settles once more.
   const count = rows.length;
-  splitWideRows(rows, ctx.rowKey, owners);
+  splitWideRows(rows, ctx.rowKey, owners, rowMax, groupOf);
   if (rows.length !== count) {
     reindex();
     sweep();
@@ -136,17 +136,20 @@ export function flowOrder(
   return out;
 }
 
-// A services row longer than ROW_MAX splits into rows of at most that many, in their order, each followed by a row of
-// the stores its services own (a store whose owner is in no services row goes with the last). Split in place.
+// A services row longer than `rowMax` splits into rows of at most that many, in their order, each followed by a row of
+// the stores its services own (a store whose owner is in no services row goes with the last). Services in a group
+// stay together in its frame: their rows stand one after another and the stores row follows them all. Split in place.
 export function splitWideRows(
   rows: Row[],
   rowKey: ReadonlyMap<string, string>,
   owners: ReadonlyMap<string, string[]>,
+  rowMax = ROW_MAX,
+  groupOf: ReadonlyMap<string, string> = new Map(),
 ): void {
   const at = rows.findIndex((r) => rowKey.get(r.ids[0]!) === 'service');
-  if (at === -1 || rows[at]!.ids.length <= ROW_MAX) return;
+  if (at === -1 || rows[at]!.ids.length <= rowMax) return;
   const services = rows[at]!.ids;
-  const parts = Math.ceil(services.length / ROW_MAX);
+  const parts = Math.ceil(services.length / rowMax);
   const size = Math.ceil(services.length / parts);
   const chunks = Array.from({ length: parts }, (_, i) => services.slice(i * size, (i + 1) * size));
   const next = rows[at + 1];
@@ -157,9 +160,12 @@ export function splitWideRows(
       const c = chunkOf.get(owners.get(id)?.[0] ?? '');
       return c === undefined ? i === chunks.length - 1 : c === i;
     });
-  const replaced: Row[] = chunks.flatMap((chunk, i) => {
-    const stores = storesOf(i);
-    return [{ ids: chunk }, ...(stores.length ? [{ ids: stores }] : [])];
-  });
+  const grouped = services.some((id) => groupOf.has(id));
+  const replaced: Row[] = grouped
+    ? [...chunks.map((ids) => ({ ids })), ...(storeRow ? [{ ids: storeRow.ids }] : [])]
+    : chunks.flatMap((chunk, i) => {
+        const stores = storesOf(i);
+        return [{ ids: chunk }, ...(stores.length ? [{ ids: stores }] : [])];
+      });
   rows.splice(at, storeRow ? 2 : 1, ...replaced);
 }
