@@ -6,6 +6,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { HoverCard } from '@liveworkspace/ui';
 import { CLUSTER_CONTROL_REST } from '@liveworkspace/workbench/components/canvas/cluster-strip';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { MODEL_PALETTE } from '@livedesign/model-engine';
 import {
   estimatePrint,
@@ -66,6 +67,7 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
       }),
     [prefs.currency],
   );
+  const phone = useIsMobileViewport();
   if (!builder) return null;
   const short = estimate
     ? `${formatDuration(estimate.minutes)} · ${grams(estimate.grams)}`
@@ -105,7 +107,8 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
           }`}
         >
           {ModelGlyphs.estimate()}
-          <span aria-hidden>{short}</span>
+          {/* A phone's cluster has room for one row: the time alone there, the grams in the sheet. */}
+          <span aria-hidden>{phone && estimate ? formatDuration(estimate.minutes) : short}</span>
         </button>
       </HoverCard>
       {open ? (

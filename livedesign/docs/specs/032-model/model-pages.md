@@ -172,7 +172,8 @@ export, "Exports" below) stand in a card of their own in the top-right corner's 
 row). A Participant or a Viewer has Export alone there.
 
 When the strip has no room for every tool even as glyphs, Snap loses its name first, then the categories past the
-second fold into **More**. On a phone the tools are a row along the bottom of the screen: one **Add** menu holding
+second fold into **More**. On a phone the palette strip keeps only its search (none of the board's categories), and the tools are a row along the
+bottom of the screen: one **Add** menu holding
 every category under its heading, Snap, Import, Export, and a **Part** button at its end that opens the Part panel as a
 bottom sheet.
 
@@ -276,7 +277,7 @@ Participant or Viewer sees the panel's values read-only.
 ## The print estimate
 
 Beside **View** in the bottom-right cluster, a stopwatch button reads about how long the model prints and the filament
-it takes (`1 h 09 min · 14 g`), worked out again a beat after each change (`useDeferredValue`, never in a drag's way).
+it takes (`1 h 09 min · 14 g`; on a phone the time alone, so the cluster stays one row under the tools row), worked out again a beat after each change (`useDeferredValue`, never in a drag's way).
 It is for everyone who can see the model, Viewers too: reading it changes nothing. Pressing it opens a panel above it:
 
 - The time, the total filament and its cost.
