@@ -20,15 +20,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Button } from '@liveworkspace/ui';
-import {
-  addedCounts,
-  addedWidgetOf,
-  folderWidgetId,
-  knowledgeWidgetId,
-  type HomeAddedKind,
-  type HomeLayout,
-  type HomeWidgetId,
-} from '@liveworkspace/index-client';
+import { addedWidgetOf, type HomeLayout, type HomeWidgetId } from '@liveworkspace/index-client';
 import type { ShownItem } from '../../data/overlay';
 import { useItemList } from '../../data/useItemList';
 import { homeOpenedLoader } from '../../data/viewLists';
@@ -39,17 +31,15 @@ import { EmptyPane } from '../EmptyPane';
 import { HomeFailed } from '../HomeSection';
 import { useHomeNew } from '../HomeNew';
 import { useThisBrowserItems } from '../ThisBrowser';
-import type { AddOffer, AddStep } from './AddWidgetDialog';
+import type { AddStep } from './AddWidgetDialog';
 import {
   activityOf,
-  addWidget,
   crossWidget,
   HOME_BEFORE_MAX,
   homeDashboard,
   moveWidget,
   placeOf,
   removeWidget,
-  replaceWidget,
   stepWidget,
 } from './dashboard';
 import { DashPanel } from './DashPanel';
@@ -81,9 +71,7 @@ const LiveNowWidget = lazy(() => loadLiveNow().then((m) => ({ default: m.LiveNow
 const MostUsedWidget = lazy(() => loadMostUsed().then((m) => ({ default: m.MostUsedWidget })));
 const WidgetEditBar = lazy(() => loadEditBar().then((m) => ({ default: m.WidgetEditBar })));
 // The widgets a person adds, and Add Widget, are fetched only when one is on Home or the dialog opens.
-const MyCardsWidget = lazy(() => import('./MyCardsWidget'));
-const FolderWidget = lazy(() => import('./FolderWidget'));
-const AskKnowledgeWidget = lazy(() => import('./AskKnowledgeWidget'));
+const AddedWidget = lazy(() => import('./AddedWidget'));
 const AddWidgetDialog = lazy(() =>
   import('./AddWidgetDialog').then((m) => ({ default: m.AddWidgetDialog })),
 );
@@ -368,40 +356,6 @@ export function HomeDashboard() {
     replace: HomeWidgetId | null;
     current: string | null;
   } | null>(null);
-  const offers = useMemo<AddOffer[]>(() => {
-    const counts = addedCounts(layoutState.layout);
-    const kinds: HomeAddedKind[] = [
-      ...(can.cards ? (['cards'] as const) : []),
-      'folder',
-      ...(can.knowledge ? (['knowledge'] as const) : []),
-    ];
-    return kinds.map((kind) => ({ kind, count: counts[kind] }));
-  }, [layoutState.layout, can]);
-  const onAdd = (kind: HomeAddedKind, target: string | null) => {
-    const to: HomeWidgetId =
-      kind === 'cards'
-        ? 'cards'
-        : kind === 'folder'
-          ? folderWidgetId(target!)
-          : knowledgeWidgetId(target!);
-    const from = adding?.replace ?? null;
-    setAdding(null);
-    if (from) {
-      layoutState.update((l) => replaceWidget(l, from, to));
-      return;
-    }
-    if (placeOf(layoutState.layout, to)) {
-      setAnnounce(`${widgetName(to, folderName)} is on Home already.`);
-      return;
-    }
-    // At the top of the side column; the main column's when the side column is hidden (emptied).
-    const toMain = layout.side.length === 0 && layout.main.length > 0 && !editing;
-    layoutState.update((l) => addWidget(l, to, toMain));
-    setArrived(to);
-    setAnnounce(
-      `${widgetName(to, folderName)} added to the top of the ${toMain ? 'main' : 'side'} column.`,
-    );
-  };
   const removeAdded = (id: HomeWidgetId) => {
     layoutState.update((l) => removeWidget(l, id));
     setAnnounce(`${nameOf(id)} removed.`);
@@ -447,26 +401,17 @@ export function HomeDashboard() {
     let body: ReactNode;
     if (added) {
       const fallback = <WidgetSkeleton id={id.replace(':', '-')} title={nameOf(id)} />;
-      const shared = { look, editBar, steady, className: `h-full ${ring}` };
       body = (
         <Suspense fallback={fallback}>
-          {added.kind === 'cards' ? (
-            <MyCardsWidget {...shared} />
-          ) : added.kind === 'folder' ? (
-            <FolderWidget
-              {...shared}
-              folderId={added.target!}
-              onChange={() => setAdding({ start: 'folder', replace: id, current: added.target })}
-              onRemove={() => removeAdded(id)}
-            />
-          ) : (
-            <AskKnowledgeWidget
-              {...shared}
-              kbId={added.target!}
-              onChange={() => setAdding({ start: 'knowledge', replace: id, current: added.target })}
-              onRemove={() => removeAdded(id)}
-            />
-          )}
+          <AddedWidget
+            id={id}
+            look={look}
+            editBar={editBar}
+            steady={steady}
+            className={`h-full ${ring}`}
+            onChange={(start, current) => setAdding({ start, replace: id, current })}
+            onRemove={() => removeAdded(id)}
+          />
         </Suspense>
       );
     } else if (id === 'recent')
@@ -664,8 +609,17 @@ export function HomeDashboard() {
               <AddWidgetDialog
                 start={adding.start}
                 current={adding.current}
-                offers={offers}
-                onAdd={onAdd}
+                layout={layoutState.layout}
+                can={can}
+                replace={adding.replace}
+                toMain={layout.side.length === 0 && layout.main.length > 0 && !editing}
+                update={layoutState.update}
+                name={(id) => widgetName(id, folderName)}
+                onAdded={(id, said) => {
+                  setAdding(null);
+                  if (id) setArrived(id);
+                  setAnnounce(said);
+                }}
                 onClose={() => setAdding(null)}
               />
             </Suspense>

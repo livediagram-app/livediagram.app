@@ -204,7 +204,7 @@ glyph-per-module split (#1525) saved 2.8 KiB. `/explorer` is below its baseline 
 panels moved out of its first load. The page's HTML (51.7 KiB gzipped on `/`) is not part of this budget.
 
 The site's `build` ends with `scripts/first-load-budget.ts` (`lib/first-load/budget.ts`): it sums the same numbers
-from `out/` and fails the build when `/` passes 212 KiB or `/explorer` 382 KiB. `app/first-load-lazy.test.ts` keeps
+from `out/` and fails the build when `/` passes 212 KiB or `/explorer` 384 KiB. `app/first-load-lazy.test.ts` keeps
 the error files' imports light and the check in the build.
 
 **The root error boundary reads light or dark off the page it replaces (2026-11-14, Work Tracker 772).**
@@ -258,6 +258,14 @@ own chunk. Measured from production builds on main at #2131: 387,795 bytes (378.
 provider gives 379.6 KiB, so 1.4 KiB is the provider and 0.9 KiB the menu's lazy Pro parts and the Library's Pro
 reads. Moving the Library's parsing into its panes was tried and cost 0.8 KiB more (a shared chunk). The budget is
 382 KiB; the next addition to the Explorer's first load needs its own saving.
+
+**Add Widget raises `/explorer` to 384 KiB (2026-12-02, Explorer Home "Widgets you add").** Home's three added
+widgets (My Cards, Folder, Ask Knowledge) are one lazy chunk and the Add Widget dialog another, holding the add and
+change logic; what stays eager is the layout's new ids and their checks (`packages/index-client/src/home-dash.ts`),
+the widgets' names and the Add Widget button. Measured from production builds: main at #2421 380.8 KiB in 23 scripts,
+then 382.3 KiB in 24. Most of the 1.5 KiB is the bundler splitting existing shared code into one more script, not
+new code: the first cut, with each widget its own chunk and the dialog's logic eager, measured 382.5 KiB. The budget
+is 384 KiB.
 
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,

@@ -10,7 +10,16 @@ import { Button } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { addWidgetHeroArt } from '@liveworkspace/ui/dialog-hero-art/add-widget';
 import { defaultFoldersHeroArt } from '@liveworkspace/ui/dialog-hero-art/default-folders';
-import { HOME_ADDED_MAX, type HomeAddedKind, type Item } from '@liveworkspace/index-client';
+import {
+  addedCounts,
+  folderWidgetId,
+  HOME_ADDED_MAX,
+  knowledgeWidgetId,
+  type HomeAddedKind,
+  type HomeLayout,
+  type HomeWidgetId,
+  type Item,
+} from '@liveworkspace/index-client';
 import {
   PlacementBrowser,
   parsePlacement,
@@ -21,6 +30,7 @@ import {
 import { Dialog, DialogFooter } from '../../ui/Dialog';
 import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { useExplorer } from '../context';
+import { addWidget, placeOf, replaceWidget } from './dashboard';
 import { DashArt, DashEmpty } from './DashEmpty';
 
 export type AddStep = 'choose' | 'folder' | 'knowledge';
@@ -49,21 +59,68 @@ export function knowledgebasesInOrder(items: readonly Item[]): Item[] {
     );
 }
 
+/** What Add Widget offers on this page, with how many of each the layout holds already. */
+export function addOffers(
+  layout: HomeLayout,
+  can: { cards: boolean; knowledge: boolean },
+): AddOffer[] {
+  const counts = addedCounts(layout);
+  const kinds: HomeAddedKind[] = [
+    ...(can.cards ? (['cards'] as const) : []),
+    'folder',
+    ...(can.knowledge ? (['knowledge'] as const) : []),
+  ];
+  return kinds.map((kind) => ({ kind, count: counts[kind] }));
+}
+
 export function AddWidgetDialog({
   start,
-  offers,
+  layout,
+  can,
   current = null,
-  onAdd,
+  replace,
+  toMain,
+  update,
+  name,
+  onAdded,
   onClose,
 }: {
   start: AddStep;
-  offers: readonly AddOffer[];
+  /** The layout as it stands (the draft while editing): what is added already. */
+  layout: HomeLayout;
+  /** Which added kinds this page can show. */
+  can: { cards: boolean; knowledge: boolean };
   /** The folder or knowledgebase a Change opens on. */
   current?: string | null;
-  /** The kind chosen, with its folder or knowledgebase. */
-  onAdd: (kind: HomeAddedKind, target: string | null) => void;
+  /** The widget a Change swaps out, in its place; null to add one. */
+  replace: HomeWidgetId | null;
+  /** Whether a new widget goes to the top of the main column (the side column is hidden). */
+  toMain: boolean;
+  /** Changes the layout (the draft while editing, else saved at once). */
+  update: (fn: (layout: HomeLayout) => HomeLayout) => void;
+  /** A widget's name, for what is announced. */
+  name: (id: HomeWidgetId) => string;
+  /** Done: the widget that arrived (null when none did) and what to announce. */
+  onAdded: (arrived: HomeWidgetId | null, said: string) => void;
   onClose: () => void;
 }) {
+  const offers = useMemo(() => addOffers(layout, can), [layout, can]);
+  const onAdd = (kind: HomeAddedKind, target: string | null) => {
+    const to: HomeWidgetId =
+      kind === 'cards'
+        ? 'cards'
+        : kind === 'folder'
+          ? folderWidgetId(target!)
+          : knowledgeWidgetId(target!);
+    if (replace) {
+      update((l) => replaceWidget(l, replace, to));
+      onAdded(null, `${name(to)} shown instead.`);
+    } else if (placeOf(layout, to)) onAdded(null, `${name(to)} is on Home already.`);
+    else {
+      update((l) => addWidget(l, to, toMain));
+      onAdded(to, `${name(to)} added to the top of the ${toMain ? 'main' : 'side'} column.`);
+    }
+  };
   const [step, setStep] = useState<AddStep>(start);
   const titleId = useId();
   const changing = start !== 'choose';
