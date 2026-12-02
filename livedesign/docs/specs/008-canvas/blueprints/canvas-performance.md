@@ -218,7 +218,7 @@ queryElementGrid(grid, arrowBounds))`. `arrowViewPropsEqual` compares `frame` wi
   offset, the zoom and `<main>`'s size, and hands it to `CanvasGuideOverlay`, `CanvasDrawPreview`
   and `TimelineLanesOverlay`; a move's frames keep it, so alignment guides read no layout.
 - livediagram's Quick Style panel placement re-runs on `transitionend` only from the panel or an obstacle; livedesign's
-  Quick Style bar sits in the page's title-bar row and measures nothing but its own width.
+  Quick Style sidebar measures only the bottom-left corner stack's height (a `ResizeObserver`), never the canvas.
 
 ### The Map draws settled elements
 

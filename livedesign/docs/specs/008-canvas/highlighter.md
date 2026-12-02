@@ -38,15 +38,15 @@ Both renderers (the canvas `FreehandSvg` and the headless `svgFreehandShape` use
 
 ## Settings: the Quick Style bar
 
-The highlighter's settings live in the [Quick Style bar](quick-style-panel.md), as a marker's do ([Drawing tools](../023-draw-mode/drawing-tools.md)): two buttons, **Highlighter** (its colour, the button a chip of the colour in force) and **Thickness** (its width, the button a line of the width in force), each opening its row in a popover. Two rows:
+The highlighter's settings live in the [Quick Style bar](quick-style-panel.md), as a marker's do ([Drawing tools](../023-draw-mode/drawing-tools.md)): two rows, **Highlighter colour** and **Highlighter width**, inline in the desktop sidebar (on a phone, the Appearance rows **Highlighter**, its icon a chip of the colour in force, and **Thickness**, its icon a line of the width in force, each opening its row in a sheet). Two rows:
 
 - **Highlighter colour**: five marker swatches, **Yellow** (`#fde047`, the default), **Green** (`#86efac`), **Pink** (`#f9a8d4`), **Blue** (`#93c5fd`), **Orange** (`#fdba74`). Fixed hexes, not theme colours: a highlight that changed colour with the theme would stop reading as one. The row ends with **More colours**, opening the [colour picker](../004-interface-design/colour-picker.md) with the soft standard colours, Custom colours and **Add a custom colour** (four coloured dots).
 - **Highlighter width**: **Thin** (8 px), **Medium** (14 px, the default), **Bold** (22 px), each drawn as a preview of its band.
 
 What the rows style, in the order the bar looks:
 
-1. **Selected highlights.** With one or more unlocked highlight strokes selected, the rows restyle them (`strokeColor`, `penWidth`; Medium clears `penWidth`), one undo step per choice. A choice is marked only when every selected highlight shares it. In a mixed selection its buttons sit before the buttons for everything else and touch only the highlights; nothing else is counted. A stroke whose colour or width matches no option (recoloured from the context menu, imported) marks none.
-2. **The armed tile, nothing selected.** Picking the tile clears the selection, so the bar shows the buttons for the **next stroke**, on the page you are on, its popovers naming it (**In hand: Highlighter**): the highlighter's current colour and width, which every stroke then lands in. This is the only way to set them before drawing.
+1. **Selected highlights.** With one or more unlocked highlight strokes selected, the rows restyle them (`strokeColor`, `penWidth`; Medium clears `penWidth`), one undo step per choice. A choice is marked only when every selected highlight shares it. In a mixed selection its rows sit before the rows for everything else and touch only the highlights; nothing else is counted. A stroke whose colour or width matches no option (recoloured from the context menu, imported) marks none.
+2. **The armed tile, nothing selected.** Picking the tile clears the selection, so the bar shows the rows for the **next stroke**, naming it (**In hand: Highlighter**): the highlighter's current colour and width, which every stroke then lands in. This is the only way to set them before drawing.
 
 The current colour and width are **session-local editor state**, not a persisted preference: the highlighter resets to Yellow / Medium on a fresh load, like a real pen cup. Restyling a selected highlight does not change them; only choosing with the tile armed does. Nothing here is stored except on the strokes themselves.
 
