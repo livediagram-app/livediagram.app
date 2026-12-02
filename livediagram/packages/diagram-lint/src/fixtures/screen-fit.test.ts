@@ -191,8 +191,11 @@ describe('screen fit', () => {
     expect(zoom).toBeGreaterThanOrEqual(0.55);
   });
 
+  // Run 13's fixes (2026-12-02): a line with both ends across the flow bends square instead of drawing a diagonal that
+  // crossed nothing, and a labelled line's gap opens to its plate. food-delivery's 2-crossing tiers then crossed 3
+  // and lost to the 0-crossing ones: 2 crossings at 63% to 0 at 55%.
   it.each([
-    ['food-delivery', 3, 0.6],
+    ['food-delivery', 0, 0.54],
     ['ride-sharing', 10, 0.45],
   ] as const)('draws %s with at most %i crossings, opening at %d or more', (name, cap, least) => {
     const { zoom, crossings } = measure(name);
@@ -229,7 +232,8 @@ describe('screen fit', () => {
 
   it.each([
     ['food-delivery-run', 12, 0.5],
-    ['ride-sharing-run', 4, 0.5],
+    // Its gaps opened for "ETAs" and "training", a 0-crossing tiers option drew and won: 3 crossings at 54% to 0 at 46%.
+    ['ride-sharing-run', 0, 0.45],
     ['onboarding-run', 3, 0.5],
     ['login-run', 0, 0.45],
     // The groups Inputs, Matching Service and Outputs stacked into rows, the long Matching chain folded inside its

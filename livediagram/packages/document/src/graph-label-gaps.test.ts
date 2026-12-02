@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import containers from './fixtures/c4-containers-run18-r4.json';
+import aws from './fixtures/aws-vpc-run13.json';
 import { openLabelGaps } from './graph-label-gaps';
-import { arrowLabelPass, isBoxed, layoutGraph, type Element, type GraphInput } from './index';
+import {
+  arrowLabelPass,
+  arrowRoutePoints,
+  isBoxed,
+  layoutGraph,
+  type Element,
+  type GraphInput,
+} from './index';
 
 // docs/specs/015-api/mcp-server.md §4.7 "Labels stay off boxes": run 18's Containers tab, where "Makes API calls to ·
 // JSON/HTTPS" between Mobile App and API Application was set across Mobile App's description.
@@ -41,6 +49,54 @@ describe('openLabelGaps', () => {
         a.label,
       ).toEqual([]);
     }
+  });
+
+  // Run 13: "consume" from the queue's top to the worker's bottom drew as a diagonal, and "sync replication" sat
+  // squeezed between the two RDS boxes.
+  it('routes every angled line square and sets no label on a box in the AWS run', () => {
+    const els = layoutGraph(aws as GraphInput);
+    const boxes = els
+      .filter(isBoxed)
+      .filter((b) => !(b.type === 'shape' && (b.shape === 'frame' || b.shape === 'boundary')));
+    const pass = arrowLabelPass(els);
+    for (const a of els) {
+      if (a.type !== 'arrow') continue;
+      const pts = arrowRoutePoints(a, els);
+      if (a.arrowStyle === 'angled')
+        for (let i = 1; i < pts.length; i++)
+          expect(
+            Math.min(Math.abs(pts[i]!.x - pts[i - 1]!.x), Math.abs(pts[i]!.y - pts[i - 1]!.y)),
+            a.label,
+          ).toBeLessThan(1);
+      const l = pass.layouts.get(a.id);
+      if (!l) continue;
+      const r = { x: l.center.x - l.width / 2, y: l.center.y - l.height / 2 };
+      const hits = boxes.filter(
+        (b) =>
+          b.x < r.x + l.width &&
+          r.x < b.x + b.width &&
+          b.y < r.y + l.height &&
+          r.y < b.y + b.height,
+      );
+      expect(
+        hits.map((b) => b.id),
+        a.label,
+      ).toEqual([]);
+    }
+  });
+
+  it('opens a shallow gap between stacked boxes by what the plate lacks', () => {
+    const down = (id: string, from: string, to: string) =>
+      ({
+        ...line(id, from, to, 'sync replication'),
+        from: { kind: 'pinned', elementId: from, anchor: 's' },
+        to: { kind: 'pinned', elementId: to, anchor: 'n' },
+      }) as Element;
+    const els = [sq('p', 0, 0), sq('q', 0, 70), sq('r', 0, 300), down('l', 'p', 'q')];
+    const out = openLabelGaps(els);
+    const by = (out[1] as Element & { y: number }).y - 70;
+    expect(by).toBe(19 + 16 - 10);
+    expect((out[2] as Element & { y: number }).y).toBe(300 + by);
   });
 
   it('opens a narrow gap by what the label lacks, moving what is right and growing what spans it', () => {
