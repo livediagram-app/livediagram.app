@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MODEL_MAX_PARTS, surfaceOf, type Model, type Part } from './model';
+import { MODEL_MAX_PARTS, plateOf, surfaceOf, type Model, type Part } from './model';
 import { applyModelOps, diffModel, parseModelOps } from './ops';
 import { parseModel, parsePart } from './parse';
 import {
@@ -158,7 +158,12 @@ describe('edits', () => {
     expect(mid.parts[0]!.at[0]).toBe(40);
     const top = alignParts(three, ['a', 'b'], 2, 'max');
     expect(top.parts[0]!.at[2]).toBe(5);
-    expect(alignParts(three, ['a'], 0, 'min')).toBe(three);
+    // One part alone lines up with the plate: its left edge, its middle, its bottom.
+    const half = plateOf(three).width / 2;
+    const one = alignParts(three, ['a'], 0, 'min');
+    expect(partBounds(one.parts[0]!).min[0]).toBeCloseTo(-half);
+    expect(alignParts(three, ['a'], 0, 'mid').parts[0]!.at[0]).toBeCloseTo(0);
+    expect(alignParts(three, ['a'], 2, 'max')).toBe(three);
   });
 
   it("mirrors through the selection's centre, reflecting outlines and flipping text", () => {

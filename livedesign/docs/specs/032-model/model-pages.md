@@ -148,17 +148,18 @@ What acts on the selected parts floats over them, as the canvas's selection tool
 (`ModelSelectionToolbar`), above the selection and its handles (under them when there is no room above), following
 the camera, and gone while a part is dragged or turned, and for anyone who may not edit:
 
-Left to right: **Duplicate** (a glyph alone), a divider, **Move**, **Turn** and **Size** (the handles on the
+Left to right: **Duplicate** and **Group** or **Ungroup** (glyphs alone), a divider, **Move**, **Turn** and **Size** (the handles on the
 selection, W, E, R), a divider, the tools named in a short word beside their glyphs, a
 divider, **Delete** (a glyph alone).
 
 - **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right).
+- **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
 - **Hole**, or **Solid** for holes: beside a block-with-a-hole glyph, its tooltip saying what
   it does ("cuts its shape out of the solids you group it with"); H toggles. The Part panel's Kind says the same under
   its Solid and Hole.
-- **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
 - **Mirror** (M, then the axis), **Align** (L: left,
-  centre, right on X; front, centre, back on Y; bottom, middle, top on Z, against the selection's bounds),
+  centre, right on X; front, centre, back on Y; bottom, middle, top on Z, against the selection's bounds; one part or group alone lines up with the plate instead,
+  its edges and middle on X and Y and only Bottom on Z, and the menu's first line says which),
   **Drop** (Drop to Plate, D), then **Delete** (Delete, Backspace).
 
 Arrow keys nudge the selection by the snap (1 mm while it is off), Shift by ten times; Cmd/Ctrl+Up and Down lift and

@@ -354,8 +354,16 @@ export function alignParts(
   boundsOf: BoundsOf = boxBounds,
 ): Model {
   const units = unitsOf(model, ids);
-  const all = unionBox(units.flat().map(boundsOf));
-  if (!all || units.length < 2) return model;
+  const own = unionBox(units.flat().map(boundsOf));
+  if (!own) return model;
+  // Several units line up against the selection's bounds; one alone, against the plate (its edges and middle on X
+  // and Y; on Z, its bottom on the plate, there being no plate top to meet).
+  let all = own;
+  if (units.length < 2) {
+    if (axis === 2 && at !== 'min') return model;
+    const p = plateOf(model);
+    all = { min: [-p.width / 2, -p.depth / 2, 0], max: [p.width / 2, p.depth / 2, 0] };
+  }
   const target =
     at === 'min'
       ? all.min[axis]

@@ -6,7 +6,55 @@ import { outlineFromPaths, type Outline } from '@livedesign/model-engine';
 
 export type MadeOutline = { outline: Outline; aspect: number };
 
-// The Symbols category's shapes (components/model/model-catalogue.tsx), drawn in a 100 x 100 box (y down).
+// A circle's path, for the drawn ones below (two arcs: an SVG arc cannot close on its own start).
+const ring = (x: number, y: number, r: number) =>
+  `M${x - r} ${y} A${r} ${r} 0 1 1 ${x + r} ${y} A${r} ${r} 0 1 1 ${x - r} ${y} Z`;
+const at = (r: number, a: number): string =>
+  `${(50 + r * Math.cos(a)).toFixed(2)} ${(50 + r * Math.sin(a)).toFixed(2)}`;
+// A sun: `n` pointed rays round a disc.
+function rays(n: number, outer: number, inner: number): string {
+  const pts = Array.from({ length: n * 2 }, (_, i) =>
+    at(i % 2 ? inner : outer, (i * Math.PI) / n - Math.PI / 2),
+  );
+  return `M${pts.join(' L')} Z`;
+}
+// Five round petals round a middle, all filled as one (nonzero, every circle wound the same way).
+function petals(): string {
+  const out = [ring(50, 50, 16)];
+  for (let i = 0; i < 5; i++) {
+    const a = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+    out.push(ring(50 + 28 * Math.cos(a), 50 + 28 * Math.sin(a), 19));
+  }
+  return out.join(' ');
+}
+// A paw print: four toes over a pad.
+function paw(): string {
+  return [
+    ring(22, 40, 11),
+    ring(40, 20, 12),
+    ring(60, 20, 12),
+    ring(78, 40, 11),
+    'M50 46 C70 46 84 70 76 84 C70 94 58 88 50 88 C42 88 30 94 24 84 C16 70 30 46 50 46 Z',
+  ].join(' ');
+}
+// A gear: `teeth` square teeth between `outer` and `inner`, round a `bore` (wound the other way, so it is open).
+function gear(teeth: number, outer: number, inner: number, bore: number): string {
+  const pts: string[] = [];
+  const step = (2 * Math.PI) / teeth;
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step;
+    pts.push(
+      at(inner, a),
+      at(outer, a + step * 0.1),
+      at(outer, a + step * 0.4),
+      at(inner, a + step * 0.5),
+    );
+  }
+  return `M${pts.join(' L')} Z M${50 - bore} 50 A${bore} ${bore} 0 1 0 ${50 + bore} 50 A${bore} ${bore} 0 1 0 ${50 - bore} 50 Z`;
+}
+
+// The Symbols category's shapes (components/model/model-catalogue.tsx), drawn in a 100 x 100 box (y down), the
+// generated ones (sun, flower, paw, gear) from the helpers above.
 export const MAKE_SHAPES = {
   star: 'M50 4 L61.8 35.6 L95.6 36.4 L69 57.4 L78.2 90 L50 71 L21.8 90 L31 57.4 L4.4 36.4 L38.2 35.6 Z',
   heart:
@@ -17,6 +65,28 @@ export const MAKE_SHAPES = {
   moon: 'M64 6 A46 46 0 1 0 94 72 A36 36 0 1 1 64 6 Z',
   bolt: 'M58 4 L16 56 H46 L38 96 L84 40 H54 Z',
   check: 'M6 54 L20 40 L40 60 L80 16 L94 30 L40 86 Z',
+  circle: 'M50 4 A46 46 0 1 1 49.99 4 Z',
+  triangle: 'M50 6 L96 90 L4 90 Z',
+  diamond: 'M50 4 L94 50 L50 96 L6 50 Z',
+  pentagon: 'M50 4 L95.6 37.2 L78.2 90.8 L21.8 90.8 L4.4 37.2 Z',
+  octagon: 'M31 4 H69 L96 31 V69 L69 96 H31 L4 69 V31 Z',
+  minus: 'M6 36 H94 V64 H6 Z',
+  cross: 'M20 6 L50 36 L80 6 L94 20 L64 50 L94 80 L80 94 L50 64 L20 94 L6 80 L36 50 L6 20 Z',
+  exclamation: 'M38 4 H62 L58 66 H42 Z M50 74 A11 11 0 1 1 49.99 74 Z',
+  'arrow-up': 'M50 4 L86 42 H62 V96 H38 V42 H14 Z',
+  'double-arrow': 'M4 50 L30 20 V38 H70 V20 L96 50 L70 80 V62 H30 V80 Z',
+  chevron: 'M22 6 L66 50 L22 94 L8 80 L38 50 L8 20 Z',
+  sun: rays(12, 48, 34),
+  cloud: 'M26 82 A21 21 0 0 1 22 40 A28 28 0 0 1 76 34 A24 24 0 0 1 78 82 Z',
+  drop: 'M50 4 C50 4 16 46 16 64 A34 34 0 0 0 84 64 C84 46 50 4 50 4 Z',
+  leaf: 'M8 92 C8 40 40 8 94 6 C92 60 60 92 8 92 Z',
+  flower: petals(),
+  paw: paw(),
+  house: 'M50 6 L94 44 H82 V94 H58 V66 H42 V94 H18 V44 H6 Z',
+  crown: 'M6 28 L28 54 L50 16 L72 54 L94 28 L84 86 H16 Z',
+  shield: 'M50 4 L90 18 V46 C90 72 72 88 50 96 C28 88 10 72 10 46 V18 Z',
+  note: 'M58 6 H86 V24 H68 V74 A17 14 0 1 1 58 62 Z',
+  gear: gear(10, 47, 38, 16),
 } as const;
 export type MakeShape = keyof typeof MAKE_SHAPES;
 

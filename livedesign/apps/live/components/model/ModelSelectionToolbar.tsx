@@ -98,6 +98,8 @@ export function ModelSelectionToolbar({
   const chosen = parts.filter((p) => set.has(p.id));
   const allHoles = chosen.length > 0 && chosen.every((p) => p.hole);
   const grouped = chosen.some((p) => p.group);
+  // One unit (a part, or one group) aligns to the plate; several, to each other.
+  const units = new Set(chosen.map((p) => p.group ?? p.id)).size;
   return (
     <div
       ref={bar}
@@ -109,11 +111,25 @@ export function ModelSelectionToolbar({
       className="pointer-events-auto absolute z-10 flex animate-fade-in items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-1 shadow-lg shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40"
       style={at ? { left: at.left, top: at.top } : { left: 0, top: 0, visibility: 'hidden' }}
     >
-      {/* Duplicate first and Delete last, glyphs alone as everyone knows them; between them, each tool named in a
-          short word beside its glyph. */}
+      {/* Duplicate and Group (or Ungroup) first and Delete last, glyphs alone as everyone knows them; between them,
+          each tool named in a short word beside its glyph. */}
       <ToolButton label="Duplicate" shortcut="⌘D" onClick={() => act.duplicate(view)}>
         {ModelGlyphs.duplicate()}
       </ToolButton>
+      {grouped ? (
+        <ToolButton label="Ungroup" shortcut="⇧⌘G" onClick={() => act.ungroup(view)}>
+          {ModelGlyphs.ungroup()}
+        </ToolButton>
+      ) : (
+        <ToolButton
+          label="Group"
+          shortcut="⌘G"
+          disabled={chosen.length < 2}
+          onClick={() => act.group(view)}
+        >
+          {ModelGlyphs.group()}
+        </ToolButton>
+      )}
       <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
       {/* The handles on the selection: Move, Turn or Size (W, E, R). */}
       <div role="radiogroup" aria-label="Handles" className="flex items-center gap-0.5">
@@ -144,21 +160,6 @@ export function ModelSelectionToolbar({
       >
         {allHoles ? ModelGlyphs.solid() : ModelGlyphs.hole()}
       </ToolButton>
-      {grouped ? (
-        <ToolButton label="Ungroup" wide="Ungroup" shortcut="⇧⌘G" onClick={() => act.ungroup(view)}>
-          {ModelGlyphs.ungroup()}
-        </ToolButton>
-      ) : (
-        <ToolButton
-          label="Group"
-          wide="Group"
-          shortcut="⌘G"
-          disabled={chosen.length < 2}
-          onClick={() => act.group(view)}
-        >
-          {ModelGlyphs.group()}
-        </ToolButton>
-      )}
       <ToolMenu
         label="Mirror"
         wide="Mirror"
@@ -189,12 +190,19 @@ export function ModelSelectionToolbar({
         width={300}
         openSignal={ui.menu?.name === 'align' ? ui.menu.n : 0}
       >
-        {(close) =>
-          ([0, 1, 2] as const).map((axis) => (
+        {(close) => [
+          <p key="to" className="px-1 pb-1 text-xs text-slate-500 dark:text-slate-400">
+            {units < 2 ? 'Lines it up with the plate.' : 'Lines them up with each other.'}
+          </p>,
+          ...([0, 1, 2] as const).map((axis) => (
             <div key={axis}>
               <Heading>{`${AXES[axis]} axis`}</Heading>
               <div className="grid grid-cols-3 gap-1">
-                {(['min', 'mid', 'max'] as const).map((where, i) => (
+                {/* Alone, a part has no plate top to meet: on Z only Bottom (onto the plate). */}
+                {(units < 2 && axis === 2
+                  ? (['min'] as const)
+                  : (['min', 'mid', 'max'] as const)
+                ).map((where, i) => (
                   <button
                     key={where}
                     type="button"
@@ -210,8 +218,8 @@ export function ModelSelectionToolbar({
                 ))}
               </div>
             </div>
-          ))
-        }
+          )),
+        ]}
       </ToolMenu>
       <ToolButton label="Drop to Plate" wide="Drop" shortcut="D" onClick={() => act.drop(view)}>
         {ModelGlyphs.drop()}

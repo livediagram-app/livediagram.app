@@ -53,15 +53,16 @@ describe('ModelSelectionToolbar', () => {
     expect(box.model.parts).toHaveLength(0);
   });
 
-  it('puts Duplicate first and Delete last as glyphs, then the handles, names the rest, and drops the names on a narrow stage', () => {
+  it('puts Duplicate and Group first and Delete last as glyphs, then the handles, names the rest, and drops the names on a narrow stage', () => {
     const { view } = modelView([cube('a', 0)]);
     modelUi.select('p1', ['a']);
     bar(view);
     const bar1 = screen.getByRole('toolbar', { name: 'Selected parts' });
     const buttons = [...bar1.querySelectorAll('button')];
     expect(buttons[0]!.getAttribute('aria-label')).toMatch(/^Duplicate/);
+    expect(buttons[1]!.getAttribute('aria-label')).toMatch(/^Group/);
     expect(buttons.at(-1)!.getAttribute('aria-label')).toMatch(/^Delete/);
-    expect(bar1.textContent).toBe('MoveTurnSizeHoleGroupMirrorAlignDrop');
+    expect(bar1.textContent).toBe('MoveTurnSizeHoleMirrorAlignDrop');
     expect(bar1.hasAttribute('data-strip-glyphs')).toBe(false);
     cleanup();
     const parent = vi
@@ -74,6 +75,17 @@ describe('ModelSelectionToolbar', () => {
     ).toBe(true);
     parent.mockRestore();
     width.mockRestore();
+  });
+
+  it('aligns one part to the plate, and offers on Z only Bottom', () => {
+    const { view, box } = modelView([cube('a', 30)]);
+    modelUi.select('p1', ['a']);
+    bar(view);
+    fireEvent.click(screen.getByRole('button', { name: /^Align/ }));
+    expect(screen.getByText('Lines it up with the plate.')).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Top' })).toBeNull();
+    fireEvent.click(screen.getAllByRole('menuitem', { name: 'Centre' })[0]!);
+    expect(box.model.parts[0]!.at[0]).toBeCloseTo(0);
   });
 
   it('picks the handles from the bar: Move, Turn or Size', () => {
