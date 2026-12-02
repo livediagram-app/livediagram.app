@@ -34,13 +34,13 @@ not a dimension of the lens.
 
 ## Views
 
-| View                                         | Route                                                      | Lens                              |
-| -------------------------------------------- | ---------------------------------------------------------- | --------------------------------- |
-| My Work, and each of its folders             | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped                            |
-| A team, at its root or in one of its folders | `/explorer/team?id=<id>`                                   | Scoped                            |
-| Recent, Shared With Me, Search results       | `/explorer/recent`, `/explorer/shared`, `/explorer/search` | Aggregate                         |
-| Offline                                      | `/explorer/offline`                                        | Scoped, matched in this browser   |
-| Home, Inbox, Timeline, Trash                 | Their own                                                  | None                              |
+| View                                         | Route                                                      | Lens                            |
+| -------------------------------------------- | ---------------------------------------------------------- | ------------------------------- |
+| My Work, and each of its folders             | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped                          |
+| A team, at its root or in one of its folders | `/explorer/team?id=<id>`                                   | Scoped                          |
+| Recent, Shared With Me, Search results       | `/explorer/recent`, `/explorer/shared`, `/explorer/search` | Aggregate                       |
+| Offline                                      | `/explorer/offline`                                        | Scoped, matched in this browser |
+| Home, Inbox, Timeline, Trash                 | Their own                                                  | None                            |
 
 - **Search results** (`/explorer/search`) lists every item the reader can open: their own, every team's they have
   joined, and Shared With Me, newest first (the index's `view=search`). It has no sidebar row.

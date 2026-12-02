@@ -28,13 +28,13 @@ An **aggregate view** lists designs from every place at once: **Recent**, **Sear
 
 ## Views
 
-| View                                                     | Route                                                      | Lens                              |
-| -------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------- |
-| My Work, and each of its folders                         | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped                            |
-| A team, at its root or in one of its folders             | `/explorer/team?id=<id>`                                   | Scoped                            |
-| Offline                                                  | `/explorer/offline`                                        | Scoped                            |
-| Recent, Search results, Shared With Me                   | `/explorer/recent`, `/explorer/search`, `/explorer/shared` | Aggregate                         |
-| Home, Inbox, Timeline, the Library pages, Trash, Invites | Their own                                                  | None                              |
+| View                                                     | Route                                                      | Lens      |
+| -------------------------------------------------------- | ---------------------------------------------------------- | --------- |
+| My Work, and each of its folders                         | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped    |
+| A team, at its root or in one of its folders             | `/explorer/team?id=<id>`                                   | Scoped    |
+| Offline                                                  | `/explorer/offline`                                        | Scoped    |
+| Recent, Search results, Shared With Me                   | `/explorer/recent`, `/explorer/search`, `/explorer/shared` | Aggregate |
+| Home, Inbox, Timeline, the Library pages, Trash, Invites | Their own                                                  | None      |
 
 - **Search results** (`/explorer/search`) lists every design the reader can open: their own (My Work and this
   browser), every team's they have joined, and Shared With Me, newest first, with no cap. It has no sidebar row; its
