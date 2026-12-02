@@ -8,7 +8,9 @@ import { Select } from '@liveworkspace/ui';
 import { CloseIcon, isComposingKey, Spinner } from '@liveworkspace/ui';
 import { ModelTextField } from './model-text-field';
 import { Section, SubLabel } from './part-panel-section';
-import { finishesFor, ModelFinishPicker } from './ModelFinishPicker';
+import { kindsFor } from './ModelFinishPicker';
+import { ModelFinishList } from './ModelFinishList';
+import { finishSummary } from './model-finish-text';
 import { Callout } from '@liveworkspace/ui/callout';
 import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
 import { AspectLock, AXES, NumberField } from './part-fields';
@@ -29,13 +31,7 @@ import {
   moveParts,
   partName,
   patchParts,
-  takesFinish,
-  FINISHES,
-  finishSettings,
-  FINISH_DEPTH_MAX,
-  FINISH_DEPTH_MIN,
-  FINISH_SPACING_MAX,
-  FINISH_SPACING_MIN,
+  finishesOf,
   scaleParts,
   selectionBounds,
   withGroups,
@@ -61,20 +57,6 @@ function shared<T>(parts: readonly Part[], read: (p: Part) => T): T | null {
 
 // The filament colours as the colour picker's swatches, each handing back its hex.
 const FILAMENTS = MODEL_PALETTE.map((c) => ({ id: c.hex, colour: c.hex, label: c.name }));
-
-// Where a finish goes: the walls, the top, or both (docs/specs/032-model/model-pages.md "The Part panel").
-const WHERE = [
-  { id: 'sides', label: 'Sides' },
-  { id: 'top', label: 'Top' },
-  { id: 'both', label: 'Both' },
-] as const satisfies readonly { id: 'sides' | 'top' | 'both' | 'mixed'; label: string }[];
-
-// Which way a finish runs (docs/specs/032-model/model-pages.md "The Part panel").
-const DIRECTIONS = [
-  { id: 'upright', label: 'Upright' },
-  { id: 'level', label: 'Level' },
-  { id: 'slant', label: 'Slanted' },
-] as const satisfies readonly { id: 'upright' | 'level' | 'slant' | 'mixed'; label: string }[];
 
 const KINDS = [
   { id: 'solid', label: 'Solid' },
@@ -133,28 +115,8 @@ export function ModelPartPanel({
   // `live`: one step of a scrub or a wheel, shown at once and undone with its run (settled by `view.settle`).
   const patch = (fields: Partial<Part>, event?: string, live = false) =>
     view.edit((m) => patchParts(m, sel, fields), event, live);
-  // The parts with a finish on: Depth and Spacing set theirs alone.
-  const finished = parts.filter((p) => p.finish && p.finish !== 'smooth');
-  const finishOn = finished.length ? finished : null;
-  // Direction: for the finishes that run one way (Ribbed, Fluted, Wavy); Slanted for a round part's walls or a top.
-  const steerable = finished.filter(
-    (p) => p.finish === 'ribbed' || p.finish === 'fluted' || p.finish === 'wavy',
-  );
-  const directed = steerable.length ? steerable : null;
-  const slants = steerable.every(
-    (p) => p.shape === 'cylinder' || p.shape === 'tube' || p.finishWhere === 'top',
-  );
-  const patchFinish = (fields: Partial<Part>, live = false) =>
-    view.edit(
-      (m) =>
-        patchParts(
-          m,
-          finished.map((p) => p.id),
-          fields,
-        ),
-      live ? undefined : 'ModelFinishSize',
-      live,
-    );
+  // The parts a finish goes on.
+  const finishable = parts.filter((p) => kindsFor([p], 'top').length > 0);
   // Size and Position read the selection's box off the model each edit runs on, so a fast run never works from a stale
   // one.
   const boxOf = (m: Model) => selectionBounds(m, sel, boundsFor(view, m));
@@ -490,85 +452,15 @@ export function ModelPartPanel({
             ) : null}
           </Section>
         ) : null}
-        {hole || !finishesFor(parts).length ? null : (
+        {hole || !finishable.length ? null : (
           <Section
             title="Finish"
             fold="finish"
             fresh
             key={parts.map((p) => p.id).join()}
-            summary={(() => {
-              const f = shared(parts, (p) => p.finish ?? 'smooth');
-              return f ? FINISHES[f].label : 'Mixed';
-            })()}
+            summary={finishSummary(finishesOf(finishable[0]!))}
           >
-            <ModelFinishPicker
-              parts={parts}
-              disabled={!may}
-              onPick={(finish) =>
-                view.edit(
-                  (m) =>
-                    patchParts(
-                      m,
-                      parts.filter((p) => takesFinish(p, finish)).map((p) => p.id),
-                      { finish: finish === 'smooth' ? undefined : finish },
-                    ),
-                  'ModelFinish',
-                )
-              }
-            />
-            {finishOn && directed ? (
-              <fieldset disabled={!may} className="contents">
-                <SegmentedRadio
-                  label="Which way the finish runs"
-                  options={slants ? DIRECTIONS : DIRECTIONS.slice(0, 2)}
-                  value={shared(directed, (p) => p.finishDirection ?? 'upright') ?? 'mixed'}
-                  onChange={(d) =>
-                    d !== 'mixed' &&
-                    patchFinish({ finishDirection: d === 'upright' ? undefined : d })
-                  }
-                />
-              </fieldset>
-            ) : null}
-            {finishOn ? (
-              <fieldset disabled={!may} className="contents">
-                <SegmentedRadio
-                  label="Where the finish goes"
-                  options={WHERE}
-                  value={shared(finishOn, (p) => p.finishWhere ?? 'sides') ?? 'mixed'}
-                  onChange={(w) =>
-                    w !== 'mixed' && patchFinish({ finishWhere: w === 'sides' ? undefined : w })
-                  }
-                />
-              </fieldset>
-            ) : null}
-            {finishOn ? (
-              <div className="grid grid-cols-2 gap-1.5">
-                <NumberField
-                  label="Groove"
-                  unit="mm"
-                  value={shared(finishOn, (p) => finishSettings(p).depth)}
-                  min={FINISH_DEPTH_MIN}
-                  max={FINISH_DEPTH_MAX}
-                  step={0.1}
-                  disabled={!may}
-                  onSet={(v) => patchFinish({ finishDepth: v })}
-                  onLive={(v) => patchFinish({ finishDepth: v }, true)}
-                  onSettle={settle}
-                />
-                <NumberField
-                  label="Spacing"
-                  unit="mm"
-                  value={shared(finishOn, (p) => finishSettings(p).spacing)}
-                  min={FINISH_SPACING_MIN}
-                  max={FINISH_SPACING_MAX}
-                  step={0.5}
-                  disabled={!may}
-                  onSet={(v) => patchFinish({ finishSpacing: v })}
-                  onLive={(v) => patchFinish({ finishSpacing: v }, true)}
-                  onSettle={settle}
-                />
-              </div>
-            ) : null}
+            <ModelFinishList view={view} parts={finishable} disabled={!may} />
           </Section>
         )}
         {shape === 'box' ? (

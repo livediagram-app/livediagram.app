@@ -3,6 +3,7 @@
 // Review's pill (docs/specs/032-model/model-pages.md "The viewport"): while the flyover runs, a pill at the top of the
 // viewport says so, with Stop (or Esc), which swings the camera back to where it was.
 import { useEffect } from 'react';
+import { Tooltip } from '@livedesign/ui';
 
 export function ModelReviewPill({ onStop }: { onStop: () => void }) {
   useEffect(() => {
@@ -27,15 +28,16 @@ export function ModelReviewPill({ onStop }: { onStop: () => void }) {
           <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-500" />
         </span>
         <span className="font-medium text-slate-800 dark:text-slate-100">Reviewing</span>
-        <button
-          type="button"
-          onClick={onStop}
-          title="Stop and go back to your view (Esc)"
-          aria-keyshortcuts="Escape"
-          className="cursor-pointer rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-        >
-          Stop
-        </button>
+        <Tooltip label="Stop and go back to your view (Esc)">
+          <button
+            type="button"
+            onClick={onStop}
+            aria-keyshortcuts="Escape"
+            className="cursor-pointer rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            Stop
+          </button>
+        </Tooltip>
       </div>
     </div>
   );

@@ -28,7 +28,7 @@ afterEach(() => modelUi.reset());
 
 // docs/specs/032-model/model-pages.md "The 3D tools".
 describe('the 3D palette', () => {
-  it('has twelve categories, the ready-made things in a band of their own, each tile named, ids unique', () => {
+  it('has eleven categories, the ready-made things in a band of their own, each tile named, ids unique', () => {
     expect(MODEL_CATEGORIES.map((c) => c.label)).toEqual([
       'Basic',
       'Text',
@@ -36,27 +36,46 @@ describe('the 3D palette', () => {
       'Holes',
       'Fixings',
       'Storage',
-      'Desk',
       'Home',
       'Making',
       'Pegboard',
       'Badges',
       'Play',
     ]);
-    expect(MODEL_CATEGORIES.map((c) => c.group)).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1]);
+    expect(MODEL_CATEGORIES.map((c) => c.group)).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]);
     for (const c of MODEL_CATEGORIES.slice(5)) {
       expect(c.tiles!.length, c.label).toBeGreaterThan(0);
-      expect(c.tiles!.every((t) => !t.section)).toBe(true);
+      // Home holds Desk, Table, Garden and Around the House; the rest are one list each.
+      if (c.label === 'Home')
+        expect([...new Set(c.tiles!.map((t) => t.section))]).toEqual([
+          'Desk',
+          'Table',
+          'Garden',
+          'Around the House',
+        ]);
+      else expect(c.tiles!.every((t) => !t.section)).toBe(true);
     }
     // Icons is a catalogue: its browse holds the icon library (ModelIconsBrowser).
     expect(MODEL_CATEGORIES.find((c) => c.label === 'Icons')!.tiles).toBeNull();
     const all = MODEL_CATEGORIES.flatMap((c) => c.tiles ?? []);
     expect(new Set(all.map((t) => t.id)).size).toBe(all.length);
     for (const t of all) expect(t.label && t.description).toBeTruthy();
+    // No tile repeats an icon: a star, a heart and a gear are in Icons.
+    for (const id of ['symbol-star', 'symbol-heart', 'symbol-gear'])
+      expect(all.some((t) => t.id === id)).toBe(false);
+  });
+
+  it('opens the image picker from Image, adding nothing until a picture is picked', async () => {
+    const { view, box } = modelView([]);
+    await MODEL_TILES.get('image')!.add(view);
+    expect(modelUi.get().dialog).toBe('image');
+    expect(box.model.parts).toEqual([]);
   });
 
   it('adds every tile, a piece of several as one group, selected', async () => {
     for (const t of MODEL_TILES.values()) {
+      // Image opens the picker (below).
+      if (t.id === 'image') continue;
       const { view, box } = modelView([]);
       await t.add(view);
       const made = box.model.parts;

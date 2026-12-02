@@ -1,21 +1,27 @@
 'use client';
 
-// The Part panel's Finish (docs/specs/032-model/model-pages.md "The Part panel"): a tile for each texture the selected
-// parts can take, each drawing its texture on a little upright wall, the one they share pressed. A pick sets it on
-// every selected part that takes it.
+// The textures a finish can take (docs/specs/032-model/model-pages.md "The Part panel" Finish): a tile for each,
+// drawing its texture on a little upright wall, the one chosen pressed; and the swatch alone, for the finish's row.
 import { Tooltip } from '@livedesign/ui';
-import { FINISHES, takesFinish, type FinishId, type Part } from '@livedesign/model-engine';
+import {
+  FINISHES,
+  takesFinishOn,
+  type FinishPlace,
+  type Part,
+  type PartFinish,
+} from '@livedesign/model-engine';
 
-const IDS = Object.keys(FINISHES) as FinishId[];
+type Kind = PartFinish['kind'];
+const KINDS = (Object.keys(FINISHES) as (keyof typeof FINISHES)[]).filter(
+  (f): f is Kind => f !== 'smooth',
+);
 
-/** The finishes any of `parts` can take, in order; none when no part takes more than Smooth. */
-export function finishesFor(parts: readonly Pick<Part, 'shape'>[]): FinishId[] {
-  const ids = IDS.filter((f) => parts.some((p) => takesFinish(p, f)));
-  return ids.length > 1 ? ids : [];
-}
+/** The textures any of `parts` takes on `place`, in order. */
+export const kindsFor = (parts: readonly Pick<Part, 'shape'>[], place: FinishPlace): Kind[] =>
+  KINDS.filter((f) => parts.some((p) => takesFinishOn(p, f, place)));
 
 // Each texture drawn on a 40 x 28 wall: lines or a path in the tile's ink.
-function Swatch({ finish }: { finish: FinishId }) {
+export function FinishSwatch({ finish, small = false }: { finish: Kind; small?: boolean }) {
   const lines: string[] = [];
   if (finish === 'ribbed') for (let x = 7; x < 40; x += 6) lines.push(`M${x} 4V24`);
   if (finish === 'ridged') for (let y = 7; y < 26; y += 4) lines.push(`M4 ${y}H36`);
@@ -37,7 +43,7 @@ function Swatch({ finish }: { finish: FinishId }) {
         lines.push(`M${x - 1.6} ${y}a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0`);
   if (finish === 'wavy') for (let y = 8; y < 24; y += 6) lines.push(`M4 ${y}q4-4 8 0t8 0t8 0t8 0`);
   return (
-    <svg aria-hidden viewBox="0 0 40 28" className="h-7 w-10">
+    <svg aria-hidden viewBox="0 0 40 28" className={small ? 'h-6 w-8 shrink-0' : 'h-7 w-10'}>
       <defs>
         <clipPath id={`finish-${finish}`}>
           <rect x="4" y="4" width="32" height="20" rx="3" />
@@ -68,23 +74,20 @@ function Swatch({ finish }: { finish: FinishId }) {
 }
 
 export function ModelFinishPicker({
-  parts,
+  kinds,
+  value,
   disabled,
   onPick,
 }: {
-  parts: readonly Part[];
+  kinds: readonly Kind[];
+  value: Kind;
   disabled: boolean;
-  onPick: (finish: FinishId) => void;
+  onPick: (kind: Kind) => void;
 }) {
-  const ids = finishesFor(parts);
-  const finishes = new Set(
-    parts.filter((p) => takesFinish(p, 'ribbed')).map((p) => p.finish ?? 'smooth'),
-  );
-  const current = finishes.size === 1 ? [...finishes][0]! : null;
   return (
-    <div role="radiogroup" aria-label="Finish" className="grid grid-cols-4 gap-1.5">
-      {ids.map((id) => {
-        const on = current === id;
+    <div role="radiogroup" aria-label="Texture" className="grid grid-cols-4 gap-1.5">
+      {kinds.map((id) => {
+        const on = value === id;
         return (
           <Tooltip key={id} label={FINISHES[id].line}>
             <button
@@ -100,7 +103,7 @@ export function ModelFinishPicker({
                   : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
               }`}
             >
-              <Swatch finish={id} />
+              <FinishSwatch finish={id} />
               {FINISHES[id].label}
             </button>
           </Tooltip>

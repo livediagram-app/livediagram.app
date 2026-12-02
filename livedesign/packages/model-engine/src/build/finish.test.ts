@@ -1,7 +1,14 @@
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadKernel, shapeSolid, type Kernel } from './index';
-import { FINISHES, finishSettings, takesFinish, type FinishId, type Part } from '../model';
+import {
+  FINISHES,
+  finishSettings,
+  takesFinish,
+  type FinishId,
+  type Part,
+  type PartFinish,
+} from '../model';
 import { parsePart } from '../parse';
 import { outlineFromPaths } from '../outline';
 
@@ -27,6 +34,9 @@ const SHAPES: Partial<Part>[] = [
   { shape: 'text', outline: letters },
 ];
 const finishes = Object.keys(FINISHES) as FinishId[];
+const on = (kind: PartFinish['kind'], more: Partial<PartFinish> = {}): Pick<Part, 'finishes'> => ({
+  finishes: [{ kind, on: 'sides', ...more }],
+});
 
 function measure(p: Part) {
   const m = shapeSolid(k, p);
@@ -48,8 +58,8 @@ describe('finishes', () => {
     for (const s of SHAPES) {
       const smooth = measure(part(s));
       for (const finish of finishes) {
-        const p = part({ ...s, finish });
-        if (!takesFinish(p, finish) || finish === 'smooth') continue;
+        if (!takesFinish(part(s), finish) || finish === 'smooth') continue;
+        const p = part({ ...s, ...on(finish) });
         const m = measure(p);
         expect(m.ok, `${s.shape} ${finish}`).toBe(true);
         expect(m.volume, `${s.shape} ${finish}`).toBeLessThan(smooth.volume);
@@ -62,20 +72,27 @@ describe('finishes', () => {
   });
 
   it('cuts deeper and closer as Depth and Spacing say, within their limits', () => {
-    const at = (over: Partial<Part>) => measure(part({ shape: 'cylinder', finish: 'ribbed', ...over })).volume;
-    expect(at({ finishDepth: 2 })).toBeLessThan(at({}));
-    expect(at({ finishDepth: 2, finishSpacing: 10 })).not.toBeCloseTo(at({ finishDepth: 2 }), 0);
-    expect(finishSettings(part({ finish: 'ribbed' }))).toEqual({ depth: 0.8, spacing: 3 });
-    expect(finishSettings(part({ size: [4, 4, 4], finish: 'ribbed', finishDepth: 5 })).depth).toBe(1);
+    const at = (more: Partial<PartFinish>) =>
+      measure(part({ shape: 'cylinder', ...on('ribbed', more) })).volume;
+    expect(at({ depth: 2 })).toBeLessThan(at({}));
+    expect(at({ depth: 2, spacing: 10 })).not.toBeCloseTo(at({ depth: 2 }), 0);
+    expect(finishSettings(part({}), { kind: 'ribbed' })).toEqual({ depth: 0.8, spacing: 3 });
+    expect(finishSettings(part({ size: [4, 4, 4] }), { kind: 'ribbed', depth: 5 }).depth).toBe(1);
     const base = { id: 'a', size: [10, 10, 10], at: [0, 0, 0], colour: '#000000', shape: 'box' };
-    const read = parsePart({ ...base, finish: 'ridged', finishDepth: 99, finishSpacing: 0 });
-    expect([read?.finishDepth, read?.finishSpacing]).toEqual([5, 1]);
-    expect(parsePart({ ...base, finishDepth: 2 })?.finishDepth).toBeUndefined();
-    expect(measure(part({ shape: 'tube', wall: 3, finish: 'knurled', finishSpacing: 6 })).ok).toBe(true);
+    const read = parsePart({
+      ...base,
+      finishes: [{ kind: 'ridged', on: 'sides', depth: 99, spacing: 0, direction: 'level' }],
+    });
+    expect(read?.finishes).toEqual([
+      { kind: 'ridged', on: 'sides', depth: 5, spacing: 1, direction: 'level' },
+    ]);
+    expect(measure(part({ shape: 'tube', wall: 3, ...on('knurled', { spacing: 6 }) })).ok).toBe(
+      true,
+    );
   });
 
   it('keeps a rounded box closed under a finish', () => {
-    expect(measure(part({ radius: 5, wall: 2, finish: 'fluted' })).ok).toBe(true);
+    expect(measure(part({ radius: 5, wall: 2, ...on('fluted') })).ok).toBe(true);
   });
 
   it('offers the twisting finishes to round parts alone, and reads a finish only where it can go', () => {
@@ -84,14 +101,71 @@ describe('finishes', () => {
     expect(takesFinish({ shape: 'sphere' }, 'ribbed')).toBe(false);
     expect(takesFinish({ shape: 'sphere' }, 'smooth')).toBe(true);
     const base = { id: 'a', size: [10, 10, 10], at: [0, 0, 0], colour: '#000000' };
-    expect(parsePart({ ...base, shape: 'box', finish: 'ribbed' })?.finish).toBe('ribbed');
-    expect(parsePart({ ...base, shape: 'box', finish: 'knurled' })?.finish).toBeUndefined();
-    expect(parsePart({ ...base, shape: 'box', finish: 'smooth' })?.finish).toBeUndefined();
-    expect(parsePart({ ...base, shape: 'box', finish: 'velvet' })?.finish).toBeUndefined();
+    const read = (kind: string, where = 'sides') =>
+      parsePart({ ...base, shape: 'box', finishes: [{ kind, on: where }] })?.finishes;
+    expect(read('ribbed')).toEqual([{ kind: 'ribbed', on: 'sides' }]);
+    expect(read('knurled')).toBeUndefined();
+    // Any texture goes on a top.
+    expect(read('knurled', 'top')).toEqual([{ kind: 'knurled', on: 'top' }]);
+    expect(read('smooth')).toBeUndefined();
+    expect(read('velvet')).toBeUndefined();
+    const many = Array.from({ length: 9 }, () => ({ kind: 'ribbed', on: 'top' }));
+    expect(parsePart({ ...base, shape: 'box', finishes: many })?.finishes).toHaveLength(4);
+  });
+
+  it('cuts several finishes together: one on the sides and another on the top, or two on the sides', () => {
+    const smooth = measure(part({})).volume;
+    const ribs = measure(part(on('ribbed'))).volume;
+    const both = measure(
+      part({
+        finishes: [
+          { kind: 'ribbed', on: 'sides' },
+          { kind: 'waffle', on: 'top' },
+        ],
+      }),
+    );
+    expect(both.ok).toBe(true);
+    expect(both.volume).toBeLessThan(ribs);
+    const crossed = measure(
+      part({
+        finishes: [
+          { kind: 'ribbed', on: 'sides' },
+          { kind: 'ribbed', on: 'sides', direction: 'level' },
+        ],
+      }),
+    );
+    expect(crossed.ok).toBe(true);
+    expect(crossed.volume).toBeLessThan(ribs);
+    expect(crossed.volume).toBeGreaterThan(smooth * 0.6);
+  });
+
+  it('keeps a hollow box with rounded corners closed, finished or not', () => {
+    // The inside follows the outside's corners, so a 6 mm corner on a 2 mm wall leaves no square pocket.
+    const plain = measure(part({ radius: 6, wall: 2 }));
+    const ribbed = measure(part({ radius: 6, wall: 2, ...on('ribbed') }));
+    expect(plain.ok && ribbed.ok).toBe(true);
+    expect(ribbed.volume).toBeLessThan(
+      measure(part({ radius: 6, wall: 2, ...on('ribbed', { depth: 0.1 }) })).volume,
+    );
+  });
+
+  it('builds four stacked finishes on a big part within its budget', () => {
+    const big = part({
+      shape: 'cylinder',
+      size: [150, 150, 90],
+      finishes: [
+        { kind: 'ribbed', on: 'sides' },
+        { kind: 'wavy', on: 'sides', direction: 'level' },
+        { kind: 'waffle', on: 'top' },
+        { kind: 'stepped', on: 'top' },
+      ],
+    });
+    const ms = cpuMsOf(() => expect(measure(big).ok).toBe(true));
+    expect(ms).toBeLessThan(cpuBudgetMs(2000));
   });
 
   it('builds the heaviest finish on a big part within its budget', () => {
-    const big = part({ shape: 'cylinder', size: [150, 150, 100], finish: 'knurled' });
+    const big = part({ shape: 'cylinder', size: [150, 150, 100], ...on('knurled') });
     const ms = cpuMsOf(() => expect(measure(big).ok).toBe(true));
     expect(ms).toBeLessThan(cpuBudgetMs(400));
   });

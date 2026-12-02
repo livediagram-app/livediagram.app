@@ -9,7 +9,6 @@ import {
   clearSpot,
   duplicateParts,
   groupParts,
-  mirrorParts,
   landingHeight,
   moveParts,
   partBounds,
@@ -183,8 +182,6 @@ export const toggleHole = (view: ModelEditorView, hole?: boolean) =>
 
 export const group = (view: ModelEditorView) => onSelection(view, groupParts, 'ModelGroup');
 export const ungroup = (view: ModelEditorView) => onSelection(view, ungroupParts, 'ModelUngroup');
-export const mirror = (view: ModelEditorView, axis: 0 | 1 | 2) =>
-  onSelection(view, (m, ids) => mirrorParts(m, ids, axis, boundsFor(view, m)), 'ModelMirror');
 export const align = (view: ModelEditorView, axis: 0 | 1 | 2, at: AlignAt) =>
   onSelection(view, (m, ids) => alignParts(m, ids, axis, at, boundsFor(view, m)), 'ModelAlign');
 /** Lines the selection up on X and Y at once (the Align grid's cell): one step to undo. */

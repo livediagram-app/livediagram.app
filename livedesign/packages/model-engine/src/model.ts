@@ -66,16 +66,26 @@ export type Part = {
   flip?: true; // text: mirrored, so its outline is made reflected when its text or font changes
   outline?: Outline; // text, outline
   mesh?: string; // mesh: its stored triangles' blob id (mesh.ts)
-  // A texture cut into its walls (FINISHES): a box, cylinder, tube, text or drawing's; absent is Smooth.
-  finish?: FinishId;
-  // How deep its grooves go and how far apart they are, mm; absent is the finish's own (finishSettings).
-  finishDepth?: number;
-  finishSpacing?: number;
-  // Where its finish goes: its walls (absent), its top, or both.
-  finishWhere?: 'top' | 'both';
-  // Which way its grooves run: upright (absent), level, or slanted (a round part's walls, or a top).
-  finishDirection?: 'level' | 'slant';
+  // Textures cut into it (FINISHES), in order, at most FINISHES_MAX: a box, cylinder, tube, text or drawing's;
+  // absent is smooth all over.
+  finishes?: PartFinish[];
 };
+
+/** Where a finish goes: the part's walls, or its top. */
+export type FinishPlace = 'sides' | 'top';
+
+/** One finish on a part: a texture, where it goes, how deep its grooves are and how far apart (mm; absent is the
+ *  texture's own, finishSettings), and which way they run (upright when absent; level; slanted). */
+export type PartFinish = {
+  kind: Exclude<FinishId, 'smooth'>;
+  on: FinishPlace;
+  depth?: number;
+  spacing?: number;
+  direction?: 'level' | 'slant';
+};
+
+/** The most finishes one part takes. */
+export const FINISHES_MAX = 4;
 
 /** The build surfaces, by the names their makers sell them under (docs/specs/032-model/model-pages.md "The build
  *  plate"): what the plate looks like in the view. */
@@ -238,25 +248,53 @@ export function takesFinish(p: Pick<Part, 'shape'>, f: FinishId): boolean {
   );
 }
 
+/** Whether part `p` takes finish `kind` on `place`: any texture goes on a top of a part that takes finishes at all. */
+export function takesFinishOn(p: Pick<Part, 'shape'>, kind: FinishId, place: FinishPlace): boolean {
+  return place === 'top' ? takesFinish(p, 'ribbed') : takesFinish(p, kind);
+}
+
+/** Part `p`'s finishes it can take, in order. */
+export const finishesOf = (p: Pick<Part, 'shape' | 'finishes'>): PartFinish[] =>
+  (p.finishes ?? []).filter((f) => takesFinishOn(p, f.kind, f.on));
+
+/** The model with each of `ids` given the finishes in `list` it takes (none: smooth all over). */
+export function setFinishes(
+  model: Model,
+  ids: Iterable<string>,
+  list: readonly PartFinish[],
+): Model {
+  const on = new Set(ids);
+  return {
+    ...model,
+    parts: model.parts.map((p) => {
+      if (!on.has(p.id)) return p;
+      const { finishes: _, ...rest } = p;
+      const kept = list.filter((f) => takesFinishOn(p, f.kind, f.on)).slice(0, FINISHES_MAX);
+      return kept.length ? { ...rest, finishes: kept.map((f) => ({ ...f })) } : rest;
+    }),
+  };
+}
+
 /** A finish's depth and spacing limits, mm. */
 export const FINISH_DEPTH_MIN = 0.1;
 export const FINISH_DEPTH_MAX = 5;
 export const FINISH_SPACING_MIN = 1;
 export const FINISH_SPACING_MAX = 40;
 
-/** Part `p`'s finish depth and spacing, mm: its own, else its finish's; a depth never past a quarter of its narrower
- *  side, so the walls stay whole. */
+/** Finish `f`'s depth and spacing on part `p`, mm: its own, else its texture's; a depth never past a quarter of the
+ *  part's narrower side, so the walls stay whole. */
 export function finishSettings(
-  p: Pick<Part, 'finish' | 'finishDepth' | 'finishSpacing' | 'finishDirection' | 'size'>,
+  p: Pick<Part, 'size'>,
+  f: Pick<PartFinish, 'kind' | 'depth' | 'spacing' | 'direction'>,
 ): { depth: number; spacing: number; direction?: 'level' | 'slant' } {
-  const f = FINISHES[p.finish ?? 'smooth'];
+  const own = FINISHES[f.kind];
   const depth = Math.min(
-    Math.max(FINISH_DEPTH_MIN, Math.min(FINISH_DEPTH_MAX, p.finishDepth ?? f.depth)),
+    Math.max(FINISH_DEPTH_MIN, Math.min(FINISH_DEPTH_MAX, f.depth ?? own.depth)),
     Math.min(p.size[0], p.size[1]) / 4,
   );
   const spacing = Math.max(
     FINISH_SPACING_MIN,
-    Math.min(FINISH_SPACING_MAX, p.finishSpacing ?? f.spacing),
+    Math.min(FINISH_SPACING_MAX, f.spacing ?? own.spacing),
   );
-  return { depth, spacing, ...(p.finishDirection ? { direction: p.finishDirection } : {}) };
+  return { depth, spacing, ...(f.direction ? { direction: f.direction } : {}) };
 }

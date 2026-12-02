@@ -174,7 +174,7 @@ to add, and Export stays in its card. For someone who may edit it:
   - **Basic** (a grid, under subheadings): Solids: **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**,
     **Wedge**, **Torus**, **Tube**, **Rounded** (a box with 3 mm corners), **Triangle**, **Hexagon**, **Dome** (a half
     sphere) and **Base Plate** (60 x 60 x 2 mm); Flat Shapes, each an extrusion 5 mm high: **Disc**, **Diamond**,
-    **Pentagon**, **Octagon**, **Star**, **Heart** and **Gear** (with its bore open).
+    **Pentagon** and **Octagon**. No tile repeats an icon: a star, a heart or a gear is added from Icons. Images: **Image**, the image picker ("Importing a file").
   - **Text**: **Text**, **Number**, **Initials** and **Name Tag** (a rounded plate with words on it, grouped).
   - **Icons**: livediagram's Icons category, the same groups (Tech, People, Arrows, Nature & Weather...) and search
     over the one line-art icon library (no stickers: a colour emoji has no outline to stand up). A pick adds the icon
@@ -222,7 +222,7 @@ to add, and Export stays in its card. For someone who may edit it:
   anything is typed it lists the tiles, by category. A tile from it adds its part as the flyout's do, and closes it. The board's element types, which a model never takes, are not offered.
 - **No Library**: the Library's button (images and saved elements for the board) is not on the strip of a model tab.
 
-**Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print
+**Import** (a model from the person's files, "Importing a file" below) and **Export** (the 3D Print
 export, "Exports" below) stand in a card of their own in the top-right corner's row, left of Share and the account
 (`ModelFileCard`, portalled into EditorCornerActions' `data-corner-beside`; the palette strip keeps clear of the whole
 row). A Participant or a Viewer has Export alone there.
@@ -284,8 +284,10 @@ a nudge, a delete), so no path changes it; only its own `locked` may change, and
 
 ### Importing a file
 
-**Import** in the 3D tools opens the file picker (several files at once); a file dropped on the view imports where it
-lands on the plate. Each file:
+**Import** in the 3D tools opens the file picker for models (STL, 3MF, OBJ; several at once); a file dropped on the
+view, a model or a drawing, imports where it lands on the plate. A picture is added from **Image** in Basic (its
+Images band): the image picker every app has (Gallery, Upload, Search), the picture chosen traced as a drawing is,
+below. Each file:
 
 - **A model** (STL, binary or text; 3MF; OBJ) becomes an **imported model** part: its triangles read, corners shared
   where they meet, and checked to close round a solid (a model that does not is refused: "… is not a closed solid, so
@@ -297,7 +299,7 @@ lands on the plate. Each file:
   beside the rest of the model (5 mm clear, as a slicer places a second object); dropped on the view, where it lands. An
   imported model is a part like any other: moved, turned, sized, coloured, made a hole, grouped and cut, exported, and
   drawn in the sketch as a block of its bounds.
-- **A drawing** (SVG, PNG, JPEG, WebP) becomes an extrusion 5 mm high, its longer side 40 mm, as a pasted drawing:
+- **A drawing** (SVG, PNG, JPEG, WebP, dropped or from Image) becomes an extrusion 5 mm high, its longer side 40 mm, as a pasted drawing:
   traced where it is opaque, or, with no see-through part, where it is dark on light. An SVG is drawn as a picture, so
   nothing in it runs.
 - **Limits**: a model at most 300,000 triangles (a larger one is refused with "Simplify it in your slicer or modelling
@@ -341,8 +343,8 @@ heading is the part's **Name**, typed in place (a text part's is its words; seve
 the Solid or Hole switch, then its sections in order: Text, Colour, Size, Placement (Position and Turn), Finish, and
 the shape's own settings. Every section but Text folds: its heading a button with a chevron, folding and opening
 with a short slide (none under reduced motion), and folded it shows a summary (the colour's swatch, the size, the
-position, the finish's name). What is folded is kept in this browser for every part; the shape's settings start
-folded, the rest open. On a phone it is the Part sheet. For one part, or several (a field they differ in shows blank, and a value typed
+position, the finishes). What is folded is kept in this browser for every part; the shape's settings start
+folded, Finish folded each time the panel shows, the rest open. On a phone it is the Part sheet. For one part, or several (a field they differ in shows blank, and a value typed
 sets each):
 
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
@@ -362,30 +364,48 @@ sets each):
   off, each side typed alone.
 - **Position**: X, Y and Z in mm, the part's centre from the plate's centre (Z its bottom from the plate).
 - **Turn**: X, Y and Z in degrees.
-- **Shape** settings, by shape: a box's **Corner Radius** and **Wall** under **Hollow** (mm; 0 is solid, more hollows it open at the top, its
-  sides and floor that thick); a cylinder, cone or pyramid's **Sides** (3 to 64; a
+- **Shape** settings, by shape: a box's **Corner Radius** and **Hollow Wall** side by side (mm; 0 is solid, more hollows it open at the top,
+  its sides and floor that thick, its inside's corners rounded the wall less than the outside's so the wall is even
+  all round); a cylinder, cone or pyramid's **Sides** (3 to 64; a
   cylinder and cone default to smooth, 64); a cone's **Top** (the top's share of the base, 0 to 100%); a tube's
   **Wall** (mm). A wall keeps its thickness as the part is sized (2 mm stays 2 mm); a torus's **Thickness** (mm).
-- **Finish** (`finish`; absent is Smooth): a texture cut into a part's walls, so it prints as it shows. Offered for a
-  box, a cylinder, a tube, text and a drawing (the shapes that stand straight up), as tiles that each draw their
-  texture: **Smooth**; **Ribbed** (upright ribs 3 mm apart, grooves 0.8 mm deep); **Fluted** (round flutes 5 mm wide,
-  1 mm deep); **Wavy** (a soft wave 8 mm long, 1 mm deep); **Ridged** (level grooves 2 mm apart, 0.6 mm deep, for grip);
-  and, on a cylinder or tube alone, **Knurled** (diamonds, like a tool's grip) and **Twisted** (ribs that spiral up).
-  A finish cuts inward only, so the part stays the size it says; its top and bottom stay flat, to print on. A box's
-  corner radius rounds its upright edges alone under a finish, and a hollow box or tube keeps its inside smooth.
-  Several parts take one finish together; a finish a part cannot take leaves it smooth. Under the tiles, **Groove**
-  (how deep its grooves cut, 0.1 to 5 mm, never past a quarter of the part's narrower side) and **Spacing** (how far
-  apart they are, 1 to 40 mm; `finishDepth`, `finishSpacing`), each showing the finish's own until set; picking
-  another finish keeps them. Above them, **Sides**, **Top** or **Both** (`finishWhere`; absent is Sides): where the
-  finish goes. On the top it cuts grooves down from it, the groove deep and the spacing apart: lines across for
-  Ribbed (half the spacing wide), Fluted (wider) and Twisted (on a slant), wavy lines for Wavy, rings following the
-  outline in for Ridged, and a diamond grid for Knurled, each running out to the edge. Under Top alone the walls stay
-  plain.
-  For Ribbed, Fluted and Wavy, **Upright**, **Level** or **Slanted** (`finishDirection`; absent is Upright): which way
-  the grooves run. Level runs them round the part (a stack of insets, or on a round part one mesh); Slanted leans
-  them 30 degrees up a round part's walls, and is offered only when every such part is a cylinder or tube or has its
-  finish on the top alone. On a top, Upright runs the lines front to back, Level side to side and Slanted at 45
-  degrees. Ridged always runs level; Knurled and Twisted keep their own.
+- **Finish** (`finishes`, in order, at most 4; absent is smooth all over): textures cut into a part, so it prints as
+  it shows. Offered for a box, a cylinder, a tube, text and a drawing (the shapes that stand straight up). The
+  section starts folded every time the panel shows, its summary each finish by name ("Ribbed, Waffle on Top", or
+  Smooth). Open, a row for each finish: its swatch, its name, a line ("Sides · 0.8 mm, 3 mm apart · Level"), a grip
+  to drag it up or down the list, and Remove (a bin, shown on hover, always on a touch screen). With none, "Smooth
+  all over. Add a texture to its sides or its top." Under the rows, **Add Finish** (dashed, full width; "Up to 4
+  finishes" when full) adds one (on the sides, or the top when the sides have one already) and opens it. A row
+  opens its finish in a popover beside the panel, pointing at it (the shared AnchoredPopover, beside the panel,
+  focus on the panel, Escape or a press outside closing it):
+  - its swatch, name and "Finish 2 of 3", and Done (×);
+  - **Texture**, a tile for each that goes there, each drawing its texture: **Ribbed** (upright ribs 3 mm apart,
+    grooves 0.8 mm deep); **Fluted** (round flutes 5 mm wide, 1 mm deep); **Wavy** (a soft wave 8 mm long, 1 mm
+    deep); **Ridged** (level grooves 2 mm apart, 0.6 mm deep, for grip); **Waffle** (a grid of square studs, 4 mm);
+    **Stepped** (level terraces 3 mm tall, 1 mm deep); and, on a cylinder or tube's walls alone (any top takes them),
+    **Knurled** (diamonds, like a tool's grip), **Twisted** (ribs that spiral up) and **Dimpled** (round dimples
+    like a golf ball);
+  - **Sides** or **Top** (`on`): where it goes;
+  - for Ribbed, Fluted and Wavy, **Upright**, **Level** or **Slanted** (`direction`; absent is Upright): which way
+    the grooves run. Level runs them round the part (a stack of insets, or on a round part one mesh); Slanted leans
+    them 30 degrees up a round part's walls, and is offered only for a top or when every part is a cylinder or tube.
+    On a top, Upright runs the lines front to back, Level side to side and Slanted at 45 degrees. Ridged and
+    Stepped always run level; the others keep their own;
+  - **Groove** (how deep it cuts, 0.1 to 5 mm, never past a quarter of the part's narrower side) and **Spacing**
+    (how far apart, 1 to 40 mm; `depth`, `spacing`), each showing the texture's own until set;
+  - **Move Up**, **Move Down** and **Remove**.
+    A finish cuts inward only, so the part stays the size it says; its top and bottom stay flat to print on, but for a
+    top finish's grooves. On the sides the outline is cut in; several side finishes cut together, so Ribbed upright and
+    Ribbed level make a grid. On the top, grooves are cut down from it, the groove deep and the spacing apart: lines
+    for Ribbed (half the spacing wide), Fluted (wider), Wavy (wavy) and Twisted (on a slant), a grid for Waffle and a
+    diamond grid for Knurled, rings following the outline in for Ridged and Stepped, and dots for Dimpled (at most
+    about 900, spaced wider past that), each running out to the edge. The order is the list's own: the finishes cut
+    together, so it changes how the list reads, not the solid. A box's corner radius rounds its upright edges alone
+    under a finish, and a hollow box or tube keeps its inside smooth. Several parts selected share one list, the
+    first's, with "The parts differ: a change sets this list on all of them." when they do not match; each part takes
+    the finishes it can, and a finish a part cannot take leaves it out. A big part's Waffle spaces its studs wider (at
+    most about 1,200) a round part's Waffle or Dimpled grid is held to 40,000 points, and a side finish stacked with another keeps
+    at most 60 grooves along its run, spaced wider past that, so it builds in a moment.
 
 The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth
 of a millimetre. A number field takes arithmetic (`20+5`, `40/2`) and rounds to 0.01 mm; Enter sets it and keeps the

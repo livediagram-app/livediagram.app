@@ -3858,15 +3858,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
-  "FinishId": {
+  "FinishPlace": {
+    "description": "Where a finish goes: the part's walls, or its top.",
     "enum": [
-      "smooth",
-      "ribbed",
-      "fluted",
-      "wavy",
-      "ridged",
-      "knurled",
-      "twisted"
+      "sides",
+      "top"
     ],
     "type": "string"
   },
@@ -7150,14 +7146,11 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "colour": {
         "type": "string"
       },
-      "finish": {
-        "$ref": "#/components/schemas/FinishId"
-      },
-      "finishDepth": {
-        "type": "number"
-      },
-      "finishSpacing": {
-        "type": "number"
+      "finishes": {
+        "items": {
+          "$ref": "#/components/schemas/PartFinish"
+        },
+        "type": "array"
       },
       "flip": {
         "const": true,
@@ -7223,6 +7216,47 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "size",
       "at",
       "colour"
+    ],
+    "type": "object"
+  },
+  "PartFinish": {
+    "additionalProperties": false,
+    "description": "One finish on a part: a texture, where it goes, how deep its grooves are and how far apart (mm; absent is the texture's own, finishSettings), and which way they run (upright when absent; level; slanted).",
+    "properties": {
+      "depth": {
+        "type": "number"
+      },
+      "direction": {
+        "enum": [
+          "level",
+          "slant"
+        ],
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "ribbed",
+          "fluted",
+          "wavy",
+          "ridged",
+          "knurled",
+          "twisted",
+          "waffle",
+          "stepped",
+          "dimpled"
+        ],
+        "type": "string"
+      },
+      "on": {
+        "$ref": "#/components/schemas/FinishPlace"
+      },
+      "spacing": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "kind",
+      "on"
     ],
     "type": "object"
   },

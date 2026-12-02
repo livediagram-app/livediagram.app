@@ -44,6 +44,23 @@ describe('the 3D Print export', () => {
     expect(screen.queryByText('Export', { selector: 'legend' })).toBeNull();
   });
 
+  it('warns of a hole that will not cut, and groups it to cut', () => {
+    const hole = {
+      ...cube('h'),
+      shape: 'cylinder' as const,
+      size: [4, 4, 12] as [number, number, number],
+      hole: true as const,
+    };
+    const v = modelView([cube('a'), hole]);
+    modelUi.openDialog('export');
+    render(<ModelDialogs model={v.view} pages={pages} designName="Gifts" />);
+    expect(screen.getByText('A hole will not cut')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Group and Cut' }));
+    const [a, h] = v.box.model.parts;
+    expect(a!.group).toBeTruthy();
+    expect(h!.group).toBe(a!.group);
+  });
+
   it('browses the icons while the library loads', () => {
     render(<ModelIconsBrowser view={modelView([]).view} done={() => {}} />);
     expect(screen.getByLabelText('Search icons')).toBeTruthy();

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { modelUi } from '@/lib/model-editor/model-ui';
 import { ModelPartPanel } from './ModelPartPanel';
@@ -56,25 +56,55 @@ describe('ModelPartPanel', () => {
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Width' }).value).toBe('20');
   });
 
-  it('picks a finish, then its depth and spacing, for the parts that take it', () => {
+  it('adds finishes, each set in its own popover, moved and removed', () => {
     const v = modelView([box, { ...box, id: 'b', shape: 'sphere' as const }]);
     modelUi.select('p1', ['a', 'b']);
-    render(<ModelPartPanel model={v.view} />);
-    expect(screen.queryByRole('radio', { name: 'Knurled' })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Smooth' }).getAttribute('aria-checked')).toBe('true');
-    expect(screen.queryByRole('textbox', { name: 'Groove' })).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: 'Ribbed' }));
-    expect(v.box.model.parts.map((p) => p.finish)).toEqual(['ribbed', undefined]);
-    cleanup();
-    render(<ModelPartPanel model={v.view} />);
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Groove' }).value).toBe('0.8');
+    const { rerender } = render(<ModelPartPanel model={v.view} />);
+    // The test's view never redraws on an edit: drawn again after each.
+    const again = () => rerender(<ModelPartPanel model={{ ...v.view }} />);
+    const finishes = () => v.box.model.parts[0]!.finishes;
+    // Finish starts folded every time.
+    const heading = screen.getByRole('button', { name: /^Finish/ });
+    expect(heading.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(heading);
+    expect(heading.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText(/Smooth all over/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add Finish' }));
+    // The sphere takes none: the box alone gets it.
+    expect(v.box.model.parts.map((p) => p.finishes)).toEqual([
+      [{ kind: 'ribbed', on: 'sides' }],
+      undefined,
+    ]);
+    again();
+    // Its popover opens on it: a box's sides take no Knurled.
+    const pop = screen.getByRole('dialog', { name: 'Ribbed finish' });
+    expect(within(pop).queryByRole('radio', { name: 'Knurled' })).toBeNull();
+    fireEvent.click(within(pop).getByRole('radio', { name: 'Level' }));
+    again();
     type('Groove', '1.5');
-    type('Spacing', '6');
-    expect(v.box.model.parts[0]).toMatchObject({ finishDepth: 1.5, finishSpacing: 6 });
-    cleanup();
+    expect(finishes()).toEqual([{ kind: 'ribbed', on: 'sides', direction: 'level', depth: 1.5 }]);
+    // A second goes on the top, where any texture goes.
+    fireEvent.click(screen.getByRole('button', { name: 'Add Finish' }));
+    expect(finishes()?.[1]).toEqual({ kind: 'ribbed', on: 'top' });
+    again();
+    const top = screen.getByRole('dialog', { name: 'Ribbed finish' });
+    expect(within(top).getByText('Finish 2 of 2')).toBeTruthy();
+    fireEvent.click(within(top).getByRole('radio', { name: 'Knurled' }));
+    again();
+    fireEvent.click(screen.getByRole('button', { name: 'Move Up' }));
+    expect(finishes()!.map((f) => f.kind)).toEqual(['knurled', 'ribbed']);
+    again();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Knurled' }));
+    expect(finishes()!.map((f) => f.kind)).toEqual(['ribbed']);
+  });
+
+  it('shows a Viewer the finishes without Add Finish', () => {
+    const v = modelView([{ ...box, finishes: [{ kind: 'waffle', on: 'top' }] }], false);
+    modelUi.select('p1', ['a']);
     render(<ModelPartPanel model={v.view} />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Smooth' }));
-    expect(v.box.model.parts[0]!.finish).toBeUndefined();
+    fireEvent.click(screen.getByRole('button', { name: /^Finish/ }));
+    expect(screen.getByText('Waffle')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add Finish' })).toBeNull();
   });
 
   it('names a text part by its words, with no Name field', () => {

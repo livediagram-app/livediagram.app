@@ -169,7 +169,7 @@ const KEYRING: ModelTopic = {
 const ICONS: ModelTopic = {
   id: 'model-icons',
   title: 'Icons in 3D',
-  line: 'Any icon from the library, stood up 5 mm, and logos from your files.',
+  line: 'Any icon from the library, stood up 5 mm, and logos from your pictures.',
   seconds: 15,
   chapters: [
     {
@@ -195,9 +195,11 @@ const ICONS: ModelTopic = {
     {
       id: 'logo',
       name: 'Logos',
-      say: 'points at Import: a PNG with a see-through background comes in as its outline.',
+      say: 'shows Image in Basic: a logo from your gallery, an upload or a search comes in as its shape.',
       run: async (r) => {
-        await r.point(/^Import$/);
+        await r.press(/^Basic/, PALETTE);
+        await r.wait(500);
+        await r.point(/^Image/);
         await r.wait(1400);
       },
     },

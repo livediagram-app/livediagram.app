@@ -22,8 +22,9 @@ import {
   PART_TEXT_MAX,
   PLATES,
   SURFACES,
-  takesFinish,
-  type FinishId,
+  takesFinishOn,
+  FINISHES_MAX,
+  type PartFinish,
   type Model,
   type Outline,
   type Part,
@@ -149,22 +150,28 @@ export function parsePart(v: unknown): Part | undefined {
   }
   if (outline) part.outline = outline;
   if (shape === 'mesh') part.mesh = v.mesh as string;
-  if (typeof v.finish === 'string' && Object.hasOwn(FINISHES, v.finish)) {
-    const finish = v.finish as FinishId;
-    if (finish !== 'smooth' && takesFinish(part, finish)) {
-      part.finish = finish;
-      if (finite(v.finishDepth))
-        part.finishDepth = roundMm(clamp(v.finishDepth, FINISH_DEPTH_MIN, FINISH_DEPTH_MAX));
-      if (v.finishWhere === 'top' || v.finishWhere === 'both') part.finishWhere = v.finishWhere;
-      if (v.finishDirection === 'level' || v.finishDirection === 'slant')
-        part.finishDirection = v.finishDirection;
-      if (finite(v.finishSpacing))
-        part.finishSpacing = roundMm(
-          clamp(v.finishSpacing, FINISH_SPACING_MIN, FINISH_SPACING_MAX),
-        );
-    }
+  if (Array.isArray(v.finishes)) {
+    const finishes = v.finishes.flatMap((f) => finishOf(part, f)).slice(0, FINISHES_MAX);
+    if (finishes.length) part.finishes = finishes;
   }
   return part;
+}
+
+/** One finish as stored, or none when it is not one part `part` takes. */
+function finishOf(part: Part, v: unknown): PartFinish[] {
+  if (!v || typeof v !== 'object') return [];
+  const f = v as Record<string, unknown>;
+  if (typeof f.kind !== 'string' || f.kind === 'smooth' || !Object.hasOwn(FINISHES, f.kind))
+    return [];
+  const kind = f.kind as PartFinish['kind'];
+  const on = f.on === 'top' ? 'top' : 'sides';
+  if (!takesFinishOn(part, kind, on)) return [];
+  const out: PartFinish = { kind, on };
+  if (finite(f.depth)) out.depth = roundMm(clamp(f.depth, FINISH_DEPTH_MIN, FINISH_DEPTH_MAX));
+  if (finite(f.spacing))
+    out.spacing = roundMm(clamp(f.spacing, FINISH_SPACING_MIN, FINISH_SPACING_MAX));
+  if (f.direction === 'level' || f.direction === 'slant') out.direction = f.direction;
+  return [out];
 }
 
 /** Whether a part is text still waiting for its outline (nothing is built for it until it has one). */

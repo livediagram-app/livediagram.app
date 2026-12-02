@@ -22,8 +22,8 @@ export type ModelUi = {
   panelShut: boolean;
   // A tools menu a key opened (L: Align), raised each time.
   menu: { name: 'align' | 'plate'; n: number } | null;
-  // A model dialog open: the 3D Print export.
-  dialog: 'export' | null;
+  // A model dialog open: the 3D Print export, or the image picker (Basic's Image).
+  dialog: 'export' | 'image' | null;
   // Raised for each ask to type a text part's words (Edit Text, a double-click): the Part panel's Text field takes
   // the focus.
   editText: number;
@@ -89,7 +89,7 @@ export const modelUi = {
   openMenu(name: 'align' | 'plate'): void {
     set({ menu: { name, n: (state.menu?.n ?? 0) + 1 } });
   },
-  openDialog: (dialog: 'export' | null) => set({ dialog }),
+  openDialog: (dialog: 'export' | 'image' | null) => set({ dialog }),
   /** Opens the Part panel on the selected text's words, ready to type. */
   editText: () => set({ panelShut: false, editText: state.editText + 1 }),
   /** For tests. */
