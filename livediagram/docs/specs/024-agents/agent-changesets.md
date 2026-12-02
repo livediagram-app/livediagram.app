@@ -169,8 +169,9 @@ field, and nothing is applied. A relaxed tab is never refused for residue.
 - Anyone with edit access to the tab may revert.
 - Reverting a changeset that created a tab empties the tab and keeps it. Reverting one twice keeps every element
   (each changed since) and writes nothing.
-- The history is `GET /api/documents/:id/changesets`, one changeset's `GET`, and the CLI's `changeset ls` and
-  `changeset show`; the editor has no history surface.
+- The history is `GET /api/documents/:id/changesets`, one changeset's `GET`, the CLI's `changeset ls` and
+  `changeset show`, and the MCP's `list_changes`; the MCP reverts with `revert_change`
+  ([Export, history and import for agents](mcp-export-history-import.md)). The editor has no history surface.
 
 ## In the editor
 

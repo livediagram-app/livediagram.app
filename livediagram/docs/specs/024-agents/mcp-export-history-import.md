@@ -1,0 +1,150 @@
+# Export, history and import for agents
+
+**Status: built.** Four MCP tools that close the gaps a diagramming assistant meets after it has drawn something: taking
+the drawing out (`export_document`), seeing and undoing what it changed (`list_changes`, `revert_change`), and bringing
+a diagram drawn elsewhere in (`import_document`). Each is a thin wrapper over code livediagram already has: the shared
+SVG renderer and Mermaid serialiser, the [changeset](agent-changesets.md) history and revert routes, and the editor's own
+Mermaid and Excalidraw importers. Nothing here is a second renderer or a second parser. The tools sit beside the others
+in the [MCP server](../015-api/mcp-server.md#4-tools) and follow its rules: annotations, facts not instructions, an output
+schema each, refusals in words that name the next call.
+
+## Why
+
+- **Export.** An assistant that draws a diagram is usually asked to put it somewhere else next: a README, a pull
+  request, a slide, a design doc. `read_document` with `image: true` shows a PNG to the model, but hands back no file
+  and no text a repository can hold. Competing diagram MCPs return SVG and Mermaid; we had the code for both and no
+  tool.
+- **History and undo.** Every agent write is already a changeset, recorded and revertable as one unit, and the editor's
+  toast offers Undo. The CLI has `changeset ls` and `changeset revert`; the MCP had neither, so a model that made a bad
+  edit could only try to edit it back by hand, which loses what a person changed in between. The revert route already
+  keeps those elements.
+- **Import.** People bring diagrams from other tools. `create_document` reads Mermaid, but an assistant handed an
+  Excalidraw file had nothing to call.
+
+## The tools
+
+| Tool              | Behaviour   | Input                            | What it does                                                                |
+| ----------------- | ----------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `export_document` | read        | `documentId`, `tabId?`, `format` | One tab as SVG text, a PNG image, or Mermaid text                           |
+| `list_changes`    | read        | `documentId`, `tabId?`, `limit?` | The document's recent changesets, newest first                              |
+| `revert_change`   | destructive | `documentId`, `changesetId`      | Undoes one changeset as a new changeset, keeping what changed since         |
+| `import_document` | write       | `text`, `format?`, `name?`       | A new document from Mermaid or Excalidraw text, one tab, with a PNG preview |
+
+`tabId` takes a tab's id or its name, as every tool that reads a tab does
+([MCP server](../015-api/mcp-server.md#418-what-the-tool-list-and-an-answer-cost) "A tab by its name"); without it the
+first tab is read.
+
+### `export_document`
+
+- `format` is `svg`, `png` or `mermaid`.
+  - **`svg`**: the tab drawn by the shared renderer (`renderElementsToSvg`), with its icons, emoji and pictures resolved
+    exactly as the PNG preview resolves them, so a picture is inlined within the preview's picture budget and one past
+    it keeps its placeholder, said in `notes`. The SVG is the answer's `text`.
+  - **`png`**: the same SVG rasterised by the Worker's resvg renderer, as the inline preview is: up to 2048 px on its
+    longer side, the tab's fonts fetched as the preview fetches them. The picture is the answer's image content; the
+    structured answer carries its size, not its bytes.
+  - **`mermaid`**: the editor's Mermaid export (`mermaidFromTab`), a `flowchart` of the tab's boxes and arrows, the
+    same text the Export dialog and the CLI's `export --format mermaid` write. What a flowchart cannot hold (a
+    freehand stroke, a chart, a table's cells) is left out, as there.
+- **Answer:** `{ documentId, tabId, name, format, mimeType, bytes, text?, width?, height?, url, notes? }`. `text` holds
+  the SVG or Mermaid; `width` and `height` are the SVG's size in px (for `svg` and `png`).
+- **Limits.** An SVG over 1,000,000 bytes (`EXPORT_SVG_MAX_BYTES`, nearly always pictures inlined) is refused, naming
+  `format: "png"` or a tab with fewer pictures; it is never cut. A tab with nothing on it is refused ("The tab has
+  nothing on it to export"), naming `read_document` to see its tabs.
+- **Who:** anyone who may read the tab: Editor, Participant and Viewer, and a read-only token.
+
+### `list_changes`
+
+- Reads `GET /api/documents/:id/changesets` (`?tab=` with `tabId`, `?limit=`, 20 unless given, at most 100, the route's
+  own cap).
+- **Answer:** `{ documentId, changes[], url }`, each change
+  `{ id, tabId, tab, rev, author, agent, yours, summary, counts { added, changed, removed }, revertOf, createdAt }`:
+  `tab` the tab's name, `author` the person credited (an agent writes as its person), `agent` whether a token wrote
+  it, `yours` whether it was written through one of the caller's own tokens, `revertOf` the change a revert undid,
+  `createdAt` an ISO time. An empty history answers `changes: []`, never an error.
+- Only agent writes and reverts are changesets: a person's own edits in the editor are not listed, and are never
+  reverted by `revert_change` ([Agent changesets](agent-changesets.md#revert)).
+- **Who:** anyone with a grant on the document, so Editor, Participant and Viewer, as the route answers; a link scoped
+  to one tab lists that tab's changes alone.
+
+### `revert_change`
+
+- `POST /api/documents/:id/changesets/:changesetId/revert`: the changeset's inverse, applied as a new changeset by the
+  caller, relayed live to everyone with the tab open. An element changed since (by a person or another agent) is left
+  as it is and listed in `kept` with the reason; the rest are reverted. Reverting twice writes nothing.
+- **Answer:** `{ documentId, tabId, reverted, kept[] of { id, reason }, changesetId, rev, url, lint }`. `changesetId`
+  and `rev` are the new changeset's, `null` when nothing was left to revert. `lint` is the summary line every write
+  answers with ([Diagram lint](diagram-lint.md)).
+- **Roles.** Only an Editor may revert, the route's own rule ("anyone with edit access to the tab"):
+
+  | Role            | `list_changes` | `revert_change`                                                                                       |
+  | --------------- | -------------- | ----------------------------------------------------------------------------------------------------- |
+  | Editor          | yes            | yes                                                                                                   |
+  | Participant     | yes            | refused: "Only an Editor of this document can revert a change. Your access is Participant or Viewer…" |
+  | Viewer          | yes            | refused, the same words                                                                               |
+  | Read-only token | yes            | refused with the read-only token's own words                                                          |
+
+  The MCP does not guess the role: the api's 403 is the gate, and the tool turns it into words that say who may do it
+  and what to ask for. A 404 (no such change, swept after `CHANGESET_RETENTION_DAYS`, or on a tab a scoped link cannot
+  reach) names `list_changes`.
+
+### `import_document`
+
+- Makes a **new document** with one tab from text in another tool's format, filed as `create_document` files one
+  (the caller's My Work root or their default folder), tagged made by AI. To add a Mermaid diagram to an existing
+  document, `add_tab` already takes `mermaid`.
+- `format` is `mermaid` or `excalidraw`; left out, it is read from the text: a JSON object whose `type` is
+  `excalidraw` (or Excalidraw's clipboard type) is Excalidraw, anything else Mermaid.
+  - **Mermaid** goes through the same graph path as `create_document`'s `mermaid` (`graphInputOf`, the editor's
+    `parseMermaid`, the agents' sequence reader), laid out in the template look; what the graph could not keep is said
+    in `notes`, and a Mermaid type the server does not read is refused naming the form to use, as there.
+  - **Excalidraw** goes through the editor's own importer: `readExcalidrawEnvelope`, `excalidrawToBoardScene` and the
+    shared board scene landing (`landBoardScene`, whiteboard profile, at the origin), exactly as the Explorer's Import
+    makes a document from a `.excalidraw` file. The tab opens in Draw mode and keeps the drawing's colours. Pictures in
+    the file land as empty picture frames (the MCP has no image upload step for a file's embedded pictures), counted in
+    `notes` with how to fill them (`upload_image`, then `update_document`). What the landing skips is in `notes`, in the
+    landing report's words.
+- **Answer:** `{ id, documentId, tabId, name, format, elementCount, folder, url, notes? }`, then the inline PNG of the
+  tab, as `create_document` answers.
+- `name` is the document's name (60-character cap, shortened as every name is); without it, a Mermaid front-matter
+  title, an Excalidraw scene's title, else "Imported diagram".
+- **Limits.** `text` up to 2,000,000 characters (`IMPORT_TEXT_MAX_CHARS`), checked by the schema. Mermaid keeps its own
+  layout cap ([Mermaid](../020-import-export/mermaid.md#limits)); Excalidraw keeps the tab's element cap
+  (`MAX_ELEMENTS_PER_TAB`), a larger scene refused in the landing's words.
+- **Errors** say what to change: text that is neither (an Excalidraw envelope that does not parse names the field; a
+  Mermaid that does not parse names the line), an empty text, a format that is not read yet (below).
+
+#### Not yet
+
+| Format      | Why not yet                                                                                                                                                                                                                   | What the tool answers                                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| draw.io XML | The editor's draw.io importer reads XML through the browser's DOM parser (`parseInert`), which a Worker does not have. Reading it in the MCP needs a Worker-safe XML reader under that importer first, not a second importer. | "draw.io files are not read here yet: open the file in the livediagram editor (Import, draw.io), or give the diagram as Mermaid."               |
+| PlantUML    | livediagram has no PlantUML importer anywhere.                                                                                                                                                                                | "PlantUML is not read here yet: give the diagram as Mermaid (a sequence diagram as `sequenceDiagram`, a class diagram's boxes as a flowchart)." |
+
+`format` accepts `drawio` and `plantuml` so the refusal can say this; the text is sniffed for them too (`<mxfile`,
+`<mxGraphModel`, `@startuml`), so a model that passes one without naming it hears why rather than a Mermaid parse error.
+
+## Cost
+
+Measured on a 60-node, 59-edge diagram (`apps/mcp/src/export-import.perf.test.ts`, CPU time on the test runner, best
+of two):
+
+| Step                                                   | Measured  | Budget in the test |
+| ------------------------------------------------------ | --------- | ------------------ |
+| Export as SVG (the renderer)                           | see below | 150 ms             |
+| Export as Mermaid                                      | see below | 50 ms              |
+| Import 60-node Mermaid (parse + layout)                | see below | 400 ms             |
+| Import 60-node Excalidraw (envelope + scene + landing) | see below | 150 ms             |
+
+The PNG step is resvg in WebAssembly, which the Node test environment does not load; it is the same render the inline
+preview of every write already pays, so `export_document` with `png` costs one preview. Numbers are in the
+[blueprint](blueprints/mcp-export-history-import.md#measured).
+
+## Not in scope
+
+- Exporting a whole document in one call (every tab): one tab a call keeps each answer inside a client's result size;
+  the CLI's `export --all` writes every tab to files.
+- PDF export: the editor's PDF path is Canvas-bound.
+- Reverting a person's own edits: only changesets are revertable, by design ([Agent changesets](agent-changesets.md#revert)).
+- Importing into an existing tab, or as a new tab of an existing document, from Excalidraw: a replace on an existing
+  tab repaints it in the tab's theme ([Edit operations](edit-operations.md)), which would lose the drawing's colours.
