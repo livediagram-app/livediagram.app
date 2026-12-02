@@ -247,7 +247,8 @@ export function drawPlate(s: PlateStage): PlateButton {
   front.position.set(0, -d - 3, 0);
   s.plate.add(front);
   const label = plateLabel(
-    `${p.label} · ${surface.label} · ${p.width} x ${p.depth} mm`,
+    // The grid's scale too, so how big a part is can be read off the squares.
+    `${p.label} · ${surface.label} · ${p.width} x ${p.depth} mm · 1 square = 1 cm`,
     p.width,
     new Color(surface.colour).lerp(new Color(toward), 0.45).getStyle(),
     s.renderer.capabilities.getMaxAnisotropy(),

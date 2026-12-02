@@ -91,7 +91,8 @@ A model tab is its one model, as a 3D app opens one file:
 The view shows the model in 3D: the plate as its build sheet (the surface's own colour, a textured sheet speckled, a
 line every 10 mm and a stronger one every 50 mm, its edge outlined, its front edge marked), its name, surface and size
 printed flat in its front-left corner as a slicer labels its plate ("Bambu Lab A1, P1, P2S, X1 · Textured PEI Plate ·
-256 x 256 mm"), the parts lit softly from above with a shadow on the plate, and a small axis compass in the corner (X
+256 x 256 mm · 1 square = 1 cm", the grid's fine lines 1 cm apart and its bold ones 5 cm, so how big a part is
+reads off the squares), the parts lit softly from above with a shadow on the plate, and a small axis compass in the corner (X
 red, Y green, Z blue). The label never flickers as the camera moves: it is drawn over the plate and its shadow.
 
 ### The build plate
