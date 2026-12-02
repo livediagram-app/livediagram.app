@@ -67,7 +67,7 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "2761×328"
+    "extent": "1514×460"
   },
   "graph-lanes-12": {
     "shared": 0,
@@ -127,7 +127,7 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "2216×1714"
+    "extent": "2217×1715"
   },
   "graph-storm-24": {
     "shared": 0,
@@ -137,7 +137,7 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "2216×1954"
+    "extent": "2217×1956"
   },
   "graph-storm-25": {
     "shared": 0,
@@ -147,7 +147,7 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "2316×1954"
+    "extent": "2317×1956"
   },
   "graph-tree-17": {
     "shared": 951,
@@ -254,19 +254,19 @@
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 0,
+    "crossings": 1,
     "behind": 0,
     "collisions": 0,
-    "extent": "2465×252"
+    "extent": "1316×450"
   },
   "mermaid-statediagram-2": {
     "shared": 0,
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 0,
+    "crossings": 1,
     "behind": 0,
     "collisions": 0,
-    "extent": "578×1278"
+    "extent": "734×704"
   }
 }

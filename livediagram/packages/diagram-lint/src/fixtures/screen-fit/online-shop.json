@@ -1,0 +1,126 @@
+{
+  "graph": {
+    "title": "Online shop",
+    "nodes": [
+      {
+        "id": "web",
+        "label": "Web app",
+        "shape": "actor"
+      },
+      {
+        "id": "gw",
+        "label": "API gateway",
+        "shape": "hexagon"
+      },
+      {
+        "id": "cat",
+        "label": "Catalogue service"
+      },
+      {
+        "id": "cart",
+        "label": "Cart service"
+      },
+      {
+        "id": "ord",
+        "label": "Order service"
+      },
+      {
+        "id": "pay",
+        "label": "Payment service"
+      },
+      {
+        "id": "catdb",
+        "label": "Catalogue DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "cartdb",
+        "label": "Cart cache",
+        "shape": "cylinder"
+      },
+      {
+        "id": "orddb",
+        "label": "Orders DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "paydb",
+        "label": "Payments DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "q",
+        "label": "order events",
+        "shape": "hexagon"
+      },
+      {
+        "id": "stripe",
+        "label": "Stripe",
+        "shape": "cloud"
+      },
+      {
+        "id": "mail",
+        "label": "Email provider",
+        "shape": "cloud"
+      }
+    ],
+    "edges": [
+      {
+        "from": "web",
+        "to": "gw"
+      },
+      {
+        "from": "gw",
+        "to": "cat"
+      },
+      {
+        "from": "gw",
+        "to": "cart"
+      },
+      {
+        "from": "gw",
+        "to": "ord"
+      },
+      {
+        "from": "cat",
+        "to": "catdb"
+      },
+      {
+        "from": "cart",
+        "to": "cartdb"
+      },
+      {
+        "from": "ord",
+        "to": "orddb"
+      },
+      {
+        "from": "pay",
+        "to": "paydb"
+      },
+      {
+        "from": "ord",
+        "to": "pay",
+        "label": "charge"
+      },
+      {
+        "from": "ord",
+        "to": "q",
+        "label": "publish"
+      },
+      {
+        "from": "q",
+        "to": "pay",
+        "label": "consume"
+      },
+      {
+        "from": "pay",
+        "to": "stripe"
+      },
+      {
+        "from": "ord",
+        "to": "mail",
+        "label": "receipt"
+      }
+    ]
+  }
+}

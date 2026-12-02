@@ -1,0 +1,126 @@
+// How the tier rows finally stand (docs/specs/015-api/mcp-server.md §4.7 "Systems sit in tiers"). The rows below the
+// services (the shared queues and streams, the outside systems, a group of data stores) may run in any order, or share
+// one row side by side, and a queue between services may stand in their row; every such arrangement is placed and the one that fits the screen best, less what its
+// crossing lines and its lines through other groups cost, is kept. Then neighbours in a row swap wherever that scores
+// better. Bounded: at most TAIL_MAX rows are rearranged, SWAP_PASSES passes made and ARRANGE_MAX_TRIES arrangements
+// placed in all.
+
+import { layoutScore } from './graph-crossings';
+import type { Row } from './graph-tiers-order';
+import type { Element } from './index';
+
+const TAIL_MAX = 4;
+const SWAP_PASSES = 3;
+// The most arrangements placed and scored for one layout, rows rearranged and swaps together: each costs time
+// quadratic in the lines, so this bounds the whole search.
+export const ARRANGE_MAX_TRIES = 120;
+
+/** The best arrangement of `rows`, placed. `rowKey` names each node's row; `groupOf` its group. */
+export function arrangeTiers(
+  rows: readonly Row[],
+  place: (rows: readonly Row[]) => Element[],
+  rowKey: ReadonlyMap<string, string>,
+  groupOf: ReadonlyMap<string, string>,
+  neighbours: ReadonlyMap<string, readonly string[]>,
+): Element[] {
+  // A row may move when it is shared infrastructure or outside systems, or stores all framed in groups (a row of
+  // ungrouped stores stays beneath its owners).
+  const movable = (r: Row) => {
+    const key = rowKey.get(r.ids[0]!)!;
+    if (key.startsWith('queue') || key.startsWith('external')) return true;
+    return key.endsWith(':store') && r.ids.every((id) => groupOf.has(id));
+  };
+  let cut = rows.length;
+  while (cut > 0 && movable(rows[cut - 1]!)) cut--;
+  const head = rows.slice(0, cut).map((r) => ({ ids: [...r.ids] }));
+  const tail = rows.slice(cut);
+  let best = rows.map((r) => ({ ids: [...r.ids] }));
+  let bestEls = place(best);
+  let bestScore = layoutScore(bestEls);
+  let tries = 0;
+  const consider = (cand: Row[]) => {
+    if (tries++ >= ARRANGE_MAX_TRIES) return;
+    const els = place(cand);
+    const s = layoutScore(els);
+    if (s > bestScore) [best, bestEls, bestScore] = [cand, els, s];
+  };
+  if (tail.length > 1 && tail.length <= TAIL_MAX)
+    for (const order of permutations(tail))
+      for (const merged of compositions(order))
+        consider([...head.map((r) => ({ ids: [...r.ids] })), ...merged]);
+  // A queue between two services may stand in their row, between them, its lines short and level.
+  const inline = inlineQueues(best, rowKey, groupOf, neighbours);
+  if (inline) consider(inline);
+
+  // Neighbours swap: two of one group, or two in none, so a group stays whole.
+  for (let pass = 0; pass < SWAP_PASSES; pass++) {
+    let moved = false;
+    for (let ri = 0; ri < best.length; ri++) {
+      for (let i = 0; i + 1 < best[ri]!.ids.length; i++) {
+        const ids = best[ri]!.ids;
+        const [p, q] = [ids[i]!, ids[i + 1]!];
+        if (groupOf.get(p) !== groupOf.get(q)) continue;
+        const swapped = best.map((r, j) =>
+          j === ri ? { ids: ids.map((id, k) => (k === i ? q : k === i + 1 ? p : id)) } : r,
+        );
+        const before = bestScore;
+        consider(swapped);
+        if (bestScore > before) moved = true;
+      }
+    }
+    if (!moved || tries >= ARRANGE_MAX_TRIES) break;
+  }
+  return bestEls;
+}
+
+// The rows with each queue in no group moved into the services row, just after the middle of the services it joins;
+// null when there is no such queue or no services row.
+export function inlineQueues(
+  rows: readonly Row[],
+  rowKey: ReadonlyMap<string, string>,
+  groupOf: ReadonlyMap<string, string>,
+  neighbours: ReadonlyMap<string, readonly string[]>,
+): Row[] | null {
+  const at = rows.findIndex((r) => r.ids.some((id) => rowKey.get(id) === 'service'));
+  if (at === -1) return null;
+  const services = [...rows[at]!.ids];
+  const moving = rows
+    .flatMap((r, i) => (i === at ? [] : r.ids))
+    .filter((id) => rowKey.get(id) === 'queue' && !groupOf.has(id))
+    .filter((id) => (neighbours.get(id) ?? []).some((o) => services.includes(o)));
+  if (moving.length === 0) return null;
+  for (const q of moving) {
+    const places = (neighbours.get(q) ?? [])
+      .map((o) => services.indexOf(o))
+      .filter((i) => i !== -1)
+      .sort((a, b) => a - b);
+    services.splice(places[(places.length - 1) >> 1]! + 1, 0, q);
+  }
+  const gone = new Set(moving);
+  return rows
+    .map((r, i) => (i === at ? { ids: services } : { ids: r.ids.filter((id) => !gone.has(id)) }))
+    .filter((r) => r.ids.length > 0);
+}
+
+// Every order of `rows`, the given one first.
+function permutations<T>(items: readonly T[]): T[][] {
+  if (items.length <= 1) return [[...items]];
+  return items.flatMap((item, i) =>
+    permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest]),
+  );
+}
+
+// Every way to run neighbouring rows together into one (1 + 2 + 2 → 5 rows of three, one of all).
+function compositions(rows: readonly Row[]): Row[][] {
+  const out: Row[][] = [];
+  const n = rows.length;
+  for (let mask = 0; mask < 1 << (n - 1); mask++) {
+    const merged: Row[] = [{ ids: [...rows[0]!.ids] }];
+    for (let i = 1; i < n; i++) {
+      if (mask & (1 << (i - 1))) merged[merged.length - 1]!.ids.push(...rows[i]!.ids);
+      else merged.push({ ids: [...rows[i]!.ids] });
+    }
+    out.push(merged);
+  }
+  return out;
+}
