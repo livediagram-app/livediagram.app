@@ -15,15 +15,20 @@ import { isComposingKey } from '@liveworkspace/ui';
 import { SearchIcon } from '../ui/icons';
 import { lensViewOf } from '../views';
 import { holdSearchFocus } from '../search/handoff';
+import { isSearchChord } from '../search/useSearchShortcut';
 import { useExplorer } from './context';
 import { useHostExtras } from './host';
 
 const SIZES = {
+  // Below 400px, beside the scope chip and the account menu, the bar is its glyph alone in a square: what room is left
+  // showed only a clipped "Searc", or at 320px squeezed the box narrower than its glyph. The field still covers the
+  // square, unseen, so a tap lands on it and iOS raises its keyboard as before. Below 360px not even the square fits
+  // beside them, so the bar leaves the header there and the bottom bar's Search opens the panel.
   bar: {
-    wrap: 'relative w-full sm:w-64 lg:w-[22rem]',
-    box: 'h-9 gap-1.5 rounded-lg border border-slate-300 bg-white pl-2.5 pr-1 text-sm focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/40 dark:border-slate-600 dark:bg-slate-900',
+    wrap: 'relative w-full max-[399px]:ml-auto max-[399px]:w-9 max-[359px]:hidden sm:w-64 lg:w-[22rem]',
+    box: 'h-9 gap-1.5 rounded-lg border border-slate-300 bg-white pl-2.5 pr-1 text-sm max-[399px]:justify-center max-[399px]:gap-0 max-[399px]:px-0 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/40 dark:border-slate-600 dark:bg-slate-900',
     glyph: 14,
-    input: 'text-sm',
+    input: 'text-sm max-[399px]:absolute max-[399px]:inset-0 max-[399px]:opacity-0',
   },
   hero: {
     wrap: 'relative w-full',
@@ -81,6 +86,13 @@ export function SearchField({
     openSearch();
   };
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Cmd/Ctrl+K here too: the page's chord stands aside in a field, and this one is a launcher (focus comes back to
+    // it when the panel closes).
+    if (isSearchChord(e.nativeEvent)) {
+      e.preventDefault();
+      open();
+      return;
+    }
     // An input method's Enter confirms its word first (design-principles.md).
     if (isComposingKey(e) || e.key !== 'Enter') return;
     e.preventDefault();

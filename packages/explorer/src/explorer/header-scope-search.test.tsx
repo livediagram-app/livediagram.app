@@ -92,6 +92,16 @@ describe('the search box', () => {
     expect(takeSearchSeed()).toBe('ro');
   });
 
+  it('opens on Cmd or Ctrl+K while it holds the focus, as the page’s chord does elsewhere', async () => {
+    const { onOpenSearch } = page({ kind: 'all' });
+    await screen.findByText('A plan');
+    fireEvent.keyDown(box(), { key: 'k' });
+    expect(onOpenSearch).not.toHaveBeenCalled();
+    fireEvent.keyDown(box(), { key: 'k', metaKey: true });
+    fireEvent.keyDown(box(), { key: 'K', ctrlKey: true });
+    expect(onOpenSearch).toHaveBeenCalledTimes(2);
+  });
+
   it('waits for an input method’s word before opening', async () => {
     const { onOpenSearch } = page({ kind: 'all' });
     await screen.findByText('A plan');

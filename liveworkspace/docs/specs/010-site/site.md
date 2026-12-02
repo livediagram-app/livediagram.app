@@ -546,7 +546,7 @@ built once here. It is shown here and, through each switched-on app's router, at
   toggle at all: liveworkspace.app shows every app already.
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
-  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it), the scope toggle
+  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 400px wide it is its search glyph alone in a square, and under 360px it leaves the header to the bottom bar's Search), the scope toggle
   ([Which app](#the-explorer-explorer)) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo. On a phone the Explorer's sections bar sits right
   under it, full width, and the two stay stuck to the top together as the page scrolls; the bar names the view on
   screen and opens the sidebar full screen ([one-explorer.md "The sidebar"](../004-index/one-explorer.md#the-sidebar), On a phone).
