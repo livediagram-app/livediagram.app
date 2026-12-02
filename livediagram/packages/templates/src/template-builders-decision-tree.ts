@@ -68,7 +68,7 @@ const MUTED = '#64748b';
 
 export function buildDecisionTree(cx: number, cy: number): Element[] {
   const qW = 250;
-  const qH = 140;
+  const qH = 160;
   const outW = 236;
   const outH = 84;
   // Leaves sit `leafPitch` apart, questions over the middle of their pair.
