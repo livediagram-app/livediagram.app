@@ -72,7 +72,8 @@ the slot in place of an element.
   it fills the slot with an empty embed (`{ type: 'embed' }`) and opens the **Embed File** dialog at once: the role
   (Editor, Participant, Viewer, as Connect File asks it), this plan's connected files, the person's Recent in the five
   apps and a field for a pasted share link. Picking writes `liveItem`, `liveName` and `livePoster` on the slot's
-  content, one undo step (`Plan · Changed · DashboardContent`, `Element · Added · LiveEmbed`). The slot's Slot Settings
+  content (and `liveTab`, `liveTabFixed` when a tab was chosen), one undo step (`Plan · Changed · DashboardContent`,
+  `Element · Added · LiveEmbed`). The slot's Slot Settings
   offer **Change File**, and a double-click on the embed opens the dialog too. Only an Editor chooses.
 - **The role.** The embed is read-only whatever the role. A file the person may share and this plan is not yet
   connected to is first connected one way at the role, as Connect File does: a connected tab at the end of the tab bar,
@@ -81,6 +82,12 @@ the slot in place of an element.
   file live with the reader's own access, or its snapshot made unreadable with **Open in <App>** for anyone who cannot
   open it (a Participant, a Viewer, a guest and a link's reader alike, when the file is not theirs to open), or "No
   file chosen yet" before one is chosen. **Use the file** and **Open** sit on the embed's top row.
+- **A tab.** A file of several tabs is embedded whole or at one tab, chosen in Embed File's **Choose a tab** and changed
+  after from the tab chip on the embed's name row, as on the canvas apps ([Choosing a
+  tab](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#choosing-a-tab)): an Editor's pick is kept on the
+  slot (one undo step), anyone else's moves only their own frame, and a Fixed tab keeps every reader on it.
+- **A fresh snapshot.** An Editor's live frame redraws the slot's `livePoster` when the file has changed, outside undo
+  history ([Kept fresh](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#the-snapshot-picture)).
 - **Limits.** At most three frames are live in the page at once, and none off screen, as for every host.
 - **Exports** (image, PDF) draw the snapshot. A Community copy drops `liveItem` and keeps the snapshot.
 

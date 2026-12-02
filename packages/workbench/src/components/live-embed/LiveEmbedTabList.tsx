@@ -4,7 +4,7 @@
 // its file's tabs, read as it opens with the person's own token. Whole file first, then each tab; one press embeds the
 // file at that tab, as a row's press embeds it whole. Readers can switch tabs, under the list, says whether readers
 // may move from the tab chosen. Painted from the Connect list's ink, as the rows above it are.
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
 import { Button, SwitchRow, isComposingKey, lucideGlyph } from '@liveworkspace/ui';
 import { lucideFile, lucideLayers, lucideRefreshCw } from '@liveworkspace/icons/lucide';
@@ -48,9 +48,17 @@ export function LiveEmbedTabList({
   const listed = tabs.state === 'ready' ? tabs.tabs : [];
   // Several tabs to choose between: one tab, or none read, leaves Whole file alone and no switch.
   const several = listed.length > 1;
+  // Opened near the dialog's foot, the list (and the switch under it) would sit below the fold: brought into view as it
+  // opens and again once its tabs are in, only as far as it needs (nearest), and at once under reduced motion.
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    ref.current?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  }, [tabs.state]);
 
   return (
     <div
+      ref={ref}
       id={id}
       data-live-embed-tabs={tabs.state}
       onKeyDown={(e) => {

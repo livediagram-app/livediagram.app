@@ -61,6 +61,7 @@ export function editorView({
     surface: designSlice.surface,
     tourSquare: layersSlice.tourSquare,
     addCustomColour: collaborationSlice.addCustomColour,
+    refreshLivePoster: collaborationSlice.refreshLivePoster,
     setTagColour: collaborationSlice.setTagColour,
     workbenchMode: designSlice.workbenchMode,
     appChrome: designSlice.appChrome,

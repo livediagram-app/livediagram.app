@@ -207,7 +207,11 @@ no `http://localhost/api` resource, so the ids mean nothing there.
 **The accounts Worker's `dev` script** runs three steps before `wrangler dev`:
 
 1. **`.dev.vars`.** When there is none, it is copied from `.dev.vars.example` (`packages/api-kit/scripts/dev-vars.ts`).
-   An existing `.dev.vars` is never changed: the copy is an exclusive create, so it can't overwrite one even in a race.
+   The copy is an exclusive create, so it can't overwrite one even in a race. An existing `.dev.vars` keeps every line
+   it has: a key the example gained since it was made (a new app's `INDEX_KEY_<APP>` at the index, say) is appended
+   with the example's local value, under a comment naming the script, and the log names each key added. A key the file
+   names only in a comment (`# KEY=…`) was turned off on purpose and is left out. Without this, an index set up before
+   an app existed refuses that app's grants, and its embeds and workspace frames show "Not Found".
    Every liveworkspace service with a `.dev.vars.example` (community, Drive, export, the index, media, telemetry) runs
    the same step first in its own `dev` script.
 2. **Migrations.** `wrangler d1 migrations apply --local`, as before.
@@ -224,7 +228,7 @@ elsewhere.
 
 **Each app's api** has a `.dev.vars.example` naming its local client (`ACCOUNTS_CLIENT_ID`, `ACCOUNTS_CLIENT_SECRET`),
 `ACCOUNTS_URL=http://localhost:3000`, `API_RESOURCE`, `AUTH_ORIGIN` (its router) and the local index (`INDEX_ORIGIN`,
-`INDEX_KEY`). Its `dev` script copies it to `.dev.vars` when there is none, but only once the checkout's accounts
+`INDEX_KEY`). Its `dev` script copies it to `.dev.vars` when there is none (and adds keys it gained, as above), but only once the checkout's accounts
 Worker has a `.dev.vars` (it has run `dev:workspace`), because an api that names an accounts Worker sends every guest
 there: started alone, the editor keeps working with no sign-in, as before. Run `dev:workspace` first, or restart the
 app after it. A test checks each app's example against the fixture, so the two can't drift.

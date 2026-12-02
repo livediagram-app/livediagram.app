@@ -288,6 +288,11 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
                 setTab={
                   state.isReadOnly || !state.pageEditing.editing ? undefined : state.applyLiveTab
                 }
+                setPoster={
+                  state.isReadOnly || !state.pageEditing.editing
+                    ? undefined
+                    : state.refreshLivePoster
+                }
               >
                 <EditorView />
               </LiveEmbedTabProvider>

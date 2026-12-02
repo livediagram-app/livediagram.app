@@ -42,8 +42,13 @@ export const liveNameOr = (name: string | undefined, app: LiveEmbedApp | undefin
   name?.trim() || (app ? `this ${appName(app)} file` : 'this file');
 
 export const liveEmbedWords = {
-  emptyTitle: (canChoose: boolean) =>
-    canChoose ? 'Double-click to choose a file' : 'No file chosen yet',
+  // `button`: the host shows its own Choose a File under it (a Dashboard slot), so no gesture is named.
+  emptyTitle: (canChoose: boolean, chooseBy: 'double-click' | 'button' = 'double-click') =>
+    !canChoose
+      ? 'No file chosen yet'
+      : chooseBy === 'button'
+        ? 'Choose a file to show here'
+        : 'Double-click to choose a file',
   emptyLine: 'A canvas, plan, page, design or knowledgebase from our apps, live and read-only.',
   // The dialog that makes one, and the tile, menu entry and Slot Settings action that open it (Work Tracker 1375).
   title: 'Embed File',
