@@ -84,7 +84,12 @@ export function seatByMembers(
       }
     }
     if (seated.size === 0) continue;
-    const order = [...rank].sort((a, b) => ax.cross(a) - ax.cross(b));
+    // Every node seated, the rank takes their members' order: a folded group's members no longer stand in the
+    // order the contracted layout gave the rank, and kept, its lines crossed on their way out.
+    const all = seated.size === rank.length;
+    const order = [...rank].sort((a, b) =>
+      all ? want.get(a.id)! - want.get(b.id)! : ax.cross(a) - ax.cross(b),
+    );
     const ids = order.map((n) => n.id);
     const byId = new Map(order.map((n) => [n.id, n]));
     const offsets = rankOffsets(

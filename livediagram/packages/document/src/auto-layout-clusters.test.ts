@@ -361,4 +361,37 @@ describe('wrapMembers', () => {
     expect(b.y - a.y).toBe(200);
     expect(contains(byId(els, 'g'), a) && contains(byId(els, 'g'), b)).toBe(true);
   });
+
+  it('keeps a folded group in its rows: only members that shared a rank before the fold trade places', () => {
+    // a, b, c, d folded two to a row (a b / c d); outside, x links to d and y to a, so sorting a column by them
+    // would put c over a.
+    const graph: DiagramGraph = {
+      nodes: ['a', 'b', 'c', 'd', 'x', 'y', 's'].map((id) => ({ id, label: id.toUpperCase() })),
+      edges: [
+        { from: 'a', to: 'b' },
+        { from: 'b', to: 'c' },
+        { from: 'c', to: 'd' },
+        { from: 's', to: 'a' },
+        { from: 'x', to: 'c' },
+        { from: 'y', to: 'a' },
+      ],
+      clusters: [{ id: 'g', members: ['a', 'b', 'c', 'd'] }],
+    };
+    const els = layoutClusteredGraph(graph, {
+      direction: 'LR',
+      makeEdgeId: makeIds(),
+      wrapMembers: (members) => {
+        const order = ['a', 'b', 'c', 'd'];
+        return members.map((m) => {
+          const i = order.indexOf(m.id);
+          return { ...m, x: (i % 2) * 300, y: Math.floor(i / 2) * 200 };
+        });
+      },
+    });
+    const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) => byId(els, id));
+    expect(a!.y).toBe(b!.y);
+    expect(c!.y).toBe(d!.y);
+    expect(c!.y).toBeGreaterThan(a!.y);
+    expect(b!.x).toBeGreaterThan(a!.x);
+  });
 });

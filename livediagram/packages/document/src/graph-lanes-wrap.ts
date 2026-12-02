@@ -1,6 +1,6 @@
 // Lanes wrap to the screen (docs/specs/015-api/mcp-server.md §4.7 "Long flows wrap to the screen"): a swimlane diagram
-// whose flow runs far longer than its lanes are tall folds its columns into bands, one under another, each band every
-// lane again with its title, as a long process is printed "continued" on the next strip. The first band's lanes are
+// whose flow runs far longer than its lanes are tall folds its columns into bands, one under another, each band its
+// lanes again with their titles (those with a step in it), as a long process is printed "continued" on the next strip. The first band's lanes are
 // the groups' own (their ids); each later band's are copies under ids of their own. The folding is graph-wrap.ts's.
 
 import { wrapToScreen, type FoldReturn } from './graph-wrap';
@@ -44,13 +44,45 @@ export function wrapLanes(laid: Element[]): { elements: Element[]; returns: Fold
     taken.add(out);
     return out;
   };
-  const bands: BoxedElement[] = wrapped.spans.flatMap(([lo], band) =>
-    lanes.map((lane) => ({
+  // Each band its lanes again, but only those with a step in that band: an empty lane is left out and the lanes below
+  // it move up into its room (each lane's first band keeps the group's own id).
+  const steps = boxes.filter((b) => !isLane(b));
+  const holds = (lo: number, hi: number) =>
+    steps.some((b) => b.y + b.height / 2 >= lo && b.y + b.height / 2 < hi);
+  const pitch = lanes.length > 1 ? lanes[1]!.y - lanes[0]!.y : 0;
+  let shifted = wrapped.elements;
+  let returns = wrapped.returns;
+  const bands: BoxedElement[] = [];
+  const named = new Set<string>();
+  // Bottom band first, its lowest lane first, so each lift moves only what has not been looked at yet.
+  const spans = wrapped.spans.map(([lo], band) => ({ lo, band }));
+  const kept: { lane: ShapeElement; band: number; y: number }[] = [];
+  for (const { lo, band } of [...spans].reverse())
+    for (const lane of [...lanes].reverse()) {
+      const y = lane.y + lo - top;
+      if (holds(y, y + lane.height) || lanes.length === 1) {
+        kept.push({ lane, band, y });
+        continue;
+      }
+      // Everything below the lane rises by one lane's pitch (its height and the gap after it).
+      const rise = pitch || lane.height;
+      const lift = (v: number) => (v > y ? v - rise : v);
+      shifted = shifted.map((el) => (isBoxed(el) && el.y > y ? { ...el, y: el.y - rise } : el));
+      returns = returns.map((r) => ({
+        ...r,
+        corners: r.corners.map((c) => ({ ...c, y: lift(c.y) })),
+      }));
+      for (const k of kept) if (k.y > y) k.y -= rise;
+    }
+  for (const { lane, band, y } of kept.reverse()) {
+    const own = !named.has(lane.id);
+    named.add(lane.id);
+    bands.push({
       ...lane,
-      ...(band === 0 ? {} : { id: copyId(lane.id, band) }),
-      y: lane.y + lo - top,
+      ...(own ? {} : { id: copyId(lane.id, band) }),
+      y,
       width: right - lane.x,
-    })),
-  );
-  return { elements: [...bands, ...wrapped.elements], returns: wrapped.returns };
+    });
+  }
+  return { elements: [...bands, ...shifted], returns };
 }

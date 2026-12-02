@@ -73,12 +73,14 @@ describe('screen fit', () => {
         'make-tea',
         'matching-run',
         'matching-service',
+        'matching-tab-run',
         'onboarding-lanes',
         'onboarding-run',
         'online-shop',
         'order-states',
         'ride-sharing-run',
         'ride-sharing',
+        'swimlane-run',
       ].map((f) => `${f}.json`),
     );
   });
@@ -98,6 +100,44 @@ describe('screen fit', () => {
     const { zoom, crossings } = measure('onboarding-lanes');
     expect(zoom).toBeGreaterThan(0.45);
     expect(crossings).toBe(0);
+  });
+
+  // Run 15 (2026-12-02): every band repeated every lane, IT empty in the second, 51%; each band now keeps only the lanes
+  // with a step in it, 63% (onboarding-lanes 54% to 57%).
+  it('folds lanes into bands that keep only the lanes with a step in them', () => {
+    const { zoom } = measure('swimlane-run');
+    expect(zoom).toBeGreaterThanOrEqual(0.55);
+    const els = laid('swimlane-run');
+    const lanes = els.filter((e) => e.type === 'shape' && e.shape === 'lane');
+    const steps = els.filter((e) => !lanes.includes(e));
+    expect(lanes.length).toBeGreaterThan(4);
+    for (const lane of lanes)
+      expect(
+        steps.some((s) => s.y + s.height / 2 > lane.y && s.y + s.height / 2 < bottom(lane)),
+      ).toBe(true);
+  });
+
+  // Run 19's second tab (2026-12-02): the Matching Service chain folded inside its frame, but each column re-sorted
+  // by outside neighbours, so the steps zig-zagged and 9 lines crossed at 73%. The fold now reads left to right, then
+  // the next row, the outside systems in their members' order: none cross, still 73%.
+  it('folds a chain inside its group in reading order, its outside systems beside their members', () => {
+    const { zoom, crossings } = measure('matching-tab-run');
+    expect(zoom).toBeGreaterThanOrEqual(0.73);
+    expect(crossings).toBeLessThanOrEqual(2);
+    const els = laid('matching-tab-run');
+    const chain = ['req', 'cand', 'filter', 'score', 'dispatch', 'offer', 'timeout', 'assign'].map(
+      (id) => box(els, id),
+    );
+    for (let i = 1; i < chain.length; i++) {
+      const [a, b] = [chain[i - 1]!, chain[i]!];
+      // The next step along the same row, or the first of the next row down.
+      if (i % 2) expect(b.x).toBeGreaterThan(a.x + a.width);
+      else expect(b.y).toBeGreaterThan(bottom(a));
+    }
+    const outside = ['geo', 'pricing', 'maps', 'notif', 'redis', 'kafka'].map(
+      (id) => box(els, id).y,
+    );
+    expect(outside).toEqual([...outside].sort((a, b) => a - b));
   });
 
   it('lays a small system out in tiers with no crossing lines', () => {
