@@ -655,6 +655,7 @@ W arrow-behind-box   orders→bus passes behind pay  fix: set orders->bus line=a
 | `arrow-dangling`    | error    | An arrow is pinned to an element that is gone                    | `rm <arrow>`                               |
 | `arrow-behind-box`  | warning  | An arrow passes through a box it does not connect                | `set <arrow> line=angled`                  |
 | `edge-crossings`    | warning  | More crossing arrow pairs than a quarter of the arrows           | `layout type:shape`                        |
+| `edge-overlap`      | warning  | Two arrows run on top of each other, one doubled line            | `set <arrow> line=curved`                  |
 | `label-collision`   | warning  | An arrow's label overlaps a box                                  | A shorter arrow label                      |
 | `label-overflow`    | warning  | A label needs more lines than its box holds                      | `text=sm`, or a shorter label and a `note` |
 | `node-isolated`     | warning  | A shape with no arrows, on a tab that is otherwise a graph       | `connect <ref> -> a`                       |

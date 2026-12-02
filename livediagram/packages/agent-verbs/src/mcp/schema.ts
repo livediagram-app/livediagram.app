@@ -50,9 +50,28 @@ import {
   STICKY_PRESETS,
   THEMES,
   truncateName,
+  DIAGRAM_LOOK_IDS,
+  DIAGRAM_LOOKS,
+  diagramStyleGuideMarkdown,
 } from '@livediagram/document';
 
 export const SCHEMA_RESOURCE_URI = 'livediagram://schema/elements';
+
+// The style guide (docs/specs/011-theme/style-guide.md): when to use each theme, finish and typeface, and the looks by
+// kind of diagram that "style" takes.
+export const STYLE_GUIDE_RESOURCE_URI = 'livediagram://guide/styles';
+
+export function styleGuideDoc(): string {
+  return diagramStyleGuideMarkdown({
+    theme: (id) => THEMES.find((t) => t.id === id)?.label ?? id,
+    font: (id) => FONTS.find((f) => f.id === id)?.label ?? id,
+  });
+}
+
+// The looks in brief, for the instructions and the "style" field: `architecture (system, cloud ...)`.
+const LOOKS_BRIEF = DIAGRAM_LOOKS.filter((l) => l.id !== 'everyday')
+  .map((l) => `${l.id} (${l.occasion.split(',').slice(0, 2).join(',').toLowerCase()})`)
+  .join('; ');
 
 const types = [...ELEMENT_TYPES].join(', ');
 const anchors = [...ANCHORS].join(', ');
@@ -297,15 +316,16 @@ YOU decide the layout; the server does not override a real arrangement.
 Set "theme" on create_document / add_tab to one of these presets and the server
 paints the whole diagram + canvas with it (you still omit per-element colours):
   ${themeIds}
-Defaults to "brand", the Default scheme: the plain, un-themed canvas, which
-follows each reader's own light / dark setting in the editor and paints no
-element colours at all. Rough guide: cool blues = ocean / sky / teal; greens = forest /
-pine / olive; warm = sunset / sand / rose / mocha; neutral = mono / steel /
-cream; dark backdrops = midnight / plum / abyss / espresso (or leave it on
-"brand", which is dark for a reader in dark mode); multi-colour (each branch a
-different hue) = rainbow / pastel / tropical / autumn / jewel; uml = standard
-UML notation colours. Pick one that fits the subject; one scheme applies to all
-tabs in a create_document call.
+"finish" draws it Professional, Flexible, Sketch or Marker, and "font" letters it.
+"style" sets all three in one choice, by kind of diagram: ${LOOKS_BRIEF}; everyday
+is the plain default. Left out, the server picks the look from the diagram itself
+(a C4 or cloud architecture lands Professional on steel, a mind map Marker on
+rainbow, a retro Marker on sand); anything named wins, and the answer says what
+was picked and why. The resource ${STYLE_GUIDE_RESOURCE_URI} says when to use each
+theme, finish, font and look. Keep the tones together: system, data and business
+diagrams read formal (Professional, a neutral or technical theme); workshops,
+brainstorms and informal plans read by hand (Marker or Sketch, a friendly theme).
+style_document changes any of them later.
 
 ## Design rules (diagrams that read well)
 - Nodes are SHAPES, not text. Use type "shape" (shape: "square" by default,
@@ -348,7 +368,14 @@ entities, lanes and charts carry content fields, documented on each tool's
 element argument. For a standard artefact that is not a node/edge graph (swot, roadmap,
 gantt, retrospective, ...) list_templates has hand-tuned scaffolds: pass its kind as
 "template" on create_document / add_tab, then fill in real labels with
-update_document. search_icons finds icon ids for "iconId" and a graph node's "icon".`;
+update_document. search_icons finds icon ids for "iconId" and a graph node's "icon".
+The look (theme, finish, font) is chosen to fit the content: "style" names a whole look by kind of diagram
+(${DIAGRAM_LOOK_IDS.filter((id) => id !== 'everyday').join(', ')}); left out, the server picks one from the diagram
+(system, data and business diagrams Professional, workshops and brainstorms Marker or Sketch) and says which; anything
+named wins, and style_document changes it later. ${STYLE_GUIDE_RESOURCE_URI} says when to use each theme, finish, font
+and look. A crossing warning on a write names the call that fixes it; "tidy" untangles a graph. Improving or tidying
+an existing tab is a targeted update_document edit ("ops" or "edits"), which keeps every element's icon and styling; a
+"replace" rebuilds the whole tab.`;
 
 // --- Tool input shapes (ZodRawShape). Element arrays are permissive; isValidTab
 // is the real guard, so there's no second schema to drift. ---
@@ -384,18 +411,38 @@ const themeField = themeId
   .optional()
   .describe(
     'Preset theme id that paints the whole diagram + canvas. One of: ' +
-      `${themeIds}. Omit per-element colours and let the theme own them. ` +
-      'Defaults to "brand".',
+      `${themeIds}. Omit per-element colours and let the theme own them. Left out, the server picks one.`,
   );
 
 const finishField = z
   .enum(FINISHES as unknown as [Finish, ...Finish[]])
   .optional()
   .describe(
-    'How the tab is drawn (docs/specs/008-canvas/finish.md): "flexible" (the default), "professional" ' +
-      '(crisp corners, thin lines, no shadows), "sketch" (hand-drawn pencil lines, hatched fills, a ' +
-      'handwriting font) or "marker" (bold felt-tip lines, coloured-in fills, marker lettering). An element ' +
-      'can carry its own "finish" too.',
+    'How the tab is drawn: professional (crisp: system, data, business), flexible (soft corners), sketch (pencil ' +
+      'by hand: drafts) or marker (felt-tip: workshops, brainstorms). Left out, the server picks one.',
+  );
+
+const fontIds = FONTS.map((f) => f.id).join(', ');
+
+const fontField = z
+  .string()
+  .optional()
+  .describe(`Typeface: ${fontIds}. Left out, the server picks one.`);
+
+const styleField = z
+  .string()
+  .optional()
+  .describe(
+    `A whole look (theme, finish, font) by kind of diagram: ${DIAGRAM_LOOK_IDS.join(', ')}, or "auto". Parts named ` +
+      'beside it win; left out, the server picks one.',
+  );
+
+const tidyField = z
+  .boolean()
+  .optional()
+  .describe(
+    'Untangle crossing arrows: every layout direction and line style is tried (raw elements: the server’s layout) ' +
+      'and the one crossing least kept.',
   );
 
 // Graph-first authoring (docs/specs/015-api/mcp-server.md §4.7): the LOW-BURDEN path. Give just the
@@ -767,6 +814,9 @@ export const createDocumentShape = {
   layout: layoutField,
   theme: themeField,
   finish: finishField,
+  font: fontField,
+  style: styleField,
+  tidy: tidyField,
   // Making a document is a use (docs/specs/015-api/mcp-server.md §4.3).
   markUsed: z
     .boolean()
@@ -791,6 +841,9 @@ export const addTabShape = {
   layout: layoutField,
   theme: themeField,
   finish: finishField,
+  font: fontField,
+  style: styleField,
+  tidy: tidyField,
 };
 
 export const updateDocumentShape = {
@@ -815,8 +868,11 @@ export const updateDocumentShape = {
   mermaid: mermaidField,
   elements: elementArray
     .optional()
-    .describe(`Replace mode: the full new element list. ${ELEMENT_SCHEMA_HINT}`),
+    .describe(
+      `Replace mode: the full new element list; one matching an old one by id or label keeps its icon and text style. ${ELEMENT_SCHEMA_HINT}`,
+    ),
   layout: layoutField,
+  tidy: tidyField,
   ops: z
     .array(
       z.object({
@@ -939,8 +995,6 @@ export const styleDocumentShape = {
       'A theme id, as create_document takes: recolours the tab, keeping colours set by hand.',
     ),
   finish: finishField,
-  font: z
-    .string()
-    .optional()
-    .describe(`The tab's typeface, one of: ${FONTS.map((f) => f.id).join(', ')}.`),
+  font: z.string().optional().describe(`The tab's typeface, one of: ${fontIds}.`),
+  style: styleField,
 };

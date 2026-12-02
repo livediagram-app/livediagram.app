@@ -194,6 +194,8 @@ export type ChangesetReplaceBody = {
   theme?: string;
   // The new tab's finish (docs/specs/008-canvas/finish.md).
   finish?: Finish;
+  // The new tab's typeface, a FONTS id.
+  font?: string;
   name?: string;
   sources?: ChangesetReplaceSources;
 };

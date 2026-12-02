@@ -1607,6 +1607,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "finish": {
         "$ref": "#/components/schemas/Finish"
       },
+      "font": {
+        "type": "string"
+      },
       "graph": {},
       "layout": {
         "enum": [
@@ -5080,6 +5083,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "arrow-dangling",
       "arrow-behind-box",
       "edge-crossings",
+      "edge-overlap",
       "label-collision",
       "label-overflow",
       "node-isolated",
@@ -5141,6 +5145,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "number",
           "null"
         ]
+      },
+      "edgeOverlaps": {
+        "type": "number"
       },
       "extent": {
         "anyOf": [

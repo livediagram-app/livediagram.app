@@ -226,6 +226,35 @@ arrows. `add_tab` does the same. A `theme` (the document's or a tab's) must be o
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
 
+**The look.** `create_document` takes `theme`, `finish`, `font` (a typeface id) and `style` (a whole look by diagram
+kind, or `"auto"`), each the document's; a tab may carry its own `theme`. What the call leaves out the server picks
+from the diagram's kind and content ([Style guide](../011-theme/style-guide.md#the-look-an-agent-leaves-out)): a C4
+or cloud architecture lands Professional on Steel, a mind map Marker on Rainbow, a retro Marker on Sand. Explicit
+choices always win, and a template tab keeps its own design unless one is given. The answer's `look` says what was
+picked and why in one short line and names `style_document` to change it. The guide itself is the
+`livediagram://guide/styles` resource (§4.6).
+
+**Wrong shapes, named.** The input check names the field, the type it takes and a one-line correct example for the
+mistakes agents make, rather than a bare "Provide tabs": `graph`, `elements` or `mermaid` sent as JSON text (a
+string) or as the wrong type, `graph`, `elements`, `mermaid` or `template` at the top level of `create_document`
+(they go inside a tab), `tabs` as a string or an object, `nodes` and `edges` outside a `graph`, and a key one or two
+letters off a known one, or a common other name for one (`links` for `edges`, `title` for `name`; `"tab"` and `"tabs"`
+are both known). `add_tab` and `update_document` get the same check
+for the fields they take. A field it does not know and cannot place is left to the schema's own check. The check
+runs before the schema's (`input-mistakes.ts`, wrapped round the SDK's input check in `server.ts`).
+
+**Crossings fixed, or the next call named.** A tab drawn from a `graph` or Mermaid flow whose lint reports
+`edge-crossings` is laid out again in the other directions and line styles the call left unset (`untangleGraph`,
+[Diagram lint](../024-agents/diagram-lint.md#where-it-runs)); the server keeps a variant only when it clearly lowers
+the tangle (crossings, arrows behind boxes and doubled lines, down by a fifth and at least two, no new errors), else
+the agent's own.
+`tidy: true` (on `create_document`, `add_tab` and `update_document`'s `replace`) tries every direction and line style,
+even ones the call set, and on raw `elements` tries the server's own layout, keeping whichever crosses least. The
+answer's `notes` say what changed (`Tab "Flow": untangled, laid out right with curved lines: 25 crossings to 9.`),
+and a crossing or doubled-line warning still standing names the exact call to make next: the lint's own fix as
+`update_document` edits (`Tab "Flow": 9 crossings left. Next: update_document {"documentId":…,"tabId":…,"mode":"edits","edits":"set a line=curved"}.`),
+or `tidy: true` when variants are left untried. A fix the lint gives in words is passed on as advice.
+
 ### 4.3a `add_tab`
 
 Add a **new tab** (its own canvas) to an existing document, the motivating case:
@@ -244,6 +273,11 @@ the tab was made without them when the deck could not be written. A C4 `template
 could not be, the tab kept). Returns the new `tabId`, `url`,
 and the rendered PNG. (Pair with `read_document`, which lists the document's
 existing tabs, to decide where a new one fits.)
+
+It takes `theme`, `finish`, `font`, `style` and `tidy` as `create_document` does. A look left out is the document's
+(the theme, finish and font its first tab has set), so a new tab matches the others; only when that tab sets none of
+them does the server pick from the new tab's content, and the answer's `look` says so. The font travels on the
+changeset's `replace` as its theme and finish do ([Agent changesets](../024-agents/agent-changesets.md)).
 
 An optional `folder` puts the new tab in a [tab folder](../006-document/tab-folders.md#agents): an existing name adds it as
 that folder's last tab, a new name starts one. The answer's `folder` names it.
@@ -274,7 +308,21 @@ touched element that changed is a conflict, an element a person has selected is
 refused as held. Both return the changeset's result lines, its [lint](../024-agents/diagram-lint.md) summary line
 (also as its own text block; `create_document` carries one per created tab) and
 the rendered PNG of the result. The model picks the mode: rebuild → `replace`;
-tweak → `ops`. Neither mode changes the tab's theme, finish or font: `style_document` does
+tweak → `ops`. The description steers to targeted edits (`ops` or `edits`) for improving or tidying a tab, and to
+`replace` only for a rebuild.
+
+**A rebuild keeps the styling.** A `replace` carries over what the old tab's elements were styled with when the new
+element leaves it out: an element whose id matches, else the one old element of the same type with exactly its label,
+keeps its icon (`iconId`, `iconPosition`, `iconSize`, `iconWeight`), text style (`textSize`, `textBold`, `textItalic`,
+`textUnderline`, `textAlignX`, `textAlignY`, `font`, `fontWeight`, `letterSpacing`, `textCase`), `colorPreset`, border
+(`strokeStyle`, `strokeWidth`, `borderRadius`), `finish`, card look (`cardMedia`, `cardHeader`, `accentEdge`,
+`chipLook`, `boundaryStyle`) and, on an arrow, its line and heads (`arrowStyle`, `arrowEnds`, `arrowheadShape`,
+`arrowheadStartShape`). An arrow matches by id only, since arrows often share a label, and a label two old elements
+share matches neither. A `graph` node without an `icon` takes the icon of the old element with its id, else its label.
+What the call sets always wins, and colours are the theme's as before. The answer's `notes` say how many elements kept
+something (`carry-style.ts`).
+
+Neither mode changes the tab's theme, finish or font: `style_document` does
 ([§4.9f](#49f-restyle-a-tab-style_document)), and the tool's description says so.
 
 **Edits.** `ops` mode takes `edits` instead of `ops` (`mode: "edits"` names the same mode, as agents read it): [edit operations](../024-agents/edit-operations.md) in the line
@@ -429,6 +477,10 @@ also summarised in the MCP server `instructions` and in the `create`/`update`
 input-schema field descriptions, so a client that ignores resources still gets
 enough. The schema text derives from `packages/document` types: single source of
 truth, no hand-maintained copy that can drift.
+
+A second resource, `livediagram://guide/styles`, is the [Style guide](../011-theme/style-guide.md) as Markdown: when to
+use each theme, finish and typeface, and the looks by diagram kind `style` takes. The schema resource's Themes section
+and the server instructions carry its rules in brief and point to it.
 
 ### 4.7 Graph-first authoring (the low-burden path)
 
@@ -1011,11 +1063,13 @@ triggers, conditions, steps and values.
 
 ### 4.9f Restyle a tab: `style_document`
 
-`{ documentId, tabId?, theme?, finish?, font? }`. Write. Changes an existing tab's look as the
+`{ documentId, tabId?, theme?, finish?, font?, style? }`. Write. `style` is a whole look from the
+[Style guide](../011-theme/style-guide.md) (`"auto"` picks from the tab's content), setting the theme, finish and font
+together; a part named beside it wins. Changes an existing tab's look as the
 [Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#agents) does: `theme` applies a theme exactly as picking it
 there does (in the light half, as agents paint), `finish` sets the tab's [finish](../008-canvas/finish.md) and `font`
 its [typeface](../004-interface-design/fonts.md), each clearing the elements' own. Without `tabId` every tab of the
-document is restyled. At least one of the three is required, and an unknown theme, finish or font is refused naming
+document is restyled. At least one of the four is required, and an unknown theme, finish or font is refused naming
 the valid ones, before anything is written. Each tab is one `style` [changeset](../024-agents/agent-changesets.md),
 so it is versioned, relayed to anyone with the tab open and undone like any other agent change. Answers
 `{ documentId, tabs[] of { tabId, name, rev }, lines[] }`, one line a tab (`Restyled tab "Flow": theme forest, finish
@@ -1193,23 +1247,23 @@ code or status: a document in the Trash, a view-only grant, an id that names not
 (a tab id the document lacks names its tabs, `rename_document` included, whose tab routes answer a bare 404 that would otherwise read as "no such document"); only a 5xx or a network failure throws. A deleted tab's refusal
 says why by its status (no such tab, view only, the last tab).
 
-| Tool                 | Result object                                                                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `find_documents`     | `count`, `documents[]` of `{ id, name, updatedAt, library, url, archived? }`                                                                      |
-| `read_document`      | `id`, `name`, `tab { id, name, rev, ... }`, `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                                      |
-| `list_templates`     | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`                                         |
-| `create_document`    | `id` and `documentId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`                                        |
-| `add_tab`            | `documentId`, `tabId`, `name`, `folder` when given, `url`, `changesetId`, `rev`, `text`, `lint`, `notes` when the graph or Mermaid lost something |
-| `change_tabs`        | `applied[]` (one line per change), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                                               |
-| `update_document`    | `id` and `documentId` (the same), `tabId`, `url`                                                                                                  |
-| `share_document`     | `url`, `role`, `expiresAt` (ms epoch, or null for never), `documentUrl`                                                                           |
-| `rename_document`    | `renamed` (`document` or `tab`), `name`, then `id` + `url` for a document or `tabId` for a tab                                                    |
-| `style_document`     | `documentId`, `tabs[]` of `{ tabId, name, rev }`, `lines[]` (one a tab, saying what changed)                                                      |
-| `delete_document`    | `deleted` (`document` or `tab`), `documentId`, then `trashed` + `restorableForDays` or `tabId`                                                    |
-| `list_trash`         | `trash[]` of `{ id, name, library, reason, deletedAt, purgeAt }` (ISO timestamps)                                                                 |
-| `restore_document`   | `restored`, `id`, `name` (null when the api omits it), `url`                                                                                      |
-| `archive_document`   | `archived`, `id`, `name`                                                                                                                          |
-| `unarchive_document` | `unarchived`, `id`, `name`, `library`, `url`                                                                                                      |
+| Tool                 | Result object                                                                                                                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `find_documents`     | `count`, `documents[]` of `{ id, name, updatedAt, library, url, archived? }`                                                                                                                         |
+| `read_document`      | `id`, `name`, `tab { id, name, rev, ... }`, `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                                                                                         |
+| `list_templates`     | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`                                                                                            |
+| `create_document`    | `id` and `documentId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`, `look` when the server picked it                                                         |
+| `add_tab`            | `documentId`, `tabId`, `name`, `folder` when given, `url`, `changesetId`, `rev`, `text`, `lint`, `look` when the server picked it, `notes` when the graph or Mermaid lost something or was untangled |
+| `change_tabs`        | `applied[]` (one line per change), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                                                                                                  |
+| `update_document`    | `id` and `documentId` (the same), `tabId`, `url`                                                                                                                                                     |
+| `share_document`     | `url`, `role`, `expiresAt` (ms epoch, or null for never), `documentUrl`                                                                                                                              |
+| `rename_document`    | `renamed` (`document` or `tab`), `name`, then `id` + `url` for a document or `tabId` for a tab                                                                                                       |
+| `style_document`     | `documentId`, `tabs[]` of `{ tabId, name, rev }`, `lines[]` (one a tab, saying what changed)                                                                                                         |
+| `delete_document`    | `deleted` (`document` or `tab`), `documentId`, then `trashed` + `restorableForDays` or `tabId`                                                                                                       |
+| `list_trash`         | `trash[]` of `{ id, name, library, reason, deletedAt, purgeAt }` (ISO timestamps)                                                                                                                    |
+| `restore_document`   | `restored`, `id`, `name` (null when the api omits it), `url`                                                                                                                                         |
+| `archive_document`   | `archived`, `id`, `name`                                                                                                                                                                             |
+| `unarchive_document` | `unarchived`, `id`, `name`, `library`, `url`                                                                                                                                                         |
 
 **The schema and the result can't drift.** Each tool is a verb in the shared catalogue
 (`packages/agent-verbs/src/verbs/mcp-tools.ts`, [CLI](cli.md#one-catalogue-for-the-cli-and-the-mcp)) holding its
