@@ -1,3 +1,4 @@
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { describe, expect, it } from 'vitest';
 import { actorFigureRect, actorNameRoom } from './actor-figure';
 
@@ -52,8 +53,9 @@ describe('actorFigureRect', () => {
       label: i === 0 ? 'word '.repeat(4_000) : `Customer, Courier & Restaurant Apps ${i}`,
       textSize: 'sm' as const,
     }));
-    const start = performance.now();
-    for (const a of actors) actorFigureRect(a);
-    expect(performance.now() - start).toBeLessThan(50);
+    const spent = cpuMsOf(() => {
+      for (const a of actors) actorFigureRect(a);
+    });
+    expect(spent).toBeLessThan(cpuBudgetMs(50));
   });
 });
