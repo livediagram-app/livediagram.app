@@ -1,21 +1,28 @@
 // A print estimate as the model is built (docs/specs/032-model/model-pages.md "The print estimate"): how long it
 // prints, the filament each colour takes and what it costs, worked out from the built meshes without slicing. A
 // slicer's answer depends on its settings; this is the same order of magnitude, from a typical 0.4 mm nozzle at 0.2 mm
-// layers: two walls and solid tops and bottoms (a shell 0.84 mm deep over the surface), the rest at the infill, PLA at
-// 1.24 g/cm³, an average 3.2 mm³ a second through the nozzle (walls slow, infill fast), a second a layer to move
-// between them, and a colour change (about 70 s and 0.25 g purged) each time a layer holds one more colour.
+// layers: two walls and solid tops and bottoms (a shell 0.84 mm deep over the surface), the rest at the infill, the
+// filament's density (PLA Basic's 1.26 g/cm³ by default), an average 3.2 mm³ a second through the nozzle (walls slow,
+// infill fast), a second a layer to move between them, and a colour change (about 70 s and 0.25 g purged) each time a layer holds one more colour.
 import type { BuiltModel } from '../build';
 import type { Model } from '../model';
 import { printedUnits } from './index';
+import { DEFAULT_MATERIAL } from './materials';
 
 export type EstimateSettings = {
   // The infill's share of the inside, 0 to 1.
   infill: number;
   // What a kilogram of filament costs, in the person's own currency.
   pricePerKg: number;
+  // The filament's density, g/cm³ (PLA Basic's when absent).
+  density?: number;
 };
 
-export const DEFAULT_ESTIMATE: EstimateSettings = { infill: 0.15, pricePerKg: 20 };
+export const DEFAULT_ESTIMATE: EstimateSettings = {
+  infill: 0.15,
+  pricePerKg: DEFAULT_MATERIAL.gbpPerKg,
+  density: DEFAULT_MATERIAL.density,
+};
 
 export type ColourEstimate = { colour: string; grams: number; cost: number };
 
@@ -32,7 +39,6 @@ export type PrintEstimate = {
 };
 
 const SHELL_MM = 0.84;
-const DENSITY = 1.24 / 1000; // g a mm³
 const FLOW = 3.2; // mm³ a second, on average
 const LAYER = 0.2;
 const LAYER_SECONDS = 1;
@@ -105,6 +111,8 @@ export function estimatePrint(
     }
   }
   const infill = Math.min(1, Math.max(0, settings.infill));
+  // g a mm³.
+  const density = (settings.density ?? DEFAULT_MATERIAL.density) / 1000;
   let used = 0;
   const colours: ColourEstimate[] = [];
   for (const [colour, e] of per) {
@@ -112,7 +120,7 @@ export function estimatePrint(
     const shell = Math.min(vol, e.area * SHELL_MM);
     const mm3 = shell + (vol - shell) * infill;
     used += mm3;
-    colours.push({ colour, grams: mm3 * DENSITY, cost: 0 });
+    colours.push({ colour, grams: mm3 * density, cost: 0 });
   }
   const layers = Math.max(1, Math.ceil(top / LAYER));
   // A layer holding k colours changes filament k - 1 times, starting in the colour the last layer ended in when it
@@ -135,7 +143,7 @@ export function estimatePrint(
   const kg = settings.pricePerKg / 1000;
   for (const c of colours) c.cost = c.grams * kg;
   colours.sort((a, b) => b.grams - a.grams);
-  const grams = used * DENSITY + purgeGrams;
+  const grams = used * density + purgeGrams;
   const seconds = START_SECONDS + used / FLOW + layers * LAYER_SECONDS + changes * CHANGE_SECONDS;
   return {
     minutes: seconds / 60,

@@ -7,7 +7,13 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { HoverCard } from '@liveworkspace/ui';
 import { CLUSTER_CONTROL_REST } from '@liveworkspace/workbench/components/canvas/cluster-strip';
 import { MODEL_PALETTE } from '@livedesign/model-engine';
-import { estimatePrint, optimiseModel } from '@livedesign/model-engine/export';
+import {
+  estimatePrint,
+  materialOf,
+  optimiseModel,
+  PRICES_READ,
+  PRINT_MATERIALS,
+} from '@livedesign/model-engine/export';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import {
   ESTIMATE_CURRENCIES,
@@ -167,7 +173,32 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
                 Add a solid shape to see how long it prints.
               </p>
             )}
-            <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 border-t border-slate-100 px-1 pt-3 dark:border-slate-800">
+            <div className="flex flex-col gap-1 border-t border-slate-100 px-1 pt-3 dark:border-slate-800">
+              <label className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Material
+                </span>
+                <select
+                  aria-label="Material"
+                  value={prefs.material}
+                  onChange={(e) => setEstimatePrefs({ material: e.target.value })}
+                  className={`${FIELD} cursor-pointer`}
+                >
+                  {PRINT_MATERIALS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p
+                className="text-[11px] text-slate-500 dark:text-slate-400"
+                data-model-list-price=""
+              >
+                {listLine(prefs)}
+              </p>
+            </div>
+            <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 px-1">
               <label className="flex flex-col gap-0.5">
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   Infill %
@@ -220,8 +251,8 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
               </select>
             </div>
             <p className="px-1 text-xs text-slate-500 dark:text-slate-400">
-              An estimate for a 0.4 mm nozzle at 0.2 mm layers in PLA, without supports. Your slicer
-              gives the final figure.
+              An estimate for a 0.4 mm nozzle at 0.2 mm layers in {materialOf(prefs.material).name},
+              without supports. Your slicer gives the final figure.
             </p>
           </div>
         </ModelClusterPopover>
@@ -261,4 +292,15 @@ function optimise(
     ? ` ${formatDuration(out.before.minutes)} to ${formatDuration(after.minutes)}, ${money(out.before.cost)} to ${money(after.cost)}.`
     : '';
   view.toast(`Optimised: ${did.join(', ')}.${saved} Undo puts it back.`, 'done');
+}
+
+// Where the price comes from: the material's list price on Bambu Lab's UK store (in pounds), said beside the field.
+function listLine(prefs: { material: string; currency: string; pricePerKg: number }): string {
+  const m = materialOf(prefs.material);
+  const list = `£${m.gbpPerKg.toFixed(2)}`;
+  if (prefs.currency !== 'GBP')
+    return `Bambu Lab UK lists ${m.name} at ${list} a kg (${PRICES_READ}). Enter what you pay in ${prefs.currency}.`;
+  return Math.abs(prefs.pricePerKg - m.gbpPerKg) < 0.005
+    ? `Bambu Lab's list price, ${list} a kg, not a sale price (${PRICES_READ}).`
+    : `Your own price. Bambu Lab lists ${m.name} at ${list} a kg.`;
 }

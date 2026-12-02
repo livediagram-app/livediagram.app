@@ -244,8 +244,15 @@ It is for everyone who can see the model, Viewers too: reading it changes nothin
 - The time, the total filament and its cost.
 - **Filament**: each colour's grams and cost, most first, named as the colour picker names it; and, with more than one
   colour, the colour changes and the filament they purge.
-- **Infill %** (15 by default), **Price per kg** (20 by default) and the currency (the browser's region's, or picked):
-  each person's own, kept in this browser (`livedesign:model-estimate`), not in the design.
+- **Material**: Bambu Lab's own filaments (PLA Basic first, the default; PLA Matte, PLA Silk+, PETG Basic, ABS, ASA,
+  TPU for AMS, PLA-CF, PC, PAHT-CF, Support for PLA), each with its density from Bambu Studio's profiles (so the grams
+  follow the material) and its list price a kilogram on Bambu Lab's UK store: the MSRP, never a sale or bulk price,
+  a half-kilogram spool doubled (`PRINT_MATERIALS`, read on 2 December 2026; read again when they move). A line under
+  it says where the price comes from, or that the price is the person's own.
+- **Infill %** (15 by default), **Price per kg** and the currency (the browser's region's, or picked). In pounds,
+  picking a material sets its list price; in another currency the list price is shown in pounds and the price is the
+  person's own (20 until set). Each person's own, kept in this browser (`livedesign:model-estimate`), not in the
+  design.
 - A line saying it is an estimate for a 0.4 mm nozzle at 0.2 mm layers in PLA without supports, and that the slicer
   gives the final figure.
 
@@ -265,7 +272,7 @@ puts it back."), or that the model is already optimised. Infill and price are th
 so Optimise leaves them.
 
 The engine's `estimatePrint` reads the built meshes, with no slicing: each colour's volume (signed tetrahedra) and
-surface, a 0.84 mm shell over the surface plus the infill inside, PLA at 1.24 g/cm³, an average 3.2 mm³ a second
+surface, a 0.84 mm shell over the surface plus the infill inside, the material's density, an average 3.2 mm³ a second
 through the nozzle, a second a layer, three minutes to start, and per colour change 70 s and 0.25 g purged (a layer
 holding k colours changes k - 1 times, once more when it cannot start in the last layer's colour). Holes are already
 cut. A 20 mm cube reads about 4 g and a quarter of an hour. Measured: 5 ms for

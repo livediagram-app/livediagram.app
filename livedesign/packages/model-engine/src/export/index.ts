@@ -168,3 +168,4 @@ ${body}
 }
 export * from './estimate';
 export * from './optimise';
+export * from './materials';

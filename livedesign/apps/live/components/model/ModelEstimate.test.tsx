@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadKernel, ModelBuilder } from '@livedesign/model-engine/build';
 import { modelUi } from '@/lib/model-editor/model-ui';
-import { setEstimatePrefs } from '@/lib/model-editor/estimate-settings';
+import { resetEstimatePrefs, setEstimatePrefs } from '@/lib/model-editor/estimate-settings';
 import { formatDuration, ModelEstimate } from './ModelEstimate';
 import { modelView } from './model-view-test-utils';
 
@@ -17,6 +17,7 @@ afterEach(() => {
   cleanup();
   modelUi.reset();
   localStorage.clear();
+  resetEstimatePrefs();
 });
 
 const part = (id: string, colour: string, z = 0) => ({
@@ -78,6 +79,31 @@ describe('the print estimate', () => {
     render(<ModelEstimate model={{ ...modelView([tall], false).view, builder }} />);
     fireEvent.click(screen.getByRole('button', { name: /Print estimate/ }));
     expect(screen.queryByRole('button', { name: 'Optimise Model' })).toBeNull();
+  });
+
+  it('starts on PLA Basic at its list price in pounds, and a material picked takes its own', () => {
+    act(() => setEstimatePrefs({ currency: 'GBP' }));
+    render(<ModelEstimate model={{ ...modelView([part('a', '#3b82f6')]).view, builder }} />);
+    fireEvent.click(screen.getByRole('button', { name: /Print estimate/ }));
+    const select = screen.getByLabelText<HTMLSelectElement>('Material');
+    expect(select.value).toBe('pla-basic');
+    expect(screen.getByLabelText<HTMLInputElement>('Filament price per kilogram').value).toBe(
+      '13.99',
+    );
+    expect(screen.getByText(/list price, £13.99 a kg, not a sale price/)).toBeTruthy();
+    const plaGrams = screen.getByRole('list', { name: 'Filament by colour' }).textContent;
+    fireEvent.change(select, { target: { value: 'pc' } });
+    expect(screen.getByLabelText<HTMLInputElement>('Filament price per kilogram').value).toBe(
+      '36.99',
+    );
+    // PC is lighter than PLA: the same model weighs less.
+    expect(screen.getByRole('list', { name: 'Filament by colour' }).textContent).not.toBe(plaGrams);
+    fireEvent.change(screen.getByLabelText('Filament price per kilogram'), {
+      target: { value: '30' },
+    });
+    expect(screen.getByText(/Your own price\. Bambu Lab lists PC at £36\.99/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Currency'), { target: { value: 'USD' } });
+    expect(screen.getByText(/Enter what you pay in USD/)).toBeTruthy();
   });
 
   it('writes durations in minutes, then hours and minutes', () => {
