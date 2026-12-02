@@ -357,6 +357,13 @@ export function ModelPartPanel({
               </button>
             ))}
           </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {hole === true
+              ? 'Cuts its shape out of the solids it is grouped with: select it and a solid, then Group.'
+              : hole === false
+                ? 'Adds material. A hole cuts its shape out of the solids you group it with.'
+                : 'Some are solid, some are holes.'}
+          </p>
         </Section>
         {hole ? null : (
           <Section title="Colour">

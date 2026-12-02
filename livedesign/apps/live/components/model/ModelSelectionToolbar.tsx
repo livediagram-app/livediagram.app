@@ -106,13 +106,18 @@ export function ModelSelectionToolbar({
           <span aria-hidden className="mx-0.5 h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
       ) : null}
+      {/* Named in words, not a glyph alone: a hole is the idea newcomers miss, so its tooltip says what it does. */}
       <ToolButton
-        label={allHoles ? 'Make Solid' : 'Make Hole'}
+        label={
+          allHoles
+            ? 'Make Solid: it adds material again'
+            : 'Make Hole: it cuts its shape out of the solids you group it with'
+        }
+        wide={allHoles ? 'Make Solid' : 'Make Hole'}
         shortcut="H"
-        on={allHoles}
         onClick={() => act.toggleHole(view)}
       >
-        {allHoles ? ModelGlyphs.hole() : ModelGlyphs.solid()}
+        {allHoles ? ModelGlyphs.solid() : ModelGlyphs.hole()}
       </ToolButton>
       {grouped ? (
         <ToolButton label="Ungroup" shortcut="⇧⌘G" onClick={() => act.ungroup(view)}>

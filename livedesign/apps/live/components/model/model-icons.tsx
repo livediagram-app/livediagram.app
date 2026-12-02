@@ -109,10 +109,12 @@ export const ModelGlyphs = {
       <rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor" fillOpacity={0.25} />
     </Svg>
   ),
+  // A block with a round hole cut down into it: what a hole part does to the solid it is grouped with.
   hole: () => (
     <Svg>
-      <rect x="4" y="4" width="16" height="16" rx="2" strokeDasharray="3 2.5" />
-      <path d="m8 12 4-4M8 16l8-8M12 16l4-4" strokeWidth={1.25} />
+      <path d="M3 8.5 12 4l9 4.5v8L12 21l-9-4.5Z" fill="currentColor" fillOpacity={0.18} />
+      <path d="M3 8.5 12 13l9-4.5M12 13v8" />
+      <ellipse cx="12" cy="8.5" rx="3" ry="1.5" fill="currentColor" fillOpacity={0.55} />
     </Svg>
   ),
   group: () => (

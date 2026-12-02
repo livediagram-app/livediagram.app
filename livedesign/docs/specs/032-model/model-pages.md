@@ -147,7 +147,9 @@ the camera, and gone while a part is dragged or turned, and for anyone who may n
 
 - **Edit Text** (Enter), first, when the selection holds one text part (alone, or in its group, as a Name Tag's): opens
   the Part panel with its words selected to type over.
-- **Solid** or **Hole**: turn the selection solid or into holes (H toggles).
+- **Make Hole**, or **Make Solid** for holes: named in words beside a block-with-a-hole glyph, its tooltip saying what
+  it does ("cuts its shape out of the solids you group it with"); H toggles. The Part panel's Kind says the same under
+  its Solid and Hole.
 - **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
 - **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right), **Mirror** (M, then the axis), **Align** (L: left,
   centre, right on X; front, centre, back on Y; bottom, middle, top on Z, against the selection's bounds),
