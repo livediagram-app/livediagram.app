@@ -11,6 +11,8 @@ depends on one of them: a change to `packages/ui` reaches every product's editor
 change reaches the workspaces whose dependencies moved. The Plan jobs check out the whole history
 without old file contents (`filter: blob:none`): the diff needs commits and trees only, and fetching
 every blob of every branch took a minute a run and outran the jobs' 5-minute limit when GitHub was slow.
+Every job's `pnpm install` (the `setup` and `e2e-setup` actions) gets 3 minutes and one retry, since a
+stalled package download has no timeout of its own.
 `ci-plan.mjs` then groups the workspaces by product:
 
 | Group         | Folders                       | Editor (sharded)        |
