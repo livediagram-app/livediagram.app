@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { layoutGraph, type GraphInput } from './graph-input';
 import { labelBoxSize } from './graph-authoring';
+import { drawnCrossings } from './graph-crossings';
 import { routeLoops, segmentHitsBox, sideStepEdges, withTones, type Routes } from './graph-look';
+import { applyRoutes } from './graph-look-routes';
 import type { ArrowElement, BoxedElement, Element } from './index';
 
 // The graph look (docs/specs/015-api/mcp-server.md §4.7 "The graph look").
@@ -896,6 +898,97 @@ describe('frames as walls', () => {
       for (const [p, q] of route.corners.slice(1).map((c, i) => [route.corners[i]!, c] as const))
         expect(segmentHitsBox(p, q, f)).toBe(false);
     }
+  });
+});
+
+describe('frames are not walls between groups', () => {
+  const box = (id: string, x: number, y: number, extra: object = {}): Element => ({
+    id,
+    type: 'shape',
+    shape: 'square',
+    x,
+    y,
+    width: 200,
+    height: 60,
+    ...extra,
+  });
+  const line = (id: string, from: string, to: string): Element => ({
+    id,
+    type: 'arrow',
+    from: { kind: 'pinned', elementId: from, anchor: 's' },
+    to: { kind: 'pinned', elementId: to, anchor: 'n' },
+    arrowStyle: 'angled',
+  });
+
+  it('leaves a line between members of two groups straight through a third group it passes', () => {
+    // a (group A) over b (group B), group G between them, its one member clear of the line.
+    const els = [
+      box('A', -20, -20, { shape: 'frame', width: 240, height: 100 }),
+      box('a', 0, 0),
+      box('G', -60, 150, { shape: 'frame', width: 420, height: 160 }),
+      box('m', 140, 200),
+      box('B', -20, 400, { shape: 'frame', width: 240, height: 100 }),
+      box('b', 0, 420),
+      line('x', 'a', 'b'),
+    ];
+    const routes: Routes = new Map();
+    routeLoops(els, 'TB', new Set(), routes);
+    // Not a loop at all: it keeps its straight line down through G's border.
+    expect(routes.has('x')).toBe(false);
+  });
+
+  it('still routes round a group a line from an ungrouped node would cross', () => {
+    const els = [
+      box('a', 0, 0),
+      box('G', -60, 150, { shape: 'frame', width: 420, height: 160 }),
+      box('m', 140, 200),
+      box('B', -20, 400, { shape: 'frame', width: 240, height: 100 }),
+      box('b', 0, 420),
+      line('x', 'a', 'b'),
+    ];
+    const routes: Routes = new Map();
+    routeLoops(els, 'TB', new Set(), routes);
+    expect(routes.has('x')).toBe(true);
+  });
+});
+
+describe('routing loops twice', () => {
+  it('routes a loop again once every other is drawn, round a line it was routed across', () => {
+    // L2 (shorter) is routed first, before L0 exists, and takes the way L0 then has to cross; routed again, it goes
+    // round. Found by a search over small random layouts.
+    const b = (id: string, x: number, y: number): Element => ({
+      id,
+      type: 'shape',
+      shape: 'square',
+      x,
+      y,
+      width: 200,
+      height: 60,
+    });
+    const a = (id: string, from: string, to: string, fa: string, ta: string): Element =>
+      ({
+        id,
+        type: 'arrow',
+        from: { kind: 'pinned', elementId: from, anchor: fa },
+        to: { kind: 'pinned', elementId: to, anchor: ta },
+        arrowStyle: 'angled',
+      }) as Element;
+    const els = [
+      b('n0', 0, 0),
+      b('n1', 600, 80),
+      b('n2', 600, 150),
+      b('n3', 300, 230),
+      b('n4', 300, 300),
+      a('f0', 'n0', 'n1', 's', 'n'),
+      a('f1', 'n1', 'n2', 's', 'n'),
+      a('f2', 'n2', 'n3', 's', 'n'),
+      a('f3', 'n3', 'n4', 's', 'n'),
+      a('L0', 'n0', 'n4', 'e', 'e'),
+      a('L2', 'n4', 'n1', 'e', 'e'),
+    ];
+    const routes: Routes = new Map();
+    const next = routeLoops(els, 'TB', new Set(), routes);
+    expect(drawnCrossings(applyRoutes(next, routes))).toBe(0);
   });
 });
 
