@@ -14,6 +14,7 @@ import {
   chipLabelIssue,
   elementValidationIssue,
   getBuiltInTheme,
+  graphOverviewNote,
   graphTurnNote,
   invertElementOps,
   isValidTab,
@@ -65,7 +66,9 @@ function fromGraph(graph: GraphInput, themeId: string | undefined): Built {
   const { elements } = tab('graph', 'graph');
   // Drawn the other way because that crosses clearly fewer lines (graph-turn.ts): known once laid out, never again.
   const turned = graphTurnNote(graph);
-  return { elements, tab, ...(turned ? { notes: [turned] } : {}) };
+  // Too dense to read at its opening zoom: says so, and how to split it (graph-overview-hint.ts).
+  const notes = [turned, graphOverviewNote(graph, elements)].filter((n): n is string => n !== null);
+  return { elements, tab, ...(notes.length ? { notes } : {}) };
 }
 
 function fromElements(

@@ -25,7 +25,7 @@ const WRAP_MIN_RANKS = 3;
 // How many lines may cross a break between groups before each further one costs the fold.
 const WRAP_FRAMED_FREE_LINES = 3;
 // A fold is kept only when the drawing then fits the screen at least this much larger.
-const WRAP_GAIN = 1.15;
+const WRAP_GAIN = 1.08;
 // What each line crossing a break beyond its one return costs a fold's fit.
 const WRAP_CROSS_COST = 0.85;
 // The cost per line crossing a fold for a fold that is drawn, then judged by where its lines cross (graph-fold-guard.ts).

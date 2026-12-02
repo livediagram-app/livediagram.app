@@ -1,0 +1,59 @@
+{
+  "graph": {
+    "title": "Ride lifecycle",
+    "subtitle": "States of a ride from request to completion or cancellation",
+    "style": "flow",
+    "direction": "right",
+    "nodes": [
+      { "id": "start", "shape": "circle" },
+      { "id": "requested", "label": "Requested" },
+      { "id": "matched", "label": "Driver matched" },
+      { "id": "arriving", "label": "Driver en route" },
+      { "id": "arrived", "label": "Driver arrived" },
+      { "id": "inprogress", "label": "In progress" },
+      { "id": "payment", "label": "Payment pending" },
+      { "id": "payfail", "label": "Payment failed", "tone": "muted" },
+      { "id": "completed", "label": "Completed" },
+      { "id": "dispute", "label": "Disputed", "tone": "muted" },
+      { "id": "resolved", "label": "Dispute resolved" },
+      { "id": "nodrivers", "label": "No driver found", "tone": "muted" },
+      { "id": "cancelled", "label": "Cancelled", "tone": "strong" },
+      { "id": "driverns", "label": "Driver no-show", "tone": "muted" },
+      { "id": "riderns", "label": "Rider no-show", "tone": "muted" },
+      { "id": "end", "shape": "final-state" }
+    ],
+    "edges": [
+      { "from": "start", "to": "requested" },
+      { "from": "requested", "to": "matched", "label": "driver accepts" },
+      { "from": "requested", "to": "nodrivers", "label": "search timeout" },
+      { "from": "requested", "to": "cancelled", "label": "rider cancels" },
+      { "from": "nodrivers", "to": "cancelled" },
+      { "from": "matched", "to": "arriving", "label": "driver departs" },
+      {
+        "from": "matched",
+        "to": "requested",
+        "label": "driver cancels: rematch",
+        "line": "dashed"
+      },
+      { "from": "matched", "to": "cancelled", "label": "rider cancels" },
+      { "from": "arriving", "to": "arrived", "label": "reaches pickup" },
+      { "from": "arriving", "to": "driverns", "label": "driver stalls/unreachable" },
+      { "from": "arriving", "to": "cancelled", "label": "rider cancels (fee may apply)" },
+      { "from": "driverns", "to": "requested", "label": "rematch", "line": "dashed" },
+      { "from": "driverns", "to": "cancelled", "label": "rider gives up, no fee" },
+      { "from": "arrived", "to": "inprogress", "label": "rider boards" },
+      { "from": "arrived", "to": "riderns", "label": "wait timer expires" },
+      { "from": "riderns", "to": "cancelled", "label": "no-show fee charged" },
+      { "from": "inprogress", "to": "payment", "label": "trip ends" },
+      { "from": "payment", "to": "completed", "label": "charge succeeds" },
+      { "from": "payment", "to": "payfail", "label": "charge declined" },
+      { "from": "payfail", "to": "payment", "label": "retry / new card", "line": "dashed" },
+      { "from": "payfail", "to": "completed", "label": "debt collected later" },
+      { "from": "completed", "to": "dispute", "label": "rider/driver disputes" },
+      { "from": "dispute", "to": "resolved", "label": "review decided" },
+      { "from": "resolved", "to": "end", "label": "refund or upheld" },
+      { "from": "completed", "to": "end", "label": "closed" },
+      { "from": "cancelled", "to": "end" }
+    ]
+  }
+}

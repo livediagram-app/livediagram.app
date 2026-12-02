@@ -97,13 +97,39 @@ describe('create_document untangles on tidy', () => {
 const turning = (): GraphInput => ({
   direction: 'down',
   nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
-  edges: '0>1 1>2 4>0 0>6 0>2 0>6 6>3 2>6 2>4 1>2 0>5 3>6 2>1'.split(' ').map((pair) => {
+  edges: '0>1 1>2 2>1 6>3 2>4 5>6 5>3 3>1 2>6 1>6 3>5 6>2'.split(' ').map((pair) => {
     const [from, to] = pair.split('>');
     return { from: `n${from}`, to: `n${to}` };
   }),
 });
 const TURNED =
   /^Tab "(Stack|Flow)": drawn right, not down as asked: down crossed \d+ lines, right crosses \d+\.$/;
+
+// docs/specs/015-api/mcp-server.md §4.7 "A dense overview says to split it".
+describe('a dense graph tab is told how to split', () => {
+  it('create_document says so, naming the tab link', async () => {
+    const { call } = toolsHarness();
+    const answer = await call('create_document', {
+      name: 'Dense',
+      tabs: [
+        {
+          name: 'System',
+          graph: {
+            nodes: Array.from({ length: 24 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+            edges: Array.from({ length: 24 }, (_, i) => ({
+              from: `n${i}`,
+              to: `n${(i * 3 + 1) % 24}`,
+            })),
+          },
+        },
+      ],
+    });
+    const notes = answer.structuredContent.notes as string[];
+    expect(
+      notes.filter((n) => /^Tab "System": opens at \d+% with 24 boxes\. .*"kind":"tab"/.test(n)),
+    ).toHaveLength(1);
+  });
+});
 
 describe('a direction turned is said back', () => {
   it('create_document says a graph was drawn the other way', async () => {

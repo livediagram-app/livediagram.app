@@ -7,7 +7,7 @@
 
 import { ACTOR_VIEWBOX } from './shape-geometry';
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
-import { LABEL_LINE_HEIGHT } from './svg-render-primitives';
+import { LABEL_LINE_HEIGHT, estimatedLabelMeasure, wrapLabel } from './svg-render-primitives';
 import { PADDING_PX, type Padding, type TextSize } from '@liveworkspace/model-core/basics';
 
 /** How far down the 130-high actor geometry the legs reach; the rest is the name's band. */
@@ -21,11 +21,26 @@ type ActorLike = {
   padding?: Padding | undefined;
 };
 
-/** The room an actor's name needs under the figure: its lines and the label padding both sides. */
-export function actorNameRoom(el: Pick<ActorLike, 'label' | 'textSize' | 'padding'>): number {
+/**
+ * The room an actor's name needs under the figure: its lines and the label padding both sides. Given the box's width,
+ * a line too long for it counts as the lines it wraps to (run 17: "Customer, Courier & Restaurant Apps" wrapped to two
+ * lines in a 240 px box while the figure kept one line's room, so its legs ran through the name); the width is
+ * estimated (estimatedLabelMeasure), as headless renders wrap, and every renderer shares it.
+ */
+export function actorNameRoom(
+  el: Pick<ActorLike, 'label' | 'textSize' | 'padding'> & { width?: number | undefined },
+): number {
   if (!el.label) return 0;
-  const lines = el.label.split('\n').length;
-  return lines * labelFontPx(el.textSize) * LABEL_LINE_HEIGHT + 2 * PADDING_PX[el.padding ?? 'sm'];
+  const px = labelFontPx(el.textSize);
+  const pad = PADDING_PX[el.padding ?? 'sm'];
+  const written = el.label.split('\n');
+  const room = el.width === undefined ? 0 : el.width - 2 * pad;
+  const measure = estimatedLabelMeasure(px);
+  const lines =
+    room > 0
+      ? written.reduce((n, line) => n + Math.max(1, wrapLabel(line, room, measure).length), 0)
+      : written.length;
+  return lines * px * LABEL_LINE_HEIGHT + 2 * pad;
 }
 
 /** The element-local rect the actor geometry is fitted into (meet, centred across). */

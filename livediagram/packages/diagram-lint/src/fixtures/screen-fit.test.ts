@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   buildGraphTab,
+  graphOverviewNote,
   graphTurnedTo,
   graphTurnNote,
   isBoxed,
@@ -33,6 +34,9 @@ import { routeMeasures } from './route-measures';
 // weighed for legibility (2026-12-02): food-delivery 2 crossings at 63%, the rest as they were.
 
 const DIR = join(__dirname, 'screen-fit');
+// A test laying out run 19, b17, food delivery, ride sharing or b16 can take seconds on a busy CI runner; its speed is
+// guarded by the CPU budget tests, not here.
+const HEAVY = 30_000;
 const measure = (name: string) => {
   const input = JSON.parse(readFileSync(join(DIR, `${name}.json`), 'utf8')) as {
     graph?: GraphInput;
@@ -68,14 +72,17 @@ describe('screen fit', () => {
       [
         'aws-run',
         'aws-vpc-run',
+        'c4-containers-run',
         'cicd-pipeline',
         'claim-lanes-run',
+        'decision-tree-run',
         'food-delivery-flat',
         'food-delivery-run',
         'food-delivery',
         'game-backend-run',
         'grouped-pipeline',
         'home-network-run',
+        'login-back-run',
         'login-loop-run',
         'login-run',
         'make-tea',
@@ -87,6 +94,8 @@ describe('screen fit', () => {
         'online-shop',
         'order-states',
         'ride-down-run',
+        'ride-lifecycle-run',
+        'ride-overview-r5-run',
         'ride-overview-run',
         'ride-sharing-run',
         'ride-sharing',
@@ -201,31 +210,39 @@ describe('screen fit', () => {
   it.each([
     ['food-delivery', 0, 0.54],
     ['ride-sharing', 10, 0.45],
-  ] as const)('draws %s with at most %i crossings, opening at %d or more', (name, cap, least) => {
-    const { zoom, crossings } = measure(name);
-    expect(crossings).toBeLessThanOrEqual(cap);
-    expect(zoom).toBeGreaterThanOrEqual(least);
-  });
+  ] as const)(
+    'draws %s with at most %i crossings, opening at %d or more',
+    (name, cap, least) => {
+      const { zoom, crossings } = measure(name);
+      expect(crossings).toBeLessThanOrEqual(cap);
+      expect(zoom).toBeGreaterThanOrEqual(least);
+    },
+    HEAVY,
+  );
 
   it('stands a VPC as a block, its public subnet over its private one', () => {
     const els = laid('aws-run');
     expect(bottom(box(els, 'pub'))).toBeLessThan(box(els, 'priv').y);
   });
 
-  it('draws a flat system with each database under its service and the topics in a band between services', () => {
-    const els = laid('food-delivery-flat');
-    for (const s of ['user', 'rest', 'menu', 'order', 'pay', 'disp', 'loc', 'notif']) {
-      expect(midX(box(els, `${s}db`))).toBeCloseTo(midX(box(els, s)));
-      expect(box(els, `${s}db`).y).toBeGreaterThan(bottom(box(els, s)));
-    }
-    const services = ['user', 'rest', 'menu', 'order', 'pay', 'disp', 'loc', 'notif'].map(
-      (s) => box(els, s).y,
-    );
-    for (const t of ['t_order', 't_pay', 't_rest', 't_disp', 't_loc']) {
-      expect(box(els, t).y).toBeGreaterThan(Math.min(...services));
-      expect(box(els, t).y).toBeLessThan(Math.max(...services));
-    }
-  });
+  it(
+    'draws a flat system with each database under its service and the topics in a band between services',
+    () => {
+      const els = laid('food-delivery-flat');
+      for (const s of ['user', 'rest', 'menu', 'order', 'pay', 'disp', 'loc', 'notif']) {
+        expect(midX(box(els, `${s}db`))).toBeCloseTo(midX(box(els, s)));
+        expect(box(els, `${s}db`).y).toBeGreaterThan(bottom(box(els, s)));
+      }
+      const services = ['user', 'rest', 'menu', 'order', 'pay', 'disp', 'loc', 'notif'].map(
+        (s) => box(els, s).y,
+      );
+      for (const t of ['t_order', 't_pay', 't_rest', 't_disp', 't_loc']) {
+        expect(box(els, t).y).toBeGreaterThan(Math.min(...services));
+        expect(box(els, t).y).toBeLessThan(Math.max(...services));
+      }
+    },
+    HEAVY,
+  );
 
   it('stacks a chain of groups into rows, each group whole, opening at 60% or more', () => {
     const { zoom, aspect, crossings } = measure('grouped-pipeline');
@@ -258,6 +275,17 @@ describe('screen fit', () => {
     // "Attempts reached 5?" pulled across the rank and looping over the top: a side step now travels with the node
     // that sends it out (element-model auto-layout.ts), 0 at 50%. Run 13's AWS VPC held at 1 crossing and 59%.
     ['ride-down-run', 5, 0.65],
+    // Round 6 (2026-12-03). Run 12's decision chain of six diamonds, one column at 43%: folded into two (graph-wrap.ts
+    // WRAP_GAIN 8%), 0 crossings at 49%. Held as they were: run 02's login with its retry round the outside (no near
+    // way crosses fewer than two lines), 0 at 50%; run 19's overview, 8 at 41%; b17's C4 containers, 4 at 41%.
+    ['decision-tree-run', 0, 0.48],
+    ['login-back-run', 0, 0.49],
+    ['ride-overview-r5-run', 8, 0.4],
+    ['c4-containers-run', 4, 0.4],
+    // Test set B rerun (2026-12-03): b16's ride lifecycle asked across, one row of 16 states at 35%, held whole. Every
+    // fold of it crosses six lines or more (Cancelled takes lines from six states, so each break cuts them; the best,
+    // after Payment failed, 6 at 52%), and Cancelled placed outside the folds by its inputs crossed 10 at 60%.
+    ['ride-lifecycle-run', 1, 0.34],
     ['login-loop-run', 0, 0.49],
     ['aws-vpc-run', 1, 0.58],
   ] as const)(
@@ -267,6 +295,7 @@ describe('screen fit', () => {
       expect(crossings).toBeLessThanOrEqual(cap);
       expect(zoom).toBeGreaterThanOrEqual(least);
     },
+    HEAVY,
   );
 
   it('draws b12’s game backend down, not across as asked, says so, and lints the flow it runs in', () => {
@@ -286,20 +315,77 @@ describe('screen fit', () => {
     expect(graphTurnedTo(graph)).toBeUndefined();
   });
 
-  it('keeps run 19’s ML frame apart from its Core Services frame, not under it', () => {
-    // Run 19's ride-sharing overview split its seven Core Services over two rows with ML in the second, ML's frame
-    // inside Core Services' and lines threading through both (11 crossings at 53%); ML now takes a row of its own
-    // (graph-tiers-order.ts): 10 crossings at 49%, 11 once lines bend square (run 13's fix).
-    const frames = laid('ride-overview-run').filter(
-      (b) => b.type === 'shape' && b.shape === 'frame',
+  it(
+    'keeps run 19’s ML frame apart from its Core Services frame, not under it',
+    () => {
+      // Run 19's ride-sharing overview split its seven Core Services over two rows with ML in the second, ML's frame
+      // inside Core Services' and lines threading through both (11 crossings at 53%); ML now takes a row of its own
+      // (graph-tiers-order.ts): 10 crossings at 49%, 11 once lines bend square (run 13's fix).
+      const frames = laid('ride-overview-run').filter(
+        (b) => b.type === 'shape' && b.shape === 'frame',
+      );
+      const overlap = (a: BoxedElement, b: BoxedElement) =>
+        a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+      expect(frames).toHaveLength(8); // the seven groups and the key
+      for (const [i, a] of frames.entries())
+        for (const b of frames.slice(i + 1)) expect(overlap(a, b)).toBe(false);
+      const { zoom, crossings } = measure('ride-overview-run');
+      expect(crossings).toBeLessThanOrEqual(11);
+      expect(zoom).toBeGreaterThanOrEqual(0.48);
+    },
+    HEAVY,
+  );
+
+  it('draws run 12’s two lines from one decision to the next apart, not doubled', () => {
+    const graph = resolveGraphInput(
+      JSON.parse(readFileSync(join(DIR, 'decision-tree-run.json'), 'utf8')) as {
+        graph: GraphInput;
+      },
+    ).graph!;
+    const sides = layoutGraph(graph).flatMap((el) =>
+      el.type === 'arrow' &&
+      el.from.kind === 'pinned' &&
+      el.from.elementId === 'q2' &&
+      el.to.kind === 'pinned' &&
+      el.to.elementId === 'q3'
+        ? [el.from.anchor]
+        : [],
     );
-    const overlap = (a: BoxedElement, b: BoxedElement) =>
-      a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-    expect(frames).toHaveLength(8); // the seven groups and the key
-    for (const [i, a] of frames.entries())
-      for (const b of frames.slice(i + 1)) expect(overlap(a, b)).toBe(false);
-    const { zoom, crossings } = measure('ride-overview-run');
-    expect(crossings).toBeLessThanOrEqual(11);
-    expect(zoom).toBeGreaterThanOrEqual(0.48);
+    expect(sides).toHaveLength(2);
+    expect(new Set(sides).size).toBe(2);
   });
+});
+
+// docs/specs/015-api/mcp-server.md §4.7 "A dense overview says to split it": the two runs that opened small and tangled
+// (run 19's overview, run b17's containers) are told to split into linked tabs; a clean run is told nothing.
+describe('a dense overview says to split it', () => {
+  const note = (name: string) => {
+    const input = JSON.parse(readFileSync(join(DIR, `${name}.json`), 'utf8')) as {
+      graph: GraphInput;
+    };
+    const graph = resolveGraphInput(input).graph!;
+    return graphOverviewNote(graph, buildGraphTab('t', 'T', graph, undefined).elements);
+  };
+
+  it.each([
+    ['ride-overview-r5-run', 'opens at 41% with 8 crossing lines', 'its groups'],
+    ['c4-containers-run', 'opens at 41% with 4 crossing lines', 'its main parts'],
+  ])(
+    '%s gets the hint',
+    (name, opens, parts) => {
+      const said = note(name)!;
+      expect(said.startsWith(`${opens}. A system this dense reads better split`)).toBe(true);
+      expect(said).toContain(`an overview tab of ${parts} as single boxes`);
+      expect(said).toContain('"link":{"kind":"tab","tabId":"<tab>"}');
+    },
+    HEAVY,
+  );
+
+  it.each(['login-run', 'make-tea', 'food-delivery-flat', 'ride-sharing-run'])(
+    '%s gets none',
+    (name) => {
+      expect(note(name)).toBeNull();
+    },
+    HEAVY,
+  );
 });

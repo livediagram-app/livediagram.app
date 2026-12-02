@@ -4,6 +4,7 @@
 // label typography (labelTextStyleCss) and its Text animation's word units (renderUnits), and keeps its own
 // per-range RichLabel; renderLabel (the dispatcher the element views call) picks between them.
 
+import { keepShortTokens } from '@liveworkspace/element-model/keep-short-tokens';
 import {
   useLayoutEffect,
   useRef,
@@ -280,7 +281,7 @@ export function createLabelViews<Style extends LabelViewStyle, Plan>({
           role={textAnim?.ariaLabel ? 'img' : undefined}
           aria-label={textAnim?.ariaLabel}
         >
-          {textAnim ? renderUnits(text, textAnim.plan, { next: 0 }) : text}
+          {textAnim ? renderUnits(text, textAnim.plan, { next: 0 }) : keepShortTokens(text)}
         </div>
       </div>
     );
@@ -350,7 +351,7 @@ export function createLabelViews<Style extends LabelViewStyle, Plan>({
           role={textAnim?.ariaLabel ? 'img' : undefined}
           aria-label={textAnim?.ariaLabel}
         >
-          {textAnim ? renderUnits(text, textAnim.plan, { next: 0 }) : text}
+          {textAnim ? renderUnits(text, textAnim.plan, { next: 0 }) : keepShortTokens(text)}
         </div>
       </div>
     );
