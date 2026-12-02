@@ -8,6 +8,11 @@ vi.mock('./image-result', () => ({
     structuredContent: value,
   }),
   tabSvg: async () => ({ svg: '<svg viewBox="-10 -10 120 80"></svg>', leftOut: 0 }),
+  tabPicture: async () => ({
+    svg: '<svg width="120" height="80"></svg>',
+    png: 'iVBORw0=',
+    leftOut: 0,
+  }),
 }));
 
 import { connectTestClient } from './mcp-test-client';
@@ -33,6 +38,25 @@ const CHANGESET = {
   results: [],
   text: 'rev 3→4 · cs_0000000001',
   warnings: [],
+  lint: null,
+};
+// One entry of the history route, and what its revert route answers (docs/specs/024-agents/mcp-export-history-import.md).
+const SUMMARY = {
+  id: 'cs_0000000001',
+  tabId: 't1',
+  rev: 4,
+  author: { name: 'Ana', color: '#000' },
+  agent: true,
+  tokenId: 'tok1',
+  summary: 'add payment service',
+  counts: { added: 1, changed: 0, removed: 0 },
+  revertOf: null,
+  createdAt: 1_700_000_000_000,
+};
+const REVERT = {
+  changeset: CHANGESET.changeset,
+  reverted: 1,
+  kept: [{ id: 'e2', reason: 'changed' }],
   lint: null,
 };
 const LIVE_DOC = {
@@ -175,7 +199,9 @@ async function api(request: Request): Promise<Response> {
   if (path.endsWith('/archive') || path.endsWith('/unarchive')) return json({ document: LIVE_DOC });
   if (path.endsWith('/share'))
     return json({ link: { code: 'abc', role: 'view', expiresAt: null } });
-  if (path.endsWith('/changesets')) return json(CHANGESET);
+  if (path.endsWith('/revert')) return json(REVERT);
+  if (path.endsWith('/changesets'))
+    return json(request.method === 'GET' ? { changesets: [SUMMARY] } : CHANGESET);
   if (path.endsWith('/name')) return json({ tab: { id: 't1', name: 'Renamed', orderIndex: 0 } });
   if (/\/tabs\/[^/]+$/.test(path)) return json({ tab: TAB });
   return json({ document: LIVE_DOC });
@@ -288,6 +314,32 @@ const CALLS: { tool: string; output: keyof typeof outputs; args: Record<string, 
     output: 'changeRulesOutput',
     args: { documentId: 'd1', changes: [{ op: 'off', rule: 'r1' }] },
   },
+  {
+    tool: 'export_document',
+    output: 'exportDocumentOutput',
+    args: { documentId: 'd1', format: 'svg' },
+  },
+  {
+    tool: 'export_document',
+    output: 'exportDocumentOutput',
+    args: { documentId: 'd1', format: 'png' },
+  },
+  {
+    tool: 'export_document',
+    output: 'exportDocumentOutput',
+    args: { documentId: 'd1', format: 'mermaid' },
+  },
+  { tool: 'list_changes', output: 'listChangesOutput', args: { documentId: 'd1', tabId: 'Tab 1' } },
+  {
+    tool: 'revert_change',
+    output: 'revertChangeOutput',
+    args: { documentId: 'd1', changesetId: 'cs_0000000001' },
+  },
+  {
+    tool: 'import_document',
+    output: 'importDocumentOutput',
+    args: { text: 'flowchart LR\n  A[Idea] --> B[Plan]' },
+  },
   { tool: 'view_tab', output: 'viewTabOutput', args: { documentId: 'd1' } },
   { tool: 'view_live', output: 'viewLiveOutput', args: { documentId: 'd1' } },
   {
@@ -354,7 +406,7 @@ describe('tool output schemas', () => {
     });
   }
 
-  it('add_tab declares no field it never sends: only the tab folder and the graph notes are conditional', async () => {
+  it('add_tab declares no field it never sends: only the tab folder, the graph notes and the picked look are conditional', async () => {
     const client = await connectTestClient(api);
     await client.listTools();
     const result = await client.callTool({
@@ -366,7 +418,7 @@ describe('tool output schemas', () => {
     const declared = Object.keys(
       outputs.MCP_TOOL_VERBS.find((v) => v.mcp.tool === 'add_tab')!.mcpShapes.output,
     );
-    expect(declared.filter((k) => !sent.includes(k))).toEqual(['folder', 'notes']);
+    expect(declared.filter((k) => !sent.includes(k))).toEqual(['folder', 'notes', 'look']);
   });
 
   it('sends no structuredContent on an error result', async () => {

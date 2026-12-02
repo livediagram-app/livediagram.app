@@ -109,6 +109,29 @@ describe("the design's daily sweep", () => {
     expect(b.store.has(photoBlobKey('x'))).toBe(false);
   });
 
+  it("keeps a mesh a model page's part names, past the grace", async () => {
+    const b = bucket();
+    const mesh = 'MMMMMMMMMMMMMMMMMMMMMM';
+    b.store.set(photoBlobKey(mesh), new Uint8Array([1]));
+    const a = design('A', b);
+    const tab = {
+      id: 't1',
+      name: 't1',
+      elements: [],
+      models: {
+        p1: {
+          parts: [
+            { id: 'm', shape: 'mesh', mesh, size: [10, 10, 10], at: [0, 0, 0], colour: '#000000' },
+          ],
+        },
+      },
+    } as never;
+    await upsertTab(a.env, 'A', tab, 0);
+    await recordBlobs(a.env, 'A', 't1', [blob(mesh)], Date.now() - PHOTO_SWEEP_GRACE_MS - 1);
+    expect(await sweepDesignPhotoBlobs(a.env, 'A', Date.now())).toEqual({ refs: 0, blobs: 0 });
+    expect(b.store.has(photoBlobKey(mesh))).toBe(true);
+  });
+
   it('keeps a young ref, even one its tab does not name yet', async () => {
     const b = bucket();
     const a = design('A', b);

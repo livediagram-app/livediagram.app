@@ -111,7 +111,7 @@ export function useTabActions(deps: TabActionsDeps) {
     // Skips the look when the active tab can't be resolved (mid-mount, or removed in another
     // window), falling back to brand defaults the same way Tab 1 does.
     const seed = newTabSeed(tabs.find((t) => t.id === activeId));
-    // A new tab opens on Start Making Pages (start-diagramming.md).
+    // A new tab opens on Start Designing (start-diagramming.md).
     const tab: Tab = { ...createTab(defaultTabName(tabs.length + 1)), ...seed };
     commitTabs((ts) => [...ts, tab]);
     markTabLoaded(tab.id);

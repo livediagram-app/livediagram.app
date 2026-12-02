@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { excalidrawBuilder, excalidrawText } from '@/lib/excalidraw-fixtures';
+import { excalidrawBuilder, excalidrawText } from '@livediagram/board-scene/excalidraw/fixtures';
 import { EXCALIDRAW_NOT_A_SCENE } from '@/lib/excalidraw-board-file';
 import { EXCALIDRAW_FILE_ACCEPT, ExcalidrawImportPanel } from './ExcalidrawImportPanel';
 

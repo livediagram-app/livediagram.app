@@ -267,6 +267,14 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M3.5 18l4.5-4 3 2.5 2.5-2 4 3.5" />
     </Glyph>
   ),
+  // A block standing on a build plate, seen from above and to one side: a model to print.
+  'model-pages': (
+    <Glyph>
+      <path d="M2.5 17 12 21.5l9.5-4.5L12 12.5Z" />
+      <path d="M7.5 15.5V8L12 5.5 16.5 8v7.5L12 18Z" />
+      <path d="M7.5 8 12 10.5 16.5 8M12 10.5V18" />
+    </Glyph>
+  ),
   // A page of writing: a title over lines of text, a short last line where a paragraph ends.
   articles: (
     <Glyph>

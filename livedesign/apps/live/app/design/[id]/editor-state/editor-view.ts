@@ -61,6 +61,7 @@ export function editorView({
     surface: designSlice.surface,
     tourSquare: layersSlice.tourSquare,
     addCustomColour: collaborationSlice.addCustomColour,
+    refreshLivePoster: collaborationSlice.refreshLivePoster,
     setTagColour: collaborationSlice.setTagColour,
     workbenchMode: designSlice.workbenchMode,
     appChrome: designSlice.appChrome,
@@ -71,7 +72,7 @@ export function editorView({
     agentFocusByElement: commentsSlice.agentFocusByElement,
     // The person's editor mode on the active tab, for the mode switch and the canvas.
     editorMode: collaborationSlice.editorMode,
-    pagesMode: elementsSlice.photoEditor.view,
+    pagesMode: elementsSlice.modelEditor.view,
     canCombine: elementsSlice.canCombine,
     combineSelected: elementsSlice.combineSelected,
     canTidyUp: elementsSlice.canTidyUp,

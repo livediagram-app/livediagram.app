@@ -127,6 +127,30 @@ describe('seatByMembers', () => {
     expect(c.y - (b.y + b.height)).toBeCloseTo(56);
   });
 
+  it("orders a rank whose every node sits by a member in its members' order", () => {
+    // Left to right: p links to the lower member, q to the upper, but the layout stacked p over q.
+    const nodes = [box('m', 0, 0), box('k', 0, 300), box('p', 300, 0), box('q', 300, 100)];
+    seatByMembers(
+      nodes,
+      [],
+      new Map([
+        ['m', 'g'],
+        ['k', 'g'],
+      ]),
+      {
+        nodes: [],
+        edges: [
+          { from: 'k', to: 'p' },
+          { from: 'm', to: 'q' },
+        ],
+      },
+      'LR',
+    );
+    const [p, q] = [nodes[2]!, nodes[3]!];
+    expect(cy(q)).toBe(cy(nodes[0]!));
+    expect(cy(p)).toBe(cy(nodes[1]!));
+  });
+
   it('lines a node up with a member a pixel or two off it, left to right too', () => {
     const nodes = [box('m', 0, 0), box('p', 200, 3)];
     seatByMembers(

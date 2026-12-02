@@ -5,19 +5,26 @@ vi.mock('./token', () => ({ workspaceToken: async () => 'tok' }));
 import { everyAppLibrary, libraryHosts } from './library';
 
 describe('the Library on liveworkspace.app', () => {
-  it('offers a page only where the app keeps one, the same host each time', () => {
+  it('offers a page only where the app keeps one, the same host each time', async () => {
     expect(Object.keys(libraryHosts('livediagram')).sort()).toEqual([
       'gallery',
       'shapeLibraries',
       'spaces',
       'walkthroughs',
     ]);
-    // Each space's pages hang off `spaces` (one-explorer.md "A space's Library pages").
+    // Each space's pages hang off `spaces` (one-explorer.md "A space's tabs").
     const pages = ['gallery', 'spaces', 'walkthroughs'];
     expect(Object.keys(libraryHosts('livedesign')).sort()).toEqual(pages);
     expect(Object.keys(libraryHosts('livedocuments')).sort()).toEqual(pages);
-    expect(Object.keys(libraryHosts('liveplanner')).sort()).toEqual(['spaces', 'walkthroughs']);
+    // Images are in every app (Work Tracker 1572): liveplanner, whose API keeps none, reads them through another's.
+    expect(Object.keys(libraryHosts('liveplanner')).sort()).toEqual(pages);
     expect(libraryHosts('livediagram').gallery).toBe(libraryHosts('livediagram').gallery);
+    const fetch = vi.fn(async () => Response.json({ images: [] }));
+    vi.stubGlobal('fetch', fetch);
+    await libraryHosts('liveplanner').gallery!.list();
+    const [url] = fetch.mock.calls[0] as unknown as [string];
+    expect(url).toMatch(/livediagram.*\/api\/images$/);
+    vi.unstubAllGlobals();
   });
 
   it("reads the app's API by the workspace token", async () => {
@@ -39,8 +46,8 @@ describe('the Library on liveworkspace.app', () => {
       'spaces',
       'walkthroughs',
     ]);
-    // liveplanner keeps no gallery: the first app that does lends its own, the same host as in that app.
-    expect(hosts.gallery).toBe(libraryHosts('livediagram').gallery);
+    // liveplanner's own Gallery (read through another app's API, Work Tracker 1572), the same host as in liveplanner.
+    expect(hosts.gallery).toBe(libraryHosts('liveplanner').gallery);
     expect(hosts.shapeLibraries).toBe(libraryHosts('livediagram').shapeLibraries);
     expect(everyAppLibrary('liveplanner')).toBe(hosts);
     // The last app's own Gallery where it keeps one.

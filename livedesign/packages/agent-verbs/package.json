@@ -18,14 +18,15 @@
     "clean": "rm -rf node_modules .turbo coverage"
   },
   "dependencies": {
-    "@liveworkspace/agent-verbs": "workspace:*",
-    "@liveworkspace/api-client": "workspace:*",
     "@livedesign/api-schema": "workspace:*",
-    "@livedesign/page-lint": "workspace:*",
     "@livedesign/design": "workspace:*",
     "@livedesign/design-views": "workspace:*",
     "@livedesign/edit-operations": "workspace:*",
+    "@livedesign/model-engine": "workspace:^",
+    "@livedesign/page-lint": "workspace:*",
     "@livedesign/templates": "workspace:*",
+    "@liveworkspace/agent-verbs": "workspace:*",
+    "@liveworkspace/api-client": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

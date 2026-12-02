@@ -289,6 +289,38 @@ function setFirstTab(designId: string, count: number, at = 0) {
     .run(designId, tabId);
 }
 
+// The design's first tab as one 3D model page holding `parts` boxes (docs/specs/032-model/model-pages.md).
+function setFirstModel(designId: string, parts: number) {
+  const tabId = `tab-${designId}`;
+  db.sql.prepare('DELETE FROM design_tabs WHERE design_id = ?').run(designId);
+  db.sql.prepare('DELETE FROM tabs WHERE id = ?').run(tabId);
+  const data = {
+    elements: [],
+    pages: [{ id: 'p1', orientation: 'landscape', kind: 'model', size: 'model' }],
+    models: {
+      p1: {
+        parts: Array.from({ length: parts }, (_, i) => ({
+          id: `b${i}`,
+          shape: 'box',
+          size: [20, 20, 20],
+          at: [i * 30, 0, 0],
+          colour: '#3b82f6',
+        })),
+      },
+    },
+  };
+  db.sql
+    .prepare(
+      "INSERT INTO tabs (id, name, data, updated_at, element_count, rev) VALUES (?, 'Tab', ?, 1, 0, 1)",
+    )
+    .run(tabId, JSON.stringify(data));
+  db.sql
+    .prepare(
+      'INSERT INTO design_tabs (design_id, tab_id, order_index, added_at) VALUES (?, ?, 0, 1)',
+    )
+    .run(designId, tabId);
+}
+
 // The design's first tab as one photo page and no elements, its picture holding `layers` pixel layers
 // (docs/specs/031-photo/photo-pages.md "A photo page").
 function setFirstPhoto(designId: string, layers: number) {
@@ -424,6 +456,13 @@ describe('owner routes', () => {
     const blank = await community('PUT', { body });
     expect([blank.status, await blank.json()]).toEqual([409, { error: 'empty_document' }]);
     setFirstPhoto('d1', 1);
+    expect((await community('PUT', { body })).status).toBe(201);
+  });
+
+  it('publishes a first model page with a part, and refuses an empty plate', async () => {
+    setFirstModel('d1', 0);
+    expect((await community('PUT', { body })).status).toBe(409);
+    setFirstModel('d1', 2);
     expect((await community('PUT', { body })).status).toBe(201);
   });
 

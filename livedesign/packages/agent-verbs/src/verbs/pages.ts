@@ -104,7 +104,7 @@ export const pageSet = defineVerb({
     tab: tabFlag,
     changes: z.string().optional().describe('A JSON file of page changes, or - for stdin'),
     add: z
-      .enum(['logo', 'wireframe', 'photo'])
+      .enum(['logo', 'wireframe', 'photo', 'model'])
       .optional()
       .describe("Add a page of this kind, the tab's own (every page of a tab is one kind)"),
     page: z.string().optional().describe('The page to change: its id, place or name'),
@@ -172,7 +172,7 @@ async function changesFrom(ctx: VerbContext, source: string): Promise<PageChange
 }
 
 type ChangeFlags = {
-  add?: 'logo' | 'wireframe' | 'photo';
+  add?: 'logo' | 'wireframe' | 'photo' | 'model';
   page?: string;
   name?: string;
   size?: string;

@@ -19,8 +19,8 @@ arrows, images and boundaries (a scene's frames), on a Workshop tab ([Editor mod
 
 ## Where it lives
 
-`apps/editor/lib/board-scene/`, a folder of small pure modules (no DOM, no
-React), consumed only by the live editor:
+`../livediagram/packages/board-scene/src/` (`@livediagram/board-scene`), a package of small pure modules (no DOM, no
+React, no editor imports), consumed by the live editor and by livediagram's MCP `import_document`:
 
 - `scene.ts`: the scene's types, the contract every parser codes against.
 - `land.ts`: `landBoardScene(scene, options)`, the landing.

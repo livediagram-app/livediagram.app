@@ -9,11 +9,10 @@ themselves: the filters are `GET /items` and `GET /shared` query parameters
 ## What
 
 Every Explorer list can be narrowed by one **lens**: a single filter state written as one string of words and
-**tokens**. People pick **chips**; experts type tokens like `template:retrospective made-by:ai edited:7d` into the
-top-bar search. Both edit the same string:
+**tokens**. People pick **chips**; experts type tokens like `template:retrospective made-by:ai edited:7d` into the Search panel's **Filter This List** ([The field](#the-field)). Both edit the same string:
 
 - Choosing a chip value **writes its token** into the string.
-- Typing a token **lights its chip**.
+- A token typed into Filter This List **lights its chip**.
 
 One string means the lens fits a URL as it is, and a saved view later is that string with a name.
 
@@ -29,21 +28,22 @@ An **aggregate view** lists items from every place at once: **Recent**, **Shared
 and **Search results**. Only aggregate views have no scope to narrow by, so only they show the **Space**
 chip and apply the `space:` token. My Work, a folder and a team are **scoped views**.
 
-Which apps' items a list holds is the **Plans / All** switch in the page header, not a dimension of the lens.
+Which apps' items a list holds is the header's **scope toggle** (one-explorer.md "The Explorer is built once"),
+not a dimension of the lens.
 
 ## Views
 
-| View                                         | Route                                                      | Lens                              |
-| -------------------------------------------- | ---------------------------------------------------------- | --------------------------------- |
-| My Work, and each of its folders             | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped                            |
-| A team, at its root or in one of its folders | `/explorer/team?id=<id>`                                   | Scoped                            |
-| Recent, Shared With Me, Search results       | `/explorer/recent`, `/explorer/shared`, `/explorer/search` | Aggregate                         |
-| Home, Inbox, Timeline, Trash                 | Their own                                                  | None: typing opens Search results |
+| View                                         | Route                                                      | Lens      |
+| -------------------------------------------- | ---------------------------------------------------------- | --------- |
+| My Work, and each of its folders             | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped    |
+| A team, at its root or in one of its folders | `/explorer/team?id=<id>`                                   | Scoped    |
+| Recent, Shared With Me, Search results       | `/explorer/recent`, `/explorer/shared`, `/explorer/search` | Aggregate |
+| Home, Inbox, Timeline, Trash                 | Their own                                                  | None      |
 
 - **Search results** (`/explorer/search`) lists every item the reader can open: their own, every team's they have
   joined, and Shared With Me, newest first (the index's `view=search`). It has no sidebar row.
-- A view that lists no items has no lens of its own. Typing into the field there takes the reader to Search results
-  with what they typed, the field keeping focus; the view they left keeps no `q`.
+- A view that lists no items has no lens of its own; the Search panel's **All Results** opens Search results with
+  the words typed there.
 - **A scoped lens reaches the whole scope.** While a lens is set on a scoped view, the list holds every matching item
   in the scope, its subfolders at any depth included (`deep=1` on a folder; `view=all` on My Work and a team's root),
   as one flat list, newest first. Folder rows step aside while the lens is set and return when it is cleared. A row
@@ -143,36 +143,21 @@ and 8 values per filter.
 
 ## The field
 
-The top-bar search is the lens field on every Explorer view; on Home it is the hero's. Its placeholder reads "Search
-your work" (owner, 2026-11-10), the same in every app and on liveworkspace.app.
+The lens has no field of its own (Work Tracker 1574). The header's search box and Home's hero's are launchers of the
+one Search panel ([site.md "Search"](../../../../liveworkspace/docs/specs/010-site/site.md#the-explorer-explorer)):
+they search nothing inline. Words and tokens typed in the panel reach a list through its **More** group:
 
-- Each token renders as a **pill** inside the field: "Template: Retrospective, Kanban", "Space: Acme". The free text
-  follows the pills. A pill that does not apply (a Space pill on a scoped view) is muted and says why.
-- A typed token becomes a pill once it is complete: accepted from the suggestions, or followed by a space.
+- **Filter This List by "<words>"**, on a list that takes a lens (My Work, a folder, a team, Recent, Shared With Me,
+  Offline, Search results): the list on screen with `?q=<words>`, read by the same grammar, so
+  `made-by:ai edited:7d` lights those chips. A token the view cannot apply (Space on a scoped view) is muted on its
+  chip and says why.
+- **All Results for "<words>"**, everywhere: Search results with `?q=<words>`.
 
-### Suggestions
-
-- A word that is the start of a dimension key (`made`, `ed`) offers those **dimensions**. Accepting one writes
-  `<key>:` and offers its values.
-- A word `<key>:<start>` offers that dimension's **values** whose value or label starts with `<start>`. In a comma
-  list only the entry after the last comma is matched, and values already in the list are not offered again.
-- When the list on screen is loaded whole, a value that would match nothing on its own is still offered and **marked**
-  "No matches"; it is never hidden. A list with more pages to come marks nothing, since it cannot know.
-- Space and its values are offered on aggregate views only. An empty word offers nothing.
-
-| Key       | Does                                                                                            |
-| --------- | ----------------------------------------------------------------------------------------------- |
-| Down / Up | Moves through the suggestions; no suggestion is active until one is pressed                     |
-| Enter     | Accepts the active suggestion                                                                   |
-| Tab       | Accepts the active suggestion; with none active, moves focus on as usual                        |
-| Escape    | Closes the suggestions; a second press clears the words                                         |
-| Backspace | At the start of the text, right after a pill: first selects the pill, a second press removes it |
+The chip row is the lens's control on screen: each chip writes its token, **Clear** empties the lens, and the words
+the lens holds are reported beside it.
 
 ### Accessibility
 
-- The field is a WAI-ARIA **combobox** labelled "Filter plans", controlling the suggestion `listbox`.
-- Each pill has an accessible name ("Filter Template: Retrospective, Kanban", plus "not applied: <reason>" when muted)
-  and a remove button.
 - After the lens changes, a polite **live region** announces the count once the list has loaded and 400 ms have
   passed: "12 plans", "50 or more plans" while more pages remain (the index pages and gives no total), or "No plans
   match". Arriving at a view says nothing.
@@ -185,9 +170,8 @@ your work" (owner, 2026-11-10), the same in every app and on liveworkspace.app.
 ## URL and carry-over
 
 - The lens lives in the view's URL as `?q=<string>`, whitespace collapsed, removed when empty. Every change replaces
-  the current history entry (`onNavigate(view, href, { replace: true })`). While typing, the address follows the field
-  at most every 250 ms (a trailing write) and at once when the field loses focus: a write per keystroke ran a held key
-  past Safari's limit of 100 history writes in 10 seconds. The first search from a view with no lens is a new entry,
+  the current history entry (`onNavigate(view, href, { replace: true })`). The lens changes only by a
+  chip, Clear or a link, one write each. The first search from a view with no lens is a new entry,
   so Back returns to it.
 - Moving between aggregate views **carries** the lens. Entering a scoped view, or a view with no lens, starts with an
   empty lens; each view's URL keeps its own. Back and Forward restore the lens of the entry they land on.

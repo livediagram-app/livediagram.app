@@ -63,8 +63,11 @@ export async function captureLivePoster(
   if (!bearer) return null;
   let blob: Blob;
   try {
+    // Revalidated, never the browser's copy: the preview answers `private, max-age=86400` under one address, so a
+    // cached read would hand back the file as it was up to a day ago (choosing again and "Kept fresh" both want now).
     const res = await fetch(new URL(previewPath(itemId, appearance), origin), {
       headers: { Authorization: `Bearer ${bearer}` },
+      cache: 'no-cache',
     });
     if (!res.ok) return null;
     blob = await res.blob();
@@ -87,4 +90,28 @@ export async function captureLivePoster(
   } finally {
     URL.revokeObjectURL(src);
   }
+}
+
+// One read per file per page load (live-embeds.md "Kept fresh"): two embeds of one file, or a frame that leaves the
+// screen and comes back, share it. Bounded by the files embedded in the page.
+const fresh = new Map<string, Promise<string | null>>();
+
+/** The item's snapshot picture as it is now, drawn once per page load per file and appearance. */
+export function freshLivePoster(
+  itemId: string,
+  appearance: 'light' | 'dark',
+  capture: typeof captureLivePoster = captureLivePoster,
+): Promise<string | null> {
+  const key = `${itemId}:${appearance}`;
+  let read = fresh.get(key);
+  if (!read) {
+    read = capture(itemId, appearance).catch(() => null);
+    fresh.set(key, read);
+  }
+  return read;
+}
+
+/** Forgets every read (tests). */
+export function forgetFreshLivePosters(): void {
+  fresh.clear();
 }

@@ -96,7 +96,9 @@ export function compareGraphLayouts(
 ): CompareRow[] {
   const started = performance.now();
   const variants = variantsOf(input, dims);
-  const reports = variants.map((v) => lintGraph(applied(input, v), options).report);
+  const reports = variants.map(
+    (v) => lintGraph(applied(input, v), { ...options, keepDirection: true }).report,
+  );
   const scores = reports.map(score);
   let best = 0;
   scores.forEach((s, i) => {

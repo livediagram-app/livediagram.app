@@ -12,7 +12,7 @@ import { folderPath, type FolderStore } from '../data/useFolders';
 import { useItemList } from '../data/useItemList';
 import { useOtherApps } from '../data/useOtherApps';
 import { makeListLens, viewList, type ListLens, type SharedMeta } from '../data/viewLists';
-import { isLensSet, itemSubject, parseLens, type ParsedLens } from '../lens';
+import { isLensSet, parseLens, type ParsedLens } from '../lens';
 import {
   explorerPath,
   lensViewOf,
@@ -35,10 +35,10 @@ import { ThisBrowserArchivedGroup, useThisBrowserArchived } from './ArchivedThis
 import { useArchivedAsk } from './useArchivedAsk';
 import { ListView } from './ListView';
 import { SharedList } from './SharedList';
-import { TeamNotFound, TeamPage } from './TeamPane';
+import { TeamNotFound } from './TeamPane';
+import { SpacePage } from './space-tabs/SpacePage';
 import { NotFoundCard } from './NotFoundCard';
 import { PaneHeader, type Crumb } from './PaneHeader';
-import { SpaceProBadge } from '../teams/TeamPlan';
 import { viewTitle } from './view-title';
 import { useIsPhone, useViewMode } from './useViewMode';
 import { KindChips, SortMenu } from './team/LibraryToolbar';
@@ -85,15 +85,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     epoch,
     enabled: Boolean(list?.enabled),
   });
-
-  // The rows the lens reads, for the field's "No matches" marks: only a list loaded whole can say.
-  const { lensSubjects } = ctx;
-  useEffect(() => {
-    lensSubjects.current = state.hasMore
-      ? null
-      : state.items.map((item) => itemSubject(item, viewerId));
-  }, [lensSubjects, state.items, state.hasMore, viewerId]);
-  useEffect(() => () => void (lensSubjects.current = null), [lensSubjects]);
 
   // The folder rows: a scope's folders under the open folder (or its root). They step aside while a lens is
   // set: the list is then the whole scope, flat.
@@ -175,7 +166,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     () => (teamRoot && librarySort === 'name' ? sortLibrary(state.items, 'name') : state.items),
     [teamRoot, librarySort, state.items],
   );
-  const whole = teamRoot && !lensOn && !state.loading && !state.error && !state.hasMore;
+  // A space's root (a team's, My Work's) counts for its Files tab.
+  const spaceRoot = teamRoot || view.kind === 'all';
+  const whole = spaceRoot && !lensOn && !state.loading && !state.error && !state.hasMore;
   const counted = useRef<{
     key: string;
     kinds: ReturnType<typeof kindCounts>;
@@ -280,7 +273,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       );
     return (
       <div data-explorer-view={view.kind}>
-        <TeamPage teamId={view.id} tab={view.tab} libraryCount={libraryTabCount}>
+        <SpacePage space={{ team: view.id }} tab={view.tab ?? 'files'} filesCount={libraryTabCount}>
           <PaneHeader
             leading={
               <KindChips
@@ -299,7 +292,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
             viewMode={teamMode}
             onSetViewMode={setMode}
             viewModes={TEAM_VIEW_MODES}
-            showFilter
             phoneRow
             actions={
               teamMode === 'card' ? (
@@ -331,24 +323,29 @@ export function ItemsPane({ view }: { view: ItemsView }) {
           {state.moreFailed && !state.error ? (
             <MoreFailed onRetry={state.retryMore} loading={state.loadingMore} />
           ) : null}
-        </TeamPage>
+        </SpacePage>
       </div>
     );
   }
 
-  return (
-    <div data-explorer-view={view.kind}>
+  // My Work's root and a space's Trash are tabs of the space's page (one-explorer.md "A space's tabs"): the page's
+  // header names the space, so the pane's own title and back bar step aside. Offline's Trash is drawn elsewhere.
+  const spaceTab =
+    view.kind === 'all'
+      ? ({ space: { team: null }, tab: 'files' } as const)
+      : view.kind === 'trash' && !view.offline && !teamGone
+        ? ({ space: { team: view.team ?? null }, tab: 'trash' } as const)
+        : null;
+  const pane = (
+    <>
       <PaneHeader
-        title={title}
-        // My Work wears the Pro badge while the person has Pro; a personal folder's title names the folder, so none.
-        titleAfter={view.kind === 'all' ? <SpaceProBadge teamId={null} size="md" /> : undefined}
-        crumbs={crumbs}
+        title={spaceTab ? undefined : title}
+        crumbs={spaceTab ? [] : crumbs}
         onCreateItem={createItem}
         onCreateFolder={createFolder}
         folderLabel={folderLabel}
         viewMode={layouts && !teamGone ? mode : undefined}
         onSetViewMode={layouts && !teamGone ? setMode : undefined}
-        showFilter={!teamGone}
       />
       {lensKind !== null && !teamGone ? (
         <LensBar parsed={parsed} showIssues={!(empty && lensOn)} />
@@ -377,6 +374,21 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       {state.moreFailed && !state.error ? (
         <MoreFailed onRetry={state.retryMore} loading={state.loadingMore} />
       ) : null}
+    </>
+  );
+  return (
+    <div data-explorer-view={view.kind}>
+      {spaceTab ? (
+        <SpacePage
+          space={spaceTab.space}
+          tab={spaceTab.tab}
+          filesCount={view.kind === 'all' ? libraryTabCount : undefined}
+        >
+          {pane}
+        </SpacePage>
+      ) : (
+        pane
+      )}
     </div>
   );
 }

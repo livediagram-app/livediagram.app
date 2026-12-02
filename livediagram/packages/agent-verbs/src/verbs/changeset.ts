@@ -17,7 +17,7 @@ const summaryLine = (c: ChangesetSummary, tabName: string) => {
   const { added, changed, removed } = c.counts;
   const summary = c.summary ? `  ${JSON.stringify(c.summary)}` : '';
   const reverts = c.revertOf ? `  reverts ${c.revertOf}` : '';
-  return `${c.id}  rev ${c.rev}  ${JSON.stringify(tabName)}  ${c.author.name}${c.agent ? ' (agent)' : ''}${summary}${reverts}  +${added} ~${changed} -${removed}  ${minute(c.createdAt)}`;
+  return `${c.id}  rev ${c.rev}  ${JSON.stringify(tabName)}  ${c.credit ?? c.author.name}${c.agent ? ' (agent)' : ''}${summary}${reverts}  +${added} ~${changed} -${removed}  ${minute(c.createdAt)}`;
 };
 
 const listedChangeset = z.object({

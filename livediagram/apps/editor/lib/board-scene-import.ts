@@ -5,15 +5,15 @@
 // state, so the editor's Import dialog and the Explorer page share it.
 
 import type { Element, Tab } from '@livediagram/document';
-import { landBoardScene, type LandedBoardScene } from '@/lib/board-scene/land';
-import type { BoardScene } from '@/lib/board-scene/scene';
-import { mergeNotes, type BoardSceneReport } from '@/lib/board-scene/report';
+import { landBoardScene, type LandedBoardScene } from '@livediagram/board-scene/land';
+import type { BoardScene } from '@livediagram/board-scene/scene';
+import { mergeNotes, type BoardSceneReport } from '@livediagram/board-scene/report';
 import {
   boardDocumentDates,
   boardDocumentName,
   UNREADABLE_DATES_RULE,
   UNTITLED_BOARD_NAME,
-} from '@/lib/board-scene/board-document';
+} from '@livediagram/board-scene/board-document';
 import {
   attachImportImages,
   emptyImportImageReport,
@@ -320,6 +320,7 @@ export async function importBoardsAsDocuments(
             profile: 'whiteboard',
             placement: { kind: 'origin' },
             mintId: () => crypto.randomUUID(),
+            trace: debugLog,
           });
           if (!landed.ok) return { error: landed.message };
           const done = await finishLanding(landed, {

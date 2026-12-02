@@ -213,6 +213,7 @@ packages/
   template-previews/ # per-template preview SVGs (editor template starts + marketing template gallery)
   help-registry/  # livedesign's slice of the one help catalogue (@liveworkspace/help-registry), for the editor's search, CLI and MCP
   photo-engine/   # photo pages: the layer model + the pixel engine (composite, adjustments, filters, selections, paint, PSD) (pure)
+  model-engine/   # 3D model pages: the model, its edits, the manifold build, 3MF/STL export and the 2D sketch (pure + wasm)
   design-views/ # read-only text views of a tab (outline, pages, layout, ...) for agents and scripts
   api-schema/     # this product's wire-format DTOs the api worker emits + the live editor consumes, over @liveworkspace/api-schema
   agent-verbs/    # the verbs the CLI routes to: schemas, handlers, compact text, addressing, guides

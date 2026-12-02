@@ -128,7 +128,7 @@ export const PAGES = chart(
   'Tab',
   'Changed',
   'Pages Added and Deleted',
-  'A page added to a Pages tab from the plus after its last page (an infographic page, a logo or a wireframe), or deleted from its settings.',
+  'A page added to a Pages tab from the plus after its last page (an infographic page, a logo, a wireframe, a photo or a 3D model), or deleted from its settings.',
   {
     types: [
       'PageAdded',
@@ -141,6 +141,8 @@ export const PAGES = chart(
       'PageAddedLikeLast',
       'PhotoPageAdded',
       'PageKindPhoto',
+      'ModelPageAdded',
+      'PageKindModel',
     ],
   },
 );
@@ -218,6 +220,23 @@ export const PHOTO_TOOLS = chart(
   'Photo Tools Used',
   'Each use of a tool on a photo page: a brush stroke, a selection, a fill, a crop, a press of the Eyedropper.',
   { typeIn: (type) => !!type && type.startsWith('Photo') },
+);
+
+// 3D model pages (docs/specs/032-model/model-pages.md "Telemetry"): each part added and each edit, and drawings pasted in.
+export const MODEL_EDITS = chart(
+  'Element',
+  'Used',
+  '3D Model Edits',
+  'On a 3D model page: a part added from the palette (a shape, text, a symbol, a hole or a fixing) or imported, and each edit (turned, sized, grouped, mirrored, aligned, dropped, optimised).',
+  { typeIn: (type) => !!type && type.startsWith('Model') },
+);
+
+export const MODEL_PASTED = chart(
+  'Tab',
+  'Changed',
+  'Drawings Pasted into 3D Models',
+  'An SVG drawing pasted onto a 3D model page, made into a raised part.',
+  { types: ['ModelPasted'] },
 );
 
 // Adjustments, filters and layer operations on a photo page.
@@ -377,6 +396,8 @@ export const PAGE_WORK: MetricStack = {
     WIREFRAME_SYSTEM_BARS,
     PHOTO_PAGES,
     PHOTO_TOOLS,
+    MODEL_EDITS,
+    MODEL_PASTED,
     PHOTO_EDITS,
     PHOTO_VIEW,
     EMPTY_PAGE_LAYOUTS_HIDDEN,

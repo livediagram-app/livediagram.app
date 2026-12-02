@@ -46,7 +46,9 @@ describe('the sections bar', () => {
     [{ kind: 'all' }, 'My Work'],
     [{ kind: 'inbox' }, 'Inbox'],
     [{ kind: 'shared' }, 'Shared With Me'],
-    [{ kind: 'trash' }, 'Trash'],
+    // A space's Trash and Assets are tabs of its page: the bar names the space, as the page's heading does.
+    [{ kind: 'trash' }, 'My Work'],
+    [{ kind: 'gallery' }, 'My Work'],
     [{ kind: 'archived' }, 'Archived'],
   ])('names the view on screen (%o)', async (view, name) => {
     page(view);
@@ -133,8 +135,8 @@ describe('the Sidebar drawer', () => {
     const { rerender } = page();
     fireEvent.click(bar());
     expect(drawer()).toBeTruthy();
-    rerender({ kind: 'trash' });
+    rerender({ kind: 'archived' });
     expect(drawer()).toBeNull();
-    expect(bar().getAttribute('aria-label')).toBe('Open Menu, Current: Trash');
+    expect(bar().getAttribute('aria-label')).toBe('Open Menu, Current: Archived');
   });
 });

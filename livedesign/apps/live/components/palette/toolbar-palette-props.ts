@@ -31,5 +31,6 @@ export type ToolbarPaletteProps = Pick<
     participant?: boolean;
     // A photo page in focus (docs/specs/031-photo/photo-pages.md "The photo tools"): its tools in place of the
     // categories, their tiles and More, or (a Participant's) added at the strip's end.
-    photoTools?: { node: ReactNode; inPlaceOfCategories: boolean } | null;
+    // `id` names whose tools they are (photo, model), so the strip measures each set's names afresh.
+    photoTools?: { node: ReactNode; inPlaceOfCategories: boolean; id?: string } | null;
   };

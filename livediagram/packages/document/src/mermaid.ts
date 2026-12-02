@@ -15,12 +15,13 @@
 // `&` fans, invisible `~~~` links — parsed and dropped), the node-shape
 // brackets including trapezoids, subroutines, flags, double circles, and
 // the v11.3 `id@{ shape: …, label: … }` attribute form, and `click`
-// links. Top-level `subgraph` blocks become clusters (frames); nested
-// subgraphs fold into their ancestor.
+// links. `subgraph` blocks become clusters (frames), nested ones nested clusters up to GROUP_NEST_MAX deep; a
+// deeper one folds into its ancestor (mermaid-nesting.ts).
 
 import type { GraphCluster, GraphEdge, GraphNode } from './graph-authoring';
 import { readFlowchartHeader } from './mermaid-scan';
 import { parseErDiagram } from './mermaid-er';
+import { ClusterNest } from './mermaid-nesting';
 import {
   accessibilityLine,
   cleanLine,
@@ -109,14 +110,8 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
   const implicit = new Set<string>();
   const edges: GraphEdge[] = [];
   const clusters: GraphCluster[] = [];
-  // The clusters by id, for a subgraph opened again (a scan per subgraph was quadratic in them).
-  const clusterById = new Map<string, GraphCluster>();
-  let currentCluster: GraphCluster | null = null;
-  let subgraphDepth = 0;
-  // Subgraphs inside another, folded into it: said back to an agent rather than dropped silently.
-  let folded = 0;
-  // Each folded subgraph's id, by the top-level subgraph it folded into: an edge naming it points at that frame.
-  const foldedInto = new Map<string, string>();
+  // The open subgraphs, innermost last; those nested past GROUP_NEST_MAX fold, counted and said back to an agent.
+  const nest = new ClusterNest(clusters);
   // Statements the parser could not read to their end (an unclosed bracket, text with no node id): skipped, never
   // fatal, but said back (mermaid.md "Unreadable lines are said, not lost"). Known decoration never lands here.
   const unread: string[] = [];
@@ -134,6 +129,7 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
     }
     // Mermaid semantics: a node belongs to the first subgraph that mentions it, wherever it was first written
     // (`A --> B` above a `subgraph` that uses B still puts B inside); mentions outside every subgraph claim nothing.
+    const currentCluster = nest.current;
     if (currentCluster && !claimed.has(id)) {
       claimed.add(id);
       currentCluster.members.push(id);
@@ -220,35 +216,16 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
     // the engine split a run of spaces many ways and backtrack quadratically.
     const sub = /^subgraph\s+(\S.*)$/i.exec(line);
     if (sub) {
-      subgraphDepth += 1;
       const spec = sub[1]!.trim();
       const idTitle = /^([\p{L}\p{M}\p{N}_-]+)\s*\[(.*)\]$/u.exec(spec);
-      const subId = idTitle ? idTitle[1]! : spec;
-      if (subgraphDepth > 1) {
-        folded += 1;
-        if (currentCluster && subId !== currentCluster.id) foldedInto.set(subId, currentCluster.id);
-      }
-      // Only top-level subgraphs become frames; nested ones fold into
-      // their ancestor (frames import one level deep).
-      if (subgraphDepth === 1) {
-        const cluster: GraphCluster = idTitle
-          ? { id: subId, label: decodeLabel(idTitle[2]!), members: [] }
-          : { id: subId, label: decodeLabel(spec), members: [] };
-        // A subgraph opened again by its id carries on the first: two clusters of one id became two frames under
-        // one element id, and the second (with its members' frame) was lost.
-        const reopened = clusterById.get(cluster.id);
-        if (!reopened) {
-          clusters.push(cluster);
-          clusterById.set(cluster.id, cluster);
-        }
-        currentCluster = reopened ?? cluster;
-      }
+      // A subgraph opened again by its id carries on the first: two clusters of one id became two frames under one
+      // element id, and the second (with its members' frame) was lost.
+      nest.open(idTitle ? idTitle[1]! : spec, decodeLabel(idTitle ? idTitle[2]! : spec));
       continue;
     }
     // Only lowercase `end` closes a subgraph; Mermaid's own advice for a node called end is to capitalise it.
     if (/^end$/.test(line)) {
-      subgraphDepth = Math.max(0, subgraphDepth - 1);
-      if (subgraphDepth === 0) currentCluster = null;
+      nest.close();
       continue;
     }
 
@@ -311,19 +288,28 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
   }
 
   // An edge to a folded subgraph's id pins to the frame it folded into, rather than minting a stray box for the id.
-  const toFrame = foldedEdgeEnds(foldedInto, implicit, nodes, clusters);
+  const toFrame = foldedEdgeEnds(nest.foldedInto, implicit, nodes, clusters);
   for (const id of toFrame.keys()) claimed.delete(id);
 
   // An edge to a subgraph id pins to its frame.
-  const framed = framedClusters(clusters, implicit, nodes);
-  const realClusters = framed.map((c) => {
-    // A node written out with a subgraph's id keeps the id (edges naming it meant the node); the frame takes a fresh
-    // one, so neither is lost to the other's element id.
-    if (!nodes.has(c.id)) return c;
+  const framed = nest.nested(framedClusters(clusters, implicit, nodes));
+  const allIds = new Set(clusters.map((c) => c.id));
+  // A node written out with a subgraph's id keeps the id (edges naming it meant the node); the frame takes a fresh
+  // one, so neither is lost to the other's element id. A parent lists its renamed child by the new id.
+  const renamed = new Map<string, string>();
+  for (const c of framed) {
+    if (!nodes.has(c.id)) continue;
     let id = `${c.id}_subgraph`;
-    for (let n = 2; nodes.has(id) || clusterById.has(id); n += 1) id = `${c.id}_subgraph${n}`;
-    return { ...c, id };
-  });
+    for (let n = 2; nodes.has(id) || allIds.has(id); n += 1) id = `${c.id}_subgraph${n}`;
+    renamed.set(c.id, id);
+  }
+  const realClusters = framed.map((c) => ({
+    ...c,
+    id: renamed.get(c.id) ?? c.id,
+    members: renamed.size
+      ? c.members.map((m) => (nest.isChild(m, c.id) ? (renamed.get(m) ?? m) : m))
+      : c.members,
+  }));
   const frameId = new Map(framed.map((c, i) => [c.id, realClusters[i]!.id]));
   pointEdgesAtFrames(edges, toFrame, (id) => frameId.get(id) ?? id);
 
@@ -352,7 +338,7 @@ function parseFlowchart(lines: string[]): ParseMermaidResult {
       ...(realClusters.length ? { clusters: realClusters } : {}),
     },
     direction,
-    ...(folded ? { folded } : {}),
+    ...(nest.folded ? { folded: nest.folded } : {}),
     ...(unread.length ? { unread } : {}),
   };
 }

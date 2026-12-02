@@ -75,8 +75,8 @@ The Community page lives in liveworkspace.app's site (`liveworkspace/apps/site`,
   posts together, in the platform's words ("creations") and slate, with no switch.
 
 **Which posts.** On an app's address a switch beside the search reads **<app>** and **All Apps**, the same switch
-the Explorer's pane header draws (`@liveworkspace/ui` `AppScopeToggle`), each side with its logo and a hover card.
-It starts on the app every time the page opens, as the Explorer's does, and lives in the page, not the address: a
+the Explorer's header draws (`@liveworkspace/ui` `AppScopeToggle`), each side with its logo and a hover card.
+It starts on the app every time the page opens, and lives in the page, not the address: a
 shared gallery link opens on the app's own posts. All Apps lists every app's posts, and My Shares is not offered
 there (it is one app's, on its own address); switching to All Apps takes `is:mine` out of the search.
 

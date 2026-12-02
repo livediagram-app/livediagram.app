@@ -14,6 +14,7 @@ import {
   type CanvasSurface,
   type Tab,
   tabWireframeFrameTheme,
+  modelOfPage,
 } from '@livedesign/design';
 import { CANVAS_PAPER } from '@/lib/page-paint';
 import { pageExportFrame } from '@/lib/export-page';
@@ -83,6 +84,8 @@ export function pageThumbFor(pageId: string, tab: Tab, opts: PageThumbOptions): 
     idPrefix: `lvd-thumb-${pageId}`,
     imageHref: opts.resolveImageHref,
     ...(opts.photoHref ? { photoHref: opts.photoHref } : {}),
+    // A model page before its picture is taken: the sketch of its parts.
+    model: (id) => modelOfPage(tab, id),
     frameTheme: tabWireframeFrameTheme(tab),
   });
   if (page.background?.fill) surface = frame.surface;

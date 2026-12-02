@@ -112,6 +112,8 @@ restore_document as the way back from a delete
 ([§4.8](#48-share_document), [§4.9](#49-rename_document-and-delete_document), [§4.9a](#49a-list_trash-and-restore_document)),
 and archive_document and unarchive_document put a document away in its owner's Archived and back
 ([§4.9b](#49b-archive_document-and-unarchive_document)).
+export_document takes a tab out as SVG, PNG or Mermaid, list_changes and revert_change show and undo an agent's
+changesets, and import_document makes a document from Mermaid, Excalidraw or draw.io ([§4.9g](#49g-export-history-and-import)).
 Every one of them declares its behaviour as **annotations**
 ([§4.14](#414-tool-annotations-behaviour-hints)), describes itself in facts
 rather than instructions ([§4.15](#415-descriptions-state-facts-not-instructions)),
@@ -226,6 +228,49 @@ arrows. `add_tab` does the same. A `theme` (the document's or a tab's) must be o
    or the name of the default folder it was filed in), the deep-link `url`,
    **and the rendered PNG of the first tab** so the user sees the result inline.
 
+**The look.** `create_document` takes `theme`, `finish`, `font` (a typeface id) and `style` (a whole look by diagram
+kind, or `"auto"`), each the document's; a tab may carry its own `theme`. What the call leaves out the server picks
+from the diagram's kind and content ([Style guide](../011-theme/style-guide.md#the-look-an-agent-leaves-out)): a C4
+or cloud architecture lands Professional on Steel, a mind map Marker on Rainbow, a retro Marker on Sand. Explicit
+choices always win, and a template tab keeps its own design unless one is given. The answer's `look` says what was
+picked and why in one short line and names `style_document` to change it. The guide itself is the
+`livediagram://guide/styles` resource (§4.6).
+
+**Shapes that can only mean one thing, taken.** Before any check, a call whose meaning is plain is put right rather
+than refused, so an agent never spends a round trip on it: `graph`, `elements` or `tabs` sent as JSON text that reads
+as the right type is read as that value (models write nested objects as strings, run 01 and 14 of the December MCP
+review); `graph`, `mermaid`, `elements` or `template` at the top level of `create_document` with no `tabs` or `tab`
+becomes its one tab, named after the document, taking the tab's own fields with it; `tabs` given as one object becomes
+a list of one; and `nodes` and `edges` written beside `graph` go inside it (`repairInput`, `input-repair.ts`).
+
+**Wrong shapes, named.** For what is left, the input check names the field, the type it takes and a one-line correct example for the
+mistakes agents make, rather than a bare "Provide tabs": `graph`, `elements` or `mermaid` sent as JSON text (a
+string) or as the wrong type, `graph`, `elements`, `mermaid` or `template` at the top level of `create_document`
+(they go inside a tab), `tabs` as a string or an object, `nodes` and `edges` outside a `graph`, and a key one or two
+letters off a known one, or a common other name for one (`links` for `edges`, `title` for `name`; `"tab"` and `"tabs"`
+are both known). `add_tab` and `update_document` get the same check
+for the fields they take. A field it does not know and cannot place is left to the schema's own check. The check
+runs before the schema's (`input-mistakes.ts`, wrapped round the SDK's input check in `server.ts`).
+
+**Crossings fixed, or the next call named.** A graph is drawn as the call gives it: the layout already picks its
+direction by drawn crossings and its router prices each crossing, so redrawing every tangled graph unasked measured no
+better ([Diagram lint](../024-agents/diagram-lint.md#where-it-runs)).
+`tidy: true` (on `create_document`, `add_tab` and `update_document`'s `replace`) tries both directions and every line style,
+even ones the call set, and on raw `elements` tries the server's own layout, keeping whichever crosses least, and only when it clearly lowers the tangle (crossings, arrows behind boxes and
+doubled lines, down by a fifth and at least two, no new errors). The
+answer's `notes` say what changed (`Tab "Flow": untangled, drawn with curved lines: 25 crossings to 9.`; a tidy that turned it says `laid out right`),
+and a crossing or doubled-line warning still standing names the exact call to make next: the lint's own fix as
+`update_document` edits (`Tab "Flow": 9 crossings left. Next: update_document {"documentId":…,"tabId":…,"mode":"edits","edits":"set a line=curved"}.`),
+or `tidy: true` when variants are left untried. A fix the lint gives in words is passed on as advice.
+**A dense overview says to split it.** A graph tab that opens under 45% (the editor's opening fit) with 4 or more
+crossing lines, or with 20 or more nodes, gets a note saying so and what the editor offers instead: an overview tab with
+each group (or each main part) as one box, each box linked to a detail tab of its own (`Tab "Overview": opens at 41%
+with 8 crossing lines. A system this dense reads better split: an overview tab of its groups as single boxes, each
+linked to a tab of its own detail with update_document ops [{"op":"update","elementId":"<box>","element":{"link":{"kind":"tab","tabId":"<tab>"}}}].`).
+The bar is the real runs': the ride-sharing overview (27 nodes, 41%, 8 crossings) and the C4 containers (20 nodes, 41%,
+4 crossings) say it; every other screen-fit fixture opens at 46% or more and says nothing. Said by `create_document` and
+`add_tab` for each graph tab they lay out, by a graph `replace` (`notes`) and by `graph lint` (graph-overview-hint.ts).
+
 ### 4.3a `add_tab`
 
 Add a **new tab** (its own canvas) to an existing document, the motivating case:
@@ -244,6 +289,11 @@ the tab was made without them when the deck could not be written. A C4 `template
 could not be, the tab kept). Returns the new `tabId`, `url`,
 and the rendered PNG. (Pair with `read_document`, which lists the document's
 existing tabs, to decide where a new one fits.)
+
+It takes `theme`, `finish`, `font`, `style` and `tidy` as `create_document` does. A look left out is the document's
+(the theme, finish and font its first tab has set), so a new tab matches the others; only when that tab sets none of
+them does the server pick from the new tab's content, and the answer's `look` says so. The font travels on the
+changeset's `replace` as its theme and finish do ([Agent changesets](../024-agents/agent-changesets.md)).
 
 An optional `folder` puts the new tab in a [tab folder](../006-document/tab-folders.md#agents): an existing name adds it as
 that folder's last tab, a new name starts one. The answer's `folder` names it.
@@ -274,7 +324,21 @@ touched element that changed is a conflict, an element a person has selected is
 refused as held. Both return the changeset's result lines, its [lint](../024-agents/diagram-lint.md) summary line
 (also as its own text block; `create_document` carries one per created tab) and
 the rendered PNG of the result. The model picks the mode: rebuild → `replace`;
-tweak → `ops`. Neither mode changes the tab's theme, finish or font: `style_document` does
+tweak → `ops`. The description steers to targeted edits (`ops` or `edits`) for improving or tidying a tab, and to
+`replace` only for a rebuild.
+
+**A rebuild keeps the styling.** A `replace` carries over what the old tab's elements were styled with when the new
+element leaves it out: an element whose id matches, else the one old element of the same type with exactly its label,
+keeps its icon (`iconId`, `iconPosition`, `iconSize`, `iconWeight`), text style (`textSize`, `textBold`, `textItalic`,
+`textUnderline`, `textAlignX`, `textAlignY`, `font`, `fontWeight`, `letterSpacing`, `textCase`), `colorPreset`, border
+(`strokeStyle`, `strokeWidth`, `borderRadius`), `finish`, card look (`cardMedia`, `cardHeader`, `accentEdge`,
+`chipLook`, `boundaryStyle`) and, on an arrow, its line and heads (`arrowStyle`, `arrowEnds`, `arrowheadShape`,
+`arrowheadStartShape`). An arrow matches by id only, since arrows often share a label, and a label two old elements
+share matches neither. A `graph` node without an `icon` takes the icon of the old element with its id, else its label.
+What the call sets always wins, and colours are the theme's as before. The answer's `notes` say how many elements kept
+something (`carry-style.ts`).
+
+Neither mode changes the tab's theme, finish or font: `style_document` does
 ([§4.9f](#49f-restyle-a-tab-style_document)), and the tool's description says so.
 
 **Edits.** `ops` mode takes `edits` instead of `ops` (`mode: "edits"` names the same mode, as agents read it): [edit operations](../024-agents/edit-operations.md) in the line
@@ -295,7 +359,8 @@ in this call`); an arrow to nowhere is never stored.
 
 **Values checked.** A whole element the model sends (on `create_document`, `add_tab`, `replace` and an ops `add`)
 is checked as an edit operation's `set` checks a field: a field its type does not have is refused with the fields
-like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), a value off a closed vocabulary
+like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), or, for a graph node's own field
+(`tone`, `role`), where that word belongs and what an element uses instead, a value off a closed vocabulary
 (`textSize` `sm`, `md`, `lg`, `scale` or a pixel number; the alignments, arrow styles, ends and heads, border styles
 and radii, and the diagram-building kinds' looks, media, attach points, boundary styles and pyramid variants: the
 same list edit operations check, [Edit operations](../024-agents/edit-operations.md)) is refused naming the values,
@@ -430,6 +495,10 @@ input-schema field descriptions, so a client that ignores resources still gets
 enough. The schema text derives from `packages/document` types: single source of
 truth, no hand-maintained copy that can drift.
 
+A second resource, `livediagram://guide/styles`, is the [Style guide](../011-theme/style-guide.md) as Markdown: when to
+use each theme, finish and typeface, and the looks by diagram kind `style` takes. The schema resource's Themes section
+and the server instructions carry its rules in brief and point to it.
+
 ### 4.7 Graph-first authoring (the low-burden path)
 
 Emitting raw `elements` with `x/y/width/height`, a shape vocabulary, and
@@ -466,20 +535,96 @@ A graph holds at most 500 nodes and 1 000 edges (`GRAPH_LAYOUT_MAX_NODES` / `_ED
 `mermaid` answers the parser's "too large to lay out" error, so the worker never spends its CPU on
 a layout no one could read.
 
-**A label is a heading; detail goes in the note.** A node's `label` is the text
-in the box and is capped at **40 characters** (`GRAPH_LABEL_MAX`). The cap is a
-plain fact in the tool's description, not an instruction (§4.15), and the server
-enforces it rather than rejecting the call. A label that fits keeps the line breaks written into it
-("App tasks\nECS Fargate" is two lines, measured line by line), other runs of space made one. A longer label becomes a heading:
-bracketed asides go first ("Web client (React SPA served from the CDN)" becomes
-"Web client"); then the noun phrase before its first clause word when there is
-one ("Orders service which creates orders" becomes "Orders service", "Message
-queue for async events" becomes "Message queue"); otherwise the text cut at a
-word boundary with an ellipsis. Either way the **full text moves into the node's `note`**
-(prepended to any note the model gave), which the editor shows as the element's
-note. A model now has somewhere to put the explanation, so the box keeps the
-heading; this is what stops a verbose model filling a diagram with sentences.
-Edge labels are capped the same way (overflow is dropped, an arrow has no note).
+**Labels are kept whole.** A node's `label` is the text in the box, and it is never cut short: a long label wraps
+onto more lines and its box grows to hold every word (taller, and past three lines wider too, up to 1.6 times the
+look's wrap width), and the layout keeps that grown size. A label that fits keeps the line breaks written into it
+("App tasks\nECS Fargate" is two lines, measured line by line), other runs of space made one. An edge label wraps on
+its line the same way, and the gap it crosses (between ranks, or between a decision and its side step) is made as
+deep as its lines need. Detail still belongs in the `note`, which the editor shows on the element, and the schema
+says so. Only a label past **200 characters** (`GRAPH_LABEL_MAX`), more a paragraph than a label, is shortened:
+bracketed asides go first ("Web client (React SPA served from the CDN)" becomes "Web client"); then the noun
+phrase before its first clause word when there is one; otherwise the text cut at a word boundary with an ellipsis.
+A node's **full text then moves into its `note`** (prepended to any note given), and the reply's `notes` say which
+labels were shortened and what each now reads ("What a graph leaves out"). An edge label past the cap is shortened
+the same way, an arrow having no note. The lint's `label-overflow` finding catches any box whose label would still
+render cut. In the template look the boxes of one kind share the size the largest of them needs, but a label over
+60 characters keeps its box's own size (at least its siblings'), so one sentence does not inflate every step.
+A box is never narrower than its **longest word**, an inline icon's room beside it taken off, so no word breaks
+mid-way ("CloudFron" / "t"); a group's frame and a boundary are never narrower than their **heading**, so it stays on
+one line in its band or tab, nested frames included; and a C4 card is as tall as its description's wrapped lines
+need at the canvas's line height and as wide as its name needs on one line (the canvas cuts a card title with an
+ellipsis; a taller card's larger badge takes title room, so both are settled together). A heading is measured at its own text size and weight, as the canvas sets it (a carried `md` title needs half as much
+again as a 14 px one), and a tiered layout widens a group's frame to its heading as the flow does. These hold for
+elements an agent places by hand too, a `create_document` tab's own `elements` included (`createdElements`), where a
+card also grows down to its body under its title as a C4 card does: a `replace` with `elements`
+widens each new box short of its longest word or heading (and each box the tab had that it resized, relabelled or
+restyled; only one left as it was keeps its size), moving what stands to its right, level with it, aside by
+as much and growing what holds it, so the gaps it was given stay (`widenToLabels`, label-fit.ts); and a `set` that
+gives a box a longer word widens it around its centre (EO22). Any `update_document` that adds a box or writes its
+label or text size grows it down to its wrapped lines too, its band or frame and what is below making room (EO58),
+and a note added with no text size wears its neighbours'. The lint's `label-overflow` names any word, heading or
+card title or description still cut.
+
+**Labels stay off boxes.** An edge label set on a line running straight across the gap between two boxes side by
+side needs that gap as wide as its plate, and one down between two stacked boxes needs it as deep as the plate
+(run 13's "sync replication" sat squeezed between the two RDS boxes): a narrower one opens to fit, everything past it
+moving on by what it lacks and a frame or boundary spanning it growing by as much, so no other gap changes (`openLabelGaps`,
+graph-label-gaps.ts). Run 18's "Makes API calls to · JSON/HTTPS" sat across Mobile App's description.
+
+**A label keeps off other lines.** An edge label another line runs across (struck through, not on a track it shares
+as a bus) slides along its own line to the first spot, of 0.25, 0.75, 0.33, 0.67, 0.5, 0.15 and 0.85 along it, whose
+plate meets no other line, no other label and no box it is not wholly inside, and keeps it as its `labelOffset`
+(`labelsOffLines`, labels-off-lines.ts); one with no clear spot stays. A graph's labels are checked last, the look's
+own placements included; a `create_document` tab's own `elements`, a `replace` and an `update_document` check the
+arrows they add or write, and a `labelOffset` the agent gave is never moved. Two straight associations crossing struck
+each other's names (run b06), and "results" sat on "stats" by the leaderboard (run b12).
+
+**A line keeps out from behind boxes.** An angled line an agent pins to two boxes, with no bends of its own, whose
+route passes behind a box it does not join (not a frame holding an end) takes, of the four sides on each end, those
+whose route passes behind the fewest boxes, the shortest of them, when that is fewer than it had (`anchorsClearOfBoxes`,
+anchors-clear.ts). Pinned below S3 into dbt's right side, a line ran down through Snowflake (run b14). It applies on
+the same creates and changes as the label pass above, to the arrows they add or write.
+
+**A line keeps off a frame's edge.** In a graph, an elbow's cross run within 20 px of a frame's edge it spans reads as
+the frame's border: it moves into the middle of the room between that edge and its own nearer end, runs moved into
+one room spread 14 px apart in their order (a trunk's runs together), and only where the line then crosses no more
+lines than it did (`channelsOffFrames`, graph-frame-channels.ts). The Ethernet line and a dashed backhaul ran 4 and 18
+px above the main network's frame (run b05).
+
+**A line keeps off a box's side.** In a graph, a routed line's inner run (not its first or last) within 20 px of the
+side of a box it runs alongside traces the box's outline: it moves out into the room beyond, to the middle of the
+space between that side and the next box past it, at most 40 px from the side and never within 28 px of another line
+running the same way (which would read as riding along it), its two neighbouring runs stretching to meet it. A run
+moves only where its line then crosses no more lines and stays inside the drawing, and its neighbours keep their
+direction; the room ending at the next box, it passes behind none (`runsOffBoxes`, graph-runs-off-boxes.ts). Routed
+round the leaderboard at the router's 18 px, the EU servers' "stats" line traced its foot and side, and the EU
+servers' line into the event stream ran 2 px from the stream's side (run b12).
+
+**An entity holds its rows.** An entity (a table, a UML class) an agent places is as tall as its rows: written taller,
+it comes down to them; shorter, it grows to them, what is below making room (label-fit.ts). Eight rows in a 320 tall
+class drew it half empty (run b06).
+
+**Overlapping circles are see-through.** Two circles that cross, each partly over the other, are a Venn's sets: a new
+one an agent places with no `opacity` of its own takes the Venn template's **0.45**, so every overlap shows; one
+inside another, or only grazing it, keeps its fill (`seeThroughOverlaps`, see-through-overlaps.ts). Opaque fills hid
+all but the top circle's overlaps (run b02). Applies to `create_document` elements, a `replace` and a changeset's
+added elements; a circle the tab had keeps its look.
+
+**An actor's name sits under its figure.** A node shaped `actor` writes its name in the band under the stick
+figure's feet (`textAlignY: bottom`, as the palette's actor), and a line leaving it downward starts below the name,
+not at the feet through it ([Canvas](../008-canvas/canvas-and-palette.md) "User"). Centred, "Users" was written
+across the figure's arms; the lint's `label-collision` names an actor whose name is not at the bottom. A name that
+wraps in its box gets every line's room, the figure shrinking and rising over them (`actorNameRoom`): run 17's
+"Customer, Courier & Restaurant Apps" wrapped to two lines and the figure's legs ran through the first.
+
+**Events keep small.** A `circle` node whose name would grow it past the circle's floor (96), and a `final-state`
+node with a name, stays event-sized (40) and its name becomes a text element under it, centred, as BPMN writes an
+event's name ([BPMN](../009-elements/bpmn.md) "Names"); where a line runs through the name and none runs over the
+circle, the name goes over it instead (graph-captions.ts). The layout keeps room for the name on both sides, the circle
+in the middle, so lines into it stay straight. A short name that fits the floor stays inside; a node with an icon
+keeps its size; mindmap and cycle centres are not touched. Run b07's start event "Loss occurs" and timer "14-day
+response SLA timer" grew past 100 px to hold their names and dwarfed their lane, and "Claim closed" sat across the
+final state's ring.
 
 **Boxes fit their labels.** Each node is sized from its label (estimated text
 width and line count, within a sane range) and **keeps that size** through the
@@ -497,9 +642,15 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   neighbours. Every node's text is
   one size: `md` for a graph of up to 12 nodes (the template's size), `sm` beyond, so a large system still fits.
 - **Roles by notation.** In a flowchart (a graph with a diamond or a stadium) the first stadium a flow starts from is
-  `bold` and a stadium it ends on `soft`; a diamond is `soft`. A node's `tone` overrides: `strong` (bold), `soft`,
+  `bold` and a stadium it ends on `bold` too, one look for both terminals as the flowchart template's key ("Start
+  or end") shows them; a diamond is `soft`. A node's `tone` overrides: `strong` (bold), `soft`,
   `muted` (outlined and dashed, the exception idiom) or `plain`. `icon` puts an icon (an id from `search_icons`) on
   the box; an id that names none is refused.
+- **Lines keep clearly apart.** Two lines never ride side by side a fan's breadth apart down a long run, which reads
+  as one doubled line: ends fanned on one anchor whose last runs share 40 px or more each take their own anchor on
+  that side, a quarter apart (two labelled lines into one table's top), and two lines' middle runs closer than 28 px
+  down one channel are pushed apart to it, where neither then strikes a box (graph-parallel-runs.ts). The lint's
+  `edge-overlap` names lines still side by side.
 - **Starts are exact.** A `flow` line whose start is the one line fanning at its anchor starts exactly on it
   (`exactStart`, as a flowchart's connectors do in the editor), and a `mindmap` connector always does; a start that
   shares its anchor with another fanning line keeps fanning. Nothing moves on the page; the switch is what an
@@ -535,7 +686,14 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   the spine (the one labelled yes / ok / true / pass, else the one leading furthest) and lays each other exit whose
   target nothing else enters on the decision's own rank, beside it, as the template's "No → Show card error" does.
   An exit back to a step the flow reaches before the decision (a retry to the start, entered by nothing else) is a
-  loop, never a side step: laid level, it was drawn straight over the line into the decision.
+  loop, never a side step: laid level, it was drawn straight over the line into the decision. While the
+  crossings are reduced, a side step travels with the decision that sends it out (and its own side steps with it),
+  ordered by the lines of all of them: reduced apart, a step a side step leads to was ordered against where the side
+  step had been, and its line crossed the rank to reach it (run 02's "Attempts reached 5?" looping over the top).
+- **Two lines between one pair split sides.** Where a step has two or more lines to the same next step (a
+  decision's "Yes" and "No: add them first" both onward), the first keeps the point and each other leaves by a free
+  side across the flow and enters the next step by that same side: drawn on the point they ran side by side, doubled
+  (run 12).
 - **Loops go round the outside.** An edge back to an earlier rank (a retry, a loop) leaves its source by the side
   away from the spine, runs outside every box between, and enters its target from that side: an elbow that never
   crosses the spine. Several loops take separate tracks. On a drawing of up to 120 boxes a loop or a detour is first
@@ -546,7 +704,20 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   (8 px) beside it, or on its line stopping that short of its end, as sharing it: a "No" running up to the very point
   a "Yes" turns into a step read as going into that step. It also prices each line already ending on a side the
   route leaves or enters (`ROUTER_SIDE_LOAD_COST`, about two bends' worth), so a third line into one side of a shared
-  end takes a free side instead of squeezing in beside the other two.
+  end takes a free side instead of squeezing in beside the other two. Each line already drawn that a route crosses
+  outright costs `ROUTER_CROSS_COST` (600, a detour of a few hundred px), so a route goes round a line rather than
+  across it where a way round exists; touching a line at its end is no crossing. Once every loop is routed, each one
+  that crosses another line is searched again against all the rest (up to 40 loops, on the same budget): a loop
+  routed early, before the line it would cross existed, takes the way round. The search over a pair of sides stops
+  once nothing left can beat the best route found over the pairs before it (the pairs tried nearest first, a tie
+  going to the first in side order), which keeps the result and spends far less of the budget. A frame is a wall
+  only to a line with an end outside every group: a line between members of two groups is the system's own traffic
+  and may cross a third group's border on its way (looping round the frames tangled ride-sharing's lines round the
+  outside). Every frame's heading stays a wall to every line.
+  Once every pass has drawn its lines, on a graph of up to 32 nodes, a plain elbow that still crosses other lines
+  (the most crossed first, at most 12, on a sixth of `ROUTER_BUDGET`) is searched for again by the router, every
+  frame holding neither end a wall, and takes the new way only when it crosses fewer lines and runs no further along
+  other lines than before; the lines another pass routed on purpose (a loop, a rejoin, a bus, a fold's return) stay.
 - **Groups keep their lines clear.** A node outside a group that a member links to sits by that member, not by the
   middle of the group (a database under the service that owns it), its rank kept in order and its gaps kept. An edge
   to or from the group itself leaves the frame facing the other end: from the side level with it when it lies under
@@ -599,8 +770,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   aligned, as every template has, each as wide as its words (a wrapping caption at the header's width; canvas "Text
   sized to its words"). The drawing they clear is its boxes and every line as drawn: a cycle's arcs round
   the outside of its top stop rose past the boxes and ran through the heading, so the heading sits above the
-  highest line and the key right of the furthest. `key` adds a key beside it, a frame titled "Key" so it moves, in the editor or by
-  an edit, as one: one miniature per shape kind the graph uses, with
+  highest line and the key right of the furthest. `key` adds a key, a frame titled "Key" so it moves, in the editor or by
+  an edit, as one. It takes the first spot against an edge of the drawing that no box or line comes within 32 px of
+  (the top right, then down the right edge, along the foot, up the left and along the top, in 20 px steps), so it
+  adds nothing to the drawing's size; with no such spot it stands beside the drawing, level with its top. It holds one miniature per shape kind the graph uses, with
   what that shape means, in the tone the diagram gives that kind most, its muted exceptions aside unless every one is muted;
   those exceptions then get a row of their own, "Exception or optional" (`{"muted": "Error path"}` renames it), so a
   dashed step never goes unexplained. `true` names them by default: in a flowchart by ISO 5807
@@ -613,11 +786,102 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
 
 - `direction` (auto): `down` (ranks top to bottom) or `right` (left to right), for `flow` and `tree` alike. Auto is
   `down` for a flowchart (it reads down the page, as the template does) and for a graph of more than 150 nodes; any
-  other flow is laid out both ways and keeps the one whose aspect is nearer a landscape page (3:2). A tree's auto is
+  other flow is laid out both ways (and a system diagram in tiers too, below), each drawn in full, and keeps the one
+  that fits a 1440 by 900 screen largest (the editor's opening fit: 1320 by 780 inside its padding, kept clear of the
+  Map at the bottom left, so 1092 by 780 beside it or 1320 by 560 above it, whichever gives the larger zoom), less 10% for each pair of its lines that cross: a long, flat chain no
+  longer wins by aspect alone, nor a turn across the page that tangles the lines. A tree's auto is
   `down`, the org chart; `right` puts its roots at the left and each generation in a column to the right of the one
   before, every parent centred beside its own children, its angled lines bending across rather than down, and no
   leaves stacked (across the page a family is already a column). The other styles have a shape of their own (a
   ring, lanes left to right, a radial map, a board, lifelines) and take no direction.
+- **A small flow is also ordered without its lines back.** A flow without groups of up to 32 nodes whose lines
+  include some back to an earlier step is also placed from its forward lines alone, its boxes moved to those places
+  with every line kept, and drawn: a loop no longer drags a step out of line with the one it follows (the
+  matching-service fixture, 87% to 92%). The choice above keeps whichever draws better.
+- **A direction given can turn when the other is clearly cleaner.** A `flow` of up to 12 nodes that names its
+  `direction` (not a flowchart, not a C4 level, and never the editor's Mermaid import, where what a person pasted is
+  theirs) whose drawing crosses 3 or more lines is also drawn the other way; when
+  that crosses at least 3 fewer, and at most a third as many, it is drawn that way instead, and the reply says so in a
+  note (`Tab "Backend": drawn down, not right as asked: right crossed 3 lines, down crosses 0.`), as `graph lint`
+  heads its report with it. A `create_document` tab is drawn by the MCP, which says it; an `update_document` or
+  `add_tab` replace is drawn by the api, whose changeset answer carries the sentence in `notes` for the MCP to relay
+  ([Agent changesets](../024-agents/agent-changesets.md)), so the MCP never lays the graph out a second time. A larger graph keeps its direction: the second layout is a whole one, inside the layout's
+  CPU budget only while the graph is small. The lint judges the flow the drawing runs in; the untangle and
+  `--compare` judge each direction as asked.
+- **A many-input end state sits on the outer row.** In a small `flow` without groups (32 nodes or fewer), a state
+  that three or more states lead into and that leads on only to an end (Cancelled, with its one line to the final
+  state) is also drawn below every other box (beside them, down a flow that runs down), in its own rank still, the
+  way the flow fits best. Its lines then arrive from one side instead of threading between the rows. That drawing is
+  kept only when it crosses fewer lines than the flow as placed, and then only if it scores best as any candidate
+  does; it is not drawn at all when the flow as placed crosses nothing.
+- **Long flows wrap to the screen.** A flow whose main path runs long (a chain or pipeline of many
+  steps) folds into rows (across) or columns (down) that read in order, when folding fits the screen at least 8%
+  larger (run 12's decision chain of six diamonds, one column at 43%, two at 49%; a flow across folds into rows the
+  same way, but b16's ride lifecycle, one row at 35% with 1 crossing, stays whole: Cancelled takes lines from six
+  states, so every break cuts them and the best fold crosses 6 at 52%; placing such a sink outside the folds, by its
+  inputs, crossed 10 or more, so it is not done): up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
+  the first costing the fold 15%. The step that ends one fold turns into the next by a clear return: out of its far
+  side, along the gap between the folds and into the next fold's first step, never through a box. A flow with groups
+  folds only between groups, each group whole (its frame and members one piece): a chain of groups, each feeding the
+  next, stacks its frames into rows or columns, and a return may cross the frames of its own two ends but no other.
+  Up to three lines may cross a break between groups at no cost (each joins two frames facing across the gap), and
+  where no gap lies near a break's even share (a few long groups) the nearest gap is taken. On a graph of up to 32
+  nodes the flow is also drawn with each group's own long chain folded inside its frame (folds of two ranks or more),
+  and the choice below keeps whichever draws better (not drawn when no group folds: it is the same drawing). A folded
+  group reads in its own order, left to right then the next row: only members that shared a rank before the fold (a
+  side step with its step) are re-sorted by their outside links, and a rank of outside nodes each sitting by a member
+  takes those members' order. A side step a fold has parted from its decision, its line now
+  running through the boxes between, goes round them as a loop does. A small flow without groups (up to 32 nodes)
+  is also folded with each line crossing a break costing only 5%, drawn when it opens at least 1.4 times larger than
+  unfolded, and kept only where none of its lines cross over a box or a line label and they cross in at most six
+  places, lines sharing one trunk crossing once there; it is then judged by that count (graph-fold-guard.ts). b16's
+  ride states, one column of 15 down at 42%, fold so to 67% with 3 such crossings.
+  Lanes wrap the same
+  way, when that fits at least 10% larger (judged once each band's empty lanes are left out): the time axis folds into bands one under another, each band carrying the lanes again
+  that have a step in it (an empty lane left out, the lanes below moving up; their copies' ids `<group>-2`,
+  `<group>-3`, …, numbered by band), the return running down the gap between bands and turning before a band's
+  first step at least 16 px clear of the lanes' title strip (the steps move along to give it room). A flowchart
+  keeps reading down the page and wraps a tall column into columns side by side. Folding is deterministic and linear
+  in the graph.
+- **Systems sit in tiers.** A system diagram (three or more services and gateways, with two or more data stores,
+  queues or outside systems, by shape and label: a `cylinder` or a store word such as "DB" or "cache" is a store; a
+  `parallelogram`, or a queue, topic, stream or Kafka, a queue; a `cloud`, or a member of a group named for third parties, an outside system;
+  an `actor`, or an app or client nothing enters, a client; a gateway, load balancer or proxy a gateway) is also laid
+  out in tiers, down the page: clients at the top, then gateways, then the services side by side (a second row past
+  eight; six or more on a graph of up to 32 nodes are also tried in two even rows, their stores after both when the
+  services share a group, any other group sharing a row with a group split over both taking a row of its own after
+  them, so its frame never stands inside the split group's, and, ungrouped, in two rows by who calls them: the services the rows above call first,
+  then the services that only hear from them, the arrangement search's tries shared between the ways), each
+  service's own data stores directly beneath it (a row of stores ordered by where their owners stand, packed again
+  under them once they stand), and the shared queues and outside systems below, each near the services it serves
+  (those rows, and a row of grouped stores, may share one row or swap order, whichever scores best). Three or more
+  queues keep a band of their own; between two rows of ungrouped services the band may stand between them, each
+  queue ordered by the services it joins, so the publishers above and readers below reach it without passing the
+  other row's stores (one or two queues may instead stand in the services row). The outside systems may instead
+  stand in a column to the right of the rows, each level with the nodes it links to, which suits a wide services row
+  better than another row at the foot; an outside system with one ungrouped user, or a store only a gateway or client
+  uses, may also stand in its user's row, just after it. No arrangement whose group frames overlap is kept (a group
+  split over two rows, another group's row under its first) unless every one does. A group's members share one row inside their frame; a
+  top-level group whose members play different parts (a VPC's load balancer, its services and their databases) may
+  instead stand in its row as one block, its members inside it in rows of their own by part, nested groups framed
+  inside, each store under its owner. A group inside a group (up to
+  three deep) draws its frame inside its parent's, round its own members, the parent's frame round them and the
+  rest, its members kept together in the row and its frame drawn over its parent's. A queue moved into the
+  services row never lands between two members of one group, but past the group, outside its frame. Two framed rows stand 56 px
+  apart between their frames (rows in the same group count only the frames they do not share) (their borders already part them), other rows 90. A line within a row runs forward
+  (the load balancer before the gateway it feeds). The arrangements are scored straight (fit, less 10% for each
+  crossing, each line through a group that holds neither end, and each line through a node at neither end), and the
+  best two (four on a graph of up to 32 nodes), the best of the other kind (outside systems at the foot, or beside) always among them, are drawn in
+  full when, counted straight, they cross at most four more lines than the flow (only the best of them when even it
+  crosses more than 16 lines straight: a tangle's options differ by little), and then only the best flow by
+  its straight score is drawn beside them (drawing is most of the cost). The tiers options are drawn most promising
+  first, and one that could not beat the best drawn so far even with no crossing (drawing moves no box, so its zoom
+  is known before) is not drawn: the choice is the same. Each is counted as drawn and scored by its
+  opening zoom with its heading and key, weighed for legibility: below 60% a zoom counts as its square over 0.6, so
+  a drawing that opens small loses ground fast, then less 10% for each drawn crossing (two crossings at 37% score
+  0.18, six at 55% score 0.27: the legible drawing wins). A tiers layout whose drawn lines cross no more than the
+  flow's has its score raised a quarter, and the best score is kept. On a graph of over 32 nodes each drawn candidate's router gets half
+  `ROUTER_BUDGET`, as several are drawn. Not for a flowchart, a C4 level, a graph over 150 nodes or one with a line to a group.
 - `style` (`flow`): `flow` is the layered layout, `tree` the tidy tree (an org
   chart, a hierarchy; a parent below the root whose two or more children are all leaves stacks them in a column
   under it, indented, joined by a bus down its lower-left quarter, the compact org chart; its lines carry no
@@ -632,7 +896,7 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   a lane, one under another, its label in the lane's header strip (a heading, a size up from the steps, the strip as
   wide as the longest title needs up to the swimlane template's, the columns 48 px apart); the flow runs left to right across the lanes and
   a node outside every group gets an unnamed lane), `sequence` a sequence diagram (the nodes the participants, a
-  node shaped `actor` a stick figure; the edges the messages in order, a dashed edge a reply; Mermaid says more; a message's label and a participant's name stay whole, never cut to the 40-character heading cap, since a message is a sentence and a lifeline's head is not a box), `storm` an event-storming board ([Event storming](../021-event-storming/event-storming.md#agents)), `cycle` a ring (the nodes in order clockwise from the top, each
+  node shaped `actor` a stick figure; the edges the messages in order, a dashed edge a reply; Mermaid says more; a message's label and a participant's name stay whole, never shortened even past the 200-character cap, since a message is a sentence and a lifeline's head is not a box), `storm` an event-storming board ([Event storming](../021-event-storming/event-storming.md#agents)), `cycle` a ring (the nodes in order clockwise from the top, each
   edge a curved arrow following the ring's arc, leaving and entering its stops along the ring's tangent so every arc bows
   out alike; an edge between stops that are not ring neighbours, as a star's spokes are, goes round the outside of the
   stops between them the shorter way, each hop further a lane further out, never along the ring behind them; a node with no edge at all at the ring's centre, sized on its own so a longer centre label never grows
@@ -643,11 +907,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   its `c4Kind`: `person` (a deep-blue card with the person glyph), `system` (the software system in focus, mid blue),
   `container` (the container blue), `component` (light blue, dark ink), `database` (a cylinder in the container blue)
   or `external` (an external system, grey). Unset, a node shaped `actor` is a person, one shaped `cylinder` a
-  database, a node in a group a container and any other a software system. A card's name is the `label` (the 40
-  character heading), its meta line the `tech` (the technology: "Go", "PostgreSQL") or else its kind's name
+  database, a node in a group a container and any other a software system. A card's name is the `label`, its meta line the `tech` (the technology: "Go", "PostgreSQL") or else its kind's name
   ("Person", "Software system", "Container", "Component", "External system"), and its body the `description` (what
   it does, up to 120 characters; a longer one is cut at a word with its whole text kept in the note); a database
-  draws its name over its technology. Cards are 280 wide, wider for a long name (up to 420, so a name is never cut), as tall as their description needs (up to four lines),
+  draws its name over its technology. Cards are 280 wide, wider for a long name (up to 420, so a name is never cut), as tall as their description's wrapped lines need at the canvas's line height,
   every card keeping its C4 fill and its ink under any theme (`themeLockFill`, `themeLockText`). Each **group** is a **boundary** in the C4 style:
   its label bold in the bottom-left corner, its meta line in brackets under it, "Container" when it holds a
   component and "Software system" otherwise; its members sit at its top, the heading's band at its foot. A **key**
@@ -655,8 +918,26 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
 false` leaves it out, an object renames a kind (`{"external": "Third party"}`). Edge labels say what flows and
   how ("Places orders · HTTPS"). Tones and roles do not apply. `c4Kind`, `tech` and `description` are read only by
   this style; a node naming a `c4Kind` the style does not know is refused (`graphBodyIssue`, the schema).
+  **A one-group services row splits by its callers, and narrow tiers stand side by side.** Where every service of a
+  wide row sits in one group (run 19's Core Services), the row is also tried split into the services the tiers above
+  call, then the rest, which hear from them: that option is drawn beside the best of the others, never in place of
+  one, and only where it opens larger than all of them. Every tiers option down the page is also tried with two
+  neighbouring tiers that are each one group's frame set side by side, the lower right of the upper, where together
+  they fit the drawing's width and it then opens larger; the tiers below move up (graph-tiers-pack.ts). Of the options
+  that pack, the one scoring best counted straight is drawn, one only (each drawn is a routing: with the split above,
+  at most two drawings more than before). Such a drawing may cross at most one line more than the option it came from.
+  Run 19's overview: Core Services split into the three services the gateway calls over the five they call, Clients
+  beside Edge, 4 crossings at 45% to 5 at 52%. Measured on every other screen-fit fixture: no change. CPU, best of
+  seven warm passes against main in one process: run 19's overview 227 to 286 ms, the round 5 overview 251 to 335 ms
+  (both extra drawings made, neither wins), every other fixture and the worst-case shapes within noise.
+  Lines sharing portson a frame's edges were tried on paper and not built: most of run 19's crossings lay inside its
+  services frame, where no port reaches.
 - **Self-edges**: an edge from a node to itself never loses the node. The flow style (and lanes and tree) draws it as
-  a loop round the node; the mindmap and cycle styles have no place for one (a branch cannot enter its own node, and
+  a loop round the node: with angled lines, out of the node's side at its upper quarter, up past its top and back
+  down into the top's quarter on that side, round the corner with fewer boxes beside it, far enough out that its
+  label sits on the loop's top run clear of the node (an ER table's `parent_of` was written over its own columns;
+  `graph-self-loops.ts`), and an edit that rewires a line from a box back to itself (`set` on its ends, `connect a a`)
+  loops it the same way; the mindmap and cycle styles have no place for one (a branch cannot enter its own node, and
   a ring's arcs run between stops), so there the node shows and the self-edge is dropped, as if never given: a cycle
   node whose only edge is a self-edge sits at the centre with the other nodes no edge joins.
 - `groups`: named clusters drawn as frames around their members and laid out as
@@ -665,8 +946,18 @@ false` leaves it out, an object renames a kind (`{"external": "Third party"}`). 
   group itself (`group`), the shape a model reaches for first; it joins that
   group's members, and a group id nothing declares is created with the id as its
   label. `members` is then optional. Nodes and groups share one set of ids: an id naming both is refused, naming
-  it, since each becomes an element of that id, and so is a node id or a group id given twice. Groups do not nest: a group listed as another's member is refused,
-  naming both, rather than dropped; and a `lanes` graph refuses a node in no group, which would otherwise land in an
+  it, since each becomes an element of that id, and so is a node id or a group id given twice.
+  **Groups nest**, up to three deep (`GROUP_NEST_MAX`): a group lists another group's id among its `members`, or
+  names its parent itself with `group`, as a node does (a VPC holding two availability zones, each holding a public
+  and a private subnet). A nested group is laid out first, on its own, and placed in its parent as one block the
+  size of its frame, so its frame sits wholly inside the parent's, `FRAME_PAD` in from its sides and below the
+  parent's heading band, its own heading visible (`auto-layout-cluster-nesting.ts`). Every edge is then drawn over
+  the final places, whatever level its ends are at; a group's frame is stored as a `frame` shape, the parent's
+  ahead of the child's so it paints behind, and the editor's containment (the smallest frame holding an element's
+  centre) makes the child a member of its parent, so moving the parent carries the child and everything in it.
+  Refused, each naming the ids: a group inside itself (`a` in `b` in `a`), a group listed in two groups, nesting
+  deeper than three, a node listed in two groups neither of which holds the other (a node listed in a group and
+  also in that group's parent belongs to the inner one), and nesting on a `lanes` graph. A `lanes` graph refuses a node in no group, which would otherwise land in an
   unlabelled lane of its own, and a node in two lanes, which each lane would draw (`graphShapeError`). The api's `replace` with a `graph` refuses the same, so every
   caller of graph input is held to it (`graphBodyIssue`).
 - `lines` (`angled` for flow, lanes and tree, `curved` for mindmap and cycle): the
@@ -721,9 +1012,10 @@ dropped without a word and never a reason to refuse the whole diagram:
 
 - **An edge naming no node or group** is left out, and the note names it (`a → ghost`), up to five and a count of
   the rest.
-- **A node label over the cap** becomes its heading, with the full text in the node's note; **an edge label over
-  the cap** is cut. The note says which and what each now reads. A sequence message and an event-storming note stay
-  whole.
+- **A node label over 200 characters** (`GRAPH_LABEL_MAX`) is shortened, with the full text in the node's note;
+  **an edge label over it** is shortened. The note says which and what each now reads. A shorter label is never
+  cut. A sequence message and an event-storming note stay whole. A C4 card's `description` over 120 characters is
+  shortened on the card with its whole text in the note, and the note says which nodes.
 - **An icon that names none** is left off its node, and the note names the node, what was asked and the icons like
   it, with the edit that sets one (`set <node> iconId=<id>`). An icon is decoration: a guessed id ("envelope" for
   `mail`) used to refuse the whole diagram, a second call of the same graph for one glyph. `iconId` on a raw
@@ -993,16 +1285,30 @@ triggers, conditions, steps and values.
 
 ### 4.9f Restyle a tab: `style_document`
 
-`{ documentId, tabId?, theme?, finish?, font? }`. Write. Changes an existing tab's look as the
+`{ documentId, tabId?, theme?, finish?, font?, style? }`. Write. `style` is a whole look from the
+[Style guide](../011-theme/style-guide.md) (`"auto"` picks from the tab's content), setting the theme, finish and font
+together; a part named beside it wins. Changes an existing tab's look as the
 [Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#agents) does: `theme` applies a theme exactly as picking it
 there does (in the light half, as agents paint), `finish` sets the tab's [finish](../008-canvas/finish.md) and `font`
-its [typeface](../004-interface-design/fonts.md), each clearing the elements' own. Without `tabId` every tab of the
-document is restyled. At least one of the three is required, and an unknown theme, finish or font is refused naming
+its [typeface](../004-interface-design/fonts.md), each clearing the elements' own; `font: "default"` clears the
+tab's own typeface too, so it is lettered in the editor's default (or its finish's lettering) again. Without `tabId` every tab of the
+document is restyled. At least one of the four is required, and an unknown theme, finish or font is refused naming
 the valid ones, before anything is written. Each tab is one `style` [changeset](../024-agents/agent-changesets.md),
 so it is versioned, relayed to anyone with the tab open and undone like any other agent change. Answers
 `{ documentId, tabs[] of { tabId, name, rev }, lines[] }`, one line a tab (`Restyled tab "Flow": theme forest, finish
 sketch.`). `create_document` and `add_tab` set a new tab's theme and finish; `update_document` never changes them, and
 its description points here.
+
+### 4.9g Export, history and import
+
+`export_document` `{ documentId, tabId?, format }` (read) answers one tab as SVG text, a PNG image or Mermaid text,
+from the same renderer and serialiser as the preview and the editor's Export. `list_changes` `{ documentId, tabId?,
+limit? }` (read) lists the document's recent [changesets](../024-agents/agent-changesets.md), and `revert_change`
+`{ documentId, changesetId }` (destructive) undoes one as a new changeset, keeping each element changed since; only an
+Editor may revert. `import_document` `{ text, format?, name? }` (write) makes a new document from Mermaid, Excalidraw
+or draw.io text through the editor's own importers (a draw.io file's pages become its tabs); PlantUML is refused with
+what to do instead. The whole contract,
+limits and role table are in [Export, history and import for agents](../024-agents/mcp-export-history-import.md).
 
 ### 4.10 Prompts (discoverability)
 
@@ -1084,11 +1390,11 @@ which is how the gap was found.
 Three behaviours cover the fifteen tools, and each is a preset in
 `apps/mcp/src/tool-annotations.ts`:
 
-| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                      |
-| --------------- | -------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **read**        | `true`         | (not applicable)  | `find_documents`, `read_document`, `list_templates`, `search_icons`, `list_trash`                                                          |
-| **write**       | `false`        | `false`           | `create_document`, `add_tab`, `change_tabs`, `rename_document`, `style_document`, `restore_document`, `unarchive_document`, `upload_image` |
-| **destructive** | `false`        | `true`            | `update_document`, `delete_document`, `archive_document`, `delete_image`, `share_document`                                                 |
+| Behaviour       | `readOnlyHint` | `destructiveHint` | Tools                                                                                                                                                         |
+| --------------- | -------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **read**        | `true`         | (not applicable)  | `find_documents`, `read_document`, `list_templates`, `search_icons`, `list_trash`, `export_document`, `list_changes`                                          |
+| **write**       | `false`        | `false`           | `create_document`, `add_tab`, `change_tabs`, `rename_document`, `style_document`, `restore_document`, `unarchive_document`, `upload_image`, `import_document` |
+| **destructive** | `false`        | `true`            | `update_document`, `delete_document`, `archive_document`, `delete_image`, `share_document`, `revert_change`                                                   |
 
 Two tools state one hint more than their behaviour's preset, through the verb (`idempotent`, `openWorld` on
 `mcpTool`) and `@liveworkspace/mcp-kit`'s `toolAnnotations`: `delete_image` is `idempotentHint: true` (removing
@@ -1175,23 +1481,27 @@ code or status: a document in the Trash, a view-only grant, an id that names not
 (a tab id the document lacks names its tabs, `rename_document` included, whose tab routes answer a bare 404 that would otherwise read as "no such document"); only a 5xx or a network failure throws. A deleted tab's refusal
 says why by its status (no such tab, view only, the last tab).
 
-| Tool                 | Result object                                                                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `find_documents`     | `count`, `documents[]` of `{ id, name, updatedAt, library, url, archived? }`                                                                      |
-| `read_document`      | `id`, `name`, `tab { id, name, rev, ... }`, `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                                      |
-| `list_templates`     | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`                                         |
-| `create_document`    | `id` and `documentId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`                                        |
-| `add_tab`            | `documentId`, `tabId`, `name`, `folder` when given, `url`, `changesetId`, `rev`, `text`, `lint`, `notes` when the graph or Mermaid lost something |
-| `change_tabs`        | `applied[]` (one line per change), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                                               |
-| `update_document`    | `id` and `documentId` (the same), `tabId`, `url`                                                                                                  |
-| `share_document`     | `url`, `role`, `expiresAt` (ms epoch, or null for never), `documentUrl`                                                                           |
-| `rename_document`    | `renamed` (`document` or `tab`), `name`, then `id` + `url` for a document or `tabId` for a tab                                                    |
-| `style_document`     | `documentId`, `tabs[]` of `{ tabId, name, rev }`, `lines[]` (one a tab, saying what changed)                                                      |
-| `delete_document`    | `deleted` (`document` or `tab`), `documentId`, then `trashed` + `restorableForDays` or `tabId`                                                    |
-| `list_trash`         | `trash[]` of `{ id, name, library, reason, deletedAt, purgeAt }` (ISO timestamps)                                                                 |
-| `restore_document`   | `restored`, `id`, `name` (null when the api omits it), `url`                                                                                      |
-| `archive_document`   | `archived`, `id`, `name`                                                                                                                          |
-| `unarchive_document` | `unarchived`, `id`, `name`, `library`, `url`                                                                                                      |
+| Tool                 | Result object                                                                                                                                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `find_documents`     | `count`, `documents[]` of `{ id, name, updatedAt, library, url, archived? }`                                                                                                                               |
+| `read_document`      | `id`, `name`, `tab { id, name, rev, ... }`, `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                                                                                               |
+| `list_templates`     | `categories[]` of `{ id, label, description }`, `templates[]` of `{ kind, title, description, category }`                                                                                                  |
+| `create_document`    | `id` and `documentId` (the same), `name`, `tabCount`, `tabIds[]`, `rev` (the first tab's), `folder`, `url`, `look` when the server picked it                                                               |
+| `add_tab`            | `documentId`, `tabId`, `name`, `folder` when given, `url`, `changesetId`, `rev`, `text`, `lint`, `look` when the server picked it, `notes` when the graph or Mermaid lost something or a tidy untangled it |
+| `change_tabs`        | `applied[]` (one line per change), `tabs[]` of `{ id, name, folder? }` (every tab, in order), `url`                                                                                                        |
+| `update_document`    | `id` and `documentId` (the same), `tabId`, `url`                                                                                                                                                           |
+| `share_document`     | `url`, `role`, `expiresAt` (ms epoch, or null for never), `documentUrl`                                                                                                                                    |
+| `rename_document`    | `renamed` (`document` or `tab`), `name`, then `id` + `url` for a document or `tabId` for a tab                                                                                                             |
+| `style_document`     | `documentId`, `tabs[]` of `{ tabId, name, rev }`, `lines[]` (one a tab, saying what changed)                                                                                                               |
+| `delete_document`    | `deleted` (`document` or `tab`), `documentId`, then `trashed` + `restorableForDays` or `tabId`                                                                                                             |
+| `list_trash`         | `trash[]` of `{ id, name, library, reason, deletedAt, purgeAt }` (ISO timestamps)                                                                                                                          |
+| `restore_document`   | `restored`, `id`, `name` (null when the api omits it), `url`                                                                                                                                               |
+| `archive_document`   | `archived`, `id`, `name`                                                                                                                                                                                   |
+| `unarchive_document` | `unarchived`, `id`, `name`, `library`, `url`                                                                                                                                                               |
+| `export_document`    | `documentId`, `tabId`, `name`, `format`, `mimeType`, `bytes`, `text` (SVG or Mermaid), `width`, `height`, `url`, `notes`                                                                                   |
+| `list_changes`       | `documentId`, `changes[]` of `{ id, tabId, tab, rev, author, agent, yours, summary, counts, revertOf, createdAt }`, `url`                                                                                  |
+| `revert_change`      | `documentId`, `tabId`, `reverted`, `kept[]` of `{ id, reason }`, `changesetId`, `rev` (null when nothing was left to revert), `url`, `lint`                                                                |
+| `import_document`    | `id` and `documentId` (the same), `tabId`, `tabCount`, `name`, `format`, `elementCount`, `folder`, `url`, `notes`                                                                                          |
 
 **The schema and the result can't drift.** Each tool is a verb in the shared catalogue
 (`packages/agent-verbs/src/verbs/mcp-tools.ts`, [CLI](cli.md#one-catalogue-for-the-cli-and-the-mcp)) holding its
@@ -1280,9 +1590,9 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (125,000); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (132,000; 125,000 until export, history and import added four tools); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 159,893 before
-  the element format moved and output schemas went shallow (2026-11-21), 117,419 after.
+  the element format moved and output schemas went shallow (2026-11-21), 117,419 after. 130,405 with the four tools of [§4.9g](#49g-export-history-and-import) (2026-12-02), 130,670 once import_document read draw.io, 130,869 with #2425 merged.
 - **A tab by its name.** Where a tool reads a tab (`read_document`, `update_document` and the tools that load a tab the same
   way), `tabId` takes the tab's id or its name, in any case, when exactly one tab has that name
   (`../packages/mcp-kit/src/tab-named.ts`). A caller that made the tabs knows them by name, and an unknown id was

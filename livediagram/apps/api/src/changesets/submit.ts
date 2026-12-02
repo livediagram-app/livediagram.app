@@ -53,6 +53,8 @@ type SubmitArgs = {
   // What an agent's new comments are stamped with (inbox-reading.md "AI comments"); null for a person.
   agentComments?: AgentCommentStamp | null;
   tokenName?: string | null;
+  // The agent's name for the record (CS49); null for a person.
+  agentName?: string | null;
   frontDoor: FrontDoor;
   // False for a tab-scoped grant, which writes its own tab and never makes one
   // (docs/specs/013-workspace/tab-scoped-share-links.md): its tab gone, a `replace` reads as missing.
@@ -100,6 +102,8 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       }
     }
     const warnings = [...base.warnings, ...compiled.warnings.map((w) => w.code)];
+    // What a replace drew other than as asked, said back (agent-changesets.md "A replace says what it drew").
+    const notes = compiled.notes?.length ? { notes: compiled.notes } : {};
     const lines = formatResultLines(compiled.results);
     if (args.dryRun) {
       changesetLog('info', '[changeset] dry-run', { ...where, targets: compiled.targets.length });
@@ -115,6 +119,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         results: compiled.results,
         text: [...lines, footer].join('\n'),
         warnings,
+        ...notes,
         lint,
       });
     }
@@ -131,6 +136,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       author: args.author,
       tokenId: args.tokenId,
       tokenName: args.tokenName ?? null,
+      agentName: args.agentName ?? null,
       summary: request.summary,
       baseRev: request.base?.rev ?? null,
       rebasedOver: base.rebasedOver,
@@ -153,6 +159,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         results: compiled.results,
         text: [...lines, 'nothing changed'].join('\n'),
         warnings,
+        ...notes,
         lint: null,
       });
     }
@@ -181,6 +188,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       results: compiled.results,
       text: outcome.text,
       warnings,
+      ...notes,
       lint,
     });
   }
@@ -231,6 +239,7 @@ function compile(
       name: body.name ?? 'Tab',
       ...(body.theme ? { themeId: body.theme } : {}),
       ...(body.finish ? { finish: body.finish } : {}),
+      ...(body.font ? { font: body.font } : {}),
       ...(body.sources !== undefined ? { sources: body.sources } : {}),
     });
   }

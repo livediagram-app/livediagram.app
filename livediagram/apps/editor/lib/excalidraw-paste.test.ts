@@ -5,7 +5,7 @@ import {
   excalidrawTextFromPaste,
   isExcalidrawFileCandidate,
 } from './excalidraw-paste';
-import { excalidrawBuilder, excalidrawText } from './excalidraw-fixtures';
+import { excalidrawBuilder, excalidrawText } from '@livediagram/board-scene/excalidraw/fixtures';
 
 const data = (entries: Record<string, string>) => ({
   getData: (type: string) => entries[type] ?? '',

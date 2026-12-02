@@ -1607,6 +1607,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "finish": {
         "$ref": "#/components/schemas/Finish"
       },
+      "font": {
+        "type": "string"
+      },
       "graph": {},
       "layout": {
         "enum": [
@@ -1726,6 +1729,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           }
         ]
       },
+      "notes": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
       "results": {
         "items": {
           "$ref": "#/components/schemas/ResultLine"
@@ -1773,6 +1782,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "agent": {
         "type": "boolean"
       },
+      "agentName": {
+        "type": "string"
+      },
       "author": {
         "$ref": "#/components/schemas/ChangesetAuthor"
       },
@@ -1781,6 +1793,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "createdAt": {
         "type": "number"
+      },
+      "credit": {
+        "type": "string"
       },
       "id": {
         "type": "string"
@@ -2460,6 +2475,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "pitches",
       "planning",
       "plans",
+      "printing",
       "processes",
       "product",
       "recreation",
@@ -5080,6 +5096,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "arrow-dangling",
       "arrow-behind-box",
       "edge-crossings",
+      "edge-overlap",
       "label-collision",
       "label-overflow",
       "node-isolated",
@@ -5141,6 +5158,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "number",
           "null"
         ]
+      },
+      "edgeOverlaps": {
+        "type": "number"
       },
       "extent": {
         "anyOf": [

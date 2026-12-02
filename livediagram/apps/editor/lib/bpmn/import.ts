@@ -2,7 +2,7 @@
 // (docs/specs/020-import-export/bpmn-import.md). Lazy-loaded by useTabImport.
 
 import type { Element } from '@livediagram/document';
-import type { ReportRule } from '@/lib/board-scene/report';
+import type { ReportRule } from '@livediagram/board-scene/report';
 import type { ImportOutcome } from '@/lib/import-tab';
 import { textImportOutcome } from '@/lib/text-import-report';
 import { convertBpmn, type BpmnTally } from './convert';

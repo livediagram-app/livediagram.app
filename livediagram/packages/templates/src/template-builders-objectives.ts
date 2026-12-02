@@ -183,7 +183,8 @@ export function buildObjectivesPlanner(cx: number, cy: number): Element[] {
   );
 
   // START WITH WHY: the focus, then what to build on and what to grow.
-  const focusH = 132;
+  // Tall enough for its three lines of focus at the canvas's line height (the last was cut at 132).
+  const focusH = 150;
   content.push({
     ...createCalloutCard(whyX, top),
     width: whyW,
@@ -215,7 +216,8 @@ export function buildObjectivesPlanner(cx: number, cy: number): Element[] {
         width: noteW,
         height: noteH,
         label,
-        textSize: 'md',
+        // Small: three notes share the column, and a ten-letter word ("prototypes") broke mid-way at md.
+        textSize: 'sm',
         fillColor: fill,
         textColor: text,
       }),

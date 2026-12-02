@@ -215,6 +215,7 @@ describe('changeset ls', () => {
             revertOf: 'cs_1',
             author: { name: 'Webber', color: '#fff' },
           }),
+          changeset({ id: 'cs_3', agentName: 'Claude', credit: 'Claude for Ana' }),
         ],
       },
       [`/documents/${DOC_A}/changesets?limit=5&tab=tab-two-0000`]: { changesets: [] },
@@ -226,8 +227,9 @@ describe('changeset ls', () => {
     expect(changesetLs.text!(out)).toEqual([
       'cs_8k2m4q7d1x  rev 4  "Overview"  Claude (agent)  "Add sign in"  +2 ~1 -0  2026-10-05 07:30',
       'cs_2  rev 4  "gone"  Webber  reverts cs_1  +2 ~1 -0  2026-10-05 07:30',
+      'cs_3  rev 4  "Overview"  Claude for Ana (agent)  "Add sign in"  +2 ~1 -0  2026-10-05 07:30',
     ]);
-    expect(changesetLs.quiet!(out)).toEqual(['cs_8k2m4q7d1x', 'cs_2']);
+    expect(changesetLs.quiet!(out)).toEqual(['cs_8k2m4q7d1x', 'cs_2', 'cs_3']);
     const none = await changesetLs.run!(
       contextOf(api),
       changesetLs.input.parse({ doc: 'Auth flow', tab: 'Details', limit: 5 }),

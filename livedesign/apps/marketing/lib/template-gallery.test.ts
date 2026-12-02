@@ -94,6 +94,7 @@ describe('the shelves, as the template step lays them out', () => {
     expect(shelves[0]?.templates.map((t) => t.kind)).toEqual([
       'blank-logo',
       'blank-wireframe-phone',
+      'blank-model',
     ]);
     for (const t of popularTemplates()) expect(isBlankTemplate(t.kind), t.kind).toBe(true);
     expect(shelves.slice(1).map((s) => s.id)).toEqual(

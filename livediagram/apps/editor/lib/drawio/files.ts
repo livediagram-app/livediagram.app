@@ -4,12 +4,12 @@
 // exported from Lucidchart) is read by the Visio importer and lands like a diagram (visio-import.md "UI"). Never
 // throws.
 
-import type { DrawioMeta } from './envelope';
-import { sniffDrawio } from './envelope';
-import { importDrawio } from './import';
+import type { DrawioMeta } from '@livediagram/drawio-import/envelope';
+import { sniffDrawio } from '@livediagram/drawio-import/envelope';
+import { importDrawio } from '@livediagram/drawio-import/import';
 import { importDrawioLibrary, type ImportedLibraryItem } from './library';
 import type { DrawioDocumentFile } from './new-document';
-import type { DrawioReport } from './notes';
+import type { DrawioReport } from '@livediagram/drawio-import/notes';
 import type { ImportImageRequest } from '@/lib/import-images';
 import { importVisio } from '@/lib/visio/import';
 import { sniffVisio } from '@/lib/visio/package';

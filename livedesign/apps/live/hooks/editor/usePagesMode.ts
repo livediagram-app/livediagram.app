@@ -2,6 +2,7 @@
 // laid out in their row, the edits to them (page-edits) and framing one in the view. It
 // also centres the view on the page you were last on (the first, the first time) whenever the
 // tab changes.
+import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import type { LogoToolsView } from './useLogoTools';
 import {
@@ -69,6 +70,9 @@ export type PagesModeView = {
   // A photo page's editing (docs/specs/031-photo/photo-pages.md): the page in focus, its session and
   // its tools, composed in by the editor.
   photo?: PhotoEditorView;
+  // A model page's viewport and 3D tools (docs/specs/032-model/model-pages.md): the page in focus and its model,
+  // composed in by the editor.
+  model?: ModelEditorView;
   // Absent where the viewer may not change the pages (a view role, a locked tab).
   edit?: PageEdits;
 };

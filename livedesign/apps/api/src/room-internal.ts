@@ -31,6 +31,8 @@ const WORKER_MUTATION_KINDS = new Set([
   'design-meta',
   'component',
   'photo',
+  // An agent's model page added, duplicated or its parts set (docs/specs/032-model/model-pages.md "Agents").
+  'model',
 ]);
 
 /** Answer an internal endpoint, or null when the request is none of them. */

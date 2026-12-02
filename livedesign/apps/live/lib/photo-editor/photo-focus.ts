@@ -20,7 +20,18 @@ export function photoFocusOf(
   view: Rect | null,
   pressed: string | null,
 ): string | null {
-  const photos = pages.filter((p) => p.kind === 'photo');
+  return pageFocusOf(pages, 'photo', view, pressed);
+}
+
+/** The page of `kind` in focus, as photoFocusOf says it (a model page's too, docs/specs/032-model/model-pages.md
+ *  "The viewport"). */
+export function pageFocusOf(
+  pages: readonly LaidOutPage[],
+  kind: 'photo' | 'model',
+  view: Rect | null,
+  pressed: string | null,
+): string | null {
+  const photos = pages.filter((p) => p.kind === kind);
   if (!photos.length || !view) return null;
   const pressedPage = pressed ? photos.find((p) => p.id === pressed) : undefined;
   if (pressedPage && overlap(pressedPage.rect, view) > 0) return pressedPage.id;

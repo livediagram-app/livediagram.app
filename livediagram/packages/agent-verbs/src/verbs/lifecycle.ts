@@ -15,7 +15,7 @@ import { resolveTab } from '../addressing';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
 import { classifySource } from '../source-kind';
-import { submitChangeset, writeFlags, type WriteFlags } from '../write';
+import { answerText, submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
 import { AGENT_PRODUCT } from '../agent-product';
 import { documentOf } from './shared';
@@ -329,7 +329,7 @@ export const tabAdd = defineVerb({
       { ...(input as WriteFlags), base: 0 },
     );
     // Reverting the changeset takes the tab's elements back but leaves the tab, so the footer names what removes it.
-    const footer = response.text.replace(
+    const footer = answerText(response).replace(
       /revert: livediagram changeset revert \S+ \S+$/m,
       `undo: livediagram tab rm ${document.id} ${target.tabId}`,
     );

@@ -2,16 +2,16 @@
 
 Derived from [BPMN import](../bpmn-import.md) and the BPMN stencils section of [draw.io import](../drawio-import.md).
 
-| File                                                                 | Role                                                           |
-| -------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `apps/editor/lib/bpmn/limits.ts`                                     | Caps, the picker filter, the name box, the gutter              |
-| `apps/editor/lib/bpmn/read.ts`                                       | `readBpmn`: inert parse, the walk, `BpmnRefused`, the messages |
-| `apps/editor/lib/bpmn/convert.ts`                                    | `mapNode`, `convertBpmn`: shapes, names, flows, the tally      |
-| `apps/editor/lib/bpmn/import.ts`                                     | `importBpmn`, `bpmnImportOutcome` (the report)                 |
-| `apps/editor/hooks/persistence/useTabImport.ts`                      | The `bpmn` format: lazy import, one replace, telemetry         |
-| `apps/editor/components/dialogs/ImportTabDialog.tsx`                 | The BPMN card and its file icon label                          |
-| `apps/editor/lib/drawio/bpmn-stencils.ts`                            | `bpmnStencil`: draw.io's BPMN shapes to symbols                |
-| `apps/editor/lib/drawio/shapes.ts`, `vertices.ts`, `convert-page.ts` | The classifier, the mark on the shape, the name caption        |
+| File                                                                     | Role                                                           |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `apps/editor/lib/bpmn/limits.ts`                                         | Caps, the picker filter, the name box, the gutter              |
+| `apps/editor/lib/bpmn/read.ts`                                           | `readBpmn`: inert parse, the walk, `BpmnRefused`, the messages |
+| `apps/editor/lib/bpmn/convert.ts`                                        | `mapNode`, `convertBpmn`: shapes, names, flows, the tally      |
+| `apps/editor/lib/bpmn/import.ts`                                         | `importBpmn`, `bpmnImportOutcome` (the report)                 |
+| `apps/editor/hooks/persistence/useTabImport.ts`                          | The `bpmn` format: lazy import, one replace, telemetry         |
+| `apps/editor/components/dialogs/ImportTabDialog.tsx`                     | The BPMN card and its file icon label                          |
+| `packages/drawio-import/src/bpmn-stencils.ts`                            | `bpmnStencil`: draw.io's BPMN shapes to symbols                |
+| `packages/drawio-import/src/shapes.ts`, `vertices.ts`, `convert-page.ts` | The classifier, the mark on the shape, the name caption        |
 
 ## Domain and naming
 
@@ -98,7 +98,7 @@ The card is the shared format card; nothing new.
 ## Testing
 
 `apps/editor/lib/bpmn/import.test.ts` (jsdom): the mapping, colours, names, lanes, approximations, frames, flows and
-their ends, refusals, inert names, the report, and the CPU-time worst case. `apps/editor/lib/drawio/bpmn-stencils.test.ts`:
+their ends, refusals, inert names, the report, and the CPU-time worst case. `packages/drawio-import/src/bpmn-stencils.test.ts`:
 every stencil row, the approximations, and an event's name as a caption.
 
 ## Constants and configuration

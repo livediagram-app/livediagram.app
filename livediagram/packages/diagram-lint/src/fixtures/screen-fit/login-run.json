@@ -1,0 +1,161 @@
+{
+  "graph": {
+    "title": "Login Flow",
+    "subtitle": "Email + password, retries, lockout after 5 failures, optional 2FA",
+    "direction": "down",
+    "nodes": [
+      {
+        "id": "start",
+        "label": "User opens login page",
+        "shape": "stadium"
+      },
+      {
+        "id": "enter",
+        "label": "Enter email and password"
+      },
+      {
+        "id": "locked",
+        "label": "Account locked?",
+        "shape": "diamond"
+      },
+      {
+        "id": "lockmsg",
+        "label": "Show lockout message; unlock via email or timeout",
+        "tone": "muted"
+      },
+      {
+        "id": "check",
+        "label": "Credentials valid?",
+        "shape": "diamond"
+      },
+      {
+        "id": "fail",
+        "label": "Increment failed attempts"
+      },
+      {
+        "id": "five",
+        "label": "Attempts >= 5?",
+        "shape": "diamond"
+      },
+      {
+        "id": "lock",
+        "label": "Lock account and notify user",
+        "tone": "muted"
+      },
+      {
+        "id": "err",
+        "label": "Show 'Wrong email or password' error"
+      },
+      {
+        "id": "reset",
+        "label": "Reset failed attempts to 0"
+      },
+      {
+        "id": "tfa",
+        "label": "2FA enabled?",
+        "shape": "diamond"
+      },
+      {
+        "id": "code",
+        "label": "Enter 2FA code"
+      },
+      {
+        "id": "codeok",
+        "label": "Code valid?",
+        "shape": "diamond"
+      },
+      {
+        "id": "session",
+        "label": "Create session"
+      },
+      {
+        "id": "done",
+        "label": "Redirect to dashboard",
+        "shape": "stadium"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "enter"
+      },
+      {
+        "from": "enter",
+        "to": "locked"
+      },
+      {
+        "from": "locked",
+        "to": "lockmsg",
+        "label": "Yes"
+      },
+      {
+        "from": "locked",
+        "to": "check",
+        "label": "No"
+      },
+      {
+        "from": "check",
+        "to": "fail",
+        "label": "No"
+      },
+      {
+        "from": "fail",
+        "to": "five"
+      },
+      {
+        "from": "five",
+        "to": "lock",
+        "label": "Yes"
+      },
+      {
+        "from": "five",
+        "to": "err",
+        "label": "No"
+      },
+      {
+        "from": "err",
+        "to": "enter",
+        "label": "Retry",
+        "line": "dashed"
+      },
+      {
+        "from": "check",
+        "to": "reset",
+        "label": "Yes"
+      },
+      {
+        "from": "reset",
+        "to": "tfa"
+      },
+      {
+        "from": "tfa",
+        "to": "code",
+        "label": "Yes"
+      },
+      {
+        "from": "tfa",
+        "to": "session",
+        "label": "No"
+      },
+      {
+        "from": "code",
+        "to": "codeok"
+      },
+      {
+        "from": "codeok",
+        "to": "session",
+        "label": "Yes"
+      },
+      {
+        "from": "codeok",
+        "to": "code",
+        "label": "No, retry",
+        "line": "dashed"
+      },
+      {
+        "from": "session",
+        "to": "done"
+      }
+    ]
+  }
+}

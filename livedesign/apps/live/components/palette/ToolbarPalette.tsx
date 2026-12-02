@@ -176,7 +176,9 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
   // A photo page's tool categories in their place name themselves the same way (PhotoToolCategories).
   const fittedLabels = useBarLabels(cardRef, {
     enabled: (categoryBar || photoInPlace) && !isMobile,
-    categoriesKey: photoInPlace ? 'photo-tools' : barCategories.map((c) => c.label).join('|'),
+    categoriesKey: photoInPlace
+      ? (props.photoTools?.id ?? 'photo-tools')
+      : barCategories.map((c) => c.label).join('|'),
     scale,
   });
   const leadingRef = useRef<HTMLDivElement>(null);
@@ -410,7 +412,9 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                 >
                   {
                     <>
-                      <>
+                      {/* A model tab's 3D view covers the board: the pointer is the view's, so it has no selection
+                          mode (docs/specs/032-model/model-pages.md "One model a tab"). */}
+                      {props.photoTools?.id === 'model-tools' ? null : (
                         <PaletteDropdown
                           ariaLabel="Selection mode"
                           open={selectionModeOpen}
@@ -428,7 +432,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                           onChange={onCanvasToolChange}
                           options={canvasToolOptions}
                         />
-                      </>
+                      )}
                       {photoInPlace ? (
                         // Glyphs alone while the strip has no room for the names (useBarLabels).
                         <span

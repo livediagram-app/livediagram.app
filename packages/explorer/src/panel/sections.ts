@@ -16,7 +16,7 @@ export type PanelSection =
   | { kind: 'offline' }
   | { kind: 'archived' };
 
-/** A space section: My Work, a team or Offline, each with its own Library (one-explorer.md "A space's Library"). */
+/** A space section: My Work, a team or Offline, each with its own Library (one-explorer.md "A space's tabs"). */
 export type SpaceSection = Extract<PanelSection, { kind: 'mine' | 'team' | 'offline' }>;
 
 export const isSpaceSection = (s: PanelSection): s is SpaceSection =>

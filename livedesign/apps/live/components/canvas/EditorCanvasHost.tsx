@@ -294,7 +294,7 @@ export function EditorCanvasHost() {
               projectElement={projectStockColours.one}
               tabLayers={activeTab.layers}
               editorMode={editorMode.mode}
-              // No page while Start Making Pages is open (docs/specs/007-editor/start-diagramming.md "Start Making Pages"):
+              // No page while Start Designing is open (docs/specs/007-editor/start-diagramming.md "Start Designing"):
               // the tab's first page is drawn only once a template is picked or the panel closed, so nothing waits behind it.
               pagesMode={startPanelOpen || !pagesMode ? null : pagesMode}
               whiteboardInk={PEN_INK[surface]}

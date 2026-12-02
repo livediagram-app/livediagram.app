@@ -7,6 +7,7 @@ const KIND_NOUN: Record<PageKind, string> = {
   logo: 'Logo Page',
   wireframe: 'Screen',
   photo: 'Photo Page',
+  model: 'Model Page',
 };
 
 /** The page a press of the + adds, in words: its kind, a wireframe page's device with it. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WbBoard, WbElement, WbInk } from './elements';
-import { createColourResolver } from '@/lib/board-scene/colour';
+import { createColourResolver } from '@livediagram/board-scene/colour';
 import {
   GALAXY_COLOUR,
   GALAXY_STOPS,

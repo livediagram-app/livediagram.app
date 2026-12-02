@@ -1,8 +1,8 @@
 // The rows of a board scene's report (docs/specs/020-import-export/board-scene.md "The report"):
 // what landed, per kind, then every degraded and skipped rule with its count, "2 · Groups were
 // dropped". Shared by the paste notice and the Import dialog's result view.
-import type { SceneItemKind } from '@/lib/board-scene/scene';
-import { landedKindLabel, type BoardSceneReport } from '@/lib/board-scene/report';
+import type { SceneItemKind } from '@livediagram/board-scene/scene';
+import { landedKindLabel, type BoardSceneReport } from '@livediagram/board-scene/report';
 
 const KIND_ORDER: readonly SceneItemKind[] = [
   'ink',

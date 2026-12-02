@@ -10,12 +10,12 @@ Scope, by file:
 
 | File                                                                                                                   | Role                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `apps/editor/lib/excalidraw-types.ts`                                                                                  | The slice of Excalidraw's format the parser reads (types only)                     |
-| `apps/editor/lib/excalidraw-envelope.ts`                                                                               | `looksLikeExcalidraw`, `readExcalidrawEnvelope`: detection, cap, rejections        |
-| `apps/editor/lib/excalidraw-scene.ts`                                                                                  | `excalidrawToBoardScene`: elements to scene items, order, notes                    |
-| `apps/editor/lib/excalidraw-scene-style.ts`                                                                            | Colours, opacity, widths, dashes, fonts, text, arrowheads                          |
-| `apps/editor/lib/excalidraw-scene-geometry.ts`                                                                         | Absolute points, rotation baking, closure                                          |
-| `apps/editor/lib/excalidraw-fixtures.ts`                                                                               | Typed builder of synthesised Excalidraw elements and envelopes (tests only)        |
+| `packages/board-scene/src/excalidraw/types.ts`                                                                         | The slice of Excalidraw's format the parser reads (types only)                     |
+| `packages/board-scene/src/excalidraw/envelope.ts`                                                                      | `looksLikeExcalidraw`, `readExcalidrawEnvelope`: detection, cap, rejections        |
+| `packages/board-scene/src/excalidraw/scene.ts`                                                                         | `excalidrawToBoardScene`: elements to scene items, order, notes                    |
+| `packages/board-scene/src/excalidraw/scene-style.ts`                                                                   | Colours, opacity, widths, dashes, fonts, text, arrowheads                          |
+| `packages/board-scene/src/excalidraw/scene-geometry.ts`                                                                | Absolute points, rotation baking, closure                                          |
+| `packages/board-scene/src/excalidraw/fixtures.ts`                                                                      | Typed builder of synthesised Excalidraw elements and envelopes (tests only)        |
 | `apps/editor/lib/excalidraw-read.ts`                                                                                   | `sceneFromExcalidrawText`, `readExcalidrawFile`: text or file to a scene (lazy)    |
 | `apps/editor/lib/excalidraw-paste.ts`                                                                                  | `excalidrawTextFromPaste`, `isExcalidrawFileCandidate`, `DROP_NOT_A_SCENE`         |
 | `apps/editor/lib/excalidraw-board-file.ts`                                                                             | `excalidrawFileIdentity`, `readExcalidrawBoardFiles`: files to named, dated scenes |
@@ -374,19 +374,19 @@ must read `Imported from Excalidraw`, which the tests assert.
 
 | Rule                                                                 | Test                                                                                                                 |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Envelope detection, cap, every rejection                             | `apps/editor/lib/excalidraw-envelope.test.ts`                                                                        |
-| Prefix test: three types, indented, ordinary text                    | `apps/editor/lib/excalidraw-envelope.test.ts`                                                                        |
-| Order by `index`, ties, missing indices, deleted                     | `apps/editor/lib/excalidraw-scene.test.ts`                                                                           |
-| Shapes, roundness types, bound labels                                | `apps/editor/lib/excalidraw-scene.test.ts`                                                                           |
-| Standalone text: autoResize, size, family, lines                     | `apps/editor/lib/excalidraw-scene.test.ts`                                                                           |
-| Freedraw: points, pressure, widths, closure                          | `apps/editor/lib/excalidraw-scene.test.ts`                                                                           |
-| Lines: two-point, multi-point, polygon, curved                       | `apps/editor/lib/excalidraw-scene.test.ts`                                                                           |
-| Arrows: bindings, heads, curved, elbowed, label                      | `apps/editor/lib/excalidraw-scene.test.ts`                                                                           |
-| Sticky note, frame, groups note                                      | `apps/editor/lib/excalidraw-scene.test.ts`                                                                           |
-| Images and assets, no missing note                                   | `apps/editor/lib/excalidraw-scene.test.ts`                                                                           |
-| Colours, opacity, unreadable colour note                             | `apps/editor/lib/excalidraw-scene-style.test.ts`                                                                     |
-| Rotation baked into linear points                                    | `apps/editor/lib/excalidraw-scene-geometry.test.ts`                                                                  |
-| Unknown types noted, never thrown                                    | `apps/editor/lib/excalidraw-scene.test.ts`                                                                           |
+| Envelope detection, cap, every rejection                             | `packages/board-scene/src/excalidraw/envelope.test.ts`                                                               |
+| Prefix test: three types, indented, ordinary text                    | `packages/board-scene/src/excalidraw/envelope.test.ts`                                                               |
+| Order by `index`, ties, missing indices, deleted                     | `packages/board-scene/src/excalidraw/scene.test.ts`                                                                  |
+| Shapes, roundness types, bound labels                                | `packages/board-scene/src/excalidraw/scene.test.ts`                                                                  |
+| Standalone text: autoResize, size, family, lines                     | `packages/board-scene/src/excalidraw/scene.test.ts`                                                                  |
+| Freedraw: points, pressure, widths, closure                          | `packages/board-scene/src/excalidraw/scene.test.ts`                                                                  |
+| Lines: two-point, multi-point, polygon, curved                       | `packages/board-scene/src/excalidraw/scene.test.ts`                                                                  |
+| Arrows: bindings, heads, curved, elbowed, label                      | `packages/board-scene/src/excalidraw/scene.test.ts`                                                                  |
+| Sticky note, frame, groups note                                      | `packages/board-scene/src/excalidraw/scene.test.ts`                                                                  |
+| Images and assets, no missing note                                   | `packages/board-scene/src/excalidraw/scene.test.ts`                                                                  |
+| Colours, opacity, unreadable colour note                             | `packages/board-scene/src/excalidraw/scene-style.test.ts`                                                            |
+| Rotation baked into linear points                                    | `packages/board-scene/src/excalidraw/scene-geometry.test.ts`                                                         |
+| Unknown types noted, never thrown                                    | `packages/board-scene/src/excalidraw/scene.test.ts`                                                                  |
 | Text through parser + landing: diagram profile keeps today's mapping | `apps/editor/lib/excalidraw-import.test.ts`                                                                          |
 | Whiteboard profile                                                   | `apps/editor/lib/excalidraw-import.test.ts`                                                                          |
 | Paste text pick (custom type, text/plain, neither)                   | `apps/editor/lib/excalidraw-paste.test.ts`                                                                           |

@@ -640,8 +640,9 @@ export const ELEMENT_ACTIONS_USED = chart(
   'Used',
   'Element Actions Used',
   'Using an element in place: playing a video, or filling an image placeholder.',
-  // Image search picks have their own chart below, and a photo page's tools theirs (Photo Tools Used).
-  { typeIn: (type) => type !== 'ImageSearch' && !/^Photo[A-Z]/.test(type ?? '') },
+  // Image search picks have their own chart below, a photo page's tools theirs (Photo Tools Used) and a 3D model's
+  // edits theirs (3D Model Edits).
+  { typeIn: (type) => type !== 'ImageSearch' && !/^(Photo|Model)[A-Z]/.test(type ?? '') },
 );
 
 // Image search (docs/specs/009-elements/image-search.md): searches run in the

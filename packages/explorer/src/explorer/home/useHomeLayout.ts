@@ -25,6 +25,9 @@ export type HomeLayoutState = {
   start: () => void;
   /** Lays a moved draft in place (Edit Layout's buttons and drags). */
   change: (next: HomeLayout) => void;
+  /** Changes the layout by `fn`: the draft while editing; otherwise the saved layout, saved at once (a widget's
+   *  Change Folder or Remove outside Edit Layout). */
+  update: (fn: (layout: HomeLayout) => HomeLayout) => void;
   done: () => void;
   cancel: () => void;
   reset: () => void;
@@ -65,20 +68,33 @@ export function useHomeLayout(saved: HomeLayout | null, answered: boolean): Home
   const cancel = useCallback(() => setDraft(null), []);
   const reset = useCallback(() => setDraft({ ...HOME_LAYOUT_DEFAULT }), []);
   const change = useCallback((next: HomeLayout) => setDraft(next), []);
+  const persist = useCallback(
+    (next: HomeLayout) => {
+      if (sameLayout(next, settled)) return;
+      setMine(next);
+      if (!signedIn) {
+        writeStored(HOME_LAYOUT_KEY, JSON.stringify(next));
+        return;
+      }
+      const write = sameLayout(next, HOME_LAYOUT_DEFAULT)
+        ? client.resetHomeLayout()
+        : client.saveHomeLayout(next);
+      write.catch(() => toast.error('Couldn’t save your Home layout. It is kept on this page.'));
+    },
+    [settled, signedIn, client, toast],
+  );
   const done = useCallback(() => {
     if (!draft) return;
     setDraft(null);
-    if (sameLayout(draft, settled)) return;
-    setMine(draft);
-    if (!signedIn) {
-      writeStored(HOME_LAYOUT_KEY, JSON.stringify(draft));
-      return;
-    }
-    const write = sameLayout(draft, HOME_LAYOUT_DEFAULT)
-      ? client.resetHomeLayout()
-      : client.saveHomeLayout(draft);
-    write.catch(() => toast.error('Couldn’t save your Home layout. It is kept on this page.'));
-  }, [draft, settled, signedIn, client, toast]);
+    persist(draft);
+  }, [draft, persist]);
+  const update = useCallback(
+    (fn: (layout: HomeLayout) => HomeLayout) => {
+      if (draft) setDraft(fn(draft));
+      else persist(fn(settled));
+    },
+    [draft, settled, persist],
+  );
 
   const layout = draft ?? settled;
   return {
@@ -86,6 +102,7 @@ export function useHomeLayout(saved: HomeLayout | null, answered: boolean): Home
     editing,
     start,
     change,
+    update,
     done,
     cancel,
     reset,

@@ -48,6 +48,16 @@ export function anchorPosition(element: BoxedElement, anchor: Anchor): Point {
     const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     const projected = projectOntoOutline(outline, centre, local);
     if (projected) local = projected;
+    // An actor's name sits under its feet: a connector leaving downward starts past it, as under a tech icon's
+    // caption, rather than at the feet and through the name.
+    if (
+      element.type === 'shape' &&
+      element.shape === 'actor' &&
+      element.label &&
+      (element.textAlignY ?? 'middle') === 'bottom' &&
+      anchorLiesOn(anchor, 's')
+    )
+      local = { x: local.x, y: element.y + element.height };
   } else if (box !== element && element.label) {
     // Tech icon with a caption: the caption sits between the mark and the
     // element edge on its side, so the anchors on THAT side push out to the

@@ -5,6 +5,7 @@ import type { CommunityShareInput } from './dialogs/ShareDialogWithCommunity';
 import type { ComponentType, MouseEventHandler, ReactNode } from 'react';
 import type { App, InboxAction, InboxThread, Item, ShareLink } from '@liveworkspace/index-client';
 import type { ShareHandOver } from './dialogs/share/handover';
+import type { InboxApi } from './inbox-actions';
 import type { ShareHelpHref, ShareTelemetry } from './dialogs/share/types';
 
 export type LinkProps = {
@@ -163,6 +164,9 @@ export type InboxActions = {
   /** The thread's comments, oldest first, when this page can read them; the pane asks once per thread, after the
    *  selection settles, and keeps the answer. Null (or no function) shows the latest comment the index holds. */
   loadThread?: (row: InboxTarget, signal: AbortSignal) => Promise<InboxComment[] | null>;
+  /** A way to call an app's api as the person, or null where this page can't (`createInboxActions`'s `api`). Home's
+   *  Ask Knowledge reads liveknowledge's search and pages through it (one-explorer.md "Widgets you add"). */
+  api?: (app: App) => InboxApi | null;
 };
 
 /** What the Inbox needs from the host beyond the index: its own items' rows, a card type's glyph, the help article

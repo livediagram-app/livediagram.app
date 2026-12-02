@@ -28,6 +28,7 @@ import { lucide } from '../ui/icons';
 import { WalkthroughIcon } from '../ui/library-icons';
 import { SIDEBAR_LABELS } from '../views';
 import { useSpacePage } from './space-page';
+import { AssetSwitch } from './AssetSwitch';
 import { TeamNotFound } from '../explorer/TeamPane';
 import { LibraryUsage } from './LibraryUsage';
 import type { WalkthroughEntry, WalkthroughsHost } from './types';
@@ -81,19 +82,18 @@ export function sizeOf(bytes: number): string {
 type Load =
   { state: 'loading' } | { state: 'failed' } | { state: 'ready'; entries: WalkthroughEntry[] };
 
-/** The Explorer page's Walkthroughs view, a space's (one-explorer.md "A space's Library pages"): its header naming
- *  the space, then the cards of the walkthroughs on the space's items. */
+/** The Explorer page's Walkthroughs, under a space's Assets tab (one-explorer.md "A space's tabs"): the Assets switch,
+ *  then the cards of the walkthroughs on the space's items. */
 export function WalkthroughsView({ team = null }: { team?: string | null }) {
   const { kind } = useExplorer();
-  const page = useSpacePage(team, SIDEBAR_LABELS.walkthroughs);
+  const page = useSpacePage(team);
   if (!page.member) return <TeamNotFound />;
   const { walkthroughs } = page.hosts;
   return (
     <div data-explorer-view="walkthroughs" data-space={team ?? 'personal'}>
       <PaneHeader
-        title={SIDEBAR_LABELS.walkthroughs}
-        crumbs={page.crumbs}
-        showFilter={false}
+        leading={<AssetSwitch kind="walkthroughs" team={team} />}
+
         actions={walkthroughs?.helpHref ? <HelpButton href={walkthroughs.helpHref} /> : null}
       />
       {walkthroughs ? (

@@ -7,7 +7,7 @@ import type {
   SceneItem,
   SceneNote,
   SceneText,
-} from '@/lib/board-scene/scene';
+} from '@livediagram/board-scene/scene';
 import { appearanceOf, lineColour } from './colours';
 import type { WbBoard, WbElement, WbText } from './elements';
 import { inkToScene, type InkNotes } from './ink-scene';

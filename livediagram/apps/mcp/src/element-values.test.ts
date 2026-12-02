@@ -30,9 +30,36 @@ describe('elementsIssue', () => {
     );
   });
 
+  it('says where a graph node\'s field belongs when an element carries it (run b08\'s "tone")', () => {
+    expect(elementsIssue([box({ tone: 'strong' })])).toBe(
+      'element "b1": "tone" is not a field of a shape; tone is a graph node\'s colour role (graph input); an element takes fillColor, strokeColor and textColor.',
+    );
+    expect(elementsIssue([box({ role: 'CEO' })])).toMatch(
+      /"role" is not a field of a shape; role is a graph node's person card/,
+    );
+  });
+
   it('refuses a text size off the scale', () => {
     expect(elementsIssue([box({ textSize: 'xl' })])).toBe(
       'element "b1": textSize "xl" is not one of sm, md, lg, scale.',
+    );
+  });
+
+  // Run b07's gateway, as the model sent it.
+  it('names the gateway a bpmn value written another way means', () => {
+    const fraud = {
+      id: 'fraud',
+      type: 'shape',
+      shape: 'diamond',
+      bpmn: 'exclusive',
+      x: 430,
+      y: 350,
+      width: 90,
+      height: 90,
+      label: 'Fraud?',
+    };
+    expect(elementsIssue([fraud])).toMatch(
+      /^element "fraud": bpmn "exclusive" is not one of .*; it is written "gateway-exclusive"\.$/,
     );
   });
 

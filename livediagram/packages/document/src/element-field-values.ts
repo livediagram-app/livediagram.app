@@ -8,7 +8,7 @@ import { ARROWHEAD_SHAPES } from '@liveworkspace/element-model/arrow-style';
 import { ATTACH_POINTS } from '@liveworkspace/element-model/attachment';
 import { BORDER_DASH_ARRAY } from '@liveworkspace/model-core/border-style';
 import { BOUNDARY_STYLES } from '@liveworkspace/element-model/boundary';
-import { BPMN_SYMBOLS } from './bpmn';
+import { BPMN_SYMBOLS, bpmnSymbolMeant } from './bpmn';
 import { CARD_MEDIA } from '@liveworkspace/element-model/card';
 import { CHIP_LOOKS } from '@liveworkspace/element-model/chip';
 import { PYRAMID_VARIANTS } from '@liveworkspace/element-model/concept';
@@ -56,5 +56,15 @@ export function fieldValueIssue(key: string, value: unknown): string | null {
   // A text size may also be a pixel number (a custom size, or the one a Step number derives from its disc); the
   // renderer clamps it, so any finite number fits.
   if (key === 'textSize' && typeof value === 'number' && Number.isFinite(value)) return null;
-  return `${key} ${JSON.stringify(value)} is not one of ${values.join(', ')}`;
+  const meant = fieldValueMeant(key, value);
+  return (
+    `${key} ${JSON.stringify(value)} is not one of ${values.join(', ')}` +
+    (meant ? `; it is written ${JSON.stringify(meant)}` : '')
+  );
+}
+
+/** The value one written another way means, when its field knows it (a BPMN gateway's "exclusive" is
+ *  "gateway-exclusive"); null otherwise. */
+export function fieldValueMeant(key: string, value: unknown): string | null {
+  return (key === 'bpmn' && typeof value === 'string' && bpmnSymbolMeant(value)) || null;
 }

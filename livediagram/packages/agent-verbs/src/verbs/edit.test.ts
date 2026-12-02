@@ -57,6 +57,21 @@ describe('changeset apply', () => {
     expect(changesetApply.quiet!({ ...out, changeset: null })).toEqual([]);
   });
 
+  it('heads the lines with the answer’s notes, and reads an answer without them as before', async () => {
+    const said = 'drawn right, not down as asked: down crossed 6 lines, right crosses 1.';
+    const api = fakeApi({
+      ...library,
+      ...tabsOfA,
+      [`${TAB}/changesets`]: async () => Response.json({ ...written, notes: [said] }),
+    });
+    const ctx = contextOf(api, [], [], { readInput: async () => '{"nodes":[{"id":"a"}]}' });
+    const out = await changesetApply.run!(
+      ctx,
+      changesetApply.input.parse({ doc: 'Auth flow', file: 'g.json' }),
+    );
+    expect(changesetApply.text!(out)).toEqual([`Note: ${said}\n${written.text}`]);
+  });
+
   it('refuses a file it cannot tell, naming it or stdin', async () => {
     const ctx = contextOf(fakeApi({}), [], [], { readInput: async () => '{"name":"x"}' });
     for (const [file, named] of [

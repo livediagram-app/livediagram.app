@@ -6,7 +6,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livediagram/document';
-import { EXCALIDRAW_MAX_SCENE_CHARS } from '@/lib/excalidraw-envelope';
+import { EXCALIDRAW_MAX_SCENE_CHARS } from '@livediagram/board-scene/excalidraw/envelope';
 import { IMPORT_FILE_MAX_BYTES, type ImportFileFormat } from '@/lib/import-file-types';
 import { useTabImport } from './useTabImport';
 

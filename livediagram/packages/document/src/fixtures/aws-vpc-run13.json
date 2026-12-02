@@ -1,0 +1,57 @@
+{
+  "title": "AWS Web App Architecture",
+  "subtitle": "CloudFront fronts S3 and an ALB; Fargate services use RDS, Redis and SQS; a Lambda worker drains the queue. Two AZs.",
+  "direction": "right",
+  "style": "flow",
+  "key": false,
+  "nodes": [
+    { "id": "users", "label": "Users", "shape": "actor" },
+    { "id": "cf", "label": "CloudFront", "icon": "aws-cloudfront" },
+    { "id": "s3", "label": "S3 static assets", "icon": "aws-s3" },
+    { "id": "alb", "label": "Application Load Balancer (AZ a + b)", "icon": "aws-elb" },
+    { "id": "fa", "label": "ECS Fargate service (AZ a)", "icon": "aws-fargate" },
+    { "id": "fb", "label": "ECS Fargate service (AZ b)", "icon": "aws-fargate" },
+    { "id": "redis", "label": "ElastiCache Redis", "icon": "aws-elasticache" },
+    { "id": "sqs", "label": "SQS job queue", "icon": "aws-sqs" },
+    { "id": "lambda", "label": "Lambda worker", "icon": "aws-lambda" },
+    {
+      "id": "rdsp",
+      "label": "RDS Postgres primary (AZ a)",
+      "shape": "cylinder",
+      "icon": "aws-rds"
+    },
+    {
+      "id": "rdss",
+      "label": "RDS Postgres standby (AZ b)",
+      "shape": "cylinder",
+      "icon": "aws-rds",
+      "tone": "muted"
+    }
+  ],
+  "groups": [
+    { "id": "vpc", "label": "VPC", "members": ["pub", "priv", "data"] },
+    { "id": "pub", "label": "Public subnets (AZ a + b)", "members": ["alb"] },
+    { "id": "priv", "label": "Private app subnets (AZ a + b)", "members": ["fa", "fb", "lambda"] },
+    {
+      "id": "data",
+      "label": "Private data subnets (AZ a + b)",
+      "members": ["rdsp", "rdss", "redis"]
+    }
+  ],
+  "edges": [
+    { "from": "users", "to": "cf", "label": "HTTPS" },
+    { "from": "cf", "to": "s3", "label": "static files" },
+    { "from": "cf", "to": "alb", "label": "/api" },
+    { "from": "alb", "to": "fa" },
+    { "from": "alb", "to": "fb" },
+    { "from": "fa", "to": "rdsp", "label": "SQL" },
+    { "from": "fb", "to": "rdsp", "label": "SQL" },
+    { "from": "fa", "to": "redis", "label": "cache" },
+    { "from": "fb", "to": "redis", "label": "cache" },
+    { "from": "rdsp", "to": "rdss", "label": "sync replication", "line": "dashed" },
+    { "from": "fa", "to": "sqs", "label": "push jobs" },
+    { "from": "fb", "to": "sqs", "label": "push jobs" },
+    { "from": "sqs", "to": "lambda", "label": "consume" },
+    { "from": "lambda", "to": "rdsp", "label": "SQL" }
+  ]
+}

@@ -20,6 +20,7 @@
     "@livedesign/design": "workspace:*",
     "@livedesign/design-views": "workspace:*",
     "@livedesign/edit-operations": "workspace:*",
+    "@livedesign/model-engine": "workspace:^",
     "@livedesign/page-lint": "workspace:*",
     "@livedesign/photo-engine": "workspace:*",
     "@livedesign/templates": "workspace:*",

@@ -196,6 +196,7 @@
     "./components/live-embed/useLiveEmbedTabsFixed": "./src/components/live-embed/useLiveEmbedTabsFixed.ts",
     "./components/live-embed/live-embed-tab-context": "./src/components/live-embed/live-embed-tab-context.tsx",
     "./components/live-embed/live-embed-tabs": "./src/components/live-embed/live-embed-tabs.ts",
+    "./components/live-embed/useLivePosterWrite": "./src/components/live-embed/useLivePosterWrite.ts",
     "./components/connect/ConnectedTabCard": "./src/components/connect/ConnectedTabCard.tsx",
     "./components/connect/connect-file": "./src/components/connect/connect-file.ts",
     "./components/connect/connect-words": "./src/components/connect/connect-words.ts",
@@ -1060,7 +1061,8 @@
     "./components/canvas/SidebarResizeHandle": "./src/components/canvas/SidebarResizeHandle.tsx",
     "./hooks/ui/useSidebarWidth": "./src/hooks/ui/useSidebarWidth.ts",
     "./hooks/ui/useContentsSidebarWidth": "./src/hooks/ui/useContentsSidebarWidth.ts",
-    "./lib/sidebar-width": "./src/lib/sidebar-width.ts"
+    "./lib/sidebar-width": "./src/lib/sidebar-width.ts",
+    "./lib/label-plates": "./src/lib/label-plates.ts"
   },
   "scripts": {
     "lint": "oxlint",

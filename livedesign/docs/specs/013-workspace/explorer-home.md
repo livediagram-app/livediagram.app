@@ -21,7 +21,7 @@ backdrop, a heavy display heading, pills with a coloured dot, the glowing search
 - **The dashboard** under it, beside the sidebar, at every width ([One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)): **Continue**
   (the design last opened or made) and **Pinned** (up to six pinned designs) side by side, then four movable widgets,
   **Recent**, **Inbox**, **Live Now** and **Most Used**, in a main and a side column the person arranges with **Edit
-  Layout**, saved to their account (a guest's, to this browser). It scrolls with the page.
+  Layout** (where **Add Widget** also adds **My Cards**, a **Folder** or **Ask Knowledge**, none shown until added), saved to their account (a guest's, to this browser). It scrolls with the page.
 - **Display headings** set the panels apart. Each opens with its heading row: the title (about 24 px, extra bold,
   tight tracking) and its quiet link at the right end (Recent's **See All**). No rule runs under the row. Generous
   space (about 40 px) separates one panel from the next.
@@ -55,11 +55,11 @@ Top to bottom, left column:
   hour (5 to 11 morning, 12 to 17 afternoon, else evening), then "What are we picking up?". Large display type
   (about 56 px on a desktop, 36 px on a phone), extra bold, tight tracking. The tab's title stays **Home**.
 - **The lead**: "Jump back into what you use most, or start something new."
-- **The search field**: the Explorer's lens field ([Explorer filters](explorer-filters.md#the-field)) drawn large
+- **The search field**: the Explorer's search box drawn large
   (60 px high, a 2 px rose edge and a soft rose glow), with **New Design** as a solid button inside its right end.
-  On Home it is the only lens field: the header's is not drawn, so the page never shows two. Typing in it opens
-  Search results, as the header's field does from Home, and the header's field there takes the focus with the caret
-  after what was typed, so the typing carries on uninterrupted.
+  On Home it is the only search box: the header's is not drawn, so the page never shows two. It is a launcher: a
+  click, a tap, Enter or typing opens the Search panel with what was typed in its field, the caret after it (Work
+  Tracker 1574).
 
 Beside the field (from `lg` up) or under it, the hero shows **what livedesign makes**: a **Logo**, an **App
 Wireframe**, a **Web Wireframe** and a **Photo**, each a small picture in livedesign's rose with its name, laid out

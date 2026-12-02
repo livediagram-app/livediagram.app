@@ -46,7 +46,7 @@ import {
   type ExportedTabEnvelope,
 } from '@livediagram/document';
 import type { ImportImageReport } from './import-images';
-import type { BoardSceneReport } from './board-scene/report';
+import type { BoardSceneReport } from '@livediagram/board-scene/report';
 
 type ImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
 

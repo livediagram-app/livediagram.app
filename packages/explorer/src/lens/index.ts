@@ -9,7 +9,6 @@ export * from './parse';
 export * from './query';
 export * from './serialise';
 export * from './suggest';
-export * from './telemetry';
 export * from './types';
 export * from './url';
 export * from './view-models';

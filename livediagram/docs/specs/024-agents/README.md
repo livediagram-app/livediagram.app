@@ -13,4 +13,5 @@ changes and discusses a document, alone or beside people editing it live. The fr
 - ./document-views.md - when an agent reads a tab as text: refs, the outline and the other views, budgets
 - ./edit-operations.md - when an agent edits elements: the operation vocabulary, selectors, placement, errors
 - ./diagram-lint.md - when checking a diagram without looking at it: the findings, their codes and output
+- ./mcp-export-history-import.md - when an agent exports a tab (SVG, PNG, Mermaid), lists or reverts its changes, or imports Mermaid or Excalidraw
 - ./blueprints/README.md - when implementing an agents spec from its blueprint

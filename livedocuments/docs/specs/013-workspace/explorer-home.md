@@ -1,6 +1,6 @@
 # Explorer Home
 
-`/explorer` and `/explorer/home` render the shared Explorer's Home view: the hero, then a dashboard ([One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)): **Continue** (the item you last opened or made, large) and **Pinned** (up to six pins, from Pin to Home in any item's menu) side by side, then four movable widgets, **Recent**, **Inbox**, **Live Now** and **Most Used**, arranged with **Edit Layout** and saved to your account (a guest's, to this browser). Each item shows once. Home has no timeline, no New section, no Spaces panel and no Shared With You Recently, read from the index.
+`/explorer` and `/explorer/home` render the shared Explorer's Home view: the hero, then a dashboard ([One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)): **Continue** (the item you last opened or made, large) and **Pinned** (up to six pins, from Pin to Home in any item's menu) side by side, then four movable widgets, **Recent**, **Inbox**, **Live Now** and **Most Used**, arranged with **Edit Layout**, where **Add Widget** also adds **My Cards**, a **Folder** or **Ask Knowledge** (none shown until added) and saved to your account (a guest's, to this browser). Each item shows once. Home has no timeline, no New section, no Spaces panel and no Shared With You Recently, read from the index.
 
 ## The hero
 
@@ -23,8 +23,8 @@ Top to bottom, left column:
 - **The lead**: "Jump back into what you use most, or start something new."
 - **The search field**: the Explorer's search drawn large (60 px high, a 2 px accent edge and a soft glow), with
   **New Document** as a solid button inside its right end. On Home it is the only search field: the header's is not
-  drawn, so the page never shows two. Typing in it opens Search results, and the header's field there takes the
-  focus with the caret after what was typed, so the typing carries on uninterrupted.
+  drawn, so the page never shows two. It is a launcher: a click, a tap, Enter or typing opens the
+  Search panel with what was typed in its field, the caret after it (Work Tracker 1574).
 
 **The first run.** When Home finds nothing yet, the shared Explorer shows its welcome in place of empty lists, from
 livedocuments' welcome manifest (`packages/templates/welcome.json`, the templates it offers to start from),

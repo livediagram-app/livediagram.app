@@ -1,9 +1,12 @@
 // `label-collision` (warning): an arrow's label plate overlaps a box, the arrow's own ends included (LN8), another
-// arrow's label, or another arrow's line crossing it (a label struck through, which a reader cannot read).
+// arrow's label, or another arrow's line crossing it (a label struck through, which a reader cannot read); or an actor's
+// name written over its own figure (actor-name.ts).
 
 import {
   buildElementGrid,
+  LABEL_CLEAR_SPOTS,
   pathPassesThrough,
+  pointAlong,
   queryElementGrid,
   type BoxedElement,
   type Element,
@@ -15,6 +18,7 @@ import { boxBounds, isBackdrop, isLintBox } from '../boxes';
 import { LINT_LABEL_RUN_PAD, LINT_OVERLAP_TOLERANCE_PX } from '../constants';
 import { padded, refOf } from '../context';
 import { fixes } from '../fixes';
+import { actorNameOnFigure } from './actor-name';
 import type { Check } from './types';
 
 // Overlap deeper than the tolerance on both axes.
@@ -70,23 +74,6 @@ const onTrack = (a: Point, b: Point, c: Point, axis: 'level' | 'upright' | null)
       ? Math.abs(a.x - b.x) < 1 && Math.abs(a.x - c.x) < 1
       : false;
 
-// The point a fraction of the way along a polyline (two points or more), by length.
-function pointAt(pts: readonly Point[], t: number): Point {
-  const lens = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i]!.x, p.y - pts[i]!.y));
-  let left = t * lens.reduce((s, l) => s + l, 0);
-  let i = 0;
-  while (i < lens.length - 1 && left > lens[i]!) left -= lens[i++]!;
-  const f = Math.min(1, left / Math.max(lens[i]!, 1e-9));
-  return {
-    x: pts[i]!.x + (pts[i + 1]!.x - pts[i]!.x) * f,
-    y: pts[i]!.y + (pts[i + 1]!.y - pts[i]!.y) * f,
-  };
-}
-
-// Where along its own line a struck label sits clear: the first of these fractions whose plate meets no box and no
-// other line.
-const CLEAR_SPOTS = [0.25, 0.75, 0.33, 0.67, 0.5, 0.15, 0.85] as const;
-
 const plateOf = (layout: { center: { x: number; y: number }; width: number; height: number }) => ({
   x: layout.center.x - layout.width / 2,
   y: layout.center.y - layout.height / 2,
@@ -105,7 +92,9 @@ const cellOf = (id: string, r: Rect): BoxedElement => ({
   height: r.height,
 });
 
-export const labelCollision: Check = (ctx) => {
+export const labelCollision: Check = (ctx) => [...arrowLabels(ctx), ...actorNameOnFigure(ctx)];
+
+const arrowLabels: Check = (ctx) => {
   // A box a label can land on: never a backdrop (a panel wholly holding a group, as every quadrant and band of a
   // matrix does), which a label sits on by design, as an arrow crosses it (arrow-behind-box).
   const blocks = (el: Element): el is BoxedElement =>
@@ -155,8 +144,9 @@ export const labelCollision: Check = (ctx) => {
     // No box in the way: another label or a line. The label moves along its own line to a spot clear of boxes, lines
     // and every other label; shortening a 7-character label to "at most 51" fixed nothing.
     if (hit.length === 0) {
-      const clear = CLEAR_SPOTS.find((t) => {
-        const c = pointAt(d.polyline, t);
+      // The spots document's own pass tries (labels-off-lines.ts), which moves a struck label on create and change.
+      const clear = LABEL_CLEAR_SPOTS.find((t) => {
+        const c = pointAlong(d.polyline, t);
         const r = { ...plate, x: c.x - plate.width / 2, y: c.y - plate.height / 2 };
         return (
           strikesOf(r, c).length === 0 &&

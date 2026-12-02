@@ -5,7 +5,8 @@
 // side columns. Every part rides on Home's one items read (Recent's page with `used`, `newest` and `dash` beside it),
 // and one pure pass (`homeDashboard`) decides what each part shows, each item once. The pane's own width sets the
 // look: one column below 60rem, the main column 8 of 12 (9 of 12 from 120rem), the phone's compact Continue and small
-// pin tiles below 40rem. Edit Layout arranges the widgets by buttons or by dragging; the moves slide into place.
+// pin tiles below 40rem. Edit Layout arranges the widgets by buttons or by dragging; the moves slide into place. Add
+// Widget adds My Cards, a Folder or Ask Knowledge ("Widgets you add"), each shown only once added.
 
 import {
   lazy,
@@ -19,7 +20,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Button } from '@liveworkspace/ui';
-import type { HomeLayout, HomeWidgetId } from '@liveworkspace/index-client';
+import { addedWidgetOf, type HomeLayout, type HomeWidgetId } from '@liveworkspace/index-client';
 import type { ShownItem } from '../../data/overlay';
 import { useItemList } from '../../data/useItemList';
 import { homeOpenedLoader } from '../../data/viewLists';
@@ -30,6 +31,7 @@ import { EmptyPane } from '../EmptyPane';
 import { HomeFailed } from '../HomeSection';
 import { useHomeNew } from '../HomeNew';
 import { useThisBrowserItems } from '../ThisBrowser';
+import type { AddStep } from './AddWidgetDialog';
 import {
   activityOf,
   crossWidget,
@@ -37,11 +39,12 @@ import {
   homeDashboard,
   moveWidget,
   placeOf,
+  removeWidget,
   stepWidget,
 } from './dashboard';
 import { DashPanel } from './DashPanel';
 import type { LiveInfo } from './HomeItem';
-import { LayoutIcon, ResetIcon } from './home-icons';
+import { AddWidgetIcon, LayoutIcon, ResetIcon } from './home-icons';
 import { layoutRect, useFlip, usePointerDrag, type DragPoint } from './motion';
 import { usePins } from './pins';
 import type { Look } from './RecentWidget';
@@ -67,6 +70,11 @@ const InboxWidget = lazy(loadInbox);
 const LiveNowWidget = lazy(() => loadLiveNow().then((m) => ({ default: m.LiveNowWidget })));
 const MostUsedWidget = lazy(() => loadMostUsed().then((m) => ({ default: m.MostUsedWidget })));
 const WidgetEditBar = lazy(() => loadEditBar().then((m) => ({ default: m.WidgetEditBar })));
+// The widgets a person adds, and Add Widget, are fetched only when one is on Home or the dialog opens.
+const AddedWidget = lazy(() => import('./AddedWidget'));
+const AddWidgetDialog = lazy(() =>
+  import('./AddWidgetDialog').then((m) => ({ default: m.AddWidgetDialog })),
+);
 
 // Pane widths, in px (rem × 16): one column below 60rem, a phone's look below 40rem, Before That from 72rem, the
 // wider main column from 120rem.
@@ -78,12 +86,36 @@ const VERY_WIDE_FROM = 1920;
 // Home's read: recent items beyond the usual page, so every part fills after the ones above take theirs.
 const HOME_READ_MORE = 16;
 
-export const WIDGET_NAMES: Record<HomeWidgetId, string> = {
+export const WIDGET_NAMES = {
   recent: 'Recent',
   inbox: 'Inbox',
   live: 'Live Now',
   used: 'Most Used',
-};
+  cards: 'My Cards',
+  folder: 'Folder',
+  knowledge: 'Ask Knowledge',
+} as const;
+
+/** A widget's name as its buttons and announcements say it: a folder's by its folder's name. */
+export function widgetName(id: HomeWidgetId, folderName?: (id: string) => string | null): string {
+  const added = addedWidgetOf(id);
+  if (!added) return WIDGET_NAMES[id as keyof typeof WIDGET_NAMES] ?? id;
+  if (added.kind === 'folder' && added.target)
+    return folderName?.(added.target) ?? WIDGET_NAMES.folder;
+  return WIDGET_NAMES[added.kind];
+}
+
+/** Whether this page can show a widget: the Inbox and My Cards where the Explorer reads the Inbox (My Cards signed in
+ *  only), Ask Knowledge where it reaches liveknowledge's api. */
+export function widgetShown(
+  id: HomeWidgetId,
+  can: { inbox: boolean; cards: boolean; knowledge: boolean },
+): boolean {
+  if (id === 'inbox') return can.inbox;
+  const added = addedWidgetOf(id);
+  if (!added) return true;
+  return added.kind === 'folder' || can[added.kind];
+}
 
 const live = (i: ShownItem) => i.trashedAt === null;
 const notHidden = (i: ShownItem) => live(i) && !i.hiddenFromRecent;
@@ -108,7 +140,8 @@ function usePaneWidth<T extends HTMLElement>() {
 }
 
 export function HomeDashboard() {
-  const { client, app, filter, overlay, epoch, onHome, viewerId } = useExplorer();
+  const { client, app, filter, overlay, epoch, onHome, viewerId, folders, inboxHost } =
+    useExplorer();
   const { ref, width } = usePaneWidth<HTMLDivElement>();
   useEffect(() => {
     void loadContinue();
@@ -157,17 +190,28 @@ export function HomeDashboard() {
   }, [pinsStore.ids, pinsStore.items, dash.pins, overlay]);
 
   const inboxShown = appHasInbox(app);
-  // The layout without the Inbox where the app has none.
-  const layout = useMemo<HomeLayout>(
-    () =>
-      inboxShown
-        ? layoutState.layout
-        : {
-            main: layoutState.layout.main.filter((w) => w !== 'inbox'),
-            side: layoutState.layout.side.filter((w) => w !== 'inbox'),
-          },
-    [layoutState.layout, inboxShown],
+  const knowledgeShown = Boolean(inboxHost?.actions?.api?.('liveknowledge'));
+  const can = useMemo(
+    () => ({
+      inbox: inboxShown,
+      cards: inboxShown && viewerId !== null,
+      knowledge: knowledgeShown,
+    }),
+    [inboxShown, viewerId, knowledgeShown],
   );
+  // The layout without the widgets this page can't show (the Inbox where the app has none, say).
+  const layout = useMemo<HomeLayout>(
+    () => ({
+      main: layoutState.layout.main.filter((w) => widgetShown(w, can)),
+      side: layoutState.layout.side.filter((w) => widgetShown(w, can)),
+    }),
+    [layoutState.layout, can],
+  );
+  const folderName = useCallback(
+    (id: string) => folders.byId.get(id)?.name ?? null,
+    [folders.byId],
+  );
+  const nameOf = (id: HomeWidgetId) => widgetName(id, folderName);
 
   // Recent takes only what it shows, so Most Used and Live Now below it still fill: the widget says how many fit.
   const [recentFit, setRecentFit] = useState<number | null>(null);
@@ -272,11 +316,11 @@ export function HomeDashboard() {
     const at = placeOf(next, widget);
     if (!at) return;
     setAnnounce(
-      `${WIDGET_NAMES[widget]} moved to place ${at.index + 1} of ${at.size} in the ${at.column} column.`,
+      `${nameOf(widget)} moved to place ${at.index + 1} of ${at.size} in the ${at.column} column.`,
     );
   };
   const move = (widget: HomeWidgetId, next: HomeLayout) => {
-    layoutState.change(withInbox(next, layoutState.layout, inboxShown));
+    layoutState.change(withHidden(next, layoutState.layout, can));
     say(widget, next);
   };
   const dragging = useRef<HomeWidgetId | null>(null);
@@ -289,7 +333,7 @@ export function HomeDashboard() {
       const widget = dragging.current;
       if (!widget || !place) return;
       const next = moveWidget(layoutRef.current, widget, place.column, place.index);
-      layoutState.change(withInbox(next, layoutState.layout, inboxShown));
+      layoutState.change(withHidden(next, layoutState.layout, can));
     },
     onDrop: () => {
       const widget = dragging.current;
@@ -304,14 +348,26 @@ export function HomeDashboard() {
     if (single && layoutState.editing) layoutState.cancel();
   }, [single, layoutState]);
 
+  // The widget just added rises in, once.
+  const [arrived, setArrived] = useState<HomeWidgetId | null>(null);
+  // Add Widget, and a widget's Change Folder or Change Knowledgebase: the dialog, at its step.
+  const [adding, setAdding] = useState<{
+    start: AddStep;
+    replace: HomeWidgetId | null;
+    current: string | null;
+  } | null>(null);
+  const removeAdded = (id: HomeWidgetId) => {
+    layoutState.update((l) => removeWidget(l, id));
+    setAnnounce(`${nameOf(id)} removed.`);
+  };
   useEffect(() => {
-    if (!layoutState.editing) return;
+    if (!layoutState.editing || adding) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') layoutState.cancel();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [layoutState.editing, layoutState.cancel, layoutState]);
+  }, [layoutState.editing, layoutState.cancel, layoutState, adding]);
 
   if (nothing) return <HomeNothing />;
 
@@ -321,7 +377,7 @@ export function HomeDashboard() {
     const editBar = editing ? (
       <Suspense fallback={null}>
         <WidgetEditBar
-          name={WIDGET_NAMES[id]}
+          name={nameOf(id)}
           place={place}
           onGrab={(e) => {
             const el = grid.current?.querySelector<HTMLElement>(`[data-flip="widget-${id}"]`);
@@ -331,6 +387,7 @@ export function HomeDashboard() {
           }}
           onStep={(by) => move(id, stepWidget(layout, id, by))}
           onCross={() => move(id, crossWidget(layout, id))}
+          onRemove={addedWidgetOf(id) ? () => removeAdded(id) : undefined}
         />
       </Suspense>
     ) : undefined;
@@ -340,8 +397,24 @@ export function HomeDashboard() {
     const ring = editing
       ? 'ring-2 ring-brand-200 ring-offset-2 ring-offset-transparent dark:ring-brand-400/30'
       : '';
+    const added = addedWidgetOf(id);
     let body: ReactNode;
-    if (id === 'recent')
+    if (added) {
+      const fallback = <WidgetSkeleton id={id.replace(':', '-')} title={nameOf(id)} />;
+      body = (
+        <Suspense fallback={fallback}>
+          <AddedWidget
+            id={id}
+            look={look}
+            editBar={editBar}
+            steady={steady}
+            className={`h-full ${ring}`}
+            onChange={(start, current) => setAdding({ start, replace: id, current })}
+            onRemove={() => removeAdded(id)}
+          />
+        </Suspense>
+      );
+    } else if (id === 'recent')
       body = (
         <Suspense fallback={<WidgetSkeleton id="recent" title="Recent" />}>
           <RecentWidget
@@ -399,7 +472,9 @@ export function HomeDashboard() {
         key={id}
         data-flip={`widget-${id}`}
         data-widget={id}
-        className={`flex min-w-0 flex-col ${grow}`}
+        data-arrived={arrived === id ? '' : undefined}
+        onAnimationEnd={arrived === id ? () => setArrived(null) : undefined}
+        className={`flex min-w-0 flex-col ${grow} ${arrived === id ? ARRIVE : ''}`}
       >
         {body}
       </div>
@@ -506,6 +581,14 @@ export function HomeDashboard() {
                     <ResetIcon size={14} />
                     Reset
                   </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setAdding({ start: 'choose', replace: null, current: null })}
+                  >
+                    <AddWidgetIcon size={14} />
+                    Add Widget
+                  </Button>
                   <Button variant="ghost" size="sm" onClick={layoutState.cancel}>
                     Cancel
                   </Button>
@@ -521,6 +604,26 @@ export function HomeDashboard() {
               )}
             </div>
           )}
+          {adding ? (
+            <Suspense fallback={null}>
+              <AddWidgetDialog
+                start={adding.start}
+                current={adding.current}
+                layout={layoutState.layout}
+                can={can}
+                replace={adding.replace}
+                toMain={layout.side.length === 0 && layout.main.length > 0 && !editing}
+                update={layoutState.update}
+                name={(id) => widgetName(id, folderName)}
+                onAdded={(id, said) => {
+                  setAdding(null);
+                  if (id) setArrived(id);
+                  setAnnounce(said);
+                }}
+                onClose={() => setAdding(null)}
+              />
+            </Suspense>
+          ) : null}
           <div
             ref={grid}
             data-home-widgets=""
@@ -545,12 +648,22 @@ export function HomeDashboard() {
   );
 }
 
-/** A layout edited without the Inbox (an app without one) keeps the Inbox where the saved layout had it. */
-function withInbox(next: HomeLayout, saved: HomeLayout, inboxShown: boolean): HomeLayout {
-  if (inboxShown) return next;
-  const at = placeOf(saved, 'inbox');
-  if (!at) return next;
-  return moveWidget(next, 'inbox', at.column, at.index);
+// A widget just added rises in (explorer.css); under reduced motion it is simply there.
+const ARRIVE = 'lw-widget-in';
+
+/** A layout edited without the widgets this page can't show (the Inbox in an app without one, My Cards for a guest)
+ *  keeps each where the saved layout had it. */
+export function withHidden(
+  next: HomeLayout,
+  saved: HomeLayout,
+  can: { inbox: boolean; cards: boolean; knowledge: boolean },
+): HomeLayout {
+  let out = next;
+  for (const column of ['main', 'side'] as const)
+    saved[column].forEach((w, index) => {
+      if (!widgetShown(w, can) && !placeOf(out, w)) out = moveWidget(out, w, column, index);
+    });
+  return out;
 }
 
 /** Where a widget dragged to `point` lands: the column under it (or nearest), before the first widget whose middle is

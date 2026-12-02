@@ -240,7 +240,8 @@ print (`STYLE_KEYS`; `font` is a stored name already), so a printed `key=value` 
 - **Fit to label.** After a `set` that changes a shape's `label` (or `text` / `shape`), when the shape has no
   `fixedSize`, its `textSize` is not `scale`, and `labelBoxSize(label, shape)` exceeds its box, the box grows to
   the larger of each side around its centre (`x -= dw / 2`, `y -= dh / 2`, rounded), annotated `widened w→w'` and
-  `taller h→h'` (EO22). It never shrinks.
+  `taller h→h'` (EO22). It never shrinks. A new label whose longest word is wider than the box's room (`wordShortfall`)
+  widens it by the difference too, so the word never breaks mid-way.
 - **Fit to label, text.** After a `set` that changes a text's `label`, when its old words sat on one line in its box
   and its new ones do not, the box widens to hold them on one line (`textWordsWidth`, at most `TEXT_GROW_MAX`,
   1200 px), kept where its words sit (its left edge, centre or right edge, by its alignment), annotated
@@ -311,7 +312,8 @@ means `newElementId` ([Ids](#ids)).
   does; it is painted, placed, given the layer of the placement reference when that layer is not locked, else
   `resolveActiveLayerId(layers, null)` (EO29, EO47), and appended to the element order. The JSON form may carry
   `element` (a whole raw element, as the MCP's `ops` mode sends) instead of `kind` and `fields`: it is taken as
-  given, its geometry kept, its `id` kept when free (`id_taken` otherwise).
+  given, its geometry kept, its `id` kept when free (`id_taken` otherwise). A note or shape it adds with no
+  `textSize` wears the one most of its type (and shape) on the tab wear, as a palette add does (EO58).
 - **`set <selector> key=value… [all]`.** Each target gets the fields in order. No geometry changes except named
   geometry and fit to label. A target the fields leave as it was is not touched, so it is never normalised (E1, I2).
 - **`rm <selector> [all] [keep-arrows]`.** Removes the targets. Arrows with an end pinned to (or `on-arrow` to) a
@@ -335,6 +337,9 @@ means `newElementId` ([Ids](#ids)).
   otherwise). Each named end is pinned to its box; both ends re-anchor with `bestAnchorTowards` facing each other; the
   arrow's `curveOffset`, `curvePoints` and `elbowOffset` are removed (EO31). Ends that would land on one box (a named end onto the box
   the other end is pinned to, or both named alike) are `invalid_value` ("an arrow joins two different boxes"), as `connect a -> a` is.
+- **`set` changing a shape's kind** (`shape=`) gives it the new kind's text defaults (`textSize`, `textAlignX`,
+  `textAlignY`, `padding`) wherever it still wore the old kind's and the same `set` names none of them (EO59): a lane
+  turned into a boundary kept the lane's `lg` padding inside its 26 px title tab, "To do" one letter a line.
 - **`set` on an arrow's `from` or `to`** drops its route the same way (EO31), unless that `set` writes a route field
   itself: a route kept from the old ends was drawn from the new anchor through boxes and along their edges. An
   angled arrow then takes `orthogonalBends` between its new ends, along the axis its start anchor faces, so it
@@ -442,6 +447,24 @@ On the working state, in order:
 1. `normaliseElement` on every touched element (never on the rest: I2), noting `codeLanguage` / `codeTheme`
    coercions as `value_coerced`.
 2. Coerce every touched shape's `shape` with `coerceShapeKind`.
+   Then fit to label (`fitLabels`, `widenToLabels`): every element the changeset added, or whose `label`, `text`,
+   `textSize`, `iconId`, `shape`, `entityFields`, `width` or `height` it wrote, widens to its longest word and heading and grows down to its wrapped lines
+   (`linesShortfall`, the lint's `label-overflow` measure with a write's spare), whatever size it was given. What stood
+   past it, level with it, moves on to keep the gap it had; a box holding it (a band or frame behind a row) grows to
+   keep its margin. Each box answers to the furthest that pushes it, so a row of notes grown alike moves what is below
+   once. An entity comes to the height of its rows; a task with an intermediate event on its edge keeps the event's
+   height clear of its name, fitted whenever the event is, and the event is seated on the task's foot
+   ([BPMN](../../009-elements/bpmn.md) "Events on a task's edge"). An added circle crossing another takes opacity 0.45
+   (`seeThroughOverlaps`, [MCP server](../../015-api/mcp-server.md) §4.7). Elements only moved aside print as
+   `make room` (EO58). A size write counts too: runs b07 and b09 moved every box with an `update` naming the
+   size each was first written at (150 × 44, 140 × 70), narrower than create had grown it to, and "Recommendations",
+   "Management" and "assessment" broke mid-word. What each box holds and what stands before it level with it are found
+   once, by spans (`spanIndex`), not by scanning every pair each round: 500 boxes resized on a 2,000-box tab fit in
+   about 100 ms, where the pairwise scan took over 500.
+   Then every arrow the changeset added or wrote: an angled one behind a box takes the sides that keep it clear
+   (`anchorsClearOfBoxes`), and a label another line strikes slides along its line to a clear spot (`labelsOffLines`;
+   [mcp-server.md §4.7](../../015-api/mcp-server.md) "A label keeps off other lines", "A line keeps out from behind
+   boxes"). A `labelOffset` the changeset gave stays.
 3. `landWorkshopArrivals(tab, elements, 'ops')`: on an event-storming tab, workshop notes added or moved land on
    lanes; a landed note joins `state.moved` with annotation `landed on a lane`.
 4. `rebindArrowAnchorsAfterMove(elements, geometryChanged)` for every boxed element whose box changed.
@@ -457,7 +480,9 @@ On the working state, in order:
 `tab === null`, and a changeset with a `replace` body on a tab id the document lacks creates that tab.
 
 - `graph` / `mermaid`: `resolveGraphInput` then `layoutGraph` (the label cap included).
-- `elements`: `normaliseElements`, shape kinds coerced, `applyLayout(body.layout, elements)`, then `buildTab`'s
+- `elements`: `normaliseElements`, then `widenToLabels` (a new box short of its longest word or heading widened, what
+  stands right of it and level moved aside, what holds it grown), shape kinds coerced, `applyLayout(body.layout,
+elements)`, then `buildTab`'s
   facing bends (`withFacingBends`, [Layout cleanup](../../008-canvas/layout-cleanup.md) "Angled lines bend twice")
   and diagram keys settled.
 - `template`: `buildTemplateTab(...).elements`; on a new tab the whole `buildTemplateTab` result.
@@ -675,22 +700,22 @@ Rejections, in the spec's table; the engine raises all but `changeset_conflict` 
 changeset pipeline raises with the same shape and formatter. `too_large` is raised here for the operation count
 and by the api for the tab byte cap.
 
-| Code                | Detail lines                                                                                                | Hint                                                                   |
-| ------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `parse_error`       | `line <n>, column <c>: expected <what>`, the line with a caret under the column                             | `quote values with spaces: label="Sign in"`, or the expected word      |
-| `unknown_operation` | `"<word>" is not an operation`; `operations: add set rm move …`                                             | `did you mean <nearest>?` when one is within distance 2                |
-| `target_not_found`  | `"<selector>" matches nothing`; up to 5 nearest as `ref  kind "label" in f2`                                | `use a ref from the outline, or label~<word> for part of a label`      |
-| `target_ambiguous`  | `"<selector>" matches <n> elements:` and each as `ref  kind "label" in f2`                                  | `use a ref, narrow with type:<kind of the first>, or add all`          |
-| `unknown_field`     | `<kind> has no field "<key>"`; `fields: <aliases>, then <stored names>`                                     | `did you mean <nearest>?`                                              |
-| `invalid_value`     | `<key>=<value>: <rule>`; `allowed: <values>` or the range                                                   | The nearest allowed value                                              |
-| `id_taken`          | `id "<id>" is taken by <kind> "<label>"`                                                                    | `use id=<free>`                                                        |
-| `arrow_exists`      | `<a>→<b> already has an arrow:` and it as `ref  from→to "label"`                                            | `add again for a second arrow, or set the existing one`                |
-| `element_locked`    | `the tab is locked`, or `locked:` and each element as `ref  kind "label"` and why (element, layer "<name>") | `unlock it in the editor, or leave it out of the changeset`            |
-| `not_connected`     | `no arrow <a>→<b>`; the arrows touching a and b as `ref  from→to "label"`                                   | `connect <a> -> <b> first, or insert between the ends of one of these` |
-| `frame_captures`    | `the <frame> @x,y w×h would hold non-members:` and each bystander                                           | `add them to the members, or add absorb or make-room`                  |
-| `test_failed`       | `<ref> <key>: expected <value>, actual <value>`                                                             | `re-read <ref>: it changed since you read it`                          |
-| `invalid_result`    | `<ref> <field>: <rule>` from `elementValidationIssue`                                                       | `see the format: livediagram schema <kind>`                            |
-| `too_large`         | `<n> operations; the cap is <CHANGESET_MAX_OPERATIONS>`                                                     | `split it into several changesets, or send a replace`                  |
+| Code                | Detail lines                                                                                                | Hint                                                                                                                                                                                                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `parse_error`       | `line <n>, column <c>: expected <what>`, the line with a caret under the column                             | `quote values with spaces: label="Sign in"`, or the expected word                                                                                                                                                                                                        |
+| `unknown_operation` | `"<word>" is not an operation`; `operations: add set rm move …`                                             | `did you mean <nearest>?` when one is within distance 2                                                                                                                                                                                                                  |
+| `target_not_found`  | `"<selector>" matches nothing`; up to 5 nearest as `ref  kind "label" in f2`                                | `use a ref from the outline, or label~<word> for part of a label`                                                                                                                                                                                                        |
+| `target_ambiguous`  | `"<selector>" matches <n> elements:` and each as `ref  kind "label" in f2`                                  | `use a ref, narrow with type:<kind of the first>, or add all`                                                                                                                                                                                                            |
+| `unknown_field`     | `<kind> has no field "<key>"`; `fields: <aliases>, then <stored names>`                                     | `use <field> (<what it does>)` for a CSS or SVG name a field covers (`fillOpacity`, `alpha`, `translucency` → `opacity`; `backgroundColor` → `fillColor`; `borderColor` → `strokeColor`; `color` → `textColor`; `fontSize` → `textSize`), else `did you mean <nearest>?` |
+| `invalid_value`     | `<key>=<value>: <rule>`; `allowed: <values>` or the range                                                   | The nearest allowed value                                                                                                                                                                                                                                                |
+| `id_taken`          | `id "<id>" is taken by <kind> "<label>"`                                                                    | `use id=<free>`                                                                                                                                                                                                                                                          |
+| `arrow_exists`      | `<a>→<b> already has an arrow:` and it as `ref  from→to "label"`                                            | `add again for a second arrow, or set the existing one`                                                                                                                                                                                                                  |
+| `element_locked`    | `the tab is locked`, or `locked:` and each element as `ref  kind "label"` and why (element, layer "<name>") | `unlock it in the editor, or leave it out of the changeset`                                                                                                                                                                                                              |
+| `not_connected`     | `no arrow <a>→<b>`; the arrows touching a and b as `ref  from→to "label"`                                   | `connect <a> -> <b> first, or insert between the ends of one of these`                                                                                                                                                                                                   |
+| `frame_captures`    | `the <frame> @x,y w×h would hold non-members:` and each bystander                                           | `add them to the members, or add absorb or make-room`                                                                                                                                                                                                                    |
+| `test_failed`       | `<ref> <key>: expected <value>, actual <value>`                                                             | `re-read <ref>: it changed since you read it`                                                                                                                                                                                                                            |
+| `invalid_result`    | `<ref> <field>: <rule>` from `elementValidationIssue`                                                       | `see the format: livediagram schema <kind>`                                                                                                                                                                                                                              |
+| `too_large`         | `<n> operations; the cap is <CHANGESET_MAX_OPERATIONS>`                                                     | `split it into several changesets, or send a replace`                                                                                                                                                                                                                    |
 
 Every rejection prints `error <code> · op <n> · <formatOperation(op)>` (parse errors: `· line <n>`), its detail
 and hint lines indented, and the block ends with `nothing was applied`. Parsing reports up to `EDIT_MAX_ERRORS`

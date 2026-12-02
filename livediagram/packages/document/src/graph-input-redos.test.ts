@@ -171,7 +171,7 @@ describe('the linear scans read exactly as the patterns they replaced', () => {
     ];
     for (const text of generated(alphabet, 3000)) {
       const long = text.repeat(3);
-      expect(capLabel(long), JSON.stringify(long)).toEqual(oracle(long));
+      expect(capLabel(long, 40), JSON.stringify(long)).toEqual(oracle(long));
     }
   });
 

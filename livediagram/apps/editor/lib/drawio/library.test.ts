@@ -3,7 +3,7 @@ import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { contentBounds, type ArrowElement, type ShapeElement } from '@livediagram/document';
-import { importDrawio } from './import';
+import { importDrawio } from '@livediagram/drawio-import/import';
 import { importDrawioLibrary } from './library';
 import { PIXEL_PNG } from './library-test-support';
 
@@ -121,6 +121,7 @@ describe('importDrawioLibrary', () => {
     const r = await importDrawio(text(library([])), { tabIdForPage: () => 't' });
     expect(r).toEqual({
       ok: false,
+      reason: 'library',
       error:
         'This is a draw.io shape library. Import it with Import from draw.io on the Explorer page to add it to My shapes.',
     });

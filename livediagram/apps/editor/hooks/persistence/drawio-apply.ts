@@ -4,7 +4,7 @@
 // straight after it. Pure, so the hook commits it as ONE undo step.
 
 import { savableElements, type Tab } from '@livediagram/document';
-import type { ImportedPage } from '@/lib/drawio/import';
+import type { ImportedPage } from '@livediagram/drawio-import/import';
 import { mergeImportedTab } from '@/lib/import-merge';
 
 const pageName = (page: ImportedPage, index: number) => page.name.trim() || `Page ${index + 1}`;

@@ -3,7 +3,7 @@
 // inert (trusted types), never rendered. Relationship targets resolve inside the package only.
 
 import { parseInert } from '@livediagram/ui/trusted-types';
-import { ByteBudget } from '@/lib/inflate';
+import { ByteBudget } from '@livediagram/drawio-import/inflate-bytes';
 import { listZip, readZipEntry } from '@/lib/zip-reader';
 import {
   VISIO_MAX_INFLATED_BYTES,

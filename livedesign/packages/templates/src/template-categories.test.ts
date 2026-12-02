@@ -19,6 +19,7 @@ describe('template categories', () => {
 
   it('are the use-case categories livedesign has, alphabetical by label, Title Case, with even descriptions', () => {
     expect(TEMPLATE_CATEGORIES.map((c) => c.label)).toEqual([
+      '3D Printing',
       'Branding',
       'Entertainment',
       'Health',
@@ -60,6 +61,7 @@ describe('template categories', () => {
       health: 3,
       media: 3,
       photos: 1,
+      printing: 8,
       shopping: 2,
       onboarding: 1,
       social: 3,

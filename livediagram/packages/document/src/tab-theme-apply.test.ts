@@ -57,6 +57,9 @@ describe('isTabThemeId and tabStyleIssue', () => {
       valid: ['flexible', 'professional', 'sketch', 'marker'],
     });
     expect(tabStyleIssue({ font: 'comic' })?.valid).toContain('inter');
+    // "default" clears a tab's own font.
+    expect(tabStyleIssue({ font: 'default' })).toBeNull();
+    expect(tabStyleIssue({ font: 'comic' })?.valid).toContain('default');
   });
 });
 

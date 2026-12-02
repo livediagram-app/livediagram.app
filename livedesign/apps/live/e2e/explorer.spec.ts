@@ -14,18 +14,14 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-// My Work's Trash is a row of its Library (Work Tracker 1551): each space folds open on the way to it.
+// My Work's Trash is a tab of My Work's page (one-explorer.md "A space's tabs").
 async function showMyWorkTrash(page: Page): Promise<void> {
-  const mine = sidebar(page).getByRole('treeitem', { name: 'My Work', exact: true });
-  if ((await mine.getAttribute('aria-expanded')) !== 'true') {
-    await mine.getByRole('button', { name: 'Expand My Work', exact: true }).click();
-  }
-  const library = mine.getByRole('treeitem', { name: 'Library', exact: true });
-  if ((await library.getAttribute('aria-expanded')) !== 'true') {
-    await library.getByRole('button', { name: 'Expand Library', exact: true }).click();
-  }
-  await library.getByRole('button', { name: 'Trash', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Trash' })).toBeVisible();
+  await showView(page, 'My Work');
+  await page.getByRole('tab', { name: 'Trash', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Trash', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
 }
 
 // Recent has no sidebar entry (Home's Most Used and Recent and the panel link to it): opened by address.
@@ -157,12 +153,12 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a design
   expectNoPageErrors(pageErrors);
 });
 
-// The Explorer lists what the index holds for the person, not only designs: the Show switch widens it to every app.
+// The Explorer lists what the index holds for the person, not only designs: the header's Which apps switch widens it to every app.
 test('the Explorer offers every app’s items, designs first', async ({ page, pageErrors }) => {
-  // The switch heads a list's pane (My Work here); Home's hero has none.
+  // The switch sits in the page header, beside the account menu (Work Tracker 1571), on a list's page as on Home.
   await page.goto('/explorer');
   await showView(page, 'My Work');
-  const show = page.getByRole('group', { name: 'Show' });
+  const show = page.getByRole('group', { name: 'Which apps' });
   await expect(show.getByRole('button', { name: 'livedesign' })).toHaveAttribute(
     'aria-pressed',
     'true',

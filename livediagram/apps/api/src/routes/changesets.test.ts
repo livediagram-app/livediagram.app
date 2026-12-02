@@ -192,6 +192,48 @@ describe('submitting a changeset', () => {
     expect(relay.op.tab).toMatchObject({ name: 'Detail' });
   });
 
+  // A replace drawn other than as asked says so (docs/specs/024-agents/agent-changesets.md "A replace says what it
+  // drew"): seven services that cross at least three times as many lines drawn down as across (graph-turn.ts).
+  it('answers the notes of a graph drawn the other way, on a dry run and a write', async () => {
+    quiet();
+    const { db } = await setUp();
+    const turning = {
+      direction: 'down',
+      nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+      edges: '0>1 1>2 2>1 6>3 2>4 5>6 5>3 3>1 2>6 1>6 3>5 6>2'.split(' ').map((pair) => {
+        const [from, to] = pair.split('>');
+        return { from: `n${from}`, to: `n${to}` };
+      }),
+    };
+    const note = /^drawn right, not down as asked: down crossed \d+ lines, right crosses \d+\.$/;
+    const send = async (query = '') =>
+      await (
+        await call(
+          db,
+          'POST',
+          `/api/documents/D/tabs/t2/changesets${query}`,
+          { replace: { graph: turning, name: 'Turn' } },
+          { token: true },
+        )
+      ).json<{ notes?: string[]; changeset: unknown }>();
+    const dry = await send('?dryRun=1');
+    expect(dry.notes).toEqual([expect.stringMatching(note)]);
+    const written = await send();
+    expect(written.changeset).not.toBeNull();
+    expect(written.notes).toEqual([expect.stringMatching(note)]);
+    // A graph drawn as asked answers no notes at all, as an older answer had none.
+    const plain = await (
+      await call(
+        db,
+        'POST',
+        '/api/documents/D/tabs/t3/changesets',
+        { replace: { graph: { nodes: [{ id: 'x', label: 'X' }], edges: [] }, name: 'Calm' } },
+        { token: true },
+      )
+    ).json<Record<string, unknown>>();
+    expect(plain).not.toHaveProperty('notes');
+  });
+
   // A tab-scoped grant never makes a tab (docs/specs/013-workspace/tab-scoped-share-links.md): its tab deleted
   // reads as missing, so a `replace` cannot bring it back.
   it("never recreates a tab-scoped grant's deleted tab", async () => {
@@ -470,6 +512,78 @@ describe('the history and one changeset', () => {
   });
 });
 
+describe('who a list credits (CS49)', () => {
+  type Listed = { author: { name: string }; agent: boolean; agentName?: string; credit?: string };
+  // A document whose owner has no profile, only an account (or not even a name there), touched only by an agent.
+  async function agentOnly(
+    owner: string,
+    accountName: string | null,
+    headers: Record<string, string>,
+  ) {
+    const { db } = await setUp();
+    accountsServiceFor(db.env).accounts.set(owner, { name: accountName ?? '', email: null });
+    const made = await call(
+      db,
+      'POST',
+      '/api/documents',
+      { id: 'E', name: 'Agent board', tabs: [{ id: 'e1', name: 'Board', elements: [box('a')] }] },
+      { owner },
+    );
+    expect(made.status).toBe(201);
+    const who = { owner, token: true, headers };
+    const res = await call(
+      db,
+      'POST',
+      '/api/documents/E/tabs/e1/changesets',
+      { operations: [{ op: 'set', target: 'a', fields: { label: 'z' } }] },
+      who,
+    );
+    expect(res.status).toBe(200);
+    const list = await call(db, 'GET', '/api/documents/E/changesets', undefined, who);
+    return { db, listed: (await list.json<{ changesets: Listed[] }>()).changesets };
+  }
+
+  it("credits an MCP-only document's change to the agent for the account's own name", async () => {
+    quiet();
+    const { listed } = await agentOnly('user_ana', 'Ana', {
+      'X-Livediagram-Client': 'mcp',
+      'X-Livediagram-Agent': 'Claude',
+    });
+    expect(listed[0]).toMatchObject({
+      author: { name: 'Ana' },
+      agent: true,
+      agentName: 'Claude',
+      credit: 'Claude for Ana',
+    });
+  });
+
+  it('credits the agent alone when the person has no name anywhere, never "Someone"', async () => {
+    quiet();
+    const { listed } = await agentOnly('user_noname', null, { 'X-Livediagram-Client': 'mcp' });
+    expect(listed[0]!.author.name).toBe('Someone');
+    expect(listed[0]!.credit).toBeTruthy();
+    expect(listed[0]!.credit).not.toBe('Someone');
+    expect(listed[0]!.credit).toBe(listed[0]!.agentName);
+  });
+
+  it("credits a person's change, and an agent's from before the name was kept, to the person", async () => {
+    quiet();
+    const { db } = await setUp();
+    await submit(db, { operations: [{ op: 'rm', target: 'b' }] }, {});
+    await submit(db, { operations: [{ op: 'set', target: 'a', fields: { label: 'z' } }] });
+    db.sql
+      .prepare('UPDATE agent_changesets SET agent_name = NULL WHERE token_id IS NOT NULL')
+      .run();
+    const listed = (
+      await (await call(db, 'GET', '/api/documents/D/changesets')).json<{ changesets: Listed[] }>()
+    ).changesets;
+    expect(listed.map((c) => [c.agent, c.credit, c.agentName])).toEqual([
+      [true, 'Webber', undefined],
+      [false, 'Webber', undefined],
+    ]);
+  });
+});
+
 describe('reverting', () => {
   it('applies the inverse as a new changeset by the reverter, and a second revert changes nothing', async () => {
     quiet();
@@ -567,6 +681,34 @@ describe('reverting', () => {
     ).json<{ changeset: { id: string } }>();
     await call(db, 'POST', `/api/documents/D/changesets/${cs.changeset.id}/revert`);
     expect(stored(db, 't2')).toEqual([]);
+  });
+
+  // docs/specs/024-agents/mcp-export-history-import.md "revert_change" (Roles): every role with a link reads the history,
+  // only an Editor reverts; the MCP's list_changes and revert_change take these answers as they are.
+  it('lets an Editor, a Participant and a Viewer list, and only the Editor revert', async () => {
+    quiet();
+    const { db } = await setUp();
+    const cs = await (
+      await submit(db, { operations: [{ op: 'rm', target: 'b' }] })
+    ).json<{ changeset: { id: string } }>();
+    const levels = { EDITCODE: 'edit', PARTCODE: 'participate', VIEWCODE: 'view' } as const;
+    for (const [code, level] of Object.entries(levels)) testShareLink(db, 'D', code, level);
+    const as = (code: string, method: string, path: string) =>
+      call(db, method, path, undefined, { owner: `g_${code}`, headers: { 'X-Share-Code': code } });
+    for (const code of Object.keys(levels)) {
+      const list = await as(code, 'GET', '/api/documents/D/changesets');
+      expect(list.status, code).toBe(200);
+      expect((await list.json<{ changesets: { id: string }[] }>()).changesets[0]!.id, code).toBe(
+        cs.changeset.id,
+      );
+    }
+    const revert = (code: string) =>
+      as(code, 'POST', `/api/documents/D/changesets/${cs.changeset.id}/revert`);
+    expect((await revert('PARTCODE')).status).toBe(403);
+    expect((await revert('VIEWCODE')).status).toBe(403);
+    expect(stored(db).map((e) => e.id)).toEqual(['a']);
+    expect((await revert('EDITCODE')).status).toBe(200);
+    expect(stored(db).map((e) => e.id)).toEqual(['a', 'b']);
   });
 
   it('refuses a viewer, and answers 404 for a changeset swept or of another document', async () => {

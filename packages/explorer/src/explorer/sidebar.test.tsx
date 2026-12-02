@@ -395,12 +395,12 @@ describe('the keyboard tree', () => {
   });
 
   it('jumps to the next row starting with a typed letter, wrapping', async () => {
-    // On My Work's Trash, so its Library is open (My Work is, from beforeEach).
-    page(createFakeIndex(), { kind: 'trash' });
+    page(createFakeIndex({ folders: [folder('f1', 'Travel')] }), { kind: 'home' });
+    await findRow('Travel');
     const home = await findRow('Home');
     act(() => home.focus());
     key(home, 't');
-    expect(document.activeElement).toBe(row('Trash'));
+    expect(document.activeElement).toBe(row('Travel'));
     key(document.activeElement!, 'h');
     expect(document.activeElement).toBe(home);
   });

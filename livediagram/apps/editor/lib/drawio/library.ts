@@ -3,7 +3,6 @@
 // mxGraphModel snippet, usually compressed) or `{ data, w, h, title }` (an image). Each item
 // converts through the same mapping as a page, its elements moved to start at (0, 0). Never throws.
 
-import { parseInert } from '@livediagram/ui/trusted-types';
 import {
   contentBounds,
   duplicateElements,
@@ -11,20 +10,21 @@ import {
   type ImageElement,
 } from '@livediagram/document';
 import type { ImportImageRequest } from '@/lib/import-images';
-import { readGraph } from './cells';
-import { convertPage } from './convert-page';
-import { requestDataUrlImage } from './images';
-import type { DrawioInput } from './envelope';
-import { ByteBudget } from '@/lib/inflate';
-import { decompressDiagram } from './inflate';
+import { readGraph } from '@livediagram/drawio-import/cells';
+import { convertPage } from '@livediagram/drawio-import/convert-page';
+import { requestDataUrlImage } from '@livediagram/drawio-import/images';
+import type { DrawioInput } from '@livediagram/drawio-import/envelope';
+import { ByteBudget } from '@livediagram/drawio-import/inflate-bytes';
+import { decompressDiagram } from '@livediagram/drawio-import/inflate';
 import {
   DRAWIO_MAX_FILE_BYTES,
   DRAWIO_MAX_INFLATED_BYTES,
   DRAWIO_MAX_LIBRARY_ITEMS,
   DRAWIO_REPORT_NAMES_MAX,
-} from './limits';
-import { ReportTally, type DrawioReport } from './notes';
-import { refusalMessage } from './refusals';
+} from '@livediagram/drawio-import/limits';
+import { ReportTally, type DrawioReport } from '@livediagram/drawio-import/notes';
+import { refusalMessage } from '@livediagram/drawio-import/refusals';
+import { parseXml, type XmlElement } from '@livediagram/drawio-import/xml';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
 /** One library shape, its elements placed from its top-left corner at (0, 0). */
@@ -90,13 +90,12 @@ function fromOrigin(elements: Element[]): Element[] {
   return newElements;
 }
 
-async function snippetModel(xml: string, budget: ByteBudget): Promise<globalThis.Element> {
+// An item's shape: its model XML, compressed or not, read by the importer's own XML reader (which throws on
+// anything malformed or past its bounds).
+async function snippetModel(xml: string, budget: ByteBudget): Promise<XmlElement> {
   const text = xml.trimStart().startsWith('<') ? xml : await decompressDiagram(xml.trim(), budget);
-  const doc = parseInert(text.trim(), 'application/xml');
-  const root = doc.documentElement;
-  if (doc.getElementsByTagName('parsererror').length > 0 || root.localName !== 'mxGraphModel') {
-    throw new Error('not a model');
-  }
+  const root = parseXml(text.trim());
+  if (root.localName !== 'mxGraphModel') throw new Error('not a model');
   return root;
 }
 

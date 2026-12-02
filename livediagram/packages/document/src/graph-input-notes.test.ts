@@ -1,31 +1,41 @@
 import { describe, expect, it } from 'vitest';
 import { graphFromMermaid, resolveGraphInput } from './graph-input';
 
-// docs/specs/020-import-export/mermaid.md "Subgraphs → frames": a nested subgraph is folded, and said.
+// docs/specs/020-import-export/mermaid.md "Subgraphs → frames": a subgraph nested past three deep is folded, and said.
 
 describe('graph input notes', () => {
+  const az = (id: string) => `      subgraph ${id}[AZ ${id}]
+        subgraph ${id}s[Subnet ${id}]
+          ${id}1[ECS ${id}]
+        end
+      end`;
   const nested = `flowchart TD
   subgraph vpc[VPC]
-    subgraph aza[AZ a]
-      a1[ECS a]
-    end
-    subgraph azb[AZ b]
-      b1[ECS b]
+    subgraph region[Region]
+${az('a')}
+${az('b')}
     end
   end
   a1 --> b1`;
 
-  it('says how many nested subgraphs it folded into their outer group', () => {
+  it('says how many subgraphs nested past three deep it folded into their outer group', () => {
     const g = graphFromMermaid(nested);
     expect(g.ok && g.notes).toEqual([
-      '2 nested subgraphs folded into their outer group: groups draw one level deep',
+      '2 subgraphs nested deeper than 3 folded into their outer group',
     ]);
     expect(resolveGraphInput({ mermaid: nested }).notes).toHaveLength(1);
-    // The second nested subgraph cut out, from its opening line to the end that closes it.
-    const from = nested.indexOf('subgraph azb[AZ b]');
-    const to = nested.indexOf('end\n', from) + 'end\n'.length;
-    const one = graphFromMermaid(nested.slice(0, from) + nested.slice(to));
-    expect(one.ok && one.notes?.[0]).toMatch(/^1 nested subgraph folded/);
+    const one = graphFromMermaid(nested.replace(az('b'), '      b1[ECS b]'));
+    expect(one.ok && one.notes).toEqual([
+      '1 subgraph nested deeper than 3 folded into its outer group',
+    ]);
+  });
+
+  it('says nothing of subgraphs nested within three', () => {
+    const three = `flowchart TD
+  subgraph vpc[VPC]
+${az('a')}
+  end`;
+    expect(graphFromMermaid(three).ok && graphFromMermaid(three)).not.toHaveProperty('notes');
   });
 
   it('says nothing when nothing was folded', () => {
@@ -35,9 +45,12 @@ describe('graph input notes', () => {
 
   // docs/specs/015-api/mcp-server.md §4.7 "What a graph leaves out".
   const node = (id: string, label = id) => ({ id, label });
-  const LONG = 'This is a really long label that goes on well past the forty character limit';
+  const LONG =
+    'This is a really long label that goes on well past the two hundred character limit, because it says ' +
+    'everything twice. This is a really long label that goes on well past the two hundred character limit.';
+  const MID = 'A label past forty characters, kept whole and never cut to a heading';
 
-  it('says which edges it left out, which labels became headings and which edge labels were cut', () => {
+  it('says which edges it left out and which labels over the cap were shortened', () => {
     const { graph, notes } = resolveGraphInput({
       graph: {
         nodes: [node('a', LONG), node('b'), { id: 'c', label: 'C', group: 'made' }],
@@ -49,6 +62,7 @@ describe('graph input notes', () => {
           { from: 'a', to: 'g' },
           { from: 'a', to: 'made' },
           { from: 'b', to: 'c', label: 'short' },
+          { from: 'c', to: 'b', label: MID },
         ],
       },
     });
@@ -56,11 +70,11 @@ describe('graph input notes', () => {
     expect(notes).toHaveLength(3);
     expect(notes![0]).toBe('2 edges left out, naming no node or group: a → ghost, nowhere → b');
     expect(notes![1]).toMatch(
-      /^1 node label shortened to a heading of up to 40 characters, the full text kept in the node's note: a reads "/,
+      /^1 node label over 200 characters shortened, the full text kept in the node's note: a reads "/,
     );
-    expect(notes![2]).toMatch(
-      /^1 edge label cut to fit an arrow \(up to 40 characters\): a → b reads "/,
-    );
+    expect(notes![2]).toMatch(/^1 edge label over 200 characters shortened: a → b reads "/);
+    // A label under the cap is said nowhere: it was kept whole.
+    expect(notes!.join(' ')).not.toContain('c → b');
   });
 
   it('counts the rest past five names, and says nothing of a graph drawn whole', () => {
@@ -89,7 +103,10 @@ describe('graph input notes', () => {
 
   it('says the same of a graph given as Mermaid', () => {
     const { notes } = resolveGraphInput({ mermaid: `flowchart TD\n  a[${LONG}] --> b[B]` });
-    expect(notes?.[0]).toMatch(/^1 node label shortened/);
+    expect(notes?.[0]).toMatch(/^1 node label over 200 characters shortened/);
+    expect(
+      resolveGraphInput({ mermaid: `flowchart TD\n  a[${MID}] --> b[B]` }).notes,
+    ).toBeUndefined();
   });
 
   // docs/specs/015-api/mcp-server.md §4.7 "A Mermaid type that is not read".

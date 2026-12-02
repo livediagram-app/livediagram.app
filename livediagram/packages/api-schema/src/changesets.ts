@@ -194,6 +194,8 @@ export type ChangesetReplaceBody = {
   theme?: string;
   // The new tab's finish (docs/specs/008-canvas/finish.md).
   finish?: Finish;
+  // The new tab's typeface, a FONTS id.
+  font?: string;
   name?: string;
   sources?: ChangesetReplaceSources;
 };
@@ -238,6 +240,10 @@ export type ChangesetResponse = {
   // The result lines and the footer as text: the same for a dry run and a write.
   text: string;
   warnings: string[];
+  // What a replace drew other than as asked (a graph's direction turned, docs/specs/024-agents/agent-changesets.md): one
+  // sentence each, for the agent to be told. Absent when there is nothing to say; additive, so a client that does not
+  // know it ignores it.
+  notes?: string[];
   // The diagram lint's report of the result tab (docs/specs/024-agents/diagram-lint.md); null when nothing was
   // written or the lint failed.
   lint: LintReport | null;
@@ -260,6 +266,11 @@ export type ChangesetSummary = {
   rev: number;
   author: ChangesetAuthor;
   agent: boolean;
+  // The agent's name on an agent's changeset written since it was kept (CS49).
+  agentName?: string;
+  // Who a list credits: "Claude for Ana", "Claude" when the person has no name, else the person's name (CS49).
+  // Optional for an api that predates it.
+  credit?: string;
   // Only to the changeset's author (CS26).
   tokenId?: string;
   summary: string | null;

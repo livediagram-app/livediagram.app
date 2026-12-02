@@ -24,6 +24,7 @@ export const EXTRA_BLANK_TEMPLATES: readonly TemplateKind[] = [
   'blank-wireframe-browser',
   'blank-wireframe-laptop',
   'blank-wireframe-watch',
+  'blank-model',
 ];
 
 /** True for the blanks: the mode's, the blanks of a page kind, and Blank Tab (the plain empty tab an agent or a

@@ -1,0 +1,204 @@
+{
+  "graph": {
+    "title": "Ride-hailing: ride state machine",
+    "subtitle": "From requested to completed or cancelled, with no-shows, payment failure and disputes",
+    "style": "flow",
+    "direction": "down",
+    "lines": "angled",
+    "nodes": [
+      {
+        "id": "start",
+        "shape": "circle"
+      },
+      {
+        "id": "requested",
+        "label": "Requested",
+        "shape": "stadium"
+      },
+      {
+        "id": "matching",
+        "label": "Matching driver"
+      },
+      {
+        "id": "accepted",
+        "label": "Driver assigned"
+      },
+      {
+        "id": "arriving",
+        "label": "Driver arriving"
+      },
+      {
+        "id": "waiting",
+        "label": "Driver arrived, waiting"
+      },
+      {
+        "id": "inprogress",
+        "label": "In progress"
+      },
+      {
+        "id": "payment",
+        "label": "Payment pending"
+      },
+      {
+        "id": "payfail",
+        "label": "Payment failed",
+        "tone": "muted"
+      },
+      {
+        "id": "completed",
+        "label": "Completed",
+        "tone": "strong"
+      },
+      {
+        "id": "dispute",
+        "label": "Disputed",
+        "tone": "muted"
+      },
+      {
+        "id": "resolved",
+        "label": "Dispute resolved"
+      },
+      {
+        "id": "unmatched",
+        "label": "Expired (no driver)",
+        "tone": "muted"
+      },
+      {
+        "id": "cancelled",
+        "label": "Cancelled",
+        "tone": "strong"
+      },
+      {
+        "id": "end",
+        "shape": "final-state"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "requested"
+      },
+      {
+        "from": "requested",
+        "to": "matching",
+        "label": "search starts"
+      },
+      {
+        "from": "requested",
+        "to": "cancelled",
+        "label": "rider cancels",
+        "line": "dashed"
+      },
+      {
+        "from": "matching",
+        "to": "accepted",
+        "label": "driver accepts"
+      },
+      {
+        "from": "matching",
+        "to": "unmatched",
+        "label": "timeout"
+      },
+      {
+        "from": "unmatched",
+        "to": "cancelled"
+      },
+      {
+        "from": "accepted",
+        "to": "arriving",
+        "label": "driver en route"
+      },
+      {
+        "from": "accepted",
+        "to": "matching",
+        "label": "driver cancels / no-show: rematch",
+        "line": "dashed"
+      },
+      {
+        "from": "arriving",
+        "to": "waiting",
+        "label": "driver arrives"
+      },
+      {
+        "from": "arriving",
+        "to": "matching",
+        "label": "driver no-show / cancels: rematch",
+        "line": "dashed"
+      },
+      {
+        "from": "arriving",
+        "to": "cancelled",
+        "label": "rider cancels (fee)",
+        "line": "dashed"
+      },
+      {
+        "from": "waiting",
+        "to": "inprogress",
+        "label": "rider boards"
+      },
+      {
+        "from": "waiting",
+        "to": "cancelled",
+        "label": "rider no-show timeout (fee)",
+        "line": "dashed"
+      },
+      {
+        "from": "inprogress",
+        "to": "payment",
+        "label": "trip ends"
+      },
+      {
+        "from": "inprogress",
+        "to": "cancelled",
+        "label": "aborted (safety)",
+        "line": "dashed"
+      },
+      {
+        "from": "payment",
+        "to": "completed",
+        "label": "charge succeeds"
+      },
+      {
+        "from": "payment",
+        "to": "payfail",
+        "label": "charge declined"
+      },
+      {
+        "from": "payfail",
+        "to": "payment",
+        "label": "retry / new card"
+      },
+      {
+        "from": "payfail",
+        "to": "dispute",
+        "label": "retries exhausted: debt",
+        "line": "dashed"
+      },
+      {
+        "from": "completed",
+        "to": "dispute",
+        "label": "rider/driver disputes",
+        "line": "dashed"
+      },
+      {
+        "from": "completed",
+        "to": "end",
+        "label": "closed"
+      },
+      {
+        "from": "dispute",
+        "to": "resolved",
+        "label": "review decision"
+      },
+      {
+        "from": "resolved",
+        "to": "end",
+        "label": "adjust / refund"
+      },
+      {
+        "from": "cancelled",
+        "to": "end"
+      }
+    ]
+  }
+}

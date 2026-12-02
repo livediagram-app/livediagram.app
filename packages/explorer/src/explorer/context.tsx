@@ -35,7 +35,7 @@ import {
 } from '../defaults/usePlacementDefaults';
 import { useToast, type ToastApi } from '../ui/Toasts';
 import { createExpansion, type Expansion } from './sidebar/expansion';
-import type { LensOption, LensSubject, LensTelemetryType } from '../lens';
+import type { LensOption, LensTelemetryType } from '../lens';
 import {
   explorerPath,
   lensViewOf,
@@ -170,9 +170,6 @@ type ExplorerContextValue = {
   lensModes: readonly LensOption[];
   // A facet of the lens gained a value (`Explorer / Selected / <Facet>`).
   onLensSelected?: (type: LensTelemetryType) => void;
-  // The rows the list on screen holds, as the lens reads them, when it is loaded whole (null while pages
-  // remain): the field marks a suggestion that would match none. Written by the list, read by the field.
-  lensSubjects: { current: readonly LensSubject[] | null };
   // Which sidebar rows are open: shared by every sidebar on the page and opened by what makes a folder.
   expansion: Expansion;
   // The folder on screen, once its list is in (FolderShown), for the host.
@@ -404,7 +401,6 @@ export function ExplorerProvider({
   // Read when moving, so `navigate` stays the same function across lens writes.
   const viewRef = useRef(view);
   viewRef.current = view;
-  const lensSubjects = useRef<readonly LensSubject[] | null>(null);
   const navigate = useCallback(
     (v: ExplorerView, options?: NavigateOptions) => {
       const to = carryLens(viewRef.current, v);
@@ -488,7 +484,6 @@ export function ExplorerProvider({
       lensTemplates,
       lensModes,
       onLensSelected,
-      lensSubjects,
       expansion,
       onFolderShown,
       hostArchived,

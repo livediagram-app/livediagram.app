@@ -8,7 +8,7 @@ import type {
   TabResponse,
   TabSummary,
 } from '@livediagram/api-schema';
-import { tabStyleIssue } from '@livediagram/document';
+import { diagramLookById, tabStyleIssue } from '@livediagram/document';
 import { mcpStyleDocument } from '@livediagram/agent-verbs/mcp';
 import type { Env } from '@liveworkspace/mcp-kit/env';
 import { tabIdNamed } from '@liveworkspace/mcp-kit/tab-named';
@@ -16,6 +16,9 @@ import { apiJson } from './api';
 import { changesetErrorText, isChangesetRefusal, submitChangeset } from './changeset-client';
 import { registerTool } from './tool-annotations';
 import { errorResult, requireToken, textResult } from './tool-helpers';
+import { pickLook } from './look-picker';
+import { styleIssue } from './tab-look';
+import { getTab } from './template-elements';
 
 type Restyled = { tabId: string; name: string; rev: number };
 
@@ -24,18 +27,20 @@ const PLURAL = { theme: 'themes', finish: 'finishes', font: 'fonts' } as const;
 export function registerStyleTool(server: McpServer, env: Env): void {
   registerTool(server, env, mcpStyleDocument, async (args, extra) => {
     const token = requireToken(extra);
-    const style: ChangesetStyleBody = {
+    const given: ChangesetStyleBody = {
       ...(args.theme !== undefined ? { theme: args.theme } : {}),
       ...(args.finish !== undefined ? { finish: args.finish } : {}),
       ...(args.font !== undefined ? { font: args.font } : {}),
     };
-    if (Object.keys(style).length === 0)
-      return errorResult('Give at least one of "theme", "finish" or "font".');
+    if (Object.keys(given).length === 0 && args.style === undefined)
+      return errorResult('Give at least one of "theme", "finish", "font" or "style".');
     // Checked before the first write, so a bad id never leaves the document half restyled.
-    const issue = tabStyleIssue(style);
+    const unknownStyle = styleIssue(args.style);
+    if (unknownStyle) return errorResult(unknownStyle);
+    const issue = tabStyleIssue(given);
     if (issue) {
       return errorResult(
-        `Unknown ${issue.field} "${String(style[issue.field])}". Valid ${PLURAL[issue.field]}: ${issue.valid.join(', ')}.`,
+        `Unknown ${issue.field} "${String(given[issue.field])}". Valid ${PLURAL[issue.field]}: ${issue.valid.join(', ')}.`,
       );
     }
     const { document } = await apiJson<DocumentResponse>(
@@ -48,9 +53,19 @@ export function registerStyleTool(server: McpServer, env: Env): void {
     const tabs: Restyled[] = [];
     const lines: string[] = [];
     for (const tab of targets) {
+      // A look (docs/specs/011-theme/style-guide.md): named, or "auto" for what this tab's content suits.
+      const body =
+        args.style === undefined
+          ? given
+          : await withLook(
+              given,
+              args.style,
+              async () => (await getTab(env, token, args.documentId, tab.id)).elements,
+              tab.name,
+            );
       let rev: number;
       try {
-        const answer = await submitChangeset(env, token, args.documentId, tab.id, { style });
+        const answer = await submitChangeset(env, token, args.documentId, tab.id, { style: body });
         // A restyle that changed nothing writes no changeset, so the revision is read instead.
         rev = answer.changeset?.rev ?? (await tabRev(env, token, args.documentId, tab.id));
       } catch (err) {
@@ -59,10 +74,28 @@ export function registerStyleTool(server: McpServer, env: Env): void {
         return errorResult(`Tab "${tab.name}": ${changesetErrorText(err)}${done}`);
       }
       tabs.push({ tabId: tab.id, name: tab.name, rev });
-      lines.push(restyledLine(tab.name, style));
+      lines.push(restyledLine(tab.name, body));
     }
     return textResult({ documentId: args.documentId, tabs, lines });
   });
+}
+
+/** The style a look sets, the parts given beside it winning; "auto" reads the tab's own elements for the look. */
+export async function withLook(
+  given: ChangesetStyleBody,
+  style: string,
+  elements: () => Promise<readonly unknown[]>,
+  name: string,
+): Promise<ChangesetStyleBody> {
+  const look =
+    style === 'auto'
+      ? pickLook(undefined, [{ name, elements: await elements() }]).look
+      : diagramLookById(style)!;
+  return {
+    theme: given.theme ?? look.theme,
+    finish: given.finish ?? look.finish,
+    ...((given.font ?? look.font) ? { font: given.font ?? look.font } : {}),
+  };
 }
 
 // The tab `tabId` names (an id, or a name one tab alone has), or every tab that is the document's own: a connected

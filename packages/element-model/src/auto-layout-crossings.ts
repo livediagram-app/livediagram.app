@@ -77,12 +77,18 @@ function crossingPairs(span: [number, number][], width: number): number {
 
 // Reorders each rank to cross fewer edges, or returns the order it was given
 // when no sweep improves on it.
+// `blocks` names the nodes that travel with each one in `order` (itself first; a flow's side steps after the node
+// that sends them out): a block is ordered by the neighbours of all its nodes, and the answer lists every node.
 export function reduceCrossings(
   order: ElementId[][],
   edges: Edge[],
   layerOf: Map<ElementId, number>,
+  blocks?: (id: ElementId) => ElementId[],
 ): ElementId[][] {
-  if (order.length < 2) return order;
+  const blockOf = blocks ?? ((id: ElementId) => [id]);
+  const expand = (ranks: ElementId[][]) =>
+    blocks ? ranks.map((rank) => rank.flatMap(blocks)) : ranks;
+  if (order.length < 2) return expand(order);
   // Each node's neighbours, built once: a sweep then costs each node's degree, not every edge.
   const adjacent = new Map<ElementId, ElementId[]>();
   const link = (a: ElementId, b: ElementId) => {
@@ -95,11 +101,11 @@ export function reduceCrossings(
     link(e.to, e.from);
   }
   const reorder = (rank: ElementId[], against: ElementId[]) => {
-    const pos = new Map(against.map((id, i) => [id, i] as const));
+    const pos = new Map(against.flatMap(blockOf).map((id, i) => [id, i] as const));
     const keyed = rank.map((id, i) => {
       let sum = 0;
       let count = 0;
-      for (const n of adjacent.get(id) ?? []) {
+      for (const n of blockOf(id).flatMap((m) => adjacent.get(m) ?? [])) {
         const p = pos.get(n);
         if (p === undefined) continue;
         sum += p;
@@ -113,8 +119,8 @@ export function reduceCrossings(
   };
 
   let best = order.map((rank) => [...rank]);
-  let bestCount = countCrossings(best, edges, layerOf);
-  if (bestCount === 0) return order;
+  let bestCount = countCrossings(expand(best), edges, layerOf);
+  if (bestCount === 0) return expand(order);
   const current = best.map((rank) => [...rank]);
   for (let sweep = 0; sweep < SWEEPS; sweep++) {
     if (sweep % 2 === 0)
@@ -122,12 +128,12 @@ export function reduceCrossings(
     else
       for (let r = current.length - 2; r >= 0; r--)
         current[r] = reorder(current[r]!, current[r + 1]!);
-    const count = countCrossings(current, edges, layerOf);
+    const count = countCrossings(expand(current), edges, layerOf);
     if (count < bestCount) {
       best = current.map((rank) => [...rank]);
       bestCount = count;
       if (count === 0) break;
     }
   }
-  return best;
+  return expand(best);
 }

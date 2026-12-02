@@ -204,7 +204,7 @@ glyph-per-module split (#1525) saved 2.8 KiB. `/explorer` is below its baseline 
 panels moved out of its first load. The page's HTML (51.7 KiB gzipped on `/`) is not part of this budget.
 
 The site's `build` ends with `scripts/first-load-budget.ts` (`lib/first-load/budget.ts`): it sums the same numbers
-from `out/` and fails the build when `/` passes 212 KiB or `/explorer` 382 KiB. `app/first-load-lazy.test.ts` keeps
+from `out/` and fails the build when `/` passes 212 KiB or `/explorer` 384 KiB. `app/first-load-lazy.test.ts` keeps
 the error files' imports light and the check in the build.
 
 **The root error boundary reads light or dark off the page it replaces (2026-11-14, Work Tracker 772).**
@@ -259,6 +259,14 @@ provider gives 379.6 KiB, so 1.4 KiB is the provider and 0.9 KiB the menu's lazy
 reads. Moving the Library's parsing into its panes was tried and cost 0.8 KiB more (a shared chunk). The budget is
 382 KiB; the next addition to the Explorer's first load needs its own saving.
 
+**Add Widget raises `/explorer` to 384 KiB (2026-12-02, Explorer Home "Widgets you add").** Home's three added
+widgets (My Cards, Folder, Ask Knowledge) are one lazy chunk and the Add Widget dialog another, holding the add and
+change logic; what stays eager is the layout's new ids and their checks (`packages/index-client/src/home-dash.ts`),
+the widgets' names and the Add Widget button. Measured from production builds: main at #2421 380.8 KiB in 23 scripts,
+then 382.3 KiB in 24. Most of the 1.5 KiB is the bundler splitting existing shared code into one more script, not
+new code: the first cut, with each widget its own chunk and the dialog's logic eager, measured 382.5 KiB. The budget
+is 384 KiB.
+
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
 stack and floor hook are in `/explorer`'s first load, and the first cut added 135 bytes gzipped (389,052 to 389,187,
@@ -311,12 +319,21 @@ only some screens draw were static imports of every first load: the lens's chip 
 card (`packages/explorer/src/explorer/Lens.tsx`), Offline's own view (now `ThisBrowserPane.tsx`, with its folder
 cards and the lens matching for this browser's items) and the Details layout (`DetailsView.tsx`). Each now loads from
 its own chunk (`lazy-lens.tsx`, `lazy-panes.ts`), fetched by the Explorer's idle preload with the other sections. The
-field (`SearchField.tsx`), the lens's parsing and the list's filtering stay in the first load, so a lens in the address
+search box (`SearchField.tsx`, since Work Tracker 1574 a launcher of the Search panel), the lens's parsing and the list's filtering stay in the first load, so a lens in the address
 filters the list as it loads; the chip row's place is kept at its height until its code lands, a list that opens in
 Details fetches that layout while its items load, and the live region (`LensAnnouncer.tsx`) stays in the page.
 Measured with each build's own export: 391,192 to 384,884 bytes (382.0 to 375.9 KiB), the same 22 scripts; `/` is
 unchanged. `panes-lazy-load.test.ts` keeps all three out of a static import anywhere in the package, and
 `app/first-load-lazy.test.ts` keeps the chips' import dynamic. The budget stays at 382 KiB.
+
+**A space's tabs replace its Library rows (2026-12-02).** Every space's page carries Files, Assets and Trash tabs
+(`packages/explorer/src/explorer/space-tabs/`), and the sidebar's Library rows (`sidebar/SpaceLibraryRows.tsx`,
+`useDragHoverOpen.ts`) are gone. The page's head and tab bar, with the Trash tab's drop target, are their own chunk
+(`space-tabs/lazy.ts`, fetched once idle with the other panes): a block of their height stands in while they land, so
+the open tab never moves; the team view's copy rides its own lazy chunk. Measured with the site's own export:
+`/explorer` 381.7 KiB gzipped in 23 scripts (main 380.8 KiB in CI the same day), inside its 382 KiB budget. Drawn up
+front, the tab bar took it to 382.6 KiB. `panes-lazy-load.test.ts` keeps the head, the bar and their hooks out of every
+first-load module.
 
 **Each space's Library holds its Trash (2026-12-01, Work Tracker 1551).** The one Trash, grouped by space, became
 one Trash per space: My Work's at `/explorer/trash`, a team's at `?team=<id>`, Offline's at `?space=offline`, each a

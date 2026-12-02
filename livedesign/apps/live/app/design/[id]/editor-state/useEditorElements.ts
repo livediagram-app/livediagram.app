@@ -7,6 +7,7 @@ import { usePathCommits } from '@/hooks/canvas/usePathCommits';
 import { useCanvasEraser } from '@/hooks/canvas/useCanvasEraser';
 import { checklistDeltaFor } from '@livedesign/design';
 import { usePhotoEditor } from '@/hooks/editor/usePhotoEditor';
+import { useModelEditor } from '@/hooks/editor/useModelEditor';
 import { useLogoEditor } from '@/hooks/editor/useLogoEditor';
 import { useCellLinkPicker } from '@/hooks/canvas/useCellLinkPicker';
 import { useEditorImages } from '@/hooks/canvas/useEditorImages';
@@ -234,6 +235,19 @@ export function useEditorElements({
     toast,
     requestFit: viewportSlice.requestFit,
   });
+  // Model pages (docs/specs/032-model/model-pages.md): the page in focus, the 3D runtime and its edits. See
+  // useModelEditor.
+  const modelEditor = useModelEditor({
+    scope: imageContext ?? null,
+    pagesModeView: photoEditor.view,
+    pages: pagesMode?.pages ?? null,
+    activeTab,
+    commitTabs,
+    visibleRect: getViewportCanvasRect,
+    viewport,
+    canEdit: participant.can.modelEdit && !isReadOnly,
+    toast: (m: string, kind?: 'done') => (kind === 'done' ? toast.success(m) : toast.warning(m)),
+  });
   const {
     pendingDraw,
     beginDraw,
@@ -419,6 +433,7 @@ export function useEditorElements({
     canTidyUp,
     tidyUpSelected,
     photoEditor,
+    modelEditor,
     pendingDraw,
     beginDraw,
     commitDraw,

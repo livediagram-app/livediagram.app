@@ -3,6 +3,7 @@ import { buildTemplate, buildTemplatedTab } from './template-builders';
 import {
   BLANK_TEMPLATE_FOR_MODE,
   isBlankTemplate,
+  isModelTemplate,
   templateEditorMode,
   TEMPLATES,
   TEMPLATE_CATEGORIES,
@@ -15,6 +16,7 @@ import {
   type TemplateKind,
 } from '@livedesign/templates';
 import { getTheme } from './themes';
+import { modelOfPage } from '@livedesign/design';
 
 // `buildTemplatedTab` is the seam between /live/new (the welcome
 // flow) and the editor: a freshly chosen template + theme has to
@@ -41,6 +43,15 @@ describe('TEMPLATES catalogue', () => {
     'blank-wireframe-laptop',
     'blank-wireframe-watch',
     'photo-edit',
+    'blank-model',
+    'model-keyring',
+    'model-door-sign',
+    'model-coaster',
+    'model-phone-stand',
+    'model-cable-tidy',
+    'model-wall-hook',
+    'model-pen-pot',
+    'model-plant-label',
     'logo-design',
     'wireframe-mobile-app',
     'wireframe-website',
@@ -76,15 +87,15 @@ describe('TEMPLATES catalogue', () => {
   // The mechanism is generic; nothing ships hidden today.
   const listed = TEMPLATES.filter((t) => !t.hidden);
 
-  it('lists exactly 36 templates (1 default + 35 extra)', () => {
-    expect(listed).toHaveLength(36);
+  it('lists exactly 45 templates (1 default + 44 extra)', () => {
+    expect(listed).toHaveLength(45);
   });
 
-  it('splits cleanly into 1 default + 35 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
+  it('splits cleanly into 1 default + 44 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
     const defaults = listed.filter((t) => !t.extra);
     const extras = listed.filter((t) => t.extra);
     expect(defaults).toHaveLength(1);
-    expect(extras).toHaveLength(35);
+    expect(extras).toHaveLength(44);
   });
 
   it('ships no hidden templates', () => {
@@ -120,8 +131,14 @@ describe('TEMPLATES catalogue', () => {
       // Illustration are one empty page that asks what it is for, a blank of a page kind one empty page of its kind.
       // Photo Edit is one unstarted photo page (docs/specs/031-photo/photo-pages.md). Every other kind seeds
       // content. Either way the switch must handle the union member.
-      const empty = isBlankTemplate(kind) || kind === 'photo-edit';
+      // A 3D Printing template's content is its model page's parts, not board elements (model-templates.ts).
+      const model = isModelTemplate(kind);
+      const empty = isBlankTemplate(kind) || kind === 'photo-edit' || model;
       expect(tab.elements.length).toBeGreaterThan(empty ? -1 : 0);
+      if (model) {
+        const page = tab.pages!.find((p) => p.kind === 'model')!;
+        expect(modelOfPage(tab, page.id).parts.length, kind).toBeGreaterThan(0);
+      }
     }
   });
 });

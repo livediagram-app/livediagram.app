@@ -1,15 +1,13 @@
 'use client';
 
-// A space's Library pages on the Explorer page (one-explorer.md "A space's Library pages"): the Image Gallery and
-// Shape Libraries of My Work or of one team, each under the pane header naming its space, drawn from the host's
-// source. A team the person is not in shows the team's not-found card. A host without one (an app with no gallery) says so rather than showing an empty page. Over
+// A space's Images and Shapes, under its Assets tab on the Explorer page (one-explorer.md "A space's tabs"): My Work's or
+// one team's, each under the Assets switch, drawn from the host's source. A team the person is not in shows the team's not-found card. A host without one (an app with no gallery) says so rather than showing an empty page. Over
 // the Gallery's grid, a toolbar: Find an image (by name) and the Show chips, All, Unused and one per app whose items
 // place an image (Work Tracker 1491), each with its count, over the same state the grid draws.
 
 import { useMemo, useState } from 'react';
 import { EmptyState, HoverCard } from '@liveworkspace/ui';
 import { ImageIcon, ShapesIcon } from '../ui/library-icons';
-import { SIDEBAR_LABELS } from '../views';
 import { useExplorer } from '../explorer/context';
 import { PaneHeader } from '../explorer/PaneHeader';
 import { AppMark } from '../explorer/badges';
@@ -23,16 +21,23 @@ import { GalleryContent, useGallery } from './GalleryPane';
 import { galleryCounts, type GalleryFilter } from './gallery-filter';
 import { ShapeLibrariesPane } from './ShapeLibrariesPane';
 import { HelpButton } from '../explorer/HomeHero';
+import { AssetSwitch } from './AssetSwitch';
 import { ImportToolbar } from './ImportToolbar';
 
 export function GalleryView({ team = null }: { team?: string | null }) {
-  const page = useSpacePage(team, SIDEBAR_LABELS.gallery);
+  const page = useSpacePage(team);
   if (!page.member) return <TeamNotFound />;
   // Keyed by space: each space's page starts afresh, its own filter and its own read.
-  return <SpaceGallery key={team ?? 'personal'} page={page} />;
+  return <SpaceGallery key={team ?? 'personal'} page={page} team={team} />;
 }
 
-function SpaceGallery({ page }: { page: ReturnType<typeof useSpacePage> }) {
+function SpaceGallery({
+  page,
+  team,
+}: {
+  page: ReturnType<typeof useSpacePage>;
+  team: string | null;
+}) {
   const { kind, app } = useExplorer();
   const { gallery } = page.hosts;
   const state = useGallery(gallery);
@@ -51,9 +56,8 @@ function SpaceGallery({ page }: { page: ReturnType<typeof useSpacePage> }) {
   return (
     <div data-explorer-view="gallery">
       <PaneHeader
-        title={SIDEBAR_LABELS.gallery}
-        crumbs={page.crumbs}
-        showFilter={false}
+        leading={<AssetSwitch kind="gallery" team={team} />}
+
         actions={gallery?.helpHref ? <HelpButton href={gallery.helpHref} /> : null}
       />
       {gallery && images > 0 ? (
@@ -151,7 +155,7 @@ const ROOT = { folderId: null, teamId: null };
 
 export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
   const { kind, teams } = useExplorer();
-  const page = useSpacePage(team, SIDEBAR_LABELS.shapeLibraries);
+  const page = useSpacePage(team);
   if (!page.member) return <TeamNotFound />;
   const { shapeLibraries, library } = page.hosts;
   const space = team === null ? null : (teams.find((t) => t.id === team) ?? null);
@@ -162,7 +166,7 @@ export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
   if (team !== null)
     return (
       <div data-explorer-view="shape-libraries" data-space={team}>
-        <PaneHeader title={SIDEBAR_LABELS.shapeLibraries} crumbs={page.crumbs} showFilter={false} />
+        <PaneHeader leading={<AssetSwitch kind="shape-libraries" team={team} />} />
         {items ?? (
           <EmptyState
             icon={<ShapesIcon size={28} />}
@@ -176,9 +180,8 @@ export function ShapeLibrariesView({ team = null }: { team?: string | null }) {
   return (
     <div data-explorer-view="shape-libraries" data-space="personal">
       <PaneHeader
-        title={SIDEBAR_LABELS.shapeLibraries}
-        crumbs={page.crumbs}
-        showFilter={false}
+        leading={<AssetSwitch kind="shape-libraries" team={team} />}
+
         actions={
           <>
             {shapeLibraries ? <ImportToolbar placement={ROOT} what="libraries" /> : null}

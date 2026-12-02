@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { branchExits, withExactEnds, withExactStarts } from './graph-branches';
+import { branchExits, parallelSides, withExactEnds, withExactStarts } from './graph-branches';
 import { graphFromMermaid, layoutGraph } from './graph-input';
 import { frameHeadingRect } from './auto-layout-cluster-seats';
 import { arrowRoutePoints } from '@liveworkspace/element-model/arrow-label-layout';
@@ -613,5 +613,53 @@ describe('withExactStarts', () => {
     );
     expect(imported.length).toBe(2);
     expect(imported.every((a) => a.exactStart === true)).toBe(true);
+  });
+});
+
+describe('parallelSides', () => {
+  // docs/specs/015-api/mcp-server.md §4.7 "Two lines between one pair split sides".
+  const ends = (els: Element[], id: string) => {
+    const a = els.find((e) => e.id === id) as ArrowElement;
+    return [a.from, a.to].map((e) => (e.kind === 'pinned' ? e.anchor : null));
+  };
+  const pair = [box('q', 0, 0), box('r', 0, 200), arrow('yes', 'q', 'r'), arrow('no', 'q', 'r')];
+
+  it('keeps the first on the point and sends the next round a free side, in and out', () => {
+    const out = parallelSides(pair, 'TB');
+    expect(ends(out, 'yes')).toEqual(['s', 'n']);
+    expect(ends(out, 'no')).toEqual(['e', 'e']);
+    const across = [
+      box('q', 0, 0),
+      box('r', 200, 0),
+      arrow('yes', 'q', 'r', {}, ['e', 'w']),
+      arrow('no', 'q', 'r', {}, ['e', 'w']),
+    ];
+    expect(ends(parallelSides(across, 'LR'), 'no')).toEqual(['s', 's']);
+  });
+
+  it('takes the other side where one is used, and leaves a third with no side free as it was', () => {
+    const third = [
+      ...pair,
+      arrow('maybe', 'q', 'r'),
+      arrow('never', 'q', 'r'),
+      arrow('back', 'r', 'q', {}, ['n', 's']),
+    ];
+    const out = parallelSides(third, 'TB');
+    expect(ends(out, 'no')).toEqual(['e', 'e']);
+    expect(ends(out, 'maybe')).toEqual(['w', 'w']);
+    expect(ends(out, 'never')).toEqual(['s', 'n']);
+  });
+
+  it('changes nothing without a doubled pair, or for a free end or a self line', () => {
+    const single = [box('q', 0, 0), box('r', 0, 200), arrow('yes', 'q', 'r')];
+    expect(parallelSides(single, 'TB')).toBe(single);
+    const free: Element = {
+      id: 'f',
+      type: 'arrow',
+      from: { kind: 'free', x: 0, y: 0 },
+      to: { kind: 'pinned', elementId: 'r', anchor: 'n' },
+    };
+    const self = [box('q', 0, 0), arrow('s1', 'q', 'q'), arrow('s2', 'q', 'q'), free, free];
+    expect(parallelSides(self, 'TB')).toBe(self);
   });
 });

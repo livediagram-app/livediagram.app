@@ -368,6 +368,18 @@ const V20 =
     { table: 'document', key: 'id' },
   );
 
+// Step 21: the agent's name on an agent's changeset (docs/specs/024-agents/agent-changesets.md "Who it credits",
+// blueprint CS49), so a list credits "Claude for Ana". Asks before the ALTER, so a rerun is safe; rows already there
+// read as their person, as before.
+const V21 = (exec: Exec) => {
+  const have = new Set(
+    exec('PRAGMA table_info(agent_changesets)')
+      .toArray()
+      .map((c) => String(c.name)),
+  );
+  if (!have.has('agent_name')) exec('ALTER TABLE agent_changesets ADD COLUMN agent_name TEXT NULL');
+};
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -381,6 +393,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V18,
   V19,
   V20,
+  V21,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

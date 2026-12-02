@@ -13,6 +13,7 @@ import {
   libraryLookup,
   libraryOf,
   laidOutPagesOf,
+  modelOfPage,
   migrateStoredTab,
   pagesOf,
   renderElementsToSvg,
@@ -94,6 +95,8 @@ export async function firstPageHasSomethingToShow(
   if (firstPage.kind === 'photo' && (photosOf(tab)[firstPage.id]?.layers.length ?? 0) > 0) {
     return true;
   }
+  // A model page shows its parts' sketch (docs/specs/032-model/model-pages.md "Exports and other views").
+  if (firstPage.kind === 'model' && modelOfPage(tab, firstPage.id).parts.length > 0) return true;
   return elementsOnPage(tab.elements, pages, firstPage.id).length > 0;
 }
 

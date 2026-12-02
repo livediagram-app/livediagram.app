@@ -94,7 +94,8 @@ export function isFlowchart(nodes: readonly LookNode[]): boolean {
 }
 
 // Each node's tone and icon onto its box: a node's own tone first; else, in a flowchart, a stadium the flow starts
-// from is strong, one it ends on soft, and a decision soft.
+// from or ends on is strong (one look for both terminals, as the flowchart template's key shows "Start or end"), and a
+// decision soft.
 export function withTones(
   elements: Element[],
   nodes: readonly LookNode[],
@@ -107,8 +108,7 @@ export function withTones(
     if (!flowchart) return undefined;
     if (n.shape === 'diamond') return 'soft';
     if (n.shape !== 'stadium') return undefined;
-    if (inCount(edges, n.id) === 0) return 'strong';
-    if (outEdges(edges, n.id).length === 0) return 'soft';
+    if (inCount(edges, n.id) === 0 || outEdges(edges, n.id).length === 0) return 'strong';
     return undefined;
   };
   return elements.map((el) => {

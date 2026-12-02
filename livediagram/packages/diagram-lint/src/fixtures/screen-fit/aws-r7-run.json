@@ -1,0 +1,66 @@
+{
+  "graph": {
+    "title": "AWS Web App Architecture",
+    "subtitle": "CloudFront fronts S3 static assets and an ALB-backed Fargate API; async jobs flow through SQS to Lambda.",
+    "direction": "right",
+    "style": "flow",
+    "key": true,
+    "nodes": [
+      { "id": "users", "label": "Users", "shape": "actor" },
+      { "id": "cf", "label": "CloudFront", "icon": "aws-cloudfront" },
+      { "id": "s3", "label": "S3 Static Files", "shape": "cylinder", "icon": "aws-s3" },
+      { "id": "alb1", "label": "ALB (AZ-a)", "icon": "aws-elastic-load-balancing" },
+      { "id": "alb2", "label": "ALB (AZ-b)", "icon": "aws-elastic-load-balancing" },
+      { "id": "ecs1", "label": "ECS Fargate (AZ-a)", "icon": "aws-fargate" },
+      { "id": "ecs2", "label": "ECS Fargate (AZ-b)", "icon": "aws-fargate" },
+      { "id": "rdsp", "label": "RDS Postgres Primary", "shape": "cylinder", "icon": "aws-rds" },
+      {
+        "id": "rdss",
+        "label": "RDS Postgres Standby",
+        "shape": "cylinder",
+        "icon": "aws-rds",
+        "tone": "muted"
+      },
+      {
+        "id": "redis",
+        "label": "ElastiCache Redis",
+        "shape": "cylinder",
+        "icon": "aws-elasticache"
+      },
+      { "id": "sqs", "label": "SQS Queue", "icon": "aws-sqs" },
+      { "id": "lambda", "label": "Lambda Worker", "icon": "aws-lambda" }
+    ],
+    "groups": [
+      { "id": "vpc", "label": "VPC" },
+      {
+        "id": "pub",
+        "label": "Public Subnets (AZ-a, AZ-b)",
+        "group": "vpc",
+        "members": ["alb1", "alb2"]
+      },
+      {
+        "id": "priv",
+        "label": "Private Subnets (AZ-a, AZ-b)",
+        "group": "vpc",
+        "members": ["ecs1", "ecs2", "rdsp", "rdss", "redis", "lambda"]
+      }
+    ],
+    "edges": [
+      { "from": "users", "to": "cf", "label": "HTTPS" },
+      { "from": "cf", "to": "s3", "label": "static files" },
+      { "from": "cf", "to": "alb1", "label": "API calls" },
+      { "from": "cf", "to": "alb2" },
+      { "from": "alb1", "to": "ecs1" },
+      { "from": "alb2", "to": "ecs2" },
+      { "from": "ecs1", "to": "rdsp", "label": "SQL" },
+      { "from": "ecs2", "to": "rdsp" },
+      { "from": "rdsp", "to": "rdss", "label": "sync replication", "line": "dashed" },
+      { "from": "ecs1", "to": "redis", "label": "cache" },
+      { "from": "ecs2", "to": "redis" },
+      { "from": "ecs1", "to": "sqs", "label": "push jobs" },
+      { "from": "ecs2", "to": "sqs" },
+      { "from": "sqs", "to": "lambda", "label": "consume" },
+      { "from": "lambda", "to": "rdsp", "line": "dashed" }
+    ]
+  }
+}

@@ -227,7 +227,7 @@ other kinds.
 
 ## Templates
 
-Start Making Pages ([Template start](start-diagramming.md)) holds the blank wireframes in its **Blank Pages** group
+Start Designing ([Template start](start-diagramming.md)) holds the blank wireframes in its **Blank Pages** group
 and each flow under the category of what it is for ([Template categories](../008-canvas/canvas-and-palette.md#template-categories)):
 
 - **Blank wireframes**, one empty wireframe page in a device, its kind already chosen: **Blank Phone

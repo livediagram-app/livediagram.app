@@ -4,9 +4,9 @@
 // there, exactly as it takes a draw.io page.
 
 import { MAX_ELEMENTS_PER_TAB } from '@livediagram/document';
-import type { DrawioCell, DrawioGeometry, DrawioGraph, Pt } from '@/lib/drawio/cells';
-import type { ReportTally } from '@/lib/drawio/notes';
-import { parseStyle } from '@/lib/drawio/style';
+import type { DrawioCell, DrawioGeometry, DrawioGraph, Pt } from '@livediagram/drawio-import/cells';
+import type { ReportTally } from '@livediagram/drawio-import/notes';
+import { parseStyle } from '@livediagram/drawio-import/style';
 import { inferGeometry, routePoints } from './geometry';
 import { VISIO_MAX_GROUP_DEPTH, VISIO_MAX_IMAGE_BYTES, VISIO_PX_PER_INCH } from './limits';
 import { masterDisplayName, masterStyle } from './master-map';

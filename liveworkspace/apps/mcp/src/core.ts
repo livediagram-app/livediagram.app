@@ -118,14 +118,14 @@ export const CORE_TOOLS: readonly ListedTool[] = [
         style: {
           type: 'string',
           description:
-            'A deck, article or infographic only: its whole look (theme, page design, typeface, finish) in one choice, ' +
-            '"auto" to suit its name, or a recipe such as formal-report, product-pitch, keynote, technical, workshop ' +
-            '(the resource livedocuments://guide/styles says when to use each). A theme given wins over the recipe’s.',
+            'A doc or diagram only: its whole look in one choice, "auto" to suit its name, or a recipe: for a doc ' +
+            'such as formal-report, product-pitch, keynote, technical, workshop (livedocuments://guide/styles), for a ' +
+            'diagram such as architecture, process, business, mind-map, workshop (livediagram://guide/styles). A theme ' +
+            'given wins over the recipe’s. A diagram left without one is dressed to suit its name.',
         },
         font: {
           type: 'string',
-          description:
-            'A deck, article or infographic only: its typeface, such as inter, lora, poppins.',
+          description: 'A doc or diagram only: its typeface, such as inter, lora, poppins.',
         },
       },
       required: ['kind', 'name'],
@@ -182,7 +182,7 @@ export const CORE_TOOLS: readonly ListedTool[] = [
     title: 'Restyle an item',
     description:
       'Change an item’s theme (and font, finish) at any time, on one tab or all; colours set by hand stay. ' +
-      'A doc also takes a whole style recipe.',
+      'A doc or diagram also takes a whole look.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -197,7 +197,7 @@ export const CORE_TOOLS: readonly ListedTool[] = [
         },
         style: {
           type: 'string',
-          description: 'A doc only: a style recipe, as create_item’s, or "auto".',
+          description: 'A doc or diagram only: a whole look, as create_item’s, or "auto".',
         },
       },
       required: ['ref'],
@@ -420,9 +420,9 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
   const template =
     typeof args.template === 'string' && args.template ? args.template : made.template;
   const theme = typeof args.theme === 'string' && args.theme ? args.theme : undefined;
-  // A doc's look, as livedocuments' create tool takes it; no other app has one.
+  // A doc's or a diagram's look, as their create tools take it; no other app has one.
   const look =
-    spec.kind === 'doc'
+    spec.kind === 'doc' || spec.kind === 'diagram'
       ? {
           ...(typeof args.style === 'string' && args.style ? { style: args.style } : {}),
           ...(typeof args.font === 'string' && args.font ? { font: args.font } : {}),
@@ -689,7 +689,8 @@ export async function runCore(
 
 const STYLE_FIELDS = ['theme', 'font', 'finish', 'style'] as const;
 
-// style_item as the app's own style tool: a knowledgebase has one look and no finish, only a doc takes a recipe.
+// style_item as the app's own style tool: a knowledgebase has one look and no finish, only a doc or diagram takes a
+// whole look.
 function styleCall(
   ctx: CoreContext,
   spec: AppSpec,
@@ -703,8 +704,10 @@ function styleCall(
     Promise.resolve({ content: [{ type: 'text' as const, text }], isError: true });
   if (Object.keys(given).length === 0)
     return refuse('Give at least one of theme, font, finish and style.');
-  if (given.style !== undefined && spec.kind !== 'doc')
-    return refuse('"style" (a recipe) is a doc’s: give a theme, font or finish instead.');
+  if (given.style !== undefined && spec.kind !== 'doc' && spec.kind !== 'diagram')
+    return refuse(
+      '"style" (a whole look) is a doc’s or a diagram’s: give a theme, font or finish instead.',
+    );
   if (spec.kind === 'knowledgebase' && (given.finish !== undefined || typeof args.tab === 'string'))
     return refuse(
       'A knowledgebase has one look and no finish: give its theme or font (style_knowledgebase, by list_app_tools, takes its sizes too).',

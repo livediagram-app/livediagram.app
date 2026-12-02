@@ -8,9 +8,9 @@
 
 import { useEffect, useState, type RefObject } from 'react';
 import { MAX_ELEMENTS_PER_TAB, type Element, type Tab } from '@livediagram/document';
-import { landBoardScene } from '@/lib/board-scene/land';
-import type { BoardScene } from '@/lib/board-scene/scene';
-import { reportHasLosses, type BoardSceneReport } from '@/lib/board-scene/report';
+import { landBoardScene } from '@livediagram/board-scene/land';
+import type { BoardScene } from '@livediagram/board-scene/scene';
+import { reportHasLosses, type BoardSceneReport } from '@livediagram/board-scene/report';
 import {
   attachImportImages,
   importImagePlaceholderCount,
@@ -92,6 +92,7 @@ export function useBoardSceneInsert(deps: BoardSceneInsertDeps): BoardSceneInser
       profile: whiteboard ? 'whiteboard' : 'diagram',
       placement: { kind: 'at', x: at.x, y: at.y },
       mintId: () => crypto.randomUUID(),
+      trace: debugLog,
       room: MAX_ELEMENTS_PER_TAB - tab.elements.length,
     });
     if (!result.ok) {

@@ -1,4 +1,4 @@
-// What an empty tab's template start offers (docs/specs/007-editor/start-diagramming.md): Start Making Pages on a
+// What an empty tab's template start offers (docs/specs/007-editor/start-diagramming.md): Start Designing on a
 // Pages tab. Every listed template, a rail over them (Recommended, then groups) and the search across them. The
 // start groups them as the catalogue does, by what each design is for, after Blank Pages (OWN_GROUPS). Drawn from the template catalogue, so a new template joins its group with no change here. Pure: the
 // panel draws what these return.
@@ -46,7 +46,7 @@ type OwnGroup = { id: string; name: string; line: string; kinds: readonly Templa
 const BLANK_PAGES: OwnGroup = {
   id: 'blank-pages',
   name: 'Blank Pages',
-  line: 'One empty page of the kind you mean: a logo, or a wireframe in its device.',
+  line: 'One empty page of the kind you mean: a logo, a wireframe in its device, or a 3D model.',
   kinds: EXTRA_BLANK_TEMPLATES,
 };
 

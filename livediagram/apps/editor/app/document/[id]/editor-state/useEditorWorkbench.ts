@@ -27,7 +27,8 @@ export function useEditorWorkbench({
   fromPersistence: EditorPersistenceSlice;
   fromRoom: EditorRoomSlice;
 }) {
-  const { documentId, hydrated, selfParticipant, workbench } = fromDocument;
+  const { documentId, documentNotFound, hydrated, loadError, selfParticipant, workbench } =
+    fromDocument;
   const { tabs } = fromHistory;
   const { activeId, selectionStore } = fromSelection;
   const { sessionRole } = fromCollaboration;
@@ -38,6 +39,7 @@ export function useEditorWorkbench({
   useWorkbenchMessages({
     workbench,
     hydrated,
+    failed: documentNotFound || loadError,
     documentId,
     documentName,
     tabs,

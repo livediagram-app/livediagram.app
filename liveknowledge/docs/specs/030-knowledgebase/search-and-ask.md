@@ -44,6 +44,10 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
   label that finds nothing is not recorded as a question nobody could answer: the rest of the knowledgebase was not
   searched.
 
+- **From Explorer Home.** The **Ask Knowledge** widget reads `GET /api/documents/<id>/search` and `…/pages` from any
+  app's Explorer, as the person, by the token the Inbox's cross-app verbs use (the workspace token traded for
+  liveknowledge's). Nothing about the routes changes: they still check the person may read the knowledgebase.
+
 ## Ask
 
 Ask answers a question in plain words from the knowledgebase's own pages, and says where each part came from.
@@ -467,6 +471,9 @@ share link's visitor, a page's link and a Community post's reader get pages alon
 - The view is in the address (`?view=ask`, `?view=insights`, `?view=connect`; none is Pages; `?view=ai`, its name before, still opens Insights), not the hash, which is the
   open page's. A reload keeps it, each change is a history entry, so Back returns to the view before, and each tab
   is a link.
+- **A question from elsewhere.** `?view=ask&ask=<question>` opens Ask and asks the question once as a new one, then
+  drops `ask` from the address (a reload asks nothing again). Explorer Home's **Ask Knowledge** widget opens it
+  ([One Explorer "Widgets you add"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#widgets-you-add)).
 - Ask, Insights and Connect cover the canvas and the page tree, down to the footer; their header is the top row
   every view shares, with Share and the account button at its right end, as tall on a desktop as the page tree's
   head ([The page surface](page-surface.md) "The footer"). The editor under them takes no key, press or focus.

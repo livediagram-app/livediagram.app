@@ -1,0 +1,251 @@
+{
+  "graph": {
+    "title": "Ride-Sharing Platform: System Architecture",
+    "subtitle": "Clients call the API gateway, which routes to domain services; events stream to analytics and ML.",
+    "direction": "down",
+    "style": "flow",
+    "nodes": [
+      {
+        "id": "rider",
+        "label": "Rider App",
+        "shape": "phone"
+      },
+      {
+        "id": "driver",
+        "label": "Driver App",
+        "shape": "phone"
+      },
+      {
+        "id": "admin",
+        "label": "Web Admin",
+        "shape": "browser"
+      },
+      {
+        "id": "gw",
+        "label": "API Gateway",
+        "note": "Routing, rate limiting, WebSocket for live location"
+      },
+      {
+        "id": "auth",
+        "label": "Auth Service",
+        "note": "OAuth2/JWT, sessions, driver KYC"
+      },
+      {
+        "id": "trip",
+        "label": "Trip Service"
+      },
+      {
+        "id": "match",
+        "label": "Matching Service"
+      },
+      {
+        "id": "price",
+        "label": "Pricing Service"
+      },
+      {
+        "id": "pay",
+        "label": "Payments Service"
+      },
+      {
+        "id": "rate",
+        "label": "Ratings Service"
+      },
+      {
+        "id": "notif",
+        "label": "Notifications Service"
+      },
+      {
+        "id": "maps",
+        "label": "Maps Service",
+        "note": "ETA, routing, geocoding, geofences"
+      },
+      {
+        "id": "surge",
+        "label": "ML Surge Model",
+        "note": "Demand/supply forecasting, served online"
+      },
+      {
+        "id": "pg",
+        "label": "Postgres (users, trips, payments)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "redis",
+        "label": "Redis (driver locations, cache)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "feat",
+        "label": "Feature Store",
+        "shape": "cylinder"
+      },
+      {
+        "id": "kafka",
+        "label": "Kafka Event Stream"
+      },
+      {
+        "id": "stream",
+        "label": "Stream Processing (Flink)"
+      },
+      {
+        "id": "wh",
+        "label": "Analytics Warehouse",
+        "shape": "cylinder"
+      },
+      {
+        "id": "stripe",
+        "label": "Stripe",
+        "shape": "cloud",
+        "tone": "muted"
+      },
+      {
+        "id": "gmaps",
+        "label": "Google Maps",
+        "shape": "cloud",
+        "tone": "muted"
+      },
+      {
+        "id": "twilio",
+        "label": "Twilio",
+        "shape": "cloud",
+        "tone": "muted"
+      }
+    ],
+    "groups": [
+      {
+        "id": "g_clients",
+        "label": "Clients",
+        "members": ["rider", "driver", "admin"]
+      },
+      {
+        "id": "g_svc",
+        "label": "Core Services",
+        "members": ["auth", "trip", "match", "price", "pay", "rate", "notif", "maps"]
+      },
+      {
+        "id": "g_data",
+        "label": "Data Stores",
+        "members": ["pg", "redis", "feat"]
+      },
+      {
+        "id": "g_stream",
+        "label": "Streaming and Analytics",
+        "members": ["kafka", "stream", "wh", "surge"]
+      },
+      {
+        "id": "g_ext",
+        "label": "Third Parties",
+        "members": ["stripe", "gmaps", "twilio"]
+      }
+    ],
+    "edges": [
+      {
+        "from": "rider",
+        "to": "gw"
+      },
+      {
+        "from": "driver",
+        "to": "gw"
+      },
+      {
+        "from": "admin",
+        "to": "gw"
+      },
+      {
+        "from": "gw",
+        "to": "auth",
+        "label": "verify token"
+      },
+      {
+        "from": "gw",
+        "to": "trip"
+      },
+      {
+        "from": "trip",
+        "to": "match",
+        "label": "request ride"
+      },
+      {
+        "from": "trip",
+        "to": "price",
+        "label": "fare quote"
+      },
+      {
+        "from": "trip",
+        "to": "pay"
+      },
+      {
+        "from": "trip",
+        "to": "rate"
+      },
+      {
+        "from": "match",
+        "to": "maps",
+        "label": "ETAs"
+      },
+      {
+        "from": "price",
+        "to": "surge",
+        "label": "surge multiplier"
+      },
+      {
+        "from": "trip",
+        "to": "notif"
+      },
+      {
+        "from": "trip",
+        "to": "pg"
+      },
+      {
+        "from": "match",
+        "to": "redis",
+        "label": "geo lookup"
+      },
+      {
+        "from": "surge",
+        "to": "feat"
+      },
+      {
+        "from": "trip",
+        "to": "kafka",
+        "label": "trip events"
+      },
+      {
+        "from": "match",
+        "to": "kafka"
+      },
+      {
+        "from": "kafka",
+        "to": "stream"
+      },
+      {
+        "from": "stream",
+        "to": "feat"
+      },
+      {
+        "from": "stream",
+        "to": "wh"
+      },
+      {
+        "from": "wh",
+        "to": "surge",
+        "label": "training",
+        "line": "dashed"
+      },
+      {
+        "from": "pay",
+        "to": "stripe",
+        "label": "charges, payouts"
+      },
+      {
+        "from": "maps",
+        "to": "gmaps"
+      },
+      {
+        "from": "notif",
+        "to": "twilio",
+        "label": "SMS, voice"
+      }
+    ]
+  }
+}

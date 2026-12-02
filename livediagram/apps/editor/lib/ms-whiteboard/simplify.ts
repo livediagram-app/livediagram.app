@@ -3,7 +3,7 @@
 // dimensions, x and y in px and pressure scaled by the stroke's width (a full pressure swing moves
 // the drawn edge by about one width), so a point stays whenever dropping it would move the line or
 // its thickness by more than the tolerance.
-import type { ScenePoint } from '@/lib/board-scene/scene';
+import type { ScenePoint } from '@livediagram/board-scene/scene';
 
 // A fifth of a canvas px: invisible even at the editor's 500% maximum zoom (one screen px there).
 // Binary point storage keeps the thinned strokes within a save; the codec owns quantising.

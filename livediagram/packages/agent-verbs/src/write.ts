@@ -38,3 +38,8 @@ export function submitChangeset(
     flags,
   );
 }
+
+/** A changeset answer's text, headed by its notes (a replace drawn other than as asked), one `Note:` line each. */
+export function answerText(response: Pick<ChangesetResponse, 'text' | 'notes'>): string {
+  return [...(response.notes ?? []).map((note) => `Note: ${note}`), response.text].join('\n');
+}

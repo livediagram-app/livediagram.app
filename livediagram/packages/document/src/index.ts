@@ -316,6 +316,8 @@ export { LAYER_GAP, SIBLING_GAP } from '@liveworkspace/element-model/auto-layout
 // §4.7a): raw elements made safe, graph input capped and laid out, and finished tabs built.
 export * from './element-normalise';
 export * from './graph-input';
+export { graphTurnedTo, graphTurnNote } from './graph-turn';
+export { graphOverviewNote } from './graph-overview-hint';
 export { KINK_RUN, arrowEndKey } from './graph-notches';
 export * from './graph-limits';
 export * from './tab-builders';
@@ -333,7 +335,7 @@ export {
   SEQUENCE_MAX_PARTICIPANTS,
   type SequenceDiagram,
 } from './mermaid-sequence';
-export { ELEMENT_FIELD_VALUES, fieldValueIssue } from './element-field-values';
+export { ELEMENT_FIELD_VALUES, fieldValueIssue, fieldValueMeant } from './element-field-values';
 export { buildMindTemplate, MIND_HUES, type MindHue, type MindSpec } from './mind-template';
 export {
   inlineIconGap,
@@ -368,6 +370,8 @@ export * from './tab-as-seen';
 export * from './tab-theme-apply';
 export * from './tab-style-transforms';
 export * from '@liveworkspace/element-model/theme-presets';
+// When to use each theme, finish and typeface, and whole looks by kind of diagram (docs/specs/011-theme/style-guide.md).
+export * from './style-guide';
 
 // Human-readable name for an element's kind ('Square', 'Table', 'Icon', ...),
 // used by selection captions and any surface that names what's selected.
@@ -514,3 +518,19 @@ export { cutSlug, slugText, uniqueSlug } from '@liveworkspace/model-core/slug';
 export * from '@liveworkspace/model-core/civil-dates';
 // SHA-256 in every runtime, secure context or not.
 export { sha256, sha256Fallback } from '@liveworkspace/model-core/sha256';
+export {
+  frameHeadingWidth,
+  headingShortfall,
+  linesShortfall,
+  widenToLabels,
+  wordShortfall,
+} from './label-fit';
+export { OVERLAP_OPACITY, seeThroughOverlaps } from './see-through-overlaps';
+export { anchorsClearOfBoxes } from './anchors-clear';
+export {
+  LABEL_CLEAR_SPOTS,
+  labelsOffLines,
+  pointAlong,
+  type LabelsOffLinesOptions,
+} from './labels-off-lines';
+export { loopSelfEdges } from './graph-self-loops';

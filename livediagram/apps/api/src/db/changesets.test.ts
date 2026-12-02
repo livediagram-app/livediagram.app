@@ -45,6 +45,7 @@ function record(over: Partial<ChangesetRecord> = {}): ChangesetRecord {
     createdTab: false,
     revertOf: null,
     createdAt: 1000,
+    agentName: 'Claude',
     ...over,
   };
 }

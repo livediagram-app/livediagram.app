@@ -1,0 +1,139 @@
+{
+  "graph": {
+    "title": "CI/CD pipeline",
+    "direction": "right",
+    "nodes": [
+      {
+        "id": "pr",
+        "label": "Pull request opened",
+        "shape": "stadium"
+      },
+      {
+        "id": "lint",
+        "label": "Lint"
+      },
+      {
+        "id": "unit",
+        "label": "Unit tests"
+      },
+      {
+        "id": "build",
+        "label": "Build image"
+      },
+      {
+        "id": "integ",
+        "label": "Integration tests"
+      },
+      {
+        "id": "staging",
+        "label": "Deploy to staging"
+      },
+      {
+        "id": "smoke",
+        "label": "Smoke tests pass?",
+        "shape": "diamond"
+      },
+      {
+        "id": "approve",
+        "label": "Manual approval?",
+        "shape": "diamond"
+      },
+      {
+        "id": "canary",
+        "label": "Canary 10%"
+      },
+      {
+        "id": "healthy",
+        "label": "Canary healthy?",
+        "shape": "diamond"
+      },
+      {
+        "id": "full",
+        "label": "Roll out 100%",
+        "shape": "stadium"
+      },
+      {
+        "id": "rollback",
+        "label": "Roll back",
+        "tone": "muted"
+      },
+      {
+        "id": "fix",
+        "label": "Fix and re-run",
+        "tone": "muted"
+      }
+    ],
+    "edges": [
+      {
+        "from": "pr",
+        "to": "lint"
+      },
+      {
+        "from": "pr",
+        "to": "unit"
+      },
+      {
+        "from": "pr",
+        "to": "build"
+      },
+      {
+        "from": "lint",
+        "to": "integ"
+      },
+      {
+        "from": "unit",
+        "to": "integ"
+      },
+      {
+        "from": "build",
+        "to": "integ"
+      },
+      {
+        "from": "integ",
+        "to": "staging"
+      },
+      {
+        "from": "staging",
+        "to": "smoke"
+      },
+      {
+        "from": "smoke",
+        "to": "approve",
+        "label": "yes"
+      },
+      {
+        "from": "smoke",
+        "to": "fix",
+        "label": "no"
+      },
+      {
+        "from": "approve",
+        "to": "canary",
+        "label": "approved"
+      },
+      {
+        "from": "approve",
+        "to": "fix",
+        "label": "rejected"
+      },
+      {
+        "from": "canary",
+        "to": "healthy"
+      },
+      {
+        "from": "healthy",
+        "to": "full",
+        "label": "yes"
+      },
+      {
+        "from": "healthy",
+        "to": "rollback",
+        "label": "no"
+      },
+      {
+        "from": "rollback",
+        "to": "fix"
+      }
+    ]
+  }
+}

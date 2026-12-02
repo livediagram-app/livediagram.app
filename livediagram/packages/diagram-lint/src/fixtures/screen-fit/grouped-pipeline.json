@@ -1,0 +1,162 @@
+{
+  "graph": {
+    "title": "CI/CD Pipeline",
+    "subtitle": "PR checks on GitHub, then staged deploy from main with canary rollout and automatic rollback",
+    "direction": "right",
+    "style": "flow",
+    "nodes": [
+      {
+        "id": "pr",
+        "label": "Pull request opened",
+        "shape": "stadium"
+      },
+      {
+        "id": "lint",
+        "label": "Lint"
+      },
+      {
+        "id": "unit",
+        "label": "Unit tests"
+      },
+      {
+        "id": "build",
+        "label": "Build"
+      },
+      {
+        "id": "integ",
+        "label": "Integration tests"
+      },
+      {
+        "id": "merge",
+        "label": "Merge to main",
+        "shape": "stadium"
+      },
+      {
+        "id": "staging",
+        "label": "Deploy to staging"
+      },
+      {
+        "id": "smoke",
+        "label": "Smoke tests"
+      },
+      {
+        "id": "approve",
+        "label": "Manual approval",
+        "shape": "diamond"
+      },
+      {
+        "id": "c10",
+        "label": "Canary deploy 10%"
+      },
+      {
+        "id": "health",
+        "label": "Error rate up?",
+        "shape": "diamond"
+      },
+      {
+        "id": "c100",
+        "label": "Deploy 100%"
+      },
+      {
+        "id": "rollback",
+        "label": "Automatic rollback",
+        "tone": "muted"
+      },
+      {
+        "id": "done",
+        "label": "Release complete",
+        "shape": "stadium"
+      }
+    ],
+    "edges": [
+      {
+        "from": "pr",
+        "to": "lint"
+      },
+      {
+        "from": "pr",
+        "to": "unit"
+      },
+      {
+        "from": "pr",
+        "to": "build"
+      },
+      {
+        "from": "lint",
+        "to": "integ"
+      },
+      {
+        "from": "unit",
+        "to": "integ"
+      },
+      {
+        "from": "build",
+        "to": "integ"
+      },
+      {
+        "from": "integ",
+        "to": "merge",
+        "label": "approved & green"
+      },
+      {
+        "from": "merge",
+        "to": "staging"
+      },
+      {
+        "from": "staging",
+        "to": "smoke"
+      },
+      {
+        "from": "smoke",
+        "to": "approve"
+      },
+      {
+        "from": "approve",
+        "to": "c10",
+        "label": "approved"
+      },
+      {
+        "from": "c10",
+        "to": "health"
+      },
+      {
+        "from": "health",
+        "to": "c100",
+        "label": "no"
+      },
+      {
+        "from": "health",
+        "to": "rollback",
+        "label": "yes",
+        "line": "dashed"
+      },
+      {
+        "from": "c100",
+        "to": "done"
+      },
+      {
+        "from": "c100",
+        "to": "rollback",
+        "label": "error spike",
+        "line": "dashed"
+      }
+    ],
+    "groups": [
+      {
+        "id": "g1",
+        "label": "Pull request (GitHub)",
+        "members": ["pr", "lint", "unit", "build", "integ"]
+      },
+      {
+        "id": "g2",
+        "label": "Main: staging",
+        "members": ["merge", "staging", "smoke", "approve"]
+      },
+      {
+        "id": "g3",
+        "label": "Main: production",
+        "members": ["c10", "health", "c100", "rollback", "done"]
+      }
+    ]
+  }
+}

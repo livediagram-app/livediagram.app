@@ -9,6 +9,7 @@
 
 import { useMemo, useState } from 'react';
 import { useStableHandlers } from '../ui/useStableHandlers';
+import { publishLabelPlate } from '../../lib/label-plates';
 import {
   DEFAULT_ARROW_LABEL_LAYOUT_OPTIONS,
   arrowLabelPass,
@@ -84,6 +85,8 @@ export function useArrowLabelLayouts(
       if (el.type !== 'arrow') continue;
       const knockouts = pass.knockoutsOf(el.id);
       const layout = pass.layouts.get(el.id) ?? null;
+      // Each plate for a fit to frame without a second pass (label-plates.ts).
+      publishLabelPlate(el, layout);
       if (!layout && knockouts.length === 0) continue;
       const render = { layout, knockouts };
       const was = held.get(el.id);

@@ -1,0 +1,201 @@
+[
+  {
+    "id": "title",
+    "type": "text",
+    "x": 0,
+    "y": -90,
+    "width": 600,
+    "height": 44,
+    "label": "Data Pipeline",
+    "textSize": "lg",
+    "textAlignX": "left",
+    "textBold": true
+  },
+  {
+    "id": "b1",
+    "type": "shape",
+    "shape": "boundary",
+    "x": 0,
+    "y": 0,
+    "width": 500,
+    "height": 330,
+    "label": "Ingestion"
+  },
+  {
+    "id": "b2",
+    "type": "shape",
+    "shape": "boundary",
+    "x": 560,
+    "y": 0,
+    "width": 260,
+    "height": 330,
+    "label": "Processing"
+  },
+  {
+    "id": "b3",
+    "type": "shape",
+    "shape": "boundary",
+    "x": 880,
+    "y": 0,
+    "width": 260,
+    "height": 330,
+    "label": "Storage"
+  },
+  {
+    "id": "b4",
+    "type": "shape",
+    "shape": "boundary",
+    "x": 1200,
+    "y": 0,
+    "width": 260,
+    "height": 330,
+    "label": "Serving"
+  },
+  {
+    "id": "web",
+    "type": "shape",
+    "shape": "square",
+    "x": 30,
+    "y": 90,
+    "width": 180,
+    "height": 70,
+    "label": "Web events",
+    "iconId": "browser"
+  },
+  {
+    "id": "mobile",
+    "type": "shape",
+    "shape": "square",
+    "x": 30,
+    "y": 210,
+    "width": 180,
+    "height": 70,
+    "label": "Mobile events",
+    "iconId": "smartphone"
+  },
+  {
+    "id": "kafka",
+    "type": "shape",
+    "shape": "square",
+    "x": 290,
+    "y": 150,
+    "width": 180,
+    "height": 70,
+    "label": "Kafka",
+    "iconId": "kafka"
+  },
+  {
+    "id": "flink",
+    "type": "shape",
+    "shape": "square",
+    "x": 590,
+    "y": 90,
+    "width": 200,
+    "height": 70,
+    "label": "Flink stream processing"
+  },
+  {
+    "id": "dbt",
+    "type": "shape",
+    "shape": "square",
+    "x": 590,
+    "y": 210,
+    "width": 200,
+    "height": 70,
+    "label": "dbt transforms"
+  },
+  {
+    "id": "s3",
+    "type": "shape",
+    "shape": "cylinder",
+    "x": 910,
+    "y": 90,
+    "width": 200,
+    "height": 70,
+    "label": "S3 raw zone",
+    "iconId": "aws-s3"
+  },
+  {
+    "id": "snow",
+    "type": "shape",
+    "shape": "cylinder",
+    "x": 910,
+    "y": 210,
+    "width": 200,
+    "height": 70,
+    "label": "Snowflake",
+    "iconId": "snowflake"
+  },
+  {
+    "id": "fs",
+    "type": "shape",
+    "shape": "cylinder",
+    "x": 1230,
+    "y": 90,
+    "width": 200,
+    "height": 70,
+    "label": "Feature store (ML)"
+  },
+  {
+    "id": "looker",
+    "type": "shape",
+    "shape": "square",
+    "x": 1230,
+    "y": 210,
+    "width": 200,
+    "height": 70,
+    "label": "Looker dashboards"
+  },
+  {
+    "id": "a1",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "web", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "kafka", "anchor": "w" }
+  },
+  {
+    "id": "a2",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "mobile", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "kafka", "anchor": "w" }
+  },
+  {
+    "id": "a3",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "kafka", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "flink", "anchor": "w" }
+  },
+  {
+    "id": "a4",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "flink", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "s3", "anchor": "w" },
+    "label": "raw events"
+  },
+  {
+    "id": "a5",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "s3", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "dbt", "anchor": "e" },
+    "arrowStyle": "angled"
+  },
+  {
+    "id": "a6",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "dbt", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "snow", "anchor": "s" },
+    "arrowStyle": "angled",
+    "label": "models"
+  },
+  {
+    "id": "a7",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "snow", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "looker", "anchor": "w" }
+  },
+  {
+    "id": "a8",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "snow", "anchor": "ne" },
+    "to": { "kind": "pinned", "elementId": "fs", "anchor": "sw" }
+  }
+]

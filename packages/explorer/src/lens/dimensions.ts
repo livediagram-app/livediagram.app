@@ -107,9 +107,6 @@ export type LensTelemetryType = (typeof LENS_TELEMETRY_TYPES)[LensFacet];
 /** The longest lens string read; the rest is cut and reported (`too_long`). */
 export const LENS_MAX_INPUT_LENGTH = 512;
 
-/** The most suggestions offered at once. */
-export const LENS_MAX_SUGGESTIONS = 8;
-
 /** How long after the last change the result count is announced, in milliseconds. */
 export const LENS_SETTLE_MS = 400;
 

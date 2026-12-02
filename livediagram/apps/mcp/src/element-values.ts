@@ -38,12 +38,22 @@ function fieldsLike(key: string, fields: readonly string[]): string[] {
     .slice(0, NEAREST_FIELDS_MAX);
 }
 
+// Fields a graph node takes that an element does not: run b08 sent `"tone": "strong"` on a shape and was told only
+// that it was no field. Each says where the word belongs and what an element uses instead.
+const GRAPH_NODE_ONLY: Readonly<Record<string, string>> = {
+  tone: "tone is a graph node's colour role (graph input); an element takes fillColor, strokeColor and textColor",
+  role: "role is a graph node's person card (graph input); an element names a person in its label",
+};
+
 // Why one element cannot be written as given, or null. `where` names it in the sentence.
 function elementIssue(el: Rec, where: string): string | null {
   if (!isElementType(el.type)) return null; // the validator names a missing or unknown type
   const fields: readonly string[] = ELEMENT_FIELD_NAMES[el.type];
   for (const key of Object.keys(el)) {
     if (fields.includes(key)) continue;
+    const graphOnly = Object.hasOwn(GRAPH_NODE_ONLY, key) ? GRAPH_NODE_ONLY[key]! : null;
+    if (graphOnly)
+      return `${where}: "${key}" is not a field of ${withArticle(el.type)}; ${graphOnly}.`;
     const like = fieldsLike(key, fields);
     return (
       `${where}: "${key}" is not a field of ${withArticle(el.type)}` +

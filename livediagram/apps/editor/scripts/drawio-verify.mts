@@ -28,7 +28,7 @@ const { DOMParser, Node, Element, HTMLElement, NodeFilter, XMLSerializer } = dom
 Object.assign(globalThis, { DOMParser, Node, Element, HTMLElement, NodeFilter, XMLSerializer });
 
 const { readDrawioFiles } = await import('../lib/drawio/files');
-const { sniffDrawio } = await import('../lib/drawio/envelope');
+const { sniffDrawio } = await import('@livediagram/drawio-import/envelope');
 
 const countBy = <T,>(items: T[], key: (t: T) => string) => {
   const out: Record<string, number> = {};

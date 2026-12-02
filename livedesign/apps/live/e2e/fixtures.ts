@@ -70,7 +70,7 @@ async function markModeToursSeen(context: BrowserContext): Promise<void> {
           JSON.stringify({
             ...prefs,
             pagesTourSeen: true,
-            pagesTourKinds: ['wireframe', 'logo', 'photo'],
+            pagesTourKinds: ['wireframe', 'logo', 'photo', 'model'],
             // Element tours (docs/specs/007-editor/element-tours.md): the offer beside a Sankey's toolbar.
             elementTourKinds: [
               'sankey',

@@ -139,7 +139,7 @@ describe('parseMermaid: state diagrams', () => {
     expect(r.graph.edges).toContainEqual({ from: 'A', to: 'Empty' });
   });
 
-  it('folds nested composites and titles quoted composites', () => {
+  it('nests composites and titles quoted composites', () => {
     const r = parseMermaid(`stateDiagram-v2
   state "Outer title" as outer {
     A
@@ -150,12 +150,36 @@ describe('parseMermaid: state diagrams', () => {
   A --> B`);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    // The nested composite's container folds away; its contents remain.
-    expect(r.graph.clusters).toEqual([{ id: 'outer', label: 'Outer title', members: ['A', 'B'] }]);
+    // The nested composite is a frame inside its parent's, listed among its members.
+    expect(r.graph.clusters).toEqual([
+      { id: 'outer', label: 'Outer title', members: ['A', 'inner'] },
+      { id: 'inner', label: 'inner', members: ['B'] },
+    ]);
   });
 
-  // docs/specs/020-import-export/mermaid.md: a transition to a folded composite points at the frame it folded into.
-  it('points a transition to a folded nested composite at its outer frame', () => {
+  // docs/specs/020-import-export/mermaid.md: a composite nested past three deep folds into the third.
+  it('folds a composite nested past three deep, pointing its transitions at the frame it folded into', () => {
+    const r = parseMermaid(`stateDiagram-v2
+  state a {
+    state b {
+      state c {
+        C
+        state d {
+          D
+        }
+      }
+    }
+  }
+  X --> d`);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.graph.clusters!.map((c) => c.id)).toEqual(['a', 'b', 'c']);
+    expect(r.graph.clusters![2]!.members).toEqual(['C', 'D']);
+    expect(r.graph.edges).toEqual([{ from: 'X', to: 'c' }]);
+    expect(r.ok && r.folded).toBe(1);
+  });
+
+  it('points a transition to a nested composite at its own frame', () => {
     const r = parseMermaid(`stateDiagram-v2
   state outer {
     A
@@ -170,11 +194,14 @@ describe('parseMermaid: state diagrams', () => {
     if (!r.ok) return;
     expect(r.graph.nodes.map((n) => n.id).sort()).toEqual(['A', 'B', 'X', 'Y']);
     expect(r.graph.edges).toEqual([
-      { from: 'A', to: 'outer' },
-      { from: 'X', to: 'outer' },
-      { from: 'outer', to: 'Y' },
+      { from: 'A', to: 'inner' },
+      { from: 'X', to: 'inner' },
+      { from: 'inner', to: 'Y' },
     ]);
-    expect(r.graph.clusters).toEqual([{ id: 'outer', label: 'outer', members: ['A', 'B'] }]);
+    expect(r.graph.clusters).toEqual([
+      { id: 'outer', label: 'outer', members: ['A', 'inner'] },
+      { id: 'inner', label: 'inner', members: ['B'] },
+    ]);
   });
 
   it('keeps a state written out under a folded composite id', () => {

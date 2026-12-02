@@ -33,6 +33,8 @@ export type ChangesetRecord = {
   createdTab: boolean;
   revertOf: string | null;
   createdAt: number;
+  // The agent's name on an agent's changeset (CS49); null for a person and for rows written before it was kept.
+  agentName: string | null;
 };
 
 type ChangesetRow = {
@@ -53,10 +55,11 @@ type ChangesetRow = {
   created_tab: number;
   revert_of: string | null;
   created_at: number;
+  agent_name: string | null;
 };
 
 const COLUMNS = `id, document_id, tab_id, rev, base_rev, author_id, author_name, author_color, token_id,
-  summary, fingerprints, added, changed, removed, created_tab, revert_of, created_at`;
+  summary, fingerprints, added, changed, removed, created_tab, revert_of, created_at, agent_name`;
 const PREFIXED = COLUMNS.split(',')
   .map((c) => `c.${c.trim()}`)
   .join(', ');
@@ -78,6 +81,7 @@ function rowToRecord(row: ChangesetRow): ChangesetRecord {
     createdTab: row.created_tab === 1,
     revertOf: row.revert_of,
     createdAt: row.created_at,
+    agentName: row.agent_name ?? null,
   };
 }
 
@@ -95,7 +99,7 @@ export function insertChangesetStatement(
   r: ChangesetRecord,
 ): D1PreparedStatement {
   return env.DOCUMENT_DB.prepare(
-    `INSERT INTO agent_changesets (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO agent_changesets (${COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(
     r.id,
     r.documentId,
@@ -114,6 +118,7 @@ export function insertChangesetStatement(
     r.createdTab ? 1 : 0,
     r.revertOf,
     r.createdAt,
+    r.agentName,
   );
 }
 

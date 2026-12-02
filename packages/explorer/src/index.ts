@@ -3,6 +3,8 @@
 // panel, and the view helpers a host's router needs.
 
 export { Explorer, type ExplorerProps } from './explorer/Explorer';
+export { holdSearchFocus, searchClosed } from './search/handoff';
+export { searchMoreFor } from './search/more';
 export { ExplorerSkeleton } from './explorer/ExplorerSkeleton';
 export {
   EXPLORER_POPOVER_HEIGHT,

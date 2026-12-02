@@ -9,7 +9,7 @@ vi.mock('./image-result', () => ({
 }));
 
 import { registerTools } from './tools';
-import { restyledLine, targetTabs } from './style-tool';
+import { restyledLine, targetTabs, withLook } from './style-tool';
 
 // style_document (docs/specs/015-api/mcp-server.md §4.9f): one `style` changeset a tab.
 
@@ -122,7 +122,7 @@ describe('style_document', () => {
     const { call, calls } = harness();
     const none = await call({ documentId: 'd1' });
     expect(none.isError).toBe(true);
-    expect(none.content[0]!.text).toContain('at least one of "theme", "finish" or "font"');
+    expect(none.content[0]!.text).toContain('at least one of "theme", "finish", "font" or "style"');
     const theme = await call({ documentId: 'd1', theme: 'nope' });
     expect(theme.isError).toBe(true);
     expect(theme.content[0]!.text).toMatch(/^Unknown theme "nope"\. Valid themes: .*forest/);
@@ -132,6 +132,39 @@ describe('style_document', () => {
     );
     const font = await call({ documentId: 'd1', font: 'comic' });
     expect(font.content[0]!.text).toMatch(/^Unknown font "comic"\. Valid fonts: /);
+    expect(calls).toEqual([]);
+  });
+
+  // docs/specs/011-theme/style-guide.md "Agents": a whole look in one choice, the parts named beside it winning.
+  it('clears the tab’s own font with "default"', async () => {
+    const { call, writes } = harness();
+    const answer = await call({ documentId: 'd1', tabId: 't1', font: 'default' });
+    expect(writes()[0]!.body).toEqual({ style: { font: 'default' } });
+    expect(json(answer).lines).toEqual(['Restyled tab "Flow": font default.']);
+  });
+
+  it('sets a named look’s theme, finish and font, a part given beside it winning', async () => {
+    const { call, writes } = harness();
+    await call({ documentId: 'd1', tabId: 't1', style: 'architecture', theme: 'ocean' });
+    expect(writes()[0]!.body).toEqual({
+      style: { theme: 'ocean', finish: 'professional', font: 'inter' },
+    });
+  });
+
+  it('picks the look from the tab’s own content for "auto", leaving a hand-drawn look’s font to its finish', async () => {
+    const { call, writes, calls } = harness();
+    await call({ documentId: 'd1', tabId: 't1', style: 'auto' });
+    // The harness's tab is named Flow and empty: a process by its words.
+    expect(calls.some((c) => c.method === 'GET' && c.path.endsWith('/tabs/t1'))).toBe(true);
+    expect(writes()[0]!.body).toEqual({
+      style: { theme: 'teal', finish: 'flexible', font: 'inter' },
+    });
+  });
+
+  it('refuses an unknown style naming the looks, before any call', async () => {
+    const { call, calls } = harness();
+    const answer = await call({ documentId: 'd1', style: 'glossy' });
+    expect(answer.content[0]!.text).toMatch(/^Unknown style "glossy"\. Valid styles: architecture/);
     expect(calls).toEqual([]);
   });
 
@@ -168,5 +201,20 @@ describe('targetTabs and restyledLine', () => {
     expect(restyledLine('Flow', { font: 'inter', theme: 'forest' })).toBe(
       'Restyled tab "Flow": theme forest, font inter.',
     );
+  });
+});
+
+describe('withLook', () => {
+  it('leaves a hand-drawn look’s font to its finish, and keeps a font given', async () => {
+    const none = async () => [];
+    expect(await withLook({}, 'workshop', none, 'Retro')).toEqual({
+      theme: 'sand',
+      finish: 'marker',
+    });
+    expect(await withLook({ font: 'caveat' }, 'workshop', none, 'Retro')).toEqual({
+      theme: 'sand',
+      finish: 'marker',
+      font: 'caveat',
+    });
   });
 });
