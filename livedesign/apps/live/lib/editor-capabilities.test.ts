@@ -68,7 +68,11 @@ describe('resolveEditorCapabilities', () => {
     const editor = resolveEditorCapabilities({ level: 'edit', adderKey: null });
     const participant = resolveEditorCapabilities({ level: 'participate', adderKey: ME });
     const viewer = resolveEditorCapabilities({ level: 'view', adderKey: ME });
-    expect([editor.modelEdit, participant.modelEdit, viewer.modelEdit]).toEqual([true, false, false]);
+    expect([editor.modelEdit, participant.modelEdit, viewer.modelEdit]).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
 
   it('gives a Viewer nothing', () => {

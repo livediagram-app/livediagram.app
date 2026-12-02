@@ -196,9 +196,34 @@ describe('a model page (docs/specs/032-model/model-pages.md "Agents")', () => {
       models: {
         'page-m': {
           parts: [
-            { id: 'a', shape: 'box', size: [40, 20, 10], at: [0, 0, 0], colour: '#f97316', name: 'Base', group: 'g', radius: 2 },
-            { id: 'b', shape: 'cylinder', size: [8, 8, 30], at: [5, 0, -5], colour: '#3b82f6', hole: true, group: 'g' },
-            { id: 'c', shape: 'text', size: [30, 8, 3], at: [0, 0, 10], turn: [0, 0, 90], colour: '#8b5cf6', text: 'Hi' },
+            {
+              id: 'a',
+              shape: 'box',
+              size: [40, 20, 10],
+              at: [0, 0, 0],
+              colour: '#f97316',
+              name: 'Base',
+              group: 'g',
+              radius: 2,
+            },
+            {
+              id: 'b',
+              shape: 'cylinder',
+              size: [8, 8, 30],
+              at: [5, 0, -5],
+              colour: '#3b82f6',
+              hole: true,
+              group: 'g',
+            },
+            {
+              id: 'c',
+              shape: 'text',
+              size: [30, 8, 3],
+              at: [0, 0, 10],
+              turn: [0, 0, 90],
+              colour: '#8b5cf6',
+              text: 'Hi',
+            },
           ],
         },
       },

@@ -7,12 +7,12 @@ Back and a closing card, driven by the tour engine every tour shares ("How a tou
 
 ## Domain language
 
-| Term                   | Means                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| **Pages tour**         | This tour, whichever track it runs                                                       |
-| **Track**              | One page kind's steps: the **Wireframe**, **Logo** or **Photo** track                    |
-| **Tour page**          | The page a track runs on: the person's own page of that kind, fixed when the tour starts |
-| **Page Show Me**       | The same track run on demand from a page's panel ([Show Me](show-me.md))                 |
+| Term                | Means                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| **Pages tour**      | This tour, whichever track it runs                                                       |
+| **Track**           | One page kind's steps: the **Wireframe**, **Logo** or **Photo** track                    |
+| **Tour page**       | The page a track runs on: the person's own page of that kind, fixed when the tour starts |
+| **Page Show Me**    | The same track run on demand from a page's panel ([Show Me](show-me.md))                 |
 | **Start Designing** | An empty tab's template start, [Template start](start-diagramming.md)                    |
 
 ## Where it appears

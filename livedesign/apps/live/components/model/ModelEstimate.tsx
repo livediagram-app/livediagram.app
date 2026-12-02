@@ -78,7 +78,7 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
         type="button"
         data-model-optimise=""
         onClick={() => optimise(view, prefs, money.format.bind(money))}
-        className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 text-sm font-medium text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+        className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-700 text-sm font-medium text-white transition hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
       >
         {ModelGlyphs.optimise()}
         Optimise Model

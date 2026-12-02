@@ -1,7 +1,12 @@
 // The `pages` view (docs/specs/024-agents/pages-for-agents.md "Reading: the pages view"): an
 // Pages tab's pages in row order, each with its rectangle and the refs of what is on it, and the
 // layouts each kind on the tab offers. Kept to the budget like every view: whole lines in order, then what was left out.
-import { pageSummaries, type ModelPartSummary, type PagesView, type ViewDoor } from '@livedesign/api-schema';
+import {
+  pageSummaries,
+  type ModelPartSummary,
+  type PagesView,
+  type ViewDoor,
+} from '@livedesign/api-schema';
 import {
   elementIdsOnPage,
   pagesOf,

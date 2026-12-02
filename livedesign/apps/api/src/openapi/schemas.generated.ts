@@ -2401,6 +2401,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "pitches",
       "planning",
       "plans",
+      "printing",
       "processes",
       "product",
       "recreation",
@@ -5455,6 +5456,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "plate": {
         "$ref": "#/components/schemas/PlateId"
+      },
+      "surface": {
+        "$ref": "#/components/schemas/SurfaceId"
       }
     },
     "required": [
@@ -6197,6 +6201,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           },
           "plate": {
             "$ref": "#/components/schemas/PlateId"
+          },
+          "surface": {
+            "$ref": "#/components/schemas/SurfaceId"
           }
         },
         "required": [
@@ -6607,6 +6614,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "size": {
         "$ref": "#/components/schemas/PageSizeId"
       },
+      "surface": {
+        "$ref": "#/components/schemas/SurfaceId"
+      },
       "systemBars": {
         "type": "boolean"
       },
@@ -6865,6 +6875,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "size": {
               "$ref": "#/components/schemas/PageSizeId"
             },
+            "surface": {
+              "$ref": "#/components/schemas/SurfaceId"
+            },
             "systemBars": {
               "type": "boolean"
             },
@@ -6940,6 +6953,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "id": {
         "type": "string"
       },
+      "mesh": {
+        "type": "string"
+      },
       "name": {
         "type": "string"
       },
@@ -6994,7 +7010,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "torus",
       "tube",
       "text",
-      "outline"
+      "outline",
+      "mesh"
     ],
     "type": "string"
   },
@@ -9069,6 +9086,19 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "position"
     ],
     "type": "object"
+  },
+  "SurfaceId": {
+    "enum": [
+      "textured-pei",
+      "smooth-pei",
+      "cool",
+      "supertack",
+      "engineering",
+      "prusa-satin",
+      "prusa-smooth",
+      "prusa-textured"
+    ],
+    "type": "string"
   },
   "Tab": {
     "additionalProperties": false,

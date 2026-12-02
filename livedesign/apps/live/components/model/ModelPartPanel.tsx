@@ -4,7 +4,7 @@
 // change them by number. Name, Solid or Hole, Colour, Size, Position, Turn and the shape's own settings; a field the
 // parts differ in shows blank and a value typed sets each. Size and Position are the selection's, as one: typing
 // a width stretches the whole selection, typing X moves it. A Participant or a Viewer reads it.
-import { SettingsToggleRow } from '@liveworkspace/ui';
+import { isComposingKey, SettingsToggleRow } from '@liveworkspace/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ColourPicker } from '@/components/colour/ColourPicker';
 import { useDesignColours } from '@/hooks/ui/useDesignColours';
@@ -93,6 +93,8 @@ function NumberField({
           onChange={(e) => setText(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {
+            // A key that confirms an input method's word is the method's.
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') {
               commit();
               (e.target as HTMLInputElement).select();
@@ -105,7 +107,9 @@ function NumberField({
           }}
           className="h-8 w-full min-w-0 bg-transparent text-sm tabular-nums text-slate-900 outline-none disabled:text-slate-500 dark:text-slate-100"
         />
-        {unit ? <span className="pl-1 text-xs text-slate-400">{unit}</span> : null}
+        {unit ? (
+          <span className="pl-1 text-xs text-slate-500 dark:text-slate-400">{unit}</span>
+        ) : null}
       </span>
     </label>
   );
@@ -282,6 +286,7 @@ export function ModelPartPanel({
               key={`${words.id}:${words.text ?? ''}`}
               ref={textField}
               onKeyDown={(e) => {
+                if (isComposingKey(e)) return;
                 if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                 e.stopPropagation();
               }}
@@ -322,6 +327,7 @@ export function ModelPartPanel({
               key={`${one.id}:${one.name ?? ''}`}
               placeholder={SHAPE_NAMES[one.shape]}
               onKeyDown={(e) => {
+                if (isComposingKey(e)) return;
                 if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                 e.stopPropagation();
               }}

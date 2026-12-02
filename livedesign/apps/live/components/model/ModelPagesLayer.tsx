@@ -61,7 +61,7 @@ export function ModelPagesLayer({
                   className="absolute inset-0 h-full w-full"
                 />
               ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-400 dark:text-slate-500">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-500 dark:text-slate-400">
                   {ModelGlyphs.cube(96)}
                   <span className="text-3xl font-medium">
                     {model.failed ? 'The 3D view could not load' : partsLine(count)}

@@ -4,8 +4,6 @@
 // three.js only once a tab has a model page (runtime.ts).
 import {
   AmbientLight,
-  BufferAttribute,
-  BufferGeometry,
   CanvasTexture,
   Color,
   DirectionalLight,
@@ -27,10 +25,8 @@ import {
   Plane,
   PlaneGeometry,
   Raycaster,
-  RepeatWrapping,
   Scene,
   ShadowMaterial,
-  SRGBColorSpace,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -38,9 +34,11 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
-import { SURFACES, plateOf, surfaceOf, type Model, type Vec3 } from '@livedesign/model-engine';
+import { plateOf, type Model, type Vec3 } from '@livedesign/model-engine';
 import type { BuiltModel, BuiltUnit, ModelBuilder } from '@livedesign/model-engine/build';
 import type { CameraView, GizmoMode } from './model-ui';
+import { BRAND, drawPlate, plateKeyOf } from './scene-plate';
+import { stripeTexture, unitGeometry } from './scene-units';
 
 /** What the viewport asks of the editor. */
 export type SceneHost = {
@@ -64,181 +62,6 @@ export type SceneHost = {
 export type ScreenBox = { left: number; top: number; right: number; bottom: number };
 
 export type SceneLook = { dark: boolean };
-
-/** The plate's name and size, printed flat (docs/specs/032-model/model-pages.md "The viewport"): a quad in the plate's
- *  front-left corner, its letters about 1/36 of the plate's width high, or null where no 2D canvas draws text. */
-function plateLabel(
-  text: string,
-  plateWidth: number,
-  ink: string,
-  anisotropy: number,
-): Mesh<PlaneGeometry> | null {
-  const c = document.createElement('canvas');
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
-  const px = 64;
-  const font = `600 ${px}px ui-sans-serif, system-ui, sans-serif`;
-  ctx.font = font;
-  c.width = Math.ceil(ctx.measureText(text).width) + 16;
-  c.height = Math.round(px * 1.4);
-  ctx.font = font;
-  ctx.fillStyle = ink;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, 8, c.height / 2);
-  const tex = new CanvasTexture(c);
-  // Sharp at a glancing angle, so the letters never shimmer as the camera moves.
-  tex.anisotropy = anisotropy;
-  const height = (plateWidth / 36) * 1.4;
-  const width = Math.min((height * c.width) / c.height, plateWidth - 8);
-  const mesh = new Mesh(
-    new PlaneGeometry(width, (width * c.height) / c.width),
-    new MeshBasicMaterial({
-      map: tex,
-      transparent: true,
-      depthWrite: false,
-      // Drawn just over the plate, its grid and the shadow layer, whatever the camera's distance.
-      polygonOffset: true,
-      polygonOffsetFactor: -4,
-      polygonOffsetUnits: -4,
-    }),
-  );
-  // Both it and the shadow layer are see-through: a fixed order keeps three.js from swapping them by distance as the
-  // camera moves (the flicker).
-  mesh.renderOrder = 2;
-  mesh.userData.label = true;
-  return mesh;
-}
-
-/** A colour's relative lightness, 0 to 1. */
-function luminance(hex: string): number {
-  const c = new Color(hex);
-  return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-}
-
-/** A textured sheet's speckle: fine light and dark dots, one tile every 20 mm, multiplied over the sheet's colour. */
-function grainTexture(width: number, depth: number): CanvasTexture | null {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.fillStyle = '#e6e6e6';
-  g.fillRect(0, 0, 128, 128);
-  // A fixed sequence, so the plate looks the same every time it is drawn.
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  for (let i = 0; i < 1400; i++) {
-    const v = Math.round(200 + rand() * 55);
-    g.fillStyle = `rgb(${v},${v},${v})`;
-    g.fillRect(rand() * 128, rand() * 128, 1.5, 1.5);
-  }
-  const tex = new CanvasTexture(c);
-  tex.wrapS = tex.wrapT = RepeatWrapping;
-  tex.repeat.set(width / 20, depth / 20);
-  tex.colorSpace = SRGBColorSpace;
-  return tex;
-}
-
-/** The plate's button, printed on the plate as its name is: a rounded square with a plate in it, lit when the pointer
- *  is over it. */
-function plateButtonTexture(ink: string, hover: boolean, anisotropy: number): CanvasTexture | null {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.beginPath();
-  g.roundRect(6, 6, 116, 116, 26);
-  g.fillStyle = hover ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.78)';
-  g.fill();
-  g.lineWidth = 6;
-  g.strokeStyle = hover ? '#6366f1' : ink;
-  g.stroke();
-  // A plate seen at an angle, as the tools' plate glyph draws it.
-  g.strokeStyle = hover ? '#6366f1' : '#475569';
-  g.lineWidth = 8;
-  g.lineJoin = 'round';
-  g.lineCap = 'round';
-  g.beginPath();
-  g.moveTo(26, 70);
-  g.lineTo(54, 56);
-  g.lineTo(102, 70);
-  g.lineTo(74, 86);
-  g.closePath();
-  g.moveTo(26, 70);
-  g.lineTo(26, 78);
-  g.lineTo(74, 94);
-  g.lineTo(102, 78);
-  g.lineTo(102, 70);
-  g.stroke();
-  const tex = new CanvasTexture(c);
-  tex.anisotropy = anisotropy;
-  tex.colorSpace = SRGBColorSpace;
-  return tex;
-}
-
-const BRAND = 0x6366f1;
-const STRIPE_MM = 3;
-
-// A hole's look: a diagonal stripe, see-through.
-let stripes: CanvasTexture | null = null;
-function stripeTexture(): CanvasTexture {
-  if (stripes) return stripes;
-  const c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#e2e8f0';
-  g.fillRect(0, 0, 32, 32);
-  g.strokeStyle = '#94a3b8';
-  g.lineWidth = 5;
-  for (const o of [-32, 0, 32]) {
-    g.beginPath();
-    g.moveTo(o, 32);
-    g.lineTo(o + 32, 0);
-    g.stroke();
-  }
-  stripes = new CanvasTexture(c);
-  stripes.wrapS = stripes.wrapT = RepeatWrapping;
-  stripes.colorSpace = SRGBColorSpace;
-  return stripes;
-}
-
-/** The unit's mesh, its triangles sorted by part so each part draws in its own colour; `faceParts` maps each sorted
- *  triangle back to its part id (for picking). */
-function unitGeometry(u: BuiltUnit): { geometry: BufferGeometry; order: string[] } | null {
-  const m = u.mesh;
-  if (!m || m.indices.length === 0) return null;
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(m.positions, 3));
-  g.setAttribute('normal', new BufferAttribute(m.normals, 3));
-  const tris = m.triPart.length;
-  const byPart: number[][] = m.parts.map(() => []);
-  for (let t = 0; t < tris; t++) byPart[m.triPart[t]!]!.push(t);
-  const index = new Uint32Array(m.indices.length);
-  let o = 0;
-  const order: string[] = [];
-  byPart.forEach((list, pi) => {
-    if (!list.length) return;
-    g.addGroup(o, list.length * 3, order.length);
-    order.push(m.parts[pi]!);
-    for (const t of list) {
-      index[o++] = m.indices[t * 3]!;
-      index[o++] = m.indices[t * 3 + 1]!;
-      index[o++] = m.indices[t * 3 + 2]!;
-    }
-  });
-  g.setIndex(new BufferAttribute(index, 1));
-  if (u.hole) {
-    // Stripes run across the surface whichever way it faces: u from x + y, v from z.
-    const uv = new Float32Array((m.positions.length / 3) * 2);
-    for (let i = 0, j = 0; i < m.positions.length; i += 3, j += 2) {
-      uv[j] = (m.positions[i]! + m.positions[i + 1]!) / (STRIPE_MM * 2);
-      uv[j + 1] = m.positions[i + 2]! / (STRIPE_MM * 2);
-    }
-    g.setAttribute('uv', new BufferAttribute(uv, 2));
-  }
-  g.computeBoundingSphere();
-  g.computeBoundingBox();
-  return { geometry: g, order };
-}
 
 type UnitView = {
   unit: BuiltUnit;
@@ -713,143 +536,23 @@ export class ModelScene {
   };
 
   private drawPlate(): void {
-    const p = plateOf(this.model);
-    const surface = SURFACES[surfaceOf(this.model)];
-    const key = `${p.label}:${p.width}x${p.depth}:${surface.label}:${this.dark}`;
+    const key = plateKeyOf(this.model, this.dark);
     if (key === this.plateKey) return;
     this.plateKey = key;
-    for (const c of [...this.plate.children]) {
-      this.plate.remove(c);
-      if (c instanceof Mesh || c instanceof LineSegments) (c.geometry as BufferGeometry).dispose();
-      if (c === this.plateButton) this.plateButton.material.dispose();
-      else if (c instanceof Mesh && (c.userData.label || c.userData.sheet)) {
-        const m = c.material as MeshBasicMaterial;
-        m.map?.dispose();
-        m.dispose();
-      }
-    }
-    const w = p.width / 2;
-    const d = p.depth / 2;
-    // The sheet in its surface's own colour, whatever the theme: a textured one speckled, a smooth one a little glossy.
-    const light = luminance(surface.colour) > 0.45;
-    const plateMesh = new Mesh(
-      new PlaneGeometry(p.width, p.depth),
-      new MeshStandardMaterial({
-        color: surface.colour,
-        roughness: surface.grain ? 1 : 0.55,
-        map: surface.grain ? grainTexture(p.width, p.depth) : null,
-      }),
-    );
-    plateMesh.userData.sheet = true;
-    plateMesh.receiveShadow = true;
-    this.plate.add(plateMesh);
-    const line = (step: number) => {
-      const pts: number[] = [];
-      for (let x = Math.ceil(-w / step) * step; x <= w + 1e-6; x += step)
-        pts.push(x, -d, 0.01, x, d, 0.01);
-      for (let y = Math.ceil(-d / step) * step; y <= d + 1e-6; y += step)
-        pts.push(-w, y, 0.01, w, y, 0.01);
-      const g = new BufferGeometry();
-      g.setAttribute('position', new BufferAttribute(new Float32Array(pts), 3));
-      return g;
-    };
-    // The grid a shade off the sheet: darker on a light sheet, lighter on a dark one.
-    const toward = light ? 0x000000 : 0xffffff;
-    const fine = new Color(surface.colour).lerp(new Color(toward), 0.12);
-    const strong = new Color(surface.colour).lerp(new Color(toward), 0.25);
-    this.plate.add(new LineSegments(line(10), new LineBasicMaterial({ color: fine })));
-    this.plate.add(new LineSegments(line(50), new LineBasicMaterial({ color: strong })));
-    const edge = new BufferGeometry();
-    edge.setAttribute(
-      'position',
-      new BufferAttribute(
-        new Float32Array([
-          -w,
-          -d,
-          0.02,
-          w,
-          -d,
-          0.02,
-          w,
-          -d,
-          0.02,
-          w,
-          d,
-          0.02,
-          w,
-          d,
-          0.02,
-          -w,
-          d,
-          0.02,
-          -w,
-          d,
-          0.02,
-          -w,
-          -d,
-          0.02,
-        ]),
-        3,
-      ),
-    );
-    this.plate.add(
-      new LineSegments(edge, new LineBasicMaterial({ color: this.dark ? 0x64748b : 0x94a3b8 })),
-    );
-    // The front edge marked, so which way is front is never in doubt.
-    const front = new Mesh(
-      new PlaneGeometry(Math.min(40, p.width / 4), 3),
-      new MeshStandardMaterial({ color: BRAND }),
-    );
-    front.position.set(0, -d - 3, 0);
-    this.plate.add(front);
-    const label = plateLabel(
-      `${p.label} · ${surface.label} · ${p.width} x ${p.depth} mm`,
-      p.width,
-      new Color(surface.colour).lerp(new Color(toward), 0.45).getStyle(),
-      this.renderer.capabilities.getMaxAnisotropy(),
-    );
-    // A square before the words holds the plate's button (ModelPlateButton), the label's height across.
-    const slot = (p.width / 36) * 1.4;
-    this.plateSlot.set(-w + 4 + slot / 2, -d + 4 + slot / 2, 0);
-    // The button in the square: printed on the plate as the name is, so it lies with it whatever the camera does.
     this.plateButtonLooks?.forEach((t) => t.dispose());
-    this.plateButtonLooks = null;
-    this.plateButton = null;
-    const aniso = this.renderer.capabilities.getMaxAnisotropy();
-    const rest = plateButtonTexture(this.dark ? '#94a3b8' : '#cbd5e1', false, aniso);
-    const lit = plateButtonTexture('#6366f1', true, aniso);
-    if (rest && lit) {
-      const button = new Mesh(
-        new PlaneGeometry(slot, slot),
-        new MeshBasicMaterial({
-          map: rest,
-          transparent: true,
-          depthWrite: false,
-          polygonOffset: true,
-          polygonOffsetFactor: -4,
-          polygonOffsetUnits: -4,
-        }),
-      );
-      button.renderOrder = 2;
-      button.position.copy(this.plateSlot).setZ(0.05);
-      button.visible = this.host.canEdit();
-      this.plateButton = button;
-      this.plateButtonLooks = [rest, lit];
-      this.plate.add(button);
-    }
-    if (label) {
-      const { width: lw, height: lh } = label.geometry.parameters;
-      label.position.set(-w + 4 + slot + 2 + lw / 2, -d + 4 + lh / 2, 0.05);
-      this.plate.add(label);
-    }
-    this.shadowPlane.scale.set(p.width * 3, p.depth * 3, 1);
-    const cam = this.sun.shadow.camera;
-    const r = Math.max(p.width, p.depth);
-    cam.left = cam.bottom = -r;
-    cam.right = cam.top = r;
-    cam.near = 1;
-    cam.far = 2000;
-    cam.updateProjectionMatrix();
+    const made = drawPlate({
+      model: this.model,
+      dark: this.dark,
+      plate: this.plate,
+      slot: this.plateSlot,
+      renderer: this.renderer,
+      canEdit: this.host.canEdit(),
+      shadowPlane: this.shadowPlane,
+      sun: this.sun,
+      oldButton: this.plateButton,
+    });
+    this.plateButton = made.button;
+    this.plateButtonLooks = made.looks;
   }
 
   /** Moves the camera to a view (Fit: around the selection, else the whole model). */
@@ -1060,38 +763,5 @@ export class ModelScene {
   }
 }
 
-/** A still of a model from the Home view, `width` x `height` px (a page's preview, a page image). Its own WebGL
- *  canvas, released after. */
+/** Where the camera stands and what it looks at. */
 export type CameraPose = { position: [number, number, number]; target: [number, number, number] };
-
-export function renderStill(
-  model: Model,
-  builder: ModelBuilder,
-  width: number,
-  height: number,
-  look: SceneLook,
-): string | null {
-  const canvas = document.createElement('canvas');
-  const input = document.createElement('div');
-  let scene: ModelScene | null = null;
-  try {
-    scene = new ModelScene(canvas, input, {
-      canEdit: () => false,
-      snap: () => 1,
-      pick: () => {},
-      moved: () => {},
-      turned: () => {},
-      sized: () => {},
-    });
-    scene.setLook(look);
-    scene.setSize(width, height, 1);
-    scene.setModel(model, builder);
-    scene.view('home', false);
-    return scene.snapshot();
-  } catch {
-    return null;
-  } finally {
-    scene?.dispose();
-    scene?.renderer.forceContextLoss();
-  }
-}

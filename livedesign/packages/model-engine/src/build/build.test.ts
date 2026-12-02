@@ -1,3 +1,4 @@
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadKernel, ModelBuilder, shapeSolid, type Kernel } from './index';
 import { PART_SHAPES, type Model, type Part } from '../model';
@@ -141,11 +142,9 @@ describe('ModelBuilder', () => {
         }),
       );
     const b = new ModelBuilder(k);
-    const t = performance.now();
-    b.build({ parts });
-    const ms = performance.now() - t;
+    const ms = cpuMsOf(() => void b.build({ parts }));
     b.dispose();
-    expect(ms).toBeLessThan(2000);
+    expect(ms).toBeLessThan(cpuBudgetMs(2000));
     console.info('[model-engine] 50-part group build', Math.round(ms), 'ms');
   });
 });
