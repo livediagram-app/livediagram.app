@@ -1,17 +1,20 @@
 'use client';
 
 // A team's page in the Explorer (liveworkspace/docs/specs/004-index/one-explorer.md "A team's page"): the header (the
-// team's badge, name, plan, who is in it, the members' discs that open People, Copy Link, Invite People and its menu), the tabs (Library, the default, People,
-// Usage with Pro on, and for its admins Audit Log), and the open tab. On a phone the menu also holds Help, which leaves the
-// Library's one-row toolbar there (Work Tracker 1516). The People tab is drawn here; the Library and the Audit Log come in from
-// the caller, which owns the list and loads the log's code only when it is opened.
+// team's badge, name, plan, who is in it, the members' discs that open People, Copy Link, Invite People and its menu), the
+// space's tabs (one-explorer.md "A space's tabs": Files, the default, Assets, Trash, then People, Usage with Pro on, and for
+// its admins Audit Log), and the open tab. On a phone the menu also holds Help, which leaves the Files tab's one-row toolbar
+// there (Work Tracker 1516). The People tab is drawn here; Files, Assets, Trash and the Audit Log come in from the caller,
+// which owns the lists and loads the log's code only when it is opened.
 
 import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { SpaceTabs } from '../../explorer/space-tabs/SpaceTabs';
+import type { SpaceTab } from '../../explorer/space-tabs/space';
 import { HoverCard, PictureDisc } from '@liveworkspace/ui';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import type { TeamDetails, TeamMember } from '../../data/teams';
-import { DEFAULT_TEAM_TAB, TEAM_TABS, type TeamTab } from '../../views';
+import { DEFAULT_TEAM_TAB } from '../../views';
 import { FOCUS_RING, MUTED, READABLE } from '../../ui/classes';
 import { HelpMarkIcon, LinkIcon, PencilIcon, PlusIcon, TrashIcon } from '../../ui/icons';
 import { useIsPhone } from '../../explorer/useViewMode';
@@ -43,27 +46,31 @@ export function TeamView({
   tab,
   onTab,
   onGone,
-  libraryCount,
-  library,
+  filesCount,
+  assets,
+  content,
   audit,
 }: {
   details: TeamDetails;
   reload: () => void;
   viewerId?: string | null;
   helpHref?: string;
-  tab: TeamTab;
-  onTab: (tab: TeamTab) => void;
+  tab: SpaceTab;
+  onTab: (tab: SpaceTab) => void;
   onGone: () => void;
-  libraryCount: number | null;
-  library: ReactNode;
+  filesCount: number | null;
+  /** Whether the team has an Assets tab: the host keeps one of its kinds. */
+  assets: boolean;
+  /** The open tab when it is the caller's: Files, Assets or Trash. */
+  content: ReactNode;
   audit: ReactNode;
 }) {
   const actions = useTeamActions({ details, reload, viewerId, onGone });
   const composer = useRef<InviteComposerHandle>(null);
-  // A Member who follows an Audit Log link lands on the Library, as with no tab named: the log is the admins' alone.
-  // Usage only while the service has the team (Pro on, answered): a link to it lands on the Library until then.
+  // A Member who follows an Audit Log link lands on Files, as with no tab named: the log is the admins' alone.
+  // Usage only while the service has the team (Pro on, answered): a link to it lands on Files until then.
   const usage = useTeamSubscription(details.team.id) !== null;
-  const shown: TeamTab =
+  const shown: SpaceTab =
     (tab === 'audit' && !actions.admin) || (tab === 'usage' && !usage) ? DEFAULT_TEAM_TAB : tab;
   const invite = () => {
     if (shown !== 'people') onTab('people');
@@ -81,15 +88,22 @@ export function TeamView({
         }}
         helpHref={helpHref}
       />
-      <TeamTabs
-        tab={shown}
+      <SpaceTabs
+        space={{ team: details.team.id }}
+        label={details.team.name}
+        tabs={[
+          'files',
+          ...(assets ? (['assets'] as const) : []),
+          'trash',
+          'people',
+          ...(usage ? (['usage'] as const) : []),
+          ...(actions.admin ? (['audit'] as const) : []),
+        ]}
+        current={shown}
+        counts={{ files: filesCount, people: details.members.length }}
         onTab={onTab}
-        admin={actions.admin}
-        usage={usage}
-        people={details.members.length}
-        libraryCount={libraryCount}
       />
-      <div role="tabpanel" aria-labelledby={`team-tab-${shown}`} id={`team-panel-${shown}`}>
+      <div role="tabpanel" aria-labelledby={`space-tab-${shown}`} id={`space-panel-${shown}`}>
         {shown === 'people' ? (
           <PeopleTab
             details={details}
@@ -98,12 +112,12 @@ export function TeamView({
             helpHref={helpHref}
             composer={composer}
           />
-        ) : shown === 'library' ? (
-          library
         ) : shown === 'usage' ? (
           <TeamUsage teamId={details.team.id} />
-        ) : (
+        ) : shown === 'audit' ? (
           audit
+        ) : (
+          content
         )}
       </div>
       {actions.dialogs}
@@ -285,93 +299,6 @@ function AvatarStack({
         ) : null}
       </button>
     </HoverCard>
-  );
-}
-
-// ---------- Tabs ----------
-
-const TAB_LABELS: Record<TeamTab, string> = {
-  people: 'People',
-  library: 'Library',
-  usage: 'Usage',
-  audit: 'Audit Log',
-};
-
-function TeamTabs({
-  tab,
-  onTab,
-  admin,
-  usage,
-  people,
-  libraryCount,
-}: {
-  tab: TeamTab;
-  onTab: (tab: TeamTab) => void;
-  admin: boolean;
-  /** Whether the Usage tab shows (Pro on, and the service has the team). */
-  usage: boolean;
-  people: number;
-  libraryCount: number | null;
-}) {
-  // Library, People, Usage (with Pro on), then (admins) Audit Log: the order of TEAM_TABS.
-  const tabs: TeamTab[] = TEAM_TABS.filter(
-    (t) => (t !== 'audit' || admin) && (t !== 'usage' || usage),
-  );
-  const counts: Partial<Record<TeamTab, number | null>> = { people, library: libraryCount };
-  const refs = useRef<Partial<Record<TeamTab, HTMLButtonElement | null>>>({});
-  // Arrow keys move between the tabs (the WAI-ARIA tabs pattern, activating as they move).
-  const step = (from: TeamTab, by: number) => {
-    const next = tabs[(tabs.indexOf(from) + by + tabs.length) % tabs.length]!;
-    onTab(next);
-    refs.current[next]?.focus();
-  };
-  return (
-    <div
-      role="tablist"
-      aria-label="Team"
-      className="-mx-1 flex gap-1 overflow-x-auto border-b border-slate-200 px-1 [scrollbar-width:none] dark:border-slate-700"
-    >
-      {tabs.map((t) => {
-        const on = t === tab;
-        const count = counts[t];
-        return (
-          <button
-            key={t}
-            ref={(el) => void (refs.current[t] = el)}
-            type="button"
-            role="tab"
-            id={`team-tab-${t}`}
-            aria-selected={on}
-            aria-controls={`team-panel-${t}`}
-            tabIndex={on ? 0 : -1}
-            data-team-tab={t}
-            onClick={() => onTab(t)}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') step(t, 1);
-              else if (e.key === 'ArrowLeft') step(t, -1);
-            }}
-            className={`-mb-px inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 ${
-              on
-                ? 'border-brand-600 text-slate-900 dark:border-brand-400 dark:text-white'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
-            }`}
-          >
-            {TAB_LABELS[t]}
-            {typeof count === 'number' ? (
-              <span
-                className={`rounded-full px-1.5 py-px text-[11px] tabular-nums ${
-                  on
-                    ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
-                }`}
-              >
-                <span className="text-optical-line">{count.toLocaleString()}</span>
-              </span>
-            ) : null}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 
