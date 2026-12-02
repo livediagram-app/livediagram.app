@@ -17,6 +17,7 @@ import {
 import { PADDING_PX } from '@liveworkspace/model-core/basics';
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
 import { drawsStandardLabel, labelRoom } from './svg-render-describe';
+import { fitC4CardBody } from './c4-look';
 import type { BoxedElement, Element } from './index';
 
 // The estimate (0.55 em a character) runs a little narrow of a real face's capitals and bold: a word is given this
@@ -148,6 +149,9 @@ function heightened(el: BoxedElement): number {
     if (by === 0) break;
     height += by;
   }
+  // A card's body wraps under its title and meta line, in the room cardLayout leaves it: grown as a C4 card's is, so a
+  // recipe card's "25 min · 4.6 ★" is not cut at its foot (run b08).
+  if (el.type === 'shape' && el.shape === 'card') height = fitC4CardBody({ ...el, height }).height;
   return height;
 }
 
@@ -188,13 +192,13 @@ function relax(
     now.set(id, { ...now.get(id)!, ...patch } as Box);
   for (let round = 0; round < 4; round++) {
     let changed = false;
+    // Never empty: relax runs only once a box has grown, and again only after a round changed one.
     const pushers = sorted.filter((b) => moved(b.id));
-    if (pushers.length === 0) return;
     for (const o of sorted) {
       let need = now.get(o.id)![pos];
       for (const g of pushers) {
+        // Past g's far edge, so neither holds the other.
         if (g.id === o.id || o[pos] < end(g) - 0.5 || !axis.level(o, g)) continue;
-        if (holds(g, o) || holds(o, g)) continue;
         need = Math.max(need, end(now.get(g.id)!) + o[pos] - end(g));
       }
       const by = need - now.get(o.id)![pos];

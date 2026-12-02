@@ -1,0 +1,179 @@
+[
+  { "id": "phone", "type": "shape", "shape": "phone", "x": 0, "y": 0, "width": 390, "height": 800 },
+  {
+    "id": "greet",
+    "type": "text",
+    "x": 20,
+    "y": 48,
+    "width": 350,
+    "height": 30,
+    "label": "Good evening, Chef",
+    "textAlignX": "left",
+    "textSize": "lg",
+    "textBold": true
+  },
+  {
+    "id": "search",
+    "type": "shape",
+    "shape": "stadium",
+    "x": 20,
+    "y": 88,
+    "width": 350,
+    "height": 44,
+    "label": "Search recipes, ingredients\u2026",
+    "strokeStyle": "dashed"
+  },
+  {
+    "id": "c1",
+    "type": "shape",
+    "shape": "stadium",
+    "x": 20,
+    "y": 148,
+    "width": 80,
+    "height": 36,
+    "label": "Breakfast",
+    "textSize": "sm"
+  },
+  {
+    "id": "c2",
+    "type": "shape",
+    "shape": "stadium",
+    "x": 108,
+    "y": 148,
+    "width": 80,
+    "height": 36,
+    "label": "Lunch",
+    "textSize": "sm"
+  },
+  {
+    "id": "c3",
+    "type": "shape",
+    "shape": "stadium",
+    "x": 196,
+    "y": 148,
+    "width": 80,
+    "height": 36,
+    "label": "Dinner",
+    "textSize": "sm"
+  },
+  {
+    "id": "c4",
+    "type": "shape",
+    "shape": "stadium",
+    "x": 284,
+    "y": 148,
+    "width": 86,
+    "height": 36,
+    "label": "Dessert",
+    "textSize": "sm"
+  },
+  {
+    "id": "feat",
+    "type": "shape",
+    "shape": "card",
+    "x": 20,
+    "y": 202,
+    "width": 350,
+    "height": 170,
+    "pageTitle": "Lemon Herb Salmon",
+    "pageSubtitle": "Featured recipe",
+    "label": "30 min \u00b7 Easy \u00b7 4.8 \u2605",
+    "tags": ["Dinner", "Healthy"]
+  },
+  {
+    "id": "recentTitle",
+    "type": "text",
+    "x": 20,
+    "y": 384,
+    "width": 350,
+    "height": 26,
+    "label": "Recent recipes",
+    "textAlignX": "left",
+    "textBold": true
+  },
+  {
+    "id": "r1",
+    "type": "shape",
+    "shape": "card",
+    "x": 20,
+    "y": 414,
+    "width": 350,
+    "height": 62,
+    "pageTitle": "Creamy Mushroom Pasta",
+    "label": "25 min \u00b7 4.6 \u2605"
+  },
+  {
+    "id": "r2",
+    "type": "shape",
+    "shape": "card",
+    "x": 20,
+    "y": 484,
+    "width": 350,
+    "height": 62,
+    "pageTitle": "Blueberry Pancakes",
+    "label": "20 min \u00b7 4.9 \u2605"
+  },
+  {
+    "id": "r3",
+    "type": "shape",
+    "shape": "card",
+    "x": 20,
+    "y": 554,
+    "width": 350,
+    "height": 62,
+    "pageTitle": "Chickpea Curry",
+    "label": "35 min \u00b7 4.7 \u2605"
+  },
+  {
+    "id": "r4",
+    "type": "shape",
+    "shape": "card",
+    "x": 20,
+    "y": 624,
+    "width": 350,
+    "height": 62,
+    "pageTitle": "Chocolate Lava Cake",
+    "label": "40 min \u00b7 4.9 \u2605"
+  },
+  {
+    "id": "t1",
+    "type": "shape",
+    "shape": "square",
+    "x": 20,
+    "y": 710,
+    "width": 85,
+    "height": 56,
+    "label": "Home",
+    "textBold": true
+  },
+  {
+    "id": "t2",
+    "type": "shape",
+    "shape": "square",
+    "x": 107,
+    "y": 710,
+    "width": 85,
+    "height": 56,
+    "label": "Search"
+  },
+  {
+    "id": "t3",
+    "type": "shape",
+    "shape": "square",
+    "x": 194,
+    "y": 710,
+    "width": 85,
+    "height": 56,
+    "label": "Saved"
+  },
+  {
+    "id": "t4",
+    "type": "shape",
+    "shape": "square",
+    "x": 281,
+    "y": 710,
+    "width": 89,
+    "height": 56,
+    "label": "Profile"
+  }
+]

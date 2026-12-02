@@ -10,9 +10,6 @@ import {
   buildTab,
   contentOrigin,
   isValidTab,
-  normaliseElements,
-  withNewButtonModes,
-  type Element,
   type Slide,
   type Tab,
 } from '@livediagram/document';
@@ -49,6 +46,7 @@ import {
 } from './tool-helpers';
 import { lintLineOf, lintReportsOf, lintTextOf } from './lint-summary';
 import { carriedNote, carryGraphIcons, carryStyle } from './carry-style';
+import { createdElements } from './created-elements';
 import {
   builtLint,
   nextCallNotes,
@@ -284,7 +282,7 @@ export function registerTools(server: McpServer, env: Env): void {
         if (valueIssue) return errorResult(`Tab "${t.name}": ${valueIssue}`);
         const ended = resolveArrowEnds(drawn.elements, idsOf(drawn.elements));
         if ('error' in ended) return errorResult(`Tab "${t.name}": ${ended.error}`);
-        const finished = withNewButtonModes(normaliseElements(ended.elements) as Element[]);
+        const finished = createdElements(ended.elements);
         const candidate: unknown = { id: tabId, name: t.name, elements: finished };
         // What is wrong, named, before the general shape of an element.
         const shapeIssue = t.elements ? tabElementsIssue(finished) : null;

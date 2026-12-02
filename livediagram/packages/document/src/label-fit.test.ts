@@ -9,6 +9,7 @@ import {
   wordShortfall,
 } from './label-fit';
 import { layoutGraph } from './graph-input';
+import aws from '../../edit-operations/src/fixtures/aws-hand-placed.json';
 import type { BoxedElement, Element } from './index';
 
 // docs/specs/015-api/mcp-server.md §4.7 "Labels are kept whole": words and headings never cut.
@@ -133,5 +134,69 @@ describe('label fit', () => {
     const els = Array.from({ length: 60 }, (_, i) => sq(`n${i}`, i * 140, 'Infrastructure', 60));
     const ms = cpuMsOf(() => widenToLabels(els));
     expect(ms).toBeLessThan(cpuBudgetMs(300));
+  });
+
+  // Each kind of box the measures pass over, read the way it draws.
+  it('reads every kind of label the way it draws', () => {
+    const shape = (extra: Record<string, unknown>) =>
+      ({ ...sq('x', 0, 'Infrastructure', 60), ...extra }) as BoxedElement;
+    // No label, a scaled one and a rich one are left to their own drawers.
+    expect(wordShortfall(shape({ label: 7 })).by).toBe(0);
+    expect(linesShortfall(shape({ richText: [{ text: 'Infrastructure' }] }))).toBe(0);
+    // An icon above the label takes no width from it; one beside it does.
+    const above = wordShortfall(shape({ iconId: 'globe', iconPosition: 'above' })).by;
+    expect(wordShortfall(shape({ iconId: 'globe', iconPosition: 'left' })).by).toBeGreaterThan(
+      above,
+    );
+    // A frame's heading at a px size, blank or scaled; a boundary drawn inset has no tab.
+    expect(frameHeadingWidth('Data tier', 20)).toBeGreaterThan(
+      frameHeadingWidth('Data tier', 'sm'),
+    );
+    const frame = {
+      ...shape({}),
+      shape: 'frame',
+      label: 'Private app subnets (AZ a, AZ b)',
+    } as BoxedElement;
+    expect(headingShortfall({ ...frame, label: ' ' })).toBe(0);
+    expect(headingShortfall({ ...frame, textSize: 'scale' })).toBe(0);
+    const inset = { ...frame, shape: 'boundary', boundaryStyle: 'inset' } as BoxedElement;
+    expect(headingShortfall(inset)).toBe(0);
+  });
+
+  it('grows a card to its body, a box in a band, and settles a second pass', () => {
+    const card = {
+      id: 'c',
+      type: 'shape',
+      shape: 'card',
+      x: 0,
+      y: 0,
+      width: 350,
+      height: 62,
+      textSize: 'sm',
+      pageTitle: 'Creamy Mushroom Pasta',
+      label: '25 min · 4.6 ★',
+    } as Element;
+    expect(at(widenToLabels([card]), 'c').height).toBeGreaterThan(62);
+    // A narrow box in a band, its word and its lines both short: the band grows across and down, and the box beside
+    // the band moves both ways.
+    const band = { ...sq('band', 0, '', 200), y: 0, height: 100 } as Element;
+    const inner = { ...note('n', 10, 10), width: 90 } as Element;
+    const beside = sq('r', 220, 'R');
+    const out = widenToLabels([band, inner, beside]);
+    expect(at(out, 'band').width).toBeGreaterThan(200);
+    expect(at(out, 'r').x).toBeGreaterThan(220);
+  });
+
+  // Run 13's hand-placed AWS tab: "Application Load Balancer" grows down for its lines, its taller icon takes word
+  // room, and a second pass widens it again.
+  it('settles a box whose growing down took its word room', () => {
+    const out = widenToLabels(aws as Element[]);
+    for (const e of out) if ('width' in e) expect(wordShortfall(e).by, e.id).toBe(0);
+    const icon = {
+      ...sq('i', 0, 'Infrastructure', 60),
+      iconId: 'globe',
+      textSize: undefined,
+    } as BoxedElement;
+    expect(wordShortfall(icon).by).toBeGreaterThan(0);
   });
 });

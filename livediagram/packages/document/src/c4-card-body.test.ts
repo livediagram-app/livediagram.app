@@ -7,7 +7,7 @@ import {
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
 import containers from './fixtures/c4-containers-run18.json';
 import context from './fixtures/c4-context-run18.json';
-import { fitC4CardBody } from './c4-look';
+import { fitC4Card, fitC4CardBody } from './c4-look';
 import { layoutGraph, type GraphInput } from './graph-input';
 import type { Element } from './index';
 
@@ -55,5 +55,26 @@ describe('a C4 card wide enough for its name', () => {
       expect(need, c.id).toBeLessThanOrEqual(l.title!.width);
       expect(holds(c), c.id).toBe(true);
     }
+  });
+});
+
+describe('fitting a C4 card leaves what it cannot measure', () => {
+  const card = {
+    id: 'k',
+    type: 'shape',
+    shape: 'card',
+    x: 0,
+    y: 0,
+    width: 280,
+    height: 100,
+    textSize: 'sm',
+  } as unknown as Card;
+  it('a card with no description or no name, and a box that is not a card', () => {
+    expect(fitC4CardBody(card)).toBe(card);
+    expect(fitC4CardBody({ ...card, shape: 'square', label: 'x' } as unknown as Card).height).toBe(
+      100,
+    );
+    const unnamed = { ...card, label: 'Short.' } as Card;
+    expect(fitC4Card(unnamed).width).toBe(280);
   });
 });

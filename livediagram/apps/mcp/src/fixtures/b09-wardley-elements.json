@@ -1,0 +1,303 @@
+[
+  {
+    "id": "title",
+    "type": "text",
+    "x": 100,
+    "y": 20,
+    "width": 700,
+    "height": 40,
+    "label": "Wardley Map: Small Online Bookshop",
+    "textAlignX": "left",
+    "textSize": "lg",
+    "textBold": true
+  },
+  {
+    "id": "d1",
+    "type": "arrow",
+    "from": { "kind": "free", "x": 350, "y": 90 },
+    "to": { "kind": "free", "x": 350, "y": 690 },
+    "arrowEnds": "none",
+    "strokeStyle": "dashed"
+  },
+  {
+    "id": "d2",
+    "type": "arrow",
+    "from": { "kind": "free", "x": 600, "y": 90 },
+    "to": { "kind": "free", "x": 600, "y": 690 },
+    "arrowEnds": "none",
+    "strokeStyle": "dashed"
+  },
+  {
+    "id": "d3",
+    "type": "arrow",
+    "from": { "kind": "free", "x": 850, "y": 90 },
+    "to": { "kind": "free", "x": 850, "y": 690 },
+    "arrowEnds": "none",
+    "strokeStyle": "dashed"
+  },
+  {
+    "id": "ev1",
+    "type": "text",
+    "x": 100,
+    "y": 700,
+    "width": 250,
+    "height": 30,
+    "label": "Genesis"
+  },
+  {
+    "id": "ev2",
+    "type": "text",
+    "x": 350,
+    "y": 700,
+    "width": 250,
+    "height": 30,
+    "label": "Custom-built"
+  },
+  {
+    "id": "ev3",
+    "type": "text",
+    "x": 600,
+    "y": 700,
+    "width": 250,
+    "height": 30,
+    "label": "Product (+ rental)"
+  },
+  {
+    "id": "ev4",
+    "type": "text",
+    "x": 850,
+    "y": 700,
+    "width": 250,
+    "height": 30,
+    "label": "Commodity (+ utility)"
+  },
+  {
+    "id": "evo",
+    "type": "text",
+    "x": 100,
+    "y": 735,
+    "width": 1000,
+    "height": 30,
+    "label": "Evolution \u2192",
+    "textItalic": true
+  },
+  {
+    "id": "vis1",
+    "type": "text",
+    "x": 0,
+    "y": 100,
+    "width": 100,
+    "height": 50,
+    "label": "Visible \u2191",
+    "textItalic": true
+  },
+  {
+    "id": "vis2",
+    "type": "text",
+    "x": 0,
+    "y": 640,
+    "width": 100,
+    "height": 50,
+    "label": "Invisible \u2193",
+    "textItalic": true
+  },
+  {
+    "id": "reader",
+    "type": "shape",
+    "shape": "actor",
+    "x": 640,
+    "y": 100,
+    "width": 120,
+    "height": 60,
+    "label": "Book reader"
+  },
+  {
+    "id": "need",
+    "type": "shape",
+    "shape": "stadium",
+    "x": 570,
+    "y": 190,
+    "width": 160,
+    "height": 44,
+    "label": "Find & buy books"
+  },
+  {
+    "id": "comm",
+    "type": "shape",
+    "shape": "square",
+    "x": 185,
+    "y": 188,
+    "width": 150,
+    "height": 44,
+    "label": "Reader community"
+  },
+  {
+    "id": "recs",
+    "type": "shape",
+    "shape": "square",
+    "x": 295,
+    "y": 268,
+    "width": 150,
+    "height": 44,
+    "label": "Recommendations"
+  },
+  {
+    "id": "store",
+    "type": "shape",
+    "shape": "square",
+    "x": 525,
+    "y": 268,
+    "width": 150,
+    "height": 44,
+    "label": "Web storefront"
+  },
+  {
+    "id": "cat",
+    "type": "shape",
+    "shape": "square",
+    "x": 685,
+    "y": 348,
+    "width": 150,
+    "height": 44,
+    "label": "Book catalogue data"
+  },
+  {
+    "id": "pay",
+    "type": "shape",
+    "shape": "square",
+    "x": 875,
+    "y": 348,
+    "width": 150,
+    "height": 44,
+    "label": "Payments"
+  },
+  {
+    "id": "ful",
+    "type": "shape",
+    "shape": "square",
+    "x": 405,
+    "y": 428,
+    "width": 150,
+    "height": 44,
+    "label": "Order fulfilment"
+  },
+  {
+    "id": "inv",
+    "type": "shape",
+    "shape": "square",
+    "x": 545,
+    "y": 508,
+    "width": 150,
+    "height": 44,
+    "label": "Inventory system"
+  },
+  {
+    "id": "ship",
+    "type": "shape",
+    "shape": "square",
+    "x": 825,
+    "y": 508,
+    "width": 150,
+    "height": 44,
+    "label": "Courier shipping"
+  },
+  {
+    "id": "whole",
+    "type": "shape",
+    "shape": "square",
+    "x": 685,
+    "y": 588,
+    "width": 150,
+    "height": 44,
+    "label": "Wholesale supply"
+  },
+  {
+    "id": "host",
+    "type": "shape",
+    "shape": "square",
+    "x": 885,
+    "y": 618,
+    "width": 150,
+    "height": 44,
+    "label": "Cloud hosting"
+  },
+  {
+    "id": "a1",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "reader", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "need", "anchor": "n" }
+  },
+  {
+    "id": "a2",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "need", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "store", "anchor": "n" }
+  },
+  {
+    "id": "a3",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "need", "anchor": "sw" },
+    "to": { "kind": "pinned", "elementId": "recs", "anchor": "n" }
+  },
+  {
+    "id": "a4",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "comm", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "recs", "anchor": "nw" }
+  },
+  {
+    "id": "a5",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "store", "anchor": "se" },
+    "to": { "kind": "pinned", "elementId": "cat", "anchor": "n" }
+  },
+  {
+    "id": "a6",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "recs", "anchor": "se" },
+    "to": { "kind": "pinned", "elementId": "cat", "anchor": "w" }
+  },
+  {
+    "id": "a7",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "store", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "pay", "anchor": "n" }
+  },
+  {
+    "id": "a8",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "store", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "ful", "anchor": "n" }
+  },
+  {
+    "id": "a9",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "ful", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "inv", "anchor": "w" }
+  },
+  {
+    "id": "a10",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "ful", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "ship", "anchor": "n" }
+  },
+  {
+    "id": "a11",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "inv", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "whole", "anchor": "w" }
+  },
+  {
+    "id": "a12",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "pay", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "host", "anchor": "n" }
+  },
+  {
+    "id": "a13",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "ship", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "host", "anchor": "nw" },
+    "strokeStyle": "dotted"
+  }
+]

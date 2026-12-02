@@ -523,3 +523,4 @@ export {
   widenToLabels,
   wordShortfall,
 } from './label-fit';
+export { loopSelfEdges } from './graph-self-loops';
