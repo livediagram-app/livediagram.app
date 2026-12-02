@@ -87,10 +87,12 @@ That first visit costs one redirect, once per browser per app. Opening an item w
 for the index API. The page is built once, by liveworkspace.app, and shown at liveworkspace.app/explorer and
 at each app's own `/explorer` (see [The Explorer on each app's address](#the-explorer-on-each-apps-address)).
 The page wears the colours of the app the person came from, its header shows the
-liveworkspace logo and then that app's logo (which leads back), and a filter shows "this app's items" or
-"All Apps". Reached on liveworkspace.app from no app (its account menu's **Explorer**, say), it is in no app and
-shows every app's items, with no app filter (there is no app to narrow to, so no "liveplanner | All Apps" switch
-names one the person never chose), and a first run there greets the person to liveworkspace ("Welcome to
+liveworkspace logo and then that app's logo (which leads back), and the header's **scope toggle**, beside the account
+menu, shows "this app's items" or "All Apps" (Work Tracker 1571). It is the one place the scope changes: no pane,
+toolbar or Library page draws a switch of its own. Switching re-scopes every view in place, and the choice holds from
+page to page of the Explorer (site.md "Which app"). Reached on liveworkspace.app from no app (its account menu's
+**Explorer**, say), it is in no app and shows every app's items, with no scope toggle at all (there is no app to narrow
+to, so no "liveplanner | All Apps" switch names one the person never chose), and a first run there greets the person to liveworkspace ("Welcome to
 liveworkspace."), never to the app whose starts it shows. While the app's welcome is still loading it reads
 "Welcome.", never a gap where the name goes. Opening an item goes to its app. The page is described in [site.md](../010-site/site.md#the-explorer-explorer).
 
@@ -107,8 +109,9 @@ runs off the page, so every verb on it can be reached.
 
 Every ⋯ menu is portalled to the page's body, outside every landmark, so each stands in a named region of its own
 (named as the menu is, "Actions for <name>"), and so does a filter chip's list of choices ("Edited filter"): axe's "region" rule finds nothing outside a landmark and a screen
-reader's landmark list reaches the open menu. The search field is a search landmark ("Search your work") for the same
+reader's landmark list reaches the open menu. The search box is a search landmark ("Search your work") for the same
 reason: the bar's and the hero's sit outside the Explorer's main, and a host may give the Explorer no header of its own.
+Both boxes are launchers of the host's Search panel (site.md "Search", Work Tracker 1574), never an inline search.
 
 The Details view is a table to assistive technology, following the WAI-ARIA sortable table pattern: a table named
 "Folders and <kind>" (folders and plans), a header row of column headers (Name, Type, Comments, Access, Size,
@@ -679,8 +682,13 @@ between them, the same on every space and in every app's Explorer:
   shows one kind at a time, picked by a **switch** at the head of its toolbar, in place of the pane's title:
   **Images** (`/explorer/images`), **Shapes** (`/explorer/shape-libraries`) and **Walkthroughs**
   (`/explorer/walkthroughs`), a team's adding `?team=<id>`: the Library pages' old addresses, so every old link
-  lands on the same pictures. Only the kinds the host keeps show (an app with no gallery has no Images); a space
-  whose host keeps none has no Assets tab. Opening Assets from the tabs goes to the kind last picked in this browser
+  lands on the same pictures. **Images shows in every app's Explorer, in every space** (My Work and each team; Work
+  Tracker 1572): images are the platform's, kept by the media service for every app, so an app whose own API keeps no
+  `imagesPath` (liveplanner) reads them through the first app that does (`galleryAppOf` in
+  `@liveworkspace/explorer`'s `library/http.ts`), and a space with none shows the Gallery's empty state, never a
+  missing tab. The Gallery lists a space's images the same from every app's Explorer and under either scope (an image
+  belongs to its space, not to an app); the Show chips narrow it to one app's uses. Shapes and Walkthroughs show where
+  the host keeps them; Offline has no Assets tab. Opening Assets from the tabs goes to the kind last picked in this browser
   (`liveworkspace:explorer-assets`), else the first. The switch is a `radiogroup` of three segments, each its glyph,
   its name and, once that page's list is in, nothing more: the kind's own toolbar (Find an image and the Show chips,
   Import, Help) follows it in the same row.
@@ -1373,15 +1381,15 @@ are as on every view.
   that scrolls sideways rather than wrapping, which set the
   lens's Opens in (`opens-in:plan`, so the Filter field and the address agree; the counts show once the list is
   loaded whole and stay while a chip narrows it, and the chips hide while only one kind is there); **Sort** (Last
-  Changed, Name; kept on this device) in Cards; the This app / All filter; Cards or Details; Help; and **New** (the
-  Create menu).
+  Changed, Name; kept on this device) in Cards; Cards or Details; Help; and **New** (the Create menu). Which apps'
+  items it lists is the header's scope toggle.
   On a phone the toolbar is one calm row at every width from 320px up, nothing wrapping (Work Tracker 1516): at the
-  left a **scope chip** (the current scope's logo, its name, "liveplanner" or "All Apps", and a chevron) that opens
-  a bottom sheet of the two scopes with the current one ticked; beside it **Sort** as an icon button that opens a
+  left **Sort** as an icon button that opens a
   sheet of the orders with the current one ticked, wearing a small accent dot while an order other than Last Changed
-  is on; and at the right **New**, the one filled button, its chevron opening the Create menu. All three are 36px
-  tall (44px to a thumb) with one corner radius, left aligned with the cards below, no empty space before the chip.
-  Below 320px the chip's name truncates before anything wraps. Help leaves the row: on a phone it is the **Help**
+  is on; and at the right **New**, the one filled button, its chevron opening the Create menu. Both are 36px
+  tall (44px to a thumb) with one corner radius, left aligned with the cards below. The scope is the header's
+  toggle, whose phone form is the **scope chip** (the current scope's logo, its name and a chevron, opening a bottom
+  sheet of the two scopes with the current one ticked). Help leaves the row: on a phone it is the **Help**
   row of the team's ⋯ menu, beside Invite People. The kind chips, when there are two kinds or more, sit on their
   own row under it, scrolling sideways. From `sm` up the toolbar is as above, unchanged.
 - **Usage** (owner, 2026-11-25; with Pro on, for everyone in the team): the team's usage against its limits, the

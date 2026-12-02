@@ -90,9 +90,10 @@ box of its own.
 | `shareUrl?`                | `(link, item) => string`               | A share link's address. Defaults to `${origin}/s/<code>`.                                                                                                                                                                                   |
 | `share?`                   | `ShareHost`                            | The Share dialog's extras per item: `loadTabs`, `handOver` (embed, live image), `helpHref` and `onTelemetry`.                                                                                                                               |
 | `inbox?`                   | `InboxHost`                            | The Inbox's extras: `localRows` (rows the index never sees, shown with Offline), `cardGlyph`, `actionsHelpHref` and `onTelemetry`.                                                                                                          |
-| `filter?`/`onFilterChange` | `'app' \| 'all'`                       | Controls the filter from outside. Without them the Explorer keeps it, remembered per app.                                                                                                                                                   |
+| `filter?`/`onFilterChange` | `'app' \| 'all'`                       | Controls the filter from outside. Without them the Explorer keeps it, remembered per app. The header's scope toggle is the one control that changes it. |
 | `toolbar?`                 | `ReactNode`                            | The host's own controls, beside the search field.                                                                                                                                                                                           |
-| `header?`                  | `({ search }) => ReactNode`            | The host's header, drawn above the hero and given the search field to place (null on Home with the hero). Without it the Explorer draws a plain bar.                                                                                        |
+| `header?`                  | `({ search, scope }) => ReactNode`     | The host's header, drawn above the hero and given the search box (null on Home with the hero) and the scope toggle (null where `showAppFilter` is false) to place; the toggle stands beside the account menu. Without it the Explorer draws a plain bar. |
+| `onOpenSearch?`/`onPrepareSearch?` | `() => void`               | Opens the host's Search panel, and fetches its code ahead (pointed at, focused). The header's and the hero's search boxes are launchers of it; without `onOpenSearch` they are not drawn. |
 | `templateHref?`            | `(app, template) => string \| null`    | Where Home's hero tiles start a kind of work: the app's New route with the template (`/new?template=`). Defaults to `/new?template=<t>` on this origin for the host app and on its own site for another; null draws a picture with no link. |
 | `heroWords?`               | `{ question, lead }`                   | The hero's words after the greeting. Defaults to the app kind's.                                                                                                                                                                            |
 | `heroHidden?`/`onHideHero` | `boolean` / `() => void`               | Controls the hero from the host's setting. Without them the close is remembered per app in this browser.                                                                                                                                    |
@@ -241,7 +242,7 @@ the team's name, or Shared with you (the index keeps no names, so a sharer is no
 
 ### `<SearchPanel>` (`@liveworkspace/explorer/search-panel`)
 
-The Search panel a host's Search button and Cmd/Ctrl+K or Cmd/Ctrl+. open (liveworkspace/docs/specs/010-site/site.md "The Explorer"): one field
+The Search panel a host's Search button, Cmd/Ctrl+K or Cmd/Ctrl+. and the Explorer's own search boxes open (liveworkspace/docs/specs/010-site/site.md "The Explorer", Search): one field
 over the person's items, folders and teams and the host's own entries, in groups of at most 8 (`SEARCH_GROUP_MAX`). Each editor's own Search panel finds work in every app through `@liveworkspace/explorer/item-search`: the same
 index search (`useItemSearch`, every app when no app is named), `everyAppResults` (what the panel does not list itself,
 at most 8), and `AppMark` and `appLabel` to mark each result with its app's logo, name and colour.
@@ -252,7 +253,20 @@ Its own entry point, so a host loads it (`React.lazy`) only when it first opens.
 - **Folders** are read once per opening (the first page, up to 200) and matched by name; **teams** by name.
 - **Entries** are the host's (`SearchEntry`: help articles, which open in a new tab, and settings sections).
 
-Props: `client`, `app?`, `itemHref`, `teams?`, `entries?`, `basePath?`, `renderAppLogo?`, `onOpen(href)`, `onClose`.
+- **More** is the host's (`moreFor(q)`: All Results for the words, and Filter This List where the page's list takes a
+  filter), after the rest.
+- **Focus.** Its field takes the focus as it mounts (a layout effect, before the dialog's trap would place it on the
+  frame on a touch screen), holding whatever was typed before it opened, the caret at the end. A tap that opens it
+  calls `holdSearchFocus(field?)` first (`@liveworkspace/explorer`): the tapped box, or a hidden stand-in field, takes
+  the focus inside the tap, so iOS raises its keyboard, and the panel takes the focus and the typed words from it
+  (`takeSearchSeed`, `releaseSearchHold`). `searchClosed()` after it closes leaves no field focused on a touch screen.
+
+Props: `client`, `app?`, `itemHref`, `teams?`, `entries?`, `moreFor?`, `basePath?`, `renderAppLogo?`, `onOpen(href)`,
+`onClose`.
+
+The Explorer's own boxes (`SearchField`, the header's and Home's hero's) are launchers: a click, a tap, Enter or typing
+calls the host's `onOpenSearch` (Explorer prop, with `onPrepareSearch` to fetch the panel's code when pointed at). A host
+without `onOpenSearch` draws no box.
 
 `useSearchShortcut(onOpen)` (`@liveworkspace/explorer/search-shortcut`) binds the chords that open it, Cmd/Ctrl+K and
 Cmd/Ctrl+. (the editors' command palette's, livediagram/docs/specs/007-editor/command-palette.md "Shortcut"). It stands
