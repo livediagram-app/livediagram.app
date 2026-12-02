@@ -5,14 +5,20 @@ import { buildGraphTab, resolveGraphInput, type GraphInput } from '@livediagram/
 import { routeMeasures } from './route-measures';
 
 // docs/specs/015-api/mcp-server.md §4.7 "Long flows wrap to the screen" and "Systems sit in tiers": each fixture in
-// screen-fit/ laid out through the MCP graph path and measured as the lint measures it. The zoom is the editor's fit
-// at 1440 by 900 (1400 by 716 of canvas, 95% of it used, capped at 100%).
+// screen-fit/ laid out through the MCP graph path and measured as the lint measures it. The zoom is the editor's
+// opening fit at 1440 by 900: 1320 by 780 inside its padding, kept clear of the Map at the bottom left, so beside it
+// (1092 by 780) or above it (1320 by 560), whichever is larger, capped at 100%.
 //
 // Before the wrap (main, 2026-12-02): cicd-pipeline 2601x369 at 51%, make-tea 376x2162 at 31%, matching-service
 // 3238x497 at 41%, order-states 728x1802 at 38%, onboarding-lanes 3424x711 at 39%. The system fixtures then:
 // food-delivery 8 crossings at 48%, ride-sharing 24 at 42% (routes looping round group frames as if they were walls).
 // With tiers drawn through frames and the router pricing crossings (2026-12-02): food-delivery 3 at 59%, ride-sharing
 // 5 at 46%; the targets below leave them a little room.
+//
+// Real runs (the *-run fixtures and grouped-pipeline, from the MCP quality runs, measured at the editor's fit), before
+// and after groups fold whole, wide service rows wrap to two, the key takes a free spot and crossing elbows go round
+// (2026-12-02): grouped-pipeline 3015x528 at 44% to 1092x1283 at 61%, 1 crossing to 0; food-delivery-run 15 crossings
+// at 44% to 11 at 51%; ride-sharing-run 6 at 46% to 3 at 54%; login-run 3 to 0; onboarding-run 4 to 3 at 55%.
 
 const DIR = join(__dirname, 'screen-fit');
 const measure = (name: string) => {
@@ -25,7 +31,7 @@ const measure = (name: string) => {
   const [w, h] = m.extent.split('×').map(Number) as [number, number];
   return {
     aspect: w / h,
-    zoom: Math.min(1, Math.min(1400 / w, 716 / h) * 0.95),
+    zoom: Math.min(1, Math.max(Math.min(1092 / w, 780 / h), Math.min(1320 / w, 560 / h))),
     crossings: m.crossings,
   };
 };
@@ -39,12 +45,17 @@ describe('screen fit', () => {
     ).toEqual(
       [
         'cicd-pipeline',
+        'food-delivery-run',
         'food-delivery',
+        'grouped-pipeline',
+        'login-run',
         'make-tea',
         'matching-service',
         'onboarding-lanes',
+        'onboarding-run',
         'online-shop',
         'order-states',
+        'ride-sharing-run',
         'ride-sharing',
       ].map((f) => `${f}.json`),
     );
@@ -81,4 +92,25 @@ describe('screen fit', () => {
     expect(crossings).toBeLessThanOrEqual(cap);
     expect(zoom).toBeGreaterThanOrEqual(least);
   });
+
+  it('stacks a chain of groups into rows, each group whole, opening at 60% or more', () => {
+    const { zoom, aspect, crossings } = measure('grouped-pipeline');
+    expect(zoom).toBeGreaterThanOrEqual(0.6);
+    expect(aspect).toBeLessThan(1.5);
+    expect(crossings).toBe(0);
+  });
+
+  it.each([
+    ['food-delivery-run', 12, 0.5],
+    ['ride-sharing-run', 4, 0.5],
+    ['onboarding-run', 3, 0.5],
+    ['login-run', 0, 0.45],
+  ] as const)(
+    'draws the real run %s with at most %i crossings, opening at %d or more',
+    (name, cap, least) => {
+      const { zoom, crossings } = measure(name);
+      expect(crossings).toBeLessThanOrEqual(cap);
+      expect(zoom).toBeGreaterThanOrEqual(least);
+    },
+  );
 });

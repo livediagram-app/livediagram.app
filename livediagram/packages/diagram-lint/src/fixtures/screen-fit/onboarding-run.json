@@ -1,0 +1,164 @@
+{
+  "graph": {
+    "style": "lanes",
+    "direction": "right",
+    "title": "Employee Onboarding",
+    "subtitle": "From offer accepted to the end of the first week",
+    "groups": [
+      {
+        "id": "hr",
+        "label": "HR",
+        "members": ["h1", "h2", "h3", "h4"]
+      },
+      {
+        "id": "it",
+        "label": "IT",
+        "members": ["i1", "i2", "i3"]
+      },
+      {
+        "id": "mgr",
+        "label": "Hiring Manager",
+        "members": ["m1", "m2", "m3", "m4"]
+      },
+      {
+        "id": "nh",
+        "label": "New Hire",
+        "members": ["n1", "n2", "n3", "n4"]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "h1",
+        "label": "Offer accepted",
+        "shape": "stadium"
+      },
+      {
+        "id": "h2",
+        "label": "Send paperwork & contract"
+      },
+      {
+        "id": "h3",
+        "label": "Run orientation (Day 1)"
+      },
+      {
+        "id": "h4",
+        "label": "Benefits enrolment check-in"
+      },
+      {
+        "id": "i1",
+        "label": "Create accounts & email"
+      },
+      {
+        "id": "i2",
+        "label": "Provision laptop & access"
+      },
+      {
+        "id": "i3",
+        "label": "IT setup session (Day 1)"
+      },
+      {
+        "id": "m1",
+        "label": "Plan 30-60-90 goals"
+      },
+      {
+        "id": "m2",
+        "label": "Assign buddy & prep team"
+      },
+      {
+        "id": "m3",
+        "label": "Welcome & team intro (Day 1)"
+      },
+      {
+        "id": "m4",
+        "label": "End-of-week check-in",
+        "shape": "stadium"
+      },
+      {
+        "id": "n1",
+        "label": "Sign contract & forms"
+      },
+      {
+        "id": "n2",
+        "label": "Complete background & I-9 docs"
+      },
+      {
+        "id": "n3",
+        "label": "Attend orientation & training"
+      },
+      {
+        "id": "n4",
+        "label": "Start first tasks & give feedback"
+      }
+    ],
+    "edges": [
+      {
+        "from": "h1",
+        "to": "h2"
+      },
+      {
+        "from": "h2",
+        "to": "n1"
+      },
+      {
+        "from": "n1",
+        "to": "n2"
+      },
+      {
+        "from": "h2",
+        "to": "i1"
+      },
+      {
+        "from": "h1",
+        "to": "m1"
+      },
+      {
+        "from": "i1",
+        "to": "i2"
+      },
+      {
+        "from": "m1",
+        "to": "m2"
+      },
+      {
+        "from": "i2",
+        "to": "i3"
+      },
+      {
+        "from": "n2",
+        "to": "h3"
+      },
+      {
+        "from": "h3",
+        "to": "n3"
+      },
+      {
+        "from": "m2",
+        "to": "m3"
+      },
+      {
+        "from": "i3",
+        "to": "n3"
+      },
+      {
+        "from": "h3",
+        "to": "h4"
+      },
+      {
+        "from": "m3",
+        "to": "n4"
+      },
+      {
+        "from": "n3",
+        "to": "n4"
+      },
+      {
+        "from": "h4",
+        "to": "m4"
+      },
+      {
+        "from": "n4",
+        "to": "m4"
+      }
+    ]
+  }
+}
