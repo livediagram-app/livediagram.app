@@ -56,6 +56,16 @@ import {
   type Extra,
 } from './tool-helpers';
 import { lintLineOf, lintReportsOf, lintTextOf } from './lint-summary';
+import {
+  builtLint,
+  nextCallNotes,
+  tidiedLayout,
+  tidiedNote,
+  untangled,
+  untangledNote,
+  untangleStep,
+  type UntangleStep,
+} from './untangle-step';
 import { withoutFindings } from '@livediagram/diagram-lint';
 import { idsOf, resolveArrowEnds } from './arrow-ends';
 import { elementsIssue, tabElementsIssue } from './element-values';
@@ -219,6 +229,8 @@ export function registerTools(server: McpServer, env: Env): void {
       // A presented template's slides, in tab order: the new document's deck (presentation-mode.md "Decks a
       // template seeds").
       const slides: Slide[] = [];
+      // Graph tabs, and whether their layout was already untangled or tidied, for the next-call notes.
+      const graphTabs = new Map<string, boolean>();
       for (const [index, given] of inputTabs.entries()) {
         const tabId = crypto.randomUUID();
         // An unnamed tab is named after its template, as the editor names one (templateTabName), else "Tab n".
@@ -262,9 +274,16 @@ export function registerTools(server: McpServer, env: Env): void {
         if (input.error) return errorResult(`Tab "${t.name}": ${input.error}`);
         for (const note of input.notes ?? []) graphNotes.push(`Tab "${t.name}": ${note}`);
         if (input.graph) {
-          tabs.push(
-            dressed(buildGraphTab(tabId, t.name, input.graph, t.theme ?? look.theme), look),
-          );
+          const theme = t.theme ?? look.theme;
+          let built = buildGraphTab(tabId, t.name, input.graph, theme);
+          // Crossings over the limit: the clearly better layout instead (mcp-server.md §4.3).
+          const better = untangled(input.graph, args.tidy, () => builtLint(built));
+          if (better) {
+            built = buildGraphTab(tabId, t.name, better.input, theme);
+            graphNotes.push(untangledNote(t.name, better));
+          }
+          graphTabs.set(tabId, better !== null || args.tidy === true);
+          tabs.push(dressed(built, look));
           continue;
         }
         const drawn = packFreehandPoints(t.elements ?? []);
@@ -286,11 +305,15 @@ export function registerTools(server: McpServer, env: Env): void {
               'be well-formed.',
           );
         }
+        let layout = args.layout;
+        if (args.tidy) {
+          const tidied = tidiedLayout(candidate.elements, layout);
+          if (tidied.layout !== layout)
+            graphNotes.push(tidiedNote(t.name, tidied.before, tidied.after));
+          layout = tidied.layout;
+        }
         tabs.push(
-          dressed(
-            buildTab(tabId, t.name, candidate.elements, args.layout, t.theme ?? look.theme),
-            look,
-          ),
+          dressed(buildTab(tabId, t.name, candidate.elements, layout, t.theme ?? look.theme), look),
         );
       }
       const id = crypto.randomUUID();
@@ -340,6 +363,18 @@ export function registerTools(server: McpServer, env: Env): void {
         r && templateTabIds.has(tabIds[i]!) ? withoutFindings(r, 'colour-on-themed') : r,
       );
       const lint = reports.map(lintLineOf);
+      tabs.forEach((tab, i) => {
+        if (templateTabIds.has(tab.id)) return;
+        graphNotes.push(
+          ...nextCallNotes(reports[i] ?? null, {
+            documentId: id,
+            tabId: tab.id,
+            tabName: tab.name,
+            graph: graphTabs.has(tab.id),
+            tidied: graphTabs.get(tab.id) === true,
+          }),
+        );
+      });
       return imageResult(
         {
           id,
@@ -404,6 +439,8 @@ export function registerTools(server: McpServer, env: Env): void {
       // Beside a template, an arrow may pin to one of its elements: the ends are checked against the tab it built.
       const ended = given && !args.template ? resolveArrowEnds(given, idsOf(given)) : null;
       if (ended && 'error' in ended) return errorResult(ended.error);
+      // Crossings over the limit, or `tidy`: the clearly better layout instead (mcp-server.md §4.3).
+      const tangle = untangleStep(input.graph, ended ? ended.elements : null, args, args.name);
       // The document's look (docs/specs/011-theme/style-guide.md): the theme, finish and font its first tab has set,
       // so the new tab matches the others; only a document with none of them set has the look picked from the new tab.
       let existing: Pick<Tab, 'theme' | 'finish' | 'font'> | undefined;
@@ -438,10 +475,10 @@ export function registerTools(server: McpServer, env: Env): void {
       try {
         answer = await submitChangeset(env, token, args.documentId, tabId, {
           replace: replaceBodyFrom({
-            ...(input.graph ? { graph: input.graph } : {}),
+            ...(tangle.graph ? { graph: tangle.graph } : {}),
             ...(args.template ? { template: args.template } : {}),
             ...(ended ? { elements: ended.elements } : {}),
-            ...(args.layout ? { layout: args.layout } : {}),
+            ...(tangle.layout ? { layout: tangle.layout } : {}),
             ...(look.theme ? { theme: look.theme } : {}),
             ...(look.finish ? { finish: look.finish } : {}),
             ...(look.font ? { font: look.font } : {}),
@@ -491,8 +528,18 @@ export function registerTools(server: McpServer, env: Env): void {
       const deck = kind ? await appendTemplateDeck(env, token, args.documentId, kind, tab) : null;
       const notes = [
         ...(input.notes ?? []),
+        ...tangle.notes,
         ...(linkedNote ? [linkedNote] : []),
         ...(deck ? [deck] : []),
+        ...(args.template
+          ? []
+          : nextCallNotes(answer.lint, {
+              documentId: args.documentId,
+              tabId,
+              tabName: tab.name,
+              graph: tangle.graph !== undefined,
+              tidied: tangle.tidied,
+            })),
       ];
       // A tab folder files the new tab (docs/specs/006-document/tab-folders.md "Agents").
       const filed = await fileAddedTab(env, token, args.documentId, tabId, args.folder);
@@ -536,6 +583,7 @@ export function registerTools(server: McpServer, env: Env): void {
       // read, so nothing a person saved in between is overwritten.
       let body: ChangesetRequest;
       let graphNotes: string[] | undefined;
+      let tangle: UntangleStep | null = null;
       if (args.mode === 'replace') {
         const input = graphInputOf(args);
         if (input.error) return errorResult(input.error);
@@ -551,11 +599,18 @@ export function registerTools(server: McpServer, env: Env): void {
           // The new elements are the whole tab, so an arrow end may name only them.
           const ended = given ? resolveArrowEnds(given, idsOf(given)) : null;
           if (ended && 'error' in ended) return errorResult(ended.error);
+          tangle = untangleStep(
+            input.graph,
+            !input.graph && ended ? ended.elements : null,
+            args,
+            tab.name,
+          );
+          graphNotes = [...(graphNotes ?? []), ...tangle.notes];
           body = {
             replace: replaceBodyFrom({
-              ...(input.graph ? { graph: input.graph } : {}),
+              ...(tangle.graph ? { graph: tangle.graph } : {}),
               ...(!input.graph && ended ? { elements: ended.elements } : {}),
-              ...(!input.graph && args.layout ? { layout: args.layout } : {}),
+              ...(!input.graph && tangle.layout ? { layout: tangle.layout } : {}),
             }),
           };
         }
@@ -586,6 +641,14 @@ export function registerTools(server: McpServer, env: Env): void {
       const lint =
         answer.lint ??
         (answer.changeset ? null : (await lintReportsOf(env, token, args.documentId, [tabId]))[0]!);
+      const nextCalls = nextCallNotes(lint, {
+        documentId: args.documentId,
+        tabId,
+        tabName: next.name,
+        graph: tangle?.graph !== undefined,
+        tidied: tangle?.tidied ?? false,
+      });
+      if (nextCalls.length) graphNotes = [...(graphNotes ?? []), ...nextCalls];
       return imageResult(
         {
           id: args.documentId,
@@ -596,7 +659,7 @@ export function registerTools(server: McpServer, env: Env): void {
           rev: next.rev,
           text: mcpResultText(answer.text, contentOrigin(tab.elements)),
           lint: lintLineOf(lint),
-          ...(graphNotes ? { notes: graphNotes } : {}),
+          ...(graphNotes?.length ? { notes: graphNotes } : {}),
         },
         next,
         { env, token },

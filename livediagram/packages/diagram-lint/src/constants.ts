@@ -16,5 +16,9 @@ export const LINT_GROUP_SPLIT_MIN_ARROWS = 3;
 // meeting.
 export const LINT_EDGE_OVERLAP_GAP_PX = 4;
 export const LINT_EDGE_OVERLAP_MIN_PX = 20;
+// A graph laid out again to untangle it keeps the variant only when it lowers the tangle (crossings, lines behind boxes
+// and doubled lines) by this share and at least this many: one crossing fewer is not worth a different layout.
+export const LINT_UNTANGLE_MIN_SHARE = 0.2;
+export const LINT_UNTANGLE_MIN_DROP = 2;
 // One or two boxes have a shape, not a layout (LN16).
 export const LINT_ASPECT_MIN_BOXES = 3;

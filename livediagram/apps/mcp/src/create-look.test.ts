@@ -1,75 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { Env } from '@liveworkspace/mcp-kit/env';
 
 vi.mock('./image-result', () => ({
   imageResult: (data: unknown) => ({ content: [], structuredContent: data }),
 }));
 
-import { registerTools } from './tools';
+import { toolsHarness } from './tools-harness';
 
 // The look a call leaves out (docs/specs/011-theme/style-guide.md "The look an agent leaves out"): create_document
 // and add_tab dress new tabs from the diagram, explicit choices win, templates keep their design, and add_tab takes
 // the document's look.
 
-type Tab = { theme?: string; finish?: string; font?: string; templateChosen?: boolean };
-type Answer = {
-  isError?: boolean;
-  content: { text: string }[];
-  structuredContent: Record<string, unknown>;
-};
-
-function harness(
-  firstTab: Record<string, unknown> = { id: 't0', name: 'Main', rev: 1, elements: [] },
-) {
-  const posted: { tabs: Tab[] }[] = [];
-  const changesets: { replace?: Record<string, unknown> }[] = [];
-  const handlers = new Map<string, (args: unknown, extra: unknown) => Promise<unknown>>();
-  const server = {
-    registerTool: (
-      name: string,
-      _config: unknown,
-      h: (args: unknown, extra: unknown) => Promise<unknown>,
-    ) => handlers.set(name, h),
-  } as unknown as McpServer;
-  const env = {
-    API: {
-      fetch: async (request: Request) => {
-        const url = new URL(request.url);
-        const path = url.pathname.replace(/^\/api/, '');
-        if (path === '/events') return new Response(null, { status: 204 });
-        if (url.searchParams.get('view') === 'lint') return new Response('down', { status: 503 });
-        if (request.method === 'POST' && path === '/documents') {
-          posted.push(await request.json<{ tabs: Tab[] }>());
-          return Response.json({ document: { id: 'd', folderId: null, teamId: null } });
-        }
-        if (path.endsWith('/changesets')) {
-          changesets.push(await request.json<{ replace?: Record<string, unknown> }>());
-          return Response.json({
-            dryRun: false,
-            changeset: { id: 'cs', rev: 2 },
-            results: [],
-            text: '',
-            warnings: [],
-            lint: null,
-          });
-        }
-        if (path.endsWith('/tabs/t0')) return Response.json({ tab: firstTab });
-        if (/\/tabs\/[^/]+$/.test(path))
-          return Response.json({ tab: { id: 'tn', name: 'New', rev: 2, elements: [] } });
-        if (/^\/documents\/[^/]+$/.test(path))
-          return Response.json({
-            document: { id: 'd', name: 'Doc', tabs: [{ id: 't0', name: 'Main', orderIndex: 0 }] },
-          });
-        return Response.json({});
-      },
-    },
-  } as unknown as Env;
-  registerTools(server, env);
-  const call = async (tool: string, args: Record<string, unknown>) =>
-    (await handlers.get(tool)!(args, { authInfo: { token: 'tok' } })) as Answer;
-  return { call, posted, changesets };
-}
+const harness = toolsHarness;
 
 const c4 = {
   name: 'Context',

@@ -244,12 +244,14 @@ for the fields they take. A field it does not know and cannot place is left to t
 **Crossings fixed, or the next call named.** A tab drawn from a `graph` or Mermaid flow whose lint reports
 `edge-crossings` is laid out again in the other directions and line styles the call left unset (`untangleGraph`,
 [Diagram lint](../024-agents/diagram-lint.md#where-it-runs)); the server keeps a variant only when it clearly lowers
-the count (crossings plus arrows behind boxes down by a fifth and at least two, no new errors), else the agent's own.
+the tangle (crossings, arrows behind boxes and doubled lines, down by a fifth and at least two, no new errors), else
+the agent's own.
 `tidy: true` (on `create_document`, `add_tab` and `update_document`'s `replace`) tries every direction and line style,
 even ones the call set, and on raw `elements` tries the server's own layout, keeping whichever crosses least. The
 answer's `notes` say what changed (`Tab "Flow": untangled, laid out right with curved lines: 25 crossings to 9.`),
-and a crossing warning still standing names the exact call to make next: the lint's own fix as `update_document`
-edits, or `tidy: true` when variants are left untried.
+and a crossing or doubled-line warning still standing names the exact call to make next: the lint's own fix as
+`update_document` edits (`Tab "Flow": 9 crossings left. Next: update_document {"documentId":…,"tabId":…,"mode":"edits","edits":"set a line=curved"}.`),
+or `tidy: true` when variants are left untried. A fix the lint gives in words is passed on as advice.
 
 ### 4.3a `add_tab`
 
