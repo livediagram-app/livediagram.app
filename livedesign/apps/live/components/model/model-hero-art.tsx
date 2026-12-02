@@ -1,7 +1,9 @@
 // The model dialogs' hero art (liveworkspace/docs/specs/004-index/dialog-hero-header.md), drawn in the hero header's
 // tokens. 3D Print: the grid of a build plate fading toward the title, and in the bottom right a part on its plate
 // with a nozzle above it laying the next layer, motion allowing. An Icon made 3D: a flat icon tile, a dashed
-// arrow, and the same shape standing up as a solid, floating.
+// arrow, and the same shape standing up as a solid, floating. The cluster popovers (ModelClusterPopover): the print
+// estimate, a stopwatch mark and a spool feeding a layered print, bobbing twice; View, a cube mark and a camera
+// sighting the cube.
 import {
   HERO_MOTION,
   HERO_PLACE,
@@ -146,4 +148,91 @@ export const modelIconHeroArt: HeroArt = {
   ),
   texture: heroTexture('dots'),
   pieces: ICON_PIECES,
+};
+
+const STROKE = {
+  fill: 'none',
+  stroke: 'var(--hero-accent)',
+  strokeWidth: 1.6,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
+
+export const modelEstimateHeroArt: HeroArt = {
+  name: 'model-estimate',
+  glyph: (
+    <g {...STROKE}>
+      <circle cx="10" cy="11" r="6" />
+      <path d="M10 7.75V11l2 1.25M8 2.75h4" />
+    </g>
+  ),
+  texture: heroTexture('baseline'),
+  pieces: (
+    <svg
+      {...HERO_SVG}
+      width="96"
+      height="30"
+      viewBox="0 0 96 30"
+      className={`${HERO_PLACE.bottomRight} ${HERO_MOTION.float}`}
+    >
+      {/* A print, its layers stacked. */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect
+          key={i}
+          x={8 + i * 1.5}
+          y={26 - (i + 1) * 4}
+          width={34 - i * 3}
+          height="3.2"
+          rx="1"
+          fill={i % 2 ? 'var(--hero-line)' : 'var(--hero-mark)'}
+        />
+      ))}
+      {/* A spool, its filament running to the print. */}
+      <circle
+        cx="72"
+        cy="15"
+        r="11"
+        fill="var(--hero-wash)"
+        stroke="var(--hero-line)"
+        strokeWidth="1.5"
+      />
+      <circle cx="72" cy="15" r="6.5" fill="var(--hero-mark)" />
+      <circle cx="72" cy="15" r="2.25" fill="var(--hero-paper)" />
+      <path d="M61.5 18Q52 21 44 9" fill="none" stroke="var(--hero-mark)" strokeWidth="1.5" />
+    </svg>
+  ),
+};
+
+export const modelViewHeroArt: HeroArt = {
+  name: 'model-view',
+  glyph: (
+    <g {...STROKE}>
+      <path d="M10 2.75 16.5 6.5v7L10 17.25 3.5 13.5v-7Z" />
+      <path d="M3.5 6.5 10 10.25l6.5-3.75M10 10.25v7" />
+    </g>
+  ),
+  texture: heroTexture('grid', { fade: true }),
+  pieces: (
+    <svg
+      {...HERO_SVG}
+      width="96"
+      height="30"
+      viewBox="0 0 96 30"
+      className={HERO_PLACE.bottomRight}
+    >
+      {/* The cube. */}
+      <path d="M64 2 78 8v14L64 29 50 22V8Z" fill="var(--hero-wash)" stroke="var(--hero-line)" />
+      <path d="M50 8 64 15l14-7M64 15v14" fill="none" stroke="var(--hero-line)" />
+      <path d="M64 2 78 8 64 15 50 8Z" fill="var(--hero-mark)" />
+      {/* A camera, its sight lines to the cube. */}
+      <rect x="8" y="12" width="16" height="11" rx="2.5" fill="var(--hero-mark)" />
+      <path d="M24 15.5 30 12v11l-6-3.5Z" fill="var(--hero-mark)" />
+      <path
+        d="M31 14 52 9M31 21 58 17"
+        fill="none"
+        stroke="var(--hero-line)"
+        strokeDasharray="2 2.5"
+      />
+    </svg>
+  ),
 };

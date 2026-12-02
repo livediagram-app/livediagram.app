@@ -3,7 +3,7 @@
 // The print estimate beside the camera views (docs/specs/032-model/model-pages.md "The print estimate"): how long the
 // model prints and the filament it takes, kept up to date as it is built, and on a press each colour's grams and cost,
 // the colour changes, and the infill and filament price it is worked out with (each person's own).
-import { useDeferredValue, useMemo } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { HoverCard } from '@liveworkspace/ui';
 import { CLUSTER_CONTROL_REST } from '@liveworkspace/workbench/components/canvas/cluster-strip';
 import { MODEL_PALETTE } from '@livedesign/model-engine';
@@ -15,7 +15,9 @@ import {
   useEstimatePrefs,
   type EstimateCurrency,
 } from '@/lib/model-editor/estimate-settings';
-import { Heading, ToolMenu } from './model-tool-parts';
+import { Heading } from './model-tool-parts';
+import { ModelClusterPopover } from './ModelClusterPopover';
+import { modelEstimateHeroArt } from './model-hero-art';
 import { ModelGlyphs } from './model-icons';
 
 export function formatDuration(minutes: number): string {
@@ -34,6 +36,8 @@ const FIELD =
 
 export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
   const prefs = useEstimatePrefs();
+  const [open, setOpen] = useState(false);
+  const [button, setButton] = useState<HTMLButtonElement | null>(null);
   // Worked out a beat behind a drag, never in its way.
   const model = useDeferredValue(view.model);
   const builder = view.builder;
@@ -60,160 +64,169 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
   const short = estimate
     ? `${formatDuration(estimate.minutes)} · ${grams(estimate.grams)}`
     : 'Estimate';
+  const optimiseButton =
+    view.canEdit && estimate ? (
+      <button
+        type="button"
+        data-model-optimise=""
+        onClick={() => optimise(view, prefs, money.format.bind(money))}
+        className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 text-sm font-medium text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+      >
+        {ModelGlyphs.optimise()}
+        Optimise Model
+      </button>
+    ) : undefined;
   return (
-    <ToolMenu
-      label="Print Estimate"
-      glyph={null}
-      width={300}
-      up
-      panelRole="dialog"
-      trigger={({ ref, open, toggle }) => (
-        <HoverCard
-          title="Print Estimate"
-          description="About how long it prints and the filament it takes. Press for each colour's cost."
+    <>
+      <HoverCard
+        title="Print Estimate"
+        description="About how long it prints and the filament it takes. Press for each colour's cost."
+        disabled={open}
+      >
+        <button
+          ref={setButton}
+          type="button"
+          data-model-estimate=""
+          aria-label={`Print estimate: ${short}`}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => setOpen((o) => !o)}
+          className={`flex h-11 items-center justify-center gap-2 px-3.5 text-sm font-medium tabular-nums transition ${
+            open
+              ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100'
+              : CLUSTER_CONTROL_REST
+          }`}
         >
-          <button
-            ref={ref}
-            type="button"
-            data-model-estimate=""
-            aria-label={`Print estimate: ${short}`}
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={toggle}
-            className={`flex h-11 items-center justify-center gap-2 px-3.5 text-sm font-medium tabular-nums transition ${CLUSTER_CONTROL_REST}`}
-          >
-            {ModelGlyphs.estimate()}
-            <span aria-hidden>{short}</span>
-          </button>
-        </HoverCard>
-      )}
-    >
-      {() => (
-        <div className="flex flex-col gap-3 p-1.5">
-          {estimate ? (
-            <>
-              <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
-                  {formatDuration(estimate.minutes)}
+          {ModelGlyphs.estimate()}
+          <span aria-hidden>{short}</span>
+        </button>
+      </HoverCard>
+      {open ? (
+        <ModelClusterPopover
+          anchor={button}
+          anchorSelector="[data-model-estimate]"
+          art={modelEstimateHeroArt}
+          title="Print Estimate"
+          subtitle="Time, filament and cost"
+          width={340}
+          footer={optimiseButton}
+          onClose={(focus) => {
+            setOpen(false);
+            if (focus) button?.focus();
+          }}
+        >
+          <div className="flex flex-col gap-3">
+            {estimate ? (
+              <>
+                <div className="flex items-baseline justify-between">
+                  <span className="text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                    {formatDuration(estimate.minutes)}
+                  </span>
+                  <span className="text-sm tabular-nums text-slate-600 dark:text-slate-300">
+                    {grams(estimate.grams)} · {money.format(estimate.cost)}
+                  </span>
+                </div>
+                <div>
+                  <Heading>Filament</Heading>
+                  <ul className="flex flex-col gap-1 px-1" aria-label="Filament by colour">
+                    {estimate.colours.map((c) => (
+                      <li key={c.colour} className="flex items-center gap-2 text-sm tabular-nums">
+                        <span
+                          aria-hidden
+                          className="h-3.5 w-3.5 shrink-0 rounded ring-1 ring-inset ring-black/10"
+                          style={{ background: c.colour }}
+                        />
+                        <span className="min-w-0 flex-1 truncate text-slate-700 dark:text-slate-200">
+                          {colourName(c.colour)}
+                        </span>
+                        <span className="text-slate-600 dark:text-slate-300">{grams(c.grams)}</span>
+                        <span className="w-16 text-right text-slate-900 dark:text-slate-50">
+                          {money.format(c.cost)}
+                        </span>
+                      </li>
+                    ))}
+                    {estimate.changes > 0 ? (
+                      <li className="flex items-center gap-2 text-sm tabular-nums text-slate-500 dark:text-slate-400">
+                        <span aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                        <span className="min-w-0 flex-1 truncate">
+                          {estimate.changes} colour {estimate.changes === 1 ? 'change' : 'changes'}{' '}
+                          (purge)
+                        </span>
+                        <span>{grams(estimate.purgeGrams)}</span>
+                        <span className="w-16 text-right">
+                          {money.format((estimate.purgeGrams * prefs.pricePerKg) / 1000)}
+                        </span>
+                      </li>
+                    ) : null}
+                  </ul>
+                </div>
+              </>
+            ) : (
+              <p className="px-1 text-sm text-slate-500 dark:text-slate-400">
+                Add a solid shape to see how long it prints.
+              </p>
+            )}
+            <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 border-t border-slate-100 px-1 pt-3 dark:border-slate-800">
+              <label className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Infill %
                 </span>
-                <span className="text-sm tabular-nums text-slate-600 dark:text-slate-300">
-                  {grams(estimate.grams)} · {money.format(estimate.cost)}
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={5}
+                  aria-label="Infill percent"
+                  value={Math.round(prefs.infill * 100)}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    if (Number.isFinite(v))
+                      setEstimatePrefs({ infill: Math.min(100, Math.max(0, v)) / 100 });
+                  }}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  className={FIELD}
+                />
+              </label>
+              <label className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Price per kg
                 </span>
-              </div>
-              <div>
-                <Heading>Filament</Heading>
-                <ul className="flex flex-col gap-1 px-1" aria-label="Filament by colour">
-                  {estimate.colours.map((c) => (
-                    <li key={c.colour} className="flex items-center gap-2 text-sm tabular-nums">
-                      <span
-                        aria-hidden
-                        className="h-3.5 w-3.5 shrink-0 rounded ring-1 ring-inset ring-black/10"
-                        style={{ background: c.colour }}
-                      />
-                      <span className="min-w-0 flex-1 truncate text-slate-700 dark:text-slate-200">
-                        {colourName(c.colour)}
-                      </span>
-                      <span className="text-slate-600 dark:text-slate-300">{grams(c.grams)}</span>
-                      <span className="w-16 text-right text-slate-900 dark:text-slate-50">
-                        {money.format(c.cost)}
-                      </span>
-                    </li>
-                  ))}
-                  {estimate.changes > 0 ? (
-                    <li className="flex items-center gap-2 text-sm tabular-nums text-slate-500 dark:text-slate-400">
-                      <span aria-hidden className="h-3.5 w-3.5 shrink-0" />
-                      <span className="min-w-0 flex-1 truncate">
-                        {estimate.changes} colour {estimate.changes === 1 ? 'change' : 'changes'}{' '}
-                        (purge)
-                      </span>
-                      <span>{grams(estimate.purgeGrams)}</span>
-                      <span className="w-16 text-right">
-                        {money.format((estimate.purgeGrams * prefs.pricePerKg) / 1000)}
-                      </span>
-                    </li>
-                  ) : null}
-                </ul>
-              </div>
-            </>
-          ) : (
-            <p className="px-1 text-sm text-slate-500 dark:text-slate-400">
-              Add a solid shape to see how long it prints.
-            </p>
-          )}
-          <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 border-t border-slate-100 px-1 pt-3 dark:border-slate-800">
-            <label className="flex flex-col gap-0.5">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Infill %
-              </span>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                step={5}
-                aria-label="Infill percent"
-                value={Math.round(prefs.infill * 100)}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  if (Number.isFinite(v))
-                    setEstimatePrefs({ infill: Math.min(100, Math.max(0, v)) / 100 });
-                }}
-                onKeyDown={(e) => e.stopPropagation()}
-                className={FIELD}
-              />
-            </label>
-            <label className="flex flex-col gap-0.5">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Price per kg
-              </span>
-              <input
-                type="number"
-                min={0}
-                step={1}
-                aria-label="Filament price per kilogram"
-                value={prefs.pricePerKg}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  if (Number.isFinite(v) && v >= 0) setEstimatePrefs({ pricePerKg: v });
-                }}
-                onKeyDown={(e) => e.stopPropagation()}
-                className={FIELD}
-              />
-            </label>
-            <select
-              aria-label="Currency"
-              value={prefs.currency}
-              onChange={(e) => setEstimatePrefs({ currency: e.target.value as EstimateCurrency })}
-              className={`${FIELD} w-auto cursor-pointer`}
-            >
-              {ESTIMATE_CURRENCIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-          <p className="px-1 text-xs text-slate-500 dark:text-slate-400">
-            An estimate for a 0.4 mm nozzle at 0.2 mm layers in PLA, without supports. Your slicer
-            gives the final figure.
-          </p>
-          {/* Kept in sight at the foot of the panel however far it scrolls: for those who may edit. */}
-          {view.canEdit && estimate ? (
-            <div className="sticky -bottom-1.5 -mx-1.5 -mb-1.5 border-t border-slate-100 bg-white p-2 dark:border-slate-800 dark:bg-slate-900">
-              <button
-                type="button"
-                data-model-optimise=""
-                onClick={() => optimise(view, prefs, money.format.bind(money))}
-                className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-600 text-sm font-medium text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  aria-label="Filament price per kilogram"
+                  value={prefs.pricePerKg}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    if (Number.isFinite(v) && v >= 0) setEstimatePrefs({ pricePerKg: v });
+                  }}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  className={FIELD}
+                />
+              </label>
+              <select
+                aria-label="Currency"
+                value={prefs.currency}
+                onChange={(e) => setEstimatePrefs({ currency: e.target.value as EstimateCurrency })}
+                className={`${FIELD} w-auto cursor-pointer`}
               >
-                {ModelGlyphs.optimise()}
-                Optimise Model
-              </button>
+                {ESTIMATE_CURRENCIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </div>
-          ) : null}
-        </div>
-      )}
-    </ToolMenu>
+            <p className="px-1 text-xs text-slate-500 dark:text-slate-400">
+              An estimate for a 0.4 mm nozzle at 0.2 mm layers in PLA, without supports. Your slicer
+              gives the final figure.
+            </p>
+          </div>
+        </ModelClusterPopover>
+      ) : null}
+    </>
   );
 }
 
