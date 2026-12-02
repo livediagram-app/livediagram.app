@@ -44,6 +44,7 @@ import type { DashboardItem, DashboardZone } from './dashboard-drop';
 import type { SuggestedDashboard } from '@/lib/suggested-dashboards';
 import { markPlacedHere } from '@/lib/setup-dialog-store';
 import { askEmbedFile } from '@/lib/embed-open-store';
+import { isLivePoster } from '@liveworkspace/element-model/live-item';
 
 const newId = () => crypto.randomUUID();
 
@@ -70,6 +71,9 @@ export type PlanTabActions = {
   ) => () => boolean;
   // A slot's content set (a tab or a note) or cleared; an element it held leaves the tab with it.
   setSlotContent: (slotId: string, content: DashboardContent | undefined) => void;
+  // An Embed File's redrawn snapshot (live-embeds.md "Kept fresh"), outside undo history; nothing when the slot holds
+  // no embed or already shows that picture.
+  refreshEmbedPoster: (slotId: string, poster: string) => void;
   // Something from the palette, dropped on `at` (or pressed: null slot and row). A plan view, a new Board or Sheet tab
   // (after this one) or a note fills the slot dropped on, or the first empty slot (a new row's when every slot is
   // full). A row goes under the row dropped on (at the end when pressed); a slot joins the row dropped on (the last
@@ -308,6 +312,22 @@ export function usePlanTabActions({
     },
     [commitTabs, onActive],
   );
+  const refreshEmbedPoster = useCallback<PlanTabActions['refreshEmbedPoster']>(
+    (slotId, poster) => {
+      if (!isLivePoster(poster)) return;
+      tickTabs((ts) => {
+        const tab = ts.find((t) => t.id === activeId);
+        if (!tab || tab.locked) return ts;
+        const layout = readDashboard(tab.dashboard);
+        const held = layout?.rows.flatMap((r) => r.slots).find((s) => s.id === slotId)?.content;
+        if (held?.type !== 'embed' || held.livePoster === poster) return ts;
+        return ts.map((t) =>
+          t === tab ? withSlotContent(t, slotId, { ...held, livePoster: poster }) : t,
+        );
+      });
+    },
+    [tickTabs, activeId],
+  );
   // A Layout tile: a row, or a slot.
   // A Layout tile: a row (at the gap dropped on, else the end), or a slot (at the gap in the row dropped on, a row of its
   // own at a gap between rows, else pressed: the last row with room, or a new row).
@@ -511,6 +531,7 @@ export function usePlanTabActions({
       startVisualisationTab,
       changeDashboard,
       setSlotContent,
+      refreshEmbedPoster,
       placeItem,
       removeSlot,
       duplicateSlot,
@@ -523,6 +544,7 @@ export function usePlanTabActions({
       startVisualisationTab,
       changeDashboard,
       setSlotContent,
+      refreshEmbedPoster,
       placeItem,
       removeSlot,
       duplicateSlot,

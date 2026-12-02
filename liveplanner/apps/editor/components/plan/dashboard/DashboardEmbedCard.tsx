@@ -4,10 +4,14 @@
 // 1375): the platform's live embed face (LiveEmbedView) filling the slot, each reader with their own access, its Use
 // the file and Open inside the slot's bottom right. An Editor chooses the file in Embed File, opened at once when this
 // person placed the slot, by Choose a File on an empty one, by Slot Settings' Change File or by a double-click; the
-// dialog loads only then.
+// dialog loads only then. The file's tab is kept on the slot and changed from the tab chip, as on the canvas apps.
 import dynamic from 'next/dynamic';
 import { useState, useSyncExternalStore } from 'react';
-import { dashboardEmbedOf, type DashboardEmbedContent } from '@liveplanner/project';
+import {
+  dashboardEmbedAtTab,
+  dashboardEmbedOf,
+  type DashboardEmbedContent,
+} from '@liveplanner/project';
 import { Button } from '@liveworkspace/ui';
 import { LiveEmbedView } from '@liveworkspace/workbench/components/live-embed/LiveEmbedView';
 import { forgetEmbedAsk, isEmbedAsked, subscribeEmbedAsk } from '@/lib/embed-open-store';
@@ -50,6 +54,20 @@ export function DashboardEmbedCard({
         liveItem={embed.liveItem}
         liveName={embed.liveName}
         livePoster={embed.livePoster}
+        liveTab={embed.liveTab}
+        liveTabFixed={embed.liveTabFixed === true}
+        // An Editor keeps the tab on the slot, one undo step; the snapshot's redraw is quiet ("Kept fresh").
+        onKeepTab={
+          canEdit
+            ? (tab, fixed) => {
+                actions.setSlotContent(slotId, dashboardEmbedAtTab(embed, tab, fixed));
+                track('Element', 'Changed', 'LiveEmbedTab');
+              }
+            : undefined
+        }
+        onRefreshPoster={
+          canEdit ? (poster) => actions.refreshEmbedPoster(slotId, poster) : undefined
+        }
         hostName="liveplanner"
         canChoose={canEdit}
         controlsAt="inside"
