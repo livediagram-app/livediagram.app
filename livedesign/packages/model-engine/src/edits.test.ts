@@ -7,6 +7,7 @@ import {
   addPart,
   alignParts,
   dropToPlate,
+  besideOffset,
   duplicateParts,
   groupParts,
   mirrorParts,
@@ -139,6 +140,19 @@ describe('edits', () => {
     expect(copies[0]!.group).not.toBe('g');
     expect(copies[0]!.at).toEqual([50, 0, 0]);
     expect(duplicateParts(three, [])).toEqual({ model: three, ids: [] });
+  });
+
+  it('puts a copy just beside the selection, on the plate where there is room', () => {
+    const one = (at: [number, number, number], size: [number, number, number] = [20, 10, 5]) => ({
+      parts: [{ id: 'a', shape: 'box' as const, at, size, colour: '#fff' }],
+    });
+    // Room to the right.
+    expect(besideOffset(one([0, 0, 0]), ['a'])).toEqual([25, 0, 0]);
+    // At the right edge: to the left.
+    expect(besideOffset(one([115, 0, 0]), ['a'])).toEqual([-25, 0, 0]);
+    // As wide as the plate: behind.
+    expect(besideOffset(one([0, 0, 0], [250, 10, 5]), ['a'])).toEqual([0, 15, 0]);
+    expect(besideOffset(one([0, 0, 0]), [])).toEqual([10, 0, 0]);
     const full: Model = {
       parts: Array.from({ length: MODEL_MAX_PARTS }, (_, i) => box({ id: `p${i}` })),
     };

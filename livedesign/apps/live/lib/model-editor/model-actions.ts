@@ -5,6 +5,7 @@ import {
   addPart,
   alignParts,
   dropToPlate,
+  besideOffset,
   duplicateParts,
   groupParts,
   mirrorParts,
@@ -199,7 +200,8 @@ export function duplicate(view: ModelEditorView): void {
   let copies: string[] = [];
   let full = false;
   view.edit((m) => {
-    const out = duplicateParts(m, ids);
+    // Just beside the original, clear of it, rather than over it.
+    const out = duplicateParts(m, ids, besideOffset(m, ids));
     if (!out) {
       full = true;
       return null;

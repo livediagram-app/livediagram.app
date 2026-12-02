@@ -255,6 +255,28 @@ export function removeParts(model: Model, ids: Iterable<string>): Model {
   return { ...model, parts: model.parts.filter((p) => !sel.has(p.id)) };
 }
 
+// The gap between a copy and what it was copied from, mm.
+const COPY_GAP = 5;
+
+/** Where a copy of the selection goes: just beside it, clear of it, on the plate where there is room (to the right,
+ *  then the left, behind, in front), else to the right. */
+export function besideOffset(
+  model: Model,
+  ids: Iterable<string>,
+  boundsOf: BoundsOf = boxBounds,
+): Vec3 {
+  const b = selectionBounds(model, ids, boundsOf);
+  if (!b) return [10, 0, 0];
+  const p = plateOf(model);
+  const w = roundMm(b.max[0] - b.min[0] + COPY_GAP);
+  const d = roundMm(b.max[1] - b.min[1] + COPY_GAP);
+  if (b.max[0] + w <= p.width / 2) return [w, 0, 0];
+  if (b.min[0] - w >= -p.width / 2) return [-w, 0, 0];
+  if (b.max[1] + d <= p.depth / 2) return [0, d, 0];
+  if (b.min[1] - d >= -p.depth / 2) return [0, -d, 0];
+  return [w, 0, 0];
+}
+
 /** A copy of the selection `offset` away, its groups copied as new groups, after the last part copied. Null when
  *  the copies would pass the part cap. */
 export function duplicateParts(

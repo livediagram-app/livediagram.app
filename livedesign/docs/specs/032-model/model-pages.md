@@ -221,7 +221,8 @@ the selection: one button showing the handles in use, its glyph and name, with a
 **Turn** (E) and **Size** (R), the one in use ticked; W, E and R still switch at once), a divider, the tools named in a short word beside their glyphs, a
 divider, **Delete** (a glyph alone).
 
-- **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right).
+- **Duplicate** (Cmd/Ctrl+D; the copy just beside the original, 5 mm clear of it: to the right where the plate has
+  room, else the left, behind or in front).
 - **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
 - **Solid** and **Hole** are not on the bar: they are in the Part panel (the Quick Style sidebar)'s Kind; H still
   toggles.
