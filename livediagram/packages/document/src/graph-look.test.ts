@@ -4,6 +4,7 @@ import { labelBoxSize } from './graph-authoring';
 import { drawnCrossings } from './graph-crossings';
 import { routeLoops, segmentHitsBox, sideStepEdges, withTones, type Routes } from './graph-look';
 import { applyRoutes } from './graph-look-routes';
+import { edgeKey } from '@liveworkspace/element-model/auto-layout';
 import type { ArrowElement, BoxedElement, Element } from './index';
 
 // The graph look (docs/specs/015-api/mcp-server.md §4.7 "The graph look").
@@ -1021,5 +1022,40 @@ describe('routing against lines already routed', () => {
     const loop = routes.get('L');
     expect(loop?.kind).toBe('path');
     if (loop?.kind === 'path') for (const c of loop.corners) expect(c.x).not.toBe(218);
+  });
+});
+
+describe('side steps a fold parted', () => {
+  const sq = (id: string, x: number, y: number): Element => ({
+    id,
+    type: 'shape',
+    shape: 'square',
+    x,
+    y,
+    width: 200,
+    height: 60,
+  });
+  // A side step drawn straight down through a box now standing between it and its decision.
+  const els = (): Element[] => [
+    sq('d', 0, 0),
+    sq('m', 0, 200),
+    sq('s', 0, 400),
+    {
+      id: 'x',
+      type: 'arrow',
+      from: { kind: 'pinned', elementId: 'd', anchor: 's' },
+      to: { kind: 'pinned', elementId: 's', anchor: 'n' },
+      arrowStyle: 'angled',
+    },
+  ];
+
+  it('goes round the box it now crosses when it is level only while clear, and is left alone otherwise', () => {
+    const flat = new Set([edgeKey('d', 's')]);
+    const left: Routes = new Map();
+    routeLoops(els(), 'TB', flat, left);
+    expect(left.has('x')).toBe(false);
+    const routed: Routes = new Map();
+    routeLoops(els(), 'TB', flat, routed, undefined, flat);
+    expect(routed.has('x')).toBe(true);
   });
 });

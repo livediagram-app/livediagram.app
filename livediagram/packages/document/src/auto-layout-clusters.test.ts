@@ -334,3 +334,31 @@ describe('group member order', () => {
     expect(cy('b')).toBeLessThan(cy('a'));
   });
 });
+
+describe('wrapMembers', () => {
+  it("places each group's members as the hook gives them, with the group's own lines", () => {
+    const graph: DiagramGraph = {
+      nodes: ['a', 'b', 'c'].map((id) => ({ id, label: id.toUpperCase() })),
+      edges: [
+        { from: 'a', to: 'b' },
+        { from: 'b', to: 'c' },
+      ],
+      clusters: [{ id: 'g', members: ['a', 'b'] }],
+    };
+    const seen: number[] = [];
+    const els = layoutClusteredGraph(graph, {
+      direction: 'LR',
+      makeEdgeId: makeIds(),
+      // Stack the members in a column, whatever the layout gave them.
+      wrapMembers: (members, lines) => {
+        seen.push(members.length, lines.length);
+        return members.map((m, i) => ({ ...m, x: 0, y: i * 200 }));
+      },
+    });
+    expect(seen).toEqual([2, 1]);
+    const [a, b] = [byId(els, 'a'), byId(els, 'b')];
+    expect(a.x).toBe(b.x);
+    expect(b.y - a.y).toBe(200);
+    expect(contains(byId(els, 'g'), a) && contains(byId(els, 'g'), b)).toBe(true);
+  });
+});

@@ -123,6 +123,14 @@ describe('wrapToScreen', () => {
     }
   });
 
+  it('folds a short chain when a fold may hold fewer ranks', () => {
+    const short = laidChain(4, 'LR');
+    expect(wrapToScreen(short, 'LR').spans.length).toBeLessThanOrEqual(1);
+    const { spans, elements } = wrapToScreen(short, 'LR', { minRanks: 2 });
+    expect(spans).toHaveLength(2);
+    expect(elementsFit(elements)).toBeGreaterThan(elementsFit(short));
+  });
+
   it('is deterministic', () => {
     const a = wrapToScreen(laidChain(18, 'LR'), 'LR');
     const b = wrapToScreen(laidChain(18, 'LR'), 'LR');

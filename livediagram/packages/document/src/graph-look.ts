@@ -64,6 +64,9 @@ export function routeLoops(
   routes: Routes,
   // The router's steps for this layout (ROUTER_BUDGET by default).
   steps: number = ROUTER_BUDGET,
+  // Lines of `flat` left alone only while they cross no box: side steps, which a fold may have parted from their
+  // decision (a "no" turned back a fold now runs through the boxes between).
+  levelOnly: ReadonlySet<string> = new Set(),
 ): Element[] {
   const boxes = new Map(elements.filter(isBoxed).map((b) => [b.id, b] as const));
   const solid = [...boxes.values()].filter((b) => !isBackdrop(b));
@@ -108,7 +111,9 @@ export function routeLoops(
   const loops = elements.filter((el): el is ArrowElement => {
     if (el.type !== 'arrow') return false;
     const [f, t] = [pinnedId(el.from), pinnedId(el.to)];
-    if (!f || !t || f === t || flat.has(edgeKey(f, t)) || !boxes.has(f) || !boxes.has(t))
+    if (!f || !t || f === t || !boxes.has(f) || !boxes.has(t)) return false;
+    const key = edgeKey(f, t);
+    if (flat.has(key) && !(levelOnly.has(key) && crossesABox(el, elements, solidGrid)))
       return false;
     if (backward(el) || crossesABox(el, elements, solidGrid)) return true;
     // A line through a group it does not join goes round it too, though it touches none of the group's members.
