@@ -72,7 +72,7 @@ the mark stays crisp on top.
 
 **Names.** BPMN writes an event's, a gateway's and a data element's name under the symbol, not inside it. The palette
 places the symbol unnamed; typing names it inside, like any shape. The template and both importers put such a name in
-a text element under the symbol, as bpmn.io keeps an external label. A task's name sits inside the box, as usual.
+a text element under the symbol, as bpmn.io keeps an external label. So does graph input, for a circle node whose name outgrows it ([MCP server](../015-api/mcp-server.md) "Events keep small"). A task's name sits inside the box, as usual.
 
 ## The palette
 

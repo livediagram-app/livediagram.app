@@ -23,6 +23,7 @@ import { ENTITY_MAX_FIELDS, ENTITY_MAX_TEXT, type EntityField } from './data-sha
 import { entityHeight } from '@liveworkspace/model-core/entity-geometry';
 import { ENTITY_KEY_LABELS } from '@liveworkspace/element-model/entity-fields';
 import { C4_NODE, c4NodeElement, type C4NodeSpec } from './c4-look';
+import { CAPTION_NODE, captionedSize, type CaptionSpec } from './graph-caption-node';
 // `Element` is defined on the barrel (index.ts); a type-only import back into
 // it is erased at runtime, so the cycle is harmless — the package's sanctioned
 // pattern (auto-layout.ts does the same).
@@ -180,7 +181,8 @@ const ALIKE_LABEL_MAX = 60;
 // this at 14px.
 const GLYPH_EM = 0.53;
 const LINE_EM = 1.35;
-const LOOK_FONT_PX: Readonly<Record<GraphLook['textSize'], number>> = { sm: 14, md: 22 };
+export const LOOK_LINE_EM = LINE_EM;
+export const LOOK_FONT_PX: Readonly<Record<GraphLook['textSize'], number>> = { sm: 14, md: 22 };
 
 export function labelBoxSize(
   label: string | undefined,
@@ -317,6 +319,20 @@ export function graphToElements(
     const c4 = (n as { [C4_NODE]?: C4NodeSpec })[C4_NODE];
     if (c4)
       return { ...c4NodeElement(n.id, n.label ?? '', c4), ...(n.note ? { note: n.note } : {}) };
+    // A circle named under itself (graph-captions.ts): placed as the circle and its name together.
+    const caption = (n as { [CAPTION_NODE]?: CaptionSpec })[CAPTION_NODE];
+    if (caption)
+      return {
+        id: n.id,
+        type: 'shape' as const,
+        shape,
+        x: 0,
+        y: 0,
+        ...captionedSize(caption),
+        label: n.label ?? '',
+        [CAPTION_NODE]: caption,
+        ...(n.note ? { note: n.note } : {}),
+      } as Element;
     // A final state is its bullseye, a little larger than the start's dot so the ring reads.
     if ((shape === 'circle' || shape === 'final-state') && !(n.label ?? '').trim()) {
       const size = shape === 'final-state' ? FINAL_STATE_SIZE : DOT_SIZE;

@@ -584,7 +584,18 @@ added elements; a circle the tab had keeps its look.
 **An actor's name sits under its figure.** A node shaped `actor` writes its name in the band under the stick
 figure's feet (`textAlignY: bottom`, as the palette's actor), and a line leaving it downward starts below the name,
 not at the feet through it ([Canvas](../008-canvas/canvas-and-palette.md) "User"). Centred, "Users" was written
-across the figure's arms; the lint's `label-collision` names an actor whose name is not at the bottom.
+across the figure's arms; the lint's `label-collision` names an actor whose name is not at the bottom. A name that
+wraps in its box gets every line's room, the figure shrinking and rising over them (`actorNameRoom`): run 17's
+"Customer, Courier & Restaurant Apps" wrapped to two lines and the figure's legs ran through the first.
+
+**Events keep small.** A `circle` node whose name would grow it past the circle's floor (96), and a `final-state`
+node with a name, stays event-sized (40) and its name becomes a text element under it, centred, as BPMN writes an
+event's name ([BPMN](../009-elements/bpmn.md) "Names"); where a line runs through the name and none runs over the
+circle, the name goes over it instead (graph-captions.ts). The layout keeps room for the name on both sides, the circle
+in the middle, so lines into it stay straight. A short name that fits the floor stays inside; a node with an icon
+keeps its size; mindmap and cycle centres are not touched. Run b07's start event "Loss occurs" and timer "14-day
+response SLA timer" grew past 100 px to hold their names and dwarfed their lane, and "Claim closed" sat across the
+final state's ring.
 
 **Boxes fit their labels.** Each node is sized from its label (estimated text
 width and line count, within a sane range) and **keeps that size** through the
