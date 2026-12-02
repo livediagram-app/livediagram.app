@@ -240,7 +240,8 @@ print (`STYLE_KEYS`; `font` is a stored name already), so a printed `key=value` 
 - **Fit to label.** After a `set` that changes a shape's `label` (or `text` / `shape`), when the shape has no
   `fixedSize`, its `textSize` is not `scale`, and `labelBoxSize(label, shape)` exceeds its box, the box grows to
   the larger of each side around its centre (`x -= dw / 2`, `y -= dh / 2`, rounded), annotated `widened w→w'` and
-  `taller h→h'` (EO22). It never shrinks.
+  `taller h→h'` (EO22). It never shrinks. A new label whose longest word is wider than the box's room (`wordShortfall`)
+  widens it by the difference too, so the word never breaks mid-way.
 - **Fit to label, text.** After a `set` that changes a text's `label`, when its old words sat on one line in its box
   and its new ones do not, the box widens to hold them on one line (`textWordsWidth`, at most `TEXT_GROW_MAX`,
   1200 px), kept where its words sit (its left edge, centre or right edge, by its alignment), annotated
@@ -457,7 +458,9 @@ On the working state, in order:
 `tab === null`, and a changeset with a `replace` body on a tab id the document lacks creates that tab.
 
 - `graph` / `mermaid`: `resolveGraphInput` then `layoutGraph` (the label cap included).
-- `elements`: `normaliseElements`, shape kinds coerced, `applyLayout(body.layout, elements)`, then `buildTab`'s
+- `elements`: `normaliseElements`, then `widenToLabels` (a new box short of its longest word or heading widened, what
+  stands right of it and level moved aside, what holds it grown), shape kinds coerced, `applyLayout(body.layout,
+elements)`, then `buildTab`'s
   facing bends (`withFacingBends`, [Layout cleanup](../../008-canvas/layout-cleanup.md) "Angled lines bend twice")
   and diagram keys settled.
 - `template`: `buildTemplateTab(...).elements`; on a new tab the whole `buildTemplateTab` result.

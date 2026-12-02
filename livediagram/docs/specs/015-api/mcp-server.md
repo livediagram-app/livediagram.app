@@ -538,6 +538,14 @@ labels were shortened and what each now reads ("What a graph leaves out"). An ed
 the same way, an arrow having no note. The lint's `label-overflow` finding catches any box whose label would still
 render cut. In the template look the boxes of one kind share the size the largest of them needs, but a label over
 60 characters keeps its box's own size (at least its siblings'), so one sentence does not inflate every step.
+A box is never narrower than its **longest word**, an inline icon's room beside it taken off, so no word breaks
+mid-way ("CloudFron" / "t"); a group's frame and a boundary are never narrower than their **heading**, so it stays on
+one line in its band or tab, nested frames included; and a C4 card is as tall as its description's wrapped lines
+need at the canvas's line height. These hold for elements an agent places by hand too: a `replace` with `elements`
+widens each new box short of its longest word or heading, moving what stands to its right, level with it, aside by
+as much and growing what holds it, so the gaps it was given stay (`widenToLabels`, label-fit.ts); and a `set` that
+gives a box a longer word widens it around its centre (EO22). The lint's `label-overflow` names any word, heading or
+card description still cut.
 
 **An actor's name sits under its figure.** A node shaped `actor` writes its name in the band under the stick
 figure's feet (`textAlignY: bottom`, as the palette's actor), and a line leaving it downward starts below the name,
@@ -564,6 +572,11 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   or end") shows them; a diamond is `soft`. A node's `tone` overrides: `strong` (bold), `soft`,
   `muted` (outlined and dashed, the exception idiom) or `plain`. `icon` puts an icon (an id from `search_icons`) on
   the box; an id that names none is refused.
+- **Lines keep clearly apart.** Two lines never ride side by side a fan's breadth apart down a long run, which reads
+  as one doubled line: ends fanned on one anchor whose last runs share 40 px or more each take their own anchor on
+  that side, a quarter apart (two labelled lines into one table's top), and two lines' middle runs closer than 28 px
+  down one channel are pushed apart to it, where neither then strikes a box (graph-parallel-runs.ts). The lint's
+  `edge-overlap` names lines still side by side.
 - **Starts are exact.** A `flow` line whose start is the one line fanning at its anchor starts exactly on it
   (`exactStart`, as a flowchart's connectors do in the editor), and a `mindmap` connector always does; a start that
   shares its anchor with another fanning line keeps fanning. Nothing moves on the page; the switch is what an
@@ -750,7 +763,7 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   database, a node in a group a container and any other a software system. A card's name is the `label`, its meta line the `tech` (the technology: "Go", "PostgreSQL") or else its kind's name
   ("Person", "Software system", "Container", "Component", "External system"), and its body the `description` (what
   it does, up to 120 characters; a longer one is cut at a word with its whole text kept in the note); a database
-  draws its name over its technology. Cards are 280 wide, wider for a long name (up to 420, so a name is never cut), as tall as their description needs (up to four lines),
+  draws its name over its technology. Cards are 280 wide, wider for a long name (up to 420, so a name is never cut), as tall as their description's wrapped lines need at the canvas's line height,
   every card keeping its C4 fill and its ink under any theme (`themeLockFill`, `themeLockText`). Each **group** is a **boundary** in the C4 style:
   its label bold in the bottom-left corner, its meta line in brackets under it, "Container" when it holds a
   component and "Software system" otherwise; its members sit at its top, the heading's band at its foot. A **key**
