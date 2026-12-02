@@ -68,14 +68,17 @@ describe('screen fit', () => {
       [
         'aws-run',
         'aws-vpc-run',
+        'c4-containers-run',
         'cicd-pipeline',
         'claim-lanes-run',
+        'decision-tree-run',
         'food-delivery-flat',
         'food-delivery-run',
         'food-delivery',
         'game-backend-run',
         'grouped-pipeline',
         'home-network-run',
+        'login-back-run',
         'login-loop-run',
         'login-run',
         'make-tea',
@@ -87,6 +90,7 @@ describe('screen fit', () => {
         'online-shop',
         'order-states',
         'ride-down-run',
+        'ride-overview-r5-run',
         'ride-overview-run',
         'ride-sharing-run',
         'ride-sharing',
@@ -258,6 +262,13 @@ describe('screen fit', () => {
     // "Attempts reached 5?" pulled across the rank and looping over the top: a side step now travels with the node
     // that sends it out (element-model auto-layout.ts), 0 at 50%. Run 13's AWS VPC held at 1 crossing and 59%.
     ['ride-down-run', 5, 0.65],
+    // Round 6 (2026-12-03). Run 12's decision chain of six diamonds, one column at 43%: folded into two (graph-wrap.ts
+    // WRAP_GAIN 8%), 0 crossings at 49%. Held as they were: run 02's login with its retry round the outside (no near
+    // way crosses fewer than two lines), 0 at 50%; run 19's overview, 8 at 41%; b17's C4 containers, 4 at 41%.
+    ['decision-tree-run', 0, 0.48],
+    ['login-back-run', 0, 0.49],
+    ['ride-overview-r5-run', 8, 0.4],
+    ['c4-containers-run', 4, 0.4],
     ['login-loop-run', 0, 0.49],
     ['aws-vpc-run', 1, 0.58],
   ] as const)(
@@ -301,5 +312,24 @@ describe('screen fit', () => {
     const { zoom, crossings } = measure('ride-overview-run');
     expect(crossings).toBeLessThanOrEqual(11);
     expect(zoom).toBeGreaterThanOrEqual(0.48);
+  });
+
+  it('draws run 12’s two lines from one decision to the next apart, not doubled', () => {
+    const graph = resolveGraphInput(
+      JSON.parse(readFileSync(join(DIR, 'decision-tree-run.json'), 'utf8')) as {
+        graph: GraphInput;
+      },
+    ).graph!;
+    const sides = layoutGraph(graph).flatMap((el) =>
+      el.type === 'arrow' &&
+      el.from.kind === 'pinned' &&
+      el.from.elementId === 'q2' &&
+      el.to.kind === 'pinned' &&
+      el.to.elementId === 'q3'
+        ? [el.from.anchor]
+        : [],
+    );
+    expect(sides).toHaveLength(2);
+    expect(new Set(sides).size).toBe(2);
   });
 });

@@ -316,7 +316,7 @@ describe('applyReplace refusals', () => {
 // A replace drawn other than as asked says so (docs/specs/024-agents/agent-changesets.md "A replace says what it
 // drew"): seven services that cross at least three times as many lines drawn down as across (graph-turn.ts).
 describe('applyReplace: a graph drawn the other way', () => {
-  const pairs = '0>1 1>2 4>0 0>6 0>2 0>6 6>3 2>6 2>4 1>2 0>5 3>6 2>1'.split(' ');
+  const pairs = '0>1 1>2 2>1 6>3 2>4 5>6 5>3 3>1 2>6 1>6 3>5 6>2'.split(' ');
   const turning = {
     direction: 'down' as const,
     nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),

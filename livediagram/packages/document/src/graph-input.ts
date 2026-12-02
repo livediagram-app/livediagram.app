@@ -62,7 +62,7 @@ import {
 import { withHeaderAndKey, type GraphKey } from './graph-header';
 import { layoutLanes } from './graph-lanes';
 import { wrapLanes } from './graph-lanes-wrap';
-import { branchExits, withExactEnds, withExactStarts } from './graph-branches';
+import { branchExits, parallelSides, withExactEnds, withExactStarts } from './graph-branches';
 import { layoutCycle } from './graph-cycle';
 import { layoutMindmapGraph } from './graph-mindmap';
 import { layoutStormGraph } from './graph-storm';
@@ -341,7 +341,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       // Trunks and buses (graph-branches.ts); then, down a flow, a step's exits that keep their own start
       // leave by different sides.
       laid = withExactEnds(laid);
-      if (style === 'flow') laid = branchExits(laid, { axis, eligible: (a) => !a.exactStart });
+      if (style === 'flow')
+        laid = parallelSides(branchExits(laid, { axis, eligible: (a) => !a.exactStart }), axis);
       laid = spreadChannels(withOrthogonalBends(laid, axis), axis);
       // Anchors first, every pass; then each routed arrow's bends from its final, fanned ends.
       const routes: Routes = new Map();

@@ -1,0 +1,327 @@
+{
+  "graph": {
+    "title": "Ride-Sharing Platform: System Architecture",
+    "subtitle": "Clients call services through the API gateway; services publish events to Kafka, which feeds ML and analytics.",
+    "direction": "down",
+    "style": "flow",
+    "key": true,
+    "nodes": [
+      {
+        "id": "rider",
+        "label": "Rider Mobile App",
+        "icon": "phone"
+      },
+      {
+        "id": "driver",
+        "label": "Driver Mobile App",
+        "icon": "phone"
+      },
+      {
+        "id": "admin",
+        "label": "Web Admin Console",
+        "icon": "monitor"
+      },
+      {
+        "id": "gw",
+        "label": "API Gateway",
+        "note": "REST/gRPC and WebSocket entry point: routing, rate limiting, TLS termination",
+        "tone": "strong"
+      },
+      {
+        "id": "auth",
+        "label": "Auth Service",
+        "note": "OAuth2/JWT, phone OTP login, driver verification, RBAC for admin"
+      },
+      {
+        "id": "trip",
+        "label": "Trip Service",
+        "note": "Trip lifecycle state machine: requested, matched, en route, in progress, completed"
+      },
+      {
+        "id": "match",
+        "label": "Matching Service",
+        "note": "See the Matching Service tab",
+        "tone": "strong"
+      },
+      {
+        "id": "pricing",
+        "label": "Pricing Service",
+        "note": "Fare estimates, surge multipliers, promos"
+      },
+      {
+        "id": "ml",
+        "label": "Surge ML Model",
+        "note": "Demand/supply forecasting served online per geo cell",
+        "tone": "soft"
+      },
+      {
+        "id": "pay",
+        "label": "Payments Service",
+        "note": "Charges, payouts to drivers, refunds, idempotent ledger"
+      },
+      {
+        "id": "rating",
+        "label": "Ratings Service"
+      },
+      {
+        "id": "notif",
+        "label": "Notification Service",
+        "note": "Push, SMS and email fan-out"
+      },
+      {
+        "id": "maps",
+        "label": "Maps and Location Service",
+        "note": "Driver location ingestion, ETA, routing, geocoding"
+      },
+      {
+        "id": "pg",
+        "label": "Trips DB (PostgreSQL)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "paydb",
+        "label": "Payments Ledger DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "redis",
+        "label": "Redis (geo index, cache)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "ratedb",
+        "label": "Ratings Store (NoSQL)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "kafka",
+        "label": "Kafka Event Stream",
+        "tone": "strong"
+      },
+      {
+        "id": "flink",
+        "label": "Stream Processor (Flink)"
+      },
+      {
+        "id": "fs",
+        "label": "Feature Store",
+        "shape": "cylinder"
+      },
+      {
+        "id": "train",
+        "label": "ML Training Pipeline",
+        "tone": "soft"
+      },
+      {
+        "id": "lake",
+        "label": "Data Lake (S3)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "dw",
+        "label": "Analytics Warehouse",
+        "shape": "cylinder"
+      },
+      {
+        "id": "bi",
+        "label": "BI Dashboards"
+      },
+      {
+        "id": "stripe",
+        "label": "Stripe",
+        "tone": "muted",
+        "shape": "cloud"
+      },
+      {
+        "id": "gmaps",
+        "label": "Google Maps Platform",
+        "tone": "muted",
+        "shape": "cloud"
+      },
+      {
+        "id": "twilio",
+        "label": "Twilio (SMS/Voice)",
+        "tone": "muted",
+        "shape": "cloud"
+      }
+    ],
+    "groups": [
+      {
+        "id": "g_clients",
+        "label": "Clients",
+        "members": ["rider", "driver", "admin"]
+      },
+      {
+        "id": "g_edge",
+        "label": "Edge and Identity",
+        "members": ["gw", "auth"]
+      },
+      {
+        "id": "g_svc",
+        "label": "Core Microservices",
+        "members": ["trip", "match", "pricing", "ml", "pay", "rating", "notif", "maps"]
+      },
+      {
+        "id": "g_data",
+        "label": "Operational Data Stores",
+        "members": ["pg", "paydb", "redis", "ratedb"]
+      },
+      {
+        "id": "g_stream",
+        "label": "Streaming, ML and Analytics",
+        "members": ["kafka", "flink", "fs", "train", "lake", "dw", "bi"]
+      },
+      {
+        "id": "g_3p",
+        "label": "Third Parties",
+        "members": ["stripe", "gmaps", "twilio"]
+      }
+    ],
+    "edges": [
+      {
+        "from": "rider",
+        "to": "gw",
+        "label": "HTTPS / WebSocket"
+      },
+      {
+        "from": "driver",
+        "to": "gw",
+        "label": "HTTPS / WebSocket"
+      },
+      {
+        "from": "admin",
+        "to": "gw",
+        "label": "HTTPS"
+      },
+      {
+        "from": "gw",
+        "to": "auth",
+        "label": "verify token"
+      },
+      {
+        "from": "gw",
+        "to": "trip"
+      },
+      {
+        "from": "gw",
+        "to": "maps",
+        "label": "location updates"
+      },
+      {
+        "from": "trip",
+        "to": "match",
+        "label": "request ride"
+      },
+      {
+        "from": "trip",
+        "to": "pricing",
+        "label": "fare quote"
+      },
+      {
+        "from": "pricing",
+        "to": "ml",
+        "label": "surge score"
+      },
+      {
+        "from": "trip",
+        "to": "pay",
+        "label": "charge on completion"
+      },
+      {
+        "from": "trip",
+        "to": "rating",
+        "label": "after trip"
+      },
+      {
+        "from": "match",
+        "to": "maps",
+        "label": "nearby drivers, ETA"
+      },
+      {
+        "from": "trip",
+        "to": "pg"
+      },
+      {
+        "from": "pay",
+        "to": "paydb"
+      },
+      {
+        "from": "maps",
+        "to": "redis"
+      },
+      {
+        "from": "rating",
+        "to": "ratedb"
+      },
+      {
+        "from": "trip",
+        "to": "notif",
+        "label": "status events"
+      },
+      {
+        "from": "pay",
+        "to": "stripe",
+        "label": "cards, payouts"
+      },
+      {
+        "from": "maps",
+        "to": "gmaps",
+        "label": "routes, geocode",
+        "line": "dashed"
+      },
+      {
+        "from": "notif",
+        "to": "twilio",
+        "label": "SMS, masked calls"
+      },
+      {
+        "from": "trip",
+        "to": "kafka",
+        "label": "trip events",
+        "line": "dashed"
+      },
+      {
+        "from": "maps",
+        "to": "kafka",
+        "label": "location stream",
+        "line": "dashed"
+      },
+      {
+        "from": "kafka",
+        "to": "flink"
+      },
+      {
+        "from": "flink",
+        "to": "fs",
+        "label": "demand/supply features"
+      },
+      {
+        "from": "fs",
+        "to": "ml",
+        "label": "online features"
+      },
+      {
+        "from": "kafka",
+        "to": "lake"
+      },
+      {
+        "from": "lake",
+        "to": "dw"
+      },
+      {
+        "from": "lake",
+        "to": "train"
+      },
+      {
+        "from": "train",
+        "to": "ml",
+        "label": "deploy model",
+        "line": "dashed"
+      },
+      {
+        "from": "dw",
+        "to": "bi"
+      }
+    ]
+  }
+}

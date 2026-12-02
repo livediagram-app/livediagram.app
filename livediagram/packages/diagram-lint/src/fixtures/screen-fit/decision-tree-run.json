@@ -1,0 +1,140 @@
+{
+  "graph": {
+    "title": "Refactor or Rewrite a Legacy Service?",
+    "subtitle": "Answer each question from the top. Default to refactoring unless the evidence points clearly to a rewrite.",
+    "direction": "down",
+    "style": "flow",
+    "nodes": [
+      {
+        "id": "start",
+        "label": "Legacy service causing pain",
+        "shape": "stadium"
+      },
+      {
+        "id": "q1",
+        "label": "Is the business domain still well understood?",
+        "shape": "diamond"
+      },
+      {
+        "id": "q2",
+        "label": "Does it have tests or can you add characterization tests?",
+        "shape": "diamond"
+      },
+      {
+        "id": "q3",
+        "label": "Is the core architecture fundamentally wrong for new needs?",
+        "shape": "diamond"
+      },
+      {
+        "id": "q4",
+        "label": "Is the tech stack dead or unhireable?",
+        "shape": "diamond"
+      },
+      {
+        "id": "q5",
+        "label": "Can you ship incremental value during the work?",
+        "shape": "diamond"
+      },
+      {
+        "id": "q6",
+        "label": "Can the team fund 6+ months without feature parity delivery?",
+        "shape": "diamond"
+      },
+      {
+        "id": "discover",
+        "label": "Do discovery first: document behavior, interview owners",
+        "tone": "muted"
+      },
+      {
+        "id": "refactor",
+        "label": "REFACTOR in place",
+        "shape": "stadium",
+        "tone": "strong"
+      },
+      {
+        "id": "strangler",
+        "label": "STRANGLER FIG: replace piece by piece behind a facade",
+        "shape": "stadium",
+        "tone": "strong"
+      },
+      {
+        "id": "rewrite",
+        "label": "REWRITE with parallel run and staged cutover",
+        "shape": "stadium",
+        "tone": "strong"
+      },
+      {
+        "id": "reconsider",
+        "label": "Do not rewrite yet: stabilize and refactor hot spots",
+        "shape": "stadium",
+        "tone": "soft"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "q1"
+      },
+      {
+        "from": "q1",
+        "to": "discover",
+        "label": "No"
+      },
+      {
+        "from": "discover",
+        "to": "q2"
+      },
+      {
+        "from": "q1",
+        "to": "q2",
+        "label": "Yes"
+      },
+      {
+        "from": "q2",
+        "to": "q3",
+        "label": "Yes"
+      },
+      {
+        "from": "q2",
+        "to": "q3",
+        "label": "No: add them first",
+        "line": "dashed"
+      },
+      {
+        "from": "q3",
+        "to": "refactor",
+        "label": "No"
+      },
+      {
+        "from": "q3",
+        "to": "q4",
+        "label": "Yes"
+      },
+      {
+        "from": "q4",
+        "to": "q5",
+        "label": "Yes or No"
+      },
+      {
+        "from": "q5",
+        "to": "strangler",
+        "label": "Yes"
+      },
+      {
+        "from": "q5",
+        "to": "q6",
+        "label": "No"
+      },
+      {
+        "from": "q6",
+        "to": "rewrite",
+        "label": "Yes"
+      },
+      {
+        "from": "q6",
+        "to": "reconsider",
+        "label": "No"
+      }
+    ]
+  }
+}

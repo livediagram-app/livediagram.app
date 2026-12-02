@@ -1,0 +1,173 @@
+{
+  "graph": {
+    "title": "Login Flow",
+    "subtitle": "Email and password, 5-attempt lockout, optional 2FA",
+    "direction": "down",
+    "nodes": [
+      {
+        "id": "start",
+        "label": "User opens login page",
+        "shape": "stadium"
+      },
+      {
+        "id": "enter",
+        "label": "Enter email and password"
+      },
+      {
+        "id": "lockedcheck",
+        "label": "Account locked?",
+        "shape": "diamond"
+      },
+      {
+        "id": "locked",
+        "label": "Show lockout message",
+        "tone": "muted"
+      },
+      {
+        "id": "verify",
+        "label": "Credentials valid?",
+        "shape": "diamond"
+      },
+      {
+        "id": "inc",
+        "label": "Increment failed attempts"
+      },
+      {
+        "id": "five",
+        "label": "Attempts reached 5?",
+        "shape": "diamond"
+      },
+      {
+        "id": "lock",
+        "label": "Lock account and notify user",
+        "tone": "strong"
+      },
+      {
+        "id": "retry",
+        "label": "Show error, allow retry"
+      },
+      {
+        "id": "reset",
+        "label": "Reset failed attempts"
+      },
+      {
+        "id": "has2fa",
+        "label": "2FA enabled?",
+        "shape": "diamond"
+      },
+      {
+        "id": "code",
+        "label": "Enter 2FA code"
+      },
+      {
+        "id": "codeok",
+        "label": "Code valid?",
+        "shape": "diamond"
+      },
+      {
+        "id": "session",
+        "label": "Create session"
+      },
+      {
+        "id": "done",
+        "label": "Redirect to dashboard",
+        "shape": "stadium"
+      },
+      {
+        "id": "end",
+        "label": "Login denied",
+        "shape": "stadium"
+      }
+    ],
+    "edges": [
+      {
+        "from": "start",
+        "to": "enter"
+      },
+      {
+        "from": "enter",
+        "to": "lockedcheck"
+      },
+      {
+        "from": "lockedcheck",
+        "to": "locked",
+        "label": "Yes"
+      },
+      {
+        "from": "locked",
+        "to": "end"
+      },
+      {
+        "from": "lockedcheck",
+        "to": "verify",
+        "label": "No"
+      },
+      {
+        "from": "verify",
+        "to": "inc",
+        "label": "No"
+      },
+      {
+        "from": "inc",
+        "to": "five"
+      },
+      {
+        "from": "five",
+        "to": "lock",
+        "label": "Yes"
+      },
+      {
+        "from": "lock",
+        "to": "end"
+      },
+      {
+        "from": "five",
+        "to": "retry",
+        "label": "No"
+      },
+      {
+        "from": "retry",
+        "to": "enter",
+        "line": "dashed"
+      },
+      {
+        "from": "verify",
+        "to": "reset",
+        "label": "Yes"
+      },
+      {
+        "from": "reset",
+        "to": "has2fa"
+      },
+      {
+        "from": "has2fa",
+        "to": "code",
+        "label": "Yes"
+      },
+      {
+        "from": "has2fa",
+        "to": "session",
+        "label": "No"
+      },
+      {
+        "from": "code",
+        "to": "codeok"
+      },
+      {
+        "from": "codeok",
+        "to": "session",
+        "label": "Yes"
+      },
+      {
+        "from": "codeok",
+        "to": "code",
+        "label": "No, retry",
+        "line": "dashed"
+      },
+      {
+        "from": "session",
+        "to": "done"
+      }
+    ]
+  }
+}

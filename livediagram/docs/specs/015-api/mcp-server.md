@@ -642,6 +642,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   crossings are reduced, a side step travels with the decision that sends it out (and its own side steps with it),
   ordered by the lines of all of them: reduced apart, a step a side step leads to was ordered against where the side
   step had been, and its line crossed the rank to reach it (run 02's "Attempts reached 5?" looping over the top).
+- **Two lines between one pair split sides.** Where a step has two or more lines to the same next step (a
+  decision's "Yes" and "No: add them first" both onward), the first keeps the point and each other leaves by a free
+  side across the flow and enters the next step by that same side: drawn on the point they ran side by side, doubled
+  (run 12).
 - **Loops go round the outside.** An edge back to an earlier rank (a retry, a loop) leaves its source by the side
   away from the spine, runs outside every box between, and enters its target from that side: an elbow that never
   crosses the spine. Several loops take separate tracks. On a drawing of up to 120 boxes a loop or a detour is first
@@ -763,8 +767,8 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   kept only when it crosses fewer lines than the flow as placed, and then only if it scores best as any candidate
   does; it is not drawn at all when the flow as placed crosses nothing.
 - **Long flows wrap to the screen.** A flow whose main path runs long (a chain or pipeline of many
-  steps) folds into rows (across) or columns (down) that read in order, when folding fits the screen at least 15%
-  larger: up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
+  steps) folds into rows (across) or columns (down) that read in order, when folding fits the screen at least 8%
+  larger (run 12's decision chain of six diamonds, one column at 43%, two at 49%): up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
   the first costing the fold 15%. The step that ends one fold turns into the next by a clear return: out of its far
   side, along the gap between the folds and into the next fold's first step, never through a box. A flow with groups
   folds only between groups, each group whole (its frame and members one piece): a chain of groups, each feeding the
