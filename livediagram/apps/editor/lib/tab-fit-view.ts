@@ -4,7 +4,14 @@
 // the Fit button (hooks/canvas/useEditorViewport) and a double-tap's fit back out to the whole tab
 // (hooks/canvas/useDoubleTapZoom), so both land on the same view.
 
-import { arrowLabelPass, contentBounds, isBoxed, type Element } from '@livediagram/document';
+import {
+  arrowLabelPass,
+  contentBounds,
+  isBoxed,
+  type ArrowLabelLayout,
+  type Element,
+} from '@livediagram/document';
+import { publishedLabelPlate } from '@liveworkspace/workbench/lib/label-plates';
 import {
   fitClearOfPanel,
   MAP_PANEL_SELECTOR,
@@ -58,15 +65,36 @@ export function tabFitView(canvas: HTMLElement | null, elements: Element[]): Vie
 }
 
 /** What the tab draws: its boxes, each line's route and its label plate, as an export frames them. A line that loops
- *  out past the boxes (an ER table's `parent_of` round its corner) or a label set beyond them stays in view. */
+ *  out past the boxes (an ER table's `parent_of` round its corner) or a label set beyond them stays in view. The
+ *  plates are the canvas's own (label-plates.ts), so a fit adds only the routes; a tab the canvas has not laid out
+ *  (or an arrow it drew as another object) has its labels laid out here, once per elements array. */
 export function drawnBox(elements: Element[]): {
   x: number;
   y: number;
   width: number;
   height: number;
 } {
-  const b = contentBounds(elements, arrowLabelPass(elements));
+  const b = contentBounds(elements, { layouts: platesOf(elements), knockoutsOf: () => [] });
   return { x: b.x, y: b.y, width: b.w, height: b.h };
+}
+
+const laidOut = new WeakMap<Element[], ReadonlyMap<string, ArrowLabelLayout>>();
+
+function platesOf(elements: Element[]): ReadonlyMap<string, ArrowLabelLayout> {
+  const plates = new Map<string, ArrowLabelLayout>();
+  for (const el of elements) {
+    if (el.type !== 'arrow' || !el.label?.trim()) continue;
+    const plate = publishedLabelPlate(el);
+    if (plate === undefined) return laidOutOnce(elements);
+    if (plate) plates.set(el.id, plate);
+  }
+  return plates;
+}
+
+function laidOutOnce(elements: Element[]): ReadonlyMap<string, ArrowLabelLayout> {
+  let layouts = laidOut.get(elements);
+  if (!layouts) laidOut.set(elements, (layouts = arrowLabelPass(elements).layouts));
+  return layouts;
 }
 
 /** The margin a fit keeps on every side of the canvas: the Fit to Screen padding, or the Palette strip's depth. */
