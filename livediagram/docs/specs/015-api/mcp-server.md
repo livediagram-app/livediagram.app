@@ -349,7 +349,8 @@ in this call`); an arrow to nowhere is never stored.
 
 **Values checked.** A whole element the model sends (on `create_document`, `add_tab`, `replace` and an ops `add`)
 is checked as an edit operation's `set` checks a field: a field its type does not have is refused with the fields
-like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), a value off a closed vocabulary
+like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), or, for a graph node's own field
+(`tone`, `role`), where that word belongs and what an element uses instead, a value off a closed vocabulary
 (`textSize` `sm`, `md`, `lg`, `scale` or a pixel number; the alignments, arrow styles, ends and heads, border styles
 and radii, and the diagram-building kinds' looks, media, attach points, boundary styles and pyramid variants: the
 same list edit operations check, [Edit operations](../024-agents/edit-operations.md)) is refused naming the values,

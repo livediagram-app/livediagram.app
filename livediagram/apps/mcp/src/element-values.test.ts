@@ -30,6 +30,15 @@ describe('elementsIssue', () => {
     );
   });
 
+  it('says where a graph node\'s field belongs when an element carries it (run b08\'s "tone")', () => {
+    expect(elementsIssue([box({ tone: 'strong' })])).toBe(
+      'element "b1": "tone" is not a field of a shape; tone is a graph node\'s colour role (graph input); an element takes fillColor, strokeColor and textColor.',
+    );
+    expect(elementsIssue([box({ role: 'CEO' })])).toMatch(
+      /"role" is not a field of a shape; role is a graph node's person card/,
+    );
+  });
+
   it('refuses a text size off the scale', () => {
     expect(elementsIssue([box({ textSize: 'xl' })])).toBe(
       'element "b1": textSize "xl" is not one of sm, md, lg, scale.',
