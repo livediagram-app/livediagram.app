@@ -571,6 +571,26 @@ side needs that gap as wide as its plate, and one down between two stacked boxes
 moving on by what it lacks and a frame or boundary spanning it growing by as much, so no other gap changes (`openLabelGaps`,
 graph-label-gaps.ts). Run 18's "Makes API calls to · JSON/HTTPS" sat across Mobile App's description.
 
+**A label keeps off other lines.** An edge label another line runs across (struck through, not on a track it shares
+as a bus) slides along its own line to the first spot, of 0.25, 0.75, 0.33, 0.67, 0.5, 0.15 and 0.85 along it, whose
+plate meets no other line, no other label and no box it is not wholly inside, and keeps it as its `labelOffset`
+(`labelsOffLines`, labels-off-lines.ts); one with no clear spot stays. A graph's labels are checked last, the look's
+own placements included; a `create_document` tab's own `elements`, a `replace` and an `update_document` check the
+arrows they add or write, and a `labelOffset` the agent gave is never moved. Two straight associations crossing struck
+each other's names (run b06), and "results" sat on "stats" by the leaderboard (run b12).
+
+**A line keeps out from behind boxes.** An angled line an agent pins to two boxes, with no bends of its own, whose
+route passes behind a box it does not join (not a frame holding an end) takes, of the four sides on each end, those
+whose route passes behind the fewest boxes, the shortest of them, when that is fewer than it had (`anchorsClearOfBoxes`,
+anchors-clear.ts). Pinned below S3 into dbt's right side, a line ran down through Snowflake (run b14). It applies on
+the same creates and changes as the label pass above, to the arrows they add or write.
+
+**A line keeps off a frame's edge.** In a graph, an elbow's cross run within 20 px of a frame's edge it spans reads as
+the frame's border: it moves into the middle of the room between that edge and its own nearer end, runs moved into
+one room spread 14 px apart in their order (a trunk's runs together), and only where the line then crosses no more
+lines than it did (`channelsOffFrames`, graph-frame-channels.ts). The Ethernet line and a dashed backhaul ran 4 and 18
+px above the main network's frame (run b05).
+
 **An entity holds its rows.** An entity (a table, a UML class) an agent places is as tall as its rows: written taller,
 it comes down to them; shorter, it grows to them, what is below making room (label-fit.ts). Eight rows in a 320 tall
 class drew it half empty (run b06).

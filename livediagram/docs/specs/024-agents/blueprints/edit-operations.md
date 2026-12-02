@@ -461,6 +461,10 @@ On the working state, in order:
    "Management" and "assessment" broke mid-word. What each box holds and what stands before it level with it are found
    once, by spans (`spanIndex`), not by scanning every pair each round: 500 boxes resized on a 2,000-box tab fit in
    about 100 ms, where the pairwise scan took over 500.
+   Then every arrow the changeset added or wrote: an angled one behind a box takes the sides that keep it clear
+   (`anchorsClearOfBoxes`), and a label another line strikes slides along its line to a clear spot (`labelsOffLines`;
+   [mcp-server.md §4.7](../../015-api/mcp-server.md) "A label keeps off other lines", "A line keeps out from behind
+   boxes"). A `labelOffset` the changeset gave stays.
 3. `landWorkshopArrivals(tab, elements, 'ops')`: on an event-storming tab, workshop notes added or moved land on
    lanes; a landed note joins `state.moved` with annotation `landed on a lane`.
 4. `rebindArrowAnchorsAfterMove(elements, geometryChanged)` for every boxed element whose box changed.
