@@ -103,6 +103,16 @@ describe('useModelEditor', () => {
     expect(commitTabs).toHaveBeenCalledTimes(1);
   });
 
+  it("folds a follow-up (a text part's letters) into the step before it", () => {
+    const { hook, commitTabs, tickTabs, markCheckpoint } = setup();
+    const add = (id: string) => (m: Model) => ({ ...m, parts: [...m.parts, box(id)] });
+    hook.result.current.model.edit(add('a'));
+    hook.result.current.model.edit(add('b'), undefined, 'follow');
+    expect(commitTabs).toHaveBeenCalledTimes(1);
+    expect(tickTabs).toHaveBeenCalledTimes(1);
+    expect(markCheckpoint).not.toHaveBeenCalled();
+  });
+
   it('commits nothing for a change that changes nothing', () => {
     const { hook, queued } = setup();
     hook.result.current.model.edit(() => null);

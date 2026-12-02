@@ -50,7 +50,9 @@ export type ModelEditorView = {
   /** One edit of the model in focus, one undo step; null or the same model changes nothing. `event` is the
    *  telemetry name (`Element · Used ·`). */
   // `live`: one of a run (a scrub, a wheel) shown at once; the run is one step to undo, closed by `settle`.
-  edit: (change: (model: Model) => Model | null, event?: string, live?: boolean) => void;
+  // `'follow'`: what an edit already made fills in later (a text part's letters, drawn once its font is in): folded into
+  // the step before it, never a step of its own, so Undo never seems to do nothing.
+  edit: (change: (model: Model) => Model | null, event?: string, live?: boolean | 'follow') => void;
   // Closes a live run: the next edit is a step of its own.
   settle: () => void;
   // Each page's last picture (its preview while it is out of focus), by page id.
@@ -164,7 +166,7 @@ export function useModelEditor<V extends PagesModeView>({
   // A live run under way (a scrub, a wheel): its start is marked once, and each step ticks the present.
   const liveRun = useRef(false);
   const edit = useCallback(
-    (change: (model: Model) => Model | null, event?: string, live = false) => {
+    (change: (model: Model) => Model | null, event?: string, live: boolean | 'follow' = false) => {
       if (!focusId || !mayEdit) return;
       const pageId = focusId;
       const before = currentRef.current[pageId] ?? EMPTY;
@@ -175,6 +177,10 @@ export function useModelEditor<V extends PagesModeView>({
       currentRef.current = { ...currentRef.current, [pageId]: after };
       const map = (tabs: Tab[]) =>
         tabs.map((t) => (t.id === tabId ? withModel(t, pageId, after) : t));
+      if (live === 'follow') {
+        tickTabs(map);
+        return;
+      }
       if (live) {
         if (!liveRun.current) {
           markCheckpoint();

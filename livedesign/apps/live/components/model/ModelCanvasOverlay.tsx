@@ -27,7 +27,11 @@ import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { liveViewport, useDarkMode, useLiveCanvas } from '@/lib/model-editor/live-canvas';
 import { modelUi, selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
-import { keysTakenElsewhere, modelKeyAction } from '@/lib/model-editor/model-keys';
+import {
+  escapeTakenElsewhere,
+  keysTakenElsewhere,
+  modelKeyAction,
+} from '@/lib/model-editor/model-keys';
 import * as act from '@/lib/model-editor/model-actions';
 import { outlineOfSvg } from '@/lib/model-editor/outlines';
 import { textPartOutline } from '@/lib/model-editor/text-outline';
@@ -227,7 +231,11 @@ export function ModelCanvasOverlay({
       for (const p of waiting) {
         const made = await textPartOutline(p.text ?? 'Text', p.font);
         if (!live || !made) continue;
-        latest.current.edit((m) => patchParts(m, [p.id], { outline: made.outline }));
+        latest.current.edit(
+          (m) => patchParts(m, [p.id], { outline: made.outline }),
+          undefined,
+          'follow',
+        );
       }
     })();
     return () => {
@@ -252,7 +260,7 @@ export function ModelCanvasOverlay({
       // Keys that act on parts leave the canvas's own selection alone only while parts are selected.
       const needsSelection = !['select-all', 'fit', 'mode', 'clear'].includes(a.do);
       if (needsSelection && !sel.length) return;
-      if (a.do === 'clear' && !sel.length) return;
+      if (a.do === 'clear' && (!sel.length || escapeTakenElsewhere())) return;
       e.preventDefault();
       e.stopPropagation();
       switch (a.do) {
