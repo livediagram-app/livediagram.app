@@ -3,7 +3,7 @@
 // A live embed's face (live-embeds.md "What a reader sees"): each state's words and controls, the snapshot under all
 // of them (unreadable to a reader without access), the frame inert until Use the file, Open at the item's own address
 // from controls above the element at one size on screen, and nothing live inside another frame.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CanvasZoomProvider } from '../canvas/CanvasZoomContext';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LiveEmbedFrame } from './useLiveEmbedFrame';
@@ -23,6 +23,11 @@ vi.mock('./useLiveEmbedFrame', async (importOriginal) => ({
   useLiveEmbedFrame: () => ({ ...frame, retry }),
 }));
 
+const fresh = vi.fn<(itemId: string, appearance: 'light' | 'dark') => Promise<string | null>>();
+vi.mock('./live-poster', () => ({
+  freshLivePoster: (id: string, a: 'light' | 'dark') => fresh(id, a),
+}));
+
 const { LiveEmbedView } = await import('./LiveEmbedView');
 
 const ITEM = { app: 'liveplanner', itemId: 'p1' } as const;
@@ -33,6 +38,8 @@ beforeEach(() => {
   frame = { state: 'idle' };
   slotWanted = [];
   retry.mockClear();
+  fresh.mockReset();
+  fresh.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -306,5 +313,55 @@ describe('a live embed', () => {
     }
     expect(onClick).not.toHaveBeenCalled();
     expect(onDoubleClick).not.toHaveBeenCalled();
+  });
+});
+
+// live-embeds.md "The snapshot picture", Kept fresh.
+describe('a live embed’s snapshot, kept fresh', () => {
+  const live = (ready: boolean): LiveEmbedFrame => ({
+    state: 'live',
+    src: 'https://www.liveplanner.app/embed/workbench?d=p1#ticket=t',
+    ready,
+    tab: null,
+  });
+  const NEW = 'data:image/webp;base64,BB==';
+  const settle = () => act(async () => {});
+
+  it('redraws it once an Editor’s frame says hello, writing a picture that differs', async () => {
+    fresh.mockResolvedValue(NEW);
+    const write = vi.fn();
+    frame = live(false);
+    const { rerender } = view({ onRefreshPoster: write });
+    await settle();
+    expect(fresh).not.toHaveBeenCalled();
+    frame = live(true);
+    rerender(
+      <LiveEmbedView
+        liveItem={ITEM}
+        liveName="Roadmap"
+        livePoster={POSTER}
+        hostName="livedocuments"
+        canChoose
+        onRefreshPoster={write}
+      />,
+    );
+    await settle();
+    expect(fresh).toHaveBeenCalledWith('p1', 'light');
+    expect(write).toHaveBeenCalledWith(NEW);
+  });
+
+  it('writes nothing when the picture is the same, or for anyone who may not choose', async () => {
+    fresh.mockResolvedValue(POSTER);
+    const write = vi.fn();
+    frame = live(true);
+    view({ onRefreshPoster: write });
+    await settle();
+    expect(write).not.toHaveBeenCalled();
+    cleanup();
+    fresh.mockClear();
+    view({ onRefreshPoster: write, canChoose: false });
+    view({ canChoose: true });
+    await settle();
+    expect(fresh).not.toHaveBeenCalled();
   });
 });

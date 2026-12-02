@@ -88,3 +88,27 @@ export async function captureLivePoster(
     URL.revokeObjectURL(src);
   }
 }
+
+// One read per file per page load (live-embeds.md "Kept fresh"): two embeds of one file, or a frame that leaves the
+// screen and comes back, share it. Bounded by the files embedded in the page.
+const fresh = new Map<string, Promise<string | null>>();
+
+/** The item's snapshot picture as it is now, drawn once per page load per file and appearance. */
+export function freshLivePoster(
+  itemId: string,
+  appearance: 'light' | 'dark',
+  capture: typeof captureLivePoster = captureLivePoster,
+): Promise<string | null> {
+  const key = `${itemId}:${appearance}`;
+  let read = fresh.get(key);
+  if (!read) {
+    read = capture(itemId, appearance).catch(() => null);
+    fresh.set(key, read);
+  }
+  return read;
+}
+
+/** Forgets every read (tests). */
+export function forgetFreshLivePosters(): void {
+  fresh.clear();
+}

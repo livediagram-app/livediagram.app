@@ -6,7 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIVE_POSTER_MAX_CHARS } from '@liveworkspace/element-model/live-item';
 import { configureWorkbench, WORKBENCH_DEFAULTS } from '../../bindings';
 import { testBindings } from '../../lib/testing/bindings';
-import { captureLivePoster, encodePoster, posterSize } from './live-poster';
+import {
+  captureLivePoster,
+  encodePoster,
+  forgetFreshLivePosters,
+  freshLivePoster,
+  posterSize,
+} from './live-poster';
 
 const ORIGIN = 'https://www.livediagram.app';
 let fetched: { url: string; auth: string | null }[];
@@ -142,5 +148,28 @@ describe('capturing a poster', () => {
     expect(fetched[0]!.url).toBe(
       `${window.location.origin}/api/previews/items/p1?appearance=light`,
     );
+  });
+});
+
+describe('freshLivePoster', () => {
+  it('reads a file once per page load and appearance, shared by every embed of it', async () => {
+    forgetFreshLivePosters();
+    const capture = vi.fn(
+      async (id: string, a: 'light' | 'dark') => `data:image/webp;base64,${id}${a}`,
+    );
+    const [a, b] = await Promise.all([
+      freshLivePoster('d1', 'light', capture),
+      freshLivePoster('d1', 'light', capture),
+    ]);
+    expect(a).toBe(b);
+    await freshLivePoster('d1', 'dark', capture);
+    expect(capture).toHaveBeenCalledTimes(2);
+  });
+
+  it('answers null for a read that throws', async () => {
+    forgetFreshLivePosters();
+    await expect(
+      freshLivePoster('d2', 'light', () => Promise.reject(new Error('x'))),
+    ).resolves.toBeNull();
   });
 });

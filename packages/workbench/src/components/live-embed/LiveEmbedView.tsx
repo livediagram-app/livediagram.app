@@ -7,7 +7,7 @@
 // file gone says so; a failure offers Try Again. The face is pointer-inert but for its few controls, so the canvas
 // drags, selects and pans over it, and the frame takes the pointer only while Use the file is on. Those controls sit
 // above the element, clear of the file's own content, counter-scaled to one size on screen at any zoom.
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import { useCanvasZoom } from '../canvas/CanvasZoomContext';
 import { Tooltip, lucideGlyph, onScreenTranslate, useKeepOnScreen } from '@liveworkspace/ui';
@@ -19,6 +19,7 @@ import {
 } from '@liveworkspace/icons/lucide';
 import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
 import { liveEmbedItemHref } from './live-embed-target';
+import { freshLivePoster } from './live-poster';
 import { useDeferredAuth } from '../providers/deferred-auth';
 import { RequestAccessButton } from '../request-access/RequestAccessButton';
 import { liveEmbedWords as words, liveNameOr, tabWordOf } from './live-embed-words';
@@ -45,6 +46,8 @@ export type LiveEmbedViewProps = {
   liveTabFixed?: boolean | undefined;
   // An Editor's write of the kept tab (null: the whole file); absent, the chip moves only the reader's own frame.
   onKeepTab?: ((tab: LiveTab | null, fixed: boolean) => void) | undefined;
+  // An Editor's quiet write of a redrawn snapshot (live-embeds.md "Kept fresh"); absent, nothing is redrawn.
+  onRefreshPoster?: ((poster: string) => void) | undefined;
   // This app's name, as the frame shows its workbench's ("livedocuments").
   hostName: string;
   // An Editor of the host, who chooses the file (a double-click on the element).
@@ -73,6 +76,7 @@ export function LiveEmbedView({
   liveTab,
   liveTabFixed = false,
   onKeepTab,
+  onRefreshPoster,
   hostName,
   canChoose,
   className = '',
@@ -133,6 +137,11 @@ export function LiveEmbedView({
   const itemKey = liveItem ? `${liveItem.app}:${liveItem.itemId}` : null;
   if (live && itemKey !== opener) setOpener(itemKey);
   const canSeeTab = live || (opener !== null && opener === itemKey);
+  useFreshPoster(
+    live && frame.ready && canChoose ? (liveItem ?? null) : null,
+    livePoster,
+    onRefreshPoster,
+  );
   // Signed in, a reader can ask for access from the card itself (request-access.md "On screen").
   const { isSignedIn } = useDeferredAuth();
 
@@ -297,6 +306,36 @@ export function LiveEmbedView({
       ) : null}
     </div>
   );
+}
+
+const appearanceNow = (): 'light' | 'dark' =>
+  document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+
+// Kept fresh (live-embeds.md "The snapshot picture"): once an Editor's frame is live, the file's preview is read again
+// (once per file per page load, shared) and written back only when it differs from the stored picture. The latest
+// poster and write are read when the read lands, so a change in between is compared against, never overwritten blindly.
+function useFreshPoster(
+  item: LiveItem | null,
+  poster: string | undefined,
+  write: ((poster: string) => void) | undefined,
+) {
+  const latest = useRef({ poster, write });
+  useEffect(() => {
+    latest.current = { poster, write };
+  });
+  const itemId = item?.itemId ?? null;
+  const canWrite = !!write;
+  useEffect(() => {
+    if (!itemId || !canWrite) return;
+    let current = true;
+    void freshLivePoster(itemId, appearanceNow()).then((next) => {
+      const { poster: now, write: save } = latest.current;
+      if (current && next && next !== now) save?.(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [itemId, canWrite]);
 }
 
 // Use the file and Open: a row just above the element's top left, outside the file's own content, at one size on
