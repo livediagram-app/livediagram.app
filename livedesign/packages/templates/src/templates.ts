@@ -18,6 +18,15 @@ export type TemplateKind =
   | 'photo-edit'
   // One empty model page: a build plate to make a part on (docs/specs/032-model/model-pages.md "Making a model page").
   | 'blank-model'
+  // The 3D Printing templates (model-templates.ts): everyday things to print, each one model page already built.
+  | 'model-keyring'
+  | 'model-door-sign'
+  | 'model-coaster'
+  | 'model-phone-stand'
+  | 'model-cable-tidy'
+  | 'model-wall-hook'
+  | 'model-pen-pot'
+  | 'model-plant-label'
   // Logo-design exploration: six labelled artboards (horizontal / stacked lockups with and without a tagline, the
   // mark as an app icon, a one-colour version) plus the brand palette, so a designer picks the composition that
   // fits, deletes the rest, and iterates.
@@ -95,6 +104,59 @@ export const TEMPLATES: TemplateDescriptor[] = [
     title: '3D Model',
     description:
       'One build plate to make a part for a 3D printer on: shapes, text and holes, exported for Bambu Studio.',
+    extra: true,
+  },
+  // docs/specs/032-model/model-pages.md "Templates".
+  {
+    kind: 'model-keyring',
+    title: 'Name Keyring',
+    description:
+      'A name raised on a rounded tag, with a hole for the ring. Type your own name over it.',
+    extra: true,
+  },
+  {
+    kind: 'model-door-sign',
+    title: 'Door Sign',
+    description: 'A sign for a door, its words raised in white, with two countersunk screw holes.',
+    extra: true,
+  },
+  {
+    kind: 'model-coaster',
+    title: 'Coaster',
+    description: 'A round coaster with a raised rim and a word in the middle.',
+    extra: true,
+  },
+  {
+    kind: 'model-phone-stand',
+    title: 'Phone Stand',
+    description:
+      'A stand that holds a phone upright on a desk: a ramp to lean it on, a lip and a gap for the cable.',
+    extra: true,
+  },
+  {
+    kind: 'model-cable-tidy',
+    title: 'Cable Tidy',
+    description:
+      'A block that holds three cables at the edge of a desk, with a screw tab at each end.',
+    extra: true,
+  },
+  {
+    kind: 'model-wall-hook',
+    title: 'Wall Hook',
+    description:
+      'A coat hook printed on its side for strength, with two screw holes through its back.',
+    extra: true,
+  },
+  {
+    kind: 'model-pen-pot',
+    title: 'Pen Pot',
+    description: 'A six-sided pot for pens and brushes, its walls and floor 2.4 mm thick.',
+    extra: true,
+  },
+  {
+    kind: 'model-plant-label',
+    title: 'Plant Label',
+    description: "A plant's name on a tag with a stake, to stand in its pot.",
     extra: true,
   },
   {

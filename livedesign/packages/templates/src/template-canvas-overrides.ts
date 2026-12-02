@@ -4,6 +4,7 @@
 // drew every builder into its first load while the two shared a module.
 import type { BackgroundPattern, Tab } from '@livedesign/design';
 import { blankPageTemplateOverrides } from './blank-page-templates';
+import { modelTemplateOverrides } from './model-templates';
 import { templateLayers } from './template-layers';
 import { templateEditorMode } from './template-modes';
 import { templatePages } from './template-pages';
@@ -26,6 +27,9 @@ export function templateCanvasOverrides(kind: TemplateKind): Partial<Tab> {
   // A blank of a page kind opens on its one page, its kind already chosen (blank-page-templates.ts).
   const blankPage = blankPageTemplateOverrides(kind);
   if (blankPage) Object.assign(overrides, blankPage);
+  // A 3D Printing template opens on its one model page, its model built (model-templates.ts).
+  const model = modelTemplateOverrides(kind);
+  if (model) Object.assign(overrides, model);
   // The templates on pages (canvas-and-palette.md "Templates on pages"); their builders place every element on them.
   const pages = templatePages(kind);
   if (pages) overrides.pages = pages;

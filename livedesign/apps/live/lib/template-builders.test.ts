@@ -58,6 +58,14 @@ const ALL_KINDS = [
   'wireframe-account-settings',
   'wireframe-class-booking',
   'logo-brand-board',
+  'model-keyring',
+  'model-door-sign',
+  'model-coaster',
+  'model-phone-stand',
+  'model-cable-tidy',
+  'model-wall-hook',
+  'model-pen-pot',
+  'model-plant-label',
 ] as const satisfies readonly TemplateKind[];
 
 // Real exhaustiveness check: any TemplateKind missing from

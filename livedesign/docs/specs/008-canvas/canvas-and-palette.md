@@ -638,6 +638,7 @@ has a home). Every picker shows them alphabetically by label.
 
 | Category      | Holds                                                                                                         | Also lists                                  |
 | ------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| 3D Printing   | Name Keyring, Door Sign, Coaster, Phone Stand, Cable Tidy, Wall Hook, Pen Pot, Plant Label                    |                                             |
 | Branding      | Logo Design, Brand Board, Wordmark Explorations, Emblems and Badges, Marks and App Icons, Lockup Explorations |                                             |
 | Entertainment | Music App Wireframe, Video App Wireframe, Watch Music Wireframe                                               |                                             |
 | Health        | Watch App Wireframe, Fitness Watch Wireframe, Class Booking Wireframe                                         |                                             |

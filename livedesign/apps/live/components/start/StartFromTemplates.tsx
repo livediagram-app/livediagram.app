@@ -14,6 +14,7 @@ import {
   lucideLightbulb,
   lucideMessageCircle,
   lucideMusic,
+  lucidePackage,
   lucidePlane,
   lucideRocket,
   lucideShapes,
@@ -65,6 +66,8 @@ const RAIL_ICONS: Readonly<Record<string, ReturnType<typeof lucideGlyph>>> = {
   media: glyph(lucideMusic),
   onboarding: glyph(lucideRocket),
   photos: glyph(lucideImage),
+  // A cube: a thing made in 3D.
+  printing: glyph(lucidePackage),
   shopping: glyph(lucideShoppingBag),
   social: glyph(lucideMessageCircle),
   travel: glyph(lucidePlane),

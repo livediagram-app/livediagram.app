@@ -12,6 +12,7 @@ export type TemplateCategory =
   | 'media'
   | 'onboarding'
   | 'photos'
+  | 'printing'
   | 'shopping'
   | 'social'
   | 'travel'
@@ -52,6 +53,12 @@ const CATEGORY_LIST: readonly CategoryInfo[] = [
     label: 'Onboarding',
     searchWords: 'signup register login sign in account first run welcome',
     description: 'First runs: welcome, sign up, verify, permissions.',
+  },
+  {
+    id: 'printing',
+    label: '3D Printing',
+    searchWords: '3d print printer bambu stl 3mf model',
+    description: 'Keyrings, signs, stands and hooks to print.',
   },
   {
     id: 'photos',
@@ -124,6 +131,15 @@ const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCatego
   'logo-brand-board': 'branding',
   // Photos: a picture to edit (docs/specs/031-photo/photo-pages.md "Making a photo page").
   'photo-edit': 'photos',
+  // 3D Printing: everyday things to print (model-templates.ts).
+  'model-keyring': 'printing',
+  'model-door-sign': 'printing',
+  'model-coaster': 'printing',
+  'model-phone-stand': 'printing',
+  'model-cable-tidy': 'printing',
+  'model-wall-hook': 'printing',
+  'model-pen-pot': 'printing',
+  'model-plant-label': 'printing',
   // Shopping: buying something, from browsing to paying or tracking it.
   'wireframe-mobile-app': 'shopping',
   'wireframe-delivery-app': 'shopping',

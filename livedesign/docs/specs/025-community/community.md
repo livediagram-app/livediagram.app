@@ -50,6 +50,7 @@ categories](../../../../liveworkspace/docs/specs/007-community/community.md#movi
 
 | id           | Label          | For                                                |
 | ------------ | -------------- | -------------------------------------------------- |
+| `printing`   | 3D Printing    | Keyrings, signs, stands and hooks to print.        |
 | `branding`   | Branding       | Logos, wordmarks, emblems and app icons.           |
 | `media`      | Entertainment  | Music, podcast and video players, and galleries.   |
 | `health`     | Health         | Workouts, heart rate and activity on the wrist.    |

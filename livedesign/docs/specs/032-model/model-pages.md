@@ -48,6 +48,28 @@ where this spec says otherwise.
 - A new model page is an empty plate, 256 x 256 mm. While it is empty, the standard tray under the palette (the pill
   at the top on a phone) reads "Pick a shape from the palette to start", for someone who may edit.
 
+## Templates
+
+The **3D Printing** category of the template catalogue ([Template
+categories](../008-canvas/canvas-and-palette.md#template-categories)) holds everyday things to print, each a tab of one
+model page already built from the 3D palette's parts (`packages/templates/src/model-templates.ts`), grouped where holes
+cut, its raised words 1.2 mm proud (as Optimise Model leaves them):
+
+| Template     | What it is                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| Name Keyring | "Name" raised on a rounded tag, a 5 mm hole for the ring.                                    |
+| Door Sign    | "Meeting Room" raised in white on a black plate, two countersunk M3 screw holes.             |
+| Coaster      | A 95 mm disc with a raised rim and "Cheers" in the middle.                                   |
+| Phone Stand  | A base, a ramp to lean the phone on, a lip with a gap for the cable.                         |
+| Cable Tidy   | A block with three 6 mm grooves, a screw tab at each end.                                    |
+| Wall Hook    | A coat hook laid on its side (the strong way to print it), two screw holes through its back. |
+| Pen Pot      | A six-sided pot, 72 mm across and 95 mm tall, its walls and floor 2.4 mm.                    |
+| Plant Label  | "Basil" raised on a tag with a rounded stake.                                                |
+
+Text parts are stored with their words alone; the editor draws their letters' outlines as the page opens (as it does
+for an agent's text), so the templates stay plain data. Each has its own preview tile (a build plate with the thing on
+it, in its colours) and search words ("keyring", "phone stand", "coaster", "3d", "print").
+
 ## One model a tab
 
 A model tab is its one model, as a 3D app opens one file:
