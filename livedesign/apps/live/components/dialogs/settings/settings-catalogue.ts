@@ -789,11 +789,11 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
       },
       panelSwitch('quickStylePanelEnabled', {
         section: 'Quick Style',
-        label: 'Enable Quick Style Bar',
+        label: 'Enable Quick Style Sidebar',
         keywords:
-          'quick style bar colour color stroke fill width marker highlighter panel toolbar selection enable hide show turn off',
+          'quick style sidebar bar colour color stroke fill width marker highlighter panel toolbar selection enable hide show turn off',
         description:
-          "The most-used colours, widths and alignments beside the page of a selected shape or arrow. Off, they are all in the element's menu.",
+          "The most-used colours, widths and alignments in a sidebar down the canvas's left, for a selected shape or arrow or a marker in hand. Off, they are all in the element's menu.",
         event: { category: 'UI', on: 'QuickStylePanelOn', off: 'QuickStylePanelOff' },
       }),
       {

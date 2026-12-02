@@ -2,15 +2,16 @@
 
 Status: **implemented**.
 
-While one or more shapes, arrows, paths and / or text elements are selected, a small toolbar beside
-the page's title bar offers the handful of style choices people reach for most: stroke colour, fill,
-text colour (for text elements), stroke width, stroke style, text alignment and icon alignment, and a
-marker's or the highlighter's colour and width. Each is one button that opens a popover with its
-choices. What you choose there (or in the context menu) is remembered for the next shape of the same
-kind you draw.
+While one or more shapes, arrows, paths and / or text elements are selected, a sidebar docked on the
+canvas's left offers the handful of style choices people reach for most: stroke colour, fill, text
+colour (for text elements), stroke width, stroke style, text alignment and icon alignment, and a
+marker's or the highlighter's colour and width. Every row's choices are in view at once, one press
+each. What you choose there (or in the context menu) is remembered for the next shape of the same
+kind you draw. On a phone the rows join the page's Appearance sheet instead.
 
-(It was a floating panel on the canvas's left edge, the Quick style panel. The file keeps its name
-so links to it still work.)
+(It was a floating panel on the canvas's left edge, the Quick style panel, then a toolbar beside the
+page's title bar with a popover per row, the Quick Style bar, until 2 December 2026. The file keeps its
+name so links to it still work, and the code and the setting keep "bar".)
 
 ## Why
 
@@ -41,55 +42,55 @@ The Quick Style bar is deliberately not that panel coming back:
 - **A new row must earn its place** by being among the most-used style choices across kinds, and
   must fit the row rhythm below. A setting that is used on one kind, or rarely, belongs in the menu.
 
-The boundary keeps the bar to a handful of buttons, small enough to sit beside the title bar
+The boundary keeps the sidebar to a handful of short rows, small enough to sit beside the canvas
 whenever something is selected.
 
 ## Where it sits
 
-The bar is **its own toolbar card, just left of the page's title bar** (the card above the page's
-top-right corner with the page kind's tools, Layout, Background, the lock and the cog,
-[Pages mode](../007-editor/pages-mode.md) "Beside the cog"), on one line with it and an 8 px gap
-between the two (the row's gap, as between the title bar and a logo page's layout invite, which sits
-left of the bar when both show). It wears the title bar's card and button look (`PageTitleBar`),
-held at one screen size whatever the zoom, so the two read as one row of page chrome: what the
-selection looks like, then what the page looks like.
+On a desktop the bar is **a sidebar docked on the canvas's left**, as Contents docks: named Quick Style, opaque,
+flush against Contents when Contents is docked down the left (else against the canvas's left edge), from just below
+the Toolbar strip down to the canvas's foot, its top-right corner rounded and its right edge bordered as Contents'.
+It is as wide as a colour row (its targets, inside 12 px of padding a side); its rows scroll inside it. A panel docked
+in the bottom-left corner sits to its right while its lane is kept (below), never under it.
 
-- **On the selection's page.** It sits on the page under the centre of most of the styled elements
-  (shapes, arrows, paths, text, marker strokes, highlights); a selection off every page puts it on
-  the nearest page. Only one page shows it at a time.
-- **On the page you are on, for a tool in hand.** With nothing selected and a marker in hand or the
-  Highlighter armed, the bar styles that tool's next stroke ([Drawing tools](../023-draw-mode/drawing-tools.md)
-  "The Quick Style bar"), so it sits on the page you are on (the current page, the one the palette
-  and Contents follow), else the first page.
-- **One button per row**, in the row order below, each shown only while its row applies (a text
-  element alone shows Text and nothing else). Short names: **Marker**, **Size**, **Highlighter**,
-  **Thickness**, **Stroke**, **Fill**, **Text**, **Width**, **Line**, **Align** and **Icon**.
-- **Each button shows its value**: a colour button draws the colour in force as a small chip (the
-  no-colour chip for a transparent fill, a split chip when the selection disagrees); the others draw
-  the glyph of the option in force (the line weight, the dash, the alignment, the marker's width), or
-  their first option's glyph, muted, when mixed.
-- **Named while the title bar is.** The bar names its buttons beside their icons exactly when the
-  title bar does (a desktop with the page wide enough on screen), and drops to icons when it does, so
-  the row never mixes named and bare buttons. While the bar sits beside it, the title bar is named only
-  while the page on screen holds both named and the label's least room (the bar's named room is worked
-  out from its buttons, `quickStyleBarNamedRoom`, so the choice never flips as the bar redraws): named
-  beside a phone wireframe's named title bar at 100 %, the pair ran off the page's left edge and under
-  the Contents panel.
-- **A popover per button**, anchored under it: the row's own choices as the panel had them (the
-  colour rows' swatches, Ink or Transparent, and More colours; the glyph options), headed by the
-  row's full name ("Marker colour", "Marker width", "Highlighter colour", "Highlighter width",
-  "Stroke", "Fill", "Text colour", "Stroke width", "Stroke style", "Text alignment", "Icon
-  alignment"). A pick applies at once and the popover stays open for another; an outside press,
-  Escape or the button closes it, and Escape returns focus to the button. One popover at a time.
-- **A tool in hand says so.** While the marker and highlighter popovers style the tool in hand
-  rather than the selection, a line under their heading names it ("In hand: Marker 2", "In hand:
-  Highlighter"), so its next stroke is never mistaken for the selection. (The panel's caption over
-  its rows, a count of what a mixed selection styled, went with the panel: each button shows only
-  while its row applies, so the bar's buttons already say what it styles.)
-- **The page's label makes room.** The label above the page's top-left corner truncates to what the
-  title bar and the bar leave it, and hides under 40 px, as it does for the title bar alone.
-- It never moves while you work: the bar follows its page through a pan or a zoom, and only changes
-  page with the selection (or, for a tool in hand, the page you are on).
+On a model page the **Part panel is this sidebar** ([Model pages](../032-model/model-pages.md) "The Part panel"): the
+selected parts' settings take the sidebar's place, look and width, and nothing floats on the right.
+
+- **Every row in view, inline.** One section per row that applies, in the order below, each headed by
+  its full name ("Stroke", "Fill", "Text colour", "Stroke width", ...) over its choices: the colour
+  rows' swatches, Ink or Transparent, and More colours; the glyph options. A pick applies at once.
+  There are no buttons and no popovers on a desktop: the row is the control.
+- **Shown while something can be styled.** It appears with a styleable selection (or a marker or the
+  Highlighter in hand, for the tool's next stroke) and goes when nothing styleable is selected. A
+  selection moving from one styleable thing to another keeps it where it is, its rows changing in
+  place.
+- **It never moves the canvas, and never covers a page at rest.** The sidebar lies over the canvas's
+  left edge, the way Contents and the corner panels do; the canvas itself never shrinks for it. Its lane
+  (where it shows, down the canvas's whole height) is kept clear by everything that frames the view,
+  whether or not it shows now: Zoom to Fit, a page framed on screen (a press in Contents, a page's label,
+  landing) and the view's settle after a pan, zoom or press. Each frames the page centred as ever, then
+  moves it right only as far as it would otherwise reach into the lane, to 12 px clear of it: on a wide
+  window a few pixels, on a narrow one (1024 px) just the overlap. So a selection appearing or going
+  never moves the page, and the page, its title bar and the selection's toolbar sit beside the sidebar,
+  not under it. The lane is kept while this person's Quick Style can show at all: not while it is off in
+  Settings, in zen, split view or an embed, or for a Viewer, a locked tab or Inspect, where the page
+  frames as before. Zoomed in past a page's fit, content can pass under it as it passes under Contents.
+  Landing on a tab frames the page again as that chrome loads in around it (the Toolbar strip, Contents,
+  the lane), until the first press, wheel or key, so a page never lands under the strip or the lane.
+- **The selection's toolbar keeps right of it** down its whole column, 8 px clear, however short the
+  sidebar is drawn.
+- **Clear of the other chrome.** Below the Toolbar strip and the menu box, its top level with the title
+  bar of a page framed below the strip, beside (never over) a
+  docked Contents, above the bottom controls and a bottom-left panel. A panel opened from the menu (the
+  Explorer) or a tray from the strip lies over it while open.
+- **A tool in hand says so.** While the marker and highlighter rows style the tool in hand rather than
+  the selection, a line under their heading names it ("In hand: Marker 2", "In hand: Highlighter"),
+  so its next stroke is never mistaken for the selection.
+- **Motion.** It slides in 8 px from the left as it fades in, within the `micro` budget
+  ([Motion](../004-interface-design/motion.md)), and leaves at once; under reduce motion it simply
+  appears. A row appearing or going with the selection takes its place at once.
+- **Light and dark.** It wears the panels' card in both appearances and follows the panel opacity
+  preference (faded at rest, opaque while hovered or focused).
 - **No Clear Styles button.** Clear Styles stays in the element's right-click menu (its quick bar
   and Colours category).
 - **On a phone, in Appearance.** A phone's title bar has no room for a row of small controls, so there is no bar:
@@ -97,24 +98,25 @@ selection looks like, then what the page looks like.
   fewer buttons"), under a hairline and a **Selected Element** heading after the page's own rows (a page with no
   looks of its own, a logo or photo page, gains Appearance for them alone). Each row is its button: its short name,
   a line saying what it changes, and its value as its icon. A press closes Appearance and opens the row's choices in
-  a bottom sheet named by the row's full name ("Stroke width"), the same row the desktop popover holds, untitled (the
+  a bottom sheet named by the row's full name ("Stroke width"), the same row the desktop sidebar holds, untitled (the
   sheet names it) but keeping a tool's In hand line; a pick applies and the sheet stays for another, a swipe down or
-  an outside press closes it. Opening one counts as the button does (`UI·Opened·QuickStyle<Button>`). The long-press
+  an outside press closes it. Opening one counts (`UI·Opened·QuickStyle<Button>`). The long-press
   menu still has every choice too.
 - **It stands down** while an element or multi-selection context menu is open (two style surfaces at
   once repeat each other), in split view, in zen mode, in embeds, and when edits are blocked (a
-  view-only visitor, a locked tab, Inspect). A popover open on it closes as it goes.
+  view-only visitor, a locked tab, Inspect). A Participant sees it as an Editor does for what they may
+  restyle (`can.recolour`), and not for a selection they may not. A phone's sheet open on it closes as it goes.
 
 ### Turning it off
 
-**Settings › Panels › Quick Appearance › Enable Quick Style Bar** (`quickStylePanelEnabled`, its stored
-name kept, [User preferences](../007-editor/user-preferences.md)) stops the bar appearing. Style
+**Settings › Panels › Quick Style › Enable Quick Style Sidebar** (`quickStylePanelEnabled`, its stored
+name kept, [User preferences](../007-editor/user-preferences.md)) stops the sidebar appearing, and gives up its lane. Style
 memory keeps working from the context menu.
 
 ## Sections
 
-Left to right on the bar, each a button whose popover holds one row of options (the spec calls
-each a section, the bar a button):
+Top to bottom in the sidebar, each a row of options under its full name (the spec calls each a
+section; the short name in brackets names its row in a phone's Appearance):
 
 | Section (button)                 | Applies to                                         | Options                                      |
 | -------------------------------- | -------------------------------------------------- | -------------------------------------------- |
@@ -131,11 +133,11 @@ each a section, the bar a button):
 | Text alignment (Align)           | Shapes with a label it moves (`supportsTextAlign`) | Left / Centre / Right (horizontal)           |
 | Icon alignment (Icon)            | Shapes with icon                                   | Before / Above / After the label             |
 
-The Background row's button and popover are **Fill** on the bar: the page's own **Background** sits
-a few buttons along, and two buttons of one name would read as one. The marker and highlighter rows
+The Background row is **Fill**: the page's own **Background** is a page setting, and two controls of
+one name would read as one. The marker and highlighter rows
 are [Drawing tools](../023-draw-mode/drawing-tools.md) "The Quick Style bar" and
-[Highlighter](highlighter.md) "Settings"; each width button has its own word (Width, Size,
-Thickness), so a selection mixing marker strokes, highlights and shapes never shows two buttons of
+[Highlighter](highlighter.md) "Settings"; each width row has its own word (Width, Size,
+Thickness), so a selection mixing marker strokes, highlights and shapes never shows two rows of
 one name.
 
 **Transparent** ends the Fill row, after its seven colours: the shared no-colour chip (white
@@ -170,7 +172,7 @@ opens nothing.
 
 ### Option counts and rhythm
 
-Colours offer seven; every other theme row offers three. So every theme popover is one of two
+Colours offer seven; every other theme row offers three. So every theme row is one of two
 sizes (a colour row, a row of three) rather than an irregular 3-4-5-3-4 set the eye has to
 re-measure each time. (Marker width keeps its six named widths in one row, a colour row's width.)
 Three is the natural size of each row:
@@ -353,10 +355,10 @@ One undo step.
 
 WCAG 2.2 AA.
 
-- The bar is a `toolbar` named "Quick Style"; each button is named by its short name ("Fill"), has a
-  Tooltip with the same name, says it opens a dialog (`aria-haspopup`, `aria-expanded`) and is
-  28 px tall. Its popover is a dialog named as its button, its row named by the row's full name,
-  focus moving into the row as it opens.
+- The sidebar is a complementary landmark (`aside`) named "Quick Style"; its rows follow in order,
+  each one Tab stop, so Tab and Shift+Tab walk from row to row. On a phone each Appearance row is a
+  button named by its short name, opening a sheet named by the row's full name, focus moving into the
+  row as it opens.
 - A row of glyph options (width, style, alignment) is a **radio group** named by its
   section title; each option is a radio with its own accessible name. The arrow keys move between
   options and choose, per the radio-group pattern; Tab moves between rows.
@@ -374,11 +376,10 @@ WCAG 2.2 AA.
   reached by right-click, Shift+F10 or the context-menu key, and Escape returns focus to the swatch.
 - **Section titles are separate from the names**: a row's accessible name does not depend on its
   visible title.
-- **Each popover shows its row's title** above the row, naming what it changes.
-- **No layout shift.** Showing or hiding the bar moves nothing on the canvas; only the page's label
-  truncates to make room.
-- **Reduced motion**: the bar and its popovers fade in within the `micro` budget
-  ([Motion](../004-interface-design/motion.md)), and not at all under reduce motion.
+- **Each row shows its title** above it, naming what it changes (a phone's sheet names it instead).
+- **No layout shift.** Showing or hiding the sidebar moves nothing on the canvas or the page chrome.
+- **Reduced motion**: the sidebar slides and fades in within the `micro` budget
+  ([Motion](../004-interface-design/motion.md)), and simply appears under reduce motion.
 - **Dark and light** both render correctly. The light look of every existing surface is unchanged.
 
 ## Telemetry
@@ -387,9 +388,9 @@ Per [Telemetry + public transparency dashboard](../017-telemetry/telemetry.md), 
 `Element·Changed` with its own token, distinct from the context menu's, so bar use can be read
 against menu use: `QuickStroke`,
 `QuickBackground`, `QuickTextColour`, `QuickStrokeWidth`, `QuickStrokeStyle`, `QuickTextAlign`, `QuickIconAlign`, `QuickCorners`, and
-`QuickClearStyles` (Clear Styles, from the element menu). Opening a button's popover emits
-`UI·Opened·QuickStyle<Button>` (`QuickStyleFill`, `QuickStyleMarker`, ...), so the buttons people
-reach for can be read too. Editing the palette is a setting, not a style change: `UI·Changed·QuickSwatchCustom`
+`QuickClearStyles` (Clear Styles, from the element menu). On a phone, opening a row's sheet emits
+`UI·Opened·QuickStyle<Button>` (`QuickStyleFill`, `QuickStyleMarker`, ...), so the rows people
+reach for there can be read too; the desktop sidebar has nothing to open, so its choices alone count. Editing the palette is a setting, not a style change: `UI·Changed·QuickSwatchCustom`
 when a swatch is overridden, `UI·Changed·QuickSwatchReset` when an override is cleared, both
 counted as Custom Swatches in the dashboard's Look & Feel stack.
 

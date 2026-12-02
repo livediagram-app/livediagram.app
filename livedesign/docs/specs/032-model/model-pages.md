@@ -53,7 +53,7 @@ where this spec says otherwise.
 The **3D Printing** category of the template catalogue ([Template
 categories](../008-canvas/canvas-and-palette.md#template-categories)) holds everyday things to print, each a tab of one
 model page already built from the 3D palette's parts (`packages/templates/src/model-templates.ts`), grouped where holes
-cut, its raised words 1.2 mm proud (as Optimise Model leaves them):
+cut, its raised words 1.2 mm proud:
 
 | Template     | What it is                                                                                   |
 | ------------ | -------------------------------------------------------------------------------------------- |
@@ -126,8 +126,18 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   on X, Y and Z, the Z arrow lifting the part off the plate), **Turn** (E: a ring on each axis, by 15° while snap is
   on, by 1° while it is off) and **Size** (R: a handle on each axis; Shift keeps proportions). Each drag is one edit
   (one undo step).
-- **Views**: **Home** (from the front right, above, fitting the plate), **Top**, **Front**, **Right** and **Fit
+- **Views**: **Home** (from the front right, above, fitting the plate), **Top**, **Front**, **Right** and **Frame
   Selection** (F), in the **View** menu beside the zoom cluster (in the place the theme button takes on other tabs).
+  The four views are tiles two by two, each a small cube with the side that view faces lit in the brand colour (all
+  three for Home) and an arrow where the camera looks from, its name and a line under it; Frame Selection is a wide
+  row under them, one line, with its F key.
+- **Snap**: the step moves, sizes and turns round to, a magnet button left of **View** in that cluster (`1 mm`, or
+  `Off`; a glyph alone when the dock shows no names). Not on a phone, whose cluster has no room: the step stays as
+  set. Pressing it opens the steps above it as tiles two by two, Off across the top (a part gliding free, "Move
+  freely"), then 0.1 to 10 mm, each with a ruler on top whose ticks stand as far apart as the step is coarse and a word
+  (Finest, Fine, Standard, Coarse, Coarser, Coarsest); the step in use filled in the brand colour with a tick. A
+  setting of the view rather than something to add, so it is not in the palette; an Editor's alone (a Participant or
+  a Viewer moves nothing).
 - **Double-click** a text part (or its group) to type its words ("The Part panel").
 - The camera, the selection, the gizmo mode and the snap are each person's own and never synced. Each model page keeps
   where its camera was while the design is open: leaving a page and coming back (or a dialog over it) finds the view
@@ -135,8 +145,9 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
 
 ## The 3D tools
 
-While a model page is in focus for someone who may edit it, the **palette strip** holds the 3D tools in place of its
-categories (as the photo tools do):
+While a model page is in focus, the **palette strip** holds the 3D tools in place of its categories (as the photo
+tools do). A 3D page never shows the 2D categories: for a Participant, a Viewer or a locked page the strip has nothing
+to add, and Export stays in its card. For someone who may edit it:
 
 - **The part categories**, on the shared category bar, as livediagram's palette: hovering a category opens its
   flyout under it (a click too, and the arrow keys), and a tile is clicked to add its part in the middle of the view,
@@ -164,18 +175,34 @@ categories (as the photo tools do):
     - Hanging: **Keyring Loop**, **Hanging Loop**, **Wall Hook** and **Hanger Tab** (a tab with a 5 mm hole).
     - Joining: **Peg** (5 mm), **Socket** (takes the peg) and **Hinge Knuckle** (a lying tube for a 3 mm pin).
     - Mounting: **Standoff** (8 mm), **Tall Standoff** (15 mm), **Screw Tab** (M3), **L Bracket** and **Foot**.
-- **Snap**: the handles' step. The handles themselves (Move, Turn, Size) are on the selection bar.
+  - **Objects**, ready-made things to print as they are or start from, each one group in one colour (its holes
+    striped), boxes hollow by their **Wall** (2 mm):
+    - Storage: **Open Box** (60 x 40 x 30 mm), **Lidded Box** (the box, and beside it a lid whose lip drops in with
+      0.2 mm to spare), **Divided Tray** (80 x 60 mm, four compartments), **Parts Bin** (a low front to reach in) and
+      **Drawer** (80 x 100 mm, a pull on its front).
+    - Making: **Project Box** (an enclosure with four posts for M2.5 screws and a cable slot), **Pegboard Panel**
+      (100 mm square, 5 mm holes 20 mm apart) and **Cable Grommet** (30 mm, with a flange).
+    - Home: **Plant Pot** (70 mm, a drain hole) and **Soap Dish** (100 x 70 mm, slots to drain).
 
 **Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print
 export, "Exports" below) stand in a card of their own in the top-right corner's row, left of Share and the account
 (`ModelFileCard`, portalled into EditorCornerActions' `data-corner-beside`; the palette strip keeps clear of the whole
 row). A Participant or a Viewer has Export alone there.
 
-When the strip has no room for every tool even as glyphs, Snap loses its name first, then the categories past the
-second fold into **More**. On a phone the palette strip keeps only its search (none of the board's categories), and the tools are a row along the
-bottom of the screen: one **Add** menu holding
-every category under its heading, Snap, Import, Export, and a **Part** button at its end that opens the Part panel as a
-bottom sheet.
+When the strip has no room for every tool even as glyphs, the categories past the second fold into **More**. On a phone
+the strip is the same as everywhere else: the 3D categories in place of the board's, named, swiping sideways as the
+palette's own do (never folded), each opening its flyout. The Part panel opens from the model page's **Appearance**, as
+Quick Style does on a phone: one row, **Part**, while a part is selected, opening the panel in a sheet of its own.
+
+### Selecting parts
+
+- **What you see is what you pick.** A press picks the part drawn nearest under the pointer, hole or solid, as the eye
+  sees it.
+- **Click through.** Pressing the part already selected again, without dragging, picks the next part under the pointer
+  behind it, and round to the nearest again, so a part tucked behind others is reached without moving anything.
+- **The part picked glows.** A selected part wears a brand-tinted glow over its outline: it flares the moment it is
+  selected and settles over about a second to a soft tint that stays while it is selected. With reduced motion it
+  is the soft tint at once.
 
 ### The selection bar
 
@@ -183,23 +210,36 @@ What acts on the selected parts floats over them, as the canvas's selection tool
 (`ModelSelectionToolbar`), above the selection and its handles (under them when there is no room above), following
 the camera, and gone while a part is dragged or turned, and for anyone who may not edit:
 
-Left to right: **Duplicate** and **Group** or **Ungroup** (glyphs alone), a divider, **Move**, **Turn** and **Size** (the handles on the
-selection, W, E, R), a divider, the tools named in a short word beside their glyphs, a
+Left to right: **Duplicate** and **Group** or **Ungroup** (glyphs alone), a divider, the **Handles** dropdown (the handles on
+the selection: one button showing the handles in use, its glyph and name, with a caret; it opens a menu of **Move** (W),
+**Turn** (E) and **Size** (R), the one in use ticked; W, E and R still switch at once), a divider, the tools named in a short word beside their glyphs, a
 divider, **Delete** (a glyph alone).
 
 - **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right).
 - **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
-- **Hole**, or **Solid** for holes: beside a block-with-a-hole glyph, its tooltip saying what
-  it does ("cuts its shape out of the solids you group it with"); H toggles. The Part panel's Kind says the same under
-  its Solid and Hole.
-- **Mirror** (M, then the axis), **Align** (L: left,
-  centre, right on X; front, centre, back on Y; bottom, middle, top on Z, against the selection's bounds; one part or group alone lines up with the plate instead,
-  its edges and middle on X and Y and only Bottom on Z, and the menu's first line says which),
+- **Solid** and **Hole** are not on the bar: they are in the Part panel (the Quick Style sidebar)'s Kind; H still
+  toggles.
+- **Mirror** (M, then the axis), **Align** (L): a 3x3 grid, as text alignment's, the plate seen from above (back at
+  the top, front at the foot, left to right): a cell lines the selection up on X and Y at once (Back Left, Centre, Front
+  Right...), its dot showing where; under it, for two or more, **Bottom**, **Middle** and **Top** on Z (Bottom meets the lowest bottom among them, which
+  may be in the air; Drop is onto the plate). Against the selection's bounds; one part or group alone lines up with the
+  plate instead, with no Z row; the menu's first line says which.
   **Drop** (Drop to Plate, D), then **Delete** (Delete, Backspace).
 
 Arrow keys nudge the selection by the snap (1 mm while it is off), Shift by ten times; Cmd/Ctrl+Up and Down lift and
 lower it. Cmd/Ctrl+A selects every part; Escape clears the selection. Each key is the model page's while it is in
 focus and nothing is being typed.
+
+### Locking
+
+**Lock** (Cmd/Ctrl+Shift+L), on the selection bar left of Delete, locks the selected parts: a padlock, pressed while
+they are locked. A locked part is still seen, selected (in the view and in Parts), duplicated (the copy locked too) and
+exported, but nothing moves, sizes, turns, restyles, groups or deletes it: it has no handles, a drag on it turns the
+camera, the bar shows only Duplicate and **Unlock**, and the Part panel shows its values greyed
+under a "Locked. Unlock it to move or change it." note with an **Unlock** button. Every edit passes `keepLocked`
+(the model engine), which puts each locked part back as it was, in its place, whatever the edit did (an Ask AI change,
+a nudge, a delete), so no path changes it; only its own `locked` may change, and then nothing else of it in that edit.
+`locked: true` is kept in the model (absent is free), so a lock holds for everyone and through reloads.
 
 ### Importing a file
 
@@ -232,10 +272,28 @@ lands on the plate. Each file:
 a model page is in focus become one extrusion each, 5 mm high, their outline from the element's drawing, scaled so
 the longer side is 40 mm, placed in the middle of the view.
 
+## Parts
+
+While a model page is in focus, the bottom-right cluster's first strip, between Ask AI and the print estimate, starts
+with **Parts**: a layers glyph and the word (the glyph alone where the cluster drops names), no count, to keep the
+cluster narrow; its label says the count. It
+opens a popover under an illustrated header ("Parts", "Press one to select it") listing every part in the model's order,
+each group once as one row where its first part stands. A row shows the part's shape glyph (two squares for a group)
+with a dot of its colour (stripes for a hole), its name, and under it its shape ("Box", "Cylinder hole") or
+"Group of n". With no parts it says "No parts yet. Add one from the palette."
+
+- A press on a row selects that part or group, as a press on it in the view does; Shift or Cmd/Ctrl adds it or takes it
+  away. The rows in the selection are marked in the brand tint. The popover stays open, so a part hidden among others
+  is one press away, and the next too.
+- A new row slides in; nothing slides on the list's first draw. On a phone it opens as a sheet, as the cluster's other
+  popovers do.
+
 ## The Part panel
 
-While parts are selected on a model page in focus, the **Part panel** floats at the canvas's right edge (closed with
-its ×, or by clearing the selection). For one part, or several (a field they differ in shows blank, and a value typed
+While parts are selected on a model page in focus, the **Part panel** shows. On a desktop it **is the Quick Style
+sidebar** ([Quick Style bar](../008-canvas/quick-style-panel.md) "Where it sits"): docked down the canvas's left as
+Contents docks, flush beside a docked Contents, from below the Toolbar strip to the canvas's foot, its sections
+scrolling inside it; closed with its ×, or by clearing the selection. On a phone it is the Part sheet. For one part, or several (a field they differ in shows blank, and a value typed
 sets each):
 
 - **Text** and **Font**, first, when the selection holds one text part (alone or in its group): the words at most 100
@@ -248,13 +306,14 @@ sets each):
   Purple, Pink, Brown), then the design's custom colours ending in +. Someone who may not edit reads the colour's name
   (a swatch beside it) with no picker.
 - **Size**: width (X), depth (Y) and height (Z) in mm, and under them a full-width switch row, **Keep Aspect Ratio**
-  ("Change one side and the others follow"; the shared SettingsToggleRow): off by default, each side typed alone; on,
-  one side typed scales the others with it.
+  ("Change one side and the others follow"; the shared SettingsToggleRow): on by default, one side typed scales the others with it;
+  off, each side typed alone.
 - **Position**: X, Y and Z in mm, the part's centre from the plate's centre (Z its bottom from the plate).
 - **Turn**: X, Y and Z in degrees.
-- **Shape** settings, by shape: a box's **Corner Radius**; a cylinder, cone or pyramid's **Sides** (3 to 64; a
+- **Shape** settings, by shape: a box's **Corner Radius** and **Wall** under **Hollow** (mm; 0 is solid, more hollows it open at the top, its
+  sides and floor that thick); a cylinder, cone or pyramid's **Sides** (3 to 64; a
   cylinder and cone default to smooth, 64); a cone's **Top** (the top's share of the base, 0 to 100%); a tube's
-  **Wall** (mm); a torus's **Thickness** (mm).
+  **Wall** (mm). A wall keeps its thickness as the part is sized (2 mm stays 2 mm); a torus's **Thickness** (mm).
 
 The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth
 of a millimetre. A number field takes arithmetic (`20+5`, `40/2`) and rounds to 0.01 mm; Enter sets it and keeps the
@@ -264,7 +323,8 @@ Participant or Viewer sees the panel's values read-only.
 ## Parts, holes and groups
 
 - **Sizes**: each side from 0.1 to 1000 mm; positions within ±2000 mm.
-- **Solid and hole**: a hole shows see-through and striped. An ungrouped hole cuts nothing and is never exported.
+- **Solid and hole**: a hole shows as dark see-through glass with deep stripes and crisp dark edges, so it reads as
+  space to be cut, never a pale solid. An ungrouped hole cuts nothing and is never exported.
 - **Group**: the selected parts become one group: its solids united, its holes cut from them. Grouping parts already in
   groups joins them into one group (groups never nest). A group selects, moves, turns, sizes and mirrors as one. A
   group's parts keep their own colours: the united solid takes each part's colour where its surface comes from, and the walls a hole leaves take the colour of the solid they cut (the smallest whose bounds hold them), so a cut prints in that solid's filament.
@@ -276,8 +336,10 @@ Participant or Viewer sees the panel's values read-only.
 
 ## The print estimate
 
-Beside **View** in the bottom-right cluster, a stopwatch button reads about how long the model prints and the filament
-it takes (`1 h 09 min · 14 g`; on a phone the time alone, so the cluster stays one row under the tools row), worked out again a beat after each change (`useDeferredValue`, never in a drag's way).
+Left of **Snap** and **View** in the bottom-right cluster, a stopwatch button reads about how long the model prints
+(`1h 9m`; the filament it takes is in its panel; on a phone the stopwatch alone, the time in its label and its sheet, so the
+cluster stays one row beside Undo and Ask AI). Times read short and human: `15 min` under an hour, `1h` on the hour,
+`1h 9m`, and `1d 2h` past a day (minutes dropped there), worked out again a beat after each change (`useDeferredValue`, never in a drag's way).
 It is for everyone who can see the model, Viewers too: reading it changes nothing. Pressing it opens a panel above it:
 
 - The time, the total filament and its cost.
@@ -300,16 +362,12 @@ Viewers do not see it), makes the model quicker and cheaper to print without cha
 Undo takes back (`optimiseModel`, then `view.edit`):
 
 - **Lay flat**: a free-standing unit (a group or a part alone, with no other unit over, under or touching it: text floating over a
-  plaque is part of it) is turned by a quarter or half
-  turn onto the side that prints lowest, when that is a tenth lower at least and leaves no more of it hanging over air
-  (faces steeper than 45° below level, off the plate). A unit that touches another is part of an assembly and keeps its
-  turn and place.
-- **Onto the plate**: a free-standing unit floating above the plate or sunk below it is set on it.
-- **Slim raised details**: text and symbols (outlines) standing more than 1.2 mm proud of the solid under them (the
-  highest solid under their middle, wider than them, whose top they rise out of) are cut down to 1.2 mm above it.
-- **Even heights**: raised parts on one base whose tops are within 0.5 mm of each other are brought to the lowest, so
-  fewer layers hold more than one colour. Both change only upright parts (turned about Z alone) that the steps above
-  did not move.
+  plaque is part of it) is turned by a quarter or half turn onto the side that prints lowest, when that is plainly lower
+  (by two fifths at least) and leaves no more of it hanging over air (faces steeper than 45° below level, off the
+  plate). A unit that touches another is part of an assembly and keeps its turn and place. A unit a hole stands in or
+  against (a hole not grouped with it) keeps its way up: laid down, the hole would be left behind, buried in it.
+- **Onto the plate**: a free-standing unit floating above the plate or sunk below it is set on it, with any hole in it.
+- **Never the shapes**: a part's size, shape and height are the design's; Optimise does not slim or even them.
 - **Fewer colours**: colours the eye barely tells apart (RGB distance under 28) become the one with the most filament.
 
 A toast (a success, not a warning) says what it did and what it saved ("6 h 58 min to 2 h 06 min, $1.79 to $0.55. Undo
@@ -375,6 +433,11 @@ at <x>,<y>,<z> · turn <x>,<y>,<z> · <colour> | hole · group <id>` (absent fie
   surface beside the plate. An imported model reads as shape `mesh` with its `mesh` id: an agent keeps one by sending
   it back unchanged, and a `mesh` the page does not already hold is refused (`invalid_value`): imports come from the
   editor. Every other agent write keeps the tab's models as they are.
+
+## Model AI
+
+**Ask AI**, right after Undo and Redo in a model tab's bottom-right cluster, answers questions about the model and,
+for an Editor, builds or changes it from the person's words as one edit Undo takes back: [Model AI](model-ai.md).
 
 ## The tour
 

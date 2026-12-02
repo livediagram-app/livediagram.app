@@ -1,4 +1,5 @@
 'use client';
+import { Spinner } from '@liveworkspace/ui';
 
 // A model page's viewport over its sheet (docs/specs/032-model/model-pages.md "The viewport"): a press on any model
 // page takes it into focus; on the page in focus every press, drag and wheel is the viewport's (the elements drawn
@@ -263,6 +264,8 @@ export function ModelCanvasOverlay({
           return act.group(v);
         case 'ungroup':
           return act.ungroup(v);
+        case 'lock':
+          return act.toggleLock(v);
         case 'duplicate':
           return act.duplicate(v);
         case 'mirror-menu':
@@ -408,7 +411,9 @@ export function ModelCanvasOverlay({
       <ModelEmptyTray shown={empty && view.canEdit && !!builder} />
       {!builder && !view.failed ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="h-10 w-10 animate-spin rounded-full border-4 border-slate-300 border-t-brand-500" />
+          <span className="text-brand-700 dark:text-brand-300">
+            <Spinner size={36} />
+          </span>
         </div>
       ) : null}
     </div>

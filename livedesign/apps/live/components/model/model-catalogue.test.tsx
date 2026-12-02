@@ -28,13 +28,14 @@ afterEach(() => modelUi.reset());
 
 // docs/specs/032-model/model-pages.md "The 3D tools".
 describe('the 3D palette', () => {
-  it('has five categories, each tile with a name and a line, and unique ids', () => {
+  it('has six categories, each tile with a name and a line, and unique ids', () => {
     expect(MODEL_CATEGORIES.map((c) => c.label)).toEqual([
       'Basic',
       'Text',
       'Symbols',
       'Holes',
       'Fixings',
+      'Objects',
     ]);
     const all = MODEL_CATEGORIES.flatMap((c) => c.tiles!);
     expect(new Set(all.map((t) => t.id)).size).toBe(all.length);

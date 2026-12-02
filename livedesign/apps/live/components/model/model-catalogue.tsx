@@ -1,7 +1,7 @@
 'use client';
 
 // The 3D palette's categories (docs/specs/032-model/model-pages.md "The 3D tools"): what a model is built from, in the
-// bands livediagram's palette shows its own (Basic, Text, Symbols, Holes, Fixings), each tile a part or a few parts
+// bands livediagram's palette shows its own (Basic, Text, Symbols, Holes, Fixings, Objects), each tile a part or a few parts
 // grouped, sized for a print. A tile adds at the middle of the view, or where it is dropped on the plate.
 import type { ReactNode } from 'react';
 import type {
@@ -14,7 +14,9 @@ import * as act from '@/lib/model-editor/model-actions';
 import { modelUi } from '@/lib/model-editor/model-ui';
 import { MAKE_SHAPES, makeShapeOutline, type MakeShape } from '@/lib/model-editor/outlines';
 import { DEFAULT_TEXT_FONT, textPartOutline } from '@/lib/model-editor/text-outline';
-import { ModelGlyphs, SHAPE_GLYPHS, Svg } from './model-icons';
+import { ModelGlyphs, SHAPE_GLYPHS } from './model-icons';
+import { OBJECTS } from './model-catalogue-objects';
+import { glyph, HOLE, piece, tile, under } from './model-catalogue-tiles';
 
 type At = [number, number] | undefined;
 
@@ -29,7 +31,6 @@ export interface ModelTile extends FlyoutTile<ModelTile> {
 
 export type ModelCategory = FlyoutCategory<ModelTile> & { group?: number };
 
-const glyph = (d: ReactNode) => <Svg size={22}>{d}</Svg>;
 // A symbol's glyph: its own outline, drawn small with the palette's stroke.
 const outlineGlyph = (s: MakeShape) =>
   glyph(
@@ -39,38 +40,9 @@ const outlineGlyph = (s: MakeShape) =>
       vectorEffect="non-scaling-stroke"
     />,
   );
-// Tiles under one subheading.
-const under = (section: string, tiles: ModelTile[]): ModelTile[] =>
-  tiles.map((t) => ({ ...t, section }));
-
-const tile = (
-  id: string,
-  label: string,
-  description: string,
-  icon: ReactNode,
-  add: ModelTile['add'],
-  drags = true,
-): ModelTile => ({ id, label, description, icon, add, drags });
-
 const shape = (s: PartShape, description: string): ModelTile =>
   tile(`shape-${s}`, SHAPE_NAMES[s], description, SHAPE_GLYPHS[s]!(), (view, at) =>
     act.addShape(view, s, {}, undefined, at),
-  );
-
-const piece = (
-  id: string,
-  label: string,
-  description: string,
-  icon: ReactNode,
-  pieces: act.Piece[],
-  opts: { land?: boolean } = {},
-): ModelTile =>
-  tile(id, label, description, icon, (view, at) =>
-    act.addPieces(view, pieces, `Model${label.replace(/\W/g, '')}`, {
-      at,
-      name: pieces.length === 1 ? label : undefined,
-      ...opts,
-    }),
   );
 
 const symbol = (s: MakeShape, label: string, description: string, icon: ReactNode): ModelTile =>
@@ -94,9 +66,6 @@ const words = (id: string, label: string, text: string, description: string, ico
       at,
     );
   });
-
-// A hole tall enough to cut through most things it is dropped into, standing on the plate.
-const HOLE = { hole: true as const, colour: '#9ca3af' };
 
 const BASIC: ModelTile[] = [
   shape('box', 'A 20 mm cube'),
@@ -611,6 +580,15 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
       </>,
     ),
     tiles: FIXINGS,
+    content: null,
+    group: 0,
+  },
+  {
+    id: 'model-objects',
+    label: 'Objects',
+    description: 'Boxes, trays, bins and more, ready to print or to start from',
+    icon: glyph(<path d="M4 9 12 5l8 4v8l-8 4-8-4ZM4 9l8 4 8-4M12 13v8M8 7l8 4" />),
+    tiles: OBJECTS,
     content: null,
     group: 0,
   },

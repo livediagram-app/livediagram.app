@@ -28,8 +28,9 @@ Select one or more shapes, arrows or text elements and **Quick Style** puts the 
 </AppNote>
 
 <AppNote app="livedesign">
-  A small **Quick Style** bar appears above the page, just left of the page's own buttons (Layout,
-  Background, the lock and the cog). It styles paths too.
+  **Quick Style** opens as a sidebar down the left of the canvas, just below the toolbar and beside
+  the page list when that is open. Pages always settle beside the spot where it opens, so it never
+  covers the page you are on, and nothing moves as it comes and goes. It styles paths too.
 </AppNote>
 
 <AppNote app="livedocuments">
@@ -70,7 +71,23 @@ Select one or more shapes, arrows or text elements and **Quick Style** puts the 
 - **Clear Styles**, at the bottom.
 </AppNote>
 
-<AppNote app="livedesign,livedocuments">
+<AppNote app="livedesign">
+  Every choice is laid out in the sidebar, each row under its name, so there is nothing to open: pick
+  one and it applies straight away, with the rest still there to try another. From top to bottom:
+
+- **Stroke**: seven colours for the outline or line, then **Ink**. The first is the theme's own default.
+- **Fill**: seven colours for a shape's inside, then **Transparent**.
+- **Text colour**, for text elements: seven colours for the words, then **Ink**. The first is the theme's own text colour.
+- Every colour row ends with **More colours**, which opens the full colour picker: the row's theme colours, the same ten colours every picker offers, the colours already used in this <Noun />, and **Add a custom colour** (four coloured dots) for any colour of your own. (A shape's label colour is in the right-click menu's Colours section.)
+- **Stroke width**: thin, medium or thick.
+- **Stroke style**: solid, dashed or dotted for shapes. For arrows it is solid, dashed or **flowing**, a dashed line that marches along its direction, so an animated connector is a single click. A selection mixing shapes and arrows gets the shape set.
+- **Text alignment**: left, centre or right. It shows once a shape has a label to align.
+- **Icon alignment**, when a shape carries an icon: before, above or after its label.
+
+When the selected elements don't agree on a value, no choice in that row is marked.
+</AppNote>
+
+<AppNote app="livedocuments">
   Each button shows its current value (a colour chip, or the line, width or alignment in use) and opens its choices just below it. Pick one and it applies straight away; the choices stay open so you can try another. Press outside, press **Esc** or press the button again to close them.
 
 - **Stroke**: seven colours for the outline or line, then **Ink**. The first is the theme's own default.
@@ -84,13 +101,13 @@ Select one or more shapes, arrows or text elements and **Quick Style** puts the 
 </AppNote>
 
 <AppNote app="livedesign">
-  Two pairs come first for drawn strokes: **Marker** and **Size** for marker strokes (the marker
-  colours, Ink and eight more, then **More colours**, and the six marker widths), and
-  **Highlighter** and **Thickness** for highlighter strokes (the highlighter's five colours and
-  three widths).
+  Two pairs come first for drawn strokes: **Marker colour** and **Marker width** for marker strokes
+  (the marker colours, Ink and eight more, then **More colours**, and the six marker widths), and
+  **Highlighter colour** and **Highlighter width** for highlighter strokes (the highlighter's five
+  colours and three widths).
 </AppNote>
 
-<AppNote app="livedesign,livedocuments">
+<AppNote app="livedocuments">
   The buttons name themselves while the page has room on screen, and drop to their icons when you
   zoom out, just as the page's own buttons do. When the selected elements don't agree on a value,
   its button shows a split chip or a faded glyph.
@@ -98,15 +115,14 @@ Select one or more shapes, arrows or text elements and **Quick Style** puts the 
 
 A choice only shows when something in the selection can use it, so an arrow on its own shows stroke, width and style, a text element on its own shows text colour, and a shape with an icon gains icon alignment. Sticky notes, tables, images and other non-shape elements are not styled here; select only those and Quick Style stays away.
 
-<AppNote app="livedesign,livedocuments">
+<AppNote app="livedocuments">
   The bar sits on the page holding most of the selection.
 </AppNote>
 
 <AppNote app="livedesign">
   **With a marker in hand.** Pick up a marker, or arm the Highlighter, with nothing selected and the
-  bar shows that tool's buttons on the page you are on: **Marker** and **Size**, or **Highlighter**
-  and **Thickness**. Their choices say **In hand** and the tool's name, and what you pick there is
-  the tool's next stroke.
+  sidebar shows that tool's two rows: its colour and its width. Each says **In hand** and the tool's
+  name, and what you pick there is the tool's next stroke.
 </AppNote>
 
 ## Colours That Follow the Theme
@@ -174,7 +190,9 @@ Open **Settings**, then **Panels**, **Quick Style**, and switch off its enable s
 
 <AppNote app="livediagram">The switch reads **Enable Quick Style Panel**.</AppNote>
 
-<AppNote app="livedesign,livedocuments">The switch reads **Enable Quick Style Bar**.</AppNote>
+<AppNote app="livedesign">The switch reads **Enable Quick Style Sidebar**.</AppNote>
+
+<AppNote app="livedocuments">The switch reads **Enable Quick Style Bar**.</AppNote>
 
 ## On a Phone
 
@@ -183,7 +201,7 @@ Open **Settings**, then **Panels**, **Quick Style**, and switch off its enable s
 </AppNote>
 
 <AppNote app="livedesign">
-  There is no room for the bar on a phone, so its choices join the page's **Appearance** button
+  There is no room for the sidebar on a phone, so its choices join the page's **Appearance** button
   above the page: select something (or pick up a marker), tap **Appearance**, and under **Selected
   Element** there is a row for each choice that applies (Stroke, Fill, Width and so on), each
   showing its current value. Tap one to open its choices in a sheet of their own. On a page with no
@@ -211,8 +229,10 @@ Open **Settings**, then **Panels**, **Quick Style**, and switch off its enable s
 </AppNote>
 
 <AppNote app="livedesign">
-  It also stands aside in zen mode, in split view, for Viewers and Participants, and on a locked
-  tab. Each icon-only option has a tooltip.
+  It also stands aside in zen mode, in split view, for Viewers, for Participants on what they may
+  not restyle, and on a locked tab. With the keyboard, **Tab** moves from row to row and the arrow
+  keys move within one. Each icon-only option has a tooltip. A panel you open from the menu, such
+  as the Explorer, lies over it while open.
 </AppNote>
 
 <AppNote app="livedocuments">

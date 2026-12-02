@@ -1,17 +1,17 @@
 'use client';
 
-// A page's place for the Quick Style bar (docs/specs/008-canvas/quick-style-panel.md "Where it sits"): in its
-// title-bar row, just left of the title bar. Empty and boxless (`contents`) until the bar portals in, so it takes no
-// room and no gap while the bar is elsewhere.
+// A page's place for the Quick Style bar on a phone (docs/specs/008-canvas/quick-style-panel.md "On a phone, in
+// Appearance"): in its title-bar row, where the rows' headless sheets portal. Empty and boxless (`contents`), so it
+// takes no room and no gap.
 import { useLayoutEffect, useState } from 'react';
 import { clearQuickStyleBarSlot, setQuickStyleBarSlot } from '@/lib/quick-style-bar-slots';
 
-export function QuickStyleBarSlot({ pageId, named }: { pageId: string; named: boolean }) {
+export function QuickStyleBarSlot({ pageId }: { pageId: string }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     if (!el) return;
-    setQuickStyleBarSlot(pageId, { el, named });
-  }, [el, pageId, named]);
+    setQuickStyleBarSlot(pageId, { el });
+  }, [el, pageId]);
   useLayoutEffect(() => {
     if (!el) return;
     return () => clearQuickStyleBarSlot(pageId, el);

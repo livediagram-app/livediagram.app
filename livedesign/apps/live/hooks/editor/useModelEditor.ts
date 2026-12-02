@@ -13,7 +13,7 @@ import {
   type LaidOutPage,
   type Tab,
 } from '@livedesign/design';
-import { decodeMesh, meshIdsOf, type Model } from '@livedesign/model-engine';
+import { decodeMesh, meshIdsOf, type Model, keepLocked } from '@livedesign/model-engine';
 import type { ModelBuilder } from '@livedesign/model-engine/build';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
@@ -49,7 +49,10 @@ export type ModelEditorView = {
   press: (pageId: string) => void;
   /** One edit of the model in focus, one undo step; null or the same model changes nothing. `event` is the
    *  telemetry name (`Element · Used ·`). */
-  edit: (change: (model: Model) => Model | null, event?: string) => void;
+  // `live`: one of a run (a scrub, a wheel) shown at once; the run is one step to undo, closed by `settle`.
+  edit: (change: (model: Model) => Model | null, event?: string, live?: boolean) => void;
+  // Closes a live run: the next edit is a step of its own.
+  settle: () => void;
   // Each page's last picture (its preview while it is out of focus), by page id.
   previews: Record<string, string>;
   setPreview: (pageId: string, url: string) => void;
@@ -68,6 +71,8 @@ export function useModelEditor<V extends PagesModeView>({
   pages,
   activeTab,
   commitTabs,
+  tickTabs,
+  markCheckpoint,
   visibleRect,
   viewport,
   canEdit,
@@ -78,6 +83,9 @@ export function useModelEditor<V extends PagesModeView>({
   pages: readonly LaidOutPage[] | null;
   activeTab: Tab;
   commitTabs: (map: (tabs: Tab[]) => Tab[]) => void;
+  // A live run's history (useDesignHistory): its start marked once, each step after it ticked, not committed.
+  tickTabs: (map: (tabs: Tab[]) => Tab[]) => void;
+  markCheckpoint: () => void;
   visibleRect: () => Rect | null;
   viewport: ViewportStore;
   canEdit: boolean;
@@ -153,19 +161,38 @@ export function useModelEditor<V extends PagesModeView>({
   const currentRef = useLatest(models);
   // The change runs now, not inside the tabs' state update (which React may run later): a caller reads what it made
   // (the new part's id, to select it) as soon as edit returns.
+  // A live run under way (a scrub, a wheel): its start is marked once, and each step ticks the present.
+  const liveRun = useRef(false);
   const edit = useCallback(
-    (change: (model: Model) => Model | null, event?: string) => {
+    (change: (model: Model) => Model | null, event?: string, live = false) => {
       if (!focusId || !mayEdit) return;
       const pageId = focusId;
       const before = currentRef.current[pageId] ?? EMPTY;
-      const after = change(before);
+      // A locked part stays as it was, whatever the change (docs/specs/032-model/model-pages.md "Locking").
+      const made = change(before);
+      const after = made ? keepLocked(before, made) : null;
       if (!after || after === before) return;
       currentRef.current = { ...currentRef.current, [pageId]: after };
-      commitTabs((tabs) => tabs.map((t) => (t.id === tabId ? withModel(t, pageId, after) : t)));
+      const map = (tabs: Tab[]) =>
+        tabs.map((t) => (t.id === tabId ? withModel(t, pageId, after) : t));
+      if (live) {
+        if (!liveRun.current) {
+          markCheckpoint();
+          liveRun.current = true;
+          if (event) track('Element', 'Used', event);
+        }
+        tickTabs(map);
+        return;
+      }
+      liveRun.current = false;
+      commitTabs(map);
       if (event) track('Element', 'Used', event);
     },
-    [focusId, mayEdit, commitTabs, tabId, currentRef],
+    [focusId, mayEdit, commitTabs, tickTabs, markCheckpoint, tabId, currentRef],
   );
+  const settle = useCallback(() => {
+    liveRun.current = false;
+  }, []);
 
   // Imported meshes (docs/specs/032-model/model-pages.md "Importing a file"): each one a model names is read from
   // the blob store once and handed to the builder, then the views build again. One that cannot be read is tried again
@@ -261,6 +288,7 @@ export function useModelEditor<V extends PagesModeView>({
       failed,
       press: setPressed,
       edit,
+      settle,
       previews,
       setPreview,
       toast: say,
@@ -280,6 +308,7 @@ export function useModelEditor<V extends PagesModeView>({
       builder,
       failed,
       edit,
+      settle,
       previews,
       setPreview,
       say,

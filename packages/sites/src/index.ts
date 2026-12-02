@@ -138,7 +138,7 @@ export const APP_SITES: readonly Site[] = [
     id: 'livedesign.app',
     name: 'livedesign',
     url: siteUrl('livedesign.app', 'https://www.livedesign.app'),
-    pitch: 'Design logos, wireframes and photos together',
+    pitch: 'Design logos, wireframes, photos and 3D models together',
     accent: '#f43f5e',
     deep: '#be123c',
     light: '#fb7185',

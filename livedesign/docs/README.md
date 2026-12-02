@@ -2,7 +2,7 @@
 
 Follow the references below only as needed; never upfront.
 
-Documentation for livedesign, the open-source real-time editor for logos, wireframes and photos.
+Documentation for livedesign, the open-source real-time editor for logos, wireframes, photos and 3D models.
 
 livedesign is a multiplayer page editor in the browser: teams design logos, wireframe screens and edit photos in layers together in real time, with shared cursors and live selections, then export them (PDF, PNG, SVG, JSON, a Logo Kit, or a photo's PNG, JPEG, WebP or PSD). What a person makes is a **design**. The editor works without signing in, so starting is "open the link, start designing". The hosted product runs free at [livedesign.app](https://www.livedesign.app), and the codebase is MIT-licensed and publicly viewable. Who it is for lives in [Purpose](./specs/001-project-vision/purpose.md), what is built and still ahead in [Build phase](./specs/005-project-roadmap/prototype-scope.md).
 

@@ -78,6 +78,7 @@ describe("a rest snap during a frame's glide", () => {
     );
     // The landing frame, with nothing beside the page: it starts the rest timer.
     act(() => frameFirstPageRef.current?.());
+    const before = viewport.get();
     // Contents docks down the left once its code has loaded.
     const sidebar = document.createElement('aside');
     sidebar.setAttribute('data-contents-sidebar', '');
@@ -92,13 +93,16 @@ describe("a rest snap during a frame's glide", () => {
       vi.advanceTimersByTime(VIEW_REST_MS - 8);
     });
     vi.mocked(glideViewport).mockClear();
-    const before = viewport.get();
     act(() => h.result.current.focusPage('p1'));
     act(() => {
       vi.advanceTimersByTime(3000);
     });
     sidebar.remove();
     expect(vi.mocked(glideViewport)).toHaveBeenCalledTimes(1);
+    // It lands where it was heading, beside Contents (where the landing, framed again as Contents docked, also is).
+    const to = vi.mocked(glideViewport).mock.calls[0]![1];
+    expect(viewport.get().zoom).toBeCloseTo(to.zoom, 6);
+    expect(viewport.get().offset.x).toBeCloseTo(to.offset.x, 3);
     expect(viewport.get()).not.toEqual(before);
   });
 });

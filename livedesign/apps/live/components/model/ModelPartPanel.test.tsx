@@ -60,21 +60,25 @@ describe('ModelPartPanel', () => {
     const v = modelView([box]);
     modelUi.select('p1', ['a']);
     render(<ModelPartPanel model={v.view} />);
+    // Keep Aspect Ratio is on by default: the other sides follow.
     type('Width', '20+20');
-    expect(v.box.model.parts[0]!.size).toEqual([40, 10, 5]);
+    expect(v.box.model.parts[0]!.size).toEqual([40, 20, 10]);
     type('Position X', '15');
     expect(v.box.model.parts[0]!.at[0]).toBe(15);
     type('Turn Z', '45');
     expect(v.box.model.parts[0]!.turn).toEqual([0, 0, 45]);
   });
 
-  it('keeps proportions when locked', () => {
+  it('changes each side alone once Keep Aspect Ratio is off', () => {
     const v = modelView([box]);
     modelUi.select('p1', ['a']);
     render(<ModelPartPanel model={v.view} />);
-    fireEvent.click(screen.getByRole('switch', { name: /Keep Aspect Ratio/ }));
+    const lock = screen.getByRole('button', { name: /Keep Aspect Ratio/ });
+    expect(lock.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(lock);
+    expect(lock.getAttribute('aria-pressed')).toBe('false');
     type('Height', '10');
-    expect(v.box.model.parts[0]!.size).toEqual([40, 20, 10]);
+    expect(v.box.model.parts[0]!.size).toEqual([20, 10, 10]);
   });
 
   it('refuses a value that is not a number, and turns a part into a hole', () => {
@@ -95,7 +99,7 @@ describe('ModelPartPanel', () => {
     modelUi.select('p1', ['a']);
     render(<ModelPartPanel model={v.view} />);
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Width' }).disabled).toBe(true);
-    expect(screen.getByRole<HTMLButtonElement>('radio', { name: 'Hole' }).disabled).toBe(true);
+    expect(screen.getByRole('radio', { name: 'Hole' }).matches(':disabled')).toBe(true);
     // The colour is read, with no picker.
     expect(screen.queryByRole('group', { name: 'Colour' })).toBeNull();
     expect(screen.getByText('Blue')).toBeTruthy();

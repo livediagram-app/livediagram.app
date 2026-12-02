@@ -1,6 +1,6 @@
 # livedesign
 
-A collaborative editor for logos, wireframes and photos that works without signing in. What you make is a **design**: tabs of pages, each page a logo artboard, a wireframe of a screen, or a photo edited in layers. Open a link, design, share, export the pages (PDF, PNG, SVG, JSON, a Logo Kit, or a photo as PNG, JPEG, WebP or PSD). Real-time presence, cursors, comments, undo and redo. The editor never sits behind an auth wall, so the friction to start is "open the link, start designing."
+A collaborative editor for logos, wireframes, photos and 3D models that works without signing in. What you make is a **design**: tabs of pages, each page a logo artboard, a wireframe of a screen, a photo edited in layers, or a 3D model to print. Open a link, design, share, export the pages (PDF, PNG, SVG, JSON, a Logo Kit, a photo as PNG, JPEG, WebP or PSD, or a model as 3MF or STL). Real-time presence, cursors, comments, undo and redo. The editor never sits behind an auth wall, so the friction to start is "open the link, start designing."
 
 **Live at [livedesign.app](https://www.livedesign.app).** MIT-licensed and publicly viewable.
 

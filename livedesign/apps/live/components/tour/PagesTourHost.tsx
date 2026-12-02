@@ -90,7 +90,11 @@ export function PagesTourHost() {
   // Read through pagesOf, as the canvas reads them, so a malformed stored entry is skipped rather than throwing;
   // a tab that stores no pages has no page to tour.
   const stored = ctx.activeTab.pages;
-  const pages = Array.isArray(stored) && stored.length > 0 ? pagesOf(ctx.activeTab) : [];
+  // A 3D model page has no tour: its tools explain themselves, and Get Started stays out of the model's way.
+  const pages =
+    Array.isArray(stored) && stored.length > 0
+      ? pagesOf(ctx.activeTab).filter((p) => p.kind !== 'model')
+      : [];
   // A page whose kind is chosen: the first page's own kind choice is no page to tour yet.
   const anyChosen = pages.some((p) => !!p.kind);
   // Taken: every kind chosen on the tab is in the synced record its Settings rows read, so the button leaves until

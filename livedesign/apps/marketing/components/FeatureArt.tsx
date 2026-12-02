@@ -28,6 +28,8 @@ export * from './feature-art/wireframe-more';
 // Photo pages (docs/specs/031-photo/photo-pages.md).
 export * from './feature-art/photo';
 export * from './feature-art/photo-sizes';
+// 3D model pages (docs/specs/032-model/model-pages.md).
+export * from './feature-art/model';
 // Keeping and handing over the work, and what travels between apps.
 export * from './feature-art/history';
 export * from './feature-art/library';

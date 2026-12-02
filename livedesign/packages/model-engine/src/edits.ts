@@ -160,6 +160,45 @@ export function landingHeight(model: Model, footprint: Box3, boundsOf: BoundsOf)
   return roundMm(z);
 }
 
+/** Locks the selection (`locked`), or frees it. */
+export function setLocked(model: Model, ids: Iterable<string>, locked: boolean): Model {
+  return mapSelected(model, ids, (p) => {
+    if (locked) return { ...p, locked: true };
+    const { locked: _drop, ...rest } = p;
+    void _drop;
+    return rest;
+  });
+}
+
+/** An edit's result with every part locked before it put back as it was (docs/specs/032-model/model-pages.md
+ *  "Locking"): in its place in the order, whatever the edit did to it, moved, restyled or deleted. Only its own
+ *  `locked` may change, so Unlock goes through (and nothing else of it in that edit). */
+export function keepLocked(before: Model, after: Model): Model {
+  const locked = before.parts.filter((p) => p.locked);
+  if (!locked.length) return after;
+  const was = new Map(locked.map((p) => [p.id, p]));
+  let changed = false;
+  const parts = after.parts.map((p) => {
+    const old = was.get(p.id);
+    if (!old) return p;
+    was.delete(p.id);
+    if (p === old) return p;
+    changed = true;
+    if (p.locked) return old;
+    // Unlocked: freed, and nothing else of it changes in the same edit.
+    const { locked: _drop, ...free } = old;
+    void _drop;
+    return free;
+  });
+  // Deleted: back where it stood.
+  for (const old of was.values()) {
+    changed = true;
+    const i = before.parts.indexOf(old);
+    parts.splice(Math.min(i, parts.length), 0, old);
+  }
+  return changed ? { ...after, parts } : after;
+}
+
 /** Turns the selection into holes (`hole`), or solid. */
 export function setHole(model: Model, ids: Iterable<string>, hole: boolean): Model {
   return mapSelected(model, ids, (p) => {
@@ -416,9 +455,8 @@ export function scaleParts(model: Model, ids: Iterable<string>, factor: Vec3, pi
     const c = partCentre(p);
     const nc = c.map((v, i) => pivot[i]! + (v - pivot[i]!) * factor[i]!) as Vec3;
     const scaled: Part = { ...p, size, at: [nc[0], nc[1], nc[2] - size[2] / 2] };
-    // Settings in mm follow the smaller of the sides they live in.
+    // Settings in mm follow the smaller of the sides they live in; a wall keeps its thickness (2 mm stays 2 mm).
     const k = Math.min(size[0] / p.size[0], size[1] / p.size[1]);
-    if (p.wall) scaled.wall = p.wall * k;
     if (p.thickness) scaled.thickness = p.thickness * k;
     if (p.radius) scaled.radius = p.radius * Math.min(k, size[2] / p.size[2]);
     return scaled;

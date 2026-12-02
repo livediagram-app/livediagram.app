@@ -10,15 +10,12 @@ import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { modelUi, selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
 import * as act from '@/lib/model-editor/model-actions';
 import type { ScreenBox } from '@/lib/model-editor/scene';
+import { Tooltip } from '@livedesign/ui';
+import { ModelAlignGrid } from './ModelAlignGrid';
 import { ModelGlyphs } from './model-icons';
-import { Heading, Item, ToolButton, ToolMenu } from './model-tool-parts';
+import { Item, ToolButton, ToolMenu } from './model-tool-parts';
 
 const AXES = ['X', 'Y', 'Z'] as const;
-const ALIGN_WORDS: Record<0 | 1 | 2, [string, string, string]> = {
-  0: ['Left', 'Centre', 'Right'],
-  1: ['Front', 'Centre', 'Back'],
-  2: ['Bottom', 'Middle', 'Top'],
-};
 const MIRROR_WORDS: Record<0 | 1 | 2, string> = {
   0: 'Left to Right',
   1: 'Front to Back',
@@ -60,6 +57,8 @@ export function ModelSelectionToolbar({
   selectionBox: () => ScreenBox | null;
 }) {
   const ui = useModelUi();
+  // The handles in use, shown on the Handles dropdown.
+  const current = HANDLES.find(([mode]) => mode === ui.mode) ?? HANDLES[0];
   const sel = selectionOn(ui, view.focusId);
   // Followed frame by frame, re-rendering only this bar.
   const [box, setBox] = useState<ScreenBox | null>(null);
@@ -102,8 +101,9 @@ export function ModelSelectionToolbar({
   const parts = view.model?.parts ?? [];
   const set = view.model ? withGroups(view.model, sel) : new Set<string>();
   const chosen = parts.filter((p) => set.has(p.id));
-  const allHoles = chosen.length > 0 && chosen.every((p) => p.hole);
   const grouped = chosen.some((p) => p.group);
+  // All locked: only Duplicate and Unlock act on it (docs/specs/032-model/model-pages.md "Locking").
+  const locked = chosen.length > 0 && chosen.every((p) => p.locked);
   // One unit (a part, or one group) aligns to the plate; several, to each other.
   const units = new Set(chosen.map((p) => p.group ?? p.id)).size;
   return (
@@ -122,7 +122,7 @@ export function ModelSelectionToolbar({
       <ToolButton label="Duplicate" shortcut="⌘D" onClick={() => act.duplicate(view)}>
         {ModelGlyphs.duplicate()}
       </ToolButton>
-      {grouped ? (
+      {locked ? null : grouped ? (
         <ToolButton label="Ungroup" shortcut="⇧⌘G" onClick={() => act.ungroup(view)}>
           {ModelGlyphs.ungroup()}
         </ToolButton>
@@ -136,104 +136,118 @@ export function ModelSelectionToolbar({
           {ModelGlyphs.group()}
         </ToolButton>
       )}
-      <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
-      {/* The handles on the selection: Move, Turn or Size (W, E, R). */}
-      <div role="radiogroup" aria-label="Handles" className="flex items-center gap-0.5">
-        {HANDLES.map(([mode, name, key]) => (
-          <ToolButton
-            key={mode}
-            label={name}
-            wide={name}
-            shortcut={key}
-            on={ui.mode === mode}
-            onClick={() => modelUi.setMode(mode)}
-          >
-            {ModelGlyphs[mode]()}
-          </ToolButton>
-        ))}
-      </div>
-      <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
-      {/* Named in words, not a glyph alone: a hole is the idea newcomers miss, so its tooltip says what it does. */}
-      <ToolButton
-        label={
-          allHoles
-            ? 'Solid: it adds material again'
-            : 'Hole: it cuts its shape out of the solids you group it with'
-        }
-        wide={allHoles ? 'Solid' : 'Hole'}
-        shortcut="H"
-        onClick={() => act.toggleHole(view)}
-      >
-        {allHoles ? ModelGlyphs.solid() : ModelGlyphs.hole()}
-      </ToolButton>
-      <ToolMenu
-        label="Mirror"
-        wide="Mirror"
-        shortcut="M"
-        glyph={ModelGlyphs.mirror()}
-        width={230}
-        openSignal={ui.menu?.name === 'mirror' ? ui.menu.n : 0}
-      >
-        {(close) =>
-          ([0, 1, 2] as const).map((axis) => (
-            <Item
-              key={axis}
-              name={`${AXES[axis]}: ${MIRROR_WORDS[axis]}`}
-              shortcut={AXES[axis]}
-              onPick={() => {
-                act.mirror(view, axis);
-                close();
-              }}
-            />
-          ))
-        }
-      </ToolMenu>
-      <ToolMenu
-        label="Align"
-        wide="Align"
-        shortcut="L"
-        glyph={ModelGlyphs.align()}
-        width={300}
-        openSignal={ui.menu?.name === 'align' ? ui.menu.n : 0}
-      >
-        {(close) => [
-          <p key="to" className="px-1 pb-1 text-xs text-slate-500 dark:text-slate-400">
-            {units < 2 ? 'Lines it up with the plate.' : 'Lines them up with each other.'}
-          </p>,
-          ...([0, 1, 2] as const).map((axis) => (
-            <div key={axis}>
-              <Heading>{`${AXES[axis]} axis`}</Heading>
-              <div className="grid grid-cols-3 gap-1">
-                {/* Alone, a part has no plate top to meet: on Z only Bottom (onto the plate). */}
-                {(units < 2 && axis === 2
-                  ? (['min'] as const)
-                  : (['min', 'mid', 'max'] as const)
-                ).map((where, i) => (
-                  <button
-                    key={where}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      act.align(view, axis, where);
-                      close();
-                    }}
-                    className="cursor-pointer rounded-lg px-2 py-2 text-sm text-slate-700 outline-none hover:bg-slate-50 focus-visible:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
+      {locked ? null : (
+        <>
+          <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
+          {/* The handles on the selection, one dropdown (docs/specs/032-model/model-pages.md "The selection bar"): the
+          handles in use with a caret, a menu of Move, Turn and Size (W, E, R). */}
+          <ToolMenu
+            label="Handles"
+            glyph={null}
+            width={220}
+            trigger={({ ref, open, toggle }) => (
+              <Tooltip label={`Handles: ${current[1]} (W, E, R)`}>
+                <button
+                  ref={ref}
+                  type="button"
+                  aria-label={`Handles: ${current[1]}`}
+                  aria-haspopup="menu"
+                  aria-expanded={open}
+                  onClick={toggle}
+                  className={`flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md pl-2 pr-1.5 text-sm font-medium ${
+                    open
+                      ? 'bg-brand-100 text-brand-800 dark:bg-brand-500/25 dark:text-brand-100'
+                      : 'bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-200 dark:hover:bg-brand-500/25'
+                  }`}
+                >
+                  {ModelGlyphs[current[0]]()}
+                  <span className="whitespace-nowrap [[data-strip-glyphs]_&]:hidden">
+                    {current[1]}
+                  </span>
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 24 24"
+                    className={`h-3.5 w-3.5 opacity-70 motion-safe:transition-transform ${open ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.25}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
-                    {ALIGN_WORDS[axis][i]}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )),
-        ]}
-      </ToolMenu>
-      <ToolButton label="Drop to Plate" wide="Drop" shortcut="D" onClick={() => act.drop(view)}>
-        {ModelGlyphs.drop()}
-      </ToolButton>
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </Tooltip>
+            )}
+          >
+            {(close) =>
+              HANDLES.map(([mode, name, key]) => (
+                <Item
+                  key={mode}
+                  glyph={ModelGlyphs[mode]()}
+                  name={name}
+                  shortcut={key}
+                  checked={ui.mode === mode}
+                  onPick={() => {
+                    modelUi.setMode(mode);
+                    close();
+                  }}
+                />
+              ))
+            }
+          </ToolMenu>
+          <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
+          <ToolMenu
+            label="Mirror"
+            wide="Mirror"
+            shortcut="M"
+            glyph={ModelGlyphs.mirror()}
+            width={230}
+            openSignal={ui.menu?.name === 'mirror' ? ui.menu.n : 0}
+          >
+            {(close) =>
+              ([0, 1, 2] as const).map((axis) => (
+                <Item
+                  key={axis}
+                  name={`${AXES[axis]}: ${MIRROR_WORDS[axis]}`}
+                  shortcut={AXES[axis]}
+                  onPick={() => {
+                    act.mirror(view, axis);
+                    close();
+                  }}
+                />
+              ))
+            }
+          </ToolMenu>
+          <ToolMenu
+            label="Align"
+            wide="Align"
+            shortcut="L"
+            glyph={ModelGlyphs.align()}
+            width={200}
+            openSignal={ui.menu?.name === 'align' ? ui.menu.n : 0}
+          >
+            {(close) => <ModelAlignGrid model={view} alone={units < 2} onDone={close} />}
+          </ToolMenu>
+          <ToolButton label="Drop to Plate" wide="Drop" shortcut="D" onClick={() => act.drop(view)}>
+            {ModelGlyphs.drop()}
+          </ToolButton>
+        </>
+      )}
       <span className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" aria-hidden />
-      <ToolButton label="Delete" shortcut="Delete" onClick={() => act.remove(view)}>
-        {ModelGlyphs.trash()}
+      <ToolButton
+        label={locked ? 'Unlock' : 'Lock'}
+        shortcut="⇧⌘L"
+        on={locked}
+        onClick={() => act.toggleLock(view)}
+      >
+        {locked ? ModelGlyphs.lock() : ModelGlyphs.unlock()}
       </ToolButton>
+      {locked ? null : (
+        <ToolButton label="Delete" shortcut="Delete" onClick={() => act.remove(view)}>
+          {ModelGlyphs.trash()}
+        </ToolButton>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # livedesign
 
-Monorepo for the livedesign product: a collaborative editor for logos, wireframes and photos, made as pages.
+Monorepo for the livedesign product: a collaborative editor for logos, wireframes, photos and 3D models, made as pages.
 Multiple apps share code through internal packages.
 
 ## Before you start

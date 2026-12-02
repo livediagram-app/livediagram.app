@@ -3,7 +3,8 @@
 // with a nozzle above it laying the next layer, motion allowing. An Icon made 3D: a flat icon tile, a dashed
 // arrow, and the same shape standing up as a solid, floating. The cluster popovers (ModelClusterPopover): the print
 // estimate, a stopwatch mark and a spool feeding a layered print, bobbing twice; View, a cube mark and a camera
-// sighting the cube.
+// sighting the cube; Snap, a magnet mark and a block landing on a ruler's tick; Ask AI, the sparkle mark and a part on
+// its plate with a sparkle over it, bobbing.
 import {
   HERO_MOTION,
   HERO_PLACE,
@@ -233,6 +234,123 @@ export const modelViewHeroArt: HeroArt = {
         stroke="var(--hero-line)"
         strokeDasharray="2 2.5"
       />
+    </svg>
+  ),
+};
+
+export const modelSnapHeroArt: HeroArt = {
+  name: 'model-snap',
+  glyph: (
+    <g {...STROKE}>
+      <path d="M5 3v6.5a5 5 0 0 0 10 0V3M5 3h3.25v6.5a1.75 1.75 0 0 0 3.5 0V3H15" />
+    </g>
+  ),
+  texture: heroTexture('grid', { fade: true }),
+  pieces: (
+    <svg
+      {...HERO_SVG}
+      width="96"
+      height="30"
+      viewBox="0 0 96 30"
+      className={HERO_PLACE.bottomRight}
+    >
+      {/* A ruler, a tick each step. */}
+      <path d="M6 27h84" fill="none" stroke="var(--hero-line)" />
+      <path
+        d="M10 27v-4M22 27v-4M34 27v-4M46 27v-6M58 27v-4M70 27v-4M82 27v-4"
+        fill="none"
+        stroke="var(--hero-line)"
+      />
+      {/* The block, landing square on a tick. */}
+      <g className={HERO_MOTION.float}>
+        <rect x="46" y="6" width="24" height="13" rx="2" fill="var(--hero-mark)" />
+      </g>
+      <path d="M40 12.5h-12" fill="none" stroke="var(--hero-line)" strokeDasharray="2 2.5" />
+    </svg>
+  ),
+};
+
+export const modelAiHeroArt: HeroArt = {
+  name: 'model-ai',
+  // A sparkle with a small one beside it, in the accent: every app's AI mark.
+  glyph: (
+    <g fill="var(--hero-accent)">
+      <path d="M9 2.5c.4 2.9 1.6 4.1 4.5 4.5-2.9.4-4.1 1.6-4.5 4.5-.4-2.9-1.6-4.1-4.5-4.5 2.9-.4 4.1-1.6 4.5-4.5z" />
+      <path d="M14.5 11c.25 1.6.9 2.25 2.5 2.5-1.6.25-2.25.9-2.5 2.5-.25-1.6-.9-2.25-2.5-2.5 1.6-.25 2.25-.9 2.5-2.5z" />
+    </g>
+  ),
+  texture: heroTexture('grid', { fade: true }),
+  pieces: (
+    <svg
+      {...HERO_SVG}
+      width="96"
+      height="34"
+      viewBox="0 0 96 34"
+      className={`${HERO_PLACE.bottomRight} overflow-visible`}
+    >
+      {/* The plate, seen from above and to one side. */}
+      <path
+        d="M14 27 48 19l34 8-34 6Z"
+        fill="var(--hero-wash)"
+        stroke="var(--hero-line)"
+        strokeLinejoin="round"
+      />
+      {/* A part standing on it. */}
+      <path d="M38 24v-9l10-3 10 3v9l-10 3Z" fill="var(--hero-mark)" />
+      <path d="M38 15l10 3 10-3M48 18v9" fill="none" stroke="var(--hero-plate)" strokeWidth="1" />
+      {/* The sparkle over its corner, bobbing. */}
+      <g className={HERO_MOTION.float}>
+        <path
+          d="M68 3c.4 2.9 1.6 4.1 4.5 4.5-2.9.4-4.1 1.6-4.5 4.5-.4-2.9-1.6-4.1-4.5-4.5 2.9-.4 4.1-1.6 4.5-4.5z"
+          fill="var(--hero-accent)"
+        />
+      </g>
+    </svg>
+  ),
+};
+
+export const modelPartsHeroArt: HeroArt = {
+  name: 'model-parts',
+  glyph: (
+    <g {...STROKE}>
+      <path d="m10 2.75 7 3.75-7 3.75-7-3.75Z" />
+      <path d="m3 10 7 3.75L17 10M3 13.75l7 3.75 7-3.75" />
+    </g>
+  ),
+  texture: heroTexture('grid', { fade: true }),
+  pieces: (
+    <svg
+      {...HERO_SVG}
+      width="96"
+      height="30"
+      viewBox="0 0 96 30"
+      className={`${HERO_PLACE.bottomRight} ${HERO_MOTION.float}`}
+    >
+      {/* Rows of a list, the middle one picked. */}
+      <rect
+        x="4"
+        y="3"
+        width="40"
+        height="6"
+        rx="2"
+        fill="var(--hero-wash)"
+        stroke="var(--hero-line)"
+      />
+      <rect x="4" y="12" width="40" height="6" rx="2" fill="var(--hero-mark)" />
+      <rect
+        x="4"
+        y="21"
+        width="40"
+        height="6"
+        rx="2"
+        fill="var(--hero-wash)"
+        stroke="var(--hero-line)"
+      />
+      {/* The parts they name: a box and a cylinder on the plate. */}
+      <path d="M58 11 66 7l8 4v9l-8 4-8-4Z" fill="var(--hero-mark)" />
+      <path d="M58 11l8 4 8-4M66 15v9" fill="none" stroke="var(--hero-paper)" strokeWidth="1.25" />
+      <ellipse cx="85" cy="12" rx="5" ry="2" fill="var(--hero-wash)" stroke="var(--hero-line)" />
+      <path d="M80 12v10a5 2 0 0 0 10 0V12" fill="var(--hero-wash)" stroke="var(--hero-line)" />
     </svg>
   ),
 };

@@ -399,7 +399,7 @@ One rule for every public page, shared with the marketing sites' SEO rules; an a
 - **liveplanner**: Plan, User Interface, Explorer, Tabs, Collaboration, Tools, Search Panel.
 - **livedocuments**: Pages first (it is what the app is for), User Interface, Explorer, Selection Modes, Palette
   (including The Library), Canvas, Tabs, Collaboration, Tools, Search Panel.
-- **livedesign**: as livedocuments, with Pages for logos, wireframes and photos; no slide deck and no isometric view.
+- **livedesign**: as livedocuments, with Pages for logos, wireframes, photos and 3D models; no slide deck and no isometric view.
 - **livehuddle**: Spaces, the boards (tabs) a Space holds, Avatar mode and the Spaces templates, the meeting palette
   (its groups: Everyday Elements, Layout Kits, Workshop Kits, Palette Settings) and session tools, and meeting
   together live. Its Calls have two articles under Collaboration, Proximity Audio and Cameras and Screen Sharing,

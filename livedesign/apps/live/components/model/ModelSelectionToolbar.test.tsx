@@ -41,12 +41,11 @@ describe('ModelSelectionToolbar', () => {
     expect(screen.queryByRole('toolbar', { name: 'Selected parts' })).toBeNull();
   });
 
-  it('acts on the selected parts: a hole, a group, a delete', () => {
+  it('acts on the selected parts: a group, a delete; Solid and Hole live in Quick Style, not the bar', () => {
     const { view, box } = modelView([cube('a', 0), cube('b', 20)]);
     modelUi.select('p1', ['a', 'b']);
     bar(view);
-    fireEvent.click(screen.getByRole('button', { name: /^Hole/ }));
-    expect(box.model.parts.every((p) => p.hole)).toBe(true);
+    expect(screen.queryByRole('button', { name: /^(Hole|Solid)/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Group/ }));
     expect(new Set(box.model.parts.map((p) => p.group)).size).toBe(1);
     fireEvent.click(screen.getByRole('button', { name: /Delete/ }));
@@ -62,7 +61,8 @@ describe('ModelSelectionToolbar', () => {
     expect(buttons[0]!.getAttribute('aria-label')).toMatch(/^Duplicate/);
     expect(buttons[1]!.getAttribute('aria-label')).toMatch(/^Group/);
     expect(buttons.at(-1)!.getAttribute('aria-label')).toMatch(/^Delete/);
-    expect(bar1.textContent).toBe('MoveTurnSizeHoleMirrorAlignDrop');
+    // The names on the buttons, not the hover cards' descriptions (their shortcuts) said beside them.
+    expect(buttons.map((b) => b.textContent).join('')).toBe('MoveMirrorAlignDrop');
     expect(bar1.hasAttribute('data-strip-glyphs')).toBe(false);
     cleanup();
     const parent = vi
@@ -77,25 +77,55 @@ describe('ModelSelectionToolbar', () => {
     width.mockRestore();
   });
 
-  it('aligns one part to the plate, and offers on Z only Bottom', () => {
+  it('aligns one part to the plate, with no Z row (Drop does that)', () => {
     const { view, box } = modelView([cube('a', 30)]);
     modelUi.select('p1', ['a']);
     bar(view);
     fireEvent.click(screen.getByRole('button', { name: /^Align/ }));
     expect(screen.getByText('Lines it up with the plate.')).toBeTruthy();
-    expect(screen.queryByRole('menuitem', { name: 'Top' })).toBeNull();
-    fireEvent.click(screen.getAllByRole('menuitem', { name: 'Centre' })[0]!);
+    expect(screen.queryByRole('group', { name: 'Align on Z' })).toBeNull();
+    // The 3x3 grid: back at the top, front at the foot; a cell lines it up on X and Y at once.
+    const cells = screen
+      .getByRole('group', { name: 'Align on the plate' })
+      .querySelectorAll('[role="menuitem"]');
+    expect([...cells].map((c) => c.getAttribute('aria-label'))).toEqual([
+      'Align Back Left',
+      'Align Back Centre',
+      'Align Back Right',
+      'Align Centre Left',
+      'Align Centre',
+      'Align Centre Right',
+      'Align Front Left',
+      'Align Front Centre',
+      'Align Front Right',
+    ]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Align Centre' }));
     expect(box.model.parts[0]!.at[0]).toBeCloseTo(0);
+    expect(box.model.parts[0]!.at[1]).toBeCloseTo(0);
   });
 
-  it('picks the handles from the bar: Move, Turn or Size', () => {
+  it('picks the handles from the dropdown on the bar: Move, Turn or Size, the one in use shown and ticked', () => {
     const { view } = modelView([cube('a', 0)]);
     modelUi.select('p1', ['a']);
     bar(view);
-    fireEvent.click(screen.getByRole('button', { name: /^Turn/ }));
+    const pick = (name: string) => {
+      fireEvent.click(screen.getByRole('button', { name: /^Handles/ }));
+      fireEvent.click(screen.getByRole('menuitemradio', { name: new RegExp(`^${name}`) }));
+    };
+    expect(screen.getByRole('button', { name: /^Handles/ }).getAttribute('aria-label')).toBe(
+      'Handles: Move',
+    );
+    pick('Turn');
     expect(modelUi.get().mode).toBe('turn');
-    fireEvent.click(screen.getByRole('button', { name: /^Size/ }));
+    expect(screen.getByRole('button', { name: /^Handles/ }).getAttribute('aria-label')).toBe(
+      'Handles: Turn',
+    );
+    pick('Size');
     expect(modelUi.get().mode).toBe('size');
+    fireEvent.click(screen.getByRole('button', { name: /^Handles/ }));
+    expect(screen.getByRole('menuitemradio', { name: /^Size/ }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
   });
 
   it('offers Group only for two or more parts, and Ungroup for a group', () => {
@@ -114,5 +144,20 @@ describe('ModelSelectionToolbar', () => {
     modelUi.select('p1', ['a']);
     bar(view);
     expect(screen.queryByRole('toolbar', { name: 'Selected parts' })).toBeNull();
+  });
+  it('locks the selection, leaving only Duplicate and Unlock on the bar', () => {
+    const { view, box } = modelView([cube('a', 0)]);
+    modelUi.select('p1', ['a']);
+    const first = bar(view);
+    fireEvent.click(screen.getByRole('button', { name: /^Lock/ }));
+    expect(box.model.parts[0]!.locked).toBe(true);
+    first.unmount();
+    bar(view);
+    const names = [...screen.getByRole('toolbar').querySelectorAll('button')].map((b) =>
+      b.getAttribute('aria-label'),
+    );
+    expect(names.some((n) => /^Delete/.test(n ?? ''))).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: /^Unlock/ }));
+    expect(box.model.parts[0]!.locked).toBeUndefined();
   });
 });

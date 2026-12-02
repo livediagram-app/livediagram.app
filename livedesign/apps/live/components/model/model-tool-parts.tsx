@@ -2,16 +2,20 @@
 
 // The 3D tools' buttons and menus (docs/specs/032-model/model-pages.md "The 3D tools"), shared by the palette strip
 // (ModelTools) and the bar over the selected parts (ModelSelectionToolbar).
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Portal, Tooltip } from '@livedesign/ui';
+import { useState, type ReactNode } from 'react';
+import { CheckIcon, HoverCard } from '@livedesign/ui';
+import { PortalMenu } from '@liveworkspace/workbench/components/primitives/PortalMenu';
+import {
+  TOOLBAR_CONTROL_PRESSED,
+  TOOLBAR_CONTROL_REST,
+} from '@liveworkspace/workbench/components/chrome/toolbar-surface';
 
 const BUTTON =
   'relative flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium cursor-pointer disabled:cursor-default disabled:opacity-40';
 // A named button shows its glyph alone while the strip has no room for the names (data-strip-glyphs, useBarLabels).
 const GLYPHS_ALONE = '[[data-strip-glyphs]_&]:w-9 [[data-strip-glyphs]_&]:px-0';
-const OFF =
-  'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white disabled:hover:bg-transparent';
-const ON = 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200';
+const OFF = `${TOOLBAR_CONTROL_REST} disabled:hover:bg-transparent`;
+const ON = TOOLBAR_CONTROL_PRESSED;
 
 export function ToolButton({
   label,
@@ -35,13 +39,13 @@ export function ToolButton({
   buttonRef?: (el: HTMLButtonElement | null) => void;
   expanded?: boolean;
 }) {
-  const name = shortcut ? `${label} (${shortcut})` : label;
+  // The canvas toolbars' hover card: the name, and the key under it (tooltips-hover-cards-popovers.md).
   return (
-    <Tooltip label={name}>
+    <HoverCard title={label} description={shortcut ? `Shortcut: ${shortcut}` : undefined}>
       <button
         ref={buttonRef}
         type="button"
-        aria-label={name}
+        aria-label={label}
         aria-pressed={expanded === undefined ? on : undefined}
         aria-haspopup={expanded === undefined ? undefined : 'menu'}
         aria-expanded={expanded}
@@ -54,7 +58,7 @@ export function ToolButton({
           <span className="whitespace-nowrap [[data-strip-glyphs]_&]:hidden">{wide}</span>
         ) : null}
       </button>
-    </Tooltip>
+    </HoverCard>
   );
 }
 
@@ -92,55 +96,15 @@ export function ToolMenu({
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement | null>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
   // A key asked for this menu (M, L): it opens, once per ask.
   const [heard, setHeard] = useState(openSignal);
   if (heard !== openSignal) {
     setHeard(openSignal);
     if (openSignal) setOpen(true);
   }
-  useLayoutEffect(() => {
-    if (!open || !button.current) return;
-    const r = button.current.getBoundingClientRect();
-    const left = Math.max(
-      8,
-      Math.min(window.innerWidth - width - 8, r.left + r.width / 2 - width / 2),
-    );
-    setAt({ left, top: up ? r.top - 8 : r.bottom + 8 });
-  }, [open, width, up]);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (!panel.current?.contains(t) && !button.current?.contains(t)) setOpen(false);
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        setOpen(false);
-        button.current?.focus();
-      }
-    };
-    window.addEventListener('pointerdown', away, true);
-    window.addEventListener('keydown', key, true);
-    // The first item takes the focus, so the arrows and Enter work at once.
-    requestAnimationFrame(() =>
-      panel.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus(),
-    );
-    return () => {
-      window.removeEventListener('pointerdown', away, true);
-      window.removeEventListener('keydown', key, true);
-    };
-  }, [open]);
   const close = () => setOpen(false);
-  // The button, held as state (a trigger of its own gets the setter, never a ref to write during render), and kept in
-  // the ref the effects read.
+  // The button, held as state: a trigger of its own gets the setter.
   const [anchor, own] = useState<HTMLButtonElement | null>(null);
-  useLayoutEffect(() => {
-    button.current = anchor;
-  }, [anchor]);
   return (
     <>
       {trigger ? (
@@ -159,37 +123,20 @@ export function ToolMenu({
           {glyph}
         </ToolButton>
       )}
-      {open && at ? (
-        <Portal>
-          <div
-            ref={panel}
-            role={panelRole}
-            aria-label={label}
-            data-floating-panel=""
-            data-model-menu=""
-            onKeyDown={(e) => {
-              if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-              const items = [
-                ...(panel.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
-              ];
-              const i = items.indexOf(document.activeElement as HTMLElement);
-              items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
-              e.preventDefault();
-            }}
-            className="fixed z-[60] rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"
-            style={{
-              left: at.left,
-              top: at.top,
-              width,
-              // Never past the window: a long menu (Handles, folded) scrolls.
-              maxHeight: up ? at.top - 8 : window.innerHeight - at.top - 8,
-              overflowY: 'auto',
-              transform: up ? 'translateY(-100%)' : undefined,
-            }}
-          >
+      {open ? (
+        // The shared menu (menus.md): placed by its button, flipped and clamped on screen, closed by a press outside
+        // or Escape (focus back on the button), the arrows walking its items.
+        <PortalMenu
+          anchor={anchor}
+          placement={up ? 'above' : 'below'}
+          onClose={close}
+          wide={width > 240}
+          {...(panelRole === 'dialog' ? { surface: 'control' as const, label } : {})}
+        >
+          <div data-model-menu="" data-floating-panel="" style={{ width }}>
             {children(close)}
           </div>
-        </Portal>
+        </PortalMenu>
       ) : null}
     </>
   );
@@ -235,7 +182,11 @@ export function Item({
       {shortcut ? (
         <kbd className="text-xs text-slate-500 dark:text-slate-400">{shortcut}</kbd>
       ) : null}
-      {checked ? <span className="text-brand-700 dark:text-brand-300">✓</span> : null}
+      {checked ? (
+        <span className="text-brand-700 dark:text-brand-300">
+          <CheckIcon />
+        </span>
+      ) : null}
     </button>
   );
 }

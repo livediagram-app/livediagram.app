@@ -55,7 +55,10 @@ changes answered and dropped; never the instruction, the tab or the reply.
   gets the sign-in state; otherwise the thread, the empty state with the kind's suggestions, a Viewer's note, the
   turns (`PlanAiTurn`) and the shared `AskComposer` with `AnswerWith` (`@liveworkspace/ask/composer`, which now also
   exports Ask's `askAiChoiceStore`, `useAskAiChoice` and `answeredBy`, so the pick is shared with Ask).
-- `plan-ai-thread.ts`: a module store of turns a tab (at most 30), kept while the editor is open.
+- `plan-ai-thread.ts`: a module store of turns a tab (at most 30), kept while the editor is open: the one every app's AI
+  shares (`createAiThreads`, `@liveworkspace/ask/ai-turns`); the turn, the try list and the signed-out state are
+  `@liveworkspace/ask/ai-turn-views`' (`marker="plan-ai"` keeps the `data-plan-ai-*` hooks), as livedesign's Model AI's
+  are.
 - `usePlanAiHost`: `hostInputOf(ctx, plan)` from the editor's context (the open tab, the tabs, the form and dashboard
   actions, the sheet store through `sheetStoreOf`) and the plan's card writes; `planAiRoleOf(isReadOnly,
 canEditCards)`; `latest()` builds the host from the newest values.

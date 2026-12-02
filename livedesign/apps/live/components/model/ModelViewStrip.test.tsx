@@ -15,13 +15,39 @@ afterEach(() => {
 
 // docs/specs/032-model/model-pages.md "The viewport", "The build plate".
 describe('the camera views beside the zoom', () => {
-  it('opens Home, Top, Front, Right and Fit Selection, and a pick moves the camera', () => {
+  it('opens Home, Top, Front, Right and Frame Selection, and a pick moves the camera', () => {
     render(<ModelViewStrip />);
     fireEvent.click(screen.getByRole('button', { name: 'View' }));
-    for (const name of ['Home', 'Top', 'Front', 'Right'])
-      expect(screen.getByRole('menuitem', { name: new RegExp(name) })).toBeTruthy();
+    for (const name of ['Home', 'Top', 'Front', 'Right', 'Frame Selection'])
+      expect(screen.getByRole('menuitem', { name })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: /Top/ }));
     expect(modelUi.get().view?.name).toBe('top');
+  });
+});
+
+describe('Snap beside View', () => {
+  it('stands left of View for an Editor, and a pick sets the step', () => {
+    const { view } = modelView([]);
+    render(<ModelViewStrip model={view} />);
+    const snap = screen.getByRole('button', { name: 'Snap: 1 mm' });
+    const viewButton = screen.getByRole('button', { name: 'View' });
+    expect(
+      snap.compareDocumentPosition(viewButton) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    fireEvent.click(snap);
+    expect(screen.getByRole('menuitemradio', { name: /^1 mm/ }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /^5 mm/ }));
+    expect(modelUi.get().snap).toBe(5);
+    expect(screen.getByRole('button', { name: 'Snap: 5 mm' })).toBeTruthy();
+  });
+
+  it('is not there for a Participant or a Viewer, who move nothing', () => {
+    const { view } = modelView([], false);
+    render(<ModelViewStrip model={view} />);
+    expect(screen.queryByRole('button', { name: /^Snap/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'View' })).toBeTruthy();
   });
 });
 

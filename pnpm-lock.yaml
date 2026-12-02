@@ -883,6 +883,12 @@ importers:
       '@livedesign/templates':
         specifier: workspace:*
         version: link:../templates
+      '@liveworkspace/ai':
+        specifier: workspace:^
+        version: link:../../../packages/ai
+      '@liveworkspace/automations':
+        specifier: workspace:^
+        version: link:../../../packages/automations
       '@liveworkspace/edit-operations':
         specifier: workspace:*
         version: link:../../../packages/edit-operations

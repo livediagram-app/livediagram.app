@@ -15,9 +15,15 @@ describe('useModelStripTools', () => {
     expect(t!.node).not.toBeNull();
   });
 
-  it('leaves a phone strip nothing in place of the categories (its tools are a row)', () => {
+  it('puts the tools in a phone strip in place of the categories, as on a desktop', () => {
     const t = useModelStripTools({ model: model(true), isMobile: true, chromeHidden: false });
-    expect(t).toEqual({ node: null, inPlaceOfCategories: true, id: 'model-tools' });
+    expect(t?.node).not.toBeNull();
+    expect(t).toMatchObject({ inPlaceOfCategories: true, id: 'model-tools' });
+  });
+
+  it('keeps the 2D categories off a model page that cannot be edited (a Viewer, a locked page)', () => {
+    const t = useModelStripTools({ model: model(false), isMobile: false, chromeHidden: false });
+    expect(t).toMatchObject({ inPlaceOfCategories: true, id: 'model-tools' });
   });
 
   it('adds nothing with no model in focus, or the chrome away', () => {

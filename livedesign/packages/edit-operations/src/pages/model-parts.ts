@@ -5,10 +5,19 @@
 import {
   MODEL_MAX_PARTS,
   PART_SHAPES,
+  PLATES,
+  SURFACES,
+  meshIdsOf,
   newPartId,
   outlineFromPaths,
   parsePart,
+  plateOf,
+  setPlate,
+  setSurface,
+  type Model,
   type Part,
+  type PlateId,
+  type SurfaceId,
 } from '@livedesign/model-engine';
 import { isRecord } from '@livedesign/design';
 
@@ -102,4 +111,59 @@ export function readModelParts(v: unknown, bad: Bad): Part[] {
     });
     return part ?? no('it could not be read.');
   });
+}
+
+/** What a `model` change sets: the whole parts list, the plate, the surface; each only when given. */
+export type ModelChangeFields = { parts?: Part[]; plate?: PlateId; surface?: SurfaceId };
+
+const oneOf = <T extends string>(list: readonly T[], v: unknown, field: string, bad: Bad): T =>
+  typeof v === 'string' && list.includes(v as T)
+    ? (v as T)
+    : bad(`"${field}" is one of ${list.join(', ')}.`);
+
+/** A `model` change's parts, plate and surface, read strictly: `change_pages`' `model` op and Model AI's reply
+ *  (docs/specs/032-model/model-ai.md "What it may change") read them alike. */
+export function readModelFields(v: Record<string, unknown>, bad: Bad): ModelChangeFields {
+  return {
+    ...(v.parts === undefined ? {} : { parts: readModelParts(v.parts, bad) }),
+    ...(v.plate === undefined
+      ? {}
+      : { plate: oneOf(Object.keys(PLATES) as PlateId[], v.plate, 'plate', bad) }),
+    ...(v.surface === undefined
+      ? {}
+      : { surface: oneOf(Object.keys(SURFACES) as SurfaceId[], v.surface, 'surface', bad) }),
+  };
+}
+
+/** A read `model` change made on a model: its parts, then its plate, then its surface; or why it can't be made (an
+ *  imported model the model does not hold, a surface its plate does not take). */
+export function applyModelChange(
+  model: Model,
+  change: ModelChangeFields,
+): { model: Model } | { refused: string } {
+  let next = model;
+  if (change.parts) {
+    // An imported model's triangles are the page's own: a part keeps one the page already holds, and an agent (or an
+    // AI) can never name new ones (docs/specs/032-model/model-pages.md "Agents").
+    const held = meshIdsOf(model);
+    // A mesh part always names its mesh (readModelParts).
+    const stray = change.parts.find((p) => p.shape === 'mesh' && !held.has(p.mesh!));
+    if (stray)
+      return {
+        refused: `Part "${stray.id}" names a model this page does not hold: keep an imported part's "mesh" as you read it. Imports come from the editor.`,
+      };
+    next = { ...next, parts: change.parts };
+  }
+  if (change.plate) next = setPlate(next, change.plate);
+  if (change.surface) {
+    const plate = plateOf(next);
+    if (!(plate.surfaces as readonly string[]).includes(change.surface))
+      return {
+        refused: `The ${plate.label} plate has no ${SURFACES[change.surface].label}: it takes ${plate.surfaces
+          .map((s) => SURFACES[s].label)
+          .join(', ')}.`,
+      };
+    next = setSurface(next, change.surface);
+  }
+  return { model: next };
 }

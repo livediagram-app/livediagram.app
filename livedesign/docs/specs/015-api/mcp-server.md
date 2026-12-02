@@ -1061,7 +1061,7 @@ helpers are `@liveworkspace/mcp-kit`'s, the same for every product, so each find
 **Listing copy** (for the submission form):
 
 - **Server name:** livedesign
-- **One-liner:** Make logos, wireframes and photo edits on livedesign from a chat.
+- **One-liner:** Make logos, wireframes, photo edits and 3D models on livedesign from a chat.
 - **Description:** livedesign is a free design tool for logos, wireframes, mock-ups and photo edits, live for everyone on a design. Connect it and Claude can find your designs, read a page as text or a picture, make a design or a page from a template or a description, change its elements and components, answer comment threads, share a link and tidy your library. Every change appears live for anyone with the design open.
 - **Categories:** Design; Productivity
 - **Server URL:** `https://mcp.liveworkspace.app/mcp`

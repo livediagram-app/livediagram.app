@@ -5466,6 +5466,208 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "ModelAiChange": {
+    "additionalProperties": false,
+    "description": "The change the AI asked for, as read: the whole parts list when it set them, and the plate and surface when it set them. A drawing it kept by its id comes without its outline, for the editor to keep its own.",
+    "properties": {
+      "parts": {
+        "items": {
+          "$ref": "#/components/schemas/Part"
+        },
+        "type": "array"
+      },
+      "plate": {
+        "$ref": "#/components/schemas/PlateId"
+      },
+      "surface": {
+        "$ref": "#/components/schemas/SurfaceId"
+      }
+    },
+    "type": "object"
+  },
+  "ModelAiModel": {
+    "additionalProperties": false,
+    "description": "The model as it is sent: its plate, its surface when it names one, its parts.",
+    "properties": {
+      "parts": {
+        "items": {
+          "$ref": "#/components/schemas/ModelAiPart"
+        },
+        "type": "array"
+      },
+      "plate": {
+        "$ref": "#/components/schemas/PlateId"
+      },
+      "surface": {
+        "$ref": "#/components/schemas/SurfaceId"
+      }
+    },
+    "required": [
+      "plate",
+      "parts"
+    ],
+    "type": "object"
+  },
+  "ModelAiPart": {
+    "additionalProperties": false,
+    "description": "A part as it is sent: what an agent reads, with a text part's face and an imported model's mesh.",
+    "properties": {
+      "at": {
+        "$ref": "#/components/schemas/Vec3"
+      },
+      "colour": {
+        "type": "string"
+      },
+      "font": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string"
+      },
+      "hole": {
+        "const": true,
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      },
+      "mesh": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "radius": {
+        "type": "number"
+      },
+      "shape": {
+        "$ref": "#/components/schemas/PartShape"
+      },
+      "sides": {
+        "type": "number"
+      },
+      "size": {
+        "$ref": "#/components/schemas/Vec3"
+      },
+      "text": {
+        "type": "string"
+      },
+      "thickness": {
+        "type": "number"
+      },
+      "top": {
+        "type": "number"
+      },
+      "turn": {
+        "$ref": "#/components/schemas/Vec3"
+      },
+      "wall": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "at",
+      "colour",
+      "id",
+      "shape",
+      "size"
+    ],
+    "type": "object"
+  },
+  "ModelAiRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "ai": {
+        "const": "built-in",
+        "type": "string"
+      },
+      "designId": {
+        "type": "string"
+      },
+      "instruction": {
+        "type": "string"
+      },
+      "model": {
+        "$ref": "#/components/schemas/ModelAiModel"
+      },
+      "teamId": {
+        "type": "string"
+      },
+      "turns": {
+        "items": {
+          "$ref": "#/components/schemas/ModelAiTurn"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "designId",
+      "instruction",
+      "model"
+    ],
+    "type": "object"
+  },
+  "ModelAiResponse": {
+    "additionalProperties": false,
+    "properties": {
+      "change": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ModelAiChange"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "dropped": {
+        "type": "boolean"
+      },
+      "provider": {
+        "type": "string"
+      },
+      "reply": {
+        "type": "string"
+      },
+      "role": {
+        "$ref": "#/components/schemas/ModelAiRole"
+      }
+    },
+    "required": [
+      "reply",
+      "change",
+      "dropped",
+      "provider",
+      "role"
+    ],
+    "type": "object"
+  },
+  "ModelAiRole": {
+    "description": "Who is asking, by the design's grant: an Editor's change is made, anyone else's is not.",
+    "enum": [
+      "edit",
+      "participate",
+      "view"
+    ],
+    "type": "string"
+  },
+  "ModelAiTurn": {
+    "additionalProperties": false,
+    "description": "One earlier turn, as sent.",
+    "properties": {
+      "instruction": {
+        "type": "string"
+      },
+      "reply": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "instruction",
+      "reply"
+    ],
+    "type": "object"
+  },
   "ModelPartSummary": {
     "additionalProperties": false,
     "description": "A model page's part as an agent reads it.",
@@ -6952,6 +7154,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "id": {
         "type": "string"
+      },
+      "locked": {
+        "const": true,
+        "type": "boolean"
       },
       "mesh": {
         "type": "string"

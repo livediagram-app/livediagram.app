@@ -90,4 +90,9 @@ describe('keysTakenElsewhere', () => {
     document.body.innerHTML = '<div role="dialog" aria-modal="true"></div>';
     expect(keysTakenElsewhere()).toBe(true);
   });
+  it('locks and unlocks with Cmd/Ctrl+Shift+L', () => {
+    expect(modelKeyAction(key('L', { metaKey: true, shiftKey: true }), edit)).toEqual({
+      do: 'lock',
+    });
+  });
 });

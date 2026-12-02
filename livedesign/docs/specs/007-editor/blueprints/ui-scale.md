@@ -74,8 +74,7 @@ synchronously on its first render, before any scaled surface paints.
 Each scaled surface reads its part's scale with `useUiScale(part)`, spreads
 `uiScaleStyle(scale)` into its ROOT's `style`, and converts every JS-computed
 screen-px length it writes on that root or a descendant with `toSurfacePx`.
-`panels`: `MovablePanel`, `useDockPopovers`. (The Quick Style bar is page chrome, held at one
-screen size with the title bar it sits beside, so no part scales it.)
+`panels`: `MovablePanel`, `useDockPopovers`, the Quick Style sidebar (`QuickStyleSidebar`).
 `toolbar`: `ToolbarPalette`, `ToolbarExplorerButton`.
 `cornerButtons`: the cluster in `CanvasChrome`, `usePanelDock`.
 

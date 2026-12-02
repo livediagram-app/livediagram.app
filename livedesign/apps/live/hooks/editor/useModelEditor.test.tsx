@@ -30,6 +30,8 @@ function setup() {
   // A commit that runs later, as React may run a state update.
   const queued: ((tabs: Tab[]) => Tab[])[] = [];
   const commitTabs = vi.fn((map: (tabs: Tab[]) => Tab[]) => void queued.push(map));
+  const tickTabs = vi.fn((map: (tabs: Tab[]) => Tab[]) => void queued.push(map));
+  const markCheckpoint = vi.fn();
   let rect: { x: number; y: number; width: number; height: number } | null = { ...page.rect };
   const viewport = createViewportStore(1);
   const hook = renderHook(() =>
@@ -38,6 +40,8 @@ function setup() {
       pages,
       activeTab: tab,
       commitTabs,
+      tickTabs,
+      markCheckpoint,
       visibleRect: () => rect,
       viewport,
       canEdit: true,
@@ -48,6 +52,9 @@ function setup() {
   return {
     hook,
     queued,
+    commitTabs,
+    tickTabs,
+    markCheckpoint,
     hide: () => {
       rect = null;
       viewport.setZoom(2);
@@ -79,6 +86,21 @@ describe('useModelEditor', () => {
     expect(queued).toHaveLength(2);
     const after = queued.reduce((tabs, map) => map(tabs), [tab]);
     expect(after[0]!.models?.mp?.parts.map((p) => p.id)).toEqual(['a', 'b']);
+  });
+
+  it('shows a live run at once and keeps it one step to undo, until it settles', () => {
+    const { hook, commitTabs, tickTabs, markCheckpoint } = setup();
+    const add = (id: string) => (m: Model) => ({ ...m, parts: [...m.parts, box(id)] });
+    hook.result.current.model.edit(add('a'), 'ModelSize', true);
+    hook.result.current.model.edit(add('b'), 'ModelSize', true);
+    expect(markCheckpoint).toHaveBeenCalledTimes(1);
+    expect(tickTabs).toHaveBeenCalledTimes(2);
+    expect(commitTabs).not.toHaveBeenCalled();
+    hook.result.current.model.settle();
+    hook.result.current.model.edit(add('c'), 'ModelSize', true);
+    expect(markCheckpoint).toHaveBeenCalledTimes(2);
+    hook.result.current.model.edit(add('d'));
+    expect(commitTabs).toHaveBeenCalledTimes(1);
   });
 
   it('commits nothing for a change that changes nothing', () => {

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-// The Quick Style bar (docs/specs/008-canvas/quick-style-panel.md "Where it sits", "Sections", "Accessibility"): a
-// toolbar beside its page's title bar, one button per row, each opening its row in a popover.
+// The Quick Style bar (docs/specs/008-canvas/quick-style-panel.md "Where it sits", "Sections", "Accessibility"): on a
+// desktop a sidebar docked on the canvas's left with every row inline; on a phone its rows in the page's Appearance,
+// each opening its own sheet, its value drawn as its icon.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFreehand, type Element } from '@livedesign/design';
@@ -11,8 +12,9 @@ import { strokesHighlighterStyle, toolHighlighterStyle } from '@/lib/quick-style
 import { DEFAULT_WHITEBOARD_PREFS } from '@/lib/whiteboard-prefs';
 import {
   clearQuickStyleBarSlot,
+  clearQuickStyleSidebarSlot,
   setQuickStyleBarSlot,
-  useQuickStyleBarRoom,
+  setQuickStyleSidebarSlot,
   useQuickStylePhoneRows,
 } from '@/lib/quick-style-bar-slots';
 import { track } from '@/lib/telemetry';
@@ -65,224 +67,136 @@ function api(
   };
 }
 
+// A phone's place in the page's title-bar row, and a desktop's down the canvas's left.
 let slot: HTMLDivElement;
+let sidebarSlot: HTMLDivElement;
 beforeEach(() => {
   mobile = false;
   slot = document.createElement('div');
-  slot.dataset.testid = 'slot';
-  document.body.appendChild(slot);
-  setQuickStyleBarSlot('p1', { el: slot, named: true });
+  sidebarSlot = document.createElement('div');
+  document.body.append(slot, sidebarSlot);
+  setQuickStyleBarSlot('p1', { el: slot });
+  setQuickStyleSidebarSlot(sidebarSlot);
 });
 afterEach(() => {
   cleanup();
   clearQuickStyleBarSlot('p1', slot);
+  clearQuickStyleSidebarSlot(sidebarSlot);
   slot.remove();
+  sidebarSlot.remove();
 });
 
-const bar = () => screen.getByRole('toolbar', { name: 'Quick Style' });
-const names = () =>
-  within(bar())
-    .getAllByRole('button')
-    .map((b) => b.getAttribute('aria-label'));
-const button = (name: string) => within(bar()).getByRole('button', { name });
-const paintOf = (name: string) =>
-  button(name).querySelector('[data-chip]')!.getAttribute('data-paint');
-const open = (name: string) => {
-  const trigger = button(name);
-  // A real press: another popover open closes on it as a press outside.
-  fireEvent.pointerDown(trigger);
-  fireEvent.mouseDown(trigger);
-  fireEvent.click(trigger);
-  return screen.getByRole('dialog', { name });
-};
+const bar = () => screen.getByRole('complementary', { name: 'Quick Style' });
+// Each row's name, in order: a colour row a group, a glyph row a radio group.
+const rowNames = () =>
+  [...bar().querySelectorAll('[role="group"], [role="radiogroup"]')].map((r) =>
+    r.getAttribute('aria-label'),
+  );
+const row = (name: string) =>
+  within(bar()).queryByRole('group', { name }) ?? within(bar()).getByRole('radiogroup', { name });
 
-describe('QuickStyleBar', () => {
-  it("sits in its page's slot, one named button per row in order, and no Clear Styles", () => {
+describe('QuickStyleBar: the desktop sidebar', () => {
+  it('sits in its place down the canvas, every row inline and titled, in order, with no Clear Styles', () => {
     render(<QuickStyleBar quickStyle={api()} pageId="p1" hidden={false} />);
-    expect(slot.contains(bar())).toBe(true);
-    expect(names()).toEqual(['Stroke', 'Fill', 'Text', 'Width', 'Line', 'Align', 'Icon']);
-    // Named beside their icons while the title bar is.
-    expect(within(bar()).getByText('Fill')).toBeTruthy();
+    expect(sidebarSlot.contains(bar())).toBe(true);
+    expect(slot.childElementCount).toBe(0);
+    expect(within(bar()).getByRole('heading', { name: 'Quick Style' })).toBeTruthy();
+    expect(rowNames()).toEqual([
+      'Stroke',
+      'Fill',
+      'Text colour',
+      'Stroke width',
+      'Stroke style',
+      'Text alignment',
+      'Icon alignment',
+    ]);
+    // Inline: nothing to open but the full picker at a colour row's end.
+    for (const opener of bar().querySelectorAll('[aria-haspopup]'))
+      expect(opener.getAttribute('aria-label')).toMatch(/^More colours, /);
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByText('Clear Styles')).toBeNull();
-    for (const b of within(bar()).getAllByRole('button')) {
-      expect(b.getAttribute('aria-haspopup')).toBe('dialog');
-      expect(b.getAttribute('aria-expanded')).toBe('false');
-    }
+    // Each row's title shows above it.
+    expect(within(bar()).getByText('Stroke width')).toBeTruthy();
   });
 
-  it('shows only the rows that apply, and drops to icons when the title bar does', () => {
+  it('shows only the rows that apply', () => {
     const quickStyle = api();
     quickStyle.view = {
       targetIds: ['t'],
       sections: { textColour: { value: 0, swatches, ink: '#1c1917', paint: '#0ea5e9' } },
     };
-    setQuickStyleBarSlot('p1', { el: slot, named: false });
     render(<QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />);
-    expect(names()).toEqual(['Text']);
-    expect(button('Text').textContent).toBe('A');
+    expect(rowNames()).toEqual(['Text colour']);
   });
 
-  it('stands down when hidden, on a phone, with no page or no view', () => {
+  // A Viewer's or a blocked session's view is null (useQuickStyle, editsBlocked), so nothing shows.
+  it('stands down when hidden, with no page, no view (a Viewer) or no place for it', () => {
     const { rerender } = render(<QuickStyleBar quickStyle={api()} pageId="p1" hidden />);
-    expect(screen.queryByRole('toolbar')).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
     rerender(<QuickStyleBar quickStyle={api()} pageId={null} hidden={false} />);
-    expect(screen.queryByRole('toolbar')).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
     rerender(<QuickStyleBar quickStyle={{ ...api(), view: null }} pageId="p1" hidden={false} />);
-    expect(screen.queryByRole('toolbar')).toBeNull();
-    // A page whose row has not drawn: nowhere to sit.
-    rerender(<QuickStyleBar quickStyle={api()} pageId="p2" hidden={false} />);
-    expect(screen.queryByRole('toolbar')).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
+    rerender(<QuickStyleBar quickStyle={api()} pageId="p1" hidden={false} />);
+    expect(bar()).toBeTruthy();
+    // The canvas chrome drew no place (zen, an embed): nowhere to sit.
+    act(() => clearQuickStyleSidebarSlot(sidebarSlot));
+    expect(screen.queryByRole('complementary')).toBeNull();
   });
 
-  // docs/specs/008-canvas/quick-style-panel.md "On a phone, in Appearance".
-  it("on a phone gives its rows to the page's Appearance, each opening its own sheet", () => {
-    mobile = true;
-    const seen: ReturnType<typeof useQuickStylePhoneRows>[] = [];
-    const rows = () => seen.at(-1) ?? null;
-    function Appearance() {
-      seen.push(useQuickStylePhoneRows());
-      return null;
-    }
-    const quickStyle = api();
-    const { rerender } = render(
-      <>
-        <Appearance />
-        <QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />
-      </>,
-    );
-    expect(screen.queryByRole('toolbar')).toBeNull();
-    expect(rows()!.pageId).toBe('p1');
-    expect(rows()!.rows.map((r) => [r.name, r.line])).toEqual([
-      ['Stroke', 'The outline colour'],
-      ['Fill', 'The colour inside'],
-      ['Text', 'The colour of the words'],
-      ['Width', 'Thin, medium or thick'],
-      ['Line', 'Solid, dashed or dotted'],
-      ['Align', 'Left, centre or right'],
-      ['Icon', 'Before, above or after the label'],
-    ]);
-    act(() => rows()!.open('width'));
-    expect(track).toHaveBeenCalledWith('UI', 'Opened', 'QuickStyleWidth');
-    const sheet = screen.getByRole('dialog', { name: 'Stroke width' });
-    // The sheet's heading names the row, so the row shows no title of its own.
-    expect(within(sheet).getAllByText('Stroke width')).toHaveLength(1);
-    fireEvent.click(within(sheet).getByRole('radio', { name: 'Thick' }));
-    expect(quickStyle.setWidth).toHaveBeenCalledWith('thick');
-    act(() => rows()!.open('nothing'));
-    rerender(
-      <>
-        <Appearance />
-        <QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden />
-      </>,
-    );
-    expect(rows()).toBeNull();
-  });
-
-  it("on a phone keeps a marker's In hand line in its untitled sheet", () => {
-    mobile = true;
-    const seen: ReturnType<typeof useQuickStylePhoneRows>[] = [];
-    function Appearance() {
-      seen.push(useQuickStylePhoneRows());
-      return null;
-    }
-    const phone = () => seen.at(-1) ?? null;
-    const pen = heldPenStyle(DEFAULT_WHITEBOARD_PREFS.pens[1]!, { board: 'light', ink: '#1c1917' });
-    render(
-      <>
-        <Appearance />
-        <QuickStyleBar
-          quickStyle={{ ...api(), view: { targetIds: [], sections: {}, pen } }}
-          pageId="p1"
-          hidden={false}
-        />
-      </>,
-    );
-    expect(phone()!.rows.map((r) => r.name)).toEqual(['Marker', 'Size']);
-    act(() => phone()!.open('penWidth'));
-    const sheet = screen.getByRole('dialog', { name: 'Marker width' });
-    expect(within(sheet).getByText('In hand: Marker 2')).toBeTruthy();
-    expect(within(sheet).getAllByText('Marker width')).toHaveLength(1);
-  });
-
-  it('draws each value on its button: chips for colours, the glyph in force, mixed muted', () => {
-    render(<QuickStyleBar quickStyle={api()} pageId="p1" hidden={false} />);
-    expect(paintOf('Stroke')).toBe('#1c1917');
-    expect(paintOf('Fill')).toBe('transparent');
-    expect(paintOf('Text')).toBe('mixed');
-    expect(button('Width').querySelector('[data-mixed]')).toBeNull();
-    expect(button('Line').querySelector('[data-mixed]')).not.toBeNull();
-    expect(button('Align').querySelector('[data-mixed]')).toBeNull();
-    expect(button('Icon').querySelector('[data-mixed]')).toBeNull();
-  });
-
-  it('mutes every glyph button while the selection disagrees', () => {
-    render(
-      <QuickStyleBar
-        quickStyle={api({
-          width: { value: null },
-          style: { value: 'flowing', options: ['solid', 'dashed', 'flowing'] },
-          textAlign: { value: null },
-          iconAlign: { value: null },
-        })}
-        pageId="p1"
-        hidden={false}
-      />,
-    );
-    for (const name of ['Width', 'Align', 'Icon'])
-      expect(button(name).querySelector('[data-mixed]'), name).not.toBeNull();
-    expect(button('Line').querySelector('[data-mixed]')).toBeNull();
-  });
-
-  it('opens a row in a named popover, titled, with Ink, Transparent and More colours', () => {
+  it('chooses a colour, Ink, Transparent and every glyph row in place, each staying for the next', () => {
     const quickStyle = api();
     render(<QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />);
-    const stroke = open('Stroke');
-    expect(within(stroke).getByText('Stroke')).toBeTruthy();
-    const strokeRow = within(stroke).getAllByRole('button');
+    const strokeRow = within(row('Stroke')).getAllByRole('button');
     expect(strokeRow).toHaveLength(9);
     expect(strokeRow[7]!.getAttribute('aria-label')).toBe('Ink');
     expect(strokeRow[7]!.getAttribute('aria-pressed')).toBe('true');
     expect(strokeRow[8]!.getAttribute('aria-label')).toBe('More colours, stroke');
-    expect(button('Stroke').getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(strokeRow[3]!);
     expect(quickStyle.setStroke).toHaveBeenCalledWith(3);
     fireEvent.click(strokeRow[7]!);
     expect(quickStyle.setStroke).toHaveBeenCalledWith('ink');
-    // The popover stays for another pick.
-    expect(screen.getByRole('dialog', { name: 'Stroke' })).toBeTruthy();
-
-    const fill = open('Fill');
-    expect(screen.queryByRole('dialog', { name: 'Stroke' })).toBeNull();
-    fireEvent.click(within(fill).getByRole('button', { name: 'Transparent' }));
+    fireEvent.click(within(row('Fill')).getByRole('button', { name: 'Transparent' }));
     expect(quickStyle.setBackground).toHaveBeenCalledWith('transparent');
-    fireEvent.click(within(fill).getByRole('button', { name: 'Colour 2' }));
+    fireEvent.click(within(row('Fill')).getByRole('button', { name: 'Colour 2' }));
     expect(quickStyle.setBackground).toHaveBeenCalledWith(2);
     // Transparent has no colour to edit.
-    fireEvent.contextMenu(within(fill).getByRole('button', { name: 'Transparent' }));
+    fireEvent.contextMenu(within(row('Fill')).getByRole('button', { name: 'Transparent' }));
     expect(screen.queryByRole('dialog', { name: /Custom colour/ })).toBeNull();
-
-    const text = open('Text');
-    expect(within(text).getByText('Text colour')).toBeTruthy();
-    fireEvent.click(within(text).getByRole('button', { name: 'Ink' }));
+    fireEvent.click(within(row('Text colour')).getByRole('button', { name: 'Ink' }));
     expect(quickStyle.setTextColour).toHaveBeenCalledWith('ink');
+    fireEvent.click(within(row('Stroke width')).getByRole('radio', { name: 'Thick' }));
+    expect(quickStyle.setWidth).toHaveBeenCalledWith('thick');
+    fireEvent.click(within(row('Stroke style')).getByRole('radio', { name: 'Dotted' }));
+    expect(quickStyle.setStrokeStyle).toHaveBeenCalledWith('dotted');
+    fireEvent.click(within(row('Text alignment')).getByRole('radio', { name: 'Align right' }));
+    expect(quickStyle.setTextAlign).toHaveBeenCalledWith('right');
+    fireEvent.click(within(row('Icon alignment')).getByRole('radio', { name: 'Icon after label' }));
+    expect(quickStyle.setIconAlign).toHaveBeenCalledWith('right');
+    // Still there for another pick.
+    expect(bar()).toBeTruthy();
+    // Nothing to open on a desktop, so nothing counted as opened.
+    expect(track).not.toHaveBeenCalledWith('UI', 'Opened', expect.stringMatching(/^QuickStyle/));
   });
 
   // docs/specs/004-interface-design/colour-picker.md "Skins".
-  it("picks any colour from a row's More colours: a stock name on a line, a hex on a fill", () => {
+  it("picks any colour from a row's More colours: a stock name on a line, a hex on a fill", async () => {
     const quickStyle = api({ stroke: { value: 2, swatches, ink: '#1c1917', paint: '#0ea5e9' } });
     render(<QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />);
-    fireEvent.click(within(open('Stroke')).getByRole('button', { name: 'More colours, stroke' }));
+    fireEvent.click(within(row('Stroke')).getByRole('button', { name: 'More colours, stroke' }));
     fireEvent.click(
-      within(screen.getByRole('dialog', { name: 'More colours, stroke' })).getByRole('button', {
-        name: 'Teal',
-      }),
+      within(await screen.findByRole('dialog', { name: 'More colours, stroke' })).getByRole(
+        'button',
+        { name: 'Teal' },
+      ),
     );
     expect(quickStyle.setColour).toHaveBeenCalledWith('stroke', 'teal');
-    fireEvent.click(within(open('Fill')).getByRole('button', { name: 'More colours, fill' }));
+    fireEvent.click(within(row('Fill')).getByRole('button', { name: 'More colours, fill' }));
     fireEvent.click(
-      within(screen.getByRole('dialog', { name: 'More colours, fill' })).getByRole('button', {
-        name: 'Teal',
-      }),
+      within(await screen.findByRole('dialog', { name: 'More colours, fill' })).getByRole(
+        'button',
+        { name: 'Teal' },
+      ),
     );
     expect(quickStyle.setColour).toHaveBeenLastCalledWith(
       'fill',
@@ -290,51 +204,29 @@ describe('QuickStyleBar', () => {
     );
   });
 
-  it('chooses the glyph rows from their popovers', () => {
+  it("edits a theme swatch's custom colour beside the sidebar, Escape closing the editor alone", async () => {
     const quickStyle = api();
     render(<QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />);
-    fireEvent.click(within(open('Width')).getByRole('radio', { name: 'Thick' }));
-    expect(quickStyle.setWidth).toHaveBeenCalledWith('thick');
-    fireEvent.click(within(open('Line')).getByRole('radio', { name: 'Dotted' }));
-    expect(quickStyle.setStrokeStyle).toHaveBeenCalledWith('dotted');
-    fireEvent.click(within(open('Align')).getByRole('radio', { name: 'Align right' }));
-    expect(quickStyle.setTextAlign).toHaveBeenCalledWith('right');
-    fireEvent.click(within(open('Icon')).getByRole('radio', { name: 'Icon after label' }));
-    expect(quickStyle.setIconAlign).toHaveBeenCalledWith('right');
-  });
-
-  it('closes its popover on Escape, focus back on the button', () => {
-    render(<QuickStyleBar quickStyle={api()} pageId="p1" hidden={false} />);
-    open('Width');
-    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.activeElement).toBe(button('Width'));
-  });
-
-  it("edits a theme swatch's custom colour from its popover, which stays open under it", () => {
-    const quickStyle = api();
-    render(<QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />);
-    const stroke = open('Stroke');
     // Ink has no custom colour.
-    fireEvent.contextMenu(within(stroke).getByRole('button', { name: 'Ink' }));
+    fireEvent.contextMenu(within(row('Stroke')).getByRole('button', { name: 'Ink' }));
     expect(screen.queryByRole('dialog', { name: /Custom colour/ })).toBeNull();
-    fireEvent.contextMenu(within(stroke).getByRole('button', { name: 'Colour 4' }));
-    const editor = screen.getByRole('dialog', { name: 'Custom colour for Colour 4, Stroke' });
-    fireEvent.pointerDown(editor);
-    fireEvent.mouseDown(editor);
-    expect(screen.getByRole('dialog', { name: 'Stroke' })).toBeTruthy();
+    fireEvent.contextMenu(within(row('Stroke')).getByRole('button', { name: 'Colour 4' }));
+    const editor = await screen.findByRole('dialog', {
+      name: 'Custom colour for Colour 4, Stroke',
+    });
     const hex = within(editor).getByLabelText('Hex');
     fireEvent.change(hex, { target: { value: '#123456' } });
     fireEvent.keyDown(hex, { key: 'Enter' });
     expect(quickStyle.setSwatchOverride).toHaveBeenCalledWith('stroke', 4, '#123456');
-    // Escape closes the editor alone.
-    fireEvent.contextMenu(within(stroke).getByRole('button', { name: 'Colour 4' }));
-    fireEvent.keyDown(screen.getByRole('dialog', { name: /Custom colour/ }), { key: 'Escape' });
+    fireEvent.contextMenu(within(row('Stroke')).getByRole('button', { name: 'Colour 4' }));
+    fireEvent.keyDown(await screen.findByRole('dialog', { name: /Custom colour/ }), {
+      key: 'Escape',
+    });
     expect(screen.queryByRole('dialog', { name: /Custom colour/ })).toBeNull();
-    expect(screen.getByRole('dialog', { name: 'Stroke' })).toBeTruthy();
+    expect(bar()).toBeTruthy();
   });
 
-  it('clears an override from the custom colour popover, and lets it go with its row', () => {
+  it('clears an override from the custom colour popover, and lets it go with its row', async () => {
     const custom = swatches.map((s) =>
       s.slot === (4 as number)
         ? { ...s, name: 'Custom red', override: { themeColor: '#0ea5e9', themeName: 'Colour 4' } }
@@ -346,8 +238,10 @@ describe('QuickStyleBar', () => {
     const { rerender } = render(
       <QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />,
     );
-    fireEvent.contextMenu(within(open('Stroke')).getByRole('button', { name: 'Custom red' }));
-    const editor = screen.getByRole('dialog', { name: 'Custom colour for Colour 4, Stroke' });
+    fireEvent.contextMenu(within(row('Stroke')).getByRole('button', { name: 'Custom red' }));
+    const editor = await screen.findByRole('dialog', {
+      name: 'Custom colour for Colour 4, Stroke',
+    });
     fireEvent.click(within(editor).getByRole('button', { name: 'Clear override' }));
     expect(quickStyle.clearSwatchOverride).toHaveBeenCalledWith('stroke', 4);
     // The selection no longer has a Stroke row: the editor goes with it.
@@ -375,36 +269,202 @@ describe('QuickStyleBar', () => {
     document.body.removeEventListener('dblclick', onCanvas);
   });
 
-  it('counts each popover it opens', () => {
+  it('is docked as Contents is, opaque in light and dark, and slides in unless motion is reduced', () => {
     render(<QuickStyleBar quickStyle={api()} pageId="p1" hidden={false} />);
-    open('Fill');
-    expect(track).toHaveBeenCalledWith('UI', 'Opened', 'QuickStyleFill');
+    const cls = bar().className;
+    expect(cls).toContain('bg-white');
+    expect(cls).toContain('dark:bg-slate-900');
+    expect(cls).toContain('rounded-tr-2xl');
+    expect(cls).toContain('border-r');
+    expect(cls).toContain('motion-safe:starting:-translate-x-3');
+    expect(bar().hasAttribute('data-panel-translucent')).toBe(false);
+    expect(bar().hasAttribute('data-quick-style-sidebar')).toBe(true);
+  });
+});
+
+// docs/specs/008-canvas/quick-style-panel.md "On a phone, in Appearance".
+describe('QuickStyleBar: on a phone', () => {
+  const seen: ReturnType<typeof useQuickStylePhoneRows>[] = [];
+  const rows = () => seen.at(-1) ?? null;
+  function Appearance() {
+    seen.push(useQuickStylePhoneRows());
+    return null;
+  }
+  // The rows' icons, drawn as Appearance draws them, keyed by row name.
+  function Icons() {
+    const r = useQuickStylePhoneRows();
+    return (
+      <div>
+        {r?.rows.map((x) => (
+          <span key={x.id} data-icon-of={x.name}>
+            {x.icon}
+          </span>
+        ))}
+      </div>
+    );
+  }
+  const icon = (name: string) => document.querySelector(`[data-icon-of="${name}"]`)!;
+  const paintOf = (name: string) =>
+    icon(name).querySelector('[data-chip]')!.getAttribute('data-paint');
+  beforeEach(() => {
+    mobile = true;
+    seen.length = 0;
   });
 
-  it('publishes the room it takes beside the title bar, and gives it back as it goes', () => {
-    const rooms: number[] = [];
-    function Room() {
-      const r = useQuickStyleBarRoom();
-      rooms.push(r?.pageId === 'p1' ? r.px : 0);
-      return null;
-    }
+  it("gives its rows to the page's Appearance, each opening its own sheet, and no sidebar", async () => {
+    const quickStyle = api();
     const { rerender } = render(
       <>
-        <Room />
+        <Appearance />
+        <QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />
+      </>,
+    );
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(rows()!.pageId).toBe('p1');
+    expect(rows()!.rows.map((r) => [r.name, r.line])).toEqual([
+      ['Stroke', 'The outline colour'],
+      ['Fill', 'The colour inside'],
+      ['Text', 'The colour of the words'],
+      ['Width', 'Thin, medium or thick'],
+      ['Line', 'Solid, dashed or dotted'],
+      ['Align', 'Left, centre or right'],
+      ['Icon', 'Before, above or after the label'],
+    ]);
+    act(() => rows()!.open('width'));
+    expect(track).toHaveBeenCalledWith('UI', 'Opened', 'QuickStyleWidth');
+    const sheet = await screen.findByRole('dialog', { name: 'Stroke width' });
+    // The sheet's heading names the row, so the row shows no title of its own.
+    expect(within(sheet).getAllByText('Stroke width')).toHaveLength(1);
+    fireEvent.click(within(sheet).getByRole('radio', { name: 'Thick' }));
+    expect(quickStyle.setWidth).toHaveBeenCalledWith('thick');
+    act(() => rows()!.open('nothing'));
+    rerender(
+      <>
+        <Appearance />
+        <QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden />
+      </>,
+    );
+    expect(rows()).toBeNull();
+  });
+
+  it("keeps a marker's In hand line in its untitled sheet", async () => {
+    const pen = heldPenStyle(DEFAULT_WHITEBOARD_PREFS.pens[1]!, { board: 'light', ink: '#1c1917' });
+    render(
+      <>
+        <Appearance />
+        <QuickStyleBar
+          quickStyle={{ ...api(), view: { targetIds: [], sections: {}, pen } }}
+          pageId="p1"
+          hidden={false}
+        />
+      </>,
+    );
+    expect(rows()!.rows.map((r) => r.name)).toEqual(['Marker', 'Size']);
+    act(() => rows()!.open('penWidth'));
+    const sheet = await screen.findByRole('dialog', { name: 'Marker width' });
+    expect(within(sheet).getByText('In hand: Marker 2')).toBeTruthy();
+    expect(within(sheet).getAllByText('Marker width')).toHaveLength(1);
+  });
+
+  it('draws each value as its row icon: chips for colours, the glyph in force, mixed muted', () => {
+    render(
+      <>
+        <Icons />
         <QuickStyleBar quickStyle={api()} pageId="p1" hidden={false} />
       </>,
     );
-    // jsdom lays nothing out: the bar's width is 0, so the room is the gap alone.
-    expect(rooms.at(-1)).toBe(8);
-    act(() => {
-      rerender(
-        <>
-          <Room />
-          <QuickStyleBar quickStyle={api()} pageId="p1" hidden />
-        </>,
-      );
-    });
-    expect(rooms.at(-1)).toBe(0);
+    expect(paintOf('Stroke')).toBe('#1c1917');
+    expect(paintOf('Fill')).toBe('transparent');
+    expect(paintOf('Text')).toBe('mixed');
+    expect(icon('Width').querySelector('[data-mixed]')).toBeNull();
+    expect(icon('Line').querySelector('[data-mixed]')).not.toBeNull();
+    expect(icon('Align').querySelector('[data-mixed]')).toBeNull();
+    expect(icon('Icon').querySelector('[data-mixed]')).toBeNull();
+  });
+
+  it('mutes every glyph icon while the selection disagrees', () => {
+    render(
+      <>
+        <Icons />
+        <QuickStyleBar
+          quickStyle={api({
+            width: { value: null },
+            style: { value: 'flowing', options: ['solid', 'dashed', 'flowing'] },
+            textAlign: { value: null },
+            iconAlign: { value: null },
+          })}
+          pageId="p1"
+          hidden={false}
+        />
+      </>,
+    );
+    for (const name of ['Width', 'Align', 'Icon'])
+      expect(icon(name).querySelector('[data-mixed]'), name).not.toBeNull();
+    expect(icon('Line').querySelector('[data-mixed]')).toBeNull();
+  });
+
+  it("draws the marker's and the highlighter's values on their icons", () => {
+    const strokes = strokesPenStyle(
+      [
+        freehand('a', { penWidth: 1.5, strokeColor: '#AA0000' }),
+        freehand('b', { penWidth: 2.5, strokeColor: '#aa0000' }),
+      ],
+      PALETTE,
+    )!;
+    const highlights = strokesHighlighterStyle([
+      freehand('c', { pen: 'highlighter', strokeColor: '#fde047' }),
+      freehand('d', { pen: 'highlighter', strokeColor: '#fde047', penWidth: 22 }),
+    ])!;
+    render(
+      <>
+        <Icons />
+        <QuickStyleBar
+          quickStyle={withView({
+            targetIds: [],
+            sections: {},
+            pen: strokes,
+            highlighter: highlights,
+          })}
+          pageId="p1"
+          hidden={false}
+        />
+      </>,
+    );
+    expect(paintOf('Marker')).toBe('#aa0000');
+    expect(icon('Size').querySelector('[data-mixed]')).not.toBeNull();
+    expect(paintOf('Highlighter')).toBe('#fde047');
+    expect(icon('Thickness').querySelector('[data-mixed]')).not.toBeNull();
+  });
+
+  it('draws a split dot when the strokes disagree, or a stock name it cannot draw', () => {
+    const disagree = strokesPenStyle(
+      [freehand('a', { penWidth: 1.5 }), freehand('b', { penWidth: 1.5, penColour: 'red' })],
+      PALETTE,
+    )!;
+    const { unmount } = render(
+      <>
+        <Icons />
+        <QuickStyleBar
+          quickStyle={withView({ targetIds: [], sections: {}, pen: disagree })}
+          pageId="p1"
+          hidden={false}
+        />
+      </>,
+    );
+    expect(paintOf('Marker')).toBe('mixed');
+    unmount();
+    const unknown = { ...disagree, colour: { value: 'grey', options: disagree.colour.options } };
+    render(
+      <>
+        <Icons />
+        <QuickStyleBar
+          quickStyle={withView({ targetIds: [], sections: {}, pen: unknown })}
+          pageId="p1"
+          hidden={false}
+        />
+      </>,
+    );
+    expect(paintOf('Marker')).toBe('mixed');
   });
 });
 
@@ -424,21 +484,16 @@ const freehand = (id: string, extra: Record<string, unknown>) =>
   }) as Element;
 
 // docs/specs/023-draw-mode/drawing-tools.md "The Quick Style bar".
-describe('QuickStyleBar: the marker buttons', () => {
+describe('QuickStyleBar: the marker rows', () => {
   const second = heldPenStyle(DEFAULT_WHITEBOARD_PREFS.pens[1]!, PALETTE);
 
   it('styles the marker in hand, saying so, with nothing selected', () => {
     const quickStyle = withView({ targetIds: [], sections: {}, pen: second });
     render(<QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />);
-    expect(names()).toEqual(['Marker', 'Size']);
-    // The colour in force on the Marker button; the width on Size.
-    expect(paintOf('Marker')).toBe(second.colour.options.find((o) => o.value === 'blue')!.swatch);
-    expect(button('Size').querySelector('[data-mixed]')).toBeNull();
-    const colour = open('Marker');
-    expect(within(colour).getByText('Marker colour')).toBeTruthy();
-    expect(within(colour).getByText('In hand: Marker 2')).toBeTruthy();
+    expect(rowNames()).toEqual(['Marker colour', 'Marker width']);
+    expect(within(bar()).getAllByText('In hand: Marker 2')).toHaveLength(2);
     expect(
-      within(colour)
+      within(row('Marker colour'))
         .getAllByRole('button')
         .map((r) => r.getAttribute('aria-label')),
     ).toEqual([
@@ -453,15 +508,14 @@ describe('QuickStyleBar: the marker buttons', () => {
       'Pink',
       'More colours, marker colour',
     ]);
-    fireEvent.click(within(colour).getByRole('button', { name: 'Red' }));
+    fireEvent.click(within(row('Marker colour')).getByRole('button', { name: 'Red' }));
     expect(quickStyle.setPenColour).toHaveBeenCalledWith('red');
-    const width = within(open('Size')).getByRole('radiogroup', { name: 'Marker width' });
     expect(
-      within(width)
+      within(row('Marker width'))
         .getAllByRole('radio')
         .map((r) => r.getAttribute('aria-label')),
     ).toEqual(['Fine', 'Medium', 'Bold', 'Thick', 'Heavy', 'Broad']);
-    fireEvent.click(within(width).getByRole('radio', { name: 'Broad' }));
+    fireEvent.click(within(row('Marker width')).getByRole('radio', { name: 'Broad' }));
     expect(quickStyle.setPenWidth).toHaveBeenCalledWith('broad');
   });
 
@@ -474,10 +528,10 @@ describe('QuickStyleBar: the marker buttons', () => {
         hidden={false}
       />,
     );
-    expect(within(open('Marker')).getAllByRole('button')).toHaveLength(1);
+    expect(within(row('Marker colour')).getAllByRole('button')).toHaveLength(1);
   });
 
-  it('styles selected strokes first on the bar, a custom colour drawn as itself, mixed widths muted', () => {
+  it('styles selected strokes first, with no In hand line', () => {
     const strokes = strokesPenStyle(
       [
         freehand('a', { penWidth: 1.5, strokeColor: '#AA0000' }),
@@ -488,41 +542,13 @@ describe('QuickStyleBar: the marker buttons', () => {
     const quickStyle = api();
     quickStyle.view = { ...quickStyle.view!, pen: strokes };
     render(<QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />);
-    expect(names().slice(0, 3)).toEqual(['Marker', 'Size', 'Stroke']);
-    expect(paintOf('Marker')).toBe('#aa0000');
-    expect(button('Size').querySelector('[data-mixed]')).not.toBeNull();
-    // A selection, not a tool in hand: no In hand line.
-    expect(within(open('Marker')).queryByText(/In hand/)).toBeNull();
-  });
-
-  it('draws a split dot when the strokes disagree, or a stock name it cannot draw', () => {
-    const disagree = strokesPenStyle(
-      [freehand('a', { penWidth: 1.5 }), freehand('b', { penWidth: 1.5, penColour: 'red' })],
-      PALETTE,
-    )!;
-    const { unmount } = render(
-      <QuickStyleBar
-        quickStyle={withView({ targetIds: [], sections: {}, pen: disagree })}
-        pageId="p1"
-        hidden={false}
-      />,
-    );
-    expect(paintOf('Marker')).toBe('mixed');
-    unmount();
-    const unknown = { ...disagree, colour: { value: 'grey', options: disagree.colour.options } };
-    render(
-      <QuickStyleBar
-        quickStyle={withView({ targetIds: [], sections: {}, pen: unknown })}
-        pageId="p1"
-        hidden={false}
-      />,
-    );
-    expect(paintOf('Marker')).toBe('mixed');
+    expect(rowNames().slice(0, 3)).toEqual(['Marker colour', 'Marker width', 'Stroke']);
+    expect(within(bar()).queryByText(/In hand/)).toBeNull();
   });
 });
 
 // docs/specs/008-canvas/highlighter.md "Settings".
-describe('QuickStyleBar: the Highlighter buttons', () => {
+describe('QuickStyleBar: the Highlighter rows', () => {
   it('sets the armed Highlighter’s next stroke, saying so', () => {
     const quickStyle = withView({
       targetIds: [],
@@ -530,18 +556,15 @@ describe('QuickStyleBar: the Highlighter buttons', () => {
       highlighter: toolHighlighterStyle('#fde047', 14),
     });
     render(<QuickStyleBar quickStyle={quickStyle} pageId="p1" hidden={false} />);
-    expect(names()).toEqual(['Highlighter', 'Thickness']);
-    expect(paintOf('Highlighter')).toBe('#fde047');
-    const colour = open('Highlighter');
-    expect(within(colour).getByText('In hand: Highlighter')).toBeTruthy();
+    expect(rowNames()).toEqual(['Highlighter colour', 'Highlighter width']);
+    expect(within(bar()).getAllByText('In hand: Highlighter').length).toBeGreaterThan(0);
+    const colour = row('Highlighter colour');
     expect(
       within(colour).getByRole('button', { name: 'Yellow' }).getAttribute('aria-pressed'),
     ).toBe('true');
     fireEvent.click(within(colour).getByRole('button', { name: 'Pink' }));
     expect(quickStyle.setHighlighterColour).toHaveBeenCalledWith('#f9a8d4');
-    const width = within(open('Thickness')).getByRole('radiogroup', {
-      name: 'Highlighter width',
-    });
+    const width = row('Highlighter width');
     expect(within(width).getByRole('radio', { name: 'Medium' }).getAttribute('aria-checked')).toBe(
       'true',
     );
@@ -549,7 +572,7 @@ describe('QuickStyleBar: the Highlighter buttons', () => {
     expect(quickStyle.setHighlighterWidth).toHaveBeenCalledWith('bold');
   });
 
-  it('styles selected highlights without an In hand line, mixed widths muted', () => {
+  it('styles selected highlights without an In hand line', () => {
     const highlights = strokesHighlighterStyle([
       freehand('a', { pen: 'highlighter', strokeColor: '#fde047' }),
       freehand('b', { pen: 'highlighter', strokeColor: '#fde047', penWidth: 22 }),
@@ -561,7 +584,6 @@ describe('QuickStyleBar: the Highlighter buttons', () => {
         hidden={false}
       />,
     );
-    expect(button('Thickness').querySelector('[data-mixed]')).not.toBeNull();
-    expect(within(open('Thickness')).queryByText(/In hand/)).toBeNull();
+    expect(within(bar()).queryByText(/In hand/)).toBeNull();
   });
 });

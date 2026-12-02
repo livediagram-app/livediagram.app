@@ -534,16 +534,16 @@ export function EditorView() {
                                   <AreaErrorBoundary area="QuickStyle">
                                     <QuickStyleHost
                                       deps={quickStyleDeps}
-                                      hidden={
+                                      off={
                                         // Not beside another tab (docs/specs/007-editor/split-view.md): half a window has
-                                        // no room for it beside a page's title bar.
+                                        // no room for it.
                                         splitShowing ||
                                         zenMode ||
                                         embedMode ||
                                         // Off in Settings (docs/specs/007-editor/user-preferences.md); style memory stays.
-                                        !panelEnabled(userPreferences, 'quickStylePanelEnabled') ||
-                                        (contextMenu !== null && contextMenu.mode !== 'canvas')
+                                        !panelEnabled(userPreferences, 'quickStylePanelEnabled')
                                       }
+                                      hidden={contextMenu !== null && contextMenu.mode !== 'canvas'}
                                     />
                                   </AreaErrorBoundary>
                                   {ctx.searchOpen ? (

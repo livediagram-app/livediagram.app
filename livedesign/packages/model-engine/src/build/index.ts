@@ -96,6 +96,17 @@ export function shapeSolid(k: Kernel, p: Part, mesh?: MeshData): M {
     switch (p.shape) {
       case 'box': {
         const r = p.radius ?? 0;
+        // A wall: open at the top, its sides and floor `wall` mm thick (an Open Box, a Tray).
+        if (p.wall) {
+          const wall = Math.min(p.wall, Math.min(w, d) / 2 - 0.05, h - 0.05);
+          const outer = keep(
+            r > 0 ? shapeSolid(k, { ...p, wall: undefined }) : Manifold.cube([w, d, h], true),
+          );
+          const inner = keep(
+            Manifold.cube([w - 2 * wall, d - 2 * wall, h], true).translate([0, 0, wall]),
+          );
+          return outer.subtract(inner);
+        }
         if (r <= 0) return Manifold.cube([w, d, h], true);
         // The hull of a sphere at each corner, inset by the radius: every edge rounded.
         const s = keep(Manifold.sphere(r, 24));

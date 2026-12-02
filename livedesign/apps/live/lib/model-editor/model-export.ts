@@ -46,13 +46,3 @@ export function exportModel(
     name: `${fileSafe(name)}.3mf`,
   };
 }
-
-/** Saves a file to the person's downloads. */
-export function download(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}

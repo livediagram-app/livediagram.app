@@ -22,7 +22,23 @@ type XY = { x: number; y: number };
 // own title bar (`data-page-title-bar`), which on a phone sits just above its page, where an element's toolbar lands.
 const CHROME = '[data-floating-panel], [data-toolbar-obstacle], [data-page-title-bar]';
 
+// A panel down the canvas's left that a toolbar stays right of along its whole column, not only where it is drawn
+// (`data-toolbar-left-bound`: livedesign's Quick Style sidebar, whose height changes with each selection's rows).
+const LEFT_BOUND = '[data-toolbar-left-bound]';
+
 type Box = { left: number; right: number; top: number; bottom: number };
+
+/** The area's left edge moved past every shown left-bound panel inside it. */
+export function leftBoundOf(left: number, right: number): number {
+  let bound = left;
+  for (const el of document.querySelectorAll(LEFT_BOUND)) {
+    if (el.checkVisibility?.({ visibilityProperty: true }) === false) continue;
+    const b = el.getBoundingClientRect();
+    if (b.width === 0 || b.height === 0 || b.right <= left || b.left >= right) continue;
+    bound = Math.max(bound, b.right);
+  }
+  return bound;
+}
 type Measured = Box & { width: number; height: number };
 
 /** The floating box on screen with its title pill (`data-floating-title`, drawn outside the box above or below it), so
@@ -174,9 +190,16 @@ export function useEdgeAwarePlacement(
     // header (the reported stuck-under-the-header toolbar). Measured live,
     // so zen mode (no header) naturally widens the area back out.
     const host = node.closest('main');
-    const area = host
+    const hostBox = host
       ? host.getBoundingClientRect()
       : { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth };
+    // Fields read one by one (a DOMRect's are getters), the left edge past a left-bound panel.
+    const area = {
+      top: hostBox.top,
+      bottom: hostBox.bottom,
+      right: hostBox.right,
+      left: leftBoundOf(hostBox.left, hostBox.right),
+    };
     if (!flippedRef.current) {
       // The floating chrome over the canvas (the palette, the panels) counts as an edge too: a box that would
       // sit on it flips to the selection's other side, as it does at the header.

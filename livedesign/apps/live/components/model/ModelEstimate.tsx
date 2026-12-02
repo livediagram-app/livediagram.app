@@ -1,4 +1,5 @@
 'use client';
+import { Button, Select } from '@liveworkspace/ui';
 
 // The print estimate beside the camera views (docs/specs/032-model/model-pages.md "The print estimate"): how long the
 // model prints and the filament it takes, kept up to date as it is built, and on a press each colour's grams and cost,
@@ -27,11 +28,16 @@ import { ModelClusterPopover } from './ModelClusterPopover';
 import { modelEstimateHeroArt } from './model-hero-art';
 import { ModelGlyphs } from './model-icons';
 
+// Short and human (docs/specs/032-model/model-pages.md "The print estimate"): 15 min, 1h, 1h 9m, 1d 2h.
 export function formatDuration(minutes: number): string {
   const m = Math.max(1, Math.round(minutes));
   if (m < 60) return `${m} min`;
   const h = Math.floor(m / 60);
-  return `${h} h ${String(m % 60).padStart(2, '0')} min`;
+  if (h >= 24) {
+    const d = Math.floor(h / 24);
+    return h % 24 ? `${d}d ${h % 24}h` : `${d}d`;
+  }
+  return m % 60 ? `${h}h ${m % 60}m` : `${h}h`;
 }
 
 const grams = (g: number) => (g < 10 ? `${g.toFixed(1)} g` : `${Math.round(g)} g`);
@@ -69,20 +75,23 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
   );
   const phone = useIsMobileViewport();
   if (!builder) return null;
-  const short = estimate
-    ? `${formatDuration(estimate.minutes)} · ${grams(estimate.grams)}`
+  // The button reads the time alone; its label and panel keep the filament too.
+  const short = estimate ? formatDuration(estimate.minutes) : 'Estimate';
+  const spoken = estimate
+    ? `${formatDuration(estimate.minutes)}, ${grams(estimate.grams)}`
     : 'Estimate';
   const optimiseButton =
     view.canEdit && estimate ? (
-      <button
-        type="button"
+      <Button
+        variant="primary"
+        size="sm"
         data-model-optimise=""
+        className="w-full"
         onClick={() => optimise(view, prefs, money.format.bind(money))}
-        className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand-700 text-sm font-medium text-white transition hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
       >
         {ModelGlyphs.optimise()}
         Optimise Model
-      </button>
+      </Button>
     ) : undefined;
   return (
     <>
@@ -95,26 +104,28 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
           ref={setButton}
           type="button"
           data-model-estimate=""
-          aria-label={`Print estimate: ${short}`}
+          aria-label={`Print estimate: ${spoken}`}
           aria-haspopup="dialog"
           aria-expanded={open}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => setOpen((o) => !o)}
-          className={`flex h-11 items-center justify-center gap-2 px-3.5 text-sm font-medium tabular-nums transition ${
+          className={`flex h-11 items-center justify-center transition ${
+            phone ? 'w-11' : 'gap-2 px-3.5 text-sm font-medium tabular-nums'
+          } ${
             open
               ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100'
               : CLUSTER_CONTROL_REST
           }`}
         >
           {ModelGlyphs.estimate()}
-          {/* A phone's cluster has room for one row: the time alone there, the grams in the sheet. */}
-          <span aria-hidden>{phone && estimate ? formatDuration(estimate.minutes) : short}</span>
+          {/* A phone's cluster has room for one row beside Undo and Ask AI: the stopwatch alone there, the time and
+              grams in its label and its sheet. */}
+          {phone ? null : <span aria-hidden>{short}</span>}
         </button>
       </HoverCard>
       {open ? (
         <ModelClusterPopover
           anchor={button}
-          anchorSelector="[data-model-estimate]"
           art={modelEstimateHeroArt}
           title="Print Estimate"
           subtitle="Time, filament and cost"
@@ -181,18 +192,19 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   Material
                 </span>
-                <select
+                <Select
                   aria-label="Material"
+                  size="sm"
+                  className="w-full"
                   value={prefs.material}
                   onChange={(e) => setEstimatePrefs({ material: e.target.value })}
-                  className={`${FIELD} cursor-pointer`}
                 >
                   {PRINT_MATERIALS.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <p
                 className="text-[11px] text-slate-500 dark:text-slate-400"
@@ -240,18 +252,18 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
                   className={FIELD}
                 />
               </label>
-              <select
+              <Select
                 aria-label="Currency"
+                size="sm"
                 value={prefs.currency}
                 onChange={(e) => setEstimatePrefs({ currency: e.target.value as EstimateCurrency })}
-                className={`${FIELD} w-auto cursor-pointer`}
               >
                 {ESTIMATE_CURRENCIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <p className="px-1 text-xs text-slate-500 dark:text-slate-400">
               An estimate for a 0.4 mm nozzle at 0.2 mm layers in {materialOf(prefs.material).name},
@@ -276,10 +288,7 @@ function optimise(
   if (!model || !builder || !view.canEdit) return;
   const out = optimiseModel(builder.build(model), model, prefs);
   if (!out) {
-    view.toast(
-      'Already optimised: nothing to lay flat, set on the plate, slim, even or merge.',
-      'done',
-    );
+    view.toast('Already optimised: nothing to lay flat, set on the plate or merge.', 'done');
     return;
   }
   view.edit(() => out.model, 'ModelOptimise');
@@ -287,10 +296,6 @@ function optimise(
   const did = [
     out.turned ? `laid ${out.turned} ${out.turned === 1 ? 'part' : 'parts'} flatter` : '',
     out.dropped ? `set ${out.dropped} on the plate` : '',
-    out.slimmed
-      ? `slimmed ${out.slimmed} raised ${out.slimmed === 1 ? 'detail' : 'details'} to 1.2 mm`
-      : '',
-    out.evened ? `evened ${out.evened} ${out.evened === 1 ? 'height' : 'heights'}` : '',
     out.merged
       ? `merged ${out.merged} near-identical ${out.merged === 1 ? 'colour' : 'colours'}`
       : '',

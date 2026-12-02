@@ -437,6 +437,33 @@ describe('useEdgeAwarePlacement sliding off the chrome', () => {
   });
 });
 
+describe('useEdgeAwarePlacement beside a left-bound panel', () => {
+  // livedesign's Quick Style sidebar: a toolbar stays right of it down its whole column, however short it is drawn.
+  const sidebar = (r: DOMRect, shown = true) => {
+    const panel = document.createElement('aside');
+    panel.setAttribute('data-toolbar-left-bound', '');
+    panel.getBoundingClientRect = () => r;
+    (panel as unknown as { checkVisibility: () => boolean }).checkVisibility = () => shown;
+    document.body.append(panel);
+    return panel;
+  };
+
+  it('nudges a toolbar under its column right of it, though the panel ends above the toolbar', () => {
+    sidebar(rect(252, 85, 518, 183));
+    const h = setup(() => rect(481, 442, 811, 484), { initial: { x: 400 } });
+    expect(h.result.current.style.left).toBe(450 + 518 + EDGE - 481);
+  });
+
+  it('leaves a toolbar already right of it, or a hidden or empty panel, alone', () => {
+    sidebar(rect(252, 85, 518, 183));
+    expect(setup(() => rect(600, 442, 900, 484)).result.current.style.left).toBe(450);
+    document.body.replaceChildren();
+    sidebar(rect(252, 85, 518, 183), false);
+    sidebar(rect(252, 85, 518, 85));
+    expect(setup(() => rect(300, 442, 600, 484)).result.current.style.left).toBe(450);
+  });
+});
+
 describe('sidewaysClear', () => {
   const area = { left: 0, right: 1000 };
   const box = { left: 100, right: 300, top: 300, bottom: 340 };

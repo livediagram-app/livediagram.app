@@ -293,7 +293,10 @@ const SECTIONS: LegalSection[] = [
             that feature needs. <strong>Ask AI</strong> (signed in only; liveknowledge has Ask in a
             tab of its own) sends your question and the words of the item that is open, up to 24,000
             characters; the conversation stays in your browser until you reload and is not stored by
-            us. Where an app has Automations, <strong>Summarise with AI</strong> sends the
+            us. On a livedesign 3D model, Ask AI sends your instruction, the earlier turns of that
+            conversation and the model as data: its plate and each part&rsquo;s shape, size, place,
+            turn, colour, name and words, never a drawing&rsquo;s or an imported model&rsquo;s
+            shape. Where an app has Automations, <strong>Summarise with AI</strong> sends the
             item&rsquo;s text, and <strong>Describe a Rule</strong> only the item&rsquo;s tab names
             and the kinds of trigger and step. liveplanner&rsquo;s <strong>Describe a Plan</strong>{' '}
             sends the words you write, and its card AI steps the card. livehuddle&rsquo;s{' '}

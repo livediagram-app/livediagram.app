@@ -14,13 +14,13 @@ import {
   useAskAiChoice,
 } from '@liveworkspace/ask/composer';
 import { useAiSource, type AiSourceEvent } from '@liveworkspace/settings-ui/ai-source';
-import { ButtonContent, CompactEmptyState, SparkleIcon, buttonClassName } from '@liveworkspace/ui';
+import { AiSignedOut, AiTryList } from '@liveworkspace/ask/ai-turn-views';
+import { CompactEmptyState, SparkleIcon } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import {
   accountDoor,
   useEditorAiScope,
 } from '@liveworkspace/workbench/components/ai/ai-source-scope';
-import { useAuthHrefs } from '@liveworkspace/workbench/components/chrome/auth-routes';
 import { requestOpenSettings } from '@liveworkspace/workbench/lib/open-settings';
 import { PLAN_AI_WORDS, type PlanAiKind } from '@liveplanner/items';
 import { useEditorContext } from '@/app/project/[id]/EditorContext';
@@ -87,26 +87,11 @@ const PLAN_AI_KIND_WORDS: Readonly<
   },
 };
 
-const SUGGESTION =
-  'flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-[13.5px] font-medium text-slate-800 outline-none motion-safe:transition-colors motion-safe:duration-micro hover:border-brand-300 hover:bg-brand-50/50 focus-visible:ring-2 focus-visible:ring-brand-500/60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-500/60 dark:hover:bg-slate-800';
-
 function SignedOut() {
-  const { signInHref } = useAuthHrefs();
   return (
-    <CompactEmptyState
-      icon={<SparkleIcon size={18} />}
-      title="Sign In to Use AI"
+    <AiSignedOut
+      marker="plan-ai"
       description="Ask about this tab, or tell AI what to change, once you are signed in."
-      className="px-4 pb-5 pt-1"
-      action={
-        <a
-          href={signInHref}
-          data-plan-ai-sign-in=""
-          className={buttonClassName({ variant: 'primary', size: 'sm' })}
-        >
-          <ButtonContent>Sign In</ButtonContent>
-        </a>
-      }
     />
   );
 }
@@ -216,30 +201,12 @@ function PlanAiThread() {
           </Callout>
         ) : null}
         {turns.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 py-2">
-            <CompactEmptyState
-              icon={<SparkleIcon size={18} />}
-              title="Ask or Tell AI"
-              description={role === 'view' ? `Ask about this ${words.noun}.` : words.does}
-            />
-            <div className="flex w-full flex-col gap-1.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                Try
-              </p>
-              {(role === 'view' ? words.suggestions.slice(0, 1) : words.suggestions).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  data-plan-ai-suggestion=""
-                  onClick={() => send(s)}
-                  className={SUGGESTION}
-                >
-                  <span className="min-w-0 flex-1">{s}</span>
-                  <SparkleIcon aria-hidden size={14} className="shrink-0 text-slate-500" />
-                </button>
-              ))}
-            </div>
-          </div>
+          <AiTryList
+            marker="plan-ai"
+            description={role === 'view' ? `Ask about this ${words.noun}.` : words.does}
+            suggestions={role === 'view' ? words.suggestions.slice(0, 1) : words.suggestions}
+            onPick={send}
+          />
         ) : (
           turns.map((turn) => (
             <PlanAiTurn

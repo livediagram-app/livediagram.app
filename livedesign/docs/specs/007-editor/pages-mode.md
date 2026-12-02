@@ -740,7 +740,7 @@ simplified, each button a 44 px touch target and its icon alone but Appearance:
   `apps/live/components/canvas/PageAppearanceButton.tsx`). A locked page has no Appearance.
 - While something on the page is selected that the Quick Style bar styles (or a marker or the Highlighter is in hand
   on it), **Appearance** shows on any page, and its sheet goes on under a hairline and a **Selected Element** heading
-  with one row per Quick Style button that applies (Marker, Size, Highlighter, Thickness, Stroke, Fill, Text, Width,
+  with one row per Quick Style row that applies (Marker, Size, Highlighter, Thickness, Stroke, Fill, Text, Width,
   Line, Align, Icon), each showing its value as its icon; a press closes Appearance and opens that row's choices in
   their own bottom sheet, named by the row's full name ([Quick Style bar](../008-canvas/quick-style-panel.md) "On a
   phone, in Appearance"). On a page with no looks of its own, Appearance holds those rows alone.

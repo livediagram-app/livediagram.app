@@ -81,7 +81,8 @@ export const categories: Category[] = [
   {
     slug: 'pages',
     title: 'Pages',
-    description: 'Design logos, wireframes and photos on pages, with backgrounds and exports.',
+    description:
+      'Design logos, wireframes, photos and 3D models on pages, with backgrounds and exports.',
     articleCount: 6,
     kind: 'feature',
     groups: ['Basics', 'Kinds of Page'],
@@ -169,8 +170,9 @@ export const articles: Article[] = [
     slug: 'what-is-livedesign',
     title: 'What is livedesign?',
     description:
-      'An overview of the real-time, multiplayer editor for logos, wireframes and photos.',
-    keywords: 'overview intro introduction about product logos wireframes photos photo editor app',
+      'An overview of the real-time, multiplayer editor for logos, wireframes, photos and 3D models.',
+    keywords:
+      'overview intro introduction about product logos wireframes photos photo editor 3d models printing app',
     category: 'About livedesign',
     categorySlug: 'about',
     parentSlug: 'about',
