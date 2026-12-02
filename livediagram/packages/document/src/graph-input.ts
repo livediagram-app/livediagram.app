@@ -389,22 +389,42 @@ export function layoutGraph(
     const top = Math.max(...pre.filter((_, i) => !candidates[i]!.tiers));
     // With tiers to compare, only the best flow is drawn beside them: drawing is most of the cost.
     const hasTiers = candidates.some((c) => c.tiers);
-    const drawn = candidates
-      .filter((c, i) => c.tiers || pre[i]! >= top * (hasTiers ? 1 : DRAW_NEAR))
-      .map((c) => {
-        const els = finish(c.elements, c.returns, c.dir);
-        const crossings = candidates.length > 1 ? drawnCrossings(els) : 0;
-        return { els, crossings, dir: c.dir, tiers: c.tiers };
-      });
-    const fewest = Math.min(...drawn.filter((d) => !d.tiers).map((d) => d.crossings));
+    const draw = (c: (typeof candidates)[number]) => {
+      const els = finish(c.elements, c.returns, c.dir);
+      const crossings = candidates.length > 1 ? drawnCrossings(els) : 0;
+      return { els, crossings, dir: c.dir, tiers: c.tiers };
+    };
+    const kept = candidates.filter(
+      (c, i) => c.tiers || pre[i]! >= top * (hasTiers ? 1 : DRAW_NEAR),
+    );
+    // The flows first (the tiers are judged against their crossings), then each tiers option in turn.
+    const flows = kept.filter((c) => !c.tiers).map(draw);
+    const fewest = Math.min(...flows.map((d) => d.crossings));
     let best: Element[] | null = null;
     let bestScore = -1;
-    for (const d of drawn) {
+    // Among equal scores the earlier candidate wins, as in drawing order.
+    let bestAt = -1;
+    const beats = (s: number, at: number) => s > bestScore || (s === bestScore && at < bestAt);
+    const judge = (d: ReturnType<typeof draw>, at: number) => {
       const s =
         drawnScore(elementsFit(withHeaderAndKey(d.els, header)), d.crossings) *
         (d.tiers && d.crossings <= fewest ? TIERS_PREFERENCE : 1);
-      if (s > bestScore) [best, bestScore, flowDir] = [d.els, s, d.dir];
-    }
+      if (beats(s, at)) [best, bestScore, bestAt, flowDir] = [d.els, s, at, d.dir];
+    };
+    flows.forEach((d, i) => judge(d, i));
+    // Each tiers option by the best it could score (with no crossing: drawing moves no box, so its fit is known
+    // before), most promising first; one that could not beat the best drawn so far is not drawn, routing being most
+    // of the cost.
+    const options = kept
+      .map((c, at) => ({ c, at }))
+      .filter(({ c }) => c.tiers)
+      .map((o) => ({
+        ...o,
+        ceiling:
+          drawnScore(elementsFit(withHeaderAndKey(o.c.elements, header)), 0) * TIERS_PREFERENCE,
+      }))
+      .sort((p, q) => q.ceiling - p.ceiling || p.at - q.at);
+    for (const { c, at, ceiling } of options) if (beats(ceiling, at)) judge(draw(c), at);
     laid = best!;
     finished = true;
   } else

@@ -7,7 +7,7 @@ import {
   straightCrossings,
 } from './graph-crossings';
 import { layoutGraph, type GraphInput } from './graph-input';
-import { layoutTiers, TIERS_MAX_NODES } from './graph-tiers';
+import { framesOverlap, layoutTiers, TIERS_MAX_NODES } from './graph-tiers';
 import { inlineQueues } from './graph-tiers-arrange';
 import { flowOrder, ROW_MAX, splitWideRows, type Row } from './graph-tiers-order';
 import { sharedDepth } from './graph-tiers-place';
@@ -367,5 +367,23 @@ describe('crossing counts', () => {
     expect(layoutScore([...x, between, arrow('1', 'a', 'b')])).toBeLessThan(
       layoutScore([...x, arrow('1', 'a', 'b')]),
     );
+  });
+});
+
+describe('framesOverlap', () => {
+  const frame = (id: string, x: number, y: number, w: number, h: number): BoxedElement => ({
+    id,
+    type: 'shape',
+    shape: 'frame',
+    x,
+    y,
+    width: w,
+    height: h,
+  });
+  it('tells frames that overlap from frames apart or nested', () => {
+    expect(framesOverlap([frame('a', 0, 0, 100, 100), frame('b', 50, 50, 100, 100)])).toBe(true);
+    expect(framesOverlap([frame('a', 0, 0, 100, 100), frame('b', 120, 0, 100, 100)])).toBe(false);
+    expect(framesOverlap([frame('a', 0, 0, 300, 300), frame('b', 50, 50, 100, 100)])).toBe(false);
+    expect(framesOverlap([frame('a', 50, 50, 100, 100), frame('b', 0, 0, 300, 300)])).toBe(false);
   });
 });

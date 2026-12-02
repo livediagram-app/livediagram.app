@@ -221,6 +221,22 @@ describe('wrapLanes', () => {
       ).toBe(true);
   });
 
+  it("turns its returns clear of the lanes' title strip, the steps moving along to make room", () => {
+    const g = lanes(16);
+    const laid = layoutLanes(
+      { nodes: g.nodes, edges: g.edges, clusters: g.groups as never },
+      { look: { textSize: 'md' }, makeEdgeId: ids },
+    );
+    const { elements, returns } = wrapLanes(laid);
+    const strip = Math.max(
+      ...boxes(elements)
+        .filter((b) => b.type === 'shape' && b.shape === 'lane')
+        .map((l) => l.x + ((l as { headerSize?: number }).headerSize ?? 0)),
+    );
+    expect(returns.length).toBeGreaterThan(0);
+    for (const r of returns) for (const c of r.corners) expect(c.x).toBeGreaterThan(strip);
+  });
+
   it('leaves a short run of lanes in one band', () => {
     const g = lanes(4);
     const laid = layoutLanes(
