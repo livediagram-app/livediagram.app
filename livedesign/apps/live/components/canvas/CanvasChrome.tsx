@@ -37,6 +37,12 @@ import {
   contentsClusterLeft,
   contentsSidebarClearancePx,
 } from '@liveworkspace/workbench/lib/contents-sidebar';
+import { QuickStyleSidebarSlot } from './QuickStyleSidebarSlot';
+import {
+  QUICK_STYLE_SIDEBAR_TOP_DROP,
+  QUICK_STYLE_SIDEBAR_WIDTH,
+  quickStyleSidebarLeft,
+} from './quick-style-sidebar-place';
 import { useContentsSidebarWidth } from '@liveworkspace/workbench/hooks/ui/useContentsSidebarWidth';
 import { ContentsClusterSegment } from '@liveworkspace/workbench/components/canvas/ContentsClusterSegment';
 import { PhotoClusterSegment } from './PhotoClusterSegment';
@@ -315,6 +321,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
         return (
           <div
             key={corner}
+            // The Quick Style sidebar keeps clear of the bottom-left stack (QuickStyleSidebarSlot).
+            data-dock-corner={corner}
             ref={(el) => {
               cornerRefs.current[corner] = el;
             }}
@@ -411,6 +419,18 @@ export function CanvasChrome(props: CanvasChromeProps) {
           against the canvas, so it renders outside the corner layer. */}
       {zenMode ? null : collaborateEl}
       {contentsSidebarEl}
+      {/* The Quick Style sidebar's place on a desktop (docs/specs/008-canvas/quick-style-panel.md "Where it sits"):
+          beside a docked Contents, under the dock layer so a corner panel or the Explorer lies over it. */}
+      {isMobile || chromeHidden ? null : (
+        <QuickStyleSidebarSlot
+          left={quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth)}
+          top={toolbarTopClearancePx(toolbarScale) + QUICK_STYLE_SIDEBAR_TOP_DROP}
+          width={QUICK_STYLE_SIDEBAR_WIDTH * panelScale}
+          bottomLeftKey={dock.cornerStacks['bottom-left']
+            .filter((id) => panelEls[id] != null)
+            .join('+')}
+        />
+      )}
       {contentsPopoverEl}
       {photoPopoverEl}
       {paletteShown ? (

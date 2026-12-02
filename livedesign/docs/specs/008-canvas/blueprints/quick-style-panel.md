@@ -6,35 +6,35 @@ engineering precision. Defaults applied where the spec is silent are ledgered in
 
 Scope, by file:
 
-| File                                                                             | Role                                                                                                             |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `../packages/element-model/src/quick-swatches.ts`                                | The seven swatches per role and theme, slot ids, hue names, slot lookup                                          |
-| `packages/design/src/colors.ts`                                                  | `unpaintedShapeInk(surface)`: the theme default on the Default scheme; `supportsColours` admits `text`           |
-| `packages/design/src/element-types.ts`, `arrow-types.ts`                         | `strokeSwatch` / `fillSwatch` on `ShapeElement`, `strokeSwatch` on `ArrowElement`, `textSwatch` on `TextElement` |
-| `packages/design/src/validate.ts`                                                | Rejects a swatch field that is not a slot                                                                        |
-| `../packages/element-model/src/quick-swatch-rederive.ts`                         | `rederiveQuickSwatches(el, theme)`: a bound colour re-read from its slot                                         |
-| `../packages/element-model/src/theme-graph.ts`                                   | The four theme walks call the re-derive last                                                                     |
-| `apps/live/lib/style-presets.ts`                                                 | Hand-set colour and presets clear the matching binding                                                           |
-| `apps/live/hooks/canvas/useColorStyleSetters.ts`, `useShapeStyleSetters.ts`      | Resets clear both bindings                                                                                       |
-| `apps/live/lib/format-painter.ts`, `format-config.ts`                            | The painter carries a binding only together with its colour                                                      |
-| `apps/live/lib/quick-style.ts`                                                   | Pure: eligibility, sections, shared values, the apply transforms, clear                                          |
-| `apps/live/lib/style-memory.ts`                                                  | Pure: memory shape, record from an edit, apply to a new element, forget, parse                                   |
-| `apps/live/hooks/canvas/useStyleMemory.ts`                                       | Per-design memory state + `localStorage`; `recordEdit`, `styleNewElement`, `forget`                              |
-| `apps/live/hooks/canvas/useQuickStyle.ts`                                        | Bar actions: one commit per choice, memory, telemetry                                                            |
-| `apps/live/lib/quick-style-bar.ts`                                               | Pure: `quickStyleStyledIds`, `quickStyleBarPage`, the page the bar sits on                                       |
-| `apps/live/lib/quick-style-bar-slots.ts`                                         | Store: each page's slot (element, named), the bar's room beside it, and a phone's Appearance rows                |
-| `apps/live/components/canvas/QuickStyleBarSlot.tsx`                              | A page's slot in its title-bar row (`CanvasPages`), just left of the title bar                                   |
-| `apps/live/components/canvas/PageAppearanceButton.tsx`, `page-title-bar-room.ts` | A phone's Appearance: the selection's rows under Selected Element, on any page, and the room it takes            |
-| `apps/live/components/canvas/QuickStyleBar.tsx`                                  | The bar: a toolbar card portalled into the slot, a `TitlePopoverButton` per section                              |
-| `apps/live/components/canvas/quick-style-sections.tsx`                           | `QUICK_BAR_SECTIONS` (names, titles), `QuickSectionRow`, `QuickSectionIcon`, popover widths                      |
-| `apps/live/components/canvas/QuickPenRows.tsx`, `QuickHighlighterRows.tsx`       | The marker and highlighter rows, one per popover, and their button icons                                         |
-| `apps/live/components/canvas/QuickStyleHost.tsx`                                 | Reads the selection, builds the view, picks the page (`useCurrentPageId` for a tool in hand)                     |
-| `apps/live/components/canvas/quick-style-rows.tsx`                               | `QuickRadioRow`, swatch and glyph options, roving focus                                                          |
-| `packages/workbench/src/lib/swatch-overrides.ts`                                 | Pure: apply to a row, the theme-keyed store (set, clear, caps), parse                                            |
-| `apps/live/hooks/canvas/useSwatchOverrides.ts`                                   | The active theme's overrides, read from and written to the synced preferences                                    |
-| `packages/workbench/src/components/canvas/SwatchOverridePopover.tsx`             | The right-click popover: picker, hex field, Clear override                                                       |
-| `apps/live/app/design/[id]/useEditorState.ts`                                    | Wires memory into the style hooks and the creation hooks; exposes the bar's view-model and `pages`               |
-| `apps/live/app/design/[id]/EditorView.tsx`                                       | Mounts `QuickStyleHost` (picks the page, renders the bar)                                                        |
+| File                                                                                                             | Role                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `../packages/element-model/src/quick-swatches.ts`                                                                | The seven swatches per role and theme, slot ids, hue names, slot lookup                                                                            |
+| `packages/design/src/colors.ts`                                                                                  | `unpaintedShapeInk(surface)`: the theme default on the Default scheme; `supportsColours` admits `text`                                             |
+| `packages/design/src/element-types.ts`, `arrow-types.ts`                                                         | `strokeSwatch` / `fillSwatch` on `ShapeElement`, `strokeSwatch` on `ArrowElement`, `textSwatch` on `TextElement`                                   |
+| `packages/design/src/validate.ts`                                                                                | Rejects a swatch field that is not a slot                                                                                                          |
+| `../packages/element-model/src/quick-swatch-rederive.ts`                                                         | `rederiveQuickSwatches(el, theme)`: a bound colour re-read from its slot                                                                           |
+| `../packages/element-model/src/theme-graph.ts`                                                                   | The four theme walks call the re-derive last                                                                                                       |
+| `apps/live/lib/style-presets.ts`                                                                                 | Hand-set colour and presets clear the matching binding                                                                                             |
+| `apps/live/hooks/canvas/useColorStyleSetters.ts`, `useShapeStyleSetters.ts`                                      | Resets clear both bindings                                                                                                                         |
+| `apps/live/lib/format-painter.ts`, `format-config.ts`                                                            | The painter carries a binding only together with its colour                                                                                        |
+| `apps/live/lib/quick-style.ts`                                                                                   | Pure: eligibility, sections, shared values, the apply transforms, clear                                                                            |
+| `apps/live/lib/style-memory.ts`                                                                                  | Pure: memory shape, record from an edit, apply to a new element, forget, parse                                                                     |
+| `apps/live/hooks/canvas/useStyleMemory.ts`                                                                       | Per-design memory state + `localStorage`; `recordEdit`, `styleNewElement`, `forget`                                                                |
+| `apps/live/hooks/canvas/useQuickStyle.ts`                                                                        | Bar actions: one commit per choice, memory, telemetry                                                                                              |
+| `apps/live/lib/quick-style-bar.ts`                                                                               | Pure: `quickStyleStyledIds`, `quickStyleBarPage`, the page the bar sits on                                                                         |
+| `apps/live/lib/quick-style-bar-slots.ts`                                                                         | Store: each page's slot (a phone's sheets), the desktop sidebar's place, and a phone's Appearance rows                                             |
+| `apps/live/components/canvas/QuickStyleBarSlot.tsx`, `QuickStyleSidebarSlot.tsx`, `quick-style-sidebar-place.ts` | A page's slot in its title-bar row (a phone); the sidebar's place in `CanvasChrome` (a desktop): its left, width and foot                          |
+| `apps/live/components/canvas/PageAppearanceButton.tsx`, `page-title-bar-room.ts`                                 | A phone's Appearance: the selection's rows under Selected Element, on any page, and the room it takes                                              |
+| `apps/live/components/canvas/QuickStyleBar.tsx`, `QuickStyleSidebar.tsx`                                         | The bar: on a desktop `QuickStyleSidebar` portalled into its place, every row inline; on a phone a headless `TitlePopoverButton` sheet per section |
+| `apps/live/components/canvas/quick-style-sections.tsx`                                                           | `QUICK_BAR_SECTIONS` (names, titles), `QuickSectionRow`, `QuickSectionIcon`, sheet widths                                                          |
+| `apps/live/components/canvas/QuickPenRows.tsx`, `QuickHighlighterRows.tsx`                                       | The marker and highlighter rows and their Appearance icons                                                                                         |
+| `apps/live/components/canvas/QuickStyleHost.tsx`                                                                 | Reads the selection, builds the view, picks the page (`useCurrentPageId` for a tool in hand)                                                       |
+| `apps/live/components/canvas/quick-style-rows.tsx`                                                               | `QuickRadioRow`, swatch and glyph options, roving focus                                                                                            |
+| `packages/workbench/src/lib/swatch-overrides.ts`                                                                 | Pure: apply to a row, the theme-keyed store (set, clear, caps), parse                                                                              |
+| `apps/live/hooks/canvas/useSwatchOverrides.ts`                                                                   | The active theme's overrides, read from and written to the synced preferences                                                                      |
+| `packages/workbench/src/components/canvas/SwatchOverridePopover.tsx`                                             | The right-click popover: picker, hex field, Clear override                                                                                         |
+| `apps/live/app/design/[id]/useEditorState.ts`                                                                    | Wires memory into the style hooks and the creation hooks; exposes the bar's view-model and `pages`                                                 |
+| `apps/live/app/design/[id]/EditorView.tsx`                                                                       | Mounts `QuickStyleHost` (picks the page, renders the bar)                                                                                          |
 
 ## Domain and naming
 
@@ -289,22 +289,38 @@ ids (`pen.subject` / `highlighter.subject` of kind `strokes`); empty for a tool 
 `QuickStyleHost` memoises it on the view's styled ids, the tab's elements, `QuickStyleDeps.pages`
 (`pagesMode.pages`) and the current page id.
 
-Slots: `CanvasPages` puts `QuickStyleBarSlot` (while the page can be edited, on a phone too) in the
-page's title-bar row (`absolute right-0 flex items-center gap-2`, counter-scaled with
-`steady(zoom, 'bottom right')`), after an empty logo page's layout invite and just before
-`PageTitleBar`: a `display: contents` div registered in `quick-style-bar-slots.ts` as `{ el, named }`
-(`named` = the title bar's `titleBarNamed`), set in a layout effect and cleared only by its own
-element. The bar reads its page's slot with `useQuickStyleBarSlot(pageId)` (`useSyncExternalStore`)
-and portals into `slot.el`; no slot (the page's row not drawn) means no bar. The row takes presses
-only on its cards (`pointer-events-none`, each card `pointer-events-auto`).
+Desktop: `CanvasChrome` draws `QuickStyleSidebarSlot` (not on a phone, not in zen) after the Contents sidebar and
+before the dock layer, so a corner panel paints over it: `absolute`, `pointer-events-none`, `z-[var(--z-panel)]`,
+`flex flex-col items-start`; `left = quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth)`
+(`contentsSidebarClearancePx` beside a docked Contents, else `QUICK_STYLE_SIDEBAR_EDGE` 12), `top =
+toolbarTopClearancePx(toolbarScale) + QUICK_STYLE_SIDEBAR_TOP_DROP` (10: level with a framed page's title bar),
+`width = QUICK_STYLE_SIDEBAR_WIDTH · panelScale`, `bottom = quickStyleSidebarBottom(el, QUICK_STYLE_SIDEBAR_WIDTH · panelScale)`:
+`quickStyleSidebarFoot` over `[data-dock-corner="bottom-left"], [data-zoom-cluster]` in the chrome, each one under the
+sidebar's column giving `canvas.bottom - foot.top + 12`, else 12. Measured in a layout effect and again on a
+`ResizeObserver` of those feet, a window resize, and a change of the bottom-left stack (`bottomLeftKey`) or `left`. It
+registers its element with `setQuickStyleSidebarSlot` (cleared only by its own element); the bar reads it with
+`useQuickStyleSidebarSlot()` and portals `QuickStyleSidebar` into it. No place, no sidebar.
 
-Room: the bar publishes `offsetWidth + QUICK_STYLE_BAR_GAP` (8, the row's `gap-2`) for its page
-through `setQuickStyleBarRoom` in a layout effect, re-published by a `ResizeObserver` on the bar and
-set to 0 on leaving. `CanvasPages` subtracts `useQuickStyleBarRoom()` (one `{ pageId, px }`, one bar) for the page from its
-label room (with the title bar's and the invite's), so the label truncates, then hides under
-`LABEL_MIN`. Only `CanvasPages` re-renders on a change.
+Lane: `QuickStyleHost` publishes `setQuickStyleLane(!off && !deps.editsBlocked)` in a layout effect (false on
+unmount); `off` is Settings off, zen, split view or an embed, kept apart from `hidden` (an element menu open), which
+hides the bar but keeps the lane. While the lane is on the slot carries `data-quick-style-lane`.
+`quickStyleLaneEdge(canvas)` reads `[data-quick-style-lane]`'s right edge from the canvas's left (0 with no lane).
+Every frame, Zoom to Fit (`tabFitView`), a page framed (`usePagesMode.measure()`) and the rest snap (`measure(true)`),
+is computed as before beside Contents (`sideChromeInsets`, which no longer counts the lane), then passed through
+`clearOfQuickStyleLane(frame, box.x, width, laneEdge)`: with the box's screen left `w/2 + z(box.x + offset.x - w/2)`,
+`shift = laneEdge + QUICK_STYLE_LANE_GAP (12) - left`; `shift > 0` adds `shift / z` to `offset.x`, else the frame is
+unchanged. One rule for all of them, so a Fit is never undone by the snap after it, and a selection coming or going
+changes no frame. The landing frame (`frameLanding`) runs before that chrome has loaded, so `settleLanding` re-reads
+`measure()` every `LANDING_CHECK_MS` (100) for `LANDING_SETTLE_MS` (5000) and frames the page again at once when the
+inset, sides or lane change; the first `pointerdown`, `wheel` or `keydown` stops it, and a glide under way is left be.
 
-Phone: the bar draws no toolbar. It publishes `setQuickStylePhoneRows(pageId, { pageId, rows, open })` (one row per
+Toolbar: the sidebar carries `data-toolbar-obstacle` (noted through `useToolbarObstacle`, so a toolbar placed before it
+mounts places again) and `data-toolbar-left-bound`: `useEdgeAwarePlacement` moves its area's left edge past every
+shown left-bound panel (`leftBoundOf`), so the toolbar nudges to the sidebar's right edge plus `EDGE` (8).
+
+Phone: the bar draws no sidebar. `CanvasPages` puts `QuickStyleBarSlot` (`{ el }`, a `display: contents` div, set in
+a layout effect and cleared only by its own element) in each editable page's title-bar row, where the sheets portal.
+The bar publishes `setQuickStylePhoneRows(pageId, { pageId, rows, open })` (one row per
 section that shows, `{ id, name, line, icon }` with `QuickSectionIcon` as the icon) in a layout effect, taken back
 as it goes. `CanvasPages` reads `useQuickStylePhoneRows()`: the page it names gets `selected` in its
 `TitleBarButtons` (so `titleBarFixedRoom` counts Appearance on any page) and the rows on `PageAppearanceButton`,
@@ -315,27 +331,28 @@ the bar tracks `UI·Opened·QuickStyle<Button>` and raises that section's count,
 
 ## Behaviour and state
 
-| State  | Condition                                                                                                                      |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Hidden | Split view, zen, embed, edits blocked, turned off, an element or multi context menu open, the view `null`, no page, or no slot |
-| Phone  | Otherwise on the mobile viewport: no toolbar, the rows in the page's Appearance, each sheet headless in the slot               |
-| Shown  | Otherwise; sections from the view                                                                                              |
+| State  | Condition                                                                                                                                                                                                      |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hidden | Split view, zen, embed, edits blocked (a Viewer, a locked tab, Inspect, a Participant on what they may not recolour), turned off, an element or multi context menu open, the view `null`, no page, or no place |
+| Phone  | Otherwise on the mobile viewport: no sidebar, the rows in the page's Appearance, each sheet headless in the slot                                                                                               |
+| Shown  | Otherwise: the sidebar in its place, sections from the view                                                                                                                                                    |
 
 Transitions are driven by selection, the tool in hand and those flags only; the bar owns no state
-but its open popover (each `TitlePopoverButton`'s) and the swatch being edited.
+but a phone's open sheet (each `TitlePopoverButton`'s) and the swatch being edited. A selection moving between
+styleable things keeps the sidebar mounted (its rows change in place); it unmounts when the view goes `null`.
 
 ## Presentation and UX
 
-- The card: `TITLE_BAR_CARD_CLASS` (`PageTitleBar.tsx`), `flex items-center gap-0.5`,
-  `motion-safe:animate-fade-in`, `data-quick-style-bar`, `data-tour-id="quick-style"`; stops
-  `pointerdown`, `dblclick` and `contextmenu` from reaching the canvas.
-- Buttons, in `QUICK_BAR_SECTIONS` order, only sections in the view (D52): Marker (Marker colour),
-  Size (Marker width), Highlighter (Highlighter colour), Thickness (Highlighter width), Stroke, Fill
-  (the Background section), Text (Text colour), Width (Stroke width), Line (Stroke style), Align
-  (Text alignment), Icon (Icon alignment). Each a `TitlePopoverButton` (`titleButtonClass`, named
-  beside its icon while `slot.named`), its popover `sectionPopoverWidth(id)` wide: a colour row's and
-  Marker width's `QUICK_ROW_TARGETS · 24 + 2 · 12 + 2`, a three-glyph row's `3 · 44 + 2 · 4 + 2 · 12 + 2`.
-  Opening one tracks `UI·Opened·QuickStyle<name>`.
+- The sidebar (`QuickStyleSidebar`): an `aside` `aria-label="Quick Style"`, `QUICK_STYLE_SIDEBAR_WIDTH` (266: ten
+  24 px targets, 12 px padding a side, 1 px border a side) wide at the `panels` UI scale (`uiScaleStyle`), `max-h-full`,
+  the panel card (`rounded-lg border border-slate-200 bg-white shadow-lg`, dark `border-slate-800 bg-slate-900`);
+  `data-quick-style-bar`, `data-quick-style-sidebar`, `data-swatch-host`, `data-panel-translucent`,
+  `data-tour-id="quick-style"`; stops `pointerdown`, `dblclick` and `contextmenu` from reaching the canvas. A heading
+  "Quick Style" (`text-xs font-semibold`, a hairline under it), then the rows in a `divide-y` column that scrolls past
+  its height, each `QuickSectionRow` with its title, `py-2.5`, `data-quick-style-row`.
+- Sections in `QUICK_BAR_SECTIONS` order, only those in the view (D52). On a phone each is an Appearance row named
+  Marker, Size, Highlighter, Thickness, Stroke, Fill (the Background section), Text, Width, Line, Align or Icon, its
+  sheet `sectionPopoverWidth(id)` wide; opening one tracks `UI·Opened·QuickStyle<name>`.
 - `QuickSectionIcon`: colour sections a 14 px chip of `paint` (Stroke an outline ring, Fill a filled
   square, Text an "A" over a 3 px bar, Marker a dot, Highlighter a rounded band; transparent the
   no-colour diagonal; `null` two greys split on the diagonal), `data-chip`, `data-paint`; glyph
@@ -345,9 +362,9 @@ but its open popover (each `TitlePopoverButton`'s) and the swatch being edited.
   element's own colour lower-cased, `ink` for Ink by name, `null` for another stock name, else the
   row's slot 0. The marker's paint is its option's swatch (a custom hex as itself); the
   highlighter's its colour.
-- The popover: `QuickSectionRow` with its title shown (`text-[10px] font-semibold uppercase`), rows
-  as before (below); the marker and highlighter rows add `In hand: <name>` (`text-xs`) under the
-  title while their subject is a tool (`pen` / `tool`). A pick applies and the popover stays.
+- A row: `QuickSectionRow` with its title shown (`text-[10px] font-semibold uppercase`; untitled in a phone's sheet);
+  the marker and highlighter rows add `In hand: <name>` (`text-xs`) under the title while their subject is a tool
+  (`pen` / `tool`). A pick applies and the row stays.
 - Colour row: 24 × 24 px target buttons, each drawing the colour picker's `SwatchChip` (20 px, a
   selected swatch a 2 px ring in `brand-500`, an overridden one its `marked` corner dot), touching,
   then `QuickMoreColours`: a `ColourSwatchButton` named "More colours, <row title>" drawing four
@@ -357,23 +374,23 @@ but its open popover (each `TitlePopoverButton`'s) and the swatch being edited.
 - Three-option rows: three equal buttons, 28 px tall, glyph-only (line weights, dash patterns, align
   glyphs, icon-before / above / after glyphs); selected = `bg-brand-50 text-brand-700 ring-brand-300`,
   dark `bg-brand-500/15 text-brand-200`. Marker width: its six in one row.
-- `SwatchOverridePopover` sits beside `[data-anchored-popover]` (the row's popover), above popovers
+- `SwatchOverridePopover` sits beside `[data-anchored-popover], [data-swatch-host]` (a phone's sheet, the sidebar), above popovers
   (`z-[calc(var(--z-popover)+2)]`), and joins the popover stack (`usePopoverLayer`), so Escape closes
   it alone and a press in it is not outside the row's popover.
-- Entrance: `motion-safe:animate-fade-in` (`micro`); none under `.reduce-motion`.
+- Entrance: an 8 px slide from the left and a fade (`motion-safe:starting:-translate-x-2 starting:opacity-0`,
+  `duration-micro`); it leaves at once; none under reduce motion.
 
-Copy: buttons "Marker", "Size", "Highlighter", "Thickness", "Stroke", "Fill", "Text", "Width",
-"Line", "Align", "Icon"; popover titles "Marker colour", "Marker width", "Highlighter colour",
+Copy: the heading "Quick Style"; phone rows "Marker", "Size", "Highlighter", "Thickness", "Stroke", "Fill", "Text", "Width",
+"Line", "Align", "Icon"; row titles "Marker colour", "Marker width", "Highlighter colour",
 "Highlighter width", "Stroke", "Fill", "Text colour", "Stroke width", "Stroke style", "Text
 alignment", "Icon alignment". Option names: swatch names; "Thin", "Medium", "Thick"; "Solid",
 "Dashed", "Dotted", "Flowing"; "Align left", "Align centre", "Align right"; "Icon before label",
-"Icon above label", "Icon after label"; the marker widths' labels. The toolbar's label: "Quick Style".
+"Icon above label", "Icon after label"; the marker widths' labels. The sidebar's label: "Quick Style".
 
 ## Accessibility
 
-- Container `role="toolbar"` `aria-label="Quick Style"`; each button `aria-haspopup="dialog"`,
-  `aria-expanded`, `aria-label` = its name, in a `Tooltip`; its popover `role="dialog"` named the same,
-  focus moving to the row's tab stop on open and back to the button on Escape.
+- The sidebar an `aside` (complementary landmark) `aria-label="Quick Style"`, its rows one Tab stop each, in order.
+  On a phone each sheet is a `role="dialog"` named by the row's title, focus moving to the row's tab stop on open.
 - A glyph row `role="radiogroup"` with `aria-label` = its title (independent of the visible title);
   a colour row `role="group"` with the same label.
 - Glyph option `role="radio"`, `aria-checked`; swatch a button with `aria-pressed` and
@@ -393,28 +410,29 @@ alignment", "Icon alignment". Option names: swatch names; "Thin", "Medium", "Thi
 
 ## Web Experience
 
-- CLS: the bar sits in the title-bar row, outside the canvas flow; only the page's label truncates.
+- CLS: the sidebar is absolutely placed over the canvas, outside every flow; every frame already leaves its lane, so
+  nothing moves as it comes or goes.
 - INP: one commit per choice; `quickStyleView` is `O(selection)`, memoised on selection and elements.
 - LCP: nothing on the initial render path; the bar's code loads when idle and it mounts on selection.
 
 ## Errors and edge cases
 
-| Case                                      | Handling                                                                   |
-| ----------------------------------------- | -------------------------------------------------------------------------- |
-| Storage read throws / malformed           | Empty memory; `console.warn('[style-memory] unreadable', key)`             |
-| Storage write fails                       | Session-only memory (safe writer); the read-back mismatch is logged once   |
-| Override hex invalid                      | Not committed; the field says "Enter a colour like #1a2b3c"                |
-| Override store malformed                  | Invalid entries dropped on read (D44); a write stores the cleaned store    |
-| Preferences PUT over 4 KB                 | Prevented by the 800-byte cap (D45); the cache keeps the change regardless |
-| Invalid slot on an element                | Ignored by re-derive; rejected by validation on load                       |
-| Theme with a short palette                | Padded from the toned set                                                  |
-| Selection off every page                  | The nearest page                                                           |
-| A tool in hand, no current page           | The first page                                                             |
-| The page's row not drawn (no slot)        | No bar until it is                                                         |
-| Selection changes while a tooltip is open | Tooltip unmounts with its option                                           |
-| Element deleted by a peer mid-choice      | The commit maps the live elements; a missing id is simply not there        |
-| Locked element in the selection           | Not a target; never written                                                |
-| `designId` null                           | Memory inert                                                               |
+| Case                                              | Handling                                                                   |
+| ------------------------------------------------- | -------------------------------------------------------------------------- |
+| Storage read throws / malformed                   | Empty memory; `console.warn('[style-memory] unreadable', key)`             |
+| Storage write fails                               | Session-only memory (safe writer); the read-back mismatch is logged once   |
+| Override hex invalid                              | Not committed; the field says "Enter a colour like #1a2b3c"                |
+| Override store malformed                          | Invalid entries dropped on read (D44); a write stores the cleaned store    |
+| Preferences PUT over 4 KB                         | Prevented by the 800-byte cap (D45); the cache keeps the change regardless |
+| Invalid slot on an element                        | Ignored by re-derive; rejected by validation on load                       |
+| Theme with a short palette                        | Padded from the toned set                                                  |
+| Selection off every page                          | The nearest page                                                           |
+| A tool in hand, no current page                   | The first page                                                             |
+| No place (zen, an embed, a phone's row not drawn) | No sidebar, or no sheets, until there is                                   |
+| Selection changes while a tooltip is open         | Tooltip unmounts with its option                                           |
+| Element deleted by a peer mid-choice              | The commit maps the live elements; a missing id is simply not there        |
+| Locked element in the selection                   | Not a target; never written                                                |
+| `designId` null                                   | Memory inert                                                               |
 
 ## Security and trust
 
@@ -441,7 +459,7 @@ new network surface.
 - `[style-memory] forgot` (debug): kind keys, on Clear Styles (the element menu).
 - `[style-memory] unreadable` / `write failed` (warn).
 - Telemetry: `Element·Changed·QuickStroke | QuickBackground | QuickTextColour | QuickStrokeWidth | QuickStrokeStyle |
-QuickTextAlign | QuickIconAlign | QuickClearStyles`; `UI·Opened·QuickStyle<button>` as a popover opens.
+QuickTextAlign | QuickIconAlign | QuickClearStyles`; `UI·Opened·QuickStyle<button>` as a phone's sheet opens.
 
 ## Testing
 
@@ -464,9 +482,10 @@ QuickTextAlign | QuickIconAlign | QuickClearStyles`; `UI·Opened·QuickStyle<but
 | Carries to the next drawn element of the kind only                                | `style-memory.test.ts`, e2e                                                           |
 | Parse drops junk                                                                  | `style-memory.test.ts`                                                                |
 | The bar's page: most styled, a tie to the first, else the nearest; a tool in hand | `quick-style-bar.test.ts`                                                             |
-| Slots per page, never dropped by an old row; the room the bar takes               | `quick-style-bar-slots.test.tsx`                                                      |
+| Slots per page and the sidebar's place, never dropped by an old one               | `quick-style-bar-slots.test.tsx`                                                      |
 | A phone's rows in Appearance, on any page, each opening its sheet                 | `QuickStyleBar.test.tsx`, `CanvasPages.phone.test.tsx`, `page-title-bar-room.test.ts` |
-| A button per applicable row, named, values on them, popovers, no Clear Styles     | `QuickStyleBar.test.tsx`, `e2e/quick-style-panel.spec.ts`                             |
+| Every applicable row inline in the sidebar, titled, no Clear Styles; Viewer none  | `QuickStyleBar.test.tsx`, `e2e/quick-style-panel.spec.ts`                             |
+| Docked beside Contents, clear of the feet; never moves the canvas                 | `QuickStyleSidebarSlot.test.tsx`, `side-chrome-insets.test.ts`, e2e                   |
 | Sits left of the page's title bar, in its row                                     | `e2e/quick-style-panel.spec.ts`                                                       |
 | `paint`: the colour every element paints                                          | `quick-style.test.ts`                                                                 |
 | One click on Flowing sets dashed + flow                                           | `e2e/quick-style-panel.spec.ts`                                                       |
@@ -489,7 +508,10 @@ QuickTextAlign | QuickIconAlign | QuickClearStyles`; `UI·Opened·QuickStyle<but
 | Saturation clamp                 | 0.45 to 0.85               | D38                                             | 0.3 to 1    |
 | Lightness clamp, light / dark    | 0.36 to 0.52 / 0.6 to 0.74 | D38                                             | 0.25 to 0.8 |
 | `FILL_WASH` light / dark         | 0.2 / 0.3                  | D38                                             | 0.1 to 0.4  |
-| `QUICK_STYLE_BAR_GAP`            | 8                          | The title-bar row's `gap-2`                     | 4 to 12     |
+| `QUICK_STYLE_SIDEBAR_WIDTH`      | 266                        | Ten 24 px targets, padding and border           | 266 and up  |
+| `QUICK_STYLE_SIDEBAR_EDGE`       | 12                         | The corner panels' resting inset                | 8 to 16     |
+| `QUICK_STYLE_SIDEBAR_TOP_DROP`   | 10                         | Level with a framed page's title bar            | 0 to 20     |
+| `QUICK_STYLE_LANE_GAP`           | 12                         | The corner panels' inset, kept past the lane    | 8 to 16     |
 | `SWATCH_OVERRIDE_MAX_THEMES`     | 8                          | D45                                             | 1 to 20     |
 | `SWATCH_OVERRIDE_MAX_BYTES`      | 800                        | D45: 4 KB blob, recent exclusions up to ~2.4 KB | 300 to 1200 |
 | `SWATCH_OVERRIDE_MAX_THEME_ID`   | 64                         | A built-in id with room to spare                | 43 to 128   |

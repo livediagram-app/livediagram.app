@@ -48,6 +48,12 @@ async function inkOutsideBox(page: Page, element: Locator): Promise<number> {
   // edge half a pixel in (y 150.5), and an edge stroke inside it then shades the pixel the edge splits. That pixel is
   // the box's, so the ring starts at the first pixel wholly outside it.
   const box = (await element.boundingBox())!;
+  // The ring must be on screen: a clip past the window's edge reads pixels nothing painted.
+  const view = page.viewportSize()!;
+  expect(box.x - MARGIN_PX).toBeGreaterThanOrEqual(0);
+  expect(box.y - MARGIN_PX).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width + MARGIN_PX).toBeLessThanOrEqual(view.width);
+  expect(box.y + box.height + MARGIN_PX).toBeLessThanOrEqual(view.height);
   const left = Math.floor(box.x);
   const top = Math.floor(box.y);
   const clip = {
