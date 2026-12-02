@@ -234,7 +234,14 @@ choices always win, and a template tab keeps its own design unless one is given.
 picked and why in one short line and names `style_document` to change it. The guide itself is the
 `livediagram://guide/styles` resource (§4.6).
 
-**Wrong shapes, named.** The input check names the field, the type it takes and a one-line correct example for the
+**Shapes that can only mean one thing, taken.** Before any check, a call whose meaning is plain is put right rather
+than refused, so an agent never spends a round trip on it: `graph`, `elements` or `tabs` sent as JSON text that reads
+as the right type is read as that value (models write nested objects as strings, run 01 and 14 of the December MCP
+review); `graph`, `mermaid`, `elements` or `template` at the top level of `create_document` with no `tabs` or `tab`
+becomes its one tab, named after the document, taking the tab's own fields with it; `tabs` given as one object becomes
+a list of one; and `nodes` and `edges` written beside `graph` go inside it (`repairInput`, `input-repair.ts`).
+
+**Wrong shapes, named.** For what is left, the input check names the field, the type it takes and a one-line correct example for the
 mistakes agents make, rather than a bare "Provide tabs": `graph`, `elements` or `mermaid` sent as JSON text (a
 string) or as the wrong type, `graph`, `elements`, `mermaid` or `template` at the top level of `create_document`
 (they go inside a tab), `tabs` as a string or an object, `nodes` and `edges` outside a `graph`, and a key one or two

@@ -120,7 +120,7 @@ describe('the server says the mistake before the schema check', () => {
 
   it('rejects with the named mistake', async () => {
     await expect(
-      server.validateToolInput(tool, { name: 'X', tabs: '[]' }, 'create_document'),
+      server.validateToolInput(tool, { name: 'X', tabs: 'one tab' }, 'create_document'),
     ).rejects.toThrow(/^tabs is a string; send it as an array of tab objects/);
   });
 
