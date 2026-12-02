@@ -227,20 +227,22 @@ the camera, and gone while a part is dragged or turned, and for anyone who may n
 
 Left to right: **Duplicate** and **Group** or **Ungroup** (glyphs alone), a divider, the **Handles** dropdown (the handles on
 the selection: one button showing the handles in use, its glyph and name, with a caret; it opens a menu of **Move** (W),
-**Turn** (E) and **Size** (R), the one in use ticked; W, E and R still switch at once), a divider, the tools named in a short word beside their glyphs, a
-divider, **Delete** (a glyph alone).
+**Turn** (E) and **Size** (R), the one in use ticked; W, E and R still switch at once), a divider, **Drop** named beside
+its glyph, the **⋯** menu, a divider, **Lock** and **Delete** (glyphs alone).
 
 - **Duplicate** (Cmd/Ctrl+D; the copy just beside the original, 5 mm clear of it: to the right where the plate has
   room, else the left, behind or in front).
 - **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
 - **Solid** and **Hole** are not on the bar: they are in the Part panel (the Quick Style sidebar)'s Kind; H still
   toggles.
-- **Mirror** (M, then the axis), **Align** (L): a 3x3 grid, as text alignment's, the plate seen from above (back at
+- **The ⋯ menu** (More Tools): **Mirror** and **Align**, each a full-width row with its glyph, a line and its key.
+  A row opens its choices in the same menu, under a row back to the list; M and L open the menu straight at theirs.
+  **Mirror** (M, then the axis): X, Y or Z. **Align** (L): a 3x3 grid, as text alignment's, the plate seen from above (back at
   the top, front at the foot, left to right): a cell lines the selection up on X and Y at once (Back Left, Centre, Front
   Right...), its dot showing where; under it, for two or more, **Bottom**, **Middle** and **Top** on Z (Bottom meets the lowest bottom among them, which
   may be in the air; Drop is onto the plate). Against the selection's bounds; one part or group alone lines up with the
   plate instead, with no Z row; the menu's first line says which.
-  **Drop** (Drop to Plate, D), then **Delete** (Delete, Backspace).
+- **Drop** (Drop to Plate, D), and **Delete** (Delete, Backspace).
 
 Arrow keys nudge the selection by the snap (1 mm while it is off), Shift by ten times; Cmd/Ctrl+Up and Down lift and
 lower it. Cmd/Ctrl+A selects every part; Escape clears the selection. Each key is the model page's while it is in
