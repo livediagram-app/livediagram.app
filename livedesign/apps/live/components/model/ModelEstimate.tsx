@@ -100,15 +100,18 @@ export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
           aria-expanded={open}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => setOpen((o) => !o)}
-          className={`flex h-11 items-center justify-center gap-2 px-3.5 text-sm font-medium tabular-nums transition ${
+          className={`flex h-11 items-center justify-center transition ${
+            phone ? 'w-11' : 'gap-2 px-3.5 text-sm font-medium tabular-nums'
+          } ${
             open
               ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100'
               : CLUSTER_CONTROL_REST
           }`}
         >
           {ModelGlyphs.estimate()}
-          {/* A phone's cluster has room for one row: the time alone there, the grams in the sheet. */}
-          <span aria-hidden>{phone && estimate ? formatDuration(estimate.minutes) : short}</span>
+          {/* A phone's cluster has room for one row beside Undo and Ask AI: the stopwatch alone there, the time and
+              grams in its label and its sheet. */}
+          {phone ? null : <span aria-hidden>{short}</span>}
         </button>
       </HoverCard>
       {open ? (

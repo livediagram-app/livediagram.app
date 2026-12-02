@@ -8,12 +8,17 @@ import { formatDuration, ModelEstimate } from './ModelEstimate';
 import { modelView } from './model-view-test-utils';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+const phone = vi.hoisted(() => ({ on: false }));
+vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
+  useIsMobileViewport: () => phone.on,
+}));
 
 let builder: ModelBuilder;
 beforeAll(async () => {
   builder = new ModelBuilder(await loadKernel());
 });
 afterEach(() => {
+  phone.on = false;
   cleanup();
   modelUi.reset();
   localStorage.clear();
@@ -48,6 +53,16 @@ describe('the print estimate', () => {
     fireEvent.change(screen.getByLabelText('Infill percent'), { target: { value: '100' } });
     expect(localStorage.getItem('livedesign:model-estimate')).toContain('"infill":1');
     expect(dialog).toBeTruthy();
+  });
+
+  it('is the stopwatch alone on a phone, the time in its label, so the cluster stays one row', () => {
+    phone.on = true;
+    const view = { ...modelView([part('a', '#3b82f6')], false).view, builder };
+    render(<ModelEstimate model={view} />);
+    const button = screen.getByRole('button', { name: /Print estimate: .*min · .* g/ });
+    expect(button.textContent).toBe('');
+    expect(button.querySelector('svg')).not.toBeNull();
+    expect(button.className).toContain('w-11');
   });
 
   it('asks for a solid when only holes are there, and is absent before the kernel loads', () => {

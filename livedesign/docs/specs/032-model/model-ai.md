@@ -27,7 +27,8 @@ footer's Ask AI (Tools) answers about the whole design; Model AI works on the on
 - It is there for everyone who sees the cluster: an Editor, a Participant and a Viewer, and a guest (whose panel asks
   them to sign in). Never in Zen or an embed, which draw no cluster. Offline, a turn fails with the failure words
   below, as every AI call does.
-- On a 390px phone the cluster stays one row: Undo and Redo, Ask AI, the print estimate's time, Snap, View and Fit.
+- On a 390px phone the cluster stays one row, every button a glyph: Undo and Redo, Ask AI, the print estimate's
+  stopwatch (its time in its label and its sheet), Snap, View and Fit.
 
 ## The panel
 

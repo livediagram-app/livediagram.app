@@ -279,7 +279,8 @@ Participant or Viewer sees the panel's values read-only.
 ## The print estimate
 
 Left of **Snap** and **View** in the bottom-right cluster, a stopwatch button reads about how long the model prints and the filament
-it takes (`1 h 09 min · 14 g`; on a phone the time alone, so the cluster stays one row under the tools row), worked out again a beat after each change (`useDeferredValue`, never in a drag's way).
+it takes (`1 h 09 min · 14 g`; on a phone the stopwatch alone, the time in its label and its sheet, so the cluster stays one row beside
+Undo and Ask AI), worked out again a beat after each change (`useDeferredValue`, never in a drag's way).
 It is for everyone who can see the model, Viewers too: reading it changes nothing. Pressing it opens a panel above it:
 
 - The time, the total filament and its cost.
