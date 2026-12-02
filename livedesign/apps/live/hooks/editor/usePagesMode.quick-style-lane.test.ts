@@ -163,12 +163,28 @@ describe('the Quick Style lane', () => {
     expect(pageLeft()).toBeCloseTo(before, 3);
   });
 
-  it('stops following the chrome once another frame is asked for', () => {
+  // Contents docking frames the page in view as it mounts, with no press: the landing carries on onto that frame, so the
+  // lane arriving after it still moves the page clear.
+  it('keeps following the chrome through a frame made without a press', () => {
     const { land, frame, pageLeft } = setup();
     land();
+    frame();
+    expect(pageLeft()).toBeLessThan(530);
+    lane.setAttribute('data-quick-style-lane', '');
+    act(() => {
+      vi.advanceTimersByTime(LANDING_CHECK_MS);
+    });
+    expect(pageLeft()).toBeCloseTo(530, 3);
+  });
+
+  it('stops following the chrome once a frame is asked for with a press', () => {
+    const { land, frame, pageLeft } = setup();
+    land();
+    act(() => {
+      window.dispatchEvent(new Event('pointerdown'));
+    });
     const framed = frame();
     lane.setAttribute('data-quick-style-lane', '');
-    laneRect = new DOMRect(252, 70, 266, 0);
     act(() => {
       vi.advanceTimersByTime(LANDING_CHECK_MS * 3);
     });
