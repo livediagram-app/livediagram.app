@@ -95,3 +95,57 @@ describe('a note given a size its text overflows', () => {
     expect(linesShortfall(n, 1)).toBe(0);
   });
 });
+
+describe('a box added with no text size among mixed sizes', () => {
+  const tab = buildTemplateTab('t3', 'Blank', 'blank');
+  const box = (id: string, x: number, textSize?: string) => ({
+    id,
+    type: 'shape',
+    shape: 'square',
+    x,
+    y: 0,
+    width: 120,
+    height: 60,
+    label: id,
+    ...(textSize ? { textSize } : {}),
+  });
+  const seeded = applied(
+    applyEditOperations(tab, [
+      { op: 'add', element: box('a', 0, 'sm') },
+      { op: 'add', element: box('b', 200, 'sm') },
+      { op: 'add', element: box('c', 400, 'lg') },
+    ] as never),
+  ).tab;
+  const out = applied(applyEditOperations(seeded, [{ op: 'add', element: box('d', 600) }] as never))
+    .tab.elements;
+  it('takes the size most boxes of its shape wear', () => {
+    expect((boxed(out, 'd') as { textSize?: string }).textSize).toBe('sm');
+  });
+});
+
+describe('a box added beside an untouched one, its word wider than itself', () => {
+  const tab = buildTemplateTab('t4', 'Blank', 'blank');
+  const shape = (id: string, x: number, label: string) => ({
+    id,
+    type: 'shape',
+    shape: 'square',
+    x,
+    y: 0,
+    width: 60,
+    height: 60,
+    label,
+    textSize: 'sm',
+  });
+  const seeded = applied(
+    applyEditOperations(tab, [{ op: 'add', element: shape('b', 80, 'B') }] as never),
+  ).tab;
+  const out = applied(
+    applyEditOperations(seeded, [
+      { op: 'add', element: shape('a', 0, 'Internationalisation') },
+    ] as never),
+  ).tab.elements;
+  it('widens the new box to its word and moves the old one aside', () => {
+    expect(boxed(out, 'a').width).toBeGreaterThan(60);
+    expect(boxed(out, 'b').x).toBeGreaterThan(80);
+  });
+});

@@ -29,7 +29,7 @@ const DECISION: ShapeElement = {
   shape: 'diamond',
   x: 250,
   y: 0,
-  width: 130,
+  width: 170,
   height: 100,
   label: 'Ready?',
 };
@@ -42,7 +42,7 @@ const LINK: ArrowElement = {
 const NOTE: StickyElement = {
   id: 'finish-preview-note',
   type: 'sticky',
-  x: 440,
+  x: 480,
   y: 0,
   width: 110,
   height: 100,

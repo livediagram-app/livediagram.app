@@ -60,7 +60,7 @@ describe('run 13: every heading whole, every step', () => {
 
   it('the ops updates keep it whole', () => {
     for (const [i, ops] of run.ops.entries()) {
-      tab = applied(applyEditOperations(tab, opsOf(ops as never) as never)).tab;
+      tab = applied(applyEditOperations(tab, opsOf(ops) as never)).tab;
       expectWhole(tab, `ops ${i + 1}`);
     }
     const pub = headed(tab).find((e) => e.id === 'pub')!;

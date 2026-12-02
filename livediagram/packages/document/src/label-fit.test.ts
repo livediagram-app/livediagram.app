@@ -102,7 +102,7 @@ describe('label fit', () => {
   it('measures a boundary heading at its own text size', () => {
     expect(headingShortfall(pub('sm'), 1)).toBe(0);
     expect(headingShortfall(pub('md'), 1)).toBeGreaterThan(0);
-    expect(headingShortfall({ ...pub('md'), textBold: false } as BoxedElement, 1)).toBeLessThan(
+    expect(headingShortfall({ ...pub('md'), textBold: false }, 1)).toBeLessThan(
       headingShortfall(pub('md'), 1),
     );
   });

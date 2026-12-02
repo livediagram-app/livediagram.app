@@ -61,11 +61,12 @@ export const SCHEMA_RESOURCE_URI = 'livediagram://schema/elements';
 // kind of diagram that "style" takes.
 export const STYLE_GUIDE_RESOURCE_URI = 'livediagram://guide/styles';
 
+// A theme or typeface id as people read it, the id itself when it names none.
+export const themeLabel = (id: string): string => THEMES.find((t) => t.id === id)?.label ?? id;
+export const fontLabel = (id: string): string => FONTS.find((f) => f.id === id)?.label ?? id;
+
 export function styleGuideDoc(): string {
-  return diagramStyleGuideMarkdown({
-    theme: (id) => THEMES.find((t) => t.id === id)?.label ?? id,
-    font: (id) => FONTS.find((f) => f.id === id)?.label ?? id,
-  });
+  return diagramStyleGuideMarkdown({ theme: themeLabel, font: fontLabel });
 }
 
 // The looks in brief, for the instructions and the "style" field: `architecture (system, cloud ...)`.

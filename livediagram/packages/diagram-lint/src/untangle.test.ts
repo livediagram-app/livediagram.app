@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GraphInput } from '@livediagram/document';
 import { cpuBudgetMs, cpuLeastMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { lintGraph } from './lint';
-import { tangleOf, untangleGraph } from './untangle';
+import { crossingsOf, tangleOf, untangleGraph } from './untangle';
 import { shopArchitecture } from './fixtures/shop-architecture';
 
 // Untangling a graph (docs/specs/024-agents/diagram-lint.md "Where it runs").
@@ -97,5 +97,18 @@ describe('untangleGraph', () => {
     const shop = shopArchitecture();
     const result = untangleGraph(shop, quiet);
     if (result) expect(result.after.tangle).toBeLessThan(result.before.tangle);
+  });
+});
+
+describe('the tangle counts', () => {
+  const report = (measures: Record<string, number>) =>
+    ({ measures: { behind: 0, ...measures }, counts: { error: 0 } }) as never;
+  it('count a report with no crossings or overlaps measured as none', () => {
+    expect(crossingsOf(report({}))).toBe(0);
+    expect(tangleOf(report({ behind: 2 }))).toBe(2);
+    expect(tangleOf(report({ crossings: 3, edgeOverlaps: 1 }))).toBe(4);
+  });
+  it('log through the console when no logger is given', () => {
+    expect(untangleGraph({ nodes: [{ id: 'a' }], edges: [] })).toBeNull();
   });
 });

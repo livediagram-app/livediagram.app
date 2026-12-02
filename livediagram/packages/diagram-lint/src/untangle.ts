@@ -19,8 +19,11 @@ const DEFAULT_LINES: ArrowStyle = 'angled';
 /** Lines that cross, pass behind a box, or run on top of another: what an untangle lowers. */
 export function tangleOf(report: LintReport): number {
   const m = report.measures;
-  return (m.crossings ?? 0) + m.behind + (m.edgeOverlaps ?? 0);
+  return crossingsOf(report) + m.behind + (m.edgeOverlaps ?? 0);
 }
+
+/** The crossings a report counted, none when it measured none. */
+export const crossingsOf = (report: LintReport): number => report.measures.crossings ?? 0;
 
 export type Untangled = {
   input: GraphInput;
@@ -54,42 +57,30 @@ export function untangleGraph(
   const baseTangle = tangleOf(base);
   if (baseTangle === 0) return null;
   const own = input.lines ?? DEFAULT_LINES;
-  let best: {
-    report: LintReport;
-    tangle: number;
-    direction: 'down' | 'right';
-    lines: ArrowStyle;
-  } | null = null;
-  let variants = 0;
-  for (const direction of DIRECTIONS)
-    for (const style of LINES) {
-      if (direction === input.direction && style === own) continue;
-      variants++;
-      const report = lintGraph(
-        { ...input, ...(direction ? { direction } : {}), lines: style },
-        { log: quiet },
-      ).report;
-      const tangle = tangleOf(report);
-      if (
-        !best ||
-        tangle < best.tangle ||
-        (tangle === best.tangle && report.counts.error < best.report.counts.error)
-      )
-        best = { report, tangle, direction, lines: style };
-    }
+  const variants = DIRECTIONS.flatMap((direction) =>
+    LINES.filter((style) => direction !== input.direction || style !== own).map((style) => {
+      const report = lintGraph({ ...input, direction, lines: style }, { log: quiet }).report;
+      return { report, tangle: tangleOf(report), direction, lines: style };
+    }),
+  );
+  // Least tangled, then fewest errors; there is always a variant, the source being one of six.
+  const best = variants.reduce((a, b) =>
+    b.tangle < a.tangle || (b.tangle === a.tangle && b.report.counts.error < a.report.counts.error)
+      ? b
+      : a,
+  );
   const clearly =
-    best !== null &&
     best.report.counts.error <= base.counts.error &&
     baseTangle - best.tangle >= LINT_UNTANGLE_MIN_DROP &&
     best.tangle <= baseTangle * (1 - LINT_UNTANGLE_MIN_SHARE);
   log('[lint] untangle', {
-    variants,
+    variants: variants.length,
     before: baseTangle,
-    after: best?.tangle ?? baseTangle,
+    after: best.tangle,
     kept: clearly,
     ms: Math.round(performance.now() - started),
   });
-  if (!clearly || !best) return null;
+  if (!clearly) return null;
   return {
     input: {
       ...input,
@@ -98,7 +89,7 @@ export function untangleGraph(
     },
     ...(best.direction !== input.direction ? { direction: best.direction } : {}),
     lines: best.lines,
-    before: { crossings: base.measures.crossings ?? 0, tangle: baseTangle },
-    after: { crossings: best.report.measures.crossings ?? 0, tangle: best.tangle },
+    before: { crossings: crossingsOf(base), tangle: baseTangle },
+    after: { crossings: crossingsOf(best.report), tangle: best.tangle },
   };
 }
