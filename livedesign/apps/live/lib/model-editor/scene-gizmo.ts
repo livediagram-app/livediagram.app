@@ -195,6 +195,26 @@ function replace(group: Object3D, pieces: Mesh[]): void {
 }
 
 // The least a size drag leaves on an axis, mm.
+// How near the plate, mm, a part lifted or lowered by its handles is drawn down onto it.
+export const PLATE_PULL = 2;
+
+/** Where a move by the handles puts the pivot's height. The middle ball slides over the plate and never lifts (the free
+ *  move follows the screen, which leans into the plate); a handle that moves up and down snaps the parts' *bottom* to
+ *  the snap, not their middle, so it lines up with the plate and the grid whatever their height, and within
+ *  PLATE_PULL of the plate it lands on it. */
+export function heldZ(
+  grip: { axis: string | null; from: Vector3; to: Vector3 },
+  start: { z: number; bottom: number },
+  now: number,
+  snap: number,
+): number {
+  if (grip.axis === 'XYZ') return start.z;
+  if (!grip.axis?.includes('Z')) return now;
+  const raw = start.bottom + (grip.to.z - grip.from.z);
+  const bottom = Math.abs(raw) <= PLATE_PULL ? 0 : snap > 0 ? Math.round(raw / snap) * snap : raw;
+  return start.z + (bottom - start.bottom);
+}
+
 const MIN_SIZE = 0.2;
 
 /** A size drag's scale, in millimetres: the handle's face follows the pointer (both sides grow on X and Y, which size

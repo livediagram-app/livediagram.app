@@ -123,7 +123,8 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
 | Press empty space without dragging          | Clears the selection.                                                                              |
 
 - **The gizmo** sits on the selection in one of three modes, chosen in the 3D tools or by key: **Move** (W: arrows
-  on X, Y and Z, the Z arrow lifting the part off the plate; a tile for each pair of axes; the ball in the middle
+  on X, Y and Z, the Z arrow lifting the part off the plate, its bottom (not its middle) landing on the snap, so a part of
+  any height lines up with the grid, and within 2 mm of the plate landing on it; a tile for each pair of axes; the ball in the middle
   slides the part over the plate as dragging the part does, never lifting or sinking it), **Turn** (E: a ring on each
   axis and nothing else, so a turn is always about one axis, by 15° while snap is on, by 1° while it is off) and
   **Size** (R: a handle on each axis; Shift keeps proportions). Each drag is one edit (one undo step).

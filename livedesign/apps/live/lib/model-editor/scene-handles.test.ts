@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { viewAim } from './scene-camera';
-import { sizeScale } from './scene-gizmo';
+import { heldZ, sizeScale } from './scene-gizmo';
 
 const grip = (axis: string, by: [number, number, number]) => ({
   axis,
@@ -39,5 +39,29 @@ describe('views', () => {
     const tall = viewAim('home', plate, null, 40, 390 / 844).dist;
     expect(tall).toBeGreaterThan(wide * 1.8);
     expect(viewAim('home', plate, null, 40, 2).dist).toBe(wide);
+  });
+});
+
+describe('move handles', () => {
+  const up = (axis: string, dz: number) => ({
+    axis,
+    from: new Vector3(0, 0, 0),
+    to: new Vector3(0, 0, dz),
+  });
+  // A 15 mm tall part on the plate: its middle at 7.5, its bottom at 0.
+  const start = { z: 7.5, bottom: 0 };
+
+  it('snap the bottom, not the middle, so an odd height still lands on the grid and the plate', () => {
+    expect(heldZ(up('Z', 10.4), start, 0, 1)).toBe(17.5);
+    expect(heldZ(up('Z', 1.6), { z: 17.5, bottom: 10 }, 0, 1) - 7.5).toBe(12);
+    // Back down near the plate: onto it, snap or none.
+    expect(heldZ(up('Z', -8.3), { z: 15.5, bottom: 8 }, 0, 1)).toBe(7.5);
+    expect(heldZ(up('Z', -6.5), { z: 15.5, bottom: 8 }, 0, 0)).toBe(7.5);
+    expect(heldZ(up('Z', -5), { z: 15.5, bottom: 8 }, 0, 0)).toBe(10.5);
+  });
+
+  it('keep the height on the middle ball and on a flat handle', () => {
+    expect(heldZ(up('XYZ', 9), start, 99, 1)).toBe(7.5);
+    expect(heldZ(up('X', 9), start, 7.5, 1)).toBe(7.5);
   });
 });

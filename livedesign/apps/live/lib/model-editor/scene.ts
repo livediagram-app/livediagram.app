@@ -43,7 +43,7 @@ import {
   type CameraPose,
   type ScreenBox,
 } from './scene-camera';
-import { handleAt, sizeScale, styleGizmo } from './scene-gizmo';
+import { handleAt, heldZ, sizeScale, styleGizmo } from './scene-gizmo';
 import { SelectionMarks } from './scene-glow';
 import { holeEdges, PartMaterials, unitGeometry } from './scene-units';
 
@@ -108,7 +108,8 @@ export class ModelScene {
   private mode: GizmoMode = 'move';
   private readonly host: SceneHost;
   private readonly input: HTMLElement;
-  private gizmoStart: { matrix: Matrix4; position: Vector3; size: Vector3 } | null = null;
+  private gizmoStart: { matrix: Matrix4; position: Vector3; size: Vector3; bottom: number } | null =
+    null;
   // Shift held at the pointer's last move: a size drag keeps proportions.
   private shiftHeld = false;
   private gizmoDragging = false;
@@ -204,6 +205,7 @@ export class ModelScene {
         matrix: this.pivot.matrix.clone(),
         position: this.pivot.position.clone(),
         size: b ? b.max.clone().sub(b.min) : new Vector3(1, 1, 1),
+        bottom: b ? b.min.z : 0,
       };
     });
     this.gizmo.addEventListener('objectChange', () => this.followGizmo());
@@ -396,18 +398,17 @@ export class ModelScene {
   // The gesture so far drawn on the selected units, without a rebuild.
   private followGizmo(): void {
     if (!this.gizmoStart) return;
-    // The centre ball slides the parts over the plate, as dragging them does: it never lifts them or sinks them into
-    // the plate (the free move would follow the screen, which leans into the plate).
-    if (this.mode === 'move' && this.gizmo.axis === 'XYZ')
-      this.pivot.position.z = this.gizmoStart.position.z;
+    // three keeps the grab's start and end (from the pivot, world space) on the controls, untyped.
+    const g = this.gizmo as unknown as {
+      axis: string | null;
+      pointStart: Vector3;
+      pointEnd: Vector3;
+    };
+    const grip = { axis: g.axis, from: g.pointStart, to: g.pointEnd };
+    const start = { z: this.gizmoStart.position.z, bottom: this.gizmoStart.bottom };
+    if (this.mode === 'move')
+      this.pivot.position.z = heldZ(grip, start, this.pivot.position.z, this.host.snap());
     if (this.mode === 'size') {
-      // three keeps the grab's start and end (from the pivot, world space) on the controls, untyped.
-      const g = this.gizmo as unknown as {
-        axis: string | null;
-        pointStart: Vector3;
-        pointEnd: Vector3;
-      };
-      const grip = { axis: g.axis, from: g.pointStart, to: g.pointEnd };
       this.pivot.scale.copy(
         sizeScale(grip, this.gizmoStart.size, this.host.snap(), this.shiftHeld),
       );
