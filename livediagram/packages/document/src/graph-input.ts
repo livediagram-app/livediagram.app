@@ -21,6 +21,8 @@ import { GROUP_NEST_MAX, layoutNestedGraph } from './auto-layout-cluster-nesting
 import { headingsWhole } from './label-fit';
 import { openLabelGaps } from './graph-label-gaps';
 import { captionedNodes, settleCaptions, withCaptionsBelow } from './graph-captions';
+import { labelsOffLines } from './labels-off-lines';
+import { channelsOffFrames } from './graph-frame-channels';
 import { groupNestingError } from './graph-group-nesting';
 import { withOrthogonalBends } from '@liveworkspace/element-model/arrow-orthogonal';
 import { withoutNotches } from './graph-notches';
@@ -363,12 +365,15 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       if ((style === 'flow' || style === 'lanes') && g.nodes.length <= TIERS_SMALL_MAX_NODES)
         laid = uncrossLines(laid, routes);
       // Straightened first, so each label is placed on the line as it is drawn.
+      // Each run lying along a frame's edge moved off it, once every route is drawn (graph-frame-channels.ts).
       laid = placeElbowLabels(
-        partParallelRuns(loopSelfEdges(withoutNotches(applyRoutes(laid, routes)))),
+        partParallelRuns(
+          channelsOffFrames(loopSelfEdges(withoutNotches(applyRoutes(laid, routes))), axis),
+        ),
       );
     }
     // A circle's name a line runs through goes over the circle (graph-captions.ts).
-    return settleCaptions(laid);
+    return labelsOffLines(settleCaptions(laid), { movePlaced: true });
   };
   // The lines that turn from one fold of a wrapped flow into the next (graph-wrap.ts).
   let returns: FoldReturn[] = [];

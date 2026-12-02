@@ -24,6 +24,8 @@ import {
   retiredCreateRefusal,
   tabFontOf,
   seeThroughOverlaps,
+  anchorsClearOfBoxes,
+  labelsOffLines,
   widenToLabels,
   withNewButtonModes,
   type Element,
@@ -106,9 +108,22 @@ function fromElements(
   // more, drew as "Public subnets (2").
   const byId = new Map(valid.map((el) => [el.id, el]));
   // A new circle crossing another is drawn see-through, as a Venn's sets are (run b02).
-  const fitted = seeThroughOverlaps(
-    widenToLabels(valid, new Set([...kept].filter((id) => leftAsItWas(byId, before, id)))),
-    new Set(valid.filter((el) => !kept.has(el.id)).map((el) => el.id)),
+  const asLeft = new Set([...kept].filter((id) => leftAsItWas(byId, before, id)));
+  // A new or changed angled line behind a box takes the sides that keep it clear, and its label, where another line
+  // strikes it, slides along its line to a clear spot (§4.7 "A label keeps off
+  // other lines", run b06); a line the tab held as it was keeps its label where it was.
+  const lines = new Set(
+    valid.filter((el) => el.type === 'arrow' && !asLeft.has(el.id)).map((el) => el.id),
+  );
+  const fitted = labelsOffLines(
+    anchorsClearOfBoxes(
+      seeThroughOverlaps(
+        widenToLabels(valid, asLeft),
+        new Set(valid.filter((el) => !kept.has(el.id)).map((el) => el.id)),
+      ),
+      lines,
+    ),
+    { only: lines },
   );
   const coerced = fitted.map((el) =>
     el.type === 'shape' ? { ...el, shape: coerceShapeKind(el.shape) } : el,

@@ -526,4 +526,11 @@ export {
   wordShortfall,
 } from './label-fit';
 export { OVERLAP_OPACITY, seeThroughOverlaps } from './see-through-overlaps';
+export { anchorsClearOfBoxes } from './anchors-clear';
+export {
+  LABEL_CLEAR_SPOTS,
+  labelsOffLines,
+  pointAlong,
+  type LabelsOffLinesOptions,
+} from './labels-off-lines';
 export { loopSelfEdges } from './graph-self-loops';

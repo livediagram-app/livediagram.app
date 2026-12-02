@@ -1,0 +1,53 @@
+{
+  "title": "Home Network",
+  "subtitle": "Fibre to router, mesh across three rooms, guest Wi-Fi isolated",
+  "direction": "down",
+  "style": "flow",
+  "nodes": [
+    {
+      "id": "modem",
+      "label": "Fibre modem",
+      "shape": "hexagon",
+      "tone": "strong",
+      "icon": "router"
+    },
+    {
+      "id": "router",
+      "label": "Router / firewall",
+      "shape": "square",
+      "tone": "strong",
+      "icon": "router"
+    },
+    { "id": "m1", "label": "Mesh node: Living room", "tone": "soft" },
+    { "id": "m2", "label": "Mesh node: Office", "tone": "soft" },
+    { "id": "m3", "label": "Mesh node: Bedroom", "tone": "soft" },
+    { "id": "nas", "label": "NAS", "shape": "cylinder" },
+    { "id": "l1", "label": "Laptop 1" },
+    { "id": "l2", "label": "Laptop 2" },
+    { "id": "tv", "label": "Smart TV" },
+    { "id": "ph", "label": "Phones" },
+    { "id": "guest", "label": "Guest Wi-Fi (isolated VLAN)", "shape": "cloud", "tone": "muted" },
+    { "id": "gd", "label": "Guest devices", "tone": "muted" }
+  ],
+  "edges": [
+    { "from": "modem", "to": "router", "label": "Fibre / WAN" },
+    { "from": "router", "to": "m1", "label": "Ethernet" },
+    { "from": "router", "to": "m2", "label": "Wi-Fi backhaul", "line": "dashed" },
+    { "from": "router", "to": "m3", "label": "Wi-Fi backhaul", "line": "dashed" },
+    { "from": "router", "to": "nas", "label": "Ethernet" },
+    { "from": "m1", "to": "tv", "label": "Wi-Fi" },
+    { "from": "m2", "to": "l1", "label": "Wi-Fi" },
+    { "from": "m2", "to": "l2", "label": "Wi-Fi" },
+    { "from": "m3", "to": "ph", "label": "Wi-Fi" },
+    { "from": "router", "to": "guest", "label": "Separate SSID", "line": "dashed" },
+    { "from": "guest", "to": "gd", "label": "Internet only" }
+  ],
+  "groups": [
+    {
+      "id": "main",
+      "label": "Main network",
+      "members": ["m1", "m2", "m3", "nas", "l1", "l2", "tv", "ph"]
+    },
+    { "id": "gn", "label": "Guest network (no access to main)", "members": ["guest", "gd"] }
+  ]
+}
