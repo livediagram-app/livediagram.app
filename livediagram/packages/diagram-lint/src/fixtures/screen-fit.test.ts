@@ -3,12 +3,15 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   buildGraphTab,
+  graphTurnedTo,
+  graphTurnNote,
   isBoxed,
   layoutGraph,
   resolveGraphInput,
   type BoxedElement,
   type GraphInput,
 } from '@livediagram/document';
+import { lintGraph } from '../lint';
 import { routeMeasures } from './route-measures';
 
 // docs/specs/015-api/mcp-server.md §4.7 "Long flows wrap to the screen" and "Systems sit in tiers": each fixture in
@@ -235,9 +238,11 @@ describe('screen fit', () => {
     // A nested VPC as a block, its public subnet over its private one: 57% to 72%. A flat food delivery (no groups,
     // shapes alone) in tiers, its topics a band between two rows of services: 1 crossing at 47% to 2 at 61%.
     ['aws-run', 1, 0.7],
-    // Test set B (2026-12-02), as they stand: b12's game backend (across, as asked) and b16's ride states.
-    ['game-backend-run', 3, 0.6],
-    ['ride-states-run', 4, 0.5],
+    // Test set B (2026-12-02): b12's game backend, asked across, crossed 3 lines at 62%; drawn down instead (it crosses
+    // clearly fewer: graph-turn.ts), 0 at 58%. b16's ride states crossed 4 at 52%; with Cancelled on the outer row
+    // below its five states (graph-sink.ts), 3 at 52%.
+    ['game-backend-run', 0, 0.55],
+    ['ride-states-run', 3, 0.5],
     ['food-delivery-flat', 6, 0.55],
   ] as const)(
     'draws the real run %s with at most %i crossings, opening at %d or more',
@@ -247,4 +252,21 @@ describe('screen fit', () => {
       expect(zoom).toBeGreaterThanOrEqual(least);
     },
   );
+
+  it('draws b12’s game backend down, not across as asked, says so, and lints the flow it runs in', () => {
+    const graph = resolveGraphInput(
+      JSON.parse(readFileSync(join(DIR, 'game-backend-run.json'), 'utf8')) as { graph: GraphInput },
+    ).graph!;
+    const { report } = lintGraph(graph, { log: () => {} });
+    expect(graph.direction).toBe('right');
+    expect(graphTurnedTo(graph)).toBe('down');
+    expect(report.measures.crossings).toBe(0);
+    expect(graphTurnNote(graph)).toBe(
+      'drawn down, not right as asked: right crossed 3 lines, down crosses 0.',
+    );
+    // Asked to keep it, as the untangle and --compare judge each direction.
+    const kept = lintGraph(graph, { log: () => {}, keepDirection: true }).report;
+    expect(kept.measures.crossings).toBe(3);
+    expect(graphTurnedTo(graph)).toBeUndefined();
+  });
 });

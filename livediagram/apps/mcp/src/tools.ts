@@ -7,6 +7,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { ChangesetRequest, TabResponse } from '@livediagram/api-schema';
 import {
   buildGraphTab,
+  graphTurnNote,
   buildTab,
   contentOrigin,
   isValidTab,
@@ -272,6 +273,9 @@ export function registerTools(server: McpServer, env: Env): void {
             built = buildGraphTab(tabId, t.name, better.input, theme);
             graphNotes.push(untangledNote(t.name, better));
           }
+          // A direction turned because the other crosses clearly fewer lines (graph-turn.ts) is said back.
+          const turn = graphTurnNote(better ? better.input : input.graph);
+          if (turn) graphNotes.push(`Tab "${t.name}": ${turn}`);
           graphTabs.set(tabId, better !== null || args.tidy === true);
           tabs.push(dressed(built, look));
           continue;

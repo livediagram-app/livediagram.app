@@ -59,7 +59,10 @@ export function untangleGraph(
   const own = input.lines ?? DEFAULT_LINES;
   const variants = DIRECTIONS.flatMap((direction) =>
     LINES.filter((style) => direction !== input.direction || style !== own).map((style) => {
-      const report = lintGraph({ ...input, direction, lines: style }, { log: quiet }).report;
+      const report = lintGraph(
+        { ...input, direction, lines: style },
+        { log: quiet, keepDirection: true },
+      ).report;
       return { report, tangle: tangleOf(report), direction, lines: style };
     }),
   );

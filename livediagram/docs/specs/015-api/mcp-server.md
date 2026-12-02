@@ -720,6 +720,20 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   before, every parent centred beside its own children, its angled lines bending across rather than down, and no
   leaves stacked (across the page a family is already a column). The other styles have a shape of their own (a
   ring, lanes left to right, a radial map, a board, lifelines) and take no direction.
+- **A direction given can turn when the other is clearly cleaner.** A `flow` of up to 12 nodes that names its
+  `direction` (not a flowchart, not a C4 level, and never the editor's Mermaid import, where what a person pasted is
+  theirs) whose drawing crosses 3 or more lines is also drawn the other way; when
+  that crosses at least 3 fewer, and at most a third as many, it is drawn that way instead, and the reply says so in a
+  note (`Tab "Backend": drawn down, not right as asked: right crossed 3 lines, down crosses 0.`), as `graph lint`
+  heads its report with it. A larger graph keeps its direction: the second layout is a whole one, inside the layout's
+  CPU budget only while the graph is small. The lint judges the flow the drawing runs in; the untangle and
+  `--compare` judge each direction as asked.
+- **A many-input end state sits on the outer row.** In a small `flow` without groups (32 nodes or fewer), a state
+  that three or more states lead into and that leads on only to an end (Cancelled, with its one line to the final
+  state) is also drawn below every other box (beside them, down a flow that runs down), in its own rank still, the
+  way the flow fits best. Its lines then arrive from one side instead of threading between the rows. That drawing is
+  kept only when it crosses fewer lines than the flow as placed, and then only if it scores best as any candidate
+  does; it is not drawn at all when the flow as placed crosses nothing.
 - **Long flows wrap to the screen.** A flow whose main path runs long (a chain or pipeline of many
   steps) folds into rows (across) or columns (down) that read in order, when folding fits the screen at least 15%
   larger: up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
