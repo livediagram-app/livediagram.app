@@ -14,7 +14,7 @@ Specs live in numbered category folders: the reserved `001`–`005` first (visio
 - ./004-interface-design/README.md - when working on the visual language: colour, fonts, motion, accessibility, shared UI mechanics
 - ./005-project-roadmap/README.md - when asking where the product is now and what is still ahead
 - ./006-design/README.md - when working on the design model and its domain language: tabs, pages, layers, storage, snapshots, offline designs, stroke points
-- ./007-editor/README.md - when working on the live editor shell: routes, Pages (logos, wireframes and photos), side by side tabs, preferences, panels, tours (incl. Show Me), AI, command palette
+- ./007-editor/README.md - when working on the live editor shell: routes, Pages (logos, wireframes, photos and 3D models), side by side tabs, preferences, panels, tours (incl. Show Me), AI, command palette
 - ./008-canvas/README.md - when working on canvas tools and gestures: arrows, snapping, sizing, corner radius, finishes (Flexible / Professional / Sketch / Marker), tool panels and the Quick Style bar
 - ./009-elements/README.md - when adding or changing an element kind or its content
 - ./010-palette/README.md - when working on the palette: categories, per-kind layouts and Popular, icon and sticker catalogues, presets
@@ -33,6 +33,7 @@ Specs live in numbered category folders: the reserved `001`–`005` first (visio
 - ./025-community/README.md - when working on the Community: publishing a design, the gallery, the community link, likes, reports, My Shares and the landing page's featured six
 - ./028-animation/README.md - when working on element animations: the animation set each element takes (Shape, Text, Sticky, Drawing, Media, Table), the per-set menu categories, reveals, loops and the quality bar
 - ./031-photo/README.md - when working on photo pages: the layer stack, the photo tools, adjustments and filters, and the photo blob store
+- ./032-model/README.md - when working on model pages: 3D models built from shapes and holes for 3D printing, the viewport, the 3D tools, 3MF and STL export
 
 ## Workflow
 

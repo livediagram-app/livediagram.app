@@ -1,0 +1,136 @@
+// A model page's content (docs/specs/032-model/model-pages.md): its parts on a build plate, in millimetres, Z up,
+// the plate's top at z = 0 and its centre at the origin.
+
+/** The shapes a part may be. The first eight are made by the 3D tools' Shapes; `text` and `outline` are
+ *  extrusions of a flat outline (Make 3D, a pasted drawing). */
+export const PART_SHAPES = [
+  'box',
+  'cylinder',
+  'sphere',
+  'cone',
+  'pyramid',
+  'wedge',
+  'torus',
+  'tube',
+  'text',
+  'outline',
+] as const;
+export type PartShape = (typeof PART_SHAPES)[number];
+
+/** The shapes the Shapes group drops, in its order. */
+export const SOLID_SHAPES = [
+  'box',
+  'cylinder',
+  'sphere',
+  'cone',
+  'pyramid',
+  'wedge',
+  'torus',
+  'tube',
+] as const satisfies readonly PartShape[];
+
+export type Vec3 = [number, number, number];
+
+/** A flat outline: closed contours of [x, y] points, in the part's own unit square (0 to 1 on each side, y up),
+ *  filled by `fill`. Text and pasted drawings keep theirs here, so every peer builds the same solid. */
+export type Outline = { contours: [number, number][][]; fill: 'nonzero' | 'evenodd' };
+
+export type Part = {
+  id: string;
+  shape: PartShape;
+  // Its size before it is turned: width (X), depth (Y), height (Z), mm.
+  size: Vec3;
+  // Its centre on X and Y, and its bottom on Z (before it is turned), mm from the plate's centre.
+  at: Vec3;
+  // Its turn about X, then Y, then Z, degrees. Absent is unturned.
+  turn?: Vec3;
+  // A hole takes material away from the solids of its group. Absent is solid.
+  hole?: true;
+  // #rrggbb.
+  colour: string;
+  // The group it is in, by id. Absent is alone.
+  group?: string;
+  // Absent shows the shape's name.
+  name?: string;
+  // Shape settings, each only where its shape takes it.
+  radius?: number; // box: corner radius, mm
+  sides?: number; // cylinder, cone, pyramid: 3 to 64
+  top?: number; // cone: the top's share of the base, 0 to 1
+  wall?: number; // tube: mm
+  thickness?: number; // torus: mm
+  text?: string; // text
+  font?: string; // text: a display face's id
+  flip?: true; // text: mirrored, so its outline is made reflected when its text or font changes
+  outline?: Outline; // text, outline
+};
+
+/** The printers' plates, mm. */
+export const PLATES = {
+  a1mini: { label: 'Bambu Lab A1 mini', width: 180, depth: 180 },
+  bambu: { label: 'Bambu Lab A1, P1, X1', width: 256, depth: 256 },
+  h2d: { label: 'Bambu Lab H2D', width: 350, depth: 320 },
+  mk4: { label: 'Prusa MK4', width: 250, depth: 210 },
+} as const;
+export type PlateId = keyof typeof PLATES;
+export const DEFAULT_PLATE: PlateId = 'bambu';
+
+export type Model = {
+  // In their order: the order they are listed and built in.
+  parts: Part[];
+  // Absent is the default plate.
+  plate?: PlateId;
+};
+
+/** The limits (docs/specs/032-model/model-pages.md "A model page", "Parts, holes and groups"). */
+export const MODEL_MAX_PAGES = 10;
+export const MODEL_MAX_PARTS = 300;
+export const PART_SIZE_MIN = 0.1;
+export const PART_SIZE_MAX = 1000;
+export const PART_AT_MAX = 2000;
+export const PART_SIDES_MIN = 3;
+export const PART_SIDES_MAX = 64;
+export const PART_TEXT_MAX = 100;
+export const PART_NAME_MAX = 60;
+export const PART_ID_MAX = 64;
+// An outline's points in all its contours: a long word in a detailed face stays well inside it.
+export const OUTLINE_POINTS_MAX = 20_000;
+export const OUTLINE_CONTOURS_MAX = 2_000;
+
+/** The model palette (docs/specs/032-model/model-pages.md "The Part panel"): filament colours. */
+export const MODEL_PALETTE = [
+  { name: 'White', hex: '#f4f4f5' },
+  { name: 'Black', hex: '#27272a' },
+  { name: 'Grey', hex: '#9ca3af' },
+  { name: 'Red', hex: '#e5484d' },
+  { name: 'Orange', hex: '#f97316' },
+  { name: 'Yellow', hex: '#facc15' },
+  { name: 'Green', hex: '#22c55e' },
+  { name: 'Cyan', hex: '#06b6d4' },
+  { name: 'Blue', hex: '#3b82f6' },
+  { name: 'Purple', hex: '#8b5cf6' },
+  { name: 'Pink', hex: '#ec4899' },
+  { name: 'Brown', hex: '#a16207' },
+] as const;
+
+/** Each shape's name, as the 3D tools and a part with no name show it. */
+export const SHAPE_NAMES: Record<PartShape, string> = {
+  box: 'Box',
+  cylinder: 'Cylinder',
+  sphere: 'Sphere',
+  cone: 'Cone',
+  pyramid: 'Pyramid',
+  wedge: 'Wedge',
+  torus: 'Torus',
+  tube: 'Tube',
+  text: 'Text',
+  outline: 'Drawing',
+};
+
+export const partName = (p: Pick<Part, 'name' | 'shape'>): string => p.name || SHAPE_NAMES[p.shape];
+
+/** The default sides of a round shape: smooth. */
+export const SMOOTH_SIDES = 64;
+
+export const plateOf = (model: Pick<Model, 'plate'>) => PLATES[model.plate ?? DEFAULT_PLATE];
+
+export const emptyModel = (): Model => ({ parts: [] });

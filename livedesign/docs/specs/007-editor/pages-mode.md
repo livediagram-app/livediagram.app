@@ -136,7 +136,7 @@ its kind.
 
 ## Page kinds
 
-A page is one of three kinds (`Page.kind`, `PageKind`), chosen when it is made and never changed
+A page is one of four kinds (`Page.kind`, `PageKind`), chosen when it is made and never changed
 afterwards (the one exception: the first page's own choice, below). Every page of a tab is of one
 kind ("One kind a tab"). A page whose kind is absent is
 a **blank page** not chosen yet: a plain A4 sheet. A kind livediagram stored that livedesign does not
@@ -154,13 +154,16 @@ have (an infographic, a slide, an article) reads as absent (`pageKindOf`).
 - **Photo** (`kind: 'photo'`): a picture to edit, its sheet the photo's own shape, with layers, brushes,
   selections, adjustments and filters ([Photo pages](../031-photo/photo-pages.md)). It has no background, no
   margin and no layouts; elements may sit on top of it as on any page.
+- **3D Model** (`kind: 'model'`): a 3D model built from shapes and holes on a printer's build plate, its sheet a 3D
+  viewport (1600 x 1000), exported as 3MF or STL for a slicer ([Model pages](../032-model/model-pages.md)). It has no
+  background, no margin and no layouts; elements may sit on top of it as on any page.
 
 ### One kind a tab
 
-A tab is a logo, a set of wireframe screens or a set of photos, never a mix: **every page of a tab
+A tab is a logo, a set of wireframe screens, a set of photos or a set of 3D models, never a mix: **every page of a tab
 is of the tab's kind**, the kind of its first page (`tabPageKind`, `packages/design/src/page.ts`). A
 logo tab holds only logo pages, a wireframe tab only wireframe pages (of any devices), a photo tab only
-photo pages.
+photo pages, a model tab only model pages.
 
 - The kind is set by the first page's choice (below) or by the template a tab is made from. It is
   never changed afterwards: the first page's choice is offered only while the tab's only page is
@@ -224,20 +227,22 @@ template.
 
 A tab with no pages stored starts with one page, its kind unchosen.
 
-**The first page's choice**: while a tab's only page is unchosen and empty, it offers the three kinds
+**The first page's choice**: while a tab's only page is unchosen and empty, it offers the four kinds
 inside itself, for someone who may edit: a card centred on the page, held at one screen size,
-**What Is This Page For?** ("Choose now: every page of this tab will be this kind."), over three
-cards (`FirstPageChoice`, `page-kind-cards.tsx`):
+**What Is This Page For?** ("Choose now: every page of this tab will be this kind."), over four
+cards, two by two (`FirstPageChoice`, `page-kind-cards.tsx`):
 
 - **Logo**: "A square artboard for a logo, with guides and drawing tools."
 - **Wireframe**: "A screen to wireframe, framed as a phone, tablet, laptop or browser."
 - **Photo**: "A picture to edit: layers, brushes, adjustments and filters."
+- **3D Model**: "A model to 3D print, built from shapes and holes."
 
 **Logo** turns it into the artboard
 (`kind: 'logo'`), its logo layouts inviting; **Wireframe** turns
 the card to Choose a Device, and the device chosen turns it into that device's screen
 (`kind: 'wireframe'`, [Wireframe pages](wireframe-pages.md)); **Photo** turns it into an unstarted photo page
-(`kind: 'photo'`), its Start a Photo card showing ([Photo pages](../031-photo/photo-pages.md)). One edit each. Anything put on the page first (a layout, an element) keeps it a blank page: the
+(`kind: 'photo'`), its Start a Photo card showing ([Photo pages](../031-photo/photo-pages.md)); **3D Model** turns it into an empty
+plate (`kind: 'model'`, [Model pages](../032-model/model-pages.md)). One edit each. Anything put on the page first (a layout, an element) keeps it a blank page: the
 offer goes while the page has content, and comes back if it is emptied while still unchosen. The
 empty page's layout invitation waits until the choice is made. Not offered in zen,
 nor on a second page (a page added from the + is of the tab's kind).
