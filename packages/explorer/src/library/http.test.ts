@@ -4,6 +4,7 @@ import { MAX_IMAGE_BYTES } from '@liveworkspace/api-schema/image-limits';
 import {
   appLibraryHosts,
   everyAppLibraryHosts,
+  galleryAppOf,
   mergedWalkthroughsHost,
   uploadRefusal,
 } from './http';
@@ -31,7 +32,12 @@ describe("the Library's hosts over an app's API", () => {
       'spaces',
       'walkthroughs',
     ]);
-    expect(Object.keys(libraryHosts('liveplanner')).sort()).toEqual(['spaces', 'walkthroughs']);
+    // Images are every app's (Work Tracker 1572): liveplanner's API keeps none, so another app's reads them.
+    expect(Object.keys(libraryHosts('liveplanner')).sort()).toEqual([
+      'gallery',
+      'spaces',
+      'walkthroughs',
+    ]);
     expect(libraryHosts('livehuddle').walkthroughs).toBeUndefined();
     expect(libraryHosts('livediagram').gallery).toBe(libraryHosts('livediagram').gallery);
   });
@@ -228,6 +234,26 @@ describe("the Library's hosts over an app's API", () => {
     expect(fetch.mock.calls[0]![0]).toBe('http://localhost:3000/api/images');
     expect(local.gallery!.helpHref).toBe('http://localhost:3000/help/explorer/image-gallery/');
   });
+
+  it('reads images in every app, through another app’s API where its own keeps none, in every space', async () => {
+    expect(galleryAppOf('liveplanner')).toBe('livediagram');
+    expect(galleryAppOf('livedocuments')).toBe('livedocuments');
+    const fetch = vi.fn(async (_url: string) =>
+      json({ images: [], space: { kind: 'team', canDelete: false } }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const hosts = appLibraryHosts('liveplanner', {
+      token,
+      origin: 'https://planner.test',
+      originOf: (app) => `https://${app}.test`,
+    });
+    await hosts.gallery!.list();
+    expect(fetch.mock.calls[0]![0]).toBe('https://livediagram.test/api/images');
+    // My Work's is the same host; a team's reads the team's images through the same app.
+    expect(hosts.spaces!(null).gallery).toBe(hosts.gallery);
+    await hosts.spaces!('t1').gallery!.list();
+    expect(fetch.mock.calls.at(-1)![0]).toBe('https://livediagram.test/api/images?team=t1');
+  });
 });
 
 // Work Tracker 1493: a page that is no one app's offers every app's Library.
@@ -256,7 +282,8 @@ describe('every app’s Library, in no app', () => {
 
   it('lends the first gallery and shape libraries there are, the preferred app’s first', () => {
     const hosts = everyAppLibraryHosts('liveplanner', { token });
-    expect(hosts.gallery).toBe(appLibraryHosts('livediagram', { token }).gallery);
+    // liveplanner's own gallery reads livediagram's API (galleryAppOf).
+    expect(hosts.gallery).toBe(appLibraryHosts('liveplanner', { token }).gallery);
     expect(hosts.shapeLibraries).toBe(appLibraryHosts('livediagram', { token }).shapeLibraries);
     expect(everyAppLibraryHosts('liveplanner', { token })).toBe(hosts);
     expect(everyAppLibraryHosts('livedesign', { token }).gallery).toBe(
@@ -269,6 +296,7 @@ describe('every app’s Library, in no app', () => {
       apps: ['liveplanner'],
     });
     expect(planner).toEqual({
+      gallery: appLibraryHosts('liveplanner', { token: other }).gallery,
       walkthroughs: appLibraryHosts('liveplanner', { token: other }).walkthroughs,
     });
     const { spaces: _two, ...huddle } = everyAppLibraryHosts('livehuddle', {

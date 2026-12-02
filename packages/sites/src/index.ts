@@ -481,14 +481,16 @@ const EXPLORER_ARRIVAL_PARAMS = [
 ];
 
 /** Whether `site`'s Explorer has the view at `section` (the path under /explorer). Offline reads one app's
- *  offline list on its own origin, so liveworkspace.app has none; the Library is where an app keeps one (on
- *  liveworkspace.app, the last app's). */
+ *  offline list on its own origin, so liveworkspace.app has none; Images are every app's; Shapes and Walkthroughs are
+ *  where an app keeps them (on liveworkspace.app, every app's). */
 function explorerHasView(site: Site, section: string): boolean {
   const app = appOfSite(site.id);
   if (!app) return section !== 'offline';
   const items = APP_ITEMS[app];
   if (section === 'offline') return items.offlinePath !== null;
-  if (section === 'images') return items.imagesPath !== null;
+  // Images are the platform's: every app's Explorer shows them, read through another app's API where its own keeps
+  // none (one-explorer.md "A space's tabs", Work Tracker 1572).
+  if (section === 'images') return true;
   if (section === 'shape-libraries') return items.shapeLibrariesPath !== null;
   if (section === 'walkthroughs') return items.walkthroughsPath !== null;
   return true;
