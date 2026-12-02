@@ -238,8 +238,10 @@ picked and why in one short line and names `style_document` to change it. The gu
 mistakes agents make, rather than a bare "Provide tabs": `graph`, `elements` or `mermaid` sent as JSON text (a
 string) or as the wrong type, `graph`, `elements`, `mermaid` or `template` at the top level of `create_document`
 (they go inside a tab), `tabs` as a string or an object, `nodes` and `edges` outside a `graph`, and a key one or two
-letters off a known one (`"tab"` and `"tabs"` are both known). `add_tab` and `update_document` get the same check
-for the fields they take. A field it does not know and cannot place is left to the schema's own check.
+letters off a known one, or a common other name for one (`links` for `edges`, `title` for `name`; `"tab"` and `"tabs"`
+are both known). `add_tab` and `update_document` get the same check
+for the fields they take. A field it does not know and cannot place is left to the schema's own check. The check
+runs before the schema's (`input-mistakes.ts`, wrapped round the SDK's input check in `server.ts`).
 
 **Crossings fixed, or the next call named.** A tab drawn from a `graph` or Mermaid flow whose lint reports
 `edge-crossings` is laid out again in the other directions and line styles the call left unset (`untangleGraph`,

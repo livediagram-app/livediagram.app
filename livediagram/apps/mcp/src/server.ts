@@ -14,6 +14,7 @@ import {
 } from '@livediagram/agent-verbs/mcp';
 import { LISTING } from './listing';
 import { registerTools } from './tools';
+import { inputMistake } from './input-mistakes';
 import { registerPrompts } from './prompts';
 import { registerViewPage } from './view-tab';
 
@@ -55,5 +56,21 @@ export function buildServer(env: Env): McpServer {
   registerViewPage(server, env);
   registerTools(server, env);
   registerPrompts(server);
+  namedInputMistakes(server);
   return server;
+}
+
+// Wrong shapes, named (docs/specs/015-api/mcp-server.md §4.3): the common mistakes in a drawing call's input are
+// said with their fix before the schema's own check, whose message names neither. The SDK calls its check as a
+// method, so it is wrapped on this instance; a thrown Error becomes the tool's error result, as the check's own does.
+type InputCheck = (tool: unknown, args: unknown, name: string) => Promise<unknown>;
+function namedInputMistakes(server: McpServer): void {
+  const target = server as unknown as { validateToolInput?: InputCheck };
+  const check = target.validateToolInput;
+  if (typeof check !== 'function') return;
+  target.validateToolInput = function (tool, args, name) {
+    const mistake = inputMistake(name, args);
+    if (mistake) return Promise.reject(new Error(mistake));
+    return check.call(this, tool, args, name);
+  };
 }
