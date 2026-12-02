@@ -20,6 +20,8 @@ import type { Element } from './index';
 
 // Past this many nodes the tiers are not tried (the flow layout is cheaper and a system that large has no one shape).
 export const TIERS_MAX_NODES = 80;
+// Joins the groups of a node's path.
+export const PATH_SEP = '/';
 
 /**
  * The graph in tiers, or null when it is not a system diagram the tiers suit (too few services and pieces of
@@ -29,6 +31,15 @@ export function layoutTiers(
   graph: DiagramGraph,
   opts: { axis: 'TB' | 'LR'; look?: GraphLook; makeEdgeId?: () => string },
 ): Element[] | null {
+  return tierOptions(graph, opts, 1)?.[0] ?? null;
+}
+
+/** The `keep` best tier layouts by their straight-line score (graph-tiers-arrange.ts), best first; null as above. */
+export function tierOptions(
+  graph: DiagramGraph,
+  opts: { axis: 'TB' | 'LR'; look?: GraphLook; makeEdgeId?: () => string },
+  keep: number,
+): Element[][] | null {
   const { axis, look } = opts;
   const makeEdgeId = opts.makeEdgeId ?? (() => crypto.randomUUID());
   if (graph.nodes.length > TIERS_MAX_NODES || graph.nodes.length < 6) return null;
@@ -36,14 +47,37 @@ export function layoutTiers(
   const clusterIds = new Set(clusters.map((c) => c.id));
   if (graph.edges.some((e) => clusterIds.has(e.from) || clusterIds.has(e.to))) return null;
   const nodeIds = new Set(graph.nodes.map((n) => n.id));
+  // Groups nest (auto-layout-cluster-nesting.ts): each node's group is its path of groups, outermost first
+  // ("cloud/vpc/subnet"), so two nodes share a group only when they share the whole path, and a group's nested groups
+  // stand inside its block.
+  const parentOf = new Map<string, string>();
+  for (const c of clusters)
+    for (const m of c.members)
+      if (clusterIds.has(m) && m !== c.id && !parentOf.has(m)) parentOf.set(m, c.id);
+  const pathOf = (cluster: string): string[] => {
+    const path = [cluster];
+    for (
+      let p = parentOf.get(cluster);
+      p !== undefined && path.length <= clusters.length;
+      p = parentOf.get(p)
+    )
+      path.unshift(p);
+    return path;
+  };
   const groupOf = new Map<string, string>();
   for (const c of clusters)
-    for (const m of c.members) if (nodeIds.has(m) && !groupOf.has(m)) groupOf.set(m, c.id);
+    for (const m of c.members)
+      if (nodeIds.has(m) && !groupOf.has(m)) groupOf.set(m, pathOf(c.id).join(PATH_SEP));
   const labelOf = new Map(clusters.map((c) => [c.id, c.label ?? c.id]));
   const edges = graph.edges.filter((e) => nodeIds.has(e.from) && nodeIds.has(e.to));
   const roles = tierRoles(graph.nodes, edges, (id) => {
     const g = groupOf.get(id);
-    return g === undefined ? undefined : labelOf.get(g);
+    return g === undefined
+      ? undefined
+      : g
+          .split(PATH_SEP)
+          .map((c) => labelOf.get(c))
+          .join(' ');
   });
   if (!isSystemDiagram(roles)) return null;
   const owners = storeOwners(roles, edges);
@@ -60,8 +94,11 @@ export function layoutTiers(
   const rowKey = new Map<string, string>();
   for (const n of graph.nodes)
     rowKey.set(n.id, `${tierOf(n.id)}${roles.get(n.id) === 'store' ? ':store' : ''}`);
-  for (const c of clusters) {
-    const members = c.members.filter((m) => groupOf.get(m) === c.id);
+  // A top-level group, nested groups and all, takes one row.
+  const topOf = (id: string) => groupOf.get(id)?.split(PATH_SEP)[0];
+  for (const top of new Set(graph.nodes.map((n) => topOf(n.id)))) {
+    if (top === undefined) continue;
+    const members = graph.nodes.map((n) => n.id).filter((id) => topOf(id) === top);
     const count = new Map<string, number>();
     for (const m of members) count.set(rowKey.get(m)!, (count.get(rowKey.get(m)!) ?? 0) + 1);
     let best = rowKey.get(members[0]!)!;
@@ -85,5 +122,5 @@ export function layoutTiers(
   // 3. Place (graph-tiers-place.ts), choosing how the rows below the services stand (graph-tiers-arrange.ts).
   const laid = graphToElements({ nodes: graph.nodes, edges }, makeEdgeId, look);
   const place = placer(laid, { axis, look, groupOf, roles, owners, neighbours, clusters });
-  return arrangeTiers(rows, place, rowKey, groupOf, neighbours);
+  return arrangeTiers(rows, place, rowKey, groupOf, neighbours, keep);
 }

@@ -17,6 +17,10 @@ import { isBoxed, type ArrowElement, type BoxedElement, type Element } from './i
 
 // How much wider than tight a gap between two members of one group may open to bring each nearer its lines.
 const GROUP_SPREAD = 120;
+// The gap between two framed rows' frames, room for a few lines to run along.
+const FRAMED_ROW_GAP = 56;
+// The room between the rows and a side column beside them.
+const SIDE_GAP = 120;
 
 export type PlaceContext = {
   axis: 'TB' | 'LR';
@@ -36,21 +40,24 @@ export function placer(
   const boxes = new Map(laid.filter(isBoxed).map((b) => [b.id, b] as const));
   const nodeOrder = laid.filter(isBoxed).map((b) => b.id);
   const lines = laid.filter((el): el is ArrowElement => el.type === 'arrow');
-  return (rows) => {
+  return (all) => {
+    // The rows stacked along the flow; a side row stands as a column beside them (placed last, below).
+    const rows = all.filter((r) => !r.side);
+    const sides = all.filter((r) => r.side);
     const lr = axis === 'LR';
     const crossLen = (b: BoxedElement) => (lr ? b.height : b.width);
     const mainLen = (b: BoxedElement) => (lr ? b.width : b.height);
     // The room between two neighbours in a row: wider where a frame's border runs between them.
     const frameCross = lr ? FRAME_TOP + FRAME_PAD : 2 * FRAME_PAD;
-    const gapBetween = (a: string, b: string) => {
-      const [ga, gb] = [groupOf.get(a), groupOf.get(b)];
-      if (ga === gb) return SIBLING_GAP;
-      return (
-        SIBLING_GAP +
-        (ga !== undefined ? frameCross / 2 : 0) +
-        (gb !== undefined ? frameCross / 2 : 0)
-      );
+    // A node's groups, outermost first, and how many frame borders run between two neighbours.
+    const pathOf = (id: string) => groupOf.get(id)?.split('/') ?? [];
+    const borders = (a: string, b: string) => {
+      const [pa, pb] = [pathOf(a), pathOf(b)];
+      let shared = 0;
+      while (shared < pa.length && shared < pb.length && pa[shared] === pb[shared]) shared++;
+      return pa.length - shared + (pb.length - shared);
     };
+    const gapBetween = (a: string, b: string) => SIBLING_GAP + (borders(a, b) * frameCross) / 2;
     const centre = new Map<string, number>();
     const packRow = (row: Row, want: (id: string) => number | undefined) => {
       const ids = row.ids;
@@ -96,30 +103,95 @@ export function placer(
       ...rows.slice(0, rows.indexOf(widest)).reverse(),
     ];
     for (const r of order) {
-      packRow(r, (id) => {
+      const want = (id: string) => {
         const own = owners.get(id);
         if (roles.get(id) === 'store' && own?.length) {
           const placed = own.filter((o) => centre.has(o));
           if (placed.length) return placed.reduce((s, o) => s + centre.get(o)!, 0) / placed.length;
         }
         return meanOf(id, (o) => done.has(o));
-      });
+      };
+      // A row of stores follows its owners as they now stand, so each lands beneath its own (a group's stay together).
+      const stores = r.ids.every((id) => roles.get(id) === 'store');
+      const wishes = new Map(r.ids.map((id) => [id, want(id)]));
+      const groupWish = (id: string) => {
+        const g = groupOf.get(id);
+        const ms = g === undefined ? [id] : r.ids.filter((m) => groupOf.get(m) === g);
+        const ws = ms.map((m) => wishes.get(m)).filter((w): w is number => w !== undefined);
+        return ws.length ? ws.reduce((a, b) => a + b, 0) / ws.length : Infinity;
+      };
+      const row = stores
+        ? {
+            ids: r.ids
+              .map((id, i) => ({ id, i }))
+              .sort(
+                (p, q) =>
+                  groupWish(p.id) - groupWish(q.id) ||
+                  (wishes.get(p.id) ?? Infinity) - (wishes.get(q.id) ?? Infinity) ||
+                  p.i - q.i,
+              )
+              .map((x) => x.id),
+          }
+        : r;
+      packRow(row, (id) => wishes.get(id));
       r.ids.forEach((id) => done.add(id));
     }
 
     // Rows along the flow: each as deep as its deepest box, a frame's heading and border given room.
-    const framed = (r: Row) => r.ids.some((id) => groupOf.has(id));
+    // How deep a row's groups nest: each level a frame's heading above and border below to give room for.
+    const framed = (r: Row) => Math.max(0, ...r.ids.map((id) => pathOf(id).length));
     const leadIn = lr ? FRAME_PAD : FRAME_TOP;
     const leadOut = FRAME_PAD;
     let along = 0;
     const mainAt = new Map<string, number>();
     rows.forEach((r, i) => {
-      if (i > 0)
-        along += LAYER_GAP + (framed(rows[i - 1]!) ? leadOut : 0) + (framed(r) ? leadIn : 0);
+      // Between two framed rows the frames' own borders already part them: the gap between frames is narrower.
+      if (i > 0) {
+        const gap = framed(rows[i - 1]!) && framed(r) ? FRAMED_ROW_GAP : LAYER_GAP;
+        along += gap + framed(rows[i - 1]!) * leadOut + framed(r) * leadIn;
+      }
       const depth = Math.max(...r.ids.map((id) => mainLen(boxes.get(id)!)));
       for (const id of r.ids) mainAt.set(id, along + (depth - mainLen(boxes.get(id)!)) / 2);
       along += depth;
     });
+    // Each side row a column beside the rows, its nodes level with what they join (packed like a row, along the flow).
+    for (const r of sides) {
+      const right = Math.max(...[...centre].map(([id, c]) => c + crossLen(boxes.get(id)!) / 2));
+      const width = Math.max(...r.ids.map((id) => crossLen(boxes.get(id)!)));
+      const at = right + SIDE_GAP + framed(r) * frameCross + width / 2;
+      const wish = new Map(
+        r.ids.map((id) => {
+          const near = neighbours.get(id)!.filter((o) => mainAt.has(o));
+          const w = near.length
+            ? near.reduce((s, o) => s + mainAt.get(o)! + mainLen(boxes.get(o)!) / 2, 0) /
+              near.length
+            : undefined;
+          return [id, w] as const;
+        }),
+      );
+      const ids = [...r.ids].sort((p, q) => (wish.get(p) ?? Infinity) - (wish.get(q) ?? Infinity));
+      let end = -Infinity;
+      let over = 0;
+      let counted = 0;
+      const mid = new Map<string, number>();
+      ids.forEach((id, i) => {
+        const len = mainLen(boxes.get(id)!);
+        const clear = i ? end + gapBetween(ids[i - 1]!, id) + len / 2 : -Infinity;
+        const w = wish.get(id);
+        const m = Math.max(clear, w ?? (i ? clear : 0));
+        if (w !== undefined) {
+          over += m - w;
+          counted++;
+        }
+        mid.set(id, m);
+        end = m + len / 2;
+      });
+      const shift = counted ? over / counted : 0;
+      for (const id of ids) {
+        centre.set(id, at);
+        mainAt.set(id, Math.max(0, mid.get(id)! - shift) - mainLen(boxes.get(id)!) / 2);
+      }
+    }
     const lo = Math.min(...[...centre].map(([id, c]) => c - crossLen(boxes.get(id)!) / 2));
     const placed = new Map<string, BoxedElement>();
     for (const [id, b] of boxes) {
@@ -128,15 +200,31 @@ export function placer(
     }
 
     // 4. Frames round each group's members, in the clustered layout's look (auto-layout-clusters.ts).
-    const frames: BoxedElement[] = clusters.flatMap((c) => {
-      const ms = [...placed.values()].filter((b) => groupOf.get(b.id) === c.id);
-      if (ms.length === 0) return [];
-      const x0 = Math.min(...ms.map((b) => b.x));
-      const y0 = Math.min(...ms.map((b) => b.y));
-      const x1 = Math.max(...ms.map((b) => b.x + b.width));
-      const y1 = Math.max(...ms.map((b) => b.y + b.height));
-      return [
-        {
+    // Deepest first, so each group's frame closes round its nested groups' frames as well as its own members.
+    const depthOf = new Map<string, number>();
+    for (const g of groupOf.values()) g.split('/').forEach((c, i) => depthOf.set(c, i));
+    const framed_ = new Map<string, BoxedElement>();
+    const frames: BoxedElement[] = [...clusters]
+      .filter((c) => depthOf.has(c.id))
+      .sort((p, q) => depthOf.get(q.id)! - depthOf.get(p.id)!)
+      .map((c) => {
+        const ms = [...placed.values()].filter((b) => pathOf(b.id).at(-1) === c.id);
+        const inner = [...framed_.values()].filter((f) => {
+          const d = depthOf.get(f.id)!;
+          return (
+            d === depthOf.get(c.id)! + 1 &&
+            [...groupOf.values()].some((g) => {
+              const path = g.split('/');
+              return path[d - 1] === c.id && path[d] === f.id;
+            })
+          );
+        });
+        const all = [...ms, ...inner];
+        const x0 = Math.min(...all.map((b) => b.x));
+        const y0 = Math.min(...all.map((b) => b.y));
+        const x1 = Math.max(...all.map((b) => b.x + b.width));
+        const y1 = Math.max(...all.map((b) => b.y + b.height));
+        const frame: BoxedElement = {
           id: c.id,
           type: 'shape' as const,
           shape: 'frame' as const,
@@ -150,9 +238,12 @@ export function placer(
           textSize: look?.textSize ?? ('sm' as const),
           textBold: true,
           padding: 'lg' as const,
-        },
-      ];
-    });
+        };
+        framed_.set(c.id, frame);
+        return frame;
+      })
+      // Outermost first, so a nested frame draws over the frame it sits in.
+      .reverse();
     const centres = new Map<string, Pt>(
       [...placed.values()].map((b) => [b.id, { x: b.x + b.width / 2, y: b.y + b.height / 2 }]),
     );

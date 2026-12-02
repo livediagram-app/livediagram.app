@@ -48,7 +48,10 @@ export function straightCrossings(elements: readonly Element[]): number {
   return n;
 }
 
-/** How many arrows, drawn straight, run through a group frame that holds neither of their ends. */
+/**
+ * How many arrows, drawn straight, run through a group frame that holds neither of their ends, a line between members
+ * of two groups excepted.
+ */
 export function framePassings(elements: readonly Element[]): number {
   const boxes = new Map(elements.filter(isBoxed).map((b) => [b.id, b] as const));
   const frames = [...boxes.values()].filter((b) => b.type === 'shape' && b.shape === 'frame');
@@ -61,6 +64,9 @@ export function framePassings(elements: readonly Element[]): number {
     if (el.type !== 'arrow' || el.from.kind !== 'pinned' || el.to.kind !== 'pinned') continue;
     const [a, b] = [boxes.get(el.from.elementId), boxes.get(el.to.elementId)];
     if (!a || !b || a === b) continue;
+    // A line between members of two groups may cross a third group's border (graph-look.ts routeLoops).
+    const inGroup = (x: BoxedElement) => frames.some((f) => f !== x && holds(f, x));
+    if (inGroup(a) && inGroup(b)) continue;
     for (const f of frames)
       if (f !== a && f !== b && !holds(f, a) && !holds(f, b) && segmentHitsBox(mid(a), mid(b), f))
         n++;
@@ -68,10 +74,31 @@ export function framePassings(elements: readonly Element[]): number {
   return n;
 }
 
+/**
+ * How many arrows, drawn straight, run through a box (a node, not a group) at neither of their ends: each must bend
+ * round it, and a line between two of a row's nodes that are not neighbours runs over the row, across the lines into
+ * every node between.
+ */
+export function boxPassings(elements: readonly Element[]): number {
+  const boxes = new Map(elements.filter(isBoxed).map((b) => [b.id, b] as const));
+  const solid = [...boxes.values()].filter((b) => !(b.type === 'shape' && b.shape === 'frame'));
+  const mid = (b: BoxedElement) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+  let n = 0;
+  for (const el of elements) {
+    if (el.type !== 'arrow' || el.from.kind !== 'pinned' || el.to.kind !== 'pinned') continue;
+    const [a, b] = [boxes.get(el.from.elementId), boxes.get(el.to.elementId)];
+    if (!a || !b || a === b) continue;
+    const [p, q] = [mid(a), mid(b)];
+    for (const o of solid) if (o !== a && o !== b && segmentHitsBox(p, q, o)) n++;
+  }
+  return n;
+}
+
 /** A layout's worth: how large it fits the screen, less what its crossings and its lines through groups cost. */
 export function layoutScore(elements: readonly Element[]): number {
   return (
-    elementsFit(elements) * CROSSING_COST ** (straightCrossings(elements) + framePassings(elements))
+    elementsFit(elements) *
+    CROSSING_COST ** (straightCrossings(elements) + framePassings(elements) + boxPassings(elements))
   );
 }
 

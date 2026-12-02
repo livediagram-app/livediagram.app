@@ -8,7 +8,9 @@ import { layoutGraph, type GraphInput } from './graph-input';
 // passes: a 60-node, 100-edge system in 12 groups in 100 ms (36 ms laid out one way only), the same without groups in
 // 62 ms, a 150-node, 250-edge system (past the tiers' 80 nodes) in 47 ms, and a 120-step chain folded in 16 ms.
 // Before the arrangement search was bounded (ARRANGE_MAX_TRIES) and the tiers capped at 80 nodes, the 150-node
-// system took 631 ms.
+// system took 631 ms. Once the router priced crossings (ROUTER_CROSS_COST) and loops were routed twice, the grouped
+// system took 349 ms and the ungrouped 213 ms; with the router cut short at the best route so far (its ceiling) and
+// only the best flow drawn beside the tiers: 165 ms and 115 ms, the 150-node system 34 ms, the chain 7 ms.
 
 function system(nodes: number, edges: number, groups: number): GraphInput {
   let seed = 11;

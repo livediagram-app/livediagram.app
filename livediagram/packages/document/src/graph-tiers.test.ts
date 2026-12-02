@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { framePassings, drawnCrossings, layoutScore, straightCrossings } from './graph-crossings';
+import {
+  boxPassings,
+  drawnCrossings,
+  framePassings,
+  layoutScore,
+  straightCrossings,
+} from './graph-crossings';
 import { layoutGraph, type GraphInput } from './graph-input';
 import { layoutTiers, TIERS_MAX_NODES } from './graph-tiers';
 import { inlineQueues } from './graph-tiers-arrange';
@@ -86,13 +92,17 @@ describe('tier roles', () => {
 });
 
 describe('layoutTiers', () => {
-  it('stacks clients, gateways, services, then each store beneath its owner and the outside systems below', () => {
+  it('stacks clients, gateways, services, then each store beneath its owner, the outside systems below or beside', () => {
     const els = layoutTiers(shop, { axis: 'TB', makeEdgeId: ids })!;
     const y = (id: string) => box(els, id).y;
     expect(y('web')).toBeLessThan(y('gw'));
     expect(y('gw')).toBeLessThan(y('cat'));
     expect(y('cat')).toBeLessThan(y('catdb'));
-    expect(y('catdb')).toBeLessThan(y('stripe'));
+    const right = Math.max(
+      ...['cat', 'cart', 'ord', 'pay'].map((id) => box(els, id).x + box(els, id).width),
+    );
+    for (const ext of ['stripe', 'mail'])
+      expect(y(ext) > y('catdb') || box(els, ext).x > right).toBe(true);
     for (const [svc, db] of [
       ['cat', 'catdb'],
       ['cart', 'cartdb'],
@@ -267,6 +277,42 @@ describe('crossing counts', () => {
     expect(framePassings([...x, frame, arrow('1', 'a', 'b')])).toBe(1);
     expect(framePassings([...x, arrow('1', 'a', 'b')])).toBe(0);
     expect(layoutScore([...x, frame, arrow('1', 'a', 'b')])).toBeLessThan(
+      layoutScore([...x, arrow('1', 'a', 'b')]),
+    );
+  });
+
+  it('lets a line between members of two groups pass through a third', () => {
+    const frame = (id: string, fx: number, fy: number, size = 60) =>
+      ({ id, type: 'shape', shape: 'frame', x: fx, y: fy, width: size, height: size }) as Element;
+    // a and b each in a group of their own, f between them.
+    const grouped = [
+      ...x,
+      frame('f', 80, 80),
+      frame('ga', -10, -10, 40),
+      frame('gb', 190, 190, 40),
+    ];
+    expect(framePassings([...grouped, arrow('1', 'a', 'b')])).toBe(0);
+    // Only one end grouped: f is still in the way.
+    expect(
+      framePassings([...x, frame('f', 80, 80), frame('ga', -10, -10, 40), arrow('1', 'a', 'b')]),
+    ).toBe(1);
+  });
+
+  it('counts a line through a node at neither of its ends, but not through a group', () => {
+    const between = sq('m', 100, 100);
+    expect(boxPassings([...x, between, arrow('1', 'a', 'b')])).toBe(1);
+    expect(boxPassings([...x, arrow('1', 'a', 'b')])).toBe(0);
+    const frame = {
+      id: 'f',
+      type: 'shape',
+      shape: 'frame',
+      x: 80,
+      y: 80,
+      width: 60,
+      height: 60,
+    } as Element;
+    expect(boxPassings([...x, frame, arrow('1', 'a', 'b')])).toBe(0);
+    expect(layoutScore([...x, between, arrow('1', 'a', 'b')])).toBeLessThan(
       layoutScore([...x, arrow('1', 'a', 'b')]),
     );
   });
