@@ -12,7 +12,7 @@ describe('the Pages tour’s seen kinds', () => {
 
   it('owes nothing once every kind is answered', () => {
     let prefs = {};
-    for (const kind of ['wireframe', 'logo', 'photo'] as const)
+    for (const kind of ['wireframe', 'logo', 'photo', 'model'] as const)
       prefs = markPagesKindSeen(prefs, kind);
     expect(PAGES_TOUR_KINDS.every((k) => pagesKindSeen(prefs, k))).toBe(true);
   });
@@ -21,10 +21,11 @@ describe('the Pages tour’s seen kinds', () => {
     expect(pagesKindSeen({ pagesTourSeen: true }, 'logo')).toBe(false);
   });
 
-  it('keeps every kind seen for someone who had Power user mode on, as their blob is read', () => {
+  it('keeps every kind then toured seen for someone who had Power user mode on, as their blob is read', () => {
     // docs/specs/007-editor/power-user-mode.md "What happens to stored preferences".
     const prefs = upgradeLegacyPreferences({ powerUserMode: true, pagesTourSeen: true });
-    expect(PAGES_TOUR_KINDS.every((k) => pagesKindSeen(prefs, k))).toBe(true);
+    // Every kind the tour had then; a 3D model page came after, so its tour is still offered.
+    expect(PAGES_TOUR_KINDS.filter((k) => !pagesKindSeen(prefs, k))).toEqual(['model']);
   });
 
   it('never lists a kind twice', () => {
