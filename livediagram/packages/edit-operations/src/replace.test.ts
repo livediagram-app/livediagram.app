@@ -316,7 +316,7 @@ describe('applyReplace refusals', () => {
 // A replace drawn other than as asked says so (docs/specs/024-agents/agent-changesets.md "A replace says what it
 // drew"): seven services that cross at least three times as many lines drawn down as across (graph-turn.ts).
 describe('applyReplace: a graph drawn the other way', () => {
-  const pairs = '0>1 1>2 2>3 2>4 4>5 2>6 6>5 1>6 3>5 4>3 3>2 1>2 6>2'.split(' ');
+  const pairs = '0>1 1>2 4>0 0>6 0>2 0>6 6>3 2>6 2>4 1>2 0>5 3>6 2>1'.split(' ');
   const turning = {
     direction: 'down' as const,
     nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
@@ -331,7 +331,9 @@ describe('applyReplace: a graph drawn the other way', () => {
     expect(applied(applyReplace(null, { graph: turning }, options)).notes).toEqual([
       expect.stringMatching(note),
     ]);
-    const mermaid = `graph TD\n${pairs.map((p) => p.replace(/(\d)>(\d)/, '  n$1[Service $1] --> n$2[Service $2]')).join('\n')}`;
+    // Its nodes declared first, in the graph's order (a node is laid out in the order it first appears).
+    const declared = turning.nodes.map((n) => `  ${n.id}[${n.label}]`).join('\n');
+    const mermaid = `graph TD\n${declared}\n${pairs.map((p) => p.replace(/(\d)>(\d)/, '  n$1[Service $1] --> n$2[Service $2]')).join('\n')}`;
     expect(applied(applyReplace(checkoutFlow(), { mermaid }, options)).notes).toEqual([
       expect.stringMatching(note),
     ]);

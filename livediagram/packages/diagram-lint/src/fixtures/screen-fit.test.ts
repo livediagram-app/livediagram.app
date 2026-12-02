@@ -67,6 +67,7 @@ describe('screen fit', () => {
     ).toEqual(
       [
         'aws-run',
+        'aws-vpc-run',
         'cicd-pipeline',
         'claim-lanes-run',
         'food-delivery-flat',
@@ -75,6 +76,7 @@ describe('screen fit', () => {
         'game-backend-run',
         'grouped-pipeline',
         'home-network-run',
+        'login-loop-run',
         'login-run',
         'make-tea',
         'matching-run',
@@ -84,6 +86,8 @@ describe('screen fit', () => {
         'onboarding-run',
         'online-shop',
         'order-states',
+        'ride-down-run',
+        'ride-overview-run',
         'ride-sharing-run',
         'ride-sharing',
         'ride-states-run',
@@ -191,8 +195,11 @@ describe('screen fit', () => {
     expect(zoom).toBeGreaterThanOrEqual(0.55);
   });
 
+  // Run 13's fixes (2026-12-02): a line with both ends across the flow bends square instead of drawing a diagonal that
+  // crossed nothing, and a labelled line's gap opens to its plate. food-delivery's 2-crossing tiers then crossed 3
+  // and lost to the 0-crossing ones: 2 crossings at 63% to 0 at 55%.
   it.each([
-    ['food-delivery', 3, 0.6],
+    ['food-delivery', 0, 0.54],
     ['ride-sharing', 10, 0.45],
   ] as const)('draws %s with at most %i crossings, opening at %d or more', (name, cap, least) => {
     const { zoom, crossings } = measure(name);
@@ -229,7 +236,8 @@ describe('screen fit', () => {
 
   it.each([
     ['food-delivery-run', 12, 0.5],
-    ['ride-sharing-run', 4, 0.5],
+    // Its gaps opened for "ETAs" and "training", a 0-crossing tiers option drew and won: 3 crossings at 54% to 0 at 46%.
+    ['ride-sharing-run', 0, 0.45],
     ['onboarding-run', 3, 0.5],
     ['login-run', 0, 0.45],
     // The groups Inputs, Matching Service and Outputs stacked into rows, the long Matching chain folded inside its
@@ -244,6 +252,14 @@ describe('screen fit', () => {
     ['game-backend-run', 0, 0.55],
     ['ride-states-run', 3, 0.5],
     ['food-delivery-flat', 6, 0.55],
+    // Round 5 (2026-12-02). b16's ride states drawn down as one column of 15 at 42%: every gap it could fold at is
+    // crossed by four lines or more, so it folds only as drawn (graph-fold-guard.ts), its crossings clear of every box
+    // and label, lines sharing a trunk crossing once (3; the lint counts 5), at 67%. Run 02's login flow, its
+    // "Attempts reached 5?" pulled across the rank and looping over the top: a side step now travels with the node
+    // that sends it out (element-model auto-layout.ts), 0 at 50%. Run 13's AWS VPC held at 1 crossing and 59%.
+    ['ride-down-run', 5, 0.65],
+    ['login-loop-run', 0, 0.49],
+    ['aws-vpc-run', 1, 0.58],
   ] as const)(
     'draws the real run %s with at most %i crossings, opening at %d or more',
     (name, cap, least) => {
@@ -268,5 +284,22 @@ describe('screen fit', () => {
     const kept = lintGraph(graph, { log: () => {}, keepDirection: true }).report;
     expect(kept.measures.crossings).toBe(3);
     expect(graphTurnedTo(graph)).toBeUndefined();
+  });
+
+  it('keeps run 19’s ML frame apart from its Core Services frame, not under it', () => {
+    // Run 19's ride-sharing overview split its seven Core Services over two rows with ML in the second, ML's frame
+    // inside Core Services' and lines threading through both (11 crossings at 53%); ML now takes a row of its own
+    // (graph-tiers-order.ts): 10 crossings at 49%, 11 once lines bend square (run 13's fix).
+    const frames = laid('ride-overview-run').filter(
+      (b) => b.type === 'shape' && b.shape === 'frame',
+    );
+    const overlap = (a: BoxedElement, b: BoxedElement) =>
+      a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    expect(frames).toHaveLength(8); // the seven groups and the key
+    for (const [i, a] of frames.entries())
+      for (const b of frames.slice(i + 1)) expect(overlap(a, b)).toBe(false);
+    const { zoom, crossings } = measure('ride-overview-run');
+    expect(crossings).toBeLessThanOrEqual(11);
+    expect(zoom).toBeGreaterThanOrEqual(0.48);
   });
 });

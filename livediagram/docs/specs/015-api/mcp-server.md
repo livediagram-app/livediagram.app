@@ -351,7 +351,8 @@ in this call`); an arrow to nowhere is never stored.
 
 **Values checked.** A whole element the model sends (on `create_document`, `add_tab`, `replace` and an ops `add`)
 is checked as an edit operation's `set` checks a field: a field its type does not have is refused with the fields
-like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), a value off a closed vocabulary
+like it (`"icon" is not a field of a shape; fields like it: iconId, iconPosition`), or, for a graph node's own field
+(`tone`, `role`), where that word belongs and what an element uses instead, a value off a closed vocabulary
 (`textSize` `sm`, `md`, `lg`, `scale` or a pixel number; the alignments, arrow styles, ends and heads, border styles
 and radii, and the diagram-building kinds' looks, media, attach points, boundary styles and pyramid variants: the
 same list edit operations check, [Edit operations](../024-agents/edit-operations.md)) is refused naming the values,
@@ -556,6 +557,22 @@ label or text size grows it down to its wrapped lines too, its band or frame and
 and a note added with no text size wears its neighbours'. The lint's `label-overflow` names any word, heading or
 card title or description still cut.
 
+**Labels stay off boxes.** An edge label set on a line running straight across the gap between two boxes side by
+side needs that gap as wide as its plate, and one down between two stacked boxes needs it as deep as the plate
+(run 13's "sync replication" sat squeezed between the two RDS boxes): a narrower one opens to fit, everything past it
+moving on by what it lacks and a frame or boundary spanning it growing by as much, so no other gap changes (`openLabelGaps`,
+graph-label-gaps.ts). Run 18's "Makes API calls to · JSON/HTTPS" sat across Mobile App's description.
+
+**An entity holds its rows.** An entity (a table, a UML class) an agent places is as tall as its rows: written taller,
+it comes down to them; shorter, it grows to them, what is below making room (label-fit.ts). Eight rows in a 320 tall
+class drew it half empty (run b06).
+
+**Overlapping circles are see-through.** Two circles that cross, each partly over the other, are a Venn's sets: a new
+one an agent places with no `opacity` of its own takes the Venn template's **0.45**, so every overlap shows; one
+inside another, or only grazing it, keeps its fill (`seeThroughOverlaps`, see-through-overlaps.ts). Opaque fills hid
+all but the top circle's overlaps (run b02). Applies to `create_document` elements, a `replace` and a changeset's
+added elements; a circle the tab had keeps its look.
+
 **An actor's name sits under its figure.** A node shaped `actor` writes its name in the band under the stick
 figure's feet (`textAlignY: bottom`, as the palette's actor), and a line leaving it downward starts below the name,
 not at the feet through it ([Canvas](../008-canvas/canvas-and-palette.md) "User"). Centred, "Users" was written
@@ -621,7 +638,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   the spine (the one labelled yes / ok / true / pass, else the one leading furthest) and lays each other exit whose
   target nothing else enters on the decision's own rank, beside it, as the template's "No → Show card error" does.
   An exit back to a step the flow reaches before the decision (a retry to the start, entered by nothing else) is a
-  loop, never a side step: laid level, it was drawn straight over the line into the decision.
+  loop, never a side step: laid level, it was drawn straight over the line into the decision. While the
+  crossings are reduced, a side step travels with the decision that sends it out (and its own side steps with it),
+  ordered by the lines of all of them: reduced apart, a step a side step leads to was ordered against where the side
+  step had been, and its line crossed the rank to reach it (run 02's "Attempts reached 5?" looping over the top).
 - **Loops go round the outside.** An edge back to an earlier rank (a retry, a loop) leaves its source by the side
   away from the spine, runs outside every box between, and enters its target from that side: an elbow that never
   crosses the spine. Several loops take separate tracks. On a drawing of up to 120 boxes a loop or a detour is first
@@ -722,6 +742,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   before, every parent centred beside its own children, its angled lines bending across rather than down, and no
   leaves stacked (across the page a family is already a column). The other styles have a shape of their own (a
   ring, lanes left to right, a radial map, a board, lifelines) and take no direction.
+- **A small flow is also ordered without its lines back.** A flow without groups of up to 32 nodes whose lines
+  include some back to an earlier step is also placed from its forward lines alone, its boxes moved to those places
+  with every line kept, and drawn: a loop no longer drags a step out of line with the one it follows (the
+  matching-service fixture, 87% to 92%). The choice above keeps whichever draws better.
 - **A direction given can turn when the other is clearly cleaner.** A `flow` of up to 12 nodes that names its
   `direction` (not a flowchart, not a C4 level, and never the editor's Mermaid import, where what a person pasted is
   theirs) whose drawing crosses 3 or more lines is also drawn the other way; when
@@ -752,7 +776,11 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   group reads in its own order, left to right then the next row: only members that shared a rank before the fold (a
   side step with its step) are re-sorted by their outside links, and a rank of outside nodes each sitting by a member
   takes those members' order. A side step a fold has parted from its decision, its line now
-  running through the boxes between, goes round them as a loop does.
+  running through the boxes between, goes round them as a loop does. A small flow without groups (up to 32 nodes)
+  is also folded with each line crossing a break costing only 5%, drawn when it opens at least 1.4 times larger than
+  unfolded, and kept only where none of its lines cross over a box or a line label and they cross in at most six
+  places, lines sharing one trunk crossing once there; it is then judged by that count (graph-fold-guard.ts). b16's
+  ride states, one column of 15 down at 42%, fold so to 67% with 3 such crossings.
   Lanes wrap the same
   way, when that fits at least 10% larger (judged once each band's empty lanes are left out): the time axis folds into bands one under another, each band carrying the lanes again
   that have a step in it (an empty lane left out, the lanes below moving up; their copies' ids `<group>-2`,
@@ -766,7 +794,8 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   an `actor`, or an app or client nothing enters, a client; a gateway, load balancer or proxy a gateway) is also laid
   out in tiers, down the page: clients at the top, then gateways, then the services side by side (a second row past
   eight; six or more on a graph of up to 32 nodes are also tried in two even rows, their stores after both when the
-  services share a group, and, ungrouped, in two rows by who calls them: the services the rows above call first,
+  services share a group, any other group sharing a row with a group split over both taking a row of its own after
+  them, so its frame never stands inside the split group's, and, ungrouped, in two rows by who calls them: the services the rows above call first,
   then the services that only hear from them, the arrangement search's tries shared between the ways), each
   service's own data stores directly beneath it (a row of stores ordered by where their owners stand, packed again
   under them once they stand), and the shared queues and outside systems below, each near the services it serves

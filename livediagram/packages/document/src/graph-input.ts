@@ -19,6 +19,7 @@ import {
 import { sweepEdgelessNodes } from './auto-layout-clusters';
 import { GROUP_NEST_MAX, layoutNestedGraph } from './auto-layout-cluster-nesting';
 import { headingsWhole } from './label-fit';
+import { openLabelGaps } from './graph-label-gaps';
 import { groupNestingError } from './graph-group-nesting';
 import { withOrthogonalBends } from '@liveworkspace/element-model/arrow-orthogonal';
 import { withoutNotches } from './graph-notches';
@@ -49,8 +50,15 @@ import { ROUTER_BUDGET } from './orthogonal-router';
 import { loopSelfEdges } from './graph-self-loops';
 import { partParallelRuns } from './graph-parallel-runs';
 import { tierOptions } from './graph-tiers';
-import { drawnCrossings, drawnScore, layoutScore, straightCrossings } from './graph-crossings';
-import { elementsFit, routeFoldReturns, wrapToScreen, type FoldReturn } from './graph-wrap';
+import { layoutScore, straightCrossings } from './graph-crossings';
+import {
+  elementsFit,
+  routeFoldReturns,
+  samePlaces,
+  WRAP_DRAWN_CROSS_COST,
+  wrapToScreen,
+  type FoldReturn,
+} from './graph-wrap';
 import { withHeaderAndKey, type GraphKey } from './graph-header';
 import { layoutLanes } from './graph-lanes';
 import { wrapLanes } from './graph-lanes-wrap';
@@ -72,11 +80,15 @@ import {
 import { layoutSequence } from './sequence-layout';
 import { graphTooLargeError } from './graph-limits';
 import { turnedLayout } from './graph-turn';
+import { unloopedFlow } from './graph-back-edges';
+import { FOLD_MIN_GAIN } from './graph-fold-guard';
+import { chooseDrawn, type Candidate } from './graph-choice';
 import { endStatesOf, onOuterRow } from './graph-sink';
 import { isBoxed, type BoxedElement, type Element } from './index';
 
 // Labels are capped in graph-label-cap.ts; both kept exported from here for every importer.
 export { capLabel, GRAPH_LABEL_MAX } from './graph-label-cap';
+export { samePlaces } from './graph-wrap';
 import { capLabel, GRAPH_LABEL_MAX } from './graph-label-cap';
 
 // A node may name its group itself (`group`), as well as or instead of being
@@ -116,10 +128,6 @@ import { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
 // Auto direction lays a graph out both ways up to this size (two layouts' cost) and keeps the one that, folded,
 // fits the screen larger (graph-wrap.ts); past it, down.
 const AUTO_DIRECTION_MAX_NODES = 150;
-// How much a tiered system diagram is preferred over a flow whose lines cross as often or more.
-const TIERS_PREFERENCE = 1.25;
-// How near the best straight-line score a candidate layout must come to be drawn and compared.
-const DRAW_NEAR = 0.75;
 // How many tier arrangements are drawn to compare (more for a small system: arrangements counting alike straight
 // draw with far more or fewer crossings), and how many more straight crossings than the flow's they may have.
 const TIERS_DRAWN = 2;
@@ -281,8 +289,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
     const ids = replayIds();
     return ids ? { makeEdgeId: ids } : {};
   };
-  const flowLayout = (dir: LayoutDirection, wrapGroups = false) =>
-    layoutNestedGraph(graph, {
+  const flowLayout = (dir: LayoutDirection, wrapGroups = false, edges = graph.edges) =>
+    layoutNestedGraph(edges === graph.edges ? graph : { ...graph, edges }, {
       direction: dir,
       look,
       flatEdges: flat,
@@ -300,13 +308,14 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
   let flowDir: LayoutDirection = direction ?? 'TB';
   // A flow without groups runs its main path down one line, side steps beside it, then folds to fit the screen
   // (graph-wrap.ts); with groups, it folds between them, each group whole.
-  const shapedFlow = (dir: LayoutDirection): { elements: Element[]; returns: FoldReturn[] } =>
+  const placedFlow = (dir: LayoutDirection): Element[] =>
     g.groups?.length
-      ? wrapToScreen(flowLayout(dir), dir)
-      : wrapToScreen(straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir), dir);
+      ? flowLayout(dir)
+      : straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir);
   // Tones, line style and the angled routing: what every layout goes through once placed.
   const finish = (placed: Element[], folds: FoldReturn[], dir: LayoutDirection): Element[] => {
-    let laid = withTones(placed, g.nodes, g.edges);
+    // A label between two level boxes gets the gap it needs (graph-label-gaps.ts).
+    let laid = withTones(openLabelGaps(placed), g.nodes, g.edges);
     // A tree shows belonging, not flow: its lines carry no heads, as the org-chart template's do, unless an edge asks.
     if (style === 'tree') {
       const asked = new Set(g.edges.filter((e) => e.ends).map((e) => `${e.from}->${e.to}`));
@@ -377,17 +386,25 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
         ? [flowDir]
         : ['TB', 'LR'];
     const ends = !g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES ? endStatesOf(g) : [];
-    const candidates: {
-      elements: Element[];
-      returns: FoldReturn[];
-      dir: LayoutDirection;
-      tiers?: boolean;
-      // An end state moved to the outer row (graph-sink.ts): kept only where it crosses fewer lines.
-      sink?: boolean;
-    }[] = [];
+    const candidates: Candidate[] = [];
     for (const dir of dirs) {
-      const plain = shapedFlow(dir);
+      const placed = placedFlow(dir);
+      const plain = wrapToScreen(placed, dir);
       candidates.push({ ...plain, dir });
+      // A small flow without groups is also folded where its lines crossing a fold kept it whole, judged as drawn if it
+      // opens large enough (graph-fold-guard.ts); and ordered without its lines back (graph-back-edges.ts).
+      if (!g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
+        const folded = wrapToScreen(placed, dir, { crossCost: WRAP_DRAWN_CROSS_COST });
+        const plainFit = elementsFit(withHeaderAndKey(plain.elements, header));
+        if (elementsFit(withHeaderAndKey(folded.elements, header)) >= plainFit * FOLD_MIN_GAIN)
+          candidates.push({ ...folded, dir, fold: { plainFit } });
+        const unlooped = unloopedFlow(placed, g.edges, dir, (forward) =>
+          straightenSpine(flowLayout(dir, false, forward), g.nodes, forward, flat, dir),
+        );
+        const moved = unlooped && wrapToScreen(unlooped, dir);
+        if (moved && !samePlaces(moved.elements, plain.elements))
+          candidates.push({ ...moved, dir });
+      }
       // A small grouped flow is also drawn with each group's own long chain folded inside its frame, unless no
       // group folds (the same drawing, not worth routing twice).
       if (g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
@@ -400,8 +417,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       const dir = candidates.reduce((a, b) =>
         layoutScore(b.elements) > layoutScore(a.elements) ? b : a,
       ).dir;
-      const spine = straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir);
-      candidates.push({ ...wrapToScreen(onOuterRow(spine, ends, dir), dir), dir, sink: true });
+      const outer = onOuterRow(placedFlow(dir), ends, dir);
+      candidates.push({ ...wrapToScreen(outer, dir), dir, sink: true });
     }
     // Tiers run down the page unless the caller turned the flow across.
     if (!footHeadings && !isFlowchart(g.nodes)) {
@@ -418,57 +435,13 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       for (const tiers of tangled ? sifted.slice(0, 1) : sifted)
         candidates.push({ elements: headingsWhole(tiers), returns: [], dir: flowDir, tiers: true });
     }
-    // Each finished, so the choice sees the lines as they are drawn: the one that opens largest with its heading and
-    // key, as legible as it reads at that zoom and less what its crossing lines cost (drawnScore), is kept. Tiers draw a system as architects do, so they are
-    // preferred (TIERS_PREFERENCE) wherever their lines cross no more than the flow's.
-    // Only the flows whose straight-line score (layoutScore) comes near the best flow's are drawn: routing is most of
-    // the cost, and one far behind before routing does not catch up. The tiers, already sifted above, always are.
-    const pre = candidates.map((c) => layoutScore(c.elements));
-    const top = Math.max(...pre.filter((_, i) => !candidates[i]!.tiers && !candidates[i]!.sink));
-    // With tiers to compare, only the best flow is drawn beside them: drawing is most of the cost.
-    const hasTiers = candidates.some((c) => c.tiers);
-    const draw = (c: (typeof candidates)[number]) => {
-      const els = finish(c.elements, c.returns, c.dir);
-      const crossings = candidates.length > 1 ? drawnCrossings(els) : 0;
-      return { els, crossings, dir: c.dir, tiers: c.tiers, sink: c.sink };
-    };
-    const kept = candidates.filter(
-      (c, i) => c.tiers || pre[i]! >= top * (hasTiers ? 1 : DRAW_NEAR),
+    // Each drawn and the best kept (graph-choice.ts).
+    const chosen = chooseDrawn(
+      candidates,
+      (c) => finish(c.elements, c.returns, c.dir),
+      (els) => elementsFit(withHeaderAndKey(els, header)),
     );
-    // The flows first (the tiers are judged against their crossings), then each tiers option in turn.
-    // An end state on the outer row is drawn only when the flows as placed cross at all: it can win only by crossing
-    // fewer (it comes last among the flows, as among the candidates).
-    const flows = kept.filter((c) => !c.tiers && !c.sink).map(draw);
-    const fewestAsPlaced = Math.min(...flows.map((d) => d.crossings));
-    if (fewestAsPlaced > 0) flows.push(...kept.filter((c) => c.sink).map(draw));
-    const fewest = Math.min(...flows.map((d) => d.crossings));
-    let best: Element[] | null = null;
-    let bestScore = -1;
-    // Among equal scores the earlier candidate wins, as in drawing order.
-    let bestAt = -1;
-    const beats = (s: number, at: number) => s > bestScore || (s === bestScore && at < bestAt);
-    const judge = (d: ReturnType<typeof draw>, at: number) => {
-      if (d.sink && d.crossings >= fewestAsPlaced) return;
-      const s =
-        drawnScore(elementsFit(withHeaderAndKey(d.els, header)), d.crossings) *
-        (d.tiers && d.crossings <= fewest ? TIERS_PREFERENCE : 1);
-      if (beats(s, at)) [best, bestScore, bestAt, flowDir] = [d.els, s, at, d.dir];
-    };
-    flows.forEach((d, i) => judge(d, i));
-    // Each tiers option by the best it could score (with no crossing: drawing moves no box, so its fit is known
-    // before), most promising first; one that could not beat the best drawn so far is not drawn, routing being most
-    // of the cost.
-    const options = kept
-      .map((c, at) => ({ c, at }))
-      .filter(({ c }) => c.tiers)
-      .map((o) => ({
-        ...o,
-        ceiling:
-          drawnScore(elementsFit(withHeaderAndKey(o.c.elements, header)), 0) * TIERS_PREFERENCE,
-      }))
-      .sort((p, q) => q.ceiling - p.ceiling || p.at - q.at);
-    for (const { c, at, ceiling } of options) if (beats(ceiling, at)) judge(draw(c), at);
-    laid = best!;
+    [laid, flowDir] = [chosen.els, chosen.dir];
     finished = true;
   } else
     laid = sweepEdgelessNodes(
@@ -766,23 +739,4 @@ export function resolveGraphInput(args: { graph?: GraphInput; mermaid?: string }
             ? `Could not read the Mermaid: ${MERMAID_AGENT_UNSUPPORTED_ERROR}${instead(args.mermaid)}`
             : `Could not read the Mermaid: ${parsed.error}`,
       };
-}
-
-/** Whether two layouts put every box in the same place. */
-export function samePlaces(a: readonly Element[], b: readonly Element[]): boolean {
-  const at = new Map(a.filter(isBoxed).map((x) => [x.id, x] as const));
-  const bs = b.filter(isBoxed);
-  return (
-    bs.length === at.size &&
-    bs.every((y) => {
-      const x = at.get(y.id);
-      return (
-        x !== undefined &&
-        x.x === y.x &&
-        x.y === y.y &&
-        x.width === y.width &&
-        x.height === y.height
-      );
-    })
-  );
 }

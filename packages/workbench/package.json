@@ -1061,7 +1061,8 @@
     "./components/canvas/SidebarResizeHandle": "./src/components/canvas/SidebarResizeHandle.tsx",
     "./hooks/ui/useSidebarWidth": "./src/hooks/ui/useSidebarWidth.ts",
     "./hooks/ui/useContentsSidebarWidth": "./src/hooks/ui/useContentsSidebarWidth.ts",
-    "./lib/sidebar-width": "./src/lib/sidebar-width.ts"
+    "./lib/sidebar-width": "./src/lib/sidebar-width.ts",
+    "./lib/label-plates": "./src/lib/label-plates.ts"
   },
   "scripts": {
     "lint": "oxlint",

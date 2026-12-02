@@ -2,13 +2,21 @@
 // "Finalise", EO58): an element this changeset added or whose label or text size it wrote is grown to hold its
 // longest word and its wrapped lines, and what stood past it moves on to keep its gap, a band or frame behind it
 // growing with it. A raw `add` keeps the size it names, so a note added at its neighbours' size with a longer text
-// was cut at its foot ("support chat" lost below a Touchpoints note).
+// was cut at its foot ("support chat" lost below a Touchpoints note). A created circle crossing another is made
+// see-through (document see-through-overlaps.ts).
 
-import { widenToLabels, type ElementId } from '@livediagram/document';
+import { seeThroughOverlaps, widenToLabels, type ElementId } from '@livediagram/document';
 import { currentElements, replaceElement, touch, type EditState } from './state';
 
 // The fields whose change can leave a box's text past its room.
-const TEXT_FIELDS: ReadonlySet<string> = new Set(['label', 'text', 'textSize', 'iconId', 'shape']);
+const TEXT_FIELDS: ReadonlySet<string> = new Set([
+  'label',
+  'text',
+  'textSize',
+  'iconId',
+  'shape',
+  'entityFields',
+]);
 
 function fitted(state: EditState): Set<ElementId> {
   const ids = new Set<ElementId>(state.created);
@@ -22,7 +30,8 @@ export function fitLabels(state: EditState): void {
   if (fit.size === 0) return;
   const elements = currentElements(state);
   const kept = new Set(elements.filter((el) => !fit.has(el.id)).map((el) => el.id));
-  const out = widenToLabels(elements, kept);
+  // A created circle crossing another is drawn see-through, as a Venn's sets are (run b02).
+  const out = seeThroughOverlaps(widenToLabels(elements, kept), new Set(state.created));
   for (const [i, el] of out.entries()) {
     const was = elements[i]!;
     if (el === was) continue;

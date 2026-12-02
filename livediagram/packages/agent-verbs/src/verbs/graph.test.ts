@@ -61,7 +61,7 @@ describe('graphLint', () => {
     const turning = JSON.stringify({
       direction: 'down',
       nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
-      edges: '0>1 1>2 2>3 2>4 4>5 2>6 6>5 1>6 3>5 4>3 3>2 1>2 6>2'.split(' ').map((pair) => {
+      edges: '0>1 1>2 4>0 0>6 0>2 0>6 6>3 2>6 2>4 1>2 0>5 3>6 2>1'.split(' ').map((pair) => {
         const [from, to] = pair.split('>');
         return { from: `n${from}`, to: `n${to}` };
       }),
@@ -70,7 +70,7 @@ describe('graphLint', () => {
     expect(note).toMatch(
       /^Note: drawn right, not down as asked: down crossed \d+ lines, right crosses \d+\.$/,
     );
-    expect(summary).toMatch(/^\d+ crossings · /);
+    expect(summary).toMatch(/^\d+ crossings? · /);
   });
 
   it('compares layout variants, and refuses a dimension it does not know', () => {

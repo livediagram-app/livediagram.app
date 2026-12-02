@@ -92,6 +92,32 @@ describe('splitWideRows by callers', () => {
     splitWideRows(rows, rowKey, owners, 3, grouped, new Set(['s1']));
     expect(rows.map((r) => r.ids)).toEqual([svc.slice(0, 3), svc.slice(3), ['d1', 'd4']]);
   });
+
+  it('gives a group sharing a row with a split group a row of its own, after the rest', () => {
+    // Run 19: Core Services over two rows, ML in the second, its frame then inside theirs.
+    const rows: Row[] = [{ ids: [...svc] }, { ids: ['d1', 'd4'] }];
+    const grouped = new Map<string, string>([
+      ...svc.slice(0, 5).map((s) => [s, 'core'] as const),
+      ['s5', 'ml/inner'],
+    ]);
+    splitWideRows(rows, rowKey, owners, 3, grouped);
+    expect(rows.map((r) => r.ids)).toEqual([
+      ['s0', 's1', 's2'],
+      ['s3', 's4'],
+      ['s5'],
+      ['d1', 'd4'],
+    ]);
+  });
+
+  it('leaves the rows as split where no group spans two', () => {
+    const rows: Row[] = [{ ids: [...svc] }];
+    const grouped = new Map<string, string>([
+      ...svc.slice(0, 3).map((s) => [s, 'a'] as const),
+      ...svc.slice(3).map((s) => [s, 'b'] as const),
+    ]);
+    splitWideRows(rows, rowKey, owners, 3, grouped);
+    expect(rows.map((r) => r.ids)).toEqual([svc.slice(0, 3), svc.slice(3)]);
+  });
 });
 
 describe('a band of queues', () => {
