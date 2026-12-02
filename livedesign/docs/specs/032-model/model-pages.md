@@ -378,6 +378,11 @@ at <x>,<y>,<z> · turn <x>,<y>,<z> · <colour> | hole · group <id>` (absent fie
   it back unchanged, and a `mesh` the page does not already hold is refused (`invalid_value`): imports come from the
   editor. Every other agent write keeps the tab's models as they are.
 
+## Model AI
+
+**Ask AI**, right after Undo and Redo in a model tab's bottom-right cluster, answers questions about the model and,
+for an Editor, builds or changes it from the person's words as one edit Undo takes back: [Model AI](model-ai.md).
+
 ## The tour
 
 The Pages tour has a **model** track ([Pages tour](../007-editor/pages-tour.md)): offered the first time a model page
