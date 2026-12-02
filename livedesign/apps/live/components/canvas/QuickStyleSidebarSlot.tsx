@@ -3,9 +3,15 @@
 // The Quick Style sidebar's place on a desktop (docs/specs/008-canvas/quick-style-panel.md "Where it sits"): a band down
 // the canvas's left, below the Toolbar strip, beside a docked Contents (or 12 px in from the edge), and clear of the
 // bottom controls and a bottom-left panel. It holds nothing and takes no presses until the sidebar portals in, so it
-// costs nothing while nothing is styled; it never moves the canvas.
+// costs nothing while nothing is styled. While the person's Quick Style can show (useQuickStyleLane) it is the lane
+// every frame of the view leaves clear (lib/side-chrome-insets.ts), sidebar or not, so the sidebar never covers the
+// page at rest and never moves it.
 import { useLayoutEffect, useState } from 'react';
-import { clearQuickStyleSidebarSlot, setQuickStyleSidebarSlot } from '@/lib/quick-style-bar-slots';
+import {
+  clearQuickStyleSidebarSlot,
+  setQuickStyleSidebarSlot,
+  useQuickStyleLane,
+} from '@/lib/quick-style-bar-slots';
 import {
   QUICK_STYLE_SIDEBAR_EDGE,
   QUICK_STYLE_SIDEBAR_FEET,
@@ -28,6 +34,7 @@ export function QuickStyleSidebarSlot({
 }) {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const [bottom, setBottom] = useState(QUICK_STYLE_SIDEBAR_EDGE);
+  const lane = useQuickStyleLane();
   useLayoutEffect(() => {
     if (!el) return;
     setQuickStyleSidebarSlot(el);
@@ -53,7 +60,8 @@ export function QuickStyleSidebarSlot({
     <div
       ref={setEl}
       data-quick-style-sidebar-slot=""
-      style={{ left, top, bottom }}
+      data-quick-style-lane={lane ? '' : undefined}
+      style={{ left, top, bottom, width }}
       // No presses of its own: the sidebar inside takes them (`pointer-events-auto`).
       className="pointer-events-none absolute z-[var(--z-panel)] flex flex-col items-start"
     />

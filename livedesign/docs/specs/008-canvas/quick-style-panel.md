@@ -62,13 +62,18 @@ corner; past that its rows scroll inside it.
   Highlighter in hand, for the tool's next stroke) and goes when nothing styleable is selected. A
   selection moving from one styleable thing to another keeps it where it is, its rows changing in
   place.
-- **It never moves the canvas.** The sidebar lies over the canvas's left edge, the way Contents and the
-  corner panels do; it never reserves room, so a selection appearing or going never shifts the canvas
-  under the pointer. What frames the view leaves it clear: Zoom to Fit and a page framed on screen (a
-  press in Contents, a page's label) centre in what shows beside it, as they do beside Contents. The
-  view's own settle after a pan, zoom or press leaves it out, so the press that selects a shape never
-  slides the page away.
-- **Clear of the other chrome.** Below the Toolbar strip and the menu box, beside (never over) a
+- **It never moves the canvas, and never covers a page at rest.** The sidebar lies over the canvas's
+  left edge, the way Contents and the corner panels do; the canvas itself never shrinks for it. Its lane
+  (where it shows, down the canvas's whole height) is kept clear by everything that frames the view,
+  whether or not it shows now: Zoom to Fit, a page framed on screen (a press in Contents, a page's label,
+  landing) and the view's settle after a pan, zoom or press all centre in what shows beside the lane, as
+  they do beside Contents. So a selection appearing or going never moves the page, and on a narrow
+  desktop (1024 px) the page, its title bar and the selection's toolbar sit beside the sidebar, not under
+  it. The lane is kept while this person's Quick Style can show at all: not while it is off in Settings,
+  in zen, split view or an embed, or for a Viewer, a locked tab or Inspect, where the page frames as
+  before. Zoomed in past a page's fit, content can pass under it as it passes under Contents.
+- **Clear of the other chrome.** Below the Toolbar strip and the menu box, its top level with the title
+  bar of a page framed below the strip, beside (never over) a
   docked Contents, above the bottom controls and a bottom-left panel. A panel opened from the menu (the
   Explorer) or a tray from the strip lies over it while open.
 - **A tool in hand says so.** While the marker and highlighter rows style the tool in hand rather than

@@ -50,13 +50,13 @@ export function QuickStyleSidebar({
       className={QUICK_STYLE_SIDEBAR_CLASS}
     >
       <h2
-        className="shrink-0 select-none border-b border-slate-200 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:text-slate-200"
+        className="shrink-0 select-none border-b border-slate-200 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
         style={{ padding: `8px ${QUICK_STYLE_SIDEBAR_PADDING}px` }}
       >
         Quick Style
       </h2>
       <div
-        className="flex min-h-0 flex-col divide-y divide-slate-100 overflow-y-auto overscroll-contain dark:divide-slate-800"
+        className="flex min-h-0 flex-col divide-y divide-slate-100 overflow-y-auto overscroll-contain dark:divide-slate-700/70"
         style={{ paddingInline: QUICK_STYLE_SIDEBAR_PADDING - 1 }}
       >
         {sections.map((s) => (

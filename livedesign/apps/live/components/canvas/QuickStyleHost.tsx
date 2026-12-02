@@ -17,6 +17,7 @@ import {
   type Selection,
 } from '@liveworkspace/workbench/lib/selection-store';
 import { publishClearStyles } from '@liveworkspace/workbench/lib/clear-styles-store';
+import { setQuickStyleLane } from '@/lib/quick-style-bar-slots';
 
 // Shown once something is selected; its code is fetched once the editor is idle, or before a warm paint
 // (lib/editor-deferred-code.ts).
@@ -25,11 +26,14 @@ const selectionSetOf = (s: Selection) => selectionIds(s.selectedId, s.multiSelec
 
 export function QuickStyleHost({
   deps,
+  off = false,
   ...bar
-}: { deps: QuickStyleDeps } & Omit<
-  ComponentProps<typeof QuickStyleBarComponent>,
-  'quickStyle' | 'pageId'
->) {
+}: {
+  deps: QuickStyleDeps;
+  // Put away for the session's layout (off in Settings, zen, split view, an embed), unlike `hidden`, which is a moment
+  // (a menu open): only this gives up the sidebar's lane.
+  off?: boolean;
+} & Omit<ComponentProps<typeof QuickStyleBarComponent>, 'quickStyle' | 'pageId'>) {
   const ids = useSelectionOf(selectionSetOf, sameMembers);
   const quickStyle = useQuickStyle({ ...deps, selectionIds: ids });
   // The page it sits on: the one holding most of what it styles, or, for a tool in hand, the page you are on.
@@ -64,5 +68,13 @@ export function QuickStyleHost({
     });
     return () => publishClearStyles(null);
   }, [targetsKey]);
-  return <QuickStyleBar {...bar} quickStyle={quickStyle} pageId={pageId} />;
+  // The sidebar's lane, kept clear by every frame of the view while Quick Style can show here at all.
+  const lane = !off && !deps.editsBlocked;
+  useLayoutEffect(() => {
+    setQuickStyleLane(lane);
+    return () => setQuickStyleLane(false);
+  }, [lane]);
+  return (
+    <QuickStyleBar {...bar} hidden={off || bar.hidden} quickStyle={quickStyle} pageId={pageId} />
+  );
 }

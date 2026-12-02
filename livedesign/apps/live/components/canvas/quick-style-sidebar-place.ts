@@ -12,6 +12,10 @@ export const QUICK_STYLE_SIDEBAR_WIDTH =
 // Its inset from the canvas's left with no Contents docked, and from the canvas's foot with nothing there: the corner
 // panels' own resting inset.
 export const QUICK_STYLE_SIDEBAR_EDGE = 12;
+
+/** How far below the Toolbar strip's clearance the sidebar's top sits: level with the title bar of a page framed
+ *  below the strip (20 px under the strip, the clearance being 10). */
+export const QUICK_STYLE_SIDEBAR_TOP_DROP = 10;
 // The room kept above what stands at the canvas's foot.
 const FOOT_GAP = 12;
 

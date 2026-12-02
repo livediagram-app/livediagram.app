@@ -37,7 +37,11 @@ import {
   contentsSidebarClearancePx,
 } from '@liveworkspace/workbench/lib/contents-sidebar';
 import { QuickStyleSidebarSlot } from './QuickStyleSidebarSlot';
-import { QUICK_STYLE_SIDEBAR_WIDTH, quickStyleSidebarLeft } from './quick-style-sidebar-place';
+import {
+  QUICK_STYLE_SIDEBAR_TOP_DROP,
+  QUICK_STYLE_SIDEBAR_WIDTH,
+  quickStyleSidebarLeft,
+} from './quick-style-sidebar-place';
 import { useContentsSidebarWidth } from '@liveworkspace/workbench/hooks/ui/useContentsSidebarWidth';
 import { ContentsClusterSegment } from '@liveworkspace/workbench/components/canvas/ContentsClusterSegment';
 import { PhotoClusterSegment } from './PhotoClusterSegment';
@@ -414,7 +418,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
       {isMobile || chromeHidden ? null : (
         <QuickStyleSidebarSlot
           left={quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth)}
-          top={toolbarTopClearancePx(toolbarScale)}
+          top={toolbarTopClearancePx(toolbarScale) + QUICK_STYLE_SIDEBAR_TOP_DROP}
           width={QUICK_STYLE_SIDEBAR_WIDTH * panelScale}
           bottomLeftKey={dock.cornerStacks['bottom-left']
             .filter((id) => panelEls[id] != null)

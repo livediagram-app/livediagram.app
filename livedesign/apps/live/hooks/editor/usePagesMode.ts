@@ -117,9 +117,7 @@ export function usePagesMode(deps: {
     const canvas = deps.canvasMainRef.current;
     if (!canvas) return null;
     const inset = topStripInset(canvas, settling);
-    // The rest snap (`settling`) leaves the Quick Style sidebar out: it comes and goes with each selection, and the
-    // canvas never moves for it (docs/specs/008-canvas/quick-style-panel.md "It never moves the canvas").
-    const sides = { ...sideChromeInsets(canvas, !settling), bottom: bottomClusterInset(canvas) };
+    const sides = { ...sideChromeInsets(canvas), bottom: bottomClusterInset(canvas) };
     return { width: canvas.offsetWidth, height: canvas.offsetHeight, inset, sides };
   };
   const frameFor = (m: NonNullable<ReturnType<typeof measure>>, page?: LaidOutPage) => {

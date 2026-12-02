@@ -4,10 +4,11 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { contentsSidebarClearancePx } from '@liveworkspace/workbench/lib/contents-sidebar';
-import { useQuickStyleSidebarSlot } from '@/lib/quick-style-bar-slots';
+import { setQuickStyleLane, useQuickStyleSidebarSlot } from '@/lib/quick-style-bar-slots';
 import { QuickStyleSidebarSlot } from './QuickStyleSidebarSlot';
 import {
   QUICK_STYLE_SIDEBAR_EDGE,
+  QUICK_STYLE_SIDEBAR_TOP_DROP,
   QUICK_STYLE_SIDEBAR_WIDTH,
   quickStyleSidebarBottom,
   quickStyleSidebarFoot,
@@ -38,6 +39,8 @@ describe('quickStyleSidebarLeft', () => {
 
   it('is as wide as a colour row, its padding and border', () => {
     expect(QUICK_STYLE_SIDEBAR_WIDTH).toBe(266);
+    // Level with a framed page's title bar, 20 px under the strip.
+    expect(QUICK_STYLE_SIDEBAR_TOP_DROP).toBe(10);
   });
 });
 
@@ -106,6 +109,14 @@ describe('QuickStyleSidebarSlot', () => {
     expect(el.style.top).toBe('68px');
     expect(el.style.bottom).toBe('12px');
     expect(el.className).toContain('pointer-events-none');
+    expect(el.style.width).toBe('266px');
+    // The lane, only while this person's Quick Style can show.
+    expect(el.hasAttribute('data-quick-style-lane')).toBe(false);
+    act(() => setQuickStyleLane(true));
+    expect(el.hasAttribute('data-quick-style-lane')).toBe(true);
+    act(() => setQuickStyleLane(true));
+    act(() => setQuickStyleLane(false));
+    expect(el.hasAttribute('data-quick-style-lane')).toBe(false);
     // A Map docked in the bottom-left corner: measured again as the corner changes.
     const corner = document.createElement('div');
     corner.setAttribute('data-dock-corner', 'bottom-left');

@@ -35,6 +35,27 @@ export function clearQuickStyleBarSlot(pageId: string, el: HTMLElement): void {
   emit();
 }
 
+let lane = false;
+
+/** Whether this person's Quick Style can show on a desktop (on in Settings, not in zen, split view or an embed, the tab
+ *  theirs to style): while it can, every frame of the view leaves the sidebar's lane clear, whether or not it shows,
+ *  so it comes and goes without covering the page or moving it (docs/specs/008-canvas/quick-style-panel.md "It never
+ *  moves the canvas"). */
+export function setQuickStyleLane(on: boolean): void {
+  if (lane === on) return;
+  lane = on;
+  emit();
+}
+
+/** The lane's state, for the sidebar's place to mark itself as the lane. */
+export function useQuickStyleLane(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => lane,
+    () => false,
+  );
+}
+
 /** The desktop sidebar's place appearing. */
 export function setQuickStyleSidebarSlot(el: HTMLElement): void {
   if (sidebar === el) return;

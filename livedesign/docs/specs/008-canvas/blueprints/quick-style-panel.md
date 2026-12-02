@@ -293,18 +293,21 @@ Desktop: `CanvasChrome` draws `QuickStyleSidebarSlot` (not on a phone, not in ze
 before the dock layer, so a corner panel paints over it: `absolute`, `pointer-events-none`, `z-[var(--z-panel)]`,
 `flex flex-col items-start`; `left = quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth)`
 (`contentsSidebarClearancePx` beside a docked Contents, else `QUICK_STYLE_SIDEBAR_EDGE` 12), `top =
-toolbarTopClearancePx(toolbarScale)`, `bottom = quickStyleSidebarBottom(el, QUICK_STYLE_SIDEBAR_WIDTH · panelScale)`:
+toolbarTopClearancePx(toolbarScale) + QUICK_STYLE_SIDEBAR_TOP_DROP` (10: level with a framed page's title bar),
+`width = QUICK_STYLE_SIDEBAR_WIDTH · panelScale`, `bottom = quickStyleSidebarBottom(el, QUICK_STYLE_SIDEBAR_WIDTH · panelScale)`:
 `quickStyleSidebarFoot` over `[data-dock-corner="bottom-left"], [data-zoom-cluster]` in the chrome, each one under the
 sidebar's column giving `canvas.bottom - foot.top + 12`, else 12. Measured in a layout effect and again on a
 `ResizeObserver` of those feet, a window resize, and a change of the bottom-left stack (`bottomLeftKey`) or `left`. It
 registers its element with `setQuickStyleSidebarSlot` (cleared only by its own element); the bar reads it with
 `useQuickStyleSidebarSlot()` and portals `QuickStyleSidebar` into it. No place, no sidebar.
 
-Framing: `sideChromeInsets(canvas, quickStyle = true)` adds `[data-quick-style-sidebar]`'s resting rect, stretched to
-the canvas's full height (so a short sidebar still counts), beside Contents', for Zoom to Fit (`tabFitView`), a page
-framed (`usePagesMode.measure()`) and `fitPageInView`. The rest snap (`measure(true)`) passes `false`: the press that
-selects a shape ends a gesture, and its rest would otherwise glide the page from under the pointer as the sidebar
-appears.
+Lane: `QuickStyleHost` publishes `setQuickStyleLane(!off && !deps.editsBlocked)` in a layout effect (false on
+unmount); `off` is Settings off, zen, split view or an embed, kept apart from `hidden` (an element menu open), which
+hides the bar but keeps the lane. While the lane is on the slot carries `data-quick-style-lane`.
+`sideChromeInsets(canvas)` adds `[data-quick-style-lane]`'s left and right, stretched to the canvas's full height,
+beside Contents', for every frame: Zoom to Fit (`tabFitView`), a page framed (`usePagesMode.measure()`), the rest snap
+(`measure(true)`) and `fitPageInView`. One rule for all of them, so a Fit is never undone by the snap after it, and a
+selection coming or going changes no frame.
 
 Phone: the bar draws no sidebar. `CanvasPages` puts `QuickStyleBarSlot` (`{ el }`, a `display: contents` div, set in
 a layout effect and cleared only by its own element) in each editable page's title-bar row, where the sheets portal.
@@ -398,8 +401,8 @@ alignment", "Icon alignment". Option names: swatch names; "Thin", "Medium", "Thi
 
 ## Web Experience
 
-- CLS: the sidebar is absolutely placed over the canvas, outside every flow; nothing moves as it comes or goes, and
-  the rest snap leaves it out.
+- CLS: the sidebar is absolutely placed over the canvas, outside every flow; every frame already leaves its lane, so
+  nothing moves as it comes or goes.
 - INP: one commit per choice; `quickStyleView` is `O(selection)`, memoised on selection and elements.
 - LCP: nothing on the initial render path; the bar's code loads when idle and it mounts on selection.
 
@@ -498,6 +501,7 @@ QuickTextAlign | QuickIconAlign | QuickClearStyles`; `UI·Opened·QuickStyle<but
 | `FILL_WASH` light / dark         | 0.2 / 0.3                  | D38                                             | 0.1 to 0.4  |
 | `QUICK_STYLE_SIDEBAR_WIDTH`      | 266                        | Ten 24 px targets, padding and border           | 266 and up  |
 | `QUICK_STYLE_SIDEBAR_EDGE`       | 12                         | The corner panels' resting inset                | 8 to 16     |
+| `QUICK_STYLE_SIDEBAR_TOP_DROP`   | 10                         | Level with a framed page's title bar            | 0 to 20     |
 | `SWATCH_OVERRIDE_MAX_THEMES`     | 8                          | D45                                             | 1 to 20     |
 | `SWATCH_OVERRIDE_MAX_BYTES`      | 800                        | D45: 4 KB blob, recent exclusions up to ~2.4 KB | 300 to 1200 |
 | `SWATCH_OVERRIDE_MAX_THEME_ID`   | 64                         | A built-in id with room to spare                | 43 to 128   |
