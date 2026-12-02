@@ -189,8 +189,11 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   document (from Word or Google Docs) comes in through the tab's Import as an article of its own
   ([Word and PowerPoint import](../020-import-export/office-import.md)).
 - **Links**: ⌘K or the toolbar opens a small field under the selection (address, then Enter).
-  Hovering a link shows its address with **Open**, **Edit** and **Remove**; ⌘-press opens it in
-  a new tab.
+  Hovering a link with a mouse or pen shows its address with **Open**, **Edit** and **Remove**; ⌘-press opens it in
+  a new tab. A finger never opens the card by hovering (a tap's echo is no hover): in a reader's view a tap follows
+  the link, and while writing a tap puts the caret in it and opens the card, so a touch screen can still open, edit or
+  remove it. However it opened, the card closes on a press outside it and the link, a scroll, Escape, or a change of
+  page.
 - **The slash menu**: `/` at the start of a block or after a space opens a menu of blocks, filtered
   as you type (names, then keywords), Up / Down to move, Enter or Tab to choose, Escape to close;
   it closes when the caret leaves the `/`. With nothing matching it says so ("No blocks match"

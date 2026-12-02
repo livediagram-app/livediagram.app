@@ -38,3 +38,12 @@ export function canHover(): boolean {
     hoverQuery = typeof matchMedia === 'function' ? matchMedia('(any-hover: hover)') : null;
   return hoverQuery?.matches ?? true;
 }
+
+// Whether a pointer event over something is a real hover, one that may open a hover card: a mouse or pen on a device
+// that can hover, and not the echo of a tap (iPad Safari can name a finger's pointer a `mouse` one). An article link's
+// card listens for `pointerover` and asks here, so a tap never opens a card that nothing would close. The first ask
+// starts the touch watch.
+export function isHoverPointer(event: { pointerType?: string }): boolean {
+  watchTouches();
+  return event.pointerType !== 'touch' && canHover() && !touchedRecently(Date.now());
+}

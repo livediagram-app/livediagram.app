@@ -1,10 +1,19 @@
 'use client';
 
-// A link in the writing (docs/specs/007-editor/article-pages.md "Writing", Links): hovering it shows
-// its address with Open, Edit and Remove under it; ⌘-press (Ctrl on Windows and Linux) opens it in
-// a new tab. Listens on the writing's own element, so the editor's keyboard handling is untouched.
+// A link in the writing (docs/specs/007-editor/article-pages.md "Writing", Links): hovering it with a mouse or pen
+// shows its address with Open, Edit and Remove under it; ⌘-press (Ctrl on Windows and Linux) opens it in a new tab.
+// A finger never hovers: a tap follows the link in a reader's view, and while writing it opens the card to stay.
+// However it opened, the card closes on a press outside it, a scroll or Escape. Listens on the writing's own element,
+// so the editor's keyboard handling is untouched.
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { OVERLAY_MAX_WIDTH, Portal, onScreenTranslate, useKeepOnScreen } from '@liveknowledge/ui';
+import {
+  OVERLAY_MAX_WIDTH,
+  Portal,
+  isHoverPointer,
+  isTouchTap,
+  onScreenTranslate,
+  useKeepOnScreen,
+} from '@liveknowledge/ui';
 import type { EditorView } from 'prosemirror-view';
 import { TextSelection } from 'prosemirror-state';
 import { markRange } from '@/lib/article/article-commands';
@@ -14,6 +23,9 @@ import { isSafeArticleHref } from '@liveknowledge/document';
 
 // How long the card stays once the pointer leaves the link, so it can cross to the card (ms).
 const LINK_CARD_GRACE_MS = 250;
+// A scroll this soon after a tap opened the card is the tap's own (a phone bringing the caret into view as its
+// keyboard rises), not the reader moving on, so it leaves the card (ms).
+const LINK_CARD_TAP_SETTLE_MS = 500;
 
 type Hover = {
   href: string;
@@ -22,6 +34,8 @@ type Hover = {
   left: number;
   top: number;
   link: HTMLAnchorElement;
+  // When a tap opened it (Date.now()), for the settle after it; absent for a hover.
+  tappedAt?: number;
 };
 
 const openLink = (href: string) => {
@@ -34,6 +48,11 @@ export function useArticleLinkHover(
 ): React.ReactNode {
   const [hover, setHover] = useState<Hover | null>(null);
   const leave = useRef<number | null>(null);
+  // Read by the listeners, which are bound once.
+  const writing = useRef(editable);
+  useEffect(() => {
+    writing.current = editable;
+  }, [editable]);
   // Hung from the link's left edge, so a link near the right of a phone slides the card left, and one near the foot
   // of the screen flips it above the link: measured once per hover, never per pointer move.
   const card = useRef<HTMLDivElement>(null);
@@ -57,9 +76,7 @@ export function useArticleLinkHover(
     const dom = view.dom;
     const linkAt = (target: EventTarget | null) =>
       (target as Element | null)?.closest?.('a.article-link') as HTMLAnchorElement | null;
-    const over = (e: MouseEvent) => {
-      const a = linkAt(e.target);
-      if (!a) return;
+    const show = (a: HTMLAnchorElement, tappedAt?: number) => {
       stay();
       const pos = view.posAtDOM(a, 0);
       const range = markRange(view.state.doc.resolve(pos), articleSchema.marks.link);
@@ -72,28 +89,79 @@ export function useArticleLinkHover(
         left: r.left,
         top: r.bottom + 6,
         link: a,
+        ...(tappedAt === undefined ? {} : { tappedAt }),
       });
     };
-    const out = (e: MouseEvent) => {
-      if (linkAt(e.target)) go();
+    // A tap's own pointerover and its echoes are no hover: only a mouse or pen opens the card this way.
+    const over = (e: PointerEvent) => {
+      const a = linkAt(e.target);
+      if (a && isHoverPointer(e)) show(a);
+    };
+    const out = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch' && linkAt(e.target)) go();
+    };
+    // What the press that ends in a click was made with (iPad Safari can call a finger's click a mouse one).
+    let pressedWith: string | null = null;
+    const down = (e: PointerEvent) => {
+      pressedWith = e.pointerType;
     };
     const press = (e: MouseEvent) => {
+      const by = pressedWith;
+      pressedWith = null;
       const a = linkAt(e.target);
-      if (!a || !(e.metaKey || e.ctrlKey)) return;
-      e.preventDefault();
-      openLink(a.getAttribute('href') ?? '');
+      if (!a) return;
+      if (e.metaKey || e.ctrlKey) {
+        e.preventDefault();
+        openLink(a.getAttribute('href') ?? '');
+        return;
+      }
+      // A writer's tap puts the caret in the link and opens its card, the touch screen's way to Open, Edit or Remove
+      // it. A reader's tap is left to follow the link.
+      if (writing.current && isTouchTap(e, by)) show(a, Date.now());
     };
-    dom.addEventListener('mouseover', over);
-    dom.addEventListener('mouseout', out);
+    dom.addEventListener('pointerover', over);
+    dom.addEventListener('pointerout', out);
+    dom.addEventListener('pointerdown', down);
     dom.addEventListener('click', press);
     return () => {
-      dom.removeEventListener('mouseover', over);
-      dom.removeEventListener('mouseout', out);
+      dom.removeEventListener('pointerover', over);
+      dom.removeEventListener('pointerout', out);
+      dom.removeEventListener('pointerdown', down);
       dom.removeEventListener('click', press);
       stay();
     };
     // oxlint-disable-next-line react/exhaustive-deps -- the view is made once, before this runs
   }, []);
+
+  // While the card shows: a press outside it and its link, a scroll anywhere, or Escape closes it. A press on another
+  // page's row in the tree is one such press, so the card never outlives the page it was opened on.
+  useEffect(() => {
+    if (!hover) return;
+    const close = () => {
+      stay();
+      setHover(null);
+    };
+    const down = (e: PointerEvent) => {
+      const target = e.target instanceof Node ? e.target : null;
+      if (target && (card.current?.contains(target) || hover.link.contains(target))) return;
+      close();
+    };
+    const scroll = () => {
+      if (hover.tappedAt === undefined || Date.now() - hover.tappedAt >= LINK_CARD_TAP_SETTLE_MS)
+        close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('scroll', scroll, { capture: true, passive: true });
+    window.addEventListener('keydown', key, true);
+    return () => {
+      window.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('scroll', scroll, { capture: true });
+      window.removeEventListener('keydown', key, true);
+    };
+  }, [hover]);
 
   if (!hover) return null;
   const view = viewRef.current;
@@ -128,13 +196,23 @@ export function useArticleLinkHover(
           transform: slide,
         }}
         onPointerEnter={stay}
-        onPointerLeave={go}
+        onPointerLeave={(e) => {
+          // A finger leaves whatever it lifts from: only a mouse or pen leaving starts the grace.
+          if (e.pointerType !== 'touch') go();
+        }}
         onMouseDown={(e) => e.preventDefault()}
       >
         <span className="min-w-0 truncate px-1.5 text-xs text-slate-500 dark:text-slate-400">
           {hover.href}
         </span>
-        <button type="button" className={button} onClick={() => openLink(hover.href)}>
+        <button
+          type="button"
+          className={button}
+          onClick={() => {
+            openLink(hover.href);
+            setHover(null);
+          }}
+        >
           Open
         </button>
         {editable ? (

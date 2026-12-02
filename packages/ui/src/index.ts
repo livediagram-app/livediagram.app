@@ -60,6 +60,8 @@ export { PANEL_INK, RoleSwitch, type RoleOption } from './RoleSwitch';
 export { Spinner } from './Spinner';
 export { placeHint, type HintLayout, type HintPlacement } from './hint/place-hint';
 export { HINT_CARD_SURFACE } from './hint/hint-constants';
+export { isHoverPointer } from './hint/input-modality';
+export { isTouchTap } from './touch-tap';
 export { Dialog, type DialogProps } from './dialog/Dialog';
 export { DialogHeader } from './dialog/DialogHeader';
 // The one way back out of a drill-in, and the one breadcrumb (BackBar.tsx).

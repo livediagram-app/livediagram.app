@@ -108,6 +108,7 @@ is `break-after: column` (`article-pages.css`).
 | `TOUCH_PAN_SLOP`                        | 8 screen px                            | `useTouchPagePan.ts`; spec "A finger on a page", D41                                          |
 | `PLACE_TRAILING_FRAMES`                 | 3 frames                               | `page-toolbar-placement.ts`; canvas-performance "At rest"                                     |
 | `LINK_CARD_GRACE_MS`                    | 250 ms                                 | `useArticleLinkHover.tsx`; as `HOVER_GRACE_MS`                                                |
+| `LINK_CARD_TAP_SETTLE_MS`               | 500 ms                                 | `useArticleLinkHover.tsx`; a scroll this soon after a tap opened the card is the tap's own    |
 | Resize grip `GRIP_KEY_STEP`             | 8 px (Shift x10)                       | `ZoneBar.tsx`; spec "Zones" (a step), D77                                                     |
 | `HOVER_SLACK`, `HOVER_GRACE_MS`         | 12 px, 250 ms                          | `page-toolbar-presence.ts`; spec "a moment's grace", D41                                      |
 | `READING_TOP_ROOM`, `READING_SIDE_ROOM` | 104, 32 screen px                      | `lib/reading-frame.ts`; D50                                                                   |
@@ -764,6 +765,12 @@ ops): ArticleFlow` (never empty). For any `a`, `b`: `applyArticleOps(a, diffArti
   stored, pasted (`parseDOM` `getAttrs` returns false), parsed from Markdown or set
   (`setLink` refuses); rendered with `rel="noopener noreferrer nofollow"`. The link field
   normalises a bare domain to `https://` and an address to `mailto:` (D45).
+- **The link card** (`useArticleLinkHover`): opened on the writing's `pointerover` only when `isHoverPointer`
+  (`@liveworkspace/ui`, a mouse or pen on an `(any-hover: hover)` device, not within `HINT_TOUCH_COMPAT_MS` of a
+  touch), never on `mouseover`, so iPad Safari's compatibility events after a tap open nothing; a writer's `click`
+  that `isTouchTap` (the press's own `pointerType` first) opens it instead, stamped `tappedAt`. While it shows, a
+  capture `pointerdown` outside the card and its link, a capture `scroll` (after `LINK_CARD_TAP_SETTLE_MS` for a
+  tapped card) or Escape closes it; a touch `pointerout` or `pointerleave` starts no grace. Open closes it.
 - **Paste**: HTML is parsed through `articleSchema` only: headings, paragraphs, quotes, `pre`,
   `hr`, `br`, lists and `strong b i em u s del strike code sup sub a[href]` survive; `color`,
   `highlight` and `note` marks have no `parseDOM` (never from a paste); zones never parse. Google

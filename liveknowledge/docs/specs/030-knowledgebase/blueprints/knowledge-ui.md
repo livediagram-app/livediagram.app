@@ -311,6 +311,11 @@ page-link-colour.ts`) is brand-700 `#3f6212` on light paper and brand-300 `#bef2
   link no rule names keeps the base look: "Deleted Page", struck through, with the default cursor. So a rename
   shows in every link at once, no writing changes, and typing costs nothing. Titles are written as CSS strings
   with `\`, `"` and line breaks escaped (`cssString`).
+- **The hover card** (`PageLinkHoverCard`): the dwell (`PAGE_LINK_CARD_DWELL_MS`) starts on the writing's
+  `pointerover` only when `isHoverPointer` (a mouse or pen, never a tap or its echo); when it ends on a link no longer
+  in the document it shows nothing. A capture `pointerdown` anywhere, a capture `scroll`, or a change of the store's
+  `activeId` ends the dwell and the card, so a tap or press that opens the page never leaves a card behind (Work
+  Tracker 1573). The window's listeners return at once while no card shows or waits.
 - **The picker.** `[[` typed in the writing (never pasted, never a peer's) opens it; what is typed after filters it
   (60 characters at most); `]`, a line break or the caret leaving closes it; Escape closes it and leaves the text as
   typed. It is the slash menu's popover (`SlashMenu`, given its own name and empty state) over
