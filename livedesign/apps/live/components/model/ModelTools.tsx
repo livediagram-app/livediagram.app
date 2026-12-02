@@ -3,8 +3,8 @@
 // The 3D tools (docs/specs/032-model/model-pages.md "The 3D tools"): in the palette strip while a model page is in
 // focus (`placement="strip"`), or a phone's row (`placement="row"`, ModelChrome places it). The part categories (Basic,
 // Text, Symbols, Holes, Fixings) open flyouts as livediagram's palette does (ModelShapeBar; one Add menu in a phone's
-// row), then Snap. Import and Export stand in a card of their own left of Share (ModelFileCard, the corner row's
-// `data-corner-beside`; in a phone's row, after Snap). What acts on the selected parts, Move, Turn and Size among them,
+// row). Snap is beside View (ModelSnapButton). Import and Export stand in a card of their own left of Share
+// (ModelFileCard, the corner row's `data-corner-beside`; at the end of a phone's row). What acts on the selected parts, Move, Turn and Size among them,
 // is in the bar over them (ModelSelectionToolbar), the camera views beside the zoom (ModelViewStrip) and the plate on
 // the plate (ModelPlateButton). A Participant or a Viewer (`inspect`) has Export alone.
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
@@ -13,7 +13,7 @@ import { useStripFold } from './useStripFold';
 import { CLUSTER_STRIP } from '@liveworkspace/workbench/components/canvas/cluster-strip';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { Divider } from '@/components/palette/strip-rail-items';
-import { modelUi, SNAP_STEPS, useModelUi } from '@/lib/model-editor/model-ui';
+import { modelUi } from '@/lib/model-editor/model-ui';
 import { ModelGlyphs, SHAPE_GLYPHS } from './model-icons';
 import { ModelShapeBar } from './ModelShapeBar';
 import { importModelFiles, MODEL_IMPORT_ACCEPT } from '@/lib/model-editor/model-import';
@@ -31,22 +31,9 @@ export function ModelTools({
   placement?: Placement;
   inspect?: boolean;
 }) {
-  const ui = useModelUi();
   const up = placement === 'row';
   const wide = (name: string) => (placement === 'strip' ? name : undefined);
 
-  const snapItems = (close: () => void) =>
-    SNAP_STEPS.map((s) => (
-      <Item
-        key={s}
-        name={s ? `${s} mm` : 'Off'}
-        checked={ui.snap === s}
-        onPick={() => {
-          modelUi.setSnap(s);
-          close();
-        }}
-      />
-    ));
   // A strip with no room for every tool, even as glyphs, folds the edit tools behind More.
   const probe = useRef<HTMLDivElement>(null);
   const fold = useStripFold(probe, placement === 'strip' && !inspect);
@@ -120,7 +107,7 @@ export function ModelTools({
       ) : (
         <>
           {placement === 'strip' ? (
-            <ModelShapeBar model={view} labels={!glyphsAlone} shown={fold >= 2 ? 2 : null} />
+            <ModelShapeBar model={view} labels={!glyphsAlone} shown={fold >= 1 ? 2 : null} />
           ) : (
             // A phone's row: one Add menu of every category, as the strip's flyouts would be off the screen.
             <ToolMenu label="Add" glyph={SHAPE_GLYPHS.box!()} width={280} up={up}>
@@ -145,16 +132,6 @@ export function ModelTools({
               }
             </ToolMenu>
           )}
-          <Divider />
-          <ToolMenu
-            label="Snap"
-            glyph={ModelGlyphs.snap()}
-            wide={fold >= 1 ? undefined : wide(ui.snap ? `${ui.snap} mm` : 'Off')}
-            width={200}
-            up={up}
-          >
-            {snapItems}
-          </ToolMenu>
           {placement === 'row' ? (
             <>
               <Divider />

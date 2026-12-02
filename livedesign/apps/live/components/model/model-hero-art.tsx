@@ -3,7 +3,7 @@
 // with a nozzle above it laying the next layer, motion allowing. An Icon made 3D: a flat icon tile, a dashed
 // arrow, and the same shape standing up as a solid, floating. The cluster popovers (ModelClusterPopover): the print
 // estimate, a stopwatch mark and a spool feeding a layered print, bobbing twice; View, a cube mark and a camera
-// sighting the cube.
+// sighting the cube; Snap, a magnet mark and a block landing on a ruler's tick.
 import {
   HERO_MOTION,
   HERO_PLACE,
@@ -233,6 +233,38 @@ export const modelViewHeroArt: HeroArt = {
         stroke="var(--hero-line)"
         strokeDasharray="2 2.5"
       />
+    </svg>
+  ),
+};
+
+export const modelSnapHeroArt: HeroArt = {
+  name: 'model-snap',
+  glyph: (
+    <g {...STROKE}>
+      <path d="M5 3v6.5a5 5 0 0 0 10 0V3M5 3h3.25v6.5a1.75 1.75 0 0 0 3.5 0V3H15" />
+    </g>
+  ),
+  texture: heroTexture('grid', { fade: true }),
+  pieces: (
+    <svg
+      {...HERO_SVG}
+      width="96"
+      height="30"
+      viewBox="0 0 96 30"
+      className={HERO_PLACE.bottomRight}
+    >
+      {/* A ruler, a tick each step. */}
+      <path d="M6 27h84" fill="none" stroke="var(--hero-line)" />
+      <path
+        d="M10 27v-4M22 27v-4M34 27v-4M46 27v-6M58 27v-4M70 27v-4M82 27v-4"
+        fill="none"
+        stroke="var(--hero-line)"
+      />
+      {/* The block, landing square on a tick. */}
+      <g className={HERO_MOTION.float}>
+        <rect x="46" y="6" width="24" height="13" rx="2" fill="var(--hero-mark)" />
+      </g>
+      <path d="M40 12.5h-12" fill="none" stroke="var(--hero-line)" strokeDasharray="2 2.5" />
     </svg>
   ),
 };

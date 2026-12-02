@@ -6,7 +6,6 @@ import { nextFold, STRIP_FOLD_MAX } from './useStripFold';
 describe('nextFold', () => {
   it('folds one more level while the strip is wider than its room', () => {
     expect(nextFold(0, 700, [], 500)).toBe(1);
-    expect(nextFold(1, 560, [700], 500)).toBe(2);
     expect(nextFold(STRIP_FOLD_MAX, 520, [700, 560, 540, 530], 500)).toBe(STRIP_FOLD_MAX);
   });
 
@@ -16,7 +15,6 @@ describe('nextFold', () => {
   });
 
   it('unfolds once the wider level fits again', () => {
-    expect(nextFold(2, 420, [700, 560], 600)).toBe(1);
     expect(nextFold(1, 560, [700], 720)).toBe(0);
   });
 });

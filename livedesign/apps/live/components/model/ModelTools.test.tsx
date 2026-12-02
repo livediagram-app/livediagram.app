@@ -39,7 +39,7 @@ describe('ModelTools', () => {
     const { view } = modelView(parts);
     modelUi.select('p1', ['a']);
     inPalette(<ModelTools model={view} />);
-    for (const name of ['Basic', 'Text', 'Symbols', 'Holes', 'Fixings', 'Snap'])
+    for (const name of ['Basic', 'Text', 'Symbols', 'Holes', 'Fixings'])
       expect(screen.getByRole('button', { name })).toBeTruthy();
     // Import and Export in their own card left of Share, not in the strip; Move, Turn and Size on the selection bar.
     const files = screen.getByRole('toolbar', { name: 'Model Files' });
@@ -47,6 +47,8 @@ describe('ModelTools', () => {
     expect(files.textContent).toBe('ImportExport');
     for (const name of ['Move', 'Turn', 'Size'])
       expect(screen.queryByRole('button', { name: new RegExp(`^${name}`) })).toBeNull();
+    // Snap is beside View, not something to add (ModelSnapButton).
+    expect(screen.queryByRole('button', { name: /^Snap/ })).toBeNull();
     // The camera views are beside the zoom (ModelViewStrip); the selected parts' actions in the bar over them.
     expect(screen.queryByRole('button', { name: 'View' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Hole:/ })).toBeNull();
@@ -73,7 +75,7 @@ describe('ModelTools', () => {
     inPalette(<ModelTools model={view} inspect />);
     expect(screen.getByRole('button', { name: 'Export for 3D Printing' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Import/ })).toBeNull();
-    for (const name of ['Basic', 'Holes', 'Snap'])
+    for (const name of ['Basic', 'Holes'])
       expect(screen.queryByRole('button', { name })).toBeNull();
   });
 

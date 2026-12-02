@@ -128,6 +128,10 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   (one undo step).
 - **Views**: **Home** (from the front right, above, fitting the plate), **Top**, **Front**, **Right** and **Fit
   Selection** (F), in the **View** menu beside the zoom cluster (in the place the theme button takes on other tabs).
+- **Snap**: the step moves, sizes and turns round to, a magnet button left of **View** in that cluster (`1 mm`, or
+  `Off`; a glyph alone when the dock shows no names, and on a phone). Pressing it opens the steps above it. A setting
+  of the view rather than something to add, so it is not in the palette; an Editor's alone (a Participant or a
+  Viewer moves nothing).
 - **Double-click** a text part (or its group) to type its words ("The Part panel").
 - The camera, the selection, the gizmo mode and the snap are each person's own and never synced. Each model page keeps
   where its camera was while the design is open: leaving a page and coming back (or a dialog over it) finds the view
@@ -164,17 +168,15 @@ categories (as the photo tools do):
     - Hanging: **Keyring Loop**, **Hanging Loop**, **Wall Hook** and **Hanger Tab** (a tab with a 5 mm hole).
     - Joining: **Peg** (5 mm), **Socket** (takes the peg) and **Hinge Knuckle** (a lying tube for a 3 mm pin).
     - Mounting: **Standoff** (8 mm), **Tall Standoff** (15 mm), **Screw Tab** (M3), **L Bracket** and **Foot**.
-- **Snap**: the handles' step. The handles themselves (Move, Turn, Size) are on the selection bar.
 
 **Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print
 export, "Exports" below) stand in a card of their own in the top-right corner's row, left of Share and the account
 (`ModelFileCard`, portalled into EditorCornerActions' `data-corner-beside`; the palette strip keeps clear of the whole
 row). A Participant or a Viewer has Export alone there.
 
-When the strip has no room for every tool even as glyphs, Snap loses its name first, then the categories past the
-second fold into **More**. On a phone the palette strip keeps only its search (none of the board's categories), and the tools are a row along the
+When the strip has no room for every tool even as glyphs, the categories past the second fold into **More**. On a phone the palette strip keeps only its search (none of the board's categories), and the tools are a row along the
 bottom of the screen: one **Add** menu holding
-every category under its heading, Snap, Import, Export, and a **Part** button at its end that opens the Part panel as a
+every category under its heading, Import, Export, and a **Part** button at its end that opens the Part panel as a
 bottom sheet.
 
 ### The selection bar
@@ -276,7 +278,7 @@ Participant or Viewer sees the panel's values read-only.
 
 ## The print estimate
 
-Beside **View** in the bottom-right cluster, a stopwatch button reads about how long the model prints and the filament
+Left of **Snap** and **View** in the bottom-right cluster, a stopwatch button reads about how long the model prints and the filament
 it takes (`1 h 09 min · 14 g`; on a phone the time alone, so the cluster stays one row under the tools row), worked out again a beat after each change (`useDeferredValue`, never in a drag's way).
 It is for everyone who can see the model, Viewers too: reading it changes nothing. Pressing it opens a panel above it:
 

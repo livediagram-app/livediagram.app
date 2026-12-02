@@ -2,7 +2,7 @@
 
 // The camera views beside the zoom (docs/specs/032-model/model-pages.md "The viewport"): on a model tab, a View button
 // stands where Style stands on other tabs, a strip of its own in the bottom-right cluster, opening Home, Top, Front,
-// Right and Fit Selection above it. For everyone who can see the model, Viewers too: looking round changes nothing.
+// Right and Fit Selection above it; the print estimate and Snap (ModelSnapButton) stand left of it. For everyone who can see the model, Viewers too: looking round changes nothing.
 import { HoverCard } from '@liveworkspace/ui';
 import { ClusterStrip } from '@liveworkspace/workbench/components/canvas/ClusterPopoverButton';
 import { CLUSTER_CONTROL_REST } from '@liveworkspace/workbench/components/canvas/cluster-strip';
@@ -14,6 +14,7 @@ import { ModelClusterPopover } from './ModelClusterPopover';
 import { modelViewHeroArt } from './model-hero-art';
 import { ModelGlyphs } from './model-icons';
 import { ModelEstimate } from './ModelEstimate';
+import { ModelSnapButton } from './ModelSnapButton';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 
 export const CAMERA_VIEWS: { id: CameraView; name: string; key?: string }[] = [
@@ -36,6 +37,8 @@ export function ModelViewStrip({ model }: { model?: ModelEditorView | null }) {
     <ClusterStrip>
       {/* The print estimate, for everyone who can see the model: reading it changes nothing. */}
       {model?.hasModelPage ? <ModelEstimate model={model} /> : null}
+      {/* Snap, left of View: an Editor's alone. */}
+      {model?.hasModelPage && model.canEdit ? <ModelSnapButton /> : null}
       <HoverCard
         title="View"
         description="Look at the model from the front, top, side or home."

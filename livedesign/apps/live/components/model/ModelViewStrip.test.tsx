@@ -25,6 +25,32 @@ describe('the camera views beside the zoom', () => {
   });
 });
 
+describe('Snap beside View', () => {
+  it('stands left of View for an Editor, and a pick sets the step', () => {
+    const { view } = modelView([]);
+    render(<ModelViewStrip model={view} />);
+    const snap = screen.getByRole('button', { name: 'Snap: 1 mm' });
+    const viewButton = screen.getByRole('button', { name: 'View' });
+    expect(
+      snap.compareDocumentPosition(viewButton) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    fireEvent.click(snap);
+    expect(screen.getByRole('menuitemradio', { name: /^1 mm/ }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByRole('menuitemradio', { name: /^5 mm/ }));
+    expect(modelUi.get().snap).toBe(5);
+    expect(screen.getByRole('button', { name: 'Snap: 5 mm' })).toBeTruthy();
+  });
+
+  it('is not there for a Participant or a Viewer, who move nothing', () => {
+    const { view } = modelView([], false);
+    render(<ModelViewStrip model={view} />);
+    expect(screen.queryByRole('button', { name: /^Snap/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'View' })).toBeTruthy();
+  });
+});
+
 describe('the plate’s menu', () => {
   const spot = () => ({ x: 40, y: 300, size: 14 });
   const drawn = () => () => {};
