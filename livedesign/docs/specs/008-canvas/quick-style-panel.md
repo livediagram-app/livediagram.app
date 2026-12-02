@@ -66,12 +66,13 @@ corner; past that its rows scroll inside it.
   left edge, the way Contents and the corner panels do; the canvas itself never shrinks for it. Its lane
   (where it shows, down the canvas's whole height) is kept clear by everything that frames the view,
   whether or not it shows now: Zoom to Fit, a page framed on screen (a press in Contents, a page's label,
-  landing) and the view's settle after a pan, zoom or press all centre in what shows beside the lane, as
-  they do beside Contents. So a selection appearing or going never moves the page, and on a narrow
-  desktop (1024 px) the page, its title bar and the selection's toolbar sit beside the sidebar, not under
-  it. The lane is kept while this person's Quick Style can show at all: not while it is off in Settings,
-  in zen, split view or an embed, or for a Viewer, a locked tab or Inspect, where the page frames as
-  before. Zoomed in past a page's fit, content can pass under it as it passes under Contents.
+  landing) and the view's settle after a pan, zoom or press. Each frames the page centred as ever, then
+  moves it right only as far as it would otherwise reach into the lane, to 12 px clear of it: on a wide
+  window a few pixels, on a narrow one (1024 px) just the overlap. So a selection appearing or going
+  never moves the page, and the page, its title bar and the selection's toolbar sit beside the sidebar,
+  not under it. The lane is kept while this person's Quick Style can show at all: not while it is off in
+  Settings, in zen, split view or an embed, or for a Viewer, a locked tab or Inspect, where the page
+  frames as before. Zoomed in past a page's fit, content can pass under it as it passes under Contents.
 - **Clear of the other chrome.** Below the Toolbar strip and the menu box, its top level with the title
   bar of a page framed below the strip, beside (never over) a
   docked Contents, above the bottom controls and a bottom-left panel. A panel opened from the menu (the
@@ -102,8 +103,8 @@ corner; past that its rows scroll inside it.
 
 ### Turning it off
 
-**Settings › Panels › Quick Appearance › Enable Quick Style Bar** (`quickStylePanelEnabled`, its stored
-name kept, [User preferences](../007-editor/user-preferences.md)) stops the bar appearing. Style
+**Settings › Panels › Quick Style › Enable Quick Style Sidebar** (`quickStylePanelEnabled`, its stored
+name kept, [User preferences](../007-editor/user-preferences.md)) stops the sidebar appearing, and gives up its lane. Style
 memory keeps working from the context menu.
 
 ## Sections

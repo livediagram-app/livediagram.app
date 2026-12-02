@@ -31,7 +31,11 @@ import { besideSideInsets, computeFitBelow } from '@liveworkspace/workbench/lib/
 
 // The most a wireframe page's fit zooms in (a watch's face fills the screen at about this).
 const WIREFRAME_FIT_MAX_ZOOM = 2.5;
-import { sideChromeInsets } from '@/lib/side-chrome-insets';
+import {
+  clearOfQuickStyleLane,
+  quickStyleLaneEdge,
+  sideChromeInsets,
+} from '@/lib/side-chrome-insets';
 import { pageInView } from '@/lib/page-contents';
 import { bottomClusterInset, topStripInset } from '@/lib/top-strip-inset';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
@@ -118,21 +122,35 @@ export function usePagesMode(deps: {
     if (!canvas) return null;
     const inset = topStripInset(canvas, settling);
     const sides = { ...sideChromeInsets(canvas), bottom: bottomClusterInset(canvas) };
-    return { width: canvas.offsetWidth, height: canvas.offsetHeight, inset, sides };
+    return {
+      width: canvas.offsetWidth,
+      height: canvas.offsetHeight,
+      inset,
+      sides,
+      lane: quickStyleLaneEdge(canvas),
+    };
   };
   const frameFor = (m: NonNullable<ReturnType<typeof measure>>, page?: LaidOutPage) => {
     const { inset, sides } = m;
     const size = { width: m.width - sides.left - sides.right, height: m.height - sides.bottom };
-    return besideSideInsets(
-      computeFitBelow(
-        size,
-        pageFitBox(page),
-        inset,
-        // A wireframe page is a device at its real size (a watch is 198 px wide): its fit may
-        // zoom in past 100% to fill the screen; paper stays at most at its own size.
-        page?.kind === 'wireframe' ? WIREFRAME_FIT_MAX_ZOOM : undefined,
+    const box = pageFitBox(page);
+    // Centred as ever, then moved right only as far as the Quick Style lane needs (quick-style-panel.md "It never
+    // moves the canvas").
+    return clearOfQuickStyleLane(
+      besideSideInsets(
+        computeFitBelow(
+          size,
+          box,
+          inset,
+          // A wireframe page is a device at its real size (a watch is 198 px wide): its fit may
+          // zoom in past 100% to fill the screen; paper stays at most at its own size.
+          page?.kind === 'wireframe' ? WIREFRAME_FIT_MAX_ZOOM : undefined,
+        ),
+        sides,
       ),
-      sides,
+      box.x,
+      m.width,
+      m.lane,
     );
   };
   // A glide under way, until it lands or gives way: a rest snap timed from before it began gives way to it.

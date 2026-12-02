@@ -304,10 +304,13 @@ registers its element with `setQuickStyleSidebarSlot` (cleared only by its own e
 Lane: `QuickStyleHost` publishes `setQuickStyleLane(!off && !deps.editsBlocked)` in a layout effect (false on
 unmount); `off` is Settings off, zen, split view or an embed, kept apart from `hidden` (an element menu open), which
 hides the bar but keeps the lane. While the lane is on the slot carries `data-quick-style-lane`.
-`sideChromeInsets(canvas)` adds `[data-quick-style-lane]`'s left and right, stretched to the canvas's full height,
-beside Contents', for every frame: Zoom to Fit (`tabFitView`), a page framed (`usePagesMode.measure()`), the rest snap
-(`measure(true)`) and `fitPageInView`. One rule for all of them, so a Fit is never undone by the snap after it, and a
-selection coming or going changes no frame.
+`quickStyleLaneEdge(canvas)` reads `[data-quick-style-lane]`'s right edge from the canvas's left (0 with no lane).
+Every frame, Zoom to Fit (`tabFitView`), a page framed (`usePagesMode.measure()`) and the rest snap (`measure(true)`),
+is computed as before beside Contents (`sideChromeInsets`, which no longer counts the lane), then passed through
+`clearOfQuickStyleLane(frame, box.x, width, laneEdge)`: with the box's screen left `w/2 + z(box.x + offset.x - w/2)`,
+`shift = laneEdge + QUICK_STYLE_LANE_GAP (12) - left`; `shift > 0` adds `shift / z` to `offset.x`, else the frame is
+unchanged. One rule for all of them, so a Fit is never undone by the snap after it, and a selection coming or going
+changes no frame.
 
 Phone: the bar draws no sidebar. `CanvasPages` puts `QuickStyleBarSlot` (`{ el }`, a `display: contents` div, set in
 a layout effect and cleared only by its own element) in each editable page's title-bar row, where the sheets portal.
@@ -502,6 +505,7 @@ QuickTextAlign | QuickIconAlign | QuickClearStyles`; `UI·Opened·QuickStyle<but
 | `QUICK_STYLE_SIDEBAR_WIDTH`      | 266                        | Ten 24 px targets, padding and border           | 266 and up  |
 | `QUICK_STYLE_SIDEBAR_EDGE`       | 12                         | The corner panels' resting inset                | 8 to 16     |
 | `QUICK_STYLE_SIDEBAR_TOP_DROP`   | 10                         | Level with a framed page's title bar            | 0 to 20     |
+| `QUICK_STYLE_LANE_GAP`           | 12                         | The corner panels' inset, kept past the lane    | 8 to 16     |
 | `SWATCH_OVERRIDE_MAX_THEMES`     | 8                          | D45                                             | 1 to 20     |
 | `SWATCH_OVERRIDE_MAX_BYTES`      | 800                        | D45: 4 KB blob, recent exclusions up to ~2.4 KB | 300 to 1200 |
 | `SWATCH_OVERRIDE_MAX_THEME_ID`   | 64                         | A built-in id with room to spare                | 43 to 128   |
