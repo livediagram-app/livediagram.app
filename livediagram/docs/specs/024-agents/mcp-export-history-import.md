@@ -59,9 +59,11 @@ first tab is read.
   own cap).
 - **Answer:** `{ documentId, changes[], url }`, each change
   `{ id, tabId, tab, rev, author, agent, yours, summary, counts { added, changed, removed }, revertOf, createdAt }`:
-  `tab` the tab's name, `author` the person credited (an agent writes as its person), `agent` whether a token wrote
-  it, `yours` whether it was written through one of the caller's own tokens, `revertOf` the change a revert undid,
-  `createdAt` an ISO time. An empty history answers `changes: []`, never an error.
+  `tab` the tab's name, `author` who is credited: a person's name, or for an agent's change the agent and its person,
+  "Claude for Ana" ("Claude" alone when the person has no name, never "Someone"; [Agent
+  changesets](agent-changesets.md#what-a-changeset-is) "Who it credits"), `agent` whether a token wrote it, `yours`
+  whether it was written through one of the caller's own tokens, `revertOf` the change a revert undid, `createdAt` an
+  ISO time. An empty history answers `changes: []`, never an error.
 - Only agent writes and reverts are changesets: a person's own edits in the editor are not listed, and are never
   reverted by `revert_change` ([Agent changesets](agent-changesets.md#revert)).
 - **Who:** anyone with a grant on the document, so Editor, Participant and Viewer, as the route answers; a link scoped

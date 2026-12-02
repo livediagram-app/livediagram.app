@@ -49,7 +49,8 @@ What stays in the editor: reading a dropped or pasted file (`excalidraw-read.ts`
 ## `list_changes` and `revert_change`
 
 - `list_changes` reads the document (for tab names), then the changesets route; `tabId` is resolved with the shared
-  `refuseUnknownTab` so a wrong one names the tabs.
+  `refuseUnknownTab` so a wrong one names the tabs. Each change's `author` is the route's `credit` (CS49), else the
+  author's name from an api that predates it.
 - `revert_change` posts the revert, one request; the answer's tab is the written changeset's (`null` when nothing
   was written). A refusal is mapped before the shared `apiRefusalOf` (`revertRefusal`): `403` without the read-only
   token's code is `REVERT_NEEDS_EDITOR`; `404` is `NO_SUCH_CHANGE`. The read-only token's code keeps its shared words,
