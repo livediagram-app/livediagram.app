@@ -73,6 +73,10 @@ corner; past that its rows scroll inside it.
   not under it. The lane is kept while this person's Quick Style can show at all: not while it is off in
   Settings, in zen, split view or an embed, or for a Viewer, a locked tab or Inspect, where the page
   frames as before. Zoomed in past a page's fit, content can pass under it as it passes under Contents.
+  Landing on a tab frames the page again as that chrome loads in around it (the Toolbar strip, Contents,
+  the lane), until the first press, wheel or key, so a page never lands under the strip or the lane.
+- **The selection's toolbar keeps right of it** down its whole column, 8 px clear, however short the
+  sidebar is drawn.
 - **Clear of the other chrome.** Below the Toolbar strip and the menu box, its top level with the title
   bar of a page framed below the strip, beside (never over) a
   docked Contents, above the bottom controls and a bottom-left panel. A panel opened from the menu (the

@@ -310,7 +310,13 @@ is computed as before beside Contents (`sideChromeInsets`, which no longer count
 `clearOfQuickStyleLane(frame, box.x, width, laneEdge)`: with the box's screen left `w/2 + z(box.x + offset.x - w/2)`,
 `shift = laneEdge + QUICK_STYLE_LANE_GAP (12) - left`; `shift > 0` adds `shift / z` to `offset.x`, else the frame is
 unchanged. One rule for all of them, so a Fit is never undone by the snap after it, and a selection coming or going
-changes no frame.
+changes no frame. The landing frame (`frameLanding`) runs before that chrome has loaded, so `settleLanding` re-reads
+`measure()` every `LANDING_CHECK_MS` (100) for `LANDING_SETTLE_MS` (5000) and frames the page again at once when the
+inset, sides or lane change; the first `pointerdown`, `wheel` or `keydown` stops it, and a glide under way is left be.
+
+Toolbar: the sidebar carries `data-toolbar-obstacle` (noted through `useToolbarObstacle`, so a toolbar placed before it
+mounts places again) and `data-toolbar-left-bound`: `useEdgeAwarePlacement` moves its area's left edge past every
+shown left-bound panel (`leftBoundOf`), so the toolbar nudges to the sidebar's right edge plus `EDGE` (8).
 
 Phone: the bar draws no sidebar. `CanvasPages` puts `QuickStyleBarSlot` (`{ el }`, a `display: contents` div, set in
 a layout effect and cleared only by its own element) in each editable page's title-bar row, where the sheets portal.

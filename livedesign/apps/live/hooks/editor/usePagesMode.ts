@@ -81,6 +81,10 @@ export type PagesModeView = {
   edit?: PageEdits;
 };
 
+// How long a landing frame follows the chrome loading in around it, and how often it looks, ms.
+export const LANDING_SETTLE_MS = 5000;
+export const LANDING_CHECK_MS = 100;
+
 export function usePagesMode(deps: {
   activeTab: Tab;
   canEdit: boolean;
@@ -166,7 +170,11 @@ export function usePagesMode(deps: {
       },
     });
   };
+  // A landing still following the chrome as it loads (settleLanding); any frame asked for ends it.
+  const landing = useRef<(() => void) | null>(null);
+  useEffect(() => () => landing.current?.(), []);
   const frame = (page?: LaidOutPage, glides = false) => {
+    landing.current?.();
     const m = measure();
     if (!m) return;
     const { zoom, offset } = frameFor(m, page);
@@ -248,8 +256,51 @@ export function usePagesMode(deps: {
   // The landing frame: the page you were last on, else the first.
   const frameLanding = () => {
     const row = layOutPages(pagesOf(activeTab));
-    frame(last.remembered(row) ?? row[0]);
+    const page = last.remembered(row) ?? row[0];
+    frame(page);
     last.arm();
+    // The chrome a frame keeps clear (the Toolbar strip, Contents, the Quick Style lane) loads after the landing frame,
+    // so the page is framed again as each arrives, until a hand or key moves the view, another frame is asked for or
+    // the chrome has had its time.
+    landing.current = settleLanding(page);
+  };
+  // Watches what the frame measures for LANDING_SETTLE_MS, every LANDING_CHECK_MS, framing the page again when it
+  // changes; stops at the first press, wheel or key (the view is the person's now) and gives way to a frame's glide.
+  const settleLanding = (page: LaidOutPage | undefined) => {
+    const keyOf = (m: ReturnType<typeof measure>) =>
+      m
+        ? [m.width, m.height, m.inset, m.sides.left, m.sides.right, m.sides.bottom, m.lane].join(
+            ' ',
+          )
+        : '';
+    let seen = keyOf(measure());
+    const started = performance.now();
+    const check = () => {
+      if (performance.now() - started > LANDING_SETTLE_MS) return stop();
+      if (gliding.current) return;
+      const m = measure();
+      const key = keyOf(m);
+      if (!m || key === seen) return;
+      seen = key;
+      const { zoom, offset } = frameFor(m, page);
+      deps.setViewportZoom(zoom);
+      deps.setViewportOffset(offset);
+      debugLog('[page] landing framed again', {
+        tabId,
+        inset: m.inset,
+        sides: m.sides,
+        lane: m.lane,
+      });
+    };
+    const timer = setInterval(check, LANDING_CHECK_MS);
+    const events = ['pointerdown', 'wheel', 'keydown'] as const;
+    function stop() {
+      clearInterval(timer);
+      for (const e of events) window.removeEventListener(e, stop, true);
+      if (landing.current === stop) landing.current = null;
+    }
+    for (const e of events) window.addEventListener(e, stop, true);
+    return stop;
   };
   // Centred on the page after the tab's own first fit (a frame later), so the page wins.
   const centre = useEffectEvent(frameLanding);

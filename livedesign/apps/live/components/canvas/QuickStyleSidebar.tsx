@@ -3,7 +3,8 @@
 // The Quick Style sidebar (docs/specs/008-canvas/quick-style-panel.md "Where it sits"): on a desktop, every row that
 // applies, inline, down a panel card docked on the canvas's left. Its place (QuickStyleSidebarSlot) is in the canvas
 // chrome; it lies over the canvas and never moves it. Rows are the ones the phone's sheets hold (QuickSectionRow).
-import type { ReactNode, SyntheticEvent } from 'react';
+import { useRef, type ReactNode, type SyntheticEvent } from 'react';
+import { useToolbarObstacle } from '@liveworkspace/workbench/hooks/canvas/toolbar-obstacle';
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import type { QuickBarSectionId } from './quick-style-sections';
@@ -28,9 +29,16 @@ export function QuickStyleSidebar({
   row: (id: QuickBarSectionId) => ReactNode;
 }) {
   const scale = useUiScale('panels');
+  // The selection's toolbar keeps off it (useEdgeAwarePlacement), placing again as it comes, resizes or goes.
+  const ref = useRef<HTMLElement>(null);
+  useToolbarObstacle(ref, true);
   return (
     <aside
+      ref={ref}
       aria-label="Quick Style"
+      // The selection's toolbar keeps off it and right of its column (useEdgeAwarePlacement).
+      data-toolbar-obstacle=""
+      data-toolbar-left-bound=""
       data-quick-style-bar=""
       data-quick-style-sidebar=""
       // The custom colour editor sits beside it (SwatchOverridePopover).

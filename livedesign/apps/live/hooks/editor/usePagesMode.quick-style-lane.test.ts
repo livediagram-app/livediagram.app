@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Tab } from '@livedesign/design';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import { VIEW_REST_MS } from './usePageSnap';
-import { usePagesMode } from './usePagesMode';
+import { LANDING_CHECK_MS, LANDING_SETTLE_MS, usePagesMode } from './usePagesMode';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
@@ -51,6 +51,7 @@ afterEach(() => {
 
 function setup() {
   const viewport = createViewportStore(1);
+  const frameFirstPageRef = { current: null as (() => void) | null };
   const canvas = document.createElement('main');
   Object.defineProperty(canvas, 'offsetWidth', { value: SIZE.width });
   Object.defineProperty(canvas, 'offsetHeight', { value: SIZE.height });
@@ -68,6 +69,7 @@ function setup() {
       toastInfo: vi.fn(),
       designId: 'd',
       viewport,
+      frameFirstPageRef,
     }),
   );
   const frame = () => {
@@ -91,7 +93,8 @@ function setup() {
     const x = h.result.current.pages[0]!.rect.x;
     return SIZE.width / 2 + zoom * (x + offset.x - SIZE.width / 2);
   };
-  return { frame, press, pageLeft };
+  const land = () => act(() => frameFirstPageRef.current?.());
+  return { frame, press, pageLeft, land, viewport };
 }
 
 describe('the Quick Style lane', () => {
@@ -121,5 +124,56 @@ describe('the Quick Style lane', () => {
     expect(after.zoom).toBeCloseTo(framed.zoom, 5);
     expect(after.offset.x).toBeCloseTo(framed.offset.x, 3);
     expect(after.offset.y).toBeCloseTo(framed.offset.y, 3);
+  });
+
+  // The landing frame runs before the chrome it keeps clear has loaded (Contents, the strip, the lane): it frames again
+  // as each arrives, until the person moves the view.
+  it('frames the landing again as the lane arrives, and stops once the person presses', () => {
+    const { land, pageLeft, viewport } = setup();
+    land();
+    expect(pageLeft()).toBeLessThan(530);
+    lane.setAttribute('data-quick-style-lane', '');
+    act(() => {
+      vi.advanceTimersByTime(LANDING_CHECK_MS);
+    });
+    expect(pageLeft()).toBeCloseTo(530, 3);
+    // A press: the view is the person's now.
+    act(() => {
+      window.dispatchEvent(new Event('pointerdown'));
+    });
+    const held = viewport.get();
+    laneRect = new DOMRect(252, 70, 400, 0);
+    act(() => {
+      vi.advanceTimersByTime(LANDING_CHECK_MS * 3);
+    });
+    expect(viewport.get()).toEqual(held);
+  });
+
+  it('stops following the chrome after its time', () => {
+    const { land, pageLeft } = setup();
+    land();
+    const before = pageLeft();
+    act(() => {
+      vi.advanceTimersByTime(LANDING_SETTLE_MS + LANDING_CHECK_MS);
+    });
+    lane.setAttribute('data-quick-style-lane', '');
+    act(() => {
+      vi.advanceTimersByTime(LANDING_CHECK_MS * 3);
+    });
+    expect(pageLeft()).toBeCloseTo(before, 3);
+  });
+
+  it('stops following the chrome once another frame is asked for', () => {
+    const { land, frame, pageLeft } = setup();
+    land();
+    const framed = frame();
+    lane.setAttribute('data-quick-style-lane', '');
+    laneRect = new DOMRect(252, 70, 266, 0);
+    act(() => {
+      vi.advanceTimersByTime(LANDING_CHECK_MS * 3);
+    });
+    // Framed by request before the lane came: nothing frames it again for the lane.
+    expect(pageLeft()).toBeLessThan(530);
+    expect(framed).toBeTruthy();
   });
 });
