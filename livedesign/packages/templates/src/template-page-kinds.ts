@@ -9,6 +9,7 @@ import type { TemplateKind } from './templates';
 const PAGE_KIND_OF: Readonly<Partial<Record<TemplateKind, PageKind>>> = {
   'blank-logo': 'logo',
   'photo-edit': 'photo',
+  'blank-model': 'model',
   'blank-wireframe-phone': 'wireframe',
   'blank-wireframe-tablet': 'wireframe',
   'blank-wireframe-browser': 'wireframe',

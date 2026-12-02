@@ -68,6 +68,36 @@ describe('exports', () => {
     expect(xml).not.toContain('PAINT');
   });
 
+  it('writes each object watertight: one vertex a point, every edge shared by two triangles', () => {
+    const model: Model = {
+      parts: [
+        box({ id: 'a', group: 'g' }),
+        box({
+          id: 'h',
+          shape: 'cylinder',
+          size: [8, 8, 30],
+          at: [0, 0, -5],
+          hole: true,
+          group: 'g',
+        }),
+      ],
+    };
+    const xml = new TextDecoder().decode(export3mf(builder.build(model), model, 'T')!.at(-1)!.data);
+    const verts = [...xml.matchAll(/<vertex ([^/]*)\/>/g)].map((m) => m[1]);
+    expect(new Set(verts).size).toBe(verts.length);
+    const edges = new Map<string, number>();
+    for (const [, a, b, c] of xml.matchAll(/v1="(\d+)" v2="(\d+)" v3="(\d+)"/g))
+      for (const [u, v] of [
+        [a, b],
+        [b, c],
+        [c, a],
+      ] as const) {
+        const k = Number(u) < Number(v) ? `${u}-${v}` : `${v}-${u}`;
+        edges.set(k, (edges.get(k) ?? 0) + 1);
+      }
+    expect([...edges.values()].every((n) => n === 2)).toBe(true);
+  });
+
   it('paints nothing for one colour, and has nothing to export without a solid', () => {
     const model: Model = { parts: [box({ name: 'Cube' })] };
     const xml = new TextDecoder().decode(export3mf(builder.build(model), model, 'x')![2]!.data);

@@ -57,6 +57,29 @@ describe('an agent’s model pages', () => {
     expect(out.lines.at(-1)).toBe("Set page 1's model: 4 parts, plate Bambu Lab A1 mini.");
   });
 
+  it('sets a plate surface the printer takes, and refuses one it does not', () => {
+    const out = applyPageChanges(
+      tabOf(),
+      changes([
+        { op: 'add', kind: 'model' },
+        { op: 'model', page: 1, surface: 'cool' },
+      ]),
+      counter(),
+    );
+    if ('refusal' in out) throw new Error(out.refusal.message);
+    expect(modelOfPage(out.tab, out.tab.pages![0]!.id).surface).toBe('cool');
+    expect(out.lines.at(-1)).toBe("Set page 1's model: surface Cool Plate.");
+    const prusa = applyPageChanges(
+      out.tab,
+      changes([{ op: 'model', page: 1, plate: 'mk4', surface: 'cool' }]),
+      counter(),
+    );
+    expect('refusal' in prusa && prusa.refusal.message).toContain(
+      'Prusa MK4 plate has no Cool Plate',
+    );
+    expect('refusal' in parse([{ op: 'model', page: 1, surface: 'glass' }])).toBe(true);
+  });
+
   it('refuses a model change on another kind of page, a locked page, or past the limit', () => {
     const logo = tabOf({
       pages: [{ id: 'l', orientation: 'portrait', size: 'logo', kind: 'logo' }],

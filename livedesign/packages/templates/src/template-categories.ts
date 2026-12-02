@@ -106,6 +106,7 @@ export const TEMPLATE_CATEGORIES: readonly Omit<CategoryInfo, 'searchWords'>[] =
 type BlankKind =
   | 'blank'
   | 'blank-logo'
+  | 'blank-model'
   | 'blank-wireframe-phone'
   | 'blank-wireframe-tablet'
   | 'blank-wireframe-browser'

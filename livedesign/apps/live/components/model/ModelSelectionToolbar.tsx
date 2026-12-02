@@ -1,0 +1,195 @@
+'use client';
+
+// The bar over the selected parts (docs/specs/032-model/model-pages.md "The selection bar"), as the canvas's
+// selection toolbar floats over a selected element: Solid or Hole, Group or Ungroup, Duplicate, Mirror, Align, Drop to
+// Plate and Delete. Above the selection's box on screen, or under it when there is no room above; gone while a part
+// is dragged or turned, and for someone who may not edit.
+import { useLayoutEffect, useRef, useState } from 'react';
+import { withGroups } from '@livedesign/model-engine';
+import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
+import { modelUi, selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
+import * as act from '@/lib/model-editor/model-actions';
+import type { ScreenBox } from '@/lib/model-editor/scene';
+import { ModelGlyphs } from './model-icons';
+import { Heading, Item, ToolButton, ToolMenu } from './model-tool-parts';
+
+const AXES = ['X', 'Y', 'Z'] as const;
+const ALIGN_WORDS: Record<0 | 1 | 2, [string, string, string]> = {
+  0: ['Left', 'Centre', 'Right'],
+  1: ['Front', 'Centre', 'Back'],
+  2: ['Bottom', 'Middle', 'Top'],
+};
+const MIRROR_WORDS: Record<0 | 1 | 2, string> = {
+  0: 'Left to Right',
+  1: 'Front to Back',
+  2: 'Top to Bottom',
+};
+// Its gap from the selection, and from the stage's edges.
+const GAP = 14;
+const EDGE = 8;
+
+const same = (a: ScreenBox | null, b: ScreenBox | null) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    Math.abs(a.left - b.left) < 0.5 &&
+    Math.abs(a.top - b.top) < 0.5 &&
+    Math.abs(a.right - b.right) < 0.5 &&
+    Math.abs(a.bottom - b.bottom) < 0.5);
+
+export function ModelSelectionToolbar({
+  model: view,
+  onDrawn,
+  selectionBox,
+}: {
+  model: ModelEditorView;
+  // Calls back after each frame the view draws; returns the unsubscribe.
+  onDrawn: (fn: () => void) => () => void;
+  // The selection's box on the stage, px from its top left; null while there is none to show (a drag).
+  selectionBox: () => ScreenBox | null;
+}) {
+  const ui = useModelUi();
+  const sel = selectionOn(ui, view.focusId);
+  // Followed frame by frame, re-rendering only this bar.
+  const [box, setBox] = useState<ScreenBox | null>(null);
+  useLayoutEffect(() => {
+    const read = () => {
+      const next = selectionBox();
+      setBox((b) => (same(b, next) ? b : next));
+    };
+    read();
+    return onDrawn(read);
+  }, [onDrawn, selectionBox]);
+  const bar = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const shown = view.canEdit && sel.length > 0 && !!box;
+
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!shown || !el || !box) return setAt(null);
+    // Kept inside the stage it floats over (its offset parent).
+    const stage = el.offsetParent as HTMLElement | null;
+    const roomW = stage?.clientWidth || Infinity;
+    const roomH = stage?.clientHeight || Infinity;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const left = Math.max(EDGE, Math.min((box.left + box.right) / 2 - w / 2, roomW - w - EDGE));
+    // Above the parts, clear of the strip along the top; else under them, inside the stage's bottom.
+    const above = box.top - GAP - h;
+    const top = above >= 72 ? above : Math.min(box.bottom + GAP, roomH - h - EDGE);
+    setAt((a) => (a && a.left === left && a.top === top ? a : { left, top }));
+  }, [shown, box]);
+
+  if (!shown) return null;
+  const parts = view.model?.parts ?? [];
+  const set = view.model ? withGroups(view.model, sel) : new Set<string>();
+  const chosen = parts.filter((p) => set.has(p.id));
+  const allHoles = chosen.length > 0 && chosen.every((p) => p.hole);
+  const grouped = chosen.some((p) => p.group);
+  const hasWords = chosen.filter((p) => p.shape === 'text').length === 1;
+  return (
+    <div
+      ref={bar}
+      data-model-selection-bar=""
+      role="toolbar"
+      aria-label="Selected parts"
+      onPointerDown={(e) => e.stopPropagation()}
+      className="pointer-events-auto absolute z-10 flex animate-fade-in items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-1 shadow-lg shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40"
+      style={at ? { left: at.left, top: at.top } : { left: 0, top: 0, visibility: 'hidden' }}
+    >
+      {/* A text part (alone or in its group, a Name Tag's): its words, first, as that is what one changes most. */}
+      {hasWords ? (
+        <>
+          <ToolButton label="Edit Text" shortcut="Enter" onClick={() => modelUi.editText()}>
+            {ModelGlyphs.text()}
+          </ToolButton>
+          <span aria-hidden className="mx-0.5 h-5 w-px bg-slate-200 dark:bg-slate-700" />
+        </>
+      ) : null}
+      <ToolButton
+        label={allHoles ? 'Make Solid' : 'Make Hole'}
+        shortcut="H"
+        on={allHoles}
+        onClick={() => act.toggleHole(view)}
+      >
+        {allHoles ? ModelGlyphs.hole() : ModelGlyphs.solid()}
+      </ToolButton>
+      {grouped ? (
+        <ToolButton label="Ungroup" shortcut="⇧⌘G" onClick={() => act.ungroup(view)}>
+          {ModelGlyphs.ungroup()}
+        </ToolButton>
+      ) : (
+        <ToolButton
+          label="Group"
+          shortcut="⌘G"
+          disabled={chosen.length < 2}
+          onClick={() => act.group(view)}
+        >
+          {ModelGlyphs.group()}
+        </ToolButton>
+      )}
+      <ToolButton label="Duplicate" shortcut="⌘D" onClick={() => act.duplicate(view)}>
+        {ModelGlyphs.duplicate()}
+      </ToolButton>
+      <ToolMenu
+        label="Mirror"
+        shortcut="M"
+        glyph={ModelGlyphs.mirror()}
+        width={230}
+        openSignal={ui.menu?.name === 'mirror' ? ui.menu.n : 0}
+      >
+        {(close) =>
+          ([0, 1, 2] as const).map((axis) => (
+            <Item
+              key={axis}
+              name={`${AXES[axis]}: ${MIRROR_WORDS[axis]}`}
+              shortcut={AXES[axis]}
+              onPick={() => {
+                act.mirror(view, axis);
+                close();
+              }}
+            />
+          ))
+        }
+      </ToolMenu>
+      <ToolMenu
+        label="Align"
+        shortcut="L"
+        glyph={ModelGlyphs.align()}
+        width={300}
+        openSignal={ui.menu?.name === 'align' ? ui.menu.n : 0}
+      >
+        {(close) =>
+          ([0, 1, 2] as const).map((axis) => (
+            <div key={axis}>
+              <Heading>{`${AXES[axis]} axis`}</Heading>
+              <div className="grid grid-cols-3 gap-1">
+                {(['min', 'mid', 'max'] as const).map((where, i) => (
+                  <button
+                    key={where}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      act.align(view, axis, where);
+                      close();
+                    }}
+                    className="cursor-pointer rounded-lg px-2 py-2 text-sm text-slate-700 outline-none hover:bg-slate-50 focus-visible:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
+                  >
+                    {ALIGN_WORDS[axis][i]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </ToolMenu>
+      <ToolButton label="Drop to Plate" shortcut="D" onClick={() => act.drop(view)}>
+        {ModelGlyphs.drop()}
+      </ToolButton>
+      <span className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" aria-hidden />
+      <ToolButton label="Delete" shortcut="Delete" onClick={() => act.remove(view)}>
+        {ModelGlyphs.trash()}
+      </ToolButton>
+    </div>
+  );
+}

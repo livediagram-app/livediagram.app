@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { MODEL_MAX_PARTS, type Model, type Part } from './model';
+import { MODEL_MAX_PARTS, surfaceOf, type Model, type Part } from './model';
+import { applyModelOps, diffModel, parseModelOps } from './ops';
+import { parseModel, parsePart } from './parse';
 import {
+  landingHeight,
   addPart,
   alignParts,
   dropToPlate,
@@ -16,6 +19,7 @@ import {
   selectionBounds,
   setHole,
   setPlate,
+  setSurface,
   shapeDefaults,
   turnParts,
   ungroupParts,
@@ -228,5 +232,52 @@ describe('edits', () => {
     expect(setPlate({ parts: [] }, 'bambu')).toEqual({ parts: [] });
     expect(setPlate({ parts: [] }, 'h2d')).toEqual({ parts: [], plate: 'h2d' });
     expect(setPlate({ parts: [], plate: 'h2d' }, 'bambu')).toEqual({ parts: [] });
+  });
+});
+
+describe('landingHeight', () => {
+  const box = (min: [number, number, number], max: [number, number, number]) => ({ min, max });
+  it('rests on the highest solid under the footprint, ignoring holes and parts beside it', () => {
+    const model: Model = {
+      parts: [
+        parsePart({ id: 'low', shape: 'box', size: [40, 40, 10], at: [0, 0, 0] })!,
+        parsePart({ id: 'tall', shape: 'box', size: [10, 10, 30], at: [100, 0, 0] })!,
+        parsePart({
+          id: 'bore',
+          shape: 'cylinder',
+          size: [10, 10, 50],
+          at: [0, 0, 0],
+          hole: true,
+        })!,
+      ],
+    };
+    expect(landingHeight(model, box([-5, -5, 0], [5, 5, 10]), partBounds)).toBe(10);
+    expect(landingHeight(model, box([200, 200, 0], [210, 210, 10]), partBounds)).toBe(0);
+  });
+});
+
+// docs/specs/032-model/model-pages.md "The build plate": a surface by its maker's name, the plate's own by default.
+describe('plate surfaces', () => {
+  it('reads the plate’s own surface until another is set, and keeps only a surface the plate has', () => {
+    const m: Model = { parts: [] };
+    expect(surfaceOf(m)).toBe('textured-pei');
+    const cool = setSurface(m, 'cool');
+    expect(cool.surface).toBe('cool');
+    expect(setSurface(cool, 'textured-pei')).toEqual({ parts: [] });
+    expect(setSurface(m, 'textured-pei')).toBe(m);
+    expect(setPlate(cool, 'a1mini').surface).toBe('cool');
+    const prusa = setPlate(cool, 'mk4');
+    expect(prusa.surface).toBeUndefined();
+    expect(surfaceOf(prusa)).toBe('prusa-satin');
+    expect(surfaceOf({ plate: 'mk4', surface: 'cool' })).toBe('prusa-satin');
+  });
+
+  it('sends a surface change as one plate op, and reads it back', () => {
+    const before: Model = { parts: [] };
+    const after = setSurface(before, 'engineering');
+    const ops = diffModel(before, after);
+    expect(ops).toEqual([{ op: 'plate', plate: 'bambu', surface: 'engineering' }]);
+    expect(applyModelOps(before, parseModelOps(JSON.parse(JSON.stringify(ops)))!)).toEqual(after);
+    expect(parseModel({ parts: [], surface: 'nope' })).toEqual({ parts: [] });
   });
 });

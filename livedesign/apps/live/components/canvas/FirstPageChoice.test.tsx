@@ -7,23 +7,25 @@ import { FirstPageChoice } from './FirstPageChoice';
 afterEach(() => cleanup());
 
 describe('FirstPageChoice', () => {
-  it('moves between the three cards with the arrow keys, two by two', () => {
+  it('moves between the four cards with the arrow keys, two by two', () => {
     const onChoose = vi.fn();
     render(<FirstPageChoice zoom={1} onChoose={onChoose} />);
     const cards = screen.getAllByRole('button');
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(4);
     cards[0]!.focus();
     fireEvent.keyDown(cards[0]!, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(cards[1]);
-    // Two a row, the third across both: down from the second card is the third (Photo).
+    // Two a row: down from the second card is the fourth (3D Model), and right from it wraps to the first.
     fireEvent.keyDown(cards[1]!, { key: 'ArrowDown' });
-    expect(document.activeElement).toBe(cards[2]);
-    fireEvent.keyDown(cards[2]!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(cards[3]);
+    fireEvent.keyDown(cards[3]!, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(cards[0]);
     fireEvent.click(cards[0]!);
     expect(onChoose).toHaveBeenCalledWith('logo');
     fireEvent.click(cards[2]!);
     expect(onChoose).toHaveBeenCalledWith('photo');
+    fireEvent.click(cards[3]!);
+    expect(onChoose).toHaveBeenCalledWith('model');
   });
 
   it('turns to Choose a Device for a wireframe, and back', () => {

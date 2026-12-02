@@ -1,6 +1,6 @@
 'use client';
 
-// An empty tab's template start (docs/specs/007-editor/start-diagramming.md): Start Making Pages, a start panel
+// An empty tab's template start (docs/specs/007-editor/start-diagramming.md): Start Designing, a start panel
 // (StartPanel). Recommended and its groups beside a grid of the templates, each its preview over its name and line; a
 // search across them; the × starts from nothing. Choosing a template lands it on the tab at once. After each
 // category's templates come its Community tiles (@liveworkspace/community-ui/start), the month's most liked posts
@@ -83,7 +83,7 @@ const COPY: Record<
   { title: string; line: string; noMatch: string; help: HelpArticleKey }
 > = {
   pages: {
-    title: 'Start Making Pages',
+    title: 'Start Designing',
     line: 'Pick something to make, or close this to start from a blank page.',
     noMatch: 'page templates',
     help: 'templates',

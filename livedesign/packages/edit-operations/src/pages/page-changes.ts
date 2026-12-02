@@ -52,7 +52,7 @@ import {
   plural,
 } from '@livedesign/design';
 import { buildPageLayout, layoutCatalogueFor } from '@livedesign/templates';
-import { plateOf, setPlate } from '@livedesign/model-engine';
+import { SURFACES, plateOf, setPlate, setSurface, surfaceOf } from '@livedesign/model-engine';
 import { enterPages, type PagesIds } from './enter';
 import { layoutTextOf } from './layout-text';
 import { pageLabel, pageSummaries, resolvePage, sizeLabel } from './summary';
@@ -133,7 +133,7 @@ function messageFor(why: PageEditRefusal, tab: Tab, page: Pick<Page, 'kind'>): s
         : 'A photo page has no background: its photo is its background.',
     page_limit: 'A tab holds at most 100 pages: delete one first.',
     photo_limit: 'A tab holds at most 10 photo pages: delete one first.',
-    model_limit: 'A tab holds at most 10 model pages: delete one first.',
+    model_limit: 'A tab holds one 3D model: add another tab for another model.',
     last_page: "That is the tab's only page: add another before deleting it.",
     not_a_wireframe: `${aKind} page has no device: device, frameLook and systemBars are a wireframe page's.`,
     kind_not_offered: kindNotOffered(tab, kindWord(kind)),
@@ -405,10 +405,23 @@ export function applyPageChanges(
           let model = modelOfPage(current, page.id);
           if (change.parts) model = { ...model, parts: change.parts };
           if (change.plate) model = setPlate(model, change.plate);
+          if (change.surface) {
+            if (!(plateOf(model).surfaces as readonly string[]).includes(change.surface))
+              stop(
+                'invalid_value',
+                `The ${plateOf(model).label} plate has no ${SURFACES[change.surface].label}: it takes ${plateOf(
+                  model,
+                )
+                  .surfaces.map((s) => SURFACES[s].label)
+                  .join(', ')}.`,
+              );
+            model = setSurface(model, change.surface);
+          }
           current = withModel(current, page.id, model);
           const said = [
             ...(change.parts ? [plural(change.parts.length, 'part')] : []),
             ...(change.plate ? [`plate ${plateOf(model).label}`] : []),
+            ...(change.surface ? [`surface ${SURFACES[surfaceOf(model)].label}`] : []),
           ];
           lines.push(`Set page ${placeOf(page.id)}'s model: ${said.join(', ')}.`);
           return;

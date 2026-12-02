@@ -15,11 +15,13 @@ import {
   PART_SIZE_MIN,
   PART_TEXT_MAX,
   PLATES,
+  SURFACES,
   type Model,
   type Outline,
   type Part,
   type PartShape,
   type PlateId,
+  type SurfaceId,
   type Vec3,
 } from './model';
 
@@ -53,6 +55,9 @@ const isShape = (v: unknown): v is PartShape =>
 
 export const isPlateId = (v: unknown): v is PlateId =>
   typeof v === 'string' && Object.hasOwn(PLATES, v);
+
+export const isSurfaceId = (v: unknown): v is SurfaceId =>
+  typeof v === 'string' && Object.hasOwn(SURFACES, v);
 
 const HEX = /^#[0-9a-f]{6}$/;
 export const isHex = (v: unknown): v is string => typeof v === 'string' && HEX.test(v);
@@ -153,7 +158,8 @@ export function parseModel(v: unknown): Model {
     parts.push(p);
   }
   const plate = isRecord(v) && isPlateId(v.plate) && v.plate !== 'bambu' ? v.plate : undefined;
-  return plate ? { parts, plate } : { parts };
+  const surface = isRecord(v) && isSurfaceId(v.surface) ? v.surface : undefined;
+  return { parts, ...(plate ? { plate } : {}), ...(surface ? { surface } : {}) };
 }
 
 /** A tab's models by page id, each read defensively; a tab without any answers {}. */

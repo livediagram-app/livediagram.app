@@ -5,6 +5,7 @@ import {
   lucideAppWindow,
   lucideImage,
   lucideLayoutGrid,
+  lucidePackage,
   lucideShapes,
 } from '@liveworkspace/icons/lucide';
 import type { StartKindOption } from '@liveworkspace/workbench/components/start/StartKindFilter';
@@ -34,5 +35,11 @@ export const START_PAGE_TYPES: readonly StartKindOption<StartPageType>[] = [
     name: 'Photo',
     line: 'A picture to edit, with layers, brushes and filters.',
     icon: lucideGlyph(lucideImage, 16),
+  },
+  {
+    id: 'model',
+    name: '3D Model',
+    line: 'A part to 3D print, built from shapes, text and holes.',
+    icon: lucideGlyph(lucidePackage, 16),
   },
 ];

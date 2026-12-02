@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { MODEL_MAX_PAGES, type Model } from '@livedesign/model-engine';
-import { modelOfPage, roomForModelPage, withModel, withoutModel } from './model-pages';
+import { roomForModelPage, withModel, withoutModel } from './model-pages';
 import {
+  ONE_PAGE_KINDS,
+  lastPageOfTabKind,
   newModelPage,
   pageDimensions,
   pageHasOrientation,
@@ -37,8 +39,13 @@ const model: Model = {
     },
   ],
 };
-const tabOf = (pages: Page[], models?: Record<string, Model>): Tab =>
-  ({ id: 't', name: 'T', elements: [], pages, ...(models ? { models } : {}) }) as Tab;
+const tabOf = (pages: Page[], models?: Record<string, Model>): Tab => ({
+  id: 't',
+  name: 'T',
+  elements: [],
+  pages,
+  ...(models ? { models } : {}),
+});
 
 describe('model pages', () => {
   it('reads a stored model page as its landscape viewport, never painted', () => {
@@ -87,34 +94,20 @@ describe('model pages', () => {
     expect(tab.models).toEqual({ p: { parts: [] } });
   });
 
-  it('adds, duplicates and removes model pages, their models with them', () => {
-    let tab = tabOf([newModelPage('m1')], { m1: model });
-    const added = pageAdded(tab, 'model', 'm2');
-    if (!('tab' in added)) throw new Error('refused');
-    tab = added.tab;
-    expect(modelOfPage(tab, 'm2')).toEqual({ parts: [] });
-    const like = pageAddedLike(tab, 'm1', 'm3');
-    if (!('tab' in like)) throw new Error('refused');
-    expect(pagesOf(like.tab).map((p) => p.kind)).toEqual(['model', 'model', 'model']);
-    const dup = pageDuplicated(tab, 'm1', 'copy-12345678');
-    if (!('tab' in dup)) throw new Error('refused');
-    const copy = modelOfPage(dup.tab, 'copy-12345678');
-    expect(copy.parts).toHaveLength(2);
-    expect(copy.parts[0]!.id).not.toBe('a');
-    expect(copy.parts[0]!.group).toBe(copy.parts[1]!.group);
-    expect(copy.parts[0]!.group).not.toBe('g');
-    const removed = pageRemoved(dup.tab, 'm1');
-    if (!('tab' in removed)) throw new Error('refused');
-    expect(Object.keys(removed.tab.models ?? {})).not.toContain('m1');
-    expect(pageBackgroundSet(tab, 'm1', {})).toEqual({ refused: 'background_not_offered' });
-  });
-
-  it('holds a tab to ten model pages', () => {
-    const pages = Array.from({ length: MODEL_MAX_PAGES }, (_, i) => newModelPage(`m${i}`));
-    const tab = tabOf(pages);
+  // "One model a tab": a model tab holds its one model page.
+  it('holds a model tab to its one page, and takes its model with it as it goes', () => {
+    const tab = tabOf([newModelPage('m1')], { m1: model });
+    expect(MODEL_MAX_PAGES).toBe(1);
     expect(roomForModelPage(tab)).toBe(false);
-    expect(pageAdded(tab, 'model', 'more')).toEqual({ refused: 'model_limit' });
-    expect(pageDuplicated(tab, 'm0', 'more')).toEqual({ refused: 'model_limit' });
+    expect(pageAdded(tab, 'model', 'm2')).toEqual({ refused: 'model_limit' });
+    expect(pageAddedLike(tab, 'm1', 'm3')).toEqual({ refused: 'model_limit' });
+    expect(pageDuplicated(tab, 'm1', 'copy-12345678')).toEqual({ refused: 'model_limit' });
+    expect(pageBackgroundSet(tab, 'm1', {})).toEqual({ refused: 'background_not_offered' });
+    // A tab stored with two (before one model a tab) still loses a page's model with the page.
+    const two = tabOf([newModelPage('m1'), newModelPage('m2')], { m1: model, m2: model });
+    const removed = pageRemoved(two, 'm1');
+    if (!('tab' in removed)) throw new Error('refused');
+    expect(Object.keys(removed.tab.models ?? {})).toEqual(['m2']);
   });
 
   it('sets and clears a page’s model', () => {
@@ -143,5 +136,14 @@ describe('model pages', () => {
     // A save that names nothing takes every saved model over the stored ones.
     expect(mergeSaveOverStored(stored, mine, {}).models).toEqual({ a: model, b: { parts: [] } });
     expect(mergeSaveOverStored(tabOf(pages), tabOf(pages), {}).models).toBeUndefined();
+  });
+});
+
+// docs/specs/032-model/model-pages.md "One model a tab": a model tab holds its one model, so nothing adds another page.
+describe('one model a tab', () => {
+  it('offers no page to add another like on a model tab', () => {
+    const tab = [{ id: 'm', kind: 'model' as const }];
+    expect(ONE_PAGE_KINDS.has('model')).toBe(true);
+    expect(lastPageOfTabKind(tab)).toBeUndefined();
   });
 });

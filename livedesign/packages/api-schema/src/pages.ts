@@ -22,7 +22,7 @@ type WireframeFields = {
 
 import type { LayoutText, LayoutTextSlot } from '@liveworkspace/edit-operations/layout-slots';
 import type { PageText } from '@liveworkspace/edit-operations/laid-out-texts';
-import type { Part, PlateId } from '@livedesign/model-engine';
+import type { Part, PlateId, SurfaceId } from '@livedesign/model-engine';
 
 export {
   LAYOUT_SLOT_ITEMS_MAX,
@@ -93,7 +93,7 @@ export type PageChange =
   | { op: 'delete'; page: PageRef }
   // A model page's parts, the whole list, and its plate (docs/specs/032-model/model-pages.md "Agents"), each part read
   // as the editor reads one.
-  | { op: 'model'; page: PageRef; parts?: Part[]; plate?: PlateId }
+  | { op: 'model'; page: PageRef; parts?: Part[]; plate?: PlateId; surface?: SurfaceId }
   // Every other page of the page's kind takes its background, as the Background tab's Apply to All.
   | { op: 'apply_background_to_all'; page: PageRef }
   // The tab's style, as the Tab Style dialog sets it (docs/specs/024-agents/pages-for-agents.md "tab_style"): at
@@ -158,6 +158,8 @@ export type PageSummary = {
   // A model page's plate (its id and size, mm) and parts (docs/specs/032-model/model-pages.md "Agents").
   plate?: PlateId;
   plateSize?: { label: string; width: number; depth: number };
+  // Its plate's surface (SURFACES): the one it names, else the plate's own.
+  surface?: SurfaceId;
   parts?: ModelPartSummary[];
   device?: WireframeDeviceId;
   frameLook?: WireframeFrameLook;

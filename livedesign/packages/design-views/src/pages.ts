@@ -1,7 +1,7 @@
 // The `pages` view (docs/specs/024-agents/pages-for-agents.md "Reading: the pages view"): an
 // Pages tab's pages in row order, each with its rectangle and the refs of what is on it, and the
 // layouts each kind on the tab offers. Kept to the budget like every view: whole lines in order, then what was left out.
-import { pageSummaries, type PagesView, type ViewDoor } from '@livedesign/api-schema';
+import { pageSummaries, type ModelPartSummary, type PagesView, type ViewDoor } from '@livedesign/api-schema';
 import {
   elementIdsOnPage,
   pagesOf,
@@ -29,6 +29,31 @@ const ELEMENT = { one: 'element line', many: 'element lines' };
 
 const KIND_ORDER: readonly PageKind[] = ['logo', 'wireframe', 'photo'];
 const PHOTO_LAYER = { one: 'layer line', many: 'layer lines' };
+const MODEL_PART = { one: 'part line', many: 'part lines' };
+
+const mm = (v: number) => String(Math.round(v * 100) / 100);
+const triple = (v: readonly number[]) => v.map(mm).join(',');
+
+/** One part of a model page, as the "model" change takes it back. */
+export function modelPartLine(p: ModelPartSummary): string {
+  const bits = [
+    `part ${p.id}`,
+    p.shape,
+    ...(p.name ? [jsonString(p.name)] : []),
+    ...(p.text ? [`text ${jsonString(p.text)}`] : []),
+    `${p.size.map(mm).join('x')} mm`,
+    `at ${triple(p.at)}`,
+    ...(p.turn && p.turn.some((t) => t) ? [`turn ${triple(p.turn)}`] : []),
+    p.hole ? 'hole' : p.colour,
+    ...(p.group ? [`group ${p.group}`] : []),
+    ...(p.radius ? [`radius ${mm(p.radius)}`] : []),
+    ...(p.sides ? [`sides ${p.sides}`] : []),
+    ...(p.top !== undefined ? [`top ${mm(p.top)}`] : []),
+    ...(p.wall ? [`wall ${mm(p.wall)}`] : []),
+    ...(p.thickness ? [`thickness ${mm(p.thickness)}`] : []),
+  ];
+  return bits.join(' · ');
+}
 
 const sizeName = (size: keyof typeof PAGE_SIZES, orientation: 'portrait' | 'landscape' | null) => {
   const s = PAGE_SIZES[size];
@@ -98,7 +123,9 @@ export function pagesView(model: ViewModel, options: PagesOptions = {}): ViewRes
     const facts = [
       photo
         ? `photo ${photo.width}x${photo.height} px, ${photo.layers.length} layer${photo.layers.length === 1 ? '' : 's'}`
-        : `${p.kind ?? 'blank'} ${sizeName(p.size, p.orientation)}`,
+        : p.kind === 'model'
+          ? `model on ${p.plateSize ? `${p.plateSize.width}x${p.plateSize.depth} mm plate` : 'plate'}${p.plate ? ` (${p.plate})` : ''}, ${p.parts?.length ?? 0} part${p.parts?.length === 1 ? '' : 's'}`
+          : `${p.kind ?? 'blank'} ${sizeName(p.size, p.orientation)}`,
       `at ${x},${y} ${width}x${height}`,
       ...(p.background ? [`background ${p.background}`] : []),
       ...(p.locked ? ['locked'] : []),
@@ -116,6 +143,10 @@ export function pagesView(model: ViewModel, options: PagesOptions = {}): ViewRes
           text: `${'  '.repeat(depth + 1)}layer ${jsonString(layer.name)} · ${layer.layerKind}${layer.visible === false ? ' · hidden' : ''}${layer.opacity !== undefined && layer.opacity < 1 ? ` · ${Math.round(layer.opacity * 100)}%` : ''}${layer.blend ? ` · ${layer.blend}` : ''}`,
           noun: PHOTO_LAYER,
         });
+    // A model's parts (docs/specs/032-model/model-pages.md "Agents"), in the model's order: what the "model" change
+    // sets, in mm, Z up, `at` the part's bottom centre.
+    for (const part of p.kind === 'model' ? (p.parts ?? []) : [])
+      lines.push({ text: `  ${modelPartLine(part)}`, noun: MODEL_PART });
     // What is on it, one outline line each: the refs and text a layout's sample is replaced by.
     for (const node of nodes) {
       lines.push({ text: outlineLine(model, node, 1), noun: ELEMENT });

@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { modelUi } from '@/lib/model-editor/model-ui';
+import { MODEL_CATEGORIES, MODEL_TILES } from './model-catalogue';
+import { modelView } from './model-view-test-utils';
+
+vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
+// Text tiles draw their letters from a font: here, a square for any text.
+vi.mock('@/lib/model-editor/text-outline', () => ({
+  DEFAULT_TEXT_FONT: 'sans',
+  textPartOutline: async () => ({
+    outline: {
+      contours: [
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ],
+      ],
+      fill: 'nonzero',
+    },
+    aspect: 2,
+  }),
+}));
+
+afterEach(() => modelUi.reset());
+
+// docs/specs/032-model/model-pages.md "The 3D tools".
+describe('the 3D palette', () => {
+  it('has five categories, each tile with a name and a line, and unique ids', () => {
+    expect(MODEL_CATEGORIES.map((c) => c.label)).toEqual([
+      'Basic',
+      'Text',
+      'Symbols',
+      'Holes',
+      'Fixings',
+    ]);
+    const all = MODEL_CATEGORIES.flatMap((c) => c.tiles!);
+    expect(new Set(all.map((t) => t.id)).size).toBe(all.length);
+    for (const t of all) expect(t.label && t.description).toBeTruthy();
+  });
+
+  it('adds every tile, a piece of several as one group, selected', async () => {
+    for (const t of MODEL_TILES.values()) {
+      if (t.id === 'icon') continue;
+      const { view, box } = modelView([]);
+      await t.add(view);
+      const made = box.model.parts;
+      expect(made.length, t.id).toBeGreaterThan(0);
+      if (made.length > 1) expect(new Set(made.map((p) => p.group)).size, t.id).toBe(1);
+      expect([...modelUi.get().selection].sort(), t.id).toEqual(made.map((p) => p.id).sort());
+    }
+  });
+
+  it('cuts with holes standing on the plate, and lands a dropped tile where it was dropped', async () => {
+    const { view, box } = modelView([
+      { id: 'a', shape: 'box', size: [20, 20, 10], at: [30, 0, 0], colour: '#3b82f6' },
+    ]);
+    await MODEL_TILES.get('screw-hole')!.add(view, [30, 0]);
+    const holes = box.model.parts.filter((p) => p.hole);
+    expect(holes).toHaveLength(2);
+    expect(holes.every((p) => p.at[0] === 30 && p.at[1] === 0)).toBe(true);
+    // Not lifted onto the box it cuts into.
+    expect(Math.min(...holes.map((p) => p.at[2]))).toBe(0);
+    await MODEL_TILES.get('shape-box')!.add(view, [30, 0]);
+    // A solid lands on top of the box under it.
+    expect(box.model.parts.at(-1)!.at[2]).toBe(10);
+  });
+
+  it('opens the icon picker from Icon…', () => {
+    const { view } = modelView([]);
+    void MODEL_TILES.get('icon')!.add(view);
+    expect(modelUi.get().dialog).toBe('icon');
+  });
+});

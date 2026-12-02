@@ -64,13 +64,38 @@ export type Part = {
   outline?: Outline; // text, outline
 };
 
-/** The printers' plates, mm. */
-export const PLATES = {
-  a1mini: { label: 'Bambu Lab A1 mini', width: 180, depth: 180 },
-  bambu: { label: 'Bambu Lab A1, P1, X1', width: 256, depth: 256 },
-  h2d: { label: 'Bambu Lab H2D', width: 350, depth: 320 },
-  mk4: { label: 'Prusa MK4', width: 250, depth: 210 },
+/** The build surfaces, by the names their makers sell them under (docs/specs/032-model/model-pages.md "The build
+ *  plate"): what the plate looks like in the view. */
+// `colour` the sheet's own; `grain` a textured sheet's speckle.
+export const SURFACES = {
+  'textured-pei': { label: 'Textured PEI Plate', colour: '#a8834e', grain: true },
+  'smooth-pei': { label: 'Smooth PEI Plate', colour: '#c4a062', grain: false },
+  cool: { label: 'Cool Plate', colour: '#34363a', grain: false },
+  supertack: { label: 'Cool Plate SuperTack', colour: '#2b2f36', grain: false },
+  engineering: { label: 'Engineering Plate', colour: '#45474b', grain: true },
+  'prusa-satin': { label: 'Satin Sheet', colour: '#3b3c38', grain: true },
+  'prusa-smooth': { label: 'Smooth PEI Sheet', colour: '#b99559', grain: false },
+  'prusa-textured': { label: 'Textured PEI Sheet', colour: '#9f7c47', grain: true },
 } as const;
+export type SurfaceId = keyof typeof SURFACES;
+
+const BAMBU_SURFACES = ['textured-pei', 'smooth-pei', 'cool', 'supertack', 'engineering'] as const;
+
+/** The printers' plates, mm, each with the surfaces made for it, the one it ships with first. */
+export const PLATES = {
+  a1mini: { label: 'Bambu Lab A1 mini', width: 180, depth: 180, surfaces: BAMBU_SURFACES },
+  bambu: { label: 'Bambu Lab A1, P1, P2S, X1', width: 256, depth: 256, surfaces: BAMBU_SURFACES },
+  h2d: { label: 'Bambu Lab H2D', width: 350, depth: 320, surfaces: BAMBU_SURFACES },
+  mk4: {
+    label: 'Prusa MK4',
+    width: 250,
+    depth: 210,
+    surfaces: ['prusa-satin', 'prusa-smooth', 'prusa-textured'],
+  },
+} as const satisfies Record<
+  string,
+  { label: string; width: number; depth: number; surfaces: readonly SurfaceId[] }
+>;
 export type PlateId = keyof typeof PLATES;
 export const DEFAULT_PLATE: PlateId = 'bambu';
 
@@ -79,10 +104,13 @@ export type Model = {
   parts: Part[];
   // Absent is the default plate.
   plate?: PlateId;
+  // The plate's surface; absent (or one its plate has not) is the one it ships with.
+  surface?: SurfaceId;
 };
 
 /** The limits (docs/specs/032-model/model-pages.md "A model page", "Parts, holes and groups"). */
-export const MODEL_MAX_PAGES = 10;
+// One model a tab (docs/specs/032-model/model-pages.md "One model a tab"): another model is another tab.
+export const MODEL_MAX_PAGES = 1;
 export const MODEL_MAX_PARTS = 300;
 export const PART_SIZE_MIN = 0.1;
 export const PART_SIZE_MAX = 1000;
@@ -132,5 +160,11 @@ export const partName = (p: Pick<Part, 'name' | 'shape'>): string => p.name || S
 export const SMOOTH_SIDES = 64;
 
 export const plateOf = (model: Pick<Model, 'plate'>) => PLATES[model.plate ?? DEFAULT_PLATE];
+
+/** The model's plate surface: the one it names when its plate has it, else the plate's own. */
+export function surfaceOf(model: Pick<Model, 'plate' | 'surface'>): SurfaceId {
+  const offered: readonly SurfaceId[] = plateOf(model).surfaces;
+  return model.surface && offered.includes(model.surface) ? model.surface : offered[0]!;
+}
 
 export const emptyModel = (): Model => ({ parts: [] });

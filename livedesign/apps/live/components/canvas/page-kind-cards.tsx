@@ -54,6 +54,11 @@ export const PAGE_KINDS: readonly PageKindChoice[] = [
     name: 'Photo',
     line: 'A picture to edit: layers, brushes, adjustments and filters.',
   },
+  {
+    kind: 'model',
+    name: '3D Model',
+    line: 'A model to 3D print, built from shapes and holes.',
+  },
 ];
 
 export function PageKindCard({
@@ -86,6 +91,8 @@ export function PageKindCard({
           <WireframeMiniature />
         ) : choice.kind === 'photo' ? (
           <PhotoMiniature />
+        ) : choice.kind === 'model' ? (
+          <ModelMiniature />
         ) : (
           <LogoMiniature />
         )}
@@ -99,6 +106,30 @@ export function PageKindCard({
         </span>
       </span>
     </button>
+  );
+}
+
+// A build plate seen from above and to one side, its grid fading back, with a block on it that has a round hole
+// cut through it and a small cylinder beside it.
+function ModelMiniature() {
+  const grid = 'stroke-slate-300 dark:stroke-slate-600';
+  return (
+    <svg width="104" height="70" viewBox="0 0 104 70" aria-hidden className="drop-shadow-sm">
+      <path d="M8 50 52 36l44 14-44 16Z" className="fill-white dark:fill-slate-700" />
+      <g fill="none" strokeWidth="0.6" className={grid}>
+        <path d="M19 46.5 63 61.3M30 43 74 57.7M41 39.5 85 54.2" />
+        <path d="M19 53.6 63 39.5M30 57.6 74 43M41 61.6 85 46.5" />
+      </g>
+      <path d="M52 66 8 50M52 66l44-16" fill="none" strokeWidth="1.5" className="stroke-brand-500" />
+      {/* A block with a hole through it. */}
+      <path d="M30 46V30l18-6 18 6v16l-18 6Z" className="fill-brand-400" />
+      <path d="M30 30l18 6 18-6-18-6Z" className="fill-brand-300" />
+      <path d="M48 36v16l18-6V30Z" className="fill-brand-600" />
+      <ellipse cx="48" cy="30" rx="6" ry="2.6" className="fill-brand-700" />
+      {/* A small cylinder beside it. */}
+      <path d="M70 52v-9h12v9c0 1.4-2.7 2.6-6 2.6S70 53.4 70 52Z" className="fill-amber-400" />
+      <ellipse cx="76" cy="43" rx="6" ry="2.6" className="fill-amber-300" />
+    </svg>
   );
 }
 

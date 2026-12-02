@@ -64,6 +64,13 @@ describe('resolveEditorCapabilities', () => {
     expect([viewer.photoEdit, viewer.photoInspect]).toEqual([false, false]);
   });
 
+  it('gives model pages to an Editor alone: a Participant and a Viewer turn the view and export', () => {
+    const editor = resolveEditorCapabilities({ level: 'edit', adderKey: null });
+    const participant = resolveEditorCapabilities({ level: 'participate', adderKey: ME });
+    const viewer = resolveEditorCapabilities({ level: 'view', adderKey: ME });
+    expect([editor.modelEdit, participant.modelEdit, viewer.modelEdit]).toEqual([true, false, false]);
+  });
+
   it('gives a Viewer nothing', () => {
     const can = resolveEditorCapabilities({ level: 'view', adderKey: ME });
     expect(can.takePart || can.addContent || can.planCards || can.sheetCells).toBe(false);

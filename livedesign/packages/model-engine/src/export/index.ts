@@ -112,15 +112,28 @@ export function export3mf(
     );
     const first = partsById.get(parts[0]!);
     const name = u.group ? `Group ${n + 1}` : first ? partName(first) : `Part ${n + 1}`;
+    // The view's mesh splits a vertex at each sharp edge (one normal a face); a slicer wants one vertex a point, or it
+    // reads the edges as open. Welded by the written coordinates, so what is one point in the file is one vertex.
     const verts: string[] = [];
-    for (let i = 0; i < p.length; i += 3)
-      verts.push(`<vertex x="${num(p[i]!)}" y="${num(p[i + 1]!)}" z="${num(p[i + 2]!)}"/>`);
+    const at = new Map<string, number>();
+    const weld = new Uint32Array(p.length / 3);
+    for (let i = 0; i < p.length; i += 3) {
+      const key = `x="${num(p[i]!)}" y="${num(p[i + 1]!)}" z="${num(p[i + 2]!)}"`;
+      let v = at.get(key);
+      if (v === undefined) {
+        v = verts.length;
+        at.set(key, v);
+        verts.push(`<vertex ${key}/>`);
+      }
+      weld[i / 3] = v;
+    }
     const tris: string[] = [];
     for (let t = 0; t < ix.length; t += 3) {
+      const [a, b, c3] = [weld[ix[t]!]!, weld[ix[t + 1]!]!, weld[ix[t + 2]!]!];
+      // A triangle welded to a sliver has no area to print.
+      if (a === b || b === c3 || a === c3) continue;
       const c = triColour[t / 3]!;
-      tris.push(
-        `<triangle v1="${ix[t]}" v2="${ix[t + 1]}" v3="${ix[t + 2]}" p1="${c}" PAINT${c}/>`,
-      );
+      tris.push(`<triangle v1="${a}" v2="${b}" v3="${c3}" p1="${c}" PAINT${c}/>`);
     }
     objects.push(
       `<object id="${n + 2}" type="model" name="${xml(name)}" pid="1" pindex="${triColour[0] ?? 0}"><mesh><vertices>${verts.join('')}</vertices><triangles>${tris.join('')}</triangles></mesh></object>`,

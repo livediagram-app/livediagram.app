@@ -29,6 +29,7 @@ const ALL_KINDS = [
   'blank-wireframe-laptop',
   'blank-wireframe-watch',
   'photo-edit',
+  'blank-model',
   'logo-design',
   'wireframe-mobile-app',
   'wireframe-website',

@@ -1,0 +1,242 @@
+'use client';
+
+// The editor's wiring for model pages (docs/specs/032-model/model-pages.md), in one place so the editor's state hook
+// composes it with a single call: the page in focus (only it is live), the working parts (three.js and the manifold
+// kernel, fetched once a tab has a model page), each edit as a tab edit (one undo step), the selection kept to parts
+// that still exist, and the pages' view with `model` in it.
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  modelsOf,
+  pageKindOf,
+  tabPageKind,
+  withModel,
+  type LaidOutPage,
+  type Tab,
+} from '@livedesign/design';
+import type { Model } from '@livedesign/model-engine';
+import type { ModelBuilder } from '@livedesign/model-engine/build';
+import type { PagesModeView } from '@/hooks/editor/usePagesMode';
+import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
+import type { ModelRuntime } from '@/lib/model-editor/runtime';
+import { pageFocusOf } from '@/lib/photo-editor/photo-focus';
+import { modelUi } from '@/lib/model-editor/model-ui';
+import { track } from '@/lib/telemetry';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+
+type Rect = { x: number; y: number; width: number; height: number };
+
+const EMPTY: Model = { parts: [] };
+// A page's picture out of focus, in CSS pixels across: sharp enough for the canvas at a glance and the thumbnails.
+const STILL_WIDTH = 640;
+
+export type ModelEditorView = {
+  hasModelPage: boolean;
+  tabId: string;
+  // The model page in focus, and its model.
+  focusId: string | null;
+  model: Model | null;
+  models: Record<string, Model>;
+  // An Editor on an unlocked page.
+  canEdit: boolean;
+  // The page in focus is locked (its viewport still turns).
+  locked: boolean;
+  runtime: ModelRuntime | null;
+  builder: ModelBuilder | null;
+  // The kernel failed to load: the page says so.
+  failed: boolean;
+  /** Takes a page into focus (a press on it). */
+  press: (pageId: string) => void;
+  /** One edit of the model in focus, one undo step; null or the same model changes nothing. `event` is the
+   *  telemetry name (`Element · Used ·`). */
+  edit: (change: (model: Model) => Model | null, event?: string) => void;
+  // Each page's last picture (its preview while it is out of focus), by page id.
+  previews: Record<string, string>;
+  setPreview: (pageId: string, url: string) => void;
+  toast: (message: string) => void;
+};
+
+export function useModelEditor<V extends PagesModeView>({
+  pagesModeView,
+  pages,
+  activeTab,
+  commitTabs,
+  visibleRect,
+  viewport,
+  canEdit,
+  toast,
+}: {
+  pagesModeView: V | null;
+  pages: readonly LaidOutPage[] | null;
+  activeTab: Tab;
+  commitTabs: (map: (tabs: Tab[]) => Tab[]) => void;
+  visibleRect: () => Rect | null;
+  viewport: ViewportStore;
+  canEdit: boolean;
+  toast: (message: string) => void;
+}) {
+  const tabId = activeTab.id;
+  const hasModelPage = !!pages?.some((p) => pageKindOf(p) === 'model');
+  const [rt, setRt] = useState<ModelRuntime | null>(null);
+  const [builder, setBuilder] = useState<ModelBuilder | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!hasModelPage || rt) return;
+    let live = true;
+    void import('@/lib/model-editor/runtime')
+      .then(async (m) => {
+        const kernel = await m.loadKernel();
+        if (!live) return;
+        setRt(m);
+        setBuilder(new m.ModelBuilder(kernel));
+      })
+      .catch(() => {
+        if (live) setFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [hasModelPage, rt]);
+  useEffect(() => () => builder?.dispose(), [builder]);
+
+  const [pressed, setPressed] = useState<string | null>(null);
+  // While the canvas has no visible rect for a moment (a dialog over it), the page keeps its focus: losing it would
+  // throw the live viewport away and make it again.
+  const lastFocus = useRef<string | null>(null);
+  const focusId = useSyncExternalStore(
+    viewport.subscribe,
+    () => {
+      if (!pages || !hasModelPage) return (lastFocus.current = null);
+      // A model tab is its one model, filling the editor (ModelStage): in focus wherever the board is.
+      if (tabPageKind(pages) === 'model') {
+        const one =
+          pages.find((p) => p.id === pressed && p.kind === 'model') ??
+          pages.find((p) => p.kind === 'model');
+        return (lastFocus.current = one?.id ?? null);
+      }
+      const rect = visibleRect();
+      if (!rect) return pages.some((p) => p.id === lastFocus.current) ? lastFocus.current : null;
+      return (lastFocus.current = pageFocusOf(pages, 'model', rect, pressed));
+    },
+    () => null,
+  );
+
+  const models = useMemo(() => modelsOf(activeTab), [activeTab]);
+  // One empty model for a page with none yet, so the view below stays the same object between renders.
+  const model = useMemo(() => (focusId ? (models[focusId] ?? EMPTY) : null), [focusId, models]);
+  const locked = !!pages?.find((p) => p.id === focusId)?.locked;
+  const mayEdit = canEdit && !locked;
+
+  // A selection keeps only parts still there (an undo, a peer's delete); one on another page goes.
+  useEffect(() => {
+    const ui = modelUi.get();
+    if (!focusId) {
+      if (ui.pageId) modelUi.select(null, []);
+      return;
+    }
+    if (ui.pageId && ui.pageId !== focusId) modelUi.select(focusId, []);
+    const ids = new Set(model?.parts.map((p) => p.id));
+    modelUi.keep(focusId, (id) => ids.has(id));
+  }, [focusId, model]);
+
+  // The models as last rendered, moved on by each edit at once, so two edits in one moment build on each other.
+  const currentRef = useLatest(models);
+  // The change runs now, not inside the tabs' state update (which React may run later): a caller reads what it made
+  // (the new part's id, to select it) as soon as edit returns.
+  const edit = useCallback(
+    (change: (model: Model) => Model | null, event?: string) => {
+      if (!focusId || !mayEdit) return;
+      const pageId = focusId;
+      const before = currentRef.current[pageId] ?? EMPTY;
+      const after = change(before);
+      if (!after || after === before) return;
+      currentRef.current = { ...currentRef.current, [pageId]: after };
+      commitTabs((tabs) => tabs.map((t) => (t.id === tabId ? withModel(t, pageId, after) : t)));
+      if (event) track('Element', 'Used', event);
+    },
+    [focusId, mayEdit, commitTabs, tabId, currentRef],
+  );
+
+  // A stable toast, however the editor hands it in.
+  const toastRef = useLatest(toast);
+  const say = useCallback((m: string) => toastRef.current(m), [toastRef]);
+
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  const setPreview = useCallback(
+    (pageId: string, url: string) =>
+      setPreviews((p) => (p[pageId] === url ? p : { ...p, [pageId]: url })),
+    [],
+  );
+
+  // Every other model page's picture, drawn off screen once the kernel is here and again after its model changes (an
+  // undo, a peer, an agent): the canvas shows it out of focus and the Contents thumbnail is it. One page a frame,
+  // a moment after the last change; the page in focus leaves its own (ModelCanvasOverlay).
+  const drawn = useRef(new Map<string, Model>());
+  useEffect(() => {
+    if (!rt || !builder || !pages) return;
+    const due = pages.filter(
+      (p) =>
+        pageKindOf(p) === 'model' &&
+        p.id !== focusId &&
+        drawn.current.get(p.id) !== (models[p.id] ?? EMPTY),
+    );
+    if (!due.length) return;
+    let timer = 0;
+    let i = 0;
+    const dark = document.documentElement.classList.contains('dark');
+    const next = () => {
+      const p = due[i++];
+      if (!p) return;
+      const m = models[p.id] ?? EMPTY;
+      const w = STILL_WIDTH;
+      const h = Math.max(1, Math.round((STILL_WIDTH * p.rect.height) / Math.max(1, p.rect.width)));
+      const url = rt.renderStill(m, builder, w, h, { dark });
+      drawn.current.set(p.id, m);
+      if (url) setPreview(p.id, url);
+      timer = window.setTimeout(next, 16);
+    };
+    timer = window.setTimeout(next, 400);
+    return () => window.clearTimeout(timer);
+  }, [rt, builder, pages, models, focusId, setPreview]);
+
+  const view: ModelEditorView = useMemo(
+    () => ({
+      hasModelPage,
+      tabId,
+      focusId,
+      model,
+      models,
+      canEdit: mayEdit,
+      locked,
+      runtime: rt,
+      builder,
+      failed,
+      press: setPressed,
+      edit,
+      previews,
+      setPreview,
+      toast: say,
+    }),
+    [
+      hasModelPage,
+      tabId,
+      focusId,
+      model,
+      models,
+      mayEdit,
+      locked,
+      rt,
+      builder,
+      failed,
+      edit,
+      previews,
+      setPreview,
+      say,
+    ],
+  );
+
+  const pagesView = useMemo(
+    () => (pagesModeView ? { ...pagesModeView, model: view } : pagesModeView),
+    [pagesModeView, view],
+  );
+  return { view: pagesView, model: view };
+}

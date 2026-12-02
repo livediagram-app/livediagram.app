@@ -63,7 +63,7 @@ categories](../../../../liveworkspace/docs/specs/007-community/community.md#movi
 | `other`      | Something Else | Anything that fits nowhere above.                  |
 
 The month's most liked posts in each category also show in the editor's template start, after that category's
-templates ([Start Making Pages "From the Community"](../007-editor/start-diagramming.md#from-the-community)).
+templates ([Start Designing "From the Community"](../007-editor/start-diagramming.md#from-the-community)).
 
 ## What a post shows
 

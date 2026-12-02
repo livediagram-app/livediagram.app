@@ -157,9 +157,10 @@ export function shapeSolid(k: Kernel, p: Part): M {
 }
 
 function meshOf(m: M, parts: string[], originals: Map<number, number>): BuiltMesh | null {
-  const withNormals = m.calculateNormals(3, 35);
+  // Manifold counts the normal's index among the properties after x, y, z: 0 puts it right after them.
+  const withNormals = m.calculateNormals(0, 35);
   try {
-    const mesh = withNormals.getMesh(3);
+    const mesh = withNormals.getMesh(0);
     const tris = mesh.triVerts.length / 3;
     if (tris === 0) return null;
     const n = mesh.numProp;
@@ -184,6 +185,41 @@ function meshOf(m: M, parts: string[], originals: Map<number, number>): BuiltMes
     return { positions, normals, indices: new Uint32Array(mesh.triVerts), triPart, parts };
   } finally {
     withNormals.delete();
+  }
+}
+
+/** A hole leaves its walls in the solid it cuts: those faces take that solid's part (its colour, its object), not the
+ *  hole's, so a cut prints in the solid's filament. The solid is the smallest whose bounds hold the face's centre;
+ *  failing that, the nearest. */
+export function giveCutsTheirSolid(
+  mesh: BuiltMesh,
+  isHole: (partIndex: number) => boolean,
+  solids: readonly { i: number; box: Box3 }[],
+): void {
+  if (!solids.length) return;
+  const { positions: p, indices: ix, triPart } = mesh;
+  const vol = (b: Box3) => (b.max[0] - b.min[0]) * (b.max[1] - b.min[1]) * (b.max[2] - b.min[2]);
+  const bySize = [...solids].sort((a, b) => vol(a.box) - vol(b.box));
+  const E = 1e-3;
+  for (let t = 0; t < triPart.length; t++) {
+    if (!isHole(triPart[t]!)) continue;
+    const c = [0, 1, 2].map(
+      (k) => (p[ix[t * 3]! * 3 + k]! + p[ix[t * 3 + 1]! * 3 + k]! + p[ix[t * 3 + 2]! * 3 + k]!) / 3,
+    );
+    let best = bySize.find(({ box }) =>
+      c.every((v, k) => v >= box.min[k]! - E && v <= box.max[k]! + E),
+    );
+    if (!best) {
+      let far = Infinity;
+      for (const s of bySize) {
+        const d = c.reduce(
+          (sum, v, k) => sum + Math.max(0, s.box.min[k]! - v, v - s.box.max[k]!) ** 2,
+          0,
+        );
+        if (d < far) [far, best] = [d, s];
+      }
+    }
+    triPart[t] = best!.i;
   }
 }
 
@@ -279,7 +315,12 @@ export class ModelBuilder {
           result = Manifold.difference(joined, cut);
           if (cut !== holes[0]) cut.delete();
         }
-        unit = { key, group, hole: false, mesh: meshOf(result, ids, originals) };
+        const mesh = meshOf(result, ids, originals);
+        if (mesh && holes.length > 0) {
+          const solidBoxes = parts.flatMap((p, i) => (p.hole ? [] : [{ i, box: bounds[p.id]! }]));
+          giveCutsTheirSolid(mesh, (i) => parts[i]!.hole === true, solidBoxes);
+        }
+        unit = { key, group, hole: false, mesh };
         if (result !== joined) result.delete();
         if (joined !== solids[0]) joined.delete();
       }

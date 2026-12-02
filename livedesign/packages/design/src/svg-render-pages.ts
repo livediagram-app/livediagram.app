@@ -9,6 +9,7 @@ import { opensInOf } from './editor-mode';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import { renderElementsToSvg } from './svg-render';
 import type { Tab } from './index';
+import { modelOfPage } from './model-pages';
 
 type RenderOpts = Omit<NonNullable<Parameters<typeof renderElementsToSvg>[1]>, 'frame'> & {
   // A photo page's composite by page id (docs/specs/031-photo/photo-pages.md "Exports and other views").
@@ -43,6 +44,7 @@ export function renderPageToSvg(tab: Tab, page: LaidOutPage, opts: RenderOpts = 
     idPrefix: `pg-${page.index}`,
     imageHref: opts.resolveImageHref,
     ...(resolvePhotoHref ? { photoHref: resolvePhotoHref } : {}),
+    model: (pageId) => modelOfPage(tab, pageId),
   });
   return renderElementsToSvg(tab, { ...rest, frame });
 }

@@ -60,6 +60,34 @@ export function templatePreviewGroup20(kind: TemplateKind): ReactElement | null 
           <Plus cx={40} cy={22} />
         </svg>
       );
+    case 'blank-model':
+      // One empty build plate seen from above and to one side, a block on it with a hole. Hover story: the block
+      // pulses.
+      return (
+        <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
+          <path
+            d="M40 14 L70 28 L40 42 L10 28 Z"
+            strokeWidth="0.8"
+            style={{ fill: 'var(--color-brand-50)', stroke: 'var(--color-brand-300)' }}
+          />
+          <path
+            d="M25 28 L40 35 L55 28 M32.5 24.5 L47.5 31.5 M32.5 31.5 L47.5 24.5"
+            stroke={GUIDE}
+            strokeWidth="0.5"
+            fill="none"
+          />
+          <g className="pv-pulse">
+            <path d="M31 24 L40 28.5 L49 24 L40 19.5 Z" fill="var(--color-brand-300)" />
+            <path
+              d="M31 24 L31 18 L40 13.5 L49 18 L49 24 L40 28.5 Z"
+              fill="var(--color-brand-400)"
+            />
+            <path d="M31 18 L40 22.5 L49 18 L40 13.5 Z" fill="var(--color-brand-300)" />
+            <path d="M40 22.5 L40 28.5 L49 24 L49 18 Z" fill="var(--color-brand-500)" />
+            <ellipse cx="40" cy="18" rx="3" ry="1.5" fill="var(--color-brand-600)" />
+          </g>
+        </svg>
+      );
     case 'photo-edit':
       // One photo page, its picture still to come: the checkerboard with hills and a sun on it, a layer stack in its
       // corner. Hover story: the sun lights up.

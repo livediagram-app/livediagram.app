@@ -70,10 +70,44 @@ describe('ModelBuilder', () => {
     expect(u.group).toBe(true);
     expect(u.hole).toBe(false);
     expect(u.mesh!.parts).toEqual(['body', 'hole']);
-    // The bore's walls come from the hole.
-    expect([...u.mesh!.triPart].some((i) => i === 1)).toBe(true);
+    // The bore's walls are the body's (its colour, its filament), never the hole's.
+    expect([...u.mesh!.triPart].every((i) => i === 0)).toBe(true);
+    expect(u.mesh!.triPart.length).toBeGreaterThan(12);
     expect(built.bounds.body!.min[2]).toBeCloseTo(0);
     expect(built.bounds.body!.max[2]).toBeCloseTo(20);
+  });
+
+  it("gives a hole's walls to the solid it cuts, of two side by side", () => {
+    const model: Model = {
+      parts: [
+        part({ id: 'left', size: [20, 20, 10], at: [-10, 0, 0], group: 'g' }),
+        part({ id: 'right', size: [20, 20, 10], at: [10, 0, 0], group: 'g' }),
+        part({
+          id: 'hole',
+          shape: 'cylinder',
+          size: [6, 6, 20],
+          at: [12, 0, -5],
+          hole: true,
+          group: 'g',
+        }),
+      ],
+    };
+    const mesh = builder.build(model).units[0]!.mesh!;
+    expect(mesh.parts).toEqual(['left', 'right', 'hole']);
+    const used = new Set(mesh.triPart);
+    expect(used.has(2)).toBe(false);
+    expect(used.has(1)).toBe(true);
+  });
+
+  it("gives every vertex a unit normal, a box's top facing up", () => {
+    const m = builder.build({ parts: [part({ id: 'b' })] }).units[0]!.mesh!;
+    let up = 0;
+    for (let i = 0; i < m.normals.length; i += 3) {
+      const [x, y, z] = [m.normals[i]!, m.normals[i + 1]!, m.normals[i + 2]!];
+      expect(Math.hypot(x, y, z)).toBeCloseTo(1, 3);
+      if (z > 0.99 && m.positions[i + 2]! > 19.9) up++;
+    }
+    expect(up).toBeGreaterThanOrEqual(3);
   });
 
   it('builds nothing for text still waiting for its outline', () => {

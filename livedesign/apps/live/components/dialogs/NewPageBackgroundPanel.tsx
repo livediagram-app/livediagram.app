@@ -55,12 +55,14 @@ export function NewPageBackgroundPanel({
     kind: pages.kind ?? 'wireframe',
     ...(own && (own.fill || own.pattern) ? { background: own } : {}),
   };
-  if (pages.kind === 'photo')
+  if (pages.kind === 'photo' || pages.kind === 'model')
     return (
       <div className="mt-3 flex flex-col gap-3" data-new-page-background="">
         <p className="px-3 text-[11px] text-slate-500 dark:text-slate-400">
-          A photo page is its picture, so it takes no background. The pages of a tab are all one
-          kind.
+          {pages.kind === 'photo'
+            ? 'A photo page is its picture, so it takes no background.'
+            : 'A 3D model page is its 3D view, so it takes no background.'}{' '}
+          The pages of a tab are all one kind.
         </p>
         <AroundThePages canvas={canvas} />
       </div>

@@ -7,3 +7,4 @@ export * from './geometry';
 export * from './edits';
 export * from './ops';
 export * from './outline';
+export * from './sketch';

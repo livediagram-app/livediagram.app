@@ -35,36 +35,54 @@ where this spec says otherwise.
   the viewport. They are never part of the model.
 - **Locking** works as on any page: a locked model page takes no 3D tool and no part change; its viewport still
   turns.
-- **Limits**: at most **10** model pages a tab, **300** parts a model.
+- **Limits**: **one** model page a tab ("One model a tab" below), **300** parts a model.
 
 ## Making a model page
 
 - The first page's choice offers a **3D Model** card ("A model to 3D print, built from shapes and holes."), which
-  makes the tab a model tab; on it the **+** adds another model page ([Pages](../007-editor/pages-mode.md) "One kind
-  a tab").
+  makes the tab a model tab ([Pages](../007-editor/pages-mode.md) "One kind a tab").
+- **Start Designing** (an empty tab's start, [Start](../007-editor/start-diagramming.md)) offers the **3D Model**
+  template (`blank-model`): one model page on the default plate, already chosen. It is on Recommended, under Blank
+  Pages, under the **3D Model** page type, and found by search ("3d", "print", "bambu", "stl").
 - A new model page is an empty plate, 256 x 256 mm, with a hint over the empty plate: "Add a shape from the toolbar,
   or paste a drawing to make it 3D."
 
+## One model a tab
+
+A model tab is its one model, as a 3D app opens one file:
+
+- The 3D view **fills the editor** (`ModelStage`), under the floating chrome (the menu box, the strip, the corner
+  card, the zoom cluster, the tab bar), not as a sheet on the board. The board under it is never reached: no canvas
+  pan or zoom, no page chrome (its label, lock and settings), no **+** after the page.
+- **Nothing adds a second page**: no **+**, no **Add Page** in Contents, no **Duplicate** on the page, and the agents'
+  add-page is refused (`model_limit`: "A tab holds one 3D model: add another tab for another model."). Another model
+  is another tab. A tab stored with several model pages (before this) still opens on its first, the others reached
+  from Contents.
+- **Contents** (sidebar and button), the **Style** brush and the strip's **Selection Mode** menu are not on a model
+  tab: there is one page, no board to theme, and the pointer is the view's.
+- The **zoom cluster** reads **−**, **Fit** and **+**: − and + move the camera away from and toward what it looks
+  at, Fit goes Home.
+
 ## The viewport
 
-The sheet shows the model in 3D: the plate as a grid (a line every 10 mm, a stronger one every 50 mm, its edge
-outlined, its front edge marked), the parts lit softly from above with a shadow on the plate, and a small axis
+The view shows the model in 3D: the plate as a grid (a line every 10 mm, a stronger one every 50 mm, its edge
+outlined, its front edge marked, and its name and size printed flat in its front-left corner, as a slicer labels its
+plate: "Bambu Lab A1, P1, P2S, X1 · 256 x 256 mm"), the parts lit softly from above with a shadow on the plate, and a small axis
 compass in the corner (X red, Y green, Z blue).
 
 A model page is **in focus** for a person when it is the page they are on, as for a photo page
 ([Photo pages](../031-photo/photo-pages.md) "Working on a photo page"). Only the page in focus is live (its own WebGL
-view, at the screen's resolution); every other model page draws its last rendered picture, or a cube glyph while it
-has none. While a page is in focus, presses on its sheet are the viewport's, never the canvas's:
+view, at the screen's resolution); every other model page draws its last rendered picture, or its sketch while it
+has none ("Exports" below). While a page is in focus, presses on its sheet are the viewport's, never the canvas's:
 
-| Gesture                                      | Does                                                                                                           |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Press a part                                 | Selects it (and its group). Shift adds or removes it.                                                          |
-| Drag a part                                  | Slides the selection over the plate (X and Y), by the snap. It never sinks below where it started.             |
-| Drag empty space                             | Turns the camera around the model (orbit).                                                                     |
-| Right-drag, Shift-drag on empty, two fingers | Pans the camera.                                                                                               |
-| Scroll, pinch                                | Zooms the camera toward the pointer. The canvas does not zoom while the pointer is over a model page in focus. |
-| Press empty space without dragging           | Clears the selection.                                                                                          |
-| Held Space, middle button                    | Pans the canvas, as anywhere (the viewport lets the press through).                                            |
+| Gesture                                      | Does                                                                                               |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Press a part                                 | Selects it (and its group). Shift adds or removes it.                                              |
+| Drag a part                                  | Slides the selection over the plate (X and Y), by the snap. It never sinks below where it started. |
+| Drag empty space                             | Turns the camera around the model (orbit).                                                         |
+| Right-drag, middle-drag, Shift-drag on empty, two fingers | Pans the camera.                                                                                 |
+| Scroll, pinch                                | Zooms the camera toward the pointer.                                                               |
+| Press empty space without dragging           | Clears the selection.                                                                              |
 
 - **The gizmo** sits on the selection in one of three modes, chosen in the 3D tools or by key: **Move** (W: arrows
   on X, Y and Z, the Z arrow lifting the part off the plate), **Turn** (E: a ring on each axis, by 15° while snap is
@@ -72,25 +90,39 @@ has none. While a page is in focus, presses on its sheet are the viewport's, nev
   (one undo step).
 - **Views**: **Home** (from the front right, above, fitting the plate), **Top**, **Front**, **Right** and **Fit
   Selection** (F), in the 3D tools' View menu.
-- The camera, the selection, the gizmo mode and the snap are each person's own and never synced.
+- The camera, the selection, the gizmo mode and the snap are each person's own and never synced. Each model page keeps
+  where its camera was while the design is open: leaving a page and coming back (or a dialog over it) finds the view
+  as it was; a page opened for the first time starts at Home.
 
 ## The 3D tools
 
 While a model page is in focus for someone who may edit it, the **palette strip** holds the 3D tools in place of its
-categories (as the photo tools do; on a phone, a tools row under the title bar):
+categories (as the photo tools do; on a phone, a tools row along the bottom of the screen, with a **Part** button at
+its end that opens the Part panel as a bottom sheet):
 
 - **Shapes**: **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**, **Wedge**, **Torus** and **Tube**. A press
-  drops one, 20 mm across, on the plate in the middle of the view, solid, in the next colour of the model palette, and
-  selects it.
+  drops one, 20 mm across, in the middle of the view, solid, in the next colour of the model palette, and selects it.
+  It lands on the plate, or on top of the highest solid already under its footprint, so a new part is never buried
+  inside another.
 - **Make 3D**: **Text** (a 3D word, in a display face), **Star**, **Heart**, **Hexagon**, **Arrow** and **Icon…**
   (a centred modal to search the icon library and pick one). Each drops an extrusion 5 mm high.
-- **Solid** and **Hole**: turn the selection solid or into holes (H toggles).
-- **Group** (Cmd/Ctrl+G) and **Ungroup** (Cmd/Ctrl+Shift+G).
+- **Move**, **Turn**, **Size**: the gizmo's mode. **Snap**: its step. **View**: the camera views above.
+- **Export**: the 3D Print export ("Exports" below).
+
+When the strip has no room for every tool even as glyphs, it folds a level at a time: Move, Turn, Size and Snap into
+one **Handles** menu; then Make 3D into Shapes; then View and Export into **More**.
+
+### The selection bar
+
+What acts on the selected parts floats over them, as the canvas's selection toolbar floats over a selected element
+(`ModelSelectionToolbar`), above the selection and its handles (under them when there is no room above), following
+the camera, and gone while a part is dragged or turned, and for anyone who may not edit:
+
+- **Solid** or **Hole**: turn the selection solid or into holes (H toggles).
+- **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
 - **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right), **Mirror** (M, then the axis), **Align** (L: left,
   centre, right on X; front, centre, back on Y; bottom, middle, top on Z, against the selection's bounds),
   **Drop to Plate** (D) and **Delete** (Delete, Backspace).
-- **Move**, **Turn**, **Size**: the gizmo's mode. **Snap**: its step. **View**: the camera views above.
-- **Export**: the 3D Print export ("Exports" below).
 
 Arrow keys nudge the selection by the snap (1 mm while it is off), Shift by ten times; Cmd/Ctrl+Up and Down lift and
 lower it. Cmd/Ctrl+A selects every part; Escape clears the selection. Each key is the model page's while it is in
@@ -110,7 +142,8 @@ sets each):
 - **Solid / Hole**.
 - **Colour**: the model palette's 12 filament colours (White, Black, Grey, Red, Orange, Yellow, Green, Cyan, Blue,
   Purple, Pink, Brown) and a custom colour.
-- **Size**: width (X), depth (Y) and height (Z) in mm, with a lock to keep proportions.
+- **Size**: width (X), depth (Y) and height (Z) in mm, with a toggle beside the heading: **Free** (the default: each
+  side typed alone) or **Locked** (one side typed scales the others with it).
 - **Position**: X, Y and Z in mm, the part's centre from the plate's centre (Z its bottom from the plate).
 - **Turn**: X, Y and Z in degrees.
 - **Shape** settings, by shape: a box's **Corner Radius**; a cylinder, cone or pyramid's **Sides** (3 to 64; a
@@ -118,8 +151,10 @@ sets each):
   **Wall** (mm); a torus's **Thickness** (mm); text's **Text** (at most 100 characters) and **Font** (the display
   faces).
 
-A number field takes arithmetic (`20+5`, `40/2`) and rounds to 0.01 mm. A Participant or Viewer sees the panel's
-values read-only.
+The section headings carry the unit (**Size (mm)**, **Position (mm)**, **Turn (°)**); the fields show values to a tenth
+of a millimetre. A number field takes arithmetic (`20+5`, `40/2`) and rounds to 0.01 mm; Enter sets it and keeps the
+caret, Escape puts the value back, and anything else is refused (the field turns red and nothing changes). A
+Participant or Viewer sees the panel's values read-only.
 
 ## Parts, holes and groups
 
@@ -127,7 +162,7 @@ values read-only.
 - **Solid and hole**: a hole shows see-through and striped. An ungrouped hole cuts nothing and is never exported.
 - **Group**: the selected parts become one group: its solids united, its holes cut from them. Grouping parts already in
   groups joins them into one group (groups never nest). A group selects, moves, turns, sizes and mirrors as one. A
-  group's parts keep their own colours: the united solid takes each part's colour where its surface comes from.
+  group's parts keep their own colours: the united solid takes each part's colour where its surface comes from, and the walls a hole leaves take the colour of the solid they cut (the smallest whose bounds hold them), so a cut prints in that solid's filament.
 - **Ungroup**: each part of the selected groups stands alone again, as it was placed.
 - **Watertight**: every group and solid is built by a manifold kernel, so what is exported is always a closed solid a
   slicer takes without repair.
@@ -139,13 +174,20 @@ values read-only.
 - **3D Print** (the Export dialog's card, while the tab has a model page; and the Export button in the 3D tools):
   which model page, then **Format**: **3MF** (the default: one object per group or lone solid, each colour its own
   part with its colour named, in millimetres, for Bambu Studio, OrcaSlicer and PrusaSlicer) or **STL** (binary, the
-  whole model as one mesh, no colour). Holes alone are left out. The file is named `<design name> - <page name or Page
-n>.3mf` / `.stl`.
+  whole model as one mesh, no colour). Holes alone are left out. The file is named
+  `<design name> - <page name or Page n>.3mf` / `.stl`. A 3MF's mesh shares each corner between the triangles that
+  meet there (vertices welded by their written coordinates, slivers dropped), so slicers read every object as one
+  closed solid.
 - An empty model (no solids) cannot be exported: the button says "Add a solid shape to export".
-- **Page images** (PNG, JPEG, PDF, the page images, side-by-side previews) draw the model as it renders from the Home
-  view, on its backdrop.
-- **Server-made views** (the Explorer thumbnail, a share link's preview, an agent's preview) draw the sheet with a cube
-  glyph and the part count ("12 parts").
+- **Pictures of the page** (the page thumbnails, PNG, JPEG, PDF, side-by-side previews) draw the model's latest
+  rendered still: the page in focus as its view is left, and every other model page whose model changed, rendered off
+  screen one page at a time (640 px across) once the editor is quiet.
+- **The sketch**: where there is no still (a page not yet rendered, and every view made without a browser: the
+  Explorer thumbnail, a share link's preview, Community cards, an agent's preview) the sheet draws an isometric sketch
+  of the model from the Home side: the plate, then its solids back to front (blocks for boxes and wedges, upright
+  cylinders for round shapes, a ball for a sphere, an outline lifted to its height for text, icons and drawings),
+  framed to the parts with the plate clipped to the page; holes are left out. A model page with parts counts as
+  something to show for a Community card.
 
 ## Share roles
 
@@ -168,18 +210,26 @@ The room refuses a `model` op from a Participant or a Viewer, as the api refuses
 
 ## Agents
 
-- `read_design`'s pages view names a model page's kind, plate and parts (each part's id, shape, size, place, turn,
-  colour, solid or hole, group, text).
+- `read_design`'s pages view names a model page's kind, plate and parts: a line `model on 256 x 256 mm plate (Bambu
+Lab A1, P1, P2S, X1), 3 parts`, then one line a part: `part <id> · <shape> · "<name>" · text "<text>" · <W>x<D>x<H> mm ·
+at <x>,<y>,<z> · turn <x>,<y>,<z> · <colour> | hole · group <id>` (absent fields left out).
 - An agent may add a model page (`change_pages` `{ "op": "add", "kind": "model" }`), rename one, delete one, and set
   its parts: `change_pages` `{ "op": "model", "page": "<id>", "parts": [...], "plate": "a1" }`, the whole part list,
   each part read as the editor reads one (unknown fields dropped, sizes clamped). Every other agent write keeps the
   tab's models as they are.
 
+## The tour
+
+The Pages tour has a **model** track ([Pages tour](../007-editor/pages-tour.md)): offered the first time a model page
+is in focus, five steps (the shapes, the view, holes and groups, the handles, the end). Settings' **Tours** has its
+**3D Model Tour** switch, and **Every Pages tour at once** covers it. Someone who answered the Pages tour before the
+model track existed is still offered it.
+
 ## Telemetry
 
 `Tab · Changed ·` `ModelPageAdded`, `PageKindModel` (the first page's choice), `ModelPasted`; `Element · Used ·`
 `Model<Shape>` once a shape is added (`ModelBox`, `ModelText`, `ModelIcon`...), `ModelGroup`, `ModelUngroup`,
-`ModelHole`, `ModelMirror`, `ModelAlign`; `Design · Exported · Model3mf`, `ModelStl`. Never a size, a name or text.
+`ModelHole`, `ModelMirror`, `ModelAlign`; `Document · Exported · Model3mf`, `ModelStl`. Never a size, a name or text.
 
 ## Non-goals
 

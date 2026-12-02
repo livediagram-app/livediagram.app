@@ -42,6 +42,7 @@ function buildUnsettled(kind: TemplateKind, cx: number, cy: number): Element[] {
     case 'blank-wireframe-laptop':
     case 'blank-wireframe-watch':
     case 'photo-edit':
+    case 'blank-model':
       return [];
   }
 }

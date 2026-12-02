@@ -99,9 +99,9 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 ├─ livedocuments/              forked from livediagram in-tree (Pages mode only)
 │  ├─ apps/                    the same set as livediagram's
 │  └─ packages/                @livedocuments/*
-├─ livedesign/                 forked from livedocuments in-tree (logo, wireframe and photo pages)
+├─ livedesign/                 forked from livedocuments in-tree (logo, wireframe, photo and 3D model pages)
 │  ├─ apps/                    live (its editor), api, mcp (a package), cli, marketing, router
-│  └─ packages/                @livedesign/*, with photo-engine of its own
+│  └─ packages/                @livedesign/*, with photo-engine and model-engine of its own
 ├─ livehuddle/                 forked from livediagram in-tree (meeting in Spaces: avatars, rooms, calls)
 │  ├─ apps/                    livediagram's set without mcp and cli: editor, api, marketing, router
 │  ├─ packages/                @livehuddle/*, with avatar of its own (Avatar mode, the walk, the furniture and its turning, the wire shapes)

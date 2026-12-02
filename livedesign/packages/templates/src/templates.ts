@@ -16,6 +16,8 @@ export type TemplateKind =
   | 'blank-wireframe-watch'
   // One unstarted photo page (docs/specs/031-photo/photo-pages.md "Making a photo page").
   | 'photo-edit'
+  // One empty model page: a build plate to make a part on (docs/specs/032-model/model-pages.md "Making a model page").
+  | 'blank-model'
   // Logo-design exploration: six labelled artboards (horizontal / stacked lockups with and without a tagline, the
   // mark as an app icon, a one-colour version) plus the brand palette, so a designer picks the composition that
   // fits, deletes the rest, and iterates.
@@ -85,6 +87,14 @@ export const TEMPLATES: TemplateDescriptor[] = [
     title: 'Photo Edit',
     description:
       'A sample photo, already edited: a warm-up, a vignette through a layer mask, and a crop into an Instagram Post with Make Sizes.',
+    extra: true,
+  },
+  {
+    // docs/specs/032-model/model-pages.md "Making a model page".
+    kind: 'blank-model',
+    title: '3D Model',
+    description:
+      'One build plate to make a part for a 3D printer on: shapes, text and holes, exported for Bambu Studio.',
     extra: true,
   },
   {

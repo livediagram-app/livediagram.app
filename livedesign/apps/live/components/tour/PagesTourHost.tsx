@@ -76,7 +76,7 @@ export function PagesTourHost() {
   }, [active]);
 
   const inPages = ctx.editorMode.mode === 'pages';
-  // Start Making Pages on screen holds the offer until a template is picked or the panel closed: the pages it points
+  // Start Designing on screen holds the offer until a template is picked or the panel closed: the pages it points
   // at are hidden while it is open (docs/specs/007-editor/start-diagramming.md "The tours wait").
   const startPanelOpen = useStartPanelOpen();
   const canWork =

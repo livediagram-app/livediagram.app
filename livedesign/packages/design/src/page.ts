@@ -286,13 +286,18 @@ export function tabPageKind(pages: readonly Pick<Page, 'kind'>[]): PageKind | nu
   return pages[0] ? pageKindOf(pages[0]) : null;
 }
 
+/** The kinds a tab holds one page of (docs/specs/032-model/model-pages.md "One model a tab"): a model tab is its one
+ *  model, filling the editor; another model is another tab. */
+export const ONE_PAGE_KINDS: ReadonlySet<PageKind> = new Set<PageKind>(['model']);
+
 /** The page the + adds another like: the last of the tab's kind (the last page, unless a tab
- *  stored before one kind a tab mixes kinds), or undefined on a tab with no kind yet. */
+ *  stored before one kind a tab mixes kinds), or undefined on a tab with no kind yet, or of a kind that holds one
+ *  page (ONE_PAGE_KINDS). */
 export function lastPageOfTabKind<P extends Pick<Page, 'kind'>>(
   pages: readonly P[],
 ): P | undefined {
   const kind = tabPageKind(pages);
-  if (!kind) return undefined;
+  if (!kind || ONE_PAGE_KINDS.has(kind)) return undefined;
   for (let i = pages.length - 1; i >= 0; i--) if (pageKindOf(pages[i]!) === kind) return pages[i];
   return undefined;
 }

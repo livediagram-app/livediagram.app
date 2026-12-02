@@ -16,7 +16,7 @@ import {
 } from '@livedesign/design';
 import { textsLeftOutLine, withLaidOutTexts } from '@liveworkspace/edit-operations/laid-out-texts';
 import type { LaidOutTexts, ModelPartSummary, PageSummary } from './pages';
-import { modelsOf, plateOf, type Part } from '@livedesign/model-engine';
+import { modelsOf, plateOf, surfaceOf, type Part } from '@livedesign/model-engine';
 
 export type PagesTab = Pick<Tab, 'elements' | 'pages'> & {
   pageOrientation?: unknown;
@@ -102,9 +102,11 @@ export function pageSummaries(tab: PagesTab, laidOut?: LaidOutTexts): PageSummar
     ...(p.kind === 'model'
       ? (() => {
           const m = models[p.id] ?? { parts: [] };
+          const { label, width, depth } = plateOf(m);
           return {
             plate: m.plate ?? 'bambu',
-            plateSize: plateOf(m),
+            plateSize: { label, width, depth },
+            surface: surfaceOf(m),
             parts: m.parts.map(partSummary),
           };
         })()

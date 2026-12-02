@@ -21,7 +21,14 @@ import {
   type WireframeFrameLook,
 } from '@livedesign/design';
 import { layoutCatalogueFor } from '@livedesign/templates';
-import { MODEL_MAX_PARTS, PART_SHAPES, PLATES, type PlateId } from '@livedesign/model-engine';
+import {
+  MODEL_MAX_PARTS,
+  PART_SHAPES,
+  PLATES,
+  SURFACES,
+  type PlateId,
+  type SurfaceId,
+} from '@livedesign/model-engine';
 
 const layoutIds = (kind: PageKind) =>
   layoutCatalogueFor(kind)
@@ -135,6 +142,13 @@ const plate = z.enum(Object.keys(PLATES) as [PlateId, ...PlateId[]]).describe(
   `The printer's build plate: ${Object.entries(PLATES)
     .map(([id, p]) => `${id} (${p.label}, ${p.width} x ${p.depth} mm)`)
     .join(', ')}.`,
+);
+const surface = z.enum(Object.keys(SURFACES) as [SurfaceId, ...SurfaceId[]]).describe(
+  `The plate's surface, one its printer takes (absent: the one it ships with): ${Object.entries(
+    PLATES,
+  )
+    .map(([id, p]) => `${id}: ${p.surfaces.join(', ')}`)
+    .join('; ')}.`,
 );
 const part = z
   .object({
@@ -288,6 +302,7 @@ const pageChange = z
             'Every part of the model, in order (the whole list: parts left out are removed).',
           ),
         plate: plate.optional(),
+        surface: surface.optional(),
       })
       .describe(
         "A model page's parts and plate: a 3D model to print, in mm. Read the page's parts first to change some of them.",
@@ -351,6 +366,7 @@ const pageOut = z
       .object({ label: z.string(), width: z.number(), depth: z.number() })
       .optional()
       .describe("A model page's plate, mm."),
+    surface: z.string().optional().describe("A model page's plate surface id."),
     parts: z
       .array(part.extend({ id: z.string() }))
       .optional()

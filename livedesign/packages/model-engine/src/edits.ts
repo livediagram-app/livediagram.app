@@ -4,11 +4,14 @@
 import {
   MODEL_MAX_PARTS,
   MODEL_PALETTE,
+  PLATES,
   SMOOTH_SIDES,
+  plateOf,
   type Model,
   type Part,
   type PartShape,
   type PlateId,
+  type SurfaceId,
   type Vec3,
 } from './model';
 import {
@@ -138,6 +141,23 @@ export function addPart(
   });
   if (!part) return null;
   return { model: { ...model, parts: [...model.parts, part] }, id };
+}
+
+/** Where a part landing on `footprint` (its box on the plate) rests: on top of the highest solid already under it,
+ *  else on the plate. Holes are not something to stand on. */
+export function landingHeight(model: Model, footprint: Box3, boundsOf: BoundsOf): number {
+  let z = 0;
+  for (const p of model.parts) {
+    if (p.hole) continue;
+    const b = boundsOf(p);
+    const overlaps =
+      b.min[0] < footprint.max[0] &&
+      b.max[0] > footprint.min[0] &&
+      b.min[1] < footprint.max[1] &&
+      b.max[1] > footprint.min[1];
+    if (overlaps && b.max[2] > z) z = b.max[2];
+  }
+  return roundMm(z);
 }
 
 /** Turns the selection into holes (`hole`), or solid. */
@@ -415,12 +435,22 @@ export function turnParts(model: Model, ids: Iterable<string>, turn: Vec3, pivot
   });
 }
 
+/** The plate's surface; the one it ships with leaves the field absent. */
+export function setSurface(model: Model, surface: SurfaceId): Model {
+  const { surface: _drop, ...rest } = model;
+  void _drop;
+  const next: Model = plateOf(model).surfaces[0] === surface ? rest : { ...rest, surface };
+  return (next.surface ?? null) === (model.surface ?? null) ? model : next;
+}
+
 export function setPlate(model: Model, plate: PlateId): Model {
   if ((model.plate ?? 'bambu') === plate) return model;
-  if (plate === 'bambu') {
-    const { plate: _drop, ...rest } = model;
-    void _drop;
-    return rest;
-  }
-  return { ...model, plate };
+  const { plate: _plate, surface, ...rest } = model;
+  void _plate;
+  // A surface the new plate has is kept; another (a Bambu plate's on a Prusa) goes.
+  const kept =
+    surface && (PLATES[plate].surfaces as readonly SurfaceId[]).includes(surface)
+      ? { surface }
+      : {};
+  return plate === 'bambu' ? { ...rest, ...kept } : { ...rest, plate, ...kept };
 }

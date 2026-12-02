@@ -1,6 +1,6 @@
-# Template start: Start Making Pages
+# Template start: Start Designing
 
-An empty tab starts from a choice, not a blank page and a modal. Every new tab offers **Start Making Pages**: a wide
+An empty tab starts from a choice, not a blank page and a modal. Every new tab offers **Start Designing**: a wide
 panel in the middle of the canvas, its rail of groups beside a grid of the Pages templates, so the templates sit
 where the work begins instead of in a step before it. The New Design route asks for nothing first
 ([New design route](new-design-route.md)), and the design opens on its tab's start.
@@ -10,7 +10,7 @@ where the work begins instead of in a step before it. The New Design route asks 
 `StartPanel` (`apps/live/components/start/StartPanel.tsx`, this app's binding of the panel every editor shares, `../packages/workbench/src/components/start/StartPanel.tsx`) draws the start; the start says what its groups and cards
 are, the panel draws them.
 
-- **Header:** over the app's own band ([The header band](#the-header-band)), a title mark, then the title ("Start Making Pages"), one line under it, the search box, and at its right, centred down the band, the
+- **Header:** over the app's own band ([The header band](#the-header-band)), a title mark, then the title ("Start Designing"), one line under it, the search box, and at its right, centred down the band, the
   **Help** link and **Close** (the circled X every modal wears, [close-button.md](../../../../liveworkspace/docs/specs/022-interface-design/close-button.md)). On a phone the search takes its own row under the title, the help and × staying
   beside the title.
 - **Rail:** led by the page type switch over a hairline ([Page type](#page-type)), then **Recommended**, then the groups, each with its glyph and count; long names wrap beside the glyph on a
@@ -63,7 +63,7 @@ are, the panel draws them.
 
 ### Recommended and groups
 
-Recommended is the Popular shelf (`popularKindsFor`, the picks the marketing gallery leads with). Then **Blank Pages**: Blank Logo and the five blank wireframes, one empty page of the kind meant. Then
+Recommended is the Popular shelf (`popularKindsFor`, the picks the marketing gallery leads with). Then **Blank Pages**: Blank Logo, the five blank wireframes and 3D Model, one empty page of the kind meant. Then
 one group per catalogue category, in the same alphabetical order and with the same names as every other picker
 ([Template categories](../008-canvas/canvas-and-palette.md#template-categories)), each template under its primary
 category (`components/start/start-template-items.ts` derives them, so a new template or category needs no change
@@ -81,7 +81,7 @@ the same way: a field inset in the rail's top, on its own paper with a border an
 in the brand ink and a chevron (the shared `StartKindFilter`,
 `../packages/workbench/src/components/start/StartKindFilter.tsx`). It opens a menu of `menuitemradio` rows, each
 a glyph on a soft plate, the name, a line under it and a check on the chosen one: **All Pages** first, then
-**Logo**, **Wireframe** and **Photo** (`components/start/start-page-types.ts`). On a phone the menu spans the row it opens from.
+**Logo**, **Wireframe**, **Photo** and **3D Model** (`components/start/start-page-types.ts`). On a phone the menu spans the row it opens from.
 
 - **All Pages** is chosen each time the start opens: nothing is hidden until asked.
 - **A page type** narrows the whole start to the templates that open on that kind of page (`templatePageKind`, in the
@@ -155,7 +155,7 @@ closed list is shared state: the panel and the tray read the same key and follow
 
 ## The first page
 
-The tab's first page is drawn only once the start is done: while Start Making Pages is open there is no page behind
+The tab's first page is drawn only once the start is done: while Start Designing is open there is no page behind
 it (`EditorCanvasHost` passes no pages), so nothing waits under the panel. That holds from the tab's first frame:
 the canvas reads the same rule the panel does (`useTemplateStartShown`), not the panel's mount, so a new tab never
 flashes an empty page while the panel's code is still loading. A start closed for the tab (the ×, an explicit blank,
@@ -168,7 +168,7 @@ start does not come back over it. Picking any blank closes the start the same wa
 so it opens with the start closed, as the × leaves it: the tab would otherwise still read as empty, and the start
 would stay over it with the pick saved nowhere.
 
-**The last page can be deleted.** Deleting it clears the tab, its pages and its elements, as one edit that Undo puts back, and brings Start Making Pages back even if it was closed. The tab is read again as the delete lands: a page a peer added since takes only this page away, and a lock or delete a peer made since takes nothing. The agents'
+**The last page can be deleted.** Deleting it clears the tab, its pages and its elements, as one edit that Undo puts back, and brings Start Designing back even if it was closed. The tab is read again as the delete lands: a page a peer added since takes only this page away, and a lock or delete a peer made since takes nothing. The agents'
 page edits keep their own rule (`pageRemoved` refuses the last page, `last_page`).
 
 ## Default folders

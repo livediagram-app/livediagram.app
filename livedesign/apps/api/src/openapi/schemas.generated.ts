@@ -5444,6 +5444,84 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "Model": {
+    "additionalProperties": false,
+    "properties": {
+      "parts": {
+        "items": {
+          "$ref": "#/components/schemas/Part"
+        },
+        "type": "array"
+      },
+      "plate": {
+        "$ref": "#/components/schemas/PlateId"
+      }
+    },
+    "required": [
+      "parts"
+    ],
+    "type": "object"
+  },
+  "ModelPartSummary": {
+    "additionalProperties": false,
+    "description": "A model page's part as an agent reads it.",
+    "properties": {
+      "at": {
+        "$ref": "#/components/schemas/Vec3"
+      },
+      "colour": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string"
+      },
+      "hole": {
+        "const": true,
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "radius": {
+        "type": "number"
+      },
+      "shape": {
+        "$ref": "#/components/schemas/PartShape"
+      },
+      "sides": {
+        "type": "number"
+      },
+      "size": {
+        "$ref": "#/components/schemas/Vec3"
+      },
+      "text": {
+        "type": "string"
+      },
+      "thickness": {
+        "type": "number"
+      },
+      "top": {
+        "type": "number"
+      },
+      "turn": {
+        "$ref": "#/components/schemas/Vec3"
+      },
+      "wall": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "at",
+      "colour",
+      "id",
+      "shape",
+      "size"
+    ],
+    "type": "object"
+  },
   "OpacityStop": {
     "additionalProperties": false,
     "properties": {
@@ -5457,6 +5535,38 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "required": [
       "at",
       "opacity"
+    ],
+    "type": "object"
+  },
+  "Outline": {
+    "additionalProperties": false,
+    "description": "A flat outline: closed contours of [x, y] points, in the part's own unit square (0 to 1 on each side, y up), filled by `fill`. Text and pasted drawings keep theirs here, so every peer builds the same solid.",
+    "properties": {
+      "contours": {
+        "items": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "type": "array"
+      },
+      "fill": {
+        "enum": [
+          "nonzero",
+          "evenodd"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "contours",
+      "fill"
     ],
     "type": "object"
   },
@@ -5653,6 +5763,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
                 "additionalProperties": false,
                 "properties": {
                   "logo": {
+                    "type": "number"
+                  },
+                  "model": {
                     "type": "number"
                   },
                   "photo": {
@@ -6070,6 +6183,32 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         "additionalProperties": false,
         "properties": {
           "op": {
+            "const": "model",
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageRef"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "type": "array"
+          },
+          "plate": {
+            "$ref": "#/components/schemas/PlateId"
+          }
+        },
+        "required": [
+          "op",
+          "page"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
             "const": "apply_background_to_all",
             "type": "string"
           },
@@ -6243,7 +6382,8 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "enum": [
       "logo",
       "wireframe",
-      "photo"
+      "photo",
+      "model"
     ],
     "type": "string"
   },
@@ -6371,6 +6511,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "logo",
       "device",
       "photo",
+      "model",
       "fit"
     ],
     "type": "string"
@@ -6425,8 +6566,37 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           }
         ]
       },
+      "parts": {
+        "items": {
+          "$ref": "#/components/schemas/ModelPartSummary"
+        },
+        "type": "array"
+      },
       "place": {
         "type": "number"
+      },
+      "plate": {
+        "$ref": "#/components/schemas/PlateId"
+      },
+      "plateSize": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "width",
+          "depth"
+        ],
+        "type": "object"
       },
       "rect": {
         "$ref": "#/components/schemas/PageRect"
@@ -6648,8 +6818,37 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
                 }
               ]
             },
+            "parts": {
+              "items": {
+                "$ref": "#/components/schemas/ModelPartSummary"
+              },
+              "type": "array"
+            },
             "place": {
               "type": "number"
+            },
+            "plate": {
+              "$ref": "#/components/schemas/PlateId"
+            },
+            "plateSize": {
+              "additionalProperties": false,
+              "properties": {
+                "depth": {
+                  "type": "number"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "label",
+                "width",
+                "depth"
+              ],
+              "type": "object"
             },
             "rect": {
               "$ref": "#/components/schemas/PageRect"
@@ -6712,6 +6911,90 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "approved",
       "declined",
       "expired"
+    ],
+    "type": "string"
+  },
+  "Part": {
+    "additionalProperties": false,
+    "properties": {
+      "at": {
+        "$ref": "#/components/schemas/Vec3"
+      },
+      "colour": {
+        "type": "string"
+      },
+      "flip": {
+        "const": true,
+        "type": "boolean"
+      },
+      "font": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string"
+      },
+      "hole": {
+        "const": true,
+        "type": "boolean"
+      },
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "outline": {
+        "$ref": "#/components/schemas/Outline"
+      },
+      "radius": {
+        "type": "number"
+      },
+      "shape": {
+        "$ref": "#/components/schemas/PartShape"
+      },
+      "sides": {
+        "type": "number"
+      },
+      "size": {
+        "$ref": "#/components/schemas/Vec3"
+      },
+      "text": {
+        "type": "string"
+      },
+      "thickness": {
+        "type": "number"
+      },
+      "top": {
+        "type": "number"
+      },
+      "turn": {
+        "$ref": "#/components/schemas/Vec3"
+      },
+      "wall": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "shape",
+      "size",
+      "at",
+      "colour"
+    ],
+    "type": "object"
+  },
+  "PartShape": {
+    "enum": [
+      "box",
+      "cylinder",
+      "sphere",
+      "cone",
+      "pyramid",
+      "wedge",
+      "torus",
+      "tube",
+      "text",
+      "outline"
     ],
     "type": "string"
   },
@@ -7130,6 +7413,15 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "height"
     ],
     "type": "object"
+  },
+  "PlateId": {
+    "enum": [
+      "a1mini",
+      "bambu",
+      "h2d",
+      "mk4"
+    ],
+    "type": "string"
   },
   "Point": {
     "additionalProperties": false,
@@ -8841,6 +9133,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "locked": {
         "type": "boolean"
       },
+      "models": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Model"
+        },
+        "type": "object"
+      },
       "name": {
         "type": "string"
       },
@@ -8997,6 +9295,12 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "locked": {
         "type": "boolean"
+      },
+      "models": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Model"
+        },
+        "type": "object"
       },
       "name": {
         "type": "string"
@@ -10099,6 +10403,14 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "object"
   },
+  "Vec3": {
+    "items": {
+      "type": "number"
+    },
+    "maxItems": 3,
+    "minItems": 3,
+    "type": "array"
+  },
   "VideoElement": {
     "additionalProperties": false,
     "properties": {
@@ -10390,6 +10702,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
             "additionalProperties": false,
             "properties": {
               "logo": {
+                "type": "number"
+              },
+              "model": {
                 "type": "number"
               },
               "photo": {

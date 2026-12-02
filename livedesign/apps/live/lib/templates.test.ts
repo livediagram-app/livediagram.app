@@ -41,6 +41,7 @@ describe('TEMPLATES catalogue', () => {
     'blank-wireframe-laptop',
     'blank-wireframe-watch',
     'photo-edit',
+    'blank-model',
     'logo-design',
     'wireframe-mobile-app',
     'wireframe-website',
@@ -76,15 +77,15 @@ describe('TEMPLATES catalogue', () => {
   // The mechanism is generic; nothing ships hidden today.
   const listed = TEMPLATES.filter((t) => !t.hidden);
 
-  it('lists exactly 36 templates (1 default + 35 extra)', () => {
-    expect(listed).toHaveLength(36);
+  it('lists exactly 37 templates (1 default + 36 extra)', () => {
+    expect(listed).toHaveLength(37);
   });
 
-  it('splits cleanly into 1 default + 35 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
+  it('splits cleanly into 1 default + 36 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
     const defaults = listed.filter((t) => !t.extra);
     const extras = listed.filter((t) => t.extra);
     expect(defaults).toHaveLength(1);
-    expect(extras).toHaveLength(35);
+    expect(extras).toHaveLength(36);
   });
 
   it('ships no hidden templates', () => {

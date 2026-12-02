@@ -1132,8 +1132,8 @@ From the page panel's footer.
 - **Move left** / **Move right**: swaps the page with its neighbour; both sides' content moves with them. Disabled at the row's ends.
 - **Delete page**: removes the page **and everything on it** (arrows pinned to it too); the pages
   after it close the gap. Deleting the only page clears the
-  tab (its pages and elements, one edit) and brings Start Making Pages back
-  ([Template starts](start-diagramming.md) "Start Making Pages").
+  tab (its pages and elements, one edit) and brings Start Designing back
+  ([Template starts](start-diagramming.md) "Start Designing").
 - **Split Into Pages** (a Fit to Content page only): splits the page into one page per cluster of
   its content, nothing scaled ("Into pages" › "Split Into Pages"). Its icon button sits first in
   the action row, tooltip **Split Into Pages**.

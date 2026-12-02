@@ -1,0 +1,78 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+import { ModelPagesScene } from '@/editions/livedesign/components/illustrations/model-pages';
+
+export const metadata = helpMetadata({
+  title: '3D Model Pages',
+  description:
+    'Build a model to 3D print from shapes and holes on your printer’s build plate, then export a 3MF for Bambu Studio and other slicers, or an STL.',
+  path: '/help/pages/model-pages/',
+});
+
+<ArticleLayout
+  path="pages/model-pages"
+  title="3D Model Pages"
+  description="A model to 3D print, built from shapes and holes on your printer's plate, right beside your other pages."
+  categoryTitle="Pages"
+  categorySlug="pages"
+>
+
+A **3D model page** is a kind of page ([Working with Pages](/help/pages/working-with-pages/)) for making things to 3D print. You build a model from ready-made shapes on your printer's build plate, cut holes with other shapes, and export a file your slicer opens. Every size is in millimetres.
+
+<Figure caption="A model page at work: the 3D tools in the palette, a block on the plate with a round hole cut through it, the Move arrows on the selection, and the Part panel with its Kind, Size and Position.">
+  <ModelPagesScene />
+</Figure>
+
+## Starting a Model
+
+- [Create a new design](/new) and pick **3D Model** on **Start Designing** (under **Recommended**, **Blank Pages**, or search "3d"). Or close the start and choose **3D Model** when the first page asks **What Is This Page For?**. Either way the tab becomes a model tab, and its 3D view fills the editor.
+- A tab holds one model. For another model, add another tab with the **+** in the tab bar.
+- A new model starts on an empty plate, 256 x 256 mm (the Bambu Lab A1, P1, P2S and X1), its name and size printed in the plate's front-left corner. Pick yours under **Build Plate** in the tools' **View** menu: the A1 mini, the H2D or a Prusa MK4.
+
+## Moving Around
+
+Every press in the 3D view is the model's:
+
+- **Drag empty space** to turn around the model. **Right-drag**, **middle-drag** or **Shift-drag** (two fingers on a touch screen) pans, and **scroll** or **pinch** zooms toward the pointer.
+- The **−** and **+** in the bottom-right corner move the camera out and in, and **Fit** takes you Home.
+- **View** in the tools takes you **Home**, to **Top**, **Front** or **Right**, or to **Fit Selection** (F).
+- The camera is yours alone: someone else turning theirs never moves yours.
+
+## Shapes and Holes
+
+The palette along the top holds the 3D tools (on a phone, a row at the bottom of the screen): what you add, the handles, the view and Export. Select a part and a bar floats over it with what acts on the selection.
+
+- **Shapes** adds a **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**, **Wedge**, **Torus** or **Tube**, 20 mm across, in the middle of the view. A new shape lands on top of whatever is already there, so it never ends up buried inside another part.
+- **Make 3D** adds **Text**, a **Star**, **Heart**, **Hexagon** or **Arrow**, or any **Icon** from the icon library, each raised 5 mm high. You can also copy shapes, drawings or text from another page and paste them on a model page to raise them the same way.
+- **Make Hole** (H), on the bar over the selection, turns it into a hole: it shows see-through and striped. A hole cuts only once it is grouped with the solids it goes through.
+- **Group** (Cmd/Ctrl+G) on the bar joins the selected parts into one: solids join, holes cut. Select a group and the bar has **Ungroup** (Cmd/Ctrl+Shift+G) instead, to part them again just as they were placed.
+- **Duplicate** (Cmd/Ctrl+D), **Mirror** (M, then X, Y or Z), **Align** (L), **Drop to Plate** (D) and **Delete** are on the bar too.
+
+Click a part to select it, Shift-click to add another, and drag it to slide it over the plate. The handles on the selection **Move** (W), **Turn** (E) or **Size** (R) it; **Snap** sets the step they move by. Arrow keys nudge by the snap, Shift by ten times as much, and Cmd/Ctrl+Up or Down lifts or lowers it.
+
+## The Part Panel
+
+Select a part and the **Part** panel opens at the right (on a phone, press **Part** for it). Type exact numbers here:
+
+- **Kind**: Solid or Hole. **Colour**: twelve filament colours, or your own.
+- **Size (mm)**: width, depth and height. Press **Free** to switch to **Locked** and keep the proportions as you type one side.
+- **Position (mm)**: the part's centre from the middle of the plate, and its bottom from the plate's top. **Turn (°)**: around each axis.
+- The shape's own settings: a box's corner radius, how many sides a cylinder or cone has, a cone's top, a tube's wall, or a text part's words and font.
+
+Fields take sums too: type `20+5` or `40/2` and press Enter.
+
+## Printing It
+
+Press **Export** in the 3D tools, or **3D Print** in the Export dialog.
+
+- **3MF** (the one to choose for Bambu Studio, OrcaSlicer or PrusaSlicer) keeps each group as its own object, in its colours. **STL** is one mesh with no colour, and opens anywhere.
+- If the model floats above the plate or sinks below it, the dialog says by how much and offers **Drop to Plate**.
+- Every part is built as a closed solid, so the slicer takes the file without repairs.
+
+## Working Together
+
+Everyone with the design open sees parts change as they're made. Only an **Editor** changes the model; a **Participant** or **Viewer** can turn the view, select a part to read its sizes, and export.
+
+The first time you open a 3D model, a short tour shows you the shapes, the view, holes and the handles. To see it again, turn on **3D Model Tour** under **Tours** in Settings ([Pages Tour](/help/pages/pages-tour/)).
+
+</ArticleLayout>

@@ -361,8 +361,8 @@ export function pageEdits({
     const target = page(pageId);
     if (!target) return;
     track('Tab', 'Changed', 'PageRemoved');
-    // The last page goes with everything on the tab, leaving it empty: no pages, no elements, so Start Making Pages opens again, brought back if it was closed
-    // (docs/specs/007-editor/start-diagramming.md "Start Making Pages"). Undo puts it all back.
+    // The last page goes with everything on the tab, leaving it empty: no pages, no elements, so Start Designing opens again, brought back if it was closed
+    // (docs/specs/007-editor/start-diagramming.md "Start Designing"). Undo puts it all back.
     if (units.length <= 1) {
       // Read again at commit time: a peer may have added a page, locked this one or deleted it since this render.
       commitTab((t) => {
@@ -476,7 +476,8 @@ export function pageEdits({
     choosePageKind,
     setDevice,
     duplicatePage: room ? duplicatePage : undefined,
-    canDuplicate: () => current.length + 1 <= MAX_PAGES,
+    // A model tab holds its one model ("One model a tab"), so its page has no Duplicate.
+    canDuplicate: () => current.length + 1 <= MAX_PAGES && tabPageKind(current) !== 'model',
     removePage,
     splitPage,
     applyLayout,
