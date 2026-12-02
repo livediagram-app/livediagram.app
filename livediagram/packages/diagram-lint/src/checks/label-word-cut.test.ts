@@ -84,3 +84,27 @@ describe('label-overflow: a card body past its foot', () => {
     expect(of(lint(tabOf({ ...api, height })), 'label-overflow')).toEqual([]);
   });
 });
+
+// Run 18's System Context: the name cut to "Mainframe Banking Syst…" at 322 wide, its badge grown with the card.
+describe('label-overflow: a card title cut short', () => {
+  const mainframe = boxed('mainframe', 0, 0, {
+    shape: 'card',
+    width: 322,
+    height: 162,
+    textSize: 'sm',
+    cardMedia: 'badge',
+    iconId: 'globe',
+    pageTitle: 'Mainframe Banking System',
+    pageSubtitle: 'External system',
+    label: 'Stores all core banking information about customers, accounts and transactions.',
+    textAlignX: 'left',
+    textAlignY: 'top',
+  });
+
+  it('fires with the width that holds it', () => {
+    const [f] = of(lint(tabOf(mainframe)), 'label-overflow');
+    expect(f).toMatchObject({ refs: ['mainframe'], message: 'mainframe title cut short' });
+    const width = Number(/width=(\d+)/.exec(f!.fix ?? '')![1]);
+    expect(width).toBeGreaterThan(322);
+  });
+});

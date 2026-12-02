@@ -6,6 +6,7 @@ import {
 } from '@liveworkspace/element-model/svg-render-primitives';
 import { labelFontPx } from '@liveworkspace/model-core/label-font';
 import containers from './fixtures/c4-containers-run18.json';
+import context from './fixtures/c4-context-run18.json';
 import { fitC4CardBody } from './c4-look';
 import { layoutGraph, type GraphInput } from './graph-input';
 import type { Element } from './index';
@@ -38,5 +39,21 @@ describe('a C4 card sized to its wrapped description', () => {
     const short = { ...api, height: 90 };
     expect(fitC4CardBody(short).height).toBeGreaterThan(90);
     expect(holds(fitC4CardBody(short))).toBe(true);
+  });
+});
+
+// Run 18's System Context: "Mainframe Banking System" drawn as "Mainframe Banking Syst…", its badge grown with the
+// card's description taking the name's room.
+describe('a C4 card wide enough for its name', () => {
+  it('holds every name of the real context diagram on one line', () => {
+    const els = layoutGraph(context as GraphInput);
+    const cards = els.filter((e): e is Card => e.type === 'shape' && e.shape === 'card');
+    expect(cards.map((c) => c.id)).toContain('mainframe');
+    for (const c of cards) {
+      const l = cardLayout(c.width, c.height, cardSlotsOf(c));
+      const need = estimatedLabelMeasure(l.titlePx)(String(c.pageTitle)) * 1.1;
+      expect(need, c.id).toBeLessThanOrEqual(l.title!.width);
+      expect(holds(c), c.id).toBe(true);
+    }
   });
 });

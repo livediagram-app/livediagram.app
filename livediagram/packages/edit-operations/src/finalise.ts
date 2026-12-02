@@ -28,6 +28,7 @@ import {
   tagColoursOf,
 } from '@livediagram/document';
 import { kindOf } from './element-text';
+import { fitLabels } from './fit-labels';
 import { ROUTE_KEYS, rerouted } from './operations/connect';
 import { sameValue } from '@liveworkspace/edit-operations/equality';
 import { invalidResult, retiredRefusal } from './rejections';
@@ -216,6 +217,7 @@ export function containersBehindMembers(elements: readonly Element[]): Element[]
 
 export function finalise(state: EditState, log: EditLog): Tab | EditRejection {
   normaliseTouched(state, log);
+  fitLabels(state);
   const issue = touchedIssue(state);
   if (issue) return issue;
   const landed = landWorkshopArrivals(state.tab, [...currentElements(state)], 'ops');

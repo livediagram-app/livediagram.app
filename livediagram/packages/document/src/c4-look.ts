@@ -130,6 +130,26 @@ export function fitC4CardBody<S extends Shape>(
   return height === card.height ? card : { ...card, height };
 }
 
+// The title is set semibold, wider than the estimate's 0.55 em a character: this much more.
+const TITLE_SPARE = 1.15;
+
+/** A C4 card wide enough for its name on one line and tall enough for its description. A taller card's badge is larger
+ *  and takes title room, so the two are settled together: "Mainframe Banking System" fitted its card until the
+ *  description grew it, then the badge cut the name to "Mainframe Banking Syst…" (CardFace draws the title truncated). */
+export function fitC4Card<S extends Shape>(card: S): S {
+  const title = typeof card.pageTitle === 'string' ? card.pageTitle.trim() : '';
+  let out = card;
+  for (let i = 0; i < 6; i++) {
+    out = fitC4CardBody(out);
+    const l = cardLayout(out.width, out.height, cardSlotsOf(out));
+    if (!title || !l.title) break;
+    const need = Math.ceil(estimatedLabelMeasure(l.titlePx)(title) * TITLE_SPARE);
+    if (need <= l.title.width) break;
+    out = { ...out, width: out.width + need - l.title.width };
+  }
+  return out;
+}
+
 /** The fields that dress a card as a C4 element: its glyph in a badge, its name as the title, its type or technology
  *  as the meta line and what it does as the body, in its kind's colours. */
 export function c4CardFields(
@@ -288,7 +308,7 @@ export function c4NodeElement(id: string, name: string, spec: C4NodeSpec): Shape
   }
   const { tags: _tags, ...card } = createShape('card', 0, 0);
   const width = c4CardWidth(name);
-  return fitC4CardBody({
+  return fitC4Card({
     ...card,
     id,
     width,

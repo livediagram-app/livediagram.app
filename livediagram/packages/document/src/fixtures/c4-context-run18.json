@@ -1,0 +1,41 @@
+{
+  "style": "c4",
+  "title": "System Context: Internet Banking System",
+  "subtitle": "How customers use the Internet Banking System and what it depends on.",
+  "nodes": [
+    {
+      "id": "customer",
+      "label": "Personal Banking Customer",
+      "c4Kind": "person",
+      "description": "A customer of the bank with personal bank accounts."
+    },
+    {
+      "id": "ibs",
+      "label": "Internet Banking System",
+      "c4Kind": "system",
+      "description": "Lets customers view account information and make payments."
+    },
+    {
+      "id": "mainframe",
+      "label": "Mainframe Banking System",
+      "c4Kind": "external",
+      "description": "Stores all core banking information about customers, accounts and transactions."
+    },
+    {
+      "id": "email",
+      "label": "E-mail System",
+      "c4Kind": "external",
+      "description": "The bank's internal Microsoft Exchange e-mail system."
+    }
+  ],
+  "edges": [
+    { "from": "customer", "to": "ibs", "label": "Views balances and makes payments \u00b7 HTTPS" },
+    {
+      "from": "ibs",
+      "to": "mainframe",
+      "label": "Gets account data and posts payments \u00b7 XML/HTTPS"
+    },
+    { "from": "ibs", "to": "email", "label": "Sends e-mail \u00b7 SMTP" },
+    { "from": "email", "to": "customer", "label": "Delivers e-mails to \u00b7 SMTP" }
+  ]
+}

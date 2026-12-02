@@ -13,8 +13,10 @@ import {
   inlineIconMetrics,
 } from '@liveworkspace/element-model/svg-render-inline-icon';
 import {
+  LABEL_LINE_HEIGHT,
   estimatedLabelMeasure,
   fontSizeFor,
+  wrapLabel,
 } from '@liveworkspace/element-model/svg-render-primitives';
 import { PADDING_PX } from '@liveworkspace/model-core/basics';
 import { drawsStandardLabel, labelRoom } from './svg-render-describe';
@@ -119,6 +121,33 @@ function widened(el: BoxedElement): number {
   return width;
 }
 
+/** How much taller a box must be for its label's wrapped lines to fit its room; 0 when they do, or when the label
+ *  does not wrap as an ordinary label. Measured as the lint's `label-overflow` measures, with the spare a write keeps. */
+export function linesShortfall(el: BoxedElement, spare = WORD_SPARE): number {
+  const label = labelOf(el);
+  if (!label.trim() || el.textSize === 'scale' || !drawsStandardLabel(el)) return 0;
+  if (el.type === 'shape' && (el.shape === 'boundary' || el.shape === 'frame')) return 0;
+  if (Reflect.get(el, 'richText')) return 0;
+  const px = fontSizeFor(el.textSize, el.type === 'sticky');
+  const room = labelRoom(el);
+  const measure = estimatedLabelMeasure(px);
+  const lines = wrapLabel(label, wordRoom(el, label), (t) => measure(t) * spare, true).length;
+  const need = lines * px * LABEL_LINE_HEIGHT;
+  return need > room.height ? Math.ceil(need - room.height) : 0;
+}
+
+// The height a box needs: an inset kind's room grows slower than its height, so grow until it fits.
+function heightened(el: BoxedElement): number {
+  let height = el.height;
+  for (let i = 0; i < 8; i++) {
+    const by = linesShortfall({ ...el, height });
+    if (by === 0) break;
+    height += by;
+  }
+  return height;
+}
+
+const overlapsX = (a: BoxedElement, b: BoxedElement) => a.x < b.x + b.width && b.x < a.x + a.width;
 const overlapsY = (a: BoxedElement, b: BoxedElement) =>
   a.y < b.y + b.height && b.y < a.y + a.height;
 const holds = (outer: BoxedElement, inner: BoxedElement) =>
@@ -127,42 +156,118 @@ const holds = (outer: BoxedElement, inner: BoxedElement) =>
   outer.x + outer.width >= inner.x + inner.width &&
   outer.y + outer.height >= inner.y + inner.height;
 
+type Axis = { pos: 'x' | 'y'; size: 'width' | 'height'; level: typeof overlapsY };
+const ACROSS: Axis = { pos: 'x', size: 'width', level: overlapsY };
+const DOWN: Axis = { pos: 'y', size: 'height', level: overlapsX };
+
+type Box = BoxedElement & Element;
+const isBox = (e: Element): e is Box => 'width' in e && 'x' in e;
+
+/** Settles the room along one axis once boxes have grown: what stood past a box, level with it, keeps the gap it had to
+ *  the box's far edge, and a container keeps the margin it had past what it holds, read from the boxes as first given.
+ *  Each box answers to the furthest that pushes it, so a row of boxes grown alike moves what is past them once. Only
+ *  boxes already moved or grown push, so a settled layout costs a scan. */
+function relax(
+  now: Map<string, Box>,
+  original: ReadonlyMap<string, Box>,
+  sorted: readonly Box[],
+  axis: Axis,
+): void {
+  const { pos, size } = axis;
+  const end = (b: Box) => b[pos] + b[size];
+  const moved = (id: string) => {
+    const a = now.get(id)!;
+    const b = original.get(id)!;
+    return a[pos] !== b[pos] || a[size] !== b[size];
+  };
+  const set = (id: string, patch: Partial<Box>) =>
+    now.set(id, { ...now.get(id)!, ...patch } as Box);
+  for (let round = 0; round < 4; round++) {
+    let changed = false;
+    const pushers = sorted.filter((b) => moved(b.id));
+    if (pushers.length === 0) return;
+    for (const o of sorted) {
+      let need = now.get(o.id)![pos];
+      for (const g of pushers) {
+        if (g.id === o.id || o[pos] < end(g) - 0.5 || !axis.level(o, g)) continue;
+        if (holds(g, o) || holds(o, g)) continue;
+        need = Math.max(need, end(now.get(g.id)!) + o[pos] - end(g));
+      }
+      const by = need - now.get(o.id)![pos];
+      if (by <= 0.5) continue;
+      changed = true;
+      // What it holds moves with it.
+      for (const m of sorted)
+        if (m.id === o.id || holds(o, m)) set(m.id, { [pos]: now.get(m.id)![pos] + by });
+      if (!pushers.includes(o)) pushers.push(o);
+    }
+    // A container keeps its margin past what it holds; innermost first, so a grown member grows its parents in turn.
+    for (const c of [...sorted].sort((a, b) => a.width * a.height - b.width * b.height)) {
+      const cur = now.get(c.id)!;
+      let far = end(cur);
+      for (const m of sorted)
+        if (m.id !== c.id && holds(c, m) && moved(m.id))
+          far = Math.max(far, end(now.get(m.id)!) + end(c) - end(m));
+      if (far > end(cur) + 0.5) {
+        set(c.id, { [size]: far - cur[pos] });
+        changed = true;
+      }
+    }
+    if (!changed) return;
+  }
+}
+
 /**
- * Widens every box narrower than its longest word or its heading, making the room beside it: what stands to its
- * right, level with it, moves right by as much, and a container holding it grows by as much, so a hand-placed layout
- * keeps its gaps. Pinned arrows follow their ends. Elements in `kept` (the tab already had them, as a person left
- * them) are never resized, only moved aside. O(boxes × widened).
+ * Fits every box to its label, making the room beside it. A box narrower than its longest word or its heading widens;
+ * one too short for its wrapped lines grows down. What stood past its far edge, level with it, moves on so it keeps the
+ * gap it had, carrying what it holds, and a container holding it grows to keep its own margin. Pinned arrows follow
+ * their ends. Elements in `kept` (the tab already had them, as a person left them) are never resized, only moved
+ * aside. O(rounds × boxes × moved boxes).
  */
 export function widenToLabels(
   elements: readonly Element[],
   kept: ReadonlySet<string> = new Set(),
 ): Element[] {
-  let out = [...elements];
-  const boxes = () => out.filter((e): e is BoxedElement & Element => 'width' in e && 'x' in e);
-  // Outermost first: a container widened for its heading is wider before what it holds makes room inside it.
-  const order = boxes()
-    .filter((b) => !kept.has(b.id))
-    .sort((a, b) => b.width * b.height - a.width * a.height)
-    .map((b) => b.id);
-  for (const id of order) {
-    const el = boxes().find((b) => b.id === id)!;
-    const width = widened(el);
-    const d = width - el.width;
-    if (d <= 0) continue;
-    const right = el.x + el.width;
-    const all = boxes();
-    // What moves: whatever stands right of it, level with it, and whatever those hold (a container's lower members).
-    const moved = new Set(all.filter((o) => o.id !== id && o.x >= right - 0.5 && overlapsY(o, el)));
-    for (const o of all)
-      if (o.x >= right - 0.5 && [...moved].some((m) => holds(m, o))) moved.add(o);
-    const movedIds = new Set([...moved].map((o) => o.id));
-    out = out.map((other) => {
-      if (other.id === id) return { ...other, width } as Element;
-      if (movedIds.has(other.id)) return { ...other, x: (other as BoxedElement).x + d } as Element;
-      if ('width' in other && 'x' in other && holds(other, el))
-        return { ...other, width: other.width + d };
-      return other;
-    });
+  const boxes = elements.filter(isBox);
+  const original = new Map(boxes.map((b) => [b.id, b] as const));
+  const now = new Map(original);
+  const byArea = (a: Box, b: Box) => b.width * b.height - a.width * a.height;
+  // Outermost first: a container widened for its heading is wider before what it holds is measured.
+  const fitted = boxes.filter((b) => !kept.has(b.id)).sort(byArea);
+  // Containers before what they hold when they start level.
+  let across: Box[] | undefined;
+  let down: Box[] | undefined;
+  // Growing down can take room from a word (a taller box's icon is larger), so settle twice.
+  for (let pass = 0; pass < 2; pass++) {
+    let grew = false;
+    for (const b of fitted) {
+      const width = widened(now.get(b.id)!);
+      if (width > now.get(b.id)!.width) {
+        now.set(b.id, { ...now.get(b.id)!, width });
+        grew = true;
+      }
+    }
+    if (grew)
+      relax(
+        now,
+        original,
+        (across ??= [...boxes].sort((a, b) => a.x - b.x || byArea(a, b))),
+        ACROSS,
+      );
+    let taller = false;
+    for (const b of fitted) {
+      const height = heightened(now.get(b.id)!);
+      if (height > now.get(b.id)!.height) {
+        now.set(b.id, { ...now.get(b.id)!, height });
+        taller = true;
+      }
+    }
+    if (taller)
+      relax(now, original, (down ??= [...boxes].sort((a, b) => a.y - b.y || byArea(a, b))), DOWN);
+    if (!grew && !taller) break;
   }
-  return out;
+  return elements.map((e) => {
+    const b = now.get(e.id);
+    return b && b !== original.get(e.id) ? b : e;
+  });
 }

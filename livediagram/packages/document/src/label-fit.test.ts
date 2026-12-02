@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
-import { frameHeadingWidth, headingShortfall, widenToLabels, wordShortfall } from './label-fit';
+import {
+  frameHeadingWidth,
+  headingShortfall,
+  linesShortfall,
+  widenToLabels,
+  wordShortfall,
+} from './label-fit';
 import { layoutGraph } from './graph-input';
 import type { BoxedElement, Element } from './index';
 
@@ -44,6 +50,38 @@ describe('label fit', () => {
     });
     for (const id of ['outer', 'inner']) expect(headingShortfall(at(els, id)), id).toBe(0);
     expect(frameHeadingWidth('Data tier', 'md')).toBeGreaterThan(100);
+  });
+
+  const LONG = 'Order history, rating prompt, weekly email, loyalty dashboard, refund support';
+  const note = (id: string, x: number, y: number) =>
+    ({ id, type: 'sticky', x, y, width: 230, height: 60, textSize: 'md', label: LONG }) as Element;
+
+  it('grows a short box down to its lines, the box below keeping its gap, its band growing round it', () => {
+    const band = { ...sq('band', -20, '', 600), y: -10, height: 80 } as Element;
+    const els = [
+      band,
+      note('a', 0, 0),
+      note('b', 250, 0),
+      { ...sq('c', 0, 'Next', 120), y: 110 } as Element,
+    ];
+    const out = widenToLabels(els);
+    const a = at(out, 'a');
+    expect(linesShortfall(a, 1)).toBe(0);
+    expect(a.width).toBe(230);
+    // Both notes grew alike; what is below moved once, keeping its 40 px gap to the band.
+    const b = at(out, 'band');
+    expect(b.y + b.height).toBe(a.y + a.height + 10);
+    expect(at(out, 'c').y).toBe(b.y + b.height + 40);
+  });
+
+  it('grows a 30 by 30 grid of notes within budget', () => {
+    const els = Array.from({ length: 900 }, (_, i) =>
+      note(`n${i}`, (i % 30) * 250, Math.floor(i / 30) * 130),
+    );
+    let out: Element[] = [];
+    const ms = cpuMsOf(() => (out = widenToLabels(els)));
+    expect(out.every((e) => linesShortfall(e as BoxedElement, 1) === 0)).toBe(true);
+    expect(ms).toBeLessThan(cpuBudgetMs(400));
   });
 
   it('widens 60 narrow boxes within budget', () => {
