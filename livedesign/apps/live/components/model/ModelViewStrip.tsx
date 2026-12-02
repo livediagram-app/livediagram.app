@@ -10,6 +10,8 @@ import { useDockNames } from '@liveworkspace/workbench/hooks/ui/useDockNames';
 import { modelUi, type CameraView } from '@/lib/model-editor/model-ui';
 import { Heading, Item, ToolMenu } from './model-tool-parts';
 import { ModelGlyphs } from './model-icons';
+import { ModelEstimate } from './ModelEstimate';
+import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 
 export const CAMERA_VIEWS: { id: CameraView; name: string; key?: string }[] = [
   { id: 'home', name: 'Home' },
@@ -19,10 +21,12 @@ export const CAMERA_VIEWS: { id: CameraView; name: string; key?: string }[] = [
   { id: 'fit', name: 'Fit Selection', key: 'F' },
 ];
 
-export function ModelViewStrip() {
+export function ModelViewStrip({ model }: { model?: ModelEditorView | null }) {
   const named = useDockNames();
   return (
     <ClusterStrip>
+      {/* The print estimate, for everyone who can see the model: reading it changes nothing. */}
+      {model?.hasModelPage ? <ModelEstimate model={model} /> : null}
       <ToolMenu
         label="View"
         glyph={null}

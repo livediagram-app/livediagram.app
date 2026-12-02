@@ -570,7 +570,7 @@ export function CanvasChrome(props: CanvasChromeProps) {
         {/* A model tab's 3D view covers the canvas, so its theme and background have nothing to show on. */}
         {/* A model tab has no theme: its camera views stand there instead (ModelViewStrip). */}
         {zenMode ? null : modelTab ? (
-          <ModelViewStrip />
+          <ModelViewStrip model={props.pagesMode?.model} />
         ) : (
           <ThemeStrip onOpenTheme={onOpenCanvasTheme} />
         )}

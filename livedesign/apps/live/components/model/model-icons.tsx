@@ -184,6 +184,13 @@ export const ModelGlyphs = {
       <path d="M6 7h4M14 7h4" />
     </Svg>
   ),
+  // A stopwatch: the print estimate.
+  estimate: () => (
+    <Svg>
+      <circle cx="12" cy="13.5" r="7" />
+      <path d="M12 9.5v4l2.5 1.5M10 3h4" />
+    </Svg>
+  ),
   view: () => (
     <Svg>
       <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z" />

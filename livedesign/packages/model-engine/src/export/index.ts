@@ -166,3 +166,4 @@ ${body}
     { name: '3D/3dmodel.model', data: enc.encode(model3d) },
   ];
 }
+export * from './estimate';

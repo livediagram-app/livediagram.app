@@ -1,0 +1,204 @@
+'use client';
+
+// The print estimate beside the camera views (docs/specs/032-model/model-pages.md "The print estimate"): how long the
+// model prints and the filament it takes, kept up to date as it is built, and on a press each colour's grams and cost,
+// the colour changes, and the infill and filament price it is worked out with (each person's own).
+import { useDeferredValue, useMemo } from 'react';
+import { HoverCard } from '@liveworkspace/ui';
+import { CLUSTER_CONTROL_REST } from '@liveworkspace/workbench/components/canvas/cluster-strip';
+import { MODEL_PALETTE } from '@livedesign/model-engine';
+import { estimatePrint } from '@livedesign/model-engine/export';
+import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
+import {
+  ESTIMATE_CURRENCIES,
+  setEstimatePrefs,
+  useEstimatePrefs,
+  type EstimateCurrency,
+} from '@/lib/model-editor/estimate-settings';
+import { Heading, ToolMenu } from './model-tool-parts';
+import { ModelGlyphs } from './model-icons';
+
+export function formatDuration(minutes: number): string {
+  const m = Math.max(1, Math.round(minutes));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  return `${h} h ${String(m % 60).padStart(2, '0')} min`;
+}
+
+const grams = (g: number) => (g < 10 ? `${g.toFixed(1)} g` : `${Math.round(g)} g`);
+const colourName = (hex: string) =>
+  MODEL_PALETTE.find((c) => c.hex === hex.toLowerCase())?.name ?? hex.toUpperCase();
+
+const FIELD =
+  'h-8 w-full min-w-0 rounded-md border border-slate-200 bg-white px-2 text-sm tabular-nums outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
+
+export function ModelEstimate({ model: view }: { model: ModelEditorView }) {
+  const prefs = useEstimatePrefs();
+  // Worked out a beat behind a drag, never in its way.
+  const model = useDeferredValue(view.model);
+  const builder = view.builder;
+  const meshes = view.meshes;
+  const estimate = useMemo(() => {
+    void meshes;
+    if (!model || !builder) return null;
+    try {
+      return estimatePrint(builder.build(model), model, prefs);
+    } catch {
+      return null;
+    }
+  }, [model, builder, prefs, meshes]);
+  const money = useMemo(
+    () =>
+      new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: prefs.currency,
+        maximumFractionDigits: prefs.currency === 'JPY' ? 0 : 2,
+      }),
+    [prefs.currency],
+  );
+  if (!builder) return null;
+  const short = estimate
+    ? `${formatDuration(estimate.minutes)} · ${grams(estimate.grams)}`
+    : 'Estimate';
+  return (
+    <ToolMenu
+      label="Print Estimate"
+      glyph={null}
+      width={300}
+      up
+      panelRole="dialog"
+      trigger={({ ref, open, toggle }) => (
+        <HoverCard
+          title="Print Estimate"
+          description="About how long it prints and the filament it takes. Press for each colour's cost."
+        >
+          <button
+            ref={ref}
+            type="button"
+            data-model-estimate=""
+            aria-label={`Print estimate: ${short}`}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={toggle}
+            className={`flex h-11 items-center justify-center gap-2 px-3.5 text-sm font-medium tabular-nums transition ${CLUSTER_CONTROL_REST}`}
+          >
+            {ModelGlyphs.estimate()}
+            <span aria-hidden>{short}</span>
+          </button>
+        </HoverCard>
+      )}
+    >
+      {() => (
+        <div className="flex flex-col gap-3 p-1.5">
+          {estimate ? (
+            <>
+              <div className="flex items-baseline justify-between">
+                <span className="text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                  {formatDuration(estimate.minutes)}
+                </span>
+                <span className="text-sm tabular-nums text-slate-600 dark:text-slate-300">
+                  {grams(estimate.grams)} · {money.format(estimate.cost)}
+                </span>
+              </div>
+              <div>
+                <Heading>Filament</Heading>
+                <ul className="flex flex-col gap-1 px-1" aria-label="Filament by colour">
+                  {estimate.colours.map((c) => (
+                    <li key={c.colour} className="flex items-center gap-2 text-sm tabular-nums">
+                      <span
+                        aria-hidden
+                        className="h-3.5 w-3.5 shrink-0 rounded ring-1 ring-inset ring-black/10"
+                        style={{ background: c.colour }}
+                      />
+                      <span className="min-w-0 flex-1 truncate text-slate-700 dark:text-slate-200">
+                        {colourName(c.colour)}
+                      </span>
+                      <span className="text-slate-600 dark:text-slate-300">{grams(c.grams)}</span>
+                      <span className="w-16 text-right text-slate-900 dark:text-slate-50">
+                        {money.format(c.cost)}
+                      </span>
+                    </li>
+                  ))}
+                  {estimate.changes > 0 ? (
+                    <li className="flex items-center gap-2 text-sm tabular-nums text-slate-500 dark:text-slate-400">
+                      <span aria-hidden className="h-3.5 w-3.5 shrink-0" />
+                      <span className="min-w-0 flex-1 truncate">
+                        {estimate.changes} colour {estimate.changes === 1 ? 'change' : 'changes'}{' '}
+                        (purge)
+                      </span>
+                      <span>{grams(estimate.purgeGrams)}</span>
+                      <span className="w-16 text-right">
+                        {money.format((estimate.purgeGrams * prefs.pricePerKg) / 1000)}
+                      </span>
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            </>
+          ) : (
+            <p className="px-1 text-sm text-slate-500 dark:text-slate-400">
+              Add a solid shape to see how long it prints.
+            </p>
+          )}
+          <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 border-t border-slate-100 px-1 pt-3 dark:border-slate-800">
+            <label className="flex flex-col gap-0.5">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Infill %
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={100}
+                step={5}
+                aria-label="Infill percent"
+                value={Math.round(prefs.infill * 100)}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (Number.isFinite(v))
+                    setEstimatePrefs({ infill: Math.min(100, Math.max(0, v)) / 100 });
+                }}
+                onKeyDown={(e) => e.stopPropagation()}
+                className={FIELD}
+              />
+            </label>
+            <label className="flex flex-col gap-0.5">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Price per kg
+              </span>
+              <input
+                type="number"
+                min={0}
+                step={1}
+                aria-label="Filament price per kilogram"
+                value={prefs.pricePerKg}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (Number.isFinite(v) && v >= 0) setEstimatePrefs({ pricePerKg: v });
+                }}
+                onKeyDown={(e) => e.stopPropagation()}
+                className={FIELD}
+              />
+            </label>
+            <select
+              aria-label="Currency"
+              value={prefs.currency}
+              onChange={(e) => setEstimatePrefs({ currency: e.target.value as EstimateCurrency })}
+              className={`${FIELD} w-auto cursor-pointer`}
+            >
+              {ESTIMATE_CURRENCIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="px-1 text-xs text-slate-500 dark:text-slate-400">
+            An estimate for a 0.4 mm nozzle at 0.2 mm layers in PLA, without supports. Your slicer
+            gives the final figure.
+          </p>
+        </div>
+      )}
+    </ToolMenu>
+  );
+}

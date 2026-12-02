@@ -70,8 +70,11 @@ export function ToolMenu({
   openSignal,
   up = false,
   trigger,
+  panelRole = 'menu',
   children,
 }: {
+  // A menu of items (the default), or a dialog of fields and figures (the print estimate).
+  panelRole?: 'menu' | 'dialog';
   // A button of its own in place of the palette's (the View button in the zoom cluster, the plate's button).
   trigger?: (button: {
     ref: (el: HTMLButtonElement | null) => void;
@@ -160,7 +163,7 @@ export function ToolMenu({
         <Portal>
           <div
             ref={panel}
-            role="menu"
+            role={panelRole}
             aria-label={label}
             data-floating-panel=""
             data-model-menu=""
