@@ -136,6 +136,11 @@ export const TEXT_SOURCES: readonly TextSource[] = [
     sha256: '51aea7641f81d560eb039bc97ce35e2517e2656fe8731eb49ce6a18498eb22fe',
   },
   {
+    file: 'clipper2-1.5.2-LICENSE.txt',
+    sources: ['https://raw.githubusercontent.com/AngusJohnson/Clipper2/Clipper2_1.5.2/LICENSE'],
+    sha256: 'c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566',
+  },
+  {
     file: 'tiny-skia-0.10.0-LICENSE.txt',
     sources: ['https://raw.githubusercontent.com/RazrFalcon/tiny-skia/v0.10.0/LICENSE'],
     sha256: '6d41e05f1d54fe726997cb0334ec539f1dff50600b1d5d90462ec2b392770ced',

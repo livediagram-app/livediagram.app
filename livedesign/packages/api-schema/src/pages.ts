@@ -115,6 +115,20 @@ export const PAGE_CHANGE_OPS: readonly PageChangeOp[] = [
 
 export type PagesRequest = { pages: PageChange[] };
 
+/** A model part as a client sends it, before the api reads it (edit-operations model-parts.ts): only its shape and
+ *  size are needed (a part without an id gets one), and a drawing comes as an SVG `path`, not an outline. */
+export type ModelPartInput = Pick<Part, 'shape' | 'size'> &
+  Partial<Omit<Part, 'shape' | 'size' | 'outline' | 'hole' | 'flip'>> & {
+    hole?: boolean;
+    flip?: boolean;
+    path?: string;
+  };
+
+/** A page change as a client sends it: a model change's parts as ModelPartInput; every other change as read. */
+export type PageChangeInput =
+  | Exclude<PageChange, { op: 'model' }>
+  | (Omit<Extract<PageChange, { op: 'model' }>, 'parts'> & { parts?: ModelPartInput[] });
+
 /** A model page's part as an agent reads it. */
 export type ModelPartSummary = Pick<Part, 'id' | 'shape' | 'size' | 'at' | 'colour'> &
   Partial<

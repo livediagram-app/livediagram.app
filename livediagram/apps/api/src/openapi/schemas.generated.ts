@@ -2469,6 +2469,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "pitches",
       "planning",
       "plans",
+      "printing",
       "processes",
       "product",
       "recreation",

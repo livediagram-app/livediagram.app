@@ -7,7 +7,7 @@ import {
   CLIENT_HEADER,
   type DesignResponse,
   type PagesAnswer,
-  type PageChange,
+  type PageChangeInput,
   type TabResponse,
 } from '@livedesign/api-schema';
 import type { Tab } from '@livedesign/design';
@@ -99,7 +99,7 @@ export async function sendPageChanges(
   api: ApiClient,
   designId: string,
   tabId: string,
-  body: { pages: PageChange[] },
+  body: { pages: PageChangeInput[] },
   door: PagesDoor,
 ): Promise<PagesDone | PagesRefused> {
   try {
@@ -118,7 +118,7 @@ export async function sendPageChanges(
 export async function changePages(
   api: ApiClient,
   designId: string,
-  input: { tabId?: string; changes: PageChange[] },
+  input: { tabId?: string; changes: PageChangeInput[] },
   door: PagesDoor,
 ): Promise<PagesDone | PagesRefused> {
   const found = await pagesTabOf(api, designId, input.tabId);

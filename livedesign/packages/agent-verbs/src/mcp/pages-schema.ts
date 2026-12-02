@@ -143,71 +143,39 @@ const plate = z.enum(Object.keys(PLATES) as [PlateId, ...PlateId[]]).describe(
     .map(([id, p]) => `${id} (${p.label}, ${p.width} x ${p.depth} mm)`)
     .join(', ')}.`,
 );
-const surface = z.enum(Object.keys(SURFACES) as [SurfaceId, ...SurfaceId[]]).describe(
-  `The plate's surface, one its printer takes (absent: the one it ships with): ${Object.entries(
-    PLATES,
-  )
-    .map(([id, p]) => `${id}: ${p.surfaces.join(', ')}`)
-    .join('; ')}.`,
-);
+// Which printer takes which surface is left to the refusal, which names them (the list cost 300 bytes of tools/list).
+const surface = z
+  .enum(Object.keys(SURFACES) as [SurfaceId, ...SurfaceId[]])
+  .describe("The plate's surface, one its printer takes (absent: the one it ships with).");
 const part = z
   .object({
-    id: z
-      .string()
-      .max(64)
-      .optional()
-      .describe('Its id, kept to change it later; absent makes one.'),
+    id: z.string().max(64).optional().describe('Absent makes one.'),
     shape: z
       .enum(PART_SHAPES)
       .describe(
-        'box, cylinder, sphere, cone, pyramid, wedge (a ramp down to +X), torus, tube, text (3D words), outline (a drawing from SVG path data), or mesh (a model someone imported in the editor: keep it with its "mesh" as you read it; you cannot make one).',
+        'wedge: a ramp down to +X; text: 3D words; outline: an SVG path; mesh: an imported model, kept by sending its "mesh" back.',
       ),
-    size: mm3.describe(
-      'Width (X), depth (Y) and height (Z) in mm, before it is turned: 0.1 to 1000 each.',
-    ),
+    size: mm3.describe('X, Y, Z in mm before turning, 0.1 to 1000.'),
     at: mm3
       .optional()
-      .describe(
-        "Its centre on X and Y and its bottom on Z, in mm from the plate's centre (default [0, 0, 0]: on the plate).",
-      ),
-    turn: mm3
-      .optional()
-      .describe('Degrees about X, then Y, then Z (fixed axes), about its centre.'),
-    hole: z
-      .boolean()
-      .optional()
-      .describe('A hole cuts the solids of its group; alone it cuts nothing and never prints.'),
+      .describe("Centre X, Y and bottom Z, mm from the plate's centre (default 0,0,0)."),
+    turn: mm3.optional().describe('Degrees about fixed X, Y, Z, about its centre.'),
+    hole: z.boolean().optional().describe('Cuts its group’s solids; never prints.'),
     colour: z.string().optional().describe('Its filament colour, #rrggbb.'),
-    group: z
-      .string()
-      .max(64)
-      .optional()
-      .describe(
-        'Parts sharing a group id are joined: their solids united, their holes cut out of them.',
-      ),
+    group: z.string().max(64).optional().describe('Parts sharing it are joined, their holes cut.'),
     name: z.string().max(60).optional(),
     radius: z.number().optional().describe("A box's corner radius, mm."),
     sides: z.number().int().optional().describe('A cylinder, cone or pyramid’s sides, 3 to 64.'),
     top: z.number().optional().describe("A cone's top as a share of its base, 0 to 1."),
     wall: z.number().optional().describe("A tube's wall, mm."),
     thickness: z.number().optional().describe("A torus's ring thickness, mm."),
-    text: z
-      .string()
-      .max(100)
-      .optional()
-      .describe("Text's words (its letters are drawn when the editor next opens)."),
+    text: z.string().max(100).optional().describe("Text's words."),
     path: z
       .string()
       .max(50000)
       .optional()
-      .describe("An outline's SVG path data, filled and stretched to its size."),
-    mesh: z
-      .string()
-      .max(64)
-      .optional()
-      .describe(
-        "An imported model's stored triangles, as read: send it back unchanged to keep the part.",
-      ),
+      .describe("An outline's SVG path, stretched to its size."),
+    mesh: z.string().max(64).optional().describe("An imported model's triangles, as read."),
   })
   .strict();
 const name = z
@@ -305,15 +273,11 @@ const pageChange = z
           .array(part)
           .max(MODEL_MAX_PARTS)
           .optional()
-          .describe(
-            'Every part of the model, in order (the whole list: parts left out are removed).',
-          ),
+          .describe('Every part, in order: any left out are removed.'),
         plate: plate.optional(),
         surface: surface.optional(),
       })
-      .describe(
-        "A model page's parts and plate: a 3D model to print, in mm. Read the page's parts first to change some of them.",
-      ),
+      .describe("A 3D model's parts and plate, in mm. Read its parts first to change some."),
   ])
   .describe('One page change.');
 
@@ -370,14 +334,18 @@ const pageOut = z
     systemBars: z.boolean().optional().describe('Whether a wireframe page shows its system bars.'),
     plate: z.string().optional().describe("A model page's plate id."),
     plateSize: z
-      .object({ label: z.string(), width: z.number(), depth: z.number() })
+      .object({
+        label: z.string().describe('The printers it fits.'),
+        width: z.number().describe('X, mm.'),
+        depth: z.number().describe('Y, mm.'),
+      })
       .optional()
-      .describe("A model page's plate, mm."),
+      .describe("A model page's plate."),
     surface: z.string().optional().describe("A model page's plate surface id."),
     parts: z
-      .array(part.extend({ id: z.string() }))
+      .array(z.record(z.string(), z.unknown()))
       .optional()
-      .describe("A model page's parts."),
+      .describe("A model page's parts, each with its id, in the model change's fields."),
     screen: canvasRect
       .optional()
       .describe(
