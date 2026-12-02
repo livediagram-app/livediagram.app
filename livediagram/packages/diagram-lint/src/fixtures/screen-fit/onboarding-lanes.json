@@ -1,0 +1,179 @@
+{
+  "graph": {
+    "title": "New starter onboarding",
+    "style": "lanes",
+    "groups": [
+      {
+        "id": "hr",
+        "label": "HR"
+      },
+      {
+        "id": "mgr",
+        "label": "Manager"
+      },
+      {
+        "id": "it",
+        "label": "IT"
+      },
+      {
+        "id": "emp",
+        "label": "New starter"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "offer",
+        "label": "Offer accepted",
+        "group": "hr",
+        "shape": "stadium"
+      },
+      {
+        "id": "contract",
+        "label": "Send contract",
+        "group": "hr"
+      },
+      {
+        "id": "sign",
+        "label": "Sign contract",
+        "group": "emp"
+      },
+      {
+        "id": "checks",
+        "label": "Run background checks",
+        "group": "hr"
+      },
+      {
+        "id": "ok",
+        "label": "Checks clear?",
+        "group": "hr",
+        "shape": "diamond"
+      },
+      {
+        "id": "withdraw",
+        "label": "Withdraw offer",
+        "group": "hr",
+        "tone": "muted"
+      },
+      {
+        "id": "plan",
+        "label": "Write 30-60-90 plan",
+        "group": "mgr"
+      },
+      {
+        "id": "buddy",
+        "label": "Assign a buddy",
+        "group": "mgr"
+      },
+      {
+        "id": "kit",
+        "label": "Order laptop",
+        "group": "it"
+      },
+      {
+        "id": "accounts",
+        "label": "Create accounts",
+        "group": "it"
+      },
+      {
+        "id": "ship",
+        "label": "Ship the kit",
+        "group": "it"
+      },
+      {
+        "id": "day1",
+        "label": "First day",
+        "group": "emp"
+      },
+      {
+        "id": "welcome",
+        "label": "Welcome meeting",
+        "group": "mgr"
+      },
+      {
+        "id": "setup",
+        "label": "Set up laptop",
+        "group": "emp"
+      },
+      {
+        "id": "training",
+        "label": "Complete training",
+        "group": "emp"
+      },
+      {
+        "id": "review",
+        "label": "30-day review",
+        "group": "mgr",
+        "shape": "stadium"
+      }
+    ],
+    "edges": [
+      {
+        "from": "offer",
+        "to": "contract"
+      },
+      {
+        "from": "contract",
+        "to": "sign"
+      },
+      {
+        "from": "sign",
+        "to": "checks"
+      },
+      {
+        "from": "checks",
+        "to": "ok"
+      },
+      {
+        "from": "ok",
+        "to": "plan",
+        "label": "yes"
+      },
+      {
+        "from": "ok",
+        "to": "withdraw",
+        "label": "no"
+      },
+      {
+        "from": "plan",
+        "to": "buddy"
+      },
+      {
+        "from": "ok",
+        "to": "kit",
+        "label": "yes"
+      },
+      {
+        "from": "kit",
+        "to": "accounts"
+      },
+      {
+        "from": "accounts",
+        "to": "ship"
+      },
+      {
+        "from": "ship",
+        "to": "day1"
+      },
+      {
+        "from": "buddy",
+        "to": "day1"
+      },
+      {
+        "from": "day1",
+        "to": "welcome"
+      },
+      {
+        "from": "welcome",
+        "to": "setup"
+      },
+      {
+        "from": "setup",
+        "to": "training"
+      },
+      {
+        "from": "training",
+        "to": "review"
+      }
+    ]
+  }
+}

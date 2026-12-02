@@ -46,8 +46,12 @@ import { placeElbowLabels } from './graph-look-labels';
 import { loopSelfEdges } from './graph-self-loops';
 import { unionRects } from '@liveworkspace/model-core/geometry-primitives';
 import { isBoxed } from './index';
+import { layoutTiers } from './graph-tiers';
+import { CROSSING_COST, drawnCrossings, layoutScore, straightCrossings } from './graph-crossings';
+import { elementsFit, routeFoldReturns, wrapToScreen, type FoldReturn } from './graph-wrap';
 import { withHeaderAndKey, type GraphKey } from './graph-header';
 import { layoutLanes } from './graph-lanes';
+import { wrapLanes } from './graph-lanes-wrap';
 import { branchExits, withExactEnds, withExactStarts } from './graph-branches';
 import { layoutCycle } from './graph-cycle';
 import { layoutMindmapGraph } from './graph-mindmap';
@@ -105,10 +109,13 @@ export type GraphInput = {
 // Up to this many nodes a graph's text is `md`, the template's size; past it `sm`, so a large system still fits.
 export { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
 import { LOOK_MD_MAX_NODES } from '@liveworkspace/model-core/look-size';
-// Auto direction lays a graph out both ways up to this size (two layouts' cost) and keeps the one whose aspect is
-// nearer LANDSCAPE; past it, down.
+// Auto direction lays a graph out both ways up to this size (two layouts' cost) and keeps the one that, folded,
+// fits the screen larger (graph-wrap.ts); past it, down.
 const AUTO_DIRECTION_MAX_NODES = 150;
-const LANDSCAPE = 1.5;
+// How much a tiered system diagram is preferred over a flow whose lines cross as often or more.
+const TIERS_PREFERENCE = 1.25;
+// How near the best straight-line score a candidate layout must come to be drawn and compared.
+const DRAW_NEAR = 0.75;
 
 // The words that start a clause after a noun phrase: "Orders service WHICH
 // creates orders", "Message queue FOR async events". The part before the first
@@ -306,34 +313,142 @@ export function layoutGraph(
   // family is already a column, so none stack.
   const stacked =
     style === 'tree' && direction !== 'LR' ? stackedParents(g.nodes, g.edges) : new Set<string>();
+  // Every candidate layout names its arrows from one sequence: whichever is kept, its ids are the ones a single
+  // layout would have given (e1, e2, … for the lint), not the ones left after the candidates before it.
+  const named: string[] = [];
+  const replayIds = makeEdgeId
+    ? () => {
+        let i = 0;
+        return () => {
+          named[i] ??= makeEdgeId();
+          return named[i++]!;
+        };
+      }
+    : () => undefined;
+  const withIds = () => {
+    const ids = replayIds();
+    return ids ? { makeEdgeId: ids } : {};
+  };
   const flowLayout = (dir: LayoutDirection) =>
     layoutNestedGraph(graph, {
       direction: dir,
       look,
       flatEdges: flat,
-      ...(makeEdgeId ? { makeEdgeId } : {}),
+      ...withIds(),
       ...(footHeadings ? { footHeadings } : {}),
     });
   let flowDir: LayoutDirection = direction ?? 'TB';
+  // A flow without groups runs its main path down one line, side steps beside it, then folds to fit the screen
+  // (graph-wrap.ts).
+  const shapedFlow = (dir: LayoutDirection): { elements: Element[]; returns: FoldReturn[] } =>
+    g.groups?.length
+      ? { elements: flowLayout(dir), returns: [] }
+      : wrapToScreen(straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir), dir);
+  // Tones, line style and the angled routing: what every layout goes through once placed.
+  const finish = (placed: Element[], folds: FoldReturn[], dir: LayoutDirection): Element[] => {
+    let laid = withTones(placed, g.nodes, g.edges);
+    // A tree shows belonging, not flow: its lines carry no heads, as the org-chart template's do, unless an edge asks.
+    if (style === 'tree') {
+      const asked = new Set(g.edges.filter((e) => e.ends).map((e) => `${e.from}->${e.to}`));
+      laid = laid.map((el) =>
+        el.type === 'arrow' &&
+        el.from.kind === 'pinned' &&
+        el.to.kind === 'pinned' &&
+        !asked.has(`${el.from.elementId}->${el.to.elementId}`)
+          ? { ...el, arrowEnds: 'none' as const }
+          : el,
+      );
+    }
+    const lines = g.lines ?? DEFAULT_LINES[style];
+    // A mind map and a cycle draw their own connectors.
+    if (lines !== 'straight' && style !== 'cycle' && style !== 'mindmap')
+      laid = laid.map((el) => (el.type === 'arrow' ? { ...el, arrowStyle: lines } : el));
+    // Angled lines bend twice (down, across, down), the org-chart shape, along the flow; edges back to an earlier
+    // rank then go round the outside instead.
+    const axis = style === 'lanes' ? 'LR' : dir;
+    if (lines === 'angled') {
+      // Across lanes, a step's exits leave by different sides: a decision's, or any step's that branches.
+      if (style === 'lanes') laid = branchExits(laid, { axis });
+      // Trunks and buses (graph-branches.ts); then, down a flow, a step's exits that keep their own start
+      // leave by different sides.
+      laid = withExactEnds(laid);
+      if (style === 'flow') laid = branchExits(laid, { axis, eligible: (a) => !a.exactStart });
+      laid = spreadChannels(withOrthogonalBends(laid, axis), axis);
+      // Anchors first, every pass; then each routed arrow's bends from its final, fanned ends.
+      const routes: Routes = new Map();
+      if (style === 'flow' && !g.groups?.length && isFlowchart(g.nodes))
+        laid = sideRejoins(laid, axis, routes);
+      if (stacked.size) laid = stackBuses(laid, stacked, routes);
+      // A fold's returns run along their gaps, not round the outside as the loops do.
+      const routed = folds.length ? new Set([...flat, ...folds.map((r) => r.key)]) : flat;
+      if (style === 'flow' || style === 'lanes') laid = routeLoops(laid, axis, routed, routes);
+      laid = routeFoldReturns(laid, folds, routes);
+      // Straightened first, so each label is placed on the line as it is drawn.
+      laid = placeElbowLabels(loopSelfEdges(withoutNotches(applyRoutes(laid, routes))));
+    }
+    return laid;
+  };
+  // The lines that turn from one fold of a wrapped flow into the next (graph-wrap.ts).
+  let returns: FoldReturn[] = [];
   let laid: Element[];
+  // Whether the flow's candidates were already finished, to choose between them as they are drawn.
+  let finished = false;
   if (style === 'mindmap') laid = layoutMindmapGraph(graph, { look, makeEdgeId });
-  else if (style === 'lanes') laid = layoutLanes(graph, { look, makeEdgeId });
+  else if (style === 'lanes')
+    // Lanes run across the page, folded into bands when that fits the screen clearly better (graph-lanes-wrap.ts).
+    ({ elements: laid, returns } = wrapLanes(layoutLanes(graph, { look, makeEdgeId })));
   else if (style === 'cycle') laid = layoutCycle(graph, { look, makeEdgeId });
   else if (style === 'flow') {
     // Auto direction: a flowchart reads down the page, as the template does; anything else takes whichever
-    // direction lands nearer a landscape page (docs/specs/015-api/mcp-server.md §4.7 "Layout choices").
-    if (direction || isFlowchart(g.nodes) || g.nodes.length > AUTO_DIRECTION_MAX_NODES)
-      laid = flowLayout(flowDir);
-    else {
-      const down = flowLayout('TB');
-      const across = flowLayout('LR');
-      const off = (els: Element[]) => {
-        const b = unionRects(els.filter(isBoxed));
-        return b ? Math.abs(Math.log(b.width / Math.max(1, b.height) / LANDSCAPE)) : 0;
-      };
-      if (off(across) < off(down)) [laid, flowDir] = [across, 'LR'];
-      else laid = down;
+    // direction, folded, fits a landscape screen larger (docs/specs/015-api/mcp-server.md §4.7 "Layout choices").
+    // A system diagram may sit in tiers instead (graph-tiers.ts); a flowchart and a C4 level never do. Of the
+    // candidates, the one that fits the screen largest, less what its crossing lines cost, is kept.
+    const dirs: LayoutDirection[] =
+      direction || isFlowchart(g.nodes) || g.nodes.length > AUTO_DIRECTION_MAX_NODES
+        ? [flowDir]
+        : ['TB', 'LR'];
+    const candidates: {
+      elements: Element[];
+      returns: FoldReturn[];
+      dir: LayoutDirection;
+      tiers?: boolean;
+    }[] = [];
+    for (const dir of dirs) candidates.push({ ...shapedFlow(dir), dir });
+    // Tiers run down the page unless the caller turned the flow across.
+    if (!footHeadings && !isFlowchart(g.nodes)) {
+      const tiers = layoutTiers(graph, { axis: flowDir, look, ...withIds() });
+      // Drawn only when, counted straight between the boxes, its lines cross no more than the flow's: routing a
+      // tangled candidate costs more than the rest of the choice, and it could not win.
+      const straight = Math.min(...candidates.map((c) => straightCrossings(c.elements)));
+      if (tiers && straightCrossings(tiers) <= straight)
+        candidates.push({ elements: tiers, returns: [], dir: flowDir, tiers: true });
     }
+    // Each finished, so the choice sees the lines as they are drawn: the one that fits the screen largest, less what
+    // its crossing lines cost (graph-crossings.ts), is kept. Tiers draw a system as architects do, so they are
+    // preferred (TIERS_PREFERENCE) wherever their lines cross no more than the flow's.
+    // Only the flows whose straight-line score (layoutScore) comes near the best flow's are drawn: routing is most of
+    // the cost, and one far behind before routing does not catch up. The tiers, already sifted above, always are.
+    const pre = candidates.map((c) => layoutScore(c.elements));
+    const top = Math.max(...pre.filter((_, i) => !candidates[i]!.tiers));
+    const drawn = candidates
+      .filter((c, i) => c.tiers || pre[i]! >= top * DRAW_NEAR)
+      .map((c) => {
+        const els = finish(c.elements, c.returns, c.dir);
+        const crossings = candidates.length > 1 ? drawnCrossings(els) : 0;
+        return { els, crossings, dir: c.dir, tiers: c.tiers };
+      });
+    const fewest = Math.min(...drawn.filter((d) => !d.tiers).map((d) => d.crossings));
+    let best: Element[] | null = null;
+    let bestScore = -1;
+    for (const d of drawn) {
+      const s =
+        elementsFit(d.els) *
+        CROSSING_COST ** d.crossings *
+        (d.tiers && d.crossings <= fewest ? TIERS_PREFERENCE : 1);
+      if (s > bestScore) [best, bestScore, flowDir] = [d.els, s, d.dir];
+    }
+    laid = best!;
+    finished = true;
   } else
     laid = sweepEdgelessNodes(
       autoLayoutElements(graphToElements(graph, makeEdgeId, look), {
@@ -345,47 +460,7 @@ export function layoutGraph(
         fixedSizeIds: new Set(graph.nodes.map((n) => n.id)),
       }),
     );
-  // A flow without groups runs its main path down one line, side steps beside it.
-  if (style === 'flow' && !g.groups?.length)
-    laid = straightenSpine(laid, g.nodes, g.edges, flat, flowDir);
-  laid = withTones(laid, g.nodes, g.edges);
-  // A tree shows belonging, not flow: its lines carry no heads, as the org-chart template's do, unless an edge asks.
-  if (style === 'tree') {
-    const asked = new Set(g.edges.filter((e) => e.ends).map((e) => `${e.from}->${e.to}`));
-    laid = laid.map((el) =>
-      el.type === 'arrow' &&
-      el.from.kind === 'pinned' &&
-      el.to.kind === 'pinned' &&
-      !asked.has(`${el.from.elementId}->${el.to.elementId}`)
-        ? { ...el, arrowEnds: 'none' as const }
-        : el,
-    );
-  }
-  const lines = g.lines ?? DEFAULT_LINES[style];
-  // A mind map and a cycle draw their own connectors.
-  if (lines !== 'straight' && style !== 'cycle' && style !== 'mindmap')
-    laid = laid.map((el) => (el.type === 'arrow' ? { ...el, arrowStyle: lines } : el));
-  // Angled lines bend twice (down, across, down), the org-chart shape, along the flow; edges back to an earlier
-  // rank then go round the outside instead.
-  const axis = style === 'lanes' ? 'LR' : flowDir;
-  if (lines === 'angled') {
-    // Across lanes, a step's exits leave by different sides: a decision's, or any step's that branches.
-    if (style === 'lanes') laid = branchExits(laid, { axis: 'LR' });
-    // Trunks and buses (graph-branches.ts); then, down a flow, a step's exits that keep their own start
-    // leave by different sides.
-    laid = withExactEnds(laid);
-    if (style === 'flow') laid = branchExits(laid, { axis, eligible: (a) => !a.exactStart });
-    laid = spreadChannels(withOrthogonalBends(laid, axis), axis);
-    // Anchors first, every pass; then each routed arrow's bends from its final, fanned ends.
-    const routes: Routes = new Map();
-    if (style === 'flow' && !g.groups?.length && isFlowchart(g.nodes))
-      laid = sideRejoins(laid, axis, routes);
-    if (stacked.size) laid = stackBuses(laid, stacked, routes);
-    if (style === 'flow' || style === 'lanes') laid = routeLoops(laid, axis, flat, routes);
-    // Straightened first, so each label is placed on the line as it is drawn.
-    // Self-edges loop round a corner before the labels go on, so a loop's label sits on its own top run.
-    laid = placeElbowLabels(loopSelfEdges(withoutNotches(applyRoutes(laid, routes))));
-  }
+  if (!finished) laid = finish(laid, returns, flowDir);
   // A flow's starts sit exactly on their anchors where nothing else fans there (graph-branches.ts).
   const turned = turnBack(laid, g.edges);
   return withHeaderAndKey(style === 'flow' ? withExactStarts(turned) : turned, {

@@ -554,7 +554,8 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   neighbours. Every node's text is
   one size: `md` for a graph of up to 12 nodes (the template's size), `sm` beyond, so a large system still fits.
 - **Roles by notation.** In a flowchart (a graph with a diamond or a stadium) the first stadium a flow starts from is
-  `bold` and a stadium it ends on `soft`; a diamond is `soft`. A node's `tone` overrides: `strong` (bold), `soft`,
+  `bold` and a stadium it ends on `bold` too, one look for both terminals as the flowchart template's key ("Start
+  or end") shows them; a diamond is `soft`. A node's `tone` overrides: `strong` (bold), `soft`,
   `muted` (outlined and dashed, the exception idiom) or `plain`. `icon` puts an icon (an id from `search_icons`) on
   the box; an id that names none is refused.
 - **Starts are exact.** A `flow` line whose start is the one line fanning at its anchor starts exactly on it
@@ -670,11 +671,34 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
 
 - `direction` (auto): `down` (ranks top to bottom) or `right` (left to right), for `flow` and `tree` alike. Auto is
   `down` for a flowchart (it reads down the page, as the template does) and for a graph of more than 150 nodes; any
-  other flow is laid out both ways and keeps the one whose aspect is nearer a landscape page (3:2). A tree's auto is
+  other flow is laid out both ways (and a system diagram in tiers too, below), each drawn in full, and keeps the one
+  that fits a 1440 by 900 screen largest, less 10% for each pair of its lines that cross: a long, flat chain no
+  longer wins by aspect alone, nor a turn across the page that tangles the lines. A tree's auto is
   `down`, the org chart; `right` puts its roots at the left and each generation in a column to the right of the one
   before, every parent centred beside its own children, its angled lines bending across rather than down, and no
   leaves stacked (across the page a family is already a column). The other styles have a shape of their own (a
   ring, lanes left to right, a radial map, a board, lifelines) and take no direction.
+- **Long flows wrap to the screen.** A flow without groups whose main path runs long (a chain or pipeline of many
+  steps) folds into rows (across) or columns (down) that read in order, when folding fits the screen at least 15%
+  larger: up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
+  the first costing the fold 15%. The step that ends one fold turns into the next by a clear return: out of its far
+  side, along the gap between the folds and into the next fold's first step, never through a box. Lanes wrap the same
+  way, when that fits at least 10% larger: the time axis folds into bands one under another, each band carrying the lanes again
+  (their copies' ids `<group>-2`, `<group>-3`, …), the return running down the gap between bands. A flowchart
+  keeps reading down the page and wraps a tall column into columns side by side. Folding is deterministic and linear
+  in the graph.
+- **Systems sit in tiers.** A system diagram (three or more services and gateways, with two or more data stores,
+  queues or outside systems, by shape and label: a `cylinder` or a store word such as "DB" or "cache" is a store; a
+  queue, topic, stream or Kafka a queue; a `cloud`, or a member of a group named for third parties, an outside system;
+  an `actor`, or an app or client nothing enters, a client; a gateway, load balancer or proxy a gateway) is also laid
+  out in tiers, down the page: clients at the top, then gateways, then the services side by side (a second row past
+  eight), each service's own data stores directly beneath it, and the shared queues and outside systems below,
+  each near the services it serves (those rows, and a row of grouped stores, may share one row or swap order,
+  whichever crosses fewest lines). A group's members share one row inside their frame, and a line within a row runs
+  forward (the load balancer before the gateway it feeds). The tiers are kept whenever their lines cross no more
+  than the best flow's and their score (fit, less the crossings' cost) is at least four fifths of its; otherwise the
+  flow stands. Not for a
+  flowchart, a C4 level, a graph over 150 nodes or one with a line to a group.
 - `style` (`flow`): `flow` is the layered layout, `tree` the tidy tree (an org
   chart, a hierarchy; a parent below the root whose two or more children are all leaves stacks them in a column
   under it, indented, joined by a bus down its lower-left quarter, the compact org chart; its lines carry no
