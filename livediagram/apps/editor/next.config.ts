@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
     '@liveworkspace/workbench',
     '@livediagram/document',
     '@livediagram/board-scene',
+    '@livediagram/drawio-import',
     '@livediagram/api-schema',
   ],
 };

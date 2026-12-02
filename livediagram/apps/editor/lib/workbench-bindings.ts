@@ -2,6 +2,8 @@
 // over once at startup: the root providers and app/global-error.tsx call bindWorkbench at module scope,
 // before anything renders.
 import { configureWorkbench } from '@liveworkspace/workbench/bindings';
+import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { bindDrawioTrace } from '@livediagram/drawio-import/trace';
 import { apiFetch, apiHeaders, currentBearer, expectOk, expectOkVoid } from './api/core';
 import { ZOOM_MAX } from '@liveworkspace/workbench/lib/zoom-range';
 import { PANEL_LAYOUT_CHANGED_EVENT } from './panel-layout';
@@ -25,6 +27,8 @@ import {
 } from './workbench-keys';
 
 export function bindWorkbench(): void {
+  // The draw.io importer's trace lines go through this editor's logger, under its debug flag.
+  bindDrawioTrace(debugLog);
   configureWorkbench({
     track,
     debugKey: DEBUG_STORAGE_KEY,

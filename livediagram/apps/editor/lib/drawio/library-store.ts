@@ -18,8 +18,8 @@ import { SHAPE_LIBRARY_TOO_LARGE } from '@/lib/api/shape-libraries';
 import { attachImportImages, type ImportImageReport } from '@/lib/import-images';
 import { track } from '@/lib/telemetry';
 import type { DrawioLibraryFile } from './files';
-import { attachDrawioImages } from './images';
-import { drawioSceneReport } from './report';
+import { attachDrawioImages } from '@livediagram/drawio-import/images';
+import { drawioSceneReport } from '@livediagram/drawio-import/report';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
 /** The host's create (the provider's `createLibrary`). */

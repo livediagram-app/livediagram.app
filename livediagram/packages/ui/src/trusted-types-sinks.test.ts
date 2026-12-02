@@ -8,7 +8,7 @@ describeTrustedTypesSinks({
   apps: ['editor', 'marketing'],
   editorApp: 'editor',
   csp: TRUSTED_TYPES_CSP,
-  domParserAllowed: ['packages/ui/src/trusted-types.ts', 'apps/editor/lib/drawio/test-support.ts'],
+  domParserAllowed: ['packages/ui/src/trusted-types.ts'],
   // Markup fed in unsanitised through the escape hatch (trustedConstant, builtMarkup): our own boot scripts and
   // constants, and builder markup (catalogue icons and stickers, a look's sample preview, the face-finish ink from
   // geometry and stored colours that dropUnsafeColours checked). Everything else (a document's drawing, a thumbnail,

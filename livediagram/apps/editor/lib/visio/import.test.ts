@@ -11,7 +11,7 @@ import {
   type TextElement,
 } from '@livediagram/document';
 import { writeZip } from '@/lib/zip-writer-fixture';
-import type { ImportNote } from '@/lib/drawio/notes';
+import type { ImportNote } from '@livediagram/drawio-import/notes';
 import { importVisio } from './import';
 import { visioRefusalMessage } from './refusals';
 import {

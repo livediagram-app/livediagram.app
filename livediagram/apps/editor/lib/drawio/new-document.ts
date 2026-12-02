@@ -7,10 +7,10 @@ import type { Tab } from '@livediagram/document';
 import type { ImportDocumentSource } from '@/lib/board-scene-import';
 import { browserImageSession, type CreateImageSession } from '@/lib/board-scene-browser';
 import { attachImportImages, type ImportImageRequest } from '@/lib/import-images';
-import { attachDrawioImages } from './images';
-import type { ImportedPage } from './import';
-import type { DrawioReport } from './notes';
-import { drawioSceneReport } from './report';
+import { attachDrawioImages } from '@livediagram/drawio-import/images';
+import type { ImportedPage } from '@livediagram/drawio-import/import';
+import type { DrawioReport } from '@livediagram/drawio-import/notes';
+import { drawioSceneReport } from '@livediagram/drawio-import/report';
 
 /** An imported draw.io file, named and dated for its document. */
 export type DrawioDocumentFile = {

@@ -1,5 +1,5 @@
 import { BPMN_FILE_ACCEPT, BPMN_MAX_FILE_BYTES } from './bpmn/limits';
-import { DRAWIO_MAX_FILE_BYTES, DRAWIO_TAB_FILE_ACCEPT } from './drawio/limits';
+import { DRAWIO_MAX_FILE_BYTES, DRAWIO_TAB_FILE_ACCEPT } from '@livediagram/drawio-import/limits';
 import { INFRA_FILE_ACCEPT, INFRA_FILE_MAX_BYTES } from './infra-import';
 import { VISIO_MAX_FILE_BYTES, VISIO_TAB_FILE_ACCEPT } from './visio/limits';
 
