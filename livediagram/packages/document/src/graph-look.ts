@@ -26,6 +26,7 @@ import {
   type Routes,
 } from './graph-look-routes';
 import { isBoxed, type ArrowElement, type BoxedElement, type Element } from './index';
+import { frameHeadingRect } from './auto-layout-cluster-seats';
 
 export {
   isFlowchart,
@@ -76,6 +77,14 @@ export function routeLoops(
   const wallsFor = (src: BoxedElement, dst: BoxedElement) =>
     frames.filter((f) => !holds(f, src) && !holds(f, dst));
   const frameGrid = rectGrid(frames, 0);
+  // Every frame's heading is a wall to every route, its own members' included: a line run along a nested group's top
+  // struck through its name ("Private subnet").
+  const headings: BoxedElement[] = frames.flatMap((f) => {
+    const r = frameHeadingRect(f);
+    return r
+      ? [{ id: `${f.id}#heading`, type: 'shape' as const, shape: 'square' as const, ...r }]
+      : [];
+  });
   const main = (b: BoxedElement) => (axis === 'TB' ? b.y + b.height / 2 : b.x + b.width / 2);
   const spanOf = (b: BoxedElement): [number, number] =>
     axis === 'TB' ? [b.y, b.y + b.height] : [b.x, b.x + b.width];
@@ -137,7 +146,7 @@ export function routeLoops(
     const src = boxes.get(pinnedId(loop.from)!)!;
     const dst = boxes.get(pinnedId(loop.to)!)!;
     const current = next.find((el) => el.id === loop.id) as ArrowElement;
-    const obstacles = [...solid, ...wallsFor(src, dst)];
+    const obstacles = [...solid, ...wallsFor(src, dst), ...headings];
     // The router first, when the drawing is small enough to search: the cheapest clean path over every pair of
     // sides. Its ends sit exactly on the sides' midpoints, so the corners it finds are the ones drawn.
     const found =

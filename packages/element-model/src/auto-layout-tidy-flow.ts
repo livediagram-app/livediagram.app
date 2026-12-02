@@ -26,9 +26,12 @@ const LABEL_LINE_PX = 18;
 export const labelRoom = (label: string | undefined): { w: number; h: number } => {
   const text = label?.trim() ?? '';
   if (!text) return { w: 0, h: 0 };
+  // A label wider than LABEL_MAX_PX wraps there, and takes a line's height for each line: a long label kept whole
+  // (graph input no longer cuts one) needs the rank gap it lands in to hold every line, not the first.
+  const runs = text.length * LABEL_CHAR_PX;
   return {
-    w: Math.min(LABEL_MAX_PX, text.length * LABEL_CHAR_PX) + LABEL_PAD * 2,
-    h: LABEL_LINE_PX,
+    w: Math.min(LABEL_MAX_PX, runs) + LABEL_PAD * 2,
+    h: LABEL_LINE_PX * Math.max(1, Math.ceil(runs / LABEL_MAX_PX)),
   };
 };
 

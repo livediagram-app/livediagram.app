@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labelBoxSize, textWordsWidth, type Element } from '@livediagram/document';
+import { GRAPH_LABEL_MAX, labelBoxSize, textWordsWidth, type Element } from '@livediagram/document';
 import { applyLabel, fitToLabel } from './labels';
 
 const square = {
@@ -20,35 +20,40 @@ const arrow = {
 } as Element;
 const sticky = { id: 'k', type: 'sticky', x: 0, y: 0, width: 100, height: 100 } as Element;
 
-describe("applyLabel (EO18): the MCP spec's three examples", () => {
+// A label is kept whole up to GRAPH_LABEL_MAX; past it, shortened as graph input shortens one.
+const tail = (s: string) => `${s} ${'and so on, '.repeat(18).trim()}`;
+
+describe("applyLabel (EO18): the MCP spec's three examples, past the cap", () => {
+  it('keeps a label under the cap whole, however long', () => {
+    const mid = 'Orders service which creates orders and tracks them';
+    expect(applyLabel(square, mid, undefined)).toEqual({ label: mid, capped: false });
+  });
+
   it('drops a bracketed aside into the note', () => {
-    expect(applyLabel(square, 'Web client (React SPA served from the CDN)', undefined)).toEqual({
+    const text = `Web client (${tail('React SPA served from the CDN')})`;
+    expect(text.length).toBeGreaterThan(GRAPH_LABEL_MAX);
+    expect(applyLabel(square, text, undefined)).toEqual({
       label: 'Web client',
-      note: 'Web client (React SPA served from the CDN)',
+      note: text,
       capped: true,
     });
   });
 
   it('keeps the noun phrase before a clause word, ahead of the note it had', () => {
-    expect(
-      applyLabel(
-        square,
-        'Orders service which creates orders  and   tracks them',
-        'Owned by the orders team.',
-      ),
-    ).toEqual({
+    const text = tail('Orders service which creates orders  and   tracks them');
+    expect(applyLabel(square, text, 'Owned by the orders team.')).toEqual({
       label: 'Orders service',
-      note: 'Orders service which creates orders and tracks them\n\nOwned by the orders team.',
+      note: `${text.replace(/\s+/g, ' ')}\n\nOwned by the orders team.`,
       capped: true,
     });
-    expect(
-      applyLabel(square, 'Message queue for async events between our services', undefined).label,
-    ).toBe('Message queue');
+    expect(applyLabel(square, tail('Message queue for async events'), undefined).label).toBe(
+      'Message queue',
+    );
   });
 
-  it("keeps a short label, cuts an arrow's, and keeps any other element's whole", () => {
+  it("keeps a short label, cuts an arrow's past the cap, and keeps any other element's whole", () => {
     expect(applyLabel(square, 'Sign in', 'n')).toEqual({ label: 'Sign in', capped: false });
-    const long = 'Payment card validation and settlement reconciliation pipeline stage';
+    const long = tail('Payment card validation and settlement reconciliation pipeline stage');
     expect(applyLabel(arrow, long, undefined)).toMatchObject({ capped: true });
     expect(applyLabel(arrow, long, undefined)).not.toHaveProperty('note');
     expect(applyLabel(sticky, long, undefined)).toEqual({ label: long, capped: false });

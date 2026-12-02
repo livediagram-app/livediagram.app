@@ -234,7 +234,8 @@ describe('set with aliases', () => {
 
   it('prints a box growing to fit a new shape, and logs what it did', () => {
     const calls: string[] = [];
-    const long = 'Orders service which creates and tracks every order';
+    // Past GRAPH_LABEL_MAX: a shorter label is kept whole.
+    const long = `Orders service which creates and tracks every order${', and every return'.repeat(9)}`;
     const outcome = applyEditOperations(
       withTall(tall),
       [set('wide', { label: long, shape: 'rect' })],

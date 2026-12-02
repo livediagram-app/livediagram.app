@@ -191,7 +191,9 @@ export function frameHeadingRect(frame: {
     x: frame.x,
     y: frame.y,
     width: text.length * FRAME_HEADING_CHAR_PX * scale + FRAME_HEADING_PAD,
-    height: FRAME_HEADING_HEIGHT,
+    // Taller in step with its size too: an md heading's line reached below the sm height, and a route run just under
+    // it struck the name through.
+    height: Math.round(FRAME_HEADING_HEIGHT * Math.max(1, scale)),
   };
 }
 

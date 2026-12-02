@@ -50,6 +50,13 @@ export const fixes = {
       `set ${arrow} labelOffset={"t":${t},"offset":0}`,
       'shorten the edge label, or move one of the boxes',
     ),
+  // An actor's name moved under its figure, into the band the figure leaves for it.
+  actorName: (s: LintSource, a: string) =>
+    pick(
+      s,
+      `set ${a} textAlignY=bottom`,
+      "lay the graph out again: an actor's name goes under its figure",
+    ),
   labelOverflow: (s: LintSource, a: string, smaller: boolean) =>
     pick(
       s,

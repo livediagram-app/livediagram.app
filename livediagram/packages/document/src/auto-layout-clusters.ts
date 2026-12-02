@@ -44,6 +44,10 @@ type ClusteredLayoutOptions = {
   // Each frame's heading band at its foot rather than its top: the members sit FRAME_PAD from the top and the band
   // FRAME_TOP reserves runs along the bottom, where a C4 boundary writes its name (graph-c4.ts).
   footHeadings?: boolean;
+  // Nested groups (auto-layout-cluster-nesting.ts): the nodes of this graph a line from beyond it enters or leaves,
+  // a group laid out on its own not seeing the lines its parent's level draws to it. Their groups' headings keep
+  // clear of those lines as of any drawn here.
+  outsideEnds?: { entered: ReadonlySet<string>; left: ReadonlySet<string> };
 };
 
 // Every caller passes a non-empty block (placed nodes, or a cluster's
@@ -195,12 +199,14 @@ export function layoutClusteredGraph(
       const entered = new Set(
         graph.edges.filter((e) => inside.has(e.to) && !inside.has(e.from)).map((e) => e.to),
       );
+      for (const id of opts.outsideEnds?.entered ?? []) if (inside.has(id)) entered.add(id);
       // A heading at the frame's foot (footHeadings) sits under the last members: the lines leaving them for outside
       // land clear of it, reckoned as a top heading's are with the members turned upside down.
       if (footHeadings) {
         const left = new Set(
           graph.edges.filter((e) => inside.has(e.from) && !inside.has(e.to)).map((e) => e.from),
         );
+        for (const id of opts.outsideEnds?.left ?? []) if (inside.has(id)) left.add(id);
         const flipped = memberEls.get(c.id)!.map((m) => ({ ...m, y: -m.y - m.height }));
         return [
           c.id,

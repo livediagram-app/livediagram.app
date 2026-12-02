@@ -2,11 +2,10 @@
 // thing written as Mermaid, turned into laid-out elements. Three things happen
 // here that the shared graph code doesn't do on its own:
 //
-//  - Labels are capped (GRAPH_LABEL_MAX). A label is the heading in the box;
-//    a longer one is cut at a word boundary with an ellipsis and its full text
-//    moves into the node's note, so a verbose model's detail lands somewhere
-//    useful instead of filling the box. The editor's own Mermaid import never
-//    does this: what a person typed is theirs.
+//  - Labels are kept whole: a long one wraps and its box grows to hold it (graph-authoring.ts), and a long edge
+//    label wraps on its line. Only past GRAPH_LABEL_MAX characters is a label shortened, its full text moved into
+//    the node's note and the shortening said in the reply's notes. The editor's own Mermaid import never
+//    shortens: what a person typed is theirs.
 //  - The layout is chosen: flow (with or without groups, through the
 //    clustered layout), tree or mindmap, in the requested direction.
 //  - The arrows get their routing (lines), defaulting per style.
@@ -17,7 +16,9 @@ import {
   type LayoutDirection,
   type LayoutStyle,
 } from '@liveworkspace/element-model/auto-layout';
-import { layoutClusteredGraph, sweepEdgelessNodes } from './auto-layout-clusters';
+import { sweepEdgelessNodes } from './auto-layout-clusters';
+import { GROUP_NEST_MAX, layoutNestedGraph } from './auto-layout-cluster-nesting';
+import { groupNestingError } from './graph-group-nesting';
 import { withOrthogonalBends } from '@liveworkspace/element-model/arrow-orthogonal';
 import { withoutNotches } from './graph-notches';
 import type { ArrowStyle } from '@liveworkspace/element-model/arrow-style';
@@ -42,6 +43,7 @@ import {
   type Routes,
 } from './graph-look';
 import { placeElbowLabels } from './graph-look-labels';
+import { loopSelfEdges } from './graph-self-loops';
 import { unionRects } from '@liveworkspace/model-core/geometry-primitives';
 import { isBoxed } from './index';
 import { withHeaderAndKey, type GraphKey } from './graph-header';
@@ -50,7 +52,7 @@ import { branchExits, withExactEnds, withExactStarts } from './graph-branches';
 import { layoutCycle } from './graph-cycle';
 import { layoutMindmapGraph } from './graph-mindmap';
 import { layoutStormGraph } from './graph-storm';
-import { layoutC4Graph } from './graph-c4';
+import { C4_DESCRIPTION_MAX, layoutC4Graph } from './graph-c4';
 import { MERMAID_UNSUPPORTED_ERROR, parseMermaid, unreadMermaidLines } from './mermaid';
 import { turnBack } from './er-hub-first';
 import {
@@ -65,7 +67,9 @@ import { layoutSequence } from './sequence-layout';
 import { graphTooLargeError } from './graph-limits';
 import type { Element } from './index';
 
-export const GRAPH_LABEL_MAX = 40;
+// The most characters a label keeps (docs/specs/015-api/mcp-server.md §4.7 "Labels are kept whole"): past it, and
+// only past it, a label is shortened and the reply says so.
+export const GRAPH_LABEL_MAX = 200;
 
 // A node may name its group itself (`group`), as well as or instead of being
 // listed in the group's `members`: the natural shape for a model to write.
@@ -88,7 +92,9 @@ export type GraphInput = {
   key?: GraphKey;
   nodes: GraphInputNode[];
   edges: GraphEdge[];
-  groups?: (Omit<GraphCluster, 'members'> & { members?: string[] })[];
+  // A group may list other groups among its members, or name its own parent with `group`, as a node does: groups nest
+  // up to GROUP_NEST_MAX deep (auto-layout-cluster-nesting.ts).
+  groups?: (Omit<GraphCluster, 'members'> & { members?: string[]; group?: string })[];
   direction?: 'down' | 'right';
   style?: GraphStyle;
   lines?: ArrowStyle;
@@ -197,9 +203,9 @@ function trimTrailingPunctuation(text: string): string {
   return text.slice(0, end);
 }
 
-// The graph with every label within the cap: an over-long node label keeps its
+// The graph with every label within the cap: a node label over it keeps its
 // heading and hands its full text to the note (ahead of any note given); an
-// over-long edge label is simply cut, an arrow having no note.
+// edge label over it is shortened, an arrow having no note. Both are said in the notes (graphInputNotes).
 export function conciseGraph(input: GraphInput): GraphInput {
   return {
     ...input,
@@ -217,14 +223,14 @@ export function conciseGraph(input: GraphInput): GraphInput {
   };
 }
 
-// The groups with every node's own `group` folded into its members. A group id
-// no group declares is created, labelled with the id.
+// The groups with every node's own `group`, and every group's own `group` (its parent), folded into members. A group
+// id no group declares is created, labelled with the id.
 function withNodeGroups(input: GraphInput): GraphCluster[] | undefined {
-  const tagged = input.nodes.filter((n) => n.group);
+  const tagged = [...input.nodes, ...(input.groups ?? [])].filter((n) => n.group);
   if (!input.groups && tagged.length === 0) return undefined;
   // A member listed twice is one member: a lane draws a copy of each member it lists, so a repeat was drawn twice
   // under one id.
-  const groups = (input.groups ?? []).map((g) => ({
+  const groups = (input.groups ?? []).map(({ group: _parent, ...g }) => ({
     ...g,
     members: [...new Set(g.members ?? [])],
   }));
@@ -301,7 +307,7 @@ export function layoutGraph(
   const stacked =
     style === 'tree' && direction !== 'LR' ? stackedParents(g.nodes, g.edges) : new Set<string>();
   const flowLayout = (dir: LayoutDirection) =>
-    layoutClusteredGraph(graph, {
+    layoutNestedGraph(graph, {
       direction: dir,
       look,
       flatEdges: flat,
@@ -377,7 +383,8 @@ export function layoutGraph(
     if (stacked.size) laid = stackBuses(laid, stacked, routes);
     if (style === 'flow' || style === 'lanes') laid = routeLoops(laid, axis, flat, routes);
     // Straightened first, so each label is placed on the line as it is drawn.
-    laid = placeElbowLabels(withoutNotches(applyRoutes(laid, routes)));
+    // Self-edges loop round a corner before the labels go on, so a loop's label sits on its own top run.
+    laid = placeElbowLabels(loopSelfEdges(withoutNotches(applyRoutes(laid, routes))));
   }
   // A flow's starts sit exactly on their anchors where nothing else fans there (graph-branches.ts).
   const turned = turnBack(laid, g.edges);
@@ -416,7 +423,7 @@ export function graphFromMermaid(
   const notes = [
     ...(parsed.folded
       ? [
-          `${parsed.folded} nested subgraph${parsed.folded === 1 ? '' : 's'} folded into their outer group: groups draw one level deep`,
+          `${parsed.folded} subgraph${parsed.folded === 1 ? '' : 's'} nested deeper than ${GROUP_NEST_MAX} folded into ${parsed.folded === 1 ? 'its' : 'their'} outer group`,
         ]
       : []),
     ...(parsed.unread ? [unreadMermaidLines(parsed.unread)] : []),
@@ -465,9 +472,9 @@ function sequenceFromGraph(input: GraphInput): SequenceDiagram {
 // A tool's graph-shaped input, from whichever of `graph` / `mermaid` it gave:
 // the graph, nothing (the call used elements or a template), or an error that
 // names what Mermaid supports.
-// What a graph asks that it cannot be drawn as, said rather than dropped: an id naming both a node and a group, a group listed as another's member (groups
-// do not nest, and the member was silently left out), and a node in no lane on a lanes graph (it went to an
-// unlabelled lane of its own).
+// What a graph asks that it cannot be drawn as, said rather than dropped: an id naming both a node and a group, groups
+// that nest in a loop, too deep or on a lanes graph, a node in two groups, and a node in no lane on a lanes graph (it
+// went to an unlabelled lane of its own).
 // The first id given twice in `ids`, or undefined.
 function repeatedId(ids: readonly string[]): string | undefined {
   const seen = new Set<string>();
@@ -500,16 +507,16 @@ export function graphShapeError(graph: GraphInput): string | undefined {
   const groupIds = new Set((graph.groups ?? []).map((g) => g.id));
   // Each node and each group becomes an element of its id, so one id cannot name both.
   const nodeIds = new Set(graph.nodes.map((n) => n.id));
-  const shared = [...groupIds, ...graph.nodes.flatMap((n) => (n.group ? [n.group] : []))].find(
-    (id) => nodeIds.has(id),
-  );
+  const shared = [
+    ...groupIds,
+    ...[...graph.nodes, ...(graph.groups ?? [])].flatMap((n) => (n.group ? [n.group] : [])),
+  ].find((id) => nodeIds.has(id));
   if (shared !== undefined)
     return `id "${shared}" names both a node and a group: nodes and groups share one set of ids; give each its own`;
-  for (const g of graph.groups ?? []) {
-    const nested = (g.members ?? []).find((m) => groupIds.has(m));
-    if (nested)
-      return `group "${g.id}" lists group "${nested}" as a member: groups do not nest; list nodes, one group each`;
-  }
+  const nesting = groupNestingError(withNodeGroups(graph) ?? [], {
+    lanes: graph.style === 'lanes',
+  });
+  if (nesting) return nesting;
   if (graph.style !== 'lanes') return undefined;
   // A lane draws its own copy of each node it lists, so a node in two lanes would be drawn twice under one id.
   const laneOf = new Map<string, string>();
@@ -541,8 +548,8 @@ const named = (names: readonly string[]) =>
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 // What the drawing of a graph leaves out of what was asked, said rather than dropped (mcp-server.md §4.7 "What a
-// graph leaves out"): an edge naming no node or group is not drawn, a long node label becomes a heading with its
-// full text in the node's note, and a long edge label is cut. A caller told nothing took the diagram for complete.
+// graph leaves out"): an edge naming no node or group is not drawn, a node label over GRAPH_LABEL_MAX is shortened with its
+// full text in the node's note, and a long edge label is shortened. A caller told nothing took the diagram for complete.
 export function graphInputNotes(graph: GraphInput): string[] {
   const notes: string[] = [];
   const ids = new Set([
@@ -561,15 +568,31 @@ export function graphInputNotes(graph: GraphInput): string[] {
   const headed = graph.nodes.filter((n) => n.label && capLabel(n.label).cut);
   if (headed.length)
     notes.push(
-      `${count(headed.length, 'node label')} shortened to a heading of up to ${GRAPH_LABEL_MAX} characters, the ` +
-        `full text kept in the node's note: ${named(headed.map((n) => `${n.id} reads "${capLabel(n.label!).label}"`))}`,
+      `${count(headed.length, 'node label')} over ${GRAPH_LABEL_MAX} characters shortened, the full text kept in ` +
+        `the node's note: ${named(headed.map((n) => `${n.id} reads "${capLabel(n.label!).label}"`))}`,
     );
   const cut = graph.edges.filter((e) => e.label && capLabel(e.label).cut && !loose.includes(e));
   if (cut.length)
     notes.push(
-      `${count(cut.length, 'edge label')} cut to fit an arrow (up to ${GRAPH_LABEL_MAX} characters): ` +
+      `${count(cut.length, 'edge label')} over ${GRAPH_LABEL_MAX} characters shortened: ` +
         named(cut.map((e) => `${e.from} → ${e.to} reads "${capLabel(e.label!).label}"`)),
     );
+  // A C4 card's description is drawn up to C4_DESCRIPTION_MAX; the rest is in the note, said rather than lost.
+  if (graph.style === 'c4') {
+    const long = graph.nodes.filter(
+      (n) =>
+        typeof n.description === 'string' &&
+        // A database draws no body: its whole description is its note, nothing shortened.
+        n.c4Kind !== 'database' &&
+        !(n.c4Kind === undefined && n.shape === 'cylinder') &&
+        capLabel(n.description, C4_DESCRIPTION_MAX).cut,
+    );
+    if (long.length)
+      notes.push(
+        `${count(long.length, 'description')} over ${C4_DESCRIPTION_MAX} characters shortened on the card, the ` +
+          `full text kept in the node's note: ${named(long.map((n) => n.id))}`,
+      );
+  }
   return notes;
 }
 

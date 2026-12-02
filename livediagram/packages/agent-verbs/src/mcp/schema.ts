@@ -36,6 +36,7 @@ import {
   ELEMENT_TYPES,
   ENTITY_MAX_FIELDS,
   GRAPH_LABEL_MAX,
+  GROUP_NEST_MAX,
   GRAPH_LAYOUT_MAX_EDGES,
   GRAPH_LAYOUT_MAX_NODES,
   NAME_MAX_LENGTH,
@@ -414,9 +415,9 @@ const graphField = z
             .string()
             .optional()
             .describe(
-              `The heading in the box, at most ${GRAPH_LABEL_MAX} characters. A longer label is ` +
-                "shortened at a word boundary and its full text is kept in the node's note. " +
-                'The box is sized to fit the label.',
+              'The text in the box, kept whole: a long label wraps and the box grows to fit it. Put detail in ' +
+                `"note". Only a label over ${GRAPH_LABEL_MAX} characters is shortened, its full text kept in the ` +
+                "node's note and the reply's notes saying so.",
             ),
           shape: z
             .string()
@@ -513,7 +514,8 @@ const graphField = z
             .string()
             .optional()
             .describe(
-              `Optional text on the arrow, at most ${GRAPH_LABEL_MAX} characters (a sequence message stays whole).`,
+              `Optional text on the arrow, kept whole and wrapped on its line; over ${GRAPH_LABEL_MAX} characters ` +
+                'it is shortened (a sequence message stays whole).',
             ),
           line: z
             .enum(['solid', 'dashed', 'thick'])
@@ -543,13 +545,23 @@ const graphField = z
           members: z
             .array(z.string())
             .optional()
-            .describe('The node ids inside this group (or set "group" on each node).'),
+            .describe(
+              'The node ids inside this group (or set "group" on each node), and the ids of groups nested in it.',
+            ),
+          group: z
+            .string()
+            .optional()
+            .describe(
+              "Id of the group this group sits in; the same as listing it in that group's members.",
+            ),
         }),
       )
       .optional()
       .describe(
         'Named clusters (e.g. "Frontend", "Backend"): each is drawn as a frame around its ' +
-          'members and laid out as one block.',
+          `members and laid out as one block. Groups nest up to ${GROUP_NEST_MAX} deep (a VPC holding ` +
+          'availability zones holding subnets): list a group among another\'s members, or set its "group". ' +
+          'A node sits in one group, its innermost.',
       ),
     direction: z
       .enum(['down', 'right'])
