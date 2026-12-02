@@ -89,12 +89,14 @@ describe('parsePart', () => {
       turn: [0, 360, -0],
       sides: 5,
       top: 0.5,
-      wall: 2,
       thickness: 1,
       text: 'x',
       outline: tri,
     })!;
     expect(p).toEqual(box());
+    // A box takes a wall (hollow, open at the top); a sphere does not.
+    expect(parsePart({ ...box(), wall: 2 })!.wall).toBe(2);
+    expect(parsePart({ ...box(), shape: 'sphere', wall: 2 })!.wall).toBeUndefined();
   });
 
   it("reads each shape's own settings", () => {

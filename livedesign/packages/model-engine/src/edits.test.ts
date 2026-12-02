@@ -211,7 +211,8 @@ describe('edits', () => {
   it('scales and turns about a pivot', () => {
     const s = scaleParts({ parts: [box({ shape: 'tube', wall: 2 })] }, ['a'], [2, 2, 1], [0, 0, 0]);
     expect(s.parts[0]!.size).toEqual([40, 40, 20]);
-    expect(s.parts[0]!.wall).toBe(4);
+    // A wall keeps its thickness as the part is sized (2 mm stays 2 mm).
+    expect(s.parts[0]!.wall).toBe(2);
     const turned = scaleParts({ parts: [box({ turn: [0, 0, 90] })] }, ['a'], [2, 1, 1], [0, 0, 10]);
     expect(turned.parts[0]!.size[1]).toBeCloseTo(40);
     const rounded = scaleParts(

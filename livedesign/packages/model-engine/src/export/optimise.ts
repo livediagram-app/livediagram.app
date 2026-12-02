@@ -31,11 +31,9 @@ export type Optimised = {
   model: Model;
   // The estimate before: the caller builds the new model and estimates it, to say what was saved.
   before: PrintEstimate;
-  // Units laid flatter, set on the plate (and not turned), raised details slimmed, parts evened to one height, and
-  // colours merged into another.
+  // Units laid flatter, set on the plate (and not turned), and colours merged into another. Never a part's shape or
+  // size: what it makes is the design's.
   turned: number;
-  slimmed: number;
-  evened: number;
   dropped: number;
   merged: number;
 };
@@ -102,6 +100,18 @@ function shapeOf(
   return { lo, hi, overhang };
 }
 
+// A part's box as it stands, unturned (mm): its centre on X and Y, its bottom on Z.
+function partBox(p: Model['parts'][number]): { lo: Vec3; hi: Vec3 } {
+  const [w, d, h] = p.size;
+  return {
+    lo: [p.at[0] - w / 2, p.at[1] - d / 2, p.at[2]],
+    hi: [p.at[0] + w / 2, p.at[1] + d / 2, p.at[2] + h],
+  };
+}
+// Whether a hole's box meets a unit's, on every axis.
+const overlaps = (a: { lo: Vec3; hi: Vec3 }, b: Shape) =>
+  [0, 1, 2].every((k) => a.lo[k]! <= b.hi[k]! + TOUCH && b.lo[k]! <= a.hi[k]! + TOUCH);
+
 // Whether two units overlap seen from above (any height): one stands on, over or in the other.
 const sharesColumn = (a: Shape, b: Shape) =>
   [0, 1].every((k) => a.lo[k]! <= b.hi[k]! + TOUCH && b.lo[k]! <= a.hi[k]! + TOUCH);
@@ -122,6 +132,12 @@ export function optimiseModel(
     const here = shapeOf(u.mesh.positions, u.mesh.indices, turnMatrix(undefined), [0, 0, 0]);
     return { u, ids, here };
   });
+  // Holes not in a unit (a hole left ungrouped, inside or against a solid): each one's box, so the solid it stands in
+  // is never turned away from it, and goes with it when set on the plate.
+  const inUnit = new Set(units.flatMap((x) => x.ids));
+  const holes = model.parts
+    .filter((p) => p.hole && !inUnit.has(p.id))
+    .map((p) => ({ id: p.id, box: partBox(p) }));
   let next = model;
   let turned = 0;
   let dropped = 0;
@@ -130,14 +146,17 @@ export function optimiseModel(
     // Free-standing: nothing else over or under it (text floating over a plaque is part of it, not a part to lay
     // down on the plate under it).
     if (units.some((o) => o !== unit && sharesColumn(o.here, here))) continue;
+    const touching = holes.filter((h) => overlaps(h.box, here)).map((h) => h.id);
     const pivot: Vec3 = [0, 1, 2].map((k) => (here.lo[k]! + here.hi[k]!) / 2) as Vec3;
     const height = here.hi[2] - here.lo[2];
     let best: { turn: Vec3; shape: Shape } | null = null;
-    for (const turn of TURNS) {
+    // A hole in it pins its way up: laid down, the hole would be left behind, buried in it.
+    for (const turn of touching.length ? [] : TURNS) {
       const shape = shapeOf(u.mesh.positions, u.mesh.indices, turnMatrix(turn), pivot);
       const h = shape.hi[2] - shape.lo[2];
-      // Lower by a tenth at least, with no more overhang than it has now.
-      if (h > height * 0.9 || shape.overhang > here.overhang + 1) continue;
+      // Much lower (by two fifths at least), with no more overhang than it has now: a design keeps its way up unless
+      // laying it down plainly prints better.
+      if (h > height * 0.6 || shape.overhang > here.overhang + 1) continue;
       if (!best || h < best.shape.hi[2] - best.shape.lo[2] - 0.01) best = { turn, shape };
     }
     let floor = here.lo[2];
@@ -147,14 +166,10 @@ export function optimiseModel(
       turned++;
     }
     if (Math.abs(floor) > 0.01) {
-      next = moveParts(next, ids, [0, 0, -floor]);
+      next = moveParts(next, [...ids, ...touching], [0, 0, -floor]);
       if (!best) dropped++;
     }
   }
-  // Raised details: each upright solid part's base (the highest solid under its middle, wider than it, whose top it
-  // rises out of), read from the model as built, before anything was turned.
-  const { model: shaped, slimmed, evened } = shapeDetails(next, model, built);
-  next = shaped;
   // Near-identical colours of what prints become the one with the most filament.
   const used = before.colours.map((c) => c.colour.toLowerCase());
   const into = new Map<string, string>();
@@ -178,89 +193,5 @@ export function optimiseModel(
     };
   const merged = into.size;
   if (next === model) return null;
-  return { model: next, before, turned, slimmed, evened, merged, dropped };
-}
-
-// Raised details stand this high (mm) over their base after slimming; tops this close (mm) are evened.
-export const DETAIL_HEIGHT = 1.2;
-const EVEN_WITHIN = 0.5;
-const DETAIL_SHAPES = new Set(['text', 'outline']);
-
-function shapeDetails(
-  next: Model,
-  model: Model,
-  built: BuiltModel,
-): { model: Model; slimmed: number; evened: number } {
-  const b = built.bounds;
-  // Only parts not moved by the steps before (a laid-flat unit's bounds are not these any more), solid, and upright
-  // (turned about Z alone).
-  const same = new Map(model.parts.map((p) => [p.id, p]));
-  const upright = (id: string) => {
-    const p = next.parts.find((q) => q.id === id);
-    const was = same.get(id);
-    return (
-      !!p && !p.hole && p === was && !!b[id] && (!p.turn || (p.turn[0] === 0 && p.turn[1] === 0))
-    );
-  };
-  const solids = model.parts.filter((p) => !p.hole && b[p.id]);
-  const tops = new Map<string, number>();
-  const baseOf = new Map<string, string>();
-  for (const p of solids) {
-    if (!upright(p.id)) continue;
-    const pb = b[p.id]!;
-    const mx = (pb.min[0] + pb.max[0]) / 2;
-    const my = (pb.min[1] + pb.max[1]) / 2;
-    const area = (pb.max[0] - pb.min[0]) * (pb.max[1] - pb.min[1]);
-    let best: { id: string; top: number } | null = null;
-    for (const q of solids) {
-      if (q.id === p.id) continue;
-      const qb = b[q.id]!;
-      if (mx < qb.min[0] || mx > qb.max[0] || my < qb.min[1] || my > qb.max[1]) continue;
-      if ((qb.max[0] - qb.min[0]) * (qb.max[1] - qb.min[1]) <= area) continue;
-      const top = qb.max[2];
-      // It rises out of the base's top: its bottom at or under it, its own top above it.
-      if (pb.min[2] > top + 0.3 || pb.max[2] <= top + 0.05) continue;
-      if (!best || top > best.top) best = { id: q.id, top };
-    }
-    if (best) {
-      baseOf.set(p.id, best.id);
-      tops.set(p.id, pb.max[2]);
-    }
-  }
-  // Slim, then even per base.
-  let slimmed = 0;
-  for (const [id, top] of tops) {
-    const p = same.get(id)!;
-    const base = b[baseOf.get(id)!]!.max[2];
-    if (DETAIL_SHAPES.has(p.shape) && top - base > DETAIL_HEIGHT + 0.05) {
-      tops.set(id, base + DETAIL_HEIGHT);
-      slimmed++;
-    }
-  }
-  let evened = 0;
-  const byBase = new Map<string, string[]>();
-  for (const [id, base] of baseOf) byBase.set(base, [...(byBase.get(base) ?? []), id]);
-  for (const ids of byBase.values()) {
-    const sorted = [...ids].sort((x, y) => tops.get(x)! - tops.get(y)!);
-    let i = 0;
-    while (i < sorted.length) {
-      const low = tops.get(sorted[i]!)!;
-      let j = i;
-      while (j + 1 < sorted.length && tops.get(sorted[j + 1]!)! - low <= EVEN_WITHIN) j++;
-      for (let k = i + 1; k <= j; k++) {
-        if (tops.get(sorted[k]!)! - low > 0.01) evened++;
-        tops.set(sorted[k]!, low);
-      }
-      i = j + 1;
-    }
-  }
-  if (!slimmed && !evened) return { model: next, slimmed, evened };
-  const parts = next.parts.map((p) => {
-    const top = tops.get(p.id);
-    const pb = b[p.id];
-    if (top === undefined || !pb || Math.abs(top - pb.max[2]) < 0.01) return p;
-    const height = Math.round((top - pb.min[2]) * 100) / 100;
-    return { ...p, size: [p.size[0], p.size[1], height] as Vec3 };
-  });
-  return { model: { ...next, parts }, slimmed, evened };
+  return { model: next, before, turned, merged, dropped };
 }

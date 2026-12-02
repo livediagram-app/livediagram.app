@@ -47,6 +47,8 @@ export type Part = {
   turn?: Vec3;
   // A hole takes material away from the solids of its group. Absent is solid.
   hole?: true;
+  // Locked: nothing moves, sizes, turns, restyles or deletes it until it is unlocked (keepLocked). Absent is free.
+  locked?: true;
   // #rrggbb.
   colour: string;
   // The group it is in, by id. Absent is alone.
@@ -57,7 +59,7 @@ export type Part = {
   radius?: number; // box: corner radius, mm
   sides?: number; // cylinder, cone, pyramid: 3 to 64
   top?: number; // cone: the top's share of the base, 0 to 1
-  wall?: number; // tube: mm
+  wall?: number; // tube, box (open at the top when set): mm, kept as the part is sized
   thickness?: number; // torus: mm
   text?: string; // text
   font?: string; // text: a display face's id

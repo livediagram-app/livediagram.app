@@ -57,7 +57,7 @@ describe('Optimise Model', () => {
     expect(optimiseModel(builder.build(m), m)).toBeNull();
   });
 
-  it('slims raised text to 1.2 mm over its base, and evens raised parts within half a millimetre', () => {
+  it('leaves raised details as they are: their shape is the design', () => {
     const m: Model = {
       parts: [
         box({ id: 'plaque', size: [80, 30, 4] }),
@@ -83,17 +83,28 @@ describe('Optimise Model', () => {
         box({ id: 'knob', size: [10, 10, 2.1], at: [25, 12, 3.5], colour: '#e5484d' }),
       ],
     };
+    // Shapes are the design's: raised details keep their height (nothing here to lay flat, set down or merge).
+    const before = builder.build(m).bounds;
+    const out = optimiseModel(builder.build(m), m);
+    const after = builder.build(out?.model ?? m).bounds;
+    expect(after.words!.max[2]).toBeCloseTo(before.words!.max[2], 3);
+    expect(after.knob!.max[2]).toBeCloseTo(before.knob!.max[2], 3);
+  });
+
+  it('never lays down a solid with a hole in it, and sets the hole down with it', () => {
+    const m: Model = {
+      parts: [
+        box({ id: 'tall', size: [10, 10, 40], at: [0, 0, 5], colour: '#3b82f6' }),
+        { ...box({ id: 'hole', size: [4, 4, 40], at: [0, 0, 5], colour: '#9ca3af' }), hole: true },
+      ],
+    };
     const out = optimiseModel(builder.build(m), m)!;
-    expect(out.slimmed).toBe(1);
-    const built = builder.build(out.model).bounds;
-    // The words' top 1.2 mm over the plaque's (4 mm).
-    expect(built.words!.max[2]).toBeCloseTo(5.2, 1);
-    // The rim (top 5.3) and knob (top 5.6) are within 0.5 mm: both at the rim's.
-    expect(built.knob!.max[2]).toBeCloseTo(built.rim!.max[2], 1);
-    expect(out.evened).toBeGreaterThanOrEqual(1);
-    const before = out.before;
-    const after = estimatePrint(builder.build(out.model), out.model)!;
-    expect(after.grams).toBeLessThan(before.grams);
+    expect(out.turned).toBe(0);
+    const tall = out.model.parts.find((p) => p.id === 'tall')!;
+    const hole = out.model.parts.find((p) => p.id === 'hole')!;
+    expect(tall.turn).toBeUndefined();
+    expect(tall.at[2]).toBeCloseTo(0);
+    expect(hole.at[2]).toBeCloseTo(0);
   });
 
   it('merges colours the eye barely tells apart, keeping the one used most', () => {

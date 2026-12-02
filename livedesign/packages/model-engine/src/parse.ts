@@ -118,6 +118,7 @@ export function parsePart(v: unknown): Part | undefined {
     at,
     ...(turn && turn.some((d) => d !== 0) ? { turn } : {}),
     ...(v.hole === true ? { hole: true as const } : {}),
+    ...(v.locked === true ? { locked: true as const } : {}),
     colour: isHex(v.colour) ? v.colour : '#9ca3af',
     ...(isPartId(v.group) ? { group: v.group } : {}),
   };
@@ -130,7 +131,7 @@ export function parsePart(v: unknown): Part | undefined {
     part.sides = Math.round(clamp(v.sides, PART_SIDES_MIN, PART_SIDES_MAX));
   if (shape === 'cone' && finite(v.top) && v.top > 0)
     part.top = Math.round(clamp(v.top, 0, 1) * 100) / 100;
-  if (shape === 'tube' && finite(v.wall))
+  if ((shape === 'tube' || shape === 'box') && finite(v.wall))
     part.wall = roundMm(clamp(v.wall, PART_SIZE_MIN, minSide / 2));
   if (shape === 'torus' && finite(v.thickness))
     part.thickness = roundMm(clamp(v.thickness, PART_SIZE_MIN, minSide / 2));
