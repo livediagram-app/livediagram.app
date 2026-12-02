@@ -120,7 +120,12 @@ function ModelMiniature() {
         <path d="M19 46.5 63 61.3M30 43 74 57.7M41 39.5 85 54.2" />
         <path d="M19 53.6 63 39.5M30 57.6 74 43M41 61.6 85 46.5" />
       </g>
-      <path d="M52 66 8 50M52 66l44-16" fill="none" strokeWidth="1.5" className="stroke-brand-500" />
+      <path
+        d="M52 66 8 50M52 66l44-16"
+        fill="none"
+        strokeWidth="1.5"
+        className="stroke-brand-500"
+      />
       {/* A block with a hole through it. */}
       <path d="M30 46V30l18-6 18 6v16l-18 6Z" className="fill-brand-400" />
       <path d="M30 30l18 6 18-6-18-6Z" className="fill-brand-300" />

@@ -22,8 +22,8 @@ const VIEWPORT: PageTourStep = {
 const HOLES: PageTourStep = {
   id: 'holes',
   title: 'Solids and Holes',
-  body: 'Make a part a Hole (H), then Group it with a solid (⌘G): the hole is cut out of it.',
-  selector: tool('Make Hole'),
+  body: 'Add a ready-made hole from Holes, or select any part and press Hole (H) on the bar over it. Group it with a solid (⌘G): the hole is cut out of it.',
+  selector: tool('Holes'),
 };
 
 const GIZMO: PageTourStep = {

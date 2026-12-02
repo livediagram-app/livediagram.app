@@ -43,7 +43,7 @@ describe('ModelTools', () => {
       expect(screen.getByRole('button', { name })).toBeTruthy();
     // The camera views are beside the zoom (ModelViewStrip); the selected parts' actions in the bar over them.
     expect(screen.queryByRole('button', { name: 'View' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Make Hole/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Hole:/ })).toBeNull();
   });
 
   it('adds a box from the Basic flyout', () => {

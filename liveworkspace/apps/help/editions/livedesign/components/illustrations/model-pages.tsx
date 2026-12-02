@@ -109,8 +109,7 @@ function Block() {
   );
 }
 
-// The bar over the selected part: Make Hole, Group, Duplicate, Mirror, Drop and Delete as small glyph squares, Make
-// Hole lit.
+// The bar over the selected part: Duplicate, Hole, Group, Mirror, Drop and Delete as small glyph squares, Hole lit.
 function SelectionBar() {
   const [cx, cy] = iso(0, 0, 30);
   const n = 6;
@@ -128,7 +127,7 @@ function SelectionBar() {
           width={14}
           height={14}
           rx={3}
-          className={i === 0 ? 'fill-brand-500' : 'fill-slate-200'}
+          className={i === 1 ? 'fill-brand-500' : 'fill-slate-200'}
         />
       ))}
     </g>

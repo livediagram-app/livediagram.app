@@ -37,6 +37,9 @@ const same = (a: ScreenBox | null, b: ScreenBox | null) =>
     Math.abs(a.right - b.right) < 0.5 &&
     Math.abs(a.bottom - b.bottom) < 0.5);
 
+// The stage width (px) the bar needs to name its tools: its widest, Text and Ungroup shown, is about 560.
+const NAMED_ROOM = 620;
+
 export function ModelSelectionToolbar({
   model: view,
   onDrawn,
@@ -62,6 +65,8 @@ export function ModelSelectionToolbar({
   }, [onDrawn, selectionBox]);
   const bar = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  // A stage too narrow for the bar's words (a phone, a narrow window) shows its glyphs alone, as the palette does.
+  const [glyphsAlone, setGlyphsAlone] = useState(false);
   const shown = view.canEdit && sel.length > 0 && !!box;
 
   useLayoutEffect(() => {
@@ -71,6 +76,7 @@ export function ModelSelectionToolbar({
     const stage = el.offsetParent as HTMLElement | null;
     const roomW = stage?.clientWidth || Infinity;
     const roomH = stage?.clientHeight || Infinity;
+    setGlyphsAlone(roomW < NAMED_ROOM);
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const left = Math.max(EDGE, Math.min((box.left + box.right) / 2 - w / 2, roomW - w - EDGE));
@@ -92,40 +98,50 @@ export function ModelSelectionToolbar({
       ref={bar}
       data-model-selection-bar=""
       role="toolbar"
+      data-strip-glyphs={glyphsAlone ? '' : undefined}
       aria-label="Selected parts"
       onPointerDown={(e) => e.stopPropagation()}
       className="pointer-events-auto absolute z-10 flex animate-fade-in items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-1 shadow-lg shadow-slate-900/10 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40"
       style={at ? { left: at.left, top: at.top } : { left: 0, top: 0, visibility: 'hidden' }}
     >
+      {/* Duplicate first and Delete last, glyphs alone as everyone knows them; between them, each tool named in a
+          short word beside its glyph. */}
+      <ToolButton label="Duplicate" shortcut="⌘D" onClick={() => act.duplicate(view)}>
+        {ModelGlyphs.duplicate()}
+      </ToolButton>
+      <span aria-hidden className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" />
       {/* A text part (alone or in its group, a Name Tag's): its words, first, as that is what one changes most. */}
       {hasWords ? (
-        <>
-          <ToolButton label="Edit Text" shortcut="Enter" onClick={() => modelUi.editText()}>
-            {ModelGlyphs.text()}
-          </ToolButton>
-          <span aria-hidden className="mx-0.5 h-5 w-px bg-slate-200 dark:bg-slate-700" />
-        </>
+        <ToolButton
+          label="Edit Text"
+          wide="Text"
+          shortcut="Enter"
+          onClick={() => modelUi.editText()}
+        >
+          {ModelGlyphs.text()}
+        </ToolButton>
       ) : null}
       {/* Named in words, not a glyph alone: a hole is the idea newcomers miss, so its tooltip says what it does. */}
       <ToolButton
         label={
           allHoles
-            ? 'Make Solid: it adds material again'
-            : 'Make Hole: it cuts its shape out of the solids you group it with'
+            ? 'Solid: it adds material again'
+            : 'Hole: it cuts its shape out of the solids you group it with'
         }
-        wide={allHoles ? 'Make Solid' : 'Make Hole'}
+        wide={allHoles ? 'Solid' : 'Hole'}
         shortcut="H"
         onClick={() => act.toggleHole(view)}
       >
         {allHoles ? ModelGlyphs.solid() : ModelGlyphs.hole()}
       </ToolButton>
       {grouped ? (
-        <ToolButton label="Ungroup" shortcut="⇧⌘G" onClick={() => act.ungroup(view)}>
+        <ToolButton label="Ungroup" wide="Ungroup" shortcut="⇧⌘G" onClick={() => act.ungroup(view)}>
           {ModelGlyphs.ungroup()}
         </ToolButton>
       ) : (
         <ToolButton
           label="Group"
+          wide="Group"
           shortcut="⌘G"
           disabled={chosen.length < 2}
           onClick={() => act.group(view)}
@@ -133,11 +149,9 @@ export function ModelSelectionToolbar({
           {ModelGlyphs.group()}
         </ToolButton>
       )}
-      <ToolButton label="Duplicate" shortcut="⌘D" onClick={() => act.duplicate(view)}>
-        {ModelGlyphs.duplicate()}
-      </ToolButton>
       <ToolMenu
         label="Mirror"
+        wide="Mirror"
         shortcut="M"
         glyph={ModelGlyphs.mirror()}
         width={230}
@@ -159,6 +173,7 @@ export function ModelSelectionToolbar({
       </ToolMenu>
       <ToolMenu
         label="Align"
+        wide="Align"
         shortcut="L"
         glyph={ModelGlyphs.align()}
         width={300}
@@ -188,7 +203,7 @@ export function ModelSelectionToolbar({
           ))
         }
       </ToolMenu>
-      <ToolButton label="Drop to Plate" shortcut="D" onClick={() => act.drop(view)}>
+      <ToolButton label="Drop to Plate" wide="Drop" shortcut="D" onClick={() => act.drop(view)}>
         {ModelGlyphs.drop()}
       </ToolButton>
       <span className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700" aria-hidden />

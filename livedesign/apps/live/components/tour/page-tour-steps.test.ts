@@ -31,7 +31,7 @@ describe('the tracks', () => {
     expect(ids(steps)).toEqual(['shapes', 'viewport', 'holes', 'gizmo', 'outro']);
     expect(steps.find((s) => s.id === 'viewport')!.selector!(api)).toBe('[data-model-page="p1"]');
     expect(steps.find((s) => s.id === 'holes')!.selector!(api)).toBe(
-      '[aria-label="3D Tools"] button[aria-label^="Make Hole"]',
+      '[aria-label="3D Tools"] button[aria-label^="Holes"]',
     );
   });
 

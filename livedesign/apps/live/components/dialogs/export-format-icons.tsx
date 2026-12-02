@@ -11,7 +11,12 @@ export function FormatIcon({ kind }: { kind: Format }) {
       // A block on a build plate, seen from above and to one side.
       return (
         <svg width="32" height="26" viewBox="0 0 32 26" aria-hidden>
-          <path d="M2 18 16 11l14 7-14 7Z" fill="rgb(241 245 249)" stroke="rgb(148 163 184)" strokeWidth="1" />
+          <path
+            d="M2 18 16 11l14 7-14 7Z"
+            fill="rgb(241 245 249)"
+            stroke="rgb(148 163 184)"
+            strokeWidth="1"
+          />
           <path d="M9 17V8l7-3.5L23 8v9l-7 3.5Z" fill="rgb(251 146 60)" />
           <path d="M9 8l7 3.5L23 8l-7-3.5Z" fill="rgb(253 186 116)" />
           <path d="M16 11.5V20.5L23 17V8Z" fill="rgb(234 88 12)" />

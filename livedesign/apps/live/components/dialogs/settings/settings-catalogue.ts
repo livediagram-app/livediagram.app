@@ -910,7 +910,8 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         {
           label: 'Pages Tours',
           event: { category: 'UI', on: 'PagesTourSeenOff', off: 'PagesTourSeenOn' },
-          keywords: 'tour walkthrough onboarding tutorial pages wireframe logo photo 3d model all replay',
+          keywords:
+            'tour walkthrough onboarding tutorial pages wireframe logo photo 3d model all replay',
           description: 'Every Pages tour at once: wireframes, logos, photos and 3D models.',
           helpArticle: 'pagesTour',
         },

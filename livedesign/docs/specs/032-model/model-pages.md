@@ -145,15 +145,19 @@ What acts on the selected parts floats over them, as the canvas's selection tool
 (`ModelSelectionToolbar`), above the selection and its handles (under them when there is no room above), following
 the camera, and gone while a part is dragged or turned, and for anyone who may not edit:
 
-- **Edit Text** (Enter), first, when the selection holds one text part (alone, or in its group, as a Name Tag's): opens
+Left to right: **Duplicate** (a glyph alone), a divider, the tools named in a short word beside their glyphs, a
+divider, **Delete** (a glyph alone).
+
+- **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right).
+- **Text** (Edit Text, Enter), when the selection holds one text part (alone, or in its group, as a Name Tag's): opens
   the Part panel with its words selected to type over.
-- **Make Hole**, or **Make Solid** for holes: named in words beside a block-with-a-hole glyph, its tooltip saying what
+- **Hole**, or **Solid** for holes: beside a block-with-a-hole glyph, its tooltip saying what
   it does ("cuts its shape out of the solids you group it with"); H toggles. The Part panel's Kind says the same under
   its Solid and Hole.
 - **Group** (Cmd/Ctrl+G, two or more parts), or **Ungroup** (Cmd/Ctrl+Shift+G) for a group.
-- **Duplicate** (Cmd/Ctrl+D; the copy 10 mm to the right), **Mirror** (M, then the axis), **Align** (L: left,
+- **Mirror** (M, then the axis), **Align** (L: left,
   centre, right on X; front, centre, back on Y; bottom, middle, top on Z, against the selection's bounds),
-  **Drop to Plate** (D) and **Delete** (Delete, Backspace).
+  **Drop** (Drop to Plate, D), then **Delete** (Delete, Backspace).
 
 Arrow keys nudge the selection by the snap (1 mm while it is off), Shift by ten times; Cmd/Ctrl+Up and Down lift and
 lower it. Cmd/Ctrl+A selects every part; Escape clears the selection. Each key is the model page's while it is in
