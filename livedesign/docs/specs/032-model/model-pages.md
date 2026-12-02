@@ -124,12 +124,24 @@ categories (as the photo tools do):
     **Rounded** (a box with 3 mm corners), **Triangle**, **Hexagon**, **Dome** (a half sphere) and **Base Plate** (60 x
     60 x 2 mm).
   - **Text**: **Text**, **Number**, **Initials** and **Name Tag** (a rounded plate with words on it, grouped).
-  - **Symbols**: **Star**, **Heart**, **Arrow**, **Plus**, **Moon**, **Bolt**, **Check** and **Icon…** (a centred
-    modal to search the icon library and pick one). Each an extrusion 5 mm high.
-  - **Holes**: **Round**, **Square**, **Slot**, **Screw Hole** (3.4 mm through, countersunk at the top), **Magnet
-    Pocket** (6.2 x 3.2 mm) and **Nut Trap** (an M3 nut's hexagon). Each a hole, placed on the plate: move it into a
-    solid and group them.
-  - **Fixings**: **Keyring Loop**, **Hanging Loop**, **Standoff**, **Peg** and **Wall Hook**.
+  - **Symbols** (a grid, under subheadings), each an extrusion 5 mm high:
+    - Shapes: **Circle**, **Triangle**, **Diamond**, **Pentagon**, **Hexagon**, **Octagon**, **Star**, **Heart**.
+    - Signs: **Arrow**, **Arrow Up**, **Both Ways**, **Chevron**, **Plus**, **Minus**, **Cross**, **Check**,
+      **Exclamation**.
+    - Nature: **Sun**, **Moon**, **Cloud**, **Bolt**, **Drop**, **Leaf**, **Flower**, **Paw**.
+    - Things: **House**, **Crown**, **Shield**, **Note**, **Gear** (with its bore open) and **Icon…** (a centred modal
+      to search the icon library and pick one).
+  - **Holes**, each a hole placed on the plate (move it into a solid and group them), under subheadings:
+    - Shapes: **Round**, **Square**, **Slot**, **Hexagon**, **Triangle** and **Cone** (12 narrowing to 4 mm).
+    - Screws and Nuts: **Screw Hole** (M3, 3.4 mm through, countersunk at the top), **M4 Screw Hole**,
+      **Counterbore** (M3, a 6.5 mm head sunk 3.2 mm), **Pilot Hole** (2.6 mm, for an M3 screw to cut its thread),
+      **Insert Hole** (an M3 heat-set insert, 4.2 x 5.7 mm) and **Nut Trap** (an M3 nut's hexagon).
+    - Pockets: **Magnet Pocket** (6.2 x 3.2 mm), **Big Magnet Pocket** (10.3 x 3.2 mm), **Keyhole** (hangs on a screw
+      head) and **Cable Channel** (a 6 mm groove 60 mm long).
+  - **Fixings**, under subheadings:
+    - Hanging: **Keyring Loop**, **Hanging Loop**, **Wall Hook** and **Hanger Tab** (a tab with a 5 mm hole).
+    - Joining: **Peg** (5 mm), **Socket** (takes the peg) and **Hinge Knuckle** (a lying tube for a 3 mm pin).
+    - Mounting: **Standoff** (8 mm), **Tall Standoff** (15 mm), **Screw Tab** (M3), **L Bracket** and **Foot**.
 - **Snap**: the handles' step. The handles themselves (Move, Turn, Size) are on the selection bar.
 
 **Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print

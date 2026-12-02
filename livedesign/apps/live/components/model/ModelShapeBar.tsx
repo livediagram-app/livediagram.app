@@ -23,7 +23,7 @@ import { MODEL_CATEGORIES, type ModelCategory, type ModelTile } from './model-ca
 /** The drag's data type: a tile's id, dropped on the plate. */
 export const MODEL_TILE_TYPE = 'application/x-livedesign-model-tile';
 
-const GRID = new Set(['model-basic']);
+const GRID = new Set(['model-basic', 'model-symbols']);
 
 export const MODEL_KIT: FlyoutKit<ModelTile, ModelEditorView, null> = {
   displayName: (t) => t.label,
@@ -41,7 +41,16 @@ export const MODEL_KIT: FlyoutKit<ModelTile, ModelEditorView, null> = {
   useGlyph: () => ({ glyphStyle: undefined, glyphClass: '' }),
   opensSide: () => false,
   hint: { click: 'Click to add, or drag onto the plate.', touch: 'Tap to add it to the plate.' },
-  groups: (_id, tiles) => [{ id: 'all', title: null, tiles: [...tiles] }],
+  // A category's tiles under their subheadings, in the order they first come; one untitled group when none has one.
+  groups: (_id, tiles) => {
+    const by = new Map<string, ModelTile[]>();
+    for (const t of tiles) by.set(t.section ?? '', [...(by.get(t.section ?? '') ?? []), t]);
+    return [...by].map(([title, list]) => ({
+      id: title || 'all',
+      title: title || null,
+      tiles: list,
+    }));
+  },
   layout: (id) => (GRID.has(id) ? 'grid' : 'cards'),
   columns: () => 5,
   cardColumns: (n) => (n > 3 ? 2 : 1),
