@@ -262,6 +262,14 @@ answer's `notes` say what changed (`Tab "Flow": untangled, drawn with curved lin
 and a crossing or doubled-line warning still standing names the exact call to make next: the lint's own fix as
 `update_document` edits (`Tab "Flow": 9 crossings left. Next: update_document {"documentId":…,"tabId":…,"mode":"edits","edits":"set a line=curved"}.`),
 or `tidy: true` when variants are left untried. A fix the lint gives in words is passed on as advice.
+**A dense overview says to split it.** A graph tab that opens under 45% (the editor's opening fit) with 4 or more
+crossing lines, or with 20 or more nodes, gets a note saying so and what the editor offers instead: an overview tab with
+each group (or each main part) as one box, each box linked to a detail tab of its own (`Tab "Overview": opens at 41%
+with 8 crossing lines. A system this dense reads better split: an overview tab of its groups as single boxes, each
+linked to a tab of its own detail with update_document ops [{"op":"update","elementId":"<box>","element":{"link":{"kind":"tab","tabId":"<tab>"}}}].`).
+The bar is the real runs': the ride-sharing overview (27 nodes, 41%, 8 crossings) and the C4 containers (20 nodes, 41%,
+4 crossings) say it; every other screen-fit fixture opens at 46% or more and says nothing. Said by `create_document` and
+`add_tab` for each graph tab they lay out, by a graph `replace` (`notes`) and by `graph lint` (graph-overview-hint.ts).
 
 ### 4.3a `add_tab`
 

@@ -343,3 +343,15 @@ describe('applyReplace: a graph drawn the other way', () => {
     expect(applied(applyReplace(null, { graph }, options))).not.toHaveProperty('notes');
   });
 });
+
+// docs/specs/015-api/mcp-server.md §4.7 "A dense overview says to split it".
+describe('applyReplace: a dense graph', () => {
+  it('notes how to split it into linked tabs', () => {
+    const dense = {
+      nodes: Array.from({ length: 24 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+      edges: Array.from({ length: 24 }, (_, i) => ({ from: `n${i}`, to: `n${(i * 3 + 1) % 24}` })),
+    };
+    const [note] = applied(applyReplace(null, { graph: dense }, options)).notes!;
+    expect(note).toMatch(/^opens at \d+% with 24 boxes\. .*"link":\{"kind":"tab"/);
+  });
+});

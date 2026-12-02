@@ -105,6 +105,32 @@ const turning = (): GraphInput => ({
 const TURNED =
   /^Tab "(Stack|Flow)": drawn right, not down as asked: down crossed \d+ lines, right crosses \d+\.$/;
 
+// docs/specs/015-api/mcp-server.md §4.7 "A dense overview says to split it".
+describe('a dense graph tab is told how to split', () => {
+  it('create_document says so, naming the tab link', async () => {
+    const { call } = toolsHarness();
+    const answer = await call('create_document', {
+      name: 'Dense',
+      tabs: [
+        {
+          name: 'System',
+          graph: {
+            nodes: Array.from({ length: 24 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+            edges: Array.from({ length: 24 }, (_, i) => ({
+              from: `n${i}`,
+              to: `n${(i * 3 + 1) % 24}`,
+            })),
+          },
+        },
+      ],
+    });
+    const notes = answer.structuredContent.notes as string[];
+    expect(
+      notes.filter((n) => /^Tab "System": opens at \d+% with 24 boxes\. .*"kind":"tab"/.test(n)),
+    ).toHaveLength(1);
+  });
+});
+
 describe('a direction turned is said back', () => {
   it('create_document says a graph was drawn the other way', async () => {
     const { call } = toolsHarness();

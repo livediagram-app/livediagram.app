@@ -73,6 +73,18 @@ describe('graphLint', () => {
     expect(summary).toMatch(/^\d+ crossings? · /);
   });
 
+  it('heads the lint with a note when the graph is too dense to read at its opening zoom', () => {
+    const dense = JSON.stringify({
+      nodes: Array.from({ length: 24 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+      edges: Array.from({ length: 24 }, (_, i) => ({ from: `n${i}`, to: `n${(i * 3 + 1) % 24}` })),
+    });
+    const [note, summary] = graphLint(dense, 't.json', undefined, () => {}).text.split('\n');
+    expect(note).toMatch(
+      /^Note: opens at \d+% with 24 boxes\. .*an overview tab of its main parts/,
+    );
+    expect(summary).toMatch(/^\d+ crossings? · /);
+  });
+
   it('compares layout variants, and refuses a dimension it does not know', () => {
     const out = graphLint(arch, 'a.json', 'direction', () => {});
     expect(out.text.split('\n')[0]).toMatch(/^variant/);

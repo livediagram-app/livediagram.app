@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   buildGraphTab,
+  graphOverviewNote,
   graphTurnedTo,
   graphTurnNote,
   isBoxed,
@@ -332,4 +333,33 @@ describe('screen fit', () => {
     expect(sides).toHaveLength(2);
     expect(new Set(sides).size).toBe(2);
   });
+});
+
+// docs/specs/015-api/mcp-server.md §4.7 "A dense overview says to split it": the two runs that opened small and tangled
+// (run 19's overview, run b17's containers) are told to split into linked tabs; a clean run is told nothing.
+describe('a dense overview says to split it', () => {
+  const note = (name: string) => {
+    const input = JSON.parse(readFileSync(join(DIR, `${name}.json`), 'utf8')) as {
+      graph: GraphInput;
+    };
+    const graph = resolveGraphInput(input).graph!;
+    return graphOverviewNote(graph, buildGraphTab('t', 'T', graph, undefined).elements);
+  };
+
+  it.each([
+    ['ride-overview-r5-run', 'opens at 41% with 8 crossing lines', 'its groups'],
+    ['c4-containers-run', 'opens at 41% with 4 crossing lines', 'its main parts'],
+  ])('%s gets the hint', (name, opens, parts) => {
+    const said = note(name)!;
+    expect(said.startsWith(`${opens}. A system this dense reads better split`)).toBe(true);
+    expect(said).toContain(`an overview tab of ${parts} as single boxes`);
+    expect(said).toContain('"link":{"kind":"tab","tabId":"<tab>"}');
+  });
+
+  it.each(['login-run', 'make-tea', 'food-delivery-flat', 'ride-sharing-run'])(
+    '%s gets none',
+    (name) => {
+      expect(note(name)).toBeNull();
+    },
+  );
 });

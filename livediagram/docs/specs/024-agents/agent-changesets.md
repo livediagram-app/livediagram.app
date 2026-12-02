@@ -65,7 +65,9 @@ persistence boundary"). That write never reached the room, so:
 - **A replace says what it drew other than as asked** (`notes` on the answer, absent when there is nothing to say):
   a graph or Mermaid drawn in the other direction because that crosses clearly fewer lines
   ([MCP server](../015-api/mcp-server.md) §4.7 "A direction given can turn when the other is clearly cleaner"),
-  as one sentence (`drawn down, not right as asked: right crossed 3 lines, down crosses 0.`). The field is additive:
+  as one sentence (`drawn down, not right as asked: right crossed 3 lines, down crosses 0.`), and a graph too dense
+  to read at its opening zoom, with the split the editor offers (§4.7 "A dense overview says to split it"). The field
+  is additive:
   a client that does not know it ignores it. The MCP relays each note in its reply, after the tab's name; the CLI
   prints each as a `Note:` line before the result lines.
 - **A fingerprint** covers the element without its live multi-writer fields (`LIVE_ELEMENT_FIELDS`: comments,
