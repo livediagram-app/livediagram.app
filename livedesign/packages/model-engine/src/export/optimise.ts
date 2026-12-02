@@ -1,9 +1,9 @@
 // Optimise Model (docs/specs/032-model/model-pages.md "The print estimate"): the changes that make a model quicker and
 // cheaper to print without changing what it is, as one edit the person can undo.
 //
-// - Lay flat: a free-standing unit (a group, or a part alone, touching no other) is turned by a quarter or half turn
+// - Lay flat: a free-standing unit (a group, or a part alone, with no other unit over, under or touching it) is turned by a quarter or half turn
 //   onto the side that prints lowest, so it takes fewer layers (and fewer colour changes), as long as no more of it
-//   hangs over thin air. A unit that touches another is part of an assembly and keeps its turn.
+//   hangs over thin air. A unit over, under or touching another is part of an assembly and keeps its turn.
 // - Onto the plate: a free-standing unit floating above the plate, or sunk below it, is set on it, so it needs no
 //   supports under it and prints whole.
 // - Fewer colours: colours so close the eye barely tells them apart become the one used most, saving a filament and
@@ -94,8 +94,9 @@ function shapeOf(
   return { lo, hi, overhang };
 }
 
-const touches = (a: Shape, b: Shape) =>
-  [0, 1, 2].every((k) => a.lo[k]! <= b.hi[k]! + TOUCH && b.lo[k]! <= a.hi[k]! + TOUCH);
+// Whether two units overlap seen from above (any height): one stands on, over or in the other.
+const sharesColumn = (a: Shape, b: Shape) =>
+  [0, 1].every((k) => a.lo[k]! <= b.hi[k]! + TOUCH && b.lo[k]! <= a.hi[k]! + TOUCH);
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) || 0);
 
@@ -118,7 +119,9 @@ export function optimiseModel(
   let dropped = 0;
   for (const unit of units) {
     const { u, ids, here } = unit;
-    if (units.some((o) => o !== unit && touches(o.here, here))) continue;
+    // Free-standing: nothing else over or under it (text floating over a plaque is part of it, not a part to lay
+    // down on the plate under it).
+    if (units.some((o) => o !== unit && sharesColumn(o.here, here))) continue;
     const pivot: Vec3 = [0, 1, 2].map((k) => (here.lo[k]! + here.hi[k]!) / 2) as Vec3;
     const height = here.hi[2] - here.lo[2];
     let best: { turn: Vec3; shape: Shape } | null = null;

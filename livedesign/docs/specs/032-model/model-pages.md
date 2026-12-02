@@ -260,7 +260,8 @@ It is for everyone who can see the model, Viewers too: reading it changes nothin
 Viewers do not see it), makes the model quicker and cheaper to print without changing what it is, as one edit that one
 Undo takes back (`optimiseModel`, then `view.edit`):
 
-- **Lay flat**: a free-standing unit (a group or a part alone, touching no other unit) is turned by a quarter or half
+- **Lay flat**: a free-standing unit (a group or a part alone, with no other unit over, under or touching it: text floating over a
+  plaque is part of it) is turned by a quarter or half
   turn onto the side that prints lowest, when that is a tenth lower at least and leaves no more of it hanging over air
   (faces steeper than 45° below level, off the plate). A unit that touches another is part of an assembly and keeps its
   turn and place.

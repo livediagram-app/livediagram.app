@@ -509,7 +509,11 @@ export class ModelScene {
     const c = b.min.clone().add(b.max).multiplyScalar(0.5);
     // Sizing grows from the bottom, so a part on the plate stays on it.
     if (this.mode === 'size') c.z = b.min.z;
+    // Where the gizmo stands before a body drag moves it; placed again mid-drag (a selection or model change), it
+    // keeps following the drag rather than staying behind until the drag ends.
+    this.pivotBase.copy(c);
     this.pivot.position.copy(c);
+    if (this.drag?.moved) this.pivot.position.add(this.drag.delta);
     this.pivot.rotation.set(0, 0, 0);
     this.pivot.scale.set(1, 1, 1);
     this.gizmo.attach(this.pivot);
@@ -656,13 +660,12 @@ export class ModelScene {
       snap > 0 ? Math.round(v / snap) * snap : Math.round(v * 100) / 100;
     d.delta.set(step(at.x - d.from.x), step(at.y - d.from.y), 0);
     for (const v of this.selectedViews()) v.mesh.position.copy(d.delta);
-    this.pivot.position.add(d.delta.clone().sub(this.gizmoOffset));
-    this.gizmoOffset.copy(d.delta);
+    this.pivot.position.copy(this.pivotBase).add(d.delta);
     this.render();
     e.stopImmediatePropagation();
   };
 
-  private readonly gizmoOffset = new Vector3();
+  private readonly pivotBase = new Vector3();
 
   private readonly onUp = (e: PointerEvent): void => {
     const d = this.drag;
@@ -671,7 +674,6 @@ export class ModelScene {
     this.controls.enabled = true;
     if (d && e.pointerId === d.pointerId) {
       this.drag = null;
-      this.gizmoOffset.set(0, 0, 0);
       if (d.moved && d.delta.lengthSq() > 0) this.host.moved([d.delta.x, d.delta.y, 0]);
       this.resetUnits();
       this.placeGizmo();
@@ -705,7 +707,6 @@ export class ModelScene {
     this.drag = null;
     this.press = null;
     this.controls.enabled = true;
-    this.gizmoOffset.set(0, 0, 0);
     this.resetUnits();
     this.placeGizmo();
     this.render();

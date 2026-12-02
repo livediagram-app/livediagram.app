@@ -47,6 +47,16 @@ describe('Optimise Model', () => {
     expect(by.base!.at).toEqual([0, 0, 0]);
   });
 
+  it('leaves text floating over a plaque where it is: it is part of the design, not a part to drop', () => {
+    const m: Model = {
+      parts: [
+        box({ id: 'plaque', size: [60, 20, 4] }),
+        box({ id: 'words', size: [50, 10, 2], at: [0, 0, 6], colour: '#3b82f6' }),
+      ],
+    };
+    expect(optimiseModel(builder.build(m), m)).toBeNull();
+  });
+
   it('merges colours the eye barely tells apart, keeping the one used most', () => {
     const m: Model = {
       parts: [
