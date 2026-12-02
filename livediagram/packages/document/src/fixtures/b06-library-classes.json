@@ -1,0 +1,246 @@
+[
+  {
+    "id": "book",
+    "type": "shape",
+    "shape": "entity",
+    "x": 0,
+    "y": 0,
+    "width": 280,
+    "height": 300,
+    "label": "Book",
+    "entityFields": [
+      { "name": "- isbn", "type": "String" },
+      { "name": "- title", "type": "String" },
+      { "name": "- author", "type": "String" },
+      { "name": "- publisher", "type": "String" },
+      { "name": "- year", "type": "int" },
+      { "name": "+ search()", "type": "List" },
+      { "name": "+ getAvailableCopies()", "type": "int" }
+    ]
+  },
+  {
+    "id": "copy",
+    "type": "shape",
+    "shape": "entity",
+    "x": 420,
+    "y": 0,
+    "width": 280,
+    "height": 300,
+    "label": "Copy",
+    "entityFields": [
+      { "name": "- barcode", "type": "String" },
+      { "name": "- status", "type": "CopyStatus" },
+      { "name": "- condition", "type": "String" },
+      { "name": "- shelfLocation", "type": "String" },
+      { "name": "+ isAvailable()", "type": "boolean" },
+      { "name": "+ markLost()", "type": "void" }
+    ]
+  },
+  {
+    "id": "loan",
+    "type": "shape",
+    "shape": "entity",
+    "x": 840,
+    "y": 0,
+    "width": 280,
+    "height": 300,
+    "label": "Loan",
+    "entityFields": [
+      { "name": "- loanDate", "type": "Date" },
+      { "name": "- dueDate", "type": "Date" },
+      { "name": "- returnDate", "type": "Date" },
+      { "name": "+ renew()", "type": "boolean" },
+      { "name": "+ close()", "type": "void" },
+      { "name": "+ isOverdue()", "type": "boolean" },
+      { "name": "+ calculateFine()", "type": "Fine" }
+    ]
+  },
+  {
+    "id": "fine",
+    "type": "shape",
+    "shape": "entity",
+    "x": 1260,
+    "y": 0,
+    "width": 280,
+    "height": 300,
+    "label": "Fine",
+    "entityFields": [
+      { "name": "- amount", "type": "Decimal" },
+      { "name": "- issuedDate", "type": "Date" },
+      { "name": "- paid", "type": "boolean" },
+      { "name": "+ pay()", "type": "void" },
+      { "name": "+ waive()", "type": "void" }
+    ]
+  },
+  {
+    "id": "res",
+    "type": "shape",
+    "shape": "entity",
+    "x": 420,
+    "y": 520,
+    "width": 280,
+    "height": 280,
+    "label": "Reservation",
+    "entityFields": [
+      { "name": "- reservedDate", "type": "Date" },
+      { "name": "- expiryDate", "type": "Date" },
+      { "name": "- status", "type": "ReservationStatus" },
+      { "name": "+ confirm()", "type": "void" },
+      { "name": "+ cancel()", "type": "void" },
+      { "name": "+ notifyMember()", "type": "void" }
+    ]
+  },
+  {
+    "id": "member",
+    "type": "shape",
+    "shape": "entity",
+    "x": 840,
+    "y": 520,
+    "width": 280,
+    "height": 280,
+    "label": "Member",
+    "entityFields": [
+      { "name": "- memberId", "type": "String" },
+      { "name": "- membershipExpiry", "type": "Date" },
+      { "name": "- maxLoans", "type": "int" },
+      { "name": "+ borrow(copy)", "type": "Loan" },
+      { "name": "+ reserve(book)", "type": "Reservation" },
+      { "name": "+ getOutstandingFines()", "type": "Decimal" }
+    ]
+  },
+  {
+    "id": "lib",
+    "type": "shape",
+    "shape": "entity",
+    "x": 1260,
+    "y": 520,
+    "width": 280,
+    "height": 280,
+    "label": "Librarian",
+    "entityFields": [
+      { "name": "- employeeId", "type": "String" },
+      { "name": "- role", "type": "String" },
+      { "name": "+ issueLoan(member, copy)", "type": "Loan" },
+      { "name": "+ processReturn(loan)", "type": "void" },
+      { "name": "+ addBook(book)", "type": "void" },
+      { "name": "+ waiveFine(fine)", "type": "void" }
+    ]
+  },
+  {
+    "id": "person",
+    "type": "shape",
+    "shape": "entity",
+    "x": 1050,
+    "y": 1000,
+    "width": 280,
+    "height": 220,
+    "label": "Person (abstract)",
+    "entityFields": [
+      { "name": "# name", "type": "String" },
+      { "name": "# email", "type": "String" },
+      { "name": "# phone", "type": "String" },
+      { "name": "+ updateContact()", "type": "void" }
+    ]
+  },
+  {
+    "id": "a1",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "book", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "copy", "anchor": "w" },
+    "label": "has  (1 \u2192 1..*)",
+    "arrowStyle": "straight",
+    "arrowEnds": "none"
+  },
+  {
+    "id": "a2",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "copy", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "loan", "anchor": "w" },
+    "label": "borrowed in  (1 \u2192 0..*)",
+    "arrowStyle": "straight",
+    "arrowEnds": "none"
+  },
+  {
+    "id": "a3",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "loan", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "fine", "anchor": "w" },
+    "label": "may incur  (1 \u2192 0..1)",
+    "arrowStyle": "straight",
+    "arrowEnds": "to"
+  },
+  {
+    "id": "a4",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "member", "anchor": "n" },
+    "to": { "kind": "pinned", "elementId": "loan", "anchor": "s" },
+    "label": "makes  (1 \u2192 0..*)",
+    "arrowStyle": "straight",
+    "arrowEnds": "to"
+  },
+  {
+    "id": "a5",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "member", "anchor": "w" },
+    "to": { "kind": "pinned", "elementId": "res", "anchor": "e" },
+    "label": "places  (1 \u2192 0..*)",
+    "arrowStyle": "straight",
+    "arrowEnds": "to"
+  },
+  {
+    "id": "a6",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "res", "anchor": "n" },
+    "to": { "kind": "pinned", "elementId": "book", "anchor": "se" },
+    "label": "for  (0..* \u2192 1)",
+    "arrowStyle": "straight",
+    "arrowEnds": "to"
+  },
+  {
+    "id": "a7",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "lib", "anchor": "n" },
+    "to": { "kind": "pinned", "elementId": "fine", "anchor": "s" },
+    "label": "manages  (1 \u2192 0..*)",
+    "arrowStyle": "straight",
+    "arrowEnds": "to"
+  },
+  {
+    "id": "a8",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "lib", "anchor": "nw" },
+    "to": { "kind": "pinned", "elementId": "loan", "anchor": "se" },
+    "label": "issues  (0..1 \u2192 0..*)",
+    "arrowStyle": "straight",
+    "arrowEnds": "to"
+  },
+  {
+    "id": "a9",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "fine", "anchor": "sw" },
+    "to": { "kind": "pinned", "elementId": "member", "anchor": "ne" },
+    "label": "owed by  (0..* \u2192 1)",
+    "arrowStyle": "straight",
+    "arrowEnds": "to"
+  },
+  {
+    "id": "a10",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "member", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "person", "anchor": "nw" },
+    "label": "extends",
+    "arrowStyle": "straight",
+    "arrowEnds": "to",
+    "strokeStyle": "dashed"
+  },
+  {
+    "id": "a11",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "lib", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "person", "anchor": "ne" },
+    "label": "extends",
+    "arrowStyle": "straight",
+    "arrowEnds": "to",
+    "strokeStyle": "dashed"
+  }
+]

@@ -12,6 +12,8 @@ import recipe from './fixtures/b08-recipe-elements.json';
 import claims from './fixtures/b07-bpmn-elements.json';
 import classes from './fixtures/b06-class-elements.json';
 import venn from '../../../packages/edit-operations/src/fixtures/set-b/b02-venn.json';
+import classesR6a from './fixtures/b06-class-elements-r6a.json';
+import pipeline from './fixtures/b14-pipeline-elements.json';
 import { createdElements } from './created-elements';
 
 // docs/specs/015-api/mcp-server.md §4.7 "Labels are kept whole": a created tab's own elements, from test set B's runs.
@@ -73,5 +75,22 @@ describe('a created tab fits its boxes to their labels', () => {
     const out = createdElements(venn.elements) as { id: string; opacity?: number }[];
     for (const id of ['c1', 'c2', 'c3'])
       expect(out.find((e) => e.id === id)!.opacity, id).toBe(OVERLAP_OPACITY);
+  });
+});
+
+// §4.7 "A label keeps off other lines", "A line keeps out from behind boxes".
+describe('a created tab keeps its lines clear', () => {
+  type Line = { id: string; type: string; labelOffset?: unknown; from: { anchor?: string } };
+  it("b06 (round 6a): the crossing associations' names slide off each other", () => {
+    const out = createdElements(classesR6a) as Line[];
+    expect(out.filter((e) => e.type === 'arrow' && e.labelOffset).map((e) => e.id)).toEqual([
+      'a8',
+      'a9',
+    ]);
+  });
+
+  it("b14: S3 to dbt leaves S3's side, not its foot down through Snowflake", () => {
+    const out = createdElements(pipeline) as Line[];
+    expect(out.find((e) => e.id === 'a5')!.from.anchor).toBe('w');
   });
 });
