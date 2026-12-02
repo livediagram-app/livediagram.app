@@ -84,6 +84,8 @@ import { registerStyleTool } from './style-tool';
 import { registerThreadTools } from './thread-tools';
 import { registerRuleTools } from './rule-tools';
 import { registerViewTool, VIEW_TOOL_META } from './view-tab';
+import { pickLook } from './look-picker';
+import { lookIssue, resolveTabLook, type TabLook } from './tab-look';
 import {
   createDocumentTab,
   mcpAddTab,
@@ -104,6 +106,15 @@ import {
 const TEMPLATE_OR_GRAPH =
   'Provide "template" or a "graph" / "mermaid", not both: a template builds its own boxes and arrows. Start ' +
   'from the template and change it with update_document, or give the graph alone.';
+
+// A new tab in the finish and font of its look (docs/specs/008-canvas/finish.md); its theme is painted as it is built.
+function dressed(tab: Tab, look: TabLook): Tab {
+  return {
+    ...tab,
+    ...(look.finish ? { finish: look.finish } : {}),
+    ...(look.font ? { font: look.font } : {}),
+  };
+}
 
 export function registerTools(server: McpServer, env: Env): void {
   // The user's image gallery, for image elements (docs/specs/015-api/mcp-server.md §4.5b).
@@ -159,8 +170,43 @@ export function registerTools(server: McpServer, env: Env): void {
         );
       const inputTabs = args.tabs ?? (single ? [single.data] : undefined);
       if (!inputTabs || inputTabs.length === 0) {
-        return errorResult('Provide "tabs": an array of { name, elements } (or a single "tab").');
+        return errorResult(
+          'Provide "tabs": an array of tabs, each { name, graph | mermaid | elements | template }. Example: ' +
+            '"tabs": [{ "name": "Overview", "graph": { "nodes": [{ "id": "a", "label": "Web" }], "edges": [] } }].',
+        );
       }
+      // The look (docs/specs/011-theme/style-guide.md): what the call names, else the server's pick from every tab.
+      const asked = {
+        ...(args.style !== undefined ? { style: args.style } : {}),
+        ...(args.theme !== undefined ? { theme: args.theme } : {}),
+        ...(args.finish !== undefined ? { finish: args.finish } : {}),
+        ...(args.font !== undefined ? { font: args.font } : {}),
+      };
+      const lookProblem = lookIssue(asked);
+      if (lookProblem) return errorResult(lookProblem);
+      // Each tab's graph or Mermaid, resolved once: read by the picker, then built.
+      const graphInputs = inputTabs.map((t) => (t.template ? null : graphInputOf(t)));
+      const drawnTabs = inputTabs.filter((t) => !t.template);
+      // A theme every drawn tab names is the call's own.
+      const tabThemes = drawnTabs.every((t) => t.theme) ? drawnTabs[0]?.theme : undefined;
+      const look = resolveTabLook(
+        tabThemes && asked.theme === undefined ? { ...asked, theme: tabThemes } : asked,
+        drawnTabs.length
+          ? () =>
+              pickLook(
+                args.name,
+                inputTabs.map((t, i) => ({
+                  ...(t.name ? { name: t.name } : {}),
+                  graph: graphInputs[i]?.graph ?? null,
+                  ...(t.mermaid ? { mermaid: t.mermaid } : {}),
+                  ...(t.elements ? { elements: t.elements } : {}),
+                  template: t.template ?? null,
+                })),
+              )
+          : null,
+      );
+      // A template keeps its own design unless the call names a look (docs/specs/011-theme/style-guide.md).
+      const templateLook = resolveTabLook(asked, null);
       const tabs: Tab[] = [];
       // What a graph tab could not keep of what it asked (a Mermaid subgraph nested in another), said back.
       const graphNotes: string[] = [];
@@ -194,7 +240,10 @@ export function registerTools(server: McpServer, env: Env): void {
           // A template builds its own boxes and arrows: a graph beside it was dropped without a word.
           if (t.graph || t.mermaid) return errorResult(`Tab "${t.name}": ${TEMPLATE_OR_GRAPH}`);
           if (tabs.length === 0) firstTemplate = kind;
-          const built = buildTemplateTab(tabId, t.name, kind, t.theme ?? args.theme);
+          const built = dressed(
+            buildTemplateTab(tabId, t.name, kind, t.theme ?? templateLook.theme),
+            templateLook,
+          );
           if (t.elements?.length) {
             const added = addOperationsFor(t.elements, built);
             if ('error' in added) return errorResult(`Tab "${t.name}": ${added.error}`);
@@ -209,11 +258,13 @@ export function registerTools(server: McpServer, env: Env): void {
         }
         // Graph-first (docs/specs/015-api/mcp-server.md §4.7): the server builds + lays out the boxes
         // and arrows from a node/edge graph, or the same graph as Mermaid.
-        const input = graphInputOf(t);
+        const input = graphInputs[index]!;
         if (input.error) return errorResult(`Tab "${t.name}": ${input.error}`);
         for (const note of input.notes ?? []) graphNotes.push(`Tab "${t.name}": ${note}`);
         if (input.graph) {
-          tabs.push(buildGraphTab(tabId, t.name, input.graph, t.theme ?? args.theme));
+          tabs.push(
+            dressed(buildGraphTab(tabId, t.name, input.graph, t.theme ?? look.theme), look),
+          );
           continue;
         }
         const drawn = packFreehandPoints(t.elements ?? []);
@@ -235,10 +286,13 @@ export function registerTools(server: McpServer, env: Env): void {
               'be well-formed.',
           );
         }
-        tabs.push(buildTab(tabId, t.name, candidate.elements, args.layout, t.theme ?? args.theme));
+        tabs.push(
+          dressed(
+            buildTab(tabId, t.name, candidate.elements, args.layout, t.theme ?? look.theme),
+            look,
+          ),
+        );
       }
-      // The finish asked for (docs/specs/008-canvas/finish.md) is every new tab's.
-      if (args.finish) for (const t of tabs) t.finish = args.finish;
       const id = crypto.randomUUID();
       // Tag the document as made by AI (docs/specs/013-workspace/folders.md): the Explorer's Made by AI
       // filter and badge read source != null, wherever the document is filed.
@@ -297,6 +351,7 @@ export function registerTools(server: McpServer, env: Env): void {
           folder: await createdFolderLabel(clientFor(env, token), created, 'create_document'),
           url: deepLink(env, id),
           lint,
+          ...(look.line ? { look: look.line } : {}),
           ...(graphNotes.length ? { notes: graphNotes } : {}),
         },
         shown,
@@ -324,6 +379,14 @@ export function registerTools(server: McpServer, env: Env): void {
           `Unknown template "${args.template}". ${closestTemplatesHint(args.template)}Valid kinds: ${validTemplateKinds()}.`,
         );
       }
+      const asked = {
+        ...(args.style !== undefined ? { style: args.style } : {}),
+        ...(args.theme !== undefined ? { theme: args.theme } : {}),
+        ...(args.finish !== undefined ? { finish: args.finish } : {}),
+        ...(args.font !== undefined ? { font: args.font } : {}),
+      };
+      const lookProblem = lookIssue(asked);
+      if (lookProblem) return errorResult(lookProblem);
       const input = graphInputOf(args);
       if (input.error) return errorResult(input.error);
       if (args.template && input.graph) return errorResult(TEMPLATE_OR_GRAPH);
@@ -341,16 +404,34 @@ export function registerTools(server: McpServer, env: Env): void {
       // Beside a template, an arrow may pin to one of its elements: the ends are checked against the tab it built.
       const ended = given && !args.template ? resolveArrowEnds(given, idsOf(given)) : null;
       if (ended && 'error' in ended) return errorResult(ended.error);
-      // Default the new tab's theme to the document's existing one so it matches the other tabs
-      // rather than landing as a clashing brand-white tab; the model can still pass a theme.
-      let themeId = args.theme;
-      if (!themeId) {
-        try {
-          themeId = (await loadTab(env, token, args.documentId))?.tab.theme;
-        } catch {
-          /* the api keeps its default */
-        }
+      // The document's look (docs/specs/011-theme/style-guide.md): the theme, finish and font its first tab has set,
+      // so the new tab matches the others; only a document with none of them set has the look picked from the new tab.
+      let existing: Pick<Tab, 'theme' | 'finish' | 'font'> | undefined;
+      try {
+        existing = (await loadTab(env, token, args.documentId))?.tab;
+      } catch {
+        /* the api keeps its default */
       }
+      const inherited = {
+        ...(existing?.theme ? { theme: existing.theme } : {}),
+        ...(existing?.finish ? { finish: existing.finish } : {}),
+        ...(existing?.font ? { font: existing.font } : {}),
+      };
+      const named = asked.style !== undefined && asked.style !== 'auto';
+      const look = resolveTabLook(
+        named || Object.keys(inherited).length === 0 ? asked : { ...inherited, ...asked },
+        args.template || (!named && Object.keys(inherited).length > 0)
+          ? null
+          : () =>
+              pickLook(undefined, [
+                {
+                  name: args.name,
+                  graph: input.graph ?? null,
+                  ...(args.mermaid ? { mermaid: args.mermaid } : {}),
+                  ...(args.elements ? { elements: args.elements } : {}),
+                },
+              ]),
+      );
       // One changeset that creates the tab, so anyone with the document open sees it arrive
       // (docs/specs/015-api/mcp-server.md §4.3a).
       let answer;
@@ -361,8 +442,9 @@ export function registerTools(server: McpServer, env: Env): void {
             ...(args.template ? { template: args.template } : {}),
             ...(ended ? { elements: ended.elements } : {}),
             ...(args.layout ? { layout: args.layout } : {}),
-            ...(themeId ? { theme: themeId } : {}),
-            ...(args.finish ? { finish: args.finish } : {}),
+            ...(look.theme ? { theme: look.theme } : {}),
+            ...(look.finish ? { finish: look.finish } : {}),
+            ...(look.font ? { font: look.font } : {}),
             name: args.name,
           }),
         });
@@ -425,6 +507,7 @@ export function registerTools(server: McpServer, env: Env): void {
           rev: tab.rev,
           text: [mcpResultText(answer.text), filed.refused].filter(Boolean).join('\n'),
           lint: lintLineOf(answer.lint),
+          ...(look.line ? { look: look.line } : {}),
           ...(notes.length ? { notes } : {}),
         },
         tab,

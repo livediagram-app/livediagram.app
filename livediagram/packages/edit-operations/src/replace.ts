@@ -151,7 +151,11 @@ function nextTab(
 ): Tab {
   if (!tab) {
     const made = built.tab(options.tabId, options.name);
-    return options.finish ? { ...made, finish: options.finish } : made;
+    return {
+      ...made,
+      ...(options.finish ? { finish: options.finish } : {}),
+      ...(options.font ? { font: options.font } : {}),
+    };
   }
   return { ...tab, elements: landWorkshopArrivals(tab, built.elements, 'replace') };
 }

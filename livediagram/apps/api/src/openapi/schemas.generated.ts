@@ -1607,6 +1607,9 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "finish": {
         "$ref": "#/components/schemas/Finish"
       },
+      "font": {
+        "type": "string"
+      },
       "graph": {},
       "layout": {
         "enum": [

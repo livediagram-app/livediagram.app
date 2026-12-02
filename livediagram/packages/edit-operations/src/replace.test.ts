@@ -176,6 +176,13 @@ describe('applyReplace for a new tab', () => {
     expect(applied(applyReplace(null, { graph }, options)).tab.finish).toBeUndefined();
   });
 
+  it('gives the new tab the font asked for, and an existing tab keeps its own', () => {
+    expect(applied(applyReplace(null, { graph }, { ...options, font: 'caveat' })).tab.font).toBe(
+      'caveat',
+    );
+    expect(applied(applyReplace(null, { graph }, options)).tab.font).toBeUndefined();
+  });
+
   it('builds a graph tab with the given id, name and theme', () => {
     const { tab, createdIds } = applied(
       applyReplace(null, { graph }, { ...options, theme: getBuiltInTheme('ocean') }),

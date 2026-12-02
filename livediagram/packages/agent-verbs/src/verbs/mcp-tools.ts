@@ -110,7 +110,7 @@ export const mcpCreateDocument = mcpTool('create_document', {
     "out each tab per the layout arg, tags it as made by AI (the Explorer's Made by AI filter finds it), " +
     "files it at the root of the user's My Work (or in their default folder for what that " +
     'document is made as, when they have set one), and returns the link, the folder, and an inline ' +
-    'PNG of the first tab.',
+    'PNG of the first tab. Left out, its look ("style") is picked to fit the diagram.',
   inputSchema: createDocumentShape,
   outputSchema: createDocumentOutput,
 });
@@ -139,7 +139,8 @@ export const mcpUpdateDocument = mcpTool('update_document', {
     'takes "edits": edit operations as text (insert between, wrap in a frame, connect, layout a selection, ' +
     'place beside another element), the form each lint finding\u2019s fix is written in. On an event-storming tab, ' +
     'event-storming notes you add or move land on the board’s horizontal lanes (240px apart, ' +
-    'lane 0 centred at y=100). The theme, finish and font are changed with style_document. Returns an inline PNG.',
+    'lane 0 centred at y=100). To improve or tidy a tab, "ops" or "edits" keep the rest as it is; "replace" ' +
+    'rebuilds it. The theme, finish and font are changed with style_document. Returns an inline PNG.',
   inputSchema: updateDocumentShape,
   outputSchema: updateDocumentOutput,
 });
@@ -148,7 +149,8 @@ export const mcpStyleDocument = mcpTool('style_document', {
   behaviour: 'write',
   title: 'Restyle a tab',
   description:
-    'Change a tab’s theme, finish or font, or every tab’s without tabId, as the editor’s Tab Style does: a ' +
+    'Change a tab’s theme, finish or font (or all three with "style", a whole look by kind of diagram), or every ' +
+    'tab’s without tabId, as the editor’s Tab Style does: a ' +
     'theme recolours what is on the old theme’s colours and keeps colours set by hand. Each tab is one ' +
     'changeset, shown live and undoable.',
   inputSchema: styleDocumentShape,
