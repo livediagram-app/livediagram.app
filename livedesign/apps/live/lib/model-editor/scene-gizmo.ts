@@ -102,6 +102,20 @@ type GizmoInternals = {
   };
 };
 
+/** The handle under a press (canvas coordinates, -1 to 1), if any. Looked up at the press, not trusted from the last
+ *  hover: a touch never hovers, and the view or the part may have moved since the pointer last did. */
+export function handleAt(
+  controls: TransformControls,
+  at: { x: number; y: number },
+  button: number,
+): string | null {
+  if (!controls.object) return null;
+  // three reads only x, y and button, as its own _getPointer gives them.
+  if (!controls.dragging)
+    controls.pointerHover({ x: at.x, y: at.y, button } as unknown as PointerEvent);
+  return controls.axis;
+}
+
 /** Rebuilds what the handles draw; their pickers, and so how they are grabbed, stay three's own. */
 export function styleGizmo(controls: TransformControls): void {
   controls.setColors(GIZMO_COLOURS.x, GIZMO_COLOURS.y, GIZMO_COLOURS.z, GIZMO_COLOURS.active);

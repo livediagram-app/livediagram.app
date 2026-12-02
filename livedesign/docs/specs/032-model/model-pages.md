@@ -131,7 +131,8 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
   being taken). Which handle a press takes is decided at the press, so a touch or a press after the view moved grabs
   the handle under it, not the one last hovered. Released, the part and its handles stay where they were let go until
   the edit's rebuild draws them there, never springing back for a frame.
-- **Views**: **Home** (from the front right, above, fitting the plate), **Top**, **Front**, **Right** and **Frame
+- **Views**: **Home** (from the front right, above, fitting the plate on any screen, a phone's tall one too; the
+  first view is fitted again as the viewport takes its size, until someone moves it), **Top**, **Front**, **Right** and **Frame
   Selection** (F), in the **View** menu beside the zoom cluster (in the place the theme button takes on other tabs).
   The four views are tiles two by two, each a small cube with the side that view faces lit in the brand colour (all
   three for Home) and an arrow where the camera looks from, its name and a line under it; Frame Selection is a wide
@@ -158,7 +159,8 @@ to add, and Export stays in its card. For someone who may edit it:
 - **The part categories**, on the shared category bar, as livediagram's palette: hovering a category opens its
   flyout under it (a click too, and the arrow keys), and a tile is clicked to add its part in the middle of the view,
   or dragged onto the plate to add it where it is dropped. Each lands on the plate, or on top of the highest solid
-  already under its footprint, solid, in the next colour of the model palette, and selected.
+  already under its footprint, solid, in the next colour of the model palette, and selected. Adding one closes the
+  flyout, so the part and its handles show (on a phone the flyout covers the plate).
   - **Basic** (a grid): **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**, **Wedge**, **Torus**, **Tube**,
     **Rounded** (a box with 3 mm corners), **Triangle**, **Hexagon**, **Dome** (a half sphere) and **Base Plate** (60 x
     60 x 2 mm).

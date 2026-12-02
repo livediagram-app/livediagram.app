@@ -15,12 +15,14 @@ export type ScreenBox = { left: number; top: number; right: number; bottom: numb
 type Bounds = { min: Vector3; max: Vector3 };
 
 /** Where a view puts the camera: Fit frames `bounds` (the selection, else the model) with room round it; the plate
- *  views frame the plate edge to edge. */
+ *  views frame the plate edge to edge. `fov` is the vertical field, `aspect` width over height: on a tall screen (a
+ *  phone) the narrower sideways field is the one that has to take it in. */
 export function viewAim(
   name: CameraView,
   plate: { width: number; depth: number },
   bounds: Bounds | null,
   fov: number,
+  aspect = 1,
 ): { to: Vector3; target: Vector3; dist: number } {
   let target = new Vector3(0, 0, 0);
   let radius = Math.hypot(plate.width, plate.depth) / 2;
@@ -28,7 +30,9 @@ export function viewAim(
     target = bounds.min.clone().add(bounds.max).multiplyScalar(0.5);
     radius = Math.max(5, bounds.max.clone().sub(bounds.min).length() / 2);
   }
-  const dist = (radius / Math.sin(((fov / 2) * Math.PI) / 180)) * (name === 'fit' ? 1.5 : 1.05);
+  const half = (fov / 2) * (Math.PI / 180);
+  const narrowest = Math.min(half, Math.atan(Math.tan(half) * aspect));
+  const dist = (radius / Math.sin(narrowest)) * (name === 'fit' ? 1.5 : 1.05);
   const dir =
     name === 'top'
       ? new Vector3(0, -0.0001, 1)
@@ -44,6 +48,9 @@ export function viewAim(
 export class CameraRig {
   // The glide under way, if any (its next frame).
   private glide = 0;
+  /** Nobody has moved the view yet (no drag, no View pick, no kept pose): the first view may be aimed again as the
+   *  viewport takes its size, so it fits the screen it lands on. */
+  untouched = true;
 
   private readonly camera: PerspectiveCamera;
   private readonly controls: OrbitControls;
@@ -61,7 +68,10 @@ export class CameraRig {
     this.draw = draw;
     this.render = render;
     // Taking hold of the view stops a glide where it is.
-    controls.addEventListener('start', () => this.stop());
+    controls.addEventListener('start', () => {
+      this.untouched = false;
+      this.stop();
+    });
   }
 
   stop(): void {
@@ -72,6 +82,7 @@ export class CameraRig {
   /** To a place: gliding there round the target when asked from the View menu (or F), else at once. */
   go(to: Vector3, target: Vector3, dist: number, draw: boolean): void {
     this.stop();
+    if (draw) this.untouched = false;
     if (draw && !reducedMotion()) return this.glideTo(to, target, dist);
     this.place(to, target, dist);
     if (draw) this.render();
@@ -116,6 +127,7 @@ export class CameraRig {
 
   /** Toward what it looks at (factor under 1) or away (over 1): the zoom buttons'. */
   dolly(factor: number): void {
+    this.untouched = false;
     const offset = this.camera.position.clone().sub(this.controls.target).multiplyScalar(factor);
     const dist = Math.min(Math.max(offset.length(), 5), 5000);
     this.camera.position.copy(this.controls.target.clone().add(offset.setLength(dist)));
@@ -129,6 +141,7 @@ export class CameraRig {
   }
 
   setPose(pose: CameraPose): void {
+    this.untouched = false;
     this.camera.position.fromArray(pose.position);
     this.controls.target.fromArray(pose.target);
     this.frameDepth(this.camera.position.distanceTo(this.controls.target));

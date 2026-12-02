@@ -84,6 +84,19 @@ export function ModelShapeBar({
   const bar = useCategoryBar<ModelCategory>(paletteRoot, {
     widthOf: (c) => flyoutCategoryWidthPx(MODEL_KIT, c),
   });
+  // Using a tile closes the tray, as the bar's contract has it (CategoryBar.tsx): the part and its handles show, not
+  // hidden under it (a phone's tray covers the plate). A tray opened by hovering would close as the pointer left.
+  const close = bar.close;
+  const kit = useMemo<typeof MODEL_KIT>(
+    () => ({
+      ...MODEL_KIT,
+      press: (t, v, d) => {
+        MODEL_KIT.press(t, v, d);
+        close(false);
+      },
+    }),
+    [close],
+  );
   return (
     <span ref={own} className="contents">
       <CategoryBarButtons
@@ -100,7 +113,7 @@ export function ModelShapeBar({
             <CategoryBarFlyout
               bar={bar}
               categories={MODEL_CATEGORIES}
-              kit={MODEL_KIT}
+              kit={kit}
               actions={view}
               pendingDraw={null}
               isMobile={phone}
