@@ -1,16 +1,15 @@
 'use client';
 
 // The pane header (livediagram's PaneHeader): Back (the back bar's chevron, where there is a level above) and the title on the left; on the right the
-// section's own actions, the This app / All filter, the List / Card / Details toggle, Help (where the host
-// has an article for the view), and Create (New <kind> and New Folder as two tiles in one menu where both
-// apply, else the one button). A phone's one-row toolbar (`phoneRow`, a team's Library; Work Tracker 1516): the scope
-// chip and the section's actions at the left, New at the right, Help left to the page (the team's ⋯ menu), `leading`
-// on its own row under it.
+// section's own actions, the List / Card / Details toggle, Help (where the host has an article for the view), and
+// Create (New <kind> and New Folder as two tiles in one menu where both apply, else the one button). Which apps' items
+// show is the page header's scope toggle (HeaderScope.tsx, Work Tracker 1571), never the pane's. A phone's one-row
+// toolbar (`phoneRow`, a team's Library; Work Tracker 1516): the section's actions at the left, New at the right, Help
+// left to the page (the team's ⋯ menu), `leading` on its own row under it.
 
 import type { App } from '@liveworkspace/index-client';
-import { possessive } from '@liveworkspace/sites';
 import { useState, type ReactNode } from 'react';
-import { AppScopeToggle, BackChevron, Button } from '@liveworkspace/ui';
+import { BackChevron, Button } from '@liveworkspace/ui';
 import { PortalMenu } from '../ui/Menu';
 import {
   CaretDownIcon,
@@ -21,14 +20,11 @@ import {
   ListViewIcon,
   PlusIcon,
 } from '../ui/icons';
-import { siteOf } from '../words';
 import { useExplorer } from './context';
 import { HelpButton } from './HomeHero';
 import { goBack } from './go-back';
 import { ChoiceTile, NewChoices } from './NewChoices';
-import { useHostExtras } from './host';
 import { useExtras, type ViewModeTelemetry } from './extras';
-import { ScopeChip } from './ScopeChip';
 import { useIsPhone } from './useViewMode';
 import { HoverCard } from '@liveworkspace/ui';
 
@@ -48,7 +44,6 @@ export function PaneHeader({
   viewMode,
   onSetViewMode,
   viewModes,
-  showFilter = true,
   leading,
   createLabel = 'Create',
   phoneRow = false,
@@ -69,12 +64,11 @@ export function PaneHeader({
   onSetViewMode?: (mode: ViewMode) => void;
   /** The layouts offered, where not all three. */
   viewModes?: readonly ViewMode[];
-  showFilter?: boolean;
   /** What stands where the heading would (a team's Library tab: its kind chips). */
   leading?: ReactNode;
   /** The create menu's button ("Create"; "New" on a team's Library tab). */
   createLabel?: string;
-  /** On a phone, one row that never wraps: the scope chip, `actions`, then New; `leading` under it, Help left out. */
+  /** On a phone, one row that never wraps: `actions`, then New; `leading` under it, Help left out. */
   phoneRow?: boolean;
 }) {
   const { kind, helpHref, view, createChoices } = useExplorer();
@@ -182,7 +176,6 @@ export function PaneHeader({
     return (
       <div className="mb-4 flex flex-col gap-2">
         <div className="flex min-w-0 flex-nowrap items-center gap-2" data-phone-toolbar="">
-          {showFilter ? <ScopeChip /> : null}
           {actions}
           <div className="ml-auto flex shrink-0 items-center">{create}</div>
         </div>
@@ -220,7 +213,6 @@ export function PaneHeader({
         </div>
         <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
           {actions}
-          {showFilter ? <FilterToggle /> : null}
           {viewMode && onSetViewMode ? (
             <ViewToggle mode={viewMode} onChange={onSetViewMode} modes={viewModes} />
           ) : null}
@@ -263,27 +255,6 @@ const segment = (active: boolean) =>
       ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-brand-200'
       : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
   }`;
-
-/** This app's items, or every app's: the app's own name ("livediagram") beside All (@liveworkspace/ui AppScopeToggle,
- *  which the Community page draws too). */
-function FilterToggle() {
-  const { app, filter, setFilter, kind, renderAppLogo } = useExplorer();
-  const { allLabel, showAppFilter } = useHostExtras();
-  if (!showAppFilter) return null;
-  // Each choice wears its logo: the app's, and the platform's for every app.
-  return (
-    <AppScopeToggle
-      value={filter}
-      onChange={setFilter}
-      app={{
-        label: siteOf(app).name,
-        logo: renderAppLogo?.(app),
-        description: `Only ${possessive(siteOf(app).name)} ${kind.lowerMany}`,
-      }}
-      all={{ label: allLabel, logo: renderAppLogo?.('all'), description: 'Every app’s items' }}
-    />
-  );
-}
 
 // The telemetry name of a real switch to each layout (`UI / Toggled / <type>`).
 const VIEW_TOGGLE_TELEMETRY = {

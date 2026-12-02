@@ -27,12 +27,14 @@ describe('connect', () => {
           : el,
     );
     const made = elementOf(applied(run('connect n3 -> n7 id=skip', tab)).tab, 'skip');
+    // Out of n3's right side, not its foot: down from the foot it ran behind n4 and n5 (mcp-server.md §4.7 "A line
+    // keeps out from behind boxes").
     expect(made).toMatchObject({
       arrowStyle: 'angled',
-      from: { anchor: 's' },
+      from: { anchor: 'e' },
       to: { anchor: 'n' },
     });
-    expect((made as { curvePoints?: unknown[] }).curvePoints).toHaveLength(2);
+    expect((made as { curvePoints?: unknown[] }).curvePoints).toHaveLength(1);
     // A given line still wins.
     const straight = elementOf(applied(run('connect n3 -> n7 id=s line=straight', tab)).tab, 's');
     expect((straight as { arrowStyle?: string }).arrowStyle ?? 'straight').toBe('straight');

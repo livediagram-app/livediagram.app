@@ -37,8 +37,11 @@ export const arrowBehindBox: Check = (ctx) =>
     const boxes = behind.map((box) => refOf(ctx, box.id));
     // The first other style whose route passes behind no box but its ends, each route tested against the boxes near
     // it (the grid), so the cost follows the findings, not the tab.
+    // A straight line offered only where it runs level or upright: a diagonal it suggested (s3 to dbt, run b14) was
+    // taken, and crossed the frames between.
     const clears = restyledRoutes(ctx, d.arrow).find(
-      ({ route }) =>
+      ({ style, route }) =>
+        (style !== 'straight' || axisAligned(route)) &&
         !queryElementGrid(ctx.grid, padded(ctx, boundsOfPoints(route)!))
           .filter(isLintBox)
           .some((box) => isBehind(ctx, d, box) && pathPassesThrough(route, box)),
@@ -56,6 +59,12 @@ export const arrowBehindBox: Check = (ctx) =>
       },
     ];
   });
+
+// Whether a route's every run is level or upright.
+const axisAligned = (route: readonly { x: number; y: number }[]) =>
+  route.every(
+    (p, i) => i === 0 || Math.abs(p.x - route[i - 1]!.x) < 1 || Math.abs(p.y - route[i - 1]!.y) < 1,
+  );
 
 // How far to move a box so a line through it clears it by LINT_MOVE_CLEAR: across the first run that passes through
 // it, the shorter way.

@@ -319,7 +319,7 @@ only some screens draw were static imports of every first load: the lens's chip 
 card (`packages/explorer/src/explorer/Lens.tsx`), Offline's own view (now `ThisBrowserPane.tsx`, with its folder
 cards and the lens matching for this browser's items) and the Details layout (`DetailsView.tsx`). Each now loads from
 its own chunk (`lazy-lens.tsx`, `lazy-panes.ts`), fetched by the Explorer's idle preload with the other sections. The
-field (`SearchField.tsx`), the lens's parsing and the list's filtering stay in the first load, so a lens in the address
+search box (`SearchField.tsx`, since Work Tracker 1574 a launcher of the Search panel), the lens's parsing and the list's filtering stay in the first load, so a lens in the address
 filters the list as it loads; the chip row's place is kept at its height until its code lands, a list that opens in
 Details fetches that layout while its items load, and the live region (`LensAnnouncer.tsx`) stays in the page.
 Measured with each build's own export: 391,192 to 384,884 bytes (382.0 to 375.9 KiB), the same 22 scripts; `/` is

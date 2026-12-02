@@ -55,11 +55,11 @@ Top to bottom, left column:
   hour (5 to 11 morning, 12 to 17 afternoon, else evening), then "What are we picking up?". Large display type
   (about 56 px on a desktop, 36 px on a phone), extra bold, tight tracking. The tab's title stays **Home**.
 - **The lead**: "Jump back into what you use most, or start something new."
-- **The search field**: the Explorer's lens field ([Explorer filters](explorer-filters.md#the-field)) drawn large
+- **The search field**: the Explorer's search box drawn large
   (60 px high, a 2 px rose edge and a soft rose glow), with **New Design** as a solid button inside its right end.
-  On Home it is the only lens field: the header's is not drawn, so the page never shows two. Typing in it opens
-  Search results, as the header's field does from Home, and the header's field there takes the focus with the caret
-  after what was typed, so the typing carries on uninterrupted.
+  On Home it is the only search box: the header's is not drawn, so the page never shows two. It is a launcher: a
+  click, a tap, Enter or typing opens the Search panel with what was typed in its field, the caret after it (Work
+  Tracker 1574).
 
 Beside the field (from `lg` up) or under it, the hero shows **what livedesign makes**: a **Logo**, an **App
 Wireframe**, a **Web Wireframe** and a **Photo**, each a small picture in livedesign's rose with its name, laid out

@@ -198,7 +198,11 @@ describe('the Image Gallery', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Unused/ }));
     expect(screen.getByText('No unused images')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Show All Images' }));
-    expect(screen.getByRole('button', { name: /^All/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(
+      within(screen.getByRole('group', { name: 'Show' }))
+        .getByRole('button', { name: /^All/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
     expect(screen.getByText('photo-1.png')).toBeTruthy();
   });
 

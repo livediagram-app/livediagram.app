@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseLens, type LensContext } from '../lens';
 import type { ThisBrowserItem } from '../this-browser';
-import { narrowThisBrowser, thisBrowserSubjects } from './this-browser-lens';
+import { narrowThisBrowser } from './this-browser-lens';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 
 const context: LensContext = {
@@ -45,16 +45,6 @@ describe('Offline’s lens', () => {
     expect(narrow(items, 'made-by:ai')).toEqual([]);
     expect(narrow(items, 'template:retrospective')).toEqual([]);
     expect(narrow(items, 'mode:draw')).toEqual([]);
-  });
-
-  it('hands the field every item as the lens reads it', () => {
-    expect(thisBrowserSubjects(items, 'livediagram')[0]).toMatchObject({
-      name: 'Road map',
-      opensIn: 'canvas',
-      space: 'mine',
-      people: 'me',
-      mode: null,
-    });
   });
 
   it('narrows a long list well inside a frame', () => {

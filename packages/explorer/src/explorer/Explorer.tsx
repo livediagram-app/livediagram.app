@@ -38,6 +38,7 @@ import {
 import { ItemsPane } from './ItemsPane';
 import { SpacePage } from './space-tabs/SpacePage';
 import { SearchField } from './SearchField';
+import { HeaderScope } from './HeaderScope';
 import { Sidebar } from './Sidebar';
 import { SectionsBar } from './PhoneSections';
 import { useHeroPresence } from './useHeroPresence';
@@ -115,6 +116,8 @@ function ExplorerInner({
   onFilterChange,
   toolbar,
   header,
+  onOpenSearch,
+  onPrepareSearch,
   templateHref,
   heroWords,
   heroHidden: controlledHeroHidden,
@@ -187,8 +190,10 @@ function ExplorerInner({
       allLabel: allLabel ?? 'All',
       showAppFilter: showAppFilter ?? true,
       thisBrowser: thisBrowser ?? null,
+      ...(onOpenSearch ? { openSearch: onOpenSearch } : {}),
+      ...(onPrepareSearch ? { prepareSearch: onPrepareSearch } : {}),
     }),
-    [sidebarLinks, allLabel, showAppFilter, thisBrowser],
+    [sidebarLinks, allLabel, showAppFilter, thisBrowser, onOpenSearch, onPrepareSearch],
   );
   return (
     <ExplorerProvider
@@ -239,13 +244,18 @@ function ExplorerInner({
                   together as the page scrolls, never overlapping, whatever the host's header measures. */}
                 <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
                   {header ? (
-                    header({ search: heroOnHome ? null : <BarSearch toolbar={toolbar} /> })
-                  ) : heroOnHome ? null : (
-                    <div className="flex h-12 shrink-0 items-center border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
-                      <div className="w-full sm:mx-auto sm:max-w-md">
-                        <BarSearch toolbar={toolbar} />
+                    header({
+                      search: heroOnHome ? null : <BarSearch toolbar={toolbar} />,
+                      scope: <HeaderScope />,
+                    })
+                  ) : heroOnHome && !extras.showAppFilter ? null : (
+                    // A banner landmark, as a host's header is: the scope toggle beside the box is in one.
+                    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
+                      <div className="min-w-0 flex-1 sm:mx-auto sm:max-w-md">
+                        {heroOnHome ? null : <BarSearch toolbar={toolbar} />}
                       </div>
-                    </div>
+                      <HeaderScope />
+                    </header>
                   )}
                   <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
                 </div>

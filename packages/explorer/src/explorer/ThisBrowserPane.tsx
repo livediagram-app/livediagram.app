@@ -22,12 +22,7 @@ import { LOCAL_FOLDER_COPY, useCreateLocalFolder } from './this-browser-space/sp
 import { FilteredEmpty, LensBar } from './lazy-lens';
 import { LensAnnouncer } from './LensAnnouncer';
 import { useLensContext } from './SearchField';
-import {
-  itemsByFolder,
-  narrowLocalFolders,
-  narrowThisBrowser,
-  thisBrowserSubjects,
-} from './this-browser-lens';
+import { itemsByFolder, narrowLocalFolders, narrowThisBrowser } from './this-browser-lens';
 import { ChangedAgo } from './ThisBrowserItemMenu';
 import { NO_ITEMS, useThisBrowserFolders } from './this-browser-store';
 import {
@@ -48,7 +43,7 @@ export function ThisBrowserPane({
   /** Its root, drawn inside Offline's page, which names the space over its tabs. */
   inSpacePage?: boolean;
 }) {
-  const { words, view, app, navigate, lensSubjects, setRenamingId } = useExplorer();
+  const { words, view, app, navigate, setRenamingId } = useExplorer();
   const { host, live } = useThisBrowserItems();
   const folders = useThisBrowserFolders(host ? app : null);
   useHandOver(host);
@@ -70,11 +65,6 @@ export function ThisBrowserPane({
   const shownFolders = useMemo(() => narrowLocalFolders(kids, parsed.lens), [kids, parsed]);
   // Each folder's live items (newest first), for its card: one pass over the list.
   const inside = useMemo(() => itemsByFolder(live), [live]);
-  // The list is always whole, so the field can mark a value that matches nothing.
-  useEffect(() => {
-    lensSubjects.current = thisBrowserSubjects(atLevel, app);
-    return () => void (lensSubjects.current = null);
-  }, [lensSubjects, atLevel, app]);
   const holdsHere = atLevel.length > 0 || kids.length > 0;
   // Something is kept here, but the lens leaves nothing: only a set lens can.
   const filteredEmpty =
@@ -93,7 +83,7 @@ export function ThisBrowserPane({
         // At its root the space's page names Offline over its tabs (one-explorer.md "A space's tabs").
         title={open?.name ?? (inSpacePage ? undefined : BROWSER_STORAGE_COPY.label)}
         crumbs={inSpacePage ? [] : crumbs}
-        showFilter={false}
+
         onCreateFolder={host ? () => create(here, setRenamingId) : undefined}
       />
       {open ? null : (

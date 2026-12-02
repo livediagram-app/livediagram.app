@@ -1,0 +1,48 @@
+{
+  "graph": {
+    "style": "lanes",
+    "direction": "right",
+    "title": "Employee Onboarding",
+    "subtitle": "From offer accepted to end of first week",
+    "groups": [
+      { "id": "hr", "label": "HR", "members": ["h1", "h2", "h3", "h4"] },
+      { "id": "it", "label": "IT", "members": ["i1", "i2", "i3"] },
+      { "id": "mgr", "label": "Hiring Manager", "members": ["m1", "m2", "m3", "m4"] },
+      { "id": "nh", "label": "New Hire", "members": ["n1", "n2", "n3", "n4"] }
+    ],
+    "nodes": [
+      { "id": "h1", "label": "Offer accepted: send paperwork", "shape": "stadium" },
+      { "id": "h2", "label": "Run background check" },
+      { "id": "h3", "label": "Host orientation (Day 1)" },
+      { "id": "h4", "label": "Enrol in benefits & payroll" },
+      { "id": "i1", "label": "Create accounts & email" },
+      { "id": "i2", "label": "Ship / prepare laptop" },
+      { "id": "i3", "label": "Set up devices & access (Day 1)" },
+      { "id": "m1", "label": "Plan 30-60-90 day goals" },
+      { "id": "m2", "label": "Assign buddy & schedule intros" },
+      { "id": "m3", "label": "Welcome & team intro (Day 1)" },
+      { "id": "m4", "label": "End-of-week check-in", "shape": "stadium" },
+      { "id": "n1", "label": "Sign contract & complete forms" },
+      { "id": "n2", "label": "Pre-boarding: receive welcome info" },
+      { "id": "n3", "label": "Attend orientation & training" },
+      { "id": "n4", "label": "Give first-week feedback" }
+    ],
+    "edges": [
+      { "from": "h1", "to": "n1" },
+      { "from": "n1", "to": "h2" },
+      { "from": "h2", "to": "i1" },
+      { "from": "h1", "to": "m1" },
+      { "from": "i1", "to": "i2" },
+      { "from": "i2", "to": "n2" },
+      { "from": "m1", "to": "m2" },
+      { "from": "n2", "to": "h3" },
+      { "from": "h3", "to": "h4" },
+      { "from": "h3", "to": "i3" },
+      { "from": "i3", "to": "m3" },
+      { "from": "m2", "to": "m3" },
+      { "from": "m3", "to": "n3" },
+      { "from": "n3", "to": "m4" },
+      { "from": "m4", "to": "n4" }
+    ]
+  }
+}

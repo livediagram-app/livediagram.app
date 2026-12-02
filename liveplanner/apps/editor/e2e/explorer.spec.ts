@@ -153,12 +153,12 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a plan',
   expectNoPageErrors(pageErrors);
 });
 
-// The Explorer lists what the index holds for the person, not only plans: the Show switch widens it to every app.
+// The Explorer lists what the index holds for the person, not only plans: the header's Which apps switch widens it to every app.
 test('the Explorer offers every app’s items, plans first', async ({ page, pageErrors }) => {
-  // The switch heads a list's pane (My Work here); Home's hero has none.
+  // The switch sits in the page header, beside the account menu (Work Tracker 1571), on a list's page as on Home.
   await page.goto('/explorer');
   await showView(page, 'My Work');
-  const show = page.getByRole('group', { name: 'Show' });
+  const show = page.getByRole('group', { name: 'Which apps' });
   await expect(show.getByRole('button', { name: 'liveplanner' })).toHaveAttribute(
     'aria-pressed',
     'true',
