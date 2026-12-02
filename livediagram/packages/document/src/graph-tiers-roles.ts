@@ -35,7 +35,7 @@ export function tierRoles(
         ? 'store'
         : n.shape === 'cloud' || EXTERNAL_WORD.test(group)
           ? 'external'
-          : QUEUE_WORD.test(label)
+          : n.shape === 'parallelogram' || QUEUE_WORD.test(label)
             ? 'queue'
             : n.shape === 'actor' || (!ins.get(n.id) && CLIENT_WORD.test(label))
               ? 'client'

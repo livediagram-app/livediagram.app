@@ -64,18 +64,27 @@ describe('keepBest', () => {
 });
 
 describe('tierOptions', () => {
-  it('offers the outside systems at the foot and in a column beside the rows', () => {
+  it('offers the outside systems in a column beside the rows, and each beside its one user', () => {
     const options = tierOptions(shop, { axis: 'TB', makeEdgeId: ids }, 2)!;
     expect(options).toHaveLength(2);
     const services = ['cat', 'cart', 'ord', 'pay'];
     const beside = options.find((els) =>
       services.every((s) => right(box(els, s)) < box(els, 'stripe').x),
     );
-    const foot = options.find((els) =>
-      services.every((s) => bottom(box(els, s)) < box(els, 'stripe').y),
+    // Each outside system in its one user's row, just after it.
+    const byUser = options.find((els) =>
+      [
+        ['stripe', 'pay'],
+        ['mail', 'ord'],
+      ].every(
+        ([x, user]) =>
+          box(els, x!).y < bottom(box(els, user!)) &&
+          bottom(box(els, x!)) > box(els, user!).y &&
+          box(els, x!).x > right(box(els, user!)),
+      ),
     );
     expect(beside).toBeDefined();
-    expect(foot).toBeDefined();
+    expect(byUser).toBeDefined();
     // Beside, an outside system stands level with the rows it serves, not above the clients.
     expect(box(beside!, 'stripe').y).toBeGreaterThan(box(beside!, 'web').y);
     // Every node once, every line kept, in both.

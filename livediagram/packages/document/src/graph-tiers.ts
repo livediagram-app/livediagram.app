@@ -14,7 +14,8 @@ import {
   type TierRole,
 } from './graph-tiers-roles';
 import { ARRANGE_MAX_TRIES, arrangements, keepBest } from './graph-tiers-arrange';
-import { orderTiers, ROW_MAX, type Row } from './graph-tiers-order';
+import { besideUsers, orderTiers, ROW_MAX, type Row } from './graph-tiers-order';
+import { blockPlacer } from './graph-tiers-blocks';
 import { placer } from './graph-tiers-place';
 import type { Element } from './index';
 
@@ -97,6 +98,8 @@ export function tierOptions(
   const rowKey = new Map<string, string>();
   for (const n of graph.nodes)
     rowKey.set(n.id, `${tierOf(n.id)}${roles.get(n.id) === 'store' ? ':store' : ''}`);
+  // Each node's own row, before its group's: a group whose members' own rows differ may stand as a block of them.
+  const ownKey = new Map(rowKey);
   // A top-level group, nested groups and all, takes one row.
   const topOf = (id: string) => groupOf.get(id)?.split(PATH_SEP)[0];
   for (const top of new Set(graph.nodes.map((n) => topOf(n.id)))) {
@@ -121,23 +124,46 @@ export function tierOptions(
   const rowMaxes = [ROW_MAX, ...(split ? [Math.ceil(services / 2)] : [])].filter(
     (m, i, all) => all.indexOf(m) === i,
   );
-  const orders = rowMaxes.map((rowMax) => {
-    const copy = rows.map((r) => ({ ids: [...r.ids] }));
-    orderTiers(copy, ctx, rowMax);
-    return copy;
-  });
   const neighbours = new Map<string, string[]>(graph.nodes.map((n) => [n.id, []]));
   for (const e of edges) {
     if (e.from === e.to) continue;
     neighbours.get(e.from)!.push(e.to);
     neighbours.get(e.to)!.push(e.from);
   }
+  // An outside system with one user, or a store a gateway or client alone uses, may stand beside that user instead.
+  const stands = (id: string) =>
+    roles.get(id) === 'external' ||
+    (roles.get(id) === 'store' &&
+      (owners.get(id) ?? []).every((o) => roles.get(o) !== 'service' && roles.get(o) !== 'store'));
+  // The services the rows above call: a wide row may split into those, then the services that hear from them.
+  const servicesAt = rows.findIndex((r) => rowKey.get(r.ids[0]!) === 'service');
+  const above = new Set(rows.slice(0, Math.max(0, servicesAt)).flatMap((r) => r.ids));
+  const entries = new Set(edges.filter((e) => above.has(e.from)).map((e) => e.to));
+  const splits: { rowMax: number; entries?: ReadonlySet<string> }[] = [
+    ...rowMaxes.map((rowMax) => ({ rowMax })),
+    ...(split ? [{ rowMax: Math.ceil(services / 2), entries }] : []),
+  ];
+  const orders = splits.flatMap(({ rowMax, entries: by }) => {
+    const copy = rows.map((r) => ({ ids: [...r.ids] }));
+    orderTiers(copy, ctx, rowMax, by);
+    const beside = besideUsers(copy, neighbours, groupOf, stands);
+    return beside ? [copy, beside] : [copy];
+  });
 
   // 3. Place (graph-tiers-place.ts), choosing how the rows below the services stand (graph-tiers-arrange.ts).
   const laid = graphToElements({ nodes: graph.nodes, edges }, makeEdgeId, look);
-  const place = placer(laid, { axis, look, groupOf, roles, owners, neighbours, clusters });
+  const placeCtx = { axis, look, groupOf, roles, owners, neighbours, clusters };
+  const place = placer(laid, placeCtx);
   // The tries shared between the orders, so trying the services in two rows costs no more.
-  const tries = Math.floor(ARRANGE_MAX_TRIES / orders.length);
-  const kept = orders.flatMap((o) => arrangements(o, place, rowKey, groupOf, neighbours, tries));
+  // A group whose members play different parts may stand as a block, in rows of its own (graph-tiers-blocks.ts).
+  const mixed = [...new Set([...groupOf.values()].map((g) => g.split(PATH_SEP)[0]))].some(
+    (top) =>
+      new Set(graph.nodes.filter((n) => topOf(n.id) === top).map((n) => ownKey.get(n.id))).size > 1,
+  );
+  const places = mixed ? [place, blockPlacer(laid, placeCtx, ownKey, keys)] : [place];
+  const tries = Math.floor(ARRANGE_MAX_TRIES / (orders.length * places.length));
+  const kept = places.flatMap((pl) =>
+    orders.flatMap((o) => arrangements(o, pl, rowKey, groupOf, neighbours, tries)),
+  );
   return keepBest(kept, keep).map((k) => k.els);
 }

@@ -10,6 +10,8 @@ import type { Row } from './graph-tiers-order';
 import type { Element } from './index';
 
 const TAIL_MAX = 4;
+// The fewest queues that keep a band of their own rather than standing between services.
+const QUEUE_BAND_MIN = 3;
 const SWAP_PASSES = 3;
 // The most arrangements placed and scored for one layout, rows rearranged and swaps together: each costs time
 // quadratic in the lines, so this bounds the whole search.
@@ -67,8 +69,26 @@ export function arrangements(
     for (const order of permutations(tail))
       for (const merged of compositions(order))
         consider([...head.map((r) => ({ ids: [...r.ids] })), ...merged]);
-  // A queue between two services may stand in their row, between them, its lines short and level.
-  const inline = inlineQueues(best, rowKey, groupOf, neighbours);
+  // A band of queues may stand between two rows of services (their publishers above, their readers below), so
+  // neither row's lines run past the other's stores to reach it.
+  const band = tail.find((r) => rowKey.get(r.ids[0]!)?.startsWith('queue'));
+  if (band && band.ids.length >= QUEUE_BAND_MIN)
+    for (let i = 1; i < head.length; i++) {
+      // (Ungrouped services only: a group's rows share one frame, which a band would cut across.)
+      const isServices = (r: Row) =>
+        rowKey.get(r.ids[0]!) === 'service' && r.ids.every((id) => !groupOf.has(id));
+      if (!isServices(head[i]!) || !head.slice(0, i).some(isServices)) continue;
+      consider([
+        ...head.slice(0, i).map((r) => ({ ids: [...r.ids] })),
+        { ids: byServices(band.ids, head.filter(isServices), neighbours) },
+        ...head.slice(i).map((r) => ({ ids: [...r.ids] })),
+        ...tail.filter((r) => r !== band).map((r) => ({ ...r, ids: [...r.ids] })),
+      ]);
+    }
+  // A queue between two services may stand in their row, between them, its lines short and level; a band of
+  // QUEUE_BAND_MIN or more stays a band of its own, each under the services it serves.
+  const queues = rows.flatMap((r) => r.ids).filter((id) => rowKey.get(id) === 'queue').length;
+  const inline = queues < QUEUE_BAND_MIN ? inlineQueues(best, rowKey, groupOf, neighbours) : null;
   if (inline) consider(inline);
   // The outside systems may stand in a column to one side instead of a row at the foot.
   const sided: Row[] = best.map((r) =>
@@ -111,7 +131,9 @@ export function keepBest<T extends { score: number; side: boolean }>(
   if (!top || keep <= 0) return [];
   const other = sorted.find((k) => k.side !== top.side);
   const picked = keep > 1 && other ? [top, other] : [top];
-  for (const k of sorted) if (picked.length < keep && !picked.includes(k)) picked.push(k);
+  // One of each score: two orders that reach one drawing count once.
+  for (const k of sorted)
+    if (picked.length < keep && !picked.some((p) => p === k || p.score === k.score)) picked.push(k);
   return picked.sort((p, q) => q.score - p.score);
 }
 
@@ -169,4 +191,23 @@ function compositions(rows: readonly Row[]): Row[][] {
     out.push(merged);
   }
   return out;
+}
+
+// `ids` in the order of the services they join in `rows` (each at its mean place across its row, 0 to 1), so a band
+// between two rows of services crosses as few of their lines as it can. Ties keep their order.
+function byServices(
+  ids: readonly string[],
+  rows: readonly Row[],
+  neighbours: ReadonlyMap<string, readonly string[]>,
+): string[] {
+  const at = new Map<string, number>();
+  for (const r of rows) r.ids.forEach((id, i) => at.set(id, (i + 0.5) / r.ids.length));
+  const wish = (id: string) => {
+    const near = (neighbours.get(id) ?? []).filter((n) => at.has(n));
+    return near.length ? near.reduce((s, n) => s + at.get(n)!, 0) / near.length : 0.5;
+  };
+  return ids
+    .map((id, i) => ({ id, i, w: wish(id) }))
+    .sort((p, q) => p.w - q.w || p.i - q.i)
+    .map((x) => x.id);
 }

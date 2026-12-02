@@ -102,7 +102,7 @@ export function placer(
       ...rows.slice(rows.indexOf(widest) + 1),
       ...rows.slice(0, rows.indexOf(widest)).reverse(),
     ];
-    for (const r of order) {
+    const placeRow = (r: Row) => {
       const want = (id: string) => {
         const own = owners.get(id);
         if (roles.get(id) === 'store' && own?.length) {
@@ -135,7 +135,19 @@ export function placer(
         : r;
       packRow(row, (id) => wishes.get(id));
       r.ids.forEach((id) => done.add(id));
+    };
+    // A row of stores packed before its owners (above the widest row) is packed again beneath them as they stand.
+    const early = new Set<Row>();
+    for (const r of order) {
+      if (
+        r.ids.some((id) =>
+          (owners.get(id) ?? []).some((o) => roles.get(id) === 'store' && !done.has(o)),
+        )
+      )
+        early.add(r);
+      placeRow(r);
     }
+    for (const r of early) if (r.ids.every((id) => roles.get(id) === 'store')) placeRow(r);
 
     // Rows along the flow: each as deep as its deepest box, a frame's heading and border given room.
     // How deep a row's groups nest: each level a frame's heading above and border below to give room for.
@@ -204,11 +216,52 @@ export function placer(
     }
 
     // 4. Frames round each group's members, in the clustered layout's look (auto-layout-clusters.ts).
-    // Deepest first, so each group's frame closes round its nested groups' frames as well as its own members.
-    const depthOf = new Map<string, number>();
-    for (const g of groupOf.values()) g.split('/').forEach((c, i) => depthOf.set(c, i));
-    const framed_ = new Map<string, BoxedElement>();
-    const frames: BoxedElement[] = [...clusters]
+    const frames = framesRound(placed, groupOf, clusters, look);
+    const centres = new Map<string, Pt>(
+      [...placed.values()].map((b) => [b.id, { x: b.x + b.width / 2, y: b.y + b.height / 2 }]),
+    );
+    const arrows = lines.map((a) => reanchorArrow(a, centres, axis));
+    return bowReciprocalEdges([...frames, ...nodeOrder.map((id) => placed.get(id)!), ...arrows]);
+  };
+}
+
+function rowWidth(
+  r: Row,
+  boxes: ReadonlyMap<string, BoxedElement>,
+  crossLen: (b: BoxedElement) => number,
+  gap: (a: string, b: string) => number,
+): number {
+  return r.ids.reduce(
+    (s, id, i) => s + crossLen(boxes.get(id)!) + (i ? gap(r.ids[i - 1]!, id) : 0),
+    0,
+  );
+}
+
+// How many groups, outermost first, every one of `paths` shares.
+export function sharedDepth(paths: readonly (readonly string[])[]): number {
+  const first = paths[0] ?? [];
+  let n = 0;
+  while (n < first.length && paths.every((p) => p[n] === first[n])) n++;
+  return n;
+}
+
+/**
+ * Frames round each group's placed members (`placed` by id), deepest first so each closes round its nested groups'
+ * frames too; returned outermost first, so a nested frame draws over the frame it sits in.
+ */
+export function framesRound(
+  placed: ReadonlyMap<string, BoxedElement>,
+  groupOf: ReadonlyMap<string, string>,
+  clusters: readonly GraphCluster[],
+  look: GraphLook | undefined,
+): BoxedElement[] {
+  const pathOf = (id: string) => groupOf.get(id)?.split('/') ?? [];
+  // Deepest first, so each group's frame closes round its nested groups' frames as well as its own members.
+  const depthOf = new Map<string, number>();
+  for (const g of groupOf.values()) g.split('/').forEach((c, i) => depthOf.set(c, i));
+  const framed_ = new Map<string, BoxedElement>();
+  return (
+    [...clusters]
       .filter((c) => depthOf.has(c.id))
       .sort((p, q) => depthOf.get(q.id)! - depthOf.get(p.id)!)
       .map((c) => {
@@ -247,31 +300,6 @@ export function placer(
         return frame;
       })
       // Outermost first, so a nested frame draws over the frame it sits in.
-      .reverse();
-    const centres = new Map<string, Pt>(
-      [...placed.values()].map((b) => [b.id, { x: b.x + b.width / 2, y: b.y + b.height / 2 }]),
-    );
-    const arrows = lines.map((a) => reanchorArrow(a, centres, axis));
-    return bowReciprocalEdges([...frames, ...nodeOrder.map((id) => placed.get(id)!), ...arrows]);
-  };
-}
-
-function rowWidth(
-  r: Row,
-  boxes: ReadonlyMap<string, BoxedElement>,
-  crossLen: (b: BoxedElement) => number,
-  gap: (a: string, b: string) => number,
-): number {
-  return r.ids.reduce(
-    (s, id, i) => s + crossLen(boxes.get(id)!) + (i ? gap(r.ids[i - 1]!, id) : 0),
-    0,
+      .reverse()
   );
-}
-
-// How many groups, outermost first, every one of `paths` shares.
-export function sharedDepth(paths: readonly (readonly string[])[]): number {
-  const first = paths[0] ?? [];
-  let n = 0;
-  while (n < first.length && paths.every((p) => p[n] === first[n])) n++;
-  return n;
 }

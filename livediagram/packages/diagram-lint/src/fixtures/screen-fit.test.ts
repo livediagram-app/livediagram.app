@@ -1,7 +1,14 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildGraphTab, resolveGraphInput, type GraphInput } from '@livediagram/document';
+import {
+  buildGraphTab,
+  isBoxed,
+  layoutGraph,
+  resolveGraphInput,
+  type BoxedElement,
+  type GraphInput,
+} from '@livediagram/document';
 import { routeMeasures } from './route-measures';
 
 // docs/specs/015-api/mcp-server.md §4.7 "Long flows wrap to the screen" and "Systems sit in tiers": each fixture in
@@ -19,6 +26,8 @@ import { routeMeasures } from './route-measures';
 // and after groups fold whole, wide service rows wrap to two, the key takes a free spot and crossing elbows go round
 // (2026-12-02): grouped-pipeline 3015x528 at 44% to 1092x1283 at 61%, 1 crossing to 0; food-delivery-run 15 crossings
 // at 44% to 11 at 51%; ride-sharing-run 6 at 46% to 3 at 54%; login-run 3 to 0; onboarding-run 4 to 3 at 55%.
+// Then a group's tiers in rows of its own, queues in a band, outside systems beside their one user and the choice
+// weighed for legibility (2026-12-02): food-delivery 2 crossings at 63%, the rest as they were.
 
 const DIR = join(__dirname, 'screen-fit');
 const measure = (name: string) => {
@@ -35,6 +44,16 @@ const measure = (name: string) => {
     crossings: m.crossings,
   };
 };
+
+const laid = (name: string) => {
+  const input = JSON.parse(readFileSync(join(DIR, `${name}.json`), 'utf8')) as {
+    graph: GraphInput;
+  };
+  return layoutGraph(resolveGraphInput(input).graph!).filter(isBoxed);
+};
+const box = (els: readonly BoxedElement[], id: string) => els.find((e) => e.id === id)!;
+const bottom = (b: BoxedElement) => b.y + b.height;
+const midX = (b: BoxedElement) => b.x + b.width / 2;
 
 describe('screen fit', () => {
   it('has a fixture for every case below', () => {
@@ -88,12 +107,32 @@ describe('screen fit', () => {
   });
 
   it.each([
-    ['food-delivery', 4, 0.5],
+    ['food-delivery', 3, 0.6],
     ['ride-sharing', 10, 0.45],
   ] as const)('draws %s with at most %i crossings, opening at %d or more', (name, cap, least) => {
     const { zoom, crossings } = measure(name);
     expect(crossings).toBeLessThanOrEqual(cap);
     expect(zoom).toBeGreaterThanOrEqual(least);
+  });
+
+  it('stands a VPC as a block, its public subnet over its private one', () => {
+    const els = laid('aws-run');
+    expect(bottom(box(els, 'pub'))).toBeLessThan(box(els, 'priv').y);
+  });
+
+  it('draws a flat system with each database under its service and the topics in a band between services', () => {
+    const els = laid('food-delivery-flat');
+    for (const s of ['user', 'rest', 'menu', 'order', 'pay', 'disp', 'loc', 'notif']) {
+      expect(midX(box(els, `${s}db`))).toBeCloseTo(midX(box(els, s)));
+      expect(box(els, `${s}db`).y).toBeGreaterThan(bottom(box(els, s)));
+    }
+    const services = ['user', 'rest', 'menu', 'order', 'pay', 'disp', 'loc', 'notif'].map(
+      (s) => box(els, s).y,
+    );
+    for (const t of ['t_order', 't_pay', 't_rest', 't_disp', 't_loc']) {
+      expect(box(els, t).y).toBeGreaterThan(Math.min(...services));
+      expect(box(els, t).y).toBeLessThan(Math.max(...services));
+    }
   });
 
   it('stacks a chain of groups into rows, each group whole, opening at 60% or more', () => {
@@ -111,10 +150,10 @@ describe('screen fit', () => {
     // The groups Inputs, Matching Service and Outputs stacked into rows, the long Matching chain folded inside its
     // frame: 34% to 61%.
     ['matching-run', 4, 0.6],
-    // Guards only, short of their targets (2026-12-02): a nested VPC still opens as a column in tiers (57%), and a
-    // flat food delivery as one tall flow column (37%).
-    ['aws-run', 1, 0.55],
-    ['food-delivery-flat', 2, 0.35],
+    // A nested VPC as a block, its public subnet over its private one: 57% to 72%. A flat food delivery (no groups,
+    // shapes alone) in tiers, its topics a band between two rows of services: 1 crossing at 47% to 2 at 61%.
+    ['aws-run', 1, 0.7],
+    ['food-delivery-flat', 6, 0.55],
   ] as const)(
     'draws the real run %s with at most %i crossings, opening at %d or more',
     (name, cap, least) => {

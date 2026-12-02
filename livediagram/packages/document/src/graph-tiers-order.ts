@@ -21,7 +21,12 @@ export type TierContext = {
 };
 
 /** Orders `rows` in place, and splits a services row past `rowMax` (ROW_MAX) into several. */
-export function orderTiers(rows: Row[], ctx: TierContext, rowMax = ROW_MAX): void {
+export function orderTiers(
+  rows: Row[],
+  ctx: TierContext,
+  rowMax = ROW_MAX,
+  entries?: ReadonlySet<string>,
+): void {
   const { edges, groupOf, roles, owners } = ctx;
   const neighbours = new Map<string, string[]>();
   for (const r of rows) for (const id of r.ids) neighbours.set(id, []);
@@ -98,7 +103,7 @@ export function orderTiers(rows: Row[], ctx: TierContext, rowMax = ROW_MAX): voi
   for (let s = 0; s < SWEEPS; s++) sweep();
   // A services row past ROW_MAX opens a second (with its own stores beneath) once ordered, then settles once more.
   const count = rows.length;
-  splitWideRows(rows, ctx.rowKey, owners, rowMax, groupOf);
+  splitWideRows(rows, ctx.rowKey, owners, rowMax, groupOf, entries);
   if (rows.length !== count) {
     reindex();
     sweep();
@@ -138,20 +143,27 @@ export function flowOrder(
 
 // A services row longer than `rowMax` splits into rows of at most that many, in their order, each followed by a row of
 // the stores its services own (a store whose owner is in no services row goes with the last). Services in a group
-// stay together in its frame: their rows stand one after another and the stores row follows them all. Split in place.
+// stay together in its frame: their rows stand one after another and the stores row follows them all. Given `entries`
+// (the services the rows above call), ungrouped services split instead into those called from above, then the rest,
+// which hear of the work from them. Split in place.
 export function splitWideRows(
   rows: Row[],
   rowKey: ReadonlyMap<string, string>,
   owners: ReadonlyMap<string, string[]>,
   rowMax = ROW_MAX,
   groupOf: ReadonlyMap<string, string> = new Map(),
+  entries?: ReadonlySet<string>,
 ): void {
   const at = rows.findIndex((r) => rowKey.get(r.ids[0]!) === 'service');
   if (at === -1 || rows[at]!.ids.length <= rowMax) return;
   const services = rows[at]!.ids;
   const parts = Math.ceil(services.length / rowMax);
   const size = Math.ceil(services.length / parts);
-  const chunks = Array.from({ length: parts }, (_, i) => services.slice(i * size, (i + 1) * size));
+  const called = entries ? services.filter((id) => entries.has(id)) : [];
+  const chunks =
+    entries && !services.some((id) => groupOf.has(id))
+      ? [called, services.filter((id) => !entries.has(id))].filter((c) => c.length > 0)
+      : Array.from({ length: parts }, (_, i) => services.slice(i * size, (i + 1) * size));
   const next = rows[at + 1];
   const storeRow = next && rowKey.get(next.ids[0]!) === 'service:store' ? next : null;
   const chunkOf = new Map(chunks.flatMap((c, i) => c.map((id) => [id, i] as const)));
@@ -168,4 +180,40 @@ export function splitWideRows(
         return [{ ids: chunk }, ...(stores.length ? [{ ids: stores }] : [])];
       });
   rows.splice(at, storeRow ? 2 : 1, ...replaced);
+}
+
+/**
+ * `rows` with each node that `stands` beside its one neighbour moved into that neighbour's row, just after it: an
+ * outside system its single user calls, a store a gateway alone uses. Neither is in a group.
+ * Null when none moves.
+ */
+export function besideUsers(
+  rows: readonly Row[],
+  neighbours: ReadonlyMap<string, readonly string[]>,
+  groupOf: ReadonlyMap<string, string>,
+  stands: (id: string) => boolean,
+): Row[] | null {
+  const out = rows.map((r) => ({ ...r, ids: [...r.ids] }));
+  let moved = false;
+  for (const r of rows)
+    for (const id of r.ids) {
+      const near = neighbours.get(id) ?? [];
+      const user = near[0];
+      // (Ungrouped users only: beside a framed one it would stand past the frame's end, far from its user.)
+      if (
+        !stands(id) ||
+        groupOf.has(id) ||
+        new Set(near).size !== 1 ||
+        user === undefined ||
+        groupOf.has(user)
+      )
+        continue;
+      const to = out.find((o) => o.ids.includes(user));
+      const from = out.find((o) => o.ids.includes(id))!;
+      if (!to || to === from || to.side) continue;
+      from.ids.splice(from.ids.indexOf(id), 1);
+      to.ids.splice(to.ids.indexOf(user) + 1, 0, id);
+      moved = true;
+    }
+  return moved ? out.filter((r) => r.ids.length > 0) : null;
 }
