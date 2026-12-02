@@ -583,15 +583,31 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
     content: null,
     group: 0,
   },
-  {
-    id: 'model-objects',
-    label: 'Objects',
-    description: 'Boxes, trays, bins and more, ready to print or to start from',
-    icon: glyph(<path d="M4 9 12 5l8 4v8l-8 4-8-4ZM4 9l8 4 8-4M12 13v8M8 7l8 4" />),
-    tiles: OBJECTS,
+  // After a spacer (a band of its own), the ready-made things, a category each.
+  ...(
+    [
+      [
+        'Storage',
+        'Boxes, trays, bins and drawers, ready to print',
+        'M4 9 12 5l8 4v8l-8 4-8-4ZM4 9l8 4 8-4M12 13v8',
+      ],
+      [
+        'Making',
+        'Enclosures, pegboards and grommets for projects',
+        'M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4Z',
+      ],
+      ['Home', 'Pots and dishes for round the house', 'M4 11 12 4l8 7M6 9.5V20h12V9.5'],
+    ] as const
+  ).map(([label, description, d]) => ({
+    id: `model-${label.toLowerCase()}`,
+    label,
+    description,
+    icon: glyph(<path d={d} />),
+    // Their own category now, so no subheading inside it.
+    tiles: OBJECTS.filter((t) => t.section === label).map(({ section: _, ...t }) => t),
     content: null,
-    group: 0,
-  },
+    group: 1,
+  })),
 ];
 
 /** Every tile by id, for a drop on the plate. */

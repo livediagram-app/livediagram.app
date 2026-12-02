@@ -8,6 +8,10 @@ import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { loadModelTools } from '@/lib/editor-deferred-code';
 
 const ModelTools = dynamic(loadModelTools, { ssr: false });
+const ModelSearchPanel = dynamic(
+  () => import('@/components/model/ModelSearchPanel').then((m) => m.ModelSearchPanel),
+  { ssr: false },
+);
 
 export function useModelStripTools({
   model,
@@ -24,6 +28,10 @@ export function useModelStripTools({
         node: <ModelTools model={model} inspect={!model.canEdit} />,
         inPlaceOfCategories: true,
         id: 'model-tools',
+        // Search finds 3D parts alone, and the board's Library is not offered.
+        search: (close: () => void) => <ModelSearchPanel model={model} close={close} />,
+        library: false as const,
+        searchLabel: 'Search 3D Parts',
       }
     : null;
 }

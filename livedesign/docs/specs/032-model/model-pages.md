@@ -186,14 +186,18 @@ to add, and Export stays in its card. For someone who may edit it:
     - Hanging: **Keyring Loop**, **Hanging Loop**, **Wall Hook** and **Hanger Tab** (a tab with a 5 mm hole).
     - Joining: **Peg** (5 mm), **Socket** (takes the peg) and **Hinge Knuckle** (a lying tube for a 3 mm pin).
     - Mounting: **Standoff** (8 mm), **Tall Standoff** (15 mm), **Screw Tab** (M3), **L Bracket** and **Foot**.
-  - **Objects**, ready-made things to print as they are or start from, each one group in one colour (its holes
-    striped), boxes hollow by their **Wall** (2 mm):
-    - Storage: **Open Box** (60 x 40 x 30 mm), **Lidded Box** (the box, and beside it a lid whose lip drops in with
+  - After a spacer, the ready-made things to print as they are or start from, a category each, each one group in one
+    colour (its holes striped), boxes hollow by their **Wall** (2 mm):
+    - **Storage**: **Open Box** (60 x 40 x 30 mm), **Lidded Box** (the box, and beside it a lid whose lip drops in with
       0.2 mm to spare), **Divided Tray** (80 x 60 mm, four compartments), **Parts Bin** (a low front to reach in) and
       **Drawer** (80 x 100 mm, a pull on its front).
-    - Making: **Project Box** (an enclosure with four posts for M2.5 screws and a cable slot), **Pegboard Panel**
+    - **Making**: **Project Box** (an enclosure with four posts for M2.5 screws and a cable slot), **Pegboard Panel**
       (100 mm square, 5 mm holes 20 mm apart) and **Cable Grommet** (30 mm, with a flange).
-    - Home: **Plant Pot** (70 mm, a drain hole) and **Soap Dish** (100 x 70 mm, slots to drain).
+    - **Home**: **Plant Pot** (70 mm, a drain hole) and **Soap Dish** (100 x 70 mm, slots to drain).
+- **Search** (S), at the strip's end, finds 3D parts alone: every tile above by its name, its description and its
+  category, as cards; before anything is typed it lists them all, by category. A tile from it adds its part as the
+  flyout's do, and closes it. The board's element types, which a model never takes, are not offered.
+- **No Library**: the Library's button (images and saved elements for the board) is not on the strip of a model tab.
 
 **Import** (a model or a drawing from the person's files, "Importing a file" below) and **Export** (the 3D Print
 export, "Exports" below) stand in a card of their own in the top-right corner's row, left of Share and the account
