@@ -9,27 +9,27 @@ it follows.
 
 ## Domain and naming
 
-| Spec term   | Identifier                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------ |
+| Spec term   | Identifier                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------ |
 | Model AI    | `ModelAi*` (types, components), `model-ai` (files, route, log fingerprint), `ModelAi` (telemetry type) |
-| instruction | `instruction`                                                                              |
-| change      | `ModelAiChange` `{ parts, plate?, surface? }`                                              |
-| turn        | `AiTurnView` (`@liveworkspace/ask/ai-turns`), `ModelAiTurn` (an earlier turn as sent)      |
-| role        | `ModelAiRole`: `edit`, `participate`, `view`                                               |
+| instruction | `instruction`                                                                                          |
+| change      | `ModelAiChange` `{ parts, plate?, surface? }`                                                          |
+| turn        | `AiTurnView` (`@liveworkspace/ask/ai-turns`), `ModelAiTurn` (an earlier turn as sent)                  |
+| role        | `ModelAiRole`: `edit`, `participate`, `view`                                                           |
 
 ## Constants (`@livedesign/api-schema` model-ai.ts)
 
-| Name                          | Value   | Provenance                                                                     |
-| ----------------------------- | ------- | ------------------------------------------------------------------------------ |
-| `MODEL_AI_INSTRUCTION_MAX`    | 1000    | Ask's question cap (`ASK_MAX_QUESTION_CHARS`), as Plan AI's                    |
-| `MODEL_AI_MODEL_MAX`          | 40000   | characters of the model's JSON: about 12,000 tokens in, under every model's window |
-| `MODEL_AI_TURNS_MAX`          | 4       | Plan AI's                                                                      |
-| `MODEL_AI_TURN_REPLY_MAX`     | 1000    | Plan AI's                                                                      |
-| `MODEL_AI_REPLY_MAX`          | 2000    | Plan AI's                                                                      |
-| `MODEL_AI_BODY_MAX`           | 65536   | 64 KiB: the model's 40,000 plus turns and fields, as Plan AI's                 |
-| `MODEL_AI_LINES_MAX`          | 12      | the Changes box's lines before "and n more changes"                            |
-| `MODEL_AI_MAX_TOKENS`         | 8000    | on a key: a whole parts list of about 100 parts                                |
-| `MODEL_AI_BUILT_IN_TIMEOUT_MS`| 20000   | Plan AI's built-in wait; a key's is `AUTOMATION_KEYED_TIMEOUT_MS` (60,000)     |
+| Name                           | Value | Provenance                                                                         |
+| ------------------------------ | ----- | ---------------------------------------------------------------------------------- |
+| `MODEL_AI_INSTRUCTION_MAX`     | 1000  | Ask's question cap (`ASK_MAX_QUESTION_CHARS`), as Plan AI's                        |
+| `MODEL_AI_MODEL_MAX`           | 40000 | characters of the model's JSON: about 12,000 tokens in, under every model's window |
+| `MODEL_AI_TURNS_MAX`           | 4     | Plan AI's                                                                          |
+| `MODEL_AI_TURN_REPLY_MAX`      | 1000  | Plan AI's                                                                          |
+| `MODEL_AI_REPLY_MAX`           | 2000  | Plan AI's                                                                          |
+| `MODEL_AI_BODY_MAX`            | 65536 | 64 KiB: the model's 40,000 plus turns and fields, as Plan AI's                     |
+| `MODEL_AI_LINES_MAX`           | 12    | the Changes box's lines before "and n more changes"                                |
+| `MODEL_AI_MAX_TOKENS`          | 8000  | on a key: a whole parts list of about 100 parts                                    |
+| `MODEL_AI_BUILT_IN_TIMEOUT_MS` | 20000 | Plan AI's built-in wait; a key's is `AUTOMATION_KEYED_TIMEOUT_MS` (60,000)         |
 
 Built-in AI's own cap (`BUILT_IN_MAX_TOKENS`, 2,000) holds over `MODEL_AI_MAX_TOKENS` there.
 
@@ -58,7 +58,7 @@ Built-in AI's own cap (`BUILT_IN_MAX_TOKENS`, 2,000) holds over `MODEL_AI_MAX_TO
 - `modelAiRequest(ask, previous?)`: a `ModelRequest`: the system message (the data rule, what a model is, each shape
   and its settings, the reply's schema with an example, compact parts, the role's rule: a role that may not change it
   answers `"model": null`), and one user message `JSON.stringify({ plate: { id, name, width, depth }, surface, parts,
-  plates, surfaces, canChange, turns?, instruction, previous? })`, `previous` the reader's words when it is the second
+plates, surfaces, canChange, turns?, instruction, previous? })`, `previous` the reader's words when it is the second
   ask. `maxTokens` `MODEL_AI_MAX_TOKENS`, effort `low`.
 - `readModelAi(text, ask)`: `{ answer: { reply, change, dropped } }` or `{ refused: message }`:
   1. The reply's JSON object (`readAiReply` of `@liveworkspace/automations`, the reply cut to 64,000 characters
@@ -88,7 +88,7 @@ Built-in AI's own cap (`BUILT_IN_MAX_TOKENS`, 2,000) holds over `MODEL_AI_MAX_TO
    `DESIGN_ROOM`, `askCreditsOf` for livedesign.app), built-in chosen by `ai: 'built-in'`.
 6. Up to two asks (`ai.ask(request, { timeoutMs })`, `UI·Ran·ModelAi` each), the second with the reader's words.
 7. On an answer, `ai.charge(AI_CREDIT_COSTS.ask)`; then `200` `ModelAiResponse`. A reply that never read `422
-   model_ai_unreadable`.
+model_ai_unreadable`.
 
 `openAiDraft`'s `ask` takes an optional `timeoutMs`, joined with the request's own signal (`AbortSignal.any`), so a
 slow model is given up as Plan AI's is. The route logs `[model-ai] asked` with `answer`, `role`, `parts` (sent),

@@ -11,12 +11,12 @@ footer's Ask AI (Tools) answers about the whole design; Model AI works on the on
 
 ## Domain language
 
-| Term            | Means                                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Model AI**    | This feature: the Ask AI button on a model tab and its panel                                                |
-| **instruction** | What the person types: a question, or something to build or change, in their own words                      |
+| Term            | Means                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Model AI**    | This feature: the Ask AI button on a model tab and its panel                                                 |
+| **instruction** | What the person types: a question, or something to build or change, in their own words                       |
 | **change**      | What the AI asks to make: the model's whole parts list, and its plate or surface, as `change_pages`' `model` |
-| **turn**        | One instruction and what came back: the AI's words, and what its change did (or why it could not be made)   |
+| **turn**        | One instruction and what came back: the AI's words, and what its change did (or why it could not be made)    |
 
 ## The button
 
@@ -57,6 +57,7 @@ this model". Escape or a press outside closes it. Under the header:
   (the turn is one undo step), and the box then reads **Undone** with its lines struck through. Undo is offered only
   on the newest turn: an older turn's change comes back through the editor's own Undo (Cmd/Ctrl+Z takes the newest
   turn's back too).
+
 - **The box**: the shared Ask box (`AskComposer`) with its AI pill (`AnswerWith`), "Ask or tell AI about this model"
   ("Ask about this model" for someone who may not change it), Enter to send, Stop while a turn runs. **New Chat**
   clears the thread.

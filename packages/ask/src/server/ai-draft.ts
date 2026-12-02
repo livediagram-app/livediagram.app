@@ -51,8 +51,12 @@ export type AiDraftRefuse<C extends string = string> = (
 export type AiDraft = {
   /** Which AI asks: `built-in`, or the key's provider. */
   provider: string;
-  /** One model call: its text and the model that wrote it, or the refusal to answer (a key's failure, said as one). */
-  ask(request: ModelRequest): Promise<{ text: string; model: string } | { refused: Response }>;
+  /** One model call: its text and the model that wrote it, or the refusal to answer (a key's failure, said as one).
+   *  `timeoutMs` gives it up after that long, as a failure, besides the request's own end. */
+  ask(
+    request: ModelRequest,
+    opts?: { timeoutMs?: number },
+  ): Promise<{ text: string; model: string } | { refused: Response }>;
   /** The operation's credit (Pro on, built-in AI only), now its answer is in hand: null to answer it, else the
    *  refusal to answer instead. */
   charge(cost: number): Promise<Response | null>;
@@ -102,9 +106,12 @@ export async function openAiDraft<C extends string>(
   const builtIn = keyed === null;
   return {
     provider: caller.provider,
-    async ask(request) {
+    async ask(request, askOpts) {
+      const signal = askOpts?.timeoutMs
+        ? AbortSignal.any([door.request.signal, AbortSignal.timeout(askOpts.timeoutMs)])
+        : door.request.signal;
       try {
-        const reply = await callModel({ ...caller, request, signal: door.request.signal });
+        const reply = await callModel({ ...caller, request, signal });
         return { text: reply.text, model: reply.model };
       } catch (error) {
         // The kind and its fixed words; never the upstream's own message, the request or the key.
