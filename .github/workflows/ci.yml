@@ -40,11 +40,13 @@ jobs:
       editors: ${{ steps.plan.outputs.editors }}
       any: ${{ steps.plan.outputs.any }}
     steps:
-      # The whole history, so turbo can diff against the base commit.
+      # The whole history, so turbo can diff against the base commit, without the old file contents
+      # (docs/ci.md "Only what changed"): a full fetch of every branch outran the job's 5 minutes.
       - name: Check out
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6

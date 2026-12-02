@@ -36,10 +36,12 @@ jobs:
       playwright-image: ${{ steps.playwright.outputs.image }}
       sites: ${{ steps.plan.outputs.sites }}
     steps:
+      # The whole history without the old file contents (docs/ci.md "Only what changed").
       - name: Check out
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
