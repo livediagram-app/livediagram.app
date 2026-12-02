@@ -71,6 +71,7 @@ export function DashboardEmbedCard({
         hostName="liveplanner"
         canChoose={canEdit}
         controlsAt="inside"
+        chooseBy="button"
       />
       {empty && canEdit ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">

@@ -76,6 +76,12 @@ describe('a live embed', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
+  it('names no gesture where the host shows its own Choose a File', () => {
+    view({ liveItem: undefined, livePoster: undefined, chooseBy: 'button' });
+    expect(screen.getByText('Choose a file to show here')).toBeTruthy();
+    expect(screen.queryByText('Double-click to choose a file')).toBeNull();
+  });
+
   it('shows a Community copy’s snapshot alone: no name of another file, no way to open it', () => {
     const { container } = view({ liveItem: undefined });
     expect(container.querySelector('img')?.getAttribute('src')).toBe(POSTER);

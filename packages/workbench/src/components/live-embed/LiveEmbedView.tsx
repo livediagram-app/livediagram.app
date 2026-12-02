@@ -57,6 +57,9 @@ export type LiveEmbedViewProps = {
   // Where Use the file and Open sit: above the element's top left (a canvas, the default), or inside its bottom right
   // (a Dashboard slot, which clips what is outside it and holds its own grip and cog at its top; Work Tracker 1375).
   controlsAt?: 'above' | 'inside';
+  // How an Editor chooses a file for an empty one: a double-click (a canvas), or the host's own button under it (a
+  // Dashboard slot's Choose a File), which the empty face then names no gesture beside.
+  chooseBy?: 'double-click' | 'button';
 };
 
 // Clicks on a control are the control's, never the canvas's select-and-drag.
@@ -81,6 +84,7 @@ export function LiveEmbedView({
   canChoose,
   className = '',
   controlsAt = 'above',
+  chooseBy = 'double-click',
 }: LiveEmbedViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -214,7 +218,7 @@ export function LiveEmbedView({
             livePoster ? null : (
               <Centre>
                 <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                  {words.emptyTitle(canChoose)}
+                  {words.emptyTitle(canChoose, chooseBy)}
                 </span>
                 <span className="text-[10px] leading-snug text-slate-500 dark:text-slate-400">
                   {words.emptyLine}
