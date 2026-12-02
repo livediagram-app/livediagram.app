@@ -20,6 +20,7 @@ import { labelFontPx } from '@liveworkspace/model-core/label-font';
 import { drawsStandardLabel, labelRoom } from './svg-render-describe';
 import { fitC4CardBody } from './c4-look';
 import { boundaryEventsOf, boundaryReserve, seatOnEdge } from './bpmn-boundary';
+import { spanIndex } from './span-index';
 import type { BoxedElement, Element } from './index';
 
 // The estimate (0.55 em a character) runs a little narrow of a real face's capitals and bold: a word is given this
@@ -184,10 +185,53 @@ const DOWN: Axis = { pos: 'y', size: 'height', level: overlapsX };
 type Box = BoxedElement & Element;
 const isBox = (e: Element): e is Box => 'width' in e && 'x' in e;
 
+type Relations = {
+  members: ReadonlyMap<string, readonly Box[]>;
+  before: ReadonlyMap<string, readonly Box[]>;
+  byArea: readonly Box[];
+};
+// Per sorted list (one per axis in a widenToLabels call, made once there), so the passes that relax it again reuse them.
+const relationsMemo = new WeakMap<readonly Box[], Relations>();
+
+/** What each box holds, and what stands before it level with it (what may push it), read from the boxes as first
+ *  given: neither changes as boxes move, so no round scans every pair again (spanIndex). */
+function relationsOf(sorted: readonly Box[], axis: Axis): Relations {
+  const known = relationsMemo.get(sorted);
+  if (known) return known;
+  const { pos, size } = axis;
+  const end = (b: Box) => b[pos] + b[size];
+  const other = axis === ACROSS ? DOWN : ACROSS;
+  const along = spanIndex(sorted, (b) => b[pos], end);
+  const across = spanIndex(
+    sorted,
+    (b) => b[other.pos],
+    (b) => b[other.pos] + b[other.size],
+  );
+  const members = new Map<string, Box[]>();
+  const before = new Map<string, Box[]>();
+  for (const b of sorted) {
+    members.set(
+      b.id,
+      along(b[pos], end(b)).filter((m) => m.id !== b.id && holds(b, m)),
+    );
+    before.set(
+      b.id,
+      across(b[other.pos], b[other.pos] + b[other.size]).filter(
+        (g) => g.id !== b.id && b[pos] >= end(g) - 0.5 && axis.level(b, g),
+      ),
+    );
+  }
+  const byArea = [...sorted].sort((a, b) => a.width * a.height - b.width * b.height);
+  const out = { members, before, byArea };
+  relationsMemo.set(sorted, out);
+  return out;
+}
+
 /** Settles the room along one axis once boxes have grown: what stood past a box, level with it, keeps the gap it had to
  *  the box's far edge, and a container keeps the margin it had past what it holds, read from the boxes as first given.
  *  Each box answers to the furthest that pushes it, so a row of boxes grown alike moves what is past them once. Only
- *  boxes already moved or grown push, so a settled layout costs a scan. */
+ *  boxes already moved or grown push. What a box holds and what may push it are found once, by spans (spanIndex), so
+ *  a round reads each box's neighbours, not every pair. */
 function relax(
   now: Map<string, Box>,
   original: ReadonlyMap<string, Box>,
@@ -203,32 +247,28 @@ function relax(
   };
   const set = (id: string, patch: Partial<Box>) =>
     now.set(id, { ...now.get(id)!, ...patch } as Box);
+  const { members, before, byArea } = relationsOf(sorted, axis);
   for (let round = 0; round < 4; round++) {
     let changed = false;
     // Never empty: relax runs only once a box has grown, and again only after a round changed one.
-    const pushers = sorted.filter((b) => moved(b.id));
+    const pushers = new Set(sorted.filter((b) => moved(b.id)).map((b) => b.id));
     for (const o of sorted) {
       let need = now.get(o.id)![pos];
-      for (const g of pushers) {
-        // Past g's far edge, so neither holds the other.
-        if (g.id === o.id || o[pos] < end(g) - 0.5 || !axis.level(o, g)) continue;
-        need = Math.max(need, end(now.get(g.id)!) + o[pos] - end(g));
-      }
+      for (const g of before.get(o.id)!)
+        if (pushers.has(g.id)) need = Math.max(need, end(now.get(g.id)!) + o[pos] - end(g));
       const by = need - now.get(o.id)![pos];
       if (by <= 0.5) continue;
       changed = true;
       // What it holds moves with it.
-      for (const m of sorted)
-        if (m.id === o.id || holds(o, m)) set(m.id, { [pos]: now.get(m.id)![pos] + by });
-      if (!pushers.includes(o)) pushers.push(o);
+      for (const m of [o, ...members.get(o.id)!]) set(m.id, { [pos]: now.get(m.id)![pos] + by });
+      pushers.add(o.id);
     }
     // A container keeps its margin past what it holds; innermost first, so a grown member grows its parents in turn.
-    for (const c of [...sorted].sort((a, b) => a.width * a.height - b.width * b.height)) {
+    for (const c of byArea) {
       const cur = now.get(c.id)!;
       let far = end(cur);
-      for (const m of sorted)
-        if (m.id !== c.id && holds(c, m) && moved(m.id))
-          far = Math.max(far, end(now.get(m.id)!) + end(c) - end(m));
+      for (const m of members.get(c.id)!)
+        if (moved(m.id)) far = Math.max(far, end(now.get(m.id)!) + end(c) - end(m));
       if (far > end(cur) + 0.5) {
         set(c.id, { [size]: far - cur[pos] });
         changed = true;
@@ -243,7 +283,7 @@ function relax(
  * one too short for its wrapped lines grows down. What stood past its far edge, level with it, moves on so it keeps the
  * gap it had, carrying what it holds, and a container holding it grows to keep its own margin. Pinned arrows follow
  * their ends. Elements in `kept` (the tab already had them, as a person left them) are never resized, only moved
- * aside. O(rounds × boxes × moved boxes).
+ * aside. O(rounds × boxes × neighbours).
  */
 export function widenToLabels(
   elements: readonly Element[],

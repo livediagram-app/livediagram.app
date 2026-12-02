@@ -61,7 +61,7 @@ describe('graphLint', () => {
     const turning = JSON.stringify({
       direction: 'down',
       nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
-      edges: '0>1 1>2 4>0 0>6 0>2 0>6 6>3 2>6 2>4 1>2 0>5 3>6 2>1'.split(' ').map((pair) => {
+      edges: '0>1 1>2 2>1 6>3 2>4 5>6 5>3 3>1 2>6 1>6 3>5 6>2'.split(' ').map((pair) => {
         const [from, to] = pair.split('>');
         return { from: `n${from}`, to: `n${to}` };
       }),
@@ -69,6 +69,18 @@ describe('graphLint', () => {
     const [note, summary] = graphLint(turning, 't.json', undefined, () => {}).text.split('\n');
     expect(note).toMatch(
       /^Note: drawn right, not down as asked: down crossed \d+ lines, right crosses \d+\.$/,
+    );
+    expect(summary).toMatch(/^\d+ crossings? · /);
+  });
+
+  it('heads the lint with a note when the graph is too dense to read at its opening zoom', () => {
+    const dense = JSON.stringify({
+      nodes: Array.from({ length: 24 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
+      edges: Array.from({ length: 24 }, (_, i) => ({ from: `n${i}`, to: `n${(i * 3 + 1) % 24}` })),
+    });
+    const [note, summary] = graphLint(dense, 't.json', undefined, () => {}).text.split('\n');
+    expect(note).toMatch(
+      /^Note: opens at \d+% with 24 boxes\. .*an overview tab of its main parts/,
     );
     expect(summary).toMatch(/^\d+ crossings? · /);
   });

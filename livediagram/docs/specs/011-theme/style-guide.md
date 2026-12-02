@@ -35,7 +35,9 @@ agent leaves to the server).
 The rules it teaches: keep the tones together (formal with formal); system, data and business diagrams take the
 Professional finish and a neutral or technical theme; workshops, brainstorms and informal plans take Marker or Sketch
 with a handwritten face and a friendly theme; a multi-colour theme (Rainbow, Pastel, Tropical, Sparkle) suits a mind
-map, whose branches each take a hue.
+map, whose branches each take a hue. A dense system (one that opens under 45%, with 20 or more boxes or lines crossing) is split, not
+crammed: an overview tab with each group as one box, each box linked to a tab of its own detail (an element's `link`
+`{"kind": "tab", "tabId": …}`), as the MCP's note on such a tab suggests.
 
 ## The look an agent leaves out
 

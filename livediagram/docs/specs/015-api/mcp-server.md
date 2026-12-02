@@ -262,6 +262,14 @@ answer's `notes` say what changed (`Tab "Flow": untangled, drawn with curved lin
 and a crossing or doubled-line warning still standing names the exact call to make next: the lint's own fix as
 `update_document` edits (`Tab "Flow": 9 crossings left. Next: update_document {"documentId":…,"tabId":…,"mode":"edits","edits":"set a line=curved"}.`),
 or `tidy: true` when variants are left untried. A fix the lint gives in words is passed on as advice.
+**A dense overview says to split it.** A graph tab that opens under 45% (the editor's opening fit) with 4 or more
+crossing lines, or with 20 or more nodes, gets a note saying so and what the editor offers instead: an overview tab with
+each group (or each main part) as one box, each box linked to a detail tab of its own (`Tab "Overview": opens at 41%
+with 8 crossing lines. A system this dense reads better split: an overview tab of its groups as single boxes, each
+linked to a tab of its own detail with update_document ops [{"op":"update","elementId":"<box>","element":{"link":{"kind":"tab","tabId":"<tab>"}}}].`).
+The bar is the real runs': the ride-sharing overview (27 nodes, 41%, 8 crossings) and the C4 containers (20 nodes, 41%,
+4 crossings) say it; every other screen-fit fixture opens at 46% or more and says nothing. Said by `create_document` and
+`add_tab` for each graph tab they lay out, by a graph `replace` (`notes`) and by `graph lint` (graph-overview-hint.ts).
 
 ### 4.3a `add_tab`
 
@@ -576,7 +584,18 @@ added elements; a circle the tab had keeps its look.
 **An actor's name sits under its figure.** A node shaped `actor` writes its name in the band under the stick
 figure's feet (`textAlignY: bottom`, as the palette's actor), and a line leaving it downward starts below the name,
 not at the feet through it ([Canvas](../008-canvas/canvas-and-palette.md) "User"). Centred, "Users" was written
-across the figure's arms; the lint's `label-collision` names an actor whose name is not at the bottom.
+across the figure's arms; the lint's `label-collision` names an actor whose name is not at the bottom. A name that
+wraps in its box gets every line's room, the figure shrinking and rising over them (`actorNameRoom`): run 17's
+"Customer, Courier & Restaurant Apps" wrapped to two lines and the figure's legs ran through the first.
+
+**Events keep small.** A `circle` node whose name would grow it past the circle's floor (96), and a `final-state`
+node with a name, stays event-sized (40) and its name becomes a text element under it, centred, as BPMN writes an
+event's name ([BPMN](../009-elements/bpmn.md) "Names"); where a line runs through the name and none runs over the
+circle, the name goes over it instead (graph-captions.ts). The layout keeps room for the name on both sides, the circle
+in the middle, so lines into it stay straight. A short name that fits the floor stays inside; a node with an icon
+keeps its size; mindmap and cycle centres are not touched. Run b07's start event "Loss occurs" and timer "14-day
+response SLA timer" grew past 100 px to hold their names and dwarfed their lane, and "Claim closed" sat across the
+final state's ring.
 
 **Boxes fit their labels.** Each node is sized from its label (estimated text
 width and line count, within a sane range) and **keeps that size** through the
@@ -642,6 +661,10 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   crossings are reduced, a side step travels with the decision that sends it out (and its own side steps with it),
   ordered by the lines of all of them: reduced apart, a step a side step leads to was ordered against where the side
   step had been, and its line crossed the rank to reach it (run 02's "Attempts reached 5?" looping over the top).
+- **Two lines between one pair split sides.** Where a step has two or more lines to the same next step (a
+  decision's "Yes" and "No: add them first" both onward), the first keeps the point and each other leaves by a free
+  side across the flow and enters the next step by that same side: drawn on the point they ran side by side, doubled
+  (run 12).
 - **Loops go round the outside.** An edge back to an earlier rank (a retry, a loop) leaves its source by the side
   away from the spine, runs outside every box between, and enters its target from that side: an elbow that never
   crosses the spine. Several loops take separate tracks. On a drawing of up to 120 boxes a loop or a detour is first
@@ -763,8 +786,11 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   kept only when it crosses fewer lines than the flow as placed, and then only if it scores best as any candidate
   does; it is not drawn at all when the flow as placed crosses nothing.
 - **Long flows wrap to the screen.** A flow whose main path runs long (a chain or pipeline of many
-  steps) folds into rows (across) or columns (down) that read in order, when folding fits the screen at least 15%
-  larger: up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
+  steps) folds into rows (across) or columns (down) that read in order, when folding fits the screen at least 8%
+  larger (run 12's decision chain of six diamonds, one column at 43%, two at 49%; a flow across folds into rows the
+  same way, but b16's ride lifecycle, one row at 35% with 1 crossing, stays whole: Cancelled takes lines from six
+  states, so every break cuts them and the best fold crosses 6 at 52%; placing such a sink outside the folds, by its
+  inputs, crossed 10 or more, so it is not done): up to five folds, the breaks balanced and put where the fewest lines cross them, each line crossing beyond
   the first costing the fold 15%. The step that ends one fold turns into the next by a clear return: out of its far
   side, along the gap between the folds and into the next fold's first step, never through a box. A flow with groups
   folds only between groups, each group whole (its frame and members one piece): a chain of groups, each feeding the
