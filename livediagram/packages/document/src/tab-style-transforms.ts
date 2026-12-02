@@ -13,6 +13,12 @@ import { isBoxed, type Element } from './element-union';
 import { isTabThemeId } from './tab-theme-apply';
 import type { Tab } from './tab-type';
 
+/** The font an agent names to clear a tab's own typeface, so it is lettered in the editor's default again. */
+export const DEFAULT_TAB_FONT = 'default';
+
+/** A font an agent named, as a tab stores it: null for the default. */
+export const tabFontOf = (font: string): string | null => (font === DEFAULT_TAB_FONT ? null : font);
+
 // Every element that carries text of its own (a font or a size): boxed elements and arrows.
 export const carriesText = (el: Element) => isBoxed(el) || el.type === 'arrow';
 
@@ -57,8 +63,12 @@ export function tabStyleIssue(style: {
     return { field: 'theme', valid: tabThemeIds() };
   if (style.finish !== undefined && !isFinish(style.finish))
     return { field: 'finish', valid: [...FINISHES] };
-  if (style.font !== undefined && !FONTS.some((f) => f.id === style.font))
-    return { field: 'font', valid: FONTS.map((f) => f.id) };
+  if (
+    style.font !== undefined &&
+    style.font !== DEFAULT_TAB_FONT &&
+    !FONTS.some((f) => f.id === style.font)
+  )
+    return { field: 'font', valid: [...FONTS.map((f) => f.id), DEFAULT_TAB_FONT] };
   return null;
 }
 

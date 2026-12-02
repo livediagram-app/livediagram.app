@@ -62,6 +62,18 @@ describe('applyTabStyle', () => {
     ]);
   });
 
+  it('clears the tab’s own font, and every element’s, for "default"', () => {
+    const out = applied(applyTabStyle({ ...onForest(), font: 'lora' }, { font: 'default' }));
+    expect(out.tab).not.toHaveProperty('font');
+    expect(out.tab.elements.find((e) => e.id === 'mine')).not.toHaveProperty('font');
+    expect(out.results[0]).toMatchObject({
+      changes: [
+        { key: 'font', from: 'lora', to: 'default' },
+        { key: 'elements', to: 1 },
+      ],
+    });
+  });
+
   it('reports a field from what the tab had set before, and no element line when none changed', () => {
     const out = applied(
       applyTabStyle({ ...onForest(), elements: [], finish: 'marker' }, { finish: 'sketch' }),

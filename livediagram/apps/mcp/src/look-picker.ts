@@ -204,7 +204,7 @@ export function lookLine(
   const { look } = picked;
   const theme = given.theme ?? look.theme;
   const finish = given.finish ?? look.finish;
-  const font = given.font ?? look.font;
+  const font = given.font === 'default' ? undefined : (given.font ?? look.font);
   const parts = `${theme}, ${finish}, ${font ? fontLabel(font) : (FINISH_FACE[finish] ?? 'the default font')}`;
   const why = picked.reasons.length
     ? `: ${picked.reasons.join(', ')}`

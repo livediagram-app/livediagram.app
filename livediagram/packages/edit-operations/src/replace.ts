@@ -20,6 +20,7 @@ import {
   normaliseElements,
   resolveGraphInput,
   retiredCreateRefusal,
+  tabFontOf,
   withNewButtonModes,
   type Element,
   type GraphInput,
@@ -154,7 +155,7 @@ function nextTab(
     return {
       ...made,
       ...(options.finish ? { finish: options.finish } : {}),
-      ...(options.font ? { font: options.font } : {}),
+      ...(options.font && tabFontOf(options.font) ? { font: options.font } : {}),
     };
   }
   return { ...tab, elements: landWorkshopArrivals(tab, built.elements, 'replace') };

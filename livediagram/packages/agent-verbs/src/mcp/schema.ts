@@ -312,6 +312,9 @@ YOU decide the layout; the server does not override a real arrangement.
   where you place it and never auto-arranged — so put it next to the node it
   describes, not in a loose pile.
 
+## Graph layouts (a graph's "style")
+${GRAPH_LAYOUTS}
+
 ## Themes (the look)
 Set "theme" on create_document / add_tab to one of these presets and the server
 paints the whole diagram + canvas with it (you still omit per-element colours):
@@ -452,6 +455,26 @@ const tidyField = z
 // charts, architecture, dependency graphs): no x/y/width/height, no
 // anchors, far fewer mistakes. Use `elements` only when you need precise
 // control (a deliberate ring/grid, mixed free-text, non-node content).
+// The graph layouts in full, for the element schema resource; the "style" field names them in a line.
+const GRAPH_LAYOUTS = [
+  '- "flow" (layered, the default): the layout for processes and systems. A decision\u2019s side exit sits level',
+  '  beside it and a loop back runs round the outside.',
+  '- "tree": a tidy hierarchy, the layout for org charts.',
+  '- "mindmap": radial around the first node.',
+  '- "lanes": a swimlane diagram, each group a lane, the flow left to right across them.',
+  '- "cycle": a ring in node order, clockwise from the top; a node with no edge sits at its centre.',
+  '- "storm": an event-storming board. Each node a workshop note of its esKind, one column per domain event in',
+  '  the order the edges imply, each kind on its own lane, no arrows; a new tab becomes an event-storming board.',
+  '- "sequence": a sequence diagram. The nodes are the participants (a node shaped actor a stick figure), the',
+  '  edges the messages in order (a dashed edge a reply). Mermaid sequenceDiagram text says more: activations,',
+  '  notes, alt/loop fragments.',
+  '- "c4": a level of the C4 model (System Context, Container or Component), laid out as flow, top down. Each',
+  '  node a C4 card by its c4Kind with its tech and description, each group a C4 boundary (a system opened into',
+  '  containers, or a container into components), a key of the kinds used; an edge label reads as what flows',
+  '  and how ("Places orders \u00b7 HTTPS").',
+  'With groups the layout is flow unless it is lanes or c4.',
+].join('\n');
+
 const graphField = z
   .object({
     nodes: z
@@ -462,9 +485,8 @@ const graphField = z
             .string()
             .optional()
             .describe(
-              'The text in the box, kept whole: a long label wraps and the box grows to fit it. Put detail in ' +
-                `"note". Only a label over ${GRAPH_LABEL_MAX} characters is shortened, its full text kept in the ` +
-                "node's note and the reply's notes saying so.",
+              `The box's text, kept whole (it wraps; over ${GRAPH_LABEL_MAX} characters it is shortened into ` +
+                'the note). Put detail in "note".',
             ),
           shape: z
             .string()
@@ -621,20 +643,11 @@ const graphField = z
       .enum(['flow', 'tree', 'mindmap', 'lanes', 'cycle', 'storm', 'sequence', 'c4'])
       .optional()
       .describe(
-        'Layout: "flow" (layered, the default; the layout for processes and systems: a decision\u2019s ' +
-          'side exit sits level beside it and a loop back runs round the outside), "tree" (a tidy ' +
-          'hierarchy, the layout for org charts), "mindmap" (radial around the first node), "lanes" (a ' +
-          'swimlane diagram: each group a lane, the flow left to right across them) or "cycle" (a ring in ' +
-          'node order, clockwise from the top; a node with no edge sits at its centre) or "storm" (an ' +
-          'event-storming board: each node a workshop note of its esKind, one column per domain event in the ' +
-          'order the edges imply, each kind on its own lane, no arrows; a new tab becomes an event-storming ' +
-          'board) or "sequence" (a sequence diagram: the nodes the participants, a node shaped actor a stick ' +
-          'figure; the edges the messages in order, a dashed edge a reply; Mermaid sequenceDiagram text says ' +
-          'more: activations, notes, alt/loop fragments) or "c4" (a level of the C4 model: System Context, ' +
-          'Container or Component, laid out as flow, top down; each node a C4 card by its c4Kind with its tech ' +
-          'and description, each group a C4 boundary (a system opened into containers, or a container into ' +
-          'components), a key of the kinds used; an edge label reads as what flows and how, "Places orders \u00b7 HTTPS"). ' +
-          'With groups the layout is flow unless it is lanes or c4.',
+        'Layout: "flow" (layered, the default: processes, systems), "tree" (a hierarchy, org charts), ' +
+          '"mindmap" (radial), "lanes" (each group a swimlane), "cycle" (a ring in node order), "storm" (an ' +
+          'event-storming board of esKind notes), "sequence" (participants and messages in order) or "c4" (a C4 ' +
+          'level: c4Kind cards, groups as boundaries, edge labels "what \u00b7 how"). With groups the layout is ' +
+          'flow unless lanes or c4. Each is described in livediagram://schema/elements.',
       ),
     lines: z
       .enum(['straight', 'angled', 'curved'])
@@ -656,11 +669,9 @@ const graphField = z
       .union([z.boolean(), z.record(z.string(), z.string().max(40))])
       .optional()
       .describe(
-        'A key beside the diagram: one miniature per shape kind it uses with what that shape means. true ' +
-          'names them by default (a flowchart\u2019s Start or end, Step, Decision...; else Component, Data ' +
-          'store, Hub or bus, External system...); an object names them yourself by shape ' +
-          '({"hexagon": "Event bus", "cylinder": "Database"}), the rest by default. Style "c4" draws its key ' +
-          'unless key is false, one row per C4 kind used, renamed by kind ({"external": "Third party"}).',
+        'A key beside the diagram, one row per shape kind used: true names them by default; an object names ' +
+          'them by shape ({"cylinder": "Database"}). Style "c4" draws one unless false, renamed by kind ' +
+          '({"external": "Third party"}).',
       ),
   })
   .optional()
@@ -995,6 +1006,9 @@ export const styleDocumentShape = {
       'A theme id, as create_document takes: recolours the tab, keeping colours set by hand.',
     ),
   finish: finishField,
-  font: z.string().optional().describe(`The tab's typeface, one of: ${fontIds}.`),
+  font: z
+    .string()
+    .optional()
+    .describe(`The tab's typeface, one of: ${fontIds}, or "default" to clear it.`),
   style: styleField,
 };
