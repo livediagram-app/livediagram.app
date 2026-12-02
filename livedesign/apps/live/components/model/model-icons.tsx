@@ -188,6 +188,12 @@ export const ModelGlyphs = {
       <circle cx="12" cy="12" r="2.5" />
     </Svg>
   ),
+  // A file going up into the model: Import.
+  import: () => (
+    <Svg>
+      <path d="M12 15V3M7 8l5-5 5 5M4 17v3h16v-3" />
+    </Svg>
+  ),
   export: () => (
     <Svg>
       <path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" />

@@ -32,6 +32,7 @@ const PART_KEYS = [
   'text',
   'font',
   'path',
+  'mesh',
 ];
 
 // The longest path data a drawing part takes.
@@ -80,6 +81,10 @@ export function readModelParts(v: unknown, bad: Bad): Part[] {
       if (!read) return no('"path" draws nothing closed: give it a filled shape.');
       outline = read.outline;
     } else if (raw.path !== undefined) no('"path" is a drawing’s (shape "outline") alone.');
+    if (raw.shape === 'mesh' && typeof raw.mesh !== 'string')
+      no('an imported model keeps its "mesh" as you read it: imports come from the editor.');
+    else if (raw.mesh !== undefined && raw.shape !== 'mesh')
+      no('"mesh" is an imported model’s alone.');
     if (raw.shape === 'text' && (typeof raw.text !== 'string' || !raw.text.trim()))
       no('text takes "text": its words.');
     const id =

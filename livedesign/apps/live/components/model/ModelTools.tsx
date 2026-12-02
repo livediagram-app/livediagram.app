@@ -15,6 +15,7 @@ import { Divider } from '@/components/palette/strip-rail-items';
 import { modelUi, SNAP_STEPS, useModelUi } from '@/lib/model-editor/model-ui';
 import { ModelGlyphs, SHAPE_GLYPHS } from './model-icons';
 import { ModelShapeBar } from './ModelShapeBar';
+import { importModelFiles, MODEL_IMPORT_ACCEPT } from '@/lib/model-editor/model-import';
 import { MODEL_CATEGORIES } from './model-catalogue';
 
 type Placement = 'strip' | 'row';
@@ -65,6 +66,33 @@ export function ModelTools({
     watch.observe(holder, { attributes: true, attributeFilter: ['data-strip-glyphs'] });
     return () => watch.disconnect();
   }, []);
+
+  // Import: a model (STL, 3MF, OBJ) or a drawing (SVG, PNG, JPEG, WebP) from the person's files.
+  const picker = useRef<HTMLInputElement>(null);
+  const importButton = (
+    <>
+      <ToolButton
+        label="Import a Model or Drawing"
+        wide={wide('Import')}
+        onClick={() => picker.current?.click()}
+      >
+        {ModelGlyphs.import()}
+      </ToolButton>
+      <input
+        ref={picker}
+        type="file"
+        multiple
+        hidden
+        accept={MODEL_IMPORT_ACCEPT}
+        data-model-import=""
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = '';
+          if (files.length) void importModelFiles(view, files);
+        }}
+      />
+    </>
+  );
 
   const exportButton = (
     <ToolButton
@@ -167,6 +195,7 @@ export function ModelTools({
             </>
           )}
           <Divider />
+          {importButton}
           {exportButton}
         </>
       )}

@@ -8,3 +8,5 @@ export * from './edits';
 export * from './ops';
 export * from './outline';
 export * from './sketch';
+export * from './mesh';
+export * from './import';

@@ -1,6 +1,6 @@
 // The model dialogs' hero art (liveworkspace/docs/specs/004-index/dialog-hero-header.md), drawn in the hero header's
 // tokens. 3D Print: the grid of a build plate fading toward the title, and in the bottom right a part on its plate
-// with a nozzle above it laying the next layer, motion allowing. Make 3D from an Icon: a flat icon tile, a dashed
+// with a nozzle above it laying the next layer, motion allowing. An Icon made 3D: a flat icon tile, a dashed
 // arrow, and the same shape standing up as a solid, floating.
 import {
   HERO_MOTION,

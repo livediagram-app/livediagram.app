@@ -1,8 +1,8 @@
 // A model page's content (docs/specs/032-model/model-pages.md): its parts on a build plate, in millimetres, Z up,
 // the plate's top at z = 0 and its centre at the origin.
 
-/** The shapes a part may be. The first eight are made by the 3D tools' Shapes; `text` and `outline` are
- *  extrusions of a flat outline (Make 3D, a pasted drawing). */
+/** The shapes a part may be. The first eight are the palette's Basic shapes; `text` and `outline` are extrusions of a
+ *  flat outline (Text, Symbols, an imported or pasted drawing); `mesh` an imported model's triangles. */
 export const PART_SHAPES = [
   'box',
   'cylinder',
@@ -14,6 +14,7 @@ export const PART_SHAPES = [
   'tube',
   'text',
   'outline',
+  'mesh',
 ] as const;
 export type PartShape = (typeof PART_SHAPES)[number];
 
@@ -62,6 +63,7 @@ export type Part = {
   font?: string; // text: a display face's id
   flip?: true; // text: mirrored, so its outline is made reflected when its text or font changes
   outline?: Outline; // text, outline
+  mesh?: string; // mesh: its stored triangles' blob id (mesh.ts)
 };
 
 /** The build surfaces, by the names their makers sell them under (docs/specs/032-model/model-pages.md "The build
@@ -152,6 +154,7 @@ export const SHAPE_NAMES: Record<PartShape, string> = {
   tube: 'Tube',
   text: 'Text',
   outline: 'Drawing',
+  mesh: 'Model',
 };
 
 export const partName = (p: Pick<Part, 'name' | 'shape'>): string => p.name || SHAPE_NAMES[p.shape];

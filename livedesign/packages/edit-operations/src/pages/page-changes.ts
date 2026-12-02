@@ -52,7 +52,14 @@ import {
   plural,
 } from '@livedesign/design';
 import { buildPageLayout, layoutCatalogueFor } from '@livedesign/templates';
-import { SURFACES, plateOf, setPlate, setSurface, surfaceOf } from '@livedesign/model-engine';
+import {
+  SURFACES,
+  plateOf,
+  setPlate,
+  setSurface,
+  surfaceOf,
+  meshIdsOf,
+} from '@livedesign/model-engine';
 import { enterPages, type PagesIds } from './enter';
 import { layoutTextOf } from './layout-text';
 import { pageLabel, pageSummaries, resolvePage, sizeLabel } from './summary';
@@ -403,7 +410,18 @@ export function applyPageChanges(
             );
           if (page.locked) stop('page_locked', messageFor('locked', current, page));
           let model = modelOfPage(current, page.id);
-          if (change.parts) model = { ...model, parts: change.parts };
+          if (change.parts) {
+            // An imported model's triangles are the page's own: a part keeps one the page already holds, and an
+            // agent can never name new ones (docs/specs/032-model/model-pages.md "Agents").
+            const held = meshIdsOf(model);
+            const stray = change.parts.find((p) => p.shape === 'mesh' && !held.has(p.mesh ?? ''));
+            if (stray)
+              stop(
+                'invalid_value',
+                `Part "${stray.id}" names a model this page does not hold: keep an imported part's "mesh" as you read it. Imports come from the editor.`,
+              );
+            model = { ...model, parts: change.parts };
+          }
           if (change.plate) model = setPlate(model, change.plate);
           if (change.surface) {
             if (!(plateOf(model).surfaces as readonly string[]).includes(change.surface))

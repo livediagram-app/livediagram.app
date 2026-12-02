@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyPhotoOps, type Photo, type PhotoLayer } from '@livedesign/photo-engine';
+import { encodeMesh, MESH_BLOB_TYPE } from '@livedesign/model-engine';
 import { decodeBlobBatch, encodeBlobBatch, sniffsAs } from './photo-blob-batch';
 import { tabPhotoOps } from './photo-frames';
 
@@ -108,5 +109,11 @@ describe('blob batches', () => {
     const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 0]);
     expect(sniffsAs(webp, 'image/webp')).toBe(true);
     expect(sniffsAs(png, 'image/webp')).toBe(false);
+    const mesh = encodeMesh({
+      positions: new Float32Array(9),
+      triangles: Uint32Array.from([0, 1, 2]),
+    });
+    expect(sniffsAs(mesh, MESH_BLOB_TYPE)).toBe(true);
+    expect(sniffsAs(png, MESH_BLOB_TYPE)).toBe(false);
   });
 });

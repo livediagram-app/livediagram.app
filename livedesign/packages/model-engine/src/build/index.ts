@@ -6,6 +6,7 @@ import Module from 'manifold-3d';
 import type { CrossSection as CS, Manifold as M, ManifoldToplevel } from 'manifold-3d';
 import { partMatrix, type Box3 } from '../geometry';
 import { SMOOTH_SIDES, type Model, type Part } from '../model';
+import type { MeshData } from '../mesh';
 
 export type Kernel = ManifoldToplevel;
 
@@ -58,6 +59,7 @@ function shapeKey(p: Part): string {
     p.wall,
     p.thickness,
     p.outline,
+    p.mesh,
   ]);
 }
 
@@ -80,8 +82,9 @@ function fittedPolygon(n: number): [number, number][] {
   return pts.map(([x, y]) => [(x - cx) / sx, (y - cy) / sy]);
 }
 
-/** A part's solid about its centre, unplaced. The caller owns it (and deletes it). */
-export function shapeSolid(k: Kernel, p: Part): M {
+/** A part's solid about its centre, unplaced. The caller owns it (and deletes it). A mesh part takes its triangles
+ *  from `mesh`. */
+export function shapeSolid(k: Kernel, p: Part, mesh?: MeshData): M {
   const [w, d, h] = p.size;
   const { Manifold, CrossSection } = k;
   const owned: (M | CS)[] = [];
@@ -148,11 +151,41 @@ export function shapeSolid(k: Kernel, p: Part): M {
         );
         return Manifold.extrude(flat, h, 0, 0, [1, 1], true);
       }
+      case 'mesh': {
+        if (!mesh) return Manifold.cube([w, d, h], true);
+        return keep(meshManifold(k, mesh)).scale([w, d, h]);
+      }
       default:
         return Manifold.cube([w, d, h], true);
     }
   } finally {
     for (const o of owned) o.delete();
+  }
+}
+
+/** A stored mesh as a solid, in its unit box. Throws when its triangles do not close round a solid. */
+export function meshManifold(k: Kernel, data: MeshData): M {
+  const mesh = new k.Mesh({
+    numProp: 3,
+    vertProperties: data.positions,
+    triVerts: data.triangles,
+  });
+  mesh.merge();
+  const solid = new k.Manifold(mesh);
+  if (solid.status() !== 'NoError' || solid.isEmpty()) {
+    solid.delete();
+    throw new Error('not a closed solid');
+  }
+  return solid;
+}
+
+/** Whether a mesh's triangles close round a solid that can be printed and cut (meshManifold builds it). */
+export function meshIsSolid(k: Kernel, data: MeshData): boolean {
+  try {
+    meshManifold(k, data).delete();
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -237,11 +270,29 @@ export class ModelBuilder {
     this.k = k;
   }
 
+  // Imported meshes by id, loaded by the editor (setMesh) before a part naming one builds.
+  private meshes = new Map<string, MeshData>();
+
+  /** Hands the builder a stored mesh's triangles; a part naming it builds from the next build on. */
+  setMesh(id: string, data: MeshData): void {
+    this.meshes.set(id, data);
+  }
+
+  /** Whether a mesh's triangles close round a solid this builder can print and cut. */
+  isSolid(data: MeshData): boolean {
+    return meshIsSolid(this.k, data);
+  }
+
+  /** Whether the builder holds a mesh's triangles. */
+  hasMesh(id: string): boolean {
+    return this.meshes.has(id);
+  }
+
   private shape(p: Part): M {
     const key = shapeKey(p);
     let s = this.shapes.get(key);
     if (!s) {
-      s = shapeSolid(this.k, p);
+      s = shapeSolid(this.k, p, p.mesh ? this.meshes.get(p.mesh) : undefined);
       this.shapes.set(key, s);
     }
     return s;
@@ -268,6 +319,8 @@ export class ModelBuilder {
     for (const p of model.parts) {
       // Text waiting for its outline builds nothing yet.
       if (p.shape === 'text' && !p.outline) continue;
+      // An imported mesh waiting for its triangles, the same.
+      if (p.shape === 'mesh' && !(p.mesh && this.meshes.has(p.mesh))) continue;
       const key = p.group ?? p.id;
       if (!groups.has(key)) {
         groups.set(key, []);

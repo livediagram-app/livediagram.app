@@ -60,7 +60,7 @@ describe('outlineOfAlpha', () => {
 });
 
 describe('makeShapeOutline', () => {
-  it('outlines every Make 3D shape', () => {
+  it('outlines every Symbols shape', () => {
     for (const shape of Object.keys(MAKE_SHAPES) as (keyof typeof MAKE_SHAPES)[]) {
       const made = makeShapeOutline(shape)!;
       expect(made.outline.contours.length).toBeGreaterThan(0);

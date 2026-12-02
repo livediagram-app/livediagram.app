@@ -329,9 +329,8 @@ export class ModelScene {
     this.controls = new OrbitControls(this.camera, input);
     this.controls.zoomToCursor = true;
     this.controls.enableDamping = false;
-    // The model fills its own stage (ModelStage): the middle button pans it, as the right one does, and the board
-    // under it never sees the press.
-    this.controls.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.PAN };
+    // The model fills its own stage (ModelStage), and the board under it never sees the press. Left (and middle) drag on empty space slides the view; right drag turns it, as Shift with the left does.
+    this.controls.mouseButtons = { LEFT: MOUSE.PAN, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.ROTATE };
     // A middle press never starts the browser's autoscroll.
     input.addEventListener('mousedown', this.onMiddle);
     input.addEventListener('dblclick', this.onDouble);

@@ -1,4 +1,4 @@
-// Flat outlines for extrusions (docs/specs/032-model/model-pages.md "The 3D tools" Make 3D, pasting a drawing): SVG
+// Flat outlines for extrusions (docs/specs/032-model/model-pages.md "The 3D tools" Text and Symbols, pasting a drawing): SVG
 // path data flattened to closed contours, then fitted into the unit square a part keeps (y up), so text, icons and
 // drawings all build the same way on every peer.
 import type { Outline } from './model';

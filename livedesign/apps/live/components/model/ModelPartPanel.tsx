@@ -248,7 +248,7 @@ export function ModelPartPanel({
       className={
         sheet
           ? 'flex flex-col'
-          : 'flex w-72 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-900/95'
+          : 'flex w-80 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-900/95'
       }
     >
       <header className="flex items-center gap-2 px-4 pb-1 pt-3">

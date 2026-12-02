@@ -42,6 +42,7 @@ function setup() {
       viewport,
       canEdit: true,
       toast: vi.fn(),
+      scope: null,
     }),
   );
   return {

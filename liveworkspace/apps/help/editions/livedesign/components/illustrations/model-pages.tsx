@@ -1,6 +1,6 @@
 // The 3D Model Pages illustration (liveworkspace/docs/specs/017-help/help-centre.md; drawing
 // livedesign/docs/specs/032-model/model-pages.md). Real labels from ModelTools.tsx and ModelPartPanel.tsx: the 3D
-// tools in the palette strip (Shapes, Make 3D, Make Hole, Group, Snap, View, Export), a plate with a block on it and
+// tools in the palette strip (Basic, Holes, Move, Snap, Import, Export), the selection bar, a plate with a block on it and
 // a round hole through it, the Move arrows on the selection, and the Part panel's Kind, Size (mm) and Position (mm).
 
 import { Button, Label, Panel, Scene, TextBar } from '@liveworkspace/help-site/art/primitives';
@@ -163,7 +163,7 @@ function Field({ x, y, value }: { x: number; y: number; value: string }) {
 }
 
 export function ModelPagesScene() {
-  const tools = ['Shapes', 'Make 3D', 'Move', 'Snap', 'View', 'Export'];
+  const tools = ['Basic', 'Holes', 'Move', 'Snap', 'Import', 'Export'];
   // Each button as wide as its label at the art's 11px, plus its padding.
   const widths = tools.map((t) => Math.round(t.length * 6.8 + 16));
   let x = 20;

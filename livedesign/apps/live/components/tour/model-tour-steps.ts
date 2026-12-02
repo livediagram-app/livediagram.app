@@ -8,14 +8,14 @@ const tool = (label: string) => () => `[aria-label="3D Tools"] button[aria-label
 const SHAPES: PageTourStep = {
   id: 'shapes',
   title: 'Add Shapes',
-  body: 'Boxes, cylinders, spheres and more land on the build plate. Make 3D turns text, icons and drawings into parts.',
+  body: 'Boxes, cylinders, spheres and more land on the build plate. Text, Symbols and Import turn words, icons and drawings into parts.',
   selector: tool('Shapes'),
 };
 
 const VIEWPORT: PageTourStep = {
   id: 'viewport',
   title: 'Turn the View',
-  body: 'Drag to orbit, right-drag to pan, scroll to zoom. Drag a part to slide it across the plate; F frames it.',
+  body: 'Drag to slide the view, right-drag to turn it, scroll to zoom. Drag a part to slide it across the plate; F frames it.',
   selector: (api: PageTourApi) => `[data-model-page="${api.pageId}"]`,
 };
 

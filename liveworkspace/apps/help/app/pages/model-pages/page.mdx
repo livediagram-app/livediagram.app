@@ -27,37 +27,53 @@ A **3D model page** is a kind of page ([Working with Pages](/help/pages/working-
 
 - [Create a new design](/new) and pick **3D Model** on **Start Designing** (under **Recommended**, **Blank Pages**, or search "3d"). Or close the start and choose **3D Model** when the first page asks **What Is This Page For?**. Either way the tab becomes a model tab, and its 3D view fills the editor.
 - A tab holds one model. For another model, add another tab with the **+** in the tab bar.
-- A new model starts on an empty plate, 256 x 256 mm (the Bambu Lab A1, P1, P2S and X1), its name and size printed in the plate's front-left corner. Pick yours under **Build Plate** in the tools' **View** menu: the A1 mini, the H2D or a Prusa MK4.
+- A new model starts on an empty plate, 256 x 256 mm (the Bambu Lab A1, P1, P2S and X1) with a Textured PEI Plate, its printer, surface and size printed in the plate's front-left corner.
+- To change them, press the small plate button printed just before that text: pick your **Printer** (the A1 mini, the H2D or a Prusa MK4) and its **Surface**, by the names Bambu Lab and Prusa sell them under (Textured PEI, Smooth PEI, Cool Plate, Cool Plate SuperTack, Engineering Plate; Satin, Smooth PEI or Textured PEI Sheet). The plate takes the surface's look.
 
 ## Moving Around
 
 Every press in the 3D view is the model's:
 
-- **Drag empty space** to turn around the model. **Right-drag**, **middle-drag** or **Shift-drag** (two fingers on a touch screen) pans, and **scroll** or **pinch** zooms toward the pointer.
+- **Drag empty space** (or **middle-drag**) to slide the view. **Right-drag** or **Shift-drag** (one finger on a touch screen) turns around the model, two fingers slide it, and **scroll** or **pinch** zooms toward the pointer.
 - The **−** and **+** in the bottom-right corner move the camera out and in, and **Fit** takes you Home.
-- **View** in the tools takes you **Home**, to **Top**, **Front** or **Right**, or to **Fit Selection** (F).
+- **View**, beside the zoom buttons, takes you **Home**, to **Top**, **Front** or **Right**, or to **Fit Selection** (F).
 - The camera is yours alone: someone else turning theirs never moves yours.
 
 ## Shapes and Holes
 
-The palette along the top holds the 3D tools (on a phone, a row at the bottom of the screen): what you add, the handles, the view and Export. Select a part and a bar floats over it with what acts on the selection.
+The palette along the top holds the 3D tools (on a phone, a row at the bottom of the screen): the part categories, the handles, Import and Export. Select a part and a bar floats over it with what acts on the selection.
 
-- **Shapes** adds a **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**, **Wedge**, **Torus** or **Tube**, 20 mm across, in the middle of the view. A new shape lands on top of whatever is already there, so it never ends up buried inside another part.
-- **Make 3D** adds **Text**, a **Star**, **Heart**, **Hexagon** or **Arrow**, or any **Icon** from the icon library, each raised 5 mm high. You can also copy shapes, drawings or text from another page and paste them on a model page to raise them the same way.
+- Hover a category to see its parts, then click one to add it in the middle of the view, or drag it onto the plate to put it just there. A new part lands on top of whatever is already there, so it never ends up buried inside another part.
+  - **Basic**: a **Box**, **Cylinder**, **Sphere**, **Cone**, **Pyramid**, **Wedge**, **Torus**, **Tube**, a **Rounded** box, a **Triangle**, a **Hexagon**, a **Dome** and a thin **Base Plate**.
+  - **Text**: words, a **Number**, **Initials**, or a **Name Tag** with words on a plate.
+  - **Symbols**: a **Star**, **Heart**, **Arrow**, **Plus**, **Moon**, **Bolt** or **Check**, or any **Icon** from the icon library, each raised 5 mm high.
+  - **Holes**: a **Round**, **Square** or **Slot** hole, a countersunk **Screw Hole**, a **Magnet Pocket** and a **Nut Trap**. Move one into a solid and group them to cut it.
+  - **Fixings**: a **Keyring Loop**, **Hanging Loop**, **Standoff**, **Peg** and **Wall Hook**.
+- You can also copy shapes, drawings or text from another page and paste them on a model page to raise them 5 mm.
+- **Edit Text** (Enter), on the bar over a text part, opens its words to type over. Double-clicking the text does the same.
 - **Make Hole** (H), on the bar over the selection, turns it into a hole: it shows see-through and striped. A hole cuts only once it is grouped with the solids it goes through.
 - **Group** (Cmd/Ctrl+G) on the bar joins the selected parts into one: solids join, holes cut. Select a group and the bar has **Ungroup** (Cmd/Ctrl+Shift+G) instead, to part them again just as they were placed.
 - **Duplicate** (Cmd/Ctrl+D), **Mirror** (M, then X, Y or Z), **Align** (L), **Drop to Plate** (D) and **Delete** are on the bar too.
 
 Click a part to select it, Shift-click to add another, and drag it to slide it over the plate. The handles on the selection **Move** (W), **Turn** (E) or **Size** (R) it; **Snap** sets the step they move by. Arrow keys nudge by the snap, Shift by ten times as much, and Cmd/Ctrl+Up or Down lifts or lowers it.
 
+## Importing a File
+
+Press **Import** in the tools, or drop files from your computer onto the view (they land where you drop them):
+
+- **A model**: an **STL**, **3MF** or **OBJ** comes in as a part at its own size in millimetres, ready to move, size, colour, turn into a hole, group and cut like any other. A 3MF with several objects brings each one, laid out as the file had them.
+- **A drawing**: an **SVG**, **PNG**, **JPEG** or **WebP** is raised 5 mm high, from its shape where the picture is see-through, or from its dark parts on a light background.
+- A model must be a closed solid to print and cut. If one isn't, the editor says so: repair it in your slicer (Bambu Studio and PrusaSlicer both have **Fix Model**) and import it again. A model can have up to 300,000 triangles.
+
 ## The Part Panel
 
 Select a part and the **Part** panel opens at the right (on a phone, press **Part** for it). Type exact numbers here:
 
-- **Kind**: Solid or Hole. **Colour**: twelve filament colours, or your own.
+- **Text** and **Font**, first, for a text part (a Name Tag's words too).
+- **Kind**: Solid or Hole. **Colour**: the colour picker you use everywhere else, its first row the twelve filament colours, then your custom colours.
 - **Size (mm)**: width, depth and height. Press **Free** to switch to **Locked** and keep the proportions as you type one side.
 - **Position (mm)**: the part's centre from the middle of the plate, and its bottom from the plate's top. **Turn (°)**: around each axis.
-- The shape's own settings: a box's corner radius, how many sides a cylinder or cone has, a cone's top, a tube's wall, or a text part's words and font.
+- The shape's own settings: a box's corner radius, how many sides a cylinder or cone has, a cone's top, or a tube's wall.
 
 Fields take sums too: type `20+5` or `40/2` and press Enter.
 

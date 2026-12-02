@@ -238,6 +238,7 @@ export function useEditorElements({
   // Model pages (docs/specs/032-model/model-pages.md): the page in focus, the 3D runtime and its edits. See
   // useModelEditor.
   const modelEditor = useModelEditor({
+    scope: imageContext ?? null,
     pagesModeView: photoEditor.view,
     pages: pagesMode?.pages ?? null,
     activeTab,

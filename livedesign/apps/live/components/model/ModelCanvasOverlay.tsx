@@ -6,6 +6,7 @@
 // ModelScene, keeps it in step with the model, the selection, the gizmo's mode and the view asked for, takes the
 // page's keys and pastes, draws a text part's letters the first time it opens, and leaves a picture of the page
 // behind when focus moves on. Mounted in the canvas's transformed layer (or filling the editor on a model tab, ModelStage).
+import { importModelFiles } from '@/lib/model-editor/model-import';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ModelSelectionToolbar } from './ModelSelectionToolbar';
 import { ModelEmptyTray } from './ModelEmptyTray';
@@ -194,7 +195,8 @@ export function ModelCanvasOverlay({
       if (focusId) latest.current.setPreview(focusId, scene.stillNow());
     }, 1200);
     return () => clearTimeout(t);
-  }, [scene, builder, model, focusId, latest]);
+    // view.meshes: an imported mesh reached the builder, so the same model builds what it could not before.
+  }, [scene, builder, model, focusId, latest, view.meshes]);
 
   const selection = selectionOn(ui, focusId);
   useEffect(() => scene?.setSelection(selection), [scene, selection]);
@@ -369,16 +371,32 @@ export function ModelCanvasOverlay({
         style={{ touchAction: 'none' }}
         // A 3D palette tile dragged out lands where it is dropped on the plate (ModelShapeBar).
         onDragOver={(e) => {
-          if (!view.canEdit || !e.dataTransfer.types.includes(MODEL_TILE_TYPE)) return;
+          const types = e.dataTransfer.types;
+          if (!view.canEdit || !(types.includes(MODEL_TILE_TYPE) || types.includes('Files')))
+            return;
+          // The model's: the board under it never takes a file dropped here.
           e.preventDefault();
+          e.stopPropagation();
           e.dataTransfer.dropEffect = 'copy';
         }}
         onDrop={(e) => {
+          if (!view.canEdit) return;
+          const point = scene?.platePointAt(e.clientX, e.clientY);
+          const at: [number, number] | undefined = point
+            ? [Math.round(point[0]), Math.round(point[1])]
+            : undefined;
+          // Files from the desktop: imported where they land (docs/specs/032-model/model-pages.md "Importing a file").
+          const files = [...e.dataTransfer.files];
+          if (files.length) {
+            e.preventDefault();
+            e.stopPropagation();
+            void importModelFiles(view, files, at);
+            return;
+          }
           const tile = MODEL_TILES.get(e.dataTransfer.getData(MODEL_TILE_TYPE));
-          if (!tile || !view.canEdit) return;
+          if (!tile) return;
           e.preventDefault();
-          const at = scene?.platePointAt(e.clientX, e.clientY) ?? undefined;
-          void tile.add(view, at ? [Math.round(at[0]), Math.round(at[1])] : undefined);
+          void tile.add(view, at);
         }}
       />
       {stage && scene ? (

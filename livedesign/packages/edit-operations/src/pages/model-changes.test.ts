@@ -80,6 +80,55 @@ describe('an agent’s model pages', () => {
     expect('refusal' in parse([{ op: 'model', page: 1, surface: 'glass' }])).toBe(true);
   });
 
+  it('keeps an imported part an agent sends back, and refuses one it names anew', () => {
+    const mesh = 'MMMMMMMMMMMMMMMMMMMMMM';
+    const added = applyPageChanges(tabOf(), changes([{ op: 'add', kind: 'model' }]), counter());
+    if ('refusal' in added) throw new Error(added.refusal.message);
+    const page = added.tab.pages![0]!.id;
+    const tab: Tab = {
+      ...added.tab,
+      models: {
+        [page]: {
+          parts: [
+            { id: 'm', shape: 'mesh', mesh, size: [10, 10, 10], at: [0, 0, 0], colour: '#000000' },
+          ],
+        },
+      },
+    };
+    const kept = applyPageChanges(
+      tab,
+      changes([
+        {
+          op: 'model',
+          page: 1,
+          parts: [
+            { id: 'm', shape: 'mesh', mesh, size: [20, 10, 10], at: [5, 0, 0], colour: '#000000' },
+          ],
+        },
+      ]),
+      counter(),
+    );
+    if ('refusal' in kept) throw new Error(kept.refusal.message);
+    expect(modelOfPage(kept.tab, page).parts[0]).toMatchObject({ mesh, size: [20, 10, 10] });
+    const made = applyPageChanges(
+      tab,
+      changes([
+        {
+          op: 'model',
+          page: 1,
+          parts: [{ shape: 'mesh', mesh: 'NNNNNNNNNNNNNNNNNNNNNN', size: [10, 10, 10] }],
+        },
+      ]),
+      counter(),
+    );
+    expect('refusal' in made && made.refusal.message).toContain(
+      'names a model this page does not hold',
+    );
+    expect(
+      'refusal' in parse([{ op: 'model', page: 1, parts: [{ shape: 'mesh', size: [1, 1, 1] }] }]),
+    ).toBe(true);
+  });
+
   it('refuses a model change on another kind of page, a locked page, or past the limit', () => {
     const logo = tabOf({
       pages: [{ id: 'l', orientation: 'portrait', size: 'logo', kind: 'logo' }],

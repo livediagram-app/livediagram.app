@@ -8,6 +8,7 @@
 // before its first ref, and removes it once its last ref goes (its daily upkeep, or its purge); the bytes go
 // when no marker is left (releaseBlobs).
 import { photoBlobIdsOf, PHOTO_SWEEP_GRACE_MS } from '@livedesign/photo-engine';
+import { modelBlobIdsOf } from '@livedesign/model-engine';
 import type { DesignEnv, Env } from '../types';
 import { snapshotHeldPhotoBlobs } from './photo-blob-snapshots';
 
@@ -217,7 +218,9 @@ export async function sweepDesignPhotoBlobs(
       live = new Set();
     } else {
       try {
-        live = photoBlobIdsOf(JSON.parse(row.data) as { photos?: unknown });
+        // Its photos' pictures and its model pages' meshes.
+        const tab = JSON.parse(row.data) as { photos?: unknown; models?: unknown };
+        live = new Set([...photoBlobIdsOf(tab), ...modelBlobIdsOf(tab)]);
       } catch {
         // A body that does not parse keeps every blob: bytes kept, never a broken photo.
         console.error('[photo-blobs] sweep: tab body unreadable', { designId, tabId });

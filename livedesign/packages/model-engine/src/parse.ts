@@ -1,6 +1,7 @@
 // Reading a stored or received model defensively (docs/specs/032-model/model-pages.md): what is valid is kept, numbers
 // are clamped into their ranges, and anything else is dropped, so a peer, an agent or an old save can never hand
 // the builder a part it cannot build.
+import { isMeshId } from './mesh';
 import {
   MODEL_MAX_PARTS,
   OUTLINE_CONTOURS_MAX,
@@ -107,6 +108,7 @@ export function parsePart(v: unknown): Part | undefined {
   const shape = v.shape;
   const outline = shape === 'text' || shape === 'outline' ? parseOutline(v.outline) : undefined;
   if (shape === 'outline' && !outline) return undefined;
+  if (shape === 'mesh' && !isMeshId(v.mesh)) return undefined;
   const turnRaw = vec3(v.turn, -1e6, 1e6);
   const turn = turnRaw ? (turnRaw.map(normalDegrees) as Vec3) : undefined;
   const part: Part = {
@@ -138,6 +140,7 @@ export function parsePart(v: unknown): Part | undefined {
     if (v.flip === true) part.flip = true;
   }
   if (outline) part.outline = outline;
+  if (shape === 'mesh') part.mesh = v.mesh as string;
   return part;
 }
 

@@ -160,7 +160,7 @@ const part = z
     shape: z
       .enum(PART_SHAPES)
       .describe(
-        'box, cylinder, sphere, cone, pyramid, wedge (a ramp down to +X), torus, tube, text (3D words) or outline (a drawing from SVG path data).',
+        'box, cylinder, sphere, cone, pyramid, wedge (a ramp down to +X), torus, tube, text (3D words), outline (a drawing from SVG path data), or mesh (a model someone imported in the editor: keep it with its "mesh" as you read it; you cannot make one).',
       ),
     size: mm3.describe(
       'Width (X), depth (Y) and height (Z) in mm, before it is turned: 0.1 to 1000 each.',
@@ -201,6 +201,13 @@ const part = z
       .max(50000)
       .optional()
       .describe("An outline's SVG path data, filled and stretched to its size."),
+    mesh: z
+      .string()
+      .max(64)
+      .optional()
+      .describe(
+        "An imported model's stored triangles, as read: send it back unchanged to keep the part.",
+      ),
   })
   .strict();
 const name = z

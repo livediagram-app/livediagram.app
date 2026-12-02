@@ -1,4 +1,4 @@
-// A text part's letters (docs/specs/032-model/model-pages.md "Make 3D" Text): its words in its display face, outlined.
+// A text part's letters (docs/specs/032-model/model-pages.md "The 3D tools" Text): its words in its display face, outlined.
 import { DISPLAY_FONTS } from '@livedesign/design';
 import { embeddedFontFaces } from '@/lib/export-fonts';
 import { outlineOfText, type MadeOutline } from './outlines';

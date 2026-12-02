@@ -13,12 +13,13 @@ import {
   type LaidOutPage,
   type Tab,
 } from '@livedesign/design';
-import type { Model } from '@livedesign/model-engine';
+import { decodeMesh, meshIdsOf, type Model } from '@livedesign/model-engine';
 import type { ModelBuilder } from '@livedesign/model-engine/build';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import type { ModelRuntime } from '@/lib/model-editor/runtime';
 import { pageFocusOf } from '@/lib/photo-editor/photo-focus';
+import { fetchBlob, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 import { modelUi } from '@/lib/model-editor/model-ui';
 import { track } from '@/lib/telemetry';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -53,6 +54,12 @@ export type ModelEditorView = {
   previews: Record<string, string>;
   setPreview: (pageId: string, url: string) => void;
   toast: (message: string) => void;
+  // The design's blob store, where imported meshes go (null with no identity to store them under).
+  blobs: PhotoBlobScope | null;
+  // Raised as each imported mesh's triangles reach the builder: the live view builds again.
+  meshes: number;
+  // An imported mesh's triangles handed to the builder: the views build again.
+  meshLoaded: () => void;
 };
 
 export function useModelEditor<V extends PagesModeView>({
@@ -64,6 +71,7 @@ export function useModelEditor<V extends PagesModeView>({
   viewport,
   canEdit,
   toast,
+  scope,
 }: {
   pagesModeView: V | null;
   pages: readonly LaidOutPage[] | null;
@@ -73,6 +81,7 @@ export function useModelEditor<V extends PagesModeView>({
   viewport: ViewportStore;
   canEdit: boolean;
   toast: (message: string) => void;
+  scope: PhotoBlobScope | null;
 }) {
   const tabId = activeTab.id;
   const hasModelPage = !!pages?.some((p) => pageKindOf(p) === 'model');
@@ -156,6 +165,45 @@ export function useModelEditor<V extends PagesModeView>({
     [focusId, mayEdit, commitTabs, tabId, currentRef],
   );
 
+  // Imported meshes (docs/specs/032-model/model-pages.md "Importing a file"): each one a model names is read from
+  // the blob store once and handed to the builder, then the views build again. One that cannot be read is tried again
+  // at the next change of the models.
+  const drawn = useRef(new Map<string, Model>());
+  const [meshes, setMeshes] = useState(0);
+  const meshLoaded = useCallback(() => {
+    drawn.current.clear();
+    setMeshes((n) => n + 1);
+  }, []);
+  const fetching = useRef(new Set<string>());
+  const scopeRef = useLatest(scope);
+  const hasScope = scope !== null;
+  useEffect(() => {
+    const s = scopeRef.current;
+    if (!builder || !s) return;
+    const want = new Set<string>();
+    for (const m of Object.values(models)) for (const id of meshIdsOf(m)) want.add(id);
+    const due = [...want].filter((id) => !builder.hasMesh(id) && !fetching.current.has(id));
+    if (!due.length) return;
+    for (const id of due) fetching.current.add(id);
+    void Promise.all(
+      due.map(async (id) => {
+        try {
+          const blob = await fetchBlob(s, tabId, id);
+          const data = blob ? decodeMesh(new Uint8Array(await blob.arrayBuffer())) : null;
+          if (!data) return false;
+          builder.setMesh(id, data);
+          return true;
+        } catch {
+          return false;
+        } finally {
+          fetching.current.delete(id);
+        }
+      }),
+    ).then((got) => {
+      if (got.some(Boolean)) meshLoaded();
+    });
+  }, [builder, models, tabId, scopeRef, hasScope, meshLoaded]);
+
   // A stable toast, however the editor hands it in.
   const toastRef = useLatest(toast);
   const say = useCallback((m: string) => toastRef.current(m), [toastRef]);
@@ -170,7 +218,6 @@ export function useModelEditor<V extends PagesModeView>({
   // Every other model page's picture, drawn off screen once the kernel is here and again after its model changes (an
   // undo, a peer, an agent): the canvas shows it out of focus and the Contents thumbnail is it. One page a frame,
   // a moment after the last change; the page in focus leaves its own (ModelCanvasOverlay).
-  const drawn = useRef(new Map<string, Model>());
   useEffect(() => {
     if (!rt || !builder || !pages) return;
     const due = pages.filter(
@@ -196,7 +243,7 @@ export function useModelEditor<V extends PagesModeView>({
     };
     timer = window.setTimeout(next, 400);
     return () => window.clearTimeout(timer);
-  }, [rt, builder, pages, models, focusId, setPreview]);
+  }, [rt, builder, pages, models, focusId, setPreview, meshes]);
 
   const view: ModelEditorView = useMemo(
     () => ({
@@ -215,6 +262,9 @@ export function useModelEditor<V extends PagesModeView>({
       previews,
       setPreview,
       toast: say,
+      blobs: scope,
+      meshes,
+      meshLoaded,
     }),
     [
       hasModelPage,
@@ -231,6 +281,9 @@ export function useModelEditor<V extends PagesModeView>({
       previews,
       setPreview,
       say,
+      scope,
+      meshes,
+      meshLoaded,
     ],
   );
 

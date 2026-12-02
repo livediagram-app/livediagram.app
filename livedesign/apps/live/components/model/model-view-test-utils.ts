@@ -30,6 +30,9 @@ export function modelView(parts: Model['parts'], canEdit = true) {
     previews: {},
     setPreview: vi.fn(),
     toast: vi.fn(),
+    blobs: null,
+    meshes: 0,
+    meshLoaded: vi.fn(),
   } as ModelEditorView;
   return { view, box, edit };
 }

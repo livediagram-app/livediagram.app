@@ -1,5 +1,5 @@
-// Flat outlines to extrude (docs/specs/032-model/model-pages.md "The 3D tools" Make 3D, "Pasting a drawing"): the
-// Make 3D shapes as path data, text as its letters' outlines, and anything drawn (an icon, pasted elements) traced
+// Flat outlines to extrude (docs/specs/032-model/model-pages.md "The 3D tools" Symbols, "Pasting a drawing"): the
+// Symbols shapes as path data, text as its letters' outlines, and anything drawn (an icon, pasted elements) traced
 // from a picture of it. Each comes out in the unit square with the aspect it was drawn in.
 import { parseInert } from '@liveworkspace/trusted-types';
 import { outlineFromPaths, type Outline } from '@livedesign/model-engine';
