@@ -544,7 +544,8 @@ one line in its band or tab, nested frames included; and a C4 card is as tall as
 need at the canvas's line height and as wide as its name needs on one line (the canvas cuts a card title with an
 ellipsis; a taller card's larger badge takes title room, so both are settled together). A heading is measured at its own text size and weight, as the canvas sets it (a carried `md` title needs half as much
 again as a 14 px one), and a tiered layout widens a group's frame to its heading as the flow does. These hold for
-elements an agent places by hand too: a `replace` with `elements`
+elements an agent places by hand too, a `create_document` tab's own `elements` included (`createdElements`), where a
+card also grows down to its body under its title as a C4 card does: a `replace` with `elements`
 widens each new box short of its longest word or heading (and each box the tab had that it resized, relabelled or
 restyled; only one left as it was keeps its size), moving what stands to its right, level with it, aside by
 as much and growing what holds it, so the gaps it was given stay (`widenToLabels`, label-fit.ts); and a `set` that
@@ -815,7 +816,8 @@ false` leaves it out, an object renames a kind (`{"external": "Third party"}`). 
   a loop round the node: with angled lines, out of the node's side at its upper quarter, up past its top and back
   down into the top's quarter on that side, round the corner with fewer boxes beside it, far enough out that its
   label sits on the loop's top run clear of the node (an ER table's `parent_of` was written over its own columns;
-  `graph-self-loops.ts`); the mindmap and cycle styles have no place for one (a branch cannot enter its own node, and
+  `graph-self-loops.ts`), and an edit that rewires a line from a box back to itself (`set` on its ends, `connect a a`)
+  loops it the same way; the mindmap and cycle styles have no place for one (a branch cannot enter its own node, and
   a ring's arcs run between stops), so there the node shows and the self-edge is dropped, as if never given: a cycle
   node whose only edge is a self-edge sits at the centre with the other nodes no edge joins.
 - `groups`: named clusters drawn as frames around their members and laid out as
