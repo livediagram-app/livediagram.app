@@ -57,43 +57,59 @@ What stays in the editor: reading a dropped or pasted file (`excalidraw-read.ts`
 
 ## `import_document`
 
-- `sniffImportFormat(text)`: `excalidraw` when `looksLikeExcalidraw(text)`; `drawio` on `<mxfile` or `<mxGraphModel`
-  (after leading space or an XML declaration); `plantuml` on `@startuml`; else `mermaid`.
-- `importedTab(text, format, tabId, mintId?)` (the tab named `IMPORT_DEFAULT_NAME`; the tool names it):
+- `sniffImportFormat(text)`: `drawio` when `sniffDrawio({ kind: 'text', text })` names a diagram or a library; else
+  `excalidraw` for a JSON object; `plantuml` on `@startuml` (and `@startmindmap`, `@startwbs`, `@startgantt`); else
+  `mermaid`.
+- `importedTabs(text, format, tabId, mintId?)`, async (draw.io inflates with `DecompressionStream`), answers
+  `{ ok, tabs, title, notes }` (a lone tab named `IMPORT_DEFAULT_NAME`; the tool names it):
   - `mermaid`: `graphInputOf({ mermaid })`, then `buildGraphTab`; notes from the graph input.
   - `excalidraw`: `sceneFromExcalidrawText`, then `landBoardScene(scene, { profile: 'whiteboard', placement: { kind:
 'origin' }, mintId })`; the tab is `{ id, name, opensIn, backgroundPattern, elements, templateChosen: true }`, as
     the editor's `importBoardsAsDocuments` builds it. Image requests are counted into a note; the report's skipped and degraded rules become
     `Left out (n): ...` and `Changed (n): ...` notes.
+  - `drawio`: `importDrawio({ kind: 'text', text }, { tabIdForPage, maxInflatedBytes: IMPORT_DRAWIO_MAX_INFLATED_BYTES })`,
+    the first page's tab id the one minted for the call, the rest `mintId()`. Each page is a tab
+    `{ id, name: truncateName(page name or "Page n"), elements, layers?, backgroundColor?, templateChosen: true }`, as
+    the editor's `drawioDocumentSource` builds them. A refusal with reason `too-large` answers `DRAWIO_TOO_LARGE`
+    (the 16 MB Worker budget, not the editor's 50 MB words); any other is "Could not read the draw.io file: " and the
+    importer's message. Notes: the pages-became-tabs line when there are several, the pictures line
+    (`read.images.length`), then `drawioSceneReport(read.report, read.pages)`'s skipped and degraded rules as for
+    Excalidraw. The title is the mxfile's `name` (`read.meta.name`).
 - The name: the call's, else the text's title (Mermaid front matter, the scene's title), else `IMPORT_DEFAULT_NAME`,
   through `truncateName`.
-- Then `POST /documents` with `source: 'mcp'` and `creationIntentOf(tab, null)`, and `imageResult` for the preview.
+- One tab takes the document's name; several keep their own. Then `POST /documents` with every tab, `source: 'mcp'`
+  and `creationIntentOf(first tab, null)`, and `imageResult` for the first tab's preview. `tabCount` and the summed
+  `elementCount` go in the answer.
 
 ## Constants
 
-| Name                    | Value              | Where                                          |
-| ----------------------- | ------------------ | ---------------------------------------------- |
-| `EXPORT_SVG_MAX_BYTES`  | 1,000,000          | `agent-verbs/src/mcp/export-history-import.ts` |
-| `IMPORT_TEXT_MAX_CHARS` | 2,000,000          | the same                                       |
-| `CHANGES_DEFAULT_LIMIT` | 20                 | the same                                       |
-| `IMPORT_DEFAULT_NAME`   | "Imported diagram" | the same                                       |
+| Name                               | Value              | Where                                          |
+| ---------------------------------- | ------------------ | ---------------------------------------------- |
+| `EXPORT_SVG_MAX_BYTES`             | 1,000,000          | `agent-verbs/src/mcp/export-history-import.ts` |
+| `IMPORT_TEXT_MAX_CHARS`            | 2,000,000          | the same                                       |
+| `CHANGES_DEFAULT_LIMIT`            | 20                 | the same                                       |
+| `IMPORT_DEFAULT_NAME`              | "Imported diagram" | the same                                       |
+| `IMPORT_DRAWIO_MAX_INFLATED_BYTES` | 16 MiB             | `apps/mcp/src/import-tab.ts`                   |
 
 ## Tests
 
-| What                                                                                                     | Where                                                                 |
-| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| The verbs' schemas: formats, limits, defaults                                                            | `packages/agent-verbs/src/mcp/export-history-import.test.ts`          |
-| Each tool's answer against its output schema                                                             | `apps/mcp/src/output-schema.test.ts`                                  |
-| Registration, annotations, telemetry, the tool list's byte budget                                        | `apps/mcp/src/tools.test.ts`, `apps/mcp/src/tool-list-budget.test.ts` |
-| Export: each format, an empty tab, an SVG past the cap, a tab by name                                    | `apps/mcp/src/export-tool.test.ts`                                    |
-| History: list, tab filter, empty; revert as Editor, Participant, Viewer, read-only token; 404            | `apps/mcp/src/history-tools.test.ts`                                  |
-| The revert route by role: an Editor link reverts, a Participant and a Viewer are refused, all three list | `apps/api/src/routes/changesets.test.ts`                              |
-| Import: sniffing, Mermaid, Excalidraw, draw.io and PlantUML refusals, a bad envelope, images noted       | `apps/mcp/src/import-tool.test.ts`                                    |
-| CPU budgets on a 60-node diagram                                                                         | `apps/mcp/src/export-import.perf.test.ts`                             |
+| What                                                                                                                                                    | Where                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| The verbs' schemas: formats, limits, defaults                                                                                                           | `packages/agent-verbs/src/mcp/export-history-import.test.ts`                            |
+| Each tool's answer against its output schema                                                                                                            | `apps/mcp/src/output-schema.test.ts`                                                    |
+| Registration, annotations, telemetry, the tool list's byte budget                                                                                       | `apps/mcp/src/tools.test.ts`, `apps/mcp/src/tool-list-budget.test.ts`                   |
+| Export: each format, an empty tab, an SVG past the cap, a tab by name                                                                                   | `apps/mcp/src/export-tool.test.ts`                                                      |
+| History: list, tab filter, empty; revert as Editor, Participant, Viewer, read-only token; 404                                                           | `apps/mcp/src/history-tools.test.ts`                                                    |
+| The revert route by role: an Editor link reverts, a Participant and a Viewer are refused, all three list                                                | `apps/api/src/routes/changesets.test.ts`                                                |
+| Import: sniffing, Mermaid, Excalidraw, draw.io (the plain, compressed and mixed fixtures; refusals; the inflate budget), PlantUML refused, images noted | `apps/mcp/src/import-tool.test.ts`                                                      |
+| The draw.io reader in a Worker's shape: XML bounds, HTML labels against the browser's parser, the mixed fixture                                         | `packages/drawio-import/src/{xml,html-fragment,label-parity,envelope,fixtures}.test.ts` |
+| CPU budgets on a 60-node diagram                                                                                                                        | `apps/mcp/src/export-import.perf.test.ts`                                               |
 
 ## Measured
 
 2026-12-02, Node, CPU time, best of three, on the perf test's 60-node, 59-edge diagrams: SVG export 3.1 ms, Mermaid
-export 0.1 ms, Mermaid import 7.4 ms, Excalidraw import 2.9 ms (budgets 60, 20, 100 and 60 ms). PNG raster of a
+export 0.1 ms, Mermaid import 7.4 ms, Excalidraw import 2.9 ms, draw.io import 8.2 ms plain and 8.9 ms compressed
+(budgets 60, 20, 100, 60 and 100 ms). The largest draw.io text the tool takes (2,000,000 characters, 8,999 elements)
+took 646 ms cold. PNG raster of a
 121-element tab (1424x1668, 92 KB) 77 ms wall in Node's resvg wasm, timed once outside the suite. The tool list:
-130,405 bytes compacted (budget 132,000).
+130,670 bytes compacted (budget 132,000).

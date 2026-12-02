@@ -4,7 +4,7 @@
 the drawing out (`export_document`), seeing and undoing what it changed (`list_changes`, `revert_change`), and bringing
 a diagram drawn elsewhere in (`import_document`). Each is a thin wrapper over code livediagram already has: the shared
 SVG renderer and Mermaid serialiser, the [changeset](agent-changesets.md) history and revert routes, and the editor's own
-Mermaid and Excalidraw importers. Nothing here is a second renderer or a second parser. The tools sit beside the others
+Mermaid, Excalidraw and draw.io importers. Nothing here is a second renderer or a second parser. The tools sit beside the others
 in the [MCP server](../015-api/mcp-server.md#4-tools) and follow its rules: annotations, facts not instructions, an output
 schema each, refusals in words that name the next call.
 
@@ -19,16 +19,16 @@ schema each, refusals in words that name the next call.
   edit could only try to edit it back by hand, which loses what a person changed in between. The revert route already
   keeps those elements.
 - **Import.** People bring diagrams from other tools. `create_document` reads Mermaid, but an assistant handed an
-  Excalidraw file had nothing to call.
+  Excalidraw or a draw.io file had nothing to call.
 
 ## The tools
 
-| Tool              | Behaviour   | Input                            | What it does                                                                |
-| ----------------- | ----------- | -------------------------------- | --------------------------------------------------------------------------- |
-| `export_document` | read        | `documentId`, `tabId?`, `format` | One tab as SVG text, a PNG image, or Mermaid text                           |
-| `list_changes`    | read        | `documentId`, `tabId?`, `limit?` | The document's recent changesets, newest first                              |
-| `revert_change`   | destructive | `documentId`, `changesetId`      | Undoes one changeset as a new changeset, keeping what changed since         |
-| `import_document` | write       | `text`, `format?`, `name?`       | A new document from Mermaid or Excalidraw text, one tab, with a PNG preview |
+| Tool              | Behaviour   | Input                            | What it does                                                                                         |
+| ----------------- | ----------- | -------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `export_document` | read        | `documentId`, `tabId?`, `format` | One tab as SVG text, a PNG image, or Mermaid text                                                    |
+| `list_changes`    | read        | `documentId`, `tabId?`, `limit?` | The document's recent changesets, newest first                                                       |
+| `revert_change`   | destructive | `documentId`, `changesetId`      | Undoes one changeset as a new changeset, keeping what changed since                                  |
+| `import_document` | write       | `text`, `format?`, `name?`       | A new document from Mermaid, Excalidraw or draw.io text (a tab per draw.io page), with a PNG preview |
 
 `tabId` takes a tab's id or its name, as every tool that reads a tab does
 ([MCP server](../015-api/mcp-server.md#418-what-the-tool-list-and-an-answer-cost) "A tab by its name"); without it the
@@ -90,11 +90,13 @@ first tab is read.
 
 ### `import_document`
 
-- Makes a **new document** with one tab from text in another tool's format, filed as `create_document` files one
-  (the caller's My Work root or their default folder), tagged made by AI. To add a Mermaid diagram to an existing
-  document, `add_tab` already takes `mermaid`.
-- `format` is `mermaid` or `excalidraw`; left out, it is read from the text: a JSON object whose `type` is
-  `excalidraw` (or Excalidraw's clipboard type) is Excalidraw, anything else Mermaid.
+- Makes a **new document** from text in another tool's format, filed as `create_document` files one (the caller's
+  My Work root or their default folder), tagged made by AI: one tab, or one per page of a draw.io file. To add a
+  Mermaid diagram to an existing document, `add_tab` already takes `mermaid`.
+- `format` is `mermaid`, `excalidraw` or `drawio`; left out, it is read from the text: what the draw.io importer's own
+  sniff (`sniffDrawio`) calls a diagram or a library is draw.io (an `mxfile`, a bare `mxGraphModel`, a `.drawio.svg`'s
+  text, draw.io's JSON export), then any other JSON object is Excalidraw, `@startuml` is PlantUML, anything else
+  Mermaid.
   - **Mermaid** goes through the same graph path as `create_document`'s `mermaid` (`graphInputOf`, the editor's
     `parseMermaid`, the agents' sequence reader), laid out in the template look; what the graph could not keep is said
     in `notes`, and a Mermaid type the server does not read is refused naming the form to use, as there.
@@ -104,25 +106,41 @@ first tab is read.
     the file land as empty picture frames (the MCP has no image upload step for a file's embedded pictures), counted in
     `notes` with how to fill them (`upload_image`, then `update_document`). What the landing skips is in `notes`, in the
     landing report's words.
-- **Answer:** `{ id, documentId, tabId, name, format, elementCount, folder, url, notes? }`, then the inline PNG of the
-  tab, as `create_document` answers.
+  - **draw.io** goes through the editor's own importer, `importDrawio` (`@livediagram/drawio-import`), exactly as the
+    Explorer's Import makes a document of a `.drawio` file: plain and compressed pages alike (draw.io's base64 of raw
+    deflate of the URI-encoded model, in one file or mixed), a bare `mxGraphModel`, a `.drawio.svg`'s text, draw.io's
+    JSON export. Each page becomes a diagram tab in the file's order, named as the page (else "Page n"), with its
+    layers and background. The importer reads its XML and HTML labels with its own pure readers, so a Worker reads a
+    file exactly as the editor does ([draw.io import](../020-import-export/drawio-import.md#where-it-lives)). Pictures
+    embedded in the file land as empty picture frames and are noted as for Excalidraw; what the importer changed or
+    left out is in `notes`, in the shared import report's words (`drawioSceneReport`), with a note that the pages
+    became tabs when there are several. A draw.io library (`mxlibrary`) is refused with the importer's words (it is
+    imported in the Explorer, to My shapes).
+- **Answer:** `{ id, documentId, tabId, tabCount, name, format, elementCount, folder, url, notes? }`, then the inline
+  PNG of the first tab, as `create_document` answers. `tabId` is the first tab's, `elementCount` counts every tab's.
 - `name` is the document's name (60-character cap, shortened as every name is); without it, a Mermaid front-matter
-  title, an Excalidraw scene's title, else "Imported diagram".
+  title, an Excalidraw scene's title, a draw.io file's `name`, else "Imported diagram". A one-tab document's tab takes
+  the same name; a draw.io file's tabs keep their pages' names.
 - **Limits.** `text` up to 2,000,000 characters (`IMPORT_TEXT_MAX_CHARS`), checked by the schema. Mermaid keeps its own
   layout cap ([Mermaid](../020-import-export/mermaid.md#limits)); Excalidraw keeps the tab's element cap
-  (`MAX_ELEMENTS_PER_TAB`), a larger scene refused in the landing's words.
-- **Errors** say what to change: text that is neither (an Excalidraw envelope that does not parse names the field; a
-  Mermaid that does not parse names the line), an empty text, a format that is not read yet (below).
+  (`MAX_ELEMENTS_PER_TAB`), a larger scene refused in the landing's words. draw.io keeps the importer's own limits
+  (100 pages, 10,000 elements a page, the rest counted in `notes`) and its XML reader's bounds (no declared entities,
+  256 levels of nesting, 1,000,000 elements), and inflates at most `IMPORT_DRAWIO_MAX_INFLATED_BYTES` (16 MB) of
+  compressed pages, a sixth of what the editor allows a browser tab, since a Worker has far less memory; past it the
+  answer says to split the file or import it in the editor.
+- **Errors** say what to change: text that is none of them (an Excalidraw envelope that does not parse names the
+  field; a Mermaid that does not parse names the line; a draw.io file is refused in the importer's own words, "Could
+  not read the draw.io file: Page 'Network' couldn't be decoded."), an empty text, a format that is not read yet
+  (below).
 
 #### Not yet
 
-| Format      | Why not yet                                                                                                                                                                                                                   | What the tool answers                                                                                                                           |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| draw.io XML | The editor's draw.io importer reads XML through the browser's DOM parser (`parseInert`), which a Worker does not have. Reading it in the MCP needs a Worker-safe XML reader under that importer first, not a second importer. | "draw.io files are not read here yet: open the file in the livediagram editor (Import, draw.io), or give the diagram as Mermaid."               |
-| PlantUML    | livediagram has no PlantUML importer anywhere.                                                                                                                                                                                | "PlantUML is not read here yet: give the diagram as Mermaid (a sequence diagram as `sequenceDiagram`, a class diagram's boxes as a flowchart)." |
+| Format   | Why not yet                                    | What the tool answers                                                                                                                           |
+| -------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| PlantUML | livediagram has no PlantUML importer anywhere. | "PlantUML is not read here yet: give the diagram as Mermaid (a sequence diagram as `sequenceDiagram`, a class diagram's boxes as a flowchart)." |
 
-`format` accepts `drawio` and `plantuml` so the refusal can say this; the text is sniffed for them too (`<mxfile`,
-`<mxGraphModel`, `@startuml`), so a model that passes one without naming it hears why rather than a Mermaid parse error.
+`format` accepts `plantuml` so the refusal can say this; the text is sniffed for it too (`@startuml` and its kin), so a
+model that passes one without naming it hears why rather than a Mermaid parse error.
 
 ## Cost
 
@@ -135,13 +153,21 @@ of three):
 | Export as Mermaid                                     | 0.1 ms   | 20 ms              |
 | Import Mermaid (parse and layout)                     | 7.4 ms   | 100 ms             |
 | Import Excalidraw (envelope, scene, landing)          | 2.9 ms   | 60 ms              |
+| Import draw.io, plain page (26 KB of XML)             | 8.2 ms   | 100 ms             |
+| Import draw.io, compressed page (2.5 KB)              | 8.9 ms   | 100 ms             |
 | PNG raster (resvg wasm, a 121-element tab, 1424x1668) | 77 ms    | none (see below)   |
 
 The PNG step is resvg in WebAssembly, which the Node unit tests do not load, so it has no budget test; it was timed
 once through `@liveworkspace/render-png` in Node (92 KB out). It is the same render the inline preview of every write
 already pays, so `export_document` with `png` costs one preview. Nothing here adds a request beyond reading the tab;
-an import adds the one create. The tool list grows by about 7.8 KB (130,405 bytes with the four tools), and its budget
-moves from 125,000 to 132,000 ([MCP server](../015-api/mcp-server.md#418-what-the-tool-list-and-an-answer-cost)).
+an import adds the one create. The tool list grows by about 8 KB (130,405 bytes with the four tools, 130,670 once
+draw.io was read), and its budget moves from 125,000 to 132,000
+([MCP server](../015-api/mcp-server.md#418-what-the-tool-list-and-an-answer-cost)).
+
+The largest draw.io import the tool takes, 2,000,000 characters of plain XML (about 4,500 boxes and their edges,
+8,999 elements), took 646 ms of CPU in Node, once and cold; the same diagram compressed (106 KB) 360 ms. That is a
+heavy call for a Worker and the price of a whole-file import, the same in kind as a large Excalidraw scene; the
+element caps bound it, and a file beyond them is better imported in the editor.
 
 ## Not in scope
 
@@ -149,5 +175,7 @@ moves from 125,000 to 132,000 ([MCP server](../015-api/mcp-server.md#418-what-th
   the CLI's `export --all` writes every tab to files.
 - PDF export: the editor's PDF path is Canvas-bound.
 - Reverting a person's own edits: only changesets are revertable, by design ([Agent changesets](agent-changesets.md#revert)).
-- Importing into an existing tab, or as a new tab of an existing document, from Excalidraw: a replace on an existing
-  tab repaints it in the tab's theme ([Edit operations](edit-operations.md)), which would lose the drawing's colours.
+- Importing into an existing tab, or as a new tab of an existing document, from Excalidraw or draw.io: a replace on an
+  existing tab repaints it in the tab's theme ([Edit operations](edit-operations.md)), which would lose the drawing's
+  colours.
+- A `.drawio.png` or a Visio file: the tool takes text, and both are binary. The editor imports them.

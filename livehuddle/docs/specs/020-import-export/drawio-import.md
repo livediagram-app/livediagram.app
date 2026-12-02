@@ -25,7 +25,7 @@ Two promises shape the design:
   labels, edges, convert), entry point `importDrawio(input, options)`. Sibling of the
   Excalidraw importer (`excalidraw-read.ts`); lazy-loaded by `useTabImport` so none of it lands in the editor's first
   load. It never throws on bad input: it returns `{ ok: false, error }` with a human-readable message.
-- `../livediagram/apps/editor/lib/drawio/report.ts`: draw.io's notes turned into the one import report every
+- `../livediagram/packages/drawio-import/src/report.ts`: draw.io's notes turned into the one import report every
   importer shares ([Board scene](board-scene.md) "The report"): what landed, counted by kind, and
   each change as a rule with its count.
 - In the same folder: `json-export.ts` (the JSON export, below), `library.ts` (shape libraries,
@@ -503,7 +503,7 @@ draw.io reports through the **one import report every importer shares** ([Board 
 (shapes, arrows, text boxes, sticky notes, images, frames, lines), then every change on the way in as
 a rule with its count, changes first and things left out after, then how the images came across (the
 [import image pipeline](import-image-pipeline.md)'s report). The importer tallies closed note kinds
-(`ImportNoteKind`) and `../livediagram/apps/editor/lib/drawio/report.ts` gives each its rule, in this order:
+(`ImportNoteKind`) and `../livediagram/packages/drawio-import/src/report.ts` gives each its rule, in this order:
 
 | Kind                      | Rule (the report shows "count · rule")                                         | Shown as |
 | ------------------------- | ------------------------------------------------------------------------------ | -------- |
