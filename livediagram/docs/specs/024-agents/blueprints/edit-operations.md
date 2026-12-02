@@ -312,7 +312,8 @@ means `newElementId` ([Ids](#ids)).
   does; it is painted, placed, given the layer of the placement reference when that layer is not locked, else
   `resolveActiveLayerId(layers, null)` (EO29, EO47), and appended to the element order. The JSON form may carry
   `element` (a whole raw element, as the MCP's `ops` mode sends) instead of `kind` and `fields`: it is taken as
-  given, its geometry kept, its `id` kept when free (`id_taken` otherwise).
+  given, its geometry kept, its `id` kept when free (`id_taken` otherwise). A note or shape it adds with no
+  `textSize` wears the one most of its type (and shape) on the tab wear, as a palette add does (EO58).
 - **`set <selector> key=value… [all]`.** Each target gets the fields in order. No geometry changes except named
   geometry and fit to label. A target the fields leave as it was is not touched, so it is never normalised (E1, I2).
 - **`rm <selector> [all] [keep-arrows]`.** Removes the targets. Arrows with an end pinned to (or `on-arrow` to) a
@@ -443,6 +444,12 @@ On the working state, in order:
 1. `normaliseElement` on every touched element (never on the rest: I2), noting `codeLanguage` / `codeTheme`
    coercions as `value_coerced`.
 2. Coerce every touched shape's `shape` with `coerceShapeKind`.
+   Then fit to label (`fitLabels`, `widenToLabels`): every element the changeset added, or whose `label`, `text`,
+   `textSize`, `iconId` or `shape` it wrote, widens to its longest word and heading and grows down to its wrapped lines
+   (`linesShortfall`, the lint's `label-overflow` measure with a write's spare), whatever size it was given. What stood
+   past it, level with it, moves on to keep the gap it had; a box holding it (a band or frame behind a row) grows to
+   keep its margin. Each box answers to the furthest that pushes it, so a row of notes grown alike moves what is below
+   once. Elements only moved aside print as `make room` (EO58).
 3. `landWorkshopArrivals(tab, elements, 'ops')`: on an event-storming tab, workshop notes added or moved land on
    lanes; a landed note joins `state.moved` with annotation `landed on a lane`.
 4. `rebindArrowAnchorsAfterMove(elements, geometryChanged)` for every boxed element whose box changed.

@@ -541,11 +541,14 @@ render cut. In the template look the boxes of one kind share the size the larges
 A box is never narrower than its **longest word**, an inline icon's room beside it taken off, so no word breaks
 mid-way ("CloudFron" / "t"); a group's frame and a boundary are never narrower than their **heading**, so it stays on
 one line in its band or tab, nested frames included; and a C4 card is as tall as its description's wrapped lines
-need at the canvas's line height. These hold for elements an agent places by hand too: a `replace` with `elements`
+need at the canvas's line height and as wide as its name needs on one line (the canvas cuts a card title with an
+ellipsis; a taller card's larger badge takes title room, so both are settled together). These hold for elements an agent places by hand too: a `replace` with `elements`
 widens each new box short of its longest word or heading, moving what stands to its right, level with it, aside by
 as much and growing what holds it, so the gaps it was given stay (`widenToLabels`, label-fit.ts); and a `set` that
-gives a box a longer word widens it around its centre (EO22). The lint's `label-overflow` names any word, heading or
-card description still cut.
+gives a box a longer word widens it around its centre (EO22). Any `update_document` that adds a box or writes its
+label or text size grows it down to its wrapped lines too, its band or frame and what is below making room (EO58),
+and a note added with no text size wears its neighbours'. The lint's `label-overflow` names any word, heading or
+card title or description still cut.
 
 **An actor's name sits under its figure.** A node shaped `actor` writes its name in the band under the stick
 figure's feet (`textAlignY: bottom`, as the palette's actor), and a line leaving it downward starts below the name,
