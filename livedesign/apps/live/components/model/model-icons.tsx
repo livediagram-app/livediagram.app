@@ -167,11 +167,6 @@ export const ModelGlyphs = {
   mirror: () => <FlipHorizontal2Glyph />,
   align: () => <AlignCenterVerticalGlyph />,
   drop: () => <ArrowDownToLineGlyph />,
-  plates: () => (
-    <Svg>
-      <path d="M2.5 15 6 9h6l-3.5 6ZM12 15l3.5-6h6L18 15ZM5.5 9V7.5M17.5 9V6.5" />
-    </Svg>
-  ),
   more: () => <EllipsisGlyph />,
   lock: () => <LockGlyph />,
   unlock: () => <LockOpenGlyph />,

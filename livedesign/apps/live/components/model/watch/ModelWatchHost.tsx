@@ -40,7 +40,6 @@ const ICONS: Record<string, () => React.ReactNode> = {
   'model-basics': () => ModelGlyphs.cube(),
   'model-keyring': ModelGlyphs.text,
   'model-icons': ModelGlyphs.icon,
-  'model-plates': ModelGlyphs.plates,
 };
 
 export function takenTopics(stored: string | null): Set<string> {

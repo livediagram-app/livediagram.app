@@ -244,14 +244,12 @@ export function ModelCanvasOverlay({
   }, [waiting, latest]);
 
   // The page's keys, while it is in focus and nothing is being typed.
-  const mirroring = useRef(0);
   useEffect(() => {
     if (!focusId) return;
     const key = (e: KeyboardEvent) => {
       if (keysTakenElsewhere()) return;
       const v = latest.current;
       const a = modelKeyAction(e, {
-        mirroring: Date.now() - mirroring.current < 2000,
         step: modelUi.get().snap,
         canEdit: v.canEdit,
       });
@@ -276,12 +274,6 @@ export function ModelCanvasOverlay({
           return act.toggleLock(v);
         case 'duplicate':
           return act.duplicate(v);
-        case 'mirror-menu':
-          mirroring.current = Date.now();
-          return modelUi.openMenu('mirror');
-        case 'mirror':
-          mirroring.current = 0;
-          return act.mirror(v, a.axis);
         case 'align-menu':
           return modelUi.openMenu('align');
         case 'drop':

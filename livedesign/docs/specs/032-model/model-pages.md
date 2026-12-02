@@ -433,42 +433,19 @@ the real 3D chrome while a person watches.
   once taken (kept in the browser).
 - **The topics.** **The Basics** (Add a Box, Size it in the Part panel, Colour it, a Round Hole grouped to cut through
   it, Look from the Top and back Home); **Make a Keyring** (a Key Fob from Badges, where its words are typed, Export);
-  **Icons in 3D** (Icons searched for a rocket, picked, then Import for a logo on a see-through background); **Plates**
-  (a Box on Plate 1, Add Plate and a Cylinder on it, back to Plate 1, Export's Every Plate).
+  **Icons in 3D** (Icons searched for a rocket, picked, then Import for a logo on a see-through background).
 - **The replay** runs on a copy of the model, starting from an empty plate: Example glides to each control and presses
   it (a ring as it lands), and the model page shows the copy. Nothing is committed, synced, saved or put in history;
-  ending it puts the design's model, the plate in view and the selection back as they were. A shield holds the page
+  ending it puts the design's model and the selection back as they were. A shield holds the page
   while it plays.
 - **The player**, low over the view above the dock: Example's line for the chapter, Pause and Play, the chapters (a
   press replays from that chapter's start), **Your Turn** (ends it and comes back to Get Started) and, once done,
   **More Topics**. Escape ends it. Under reduced motion the cursor jumps and the waits are short.
 
-## Plates
-
-A model prints on one plate or several (at most 9), so a model too big or too many-coloured for one print splits into
-prints of its own. Each part is on one plate (`plate`, 2 up; absent is the first), the model counting its plates
-(`plates`; absent is one, and never fewer than the last plate a part is on).
-
-- **One plate in view.** The view shows the plate in view and its parts alone, each person's own choice (never
-  synced; a plate removed by someone else shows the last one). Every tool acts on that plate as if it were the whole
-  model: adding a part puts it there, it lands on what is on that plate, Select All, Align, Duplicate's spot, the
-  Parts list, the print estimate and Ask AI all see that plate's parts and no other's. Undo and Redo take back
-  whatever plate an edit was on.
-- **The Plates button**, first in the bottom-right cluster (before Parts), names the plate in view (`2/3` with
-  several, `Plate` with one) and opens the plates above it: each plate a full-width row with its parts counted,
-  the one in view ticked, a press showing it. For an Editor, **Add Plate** (an empty plate after the last, shown at
-  once), **Move Selected Parts** (a row for each other plate: the selection, whole groups, moves there standing as it
-  stood, and that plate shows) and **Remove Plate n** (the plate in view, only once it is empty: "Move or delete its
-  parts first"; the plates after it move up one). A Viewer or Participant sees the button only when there are several
-  plates, to look at each.
-- **Exports** offer the plate in view, every plate (a file each), or the selected parts ("Exports" below).
-- Agents see every plate's parts, each with its plate; an agent's edit keeps a part's plate.
-
 ## Exports
 
 - **3D Print** (the Export dialog's card, while the tab has a model page; and the Export button in the 3D tools):
-  which model page, then what of it (**Export**, shown when there is a choice): **The Model** (one plate) or **This
-  Plate** and **Every Plate** (several: a file for each plate with parts, named `… - Plate 2.3mf`), and **Selected
+  which model page, then what of it (**Export**, shown when there is a choice): **The Model**, and **Selected
   Parts** while parts are selected (their groups whole, `… - Selection`); then **Format**: **3MF** (the default: one object per group or lone solid, in millimetres, its
   colours as one colour group, so Bambu Studio opens its colour import and matches each colour to a filament; the
   colours named in the file's description) or **STL** (binary, the

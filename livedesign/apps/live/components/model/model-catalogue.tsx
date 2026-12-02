@@ -527,7 +527,6 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
     // A catalogue: its browse (ModelIconsBrowser) is drawn by the strip, which holds the model.
     tiles: null,
     content: null,
-    width: 360,
     group: 0,
   },
   {

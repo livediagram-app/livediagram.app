@@ -55,14 +55,6 @@ async function add(r: Replay, category: RegExp, tile: RegExp): Promise<void> {
   await r.wait(700);
 }
 
-// Opens the plate in view's Plates button, then a row in it.
-async function plates(r: Replay, row: RegExp): Promise<void> {
-  await r.press(/^Plate/);
-  await r.wait(500);
-  await r.press(row);
-  await r.wait(600);
-}
-
 const BASICS: ModelTopic = {
   id: 'model-basics',
   title: 'The Basics',
@@ -212,47 +204,4 @@ const ICONS: ModelTopic = {
   ],
 };
 
-const PLATES: ModelTopic = {
-  id: 'model-plates',
-  title: 'Plates',
-  line: 'Split a model over several plates and export each as its own file.',
-  seconds: 25,
-  chapters: [
-    {
-      id: 'first',
-      name: 'Plate 1',
-      say: 'puts a Box on the first plate.',
-      run: async (r) => add(r, /^Basic/, /^Box\b/),
-    },
-    {
-      id: 'add',
-      name: 'Add Plate',
-      say: 'adds a plate: it shows on its own, empty, ready for the next part.',
-      run: async (r) => {
-        await plates(r, /^Add Plate/);
-        await add(r, /^Basic/, /^Cylinder\b/);
-      },
-    },
-    {
-      id: 'switch',
-      name: 'Switch',
-      say: 'goes back to Plate 1 from the Plates button.',
-      run: async (r) => plates(r, /^Plate 1\d+ parts?$/),
-    },
-    {
-      id: 'export',
-      name: 'Export',
-      say: 'exports Every Plate: a file for each, to print one after the other.',
-      run: async (r) => {
-        await r.press(/^Export$/);
-        await r.wait(800);
-        await r.press(/^Every Plate/);
-        await r.wait(1300);
-        await r.press(/^Cancel$/);
-        await r.wait(400);
-      },
-    },
-  ],
-};
-
-export const MODEL_TOPICS: readonly ModelTopic[] = [BASICS, KEYRING, ICONS, PLATES];
+export const MODEL_TOPICS: readonly ModelTopic[] = [BASICS, KEYRING, ICONS];

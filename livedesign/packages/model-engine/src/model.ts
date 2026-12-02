@@ -66,8 +66,6 @@ export type Part = {
   flip?: true; // text: mirrored, so its outline is made reflected when its text or font changes
   outline?: Outline; // text, outline
   mesh?: string; // mesh: its stored triangles' blob id (mesh.ts)
-  // The plate it prints on, 2 up to its model's plates (plates.ts); absent is the first.
-  plate?: number;
 };
 
 /** The build surfaces, by the names their makers sell them under (docs/specs/032-model/model-pages.md "The build
@@ -112,16 +110,12 @@ export type Model = {
   plate?: PlateId;
   // The plate's surface; absent (or one its plate has not) is the one it ships with.
   surface?: SurfaceId;
-  // How many plates it prints on, 2 to MODEL_MAX_PLATES (plates.ts); absent is one.
-  plates?: number;
 };
 
 /** The limits (docs/specs/032-model/model-pages.md "A model page", "Parts, holes and groups"). */
 // One model a tab (docs/specs/032-model/model-pages.md "One model a tab"): another model is another tab.
 export const MODEL_MAX_PAGES = 1;
 export const MODEL_MAX_PARTS = 300;
-// The most plates a model prints on (plates.ts).
-export const MODEL_MAX_PLATES = 9;
 export const PART_SIZE_MIN = 0.1;
 export const PART_SIZE_MAX = 1000;
 export const PART_AT_MAX = 2000;

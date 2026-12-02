@@ -62,7 +62,7 @@ describe('ModelSelectionToolbar', () => {
     expect(buttons[1]!.getAttribute('aria-label')).toMatch(/^Group/);
     expect(buttons.at(-1)!.getAttribute('aria-label')).toMatch(/^Delete/);
     // The names on the buttons, not the hover cards' descriptions (their shortcuts) said beside them.
-    expect(buttons.map((b) => b.textContent).join('')).toBe('MoveDrop');
+    expect(buttons.map((b) => b.textContent).join('')).toBe('MoveDropAlign');
     expect(bar1.hasAttribute('data-strip-glyphs')).toBe(false);
     cleanup();
     const parent = vi
@@ -81,12 +81,10 @@ describe('ModelSelectionToolbar', () => {
     const { view, box } = modelView([cube('a', 30)]);
     modelUi.select('p1', ['a']);
     bar(view);
-    // Align is a full-width row of the ⋯ menu, beside Mirror; picked, its grid shows in the same menu.
-    fireEvent.click(screen.getByRole('button', { name: /^More Tools/ }));
-    expect(
-      screen.getAllByRole('menuitem').map((r) => r.textContent?.match(/^(Mirror|Align)/)?.[0]),
-    ).toEqual(['Mirror', 'Align']);
-    fireEvent.click(screen.getByRole('menuitem', { name: /^Align/ }));
+    // Align, after Drop, opens its grid; there is no ⋯ menu and no Mirror.
+    expect(screen.queryByRole('button', { name: /^More Tools/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Mirror/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Align on the Plate/ }));
     expect(screen.getByText('Lines it up with the plate.')).toBeTruthy();
     expect(screen.queryByRole('group', { name: 'Align on Z' })).toBeNull();
     // The 3x3 grid: back at the top, front at the foot; a cell lines it up on X and Y at once.
@@ -109,16 +107,12 @@ describe('ModelSelectionToolbar', () => {
     expect(box.model.parts[0]!.at[1]).toBeCloseTo(0);
   });
 
-  it('opens the ⋯ menu at Mirror on M, back to its list after', () => {
-    const { view, box } = modelView([cube('a', 30)]);
+  it('opens Align on L', () => {
+    const { view } = modelView([cube('a', 30)]);
     modelUi.select('p1', ['a']);
     bar(view);
-    act(() => modelUi.openMenu('mirror'));
-    fireEvent.click(screen.getByRole('menuitem', { name: /^X: Left to Right/ }));
-    expect(box.model.parts[0]!.at[0]).toBeCloseTo(30);
-    expect(screen.queryByRole('menuitem', { name: /^X: Left to Right/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /^More Tools/ }));
-    expect(screen.getByRole('menuitem', { name: /^Mirror/ })).toBeTruthy();
+    act(() => modelUi.openMenu('align'));
+    expect(screen.getByRole('group', { name: 'Align on the plate' })).toBeTruthy();
   });
 
   it('picks the handles from the dropdown on the bar: Move, Turn or Size, the one in use shown and ticked', () => {

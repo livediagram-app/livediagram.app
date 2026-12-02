@@ -144,9 +144,9 @@ describe('3D Watch It Built', () => {
     expect(offer?.label).toBe('Watch It Built');
     act(() => offer!.start());
     expect(screen.getByText('The Basics')).toBeTruthy();
-    fireEvent.click(screen.getByText('Plates'));
+    fireEvent.click(screen.getByText('Make a Keyring'));
     expect(JSON.parse(localStorage.getItem('livedesign:model-watch-taken')!)).toEqual([
-      'model-plates',
+      'model-keyring',
     ]);
   });
 });

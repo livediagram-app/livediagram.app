@@ -4,7 +4,6 @@
 import { isMeshId } from './mesh';
 import {
   MODEL_MAX_PARTS,
-  MODEL_MAX_PLATES,
   OUTLINE_CONTOURS_MAX,
   OUTLINE_POINTS_MAX,
   PART_AT_MAX,
@@ -143,8 +142,6 @@ export function parsePart(v: unknown): Part | undefined {
   }
   if (outline) part.outline = outline;
   if (shape === 'mesh') part.mesh = v.mesh as string;
-  if (finite(v.plate) && v.plate >= 2 && v.plate <= MODEL_MAX_PLATES)
-    part.plate = Math.round(v.plate);
   return part;
 }
 
@@ -166,15 +163,7 @@ export function parseModel(v: unknown): Model {
   }
   const plate = isRecord(v) && isPlateId(v.plate) && v.plate !== 'bambu' ? v.plate : undefined;
   const surface = isRecord(v) && isSurfaceId(v.surface) ? v.surface : undefined;
-  // Plates: as many as asked, and never fewer than the last one a part is on; a part's past the cap goes to the first.
-  const asked = isRecord(v) && finite(v.plates) ? Math.round(v.plates) : 1;
-  const plates = Math.min(MODEL_MAX_PLATES, Math.max(asked, ...parts.map((p) => p.plate ?? 1)));
-  return {
-    parts,
-    ...(plate ? { plate } : {}),
-    ...(surface ? { surface } : {}),
-    ...(plates > 1 ? { plates } : {}),
-  };
+  return { parts, ...(plate ? { plate } : {}), ...(surface ? { surface } : {}) };
 }
 
 /** A tab's models by page id, each read defensively; a tab without any answers {}. */

@@ -24,23 +24,21 @@ const cube = (id: string, plate?: number) => ({
 });
 const pages = [{ id: 'p1', kind: 'model', name: 'Keyring' }] as unknown as LaidOutPage[];
 
-// docs/specs/032-model/model-pages.md "Exports", "Plates".
+// docs/specs/032-model/model-pages.md "Exports".
 describe('the 3D Print export', () => {
-  it('offers this plate, every plate and the selection on a model of several plates', () => {
-    const v = modelView([cube('a'), cube('b', 2)]);
-    v.box.model = { ...v.box.model, plates: 2 };
+  it('offers the model or the selection when parts are selected', () => {
+    const v = modelView([cube('a'), cube('b')]);
     modelUi.select('p1', ['a']);
     modelUi.openDialog('export');
     render(<ModelDialogs model={v.view} pages={pages} designName="Gifts" />);
-    expect(screen.getByText('This Plate')).toBeTruthy();
-    fireEvent.click(screen.getByText('Every Plate'));
+    expect(screen.getByText('The Model')).toBeTruthy();
     fireEvent.click(screen.getByText('Selected Parts'));
     fireEvent.click(screen.getByText('STL'));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(modelUi.get().dialog).toBeNull();
   });
 
-  it('offers no choice of what to export on one plate with nothing selected', () => {
+  it('offers no choice of what to export with nothing selected', () => {
     modelUi.openDialog('export');
     render(<ModelDialogs model={modelView([cube('a')]).view} pages={pages} designName="" />);
     expect(screen.queryByText('Export', { selector: 'legend' })).toBeNull();

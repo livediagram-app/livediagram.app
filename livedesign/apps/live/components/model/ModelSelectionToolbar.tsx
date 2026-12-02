@@ -4,14 +4,14 @@
 // selection toolbar floats over a selected element: Solid or Hole, Group or Ungroup, Duplicate, Drop to
 // Plate and Delete. Above the selection's box on screen, or under it when there is no room above; gone while a part
 // is dragged or turned, and for someone who may not edit.
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { withGroups } from '@livedesign/model-engine';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { modelUi, selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
 import * as act from '@/lib/model-editor/model-actions';
 import type { ScreenBox } from '@/lib/model-editor/scene';
 import { Tooltip } from '@livedesign/ui';
-import { ModelMoreMenu, type MorePane } from './ModelMoreMenu';
+import { ModelAlignGrid } from './ModelAlignGrid';
 import { ModelGlyphs } from './model-icons';
 import { Item, ToolButton, ToolMenu } from './model-tool-parts';
 
@@ -51,14 +51,6 @@ export function ModelSelectionToolbar({
   selectionBox: () => ScreenBox | null;
 }) {
   const ui = useModelUi();
-  // The ⋯ menu's first pane: a key's (M, L) when one opened it, else the list; read once as it opens.
-  const [morePane, setMorePane] = useState<MorePane>('list');
-  const [heardMenu, setHeardMenu] = useState(ui.menu?.n ?? 0);
-  if ((ui.menu?.n ?? 0) !== heardMenu) {
-    setHeardMenu(ui.menu?.n ?? 0);
-    if (ui.menu?.name === 'mirror' || ui.menu?.name === 'align') setMorePane(ui.menu.name);
-  }
-  const listNext = useCallback(() => setMorePane('list'), []);
   // The handles in use, shown on the Handles dropdown.
   const current = HANDLES.find(([mode]) => mode === ui.mode) ?? HANDLES[0];
   const sel = selectionOn(ui, view.focusId);
@@ -202,22 +194,17 @@ export function ModelSelectionToolbar({
           <ToolButton label="Drop to Plate" wide="Drop" shortcut="D" onClick={() => act.drop(view)}>
             {ModelGlyphs.drop()}
           </ToolButton>
-          {/* Mirror and Align, a full-width row each in the ⋯ menu; M and L open it at theirs. */}
+          {/* Align after Drop: its grid in a menu; L opens it. */}
           <ToolMenu
-            label="More Tools"
-            glyph={ModelGlyphs.more()}
+            label={units < 2 ? 'Align on the Plate' : 'Align'}
+            wide="Align"
+            shortcut="L"
+            glyph={ModelGlyphs.align()}
             width={260}
-            openSignal={ui.menu?.name === 'mirror' || ui.menu?.name === 'align' ? ui.menu.n : 0}
+            panelRole="dialog"
+            openSignal={ui.menu?.name === 'align' ? ui.menu.n : 0}
           >
-            {(close) => (
-              <ModelMoreMenu
-                model={view}
-                alone={units < 2}
-                start={morePane}
-                onStarted={listNext}
-                close={close}
-              />
-            )}
+            {(close) => <ModelAlignGrid model={view} alone={units < 2} onDone={close} />}
           </ToolMenu>
         </>
       )}

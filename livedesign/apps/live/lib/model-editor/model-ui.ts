@@ -20,15 +20,13 @@ export type ModelUi = {
   view: { name: CameraView; n: number } | null;
   // Shut with its × until the selection changes.
   panelShut: boolean;
-  // A tools menu a key opened (M: Mirror, L: Align), or the plate's button on the plate, raised each time.
-  menu: { name: 'mirror' | 'align' | 'plate'; n: number } | null;
+  // A tools menu a key opened (L: Align), raised each time.
+  menu: { name: 'align' | 'plate'; n: number } | null;
   // A model dialog open: the 3D Print export.
   dialog: 'export' | null;
   // Raised for each ask to type a text part's words (Edit Text, a double-click): the Part panel's Text field takes
   // the focus.
   editText: number;
-  // The plate in view on each model page, 1 up (docs/specs/032-model/model-pages.md "Plates"); absent is the first.
-  plateInView: Readonly<Record<string, number>>;
 };
 
 let state: ModelUi = {
@@ -41,7 +39,6 @@ let state: ModelUi = {
   menu: null,
   dialog: null,
   editText: 0,
-  plateInView: {},
 };
 const listeners = new Set<() => void>();
 
@@ -85,20 +82,12 @@ export const modelUi = {
     set({ view: { name, n: (state.view?.n ?? 0) + 1 } });
   },
   shutPanel: () => set({ panelShut: true }),
-  openMenu(name: 'mirror' | 'align' | 'plate'): void {
+  openMenu(name: 'align' | 'plate'): void {
     set({ menu: { name, n: (state.menu?.n ?? 0) + 1 } });
   },
   openDialog: (dialog: 'export' | null) => set({ dialog }),
   /** Opens the Part panel on the selected text's words, ready to type. */
   editText: () => set({ panelShut: false, editText: state.editText + 1 }),
-  /** Shows plate `n` of `pageId`: the selection, on the plate left, clears. */
-  showPlate(pageId: string, n: number): void {
-    if ((state.plateInView[pageId] ?? 1) === n) return;
-    set({
-      plateInView: { ...state.plateInView, [pageId]: n },
-      ...(state.pageId === pageId ? { selection: [] } : {}),
-    });
-  },
   /** For tests. */
   reset(): void {
     state = {
@@ -111,7 +100,6 @@ export const modelUi = {
       menu: null,
       dialog: null,
       editText: 0,
-      plateInView: {},
     };
     for (const fn of listeners) fn();
   },

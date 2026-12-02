@@ -30,8 +30,8 @@ describe('modelUi', () => {
     modelUi.view('fit');
     modelUi.view('fit');
     expect(modelUi.get().view).toEqual({ name: 'fit', n: 2 });
-    modelUi.openMenu('mirror');
-    expect(modelUi.get().menu).toEqual({ name: 'mirror', n: 1 });
+    modelUi.openMenu('align');
+    expect(modelUi.get().menu).toEqual({ name: 'align', n: 1 });
     modelUi.openDialog('export');
     expect(modelUi.get().dialog).toBe('export');
   });

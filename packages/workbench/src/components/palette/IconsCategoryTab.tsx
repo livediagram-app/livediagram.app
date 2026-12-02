@@ -94,6 +94,7 @@ export function createIconsCategoryTab({
     stickerResults,
     stickers,
     loading = false,
+    leaveOut,
   }: {
     addIcon: (iconId: string) => void;
     addSticker: (stickerId: string) => void;
@@ -107,12 +108,15 @@ export function createIconsCategoryTab({
     stickers: boolean;
     // The catalogue chunk is still loading (useIconCatalogs).
     loading?: boolean;
+    // Icon groups this palette has no use for, by id (a 3D model page leaves out Animated: a print cannot move).
+    leaveOut?: readonly string[];
   }) {
     const stored = useIconsSide();
     const side: IconsSide = stickers ? stored : 'icons';
     const searching = query.trim() !== '';
-    const categories: BrowserCategory<Entry>[] =
+    const all: BrowserCategory<Entry>[] =
       side === 'stickers' ? stickerBrowseGroups() : iconBrowseGroups();
+    const categories = leaveOut?.length ? all.filter((c) => !leaveOut.includes(c.id)) : all;
     const renderItems = (items: Entry[]): ReactNode => {
       const icons = items.filter(isIcon);
       const found = items.filter(isSticker);
