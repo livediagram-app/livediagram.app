@@ -16,6 +16,13 @@ import { MAKE_SHAPES, makeShapeOutline, type MakeShape } from '@/lib/model-edito
 import { DEFAULT_TEXT_FONT, textPartOutline } from '@/lib/model-editor/text-outline';
 import { ModelGlyphs, SHAPE_GLYPHS } from './model-icons';
 import { OBJECTS } from './model-catalogue-objects';
+import { PEGBOARD } from './model-catalogue-pegboard';
+import { BADGES } from './model-catalogue-badges';
+import { DESK, PLAY } from './model-catalogue-play';
+
+// One of the ready-made sections, its own category now, so no subheading inside it.
+const objects = (section: string): ModelTile[] =>
+  OBJECTS.filter((t) => t.section === section).map(({ section: _, ...t }) => t);
 import { glyph, HOLE, piece, tile, under } from './model-catalogue-tiles';
 
 type At = [number, number] | undefined;
@@ -588,23 +595,48 @@ export const MODEL_CATEGORIES: ModelCategory[] = [
     [
       [
         'Storage',
-        'Boxes, trays, bins and drawers, ready to print',
+        'Boxes, trays, bins and holders, ready to print',
         'M4 9 12 5l8 4v8l-8 4-8-4ZM4 9l8 4 8-4M12 13v8',
+        objects('Storage'),
+      ],
+      [
+        'Desk',
+        'Pen cups, a phone stand and cable tidies',
+        'M3 10h18M5 10v9M19 10v9M8 10V6h4v4',
+        DESK,
+      ],
+      [
+        'Home',
+        'Pots, rings, holders and labels for round the house',
+        'M4 11 12 4l8 7M6 9.5V20h12V9.5',
+        objects('Home'),
       ],
       [
         'Making',
-        'Enclosures, pegboards and grommets for projects',
+        'Enclosures, knobs, spacers and grommets for projects',
         'M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4Z',
+        objects('Making'),
       ],
-      ['Home', 'Pots and dishes for round the house', 'M4 11 12 4l8 7M6 9.5V20h12V9.5'],
+      [
+        'Pegboard',
+        'Panels, and hooks, shelves and bins that peg into them',
+        'M4 4h16v16H4ZM9 9h0M15 9h0M9 15h0M15 15h0',
+        PEGBOARD,
+      ],
+      [
+        'Badges',
+        'Key fobs, pin badges, coasters and tags, with words to change',
+        'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6Z',
+        BADGES,
+      ],
+      ['Play', 'Dice, a spinning top and game pieces', 'M4 4h16v16H4ZM9 9h0M12 12h0M15 15h0', PLAY],
     ] as const
-  ).map(([label, description, d]) => ({
+  ).map(([label, description, d, tiles]) => ({
     id: `model-${label.toLowerCase()}`,
     label,
     description,
     icon: glyph(<path d={d} />),
-    // Their own category now, so no subheading inside it.
-    tiles: OBJECTS.filter((t) => t.section === label).map(({ section: _, ...t }) => t),
+    tiles: [...tiles],
     content: null,
     group: 1,
   })),

@@ -189,13 +189,32 @@ to add, and Export stays in its card. For someone who may edit it:
     - Joining: **Peg** (5 mm), **Socket** (takes the peg) and **Hinge Knuckle** (a lying tube for a 3 mm pin).
     - Mounting: **Standoff** (8 mm), **Tall Standoff** (15 mm), **Screw Tab** (M3), **L Bracket** and **Foot**.
   - After a spacer, the ready-made things to print as they are or start from, a category each, each one group in one
-    colour (its holes striped), boxes hollow by their **Wall** (2 mm):
+    colour (its holes striped; words on it in white, a text part to double-click and retype), boxes hollow by their
+    **Wall** (2 mm):
     - **Storage**: **Open Box** (60 x 40 x 30 mm), **Lidded Box** (the box, and beside it a lid whose lip drops in with
-      0.2 mm to spare), **Divided Tray** (80 x 60 mm, four compartments), **Parts Bin** (a low front to reach in) and
-      **Drawer** (80 x 100 mm, a pull on its front).
-    - **Making**: **Project Box** (an enclosure with four posts for M2.5 screws and a cable slot), **Pegboard Panel**
-      (100 mm square, 5 mm holes 20 mm apart) and **Cable Grommet** (30 mm, with a flange).
-    - **Home**: **Plant Pot** (70 mm, a drain hole) and **Soap Dish** (100 x 70 mm, slots to drain).
+      0.2 mm to spare), **Divided Tray** (80 x 60 mm, four compartments), **Parts Bin** (a low front to reach in),
+      **Drawer** (80 x 100 mm, a pull on its front), **Small Box** (40 mm), **Battery Holder** (twelve AA standing) and
+      **SD Card Holder** (six slots).
+    - **Desk**: **Pen Cup** (70 mm, 90 tall), **Hex Pen Cup**, **Phone Stand** (a ramp and a lip), **Card Holder** and
+      **Cable Organiser** (four channels).
+    - **Home**: **Plant Pot** (70 mm, a drain hole), **Soap Dish** (100 x 70 mm, slots to drain), **Door Stop** (a 120
+      mm wedge), **Napkin Ring**, **Tea Light Holder** (for a 40 mm tea light) and **Plant Label** (a stake, its name on
+      top).
+    - **Making**: **Project Box** (an enclosure with four posts for M2.5 screws and a cable slot), **Cable Grommet** (30
+      mm, with a flange), **Knob** (30 mm, a 6 mm bore), **Spacer** (10 mm, for M3) and **Washer** (for M6).
+    - **Pegboard**: **Pegboard Panel** (100 mm square) and **Large Pegboard** (160 mm), 5 mm holes 20 mm apart; and
+      what pegs into them, each with 4.6 mm pegs 6 mm long on the 20 mm grid, the top ones with a lip that hooks behind
+      the panel: **Peg Hook** (40 mm), **Long Hook** (80 mm), **Double Hook**, **Tool Ring** (20 mm), **Shelf** (80 x 50
+      mm, a lip), **Screwdriver Rack** (five 9 mm holes), **Pegboard Bin** (60 x 40 mm), **Peg Mount** (a 40 mm plate
+      with four pegs to build on) and **Wall Spacer** (10 mm off the wall, M4). The hooks lie on their side and the
+      shelves and bins stand on their base with their back to the board, as each prints best.
+    - **Badges**: **Key Fob** (50 x 28 mm, a ring hole), **Pin Badge** (38 mm, a rim), **Name Badge** (75 x 30 mm),
+      **Round Coaster** and **Square Coaster** (95 mm, a rim), **Dog Tag**, **Luggage Tag** (a strap slot), **Bookmark**
+      (150 x 40 mm, 1.6 thick) and **Medal** (60 mm, a ribbon loop). A badge has a slot under it for a glued pin back.
+    - **Play**: **Dice** (16 mm, its pips dimpled in), **Spinning Top** (printed point up), **Pawn**, **Noughts and
+      Crosses** (a 90 mm board, an X and an O) and **Token** (30 mm).
+  - The strip shows every category, by name while there is room and as glyphs alone where there is not; only when even
+    the glyphs do not fit do the categories past the second fold behind **More**.
 - **Search** (S), at the strip's end, finds 3D parts alone: every tile above by its name, its description and its
   category, as cards; before anything is typed it lists them all, by category. A tile from it adds its part as the
   flyout's do, and closes it. The board's element types, which a model never takes, are not offered.

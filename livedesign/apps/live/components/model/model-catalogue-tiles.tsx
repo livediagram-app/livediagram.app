@@ -4,6 +4,7 @@
 // ready-made Objects.
 import type { ReactNode } from 'react';
 import * as act from '@/lib/model-editor/model-actions';
+import { DEFAULT_TEXT_FONT, textPartOutline } from '@/lib/model-editor/text-outline';
 import type { ModelTile } from './model-catalogue';
 import { Svg } from './model-icons';
 
@@ -41,3 +42,38 @@ export const piece = (
 
 // A hole tall enough to cut through most things it is dropped into, standing on the plate.
 export const HOLE = { hole: true as const, colour: '#9ca3af' };
+
+/** A ready-made thing with words standing on it (a key fob, a badge): the words drawn in the text face, then every
+ *  piece added as one group. The words take `width` mm at most, and no more than `depth` mm front to back. */
+export const wordsTile = (
+  id: string,
+  label: string,
+  description: string,
+  icon: ReactNode,
+  base: act.Piece[],
+  words: { text: string; width: number; depth: number; z: number; x?: number; y?: number },
+): ModelTile =>
+  tile(id, label, description, icon, async (view, at) => {
+    const made = await textPartOutline(words.text, DEFAULT_TEXT_FONT);
+    if (!made) return view.toast('The text could not be drawn. Try again in a moment.');
+    const a = Math.max(0.05, Math.min(20, made.aspect));
+    const w = Math.min(words.width, words.depth * a);
+    act.addPieces(
+      view,
+      [
+        ...base,
+        {
+          shape: 'text',
+          text: words.text,
+          font: DEFAULT_TEXT_FONT,
+          outline: made.outline,
+          size: [w, w / a, 1.2],
+          offset: [words.x ?? 0, words.y ?? 0, words.z],
+          // White words on the colour under them, to read and to print in a second filament.
+          colour: '#f4f4f5',
+        },
+      ],
+      `Model${label.replace(/\W/g, '')}`,
+      { at },
+    );
+  });

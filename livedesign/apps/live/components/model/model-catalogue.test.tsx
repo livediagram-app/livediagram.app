@@ -28,7 +28,7 @@ afterEach(() => modelUi.reset());
 
 // docs/specs/032-model/model-pages.md "The 3D tools".
 describe('the 3D palette', () => {
-  it('has eight categories, the ready-made things in a band of their own, each tile named, ids unique', () => {
+  it('has twelve categories, the ready-made things in a band of their own, each tile named, ids unique', () => {
     expect(MODEL_CATEGORIES.map((c) => c.label)).toEqual([
       'Basic',
       'Text',
@@ -36,10 +36,14 @@ describe('the 3D palette', () => {
       'Holes',
       'Fixings',
       'Storage',
-      'Making',
+      'Desk',
       'Home',
+      'Making',
+      'Pegboard',
+      'Badges',
+      'Play',
     ]);
-    expect(MODEL_CATEGORIES.map((c) => c.group)).toEqual([0, 0, 0, 0, 0, 1, 1, 1]);
+    expect(MODEL_CATEGORIES.map((c) => c.group)).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1]);
     for (const c of MODEL_CATEGORIES.slice(5)) {
       expect(c.tiles!.length, c.label).toBeGreaterThan(0);
       expect(c.tiles!.every((t) => !t.section)).toBe(true);
