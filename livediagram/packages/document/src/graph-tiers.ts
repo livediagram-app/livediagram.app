@@ -14,7 +14,7 @@ import {
   type TierRole,
 } from './graph-tiers-roles';
 import { ARRANGE_MAX_TRIES, arrangements, keepBest } from './graph-tiers-arrange';
-import { besideUsers, orderTiers, ROW_MAX, type Row } from './graph-tiers-order';
+import { besideUsers, oneGroup, orderTiers, ROW_MAX, type Row } from './graph-tiers-order';
 import { blockPlacer } from './graph-tiers-blocks';
 import { placer } from './graph-tiers-place';
 import { isBoxed, type BoxedElement, type Element } from './index';
@@ -147,7 +147,9 @@ export function tierOptions(
     const copy = rows.map((r) => ({ ids: [...r.ids] }));
     orderTiers(copy, ctx, rowMax, by);
     const beside = besideUsers(copy, neighbours, groupOf, stands);
-    return beside ? [copy, beside] : [copy];
+    return (beside ? [copy, beside] : [copy]).map((o) =>
+      Object.assign(o, { byEntries: by !== undefined }),
+    );
   });
 
   // 3. Place (graph-tiers-place.ts), choosing how the rows below the services stand (graph-tiers-arrange.ts).
@@ -163,12 +165,30 @@ export function tierOptions(
   const places = mixed ? [place, blockPlacer(laid, placeCtx, ownKey, keys)] : [place];
   const tries = Math.floor(ARRANGE_MAX_TRIES / (orders.length * places.length));
   const kept = places.flatMap((pl) =>
-    orders.flatMap((o) => arrangements(o, pl, rowKey, groupOf, neighbours, tries)),
+    orders.flatMap((o) =>
+      arrangements(o, pl, rowKey, groupOf, neighbours, tries).map((k) =>
+        Object.assign(k, { byEntries: o.byEntries }),
+      ),
+    ),
   );
   // Never a drawing whose group frames overlap (a group split over two rows, another group's row under its first):
   // unless every one does.
   const apart = kept.filter((k) => !framesOverlap(k.els));
-  return keepBest(apart.length ? apart : kept, keep).map((k) => k.els);
+  const pool = apart.length ? apart : kept;
+  // A services row all in one group split by who calls it (graph-tiers-order.ts) is one more option, drawn beside
+  // the best of the rest rather than in place of one of them.
+  const servicesRow = rows.find((r) => rowKey.get(r.ids[0]!) === 'service')?.ids ?? [];
+  const byCallers = oneGroup(servicesRow, groupOf);
+  const fresh = (k: { byEntries: boolean }) => byCallers && k.byEntries;
+  const picked = keepBest(
+    pool.filter((k) => !fresh(k)),
+    keep,
+  );
+  if (keep > 1) {
+    const best = pool.filter(fresh).sort((p, q) => q.score - p.score)[0];
+    if (best) picked.push(best);
+  }
+  return picked.map((k) => k.els);
 }
 
 /** Whether two frames overlap with neither inside the other. */

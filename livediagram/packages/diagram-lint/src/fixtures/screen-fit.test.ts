@@ -291,11 +291,11 @@ describe('screen fit', () => {
     // fold of it crosses six lines or more (Cancelled takes lines from six states, so each break cuts them; the best,
     // after Payment failed, 6 at 52%), and Cancelled placed outside the folds by its inputs crossed 10 at 60%.
     ['ride-lifecycle-run', 1, 0.34],
-    // Round 7 (2026-12-03), the framed overviews, held as they open: run 19's system overview 4 crossings at 45%, b17's
-    // containers 6 at 37%, b18's cluster 2 at 45%, run 13's AWS 1 at 50%, run 15's lanes 2 at 56%. Run 19's tiers
-    // have an arrangement opening at 54% (its eight services two rows of four), but drawn it crosses 10 lines, most
-    // inside the services frame between its two rows; ports on the frame edges would not reach those.
-    ['ride-overview-r7-run', 4, 0.44],
+    // Round 7 (2026-12-03), the framed overviews. Run 19's system overview, 4 crossings at 45%: its Core Services split
+    // by their callers (the three the gateway calls over the five they call) and Clients beside Edge
+    // (graph-tiers-pack.ts), 5 at 52%. Held as they open: b17's containers 6 at 37%, b18's cluster 2 at 45%, run 13's
+    // AWS 1 at 50%, run 15's lanes 2 at 56%.
+    ['ride-overview-r7-run', 5, 0.5],
     ['c4-containers-r7-run', 6, 0.36],
     ['cluster-r7-run', 2, 0.44],
     ['aws-r7-run', 1, 0.49],

@@ -84,6 +84,7 @@ import { turnedLayout } from './graph-turn';
 import { unloopedFlow } from './graph-back-edges';
 import { FOLD_MIN_GAIN } from './graph-fold-guard';
 import { chooseDrawn, type Candidate } from './graph-choice';
+import { tiersSideBySide } from './graph-tiers-pack';
 import { endStatesOf, onOuterRow } from './graph-sink';
 import { isBoxed, type BoxedElement, type Element } from './index';
 
@@ -438,6 +439,21 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       const tangled = Math.min(...sifted.map(straightCrossings)) > TANGLED_CROSSINGS;
       for (const tiers of tangled ? sifted.slice(0, 1) : sifted)
         candidates.push({ elements: headingsWhole(tiers), returns: [], dir: flowDir, tiers: true });
+      // The best tiers with two narrow neighbouring tiers side by side, where that opens them larger.
+      // Each tiers option with two narrow neighbouring tiers side by side, where that opens it larger
+      // (graph-tiers-pack.ts); judged against the option it was packed from.
+      if (flowDir === 'TB')
+        for (const source of candidates.filter((c) => c.tiers)) {
+          const packed = tiersSideBySide(source.elements);
+          if (packed)
+            candidates.push({
+              elements: packed,
+              returns: [],
+              dir: flowDir,
+              tiers: true,
+              packedFrom: source,
+            });
+        }
     }
     // Each drawn and the best kept (graph-choice.ts).
     const chosen = chooseDrawn(

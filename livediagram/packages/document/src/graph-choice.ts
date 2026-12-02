@@ -11,6 +11,8 @@ import type { Element } from './index';
 const TIERS_PREFERENCE = 1.25;
 // How near the best straight-line score a candidate layout must come to be drawn and compared.
 const DRAW_NEAR = 0.75;
+// The most lines a drawing with two tiers side by side may cross beyond the drawing it was packed from.
+const PACK_MAX_EXTRA = 1;
 
 /** One candidate layout, placed but not yet drawn. */
 export type Candidate = {
@@ -22,6 +24,8 @@ export type Candidate = {
   sink?: boolean;
   // A fold judged by where its lines cross as drawn (graph-fold-guard.ts): the unfolded flow's fit.
   fold?: { plainFit: number };
+  // Two of its tiers set side by side (graph-tiers-pack.ts): wins only crossing at most one line more than its source.
+  packedFrom?: Candidate;
 };
 
 /**
@@ -44,10 +48,22 @@ export function chooseDrawn(
   const top = Math.max(...bars); // (a drawn fold may lose by where its lines cross: it sets no bar)
   // With tiers to compare, only the best flow is drawn beside them: drawing is most of the cost.
   const hasTiers = candidates.some((c) => c.tiers);
-  const draw = (c: Candidate) => {
+  const drawnOf = new Map<Candidate, ReturnType<typeof drawOnce>>();
+  const draw = (c: Candidate) => drawnOf.get(c) ?? drawOnce(c);
+  const drawOnce = (c: Candidate) => {
     const els = finish(c);
     const crossings = candidates.length > 1 ? drawnCrossings(els) : 0;
-    return { els, crossings, dir: c.dir, tiers: c.tiers, sink: c.sink, fold: c.fold };
+    const d = {
+      els,
+      crossings,
+      dir: c.dir,
+      tiers: c.tiers,
+      sink: c.sink,
+      fold: c.fold,
+      packedFrom: c.packedFrom,
+    };
+    drawnOf.set(c, d);
+    return d;
   };
   const kept = candidates.filter((c, i) => c.tiers || pre[i]! >= top * (hasTiers ? 1 : DRAW_NEAR));
   // The flows first (the tiers are judged against their crossings), then each tiers option in turn.
@@ -64,6 +80,7 @@ export function chooseDrawn(
   const beats = (s: number, at: number) => s > bestScore || (s === bestScore && at < bestAt);
   const judge = (d: ReturnType<typeof draw>, at: number) => {
     if (d.sink && d.crossings >= fewestAsPlaced) return;
+    if (d.packedFrom && d.crossings > draw(d.packedFrom).crossings + PACK_MAX_EXTRA) return;
     const fit = fitOf(d.els);
     const crossings = d.fold ? foldJudged(d.els, fit, d.fold.plainFit) : d.crossings;
     if (crossings === null) return;

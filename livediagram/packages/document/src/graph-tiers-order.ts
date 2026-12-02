@@ -149,6 +149,15 @@ export function flowOrder(
 // A grouped row split evenly may split a group over two rows; another group sharing one of those rows then stands
 // inside the split group's frame (run 19's ML under the Core Services frame). Such members take a row of their own,
 // after the rest.
+/** Whether every one of `ids` sits in one top-level group. */
+export function oneGroup(ids: readonly string[], groupOf: ReadonlyMap<string, string>): boolean {
+  return (
+    ids.length > 0 &&
+    ids.every((id) => groupOf.has(id)) &&
+    new Set(ids.map((id) => groupOf.get(id)!.split('/')[0])).size === 1
+  );
+}
+
 function apartFromSplitGroups(
   chunks: string[][],
   groupOf: ReadonlyMap<string, string>,
@@ -183,9 +192,14 @@ export function splitWideRows(
   const size = Math.ceil(services.length / parts);
   const called = entries ? services.filter((id) => entries.has(id)) : [];
   const grouped = services.some((id) => groupOf.has(id));
+  const byEntries = [called, services.filter((id) => !entries?.has(id))].filter(
+    (c) => c.length > 0,
+  );
   const chunks = grouped
     ? apartFromSplitGroups(
-        Array.from({ length: parts }, (_, i) => services.slice(i * size, (i + 1) * size)),
+        entries && oneGroup(services, groupOf)
+          ? byEntries
+          : Array.from({ length: parts }, (_, i) => services.slice(i * size, (i + 1) * size)),
         groupOf,
       )
     : entries
