@@ -23,6 +23,7 @@ import {
   type Part,
   type PartShape,
   type Vec3,
+  setLocked,
 } from '@livedesign/model-engine';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { liveViewport } from './live-canvas';
@@ -89,11 +90,15 @@ export function addPieces(
   view.edit((m) => {
     let next = m;
     const ids: string[] = [];
-    for (const { offset: [ox, oy, oz] = [0, 0, 0], ...fields } of pieces) {
+    // One thing added, one colour: each solid piece after the first takes the first's (a lid the box's).
+    let colour: string | undefined;
+    for (const { offset: [ox, oy, oz] = [0, 0, 0], ...piece } of pieces) {
+      const fields = piece.colour || piece.hole || !colour ? piece : { ...piece, colour };
       const out = addPart(next, fields.shape, fields, Math.round(x) + ox, Math.round(y) + oy);
       if (!out) return null;
       next = oz ? moveParts(out.model, [out.id], [0, 0, oz]) : out.model;
       ids.push(out.id);
+      if (!colour && !piece.hole) colour = next.parts.find((p) => p.id === out.id)?.colour;
     }
     if (ids.length > 1) next = groupParts(next, ids);
     if (name && ids.length === 1)
@@ -137,6 +142,17 @@ function onSelection(
   view.edit((m) => change(m, ids), event);
 }
 
+/** Locks the selection, or unlocks it when every part of it is locked. */
+export const toggleLock = (view: ModelEditorView) =>
+  onSelection(
+    view,
+    (m, ids) => {
+      const on = new Set(ids);
+      const all = m.parts.filter((p) => on.has(p.id)).every((p) => p.locked);
+      return setLocked(m, ids, !all);
+    },
+    'ModelLock',
+  );
 export const toggleHole = (view: ModelEditorView, hole?: boolean) =>
   onSelection(
     view,
@@ -154,6 +170,17 @@ export const mirror = (view: ModelEditorView, axis: 0 | 1 | 2) =>
   onSelection(view, (m, ids) => mirrorParts(m, ids, axis, boundsFor(view, m)), 'ModelMirror');
 export const align = (view: ModelEditorView, axis: 0 | 1 | 2, at: AlignAt) =>
   onSelection(view, (m, ids) => alignParts(m, ids, axis, at, boundsFor(view, m)), 'ModelAlign');
+/** Lines the selection up on X and Y at once (the Align grid's cell): one step to undo. */
+export const alignPlan = (view: ModelEditorView, x: AlignAt, y: AlignAt) =>
+  onSelection(
+    view,
+    (m, ids) => {
+      const across = alignParts(m, ids, 0, x, boundsFor(view, m)) ?? m;
+      const done = alignParts(across, ids, 1, y, boundsFor(view, across)) ?? across;
+      return done === m ? null : done;
+    },
+    'ModelAlign',
+  );
 export const drop = (view: ModelEditorView) =>
   onSelection(view, (m, ids) => dropToPlate(m, ids, boundsFor(view, m)), 'ModelDrop');
 export const nudge = (view: ModelEditorView, delta: [number, number, number]) =>

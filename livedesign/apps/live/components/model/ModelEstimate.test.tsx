@@ -42,7 +42,7 @@ describe('the print estimate', () => {
     };
     act(() => setEstimatePrefs({ currency: 'GBP', pricePerKg: 25, infill: 0.15 }));
     render(<ModelEstimate model={view} />);
-    const button = screen.getByRole('button', { name: /Print estimate: .*min · .* g/ });
+    const button = screen.getByRole('button', { name: /Print estimate: .*, .* g/ });
     fireEvent.click(button);
     const dialog = screen.getByRole('dialog', { name: 'Print Estimate' });
     const rows = screen.getByRole('list', { name: 'Filament by colour' });
@@ -59,7 +59,7 @@ describe('the print estimate', () => {
     phone.on = true;
     const view = { ...modelView([part('a', '#3b82f6')], false).view, builder };
     render(<ModelEstimate model={view} />);
-    const button = screen.getByRole('button', { name: /Print estimate: .*min · .* g/ });
+    const button = screen.getByRole('button', { name: /Print estimate: .*, .* g/ });
     expect(button.textContent).toBe('');
     expect(button.querySelector('svg')).not.toBeNull();
     expect(button.className).toContain('w-11');
@@ -122,12 +122,14 @@ describe('the print estimate', () => {
   });
 
   it('writes durations in minutes, then hours and minutes', () => {
-    expect([0.2, 14.6, 60, 69.4, 605].map(formatDuration)).toEqual([
+    expect([0.2, 14.6, 60, 69.4, 605, 1440, 1570].map(formatDuration)).toEqual([
       '1 min',
       '15 min',
-      '1 h 00 min',
-      '1 h 09 min',
-      '10 h 05 min',
+      '1h',
+      '1h 9m',
+      '10h 5m',
+      '1d',
+      '1d 2h',
     ]);
   });
 });

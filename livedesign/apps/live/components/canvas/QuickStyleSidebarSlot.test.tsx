@@ -1,144 +1,80 @@
 // @vitest-environment jsdom
-// Where the Quick Style sidebar sits on a desktop (docs/specs/008-canvas/quick-style-panel.md "Where it sits"): beside a
-// docked Contents or in from the edge, below the Toolbar strip, and clear of what stands at the canvas's foot.
+// Where the Quick Style sidebar sits on a desktop (docs/specs/008-canvas/quick-style-panel.md "Where it sits"): docked as
+// Contents docks, flush beside a docked Contents or against the edge, from below the Toolbar strip to the canvas's foot.
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { contentsSidebarClearancePx } from '@liveworkspace/workbench/lib/contents-sidebar';
 import { setQuickStyleLane, useQuickStyleSidebarSlot } from '@/lib/quick-style-bar-slots';
 import { QuickStyleSidebarSlot } from './QuickStyleSidebarSlot';
 import {
-  QUICK_STYLE_SIDEBAR_EDGE,
-  QUICK_STYLE_SIDEBAR_TOP_DROP,
+  MODEL_PART_SIDEBAR_WIDTH,
   QUICK_STYLE_SIDEBAR_WIDTH,
-  quickStyleSidebarBottom,
-  quickStyleSidebarFoot,
+  quickStyleLaneLeft,
+  quickStyleSidebarFill,
   quickStyleSidebarLeft,
+  quickStyleSidebarWidth,
 } from './quick-style-sidebar-place';
 
 afterEach(cleanup);
 
-const box = (left: number, top: number, right: number, bottom: number) =>
-  ({
-    left,
-    top,
-    right,
-    bottom,
-    x: left,
-    y: top,
-    width: right - left,
-    height: bottom - top,
-  }) as DOMRect;
-const canvas = box(0, 0, 1200, 800);
-
 describe('quickStyleSidebarLeft', () => {
-  it('sits beside a docked Contents, at its live width and scale, else in from the edge', () => {
-    expect(quickStyleSidebarLeft(true, 1, 236)).toBe(contentsSidebarClearancePx(1, 236));
-    expect(quickStyleSidebarLeft(true, 1.25, 300)).toBe(contentsSidebarClearancePx(1.25, 300));
-    expect(quickStyleSidebarLeft(false, 1, 236)).toBe(QUICK_STYLE_SIDEBAR_EDGE);
+  it('sits flush against a docked Contents, at its live width and scale, else against the edge', () => {
+    expect(quickStyleSidebarLeft(true, 1, 236)).toBe(236);
+    expect(quickStyleSidebarLeft(true, 1.25, 300)).toBe(375);
+    expect(quickStyleSidebarLeft(false, 1, 236)).toBe(0);
   });
+});
 
-  it('is as wide as a colour row, its padding and border', () => {
+describe('quickStyleSidebarWidth', () => {
+  it('is a colour row wide, and the Part panel wide on a model page in focus', () => {
     expect(QUICK_STYLE_SIDEBAR_WIDTH).toBe(266);
-    // Level with a framed page's title bar, 20 px under the strip.
-    expect(QUICK_STYLE_SIDEBAR_TOP_DROP).toBe(10);
+    expect(quickStyleSidebarWidth(false)).toBe(QUICK_STYLE_SIDEBAR_WIDTH);
+    expect(quickStyleSidebarWidth(true)).toBe(MODEL_PART_SIDEBAR_WIDTH);
   });
 });
 
-describe('quickStyleSidebarFoot', () => {
-  const column = { left: 252, width: 266 };
-  it('keeps the edge inset with nothing at the foot', () => {
-    expect(quickStyleSidebarFoot(canvas, column, [])).toBe(QUICK_STYLE_SIDEBAR_EDGE);
-  });
-
-  it('stands above a panel or the bottom controls under its column, with a gap', () => {
-    // The Map in the bottom-left corner, 160 px tall from 16 px up.
-    expect(quickStyleSidebarFoot(canvas, column, [box(252, 624, 452, 784)])).toBe(176 + 12);
-    // Two feet: the taller wins.
-    expect(
-      quickStyleSidebarFoot(canvas, column, [box(252, 624, 452, 784), box(400, 740, 900, 784)]),
-    ).toBe(188);
-  });
-
-  it('ignores what stands beside its column, outside the canvas or has no size', () => {
-    expect(quickStyleSidebarFoot(canvas, column, [box(700, 740, 1180, 784)])).toBe(12);
-    expect(quickStyleSidebarFoot(canvas, column, [box(0, 740, 252, 784)])).toBe(12);
-    expect(quickStyleSidebarFoot(canvas, column, [box(252, 820, 452, 900)])).toBe(12);
-    expect(quickStyleSidebarFoot(canvas, column, [box(252, 700, 452, 700)])).toBe(12);
-    expect(quickStyleSidebarFoot(canvas, column, [box(252, -100, 452, 0)])).toBe(12);
+describe('quickStyleLaneLeft', () => {
+  it('puts the left corner panels beside the sidebar, 12 px clear, at its width and scale', () => {
+    expect(quickStyleLaneLeft(0, 1)).toBe(266 + 12);
+    expect(quickStyleLaneLeft(236, 1, 300)).toBe(236 + 300 + 12);
+    expect(quickStyleLaneLeft(0, 1.25, 300)).toBe(375 + 12);
   });
 });
 
-describe('quickStyleSidebarBottom', () => {
-  it('reads the feet around the slot in its chrome', () => {
-    const host = document.createElement('div');
-    host.getBoundingClientRect = () => canvas;
-    const el = document.createElement('div');
-    el.getBoundingClientRect = () => box(252, 70, 252, 788);
-    const corner = document.createElement('div');
-    corner.setAttribute('data-dock-corner', 'bottom-left');
-    corner.getBoundingClientRect = () => box(252, 624, 452, 784);
-    host.append(el, corner);
-    document.body.append(host);
-    expect(quickStyleSidebarBottom(el, 266)).toBe(188);
-    host.remove();
-    // Detached: nothing to read.
-    expect(quickStyleSidebarBottom(document.createElement('div'), 266)).toBe(12);
+describe('quickStyleSidebarFill', () => {
+  it('fills its place under the panels zoom: its design width, the height undone by the zoom', () => {
+    expect(quickStyleSidebarFill(1)).toEqual({ width: 266, height: '100%' });
+    expect(quickStyleSidebarFill(1.25, 300)).toEqual({ width: 300, height: '80%' });
   });
 });
 
 describe('QuickStyleSidebarSlot', () => {
-  it('offers its place as it mounts, placed by its props, and takes it back as it goes', () => {
+  it('offers its place as it mounts, docked down to the foot, and takes it back as it goes', () => {
     const seen: (HTMLElement | null)[] = [];
     function Probe() {
       seen.push(useQuickStyleSidebarSlot());
       return null;
     }
-    const host = document.createElement('div');
-    host.getBoundingClientRect = () => canvas;
-    document.body.append(host);
-    const { unmount, rerender } = render(
+    const { unmount } = render(
       <>
-        <QuickStyleSidebarSlot left={252} top={68} width={266} bottomLeftKey="" />
+        <QuickStyleSidebarSlot left={236} top={68} width={266} />
         <Probe />
       </>,
-      { container: host },
     );
     const el = seen.at(-1)!;
     expect(el.dataset.quickStyleSidebarSlot).toBe('');
-    expect(el.style.left).toBe('252px');
+    expect(el.style.left).toBe('236px');
     expect(el.style.top).toBe('68px');
-    expect(el.style.bottom).toBe('12px');
-    expect(el.className).toContain('pointer-events-none');
     expect(el.style.width).toBe('266px');
+    expect(el.className).toContain('bottom-0');
+    expect(el.className).toContain('pointer-events-none');
     // The lane, only while this person's Quick Style can show.
     expect(el.hasAttribute('data-quick-style-lane')).toBe(false);
     act(() => setQuickStyleLane(true));
     expect(el.hasAttribute('data-quick-style-lane')).toBe(true);
-    act(() => setQuickStyleLane(true));
     act(() => setQuickStyleLane(false));
     expect(el.hasAttribute('data-quick-style-lane')).toBe(false);
-    // A Map docked in the bottom-left corner: measured again as the corner changes.
-    const corner = document.createElement('div');
-    corner.setAttribute('data-dock-corner', 'bottom-left');
-    corner.getBoundingClientRect = () => box(0, 624, 452, 784);
-    host.append(corner);
-    el.getBoundingClientRect = () => box(252, 68, 252, 788);
-    rerender(
-      <>
-        <QuickStyleSidebarSlot left={252} top={68} width={266} bottomLeftKey="minimap" />
-        <Probe />
-      </>,
-    );
-    expect(el.style.bottom).toBe('188px');
-    // A window resize measures again.
-    corner.getBoundingClientRect = () => box(0, 700, 452, 784);
-    act(() => {
-      window.dispatchEvent(new Event('resize'));
-    });
-    expect(el.style.bottom).toBe('112px');
     unmount();
     render(<Probe />);
     expect(seen.at(-1)).toBeNull();
-    host.remove();
   });
 });

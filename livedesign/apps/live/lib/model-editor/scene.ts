@@ -9,6 +9,7 @@ import {
   DirectionalLight,
   DoubleSide,
   EdgesGeometry,
+  type BufferGeometry,
   Euler,
   Group,
   HemisphereLight,
@@ -38,6 +39,8 @@ import { plateOf, type Model, type Vec3 } from '@livedesign/model-engine';
 import type { BuiltModel, BuiltUnit, ModelBuilder } from '@livedesign/model-engine/build';
 import type { CameraView, GizmoMode } from './model-ui';
 import { BRAND, drawPlate, plateKeyOf } from './scene-plate';
+import { styleGizmo } from './scene-gizmo';
+import { GLOW_MS, glowAt, glowMesh, reducedMotion } from './scene-glow';
 import { stripeTexture, unitGeometry } from './scene-units';
 
 /** What the viewport asks of the editor. */
@@ -67,9 +70,15 @@ type UnitView = {
   unit: BuiltUnit;
   mesh: Mesh;
   outline: LineSegments | null;
+  // Its glow while selected (scene-glow), and when its flare began.
+  glow: Mesh | null;
+  glowFrom: number;
   // Every part id the unit holds.
   ids: string[];
 };
+
+// The View menu's glide, ms.
+const CAMERA_GLIDE_MS = 520;
 
 export class ModelScene {
   readonly renderer: WebGLRenderer;
@@ -112,6 +121,8 @@ export class ModelScene {
     ids: string[] | null;
     add: boolean;
     plate?: true;
+    // The parts under a press on the selection, nearest first (click-through).
+    behind?: string[][];
   } | null = null;
   // The plate's button on the plate (drawPlate), its two looks, and whether the pointer is over it.
   private plateButton: Mesh<PlaneGeometry, MeshBasicMaterial> | null = null;
@@ -158,9 +169,15 @@ export class ModelScene {
     input.addEventListener('mousedown', this.onMiddle);
     input.addEventListener('dblclick', this.onDouble);
     this.controls.addEventListener('change', () => this.render());
+    // Taking hold of the view stops a glide where it is.
+    this.controls.addEventListener('start', () => {
+      cancelAnimationFrame(this.glide);
+      this.glide = 0;
+    });
 
     this.gizmo = new TransformControls(this.camera, input);
     this.gizmo.setSize(0.9);
+    styleGizmo(this.gizmo);
     this.scene.add(this.gizmo.getHelper());
     this.gizmo.addEventListener('change', () => this.render());
     this.gizmo.addEventListener('dragging-changed', (e) => {
@@ -220,11 +237,17 @@ export class ModelScene {
         made.order.map((id) => this.materialFor(unit, id)),
       );
       mesh.castShadow = !unit.hole;
+      // A hole's edges drawn crisp and dark, so its shape reads as a cut, not a ghost of a solid.
+      if (unit.hole) {
+        mesh.add(holeEdges(made.geometry));
+        // After the solids, so a hole inside one draws over it.
+        mesh.renderOrder = 1;
+      }
       mesh.userData.order = made.order;
       mesh.userData.key = unit.key;
       this.world.add(mesh);
       const ids = this.idsOf(unit);
-      this.units.set(unit.key, { unit, mesh, outline: null, ids });
+      this.units.set(unit.key, { unit, mesh, outline: null, glow: null, glowFrom: 0, ids });
     }
     for (const [key, view] of this.units) if (!seen.has(key)) this.dropUnit(view);
     // Colours may change with no change to the mesh.
@@ -248,13 +271,20 @@ export class ModelScene {
       const key = 'hole';
       let m = this.materials.get(key);
       if (!m) {
+        // Dark glass with deep stripes: it reads as empty space, a cut, never a pale solid. Near opaque, and pulled
+        // toward the camera where its faces meet a solid's (a hole flush with a box's top), so the solid's colour
+        // never flickers through it.
         m = new MeshStandardMaterial({
           map: stripeTexture(),
           transparent: true,
-          opacity: 0.35,
+          opacity: 0.82,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
           depthWrite: false,
           side: DoubleSide,
-          roughness: 0.9,
+          roughness: 1,
+          metalness: 0,
         });
         this.materials.set(key, m);
       }
@@ -272,17 +302,37 @@ export class ModelScene {
   private dropUnit(view: UnitView): void {
     this.world.remove(view.mesh);
     view.mesh.geometry.dispose();
+    for (const child of view.mesh.children)
+      if (child.userData.holeEdges) (child as LineSegments).geometry.dispose();
     if (view.outline) {
       view.mesh.remove(view.outline);
       view.outline.geometry.dispose();
     }
+    this.dropGlow(view);
     this.units.delete(view.unit.key);
   }
 
   setSelection(ids: Iterable<string>): void {
+    const before = this.selection;
     this.selection = new Set(ids);
+    const now = performance.now();
+    const still = reducedMotion();
+    // Each part's flare starts once, when it joins the selection: a part selected again within the flare (an add from
+    // the palette selects as it lands), or rebuilt mid-flare, carries on the same shimmer, never a second.
+    for (const id of this.selection)
+      if (!before.has(id) && !(now - (this.flaredAt.get(id) ?? -Infinity) < GLOW_MS))
+        this.flaredAt.set(id, still ? -Infinity : now);
+    for (const [id, at] of this.flaredAt) if (now - at >= GLOW_MS) this.flaredAt.delete(id);
     for (const view of this.units.values()) {
       const on = view.ids.some((id) => this.selection.has(id));
+      if (on) {
+        const from = Math.max(...view.ids.map((id) => this.flaredAt.get(id) ?? -Infinity));
+        view.glowFrom = Number.isFinite(from) ? from : -GLOW_MS;
+        if (!view.glow) {
+          view.glow = glowMesh(view.mesh.geometry, BRAND, glowAt(now - view.glowFrom));
+          view.mesh.add(view.glow);
+        }
+      } else this.dropGlow(view);
       if (on && !view.outline) {
         view.outline = new LineSegments(
           new EdgesGeometry(view.mesh.geometry, 30),
@@ -297,6 +347,39 @@ export class ModelScene {
     }
     this.placeGizmo();
     this.render();
+    this.settleGlows();
+  }
+
+  private dropGlow(view: UnitView): void {
+    if (!view.glow) return;
+    view.mesh.remove(view.glow);
+    (view.glow.material as Material).dispose();
+    view.glow = null;
+  }
+
+  // When each part's flare began (setSelection), kept through rebuilds; gone once settled.
+  private readonly flaredAt = new Map<string, number>();
+  // The camera's glide to a view under way (glideTo).
+  private glide = 0;
+  // Eases each flaring glow to its rest tint, a frame at a time, and stops once all have settled.
+  private glowFrame = 0;
+  private settleGlows(): void {
+    if (this.glowFrame || this.disposed) return;
+    const step = () => {
+      this.glowFrame = 0;
+      if (this.disposed) return;
+      const now = performance.now();
+      let flaring = false;
+      for (const view of this.units.values()) {
+        if (!view.glow) continue;
+        const t = now - view.glowFrom;
+        (view.glow.material as MeshBasicMaterial).opacity = glowAt(t);
+        if (t < GLOW_MS) flaring = true;
+      }
+      this.render();
+      if (flaring) this.glowFrame = requestAnimationFrame(step);
+    };
+    this.glowFrame = requestAnimationFrame(step);
   }
 
   setMode(mode: GizmoMode): void {
@@ -323,9 +406,17 @@ export class ModelScene {
     return { min, max };
   }
 
+  /** Whether any of these parts is locked. */
+  private lockedIn(ids: readonly string[]): boolean {
+    if (!ids.length) return false;
+    const on = new Set(ids);
+    return this.model.parts.some((p) => p.locked && on.has(p.id));
+  }
+
   private placeGizmo(): void {
     const b = this.selectedBounds();
-    if (!b || !this.host.canEdit()) {
+    // A locked part has no handles: nothing moves it (docs/specs/032-model/model-pages.md "Locking").
+    if (!b || !this.host.canEdit() || this.lockedIn([...this.selection])) {
       this.gizmo.detach();
       return;
     }
@@ -403,17 +494,21 @@ export class ModelScene {
     );
   }
 
-  /** The unit under the pointer: its view and where the ray met it. */
-  private hit(e: PointerEvent): { view: UnitView; point: Vector3 } | null {
+  /** Every unit under the pointer, nearest first, each once, with where the ray first met it. */
+  private stackAt(e: PointerEvent): { view: UnitView; point: Vector3 }[] {
     this.ray.setFromCamera(this.ndc(e), this.camera);
     const meshes = [...this.units.values()].map((v) => v.mesh);
-    const hits = this.ray.intersectObjects(meshes, false);
-    // A solid in front of a hole is the one picked; a hole alone is picked through its see-through face.
-    const first =
-      hits.find((h) => !this.units.get(h.object.userData.key as string)?.unit.hole) ?? hits[0];
-    if (!first) return null;
-    const view = this.units.get(first.object.userData.key as string);
-    return view ? { view, point: first.point } : null;
+    const out: { view: UnitView; point: Vector3 }[] = [];
+    for (const h of this.ray.intersectObjects(meshes, false)) {
+      const view = this.units.get(h.object.userData.key as string);
+      if (view && !out.some((o) => o.view === view)) out.push({ view, point: h.point });
+    }
+    return out;
+  }
+
+  /** The unit under the pointer: the one drawn nearest, hole or solid, as the eye sees it. */
+  private hit(e: PointerEvent): { view: UnitView; point: Vector3 } | null {
+    return this.stackAt(e)[0] ?? null;
   }
 
   /** Whether the pointer is over the plate's button (shown only to someone who may edit). */
@@ -443,15 +538,23 @@ export class ModelScene {
       e.stopImmediatePropagation();
       return;
     }
-    const h = this.hit(e);
+    const stack = this.stackAt(e);
+    const h = stack[0] ?? null;
     const add = e.shiftKey;
-    this.press = { x: e.clientX, y: e.clientY, ids: h ? h.view.ids : null, add };
-    if (!h) return;
     // A press on a part: selected at once, so a drag moves it.
-    const selected = h.view.ids.some((id) => this.selection.has(id));
+    const selected = !!h && h.view.ids.some((id) => this.selection.has(id));
+    this.press = {
+      x: e.clientX,
+      y: e.clientY,
+      ids: h ? h.view.ids : null,
+      add,
+      // Pressed again on the part already selected, with others behind it: a click (no drag) reaches the next one.
+      behind: selected && !add ? stack.map((s) => s.view.ids) : undefined,
+    };
+    if (!h) return;
     if (!add && !selected) this.host.pick(h.view.ids, false);
-    if (add || !this.host.canEdit()) {
-      // Shift picks on release; nobody's drag turns the camera.
+    if (add || !this.host.canEdit() || this.lockedIn(h.view.ids)) {
+      // Shift picks on release; nobody's drag turns the camera, and a locked part does not move.
       this.controls.enabled = false;
       return;
     }
@@ -498,6 +601,7 @@ export class ModelScene {
     if (d && e.pointerId === d.pointerId) {
       this.drag = null;
       if (d.moved && d.delta.lengthSq() > 0) this.host.moved([d.delta.x, d.delta.y, 0]);
+      else if (!d.moved) this.clickThrough(press);
       this.resetUnits();
       this.placeGizmo();
       this.render();
@@ -512,6 +616,16 @@ export class ModelScene {
     if (press.add && press.ids) this.host.pick(press.ids, true);
     else if (!press.ids) this.host.pick(null, press.add);
   };
+
+  /** A click on the part already selected with others under it picks the next one behind, round to the nearest
+   *  again: what sits behind a part is always reachable without moving it. */
+  private clickThrough(press: typeof this.press): void {
+    const stack = press?.behind;
+    if (!stack || stack.length < 2) return;
+    const at = stack.findIndex((ids) => ids.some((id) => this.selection.has(id)));
+    const next = stack[(at + 1) % stack.length]!;
+    this.host.pick(next, false);
+  }
 
   private hoverPlateButton(over: boolean): void {
     if (over === this.plateButtonHover) return;
@@ -578,13 +692,46 @@ export class ModelScene {
           : name === 'right'
             ? new Vector3(1, 0, 0.12)
             : new Vector3(0.75, -1.1, 0.95);
-    this.camera.position.copy(target.clone().add(dir.normalize().multiplyScalar(dist)));
+    const to = target.clone().add(dir.normalize().multiplyScalar(dist));
+    cancelAnimationFrame(this.glide);
+    this.glide = 0;
+    // Asked for from the View menu (or F): the camera glides there round the target, not a jump cut.
+    if (draw && !reducedMotion()) return this.glideTo(to, target, dist);
+    this.placeCamera(to, target, dist);
+    if (draw) this.render();
+  }
+
+  private placeCamera(position: Vector3, target: Vector3, dist: number): void {
+    this.camera.position.copy(position);
     this.controls.target.copy(target);
     this.camera.near = Math.max(0.5, dist / 500);
     this.camera.far = dist * 20;
     this.camera.updateProjectionMatrix();
     this.controls.update();
-    if (draw) this.render();
+  }
+
+  /** Eases the camera to `to`, looking at `target`: the target slides, and the camera swings round it (its direction
+   *  turned, its distance eased), so it arcs rather than cutting through the model. A drag on the view stops it. */
+  private glideTo(to: Vector3, target: Vector3, dist: number): void {
+    const fromTarget = this.controls.target.clone();
+    const fromOffset = this.camera.position.clone().sub(fromTarget);
+    const fromDist = fromOffset.length();
+    const fromDir = fromOffset.normalize();
+    const toDir = to.clone().sub(target).normalize();
+    const start = performance.now();
+    const step = () => {
+      const t = Math.min(1, (performance.now() - start) / CAMERA_GLIDE_MS);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+      const aim = fromTarget.clone().lerp(target, e);
+      const along = fromDir.clone().lerp(toDir, e);
+      // Straight opposite directions pass through nothing: lean the halfway point up so it still turns.
+      if (along.lengthSq() < 1e-6) along.set(0, 0, 1);
+      const d = fromDist + (dist - fromDist) * e;
+      this.placeCamera(aim.clone().add(along.normalize().multiplyScalar(d)), aim, d);
+      this.draw();
+      this.glide = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    this.glide = requestAnimationFrame(step);
   }
 
   private allBounds(): { min: Vector3; max: Vector3 } | null {
@@ -747,6 +894,8 @@ export class ModelScene {
   dispose(): void {
     this.disposed = true;
     if (this.frame) cancelAnimationFrame(this.frame);
+    if (this.glowFrame) cancelAnimationFrame(this.glowFrame);
+    cancelAnimationFrame(this.glide);
     this.input.removeEventListener('mousedown', this.onMiddle);
     this.input.removeEventListener('dblclick', this.onDouble);
     this.input.removeEventListener('pointerdown', this.onDown, true);
@@ -765,3 +914,18 @@ export class ModelScene {
 
 /** Where the camera stands and what it looks at. */
 export type CameraPose = { position: [number, number, number]; target: [number, number, number] };
+
+// One material for every hole's edges.
+let holeEdgeMaterial: LineBasicMaterial | null = null;
+/** A hole's crisp edges (creases of 30° or more), drawn over its stripes. */
+function holeEdges(geometry: BufferGeometry): LineSegments {
+  holeEdgeMaterial ??= new LineBasicMaterial({
+    color: '#1e293b',
+    transparent: true,
+    opacity: 0.85,
+  });
+  const lines = new LineSegments(new EdgesGeometry(geometry, 30), holeEdgeMaterial);
+  lines.userData.holeEdges = true;
+  lines.raycast = () => {};
+  return lines;
+}

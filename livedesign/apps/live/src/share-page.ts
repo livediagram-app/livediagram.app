@@ -7,7 +7,7 @@ import { createSharePage } from '@liveworkspace/media';
 
 // What a named preview says under the design's name.
 export const SHARE_PITCH =
-  'Open it in livedesign: logos, wireframes and photos, designed together.';
+  'Open it in livedesign: logos, wireframes, photos and 3D models, designed together.';
 
 export const { isSharePagePath, sharePage } = createSharePage({
   app: 'livedesign',

@@ -269,13 +269,15 @@ describe('QuickStyleBar: the desktop sidebar', () => {
     document.body.removeEventListener('dblclick', onCanvas);
   });
 
-  it('wears the panel card in light and dark, follows the panel opacity, and slides in unless motion is reduced', () => {
+  it('is docked as Contents is, opaque in light and dark, and slides in unless motion is reduced', () => {
     render(<QuickStyleBar quickStyle={api()} pageId="p1" hidden={false} />);
     const cls = bar().className;
     expect(cls).toContain('bg-white');
     expect(cls).toContain('dark:bg-slate-900');
-    expect(cls).toContain('motion-safe:starting:-translate-x-2');
-    expect(bar().hasAttribute('data-panel-translucent')).toBe(true);
+    expect(cls).toContain('rounded-tr-2xl');
+    expect(cls).toContain('border-r');
+    expect(cls).toContain('motion-safe:starting:-translate-x-3');
+    expect(bar().hasAttribute('data-panel-translucent')).toBe(false);
     expect(bar().hasAttribute('data-quick-style-sidebar')).toBe(true);
   });
 });

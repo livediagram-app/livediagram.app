@@ -1,4 +1,8 @@
 'use client';
+import { Select } from '@liveworkspace/ui';
+import { NoMatches } from '@liveworkspace/ui';
+import { SearchInput } from '@liveworkspace/workbench/components/primitives/SearchInput';
+import { Spinner } from '@liveworkspace/ui';
 
 // The model pages' dialogs (docs/specs/032-model/model-pages.md "The 3D tools", "Exports"), centred modals each with
 // its illustrated header. Icon…: the icon library searched, the one picked made 3D. 3D Print: which model page and
@@ -20,7 +24,8 @@ import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { modelUi, useModelUi } from '@/lib/model-editor/model-ui';
 import { addOutline, boundsFor } from '@/lib/model-editor/model-actions';
 import { outlineOfIconMarkup } from '@/lib/model-editor/outlines';
-import { download, exportCheck, type ModelFormat } from '@/lib/model-editor/model-export';
+import { downloadBlob } from '@liveworkspace/ui/download-blob';
+import { exportCheck, type ModelFormat } from '@/lib/model-editor/model-export';
 import { IconPrims } from '@liveworkspace/workbench/components/primitives/icon-glyph';
 import { track } from '@/lib/telemetry';
 import { PhotoDialogHero } from '@/components/photo/PhotoDialogHero';
@@ -72,13 +77,13 @@ function IconDialog({ model: view, onClose }: { model: ModelEditorView; onClose:
         onClose={onClose}
       />
       <div className="flex flex-col gap-3 px-6 py-4">
-        <input
-          type="search"
-          aria-label="Search icons"
-          placeholder="Search icons: heart, rocket, home…"
+        <SearchInput
           value={q}
-          onChange={(e) => setQ(e.target.value)}
-          className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+          onChange={setQ}
+          placeholder="Search icons: heart, rocket, home…"
+          ariaLabel="Search icons"
+          clearAriaLabel="Clear the search"
+          clearDescription="Show every icon again."
         />
         <div
           className="grid max-h-[50vh] grid-cols-6 gap-1.5 overflow-y-auto sm:grid-cols-8"
@@ -88,9 +93,9 @@ function IconDialog({ model: view, onClose }: { model: ModelEditorView; onClose:
           {!loaded ? (
             <p className="col-span-full py-8 text-center text-sm text-slate-500">Loading icons…</p>
           ) : icons.length === 0 ? (
-            <p className="col-span-full py-8 text-center text-sm text-slate-500">
-              No icon matches “{q}”.
-            </p>
+            <div className="col-span-full">
+              <NoMatches things="icons" query={q} onClear={() => setQ('')} />
+            </div>
           ) : (
             icons.map((icon) => (
               <Tooltip key={icon.id} label={icon.label}>
@@ -104,7 +109,9 @@ function IconDialog({ model: view, onClose }: { model: ModelEditorView; onClose:
                   className="flex aspect-square cursor-pointer items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 disabled:cursor-wait dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   {making === icon.id ? (
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-brand-500" />
+                    <span className="text-brand-500">
+                      <Spinner size={18} />
+                    </span>
                   ) : (
                     <Glyph size={24} units={24}>
                       <IconPrims iconId={icon.id} />
@@ -156,7 +163,7 @@ function ExportDialog({
     try {
       const file = view.runtime.exportModel(m, view.builder, format, name);
       if (!file) return view.toast('Add a solid shape to export.');
-      download(file.blob, file.name);
+      downloadBlob(file.blob, file.name);
       track('Document', 'Exported', format === '3mf' ? 'Model3mf' : 'ModelStl');
       onClose();
     } finally {
@@ -189,17 +196,13 @@ function ExportDialog({
         {modelPages.length > 1 ? (
           <label className="flex flex-col gap-1">
             <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Model</span>
-            <select
-              value={pageId}
-              onChange={(e) => setPageId(e.target.value)}
-              className="h-9 cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-            >
+            <Select value={pageId} onChange={(e) => setPageId(e.target.value)}>
               {modelPages.map((p) => (
                 <option key={p.id} value={p.id}>
                   {pageLabel(pages, p.id)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         ) : null}
         <fieldset className="flex flex-col gap-2">

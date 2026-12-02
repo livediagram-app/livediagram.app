@@ -15,11 +15,11 @@ afterEach(() => {
 
 // docs/specs/032-model/model-pages.md "The viewport", "The build plate".
 describe('the camera views beside the zoom', () => {
-  it('opens Home, Top, Front, Right and Fit Selection, and a pick moves the camera', () => {
+  it('opens Home, Top, Front, Right and Frame Selection, and a pick moves the camera', () => {
     render(<ModelViewStrip />);
     fireEvent.click(screen.getByRole('button', { name: 'View' }));
-    for (const name of ['Home', 'Top', 'Front', 'Right'])
-      expect(screen.getByRole('menuitem', { name: new RegExp(name) })).toBeTruthy();
+    for (const name of ['Home', 'Top', 'Front', 'Right', 'Frame Selection'])
+      expect(screen.getByRole('menuitem', { name })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: /Top/ }));
     expect(modelUi.get().view?.name).toBe('top');
   });

@@ -1,6 +1,5 @@
 // Where the Quick Style sidebar sits on a desktop (docs/specs/008-canvas/quick-style-panel.md "Where it sits"): its
-// width, how far in from the canvas's left, and how far up from its foot, clear of what stands there.
-import { contentsSidebarClearancePx } from '@liveworkspace/workbench/lib/contents-sidebar';
+// width and how far in from the canvas's left, docked as Contents docks.
 import { QUICK_ROW_TARGETS, QUICK_TARGET_PX } from './quick-style-metrics';
 
 // Inside padding a side: a row's targets sit 12 px in, as they did in the popovers.
@@ -9,57 +8,39 @@ export const QUICK_STYLE_SIDEBAR_PADDING = 12;
 // never wraps and every row lines up under the widest.
 export const QUICK_STYLE_SIDEBAR_WIDTH =
   QUICK_ROW_TARGETS * QUICK_TARGET_PX + 2 * QUICK_STYLE_SIDEBAR_PADDING + 2;
-// Its inset from the canvas's left with no Contents docked, and from the canvas's foot with nothing there: the corner
-// panels' own resting inset.
-export const QUICK_STYLE_SIDEBAR_EDGE = 12;
+// On a model page in focus, where the Part panel is the sidebar: room for its colour picker (276 px) inside its padding.
+export const MODEL_PART_SIDEBAR_WIDTH = 300;
 
-/** How far below the Toolbar strip's clearance the sidebar's top sits: level with the title bar of a page framed
- *  below the strip (20 px under the strip, the clearance being 10). */
-export const QUICK_STYLE_SIDEBAR_TOP_DROP = 10;
-// The room kept above what stands at the canvas's foot.
-const FOOT_GAP = 12;
-
-/** Screen px from the canvas's left: beside a docked Contents (its width live), else the edge inset. */
+/** The sidebar's design width: the Part panel's on a model page in focus, else a colour row's. */
+export function quickStyleSidebarWidth(modelFocused: boolean): number {
+  return modelFocused ? MODEL_PART_SIDEBAR_WIDTH : QUICK_STYLE_SIDEBAR_WIDTH;
+}
+/** Screen px from the canvas's left: flush against a docked Contents (its width live), else against the edge. */
 export function quickStyleSidebarLeft(
   contentsDocked: boolean,
   panelScale: number,
   contentsWidth: number,
 ): number {
-  return contentsDocked
-    ? contentsSidebarClearancePx(panelScale, contentsWidth)
-    : QUICK_STYLE_SIDEBAR_EDGE;
+  return contentsDocked ? contentsWidth * panelScale : 0;
 }
 
-type Span = { left: number; right: number; top: number; bottom: number };
-
-/** Screen px from the canvas's foot to keep clear: above each of `feet` that stands under the sidebar's column (from
- *  `left` across `width`), with a gap; the edge inset when none does. */
-export function quickStyleSidebarFoot(
-  canvas: Span,
-  column: { left: number; width: number },
-  feet: readonly Span[],
+/** The bottom-left corner stack's left while the sidebar's lane is kept: beside the sidebar, never under it. */
+export function quickStyleLaneLeft(
+  sidebarLeft: number,
+  panelScale: number,
+  width: number = QUICK_STYLE_SIDEBAR_WIDTH,
 ): number {
-  let bottom = QUICK_STYLE_SIDEBAR_EDGE;
-  const right = column.left + column.width;
-  for (const foot of feet) {
-    if (foot.bottom <= foot.top || foot.right <= column.left || foot.left >= right) continue;
-    if (foot.top >= canvas.bottom || foot.bottom <= canvas.top) continue;
-    bottom = Math.max(bottom, Math.ceil(canvas.bottom - foot.top + FOOT_GAP));
-  }
-  return bottom;
+  return sidebarLeft + width * panelScale + QUICK_STYLE_CORNER_GAP;
 }
 
-// What can stand at the canvas's foot under the sidebar: the bottom-left corner stack and the bottom controls.
-export const QUICK_STYLE_SIDEBAR_FEET = '[data-dock-corner="bottom-left"], [data-zoom-cluster]';
+// The corner panels' resting inset, kept past the sidebar.
+const QUICK_STYLE_CORNER_GAP = 12;
 
-/** The foot to keep clear for the slot `el` (QuickStyleSidebarSlot), read from the chrome around it. */
-export function quickStyleSidebarBottom(el: HTMLElement, width: number): number {
-  const host = el.parentElement;
-  const canvas = (el.offsetParent ?? host)?.getBoundingClientRect();
-  if (!host || !canvas) return QUICK_STYLE_SIDEBAR_EDGE;
-  const slot = el.getBoundingClientRect();
-  const feet = Array.from(host.querySelectorAll<HTMLElement>(QUICK_STYLE_SIDEBAR_FEET), (f) =>
-    f.getBoundingClientRect(),
-  );
-  return quickStyleSidebarFoot(canvas, { left: slot.left, width }, feet);
+/** What a sidebar drawn at the panels' scale (`zoom`) spreads on to fill its place: its design width, and the place's
+ *  height undone by the zoom (zooms multiply). The Quick Style rows and a model page's Part panel both wear it. */
+export function quickStyleSidebarFill(
+  panelScale: number,
+  width: number = QUICK_STYLE_SIDEBAR_WIDTH,
+): { width: number; height: string } {
+  return { width, height: `${100 / panelScale}%` };
 }

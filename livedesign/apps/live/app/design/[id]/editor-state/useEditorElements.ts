@@ -243,6 +243,8 @@ export function useEditorElements({
     pages: pagesMode?.pages ?? null,
     activeTab,
     commitTabs,
+    tickTabs,
+    markCheckpoint,
     visibleRect: getViewportCanvasRect,
     viewport,
     canEdit: participant.can.modelEdit && !isReadOnly,

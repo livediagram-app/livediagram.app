@@ -8,16 +8,15 @@ import { useToolbarObstacle } from '@liveworkspace/workbench/hooks/canvas/toolba
 import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
 import { uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import type { QuickBarSectionId } from './quick-style-sections';
-import {
-  QUICK_STYLE_SIDEBAR_PADDING,
-  QUICK_STYLE_SIDEBAR_WIDTH,
-} from './quick-style-sidebar-place';
+import { QUICK_STYLE_SIDEBAR_PADDING, quickStyleSidebarFill } from './quick-style-sidebar-place';
 
 // Pressing in the sidebar must never reach the canvas: no marquee, no pan, no deselect, no tab menu.
 const stop = (e: SyntheticEvent) => e.stopPropagation();
 
+// Docked as Contents docks (PageContentsSidebar): opaque, filling its place to the canvas's foot, flush at its left,
+// its top-right corner rounded and its right edge bordered. The Part panel on a model page wears it too.
 export const QUICK_STYLE_SIDEBAR_CLASS =
-  'pointer-events-auto flex max-h-full min-h-0 cursor-default flex-col overflow-hidden rounded-lg border border-slate-200 bg-white text-slate-900 shadow-lg shadow-slate-900/5 motion-safe:transition-[opacity,translate] motion-safe:duration-micro motion-safe:ease-out motion-safe:starting:-translate-x-2 motion-safe:starting:opacity-0 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:shadow-slate-950/40';
+  'pointer-events-auto flex min-h-0 cursor-default flex-col overflow-hidden rounded-tr-2xl border-r border-t border-slate-200 bg-white text-slate-900 shadow-[4px_0_16px_-8px_rgb(15_23_42/0.12)] motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out motion-safe:starting:-translate-x-3 motion-safe:starting:opacity-0 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100';
 
 export function QuickStyleSidebar({
   sections,
@@ -43,8 +42,6 @@ export function QuickStyleSidebar({
       data-quick-style-sidebar=""
       // The custom colour editor sits beside it (SwatchOverridePopover).
       data-swatch-host=""
-      // A panel, so the panel-opacity preference (docs/specs/007-editor/user-preferences.md) applies to it.
-      data-panel-translucent=""
       data-testid="quick-style-bar"
       // A guided tour's anchor.
       data-tour-id="quick-style"
@@ -54,7 +51,7 @@ export function QuickStyleSidebar({
         e.preventDefault();
         e.stopPropagation();
       }}
-      style={{ ...uiScaleStyle(scale), width: QUICK_STYLE_SIDEBAR_WIDTH }}
+      style={{ ...uiScaleStyle(scale), ...quickStyleSidebarFill(scale) }}
       className={QUICK_STYLE_SIDEBAR_CLASS}
     >
       <h2
@@ -64,7 +61,7 @@ export function QuickStyleSidebar({
         Quick Style
       </h2>
       <div
-        className="flex min-h-0 flex-col divide-y divide-slate-100 overflow-y-auto overscroll-contain dark:divide-slate-700/70"
+        className="flex min-h-0 flex-1 flex-col divide-y divide-slate-100 overflow-y-auto overscroll-contain dark:divide-slate-700/70"
         style={{ paddingInline: QUICK_STYLE_SIDEBAR_PADDING - 1 }}
       >
         {sections.map((s) => (

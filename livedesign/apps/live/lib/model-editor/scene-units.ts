@@ -18,10 +18,11 @@ export function stripeTexture(): CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 32;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#e2e8f0';
+  // Slate glass with near-black stripes: the classic look of a cutter, empty space to be taken away.
+  g.fillStyle = '#94a3b8';
   g.fillRect(0, 0, 32, 32);
-  g.strokeStyle = '#94a3b8';
-  g.lineWidth = 5;
+  g.strokeStyle = '#334155';
+  g.lineWidth = 7;
   for (const o of [-32, 0, 32]) {
     g.beginPath();
     g.moveTo(o, 32);

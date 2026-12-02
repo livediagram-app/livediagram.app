@@ -259,13 +259,21 @@ describe('POST /api/model-ai', () => {
     expect(asked).toHaveLength(0);
   });
 
-  it('refuses someone with no grant or on a trashed design, and passes the grant refusal on', async () => {
+  it('answers a design kept in this browser only (no grant) as an Editor', async () => {
     granted.grant = null;
+    replies = [hook];
+    const res = await call();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ role: 'edit', dropped: false });
+    expect(asked).toHaveLength(1);
+  });
+
+  it('refuses a trashed design, and passes the grant refusal on', async () => {
+    granted.grant = { level: 'edit', tab: null, trashed: true };
     expect(await (await call()).json()).toEqual({
       error: 'model_ai_no_access',
       message: MODEL_AI_WORDS.noAccess,
     });
-    granted.grant = { level: 'edit', tab: null, trashed: true };
     expect((await call()).status).toBe(403);
     granted.refusal = new Response('down', { status: 503 });
     expect((await call()).status).toBe(503);

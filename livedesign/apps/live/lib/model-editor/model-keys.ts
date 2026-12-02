@@ -5,6 +5,7 @@ export type ModelKeyAction =
   | { do: 'hole' }
   | { do: 'group' }
   | { do: 'ungroup' }
+  | { do: 'lock' }
   | { do: 'duplicate' }
   | { do: 'mirror-menu' }
   | { do: 'mirror'; axis: 0 | 1 | 2 }
@@ -43,6 +44,7 @@ export function modelKeyAction(
   if (mirroring && !mod && (k === 'x' || k === 'y' || k === 'z'))
     return { do: 'mirror', axis: k === 'x' ? 0 : k === 'y' ? 1 : 2 };
   if (mod && k === 'g') return e.shiftKey ? { do: 'ungroup' } : { do: 'group' };
+  if (mod && e.shiftKey && k === 'l') return { do: 'lock' };
   if (mod && k === 'd') return { do: 'duplicate' };
   const by = (step > 0 ? step : 1) * (e.shiftKey ? 10 : 1);
   if (mod && k === 'arrowup') return { do: 'nudge', delta: [0, 0, by] };

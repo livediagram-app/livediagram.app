@@ -11,6 +11,7 @@ import {
   CategoryBarButtons,
   useCategoryBar,
 } from '@liveworkspace/workbench/components/palette/CategoryBar';
+import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { CategoryBarFlyout } from '@liveworkspace/workbench/components/palette/CategoryBarFlyout';
 import {
   flyoutCategoryWidthPx,
@@ -72,6 +73,7 @@ export function ModelShapeBar({
   // the tools, and drawn into it.
   // The strip's UI scale (docs/specs/007-editor/ui-scale.md): the flyout counter-zooms by it, as the palette's own.
   const scale = useUiScale('toolbar');
+  const phone = useIsMobileViewport();
   const [root, setRoot] = useState<HTMLElement | null>(null);
   // Found from the bar's own element: a parent's ref is not attached yet when a child's layout effect runs.
   const own = useRef<HTMLSpanElement>(null);
@@ -101,7 +103,7 @@ export function ModelShapeBar({
               kit={MODEL_KIT}
               actions={view}
               pendingDraw={null}
-              isMobile={false}
+              isMobile={phone}
               scale={scale}
             />,
             root,

@@ -69,7 +69,6 @@ function Frame({
   return (
     <ModelClusterPopover
       anchor={anchor}
-      anchorSelector="[data-model-ai]"
       art={modelAiHeroArt}
       title="Ask AI"
       subtitle="Build or change this model"

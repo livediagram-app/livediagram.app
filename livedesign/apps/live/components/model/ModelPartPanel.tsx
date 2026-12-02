@@ -1,12 +1,23 @@
 'use client';
+import { Select } from '@liveworkspace/ui';
 
 // The Part panel (docs/specs/032-model/model-pages.md "The Part panel"): what the selected parts are, and the place to
 // change them by number. Name, Solid or Hole, Colour, Size, Position, Turn and the shape's own settings; a field the
 // parts differ in shows blank and a value typed sets each. Size and Position are the selection's, as one: typing
 // a width stretches the whole selection, typing X moves it. A Participant or a Viewer reads it.
-import { isComposingKey, SettingsToggleRow } from '@liveworkspace/ui';
+import { CloseIcon, isComposingKey, Spinner } from '@liveworkspace/ui';
+import { Callout } from '@liveworkspace/ui/callout';
+import { SegmentedRadio } from '@liveworkspace/workbench/components/primitives/SegmentedRadio';
+import { AspectLock, AXES, NumberField } from './part-fields';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ColourPicker } from '@/components/colour/ColourPicker';
+import { QUICK_STYLE_SIDEBAR_CLASS } from '@/components/canvas/QuickStyleSidebar';
+import {
+  MODEL_PART_SIDEBAR_WIDTH,
+  quickStyleSidebarFill,
+} from '@/components/canvas/quick-style-sidebar-place';
+import { useUiScale } from '@liveworkspace/workbench/components/providers/ui-scale';
+import { uiScaleStyle } from '@liveworkspace/workbench/lib/ui-scale';
 import { useDesignColours } from '@/hooks/ui/useDesignColours';
 import {
   MODEL_PALETTE,
@@ -19,101 +30,17 @@ import {
   selectionBounds,
   withGroups,
   SHAPE_NAMES,
+  type Model,
   type Part,
   type Vec3,
 } from '@livedesign/model-engine';
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import { modelUi, selectionOn, useModelUi } from '@/lib/model-editor/model-ui';
-import { boundsFor, toggleHole } from '@/lib/model-editor/model-actions';
-import { evalArith, showMm } from '@/lib/model-editor/arith';
+import { boundsFor, toggleHole, toggleLock } from '@/lib/model-editor/model-actions';
 import { fontOf, MODEL_TEXT_FONTS, textPartOutline } from '@/lib/model-editor/text-outline';
 
-const AXES = ['X', 'Y', 'Z'] as const;
 const SIZE_NAMES = ['Width', 'Depth', 'Height'] as const;
-
-/** A number field: arithmetic allowed, set on Enter or leaving it, Escape puts it back. Blank shows the parts
- *  differ. */
-function NumberField({
-  label,
-  name = label,
-  value,
-  unit,
-  disabled,
-  min,
-  max,
-  onSet,
-}: {
-  label: string;
-  // The field's accessible name where its label alone repeats (Position X, Turn X).
-  name?: string;
-  value: number | null;
-  unit?: string;
-  disabled?: boolean;
-  min?: number;
-  max?: number;
-  onSet: (v: number) => void;
-}) {
-  const shown = value === null ? '' : showMm(value);
-  const [text, setText] = useState(shown);
-  const [bad, setBad] = useState(false);
-  // The value moved under the field (a drag, an undo, a peer): it shows the new one.
-  const [was, setWas] = useState(shown);
-  if (was !== shown) {
-    setWas(shown);
-    setText(shown);
-    setBad(false);
-  }
-  const commit = () => {
-    if (text === shown) return;
-    const v = evalArith(text);
-    if (v === null) {
-      setBad(true);
-      return;
-    }
-    const clamped = Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
-    setBad(false);
-    onSet(clamped);
-  };
-  return (
-    <label className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{label}</span>
-      <span
-        className={`flex items-center rounded-md border bg-white px-2 dark:bg-slate-950 ${
-          bad ? 'border-red-400' : 'border-slate-200 dark:border-slate-700'
-        } focus-within:border-brand-500`}
-      >
-        <input
-          type="text"
-          inputMode="decimal"
-          aria-label={name}
-          aria-invalid={bad}
-          value={text}
-          placeholder={value === null ? 'Mixed' : undefined}
-          disabled={disabled}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            // A key that confirms an input method's word is the method's.
-            if (isComposingKey(e)) return;
-            if (e.key === 'Enter') {
-              commit();
-              (e.target as HTMLInputElement).select();
-            } else if (e.key === 'Escape') {
-              setText(shown);
-              setBad(false);
-              (e.target as HTMLInputElement).blur();
-            }
-            e.stopPropagation();
-          }}
-          className="h-8 w-full min-w-0 bg-transparent text-sm tabular-nums text-slate-900 outline-none disabled:text-slate-500 dark:text-slate-100"
-        />
-        {unit ? (
-          <span className="pl-1 text-xs text-slate-500 dark:text-slate-400">{unit}</span>
-        ) : null}
-      </span>
-    </label>
-  );
-}
+const SIZE_TAGS = ['W', 'D', 'H'] as const;
 
 const Section = ({
   title,
@@ -125,8 +52,8 @@ const Section = ({
   aside?: ReactNode;
 }) => (
   <section className="flex flex-col gap-2 border-t border-slate-100 px-4 py-3 first:border-t-0 dark:border-slate-800">
-    <div className="flex items-center justify-between">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+    <div className="flex min-h-7 items-center justify-between">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         {title}
       </h3>
       {aside}
@@ -145,18 +72,29 @@ function shared<T>(parts: readonly Part[], read: (p: Part) => T): T | null {
 // The filament colours as the colour picker's swatches, each handing back its hex.
 const FILAMENTS = MODEL_PALETTE.map((c) => ({ id: c.hex, colour: c.hex, label: c.name }));
 
+const KINDS = [
+  { id: 'solid', label: 'Solid' },
+  { id: 'hole', label: 'Hole' },
+] as const satisfies readonly { id: 'solid' | 'hole' | 'mixed'; label: string }[];
+
 export function ModelPartPanel({
   model: view,
   sheet = false,
+  docked = false,
 }: {
   model: ModelEditorView;
   sheet?: boolean;
+  // On a desktop: the Quick Style sidebar, docked down the canvas's left (docs/specs/032-model/model-pages.md "The Part
+  // panel"), wearing its frame and filling its place.
+  docked?: boolean;
 }) {
   const ui = useModelUi();
+  const panelScale = useUiScale('panels');
   const yours = useDesignColours();
   const sel = selectionOn(ui, view.focusId);
   const model = view.model;
-  const [lock, setLock] = useState(false);
+  // Keep Aspect Ratio, on by default (docs/specs/032-model/model-pages.md "The Part panel").
+  const [lock, setLock] = useState(true);
   const [busy, setBusy] = useState(false);
   // Edit Text or a double-click on a text part: its words take the focus, all of them selected to type over.
   const textField = useRef<HTMLInputElement>(null);
@@ -170,7 +108,9 @@ export function ModelPartPanel({
   const ids = withGroups(model, sel);
   const parts = model.parts.filter((p) => ids.has(p.id));
   if (!parts.length) return null;
-  const may = view.canEdit;
+  // Locked: shown, never changed, until it is unlocked (docs/specs/032-model/model-pages.md "Locking").
+  const locked = parts.some((p) => p.locked);
+  const may = view.canEdit && !locked;
   const one = parts.length === 1 ? parts[0]! : null;
   // The words to edit: the one text part selected, alone or in its group (a Name Tag's).
   const lettered = parts.filter((p) => p.shape === 'text');
@@ -185,22 +125,48 @@ export function ModelPartPanel({
   const hole = shared(parts, (p) => !!p.hole);
   const colour = shared(parts, (p) => p.colour);
   const shape = shared(parts, (p) => p.shape);
-  const patch = (fields: Partial<Part>, event?: string) =>
-    view.edit((m) => patchParts(m, sel, fields), event);
-
-  const setSize = (axis: 0 | 1 | 2, v: number) => {
-    if (!size || !centre || size[axis] <= 0) return;
-    const k = v / size[axis];
-    const factor: Vec3 = lock
-      ? [k, k, k]
-      : [axis === 0 ? k : 1, axis === 1 ? k : 1, axis === 2 ? k : 1];
-    view.edit((m) => scaleParts(m, sel, factor, centre), 'ModelSize');
-  };
-  const setPosition = (axis: 0 | 1 | 2, v: number) => {
-    if (!centre) return;
-    const d: Vec3 = [0, 0, 0];
-    d[axis] = v - centre[axis];
-    view.edit((m) => moveParts(m, sel, d));
+  // `live`: one step of a scrub or a wheel, shown at once and undone with its run (settled by `view.settle`).
+  const patch = (fields: Partial<Part>, event?: string, live = false) =>
+    view.edit((m) => patchParts(m, sel, fields), event, live);
+  // Size and Position read the selection's box off the model each edit runs on, so a fast run never works from a stale
+  // one.
+  const boxOf = (m: Model) => selectionBounds(m, sel, boundsFor(view, m));
+  const setSize = (axis: 0 | 1 | 2, v: number, live = false) =>
+    view.edit(
+      (m) => {
+        const b = boxOf(m);
+        if (!b) return null;
+        const side = b.max[axis] - b.min[axis];
+        if (side <= 0) return null;
+        const k = v / side;
+        const factor: Vec3 = lock
+          ? [k, k, k]
+          : [axis === 0 ? k : 1, axis === 1 ? k : 1, axis === 2 ? k : 1];
+        const at: Vec3 = [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.min[2]];
+        return scaleParts(m, sel, factor, at);
+      },
+      'ModelSize',
+      live,
+    );
+  const setPosition = (axis: 0 | 1 | 2, v: number, live = false) =>
+    view.edit(
+      (m) => {
+        const b = boxOf(m);
+        if (!b) return null;
+        const now = axis === 2 ? b.min[2] : (b.min[axis] + b.max[axis]) / 2;
+        const d: Vec3 = [0, 0, 0];
+        d[axis] = v - now;
+        return moveParts(m, sel, d);
+      },
+      undefined,
+      live,
+    );
+  const settle = () => view.settle();
+  const setTurn = (axis: 0 | 1 | 2, v: number, live = false) => {
+    if (!one) return;
+    const turn = [...(one.turn ?? [0, 0, 0])] as Vec3;
+    turn[axis] = v;
+    patch({ turn }, 'ModelTurn', live);
   };
   const setText = async (text: string) => {
     const one = words;
@@ -249,10 +215,23 @@ export function ModelPartPanel({
       data-model-part-panel=""
       role="region"
       aria-label="Part"
+      data-quick-style-sidebar={docked ? '' : undefined}
+      // Pressing in the sidebar never reaches the canvas: no deselect, no orbit.
+      onPointerDown={docked ? (e) => e.stopPropagation() : undefined}
+      style={
+        docked
+          ? {
+              ...uiScaleStyle(panelScale),
+              ...quickStyleSidebarFill(panelScale, MODEL_PART_SIDEBAR_WIDTH),
+            }
+          : undefined
+      }
       className={
-        sheet
-          ? 'flex flex-col'
-          : 'flex w-80 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-900/95'
+        docked
+          ? QUICK_STYLE_SIDEBAR_CLASS
+          : sheet
+            ? 'flex flex-col'
+            : 'flex w-80 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-xl backdrop-blur dark:border-slate-700 dark:bg-slate-900/95'
       }
     >
       <header className="flex items-center gap-2 px-4 pb-1 pt-3">
@@ -260,7 +239,9 @@ export function ModelPartPanel({
           {title}
         </h2>
         {busy ? (
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-brand-500" />
+          <span className="text-brand-500">
+            <Spinner size={16} />
+          </span>
         ) : null}
         {sheet ? null : (
           <button
@@ -269,11 +250,29 @@ export function ModelPartPanel({
             onClick={() => modelUi.shutPanel()}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
-            ×
+            <CloseIcon />
           </button>
         )}
       </header>
-      <div className="max-h-[min(70vh,640px)] overflow-y-auto">
+      <div
+        className={
+          docked
+            ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain'
+            : 'max-h-[min(70vh,640px)] overflow-y-auto'
+        }
+      >
+        {locked && view.canEdit ? (
+          <div className="mx-3 mt-3">
+            <Callout
+              tone="warning"
+              size="sm"
+              title="Locked"
+              action={{ label: 'Unlock', onSelect: () => toggleLock(view) }}
+            >
+              Unlock it to move or change it.
+            </Callout>
+          </div>
+        ) : null}
         {/* The words first: what a text part is for (docs/specs/032-model/model-pages.md "The Part panel"). */}
         {words ? (
           <Section title="Text">
@@ -300,19 +299,20 @@ export function ModelPartPanel({
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Font
               </span>
-              <select
+              <Select
                 aria-label="Font"
+                size="sm"
+                className="w-full"
                 disabled={!may || busy}
                 value={fontOf(words.font).id}
                 onChange={(e) => void setFont(e.target.value)}
-                className="h-8 cursor-pointer rounded-md border border-slate-200 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               >
                 {MODEL_TEXT_FONTS.map((id) => (
                   <option key={id} value={id}>
                     {fontOf(id).label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </Section>
         ) : null}
@@ -340,29 +340,15 @@ export function ModelPartPanel({
           </Section>
         ) : null}
         <Section title="Kind">
-          <div
-            role="radiogroup"
-            aria-label="Solid or Hole"
-            className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
-          >
-            {([false, true] as const).map((h) => (
-              <button
-                key={String(h)}
-                type="button"
-                role="radio"
-                aria-checked={hole === h}
-                disabled={!may}
-                onClick={() => toggleHole(view, h)}
-                className={`h-8 cursor-pointer rounded-md text-sm font-medium disabled:cursor-default ${
-                  hole === h
-                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-white'
-                    : 'text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                {h ? 'Hole' : 'Solid'}
-              </button>
-            ))}
-          </div>
+          {/* The shared segmented switch; a fieldset holds it still for someone who may not change the part. */}
+          <fieldset disabled={!may} className="contents">
+            <SegmentedRadio
+              label="Solid or Hole"
+              options={KINDS}
+              value={hole === undefined ? 'mixed' : hole ? 'hole' : 'solid'}
+              onChange={(k) => k !== 'mixed' && toggleHole(view, k === 'hole')}
+            />
+          </fieldset>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {hole === true
               ? 'Cuts its shape out of the solids it is grouped with: select it and a solid, then Group.'
@@ -401,45 +387,44 @@ export function ModelPartPanel({
           </Section>
         )}
         {size ? (
-          <Section title="Size (mm)">
-            <div className="grid grid-cols-3 gap-2">
+          <Section
+            title="Size (mm)"
+            aside={<AspectLock on={lock} disabled={!may} onToggle={() => setLock((l) => !l)} />}
+          >
+            <div className="grid grid-cols-3 gap-1.5">
               {([0, 1, 2] as const).map((a) => (
                 <NumberField
                   key={a}
                   label={SIZE_NAMES[a]}
+                  tag={SIZE_TAGS[a]}
                   value={size[a]}
                   min={0.1}
                   max={1000}
                   disabled={!may}
                   onSet={(v) => setSize(a, v)}
+                  onLive={(v) => setSize(a, v, true)}
+                  onSettle={settle}
                 />
               ))}
-            </div>
-            {/* A full row, as a phone's settings switch is: on, a side typed in sizes the others with it. */}
-            <div className="-mx-2 mt-1.5">
-              <SettingsToggleRow
-                label="Keep Aspect Ratio"
-                hint="Change one side and the others follow"
-                checked={lock}
-                disabled={!may}
-                onToggle={() => setLock((l) => !l)}
-              />
             </div>
           </Section>
         ) : null}
         {centre ? (
           <Section title="Position (mm)">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               {([0, 1, 2] as const).map((a) => (
                 <NumberField
                   key={a}
-                  label={AXES[a]}
-                  name={`Position ${AXES[a]}`}
+                  label={`Position ${AXES[a]}`}
+                  tag={AXES[a]}
+                  axis={a}
                   value={centre[a]}
                   min={-2000}
                   max={2000}
                   disabled={!may}
                   onSet={(v) => setPosition(a, v)}
+                  onLive={(v) => setPosition(a, v, true)}
+                  onSettle={settle}
                 />
               ))}
             </div>
@@ -447,19 +432,19 @@ export function ModelPartPanel({
         ) : null}
         {one ? (
           <Section title="Turn (°)">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5">
               {([0, 1, 2] as const).map((a) => (
                 <NumberField
                   key={a}
-                  label={AXES[a]}
-                  name={`Turn ${AXES[a]}`}
+                  label={`Turn ${AXES[a]}`}
+                  tag={AXES[a]}
+                  axis={a}
+                  step={5}
                   value={one.turn?.[a] ?? 0}
                   disabled={!may}
-                  onSet={(v) => {
-                    const turn = [...(one.turn ?? [0, 0, 0])] as Vec3;
-                    turn[a] = v;
-                    patch({ turn }, 'ModelTurn');
-                  }}
+                  onSet={(v) => setTurn(a, v)}
+                  onLive={(v) => setTurn(a, v, true)}
+                  onSettle={settle}
                 />
               ))}
             </div>
@@ -475,12 +460,14 @@ export function ModelPartPanel({
               max={500}
               disabled={!may}
               onSet={(v) => patch({ radius: v || undefined })}
+              onLive={(v) => patch({ radius: v || undefined }, undefined, true)}
+              onSettle={settle}
             />
           </Section>
         ) : null}
         {shape === 'cylinder' || shape === 'cone' || shape === 'pyramid' ? (
           <Section title={SHAPE_NAMES[shape]}>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5">
               <NumberField
                 label="Sides"
                 value={shared(parts, (p) => p.sides ?? (shape === 'pyramid' ? 4 : 64))}
@@ -488,6 +475,8 @@ export function ModelPartPanel({
                 max={64}
                 disabled={!may}
                 onSet={(v) => patch({ sides: Math.round(v) })}
+                onLive={(v) => patch({ sides: Math.round(v) }, undefined, true)}
+                onSettle={settle}
               />
               {shape === 'cone' ? (
                 <NumberField
@@ -498,6 +487,8 @@ export function ModelPartPanel({
                   max={100}
                   disabled={!may}
                   onSet={(v) => patch({ top: v / 100 || undefined })}
+                  onLive={(v) => patch({ top: v / 100 || undefined }, undefined, true)}
+                  onSettle={settle}
                 />
               ) : null}
             </div>
@@ -513,6 +504,25 @@ export function ModelPartPanel({
               max={500}
               disabled={!may}
               onSet={(v) => patch({ wall: v })}
+              onLive={(v) => patch({ wall: v }, undefined, true)}
+              onSettle={settle}
+            />
+          </Section>
+        ) : null}
+        {shape === 'box' ? (
+          // Hollow it, open at the top: walls and floor this thick, kept as it is sized (0 is solid).
+          <Section title="Hollow">
+            <NumberField
+              label="Wall"
+              unit="mm"
+              value={shared(parts, (p) => p.wall ?? 0)}
+              min={0}
+              max={500}
+              step={0.5}
+              disabled={!may}
+              onSet={(v) => patch({ wall: v || undefined })}
+              onLive={(v) => patch({ wall: v || undefined }, undefined, true)}
+              onSettle={settle}
             />
           </Section>
         ) : null}
@@ -526,6 +536,8 @@ export function ModelPartPanel({
               max={500}
               disabled={!may}
               onSet={(v) => patch({ thickness: v })}
+              onLive={(v) => patch({ thickness: v }, undefined, true)}
+              onSettle={settle}
             />
           </Section>
         ) : null}

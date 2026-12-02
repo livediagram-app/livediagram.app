@@ -5,7 +5,7 @@ import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 
 export function modelView(parts: Model['parts'], canEdit = true) {
   const box = { model: { parts } as Model };
-  const edit = vi.fn((change: (m: Model) => Model | null, _event?: string) => {
+  const edit = vi.fn((change: (m: Model) => Model | null, _event?: string, _live?: boolean) => {
     if (!canEdit) return;
     const next = change(box.model);
     if (next) box.model = next;
@@ -27,6 +27,7 @@ export function modelView(parts: Model['parts'], canEdit = true) {
     failed: false,
     press: vi.fn(),
     edit,
+    settle: vi.fn(),
     previews: {},
     setPreview: vi.fn(),
     toast: vi.fn(),

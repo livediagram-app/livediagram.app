@@ -39,10 +39,11 @@ import {
 } from '@liveworkspace/workbench/lib/contents-sidebar';
 import { QuickStyleSidebarSlot } from './QuickStyleSidebarSlot';
 import {
-  QUICK_STYLE_SIDEBAR_TOP_DROP,
-  QUICK_STYLE_SIDEBAR_WIDTH,
+  quickStyleLaneLeft,
+  quickStyleSidebarWidth,
   quickStyleSidebarLeft,
 } from './quick-style-sidebar-place';
+import { useQuickStyleLane } from '@/lib/quick-style-bar-slots';
 import { useContentsSidebarWidth } from '@liveworkspace/workbench/hooks/ui/useContentsSidebarWidth';
 import { ContentsClusterSegment } from '@liveworkspace/workbench/components/canvas/ContentsClusterSegment';
 import { PhotoClusterSegment } from './PhotoClusterSegment';
@@ -287,6 +288,10 @@ export function CanvasChrome(props: CanvasChromeProps) {
   );
 
   const cornerScale = useUiScale('cornerButtons');
+  // The Quick Style sidebar's lane is kept on a desktop: the left corner panels sit beside it.
+  const quickStyleLaneKept = useQuickStyleLane() && !isMobile && !chromeHidden;
+  // A model page in focus: its Part panel is the sidebar, wider for its colour picker.
+  const modelFocused = !!props.pagesMode?.model?.focusId;
   // Beside Pages mode's Contents sidebar, never under it (useContentsChrome): short of it, where the cluster wraps
   // upward instead (contentsClusterLeft).
   const clusterLeft = contentsClusterLeft(!isMobile && contentsDocked, panelScale, contentsWidth);
@@ -332,10 +337,18 @@ export function CanvasChrome(props: CanvasChromeProps) {
                 : stripSpansTop && corner.startsWith('top')
                   ? { top: toolbarTopClearancePx(toolbarScale) }
                   : undefined),
-              // Beside Pages mode's Contents sidebar, never under it.
-              ...(contentsDocked && corner.endsWith('left')
-                ? { left: contentsSidebarClearancePx(panelScale, contentsWidth) }
-                : undefined),
+              // Beside Pages mode's Contents sidebar and the Quick Style sidebar's lane, never under them.
+              ...(corner.endsWith('left') && quickStyleLaneKept
+                ? {
+                    left: quickStyleLaneLeft(
+                      quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth),
+                      panelScale,
+                      quickStyleSidebarWidth(modelFocused),
+                    ),
+                  }
+                : contentsDocked && corner.endsWith('left')
+                  ? { left: contentsSidebarClearancePx(panelScale, contentsWidth) }
+                  : undefined),
             }}
             className={`pointer-events-none absolute flex gap-4 ${DOCK_CORNER_CLASS[corner]}`}
           >
@@ -424,11 +437,8 @@ export function CanvasChrome(props: CanvasChromeProps) {
       {isMobile || chromeHidden ? null : (
         <QuickStyleSidebarSlot
           left={quickStyleSidebarLeft(contentsDocked, panelScale, contentsWidth)}
-          top={toolbarTopClearancePx(toolbarScale) + QUICK_STYLE_SIDEBAR_TOP_DROP}
-          width={QUICK_STYLE_SIDEBAR_WIDTH * panelScale}
-          bottomLeftKey={dock.cornerStacks['bottom-left']
-            .filter((id) => panelEls[id] != null)
-            .join('+')}
+          top={toolbarTopClearancePx(toolbarScale)}
+          width={quickStyleSidebarWidth(modelFocused) * panelScale}
         />
       )}
       {contentsPopoverEl}
@@ -471,7 +481,6 @@ export function CanvasChrome(props: CanvasChromeProps) {
           model={props.pagesMode.model}
           pages={props.pagesMode.pages}
           designName={designName ?? ''}
-          scale={toolbarScale}
         />
       )}
 

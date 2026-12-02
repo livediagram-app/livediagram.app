@@ -128,9 +128,16 @@ export async function handleModelAi(ctx: RouteContext): Promise<Response> {
   // The role is the index's grant on the design, never the request: only an Editor's change is answered.
   const grant = await resolveDesignGrant(ctx, designId);
   if (grant instanceof Response) return grant;
-  if (!grant || grant.trashed) return refuse(403, 'model_ai_no_access', MODEL_AI_WORDS.noAccess);
-  const role: ModelAiRole =
-    grant.level === 'edit' ? 'edit' : grant.level === 'participate' ? 'participate' : 'view';
+  if (grant?.trashed) return refuse(403, 'model_ai_no_access', MODEL_AI_WORDS.noAccess);
+  // No grant: a design kept in this browser only (never synced), which the index does not hold. It is the caller's own,
+  // and the AI reads only the model the request sends and answers only the caller, so it answers as for an Editor.
+  const role: ModelAiRole = !grant
+    ? 'edit'
+    : grant.level === 'edit'
+      ? 'edit'
+      : grant.level === 'participate'
+        ? 'participate'
+        : 'view';
 
   const { env } = ctx;
   const ai = await openAiDraft(

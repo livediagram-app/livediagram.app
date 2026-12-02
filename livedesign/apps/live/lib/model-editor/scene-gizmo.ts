@@ -1,0 +1,169 @@
+// The selection's handles, restyled (docs/specs/032-model/model-pages.md "Handles"): three's TransformControls keeps its
+// picking and dragging, but what it draws is rebuilt here. Round shafts and smooth rings in place of its triangular
+// ones, one arrow an axis with a gap at the centre, a ball for the free move, rounded tiles for the plane moves and
+// rounded cubes for Size, in the compass's colours (as the Part panel's axis tags), amber under the pointer.
+import {
+  CylinderGeometry,
+  DoubleSide,
+  Mesh,
+  MeshBasicMaterial,
+  Shape,
+  ShapeGeometry,
+  SphereGeometry,
+  TorusGeometry,
+  type BufferGeometry,
+  type Material,
+  type Object3D,
+} from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import type { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+
+// Tailwind's red-500, green-600, blue-500 and amber-400.
+export const GIZMO_COLOURS = {
+  x: '#ef4444',
+  y: '#16a34a',
+  z: '#3b82f6',
+  active: '#fbbf24',
+} as const;
+
+const SHAFT = 0.011;
+const START = 0.1; // The gap at the centre, so the shafts never knot together.
+const END = 0.5;
+const SEGMENTS = 20;
+
+type Axis = 'X' | 'Y' | 'Z';
+// Each axis laid along +Y (the geometry's own up), turned onto its axis.
+const TURN: Record<Axis, [number, number, number]> = {
+  X: [0, 0, -Math.PI / 2],
+  Y: [0, 0, 0],
+  Z: [Math.PI / 2, 0, 0],
+};
+
+function shaft(): BufferGeometry {
+  return new CylinderGeometry(SHAFT, SHAFT, END - START, SEGMENTS).translate(
+    0,
+    START + (END - START) / 2,
+    0,
+  );
+}
+function cone(): BufferGeometry {
+  return new CylinderGeometry(0, 0.036, 0.12, 32).translate(0, END + 0.06, 0);
+}
+function cube(): BufferGeometry {
+  return new RoundedBoxGeometry(0.075, 0.075, 0.075, 3, 0.018).translate(0, END + 0.0375, 0);
+}
+function tile(): BufferGeometry {
+  const s = 0.12;
+  const r = 0.024;
+  const h = s / 2;
+  const shape = new Shape();
+  shape.moveTo(-h + r, -h);
+  shape.lineTo(h - r, -h);
+  shape.quadraticCurveTo(h, -h, h, -h + r);
+  shape.lineTo(h, h - r);
+  shape.quadraticCurveTo(h, h, h - r, h);
+  shape.lineTo(-h + r, h);
+  shape.quadraticCurveTo(-h, h, -h, h - r);
+  shape.lineTo(-h, -h + r);
+  shape.quadraticCurveTo(-h, -h, -h + r, -h);
+  return new ShapeGeometry(shape, 8);
+}
+function ring(radius: number, arc: number): BufferGeometry {
+  return new TorusGeometry(radius, SHAFT, 12, 128, arc * Math.PI * 2)
+    .rotateY(Math.PI / 2)
+    .rotateX(Math.PI / 2);
+}
+
+function piece(
+  geometry: BufferGeometry,
+  material: Material,
+  name: string,
+  at: [number, number, number] = [0, 0, 0],
+  turn: [number, number, number] = [0, 0, 0],
+): Mesh {
+  const mesh = new Mesh(geometry, material);
+  mesh.position.set(...at);
+  mesh.rotation.set(...turn);
+  mesh.updateMatrix();
+  geometry.applyMatrix4(mesh.matrix);
+  mesh.position.set(0, 0, 0);
+  mesh.rotation.set(0, 0, 0);
+  mesh.name = name;
+  mesh.renderOrder = Infinity;
+  return mesh;
+}
+
+type GizmoInternals = {
+  _gizmo: {
+    gizmo: Record<'translate' | 'rotate' | 'scale', Object3D>;
+    materialLib: Record<string, MeshBasicMaterial>;
+  };
+};
+
+/** Rebuilds what the handles draw; their pickers, and so how they are grabbed, stay three's own. */
+export function styleGizmo(controls: TransformControls): void {
+  controls.setColors(GIZMO_COLOURS.x, GIZMO_COLOURS.y, GIZMO_COLOURS.z, GIZMO_COLOURS.active);
+  const inner = (controls as unknown as GizmoInternals)._gizmo;
+  const lib = inner.materialLib;
+  const solid: Record<Axis, Material> = { X: lib.xAxis!, Y: lib.yAxis!, Z: lib.zAxis! };
+  const soft: Record<Axis, MeshBasicMaterial> = {
+    X: lib.xAxisTransparent!,
+    Y: lib.yAxisTransparent!,
+    Z: lib.zAxisTransparent!,
+  };
+  for (const m of Object.values(soft)) {
+    m.opacity = 0.32;
+    m.side = DoubleSide;
+  }
+  const base = lib.xAxis!;
+  const centre = base.clone();
+  centre.color.set('#ffffff');
+  centre.opacity = 0.55;
+  const faint = base.clone();
+  faint.color.set('#94a3b8');
+  faint.opacity = 0.35;
+  const outer = base.clone();
+  outer.color.set('#ffffff');
+  outer.opacity = 0.3;
+
+  const planes = (): Mesh[] => [
+    piece(tile(), soft.Z, 'XY', [0.17, 0.17, 0]),
+    piece(tile(), soft.X, 'YZ', [0, 0.17, 0.17], [0, Math.PI / 2, 0]),
+    piece(tile(), soft.Y, 'XZ', [0.17, 0, 0.17], [-Math.PI / 2, 0, 0]),
+  ];
+  const axes: Axis[] = ['X', 'Y', 'Z'];
+  const translate = [
+    ...axes.flatMap((a) => [
+      piece(shaft(), solid[a], a, undefined, TURN[a]),
+      piece(cone(), solid[a], a, undefined, TURN[a]),
+    ]),
+    piece(new SphereGeometry(0.05, 32, 16), centre, 'XYZ'),
+    ...planes(),
+  ];
+  const scale = [
+    ...axes.flatMap((a) => [
+      piece(shaft(), solid[a], a, undefined, TURN[a]),
+      piece(cube(), solid[a], a, undefined, TURN[a]),
+    ]),
+    piece(new RoundedBoxGeometry(0.09, 0.09, 0.09, 3, 0.022), centre, 'XYZ'),
+    ...planes(),
+  ];
+  const rotate = [
+    piece(ring(0.5, 1), faint, 'XYZE', undefined, [0, Math.PI / 2, 0]),
+    piece(ring(0.5, 0.5), solid.X, 'X'),
+    piece(ring(0.5, 0.5), solid.Y, 'Y', undefined, [0, 0, -Math.PI / 2]),
+    piece(ring(0.5, 0.5), solid.Z, 'Z', undefined, [0, Math.PI / 2, 0]),
+    piece(ring(0.75, 1), outer, 'E', undefined, [0, Math.PI / 2, 0]),
+  ];
+  replace(inner.gizmo.translate, translate);
+  replace(inner.gizmo.scale, scale);
+  replace(inner.gizmo.rotate, rotate);
+}
+
+function replace(group: Object3D, pieces: Mesh[]): void {
+  for (const old of [...group.children]) {
+    group.remove(old);
+    (old as Mesh).geometry?.dispose();
+  }
+  for (const p of pieces) group.add(p);
+}

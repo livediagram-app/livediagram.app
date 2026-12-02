@@ -308,3 +308,49 @@ export const modelAiHeroArt: HeroArt = {
     </svg>
   ),
 };
+
+export const modelPartsHeroArt: HeroArt = {
+  name: 'model-parts',
+  glyph: (
+    <g {...STROKE}>
+      <path d="m10 2.75 7 3.75-7 3.75-7-3.75Z" />
+      <path d="m3 10 7 3.75L17 10M3 13.75l7 3.75 7-3.75" />
+    </g>
+  ),
+  texture: heroTexture('grid', { fade: true }),
+  pieces: (
+    <svg
+      {...HERO_SVG}
+      width="96"
+      height="30"
+      viewBox="0 0 96 30"
+      className={`${HERO_PLACE.bottomRight} ${HERO_MOTION.float}`}
+    >
+      {/* Rows of a list, the middle one picked. */}
+      <rect
+        x="4"
+        y="3"
+        width="40"
+        height="6"
+        rx="2"
+        fill="var(--hero-wash)"
+        stroke="var(--hero-line)"
+      />
+      <rect x="4" y="12" width="40" height="6" rx="2" fill="var(--hero-mark)" />
+      <rect
+        x="4"
+        y="21"
+        width="40"
+        height="6"
+        rx="2"
+        fill="var(--hero-wash)"
+        stroke="var(--hero-line)"
+      />
+      {/* The parts they name: a box and a cylinder on the plate. */}
+      <path d="M58 11 66 7l8 4v9l-8 4-8-4Z" fill="var(--hero-mark)" />
+      <path d="M58 11l8 4 8-4M66 15v9" fill="none" stroke="var(--hero-paper)" strokeWidth="1.25" />
+      <ellipse cx="85" cy="12" rx="5" ry="2" fill="var(--hero-wash)" stroke="var(--hero-line)" />
+      <path d="M80 12v10a5 2 0 0 0 10 0V12" fill="var(--hero-wash)" stroke="var(--hero-line)" />
+    </svg>
+  ),
+};
