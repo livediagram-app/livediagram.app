@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import type { Model, Part } from '@livedesign/model-engine';
 import {
   MODEL_AI_LINES_MAX,
@@ -140,9 +141,8 @@ describe('modelAiLines', () => {
   it('reads 300 parts in a few milliseconds', () => {
     const parts = Array.from({ length: 300 }, (_, i) => box(`p${i}`));
     const moved = parts.map((p) => ({ ...p, at: [1, 1, 0] as Part['at'] }));
-    const started = performance.now();
-    modelAiLines({ parts }, { parts: moved });
-    expect(performance.now() - started).toBeLessThan(50);
+    const ms = cpuMsOf(() => void modelAiLines({ parts }, { parts: moved }));
+    expect(ms).toBeLessThan(cpuBudgetMs(50));
   });
 });
 

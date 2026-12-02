@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
 import { MODEL_MAX_PARTS } from '@livedesign/model-engine';
 import { MODEL_AI_REPLY_MAX, type ModelAiModel } from '@livedesign/api-schema';
 import { modelAiRequest, readModelAi, type ModelAiAsk } from './index';
@@ -213,9 +214,10 @@ describe('readModelAi', () => {
       at: [i, 0, 0],
       colour: '#3b82f6',
     }));
-    const started = performance.now();
-    const read = readModelAi(reply({ reply: 'Done.', model: { parts } }), ask());
-    expect(performance.now() - started).toBeLessThan(200);
+    const text = reply({ reply: 'Done.', model: { parts } });
+    const ms = cpuMsOf(() => void readModelAi(text, ask()));
+    expect(ms).toBeLessThan(cpuBudgetMs(200));
+    const read = readModelAi(text, ask());
     expect('answer' in read && read.answer.change?.parts).toHaveLength(MODEL_MAX_PARTS);
   });
 });

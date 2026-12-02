@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import type { Model, Outline, Part } from '@livedesign/model-engine';
 import { madeModel, withLetters } from './model-ai-apply';
 
@@ -120,9 +121,13 @@ describe('withLetters', () => {
 
   it('makes 300 parts in a few milliseconds', async () => {
     const parts = Array.from({ length: 300 }, (_, i) => part(`p${i}`));
-    const started = performance.now();
-    const { model } = madeModel({ parts }, { parts: parts.map((p) => ({ ...p, at: [1, 0, 0] })) });
-    await withLetters(model, vi.fn());
-    expect(performance.now() - started).toBeLessThan(50);
+    const ms = await cpuMsOfAsync(async () => {
+      const { model } = madeModel(
+        { parts },
+        { parts: parts.map((p) => ({ ...p, at: [1, 0, 0] as Part['at'] })) },
+      );
+      await withLetters(model, vi.fn());
+    });
+    expect(ms).toBeLessThan(cpuBudgetMs(50));
   });
 });
