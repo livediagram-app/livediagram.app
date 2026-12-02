@@ -44,8 +44,6 @@ import {
 } from './graph-look';
 import { placeElbowLabels } from './graph-look-labels';
 import { loopSelfEdges } from './graph-self-loops';
-import { unionRects } from '@liveworkspace/model-core/geometry-primitives';
-import { isBoxed } from './index';
 import { layoutTiers } from './graph-tiers';
 import { CROSSING_COST, drawnCrossings, layoutScore, straightCrossings } from './graph-crossings';
 import { elementsFit, routeFoldReturns, wrapToScreen, type FoldReturn } from './graph-wrap';
