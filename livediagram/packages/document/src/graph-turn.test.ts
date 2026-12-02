@@ -16,7 +16,7 @@ const graph = (direction: 'down' | 'right', lines: string, nodes = 7): GraphInpu
 });
 
 // Found by search: asked down it crosses at least three times as many lines as drawn across, and the reverse.
-const DOWN_TANGLED = '0>1 1>2 1>5 1>2 6>1 2>1 6>0 2>3 6>5 2>6 2>6';
+const DOWN_TANGLED = '0>1 1>2 2>3 2>4 4>5 2>6 6>5 1>6 3>5 4>3 3>2 1>2 6>2';
 const ACROSS_TANGLED = '0>1 0>2 1>3 3>4 4>5 0>6 3>0 1>2 2>3 2>5 1>2 1>0';
 // Asked across it crosses three or more, but drawn down not clearly fewer.
 const TANGLED_BOTH_WAYS = '0>1 1>2 0>3 2>4 4>5 5>6 1>5 6>2 6>4 6>3';

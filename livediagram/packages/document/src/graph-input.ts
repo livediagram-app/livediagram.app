@@ -54,7 +54,6 @@ import {
   elementsFit,
   routeFoldReturns,
   samePlaces,
-  WRAP_DRAWN_CROSS_COST,
   wrapToScreen,
   type FoldReturn,
 } from './graph-wrap';
@@ -398,12 +397,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       const placed = placedFlow(dir);
       const plain = wrapToScreen(placed, dir);
       candidates.push({ ...plain, dir });
-      // A small flow without groups is also drawn folded where its count of lines crossing a fold kept it whole: they
-      // often run beside each other, so only drawing them shows their cost (graph-wrap.ts WRAP_DRAWN_CROSS_COST).
+      // A small flow without groups is also ordered without its lines back (graph-back-edges.ts), where it has any.
       if (!g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
-        const folded = wrapToScreen(placed, dir, { crossCost: WRAP_DRAWN_CROSS_COST });
-        if (!samePlaces(folded.elements, plain.elements)) candidates.push({ ...folded, dir });
-        // Ordered without its lines back too (graph-back-edges.ts), where it has any.
         const unlooped = unloopedFlow(placed, g.edges, dir, (forward) =>
           straightenSpine(flowLayout(dir, false, forward), g.nodes, forward, flat, dir),
         );

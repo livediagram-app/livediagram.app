@@ -757,10 +757,7 @@ unlabelled circle is a small solid dot ([Mermaid](../020-import-export/mermaid.m
   group reads in its own order, left to right then the next row: only members that shared a rank before the fold (a
   side step with its step) are re-sorted by their outside links, and a rank of outside nodes each sitting by a member
   takes those members' order. A side step a fold has parted from its decision, its line now
-  running through the boxes between, goes round them as a loop does. A small flow without groups (up to 32 nodes)
-  is also drawn folded with each line crossing a break costing only 5%, and the choice below keeps whichever draws
-  better: lines crossing a fold often run beside each other, so only drawing them shows their cost (b16's ride
-  states, one column of 15 down at 42%, now three columns at 67%).
+  running through the boxes between, goes round them as a loop does.
   Lanes wrap the same
   way, when that fits at least 10% larger (judged once each band's empty lanes are left out): the time axis folds into bands one under another, each band carrying the lanes again
   that have a step in it (an empty lane left out, the lanes below moving up; their copies' ids `<group>-2`,

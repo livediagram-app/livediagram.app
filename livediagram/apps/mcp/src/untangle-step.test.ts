@@ -97,7 +97,7 @@ describe('create_document untangles on tidy', () => {
 const turning = (): GraphInput => ({
   direction: 'down',
   nodes: Array.from({ length: 7 }, (_, i) => ({ id: `n${i}`, label: `Service ${i}` })),
-  edges: '0>1 1>2 1>5 1>2 6>1 2>1 6>0 2>3 6>5 2>6 2>6'.split(' ').map((pair) => {
+  edges: '0>1 1>2 2>3 2>4 4>5 2>6 6>5 1>6 3>5 4>3 3>2 1>2 6>2'.split(' ').map((pair) => {
     const [from, to] = pair.split('>');
     return { from: `n${from}`, to: `n${to}` };
   }),

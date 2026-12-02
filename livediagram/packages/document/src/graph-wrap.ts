@@ -28,8 +28,6 @@ const WRAP_FRAMED_FREE_LINES = 3;
 const WRAP_GAIN = 1.15;
 // What each line crossing a break beyond its one return costs a fold's fit.
 const WRAP_CROSS_COST = 0.85;
-// The cost per line crossing a fold for a fold that is drawn, its lines then counted as they cross (graph-input.ts).
-export const WRAP_DRAWN_CROSS_COST = 0.95;
 
 /** How large `b` fits the screen: the zoom at which it just fits, 1 at a screen's size. */
 export function screenFit(b: { width: number; height: number }): number {

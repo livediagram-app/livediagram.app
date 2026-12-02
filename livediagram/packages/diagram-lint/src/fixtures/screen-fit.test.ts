@@ -248,12 +248,11 @@ describe('screen fit', () => {
     ['game-backend-run', 0, 0.55],
     ['ride-states-run', 3, 0.5],
     ['food-delivery-flat', 6, 0.55],
-    // Round 5 (2026-12-02). b16's ride states drawn down as one column of 15 at 42%: folded into columns, as a long
-    // flow across folds into rows, its lines crossing the fold then counted as drawn (graph-wrap.ts), 5 crossings at
-    // 67%. Run 02's login flow, its "Attempts reached 5?" pulled across the rank and looping over the top: a side step
-    // now travels with the node that sends it out (element-model auto-layout.ts), 0 at 50%. Run 13's AWS VPC held at
-    // 1 crossing and 59%.
-    ['ride-down-run', 5, 0.65],
+    // Round 5 (2026-12-02). b16's ride states drawn down as one column of 15 at 42%: every gap it could fold at is
+    // crossed by four lines or more, and folded it crossed 5, so it stays one column. Run 02's login flow, its
+    // "Attempts reached 5?" pulled across the rank and looping over the top: a side step now travels with the node
+    // that sends it out (element-model auto-layout.ts), 0 at 50%. Run 13's AWS VPC held at 1 crossing and 59%.
+    ['ride-down-run', 0, 0.42],
     ['login-loop-run', 0, 0.49],
     ['aws-vpc-run', 1, 0.58],
   ] as const)(
