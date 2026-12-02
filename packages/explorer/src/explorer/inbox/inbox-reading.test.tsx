@@ -315,3 +315,35 @@ describe('share roles', () => {
     expect(document.querySelector('[data-inbox-view-only]')).toBeNull();
   });
 });
+
+// Open Containing Folder from the pane's "Where it is" line (one-explorer.md "Open Containing Folder"), on the read the
+// pane makes already; never for an item reached only through a link.
+describe('Open Containing Folder in the pane', () => {
+  const inFolder = (over: Parameters<typeof makeItem>[1] = {}) => {
+    const index = createFakeIndex({
+      items: [makeItem(1, { id: 'plan-1', folderId: 'f1', ...over })],
+    });
+    index.inbox.read = { before: 0, at: {} };
+    index.inbox.threads.push(thread());
+    return index;
+  };
+  const where = () => within(screen.getByRole('navigation', { name: 'Where it is' }));
+
+  it('opens the item’s folder', async () => {
+    const onNavigate = vi.fn();
+    renderInbox(inFolder(), { inbox: { actions: host() }, onNavigate });
+    await ready();
+    fireEvent.click(await where().findByRole('button', { name: 'Open Containing Folder' }));
+    expect(onNavigate).toHaveBeenCalledWith({ kind: 'folder', id: 'f1' }, '/explorer/folder?id=f1');
+  });
+
+  it('is not offered for an item reached only through a link', async () => {
+    renderInbox(inFolder({ ownerId: 'user_other', sharedVia: 'code1', access: 'view' }), {
+      inbox: { actions: host() },
+    });
+    await ready();
+    // The item's read is in: it says what a Viewer can do.
+    expect(await within(pane()).findByText(/You can view this plan/)).toBeTruthy();
+    expect(where().queryByRole('button', { name: 'Open Containing Folder' })).toBeNull();
+  });
+});
