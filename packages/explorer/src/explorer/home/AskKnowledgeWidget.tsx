@@ -329,13 +329,13 @@ function Trust({ trust }: { trust: KnowledgeTrust }) {
         >
           <path d="m2.5 6.2 2.3 2.3 4.7-5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        Verified
+        <span className="text-optical-centre">Verified</span>
       </span>
     );
   if (trust === 'review-due')
     return (
       <span className="shrink-0 rounded-full bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-400/15 dark:text-amber-300">
-        Needs Review
+        <span className="text-optical-centre">Needs Review</span>
       </span>
     );
   return null;

@@ -137,7 +137,7 @@ export function AddWidgetDialog({
                   >
                     <path d="m2.5 6.2 2.3 2.3 4.7-5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  Added
+                  <span className="text-optical-centre">Added</span>
                 </span>
               ) : (
                 <Button
