@@ -40,6 +40,13 @@ describe('set', () => {
     expect(lines(run([set('n3', { textAlignX: 'left' })]))).toEqual(['~ n3  textAlignX →left']);
   });
 
+  // Run b07: the model wrote a gateway's bpmn as "exclusive"; the refusal names the value it means.
+  it('names the symbol a gateway written another way means', () => {
+    const rejection = JSON.stringify(refused(run([set('n3', { bpmn: 'exclusive' })])));
+    expect(rejection).toContain('\\"exclusive\\" is written gateway-exclusive.');
+    expect(JSON.stringify(refused(run([set('n3', { bpmn: 'wavy' })])))).not.toContain('is written');
+  });
+
   it('unsets a field given null', () => {
     const tab = checkoutFlow();
     tab.elements[3] = { ...tab.elements[3]!, note: 'Ask for SSO' } as (typeof tab.elements)[number];

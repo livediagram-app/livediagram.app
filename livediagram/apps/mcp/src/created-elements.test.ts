@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   fitC4CardBody,
+  fittedEntityHeight,
+  OVERLAP_OPACITY,
   linesShortfall,
   wordShortfall,
   type BoxedElement,
 } from '@livediagram/document';
 import wardley from './fixtures/b09-wardley-elements.json';
 import recipe from './fixtures/b08-recipe-elements.json';
+import claims from './fixtures/b07-bpmn-elements.json';
+import classes from './fixtures/b06-class-elements.json';
+import venn from '../../../packages/edit-operations/src/fixtures/set-b/b02-venn.json';
 import { createdElements } from './created-elements';
 
 // docs/specs/015-api/mcp-server.md §4.7 "Labels are kept whole": a created tab's own elements, from test set B's runs.
@@ -37,5 +42,36 @@ describe('a created tab fits its boxes to their labels', () => {
     // The column of cards below moved down, keeping its gaps; the phone grew round it.
     const [r1, r2] = ['r1', 'r2'].map((id) => out.find((b) => b.id === id)!);
     expect(r2!.y - (r1!.y + r1!.height)).toBe(8);
+  });
+
+  // docs/specs/009-elements/bpmn.md "Events on a task's edge": the timer the model set on "Request damage assessment"'s
+  // foot rode up over its name once the task grew for its label.
+  it('b07: a timer on a task stays on its foot, clear of the name', () => {
+    const out = boxes(createdElements(claims));
+    const req = out.find((b) => b.id === 'req')!;
+    const timer = out.find((b) => b.id === 'timer')!;
+    expect(timer.y + timer.height / 2).toBe(req.y + req.height);
+    expect(timer.x + timer.width).toBeLessThanOrEqual(req.x + req.width);
+    expect(linesShortfall({ ...req, height: req.height - timer.height }, 1)).toBe(0);
+  });
+
+  // docs/specs/015-api/mcp-server.md §4.7 "An entity holds its rows": the classes were written 280 and 320 tall.
+  it('b06: each UML class is as tall as its rows', () => {
+    const raw = boxes(classes);
+    const out = boxes(createdElements(classes));
+    for (const b of out) {
+      const fields = (b as { entityFields?: unknown[] }).entityFields;
+      if (!fields) continue;
+      expect(b.height, b.id).toBe(fittedEntityHeight(fields.length, b));
+      expect(b.height, b.id).toBeLessThan(raw.find((r) => r.id === b.id)!.height);
+    }
+    expect(out.find((b) => b.id === 'member')!.y).toBe(raw.find((b) => b.id === 'member')!.y);
+  });
+
+  // docs/specs/015-api/mcp-server.md §4.7 "Overlapping circles are see-through": run b02's Venn hid its overlaps.
+  it('b02: the circles of a Venn are see-through', () => {
+    const out = createdElements(venn.elements) as { id: string; opacity?: number }[];
+    for (const id of ['c1', 'c2', 'c3'])
+      expect(out.find((e) => e.id === id)!.opacity, id).toBe(OVERLAP_OPACITY);
   });
 });

@@ -1,0 +1,217 @@
+[
+  {
+    "id": "book",
+    "type": "shape",
+    "shape": "entity",
+    "x": 0,
+    "y": 0,
+    "width": 280,
+    "height": 320,
+    "label": "Book",
+    "entityFields": [
+      { "name": "-isbn", "type": "String" },
+      { "name": "-title", "type": "String" },
+      { "name": "-author", "type": "String" },
+      { "name": "-publisher", "type": "String" },
+      { "name": "-year", "type": "int" },
+      { "name": "+getAvailableCopies()", "type": "int" },
+      { "name": "+isAvailable()", "type": "boolean" },
+      { "name": "+addCopy()", "type": "void" }
+    ]
+  },
+  {
+    "id": "copy",
+    "type": "shape",
+    "shape": "entity",
+    "x": 420,
+    "y": 0,
+    "width": 280,
+    "height": 320,
+    "label": "Copy",
+    "entityFields": [
+      { "name": "-copyId", "type": "String" },
+      { "name": "-barcode", "type": "String" },
+      { "name": "-condition", "type": "Condition" },
+      { "name": "-status", "type": "CopyStatus" },
+      { "name": "+checkOut()", "type": "void" },
+      { "name": "+checkIn()", "type": "void" },
+      { "name": "+markLost()", "type": "void" }
+    ]
+  },
+  {
+    "id": "loan",
+    "type": "shape",
+    "shape": "entity",
+    "x": 840,
+    "y": 0,
+    "width": 280,
+    "height": 320,
+    "label": "Loan",
+    "entityFields": [
+      { "name": "-loanId", "type": "String" },
+      { "name": "-loanDate", "type": "Date" },
+      { "name": "-dueDate", "type": "Date" },
+      { "name": "-returnDate", "type": "Date" },
+      { "name": "+renew()", "type": "boolean" },
+      { "name": "+returnCopy()", "type": "void" },
+      { "name": "+isOverdue()", "type": "boolean" },
+      { "name": "+calculateFine()", "type": "Fine" }
+    ]
+  },
+  {
+    "id": "res",
+    "type": "shape",
+    "shape": "entity",
+    "x": 0,
+    "y": 520,
+    "width": 280,
+    "height": 280,
+    "label": "Reservation",
+    "entityFields": [
+      { "name": "-reservationId", "type": "String" },
+      { "name": "-reservedOn", "type": "Date" },
+      { "name": "-expiresOn", "type": "Date" },
+      { "name": "-status", "type": "ReservationStatus" },
+      { "name": "+fulfil()", "type": "void" },
+      { "name": "+cancel()", "type": "void" }
+    ]
+  },
+  {
+    "id": "member",
+    "type": "shape",
+    "shape": "entity",
+    "x": 420,
+    "y": 520,
+    "width": 280,
+    "height": 320,
+    "label": "Member",
+    "entityFields": [
+      { "name": "-memberId", "type": "String" },
+      { "name": "-name", "type": "String" },
+      { "name": "-email", "type": "String" },
+      { "name": "-joinDate", "type": "Date" },
+      { "name": "-status", "type": "MemberStatus" },
+      { "name": "+borrow(copy)", "type": "Loan" },
+      { "name": "+reserve(book)", "type": "Reservation" },
+      { "name": "+payFine(fine)", "type": "void" }
+    ]
+  },
+  {
+    "id": "fine",
+    "type": "shape",
+    "shape": "entity",
+    "x": 840,
+    "y": 520,
+    "width": 280,
+    "height": 280,
+    "label": "Fine",
+    "entityFields": [
+      { "name": "-fineId", "type": "String" },
+      { "name": "-amount", "type": "decimal" },
+      { "name": "-issuedOn", "type": "Date" },
+      { "name": "-paid", "type": "boolean" },
+      { "name": "+pay()", "type": "void" },
+      { "name": "+waive()", "type": "void" }
+    ]
+  },
+  {
+    "id": "lib",
+    "type": "shape",
+    "shape": "entity",
+    "x": 1260,
+    "y": 520,
+    "width": 280,
+    "height": 320,
+    "label": "Librarian",
+    "entityFields": [
+      { "name": "-staffId", "type": "String" },
+      { "name": "-name", "type": "String" },
+      { "name": "-email", "type": "String" },
+      { "name": "+issueLoan(member, copy)", "type": "Loan" },
+      { "name": "+processReturn(loan)", "type": "void" },
+      { "name": "+waiveFine(fine)", "type": "void" },
+      { "name": "+registerMember()", "type": "Member" }
+    ]
+  },
+  {
+    "id": "a1",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "book", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "copy", "anchor": "w" },
+    "label": "1  has  1..*",
+    "arrowEnds": "none",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a2",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "copy", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "loan", "anchor": "w" },
+    "label": "1  lent in  0..*",
+    "arrowEnds": "none",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a3",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "member", "anchor": "ne" },
+    "to": { "kind": "pinned", "elementId": "loan", "anchor": "sw" },
+    "label": "1  borrows  0..*",
+    "arrowEnds": "none",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a4",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "res", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "member", "anchor": "w" },
+    "label": "0..*  made by  1",
+    "arrowEnds": "none",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a5",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "res", "anchor": "n" },
+    "to": { "kind": "pinned", "elementId": "book", "anchor": "s" },
+    "label": "0..*  reserves  1",
+    "arrowEnds": "none",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a6",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "member", "anchor": "e" },
+    "to": { "kind": "pinned", "elementId": "fine", "anchor": "w" },
+    "label": "1  owes  0..*",
+    "arrowEnds": "none",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a7",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "loan", "anchor": "s" },
+    "to": { "kind": "pinned", "elementId": "fine", "anchor": "n" },
+    "label": "1  incurs  0..1",
+    "arrowEnds": "none",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a8",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "lib", "anchor": "n" },
+    "to": { "kind": "pinned", "elementId": "loan", "anchor": "e" },
+    "label": "1  issues  0..*",
+    "arrowEnds": "none",
+    "arrowStyle": "straight"
+  },
+  {
+    "id": "a9",
+    "type": "arrow",
+    "from": { "kind": "pinned", "elementId": "lib", "anchor": "w" },
+    "to": { "kind": "pinned", "elementId": "fine", "anchor": "e" },
+    "label": "0..1  waives  0..*",
+    "arrowEnds": "none",
+    "arrowStyle": "straight"
+  }
+]

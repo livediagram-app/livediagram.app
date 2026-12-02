@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ELEMENT_FIELD_VALUES, fieldValueIssue } from './element-field-values';
+import { ELEMENT_FIELD_VALUES, fieldValueIssue, fieldValueMeant } from './element-field-values';
+import { bpmnSymbolMeant } from './bpmn';
 
 describe('fieldValueIssue', () => {
   it('passes a value on its list, an absent value and a field with no list', () => {
@@ -28,5 +29,26 @@ describe('fieldValueIssue', () => {
     expect(fieldValueIssue('stackDirection', 'grid')).toBeNull();
     expect(fieldValueIssue('stackAlign', 'middle')).toMatch(/start, center, end/);
     expect(fieldValueIssue('mindLook', 'avatar')).toMatch(/person/);
+  });
+});
+
+// docs/specs/009-elements/bpmn.md "Values written another way": run b07 sent a gateway's bpmn as "exclusive".
+describe('a BPMN gateway written another way', () => {
+  it('names the symbol it means', () => {
+    expect(fieldValueIssue('bpmn', 'exclusive')).toMatch(/; it is written "gateway-exclusive"$/);
+    expect(fieldValueMeant('bpmn', 'XOR')).toBe('gateway-exclusive');
+    expect(fieldValueMeant('bpmn', 'parallel-gateway')).toBe('gateway-parallel');
+    expect(fieldValueMeant('bpmn', 'or')).toBe('gateway-inclusive');
+    expect(fieldValueMeant('bpmn', 'event-based')).toBe('gateway-event');
+    expect(fieldValueMeant('bpmn', 'Complex gateway')).toBe('gateway-complex');
+    expect(bpmnSymbolMeant('event gateway')).toBe('gateway-event');
+  });
+
+  it('names nothing for another value or field', () => {
+    expect(bpmnSymbolMeant('event')).toBeUndefined();
+    expect(fieldValueMeant('bpmn', 'wavy')).toBeNull();
+    expect(fieldValueMeant('bpmn', 3)).toBeNull();
+    expect(fieldValueMeant('textSize', 'xor')).toBeNull();
+    expect(fieldValueIssue('bpmn', 'wavy')).not.toContain('written');
   });
 });

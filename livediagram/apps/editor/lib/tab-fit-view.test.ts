@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Element as CanvasElement } from '@livediagram/document';
-import { tabFitView } from './tab-fit-view';
+import { drawnBox, tabFitView } from './tab-fit-view';
 import { computeFitToScreen } from '@liveworkspace/workbench/lib/viewport';
 
 // The view Fit to Screen and a double-tap's fit back out both land on (docs/specs/008-canvas/canvas-and-palette.md
@@ -42,5 +42,40 @@ describe('tabFitView', () => {
 
   it('is null without a canvas to measure', () => {
     expect(tabFitView(null, [shape('a', 0, 0)])).toBeNull();
+  });
+});
+
+// Run b20: TASK's `parent_of` loops out past the table's top, the topmost box, and its label rides the loop; framed by
+// the boxes alone, the loop and its label ran off the top of the opening view.
+describe('drawnBox', () => {
+  it('frames a self-loop and its label past the boxes', async () => {
+    const { arrowLabelPass, graphFromMermaid, isBoxed, layoutGraph } =
+      await import('@livediagram/document');
+    const { default: er } =
+      await import('../../../packages/edit-operations/src/fixtures/set-b/b20-er.json');
+    const graph = graphFromMermaid(er.mermaid);
+    if (!graph.ok) throw new Error(graph.error);
+    const els = layoutGraph(graph.graph);
+    const top = Math.min(...els.filter(isBoxed).map((b) => b.y));
+    const loop = els.find(
+      (e) =>
+        e.type === 'arrow' &&
+        e.from.kind === 'pinned' &&
+        e.to.kind === 'pinned' &&
+        e.from.elementId === e.to.elementId,
+    )!;
+    const label = arrowLabelPass(els).layouts.get(loop.id)!;
+    const box = drawnBox(els);
+    expect(box.y).toBeLessThan(top);
+    expect(box.y).toBeLessThanOrEqual(label.center.y - label.height / 2);
+  });
+
+  it('frames a tab of boxes alone by the boxes', () => {
+    expect(drawnBox([shape('a', 0, 0), shape('b', 200, 100)])).toEqual({
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 150,
+    });
   });
 });

@@ -1,10 +1,10 @@
-// The view Fit to Screen lands on (docs/specs/008-canvas/canvas-and-palette.md "Zoom & pan"): every boxed element on
-// the tab in view, clear of the Palette strip over the canvas's top and clear of
+// The view Fit to Screen lands on (docs/specs/008-canvas/canvas-and-palette.md "Zoom & pan"): everything the tab
+// draws in view (boxes, line routes and their labels), clear of the Palette strip over the canvas's top and clear of
 // the Map (docs/specs/008-canvas/minimap.md "Fit leaves the Map clear"). Shared by
 // the Fit button (hooks/canvas/useEditorViewport) and a double-tap's fit back out to the whole tab
 // (hooks/canvas/useDoubleTapZoom), so both land on the same view.
 
-import { isBoxed, unionBoxedBounds, type Element } from '@livediagram/document';
+import { arrowLabelPass, contentBounds, isBoxed, type Element } from '@livediagram/document';
 import {
   fitClearOfPanel,
   MAP_PANEL_SELECTOR,
@@ -24,17 +24,15 @@ const NO_INSETS: FitInsets = { left: 0, right: 0, top: 0, bottom: 0 };
 // A tab with nothing on it: back to the origin at 100%.
 const EMPTY_TAB_VIEW: ViewPose = { zoom: 1, offset: { x: 0, y: 0 } };
 
-/** Null when the canvas cannot be measured or the boxed elements have no bounds. */
+/** Null when the canvas cannot be measured. */
 export function tabFitView(canvas: HTMLElement | null, elements: Element[]): ViewPose | null {
   const box = canvas?.getBoundingClientRect();
   if (!canvas || !box) return null;
   // Plain numbers: a DOMRect's fields are prototype getters, so spreading one (computeFitBelow does) loses them
   // and the zoom comes out NaN.
   const rect = { width: box.width, height: box.height, top: box.top, bottom: box.bottom };
-  const boxedIds = new Set(elements.filter(isBoxed).map((el) => el.id));
-  if (boxedIds.size === 0) return EMPTY_TAB_VIEW;
-  const bbox = unionBoxedBounds(elements, boxedIds);
-  if (!bbox) return null;
+  if (!elements.some(isBoxed)) return EMPTY_TAB_VIEW;
+  const bbox = drawnBox(elements);
   const padding = fitPadding(rect);
   const fitIn = (ins: FitInsets) =>
     besideSideInsets(
@@ -57,6 +55,18 @@ export function tabFitView(canvas: HTMLElement | null, elements: Element[]): Vie
     padding,
     fitIn,
   );
+}
+
+/** What the tab draws: its boxes, each line's route and its label plate, as an export frames them. A line that loops
+ *  out past the boxes (an ER table's `parent_of` round its corner) or a label set beyond them stays in view. */
+export function drawnBox(elements: Element[]): {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+} {
+  const b = contentBounds(elements, arrowLabelPass(elements));
+  return { x: b.x, y: b.y, width: b.w, height: b.h };
 }
 
 /** The margin a fit keeps on every side of the canvas: the Fit to Screen padding, or the Palette strip's depth. */
