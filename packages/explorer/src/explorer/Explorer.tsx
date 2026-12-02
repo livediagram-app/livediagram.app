@@ -13,7 +13,7 @@ import { useItemCount } from '../data/useItemCount';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
-import { explorerPath, type ExplorerView } from '../views';
+import { explorerPath, sameView, type ExplorerView } from '../views';
 import { appHasInbox } from '../inbox-apps';
 import {
   ExplorerProvider,
@@ -40,7 +40,7 @@ import { SearchField } from './SearchField';
 import { Sidebar } from './Sidebar';
 import { SectionsBar } from './PhoneSections';
 import { useHeroPresence } from './useHeroPresence';
-import { ArrivedItemContext, useArrivedItem } from './arrived-item';
+import { ContainingFolderProvider } from './containing-folder';
 import { HostExtrasProvider } from './host';
 import { useThisBrowserItems } from './ThisBrowser';
 import { WelcomeProvider } from '../welcome/context';
@@ -174,7 +174,8 @@ function ExplorerInner({
   // An item's link pointed at or focused: the host fetches ahead what opening it needs (use-intent-prefetch.ts).
   const root = useRef<HTMLDivElement>(null);
   useIntentPrefetch(root, prefetchItem);
-  useArrivedItem(arrivedItem);
+  // What Open Containing Folder would open is on show already: the row is hidden.
+  const here = useCallback((place: ExplorerView) => sameView(place, view), [view]);
   const renderItemMark = useMemo(
     () => withDriveMarks(hostItemMark, driveMarks),
     [hostItemMark, driveMarks],
@@ -230,63 +231,64 @@ function ExplorerInner({
       >
         <HostExtrasProvider value={extras}>
           <WelcomeProvider welcome={welcome} active={view.kind === 'home'}>
-            <div ref={root} data-explorer="" className="flex min-w-0 flex-1 flex-col">
-              {/* The header and, on a phone, the sections bar under it: one sticky block, so they stay at the top
+            {/* The item an editor's door came from, or Open Containing Folder's, marked in its place. */}
+            <ContainingFolderProvider here={here} arrived={arrivedItem}>
+              <div ref={root} data-explorer="" className="flex min-w-0 flex-1 flex-col">
+                {/* The header and, on a phone, the sections bar under it: one sticky block, so they stay at the top
                   together as the page scrolls, never overlapping, whatever the host's header measures. */}
-              <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
-                {header ? (
-                  header({ search: heroOnHome ? null : <BarSearch toolbar={toolbar} /> })
-                ) : heroOnHome ? null : (
-                  <div className="flex h-12 shrink-0 items-center border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
-                    <div className="w-full sm:mx-auto sm:max-w-md">
-                      <BarSearch toolbar={toolbar} />
+                <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
+                  {header ? (
+                    header({ search: heroOnHome ? null : <BarSearch toolbar={toolbar} /> })
+                  ) : heroOnHome ? null : (
+                    <div className="flex h-12 shrink-0 items-center border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
+                      <div className="w-full sm:mx-auto sm:max-w-md">
+                        <BarSearch toolbar={toolbar} />
+                      </div>
                     </div>
-                  </div>
-                )}
-                <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
-              </div>
-              <main className={EXPLORER_MAIN}>
-                {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. It stays on screen
+                  )}
+                  <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
+                </div>
+                <main className={EXPLORER_MAIN}>
+                  {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. It stays on screen
                     as the pane scrolls: the aside itself is sticky (a sticky child of an aside no taller than it never
                     sticks), just under the header, no taller than the screen less the header and the bottom bar, and
                     a long tree scrolls inside it. */}
-                <aside
-                  className="sticky top-24 hidden max-h-[calc(100dvh-9.5rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] sm:block"
-                  aria-label="Sections"
-                >
-                  <div className="px-1 py-1">
-                    <Sidebar />
-                  </div>
-                </aside>
-                {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
-                <section className={EXPLORER_PANE}>
-                  {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
-                      phone, flush to the screen's edges, and a rounded panel from `sm`. */}
-                  {hero.mounted ? (
-                    <div
-                      data-home-hero-fold={hero.open ? 'open' : 'closed'}
-                      inert={!hero.open}
-                      aria-hidden={!hero.open || undefined}
-                      className={`grid transition-[grid-template-rows,opacity,margin] duration-long ease-out motion-reduce:transition-none ${
-                        hero.open
-                          ? '-mx-4 -mt-8 mb-6 grid-rows-[1fr] opacity-100 sm:mx-0 sm:mt-0 sm:mb-8'
-                          : 'grid-rows-[0fr] opacity-0'
-                      }`}
-                    >
-                      <div className="min-h-0 overflow-hidden">
-                        <HeroWithCount templateHref={templateHref} onHide={hideHero} />
-                      </div>
+                  <aside
+                    className="sticky top-24 hidden max-h-[calc(100dvh-9.5rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] sm:block"
+                    aria-label="Sections"
+                  >
+                    <div className="px-1 py-1">
+                      <Sidebar />
                     </div>
-                  ) : null}
-                  <ArrivedItemContext.Provider value={arrivedItem ?? null}>
+                  </aside>
+                  {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
+                  <section className={EXPLORER_PANE}>
+                    {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
+                      phone, flush to the screen's edges, and a rounded panel from `sm`. */}
+                    {hero.mounted ? (
+                      <div
+                        data-home-hero-fold={hero.open ? 'open' : 'closed'}
+                        inert={!hero.open}
+                        aria-hidden={!hero.open || undefined}
+                        className={`grid transition-[grid-template-rows,opacity,margin] duration-long ease-out motion-reduce:transition-none ${
+                          hero.open
+                            ? '-mx-4 -mt-8 mb-6 grid-rows-[1fr] opacity-100 sm:mx-0 sm:mt-0 sm:mb-8'
+                            : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="min-h-0 overflow-hidden">
+                          <HeroWithCount templateHref={templateHref} onHide={hideHero} />
+                        </div>
+                      </div>
+                    ) : null}
                     <Pane view={view} hero={heroOnHome} />
-                  </ArrivedItemContext.Provider>
-                </section>
-              </main>
-              {drive && driveMarks.needsReconnect ? (
-                <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
-              ) : null}
-            </div>
+                  </section>
+                </main>
+                {drive && driveMarks.needsReconnect ? (
+                  <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
+                ) : null}
+              </div>
+            </ContainingFolderProvider>
           </WelcomeProvider>
           {/* Inside the host's extras: Offline's dialogs run its verbs. */}
           <ExplorerDialogs />

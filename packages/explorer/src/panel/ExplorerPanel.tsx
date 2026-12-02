@@ -28,7 +28,8 @@ import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
 import { useLatest } from '../ui/useLatest';
 import { useReturnCount } from '../data/useReturnToTab';
-import type { ExplorerView } from '../views';
+import { sameView, type ExplorerView } from '../views';
+import { ContainingFolderProvider } from '../explorer/containing-folder';
 import type { TeamsHost } from '../data/teams';
 import { TeamsProvider, useTeams } from '../teams/context';
 import type { AppFilter } from '../words';
@@ -326,6 +327,17 @@ function PanelInner({
     },
     [pickSection, onOpenExplorer],
   );
+  // Open Containing Folder opens a place in the pane: hidden where the pane shows it already. A place is read as the
+  // pane would draw it, so Offline's local folders are its one list.
+  const here = useCallback(
+    (place: ExplorerView) => {
+      const at = sectionOfView(place);
+      return (
+        at !== null && sameView(paneView(at.section, at.folderId, at.libraryTab ?? null), view)
+      );
+    },
+    [view],
+  );
 
   const openId = currentId ?? current?.id ?? null;
   const hostTrash = useCallback(
@@ -376,58 +388,60 @@ function PanelInner({
       onOrganise={onOrganise}
       returns={returns}
     >
-      <div
-        data-explorer-panel=""
-        className={`flex min-h-0 flex-col ${stacked && !sheet ? '' : 'flex-1'}`}
-      >
-        {/* On a phone's sheet the card and the rail and pane scroll as one, over the pinned footer. Elsewhere this
-            box is `contents`, adding nothing to the layout. */}
+      <ContainingFolderProvider here={here} root="[data-explorer-panel]">
         <div
-          data-explorer-sheet-scroll={sheet ? '' : undefined}
-          className={
-            sheet
-              ? 'scrollbar-slim flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain'
-              : 'contents'
-          }
+          data-explorer-panel=""
+          className={`flex min-h-0 flex-col ${stacked && !sheet ? '' : 'flex-1'}`}
         >
-          {/* Stacked (a phone, the narrow corner panel) the current card spans the top; beside a rail it heads the
-              rail instead (owner, 2026-11-16), so the pane keeps the panel's height. */}
-          <div className="flex flex-col gap-2 px-2.5 pb-2.5 pt-1 empty:hidden">
-            {stacked ? currentCard : null}
-            {notice}
-          </div>
-          {/* A rule under that top block only when it holds something: with nothing above, the popover header's own
-              rule is the one line. */}
+          {/* On a phone's sheet the card and the rail and pane scroll as one, over the pinned footer. Elsewhere this
+            box is `contents`, adding nothing to the layout. */}
           <div
-            data-panel-body={layout}
-            className={`flex [:not(:empty)+&]:border-t border-slate-200 dark:border-slate-700/70 ${PANEL_BODY[layout]}`}
+            data-explorer-sheet-scroll={sheet ? '' : undefined}
+            className={
+              sheet
+                ? 'scrollbar-slim flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain'
+                : 'contents'
+            }
           >
-            <Rail
-              groups={groups}
-              selected={section}
-              onPick={pick}
-              phone={stacked}
-              offlineCount={offlineCount}
-              top={stacked ? undefined : currentCard}
-            />
-            <Pane
-              section={section}
-              folderId={folderId}
-              onOpenFolder={(id) => {
-                setOpenFolder({ section: sectionKey(section), id });
-                setOpenLibrary(null);
-              }}
-              currentId={current?.id ?? currentId}
-              onOpenExplorer={onOpenExplorer}
-              library={library}
-              onLibrary={(tab) =>
-                setOpenLibrary(tab ? { section: sectionKey(section), tab } : null)
-              }
-            />
+            {/* Stacked (a phone, the narrow corner panel) the current card spans the top; beside a rail it heads the
+              rail instead (owner, 2026-11-16), so the pane keeps the panel's height. */}
+            <div className="flex flex-col gap-2 px-2.5 pb-2.5 pt-1 empty:hidden">
+              {stacked ? currentCard : null}
+              {notice}
+            </div>
+            {/* A rule under that top block only when it holds something: with nothing above, the popover header's own
+              rule is the one line. */}
+            <div
+              data-panel-body={layout}
+              className={`flex [:not(:empty)+&]:border-t border-slate-200 dark:border-slate-700/70 ${PANEL_BODY[layout]}`}
+            >
+              <Rail
+                groups={groups}
+                selected={section}
+                onPick={pick}
+                phone={stacked}
+                offlineCount={offlineCount}
+                top={stacked ? undefined : currentCard}
+              />
+              <Pane
+                section={section}
+                folderId={folderId}
+                onOpenFolder={(id) => {
+                  setOpenFolder({ section: sectionKey(section), id });
+                  setOpenLibrary(null);
+                }}
+                currentId={current?.id ?? currentId}
+                onOpenExplorer={onOpenExplorer}
+                library={library}
+                onLibrary={(tab) =>
+                  setOpenLibrary(tab ? { section: sectionKey(section), tab } : null)
+                }
+              />
+            </div>
           </div>
+          {footer}
         </div>
-        {footer}
-      </div>
+      </ContainingFolderProvider>
       <ExplorerDialogs />
     </ExplorerProvider>
   );

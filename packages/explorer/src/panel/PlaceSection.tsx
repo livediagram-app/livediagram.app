@@ -15,6 +15,7 @@ import { PaneEmpty, PaneFailed, PaneGrid, PaneList, PaneMore, PaneSkeleton } fro
 import type { PanelSection } from './sections';
 import { paneView } from './panel-view';
 import { FolderCard, ItemRow } from './pane-items';
+import { useRevealArrived } from '../explorer/arrived-item';
 
 // ---- A place: Shared With Me, My Work, a team -------------------------------------------------------------
 
@@ -60,6 +61,15 @@ export function PlaceSection({
     epoch,
     fresh: returns,
     enabled: Boolean(list?.enabled),
+  });
+  // Open Containing Folder's item: further pages load until it is listed (the pane draws every row it has).
+  useRevealArrived({
+    items: state.items,
+    offset: 0,
+    hasMore: state.hasMore,
+    loadingMore: state.loadingMore,
+    onLoadMore: state.loadMore,
+    reveal: () => false,
   });
   // A folder just made opens renaming.
   useEffect(() => {

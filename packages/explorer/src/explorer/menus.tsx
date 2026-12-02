@@ -21,7 +21,7 @@ import {
   ClockIcon,
   ClockOffIcon,
   DefaultPinIcon,
-  TeamIcon,
+  FolderOpenIcon,
   TrashIcon,
   ArchiveIcon,
 } from '../ui/icons';
@@ -31,6 +31,7 @@ import { MY_WORK, rowsAbove } from './sidebar/expansion';
 import { SIDEBAR_LABELS } from '../views';
 import { VisibilityBadge } from './badges';
 import { useExtras } from './extras';
+import { useContainingPlace, useOpenContainingFolder } from './containing-folder';
 import { thenReload } from './ThisBrowser';
 import { useLibraryHost } from '../library/context';
 import { HistoryIcon } from '../ui/library-icons';
@@ -60,8 +61,7 @@ export function ItemMenu({
   /** Rows a surface adds before the destructive ones. */
   extra?: ReactNode;
 }) {
-  const { actions, openItem, setRenamingId, openDialog, navigate, reloadLists, viewerId } =
-    useExplorer();
+  const { actions, openItem, setRenamingId, openDialog, reloadLists, viewerId } = useExplorer();
   const { slideOut } = useExtras();
   const host = useLibraryHost();
   const trashed = item.trashedAt !== null;
@@ -75,6 +75,15 @@ export function ItemMenu({
   };
   const title = item.title || 'Untitled';
   const header = <MenuHeader title={title} aside={<VisibilityBadge item={item} />} />;
+  // Open Containing Folder, under Open: where the item lives, unless that is on show or not the person's to see.
+  const openFolder = useOpenContainingFolder(item.id, useContainingPlace(item));
+  const containing = openFolder ? (
+    <MenuActionRow
+      label="Open Containing Folder"
+      icon={<FolderOpenIcon />}
+      onClick={run(openFolder)}
+    />
+  ) : null;
 
   if (trashed) {
     return (
@@ -104,6 +113,7 @@ export function ItemMenu({
       <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${title}`}>
         {header}
         <MenuActionRow label="Open" icon={<OpenIcon />} onClick={run(() => openItem(item))} />
+        {containing}
         <MenuActionRow
           label="Rename"
           icon={<PencilIcon />}
@@ -128,6 +138,7 @@ export function ItemMenu({
     <PortalMenu anchor={anchor} onClose={onClose} label={`Actions for ${title}`}>
       {header}
       <MenuActionRow label="Open" icon={<OpenIcon />} onClick={run(() => openItem(item))} />
+      {containing}
       {renames ? (
         <MenuActionRow
           label="Rename"
@@ -176,20 +187,6 @@ export function ItemMenu({
         icon={item.hiddenFromRecent ? <ClockOffIcon /> : <ClockIcon />}
         onClick={run(() => void actions.setHiddenFromRecent(item, !item.hiddenFromRecent))}
       />
-      {item.teamId && !item.sharedVia ? (
-        <MenuActionRow
-          label="Open Team"
-          icon={<TeamIcon />}
-          // Its own folder in the team's library, where it sits among its neighbours.
-          onClick={run(() =>
-            navigate(
-              item.folderId
-                ? { kind: 'team', id: item.teamId!, folderId: item.folderId }
-                : { kind: 'team', id: item.teamId! },
-            ),
-          )}
-        />
-      ) : null}
       {/* The host's own verbs (an app's Take Offline and Sync, say), before the destructive ones. */}
       {host.itemMenu?.(item).map((verb) => (
         <MenuActionRow

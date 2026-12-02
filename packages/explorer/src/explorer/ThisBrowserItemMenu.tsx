@@ -15,7 +15,16 @@ import {
 } from '../this-browser';
 import { MEDIUM_DATE_TIME } from '@liveworkspace/ui/date-format';
 import { relativeSince, useNow } from '../time';
-import { ArchiveIcon, FolderOutlineIcon, OpenIcon, SyncIcon, TrashIcon } from '../ui/icons';
+import {
+  ArchiveIcon,
+  FolderOpenIcon,
+  FolderOutlineIcon,
+  OpenIcon,
+  SyncIcon,
+  TrashIcon,
+} from '../ui/icons';
+import { viewOfLocalItem } from '../item-view';
+import { useOpenContainingFolder } from './containing-folder';
 import { quoted } from '../quoted';
 import { MenuActionRow, MenuGroupSeparator, MenuHeader, PortalMenu } from '../ui/Menu';
 import { useExplorer } from './context';
@@ -123,6 +132,8 @@ export function ThisBrowserItemMenu({
   const { kind, openDialog } = useExplorer();
   const archive = useArchiveLocal();
   const syncLocal = useSyncLocal();
+  // Open Containing Folder: Offline, at its local folder, unless that is on show.
+  const openFolder = useOpenContainingFolder(item.id, viewOfLocalItem(item));
   const title = item.title || 'Untitled';
   const run = (fn: () => void) => () => {
     onClose();
@@ -138,6 +149,13 @@ export function ThisBrowserItemMenu({
         icon={<OpenIcon />}
         onClick={run(() => openThisBrowserItem(host, item))}
       />
+      {openFolder ? (
+        <MenuActionRow
+          label="Open Containing Folder"
+          icon={<FolderOpenIcon />}
+          onClick={run(openFolder)}
+        />
+      ) : null}
       {sync ? (
         <MenuActionRow label={`Sync ${kind.one}`} icon={<SyncIcon />} onClick={run(sync)} />
       ) : null}
