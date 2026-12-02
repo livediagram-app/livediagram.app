@@ -233,7 +233,7 @@ function positionComponent(
   for (const e of edges) if (sideOf.get(e.to) === e.from) pushTo(sides, e.from, e.to);
   const withSides = (id: ElementId): ElementId[] => [
     id,
-    ...(sides.get(id) ?? []).toReversed().flatMap(withSides),
+    ...[...(sides.get(id) ?? [])].reverse().flatMap(withSides),
   ];
   const refined = reduceCrossings(
     layers.map((L) => byLayer.get(L)!.filter((id) => !sideOf.has(id))),
