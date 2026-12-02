@@ -123,9 +123,14 @@ has none ("Exports" below). While a page is in focus, presses on its sheet are t
 | Press empty space without dragging          | Clears the selection.                                                                              |
 
 - **The gizmo** sits on the selection in one of three modes, chosen in the 3D tools or by key: **Move** (W: arrows
-  on X, Y and Z, the Z arrow lifting the part off the plate), **Turn** (E: a ring on each axis, by 15° while snap is
-  on, by 1° while it is off) and **Size** (R: a handle on each axis; Shift keeps proportions). Each drag is one edit
-  (one undo step).
+  on X, Y and Z, the Z arrow lifting the part off the plate; a tile for each pair of axes; the ball in the middle
+  slides the part over the plate as dragging the part does, never lifting or sinking it), **Turn** (E: a ring on each
+  axis and nothing else, so a turn is always about one axis, by 15° while snap is on, by 1° while it is off) and
+  **Size** (R: a handle on each axis; Shift keeps proportions). Each drag is one edit (one undo step).
+- **The gizmo stays on the part** through a drag whatever else happens meanwhile (a peer's change, the page's preview
+  being taken). Which handle a press takes is decided at the press, so a touch or a press after the view moved grabs
+  the handle under it, not the one last hovered. Released, the part and its handles stay where they were let go until
+  the edit's rebuild draws them there, never springing back for a frame.
 - **Views**: **Home** (from the front right, above, fitting the plate), **Top**, **Front**, **Right** and **Frame
   Selection** (F), in the **View** menu beside the zoom cluster (in the place the theme button takes on other tabs).
   The four views are tiles two by two, each a small cube with the side that view faces lit in the brand colour (all

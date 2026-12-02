@@ -167,3 +167,26 @@ export function boundsOnScreen(
       }
   return box;
 }
+
+/** A point's place on screen and how long a world step from it draws there (the plate button's spot and size). */
+export function spanOnScreen(
+  p: Vector3,
+  step: Vector3,
+  camera: PerspectiveCamera,
+  w: number,
+  h: number,
+): { x: number; y: number; size: number } | null {
+  const a = toScreen(p, camera, w, h);
+  const b = toScreen(p.clone().add(step), camera, w, h);
+  return a && b ? { x: a[0], y: a[1], size: Math.hypot(b[0] - a[0], b[1] - a[1]) } : null;
+}
+
+/** A screen box grown to take in a square of half-side `r` round `p` (the handles round the pivot). */
+export function growBox(box: ScreenBox, p: [number, number], r: number): ScreenBox {
+  return {
+    left: Math.min(box.left, p[0] - r),
+    right: Math.max(box.right, p[0] + r),
+    top: Math.min(box.top, p[1] - r),
+    bottom: Math.max(box.bottom, p[1] + r),
+  };
+}

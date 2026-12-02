@@ -11,6 +11,7 @@ import {
   ShapeGeometry,
   SphereGeometry,
   TorusGeometry,
+  Vector3,
   type BufferGeometry,
   type Material,
   type Object3D,
@@ -96,6 +97,7 @@ function piece(
 type GizmoInternals = {
   _gizmo: {
     gizmo: Record<'translate' | 'rotate' | 'scale', Object3D>;
+    picker: Record<'translate' | 'rotate' | 'scale', Object3D>;
     materialLib: Record<string, MeshBasicMaterial>;
   };
 };
@@ -119,12 +121,6 @@ export function styleGizmo(controls: TransformControls): void {
   const centre = base.clone();
   centre.color.set('#ffffff');
   centre.opacity = 0.55;
-  const faint = base.clone();
-  faint.color.set('#94a3b8');
-  faint.opacity = 0.35;
-  const outer = base.clone();
-  outer.color.set('#ffffff');
-  outer.opacity = 0.3;
 
   const planes = (): Mesh[] => [
     piece(tile(), soft.Z, 'XY', [0.17, 0.17, 0]),
@@ -149,12 +145,16 @@ export function styleGizmo(controls: TransformControls): void {
     ...planes(),
   ];
   const rotate = [
-    piece(ring(0.5, 1), faint, 'XYZE', undefined, [0, Math.PI / 2, 0]),
     piece(ring(0.5, 0.5), solid.X, 'X'),
     piece(ring(0.5, 0.5), solid.Y, 'Y', undefined, [0, 0, -Math.PI / 2]),
     piece(ring(0.5, 0.5), solid.Z, 'Z', undefined, [0, Math.PI / 2, 0]),
-    piece(ring(0.75, 1), outer, 'E', undefined, [0, Math.PI / 2, 0]),
   ];
+  // Turning is about one axis at a time, in the snap's steps: the free trackball and the screen ring turned a part on
+  // all three axes at once, hard to aim and to put back (docs/specs/032-model/model-pages.md "Moving, turning and
+  // sizing"). Their pickers go too, so the middle of the rings grabs nothing.
+  for (const name of ['XYZE', 'E'])
+    for (const p of inner.picker.rotate.children.filter((c) => c.name === name))
+      inner.picker.rotate.remove(p);
   replace(inner.gizmo.translate, translate);
   replace(inner.gizmo.scale, scale);
   replace(inner.gizmo.rotate, rotate);
@@ -166,4 +166,39 @@ function replace(group: Object3D, pieces: Mesh[]): void {
     (old as Mesh).geometry?.dispose();
   }
   for (const p of pieces) group.add(p);
+}
+
+// The least a size drag leaves on an axis, mm.
+const MIN_SIZE = 0.2;
+
+/** A size drag's scale, in millimetres: the handle's face follows the pointer (both sides grow on X and Y, which size
+ *  from the middle; the top alone on Z, which sizes from the plate), rounded to the snap. three's own scale divides by
+ *  how far from the middle the handle was taken, so a grab near the middle sized wildly. The middle cube sizes every
+ *  way at once, by the drag along the selection's diagonal; Shift keeps proportions on an axis handle too. */
+export function sizeScale(
+  grip: { axis: string | null; from: Vector3; to: Vector3 },
+  size: Vector3,
+  snap: number,
+  shift: boolean,
+): Vector3 {
+  const axis = grip.axis ?? '';
+  const d = grip.to.clone().sub(grip.from);
+  const to = (from: number, by: number) => {
+    const mm = Math.max(MIN_SIZE, from + by);
+    return (snap > 0 ? Math.max(snap, Math.round(mm / snap) * snap) : mm) / from;
+  };
+  if (axis === 'XYZ') {
+    const k = to(size.length(), 2 * d.dot(size.clone().normalize()));
+    return new Vector3(k, k, k);
+  }
+  const k = new Vector3(
+    axis.includes('X') ? to(size.x, 2 * d.x) : 1,
+    axis.includes('Y') ? to(size.y, 2 * d.y) : 1,
+    axis.includes('Z') ? to(size.z, d.z) : 1,
+  );
+  if (shift && axis.length === 1) {
+    const one = axis === 'X' ? k.x : axis === 'Y' ? k.y : k.z;
+    k.set(one, one, one);
+  }
+  return k;
 }
