@@ -13,4 +13,13 @@ describe('keepShortTokens', () => {
     expect(keepShortTokens(plain)).toBe(plain);
     expect(keepShortTokens('state-of-the-art-pipeline')).toBe('state-of-the-art-pipeline');
   });
+
+  // Run on every label as it renders: 2,000 labels measured 0.95 ms (median of 5). A budget far above that.
+  it('holds 2,000 labels, and one very long one, well within a frame', () => {
+    const labels = Array.from({ length: 2_000 }, (_, i) => `Assign severity (SEV1-4) step ${i}`);
+    labels.push('a-b '.repeat(50_000));
+    const start = performance.now();
+    for (const l of labels) keepShortTokens(l);
+    expect(performance.now() - start).toBeLessThan(100);
+  });
 });

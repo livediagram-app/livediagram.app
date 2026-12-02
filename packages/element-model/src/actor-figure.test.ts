@@ -42,4 +42,18 @@ describe('actorFigureRect', () => {
     // Without a width (a caption measured on its own) only written lines count.
     expect(actorNameRoom({ label, textSize: 'sm' })).toBeCloseTo(17.5 + 12, 6);
   });
+
+  // Hit-testing and anchors fit every actor's figure, so its name's wrap must stay cheap: 200 actors measured 0.09 ms
+  // (median of 5). A budget far above that, with a name thousands of characters long among them.
+  it('fits 200 actors, one with a very long name, well within a frame', () => {
+    const actors = Array.from({ length: 200 }, (_, i) => ({
+      width: 240,
+      height: 130,
+      label: i === 0 ? 'word '.repeat(4_000) : `Customer, Courier & Restaurant Apps ${i}`,
+      textSize: 'sm' as const,
+    }));
+    const start = performance.now();
+    for (const a of actors) actorFigureRect(a);
+    expect(performance.now() - start).toBeLessThan(50);
+  });
 });
