@@ -44,12 +44,15 @@ describe('screen fit', () => {
         .sort(),
     ).toEqual(
       [
+        'aws-run',
         'cicd-pipeline',
+        'food-delivery-flat',
         'food-delivery-run',
         'food-delivery',
         'grouped-pipeline',
         'login-run',
         'make-tea',
+        'matching-run',
         'matching-service',
         'onboarding-lanes',
         'onboarding-run',
@@ -105,6 +108,13 @@ describe('screen fit', () => {
     ['ride-sharing-run', 4, 0.5],
     ['onboarding-run', 3, 0.5],
     ['login-run', 0, 0.45],
+    // The groups Inputs, Matching Service and Outputs stacked into rows, the long Matching chain folded inside its
+    // frame: 34% to 61%.
+    ['matching-run', 4, 0.6],
+    // Guards only, short of their targets (2026-12-02): a nested VPC still opens as a column in tiers (57%), and a
+    // flat food delivery as one tall flow column (37%).
+    ['aws-run', 1, 0.55],
+    ['food-delivery-flat', 2, 0.35],
   ] as const)(
     'draws the real run %s with at most %i crossings, opening at %d or more',
     (name, cap, least) => {

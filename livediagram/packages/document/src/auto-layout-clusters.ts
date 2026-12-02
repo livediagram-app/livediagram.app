@@ -49,6 +49,9 @@ type ClusteredLayoutOptions = {
   // a group laid out on its own not seeing the lines its parent's level draws to it. Their groups' headings keep
   // clear of those lines as of any drawn here.
   outsideEnds?: { entered: ReadonlySet<string>; left: ReadonlySet<string> };
+  // A group's members once laid out among themselves, given their own lines, placed again (the MCP's graph path
+  // folds a long chain inside its frame, graph-wrap.ts); absent, they stand as laid.
+  wrapMembers?: (members: BoxedElement[], lines: Element[]) => BoxedElement[];
 };
 
 // Every caller passes a non-empty block (placed nodes, or a cluster's
@@ -179,15 +182,28 @@ export function layoutClusteredGraph(
       nodes: graph.nodes.filter((n) => memberSet.has(n.id)),
       edges: graph.edges.filter((e) => memberSet.has(e.from) && memberSet.has(e.to)),
     };
+    const raw = autoLayoutElements(
+      graphToElements(induced, () => `tmp-${makeEdgeId()}`, look),
+      {
+        direction,
+        fixedSizeIds: sized,
+        ...(flatEdges ? { flatEdges } : {}),
+      },
+    );
     const laid = lineUpLoose(
-      autoLayoutElements(
-        graphToElements(induced, () => `tmp-${makeEdgeId()}`, look),
-        { direction, fixedSizeIds: sized, ...(flatEdges ? { flatEdges } : {}) },
-      ).filter(isBoxed),
+      raw.filter(isBoxed),
       new Set(induced.edges.flatMap((e) => [e.from, e.to])),
       direction ?? 'TB',
     );
-    memberEls.set(c.id, laid);
+    memberEls.set(
+      c.id,
+      opts.wrapMembers
+        ? opts.wrapMembers(
+            laid,
+            raw.filter((el) => el.type === 'arrow'),
+          )
+        : laid,
+    );
   }
 
   // 2. Contract: one frame element per cluster, sized to its members' block,

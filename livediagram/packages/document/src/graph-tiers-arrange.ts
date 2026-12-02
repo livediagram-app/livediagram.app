@@ -136,7 +136,11 @@ export function inlineQueues(
       .map((o) => services.indexOf(o))
       .filter((i) => i !== -1)
       .sort((a, b) => a - b);
-    services.splice(places[(places.length - 1) >> 1]! + 1, 0, q);
+    // Never between two members of one group: past the group's end, so the queue stays outside its frame.
+    let p = places[(places.length - 1) >> 1]! + 1;
+    const group = (i: number) => groupOf.get(services[i]!);
+    while (p < services.length && group(p) !== undefined && group(p) === group(p - 1)) p++;
+    services.splice(p, 0, q);
   }
   const gone = new Set(moving);
   return rows

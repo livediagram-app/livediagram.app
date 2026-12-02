@@ -269,6 +269,27 @@ describe('inlineQueues', () => {
     ).toBeNull();
     expect(inlineQueues([{ ids: ['q'] }], rowKey, new Map(), near)).toBeNull();
   });
+
+  it('never puts a queue between two members of one group, but past the group', () => {
+    const rowKey = new Map([
+      ['a', 'service'],
+      ['b', 'service'],
+      ['c', 'service'],
+      ['q', 'queue'],
+    ]);
+    const grouped = new Map([
+      ['a', 'g'],
+      ['b', 'g'],
+    ]);
+    expect(
+      inlineQueues(
+        [{ ids: ['a', 'b', 'c'] }, { ids: ['q'] }],
+        rowKey,
+        grouped,
+        new Map([['q', ['a']]]),
+      ),
+    ).toEqual([{ ids: ['a', 'b', 'q', 'c'] }]);
+  });
 });
 
 describe('crossing counts', () => {

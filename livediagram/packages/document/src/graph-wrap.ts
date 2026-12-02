@@ -22,6 +22,8 @@ export const WRAP_GAP = 120;
 // The most folds a flow takes, and the fewest ranks a fold holds (a fold of one rank reads as a stray box).
 const WRAP_MAX_FOLDS = 5;
 const WRAP_MIN_RANKS = 3;
+// How many lines may cross a break between groups before each further one costs the fold.
+const WRAP_FRAMED_FREE_LINES = 3;
 // A fold is kept only when the drawing then fits the screen at least this much larger.
 const WRAP_GAIN = 1.15;
 // What each line crossing a break beyond its one return costs a fold's fit.
@@ -66,7 +68,8 @@ function bandsOf(boxes: readonly BoxedElement[], axis: 'TB' | 'LR'): Band[] {
 }
 
 // Where `n` bands split into `k` folds of near-even length along the flow: for each break, among the rank gaps near
-// its even share, the one the fewest arrows cross (the fold turns on one line where it can), then the nearest.
+// its even share, the one the fewest arrows cross (the fold turns on one line where it can), then the nearest; with
+// no gap near it (a few long groups), the nearest gap.
 function breaksFor(
   bands: readonly Band[],
   k: number,
@@ -86,7 +89,6 @@ function breaksFor(
     for (let g = prev + minRanks; g <= bands.length - minRanks * (k - j); g++) {
       const at = (bands[g - 1]!.hi + bands[g]!.lo) / 2;
       const off = Math.abs(at - target);
-      if (off > slack && best !== -1) continue;
       const key: [number, number] = [off > slack ? Infinity : crossing[g]!, off];
       if (key[0] < bestKey[0] || (key[0] === bestKey[0] && key[1] < bestKey[1])) {
         best = g;
@@ -180,6 +182,8 @@ export type WrapOptions = {
   stub?: number;
   gain?: number;
   crossCost?: number;
+  // The fewest ranks a fold holds (WRAP_MIN_RANKS by default; one group a fold where there are groups).
+  minRanks?: number;
 };
 
 export type Wrapped = {
@@ -277,7 +281,7 @@ export function wrapToScreen(
   // A group's frame spans its members along the flow, so it and they make one band: a fold breaks only between
   // groups, never through one, and a chain of groups (each feeding the next) folds a group at a time.
   const framed = boxes.some(isFrame);
-  const minRanks = framed ? 1 : WRAP_MIN_RANKS;
+  const minRanks = options.minRanks ?? (framed ? 1 : WRAP_MIN_RANKS);
   const bands = bandsOf(boxes, axis);
   if (bands.length < minRanks * 2) return unchanged;
   const bandOf = new Map<string, number>();
@@ -308,7 +312,9 @@ export function wrapToScreen(
     if (!breaks) continue;
     const fold = folded(bands, breaks, axis, held, foldGap);
     // Each line past the one return that crosses a break runs a long way round: the fold pays for it.
-    const extra = breaks.reduce((n, g) => n + Math.max(0, crossing[g]! - 1), 0);
+    // Between groups a few lines may cross a break free: each joins two frames that face across the gap.
+    const free = framed ? WRAP_FRAMED_FREE_LINES : 1;
+    const extra = breaks.reduce((n, g) => n + Math.max(0, crossing[g]! - free), 0);
     const fit = fitOf(fold.extent) * crossCost ** extra;
     if (fit > (best?.fit ?? baseFit * gain)) best = { fit, ...fold };
   }

@@ -70,7 +70,7 @@ import {
 } from './mermaid-sequence';
 import { layoutSequence } from './sequence-layout';
 import { graphTooLargeError } from './graph-limits';
-import type { Element } from './index';
+import { isBoxed, type BoxedElement, type Element } from './index';
 
 // The most characters a label keeps (docs/specs/015-api/mcp-server.md §4.7 "Labels are kept whole"): past it, and
 // only past it, a label is shortened and the reply says so.
@@ -122,6 +122,8 @@ const DRAW_NEAR = 0.75;
 const TIERS_DRAWN = 2;
 const TIERS_DRAWN_SMALL = 4;
 const TIERS_SMALL_MAX_NODES = 32;
+// The fewest ranks of a group's chain one fold inside its frame holds.
+const GROUP_WRAP_MIN_RANKS = 2;
 const TIERS_SLACK = 4;
 
 // The words that start a clause after a noun phrase: "Orders service WHICH
@@ -336,13 +338,21 @@ export function layoutGraph(
     const ids = replayIds();
     return ids ? { makeEdgeId: ids } : {};
   };
-  const flowLayout = (dir: LayoutDirection) =>
+  const flowLayout = (dir: LayoutDirection, wrapGroups = false) =>
     layoutNestedGraph(graph, {
       direction: dir,
       look,
       flatEdges: flat,
       ...withIds(),
       ...(footHeadings ? { footHeadings } : {}),
+      ...(wrapGroups
+        ? {
+            wrapMembers: (members: BoxedElement[], lines: Element[]) =>
+              wrapToScreen([...members, ...lines], dir, {
+                minRanks: GROUP_WRAP_MIN_RANKS,
+              }).elements.filter(isBoxed),
+          }
+        : {}),
     });
   let flowDir: LayoutDirection = direction ?? 'TB';
   // A flow without groups runs its main path down one line, side steps beside it, then folds to fit the screen
@@ -391,7 +401,7 @@ export function layoutGraph(
       // A large drawing is drawn several ways to choose from: each way's router gets half the steps.
       const steps = g.nodes.length > TIERS_SMALL_MAX_NODES ? ROUTER_BUDGET / 2 : ROUTER_BUDGET;
       if (style === 'flow' || style === 'lanes')
-        laid = routeLoops(laid, axis, routed, routes, steps);
+        laid = routeLoops(laid, axis, routed, routes, steps, folds.length ? flat : undefined);
       laid = routeFoldReturns(laid, folds, routes);
       // Then each plain elbow still crossing other lines takes a way round, where one crosses fewer.
       // A small drawing only: past TIERS_SMALL_MAX_NODES the routing already spends the most of its budget.
@@ -429,7 +439,12 @@ export function layoutGraph(
       dir: LayoutDirection;
       tiers?: boolean;
     }[] = [];
-    for (const dir of dirs) candidates.push({ ...shapedFlow(dir), dir });
+    for (const dir of dirs) {
+      candidates.push({ ...shapedFlow(dir), dir });
+      // A small grouped flow is also drawn with each group's own long chain folded inside its frame.
+      if (g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES)
+        candidates.push({ ...wrapToScreen(flowLayout(dir, true), dir), dir });
+    }
     // Tiers run down the page unless the caller turned the flow across.
     if (!footHeadings && !isFlowchart(g.nodes)) {
       // The best few arrangements by the straight count, each drawn below: routing alone shows which crosses least.
