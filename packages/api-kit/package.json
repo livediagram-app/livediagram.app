@@ -84,6 +84,7 @@
   "dependencies": {
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
+    "@liveworkspace/index-app": "workspace:*",
     "@liveworkspace/media": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
