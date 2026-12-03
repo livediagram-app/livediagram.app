@@ -20,7 +20,7 @@ import {
   ROOM_GRANT_ASK_BEFORE_MS,
 } from '@liveworkspace/api-schema/room-wire';
 import type { RoomHost } from './room-host';
-import { closeSocket, closeSockets, sendTo, type TrashedClose } from './sockets';
+import { closeSocket, closeSockets, DOCUMENT_TRASHED, sendTo, type TrashedClose } from './sockets';
 
 /** The claims of a grant that renewed, and the level a session holds. */
 type GrantClaims = Extract<RoomGrantRenewal, { kind: 'renewed' }>['claims'];
@@ -74,7 +74,8 @@ export type GrantRenewalRules<S extends GrantSession> = {
   /** The owner and team a fresh grant names, taken as the item's own copy. */
   takeHead(claims: GrantClaims): Promise<void>;
   armAlarm(): void;
-  /** A fresh grant on an item since moved to the Trash ends the session as the trashing does. None: it renews. */
+  /** A fresh grant on an item since moved to the Trash ends the session as the trashing does (DOCUMENT_TRASHED by
+   *  default). */
   trashed?: TrashedClose;
 };
 
@@ -107,8 +108,8 @@ export async function renewGrant<S extends GrantSession>(
     closeSockets(host, (each) => (each === ws ? [ACCESS_CHANGED_CLOSE, 'access-changed'] : null));
     return;
   }
-  const trashed = rules.trashed;
-  if (trashed && renewal.claims.trashed) {
+  const trashed = rules.trashed ?? DOCUMENT_TRASHED;
+  if (renewal.claims.trashed) {
     closeSockets(host, (each) => (each === ws ? [trashed.code, trashed.kind] : null));
     return;
   }

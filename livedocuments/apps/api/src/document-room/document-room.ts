@@ -92,20 +92,19 @@ import {
   anonymise,
   receiveShares,
 } from './document-room-doors';
+import { renewGrant, acceptSession, roomFetch } from './document-room-grants';
+import { checkGrants, nextGrantDue } from '@liveworkspace/index-app/room/sessions/grants';
+import { broadcastSystemOp, restoreOrder } from '@liveworkspace/index-app/room/sessions/order';
 import {
-  nextGrantDue,
-  checkGrants,
-  renewGrant,
-  acceptSession,
-  roomFetch,
-} from './document-room-grants';
-import { restoreOrder } from '@liveworkspace/index-app/room/sessions/order';
+  broadcastPresence,
+  dropSession,
+  roomPeople,
+} from '@liveworkspace/index-app/room/sessions/presence';
 import {
-  sendToPresence,
-  broadcast,
-  broadcastSystemOp,
+  broadcastFramed,
   closeAllReverted,
-} from './document-room-sockets';
+  sendToPresenceFramed,
+} from '@liveworkspace/index-app/room/sessions/sockets';
 import { webSocketMessage } from './document-room-frames';
 import type { SourceChange } from '@liveworkspace/index-client';
 import {
@@ -114,7 +113,7 @@ import {
   roomParticipantWrites,
   roomInternal,
 } from './document-room-wiring';
-import { dropSession, roomPeople, broadcastPresence } from './document-room-presence';
+import { FRAME_RULES } from './document-room-presence';
 import type { ItemStanding } from '@liveworkspace/index-client';
 import {
   incomingItemHook,
@@ -327,7 +326,7 @@ export class DocumentRoom extends DurableObject<Env> {
           COLLAB: this.collab,
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: () => closeAllReverted(this),
+          SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
         }
       : undefined;
     this.tier = roomTier({
@@ -663,11 +662,11 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   sendToPresence(presenceId: string, payload: ServerMessage, except?: WebSocket): void {
-    sendToPresence(this, presenceId, payload, except);
+    sendToPresenceFramed(this, FRAME_RULES, presenceId, payload, except);
   }
 
   broadcast(payload: ServerMessage, except?: WebSocket): void {
-    broadcast(this, payload, except);
+    broadcastFramed(this, FRAME_RULES, payload, except);
   }
 
   purge(documentId?: string): Promise<void> {

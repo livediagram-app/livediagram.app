@@ -105,9 +105,16 @@ export function closeSessionsForAccessChange(
 /** The product's own op for its item going to the Trash, and the code its sockets close with. */
 export type TrashedClose = { kind: string; code: number };
 
+/** Every room's but livedesign's (`design-trashed`): each product's api-schema `*_TRASHED_CLOSE` is 4004. */
+export const DOCUMENT_TRASHED: TrashedClose = { kind: 'document-trashed', code: 4004 };
+
 // After the item's trashed op has gone out, close every socket (docs/specs/013-workspace/trash.md): the item is in
 // the Trash, and its admission refuses every new join until it is restored. Returns how many it closed.
-export function closeAllIfTrashed(host: RoomHost, op: unknown, trashed: TrashedClose): number {
+export function closeAllIfTrashed(
+  host: RoomHost,
+  op: unknown,
+  trashed: TrashedClose = DOCUMENT_TRASHED,
+): number {
   if ((op as { kind?: unknown } | null)?.kind !== trashed.kind) return 0;
   return closeSockets(host, () => [trashed.code, trashed.kind]);
 }

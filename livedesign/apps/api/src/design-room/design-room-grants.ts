@@ -6,7 +6,6 @@ import { openRoomDoor } from '@liveworkspace/index-app/room/sessions/door';
 import { admitSocket } from '@liveworkspace/index-app/room/sessions/sockets';
 import { indexService } from '../index-service';
 import {
-  DESIGN_TRASHED_CLOSE,
   ROOM_FULL_CLOSE,
   ROOM_FULL_REASON,
   roomIsFull,
@@ -15,6 +14,7 @@ import {
 import { answerInternal } from '../room-internal';
 import { newSessionAttachment, verifiedSessionOf } from '../room-session';
 import type { DesignRoom } from './design-room';
+import { DESIGN_TRASHED } from './design-room-presence';
 
 // The room's own doors: its internal endpoints (room-internal.ts) and the WebSocket upgrade.
 export function roomFetch(
@@ -54,15 +54,6 @@ export function roomFetch(
   );
 }
 
-export function nextGrantDue(room: DesignRoom): number | null {
-  return grants.nextGrantDue(room);
-}
-
-// Ask the sessions whose grant is about to lapse, and close those whose grant has.
-export function checkGrants(room: DesignRoom, now: number): void {
-  grants.checkGrants(room, now);
-}
-
 // A session's fresh grant (the `grant` frame), checked against the design it joined.
 export function renewGrant(room: DesignRoom, ws: WebSocket, ticket: unknown): Promise<void> {
   return grants.renewGrant(room, ws, ticket, {
@@ -71,7 +62,7 @@ export function renewGrant(room: DesignRoom, ws: WebSocket, ticket: unknown): Pr
     itemOf: (session) => session.designId,
     takeHead: (claims) => room.takeHead(claims),
     armAlarm: () => room.armAlarm(),
-    trashed: { kind: 'design-trashed', code: DESIGN_TRASHED_CLOSE },
+    trashed: DESIGN_TRASHED,
   });
 }
 

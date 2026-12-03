@@ -1,4 +1,3 @@
-import { DOCUMENT_TRASHED_CLOSE } from '@livediagram/api-schema';
 import { openRoomDoor } from '@liveworkspace/index-app/room/sessions/door';
 import * as grants from '@liveworkspace/index-app/room/sessions/grants';
 import { indexService } from '../index-service';
@@ -55,17 +54,6 @@ export function roomFetch(
   );
 }
 
-// ---------- Grants (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants") ---------------------------
-
-export function nextGrantDue(room: DocumentRoom): number | null {
-  return grants.nextGrantDue(room);
-}
-
-// Ask the sessions whose grant is about to lapse, and close those whose grant has.
-export function checkGrants(room: DocumentRoom, now: number): void {
-  grants.checkGrants(room, now);
-}
-
 // A session's fresh grant (the `grant` frame), checked against the canvas it joined. A fresh grant on a canvas since
 // moved to the Trash ends the session, as the trashing itself does.
 export function renewGrant(room: DocumentRoom, ws: WebSocket, ticket: unknown): Promise<void> {
@@ -75,6 +63,5 @@ export function renewGrant(room: DocumentRoom, ws: WebSocket, ticket: unknown): 
     itemOf: (session) => session.documentId,
     takeHead: (claims) => room.takeHead(claims),
     armAlarm: () => room.armAlarm(),
-    trashed: { kind: 'document-trashed', code: DOCUMENT_TRASHED_CLOSE },
   });
 }

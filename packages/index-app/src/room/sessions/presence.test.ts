@@ -138,6 +138,10 @@ describe('the roster', () => {
     expect(more.armAlarm).toHaveBeenCalledOnce();
     expect(more.agents.live()).toEqual([]);
     expect(armAlarm).toHaveBeenCalledTimes(2);
+    // A document's trashed op by default.
+    const doc = presenceRoom([agent]);
+    await clearAgentsFor(doc.host, { kind: 'document-trashed' });
+    expect(doc.agents.live()).toEqual([]);
   });
 
   it('finds a presence, lists live sessions with a product field, and the people looking', () => {

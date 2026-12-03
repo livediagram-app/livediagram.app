@@ -38,8 +38,9 @@ import { ensureSchema, noteWrite } from './design-room-content';
 import type { AccessLevel } from '@livedesign/api-schema';
 import { getParticipant } from '../accounts/profiles';
 import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
-import { closeSessionsOfChangedLink, sequenceMutation } from './design-room-sockets';
-import { clearAgentsFor } from './design-room-presence';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { closeSessionsOfChangedLink } from '@liveworkspace/index-app/room/sessions/sockets';
+import { clearAgentsFor } from '@liveworkspace/index-app/room/sessions/presence';
 import { PUT_AWAY_ANSWERS } from '../responses';
 
 // What the export door answers a drawing as.

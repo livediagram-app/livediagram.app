@@ -30,7 +30,7 @@ import {
 import { drainOutbox } from './document-outbox';
 import { forgetAutomations, restoreAutomations } from './automations/document-automations';
 import type { DocumentRoom } from './document-room';
-import { closeSockets } from './document-room-sockets';
+import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 
 // The document's own daily upkeep: old changesets go.
 export const MAINTENANCE_EVERY_MS = 24 * 60 * 60 * 1000;

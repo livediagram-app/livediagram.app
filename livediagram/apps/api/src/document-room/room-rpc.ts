@@ -40,7 +40,7 @@ import { writePlanTab, type PlanTabOutcome, type PlanTabWrite } from './plan-dia
 import { documentShares, type ShareAnswer, type ShareMessage } from './tab-shares';
 import { answerDocumentRequest, isDocumentCreate, type RouteIdentity } from './document-route';
 import { communityOf } from './room-community';
-import { closeAllIfTrashed } from './room-sockets';
+import { closeAllIfTrashed } from '@liveworkspace/index-app/room/sessions/sockets';
 import type { AccessLevel } from '@livediagram/api-schema';
 import { getParticipant } from '../liveworkspace/profiles';
 import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';

@@ -30,7 +30,7 @@ import {
 import { drainOutbox } from './design-outbox';
 import { forgetAutomations, restoreAutomations } from './automations/design-automations';
 import type { DesignRoom } from './design-room';
-import { closeSockets } from './design-room-sockets';
+import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 
 // The design's own daily upkeep: unnamed photo blobs go, old changesets go.
 export const MAINTENANCE_EVERY_MS = 24 * 60 * 60 * 1000;

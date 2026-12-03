@@ -44,8 +44,9 @@ import { ensureSchema, noteWrite } from './document-room-content';
 import type { AccessLevel } from '@livedocuments/api-schema';
 import { getParticipant } from '../person/profiles';
 import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
-import { closeSessionsOfChangedLink, sequenceMutation } from './document-room-sockets';
-import { clearAgentsFor } from './document-room-presence';
+import { clearAgentsFor } from '@liveworkspace/index-app/room/sessions/presence';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { closeSessionsOfChangedLink } from '@liveworkspace/index-app/room/sessions/sockets';
 import { PUT_AWAY_ANSWERS } from '../responses';
 
 // What the export door answers (exportImage).

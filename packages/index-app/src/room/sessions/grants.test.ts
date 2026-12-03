@@ -122,21 +122,21 @@ describe('a renewal', () => {
     expect(fake(ws).attachment).toEqual(held);
   });
 
-  it("ends the session on a trashed item's grant where the room says so, and renews it where not", async () => {
+  it("ends the session on a trashed item's grant with the room's trashed close, a document's by default", async () => {
     const room = fakeRoom<Session>();
     const ws = room.join(held);
     const other = room.join(held);
     const trashed = grant({ exp: (T0 + 600_000) / 1000, trashed: true });
     await renewGrant(room, ws, trashed, rules());
-    expect(fake(ws).closed).toBeNull();
-    await renewGrant(
-      room,
-      ws,
-      trashed,
-      rules({ trashed: { kind: 'document-trashed', code: 4004 } }),
-    );
     expect(fake(ws).closed).toEqual([4004, 'document-trashed']);
     expect(fake(other).closed).toBeNull();
+    await renewGrant(
+      room,
+      other,
+      trashed,
+      rules({ trashed: { kind: 'design-trashed', code: 4004 } }),
+    );
+    expect(fake(other).closed).toEqual([4004, 'design-trashed']);
   });
 
   it('stops quietly when the socket went while the head was taken', async () => {

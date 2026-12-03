@@ -31,7 +31,7 @@ import {
 import { drainOutbox } from './document-outbox';
 import { forgetAutomations, restoreAutomations } from './automations/document-automations';
 import type { DocumentRoom } from './document-room';
-import { closeSockets } from './document-room-sockets';
+import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 import { pruneKnowledge } from '../knowledge/room-knowledge';
 import { dropStaleDrafts } from './draft-upkeep';
 import { settleItemCounts } from './item-counts';

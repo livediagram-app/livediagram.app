@@ -7,14 +7,18 @@ import { RoomParticipantWrites } from '../room-participant';
 import { type InternalRoom } from '../room-internal';
 import type { DesignRoom } from './design-room';
 import { ensureSchema, noteWrite } from './design-room-content';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import {
-  closeSessionsOfChangedLink,
-  closeSessionsForAccessChange,
+  clearAgentsFor,
+  handleAgentPresence,
+} from '@liveworkspace/index-app/room/sessions/presence';
+import {
   closeAllIfTrashed,
-  sequenceMutation,
+  closeSessionsForAccessChange,
+  closeSessionsOfChangedLink,
   sendTo,
-} from './design-room-sockets';
-import { handleAgentPresence, clearAgentsFor, liveSessions } from './design-room-presence';
+} from '@liveworkspace/index-app/room/sessions/sockets';
+import { DESIGN_TRASHED, liveSessions } from './design-room-presence';
 
 // This env's DESIGN_ROOM, answering this design's own id with this object (api-kit room/sessions/namespace.ts).
 export { localNamespace } from '@liveworkspace/index-app/room/sessions/namespace';
@@ -50,8 +54,8 @@ export function roomInternal(room: DesignRoom): InternalRoom {
   return {
     broadcastSystemOp: (op) => room.broadcastSystemOp(op),
     closeSessionsOfChangedLink: (op) => closeSessionsOfChangedLink(room, op),
-    closeAllIfTrashed: (op) => closeAllIfTrashed(room, op),
-    clearAgentsFor: (op) => clearAgentsFor(room, op),
+    closeAllIfTrashed: (op) => closeAllIfTrashed(room, op, DESIGN_TRASHED),
+    clearAgentsFor: (op) => clearAgentsFor(room, op, DESIGN_TRASHED.kind),
     closeSessionsForAccessChange: (close) => closeSessionsForAccessChange(room, close),
     purge: () => room.purge(),
     handleAgentPresence: (req, u) => handleAgentPresence(room, req, u),

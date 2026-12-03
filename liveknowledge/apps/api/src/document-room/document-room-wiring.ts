@@ -7,14 +7,18 @@ import { RoomParticipantWrites } from '../room-participant';
 import { type InternalRoom } from '../room-internal';
 import type { DocumentRoom } from './document-room';
 import { ensureSchema, noteWrite } from './document-room-content';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import {
-  closeSessionsOfChangedLink,
-  closeSessionsForAccessChange,
+  clearAgentsFor,
+  handleAgentPresence,
+} from '@liveworkspace/index-app/room/sessions/presence';
+import {
   closeAllIfTrashed,
-  sequenceMutation,
+  closeSessionsForAccessChange,
+  closeSessionsOfChangedLink,
   sendTo,
-} from './document-room-sockets';
-import { handleAgentPresence, clearAgentsFor, liveSessions } from './document-room-presence';
+} from '@liveworkspace/index-app/room/sessions/sockets';
+import { liveSessions } from './document-room-presence';
 import { readHolds } from './document-room-holds';
 import { moveSiteGauge } from '../publishing/published-gauge';
 

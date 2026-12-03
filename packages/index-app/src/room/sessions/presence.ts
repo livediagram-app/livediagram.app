@@ -14,6 +14,7 @@ import {
   type RosterPresence,
 } from '@liveworkspace/api-kit/room-roster';
 import type { RoomHost } from './room-host';
+import { DOCUMENT_TRASHED } from './sockets';
 
 /** A session's hello'd presence, as the roster and the selection store read it. */
 export type SessionPresence = RosterPresence & { name: string; color: string };
@@ -129,7 +130,7 @@ export async function handleAgentPresence(
 export async function clearAgentsFor(
   host: PresenceHost,
   op: unknown,
-  trashedKind: string,
+  trashedKind: string = DOCUMENT_TRASHED.kind,
 ): Promise<void> {
   await clearAgentsForOp(host.agents, op, () => host.broadcastPresence(), trashedKind);
   host.armAlarm();

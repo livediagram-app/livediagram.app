@@ -17,7 +17,9 @@ import { withoutApiOnlyFields } from '../room-api-only-fields';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
 import { type SessionAttachment } from '../room-session';
 import type { DocumentRoom } from './document-room';
-import { frameRules, sequenceMutation, sendTo } from './document-room-sockets';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
+import { frameRules } from './document-room-sockets';
 import { noteMultiplayer } from './document-room-presence';
 import { answerArticleHold } from './document-room-holds';
 

@@ -103,6 +103,13 @@ describe('sending and closing', () => {
     expect(fake(a).closed).toEqual([4004, 'design-trashed']);
   });
 
+  it("closes on a document's trashed op by default", () => {
+    const room = fakeRoom<Session>();
+    const a = room.join({});
+    expect(closeAllIfTrashed(room, { kind: 'document-trashed' })).toBe(1);
+    expect(fake(a).closed).toEqual([4004, 'document-trashed']);
+  });
+
   it('clears the ledger and closes everyone on a revert', () => {
     const room = fakeRoom<Session>();
     const a = room.join({});

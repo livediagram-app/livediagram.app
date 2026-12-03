@@ -12,8 +12,9 @@ import { gateClientOp } from '../room-op-gate';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
 import { type SessionAttachment } from '../room-session';
 import type { DocumentRoom } from './document-room';
-import { FRAME_RULES, sequenceMutation, sendTo } from './document-room-sockets';
-import { noteMultiplayer } from './document-room-presence';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
+import { FRAME_RULES, noteMultiplayer } from './document-room-presence';
 import { answerArticleHold } from './document-room-holds';
 
 // Max ops a single session may broadcast per 1s window. Far above any

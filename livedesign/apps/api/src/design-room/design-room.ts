@@ -82,20 +82,14 @@ import {
   anonymise,
   receiveShares,
 } from './design-room-doors';
+import { renewGrant, acceptSession, roomFetch } from './design-room-grants';
+import { broadcastSystemOp, restoreOrder } from '@liveworkspace/index-app/room/sessions/order';
+import { checkGrants, nextGrantDue } from '@liveworkspace/index-app/room/sessions/grants';
 import {
-  nextGrantDue,
-  checkGrants,
-  renewGrant,
-  acceptSession,
-  roomFetch,
-} from './design-room-grants';
-import { restoreOrder } from '@liveworkspace/index-app/room/sessions/order';
-import {
-  sendToPresence,
-  broadcast,
-  broadcastSystemOp,
+  broadcastFramed,
   closeAllReverted,
-} from './design-room-sockets';
+  sendToPresenceFramed,
+} from '@liveworkspace/index-app/room/sessions/sockets';
 import { webSocketMessage } from './design-room-frames';
 import {
   localNamespace,
@@ -103,7 +97,12 @@ import {
   roomParticipantWrites,
   roomInternal,
 } from './design-room-wiring';
-import { dropSession, roomPeople, broadcastPresence } from './design-room-presence';
+import {
+  broadcastPresence,
+  dropSession,
+  roomPeople,
+} from '@liveworkspace/index-app/room/sessions/presence';
+import { FRAME_RULES } from './design-room-presence';
 import type { ItemStanding } from '@liveworkspace/index-client';
 import {
   incomingItemHook,
@@ -313,7 +312,7 @@ export class DesignRoom extends DurableObject<Env> {
           COLLAB: this.collab,
           DESIGN_ROOM: localNamespace(this, env.DESIGN_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: () => closeAllReverted(this),
+          SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
         }
       : undefined;
     this.tier = roomTier({
@@ -627,11 +626,11 @@ export class DesignRoom extends DurableObject<Env> {
   }
 
   sendToPresence(presenceId: string, payload: ServerMessage, except?: WebSocket): void {
-    sendToPresence(this, presenceId, payload, except);
+    sendToPresenceFramed(this, FRAME_RULES, presenceId, payload, except);
   }
 
   broadcast(payload: ServerMessage, except?: WebSocket): void {
-    broadcast(this, payload, except);
+    broadcastFramed(this, FRAME_RULES, payload, except);
   }
 
   purge(designId?: string): Promise<void> {

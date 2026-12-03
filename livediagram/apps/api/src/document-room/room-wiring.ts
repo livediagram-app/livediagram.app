@@ -6,8 +6,15 @@ import { ledgerEntryKeys } from '@livediagram/document';
 import { RoomFacilitator } from '../room-facilitator';
 import type { InternalRoom } from '../room-internal';
 import type { DocumentRoom } from './document-room';
-import { handleAgentPresence, liveSessions, socketByPresence } from './room-roster';
-import { closeAllIfTrashed, closeSessionsForAccessChange } from './room-sockets';
+import {
+  handleAgentPresence,
+  liveSessions,
+  socketByPresence,
+} from '@liveworkspace/index-app/room/sessions/presence';
+import {
+  closeAllIfTrashed,
+  closeSessionsForAccessChange,
+} from '@liveworkspace/index-app/room/sessions/sockets';
 
 // The item's tier (liveworkspace/docs/specs/019-subscription/subscription.md "Who pays for an item"): read from the
 // diagram's owner. With Pro off it asks nothing and every limit is the legacy one.

@@ -5,7 +5,6 @@ import * as grants from '@liveworkspace/index-app/room/sessions/grants';
 import { admitSocket } from '@liveworkspace/index-app/room/sessions/sockets';
 import { indexService } from '../index-service';
 import {
-  DOCUMENT_TRASHED_CLOSE,
   ROOM_FULL_CLOSE,
   ROOM_FULL_REASON,
   roomIsFull,
@@ -13,15 +12,6 @@ import {
 } from '@liveknowledge/api-schema';
 import { newSessionAttachment } from '../room-session';
 import type { DocumentRoom } from './document-room';
-
-export function nextGrantDue(room: DocumentRoom): number | null {
-  return grants.nextGrantDue(room);
-}
-
-// Ask the sessions whose grant is about to lapse, and close those whose grant has.
-export function checkGrants(room: DocumentRoom, now: number): void {
-  grants.checkGrants(room, now);
-}
 
 // A session's fresh grant (the `grant` frame), checked against the document it joined.
 export function renewGrant(room: DocumentRoom, ws: WebSocket, ticket: unknown): Promise<void> {
@@ -31,7 +21,6 @@ export function renewGrant(room: DocumentRoom, ws: WebSocket, ticket: unknown): 
     itemOf: (session) => session.documentId,
     takeHead: (claims) => room.takeHead(claims),
     armAlarm: () => room.armAlarm(),
-    trashed: { kind: 'document-trashed', code: DOCUMENT_TRASHED_CLOSE },
   });
 }
 

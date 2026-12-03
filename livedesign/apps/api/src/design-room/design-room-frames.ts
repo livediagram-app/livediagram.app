@@ -12,8 +12,9 @@ import { gateClientOp } from '../room-op-gate';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
 import { type SessionAttachment } from '../room-session';
 import type { DesignRoom } from './design-room';
-import { FRAME_RULES, sequenceMutation, sendTo } from './design-room-sockets';
-import { noteMultiplayer } from './design-room-presence';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
+import { FRAME_RULES, noteMultiplayer } from './design-room-presence';
 
 // Max ops a single session may broadcast per 1s window. Far above any
 // legit client (cursor / laser broadcasts are throttled to a few dozen
