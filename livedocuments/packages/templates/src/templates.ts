@@ -383,7 +383,7 @@ export const TEMPLATES: TemplateDescriptor[] = [
     kind: 'restaurant-menu',
     title: 'Restaurant Menu',
     description:
-      "A bistro's one-page dinner menu: starters to drinks in two columns, prices on dotted leaders, dietary marks with a key.",
+      "A bistro's one-page dinner menu: starters to drinks in two columns, prices in a column of their own, dietary marks with a key.",
     extra: true,
   },
 ];

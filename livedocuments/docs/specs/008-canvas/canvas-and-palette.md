@@ -628,12 +628,15 @@ own (full-bleed locked panels under locked ink, as the Résumé is), so they rea
   change. It is not the Event Poster (a public event's bold A3 notice) nor the Group Card (a card people sign).
 - **Restaurant Menu** (`restaurant-menu`, `template-builders-menu.ts`): a seasonal bistro's dinner menu, led by its
   type. The name in a tracked display serif, the tagline and the season over a rule; Starters and Mains in the left
-  column, Sides, Desserts and Drinks in the right, each section under a small-capitals heading; each dish its name,
-  dotted leaders to its dietary marks in the accent colour and a right-aligned price, and a line of description in
-  italics; a foot with the key to the marks (V, VG, GF), the allergy line, the address and the opening hours.
+  column, Sides, Desserts and Drinks in the right, each section under a small-capitals heading over a fine rule; each
+  dish its name with its dietary marks after it in small accent capitals, the price right-aligned in a fixed column,
+  and a line of description in italics; a foot with the key to the marks (V, VG, GF), the allergy line, the address
+  and the opening hours.
 
-The page and every line are content: a builder never measures the DOM, so a dish's leader runs from the estimated end of
-its name (`textWordsWidth`, less the share Inter runs wider than the menu's serif) to its marks and price.
+Nothing on the print templates is placed by an estimated text width (a builder never measures the DOM): a dish's marks
+are a run of its name's own text (rich text), so the renderer sets them where the name ends whatever the face or the
+words, and its price sits in a fixed right-aligned column. The certificate's name is set in the tab's serif in bold
+italics, whose strokes hold at a thumbnail's size.
 
 ### Text sized to its words
 

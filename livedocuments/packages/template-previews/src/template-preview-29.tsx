@@ -135,8 +135,8 @@ export function templatePreviewGroup29(kind: TemplateKind): ReactElement | null 
         </svg>
       );
     case 'restaurant-menu':
-      // An A4 portrait menu: the name and tagline over a rule, two columns of sections, each dish a name, a dotted
-      // leader and a price over its description, and the foot. Hover story: the dishes light up down the columns.
+      // An A4 portrait menu: the name and tagline over a rule, two columns of sections, each dish a name, its marks and
+      // a price in its own column over its description, and the foot. Hover story: the dishes light up down the columns.
       return (
         <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
           <rect x="25" y="3" width="30" height="44" rx="1.2" fill="rgb(250 246 238)" />
@@ -173,11 +173,13 @@ export function templatePreviewGroup29(kind: TemplateKind): ReactElement | null 
                         rx="0.3"
                         fill={INK}
                       />
-                      <path
-                        d={`M${x + 5.4 + ((r + c) % 3)} ${top + 2.7 + r * 3} H${x + 9.8}`}
-                        stroke={MUTED}
-                        strokeWidth="0.25"
-                        strokeDasharray="0.3 0.5"
+                      <rect
+                        x={x + 4.6 + ((r + c) % 3)}
+                        y={top + 2.2 + r * 3}
+                        width="1.4"
+                        height="0.5"
+                        rx="0.2"
+                        fill={ACCENT}
                       />
                       <rect
                         x={x + 10.3}

@@ -128,8 +128,8 @@ function body(k: Kit): Element[] {
       textAlignY: 'middle',
     }),
     {
+      // The tab's serif in bold italics: the display face's italic hairlines vanish at a thumbnail's size.
       ...fitted(k, W * 0.1, u * 40, W * 0.8, u * 18, RECIPIENT, 'center'),
-      font: DISPLAY,
       textItalic: true,
       textColor: INK,
     },

@@ -4,24 +4,18 @@
 //
 //   - the restaurant's name in a tracked display serif, its tagline and the season under a rule with a leaf;
 //   - Starters and Mains down the left column, Sides, Desserts and Drinks down the right, each under a small-capitals
-//     heading that runs a fine rule to the column's edge;
-//   - each dish its name, dotted leaders to its dietary marks in the accent colour and a right-aligned price, and a line
-//     of description in italics;
+//     heading over a fine rule the column's width;
+//   - each dish its name with its dietary marks after it in small accent capitals, the price right-aligned in a fixed
+//     column, and a line of description in italics;
 //   - a foot with the key to the marks, the allergy line, the address and the opening hours.
 //
 // The colours are the menu's own and locked against the theme, on paper of its own (a full-bleed locked panel, as
-// the Résumé's). Every line is a text of its own, so a dish or a price changes by retyping it. A builder never
-// measures the DOM, so a leader runs from the estimated end of its dish's name and marks (textWordsWidth) to its price.
+// the Résumé's). Every line is a text of its own, so a dish or a price changes by retyping it. Nothing is placed by an
+// estimated width: a dish's marks are a run of its name's text, and its price sits in a fixed right-aligned column.
 //
 // Pure: () -> Element[], placed on the menu's page (restaurantMenuPages) whatever centre is passed.
 
-import {
-  pageMargin,
-  textWordsWidth,
-  type Element,
-  type Page,
-  type TextElement,
-} from '@livedocuments/document';
+import { pageMargin, type Element, type Page, type TextElement } from '@livedocuments/document';
 import type { Kit } from './page-layout-kit';
 import { fitted, kicker } from './page-layouts-set-covers-parts';
 import { glyph, panel } from './template-page-design';
@@ -32,7 +26,6 @@ const INK = '#26231f';
 const MUTED = '#6b6358';
 const ACCENT = '#3e5c4b';
 const RULE = '#cfc6b6';
-const LEADER = '#a89f90';
 const DISPLAY = 'abril-fatface';
 
 type Dish = { name: string; marks?: string; price: string; about?: string };
@@ -89,10 +82,10 @@ const LEFT: readonly Section[] = [
         about: 'Aged parmesan, crispy sage, lemon',
       },
       {
-        name: 'Squash and chickpea tagine',
+        name: 'Squash tagine',
         marks: 'VG',
         price: '£17',
-        about: 'Apricot, preserved lemon, herb couscous',
+        about: 'Chickpeas, apricot, preserved lemon, couscous',
       },
       {
         name: 'Juniper burger',
@@ -108,7 +101,7 @@ const RIGHT: readonly Section[] = [
     title: 'Sides',
     dishes: [
       { name: 'Rosemary fries', marks: 'VG · GF', price: '£5' },
-      { name: 'Honey-roast carrots, dukkah', marks: 'V', price: '£5' },
+      { name: 'Honey-roast carrots', marks: 'V', price: '£5' },
       { name: 'Buttered greens', marks: 'V · GF', price: '£5' },
       { name: 'House salad', marks: 'VG · GF', price: '£4.50' },
     ],
@@ -176,11 +169,9 @@ export function restaurantMenuPages(): Page[] {
   return [MENU_PAGE];
 }
 
-// Where a text's words end, from its left edge: the fit's estimate less its margin (textWordsWidth adds a tenth and
-// 8 px so the words never wrap), and less the share the estimate's Inter advances run wider than the menu's serif, so
-// a leader starts just after the words rather than a word's width away.
-const SERIF_SHARE = 0.92;
-const wordsEnd = (t: TextElement) => ((textWordsWidth(t) - 8) / 1.1) * SERIF_SHARE;
+// The dietary marks after a dish's name, and the key's marks: a run of the name's own text, so the renderer sets them
+// where the name's words end, whatever the face or the words (no estimate of a width anywhere on the menu).
+const MARK_RUN = { size: 'sm', color: ACCENT, bold: true } as const;
 
 // Heights in units: a dish's name line, its description line, the space after a dish, a section's heading.
 const NAME_H = 3.4;
@@ -189,55 +180,28 @@ const DISH_GAP = 1.2;
 const HEAD_H = 6;
 const SECTION_GAP = 2.5;
 
-// One dish at (x, y) across a column `w` wide: the name, a dotted leader, its marks, the price and the description
-// under them. Returns its elements and the height it took.
+// One dish at (x, y) across a column `w` wide: the name with its marks after it, the price right-aligned in a fixed
+// column, and the description under them.
 function dish(k: Kit, x: number, y: number, w: number, d: Dish): { els: Element[]; h: number } {
   const { u } = k;
-  const name = k.text(x, y, w * 0.8, u * NAME_H, d.name, {
-    textBold: true,
-    textScale: 0.8,
-    textColor: INK,
-    textAlignY: 'middle',
-  });
-  const end = x + wordsEnd(name);
-  const els: Element[] = [name];
-  const priceW = u * 12;
-  const price = k.text(x + w - priceW, y, priceW, u * NAME_H, d.price, {
-    textScale: 0.8,
-    textAlignX: 'right',
-    textAlignY: 'middle',
-    textColor: INK,
-  });
-  // The marks sit just before the price, right-aligned to it, so the leader runs from the name to them.
-  let stop = x + w - wordsEnd(price);
-  if (d.marks) {
-    const marksW = u * 14;
-    const marks = k.text(stop - u * 1.2 - marksW, y, marksW, u * NAME_H, d.marks, {
-      textSize: 'sm',
+  const priceW = u * 8;
+  const nameW = w - priceW - u;
+  const label = d.marks ? `${d.name}  ${d.marks}` : d.name;
+  const els: Element[] = [
+    k.text(x, y, nameW, u * NAME_H, label, {
       textBold: true,
-      textScale: 0.86,
-      textColor: ACCENT,
+      textScale: 0.8,
+      textColor: INK,
+      textAlignY: 'middle',
+      ...(d.marks ? { richText: [{ text: d.name }, { text: `  ${d.marks}`, ...MARK_RUN }] } : {}),
+    }),
+    k.text(x + w - priceW, y, priceW, u * NAME_H, d.price, {
+      textScale: 0.8,
       textAlignX: 'right',
       textAlignY: 'middle',
-    });
-    els.push(marks);
-    stop = stop - u * 1.2 - wordsEnd(marks);
-  }
-  const from = end + u * 1.5;
-  const to = stop - u * 1.2;
-  if (to - from > u * 2) {
-    els.push(
-      k.shape('square', from, y + u * NAME_H * 0.68, to - from, 1, {
-        label: '',
-        fillColor: 'transparent',
-        strokeColor: LEADER,
-        strokeWidth: 'thin',
-        strokeStyle: 'dotted',
-        borderRadius: 'none',
-      }),
-    );
-  }
-  els.push(price);
+      textColor: INK,
+    }),
+  ];
   if (!d.about) return { els, h: NAME_H + DISH_GAP };
   els.push(
     k.text(x, y + u * NAME_H, w, u * ABOUT_H, d.about, {
@@ -270,8 +234,8 @@ function column(
       textColor: ACCENT,
       letterSpacing: 0.22,
     });
-    const ruleX = x + wordsEnd(head) + u * 2;
-    els.push(head, panel(k, ruleX, y + u * 2.5, x + w - ruleX, 1, RULE, { borderRadius: 'none' }));
+    // A fine rule the column's width under the heading.
+    els.push(head, panel(k, x, y + u * 4.6, w, 1, RULE, { borderRadius: 'none' }));
     y += u * HEAD_H;
     for (const d of s.dishes) {
       const { els: dishEls, h } = dish(k, x, y, w, d);
@@ -329,34 +293,19 @@ function foot(k: Kit): Element[] {
   const { u } = k;
   const top = H - u * 17;
   const centred = { textAlignX: 'center' } as const;
-  const keyY = top + u * 2.4;
-  const pairGap = u * 4;
-  const pairs = KEY.map(([mark, meaning]) => {
-    const m = k.text(0, keyY, u * 8, u * 3.6, mark, {
-      textSize: 'sm',
-      textBold: true,
-      textColor: ACCENT,
-      textAlignY: 'middle',
-    });
-    const t = k.text(0, keyY, u * 20, u * 3.6, meaning, {
-      textSize: 'sm',
-      textColor: MUTED,
-      textAlignY: 'middle',
-    });
-    return { m, t, mw: wordsEnd(m), tw: wordsEnd(t) };
+  // The key on one line, each mark a run in the accent, centred as the renderer sets it.
+  const runs = KEY.flatMap(([mark, meaning], i) => [
+    ...(i > 0 ? [{ text: '  ·  ' }] : []),
+    { text: mark, ...MARK_RUN },
+    { text: ` ${meaning}` },
+  ]);
+  const key = k.text(0, top + u * 2.4, W, u * 3.6, runs.map((r) => r.text).join(''), {
+    ...centred,
+    textSize: 'sm',
+    textColor: MUTED,
+    textAlignY: 'middle',
+    richText: runs,
   });
-  const gapIn = u * 0.8;
-  const total =
-    pairs.reduce((sum, p) => sum + p.mw + gapIn + p.tw, 0) + pairGap * (pairs.length - 1);
-  let x = (W - total) / 2;
-  const keyEls: Element[] = [];
-  for (const p of pairs) {
-    keyEls.push(
-      { ...p.m, x: Math.round(k.box.x + x) },
-      { ...p.t, x: Math.round(k.box.x + x + p.mw + gapIn) },
-    );
-    x += p.mw + gapIn + p.tw + pairGap;
-  }
   const line = (y: number, label: string, extra: Partial<TextElement> = {}) =>
     k.text(0, y, W, u * 3.4, label, {
       ...centred,
@@ -367,7 +316,7 @@ function foot(k: Kit): Element[] {
     });
   return [
     panel(k, 0, top, W, 1, RULE, { borderRadius: 'none' }),
-    ...keyEls,
+    key,
     line(top + u * 6.6, ALLERGIES, { textItalic: true, textScale: 0.92 }),
     line(top + u * 11, ADDRESS, { textBold: true, textColor: INK }),
     line(top + u * 14, HOURS),
