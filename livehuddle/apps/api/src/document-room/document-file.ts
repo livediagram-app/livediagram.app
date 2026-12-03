@@ -31,7 +31,12 @@ import {
   type ContentTabRow,
   type DocumentCopy,
 } from './document-content';
-import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
+import {
+  copiedRulesOf,
+  envelopeTabOfRow,
+  exportRoomFile,
+  readFileTabs,
+} from '@liveworkspace/api-kit/room/storage/file';
 
 // A Space's Drive file: `.livehuddle`, `application/vnd.livehuddle+json`, the `livehuddle.document` envelope.
 export const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.livehuddle;
@@ -40,47 +45,34 @@ export const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.livehuddle;
 
 // One stored tab as the envelope carries it: its body as every tab read migrates it, its id and name, and its folder
 // when it is in one. The row's own bookkeeping (revision, order, save time) stays behind: the order is the array's.
-function envelopeTabOf(row: ContentTabRow): EnvelopeTab {
-  const body = migrateStoredTab(JSON.parse(row.data) as Omit<Tab, 'id' | 'name'>) as Omit<
-    Tab,
-    'id' | 'name'
-  > & { folder?: unknown; folderColor?: unknown };
-  const { folder: _stale, folderColor: _staleColour, ...rest } = body;
-  // A connected tab's connection travels as exactly `{ id, app, itemId }` (connected-tabs.md "Copies carry nothing").
-  const connection = storedTabConnection(row.connection);
-  return {
-    ...rest,
-    id: row.id,
-    name: row.name,
-    ...(row.folder ? { folder: row.folder } : {}),
-    ...(row.folder && tabFolderColourOf(row.folder_color)
-      ? { folderColor: tabFolderColourOf(row.folder_color) }
-      : {}),
-    ...(connection ? { connection } : {}),
-  };
-}
+const envelopeTabOf = (row: ContentTabRow): EnvelopeTab =>
+  envelopeTabOfRow<EnvelopeTab>(row, {
+    migrate: (body) => migrateStoredTab(body as Omit<Tab, 'id' | 'name'>),
+    folderColour: true,
+    // A connected tab's connection travels as exactly `{ id, app, itemId }` (connected-tabs.md "Copies carry nothing").
+    connection: storedTabConnection,
+  });
 
 // The file, or `unchanged` when the caller already holds this last save, or `not_found` for a canvas not started.
-export async function exportDocumentFile(
+export function exportDocumentFile(
   env: DocumentEnv,
   documentId: string,
   ifVersion: number | null,
 ): Promise<ExportResult> {
-  const { meta, savedAt, presentation } = await readDocumentHead(env, documentId);
-  if (!meta) return { status: 'not_found' };
-  if (ifVersion === savedAt) return { status: 'unchanged', version: savedAt };
-  const tabs = (await readContentTabRows(env, documentId, null)).map(envelopeTabOf);
-  return {
-    status: 'ok',
-    body: documentToEnvelopeText(
-      // The Space's rules ride its file (@liveworkspace/automations/room rules-file.ts): each one's body and whether it was on.
-      { id: documentId, name: meta.name, presentation, automations: hostRulesForFile(env) },
-      tabs,
-      savedAt,
-    ),
+  return exportRoomFile({
+    head: () => readDocumentHead(env, documentId),
+    ifVersion,
+    rows: () => readContentTabRows(env, documentId, null),
+    tab: envelopeTabOf,
+    body: (meta, tabs, { savedAt, presentation }) =>
+      documentToEnvelopeText(
+        // The Space's rules ride its file (@liveworkspace/automations/room rules-file.ts): each one's body and whether it was on.
+        { id: documentId, name: meta.name, presentation, automations: hostRulesForFile(env) },
+        tabs,
+        savedAt,
+      ),
     contentType: DOCUMENT_FILE_FORMAT.mimeType,
-    version: savedAt,
-  };
+  });
 }
 
 // ---------- Import ------------------------------------------------------------------------------------------------
@@ -120,41 +112,28 @@ export function readDocumentFile(text: string, opts: { keepIds?: boolean } = {})
         tabIds: null,
       }
     : copyDocumentEnvelope(parsed.envelope);
-  const filed = parsed.envelope.document.automations;
-  const automations: CopiedRules | null =
-    tabIds && filed && filed.length > 0 ? { rules: filed, tabs: [...tabIds] } : null;
+  const automations: CopiedRules | null = copiedRulesOf(
+    tabIds,
+    parsed.envelope.document.automations,
+  );
   if (presentation !== null && presentation.length > MAX_DECK_LEN) {
     return { ok: false, failure: 'too_large' };
   }
-  const copied: DocumentCopy['tabs'] = [];
-  for (const [index, incoming] of tabs.entries()) {
-    const tab = migrateIncomingTab(incoming);
-    if (!isValidTab(tab)) return { ok: false, failure: 'invalid_file' };
-    const folder = typeof incoming.folder === 'string' ? incoming.folder.trim() || null : null;
-    // A hue name for a tab in a folder; anything else in a file is dropped (Automatic).
-    const folderColor = folder ? (tabFolderColourOf(incoming.folderColor) ?? null) : null;
-    const body: Record<string, unknown> = { ...tab, elements: capElementActions(tab.elements) };
-    const { id, name } = tab;
-    delete body.id;
-    delete body.name;
-    for (const field of ROW_FIELDS) delete body[field];
-    const data = JSON.stringify(body);
-    const bytes = byteLength(data);
-    if (bytes > MAX_TAB_BYTES) {
-      logTabRefused('drive-import', id, bytes);
-      return { ok: false, failure: 'too_large' };
-    }
-    copied.push({
-      id,
-      name: capStoredName(name, null, 'tab') || 'Untitled',
-      orderIndex: index,
-      folder,
-      folderColor,
-      data,
-      elementCount: drawnCount(tab),
-      connection: tabConnectionOf(incoming) ?? null,
-    });
-  }
+  const read = readFileTabs(tabs, {
+    migrate: migrateIncomingTab,
+    isValid: isValidTab,
+    elements: capElementActions,
+    rowFields: ROW_FIELDS,
+    folderColour: true,
+    maxTabBytes: MAX_TAB_BYTES,
+    byteLength,
+    refused: (id, bytes) => logTabRefused('drive-import', id, bytes),
+    name: (name) => capStoredName(name, null, 'tab'),
+    elementCount: drawnCount,
+    connection: tabConnectionOf,
+  });
+  if (!read.ok) return read;
+  const copied: DocumentCopy['tabs'] = read.tabs;
   return {
     ok: true,
     content: {

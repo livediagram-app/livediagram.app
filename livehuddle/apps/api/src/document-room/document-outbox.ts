@@ -9,110 +9,66 @@
 // as the write, so no write path can forget one and a save makes no network call. The room's alarm drains it on
 // idle, at most once a minute (document-room.ts), then deletes the keys it pushed. A key written again meanwhile has
 // a new id and stays for the next drain. A key whose push fails stays and waits a minute, doubling to an hour; one
-// refused for good, or failed 12 times, is parked (@liveworkspace/index-app outbox.ts).
+// refused for good, or failed 12 times, is parked (@liveworkspace/index-app outbox.ts). The drain is every room's
+// (@liveworkspace/api-kit room/storage/outbox.ts); this names the Space's tables and its numbers.
 
 import {
+  capCollabPush,
   drainIndexOutbox,
   dueOutboxRows,
-  type OutboxFailure,
+  editedOf,
+  isEmptyCount,
   readOutbox,
+  reportOwnerActivity,
   settleOutbox,
+  tendParkedOutbox,
+  type ContentSummary,
 } from '@liveworkspace/index-app';
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
-import { MEDIA_REFS_PER_DOCUMENT_MAX } from '@liveworkspace/media';
+import { COMMUNITY_LISTED_QUERY } from '@liveworkspace/community/app';
+import {
+  drainRoomOutbox,
+  forgetRoomImageRefs,
+  readRoomContentSummary,
+  roomItemSummary,
+  type RoomDrainResult,
+} from '@liveworkspace/api-kit/room/storage/outbox';
 import { grantPlacedImages } from '../db/image-grants';
 import { documentImageIds, keptSnapshotImageIds, scanSnapshotImages } from '../db/image-refs';
 import { documentStatsSql, readDocumentStats } from '../db/tab-stats';
-import { isEmptyCount, type ContentSummary } from '@liveworkspace/index-app';
 import { indexAppClient } from '../index-service';
 import { mediaClient } from '../media';
-import { reportOwnerActivity } from '@liveworkspace/index-app';
 import { accountCredentials } from '../auth/accounts';
 import type { DocumentEnv } from '../types';
 
-// ---------- Summary ------------------------------------------------------------------------------------------
-
-// The document's listing summary (@liveworkspace/index-app content-summary.ts), its last save and its owner, read from its own tables. A
-// body is parsed only for a tab whose stored count is 0, to find an article or a body that is not JSON.
+// The document's listing summary (@liveworkspace/index-app content-summary.ts), its last save and its owner. An
+// article's writing and a former Form tab's form count as content beside the elements.
 export async function readContentSummary(
   env: DocumentEnv,
   documentId: string,
 ): Promise<{ summary: ContentSummary; savedAt: number; ownerId: string | null }> {
-  const [tabs, stats, document, community] = await env.DOCUMENT_DB.batch([
-    env.DOCUMENT_DB.prepare(
-      // An article's writing lives in `articles`, not in `elements`, and a body that is not JSON fails safe as
-      // content: only a tab whose count is 0 is parsed for either.
-      // A former Form tab's form (`form`, not an element) counts as content too; a count not yet known (NULL, -1
-      // in the summary) is not empty.
-      `SELECT dt.tab_id, COALESCE(t.element_count, -1) AS element_count,
-              CASE WHEN t.element_count IS NULL OR t.element_count > 0 THEN 1
-                   WHEN NOT json_valid(t.data) THEN 1
-                   WHEN COALESCE(json_array_length(t.data, '$.elements'), 0) > 0 THEN 1
-                   WHEN EXISTS (SELECT 1 FROM json_each(t.data, '$.articles')) THEN 1
-                   WHEN json_type(t.data, '$.form') = 'object' THEN 1
-                   ELSE 0
-              END AS has_content
-         FROM document_tabs dt JOIN tabs t ON t.id = dt.tab_id
-        WHERE dt.document_id = ? ORDER BY dt.order_index ASC`,
-    ).bind(documentId),
-    env.DOCUMENT_DB.prepare(`SELECT ${documentStatsSql('?1')}`).bind(documentId),
-    env.DOCUMENT_DB.prepare('SELECT saved_at, owner_id FROM document WHERE id = ?').bind(
-      documentId,
-    ),
-    // Listed in the Community (community-post.ts): a post not hidden after reports, whose canvas the listing last
-    // heard was public (nothing heard yet, just after publishing, counts).
-    env.DOCUMENT_DB.prepare(
-      `SELECT 1 AS listed FROM community_post
-        WHERE hidden_at IS NULL AND (sent_state IS NULL OR sent_state = 'public') LIMIT 1`,
-    ),
-  ]);
-  const tabRows = (tabs?.results ?? []) as {
-    tab_id: string;
-    element_count: number;
-    has_content: number;
-  }[];
-  const tabCounts: Record<string, number> = {};
-  let hasContent = false;
-  for (const t of tabRows) {
-    tabCounts[t.tab_id] = t.element_count;
-    if (t.has_content === 1) hasContent = true;
-  }
-  const first = tabRows[0];
-  const rawStats = (stats?.results?.[0] as { doc_stats?: string | null } | undefined)?.doc_stats;
-  const head = document?.results?.[0] as { saved_at?: number; owner_id?: string } | undefined;
-  return {
-    summary: {
-      firstTabCount: first ? first.element_count : null,
-      tabCounts,
-      // Read through readDocumentStats: an unreadable column or a retired mode is null, never a throw.
-      stats: readDocumentStats(rawStats),
-      hasContent,
-      communityListed: (community?.results?.length ?? 0) > 0,
+  return readRoomContentSummary(
+    env.DOCUMENT_DB,
+    {
+      itemTable: 'document',
+      linkTable: 'document_tabs',
+      itemColumn: 'document_id',
+      statsSql: documentStatsSql('?1'),
+      communityListedSql: COMMUNITY_LISTED_QUERY,
+      contentWhen: [
+        "EXISTS (SELECT 1 FROM json_each(t.data, '$.articles'))",
+        "json_type(t.data, '$.form') = 'object'",
+      ],
+      // An unreadable column or a retired mode is null, never a throw.
+      readStats: readDocumentStats,
     },
-    savedAt: head?.saved_at ?? 0,
-    ownerId: head?.owner_id || null,
-  };
+    documentId,
+  );
 }
 
-// The summary as the index keeps it (≤ 2 KB): the Explorer's Details numbers, and whether there is anything to
-// draw (no tab, or an empty first tab, asks for no thumbnail).
-export function itemSummaryOf(summary: ContentSummary): ItemSummary {
-  return {
-    // The mode of the tab written last: what the Explorer's details view shows beside the counts.
-    mode: summary.stats?.mode ?? 'workshop',
-    elements: summary.stats?.elements ?? 0,
-    comments: summary.stats?.comments ?? 0,
-    bytes: summary.stats?.bytes ?? 0,
-    empty: isEmptyCount(summary.firstTabCount),
-    // Whether anything is on any tab: false, the index's daily empty clean-up moves the item to the Trash once it has
-    // sat unchanged for 30 days (docs/specs/013-workspace/empty-document-cleanup.md).
-    hasContent: summary.hasContent,
-    // Listed in the public Community: the Explorer's Public badge (@liveworkspace/explorer VisibilityBadge).
-    ...(summary.communityListed ? { public: true } : {}),
-  };
-}
-
-// ---------- Who edited -----------------------------------------------------------------------------------------
+// The summary as the index keeps it, under the mode of the tab written last.
+export const itemSummaryOf = (summary: ContentSummary): ItemSummary =>
+  roomItemSummary(summary, summary.stats?.mode ?? 'workshop', isEmptyCount);
 
 // Where a person's write to the document is recorded, for History and their Most Used: the room calls
 // @liveworkspace/index-app's recordItemEditor with this after a request that wrote (document-room.ts route()), so the
@@ -120,119 +76,58 @@ export function itemSummaryOf(summary: ContentSummary): ItemSummary {
 // the save's transaction.
 export const DOCUMENT_OUTBOX = { table: 'outbox', itemColumn: 'document_id' } as const;
 
-// ---------- Images -------------------------------------------------------------------------------------------
-
-// The images the document places, as the media service keeps them: the whole set, replacing what it held. Every
-// document reports each change of its set as it happens (and its purge an empty one), so the app's report is
-// always whole: `complete`. Then the images whose owners may place them here right now are granted
-// (db/image-grants.ts): `editorKeys` are the outbox's edit keys, whoever wrote since the last push. Without the
-// service there is nobody to tell, and no image to serve: answers whether it told the service.
-async function pushImageRefs(
-  env: DocumentEnv,
-  documentId: string,
-  editorKeys: readonly string[] = [],
-): Promise<boolean> {
-  const media = mediaClient(env);
-  if (!media) return false;
-  const placed = await documentImageIds(env, documentId);
-  await grantPlacedImages(env, documentId, placed, editorKeys, Date.now());
-  // The pictures the kept snapshots name count too, after the tabs' own, so a revert never meets a swept picture
-  // (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a snapshot holds"). Granted only where placed.
-  await scanSnapshotImages(env, documentId);
-  const images = [...new Set([...placed, ...(await keptSnapshotImageIds(env, documentId))])];
-  if (images.length > MEDIA_REFS_PER_DOCUMENT_MAX) {
-    // Past any gallery's cap: the rest stay unreported, so the sweep could take one of them.
-    console.error('[media] a document places more images than one sync carries', {
-      document: documentId,
-      images: images.length,
-    });
-  }
-  const sent = await media.syncRefs({
-    documents: [{ document: documentId, images: images.slice(0, MEDIA_REFS_PER_DOCUMENT_MAX) }],
-    complete: true,
-  });
-  if (!sent.ok) throw new Error(`media refs sync failed: ${sent.status}`);
-  return true;
-}
-
 // A purged document places nothing: the media service is told so, and the images only it placed can be swept.
-// Without the service there is nobody to tell.
-export async function forgetImageRefs(
+export const forgetImageRefs = (
   env: Pick<DocumentEnv, 'MEDIA_KEY' | 'MEDIA_URL'>,
   documentId: string,
-): Promise<void> {
-  const media = mediaClient(env);
-  if (!media) return;
-  const sent = await media.syncRefs({
-    documents: [{ document: documentId, images: [] }],
-    complete: true,
-  });
-  if (!sent.ok) throw new Error(`media refs sync failed: ${sent.status}`);
-}
-
-// ---------- The drain ----------------------------------------------------------------------------------------
-
-// `more`: keys were left for the next drain (a drain takes at most DRAIN_TABS tabs).
-type DrainResult = { keys: number; pushes: number; more: boolean };
+): Promise<void> => forgetRoomImageRefs(mediaClient(env), documentId);
 
 export { DRAIN_TABS } from '@liveworkspace/index-app';
 
-// One drain: the outbox's keys, pushed to the index by @liveworkspace/index-app's drainIndexOutbox and the images to
-// the media service, the keys whose wait is over. Answers what it pushed. A push that fails keeps its keys, each
-// counting the attempt and waiting longer (settleOutbox); one refused for good, or failed too often, is parked.
-// Without an index configured the index's keys are dropped.
-// A connected tab that has left (`connection_left`, keyed by its connection id and tab id and written with the
-// tab's delete, db/tabs.ts) goes to the index as its removal (`removeConnection`), and a failed one waits and is
-// tried again like any key (liveworkspace/docs/specs/004-index/connected-tabs.md "Removing").
-export async function drainOutbox(
+// One drain (room/storage/outbox.ts drainRoomOutbox). A connected tab that has left (`connection_left`, keyed by its
+// connection id and tab id and written with the tab's delete, db/tabs.ts) goes to the index as its removal, and a
+// failed one waits and is tried again like any key (liveworkspace/docs/specs/004-index/connected-tabs.md "Removing").
+export function drainOutbox(
   env: DocumentEnv,
   documentId: string,
   client: IndexAppClient | null = indexAppClient(env),
-): Promise<DrainResult> {
-  const now = Date.now();
-  const live = await readOutbox(env.DOCUMENT_DB, DOCUMENT_OUTBOX, documentId);
-  const rows = dueOutboxRows(live, now);
-  const imageRows = rows.filter((r) => r.kind === 'images').map((r) => r.id);
-  // A tab's collab key (its comment threads and actions for the Inbox) is settled unpushed: livehuddle has no Inbox,
-  // comments or actions (docs/specs/002-project-scope/not-in-livehuddle.md "Comments, actions, links and notes").
-  const collabRows = rows.filter((r) => r.kind === 'tab').map((r) => r.id);
-  const indexRows = rows.filter((r) => r.kind !== 'images' && r.kind !== 'tab');
-  const failed: OutboxFailure[] = [];
-  const done: number[] = [...collabRows];
-  let imagesPushed = false;
-
-  const [outcome] = await Promise.all([
-    drainIndexOutbox(documentId, indexRows, client, {
-      // Never asked: the tab rows were taken out above. An empty push would retract the index's History of them.
-      collab: () => Promise.resolve({ threads: [], actions: [] }),
-      summary: async () => {
-        const { summary, savedAt, ownerId } = await readContentSummary(env, documentId);
-        return { summary: itemSummaryOf(summary), updatedAt: savedAt, ownerId };
+): Promise<RoomDrainResult> {
+  return drainRoomOutbox({
+    db: env.DOCUMENT_DB,
+    outbox: DOCUMENT_OUTBOX,
+    linkTable: 'document_tabs',
+    itemId: documentId,
+    client,
+    kit: {
+      readOutbox,
+      dueOutboxRows,
+      editedOf,
+      drainIndexOutbox,
+      settleOutbox,
+      tendParkedOutbox,
+      capCollabPush,
+    },
+    // A tab's collab key (its comment threads and actions for the Inbox) is settled unpushed: livehuddle has no Inbox,
+    // comments or actions (docs/specs/002-project-scope/not-in-livehuddle.md "Comments, actions, links and notes").
+    collab: null,
+    summary: async () => {
+      const { summary, savedAt, ownerId } = await readContentSummary(env, documentId);
+      return { summary: itemSummaryOf(summary), updatedAt: savedAt, ownerId };
+    },
+    onSummary: (ownerId, at) => reportOwnerActivity(accountCredentials(env), ownerId, at),
+    images: {
+      media: mediaClient(env),
+      placed: () => documentImageIds(env, documentId),
+      grant: (placed, editorKeys, now) =>
+        grantPlacedImages(env, documentId, placed, editorKeys, now),
+      // The pictures the kept snapshots name count too, after the tabs' own (liveworkspace/docs/specs/014-snapshots/
+      // snapshots.md "Pictures a snapshot holds"). Granted only where placed.
+      kept: async () => {
+        await scanSnapshotImages(env, documentId);
+        return keptSnapshotImageIds(env, documentId);
       },
-      // The owner's newest activity, for liveworkspace's onboarding emails; a guest's is not sent.
-      onSummary: (ownerId, at) => reportOwnerActivity(accountCredentials(env), ownerId, at),
-    }),
-    imageRows.length > 0
-      ? pushImageRefs(
-          env,
-          documentId,
-          // Every editor key still owed, those waiting out a failure too: they wrote since the last push.
-          live.filter((r) => r.kind === 'edit').map((r) => r.key),
-        ).then(
-          (sent) => {
-            imagesPushed = sent;
-            done.push(...imageRows);
-          },
-          (error: unknown) => void failed.push({ ids: imageRows, error }),
-        )
-      : null,
-  ]);
-  done.push(...outcome.done);
-  failed.push(...outcome.failed);
-  await settleOutbox(env.DOCUMENT_DB, DOCUMENT_OUTBOX, documentId, rows, { done, failed }, now);
-  return {
-    keys: done.length,
-    pushes: outcome.pushes + (imagesPushed ? 1 : 0),
-    more: outcome.more,
-  };
+    },
+    // Its schema keeps no `parked_at`: a parked key stays parked.
+    tendParked: false,
+  });
 }
