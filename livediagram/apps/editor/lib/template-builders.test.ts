@@ -117,6 +117,9 @@ const ALL_KINDS = [
   'sprint-planning',
   'interview-synthesis',
   'blank-session',
+  'lean-canvas',
+  'five-forces',
+  'use-case-diagram',
 ] as const satisfies readonly TemplateKind[];
 
 // Real exhaustiveness check: any TemplateKind missing from
