@@ -90,6 +90,23 @@ describe('the room wiring', () => {
     expect(changed).toHaveBeenCalledTimes(2);
   });
 
+  it("hands the watch and the standing the room's own SQLite and alarm, and brings a put-away item back", async () => {
+    const w = world();
+    const room = roomOf(w, true);
+    // The watch reads the room's SQLite and arms its alarm.
+    const watchInput = (room.collab as unknown as { input: { sql(): unknown; arm(): void } }).input;
+    expect(watchInput.sql()).toBe(w.sql);
+    const armed = room.armed;
+    watchInput.arm();
+    expect(room.armed).toBe(armed + 1);
+    // Back from Archived: the standing reads the schema and the SQLite to skip what waited too long, then restores.
+    const restore = vi.spyOn(room.automations, 'restore');
+    await room.standing.take({ archived: true, trashed: false, at: 1 });
+    await room.standing.take({ archived: false, trashed: false, at: 2 });
+    expect(restore).toHaveBeenCalledTimes(1);
+    expect(room.stored.get('itemStanding')).toMatchObject({ putAway: false, at: 2 });
+  });
+
   it('restores, runs and forgets the engine, and the watch where there is one', async () => {
     for (const withCollab of [false, true]) {
       const room = roomOf(world(), withCollab);
