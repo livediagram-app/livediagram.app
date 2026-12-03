@@ -153,6 +153,11 @@ const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCatego
   newsletter: 'marketing',
   'case-study': 'marketing',
   'onboarding-handbook': 'team',
+  // A course's certificate of achievement.
+  certificate: 'learning',
+  invitation: 'events',
+  // A menu is how a restaurant sells its food.
+  'restaurant-menu': 'marketing',
 };
 
 // Cross-listing: the other categories a template is also shown in, where someone would genuinely look for it there.
@@ -175,6 +180,10 @@ export const TEMPLATE_ALSO_IN: Readonly<
   // A team's newsletter goes round the team; a case study proposes the next project.
   newsletter: ['team'],
   'case-study': ['plans'],
+  // A certificate is how a team marks a colleague's year.
+  certificate: ['team'],
+  // A menu is where someone planning a dinner at home looks too.
+  'restaurant-menu': ['home'],
 };
 
 /** A template's primary category; null for the blanks, which are in none. */

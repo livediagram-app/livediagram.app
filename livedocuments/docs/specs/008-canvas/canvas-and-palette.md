@@ -606,7 +606,37 @@ Every template opens on pages of its own. `templateCanvasOverrides(kind)` ships 
 | Year in Review      | Four A4 portrait pages: Cover, Numbers, Timeline, Thanks.                                                                                                                                                         |
 | Résumé              | One A4 portrait page, on paper of its own: its ink is locked against the theme, so the main column's white and the side column's tint are too (on a dark theme's paper the ink would vanish).                     |
 | Recipe Card         | A Square page (the dish) and a Portrait post (4:5) page (the method).                                                                                                                                             |
+| Certificate         | One A4 landscape page, on paper of its own (a navy frame with a gold line, locked like the Résumé's ink).                                                                                                         |
+| Invitation          | One A4 portrait page (the 5 x 7 card's proportions), on paper of its own with a green arch.                                                                                                                       |
+| Restaurant Menu     | One A4 portrait page, on paper of its own: two columns of sections, a key and a foot.                                                                                                                             |
 | Design              | One page each: the Storyboard and Floor plan, A3 landscape.                                                                                                                                                       |
+
+### Print templates
+
+Three one-page templates are made to be printed or sent as they are, each designed in its own colours on paper of its
+own (full-bleed locked panels under locked ink, as the Résumé is), so they read the same on a light or a dark theme:
+
+- **Certificate** (`certificate`, `template-builders-certificate.ts`): an award for a made-up bootcamp graduate. A navy
+  frame with a gold line inside it and gold corner diamonds; the school's name, "Certificate" set large in a display
+  serif over "of achievement" between two gold rules; "proudly presented to", the recipient's name as the hero over a
+  gold rule; one line on what it is for and the date it was awarded; two signatures (a handwritten name over a line,
+  the signer's name and role under it) either side of a gold seal on two ribbon tails.
+- **Invitation** (`invitation`, `template-builders-invitation.ts`): a 30th birthday dinner. A forest-green arch edged
+  in gold rises from the foot of a cream card, gold confetti and five balloons drawn from shapes round its top; inside it the
+  kicker, the guest of honour's name and the occasion, the host line, the day, date and time between gold rules, the
+  place, what the night holds, the dress code and the RSVP line. Every line is its own text, so the copy is easy to
+  change. It is not the Event Poster (a public event's bold A3 notice) nor the Group Card (a card people sign).
+- **Restaurant Menu** (`restaurant-menu`, `template-builders-menu.ts`): a seasonal bistro's dinner menu, led by its
+  type. The name in a tracked display serif, the tagline and the season over a rule; Starters and Mains in the left
+  column, Sides, Desserts and Drinks in the right, each section under a small-capitals heading over a fine rule; each
+  dish its name with its dietary marks after it in small accent capitals, the price right-aligned in a fixed column,
+  and a line of description in italics; a foot with the key to the marks (V, VG, GF), the allergy line, the address
+  and the opening hours.
+
+Nothing on the print templates is placed by an estimated text width (a builder never measures the DOM): a dish's marks
+are a run of its name's own text (rich text), so the renderer sets them where the name ends whatever the face or the
+words, and its price sits in a fixed right-aligned column. The certificate's name is set in the tab's serif in bold
+italics, whose strokes hold at a thumbnail's size.
 
 ### Text sized to its words
 
@@ -698,18 +728,18 @@ what is `BESIDE_TEMPLATE_OFFERS` (`packages/templates/src/beside-offers.ts`), re
 
 livedocuments' categories are its own: they need not match the other products'. They are grouped by **what the document is for** (the use case), never by page kind, so a deck, an article and a stack of flashcards for the same job sit together. Every template but the blanks has one primary category and may be cross-listed where people would genuinely look for it too (`packages/templates/src/template-categories.ts` holds both; a template does not compile until it has a home). Every picker shows them alphabetically by label.
 
-| Category  | Holds                                                                                      | Also lists                         |
-| --------- | ------------------------------------------------------------------------------------------ | ---------------------------------- |
-| Careers   | Résumé, Cover Letter                                                                       |                                    |
-| Events    | Event Poster, Group Card                                                                   | Wedding Toast                      |
-| Home      | Recipe Card, Floor Plan                                                                    |                                    |
-| Learning  | Lesson Plan, Class Lesson, School Presentation                                             | How It Works                       |
-| Marketing | Social Carousel, Versus, How It Works, Storyboard (an ad), Newsletter, Case Study          | Event Poster                       |
-| Pitches   | Slide Deck (a pitch), Launch Keynote, Product Pitch                                        | Product One-Pager, Board Update    |
-| Plans     | Project Brief, Working Backwards, Business Proposal, Design Doc, Product One-Pager         | Case Study                         |
-| Reports   | Year in Review, Quarterly Review, Data Story, Status Report, Research Report, Board Update |                                    |
-| Talks     | Conference Talk, Wedding Toast                                                             | Product Pitch, School Presentation |
-| Teams     | Meeting Notes, Workshop Kickoff, Team Welcome, Onboarding Handbook                         | Newsletter                         |
+| Category  | Holds                                                                                              | Also lists                         |
+| --------- | -------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Careers   | Résumé, Cover Letter                                                                               |                                    |
+| Events    | Event Poster, Group Card, Invitation                                                               | Wedding Toast                      |
+| Home      | Recipe Card, Floor Plan                                                                            | Restaurant Menu                    |
+| Learning  | Lesson Plan, Class Lesson, School Presentation, Certificate                                        | How It Works                       |
+| Marketing | Social Carousel, Versus, How It Works, Storyboard (an ad), Newsletter, Case Study, Restaurant Menu | Event Poster                       |
+| Pitches   | Slide Deck (a pitch), Launch Keynote, Product Pitch                                                | Product One-Pager, Board Update    |
+| Plans     | Project Brief, Working Backwards, Business Proposal, Design Doc, Product One-Pager                 | Case Study                         |
+| Reports   | Year in Review, Quarterly Review, Data Story, Status Report, Research Report, Board Update         |                                    |
+| Talks     | Conference Talk, Wedding Toast                                                                     | Product Pitch, School Presentation |
+| Teams     | Meeting Notes, Workshop Kickoff, Team Welcome, Onboarding Handbook                                 | Newsletter, Certificate            |
 
 Each label is **one word**, so it sits on one line in every picker's rail. The longer names they had until 2026-11-04
 (Events and Celebrations, Home and Hobbies, Lessons and Learning, Marketing and Social, Pitches and Launches, Plans and

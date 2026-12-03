@@ -46,6 +46,9 @@ const PAGE_KIND_OF: Readonly<Partial<Record<TemplateKind, PageKind>>> = {
   'case-study': 'article',
   'onboarding-handbook': 'article',
   'board-update': 'slide',
+  certificate: 'infographic',
+  invitation: 'infographic',
+  'restaurant-menu': 'infographic',
 };
 
 /** The kind of page a template opens on, or null for one that makes no page of its own (Blank Tab, the blank). */
