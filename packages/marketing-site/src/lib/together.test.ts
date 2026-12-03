@@ -2,7 +2,15 @@ import { canonicalScope } from '@liveworkspace/help-registry';
 import { allArticles } from '@liveworkspace/help-registry/catalogue';
 import { APP_SITES } from '@liveworkspace/sites';
 import { describe, expect, it } from 'vitest';
-import { PRODUCT_CARD_LIMIT, TOGETHER, togetherFor, togetherHref } from './together';
+import { ART_KEYS } from '../components/together/TogetherArt';
+import {
+  handoffSpans,
+  PRODUCT_HANDOFF_LIMIT,
+  routeFor,
+  TOGETHER,
+  togetherFor,
+  togetherHref,
+} from './together';
 
 const APP_IDS = new Set(APP_SITES.map((s) => s.id));
 const appOf = (id: string) => id.replace(/\.app$/, '');
@@ -47,16 +55,82 @@ describe('how work moves between the apps', () => {
       );
   });
 
-  it('gives each product the cards it takes part in, at most two rows, Ask AI first', () => {
+  it('gives each product the handoffs it takes part in, at most five, and its suite cards', () => {
     for (const { id } of APP_SITES) {
-      const cards = togetherFor(id);
-      expect(cards.length, id).toBeGreaterThanOrEqual(3);
-      expect(cards.length, id).toBeLessThanOrEqual(PRODUCT_CARD_LIMIT);
-      expect(cards[0]!.key, id).toBe('ask-ai');
-      for (const card of cards) expect([...card.from, ...(card.to ?? [])], card.key).toContain(id);
+      const { handoffs, suite } = togetherFor(id);
+      expect(handoffs.length, id).toBeGreaterThanOrEqual(2);
+      expect(handoffs.length, id).toBeLessThanOrEqual(PRODUCT_HANDOFF_LIMIT);
+      expect(
+        suite.map((c) => c.key),
+        id,
+      ).toContain('ask-ai');
+      for (const card of [...handoffs, ...suite])
+        expect([...card.from, ...(card.to ?? [])], card.key).toContain(id);
+      expect(handoffs.every((c) => !c.suite)).toBe(true);
     }
-    expect(togetherFor('liveknowledge.app').map((c) => c.key)).toContain('send-to-diagram');
-    expect(togetherFor('livehuddle.app').map((c) => c.key)).not.toContain('send-to-diagram');
+    expect(togetherFor('livediagram.app').handoffs[0]!.key).toBe('send-to-plan');
+    expect(togetherFor('liveknowledge.app').handoffs.map((c) => c.key)).toContain(
+      'send-to-diagram',
+    );
+    expect(togetherFor('livehuddle.app').handoffs.map((c) => c.key)).not.toContain(
+      'send-to-diagram',
+    );
+    expect(togetherFor('liveknowledge.app').suite.map((c) => c.key)).not.toContain(
+      'start-a-project',
+    );
+  });
+
+  it('shows every card on liveworkspace.app, each handoff with a drawing', () => {
+    const { handoffs, suite } = togetherFor();
+    expect(handoffs.length + suite.length).toBe(TOGETHER.length);
+    expect(suite.map((c) => c.key)).toEqual(['ask-ai', 'automations', 'start-a-project']);
+    for (const card of handoffs) expect(ART_KEYS, card.key).toContain(card.key);
+    expect(TOGETHER.filter((c) => c.suite)).toHaveLength(suite.length);
+  });
+
+  it('names each link after its feature, never a bare "How It Works"', () => {
+    for (const card of TOGETHER)
+      expect(card.link.label, card.key).toMatch(/^(How \S.+ works?|Start a Project)$/);
+  });
+
+  it('sizes the handoff grid so no row of three or two has a hole', () => {
+    for (let n = 1; n <= 9; n++) {
+      const spans = handoffSpans(n);
+      expect(spans).toHaveLength(n);
+      expect(spans.reduce((t, s) => t + s.lg, 0) % 3, `lg ${n}`).toBe(0);
+      expect(spans.reduce((t, s) => t + s.sm, 0) % 2, `sm ${n}`).toBe(0);
+      // A wide first card only where the count would not fill rows of three on its own.
+      expect(spans[0]!.lg >= 2, `first ${n}`).toBe(n % 3 !== 0);
+    }
+    expect(handoffSpans(5).map((s) => s.lg)).toEqual([2, 1, 1, 1, 1]);
+    expect(handoffSpans(4).map((s) => s.lg)).toEqual([2, 1, 1, 2]);
+    expect(handoffSpans(6).map((s) => s.lg)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(handoffSpans(0)).toEqual([]);
+  });
+
+  it('routes a card through the product it is shown on', () => {
+    const card = (key: string) => TOGETHER.find((c) => c.key === key)!;
+    expect(routeFor(card('send-to-plan'), 'livediagram.app')).toEqual({
+      from: [{ kind: 'app', id: 'livediagram.app' }],
+      to: [{ kind: 'app', id: 'liveplanner.app' }],
+      both: false,
+    });
+    expect(routeFor(card('send-to-plan'), 'liveplanner.app').from).toEqual([{ kind: 'any' }]);
+    expect(routeFor(card('live-data'), 'livediagram.app').to).toEqual([
+      { kind: 'app', id: 'livediagram.app' },
+    ]);
+    expect(routeFor(card('live-data')).to).toHaveLength(3);
+    expect(routeFor(card('diagrams-and-plans')).both).toBe(true);
+    expect(routeFor(card('embed-file'), 'livedesign.app')).toEqual({
+      from: [{ kind: 'app', id: 'livedesign.app' }],
+      to: [{ kind: 'any' }],
+      both: true,
+    });
+    expect(routeFor(card('embed-file'))).toEqual({
+      from: [{ kind: 'every' }],
+      to: null,
+      both: false,
+    });
   });
 
   it('keeps a page link relative on liveworkspace.app and absolute on a product site', () => {

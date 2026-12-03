@@ -10,8 +10,10 @@ import { PLATFORM_SITE, type SiteId } from '@liveworkspace/sites';
 
 // Where a card's link goes: a help article, as `<categorySlug>/<slug>` on its canonical scope's help centre (names
 // only, so the page never carries the catalogue; the test holds both to it), or a page of this site.
+// `label` is the link's words, naming the feature ("How Send to Plan works").
 export type TogetherLink =
-  { kind: 'help'; scope: HelpScope; path: string } | { kind: 'page'; href: string; label: string };
+  | { kind: 'help'; scope: HelpScope; path: string; label: string }
+  | { kind: 'page'; href: string; label: string };
 
 export type TogetherCard = {
   key: string;
@@ -22,6 +24,9 @@ export type TogetherCard = {
   to?: readonly SiteId[];
   // Both ways: the arrow points each way (Diagrams and Plans).
   both?: boolean;
+  // A feature every app has rather than a handoff from one app to another (Ask AI, Automations, Start a Project):
+  // it sits in the band under the grid, with no drawing.
+  suite?: true;
   link: TogetherLink;
 };
 
@@ -47,7 +52,12 @@ export const TOGETHER: readonly TogetherCard[] = [
       'liveknowledge.app',
     ],
     to: ['liveplanner.app'],
-    link: { kind: 'help', scope: 'all', path: 'collaboration/send-to-plan' },
+    link: {
+      kind: 'help',
+      scope: 'all',
+      path: 'collaboration/send-to-plan',
+      label: 'How Send to Plan works',
+    },
   },
   {
     key: 'send-to-diagram',
@@ -55,7 +65,12 @@ export const TOGETHER: readonly TogetherCard[] = [
     body: 'Pick the words on a knowledgebase page that describe a process or a system, and AI draws them as a livediagram diagram, previewed before anything is made.',
     from: ['liveknowledge.app'],
     to: ['livediagram.app'],
-    link: { kind: 'help', scope: 'liveknowledge', path: 'collaboration/send-to-diagram' },
+    link: {
+      kind: 'help',
+      scope: 'liveknowledge',
+      path: 'collaboration/send-to-diagram',
+      label: 'How Send to Diagram works',
+    },
   },
   {
     key: 'diagrams-and-plans',
@@ -64,7 +79,12 @@ export const TOGETHER: readonly TogetherCard[] = [
     from: ['livediagram.app'],
     to: ['liveplanner.app'],
     both: true,
-    link: { kind: 'help', scope: 'livediagram', path: 'collaboration/make-plan-cards' },
+    link: {
+      kind: 'help',
+      scope: 'livediagram',
+      path: 'collaboration/make-plan-cards',
+      label: 'How Make Plan Cards works',
+    },
   },
   {
     key: 'live-data',
@@ -72,7 +92,12 @@ export const TOGETHER: readonly TogetherCard[] = [
     body: 'A chart or table in a diagram, document or design follows a liveplanner Sheet range, a board’s counts or a Dashboard metric, so a report is never a stale copy.',
     from: ['liveplanner.app'],
     to: ['livediagram.app', 'livedocuments.app', 'livedesign.app'],
-    link: { kind: 'help', scope: 'all', path: 'palette/tools/data-elements/live-data' },
+    link: {
+      kind: 'help',
+      scope: 'all',
+      path: 'palette/tools/data-elements/live-data',
+      label: 'How Live Data works',
+    },
   },
   {
     key: 'embed-file',
@@ -85,7 +110,12 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedesign.app',
       'liveknowledge.app',
     ],
-    link: { kind: 'help', scope: 'all', path: 'palette/embed-elements' },
+    link: {
+      kind: 'help',
+      scope: 'all',
+      path: 'palette/embed-elements',
+      label: 'How Embed File works',
+    },
   },
   {
     key: 'start-a-call',
@@ -99,21 +129,33 @@ export const TOGETHER: readonly TogetherCard[] = [
       'liveknowledge.app',
     ],
     to: ['livehuddle.app'],
-    link: { kind: 'help', scope: 'all', path: 'collaboration/start-a-call' },
+    link: {
+      kind: 'help',
+      scope: 'all',
+      path: 'collaboration/start-a-call',
+      label: 'How Start a Call works',
+    },
   },
   {
     key: 'automations',
     title: 'Automations Across Apps',
     body: 'A rule in one app can act in another: create a card in a plan, write a page in a knowledgebase, post in a Space or notify people in every app.',
     from: EVERY_APP,
-    link: { kind: 'help', scope: 'all', path: 'tools/automations' },
+    suite: true,
+    link: { kind: 'help', scope: 'all', path: 'tools/automations', label: 'How Automations work' },
   },
   {
     key: 'ask-ai',
     title: 'Ask AI',
     body: 'Ask a question in any app’s Tools and get an answer from the work you have open, with its sources. A knowledgebase’s Ask reads the diagrams, plans, documents, designs and Spaces connected to it too.',
     from: EVERY_APP,
-    link: { kind: 'help', scope: 'liveknowledge', path: 'knowledgebase/ask-across-apps' },
+    suite: true,
+    link: {
+      kind: 'help',
+      scope: 'liveknowledge',
+      path: 'knowledgebase/ask-across-apps',
+      label: 'How Ask AI works',
+    },
   },
   {
     key: 'start-a-project',
@@ -126,6 +168,7 @@ export const TOGETHER: readonly TogetherCard[] = [
       'livedesign.app',
       'livehuddle.app',
     ],
+    suite: true,
     link: { kind: 'page', href: '/kits', label: 'Start a Project' },
   },
 ];
@@ -136,27 +179,82 @@ export function togetherHref(link: TogetherLink, onPlatform = true): string {
   return onPlatform ? link.href : `${PLATFORM_SITE.url}${link.href}`;
 }
 
-// The order a product's landing page picks its cards in: what a visitor of any one app is likeliest to reach for
-// first, the suite-wide cards last.
+// The order a product's landing page picks its handoff cards in: what a visitor of any one app is likeliest to reach
+// for first.
 const PRODUCT_ORDER: readonly string[] = [
-  'ask-ai',
   'send-to-plan',
   'diagrams-and-plans',
   'send-to-diagram',
   'live-data',
   'start-a-call',
-  'automations',
   'embed-file',
-  'start-a-project',
 ];
 
-// The most cards a product's band shows: two rows of three.
-export const PRODUCT_CARD_LIMIT = 6;
+// The suite band's order: Ask AI, which every visitor can picture, first.
+const SUITE_ORDER: readonly string[] = ['ask-ai', 'automations', 'start-a-project'];
 
-// The cards a product's landing page shows: those it takes part in, in PRODUCT_ORDER, at most PRODUCT_CARD_LIMIT.
-export function togetherFor(app: SiteId): TogetherCard[] {
-  return PRODUCT_ORDER.flatMap((key) => {
+// The most handoff cards a product's band shows: two rows of three, the first drawn twice as wide.
+export const PRODUCT_HANDOFF_LIMIT = 5;
+
+const takesPart = (card: TogetherCard, app: SiteId) =>
+  [...card.from, ...(card.to ?? [])].includes(app);
+
+// The band's two kinds of card: the handoffs drawn in the grid, and the suite cards in the band under it. With an
+// `app`, a product's landing page: the handoffs it takes part in, in PRODUCT_ORDER, at most PRODUCT_HANDOFF_LIMIT,
+// and the suite cards it has.
+export function togetherFor(app?: SiteId): {
+  handoffs: TogetherCard[];
+  suite: TogetherCard[];
+} {
+  const suite = SUITE_ORDER.flatMap((key) => {
     const card = TOGETHER.find((c) => c.key === key);
-    return card && [...card.from, ...(card.to ?? [])].includes(app) ? [card] : [];
-  }).slice(0, PRODUCT_CARD_LIMIT);
+    return card && (!app || takesPart(card, app)) ? [card] : [];
+  });
+  if (!app) return { handoffs: TOGETHER.filter((c) => !c.suite), suite };
+  const handoffs = PRODUCT_ORDER.flatMap((key) => {
+    const card = TOGETHER.find((c) => c.key === key);
+    return card && takesPart(card, app) ? [card] : [];
+  }).slice(0, PRODUCT_HANDOFF_LIMIT);
+  return { handoffs, suite };
+}
+
+// How wide each handoff card is, in columns: three from lg, two from sm. When the cards do not fill whole rows of
+// three, the first is drawn twice as wide; a last card left short of a row widens to fill it. So the grid never has
+// a hole, whatever a product's count.
+export type HandoffSpan = { sm: 1 | 2; lg: 1 | 2 | 3 };
+
+export function handoffSpans(count: number): HandoffSpan[] {
+  if (count === 0) return [];
+  const wideFirst = count % 3 !== 0;
+  const spans = Array.from({ length: count }, (_, i): HandoffSpan => {
+    const wide = wideFirst && i === 0;
+    return wide ? { sm: 2, lg: 2 } : { sm: 1, lg: 1 };
+  });
+  const cells = count + (wideFirst ? 1 : 0);
+  const last = spans[count - 1]!;
+  last.lg = (last.lg + ((3 - (cells % 3)) % 3)) as 1 | 2 | 3;
+  if (cells % 2) last.sm = 2;
+  return spans;
+}
+
+// One stop on a card's route: an app, or "Any app" for more than three, or "Every app" where all take part alike.
+export type RouteStop = { kind: 'app'; id: SiteId } | { kind: 'any' } | { kind: 'every' };
+
+// The apps a handoff card joins, as its chips show them: where it starts, then where it lands (none where every app
+// takes part alike). On a product's page that product stands in for any list it belongs to.
+export function routeFor(
+  card: TogetherCard,
+  app?: SiteId,
+): { from: RouteStop[]; to: RouteStop[] | null; both: boolean } {
+  const stops = (ids: readonly SiteId[]): RouteStop[] => {
+    if (app && ids.includes(app)) return [{ kind: 'app', id: app }];
+    if (ids.length > 3) return [{ kind: 'any' }];
+    return ids.map((id) => ({ kind: 'app', id }));
+  };
+  if (!card.to) {
+    return app
+      ? { from: stops(card.from), to: [{ kind: 'any' }], both: true }
+      : { from: [{ kind: 'every' }], to: null, both: false };
+  }
+  return { from: stops(card.from), to: stops(card.to), both: Boolean(card.both) };
 }
