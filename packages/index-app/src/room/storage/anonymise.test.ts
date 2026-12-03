@@ -6,7 +6,7 @@ import { ROOM_TABLES, roomTestDb } from './test-db';
 vi.mock('../../anonymise', () => {
   const replaceAll = (text: string, needles: readonly string[], to: string) => {
     let value = text;
-    for (const n of needles) value = value.split(n).join(to);
+    for (const n of needles) value = value.split(`"${n}"`).join(`"${to}"`);
     return { value, changed: value !== text };
   };
   return {
@@ -121,6 +121,47 @@ describe('anonymiseRoom', () => {
     ]);
     // A tab, the owner, a claim, a version's author, a version's body, and the product's own one.
     expect(changed).toBe(6);
+  });
+
+  it('leaves a tab or version that holds the id only inside other text, and answers the rows it did change', async () => {
+    const { db, raw } = open();
+    // Found by the id inside the text, but not named by it: the rewrite leaves it.
+    raw.exec(`UPDATE tabs SET data = '{"note":"ask user_a"}' WHERE id = 't2'`);
+    raw.exec(
+      `INSERT INTO tab_versions VALUES ('v3', '{"note":"ask user_a"}', 20, 'user_b', 'Ben')`,
+    );
+    const changed = await anonymiseRoom({
+      db,
+      clearSnapshotAuthors: vi.fn(async () => 0),
+      itemId: 'doc',
+      personId: 'user_a',
+      versions: async () => 0,
+    });
+    expect(raw.prepare('SELECT id, data, rev FROM tabs ORDER BY id').all()).toEqual([
+      { id: 't1', data: '{"by":"anon"}', rev: 5 },
+      { id: 't2', data: '{"note":"ask user_a"}', rev: 1 },
+    ]);
+    expect(
+      raw
+        .prepare('SELECT id, data, bytes FROM tab_versions WHERE id IN (?, ?) ORDER BY id')
+        .all('v1', 'v3'),
+    ).toEqual([
+      { id: 'v1', data: '{"by":"anon"}', bytes: 13 },
+      { id: 'v3', data: '{"note":"ask user_a"}', bytes: 20 },
+    ]);
+    // A tab, the owner, a claim, a version's author and a version's body.
+    expect(changed).toBe(5);
+    // Only unchanged versions left: nothing is written and none is counted.
+    expect(
+      await anonymiseTabVersions(db, {
+        ids: ['user_a'],
+        persons: [],
+        idList: '["user_a"]',
+        needles: '["user_a"]',
+        now: 0,
+        rewrite: () => null,
+      }),
+    ).toBe(0);
   });
 
   it('answers no version rows when no version names them', async () => {

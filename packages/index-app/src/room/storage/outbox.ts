@@ -219,7 +219,7 @@ export async function readRoomContentSummary(
     db.prepare(`SELECT saved_at, owner_id FROM ${itemTable} WHERE id = ?`).bind(itemId),
     db.prepare(COMMUNITY_LISTED_QUERY),
   ]);
-  const tabRows = (tabs?.results ?? []) as {
+  const tabRows = tabs!.results as {
     tab_id: string;
     element_count: number;
     has_content: number;
@@ -239,7 +239,7 @@ export async function readRoomContentSummary(
       tabCounts,
       stats: (shape.readStats ?? parsedStats)(rawStats),
       hasContent,
-      communityListed: (community?.results?.length ?? 0) > 0,
+      communityListed: community!.results.length > 0,
     },
     savedAt: head?.saved_at ?? 0,
     ownerId: head?.owner_id || null,
@@ -422,7 +422,8 @@ export async function drainRoomOutbox<Rows extends CollabRows>(
   const [outcome] = await Promise.all([
     drainIndexOutbox(itemId, indexRows, opts.client, {
       collab: async (tabId) => {
-        if (!collab) return capCollabPush({ threads: [], actions: [] });
+        // Only a room with an Inbox has tab rows to push (indexRows leaves them out otherwise).
+        const inbox = collab!;
         // One body at a time: a drain after a 200-tab import holds one tab in memory, never the item.
         const tab = await db
           .prepare(
@@ -431,17 +432,17 @@ export async function drainRoomOutbox<Rows extends CollabRows>(
           )
           .bind(itemId, tabId)
           .first<RoomCollabTab>();
-        const { rows: found, suggestions } = await collab.rows(tab ?? null, now);
+        const { rows: found, suggestions } = await inbox.rows(tab ?? null, now);
         // The comment and action triggers read the same rows: nothing but a Set lookup unless a rule that is on
         // hears one.
-        if (collab.watch?.watching())
-          await collab.watch.note(tabId, tab ? found : null, now, () =>
-            soleEditorPerson(soleEditor, (id) => collab.participant(id)),
+        if (inbox.watch?.watching())
+          await inbox.watch.note(tabId, tab ? found : null, now, () =>
+            soleEditorPerson(soleEditor, (id) => inbox.participant(id)),
           );
         return capCollabPush(
           collabPushOf(found.threads, found.actions, {
             by: soleEditor,
-            ...(collab.tabName && tab ? { tabName: tab.name } : {}),
+            ...(inbox.tabName && tab ? { tabName: tab.name } : {}),
             ...(suggestions ? { suggestions } : {}),
           }) as CollabPush,
         );

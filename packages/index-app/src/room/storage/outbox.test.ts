@@ -101,6 +101,13 @@ describe('collabPushOf', () => {
     expect(open.actions[0]).not.toHaveProperty('due');
     expect(open).not.toHaveProperty('tabName');
     expect(open).not.toHaveProperty('suggestions');
+
+    // The assignee is the account when there is one, the team member otherwise, and nobody when neither.
+    const assigned = collabPushOf(
+      [],
+      [action({ assigneeUserId: 'u5' }), action({ assigneeUserId: null, assigneeMemberId: null })],
+    );
+    expect(assigned.actions.map((x) => x.assigneeId)).toEqual(['u5', null]);
   });
 
   it("carries the tab's name and its suggestions only when given", () => {
@@ -432,6 +439,26 @@ describe('drainRoomOutbox', () => {
     expect(settled[0]!.done).toEqual([1, 2, 3, 4]);
     expect(tended).toHaveLength(1);
     expect(result).toEqual({ keys: 4, pushes: 4, more: false });
+  });
+
+  it('pushes a tab bare when nothing is watching, no suggestions came and the one edit key names nobody', async () => {
+    const db = drainDb();
+    const { pushes } = fakeKit([row(1, 'tab', 't1'), row(2, 'edit', 'unreadable')]);
+    const note = vi.fn(async () => null);
+    await drainRoomOutbox({
+      ...base(db),
+      collab: {
+        rows: async () => ({ rows: { threads: [thread({ resolved: true })], actions: [] } }),
+        watch: { watching: () => false, note },
+        participant: async () => null,
+      },
+    });
+    expect(note).not.toHaveBeenCalled();
+    expect(pushes).toHaveLength(1);
+    expect(pushes[0]).not.toHaveProperty('suggestions');
+    expect(pushes[0]).not.toHaveProperty('tabName');
+    // Nobody is named as having resolved it.
+    expect((pushes[0] as RoomCollabPush).threads[0]).toMatchObject({ resolvedById: null });
   });
 
   it('settles tab keys unpushed without an Inbox, and tends parked keys still', async () => {

@@ -84,7 +84,7 @@ export async function anonymiseRoom(opts: {
     .bind(itemId, ctx.needles)
     .all<{ id: string; data: string; rev: number }>();
   const writes: D1PreparedStatement[] = [];
-  for (const tab of tabs.results ?? []) {
+  for (const tab of tabs.results) {
     const value = ctx.rewrite(tab.data);
     if (value !== null) {
       writes.push(
@@ -123,7 +123,7 @@ export async function anonymiseRoom(opts: {
   const after = opts.versions
     ? (await anonymiseTabVersions(db, ctx)) + (await opts.versions(ctx))
     : 0;
-  return results.reduce((sum, r) => sum + (r.meta.changes ?? 0), 0) + snapshots + after;
+  return results.reduce((sum, r) => sum + r.meta.changes, 0) + snapshots + after;
 }
 
 /** Version History's authors (livedocuments' and liveknowledge's `tab_versions`), for the one batch. */
@@ -145,7 +145,7 @@ export async function anonymiseTabVersions(db: D1Database, ctx: AnonymiseContext
     .bind(ctx.needles)
     .all<{ id: string; data: string }>();
   const writes: D1PreparedStatement[] = [];
-  for (const version of versions.results ?? []) {
+  for (const version of versions.results) {
     const value = ctx.rewrite(version.data);
     if (value !== null) {
       writes.push(
@@ -156,5 +156,5 @@ export async function anonymiseTabVersions(db: D1Database, ctx: AnonymiseContext
     }
   }
   if (writes.length === 0) return 0;
-  return (await db.batch(writes)).reduce((sum, r) => sum + (r.meta.changes ?? 0), 0);
+  return (await db.batch(writes)).reduce((sum, r) => sum + r.meta.changes, 0);
 }

@@ -112,6 +112,7 @@ describe('readFileTabs', () => {
         connection: CONNECTION,
       },
       { id: 'b', name: '', elements: [], folder: '  ', folderColor: 'blue' },
+      { id: 'c', name: 'C', elements: [], folder: 'G', folderColor: 'not-a-hue' },
     ]);
     expect(answer).toEqual({
       ok: true,
@@ -131,6 +132,16 @@ describe('readFileTabs', () => {
           name: 'Untitled',
           orderIndex: 1,
           folder: null,
+          folderColor: null,
+          data: '{"elements":[]}',
+          elementCount: 0,
+          connection: null,
+        },
+        {
+          id: 'c',
+          name: 'C',
+          orderIndex: 2,
+          folder: 'G',
           folderColor: null,
           data: '{"elements":[]}',
           elementCount: 0,
