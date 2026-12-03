@@ -46,7 +46,7 @@ export const templatePage = (kind: string) => templatePageOf(TEMPLATE_PAGES, kin
 export const relatedTo = (page: TemplatePage) => relatedTemplates(page, TEMPLATE_PAGES);
 
 /** Use this template: a new knowledgebase made from the structure, counted under the page's slot. */
-export const useTemplateHref = (kind: string, source: Extract<CtaSource, `Template.${string}`>) =>
+export const templateUseHref = (kind: string, source: Extract<CtaSource, `Template.${string}`>) =>
   ctaHref(structureCreateHref(kind), source);
 
 // The comparison that fits each group: Confluence for the company, engineering and operations structures, Notion for

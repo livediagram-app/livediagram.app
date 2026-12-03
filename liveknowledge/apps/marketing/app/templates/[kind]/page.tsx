@@ -23,7 +23,7 @@ import {
   comparisonFor,
   relatedTo,
   templatePage,
-  useTemplateHref,
+  templateUseHref,
 } from '@/lib/template-pages';
 
 // One page per knowledgebase structure at /templates/<id> (docs/specs/019-marketing/marketing-site.md "Template pages"):
@@ -70,8 +70,8 @@ export default async function TemplatePageRoute({ params }: { params: Promise<{ 
           related={relatedTo(page)}
           product={PRODUCT}
           total={TEMPLATE_PAGES.length}
-          useHref={useTemplateHref(page.kind, 'Template.Use')}
-          closingHref={useTemplateHref(page.kind, 'Template.Closing')}
+          useHref={templateUseHref(page.kind, 'Template.Use')}
+          closingHref={templateUseHref(page.kind, 'Template.Closing')}
           Preview={TemplatePagePreview}
           steps={TEMPLATE_STEPS}
           closingLead={TEMPLATE_CLOSING_LEAD}

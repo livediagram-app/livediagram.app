@@ -49,7 +49,7 @@ export const templatePage = (kind: string) => templatePageOf(TEMPLATE_PAGES, kin
 export const relatedTo = (page: TemplatePage) => relatedTemplates(page, TEMPLATE_PAGES);
 
 /** Use this template: the template made straight away, counted under the page's slot. */
-export const useTemplateHref = (kind: string, source: Extract<CtaSource, `Template.${string}`>) =>
+export const templateUseHref = (kind: string, source: Extract<CtaSource, `Template.${string}`>) =>
   ctaHref(templateCreateHref(kind as Parameters<typeof templateCreateHref>[0]), source);
 
 // The comparison that fits each category: Gather for offices, campuses, venues and homes, Kumospace for events, social rooms and games rooms.

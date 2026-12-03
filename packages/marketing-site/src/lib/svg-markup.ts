@@ -90,7 +90,8 @@ const escape = (text: string): string =>
 const kebab = (name: string): string => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 function attrName(prop: string): string {
-  if (RENAMED[prop]) return RENAMED[prop]!;
+  const renamed = RENAMED[prop];
+  if (renamed) return renamed;
   if (prop.startsWith('aria-') || prop.startsWith('data-') || CAMEL.has(prop)) return prop;
   return kebab(prop);
 }
@@ -122,7 +123,8 @@ function attrs(props: Readonly<Record<string, unknown>>): string {
     const name = attrName(prop);
     // React writes a false boolean only on aria-* and data-* attributes, as "false"; true is "true".
     if (typeof value === 'boolean' && !value && !/^(aria|data)-/.test(name)) continue;
-    out += ` ${name}="${escape(String(value))}"`;
+    // What is left is a string, a number or a boolean: an SVG attribute takes nothing else.
+    out += ` ${name}="${escape(`${value as string | number | boolean}`)}"`;
   }
   return out;
 }

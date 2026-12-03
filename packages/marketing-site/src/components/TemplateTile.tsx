@@ -20,7 +20,7 @@ export function TemplateTile({ page }: { page: Pick<TemplatePage, 'kind' | 'titl
           height={100}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04] motion-reduce:transition-none"
+          className="h-full w-full object-contain transition-transform duration-150 group-hover:scale-[1.04] motion-reduce:transition-none"
         />
       </span>
       <span className="mt-3 text-sm font-semibold text-slate-900 dark:text-slate-100">

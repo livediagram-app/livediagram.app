@@ -147,7 +147,7 @@ export function TemplateDetail({
                     aria-hidden
                     className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700 tabular-nums dark:bg-slate-800 dark:text-slate-200"
                   >
-                    {i + 1}
+                    <span className="text-optical-centre">{i + 1}</span>
                   </span>
                   <span>{step}</span>
                 </li>
