@@ -211,6 +211,7 @@ const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCatego
   'sequence-diagram': 'software',
   'uml-class': 'software',
   'state-machine': 'software',
+  'use-case-diagram': 'software',
   'data-flow': 'software',
   'event-storming': 'software',
   'threat-model': 'software',
@@ -222,7 +223,9 @@ const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, BlankKind>, TemplateCatego
   // Strategy: where the business stands and where it goes.
   swot: 'strategy',
   'pestle-analysis': 'strategy',
+  'five-forces': 'strategy',
   'business-model-canvas': 'strategy',
+  'lean-canvas': 'strategy',
   'value-proposition-canvas': 'strategy',
   'wardley-map': 'strategy',
   'rich-picture': 'strategy',
@@ -242,6 +245,9 @@ export const TEMPLATE_ALSO_IN: Readonly<
   // Run in a session as much as they are ways to get ideas out.
   brainstorm: ['meetings'],
   'crazy-eights': ['meetings', 'product'],
+  // A startup's canvas and the use cases a product serves are product work too.
+  'lean-canvas': ['product'],
+  'use-case-diagram': ['product'],
   // Research synthesis is product work too.
   'affinity-map': ['product'],
   // A decision record is a decision first; sprint planning is a meeting the team runs.

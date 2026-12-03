@@ -184,6 +184,12 @@ export type TemplateKind =
   | 'architecture-decision-record'
   | 'sprint-planning'
   | 'interview-synthesis'
+  // The template gaps batch (docs/specs/008-canvas/canvas-and-palette.md "Templates"): Ash Maurya's Lean Canvas beside
+  // the Business Model Canvas, Porter's Five Forces beside SWOT and PESTLE, and a UML use case diagram beside the
+  // class diagram and state machine.
+  | 'lean-canvas'
+  | 'five-forces'
+  | 'use-case-diagram'
   // Workshop mode's blank (docs/specs/012-collaboration/workshop-mode.md "Templates").
   | 'blank-session';
 
@@ -482,6 +488,13 @@ export const TEMPLATES: TemplateDescriptor[] = [
     extra: true,
   },
   {
+    kind: 'lean-canvas',
+    title: 'Lean Canvas',
+    description:
+      'A startup’s plan on one page: problem, customers, promise and unfair advantage, worked for a dog-walking app.',
+    extra: true,
+  },
+  {
     kind: 'empathy-map',
     title: 'Empathy Map',
     description:
@@ -535,6 +548,13 @@ export const TEMPLATES: TemplateDescriptor[] = [
     title: 'State Machine',
     description:
       'A delivery order’s UML lifecycle: a composite state, guards, a timeout and three final states.',
+    extra: true,
+  },
+  {
+    kind: 'use-case-diagram',
+    title: 'Use Case Diagram',
+    description:
+      'What an ordering system does for whom: actors, use cases in a system boundary, «include» and «extend».',
     extra: true,
   },
   {
@@ -743,6 +763,13 @@ export const TEMPLATES: TemplateDescriptor[] = [
     title: 'PESTLE Analysis',
     description:
       'Scan the world outside the business through six lenses, vote on what matters, then carry it into the SWOT.',
+    extra: true,
+  },
+  {
+    kind: 'five-forces',
+    title: 'Porter’s Five Forces',
+    description:
+      'How hard a market is to win: rivalry at the centre, four forces pressing in, each rated with its evidence.',
     extra: true,
   },
   {

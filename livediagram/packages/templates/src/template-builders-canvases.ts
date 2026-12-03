@@ -33,7 +33,8 @@ type Area = {
   sticky: { fill: string; text: string };
 };
 
-const AREAS = {
+// Shared with the Lean Canvas (template-builders-lean-canvas.ts), so the two canvases read as one family.
+export const AREAS = {
   infrastructure: {
     fill: '#dbeafe',
     stroke: '#93c5fd',

@@ -310,6 +310,36 @@ const OWN_KEYWORDS: Readonly<Record<TemplateKind, readonly string[]>> = {
     'how might we',
     'discovery',
   ],
+  'lean-canvas': [
+    'lean',
+    'startup',
+    'ash maurya',
+    'business plan',
+    'unique value proposition',
+    'mvp',
+    'early adopters',
+    'unfair advantage',
+  ],
+  'five-forces': [
+    'porter',
+    'five forces',
+    '5 forces',
+    'competition',
+    'competitors',
+    'industry analysis',
+    'market',
+    'rivalry',
+  ],
+  'use-case-diagram': [
+    'use case',
+    'uml',
+    'actors',
+    'requirements',
+    'include',
+    'extend',
+    'system boundary',
+    'user goals',
+  ],
 };
 
 /** The words a template is searched by. */
